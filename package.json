@@ -1,0 +1,12 @@
+{
+  "name": "tensorarchitect",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A reproducible architectural design workbench for facade and shading studies.",
+  "scripts": {
+    "build": "node scripts/release.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/check.mjs"
+  }
+}

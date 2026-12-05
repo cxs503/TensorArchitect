@@ -1,0 +1,39 @@
+name: Verify TensorArchitect
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and verify
+        run: node scripts/release.mjs
+      - name: Upload runnable workbench
+        uses: actions/upload-artifact@v4
+        with:
+          name: TensorArchitect-workbench
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload verification records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TensorArchitect-validation
+          path: |
+            docs/test-results.tap
+            docs/release-validation.json
+            docs/validation-results.json
+            docs/browser-qa.json
+          retention-days: 14

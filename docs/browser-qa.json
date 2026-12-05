@@ -1,0 +1,25 @@
+{
+  "version": "0.1.0",
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "environment": "Chrome cloud browser; managed local preview; interactive UI checks",
+  "checks": [
+    {"id": "initial-calculation", "status": "passed", "observation": "Default west facade displayed 0.332 kWh/m² facade heat-gain indicator, 2.21% mean direct sky component, and 32.8% weighted direct shade."},
+    {"id": "parameter-edit-invalidation", "status": "passed", "observation": "Changing the west horizontal overhang to 1.4 m updated geometry, cleared old metrics to pending, and disabled calculated-result exports."},
+    {"id": "recalculate", "status": "passed", "observation": "After recalculation, the edited design displayed 0.251 kWh/m² and 1.74% direct sky component; comparison used the common current scene."},
+    {"id": "candidate-search-and-apply", "status": "passed", "observation": "Actual parameter search produced three distinct candidates. Applying the balanced design updated the editable model and displayed 0.108 kWh/m² and 0.88% direct sky component."},
+    {"id": "save-and-reload", "status": "passed", "observation": "Saving a model version and reloading retained current model values; results were recalculated after reload."},
+    {"id": "json-browser-download", "status": "passed", "observation": "The export dialog's project JSON action produced a completed browser download and a generated-file toast."},
+    {"id": "project-file-import", "status": "passed", "observation": "The native file chooser loaded the supplied example JSON. The app reported the project opened and recalculated the default metrics to 0.332 kWh/m² and 2.21%."},
+    {"id": "invalid-date", "status": "passed", "observation": "Typing day 32 with keyboard input and moving focus restored day 21 and displayed an explicit invalid-input message. The model and results remained valid."},
+    {"id": "mobile-layout", "status": "passed", "observation": "Inspected the actual app in a 390 × 844 px iframe. The document client width and scroll width were both 375 px with the browser scrollbar present. Model, parameters and results formed a readable vertical layout without horizontal overflow."},
+    {"id": "application-console", "status": "passed", "observation": "No errors from the app's local-preview origin were reported during the final interaction check. An unrelated browser extension emitted metadata errors."}
+  ],
+  "limits": [
+    "This records manual browser observations, not a cross-browser or physical-phone certification.",
+    "A browser session interruption affected the first import attempt; the recovered session completed the import successfully.",
+    "The browser checked JSON download and import. Other export formats are covered by automated format and geometry tests, not by opening every output in a third-party CAD program.",
+    "The mobile layout check used an iframe viewport and did not emulate hardware touch behavior.",
+    "The numeric design-day indicators do not establish actual energy savings, measured daylight, or regulatory compliance."
+  ]
+}

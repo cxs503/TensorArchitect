@@ -1,0 +1,126 @@
+{
+  "engineVersion": "0.1.0",
+  "caseType": "Simplified design scenario; not measured climate",
+  "solarIndependent": {
+    "method": "USNO approximate solar coordinates",
+    "cases": 48,
+    "maxAngularErrorDegrees": 0.4515118237689879,
+    "toleranceDegrees": 0.8,
+    "worstCase": {
+      "year": 2026,
+      "month": 3,
+      "day": 21,
+      "hour": 8,
+      "latitude": 51.5074,
+      "longitude": -0.1278,
+      "timezone": 0
+    }
+  },
+  "skyIndependent": {
+    "unshadedReference": 3.8140073748205885,
+    "actual": 3.814007454269364,
+    "shaded": [
+      {
+        "overhang": 1,
+        "fin": 0,
+        "expected": 2.3235797027583946,
+        "apertureGrid": 1600,
+        "actual": 2.3227950277771363
+      },
+      {
+        "overhang": 0,
+        "fin": 0.5,
+        "expected": 3.2682176855046094,
+        "apertureGrid": 1600,
+        "actual": 3.2682175630951495
+      },
+      {
+        "overhang": 1,
+        "fin": 0.5,
+        "expected": 1.7777897080925686,
+        "apertureGrid": 1600,
+        "actual": 1.777005136602922
+      }
+    ]
+  },
+  "convergence": {
+    "daylightDefault": 2.214083275276559,
+    "daylight32Order": 2.2141278365079637,
+    "solar15Minute": 0.3318412751074652,
+    "solar1Minute": 0.33190823904594735
+  },
+  "defaultCandidates": [
+    {
+      "label": "少量调整",
+      "solar": 0.27495180328097396,
+      "skyComponent": 1.8701374253206593,
+      "feasible": true,
+      "changes": [
+        {
+          "field": "overhang",
+          "facade": "W",
+          "label": "上遮阳外挑",
+          "from": 0.8,
+          "to": 1.2,
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "label": "综合权衡",
+      "solar": 0.10822382229392337,
+      "skyComponent": 0.8753962870952662,
+      "feasible": true,
+      "changes": [
+        {
+          "field": "wwr",
+          "facade": "W",
+          "label": "窗墙比",
+          "from": 0.45,
+          "to": 0.25,
+          "unit": "比例"
+        },
+        {
+          "field": "overhang",
+          "facade": "W",
+          "label": "上遮阳外挑",
+          "from": 0.8,
+          "to": 2,
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "label": "直射控制优先",
+      "solar": 0.10579053602177647,
+      "skyComponent": 0.8168397554395052,
+      "feasible": true,
+      "changes": [
+        {
+          "field": "wwr",
+          "facade": "W",
+          "label": "窗墙比",
+          "from": 0.45,
+          "to": 0.25,
+          "unit": "比例"
+        },
+        {
+          "field": "overhang",
+          "facade": "W",
+          "label": "上遮阳外挑",
+          "from": 0.8,
+          "to": 2,
+          "unit": "m"
+        },
+        {
+          "field": "fin",
+          "facade": "W",
+          "label": "侧翼外挑",
+          "from": 0.3,
+          "to": 0.4,
+          "unit": "m"
+        }
+      ]
+    }
+  ]
+}

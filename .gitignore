@@ -1,0 +1,13 @@
+node_modules/
+.DS_Store
+artifacts/
+*.tar.gz
+.sites-local/
+.openai/
+__pycache__/
+dist/downloads/
+dist/docs/
+dist/validation.json
+dist/example.tensorarchitect.json
+docs/test-results.tap
+docs/release-validation.json
