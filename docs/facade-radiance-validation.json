@@ -1,0 +1,3342 @@
+{
+  "engineVersion": "0.2.0",
+  "status": "executed",
+  "executedAt": "2026-12-05T20:34:02.223209+00:00",
+  "pyradianceVersion": "1.3.1",
+  "numpyVersion": "2.5.5",
+  "radianceVersion": "RADIANCE 6.0a",
+  "pythonVersion": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "randomSeed": 1729,
+  "rtraceBinarySha256": "cf2e96e8d5310f25fb34dea2836e933d963dc69d385f98be89aa3c2496a01482",
+  "sourceSha256": {
+    "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
+    "dist/core/facade-solver.js": "f3893ed850160387d683f06b03d1ae3c497f63cffcf1e7b7f45003a0bd911320",
+    "dist/core/facade-search.js": "7d8970ea8ffbc639d2c7283b81c64aa95ae6671c5aad3819438bd1e5f494c6e3",
+    "dist/core/physics.js": "9409e8b053a6c990749104fedefbcde02d576ff3e90796a6e35d07dfffb9a603",
+    "dist/core/geometry.js": "29be6d83ebdbccb2d8b3f512c5c6c946a9df25bfd937d514969034e39b90e29b",
+    "tests/reference-facade-radiance.py": "0043a727e28480e2e8f537881f5903b416802c07e535fff3d6b1d81e36898ba8"
+  },
+  "tolerances": {
+    "randomRayMismatchCount": 0,
+    "instantIrradianceAbsoluteWm2": 0.15,
+    "denseIncidentRelative": 0.05,
+    "denseSkyAbsolute": 0.02
+  },
+  "sources": [
+    "https://lbnl-eta.github.io/pyradiance/",
+    "https://radsite.lbl.gov/radiance/man_html/rtrace.1.html"
+  ],
+  "cases": [
+    {
+      "id": "default",
+      "scene": {
+        "format": "tensorarchitect-facade-scene",
+        "schemaVersion": 2,
+        "id": "scene-demo",
+        "name": "办公立面 · 验证样例",
+        "revision": 1,
+        "units": "m",
+        "facade": {
+          "id": "F01",
+          "name": "西立面",
+          "width": 12,
+          "height": 8,
+          "azimuth": 270,
+          "origin": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        "location": {
+          "latitude": 30.2741,
+          "longitude": 120.1551,
+          "timezone": 8
+        },
+        "scenario": {
+          "year": 2026,
+          "month": 7,
+          "day": 21,
+          "startHour": 8,
+          "endHour": 18,
+          "stepMinutes": 30,
+          "dni": 700
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "name": "窗 01",
+            "u": 1.1,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W02",
+            "name": "窗 02",
+            "u": 4.9,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W03",
+            "name": "窗 03",
+            "u": 8.7,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W04",
+            "name": "窗 04",
+            "u": 1.1,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W05",
+            "name": "窗 05",
+            "u": 4.9,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W06",
+            "name": "窗 06",
+            "u": 8.7,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          }
+        ],
+        "obstacles": [
+          {
+            "id": "CTX01",
+            "name": "外部遮挡体 · 验证用",
+            "u": 9.4,
+            "v": 0,
+            "n": 4,
+            "width": 3.8,
+            "height": 8.5,
+            "depth": 2.5
+          }
+        ],
+        "constraints": {
+          "maxProjection": 2,
+          "minSkyView": 0.35,
+          "catalogue": [
+            0,
+            0.3,
+            0.6,
+            0.9,
+            1.2,
+            1.5,
+            1.8,
+            2
+          ]
+        },
+        "provenance": {
+          "kind": "validation-example",
+          "reference": "显式尺寸验证样例",
+          "note": "不对应真实工程；外部箱体用于验证位置差异",
+          "geometryReviewed": false
+        }
+      },
+      "geometrySha256": "a16c3bbd56642f232bcacf9eff55ccf0935be6d20741dddf8462505e83bc8a38",
+      "sun": {
+        "altitude": 74.4313385844367,
+        "azimuth": 234.88583970063542,
+        "direction": {
+          "x": -0.21954748282898415,
+          "y": 0.9633095115006103,
+          "z": -0.15438163050023912
+        },
+        "declination": 20.62883135688297,
+        "equationOfTime": -6.3508691292395545,
+        "solarTime": 12.904492181179341,
+        "model": "NOAA fractional-year, geometric sun centre",
+        "local": {
+          "u": 0.1543816305002391,
+          "v": 0.9633095115006103,
+          "n": 0.21954748282898418
+        },
+        "hour": 13
+      },
+      "randomRays": {
+        "count": 3000,
+        "mismatches": 0,
+        "inputSha256": "9d3f96de8a479cdcce0ec4890860cbe0eeac49e7476e6bddfc78bdc382a8f5c4",
+        "outputSha256": "aab9b6d5bc316cc9d46827dbecbb7bb46e643034d2e8c421058721cc022d5985"
+      },
+      "instantIrradiance": {
+        "settings": {
+          "solarSourceAngularDiameterDegrees": 0.01,
+          "sourceRadianceWm2Sr": 29258592426.853542,
+          "samplesPerWindow": 400,
+          "parameters": [
+            "-h",
+            "-I+",
+            "-ab",
+            "0",
+            "-av",
+            "0",
+            "0",
+            "0",
+            "-dt",
+            "0",
+            "-dc",
+            "1",
+            "-ds",
+            "0",
+            "-dj",
+            "0",
+            "-dr",
+            "0",
+            "-bv+"
+          ],
+          "inputSha256": "65df3394f477c7006e65aba552607994d488752dab69c49e6d6a099047904e65",
+          "outputSha256": "5c4927798ed55d8401360273849da665bbb89bb56b021e2c5c1dd85316ddf7a1"
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "radianceWm2": 12.294656,
+            "javascriptWm2": 12.294659038423115,
+            "absoluteDifferenceWm2": 3.038423114887223e-06
+          },
+          {
+            "id": "W02",
+            "radianceWm2": 12.294656,
+            "javascriptWm2": 12.294659038423115,
+            "absoluteDifferenceWm2": 3.038423114887223e-06
+          },
+          {
+            "id": "W03",
+            "radianceWm2": 12.294656,
+            "javascriptWm2": 12.294659038423115,
+            "absoluteDifferenceWm2": 3.038423114887223e-06
+          },
+          {
+            "id": "W04",
+            "radianceWm2": 12.294656,
+            "javascriptWm2": 12.294659038423115,
+            "absoluteDifferenceWm2": 3.038423114887223e-06
+          },
+          {
+            "id": "W05",
+            "radianceWm2": 12.294656,
+            "javascriptWm2": 12.294659038423115,
+            "absoluteDifferenceWm2": 3.038423114887223e-06
+          },
+          {
+            "id": "W06",
+            "radianceWm2": 12.294656,
+            "javascriptWm2": 12.294659038423115,
+            "absoluteDifferenceWm2": 3.038423114887223e-06
+          }
+        ],
+        "maxAbsoluteDifferenceWm2": 3.038423114887223e-06
+      },
+      "standard": {
+        "engineVersion": "0.2.0",
+        "sceneKey": "{\"format\":\"tensorarchitect-facade-scene\",\"schemaVersion\":2,\"id\":\"scene-demo\",\"units\":\"m\",\"facade\":{\"id\":\"F01\",\"width\":12,\"height\":8,\"azimuth\":270,\"origin\":{\"x\":0,\"y\":0,\"z\":0}},\"location\":{\"latitude\":30.2741,\"longitude\":120.1551,\"timezone\":8},\"scenario\":{\"year\":2026,\"month\":7,\"day\":21,\"startHour\":8,\"endHour\":18,\"stepMinutes\":30,\"dni\":700},\"windows\":[{\"id\":\"W01\",\"u\":1.1,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W02\",\"u\":4.9,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W03\",\"u\":8.7,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W04\",\"u\":1.1,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W05\",\"u\":4.9,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W06\",\"u\":8.7,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false}],\"obstacles\":[{\"id\":\"CTX01\",\"u\":9.4,\"v\":0,\"n\":4,\"width\":3.8,\"height\":8.5,\"depth\":2.5}],\"constraints\":{\"maxProjection\":2,\"minSkyView\":0.35,\"catalogue\":[0,0.3,0.6,0.9,1.2,1.5,1.8,2]}}",
+        "scene": {
+          "format": "tensorarchitect-facade-scene",
+          "schemaVersion": 2,
+          "id": "scene-demo",
+          "name": "办公立面 · 验证样例",
+          "revision": 1,
+          "units": "m",
+          "facade": {
+            "id": "F01",
+            "name": "西立面",
+            "width": 12,
+            "height": 8,
+            "azimuth": 270,
+            "origin": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          },
+          "location": {
+            "latitude": 30.2741,
+            "longitude": 120.1551,
+            "timezone": 8
+          },
+          "scenario": {
+            "year": 2026,
+            "month": 7,
+            "day": 21,
+            "startHour": 8,
+            "endHour": 18,
+            "stepMinutes": 30,
+            "dni": 700
+          },
+          "windows": [
+            {
+              "id": "W01",
+              "name": "窗 01",
+              "u": 1.1,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W02",
+              "name": "窗 02",
+              "u": 4.9,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W03",
+              "name": "窗 03",
+              "u": 8.7,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W04",
+              "name": "窗 04",
+              "u": 1.1,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W05",
+              "name": "窗 05",
+              "u": 4.9,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W06",
+              "name": "窗 06",
+              "u": 8.7,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            }
+          ],
+          "obstacles": [
+            {
+              "id": "CTX01",
+              "name": "外部遮挡体 · 验证用",
+              "u": 9.4,
+              "v": 0,
+              "n": 4,
+              "width": 3.8,
+              "height": 8.5,
+              "depth": 2.5
+            }
+          ],
+          "constraints": {
+            "maxProjection": 2,
+            "minSkyView": 0.35,
+            "catalogue": [
+              0,
+              0.3,
+              0.6,
+              0.9,
+              1.2,
+              1.5,
+              1.8,
+              2
+            ]
+          },
+          "provenance": {
+            "kind": "validation-example",
+            "reference": "显式尺寸验证样例",
+            "note": "不对应真实工程；外部箱体用于验证位置差异",
+            "geometryReviewed": false
+          }
+        },
+        "quality": "standard",
+        "sun": {
+          "altitude": 74.4313385844367,
+          "azimuth": 234.88583970063542,
+          "direction": {
+            "x": -0.21954748282898415,
+            "y": 0.9633095115006103,
+            "z": -0.15438163050023912
+          },
+          "declination": 20.62883135688297,
+          "equationOfTime": -6.3508691292395545,
+          "solarTime": 12.904492181179341,
+          "model": "NOAA fractional-year, geometric sun centre",
+          "local": {
+            "u": 0.1543816305002391,
+            "v": 0.9633095115006103,
+            "n": 0.21954748282898418
+          },
+          "hour": 13
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 1.7685051327955201,
+            "unshadedKWhM2": 2.441086142367557,
+            "heatGainKWhM2": 0.7958273097579841,
+            "blockedFraction": 0.2755253073206647,
+            "exposureHours": 3.425,
+            "skyView": 0.6358024691358025,
+            "instantSunlitFraction": 0.08
+          },
+          {
+            "id": "W02",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 1.7685051327955201,
+            "unshadedKWhM2": 2.441086142367557,
+            "heatGainKWhM2": 0.7958273097579841,
+            "blockedFraction": 0.2755253073206647,
+            "exposureHours": 3.425,
+            "skyView": 0.5729166666666666,
+            "instantSunlitFraction": 0.08
+          },
+          {
+            "id": "W03",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.9771719462840862,
+            "unshadedKWhM2": 2.441086142367557,
+            "heatGainKWhM2": 0.43972737582783883,
+            "blockedFraction": 0.5996978847553704,
+            "exposureHours": 1.9,
+            "skyView": 0.5165895061728395,
+            "instantSunlitFraction": 0.08
+          },
+          {
+            "id": "W04",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 1.7685051327955201,
+            "unshadedKWhM2": 2.441086142367557,
+            "heatGainKWhM2": 0.7958273097579841,
+            "blockedFraction": 0.2755253073206647,
+            "exposureHours": 3.425,
+            "skyView": 0.6685956790123457,
+            "instantSunlitFraction": 0.08
+          },
+          {
+            "id": "W05",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 1.7685051327955201,
+            "unshadedKWhM2": 2.441086142367557,
+            "heatGainKWhM2": 0.7958273097579841,
+            "blockedFraction": 0.2755253073206647,
+            "exposureHours": 3.425,
+            "skyView": 0.6203703703703703,
+            "instantSunlitFraction": 0.08
+          },
+          {
+            "id": "W06",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 1.4204129932265013,
+            "unshadedKWhM2": 2.441086142367557,
+            "heatGainKWhM2": 0.6391858469519256,
+            "blockedFraction": 0.41812254447978103,
+            "exposureHours": 2.855,
+            "skyView": 0.5690586419753086,
+            "instantSunlitFraction": 0.08
+          }
+        ],
+        "summary": {
+          "windowArea": 29.040000000000003,
+          "incidentKWh": 45.84257047815252,
+          "heatGainKWh": 20.629156715168634,
+          "meanIncidentKWhM2": 1.5786009117821114,
+          "blockedFraction": 0.35332027641963504,
+          "meanSkyView": 0.5972222222222223
+        },
+        "constraints": {
+          "feasible": true,
+          "items": [
+            {
+              "id": "sky-view",
+              "label": "每扇窗最低窗外天空可见率",
+              "passed": true,
+              "value": 0.5165895061728395,
+              "limit": 0.35,
+              "windowIds": [],
+              "message": "所有窗达到本次几何筛选阈值；不是室内采光合格结论"
+            },
+            {
+              "id": "projection",
+              "label": "所有窗最大遮阳外挑",
+              "passed": true,
+              "value": 0.6,
+              "limit": 2,
+              "windowIds": [],
+              "message": "包含锁定窗和未参与搜索窗的所有上遮阳、左侧翼、右侧翼"
+            }
+          ]
+        },
+        "assumptions": [
+          "同一个显式立面场景：所有窗的遮阳和外部箱体共同参与遮挡；玻璃视为接收面，墙、遮阳和外部箱体为不透明面。",
+          "设计日采用用户给定的恒定 DNI；太阳位置为 NOAA 几何太阳中心近似，按指定 UTC 偏移的当地民用时间积分；无气象观测、散射辐射、地面反射或全年分析。",
+          "窗外天空可见率是每扇窗面积平均的上方、朝外四分之一球面可见立体角比例（分母 π sr），不是余弦加权视因数、室内采光、DF 或照度。",
+          "SHGC 折算直射得热指标=窗面直射入射量×常数 SHGC；不含角度依赖、热平衡、设备效率，不代表制冷负荷或节能量。",
+          "矩形窗和零厚度遮阳；无窗框、壁厚、曲面、透明遮阳或反射。采样积分近似不构成规范、结构、施工节点或实测精度认证。"
+        ],
+        "diagnostics": {
+          "surfaceCount": 31,
+          "opaqueSurfaceCount": 25,
+          "rayCount": 23352,
+          "settings": {
+            "windowDivisions": 10,
+            "skyPointDivisions": 3,
+            "skyAltitudeBands": 12,
+            "skyAzimuthBands": 24,
+            "timeDivisor": 1,
+            "timeStepMinutes": 30,
+            "timeSamples": 20,
+            "solarPointsPerWindow": 100,
+            "skyPointsPerWindow": 9,
+            "skyDirectionsPerPoint": 288
+          },
+          "gridMetric": "窗面采样点时段直射入射量",
+          "gridUnit": "kWh/m²",
+          "gridCoordinates": "立面绝对局部 u/v，单位 m",
+          "exposureHoursDefinition": "窗面积平均的几何直射暴露时长；逐点可见太阳时间积分，非任一点有日照的时间跨度",
+          "skyDefinition": "窗面积平均的无遮挡前上方立体角 / π；均匀立体角采样，无亮度或余弦权重",
+          "unshadedDefinition": "移除所有外部箱体和遮阳后的同朝向无限制窗面直射入射量，仅为遮挡分母",
+          "lowSunIncidentFraction": 0,
+          "nearConstraintBoundary": false,
+          "convergence": {
+            "status": "not-run",
+            "note": "单一分辨率结果；精细复算将比较标准网格。分辨率差值不是实际建筑预测误差上界。"
+          }
+        }
+      },
+      "fine": {
+        "engineVersion": "0.2.0",
+        "sceneKey": "{\"format\":\"tensorarchitect-facade-scene\",\"schemaVersion\":2,\"id\":\"scene-demo\",\"units\":\"m\",\"facade\":{\"id\":\"F01\",\"width\":12,\"height\":8,\"azimuth\":270,\"origin\":{\"x\":0,\"y\":0,\"z\":0}},\"location\":{\"latitude\":30.2741,\"longitude\":120.1551,\"timezone\":8},\"scenario\":{\"year\":2026,\"month\":7,\"day\":21,\"startHour\":8,\"endHour\":18,\"stepMinutes\":30,\"dni\":700},\"windows\":[{\"id\":\"W01\",\"u\":1.1,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W02\",\"u\":4.9,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W03\",\"u\":8.7,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W04\",\"u\":1.1,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W05\",\"u\":4.9,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W06\",\"u\":8.7,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false}],\"obstacles\":[{\"id\":\"CTX01\",\"u\":9.4,\"v\":0,\"n\":4,\"width\":3.8,\"height\":8.5,\"depth\":2.5}],\"constraints\":{\"maxProjection\":2,\"minSkyView\":0.35,\"catalogue\":[0,0.3,0.6,0.9,1.2,1.5,1.8,2]}}",
+        "scene": {
+          "format": "tensorarchitect-facade-scene",
+          "schemaVersion": 2,
+          "id": "scene-demo",
+          "name": "办公立面 · 验证样例",
+          "revision": 1,
+          "units": "m",
+          "facade": {
+            "id": "F01",
+            "name": "西立面",
+            "width": 12,
+            "height": 8,
+            "azimuth": 270,
+            "origin": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          },
+          "location": {
+            "latitude": 30.2741,
+            "longitude": 120.1551,
+            "timezone": 8
+          },
+          "scenario": {
+            "year": 2026,
+            "month": 7,
+            "day": 21,
+            "startHour": 8,
+            "endHour": 18,
+            "stepMinutes": 30,
+            "dni": 700
+          },
+          "windows": [
+            {
+              "id": "W01",
+              "name": "窗 01",
+              "u": 1.1,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W02",
+              "name": "窗 02",
+              "u": 4.9,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W03",
+              "name": "窗 03",
+              "u": 8.7,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W04",
+              "name": "窗 04",
+              "u": 1.1,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W05",
+              "name": "窗 05",
+              "u": 4.9,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W06",
+              "name": "窗 06",
+              "u": 8.7,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            }
+          ],
+          "obstacles": [
+            {
+              "id": "CTX01",
+              "name": "外部遮挡体 · 验证用",
+              "u": 9.4,
+              "v": 0,
+              "n": 4,
+              "width": 3.8,
+              "height": 8.5,
+              "depth": 2.5
+            }
+          ],
+          "constraints": {
+            "maxProjection": 2,
+            "minSkyView": 0.35,
+            "catalogue": [
+              0,
+              0.3,
+              0.6,
+              0.9,
+              1.2,
+              1.5,
+              1.8,
+              2
+            ]
+          },
+          "provenance": {
+            "kind": "validation-example",
+            "reference": "显式尺寸验证样例",
+            "note": "不对应真实工程；外部箱体用于验证位置差异",
+            "geometryReviewed": false
+          }
+        },
+        "quality": "fine",
+        "sun": {
+          "altitude": 74.4313385844367,
+          "azimuth": 234.88583970063542,
+          "direction": {
+            "x": -0.21954748282898415,
+            "y": 0.9633095115006103,
+            "z": -0.15438163050023912
+          },
+          "declination": 20.62883135688297,
+          "equationOfTime": -6.3508691292395545,
+          "solarTime": 12.904492181179341,
+          "model": "NOAA fractional-year, geometric sun centre",
+          "local": {
+            "u": 0.1543816305002391,
+            "v": 0.9633095115006103,
+            "n": 0.21954748282898418
+          },
+          "hour": 13
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 1.7730943906824856,
+            "unshadedKWhM2": 2.439779821626046,
+            "heatGainKWhM2": 0.7978924758071185,
+            "blockedFraction": 0.27325639184081496,
+            "exposureHours": 3.428125,
+            "skyView": 0.6378761574074074,
+            "instantSunlitFraction": 0.08
+          },
+          {
+            "id": "W02",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 1.7730943906824856,
+            "unshadedKWhM2": 2.439779821626046,
+            "heatGainKWhM2": 0.7978924758071185,
+            "blockedFraction": 0.27325639184081496,
+            "exposureHours": 3.428125,
+            "skyView": 0.5755208333333334,
+            "instantSunlitFraction": 0.08
+          },
+          {
+            "id": "W03",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 1.0009472893426032,
+            "unshadedKWhM2": 2.439779821626046,
+            "heatGainKWhM2": 0.45042628020417147,
+            "blockedFraction": 0.5897386803225959,
+            "exposureHours": 1.93375,
+            "skyView": 0.5170476466049383,
+            "instantSunlitFraction": 0.08
+          },
+          {
+            "id": "W04",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 1.7730943906824856,
+            "unshadedKWhM2": 2.439779821626046,
+            "heatGainKWhM2": 0.7978924758071185,
+            "blockedFraction": 0.27325639184081496,
+            "exposureHours": 3.428125,
+            "skyView": 0.6715615354938271,
+            "instantSunlitFraction": 0.08
+          },
+          {
+            "id": "W05",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 1.7730943906824856,
+            "unshadedKWhM2": 2.439779821626046,
+            "heatGainKWhM2": 0.7978924758071185,
+            "blockedFraction": 0.27325639184081496,
+            "exposureHours": 3.428125,
+            "skyView": 0.6266155478395061,
+            "instantSunlitFraction": 0.08
+          },
+          {
+            "id": "W06",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 1.4477229356438395,
+            "unshadedKWhM2": 2.439779821626046,
+            "heatGainKWhM2": 0.6514753210397278,
+            "blockedFraction": 0.40661738292475424,
+            "exposureHours": 2.894375,
+            "skyView": 0.5758101851851852,
+            "instantSunlitFraction": 0.08
+          }
+        ],
+        "summary": {
+          "windowArea": 29.040000000000003,
+          "incidentKWh": 46.17867129254731,
+          "heatGainKWh": 20.78040208164629,
+          "meanIncidentKWhM2": 1.590174631286064,
+          "blockedFraction": 0.348230271768435,
+          "meanSkyView": 0.6007386509773663
+        },
+        "constraints": {
+          "feasible": true,
+          "items": [
+            {
+              "id": "sky-view",
+              "label": "每扇窗最低窗外天空可见率",
+              "passed": true,
+              "value": 0.5170476466049383,
+              "limit": 0.35,
+              "windowIds": [],
+              "message": "所有窗达到本次几何筛选阈值；不是室内采光合格结论"
+            },
+            {
+              "id": "projection",
+              "label": "所有窗最大遮阳外挑",
+              "passed": true,
+              "value": 0.6,
+              "limit": 2,
+              "windowIds": [],
+              "message": "包含锁定窗和未参与搜索窗的所有上遮阳、左侧翼、右侧翼"
+            }
+          ]
+        },
+        "assumptions": [
+          "同一个显式立面场景：所有窗的遮阳和外部箱体共同参与遮挡；玻璃视为接收面，墙、遮阳和外部箱体为不透明面。",
+          "设计日采用用户给定的恒定 DNI；太阳位置为 NOAA 几何太阳中心近似，按指定 UTC 偏移的当地民用时间积分；无气象观测、散射辐射、地面反射或全年分析。",
+          "窗外天空可见率是每扇窗面积平均的上方、朝外四分之一球面可见立体角比例（分母 π sr），不是余弦加权视因数、室内采光、DF 或照度。",
+          "SHGC 折算直射得热指标=窗面直射入射量×常数 SHGC；不含角度依赖、热平衡、设备效率，不代表制冷负荷或节能量。",
+          "矩形窗和零厚度遮阳；无窗框、壁厚、曲面、透明遮阳或反射。采样积分近似不构成规范、结构、施工节点或实测精度认证。"
+        ],
+        "diagnostics": {
+          "surfaceCount": 31,
+          "opaqueSurfaceCount": 25,
+          "rayCount": 308832,
+          "settings": {
+            "windowDivisions": 20,
+            "skyPointDivisions": 6,
+            "skyAltitudeBands": 24,
+            "skyAzimuthBands": 48,
+            "timeDivisor": 2,
+            "timeStepMinutes": 15,
+            "timeSamples": 40,
+            "solarPointsPerWindow": 400,
+            "skyPointsPerWindow": 36,
+            "skyDirectionsPerPoint": 1152
+          },
+          "gridMetric": "窗面采样点时段直射入射量",
+          "gridUnit": "kWh/m²",
+          "gridCoordinates": "立面绝对局部 u/v，单位 m",
+          "exposureHoursDefinition": "窗面积平均的几何直射暴露时长；逐点可见太阳时间积分，非任一点有日照的时间跨度",
+          "skyDefinition": "窗面积平均的无遮挡前上方立体角 / π；均匀立体角采样，无亮度或余弦权重",
+          "unshadedDefinition": "移除所有外部箱体和遮阳后的同朝向无限制窗面直射入射量，仅为遮挡分母",
+          "lowSunIncidentFraction": 0,
+          "nearConstraintBoundary": false,
+          "convergence": {
+            "status": "compared",
+            "referenceQuality": "standard",
+            "meanIncidentDifferenceKWhM2": 0.011573719503952695,
+            "maxWindowIncidentDifferenceKWhM2": 0.027309942417338195,
+            "maxWindowSkyViewDifference": 0.006751543209876587,
+            "coarseFeasible": true,
+            "fineFeasible": true,
+            "windows": [
+              {
+                "id": "W01",
+                "incidentDifferenceKWhM2": 0.004589257886965514,
+                "skyViewDifference": 0.002073688271604923
+              },
+              {
+                "id": "W02",
+                "incidentDifferenceKWhM2": 0.004589257886965514,
+                "skyViewDifference": 0.0026041666666667407
+              },
+              {
+                "id": "W03",
+                "incidentDifferenceKWhM2": 0.02377534305851703,
+                "skyViewDifference": 0.00045814043209879696
+              },
+              {
+                "id": "W04",
+                "incidentDifferenceKWhM2": 0.004589257886965514,
+                "skyViewDifference": 0.0029658564814813992
+              },
+              {
+                "id": "W05",
+                "incidentDifferenceKWhM2": 0.004589257886965514,
+                "skyViewDifference": 0.006245177469135776
+              },
+              {
+                "id": "W06",
+                "incidentDifferenceKWhM2": 0.027309942417338195,
+                "skyViewDifference": 0.006751543209876587
+              }
+            ],
+            "note": "同时加密窗面、天空方向和时间步长得到的观测差值；不是严格误差界，也不验证现实建筑或规范合格。"
+          }
+        }
+      },
+      "denseReference": {
+        "solarGrid": 30,
+        "solarTimeStepMinutes": 5,
+        "skyGrid": 12,
+        "skyDirections": 2048,
+        "skySampling": "equal-solid-angle Fibonacci / irrational azimuth rotation, independent of product grid",
+        "windows": [
+          {
+            "id": "W01",
+            "incidentKWhM2": 1.7743174851926784,
+            "skyView": 0.634918212890625,
+            "fineIncidentRelativeDifference": 0.0006893323885944446,
+            "fineSkyAbsoluteDifference": 0.0029579445167824403
+          },
+          {
+            "id": "W02",
+            "incidentKWhM2": 1.7743174851926784,
+            "skyView": 0.57257080078125,
+            "fineIncidentRelativeDifference": 0.0006893323885944446,
+            "fineSkyAbsoluteDifference": 0.0029500325520833703
+          },
+          {
+            "id": "W03",
+            "incidentKWhM2": 0.9972184469805374,
+            "skyView": 0.5156148274739584,
+            "fineIncidentRelativeDifference": 0.003739243265461381,
+            "fineSkyAbsoluteDifference": 0.0014328191309799232
+          },
+          {
+            "id": "W04",
+            "incidentKWhM2": 1.7743174851926784,
+            "skyView": 0.6690029568142362,
+            "fineIncidentRelativeDifference": 0.0006893323885944446,
+            "fineSkyAbsoluteDifference": 0.0025585786795909726
+          },
+          {
+            "id": "W05",
+            "incidentKWhM2": 1.7743174851926784,
+            "skyView": 0.6240980360243056,
+            "fineIncidentRelativeDifference": 0.0006893323885944446,
+            "fineSkyAbsoluteDifference": 0.002517511815200546
+          },
+          {
+            "id": "W06",
+            "incidentKWhM2": 1.4460943737976324,
+            "skyView": 0.5743001302083334,
+            "fineIncidentRelativeDifference": 0.0011261795050970715,
+            "fineSkyAbsoluteDifference": 0.00151005497685186
+          }
+        ],
+        "passed": true
+      },
+      "passed": true
+    },
+    {
+      "id": "rotated-and-translated",
+      "scene": {
+        "format": "tensorarchitect-facade-scene",
+        "schemaVersion": 2,
+        "id": "scene-demo",
+        "name": "办公立面 · 验证样例",
+        "revision": 1,
+        "units": "m",
+        "facade": {
+          "id": "F01",
+          "name": "西立面",
+          "width": 12,
+          "height": 8,
+          "azimuth": 233,
+          "origin": {
+            "x": 10,
+            "y": 3,
+            "z": -20
+          }
+        },
+        "location": {
+          "latitude": 30.2741,
+          "longitude": 120.1551,
+          "timezone": 8
+        },
+        "scenario": {
+          "year": 2026,
+          "month": 7,
+          "day": 21,
+          "startHour": 14,
+          "endHour": 16,
+          "stepMinutes": 30,
+          "dni": 700
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "name": "窗 01",
+            "u": 1.1,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0.9,
+            "rightFin": 0.3,
+            "locked": false
+          },
+          {
+            "id": "W02",
+            "name": "窗 02",
+            "u": 4.9,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W03",
+            "name": "窗 03",
+            "u": 8.7,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W04",
+            "name": "窗 04",
+            "u": 1.1,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W05",
+            "name": "窗 05",
+            "u": 4.9,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 1.5,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W06",
+            "name": "窗 06",
+            "u": 8.7,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          }
+        ],
+        "obstacles": [
+          {
+            "id": "CTX01",
+            "name": "外部遮挡体 · 验证用",
+            "u": 9.4,
+            "v": 0,
+            "n": 4,
+            "width": 3.8,
+            "height": 8.5,
+            "depth": 2.5
+          }
+        ],
+        "constraints": {
+          "maxProjection": 2,
+          "minSkyView": 0.35,
+          "catalogue": [
+            0,
+            0.3,
+            0.6,
+            0.9,
+            1.2,
+            1.5,
+            1.8,
+            2
+          ]
+        },
+        "provenance": {
+          "kind": "validation-example",
+          "reference": "显式尺寸验证样例",
+          "note": "不对应真实工程；外部箱体用于验证位置差异",
+          "geometryReviewed": false
+        }
+      },
+      "geometrySha256": "ac34e88c504bee574070f2b00ef86b99814f7fe2365122777877e2d5845d9084",
+      "sun": {
+        "altitude": 49.746004346193345,
+        "azimuth": 266.6411023517903,
+        "direction": {
+          "x": -0.6450671462177631,
+          "y": 0.7631874089753529,
+          "z": -0.037859683727660465
+        },
+        "declination": 20.61304213853576,
+        "equationOfTime": -6.356474968100734,
+        "solarTime": 14.904398750531657,
+        "model": "NOAA fractional-year, geometric sun centre",
+        "local": {
+          "u": -0.3579750117115995,
+          "v": 0.7631874089753529,
+          "n": 0.5379580557734661
+        },
+        "hour": 15
+      },
+      "randomRays": {
+        "count": 3000,
+        "mismatches": 0,
+        "inputSha256": "a865df8ea7cd1dbbe69e7028a267f1be62fcbed260e87e67cc6d57da6fb68aca",
+        "outputSha256": "6fc4e3a38ea39b9b85633ee561abacbe35dbb8dc934dce3d82c0b7a368691d07"
+      },
+      "instantIrradiance": {
+        "settings": {
+          "solarSourceAngularDiameterDegrees": 0.01,
+          "sourceRadianceWm2Sr": 29258592426.853542,
+          "samplesPerWindow": 400,
+          "parameters": [
+            "-h",
+            "-I+",
+            "-ab",
+            "0",
+            "-av",
+            "0",
+            "0",
+            "0",
+            "-dt",
+            "0",
+            "-dc",
+            "1",
+            "-ds",
+            "0",
+            "-dj",
+            "0",
+            "-dr",
+            "0",
+            "-bv+"
+          ],
+          "inputSha256": "e8ad6fef1ec669a0e283d27f37e96f953676d4cf153d30d2393501a02f20e581",
+          "outputSha256": "49bad2107ca70a00c51c240c00f2ef9b6eb0049eddde9e8083b2b89bb87ea64e"
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "radianceWm2": 171.339623,
+            "javascriptWm2": 171.33964076384896,
+            "absoluteDifferenceWm2": 1.7763848973118e-05
+          },
+          {
+            "id": "W02",
+            "radianceWm2": 241.005184,
+            "javascriptWm2": 241.0052089865128,
+            "absoluteDifferenceWm2": 2.4986512784153092e-05
+          },
+          {
+            "id": "W03",
+            "radianceWm2": 241.005184,
+            "javascriptWm2": 241.0052089865128,
+            "absoluteDifferenceWm2": 2.4986512784153092e-05
+          },
+          {
+            "id": "W04",
+            "radianceWm2": 241.005184,
+            "javascriptWm2": 241.0052089865128,
+            "absoluteDifferenceWm2": 2.4986512784153092e-05
+          },
+          {
+            "id": "W05",
+            "radianceWm2": 98.8497825,
+            "javascriptWm2": 98.8497927483744,
+            "absoluteDifferenceWm2": 1.0248374394450366e-05
+          },
+          {
+            "id": "W06",
+            "radianceWm2": 241.005184,
+            "javascriptWm2": 241.0052089865128,
+            "absoluteDifferenceWm2": 2.4986512784153092e-05
+          }
+        ],
+        "maxAbsoluteDifferenceWm2": 2.4986512784153092e-05
+      },
+      "standard": {
+        "engineVersion": "0.2.0",
+        "sceneKey": "{\"format\":\"tensorarchitect-facade-scene\",\"schemaVersion\":2,\"id\":\"scene-demo\",\"units\":\"m\",\"facade\":{\"id\":\"F01\",\"width\":12,\"height\":8,\"azimuth\":233,\"origin\":{\"x\":10,\"y\":3,\"z\":-20}},\"location\":{\"latitude\":30.2741,\"longitude\":120.1551,\"timezone\":8},\"scenario\":{\"year\":2026,\"month\":7,\"day\":21,\"startHour\":14,\"endHour\":16,\"stepMinutes\":30,\"dni\":700},\"windows\":[{\"id\":\"W01\",\"u\":1.1,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0.9,\"rightFin\":0.3,\"locked\":false},{\"id\":\"W02\",\"u\":4.9,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W03\",\"u\":8.7,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W04\",\"u\":1.1,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W05\",\"u\":4.9,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":1.5,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W06\",\"u\":8.7,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false}],\"obstacles\":[{\"id\":\"CTX01\",\"u\":9.4,\"v\":0,\"n\":4,\"width\":3.8,\"height\":8.5,\"depth\":2.5}],\"constraints\":{\"maxProjection\":2,\"minSkyView\":0.35,\"catalogue\":[0,0.3,0.6,0.9,1.2,1.5,1.8,2]}}",
+        "scene": {
+          "format": "tensorarchitect-facade-scene",
+          "schemaVersion": 2,
+          "id": "scene-demo",
+          "name": "办公立面 · 验证样例",
+          "revision": 1,
+          "units": "m",
+          "facade": {
+            "id": "F01",
+            "name": "西立面",
+            "width": 12,
+            "height": 8,
+            "azimuth": 233,
+            "origin": {
+              "x": 10,
+              "y": 3,
+              "z": -20
+            }
+          },
+          "location": {
+            "latitude": 30.2741,
+            "longitude": 120.1551,
+            "timezone": 8
+          },
+          "scenario": {
+            "year": 2026,
+            "month": 7,
+            "day": 21,
+            "startHour": 14,
+            "endHour": 16,
+            "stepMinutes": 30,
+            "dni": 700
+          },
+          "windows": [
+            {
+              "id": "W01",
+              "name": "窗 01",
+              "u": 1.1,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0.9,
+              "rightFin": 0.3,
+              "locked": false
+            },
+            {
+              "id": "W02",
+              "name": "窗 02",
+              "u": 4.9,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W03",
+              "name": "窗 03",
+              "u": 8.7,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W04",
+              "name": "窗 04",
+              "u": 1.1,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W05",
+              "name": "窗 05",
+              "u": 4.9,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 1.5,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W06",
+              "name": "窗 06",
+              "u": 8.7,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            }
+          ],
+          "obstacles": [
+            {
+              "id": "CTX01",
+              "name": "外部遮挡体 · 验证用",
+              "u": 9.4,
+              "v": 0,
+              "n": 4,
+              "width": 3.8,
+              "height": 8.5,
+              "depth": 2.5
+            }
+          ],
+          "constraints": {
+            "maxProjection": 2,
+            "minSkyView": 0.35,
+            "catalogue": [
+              0,
+              0.3,
+              0.6,
+              0.9,
+              1.2,
+              1.5,
+              1.8,
+              2
+            ]
+          },
+          "provenance": {
+            "kind": "validation-example",
+            "reference": "显式尺寸验证样例",
+            "note": "不对应真实工程；外部箱体用于验证位置差异",
+            "geometryReviewed": false
+          }
+        },
+        "quality": "standard",
+        "sun": {
+          "altitude": 49.746004346193345,
+          "azimuth": 266.6411023517903,
+          "direction": {
+            "x": -0.6450671462177631,
+            "y": 0.7631874089753529,
+            "z": -0.037859683727660465
+          },
+          "declination": 20.61304213853576,
+          "equationOfTime": -6.356474968100734,
+          "solarTime": 14.904398750531657,
+          "model": "NOAA fractional-year, geometric sun centre",
+          "local": {
+            "u": -0.3579750117115995,
+            "v": 0.7631874089753529,
+            "n": 0.5379580557734661
+          },
+          "hour": 15
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.33024521875248725,
+            "unshadedKWhM2": 0.7423670452751643,
+            "heatGainKWhM2": 0.14861034843861926,
+            "blockedFraction": 0.5551456373846994,
+            "exposureHours": 0.885,
+            "skyView": 0.4220679012345679,
+            "instantSunlitFraction": 0.43
+          },
+          {
+            "id": "W02",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.4743771552903659,
+            "unshadedKWhM2": 0.7423670452751643,
+            "heatGainKWhM2": 0.21346971988066465,
+            "blockedFraction": 0.36099378560839235,
+            "exposureHours": 1.265,
+            "skyView": 0.5601851851851852,
+            "instantSunlitFraction": 0.64
+          },
+          {
+            "id": "W03",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.4743771552903659,
+            "unshadedKWhM2": 0.7423670452751643,
+            "heatGainKWhM2": 0.21346971988066465,
+            "blockedFraction": 0.36099378560839235,
+            "exposureHours": 1.265,
+            "skyView": 0.5073302469135802,
+            "instantSunlitFraction": 0.64
+          },
+          {
+            "id": "W04",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.4743771552903659,
+            "unshadedKWhM2": 0.7423670452751643,
+            "heatGainKWhM2": 0.21346971988066465,
+            "blockedFraction": 0.36099378560839235,
+            "exposureHours": 1.265,
+            "skyView": 0.6593364197530864,
+            "instantSunlitFraction": 0.64
+          },
+          {
+            "id": "W05",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.21715430640103597,
+            "unshadedKWhM2": 0.7423670452751643,
+            "heatGainKWhM2": 0.09771943788046619,
+            "blockedFraction": 0.7074839086902813,
+            "exposureHours": 0.56,
+            "skyView": 0.5061728395061729,
+            "instantSunlitFraction": 0.24
+          },
+          {
+            "id": "W06",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.4743771552903659,
+            "unshadedKWhM2": 0.7423670452751643,
+            "heatGainKWhM2": 0.21346971988066465,
+            "blockedFraction": 0.36099378560839235,
+            "exposureHours": 1.265,
+            "skyView": 0.5594135802469136,
+            "instantSunlitFraction": 0.64
+          }
+        ],
+        "summary": {
+          "windowArea": 29.040000000000003,
+          "incidentKWh": 11.83335542816454,
+          "heatGainKWh": 5.3250099426740425,
+          "meanIncidentKWhM2": 0.40748469105249785,
+          "blockedFraction": 0.4511007814180916,
+          "meanSkyView": 0.5357510288065844
+        },
+        "constraints": {
+          "feasible": true,
+          "items": [
+            {
+              "id": "sky-view",
+              "label": "每扇窗最低窗外天空可见率",
+              "passed": true,
+              "value": 0.4220679012345679,
+              "limit": 0.35,
+              "windowIds": [],
+              "message": "所有窗达到本次几何筛选阈值；不是室内采光合格结论"
+            },
+            {
+              "id": "projection",
+              "label": "所有窗最大遮阳外挑",
+              "passed": true,
+              "value": 1.5,
+              "limit": 2,
+              "windowIds": [],
+              "message": "包含锁定窗和未参与搜索窗的所有上遮阳、左侧翼、右侧翼"
+            }
+          ]
+        },
+        "assumptions": [
+          "同一个显式立面场景：所有窗的遮阳和外部箱体共同参与遮挡；玻璃视为接收面，墙、遮阳和外部箱体为不透明面。",
+          "设计日采用用户给定的恒定 DNI；太阳位置为 NOAA 几何太阳中心近似，按指定 UTC 偏移的当地民用时间积分；无气象观测、散射辐射、地面反射或全年分析。",
+          "窗外天空可见率是每扇窗面积平均的上方、朝外四分之一球面可见立体角比例（分母 π sr），不是余弦加权视因数、室内采光、DF 或照度。",
+          "SHGC 折算直射得热指标=窗面直射入射量×常数 SHGC；不含角度依赖、热平衡、设备效率，不代表制冷负荷或节能量。",
+          "矩形窗和零厚度遮阳；无窗框、壁厚、曲面、透明遮阳或反射。采样积分近似不构成规范、结构、施工节点或实测精度认证。"
+        ],
+        "diagnostics": {
+          "surfaceCount": 33,
+          "opaqueSurfaceCount": 27,
+          "rayCount": 18552,
+          "settings": {
+            "windowDivisions": 10,
+            "skyPointDivisions": 3,
+            "skyAltitudeBands": 12,
+            "skyAzimuthBands": 24,
+            "timeDivisor": 1,
+            "timeStepMinutes": 30,
+            "timeSamples": 4,
+            "solarPointsPerWindow": 100,
+            "skyPointsPerWindow": 9,
+            "skyDirectionsPerPoint": 288
+          },
+          "gridMetric": "窗面采样点时段直射入射量",
+          "gridUnit": "kWh/m²",
+          "gridCoordinates": "立面绝对局部 u/v，单位 m",
+          "exposureHoursDefinition": "窗面积平均的几何直射暴露时长；逐点可见太阳时间积分，非任一点有日照的时间跨度",
+          "skyDefinition": "窗面积平均的无遮挡前上方立体角 / π；均匀立体角采样，无亮度或余弦权重",
+          "unshadedDefinition": "移除所有外部箱体和遮阳后的同朝向无限制窗面直射入射量，仅为遮挡分母",
+          "lowSunIncidentFraction": 0,
+          "nearConstraintBoundary": false,
+          "convergence": {
+            "status": "not-run",
+            "note": "单一分辨率结果；精细复算将比较标准网格。分辨率差值不是实际建筑预测误差上界。"
+          }
+        }
+      },
+      "fine": {
+        "engineVersion": "0.2.0",
+        "sceneKey": "{\"format\":\"tensorarchitect-facade-scene\",\"schemaVersion\":2,\"id\":\"scene-demo\",\"units\":\"m\",\"facade\":{\"id\":\"F01\",\"width\":12,\"height\":8,\"azimuth\":233,\"origin\":{\"x\":10,\"y\":3,\"z\":-20}},\"location\":{\"latitude\":30.2741,\"longitude\":120.1551,\"timezone\":8},\"scenario\":{\"year\":2026,\"month\":7,\"day\":21,\"startHour\":14,\"endHour\":16,\"stepMinutes\":30,\"dni\":700},\"windows\":[{\"id\":\"W01\",\"u\":1.1,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0.9,\"rightFin\":0.3,\"locked\":false},{\"id\":\"W02\",\"u\":4.9,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W03\",\"u\":8.7,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W04\",\"u\":1.1,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W05\",\"u\":4.9,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":1.5,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W06\",\"u\":8.7,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false}],\"obstacles\":[{\"id\":\"CTX01\",\"u\":9.4,\"v\":0,\"n\":4,\"width\":3.8,\"height\":8.5,\"depth\":2.5}],\"constraints\":{\"maxProjection\":2,\"minSkyView\":0.35,\"catalogue\":[0,0.3,0.6,0.9,1.2,1.5,1.8,2]}}",
+        "scene": {
+          "format": "tensorarchitect-facade-scene",
+          "schemaVersion": 2,
+          "id": "scene-demo",
+          "name": "办公立面 · 验证样例",
+          "revision": 1,
+          "units": "m",
+          "facade": {
+            "id": "F01",
+            "name": "西立面",
+            "width": 12,
+            "height": 8,
+            "azimuth": 233,
+            "origin": {
+              "x": 10,
+              "y": 3,
+              "z": -20
+            }
+          },
+          "location": {
+            "latitude": 30.2741,
+            "longitude": 120.1551,
+            "timezone": 8
+          },
+          "scenario": {
+            "year": 2026,
+            "month": 7,
+            "day": 21,
+            "startHour": 14,
+            "endHour": 16,
+            "stepMinutes": 30,
+            "dni": 700
+          },
+          "windows": [
+            {
+              "id": "W01",
+              "name": "窗 01",
+              "u": 1.1,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0.9,
+              "rightFin": 0.3,
+              "locked": false
+            },
+            {
+              "id": "W02",
+              "name": "窗 02",
+              "u": 4.9,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W03",
+              "name": "窗 03",
+              "u": 8.7,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W04",
+              "name": "窗 04",
+              "u": 1.1,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W05",
+              "name": "窗 05",
+              "u": 4.9,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 1.5,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W06",
+              "name": "窗 06",
+              "u": 8.7,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            }
+          ],
+          "obstacles": [
+            {
+              "id": "CTX01",
+              "name": "外部遮挡体 · 验证用",
+              "u": 9.4,
+              "v": 0,
+              "n": 4,
+              "width": 3.8,
+              "height": 8.5,
+              "depth": 2.5
+            }
+          ],
+          "constraints": {
+            "maxProjection": 2,
+            "minSkyView": 0.35,
+            "catalogue": [
+              0,
+              0.3,
+              0.6,
+              0.9,
+              1.2,
+              1.5,
+              1.8,
+              2
+            ]
+          },
+          "provenance": {
+            "kind": "validation-example",
+            "reference": "显式尺寸验证样例",
+            "note": "不对应真实工程；外部箱体用于验证位置差异",
+            "geometryReviewed": false
+          }
+        },
+        "quality": "fine",
+        "sun": {
+          "altitude": 49.746004346193345,
+          "azimuth": 266.6411023517903,
+          "direction": {
+            "x": -0.6450671462177631,
+            "y": 0.7631874089753529,
+            "z": -0.037859683727660465
+          },
+          "declination": 20.61304213853576,
+          "equationOfTime": -6.356474968100734,
+          "solarTime": 14.904398750531657,
+          "model": "NOAA fractional-year, geometric sun centre",
+          "local": {
+            "u": -0.3579750117115995,
+            "v": 0.7631874089753529,
+            "n": 0.5379580557734661
+          },
+          "hour": 15
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.32847494006199923,
+            "unshadedKWhM2": 0.7418325697713654,
+            "heatGainKWhM2": 0.14781372302789966,
+            "blockedFraction": 0.5572114875419449,
+            "exposureHours": 0.879375,
+            "skyView": 0.39513406635802467,
+            "instantSunlitFraction": 0.455
+          },
+          {
+            "id": "W02",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.476559979424577,
+            "unshadedKWhM2": 0.7418325697713654,
+            "heatGainKWhM2": 0.21445199074105967,
+            "blockedFraction": 0.35759091897049766,
+            "exposureHours": 1.268125,
+            "skyView": 0.5625723379629629,
+            "instantSunlitFraction": 0.64
+          },
+          {
+            "id": "W03",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.476559979424577,
+            "unshadedKWhM2": 0.7418325697713654,
+            "heatGainKWhM2": 0.21445199074105967,
+            "blockedFraction": 0.35759091897049766,
+            "exposureHours": 1.268125,
+            "skyView": 0.5077401620370371,
+            "instantSunlitFraction": 0.64
+          },
+          {
+            "id": "W04",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.476559979424577,
+            "unshadedKWhM2": 0.7418325697713654,
+            "heatGainKWhM2": 0.21445199074105967,
+            "blockedFraction": 0.35759091897049766,
+            "exposureHours": 1.268125,
+            "skyView": 0.6605661651234568,
+            "instantSunlitFraction": 0.64
+          },
+          {
+            "id": "W05",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.21952713094433535,
+            "unshadedKWhM2": 0.7418325697713654,
+            "heatGainKWhM2": 0.09878720892495091,
+            "blockedFraction": 0.7040745582092814,
+            "exposureHours": 0.566875,
+            "skyView": 0.5084394290123457,
+            "instantSunlitFraction": 0.2625
+          },
+          {
+            "id": "W06",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.476559979424577,
+            "unshadedKWhM2": 0.7418325697713654,
+            "heatGainKWhM2": 0.21445199074105967,
+            "blockedFraction": 0.35759091897049766,
+            "exposureHours": 1.268125,
+            "skyView": 0.5643084490740741,
+            "instantSunlitFraction": 0.64
+          }
+        ],
+        "summary": {
+          "windowArea": 29.040000000000003,
+          "incidentKWh": 11.878531225330473,
+          "heatGainKWh": 5.345339051398713,
+          "meanIncidentKWhM2": 0.40904033145077384,
+          "blockedFraction": 0.44860828693886934,
+          "meanSkyView": 0.5331267682613169
+        },
+        "constraints": {
+          "feasible": true,
+          "items": [
+            {
+              "id": "sky-view",
+              "label": "每扇窗最低窗外天空可见率",
+              "passed": true,
+              "value": 0.39513406635802467,
+              "limit": 0.35,
+              "windowIds": [],
+              "message": "所有窗达到本次几何筛选阈值；不是室内采光合格结论"
+            },
+            {
+              "id": "projection",
+              "label": "所有窗最大遮阳外挑",
+              "passed": true,
+              "value": 1.5,
+              "limit": 2,
+              "windowIds": [],
+              "message": "包含锁定窗和未参与搜索窗的所有上遮阳、左侧翼、右侧翼"
+            }
+          ]
+        },
+        "assumptions": [
+          "同一个显式立面场景：所有窗的遮阳和外部箱体共同参与遮挡；玻璃视为接收面，墙、遮阳和外部箱体为不透明面。",
+          "设计日采用用户给定的恒定 DNI；太阳位置为 NOAA 几何太阳中心近似，按指定 UTC 偏移的当地民用时间积分；无气象观测、散射辐射、地面反射或全年分析。",
+          "窗外天空可见率是每扇窗面积平均的上方、朝外四分之一球面可见立体角比例（分母 π sr），不是余弦加权视因数、室内采光、DF 或照度。",
+          "SHGC 折算直射得热指标=窗面直射入射量×常数 SHGC；不含角度依赖、热平衡、设备效率，不代表制冷负荷或节能量。",
+          "矩形窗和零厚度遮阳；无窗框、壁厚、曲面、透明遮阳或反射。采样积分近似不构成规范、结构、施工节点或实测精度认证。"
+        ],
+        "diagnostics": {
+          "surfaceCount": 33,
+          "opaqueSurfaceCount": 27,
+          "rayCount": 270432,
+          "settings": {
+            "windowDivisions": 20,
+            "skyPointDivisions": 6,
+            "skyAltitudeBands": 24,
+            "skyAzimuthBands": 48,
+            "timeDivisor": 2,
+            "timeStepMinutes": 15,
+            "timeSamples": 8,
+            "solarPointsPerWindow": 400,
+            "skyPointsPerWindow": 36,
+            "skyDirectionsPerPoint": 1152
+          },
+          "gridMetric": "窗面采样点时段直射入射量",
+          "gridUnit": "kWh/m²",
+          "gridCoordinates": "立面绝对局部 u/v，单位 m",
+          "exposureHoursDefinition": "窗面积平均的几何直射暴露时长；逐点可见太阳时间积分，非任一点有日照的时间跨度",
+          "skyDefinition": "窗面积平均的无遮挡前上方立体角 / π；均匀立体角采样，无亮度或余弦权重",
+          "unshadedDefinition": "移除所有外部箱体和遮阳后的同朝向无限制窗面直射入射量，仅为遮挡分母",
+          "lowSunIncidentFraction": 0,
+          "nearConstraintBoundary": false,
+          "convergence": {
+            "status": "compared",
+            "referenceQuality": "standard",
+            "meanIncidentDifferenceKWhM2": 0.0015556403982759925,
+            "maxWindowIncidentDifferenceKWhM2": 0.0023728245432993733,
+            "maxWindowSkyViewDifference": 0.026933834876543217,
+            "coarseFeasible": true,
+            "fineFeasible": true,
+            "windows": [
+              {
+                "id": "W01",
+                "incidentDifferenceKWhM2": -0.0017702786904880141,
+                "skyViewDifference": -0.026933834876543217
+              },
+              {
+                "id": "W02",
+                "incidentDifferenceKWhM2": 0.0021828241342111143,
+                "skyViewDifference": 0.002387152777777679
+              },
+              {
+                "id": "W03",
+                "incidentDifferenceKWhM2": 0.0021828241342111143,
+                "skyViewDifference": 0.0004099151234568943
+              },
+              {
+                "id": "W04",
+                "incidentDifferenceKWhM2": 0.0021828241342111143,
+                "skyViewDifference": 0.0012297453703703498
+              },
+              {
+                "id": "W05",
+                "incidentDifferenceKWhM2": 0.0023728245432993733,
+                "skyViewDifference": 0.002266589506172867
+              },
+              {
+                "id": "W06",
+                "incidentDifferenceKWhM2": 0.0021828241342111143,
+                "skyViewDifference": 0.004894868827160503
+              }
+            ],
+            "note": "同时加密窗面、天空方向和时间步长得到的观测差值；不是严格误差界，也不验证现实建筑或规范合格。"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "low-sun",
+      "scene": {
+        "format": "tensorarchitect-facade-scene",
+        "schemaVersion": 2,
+        "id": "scene-demo",
+        "name": "办公立面 · 验证样例",
+        "revision": 1,
+        "units": "m",
+        "facade": {
+          "id": "F01",
+          "name": "西立面",
+          "width": 12,
+          "height": 8,
+          "azimuth": 270,
+          "origin": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        "location": {
+          "latitude": 0,
+          "longitude": 0,
+          "timezone": 0
+        },
+        "scenario": {
+          "year": 2026,
+          "month": 3,
+          "day": 21,
+          "startHour": 17.4,
+          "endHour": 18.4,
+          "stepMinutes": 10,
+          "dni": 700
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "name": "窗 01",
+            "u": 1.1,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W02",
+            "name": "窗 02",
+            "u": 4.9,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W03",
+            "name": "窗 03",
+            "u": 8.7,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W04",
+            "name": "窗 04",
+            "u": 1.1,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W05",
+            "name": "窗 05",
+            "u": 4.9,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W06",
+            "name": "窗 06",
+            "u": 8.7,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          }
+        ],
+        "obstacles": [
+          {
+            "id": "CTX01",
+            "name": "外部遮挡体 · 验证用",
+            "u": 9.4,
+            "v": 0,
+            "n": 4,
+            "width": 3.8,
+            "height": 8.5,
+            "depth": 2.5
+          }
+        ],
+        "constraints": {
+          "maxProjection": 2,
+          "minSkyView": 0.35,
+          "catalogue": [
+            0,
+            0.3,
+            0.6,
+            0.9,
+            1.2,
+            1.5,
+            1.8,
+            2
+          ]
+        },
+        "provenance": {
+          "kind": "validation-example",
+          "reference": "显式尺寸验证样例",
+          "note": "不对应真实工程；外部箱体用于验证位置差异",
+          "geometryReviewed": false
+        }
+      },
+      "geometrySha256": "a16c3bbd56642f232bcacf9eff55ccf0935be6d20741dddf8462505e83bc8a38",
+      "sun": {
+        "altitude": 3.4455968623976516,
+        "azimuth": 270.031228858586,
+        "direction": {
+          "x": -0.9981921666317356,
+          "y": 0.0601007693175029,
+          "z": 0.0005440611047650412
+        },
+        "declination": 0.031172406638113558,
+        "equationOfTime": -7.7823894918640955,
+        "solarTime": 17.77029350846893,
+        "model": "NOAA fractional-year, geometric sun centre",
+        "local": {
+          "u": -0.0005440611047652246,
+          "v": 0.0601007693175029,
+          "n": 0.9981921666317356
+        },
+        "hour": 17.9
+      },
+      "randomRays": {
+        "count": 3000,
+        "mismatches": 0,
+        "inputSha256": "e5e5dc82d530dfa36d41e67128a7cb86eb851220b89c68bdcaf16f789277fd9f",
+        "outputSha256": "4f4774f688ed84b0d7b5ab29af9cedcc310fbe4a1f19c7a4b381c7da0f41b462"
+      },
+      "instantIrradiance": {
+        "settings": {
+          "solarSourceAngularDiameterDegrees": 0.01,
+          "sourceRadianceWm2Sr": 29258592426.853542,
+          "samplesPerWindow": 400,
+          "parameters": [
+            "-h",
+            "-I+",
+            "-ab",
+            "0",
+            "-av",
+            "0",
+            "0",
+            "0",
+            "-dt",
+            "0",
+            "-dc",
+            "1",
+            "-ds",
+            "0",
+            "-dj",
+            "0",
+            "-dr",
+            "0",
+            "-bv+"
+          ],
+          "inputSha256": "65df3394f477c7006e65aba552607994d488752dab69c49e6d6a099047904e65",
+          "outputSha256": "9f13c2ac37d2539040b30b37bcbadf5e9cd1bf69abcf22dd9af78d85a5a7a502"
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "radianceWm2": 698.7346000000001,
+            "javascriptWm2": 698.7345166422149,
+            "absoluteDifferenceWm2": 8.335778522905457e-05
+          },
+          {
+            "id": "W02",
+            "radianceWm2": 698.7346000000001,
+            "javascriptWm2": 698.7345166422149,
+            "absoluteDifferenceWm2": 8.335778522905457e-05
+          },
+          {
+            "id": "W03",
+            "radianceWm2": 209.62038,
+            "javascriptWm2": 209.62035499266446,
+            "absoluteDifferenceWm2": 2.5007335551663346e-05
+          },
+          {
+            "id": "W04",
+            "radianceWm2": 698.7346000000001,
+            "javascriptWm2": 698.7345166422149,
+            "absoluteDifferenceWm2": 8.335778522905457e-05
+          },
+          {
+            "id": "W05",
+            "radianceWm2": 698.7346000000001,
+            "javascriptWm2": 698.7345166422149,
+            "absoluteDifferenceWm2": 8.335778522905457e-05
+          },
+          {
+            "id": "W06",
+            "radianceWm2": 209.62038,
+            "javascriptWm2": 209.62035499266446,
+            "absoluteDifferenceWm2": 2.5007335551663346e-05
+          }
+        ],
+        "maxAbsoluteDifferenceWm2": 8.335778522905457e-05
+      },
+      "standard": {
+        "engineVersion": "0.2.0",
+        "sceneKey": "{\"format\":\"tensorarchitect-facade-scene\",\"schemaVersion\":2,\"id\":\"scene-demo\",\"units\":\"m\",\"facade\":{\"id\":\"F01\",\"width\":12,\"height\":8,\"azimuth\":270,\"origin\":{\"x\":0,\"y\":0,\"z\":0}},\"location\":{\"latitude\":0,\"longitude\":0,\"timezone\":0},\"scenario\":{\"year\":2026,\"month\":3,\"day\":21,\"startHour\":17.4,\"endHour\":18.4,\"stepMinutes\":10,\"dni\":700},\"windows\":[{\"id\":\"W01\",\"u\":1.1,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W02\",\"u\":4.9,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W03\",\"u\":8.7,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W04\",\"u\":1.1,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W05\",\"u\":4.9,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W06\",\"u\":8.7,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false}],\"obstacles\":[{\"id\":\"CTX01\",\"u\":9.4,\"v\":0,\"n\":4,\"width\":3.8,\"height\":8.5,\"depth\":2.5}],\"constraints\":{\"maxProjection\":2,\"minSkyView\":0.35,\"catalogue\":[0,0.3,0.6,0.9,1.2,1.5,1.8,2]}}",
+        "scene": {
+          "format": "tensorarchitect-facade-scene",
+          "schemaVersion": 2,
+          "id": "scene-demo",
+          "name": "办公立面 · 验证样例",
+          "revision": 1,
+          "units": "m",
+          "facade": {
+            "id": "F01",
+            "name": "西立面",
+            "width": 12,
+            "height": 8,
+            "azimuth": 270,
+            "origin": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          },
+          "location": {
+            "latitude": 0,
+            "longitude": 0,
+            "timezone": 0
+          },
+          "scenario": {
+            "year": 2026,
+            "month": 3,
+            "day": 21,
+            "startHour": 17.4,
+            "endHour": 18.4,
+            "stepMinutes": 10,
+            "dni": 700
+          },
+          "windows": [
+            {
+              "id": "W01",
+              "name": "窗 01",
+              "u": 1.1,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W02",
+              "name": "窗 02",
+              "u": 4.9,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W03",
+              "name": "窗 03",
+              "u": 8.7,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W04",
+              "name": "窗 04",
+              "u": 1.1,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W05",
+              "name": "窗 05",
+              "u": 4.9,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W06",
+              "name": "窗 06",
+              "u": 8.7,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            }
+          ],
+          "obstacles": [
+            {
+              "id": "CTX01",
+              "name": "外部遮挡体 · 验证用",
+              "u": 9.4,
+              "v": 0,
+              "n": 4,
+              "width": 3.8,
+              "height": 8.5,
+              "depth": 2.5
+            }
+          ],
+          "constraints": {
+            "maxProjection": 2,
+            "minSkyView": 0.35,
+            "catalogue": [
+              0,
+              0.3,
+              0.6,
+              0.9,
+              1.2,
+              1.5,
+              1.8,
+              2
+            ]
+          },
+          "provenance": {
+            "kind": "validation-example",
+            "reference": "显式尺寸验证样例",
+            "note": "不对应真实工程；外部箱体用于验证位置差异",
+            "geometryReviewed": false
+          }
+        },
+        "quality": "standard",
+        "sun": {
+          "altitude": 3.4455968623976516,
+          "azimuth": 270.031228858586,
+          "direction": {
+            "x": -0.9981921666317356,
+            "y": 0.0601007693175029,
+            "z": 0.0005440611047650412
+          },
+          "declination": 0.031172406638113558,
+          "equationOfTime": -7.7823894918640955,
+          "solarTime": 17.77029350846893,
+          "model": "NOAA fractional-year, geometric sun centre",
+          "local": {
+            "u": -0.0005440611047652246,
+            "v": 0.0601007693175029,
+            "n": 0.9981921666317356
+          },
+          "hour": 17.9
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.46360345475130077,
+            "unshadedKWhM2": 0.46360345475130144,
+            "heatGainKWhM2": 0.20862155463808535,
+            "blockedFraction": 1.4432899320127035e-15,
+            "exposureHours": 0.6666666666666637,
+            "skyView": 0.6358024691358025,
+            "instantSunlitFraction": 1
+          },
+          {
+            "id": "W02",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.46360345475130077,
+            "unshadedKWhM2": 0.46360345475130144,
+            "heatGainKWhM2": 0.20862155463808535,
+            "blockedFraction": 1.4432899320127035e-15,
+            "exposureHours": 0.6666666666666637,
+            "skyView": 0.5729166666666666,
+            "instantSunlitFraction": 1
+          },
+          {
+            "id": "W03",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.13908103642539033,
+            "unshadedKWhM2": 0.46360345475130144,
+            "heatGainKWhM2": 0.06258646639142565,
+            "blockedFraction": 0.7000000000000002,
+            "exposureHours": 0.20000000000000004,
+            "skyView": 0.5165895061728395,
+            "instantSunlitFraction": 0.3
+          },
+          {
+            "id": "W04",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.46360345475130077,
+            "unshadedKWhM2": 0.46360345475130144,
+            "heatGainKWhM2": 0.20862155463808535,
+            "blockedFraction": 1.4432899320127035e-15,
+            "exposureHours": 0.6666666666666637,
+            "skyView": 0.6685956790123457,
+            "instantSunlitFraction": 1
+          },
+          {
+            "id": "W05",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.46360345475130077,
+            "unshadedKWhM2": 0.46360345475130144,
+            "heatGainKWhM2": 0.20862155463808535,
+            "blockedFraction": 1.4432899320127035e-15,
+            "exposureHours": 0.6666666666666637,
+            "skyView": 0.6203703703703703,
+            "instantSunlitFraction": 1
+          },
+          {
+            "id": "W06",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.13908103642539033,
+            "unshadedKWhM2": 0.46360345475130144,
+            "heatGainKWhM2": 0.06258646639142565,
+            "blockedFraction": 0.7000000000000002,
+            "exposureHours": 0.20000000000000004,
+            "skyView": 0.5690586419753086,
+            "instantSunlitFraction": 0.3
+          }
+        ],
+        "summary": {
+          "windowArea": 29.040000000000003,
+          "incidentKWh": 10.321667316582962,
+          "heatGainKWh": 4.644750292462333,
+          "meanIncidentKWhM2": 0.35542931530933064,
+          "blockedFraction": 0.23333333333333428,
+          "meanSkyView": 0.5972222222222223
+        },
+        "constraints": {
+          "feasible": true,
+          "items": [
+            {
+              "id": "sky-view",
+              "label": "每扇窗最低窗外天空可见率",
+              "passed": true,
+              "value": 0.5165895061728395,
+              "limit": 0.35,
+              "windowIds": [],
+              "message": "所有窗达到本次几何筛选阈值；不是室内采光合格结论"
+            },
+            {
+              "id": "projection",
+              "label": "所有窗最大遮阳外挑",
+              "passed": true,
+              "value": 0.6,
+              "limit": 2,
+              "windowIds": [],
+              "message": "包含锁定窗和未参与搜索窗的所有上遮阳、左侧翼、右侧翼"
+            }
+          ]
+        },
+        "assumptions": [
+          "同一个显式立面场景：所有窗的遮阳和外部箱体共同参与遮挡；玻璃视为接收面，墙、遮阳和外部箱体为不透明面。",
+          "设计日采用用户给定的恒定 DNI；太阳位置为 NOAA 几何太阳中心近似，按指定 UTC 偏移的当地民用时间积分；无气象观测、散射辐射、地面反射或全年分析。",
+          "窗外天空可见率是每扇窗面积平均的上方、朝外四分之一球面可见立体角比例（分母 π sr），不是余弦加权视因数、室内采光、DF 或照度。",
+          "SHGC 折算直射得热指标=窗面直射入射量×常数 SHGC；不含角度依赖、热平衡、设备效率，不代表制冷负荷或节能量。",
+          "矩形窗和零厚度遮阳；无窗框、壁厚、曲面、透明遮阳或反射。采样积分近似不构成规范、结构、施工节点或实测精度认证。"
+        ],
+        "diagnostics": {
+          "surfaceCount": 31,
+          "opaqueSurfaceCount": 25,
+          "rayCount": 18552,
+          "settings": {
+            "windowDivisions": 10,
+            "skyPointDivisions": 3,
+            "skyAltitudeBands": 12,
+            "skyAzimuthBands": 24,
+            "timeDivisor": 1,
+            "timeStepMinutes": 10,
+            "timeSamples": 6,
+            "solarPointsPerWindow": 100,
+            "skyPointsPerWindow": 9,
+            "skyDirectionsPerPoint": 288
+          },
+          "gridMetric": "窗面采样点时段直射入射量",
+          "gridUnit": "kWh/m²",
+          "gridCoordinates": "立面绝对局部 u/v，单位 m",
+          "exposureHoursDefinition": "窗面积平均的几何直射暴露时长；逐点可见太阳时间积分，非任一点有日照的时间跨度",
+          "skyDefinition": "窗面积平均的无遮挡前上方立体角 / π；均匀立体角采样，无亮度或余弦权重",
+          "unshadedDefinition": "移除所有外部箱体和遮阳后的同朝向无限制窗面直射入射量，仅为遮挡分母",
+          "lowSunIncidentFraction": 0.5022742016360289,
+          "nearConstraintBoundary": false,
+          "convergence": {
+            "status": "not-run",
+            "note": "单一分辨率结果；精细复算将比较标准网格。分辨率差值不是实际建筑预测误差上界。"
+          }
+        }
+      },
+      "fine": {
+        "engineVersion": "0.2.0",
+        "sceneKey": "{\"format\":\"tensorarchitect-facade-scene\",\"schemaVersion\":2,\"id\":\"scene-demo\",\"units\":\"m\",\"facade\":{\"id\":\"F01\",\"width\":12,\"height\":8,\"azimuth\":270,\"origin\":{\"x\":0,\"y\":0,\"z\":0}},\"location\":{\"latitude\":0,\"longitude\":0,\"timezone\":0},\"scenario\":{\"year\":2026,\"month\":3,\"day\":21,\"startHour\":17.4,\"endHour\":18.4,\"stepMinutes\":10,\"dni\":700},\"windows\":[{\"id\":\"W01\",\"u\":1.1,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W02\",\"u\":4.9,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W03\",\"u\":8.7,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W04\",\"u\":1.1,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W05\",\"u\":4.9,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W06\",\"u\":8.7,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false}],\"obstacles\":[{\"id\":\"CTX01\",\"u\":9.4,\"v\":0,\"n\":4,\"width\":3.8,\"height\":8.5,\"depth\":2.5}],\"constraints\":{\"maxProjection\":2,\"minSkyView\":0.35,\"catalogue\":[0,0.3,0.6,0.9,1.2,1.5,1.8,2]}}",
+        "scene": {
+          "format": "tensorarchitect-facade-scene",
+          "schemaVersion": 2,
+          "id": "scene-demo",
+          "name": "办公立面 · 验证样例",
+          "revision": 1,
+          "units": "m",
+          "facade": {
+            "id": "F01",
+            "name": "西立面",
+            "width": 12,
+            "height": 8,
+            "azimuth": 270,
+            "origin": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          },
+          "location": {
+            "latitude": 0,
+            "longitude": 0,
+            "timezone": 0
+          },
+          "scenario": {
+            "year": 2026,
+            "month": 3,
+            "day": 21,
+            "startHour": 17.4,
+            "endHour": 18.4,
+            "stepMinutes": 10,
+            "dni": 700
+          },
+          "windows": [
+            {
+              "id": "W01",
+              "name": "窗 01",
+              "u": 1.1,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W02",
+              "name": "窗 02",
+              "u": 4.9,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W03",
+              "name": "窗 03",
+              "u": 8.7,
+              "v": 1,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W04",
+              "name": "窗 04",
+              "u": 1.1,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W05",
+              "name": "窗 05",
+              "u": 4.9,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W06",
+              "name": "窗 06",
+              "u": 8.7,
+              "v": 4.7,
+              "width": 2.2,
+              "height": 2.2,
+              "glassSHGC": 0.45,
+              "overhang": 0.6,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            }
+          ],
+          "obstacles": [
+            {
+              "id": "CTX01",
+              "name": "外部遮挡体 · 验证用",
+              "u": 9.4,
+              "v": 0,
+              "n": 4,
+              "width": 3.8,
+              "height": 8.5,
+              "depth": 2.5
+            }
+          ],
+          "constraints": {
+            "maxProjection": 2,
+            "minSkyView": 0.35,
+            "catalogue": [
+              0,
+              0.3,
+              0.6,
+              0.9,
+              1.2,
+              1.5,
+              1.8,
+              2
+            ]
+          },
+          "provenance": {
+            "kind": "validation-example",
+            "reference": "显式尺寸验证样例",
+            "note": "不对应真实工程；外部箱体用于验证位置差异",
+            "geometryReviewed": false
+          }
+        },
+        "quality": "fine",
+        "sun": {
+          "altitude": 3.4455968623976516,
+          "azimuth": 270.031228858586,
+          "direction": {
+            "x": -0.9981921666317356,
+            "y": 0.0601007693175029,
+            "z": 0.0005440611047650412
+          },
+          "declination": 0.031172406638113558,
+          "equationOfTime": -7.7823894918640955,
+          "solarTime": 17.77029350846893,
+          "model": "NOAA fractional-year, geometric sun centre",
+          "local": {
+            "u": -0.0005440611047652246,
+            "v": 0.0601007693175029,
+            "n": 0.9981921666317356
+          },
+          "hour": 17.9
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.5074674931356611,
+            "unshadedKWhM2": 0.5219082741335408,
+            "heatGainKWhM2": 0.2283603719110475,
+            "blockedFraction": 0.027669193445637452,
+            "exposureHours": 0.7291666666666754,
+            "skyView": 0.6378761574074074,
+            "instantSunlitFraction": 1
+          },
+          {
+            "id": "W02",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.5074674931356611,
+            "unshadedKWhM2": 0.5219082741335408,
+            "heatGainKWhM2": 0.2283603719110475,
+            "blockedFraction": 0.027669193445637452,
+            "exposureHours": 0.7291666666666754,
+            "skyView": 0.5755208333333334,
+            "instantSunlitFraction": 1
+          },
+          {
+            "id": "W03",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.1522402479406978,
+            "unshadedKWhM2": 0.5219082741335408,
+            "heatGainKWhM2": 0.068508111573314,
+            "blockedFraction": 0.7083007580336922,
+            "exposureHours": 0.21874999999999847,
+            "skyView": 0.5170476466049383,
+            "instantSunlitFraction": 0.3
+          },
+          {
+            "id": "W04",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.5074674931356611,
+            "unshadedKWhM2": 0.5219082741335408,
+            "heatGainKWhM2": 0.2283603719110475,
+            "blockedFraction": 0.027669193445637452,
+            "exposureHours": 0.7291666666666754,
+            "skyView": 0.6715615354938271,
+            "instantSunlitFraction": 1
+          },
+          {
+            "id": "W05",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.5074674931356611,
+            "unshadedKWhM2": 0.5219082741335408,
+            "heatGainKWhM2": 0.2283603719110475,
+            "blockedFraction": 0.027669193445637452,
+            "exposureHours": 0.7291666666666754,
+            "skyView": 0.6266155478395061,
+            "instantSunlitFraction": 1
+          },
+          {
+            "id": "W06",
+            "area": 4.840000000000001,
+            "incidentKWhM2": 0.1522402479406978,
+            "unshadedKWhM2": 0.5219082741335408,
+            "heatGainKWhM2": 0.068508111573314,
+            "blockedFraction": 0.7083007580336922,
+            "exposureHours": 0.21874999999999847,
+            "skyView": 0.5758101851851852,
+            "instantSunlitFraction": 0.3
+          }
+        ],
+        "summary": {
+          "windowArea": 29.040000000000003,
+          "incidentKWh": 11.298256267172356,
+          "heatGainKWh": 5.08421532022756,
+          "meanIncidentKWhM2": 0.3890584114040067,
+          "blockedFraction": 0.25454638164165555,
+          "meanSkyView": 0.6007386509773663
+        },
+        "constraints": {
+          "feasible": true,
+          "items": [
+            {
+              "id": "sky-view",
+              "label": "每扇窗最低窗外天空可见率",
+              "passed": true,
+              "value": 0.5170476466049383,
+              "limit": 0.35,
+              "windowIds": [],
+              "message": "所有窗达到本次几何筛选阈值；不是室内采光合格结论"
+            },
+            {
+              "id": "projection",
+              "label": "所有窗最大遮阳外挑",
+              "passed": true,
+              "value": 0.6,
+              "limit": 2,
+              "windowIds": [],
+              "message": "包含锁定窗和未参与搜索窗的所有上遮阳、左侧翼、右侧翼"
+            }
+          ]
+        },
+        "assumptions": [
+          "同一个显式立面场景：所有窗的遮阳和外部箱体共同参与遮挡；玻璃视为接收面，墙、遮阳和外部箱体为不透明面。",
+          "设计日采用用户给定的恒定 DNI；太阳位置为 NOAA 几何太阳中心近似，按指定 UTC 偏移的当地民用时间积分；无气象观测、散射辐射、地面反射或全年分析。",
+          "窗外天空可见率是每扇窗面积平均的上方、朝外四分之一球面可见立体角比例（分母 π sr），不是余弦加权视因数、室内采光、DF 或照度。",
+          "SHGC 折算直射得热指标=窗面直射入射量×常数 SHGC；不含角度依赖、热平衡、设备效率，不代表制冷负荷或节能量。",
+          "矩形窗和零厚度遮阳；无窗框、壁厚、曲面、透明遮阳或反射。采样积分近似不构成规范、结构、施工节点或实测精度认证。"
+        ],
+        "diagnostics": {
+          "surfaceCount": 31,
+          "opaqueSurfaceCount": 25,
+          "rayCount": 272832,
+          "settings": {
+            "windowDivisions": 20,
+            "skyPointDivisions": 6,
+            "skyAltitudeBands": 24,
+            "skyAzimuthBands": 48,
+            "timeDivisor": 2,
+            "timeStepMinutes": 5,
+            "timeSamples": 12,
+            "solarPointsPerWindow": 400,
+            "skyPointsPerWindow": 36,
+            "skyDirectionsPerPoint": 1152
+          },
+          "gridMetric": "窗面采样点时段直射入射量",
+          "gridUnit": "kWh/m²",
+          "gridCoordinates": "立面绝对局部 u/v，单位 m",
+          "exposureHoursDefinition": "窗面积平均的几何直射暴露时长；逐点可见太阳时间积分，非任一点有日照的时间跨度",
+          "skyDefinition": "窗面积平均的无遮挡前上方立体角 / π；均匀立体角采样，无亮度或余弦权重",
+          "unshadedDefinition": "移除所有外部箱体和遮阳后的同朝向无限制窗面直射入射量，仅为遮挡分母",
+          "lowSunIncidentFraction": 0.4466161310871327,
+          "nearConstraintBoundary": false,
+          "convergence": {
+            "status": "compared",
+            "referenceQuality": "standard",
+            "meanIncidentDifferenceKWhM2": 0.03362909609467607,
+            "maxWindowIncidentDifferenceKWhM2": 0.043864038384360315,
+            "maxWindowSkyViewDifference": 0.006751543209876587,
+            "coarseFeasible": true,
+            "fineFeasible": true,
+            "windows": [
+              {
+                "id": "W01",
+                "incidentDifferenceKWhM2": 0.043864038384360315,
+                "skyViewDifference": 0.002073688271604923
+              },
+              {
+                "id": "W02",
+                "incidentDifferenceKWhM2": 0.043864038384360315,
+                "skyViewDifference": 0.0026041666666667407
+              },
+              {
+                "id": "W03",
+                "incidentDifferenceKWhM2": 0.013159211515307467,
+                "skyViewDifference": 0.00045814043209879696
+              },
+              {
+                "id": "W04",
+                "incidentDifferenceKWhM2": 0.043864038384360315,
+                "skyViewDifference": 0.0029658564814813992
+              },
+              {
+                "id": "W05",
+                "incidentDifferenceKWhM2": 0.043864038384360315,
+                "skyViewDifference": 0.006245177469135776
+              },
+              {
+                "id": "W06",
+                "incidentDifferenceKWhM2": 0.013159211515307467,
+                "skyViewDifference": 0.006751543209876587
+              }
+            ],
+            "note": "同时加密窗面、天空方向和时间步长得到的观测差值；不是严格误差界，也不验证现实建筑或规范合格。"
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "neighbor-shade",
+      "scene": {
+        "format": "tensorarchitect-facade-scene",
+        "schemaVersion": 2,
+        "id": "scene-demo",
+        "name": "办公立面 · 验证样例",
+        "revision": 1,
+        "units": "m",
+        "facade": {
+          "id": "F01",
+          "name": "西立面",
+          "width": 6,
+          "height": 8,
+          "azimuth": 180,
+          "origin": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        "location": {
+          "latitude": 45,
+          "longitude": 0,
+          "timezone": 0
+        },
+        "scenario": {
+          "year": 2026,
+          "month": 6,
+          "day": 21,
+          "startHour": 11,
+          "endHour": 13,
+          "stepMinutes": 30,
+          "dni": 700
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "name": "lower",
+            "u": 1,
+            "v": 1,
+            "width": 2,
+            "height": 2,
+            "glassSHGC": 0.5,
+            "overhang": 0,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W02",
+            "name": "upper",
+            "u": 1,
+            "v": 4,
+            "width": 2,
+            "height": 2,
+            "glassSHGC": 0.5,
+            "overhang": 1.5,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          }
+        ],
+        "obstacles": [],
+        "constraints": {
+          "maxProjection": 3,
+          "minSkyView": 0.35,
+          "catalogue": [
+            0,
+            0.3,
+            0.6,
+            0.9,
+            1.2,
+            1.5,
+            1.8,
+            2
+          ]
+        },
+        "provenance": {
+          "kind": "validation-example",
+          "reference": "显式尺寸验证样例",
+          "note": "不对应真实工程；外部箱体用于验证位置差异",
+          "geometryReviewed": false
+        }
+      },
+      "geometrySha256": "63021152ce4d1f682b190bea8113b32c5afc7e810c3d6b12d676288bc80fdbeb",
+      "sun": {
+        "altitude": 68.45034663984283,
+        "azimuth": 179.1706187267689,
+        "direction": {
+          "x": 0.005316748370394966,
+          "y": 0.9300996033191683,
+          "z": -0.3672689206729744
+        },
+        "declination": 23.452046074516133,
+        "equationOfTime": -1.3282368002224763,
+        "solarTime": 11.977862719996292,
+        "model": "NOAA fractional-year, geometric sun centre",
+        "local": {
+          "u": 0.005316748370394921,
+          "v": 0.9300996033191683,
+          "n": 0.3672689206729744
+        },
+        "hour": 12
+      },
+      "randomRays": {
+        "count": 3000,
+        "mismatches": 0,
+        "inputSha256": "d9164d265b04123af5405b3fc66b2d63a903658560003d942b8da719a8183828",
+        "outputSha256": "df2b34217a9c3a809ae063134dbb5bd42868a10545d8d67402f5f86cbedc1b27"
+      },
+      "instantIrradiance": {
+        "settings": {
+          "solarSourceAngularDiameterDegrees": 0.01,
+          "sourceRadianceWm2Sr": 29258592426.853542,
+          "samplesPerWindow": 400,
+          "parameters": [
+            "-h",
+            "-I+",
+            "-ab",
+            "0",
+            "-av",
+            "0",
+            "0",
+            "0",
+            "-dt",
+            "0",
+            "-dc",
+            "1",
+            "-ds",
+            "0",
+            "-dj",
+            "0",
+            "-dr",
+            "0",
+            "-bv+"
+          ],
+          "inputSha256": "ddb8c04540c2429a9c01ef7bd75150088afcaa4bc33c80449deffe165e6b0321",
+          "outputSha256": "2f9e1a7fd8a74529e741881b6bfb681025539be5f78da7b930fb2e49e8ec9ff6"
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "radianceWm2": 154.25298,
+            "javascriptWm2": 154.25294668264925,
+            "absoluteDifferenceWm2": 3.331735075562392e-05
+          },
+          {
+            "id": "W02",
+            "radianceWm2": 0.0,
+            "javascriptWm2": 0.0,
+            "absoluteDifferenceWm2": 0.0
+          }
+        ],
+        "maxAbsoluteDifferenceWm2": 3.331735075562392e-05
+      },
+      "standard": {
+        "engineVersion": "0.2.0",
+        "sceneKey": "{\"format\":\"tensorarchitect-facade-scene\",\"schemaVersion\":2,\"id\":\"scene-demo\",\"units\":\"m\",\"facade\":{\"id\":\"F01\",\"width\":6,\"height\":8,\"azimuth\":180,\"origin\":{\"x\":0,\"y\":0,\"z\":0}},\"location\":{\"latitude\":45,\"longitude\":0,\"timezone\":0},\"scenario\":{\"year\":2026,\"month\":6,\"day\":21,\"startHour\":11,\"endHour\":13,\"stepMinutes\":30,\"dni\":700},\"windows\":[{\"id\":\"W01\",\"u\":1,\"v\":1,\"width\":2,\"height\":2,\"glassSHGC\":0.5,\"overhang\":0,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W02\",\"u\":1,\"v\":4,\"width\":2,\"height\":2,\"glassSHGC\":0.5,\"overhang\":1.5,\"leftFin\":0,\"rightFin\":0,\"locked\":false}],\"obstacles\":[],\"constraints\":{\"maxProjection\":3,\"minSkyView\":0.35,\"catalogue\":[0,0.3,0.6,0.9,1.2,1.5,1.8,2]}}",
+        "scene": {
+          "format": "tensorarchitect-facade-scene",
+          "schemaVersion": 2,
+          "id": "scene-demo",
+          "name": "办公立面 · 验证样例",
+          "revision": 1,
+          "units": "m",
+          "facade": {
+            "id": "F01",
+            "name": "西立面",
+            "width": 6,
+            "height": 8,
+            "azimuth": 180,
+            "origin": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          },
+          "location": {
+            "latitude": 45,
+            "longitude": 0,
+            "timezone": 0
+          },
+          "scenario": {
+            "year": 2026,
+            "month": 6,
+            "day": 21,
+            "startHour": 11,
+            "endHour": 13,
+            "stepMinutes": 30,
+            "dni": 700
+          },
+          "windows": [
+            {
+              "id": "W01",
+              "name": "lower",
+              "u": 1,
+              "v": 1,
+              "width": 2,
+              "height": 2,
+              "glassSHGC": 0.5,
+              "overhang": 0,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W02",
+              "name": "upper",
+              "u": 1,
+              "v": 4,
+              "width": 2,
+              "height": 2,
+              "glassSHGC": 0.5,
+              "overhang": 1.5,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            }
+          ],
+          "obstacles": [],
+          "constraints": {
+            "maxProjection": 3,
+            "minSkyView": 0.35,
+            "catalogue": [
+              0,
+              0.3,
+              0.6,
+              0.9,
+              1.2,
+              1.5,
+              1.8,
+              2
+            ]
+          },
+          "provenance": {
+            "kind": "validation-example",
+            "reference": "显式尺寸验证样例",
+            "note": "不对应真实工程；外部箱体用于验证位置差异",
+            "geometryReviewed": false
+          }
+        },
+        "quality": "standard",
+        "sun": {
+          "altitude": 68.45034663984283,
+          "azimuth": 179.1706187267689,
+          "direction": {
+            "x": 0.005316748370394966,
+            "y": 0.9300996033191683,
+            "z": -0.3672689206729744
+          },
+          "declination": 23.452046074516133,
+          "equationOfTime": -1.3282368002224763,
+          "solarTime": 11.977862719996292,
+          "model": "NOAA fractional-year, geometric sun centre",
+          "local": {
+            "u": 0.005316748370394921,
+            "v": 0.9300996033191683,
+            "n": 0.3672689206729744
+          },
+          "hour": 12
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "area": 4,
+            "incidentKWhM2": 0.34521646864020733,
+            "unshadedKWhM2": 0.5044822557908708,
+            "heatGainKWhM2": 0.17260823432010367,
+            "blockedFraction": 0.31570146486318806,
+            "exposureHours": 1.37,
+            "skyView": 0.9429012345679012,
+            "instantSunlitFraction": 0.6
+          },
+          {
+            "id": "W02",
+            "area": 4,
+            "incidentKWhM2": 0.031233536056324555,
+            "unshadedKWhM2": 0.5044822557908708,
+            "heatGainKWhM2": 0.015616768028162278,
+            "blockedFraction": 0.9380879392727894,
+            "exposureHours": 0.125,
+            "skyView": 0.5825617283950617,
+            "instantSunlitFraction": 0
+          }
+        ],
+        "summary": {
+          "windowArea": 8,
+          "incidentKWh": 1.5058000187861276,
+          "heatGainKWh": 0.7529000093930638,
+          "meanIncidentKWhM2": 0.18822500234826595,
+          "blockedFraction": 0.6268947020679887,
+          "meanSkyView": 0.7627314814814814
+        },
+        "constraints": {
+          "feasible": true,
+          "items": [
+            {
+              "id": "sky-view",
+              "label": "每扇窗最低窗外天空可见率",
+              "passed": true,
+              "value": 0.5825617283950617,
+              "limit": 0.35,
+              "windowIds": [],
+              "message": "所有窗达到本次几何筛选阈值；不是室内采光合格结论"
+            },
+            {
+              "id": "projection",
+              "label": "所有窗最大遮阳外挑",
+              "passed": true,
+              "value": 1.5,
+              "limit": 3,
+              "windowIds": [],
+              "message": "包含锁定窗和未参与搜索窗的所有上遮阳、左侧翼、右侧翼"
+            }
+          ]
+        },
+        "assumptions": [
+          "同一个显式立面场景：所有窗的遮阳和外部箱体共同参与遮挡；玻璃视为接收面，墙、遮阳和外部箱体为不透明面。",
+          "设计日采用用户给定的恒定 DNI；太阳位置为 NOAA 几何太阳中心近似，按指定 UTC 偏移的当地民用时间积分；无气象观测、散射辐射、地面反射或全年分析。",
+          "窗外天空可见率是每扇窗面积平均的上方、朝外四分之一球面可见立体角比例（分母 π sr），不是余弦加权视因数、室内采光、DF 或照度。",
+          "SHGC 折算直射得热指标=窗面直射入射量×常数 SHGC；不含角度依赖、热平衡、设备效率，不代表制冷负荷或节能量。",
+          "矩形窗和零厚度遮阳；无窗框、壁厚、曲面、透明遮阳或反射。采样积分近似不构成规范、结构、施工节点或实测精度认证。"
+        ],
+        "diagnostics": {
+          "surfaceCount": 8,
+          "opaqueSurfaceCount": 6,
+          "rayCount": 6184,
+          "settings": {
+            "windowDivisions": 10,
+            "skyPointDivisions": 3,
+            "skyAltitudeBands": 12,
+            "skyAzimuthBands": 24,
+            "timeDivisor": 1,
+            "timeStepMinutes": 30,
+            "timeSamples": 4,
+            "solarPointsPerWindow": 100,
+            "skyPointsPerWindow": 9,
+            "skyDirectionsPerPoint": 288
+          },
+          "gridMetric": "窗面采样点时段直射入射量",
+          "gridUnit": "kWh/m²",
+          "gridCoordinates": "立面绝对局部 u/v，单位 m",
+          "exposureHoursDefinition": "窗面积平均的几何直射暴露时长；逐点可见太阳时间积分，非任一点有日照的时间跨度",
+          "skyDefinition": "窗面积平均的无遮挡前上方立体角 / π；均匀立体角采样，无亮度或余弦权重",
+          "unshadedDefinition": "移除所有外部箱体和遮阳后的同朝向无限制窗面直射入射量，仅为遮挡分母",
+          "lowSunIncidentFraction": 0,
+          "nearConstraintBoundary": false,
+          "convergence": {
+            "status": "not-run",
+            "note": "单一分辨率结果；精细复算将比较标准网格。分辨率差值不是实际建筑预测误差上界。"
+          }
+        }
+      },
+      "fine": {
+        "engineVersion": "0.2.0",
+        "sceneKey": "{\"format\":\"tensorarchitect-facade-scene\",\"schemaVersion\":2,\"id\":\"scene-demo\",\"units\":\"m\",\"facade\":{\"id\":\"F01\",\"width\":6,\"height\":8,\"azimuth\":180,\"origin\":{\"x\":0,\"y\":0,\"z\":0}},\"location\":{\"latitude\":45,\"longitude\":0,\"timezone\":0},\"scenario\":{\"year\":2026,\"month\":6,\"day\":21,\"startHour\":11,\"endHour\":13,\"stepMinutes\":30,\"dni\":700},\"windows\":[{\"id\":\"W01\",\"u\":1,\"v\":1,\"width\":2,\"height\":2,\"glassSHGC\":0.5,\"overhang\":0,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W02\",\"u\":1,\"v\":4,\"width\":2,\"height\":2,\"glassSHGC\":0.5,\"overhang\":1.5,\"leftFin\":0,\"rightFin\":0,\"locked\":false}],\"obstacles\":[],\"constraints\":{\"maxProjection\":3,\"minSkyView\":0.35,\"catalogue\":[0,0.3,0.6,0.9,1.2,1.5,1.8,2]}}",
+        "scene": {
+          "format": "tensorarchitect-facade-scene",
+          "schemaVersion": 2,
+          "id": "scene-demo",
+          "name": "办公立面 · 验证样例",
+          "revision": 1,
+          "units": "m",
+          "facade": {
+            "id": "F01",
+            "name": "西立面",
+            "width": 6,
+            "height": 8,
+            "azimuth": 180,
+            "origin": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            }
+          },
+          "location": {
+            "latitude": 45,
+            "longitude": 0,
+            "timezone": 0
+          },
+          "scenario": {
+            "year": 2026,
+            "month": 6,
+            "day": 21,
+            "startHour": 11,
+            "endHour": 13,
+            "stepMinutes": 30,
+            "dni": 700
+          },
+          "windows": [
+            {
+              "id": "W01",
+              "name": "lower",
+              "u": 1,
+              "v": 1,
+              "width": 2,
+              "height": 2,
+              "glassSHGC": 0.5,
+              "overhang": 0,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            },
+            {
+              "id": "W02",
+              "name": "upper",
+              "u": 1,
+              "v": 4,
+              "width": 2,
+              "height": 2,
+              "glassSHGC": 0.5,
+              "overhang": 1.5,
+              "leftFin": 0,
+              "rightFin": 0,
+              "locked": false
+            }
+          ],
+          "obstacles": [],
+          "constraints": {
+            "maxProjection": 3,
+            "minSkyView": 0.35,
+            "catalogue": [
+              0,
+              0.3,
+              0.6,
+              0.9,
+              1.2,
+              1.5,
+              1.8,
+              2
+            ]
+          },
+          "provenance": {
+            "kind": "validation-example",
+            "reference": "显式尺寸验证样例",
+            "note": "不对应真实工程；外部箱体用于验证位置差异",
+            "geometryReviewed": false
+          }
+        },
+        "quality": "fine",
+        "sun": {
+          "altitude": 68.45034663984283,
+          "azimuth": 179.1706187267689,
+          "direction": {
+            "x": 0.005316748370394966,
+            "y": 0.9300996033191683,
+            "z": -0.3672689206729744
+          },
+          "declination": 23.452046074516133,
+          "equationOfTime": -1.3282368002224763,
+          "solarTime": 11.977862719996292,
+          "model": "NOAA fractional-year, geometric sun centre",
+          "local": {
+            "u": 0.005316748370394921,
+            "v": 0.9300996033191683,
+            "n": 0.3672689206729744
+          },
+          "hour": 12
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "area": 4,
+            "incidentKWhM2": 0.33829778540121175,
+            "unshadedKWhM2": 0.5040013555643965,
+            "heatGainKWhM2": 0.16914889270060587,
+            "blockedFraction": 0.3287760406470033,
+            "exposureHours": 1.34375,
+            "skyView": 0.9464216820987654,
+            "instantSunlitFraction": 0.6
+          },
+          {
+            "id": "W02",
+            "area": 4,
+            "incidentKWhM2": 0.031483802370789446,
+            "unshadedKWhM2": 0.5040013555643965,
+            "heatGainKWhM2": 0.015741901185394723,
+            "blockedFraction": 0.9375323061670481,
+            "exposureHours": 0.12625,
+            "skyView": 0.5841531635802469,
+            "instantSunlitFraction": 0
+          }
+        ],
+        "summary": {
+          "windowArea": 8,
+          "incidentKWh": 1.4791263510880048,
+          "heatGainKWh": 0.7395631755440024,
+          "meanIncidentKWhM2": 0.1848907938860006,
+          "blockedFraction": 0.6331541734070256,
+          "meanSkyView": 0.7652874228395061
+        },
+        "constraints": {
+          "feasible": true,
+          "items": [
+            {
+              "id": "sky-view",
+              "label": "每扇窗最低窗外天空可见率",
+              "passed": true,
+              "value": 0.5841531635802469,
+              "limit": 0.35,
+              "windowIds": [],
+              "message": "所有窗达到本次几何筛选阈值；不是室内采光合格结论"
+            },
+            {
+              "id": "projection",
+              "label": "所有窗最大遮阳外挑",
+              "passed": true,
+              "value": 1.5,
+              "limit": 3,
+              "windowIds": [],
+              "message": "包含锁定窗和未参与搜索窗的所有上遮阳、左侧翼、右侧翼"
+            }
+          ]
+        },
+        "assumptions": [
+          "同一个显式立面场景：所有窗的遮阳和外部箱体共同参与遮挡；玻璃视为接收面，墙、遮阳和外部箱体为不透明面。",
+          "设计日采用用户给定的恒定 DNI；太阳位置为 NOAA 几何太阳中心近似，按指定 UTC 偏移的当地民用时间积分；无气象观测、散射辐射、地面反射或全年分析。",
+          "窗外天空可见率是每扇窗面积平均的上方、朝外四分之一球面可见立体角比例（分母 π sr），不是余弦加权视因数、室内采光、DF 或照度。",
+          "SHGC 折算直射得热指标=窗面直射入射量×常数 SHGC；不含角度依赖、热平衡、设备效率，不代表制冷负荷或节能量。",
+          "矩形窗和零厚度遮阳；无窗框、壁厚、曲面、透明遮阳或反射。采样积分近似不构成规范、结构、施工节点或实测精度认证。"
+        ],
+        "diagnostics": {
+          "surfaceCount": 8,
+          "opaqueSurfaceCount": 6,
+          "rayCount": 90144,
+          "settings": {
+            "windowDivisions": 20,
+            "skyPointDivisions": 6,
+            "skyAltitudeBands": 24,
+            "skyAzimuthBands": 48,
+            "timeDivisor": 2,
+            "timeStepMinutes": 15,
+            "timeSamples": 8,
+            "solarPointsPerWindow": 400,
+            "skyPointsPerWindow": 36,
+            "skyDirectionsPerPoint": 1152
+          },
+          "gridMetric": "窗面采样点时段直射入射量",
+          "gridUnit": "kWh/m²",
+          "gridCoordinates": "立面绝对局部 u/v，单位 m",
+          "exposureHoursDefinition": "窗面积平均的几何直射暴露时长；逐点可见太阳时间积分，非任一点有日照的时间跨度",
+          "skyDefinition": "窗面积平均的无遮挡前上方立体角 / π；均匀立体角采样，无亮度或余弦权重",
+          "unshadedDefinition": "移除所有外部箱体和遮阳后的同朝向无限制窗面直射入射量，仅为遮挡分母",
+          "lowSunIncidentFraction": 0,
+          "nearConstraintBoundary": false,
+          "convergence": {
+            "status": "compared",
+            "referenceQuality": "standard",
+            "meanIncidentDifferenceKWhM2": -0.0033342084622653423,
+            "maxWindowIncidentDifferenceKWhM2": 0.006918683238995582,
+            "maxWindowSkyViewDifference": 0.0035204475308642236,
+            "coarseFeasible": true,
+            "fineFeasible": true,
+            "windows": [
+              {
+                "id": "W01",
+                "incidentDifferenceKWhM2": -0.006918683238995582,
+                "skyViewDifference": 0.0035204475308642236
+              },
+              {
+                "id": "W02",
+                "incidentDifferenceKWhM2": 0.0002502663144648906,
+                "skyViewDifference": 0.0015914351851852304
+              }
+            ],
+            "note": "同时加密窗面、天空方向和时间步长得到的观测差值；不是严格误差界，也不验证现实建筑或规范合格。"
+          }
+        }
+      },
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Independent Radiance engine and independently assembled shade/box surfaces. Shared explicit scene and NOAA solar directions; no independent solar-position validation in this record.",
+    "Visibility and direct-only irradiation cross-checks, not a reflected indoor daylight simulation or a thermal/energy model.",
+    "Four synthetic validation scenes, no customer project, site measurement, CAD receipt, professional review or code certification.",
+    "Dense-reference differences are numerical observations for this example, not universal error bounds. Radiance binaries are external test dependencies, not shipped with the browser app."
+  ],
+  "passed": true
+}

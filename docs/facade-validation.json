@@ -1,0 +1,581 @@
+{
+  "engineVersion": "0.2.0",
+  "status": "executed",
+  "recordedAt": "2026-12-05T20:34:18.807Z",
+  "passed": true,
+  "automated": {
+    "command": "node --test --test-reporter=tap tests/*.test.mjs",
+    "exitCode": 0,
+    "tests": 62,
+    "passed": 62,
+    "failed": 0,
+    "skipped": 0,
+    "files": [
+      "tests/facade-core.test.mjs",
+      "tests/facade-io.test.mjs",
+      "tests/facade-radiance.test.mjs",
+      "tests/integration.test.mjs",
+      "tests/physics.test.mjs",
+      "tests/project.test.mjs",
+      "tests/session.test.mjs"
+    ],
+    "rawRecord": "docs/facade-tests.tap",
+    "outputSha256": "ae680f03b1e9b2805ca135b6b10e2699db9e1d6ec0d68fb3292bd5dc2dff368f",
+    "scope": "全部现有 Node 测试，包括 v0.1、v0.2、导出与独立引擎归档数值回归；该命令本身不启动 Radiance。"
+  },
+  "analytic": {
+    "overhang45": {
+      "windowHeightM": 2,
+      "projectionM": 1,
+      "expectedSunlitFraction": 0.5,
+      "actualSunlitFraction": 0.5
+    },
+    "sideFin45": {
+      "windowWidthM": 2,
+      "projectionM": 1,
+      "expectedSunlitFraction": 0.5,
+      "actualSunlitFraction": 0.5
+    }
+  },
+  "convergence": {
+    "status": "compared",
+    "referenceQuality": "standard",
+    "meanIncidentDifferenceKWhM2": 0.011573719503952695,
+    "maxWindowIncidentDifferenceKWhM2": 0.027309942417338195,
+    "maxWindowSkyViewDifference": 0.006751543209876587,
+    "coarseFeasible": true,
+    "fineFeasible": true,
+    "windows": [
+      {
+        "id": "W01",
+        "incidentDifferenceKWhM2": 0.004589257886965514,
+        "skyViewDifference": 0.002073688271604923
+      },
+      {
+        "id": "W02",
+        "incidentDifferenceKWhM2": 0.004589257886965514,
+        "skyViewDifference": 0.0026041666666667407
+      },
+      {
+        "id": "W03",
+        "incidentDifferenceKWhM2": 0.02377534305851703,
+        "skyViewDifference": 0.00045814043209879696
+      },
+      {
+        "id": "W04",
+        "incidentDifferenceKWhM2": 0.004589257886965514,
+        "skyViewDifference": 0.0029658564814813992
+      },
+      {
+        "id": "W05",
+        "incidentDifferenceKWhM2": 0.004589257886965514,
+        "skyViewDifference": 0.006245177469135776
+      },
+      {
+        "id": "W06",
+        "incidentDifferenceKWhM2": 0.027309942417338195,
+        "skyViewDifference": 0.006751543209876587
+      }
+    ],
+    "note": "同时加密窗面、天空方向和时间步长得到的观测差值；不是严格误差界，也不验证现实建筑或规范合格。"
+  },
+  "example": {
+    "scene": {
+      "format": "tensorarchitect-facade-scene",
+      "schemaVersion": 2,
+      "id": "scene-demo",
+      "name": "办公立面 · 验证样例",
+      "revision": 1,
+      "units": "m",
+      "facade": {
+        "id": "F01",
+        "name": "西立面",
+        "width": 12,
+        "height": 8,
+        "azimuth": 270,
+        "origin": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        }
+      },
+      "location": {
+        "latitude": 30.2741,
+        "longitude": 120.1551,
+        "timezone": 8
+      },
+      "scenario": {
+        "year": 2026,
+        "month": 7,
+        "day": 21,
+        "startHour": 8,
+        "endHour": 18,
+        "stepMinutes": 30,
+        "dni": 700
+      },
+      "windows": [
+        {
+          "id": "W01",
+          "name": "窗 01",
+          "u": 1.1,
+          "v": 1,
+          "width": 2.2,
+          "height": 2.2,
+          "glassSHGC": 0.45,
+          "overhang": 0.6,
+          "leftFin": 0,
+          "rightFin": 0,
+          "locked": false
+        },
+        {
+          "id": "W02",
+          "name": "窗 02",
+          "u": 4.9,
+          "v": 1,
+          "width": 2.2,
+          "height": 2.2,
+          "glassSHGC": 0.45,
+          "overhang": 0.6,
+          "leftFin": 0,
+          "rightFin": 0,
+          "locked": false
+        },
+        {
+          "id": "W03",
+          "name": "窗 03",
+          "u": 8.7,
+          "v": 1,
+          "width": 2.2,
+          "height": 2.2,
+          "glassSHGC": 0.45,
+          "overhang": 0.6,
+          "leftFin": 0,
+          "rightFin": 0,
+          "locked": false
+        },
+        {
+          "id": "W04",
+          "name": "窗 04",
+          "u": 1.1,
+          "v": 4.7,
+          "width": 2.2,
+          "height": 2.2,
+          "glassSHGC": 0.45,
+          "overhang": 0.6,
+          "leftFin": 0,
+          "rightFin": 0,
+          "locked": false
+        },
+        {
+          "id": "W05",
+          "name": "窗 05",
+          "u": 4.9,
+          "v": 4.7,
+          "width": 2.2,
+          "height": 2.2,
+          "glassSHGC": 0.45,
+          "overhang": 0.6,
+          "leftFin": 0,
+          "rightFin": 0,
+          "locked": false
+        },
+        {
+          "id": "W06",
+          "name": "窗 06",
+          "u": 8.7,
+          "v": 4.7,
+          "width": 2.2,
+          "height": 2.2,
+          "glassSHGC": 0.45,
+          "overhang": 0.6,
+          "leftFin": 0,
+          "rightFin": 0,
+          "locked": false
+        }
+      ],
+      "obstacles": [
+        {
+          "id": "CTX01",
+          "name": "外部遮挡体 · 验证用",
+          "u": 9.4,
+          "v": 0,
+          "n": 4,
+          "width": 3.8,
+          "height": 8.5,
+          "depth": 2.5
+        }
+      ],
+      "constraints": {
+        "maxProjection": 2,
+        "minSkyView": 0.35,
+        "catalogue": [
+          0,
+          0.3,
+          0.6,
+          0.9,
+          1.2,
+          1.5,
+          1.8,
+          2
+        ]
+      },
+      "provenance": {
+        "kind": "validation-example",
+        "reference": "显式尺寸验证样例",
+        "note": "不对应真实工程；外部箱体用于验证位置差异",
+        "geometryReviewed": false
+      }
+    },
+    "standard": {
+      "summary": {
+        "windowArea": 29.040000000000003,
+        "incidentKWh": 45.84257047815252,
+        "heatGainKWh": 20.629156715168634,
+        "meanIncidentKWhM2": 1.5786009117821114,
+        "blockedFraction": 0.35332027641963504,
+        "meanSkyView": 0.5972222222222223
+      },
+      "windows": [
+        {
+          "id": "W01",
+          "area": 4.840000000000001,
+          "incidentKWhM2": 1.7685051327955201,
+          "unshadedKWhM2": 2.441086142367557,
+          "heatGainKWhM2": 0.7958273097579841,
+          "blockedFraction": 0.2755253073206647,
+          "exposureHours": 3.425,
+          "skyView": 0.6358024691358025,
+          "instantSunlitFraction": 0.08
+        },
+        {
+          "id": "W02",
+          "area": 4.840000000000001,
+          "incidentKWhM2": 1.7685051327955201,
+          "unshadedKWhM2": 2.441086142367557,
+          "heatGainKWhM2": 0.7958273097579841,
+          "blockedFraction": 0.2755253073206647,
+          "exposureHours": 3.425,
+          "skyView": 0.5729166666666666,
+          "instantSunlitFraction": 0.08
+        },
+        {
+          "id": "W03",
+          "area": 4.840000000000001,
+          "incidentKWhM2": 0.9771719462840862,
+          "unshadedKWhM2": 2.441086142367557,
+          "heatGainKWhM2": 0.43972737582783883,
+          "blockedFraction": 0.5996978847553704,
+          "exposureHours": 1.9,
+          "skyView": 0.5165895061728395,
+          "instantSunlitFraction": 0.08
+        },
+        {
+          "id": "W04",
+          "area": 4.840000000000001,
+          "incidentKWhM2": 1.7685051327955201,
+          "unshadedKWhM2": 2.441086142367557,
+          "heatGainKWhM2": 0.7958273097579841,
+          "blockedFraction": 0.2755253073206647,
+          "exposureHours": 3.425,
+          "skyView": 0.6685956790123457,
+          "instantSunlitFraction": 0.08
+        },
+        {
+          "id": "W05",
+          "area": 4.840000000000001,
+          "incidentKWhM2": 1.7685051327955201,
+          "unshadedKWhM2": 2.441086142367557,
+          "heatGainKWhM2": 0.7958273097579841,
+          "blockedFraction": 0.2755253073206647,
+          "exposureHours": 3.425,
+          "skyView": 0.6203703703703703,
+          "instantSunlitFraction": 0.08
+        },
+        {
+          "id": "W06",
+          "area": 4.840000000000001,
+          "incidentKWhM2": 1.4204129932265013,
+          "unshadedKWhM2": 2.441086142367557,
+          "heatGainKWhM2": 0.6391858469519256,
+          "blockedFraction": 0.41812254447978103,
+          "exposureHours": 2.855,
+          "skyView": 0.5690586419753086,
+          "instantSunlitFraction": 0.08
+        }
+      ]
+    },
+    "fine": {
+      "summary": {
+        "windowArea": 29.040000000000003,
+        "incidentKWh": 46.17867129254731,
+        "heatGainKWh": 20.78040208164629,
+        "meanIncidentKWhM2": 1.590174631286064,
+        "blockedFraction": 0.348230271768435,
+        "meanSkyView": 0.6007386509773663
+      },
+      "windows": [
+        {
+          "id": "W01",
+          "area": 4.840000000000001,
+          "incidentKWhM2": 1.7730943906824856,
+          "unshadedKWhM2": 2.439779821626046,
+          "heatGainKWhM2": 0.7978924758071185,
+          "blockedFraction": 0.27325639184081496,
+          "exposureHours": 3.428125,
+          "skyView": 0.6378761574074074,
+          "instantSunlitFraction": 0.08
+        },
+        {
+          "id": "W02",
+          "area": 4.840000000000001,
+          "incidentKWhM2": 1.7730943906824856,
+          "unshadedKWhM2": 2.439779821626046,
+          "heatGainKWhM2": 0.7978924758071185,
+          "blockedFraction": 0.27325639184081496,
+          "exposureHours": 3.428125,
+          "skyView": 0.5755208333333334,
+          "instantSunlitFraction": 0.08
+        },
+        {
+          "id": "W03",
+          "area": 4.840000000000001,
+          "incidentKWhM2": 1.0009472893426032,
+          "unshadedKWhM2": 2.439779821626046,
+          "heatGainKWhM2": 0.45042628020417147,
+          "blockedFraction": 0.5897386803225959,
+          "exposureHours": 1.93375,
+          "skyView": 0.5170476466049383,
+          "instantSunlitFraction": 0.08
+        },
+        {
+          "id": "W04",
+          "area": 4.840000000000001,
+          "incidentKWhM2": 1.7730943906824856,
+          "unshadedKWhM2": 2.439779821626046,
+          "heatGainKWhM2": 0.7978924758071185,
+          "blockedFraction": 0.27325639184081496,
+          "exposureHours": 3.428125,
+          "skyView": 0.6715615354938271,
+          "instantSunlitFraction": 0.08
+        },
+        {
+          "id": "W05",
+          "area": 4.840000000000001,
+          "incidentKWhM2": 1.7730943906824856,
+          "unshadedKWhM2": 2.439779821626046,
+          "heatGainKWhM2": 0.7978924758071185,
+          "blockedFraction": 0.27325639184081496,
+          "exposureHours": 3.428125,
+          "skyView": 0.6266155478395061,
+          "instantSunlitFraction": 0.08
+        },
+        {
+          "id": "W06",
+          "area": 4.840000000000001,
+          "incidentKWhM2": 1.4477229356438395,
+          "unshadedKWhM2": 2.439779821626046,
+          "heatGainKWhM2": 0.6514753210397278,
+          "blockedFraction": 0.40661738292475424,
+          "exposureHours": 2.894375,
+          "skyView": 0.5758101851851852,
+          "instantSunlitFraction": 0.08
+        }
+      ]
+    },
+    "search": {
+      "evaluatedCount": 77,
+      "search": {
+        "quality": "standard",
+        "selectedWindowIds": [
+          "W01",
+          "W02",
+          "W03",
+          "W04",
+          "W05",
+          "W06"
+        ],
+        "lockedExcluded": [],
+        "method": "尺寸目录内的五类统一遮阳组合，加至多八扇高暴露窗的单窗邻近尺寸；草稿筛选后完整场景复算",
+        "optimality": "有限候选族与有限复核名单；未穷举各窗所有组合，不保证全局最优",
+        "criteria": "最少改动按外挑变化绝对值之和；直射最少按总窗面入射 kWh；天空保留最多按窗面积加权天空可见率。三项不作隐含加权。",
+        "constraintScope": "所有窗，包括锁定窗和未选窗，均须满足天空可见率下限与最大外挑。阈值为用户筛选条件，并非规范。",
+        "catalogue": [
+          0,
+          0.3,
+          0.6,
+          0.9,
+          1.2,
+          1.5,
+          1.8,
+          2
+        ],
+        "screenedCount": 58,
+        "refinedCount": 18,
+        "localVariationWindowIds": [
+          "W01",
+          "W02",
+          "W04",
+          "W05",
+          "W06",
+          "W03"
+        ],
+        "baselineSceneKey": "{\"format\":\"tensorarchitect-facade-scene\",\"schemaVersion\":2,\"id\":\"scene-demo\",\"units\":\"m\",\"facade\":{\"id\":\"F01\",\"width\":12,\"height\":8,\"azimuth\":270,\"origin\":{\"x\":0,\"y\":0,\"z\":0}},\"location\":{\"latitude\":30.2741,\"longitude\":120.1551,\"timezone\":8},\"scenario\":{\"year\":2026,\"month\":7,\"day\":21,\"startHour\":8,\"endHour\":18,\"stepMinutes\":30,\"dni\":700},\"windows\":[{\"id\":\"W01\",\"u\":1.1,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W02\",\"u\":4.9,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W03\",\"u\":8.7,\"v\":1,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W04\",\"u\":1.1,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W05\",\"u\":4.9,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false},{\"id\":\"W06\",\"u\":8.7,\"v\":4.7,\"width\":2.2,\"height\":2.2,\"glassSHGC\":0.45,\"overhang\":0.6,\"leftFin\":0,\"rightFin\":0,\"locked\":false}],\"obstacles\":[{\"id\":\"CTX01\",\"u\":9.4,\"v\":0,\"n\":4,\"width\":3.8,\"height\":8.5,\"depth\":2.5}],\"constraints\":{\"maxProjection\":2,\"minSkyView\":0.35,\"catalogue\":[0,0.3,0.6,0.9,1.2,1.5,1.8,2]}}"
+      },
+      "candidates": [
+        {
+          "id": "shade-movement",
+          "label": "最少改动",
+          "criteria": [
+            "movement"
+          ],
+          "feasible": true,
+          "changes": [
+            {
+              "windowId": "W01",
+              "field": "rightFin",
+              "from": 0,
+              "to": 0.3
+            }
+          ],
+          "summary": {
+            "windowArea": 29.040000000000003,
+            "incidentKWh": 45.78548451845766,
+            "heatGainKWh": 20.603468033305948,
+            "meanIncidentKWhM2": 1.5766351418201672,
+            "blockedFraction": 0.35412556138186,
+            "meanSkyView": 0.5873199588477367
+          }
+        },
+        {
+          "id": "shade-incident",
+          "label": "直射入射最少",
+          "criteria": [
+            "incident"
+          ],
+          "feasible": true,
+          "changes": [
+            {
+              "windowId": "W01",
+              "field": "overhang",
+              "from": 0.6,
+              "to": 2
+            },
+            {
+              "windowId": "W02",
+              "field": "overhang",
+              "from": 0.6,
+              "to": 2
+            },
+            {
+              "windowId": "W03",
+              "field": "overhang",
+              "from": 0.6,
+              "to": 2
+            },
+            {
+              "windowId": "W04",
+              "field": "overhang",
+              "from": 0.6,
+              "to": 2
+            },
+            {
+              "windowId": "W05",
+              "field": "overhang",
+              "from": 0.6,
+              "to": 2
+            },
+            {
+              "windowId": "W06",
+              "field": "overhang",
+              "from": 0.6,
+              "to": 2
+            }
+          ],
+          "summary": {
+            "windowArea": 29.040000000000003,
+            "incidentKWh": 22.16510045296136,
+            "heatGainKWh": 9.974295203832613,
+            "meanIncidentKWhM2": 0.7632610348815895,
+            "blockedFraction": 0.6873272836896616,
+            "meanSkyView": 0.4426440329218107
+          }
+        },
+        {
+          "id": "shade-sky",
+          "label": "天空保留最多",
+          "criteria": [
+            "sky"
+          ],
+          "feasible": true,
+          "changes": [
+            {
+              "windowId": "W01",
+              "field": "overhang",
+              "from": 0.6,
+              "to": 0
+            },
+            {
+              "windowId": "W02",
+              "field": "overhang",
+              "from": 0.6,
+              "to": 0
+            },
+            {
+              "windowId": "W03",
+              "field": "overhang",
+              "from": 0.6,
+              "to": 0
+            },
+            {
+              "windowId": "W04",
+              "field": "overhang",
+              "from": 0.6,
+              "to": 0
+            },
+            {
+              "windowId": "W05",
+              "field": "overhang",
+              "from": 0.6,
+              "to": 0
+            },
+            {
+              "windowId": "W06",
+              "field": "overhang",
+              "from": 0.6,
+              "to": 0
+            }
+          ],
+          "summary": {
+            "windowArea": 29.040000000000003,
+            "incidentKWh": 64.25261682308695,
+            "heatGainKWh": 28.913677570389137,
+            "meanIncidentKWhM2": 2.2125556757261347,
+            "blockedFraction": 0.09361835400850538,
+            "meanSkyView": 0.8944830246913582
+          }
+        }
+      ]
+    }
+  },
+  "radiance": {
+    "status": "executed",
+    "passed": true,
+    "record": "docs/facade-radiance-validation.json",
+    "recordSha256": "5cf7c88d62662627f48238a26692d1bf91b3731cdd1909aab64178014b1b8f77",
+    "pyradianceVersion": "1.3.1",
+    "radianceVersion": "RADIANCE 6.0a",
+    "executedAt": "2026-12-05T20:34:02.223209+00:00",
+    "randomRays": 12000,
+    "rayMismatches": 0,
+    "maxInstantIrradianceDifferenceWm2": 0.00008335778522905457,
+    "maxDenseIncidentRelativeDifference": 0.003739243265461381,
+    "maxDenseSkyAbsoluteDifference": 0.0029579445167824403,
+    "scope": "独立 Radiance 二进制、独立构造遮阳/箱体、12000 射线与直接 -I 辐照度；更密且不同的积分验证默认案例。共用场景尺寸与 NOAA 太阳方向。"
+  },
+  "limitations": [
+    "人工验证样例，不代表真实项目、实测建筑或专业 CAD 收件验证。",
+    "天空可见率是外部几何立体角比例，不是室内采光或规范 DF/sDA。",
+    "恒定 DNI、直射与 SHGC 代理，不是实际天气、全年能耗、冷热负荷或节能量。",
+    "采样差值与独立数值参考差值不是现实预测误差上界，不提供结构、施工或法规认证。"
+  ]
+}

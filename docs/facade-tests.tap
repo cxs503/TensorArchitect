@@ -1,0 +1,382 @@
+TAP version 13
+# Subtest: v0.2 complete schema rejects missing geometry, coercion, nonfinite, dates, overlap and duplicate IDs
+ok 1 - v0.2 complete schema rejects missing geometry, coercion, nonfinite, dates, overlap and duplicate IDs
+  ---
+  duration_ms: 9.315832
+  type: 'test'
+  ...
+# Subtest: v0.2 normalization clones nested values, preserves source hashes and does not invent review
+ok 2 - v0.2 normalization clones nested values, preserves source hashes and does not invent review
+  ---
+  duration_ms: 0.76522
+  type: 'test'
+  ...
+# Subtest: v0.2 scene key ignores names/review/order but changes with every physical input and locks
+ok 3 - v0.2 scene key ignores names/review/order but changes with every physical input and locks
+  ---
+  duration_ms: 2.493782
+  type: 'test'
+  ...
+# Subtest: v0.2 coordinate transform has prescribed handedness and world origin
+ok 4 - v0.2 coordinate transform has prescribed handedness and world origin
+  ---
+  duration_ms: 2.002967
+  type: 'test'
+  ...
+# Subtest: v0.2 shared wall mesh preserves aperture area and exported glazing is not hidden behind a fake wall
+ok 5 - v0.2 shared wall mesh preserves aperture area and exported glazing is not hidden behind a fake wall
+  ---
+  duration_ms: 6.950801
+  type: 'test'
+  ...
+# Subtest: v0.2 analytic frontal 45 degree overhang and side-fin shadows cover exactly half a 2m window
+ok 6 - v0.2 analytic frontal 45 degree overhang and side-fin shadows cover exactly half a 2m window
+  ---
+  duration_ms: 8.75218
+  type: 'test'
+  ...
+# Subtest: v0.2 neighboring window shade occludes a lower window in the same full scene
+ok 7 - v0.2 neighboring window shade occludes a lower window in the same full scene
+  ---
+  duration_ms: 10.6622
+  type: 'test'
+  ...
+# Subtest: v0.2 external box produces position-dependent solar and sky occlusion
+ok 8 - v0.2 external box produces position-dependent solar and sky occlusion
+  ---
+  duration_ms: 24.708484
+  type: 'test'
+  ...
+# Subtest: v0.2 completely unshaded window has unit sky visibility and direct projection with zero blockage
+ok 9 - v0.2 completely unshaded window has unit sky visibility and direct projection with zero blockage
+  ---
+  duration_ms: 1.725056
+  type: 'test'
+  ...
+# Subtest: v0.2 DNI/SHGC scale linearly, aperture-energy sums conserve area, and geometry exposure is separate
+ok 10 - v0.2 DNI/SHGC scale linearly, aperture-energy sums conserve area, and geometry exposure is separate
+  ---
+  duration_ms: 21.009744
+  type: 'test'
+  ...
+# Subtest: v0.2 extending opaque shades cannot increase same-resolution solar or sky visibility
+ok 11 - v0.2 extending opaque shades cannot increase same-resolution solar or sky visibility
+  ---
+  duration_ms: 25.866042
+  type: 'test'
+  ...
+# Subtest: v0.2 night, zero DNI, grazing rays and irregular last time step remain finite and explicit
+ok 12 - v0.2 night, zero DNI, grazing rays and irregular last time step remain finite and explicit
+  ---
+  duration_ms: 2.634529
+  type: 'test'
+  ...
+# Subtest: v0.2 fine recomputation reports actual standard/fine differences for the declared example
+ok 13 - v0.2 fine recomputation reports actual standard/fine differences for the declared example
+  ---
+  duration_ms: 110.694287
+  type: 'test'
+  ...
+# Subtest: v0.2 aligned baseline changes only matched shade dimensions and flags unmatched IDs
+ok 14 - v0.2 aligned baseline changes only matched shade dimensions and flags unmatched IDs
+  ---
+  duration_ms: 0.552646
+  type: 'test'
+  ...
+# Subtest: v0.2 constrained search keeps IDs/apertures/material/context and respects target IDs and locks
+ok 15 - v0.2 constrained search keeps IDs/apertures/material/context and respects target IDs and locks
+  ---
+  duration_ms: 124.811822
+  type: 'test'
+  ...
+# Subtest: v0.2 search reports no movable windows and does not call impossible finite search globally infeasible
+ok 16 - v0.2 search reports no movable windows and does not call impossible finite search globally infeasible
+  ---
+  duration_ms: 70.373215
+  type: 'test'
+  ...
+# Subtest: v0.2 duplicate criterion winners merge labels; an incident runner-up cannot be called least incident
+ok 17 - v0.2 duplicate criterion winners merge labels; an incident runner-up cannot be called least incident
+  ---
+  duration_ms: 106.35437
+  type: 'test'
+  ...
+# Subtest: v0.2 project roundtrip keeps explicit geometry, stable IDs and user review; no result cache
+ok 18 - v0.2 project roundtrip keeps explicit geometry, stable IDs and user review; no result cache
+  ---
+  duration_ms: 11.171922
+  type: 'test'
+  ...
+# Subtest: CSV handles BOM, quoted newlines/commas, explicit millimetres and resets inherited review/hash
+ok 19 - CSV handles BOM, quoted newlines/commas, explicit millimetres and resets inherited review/hash
+  ---
+  duration_ms: 2.146158
+  type: 'test'
+  ...
+# Subtest: CSV rejects missing dimensions, bad cells, duplicate/overlapping/outside objects and malformed quoting
+ok 20 - CSV rejects missing dimensions, bad cells, duplicate/overlapping/outside objects and malformed quoting
+  ---
+  duration_ms: 1.827207
+  type: 'test'
+  ...
+# Subtest: explicit v0.1 migration preserves target facade aperture area and shade dimensions, discloses losses
+ok 21 - explicit v0.1 migration preserves target facade aperture area and shade dimensions, discloses losses
+  ---
+  duration_ms: 7.982894
+  type: 'test'
+  ...
+# Subtest: OBJ uses exact shared world surface vertices, face membership and open-aperture wall area
+ok 22 - OBJ uses exact shared world surface vertices, face membership and open-aperture wall area
+  ---
+  duration_ms: 6.425255
+  type: 'test'
+  ...
+# Subtest: DXF declares metre units, closed explicit apertures, dimensions and true shared-mesh section
+ok 23 - DXF declares metre units, closed explicit apertures, dimensions and true shared-mesh section
+  ---
+  duration_ms: 4.551829
+  type: 'test'
+  ...
+# Subtest: manifest rejects stale scene, stale material, missing rows, nonfinite/tampered denominator and mixed quality
+ok 24 - manifest rejects stale scene, stale material, missing rows, nonfinite/tampered denominator and mixed quality
+  ---
+  duration_ms: 18.042134
+  type: 'test'
+  ...
+# Subtest: baseline comparison requires current geometry, materials, context and scenario and exact current IDs
+ok 25 - baseline comparison requires current geometry, materials, context and scenario and exact current IDs
+  ---
+  duration_ms: 63.383852
+  type: 'test'
+  ...
+# Subtest: SVG/report escape source text; report rejects a manifest with changed inputs, results or comparison evidence
+ok 26 - SVG/report escape source text; report rejects a manifest with changed inputs, results or comparison evidence
+  ---
+  duration_ms: 37.182098
+  type: 'test'
+  ...
+# Subtest: actual metrics CSV states denominators and contains actual per-window values
+ok 27 - actual metrics CSV states denominators and contains actual per-window values
+  ---
+  duration_ms: 4.855057
+  type: 'test'
+  ...
+# Subtest: delivery uses current nonphysical labels, preserves solver snapshot and captures bytes before awaiting
+ok 28 - delivery uses current nonphysical labels, preserves solver snapshot and captures bytes before awaiting
+  ---
+  duration_ms: 26.844298
+  type: 'test'
+  ...
+# Subtest: delivery binds exact input/result/file bytes with SHA256 and passes independent Python ZIP+CRC reader
+ok 29 - delivery binds exact input/result/file bytes with SHA256 and passes independent Python ZIP+CRC reader
+  ---
+  duration_ms: 91.029037
+  type: 'test'
+  ...
+# Subtest: v0.2 archived Radiance evidence is executed, versioned and bound to the current solver sources
+ok 30 - v0.2 archived Radiance evidence is executed, versioned and bound to the current solver sources
+  ---
+  duration_ms: 3.273062
+  type: 'test'
+  ...
+# Subtest: v0.2 current instantaneous direct solver agrees with recorded Radiance -I measurements in four scenes
+ok 31 - v0.2 current instantaneous direct solver agrees with recorded Radiance -I measurements in four scenes
+  ---
+  duration_ms: 207.137912
+  type: 'test'
+  ...
+# Subtest: v0.2 current fine integration agrees with denser, separately sampled Radiance solar/sky references
+ok 32 - v0.2 current fine integration agrees with denser, separately sampled Radiance solar/sky references
+  ---
+  duration_ms: 45.643779
+  type: 'test'
+  ...
+# Subtest: exported glazing areas reproduce the physical WWR and stable facade energy denominator
+ok 33 - exported glazing areas reproduce the physical WWR and stable facade energy denominator
+  ---
+  duration_ms: 77.324927
+  type: 'test'
+  ...
+# Subtest: rotated OBJ facade normals and glazing/shade coordinates agree with the physics coordinate system
+ok 34 - rotated OBJ facade normals and glazing/shade coordinates agree with the physics coordinate system
+  ---
+  duration_ms: 73.441314
+  type: 'test'
+  ...
+# Subtest: DXF footprint and OBJ base preserve the same rotated metre coordinates and footprint area
+ok 35 - DXF footprint and OBJ base preserve the same rotated metre coordinates and footprint area
+  ---
+  duration_ms: 13.089823
+  type: 'test'
+  ...
+# Subtest: report cannot imply a design improvement by subtracting different design-day scenarios
+ok 36 - report cannot imply a design improvement by subtracting different design-day scenarios
+  ---
+  duration_ms: 19.534617
+  type: 'test'
+  ...
+# Subtest: strict model validation rejects corrupt inputs without silently coercing or clamping
+ok 37 - strict model validation rejects corrupt inputs without silently coercing or clamping
+  ---
+  duration_ms: 2.992798
+  type: 'test'
+  ...
+# Subtest: window geometry exactly realizes WWR and clockwise building rotations
+ok 38 - window geometry exactly realizes WWR and clockwise building rotations
+  ---
+  duration_ms: 49.870178
+  type: 'test'
+  ...
+# Subtest: NOAA solar directions agree with independent USNO ephemeris at 48 seasonal/location samples
+ok 39 - NOAA solar directions agree with independent USNO ephemeris at 48 seasonal/location samples
+  ---
+  duration_ms: 1.845945
+  type: 'test'
+  ...
+# Subtest: solar time accounts for longitude/timezone and crosses east to west
+ok 40 - solar time accounts for longitude/timezone and crosses east to west
+  ---
+  duration_ms: 0.540137
+  type: 'test'
+  ...
+# Subtest: exact shadow clipping matches analytic normal-incidence overhang cases
+ok 41 - exact shadow clipping matches analytic normal-incidence overhang cases
+  ---
+  duration_ms: 0.394593
+  type: 'test'
+  ...
+# Subtest: side-fin and overhang shadow union agrees with independent dense ray/plane visibility
+ok 42 - side-fin and overhang shadow union agrees with independent dense ray/plane visibility
+  ---
+  duration_ms: 15.594214
+  type: 'test'
+  ...
+# Subtest: polygon intersection is invariant to winding and gives known rectangle intersection
+ok 43 - polygon intersection is invariant to winding and gives known rectangle intersection
+  ---
+  duration_ms: 0.251221
+  type: 'test'
+  ...
+# Subtest: unshaded overcast sky integral matches independent SciPy adaptive quadrature
+ok 44 - unshaded overcast sky integral matches independent SciPy adaptive quadrature
+  ---
+  duration_ms: 0.136491
+  type: 'test'
+  ...
+# Subtest: shaded direct sky contributions agree with independent 1600×1600 ray visibility references
+ok 45 - shaded direct sky contributions agree with independent 1600×1600 ray visibility references
+  ---
+  duration_ms: 0.313663
+  type: 'test'
+  ...
+# Subtest: VT and SHGC act on independent radiometric/photometric quantities with linear limits
+ok 46 - VT and SHGC act on independent radiometric/photometric quantities with linear limits
+  ---
+  duration_ms: 18.431929
+  type: 'test'
+  ...
+# Subtest: unshaded and stronger-shade results conserve incident radiation and monotonic occlusion
+ok 47 - unshaded and stronger-shade results conserve incident radiation and monotonic occlusion
+  ---
+  duration_ms: 3.327863
+  type: 'test'
+  ...
+# Subtest: irradiation denominator is fixed facade area and overcast sky has no compass preference
+ok 48 - irradiation denominator is fixed facade area and overcast sky has no compass preference
+  ---
+  duration_ms: 1.339197
+  type: 'test'
+  ...
+# Subtest: default numerical resolutions converge against independently tightened integration settings
+ok 49 - default numerical resolutions converge against independently tightened integration settings
+  ---
+  duration_ms: 23.389978
+  type: 'test'
+  ...
+# Subtest: night-time instantaneous status is no incident sun, not a claimed shading benefit
+ok 50 - night-time instantaneous status is no incident sun, not a claimed shading benefit
+  ---
+  duration_ms: 2.009436
+  type: 'test'
+  ...
+# Subtest: optimizer returns distinct fully recomputed feasible candidates, preserves other facades and locks
+ok 51 - optimizer returns distinct fully recomputed feasible candidates, preserves other facades and locks
+  ---
+  duration_ms: 251.78522
+  type: 'test'
+  ...
+# Subtest: optimizer reports infeasibility and all-locked empty search honestly
+ok 52 - optimizer reports infeasibility and all-locked empty search honestly
+  ---
+  duration_ms: 84.862304
+  type: 'test'
+  ...
+# Subtest: project round-trip keeps current, baseline and saved models but drops numerical caches
+ok 53 - project round-trip keeps current, baseline and saved models but drops numerical caches
+  ---
+  duration_ms: 10.688949
+  type: 'test'
+  ...
+# Subtest: import rejects schema, wrong types, nonfinite numbers and unsafe objects
+ok 54 - import rejects schema, wrong types, nonfinite numbers and unsafe objects
+  ---
+  duration_ms: 22.871372
+  type: 'test'
+  ...
+# Subtest: saved project identifiers are unique and project limits are enforced
+ok 55 - saved project identifiers are unique and project limits are enforced
+  ---
+  duration_ms: 3.802072
+  type: 'test'
+  ...
+# Subtest: DXF has metres, a closed footprint, independent shade/window layers, and valid pairs
+ok 56 - DXF has metres, a closed footprint, independent shade/window layers, and valid pairs
+  ---
+  duration_ms: 8.567777
+  type: 'test'
+  ...
+# Subtest: OBJ exports finite metre-based 3D geometry and valid face references
+ok 57 - OBJ exports finite metre-based 3D geometry and valid face references
+  ---
+  duration_ms: 48.030959
+  type: 'test'
+  ...
+# Subtest: SVG and report escape untrusted project names
+ok 58 - SVG and report escape untrusted project names
+  ---
+  duration_ms: 6.579322
+  type: 'test'
+  ...
+# Subtest: CSV carries actual values and refuses missing metrics
+ok 59 - CSV carries actual values and refuses missing metrics
+  ---
+  duration_ms: 28.826052
+  type: 'test'
+  ...
+# Subtest: report displays matching baseline deltas and refuses stale current calculation
+ok 60 - report displays matching baseline deltas and refuses stale current calculation
+  ---
+  duration_ms: 15.705609
+  type: 'test'
+  ...
+# Subtest: comparison adopts the current leap year before validating the baseline date
+ok 61 - comparison adopts the current leap year before validating the baseline date
+  ---
+  duration_ms: 54.331194
+  type: 'test'
+  ...
+# Subtest: common comparison scenario preserves baseline design and stale-result keys change on physics edits
+ok 62 - common comparison scenario preserves baseline design and stale-result keys change on physics edits
+  ---
+  duration_ms: 1.644608
+  type: 'test'
+  ...
+1..62
+# tests 62
+# suites 0
+# pass 62
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 759.073183

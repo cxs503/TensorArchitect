@@ -9,5 +9,7 @@ dist/downloads/
 dist/docs/
 dist/validation.json
 dist/example.tensorarchitect.json
+dist/facade-example.tensorarchitect.json
+dist/build-info.json
 docs/test-results.tap
 docs/release-validation.json

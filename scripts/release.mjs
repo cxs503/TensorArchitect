@@ -1,3 +1,4 @@
+/** Build both workbenches, execute the repository checks and package evidence. */
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -5,45 +6,174 @@ import { spawnSync } from 'node:child_process';
 import { DEFAULT_MODEL, evaluate, ENGINE_VERSION } from '../dist/core/physics.js';
 import { generateCandidates } from '../dist/core/optimizer.js';
 import { createProject, serializeProject, exportReport, exportCSV, exportDXF, exportOBJ } from '../dist/core/project.js';
+import { DEFAULT_SCENE, SCENE_ENGINE_VERSION } from '../dist/core/facade-scene.js';
+import { searchScene } from '../dist/core/facade-search.js';
+import { createFacadeProject, serializeFacadeProject, windowCsvTemplate, createDelivery } from '../dist/core/facade-io.js';
 
-const root = path.resolve(import.meta.dirname,'..');
-const write = (relative,value) => { const file = path.join(root,relative);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,value); };
-const baseline = evaluate(DEFAULT_MODEL), search = generateCandidates(DEFAULT_MODEL);
-const project = createProject(DEFAULT_MODEL);
-project.saved = search.candidates.map(c=>({id:c.id,name:c.label,model:c.model}));
-write('dist/example.tensorarchitect.json',serializeProject(project));
-write('dist/downloads/TensorArchitect-example.tensorarchitect.json',serializeProject(project));
-write('dist/downloads/TensorArchitect-example-report.html',exportReport(project,baseline,baseline));
-write('dist/downloads/TensorArchitect-example.csv',exportCSV(baseline));
-write('dist/downloads/TensorArchitect-example.dxf',exportDXF(DEFAULT_MODEL));
-write('dist/downloads/TensorArchitect-example.obj',exportOBJ(DEFAULT_MODEL));
-write('dist/downloads/TensorArchitect-benchmark.json',JSON.stringify({kind:'parameterized-design-scenario',baseline,search},null,2)+'\n');
-const copyDocs = () => {
-  for(const name of fs.readdirSync(path.join(root,'docs'))) {
-    if(!fs.statSync(path.join(root,'docs',name)).isFile()) continue;
-    fs.mkdirSync(path.join(root,'dist/docs'),{recursive:true});
-    fs.copyFileSync(path.join(root,'docs',name),path.join(root,'dist/docs',name));
-  }
+const root = path.resolve(import.meta.dirname, '..');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const version = pkg.version;
+if (!/^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(version)) throw new Error('Invalid release version');
+const generatedAt = new Date().toISOString();
+const hash = data => createHash('sha256').update(data).digest('hex');
+const write = (relative, value) => {
+  const file = path.join(root, relative);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, value);
 };
-copyDocs();
-// The source archive is rebuilt after validation; create it once so link checks are meaningful.
-function archive() {
-  const r=spawnSync('python',['scripts/source-archive.py'],{cwd:root,encoding:'utf8'});
-  if(r.status!==0)throw new Error(r.stderr);
+const json = (relative, value) => write(relative, JSON.stringify(value, null, 2) + '\n');
+const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+  entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
+const runtimeFiles = walk(path.join(root, 'dist')).filter(file =>
+  /\.(?:js|html|css)$/.test(file) && !/[/\\](?:downloads|docs)[/\\]/.test(file)).sort();
+const sourceHashes = Object.fromEntries(runtimeFiles.map(file =>
+  [path.relative(root, file).replaceAll(path.sep, '/'), hash(fs.readFileSync(file))]));
+const sourceContentSHA256 = hash(JSON.stringify(sourceHashes));
+
+function git(args) {
+  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  return r.status === 0 ? r.stdout.trim() : null;
 }
-archive();
-write('dist/validation.json','{}\n');
-const check=spawnSync(process.execPath,['scripts/check.mjs'],{cwd:root,encoding:'utf8'});
-if(check.status!==0){process.stdout.write(check.stdout);process.stderr.write(check.stderr);process.exit(check.status||1);}
-const summary=JSON.parse(check.stdout.trim().split('\n').at(-1));
-const sources=['dist/app.js','dist/worker.js','dist/viewer.js','dist/core/physics.js','dist/core/geometry.js','dist/core/optimizer.js','dist/core/project.js','dist/core/session.js'];
-const sourceHashes=Object.fromEntries(sources.map(p=>[p,createHash('sha256').update(fs.readFileSync(path.join(root,p))).digest('hex')]));
-const reference=JSON.parse(fs.readFileSync(path.join(root,'docs/validation-results.json'),'utf8'));
-const record={schemaVersion:1,version:'0.1.0',engineVersion:ENGINE_VERSION,generatedAt:new Date().toISOString(),runtime:process.version,sourceRevision:process.env.GITHUB_SHA || null,
-  tests:summary.tests,syntaxFiles:summary.syntaxFiles,sourceHashes,independentNumerics:reference,
-  browserQA:JSON.parse(fs.readFileSync(path.join(root,'docs/browser-qa.json'),'utf8')),
-  scope:'Simplified representative-window design scenario. No actual building/weather validation, full daylight factor, annual energy, code approval or LLM service.'};
-write('dist/validation.json',JSON.stringify(record,null,2)+'\n');
-write('docs/release-validation.json',JSON.stringify(record,null,2)+'\n');
-copyDocs();archive();
-console.log(JSON.stringify({status:'release-ready',version:'0.1.0',tests:summary.tests,baselineSolar:baseline.selected.solar.transmittedKWhM2Facade,candidates:search.candidates.length}));
+const gitCommit = git(['rev-parse', 'HEAD']);
+const gitState = git(['status', '--porcelain', '--untracked-files=normal']);
+const sourceDirty = gitState === null ? null : Boolean(gitState);
+const sourceRevision = process.env.SOURCE_REVISION || process.env.GITHUB_SHA ||
+  (gitCommit ? `${gitCommit}${sourceDirty ? '+dirty' : ''}` : `source-${sourceContentSHA256}`);
+
+function evidence(relative) {
+  const filename = path.join(root, relative);
+  if (!fs.existsSync(filename)) return { status: 'pending', source: relative,
+    note: 'No evidence record exists in this source checkout; no verification is implied.' };
+  const bytes = fs.readFileSync(filename);
+  return { status: 'recorded', source: relative, sha256: hash(bytes),
+    record: JSON.parse(bytes.toString('utf8')),
+    note: 'Stored independently executed record. The release command does not rerun its external solver or manual browser session.' };
+}
+
+function copyDocs() {
+  const docs = path.join(root, 'docs');
+  fs.mkdirSync(path.join(root, 'dist/docs'), { recursive: true });
+  for (const name of fs.readdirSync(docs)) {
+    if (fs.statSync(path.join(docs, name)).isFile())
+      fs.copyFileSync(path.join(docs, name), path.join(root, 'dist/docs', name));
+  }
+}
+
+function sourceArchive() {
+  const r = spawnSync(process.env.PYTHON || 'python', ['scripts/source-archive.py'], { cwd: root, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(r.stderr || r.error?.message || 'Source archive failed');
+}
+
+// The legacy examples retain their existing filenames for v0.1 imports.
+const legacyBaseline = evaluate(DEFAULT_MODEL);
+const legacySearch = generateCandidates(DEFAULT_MODEL);
+const legacyProject = createProject(DEFAULT_MODEL);
+legacyProject.saved = legacySearch.candidates.map(c => ({ id: c.id, name: c.label, model: c.model }));
+write('dist/example.tensorarchitect.json', serializeProject(legacyProject));
+write('dist/downloads/TensorArchitect-example.tensorarchitect.json', serializeProject(legacyProject));
+write('dist/downloads/TensorArchitect-example-report.html', exportReport(legacyProject, legacyBaseline, legacyBaseline));
+write('dist/downloads/TensorArchitect-example.csv', exportCSV(legacyBaseline));
+write('dist/downloads/TensorArchitect-example.dxf', exportDXF(DEFAULT_MODEL));
+write('dist/downloads/TensorArchitect-example.obj', exportOBJ(DEFAULT_MODEL));
+json('dist/downloads/TensorArchitect-benchmark.json', { kind: 'parameterized-design-scenario',
+  engineVersion: ENGINE_VERSION, baseline: legacyBaseline, search: legacySearch });
+
+// v0.2 uses one shared explicit scene; search.baseline is its evaluated result.
+const facadeSearch = searchScene(DEFAULT_SCENE, { quality: 'standard' });
+const facadeBaseline = facadeSearch.baseline;
+const facadeProject = createFacadeProject(DEFAULT_SCENE);
+facadeProject.saved = facadeSearch.candidates.map(c => ({ id: c.id, name: c.label,
+  scene: c.scene, createdAt: generatedAt }));
+facadeProject.updatedAt = generatedAt;
+write('dist/facade-example.tensorarchitect.json', serializeFacadeProject(facadeProject));
+write(`dist/downloads/TensorArchitect-v${version}-example.tensorarchitect.json`, serializeFacadeProject(facadeProject));
+write('dist/downloads/facade-windows.csv', windowCsvTemplate(DEFAULT_SCENE));
+json(`dist/downloads/TensorArchitect-v${version}-benchmark.json`, {
+  kind: 'validation-example', isRealProject: false, engineVersion: SCENE_ENGINE_VERSION,
+  sourceRevision, baseline: facadeBaseline, search: facadeSearch,
+});
+const delivery = await createDelivery(facadeProject, facadeBaseline, { sourceRevision, baselineResult: facadeBaseline });
+const deliveryName = `TensorArchitect-v${version}-delivery.zip`;
+write(`dist/downloads/${deliveryName}`, delivery.zip);
+for (const file of delivery.files) {
+  if (!/^[a-zA-Z0-9_.-]+$/.test(file.name)) throw new Error(`Unexpected delivery filename: ${file.name}`);
+  write(`dist/downloads/TensorArchitect-v${version}/${file.name}`, file.content);
+}
+const deliveryMetadata = { path: `downloads/${deliveryName}`, sha256: hash(delivery.zip),
+  bytes: delivery.zip.byteLength, manifestSHA256: delivery.manifestSHA256 || null,
+  manifestRunId: delivery.manifest.runId ?? null, files: delivery.files.map(file => file.name) };
+// An independent reader checks the exact ZIP generated above. The optional DXF
+// parser reports not-run when unavailable unless the caller requires it.
+const fileCheckArgs = ['scripts/validate-facade-files.py', '--zip', `dist/downloads/${deliveryName}`,
+  '--out', 'docs/facade-file-validation.json'];
+if (process.env.TENSORARCHITECT_REQUIRE_EZDXF === '1') fileCheckArgs.push('--require-ezdxf');
+const fileCheck = spawnSync(process.env.PYTHON || 'python', fileCheckArgs,
+  { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
+if (fileCheck.status !== 0) throw new Error(fileCheck.stderr || fileCheck.error?.message || 'Independent delivery validation failed');
+const checkedDelivery = JSON.parse(fs.readFileSync(path.join(root, 'docs/facade-file-validation.json'), 'utf8'));
+if (checkedDelivery.artifactSHA256 !== deliveryMetadata.sha256) throw new Error('Independent reader validated a different delivery artifact');
+
+const build = {
+  schemaVersion: 2, application: 'TensorArchitect', version, generatedAt,
+  sourceRevision, gitCommit, sourceDirty, sourceContentSHA256, runtime: process.version,
+  engines: { facade: SCENE_ENGINE_VERSION, legacy: ENGINE_VERSION },
+  sourceHashes, delivery: deliveryMetadata,
+  scope: 'Explicit-window shared-scene design study. Shipped inputs are validation examples, not surveyed projects or measured weather.',
+};
+json('dist/build-info.json', { ...build, verificationStatus: 'pending-tests' });
+json('dist/validation.json', { schemaVersion: 2, version, status: 'pending-tests', generatedAt });
+copyDocs();
+// Create the source download before link validation, then rebuild with final evidence.
+sourceArchive();
+const check = spawnSync(process.execPath, ['scripts/check.mjs'], { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+if (check.status !== 0) {
+  process.stdout.write(check.stdout || ''); process.stderr.write(check.stderr || '');
+  if (check.error) process.stderr.write(check.error.message + '\n');
+  process.exit(check.status || 1);
+}
+const summary = JSON.parse(check.stdout.trim().split('\n').at(-1));
+const suites = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.mjs')).sort();
+const browserQA = evidence('docs/browser-qa-v02.json');
+const numerical = evidence('docs/facade-validation.json');
+const radiance = evidence('docs/facade-radiance-validation.json');
+const files = evidence('docs/facade-file-validation.json');
+files.execution = 'this-release';
+files.note = 'The independent Python ZIP/OBJ/SVG reader ran against this exact release delivery. The DXF parser has its own executed/not-run status in the record.';
+const legacyNumerics = evidence('docs/validation-results.json');
+const record = {
+  schemaVersion: 2, version, engineVersion: SCENE_ENGINE_VERSION,
+  legacyEngineVersion: ENGINE_VERSION, status: 'software-checks-passed',
+  generatedAt, runtime: process.version, sourceRevision, gitCommit, sourceDirty,
+  sourceContentSHA256, sourceHashes,
+  tests: summary.tests, syntaxFiles: summary.syntaxFiles,
+  testSuites: {
+    facade: suites.filter(name => name.startsWith('facade-')),
+    legacy: suites.filter(name => !name.startsWith('facade-')),
+    execution: 'All listed Node test suites executed by scripts/check.mjs during this release.',
+    tap: 'docs/test-results.tap',
+  },
+  independentNumerics: { facade: numerical, radiance, legacy: legacyNumerics },
+  independentFileValidation: files,
+  browserQA,
+  legacyBrowserQA: evidence('docs/browser-qa.json'),
+  delivery: deliveryMetadata,
+  acceptance: {
+    softwareChecks: 'passed',
+    browserSession: browserQA.status,
+    realProject: 'pending-user-data',
+    professionalCadReceipt: 'pending',
+    fieldMeasurement: 'not-performed',
+  },
+  scope: 'v0.2 uses explicit rectangular windows, ideal zero-thickness shades and local-axis context boxes in one shared geometric scene. Direct irradiance uses a declared fixed-DNI design day; exterior sky visibility is not indoor daylight or a daylight factor. SHGC is a proxy, not annual energy, HVAC load or measured savings. No design-code approval or professional sign-off is implied.',
+};
+json('dist/validation.json', record);
+json('docs/release-validation.json', record);
+json('dist/build-info.json', { ...build, verificationStatus: 'software-checks-passed',
+  tests: summary.tests, browserQA: browserQA.status });
+copyDocs();
+sourceArchive();
+console.log(JSON.stringify({ status: 'software-release-verified', version,
+  tests: summary.tests, runtimeFiles: Object.keys(sourceHashes).length,
+  sourceRevision, sourceDirty, facadeWindows: DEFAULT_SCENE.windows.length,
+  facadeCandidates: facadeSearch.candidates.length, delivery: deliveryName,
+  browserQA: browserQA.status, realProject: 'pending-user-data' }));

@@ -1,111 +1,20 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#163b44">
-  <meta name="description" content="TensorArchitect 建筑方案设计工作台：编辑建筑、比较窗与遮阳、运行可复现的太阳辐射及直达天空光分析。">
-  <title>TensorArchitect · 建筑方案设计工作台</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23163b44'/%3E%3Cpath d='M12 36V17l12-7 12 7v19M12 23l12-7 12 7M24 16v20M18 25v11M30 25v11' stroke='%23b7e2d1' fill='none' stroke-width='2.5'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css">
-</head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#174e51"><meta name="description" content="TensorArchitect 立面方案工作台：明确窗对象、邻近遮挡、固定窗型遮阳比选和可追溯设计交付。"><title>TensorArchitect · 立面方案工作台</title><link rel="stylesheet" href="./studio.css"></head>
 <body>
-  <a href="#main" class="skip-link">跳到工作台</a>
-  <header class="app-header">
-    <a class="brand" href="./" aria-label="TensorArchitect 工作台">
-      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M9 32V14l11-6 11 6v18M9 20l11-6 11 6M20 14v18M14 23v9M26 23v9"/></svg></span>
-      <span>Tensor<span class="brand-light">Architect</span><small>建筑方案设计工作台</small></span>
-    </a>
-    <nav class="main-nav" aria-label="主导航">
-      <button class="nav-item active" data-nav="design" aria-current="page">设计工作台</button>
-      <button class="nav-item" data-nav="compare">方案比较 <span id="candidate-count" class="count">0</span></button>
-      <button class="nav-item" data-nav="methods">计算与验证</button>
-    </nav>
-    <div class="header-status"><span class="version">v0.1</span><span class="scope-tag">方案研究</span></div>
-  </header>
-
-  <main id="main">
-    <section class="project-bar" aria-label="项目管理">
-      <div class="project-heading">
-        <div class="eyebrow">TENSOR DESIGN STUDIO <span class="eyebrow-divider">/</span> OFFICE</div>
-        <input id="project-name" class="project-name" aria-label="项目名称" maxlength="80" value="杭州 · 研发办公楼">
-        <p id="save-status" class="save-status" role="status">正在打开工作台…</p>
-      </div>
-      <div class="project-actions">
-        <button id="undo-btn" class="button quiet icon-button" title="撤销上一步" aria-label="撤销上一步" disabled><svg viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h10a7 7 0 0 1 0 14" transform="translate(1 -3)"/></svg></button>
-        <button id="save-variant-btn" class="button secondary"><svg viewBox="0 0 24 24"><path d="M5 4h12l3 3v13H4V4h1Zm3 0v6h8V4M8 20v-7h8v7"/></svg>保存方案</button>
-        <button id="import-btn" class="button secondary"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>打开项目</button>
-        <button id="export-btn" class="button primary"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出</button>
-      </div>
-    </section>
-
-    <div id="error-banner" class="error-banner" role="alert" hidden></div>
-
-    <section id="design-page" class="page-section">
-      <div class="workspace">
-        <aside class="control-panel panel">
-          <div class="panel-heading"><h2>设计参数</h2><button id="reset-btn" class="text-button">示例重置</button></div>
-          <div class="control-tabs" role="tablist" aria-label="参数分组">
-            <button role="tab" aria-selected="true" class="selected" data-panel="building">建筑</button>
-            <button role="tab" aria-selected="false" data-panel="facade">立面</button>
-            <button role="tab" aria-selected="false" data-panel="scenario">场景</button>
-            <button role="tab" aria-selected="false" data-panel="constraints">约束</button>
-          </div>
-          <div id="controls" class="control-content" role="tabpanel"></div>
-          <div class="control-bottom"><span class="small-label">当前对象</span><strong id="target-label">西立面</strong><span id="model-dimensions">36 × 18 m · 4 层</span></div>
-        </aside>
-
-        <section class="canvas-panel panel" aria-label="建筑模型">
-          <div class="canvas-toolbar">
-            <div class="segmented" aria-label="模型视图"><button data-view="3d" class="selected" aria-pressed="true">三维</button><button data-view="plan" aria-pressed="false">平面</button></div>
-            <div class="canvas-tools"><button id="solar-overlay-btn" class="tool-button" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>辐射图层</button><button id="reset-view-btn" class="tool-button" aria-label="重置视角"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M3 3l6 6m12 6v6h-6m6 0-6-6M15 3h6v6M3 15v6h6"/></svg></button></div>
-          </div>
-          <div class="model-viewport"><canvas id="building-canvas" tabindex="0" aria-label="可旋转的参数化办公楼。拖动旋转，滚轮缩放；也可用顶部平面和重置视角按钮。"></canvas><div class="viewport-meta"><span class="model-chip">参数化办公楼 · 示例</span><span id="scene-meta">杭州 · 07 月 21 日</span></div></div>
-          <div class="model-footer"><div><span class="legend-dot facade-dot"></span>选中立面 <strong id="footer-facade">西</strong></div><div><span class="legend-line"></span>几何单位 m</div><div id="sun-meta">太阳位置待计算</div></div>
-          <div class="model-metrics"><div><span>总建筑面积</span><strong id="area-value">—</strong><small>m²</small></div><div><span>建筑高度</span><strong id="height-value">—</strong><small>m</small></div><div><span>占地面积</span><strong id="footprint-value">—</strong><small>m²</small></div><div><span>分析朝向</span><strong id="direction-value">西立面</strong><small id="direction-angle">270°</small></div></div>
-        </section>
-
-        <aside class="results-panel panel" aria-label="计算结果">
-          <div class="panel-heading"><h2>性能分析</h2><span id="result-status" class="status-tag pending">待计算</span></div>
-          <div class="result-body">
-            <div class="result-focus"><div class="metric-label">目标立面直射得热指标 <button class="info-button" data-method-link aria-label="查看辐射指标说明">i</button></div><div class="result-big"><strong id="solar-value">—</strong><span>kWh/m²</span></div><div id="solar-delta" class="metric-note">按固定立面面积归一</div><div class="micro-label">指定设计日 · 06:00–18:00</div></div>
-            <div class="result-pair"><div><span>直射遮挡率</span><strong id="shade-value">—</strong><small>日累计辐射加权</small></div><div><span>平均天空光分量</span><strong id="daylight-value">—</strong><small>含玻璃透射 · 无反射</small></div></div>
-            <div class="daylight-section"><div class="section-row"><h3>代表房间天空光分布</h3><span id="daylight-range">%</span></div><div id="daylight-grid" class="daylight-grid" aria-label="天空光分量数值网格，第一行靠窗，向下进入室内"><p>计算后显示实际积分结果</p></div><div class="heatmap-caption"><span>上方靠窗 · 下方为室内深处</span></div></div>
-            <div id="constraint-summary" class="constraint-summary"><span>约束等待检查</span></div>
-            <div class="analysis-actions"><button id="calculate-btn" class="button primary full"><svg viewBox="0 0 24 24"><path d="m9 5 10 7-10 7V5Z"/></svg>计算当前方案</button><button id="optimize-btn" class="button secondary full"><svg viewBox="0 0 24 24"><path d="M12 3v5m0 8v5M3 12h5m8 0h5M6 6l3 3m6 6 3 3M6 18l3-3m6-6 3-3"/><circle cx="12" cy="12" r="3"/></svg>搜索改进方案</button></div>
-            <div id="progress-status" class="progress-status" role="status" hidden></div>
-            <p class="analysis-footnote">恒定直射辐照度 700 W/m²；天空光采用标准阴天模型。用于方案比较，详细假设见<a href="#methods" data-method-link>计算说明</a>。</p>
-          </div>
-        </aside>
-      </div>
-      <div class="workspace-bottom"><span><strong>设计意图由你决定。</strong> 在限定参数内搜索，并逐一检查采光与出挑约束。</span><button class="text-button" data-nav="compare">查看方案与版本</button></div>
-    </section>
-
-    <section id="compare-page" class="page-section" hidden>
-      <div class="page-heading"><div><div class="eyebrow">DESIGN OPTIONS</div><h1>比较每一次设计选择</h1><p>使用同一设计日和分析场景，比较真实计算结果与改动范围。</p></div><button id="compare-optimize-btn" class="button primary">搜索改进方案</button></div>
-      <div id="compare-context" class="comparison-context"></div>
-      <div id="candidate-list" class="candidate-list"><div class="empty-state"><div class="empty-symbol" aria-hidden="true">⌘</div><h2>让下一步修改有据可依</h2><p>先编辑建筑与目标立面，再搜索不同窗比例、遮阳和侧翼组合。满足约束的候选会在这里展示。</p><button class="button primary" id="empty-optimize-btn">开始搜索</button></div></div>
-      <section class="saved-section"><div class="section-row"><div><h2>保存的方案</h2><p>在这个浏览器保存，也可以导出项目文件带走。</p></div><button id="compare-save-btn" class="button secondary">保存当前方案</button></div><div id="saved-list" class="saved-list"></div></section>
-      <div class="baseline-section"><div><h2>项目基准</h2><p id="baseline-description">打开示例时的原始方案。</p></div><div class="baseline-actions"><button id="restore-baseline-btn" class="button secondary">恢复基准模型</button><button id="set-baseline-btn" class="button secondary">当前方案设为基准</button></div></div>
-    </section>
-
-    <section id="methods-page" class="page-section" hidden>
-      <div class="page-heading"><div><div class="eyebrow">METHODS & VERIFICATION</div><h1>让每个数值都能被解释</h1><p>首版的计算边界、验收证据和可复现模型。</p></div><a class="button primary" href="./downloads/TensorArchitect-v0.1.0-source.zip" download>下载源代码</a></div>
-      <div class="method-grid">
-        <article class="method-card"><span class="method-icon">01</span><h2>太阳与直射遮阳</h2><p>根据经纬度、时区和日期计算太阳位置，在 06:00–18:00 对窗面入射和遮挡进行数值积分。恒定 DNI = 700 W/m² 是可控设计场景，未采用实测天气。</p><p>直射得热指标以<strong>固定立面面积</strong>归一，包含窗墙比与 SHGC。它表达本场景中由常数 SHGC 折算的太阳得热，不能直接解释为建筑全年能耗或实际节能量。</p></article>
-        <article class="method-card"><span class="method-icon">02</span><h2>直达天空光</h2><p>采用标准阴天天空亮度分布，计算天空通过玻璃直接到达代表房间工作面（0.8 m）的贡献。网格数值包含几何遮挡与玻璃可见光透射比。</p><p>本模型<strong>未计入室内及室外反射</strong>。界面指标是直达天空光分量，不是完整采光系数、照度实测、全年 sDA 或规范合格结论。</p></article>
-        <article class="method-card"><span class="method-icon">03</span><h2>范围明确的方案搜索</h2><p>候选通过实际重新计算产生。搜索只调整目标立面的窗墙比、水平遮阳和侧翼，遵守锁定参数、最小天空光分量及最大出挑条件。</p><p>候选用于探索可行取舍。没有找到满足条件的方案时，会保留失败原因；有限参数搜索不保证找到全局最优解。</p></article>
-        <article class="method-card"><span class="method-icon">04</span><h2>可编辑、可保存、可复算</h2><p>项目保存参数与基准方案，打开后重新计算。项目 JSON 用于完整恢复；DXF、SVG 和 OBJ 提供二维与三维几何；CSV 与 HTML 报告保存本次结果。</p><p>模型为规则单栋办公楼及代表窗单元，未包含邻楼、复杂空间、结构承载、消防审查、暖通设备或任意 BIM 的无损转换。</p></article>
-      </div>
-      <section class="validation-panel"><div><h2>验证记录</h2><p>测试覆盖解析问题、几何边界、参数缩放、约束、导入与导出。通过数值测试不等于通过工程设计审查。</p></div><div id="validation-summary" class="validation-summary">正在读取本版本验证记录…</div><a href="./validation.json" target="_blank" rel="noopener">查看机器可读记录</a></section>
-      <section class="sources-panel"><h2>方法与复现资料</h2><div class="source-links"><a href="./docs/METHODS.md" target="_blank" rel="noopener">计算方法与限制</a><a href="./docs/FILE_FORMATS.md" target="_blank" rel="noopener">项目与导出格式</a><a href="./docs/VALIDATION.md" target="_blank" rel="noopener">验证报告</a><a href="./example.tensorarchitect.json" download>下载示例项目</a></div><p>本版本的项目默认保存在当前浏览器。导出 JSON 可备份与迁移；清除浏览器数据可能移除本地项目。</p></section>
-    </section>
-  </main>
-
-  <dialog id="export-dialog" class="export-dialog"><div class="dialog-heading"><div><div class="eyebrow">EXPORT PROJECT</div><h2>把方案带到下一步</h2></div><button class="icon-button button quiet" id="close-export-btn" aria-label="关闭导出">×</button></div><p class="dialog-intro">导出可编辑几何、完整项目或当前计算结果。</p><div class="export-options"><button data-export="json"><strong>项目 JSON</strong><span>保留参数、基准与保存方案，可重新打开</span><b>.json</b></button><button data-export="dxf"><strong>二维平面 DXF</strong><span>建筑、窗与遮阳分层；几何单位 m</span><b>.dxf</b></button><button data-export="obj"><strong>三维模型 OBJ</strong><span>参数化建筑、窗与遮阳几何</span><b>.obj</b></button><button data-export="svg"><strong>矢量平面 SVG</strong><span>可编辑的平面展示图</span><b>.svg</b></button><button data-export="csv" class="result-export"><strong>分析数据 CSV</strong><span>四个立面的当前计算结果与单位</span><b>.csv</b></button><button data-export="report" class="result-export"><strong>计算报告 HTML</strong><span>当前与基准对比；浏览器可打印 PDF</span><b>.html</b></button></div><p id="export-note" class="dialog-note"></p></dialog>
-  <input id="project-file" type="file" accept=".json,.tensorarchitect,application/json" hidden>
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-  <noscript><div class="error-banner">请启用 JavaScript 使用参数编辑与计算工作台。</div></noscript>
-  <script type="module" src="./app.js"></script>
-</body>
-</html>
+<a class="skip-link" href="#main">跳到工作台</a>
+<header class="site-header"><a class="brand" href="./" aria-label="TensorArchitect 工作台"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 33V10l13-6 13 6v23M14 33V14l6-3 6 3v19M20 11v22M7 19l13-6 13 6M7 27l13-6 13 6"/></svg></span><span><strong>Tensor<span>Architect</span></strong><small>建筑立面方案工作台</small></span></a><nav class="main-nav" aria-label="主导航"><button data-page="design" aria-current="page">立面工作台</button><button data-page="compare">方案与版本 <span id="candidate-count" class="count">0</span></button><button data-page="methods">方法与验证</button></nav><div class="header-meta"><span class="version">v0.2</span><a href="https://github.com/cxs503/TensorArchitect" target="_blank" rel="noopener">GitHub</a><a href="./legacy.html">v0.1 研究模型</a></div></header>
+<main id="main">
+<section class="project-bar" aria-label="项目管理"><div class="project-identity"><span class="eyebrow">FACADE DESIGN WORKSPACE</span><input id="project-name" aria-label="项目名称" maxlength="100"><div class="project-status"><span id="project-kind" class="tag">验证样例</span><span id="review-status" class="tag pending">几何待核对</span><span id="revision-label">版本 1</span><span id="save-status" role="status">正在载入</span></div></div><div class="project-actions"><button id="undo-btn" class="button icon" aria-label="撤销上一步" title="撤销上一步" disabled>↶</button><button id="open-btn" class="button">打开项目</button><button id="csv-dialog-btn" class="button">导入窗表</button><button id="save-version-btn" class="button">保存版本</button><button id="delivery-btn" class="button primary" disabled>导出草案包</button></div></section>
+<div id="error-banner" class="error-banner" role="alert" hidden></div>
+<section id="design-page" class="page"><div class="workspace">
+<aside class="inspector card" aria-label="对象与参数"><div class="panel-heading"><h1>对象与参数</h1><span id="object-count" class="subtle">6 扇窗</span></div><div class="tabs" role="tablist" aria-label="参数分组"><button role="tab" aria-selected="true" data-panel="windows">窗对象</button><button role="tab" aria-selected="false" data-panel="obstacles">周边体块</button><button role="tab" aria-selected="false" data-panel="scene">场景</button><button role="tab" aria-selected="false" data-panel="constraints">约束</button></div><div id="object-list" class="object-list"></div><div id="controls" class="controls"></div><div class="inspector-footer"><span id="selected-id">W01</span><span>坐标与尺寸均为 m</span></div></aside>
+<section class="model-column" aria-label="立面模型与窗表"><div class="model-card card"><div class="model-toolbar"><div class="segmented" aria-label="视图切换"><button id="elevation-btn" aria-pressed="true">立面</button><button id="perspective-btn" aria-pressed="false">三维</button></div><div class="toolbar-right"><button id="overlay-btn" class="button quiet" aria-pressed="false">直射分布</button><button id="reset-view-btn" class="button quiet" aria-label="重置视角">重置视角</button></div></div><div class="canvas-wrap"><canvas id="scene-canvas" tabindex="0" role="img" aria-label="可交互的立面模型。点击窗或遮挡物选择对象；三维视图可拖动旋转和滚轮缩放。"></canvas><div class="canvas-caption"><strong id="facade-label">西立面</strong><span id="scene-label">指定设计日</span></div></div><div class="model-footer"><span><i class="legend" aria-hidden="true"></i><strong id="selection-label">选择一个窗对象</strong></span><span id="view-help">点击对象选择 · 滚轮缩放</span><span id="north-label">外法线 270°</span></div><div class="model-stats"><div><span>立面尺寸</span><strong id="facade-size">—</strong></div><div><span>窗总面积</span><strong id="window-area">—</strong></div><div><span>遮挡体块</span><strong id="context-count">—</strong></div><div><span>计算场景</span><strong id="scenario-label">设计日</strong></div></div></div><div class="schedule-card card"><div class="panel-heading"><h2>窗对象清单</h2><span>点击行定位 · ID 随版本保留</span></div><div class="table-scroll"><table><thead><tr><th scope="col">对象</th><th scope="col">宽 × 高</th><th scope="col">水平遮阳</th><th scope="col">直射入射量<small>kWh/m² 玻璃</small></th><th scope="col">窗外天空<small>可见率</small></th></tr></thead><tbody id="window-table"></tbody></table></div></div><div class="model-note"><strong>同一个场景，逐窗计算。</strong>相邻窗的遮阳和周边体块参与遮挡。当前数据来源与几何核对状态会写入交付记录。</div></section>
+<aside class="results card" aria-label="计算与比选"><div class="panel-heading"><h2>设计日分析</h2><span id="result-status" class="tag pending">待计算</span></div><div class="metric-main"><div class="metric-label">全部窗面直射入射量 <button data-page="methods" aria-label="查看指标说明">ⓘ</button></div><div class="metric-value"><strong id="incident-total">—</strong><span>kWh</span></div><p id="baseline-delta">计算后与同场景遮阳基准比较</p><small id="period-label">固定 DNI · 指定时段积分</small></div><div class="metric-pair"><div><span>直射遮挡比例</span><strong id="blocked-value">—</strong><small>按窗面积与辐射加权</small></div><div><span>窗外天空可见率</span><strong id="sky-value">—</strong><small>几何指标 · 非室内采光</small></div></div><div class="selected-analysis"><div class="section-heading"><h3 id="grid-title">选中窗的直射分布</h3><span id="grid-range">—</span></div><div id="window-grid" class="window-grid"><p>计算后显示窗面采样结果</p></div><div class="grid-key"><span>窗上部在上方</span><span>kWh/m² 玻璃</span></div><p id="selected-metrics" class="subtle">选择窗对象查看逐窗结果。</p></div><div id="constraint-list" class="constraint-list"><span class="subtle">约束等待检查</span></div><p id="quality-label" class="quality-label">显示数值计算分辨率与适用范围</p><div class="analysis-actions"><button id="calculate-btn" class="button primary full">计算当前方案</button><button id="refine-btn" class="button full" disabled>加密复算</button><label class="scope-field" for="search-scope"><span>搜索范围</span><select id="search-scope"><option value="unlocked">全部未锁定窗</option><option value="selected">当前选中窗</option></select></label><button id="search-btn" class="button teal full">搜索遮阳方案</button></div><div id="progress" class="progress" role="status" hidden><span id="progress-text">正在计算</span><button id="cancel-btn" class="text-button">停止</button></div><p class="result-note">固定窗洞与材料，只搜索允许的遮阳尺寸。天空可见率不等同于室内采光或规范合格。</p></aside>
+</div></section>
+<section id="compare-page" class="page" hidden><div class="page-intro"><span class="eyebrow">DESIGN ALTERNATIVES</span><h1>每个候选，都能继续设计。</h1><p>窗洞、材料和场景保持一致。明确比较遮阳、窗外天空与改动范围。</p></div><div class="comparison-summary card"><div><strong id="search-description">尚未搜索</strong><p id="search-detail">从立面工作台设置可调整对象和允许的构件尺寸。</p></div><button id="compare-search-btn" class="button primary">搜索遮阳方案</button></div><div id="candidate-list" class="candidate-list"></div><div class="version-layout"><section class="card version-panel"><div class="panel-heading"><h2>同场景遮阳基准</h2><span id="baseline-name">项目基准</span></div><p>比较时采用当前窗洞、材料、位置、时段与周边体块，只读取基准中同 ID 窗的遮阳尺寸。新增或缺失对象会明确提示。</p><div class="button-row"><button id="set-baseline-btn" class="button">当前遮阳设为基准</button><button id="restore-baseline-btn" class="button">恢复基准遮阳</button></div><p id="baseline-note" class="subtle"></p></section><section class="card version-panel"><div class="panel-heading"><h2>保存的模型版本</h2><span id="saved-count">0 / 30</span></div><div class="version-save"><input id="version-name" aria-label="版本名称" maxlength="100" placeholder="版本名称，例如：西立面第二轮"><button id="compare-save-btn" class="button primary">保存版本</button></div><div id="saved-list"></div></section></div></section>
+<section id="methods-page" class="page" hidden><div class="page-intro"><span class="eyebrow">METHODS & DELIVERY</span><h1>把输入、判断与结果连在一起。</h1><p>v0.2 面向单一竖直立面、矩形窗洞和外遮阳比选。验证样例用于软件核对，真实工程资料和接收软件仍需项目人员确认。</p></div><div class="method-grid"><article class="card method-card"><h2>真实对象与同一几何</h2><p>每扇窗有独立 ID、尺寸与位置；窗顶遮阳、左右侧翼及邻近箱体共同参与遮挡。显示、计算和几何输出共享同一场景定义。</p><p>u 从立面左侧向右，v 从底边向上，n 朝建筑外；世界坐标为东、上、北。当前支持竖直平立面和矩形对象。</p></article><article class="card method-card"><h2>设计日直射与天空可见率</h2><p>太阳位置由经纬度、时区和日期计算；DNI 与积分时段由你指定。窗面采样计算可见性与直射积分，邻窗和周边体块都能改变结果。</p><p><strong>窗外天空可见率是几何指标。</strong>它不包含真实室内、反射、全年气象，也不能转换为采光系数、照度或节能率。</p></article><article class="card method-card"><h2>约束与数值精度</h2><p>自动搜索只修改选中且未锁定窗的遮阳，使用你填写的尺寸序列、最大出挑和天空可见率下限。候选数量有限，不宣称全局最优。</p><p>加密复算用于观察采样稳定性。稳定性、独立引擎对照和真实工程验收分别记录，不能互相代替。</p></article><article class="card method-card"><h2>可追溯的交付草案</h2><p>交付 ZIP 包含项目、输入与计算记录、逐窗数据、带尺寸立面图、剖面示意、世界坐标 OBJ、HTML 报告和 SHA-256 清单。</p><p>“几何已核对”由操作者填写。当前未完成你的实际 CAD 软件接收验收，也不生成结构连接、施工节点或专业签审结论。</p></article></div><section class="card evidence-panel"><div><span class="eyebrow">REPRODUCIBLE BUILD</span><h2 id="validation-summary">正在读取本版本验证记录</h2><p id="build-summary">源码、计算输入和构建信息共同支持复算。</p></div><div class="evidence-links"><a class="button" href="./docs/FACADE_METHODS.md" target="_blank">计算方法</a><a class="button" href="./docs/FACADE_FILES.md" target="_blank">输入与交付格式</a><a class="button" href="./validation.json" target="_blank">完整验证记录</a><a class="button primary" href="./downloads/TensorArchitect-v0.2.0-source.zip" download>下载完整源码</a></div></section><section class="card pilot-panel"><h2>真实项目试点的接收条件</h2><p>确认源图单位、北向、窗洞与遮挡物；明确可改对象；先约定误差门槛；在实际设计软件中打开、编辑和保存输出；由另一位人员恢复并复算。总人工时间包括资料整理、修模、补参、复核和导出。</p><a href="./docs/PILOT_ACCEPTANCE.md" target="_blank">查看试点接收清单</a></section></section>
+</main>
+<footer class="site-footer"><span>TensorArchitect · 明确对象，复核方案，留下依据。</span><span id="build-footer">v0.2 · 验证准备版</span></footer>
+<input id="project-file" type="file" accept=".json,application/json" hidden><input id="csv-file" type="file" accept=".csv,text/csv" hidden><input id="legacy-file" type="file" accept=".json,application/json" hidden>
+<dialog id="csv-dialog" aria-labelledby="csv-dialog-title"><div class="dialog-heading"><div><span class="eyebrow">WINDOW SCHEDULE</span><h2 id="csv-dialog-title">把实际窗尺寸带入场景</h2></div><button id="close-csv-btn" class="button icon" aria-label="关闭窗表导入">×</button></div><p>CSV 会替换当前窗对象，保留立面、地点与周边体块。ID 必须唯一，窗洞必须位于立面内且不重叠。</p><label class="field" for="csv-units"><span>源表长度单位</span><select id="csv-units"><option value="m">米 m</option><option value="mm">毫米 mm</option></select></label><p class="field-help">u 为距立面左侧的距离，v 为窗底距立面底边的高度；新输入的几何核对状态为“待核对”。</p><div class="button-row"><button id="template-btn" class="button">下载当前窗表模板</button><button id="choose-csv-btn" class="button primary">选择 CSV 文件</button></div><details><summary>已有 v0.1 项目？</summary><p>旧项目可按原来的重复窗规则显式迁移。迁移后是独立窗场景，v0.1 的代表窗结果不会沿用，来源仍标为规则模型转换。</p><button id="choose-legacy-btn" class="button">迁移 v0.1 项目</button></details></dialog>
+<div id="toast" class="toast" role="status" hidden></div><script type="module" src="./studio.js"></script></body></html>

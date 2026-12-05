@@ -1,0 +1,92 @@
+{
+  "version": "0.2.0",
+  "status": "executed",
+  "executedAt": "2026-12-05T20:34:28.906786+00:00",
+  "method": "Manual browser interaction through CUA; desktop Chrome and a 390x844 CSS viewport iframe. Not physical mobile device or CAD acceptance.",
+  "testedRuntimeSHA256": {
+    "dist/app.js": "0f1dc3efcfb594f56f0747d43c31d100d02f86b8f4c6e8d7655131dcb7e0cfd3",
+    "dist/core/facade-io.js": "6140fcbbfed1796c974639df305ae88f9c650ae2218bc00da6146800dc545940",
+    "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
+    "dist/core/facade-search.js": "7d8970ea8ffbc639d2c7283b81c64aa95ae6671c5aad3819438bd1e5f494c6e3",
+    "dist/core/facade-solver.js": "f3893ed850160387d683f06b03d1ae3c497f63cffcf1e7b7f45003a0bd911320",
+    "dist/core/geometry.js": "29be6d83ebdbccb2d8b3f512c5c6c946a9df25bfd937d514969034e39b90e29b",
+    "dist/core/optimizer.js": "1a97da5830ff20db413239a0c9732268664e7ed60bafc6059558cdac495032b5",
+    "dist/core/physics.js": "9409e8b053a6c990749104fedefbcde02d576ff3e90796a6e35d07dfffb9a603",
+    "dist/core/project.js": "b9b895f8502735254c290743ebc9c912ee25e288c2673148f67f37bd3817d137",
+    "dist/core/session.js": "45efa2483c3aed87493cd3134a83ae626a58892d8ae65fb2beb7fcc9b79e21b2",
+    "dist/facade-viewer.js": "f73829fc8f54e184654fcd9c331d17906445dc6674a19735f3a0107a25dcb912",
+    "dist/facade-worker.js": "ad35986f0493d54b549f57d841e45a73c8df3ccb36dd73779aee21b3087cb6d4",
+    "dist/index.html": "29b16940e367c97c9772c1d25f0c4fa40e9eea846bb0556e187ab47f4b059c24",
+    "dist/legacy.html": "0639db47e995d15bf347e78049d4dc5a308ba7e7c5480df3c550a365667e4964",
+    "dist/studio.css": "22f31893ad8cbe6b474aa36e40f97554525a9f14161d7830f56b7caec48fa3bf",
+    "dist/studio.js": "1642cefb108603ffd3ce12eb3042d1e5c435ec91284f6aeff5ab39214d1d7b5f",
+    "dist/styles.css": "077ce47c35b3fc52d1c684e1620bb7feed5a73b417dbad38f100e1e5fad2f074",
+    "dist/viewer.js": "24eb14f1ef85763fe6709c97ae3188aeaa0f188a63be609410a601868424fe49",
+    "dist/worker.js": "2d2bc9906b49fb75ca3ab2d94aebc70cd0dc26743d5454cb97cede0375082767"
+  },
+  "desktop": {
+    "layout": "visually-inspected",
+    "elevation3dAndOverlay": "passed",
+    "invalidWindowWidth": {
+      "enteredMetres": 99,
+      "retainedMetres": 2.2,
+      "result": "rejected without changing scene"
+    },
+    "lockedWindowSearch": {
+      "locked": "W01",
+      "adjustableCount": 5,
+      "lockedOverhangMetres": 0.6,
+      "otherOverhangAfterAdoptionMetres": 2,
+      "result": "passed"
+    },
+    "fineRecalculation": "passed; displayed 400 solar points/window, 36 x 1152 sky sampling and standard comparison",
+    "staleGeometry": {
+      "edit": "CTX01 n 4 to 8 m",
+      "result": "old metrics cleared and delivery disabled"
+    },
+    "undoAndReload": "passed; original n=4 and W01 lock restored",
+    "versionSave": "passed; current scene snapshot saved before geometry edit",
+    "metadataAfterSearch": "passed; project name edited after search remained after candidate adoption",
+    "baselineLockProtection": {
+      "status": "passed",
+      "locked": "W01",
+      "currentOverhang": 1.2,
+      "baselineOverhang": 0.6,
+      "result": "Restore baseline refused; current 1.2m value retained and input remained disabled."
+    }
+  },
+  "fileWorkflows": {
+    "windowCSV": "6-window CSV selected through actual file chooser; computed and raw input SHA256 matched downloaded project",
+    "projectReopen": "project from browser-downloaded ZIP reopened through actual file chooser; IDs, lock and shade dimensions retained, results recalculated",
+    "browserDelivery": {
+      "files": 12,
+      "crc": "passed",
+      "sha256FilesVerified": 11,
+      "allSHA256Match": true,
+      "quality": "fine",
+      "baseline": "comparable"
+    }
+  },
+  "narrowViewport": {
+    "iframeWidth": 390,
+    "iframeHeight": 844,
+    "documentClientWidth": 375,
+    "documentScrollWidth": 375,
+    "horizontalOverflow": false,
+    "modelAndActions": "visually-inspected",
+    "methodsNavigation": "passed"
+  },
+  "limits": [
+    "Browser session used explicit validation examples, not real project data.",
+    "No physical touch device, AutoCAD, Revit or Rhino session was run.",
+    "CSS viewport check does not certify all browsers or devices."
+  ],
+  "searchLabelCorrection": {
+    "status": "passed",
+    "fixture": "W01 locked with 0.6m overhang; W02/4/5/6=2m; W03=1.8m",
+    "distinctCandidates": 2,
+    "combinedLabel": "最少改动 / 直射入射最少",
+    "combinedIncidentKWhDisplayed": 26.57,
+    "secondLabel": "天空保留最多"
+  }
+}
