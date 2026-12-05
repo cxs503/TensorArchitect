@@ -17,7 +17,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install pinned DXF validation parser
+        run: python -m pip install --disable-pip-version-check --only-binary=:all: ezdxf==1.4.5
       - name: Build and verify
+        env:
+          TENSORARCHITECT_REQUIRE_EZDXF: '1'
         run: node scripts/release.mjs
       - name: Upload runnable workbench
         uses: actions/upload-artifact@v4
@@ -36,4 +40,9 @@ jobs:
             docs/release-validation.json
             docs/validation-results.json
             docs/browser-qa.json
+            docs/browser-qa-v02.json
+            docs/facade-validation.json
+            docs/facade-radiance-validation.json
+            docs/facade-file-validation.json
+            docs/facade-tests.tap
           retention-days: 14
