@@ -11,7 +11,7 @@ import {
   generateBuildingLayout, applyBuildingAlternative, buildingProjectKey,
   saveBuildingVersion,
 } from '../dist/core/building-project.js';
-import {createProjectForType} from '../dist/core/building-types.js';
+import {createProjectForType, evaluateTypeRequirements} from '../dist/core/building-types.js';
 import { serializeBuildingProject, parseBuildingProject } from '../dist/core/building-io.js';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -153,11 +153,15 @@ assert.equal(verifiedOutputHash, generated.run.outputHash, 'Recorded output hash
 log({ stage: 'generated', run: generated.run.id, model: generated.run.model, names: generated.alternatives.map(a => a.name), repairs: generated.run.repairs, usage: generated.run.usage, responseBytes: generatedResponse.responseBytes });
 
 const geometries = new Set(), adopted = [], candidates = [];
+// The service transports planning candidates without collaboration/history arrays.
+// Reproduce that bounded snapshot, then separately prove adoption retains the
+// authoritative editor records, including type-specific professional review tasks.
+const planningProject = normalizeBuildingProject({...project, versions: [], designRuns: [], issues: []});
 for (const alternative of generated.alternatives) {
   assert.equal(alternative.source, 'model-generated');
   assert.equal(alternative.baseKey, buildingProjectKey(project));
   const candidate = normalizeBuildingProject(alternative.project);
-  const independentlyExecuted = generateBuildingLayout(project, alternative.parameters);
+  const independentlyExecuted = generateBuildingLayout(planningProject, alternative.parameters);
   independentlyExecuted.appearance = candidate.appearance;
   assert.deepEqual(candidate, normalizeBuildingProject(independentlyExecuted), 'Returned geometry must reproduce from the actual model parameters.');
   const analysis = analyzeBuildingProject(candidate);
@@ -165,14 +169,17 @@ for (const alternative of generated.alternatives) {
   assert.equal(analysis.summary.geometryValid, true);
   assert.equal(analysis.summary.engineeringApproved, false);
   assert.equal(analysis.spaces.every(s => s.connected), true);
-  for (const name of ['site', 'buildings', 'levels', 'program', 'constraints', 'brief']) assert.deepEqual(candidate[name], project[name], 'Model changed authoritative controls: ' + name);
+  for (const name of ['site', 'buildings', 'levels', 'program', 'constraints', 'brief', 'designProfile']) assert.deepEqual(candidate[name], project[name], 'Model changed authoritative controls: ' + name);
   const applied = applyBuildingAlternative(project, alternative);
   assert.deepEqual(applied.spaces, candidate.spaces); assert.deepEqual(applied.walls, candidate.walls); assert.deepEqual(applied.openings, candidate.openings);
+  for (const name of ['issues', 'versions', 'designRuns']) assert.deepEqual(applied[name], project[name], 'Adoption changed authoritative editor records: ' + name);
   const geometryHash = jsonDigest([candidate.spaces, candidate.walls, candidate.openings]); geometries.add(geometryHash);
   const serialized = serializeBuildingProject(applied);
   assert.deepEqual(parseBuildingProject(serialized), applied, 'Adopted project must survive file roundtrip.');
   adopted.push(applied);
-  candidates.push({ id: alternative.id, name: alternative.name, parameters: alternative.parameters, geometryHash, summary: analysis.summary, checks: { parametersReexecuted: true, analysisRecomputed: true, adoptionValidated: true, projectRoundtrip: true, controlsUnchanged: true, allSpacesConnected: true }, projectSHA256: digest(serialized) });
+  candidates.push({ id: alternative.id, name: alternative.name, parameters: alternative.parameters, geometryHash, summary: analysis.summary,
+    typeRequirements: project.designProfile ? evaluateTypeRequirements(project.designProfile, applied) : null,
+    checks: { parametersReexecuted: true, analysisRecomputed: true, adoptionValidated: true, projectRoundtrip: true, controlsUnchanged: true, editorRecordsRetained: true, allSpacesConnected: true }, projectSHA256: digest(serialized) });
 }
 assert.equal(geometries.size, 3, 'Three actual geometries are required.');
 log({ stage: 'recomputed-and-adopted', candidates: candidates.map(c => ({ id: c.id, name: c.name, geometryValid: c.summary.geometryValid, spaceCount: c.summary.spaceCount, netSpaceArea: c.summary.netSpaceArea, requirementErrors: c.summary.errorCount, professionalPending: c.summary.pendingCount })) });
@@ -197,8 +204,9 @@ const evidence = {
   startedAt, completedAt: new Date().toISOString(), provider: connection.provider,
   requestedModel: connection.model, actualModel: generated.run.model, run: generated.run,
   deployedBuild, localGitCommit: git.status === 0 ? git.stdout.trim() : null, sourceHashes,
+  typeProfile: project.designProfile ?? null,
   requestSHA256: jsonDigest(input), verifiedOutputSHA256: verifiedOutputHash, modelInputHashStatus: 'server-reported',
-  checks: { actualProviderRequests: true, alternatives: 3, distinctGeometries: 3, parameterReexecutions: 3, deterministicAnalyses: 3, adoptionChecks: 3, projectRoundtrips: 3, controlsUnchanged: true, outputHashVerified: true, exampleRestorableVersions: example.versions.length, engineeringApproved: false },
+  checks: { actualProviderRequests: true, alternatives: 3, distinctGeometries: 3, parameterReexecutions: 3, deterministicAnalyses: 3, adoptionChecks: 3, projectRoundtrips: 3, controlsUnchanged: true, editorRecordsRetained: true, outputHashVerified: true, exampleRestorableVersions: example.versions.length, engineeringApproved: false },
   candidates, project: { path: exampleName, sha256: digest(serializedExample), bytes: Buffer.byteLength(serializedExample) },
   responseBytes: generatedResponse.responseBytes,
   limitations: [

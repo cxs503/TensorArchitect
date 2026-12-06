@@ -71,5 +71,23 @@
     "Receiving commercial CAD authoring software validation",
     "Professional design or regulatory sign-off"
   ],
-  "engineeringApproved": false
+  "engineeringApproved": false,
+  "followupChecks": [
+    {
+      "executedAt": "2026-12-06T02:58:14.177959+00:00",
+      "environment": "Same managed Sites preview and Cloud Chrome desktop session",
+      "sourceHashes": {
+        "dist/building-ui.js": "6dca9ae1edf10d5b73d4c6a097c035a7340f08c8ee98df24315c15a1082a5ab9",
+        "dist/building.css": "bb30fcf9c927824f302b1924e771e0d9b07e653c3debfd0760d54701d146f912",
+        "dist/core/building-quality.js": "40e9ce12dfb950141245435a496c0d8930e22c4be343e984d356a3579feacfc7"
+      },
+      "observations": [
+        {
+          "check": "actual candidate quality comparison",
+          "result": "Generated three deterministic office alternatives through visible UI. Each card showed actual target/area-range/aspect-ratio table, average absolute relative area deviation12.9%,6.1%,12.6%, and explicit separation of minimum checks from target fit. Desktop screenshot confirmed readable labels and horizontal table scrolling."
+        }
+      ],
+      "scope": "Only the deterministic-layout card path was exercised in this follow-up. Actual model generation is independently recorded in building-type-agent-live-validation.json; this browser check did not call a model."
+    }
+  ]
 }

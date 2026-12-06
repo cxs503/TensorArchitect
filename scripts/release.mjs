@@ -130,6 +130,9 @@ write(`dist/downloads/TensorArchitect-v${version}-building-example.tensorarchite
 const buildingAgentExampleFile = path.join(root, 'examples/building-agent-example.tensorarchitect-building.json');
 if(fs.existsSync(buildingAgentExampleFile))write(`dist/downloads/TensorArchitect-v${version}-building-agent-example.tensorarchitect-building.json`,
   serializeBuildingProject(parseBuildingProject(fs.readFileSync(buildingAgentExampleFile,'utf8'))));
+const schoolAgentExampleFile = path.join(root, 'examples/school-agent-example.tensorarchitect-building.json');
+if(fs.existsSync(schoolAgentExampleFile))write(`dist/downloads/TensorArchitect-v${version}-school-agent-example.tensorarchitect-building.json`,
+  serializeBuildingProject(parseBuildingProject(fs.readFileSync(schoolAgentExampleFile,'utf8'))));
 const buildingDelivery = await createBuildingDelivery(buildingProject, { sourceRevision });
 const buildingDeliveryName = `TensorArchitect-v${version}-building-delivery.zip`;
 write(`dist/downloads/${buildingDeliveryName}`, buildingDelivery.zip);
@@ -204,6 +207,7 @@ const record = {
   legacyBrowserQA: evidence('docs/browser-qa.json'),
   designAgentQA: evidence('docs/design-agent-live-validation.json'),
   buildingAgentQA: evidence('docs/building-agent-live-validation.json'),
+  typeAgentQA: evidence('docs/building-type-agent-live-validation.json'),
   delivery: deliveryMetadata, buildingDelivery:buildingDeliveryMetadata,
   acceptance: {
     softwareChecks: 'passed',
