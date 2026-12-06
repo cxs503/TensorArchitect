@@ -1,0 +1,616 @@
+{
+  "format": "tensorarchitect-world-visual-review",
+  "schemaVersion": 1,
+  "scope": "逐张实际查看正式渲染的取景、关键形态、空白或黑图及明显穿插或悬浮；此检查不核定测量精度、完整 BIM 或结构安全。",
+  "overallStatus": "reviewed",
+  "expectedCases": 24,
+  "cases": {
+    "beijing-national-stadium": {
+      "caseId": "beijing-national-stadium",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "f90ecd97d4de9bf80348a571aadd073aadd154cb08d78d6898479b470b8d9901",
+        "opposite.jpg": "3498b70fb320ae1302d7dd1a6ff7dc0396886fed4dbd89b2bb5c5d0641635cd7"
+      },
+      "observations": [
+        "正反两图完整呈现椭圆碗体、交织杆件、三层看台、比赛场地和开放屋盖中心；顶部及基座均未截断。",
+        "外部杆件在两方向均连续落向基座，未见主体悬浮、空白、全黑或非设计的大面积破洞。",
+        "密集杆件投影存在正常采样颗粒；本图不核定钢节点、座席总数或竣工杆件坐标的准确性。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T09:34:31.000963+00:00",
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "blendSHA256": "b830565b4b5eb3dc77a985f31e04bd606ab6eba5e29cb3c9b0f4227993a6ec1a",
+      "validationSHA256": "fd69e9df4ffd0ce7ac22e29ffa1c194c85a11ad256bec301fe9110358cd3f9d5",
+      "verification": "Existing independent scene validation remains current; source, validator and every delivered model, web mesh, PNG and JPEG hash rechecked; renders inspected individually in this turn."
+    },
+    "bibliotheca-alexandrina": {
+      "caseId": "bibliotheca-alexandrina",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "d072e1acf1b6a3fc5d93ddeac3b5d9a4ed77aa08e463ce696665ded12c8aa51f",
+        "opposite.jpg": "763caa31e5933074cb2783a7c08a1b9a4744b786115f070052ce6638cf021104"
+      },
+      "imageReviews": {
+        "exterior.jpg": {
+          "observations": [
+            "倾斜圆盘主体、成排屋顶采光罩、石墙、水景与独立球形天文馆完整入画。",
+            "采光罩阵列和主体边界清晰，未见出框、空白、全黑或明显悬浮。"
+          ],
+          "blockingIssues": []
+        },
+        "opposite.jpg": {
+          "observations": [
+            "反向图可辨较高石墙与低侧圆盘的高差，屋顶采光罩玻璃侧、球形天文馆及水面均可见。",
+            "未见阻塞性穿插；墙面图案与外观图不代表全部原艺术文字、11层房间或地下施工范围已精确复刻。"
+          ],
+          "blockingIssues": []
+        }
+      },
+      "observations": [
+        "exterior.jpg：倾斜圆盘主体、成排屋顶采光罩、石墙、水景与独立球形天文馆完整入画。",
+        "opposite.jpg：反向图可辨较高石墙与低侧圆盘的高差，屋顶采光罩玻璃侧、球形天文馆及水面均可见。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:33:13+08:00",
+      "modelValidation": {
+        "execution": "existing-passed-report-current-hashes-verified-not-rerun",
+        "report": "artifacts/world-buildings/bibliotheca-alexandrina/validation.json",
+        "reportSHA256": "a8beeec13abbbb1e95b282327bd8d555433f85eb55ac77bce9c5775fa2fd6693",
+        "originalCheckedAt": "2026-12-06T08:14:08.071188+00:00",
+        "passedChecks": 24,
+        "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+        "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b"
+      }
+    },
+    "burj-khalifa": {
+      "caseId": "burj-khalifa",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "8d2a1fbcb8009fe4896dd70471a24725b751b3bb55f8293bd41ca56337b383a6",
+        "opposite.jpg": "ef10ee4d505b89c183c794de652b8ec14e23d1d661763ec19c68baa1f22fc620"
+      },
+      "observations": [
+        "逐张查看正反JPEG并对照反向原始PNG，尖塔至基座均完整入画；反向尖顶位于约第150/896像素行，顶部留有背景。",
+        "另外只读打开保存场景核对两相机：反向尖顶投影y约0.8334、包围盒最高y约0.845，与图片留边一致；无需改变相机或重新渲染。",
+        "多级退台、三翼塔脚及连续塔尖可辨，未见断裂、悬浮、空白或全黑；整体较细，细部建议在交互三维中放大查看。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T09:34:31.000963+00:00",
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "blendSHA256": "4f55559f4a33b959b92d857c214560403e2896347580046569684c7859ce8360",
+      "validationSHA256": "d03cc22cb532a97bca802c1343014cfe63c2d25af03781c288248a57c8a847f2",
+      "verification": "Existing independent scene validation remains current; source, validator and every delivered model, web mesh, PNG and JPEG hash rechecked; renders inspected individually in this turn."
+    },
+    "centre-pompidou": {
+      "caseId": "centre-pompidou",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "3f1bed985180730587a9ea65a49fde4d4436c714dab8a8fadfcf8267ce7225fd",
+        "opposite.jpg": "83d33f58404b610edb46b4aa2aa26cf5f2efac3677665b26664852b081419ca5"
+      },
+      "blendSHA256": "5345d08daa70f117de299ed14beea2b053f17362790f22cdfdade53b2edee322",
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "observations": [
+        "主视图完整展示外置钢架、分层展厅、前广场及红色玻璃自动扶梯；倾斜段与水平平台段可辨，未出现主体裁切。",
+        "反向图显示后立面的彩色竖管、横向管线、大型进风口和端部玻璃，可区别结构与服务体系。两视图均无空白、全黑、明显悬浮或妨碍识别的穿插。",
+        "构件较密集且玻璃处保留采样颗粒；视图用于研究形态与系统关系，不验收钢节点或完整室内布置。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:44:03.513884+08:00"
+    },
+    "fagus-factory": {
+      "caseId": "fagus-factory",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "0368c43bdf676f70ab4896f396e3ce2fcd9b15901bca36f629b62e63ec776f84",
+        "opposite.jpg": "e72fbd83c363edcad790633095dbad0b6b04ef08524cf0b063cc0bc8e8c75ba6"
+      },
+      "imageReviews": {
+        "exterior.jpg": {
+          "observations": [
+            "三层玻璃主楼、黄赭砖墩、入口钟面、后方仓库及烟囱完整入画，玻璃转角与楼层可辨。",
+            "未见主体出框、空白、全黑、严重穿插或悬浮。"
+          ],
+          "blockingIssues": []
+        },
+        "opposite.jpg": {
+          "observations": [
+            "反向图显示主楼玻璃侧面、低层生产附房、独立仓库及烟囱的空间关系。",
+            "附房开口和仓库窗阵列清楚，未见阻塞性穿插；模型只表现选取组团，未宣称整个遗产地十栋建筑已完整测绘复原。"
+          ],
+          "blockingIssues": []
+        }
+      },
+      "observations": [
+        "exterior.jpg：三层玻璃主楼、黄赭砖墩、入口钟面、后方仓库及烟囱完整入画，玻璃转角与楼层可辨。",
+        "opposite.jpg：反向图显示主楼玻璃侧面、低层生产附房、独立仓库及烟囱的空间关系。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:33:13+08:00",
+      "modelValidation": {
+        "execution": "existing-passed-report-current-hashes-verified-not-rerun",
+        "report": "artifacts/world-buildings/fagus-factory/validation.json",
+        "reportSHA256": "37564fa68c7aa2c04c51aa146d85494bf3fa9d06f597ed2fd623d6c95b6a8fea",
+        "originalCheckedAt": "2026-12-06T08:21:49.209309+00:00",
+        "passedChecks": 24,
+        "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+        "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b"
+      }
+    },
+    "fallingwater": {
+      "caseId": "fallingwater",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "edd174ea06acfabfffa98f4db78be9ee84cfa63076a7a677cb6ed1958453cfef",
+        "opposite.jpg": "049a64bc1922a2e068f077ffd0525c318d4fb5570ceab30d34522d16109b6dbb"
+      },
+      "blendSHA256": "a1a2548dc5896b190b59ca22dcd7d9333318c1c56e666f4e17b6bfd9c847d459",
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "observations": [
+        "主视图完整显示错层悬挑露台、石材竖向核心、转角玻璃、层理岩石及溪流水面，建筑主体未被画框裁切。",
+        "反向图确认客房楼板下方已有连续坡体承托，先前整块客房悬浮已消除。上游水片收短后不再从坡体侧面穿出；未见空白、全黑或新的阻塞性穿插。",
+        "上坡岩体和可见河段是明确标注的简化背景地形估计，不是测绘等高线或水动力结果。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:38:18.346433+08:00"
+    },
+    "guggenheim-bilbao": {
+      "caseId": "guggenheim-bilbao",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "42b3511a10ada779bc01cbf5b0f06fd27fa9a7a1a0d98ef9574aab4b6a90d23e",
+        "opposite.jpg": "a36b8566af41872b4987871eeb7fcf1731ab2f5d5bfd5bf55b29c66b93743f34"
+      },
+      "blendSHA256": "58c4c0f7bfdfc54587fabe0ae79f3185260aa3ee3802c1c9cd710fa793feaf3c",
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "observations": [
+        "临河主视图完整包含中央高起的金属曲面群、两侧较低体量、玻璃中庭、支柱承托雨棚、滨水平台与桥梁背景。各主要体量在地面或平台上有连续落脚关系。",
+        "反向俯视图显示正交石材展厅与自由曲面外壳的区别、折叠屋面和中庭关系；两图均未见主体裁切、空白、全黑、明显悬浮或阻塞性穿插。",
+        "所建金属曲面轮廓、展厅划分与细部是公开形态信息支持下的研究复原估计，视觉检查不表示导入了原建筑CATIA制造模型或原始网格。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:46:18.709537+08:00"
+    },
+    "hsbc-hong-kong": {
+      "caseId": "hsbc-hong-kong",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "a713b7bb133927a5a1a76b2b60e424ccc833b4c762d8e49c16b19c9cac1288be",
+        "opposite.jpg": "c6f176b311fda6bbf013cf1dba73fb8fbfaaa0e55c0783dc6871ad0b59cb8863"
+      },
+      "imageReviews": {
+        "exterior.jpg": {
+          "observations": [
+            "高低三段楼体、外置桅杆、分层吊挂桁架及开放首层完整入画，主体结构与后退幕墙可区分。",
+            "最高构件及柱脚未裁切，无空白、全黑、明显悬浮或严重穿插。"
+          ],
+          "blockingIssues": []
+        },
+        "opposite.jpg": {
+          "observations": [
+            "反向图显示三段塔身高差、外部桁架/吊杆与首层架空关系。",
+            "密集细构件在图中仍可识别，未见主要构件断裂；外观不验证真实结构承载力、装配节点或机电系统完整性。"
+          ],
+          "blockingIssues": []
+        }
+      },
+      "observations": [
+        "exterior.jpg：高低三段楼体、外置桅杆、分层吊挂桁架及开放首层完整入画，主体结构与后退幕墙可区分。",
+        "opposite.jpg：反向图显示三段塔身高差、外部桁架/吊杆与首层架空关系。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:33:13+08:00",
+      "modelValidation": {
+        "execution": "existing-passed-report-current-hashes-verified-not-rerun",
+        "report": "artifacts/world-buildings/hsbc-hong-kong/validation.json",
+        "reportSHA256": "a2c70eac5f37354357b56c70e3e73630c3a95c632a77c650b19be325f7f8a30f",
+        "originalCheckedAt": "2026-12-06T08:17:59.662668+00:00",
+        "passedChecks": 25,
+        "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+        "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b"
+      }
+    },
+    "kew-palm-house": {
+      "caseId": "kew-palm-house",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "d30122e438e1f2ffc5e5f4b836b4ef2d55cec71128315012d4dac1dcfafce18d",
+        "opposite.jpg": "2396bf955d689acfb03f1c22c5e696aa64bb2561ebcb4feea65f73e0bc2c9022"
+      },
+      "observations": [
+        "正反两图完整显示高中央拱厅、两侧低翼、圆弧端部、细铁肋及透明围护，整体轮廓清楚。",
+        "两方向可辨内部植物及独立支架；建筑平台与地面相接，未见主体出框、空白、全黑或明显悬浮。",
+        "部分玻璃高光和透明噪声存在，但不妨碍识别；植物数量、景观水池和细部分格仍属于明确的研究假设。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T09:34:31.000963+00:00",
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "blendSHA256": "c122134940bb000e3cde1b5cf3329567ed6db2a20a3ffbf3231bfa275d98defc",
+      "validationSHA256": "2f29dfa85ea343a3013c2a2eb8009a517ec5215410dc7c29a9f5cdfee1878d26",
+      "verification": "Existing independent scene validation remains current; source, validator and every delivered model, web mesh, PNG and JPEG hash rechecked; renders inspected individually in this turn."
+    },
+    "lotus-temple": {
+      "caseId": "lotus-temple",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "a56acb3d3c1d5d3d6b74b0f9c6cfc58746a0e294f7d41a3734522adf35126f08",
+        "opposite.jpg": "447cb8073b98547712b083f65c5bf5143156facd480093b66825073980d389d4"
+      },
+      "observations": [
+        "正反两图完整包含成组白色壳瓣、入口、圆形台阶及九个环列水池，核心建筑形态清楚。",
+        "壳片有可辨间隙和空间层次，底部落在平台范围内，未见整组悬空、主体截断、空白或全黑。",
+        "曲面形状及接合位置属于来源记录中的研究估计，本审查不将可见壳片替代原结构放样或封闭围护验收。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T09:34:31.000963+00:00",
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "blendSHA256": "c1dff4cd19945d2803adc0ddf8d1c495ae6c114f977405d5bdb4f4859c71654b",
+      "validationSHA256": "0f1de0c6fdea7bcda82e98480a20736b62ec16cfc4169d555b2a6dac697f8a77",
+      "verification": "Existing independent scene validation remains current; source, validator and every delivered model, web mesh, PNG and JPEG hash rechecked; renders inspected individually in this turn."
+    },
+    "marina-bay-sands": {
+      "caseId": "marina-bay-sands",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "48ac3a386d325bd77a0c6ac5506471941a43103cf8d78151a4a879b1da9ef0ca",
+        "opposite.jpg": "6af607730febfd6eeb24df4ed89fe7bb19841da9bfaea8838c49ee9b3043c246"
+      },
+      "imageReviews": {
+        "exterior.jpg": {
+          "observations": [
+            "三座塔楼、跨顶平台、屋顶泳池和绿化完整入画；双翼分缝及逐层立面节奏可辨。",
+            "平台与三座塔顶相接，顶部悬挑与塔脚未出框，无明显整体悬浮、空白或全黑。"
+          ],
+          "blockingIssues": []
+        },
+        "opposite.jpg": {
+          "observations": [
+            "反向图显示三座塔楼的直立与倾斜翼部、中庭缝隙和连成一体的屋顶平台。",
+            "未见妨碍识别的穿插或断裂；此图覆盖酒店与SkyPark，不包含度假区商场、会展、赌场及博物馆全体。"
+          ],
+          "blockingIssues": []
+        }
+      },
+      "observations": [
+        "exterior.jpg：三座塔楼、跨顶平台、屋顶泳池和绿化完整入画；双翼分缝及逐层立面节奏可辨。",
+        "opposite.jpg：反向图显示三座塔楼的直立与倾斜翼部、中庭缝隙和连成一体的屋顶平台。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:33:13+08:00",
+      "modelValidation": {
+        "execution": "existing-passed-report-current-hashes-verified-not-rerun",
+        "report": "artifacts/world-buildings/marina-bay-sands/validation.json",
+        "reportSHA256": "973952857ff42a1c020723fcfb474cf35eda80b1f18d7f6a142aa60349bf716f",
+        "originalCheckedAt": "2026-12-06T08:15:59.175821+00:00",
+        "passedChecks": 24,
+        "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+        "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b"
+      }
+    },
+    "markthal-rotterdam": {
+      "caseId": "markthal-rotterdam",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "70e45926ec5873027947cd8082045b59cd96dcb83b9348a45e54ed628370f701",
+        "opposite.jpg": "d7d586028178e932cb170e8f1706faf4a7d2c5dcf9a229f1e0336abd17c88748"
+      },
+      "observations": [
+        "正反两图完整显示住宅拱壳、楼层分格与端部大跨玻璃，前视图能辨市场摊位和内衬。",
+        "反视图玻璃反射较强，前视图仍保留室内深度；未见主体裁切、空白、全黑、悬空或非设计的大洞。",
+        "立面模块与住宅分隔采用研究估计，原创色板未冒充原建筑壁画，所有原始户型未完整复原。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T09:34:31.000963+00:00",
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "blendSHA256": "a2a07921cfbb9a204b95bc7a862de7a00dcde50ea2c52c36ad307aa16116bac0",
+      "validationSHA256": "a0cca0d63c317fe17e33b19ab28374b6f45812912c8394f6fbed9c2d7ba00714",
+      "verification": "Existing independent scene validation remains current; source, validator and every delivered model, web mesh, PNG and JPEG hash rechecked; renders inspected individually in this turn."
+    },
+    "new-gourna": {
+      "caseId": "new-gourna",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "b04e86a606c863f92da13f6cf5f75f44d1308c8a4bc339ad20b3e9d673f9c19b",
+        "opposite.jpg": "9fa122a3076138260b526ddbdd5f70080059fa92dd9f73571f8dc1ec3f915ea4"
+      },
+      "observations": [
+        "正反两图完整包含所选清真寺、汗馆与露天剧场，穹顶、宣礼塔、桶拱、天井和看台可辨。",
+        "建筑均落在场地上，天井和通道保持开放，未见主体裁切、空白、全黑、明显悬浮或阻塞性穿插。",
+        "本例只包含三个公共建筑的研究组群，相对位置与尺寸为估计，不能标记为整座村落已完整复原。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T09:34:31.000963+00:00",
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "blendSHA256": "d0d9eb3a6d5810d019612ede00415396c59f638abfbcce56395c538e60b11594",
+      "validationSHA256": "bcf4053b47b194ab323e6a861f6dd3cb7e5682f1e1773765c1ba4f81fe6dbcb6",
+      "verification": "Existing independent scene validation remains current; source, validator and every delivered model, web mesh, PNG and JPEG hash rechecked; renders inspected individually in this turn."
+    },
+    "paimio-sanatorium": {
+      "caseId": "paimio-sanatorium",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "2375459e7879898cdff48616ae953ecaf9a3d2212747cabbeb914636a73402e0",
+        "opposite.jpg": "396f31cd0e73daba862d9d16884d5e0f05d7cf4f4aa4327d71b6fa48d8ffc192"
+      },
+      "observations": [
+        "已逐张查看正反两张正式图，病房长翼、七层日光露台、斜接公共翼、入口雨棚和烟囱均完整入画。",
+        "反向图补足楼梯、公共翼及独立附房的关系；层板、窗带与阳台连续，未见明显悬浮、意外大洞或阻塞性穿插。",
+        "本例按早期开放阳台阶段作研究复原，不表示后续全部扩建或逐室内装已经完成。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T09:34:31.000963+00:00",
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "blendSHA256": "4c691f5f33989cd9ded800616ceb46a01c8495318839b6be119ec97f5a11811c",
+      "validationSHA256": "809784a89cd8fe20a76a1281af35c28f04404640cf4125e4311d3744dc3082bb",
+      "verification": "Existing independent scene validation remains current; source, validator and every delivered model, web mesh, PNG and JPEG hash rechecked; renders inspected individually in this turn."
+    },
+    "pantheon-rome": {
+      "caseId": "pantheon-rome",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "ddbad369936f0353f93ac54a61fa5f7e3bf7aa0f93c414beca925cb23d5cc91f",
+        "opposite.jpg": "748167686a0dcb1625a0ee0ddc0a2e69826a1a05749b028c6dbc868c86091a27"
+      },
+      "observations": [
+        "正反两图完整显示圆厅、穹顶、开放天窗、前廊柱式和三角山墙，反图补足圆厅背面。",
+        "天窗保持真实开口，柱廊落在台基上，主体与地面关系正常；未见空白、全黑、截断、明显悬浮或意外的大洞。",
+        "外观为研究级表面表达，未复原全部礼拜堂、雕塑、题铭或历史石材图样；外观审查不证明内部细节全部完备。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T09:34:31.000963+00:00",
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "blendSHA256": "40f1e2e4480115f000c725b0487a7aacee08250442bd78c52498b17aed52e7b2",
+      "validationSHA256": "096d7dab7b151075995702283e47fcee916d5b32e01cfac23069b4585630248c",
+      "verification": "Existing independent scene validation remains current; source, validator and every delivered model, web mesh, PNG and JPEG hash rechecked; renders inspected individually in this turn."
+    },
+    "rolex-learning-center": {
+      "caseId": "rolex-learning-center",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "25d8ce54233b524a952d5e9ecbe0a81f4c5d7a2a288d1dee5e36b82368475ca5",
+        "opposite.jpg": "d942b870f3f41ca18c1d5f265498cc7da8b8dc26f62f242591295e05141783e4"
+      },
+      "imageReviews": {
+        "exterior.jpg": {
+          "observations": [
+            "完整显示矩形主建筑、14处大小不同的贯通庭院及周边玻璃幕墙，主体与铺装未被画框裁切。",
+            "院落边缘、玻璃内壁与地面可区分；未见空白、全黑、显著悬浮或阻塞性穿插。"
+          ],
+          "blockingIssues": []
+        },
+        "opposite.jpg": {
+          "observations": [
+            "反向图完整显示不同尺度的院落及连续围护，两方向共同呈现庭院组织。",
+            "起伏在当前浅色材质与光照下较弱，院落内壁仍能读出高差；本图不证明原设计曲面控制网的精确性。"
+          ],
+          "blockingIssues": []
+        }
+      },
+      "observations": [
+        "exterior.jpg：完整显示矩形主建筑、14处大小不同的贯通庭院及周边玻璃幕墙，主体与铺装未被画框裁切。",
+        "opposite.jpg：反向图完整显示不同尺度的院落及连续围护，两方向共同呈现庭院组织。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:33:13+08:00",
+      "modelValidation": {
+        "execution": "existing-passed-report-current-hashes-verified-not-rerun",
+        "report": "artifacts/world-buildings/rolex-learning-center/validation.json",
+        "reportSHA256": "57bbf452c686780116efb3f0b56cdccd93d0195a4a79de05430ba3cd19fde7b6",
+        "originalCheckedAt": "2026-12-06T08:12:42.950943+00:00",
+        "passedChecks": 25,
+        "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+        "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b"
+      }
+    },
+    "salk-institute": {
+      "caseId": "salk-institute",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "eb0f538b5e0a26291971bcfa2d178f13ffdc2fca27c21861fc10fa2f6b45f10e",
+        "opposite.jpg": "9f53af24c86e6aa069cf003aa944353f25e1dec9e96042569182edd1bfa9e008"
+      },
+      "imageReviews": {
+        "exterior.jpg": {
+          "observations": [
+            "两侧实验楼、朝庭院折角书房塔、暖色屏墙及中轴石铺庭院/水渠完整入画。",
+            "主体与庭院关系清楚，未见空白、全黑、出框或明显悬浮；此角度能辨窗洞与楼板层次。"
+          ],
+          "blockingIssues": []
+        },
+        "opposite.jpg": {
+          "observations": [
+            "反向图显示同一对称楼群、连续水渠末端水池和庭院台阶，建筑整体未裁切。",
+            "未见阻塞性穿插；场景范围为选定原始两翼及庭院，未将后续扩建、完整地下或实验设备计作已复原。"
+          ],
+          "blockingIssues": []
+        }
+      },
+      "observations": [
+        "exterior.jpg：两侧实验楼、朝庭院折角书房塔、暖色屏墙及中轴石铺庭院/水渠完整入画。",
+        "opposite.jpg：反向图显示同一对称楼群、连续水渠末端水池和庭院台阶，建筑整体未裁切。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:33:13+08:00",
+      "modelValidation": {
+        "execution": "existing-passed-report-current-hashes-verified-not-rerun",
+        "report": "artifacts/world-buildings/salk-institute/validation.json",
+        "reportSHA256": "5718d9c54427d4247aa8226acc10f2639784643dff34c05cebe0e56cddc3bc33",
+        "originalCheckedAt": "2026-12-06T08:20:06.932787+00:00",
+        "passedChecks": 24,
+        "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+        "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b"
+      }
+    },
+    "sendai-mediatheque": {
+      "caseId": "sendai-mediatheque",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "2dc11c0db72927662e6cb6a302ae5ced0bb8c509cb56067eda629a23c6f30044",
+        "opposite.jpg": "9c7946b0fd1b7fe8ac348e527aa2eb17c79dc6df992bbdce7458d257c7d70226"
+      },
+      "blendSHA256": "387fb778ba129918306869a54691e1fe67112971fa8ef2420fe39cd213771e6a",
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "observations": [
+        "两张正式图均完整显示玻璃方体、水平楼板、贯穿楼层的格构管束与屋面圆形孔口，前后两侧幕墙及边界清晰。",
+        "通过玻璃可辨管束的斜向构件与空间层次；深色室内和玻璃噪点仍可见，不能把亮度或透明程度当作定量采光结果。",
+        "未见主体裁切、空白、全黑、明显悬浮或阻塞性穿插；13组管束的真实非空几何及贯通高度另由成品核验记录检查，不仅凭照片计数。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:48:02.750739+08:00"
+    },
+    "sesc-pompeia": {
+      "caseId": "sesc-pompeia",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "c247aeba161570301fa84bac5fade7cbe472be10408f8fb17b30f2de0e078191",
+        "opposite.jpg": "938e64bfd690d513dcfb0c16110765070192b8f2187dca46f93719295bc7bf24"
+      },
+      "blendSHA256": "adf96e7507c3df525a621fef2371eb19d5a3eb6ac7d2eac3129a639b6dc6c898",
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "observations": [
+        "正反两图完整显示体育塔、窄服务塔、圆形水塔、四层桥廊及砖墙瓦顶工厂厅，主体和水塔顶部均在画框内。",
+        "已逐张对照重渲染后的外墙：体育塔不规则孔、服务塔方孔和红色透空防护网可辨，先前单元拼合处重复的菱形和三角非设计缝洞在两个视图中均已消除。",
+        "桥廊与两塔连接清楚；未见空白、全黑、明显悬浮或新的阻塞性穿插。塔楼尺寸、孔位、桥位和厂房排列仍属已说明的比例估计。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:38:45.448389+08:00"
+    },
+    "sydney-opera-house": {
+      "caseId": "sydney-opera-house",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "17e295efa85159aa4f5b2b1e13e6a15dfd072ae10fefc324810e9c5c01955985",
+        "opposite.jpg": "4cc6fb9eb0c845c0db4aaeea845c7396694520ec8d87e687f6713321efdb981d"
+      },
+      "blendSHA256": "d61f78c28953b166ffed74bfb2657369f3487083e29fd7fb82f6928ba67627e6",
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "observations": [
+        "主视图完整显示两组高低错落的白色壳顶及较小餐厅壳群、临水基座和入口台阶；壳面拼缝与下方玻璃可以区分。",
+        "反向图可辨两条主厅轴线、壳片前后叠合与壳脚落在基座上的关系，周边海面和平台完整入画。未见屋盖整体悬浮、空白、全黑或阻塞性穿插。",
+        "球面半径依据及壳片边界、间距、基座和座席的估计范围沿用来源记录；未将展示图当作原始Yellow Book坐标或声学、结构验证。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:44:03.513884+08:00"
+    },
+    "therme-vals": {
+      "caseId": "therme-vals",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "263b2e9e7c3863f616b5a248291e4c32ed55cf4e02a0f4bc59a04381f5c1aba7",
+        "opposite.jpg": "0558a86c9d61b164d01dfd90e3b6036eddd84b0c1ef387708c4c3732bf3d361e"
+      },
+      "imageReviews": {
+        "exterior.jpg": {
+          "observations": [
+            "石质室体、分离绿顶、采光缝、前场坐凳和露天水池完整入画，浴场与后方坡地关系可辨。",
+            "后方为实体草坡剖块的简化表达，主体、水池和屋顶均未见明显悬浮或出框。"
+          ],
+          "blockingIssues": []
+        },
+        "opposite.jpg": {
+          "observations": [
+            "反向图完整显示草坡剖块与屋顶群，后侧低处受到地形合理遮挡，前场和池面仍可辨。",
+            "地形轮廓有意简化，未见空白、全黑或阻塞性穿插；未据此认定原浴池平面与全部地下空间已经复原。"
+          ],
+          "blockingIssues": []
+        }
+      },
+      "observations": [
+        "exterior.jpg：石质室体、分离绿顶、采光缝、前场坐凳和露天水池完整入画，浴场与后方坡地关系可辨。",
+        "opposite.jpg：反向图完整显示草坡剖块与屋顶群，后侧低处受到地形合理遮挡，前场和池面仍可辨。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:33:13+08:00",
+      "modelValidation": {
+        "execution": "existing-passed-report-current-hashes-verified-not-rerun",
+        "report": "artifacts/world-buildings/therme-vals/validation.json",
+        "reportSHA256": "46a231f84a65e1ca543df8ff54253f64fd3db09db199d1502cc48407da8ae327",
+        "originalCheckedAt": "2026-12-06T08:12:45.294250+00:00",
+        "passedChecks": 24,
+        "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+        "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b"
+      }
+    },
+    "twa-flight-center": {
+      "caseId": "twa-flight-center",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "db71c455b0921da2bb7dea34204194237e1956c042e614b7b4a105ac94a99e21",
+        "opposite.jpg": "68a74aee99297b4ab95789e5f98520cfc484480c9de8cb736c516dbff9528a96"
+      },
+      "imageReviews": {
+        "exterior.jpg": {
+          "observations": [
+            "四翼曲面屋盖、低矮弧形玻璃大厅及局部登机通道完整入画，壳片分缝与围护层次可辨。",
+            "未见主体出框、屋顶明显悬浮、空白或全黑；细小玻璃采样噪点不妨碍整体识别。"
+          ],
+          "blockingIssues": []
+        },
+        "opposite.jpg": {
+          "observations": [
+            "反向图清楚显示两条红色地面管状通道、环形框架与航站主体的连接。",
+            "屋盖与大厅、通道轮廓连续，未见阻塞性穿插；模型仅覆盖历史主厅与通道，未表现后增酒店楼。"
+          ],
+          "blockingIssues": []
+        }
+      },
+      "observations": [
+        "exterior.jpg：四翼曲面屋盖、低矮弧形玻璃大厅及局部登机通道完整入画，壳片分缝与围护层次可辨。",
+        "opposite.jpg：反向图清楚显示两条红色地面管状通道、环形框架与航站主体的连接。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:33:13+08:00",
+      "modelValidation": {
+        "execution": "existing-passed-report-current-hashes-verified-not-rerun",
+        "report": "artifacts/world-buildings/twa-flight-center/validation.json",
+        "reportSHA256": "e36bd637fef5fa4a4bd790348c532c43f5ef84e9098f7780170d3305dada004d",
+        "originalCheckedAt": "2026-12-06T08:12:47.027254+00:00",
+        "passedChecks": 25,
+        "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+        "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b"
+      }
+    },
+    "unite-marseille": {
+      "caseId": "unite-marseille",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "790700c54623748e5499558713ddaac6ecba5da3e703f04eaf4f5409f0953aa4",
+        "opposite.jpg": "6a3ff54beef5445e96e6828fe2528444554dc4693686fedf633ab57a530cb140"
+      },
+      "blendSHA256": "e25e5cacd383aa8fbfe19267e3037065c2056792e17a9598d9b6b1adf00234e2",
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "observations": [
+        "两张正式图均完整包含长板楼、内退露廊网格和屋顶，主视图可辨彩色侧板、阳台深度以及屋面水池、低矮体育馆和雕塑状通风塔。",
+        "反向图显示另一长立面与端墙，楼层板和屋顶设施关系连续。高视角中架空柱多被上部楼身遮挡，不能仅凭此图验收全部底层空间。",
+        "未见主体裁切、空白、全黑、明显断裂或阻塞性穿插。立面分格、代表性室内与屋面局部比例仍按来源说明为研究估计。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:40:55.840517+08:00"
+    },
+    "villa-savoye": {
+      "caseId": "villa-savoye",
+      "status": "reviewed",
+      "imageSHA256s": {
+        "exterior.jpg": "632e699b97f7f36e368647ddf51172d6f1b28825a5a2033376d353bb32c9187c",
+        "opposite.jpg": "8cef5dace4b045ab11c885c72355f64f8d0dc59de52df40f07d8e070bd19e7b7"
+      },
+      "blendSHA256": "38cfac040468465a5a704955fb3073ee9e5a619a40fcb5999ea8612674842ff7",
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "observations": [
+        "主视图完整显示架空白色居住体量、连续横窗、开放露台及曲面屋顶屏墙，露台内可见坡道、螺旋楼梯和玻璃边界。",
+        "反向图清楚显示内退的绿色首层围护、架空柱及两侧窗带，体量在柱上连续承托。两视图均无主体裁切、空白、全黑或阻塞性穿插。",
+        "柱网、层高、室内划分和坡道尺寸保留来源记录中的估计限定，视觉检查未声称逐尺寸测绘复刻。"
+      ],
+      "blockingIssues": [],
+      "checkedAt": "2026-12-06T17:40:13.367015+08:00"
+    }
+  },
+  "coverage": {
+    "reviewedCases": 24,
+    "expectedCases": 24,
+    "reviewedImages": 48,
+    "blockingCases": 0
+  },
+  "updatedAt": "2026-12-06T09:48:28.277929+00:00"
+}

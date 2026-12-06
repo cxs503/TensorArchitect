@@ -1,4 +1,4 @@
-# TensorArchitect 0.6.0
+# TensorArchitect 0.7.0
 
 **面向建筑师与设计 agent 的建筑设计平台。** 建筑谱系、类型任务书、世界案例与原创构成研究连接同一个项目工作台。 从任务书、场地、建筑和楼层出发，将空间需求、可编辑房间、真实墙体与门窗洞口组织到同一个项目中，再生成方案、执行几何检查并交付同源图纸和交换模型。
 
@@ -25,7 +25,19 @@
 
 详细设计：[平台全栈开发矩阵](docs/ARCHITECTURE_PLATFORM.md) · [建筑谱系与边界](docs/BUILDING_TYPOLOGY.md) · [世界案例与来源](docs/ARCHITECTURE_CASES.md)。
 
-**能力边界：** “类型覆盖”表示输入、任务与可编辑概念草案已经覆盖，并不表示医院洁污流线、机场运行、工厂工艺、结构机电、完整消防或施工图签审均已完成。案例网格是原创教学构成，不使用原建筑测绘尺寸，也不是原建筑精确复刻。
+**能力边界：** “类型覆盖”表示输入、任务与可编辑概念草案已经覆盖，并不表示医院洁污流线、机场运行、工厂工艺、结构机电、完整消防或施工图签审均已完成。构成练习继续使用原创教学参数；新增的 Blender 研究复原则逐项列出公开参数、估计几何及未建部分，不代表完整测绘或竣工 BIM。
+
+## 0.7：24 个世界建筑实体模型
+
+[在线模型库](https://tensorarchitect.chuxuesen.chatgpt.site/world.html)为全部 24 个案例提供独立的可编辑 Blender 场景、两个实际 Cycles 渲染视角和同源三角网格。案例库使用实际渲染缩略图，逐例进入模型页后可旋转、缩放、按高度切层并下载 `.blend` 继续编辑。
+
+- **逐栋建模**：曲面壳、庭院、架空柱、退台、连桥、楼板、幕墙及选取的代表性空间由专用脚本建立；不是把同一种体块换名交付。
+- **同源交付**：每例保存 `.blend`、网页网格、两张 PNG、两张 JPG、渲染清单和独立重新打开场景后的核验记录，共八个文件。
+- **成品验收**：正式图为 1280 × 896、Cycles CPU、自适应采样上限 64。模型及网页网格的实际几何一致性、当前源快照、文件哈希和双视角均核对；48 张正式图逐张审阅并绑定实际图片哈希。
+- **浏览兼容**：支持 WebGL 的浏览器使用图形加速；缺少 WebGL 时使用同源网格的兼容三维投影。两条路径均可旋转、缩放和按高度切层，兼容路径明确标注细面显示和透明遮挡近似。
+- **研究范围**：公开尺寸、估计比例、已建特征和遗漏逐例显示。未公开的全部室内、隐蔽构造、设备及施工细部不视为完成；模型并非完整竣工 BIM，也不发放工程批准。
+
+模型和文件位于 [examples/world-buildings](examples/world-buildings)，实现与复现步骤见 [世界建筑模型交付说明](docs/WORLD_BUILDING_MODELS.md)。实际验证与网页操作分别记录于 [场景复验汇总](docs/world-model-validation.json)、[正式图审阅](docs/world-visual-review.json)和 [浏览器工作流](docs/world-browser-qa.json)。此版本继续保留原有类型任务书、空间方案、IFC 协调交付和原创构成练习。
 
 ## 0.6 的工程基础优化
 
@@ -93,7 +105,7 @@
 
 ## 当前工程边界
 
-v0.6 的建筑项目工作台采用矩形场地、多栋矩形建筑、轴对齐墙与矩形净空间。正交庭院与组团研究可以保留体块和空隙，但每个体块作为独立建筑，尚未建立相邻翼楼的内部连接、合并墙体或整体疏散关系。非直角旋转、曲面、架空和退台仍需保留研究模型，或由用户显式选择矩形包络简化。
+当前建筑项目工作台继续采用矩形场地、多栋矩形建筑、轴对齐墙与矩形净空间。正交庭院与组团研究可以保留体块和空隙，但每个体块作为独立建筑，尚未建立相邻翼楼的内部连接、合并墙体或整体疏散关系。非直角旋转、曲面、架空和退台仍需保留研究模型，或由用户显式选择矩形包络简化。
 
 楼梯从逐层对齐的净空间及真实门位推导，支持受限直跑和折返形式，生成梯段、踏步、平台和中间楼板洞口。尺寸与净空使用明确的内置几何设计假设；不构成地区规范判定。栏杆扶手、专业结构设计、构造、电梯实体及电梯井仍未完成。门窗具有真实宿主开孔关系，填充构件仍为简化实体；墙交接处可能存在独立墙体实体重叠，当前数量不能作为材料工程量结算依据。
 
@@ -140,16 +152,16 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 | 输出 | 内容 |
 | --- | --- |
 | `building-example.tensorarchitect.json` | 两层建筑验证项目 |
-| `downloads/TensorArchitect-v0.6.0-building-example.tensorarchitect.json` | 带发布版本名的同一建筑样例 |
-| `downloads/TensorArchitect-v0.6.0-building-agent-example.tensorarchitect-building.json` | 随本版打包的历史 v0.4 建筑模型项目，保留当时三套可恢复版本与调用来源 |
-| `downloads/TensorArchitect-v0.6.0-school-agent-example.tensorarchitect-building.json` | 小学类型任务书，三套可恢复版本，实际运行和类型待核验事项以记录为准 |
-| `downloads/TensorArchitect-v0.6.0-building-delivery.zip` | 建筑项目、检查、平立剖、房间与门窗 CSV、IFC4、OBJ 及 SHA-256 清单 |
-| `downloads/TensorArchitect-v0.6.0-building/` | 建筑交付包的展开文件 |
+| `downloads/TensorArchitect-v0.7.0-building-example.tensorarchitect.json` | 带发布版本名的同一建筑样例 |
+| `downloads/TensorArchitect-v0.7.0-building-agent-example.tensorarchitect-building.json` | 随本版打包的历史 v0.4 建筑模型项目，保留当时三套可恢复版本与调用来源 |
+| `downloads/TensorArchitect-v0.7.0-school-agent-example.tensorarchitect-building.json` | 小学类型任务书，三套可恢复版本，实际运行和类型待核验事项以记录为准 |
+| `downloads/TensorArchitect-v0.7.0-building-delivery.zip` | 建筑项目、检查、平立剖、房间与门窗 CSV、IFC4、OBJ 及 SHA-256 清单 |
+| `downloads/TensorArchitect-v0.7.0-building/` | 建筑交付包的展开文件 |
 | `facade-example.tensorarchitect.json`、`downloads/facade-windows.csv` | 保留的显式多窗立面样例与窗表模板 |
-| `downloads/TensorArchitect-v0.6.0-delivery.zip` | 保留的立面专项交付包 |
-| `downloads/TensorArchitect-v0.6.0-agent-example.tensorarchitect.json` | 随本版打包的历史 v0.3 真实模型立面项目，在 `facade.html` 打开 |
-| `downloads/TensorArchitect-v0.6.0-benchmark.json` | 当前源码计算的立面默认场景及候选 |
-| `downloads/TensorArchitect-v0.6.0-source.zip` | 包含示例、测试、文档与许可证的源码 |
+| `downloads/TensorArchitect-v0.7.0-delivery.zip` | 保留的立面专项交付包 |
+| `downloads/TensorArchitect-v0.7.0-agent-example.tensorarchitect.json` | 随本版打包的历史 v0.3 真实模型立面项目，在 `facade.html` 打开 |
+| `downloads/TensorArchitect-v0.7.0-benchmark.json` | 当前源码计算的立面默认场景及候选 |
+| `downloads/TensorArchitect-v0.7.0-source.zip` | 包含示例、测试、文档与许可证的源码 |
 | `build-info.json` | 应用与引擎版本、源版本、源码内容哈希及本次交付信息 |
 | `validation.json` | 本次软件/文件测试与各版本外部、浏览器、模型证据状态 |
 | `example.tensorarchitect.json` | 保留的 v0.1 参数项目，用于旧入口和迁移 |
@@ -164,16 +176,16 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 - [模型来源、细部范围与复现步骤](docs/BLENDER_MODELS.md)
 - [源项目与立面导出器](scripts/export-blender-project.mjs)、[Blender 建模与独立核验脚本](scripts/blender)
 
-这是一套完整可编辑的建筑展示场景。原世界案例仍属于构成研究，本样例也不是名建筑测绘复原或施工BIM。四翼仍是独立楼栋；6间教学空间缺少直接外窗、备用区用途和专业条件仍待设计。渲染中的材料、照明和家具不替代专业验证。
+这是一套完整可编辑的建筑展示场景。本样例不是名建筑测绘复原或施工 BIM；世界案例另由下述 24 套研究复原交付。四翼仍是独立楼栋；6间教学空间缺少直接外窗、备用区用途和专业条件仍待设计。渲染中的材料、照明和家具不替代专业验证。
 
 ## 验证记录如何阅读
 
-### v0.6 当前源码的独立执行记录
+### 保留的 v0.6 独立执行记录
 
 - [浏览器实际工作流](docs/browser-qa-v06.json)：正交庭院保形导入、三维空洞、逐房面积比较、采用、保存、重开恢复和实际ZIP下载。桌面执行；本轮未声称已测移动端。
 - [生产站点真实小学模型调用](docs/building-engineering-live-validation.json)：2026-12-06实际调用已发布的同源服务，一次返回三套方案、0次修复，逐套重新执行参数、面积/楼梯检查、采用与JSON恢复。包含站点与网关来源、实际用量、输入输出哈希和明确的设计质量评议。
 - [实际三方案的独立交付检查](docs/building-engineering-delivery-validation.json)：直接导出该次模型返回的A01/A02/A03，分别通过IfcOpenShell检查空间面积、墙体扣洞体积、楼梯踏步和平台、楼板洞。三套IFC分别形成118/118/102个实际几何形体，schema错误均为0；尚未在Revit或ArchiCAD中进行人工交付验收。
-- [本轮可恢复小学项目](examples/school-engineering-agent-example.tensorarchitect-building.json)：保存本轮三套版本，4间普通教室均约68㎡、2间专用教室均约90㎡，原数量、最低面积和控制条件不变；在建筑工作台使用「打开项目」，再从「版本与交付」恢复各版本。构建后的同一文件位于 `dist/downloads/TensorArchitect-v0.6.0-school-engineering-agent-example.tensorarchitect-building.json`。
+- [本轮可恢复小学项目](examples/school-engineering-agent-example.tensorarchitect-building.json)：保存本轮三套版本，4间普通教室均约68㎡、2间专用教室均约90㎡，原数量、最低面积和控制条件不变；在建筑工作台使用「打开项目」，再从「版本与交付」恢复各版本。构建后的同一文件位于 `dist/downloads/TensorArchitect-v0.7.0-school-engineering-agent-example.tensorarchitect-building.json`。
 
 该样例的48×28m两层包络原样保留，目标功能房间仅540㎡，仍有约1536–1632㎡的显式共享/备用净面积。模型文字中的“空间利用率高”没有得到这一分配结果的支持，记录中明确不采纳该结论。目标拟合通过不等于校园功能、包络效率或学校工程设计验收通过；所有专业事项和工程批准边界继续保留。
 
@@ -183,7 +195,7 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 
 - [v0.5 浏览器操作记录](docs/browser-qa-v05.json)：建筑谱系、类型任务书、案例构成研究与工作台衔接的浏览器证据；具体执行版本、动作、结果与未执行项以记录为准。
 - [v0.5 类型感知建筑模型调用记录](docs/building-type-agent-live-validation.json)：v0.5 类型任务书进入模型上下文的历史执行证据。实际调用、候选检查、恢复验证与待核验事项以记录为准，不将打包动作视为模型重跑。
-- [小学类型设计项目](examples/school-agent-example.tensorarchitect-building.json)：小学类型任务书，三套可恢复版本，实际运行和类型待核验事项以记录为准。构建后的下载文件为 `dist/downloads/TensorArchitect-v0.6.0-school-agent-example.tensorarchitect-building.json`，在 `building.html` 打开。
+- [小学类型设计项目](examples/school-agent-example.tensorarchitect-building.json)：小学类型任务书，三套可恢复版本，实际运行和类型待核验事项以记录为准。构建后的下载文件为 `dist/downloads/TensorArchitect-v0.7.0-school-agent-example.tensorarchitect-building.json`，在 `building.html` 打开。
 
 该小学样本通过执行一致性与记录保留检查，但实际教室面积明显超过目标、模型文字中的房间比例也与几何不符；`designQualityReview` 保留这些问题，样本仍须继续设计，不能作为学校方案验收通过。
 

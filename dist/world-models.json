@@ -1,0 +1,4322 @@
+{
+  "format": "tensorarchitect-world-catalogue",
+  "schemaVersion": 1,
+  "assetRevision": "becbd82adbcc13d28bc6aff88dd692a143ef7b20",
+  "generatedAt": "2026-12-06T09:48:53.862Z",
+  "models": [
+    {
+      "id": "villa-savoye",
+      "name": "萨伏伊别墅",
+      "englishName": "Villa Savoye",
+      "region": "欧洲",
+      "location": "法国 · 普瓦西",
+      "architect": "Le Corbusier、Pierre Jeanneret",
+      "status": "verified-rendered",
+      "features": [
+        "Pilotis",
+        "Continuous ribbon windows with actual wall gaps",
+        "Curved recessed ground enclosure",
+        "Interior and roof-access ramps",
+        "Spiral stair",
+        "Open roof terrace and curved solarium"
+      ],
+      "scope": [
+        "包括主屋、架空柱、带窗、坡道及屋顶空间；门房、全部原装家具及隐蔽构造未完整复原。",
+        "Overall dimensions and room subdivisions are reconstruction estimates, not a measured survey.",
+        "The official source verifies pilotis, curved ground level, strip windows, central ramp and roof solarium.",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [],
+      "sources": [
+        {
+          "title": "Fondation Le Corbusier · savoye-foundation",
+          "url": "https://www.fondationlecorbusier.fr/en/work-architecture/achievements-villa-savoye-and-gardeners-lodge-poissy-france-1928-1931/",
+          "evidence": "架空柱支承上部居住盒体；地面层曲线回应汽车回转；横向长窗；中央坡道和楼梯组织漫游；屋顶日光浴场。"
+        },
+        {
+          "title": "Centre des monuments nationaux · savoye-promenade",
+          "url": "https://www.villa-savoye.fr/en/discover/an-architectural-promenade",
+          "evidence": "坡道由室内延续到室外，以平行梯段连接上层与屋顶，并与螺旋楼梯并存。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-a.json",
+      "publishedDimensions": {},
+      "estimatedDimensions": {
+        "modelEnvelopeM": [
+          21.5,
+          19,
+          9.27
+        ]
+      },
+      "omissions": [
+        "门房",
+        "全部原装室内固定家具",
+        "实测场地和隐蔽构造"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 509,
+      "triangles": 8644,
+      "bounds": {
+        "min": [
+          -11.125,
+          -9.614999771118164,
+          0
+        ],
+        "max": [
+          11.129000663757324,
+          9.614999771118164,
+          9.270000457763672
+        ],
+        "size": [
+          22.254000663757324,
+          19.229999542236328,
+          9.270000457763672
+        ]
+      },
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 64.716,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1318602,
+            "sha256": "716db8076f685c9bf623029aa0bf36bf4d1a07d514b30f07acd6a6123f0c82b9"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 97765,
+            "sha256": "632e699b97f7f36e368647ddf51172d6f1b28825a5a2033376d353bb32c9187c"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 49.719,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1282609,
+            "sha256": "1e8a39278d709424183bb643c54de830bd8bf79e20fe5957a9f71f7226ffff82"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 85513,
+            "sha256": "8cef5dace4b045ab11c885c72355f64f8d0dc59de52df40f07d8e070bd19e7b7"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "villa-savoye.blend",
+          "bytes": 247848,
+          "sha256": "38cfac040468465a5a704955fb3073ee9e5a619a40fcb5999ea8612674842ff7",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 78300,
+          "sha256": "2c072ee215ddd38fe1694a9d2d0418c705e5b7665a032dd428b826bff48e4951",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 97765,
+          "sha256": "632e699b97f7f36e368647ddf51172d6f1b28825a5a2033376d353bb32c9187c",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1318602,
+          "sha256": "716db8076f685c9bf623029aa0bf36bf4d1a07d514b30f07acd6a6123f0c82b9",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 85513,
+          "sha256": "8cef5dace4b045ab11c885c72355f64f8d0dc59de52df40f07d8e070bd19e7b7",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1282609,
+          "sha256": "1e8a39278d709424183bb643c54de830bd8bf79e20fe5957a9f71f7226ffff82",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4624,
+          "sha256": "13239ba05de48e1cbfd92086d8efae39bf349e909d9bbfbc3211a69fac7d9256",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12323,
+          "sha256": "93c214c4c6cdc568fe3b6aa7d10fa441cb3037a5e179d5375fd8ed9666410498",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "fallingwater",
+      "name": "流水别墅",
+      "englishName": "Fallingwater",
+      "region": "北美洲",
+      "location": "美国 · 宾夕法尼亚州 Mill Run",
+      "architect": "Frank Lloyd Wright",
+      "status": "verified-rendered",
+      "features": [
+        "Offset cantilever concrete trays",
+        "Local stone vertical core with bed joints",
+        "Corner plate glazing",
+        "Waterfall and stratified rock setting",
+        "Stair down to the stream",
+        "Guesthouse and covered connection"
+      ],
+      "scope": [
+        "包括主屋、石砌核心、叠层露台与示意水景；地形、瀑布断面和室内布置未按实测复原。",
+        "Terrace extents, internal subdivision, guesthouse position and terrain are approximate.",
+        "Water is static modeled geometry; it is not a hydrodynamic result.",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [],
+      "sources": [
+        {
+          "title": "Western Pennsylvania Conservancy / Fallingwater · fallingwater-design",
+          "url": "https://fallingwater.org/history/the-kaufmanns-fallingwater/designing-fallingwater/",
+          "evidence": "住宅悬于Bear Run瀑布之上；混凝土悬挑平台围绕当地砂岩垂直核心叠合；转角玻璃和从室内延伸到露台的石地面强化内外关系；客房于1939年完成。"
+        },
+        {
+          "title": "Western Pennsylvania Conservancy / Fallingwater · fallingwater-preservation",
+          "url": "https://fallingwater.org/projects/world-heritage-preservation/",
+          "evidence": "主屋和客房之间有带顶连接步道，露台与该步道都属于持续保养对象。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-a.json",
+      "publishedDimensions": {},
+      "estimatedDimensions": {
+        "mainModelApproxEnvelopeM": [
+          28,
+          25,
+          13.2
+        ]
+      },
+      "omissions": [
+        "精确地形测绘",
+        "原建筑悬挑配筋与2002年加固系统",
+        "全部原装家具和私密房间"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 742,
+      "triangles": 11712,
+      "bounds": {
+        "min": [
+          -21.5,
+          -29.5,
+          -3.325000047683716
+        ],
+        "max": [
+          23.600000381469727,
+          28.600000381469727,
+          13.199999809265137
+        ],
+        "size": [
+          45.10000038146973,
+          58.10000038146973,
+          16.524999856948853
+        ]
+      },
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 53.272,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1219941,
+            "sha256": "7fa9dd7b657fb7a67b823efc2c72766f2510a4fc959bea7e6b1c906b65477121"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 73546,
+            "sha256": "edd174ea06acfabfffa98f4db78be9ee84cfa63076a7a677cb6ed1958453cfef"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 78.469,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1160509,
+            "sha256": "ec8b276fdfd7c2eaf224290e5a23b4388dd78f5bfcc271c893104480204a9919"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 54769,
+            "sha256": "049a64bc1922a2e068f077ffd0525c318d4fb5570ceab30d34522d16109b6dbb"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "fallingwater.blend",
+          "bytes": 260741,
+          "sha256": "a1a2548dc5896b190b59ca22dcd7d9333318c1c56e666f4e17b6bfd9c847d459",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 110010,
+          "sha256": "14592c6801ab2c2418859b1e20276105338ea66179917f2f11ac53276ab5d8f8",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 73546,
+          "sha256": "edd174ea06acfabfffa98f4db78be9ee84cfa63076a7a677cb6ed1958453cfef",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1219941,
+          "sha256": "7fa9dd7b657fb7a67b823efc2c72766f2510a4fc959bea7e6b1c906b65477121",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 54769,
+          "sha256": "049a64bc1922a2e068f077ffd0525c318d4fb5570ceab30d34522d16109b6dbb",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1160509,
+          "sha256": "ec8b276fdfd7c2eaf224290e5a23b4388dd78f5bfcc271c893104480204a9919",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4700,
+          "sha256": "99592ce9589d7b8e6e3e5723436c80402db920c3004a50a5723eae842db80dcf",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12602,
+          "sha256": "c8132bf0988bed1744bffc5a02fdb2aea6ee7b7868ade2ecc4b575234804b9b1",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "unite-marseille",
+      "name": "马赛居住单元",
+      "englishName": "Unité d’Habitation, Marseille",
+      "region": "欧洲",
+      "location": "法国 · 马赛",
+      "architect": "Le Corbusier 工作室、André Wogenscky、ATBAT 团队",
+      "status": "verified-rendered",
+      "features": [
+        "Ground pilotis and transfer structure",
+        "Recessed coloured loggia grid",
+        "Independent floor plates",
+        "Interior streets and representative apartment furnishings",
+        "Two-level commercial ribbon",
+        "Roof gym, ventilation stacks, kindergarten, pool and theatre"
+      ],
+      "scope": [
+        "包括主要楼体、架空支撑、立面居住网格、公共层及屋顶构筑物；未逐户复原全楼套型。",
+        "The official foundation publishes 135 × 24 × 56 m; balcony bays, roof furniture and sample apartment layouts are reconstructed estimates.",
+        "This does not reproduce all 23 original apartment types or every duplex connection.",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "长度（米）",
+          "value": "135",
+          "note": ""
+        },
+        {
+          "label": "宽度（米）",
+          "value": "24",
+          "note": ""
+        },
+        {
+          "label": "高度（米）",
+          "value": "56",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "Fondation Le Corbusier · unite-foundation",
+          "url": "https://www.fondationlecorbusier.fr/oeuvre-architecture/realisations-unite-dhabitation-marseille-france-1945-1952/",
+          "evidence": "基金会给出135米长、24米宽、56米高；架空柱、独立结构、彩色loggia、内街、7与8层商业层，以及屋顶体育、幼儿活动和公共设施。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-a.json",
+      "publishedDimensions": {
+        "lengthM": 135,
+        "widthM": 24,
+        "heightM": 56
+      },
+      "estimatedDimensions": {},
+      "omissions": [
+        "全部23种原始户型",
+        "各户复式连接与设备管网",
+        "完整疏散及使用合规计算"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 4442,
+      "triangles": 53584,
+      "bounds": {
+        "min": [
+          -67.67500305175781,
+          -13.024999618530273,
+          0
+        ],
+        "max": [
+          67.67500305175781,
+          13.024999618530273,
+          56
+        ],
+        "size": [
+          135.35000610351562,
+          26.049999237060547,
+          56
+        ]
+      },
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 53.013,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1423168,
+            "sha256": "dfc8602a9cb0e46aac532d324f557f845db1898a5d8ae2ffbe53714676ae501d"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 137209,
+            "sha256": "790700c54623748e5499558713ddaac6ecba5da3e703f04eaf4f5409f0953aa4"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 58.835,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1333282,
+            "sha256": "6cf877ded244a27d22c8730eb303948ef197f5214571bee6d8969ffb177f88dd"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 111429,
+            "sha256": "6a3ff54beef5445e96e6828fe2528444554dc4693686fedf633ab57a530cb140"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "unite-marseille.blend",
+          "bytes": 617081,
+          "sha256": "e25e5cacd383aa8fbfe19267e3037065c2056792e17a9598d9b6b1adf00234e2",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 423558,
+          "sha256": "9a5a642bb7c57b96bb78352476d898cac9572195d87c73c93ea679275fd5929c",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 137209,
+          "sha256": "790700c54623748e5499558713ddaac6ecba5da3e703f04eaf4f5409f0953aa4",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1423168,
+          "sha256": "dfc8602a9cb0e46aac532d324f557f845db1898a5d8ae2ffbe53714676ae501d",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 111429,
+          "sha256": "6a3ff54beef5445e96e6828fe2528444554dc4693686fedf633ab57a530cb140",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1333282,
+          "sha256": "6cf877ded244a27d22c8730eb303948ef197f5214571bee6d8969ffb177f88dd",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4794,
+          "sha256": "357c3bc067907db91d736ebfdb8ea18f4eee2a314812e68028bc56ec0ada772e",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12488,
+          "sha256": "14bfb9a637948ea7cc3e276ffc465f90f9e0eb158003dab3e69085470aeafd3c",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "sesc-pompeia",
+      "name": "SESC 庞培亚文化体育中心",
+      "englishName": "SESC Pompéia",
+      "region": "南美洲",
+      "location": "巴西 · 圣保罗",
+      "architect": "Lina Bo Bardi 及其团队",
+      "status": "verified-rendered",
+      "features": [
+        "Two differentiated concrete sports/service towers",
+        "Irregular sports apertures and square service openings with red open metal grilles",
+        "Concrete pedestrian bridges at four levels",
+        "Cylindrical water tower",
+        "Retained pitched-roof brick factory halls",
+        "Timber solarium deck and sports equipment"
+      ],
+      "scope": [
+        "包括旧厂房、体育塔体、连桥和场地组织；桥梁节点、原工厂结构及全部室内设施未完整复原。",
+        "Four bridge levels and two connected concrete blocks are verified by the operator.",
+        "Tower sizes, factory count/arrangement and local opening outlines are proportional estimates, not survey data.",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [],
+      "sources": [
+        {
+          "title": "Sesc São Paulo · sesc-sports",
+          "url": "https://portal.sescsp.org.br/online/artigo/compartilhar/13465_A%2BHISTORIA%2BDO%2BCONJUNTO%2BESPORTIVO%2BDO%2BSESC%2BPOMPEIA",
+          "evidence": "旧厂房经适应性改造成为文化空间；新增体育部分由两座清水混凝土块体通过四层步桥连接，下方有木平台日光浴场。"
+        },
+        {
+          "title": "Sesc São Paulo · sesc-unit",
+          "url": "https://portal.sescsp.org.br/pt/sobre-o-sesc/unidades/11_SESC%20POMPEIA",
+          "evidence": "运营方记录Lina Bo Bardi、André Vainer及Marcelo Ferraz与项目的关系，并给出1982年开放日期。"
+        },
+        {
+          "title": "Sesc Pompeia official architecture profile and Renato Parada photographs",
+          "url": "https://www.sescsp.org.br/sesc-pompeia-e-eleito-uma-das-25-obras-arquitetonicas-mais-importantes-do-pos-guerra-pelo-jornal-the-new-york-times/",
+          "evidence": "官方发布的2021年Renato Parada建筑照片，实际核对体育塔不规则开孔、服务塔方孔和红色透空防护网；照片未进入产品。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-a.json",
+      "publishedDimensions": {},
+      "estimatedDimensions": {
+        "sportsTowerModelM": [
+          29,
+          34,
+          43.5
+        ],
+        "serviceTowerModelM": [
+          13,
+          27,
+          48
+        ],
+        "waterTowerModelHeightM": 62,
+        "sportsFloorElevationsM": [
+          0,
+          9,
+          18,
+          27,
+          36,
+          43.5
+        ]
+      },
+      "omissions": [
+        "完整原厂房内部节目空间",
+        "真实河渠坐标",
+        "桥梁配筋及专业节点"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 2272,
+      "triangles": 89844,
+      "bounds": {
+        "min": [
+          -63.150001525878906,
+          -44.150001525878906,
+          -0.17499999701976776
+        ],
+        "max": [
+          67.63999938964844,
+          33.150001525878906,
+          62
+        ],
+        "size": [
+          130.79000091552734,
+          77.30000305175781,
+          62.17499999701977
+        ]
+      },
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 72.243,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1316304,
+            "sha256": "2f7da35907a743c2b2ed33e633a095861968e74a18fc22861bc488b2753c20bf"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 88609,
+            "sha256": "c247aeba161570301fa84bac5fade7cbe472be10408f8fb17b30f2de0e078191"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 91.033,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1346539,
+            "sha256": "1a28cd383e766a171c7531e98f51e2e27e32c7cad0295e3d86a01566a3bfff4b"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 88975,
+            "sha256": "938e64bfd690d513dcfb0c16110765070192b8f2187dca46f93719295bc7bf24"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "sesc-pompeia.blend",
+          "bytes": 534376,
+          "sha256": "adf96e7507c3df525a621fef2371eb19d5a3eb6ac7d2eac3129a639b6dc6c898",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 894343,
+          "sha256": "cdcb6be3ff2a762cfa88b135a62f0879affd0b5b73ca90d663cc689d8f0d9690",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 88609,
+          "sha256": "c247aeba161570301fa84bac5fade7cbe472be10408f8fb17b30f2de0e078191",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1316304,
+          "sha256": "2f7da35907a743c2b2ed33e633a095861968e74a18fc22861bc488b2753c20bf",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 88975,
+          "sha256": "938e64bfd690d513dcfb0c16110765070192b8f2187dca46f93719295bc7bf24",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1346539,
+          "sha256": "1a28cd383e766a171c7531e98f51e2e27e32c7cad0295e3d86a01566a3bfff4b",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 5012,
+          "sha256": "28d16cd5294272cad31727b2c6a87cfe746bebd9c531e4d6d25be616d8afffee",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12857,
+          "sha256": "9c51f4a5a07d9ef5df2d1e454e16a8886a92a0528b1526f8dfc3d5c3b007f0a7",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "centre-pompidou",
+      "name": "蓬皮杜中心",
+      "englishName": "Centre Pompidou",
+      "region": "欧洲",
+      "location": "法国 · 巴黎",
+      "architect": "Renzo Piano、Richard Rogers、Gianfranco Franchini；Ove Arup 工程团队",
+      "status": "verified-rendered",
+      "features": [
+        "14 external steel portals",
+        "45m clear-span lattice girders and gerberettes",
+        "Two-level Saint Andrew bracing",
+        "Recessed glazed envelope",
+        "Glazed diagonal escalator with real steps",
+        "Colour-coded external services and large ventilation intakes",
+        "Urban piazza"
+      ],
+      "scope": [
+        "包括主框架、主要楼层、外置交通和服务管线；管线分类用于表达体系，不是机电施工模型。",
+        "Primary dimensions and structural counts follow museum documentation.",
+        "Escalator segment endpoints, interior exhibition layouts and pipe routes are visual reconstruction estimates.",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "长度（米）",
+          "value": "166",
+          "note": ""
+        },
+        {
+          "label": "总体宽度（米）",
+          "value": "60",
+          "note": ""
+        },
+        {
+          "label": "高度（米）",
+          "value": "42",
+          "note": ""
+        },
+        {
+          "label": "主框架榀数",
+          "value": "14",
+          "note": ""
+        },
+        {
+          "label": "主框架间距（米）",
+          "value": "12.8",
+          "note": ""
+        },
+        {
+          "label": "主跨（米）",
+          "value": "45",
+          "note": ""
+        },
+        {
+          "label": "主柱直径（米）",
+          "value": "0.85",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "Centre Pompidou · pompidou-structure",
+          "url": "https://www.centrepompidou.fr/en/offre-aux-professionnels/enseignants/dossiers-ressources-sur-lart/larchitecture-du-centre-pompidou/structure-et-modules",
+          "evidence": "馆方列出166×60×42米、14榀门架、12.8米间距、45米主梁、28根85厘米直径柱、168个8米gerberettes和两层高外部交叉支撑。"
+        },
+        {
+          "title": "Centre Pompidou · pompidou-iconic",
+          "url": "https://www.centrepompidou.fr/en/centre-pompidou-is-transforming-itself/an-iconic-architecture",
+          "evidence": "透明外置自动扶梯连接各层；技术管线以颜色区分并移到外侧；内部开敞楼层与城市广场构成公共空间。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-a.json",
+      "publishedDimensions": {
+        "lengthM": 166,
+        "overallWidthM": 60,
+        "heightM": 42,
+        "portalCount": 14,
+        "portalSpacingM": 12.8,
+        "primarySpanM": 45,
+        "columnDiameterM": 0.85
+      },
+      "estimatedDimensions": {},
+      "omissions": [
+        "地下16米基础",
+        "完整真实设备系统",
+        "2030年改造方案"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 5971,
+      "triangles": 138104,
+      "bounds": {
+        "min": [
+          -95,
+          -109,
+          -1.1776692867279053
+        ],
+        "max": [
+          95,
+          40,
+          44.99629211425781
+        ],
+        "size": [
+          190,
+          149,
+          46.17396140098572
+        ]
+      },
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 85.441,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1291377,
+            "sha256": "6831f2c789aa4f2c4eff4366553ba5c2d5909f329465fa95d5f3d84cde773ceb"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 91846,
+            "sha256": "3f1bed985180730587a9ea65a49fde4d4436c714dab8a8fadfcf8267ce7225fd"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 112.471,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1310089,
+            "sha256": "5dfb9823caac510e6a8442529ec37ca8020a8964a87db51c68dc2998b3dcf109"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 92080,
+            "sha256": "83d33f58404b610edb46b4aa2aa26cf5f2efac3677665b26664852b081419ca5"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "centre-pompidou.blend",
+          "bytes": 804351,
+          "sha256": "5345d08daa70f117de299ed14beea2b053f17362790f22cdfdade53b2edee322",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 1734631,
+          "sha256": "f4fb01bbcbc80285e18b095862f68de0a5c7e443430e09f342fe2bb60c3d5adf",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 91846,
+          "sha256": "3f1bed985180730587a9ea65a49fde4d4436c714dab8a8fadfcf8267ce7225fd",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1291377,
+          "sha256": "6831f2c789aa4f2c4eff4366553ba5c2d5909f329465fa95d5f3d84cde773ceb",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 92080,
+          "sha256": "83d33f58404b610edb46b4aa2aa26cf5f2efac3677665b26664852b081419ca5",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1310089,
+          "sha256": "5dfb9823caac510e6a8442529ec37ca8020a8964a87db51c68dc2998b3dcf109",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4764,
+          "sha256": "1b2c783d396b405d27928abdca8d05190a8903c4f02f530d309f53d578485cca",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12347,
+          "sha256": "764845ec31bffe897f5168a37ac2abb538af6c67e1b9a9f9e85a9e6d6969419f",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "sydney-opera-house",
+      "name": "悉尼歌剧院",
+      "englishName": "Sydney Opera House",
+      "region": "大洋洲",
+      "location": "澳大利亚 · 悉尼",
+      "architect": "Jørn Utzon；Hall、Todd & Littlemore 完成后续阶段，Peter Hall 负责设计",
+      "status": "verified-rendered",
+      "features": [
+        "Two main paired shell sequences and smaller restaurant shells",
+        "Analytic common-sphere roof surfaces with thickness",
+        "Radiating precast rib and panel seam geometry",
+        "Folded foyer glazing and mullions",
+        "Monumental podium steps",
+        "Selected auditorium floors, stages and raked seating"
+      ],
+      "scope": [
+        "包括公共基座、成组曲面壳体、支承肋与玻璃端墙；各壳片裁切参数及剧场声学内厅未按竣工图复原。",
+        "The official 2017 Conservation Management Plan, pages 26–27, documents the spherical fan construction and 246 ft common radius (approximately 75 m).",
+        "Shell boundary angles, shell spacing, podium outline and seating are reconstructive approximations informed by the official east elevation; no original Yellow Book coordinates were imported.",
+        "The model includes selected auditorium geometry, not all back-of-house rooms or acoustic construction.",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "共同球面半径（英尺）",
+          "value": "246",
+          "note": ""
+        },
+        {
+          "label": "共同球面半径换算（米）",
+          "value": "74.9808",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "Sydney Opera House · sydney-sphere",
+          "url": "https://www.sydneyoperahouse.com/our-story/the-spherical-solution",
+          "evidence": "最终屋顶来自共同球面，单侧壳片镜像形成拱体；预制肋与铺瓦系统随球面规则统一，1962年Yellow Book包含其原则。"
+        },
+        {
+          "title": "UNESCO World Heritage · sydney-heritage",
+          "url": "https://whc.unesco.org/document/152883",
+          "evidence": "成组屋顶、预制放射肋、土色花岗岩基座和Peter Hall完成的折面玻璃幕墙。球面半径以歌剧院2017年保护管理计划中的246英尺为依据。"
+        },
+        {
+          "title": "Respecting the Vision — Sydney Opera House Conservation Management Plan, fourth edition, 2017, pp. 26–27",
+          "url": "https://www.sydneyoperahouse.com/sites/default/files/collaborodam_assets/soh-cmp-interactive-1.pdf#page=21",
+          "evidence": "PDF第21页（书内26–27页）包含球面分片模型、东立面和屋顶实景，明确共同球半径246英尺，约75米。已下载PDF并实际查看图像，按足点向脊线放射的镜像扇片关系修建模型。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-a.json",
+      "publishedDimensions": {
+        "sphereRadiusFt": 246,
+        "sphereRadiusMConverted": 74.9808,
+        "sourceId": "sydney-cmp-2017"
+      },
+      "estimatedDimensions": {
+        "podiumModelApproxM": [
+          123,
+          184,
+          6
+        ]
+      },
+      "omissions": [
+        "完整后台和地下空间",
+        "原图精确壳片边界",
+        "真实百万级瓷砖数量与构造节点",
+        "声学内壳"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 2023,
+      "triangles": 351492,
+      "bounds": {
+        "min": [
+          -110,
+          -136,
+          -1.100000023841858
+        ],
+        "max": [
+          110,
+          144,
+          56.45128631591797
+        ],
+        "size": [
+          220,
+          280,
+          57.55128633975983
+        ]
+      },
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 93.788,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1166099,
+            "sha256": "b2f772a6e4a17ac30bf11678dd9c0526aefb6a15a24b3f7d7b00274c6e34c075"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 60064,
+            "sha256": "17e295efa85159aa4f5b2b1e13e6a15dfd072ae10fefc324810e9c5c01955985"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 64.854,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1146514,
+            "sha256": "5688ca11c0b2f079c5616ba73d893344d8572ec5fd44b17dc680520c93f28c0b"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 52639,
+            "sha256": "4cc6fb9eb0c845c0db4aaeea845c7396694520ec8d87e687f6713321efdb981d"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "sydney-opera-house.blend",
+          "bytes": 1066262,
+          "sha256": "d61f78c28953b166ffed74bfb2657369f3487083e29fd7fb82f6928ba67627e6",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 7744717,
+          "sha256": "d7c73d10c539348bb4fc0fa740145a40222d2e0a00c1454a86ac10c9cf870550",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 60064,
+          "sha256": "17e295efa85159aa4f5b2b1e13e6a15dfd072ae10fefc324810e9c5c01955985",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1166099,
+          "sha256": "b2f772a6e4a17ac30bf11678dd9c0526aefb6a15a24b3f7d7b00274c6e34c075",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 52639,
+          "sha256": "4cc6fb9eb0c845c0db4aaeea845c7396694520ec8d87e687f6713321efdb981d",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1146514,
+          "sha256": "5688ca11c0b2f079c5616ba73d893344d8572ec5fd44b17dc680520c93f28c0b",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4951,
+          "sha256": "40666878f979c971327d8a72a270ccb7e80b92cbb2e9ec079cee73f610a989f8",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 14437,
+          "sha256": "889a27f4c0b4017686e8940041b501c2065ed3bdf86235ce973c606ece1b7dcd",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "guggenheim-bilbao",
+      "name": "毕尔巴鄂古根海姆博物馆",
+      "englishName": "Guggenheim Museum Bilbao",
+      "region": "欧洲",
+      "location": "西班牙 · 毕尔巴鄂",
+      "architect": "Frank O. Gehry 及协作团队",
+      "status": "verified-rendered",
+      "features": [
+        "Distinct asymmetric titanium-clad curved volumes",
+        "Modeled titanium panel seams",
+        "Orthogonal limestone gallery wings",
+        "Tall faceted glazed atrium and skylight",
+        "Three-level organization and curved atrium walkways",
+        "Glass lift shafts",
+        "River terrace curved canopy and concave titanium flank",
+        "Riverfront promenade and La Salve context"
+      ],
+      "scope": [
+        "包括主要钛曲面、石材展厅体量和中庭关系；曲面控制点、展厅细部及滨水场地属于研究估计。",
+        "The official museum confirms titanium/limestone/glass, the atrium and three levels; three official riverfront/detail photographs were reviewed to reconstruct the flared titanium walls and canopy.",
+        "Freeform surfaces, exact building boundary, atrium heights and gallery arrangement are hand-constructed visual approximations, not Gehry/CATIA production surfaces.",
+        "The art installations and exact bridge artwork are intentionally not reproduced.",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [],
+      "sources": [
+        {
+          "title": "Guggenheim Museum Bilbao · bilbao-construction",
+          "url": "https://www.guggenheim-bilbao.eus/en/the-building/the-construction",
+          "evidence": "博物馆结合钛板、石灰石和玻璃；复杂外形通过CATIA转化到建造，钛板形成细分外表皮。"
+        },
+        {
+          "title": "Guggenheim Museum Bilbao · bilbao-interior",
+          "url": "https://www.guggenheim-bilbao.eus/en/the-building/inside-the-museum",
+          "evidence": "三层空间围绕采光中庭组织，通过曲线步道、玻璃及钛材电梯和楼梯连接；展厅既有规则形状也有自由形状。"
+        },
+        {
+          "title": "Guggenheim Museum Bilbao · bilbao-building",
+          "url": "https://www.guggenheim-bilbao.eus/en/the-building",
+          "evidence": "馆方给出总面积24000平方米，其中9000平方米为展览空间；此面积只作为原建筑资料，本次近似模型不宣称复现该面积。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-a.json",
+      "publishedDimensions": {},
+      "estimatedDimensions": {
+        "modelApproxEnvelopeM": [
+          164,
+          86,
+          48
+        ]
+      },
+      "omissions": [
+        "原始CATIA生产曲面与钢节点",
+        "全部20个展厅的完整原平面",
+        "艺术品和公共雕塑",
+        "完整消防机电系统"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 318,
+      "triangles": 395165,
+      "bounds": {
+        "min": [
+          -120,
+          -71.5,
+          -0.5900000333786011
+        ],
+        "max": [
+          120,
+          98.5,
+          52.182861328125
+        ],
+        "size": [
+          240,
+          170,
+          52.7728613615036
+        ]
+      },
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 45.455,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1185176,
+            "sha256": "8eb621cdd55286037061c60547e9ddf3197c0adb04040cf8733f1edc0deeaaf7"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 58757,
+            "sha256": "42b3511a10ada779bc01cbf5b0f06fd27fa9a7a1a0d98ef9574aab4b6a90d23e"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 80.068,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1125945,
+            "sha256": "da0721ca4f52abc990302f85b4ec5878b51031f583967b19b91754f1441f08c0"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 48974,
+            "sha256": "a36b8566af41872b4987871eeb7fcf1731ab2f5d5bfd5bf55b29c66b93743f34"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "guggenheim-bilbao.blend",
+          "bytes": 902487,
+          "sha256": "58c4c0f7bfdfc54587fabe0ae79f3185260aa3ee3802c1c9cd710fa793feaf3c",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 9198383,
+          "sha256": "08ab514fc4f8ffed3538f79314d0ae57a955236413ad3ef55e3b879031bd75fa",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 58757,
+          "sha256": "42b3511a10ada779bc01cbf5b0f06fd27fa9a7a1a0d98ef9574aab4b6a90d23e",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1185176,
+          "sha256": "8eb621cdd55286037061c60547e9ddf3197c0adb04040cf8733f1edc0deeaaf7",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 48974,
+          "sha256": "a36b8566af41872b4987871eeb7fcf1731ab2f5d5bfd5bf55b29c66b93743f34",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1125945,
+          "sha256": "da0721ca4f52abc990302f85b4ec5878b51031f583967b19b91754f1441f08c0",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 5189,
+          "sha256": "07d6ca67f08ed609aa918afea799a7984824de5b4a6e49fd7680321473f7539b",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12662,
+          "sha256": "2611d016dd67cb23559f33b3abd36ce201ce03189ae5be6b8865878fc2585099",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "sendai-mediatheque",
+      "name": "仙台媒体中心",
+      "englishName": "Sendai Mediatheque",
+      "region": "亚洲",
+      "location": "日本 · 仙台",
+      "architect": "伊东丰雄建筑设计事务所",
+      "status": "verified-rendered",
+      "features": [
+        "Thirteen variable steel lattice tubes",
+        "Seven inhabited levels with actual tube holes through plates",
+        "Spiral stairs and lifts inside selected tubes",
+        "South double-skin glass facade",
+        "Independent side curtain walls",
+        "Library shelves, public tables and gallery partitions"
+      ],
+      "scope": [
+        "包括七个地上楼层、十三组管状结构、楼板孔洞与玻璃围护；未复原全部设备、书架和隔断。",
+        "The operator confirms 13 tubes, seven above-ground floors, 36.49 m maximum height and the double skin. The approximately 50 m sides occur in the 1996 design archive.",
+        "Tube positions, lattice paths, exact level elevations and furniture layout are reconstructed estimates; basement rooms are omitted.",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "平面边长约（米）",
+          "value": "50",
+          "note": ""
+        },
+        {
+          "label": "运营方现列最大高度（米）",
+          "value": "36.49",
+          "note": ""
+        },
+        {
+          "label": "早期建设资料高度（米）",
+          "value": "34.8",
+          "note": "与现行运营方页面统计口径不同。"
+        },
+        {
+          "label": "地上层数",
+          "value": "7",
+          "note": ""
+        },
+        {
+          "label": "管状结构组数",
+          "value": "13",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "Sendai Mediatheque · sendai-character",
+          "url": "https://www.smt.jp/info/about/character/",
+          "evidence": "运营方列出13根独立钢管束、地上7层和屋顶层、最大高36.49米；南侧为双层玻璃，管束兼作设备、楼梯和电梯路径。"
+        },
+        {
+          "title": "Sendai Mediatheque design archive · sendai-plan",
+          "url": "https://www.smt.jp/archive/data/mediatheque/plan/",
+          "evidence": "1996年设计档案记载外墙边长各约50米，公开楼层功能：地面公共广场、低层交流、图书馆、上层画廊及媒体空间。"
+        },
+        {
+          "title": "Sendai Mediatheque construction archive · sendai-construction",
+          "url": "https://www.smt.jp/archive/data/mediatheque/construction/",
+          "evidence": "旧施工档案的高度为34.8米，与现行介绍36.49米不一致，保留资料阶段差异，不混用为精确竣工尺寸。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-a.json",
+      "publishedDimensions": {
+        "sideApproxM": 50,
+        "currentOfficialMaximumHeightM": 36.49,
+        "historicalConstructionHeightM": 34.8,
+        "aboveGroundFloors": 7,
+        "tubeCount": 13
+      },
+      "estimatedDimensions": {
+        "floorElevationsM": [
+          0,
+          5.1,
+          9.2,
+          13.3,
+          17.4,
+          22.7,
+          28.2,
+          35.3
+        ]
+      },
+      "omissions": [
+        "地下两层",
+        "全部原始蜂窝钢板和抗震构造",
+        "精确每层运营布置与设备管线"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 8352,
+      "triangles": 273860,
+      "bounds": {
+        "min": [
+          -32,
+          -34.5,
+          -0.2849999964237213
+        ],
+        "max": [
+          32,
+          25.03499984741211,
+          36.4900016784668
+        ],
+        "size": [
+          64,
+          59.53499984741211,
+          36.77500167489052
+        ]
+      },
+      "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 128.034,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1476141,
+            "sha256": "d582fb3fc1154724f3b32e3a16956432b35273cd1b9d87677f14d5ad05c4080e"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 147382,
+            "sha256": "2dc11c0db72927662e6cb6a302ae5ced0bb8c509cb56067eda629a23c6f30044"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 91.048,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1529697,
+            "sha256": "1a6b4607c3a1bc03edc4892404ea2e2b769104f5902d949a8aa3e76bb68d0fd7"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 167413,
+            "sha256": "9c7946b0fd1b7fe8ac348e527aa2eb17c79dc6df992bbdce7458d257c7d70226"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "sendai-mediatheque.blend",
+          "bytes": 1273262,
+          "sha256": "387fb778ba129918306869a54691e1fe67112971fa8ef2420fe39cd213771e6a",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 5024051,
+          "sha256": "294f7a04131270b71df4ad957798d19bb61cd2bc052465881dc794849db0034c",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 147382,
+          "sha256": "2dc11c0db72927662e6cb6a302ae5ced0bb8c509cb56067eda629a23c6f30044",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1476141,
+          "sha256": "d582fb3fc1154724f3b32e3a16956432b35273cd1b9d87677f14d5ad05c4080e",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 167413,
+          "sha256": "9c7946b0fd1b7fe8ac348e527aa2eb17c79dc6df992bbdce7458d257c7d70226",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1529697,
+          "sha256": "1a6b4607c3a1bc03edc4892404ea2e2b769104f5902d949a8aa3e76bb68d0fd7",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4749,
+          "sha256": "736d85d0624d21d95775bfe8f5d9e56cd8c4ebff50c6588c1b751c36bdcd0300",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 13000,
+          "sha256": "9140428ecd12993e0f561814db3cfacb13446d394ff7f30060bc4362663a53d2",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "rolex-learning-center",
+      "name": "劳力士学习中心",
+      "englishName": "Rolex Learning Center",
+      "region": "欧洲",
+      "location": "瑞士 · 洛桑地区 EPFL 校园",
+      "architect": "SANAA（妹岛和世、西泽立卫）",
+      "status": "verified-rendered",
+      "features": [
+        "14贯穿屋顶及起伏楼板的庭院",
+        "连续波状结构板",
+        "周边及庭院玻璃幕墙",
+        "开放阅览区和书架"
+      ],
+      "scope": [
+        "包括起伏楼板与屋面、十四个真实庭院开口、幕墙和选择性阅览陈设；地下层及完整服务房间未复原。",
+        "14庭院中心与轮廓、曲面高程及家具为研究估计；并非原设计控制点。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "平面外包络（米）",
+          "value": "166 × 120",
+          "note": ""
+        },
+        {
+          "label": "庭院数量",
+          "value": "14",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "EPFL · 劳力士学习中心",
+          "url": "https://www.epfl.ch/campus/visitors/buildings/rolex-learning-center/building/",
+          "evidence": "SANAA设计；连续开放空间，起伏地面围绕内部庭院，曲面屋顶由细柱支承。"
+        },
+        {
+          "title": "EPFL institutional research archive / 2018 Building Performance Analysis Conference · 劳力士学习中心",
+          "url": "https://infoscience.epfl.ch/server/api/core/bitstreams/2007cc7c-16f8-458a-b780-10bfd86823b4/content",
+          "evidence": "研究正文列平面166×120米、14处孔洞。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-b.json",
+      "publishedDimensions": [
+        {
+          "field": "envelopeM",
+          "value": [
+            166,
+            120
+          ],
+          "sourceIndex": 1
+        },
+        {
+          "field": "patioCount",
+          "value": 14,
+          "sourceIndex": 1
+        }
+      ],
+      "estimatedDimensions": [
+        "14庭院位置、椭圆近似轮廓与朝向",
+        "起伏曲面高程及控制函数",
+        "幕墙分格、细柱和屋面厚度",
+        "书架、桌椅和校园铺装"
+      ],
+      "omissions": [
+        "原设计完整曲面控制网",
+        "所有服务房间、隔声玻璃包间及固定家具",
+        "地下层与邻近校园建筑"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 898,
+      "triangles": 99864,
+      "bounds": {
+        "min": [
+          -92.5,
+          -70,
+          -0.32499998807907104
+        ],
+        "max": [
+          92.5,
+          70,
+          9.463726997375488
+        ],
+        "size": [
+          185,
+          140,
+          9.78872698545456
+        ]
+      },
+      "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 57.89,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1174960,
+            "sha256": "91af42bcb0cfe013a9ad44688a33f70f5f821137a008eab756939d7d087712a8"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 61740,
+            "sha256": "25d8ce54233b524a952d5e9ecbe0a81f4c5d7a2a288d1dee5e36b82368475ca5"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 53.32,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1156982,
+            "sha256": "8bc7d0813c306d3a5729562ff8405eb18da4307c065e88f618487310fd0161b1"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 54656,
+            "sha256": "d942b870f3f41ca18c1d5f265498cc7da8b8dc26f62f242591295e05141783e4"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "rolex-learning-center.blend",
+          "bytes": 637128,
+          "sha256": "2572c7092a8f81fe5720961c7843b9d5c4b864a43bb4542076291d9588ba0f0a",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 1437705,
+          "sha256": "f2650b5b1ff96a10e5ccb37f782110f6f65fb6d4942e614c54f9ddf6c81e6028",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 61740,
+          "sha256": "25d8ce54233b524a952d5e9ecbe0a81f4c5d7a2a288d1dee5e36b82368475ca5",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1174960,
+          "sha256": "91af42bcb0cfe013a9ad44688a33f70f5f821137a008eab756939d7d087712a8",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 54656,
+          "sha256": "d942b870f3f41ca18c1d5f265498cc7da8b8dc26f62f242591295e05141783e4",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1156982,
+          "sha256": "8bc7d0813c306d3a5729562ff8405eb18da4307c065e88f618487310fd0161b1",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4129,
+          "sha256": "d5d4c216c7f28a7eb72dca11d97442f69a16bb06ad95e246666c4e88c2d313a3",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12105,
+          "sha256": "57bbf452c686780116efb3f0b56cdccd93d0195a4a79de05430ba3cd19fde7b6",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "twa-flight-center",
+      "name": "TWA 航空中心",
+      "englishName": "TWA Flight Center",
+      "region": "北美洲",
+      "location": "美国 · 纽约 JFK 机场",
+      "architect": "Eero Saarinen（原航空中心）",
+      "status": "verified-rendered",
+      "features": [
+        "四片独立混凝土翼形曲面屋顶",
+        "分叉支承",
+        "曲面玻璃围护",
+        "开放夹层与红色下沉休息区",
+        "两条管状登机通道"
+      ],
+      "scope": [
+        "范围为历史航站主厅与通道；后建酒店楼、全部登机设施和运营设备未包含。",
+        "复原范围为历史航站主厅与通道；新酒店楼不在本模型范围。壳体控制曲线和内部比例为估计。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "屋顶总体宽度（米）",
+          "value": "94.488",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "TWA Hotel · TWA 航空中心",
+          "url": "https://www.twahotel.com/hotel",
+          "evidence": "运营方确认Eero Saarinen的1962年航站；主厅、下沉休息区和登机管道保留在酒店中。"
+        },
+        {
+          "title": "TWA Hotel转载历史报道 · TWA 航空中心",
+          "url": "https://www.twahotel.com/hotel-project-would-revive-embodiment-jet-age-kennedy-airport",
+          "evidence": "屋盖展宽记为310英尺。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-b.json",
+      "publishedDimensions": [
+        {
+          "field": "overallRoofWidthM",
+          "value": 94.488,
+          "original": "310 ft × 0.3048",
+          "sourceIndex": 1
+        }
+      ],
+      "estimatedDimensions": [
+        "四片混凝土壳的曲率、厚度和缝隙",
+        "玻璃曲面、支承分叉和夹层轮廓",
+        "大厅进深、楼梯、休息区及通道截面和长度"
+      ],
+      "omissions": [
+        "完整机场卫星厅",
+        "后来增建的两座酒店楼",
+        "原始结构节点、所有室内细部与历史标识"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 162,
+      "triangles": 33636,
+      "bounds": {
+        "min": [
+          -62.5,
+          -47.5,
+          -0.3633773624897003
+        ],
+        "max": [
+          62.5,
+          67.5,
+          21
+        ],
+        "size": [
+          125,
+          115,
+          21.3633773624897
+        ]
+      },
+      "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 56.635,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1155415,
+            "sha256": "2cc7c9a5600487c859486a7c5e87eda93275835cf898605e5da48f1af1493892"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 55623,
+            "sha256": "db71c455b0921da2bb7dea34204194237e1956c042e614b7b4a105ac94a99e21"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 62.174,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1146477,
+            "sha256": "3c0ca7ae7240119ed76c4870a6d6b3f4ca6b0b8c75e682449dc986f859a8b976"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 49417,
+            "sha256": "68a74aee99297b4ab95789e5f98520cfc484480c9de8cb736c516dbff9528a96"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "twa-flight-center.blend",
+          "bytes": 252735,
+          "sha256": "229340c1dad95402a2a282cba878287679d5740be73080376e33a60b4215fc7f",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 611150,
+          "sha256": "302a14d5d981818920e6d9b9b7878a78c6ba096c65b969b0f394c407d752decd",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 55623,
+          "sha256": "db71c455b0921da2bb7dea34204194237e1956c042e614b7b4a105ac94a99e21",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1155415,
+          "sha256": "2cc7c9a5600487c859486a7c5e87eda93275835cf898605e5da48f1af1493892",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 49417,
+          "sha256": "68a74aee99297b4ab95789e5f98520cfc484480c9de8cb736c516dbff9528a96",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1146477,
+          "sha256": "3c0ca7ae7240119ed76c4870a6d6b3f4ca6b0b8c75e682449dc986f859a8b976",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4220,
+          "sha256": "e04cd3acbf57f7670e60830b602bd406f491b21b1f9619de91df21987f0cbfe0",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 11933,
+          "sha256": "e36bd637fef5fa4a4bd790348c532c43f5ef84e9098f7780170d3305dada004d",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "therme-vals",
+      "name": "瓦尔斯温泉浴场",
+      "englishName": "Therme Vals / 7132 Therme",
+      "region": "欧洲",
+      "location": "瑞士 · 瓦尔斯",
+      "architect": "Peter Zumthor",
+      "status": "verified-rendered",
+      "features": [
+        "分离的石质浴室组团",
+        "石英岩横向层理",
+        "屋顶窄缝与草坡",
+        "室内外水池",
+        "南侧深窗洞及休憩露台"
+      ],
+      "scope": [
+        "包括石材浴室组群、池体、屋顶和坡地；浴室位置与尺寸为研究估计，未复原全部浴池和地下更衣设施。",
+        "模型尺度、15个室体的位置与池体尺寸为研究估计；未获得完整原图，未复原所有浴池或地下更衣区。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [],
+      "sources": [
+        {
+          "title": "7132 Therme · 瓦尔斯温泉浴场",
+          "url": "https://7132.com/media/rqvnkqir/7132-broschuere-spa.pdf",
+          "evidence": "1996年Peter Zumthor温泉建筑；当地瓦尔斯石英岩形成墙地面，窄缝采光，具有室内与室外水池。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-b.json",
+      "publishedDimensions": [],
+      "estimatedDimensions": [
+        "57×39米主范围及5.3米高度",
+        "15个室体的尺寸、位置和开口",
+        "屋顶分缝、草坡与石材层高",
+        "水池形状深度和家具"
+      ],
+      "omissions": [
+        "完整原始浴池平面与房间名称对应",
+        "地下更衣、设备空间和酒店",
+        "原结构、管线和施工详图"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 150,
+      "triangles": 21746,
+      "bounds": {
+        "min": [
+          -48,
+          -33,
+          -1.649999976158142
+        ],
+        "max": [
+          48,
+          55,
+          12.024999618530273
+        ],
+        "size": [
+          96,
+          88,
+          13.674999594688416
+        ]
+      },
+      "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 50.484,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1157120,
+            "sha256": "2500ceb055f32fc2cde1b762779defc1c8b750999bd7998caa76cb9ab45ac30d"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 58529,
+            "sha256": "263b2e9e7c3863f616b5a248291e4c32ed55cf4e02a0f4bc59a04381f5c1aba7"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 46.88,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1141511,
+            "sha256": "26053b89c1147890f260ce90c76a5193c1d7f9e965253935a9eba389e8702066"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 50829,
+            "sha256": "0558a86c9d61b164d01dfd90e3b6036eddd84b0c1ef387708c4c3732bf3d361e"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "therme-vals.blend",
+          "bytes": 396557,
+          "sha256": "b0a144e986e93ab2800056e8ecd46a0f0934052cf430e301999ddfae5b1064f1",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 157176,
+          "sha256": "6085e292829c2c3d50d73169fed0e91c34ec0da2f774697070975854b6247c58",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 58529,
+          "sha256": "263b2e9e7c3863f616b5a248291e4c32ed55cf4e02a0f4bc59a04381f5c1aba7",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1157120,
+          "sha256": "2500ceb055f32fc2cde1b762779defc1c8b750999bd7998caa76cb9ab45ac30d",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 50829,
+          "sha256": "0558a86c9d61b164d01dfd90e3b6036eddd84b0c1ef387708c4c3732bf3d361e",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1141511,
+          "sha256": "26053b89c1147890f260ce90c76a5193c1d7f9e965253935a9eba389e8702066",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4319,
+          "sha256": "048966c7d349bed829b688c433c48abe74160c64cfd95b04915817facff8f000",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12014,
+          "sha256": "46a231f84a65e1ca543df8ff54253f64fd3db09db199d1502cc48407da8ae327",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "bibliotheca-alexandrina",
+      "name": "亚历山大图书馆",
+      "englishName": "Bibliotheca Alexandrina",
+      "region": "非洲",
+      "location": "埃及 · 亚历山大",
+      "architect": "Snøhetta–Hamza Consortium",
+      "status": "verified-rendered",
+      "features": [
+        "直径160米的倾斜圆盘屋顶",
+        "最高约32米圆形石墙",
+        "北向锯齿采光构件",
+        "七级阅览台地",
+        "环绕水池与球形天文馆"
+      ],
+      "scope": [
+        "包括倾斜圆形主楼、七级阅览台地、锯齿采光开口及邻近天文馆；外墙文字使用原创抽象笔画。",
+        "屋顶细格、台地间距和天文馆尺寸为估计；外墙使用原创示意笔画，未复制原建筑文字艺术。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "主建筑直径（米）",
+          "value": "160",
+          "note": ""
+        },
+        {
+          "label": "屋面最大高度（米）",
+          "value": "32",
+          "note": ""
+        },
+        {
+          "label": "地下深度（米）",
+          "value": "12",
+          "note": ""
+        },
+        {
+          "label": "阅览台地层数",
+          "value": "7",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "Snøhetta · 亚历山大图书馆",
+          "url": "https://www.snohetta.com/projects/bibliotheca-alexandrina",
+          "evidence": "设计方列直径160米、最高32米、地下12米；阅览室分七级台地，以北向天窗采光；外墙为花岗岩文字艺术，周围有广场和水池。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-b.json",
+      "publishedDimensions": [
+        {
+          "field": "diameterM",
+          "value": 160,
+          "sourceIndex": 0
+        },
+        {
+          "field": "mainRoofMaxHeightM",
+          "value": 32,
+          "sourceIndex": 0
+        },
+        {
+          "field": "basementDepthM",
+          "value": 12,
+          "sourceIndex": 0
+        },
+        {
+          "field": "readingTerraces",
+          "value": 7,
+          "sourceIndex": 0
+        }
+      ],
+      "estimatedDimensions": [
+        "倾斜平面的具体坡度与屋顶分格",
+        "七台地的分界位置、家具和柱网",
+        "天文馆、入口台阶及水景位置尺度",
+        "外墙笔画为原创示意图案，未复制原艺术作品"
+      ],
+      "omissions": [
+        "11层全部房间和垂直交通",
+        "藏书系统、全部博物馆及附馆",
+        "原墙面约4000文字的真实艺术排布",
+        "完整地下施工范围"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 104,
+      "triangles": 53702,
+      "bounds": {
+        "min": [
+          -105,
+          -108.5,
+          -12
+        ],
+        "max": [
+          126,
+          91,
+          32
+        ],
+        "size": [
+          231,
+          199.5,
+          44
+        ]
+      },
+      "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 56.629,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1168269,
+            "sha256": "3aac035c32f06261b0cb0292753f6512dddf1a400ee67344926d4ea6eaec9712"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 70140,
+            "sha256": "d072e1acf1b6a3fc5d93ddeac3b5d9a4ed77aa08e463ce696665ded12c8aa51f"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 57.92,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1173876,
+            "sha256": "ff672bb279eefb6ac8c3d036ddd58c7e193272903f07002ca12dec38fba61ac6"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 65601,
+            "sha256": "763caa31e5933074cb2783a7c08a1b9a4744b786115f070052ce6638cf021104"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "bibliotheca-alexandrina.blend",
+          "bytes": 495803,
+          "sha256": "ecc4d41ab7b105e5477c1a9d13241cddb298ca9a01cb4167421214942d5ced24",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 581603,
+          "sha256": "59d651d9a6b46a9b3753ba92a1cbec8e45a5611fc8f16a1593c562a8fb6867d5",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 70140,
+          "sha256": "d072e1acf1b6a3fc5d93ddeac3b5d9a4ed77aa08e463ce696665ded12c8aa51f",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1168269,
+          "sha256": "3aac035c32f06261b0cb0292753f6512dddf1a400ee67344926d4ea6eaec9712",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 65601,
+          "sha256": "763caa31e5933074cb2783a7c08a1b9a4744b786115f070052ce6638cf021104",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1173876,
+          "sha256": "ff672bb279eefb6ac8c3d036ddd58c7e193272903f07002ca12dec38fba61ac6",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4330,
+          "sha256": "041b1789c304933024781cff9abd6f5f7992cc8e77b7797a4272764f079895d5",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 11859,
+          "sha256": "a8beeec13abbbb1e95b282327bd8d555433f85eb55ac77bce9c5775fa2fd6693",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "marina-bay-sands",
+      "name": "滨海湾金沙酒店与空中花园",
+      "englishName": "Marina Bay Sands Hotel and SkyPark",
+      "region": "亚洲",
+      "location": "新加坡 · 滨海湾",
+      "architect": "Safdie Architects；Aedas 执行建筑师",
+      "status": "verified-rendered",
+      "features": [
+        "三座57层双翼弧形酒店塔楼",
+        "逐层楼板和幕墙分格",
+        "地面贯通中庭",
+        "船形空中花园",
+        "151米泳池和北端悬挑",
+        "屋顶花园植物"
+      ],
+      "scope": [
+        "范围为三座酒店塔楼、空中花园、泳池与入口中庭；整个综合度假区和逐间客房未包含。",
+        "本模型包括酒店、空中花园和入口中庭；不覆盖整个综合度假区。各塔曲率、房间隔墙与花园布置为估计。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "每座酒店塔楼层数",
+          "value": "57",
+          "note": ""
+        },
+        {
+          "label": "酒店塔楼约高（米）",
+          "value": "191",
+          "note": ""
+        },
+        {
+          "label": "空中花园标高约（米）",
+          "value": "200",
+          "note": ""
+        },
+        {
+          "label": "泳池长度（米）",
+          "value": "151",
+          "note": "建筑师资料为 151 米，运营方使用约 150 米。"
+        }
+      ],
+      "sources": [
+        {
+          "title": "Safdie Architects · 滨海湾金沙酒店与空中花园",
+          "url": "https://www.safdiearchitects.com/projects/marina-bay-sands-hotel-and-skypark",
+          "evidence": "三座塔楼在57层相连；底部双翼展开并形成中庭；设计方列泳池151米、观景悬挑66.5米。"
+        },
+        {
+          "title": "Marina Bay Sands · 滨海湾金沙酒店与空中花园",
+          "url": "https://www.marinabaysands.com/guides/exceptional-experiences/marina-bay-sands-architecture.html",
+          "evidence": "运营方列三座57层塔楼，塔高约191米，屋顶观景层约200米。"
+        },
+        {
+          "title": "Marina Bay Sands factsheet · 滨海湾金沙酒店与空中花园",
+          "url": "https://www.marinabaysands.com/content/dam/singapore/marinabaysands/master/main/home/company-information/media-centre/factsheets/amenities/marina-bay-sands-hotel.pdf",
+          "evidence": "SkyPark高度200米，泳池约150米。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-b.json",
+      "publishedDimensions": [
+        {
+          "field": "floorsPerTower",
+          "value": 57,
+          "sourceIndex": 1
+        },
+        {
+          "field": "towerHeightM",
+          "value": 191,
+          "sourceIndex": 1,
+          "precision": "approximately"
+        },
+        {
+          "field": "skyparkHeightM",
+          "value": 200,
+          "sourceIndex": 2
+        },
+        {
+          "field": "modeledPoolLengthM",
+          "value": 151,
+          "sourceIndex": 0,
+          "precision": "source discrepancy: operator rounds to 150m"
+        }
+      ],
+      "estimatedDimensions": [
+        "各塔宽深、双翼曲线与位置",
+        "340米SkyPark总长、船形轮廓和结构板厚",
+        "酒店隔墙、立面分格、玻璃亭和庭园布置",
+        "地面前场水岸位置"
+      ],
+      "omissions": [
+        "综合度假区的商场、会展、赌场、剧场和ArtScience Museum",
+        "所有2600余间客房及完整服务交通",
+        "结构连接及悬挑计算"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 119,
+      "triangles": 101676,
+      "bounds": {
+        "min": [
+          -210,
+          -209,
+          -0.5
+        ],
+        "max": [
+          210,
+          25,
+          206.3000030517578
+        ],
+        "size": [
+          420,
+          234,
+          206.8000030517578
+        ]
+      },
+      "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 58.517,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1205961,
+            "sha256": "25a9e754a18612448732d9a1b4bb23a62c807a2d26fdbba7874d321f23c70282"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 62822,
+            "sha256": "48ac3a386d325bd77a0c6ac5506471941a43103cf8d78151a4a879b1da9ef0ca"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 57.796,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1226262,
+            "sha256": "b68caf5ad3a5247612047f382c88b71acbf1926131bf28d636370e447c5ce44a"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 69945,
+            "sha256": "6af607730febfd6eeb24df4ed89fe7bb19841da9bfaea8838c49ee9b3043c246"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "marina-bay-sands.blend",
+          "bytes": 563265,
+          "sha256": "b2fadbfebd75cf14fbe9a6328806a72270c5e8d0b1f7bb3baf20a079e0964e9a",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 1180381,
+          "sha256": "bf3b4c1a793552cccba76d58c76ac3969532302d55d5fc8e49b14c953f35d88e",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 62822,
+          "sha256": "48ac3a386d325bd77a0c6ac5506471941a43103cf8d78151a4a879b1da9ef0ca",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1205961,
+          "sha256": "25a9e754a18612448732d9a1b4bb23a62c807a2d26fdbba7874d321f23c70282",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 69945,
+          "sha256": "6af607730febfd6eeb24df4ed89fe7bb19841da9bfaea8838c49ee9b3043c246",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1226262,
+          "sha256": "b68caf5ad3a5247612047f382c88b71acbf1926131bf28d636370e447c5ce44a",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4475,
+          "sha256": "2cb1e7cc0f2d40b3e066a29cf2ec802b1cf5ffb17c5b87b58681c34a8b255fc7",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12131,
+          "sha256": "973952857ff42a1c020723fcfb474cf35eda80b1f18d7f6a142aa60349bf716f",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "hsbc-hong-kong",
+      "name": "香港汇丰总行大厦",
+      "englishName": "HSBC Main Building, Hong Kong",
+      "region": "亚洲",
+      "location": "中国 · 香港中环",
+      "architect": "Norman Foster 及其团队",
+      "status": "verified-rendered",
+      "features": [
+        "三段不同高度的悬挂办公楼体",
+        "八组四管钢桅杆",
+        "外露吊挂桁架与吊杆",
+        "侧置服务核",
+        "地面公共架空空间及扶梯"
+      ],
+      "scope": [
+        "包括八组组合桅杆、悬挂楼体、桁架和开放底层；构件节点与内部机电未按施工图复原。",
+        "八组桅杆和三段楼体依据官方描述；各段层数、桁架节点、尺寸与机电设备为研究估计。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "组合桅杆组数",
+          "value": "8",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "HSBC History · 香港汇丰总行大厦",
+          "url": "https://history.hsbc.com/exhibitions/queens-road-a-unique-proposition",
+          "evidence": "八组钢桅杆支承三塔式吊挂结构；服务设施置于边缘，竖向分成五个活动区。"
+        },
+        {
+          "title": "HSBC · 香港汇丰总行大厦",
+          "url": "https://www.hsbc.com/news-and-views/news/hsbc-news-archive/back-to-the-future",
+          "evidence": "开放办公空间、银行大厅及允许行人穿过的底层架空空间是设计核心。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-b.json",
+      "publishedDimensions": [
+        {
+          "field": "compoundMastGroups",
+          "value": 8,
+          "sourceIndex": 0
+        }
+      ],
+      "estimatedDimensions": [
+        "最高180米、另外两段138/153米和76×58米平面范围",
+        "各段层数和楼板间距",
+        "五道主桁架高度及吊杆、桅杆尺寸",
+        "扶梯位置、反光板与屋顶维护设施"
+      ],
+      "omissions": [
+        "全部办公室、银行金库与地下层",
+        "原装配连接节点、完整机电系统",
+        "精确立面杆件体系及日光反射计算"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 510,
+      "triangles": 25236,
+      "bounds": {
+        "min": [
+          -50,
+          -50.5,
+          -0.375
+        ],
+        "max": [
+          50,
+          44.5,
+          192.18507385253906
+        ],
+        "size": [
+          100,
+          95,
+          192.56007385253906
+        ]
+      },
+      "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 57.543,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1398166,
+            "sha256": "95c02292eb4bf8894cd59bdd6f99e610cf1f81ab08618399e81b5d9b76164d9c"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 116120,
+            "sha256": "a713b7bb133927a5a1a76b2b60e424ccc833b4c762d8e49c16b19c9cac1288be"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 62.788,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1295290,
+            "sha256": "794e27d07203626c7b62d292fbe3f386668a917800bf2f6facce89b05d45dee8"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 85032,
+            "sha256": "c6f176b311fda6bbf013cf1dba73fb8fbfaaa0e55c0783dc6871ad0b59cb8863"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "hsbc-hong-kong.blend",
+          "bytes": 294174,
+          "sha256": "20e11026dd7f8e587e7d53922d65888c621569850ea4c73b85c0ba969f61a422",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 205841,
+          "sha256": "e54a6041216a322303bce958c15c9e318e5d9a0dc4469367274611136a43c94c",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 116120,
+          "sha256": "a713b7bb133927a5a1a76b2b60e424ccc833b4c762d8e49c16b19c9cac1288be",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1398166,
+          "sha256": "95c02292eb4bf8894cd59bdd6f99e610cf1f81ab08618399e81b5d9b76164d9c",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 85032,
+          "sha256": "c6f176b311fda6bbf013cf1dba73fb8fbfaaa0e55c0783dc6871ad0b59cb8863",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1295290,
+          "sha256": "794e27d07203626c7b62d292fbe3f386668a917800bf2f6facce89b05d45dee8",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4311,
+          "sha256": "12bee57c873a8e72ddc62f3c270299410afc15bc1e7d251463d2d84d3db72f91",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12181,
+          "sha256": "a2c70eac5f37354357b56c70e3e73630c3a95c632a77c650b19be325f7f8a30f",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "salk-institute",
+      "name": "索尔克研究所",
+      "englishName": "Salk Institute for Biological Studies",
+      "region": "北美洲",
+      "location": "美国 · 加利福尼亚州拉霍亚",
+      "architect": "Louis I. Kahn",
+      "status": "verified-rendered",
+      "features": [
+        "两侧对称实验楼",
+        "实验室与设备夹层交替",
+        "可见Vierendeel构架",
+        "朝海的折角书房塔",
+        "柚木屏与玻璃窗",
+        "石灰华庭院及中央水渠"
+      ],
+      "scope": [
+        "包括对称实验楼、书房、中央庭院与水渠；后续扩建及全部地下空间未完整复原。",
+        "实验楼层宽长来自运营方；庭院、书房及竖向标高为估计，未复原后续扩建和全部地下空间。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "实验室楼层长 × 宽（米）",
+          "value": "74.676 × 19.812",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "Salk Institute · 索尔克研究所",
+          "url": "https://www.salk.edu/about/visiting-salk/virtual-architecture-tour/",
+          "evidence": "实验层约65英尺宽、245英尺长；实验与设备夹层交替，采用Vierendeel构架；两侧对称建筑围合石灰华庭院。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-b.json",
+      "publishedDimensions": [
+        {
+          "field": "laboratoryFloorM",
+          "value": [
+            74.676,
+            19.812
+          ],
+          "original": "245 ft × 65 ft converted with 0.3048",
+          "sourceIndex": 0
+        }
+      ],
+      "estimatedDimensions": [
+        "楼层标高、可见书房塔的轮廓、数量与间距",
+        "柚木屏和窗格",
+        "庭院及水渠宽长、台阶和环境地形"
+      ],
+      "omissions": [
+        "后续扩建建筑",
+        "完整地下层及设备层管线",
+        "每间实验室的设备和全部功能分隔"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 1221,
+      "triangles": 17272,
+      "bounds": {
+        "min": [
+          -52.5,
+          -50,
+          -7.199999809265137
+        ],
+        "max": [
+          52.5,
+          50,
+          17.600000381469727
+        ],
+        "size": [
+          105,
+          100,
+          24.800000190734863
+        ]
+      },
+      "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 60.504,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1254085,
+            "sha256": "b9efa5aa89b5ea1e0c3480dd6a1550c1d3180f8f397b0e273c39e26c6439ec98"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 73683,
+            "sha256": "eb0f538b5e0a26291971bcfa2d178f13ffdc2fca27c21861fc10fa2f6b45f10e"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 64.487,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1219834,
+            "sha256": "8b9dfb3bc3e7f961ebec9acb437075ff58f695c9aac7cdd8ac1b7e020bd3caf1"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 65451,
+            "sha256": "9f53af24c86e6aa069cf003aa944353f25e1dec9e96042569182edd1bfa9e008"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "salk-institute.blend",
+          "bytes": 330941,
+          "sha256": "93e38709112c9d8b3a0d5a565984f305598eaa1086e64e3ef32041a53dd3be81",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 131568,
+          "sha256": "acc5ec9a57894b4526506536319dcf408117159e7550952d56f64158a5cc0d99",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 73683,
+          "sha256": "eb0f538b5e0a26291971bcfa2d178f13ffdc2fca27c21861fc10fa2f6b45f10e",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1254085,
+          "sha256": "b9efa5aa89b5ea1e0c3480dd6a1550c1d3180f8f397b0e273c39e26c6439ec98",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 65451,
+          "sha256": "9f53af24c86e6aa069cf003aa944353f25e1dec9e96042569182edd1bfa9e008",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1219834,
+          "sha256": "8b9dfb3bc3e7f961ebec9acb437075ff58f695c9aac7cdd8ac1b7e020bd3caf1",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4416,
+          "sha256": "77e30141daf71914cb016721fcb5e8b2f889849d0609f13024fd231d5faea268",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12107,
+          "sha256": "5718d9c54427d4247aa8226acc10f2639784643dff34c05cebe0e56cddc3bc33",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "fagus-factory",
+      "name": "法古斯工厂",
+      "englishName": "Fagus Factory in Alfeld",
+      "region": "欧洲",
+      "location": "德国 · 阿尔费尔德",
+      "architect": "Walter Gropius、Adolf Meyer；承接 Eduard Werner 初始布局",
+      "status": "verified-rendered",
+      "features": [
+        "三层主楼的连续玻璃幕墙",
+        "无厚重支柱的玻璃转角",
+        "后退承重柱及黄赭砖墩",
+        "独立窗框细分",
+        "五层仓库、生产附房和烟囱"
+      ],
+      "scope": [
+        "范围为主办公／生产楼与相邻体量；完整遗产地总平面、设备和厂房内部未按实测复原。",
+        "选取主楼及相邻生产体量；总平面、幕墙分格与尺寸为公开形态研究估计，不代表整个遗产地实测。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "主楼层数",
+          "value": "3",
+          "note": ""
+        },
+        {
+          "label": "仓储楼层数",
+          "value": "5",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "UNESCO / ICOMOS · 法古斯工厂",
+          "url": "https://whc.unesco.org/archive/advisory_body_evaluation/1368.pdf",
+          "evidence": "主楼三层连续幕墙独立于承重结构，黄赭砖与玻璃构成外观；厂区还包含五层仓库、锯木、干燥和加工建筑。"
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-b.json",
+      "publishedDimensions": [
+        {
+          "field": "mainStoreys",
+          "value": 3,
+          "sourceIndex": 0
+        },
+        {
+          "field": "storehouseStoreys",
+          "value": 5,
+          "sourceIndex": 0
+        }
+      ],
+      "estimatedDimensions": [
+        "主楼63×17×12.9米尺度",
+        "立面分格、砖柱和入口细节",
+        "附属建筑位置、尺寸及烟囱高度",
+        "室内工位与庭院铺装"
+      ],
+      "omissions": [
+        "完整遗产地十栋建筑与各时代扩建精确总图",
+        "完整生产机械和内部房间",
+        "构件节点与测绘级砖缝"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 595,
+      "triangles": 10224,
+      "bounds": {
+        "min": [
+          -52.5,
+          -42,
+          -0.4000000059604645
+        ],
+        "max": [
+          52.5,
+          68,
+          30
+        ],
+        "size": [
+          105,
+          110,
+          30.400000005960464
+        ]
+      },
+      "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 52.89,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1161459,
+            "sha256": "219680c4798096a6565c659a6ef2fc65c0bdd18abee3ab5489a1fe3c45807865"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 54745,
+            "sha256": "0368c43bdf676f70ab4896f396e3ce2fcd9b15901bca36f629b62e63ec776f84"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 48.438,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1185837,
+            "sha256": "2eba087e9586307c0291c0d89e505d641e02c74c05e4683fb9dfb514ce7378d1"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 57834,
+            "sha256": "e72fbd83c363edcad790633095dbad0b6b04ef08524cf0b063cc0bc8e8c75ba6"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "fagus-factory.blend",
+          "bytes": 251502,
+          "sha256": "dbf058a25c116eaadbacb179a231981a3bf1ff1432e82b572edbc91c342a31b6",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 80115,
+          "sha256": "78a12077c1360c79600cb5b02e55b600e64e32991ac2a02539ba014e00b185f6",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 54745,
+          "sha256": "0368c43bdf676f70ab4896f396e3ce2fcd9b15901bca36f629b62e63ec776f84",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1161459,
+          "sha256": "219680c4798096a6565c659a6ef2fc65c0bdd18abee3ab5489a1fe3c45807865",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 57834,
+          "sha256": "e72fbd83c363edcad790633095dbad0b6b04ef08524cf0b063cc0bc8e8c75ba6",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1185837,
+          "sha256": "2eba087e9586307c0291c0d89e505d641e02c74c05e4683fb9dfb514ce7378d1",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4544,
+          "sha256": "692add4bdb4e2ebabcb21191d9449a3dc87cfadeccec66fe404df7d5f65f7352",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12437,
+          "sha256": "37564fa68c7aa2c04c51aa146d85494bf3fa9d06f597ed2fd623d6c95b6a8fea",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "paimio-sanatorium",
+      "name": "帕伊米奥疗养院",
+      "englishName": "Paimio Sanatorium",
+      "region": "欧洲",
+      "location": "芬兰 · 帕伊米奥",
+      "architect": "Alvar Aalto、Aino Aalto",
+      "status": "verified-rendered",
+      "features": [
+        "七层病房翼楼",
+        "真实分段开窗",
+        "七层敞开日光阳台",
+        "屋顶日光露台与弧形雨盖",
+        "斜接公共翼楼",
+        "可见楼梯与服务烟囱"
+      ],
+      "scope": [
+        "复原早期病房翼、七层日光阳台、斜交公共翼及入口；后期改建、职工住宅和逐室家具未完整复原。",
+        "采用1933年开放阳台形态；后期封闭阳台和新增医疗楼不在本次范围。",
+        "翼楼角度、各房间尺度与服务翼长度由公开平面关系估算，未逐间测绘。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "日光阳台层数",
+          "value": "7",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "Alvar Aalto Foundation — Paimio Sanatorium",
+          "url": "https://www.alvaraalto.fi/en/architecture/paimio-sanatorium/",
+          "evidence": "The foundation describes the 1933 completion, distinct use-specific wings, original colour scheme, sun terraces, and later alterations. Its gallery provides the building plan, site plan, patient-wing plan and historical terrace photographs."
+        },
+        {
+          "title": "Paimio Sanatorium — Architectural Path 6",
+          "url": "https://paimiosanatorium.com/experiences/architectural-path-6/",
+          "evidence": "The operator identifies the seven-storey sun-deck wing, its single column row and massive rear wall."
+        },
+        {
+          "title": "Paimio Sanatorium conservation resource — Floor plan",
+          "url": "https://www.paimiosanatorium.fi/parantolan-arkkitehtuuri/toimintojen-erottaminen/pohjapiirros/",
+          "evidence": "The architectural account describes the non-rectilinear but controlled coordinate system, southern sun balconies and communal halls, and curved canopy of the top-floor terrace."
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-c.json",
+      "publishedDimensions": {
+        "sunBalconyLevels": 7
+      },
+      "estimatedDimensions": {
+        "wardLengthM": 92,
+        "wardDepthM": 12,
+        "storeyHeightM": 3.45,
+        "communalWingAngleDegrees": 34
+      },
+      "omissions": [
+        "No room-by-room measured reconstruction",
+        "Estimated window module, partitions, wing lengths and connection angle",
+        "Later enclosed balconies, surgical additions and staff housing are excluded",
+        "Furniture and services are not fully reconstructed"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 3493,
+      "triangles": 43860,
+      "bounds": {
+        "min": [
+          -79.25,
+          -17.5,
+          -0.07500000298023224
+        ],
+        "max": [
+          62.060001373291016,
+          43.25,
+          28
+        ],
+        "size": [
+          141.31000137329102,
+          60.75,
+          28.075000002980232
+        ]
+      },
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 53.544,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1259437,
+            "sha256": "3c7c0339eafa2a48bb223acb2e3b7bf60be061e4b3287ee5b95c31a05f90084c"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 88671,
+            "sha256": "2375459e7879898cdff48616ae953ecaf9a3d2212747cabbeb914636a73402e0"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 57.08,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1208241,
+            "sha256": "de23c60056ec28963f5db83d6c526eb8c974ceda7ffbee2e57b0b5d689978456"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 68698,
+            "sha256": "396f31cd0e73daba862d9d16884d5e0f05d7cf4f4aa4327d71b6fa48d8ffc192"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "paimio-sanatorium.blend",
+          "bytes": 514839,
+          "sha256": "4c691f5f33989cd9ded800616ceb46a01c8495318839b6be119ec97f5a11811c",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 348878,
+          "sha256": "1c67244be065fafe02c21102e35b62c8a1445f051b031f7daa88fe429930a8bf",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 88671,
+          "sha256": "2375459e7879898cdff48616ae953ecaf9a3d2212747cabbeb914636a73402e0",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1259437,
+          "sha256": "3c7c0339eafa2a48bb223acb2e3b7bf60be061e4b3287ee5b95c31a05f90084c",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 68698,
+          "sha256": "396f31cd0e73daba862d9d16884d5e0f05d7cf4f4aa4327d71b6fa48d8ffc192",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1208241,
+          "sha256": "de23c60056ec28963f5db83d6c526eb8c974ceda7ffbee2e57b0b5d689978456",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4519,
+          "sha256": "46a033ff68053aa31b216864b7dbdf0b291b7d1e159c579b42f5e498deefdbf4",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12328,
+          "sha256": "809784a89cd8fe20a76a1281af35c28f04404640cf4125e4311d3744dc3082bb",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "lotus-temple",
+      "name": "莲花寺（巴哈伊灵曦堂）",
+      "englishName": "Lotus Temple / Bahá’í House of Worship",
+      "region": "亚洲",
+      "location": "印度 · 新德里",
+      "architect": "Fariborz Sahba",
+      "status": "verified-rendered",
+      "features": [
+        "九重对称",
+        "27片独立外壳花瓣",
+        "18片独立内穹顶壳瓣",
+        "九入口与九水池",
+        "祈祷厅与长椅"
+      ],
+      "scope": [
+        "包括二十七片外部花瓣、十八片内壳、九个入口及九个水池；壳面控制点、配筋和完整室内设施未按原图复原。",
+        "叶片表面为依据公开形态重建的解析双曲面，未使用原结构放样数据。",
+        "UNESCO资料区分27片外瓣和18片内穹顶瓣；本模型分别保留。",
+        "场地桥、台阶和座椅位置是展示估算。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "外部花瓣片数",
+          "value": "27",
+          "note": ""
+        },
+        {
+          "label": "内部穹顶壳片数",
+          "value": "18",
+          "note": ""
+        },
+        {
+          "label": "入口数量",
+          "value": "9",
+          "note": ""
+        },
+        {
+          "label": "水池数量",
+          "value": "9",
+          "note": ""
+        },
+        {
+          "label": "公开描述高度（米）",
+          "value": ">34",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "Bahá’í World News Service — In the shadow of the lotus, peace and calm prevail",
+          "url": "https://news.bahai.org/story/611/in-shadow-lotus-peace-calm-prevail",
+          "evidence": "The operator describes the familiar 27 exterior petals, grouped into a nine-sided composition, and identifies Fariborz Sahba."
+        },
+        {
+          "title": "UNESCO Tentative List submission by India — Bahá’í House of Worship at New Delhi",
+          "url": "https://whc.unesco.org/en/tentativelists/5921/",
+          "evidence": "The state submission distinguishes three sets of nine exterior leaves from two sets of nine internal dome shells, giving 45 shells in total. It describes more than 34 m height, white marble cladding, nine entrances and nine pools. It is a tentative-list submission, not a World Heritage inscription."
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-c.json",
+      "publishedDimensions": {
+        "externalLeaves": 27,
+        "internalDomeShells": 18,
+        "entrances": 9,
+        "pools": 9,
+        "heightDescriptionM": ">34"
+      },
+      "estimatedDimensions": {
+        "innerLeafPeakM": 34.3,
+        "prayerHallRadiusM": 17.5,
+        "podiumRadiusM": 39.6,
+        "leafSurfaceDefinition": "Analytical double-curved reconstruction; original setting-out data unavailable"
+      },
+      "omissions": [
+        "Shell curvatures, thicknesses and marble panel joints are not original construction geometry",
+        "Ancillary office, library and museum buildings are excluded",
+        "Pool outlines, bridges and seating positions are estimates",
+        "No shell stress, daylight or environmental performance calculation"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 196,
+      "triangles": 85800,
+      "bounds": {
+        "min": [
+          -53.011348724365234,
+          -55.239200592041016,
+          -1.1649999618530273
+        ],
+        "max": [
+          56,
+          55.239200592041016,
+          34.29999923706055
+        ],
+        "size": [
+          109.01134872436523,
+          110.47840118408203,
+          35.464999198913574
+        ]
+      },
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 44.164,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1175529,
+            "sha256": "4ad6d51236c0d9eaeec1295eece87bc9f172939b3dd58d824787ff8767febc38"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 56227,
+            "sha256": "a56acb3d3c1d5d3d6b74b0f9c6cfc58746a0e294f7d41a3734522adf35126f08"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 48.824,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1169505,
+            "sha256": "e26854dab2856c4da5e722f1b6a94fe95132605e847cc96642c351a0c8f64846"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 54145,
+            "sha256": "447cb8073b98547712b083f65c5bf5143156facd480093b66825073980d389d4"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "lotus-temple.blend",
+          "bytes": 409710,
+          "sha256": "c1dff4cd19945d2803adc0ddf8d1c495ae6c114f977405d5bdb4f4859c71654b",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 1793643,
+          "sha256": "ad25ed58e3b8a2c2efdb622ce63718e3c6a2248905342a8232334c11c9ef40a9",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 56227,
+          "sha256": "a56acb3d3c1d5d3d6b74b0f9c6cfc58746a0e294f7d41a3734522adf35126f08",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1175529,
+          "sha256": "4ad6d51236c0d9eaeec1295eece87bc9f172939b3dd58d824787ff8767febc38",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 54145,
+          "sha256": "447cb8073b98547712b083f65c5bf5143156facd480093b66825073980d389d4",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1169505,
+          "sha256": "e26854dab2856c4da5e722f1b6a94fe95132605e847cc96642c351a0c8f64846",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4471,
+          "sha256": "6455c361e2600aeece24da0e5385e1018543a0970caebbbb8eae7fbdec60a92e",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12457,
+          "sha256": "0f1de0c6fdea7bcda82e98480a20736b62ec16cfc4169d555b2a6dac697f8a77",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "beijing-national-stadium",
+      "name": "国家体育场（鸟巢）",
+      "englishName": "Beijing National Stadium",
+      "region": "亚洲",
+      "location": "中国 · 北京",
+      "architect": "Herzog & de Meuron、中国建筑设计研究院、Arup 设计联合体",
+      "status": "verified-rendered",
+      "features": [
+        "333×296米椭圆轮廓",
+        "24组主桁架柱",
+        "三维交织箱形外架",
+        "中央开口屋盖",
+        "三层看台与环廊",
+        "比赛场地和跑道"
+      ],
+      "scope": [
+        "包括二十四组主桁架、交错杆件和三层看台；杆件截面、连接节点、膜材及全部看台座席未按施工图复原。",
+        "整体轴向在模型中旋转为Y向长轴；外架节点与梁截面是规则化研究重建，未复制原结构计算模型。",
+        "屋面最高杆件外缘约69米；起伏轮廓和局部拱度属于估计。",
+        "看台逐排形态和通道是展示几何，不复原座位总数。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "南北外包络（米）",
+          "value": "333",
+          "note": ""
+        },
+        {
+          "label": "东西外包络（米）",
+          "value": "296",
+          "note": ""
+        },
+        {
+          "label": "主体公开最大高度（米）",
+          "value": "69",
+          "note": ""
+        },
+        {
+          "label": "主桁架柱组数",
+          "value": "24",
+          "note": ""
+        },
+        {
+          "label": "看台层数",
+          "value": "3",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "Herzog & de Meuron — 226 National Stadium",
+          "url": "https://www.herzogdemeuron.com/projects/226-national-stadium/",
+          "evidence": "The architect describes the undulating bowl, integrated facade/roof lattice, translucent roof infill and 24 regularly distributed trussed columns."
+        },
+        {
+          "title": "Beijing Municipal Government — 国家体育场",
+          "url": "https://www.beijing.gov.cn/renwen/rwzyd/qxdw/shaozhcqychy/gjtyc/202309/t20230921_3263702.html",
+          "evidence": "The government overview gives north–south length 333 m, east–west width 296 m, maximum height 69 m and three main seating tiers."
+        },
+        {
+          "title": "Arup — Chinese National Stadium",
+          "url": "https://www.arup.com/en-us/projects/chinese-national-stadium/",
+          "evidence": "The engineer explains that the bowl was designed before the wrapping facade and that the apparently random lattice follows complex geometric rules."
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-c.json",
+      "publishedDimensions": {
+        "northSouthLengthM": 333,
+        "eastWestWidthM": 296,
+        "maximumHeightM": 69,
+        "mainTrussColumns": 24,
+        "seatingTiers": 3
+      },
+      "estimatedDimensions": {
+        "facadeMemberSectionM": [
+          0.78,
+          1.05
+        ],
+        "roofOpeningRadiiM": [
+          86,
+          117
+        ],
+        "modelSeatingRows": 46,
+        "roofSecondaryArchRiseM": 3
+      },
+      "omissions": [
+        "Lattice member endpoints and sizes are rule-based approximations, not the original engineered node schedule",
+        "Roof profile and local arch rise are estimated; the highest modeled main member outer edge approaches the69m published anchor.",
+        "Seating geometry does not reproduce the exact seat count",
+        "Suites, underground levels, original joints and all service rooms are excluded"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 4523,
+      "triangles": 118476,
+      "bounds": {
+        "min": [
+          -179,
+          -196,
+          -2.4000000953674316
+        ],
+        "max": [
+          179,
+          196,
+          68.98514556884766
+        ],
+        "size": [
+          358,
+          392,
+          71.38514566421509
+        ]
+      },
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 60.098,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1415493,
+            "sha256": "ab113799d5b5cc06fd6b1bf02a8e426022562fef8135fce513f2865a845ce256"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 124708,
+            "sha256": "f90ecd97d4de9bf80348a571aadd073aadd154cb08d78d6898479b470b8d9901"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 66.928,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1355921,
+            "sha256": "81253f75787a0c96fb13eb05679629c881d75be6dd9301ce8f5e31861abcb9c3"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 103743,
+            "sha256": "3498b70fb320ae1302d7dd1a6ff7dc0396886fed4dbd89b2bb5c5d0641635cd7"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "beijing-national-stadium.blend",
+          "bytes": 902860,
+          "sha256": "b830565b4b5eb3dc77a985f31e04bd606ab6eba5e29cb3c9b0f4227993a6ec1a",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 1944555,
+          "sha256": "0cfccffa061e2f9ddcf75a0608b93684ade7c4968fa642f30fb6fecc71a51d95",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 124708,
+          "sha256": "f90ecd97d4de9bf80348a571aadd073aadd154cb08d78d6898479b470b8d9901",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1415493,
+          "sha256": "ab113799d5b5cc06fd6b1bf02a8e426022562fef8135fce513f2865a845ce256",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 103743,
+          "sha256": "3498b70fb320ae1302d7dd1a6ff7dc0396886fed4dbd89b2bb5c5d0641635cd7",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1355921,
+          "sha256": "81253f75787a0c96fb13eb05679629c881d75be6dd9301ce8f5e31861abcb9c3",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4468,
+          "sha256": "5780296d66fccd2175193b5353cfaa4caa04ae09d7959a16edbaa07dee40249f",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12667,
+          "sha256": "fd69e9df4ffd0ce7ac22e29ffa1c194c85a11ad256bec301fe9110358cd3f9d5",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "kew-palm-house",
+      "name": "邱园棕榈温室",
+      "englishName": "Palm House, Kew",
+      "region": "欧洲",
+      "location": "英国 · 伦敦邱园",
+      "architect": "Decimus Burton（建筑设计）、Richard Turner（铁构工程与建造）",
+      "status": "verified-rendered",
+      "features": [
+        "抬高中央玻璃大厅",
+        "低矮两翼和弧形端部",
+        "独立白色铁肋与玻璃分格",
+        "9米高廊道",
+        "两处真实螺旋楼梯",
+        "温室植物与前池"
+      ],
+      "scope": [
+        "包括铁骨玻璃中央厅、两翼、步道、螺旋楼梯和选择性植物；完整植物藏品和结构节点未复原。",
+        "Kew现行网页称屋顶19米，UNESCO提名资料约20米；模型采用19米。",
+        "铁肋间距、玻璃分格及植物种类布置为估算，没有复刻所有现状构件或植物。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "名义长度（米）",
+          "value": "108",
+          "note": ""
+        },
+        {
+          "label": "最大宽度（米）",
+          "value": "30",
+          "note": ""
+        },
+        {
+          "label": "Kew 现列屋顶高度（米）",
+          "value": "19",
+          "note": ""
+        },
+        {
+          "label": "申遗资料约高（米）",
+          "value": "20",
+          "note": ""
+        },
+        {
+          "label": "高处步道标高（米）",
+          "value": "9",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "Royal Botanic Gardens, Kew — Palm House",
+          "url": "https://www.kew.org/kew-gardens/whats-in-the-gardens/palm-house",
+          "evidence": "Kew describes the 1844–1848 iron-and-glass building, its shipbuilding-derived form, 19 m roof, upper walkway and winding staircase."
+        },
+        {
+          "title": "UNESCO nomination dossier — Royal Botanic Gardens, Kew, Palm House section",
+          "url": "https://whc.unesco.org/uploads/nominations/1084.pdf",
+          "evidence": "The indexed nomination text records a 108 m length, maximum width 30 m and approximately 20 m height. Direct PDF retrieval was unavailable during this session; these anchors were read from the indexed primary-source excerpt."
+        },
+        {
+          "title": "Kew Living Collections Strategy 2019 — Palm House",
+          "url": "https://www.kew.org/sites/default/files/2019-07/Living%20Collections%20Strategy%202019.pdf",
+          "evidence": "The indexed Kew strategy describes the central atrium, attached wings and 9 m walkway reached by two spiral staircases."
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-c.json",
+      "publishedDimensions": {
+        "nominalLengthM": 108,
+        "maximumWidthM": 30,
+        "roofHeightCurrentKewPageM": 19,
+        "roofHeightNominationApproxM": 20,
+        "upperWalkwayM": 9
+      },
+      "estimatedDimensions": {
+        "centralNaveLengthM": 36,
+        "sideWingStraightLengthM": 28,
+        "roundedEndRadiusM": 8,
+        "glassAndIronModules": "Estimated from overall form"
+      },
+      "omissions": [
+        "Not every original iron junction, glass pane or historic alteration is reconstructed",
+        "Plant species, location and quantity are illustrative",
+        "Pond dimensions and parterre layout are approximate",
+        "No botanical collection inventory or conservation survey"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 803,
+      "triangles": 50176,
+      "bounds": {
+        "min": [
+          -55,
+          -56,
+          -0.5
+        ],
+        "max": [
+          55,
+          16,
+          19.064952850341797
+        ],
+        "size": [
+          110,
+          72,
+          19.564952850341797
+        ]
+      },
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 50.139,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1227309,
+            "sha256": "1537fa98033cc4bc0c0415ccc82ce65a5bdba6989c4c31fc872f276f0fce8589"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 73782,
+            "sha256": "d30122e438e1f2ffc5e5f4b836b4ef2d55cec71128315012d4dac1dcfafce18d"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 63.325,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1248482,
+            "sha256": "f9c8960d776e9ae938a37451ca5fc881fd746c643372c55fd8617c280743d4a3"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 74598,
+            "sha256": "2396bf955d689acfb03f1c22c5e696aa64bb2561ebcb4feea65f73e0bc2c9022"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "kew-palm-house.blend",
+          "bytes": 350257,
+          "sha256": "c122134940bb000e3cde1b5cf3329567ed6db2a20a3ffbf3231bfa275d98defc",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 738151,
+          "sha256": "f035a778d765db6aa04129b26c7a9dd7536f2f58490a9f0a5c70f2365f89b5f0",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 73782,
+          "sha256": "d30122e438e1f2ffc5e5f4b836b4ef2d55cec71128315012d4dac1dcfafce18d",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1227309,
+          "sha256": "1537fa98033cc4bc0c0415ccc82ce65a5bdba6989c4c31fc872f276f0fce8589",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 74598,
+          "sha256": "2396bf955d689acfb03f1c22c5e696aa64bb2561ebcb4feea65f73e0bc2c9022",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1248482,
+          "sha256": "f9c8960d776e9ae938a37451ca5fc881fd746c643372c55fd8617c280743d4a3",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4297,
+          "sha256": "f76a763f4eecfc2d78454338f806a0f5c8c1fde64382d36a747f30da73a7a8ce",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 11846,
+          "sha256": "2f29dfa85ea343a3013c2a2eb8009a517ec5215410dc7c29a9f5cdfee1878d26",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "markthal-rotterdam",
+      "name": "鹿特丹拱廊市场",
+      "englishName": "Markthal Rotterdam",
+      "region": "欧洲",
+      "location": "荷兰 · 鹿特丹",
+      "architect": "MVRDV（Winy Maas、Jacob van Rijs、Nathalie de Vries）",
+      "status": "verified-rendered",
+      "features": [
+        "120×70×40米拱形住宅体",
+        "可穿越的中央市场空间",
+        "独立住宅楼板与玻璃开口",
+        "两端透明拉索玻璃幕墙",
+        "96个市场摊位",
+        "原创建筑色板内衬"
+      ],
+      "scope": [
+        "包括可穿行市场大厅、住宅拱壳、楼层、玻璃端墙和九十六个摊位；墙面采用原创色板，未复制原作壁画或逐套住宅。",
+        "内部彩色面板为原创抽象替代，不复制 Cornucopia 壁画。",
+        "拱线、住宅分隔及玻璃分格是公开外形的规则化估算；没有复原228套实际套型或地下停车层。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "大致长度（米）",
+          "value": "120",
+          "note": ""
+        },
+        {
+          "label": "大致宽度（米）",
+          "value": "70",
+          "note": ""
+        },
+        {
+          "label": "拱顶高度（米）",
+          "value": "40",
+          "note": ""
+        },
+        {
+          "label": "摊位及商铺数量",
+          "value": "96",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "MVRDV — Markthal Rotterdam opens today",
+          "url": "https://www.mvrdv.com/news/248/markthal-rotterdam-opens-today",
+          "evidence": "The architect's indexed project text gives an approximately 120 m by 70 m footprint and 40 m arch, grey stone exterior, and transparent cable-net end facades. Direct page opening returned a minimal script shell; facts were read from the indexed official text."
+        },
+        {
+          "title": "MVRDV — Markthal project",
+          "url": "https://www.mvrdv.com/projects/115/markthal",
+          "evidence": "The architect describes 228 apartments, 96 market stalls/shop units, a vaulted interior mural and the transparent cable-net closure. The model does not reproduce the mural artwork."
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-c.json",
+      "publishedDimensions": {
+        "approximateLengthM": 120,
+        "approximateWidthM": 70,
+        "archHeightM": 40,
+        "marketStallsAndShopUnits": 96
+      },
+      "estimatedDimensions": {
+        "innerArchWidthM": 48,
+        "innerArchHeightM": 29,
+        "apartmentFloorModuleM": 3.55,
+        "modeledApartmentFloorPlateLevels": 10
+      },
+      "omissions": [
+        "No reproduction of Arno Coenen and Iris Roskam's Cornucopia artwork; original abstract colours substitute for it",
+        "Does not reconstruct all 228 apartment plans",
+        "Basement parking, structural details, exact facade module and original tenant fit-outs excluded"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 2362,
+      "triangles": 14522,
+      "bounds": {
+        "min": [
+          -35,
+          -60.1150016784668,
+          -0.4000000059604645
+        ],
+        "max": [
+          35,
+          60.1150016784668,
+          40
+        ],
+        "size": [
+          70,
+          120.2300033569336,
+          40.400000005960464
+        ]
+      },
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 63.469,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1334623,
+            "sha256": "1f22d9b855a7f5988eb59812db5d870e8cac67067e20f056e6471c70e7911ca8"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 102211,
+            "sha256": "70e45926ec5873027947cd8082045b59cd96dcb83b9348a45e54ed628370f701"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 63.292,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1224028,
+            "sha256": "e8ab601215156edc23cf00dc1cf10cc39bf5fc7be0a781b1937b74882f22461d"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 78990,
+            "sha256": "d7d586028178e932cb170e8f1706faf4a7d2c5dcf9a229f1e0336abd17c88748"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "markthal-rotterdam.blend",
+          "bytes": 583879,
+          "sha256": "a2a07921cfbb9a204b95bc7a862de7a00dcde50ea2c52c36ad307aa16116bac0",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 119578,
+          "sha256": "5b5f623ccf319ec416cd0ad969d8d8aa24ecb5863a1d49442d28505c5648f374",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 102211,
+          "sha256": "70e45926ec5873027947cd8082045b59cd96dcb83b9348a45e54ed628370f701",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1334623,
+          "sha256": "1f22d9b855a7f5988eb59812db5d870e8cac67067e20f056e6471c70e7911ca8",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 78990,
+          "sha256": "d7d586028178e932cb170e8f1706faf4a7d2c5dcf9a229f1e0336abd17c88748",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1224028,
+          "sha256": "e8ab601215156edc23cf00dc1cf10cc39bf5fc7be0a781b1937b74882f22461d",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4447,
+          "sha256": "21bbefdb0a35fc303f42d6049cec4bad05505e1d40b2e54302a0fc5b818bbfb8",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12106,
+          "sha256": "a0cca0d63c317fe17e33b19ab28374b6f45812912c8394f6fbed9c2d7ba00714",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "burj-khalifa",
+      "name": "哈利法塔",
+      "englishName": "Burj Khalifa",
+      "region": "亚洲",
+      "location": "阿联酋 · 迪拜",
+      "architect": "SOM；Adrian Smith 为设计合伙人",
+      "status": "verified-rendered",
+      "features": [
+        "Y形三翼平面",
+        "逐级缩减的螺旋退台",
+        "160张可编辑楼板",
+        "玻璃表皮与竖向翼片",
+        "中央核心筒",
+        "828米尖顶"
+      ],
+      "scope": [
+        "包括三翼平面、逐翼退台、一百六十张楼板、幕墙与塔尖；一百六十／一百六十二层是不同资料口径，内部房间、设备及结构设计未复原。",
+        "828米高度和Y形退台原则来自SOM；每级轮廓、层位及幕墙模数为研究估算。",
+        "采用SOM项目事实栏160层计数建立160张楼板；该页正文另有162层表述，具体层位与统计口径未复原。",
+        "未复原酒店、住宅和办公内部装修、完整裙房及地下层。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "建筑总高度（米）",
+          "value": "828",
+          "note": ""
+        },
+        {
+          "label": "平面翼数",
+          "value": "3",
+          "note": ""
+        },
+        {
+          "label": "不同资料的层数口径",
+          "value": "160 / 162",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "SOM — Burj Khalifa",
+          "url": "https://www.som.com/projects/burj-khalifa/",
+          "evidence": "SOM gives architectural height 828 m and describes the Y-shaped plan, central buttressed core, upward-spiralling setbacks, glass cladding and sculpted pinnacle. The facts panel lists 160 stories while body text describes a 162-story tower; this model does not resolve that counting convention."
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-c.json",
+      "publishedDimensions": {
+        "architecturalHeightM": 828,
+        "planArms": 3,
+        "sourceStoryCountConventions": [
+          160,
+          162
+        ]
+      },
+      "estimatedDimensions": {
+        "modeledSetbackTiers": 25,
+        "tierHeightM": 26,
+        "modeledFloorPlates": 160,
+        "facadeOutline": "Analytical Y-plan formed by three rounded-ended wings; one wing retreats at each successive tier, with estimated blue-silver reflective glazing"
+      },
+      "omissions": [
+        "The model follows the 160-story count in the SOM fact panel; its 160 slab levels are estimated and do not resolve the 162-story convention appearing in the same page body.",
+        "Exact setback levels, curtain-wall modules and core walls are not reconstructed",
+        "Hotel, residential and office partitions are not modeled room by room",
+        "Complete podium, underground levels and surrounding downtown development excluded"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 1224,
+      "triangles": 401118,
+      "bounds": {
+        "min": [
+          -94.2286148071289,
+          -133,
+          -4
+        ],
+        "max": [
+          190,
+          114.43163299560547,
+          828
+        ],
+        "size": [
+          284.2286148071289,
+          247.43163299560547,
+          832
+        ]
+      },
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 41.627,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1067674,
+            "sha256": "adb1794bcb03a1fa8ca35e5ee139d647b34d87df826cf6f9f06f9f91bdda6df1"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 33763,
+            "sha256": "8d2a1fbcb8009fe4896dd70471a24725b751b3bb55f8293bd41ca56337b383a6"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 40.316,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1066156,
+            "sha256": "6709f88f07b583c57ee1c2ac54537dd82f37d19a5f65e155d49a7812ce3b052f"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 34083,
+            "sha256": "ef10ee4d505b89c183c794de652b8ec14e23d1d661763ec19c68baa1f22fc620"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "burj-khalifa.blend",
+          "bytes": 516170,
+          "sha256": "4f55559f4a33b959b92d857c214560403e2896347580046569684c7859ce8360",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 5486679,
+          "sha256": "f102d2a8672eba78f5ea0743ca3ed62f98049b6910add1dfab7eeba2d3286beb",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 33763,
+          "sha256": "8d2a1fbcb8009fe4896dd70471a24725b751b3bb55f8293bd41ca56337b383a6",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1067674,
+          "sha256": "adb1794bcb03a1fa8ca35e5ee139d647b34d87df826cf6f9f06f9f91bdda6df1",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 34083,
+          "sha256": "ef10ee4d505b89c183c794de652b8ec14e23d1d661763ec19c68baa1f22fc620",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1066156,
+          "sha256": "6709f88f07b583c57ee1c2ac54537dd82f37d19a5f65e155d49a7812ce3b052f",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4434,
+          "sha256": "4c7d41718b62052d289126e5853ad4e6de04a693f4c12f76dd9b8aad05145a11",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 14273,
+          "sha256": "d03cc22cb532a97bca802c1343014cfe63c2d25af03781c288248a57c8a847f2",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "pantheon-rome",
+      "name": "罗马万神殿",
+      "englishName": "Pantheon / Basilica of Santa Maria ad Martyres",
+      "region": "欧洲",
+      "location": "意大利 · 罗马",
+      "architect": "所引官方资料未具名；现存主体属哈德良时期重建",
+      "status": "verified-rendered",
+      "features": [
+        "43.30米内径中空圆厅",
+        "真实开放天窗",
+        "140块凹入穹顶藻井",
+        "16根门廊柱",
+        "三角山花和开启铜门",
+        "室内柱式与石材地面"
+      ],
+      "scope": [
+        "包括圆厅、开放天窗、穹顶凹格、十六根前廊柱和入口；七个礼拜堂未全部掏空，全部雕塑、地面图案及历史构造未复原。",
+        "穹顶外厚度、柱头叶饰、檐部及材料纹理为研究估算。",
+        "未精确重建七座壁龛与历代祭坛、雕塑、题铭；室内柱式仅表达空间层次。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [
+        {
+          "label": "室内直径（米）",
+          "value": "43.3",
+          "note": ""
+        },
+        {
+          "label": "室内理论高度（米）",
+          "value": "43.3",
+          "note": ""
+        },
+        {
+          "label": "天窗约直径（米）",
+          "value": "9",
+          "note": ""
+        },
+        {
+          "label": "前廊柱数",
+          "value": "16",
+          "note": ""
+        },
+        {
+          "label": "铜门高度（米）",
+          "value": "7.53",
+          "note": ""
+        },
+        {
+          "label": "铜门约宽（米）",
+          "value": "4.9",
+          "note": ""
+        }
+      ],
+      "sources": [
+        {
+          "title": "Italian Ministry of Culture — Pantheon, historical account",
+          "url": "https://direzionemuseiroma.cultura.gov.it/pantheon/cenni-storici/",
+          "evidence": "The operator gives 43.30 m interior diameter and equal interior height, an approximately 9 m oculus, 16 Corinthian portico columns and a bronze doorway 7.53 m high by about 4.90 m wide. It describes seven chapels and eight aedicules."
+        },
+        {
+          "title": "Italian Ministry of Culture — Pantheon",
+          "url": "https://direzionemuseiroma.cultura.gov.it/en/pantheon/",
+          "evidence": "The operator describes the thick cylindrical rotunda supporting the concrete dome and confirms the 43.30 m dimension."
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-c.json",
+      "publishedDimensions": {
+        "interiorDiameterM": 43.3,
+        "interiorTheoreticalHeightM": 43.3,
+        "oculusApproximateDiameterM": 9,
+        "porticoColumns": 16,
+        "bronzeDoorHeightM": 7.53,
+        "bronzeDoorApproximateWidthM": 4.9
+      },
+      "estimatedDimensions": {
+        "outerDrumRadiusM": 27.9,
+        "porticoEnvelopeM": [
+          34.5,
+          25
+        ],
+        "cofferRecessM": 0.7,
+        "modeledCofferPattern": "5 rings × 28 panels"
+      },
+      "omissions": [
+        "Seven original chapels are not fully excavated into the drum geometry",
+        "Later altars, sculpture, inscriptions and precise historic material patterns excluded",
+        "Coffer depth, dome external thickness profile, capitals and entablature are estimates",
+        "No structural analysis or archaeological accuracy claim"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 469,
+      "triangles": 45320,
+      "bounds": {
+        "min": [
+          -28.200000762939453,
+          -48,
+          -0.30000001192092896
+        ],
+        "max": [
+          28.200000762939453,
+          28.200000762939453,
+          44.19072723388672
+        ],
+        "size": [
+          56.400001525878906,
+          76.20000076293945,
+          44.49072724580765
+        ]
+      },
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 55.466,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1222940,
+            "sha256": "57e34d97a186a68fc32ddfaee3bb6a1dfd9ec9983903a6abf6eb2c972993dfa9"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 61639,
+            "sha256": "ddbad369936f0353f93ac54a61fa5f7e3bf7aa0f93c414beca925cb23d5cc91f"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 54.683,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1184143,
+            "sha256": "736f307763feec08dd4a06284e60ec189d9d9d71d31d849f35f558c13ceea4e0"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 53197,
+            "sha256": "748167686a0dcb1625a0ee0ddc0a2e69826a1a05749b028c6dbc868c86091a27"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "pantheon-rome.blend",
+          "bytes": 457847,
+          "sha256": "40f1e2e4480115f000c725b0487a7aacee08250442bd78c52498b17aed52e7b2",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 575099,
+          "sha256": "a35c6b3eb85ce7d3ab05a5b6279a3c096217a3d602ffcc19e6aed42461fa0f8d",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 61639,
+          "sha256": "ddbad369936f0353f93ac54a61fa5f7e3bf7aa0f93c414beca925cb23d5cc91f",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1222940,
+          "sha256": "57e34d97a186a68fc32ddfaee3bb6a1dfd9ec9983903a6abf6eb2c972993dfa9",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 53197,
+          "sha256": "748167686a0dcb1625a0ee0ddc0a2e69826a1a05749b028c6dbc868c86091a27",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1184143,
+          "sha256": "736f307763feec08dd4a06284e60ec189d9d9d71d31d849f35f558c13ceea4e0",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4659,
+          "sha256": "fa1f4ac8426f78bd0256fc18c811afc56f9f8cf4d8b034e894fc25ee4b7d3d99",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 13124,
+          "sha256": "096d7dab7b151075995702283e47fcee916d5b32e01cfac23069b4585630248c",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    },
+    {
+      "id": "new-gourna",
+      "name": "新古尔纳村",
+      "englishName": "New Gourna Village",
+      "region": "非洲",
+      "location": "埃及 · 卢克索尼罗河西岸",
+      "architect": "Hassan Fathy",
+      "status": "verified-rendered",
+      "features": [
+        "清真寺开放院落与拱顶祈祷厅",
+        "八角宣礼塔",
+        "Khan真实天井与桶拱房间",
+        "露天剧场阶梯看台",
+        "土色墙体和公共前场"
+      ],
+      "scope": [
+        "仅复原新古尔纳清真寺、汗馆与剧场这一公共建筑组群；不是整个村落。三者相对位置、尺寸和部分空间依据公开形态估计。",
+        "范围严格限于有文献支持的清真寺、Khan和剧场，未将三栋组群称为整个新古尔纳村复原。",
+        "各建筑尺寸、相对位置、房间数和构件厚度为公开资料基础上的展示估计；不是测绘总平面。",
+        "土拱形态与结构细节尚未对照完整档案逐构件复核。",
+        "公开参数列于下表；其余几何比例、分格和细部采用明确的研究估计。模型不代表原建筑的完整竣工 BIM 或工程签审成果。"
+      ],
+      "dimensionRows": [],
+      "sources": [
+        {
+          "title": "UNESCO World Heritage Centre — Safeguarding project of Hassan Fathy’s New Gourna Village",
+          "url": "https://whc.unesco.org/en/activities/637/",
+          "evidence": "UNESCO records Hassan Fathy's 1946–1952 project, local earthen construction and climatic ideas, and the safeguarding needs of the surviving public buildings."
+        },
+        {
+          "title": "UNESCO — Safeguarding Hassan Fathy's architectural legacy in New Gourna",
+          "url": "https://www.unesco.org/en/articles/safeguarding-hassan-fathys-architectural-legacy-new-gourna",
+          "evidence": "UNESCO identifies the Khan, Mosque and Theatre as the three public-building sites in the restoration project."
+        },
+        {
+          "title": "TU Delft DASH — New Gourna Village research plan",
+          "url": "https://platform-affordable-dwelling.bk.tudelft.nl/files/DASH_Global_Housing_Affordable_Dwellings_for_Growing_Cities_New_Gourna_Village.pdf",
+          "evidence": "The indexed university research drawing names the mosque, theatre and khan within Fathy's urban plan. Direct PDF retrieval was unavailable. No exact distances or building footprints were extracted from it."
+        }
+      ],
+      "sourceRecord": "docs/world-case-sources-c.json",
+      "publishedDimensions": {},
+      "estimatedDimensions": {
+        "mosqueEnvelopeM": [
+          30,
+          28
+        ],
+        "khanEnvelopeM": [
+          34,
+          31
+        ],
+        "theatreSeatingRows": 9,
+        "sitePlacement": "Estimated display arrangement, not the surveyed village plan"
+      },
+      "omissions": [
+        "The remaining village, houses, market complex and all later alterations are excluded",
+        "Dimensions, relative placement, vault profiles and room counts are estimated",
+        "No surveyed master-plan coordinates or archival construction measurements were available",
+        "This three-building interpretive ensemble must not be labelled a complete New Gourna reconstruction"
+      ],
+      "blenderVersion": "4.3.2",
+      "meshObjects": 221,
+      "triangles": 23970,
+      "bounds": {
+        "min": [
+          -61.22861862182617,
+          -55.43163299560547,
+          -0.1550000011920929
+        ],
+        "max": [
+          52.5,
+          41.43163299560547,
+          18.80000114440918
+        ],
+        "size": [
+          113.72861862182617,
+          96.86326599121094,
+          18.955001145601273
+        ]
+      },
+      "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+      "renders": [
+        {
+          "view": "exterior",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 54.027,
+          "png": {
+            "filename": "exterior.png",
+            "bytes": 1180234,
+            "sha256": "5d133e05bc2dd2a50b3cff07e81e91647f3b48e54cb3b11006a698d5bbb5755d"
+          },
+          "jpeg": {
+            "filename": "exterior.jpg",
+            "bytes": 56152,
+            "sha256": "b04e86a606c863f92da13f6cf5f75f44d1308c8a4bc339ad20b3e9d673f9c19b"
+          }
+        },
+        {
+          "view": "opposite",
+          "width": 1280,
+          "height": 896,
+          "samples": 64,
+          "seconds": 48.051,
+          "png": {
+            "filename": "opposite.png",
+            "bytes": 1182734,
+            "sha256": "8d7606d19da5c9bceba6269f715376adf0de06f65427efdb12f3af17b4aca716"
+          },
+          "jpeg": {
+            "filename": "opposite.jpg",
+            "bytes": 55669,
+            "sha256": "9fa122a3076138260b526ddbdd5f70080059fa92dd9f73571f8dc1ec3f915ea4"
+          }
+        }
+      ],
+      "files": {
+        "blend": {
+          "filename": "new-gourna.blend",
+          "bytes": 302680,
+          "sha256": "d0d9eb3a6d5810d019612ede00415396c59f638abfbcce56395c538e60b11594",
+          "mime": "application/octet-stream"
+        },
+        "mesh": {
+          "filename": "model.mesh.gz",
+          "bytes": 275237,
+          "sha256": "8798a8be01dcc55231b96ebce8774a524ed6852644d3edeacca7be10ad5319e0",
+          "mime": "application/gzip"
+        },
+        "exterior": {
+          "filename": "exterior.jpg",
+          "bytes": 56152,
+          "sha256": "b04e86a606c863f92da13f6cf5f75f44d1308c8a4bc339ad20b3e9d673f9c19b",
+          "mime": "image/jpeg"
+        },
+        "exteriorPng": {
+          "filename": "exterior.png",
+          "bytes": 1180234,
+          "sha256": "5d133e05bc2dd2a50b3cff07e81e91647f3b48e54cb3b11006a698d5bbb5755d",
+          "mime": "image/png"
+        },
+        "opposite": {
+          "filename": "opposite.jpg",
+          "bytes": 55669,
+          "sha256": "9fa122a3076138260b526ddbdd5f70080059fa92dd9f73571f8dc1ec3f915ea4",
+          "mime": "image/jpeg"
+        },
+        "oppositePng": {
+          "filename": "opposite.png",
+          "bytes": 1182734,
+          "sha256": "8d7606d19da5c9bceba6269f715376adf0de06f65427efdb12f3af17b4aca716",
+          "mime": "image/png"
+        },
+        "manifest": {
+          "filename": "manifest.json",
+          "bytes": 4779,
+          "sha256": "7e07dda12e9ff6775e0a0734f2a1b058a53ff33320ab07f1cd293c34776d5b14",
+          "mime": "application/json"
+        },
+        "validation": {
+          "filename": "validation.json",
+          "bytes": 12772,
+          "sha256": "bcf4053b47b194ab323e6a861f6dd3cb7e5682f1e1773765c1ba4f81fe6dbcb6",
+          "mime": "application/json"
+        }
+      },
+      "engineeringApproved": false,
+      "asBuilt": false
+    }
+  ],
+  "engineeringApproved": false
+}
