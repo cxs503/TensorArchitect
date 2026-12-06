@@ -54,6 +54,59 @@ test('design elevation aperture positions and dimensions derive from the actual 
   assert.match(svg,/不模拟光影/);assert.match(svg,/真实窗洞口/);assert.match(svg,/#e4d8c2/);
 });
 
+test('exported finish lines retain the preview rhythm and frame colour at different facade sizes',()=>{
+  const attrs=element=>Object.fromEntries([...element.matchAll(/([\w-]+)="([^"]*)"/g)].map(match=>[match[1],match[2]]));
+  for(const factor of [1,10])for(const pattern of ['none','horizontal','vertical','grid']){
+    const s=clone(scene);s.facade.width*=factor;s.facade.height*=factor;
+    const appearance={...clone(DEFAULT_APPEARANCE),pattern,frame:'#123456',accent:'#ab4512'},before=clone(s);
+    const svg=exportDesignSVG(s,appearance),wall=svg.split('<g data-window-id=')[0];
+    const lines=[...wall.matchAll(/<line\b[^>]*\/>/g)].map(match=>attrs(match[0]));
+    const horizontal=lines.filter(line=>line.y1===line.y2),vertical=lines.filter(line=>line.x1===line.x2);
+    const scale=Math.min(920/s.facade.width,460/s.facade.height),left=(1100-s.facade.width*scale)/2;
+    assert.equal(lines.length,horizontal.length+vertical.length);
+    assert.equal(horizontal.length>0,['horizontal','grid'].includes(pattern));
+    assert.equal(vertical.length>0,['vertical','grid'].includes(pattern));
+    horizontal.forEach((line,i)=>{
+      assert.ok(Math.abs((580-Number(line.y1))/scale-(i+1)*.55)<.0001);
+      assert.ok(Math.abs(Number(line.x1)-left)<.0001);
+      assert.ok(Math.abs(Number(line.x2)-(left+s.facade.width*scale))<.0001);
+    });
+    vertical.forEach((line,i)=>{
+      assert.ok(Math.abs((Number(line.x1)-left)/scale-(i+1)*.6)<.0001);
+      assert.equal(Number(line.y1),580);
+      assert.ok(Math.abs(Number(line.y2)-(580-s.facade.height*scale))<.0001);
+    });
+    for(const line of lines){assert.equal(line.stroke,appearance.frame);assert.equal(Number(line.opacity),.13);}
+    assert.deepEqual(s,before);
+  }
+});
+
+test('exported accent windows use the preview accent for frames and every existing shade edge',()=>{
+  const s=clone(scene);for(const w of s.windows.slice(0,2)){w.leftFin=.3;w.rightFin=.9;}
+  s.windows.at(-1).overhang=0;
+  const before=clone(s),physicalKey=sceneKey(s),appearance={...clone(DEFAULT_APPEARANCE),pattern:'none',frame:'#123456',shade:'#345678',accent:'#ab4512',accentWindowIds:['W01']};
+  const svg=exportDesignSVG(s,appearance),scale=Math.min(920/s.facade.width,460/s.facade.height),left=(1100-s.facade.width*scale)/2;
+  const attrs=element=>Object.fromEntries([...element.matchAll(/([\w-]+)="([^"]*)"/g)].map(match=>[match[1],match[2]]));
+  const groups=[...svg.matchAll(/<g data-window-id="([^"]+)">([\s\S]*?)<\/g>/g)];
+  assert.equal(groups.length,s.windows.length);
+  for(const [,id,body] of groups){
+    const w=s.windows.find(window=>window.id===id),accented=id==='W01',frame=attrs(body.match(/<rect\b[^>]*\/>/)[0]);
+    assert.equal(frame.stroke,accented?appearance.accent:appearance.frame);
+    const edges=[...body.matchAll(/<line\b[^>]*\/>/g)].map(match=>attrs(match[0]));
+    const expected=[];
+    if(w.overhang>0)expected.push([w.u,w.v+w.height,w.u+w.width,w.v+w.height]);
+    if(w.leftFin>0)expected.push([w.u,w.v,w.u,w.v+w.height]);
+    if(w.rightFin>0)expected.push([w.u+w.width,w.v,w.u+w.width,w.v+w.height]);
+    assert.equal(edges.length,expected.length);
+    edges.forEach((edge,i)=>{
+      assert.equal(edge.stroke,accented?appearance.accent:appearance.shade);
+      const [u0,v0,u1,v1]=expected[i];
+      for(const [actual,value] of [[edge.x1,left+u0*scale],[edge.y1,580-v0*scale],[edge.x2,left+u1*scale],[edge.y2,580-v1*scale]])assert.ok(Math.abs(Number(actual)-value)<.0001);
+    });
+  }
+  assert.deepEqual(s,before);assert.equal(sceneKey(s),physicalKey);
+});
+
 test('design files retain real geometry and escape untrusted narrative without claiming a model run',()=>{
   const p=designed();p.name='<img src=x>';p.current.name='A < B & "C"';p.currentDesign.intent='<script>alert(1)</script>';
   p.currentDesign.appearance.materialIntent=['</li><iframe src=x>'];

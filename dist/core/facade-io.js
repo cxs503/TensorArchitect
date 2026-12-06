@@ -315,17 +315,16 @@ export function exportDesignSVG(input,appearanceInput){
     text(44,43,scene.name+' · 设计立面',23),
     text(44,70,fixed(f.width)+' × '+fixed(f.height)+' m · '+f.id+' · 方位 '+fixed(f.azimuth)+'° · 洞口面积比 '+fixed(metrics.openingRatio*100,2)+'%'),
     '<rect x="'+fixed(x(0))+'" y="'+fixed(y(f.height))+'" width="'+fixed(f.width*scale)+'" height="'+fixed(f.height*scale)+'" fill="'+appearance.wall+'" stroke="'+appearance.frame+'" stroke-width="1.5"/>'];
-  // Graphic finish joints are drawn behind apertures, without modifying the common solver mesh.
-  const spacing=Math.max(.3,Math.max(f.width,f.height)/60);
-  if(['horizontal','grid'].includes(appearance.pattern))for(let v=spacing;v<f.height-1e-9;v+=spacing)parts.push(line(0,v,f.width,v,appearance.accent,.75,.32));
-  if(['vertical','grid'].includes(appearance.pattern))for(let u=spacing;u<f.width-1e-9;u+=spacing)parts.push(line(u,0,u,f.height,appearance.accent,.75,.32));
+  // Match the viewer's metre-based finish rhythm and frame colour; these remain graphic lines.
+  if(['horizontal','grid'].includes(appearance.pattern))for(let v=.55;v<f.height;v+=.55)parts.push(line(0,v,f.width,v,appearance.frame,.75,.13));
+  if(['vertical','grid'].includes(appearance.pattern))for(let u=.6;u<f.width;u+=.6)parts.push(line(u,0,u,f.height,appearance.frame,.75,.13));
   for(const w of scene.windows){
-    const frame=accentIds.has(w.id)?appearance.accent:appearance.frame;
+    const accented=accentIds.has(w.id),frame=accented?appearance.accent:appearance.frame,shade=accented?appearance.accent:appearance.shade;
     parts.push('<g data-window-id="'+esc(w.id)+'">',
       '<rect data-aperture="true" x="'+fixed(x(w.u))+'" y="'+fixed(y(w.v+w.height))+'" width="'+fixed(w.width*scale)+'" height="'+fixed(w.height*scale)+'" fill="'+appearance.glazing+'" stroke="'+frame+'" stroke-width="'+(accentIds.has(w.id)?5:2.5)+'"/>');
-    if(w.overhang>0)parts.push(line(w.u,w.v+w.height,w.u+w.width,w.v+w.height,appearance.shade,5));
-    if(w.leftFin>0)parts.push(line(w.u,w.v,w.u,w.v+w.height,appearance.shade,5));
-    if(w.rightFin>0)parts.push(line(w.u+w.width,w.v,w.u+w.width,w.v+w.height,appearance.shade,5));
+    if(w.overhang>0)parts.push(line(w.u,w.v+w.height,w.u+w.width,w.v+w.height,shade,5));
+    if(w.leftFin>0)parts.push(line(w.u,w.v,w.u,w.v+w.height,shade,5));
+    if(w.rightFin>0)parts.push(line(w.u+w.width,w.v,w.u+w.width,w.v+w.height,shade,5));
     if(w.width*scale>60&&w.height*scale>48){
       parts.push(text(x(w.u+w.width/2),y(w.v+w.height/2)-3,w.id,12,'middle'),
         text(x(w.u+w.width/2),y(w.v+w.height/2)+14,fixed(w.width)+' × '+fixed(w.height)+' m',10,'middle'),

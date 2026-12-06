@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "kind": "real-model-provider-validation",
+  "isRealProject": false,
+  "transport": "private-site-same-origin-api",
+  "startedAt": "2026-12-06T00:42:55.174Z",
+  "completedAt": "2026-12-06T00:43:53.356Z",
+  "provider": "cloudflare",
+  "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "scope": "concept",
+  "checks": {
+    "actualProviderRequests": true,
+    "alternatives": 3,
+    "distinctAlternatives": 3,
+    "lockedWindowUnchanged": true,
+    "physicalConditionsUnchanged": true,
+    "actualSolverRuns": 3,
+    "quality": "standard",
+    "critiqueCompleted": true,
+    "projectSerialized": true,
+    "layoutChangedCandidates": 2
+  },
+  "designer": {
+    "id": "design-82279a83-ce9c-4b51-be06-edf8b700a078",
+    "role": "designer",
+    "provider": "cloudflare",
+    "model": "@cf/meta/llama-3.3-70b-json",
+    "startedAt": "2026-12-06T00:43:01.568Z",
+    "completedAt": "2026-12-06T00:43:45.759Z",
+    "latencyMs": 44191,
+    "requestIds": [
+      "chatcmpl-394c1cfa-eaa7-4eb3-ac13-e6ae62d96a0b",
+      "chatcmpl-13bfffdf-c8f0-4aa2-bfbb-a6d04fb66477"
+    ],
+    "usage": {
+      "inputTokens": 6189,
+      "outputTokens": 1494,
+      "totalTokens": 7683
+    },
+    "attempts": 2,
+    "repairs": 1,
+    "inputHash": "36c593ca5b0e3532a0674ce2aff9fa9b50728d5dcd83fbd8012db0b51c3af4a5",
+    "outputHash": "923b0ec699530a60db24e31fd2a54d932cbf39b153b02e970272e3ac97fdc484"
+  },
+  "critic": {
+    "id": "design-864d49df-c9e0-48c7-a8a2-9483a3df0c7d",
+    "role": "critic",
+    "provider": "cloudflare",
+    "model": "@cf/meta/llama-3.3-70b-json",
+    "startedAt": "2026-12-06T00:43:45.906Z",
+    "completedAt": "2026-12-06T00:43:53.329Z",
+    "latencyMs": 7423,
+    "requestIds": [
+      "chatcmpl-dfd799ae-1efa-4e51-b8f9-864327f70cc4"
+    ],
+    "usage": {
+      "inputTokens": 3030,
+      "outputTokens": 259,
+      "totalTokens": 3289
+    },
+    "attempts": 1,
+    "repairs": 0,
+    "inputHash": "2ba9e07eee315ebb5681225d0ca940179888f354c7667b1413b6f251452f68c4",
+    "outputHash": "f0ac7d45fb9154e445121a5581ce58d7a7753eade939e575d53d8db4ea3de8b3"
+  },
+  "candidates": [
+    {
+      "id": "A01",
+      "layoutChanged": true,
+      "composition": {
+        "facadeArea": 96,
+        "windowArea": 34.32000000000001,
+        "openingRatio": 0.3575000000000001,
+        "windowCount": 6,
+        "meanAspectRatio": 1.1818181818181817,
+        "aspectRatioSpread": 0.36363636363636354,
+        "widthTypes": 2,
+        "heightTypes": 1,
+        "rowCount": 2,
+        "columnCount": 4,
+        "shadeDepthTypes": 2
+      },
+      "metrics": {
+        "windowArea": 34.32000000000001,
+        "incidentKWh": 55.041779005909625,
+        "meanIncidentKWhM2": 1.603781439566131,
+        "meanSkyView": 0.5818890471668248,
+        "feasible": true,
+        "quality": "standard"
+      }
+    },
+    {
+      "id": "A02",
+      "layoutChanged": true,
+      "composition": {
+        "facadeArea": 96,
+        "windowArea": 29.700000000000003,
+        "openingRatio": 0.309375,
+        "windowCount": 6,
+        "meanAspectRatio": 0.98,
+        "aspectRatioSpread": 0.11999999999999988,
+        "widthTypes": 1,
+        "heightTypes": 2,
+        "rowCount": 3,
+        "columnCount": 3,
+        "shadeDepthTypes": 2
+      },
+      "metrics": {
+        "windowArea": 29.700000000000003,
+        "incidentKWh": 46.76454737279775,
+        "meanIncidentKWhM2": 1.5745638846059846,
+        "meanSkyView": 0.6028949474165524,
+        "feasible": true,
+        "quality": "standard"
+      }
+    },
+    {
+      "id": "A03",
+      "layoutChanged": false,
+      "composition": {
+        "facadeArea": 96,
+        "windowArea": 29.040000000000003,
+        "openingRatio": 0.30250000000000005,
+        "windowCount": 6,
+        "meanAspectRatio": 1,
+        "aspectRatioSpread": 0,
+        "widthTypes": 1,
+        "heightTypes": 1,
+        "rowCount": 2,
+        "columnCount": 3,
+        "shadeDepthTypes": 4
+      },
+      "metrics": {
+        "windowArea": 29.040000000000003,
+        "incidentKWh": 43.523592654440066,
+        "meanIncidentKWhM2": 1.4987463035275503,
+        "meanSkyView": 0.5641075102880658,
+        "feasible": true,
+        "quality": "standard"
+      }
+    }
+  ],
+  "recommendedId": "A01",
+  "sourceHashes": {
+    "dist/core/design-agent.js": "0d3f164fb3f83accfcc6a5efd96b36c092cbb065a71841aee859d3a964c909b1",
+    "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
+    "dist/core/facade-solver.js": "f3893ed850160387d683f06b03d1ae3c497f63cffcf1e7b7f45003a0bd911320",
+    "server/model-client.js": "21c56e058cfe1ef850dfa10a4bf3414a9a5a83fb9b07d262042c61c23a5a7676",
+    "server/design-prompts.js": "5fdf3c996208debee4307fdacb2ccc55b39c0ffbe5c1ae3d350f2b0fcf72a0a0",
+    "server/design-service.js": "0788853a44d1bdd2731fc410714bdbbad1fc93af2c95f26b9c4c55a014f03ae0",
+    "server/gateway-worker.js": "dc83126a67f0c9ea3e69bde853b02f50aad66684e79a5128ad7fc25d7820267b"
+  },
+  "limitations": [
+    "Synthetic validation scene; no client building or engineering approval.",
+    "This record is an executed sample, not a guarantee of future model success or aesthetic quality.",
+    "OpenAI adapter was not invoked in this live check."
+  ],
+  "deployment": {
+    "url": "https://tensorarchitect.chuxuesen.chatgpt.site",
+    "siteDeploymentId": "appgdep_6b14af66959481919c08027739d8a85e",
+    "siteSourceCommit": "7cf3fae47cad45ddde4d57a31614f2b7750cf2ba",
+    "applicationSourceRevision": "d0727fdfaddb08f120dc69f7bb0b2cf8bee667b1",
+    "gatewayETag": "97819a87d4b5aaf39ac8ceabf62707b4360160728bb1f5834eb672d583c7667f"
+  },
+  "httpValidation": {
+    "status": "passed",
+    "kind": "production-http-validation",
+    "origin": "https://tensorarchitect.chuxuesen.chatgpt.site",
+    "checkedAt": "2026-12-06T00:44:23.584Z",
+    "sourceRevision": "d0727fdfaddb08f120dc69f7bb0b2cf8bee667b1",
+    "checks": [
+      {
+        "route": "/",
+        "status": 200
+      },
+      {
+        "route": "/build-info.json",
+        "status": 200,
+        "version": "0.3.0",
+        "sourceRevision": "d0727fdfaddb08f120dc69f7bb0b2cf8bee667b1",
+        "sourceDirty": false,
+        "tests": {
+          "passed": 110,
+          "failed": 0
+        }
+      },
+      {
+        "route": "/server/index.js",
+        "status": 404
+      },
+      {
+        "route": "/api/design/generate",
+        "status": 400,
+        "errorCode": "invalid_input"
+      }
+    ]
+  }
+}
