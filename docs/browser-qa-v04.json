@@ -1,0 +1,443 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "applicationVersion": "0.4.0",
+  "environment": "Desktop Chrome through managed Sites preview and CUA",
+  "url": "http://127.0.0.1:4173/",
+  "completedAt": "2026-12-06T02:02:28.165868+00:00",
+  "isRealProject": false,
+  "checks": [
+    {
+      "name": "Shared plan and multi-storey 3D model",
+      "status": "passed",
+      "evidence": "Plan, full 3D and explicit 1.2 m cutaway inspected. Initial opaque roof ordering defect was fixed with per-pixel depth testing and the complete roof and cutaway were re-inspected in a refreshed page."
+    },
+    {
+      "name": "Atomic building reconfiguration",
+      "status": "passed",
+      "evidence": "Changed building from 28 x 18 m to 25 x 17 m through Apply and replan. Two-floor geometric area changed from 1008 to 850 m2; 18 spaces remained and geometry error count remained zero."
+    },
+    {
+      "name": "Actual alternatives and adoption",
+      "status": "passed",
+      "evidence": "Generated three explicitly parameterized alternatives with different plans and measured net areas 764.5, 761.3 and 752.5 m2. Adopted vertical candidate; editable corridor became 2.4 x 16.4 m. Target-area shortfalls remained visible."
+    },
+    {
+      "name": "Project and version file roundtrip",
+      "status": "passed",
+      "evidence": "Saved named version, downloaded current JSON, changed project name, then reopened exact downloaded file through file chooser. Original name, geometry, named version and local design-call record restored. Saved version was subsequently restored through UI to a new revision.",
+      "artifactSHA256": "7c05a2b875bc3d09e727056f8b8e86448954a65ee9759f059e98af9aa4f8fa32"
+    },
+    {
+      "name": "Invalid edit preserves model",
+      "status": "passed",
+      "evidence": "Entered 100 m clear corridor width in the 25 m envelope. Model area and revision were not changed; invalid draft remained editable. Restoring 2.4 m allowed a valid apply."
+    },
+    {
+      "name": "48-task coverage and unresolved professional gates",
+      "status": "passed",
+      "evidence": "Task screen showed 12 domains, 17 implemented, 7 partial and 24 planned tasks. Geometry checks, project target shortfalls and seven professional/input pending items remained distinct."
+    },
+    {
+      "name": "Coordination record lifecycle",
+      "status": "passed",
+      "evidence": "Created a linked issue for L01-CIRC, observed count increment, marked it resolved and observed reopen control. Three automatic program-area warnings and seven pending professional/input checks were retained."
+    },
+    {
+      "name": "Browser delivery independently read",
+      "status": "passed",
+      "evidence": "Downloaded coordination ZIP through UI and ran independent Python ZIP, XML, CSV, OBJ and IfcOpenShell verification against that exact artifact: 15 files, hashes/CRC pass, zero IFC schema errors and 100 geometry shapes."
+    },
+    {
+      "name": "Application console after refresh",
+      "status": "passed",
+      "evidence": "No application warning/error entries observed after refreshed 3D and controls; browser-extension logs excluded."
+    }
+  ],
+  "clientSourceHashes": {
+    "dist/building-ui.js": "b8a54dcdff693fbcceec8510b0bad227ecd0a178a64d126d9dcc541230f76f40",
+    "dist/building-viewer.js": "80df1c33fca9620b3359a849cb948a515325f388ee3c35c0df51f089cb589142",
+    "dist/building.css": "cd3345384ec041fdda4d3f437cfc8223af7d121a7d1cf32ea076c13d6aa66ea0",
+    "dist/index.html": "3e7c58239f30876c30ec270a00c75e8e31e22fb388a9f7a7f153d584f9cd9acb",
+    "dist/core/building-project.js": "05153b4b7fd670eefbb8e2459a33ab0a0f6da80b9460406018464733ba728959",
+    "dist/core/building-io.js": "7f0c9797b4ead51d83bd56ef43962c805455b2a4d7f3d84e3a71bc9996b20a57"
+  },
+  "independentDeliveryValidation": {
+    "schemaVersion": 1,
+    "status": "passed",
+    "kind": "independent-building-delivery-validation",
+    "executedAt": "2026-12-06T01:39:22.152245+00:00",
+    "zipSHA256": "fec99159bc2b90e9522904da4cd42c92a50e30c86cfd18322c6e7cc8c2d6a8da",
+    "sourceRevision": "not-specified",
+    "projectId": "building-project-example",
+    "files": 15,
+    "zipCRC": "passed",
+    "fileSHA256": "passed",
+    "obj": {
+      "status": "passed",
+      "vertices": 1376,
+      "groups": 54,
+      "wallVolumeChecks": [
+        {
+          "id": "L01-W-S",
+          "expectedVolumeM3": 14.781,
+          "measuredVolumeM3": 14.78099999999992
+        },
+        {
+          "id": "L01-W-N",
+          "expectedVolumeM3": 13.629,
+          "measuredVolumeM3": 13.628999999999907
+        },
+        {
+          "id": "L01-W-W",
+          "expectedVolumeM3": 23.598,
+          "measuredVolumeM3": 23.598000000000162
+        },
+        {
+          "id": "L01-W-E",
+          "expectedVolumeM3": 23.598,
+          "measuredVolumeM3": 23.598000000000138
+        },
+        {
+          "id": "L01-W-C-A",
+          "expectedVolumeM3": 8.876,
+          "measuredVolumeM3": 8.875999999999944
+        },
+        {
+          "id": "L01-W-C-B",
+          "expectedVolumeM3": 8.876,
+          "measuredVolumeM3": 8.875999999999236
+        },
+        {
+          "id": "L01-W-P-A-0",
+          "expectedVolumeM3": 6.1322033879,
+          "measuredVolumeM3": 6.132203387900076
+        },
+        {
+          "id": "L01-W-P-A-1",
+          "expectedVolumeM3": 6.1322033879,
+          "measuredVolumeM3": 6.132203387899992
+        },
+        {
+          "id": "L01-W-P-A-2",
+          "expectedVolumeM3": 6.1322033879,
+          "measuredVolumeM3": 6.132203387900085
+        },
+        {
+          "id": "L01-W-P-B-0",
+          "expectedVolumeM3": 8.3397966121,
+          "measuredVolumeM3": 8.339796612099986
+        },
+        {
+          "id": "L01-W-P-B-1",
+          "expectedVolumeM3": 8.3397966121,
+          "measuredVolumeM3": 8.33979661209999
+        },
+        {
+          "id": "L01-W-P-B-2",
+          "expectedVolumeM3": 8.3397966121,
+          "measuredVolumeM3": 8.339796612100047
+        },
+        {
+          "id": "L02-W-S",
+          "expectedVolumeM3": 14.781,
+          "measuredVolumeM3": 14.7809999999992
+        },
+        {
+          "id": "L02-W-N",
+          "expectedVolumeM3": 13.629,
+          "measuredVolumeM3": 13.629000000000174
+        },
+        {
+          "id": "L02-W-W",
+          "expectedVolumeM3": 24.522,
+          "measuredVolumeM3": 24.522000000000084
+        },
+        {
+          "id": "L02-W-E",
+          "expectedVolumeM3": 24.522,
+          "measuredVolumeM3": 24.52199999999991
+        },
+        {
+          "id": "L02-W-C-A",
+          "expectedVolumeM3": 8.876,
+          "measuredVolumeM3": 8.87599999999964
+        },
+        {
+          "id": "L02-W-C-B",
+          "expectedVolumeM3": 8.876,
+          "measuredVolumeM3": 8.876000000000303
+        },
+        {
+          "id": "L02-W-P-A-0",
+          "expectedVolumeM3": 6.1322033879,
+          "measuredVolumeM3": 6.132203387899919
+        },
+        {
+          "id": "L02-W-P-A-1",
+          "expectedVolumeM3": 6.1322033879,
+          "measuredVolumeM3": 6.1322033879
+        },
+        {
+          "id": "L02-W-P-A-2",
+          "expectedVolumeM3": 6.1322033879,
+          "measuredVolumeM3": 6.1322033878999
+        },
+        {
+          "id": "L02-W-P-B-0",
+          "expectedVolumeM3": 8.3397966121,
+          "measuredVolumeM3": 8.339796612100074
+        },
+        {
+          "id": "L02-W-P-B-1",
+          "expectedVolumeM3": 8.3397966121,
+          "measuredVolumeM3": 8.33979661210021
+        },
+        {
+          "id": "L02-W-P-B-2",
+          "expectedVolumeM3": 8.3397966121,
+          "measuredVolumeM3": 8.339796612099803
+        }
+      ]
+    },
+    "svg": {
+      "status": "passed",
+      "plans": 2,
+      "spaceRectangleChecks": 18,
+      "svgFiles": 7
+    },
+    "csv": {
+      "status": "passed",
+      "spaces": 18,
+      "openings": 28
+    },
+    "ifc": {
+      "status": "passed",
+      "reader": "IfcOpenShell",
+      "readerVersion": "0.9.0.post1",
+      "schema": "IFC4",
+      "schemaErrors": 0,
+      "metresPerLengthUnit": 1.0,
+      "counts": {
+        "IfcProject": 1,
+        "IfcSite": 1,
+        "IfcBuilding": 1,
+        "IfcBuildingStorey": 2,
+        "IfcSpace": 18,
+        "IfcWall": 24,
+        "IfcSlab": 2,
+        "IfcOpeningElement": 28,
+        "IfcDoor": 18,
+        "IfcWindow": 10
+      },
+      "actualGeometryShapes": 100,
+      "spaceAreaChecks": [
+        {
+          "id": "L01-CIRC",
+          "netAreaM2": 39.36
+        },
+        {
+          "id": "L01-STAIR-A",
+          "netAreaM2": 38.44067795
+        },
+        {
+          "id": "L01-P-SERVICE-1",
+          "netAreaM2": 26.54237287
+        },
+        {
+          "id": "L01-P-MEETING-1",
+          "netAreaM2": 39.81355931
+        },
+        {
+          "id": "L01-P-MEETING-3",
+          "netAreaM2": 39.81355931
+        },
+        {
+          "id": "L01-P-OFFICE-1",
+          "netAreaM2": 48.13016954
+        },
+        {
+          "id": "L01-P-OFFICE-3",
+          "netAreaM2": 48.13016954
+        },
+        {
+          "id": "L01-P-OFFICE-5",
+          "netAreaM2": 48.13016954
+        },
+        {
+          "id": "L01-STAIR-B",
+          "netAreaM2": 52.27932205
+        },
+        {
+          "id": "L02-CIRC",
+          "netAreaM2": 39.36
+        },
+        {
+          "id": "L02-STAIR-A",
+          "netAreaM2": 38.44067795
+        },
+        {
+          "id": "L02-P-SERVICE-2",
+          "netAreaM2": 26.54237287
+        },
+        {
+          "id": "L02-P-MEETING-2",
+          "netAreaM2": 39.81355931
+        },
+        {
+          "id": "L02-P-MEETING-4",
+          "netAreaM2": 39.81355931
+        },
+        {
+          "id": "L02-P-OFFICE-2",
+          "netAreaM2": 48.13016954
+        },
+        {
+          "id": "L02-P-OFFICE-4",
+          "netAreaM2": 48.13016954
+        },
+        {
+          "id": "L02-P-OFFICE-6",
+          "netAreaM2": 48.13016954
+        },
+        {
+          "id": "L02-STAIR-B",
+          "netAreaM2": 52.27932205
+        }
+      ],
+      "wallBooleanVolumeChecks": [
+        {
+          "id": "L01-W-S",
+          "expectedVolumeM3": 14.781,
+          "measuredVolumeM3": 14.781000000000098
+        },
+        {
+          "id": "L01-W-N",
+          "expectedVolumeM3": 13.629,
+          "measuredVolumeM3": 13.629000000000381
+        },
+        {
+          "id": "L01-W-W",
+          "expectedVolumeM3": 23.598,
+          "measuredVolumeM3": 23.598000000000027
+        },
+        {
+          "id": "L01-W-E",
+          "expectedVolumeM3": 23.598,
+          "measuredVolumeM3": 23.597999999999644
+        },
+        {
+          "id": "L01-W-C-A",
+          "expectedVolumeM3": 8.876,
+          "measuredVolumeM3": 8.876000000000413
+        },
+        {
+          "id": "L01-W-C-B",
+          "expectedVolumeM3": 8.876,
+          "measuredVolumeM3": 8.876000000000236
+        },
+        {
+          "id": "L01-W-P-A-0",
+          "expectedVolumeM3": 6.1322033879,
+          "measuredVolumeM3": 6.132203387900155
+        },
+        {
+          "id": "L01-W-P-A-1",
+          "expectedVolumeM3": 6.1322033879,
+          "measuredVolumeM3": 6.132203387900048
+        },
+        {
+          "id": "L01-W-P-A-2",
+          "expectedVolumeM3": 6.1322033879,
+          "measuredVolumeM3": 6.132203387900355
+        },
+        {
+          "id": "L01-W-P-B-0",
+          "expectedVolumeM3": 8.3397966121,
+          "measuredVolumeM3": 8.339796612100042
+        },
+        {
+          "id": "L01-W-P-B-1",
+          "expectedVolumeM3": 8.3397966121,
+          "measuredVolumeM3": 8.339796612099999
+        },
+        {
+          "id": "L01-W-P-B-2",
+          "expectedVolumeM3": 8.3397966121,
+          "measuredVolumeM3": 8.339796612100104
+        },
+        {
+          "id": "L02-W-S",
+          "expectedVolumeM3": 14.781,
+          "measuredVolumeM3": 14.780999999999953
+        },
+        {
+          "id": "L02-W-N",
+          "expectedVolumeM3": 13.629,
+          "measuredVolumeM3": 13.629000000000893
+        },
+        {
+          "id": "L02-W-W",
+          "expectedVolumeM3": 24.522,
+          "measuredVolumeM3": 24.522000000000155
+        },
+        {
+          "id": "L02-W-E",
+          "expectedVolumeM3": 24.522,
+          "measuredVolumeM3": 24.52199999999967
+        },
+        {
+          "id": "L02-W-C-A",
+          "expectedVolumeM3": 8.876,
+          "measuredVolumeM3": 8.876000000000321
+        },
+        {
+          "id": "L02-W-C-B",
+          "expectedVolumeM3": 8.876,
+          "measuredVolumeM3": 8.876000000000914
+        },
+        {
+          "id": "L02-W-P-A-0",
+          "expectedVolumeM3": 6.1322033879,
+          "measuredVolumeM3": 6.132203387900281
+        },
+        {
+          "id": "L02-W-P-A-1",
+          "expectedVolumeM3": 6.1322033879,
+          "measuredVolumeM3": 6.132203387899937
+        },
+        {
+          "id": "L02-W-P-A-2",
+          "expectedVolumeM3": 6.1322033879,
+          "measuredVolumeM3": 6.132203387900761
+        },
+        {
+          "id": "L02-W-P-B-0",
+          "expectedVolumeM3": 8.3397966121,
+          "measuredVolumeM3": 8.339796612099871
+        },
+        {
+          "id": "L02-W-P-B-1",
+          "expectedVolumeM3": 8.3397966121,
+          "measuredVolumeM3": 8.33979661209944
+        },
+        {
+          "id": "L02-W-P-B-2",
+          "expectedVolumeM3": 8.3397966121,
+          "measuredVolumeM3": 8.3397966120998
+        }
+      ],
+      "professionalApplicationAcceptance": "not-run"
+    },
+    "limitations": [
+      "Synthetic/default project is not evidence of a surveyed real building.",
+      "IfcOpenShell parsing and geometry checks do not constitute Revit/ArchiCAD/AutoCAD acceptance or professional engineering approval."
+    ]
+  },
+  "limitations": [
+    "Synthetic office building; no surveyed client project or professional approval.",
+    "Desktop interaction was inspected; no mobile session was executed.",
+    "Real provider execution is recorded separately after production deployment.",
+    "Initial full workflow preceded the final request-compaction and depth-rendering fixes; refreshed rendering, version restore, invalid-input handling and issue lifecycle were then rechecked."
+  ]
+}

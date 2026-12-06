@@ -13,11 +13,13 @@ for (const file of runtime) {
     if (!fs.existsSync(target)) throw new Error(`Missing module ${match[1]} in ${file}`);
   }
 }
-const html = fs.readFileSync(path.join(root,'dist/index.html'),'utf8');
-const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
-if(new Set(ids).size!==ids.length) throw new Error('Duplicate HTML IDs');
-for(const match of html.matchAll(/(?:href|src)="(\.\/[^"#]+)"/g)) {
-  if(!fs.existsSync(path.resolve(root,'dist',match[1]))) throw new Error(`Missing linked asset: ${match[1]}`);
+for(const entry of ['index.html','building.html','facade.html','legacy.html']){
+  const html = fs.readFileSync(path.join(root,'dist',entry),'utf8');
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+  if(new Set(ids).size!==ids.length) throw new Error('Duplicate HTML IDs in '+entry);
+  for(const match of html.matchAll(/(?:href|src)="(\.\/[^"#]+)"/g)) {
+    if(!fs.existsSync(path.resolve(root,'dist',match[1]))) throw new Error(`Missing linked asset in ${entry}: ${match[1]}`);
+  }
 }
 const tests = fs.readdirSync(path.join(root,'tests')).filter(n=>n.endsWith('.test.mjs')).sort().map(n=>path.join(root,'tests',n));
 const result = spawnSync(process.execPath,['--test','--test-reporter=tap',...tests],{encoding:'utf8'});

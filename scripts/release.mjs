@@ -7,6 +7,8 @@ import { DEFAULT_MODEL, evaluate, ENGINE_VERSION } from '../dist/core/physics.js
 import { generateCandidates } from '../dist/core/optimizer.js';
 import { createProject, serializeProject, exportReport, exportCSV, exportDXF, exportOBJ } from '../dist/core/project.js';
 import { DEFAULT_SCENE, SCENE_ENGINE_VERSION } from '../dist/core/facade-scene.js';
+import { createBuildingProject, analyzeBuildingProject, BUILDING_PROJECT_VERSION } from '../dist/core/building-project.js';
+import { serializeBuildingProject, createBuildingDelivery } from '../dist/core/building-io.js';
 import { searchScene } from '../dist/core/facade-search.js';
 import { createFacadeProject, parseFacadeProject, serializeFacadeProject, windowCsvTemplate, createDelivery } from '../dist/core/facade-io.js';
 
@@ -118,12 +120,28 @@ if (fileCheck.status !== 0) throw new Error(fileCheck.stderr || fileCheck.error?
 const checkedDelivery = JSON.parse(fs.readFileSync(path.join(root, 'docs/facade-file-validation.json'), 'utf8'));
 if (checkedDelivery.artifactSHA256 !== deliveryMetadata.sha256) throw new Error('Independent reader validated a different delivery artifact');
 
+// Project-level model and its semantic exchange are independently read, not inferred from export success.
+const buildingProject = createBuildingProject();
+write('dist/building-example.tensorarchitect.json', serializeBuildingProject(buildingProject));
+write(`dist/downloads/TensorArchitect-v${version}-building-example.tensorarchitect.json`, serializeBuildingProject(buildingProject));
+const buildingDelivery = await createBuildingDelivery(buildingProject, { sourceRevision });
+const buildingDeliveryName = `TensorArchitect-v${version}-building-delivery.zip`;
+write(`dist/downloads/${buildingDeliveryName}`, buildingDelivery.zip);
+for(const file of buildingDelivery.files)write(`dist/downloads/TensorArchitect-v${version}-building/${file.name}`,file.content);
+const buildingDeliveryMetadata = {path:`downloads/${buildingDeliveryName}`,sha256:hash(buildingDelivery.zip),bytes:buildingDelivery.zip.byteLength,files:buildingDelivery.files.map(file=>file.name)};
+const buildingArgs=['scripts/validate-building-files.py','--zip',`dist/downloads/${buildingDeliveryName}`,'--output','docs/building-file-validation.json'];
+if(process.env.TENSORARCHITECT_REQUIRE_IFC==='1')buildingArgs.push('--require-ifc');
+const buildingCheck=spawnSync(process.env.PYTHON||'python',buildingArgs,{cwd:root,encoding:'utf8',maxBuffer:4*1024*1024});
+if(buildingCheck.status!==0)throw new Error(buildingCheck.stderr||buildingCheck.error?.message||'Independent building exchange validation failed');
+const buildingFileRecord=JSON.parse(fs.readFileSync(path.join(root,'docs/building-file-validation.json'),'utf8'));
+if(buildingFileRecord.zipSHA256!==buildingDeliveryMetadata.sha256)throw new Error('Independent reader validated a different building delivery');
+
 const build = {
   schemaVersion: 2, application: 'TensorArchitect', version, generatedAt,
   sourceRevision, gitCommit, sourceDirty, sourceContentSHA256, runtime: process.version,
-  engines: { facade: SCENE_ENGINE_VERSION, legacy: ENGINE_VERSION },
-  sourceHashes, delivery: deliveryMetadata,
-  scope: 'Explicit-window shared-scene design study. Shipped inputs are validation examples, not surveyed projects or measured weather.',
+  engines: { building: BUILDING_PROJECT_VERSION, facade: SCENE_ENGINE_VERSION, legacy: ENGINE_VERSION },
+  sourceHashes, delivery: deliveryMetadata, buildingDelivery: buildingDeliveryMetadata,
+  scope: 'Project-level architectural coordination: sites, buildings, storeys, clear spaces, walls and hosted openings; retained facade physics study. Shipped inputs are validation examples, not surveyed projects.',
 };
 json('dist/build-info.json', { ...build, verificationStatus: 'pending-tests' });
 json('dist/validation.json', { schemaVersion: 2, version, status: 'pending-tests', generatedAt });
@@ -138,7 +156,7 @@ if (check.status !== 0) {
 }
 const summary = JSON.parse(check.stdout.trim().split('\n').at(-1));
 const suites = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.mjs')).sort();
-const browserQA = evidence('docs/browser-qa-v03.json');
+const browserQA = evidence('docs/browser-qa-v04.json');
 const numerical = evidence('docs/facade-validation.json');
 const radiance = evidence('docs/facade-radiance-validation.json');
 const files = evidence('docs/facade-file-validation.json');
@@ -153,18 +171,22 @@ const record = {
   tests: summary.tests, syntaxFiles: summary.syntaxFiles,
   testSuites: {
     facade: suites.filter(name => name.startsWith('facade-')),
+    building: suites.filter(name => name.startsWith('building-')),
     designAgent: suites.filter(name => /^(design-|model-|site-)/.test(name)),
-    legacy: suites.filter(name => !/^(facade-|design-|model-|site-)/.test(name)),
+    legacy: suites.filter(name => !/^(building-|facade-|design-|model-|site-)/.test(name)),
     execution: 'All listed Node test suites executed by scripts/check.mjs during this release.',
     tap: 'docs/test-results.tap',
   },
   independentNumerics: { facade: numerical, radiance, legacy: legacyNumerics },
   independentFileValidation: files,
+  independentBuildingValidation: {...evidence('docs/building-file-validation.json'),execution:'this-release'},
   browserQA,
   previousFacadeBrowserQA: evidence('docs/browser-qa-v02.json'),
+  previousDesignBrowserQA: evidence('docs/browser-qa-v03.json'),
   legacyBrowserQA: evidence('docs/browser-qa.json'),
   designAgentQA: evidence('docs/design-agent-live-validation.json'),
-  delivery: deliveryMetadata,
+  buildingAgentQA: evidence('docs/building-agent-live-validation.json'),
+  delivery: deliveryMetadata, buildingDelivery:buildingDeliveryMetadata,
   acceptance: {
     softwareChecks: 'passed',
     browserSession: browserQA.status,
@@ -172,7 +194,7 @@ const record = {
     professionalCadReceipt: 'pending',
     fieldMeasurement: 'not-performed',
   },
-  scope: 'v0.3 adds real LLM-designed editable facade alternatives and visual material intentions, with local deterministic checks and a separate qualitative critic. Appearance does not change thermal properties. The retained physical engine uses explicit rectangular windows, ideal zero-thickness shades and local-axis context boxes in one shared geometric scene. Direct irradiance uses a declared fixed-DNI design day; exterior sky visibility is not indoor daylight or a daylight factor. SHGC is a proxy, not annual energy, HVAC load or measured savings. No design-code approval or professional sign-off is implied.',
+  scope: 'v0.4 adds a canonical building project, model-selected executable spatial planning, real wall openings, multi-storey views, project checks and independently parsed IFC4 delivery. Geometry is axis-aligned and rectangular. Stair cores are space reservations, not complete stairs. Statutory area, fire, accessibility, structural and MEP design, detailed construction documents and receiving-software approval remain unverified. Existing facade methods retain their documented physical limits. No design-code approval or professional sign-off is implied.',
 };
 json('dist/validation.json', record);
 json('docs/release-validation.json', record);
@@ -185,5 +207,6 @@ if (workerBuild.status !== 0) throw new Error(workerBuild.stderr || 'Worker buil
 console.log(JSON.stringify({ status: 'software-release-verified', version,
   tests: summary.tests, runtimeFiles: Object.keys(sourceHashes).length,
   sourceRevision, sourceDirty, facadeWindows: DEFAULT_SCENE.windows.length,
+  building:analyzeBuildingProject(buildingProject).summary,buildingDelivery:buildingDeliveryName,
   facadeCandidates: facadeSearch.candidates.length, delivery: deliveryName,
   browserQA: browserQA.status, realProject: 'pending-user-data' }));

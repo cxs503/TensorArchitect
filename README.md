@@ -1,74 +1,107 @@
-# TensorArchitect 0.3.0
+# TensorArchitect 0.4.0
 
-**让设计 agent 提出有美学意图、可编辑的建筑立面方案。** 描述建筑气质与使用需求，由真实大模型提出三套构图与色材方案，再用确定性程序检查几何、复算物理指标，采用后继续编辑和交付。
+**面向建筑师与设计 agent 的建筑项目工作台。** 从任务书、场地、建筑和楼层出发，将空间需求、可编辑房间、真实墙体与门窗洞口组织到同一个项目中，再生成方案、执行几何检查并交付同源图纸和交换模型。
 
 [![Verify TensorArchitect](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml/badge.svg)](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml)
 
 源码与开发入口：[cxs503/TensorArchitect](https://github.com/cxs503/TensorArchitect)。在线入口：[TensorArchitect 工作台](https://tensorarchitect.chuxuesen.chatgpt.site/)（需具有访问权限的 ChatGPT 账号；实际部署版本以页面及 `build-info.json` 为准）。
 
-随软件发布的案例是显式尺寸**验证样例**，不对应真实工程、实测气象或客户验收。v0.1 的代表窗研究工具及其测试继续保留，入口为 `legacy.html`。
+[建筑设计全栈任务与工程验收](docs/BUILDING_DESIGN_STACK.md) 定义 12 个任务域、48 个任务及各自的输入、输出和验收条件。v0.4 实现项目建模、受控空间方案设计与协调草案交付这一批次；任务目录分别标明已实现、部分实现和待开发能力。结构、机电、完整规范审查、专业签审及真实工程接收仍是后续工作。
 
-## v0.3 的设计能力
+随软件发布的两层办公建筑和原立面案例均为**合成验证样例**。它们用于检查软件行为、几何和文件交换，不对应真实测绘、实测气象或客户工程验收。
 
-- 设计任务书、改造和概念两种范围；构图策略、节奏、主次、比例与色材意向一起生成。
-- 真实模型调用、结构化几何操作、逐套实际计算和独立设计评议。
-- 三套可见差异的方案预览、逐项改动说明、采用、撤销和追加反馈迭代。
-- 墙面、遮阳、窗框、玻璃和强调色可手工调整；当前设计与收藏版本保存完整外观。
-- 保护锁定窗、工况与玻璃物理参数；模型不能通过放宽阈值伪造性能改善。
-- 服务端接入 Cloudflare Workers AI，保留 OpenAI Responses 适配；未连接或失败时如实显示。
-- 设计来源、真实模型请求记录和设计意图进入项目与交付包。
+## v0.4 的项目能力
 
-详细用法、部署配置及边界见 [设计 agent](docs/DESIGN_AGENT.md)。
+| 工作环节 | 当前可执行内容 |
+| --- | --- |
+| 任务书与需求 | 项目用途、设计意图、输入来源；房间类别、数量、目标与最低净面积；实际布置与需求差额 |
+| 场地与项目模型 | 矩形场地、北向、退界；多建筑和多楼层数据；建筑位置、楼层标高、层高与楼板厚度 |
+| 空间与构件 | 可编辑净空间、墙中心线与厚度、宿主门窗、锁定状态；有实际洞口的墙体几何 |
+| 模型视图 | 楼层平面、三维与场地视图；对象选择、空间标注和选定楼层剖切显示 |
+| 方案比选 | 三种参数化空间组织策略；大模型选择受控布局参数和外观色彩，由程序生成真实空间、墙和门窗 |
+| 检查与问题 | 几何冲突、门连接、空间需求、用户高度/退界/面积代理/走道阈值；人工问题登记及对象关联 |
+| 项目记录 | 浏览器本地保存、JSON 备份、撤销、版本快照、旧起点候选保护；设计来源、参数及调用记录 |
+| 图纸与交换 | 楼层平面、立面与指定切面的 SVG；房间与门窗 CSV；IFC4、OBJ；含检查记录和 SHA-256 清单的 ZIP |
 
-## 保留的立面工程能力
+项目中的建筑、楼层、空间、墙和门窗具有稳定 ID。长度单位为米，楼层标高是相对项目零点的完成地面标高。楼板顶面为该标高加层高，底面再扣除板厚；墙高受楼板底面限制。视图、图纸、表格和交换文件读取同一组对象与墙洞关系。
 
-- 一面固定朝向的竖直立面，使用具有稳定 ID 的独立矩形窗对象。
-- 每窗位置、尺寸、SHGC、上遮阳、左右侧翼与锁定状态独立编辑。
-- 显式邻楼/障碍物箱体；相邻窗遮阳与障碍物共同参与几何遮挡计算。
-- 正立面、三维场景、对象选择及基于实际计算的逐窗入射能叠加。
-- 固定 DNI 设计日直射入射能、SHGC 代理量、遮挡比例和窗外天空可见比例。
-- 标准与加密采样、约束检查、限定尺寸目录中的实际候选搜索。
-- 保留锁定对象和开口几何，候选只修改被选中窗的遮阳尺寸。
-- 项目自动保存、版本收藏、共同场景基准对比、过期结果失效与计算取消。
-- 项目 JSON、显式窗 CSV 导入，以及带迁移说明的 v0.1 项目转换。
-- 使用同一套场景表面生成视图、OBJ、DXF 与 SVG；墙面几何保留实际窗洞口。
-- 完整交付 ZIP，包括原始场景、结果、逐窗数据、几何、报告与 SHA-256 清单。
+空间面积采用净矩形面积；建筑外轮廓面积及其楼层合计属于几何统计。覆盖率与容积率仅是根据这些几何量计算的代理值，适用工程的建筑面积、计容和规划规则需要另行确定。
 
-第一版的独立标准窗单元仍可通过旧入口使用。新旧计算的物理范围不同，不能混用其指标名称或将旧版重复显示的窗视为新版本的共享场景验证。
+### Agent 如何参与设计
+
+建筑方案有两种明确标注的来源：
+
+- **参数化生成**：在横向双侧布房、纵向双侧布房和侧走道策略中，依据空间需求生成三个可编辑候选。
+- **真实模型生成**：服务端模型根据任务书提出布局策略、需求顺序、走道宽度、面积分配权重、外观颜色和设计理由；确定性执行器建立实际对象并重新检查。
+
+模型当前在上述参数范围内组织空间，任意曲面、自由平面、完整楼梯或专业构造还不在执行器范围内。外观颜色表示美学意向，不自动成为材料的热工、防火或光学参数。几何、面积和阈值结果由程序计算；方案中的设计理由由模型提供。
+
+采用方案时检查起点及锁定对象。项目变化后旧候选失效；锁定条件与整栋布局生成冲突时保留明确的拒绝原因。未配置模型服务或调用失败时显示实际状态，参数化结果具有独立的来源标识。
+
+模型接入使用服务端配置和同源代理，保留原有 Cloudflare Workers AI 与 OpenAI Responses 适配。实际启用的供应商、模型和执行证据以服务状态及对应记录为准。项目保存调用来源、执行参数和调用标识；历史记录的存在不表示每轮完整输入与全部候选都可重放。
 
 ## 使用流程
 
-1. 打开验证样例或导入项目，确认立面宽高、朝向、位置、设计时段与假设。
-2. 编辑窗表和邻楼，锁定需要保留的窗。正立面与三维视图用于核对稳定 ID、单位和位置；几何复核由用户自行确认。
-3. 进入「AI 设计」，选择保留窗洞的「改造设计」或允许调整未锁定窗洞的「概念设计」，填写用途、气质、构图、色材与保留条件。
-4. 模型连接正常后点击「让 agent 设计三套方案」。等待每套方案完成几何检查、实际计算和设计评议，查看真实改动、约束和取舍。
-5. 点击「预览」比较设计，再点击「采用并编辑」应用选中的方案。可以手动调整几何与外观，也可以填写追加反馈继续迭代；修改设计起点后，旧候选不能直接采用。
-6. 保存项目、收藏版本或导出完整交付包。实际工程试点按 [试点验收](docs/PILOT_ACCEPTANCE.md) 核对输入、数值与专业文件接收。
+1. 打开建筑项目工作台，载入验证样例或项目 JSON，先核对场地、建筑尺寸、楼层标高、北向及来源。
+2. 在「任务书」中填写用途、设计意图与空间需求，设置用户项目控制值。任务书的数量和最低面积会进入后续检查。
+3. 在「模型与平面」中核对空间、墙和门窗，选择需要编辑或锁定的对象。调整建筑控制尺寸时，通过布局重建协调其关联构件，再检查结果。
+4. 进入「方案比选」，使用「按空间需求生成三种布局」或已连接模型的「让 agent 设计三套方案」。比较实际图面、面积、设计理由及未通过项，采用后继续编辑。
+5. 在「任务与验收」查看软件覆盖范围，在「校核与协同」定位问题。人工将问题标记为已处理不会清除模型中仍然存在的几何冲突。
+6. 在「版本与交付」保存版本，选择楼层、立面方向和剖切位置，导出单文件或协调草案 ZIP。图纸、模型和检查均应按实际项目要求继续复核。
 
-若要直接查看已执行的真实模型样例，从「打开项目」载入 `downloads/TensorArchitect-v0.3.0-agent-example.tensorarchitect.json`，再到「方案与版本」逐个恢复三套收藏方案。「设计记录与模型来源」保存本轮任务书、提案、评议和调用来源；重新打开项目不会把历史提案自动恢复为可采用的候选卡。
+项目默认保存在当前浏览器。JSON 文件用于备份、迁移和重新导入；本地保存尚不是多人共享项目或云备份。建筑项目、立面专项项目和旧版参数项目使用各自的格式与工作台。
 
-原有目录遮阳搜索仍可独立使用：先计算当前场景，再选择允许调整的窗，设置最大出挑、天空可见比例下限与目录尺寸，执行候选搜索。物理输入改变后，旧计算结果失效。
+## 保留的立面专项
 
-项目默认保存在当前浏览器。JSON 文件可用于备份、迁移与重新导入；清除浏览器数据可能移除本地项目。
+`facade.html` 保留 v0.2/v0.3 的显式多窗立面研究与美学设计 agent，`legacy.html` 保留 v0.1 的代表窗研究工具。
+
+立面专项支持独立矩形窗、SHGC、上遮阳和左右侧翼、锁定、周边箱体、共同场景遮挡、设计日直射计算、天空可见比例、限定目录搜索、版本与 JSON/CSV/OBJ/DXF/SVG/ZIP 交付。v0.3 的真实模型流程还包括构图和色彩提案、逐套确定性复算、设计评议、追加反馈及采用。
+
+建筑工作台可以从选定建筑的一侧实际外墙提取窗洞及前方建筑箱体。经纬度、时区、设计日工况和玻璃 SHGC 需要操作者明确输入，提取结果保存建筑 ID、版本及项目来源。它是供立面专项继续研究的独立快照，后续专项修改不会自动回写整体建筑。
+
+立面方法仍采用竖直平立面、矩形开口、理想零厚遮阳板及箱体障碍物。太阳入射能对应用户给定日期、时段与固定 DNI；常数 SHGC 的乘积是简化的直射得热代理量。窗外天空可见比例是几何指标，未计算室内反射、工作面照度、完整采光系数、全年热工或运行能耗。
+
+详细方法、文件范围和试点流程见 [设计 agent](docs/DESIGN_AGENT.md)、[立面计算方法](docs/FACADE_METHODS.md)、[立面文件格式](docs/FACADE_FILES.md) 和 [立面试点验收](docs/PILOT_ACCEPTANCE.md)。
+
+## 当前工程边界
+
+v0.4 的建筑几何采用矩形场地和建筑、轴对齐墙与矩形净空间。楼板按建筑外轮廓生成，楼梯仅有预留空间；梯段、平台、栏杆、电梯实体及楼板竖向交通洞口尚未建立。门窗具有真实宿主开孔关系，填充构件仍为简化实体；墙交接处可能存在独立墙体实体重叠，当前数量不能作为材料工程量结算依据。
+
+IFC4 导出包含 Project/Site/Building/BuildingStorey/Space 层级、墙与楼板、门窗、Opening 以及宿主开孔和填充关系。独立读取检查可以验证单位、对象数量、楼层标高、世界坐标、面积和墙洞几何。任意 BIM 导入、模型无损往返及特定 Revit/Rhino/CAD 接收流程需要另外实现与验收。
+
+当前导出的是方案协调用平面、立面、剖面及房间/门窗表。场地有屏幕视图，尚未输出正式总图 SVG；构件全表、材料规格、节点详图、完整尺寸系统、图号修订和正式图册仍待开发。
+
+结构分析、机电系统、完整疏散与无障碍路径、地方规范规则包、年度采光热工、多专业协同与审签尚未完成。任务目录与检查保留待核验状态。所有建筑交付包均标记为 `coordination-draft`，`engineeringApproved: false`；通过软件测试或用户几何阈值检查不会改变这一工程批准状态。
+
+完整任务依赖及后续批次见 [建筑设计全栈任务与工程验收](docs/BUILDING_DESIGN_STACK.md) 和 [产品路线](docs/ROADMAP.md)。
 
 ## 本地运行
 
-前端无安装依赖。使用 Node.js 22 或更新版本与 Python 3。
+前端无安装依赖。使用 Node.js 22 或更新版本与 Python 3：
 
 ```bash
 npm run build
 npm run dev
 ```
 
-然后访问 `http://localhost:5173`。请通过 HTTP 服务打开，避免浏览器直接双击文件时对 ES modules 和 Web Worker 的限制。
+然后访问 `http://localhost:5173`。通过 HTTP 服务打开页面，以便 ES modules 和 Web Worker 正常加载。模型生成需要配置并连接服务端模型接口；静态页面和参数化方案不需要模型密钥。
 
-独立执行自动化测试：
+独立运行自动化测试：
 
 ```bash
 npm test
 ```
 
-完整构建命令 `node scripts/release.mjs` 会生成新旧示例、完整交付包和源码 ZIP，检查 JavaScript 语法、模块/页面资源链接，并运行全部 Node 测试及独立 Python 交付读取检查。普通构建不要求安装 Radiance、SciPy 或专业 CAD 软件。
+完整构建 `node scripts/release.mjs` 生成各代示例、交付包和源码 ZIP，检查 JavaScript 语法与资源链接，运行 Node 测试及独立 Python 文件读取检查。IFC 和 DXF 的专业格式读取分别使用 IfcOpenShell 与 ezdxf；普通构建缺少可选解析器时会记录未执行项，不能据此声称独立格式验证通过。
+
+需要与 CI 一样强制执行文件解析时，安装验证依赖后运行：
+
+```bash
+python -m pip install --only-binary=:all: ezdxf==1.4.5 ifcopenshell==0.9.0.post1 pytest==9.2.0
+TENSORARCHITECT_REQUIRE_EZDXF=1 TENSORARCHITECT_REQUIRE_IFC=1 npm run build
+```
+
+IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证环境，不进入浏览器应用。普通构建不要求运行 Radiance、SciPy 或商业 CAD/BIM 软件。
 
 ## 可复现交付与版本
 
@@ -76,72 +109,61 @@ npm test
 
 | 输出 | 内容 |
 | --- | --- |
-| `facade-example.tensorarchitect.json` | v0.2 显式多窗验证项目 |
-| `downloads/facade-windows.csv` | 可编辑的窗表模板 |
-| `downloads/TensorArchitect-v0.3.0-delivery.zip` | 默认验证项目的完整交付包 |
-| `downloads/TensorArchitect-v0.3.0-agent-example.tensorarchitect.json` | 真实大模型生成并评议的三方案验证项目，可从“打开项目”载入 |
-| `downloads/TensorArchitect-v0.3.0/` | 同一交付包展开的单文件资料 |
-| `downloads/TensorArchitect-v0.3.0-benchmark.json` | 当前源代码实际计算的默认场景和候选 |
-| `downloads/TensorArchitect-v0.3.0-source.zip` | 包含示例、测试、文档与许可证的源码 |
-| `build-info.json` | 应用/引擎版本、源版本、源码内容哈希及本次交付信息 |
-| `validation.json` | 本次测试、模块哈希、独立参考和浏览器记录状态 |
+| `building-example.tensorarchitect.json` | 两层建筑验证项目 |
+| `downloads/TensorArchitect-v0.4.0-building-example.tensorarchitect.json` | 带发布版本名的同一建筑样例 |
+| `downloads/TensorArchitect-v0.4.0-building-delivery.zip` | 建筑项目、检查、平立剖、房间与门窗 CSV、IFC4、OBJ 及 SHA-256 清单 |
+| `downloads/TensorArchitect-v0.4.0-building/` | 建筑交付包的展开文件 |
+| `facade-example.tensorarchitect.json`、`downloads/facade-windows.csv` | 保留的显式多窗立面样例与窗表模板 |
+| `downloads/TensorArchitect-v0.4.0-delivery.zip` | 保留的立面专项交付包 |
+| `downloads/TensorArchitect-v0.4.0-agent-example.tensorarchitect.json` | 随本版打包的历史 v0.3 真实模型立面项目，在 `facade.html` 打开 |
+| `downloads/TensorArchitect-v0.4.0-benchmark.json` | 当前源码计算的立面默认场景及候选 |
+| `downloads/TensorArchitect-v0.4.0-source.zip` | 包含示例、测试、文档与许可证的源码 |
+| `build-info.json` | 应用与引擎版本、源版本、源码内容哈希及本次交付信息 |
+| `validation.json` | 本次软件/文件测试与各版本外部、浏览器、模型证据状态 |
 | `example.tensorarchitect.json` | 保留的 v0.1 参数项目，用于旧入口和迁移 |
 
-交付包清单将输入场景、求解设置、原始结果和输出文件关联起来。哈希用于检测内容是否发生变化，不表示签名认证、工程批准或对实测建筑的保证。
-
-本地工作树尚未提交时，发布记录使用 `Git HEAD + dirty` 并同时保存实际运行源码的内容哈希。CI 中 `sourceRevision` 对应触发构建的 GitHub 提交。解压源码后可运行相同构建命令重新计算；新运行的时间、运行 ID 和相应交付哈希可以不同。
+交付清单将输入模型、检查结果与文件内容关联起来。哈希用于检测内容变更，不表示签名认证或工程批准。本地工作树尚未提交时，发布记录使用 `Git HEAD + dirty` 并保存实际源码内容哈希；CI 的 `sourceRevision` 对应触发构建的提交。重建会产生新的执行时间，运行 ID 与相应交付哈希也可能改变。
 
 ## 验证记录如何阅读
 
-发布记录区分三类证据：
+### v0.4 当前执行证据
 
-1. **本次执行的软件测试。** `scripts/check.mjs` 执行全部 Node 测试，保存 TAP 输出；v0.1 与 v0.2 套件同时保留。
-2. **独立执行的参考记录。** v0.2 的数值与 Radiance 记录分别位于 `docs/facade-validation.json` 和 `docs/facade-radiance-validation.json`。普通发布将已有记录及其哈希纳入清单，不会冒充重新执行外部求解器；记录不存在时显示 `pending`。发布还会对本次实际生成的交付 ZIP 运行独立 Python CRC/SHA、OBJ 和 SVG 检查，输出 `docs/facade-file-validation.json`；DXF 的 ezdxf 解析检查仅在依赖可用时执行，否则记录 `not-run`。可设置 `TENSORARCHITECT_REQUIRE_EZDXF=1` 将缺少该解析器视为失败。
-3. **真实模型与浏览器观察。** 当前浏览器记录为 `docs/browser-qa-v03.json`，真实模型执行记录为 `docs/design-agent-live-validation.json`。缺失时为 `pending`；旧版浏览器记录保留为历史证据，不能替代新版检查。
+`scripts/check.mjs` 执行全部 Node 测试并保存 TAP 输出。建筑模块的回归包括模型约束、方案与锁定、同源交换几何、立面提取和界面状态；原 v0.1/v0.2/v0.3 测试继续保留。
 
-v0.3 已实际执行概念设计的生成、三方案复算与逐方案评议，以及浏览器中的改造设计、反馈迭代、采用、保存重开和交付导出。可恢复的真实调用样例位于 [`examples/agent-design-example.tensorarchitect.json`](examples/agent-design-example.tensorarchitect.json)。这是合成场景的软件验证案例；模型的美学文案与取舍仍需设计者判断。
+每次发布对当次建筑 ZIP 执行 `scripts/validate-building-files.py`，生成 `docs/building-file-validation.json`。检查包括 ZIP CRC、逐文件 SHA-256、SVG 几何、CSV 净面积和标高、OBJ 对象及体积；依赖可用时，进一步运行 IfcOpenShell schema/EXPRESS 校验与实体几何读回，核对空间层级、门窗宿主、开孔、数量、标高和坐标。强制 IFC 模式缺少依赖或验证失败时构建失败。
 
-生产站点的同源模型调用另有 [实际执行记录](docs/design-agent-production-validation.json)，包含生成、三次确定性复算、评议和 HTTP 检查，并保留执行时的部署版本与源码哈希；后续修改不会改写历史记录。
+发布脚本分别读取 `docs/browser-qa-v04.json` 和 `docs/building-agent-live-validation.json` 作为建筑工作台的浏览器与真实模型证据。只有记录中注明的输入、版本和动作属于实际执行范围；记录缺失时为 `pending`。已有记录不会因打包进新版本而自动成为当次重跑的证据。
 
-独立重建入口包括旧版 `tests/reference-physics.py`、新版 `tests/reference-facade-radiance.py` 和 `scripts/validate-facade-files.py`。它们需要各自声明的外部依赖，应根据脚本和执行记录复现。真实执行范围、版本、容差与结果见对应记录，不能据脚本存在就认定验证通过。
+### 保留的历史专项证据
 
-方法与输入输出的详细定义见 [FACADE_METHODS.md](docs/FACADE_METHODS.md) 和 [FACADE_FILES.md](docs/FACADE_FILES.md)。
+- [v0.3 浏览器记录](docs/browser-qa-v03.json)：立面改造设计、反馈迭代、采用、保存重开和交付等实际操作。
+- [v0.3 真实模型执行](docs/design-agent-live-validation.json)：概念设计生成、三方案复算及逐方案评议；[生产同源调用记录](docs/design-agent-production-validation.json) 另存当时的部署与源码信息。
+- [可恢复的真实模型立面样例](examples/agent-design-example.tensorarchitect.json)：在立面专项中逐个恢复三套收藏方案，查看对应任务书与设计记录。
+- [v0.2 数值参考](docs/facade-validation.json) 与 [Radiance 对照](docs/facade-radiance-validation.json)：对应记录所载的外部遮挡和设计日直射算例。普通发布引用其内容及哈希，不重新执行外部求解器。
 
-## 计算范围
+这些历史记录验证相应版本的立面能力，不替代 v0.4 整体建筑功能的执行记录。立面 ZIP 的独立 Python 检查仍在每次发布执行并生成 `docs/facade-file-validation.json`，ezdxf 缺失时其 DXF 检查记录为 `not-run`。
 
-v0.2 使用一面竖直立面、矩形开口、理想零厚遮阳板及立面局部坐标轴对齐的障碍物箱体。每个窗面对同一个显式几何场景，窗面与天空方向采用数值采样；细小遮挡与低太阳高度问题需要检查采样敏感性。
-
-太阳入射能来自用户给定日期、时段与固定 DNI 的设计情景，默认输入不代表实测天气。玻璃 SHGC 使用常数，其乘积是简化的直射得热指标，包含 SHGC 的透射与吸收后向内放热含义，不是纯光学透射量、制冷负荷、全年能耗或节能率。
-
-**天空可见比例是窗外几何指标。** 它不包含房间内部、反射、工作面照度或完整采光系数，不应标成 DF、sDA、室内采光达标率或法规结论。
-
-软件尚未覆盖任意 BIM/IFC 自动转换、完整房间生成、结构/消防审查、全年气象能耗计算。方案搜索执行的是明确目录和范围内的计算，报告有限搜索策略及不可行情形。
-
-真实项目的几何复核、专业软件接收、预先约定的工程误差和使用价值仍需要合作方提供资料并验收。
+独立复现入口还包括 `tests/reference-physics.py`、`tests/reference-facade-radiance.py` 和 `scripts/validate-facade-files.py`。实际执行范围、版本、容差、依赖和结果以对应记录为准。真实项目仍需提供测绘输入、专业接收软件、预先约定的工程误差以及人员复核结果。
 
 ## GitHub 构建与开发
 
-每次 push 和 pull request 都运行 `.github/workflows/verify.yml`，也可在 Actions 页面手动执行。工作流使用 Node.js 22、Python 3.12 和固定版本 `ezdxf==1.4.5`，执行 `node scripts/release.mjs`；CI 强制检查本次交付 DXF 的独立解析结果。该解析器是验证依赖，不进入浏览器应用。
+每次 push 和 pull request 运行 `.github/workflows/verify.yml`，也可在 Actions 页面手动执行。工作流使用 Node.js 22、Python 3.12，固定 `ezdxf==1.4.5`、`ifcopenshell==0.9.0.post1` 与 `pytest==9.2.0`，执行完整构建并强制 IFC/DXF 独立解析。成功后保存可运行工作台和验证资料。在线站点由 Sites 承载，发布状态需要单独确认。
 
-成功后提供可运行工作台与验证资料两个构建产物。已有在线站点由 Sites 承载；GitHub 工作流负责构建、测试和产物保存，站点发布状态应单独确认。
-
-`dist/` 下 HTML、CSS 和 JavaScript 是应用源码；下载包、文档副本、构建信息与发布记录由脚本生成。全新 checkout 运行 `npm run build` 后再访问下载与资料链接。
+`dist/` 下 HTML、CSS 和 JavaScript 是应用源码；下载包、文档副本、构建信息与发布记录由脚本生成。全新 checkout 先运行 `npm run build`，再访问下载及资料链接。
 
 | 文件 | 职责 |
 | --- | --- |
-| `dist/studio.js`、`studio.css` | 场景编辑、状态、版本、计算与导出 |
-| `dist/design-ui.js`、`design.css`、`design-worker.js` | 任务书、生成、预览、计算、评议与迭代 |
-| `dist/core/design-agent.js` | 严格设计契约、外观、操作验证和构图统计 |
-| `server/` | 模型服务、结构化调用、鉴权和同源代理 |
-| `dist/facade-viewer.js` | 同一场景表面的立面/三维显示与对象选择 |
-| `dist/facade-worker.js` | 计算、搜索、取消和过期响应隔离 |
-| `dist/core/facade-scene.js` | 严格场景格式、坐标、共享表面和基准对齐 |
-| `dist/core/facade-solver.js` | 全场景遮挡、积分、天空可见比例与约束 |
-| `dist/core/facade-search.js` | 锁定对象及限定尺寸目录中的候选搜索 |
-| `dist/core/facade-io.js` | 项目/CSV 导入、几何导出、报告与哈希交付包 |
+| `dist/index.html`、`building.html`、`building-ui.js`、`building.css` | 建筑项目入口、任务书、编辑、比选、问题、版本与交付 |
+| `dist/building-viewer.js` | 建筑平面、三维与场地显示；读取共享模型几何 |
+| `dist/core/building-project.js` | 严格项目格式、几何检查、空间布局、锁定、版本与事务编辑 |
+| `dist/core/building-workflow.js` | 12 个任务域、48 项输入/输出/验收与实现状态 |
+| `dist/core/building-io.js` | 建筑 JSON、平立剖、CSV、IFC4、OBJ 与哈希交付包 |
+| `dist/core/building-facade.js` | 从整体建筑提取实际窗洞与上下文，建立独立立面研究快照 |
+| `server/building-service.js` | 建筑设计模型契约、受控布局参数执行及调用来源 |
+| `server/gateway-worker.js`、`site-worker.js` | 服务端模型鉴权、供应商调用与同源代理 |
+| `dist/facade.html`、`studio.js`、`design-ui.js` 与 `core/facade-*.js` | 保留的立面编辑、美学 agent、物理计算与交换能力 |
 | `dist/legacy.html` 与原 v0.1 模块 | 代表窗研究工具和迁移起点 |
-| `tests/` | 数值、场景、文件与流程回归，以及独立参考入口 |
-| `examples/` | 可检查的输入模板与案例资料 |
-| `docs/` | 方法、格式、证据与试点验收要求 |
+| `scripts/validate-building-files.py` | 建筑交付 ZIP 的独立解析及 IFC 语义/几何核对 |
+| `tests/`、`examples/`、`docs/` | 回归与独立参考、验证样例、任务范围与验收证据 |
 
 后续修改使用功能分支和 pull request，在所需检查通过后合入 `main`。本仓库遵循已有的 [Apache License 2.0](LICENSE)。
