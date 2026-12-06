@@ -26,6 +26,8 @@ jobs:
           TENSORARCHITECT_REQUIRE_EZDXF: '1'
           TENSORARCHITECT_REQUIRE_IFC: '1'
         run: node scripts/release.mjs
+      - name: Verify stored Blender evidence (no render)
+        run: node scripts/check-blender-evidence.mjs
       - name: Check current-source preset evidence
         run: |
           node --input-type=module <<'JS'
