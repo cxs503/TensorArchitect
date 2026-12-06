@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="TensorArchitect 原创庭院学习中心：从真实建筑几何深化的可编辑 Blender 展示模型，包含 Cycles 外观、庭院、剖切与室内渲染，并公开源项目、建模脚本及设计待办。">
+  <title>庭院学习中心 · Blender 建筑展示 — TensorArchitect</title>
+  <style>
+    :root {
+      --paper: #f6f3ec;
+      --white: #fffcf6;
+      --ink: #263a32;
+      --muted: #617069;
+      --line: #d7dcd2;
+      --accent: #7c4e35;
+      --soft: #e9ede4;
+      --warm: #eee3d5;
+      --page: 1264px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 24px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      line-height: 1.85;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-underline-offset: 4px; }
+    a:hover { color: var(--accent); }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; }
+    img { display: block; width: 100%; height: auto; }
+    figure, p, h1, h2, h3 { margin: 0; }
+    h1, h2, h3 { font-weight: 500; }
+    .wrap { width: min(var(--page), calc(100% - 80px)); margin-inline: auto; }
+    .skip {
+      position: absolute;
+      left: 20px;
+      top: -100px;
+      z-index: 2;
+      padding: 8px 16px;
+      background: var(--white);
+    }
+    .skip:focus { top: 12px; }
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 100px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { text-decoration: none; font-size: 17px; font-weight: 650; letter-spacing: -.35px; }
+    .brand span { display: block; margin-top: 1px; font-size: 10px; font-weight: 500; letter-spacing: 2.3px; color: var(--muted); }
+    .back { font-size: 14px; text-decoration: none; }
+    .back span { margin-right: 7px; }
+    .intro { display: grid; grid-template-columns: 1.1fr .9fr; gap: 64px; align-items: end; padding: 74px 0 48px; }
+    .eyebrow { color: var(--accent); font-size: 12px; font-weight: 650; letter-spacing: 2px; }
+    h1 {
+      margin: 17px 0 16px;
+      font-family: "Songti SC", "Noto Serif SC", "STSong", serif;
+      font-size: clamp(40px, 5.2vw, 72px);
+      line-height: 1.22;
+      letter-spacing: 1px;
+    }
+    .english { color: var(--muted); font-size: 13px; letter-spacing: 2.4px; line-height: 1.5; }
+    .intro-copy { max-width: 530px; padding-bottom: 3px; color: var(--muted); font-size: 17px; }
+    .intro-copy strong { color: var(--ink); font-weight: 600; }
+    .jump-links { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 22px; font-size: 14px; }
+    .hero-image { background: var(--soft); }
+    .hero-image img { aspect-ratio: 8 / 5; object-fit: cover; }
+    .caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 15px 0;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+    .caption strong { color: var(--ink); font-weight: 550; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 28px;
+      padding: 29px 0 31px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .metric { padding-left: 26px; border-left: 1px solid var(--line); }
+    .metric:first-child { padding-left: 0; border: 0; }
+    .metric-value { font-size: clamp(24px, 2.6vw, 35px); line-height: 1.4; letter-spacing: -.8px; }
+    .metric-value small { margin-left: 6px; font-size: 14px; letter-spacing: 0; }
+    .metric-label { margin-top: 6px; font-size: 13px; color: var(--muted); }
+    .section { padding-top: 86px; }
+    .section-heading { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; margin-bottom: 32px; }
+    .section-number { display: block; margin-bottom: 11px; font-size: 12px; color: var(--accent); letter-spacing: 2px; }
+    h2 { font-family: "Songti SC", "Noto Serif SC", "STSong", serif; font-size: clamp(28px, 3vw, 39px); line-height: 1.5; }
+    .section-copy { color: var(--muted); padding-top: 3px; }
+    .render-link { display: block; background: var(--soft); }
+    .render-link img { aspect-ratio: 8 / 5; object-fit: cover; }
+    .image-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .image-pair .caption { display: block; }
+    .image-pair .caption strong { display: block; margin-bottom: 6px; font-size: 16px; }
+    .image-pair .caption p { max-width: 560px; }
+    .scope-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 30px; }
+    .scope-card { border-top: 1px solid var(--line); padding-top: 22px; }
+    .scope-card h3 { margin-bottom: 12px; font-size: 19px; }
+    .scope-card p { color: var(--muted); font-size: 15px; }
+    .scope-card .count { display: block; margin-bottom: 10px; color: var(--accent); font-size: 12px; letter-spacing: 1px; }
+    .material-line { display: flex; gap: 20px 26px; flex-wrap: wrap; margin: 32px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; }
+    .material-line li { display: inline-flex; align-items: center; gap: 9px; }
+    .swatch { width: 18px; height: 18px; border: 1px solid #00000012; border-radius: 50%; }
+    .plaster { background: #d9d4c4; }
+    .stone { background: #c7bdab; }
+    .wood { background: #986e44; }
+    .metal { background: #3d3b33; }
+    .green { background: #687c67; }
+    .review { margin-top: 82px; padding: 38px 40px 40px; background: var(--warm); }
+    .review-title { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; margin-bottom: 26px; }
+    .review h2 { font-size: 29px; }
+    .status { color: var(--accent); font-size: 12px; letter-spacing: .8px; }
+    .review-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+    .review h3 { font-size: 17px; margin-bottom: 10px; }
+    .review p { font-size: 14px; color: #5d6056; }
+    .review-footnote { padding-top: 24px; margin-top: 26px; border-top: 1px solid #cabba9; }
+    .sources { padding-bottom: 68px; }
+    .source-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+    .source-card {
+      display: block;
+      padding: 24px;
+      border: 1px solid var(--line);
+      text-decoration: none;
+      background: var(--white);
+    }
+    .source-card:hover { border-color: var(--accent); }
+    .source-card strong { display: block; margin-bottom: 8px; font-size: 16px; font-weight: 550; }
+    .source-card span { display: block; font-size: 13px; line-height: 1.8; color: var(--muted); }
+    .source-card strong span { display: inline; color: var(--accent); }
+    .evidence { margin-top: 23px; max-width: 920px; font-size: 13px; color: var(--muted); }
+    .footer { display: flex; justify-content: space-between; gap: 28px; padding: 25px 0 34px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    @media (max-width: 900px) {
+      .wrap { width: calc(100% - 48px); }
+      .intro { gap: 34px; padding-top: 52px; }
+      .intro-copy { font-size: 15px; }
+      .section-heading { gap: 32px; }
+      .metric { padding-left: 18px; }
+      .scope-grid, .review-grid { gap: 24px; }
+      .review { padding: 30px; }
+      .source-grid { gap: 14px; }
+      .source-card { padding: 20px; }
+    }
+    @media (max-width: 680px) {
+      .wrap { width: calc(100% - 36px); }
+      .masthead { min-height: 80px; gap: 14px; }
+      .brand { font-size: 16px; }
+      .brand span { font-size: 9px; letter-spacing: 1.7px; }
+      .back { font-size: 12px; }
+      .intro { grid-template-columns: 1fr; gap: 26px; padding: 40px 0 30px; }
+      h1 { margin-top: 13px; }
+      .intro-copy { max-width: none; font-size: 16px; }
+      .caption { display: block; padding-top: 12px; }
+      .caption > span { display: block; margin-top: 4px; }
+      .metrics { grid-template-columns: 1fr 1fr; gap: 23px 0; padding: 23px 0; margin-top: 16px; }
+      .metric:nth-child(3) { padding-left: 0; border: 0; }
+      .metric-value { font-size: 27px; }
+      .metric-label { font-size: 12px; }
+      .section { padding-top: 55px; }
+      .section-heading { grid-template-columns: 1fr; gap: 18px; margin-bottom: 25px; }
+      .image-pair, .scope-grid, .review-grid, .source-grid { grid-template-columns: 1fr; }
+      .image-pair { gap: 26px; }
+      .scope-grid { gap: 25px; margin-top: 22px; }
+      .review { margin-top: 54px; padding: 26px 22px; }
+      .review-title { display: block; margin-bottom: 23px; }
+      .status { display: block; margin-top: 7px; }
+      .review-grid { gap: 24px; }
+      .review-footnote { margin-top: 23px; padding-top: 20px; }
+      .sources { padding-bottom: 42px; }
+      .footer { display: block; line-height: 1.8; }
+      .footer p + p { margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">跳至作品内容</a>
+  <header class="wrap masthead">
+    <a class="brand" href="../building.html">TensorArchitect<span>ARCHITECTURAL STUDIES</span></a>
+    <a class="back" href="../building.html"><span aria-hidden="true">←</span>返回建筑工作台</a>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="intro" aria-labelledby="project-title">
+      <div>
+        <p class="eyebrow">原创建筑深化 · BLENDER CYCLES</p>
+        <h1 id="project-title">庭院学习中心</h1>
+        <p class="english" lang="en">COURTYARD LEARNING COMMONS</p>
+      </div>
+      <div class="intro-copy">
+        <p>四翼围合一处开放庭院。暖色墙面、木色遮阳和可见的室内空间，将一份继续教育中心草案深化为<strong>可编辑的建筑展示模型</strong>。</p>
+        <nav class="jump-links" aria-label="作品章节">
+          <a href="#courtyard">庭院与室内</a>
+          <a href="#cutaway">查看剖切</a>
+          <a href="#review">设计待办</a>
+        </nav>
+      </div>
+    </section>
+
+    <figure>
+      <a class="hero-image render-link" href="blender-courtyard-exterior.jpg" aria-label="查看外观渲染大图">
+        <img src="blender-courtyard-exterior.jpg" alt="庭院学习中心外观：两层四翼体量围合中央庭院，暖色立面、窗框遮阳、入口和场地共同构成建筑展示。" fetchpriority="high" decoding="async">
+      </a>
+      <figcaption class="caption">
+        <strong>01 / 外观 · 四翼围合与立面细部</strong>
+        <span>真实 Blender 场景 · Cycles 渲染</span>
+      </figcaption>
+    </figure>
+
+    <div class="metrics" aria-label="源项目尺度">
+      <div class="metric"><p class="metric-value">60 × 48<small>m</small></p><p class="metric-label">建筑外包络</p></div>
+      <div class="metric"><p class="metric-value">24 × 19.2<small>m</small></p><p class="metric-label">中央庭院</p></div>
+      <div class="metric"><p class="metric-value">2 × 3.8<small>m</small></p><p class="metric-label">两层 · 每层层高</p></div>
+      <div class="metric"><p class="metric-value">4<small>翼</small></p><p class="metric-label">保留独立楼栋关系</p></div>
+    </div>
+
+    <section id="courtyard" class="section" aria-labelledby="courtyard-title">
+      <div class="section-heading">
+        <div><span class="section-number">02 — 03 / 空间与材料</span><h2 id="courtyard-title">从院落走进学习空间</h2></div>
+        <p class="section-copy">窗洞具有真实深度，框、玻璃和遮阳分别建模。庭院的石材铺装、树池与坐凳延续到室内的木色家具和浅色地面，让建筑的材料与使用尺度可以被观察和讨论。</p>
+      </div>
+      <div class="image-pair">
+        <figure>
+          <a class="render-link" href="blender-courtyard-courtyard.jpg" aria-label="查看庭院渲染大图">
+            <img src="blender-courtyard-courtyard.jpg" alt="人视尺度的中央庭院，展示实体窗框与遮阳、树池、木色坐凳和石材铺装。" loading="lazy" decoding="async">
+          </a>
+          <figcaption class="caption"><strong>02 / 庭院 · 人的尺度</strong><p>植物、阴影和可停留的边缘形成室外学习意向。景观与场地细节属于本次新增展示设计。</p></figcaption>
+        </figure>
+        <figure>
+          <a class="render-link" href="blender-courtyard-interior.jpg" aria-label="查看室内渲染大图">
+            <img src="blender-courtyard-interior.jpg" alt="学习空间室内渲染，展示桌椅、教学屏、材料、灯具以及真实门窗构件。" loading="lazy" decoding="async">
+          </a>
+          <figcaption class="caption"><strong>03 / 室内 · 材料与陈设</strong><p>家具和照明表达一种使用设想。画面的明亮程度包含人工布光，不等同于天然采光或照度验证。</p></figcaption>
+        </figure>
+      </div>
+      <ul class="material-line" aria-label="主要材料">
+        <li><span class="swatch plaster" aria-hidden="true"></span>暖色矿物墙面</li>
+        <li><span class="swatch stone" aria-hidden="true"></span>浅色石材</li>
+        <li><span class="swatch wood" aria-hidden="true"></span>木色细部</li>
+        <li><span class="swatch metal" aria-hidden="true"></span>深铜色金属</li>
+        <li><span class="swatch green" aria-hidden="true"></span>低饱和绿植与织物</li>
+      </ul>
+    </section>
+
+    <section id="cutaway" class="section" aria-labelledby="cutaway-title">
+      <div class="section-heading">
+        <div><span class="section-number">04 / 实体与剖切</span><h2 id="cutaway-title">看见墙后的空间</h2></div>
+        <p class="section-copy">剖切视角单独展示西翼，临时隐藏屋顶和部分外墙，读出楼层、房间、梯段与楼板洞口。完整建筑保留在场景中，墙、框、玻璃、楼梯和家具可以分别编辑。</p>
+      </div>
+      <figure>
+        <a class="render-link" href="blender-courtyard-cutaway.jpg" aria-label="查看西翼剖切渲染大图">
+          <img src="blender-courtyard-cutaway.jpg" alt="西翼建筑剖切展示：两层空间、室内隔墙、家具、实际楼梯与贯通楼板的洞口。" loading="lazy" decoding="async">
+        </a>
+        <figcaption class="caption"><strong>04 / 西翼剖切 · 原模型保留完整几何</strong><span>剖切为展示可见性设置，非施工剖面图</span></figcaption>
+      </figure>
+      <div class="scope-grid">
+        <article class="scope-card">
+          <span class="count">72 个空间记录</span>
+          <h3>保留源项目关系</h3>
+          <p>楼栋位置、层高、房间、墙和门沿用原项目。空间总数包含交通、楼梯与备用空间，不能理解为教室数量。</p>
+        </article>
+        <article class="scope-card">
+          <span class="count">146 个外窗</span>
+          <h3>洞口中的真实构件</h3>
+          <p>外窗在单独的立面深化版本中重新组织，避开翼楼遮挡面；增加框、玻璃、窗台与遮阳。开窗尺度仍是设计假设。</p>
+        </article>
+        <article class="scope-card">
+          <span class="count">8 处楼层间楼梯</span>
+          <h3>贯通上下层的实体</h3>
+          <p>源几何提供梯段、平台和楼板洞；栏杆与扶手是新增展示构件，其构造、尺寸及专业适用性仍需审查。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="review" class="review" aria-labelledby="review-title">
+      <div class="review-title"><h2 id="review-title">展示深化之后，仍需设计</h2><span class="status">可编辑展示模型 · 专业设计待深化</span></div>
+      <div class="review-grid">
+        <article>
+          <h3>6 间教室无直接外窗</h3>
+          <p>立面审查在北翼、西翼和东翼分别识别出两间没有直接外窗的教学班空间。房间布局、天然采光与通风条件仍需改进，渲染不能替代这项审查。</p>
+        </article>
+        <article>
+          <h3>1,283.04 ㎡用途尚待确定</h3>
+          <p>原项目中的备用面积在 Blender 中布置为共享阅读与学习空间。这是新增展示用途假设；源项目仍保留未分配状态，没有将其计为原任务书已满足的功能。</p>
+        </article>
+        <article>
+          <h3>四翼仍为独立楼栋</h3>
+          <p>体量相接不代表已有跨翼室内连通。整体交通、疏散、无障碍、结构和机电需要进一步设计；雨棚、栏杆、屋面设备与光伏外观亦未完成专业计算。</p>
+        </article>
+      </div>
+      <p class="review-footnote">本作是新建的原创继续教育学习中心研究。平台原有案例是参数化构成研究；本模型不属于原案例建筑的实测复原，也未形成施工 BIM 或工程验收结论。</p>
+    </section>
+
+    <section id="sources" class="section sources" aria-labelledby="sources-title">
+      <div class="section-heading">
+        <div><span class="section-number">来源与复现</span><h2 id="sources-title">从源项目继续编辑</h2></div>
+        <p class="section-copy">模型按楼栋与楼层组织构件，保留源对象关联及新增设计标记。源项目、立面导出和 Blender 建模脚本分别公开，便于追溯几何与展示假设。</p>
+      </div>
+      <div class="source-grid">
+        <a class="source-card" href="https://github.com/cxs503/TensorArchitect/raw/refs/heads/main/examples/blender/courtyard-learning-centre.blend">
+          <span>可编辑成品</span><strong>下载 Blender 模型</strong><p>完整几何、材质、灯光与四个相机，无外部贴图依赖。</p>
+        </a>
+        <a class="source-card" href="https://github.com/cxs503/TensorArchitect/blob/main/examples/courtyard-learning-centre.tensorarchitect-building.json">
+          <strong>原始学习中心项目 <span aria-hidden="true">↗</span></strong>
+          <span>查看任务书、四翼几何、房间与未分配空间。GitHub · JSON</span>
+        </a>
+        <a class="source-card" href="https://github.com/cxs503/TensorArchitect/blob/main/scripts/export-blender-project.mjs">
+          <strong>立面与源几何导出 <span aria-hidden="true">↗</span></strong>
+          <span>查看真实开窗、翼部遮挡筛选、房间对应与立面审查。GitHub · JavaScript</span>
+        </a>
+        <a class="source-card" href="https://github.com/cxs503/TensorArchitect/tree/main/scripts/blender">
+          <strong>Blender 建模脚本 <span aria-hidden="true">↗</span></strong>
+          <span>查看主体导入、构件细化、材质、家具、景观和四个相机。GitHub · Python</span>
+        </a>
+      </div>
+      <p class="evidence">本页作品图由实际 Blender 场景使用 Cycles 渲染。实际对象与网格数量、Blender 版本、采样设置、图像尺寸及耗时以成品对应的渲染清单为准；清单记录渲染执行，不替代建筑专业验收。<a href="https://github.com/cxs503/TensorArchitect/blob/main/docs/BLENDER_MODELS.md">阅读完整模型说明与复现步骤</a>。</p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>TensorArchitect / 原创庭院学习中心 / 建筑展示研究</p>
+    <p><a href="../building.html">返回建筑工作台</a> · <a href="#project-title">回到作品开头</a></p>
+  </footer>
+</body>
+</html>

@@ -19,6 +19,10 @@ excluded_parts = {'downloads', '__pycache__', '.openai', '.sites-local', 'artifa
 def excluded(relative):
     return (any(part in excluded_parts or part.startswith(('.env', '.dev.vars')) for part in relative.parts)
             or relative.parts[:2] == ('dist', 'server')
+            # The separately downloadable editable Blender binary is generated
+            # from the included project data and scripts; avoid duplicating it
+            # inside the source ZIP and therefore inside the static Worker.
+            or relative.suffix == '.blend'
             or relative.name.startswith('qa-'))
 
 

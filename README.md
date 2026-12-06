@@ -156,6 +156,16 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 
 交付清单将输入模型、检查结果与文件内容关联起来。哈希用于检测内容变更，不表示签名认证或工程批准。本地工作树尚未提交时，发布记录使用 `Git HEAD + dirty` 并保存实际源码内容哈希；CI 的 `sourceRevision` 对应触发构建的提交。重建会产生新的执行时间，运行 ID 与相应交付哈希也可能改变。
 
+## Blender 建模与真实渲染
+
+[庭院学习中心作品页](docs/blender-courtyard.html)展示一套从项目实体几何继续深化的原创建筑模型：60×48m 外包络、两层、真实中央庭院，包含有厚度的墙和门窗洞、独立窗框玻璃、实际楼梯与板洞、遮阳、栏杆、室内家具、屋面及场地景观。四张图均由同一 Blender 场景通过 Cycles 实际渲染。
+
+- [可编辑 Blender 场景](examples/blender/courtyard-learning-centre.blend)
+- [模型来源、细部范围与复现步骤](docs/BLENDER_MODELS.md)
+- [源项目与立面导出器](scripts/export-blender-project.mjs)、[Blender 建模与独立核验脚本](scripts/blender)
+
+这是一套完整可编辑的建筑展示场景。原世界案例仍属于构成研究，本样例也不是名建筑测绘复原或施工BIM。四翼仍是独立楼栋；6间教学空间缺少直接外窗、备用区用途和专业条件仍待设计。渲染中的材料、照明和家具不替代专业验证。
+
 ## 验证记录如何阅读
 
 ### v0.6 当前源码的独立执行记录

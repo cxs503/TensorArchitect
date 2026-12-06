@@ -1,0 +1,113 @@
+{
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "engine": "CYCLES",
+  "device": "CPU",
+  "denoising": false,
+  "source": "courtyard-learning-centre.presentation.tensorarchitect-building.json",
+  "sourceSHA256": "b98c5b206a11f87d2d83f1dd950f4a67bfa4a95e33b51ce28350df517c7d08e7",
+  "coordinateOffsetM": [
+    42.0,
+    36.0,
+    0
+  ],
+  "blend": {
+    "filename": "TensorArchitect_Courtyard_Learning_Centre.blend",
+    "bytes": 5972628,
+    "sha256": "21e445cd1fea688b63483993c1ed65572ccd0dd844474e8e6723e0d493cf1f72"
+  },
+  "objects": 13231,
+  "meshes": 1486,
+  "meshPolygons": 166374,
+  "collections": 51,
+  "materials": 21,
+  "components": {
+    "floor": 4,
+    "roof": 4,
+    "stair-flight": 16,
+    "stair-landing": 8,
+    "wall": 96,
+    "door-assembly": 72,
+    "window-assembly": 146,
+    "railing-stair-assemblies": 8,
+    "furnished-rooms": 48
+  },
+  "sceneDefinitionSHA256": "f5499848d8d6c0af773918d3c2db11269f0c497936f074fbf33eea401648a6dd",
+  "renders": [
+    {
+      "view": "exterior",
+      "filename": "courtyard-exterior.png",
+      "bytes": 2077681,
+      "sha256": "56847ee650880af121421274a671aa8efb813c5428085eff163f29d2c18c5f0d",
+      "jpeg": {
+        "filename": "courtyard-exterior.jpg",
+        "bytes": 281107,
+        "sha256": "40fba371b3eb26eacdd1dfd46ea17f22d3c8ad6e4a573a915fab42cad9bbc979"
+      },
+      "seconds": 139.476,
+      "width": 1600,
+      "height": 1000,
+      "samples": 128
+    },
+    {
+      "view": "courtyard",
+      "filename": "courtyard-courtyard.png",
+      "bytes": 2669160,
+      "sha256": "c969ae76a3e562c9c4e4c2913cb5ba761bec0b0839d7d10ee346cc9553e70783",
+      "jpeg": {
+        "filename": "courtyard-courtyard.jpg",
+        "bytes": 505828,
+        "sha256": "482000504429ea072cbbad2a36876d6b3158414357e0306d82280f04ee492fff"
+      },
+      "seconds": 240.345,
+      "width": 1600,
+      "height": 1000,
+      "samples": 128
+    },
+    {
+      "view": "cutaway",
+      "filename": "courtyard-cutaway.png",
+      "bytes": 2112772,
+      "sha256": "74ca4c81b4b2948d79225ceb3920317fb63a9e8f8f84ddf0859899a8591cb019",
+      "jpeg": {
+        "filename": "courtyard-cutaway.jpg",
+        "bytes": 239721,
+        "sha256": "a3efe0edcdb28fa339e6009ca716b1ba4758e09a3c2bc25c126583ffd48f8229"
+      },
+      "seconds": 142.316,
+      "width": 1600,
+      "height": 1000,
+      "samples": 128
+    },
+    {
+      "view": "interior",
+      "filename": "courtyard-interior.png",
+      "bytes": 3060850,
+      "sha256": "d08a757bb1c108ba7f2f6097007b03dce81c1d90f47dfbf345a8d494f9ce0bdd",
+      "jpeg": {
+        "filename": "courtyard-interior.jpg",
+        "bytes": 612902,
+        "sha256": "ec0eceab34eedeb693673af5032f99fb5f1dec927841245f5a2d0c8834caf50e"
+      },
+      "seconds": 249.636,
+      "width": 1600,
+      "height": 1000,
+      "samples": 128
+    }
+  ],
+  "elapsedSeconds": 821.817,
+  "engineeringApproved": false,
+  "limitations": [
+    "Original synthetic design, not a surveyed building or complete construction BIM.",
+    "Furniture in original reserve spaces is a new use assumption.",
+    "Exterior façade audit and all professional checks remain applicable.",
+    "Roof, railing, shading, landscape, light and material details are presentation assumptions."
+  ],
+  "deliveryPreparation": {
+    "scope": "Opening viewport and selection only; geometry and rendered pixels unchanged",
+    "script": "scripts/blender/prepare_scene_delivery.py",
+    "scriptSHA256": "a9dc9c16a3c2c4e21373c0547534b550aa0ed044fb29cf4007d1aa6a3e252b5a",
+    "openingCamera": "CAM / exterior",
+    "fullModelVisible": true
+  }
+}
