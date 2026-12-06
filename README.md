@@ -111,6 +111,7 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 | --- | --- |
 | `building-example.tensorarchitect.json` | 两层建筑验证项目 |
 | `downloads/TensorArchitect-v0.4.0-building-example.tensorarchitect.json` | 带发布版本名的同一建筑样例 |
+| `downloads/TensorArchitect-v0.4.0-building-agent-example.tensorarchitect-building.json` | 真实线上模型生成的建筑项目，包含三套可恢复设计版本与调用来源 |
 | `downloads/TensorArchitect-v0.4.0-building-delivery.zip` | 建筑项目、检查、平立剖、房间与门窗 CSV、IFC4、OBJ 及 SHA-256 清单 |
 | `downloads/TensorArchitect-v0.4.0-building/` | 建筑交付包的展开文件 |
 | `facade-example.tensorarchitect.json`、`downloads/facade-windows.csv` | 保留的显式多窗立面样例与窗表模板 |
@@ -127,6 +128,9 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 ## 验证记录如何阅读
 
 ### v0.4 当前执行证据
+
+- [建筑模型真实调用记录](docs/building-agent-live-validation.json)：从私有生产站点调用已配置的模型，核对部署源码哈希，再将三套返回方案按模型参数独立重建、复算、采用和保存重开。记录保留实际调用时间、用量、输入/输出哈希与当时的部署身份；后续打包不改写其执行时间。
+- [可恢复的真实建筑三方案项目](examples/building-agent-example.tensorarchitect-building.json)：在项目工作台点击“打开项目”，然后到“版本与交付”恢复三套方案。它仍是合成验证项目，所有专业待核验项保留。
 
 `scripts/check.mjs` 执行全部 Node 测试并保存 TAP 输出。建筑模块的回归包括模型约束、方案与锁定、同源交换几何、立面提取和界面状态；原 v0.1/v0.2/v0.3 测试继续保留。
 

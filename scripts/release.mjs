@@ -8,7 +8,7 @@ import { generateCandidates } from '../dist/core/optimizer.js';
 import { createProject, serializeProject, exportReport, exportCSV, exportDXF, exportOBJ } from '../dist/core/project.js';
 import { DEFAULT_SCENE, SCENE_ENGINE_VERSION } from '../dist/core/facade-scene.js';
 import { createBuildingProject, analyzeBuildingProject, BUILDING_PROJECT_VERSION } from '../dist/core/building-project.js';
-import { serializeBuildingProject, createBuildingDelivery } from '../dist/core/building-io.js';
+import { serializeBuildingProject, parseBuildingProject, createBuildingDelivery } from '../dist/core/building-io.js';
 import { searchScene } from '../dist/core/facade-search.js';
 import { createFacadeProject, parseFacadeProject, serializeFacadeProject, windowCsvTemplate, createDelivery } from '../dist/core/facade-io.js';
 
@@ -124,6 +124,9 @@ if (checkedDelivery.artifactSHA256 !== deliveryMetadata.sha256) throw new Error(
 const buildingProject = createBuildingProject();
 write('dist/building-example.tensorarchitect.json', serializeBuildingProject(buildingProject));
 write(`dist/downloads/TensorArchitect-v${version}-building-example.tensorarchitect.json`, serializeBuildingProject(buildingProject));
+const buildingAgentExampleFile = path.join(root, 'examples/building-agent-example.tensorarchitect-building.json');
+if(fs.existsSync(buildingAgentExampleFile))write(`dist/downloads/TensorArchitect-v${version}-building-agent-example.tensorarchitect-building.json`,
+  serializeBuildingProject(parseBuildingProject(fs.readFileSync(buildingAgentExampleFile,'utf8'))));
 const buildingDelivery = await createBuildingDelivery(buildingProject, { sourceRevision });
 const buildingDeliveryName = `TensorArchitect-v${version}-building-delivery.zip`;
 write(`dist/downloads/${buildingDeliveryName}`, buildingDelivery.zip);
