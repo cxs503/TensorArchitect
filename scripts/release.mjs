@@ -9,6 +9,9 @@ import { createProject, serializeProject, exportReport, exportCSV, exportDXF, ex
 import { DEFAULT_SCENE, SCENE_ENGINE_VERSION } from '../dist/core/facade-scene.js';
 import { createBuildingProject, analyzeBuildingProject, BUILDING_PROJECT_VERSION } from '../dist/core/building-project.js';
 import { serializeBuildingProject, parseBuildingProject, createBuildingDelivery } from '../dist/core/building-io.js';
+import { BUILDING_FAMILIES, TYPOLOGY_AXES, resolveBuildingProfile, createProjectForType, evaluateTypeRequirements } from '../dist/core/building-types.js';
+import { ARCHITECTURE_CASES } from '../dist/core/architecture-cases.js';
+import { createMassingStudy, serializeMassingStudy, massingMesh, analyzeMassingStudy, MASSING_STRATEGIES } from '../dist/core/architecture-massing.js';
 import { searchScene } from '../dist/core/facade-search.js';
 import { createFacadeProject, parseFacadeProject, serializeFacadeProject, windowCsvTemplate, createDelivery } from '../dist/core/facade-io.js';
 
@@ -139,11 +142,20 @@ if(buildingCheck.status!==0)throw new Error(buildingCheck.stderr||buildingCheck.
 const buildingFileRecord=JSON.parse(fs.readFileSync(path.join(root,'docs/building-file-validation.json'),'utf8'));
 if(buildingFileRecord.zipSHA256!==buildingDeliveryMetadata.sha256)throw new Error('Independent reader validated a different building delivery');
 
+const atlasTypes=BUILDING_FAMILIES.flatMap(f=>f.types.map(t=>({familyId:f.id,typeId:t.id,name:t.name})));
+const atlasCaseRecords=ARCHITECTURE_CASES.map(c=>{const study=createMassingStudy(c),mesh=massingMesh(study);if(mesh.vertices.some(v=>v.some(n=>!Number.isFinite(n))))throw new Error('Invalid study vertices: '+c.id);return {id:c.id,name:c.name,typeId:c.typeId,strategy:study.strategy,analysis:analyzeMassingStudy(study),sources:c.sources};});
+const atlasTypeRecords=BUILDING_FAMILIES.map(f=>{const typeId=f.types[0].id,profile=resolveBuildingProfile({typeId}),project=createProjectForType(profile),analysis=analyzeBuildingProject(project);return {familyId:f.id,typeId,spaceCount:project.spaces.length,programCount:project.program.length,geometryErrors:analysis.checks.filter(c=>c.status==='fail'&&c.source==='geometry').length,requirements:evaluateTypeRequirements(profile,project).summary};});
+if(atlasTypeRecords.some(t=>t.geometryErrors))throw new Error('A type-family default has a geometric error');
+const atlasRecord={schemaVersion:1,version,generatedAt,sourceRevision,counts:{families:BUILDING_FAMILIES.length,types:atlasTypes.length,axes:Object.keys(TYPOLOGY_AXES).length,cases:ARCHITECTURE_CASES.length,strategies:MASSING_STRATEGIES.length},types:atlasTypeRecords,cases:atlasCaseRecords,engineeringApproved:false,scope:'Classification and editable original composition studies; type-specific programmes in the rectangular kernel; specialized professional validation remains pending.'};
+json('dist/downloads/architecture-atlas-catalog.json',{version,types:atlasTypes,axes:TYPOLOGY_AXES,cases:ARCHITECTURE_CASES});
+json('docs/atlas-validation.json',atlasRecord);
+write('dist/downloads/architecture-study-example.json',serializeMassingStudy(createMassingStudy(ARCHITECTURE_CASES[0])));
+
 const build = {
   schemaVersion: 2, application: 'TensorArchitect', version, generatedAt,
   sourceRevision, gitCommit, sourceDirty, sourceContentSHA256, runtime: process.version,
   engines: { building: BUILDING_PROJECT_VERSION, facade: SCENE_ENGINE_VERSION, legacy: ENGINE_VERSION },
-  sourceHashes, delivery: deliveryMetadata, buildingDelivery: buildingDeliveryMetadata,
+  sourceHashes, atlas:atlasRecord.counts, delivery: deliveryMetadata, buildingDelivery: buildingDeliveryMetadata,
   scope: 'Project-level architectural coordination: sites, buildings, storeys, clear spaces, walls and hosted openings; retained facade physics study. Shipped inputs are validation examples, not surveyed projects.',
 };
 json('dist/build-info.json', { ...build, verificationStatus: 'pending-tests' });
@@ -159,7 +171,7 @@ if (check.status !== 0) {
 }
 const summary = JSON.parse(check.stdout.trim().split('\n').at(-1));
 const suites = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.mjs')).sort();
-const browserQA = evidence('docs/browser-qa-v04.json');
+const browserQA = evidence('docs/browser-qa-v05.json');
 const numerical = evidence('docs/facade-validation.json');
 const radiance = evidence('docs/facade-radiance-validation.json');
 const files = evidence('docs/facade-file-validation.json');
@@ -176,7 +188,8 @@ const record = {
     facade: suites.filter(name => name.startsWith('facade-')),
     building: suites.filter(name => name.startsWith('building-')),
     designAgent: suites.filter(name => /^(design-|model-|site-)/.test(name)),
-    legacy: suites.filter(name => !/^(building-|facade-|design-|model-|site-)/.test(name)),
+    atlas: suites.filter(name => /^(architecture-|atlas-)/.test(name)),
+    legacy: suites.filter(name => !/^(architecture-|atlas-|building-|facade-|design-|model-|site-)/.test(name)),
     execution: 'All listed Node test suites executed by scripts/check.mjs during this release.',
     tap: 'docs/test-results.tap',
   },
@@ -184,6 +197,8 @@ const record = {
   independentFileValidation: files,
   independentBuildingValidation: {...evidence('docs/building-file-validation.json'),execution:'this-release'},
   browserQA,
+  atlasValidation:atlasRecord,
+  previousBuildingBrowserQA:evidence('docs/browser-qa-v04.json'),
   previousFacadeBrowserQA: evidence('docs/browser-qa-v02.json'),
   previousDesignBrowserQA: evidence('docs/browser-qa-v03.json'),
   legacyBrowserQA: evidence('docs/browser-qa.json'),
@@ -197,7 +212,7 @@ const record = {
     professionalCadReceipt: 'pending',
     fieldMeasurement: 'not-performed',
   },
-  scope: 'v0.4 adds a canonical building project, model-selected executable spatial planning, real wall openings, multi-storey views, project checks and independently parsed IFC4 delivery. Geometry is axis-aligned and rectangular. Stair cores are space reservations, not complete stairs. Statutory area, fire, accessibility, structural and MEP design, detailed construction documents and receiving-software approval remain unverified. Existing facade methods retain their documented physical limits. No design-code approval or professional sign-off is implied.',
+  scope: 'v0.5 adds a multidimensional building typology, differentiated input/programme/task modules, source-backed world architecture case records, twelve original editable massing strategies, and explicit envelope-to-workbench translation. Specialized typology engines remain pending. The platform includes a canonical building project, model-selected executable spatial planning, real wall openings, multi-storey views, project checks and independently parsed IFC4 delivery. Geometry is axis-aligned and rectangular. Stair cores are space reservations, not complete stairs. Statutory area, fire, accessibility, structural and MEP design, detailed construction documents and receiving-software approval remain unverified. Existing facade methods retain their documented physical limits. No design-code approval or professional sign-off is implied.',
 };
 json('dist/validation.json', record);
 json('docs/release-validation.json', record);

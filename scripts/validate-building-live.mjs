@@ -11,6 +11,7 @@ import {
   generateBuildingLayout, applyBuildingAlternative, buildingProjectKey,
   saveBuildingVersion,
 } from '../dist/core/building-project.js';
+import {createProjectForType} from '../dist/core/building-types.js';
 import { serializeBuildingProject, parseBuildingProject } from '../dist/core/building-io.js';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -18,7 +19,7 @@ const digest = value => createHash('sha256').update(value).digest('hex');
 const jsonDigest = value => digest(JSON.stringify(value));
 if (process.argv.includes('--help')) {
   console.log('Usage: node scripts/validate-building-live.mjs --stdin');
-  console.log('Hidden JSON: {url, token, transport:"site"|"gateway", outputDirectory?, brief?, expectedSourceRevision?}');
+  console.log('Hidden JSON: {url, token, transport:"site"|"gateway", outputDirectory?, brief?, profile?, expectedSourceRevision?}');
   console.log('Site mode checks deployed source hashes before spending a model request. No model is called by --help.');
   process.exit(0);
 }
@@ -107,7 +108,7 @@ async function call(route, body) {
 }
 
 const sources = [
-  'dist/core/building-project.js', 'dist/core/building-io.js',
+  'dist/core/building-project.js', 'dist/core/building-io.js', 'dist/core/building-types.js',
   'server/building-service.js', 'server/model-client.js',
   'server/gateway-worker.js', 'server/site-worker.js',
   'scripts/validate-building-live.mjs',
@@ -121,7 +122,7 @@ log({ stage: 'connected', provider: connection.provider, requestedModel: connect
 let deployedBuild = null;
 if (transport === 'site') {
   const { value: build } = await call('/build-info.json');
-  for (const name of ['dist/core/building-project.js', 'server/building-service.js', 'server/model-client.js']) {
+  for (const name of ['dist/core/building-project.js', 'dist/core/building-types.js', 'server/building-service.js', 'server/model-client.js']) {
     assert.equal(build.sourceHashes?.[name], sourceHashes[name], 'Deployed source differs from local verification code: ' + name);
   }
   if (config.expectedSourceRevision) assert.equal(build.sourceRevision, config.expectedSourceRevision, 'Unexpected deployed source revision.');
@@ -129,7 +130,7 @@ if (transport === 'site') {
   log({ stage: 'source-verified', ...deployedBuild });
 }
 
-const project = createBuildingProject();
+const project = config.profile?createProjectForType(config.profile):createBuildingProject();
 const brief = config.brief || '根据这个两层办公建筑的空间任务书生成三套完整平面设计，分别探索中央水平走道、纵向走道和沿边单侧走道。保留场地、建筑外轮廓、楼层、空间需求数量与用户控制阈值；结合实际目标面积调整走道净宽、需求排序和面积分配权重。外观应安静、现代、温润，以浅色主体和克制的暖色重点组织层次。说明交通组织、房间宽深比、面积满足度和构图之间的具体取舍。楼梯仅为预留空间，消防、结构、机电和构造均保留待专业核验。';
 assert.equal(typeof brief, 'string'); assert.ok(brief.trim() && brief.length <= 6000);
 const input = { project, brief };
