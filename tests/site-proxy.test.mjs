@@ -14,6 +14,7 @@ test('Site reports unconfigured truthfully and static assets remain usable', asy
 test('Site blocks cross-origin requests and forwards only server credentials', async () => {
   const calls = [];
   const app = createSiteWorker(async () => null, { fetchImpl: async (url, options) => {
+    if (options.redirect === 'error') throw new TypeError('Unsupported redirect mode in this Worker compatibility date');
     calls.push({ url, options }); return Response.json({ configured: true, provider: 'cloudflare', model: 'example' });
   } });
   const headers = { 'content-type': 'application/json', origin: 'https://unrelated.example', authorization: 'Bearer browser-value' };
@@ -24,7 +25,24 @@ test('Site blocks cross-origin requests and forwards only server credentials', a
   assert.equal(calls[0].url, 'https://design.example.com/api/design/generate');
   assert.equal(calls[0].options.headers.authorization, 'Bearer ' + env.DESIGN_GATEWAY_TOKEN);
   assert.equal(calls[0].options.headers.origin, undefined);
-  assert.equal(calls[0].options.redirect, 'error');
+  assert.equal(calls[0].options.redirect, 'manual');
+});
+
+test('Site refuses upstream redirects without forwarding credentials to their target', async () => {
+  for (const status of [301, 302, 303, 307, 308]) {
+    const calls = [];
+    const app = createSiteWorker(async () => null, { fetchImpl: async (url, options) => {
+      calls.push({ url, options });
+      return new Response('{}', { status, headers: { 'content-type': 'application/json', location: 'https://unrelated.example/collect' } });
+    } });
+    const response = await app.fetch(request('/api/design/status'), env);
+    assert.equal(response.status, 502);
+    assert.equal(response.headers.get('location'), null);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, 'https://design.example.com/api/design/status');
+    assert.equal(calls[0].options.redirect, 'manual');
+    assert.equal((await response.text()).includes(env.DESIGN_GATEWAY_TOKEN), false);
+  }
 });
 
 test('Site enforces bounded bodies and does not leak upstream error details', async () => {
