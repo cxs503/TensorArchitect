@@ -4,7 +4,7 @@
   "applicationVersion": "0.4.0",
   "environment": "Desktop Chrome through managed Sites preview and CUA",
   "url": "http://127.0.0.1:4173/",
-  "completedAt": "2026-12-06T02:02:28.165868+00:00",
+  "completedAt": "2026-12-06T02:09:01.879796+00:00",
   "isRealProject": false,
   "checks": [
     {
@@ -52,6 +52,12 @@
       "name": "Application console after refresh",
       "status": "passed",
       "evidence": "No application warning/error entries observed after refreshed 3D and controls; browser-extension logs excluded."
+    },
+    {
+      "name": "Real production model output restored in browser",
+      "status": "passed",
+      "evidence": "Imported the exact project from real run building-055c6bdf-739d-4fa7-b2da-29213514d9b8. Three named saved variants and cloudflare / @cf/meta/llama-3.3-70b-json provenance appeared. Restored central layout (913.8 m2) and perimeter layout (901.4 m2); both showed 18 spaces and zero geometry errors. Run history survived restores.",
+      "artifactSHA256": "ab5944dee610b0ebc8d851782e632f60fe05383e533566129f8ef4e9b4392847"
     }
   ],
   "clientSourceHashes": {
@@ -437,7 +443,7 @@
   "limitations": [
     "Synthetic office building; no surveyed client project or professional approval.",
     "Desktop interaction was inspected; no mobile session was executed.",
-    "Real provider execution is recorded separately after production deployment.",
+    "Real provider execution ran through the private production API; the browser imported the resulting project and restored variants. The browser generation button was not used for that live call.",
     "Initial full workflow preceded the final request-compaction and depth-rendering fixes; refreshed rendering, version restore, invalid-input handling and issue lifecycle were then rechecked."
   ]
 }

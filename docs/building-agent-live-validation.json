@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "kind": "real-building-model-validation",
+  "isRealProject": false,
+  "transport": "private-site-same-origin-api",
+  "origin": "https://tensorarchitect.chuxuesen.chatgpt.site",
+  "startedAt": "2026-12-06T02:06:35.877Z",
+  "completedAt": "2026-12-06T02:06:58.833Z",
+  "provider": "cloudflare",
+  "requestedModel": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "actualModel": "@cf/meta/llama-3.3-70b-json",
+  "run": {
+    "id": "building-055c6bdf-739d-4fa7-b2da-29213514d9b8",
+    "role": "building-planner",
+    "provider": "cloudflare",
+    "model": "@cf/meta/llama-3.3-70b-json",
+    "requestedModel": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "startedAt": "2026-12-06T02:06:43.263Z",
+    "completedAt": "2026-12-06T02:06:58.672Z",
+    "latencyMs": 15409,
+    "requestIds": [
+      "chatcmpl-00442ccf-c232-4ded-b207-24a69a2a2e42"
+    ],
+    "attempts": 1,
+    "repairs": 0,
+    "usage": {
+      "inputTokens": 1230,
+      "outputTokens": 587,
+      "totalTokens": 1817
+    },
+    "inputHash": "9be4d30ae776bba3a27aa591c9c3312ec68c9c0506a781b47d101b7ecd7d3fee",
+    "outputHash": "6e833bb17034d8b50d30e12036ac18dda9af529efcb6e1a97e6ad5c269321d4a",
+    "baseKey": "building-v1:12257:643a85152fa33727",
+    "execution": "deterministic-building-kernel",
+    "alternatives": 3,
+    "parameters": [
+      {
+        "id": "A01",
+        "parameters": {
+          "strategy": "horizontal",
+          "corridorWidth": 2.2,
+          "programOrder": [
+            "P-OFFICE",
+            "P-MEETING",
+            "P-SERVICE"
+          ],
+          "roomWeights": {
+            "P-OFFICE": 1,
+            "P-MEETING": 0.8,
+            "P-SERVICE": 1.2
+          }
+        }
+      },
+      {
+        "id": "A02",
+        "parameters": {
+          "strategy": "vertical",
+          "corridorWidth": 1.9,
+          "programOrder": [
+            "P-MEETING",
+            "P-OFFICE",
+            "P-SERVICE"
+          ],
+          "roomWeights": {
+            "P-OFFICE": 1.1,
+            "P-MEETING": 0.9,
+            "P-SERVICE": 1.1
+          }
+        }
+      },
+      {
+        "id": "A03",
+        "parameters": {
+          "strategy": "perimeter",
+          "corridorWidth": 2.5,
+          "programOrder": [
+            "P-SERVICE",
+            "P-OFFICE",
+            "P-MEETING"
+          ],
+          "roomWeights": {
+            "P-OFFICE": 1.2,
+            "P-MEETING": 0.7,
+            "P-SERVICE": 1.3
+          }
+        }
+      }
+    ]
+  },
+  "deployedBuild": {
+    "version": "0.4.0",
+    "sourceRevision": "7a16c5f328636b577c5578d800338a826f0103b9",
+    "sourceDirty": false,
+    "generatedAt": "2026-12-06T02:04:37.197Z"
+  },
+  "localGitCommit": "7a16c5f328636b577c5578d800338a826f0103b9",
+  "sourceHashes": {
+    "dist/core/building-project.js": "05153b4b7fd670eefbb8e2459a33ab0a0f6da80b9460406018464733ba728959",
+    "dist/core/building-io.js": "7f0c9797b4ead51d83bd56ef43962c805455b2a4d7f3d84e3a71bc9996b20a57",
+    "server/building-service.js": "b187b03740af9e596c0dd3a595a10bfe93bad2874b2e331ba14f01cca1ed7d88",
+    "server/model-client.js": "21c56e058cfe1ef850dfa10a4bf3414a9a5a83fb9b07d262042c61c23a5a7676",
+    "server/gateway-worker.js": "d57c03c9ffe3501e3030f23738291032326563026075fbbb8c2be32a00b776d4",
+    "server/site-worker.js": "c7cff5b3cc509d55e3a70d4303183269b00d8c208212fce62f7f922212d07f33",
+    "scripts/validate-building-live.mjs": "30051f010967badbd824fa01204d5bfed98a6e5ea667ce7d7afabc2c1f6e640e"
+  },
+  "requestSHA256": "c95d14c2acb8e6f8a2c8b4455bab47e9f972e9c06e8c454be920ee89b9c74301",
+  "verifiedOutputSHA256": "6e833bb17034d8b50d30e12036ac18dda9af529efcb6e1a97e6ad5c269321d4a",
+  "modelInputHashStatus": "server-reported",
+  "checks": {
+    "actualProviderRequests": true,
+    "alternatives": 3,
+    "distinctGeometries": 3,
+    "parameterReexecutions": 3,
+    "deterministicAnalyses": 3,
+    "adoptionChecks": 3,
+    "projectRoundtrips": 3,
+    "controlsUnchanged": true,
+    "outputHashVerified": true,
+    "exampleRestorableVersions": 3,
+    "engineeringApproved": false
+  },
+  "candidates": [
+    {
+      "id": "A01",
+      "name": "中央水平走道方案",
+      "parameters": {
+        "strategy": "horizontal",
+        "corridorWidth": 2.2,
+        "programOrder": [
+          "P-OFFICE",
+          "P-MEETING",
+          "P-SERVICE"
+        ],
+        "roomWeights": {
+          "P-OFFICE": 1,
+          "P-MEETING": 0.8,
+          "P-SERVICE": 1.2
+        }
+      },
+      "geometryHash": "f8ed8e7abff4a8403c70e7abb8f963630a3349daf32bb4758ce8483c686a2451",
+      "summary": {
+        "siteArea": 2640,
+        "footprintArea": 504,
+        "grossFloorArea": 1008,
+        "netSpaceArea": 913.839999704,
+        "circulationArea": 120.56,
+        "buildingHeight": 7.2,
+        "floorAreaRatio": 0.38181818181818183,
+        "coverage": 0.19090909090909092,
+        "spaceCount": 18,
+        "levelCount": 2,
+        "buildingCount": 1,
+        "doorCount": 18,
+        "windowCount": 10,
+        "errorCount": 0,
+        "warningCount": 1,
+        "pendingCount": 7,
+        "geometryValid": true,
+        "readyForCoordination": true,
+        "engineeringApproved": false
+      },
+      "checks": {
+        "parametersReexecuted": true,
+        "analysisRecomputed": true,
+        "adoptionValidated": true,
+        "projectRoundtrip": true,
+        "controlsUnchanged": true,
+        "allSpacesConnected": true
+      },
+      "projectSHA256": "f84e11d1d762d14c80f4f5a0868106f6f7508075e52be9229bf015bb75fa2899"
+    },
+    {
+      "id": "A02",
+      "name": "纵向走道方案",
+      "parameters": {
+        "strategy": "vertical",
+        "corridorWidth": 1.9,
+        "programOrder": [
+          "P-MEETING",
+          "P-OFFICE",
+          "P-SERVICE"
+        ],
+        "roomWeights": {
+          "P-OFFICE": 1.1,
+          "P-MEETING": 0.9,
+          "P-SERVICE": 1.1
+        }
+      },
+      "geometryHash": "644d5433c1084db20782c823f389f6603d0c52e106153e9f6f0962179fd76299",
+      "summary": {
+        "siteArea": 2640,
+        "footprintArea": 504,
+        "grossFloorArea": 1008,
+        "netSpaceArea": 909.48,
+        "circulationArea": 66.11999999999999,
+        "buildingHeight": 7.2,
+        "floorAreaRatio": 0.38181818181818183,
+        "coverage": 0.19090909090909092,
+        "spaceCount": 18,
+        "levelCount": 2,
+        "buildingCount": 1,
+        "doorCount": 18,
+        "windowCount": 10,
+        "errorCount": 0,
+        "warningCount": 1,
+        "pendingCount": 7,
+        "geometryValid": true,
+        "readyForCoordination": true,
+        "engineeringApproved": false
+      },
+      "checks": {
+        "parametersReexecuted": true,
+        "analysisRecomputed": true,
+        "adoptionValidated": true,
+        "projectRoundtrip": true,
+        "controlsUnchanged": true,
+        "allSpacesConnected": true
+      },
+      "projectSHA256": "e5e20049c32c382aed13f9f68ca6dd30be5c6ffa17d35065015971c1075402ab"
+    },
+    {
+      "id": "A03",
+      "name": "沿边单侧走道方案",
+      "parameters": {
+        "strategy": "perimeter",
+        "corridorWidth": 2.5,
+        "programOrder": [
+          "P-SERVICE",
+          "P-OFFICE",
+          "P-MEETING"
+        ],
+        "roomWeights": {
+          "P-OFFICE": 1.2,
+          "P-MEETING": 0.7,
+          "P-SERVICE": 1.3
+        }
+      },
+      "geometryHash": "f195ab4e78ba6e4dbe777094874ac5f66e9f60b4b9f175264bc49de4bdde7033",
+      "summary": {
+        "siteArea": 2640,
+        "footprintArea": 504,
+        "grossFloorArea": 1008,
+        "netSpaceArea": 901.3999997059998,
+        "circulationArea": 137,
+        "buildingHeight": 7.2,
+        "floorAreaRatio": 0.38181818181818183,
+        "coverage": 0.19090909090909092,
+        "spaceCount": 18,
+        "levelCount": 2,
+        "buildingCount": 1,
+        "doorCount": 18,
+        "windowCount": 10,
+        "errorCount": 0,
+        "warningCount": 2,
+        "pendingCount": 7,
+        "geometryValid": true,
+        "readyForCoordination": true,
+        "engineeringApproved": false
+      },
+      "checks": {
+        "parametersReexecuted": true,
+        "analysisRecomputed": true,
+        "adoptionValidated": true,
+        "projectRoundtrip": true,
+        "controlsUnchanged": true,
+        "allSpacesConnected": true
+      },
+      "projectSHA256": "b8880fad98b0d34dea4cd08c4cb190ac9e37dde432472959579eb849f94c0c9d"
+    }
+  ],
+  "project": {
+    "path": "building-agent-example.tensorarchitect-building.json",
+    "sha256": "ab5944dee610b0ebc8d851782e632f60fe05383e533566129f8ef4e9b4392847",
+    "bytes": 101016
+  },
+  "responseBytes": 93222,
+  "limitations": [
+    "Synthetic dimensional verification project, not a surveyed client building or engineering approval.",
+    "Candidate planning requirements may remain unmet; each candidate records its actual failed and pending checks.",
+    "The server reports the model-context input hash; the verifier separately hashes the exact HTTP input and verifies the actual output hash.",
+    "This record validates an executed model sample, not a guarantee of every future generation or aesthetic quality.",
+    "Stairs remain reserved spaces; structure, fire safety, MEP, accessibility and construction details remain unverified."
+  ],
+  "deployment": {
+    "siteCommit": "e8369cb68a572bcd9c57c51119daf3f7d8b66282",
+    "siteVersion": "appgprj_6b144e0eb6808191be5035dbda0487bb~appgver_7590dec357488191b5133aabda5d1f03",
+    "deploymentId": "appgdep_6b14c30279e481918367968e219c6084",
+    "deploymentStatus": "succeeded",
+    "envRevision": 1,
+    "siteURL": "https://tensorarchitect.chuxuesen.chatgpt.site",
+    "gatewayETag": "b236830608001ec7edb5e499fdd2601d739093557e296bb6de469f9674579e54",
+    "gatewayUploadedAt": "2026-12-06T01:40:31.870481Z"
+  }
+}
