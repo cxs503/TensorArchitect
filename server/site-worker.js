@@ -1,4 +1,5 @@
 /** Same-origin Site entry point. Model credentials never enter a browser asset. */
+import {handleProjectRequest} from './project-service.js';
 const API_PATHS = new Map([
   ['/api/design/status', 'GET'],
   ['/api/design/generate', 'POST'],
@@ -79,6 +80,7 @@ export function createSiteWorker(assetLookup, { fetchImpl = (...args) => fetch(.
   return {
     async fetch(request, env = {}) {
       const url = new URL(request.url);
+      if (url.pathname === '/api/projects' || url.pathname.startsWith('/api/projects/')) return handleProjectRequest(request, env);
       if (!url.pathname.startsWith('/api/')) {
         if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
         const asset = await assetLookup(url.pathname, request);

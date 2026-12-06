@@ -1,7 +1,9 @@
 /** Building coordination exchange. All geometry uses metres and the canonical project. */
 import { normalizeBuildingProject, analyzeBuildingProject } from './building-project.js';
 import {resolveBuildingProfile,buildTypeBrief,evaluateTypeRequirements} from './building-types.js';
-import {deriveStairGeometry,subtractRectangles} from './building-stairs.js';
+import {deriveStairGeometry} from './building-stairs.js';
+import {createBuildingDrawingSet,buildingOpeningMarks,exportBuildingDrawingSVG as measuredDrawingSVG,wallFrame,wallPoint,wallMaterialCells as wallCells,buildingSlabDefinitions as slabDefinitions,buildingSlabCells as slabCells} from './building-drawings.js';
+export {exportBuildingDXF,exportBuildingDrawingSVG,createBuildingDrawingSet,createBuildingDrawingView} from './building-drawings.js';
 
 const encoder = new TextEncoder();
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -12,6 +14,8 @@ const csv = value => { let s=String(value??'');if(typeof value==='string'&&/^[=+
 const byId = list => new Map(list.map(item => [item.id, item]));
 const EPS = 1e-8;
 const VERSION = '0.6.0';
+/** UTF-8 bytes, shared by project save, import, ZIP and browser file checks. */
+export const BUILDING_PROJECT_MAX_BYTES = 32 * 1024 * 1024;
 export const BUILDING_EXCHANGE_LIMITATIONS = [
   '建筑协调草案，未经工程签审；几何面积不自动等于法定建筑面积。',
   '仅轴对齐矩形建筑、净空间、直墙及矩形门窗洞；门窗填充体为简化闭合板。',
@@ -21,9 +25,14 @@ export const BUILDING_EXCHANGE_LIMITATIONS = [
   'IFC4 导出范围为项目、场地、建筑、楼层、空间、墙、楼板、门窗、楼梯总成、梯段、平台及洞口关系；不代表任意 BIM 导入或目标专业软件接收验收。',
 ];
 
-export function serializeBuildingProject(input) { return json(normalizeBuildingProject(input)); }
+function requireProjectSize(text) {
+  if (text.length > BUILDING_PROJECT_MAX_BYTES || encoder.encode(text).byteLength > BUILDING_PROJECT_MAX_BYTES) throw new RangeError('项目 JSON 超过 32 MiB UTF-8 上限；未导出不可重开的文件，请保留原始项目并减少另存副本中的历史记录。');
+  return text;
+}
+export function serializeBuildingProject(input) { return requireProjectSize(json(normalizeBuildingProject(input))); }
 export function parseBuildingProject(text) {
-  if (typeof text !== 'string' || text.length > 20_000_000) throw new TypeError('项目文件须为不超过 20 MB 的 JSON 文本。');
+  if (typeof text !== 'string') throw new TypeError('项目文件须为 JSON 文本。');
+  requireProjectSize(text);
   let value; try { value = JSON.parse(text); } catch { throw new TypeError('项目 JSON 无法解析。'); }
   return normalizeBuildingProject(value);
 }
@@ -42,14 +51,6 @@ function requireBuilding(ctx, id) {
   if (!building) throw new RangeError('没有对应建筑。');
   return building;
 }
-function wallFrame(wall) {
-  const dx = wall.x2 - wall.x1, dy = wall.y2 - wall.y1, length = Math.hypot(dx, dy);
-  return { length, ux: dx / length, uy: dy / length };
-}
-function wallPoint(wall, u, v = 0) {
-  const { ux, uy } = wallFrame(wall);
-  return [wall.x1 + ux * u - uy * v, wall.y1 + uy * u + ux * v];
-}
 function openingRectangle(wall, opening) {
   const a = wallPoint(wall, opening.offset, -wall.thickness / 2), b = wallPoint(wall, opening.offset + opening.width, wall.thickness / 2);
   return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), width: Math.abs(b[0] - a[0]), depth: Math.abs(b[1] - a[1]) };
@@ -57,14 +58,6 @@ function openingRectangle(wall, opening) {
 function wallRectangle(wall) {
   const a = wallPoint(wall, 0, -wall.thickness / 2), b = wallPoint(wall, wallFrame(wall).length, wall.thickness / 2);
   return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), width: Math.abs(b[0] - a[0]), depth: Math.abs(b[1] - a[1]) };
-}
-function slabDefinitions(project) {
-  const tops = new Map(project.buildings.map(building => [building.id, project.levels.filter(level => level.buildingId === building.id).sort((a, b) => (b.elevation + b.height) - (a.elevation + a.height))[0]?.id]));
-  return project.levels.map(level => ({ id: 'slab-' + level.id, levelId: level.id, buildingId: level.buildingId, elevation: level.elevation + level.height - level.slabThickness, thickness: level.slabThickness, kind: tops.get(level.buildingId) === level.id ? 'roof' : 'floor' }));
-}
-function slabCells(ctx,slab) {
-  const building=ctx.buildings.get(slab.buildingId);
-  return subtractRectangles({x:0,y:0,width:building.width,depth:building.depth},ctx.stairs.openings.filter(o=>o.slabId===slab.id));
 }
 
 function sheet(title, subtitle, width, height, body, meta = '') {
@@ -125,6 +118,7 @@ export function exportBuildingPlanSVG(input, levelId) {
 export function exportBuildingElevationSVG(input, { buildingId, side = 'south' } = {}) {
   if (!['south', 'north', 'east', 'west'].includes(side)) throw new RangeError('立面方向无效。');
   const ctx = context(input), p = ctx.project, building = requireBuilding(ctx, buildingId);
+  if(!p.levels.some(l=>l.buildingId===building.id))return measuredDrawingSVG(p,{kind:'elevation',buildingId:building.id,side});
   const levels = p.levels.filter(l => l.buildingId === building.id), top = Math.max(...levels.map(l => l.elevation + l.height)), bottomZ = Math.min(0, ...levels.map(l => l.elevation));
   const horizontal = ['south', 'north'].includes(side), reverse = ['north', 'east'].includes(side), span = horizontal ? building.width : building.depth;
   const scale = Math.min(900 / span, 480 / Math.max(top - bottomZ, .1)), left = (1120 - span * scale) / 2, base = 620;
@@ -150,6 +144,7 @@ export function exportBuildingSectionSVG(input, { buildingId, axis = 'x', positi
   const limit = axis === 'x' ? building.width : building.depth;
   if (position === undefined) position = limit / 2;
   if (!Number.isFinite(position) || position < 0 || position > limit) throw new RangeError('剖切位置须在建筑范围内。');
+  if(!p.levels.some(l=>l.buildingId===building.id))return measuredDrawingSVG(p,{kind:'section',buildingId:building.id,axis,position});
   const levels = p.levels.filter(l => l.buildingId === building.id), top = Math.max(...levels.map(l => l.elevation + l.height)), z0 = Math.min(0, ...levels.map(l => l.elevation));
   const span = axis === 'x' ? building.depth : building.width, scale = Math.min(900 / span, 490 / Math.max(top - z0, .1)), left = (1120 - span * scale) / 2, base = 620;
   const X = u => left + u * scale, Y = z => base - (z - z0) * scale;
@@ -179,15 +174,6 @@ export function exportBuildingSectionSVG(input, { buildingId, axis = 'x', positi
   return sheet(p.name + ' · A—A 剖面', building.name + ' · 剖切平面 ' + axis + ' = ' + n(position) + ' m（建筑局部坐标）· 绘制相交的墙、开洞楼板、梯段与平台', 1120, 740, body, ' data-section-axis="' + axis + '" data-section-position="' + n(position) + '"');
 }
 
-function wallCells(wall, openings) {
-  const length = wallFrame(wall).length, us = [...new Set([0, length, ...openings.flatMap(o => [o.offset, o.offset + o.width])])].sort((a,b) => a-b), zs = [...new Set([0, wall.height, ...openings.flatMap(o => [o.sill, o.sill + o.height])])].sort((a,b) => a-b), cells = [];
-  for (let i = 0; i < us.length - 1; i++) for (let j = 0; j < zs.length - 1; j++) {
-    const u0=us[i], u1=us[i+1], z0=zs[j], z1=zs[j+1], uc=(u0+u1)/2, zc=(z0+z1)/2;
-    if (u1-u0 < EPS || z1-z0 < EPS || openings.some(o => uc > o.offset-EPS && uc < o.offset+o.width+EPS && zc > o.sill-EPS && zc < o.sill+o.height+EPS)) continue;
-    cells.push({u0,u1,z0,z1});
-  }
-  return cells;
-}
 const BOX_FACES = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
 export function buildingMesh(input) {
   const ctx = context(input), p = ctx.project, vertices=[], faces=[], objects=[];
@@ -210,7 +196,9 @@ export function buildingMesh(input) {
 export function exportBuildingOBJ(input) {
   const mesh=buildingMesh(input), rows=['# TensorArchitect building coordination draft','# Units: metre. x/y horizontal, z up. Site origin is (0,0,0).','# Wall cells contain actual rectangular voids. Doors/windows are schematic closed panels.','# Adapted stairs include treads, landings and slab penetrations from the shared geometry. Railings and structure remain undesigned.'];
   rows.push(...mesh.vertices.map(v=>'v '+v.map(n).join(' ')));
-  let previous='';for(const face of mesh.faces){const group=face.kind+'_'+face.objectId.replace(/[^a-zA-Z0-9_-]/g,'_');if(group!==previous){rows.push('g '+group);previous=group;}rows.push('f '+face.indices.map(i=>i+1).join(' '));}
+  // Canonical IDs contain no whitespace. Preserve their legal ./: characters;
+  // lossy substitution previously merged e.g. A.B and A:B into one OBJ group.
+  let previous='';for(const face of mesh.faces){const group=face.kind+'_'+face.objectId;if(group!==previous){rows.push('g '+group);previous=group;}rows.push('f '+face.indices.map(i=>i+1).join(' '));}
   return rows.join('\n')+'\n';
 }
 export function exportBuildingSpacesCSV(input) {
@@ -219,8 +207,8 @@ export function exportBuildingSpacesCSV(input) {
   return '\uFEFF'+rows.map(row=>row.map(csv).join(',')).join('\r\n')+'\r\n';
 }
 export function exportBuildingOpeningsCSV(input) {
-  const ctx=context(input), rows=[['opening_id','building_id','level_id','wall_id','kind','name','offset_from_wall_start_m','width_m','height_m','sill_above_floor_m','bottom_world_z_m']];
-  for(const o of ctx.project.openings){const w=ctx.walls.get(o.wallId),l=ctx.levels.get(w.levelId);rows.push([o.id,l.buildingId,l.id,w.id,o.kind,o.name,o.offset,o.width,o.height,o.sill,l.elevation+o.sill]);}
+  const ctx=context(input),marks=buildingOpeningMarks(ctx.project), rows=[['opening_id','building_id','level_id','wall_id','kind','name','offset_from_wall_start_m','width_m','height_m','sill_above_floor_m','bottom_world_z_m','drawing_mark']];
+  for(const o of ctx.project.openings){const w=ctx.walls.get(o.wallId),l=ctx.levels.get(w.levelId);rows.push([o.id,l.buildingId,l.id,w.id,o.kind,o.name,o.offset,o.width,o.height,o.sill,l.elevation+o.sill,marks[o.id]]);}
   return '\uFEFF'+rows.map(row=>row.map(csv).join(',')).join('\r\n')+'\r\n';
 }
 
@@ -283,7 +271,7 @@ const CRC_TABLE=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&
 function crc32(bytes){let crc=0xffffffff;for(const b of bytes)crc=CRC_TABLE[(crc^b)&255]^(crc>>>8);return (crc^0xffffffff)>>>0;}
 function zipStore(files){const local=[],central=[];let offset=0;const header=n=>{const bytes=new Uint8Array(n);return {bytes,v:new DataView(bytes.buffer)};};for(const f of files){if(!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(f.name))throw new RangeError('交付文件名无效。');const name=encoder.encode(f.name),body=encoder.encode(f.content),crc=crc32(body),a=header(30+name.length);a.v.setUint32(0,0x04034b50,true);a.v.setUint16(4,20,true);a.v.setUint16(6,0x800,true);a.v.setUint16(12,33,true);a.v.setUint32(14,crc,true);a.v.setUint32(18,body.length,true);a.v.setUint32(22,body.length,true);a.v.setUint16(26,name.length,true);a.bytes.set(name,30);local.push(a.bytes,body);const b=header(46+name.length);b.v.setUint32(0,0x02014b50,true);b.v.setUint16(4,20,true);b.v.setUint16(6,20,true);b.v.setUint16(8,0x800,true);b.v.setUint16(14,33,true);b.v.setUint32(16,crc,true);b.v.setUint32(20,body.length,true);b.v.setUint32(24,body.length,true);b.v.setUint16(28,name.length,true);b.v.setUint32(42,offset,true);b.bytes.set(name,46);central.push(b.bytes);offset+=a.bytes.length+body.length;}const size=central.reduce((sum,b)=>sum+b.length,0),end=header(22);end.v.setUint32(0,0x06054b50,true);end.v.setUint16(8,files.length,true);end.v.setUint16(10,files.length,true);end.v.setUint32(12,size,true);end.v.setUint32(16,offset,true);const bytes=new Uint8Array(offset+size+22);let cursor=0;for(const chunk of [...local,...central,end.bytes]){bytes.set(chunk,cursor);cursor+=chunk.length;}return bytes;}
 
-export async function createBuildingDelivery(input,{sourceRevision='not-specified'}={}) {
+export async function createBuildingDelivery(input,{sourceRevision='not-specified',drawingOptions={}}={}) {
   const project=normalizeBuildingProject(input),analysis=analyzeBuildingProject(project),stairs=deriveStairGeometry(project),createdAt=new Date().toISOString(),projectText=serializeBuildingProject(project),files=[
     {name:'project.tensorarchitect-building.json',mime:'application/json',content:projectText},
     {name:'analysis.json',mime:'application/json',content:json(analysis)},
@@ -295,15 +283,20 @@ export async function createBuildingDelivery(input,{sourceRevision='not-specifie
   ];
   const typeRequirements=project.designProfile?evaluateTypeRequirements(resolveBuildingProfile(project.designProfile),project):null;
   if(typeRequirements){files.push({name:'type-requirements.json',mime:'application/json',content:json(typeRequirements)});files.push({name:'type-brief.txt',mime:'text/plain',content:buildTypeBrief(project.designProfile)+'\n'});}
-  const safeId=id=>id.replace(/[^a-zA-Z0-9_-]/g,'_');
-  for(const l of project.levels)files.push({name:'plan-'+safeId(l.id)+'.svg',mime:'image/svg+xml',content:exportBuildingPlanSVG(project,l.id)});
-  for(const b of project.buildings){for(const side of ['south','north','east','west'])files.push({name:'elevation-'+safeId(b.id)+'-'+side+'.svg',mime:'image/svg+xml',content:exportBuildingElevationSVG(project,{buildingId:b.id,side})});files.push({name:'section-'+safeId(b.id)+'.svg',mime:'image/svg+xml',content:exportBuildingSectionSVG(project,{buildingId:b.id,axis:'y',position:b.depth/2})});}
+  const drawings=createBuildingDrawingSet(project,drawingOptions);
+  for(const sheet of drawings.sheets) {
+    files.push({name:sheet.filename,mime:'image/svg+xml',content:sheet.svg});
+    files.push({name:sheet.dxfFilename,mime:'application/dxf',content:sheet.dxf});
+  }
+  files.push({name:'drawing-index.json',mime:'application/json',content:json(drawings.index)});
+  files.push({name:'drawing-book.html',mime:'text/html',content:drawings.html});
   if(new Set(files.map(f=>f.name)).size!==files.length)throw new RangeError('对象 ID 导致重复交付文件名。');
   const manifest={schemaVersion:1,kind:'tensorarchitect-building-delivery',stage:'coordination-draft',engineeringApproved:false,createdAt,sourceRevision:String(sourceRevision),projectId:project.id,revision:project.revision,units:'m',axis:'x/y horizontal; z up; building x/y relative to site; storey elevation relative to project zero',projectSHA256:await digest(projectText),summary:copy(analysis.summary),stairs:copy(stairs.summary),checks:copy(analysis.checks),limitations:[...BUILDING_EXCHANGE_LIMITATIONS],files:[]};
   files.push({name:'README.txt',mime:'text/plain',content:'# TensorArchitect 建筑协调交付草案\n\n'+project.name+'\n\n'+
     '项目可通过 project.tensorarchitect-building.json 恢复。analysis.json 是当前输入重新执行的面积、几何与自定义条件检查；它不表示消防、结构、无障碍或施工图规范审查完成。\n\n'+
     (typeRequirements?'type-brief.txt 保存类型专属输入与设计要点；type-requirements.json 为当前类型输入和空间需求的复核状态，专业事项保持待核验。混合用途份额为意向输入，未宣称已实现按份额分区。\n\n':'')+
-    'plan-*.svg 为逐层平面，elevation-*.svg 为建筑局部四向立面，section-*.svg 在图头标明实际剖切坐标。所有尺寸以 m 为单位。空间与门窗清单可用 CSV 打开。\n\n'+
+    'drawing-book.html 是可离线打印的 A3 横向图册；选择实际大小 100%，关闭适应页面及浏览器页眉页脚。site-plan、plan-*、elevation-*、section-* 分别为总图、逐层平面、四向立面和两个明确切面的剖面；每图提供 SVG 和真实 DXF。图纸与 CAD 尺寸为 mm，图册每页标注实际比例；较大图形自动选择可容纳的比例并在图头和 drawing-index.json 记录。DXF 为模型空间毫米、分层图元，TA_BUILDING XDATA 保留源对象 ID；尺寸为线和文字，非关联 DIMENSION。原始模型、OBJ、IFC 和现有 CSV 仍使用 m。\n\n'+
+    '平面默认在楼面以上 1200 mm 剖切，可通过出图选项更改；高窗虚线表达，低墙为投影。立面为外包矩形边界正投影，近侧边界遮挡后方对象，内退外墙和背景省略。剖面使用实际墙洞、楼梯和板洞，不推断基础或剖切后方构件。尚无楼层的建筑保留未完成图页与失败检查。drawing-index.json 保存实际切高、切面、图号、比例和限制；D/W 门窗编号是当前版本的逐实例标记，关联 opening-schedule.csv 的 drawing_mark 和原始 ID，不代表已设计的门窗类型规格。\n\n'+
     'building.ifc 使用 IFC4：Project/Site/Building/Storey/Space 聚合；物理构件按楼层容纳；每个门窗洞通过 IfcRelVoidsElement 关联墙，并通过 IfcRelFillsElement 关联门窗。墙体为挤出实体，洞口为贯穿墙厚的减体。门窗是简化闭合填充板。building.obj 使用 x/y 水平、z 竖向米制，墙网格已分割以保留真实洞口。\n\n'+
     'stair-geometry.json 保存当前输入实际派生的楼梯、踏步尺寸、平台、板洞和失败诊断，以及全部内置设计假设。IfcStair 通过 IfcRelAggregates 聚合 IfcStairFlight 和 LANDING 类型平台；上下楼层关系明确，板洞通过 IfcRelVoidsElement 扣除，洞口不直接容纳在楼层中。梯段尺寸存入 Pset_StairFlightCommon；网页、SVG、OBJ 与 IFC 使用同一派生几何。适配失败的预留空间没有假定踏步。\n\n'+
     '楼层标高是项目零点的绝对标高，不叠加建筑高度。建筑平面位置是场地原点偏移，构件坐标是建筑局部坐标。IFC 建筑原点高程为 0。楼板位于各层墙顶，板顶=elevation+height，板底=板顶-slabThickness，最高层顶板标为屋面；不额外推断基础或底板。\n\n'+

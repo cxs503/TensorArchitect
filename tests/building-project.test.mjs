@@ -193,6 +193,13 @@ test('records reject secret fields, non-finite values and malformed snapshot ref
   p.designRuns=[{id:'run',usage:{inputTokens:123,outputTokens:456},parameters:{strategy:'horizontal'}}];assert.equal(normalizeBuildingProject(p).designRuns[0].usage.outputTokens,456);
 });
 
+test('named version capacity rejects a new save without silently deleting a prior design',()=>{
+  let project=createBuildingProject();for(let i=0;i<20;i++)project=saveBuildingVersion(project,'Design '+(i+1));
+  const before=JSON.stringify(project),first=project.versions[0].id;
+  assert.throws(()=>saveBuildingVersion(project,'Design 21'),/不会自动删除/);
+  assert.equal(JSON.stringify(project),before);assert.equal(project.versions[0].id,first);
+});
+
 test('opening segment uses wall start and direction, including reversed wall axes',()=>{
   const w={x1:10,y1:8,x2:2,y2:8,thickness:.2},o={offset:1,width:2};
   approx(wallLength(w),8);assert.deepEqual(openingSegment(w,o),{x1:9,y1:8,x2:7,y2:8});

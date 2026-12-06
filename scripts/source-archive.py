@@ -27,6 +27,7 @@ def excluded(relative):
             # from the included project data and scripts; avoid duplicating it
             # inside the source ZIP and therefore inside the static Worker.
             or relative.suffix == '.blend'
+            or relative.name == 'project-worker-validation.json'
             or relative.name.startswith('qa-'))
 
 
@@ -42,8 +43,8 @@ def source_files(directory):
             yield entry
 
 
-included = [root / name for name in ['README.md', 'package.json', '.gitignore', 'LICENSE']]
-for folder in ['dist', 'tests', 'docs', 'scripts', 'examples', '.github', 'server']:
+included = [root / name for name in ['README.md', 'package.json', 'package-lock.json', 'drizzle.config.ts', '.gitignore', 'LICENSE']]
+for folder in ['dist', 'tests', 'docs', 'scripts', 'examples', '.github', 'server', 'db', 'drizzle']:
     included.extend(source_files(root / folder))
 with ZipFile(out, 'w', ZIP_DEFLATED) as archive:
     for p in sorted(set(included)):

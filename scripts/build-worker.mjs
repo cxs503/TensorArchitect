@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import {build as bundle} from 'esbuild';
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.md': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.tap': 'text/plain; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.zip': 'application/zip', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.dxf': 'application/dxf', '.obj': 'text/plain; charset=utf-8' };
@@ -60,5 +61,9 @@ const directoryStat = fs.lstatSync(outputDirectory, { throwIfNoEntry: false });
 const fileStat = fs.lstatSync(outputFile, { throwIfNoEntry: false });
 if ((directoryStat && !directoryStat.isDirectory()) || (fileStat && !fileStat.isFile())) throw new Error('Worker output must not replace a symbolic link or special file');
 fs.mkdirSync(outputDirectory, { recursive: true });
-fs.writeFileSync(outputFile, output);
-console.log(JSON.stringify({ status: 'worker-built', assets: Object.keys(assets).length, bytes: Buffer.byteLength(output), sha256: createHash('sha256').update(output).digest('hex') }));
+// Compile the same source handler and its canonical project validator into the
+// hosted Worker. No server import is left pointing at browser assets or a host path.
+const compiled = await bundle({stdin:{contents:output,resolveDir:serverDirectory,sourcefile:'site-entry.js',loader:'js'},bundle:true,format:'esm',platform:'browser',target:'es2022',write:false,legalComments:'none'});
+const worker = compiled.outputFiles[0].contents;
+fs.writeFileSync(outputFile, worker);
+console.log(JSON.stringify({ status: 'worker-built', assets: Object.keys(assets).length, bytes: worker.byteLength, sha256: createHash('sha256').update(worker).digest('hex') }));

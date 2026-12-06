@@ -1,6 +1,6 @@
 {
   "name": "tensorarchitect",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "description": "An architectural project workbench spanning briefs, sites, multi-storey spaces, real wall openings, model-guided planning, coordination checks and independently verified IFC delivery.",
@@ -9,6 +9,15 @@
     "test": "node --test tests/*.test.mjs",
     "check": "node scripts/check.mjs",
     "dev": "node scripts/devserver.mjs",
-    "build:worker": "node scripts/build-worker.mjs"
+    "build:worker": "node scripts/build-worker.mjs",
+    "verify:worker": "node scripts/validate-project-worker.mjs",
+    "assets:restore": "node scripts/restore-validation-assets.mjs",
+    "db:generate": "drizzle-kit generate"
+  },
+  "devDependencies": {
+    "drizzle-kit": "0.31.10",
+    "drizzle-orm": "0.45.2",
+    "esbuild": "0.28.2",
+    "fake-indexeddb": "6.2.9"
   }
 }

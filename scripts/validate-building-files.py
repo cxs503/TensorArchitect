@@ -3,9 +3,11 @@
 
 Usage: python scripts/validate-building-files.py --zip DELIVERY.zip --output report.json
 Set TENSORARCHITECT_REQUIRE_IFC=1 to fail if IfcOpenShell is unavailable.
+Set TENSORARCHITECT_REQUIRE_EZDXF=1 to require measured CAD verification.
 The implementation reads actual file bytes; it does not import the JavaScript writer.
 """
 import argparse
+import base64
 import csv
 import datetime
 import hashlib
@@ -202,7 +204,8 @@ def validate_obj(data, project, stairs):
             assert len(set(indices)) == len(indices)
             faces_by_group[group].extend((indices[0], indices[i], indices[i+1]) for i in range(1, len(indices)-1))
     assert vertices and faces_by_group
-    sanitized = lambda value: re.sub(r"[^a-zA-Z0-9_-]", "_", value)
+    # OBJ group names preserve canonical punctuation; no lossy ID substitution.
+    sanitized = lambda value: value
     wall_checks = []
     for wall in project["walls"]:
         key = "wall_" + sanitized(wall["id"])
@@ -235,32 +238,408 @@ def validate_obj(data, project, stairs):
     return {"status": "passed", "vertices": len(vertices), "groups": len(faces_by_group), "wallVolumeChecks": wall_checks, "stairPartChecks":stair_checks,"stairVoidChecks":len(stairs["openings"])}
 
 
-def validate_drawings(files, project):
-    buildings = groups(project["buildings"])
-    count = 0
-    svg_ns = {"s": "http://www.w3.org/2000/svg"}
-    for level in project["levels"]:
-        safe = re.sub(r"[^a-zA-Z0-9_-]", "_", level["id"])
-        root = ET.fromstring(files[f"plan-{safe}.svg"])
-        assert root.attrib["data-level-id"] == level["id"]
-        building = buildings[level["buildingId"]]
-        scale = min(940 / building["width"], 530 / building["depth"])
-        left = (1160 - building["width"] * scale) / 2
-        rendered = {g.attrib["data-space-id"]: g for g in root.findall(".//s:g[@data-space-id]", svg_ns)}
-        spaces = [s for s in project["spaces"] if s["levelId"] == level["id"]]
-        assert set(rendered) == {s["id"] for s in spaces}
-        for space in spaces:
-            rect = rendered[space["id"]].find("s:rect", svg_ns)
-            near(float(rect.attrib["x"]), left + space["x"] * scale, "SVG space x")
-            near(float(rect.attrib["y"]), 650 - (space["y"] + space["depth"]) * scale, "SVG space y")
-            near(float(rect.attrib["width"]), space["width"] * scale, "SVG space width")
-            near(float(rect.attrib["height"]), space["depth"] * scale, "SVG space depth")
-            count += 1
-    for name, data in files.items():
-        if name.endswith(".svg"):
-            ET.fromstring(data)
-            assert b"<script" not in data.lower() and b"javascript:" not in data.lower()
-    return {"status": "passed", "plans": len(project["levels"]), "spaceRectangleChecks": count, "svgFiles": sum(name.endswith('.svg') for name in files)}
+DRAWING_RECT_ROLES = {
+    "site-boundary", "user-setback", "building-footprint", "building-envelope", "space-boundary",
+    "wall-cut", "wall-below-cut", "wall-elevation", "wall-section", "opening-cut", "opening-overhead",
+    "opening-below", "opening-elevation", "opening-section", "slab-elevation", "slab-section",
+    "stair-tread", "stair-landing", "slab-opening", "stair-section", "landing-section", "empty-building-reference",
+}
+DRAWING_LINE_ROLES = {"level-line", "section-marker", "north-arrow", "stair-direction"}
+DRAWING_NOTE_ROLES = {"building-label","space-label","space-area","opening-label","level-label","north-label","missing-levels",
+    "stair-direction-label","section-marker-label","dimension-line","dimension-extension","dimension-tick","dimension-text",
+    "drawing-title","drawing-subtitle","drawing-note"}
+DRAWING_CONTOUR_ROLES = {'wall-cut','wall-elevation','wall-section','slab-elevation','slab-section'}
+
+
+def drawing_file_id(value):
+    return value if re.fullmatch(r'[A-Za-z0-9-]+',value) else 'id_'+base64.urlsafe_b64encode(value.encode('utf-8')).decode('ascii').rstrip('=')
+
+
+def remaining_intervals(start, end, voids):
+    """Independent interval union/subtraction, without importing the JS writer."""
+    merged = []
+    for lo, hi in sorted(voids):
+        lo, hi = max(start, lo), min(end, hi)
+        if hi <= lo:
+            continue
+        if merged and lo <= merged[-1][1] + 1e-10:
+            merged[-1][1] = max(merged[-1][1], hi)
+        else:
+            merged.append([lo, hi])
+    result, cursor = [], start
+    for lo, hi in merged:
+        if lo > cursor + 1e-10:
+            result.append((cursor, lo))
+        cursor = max(cursor, hi)
+    if cursor < end - 1e-10:
+        result.append((cursor, end))
+    return result
+
+
+def drawing_wall_cells(wall, openings):
+    length = math.hypot(wall["x2"]-wall["x1"], wall["y2"]-wall["y1"])
+    heights = sorted({0, wall["height"], *(o["sill"] for o in openings), *(o["sill"]+o["height"] for o in openings)})
+    cells = []
+    for z0, z1 in zip(heights, heights[1:]):
+        mid = (z0+z1)/2
+        holes = [(o["offset"], o["offset"]+o["width"]) for o in openings if o["sill"] < mid < o["sill"]+o["height"]]
+        cells.extend((u0, u1, z0, z1) for u0, u1 in remaining_intervals(0, length, holes))
+    return cells
+
+
+def drawing_wall_box(wall, start=0, end=None, thickness=None):
+    length = math.hypot(wall["x2"]-wall["x1"], wall["y2"]-wall["y1"])
+    ux, uy = (wall["x2"]-wall["x1"])/length, (wall["y2"]-wall["y1"])/length
+    if end is None:
+        end = length
+    half = (wall["thickness"] if thickness is None else thickness)/2
+    corners = [(wall["x1"]+ux*u-uy*v, wall["y1"]+uy*u+ux*v) for u in (start, end) for v in (-half, half)]
+    return (min(p[0] for p in corners), min(p[1] for p in corners), max(p[0] for p in corners), max(p[1] for p in corners))
+
+
+def drawing_slab_cells(building, holes):
+    """Scan x strips and subtract the union of y intervals (not JS cell partitioning)."""
+    xs = sorted({0, building["width"], *(h["x"] for h in holes), *(h["x"]+h["width"] for h in holes)})
+    result = []
+    for x0, x1 in zip(xs, xs[1:]):
+        mid = (x0+x1)/2
+        spans = [(h["y"], h["y"]+h["depth"]) for h in holes if h["x"] < mid < h["x"]+h["width"]]
+        result.extend((x0,y0,x1,y1) for y0,y1 in remaining_intervals(0,building["depth"],spans))
+    return result
+
+
+def drawing_expected(project, view, stairs):
+    """Source-derived measurable rectangles, levels, cuts and dimension values in mm."""
+    rectangles, lines = {}, {}
+    levels, buildings, walls = groups(project["levels"]), groups(project["buildings"]), groups(project["walls"])
+    def rect(role, object_id, box):
+        x0,y0,x1,y1 = box
+        if x1-x0 > 1e-10 and y1-y0 > 1e-10:
+            rectangles.setdefault((role,object_id),[]).append(tuple(v*1000 for v in box))
+    def line(role, object_id, points):
+        lines.setdefault((role,object_id),[]).append(tuple(tuple(v*1000 for v in point) for point in points))
+    def footprint(item):
+        return item["x"], item["y"], item["x"]+item["width"], item["y"]+item["depth"]
+    kind = view["kind"]
+    if kind == "site":
+        site=project["site"];s=site["setbacks"]
+        rect("site-boundary",site["id"],(0,0,site["width"],site["depth"]))
+        rect("user-setback",site["id"],(s["west"],s["south"],site["width"]-s["east"],site["depth"]-s["north"]))
+        for b in project["buildings"]:
+            rect("building-footprint",b["id"],footprint(b))
+        angle=math.radians(site["northDegrees"]);length=min(site["width"],site["depth"])*.1
+        start=(site["width"]*.9,site["depth"]*.83)
+        line("north-arrow",site["id"],[start,(start[0]+math.sin(angle)*length,start[1]+math.cos(angle)*length)])
+        return rectangles,lines,[site["width"]*1000,site["depth"]*1000]
+    building=buildings[view["buildingId"]]
+    if kind == "plan":
+        level=levels[view["levelId"]];assert level["buildingId"]==building["id"]
+        cut=view["cutHeight"]
+        rect("building-envelope",building["id"],(0,0,building["width"],building["depth"]))
+        for space in project["spaces"]:
+            if space["levelId"]==level["id"]:
+                rect("space-boundary",space["id"],footprint(space))
+        for wall in project["walls"]:
+            if wall["levelId"]!=level["id"]:
+                continue
+            if wall["height"]<=cut+1e-8:
+                rect("wall-below-cut",wall["id"],drawing_wall_box(wall))
+            else:
+                length=math.hypot(wall["x2"]-wall["x1"],wall["y2"]-wall["y1"])
+                holes=[(o["offset"],o["offset"]+o["width"]) for o in project["openings"] if o["wallId"]==wall["id"] and o["sill"]<=cut+1e-8 and cut<o["sill"]+o["height"]-1e-8]
+                for lo,hi in remaining_intervals(0,length,holes):
+                    rect("wall-cut",wall["id"],drawing_wall_box(wall,lo,hi))
+        for opening in project["openings"]:
+            wall=walls[opening["wallId"]]
+            if wall["levelId"]==level["id"]:
+                state="overhead" if opening["sill"]>cut+1e-8 else "below" if opening["sill"]+opening["height"]<=cut+1e-8 else "cut"
+                rect("opening-"+state,opening["id"],drawing_wall_box(wall,opening["offset"],opening["offset"]+opening["width"]))
+        for stair in stairs["stairs"]:
+            if level["id"] not in (stair["fromLevelId"],stair["toLevelId"]):
+                continue
+            for flight in stair["flights"]:
+                for step in flight["boxes"]:
+                    rect("stair-tread",flight["id"],footprint(step))
+                line("stair-direction",flight["id"],[flight["start"],flight["end"]])
+            for landing in stair["landings"]:
+                rect("stair-landing",landing["id"],footprint(landing))
+            if stair["toLevelId"]==level["id"]:
+                rect("slab-opening",stair["opening"]["id"],footprint(stair["opening"]))
+        flight=next((s["flights"][0]["boxes"][0] for s in stairs["stairs"] if s["buildingId"]==building["id"]),None)
+        x=flight["x"]+flight["width"]/2 if flight else building["width"]/2
+        line("section-marker",building["id"],[(x,0),(x,building["depth"])])
+        line("section-marker",building["id"],[(0,building["depth"]/2),(building["width"],building["depth"]/2)])
+        return rectangles,lines,[building["width"]*1000,building["depth"]*1000]
+    elevation=kind=="elevation"
+    side=view.get("side")
+    horizontal=(side in ("south","north")) if elevation else view["axis"]=="y"
+    span=building["width"] if horizontal else building["depth"]
+    reverse=elevation and side in ("north","east")
+    axis=("x" if side in ("west","east") else "y") if elevation else view["axis"]
+    position=(building["width"] if side=="east" else building["depth"] if side=="north" else 0) if elevation else view["position"]
+    def intersects(box):
+        lo,hi=(box[0],box[2]) if axis=="x" else (box[1],box[3])
+        return lo-1e-8<=position<=hi+1e-8
+    def project_box(box,z,height,role,object_id):
+        if not intersects(box):return
+        a,b=(box[0],box[2]) if horizontal else (box[1],box[3])
+        if reverse:a,b=span-b,span-a
+        rect(role,object_id,(a,z,b,z+height))
+    relevant=[l for l in project["levels"] if l["buildingId"]==building["id"]]
+    for wall in project["walls"]:
+        level=levels[wall["levelId"]]
+        if level["buildingId"]!=building["id"] or (elevation and wall["kind"]!="external"):continue
+        openings=[o for o in project["openings"] if o["wallId"]==wall["id"]]
+        for u0,u1,z0,z1 in drawing_wall_cells(wall,openings):
+            project_box(drawing_wall_box(wall,u0,u1),level["elevation"]+z0,z1-z0,"wall-elevation" if elevation else "wall-section",wall["id"])
+    for level in relevant:
+        slab_id="slab-"+level["id"]
+        for box in drawing_slab_cells(building,[h for h in stairs["openings"] if h["slabId"]==slab_id]):
+            project_box(box,level["elevation"]+level["height"]-level["slabThickness"],level["slabThickness"],"slab-elevation" if elevation else "slab-section",slab_id)
+        line("level-line",level["id"],[(0,level["elevation"]),(span,level["elevation"])])
+    for opening in project["openings"]:
+        wall=walls[opening["wallId"]];level=levels[wall["levelId"]]
+        if level["buildingId"]!=building["id"]:continue
+        if elevation:
+            parallel=abs(wall["y1"]-wall["y2"])<1e-8
+            if wall["kind"]!="external" or parallel!=(side in ("south","north")) or not intersects(drawing_wall_box(wall)):continue
+            box=drawing_wall_box(wall,opening["offset"],opening["offset"]+opening["width"])
+            project_box(box,level["elevation"]+opening["sill"],opening["height"],"opening-elevation",opening["id"])
+        else:
+            box=drawing_wall_box(wall,opening["offset"],opening["offset"]+opening["width"],min(.05,wall["thickness"]/4))
+            project_box(box,level["elevation"]+opening["sill"],opening["height"],"opening-section",opening["id"])
+    if not elevation:
+        for stair in stairs["stairs"]:
+            if stair["buildingId"]!=building["id"]:continue
+            for flight in stair["flights"]:
+                for box in flight["boxes"]:
+                    project_box(footprint(box),box["z"],box["height"],"stair-section",flight["id"])
+            for box in stair["landings"]:
+                project_box(footprint(box),box["z"],box["height"],"landing-section",box["id"])
+    if not relevant:
+        rect("empty-building-reference",building["id"],(0,-.4,span,.4))
+        return rectangles,lines,[span*1000]
+    bottom=min(0,*(l["elevation"] for l in relevant));top=max(l["elevation"]+l["height"] for l in relevant)
+    return rectangles,lines,[span*1000,(top-bottom)*1000]
+
+
+def drawing_rectangle(points):
+    assert len(points)==4, "measured geometry must be a four-corner rectangle"
+    xs,ys=[p[0] for p in points],[p[1] for p in points]
+    x0,y0,x1,y1=min(xs),min(ys),max(xs),max(ys)
+    assert x1>x0 and y1>y0 and all(math.isfinite(v) for v in (x0,y0,x1,y1))
+    for x,y in points:
+        assert min(abs(x-x0),abs(x-x1))<1e-3 and min(abs(y-y0),abs(y-y1))<1e-3, "nonrectangular drawing primitive"
+    area=abs(sum(points[i][0]*points[(i+1)%4][1]-points[(i+1)%4][0]*points[i][1] for i in range(4))/2)
+    near(area,(x1-x0)*(y1-y0),"drawing rectangle area",absolute=.01)
+    return x0,y0,x1,y1
+
+
+def drawing_same_region(actual, expected, label):
+    """Compare planar occupied regions, allowing independent rectangle partitioning."""
+    assert actual and expected, label+": missing rectangle geometry"
+    # Rounding only joins numerical noise from physical SVG serialization (< .001 mm).
+    xs=sorted({round(r[i],3) for r in actual+expected for i in (0,2)})
+    ys=sorted({round(r[i],3) for r in actual+expected for i in (1,3)})
+    def inside(rects,x,y):return any(r[0]-1e-4<x<r[2]+1e-4 and r[1]-1e-4<y<r[3]+1e-4 for r in rects)
+    for x0,x1 in zip(xs,xs[1:]):
+        if x1-x0<.001:continue
+        for y0,y1 in zip(ys,ys[1:]):
+            if y1-y0<.001:continue
+            assert inside(actual,(x0+x1)/2,(y0+y1)/2)==inside(expected,(x0+x1)/2,(y0+y1)/2), f"{label}: occupied region differs near {(x0+x1)/2}, {(y0+y1)/2} mm"
+    for axis in range(4):
+        fn=min if axis<2 else max
+        near(fn(r[axis] for r in actual),fn(r[axis] for r in expected),label+" bounds",absolute=.001)
+
+
+def drawing_boundary(rectangles):
+    """Independent occupied-grid perimeter; internal subdivisions are excluded."""
+    xs=sorted({r[i] for r in rectangles for i in (0,2)})
+    ys=sorted({r[i] for r in rectangles for i in (1,3)})
+    occupied=set()
+    for i in range(len(xs)-1):
+        for j in range(len(ys)-1):
+            x,y=(xs[i]+xs[i+1])/2,(ys[j]+ys[j+1])/2
+            if any(r[0]<x<r[2] and r[1]<y<r[3] for r in rectangles):occupied.add((i,j))
+    edges=[]
+    for i,j in occupied:
+        if (i-1,j) not in occupied:edges.append(((xs[i],ys[j]),(xs[i],ys[j+1])))
+        if (i+1,j) not in occupied:edges.append(((xs[i+1],ys[j]),(xs[i+1],ys[j+1])))
+        if (i,j-1) not in occupied:edges.append(((xs[i],ys[j]),(xs[i+1],ys[j])))
+        if (i,j+1) not in occupied:edges.append(((xs[i],ys[j+1]),(xs[i+1],ys[j+1])))
+    return edges
+
+
+def drawing_same_boundary(actual, expected, label):
+    def collect(edges):
+        result={}
+        for (x0,y0),(x1,y1) in edges:
+            assert math.dist((x0,y0),(x1,y1))>1e-7,label+': zero boundary edge'
+            vertical=abs(x1-x0)<1e-5
+            assert vertical or abs(y1-y0)<1e-5,label+': non-orthogonal boundary'
+            key=('v',round(x0,3)) if vertical else ('h',round(y0,3))
+            lo,hi=sorted((y0,y1) if vertical else (x0,x1))
+            result.setdefault(key,[]).append((lo,hi))
+        return result
+    a,b=collect(actual),collect(expected)
+    assert set(a)==set(b),label+': missing/extra material boundary positions'
+    for key in b:
+        points=sorted({round(v,3) for intervals in (a[key],b[key]) for interval in intervals for v in interval})
+        for lo,hi in zip(points,points[1:]):
+            if hi-lo<.001:continue
+            mid=(lo+hi)/2
+            assert any(x-1e-4<mid<y+1e-4 for x,y in a[key])==any(x-1e-4<mid<y+1e-4 for x,y in b[key]),label+': material boundary differs'
+        near(sum(y-x for x,y in a[key]),sum(y-x for x,y in b[key]),label+' boundary length',absolute=.001)
+
+
+def check_drawing_entities(entities, expected, label, known_objects=None, cad_contours=False):
+    rectangles,lines,dimension_values=expected
+    actual_rects,actual_lines,actual_contours,dimension_lengths,dimension_texts={},{},{},[],[]
+    ids=[]
+    for e in entities:
+        ids.append(e["id"])
+        role=e["role"];key=role,e["objectId"]
+        assert role in DRAWING_RECT_ROLES|DRAWING_LINE_ROLES|DRAWING_NOTE_ROLES,label+": unknown drawing role "+role
+        if known_objects is not None:assert e['objectId'] in known_objects,label+": unknown source object "+e['objectId']
+        if role=='stair-direction-label':assert e.get('text')=='UP',label+": stair direction label"
+        if role in DRAWING_RECT_ROLES:
+            if cad_contours and role in DRAWING_CONTOUR_ROLES:
+                assert e['type']=='line' and len(e['points'])==2,label+': material contour must be an actual CAD line'
+                actual_contours.setdefault(key,[]).append(e['points'])
+            else:
+                assert e["type"]=="polyline" and e.get("closed"), label+": rectangle type/closure"
+                actual_rects.setdefault(key,[]).append(drawing_rectangle(e["points"]))
+        if role in DRAWING_LINE_ROLES:
+            assert len(e["points"])==2
+            actual_lines.setdefault(key,[]).append(tuple(tuple(p) for p in e["points"]))
+        if role=="dimension-line":
+            assert len(e["points"])==2
+            dimension_lengths.append(math.dist(*e["points"]))
+        if role=="dimension-text":dimension_texts.append(float(e["text"]))
+    assert len(ids)==len(set(ids)), label+": duplicate entity IDs"
+    expected_contours={key for key in rectangles if cad_contours and key[0] in DRAWING_CONTOUR_ROLES}
+    assert set(actual_contours)==expected_contours,label+': missing/extra material contour objects'
+    for key in expected_contours:drawing_same_boundary(actual_contours[key],drawing_boundary(rectangles[key]),label+' '+str(key))
+    rectangle_keys=set(rectangles)-expected_contours
+    assert set(actual_rects)==rectangle_keys, label+": missing/extra semantic geometry "+str(set(actual_rects)^rectangle_keys)
+    for key in rectangle_keys:drawing_same_region(actual_rects[key],rectangles[key],label+" "+str(key))
+    assert set(actual_lines)==set(lines),label+": missing/extra measured lines"
+    for key,expected_lines in lines.items():
+        actual=actual_lines[key]
+        assert len(actual)==len(expected_lines),label+": wrong line count "+str(key)
+        for left,right in zip(sorted(actual),sorted(expected_lines)):
+            for a,b in zip(left,right):
+                for value,source in zip(a,b):near(value,source,label+" line "+str(key),absolute=.001)
+    for values in (dimension_lengths,dimension_texts):
+        assert len(values)==len(dimension_values),label+": dimension count"
+        for actual,source in zip(sorted(values),sorted(dimension_values)):near(actual,source,label+" measured dimension",absolute=.001)
+    return len(rectangles)+len(lines)
+
+
+def validate_drawings(files, project, stairs=None, required_dxf=False):
+    if stairs is None:
+        stairs=json.loads(files["stair-geometry.json"])
+    index=json.loads(files["drawing-index.json"])
+    assert index["kind"]=="tensorarchitect-building-drawings" and index["units"]=="mm"
+    assert index["projectId"]==project["id"] and index["revision"]==project["revision"]
+    assert index["engineeringApproved"] is False and index["stage"]=="coordination-draft"
+    assert index["paper"]=={"name":"A3","widthMm":420,"heightMm":297}
+    marks={};counters={'door':0,'window':0}
+    for opening in sorted(project['openings'],key=lambda o:o['id']):
+        counters[opening['kind']]+=1
+        marks[opening['id']]=('D' if opening['kind']=='door' else 'W')+str(counters[opening['kind']]).zfill(3)
+    assert index['openingMarks']==marks,'drawing mark/source ID map'
+    known_objects={project['id'],project['site']['id']}|{o['id'] for name in ('buildings','levels','spaces','walls','openings') for o in project[name]}|{'slab-'+l['id'] for l in project['levels']}
+    for stair in stairs['stairs']:
+        known_objects|={stair['id'],stair['opening']['id'],*(p['id'] for p in stair['flights']+stair['landings'])}
+    source_openings,source_walls,source_levels=groups(project['openings']),groups(project['walls']),groups(project['levels'])
+    def check_associations(entities,label):
+        for entity in entities:
+            if entity['role'].startswith('opening-'):
+                opening=source_openings[entity['objectId']];wall=source_walls[opening['wallId']];level=source_levels[wall['levelId']]
+                assert entity.get('hostId')==wall['id'] and entity.get('levelId')==level['id'],label+': opening host/level association'
+                if entity['role']=='opening-label':assert entity.get('text','').startswith(marks[opening['id']]+' '),label+': printed opening mark'
+    expected_ids={"site-plan"}|{"plan-"+drawing_file_id(l["id"]) for l in project["levels"]}
+    expected_ids|={"elevation-"+drawing_file_id(b["id"])+"-"+side for b in project["buildings"] for side in ("south","north","east","west")}
+    expected_ids|={"section-"+drawing_file_id(b["id"])+"-"+axis for b in project["buildings"] for axis in ("x","y")}
+    assert {s["id"] for s in index["sheets"]}==expected_ids and len(index["sheets"])==len(expected_ids), "incomplete drawing set"
+    assert {s["filename"] for s in index["sheets"]}=={name for name in files if name.endswith('.svg')}
+    assert {s["dxfFilename"] for s in index["sheets"]}=={name for name in files if name.endswith('.dxf')}
+    try:
+        import ezdxf
+    except ImportError:
+        if required_dxf:raise RuntimeError("ezdxf is required for independent architectural DXF validation")
+        ezdxf=None
+    measured=0;dxf_count=0;entity_count=0;ns={"s":"http://www.w3.org/2000/svg"}
+    for page,sheet in enumerate(index["sheets"],1):
+        assert sheet["sheetNumber"]==page
+        assert sheet["filename"]==sheet["id"]+'.svg' and sheet["dxfFilename"]==sheet["id"]+'.dxf'
+        view=sheet["view"]
+        if view["kind"]=="site":assert sheet["id"]=='site-plan'
+        elif view["kind"]=="plan":assert sheet["id"]=='plan-'+drawing_file_id(view['levelId'])
+        elif view["kind"]=="elevation":assert sheet["id"]=='elevation-'+drawing_file_id(view['buildingId'])+'-'+view['side']
+        elif view["kind"]=="section":
+            assert sheet["id"]=='section-'+drawing_file_id(view['buildingId'])+'-'+view['axis']
+            building=groups(project['buildings'])[view['buildingId']]
+            flight=next((s['flights'][0]['boxes'][0] for s in stairs['stairs'] if s['buildingId']==building['id']),None)
+            position=(flight['x']+flight['width']/2 if flight else building['width']/2) if view['axis']=='x' else building['depth']/2
+            near(view['position'],position,'section and plan marker coordinate')
+        else:raise AssertionError('unknown drawing view kind')
+        if view['kind'] in ('elevation','section'):
+            has_levels=any(l['buildingId']==view['buildingId'] for l in project['levels'])
+            assert sheet['status']==('generated' if has_levels else 'no-levels')
+        if view["kind"]=="plan":near(view["cutHeight"]*1000,index["cutHeightMm"],"declared plan cut height")
+        expected=drawing_expected(project,view,stairs)
+        raw=files[sheet["filename"]]
+        assert b"<script" not in raw.lower() and b"javascript:" not in raw.lower()
+        root=ET.fromstring(raw)
+        assert root.attrib["width"]=='420mm' and root.attrib["height"]=='297mm' and root.attrib['viewBox']=='0 0 420 297', "A3 physical paper dimensions"
+        assert root.attrib["data-drawing-id"]==sheet["id"] and root.attrib["data-units"]=='mm'
+        scale=float(root.attrib['data-scale']);assert scale>=sheet["preferredScale"] and scale>0
+        near(scale,sheet['scale'],"SVG/index scale")
+        origin_x=float(root.attrib['data-origin-x-mm']);origin_y=float(root.attrib['data-origin-y-mm'])
+        near(origin_x,sheet['originX'],"SVG paper origin x");near(origin_y,sheet['originY'],"SVG paper origin y")
+        scale_text=root.find('.//s:text[@data-role="sheet-scale"]',ns)
+        assert scale_text is not None and scale_text.text.startswith('1:'+format(scale,'.12g')+' · A3'), "printed drawing scale"
+        entities=[]
+        for element in root.findall('.//*[@data-entity-id]'):
+            a=element.attrib;tag=element.tag.rsplit('}',1)[-1]
+            assert a.get('display')!='none' and a.get('visibility')!='hidden' and a.get('opacity')!='0'
+            record={"id":a['data-entity-id'],"objectId":a['data-object-id'],"role":a['data-role'],"type":"text" if tag=='text' else "polyline","closed":tag=='polygon',"levelId":a.get('data-level-id'),"hostId":a.get('data-host-id')}
+            if tag=='text':record.update(text=element.text or '',points=[(float(a['x']),float(a['y']))])
+            else:
+                paper_points=[tuple(map(float,pair.split(','))) for pair in a['points'].split()]
+                assert all(10<=x<=410 and 37<=y<=252 for x,y in paper_points), "drawing geometry exceeds physical sheet viewport"
+                record['points']=[((x-origin_x)*scale,(origin_y-y)*scale) for x,y in paper_points]
+            entities.append(record)
+        check_associations(entities,'SVG '+sheet['id'])
+        measured+=check_drawing_entities(entities,expected,'SVG '+sheet['id'],known_objects)
+        if ezdxf:
+            doc=ezdxf.read(io.StringIO(files[sheet['dxfFilename']].decode('utf-8')))
+            assert doc.dxfversion=='AC1021' and doc.units==4, "DXF must use millimetres"
+            audit=doc.audit();assert not audit.errors and not audit.fixes, "DXF requires repair"
+            entities=[];headers={}
+            for entity in doc.modelspace():
+                assert entity.dxftype() in ('LINE','LWPOLYLINE','TEXT'),"unexpected CAD primitive"
+                assert entity.dxf.layer in doc.layers and entity.dxf.layer.startswith('TA_')
+                assert entity.has_xdata('TA_BUILDING'),"CAD entity missing source association"
+                metadata=dict(str(tag.value).split('=',1) for tag in entity.get_xdata('TA_BUILDING') if tag.code==1000)
+                assert metadata['projectId']==project['id'] and metadata['viewId']==sheet['id']
+                record={"id":metadata['entityId'],"objectId":metadata['objectId'],"role":metadata['role'],"levelId":metadata.get('levelId'),"hostId":metadata.get('hostId')}
+                if entity.dxftype()=='LWPOLYLINE':record.update(type='polyline',closed=entity.closed,points=[(pt[0],pt[1]) for pt in entity.get_points('xy')])
+                elif entity.dxftype()=='LINE':record.update(type='line',points=[tuple(entity.dxf.start)[:2],tuple(entity.dxf.end)[:2]])
+                else:record.update(type='text',text=entity.dxf.text,points=[tuple(entity.dxf.insert)[:2]])
+                if record['role'].startswith('drawing-'):headers[record['role']]=record.get('text')
+                entities.append(record)
+            assert headers.get('drawing-title')==sheet['title'] and headers.get('drawing-subtitle')==sheet['subtitle'],"CAD view/cut declaration"
+            check_associations(entities,'DXF '+sheet['id'])
+            check_drawing_entities(entities,expected,'DXF '+sheet['id'],known_objects,cad_contours=True);dxf_count+=1;entity_count+=len(entities)
+    html=files['drawing-book.html'].decode('utf-8')
+    assert '@page{size:A3 landscape;margin:0}' in html and 'window.print()' in html
+    embedded=re.findall(r'<svg\b[\s\S]*?</svg>',html)
+    assert len(embedded)==len(index['sheets'])
+    for text,sheet in zip(embedded,index['sheets']):assert text.strip()==files[sheet['filename']].decode('utf-8').strip(),"print book differs from measured sheet"
+    return {"status":"passed","plans":len(project['levels']),"svgFiles":len(index['sheets']),"measuredGeometryGroups":measured,"paper":"A3 420 x 297 mm","scaleChecks":len(index['sheets']),"printBook":"passed","dxf":{"status":"passed" if ezdxf else "not-run","parser":"ezdxf" if ezdxf else None,"parserVersion":ezdxf.__version__ if ezdxf else None,"files":dxf_count,"entities":entity_count,"units":"mm","professionalApplicationAcceptance":"not-run"}}
 
 
 def validate_schedules(files, project):
@@ -268,14 +647,24 @@ def validate_schedules(files, project):
     openings = list(csv.DictReader(io.StringIO(files["opening-schedule.csv"].decode("utf-8-sig"))))
     assert len(rooms) == len(project["spaces"]) and len(openings) == len(project["openings"])
     room_map = {row["space_id"]: row for row in rooms}
+    levels,walls=groups(project['levels']),groups(project['walls'])
+    assert set(room_map)=={s['id'] for s in project['spaces']}
     for s in project["spaces"]:
-        near(float(room_map[s["id"]]["geometric_net_area_m2"]), s["width"] * s["depth"], "CSV net area")
+        row=room_map[s['id']];level=levels[s['levelId']]
+        assert row['level_id']==level['id'] and row['building_id']==level['buildingId'] and row['kind']==s['kind']
+        for column,key in (('x_local_m','x'),('y_local_m','y'),('width_m','width'),('depth_m','depth')):near(float(row[column]),s[key],'CSV room '+column)
+        near(float(row['floor_elevation_m']),level['elevation'],'CSV room floor elevation')
+        near(float(row["geometric_net_area_m2"]), s["width"] * s["depth"], "CSV net area")
     opening_map = {row["opening_id"]: row for row in openings}
+    assert set(opening_map)=={o['id'] for o in project['openings']}
+    marks=json.loads(files['drawing-index.json'])['openingMarks']
     levels, walls = groups(project["levels"]), groups(project["walls"])
     for opening in project["openings"]:
         row = opening_map[opening["id"]]
-        assert row["wall_id"] == opening["wallId"]
-        near(float(row["width_m"]), opening["width"], "CSV opening width")
+        level=levels[walls[opening['wallId']]['levelId']]
+        assert row["wall_id"] == opening["wallId"] and row['level_id']==level['id'] and row['building_id']==level['buildingId']
+        assert row['kind']==opening['kind'] and row['drawing_mark']==marks[opening['id']]
+        for column,key in (('width_m','width'),('height_m','height'),('offset_from_wall_start_m','offset'),('sill_above_floor_m','sill')):near(float(row[column]),opening[key],'CSV opening '+column)
         near(float(row["bottom_world_z_m"]), levels[walls[opening["wallId"]]["levelId"]]["elevation"] + opening["sill"], "CSV opening elevation")
     return {"status": "passed", "spaces": len(rooms), "openings": len(openings)}
 
@@ -430,7 +819,7 @@ def validate_ifc(data, project, required, stairs):
         return {"status": "passed", "reader": "IfcOpenShell", "readerVersion": ifcopenshell.version, "schema": model.schema, "schemaErrors": len(logger.statements), "metresPerLengthUnit": 1.0, "counts": expected_counts, "actualGeometryShapes": shape_count, "spaceAreaChecks": space_area_checks, "wallBooleanVolumeChecks": wall_checks, "stairPartChecks":stair_checks,"stairVoidChecks":len(stairs["openings"]),"professionalApplicationAcceptance": "not-run"}
 
 
-def validate(path, required_ifc=False):
+def validate(path, required_ifc=False, required_dxf=False):
     raw = Path(path).read_bytes()
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         assert archive.testzip() is None
@@ -450,7 +839,8 @@ def validate(path, required_ifc=False):
     assert project["format"] == "tensorarchitect-building" and project["units"] == "m"
     stairs=validate_stair_record(project,json.loads(files["stair-geometry.json"]) if "stair-geometry.json" in files else None)
     ifc = validate_ifc(files["building.ifc"], project, required_ifc,stairs)
-    return {"schemaVersion": 1, "status": "passed" if ifc["status"] == "passed" else "partial", "kind": "independent-building-delivery-validation", "executedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(), "zipSHA256": hashlib.sha256(raw).hexdigest(), "sourceRevision": manifest["sourceRevision"], "projectId": project["id"], "files": len(files), "zipCRC": "passed", "fileSHA256": "passed", "obj": validate_obj(files["building.obj"], project,stairs), "svg": validate_drawings(files, project), "csv": validate_schedules(files, project), "ifc": ifc, "stairs":{"modeledConnections":len(stairs["stairs"]),"openingCount":len(stairs["openings"]),"engineeringApproved":False}, "limitations": ["Synthetic/default project is not evidence of a surveyed real building.", "IfcOpenShell parsing and geometry checks do not constitute Revit/ArchiCAD/AutoCAD acceptance or professional engineering approval.", "Stair dimensions follow a disclosed software design basis; railings, structure and applicable statutory criteria remain unverified."]}
+    drawings=validate_drawings(files,project,stairs,required_dxf)
+    return {"schemaVersion": 2, "status": "passed" if ifc["status"] == "passed" and drawings['dxf']['status']=='passed' else "partial", "kind": "independent-building-delivery-validation", "executedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(), "validatorSHA256":hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), "zipSHA256": hashlib.sha256(raw).hexdigest(), "sourceRevision": manifest["sourceRevision"], "projectId": project["id"], "files": len(files), "zipCRC": "passed", "fileSHA256": "passed", "obj": validate_obj(files["building.obj"], project,stairs), "svg": drawings, "dxf":drawings['dxf'], "csv": validate_schedules(files, project), "ifc": ifc, "stairs":{"modeledConnections":len(stairs["stairs"]),"openingCount":len(stairs["openings"]),"engineeringApproved":False}, "limitations": ["Synthetic/default project is not evidence of a surveyed real building.", "Independent DXF/SVG measurements and IfcOpenShell parsing do not constitute Revit/ArchiCAD/AutoCAD acceptance or professional engineering approval.", "CAD dimensions are editable lines/text, not associative DIMENSION entities; printed scale requires actual-size printing.", "Stair dimensions follow a disclosed software design basis; railings, structure and applicable statutory criteria remain unverified."]}
 
 
 def main():
@@ -458,9 +848,10 @@ def main():
     parser.add_argument("--zip", required=True, type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--require-ifc", action="store_true")
+    parser.add_argument("--require-ezdxf", action="store_true")
     args = parser.parse_args()
     try:
-        report = validate(args.zip, args.require_ifc or os.environ.get("TENSORARCHITECT_REQUIRE_IFC") == "1")
+        report = validate(args.zip, args.require_ifc or os.environ.get("TENSORARCHITECT_REQUIRE_IFC") == "1", args.require_ezdxf or os.environ.get("TENSORARCHITECT_REQUIRE_EZDXF") == "1")
     except Exception as error:
         print(json.dumps({"status": "failed", "error": str(error)}, ensure_ascii=False), file=sys.stderr)
         return 1
