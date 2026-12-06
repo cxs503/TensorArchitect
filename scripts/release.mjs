@@ -20,6 +20,14 @@ const root = path.resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const version = pkg.version;
 if (!/^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(version)) throw new Error('Invalid release version');
+// These ignored directories contain only generated release copies. Recreate
+// them so a second build cannot embed an older release ZIP or stale evidence.
+for (const relative of ['dist/downloads', 'dist/docs']) {
+  const directory = path.join(root, relative), stat = fs.lstatSync(directory, {throwIfNoEntry: false});
+  if (stat && !stat.isDirectory()) throw new Error('Generated output must be a real directory: ' + relative);
+  fs.rmSync(directory, {recursive: true, force: true});
+  fs.mkdirSync(directory, {recursive: true});
+}
 const generatedAt = new Date().toISOString();
 const hash = data => createHash('sha256').update(data).digest('hex');
 const write = (relative, value) => {
@@ -81,7 +89,7 @@ function copyDocs() {
   const docs = path.join(root, 'docs');
   fs.mkdirSync(path.join(root, 'dist/docs'), { recursive: true });
   for (const name of fs.readdirSync(docs)) {
-    if (fs.statSync(path.join(docs, name)).isFile())
+    if (name !== 'project-worker-validation.json' && fs.statSync(path.join(docs, name)).isFile())
       fs.copyFileSync(path.join(docs, name), path.join(root, 'dist/docs', name));
   }
 }
@@ -211,7 +219,7 @@ if (check.status !== 0) {
 }
 const summary = JSON.parse(check.stdout.trim().split('\n').at(-1));
 const suites = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.mjs')).sort();
-const browserQA = currentSourceEvidence('docs/browser-qa-v06.json');
+const browserQA = currentSourceEvidence('docs/browser-qa-v08.json');
 const worldBrowserQA = currentSourceEvidence('docs/world-browser-qa.json');
 const worldCataloguePath=path.join(root,'dist/world-models.json');
 if(worldBrowserQA.sourceMatches&&(!fs.existsSync(worldCataloguePath)||worldBrowserQA.record.catalogueSHA256!==hash(fs.readFileSync(worldCataloguePath)))){
@@ -256,6 +264,7 @@ const record = {
   atlasValidation:atlasRecord,
   designPresetValidation,
   previousTypeBrowserQA:evidence('docs/browser-qa-v05.json'),
+  previousV06BrowserQA:evidence('docs/browser-qa-v06.json'),
   previousBuildingBrowserQA:evidence('docs/browser-qa-v04.json'),
   previousFacadeBrowserQA: evidence('docs/browser-qa-v02.json'),
   previousDesignBrowserQA: evidence('docs/browser-qa-v03.json'),
@@ -283,8 +292,13 @@ copyDocs();
 sourceArchive();
 const workerBuild = spawnSync(process.execPath, ['scripts/build-worker.mjs'], { cwd: root, encoding: 'utf8' });
 if (workerBuild.status !== 0) throw new Error(workerBuild.stderr || 'Worker build failed');
+// Keep this report outside the embedded assets: it hashes this exact bundle.
+const workerCheck = spawnSync(process.execPath, ['scripts/validate-project-worker.mjs'], { cwd: root, encoding: 'utf8' });
+if (workerCheck.status !== 0) throw new Error(workerCheck.stdout + workerCheck.stderr || 'Compiled Worker validation failed');
+const workerValidation = JSON.parse(workerCheck.stdout.trim().split('\n').at(-1));
 console.log(JSON.stringify({ status: 'software-release-verified', version,
   tests: summary.tests, runtimeFiles: Object.keys(sourceHashes).length,
+  workerValidation,
   sourceRevision, sourceDirty, facadeWindows: DEFAULT_SCENE.windows.length,
   building:analyzeBuildingProject(buildingProject).summary,buildingDelivery:buildingDeliveryName,
   facadeCandidates: facadeSearch.candidates.length, delivery: deliveryName,

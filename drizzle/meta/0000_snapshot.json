@@ -1,0 +1,241 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "00880304-9367-4b2c-b4df-01cdc3e7b444",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "building_project_revisions": {
+      "name": "building_project_revisions",
+      "columns": {
+        "project_id": {
+          "name": "project_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "project_json": {
+          "name": "project_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bytes": {
+          "name": "bytes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sha256": {
+          "name": "sha256",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "building_revisions_owner_project": {
+          "name": "building_revisions_owner_project",
+          "columns": [
+            "owner_id",
+            "project_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "building_revisions_owned_project": {
+          "name": "building_revisions_owned_project",
+          "tableFrom": "building_project_revisions",
+          "tableTo": "building_projects",
+          "columnsFrom": [
+            "project_id",
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id",
+            "owner_id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "building_project_revisions_project_id_revision_pk": {
+          "columns": [
+            "project_id",
+            "revision"
+          ],
+          "name": "building_project_revisions_project_id_revision_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "building_revisions_revision_positive": {
+          "name": "building_revisions_revision_positive",
+          "value": "\"building_project_revisions\".\"revision\" >= 1"
+        },
+        "building_revisions_json_valid": {
+          "name": "building_revisions_json_valid",
+          "value": "json_valid(\"building_project_revisions\".\"project_json\")"
+        },
+        "building_revisions_bytes_match": {
+          "name": "building_revisions_bytes_match",
+          "value": "\"building_project_revisions\".\"bytes\" = length(CAST(\"building_project_revisions\".\"project_json\" AS BLOB)) AND \"building_project_revisions\".\"bytes\" <= 1900000"
+        },
+        "building_revisions_sha_length": {
+          "name": "building_revisions_sha_length",
+          "value": "length(\"building_project_revisions\".\"sha256\") = 64"
+        }
+      }
+    },
+    "building_projects": {
+      "name": "building_projects",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "project_json": {
+          "name": "project_json",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bytes": {
+          "name": "bytes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sha256": {
+          "name": "sha256",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "building_projects_id_owner": {
+          "name": "building_projects_id_owner",
+          "columns": [
+            "id",
+            "owner_id"
+          ],
+          "isUnique": true
+        },
+        "building_projects_owner_updated": {
+          "name": "building_projects_owner_updated",
+          "columns": [
+            "owner_id",
+            "updated_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "building_projects_revision_positive": {
+          "name": "building_projects_revision_positive",
+          "value": "\"building_projects\".\"revision\" >= 1"
+        },
+        "building_projects_json_valid": {
+          "name": "building_projects_json_valid",
+          "value": "json_valid(\"building_projects\".\"project_json\")"
+        },
+        "building_projects_bytes_match": {
+          "name": "building_projects_bytes_match",
+          "value": "\"building_projects\".\"bytes\" = length(CAST(\"building_projects\".\"project_json\" AS BLOB)) AND \"building_projects\".\"bytes\" <= 1900000"
+        },
+        "building_projects_sha_length": {
+          "name": "building_projects_sha_length",
+          "value": "length(\"building_projects\".\"sha256\") = 64"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

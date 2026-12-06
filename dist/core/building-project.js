@@ -308,7 +308,7 @@ export function applyBuildingCommands(input,commands,{expectedKey,allowUnlock=fa
   const locked=lockedDifference(lockBase,normalized);if(locked)throw new RangeError('命令改变锁定对象 '+locked);normalized.revision=before.revision+1;normalized.provenance.geometryReviewed=false;return normalized;
 }
 
-export function saveBuildingVersion(input,name){const p=normalizeBuildingProject(input),snapshot=clone(p);snapshot.versions=[];snapshot.designRuns=[];const version={id:newId('version'),name:str(name,'版本名称',120),createdAt:timestamp(),sourceRevision:p.revision,snapshot};p.versions=[...p.versions,version].slice(-MAX_VERSIONS);return normalizeBuildingProject(p);}
+export function saveBuildingVersion(input,name){const p=normalizeBuildingProject(input);if(p.versions.length>=MAX_VERSIONS)throw new RangeError('项目文件已保存 20 个命名版本，已有版本不会自动删除。请保留完整备份后另建项目副本；项目库仍会记录后续自动修订。');const snapshot=clone(p);snapshot.versions=[];snapshot.designRuns=[];const version={id:newId('version'),name:str(name,'版本名称',120),createdAt:timestamp(),sourceRevision:p.revision,snapshot};p.versions=[...p.versions,version];return normalizeBuildingProject(p);}
 export function restoreBuildingVersion(input,versionId){const p=normalizeBuildingProject(input),v=p.versions.find(x=>x.id===versionId);if(!v)throw new RangeError('保存版本不存在');const out=clone(v.snapshot);out.id=p.id;out.revision=p.revision+1;out.versions=p.versions;out.designRuns=p.designRuns;out.issues=p.issues;out.provenance.geometryReviewed=false;return normalizeBuildingProject(out);}
 
 /** Synthetic dimensional fixture, never an assertion about a real site or project approval. */

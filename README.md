@@ -1,4 +1,4 @@
-# TensorArchitect 0.7.0
+# TensorArchitect 0.8.0
 
 **面向建筑师与设计 agent 的建筑设计平台。** 建筑谱系、类型任务书、世界案例与原创构成研究连接同一个项目工作台。 从任务书、场地、建筑和楼层出发，将空间需求、可编辑房间、真实墙体与门窗洞口组织到同一个项目中，再生成方案、执行几何检查并交付同源图纸和交换模型。
 
@@ -6,7 +6,7 @@
 
 源码与开发入口：[cxs503/TensorArchitect](https://github.com/cxs503/TensorArchitect)。在线入口：[TensorArchitect 工作台](https://tensorarchitect.chuxuesen.chatgpt.site/)（需具有访问权限的 ChatGPT 账号；实际部署版本以页面及 `build-info.json` 为准）。
 
-[建筑设计全栈任务与工程验收](docs/BUILDING_DESIGN_STACK.md) 定义 12 个任务域、48 个任务及各自的输入、输出和验收条件。v0.4 建立项目建模、受控空间方案设计与协调草案交付基础，v0.5 增加建筑谱系、类型化需求、案例研究与构成设计入口；任务目录分别标明已实现、部分实现和待开发能力。结构、机电、完整规范审查、专业签审及真实工程接收仍是后续工作。
+[建筑设计全栈任务与工程验收](docs/BUILDING_DESIGN_STACK.md) 定义 12 个任务域、48 个任务及各自的输入、输出和验收条件。v0.8 在既有类型化设计、真实楼梯和 24 座世界建筑研究模型之上，补充多项目保存与恢复、受限隔墙联动编辑，以及毫米 DXF 和定比例 A3 SVG 图册。任务目录分别标明已实现、部分实现和待开发能力；结构、机电、完整规范审查、专业签审及真实工程接收仍是后续工作。
 
 随软件发布的两层办公建筑和原立面案例均为**合成验证样例**。它们用于检查软件行为、几何和文件交换，不对应真实测绘、实测气象或客户工程验收。
 
@@ -18,16 +18,26 @@
 - **按需求启动**：不同类型使用不同输入、空间清单和专业任务；142 个类型可以启动可编辑的正交空间草案。专业工艺与规范检查保持明确的待核验状态。
 - **世界案例**：24 座建筑、六大洲、14 个功能族；关键事实绑定原始来源和核对日期，设计启发与假设参数分开保存。
 - **设计研究**：12 种原创构成策略，可调尺寸、层数、空隙、间距、转角与颜色；实际网格支持 JSON 保存恢复、OBJ 和 SVG 导出。
-- **继续建筑设计**：先审阅待导入项目，再备份当前项目并载入；保留撤销。正交庭院与组团可选择保留各体块的平面、空洞、间隙和高度，作为独立楼栋继续设计；其余构成保留明确的矩形简化入口。独立楼栋间的连接与专业分隔仍需设计。
+- **继续建筑设计**：先审阅待导入项目，保存当前内容后创建独立建筑文档；原项目和原始备份保留在项目库。正交庭院与组团可选择保留各体块的平面、空洞、间隙和高度，作为独立楼栋继续设计；其余构成保留明确的矩形简化入口。独立楼栋间的连接与专业分隔仍需设计。
 - **类型感知 agent 与交付**：类型输入与待核验任务进入模型上下文；候选不能修改该任务书。带类型的协调包包含 `type-brief.txt` 和 `type-requirements.json`。
 
-入口为 `index.html` / `atlas.html`，原建筑工作台位于 `building.html`，立面专项仍位于 `facade.html`。项目仍为本浏览器本地保存与文件交换方式，尚无多用户数据库与实时协同。
+入口为 `index.html` / `atlas.html`，建筑工作台位于 `building.html`，立面专项仍位于 `facade.html`。建筑工作台使用本机 IndexedDB 多项目库，并提供基于 Sites 身份与 D1 的个人云端快照接口；构成研究和立面专项仍使用各自的文件与存储流程。个人云端保存不等于多人实时协同，生产站点的登录后读写仍需单独验收。
 
 详细设计：[平台全栈开发矩阵](docs/ARCHITECTURE_PLATFORM.md) · [建筑谱系与边界](docs/BUILDING_TYPOLOGY.md) · [世界案例与来源](docs/ARCHITECTURE_CASES.md)。
 
 **能力边界：** “类型覆盖”表示输入、任务与可编辑概念草案已经覆盖，并不表示医院洁污流线、机场运行、工厂工艺、结构机电、完整消防或施工图签审均已完成。构成练习继续使用原创教学参数；新增的 Blender 研究复原则逐项列出公开参数、估计几何及未建部分，不代表完整测绘或竣工 BIM。
 
-## 0.7：24 个世界建筑实体模型
+## 0.8：项目可靠性、联动编辑与 CAD 图册
+
+- **项目库与恢复**：独立文档 ID、不可变自动修订、原始备份、旧单槽幂等迁移；保存事务检查预期修订，跨标签冲突保留输入并提供另存副本。未应用名称、对象属性、任务书、控制值及设计输入可以保存为恢复草稿；损坏记录保留原文和可读历史。项目 JSON 与本机快照使用一致的 32 MiB UTF-8 限制。
+- **个人云端快照**：服务按 Sites 注入的用户 ID 隔离 D1 文档和历史；使用独立云修订及条件更新，冲突返回 409，未配置或数据库异常返回 503。每个云快照限制 1,900,000 字节，超限仍可继续本机保存与文件恢复。云端为主动提交；本地 SQLite 与模拟身份测试不代表生产账户已完成读写验收。
+- **隔墙联动编辑**：对支持的正交内墙先预览法向位移、邻接净空间面积、接墙端点及门窗位置，再原子应用并一次撤销。锁定对象、歧义拓扑、洞口越界、房间归属改变和新增几何失败会阻止操作；原任务书面积偏差保持可见。
+- **同源 CAD 与图册**：从当前模型生成总图、逐层平面、每栋四立面与双剖面，输出 1:1 毫米 DXF、A3 定比例 SVG、图纸索引和自包含打印图册。默认两层一栋样例为 9 图、9 个 DXF、9 个 SVG，完整协调 ZIP 为 29 个文件。图纸记录实际比例、源版本、门窗实例编号与对象 ID；默认平面切高为 1.2 m。
+- **独立验收**：项目库/保存队列/云服务覆盖事务、失败回滚、冲突、损坏恢复与身份隔离；图纸读取器独立核验 DXF 单位与实体、SVG 物理比例、实际墙洞/板洞、尺寸、图纸目录及文件哈希。浏览器、生产登录身份与目标 CAD/BIM 接收分别记录，不由单元测试替代。
+
+详细范围：[项目保存与恢复](docs/BUILDING_PROJECT_RELIABILITY.md) · [隔墙联动编辑](docs/BUILDING_LINKED_EDITING.md) · [毫米 CAD 与 A3 图册](docs/BUILDING_DRAWINGS.md)。这些模块提升建筑协调草案的可编辑性和恢复能力，交付状态仍为 `coordination-draft`，`engineeringApproved: false`。
+
+## 保留的 0.7 能力：24 个世界建筑实体模型
 
 [在线模型库](https://tensorarchitect.chuxuesen.chatgpt.site/world.html)为全部 24 个案例提供独立的可编辑 Blender 场景、两个实际 Cycles 渲染视角和同源三角网格。案例库使用实际渲染缩略图，逐例进入模型页后可旋转、缩放、按高度切层并下载 `.blend` 继续编辑。
 
@@ -56,12 +66,12 @@
 | --- | --- |
 | 任务书与需求 | 项目用途、设计意图、输入来源；房间类别、数量、目标与最低净面积；实际布置与需求差额 |
 | 场地与项目模型 | 矩形场地、北向、退界；多建筑和多楼层数据；建筑位置、楼层标高、层高与楼板厚度 |
-| 空间与构件 | 可编辑净空间、墙中心线与厚度、宿主门窗、锁定状态；有实际洞口的墙体几何 |
+| 空间与构件 | 可编辑净空间、墙中心线与厚度、宿主门窗、锁定状态；真实墙洞；受限正交内墙、邻接空间、接墙和门窗的联动预览与原子编辑 |
 | 模型视图 | 楼层平面、三维与场地视图；对象选择、空间标注和选定楼层剖切显示 |
 | 方案比选 | 三种参数化空间组织策略；大模型选择受控布局参数和外观色彩，由程序生成真实空间、墙和门窗 |
 | 检查与问题 | 几何冲突、门连接、空间需求、用户高度/退界/面积代理/走道阈值；人工问题登记及对象关联 |
-| 项目记录 | 浏览器本地保存、JSON 备份、撤销、版本快照、旧起点候选保护；设计来源、参数及调用记录 |
-| 图纸与交换 | 楼层平面、立面与指定切面的 SVG；房间与门窗 CSV；IFC4、OBJ；含检查记录和 SHA-256 清单的 ZIP |
+| 项目记录 | IndexedDB 多项目库、事务修订、并发冲突处理、原文与输入草稿恢复、JSON 文件、撤销及命名版本；个人 D1 云端接口；设计来源和调用记录 |
+| 图纸与交换 | 总图/平面/四立面/双剖面的毫米 DXF、A3 SVG 与打印图册；图纸索引、房间/门窗 CSV、IFC4、OBJ 及同源 SHA-256 协调 ZIP |
 
 项目中的建筑、楼层、空间、墙和门窗具有稳定 ID。长度单位为米，楼层标高是相对项目零点的完成地面标高。楼板顶面为该标高加层高，底面再扣除板厚；墙高受楼板底面限制。视图、图纸、表格和交换文件读取同一组对象与墙洞关系。
 
@@ -84,12 +94,13 @@
 
 1. 打开建筑项目工作台，载入验证样例或项目 JSON，先核对场地、建筑尺寸、楼层标高、北向及来源。
 2. 在「任务书」中填写用途、设计意图与空间需求，设置用户项目控制值。任务书的数量和最低面积会进入后续检查。
-3. 在「模型与平面」中核对空间、墙和门窗，选择需要编辑或锁定的对象。调整建筑控制尺寸时，通过布局重建协调其关联构件，再检查结果。
+3. 在「模型与平面」中核对空间、墙和门窗，选择需要编辑或锁定的对象。移动支持的内隔墙时先预览空间、接墙和门窗变化，再应用；调整建筑控制尺寸时，通过布局重建协调其关联构件。
 4. 进入「方案比选」，使用「按空间需求生成三种布局」或已连接模型的「让 agent 设计三套方案」。比较实际图面、面积、设计理由及未通过项，采用后继续编辑。
 5. 在「任务与验收」查看软件覆盖范围，在「校核与协同」定位问题。人工将问题标记为已处理不会清除模型中仍然存在的几何冲突。
-6. 在「版本与交付」保存版本，选择楼层、立面方向和剖切位置，导出单文件或协调草案 ZIP。图纸、模型和检查均应按实际项目要求继续复核。
+6. 在「项目库」管理独立文档、自动修订和原始备份；有本机冲突时选择另存副本，或先备份当前输入再载入最新修订。需要云端副本时主动提交并检查实际返回状态。
+7. 在「版本与交付」保存命名版本，选择楼层、切高、立面方向、剖切位置和首选比例，导出 DXF、图册或协调草案 ZIP。图册按实际标注比例打印；图纸、模型和检查仍须按项目要求复核。
 
-项目默认保存在当前浏览器。JSON 文件用于备份、迁移和重新导入；本地保存尚不是多人共享项目或云备份。建筑项目、立面专项项目和旧版参数项目使用各自的格式与工作台。
+项目默认保存到当前浏览器的项目库。JSON 文件可跨设备恢复当前完整建筑文档及其命名版本，但不打包整个本机库的自动历史或所有草稿。云端提交与本机自动保存分开，生产登录后的读取、更新、历史和跨会话恢复仍需实际验收。建筑项目、立面专项项目和旧版参数项目继续使用各自的格式与工作台。
 
 ## 保留的立面专项
 
@@ -111,7 +122,7 @@
 
 IFC4 导出包含 Project/Site/Building/BuildingStorey/Space 层级、墙与楼板、门窗、楼梯及梯段/平台、Opening 以及宿主开孔和填充关系。独立读取检查可以验证单位、对象数量、楼层标高、世界坐标、面积、墙洞、梯段踏步和楼板开孔几何。任意 BIM 导入、模型无损往返及特定 Revit/Rhino/CAD 接收流程需要另外实现与验收。
 
-当前导出的是方案协调用平面、立面、剖面及房间/门窗表。场地有屏幕视图，尚未输出正式总图 SVG；构件全表、材料规格、节点详图、完整尺寸系统、图号修订和正式图册仍待开发。
+当前已输出矩形场地总图、平立剖、毫米 DXF、A3 SVG 图册与房间/门窗表。图号、源项目版本、实例编号和实际打印比例随索引保留；尺寸使用可编辑线和文字，尚不是关联 DIMENSION 对象。完整轴网/分段尺寸、材料规格、构造节点、专业说明和施工图签审仍未完成。图册中的立面按外包矩形边界投影，剖面按实际切面求交，不等于任意复杂形体的隐藏线及剖后投影。
 
 结构分析、机电系统、完整疏散与无障碍路径、地方规范规则包、年度采光热工、多专业协同与审签尚未完成。任务目录与检查保留待核验状态。所有建筑交付包均标记为 `coordination-draft`，`engineeringApproved: false`；通过软件测试或用户几何阈值检查不会改变这一工程批准状态。
 
@@ -119,14 +130,16 @@ IFC4 导出包含 Project/Site/Building/BuildingStorey/Space 层级、墙与楼�
 
 ## 本地运行
 
-前端无安装依赖。使用 Node.js 22 或更新版本与 Python 3：
+使用 **Node.js 24** 与 Python 3。构建和测试依赖已固定在 `package-lock.json`；先安装锁定依赖：
 
 ```bash
+npm ci
+npm run assets:restore
 npm run build
 npm run dev
 ```
 
-然后访问 `http://localhost:5173`。通过 HTTP 服务打开页面，以便 ES modules 和 Web Worker 正常加载。模型生成需要配置并连接服务端模型接口；静态页面和参数化方案不需要模型密钥。
+然后访问 `http://localhost:5173`。通过 HTTP 服务打开页面，以便 ES modules、Web Worker 和本机项目库正常使用。模型生成需要配置并连接服务端模型接口；参数化方案不需要模型密钥。个人云端项目服务需要 Sites 的可信身份入口、`DB` 绑定及已应用的 D1 迁移；仅运行本地页面不代表已经接通生产云存储。
 
 独立运行自动化测试：
 
@@ -134,7 +147,9 @@ npm run dev
 npm test
 ```
 
-完整构建 `node scripts/release.mjs` 生成各代示例、交付包和源码 ZIP，检查 JavaScript 语法与资源链接，运行 Node 测试及独立 Python 文件读取检查。IFC 和 DXF 的专业格式读取分别使用 IfcOpenShell 与 ezdxf；普通构建缺少可选解析器时会记录未执行项，不能据此声称独立格式验证通过。
+`assets:restore` 校验并补齐固定提交中的历史 Blender/世界模型验收文件；完整 Git checkout 已有正确文件时会直接跳过。源码 ZIP 不重复嵌入这些二进制资产，重建步骤见 [源码包与验证资产恢复](docs/SOURCE_REBUILD.md)。
+
+完整构建 `node scripts/release.mjs` 生成各代示例、交付包和源码 ZIP，检查 JavaScript 语法与资源链接，运行 Node 测试及独立 Python 文件读取检查。最终 Worker 还会使用真实 SQLite 文件进行路由、身份隔离、冲突和关闭重开验收，报告独立保存为 `docs/project-worker-validation.json`，不会反向嵌入其自身所校验的 Worker。Node 24 的 `node:sqlite` 用于真实 SQL 事务测试；前端发布文件不包含测试依赖。IFC 和 DXF 的专业格式读取分别使用 IfcOpenShell 与 ezdxf；普通构建缺少可选解析器时会记录未执行项，不能据此声称独立格式验证通过。
 
 需要与 CI 一样强制执行文件解析时，安装验证依赖后运行：
 
@@ -152,16 +167,16 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 | 输出 | 内容 |
 | --- | --- |
 | `building-example.tensorarchitect.json` | 两层建筑验证项目 |
-| `downloads/TensorArchitect-v0.7.0-building-example.tensorarchitect.json` | 带发布版本名的同一建筑样例 |
-| `downloads/TensorArchitect-v0.7.0-building-agent-example.tensorarchitect-building.json` | 随本版打包的历史 v0.4 建筑模型项目，保留当时三套可恢复版本与调用来源 |
-| `downloads/TensorArchitect-v0.7.0-school-agent-example.tensorarchitect-building.json` | 小学类型任务书，三套可恢复版本，实际运行和类型待核验事项以记录为准 |
-| `downloads/TensorArchitect-v0.7.0-building-delivery.zip` | 建筑项目、检查、平立剖、房间与门窗 CSV、IFC4、OBJ 及 SHA-256 清单 |
-| `downloads/TensorArchitect-v0.7.0-building/` | 建筑交付包的展开文件 |
+| `downloads/TensorArchitect-v0.8.0-building-example.tensorarchitect.json` | 带发布版本名的同一建筑样例 |
+| `downloads/TensorArchitect-v0.8.0-building-agent-example.tensorarchitect-building.json` | 随本版打包的历史 v0.4 建筑模型项目，保留当时三套可恢复版本与调用来源 |
+| `downloads/TensorArchitect-v0.8.0-school-agent-example.tensorarchitect-building.json` | 小学类型任务书，三套可恢复版本，实际运行和类型待核验事项以记录为准 |
+| `downloads/TensorArchitect-v0.8.0-building-delivery.zip` | 建筑项目、检查、总平立剖毫米 DXF/A3 SVG、图册/索引、房间与门窗 CSV、IFC4、OBJ 及 SHA-256 清单 |
+| `downloads/TensorArchitect-v0.8.0-building/` | 建筑交付包的展开文件 |
 | `facade-example.tensorarchitect.json`、`downloads/facade-windows.csv` | 保留的显式多窗立面样例与窗表模板 |
-| `downloads/TensorArchitect-v0.7.0-delivery.zip` | 保留的立面专项交付包 |
-| `downloads/TensorArchitect-v0.7.0-agent-example.tensorarchitect.json` | 随本版打包的历史 v0.3 真实模型立面项目，在 `facade.html` 打开 |
-| `downloads/TensorArchitect-v0.7.0-benchmark.json` | 当前源码计算的立面默认场景及候选 |
-| `downloads/TensorArchitect-v0.7.0-source.zip` | 包含示例、测试、文档与许可证的源码 |
+| `downloads/TensorArchitect-v0.8.0-delivery.zip` | 保留的立面专项交付包 |
+| `downloads/TensorArchitect-v0.8.0-agent-example.tensorarchitect.json` | 随本版打包的历史 v0.3 真实模型立面项目，在 `facade.html` 打开 |
+| `downloads/TensorArchitect-v0.8.0-benchmark.json` | 当前源码计算的立面默认场景及候选 |
+| `downloads/TensorArchitect-v0.8.0-source.zip` | 源码、示例、测试、文档、锁定依赖清单及 D1 schema/迁移；不含部署身份和凭据 |
 | `build-info.json` | 应用与引擎版本、源版本、源码内容哈希及本次交付信息 |
 | `validation.json` | 本次软件/文件测试与各版本外部、浏览器、模型证据状态 |
 | `example.tensorarchitect.json` | 保留的 v0.1 参数项目，用于旧入口和迁移 |
@@ -185,7 +200,7 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 - [浏览器实际工作流](docs/browser-qa-v06.json)：正交庭院保形导入、三维空洞、逐房面积比较、采用、保存、重开恢复和实际ZIP下载。桌面执行；本轮未声称已测移动端。
 - [生产站点真实小学模型调用](docs/building-engineering-live-validation.json)：2026-12-06实际调用已发布的同源服务，一次返回三套方案、0次修复，逐套重新执行参数、面积/楼梯检查、采用与JSON恢复。包含站点与网关来源、实际用量、输入输出哈希和明确的设计质量评议。
 - [实际三方案的独立交付检查](docs/building-engineering-delivery-validation.json)：直接导出该次模型返回的A01/A02/A03，分别通过IfcOpenShell检查空间面积、墙体扣洞体积、楼梯踏步和平台、楼板洞。三套IFC分别形成118/118/102个实际几何形体，schema错误均为0；尚未在Revit或ArchiCAD中进行人工交付验收。
-- [本轮可恢复小学项目](examples/school-engineering-agent-example.tensorarchitect-building.json)：保存本轮三套版本，4间普通教室均约68㎡、2间专用教室均约90㎡，原数量、最低面积和控制条件不变；在建筑工作台使用「打开项目」，再从「版本与交付」恢复各版本。构建后的同一文件位于 `dist/downloads/TensorArchitect-v0.7.0-school-engineering-agent-example.tensorarchitect-building.json`。
+- [本轮可恢复小学项目](examples/school-engineering-agent-example.tensorarchitect-building.json)：保存本轮三套版本，4间普通教室均约68㎡、2间专用教室均约90㎡，原数量、最低面积和控制条件不变；在建筑工作台使用「打开项目」，再从「版本与交付」恢复各版本。构建后的同一文件位于 `dist/downloads/TensorArchitect-v0.8.0-school-engineering-agent-example.tensorarchitect-building.json`。
 
 该样例的48×28m两层包络原样保留，目标功能房间仅540㎡，仍有约1536–1632㎡的显式共享/备用净面积。模型文字中的“空间利用率高”没有得到这一分配结果的支持，记录中明确不采纳该结论。目标拟合通过不等于校园功能、包络效率或学校工程设计验收通过；所有专业事项和工程批准边界继续保留。
 
@@ -195,7 +210,7 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 
 - [v0.5 浏览器操作记录](docs/browser-qa-v05.json)：建筑谱系、类型任务书、案例构成研究与工作台衔接的浏览器证据；具体执行版本、动作、结果与未执行项以记录为准。
 - [v0.5 类型感知建筑模型调用记录](docs/building-type-agent-live-validation.json)：v0.5 类型任务书进入模型上下文的历史执行证据。实际调用、候选检查、恢复验证与待核验事项以记录为准，不将打包动作视为模型重跑。
-- [小学类型设计项目](examples/school-agent-example.tensorarchitect-building.json)：小学类型任务书，三套可恢复版本，实际运行和类型待核验事项以记录为准。构建后的下载文件为 `dist/downloads/TensorArchitect-v0.7.0-school-agent-example.tensorarchitect-building.json`，在 `building.html` 打开。
+- [小学类型设计项目](examples/school-agent-example.tensorarchitect-building.json)：小学类型任务书，三套可恢复版本，实际运行和类型待核验事项以记录为准。构建后的下载文件为 `dist/downloads/TensorArchitect-v0.8.0-school-agent-example.tensorarchitect-building.json`，在 `building.html` 打开。
 
 该小学样本通过执行一致性与记录保留检查，但实际教室面积明显超过目标、模型文字中的房间比例也与几何不符；`designQualityReview` 保留这些问题，样本仍须继续设计，不能作为学校方案验收通过。
 
@@ -205,9 +220,9 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 
 `scripts/check.mjs` 执行全部 Node 测试并保存 TAP 输出。建筑模块的回归包括模型约束、方案与锁定、同源交换几何、立面提取和界面状态；原 v0.1/v0.2/v0.3 测试继续保留。
 
-每次发布对当次建筑 ZIP 执行 `scripts/validate-building-files.py`，生成 `docs/building-file-validation.json`。检查包括 ZIP CRC、逐文件 SHA-256、SVG 几何、CSV 净面积和标高、OBJ 对象及体积；依赖可用时，进一步运行 IfcOpenShell schema/EXPRESS 校验与实体几何读回，核对空间层级、门窗宿主、开孔、数量、标高和坐标，并验证楼梯踏步标高/体积、平台及楼板洞的布尔体积和实际贯通。强制 IFC 模式缺少依赖或验证失败时构建失败。
+每次发布对当次建筑 ZIP 执行 `scripts/validate-building-files.py`，生成 `docs/building-file-validation.json`。检查包括 ZIP CRC、逐文件 SHA-256、完整图纸目录、SVG 几何与物理比例、图册单页一致性、毫米 DXF 实体/XDATA/尺寸、CSV 净面积和标高、OBJ 对象及体积；依赖可用时，进一步运行 IfcOpenShell schema/EXPRESS 校验与实体几何读回，核对空间层级、门窗宿主、开孔、数量、标高和坐标，并验证楼梯踏步标高/体积、平台及楼板洞的布尔体积和实际贯通。强制 IFC 或 DXF 模式缺少相应依赖，或验证失败时，构建失败。
 
-发布脚本将 `docs/browser-qa-v06.json` 与 `docs/building-engineering-live-validation.json` 作为 v0.6 独立执行记录入口，同时保留 v0.5/v0.4 的浏览器和建筑模型历史证据。只有记录中注明的输入、版本和动作属于实际执行范围；记录缺失时为 `pending`。已有记录不会因打包进新版本而自动成为当次重跑的证据。
+发布脚本以 `docs/browser-qa-v08.json` 记录本轮项目库、草稿、跨标签冲突、联动编辑和图纸下载的实际桌面浏览器操作；记录的版本与运行源码摘要必须匹配才标为当前证据。`docs/browser-qa-v06.json`、`docs/building-engineering-live-validation.json` 及更早记录继续保留为相应版本的独立执行证据。只有记录中注明的输入、版本和动作属于实际执行范围；记录缺失时为 `pending`，历史执行不会因打包进新版本而成为当次重跑。
 
 ### 保留的历史 v0.4 建筑证据
 
@@ -228,7 +243,7 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 
 ## GitHub 构建与开发
 
-每次 push 和 pull request 运行 `.github/workflows/verify.yml`，也可在 Actions 页面手动执行。工作流使用 Node.js 22、Python 3.12，固定 `ezdxf==1.4.5`、`ifcopenshell==0.9.0.post1` 与 `pytest==9.2.0`，执行完整构建并强制 IFC/DXF 独立解析。成功后保存可运行工作台和验证资料。在线站点由 Sites 承载，发布状态需要单独确认。
+每次 push 和 pull request 运行 `.github/workflows/verify.yml`，也可在 Actions 页面手动执行。工作流使用 Node.js 24、Python 3.12，先 `npm ci`，并固定 `ezdxf==1.4.5`、`ifcopenshell==0.9.0.post1` 与 `pytest==9.2.0`，执行完整构建并强制 IFC/DXF 独立解析。成功后保存可运行工作台和验证资料。在线站点由 Sites 承载，发布及生产登录后云端项目读写需要单独确认。
 
 `dist/` 下 HTML、CSS 和 JavaScript 是应用源码；下载包、文档副本、构建信息与发布记录由脚本生成。全新 checkout 先运行 `npm run build`，再访问下载及资料链接。
 
