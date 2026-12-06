@@ -16,25 +16,34 @@ const json = (value, status = 200) => new Response(JSON.stringify(value), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
 });
 
-async function boundedBytes(body, limit) {
+async function boundedBytes(body, limit, signal) {
   if (!body) return new Uint8Array();
   const reader = body.getReader();
   const chunks = []; let length = 0;
+  const abort = () => { void reader.cancel().catch(() => {}); };
+  signal?.addEventListener('abort', abort, { once: true });
   try {
+    if (signal?.aborted) { abort(); throw new Error('request-aborted'); }
     for (;;) {
       const { done, value } = await reader.read();
+      if (signal?.aborted) throw new Error('request-aborted');
       if (done) break;
       length += value.byteLength;
       if (length > limit) { await reader.cancel(); throw new Error('body-limit'); }
       chunks.push(value);
     }
-  } finally { reader.releaseLock(); }
+  } finally { signal?.removeEventListener('abort', abort); reader.releaseLock(); }
   const output = new Uint8Array(length); let offset = 0;
   for (const chunk of chunks) { output.set(chunk, offset); offset += chunk.byteLength; }
   return output;
 }
 
 function gatewayConfig(env) {
+  // This is a server-side capability, never a browser-supplied URL or header.
+  // Direct Cloudflare deployments can keep inference inside the private Worker.
+  if (env.DESIGN_GATEWAY && typeof env.DESIGN_GATEWAY.fetch === 'function') {
+    return { origin: 'https://design-gateway.internal', service: env.DESIGN_GATEWAY };
+  }
   if (!env.DESIGN_GATEWAY_URL || typeof env.DESIGN_GATEWAY_TOKEN !== 'string' || env.DESIGN_GATEWAY_TOKEN.length < 32) return null;
   try {
     const url = new URL(env.DESIGN_GATEWAY_URL);
@@ -111,23 +120,38 @@ export function createSiteWorker(assetLookup, { fetchImpl = (...args) => fetch(.
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       const abort = () => controller.abort();
       request.signal.addEventListener('abort', abort, { once: true });
+      if (request.signal.aborted) controller.abort();
+      let rejectAborted;
+      const cancellation = new Promise((_, reject) => {
+        rejectAborted = () => reject(new Error('request-aborted'));
+        controller.signal.addEventListener('abort', rejectAborted, { once: true });
+        if (controller.signal.aborted) rejectAborted();
+      });
       try {
-        const upstream = await fetchImpl(config.origin + url.pathname, {
-          // Older Worker compatibility dates reject redirect: 'error' before
-          // sending a request. Manual mode keeps credentials on this origin.
-          method, body, signal: controller.signal, redirect: 'manual',
-          headers: { authorization: `Bearer ${config.token}`, ...(method === 'POST' ? { 'content-type': 'application/json' } : {}) },
-        });
-        if (upstream.status >= 300 && upstream.status < 400) throw new Error('upstream-redirect');
-        if (!/^application\/json(?:\s*;|$)/i.test(upstream.headers.get('content-type') || '')) throw new Error('upstream-format');
-        const response = await boundedBytes(upstream.body, url.pathname === '/api/building/generate' ? BUILDING_RESPONSE_LIMIT : RESPONSE_LIMIT);
-        return new Response(response, { status: upstream.status, headers: {
-          'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
-        } });
+        const invocation = (async () => {
+          if (controller.signal.aborted) throw new Error('request-aborted');
+          const options = {
+            // Older Worker compatibility dates reject redirect: 'error' before
+            // sending a request. Manual mode keeps credentials on this origin.
+            method, body, signal: controller.signal, redirect: 'manual',
+            headers: { ...(config.service ? {} : { authorization: `Bearer ${config.token}` }), ...(method === 'POST' ? { 'content-type': 'application/json' } : {}) },
+          };
+          const upstream = config.service
+            ? await config.service.fetch(new Request(config.origin + url.pathname, options))
+            : await fetchImpl(config.origin + url.pathname, options);
+          if (upstream.status >= 300 && upstream.status < 400) throw new Error('upstream-redirect');
+          if (!/^application\/json(?:\s*;|$)/i.test(upstream.headers.get('content-type') || '')) throw new Error('upstream-format');
+          const response = await boundedBytes(upstream.body, url.pathname === '/api/building/generate' ? BUILDING_RESPONSE_LIMIT : RESPONSE_LIMIT, controller.signal);
+          return new Response(response, { status: upstream.status, headers: {
+            'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
+          } });
+        })();
+        return await Promise.race([invocation, cancellation]);
       } catch {
         return json({ error: { code: controller.signal.aborted ? 'MODEL_TIMEOUT' : 'MODEL_UNAVAILABLE', message: controller.signal.aborted ? '模型请求已停止或超时。当前方案没有被更改，请稍后重试。' : '模型服务暂时不可用。当前方案没有被更改，请稍后重试。' } }, controller.signal.aborted ? 504 : 502);
       } finally {
         clearTimeout(timer); request.signal.removeEventListener('abort', abort);
+        controller.signal.removeEventListener('abort', rejectAborted);
       }
     },
   };
