@@ -1,9 +1,9 @@
 {
   "name": "tensorarchitect",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
-  "description": "An aesthetics-aware facade design agent with editable alternatives, deterministic geometry and physics validation, and reproducible design delivery.",
+  "description": "An architectural project workbench spanning briefs, sites, multi-storey spaces, real wall openings, model-guided planning, coordination checks and independently verified IFC delivery.",
   "scripts": {
     "build": "node scripts/release.mjs",
     "test": "node --test tests/*.test.mjs",

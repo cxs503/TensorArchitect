@@ -3,9 +3,14 @@ const API_PATHS = new Map([
   ['/api/design/status', 'GET'],
   ['/api/design/generate', 'POST'],
   ['/api/design/critique', 'POST'],
+  ['/api/building/status', 'GET'],
+  ['/api/building/generate', 'POST'],
 ]);
 const BODY_LIMIT = 256 * 1024;
 const RESPONSE_LIMIT = 512 * 1024;
+// Three executed building candidates include object-level geometry and checks.
+// Keep the smaller facade budget; all responses remain stream-bounded.
+const BUILDING_RESPONSE_LIMIT = 2 * 1024 * 1024;
 const json = (value, status = 200) => new Response(JSON.stringify(value), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
 });
@@ -81,7 +86,7 @@ export function createSiteWorker(assetLookup, { fetchImpl = (...args) => fetch(.
         });
         if (upstream.status >= 300 && upstream.status < 400) throw new Error('upstream-redirect');
         if (!/^application\/json(?:\s*;|$)/i.test(upstream.headers.get('content-type') || '')) throw new Error('upstream-format');
-        const response = await boundedBytes(upstream.body, RESPONSE_LIMIT);
+        const response = await boundedBytes(upstream.body, url.pathname === '/api/building/generate' ? BUILDING_RESPONSE_LIMIT : RESPONSE_LIMIT);
         return new Response(response, { status: upstream.status, headers: {
           'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
         } });

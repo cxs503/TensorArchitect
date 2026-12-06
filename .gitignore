@@ -12,7 +12,9 @@ dist/docs/
 dist/validation.json
 dist/example.tensorarchitect.json
 dist/facade-example.tensorarchitect.json
+dist/building-example.tensorarchitect.json
 dist/build-info.json
 docs/test-results.tap
 docs/release-validation.json
+docs/building-file-validation.json
 dist/server/
