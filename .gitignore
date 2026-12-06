@@ -18,6 +18,7 @@ docs/test-results.tap
 docs/release-validation.json
 docs/building-file-validation.json
 dist/server/
+build/cloudflare/
 docs/atlas-validation.json
 docs/design-presets-validation.json
 docs/spatial-design-validation.json

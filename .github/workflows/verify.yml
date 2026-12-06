@@ -31,6 +31,10 @@ jobs:
         run: node scripts/release.mjs
       - name: Verify stored Blender evidence (no render)
         run: node scripts/check-blender-evidence.mjs
+      - name: Build and verify private Cloudflare target
+        run: |
+          npm run build:cloudflare
+          npm run verify:cloudflare
       - name: Verify all world model assets and independent scene evidence (no render)
         run: node scripts/check-world-models.mjs
       - name: Check current-source preset evidence
