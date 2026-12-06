@@ -4,6 +4,7 @@ import { createBuildingProject, buildingProjectKey, applyBuildingAlternative, an
 import { handleBuildingRequest, executeBuildingProposal, createBuildingProposalSchema } from '../server/building-service.js';
 import { createSiteWorker } from '../server/site-worker.js';
 import gateway from '../server/gateway-worker.js';
+import {createProjectForType} from '../dist/core/building-types.js';
 
 // Provider fixtures test contracts. These responses are never recorded as real model execution.
 const fixture = project => ({ summary: '针对空间任务书比较三种实际交通组织。', alternatives: Object.fromEntries(['horizontal','vertical','perimeter'].map((strategy,i)=>['A0'+(i+1),{
@@ -15,6 +16,14 @@ const request=(path,body,extra={})=>new Request('https://model.example'+path,{me
 const response=(value,i=1)=>({id:'building-fixture-'+i,model:'@cf/meta/llama-3.3-70b-json',response:value,usage:{prompt_tokens:100,completion_tokens:200,total_tokens:300}});
 const env=run=>({DESIGN_PROVIDER:'cloudflare',DESIGN_MODEL:'@cf/meta/llama-3.3-70b-instruct-fp8-fast',AI:{run}});
 const input=()=>({project:createBuildingProject(),brief:'比较三套完整办公楼平面，满足空间数量，强调清楚的公共交通和温润的外观。'});
+
+test('specialized typology inputs and pending professional tasks reach the model and survive execution',async()=>{
+  const project=createProjectForType({typeId:'healthcare.rehabilitation'});let sent;
+  const r=await handleBuildingRequest(request('/api/building/generate',{project,brief:'请根据康复建筑任务书比较空间组织，保留专业待核验要求。'}),env(async(model,body)=>{sent=body;return response(fixture(project));}));
+  assert.equal(r.status,200);const output=await r.json(),context=JSON.parse(sent.messages[1].content);
+  assert.equal(context.typeRequirements.profile.typeId,'healthcare.rehabilitation');assert.ok(context.typeRequirements.checks.some(c=>c.status==='pending'));assert.match(context.typeRequirements.brief,/康复/);
+  for(const a of output.alternatives)assert.deepEqual(a.project.designProfile,project.designProfile);
+});
 
 test('building model connection reports configuration without inventing a successful model run',async()=>{
   const off=await(await handleBuildingRequest(request('/api/building/status'))).json();assert.equal(off.configured,false);

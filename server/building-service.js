@@ -1,5 +1,6 @@
 /** Building planning agent. Model parameters are executed by the same project kernel as the editor. */
 import { normalizeBuildingProject, analyzeBuildingProject, generateBuildingLayout, applyBuildingAlternative, buildingProjectKey, LAYOUT_STRATEGIES } from '../dist/core/building-project.js';
+import { resolveBuildingProfile, buildTypeBrief, evaluateTypeRequirements } from '../dist/core/building-types.js';
 import { modelConfiguration, callStructuredModel, parseModelJSON, DesignServiceError, addUsage } from './model-client.js';
 import { jsonResponse, readRequestJSON } from './design-service.js';
 
@@ -23,7 +24,8 @@ horizontal 是中央水平走道双侧布房；vertical 将走道转为纵向；
 corridorWidth 必须在 1.2–4.5 m，尽量达到用户设置的 minCorridorWidth，但不能声称满足未提供的法规。
 programOrder 必须准确包含每个需求 ID 各一次；roomWeights 必须逐项给出 0.65–1.5 的有限数值。权重调整的是空间分配，不改变需求数量或最低面积。
 所有房间、走道、墙和洞口由执行器生成并计算。楼梯只是竖向空间预留，尚无梯段、平台或楼板洞口，不要声称能投入工程使用。
-必须保留场地、建筑外轮廓、楼层、任务书、用户阈值、空间需求和锁定对象。
+必须保留场地、建筑外轮廓、楼层、任务书、类型任务书designProfile、用户阈值、空间需求和锁定对象。
+如果提供typeRequirements，须按具体用途的输入、空间需求和待核验专业任务解释方案。医疗工艺、机场运行、工业物流、实验室等级等不能由通用矩形走道布局证明；请在unverified保留相关未验证项，不能声称已经实现。
 中文说明要具体解释空间组织、使用流线、房间宽深比和色材层次的取舍，不要编造已算出的面积、规范结论或不存在的实体。
 appearance只表达视觉意向。所有输出简明完整：name不超过40字，intent不超过180字，tradeoffs和unverified各1–3条。`;
 
@@ -88,7 +90,8 @@ function plannerInput(raw) {
   const locked = ['buildings', 'levels', 'spaces', 'walls', 'openings'].flatMap(key => project[key].filter(object => object.locked).map(object => ({ collection: key, id: object.id })));
   // Complete-layout generation cannot promise to preserve arbitrary locked partitions. Fail before billing.
   if (locked.length) throw new TypeError('整栋空间重新布局包含锁定对象，无法安全替换。请保留当前方案并先明确可调整范围；不要用模型自动解除锁定。');
-  const context = { brief, project: { name: project.name, brief: project.brief, site: project.site, buildings: project.buildings, levels: project.levels,
+  const profile=project.designProfile?resolveBuildingProfile(project.designProfile):null;
+  const context = { brief, typeRequirements:profile?{profile,brief:buildTypeBrief(profile),checks:evaluateTypeRequirements(profile,project).checks}:null, project: { name: project.name, brief: project.brief, designProfile:profile, site: project.site, buildings: project.buildings, levels: project.levels,
     program: project.program, constraints: project.constraints, appearance: project.appearance },
     currentMetrics: analyzeBuildingProject(project).summary,
     parameterContract: { strategies: LAYOUT_STRATEGIES, corridorWidth: { min: 1.2, max: 4.5 }, roomWeight: { min: .65, max: 1.5 },

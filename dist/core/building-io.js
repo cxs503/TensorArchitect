@@ -1,5 +1,6 @@
 /** Building coordination exchange. All geometry uses metres and the canonical project. */
 import { normalizeBuildingProject, analyzeBuildingProject } from './building-project.js';
+import {resolveBuildingProfile,buildTypeBrief,evaluateTypeRequirements} from './building-types.js';
 
 const encoder = new TextEncoder();
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -9,7 +10,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;',
 const csv = value => { let s=String(value??'');if(typeof value==='string'&&/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'; };
 const byId = list => new Map(list.map(item => [item.id, item]));
 const EPS = 1e-8;
-const VERSION = '0.4.0';
+const VERSION = '0.5.0';
 export const BUILDING_EXCHANGE_LIMITATIONS = [
   '建筑协调草案，未经工程签审；几何面积不自动等于法定建筑面积。',
   '仅轴对齐矩形建筑、净空间、直墙及矩形门窗洞；门窗填充体为简化闭合板。',
@@ -248,6 +249,8 @@ export async function createBuildingDelivery(input,{sourceRevision='not-specifie
     {name:'space-schedule.csv',mime:'text/csv',content:exportBuildingSpacesCSV(project)},
     {name:'opening-schedule.csv',mime:'text/csv',content:exportBuildingOpeningsCSV(project)},
   ];
+  const typeRequirements=project.designProfile?evaluateTypeRequirements(resolveBuildingProfile(project.designProfile),project):null;
+  if(typeRequirements){files.push({name:'type-requirements.json',mime:'application/json',content:json(typeRequirements)});files.push({name:'type-brief.txt',mime:'text/plain',content:buildTypeBrief(project.designProfile)+'\n'});}
   const safeId=id=>id.replace(/[^a-zA-Z0-9_-]/g,'_');
   for(const l of project.levels)files.push({name:'plan-'+safeId(l.id)+'.svg',mime:'image/svg+xml',content:exportBuildingPlanSVG(project,l.id)});
   for(const b of project.buildings){for(const side of ['south','north','east','west'])files.push({name:'elevation-'+safeId(b.id)+'-'+side+'.svg',mime:'image/svg+xml',content:exportBuildingElevationSVG(project,{buildingId:b.id,side})});files.push({name:'section-'+safeId(b.id)+'.svg',mime:'image/svg+xml',content:exportBuildingSectionSVG(project,{buildingId:b.id,axis:'y',position:b.depth/2})});}
@@ -255,6 +258,7 @@ export async function createBuildingDelivery(input,{sourceRevision='not-specifie
   const manifest={schemaVersion:1,kind:'tensorarchitect-building-delivery',stage:'coordination-draft',engineeringApproved:false,createdAt,sourceRevision:String(sourceRevision),projectId:project.id,revision:project.revision,units:'m',axis:'x/y horizontal; z up; building x/y relative to site; storey elevation relative to project zero',projectSHA256:await digest(projectText),summary:copy(analysis.summary),checks:copy(analysis.checks),limitations:[...BUILDING_EXCHANGE_LIMITATIONS],files:[]};
   files.push({name:'README.txt',mime:'text/plain',content:'# TensorArchitect 建筑协调交付草案\n\n'+project.name+'\n\n'+
     '项目可通过 project.tensorarchitect-building.json 恢复。analysis.json 是当前输入重新执行的面积、几何与自定义条件检查；它不表示消防、结构、无障碍或施工图规范审查完成。\n\n'+
+    (typeRequirements?'type-brief.txt 保存类型专属输入与设计要点；type-requirements.json 为当前类型输入和空间需求的复核状态，专业事项保持待核验。混合用途份额为意向输入，未宣称已实现按份额分区。\n\n':'')+
     'plan-*.svg 为逐层平面，elevation-*.svg 为建筑局部四向立面，section-*.svg 在图头标明实际剖切坐标。所有尺寸以 m 为单位。空间与门窗清单可用 CSV 打开。\n\n'+
     'building.ifc 使用 IFC4：Project/Site/Building/Storey/Space 聚合；物理构件按楼层容纳；每个门窗洞通过 IfcRelVoidsElement 关联墙，并通过 IfcRelFillsElement 关联门窗。墙体为挤出实体，洞口为贯穿墙厚的减体。门窗是简化闭合填充板。building.obj 使用 x/y 水平、z 竖向米制，墙网格已分割以保留真实洞口。\n\n'+
     '楼层标高是项目零点的绝对标高，不叠加建筑高度。建筑平面位置是场地原点偏移，构件坐标是建筑局部坐标。IFC 建筑原点高程为 0。楼板位于各层墙顶，板顶=elevation+height，板底=板顶-slabThickness，最高层顶板标为屋面；不额外推断基础或底板。\n\n'+

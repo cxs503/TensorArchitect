@@ -18,3 +18,4 @@ docs/test-results.tap
 docs/release-validation.json
 docs/building-file-validation.json
 dist/server/
+docs/atlas-validation.json

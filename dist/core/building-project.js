@@ -2,7 +2,7 @@
  * Rectangular, axis-aligned planning geometry is intentionally explicit. Statutory
  * area, fire safety, structure and MEP approvals are never inferred from this model.
  */
-export const BUILDING_PROJECT_VERSION='0.4.0';
+export const BUILDING_PROJECT_VERSION='0.5.0';
 export const BUILDING_FORMAT='tensorarchitect-building';
 export const SPACE_KINDS=['office','meeting','lobby','service','circulation','stair','lift','residential','storage','other'];
 export const LAYOUT_STRATEGIES=['horizontal','vertical','perimeter'];
@@ -39,12 +39,25 @@ function boundedJSON(value,label,depth=0,counter={n:0}){
   }return out;
 }
 
+/** Portable design intent only. Derived checks and catalogue data are never persisted as facts. */
+export function normalizeDesignProfile(input){
+  if(input==null)return null;
+  keys(input,['typeId','inputs','mixedUses','axes','sourceCaseId'],'类型任务书');
+  const primitives=(value,label)=>{obj(value,label);if(Object.keys(value).length>64)throw new RangeError(label+' 最多64项');const out={};for(const [k,v] of Object.entries(value)){id(k,label+'字段');if(/^(?:__proto__|constructor|prototype|api[-_]?key|authorization|access[-_]?token|service[-_]?token|secret|password|token)$/i.test(k))throw new TypeError(label+' 不能保存凭据或原型字段');out[k]=typeof v==='number'?num(v,label+'.'+k,-1e8,1e8):typeof v==='boolean'?v:str(v,label+'.'+k,1000,true);}return out;};
+  const typeId=id(input.typeId,'建筑类型 ID'),inputs=primitives(input.inputs??{},'类型输入');
+  const mixedUses=array(input.mixedUses??[],'混合用途',8).map((v,i)=>{keys(v,['typeId','share','inputs'],'混合用途 '+i);return {typeId:id(v.typeId,'用途类型 ID'),share:num(v.share,'用途分配比例',Number.MIN_VALUE,1),inputs:primitives(v.inputs??(v.typeId===typeId?inputs:{}),'用途输入')};});
+  if(mixedUses.length&&(new Set(mixedUses.map(v=>v.typeId)).size!==mixedUses.length||!mixedUses.some(v=>v.typeId===typeId)||Math.abs(mixedUses.reduce((sum,v)=>sum+v.share,0)-1)>1e-6))throw new RangeError('混合用途须包含主类型、不重复且分配比例合计为1');
+  const axes={};obj(input.axes??{},'谱系维度');if(Object.keys(input.axes??{}).length>12)throw new RangeError('谱系维度过多');for(const [k,v] of Object.entries(input.axes??{})){id(k,'谱系维度 ID');if(['__proto__','constructor','prototype'].includes(k))throw new TypeError('谱系维度 ID 无效');axes[k]=Array.isArray(v)?array(v,'维度选项',20).map(t=>id(t,'维度选项 ID')):id(v,'维度选项 ID');}
+  return {typeId,inputs,mixedUses,axes,sourceCaseId:input.sourceCaseId==null?null:id(input.sourceCaseId,'案例 ID')};
+}
+
 /** Strict schema and reference validation. Design conflicts remain visible in analyzeBuildingProject. */
 export function normalizeBuildingProject(input,{snapshot=false}={}){
-  keys(input,['format','schemaVersion','units','id','name','revision','brief','site',...listNames,'constraints','appearance','provenance','issues','versions','designRuns'],'建筑项目');
+  keys(input,['format','schemaVersion','units','id','name','revision','brief','designProfile','site',...listNames,'constraints','appearance','provenance','issues','versions','designRuns'],'建筑项目');
   if(input.format!==BUILDING_FORMAT||input.schemaVersion!==1||input.units!=='m')throw new RangeError('建筑项目格式须为 tensorarchitect-building、schemaVersion=1、units=m');
   const p={format:BUILDING_FORMAT,schemaVersion:1,units:'m',...named(input,'项目'),revision:num(input.revision,'项目版本',1,1e9,true)};
   const a=input.brief;keys(a,['use','intent','location'],'任务书');p.brief={use:str(a.use,'建筑用途',80),intent:str(a.intent,'设计意图',6000,true),location:str(a.location,'地点说明',500,true)};
+  if(input.designProfile!=null)p.designProfile=normalizeDesignProfile(input.designProfile);
   const s=input.site;keys(s,['id','name','width','depth','northDegrees','setbacks'],'场地');keys(s.setbacks,['north','south','east','west'],'退界');
   p.site={...named(s,'场地'),width:num(s.width,'场地宽',2,10000),depth:num(s.depth,'场地深',2,10000),northDegrees:num(s.northDegrees,'真北方向',0,360),setbacks:{}};
   for(const side of ['north','south','east','west'])p.site.setbacks[side]=num(s.setbacks[side],side+'退界',0,1000);
@@ -196,7 +209,7 @@ function makeLayout(p,parameters){
     for(const row of rows){
       const available=L-2*outer-t*(row.items.length-1),coreCount=row.items.filter(v=>v.kind==='stair').length,coreWidth=4.2,totalWeight=row.items.filter(v=>v.kind!=='stair').reduce((sum,v)=>sum+v.weight,0),remaining=available-coreCount*coreWidth;
       if(remaining<=.8||(!totalWeight&&Math.abs(remaining)>EPS)){
-        if(!totalWeight){const cores=row.items.filter(v=>v.kind==='stair');if(cores.length===1){row.items.push({id:level.id+'-LOBBY-'+row.side,name:'交通前厅',kind:'lobby',weight:1});}else throw new RangeError(level.id+' 空间需求不足，无法布置单侧布局');}
+        if(!totalWeight){const cores=row.items.filter(v=>v.kind==='stair'),lobby={id:level.id+'-LOBBY-'+row.side,name:'交通前厅',kind:'lobby',weight:1};if(cores.length===1){if(cores[0].id.endsWith('STAIR-B'))row.items.unshift(lobby);else row.items.push(lobby);}else if(cores.length===2)row.items.splice(1,0,lobby);else throw new RangeError(level.id+' 空间需求不足，无法布置布局');}
         else throw new RangeError(level.id+' 空间需求数量过多，无法保留楼梯和墙厚');
       }
       // Core width remains fixed across storeys so different program distribution cannot move vertical circulation.
@@ -253,7 +266,7 @@ export function applyBuildingAlternative(input,alternative){
   const p=normalizeBuildingProject(input);obj(alternative,'候选方案');if(alternative.baseKey!==buildingProjectKey(p))throw new RangeError('候选方案的设计起点已经变化，请重新生成');
   if(!['deterministic-layout','model-generated'].includes(alternative.source))throw new RangeError('候选来源不受支持');
   const out=normalizeBuildingProject(alternative.project),locked=lockedDifference(p,out);if(locked)throw new RangeError('候选改变锁定对象 '+locked);
-  for(const key of ['id','units','site','buildings','levels','program','constraints','brief'])if(!equal(p[key],out[key]))throw new RangeError('候选不能改变项目控制输入 '+key);
+  for(const key of ['id','units','site','buildings','levels','program','constraints','brief','designProfile'])if(!equal(p[key],out[key]))throw new RangeError('候选不能改变项目控制输入 '+key);
   out.issues=p.issues;out.versions=p.versions;out.designRuns=p.designRuns;
   const errors=analyzeBuildingProject(out).checks.filter(v=>v.status==='fail'&&v.source==='geometry');if(errors.length)throw new RangeError('候选存在几何错误：'+errors[0].message);
   out.revision=p.revision+1;out.provenance={...p.provenance,geometryReviewed:false};return out;

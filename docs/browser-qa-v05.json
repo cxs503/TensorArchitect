@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "application": "TensorArchitect",
+  "version": "0.5.0",
+  "executedAt": "2026-12-06T02:44:43.155273+00:00",
+  "environment": {
+    "kind": "managed Sites preview",
+    "url": "http://127.0.0.1:4173/",
+    "browser": "Cloud Chrome",
+    "interaction": "CUA UI and file chooser",
+    "viewport": "desktop, approximately 1348 by 918"
+  },
+  "status": "passed",
+  "sourceHashes": {
+    "dist/index.html": "9e50788663c82cce6545f4950b3f8b6669a6d8d1b5030a98d94e58b82b157498",
+    "dist/atlas.html": "9e50788663c82cce6545f4950b3f8b6669a6d8d1b5030a98d94e58b82b157498",
+    "dist/atlas.css": "7d5e63f29c9575b5dee21e3dba314973db44a2ddeeb8748299214d544df8ab24",
+    "dist/atlas-ui.js": "a6466eb07660b32658a45d6e730f409c8a2c239a52383e03cdfcf7182158f022",
+    "dist/atlas-viewer.js": "54f76dbbce0fa5c0a531b0721196e5fa91e63e19d779fd112f5a2a9a6843d07d",
+    "dist/core/building-types.js": "89d7522cfbf63c18967126a44f7c493062cfbd41e7ceade7253f7d61f6721abd",
+    "dist/core/architecture-cases.js": "3274eab659073ec7517b9c381ed48a2a02e8bedc50a153e3cb41a171a8b6b639",
+    "dist/core/architecture-massing.js": "9945f81225410da427d5b19d0a73d331492b8968800cfe7c7a559e5aa54f0cb8",
+    "dist/core/building-launch.js": "202ee1bab57ebc91897e2ebef9cafa384e8cf51b7f4049bd5ce33458f93031da",
+    "dist/core/building-project.js": "c6d4259e91f95ebe63111c9856ffac255889cac9ad538e9a4c85009ac3da841a",
+    "dist/building.html": "a701a744d5552e0dfeddbfd3f605b6b030de0df1f733fe23825d55fa2660d1dc",
+    "dist/building-ui.js": "f9306f917c5928e9152f95ea20be0f407102420a7d1f8dff63a08d91d96432f5",
+    "dist/building.css": "e511788341a33b6fb1a423f222263c7e4b1a300f725de8859fbde86abcdc043e"
+  },
+  "observations": [
+    {
+      "check": "atlas navigation and taxonomy",
+      "result": "20 families, 142 types, 24 cases, 10 axes rendered; case search 悉尼 returned one case"
+    },
+    {
+      "check": "case evidence",
+      "result": "Sydney facts, author phases and source links render separately from original composition assumptions"
+    },
+    {
+      "check": "parameter geometry",
+      "result": "Sydney teaching study width108 to120 with depth72 changed measured envelope7776 to8640 square metres; height32 remained"
+    },
+    {
+      "check": "file roundtrip",
+      "result": "Saved study120; changed width132 and saw9504; reopened actual downloaded JSON through file chooser and confirmed120/8640 restored"
+    },
+    {
+      "check": "OBJ download",
+      "result": "OBJ download completed from current study through actual browser control"
+    },
+    {
+      "check": "explicit handoff",
+      "result": "Case study led to review banner while prior office project remained active; accepted after automatic prior-project download; created theatre type draft120x72,3 levels with clear shape-loss note"
+    },
+    {
+      "check": "undo",
+      "result": "Undo restored original office project and original brief"
+    },
+    {
+      "check": "mixed programme",
+      "result": "Primary school4 classrooms plus library1 hall and3 collection rooms retained;8 programme entries,total target1085 square metres;75/25 intended use shares; allocation/professional checks remain pending"
+    },
+    {
+      "check": "durable backup and model context",
+      "result": "New mixed-use transfer created durable raw backup and exposed download-backup action; unrelated office feedback cleared; undo restored original office project and agent brief with empty feedback"
+    }
+  ],
+  "notExecuted": [
+    "Mobile device browser session",
+    "Cloud multiuser persistence (not implemented)",
+    "Original-building dimensional reconstruction",
+    "Receiving commercial CAD authoring software validation",
+    "Professional design or regulatory sign-off"
+  ],
+  "engineeringApproved": false,
+  "followupChecks": [
+    {
+      "executedAt": "2026-12-06T02:58:14.177959+00:00",
+      "environment": "Same managed Sites preview and Cloud Chrome desktop session",
+      "sourceHashes": {
+        "dist/building-ui.js": "6dca9ae1edf10d5b73d4c6a097c035a7340f08c8ee98df24315c15a1082a5ab9",
+        "dist/building.css": "bb30fcf9c927824f302b1924e771e0d9b07e653c3debfd0760d54701d146f912",
+        "dist/core/building-quality.js": "40e9ce12dfb950141245435a496c0d8930e22c4be343e984d356a3579feacfc7"
+      },
+      "observations": [
+        {
+          "check": "actual candidate quality comparison",
+          "result": "Generated three deterministic office alternatives through visible UI. Each card showed actual target/area-range/aspect-ratio table, average absolute relative area deviation12.9%,6.1%,12.6%, and explicit separation of minimum checks from target fit. Desktop screenshot confirmed readable labels and horizontal table scrolling."
+        }
+      ],
+      "scope": "Only the deterministic-layout card path was exercised in this follow-up. Actual model generation is independently recorded in building-type-agent-live-validation.json; this browser check did not call a model."
+    }
+  ]
+}
