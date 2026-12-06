@@ -5,6 +5,8 @@
 import {solveOrthogonalLayout} from './building-spatial-solver.js';
 import {measureBuildingAreaQuality} from './building-area-policy.js';
 import {deriveStairGeometry} from './building-stairs.js';
+import {normalizeBimData} from './bim-schema.js';
+import {deriveAuthoringObjects,authoringObjectRefs,authoringClearHeight} from './bim-authoring.js';
 export {LayoutFeasibilityError} from './building-spatial-solver.js';
 export const BUILDING_PROJECT_VERSION='0.6.0';
 export const BUILDING_FORMAT='tensorarchitect-building';
@@ -57,9 +59,9 @@ export function normalizeDesignProfile(input){
 
 /** Strict schema and reference validation. Design conflicts remain visible in analyzeBuildingProject. */
 export function normalizeBuildingProject(input,{snapshot=false}={}){
-  keys(input,['format','schemaVersion','units','id','name','revision','brief','designProfile','site',...listNames,'constraints','appearance','provenance','issues','versions','designRuns'],'建筑项目');
-  if(input.format!==BUILDING_FORMAT||input.schemaVersion!==1||input.units!=='m')throw new RangeError('建筑项目格式须为 tensorarchitect-building、schemaVersion=1、units=m');
-  const p={format:BUILDING_FORMAT,schemaVersion:1,units:'m',...named(input,'项目'),revision:num(input.revision,'项目版本',1,1e9,true)};
+  keys(input,['format','schemaVersion','units','id','name','revision','brief','designProfile','site',...listNames,'constraints','appearance','provenance','issues','versions','designRuns','bim'],'建筑项目');
+  if(input.format!==BUILDING_FORMAT||![1,2].includes(input.schemaVersion)||input.units!=='m'||(input.schemaVersion===1&&input.bim!==undefined)||(input.schemaVersion===2&&input.bim==null))throw new RangeError('建筑项目格式须为 tensorarchitect-building、units=m；schemaVersion=1 不含 BIM，schemaVersion=2 必须包含 BIM');
+  const p={format:BUILDING_FORMAT,schemaVersion:input.schemaVersion,units:'m',...named(input,'项目'),revision:num(input.revision,'项目版本',1,1e9,true)};
   const a=input.brief;keys(a,['use','intent','location'],'任务书');p.brief={use:str(a.use,'建筑用途',80),intent:str(a.intent,'设计意图',6000,true),location:str(a.location,'地点说明',500,true)};
   if(input.designProfile!=null)p.designProfile=normalizeDesignProfile(input.designProfile);
   const s=input.site;keys(s,['id','name','width','depth','northDegrees','setbacks'],'场地');keys(s.setbacks,['north','south','east','west'],'退界');
@@ -77,7 +79,7 @@ export function normalizeBuildingProject(input,{snapshot=false}={}){
   p.program=array(input.program,'空间需求',100).map((v,i)=>{keys(v,['id','name','kind','count','targetArea','minArea'],'空间需求 '+i);const r={...named(v,'空间需求 '+i),kind:choice(v.kind,SPACE_KINDS,'空间用途'),count:num(v.count,'需求数量',0,200,true),targetArea:num(v.targetArea,'目标净面积',1,5000),minArea:num(v.minArea,'最低净面积',.5,5000)};unique(r.id,'空间需求');if(r.minArea>r.targetArea)throw new RangeError(r.id+' 最低净面积不能超过目标面积');return r;});
   const pm=new Map(p.program.map(v=>[v.id,v]));
   p.spaces=array(input.spaces,'空间',500).map((v,i)=>{keys(v,['id','levelId','programId','name','kind','x','y','width','depth','locked'],'空间 '+i);const r={...named(v,'空间 '+i),levelId:id(v.levelId,'空间楼层'),programId:v.programId===null?null:id(v.programId,'空间需求 ID'),kind:choice(v.kind,SPACE_KINDS,'空间用途'),x:num(v.x,'空间 x',0,1000),y:num(v.y,'空间 y',0,1000),width:num(v.width,'空间净宽',.2,1000),depth:num(v.depth,'空间净深',.2,1000),locked:bool(v.locked,'空间锁定')};unique(r.id,'空间');const level=lm.get(r.levelId);if(!level)throw new RangeError(r.id+' 引用了不存在的楼层');if(r.programId!==null&&!pm.has(r.programId))throw new RangeError(r.id+' 引用了不存在的空间需求');const building=bm.get(level.buildingId);if(!within(r,building.width,building.depth))throw new RangeError(r.id+' 超出建筑平面边界');return r;});
-  p.walls=array(input.walls,'墙',1200).map((v,i)=>{keys(v,['id','levelId','name','x1','y1','x2','y2','thickness','height','kind','locked'],'墙 '+i);const r={...named(v,'墙 '+i),levelId:id(v.levelId,'墙所属楼层'),x1:num(v.x1,'墙 x1',0,1000),y1:num(v.y1,'墙 y1',0,1000),x2:num(v.x2,'墙 x2',0,1000),y2:num(v.y2,'墙 y2',0,1000),thickness:num(v.thickness,'墙厚',.05,1.5),height:num(v.height,'墙高',.2,20),kind:choice(v.kind,['external','internal'],'墙类型'),locked:bool(v.locked,'墙锁定')};unique(r.id,'墙');const level=lm.get(r.levelId);if(!level)throw new RangeError(r.id+' 引用了不存在的楼层');const b=bm.get(level.buildingId);const dx=Math.abs(r.x2-r.x1),dy=Math.abs(r.y2-r.y1);if((dx<EPS)===(dy<EPS))throw new RangeError(r.id+' 必须是非零轴对齐墙段');if(wallLength(r)<.05)throw new RangeError(r.id+' 墙段过短');if(!within(wallBounds(r),b.width,b.depth))throw new RangeError(r.id+' 墙厚范围超出建筑边界');if(r.height>level.height-level.slabThickness+EPS)throw new RangeError(r.id+' 墙顶超出楼板底面');return r;});
+  p.walls=array(input.walls,'墙',1200).map((v,i)=>{keys(v,['id','levelId','name','x1','y1','x2','y2','thickness','height','heightMode','kind','locked'],'墙 '+i);const r={...named(v,'墙 '+i),levelId:id(v.levelId,'墙所属楼层'),x1:num(v.x1,'墙 x1',0,1000),y1:num(v.y1,'墙 y1',0,1000),x2:num(v.x2,'墙 x2',0,1000),y2:num(v.y2,'墙 y2',0,1000),thickness:num(v.thickness,'墙厚',.05,1.5),height:v.heightMode==='level'?authoringClearHeight({...p,bim:input.bim},v.levelId):num(v.height,'墙高',.2,20),...(v.heightMode===undefined?{}:{heightMode:choice(v.heightMode,['level','fixed'],'墙高模式')}),kind:choice(v.kind,['external','internal'],'墙类型'),locked:bool(v.locked,'墙锁定')};unique(r.id,'墙');const level=lm.get(r.levelId);if(!level)throw new RangeError(r.id+' 引用了不存在的楼层');const b=bm.get(level.buildingId);const dx=Math.abs(r.x2-r.x1),dy=Math.abs(r.y2-r.y1);if((dx<EPS)===(dy<EPS))throw new RangeError(r.id+' 必须是非零轴对齐墙段');if(wallLength(r)<.05)throw new RangeError(r.id+' 墙段过短');if(!within(wallBounds(r),b.width,b.depth))throw new RangeError(r.id+' 墙厚范围超出建筑边界');if(r.height>(r.heightMode==='level'?authoringClearHeight({...p,bim:input.bim},r.levelId):level.height-level.slabThickness)+EPS)throw new RangeError(r.id+' 墙顶超出楼板底面');return r;});
   const wm=new Map(p.walls.map(w=>[w.id,w]));
   p.openings=array(input.openings,'门窗',1200).map((v,i)=>{keys(v,['id','wallId','name','kind','offset','width','height','sill','locked'],'门窗 '+i);const r={...named(v,'门窗 '+i),wallId:id(v.wallId,'宿主墙'),kind:choice(v.kind,['door','window'],'门窗类型'),offset:num(v.offset,'门窗距墙起点',0,1000),width:num(v.width,'洞口宽',.2,20),height:num(v.height,'洞口高',.2,20),sill:num(v.sill,'洞口底标高',0,20),locked:bool(v.locked,'门窗锁定')};unique(r.id,'门窗');const w=wm.get(r.wallId);if(!w)throw new RangeError(r.id+' 引用了不存在的宿主墙');if(r.offset+r.width>wallLength(w)+EPS||r.sill+r.height>w.height+EPS)throw new RangeError(r.id+' 洞口超出宿主墙边界');if(r.kind==='door'&&r.sill>EPS)throw new RangeError(r.id+' 门洞底应与楼面齐平');return r;});
   if(p.spaces.length+p.walls.length+p.openings.length>MAX_OBJECTS)throw new RangeError('项目构件总数超过当前有界编辑范围');
@@ -87,6 +89,7 @@ export function normalizeBuildingProject(input,{snapshot=false}={}){
   p.issues=array(input.issues??[],'协同问题',300).map((v,i)=>{keys(v,['id','title','discipline','status','note','objectIds'],'协同问题 '+i);return {id:id(v.id,'问题 ID'),title:str(v.title,'问题标题',240),discipline:str(v.discipline,'问题专业',60),status:choice(v.status,['open','resolved','accepted'],'问题状态'),note:str(v.note,'问题记录',3000,true),objectIds:array(v.objectIds,'问题关联对象',100).map(x=>id(x,'关联对象 ID'))};});
   if(new Set(p.issues.map(v=>v.id)).size!==p.issues.length)throw new RangeError('协同问题 ID 重复');
   p.designRuns=array(input.designRuns??[],'设计记录',30).map((v,i)=>boundedJSON(obj(v,'设计记录'),'设计记录 '+i));
+  if(input.schemaVersion===2)p.bim=normalizeBimData(input.bim,p);
   p.versions=array(input.versions??[],'项目版本',MAX_VERSIONS).map(v=>{if(snapshot)throw new RangeError('版本快照中不能嵌套版本');keys(v,['id','name','createdAt','sourceRevision','snapshot'],'保存版本');return {id:id(v.id,'版本 ID'),name:str(v.name,'版本名称',120),createdAt:str(v.createdAt,'保存时间',40),sourceRevision:num(v.sourceRevision,'源版本',1,1e9,true),snapshot:normalizeBuildingProject(v.snapshot,{snapshot:true})};});
   if(new Set(p.versions.map(v=>v.id)).size!==p.versions.length)throw new RangeError('保存版本 ID 重复');
   return p;
@@ -162,9 +165,19 @@ export function analyzeBuildingProject(input){
   const summary={siteArea,footprintArea,grossFloorArea,netSpaceArea,circulationArea:p.spaces.filter(s=>s.kind==='circulation').reduce((a,s)=>a+s.width*s.depth,0),buildingHeight,floorAreaRatio:grossFloorArea/siteArea,coverage:footprintArea/siteArea,spaceCount:p.spaces.length,levelCount:p.levels.length,buildingCount:p.buildings.length,doorCount:p.openings.filter(o=>o.kind==='door').length,windowCount:p.openings.filter(o=>o.kind==='window').length};
   for(const [code,title,value,limit] of [['height','用户高度上限',buildingHeight,p.constraints.maxHeight],['floor-area-ratio','几何容积率代理上限',summary.floorAreaRatio,p.constraints.maxFloorAreaRatio],['coverage','几何覆盖率上限',summary.coverage,p.constraints.maxCoverage]])checks.push(issue(code,title,value<=limit+EPS?'pass':'fail','计算值 '+round(value)+'；用户阈值 '+limit,[],'project-requirement'));
   if(!p.provenance.geometryReviewed)checks.push(issue('survey-review','项目输入复核','pending','尚未记录实际场地、尺寸与源资料的人工复核',[],'unconfigured-professional-review'));
-  for(const [code,title,message] of [['statutory-planning','法定规划条件','需核对红线、法定退界、面积计算口径、日照与项目批准文件'],['fire-review','消防与疏散','尚未完成防火分区、疏散距离、楼梯构造、出口数量与消防专业审查'],['accessibility','无障碍','尚未完成无障碍通行、坡度、回转空间与设施审查'],['structure','结构专业','尚未完成结构布置、荷载、抗震、构件设计与基础计算'],['mep','机电协同','尚未接入真实机电系统、管线净高及综合碰撞'],['construction-details','施工图深度','当前矩形模型与图纸不含完整节点、材料做法或专业签审']])checks.push(issue(code,title,'pending',message,[],'unconfigured-professional-review'));
+  for(const [code,title,message] of [['statutory-planning','法定规划条件','需核对红线、法定退界、面积计算口径、日照与项目批准文件'],['fire-review','消防与疏散','尚未完成防火分区、疏散距离、楼梯构造、出口数量与消防专业审查'],['accessibility','无障碍','尚未完成无障碍通行、坡度、回转空间与设施审查'],['structure','结构专业','尚未完成结构布置、荷载、抗震、构件设计与基础计算'],['mep','机电协同',p.bim?'BIM 工作台可检查机电实体与几何碰撞；系统连通、容量、水力/热力/电气计算及专业复核仍未完成':'尚未接入真实机电系统、管线净高及综合碰撞'],['construction-details','施工图深度','当前矩形模型与图纸不含完整节点、材料做法或专业签审']])checks.push(issue(code,title,'pending',message,[],'unconfigured-professional-review'));
   const userIssues=p.issues.map(v=>issue('coordination-'+v.id,v.title,v.status==='resolved'?'pass':v.status==='accepted'?'pending':'warning',v.note,v.objectIds,'project-requirement'));
   checks.push(...stairGeometry.checks,...designQuality.issues.map(v=>issue(v.code,'任务书目标拟合',v.status,v.message,v.objectIds,v.source)),...userIssues);
+  const authored=deriveAuthoringObjects(p),authSpaces=authored.filter(o=>o.category==='space');
+  if(p.bim?.authoring){
+    summary.netSpaceArea+=authSpaces.reduce((s,o)=>s+o.mesh.quantities.area,0);summary.spaceCount+=authSpaces.length;summary.doorCount+=p.bim.authoring.openings.filter(o=>o.kind==='door').length;summary.windowCount+=p.bim.authoring.openings.filter(o=>o.kind==='window').length;
+    summary.authoringNetSpaceArea=authSpaces.reduce((s,o)=>s+o.mesh.quantities.area,0);summary.envelopeAreaBasis='rectangular planning envelope; authored clear-space area reported separately';
+    for(const metric of levelMetrics){const rooms=authSpaces.filter(s=>s.levelId===metric.id);metric.netArea+=rooms.reduce((s,o)=>s+o.mesh.quantities.area,0);metric.spaceCount+=rooms.length;}
+    for(const check of checks){const levelId=check.objectIds?.[0],rooms=authSpaces.filter(s=>s.levelId===levelId);if(check.code==='level-empty'&&rooms.length){check.status='pass';check.severity='info';check.message='该层含 '+rooms.length+' 个经过几何验证的自由平面空间';}
+      if(check.code==='building-enclosure'&&rooms.length){const walls=p.bim.authoring.walls.filter(w=>w.levelId===levelId&&w.kind==='external'),referenced=new Set(rooms.flatMap(r=>[...r.boundary,...r.holeBoundaries.flat()].map(e=>e.wallId)));if(walls.length>=3&&walls.every(w=>referenced.has(w.id))){check.status='pass';check.severity='info';check.message='外墙与庭院墙环闭合，自由空间按宿主墙内表面重建；规划面积仍采用显式包络代理';}}
+    }
+    for(const room of authSpaces)checks.push(issue('authoring-access','自由空间通行复核','pending','自由空间的门洞可定位；跨空间/跨楼层通行图和法规疏散距离仍须专项复核',[room.id],'unconfigured-professional-review'));
+  }
   const issues=checks.filter(c=>c.status!=='pass');summary.errorCount=issues.filter(v=>v.severity==='error').length;summary.warningCount=issues.filter(v=>v.status==='warning').length;summary.pendingCount=issues.filter(v=>v.status==='pending').length;summary.geometryValid=!checks.some(c=>c.status==='fail'&&c.source==='geometry');summary.readyForCoordination=summary.errorCount===0;summary.engineeringApproved=false;
   summary.designTargetFit=designQuality.status;summary.stairGeometryReady=stairGeometry.summary.geometryComplete;summary.stairCount=stairGeometry.stairs.length;summary.stairOpeningCount=stairGeometry.openings.length;
   return {summary,designQuality,stairGeometry:stairGeometry.summary,levels:levelMetrics,spaces:p.spaces.map(s=>({id:s.id,name:s.name,levelId:s.levelId,programId:s.programId,kind:s.kind,area:s.width*s.depth,targetArea:p.program.find(v=>v.id===s.programId)?.targetArea??null,minArea:p.program.find(v=>v.id===s.programId)?.minArea??null,connected:connectivity.get(s.id)??false})),program:programs,checks,issues};
@@ -173,6 +186,16 @@ export function analyzeBuildingProject(input){
 function lockedDifference(before,after){
   const am=new Map(listNames.filter(k=>k!=='program').flatMap(k=>after[k].map(v=>[v.id,v]))),levelBuilding=new Map(before.levels.map(l=>[l.id,l.buildingId])),wallLevel=new Map(before.walls.map(w=>[w.id,w.levelId]));
   const lockedBuildings=new Set(before.buildings.filter(b=>b.locked).map(b=>b.id)),lockedLevels=new Set(before.levels.filter(l=>l.locked||lockedBuildings.has(l.buildingId)).map(l=>l.id)),lockedWalls=new Set(before.walls.filter(w=>w.locked||lockedLevels.has(w.levelId)).map(w=>w.id));
+  for(const element of before.bim?.elements??[]){
+    if(!element.locked&&!lockedLevels.has(element.levelId))continue;
+    const next=after.bim?.elements.find(v=>v.id===element.id),oldLevel=before.levels.find(l=>l.id===element.levelId),newLevel=after.levels.find(l=>l.id===element.levelId);
+    if(!equal(element,next)||!equal(oldLevel,newLevel)||!equal(before.buildings.find(b=>b.id===oldLevel?.buildingId),after.buildings.find(b=>b.id===oldLevel?.buildingId)))return element.id;
+  }
+  for(const object of authoringObjectRefs(before)){
+    const host=before.bim.authoring.walls.find(w=>w.id===object.hostId);if(!object.locked&&!lockedLevels.has(object.levelId)&&!host?.locked)continue;
+    const next=authoringObjectRefs(after).find(o=>o.id===object.id),oldLevel=before.levels.find(l=>l.id===object.levelId),newLevel=after.levels.find(l=>l.id===object.levelId);
+    if(!equal(object,next)||!equal(oldLevel,newLevel)||!equal(before.buildings.find(b=>b.id===oldLevel?.buildingId),after.buildings.find(b=>b.id===oldLevel?.buildingId)))return object.id;
+  }
   for(const collection of ['buildings','levels','spaces','walls','openings'])for(const object of before[collection]){
     const parentLevel=object.levelId??(object.wallId?wallLevel.get(object.wallId):undefined),isLocked=object.locked||(collection==='levels'&&lockedBuildings.has(object.buildingId))||lockedLevels.has(parentLevel)||lockedWalls.has(object.wallId);
     if(isLocked&&!equal(object,am.get(object.id)))return object.id;
@@ -270,7 +293,12 @@ export function reconfigureBuildingLayout(input,options={}){
     const seen=new Set();for(const update of array(options[key]??[],key,100)){keys(update,['id','changes'],'控制参数修改');id(update.id,'控制对象 ID');if(seen.has(update.id))throw new RangeError('同一控制对象不得重复修改');seen.add(update.id);keys(update.changes,allowed,'控制字段');const target=draft[collection].find(v=>v.id===update.id);if(!target)throw new RangeError('控制对象不存在 '+update.id);Object.assign(target,clone(update.changes));}
   }
   draft.spaces=[];draft.walls=[];draft.openings=[];
+  // The intermediate control model intentionally has no base objects. Validate
+  // BIM references against the finished regenerated model, not this transient
+  // empty state. Final normalization still refuses orphaned assignments/issues.
+  const bim=draft.bim;if(bim){delete draft.bim;draft.schemaVersion=1;}
   const controls=normalizeBuildingProject(draft),out=makeLayout(controls,normalizeLayoutParameters(controls,options.parameters??{}));
+  if(bim){out.schemaVersion=2;out.bim=bim;}
   for(const collection of ['spaces','walls','openings']){const originals=new Map(before[collection].map(v=>[v.id,v]));for(const object of out[collection])if(originals.has(object.id))object.locked=originals.get(object.id).locked;}
   const locked=lockedDifference(before,out);if(locked)throw new RangeError('重新布局会改变锁定对象 '+locked+'；原项目未修改');
   const normalized=normalizeBuildingProject(out),fatal=analyzeBuildingProject(normalized).checks.filter(v=>v.status==='fail'&&['geometry','stair-geometry'].includes(v.source));if(fatal.length)throw new RangeError('重新布局几何未通过：'+fatal[0].message);
@@ -287,7 +315,7 @@ export function applyBuildingAlternative(input,alternative){
   const p=normalizeBuildingProject(input);obj(alternative,'候选方案');if(alternative.baseKey!==buildingProjectKey(p))throw new RangeError('候选方案的设计起点已经变化，请重新生成');
   if(!['deterministic-layout','model-generated'].includes(alternative.source))throw new RangeError('候选来源不受支持');
   const out=normalizeBuildingProject(alternative.project),locked=lockedDifference(p,out);if(locked)throw new RangeError('候选改变锁定对象 '+locked);
-  for(const key of ['id','units','site','buildings','levels','program','constraints','brief','designProfile'])if(!equal(p[key],out[key]))throw new RangeError('候选不能改变项目控制输入 '+key);
+  for(const key of ['id','units','schemaVersion','bim','site','buildings','levels','program','constraints','brief','designProfile'])if(!equal(p[key],out[key]))throw new RangeError('候选不能改变项目控制输入 '+key);
   out.issues=p.issues;out.versions=p.versions;out.designRuns=p.designRuns;
   const errors=analyzeBuildingProject(out).checks.filter(v=>v.status==='fail'&&['geometry','stair-geometry'].includes(v.source));if(errors.length)throw new RangeError('候选存在几何错误：'+errors[0].message);
   const quality=measureBuildingAreaQuality(out);if(!quality.readyForDesignReview)throw new RangeError('候选未通过原任务书目标拟合：'+(quality.issues[0]?.message??'尚无可验收的空间需求'));

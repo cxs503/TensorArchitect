@@ -13,7 +13,7 @@ for (const file of runtime) {
     if (!fs.existsSync(target)) throw new Error(`Missing module ${match[1]} in ${file}`);
   }
 }
-for(const entry of ['index.html','atlas.html','world.html','building.html','facade.html','legacy.html']){
+for(const entry of ['index.html','atlas.html','world.html','building.html','bim.html','facade.html','legacy.html']){
   const html = fs.readFileSync(path.join(root,'dist',entry),'utf8');
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   if(new Set(ids).size!==ids.length) throw new Error('Duplicate HTML IDs in '+entry);

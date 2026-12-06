@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "startedAt": "2026-12-06T14:44:05.192Z",
+  "completedAt": "2026-12-06T14:44:08.191Z",
+  "browser": "158.0.8127.0",
+  "runtime": {
+    "vendor": "Google Inc. (Google)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+    "depthBits": 24,
+    "stencilBits": 8
+  },
+  "sourceHashes": {
+    "dist/bim-gpu-renderer.js": "8badcebc4a94bda24cab1218165a6ea0914657d8506785339ab59c1981210abe",
+    "dist/bim-viewer.js": "0fcb9b13d3c9d9682cccf37b8f4d7bf364c8021593edf3306ad3f413bc214513",
+    "dist/building-viewer.js": "41b1f7517e973172c994221a66dc3e70f3c1d34d7450c55c012fa63ed682b3d9",
+    "tests/bim-gpu-browser-qa.mjs": "be3f2efc1d9a88bb344f8e4d7179dda790101e887782c03f5156fc2553c006cf"
+  },
+  "checks": [
+    {
+      "name": "real GPU depth, order-independent nearest alpha, CPU colour agreement and ID picking",
+      "status": "passed",
+      "runtime": {
+        "vendor": "Google Inc. (Google)",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "version": "WebGL 1.0 (OpenGL ES 2.0 Chromium)",
+        "depthBits": 24,
+        "stencilBits": 8
+      },
+      "alphaA": [
+        128,
+        128,
+        0,
+        255
+      ],
+      "alphaB": [
+        128,
+        128,
+        0,
+        255
+      ],
+      "cpu": [
+        128,
+        128,
+        0,
+        255
+      ],
+      "alphaHit": {
+        "id": "glass-front",
+        "kind": "bim"
+      },
+      "opaqueHit": {
+        "id": "opaque-near",
+        "kind": "bim"
+      },
+      "opaquePixel": [
+        255,
+        255,
+        0,
+        255
+      ],
+      "depthPrecisionHit": {
+        "id": "thin-front",
+        "kind": "bim"
+      },
+      "depthPrecisionPixel": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "uploadsBefore": 4,
+      "uploadsAfter": 4,
+      "error": 0
+    },
+    {
+      "name": "actual courtyard void, wall cut picking, pointer controls and selective upload cache",
+      "status": "passed",
+      "hit": {
+        "id": "A0-W0",
+        "kind": "bim"
+      },
+      "voidHit": null,
+      "before": {
+        "backend": "webgl",
+        "triangles": 720,
+        "objects": 20,
+        "geometryUploadBytes": 201600,
+        "uploadCount": 1,
+        "frameCount": 1,
+        "prepareMs": 6.300000004470348,
+        "cpuSubmitMs": 2.0999999940395355,
+        "outlines": true,
+        "alphaMethod": "nearest-transparent-depth-and-stencil",
+        "picking": "on-demand-depth-ID-framebuffer",
+        "contextLost": false,
+        "geometryBuilds": 1,
+        "fallbackReason": null,
+        "requestedRenderer": "auto"
+      },
+      "after": {
+        "backend": "webgl",
+        "triangles": 720,
+        "objects": 20,
+        "geometryUploadBytes": 201600,
+        "uploadCount": 1,
+        "frameCount": 2,
+        "prepareMs": 6.300000004470348,
+        "cpuSubmitMs": 0.19999999552965164,
+        "outlines": true,
+        "alphaMethod": "nearest-transparent-depth-and-stencil",
+        "picking": "on-demand-depth-ID-framebuffer",
+        "contextLost": false,
+        "geometryBuilds": 1,
+        "fallbackReason": null,
+        "requestedRenderer": "auto"
+      },
+      "filtered": {
+        "backend": "webgl",
+        "triangles": 372,
+        "objects": 13,
+        "geometryUploadBytes": 104160,
+        "uploadCount": 2,
+        "frameCount": 3,
+        "prepareMs": 1.5,
+        "cpuSubmitMs": 0.10000000149011612,
+        "outlines": true,
+        "alphaMethod": "nearest-transparent-depth-and-stencil",
+        "picking": "on-demand-depth-ID-framebuffer",
+        "contextLost": false,
+        "geometryBuilds": 2,
+        "fallbackReason": null,
+        "requestedRenderer": "auto"
+      },
+      "selection": {
+        "backend": "webgl",
+        "triangles": 372,
+        "objects": 13,
+        "geometryUploadBytes": 104160,
+        "uploadCount": 2,
+        "frameCount": 4,
+        "prepareMs": 1.5,
+        "cpuSubmitMs": 0,
+        "outlines": true,
+        "alphaMethod": "nearest-transparent-depth-and-stencil",
+        "picking": "on-demand-depth-ID-framebuffer",
+        "contextLost": false,
+        "geometryBuilds": 2,
+        "fallbackReason": null,
+        "requestedRenderer": "auto"
+      },
+      "click": {
+        "x": 153.54912780665722,
+        "y": 39.924724956572106
+      },
+      "backend": "webgl",
+      "objects": 74
+    },
+    {
+      "name": "actual authored wall, floor and stair clipped section with model-derived caps",
+      "status": "passed",
+      "diagnostics": {
+        "backend": "webgl",
+        "triangles": 1498,
+        "objects": 34,
+        "geometryUploadBytes": 422480,
+        "uploadCount": 4,
+        "frameCount": 8,
+        "prepareMs": 6.5,
+        "cpuSubmitMs": 0.19999999552965164,
+        "outlines": true,
+        "alphaMethod": "nearest-transparent-depth-and-stencil",
+        "picking": "on-demand-depth-ID-framebuffer",
+        "contextLost": false,
+        "geometryBuilds": 4,
+        "fallbackReason": null,
+        "requestedRenderer": "auto"
+      },
+      "caps": 66,
+      "allClipped": true,
+      "error": 0
+    },
+    {
+      "name": "context loss automatically falls back to the deterministic CPU renderer",
+      "status": "passed",
+      "backend": "cpu",
+      "geometryBuilds": 4,
+      "fallbackReason": "GPU context lost",
+      "requestedRenderer": "auto"
+    },
+    {
+      "name": "measured 20,000 semantic objects and 400,000 triangles without reupload on camera changes",
+      "status": "passed",
+      "objects": 20000,
+      "sourceFaces": 160000,
+      "triangles": 400000,
+      "buildMs": 102.60000000149012,
+      "prepareAndUploadSubmitMs": 752.3000000044703,
+      "firstCompletedFrameMs": 88.39999999850988,
+      "completedFrameMs": [
+        50.5,
+        56,
+        52.79999999701977,
+        54.100000001490116,
+        48.5,
+        57.29999999701977,
+        49.70000000298023,
+        53.600000001490116
+      ],
+      "frameCompletionBarrier": "synchronous 1-pixel readPixels",
+      "pickMs": 51.29999999701977,
+      "hit": {
+        "id": "REF-0",
+        "kind": "bim"
+      },
+      "stats": {
+        "backend": "webgl",
+        "triangles": 400000,
+        "objects": 20000,
+        "geometryUploadBytes": 48000000,
+        "uploadCount": 1,
+        "frameCount": 10,
+        "prepareMs": 752.3000000044703,
+        "cpuSubmitMs": 0.10000000149011612,
+        "outlines": false,
+        "alphaMethod": "nearest-transparent-depth-and-stencil",
+        "picking": "on-demand-depth-ID-framebuffer",
+        "contextLost": false
+      },
+      "heap": {
+        "usedJSHeapSize": 109000000,
+        "totalJSHeapSize": 157000000,
+        "jsHeapSizeLimit": 3760000000
+      },
+      "error": 0
+    }
+  ],
+  "pageErrors": [],
+  "limitations": [
+    "Timing is the measured headless Chromium / SwiftShader environment and is not a hardware GPU or mobile performance promise.",
+    "Frame samples use synchronous readPixels as the completion barrier; CPU submission time and gl.finish calls alone did not reliably measure completed rendering in this browser.",
+    "Reported JS heap is a Chromium snapshot; GPU buffer bytes are exact typed buffer allocations, not measured total device VRAM.",
+    "Transparent composition intentionally shows only the nearest transparent surface, matching the deterministic CPU renderer.",
+    "Per-face outlines are disabled above 50,000 triangles; geometry and semantic picking are retained.",
+    "The software fallback is verified on the authored fixture, not benchmarked for 400,000 triangles."
+  ]
+}

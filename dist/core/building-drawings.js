@@ -78,7 +78,7 @@ export function wallMaterialCells(wall, openings) {
 }
 export function buildingSlabDefinitions(project) {
   const tops=new Map(project.buildings.map(b=>[b.id,project.levels.filter(l=>l.buildingId===b.id).sort((a,b)=>(b.elevation+b.height)-(a.elevation+a.height))[0]?.id]));
-  return project.levels.map(l=>({id:'slab-'+l.id,levelId:l.id,buildingId:l.buildingId,elevation:l.elevation+l.height-l.slabThickness,thickness:l.slabThickness,kind:tops.get(l.buildingId)===l.id?'roof':'floor'}));
+  return project.levels.map(l=>({id:'slab-'+l.id,levelId:l.id,buildingId:l.buildingId,elevation:l.elevation+l.height-l.slabThickness,thickness:l.slabThickness,kind:tops.get(l.buildingId)===l.id?'roof':'floor'})).filter(s=>!project.bim?.suppressedDerivedIds?.includes(s.id));
 }
 export function buildingSlabCells(ctx, slab) {
   const b=ctx.buildings.get(slab.buildingId);

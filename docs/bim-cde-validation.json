@@ -1,0 +1,53 @@
+{
+  "format": "tensorarchitect-cde-validation",
+  "schemaVersion": 1,
+  "status": "passed",
+  "executedAt": "2026-12-06T15:08:30.015Z",
+  "runtime": "v24.22.3",
+  "metadataDatabase": "real file-backed SQLite through production D1 SQL API shape",
+  "objectStore": "real local files through R2 get/conditional-put shape",
+  "identity": "local trusted-header fixture; not production authentication",
+  "cloudflareProductionAcceptance": "not-run",
+  "modelVersions": 2,
+  "jobStatus": "completed",
+  "jobInputSHA256": "b70634c856ef930999009ef573be6875fa17e69a6ef933ad24e0a6f1b3d2a4d1",
+  "actualCheckSummary": {
+    "hardClashes": 34,
+    "clearanceCandidates": 186,
+    "missingMaterials": 0,
+    "openIssues": 0,
+    "truncated": false,
+    "testedPairs": 1890,
+    "engineeringApproved": false
+  },
+  "checks": [
+    {
+      "name": "D1 SQL head/version/audit atomic creation and CAS update",
+      "status": "passed"
+    },
+    {
+      "name": "SQLite connection and R2-compatible file store reopen preserves current and historical model bytes",
+      "status": "passed"
+    },
+    {
+      "name": "Absent production queue remains explicitly unconfigured and queued",
+      "status": "passed"
+    },
+    {
+      "name": "Actual native BIM check result is pinned to original version and digest even after model head advances",
+      "status": "passed"
+    },
+    {
+      "name": "Real persisted bytes modified independently are rejected by SHA-256 validation",
+      "status": "passed"
+    }
+  ],
+  "sourceHashes": {
+    "server/cde-service.js": "fe388b9f1659b73b61ada8f3823c39ea1b59884e84a43ccb7e343ed7b99654fa",
+    "server/cde-d1-storage.js": "84340dbebab1d5ab5bd4acdeaa8b3fed0c8541e35b99eb3df7d4d20fc5ca291d",
+    "drizzle/0001_bim_cde.sql": "57f88cd9ef5d00ac0bf880add9ce764cd08d228e0806550fca3ab0922d0420f9",
+    "drizzle/0002_bim_d1_blobs.sql": "b39da04adcb6d5af9fde8bdf83b6b0895ae79026cb86b209c01e9b319f72f6d3",
+    "tests/cde-service.test.mjs": "777bb7d3dffc0d49af211b6ef251eb415460d8b99168698e51aefab3549db080",
+    "tests/helpers/cde-storage.mjs": "a448617a252c014cac8ee217fe9b118381c7bfc03521259341cc4e954f63284b"
+  }
+}

@@ -15,6 +15,10 @@ import { createMassingStudy, serializeMassingStudy, massingMesh, analyzeMassingS
 import { searchScene } from '../dist/core/facade-search.js';
 import { createFacadeProject, parseFacadeProject, serializeFacadeProject, windowCsvTemplate, createDelivery } from '../dist/core/facade-io.js';
 import { writeDesignPresetValidation } from './validate-design-presets.mjs';
+import {createBimDemoProject,runBimChecks,createBimIssueFromClash,bimQuantities} from '../dist/core/bim-model.js';
+import {createBimDelivery,readBCFArchive} from '../dist/core/bim-exchange.js';
+import {measureBimQuantities,priceBimMeasurement} from '../dist/core/bim-measurement.js';
+import {exportInformationIDS} from '../dist/core/bim-rules.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -38,10 +42,11 @@ const write = (relative, value) => {
 const json = (relative, value) => write(relative, JSON.stringify(value, null, 2) + '\n');
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
   entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
-const runtimeFiles = [...walk(path.join(root, 'dist')), ...walk(path.join(root, 'server'))].filter(file =>
-  /\.(?:js|html|css)$/.test(file) && !/[/\\](?:downloads|docs)[/\\]/.test(file) && !file.includes(path.join('dist','server') + path.sep)).sort();
-const sourceHashes = Object.fromEntries(runtimeFiles.map(file =>
+const runtimeFiles = () => [...walk(path.join(root, 'dist')), ...walk(path.join(root, 'server'))].filter(file =>
+  /\.(?:js|html|css|wasm)$/.test(file) && !/[/\\](?:downloads|docs)[/\\]/.test(file) && !file.includes(path.join('dist','server') + path.sep)).sort();
+const runtimeHashes = () => Object.fromEntries(runtimeFiles().map(file =>
   [path.relative(root, file).replaceAll(path.sep, '/'), hash(fs.readFileSync(file))]));
+const sourceHashes = runtimeHashes();
 const sourceContentSHA256 = hash(JSON.stringify(sourceHashes));
 let worldAssetIntegrity = {status:'not-applicable'};
 if(fs.existsSync(path.join(root,'dist/world.html'))){
@@ -83,6 +88,56 @@ function currentSourceEvidence(relative) {
     note:sourceMatches
       ? 'A separately executed session record matches this release version and exact runtime source hash. This build did not rerun the session; its actual steps and outcome remain in the record.'
       : 'The saved session is retained, but its version or runtime source hash does not match this build. No current-source execution is implied.'};
+}
+
+// Geometry, solvers and imported-file validators declare the files they used.
+// Match that explicit subset, including tests, schemas and WASM, without
+// pretending it covers every UI or deployment source in the runtime digest.
+function scopedSourceEvidence(relative, declaredHashes) {
+  const saved=evidence(relative);
+  if(saved.status==='pending')return {...saved,execution:'not-executed',sourceMatches:false,sourceMatchScope:'declared-file-subset'};
+  const files=declaredHashes??saved.record.sourceHashes??saved.record.sourceFiles;
+  if(!files||typeof files!=='object'||Array.isArray(files)||!Object.keys(files).length)
+    return {...saved,status:'pending-source-match',execution:'recorded-without-source-file-binding',sourceMatches:false,sourceMatchScope:'unbound',resultStatus:saved.record.status??null,
+      note:'This is a retained execution record without a declared file-hash map. It has not been promoted to current-source evidence.'};
+  const mismatches=[];
+  for(const [name,expected] of Object.entries(files)) {
+    const safe=typeof name==='string'&&!name.includes('\\')&&!path.posix.isAbsolute(name)&&path.posix.normalize(name)===name&&!name.startsWith('../')&&name!=='.';
+    const filename=safe?path.join(root,name):null;
+    if(!safe||!/^([a-f0-9]{64})$/.test(expected)||!fs.statSync(filename,{throwIfNoEntry:false})?.isFile()||hash(fs.readFileSync(filename))!==expected)mismatches.push(name);
+  }
+  const sourceMatches=mismatches.length===0;
+  return {...saved,status:sourceMatches?'recorded':'pending-source-match',sourceMatches,sourceMatchScope:'declared-file-subset',
+    declaredSourceFiles:Object.keys(files),sourceMismatches:mismatches,resultStatus:saved.record.status??null,
+    execution:sourceMatches?'separately-executed-current-source-subset':'recorded-other-source',
+    note:sourceMatches?'Every source file declared by this separately executed record matches. Only that declared scope is covered; this build did not rerun the recorded external solver or browser session.'
+      :'The retained record does not match every declared source file. No current-source execution is implied.'};
+}
+
+function currentBimCloudEvidence() {
+  const relative='docs/bim-cloudflare-live-validation.json',saved=evidence(relative);
+  return saved.record?.sourceContentSHA256?currentSourceEvidence(relative):scopedSourceEvidence(relative);
+}
+
+function copyDownload(source,destination) {
+  const bytes=fs.readFileSync(path.join(root,source));write('dist/'+destination,bytes);
+  return {path:destination,source,sha256:hash(bytes),bytes:bytes.length};
+}
+
+function packageReviewedPdf() {
+  const saved=evidence('docs/bim-integrated-pdf-validation.json'),pdf='artifacts/bim-integrated/output/pdf/BIM-drawing-book.pdf',html='artifacts/bim-integrated/BIM-drawing-book.html';
+  if(saved.status==='pending')return {...saved,execution:'not-executed',available:false};
+  const issues=[],r=saved.record;
+  if(!fs.existsSync(path.join(root,pdf)))issues.push('reviewed PDF artifact is absent from this checkout');
+  else if(hash(fs.readFileSync(path.join(root,pdf)))!==r.pdfSHA256)issues.push('PDF bytes differ from the reviewed record');
+  if(!fs.existsSync(path.join(root,html))||hash(fs.readFileSync(path.join(root,html)))!==r.sourceHTMLSHA256)issues.push('freshly generated HTML differs from the reviewed print source');
+  if(hash(fs.readFileSync(path.join(root,'scripts/render-bim-drawing-book.mjs')))!==r.renderScriptSHA256)issues.push('PDF renderer script differs from the reviewed record');
+  if(r.status!=='passed'||r.pageCount!==7||r.visualReview?.status!=='passed')issues.push('seven-page automated and visual acceptance is not recorded');
+  if(issues.length)return {...saved,status:'pending-artifact-match',execution:'not-executed',available:false,issues,
+    note:'The release did not print or visually review a PDF. No PDF was published; the retained record remains historical until its artifact and current HTML match.'};
+  const artifact=copyDownload(pdf,`downloads/TensorArchitect-v${version}-bim-integrated-drawings.pdf`);
+  return {...saved,status:'recorded',execution:'separately-printed-current-html',available:true,sourceMatchScope:'print-source-html-and-render-script',artifact,
+    note:'The exact previously printed and visually reviewed PDF was copied after byte, current HTML and renderer-script hash checks. This release did not rerender it.'};
 }
 
 function copyDocs() {
@@ -178,6 +233,65 @@ if(buildingCheck.status!==0)throw new Error(buildingCheck.stderr||buildingCheck.
 const buildingFileRecord=JSON.parse(fs.readFileSync(path.join(root,'docs/building-file-validation.json'),'utf8'));
 if(buildingFileRecord.zipSHA256!==buildingDeliveryMetadata.sha256)throw new Error('Independent reader validated a different building delivery');
 
+// Full BIM exchange is independently parsed against this exact native project.
+let bimProject=createBimDemoProject({id:'release-bim-office'});
+const bimCheckResults=runBimChecks(bimProject,{clearance:0});
+const demoClash=bimCheckResults.clashes.find(c=>c.kind==='hard'&&[c.aId,c.bId].some(id=>id.includes('-duct-')));
+if(!demoClash)throw new Error('BIM demonstration is missing its expected real coordination conflict');
+bimProject=createBimIssueFromClash(bimProject,demoClash,{title:'示例：送风管与结构协调'});
+const bimDelivery=await createBimDelivery(bimProject),bimDeliveryName=`TensorArchitect-v${version}-bim-delivery.zip`;
+write(`dist/downloads/${bimDeliveryName}`,bimDelivery);
+write('dist/bim-example.tensorarchitect-building.json',serializeBuildingProject(bimProject));
+write(`dist/downloads/TensorArchitect-v${version}-bim-example.tensorarchitect-building.json`,serializeBuildingProject(bimProject));
+const bimCheck=spawnSync(process.env.PYTHON||'python',['scripts/validate-bim-files.py','--zip',`dist/downloads/${bimDeliveryName}`,'--output','docs/bim-file-validation.json'],{cwd:root,encoding:'utf8',maxBuffer:4*1024*1024});
+if(bimCheck.status!==0)throw new Error(bimCheck.stderr||bimCheck.stdout||bimCheck.error?.message||'Independent BIM IFC/BCF verification failed');
+const bimFileRecord=JSON.parse(fs.readFileSync(path.join(root,'docs/bim-file-validation.json'),'utf8'));
+if(bimFileRecord.status!=='passed')throw new Error('BIM independent verification did not pass');
+const bimDeliveryMetadata={path:`downloads/${bimDeliveryName}`,sha256:hash(bimDelivery),bytes:bimDelivery.byteLength,objects:bimQuantities(bimProject).rows.length,nativeElements:bimProject.bim.elements.length};
+if(bimFileRecord.zipSHA256&&bimFileRecord.zipSHA256!==bimDeliveryMetadata.sha256)throw new Error('BIM reader validated a different artifact');
+
+// Recreate and independently verify the current integrated project and all 27
+// delivery members. Stored browser, PDF, Blender and cloud records are handled
+// separately below; none of those sessions is implied by this command.
+const integratedCheck=spawnSync(process.execPath,['scripts/validate-bim-integrated.mjs'],{cwd:root,encoding:'utf8',maxBuffer:12*1024*1024});
+if(integratedCheck.status!==0)throw new Error(integratedCheck.stderr||integratedCheck.stdout||integratedCheck.error?.message||'Independent integrated BIM verification failed');
+const integratedValidation=scopedSourceEvidence('docs/bim-integrated-validation.json');
+if(!integratedValidation.sourceMatches||integratedValidation.record.status!=='passed')throw new Error('Integrated validation does not match its declared current source files');
+integratedValidation.execution='this-release';
+integratedValidation.note='The integrated fixture generator and independent Python OCC / GEOS / DXF / IFC / route reader executed during this release. The checked source-file subset and actual outcomes remain in the record.';
+const integratedZip=fs.readFileSync(path.join(root,'artifacts/bim-integrated/bim-integrated-delivery.zip'));
+if(hash(integratedZip)!==integratedValidation.record.delivery.zipSHA256)throw new Error('Integrated reader validated a different delivery ZIP');
+const integratedFiles=await readBCFArchive(integratedZip);
+if(integratedFiles.size!==27||integratedFiles.size!==integratedValidation.record.delivery.files)throw new Error('Integrated delivery member count changed without acceptance');
+const integratedFolder=`downloads/TensorArchitect-v${version}-bim-integrated`,integratedMembers=[];
+for(const [name,bytes] of integratedFiles){
+  if(!/^[a-zA-Z0-9_.-]+$/.test(name))throw new Error('Unexpected integrated delivery filename: '+name);
+  const destination=integratedFolder+'/'+name;write('dist/'+destination,bytes);
+  integratedMembers.push({path:destination,bytes:bytes.length,sha256:hash(bytes)});
+}
+const integratedProjectBytes=integratedFiles.get('project.tensorarchitect-building.json');
+if(hash(integratedProjectBytes)!==integratedValidation.record.sourceProjectSHA256)throw new Error('Integrated project bytes differ from the independent record');
+const integratedProject=parseBuildingProject(new TextDecoder().decode(integratedProjectBytes));
+const integratedProjectPath=`downloads/TensorArchitect-v${version}-bim-integrated-project.tensorarchitect-building.json`;
+write('dist/'+integratedProjectPath,integratedProjectBytes);
+const integratedArchive=copyDownload('artifacts/bim-integrated/bim-integrated-delivery.zip',`downloads/TensorArchitect-v${version}-bim-integrated-delivery.zip`);
+const integratedEngineering=copyDownload('artifacts/bim-integrated/engineering-report.json',integratedFolder+'/engineering-report.json');
+const integratedCoordination=copyDownload('artifacts/bim-integrated/coordination-checks.json',integratedFolder+'/coordination-checks.json');
+const integratedMeasurement=measureBimQuantities(integratedProject),integratedPricing=priceBimMeasurement(integratedProject,integratedMeasurement);
+json('dist/'+integratedFolder+'/measurement.json',integratedMeasurement);
+json('dist/'+integratedFolder+'/measurement-pricing.json',integratedPricing);
+write('dist/'+integratedFolder+'/information-requirements.ids',exportInformationIDS(integratedProject.bim.engineering.rules));
+const supplemental=['measurement.json','measurement-pricing.json','information-requirements.ids'].map(name=>{
+  const relative=integratedFolder+'/'+name,bytes=fs.readFileSync(path.join(root,'dist',relative));return {path:relative,bytes:bytes.length,sha256:hash(bytes)};
+});
+const blenderBridge=copyDownload('scripts/blender-bim-bridge.py',`downloads/TensorArchitect-v${version}-blender-bim-bridge.py`);
+const integratedPdf=packageReviewedPdf();
+const integratedDeliveryMetadata={...integratedArchive,project:{path:integratedProjectPath,sha256:hash(integratedProjectBytes),bytes:integratedProjectBytes.length},
+  memberCount:integratedFiles.size,members:integratedMembers,engineering:integratedEngineering,coordination:integratedCoordination,
+  supplemental,blenderBridge,pdf:integratedPdf,measurement:{ruleConfirmed:integratedMeasurement.rule.confirmed,totals:integratedMeasurement.totals,pricingStatus:integratedPricing.status},
+  engineeringApproved:false,note:'Software acceptance fixture. Recorded clashes, three travel-distance failures, unconfirmed example measurement rules and unknown costs remain explicit.'};
+json('dist/'+integratedFolder+'/release-manifest.json',integratedDeliveryMetadata);
+
 const atlasTypes=BUILDING_FAMILIES.flatMap(f=>f.types.map(t=>({familyId:f.id,typeId:t.id,name:t.name})));
 const atlasCaseRecords=ARCHITECTURE_CASES.map(c=>{const study=createMassingStudy(c),mesh=massingMesh(study);if(mesh.vertices.some(v=>v.some(n=>!Number.isFinite(n))))throw new Error('Invalid study vertices: '+c.id);return {id:c.id,name:c.name,typeId:c.typeId,strategy:study.strategy,analysis:analyzeMassingStudy(study),sources:c.sources};});
 const atlasTypeRecords=atlasTypes.map(({familyId,typeId})=>{const profile=resolveBuildingProfile({typeId}),project=createProjectForType(profile),analysis=analyzeBuildingProject(project);return {familyId,typeId,spaceCount:project.spaces.length,programCount:project.program.length,geometryErrors:analysis.checks.filter(c=>c.status==='fail'&&c.source==='geometry').length,requirements:evaluateTypeRequirements(profile,project).summary};});
@@ -202,8 +316,8 @@ const designPresetValidation={
 const build = {
   schemaVersion: 2, application: 'TensorArchitect', version, generatedAt,
   sourceRevision, gitCommit, sourceDirty, sourceContentSHA256, runtime: process.version,
-  engines: { building: BUILDING_PROJECT_VERSION, facade: SCENE_ENGINE_VERSION, legacy: ENGINE_VERSION },
-  sourceHashes, atlas:atlasRecord.counts, designPresetValidation, delivery: deliveryMetadata, buildingDelivery: buildingDeliveryMetadata,
+  engines: { building: BUILDING_PROJECT_VERSION, bim:version, facade: SCENE_ENGINE_VERSION, legacy: ENGINE_VERSION },
+  sourceHashes, atlas:atlasRecord.counts, designPresetValidation, delivery: deliveryMetadata, buildingDelivery: buildingDeliveryMetadata,bimDelivery:bimDeliveryMetadata,bimIntegratedDelivery:integratedDeliveryMetadata,
   scope: 'Project-level architectural coordination: sites, buildings, storeys, clear spaces, walls and hosted openings; retained facade physics study. Shipped inputs are validation examples, not surveyed projects.',
 };
 json('dist/build-info.json', { ...build, verificationStatus: 'pending-tests' });
@@ -220,6 +334,20 @@ if (check.status !== 0) {
 const summary = JSON.parse(check.stdout.trim().split('\n').at(-1));
 const suites = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.mjs')).sort();
 const browserQA = currentSourceEvidence('docs/browser-qa-v08.json');
+const bimBrowserQA = currentSourceEvidence('docs/bim-browser-qa-v010.json');
+const bimWorkspaceBrowserQA=currentSourceEvidence('docs/bim-workspace-browser-qa-v010.json');
+const bimAuthoringValidation=scopedSourceEvidence('docs/bim-authoring-validation.json');
+const bimEngineeringValidation=scopedSourceEvidence('docs/bim-engineering-independent-validation.json');
+const bimMeasurementValidation=scopedSourceEvidence('docs/bim-measurement-validation.json');
+const bimExternalIfcValidation=scopedSourceEvidence('docs/bim-external-ifc-validation.json');
+const bimIfcBrowserValidation=scopedSourceEvidence('docs/bim-ifc-browser-validation.json');
+const bimGpuValidation=scopedSourceEvidence('docs/bim-gpu-validation.json');
+const bimCdeValidation=scopedSourceEvidence('docs/bim-cde-validation.json');
+const bimD1CdeValidation=scopedSourceEvidence('docs/bim-cde-d1-validation.json');
+const bimCloudflareLiveValidation=currentBimCloudEvidence();
+const savedBlenderBridge=evidence('docs/bim-blender-interop-validation.json');
+const bimBlenderInteropValidation=scopedSourceEvidence('docs/bim-blender-interop-validation.json',savedBlenderBridge.record?.scriptSHA256?{'scripts/blender-bim-bridge.py':savedBlenderBridge.record.scriptSHA256}:undefined);
+if(bimBlenderInteropValidation.sourceMatches){bimBlenderInteropValidation.sourceMatchScope='declared-Blender-script-only';bimBlenderInteropValidation.note='The script hash of the actual recorded Blender session matches. This narrower check does not bind the JavaScript bridge or the whole runtime, and no Blender rendering was performed by release.mjs.';}
 const worldBrowserQA = currentSourceEvidence('docs/world-browser-qa.json');
 const worldCataloguePath=path.join(root,'dist/world-models.json');
 if(worldBrowserQA.sourceMatches&&(!fs.existsSync(worldCataloguePath)||worldBrowserQA.record.catalogueSHA256!==hash(fs.readFileSync(worldCataloguePath)))){
@@ -233,6 +361,7 @@ const files = evidence('docs/facade-file-validation.json');
 files.execution = 'this-release';
 files.note = 'The independent Python ZIP/OBJ/SVG reader ran against this exact release delivery. The DXF parser has its own executed/not-run status in the record.';
 const legacyNumerics = evidence('docs/validation-results.json');
+if(JSON.stringify(runtimeHashes())!==JSON.stringify(sourceHashes))throw new Error('Runtime sources changed while the release checks ran; freeze the source and rebuild.');
 const record = {
   schemaVersion: 2, version, engineVersion: SCENE_ENGINE_VERSION,
   legacyEngineVersion: ENGINE_VERSION, status: 'software-checks-passed',
@@ -242,16 +371,24 @@ const record = {
   testSuites: {
     facade: suites.filter(name => name.startsWith('facade-')),
     building: suites.filter(name => name.startsWith('building-')),
+    bim: suites.filter(name=>name.startsWith('bim-')),
     designAgent: suites.filter(name => /^(design-|model-|site-)/.test(name)),
     atlas: suites.filter(name => /^(architecture-|atlas-)/.test(name)),
     world: suites.filter(name => name.startsWith('world-')),
-    legacy: suites.filter(name => !/^(architecture-|atlas-|building-|facade-|design-|model-|site-|world-)/.test(name)),
+    legacy: suites.filter(name => !/^(architecture-|atlas-|building-|bim-|facade-|design-|model-|site-|world-)/.test(name)),
     execution: 'All listed Node test suites executed by scripts/check.mjs during this release.',
     tap: 'docs/test-results.tap',
   },
   independentNumerics: { facade: numerical, radiance, legacy: legacyNumerics },
   independentFileValidation: files,
   independentBuildingValidation: {...evidence('docs/building-file-validation.json'),execution:'this-release'},
+  independentBimValidation:{...evidence('docs/bim-file-validation.json'),execution:'this-release'},
+  integratedBimValidation:integratedValidation,
+  bimAuthoringValidation,bimEngineeringValidation,bimMeasurementValidation,bimExternalIfcValidation,bimIfcBrowserValidation,
+  bimGpuValidation,bimCdeValidation,bimD1CdeValidation,bimCloudflareLiveValidation,bimBlenderInteropValidation,
+  bimPdfValidation:integratedPdf,
+  bimBrowserQA,
+  bimWorkspaceBrowserQA,
   browserQA,
   worldBrowserQA,
   worldModelValidation:evidence('docs/world-model-validation.json'),
@@ -272,22 +409,27 @@ const record = {
   designAgentQA: evidence('docs/design-agent-live-validation.json'),
   buildingAgentQA: evidence('docs/building-agent-live-validation.json'),
   typeAgentQA: evidence('docs/building-type-agent-live-validation.json'),
-  delivery: deliveryMetadata, buildingDelivery:buildingDeliveryMetadata,
+  delivery: deliveryMetadata, buildingDelivery:buildingDeliveryMetadata,bimDelivery:bimDeliveryMetadata,bimIntegratedDelivery:integratedDeliveryMetadata,
   acceptance: {
     softwareChecks: 'passed',
     browserSession: browserQA.status,
+    bimBrowserSession:bimBrowserQA.status,
+    bimWorkspaceBrowserSession:bimWorkspaceBrowserQA.status,
+    integratedBimIndependentValidation:integratedValidation.record.status,
+    bimPdf:integratedPdf.status,
+    bimCloudflareLiveSession:bimCloudflareLiveValidation.status,
     buildingEngineeringSession: buildingEngineeringQA.status,
     buildingEngineeringDeliverySession: buildingEngineeringDeliveryQA.status,
     realProject: 'pending-user-data',
     professionalCadReceipt: 'pending',
     fieldMeasurement: 'not-performed',
   },
-  scope: 'This release executes every shipped default type project and original research-study conversion against complete project checks and measured programme/target-area quality. Explicitly reviewed research conflicts remain failed design checks; acceptance of their software fixtures is not design approval. Source-linked type briefs, rectangular spatial planning, actual wall openings, derived stair geometry, model views and independently parsed IFC4 delivery are checked within their recorded scope. Specialized typology engines, statutory area, fire, accessibility, structural and MEP design, complete construction documents and receiving-software approval remain unverified. Synthetic site sizing and massing translation are explicitly disclosed. Existing facade methods retain their documented physical limits. No design-code approval or professional sign-off is implied.',
+  scope: 'This release retains every shipped default type and research-study conversion gate and independently checks the current integrated BIM fixture: authored polygon spaces, real wall/slab voids, layered construction, incoming stairs in measured drawings, material quantities and cross-floor routes. Explicit fixture conflicts, three travel-distance failures and unknown cost coefficients remain visible. Separate source-bound records describe bounded frame, hydraulic, measurement, IFC, Blender, GPU and CDE checks; only the actually executed release checks are labelled this-release. Specialist typologies, arbitrary curved solids, statutory design approval, complete construction documents and professional receiving-application approval remain outside the verified scope. Synthetic examples and existing facade-method limitations remain explicit.',
 };
 json('dist/validation.json', record);
 json('docs/release-validation.json', record);
 json('dist/build-info.json', { ...build, verificationStatus: 'software-checks-passed',
-  tests: summary.tests, browserQA: browserQA.status });
+  tests: summary.tests, browserQA: browserQA.status,bimBrowserQA:bimBrowserQA.status,bimWorkspaceBrowserQA:bimWorkspaceBrowserQA.status });
 copyDocs();
 sourceArchive();
 const workerBuild = spawnSync(process.execPath, ['scripts/build-worker.mjs'], { cwd: root, encoding: 'utf8' });
@@ -296,11 +438,14 @@ if (workerBuild.status !== 0) throw new Error(workerBuild.stderr || 'Worker buil
 const workerCheck = spawnSync(process.execPath, ['scripts/validate-project-worker.mjs'], { cwd: root, encoding: 'utf8' });
 if (workerCheck.status !== 0) throw new Error(workerCheck.stdout + workerCheck.stderr || 'Compiled Worker validation failed');
 const workerValidation = JSON.parse(workerCheck.stdout.trim().split('\n').at(-1));
+if(JSON.stringify(runtimeHashes())!==JSON.stringify(sourceHashes))throw new Error('Runtime sources changed while the worker was built; freeze the source and rebuild.');
 console.log(JSON.stringify({ status: 'software-release-verified', version,
   tests: summary.tests, runtimeFiles: Object.keys(sourceHashes).length,
   workerValidation,
   sourceRevision, sourceDirty, facadeWindows: DEFAULT_SCENE.windows.length,
   building:analyzeBuildingProject(buildingProject).summary,buildingDelivery:buildingDeliveryName,
+  bim:{...bimDeliveryMetadata,browserQA:bimBrowserQA.status,independentValidation:bimFileRecord.status},
+  bimIntegrated:{path:integratedDeliveryMetadata.path,memberCount:integratedDeliveryMetadata.memberCount,independentValidation:integratedValidation.record.status,pdf:integratedPdf.status,workspaceBrowserQA:bimWorkspaceBrowserQA.status,cloudflareLive:bimCloudflareLiveValidation.status,measurementComplete:integratedMeasurement.totals.complete},
   facadeCandidates: facadeSearch.candidates.length, delivery: deliveryName,
   designPresets:designPresetValidation.summary,
   browserQA: browserQA.status, realProject: 'pending-user-data' }));

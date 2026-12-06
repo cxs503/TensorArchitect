@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#163b34">
+  <meta name="description" content="TensorArchitect BIM 工作台：建筑、结构与机电构件建模，信息关联，工程量，碰撞协调及 IFC / BCF 交付。">
+  <title>TensorArchitect · BIM 工作台</title>
+  <link rel="stylesheet" href="./bim.css">
+  <link rel="stylesheet" href="./bim-workspace.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到 BIM 工作台</a>
+<header class="app-header">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">T<span>A</span></span><span><strong>TensorArchitect</strong><small>BIM 工作台</small></span></a>
+  <nav class="main-nav" aria-label="BIM 工作阶段">
+    <button data-page="model" aria-current="page">模型</button>
+    <button data-page="information">类型与材料</button>
+    <button data-page="coordination">协调 <span id="nav-issue-count" class="count">0</span></button>
+    <button data-page="quantities">工程量与计价</button>
+    <button data-page="delivery">版本与交付</button>
+  </nav>
+  <div class="header-links"><a id="building-link" href="./building.html">建筑工作台</a><a href="./atlas.html">建筑谱系</a></div>
+</header>
+<main id="main">
+  <section class="project-bar" aria-label="项目信息与文件">
+    <div class="project-title"><span class="eyebrow">BUILDING INFORMATION MODEL</span><input id="project-name" aria-label="项目名称" maxlength="120"><div class="project-meta"><span id="schema-badge" class="badge">BIM 项目</span><span id="revision-label">—</span><span id="save-status" role="status">正在打开项目库</span></div></div>
+    <div class="project-actions"><div class="history-actions"><button id="undo" class="button icon" title="撤销（Ctrl / ⌘ Z）" aria-label="撤销" disabled>↶</button><button id="redo" class="button icon" title="重做（Ctrl / ⌘ Shift Z）" aria-label="重做" disabled>↷</button></div><button id="open-library" class="button">项目库</button><button id="new-project" class="button">新建 BIM</button><button id="import-project" class="button">导入文件</button><button id="save-project" class="button">保存 JSON</button><button id="top-export" class="button primary">交付模型 ↗</button></div>
+  </section>
+  <div id="error-banner" class="error-banner" role="alert" hidden></div>
+  <section id="storage-warning" class="warning-banner" hidden><p id="storage-warning-message"></p><div class="inline-actions"><button id="storage-fork" class="button">保留输入并另存副本</button><button id="storage-reload" class="button">备份输入并载入最新</button><button id="storage-retry" class="button">重试本机保存</button><button id="storage-download" class="button">下载当前项目</button></div></section>
+  <section id="upgrade-banner" class="upgrade-banner" hidden><div><strong>这是已有的建筑项目。</strong><p>启用 BIM 会新增构件、信息与协调数据，并保留原有建筑几何和命名版本。原始修订可在同一项目库中恢复。</p></div><button id="enable-bim" class="button primary">为此项目启用 BIM</button></section>
+
+  <section id="page-model" class="workspace-page" aria-label="BIM 模型">
+    <div class="model-layout">
+      <aside class="panel object-panel">
+        <div class="panel-heading"><h1>模型浏览器</h1><span id="object-count" class="muted">—</span></div>
+        <label class="search-field"><span class="sr-only">按名称或 ID 搜索对象</span><input id="object-search" type="search" placeholder="搜索名称、标记或 ID"></label>
+        <div class="filter-grid"><label><span>楼层</span><select id="level-filter"><option value="">全部楼层</option></select></label><label><span>专业</span><select id="discipline-filter"><option value="">全部专业</option></select></label></div>
+        <label class="filter-field"><span>构件类别</span><select id="category-filter"><option value="">全部类别</option></select></label>
+        <div id="object-tree" class="object-tree" aria-label="项目对象"></div>
+        <div class="object-add"><select id="add-kind" aria-label="新构件类别"></select><button id="add-element" class="button primary" title="添加所选类别构件">＋ 添加</button></div>
+        <p class="microcopy">尺寸与坐标使用米。建筑工作台与本页共用同一份项目。</p>
+      </aside>
+      <section class="viewer-column">
+        <div class="panel viewer-panel"><div class="viewer-toolbar"><div class="segmented" role="group" aria-label="模型视图"><button data-view="3d" aria-pressed="true">三维</button><button data-view="plan" aria-pressed="false">平面</button><button data-view="section" aria-pressed="false">剖切</button></div><div class="viewer-tools"><label><input id="show-spaces" type="checkbox" checked> 空间</label><label><input id="colour-discipline" type="checkbox" checked> 专业着色</label><button id="reset-view" class="text-button">复位</button></div></div>
+          <div id="section-tools" class="section-tools" hidden><label>剖切轴 <select id="section-axis"><option value="z">水平 Z</option><option value="x">垂直 X</option><option value="y">垂直 Y</option></select></label><label class="section-range">位置 / m <input id="section-position" type="range" min="0" max="10" step="0.05" value="1.2"></label><output id="section-value">1.20 m</output></div>
+          <div class="canvas-shell"><canvas id="bim-canvas" aria-label="BIM 模型视图。拖动旋转，Shift 拖动平移，滚轮缩放，点击可见构件选择。"></canvas><div id="viewer-empty" class="viewer-empty" hidden>当前筛选没有可见对象</div></div>
+          <div class="viewer-caption"><strong id="view-caption">—</strong><span id="view-help">拖动旋转 · Shift 平移 · 滚轮缩放 · 点击选中</span></div>
+        </div>
+        <div id="model-stats" class="model-stats"></div>
+        <section class="panel selection-summary"><div><span class="eyebrow">COORDINATED MODEL</span><h2 id="model-summary-title">模型、信息和数量保持关联</h2><p id="model-summary-description">选择对象查看属性；修改模型后，工程量与协调检查会按当前几何重算。</p></div><button id="open-checks" class="button">查看协调检查</button></section>
+      </section>
+      <aside class="panel inspector-panel"><div class="panel-heading"><h2>对象属性</h2><span id="selection-kind" class="badge subtle">未选择</span></div><p id="selection-id" class="mono muted"></p><div id="inspector-empty" class="empty-state">从模型或左侧对象树选择一个对象。</div><form id="object-form" novalidate hidden></form><div id="object-quantities" class="object-quantities"></div><div class="inspector-actions"><button id="duplicate-element" class="button" hidden>复制构件</button><button id="delete-element" class="button danger" hidden>删除构件</button></div><form id="property-form" class="property-form" novalidate hidden><h3>添加信息属性</h3><label class="field"><span>属性集</span><input name="setName" value="TA_ProjectInformation" maxlength="120" required></label><div class="field-grid"><label class="field"><span>属性名称</span><input name="name" maxlength="120" required></label><label class="field"><span>值类型</span><select name="type"><option value="string">文本</option><option value="number">数值</option><option value="boolean">布尔</option></select></label></div><div class="field-grid"><label class="field"><span>属性值</span><input name="value" maxlength="2000" required></label><label class="field"><span>单位（可选）</span><input name="unit" maxlength="40" placeholder="例如 m、h"></label></div><button class="button full" type="submit">保存属性</button></form><div id="property-list" class="property-list"></div></aside>
+    </div>
+  </section>
+
+  <section id="page-information" class="workspace-page" aria-label="类型与材料" hidden>
+    <div class="page-heading"><div><span class="eyebrow">OBJECT INFORMATION</span><h1>每个构件都有可追溯的信息。</h1><p>材料、类型与实例关联。性能和价格由项目输入，空值保持为待补充。</p></div></div>
+    <div class="information-layout"><section class="panel"><div class="panel-heading"><h2>材料库</h2><button id="new-material" class="button">＋ 新材料</button></div><div id="material-list" class="catalog-list"></div></section><section class="panel form-panel"><h2 id="material-editor-title">材料属性</h2><form id="material-form" novalidate></form></section><section class="panel"><div class="panel-heading"><h2>构件类型</h2><button id="new-type" class="button">＋ 新类型</button></div><div id="type-list" class="catalog-list"></div></section><section class="panel form-panel"><h2 id="type-editor-title">类型属性</h2><form id="type-form" novalidate></form></section></div>
+  </section>
+
+  <section id="page-coordination" class="workspace-page" aria-label="协调检查与问题" hidden>
+    <div class="page-heading"><div><span class="eyebrow">MODEL COORDINATION</span><h1>把碰撞和信息缺项变成可处理的问题。</h1><p>按实际支持的几何执行检查，保留相关构件和处理状态。</p></div><button id="run-checks" class="button primary">重新检查当前模型</button></div>
+    <div id="check-stats" class="summary-cards"></div><form id="coordination-settings" class="panel form-panel coordination-settings"><label class="inline-field"><span>穿透容差 / m</span><input name="clashTolerance" type="number" min="0" max="0.1" step="0.001" value="0.001"></label><label class="inline-field"><span>净距候选阈值 / m</span><input name="clearance" type="number" min="0" max="5" step="0.01" value="0.05"></label><button class="button" type="submit">应用阈值并重查</button></form>
+    <div class="coordination-layout"><section class="panel"><div class="panel-heading"><h2>模型检查</h2><label class="inline-field"><span>筛选</span><select id="check-filter"><option value="all">全部问题</option><option value="clash">碰撞</option><option value="information">信息</option></select></label></div><div id="check-list" class="check-list"></div></section><section class="panel"><div class="panel-heading"><h2>协调问题单</h2><label class="inline-field"><span>状态</span><select id="issue-filter"><option value="">全部状态</option><option value="open">待处理</option><option value="resolved">已解决</option><option value="accepted">已接受</option></select></label></div><div id="issue-list" class="issue-list"></div><form id="issue-form" class="form-panel" novalidate><h3>记录新问题</h3><label class="field"><span>标题</span><input name="title" maxlength="180" required></label><div class="field-grid"><label class="field"><span>专业</span><select name="discipline"></select></label><label class="field"><span>关联对象 ID</span><input name="objectIds" maxlength="2000" placeholder="用逗号分开"></label></div><div class="field-grid"><label class="field"><span>负责人</span><input name="assignedTo" maxlength="200"></label><label class="field"><span>优先级</span><select name="priority"><option value="low">低</option><option value="normal" selected>普通</option><option value="high">高</option><option value="critical">紧急</option></select></label></div><label class="field"><span>问题说明</span><textarea name="note" rows="3" maxlength="4000"></textarea></label><button class="button" type="submit">建立问题单</button></form></section></div>
+  </section>
+
+  <section id="page-quantities" class="workspace-page" aria-label="工程量与计价" hidden>
+    <div class="page-heading"><div><span class="eyebrow">QUANTITIES & COST INPUTS</span><h1>数量来自模型，金额来自输入。</h1><p>面积、体积和长度按当前构件几何计算。按项目单价估算，并单独列出未计价项。</p></div><button id="export-quantities" class="button primary">导出工程量 CSV</button></div>
+    <div id="quantity-stats" class="summary-cards"></div>
+    <section class="panel"><div class="panel-heading"><h2>构件工程量</h2><div class="inline-actions"><label class="inline-field"><span>类别</span><select id="quantity-category"><option value="">全部类别</option></select></label><label class="inline-field"><span>单价币种</span><select id="cost-currency"><option value="CNY">CNY 人民币</option><option value="USD">USD 美元</option><option value="EUR">EUR 欧元</option></select></label></div></div><div class="table-scroll"><table><thead><tr><th>构件 / 标记</th><th>楼层 / 类别</th><th>长度 m</th><th>净面积 m²</th><th>净体积 m³</th><th>计价单位</th><th>输入单价</th><th>估算金额</th></tr></thead><tbody id="quantity-table"></tbody></table></div><p id="quantity-note" class="table-note"></p></section>
+  </section>
+
+  <section id="page-delivery" class="workspace-page" aria-label="版本与文件交付" hidden>
+    <div class="page-heading"><div><span class="eyebrow">REVISIONS & EXCHANGE</span><h1>交付模型、数量和协调依据。</h1><p>项目 JSON 可继续完整编辑；交换文件按其支持范围保留结构、信息及问题关联。</p></div></div>
+    <div class="delivery-layout"><section class="panel form-panel"><h2>文件导出</h2><div class="export-grid"><button id="export-ifc" class="export-card"><span class="file-icon">IFC</span><strong>IFC4 建筑信息模型</strong><small>空间结构、构件与关联信息</small></button><button id="export-bcf" class="export-card"><span class="file-icon">BCF</span><strong>BCF 协调问题</strong><small>问题状态与构件引用</small></button><button id="export-bundle" class="export-card"><span class="file-icon">ZIP</span><strong>BIM 交付包</strong><small>模型、工程量和检查记录</small></button><button id="export-json" class="export-card"><span class="file-icon">JSON</span><strong>完整可编辑项目</strong><small>当前模型与命名版本</small></button><button id="export-drawing-svg" class="export-card"><span class="file-icon">SVG</span><strong>当前 BIM 图纸</strong><small>剖切 / 平面 / 南立面</small></button><button id="export-drawing-dxf" class="export-card"><span class="file-icon">DXF</span><strong>当前 BIM 图纸 DXF</strong><small>同源构件线框与剖切</small></button></div><div id="exchange-capabilities" class="field-help"></div><div class="divider"></div><h2>导入文件</h2><p class="field-help">打开原生项目会作为本机项目库的新文档，保留当前文档。BCF 问题合并到当前项目。</p><button id="delivery-import" class="button">选择 JSON / IFC / BCF 文件</button><div id="import-report" class="import-report" hidden></div></section><section class="panel form-panel"><h2>命名版本</h2><form id="version-form" class="inline-form"><label class="sr-only" for="version-name">版本名称</label><input id="version-name" name="name" maxlength="120" placeholder="例如：结构协调完成" required><button type="submit" class="button primary">保存版本</button></form><div id="version-list" class="version-list"></div><div class="divider"></div><h2>与当前模型对比</h2><label class="field"><span>选择基线版本</span><select id="compare-version"><option value="">选择已保存版本</option></select></label><div id="version-diff" class="version-diff"><p class="field-help">先保存一个命名版本，再继续修改模型。</p></div></section></div>
+  </section>
+
+  <section id="page-library" class="workspace-page" aria-label="本机项目库" hidden><div class="page-heading"><div><span class="eyebrow">SHARED PROJECT LIBRARY</span><h1>建筑与 BIM 共用一个项目库。</h1><p>每次成功保存都会保留修订。恢复历史会生成新修订。</p></div><button id="refresh-library" class="button">刷新项目库</button></div><div class="library-layout"><section class="panel"><div class="panel-heading"><h2>本机项目</h2><button id="fork-project" class="button">另存当前副本</button></div><div id="project-list" class="catalog-list"></div></section><section class="panel"><div class="panel-heading"><h2>当前项目的自动修订</h2></div><div id="revision-list" class="version-list"></div></section></div></section>
+</main>
+<input id="file-input" type="file" accept=".json,.ifc,.bcf,.bcfzip" hidden>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="./bim-ui.js"></script>
+</body>
+</html>

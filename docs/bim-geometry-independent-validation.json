@@ -1,0 +1,43 @@
+{
+  "format": "tensorarchitect-bim-independent-geometry-validation",
+  "schemaVersion": 1,
+  "status": "passed",
+  "optionalVerification": true,
+  "seed": 693821,
+  "generator": "LCG unsigned32: state = 1664525 * state + 1013904223; exact replay in this script",
+  "cases": {
+    "rotated-box": 350,
+    "tilted-segment": 150
+  },
+  "totalCases": 500,
+  "mismatchCount": 0,
+  "ambiguousCount": 0,
+  "mismatches": [],
+  "ambiguousCases": [],
+  "engines": {
+    "node": "v24.22.3",
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "shapely": "2.2.0",
+    "planarReference": "Shapely/GEOS polygon intersection multiplied by Z overlap",
+    "spatialReference": "SciPy/Qhull halfspaces and HiGHS maximum-inscribed-sphere linear feasibility"
+  },
+  "tolerances": {
+    "jsSAT": 0,
+    "polygonAreaThreshold": 1e-09,
+    "zOverlapThreshold": 1e-09,
+    "lpAmbiguityRadius": 1e-08
+  },
+  "sourceSha256": {
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca",
+    "scripts/validate-bim-geometry-independent.py": "37f2b1d107fd04bc2fb2431273fa29ac13b24f1eaa0926d944c2caebc06ff1db"
+  },
+  "caseDataSha256": "f8913af0db3f7871a8eb7359ac6e408d303485618b10b64162e866150524d121",
+  "scope": [
+    "350 rotated solid boxes and 150 tilted solid rectangular sweeps, with deterministic pseudo-random dimensions and positions.",
+    "Checks hard intersection only; circles use separately documented display facets and clearance remains a broad-phase candidate.",
+    "This is implementation validation, not engineering approval or whole-model completeness certification."
+  ]
+}

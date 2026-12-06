@@ -113,7 +113,20 @@ function candidate(project,space,upper,lowerLevel,upperLevel,entry,exit) {
  * This module deliberately does not import/normalize the project, allowing the
  * canonical analyzer to call it without a dependency cycle.
  */
+/** Explicit authored polygon hosts may replace native slabs. This module reads
+ * only the small host/thickness contract and has no schema/authoring cycle. */
+export function resolveStairSlabHosts(project){
+  const result=new Map(),a=project.bim?.authoring;if(!a)return result;
+  for(const slab of a.slabs??[])if(slab.replacesDerivedId){
+    if(slab.replacesDerivedId!=='slab-'+slab.levelId||slab.attachment!=='level-top')throw new RangeError('替换楼板必须以同层顶部为基准');
+    if(result.has(slab.replacesDerivedId))throw new RangeError('一个原生楼板只能有一个明确替换宿主');
+    const typeId=project.bim.assignments?.find(x=>x.objectId===slab.id)?.typeId??slab.typeId,type=project.bim.types?.find(t=>t.id===typeId),layers=type?.construction?.layers,thickness=layers?.length?layers.reduce((sum,l)=>sum+l.thickness,0):slab.thickness;
+    if(!Number.isFinite(thickness)||thickness<=0||thickness>2)throw new RangeError('替换楼板厚度无效');result.set(slab.replacesDerivedId,{id:slab.id,levelId:slab.levelId,thickness});
+  }
+  return result;
+}
 export function deriveStairGeometry(project) {
+  const authoredHosts=resolveStairSlabHosts(project);if(authoredHosts.size)project={...project,levels:project.levels.map(level=>{const host=authoredHosts.get('slab-'+level.id);return host?{...level,slabThickness:host.thickness}:level;})};
   const checks=[],candidates=[],a=STAIR_DESIGN_BASIS;let expectedConnections=0;
   for(const building of project.buildings){
     const levels=project.levels.filter(l=>l.buildingId===building.id).sort((x,y)=>x.elevation-y.elevation);
@@ -158,6 +171,7 @@ export function deriveStairGeometry(project) {
     if(!rejected.length)break;
     stairs=stairs.filter(s=>!rejected.includes(s));
   }
+  for(const stair of stairs){const host=authoredHosts.get(stair.opening.slabId);if(host){stair.opening.sourceSlabId=stair.opening.slabId;stair.opening.slabId=host.id;stair.hostKind='authored-polygon-slab';}}
   const openings=stairs.map(s=>s.opening),failures=checks.filter(c=>c.status==='fail').length;
   if(stairs.length)checks.push(check('stair-professional-review','楼梯构造与专业审查','pending','已生成梯段、平台和板洞；栏杆扶手、结构支承配筋、防火封闭、疏散宽度和法规适用性仍需专业设计。',stairs.map(s=>s.lowerSpaceId)));
   return {schemaVersion:1,kernelVersion:STAIR_GEOMETRY_VERSION,units:'m',coordinateSystem:'building-local x/y; project-absolute z',

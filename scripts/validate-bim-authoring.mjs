@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {createAuthoringDemoProject,applyAuthoringCommands,addAuthoringStairCore} from '../dist/core/bim-authoring-commands.js';
+import {applyBimCommands,listBimObjects,bimQuantities} from '../dist/core/bim-model.js';
+import {exportBIMIFC,buildingIFCRegistry} from '../dist/core/bim-exchange.js';
+import {createBimDrawingSet} from '../dist/core/bim-drawings.js';
+const root=path.resolve(import.meta.dirname,'..'),directory=path.join(root,'artifacts/bim-authoring'),date=new Date().toISOString();fs.mkdirSync(directory,{recursive:true});
+const p=createAuthoringDemoProject(),grid=applyAuthoringCommands(p,[{op:'update',collection:'grids',id:'AG-X2',changes:{position:22}}]),layers=structuredClone(p.bim.types[0].construction.layers);layers[2].thickness=.1;
+const compound=applyBimCommands(p,[{op:'update',collection:'types',id:'AT-WALL',changes:{construction:{layers}}}]),level=applyAuthoringCommands(p,[{op:'setLevel',id:p.levels[0].id,changes:{height:4},cascade:true}]);
+const cases=[p,grid,compound,level].map((project,i)=>{const ifc='case-'+i+'.ifc';fs.writeFileSync(path.join(directory,ifc),exportBIMIFC(project,{createdAt:date}));return {name:['base','grid-change','compound-change','level-change'][i],project,ifc,registry:buildingIFCRegistry(project),objects:listBimObjects(project).map(o=>({id:o.id,category:o.category,quantities:o.quantities}))};});
+fs.writeFileSync(path.join(directory,'cases.json'),JSON.stringify(cases,null,2)+'\n');
+const stairProject=addAuthoringStairCore(p),stairIfc='stair-host.ifc';fs.writeFileSync(path.join(directory,stairIfc),exportBIMIFC(stairProject,{createdAt:date}));fs.writeFileSync(path.join(directory,'stair-case.json'),JSON.stringify({name:'actual-stair-host',project:stairProject,ifc:stairIfc,registry:buildingIFCRegistry(stairProject),objects:listBimObjects(stairProject).map(o=>({id:o.id,assembly:!!o.assembly,category:o.category,quantities:o.quantities}))},null,2)+'\n');
+const reportFile=path.join(root,'docs/bim-authoring-validation.json'),result=spawnSync(process.env.PYTHON||'python',['scripts/validate-bim-authoring.py',directory,'--output',reportFile],{cwd:root,encoding:'utf8',maxBuffer:8*1024*1024});if(result.status!==0)throw new Error(result.stderr||result.stdout||'Independent authoring validation failed');
+const report=JSON.parse(fs.readFileSync(reportFile,'utf8'));report.createdAt=date;report.sourceFiles=Object.fromEntries(['dist/core/bim-authoring.js','dist/core/bim-authoring-commands.js','dist/core/bim-schema.js','dist/core/bim-model.js','dist/core/building-project.js','dist/core/building-stairs.js','dist/core/building-io.js','dist/core/bim-drawings.js','scripts/validate-bim-authoring.py'].map(file=>[file,createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex')]));fs.writeFileSync(reportFile,JSON.stringify(report,null,2)+'\n');
+fs.writeFileSync(path.join(root,'examples/bim-authoring-acceptance.tensorarchitect-building.json'),JSON.stringify(p,null,2)+'\n');fs.writeFileSync(path.join(directory,'quantities.json'),JSON.stringify(bimQuantities(p),null,2)+'\n');for(const file of createBimDrawingSet(p).files)fs.writeFileSync(path.join(directory,file.name),file.content);
+console.log(JSON.stringify({status:report.status,cases:report.cases.length,objects:report.objectChecks,stairProducts:report.stairHostCase.representedProductChecks,stairHoles:report.stairHostCase.holes,report:'docs/bim-authoring-validation.json',artifactDirectory:'artifacts/bim-authoring'}));

@@ -6,10 +6,12 @@
  */
 import { handleDesignRequest } from './design-service.js';
 import { handleBuildingRequest } from './building-service.js';
+import { handleBimAgentRequest } from './bim-agent-service.js';
 
 export function createCloudflareModelGateway(env, ctx = {}) {
   return {
     fetch(request) {
+      if(new URL(request.url).pathname.startsWith('/api/bim/'))return handleBimAgentRequest(request,env,ctx);
       return new URL(request.url).pathname.startsWith('/api/building/')
         ? handleBuildingRequest(request, env, ctx)
         : handleDesignRequest(request, env, ctx);

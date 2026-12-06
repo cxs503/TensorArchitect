@@ -1,0 +1,837 @@
+{
+  "status": "passed",
+  "method": "Independent native OpenCASCADE IFC Boolean DIFFERENCE and Shapely Z-interval integration",
+  "versions": {
+    "ifcopenshell": "0.9.0.post1",
+    "shapely": "2.2.0"
+  },
+  "tolerance": {
+    "absoluteVolume": 2e-7,
+    "relativeVolume": 2e-7
+  },
+  "fixtureSHA256": "1a0dd41b549ddf542425a030824c1172056e81a08bf1d9738680fb6f6be80d9a",
+  "cases": [
+    {
+      "name": "three-way-joint",
+      "checks": [
+        {
+          "objectId": "A",
+          "rawVolume": 7.999999999999995,
+          "occNetVolume": 7.999999999999995,
+          "jsNetVolume": 8,
+          "absoluteError": 5.329070518200751e-15,
+          "shapelyNetVolume": 8
+        },
+        {
+          "objectId": "B",
+          "rawVolume": 7.999999999999998,
+          "occNetVolume": 4.000000000000001,
+          "jsNetVolume": 4,
+          "absoluteError": 8.881784197001252e-16,
+          "shapelyNetVolume": 4
+        },
+        {
+          "objectId": "C",
+          "rawVolume": 8.000000000000002,
+          "occNetVolume": 4.000000000000003,
+          "jsNetVolume": 4,
+          "absoluteError": 2.6645352591003757e-15,
+          "shapelyNetVolume": 4
+        }
+      ],
+      "deductions": [
+        {
+          "fromId": "B",
+          "retainedById": "A",
+          "shapelyDeductedVolume": 4
+        },
+        {
+          "fromId": "C",
+          "retainedById": "A",
+          "shapelyDeductedVolume": 3
+        },
+        {
+          "fromId": "C",
+          "retainedById": "B",
+          "shapelyDeductedVolume": 1
+        }
+      ],
+      "occChecks": 3,
+      "shapelyChecks": 3,
+      "netVolume": 16
+    },
+    {
+      "name": "rotated-three-way",
+      "checks": [
+        {
+          "objectId": "A",
+          "rawVolume": 7.799999999999955,
+          "occNetVolume": 7.799999999999955,
+          "jsNetVolume": 7.800000000000001,
+          "absoluteError": 4.529709940470639e-14,
+          "shapelyNetVolume": 7.799999999999999
+        },
+        {
+          "objectId": "B",
+          "rawVolume": 6.864000000000014,
+          "occNetVolume": 6.864000000000013,
+          "jsNetVolume": 6.864000000000001,
+          "absoluteError": 1.2434497875801753e-14,
+          "shapelyNetVolume": 6.864000000000001
+        },
+        {
+          "objectId": "C",
+          "rawVolume": 3.060000000000054,
+          "occNetVolume": 2.3606246352685276,
+          "jsNetVolume": 2.3606246352685316,
+          "absoluteError": 3.9968028886505635e-15,
+          "shapelyNetVolume": 2.3606246352685347
+        }
+      ],
+      "deductions": [
+        {
+          "fromId": "C",
+          "retainedById": "A",
+          "shapelyDeductedVolume": 0.004319912322767294
+        },
+        {
+          "fromId": "C",
+          "retainedById": "B",
+          "shapelyDeductedVolume": 0.6950554524087011
+        }
+      ],
+      "occChecks": 3,
+      "shapelyChecks": 3,
+      "netVolume": 17.024624635268534
+    },
+    {
+      "name": "concave-profile-and-void",
+      "checks": [
+        {
+          "objectId": "C-CUT",
+          "rawVolume": 1.9999999999999918,
+          "occNetVolume": 1.9999999999999918,
+          "jsNetVolume": 2,
+          "absoluteError": 8.215650382226158e-15,
+          "shapelyNetVolume": 2
+        },
+        {
+          "objectId": "C-HOLE",
+          "rawVolume": 0.4999999999999997,
+          "occNetVolume": 0.4999999999999997,
+          "jsNetVolume": 0.5,
+          "absoluteError": 2.7755575615628914e-16,
+          "shapelyNetVolume": 0.5
+        },
+        {
+          "objectId": "C-NOTCH",
+          "rawVolume": 0.5000000000000068,
+          "occNetVolume": 0.5000000000000068,
+          "jsNetVolume": 0.5,
+          "absoluteError": 6.772360450213455e-15,
+          "shapelyNetVolume": 0.5
+        },
+        {
+          "objectId": "S",
+          "rawVolume": 19,
+          "occNetVolume": 17.999999999999996,
+          "jsNetVolume": 18,
+          "absoluteError": 3.552713678800501e-15,
+          "shapelyNetVolume": 18
+        }
+      ],
+      "deductions": [
+        {
+          "fromId": "S",
+          "retainedById": "C-CUT",
+          "shapelyDeductedVolume": 1
+        }
+      ],
+      "occChecks": 4,
+      "shapelyChecks": 4,
+      "netVolume": 21
+    },
+    {
+      "name": "hollow-rectangular-sweep",
+      "checks": [
+        {
+          "objectId": "C-CUT",
+          "rawVolume": 1.6000000000000232,
+          "occNetVolume": 1.6000000000000232,
+          "jsNetVolume": 1.6,
+          "absoluteError": 2.3092638912203256e-14
+        },
+        {
+          "objectId": "C-HOLE",
+          "rawVolume": 0.4999999999999997,
+          "occNetVolume": 0.4999999999999997,
+          "jsNetVolume": 0.5,
+          "absoluteError": 2.7755575615628914e-16
+        },
+        {
+          "objectId": "D",
+          "rawVolume": 6.999999999999997,
+          "occNetVolume": 6.199999999999928,
+          "jsNetVolume": 6.200000000000003,
+          "absoluteError": 7.460698725481052e-14
+        }
+      ],
+      "deductions": [],
+      "occChecks": 3,
+      "shapelyChecks": 0,
+      "netVolume": 8.300000000000002
+    },
+    {
+      "name": "tilted-hollow-joint",
+      "checks": [
+        {
+          "objectId": "F",
+          "rawVolume": 16,
+          "occNetVolume": 16,
+          "jsNetVolume": 16,
+          "absoluteError": 0
+        },
+        {
+          "objectId": "C",
+          "rawVolume": 2.5599999999997913,
+          "occNetVolume": 2.2399999999998434,
+          "jsNetVolume": 2.2399999999999993,
+          "absoluteError": 1.5587531265737198e-13
+        },
+        {
+          "objectId": "B",
+          "rawVolume": 1.4353383746003079,
+          "occNetVolume": 1.1380686204778108,
+          "jsNetVolume": 1.1380686204778308,
+          "absoluteError": 1.9984014443252818e-14
+        }
+      ],
+      "deductions": [],
+      "occChecks": 3,
+      "shapelyChecks": 0,
+      "netVolume": 19.37806862047783
+    },
+    {
+      "name": "large-world-offset",
+      "checks": [
+        {
+          "objectId": "A",
+          "rawVolume": 7.999999999998792,
+          "occNetVolume": 7.999999999998792,
+          "jsNetVolume": 8,
+          "absoluteError": 1.2079226507921703e-12,
+          "shapelyNetVolume": 8
+        },
+        {
+          "objectId": "B",
+          "rawVolume": 8.000000000000611,
+          "occNetVolume": 4.0000000000003055,
+          "jsNetVolume": 4,
+          "absoluteError": 3.055333763768431e-13,
+          "shapelyNetVolume": 4
+        },
+        {
+          "objectId": "C",
+          "rawVolume": 7.999999999998792,
+          "occNetVolume": 4.0000000000003055,
+          "jsNetVolume": 4,
+          "absoluteError": 3.055333763768431e-13,
+          "shapelyNetVolume": 4
+        }
+      ],
+      "deductions": [
+        {
+          "fromId": "B",
+          "retainedById": "A",
+          "shapelyDeductedVolume": 4
+        },
+        {
+          "fromId": "C",
+          "retainedById": "A",
+          "shapelyDeductedVolume": 3
+        },
+        {
+          "fromId": "C",
+          "retainedById": "B",
+          "shapelyDeductedVolume": 1
+        }
+      ],
+      "occChecks": 3,
+      "shapelyChecks": 3,
+      "netVolume": 16
+    },
+    {
+      "name": "seeded-rotated-joint-0",
+      "checks": [
+        {
+          "objectId": "R0",
+          "rawVolume": 2.2261593339098766,
+          "occNetVolume": 2.2261593339098766,
+          "jsNetVolume": 2.226159333909888,
+          "absoluteError": 1.1546319456101628e-14,
+          "shapelyNetVolume": 2.2261593339098886
+        },
+        {
+          "objectId": "R1",
+          "rawVolume": 5.126045608058706,
+          "occNetVolume": 3.8678259830196176,
+          "jsNetVolume": 3.8678259830196207,
+          "absoluteError": 3.1086244689504383e-15,
+          "shapelyNetVolume": 3.867825983019623
+        },
+        {
+          "objectId": "R2",
+          "rawVolume": 1.6993120968058297,
+          "occNetVolume": 1.1636104794685538,
+          "jsNetVolume": 1.1636104794685675,
+          "absoluteError": 1.3766765505351941e-14,
+          "shapelyNetVolume": 1.163610479468569
+        },
+        {
+          "objectId": "R3",
+          "rawVolume": 3.083229519788766,
+          "occNetVolume": 2.5052859545862365,
+          "jsNetVolume": 2.505285954586234,
+          "absoluteError": 2.6645352591003757e-15,
+          "shapelyNetVolume": 2.505285954586235
+        }
+      ],
+      "deductions": [
+        {
+          "fromId": "R1",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 1.2582196250390103
+        },
+        {
+          "fromId": "R2",
+          "retainedById": "R1",
+          "shapelyDeductedVolume": 0.5357016173372493
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.4900621194879271
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R1",
+          "shapelyDeductedVolume": 0.08788144571460954
+        }
+      ],
+      "occChecks": 4,
+      "shapelyChecks": 4,
+      "netVolume": 9.76288175098431
+    },
+    {
+      "name": "seeded-rotated-joint-1",
+      "checks": [
+        {
+          "objectId": "R0",
+          "rawVolume": 7.5507574521928005,
+          "occNetVolume": 7.5507574521928005,
+          "jsNetVolume": 7.550757452192773,
+          "absoluteError": 2.7533531010703882e-14,
+          "shapelyNetVolume": 7.550757452192779
+        },
+        {
+          "objectId": "R1",
+          "rawVolume": 0.3664152214640902,
+          "occNetVolume": 0.30470006979911557,
+          "jsNetVolume": 0.3047000697991168,
+          "absoluteError": 1.2212453270876722e-15,
+          "shapelyNetVolume": 0.3047000697991164
+        },
+        {
+          "objectId": "R2",
+          "rawVolume": 4.564498208411067,
+          "occNetVolume": 4.2437619272320655,
+          "jsNetVolume": 4.24376192723202,
+          "absoluteError": 4.529709940470639e-14,
+          "shapelyNetVolume": 4.243761927232019
+        },
+        {
+          "objectId": "R3",
+          "rawVolume": 1.8533945585945228,
+          "occNetVolume": 0.6543489934317087,
+          "jsNetVolume": 0.6543489934317119,
+          "absoluteError": 3.219646771412954e-15,
+          "shapelyNetVolume": 0.6543489934317137
+        }
+      ],
+      "deductions": [
+        {
+          "fromId": "R1",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.0617151516650008
+        },
+        {
+          "fromId": "R2",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.029711150540204123
+        },
+        {
+          "fromId": "R2",
+          "retainedById": "R1",
+          "shapelyDeductedVolume": 0.2910251306389089
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.000973447364859048
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R1",
+          "shapelyDeductedVolume": 0.25958315792583164
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R2",
+          "shapelyDeductedVolume": 0.9384889598721071
+        }
+      ],
+      "occChecks": 4,
+      "shapelyChecks": 4,
+      "netVolume": 12.753568442655622
+    },
+    {
+      "name": "seeded-rotated-joint-2",
+      "checks": [
+        {
+          "objectId": "R0",
+          "rawVolume": 1.0465275014386064,
+          "occNetVolume": 1.0465275014386064,
+          "jsNetVolume": 1.0465275014386277,
+          "absoluteError": 2.1316282072803006e-14,
+          "shapelyNetVolume": 1.0465275014386277
+        },
+        {
+          "objectId": "R1",
+          "rawVolume": 4.677176571807323,
+          "occNetVolume": 4.255953292748221,
+          "jsNetVolume": 4.255953292748259,
+          "absoluteError": 3.8191672047105385e-14,
+          "shapelyNetVolume": 4.255953292748259
+        },
+        {
+          "objectId": "R2",
+          "rawVolume": 2.1417931912676504,
+          "occNetVolume": 1.4345170873374427,
+          "jsNetVolume": 1.434517087337465,
+          "absoluteError": 2.2426505097428162e-14,
+          "shapelyNetVolume": 1.4345170873374677
+        },
+        {
+          "objectId": "R3",
+          "rawVolume": 3.640151718040579,
+          "occNetVolume": 3.336595721247822,
+          "jsNetVolume": 3.3365957212479542,
+          "absoluteError": 1.3233858453531866e-13,
+          "shapelyNetVolume": 3.336595721247955
+        }
+      ],
+      "deductions": [
+        {
+          "fromId": "R1",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.4212232790591246
+        },
+        {
+          "fromId": "R2",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.16068764369676414
+        },
+        {
+          "fromId": "R2",
+          "retainedById": "R1",
+          "shapelyDeductedVolume": 0.5465884602333502
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R2",
+          "shapelyDeductedVolume": 0.30355599679260603
+        }
+      ],
+      "occChecks": 4,
+      "shapelyChecks": 4,
+      "netVolume": 10.073593602772306
+    },
+    {
+      "name": "seeded-rotated-joint-3",
+      "checks": [
+        {
+          "objectId": "R0",
+          "rawVolume": 5.124640226964803,
+          "occNetVolume": 5.124640226964803,
+          "jsNetVolume": 5.124640226964781,
+          "absoluteError": 2.220446049250313e-14,
+          "shapelyNetVolume": 5.1246402269647815
+        },
+        {
+          "objectId": "R1",
+          "rawVolume": 1.5234653094428348,
+          "occNetVolume": 1.1440482319079264,
+          "jsNetVolume": 1.1440482319079466,
+          "absoluteError": 2.020605904817785e-14,
+          "shapelyNetVolume": 1.1440482319079468
+        },
+        {
+          "objectId": "R2",
+          "rawVolume": 1.737254326468247,
+          "occNetVolume": 1.737254326468246,
+          "jsNetVolume": 1.737254326468252,
+          "absoluteError": 5.995204332975845e-15,
+          "shapelyNetVolume": 1.7372543264682538
+        },
+        {
+          "objectId": "R3",
+          "rawVolume": 3.61117556147203,
+          "occNetVolume": 2.693300936239818,
+          "jsNetVolume": 2.6933009362398845,
+          "absoluteError": 6.661338147750939e-14,
+          "shapelyNetVolume": 2.69330093623989
+        }
+      ],
+      "deductions": [
+        {
+          "fromId": "R1",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.3794170775349104
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.7168299955164228
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R1",
+          "shapelyDeductedVolume": 0.20104462971572534
+        }
+      ],
+      "occChecks": 4,
+      "shapelyChecks": 4,
+      "netVolume": 10.699243721580864
+    },
+    {
+      "name": "seeded-rotated-joint-4",
+      "checks": [
+        {
+          "objectId": "R0",
+          "rawVolume": 5.993236805052741,
+          "occNetVolume": 5.993236805052741,
+          "jsNetVolume": 5.993236805052669,
+          "absoluteError": 7.194245199571014e-14,
+          "shapelyNetVolume": 5.993236805052667
+        },
+        {
+          "objectId": "R1",
+          "rawVolume": 1.3443034044375592,
+          "occNetVolume": 1.0938438267120036,
+          "jsNetVolume": 1.0938438267119641,
+          "absoluteError": 3.952393967665557e-14,
+          "shapelyNetVolume": 1.0938438267119635
+        },
+        {
+          "objectId": "R2",
+          "rawVolume": 3.2917284851113044,
+          "occNetVolume": 1.6198373423142804,
+          "jsNetVolume": 1.6198373423143313,
+          "absoluteError": 5.084821452783217e-14,
+          "shapelyNetVolume": 1.6198373423143293
+        },
+        {
+          "objectId": "R3",
+          "rawVolume": 2.553551658417983,
+          "occNetVolume": 0.697236185810233,
+          "jsNetVolume": 0.6972361858102802,
+          "absoluteError": 4.729550084903167e-14,
+          "shapelyNetVolume": 0.697236185810281
+        }
+      ],
+      "deductions": [
+        {
+          "fromId": "R1",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.2504595777255616
+        },
+        {
+          "fromId": "R2",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 1.6707159286832183
+        },
+        {
+          "fromId": "R2",
+          "retainedById": "R1",
+          "shapelyDeductedVolume": 0.0011752141137493233
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.894476451146444
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R1",
+          "shapelyDeductedVolume": 0.3905420794411325
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R2",
+          "shapelyDeductedVolume": 0.5712969420201622
+        }
+      ],
+      "occChecks": 4,
+      "shapelyChecks": 4,
+      "netVolume": 9.404154159889245
+    },
+    {
+      "name": "seeded-rotated-joint-5",
+      "checks": [
+        {
+          "objectId": "R0",
+          "rawVolume": 5.866534018417341,
+          "occNetVolume": 5.866534018417341,
+          "jsNetVolume": 5.866534018417357,
+          "absoluteError": 1.5987211554602254e-14,
+          "shapelyNetVolume": 5.86653401841736
+        },
+        {
+          "objectId": "R1",
+          "rawVolume": 3.7427479425098635,
+          "occNetVolume": 2.830195537800385,
+          "jsNetVolume": 2.8301955378004204,
+          "absoluteError": 3.552713678800501e-14,
+          "shapelyNetVolume": 2.830195537800424
+        },
+        {
+          "objectId": "R2",
+          "rawVolume": 3.6175327952524383,
+          "occNetVolume": 2.0109090655002855,
+          "jsNetVolume": 2.0109090655002047,
+          "absoluteError": 8.08242361927114e-14,
+          "shapelyNetVolume": 2.010909065500206
+        },
+        {
+          "objectId": "R3",
+          "rawVolume": 5.147368306808915,
+          "occNetVolume": 3.042215282779124,
+          "jsNetVolume": 3.0422152827791047,
+          "absoluteError": 1.9095836023552692e-14,
+          "shapelyNetVolume": 3.042215282779105
+        }
+      ],
+      "deductions": [
+        {
+          "fromId": "R1",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.912552404709448
+        },
+        {
+          "fromId": "R2",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 1.6013965541561914
+        },
+        {
+          "fromId": "R2",
+          "retainedById": "R1",
+          "shapelyDeductedVolume": 0.005227175595977851
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.4921046679233605
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R1",
+          "shapelyDeductedVolume": 0.05656933357662908
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R2",
+          "shapelyDeductedVolume": 1.5564790225297975
+        }
+      ],
+      "occChecks": 4,
+      "shapelyChecks": 4,
+      "netVolume": 13.749853904497087
+    },
+    {
+      "name": "seeded-rotated-joint-6",
+      "checks": [
+        {
+          "objectId": "R0",
+          "rawVolume": 0.967060772887649,
+          "occNetVolume": 0.967060772887649,
+          "jsNetVolume": 0.9670607728876631,
+          "absoluteError": 1.4099832412739488e-14,
+          "shapelyNetVolume": 0.9670607728876639
+        },
+        {
+          "objectId": "R1",
+          "rawVolume": 2.4794486863347354,
+          "occNetVolume": 2.466681294686254,
+          "jsNetVolume": 2.466681294686248,
+          "absoluteError": 5.773159728050814e-15,
+          "shapelyNetVolume": 2.466681294686247
+        },
+        {
+          "objectId": "R2",
+          "rawVolume": 9.97752929908518,
+          "occNetVolume": 9.70305986019771,
+          "jsNetVolume": 9.703059860197714,
+          "absoluteError": 3.552713678800501e-15,
+          "shapelyNetVolume": 9.703059860197696
+        },
+        {
+          "objectId": "R3",
+          "rawVolume": 5.261014138072018,
+          "occNetVolume": 1.1112256270494498,
+          "jsNetVolume": 1.111225627049535,
+          "absoluteError": 8.526512829121202e-14,
+          "shapelyNetVolume": 1.1112256270495406
+        }
+      ],
+      "deductions": [
+        {
+          "fromId": "R1",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.0127673916485187
+        },
+        {
+          "fromId": "R2",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.27446943888749153
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.7307366496725187
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R1",
+          "shapelyDeductedVolume": 0.18990311093641754
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R2",
+          "shapelyDeductedVolume": 3.22914875041361
+        }
+      ],
+      "occChecks": 4,
+      "shapelyChecks": 4,
+      "netVolume": 14.24802755482116
+    },
+    {
+      "name": "seeded-rotated-joint-7",
+      "checks": [
+        {
+          "objectId": "R0",
+          "rawVolume": 1.665263033900075,
+          "occNetVolume": 1.665263033900075,
+          "jsNetVolume": 1.6652630339000478,
+          "absoluteError": 2.708944180085382e-14,
+          "shapelyNetVolume": 1.6652630339000485
+        },
+        {
+          "objectId": "R1",
+          "rawVolume": 4.295181497672219,
+          "occNetVolume": 4.2773674159775865,
+          "jsNetVolume": 4.277367415977612,
+          "absoluteError": 2.5757174171303632e-14,
+          "shapelyNetVolume": 4.277367415977613
+        },
+        {
+          "objectId": "R2",
+          "rawVolume": 1.8691993409009073,
+          "occNetVolume": 1.6401418699460761,
+          "jsNetVolume": 1.6401418699460555,
+          "absoluteError": 2.0650148258027912e-14,
+          "shapelyNetVolume": 1.640141869946053
+        },
+        {
+          "objectId": "R3",
+          "rawVolume": 2.767480131619778,
+          "occNetVolume": 1.178482340387556,
+          "jsNetVolume": 1.178482340387607,
+          "absoluteError": 5.10702591327572e-14,
+          "shapelyNetVolume": 1.1784823403876072
+        }
+      ],
+      "deductions": [
+        {
+          "fromId": "R1",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.01781408169463905
+        },
+        {
+          "fromId": "R2",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.05607115001754037
+        },
+        {
+          "fromId": "R2",
+          "retainedById": "R1",
+          "shapelyDeductedVolume": 0.17298632093736277
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R0",
+          "shapelyDeductedVolume": 0.222806108156131
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R1",
+          "shapelyDeductedVolume": 0.8348140076856994
+        },
+        {
+          "fromId": "R3",
+          "retainedById": "R2",
+          "shapelyDeductedVolume": 0.5313776753903787
+        }
+      ],
+      "occChecks": 4,
+      "shapelyChecks": 4,
+      "netVolume": 8.761254660211323
+    }
+  ],
+  "objectChecks": 51,
+  "occChecks": 51,
+  "shapelyChecks": 45,
+  "maxAbsoluteError": 1.2079226507921703e-12,
+  "format": "tensorarchitect-bim-measurement-validation",
+  "schemaVersion": 1,
+  "executedAt": "2026-12-06T15:10:01.105Z",
+  "javascriptRuntime": "v24.22.3",
+  "pricing": {
+    "rawVolume": 24,
+    "measuredVolume": 16,
+    "explicitUnitRate": 100,
+    "explicitFactor": 1.1,
+    "currency": "CNY",
+    "calculatedCost": 1760.0000000000002
+  },
+  "scope": {
+    "originalQuantityTakeoffUnchanged": true,
+    "projectSpecificRule": true,
+    "statutoryMeasurementRules": false,
+    "curvedAnalyticDeduction": false,
+    "externalReferenceDeduction": false,
+    "materialLayerDeduction": false
+  },
+  "sourceHashes": {
+    "dist/core/bim-measurement.js": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5",
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/core/bim-model.js": "112508db5cd2335061a78f27352130a93baf08c47928d7601473040653237607",
+    "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+    "dist/core/bim-schema.js": "2f31ccc88a23d528321e63506b9af2e1c46ec0f0952d6fa0c563eafc53d5ada8",
+    "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+    "tests/bim-measurement.test.mjs": "0b31c2debf01b60255e2bb74091cecee1c75384b752e50f68a10af289e85dce8",
+    "tests/helpers/bim-measurement-fixtures.mjs": "26ea9f0c0b0e1d50fa46e064d150662ed57d375ce77b2713503b31dc58ecb917",
+    "scripts/validate-bim-measurement.py": "680bc9293ea49194d87278ab77be6fc113d567cd3a7078c05b30e3a4133fa7c9",
+    "scripts/validate-bim-measurement.mjs": "30b0a7c89debafcf0f75c9e65bcd3c97c94a5ee3faf7a29c23f1905339444cbb"
+  }
+}

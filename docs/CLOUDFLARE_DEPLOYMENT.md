@@ -27,7 +27,7 @@ npm run verify:cloudflare
 | `asset-manifest.json` | 可直接发送到静态资源上传会话 API 的 `{manifest}` 正文 |
 | `deployment-manifest.json` | Worker 与文件的 SHA256、MIME、大小、必要部署配置 |
 
-`verify:cloudflare` 加载实际 `index.js`，使用本地生成的 RSA 密钥和签名 JWT 检查 14 个场景。它验证身份门禁、实际静态内容哈希、D1 状态路由、两个模型状态路由和服务端源文件不可读取；使用本地 D1/AI 夹具，不连接生产、不生成模型结果、不写入真实项目。
+`verify:cloudflare` 加载实际 `index.js`，使用本地生成的 RSA 密钥和签名 JWT 检查 21 个场景。它验证 BIM/CDE 身份门禁、实际静态与 IFC WASM 内容哈希、D1 和三个模型状态路由、服务端源文件不可读取及 Queue 导出；使用本地 D1/AI 夹具，不连接生产、不生成模型结果、不写入真实项目。真实 D1、Queue 与 AI 的隔离执行记录见 [BIM_CLOUDFLARE_LIVE.md](BIM_CLOUDFLARE_LIVE.md)。
 
 ## 绑定与身份门禁
 
@@ -36,11 +36,15 @@ npm run verify:cloudflare
 | `ASSETS` | 静态资源绑定 | 本次发布完整静态集合 |
 | `DB` | D1 | 专用建筑项目数据库 |
 | `AI` | Workers AI | 当前账户的模型调用能力 |
+| `BIM_JOBS` | Queue | `tensorarchitect-bim-jobs`；Worker 同时提供实际队列消费入口 |
+| `BIM_BUCKET` | 可选 R2 | 私有模型对象后端；未配置时使用具备独立限额与 SHA 校验的 D1 分块后端 |
 | `ACCESS_TEAM_DOMAIN` | 字符串 | `https://<team>.cloudflareaccess.com` |
 | `ACCESS_AUD` | 字符串 | 此 Access 应用的 64 位十六进制 audience |
 | `ACCESS_ALLOWED_EMAIL` | 字符串 | 仅允许的项目所有者邮箱，填写部署配置，不写入仓库 |
 | `DESIGN_PROVIDER` | 字符串 | `cloudflare` |
 | `DESIGN_MODEL` | 字符串 | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` |
+| `DESIGN_SOURCE_REVISION` | 字符串 | 本次发布构建记录的源码修订 |
+| `DESIGN_KERNEL_SHA256` | 字符串 | 本次实际上传编译 Worker 的 SHA-256 |
 | `ACCESS_OWNER_ID` | 可选字符串 | 仅迁移已有所有者数据时使用的固定身份映射 |
 
 直接部署在 Worker 内调用现有设计与建筑服务，复用请求校验和模型响应处理。它不需要复制原 Sites 的 `DESIGN_GATEWAY_TOKEN`；原网关和旧 Sites 可继续作为回滚入口。
@@ -75,6 +79,12 @@ npm run verify:cloudflare
 ## D1 初始化与迁移
 
 为独立部署创建专用 D1，并将它绑定为 `DB`。新建空库执行 `drizzle/0000_building_projects.sql`，随后检查 `building_projects` 和 `building_project_revisions` 两张表及其索引。请求处理器不会自动创建或修改表结构。
+
+v0.10 的团队项目额外依次执行 `drizzle/0001_bim_cde.sql` 与 `drizzle/0002_bim_d1_blobs.sql`。两者只新增 CDE 元数据、不可变历史及私有分块存储表、索引和触发器；执行前检查实际 schema，已经应用的迁移不能重复执行。记录迁移文件哈希和原有项目表状态，执行后核对全部 27 个 CDE schema 对象。
+
+当前未启用 R2 的部署使用 D1 分块存储，单份快照最多 4 MiB，并有工作空间/全局及每日配额。界面显示实际后端和大小限制。以后绑定 R2 时仍能读取旧 D1 快照；R2 故障不会悄悄把新写入切到 D1。详见 [BIM_CDE_D1_STORAGE.md](BIM_CDE_D1_STORAGE.md)。
+
+创建独立 Queue 并绑定为 `BIM_JOBS`。发布含 `queue()` 的 Worker 后，再配置该 Worker 的 push consumer；推荐本版从每批 1 条、并发 1、最多重试 3 次开始。消费者按保存版本与内容哈希执行实际检查，不以入队成功代替执行完成。
 
 迁移旧站前先读取旧库实际状态。若存在项目，应先导出并核对项目、版本历史和所有者映射；完整复制并验证后再切换入口。默认直接部署的所有者标识由可信团队地址与已验证邮箱稳定派生。确需沿用旧库标识时，仅通过部署控制的 `ACCESS_OWNER_ID` 映射到已核实的原所有者，不能从请求参数或自定义 JWT 字段接受该映射。
 

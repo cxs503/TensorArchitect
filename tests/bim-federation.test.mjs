@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {IfcAPI} from 'web-ifc';
+import {importIFCReference} from '../dist/core/bim-federation-import.js';
+import {normalizeBimFederation,normalizeIfcReferenceModel} from '../dist/core/bim-federation-schema.js';
+import {applyFederationCommands,federationObjects,referenceBoxCandidate,referenceToBimElement,federationObjectId} from '../dist/core/bim-federation.js';
+import {createBimDemoProject,applyBimCommands,listBimObjects} from '../dist/core/bim-model.js';
+import {exportBIMBCF,importBIMBCF,readBCFArchive,createBimDelivery} from '../dist/core/bim-exchange.js';
+import {serializeBuildingProject,parseBuildingProject} from '../dist/core/building-io.js';
+const root=new URL('./fixtures/ifc-external/',import.meta.url),reference=JSON.parse(fs.readFileSync(new URL('reference.json',root))),api=new IfcAPI();await api.Init();
+const models=[];for(const f of reference.fixtures)models.push(await importIFCReference(fs.readFileSync(new URL(f.filename,root)),{api,sourceName:f.filename,now:()=> '2026-12-06T00:00:00.000Z'}));
+api.Dispose?.();
+const minus=(a,b)=>a.map((v,i)=>v-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
+export function meshMetrics(mesh){const vertices=[];for(let i=0;i<mesh.positions.length;i+=3)vertices.push(mesh.positions.slice(i,i+3));const min=[0,1,2].map(i=>Math.min(...vertices.map(v=>v[i]))),max=[0,1,2].map(i=>Math.max(...vertices.map(v=>v[i])));let area=0,volume=0;for(let i=0;i<mesh.indices.length;i+=3){const [a,b,c]=mesh.indices.slice(i,i+3).map(j=>vertices[j]);area+=Math.hypot(...cross(minus(b,a),minus(c,a)))/2;volume+=dot(minus(a,min),cross(minus(b,min),minus(c,min)))/6;}return {bounds:{min,max},volume:Math.abs(volume),surfaceArea:area};}
+
+test('external IFC: three independently generated schemas/units/rotations match OCC geometry and source GUIDs',()=>{
+  for(let i=0;i<models.length;i++){const m=models[i],expected=reference.fixtures[i];assert.equal(m.sourceSHA256,expected.sourceSHA256);assert.equal(m.elements.length,expected.products.length);assert.equal(m.units.lengthName,expected.lengthUnit);
+    for(const product of expected.products){const e=m.elements.find(e=>e.guid===product.guid);assert.ok(e,product.name+' source GUID');assert.equal(e.ifcClass,product.ifcClass);assert.equal(!!e.mesh,product.hasRepresentation);
+      if(e.mesh){const q=meshMetrics(e.mesh),curved=e.ifcClass==='IFCPIPESEGMENT',tol=curved?.0015:1e-5;for(const side of ['min','max'])for(let axis=0;axis<3;axis++)assert.ok(Math.abs(q.bounds[side][axis]-product.bounds[side][axis])<tol,product.name+' '+side+'/'+axis);assert.ok(Math.abs(q.volume-product.volume)/product.volume<(curved?.01:1e-5),product.name+' volume');assert.ok(Math.abs(q.surfaceArea-product.surfaceArea)/product.surfaceArea<(curved?.01:1e-5),product.name+' area');}
+    }
+  }
+});
+test('external IFC retains properties, types, materials, spatial ancestry, missing-geometry objects',()=>{
+  const m=models[0],column=m.elements.find(e=>e.ifcClass==='IFCCOLUMN'),voidObject=m.elements.find(e=>e.ifcClass==='IFCOPENINGELEMENT');assert.equal(column.type.name,'C-400x500');assert.equal(column.type.properties[0].value,30);assert.equal(column.materials[0].name,'Concrete C30 independent');assert.equal(column.properties.find(p=>p.name==='LoadBearing').value,true);assert.equal(column.levelName,'Source level 01');assert.equal(voidObject.levelName,column.levelName);assert.equal(m.elements.find(e=>e.name==='Metadata-only equipment').geometryStatus,'no-representation');assert.ok(m.diagnostics.some(d=>d.code==='NO_REPRESENTATION'));
+});
+test('federation placement, persistence, revision checks and quota/schema failures are explicit and atomic',()=>{
+  const p=createBimDemoProject(),withModel=applyFederationCommands(p,[{op:'add',model:models[1]}]);assert.equal(p.bim.federation,undefined);assert.deepEqual(parseBuildingProject(serializeBuildingProject(withModel)).bim.federation,withModel.bim.federation);
+  const before=federationObjects(withModel),moved=applyFederationCommands(withModel,[{op:'transform',id:models[1].id,transform:{translation:[10,20,30],rotationZ:90}}]),after=federationObjects(moved);
+  const a=before[0].faces[0].points[0],b=after[0].faces[0].points[0];assert.ok(Math.abs(b[0]-(-a[1]+10))<1e-8);assert.ok(Math.abs(b[1]-(a[0]+20))<1e-8);assert.ok(Math.abs(b[2]-(a[2]+30))<1e-8);
+  assert.throws(()=>applyFederationCommands(moved,[{op:'remove',id:models[1].id}],{expectedRevision:p.revision}),/过期/);
+  assert.throws(()=>normalizeBimFederation({schemaVersion:1,models:[models[0],models[0]]}),/重复/);
+  const bad=structuredClone(models[0]);bad.elements.find(e=>e.mesh).mesh.indices[0]=1e9;assert.throws(()=>normalizeIfcReferenceModel(bad),/索引/);
+  assert.throws(()=>normalizeBimFederation({schemaVersion:1,models:[],extra:1}),/未知/);
+});
+test('controlled primitive conversion verifies shape, preserves source identity and rejects curved/holey/rotated candidates',()=>{
+  let p=applyFederationCommands(createBimDemoProject(),[{op:'add',model:models[1]}]);const m=models[1],e=m.elements.find(e=>e.ifcClass==='IFCCOLUMN');assert.ok(referenceBoxCandidate(m,e).supported);
+  const element=referenceToBimElement(p,m.id,e.expressId,{levelId:p.levels[0].id}),before=federationObjects(p).find(o=>o.expressId===e.expressId);p=applyBimCommands(p,[{op:'add',collection:'elements',value:element}]);const after=listBimObjects(p).find(o=>o.id===element.id);for(const side of ['min','max'])for(let a=0;a<3;a++)assert.ok(Math.abs(before.bounds[side][a]-after.bounds[side][a])<1e-7);assert.equal(element.properties.find(v=>v.name==='GUID').value,e.guid);
+  assert.equal(referenceBoxCandidate(models[0],models[0].elements.find(e=>e.ifcClass==='IFCCOLUMN')).supported,false);assert.equal(referenceBoxCandidate(m,m.elements.find(e=>e.ifcClass==='IFCWALL')).supported,false);assert.equal(referenceBoxCandidate(m,m.elements.find(e=>e.ifcClass==='IFCPIPESEGMENT')).supported,false);
+});
+test('BCF preserves external source GUIDs/file identity and protected issue refs',async()=>{
+  let p=applyFederationCommands(createBimDemoProject(),[{op:'add',model:models[1]}]);const m=models[1],e=m.elements.find(e=>e.ifcClass==='IFCCOLUMN'),objectId=federationObjectId(m.id,e.expressId),issue={id:'ISSUE-EXTERNAL',title:'External/native coordination',status:'open',priority:'high',discipline:'coordination',assignedTo:'',description:'Independent source alignment review',elementIds:[objectId,p.bim.elements[0].id],createdAt:'2026-12-06T00:00:00.000Z',modifiedAt:'2026-12-06T00:00:00.000Z',comments:[],viewpoint:null};p=applyBimCommands(p,[{op:'add',collection:'issues',value:issue}]);
+  assert.throws(()=>applyFederationCommands(p,[{op:'remove',id:m.id}]),/不存在的构件/);
+  const archive=exportBIMBCF(p),files=await readBCFArchive(archive),xml=[...files.values()].map(b=>new TextDecoder().decode(b)).join('\n');assert.ok(xml.includes(e.guid));assert.ok(xml.includes(m.sourceName));const imported=await importBIMBCF(archive,p);assert.deepEqual(imported.issues[0].elementIds,issue.elementIds);assert.equal(imported.diagnostics.length,0);
+});
+test('BCF duplicate source GUIDs resolve with explicit namespaced authoring IDs',async()=>{
+  const m=models[1],copy={...structuredClone(m),id:'SECOND-SOURCE'},e=m.elements.find(e=>e.ifcClass==='IFCCOLUMN');let p=applyFederationCommands(createBimDemoProject(),[{op:'add',model:m},{op:'add',model:copy}]);const ids=[federationObjectId(m.id,e.expressId),federationObjectId(copy.id,e.expressId)];p=applyBimCommands(p,[{op:'add',collection:'issues',value:{id:'DUPLICATE-GUID',title:'Repeated source placement',status:'open',priority:'normal',discipline:'coordination',assignedTo:'',description:'',elementIds:ids,createdAt:'2026-12-06T00:00:00Z',modifiedAt:'2026-12-06T00:00:00Z',comments:[],viewpoint:null}}]);assert.deepEqual((await importBIMBCF(exportBIMBCF(p),p)).issues[0].elementIds,ids);
+});
+test('delivery states the scope of external references without implying merged native IFC',async()=>{
+  const p=applyFederationCommands(createBimDemoProject(),[{op:'add',model:models[1]}]),files=await readBCFArchive(await createBimDelivery(p)),index=JSON.parse(new TextDecoder().decode(files.get('references/index.json')));assert.equal(index.nativeIfcContainsReferences,false);assert.equal(index.originalSourceFilesIncluded,false);assert.equal(index.models[0].sourceSHA256,models[1].sourceSHA256);
+});

@@ -1,0 +1,48 @@
+{
+  "format": "tensorarchitect-ifc-browser-validation",
+  "schemaVersion": 1,
+  "status": "passed",
+  "executedAt": "2026-12-06T14:27:33.863Z",
+  "browser": "158.0.8127.0",
+  "worker": "actual module Worker with vendored single-thread WASM",
+  "checks": [
+    {
+      "file": "ifc4-millimetre-rotated.ifc",
+      "sourceSHA256": "5255146cb669a2d98ed377e58969bcfb64b9187b422dc060a4e7e2e5d2a7e354",
+      "schema": "IFC4",
+      "products": 10,
+      "geometric": 6,
+      "triangles": 324,
+      "progressEvents": 2,
+      "status": "passed"
+    },
+    {
+      "file": "ifc4-metre-axis.ifc",
+      "sourceSHA256": "88d61454e26e624e5ffd32339e866efa9148c93b31df4ce747fc49d9c35bc78c",
+      "schema": "IFC4",
+      "products": 10,
+      "geometric": 6,
+      "triangles": 324,
+      "progressEvents": 2,
+      "status": "passed"
+    },
+    {
+      "file": "ifc4x3-metre-offset.ifc",
+      "sourceSHA256": "866bdcf6a49888e8c464c7f63e2cb6303fde278e6ce4871932da9c17593289f5",
+      "schema": "IFC4X3_ADD2",
+      "products": 10,
+      "geometric": 6,
+      "triangles": 324,
+      "progressEvents": 2,
+      "status": "passed"
+    }
+  ],
+  "uncaughtErrors": [],
+  "sourceHashes": {
+    "dist/ifc-import-worker.js": "bec9f1f681219820d5ed330d1352fa65dd41984b77f4929eb56a04fb1e967b57",
+    "dist/core/bim-federation-import.js": "b5e270888d254a0d6e55e92d6db3992600c4f8a6a5ce9a635da029e360d18cdf",
+    "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+    "dist/vendor/web-ifc/web-ifc-api.js": "1de7dbdc6d21addb5ed617ecc0c932830fba8713b290505dd84c0d0836cdb494",
+    "dist/vendor/web-ifc/web-ifc.wasm": "401f95450d584a8ccacfa7f59572c520e92c87cac3c5842479a7af2a9ecb7569"
+  }
+}

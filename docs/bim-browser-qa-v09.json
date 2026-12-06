@@ -1,0 +1,178 @@
+{
+  "version": "0.9.0",
+  "status": "passed",
+  "startedAt": "2026-12-06T13:34:51.903Z",
+  "finishedAt": "2026-12-06T13:35:19.115Z",
+  "browser": "158.0.8127.0",
+  "viewports": [
+    {
+      "width": 1512,
+      "height": 1000
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "checks": [
+    {
+      "name": "desktop initial model and persisted demo",
+      "status": "passed",
+      "objects": 130
+    },
+    {
+      "name": "native column CRUD, form draft survives filter, and material assignment",
+      "status": "passed"
+    },
+    {
+      "name": "invalid dimensions fail atomically and retain input",
+      "status": "passed"
+    },
+    {
+      "name": "typed instance information persists",
+      "status": "passed"
+    },
+    {
+      "name": "shared material pricing and document undo redo",
+      "status": "passed"
+    },
+    {
+      "name": "analytical quantity and input-rate amount appear in schedule",
+      "status": "passed",
+      "netVolume": 0.432,
+      "cost": 335.664
+    },
+    {
+      "name": "material, type properties and system editors feed the same model",
+      "status": "passed"
+    },
+    {
+      "name": "3D, upper-floor plan, real cut, discipline and category filters",
+      "status": "passed"
+    },
+    {
+      "name": "actual beam duct clash becomes a persistent resolved issue with owner and comment",
+      "status": "passed"
+    },
+    {
+      "name": "named version difference, delete, and keyboard undo preserve complete BIM",
+      "status": "passed"
+    },
+    {
+      "name": "JSON IFC BCF ZIP CSV SVG and DXF are real downloadable files",
+      "status": "passed",
+      "bytes": {
+        "json": 187771,
+        "ifc": 772666,
+        "bcf": 2990,
+        "archive": 4355920,
+        "svg": 162337,
+        "dxf": 302994
+      }
+    },
+    {
+      "name": "BCF merge and IFC native roundtrip then JSON restore preserve model and issues",
+      "status": "passed"
+    },
+    {
+      "name": "full reload reads persisted BIM information",
+      "status": "passed"
+    },
+    {
+      "name": "legacy building workbench links to the same complete BIM document",
+      "status": "passed"
+    },
+    {
+      "name": "390px mobile views, authoring, save, and contained schedule scrolling",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "sourceHashes": {
+    "dist/app.js": "0f1dc3efcfb594f56f0747d43c31d100d02f86b8f4c6e8d7655131dcb7e0cfd3",
+    "dist/atlas-ui.js": "ab6e397e5bdc5dc37083d8b64ca2b16d1d78a4c968f6b5e98b5384f4beae8a55",
+    "dist/atlas-viewer.js": "54f76dbbce0fa5c0a531b0721196e5fa91e63e19d779fd112f5a2a9a6843d07d",
+    "dist/atlas.css": "0d96082ee3c47ce959fccf6008ff08e0ce123bb7ecbb01f2871fbb764af8f105",
+    "dist/atlas.html": "75ea2c47ff10b44e35877a8b2f115a0764a7f0b13d19dca4dc79daa9e617e30d",
+    "dist/bim-ui.js": "59fda060c6b414c837322564b51ec10aa91763c3ee43ed09fb249c1c7d82c7a3",
+    "dist/bim-viewer.js": "07982dd6363824e9366fc273724fc846085a1731298d3190c33b3f6a4e30b22b",
+    "dist/bim.css": "90d189deea3ccc18d30687b99d774591e6652590a80c9a41e466d7a45ee48fab",
+    "dist/bim.html": "60eca79025b01bf58a2e99048e019263c928866fc08048b84a2c4e63cee984b6",
+    "dist/building-ui.js": "29ffcea70e7b70bc55699fe8c26488e23cbb34fd10702e6517790bf5f6f44a89",
+    "dist/building-viewer.js": "41b1f7517e973172c994221a66dc3e70f3c1d34d7450c55c012fa63ed682b3d9",
+    "dist/building.css": "9ee298dcb239d343f9b75a04daa6c7c1dc58e31cb86c96bdd61ce0421a0221a1",
+    "dist/building.html": "a53f3979f24dfbcbea95df2fc300927e6de08e1e7b9bbbaf03b1f5ecfc6cad86",
+    "dist/core/architecture-cases.js": "3274eab659073ec7517b9c381ed48a2a02e8bedc50a153e3cb41a171a8b6b639",
+    "dist/core/architecture-massing.js": "f7b2888fc81a1bc4ef7de940a321ece6f2c17ca150121b6099d8187b0f5c9271",
+    "dist/core/bim-drawings.js": "0e52ea8d31c15d460dca636b269d51af656e7c4ea9be1800362798e899d819de",
+    "dist/core/bim-exchange.js": "43fb539d824e7b6f5e2d1987ae3ffc5a175cbe51171a6ffaae86f4925bd68aea",
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/core/bim-model.js": "126d2742be21b8077ea528eb41e76eed639d2cb25a1636f862d2d9a21008a633",
+    "dist/core/bim-schema.js": "54365667346c1bc2d3f7a8cb2635ba2641c63f1955c406088255ef0e3729b56b",
+    "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+    "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+    "dist/core/building-editing.js": "5279a58bb3b9030d23240fbfa380a2f8cab3576579ab8ea2219aedca5e83e5b3",
+    "dist/core/building-facade.js": "4d5b74b4d9e71b016bc2267e76b04c60446dc901702efb07d9236d38bdaa80b0",
+    "dist/core/building-io.js": "7dbafbc0cc1d8c92ecda534980012969acec9ae7cac652d0d12df32cb4ffc1d4",
+    "dist/core/building-launch.js": "202ee1bab57ebc91897e2ebef9cafa384e8cf51b7f4049bd5ce33458f93031da",
+    "dist/core/building-library.js": "d8465baa69f0293a6f8396d102e90d2c1385c2a0e3fc407d7679d337bc7e1084",
+    "dist/core/building-project.js": "c502f432a866f5d274644d3e414da9e2686d3808fa76b426e20c85cfb5a85fe2",
+    "dist/core/building-quality.js": "ee94fe2b801eb8cf37f7ec1821ad9015e8960d0958afe4c2a6e00d99987926ba",
+    "dist/core/building-session.js": "dd450de451e70105112a2c1d7927dd3f2246d2377474c34511be548a9f20738f",
+    "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/core/building-stairs.js": "bfcf2efccf96e10832f419ed3850ec90e9d2f9177b4990878aa2822842616a52",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+    "dist/core/building-workflow.js": "4363f0eb6c8c9ed36b540e4fa85c44144b12393c7101507d32b113f1b614bf3b",
+    "dist/core/design-agent.js": "0d3f164fb3f83accfcc6a5efd96b36c092cbb065a71841aee859d3a964c909b1",
+    "dist/core/facade-io.js": "54a671585b08099602177077a133bb7652d002fc942960679f3cb2ac22417943",
+    "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
+    "dist/core/facade-search.js": "7d8970ea8ffbc639d2c7283b81c64aa95ae6671c5aad3819438bd1e5f494c6e3",
+    "dist/core/facade-solver.js": "f3893ed850160387d683f06b03d1ae3c497f63cffcf1e7b7f45003a0bd911320",
+    "dist/core/geometry.js": "29be6d83ebdbccb2d8b3f512c5c6c946a9df25bfd937d514969034e39b90e29b",
+    "dist/core/optimizer.js": "1a97da5830ff20db413239a0c9732268664e7ed60bafc6059558cdac495032b5",
+    "dist/core/physics.js": "9409e8b053a6c990749104fedefbcde02d576ff3e90796a6e35d07dfffb9a603",
+    "dist/core/project.js": "b9b895f8502735254c290743ebc9c912ee25e288c2673148f67f37bd3817d137",
+    "dist/core/session.js": "45efa2483c3aed87493cd3134a83ae626a58892d8ae65fb2beb7fcc9b79e21b2",
+    "dist/design-ui.js": "38c386c80d7f434538a91c94282ee99906a274a2054791f259d93fb1a90da0b6",
+    "dist/design-worker.js": "bb2152faa9c66eb2601e8c26272317837e7d21ef6306c67a52af94b408bf60ac",
+    "dist/design.css": "3d894bcb2baeff1789fd955ec44b60065de49943722a1e329d6af9996d591b61",
+    "dist/facade-viewer.js": "bc14c0b813250a0a1506705a50a7b4eb75414c16093f60f5889f57a41fa6cb35",
+    "dist/facade-worker.js": "ad35986f0493d54b549f57d841e45a73c8df3ccb36dd73779aee21b3087cb6d4",
+    "dist/facade.html": "834e3a43d221611ef061045b8d4ff1ca75efb58496e65d3fc6cf76ba095634af",
+    "dist/index.html": "75ea2c47ff10b44e35877a8b2f115a0764a7f0b13d19dca4dc79daa9e617e30d",
+    "dist/legacy.html": "a0a90ed99d4aa735207c685005051a50fe270dd7010a4ed8df26fbe85115390d",
+    "dist/studio.css": "22f31893ad8cbe6b474aa36e40f97554525a9f14161d7830f56b7caec48fa3bf",
+    "dist/studio.js": "f21149e4715c7a3ed08de6e0b791a8c630d22302dd0cabbb2f0933c264ca6274",
+    "dist/styles.css": "077ce47c35b3fc52d1c684e1620bb7feed5a73b417dbad38f100e1e5fad2f074",
+    "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca",
+    "dist/viewer.js": "24eb14f1ef85763fe6709c97ae3188aeaa0f188a63be609410a601868424fe49",
+    "dist/worker.js": "2d2bc9906b49fb75ca3ab2d94aebc70cd0dc26743d5454cb97cede0375082767",
+    "dist/world-viewer-software.js": "2e355294d589cdb623f8b79555f7a20a4e6ecb66b0e1b6abc1d11983d80f78cc",
+    "dist/world-viewer.js": "6d545b60b5fe622739d8a8abf25c3845217578de33be98d09e951bbf88f60a22",
+    "dist/world.css": "9cfcefd766893d0ff6fffc9a6142aafc20c4daedfc57587a2990720247bf646d",
+    "dist/world.html": "13faf510a5841faa01ad77b1769b8a0f0fb2b6df5c528a44b502493c44c51ea9",
+    "dist/world.js": "0900151d79e09e10c2b0abdbe9638df1f71704f75cb255eacc78e9b7fdad7be2",
+    "server/building-service.js": "c5d8f178b3cad675de992eaad6f5e29f27e813e9104085eeefd6a9c5897dbb1f",
+    "server/design-prompts.js": "5fdf3c996208debee4307fdacb2ccc55b39c0ffbe5c1ae3d350f2b0fcf72a0a0",
+    "server/design-service.js": "0788853a44d1bdd2731fc410714bdbbad1fc93af2c95f26b9c4c55a014f03ae0",
+    "server/gateway-worker.js": "d57c03c9ffe3501e3030f23738291032326563026075fbbb8c2be32a00b776d4",
+    "server/model-client.js": "21c56e058cfe1ef850dfa10a4bf3414a9a5a83fb9b07d262042c61c23a5a7676",
+    "server/project-service.js": "4cf7cae2467abd047e73135217f08a86dea7b9dc4bc97dd7f30e8e94dbda5eae",
+    "server/site-worker.js": "f961546a7cb39fadf3f4a34c811ed5f6529fa554b0487eed4c1137ec52e6557b"
+  },
+  "sourceContentSHA256": "6383d24b437f174c1f79de754a7ff82f89a7c9af5355ce05ba751f68c571cc6e",
+  "sourceChangedDuringRun": false,
+  "observedFinalSourceContentSHA256": "6383d24b437f174c1f79de754a7ff82f89a7c9af5355ce05ba751f68c571cc6e",
+  "screenshots": [
+    "desktop-plan.png",
+    "desktop-section.png",
+    "desktop-coordination.png",
+    "desktop-final.png",
+    "mobile-model.png",
+    "mobile-quantities.png"
+  ],
+  "limitations": [
+    "Local browser QA, not a deployed production session.",
+    "Native IFC roundtrip and BCF application flow; independent format validation runs separately."
+  ]
+}

@@ -1,0 +1,407 @@
+{
+  "format": "tensorarchitect-external-ifc-validation",
+  "schemaVersion": 1,
+  "status": "passed",
+  "executedAt": "2026-12-06T14:26:58.856Z",
+  "parser": "web-ifc 0.0.81 node WASM",
+  "reference": "IfcOpenShell OpenCascade world-coordinate geometry",
+  "referenceGenerator": "IfcOpenShell API; no TensorArchitect IFC writer",
+  "referenceVersion": "0.9.0.post1",
+  "sourceSoftwareDiversity": "one independent authoring library; Revit/ArchiCAD application acceptance not executed",
+  "models": [
+    {
+      "sourceName": "ifc4-millimetre-rotated.ifc",
+      "sha256": "5255146cb669a2d98ed377e58969bcfb64b9187b422dc060a4e7e2e5d2a7e354",
+      "schema": "IFC4",
+      "units": {
+        "lengthName": "MILLIMETRE",
+        "lengthScaleToMetres": 0.001,
+        "propertyValues": "source-unit values; geometry converted to metres"
+      },
+      "elements": 10,
+      "meshed": 6,
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "NO_REPRESENTATION",
+          "message": "对象未提供 IFC 几何表示；已保留资料，视图不会补造实体。",
+          "expressId": 170
+        },
+        {
+          "severity": "info",
+          "code": "GEOMETRY_FRAME",
+          "message": "网格以米和 Z 向上保存，已应用所有 IFC 放置矩阵；源属性和材料层厚度保留原始单位。",
+          "expressId": null
+        }
+      ]
+    },
+    {
+      "sourceName": "ifc4-metre-axis.ifc",
+      "sha256": "88d61454e26e624e5ffd32339e866efa9148c93b31df4ce747fc49d9c35bc78c",
+      "schema": "IFC4",
+      "units": {
+        "lengthName": "METRE",
+        "lengthScaleToMetres": 1,
+        "propertyValues": "source-unit values; geometry converted to metres"
+      },
+      "elements": 10,
+      "meshed": 6,
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "NO_REPRESENTATION",
+          "message": "对象未提供 IFC 几何表示；已保留资料，视图不会补造实体。",
+          "expressId": 170
+        },
+        {
+          "severity": "info",
+          "code": "GEOMETRY_FRAME",
+          "message": "网格以米和 Z 向上保存，已应用所有 IFC 放置矩阵；源属性和材料层厚度保留原始单位。",
+          "expressId": null
+        }
+      ]
+    },
+    {
+      "sourceName": "ifc4x3-metre-offset.ifc",
+      "sha256": "866bdcf6a49888e8c464c7f63e2cb6303fde278e6ce4871932da9c17593289f5",
+      "schema": "IFC4X3_ADD2",
+      "units": {
+        "lengthName": "METRE",
+        "lengthScaleToMetres": 1,
+        "propertyValues": "source-unit values; geometry converted to metres"
+      },
+      "elements": 10,
+      "meshed": 6,
+      "diagnostics": [
+        {
+          "severity": "info",
+          "code": "NO_REPRESENTATION",
+          "message": "对象未提供 IFC 几何表示；已保留资料，视图不会补造实体。",
+          "expressId": 170
+        },
+        {
+          "severity": "info",
+          "code": "GEOMETRY_FRAME",
+          "message": "网格以米和 Z 向上保存，已应用所有 IFC 放置矩阵；源属性和材料层厚度保留原始单位。",
+          "expressId": null
+        }
+      ]
+    }
+  ],
+  "geometryChecks": [
+    {
+      "source": "ifc4-millimetre-rotated.ifc",
+      "objectId": 126,
+      "guid": "0X$OpumFDKygaEdNckWtmP",
+      "ifcClass": "IFCBEAM",
+      "boundsErrorMetres": 5.684341886080802e-14,
+      "volumeRelativeError": 3.105717163959125e-10,
+      "areaRelativeError": 0,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 12,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4-millimetre-rotated.ifc",
+      "objectId": 72,
+      "guid": "35DGiuWz9MngyufclhMvXm",
+      "ifcClass": "IFCCOLUMN",
+      "boundsErrorMetres": 5.684341886080802e-14,
+      "volumeRelativeError": 2.3259394415915252e-10,
+      "areaRelativeError": 5.69659262290435e-14,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 12,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4-millimetre-rotated.ifc",
+      "objectId": 101,
+      "guid": "0gOdFITovU$hYqU_MMeZfc",
+      "ifcClass": "IFCSLAB",
+      "boundsErrorMetres": 5.684341886080802e-14,
+      "volumeRelativeError": 7.845576040684445e-15,
+      "areaRelativeError": 8.140198332008919e-15,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 12,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4-millimetre-rotated.ifc",
+      "objectId": 23,
+      "guid": "10LXl6pkzKAOH$qYRdo9a7",
+      "ifcClass": "IFCWALL",
+      "boundsErrorMetres": 1.7053025658242404e-13,
+      "volumeRelativeError": 1.5303997385601756e-14,
+      "areaRelativeError": 1.661753172342191e-14,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 28,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4-millimetre-rotated.ifc",
+      "objectId": 151,
+      "guid": "34GUitvlbQnB4wNg3DQAy_",
+      "ifcClass": "IFCPIPESEGMENT",
+      "boundsErrorMetres": 0.00022490223886961758,
+      "volumeRelativeError": 0.004136829080576156,
+      "areaRelativeError": 0.00037490958723986983,
+      "gate": {
+        "boundsMetres": 0.0015,
+        "volumeRelative": 0.01,
+        "areaRelative": 0.01
+      },
+      "triangles": 248,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4-millimetre-rotated.ifc",
+      "objectId": 49,
+      "guid": "3B_BDDDwbO8AiNveIOFNdE",
+      "ifcClass": "IFCOPENINGELEMENT",
+      "boundsErrorMetres": 2.2737367544323206e-13,
+      "volumeRelativeError": 2.3271784494037508e-10,
+      "areaRelativeError": 1.4946773977240055e-13,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 12,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4-metre-axis.ifc",
+      "objectId": 126,
+      "guid": "1_1IOgT1bHZv6aI_xgn0Mt",
+      "ifcClass": "IFCBEAM",
+      "boundsErrorMetres": 5.9604645663569045e-9,
+      "volumeRelativeError": 3.9736429998290155e-8,
+      "areaRelativeError": 1.5798821635141386e-8,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 12,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4-metre-axis.ifc",
+      "objectId": 72,
+      "guid": "2WuLDj0HjHGPZZ5EZ$TZNg",
+      "ifcClass": "IFCCOLUMN",
+      "boundsErrorMetres": 2.9802320611338473e-9,
+      "volumeRelativeError": 1.4901159380483355e-8,
+      "areaRelativeError": 7.193663902108741e-9,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 12,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4-metre-axis.ifc",
+      "objectId": 101,
+      "guid": "28aEic0DXNAwHyt4IxzM5T",
+      "ifcClass": "IFCSLAB",
+      "boundsErrorMetres": 0,
+      "volumeRelativeError": 0,
+      "areaRelativeError": 0,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 12,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4-metre-axis.ifc",
+      "objectId": 23,
+      "guid": "3ITXJcdDfTcweMjf4MYrmK",
+      "ifcClass": "IFCWALL",
+      "boundsErrorMetres": 0,
+      "volumeRelativeError": 0,
+      "areaRelativeError": 0,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 28,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4-metre-axis.ifc",
+      "objectId": 151,
+      "guid": "1pN0kfyDrK_8RMzTKuU56U",
+      "ifcClass": "IFCPIPESEGMENT",
+      "boundsErrorMetres": 0.00005066970637646051,
+      "volumeRelativeError": 0.0041368968838826755,
+      "areaRelativeError": 0.00037489178686075616,
+      "gate": {
+        "boundsMetres": 0.0015,
+        "volumeRelative": 0.01,
+        "areaRelative": 0.01
+      },
+      "triangles": 248,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4-metre-axis.ifc",
+      "objectId": 49,
+      "guid": "3s9oGGEnbHahC0pK0w4dVS",
+      "ifcClass": "IFCOPENINGELEMENT",
+      "boundsErrorMetres": 0,
+      "volumeRelativeError": 1.1102230246251565e-16,
+      "areaRelativeError": 0,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 12,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4x3-metre-offset.ifc",
+      "objectId": 126,
+      "guid": "0fXhlBOBLNJfPV_2ROZLPH",
+      "ifcClass": "IFCBEAM",
+      "boundsErrorMetres": 5.700016458831669e-9,
+      "volumeRelativeError": 3.973764310202982e-8,
+      "areaRelativeError": 1.5798820565046868e-8,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 12,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4x3-metre-offset.ifc",
+      "objectId": 72,
+      "guid": "1IrZboIozR9vkB2gvRx$Hp",
+      "ifcClass": "IFCCOLUMN",
+      "boundsErrorMetres": 2.8500082294158346e-9,
+      "volumeRelativeError": 1.4901049098328063e-8,
+      "areaRelativeError": 7.193661605095604e-9,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 12,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4x3-metre-offset.ifc",
+      "objectId": 101,
+      "guid": "3k8SYjqdLUIwiKKGgXESx1",
+      "ifcClass": "IFCSLAB",
+      "boundsErrorMetres": 7.105427357601002e-15,
+      "volumeRelativeError": 3.819167204710393e-14,
+      "areaRelativeError": 5.518778530175539e-16,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 12,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4x3-metre-offset.ifc",
+      "objectId": 23,
+      "guid": "3qQzOVt69QQhcHfdxA4fnR",
+      "ifcClass": "IFCWALL",
+      "boundsErrorMetres": 7.105427357601002e-15,
+      "volumeRelativeError": 6.60258172921261e-13,
+      "areaRelativeError": 1.3752440046969683e-15,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 28,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4x3-metre-offset.ifc",
+      "objectId": 151,
+      "guid": "1x2AbzF79Hae3jWlhJY4DD",
+      "ifcClass": "IFCPIPESEGMENT",
+      "boundsErrorMetres": 0.0003900467083681747,
+      "volumeRelativeError": 0.00413689702908582,
+      "areaRelativeError": 0.00037489178686277115,
+      "gate": {
+        "boundsMetres": 0.0015,
+        "volumeRelative": 0.01,
+        "areaRelative": 0.01
+      },
+      "triangles": 248,
+      "status": "passed"
+    },
+    {
+      "source": "ifc4x3-metre-offset.ifc",
+      "objectId": 49,
+      "guid": "0vOhD_tdnJKRyM9wKiF98m",
+      "ifcClass": "IFCOPENINGELEMENT",
+      "boundsErrorMetres": 0,
+      "volumeRelativeError": 1.813105221518637e-12,
+      "areaRelativeError": 1.5225915766287858e-15,
+      "gate": {
+        "boundsMetres": 0.00001,
+        "volumeRelative": 0.00001,
+        "areaRelative": 0.00001
+      },
+      "triangles": 12,
+      "status": "passed"
+    }
+  ],
+  "bcf": {
+    "status": "passed",
+    "xsdFiles": 4,
+    "componentGUIDs": [
+      "35DGiuWz9MngyufclhMvXm",
+      "2WuLDj0HjHGPZZ5EZ$TZNg",
+      "1IrZboIozR9vkB2gvRx$Hp",
+      "3SUPJaf8WNEJdG9qv5AqLV"
+    ],
+    "sourceFiles": [
+      "model.ifc",
+      "ifc4-millimetre-rotated.ifc",
+      "ifc4-metre-axis.ifc",
+      "ifc4x3-metre-offset.ifc"
+    ],
+    "validation": "official BCF 2.1 XSD + actual IFC source GlobalIds"
+  },
+  "sourceHashes": {
+    "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+    "dist/core/bim-federation-import.js": "b5e270888d254a0d6e55e92d6db3992600c4f8a6a5ce9a635da029e360d18cdf",
+    "dist/core/bim-federation.js": "ed55e5c10199eae563856e8e5514ac36ff3c71289876d765ba09774b66e5c3b9",
+    "dist/core/bim-exchange.js": "d0beee29410a60dcaa0cbf3b2d927b23bf6df6cfee97cc1aaa4c16098bf3958a",
+    "dist/vendor/web-ifc/web-ifc-api.js": "1de7dbdc6d21addb5ed617ecc0c932830fba8713b290505dd84c0d0836cdb494",
+    "dist/vendor/web-ifc/web-ifc.wasm": "401f95450d584a8ccacfa7f59572c520e92c87cac3c5842479a7af2a9ecb7569",
+    "scripts/ifc-build-fixtures.py": "f483f39ffd52af72ec49af1961f5266696d61da54e2441e0d8eacb762003b579"
+  }
+}

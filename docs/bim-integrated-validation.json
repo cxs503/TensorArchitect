@@ -1,0 +1,1174 @@
+{
+  "kind": "integrated-bim-independent-acceptance",
+  "schemaVersion": 1,
+  "status": "passed",
+  "executedAt": "2026-12-06T16:49:45.716361+00:00",
+  "engineeringApproved": false,
+  "projectId": "TA-INTEGRATED-ACCEPTANCE",
+  "sourceProjectSHA256": "e7320369c71215ca92c667395029150c32f9752a2fa202cac0f4d07b215ccc78",
+  "reader": {
+    "ifc": "IfcOpenShell 0.9.0.post1",
+    "geometry": "native OpenCascade manifold bodies, analytic volume / area; not tessellation",
+    "reference": "raw parameter formulas and Shapely / GEOS polygon offsets and subtraction"
+  },
+  "objects": 106,
+  "physicalObjects": 98,
+  "representedProductChecks": 104,
+  "ifcSchemaErrors": 0,
+  "ifcQuantityProducts": 95,
+  "materialLayerRows": 115,
+  "totals": {
+    "count": 106,
+    "physicalCount": 98,
+    "netVolume": 585.0950609084236,
+    "area": 3327.710884548066,
+    "length": 630.2125489095341,
+    "spaceArea": 1017.6182075940814,
+    "knownMass": 1123763.2147469106,
+    "knownCost": 278801.8901310776,
+    "knownCarbon": 170941.221102001,
+    "unpricedCount": 28,
+    "unknownMassCount": 0,
+    "unknownCarbonCount": 28
+  },
+  "checks": [
+    {
+      "id": "CORE-L01-SPACE",
+      "ifcClass": "IfcSpace",
+      "referenceVolume": 64.896,
+      "occNativeVolume": 64.896,
+      "volumeAbsoluteError": 0,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L02-SPACE",
+      "ifcClass": "IfcSpace",
+      "referenceVolume": 64.896,
+      "occNativeVolume": 64.89600000000002,
+      "volumeAbsoluteError": 1.4210854715202004e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L03-SPACE",
+      "ifcClass": "IfcSpace",
+      "referenceVolume": 64.128,
+      "occNativeVolume": 64.12799999999999,
+      "volumeAbsoluteError": 1.4210854715202004e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L01-S",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 1.3499999999999999,
+      "occNativeVolume": 1.349999999999999,
+      "volumeAbsoluteError": 8.881784197001252e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L01-N",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 1.8252,
+      "occNativeVolume": 1.825199999999999,
+      "volumeAbsoluteError": 8.881784197001252e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L01-W",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 4.1127839999999996,
+      "occNativeVolume": 4.112783999999997,
+      "volumeAbsoluteError": 2.6645352591003757e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L01-E",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 4.1127839999999996,
+      "occNativeVolume": 4.112783999999997,
+      "volumeAbsoluteError": 2.6645352591003757e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L02-S",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 1.3499999999999999,
+      "occNativeVolume": 1.3499999999999992,
+      "volumeAbsoluteError": 6.661338147750939e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L02-N",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 1.8252,
+      "occNativeVolume": 1.825199999999999,
+      "volumeAbsoluteError": 8.881784197001252e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L02-W",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 4.1127839999999996,
+      "occNativeVolume": 4.112783999999997,
+      "volumeAbsoluteError": 2.6645352591003757e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L02-E",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 4.1127839999999996,
+      "occNativeVolume": 4.112783999999997,
+      "volumeAbsoluteError": 2.6645352591003757e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L03-S",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 1.3283999999999998,
+      "occNativeVolume": 1.328399999999999,
+      "volumeAbsoluteError": 8.881784197001252e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L03-N",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 1.8035999999999999,
+      "occNativeVolume": 1.8035999999999988,
+      "volumeAbsoluteError": 1.1102230246251565e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L03-W",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 4.064112,
+      "occNativeVolume": 4.064111999999996,
+      "volumeAbsoluteError": 3.552713678800501e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L03-E",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 4.064112,
+      "occNativeVolume": 4.064111999999996,
+      "volumeAbsoluteError": 3.552713678800501e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "CORE-L01-DOOR",
+      "ifcClass": "IfcDoor",
+      "referenceVolume": 0.1188,
+      "occNativeVolume": 0.11880000000000153,
+      "volumeAbsoluteError": 1.5265566588595902e-15,
+      "ifcNetVolumeQto": false
+    },
+    {
+      "id": "CORE-L02-DOOR",
+      "ifcClass": "IfcDoor",
+      "referenceVolume": 0.1188,
+      "occNativeVolume": 0.11880000000000154,
+      "volumeAbsoluteError": 1.5404344466674047e-15,
+      "ifcNetVolumeQto": false
+    },
+    {
+      "id": "CORE-L03-DOOR",
+      "ifcClass": "IfcDoor",
+      "referenceVolume": 0.1188,
+      "occNativeVolume": 0.11880000000000154,
+      "volumeAbsoluteError": 1.5404344466674047e-15,
+      "ifcNetVolumeQto": false
+    },
+    {
+      "id": "stair-CORE-L01-SPACE-to-L02-flight-1",
+      "ifcClass": "IfcStairFlight",
+      "referenceVolume": 1.0538181818181818,
+      "occNativeVolume": 1.053818169600001,
+      "volumeAbsoluteError": 1.2218180689416158e-8,
+      "ifcNetVolumeQto": false
+    },
+    {
+      "id": "stair-CORE-L01-SPACE-to-L02-flight-2",
+      "ifcClass": "IfcStairFlight",
+      "referenceVolume": 1.0538181818181818,
+      "occNativeVolume": 1.0538181696000013,
+      "volumeAbsoluteError": 1.2218180467371553e-8,
+      "ifcNetVolumeQto": false
+    },
+    {
+      "id": "stair-CORE-L01-SPACE-to-L02-landing",
+      "ifcClass": "IfcSlab",
+      "referenceVolume": 0.54,
+      "occNativeVolume": 0.5399999999999998,
+      "volumeAbsoluteError": 2.220446049250313e-16,
+      "ifcNetVolumeQto": false
+    },
+    {
+      "id": "stair-CORE-L02-SPACE-to-L03-flight-1",
+      "ifcClass": "IfcStairFlight",
+      "referenceVolume": 1.0538181818181818,
+      "occNativeVolume": 1.053818169600001,
+      "volumeAbsoluteError": 1.2218180689416158e-8,
+      "ifcNetVolumeQto": false
+    },
+    {
+      "id": "stair-CORE-L02-SPACE-to-L03-flight-2",
+      "ifcClass": "IfcStairFlight",
+      "referenceVolume": 1.0538181818181818,
+      "occNativeVolume": 1.0538181696000013,
+      "volumeAbsoluteError": 1.2218180467371553e-8,
+      "ifcNetVolumeQto": false
+    },
+    {
+      "id": "stair-CORE-L02-SPACE-to-L03-landing",
+      "ifcClass": "IfcSlab",
+      "referenceVolume": 0.54,
+      "occNativeVolume": 0.5399999999999996,
+      "volumeAbsoluteError": 4.440892098500626e-16,
+      "ifcNetVolumeQto": false
+    },
+    {
+      "id": "I-L01-column-0",
+      "ifcClass": "IfcColumn",
+      "referenceVolume": 0.68445,
+      "occNativeVolume": 0.6844500000000002,
+      "volumeAbsoluteError": 2.220446049250313e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L01-column-1",
+      "ifcClass": "IfcColumn",
+      "referenceVolume": 0.68445,
+      "occNativeVolume": 0.6844499999999993,
+      "volumeAbsoluteError": 6.661338147750939e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L01-column-2",
+      "ifcClass": "IfcColumn",
+      "referenceVolume": 0.68445,
+      "occNativeVolume": 0.684450000000002,
+      "volumeAbsoluteError": 1.9984014443252818e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L01-column-3",
+      "ifcClass": "IfcColumn",
+      "referenceVolume": 0.68445,
+      "occNativeVolume": 0.6844500000000011,
+      "volumeAbsoluteError": 1.1102230246251565e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L01-beam-0",
+      "ifcClass": "IfcBeam",
+      "referenceVolume": 2.205,
+      "occNativeVolume": 2.205000000000003,
+      "volumeAbsoluteError": 3.1086244689504383e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L01-beam-1",
+      "ifcClass": "IfcBeam",
+      "referenceVolume": 2.205,
+      "occNativeVolume": 2.205000000000003,
+      "volumeAbsoluteError": 3.1086244689504383e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L01-pipe-0",
+      "ifcClass": "IfcPipeSegment",
+      "referenceVolume": 0.008246680715673204,
+      "occNativeVolume": 0.008246680715673305,
+      "volumeAbsoluteError": 1.0061396160665481e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L01-pipe-1",
+      "ifcClass": "IfcPipeSegment",
+      "referenceVolume": 0.016823228659973335,
+      "occNativeVolume": 0.016823228659973505,
+      "volumeAbsoluteError": 1.700029006457271e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L01-duct-0",
+      "ifcClass": "IfcDuctSegment",
+      "referenceVolume": 0.11760000000000026,
+      "occNativeVolume": 0.11759999999999698,
+      "volumeAbsoluteError": 3.2751579226442118e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L02-column-0",
+      "ifcClass": "IfcColumn",
+      "referenceVolume": 0.68445,
+      "occNativeVolume": 0.6844500000000001,
+      "volumeAbsoluteError": 1.1102230246251565e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L02-column-1",
+      "ifcClass": "IfcColumn",
+      "referenceVolume": 0.68445,
+      "occNativeVolume": 0.6844499999999992,
+      "volumeAbsoluteError": 7.771561172376096e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L02-column-2",
+      "ifcClass": "IfcColumn",
+      "referenceVolume": 0.68445,
+      "occNativeVolume": 0.6844500000000019,
+      "volumeAbsoluteError": 1.887379141862766e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L02-column-3",
+      "ifcClass": "IfcColumn",
+      "referenceVolume": 0.68445,
+      "occNativeVolume": 0.684450000000001,
+      "volumeAbsoluteError": 9.992007221626409e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L02-beam-0",
+      "ifcClass": "IfcBeam",
+      "referenceVolume": 2.205,
+      "occNativeVolume": 2.205000000000002,
+      "volumeAbsoluteError": 1.7763568394002505e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L02-beam-1",
+      "ifcClass": "IfcBeam",
+      "referenceVolume": 2.205,
+      "occNativeVolume": 2.205000000000002,
+      "volumeAbsoluteError": 1.7763568394002505e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L02-pipe-0",
+      "ifcClass": "IfcPipeSegment",
+      "referenceVolume": 0.008246680715673204,
+      "occNativeVolume": 0.008246680715673329,
+      "volumeAbsoluteError": 1.249000902703301e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L02-pipe-1",
+      "ifcClass": "IfcPipeSegment",
+      "referenceVolume": 0.016823228659973335,
+      "occNativeVolume": 0.01682322865997356,
+      "volumeAbsoluteError": 2.255140518769849e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L02-duct-0",
+      "ifcClass": "IfcDuctSegment",
+      "referenceVolume": 0.11760000000000026,
+      "occNativeVolume": 0.11760000000000137,
+      "volumeAbsoluteError": 1.1102230246251565e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L03-column-0",
+      "ifcClass": "IfcColumn",
+      "referenceVolume": 0.67635,
+      "occNativeVolume": 0.6763500000000001,
+      "volumeAbsoluteError": 1.1102230246251565e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L03-column-1",
+      "ifcClass": "IfcColumn",
+      "referenceVolume": 0.67635,
+      "occNativeVolume": 0.6763499999999992,
+      "volumeAbsoluteError": 7.771561172376096e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L03-column-2",
+      "ifcClass": "IfcColumn",
+      "referenceVolume": 0.67635,
+      "occNativeVolume": 0.6763500000000018,
+      "volumeAbsoluteError": 1.7763568394002505e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L03-column-3",
+      "ifcClass": "IfcColumn",
+      "referenceVolume": 0.67635,
+      "occNativeVolume": 0.6763500000000009,
+      "volumeAbsoluteError": 8.881784197001252e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L03-beam-0",
+      "ifcClass": "IfcBeam",
+      "referenceVolume": 2.205,
+      "occNativeVolume": 2.2050000000000014,
+      "volumeAbsoluteError": 1.3322676295501878e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L03-beam-1",
+      "ifcClass": "IfcBeam",
+      "referenceVolume": 2.205,
+      "occNativeVolume": 2.205000000000002,
+      "volumeAbsoluteError": 1.7763568394002505e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L03-pipe-0",
+      "ifcClass": "IfcPipeSegment",
+      "referenceVolume": 0.008246680715673204,
+      "occNativeVolume": 0.008246680715673194,
+      "volumeAbsoluteError": 1.0408340855860843e-17,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L03-pipe-1",
+      "ifcClass": "IfcPipeSegment",
+      "referenceVolume": 0.016823228659973335,
+      "occNativeVolume": 0.016823228659973263,
+      "volumeAbsoluteError": 7.28583859910259e-17,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L03-duct-0",
+      "ifcClass": "IfcDuctSegment",
+      "referenceVolume": 0.11760000000000026,
+      "occNativeVolume": 0.11760000000000131,
+      "volumeAbsoluteError": 1.0547118733938987e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L01-foundation-0",
+      "ifcClass": "IfcFooting",
+      "referenceVolume": 1.4625000000000001,
+      "occNativeVolume": 1.4625000000000001,
+      "volumeAbsoluteError": 0,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L01-foundation-1",
+      "ifcClass": "IfcFooting",
+      "referenceVolume": 1.4625000000000001,
+      "occNativeVolume": 1.4625000000000001,
+      "volumeAbsoluteError": 0,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L01-foundation-2",
+      "ifcClass": "IfcFooting",
+      "referenceVolume": 1.4625000000000001,
+      "occNativeVolume": 1.4625000000000001,
+      "volumeAbsoluteError": 0,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L01-foundation-3",
+      "ifcClass": "IfcFooting",
+      "referenceVolume": 1.4625000000000001,
+      "occNativeVolume": 1.4625000000000001,
+      "volumeAbsoluteError": 0,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "I-L01-equipment-0",
+      "ifcClass": "IfcBuildingElementProxy",
+      "referenceVolume": 1.2,
+      "occNativeVolume": 1.2,
+      "volumeAbsoluteError": 0,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-W0",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 17.5716,
+      "occNativeVolume": 17.571599999999993,
+      "volumeAbsoluteError": 7.105427357601002e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-W1",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 7.364482038703101,
+      "occNativeVolume": 7.36448204140201,
+      "volumeAbsoluteError": 2.6989086521211902e-9,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-W2",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 9.04182372003177,
+      "occNativeVolume": 9.041823721025997,
+      "volumeAbsoluteError": 9.942269230123202e-10,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-W3",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 19.5912,
+      "occNativeVolume": 19.59119999999999,
+      "volumeAbsoluteError": 1.0658141036401503e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-W4",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 15.028200000000002,
+      "occNativeVolume": 15.028199999999995,
+      "volumeAbsoluteError": 7.105427357601002e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-C0",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 5.475600000000001,
+      "occNativeVolume": 5.475600000000022,
+      "volumeAbsoluteError": 2.1316282072803006e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-C1",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 5.475600000000001,
+      "occNativeVolume": 5.475600000000022,
+      "volumeAbsoluteError": 2.1316282072803006e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-C2",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 5.475600000000001,
+      "occNativeVolume": 5.475600000000022,
+      "volumeAbsoluteError": 2.1316282072803006e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-C3",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 5.475600000000001,
+      "occNativeVolume": 5.475600000000022,
+      "volumeAbsoluteError": 2.1316282072803006e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-W0",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 17.5716,
+      "occNativeVolume": 17.571599999999993,
+      "volumeAbsoluteError": 7.105427357601002e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-W1",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 7.364482038703101,
+      "occNativeVolume": 7.36448204140201,
+      "volumeAbsoluteError": 2.6989086521211902e-9,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-W2",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 9.04182372003177,
+      "occNativeVolume": 9.041823721025997,
+      "volumeAbsoluteError": 9.942269230123202e-10,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-W3",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 19.5912,
+      "occNativeVolume": 19.591199999999994,
+      "volumeAbsoluteError": 7.105427357601002e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-W4",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 15.028200000000002,
+      "occNativeVolume": 15.028199999999993,
+      "volumeAbsoluteError": 8.881784197001252e-15,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-C0",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 5.475600000000001,
+      "occNativeVolume": 5.475600000000022,
+      "volumeAbsoluteError": 2.1316282072803006e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-C1",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 5.475600000000001,
+      "occNativeVolume": 5.475600000000022,
+      "volumeAbsoluteError": 2.1316282072803006e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-C2",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 5.475600000000001,
+      "occNativeVolume": 5.475600000000022,
+      "volumeAbsoluteError": 2.1316282072803006e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-C3",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 5.475600000000001,
+      "occNativeVolume": 5.475600000000022,
+      "volumeAbsoluteError": 2.1316282072803006e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-W0",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 17.355600000000003,
+      "occNativeVolume": 17.35559999999999,
+      "volumeAbsoluteError": 1.4210854715202004e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-W1",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 7.271576925819041,
+      "occNativeVolume": 7.271576928486008,
+      "volumeAbsoluteError": 2.6669670916135146e-9,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-W2",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 8.929068409735535,
+      "occNativeVolume": 8.929068410717996,
+      "volumeAbsoluteError": 9.82460335308133e-10,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-W3",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 19.3536,
+      "occNativeVolume": 19.35359999999999,
+      "volumeAbsoluteError": 1.0658141036401503e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-W4",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 14.844600000000002,
+      "occNativeVolume": 14.844599999999991,
+      "volumeAbsoluteError": 1.0658141036401503e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-C0",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 5.4108,
+      "occNativeVolume": 5.4108000000000205,
+      "volumeAbsoluteError": 2.042810365310288e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-C1",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 5.4108,
+      "occNativeVolume": 5.4108000000000205,
+      "volumeAbsoluteError": 2.042810365310288e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-C2",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 5.4108,
+      "occNativeVolume": 5.4108000000000205,
+      "volumeAbsoluteError": 2.042810365310288e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-C3",
+      "ifcClass": "IfcWall",
+      "referenceVolume": 5.4108,
+      "occNativeVolume": 5.4108000000000205,
+      "volumeAbsoluteError": 2.042810365310288e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-D0",
+      "ifcClass": "IfcDoor",
+      "referenceVolume": 0.11980800000000001,
+      "occNativeVolume": 0.11980799999999994,
+      "volumeAbsoluteError": 6.938893903907228e-17,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-O1",
+      "ifcClass": "IfcWindow",
+      "referenceVolume": 0.048844799999999994,
+      "occNativeVolume": 0.04884479999999955,
+      "volumeAbsoluteError": 4.440892098500626e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-O2",
+      "ifcClass": "IfcWindow",
+      "referenceVolume": 0.048844799999999994,
+      "occNativeVolume": 0.0488448000000001,
+      "volumeAbsoluteError": 1.0408340855860843e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-O3",
+      "ifcClass": "IfcWindow",
+      "referenceVolume": 0.048844799999999994,
+      "occNativeVolume": 0.04884480000000001,
+      "volumeAbsoluteError": 1.3877787807814457e-17,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-O4",
+      "ifcClass": "IfcWindow",
+      "referenceVolume": 0.048844799999999994,
+      "occNativeVolume": 0.04884480000000029,
+      "volumeAbsoluteError": 2.983724378680108e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-D0",
+      "ifcClass": "IfcDoor",
+      "referenceVolume": 0.11980800000000001,
+      "occNativeVolume": 0.11980799999999994,
+      "volumeAbsoluteError": 6.938893903907228e-17,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-O1",
+      "ifcClass": "IfcWindow",
+      "referenceVolume": 0.048844799999999994,
+      "occNativeVolume": 0.048844799999999515,
+      "volumeAbsoluteError": 4.787836793695988e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-O2",
+      "ifcClass": "IfcWindow",
+      "referenceVolume": 0.048844799999999994,
+      "occNativeVolume": 0.04884480000000006,
+      "volumeAbsoluteError": 6.938893903907228e-17,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-O3",
+      "ifcClass": "IfcWindow",
+      "referenceVolume": 0.048844799999999994,
+      "occNativeVolume": 0.04884479999999998,
+      "volumeAbsoluteError": 1.3877787807814457e-17,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-O4",
+      "ifcClass": "IfcWindow",
+      "referenceVolume": 0.048844799999999994,
+      "occNativeVolume": 0.048844800000000264,
+      "volumeAbsoluteError": 2.706168622523819e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-D0",
+      "ifcClass": "IfcDoor",
+      "referenceVolume": 0.11980800000000001,
+      "occNativeVolume": 0.11980799999999997,
+      "volumeAbsoluteError": 4.163336342344337e-17,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-O1",
+      "ifcClass": "IfcWindow",
+      "referenceVolume": 0.048844799999999994,
+      "occNativeVolume": 0.048844799999999584,
+      "volumeAbsoluteError": 4.0939474033052647e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-O2",
+      "ifcClass": "IfcWindow",
+      "referenceVolume": 0.048844799999999994,
+      "occNativeVolume": 0.04884480000000014,
+      "volumeAbsoluteError": 1.457167719820518e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-O3",
+      "ifcClass": "IfcWindow",
+      "referenceVolume": 0.048844799999999994,
+      "occNativeVolume": 0.04884480000000005,
+      "volumeAbsoluteError": 5.551115123125783e-17,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-O4",
+      "ifcClass": "IfcWindow",
+      "referenceVolume": 0.048844799999999994,
+      "occNativeVolume": 0.048844800000000334,
+      "volumeAbsoluteError": 3.400058012914542e-16,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-R",
+      "ifcClass": "IfcSpace",
+      "referenceVolume": 1081.6205138893317,
+      "occNativeVolume": 1081.6205137221946,
+      "volumeAbsoluteError": 1.671371592237847e-7,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-R",
+      "ifcClass": "IfcSpace",
+      "referenceVolume": 1081.6205138893317,
+      "occNativeVolume": 1081.6205137221946,
+      "volumeAbsoluteError": 1.671371592237847e-7,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-R",
+      "ifcClass": "IfcSpace",
+      "referenceVolume": 1068.8202711214105,
+      "occNativeVolume": 1068.8202709562513,
+      "volumeAbsoluteError": 1.6515923562110402e-7,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A0-S",
+      "ifcClass": "IfcSlab",
+      "referenceVolume": 76.23,
+      "occNativeVolume": 76.23000000000002,
+      "volumeAbsoluteError": 1.4210854715202004e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A1-S",
+      "ifcClass": "IfcSlab",
+      "referenceVolume": 76.23,
+      "occNativeVolume": 76.22999999999998,
+      "volumeAbsoluteError": 2.842170943040401e-14,
+      "ifcNetVolumeQto": true
+    },
+    {
+      "id": "A2-S",
+      "ifcClass": "IfcSlab",
+      "referenceVolume": 92.69,
+      "occNativeVolume": 92.68999999999997,
+      "volumeAbsoluteError": 2.842170943040401e-14,
+      "ifcNetVolumeQto": true
+    }
+  ],
+  "stairVoids": [
+    {
+      "hostId": "A0-S",
+      "sourceSlabId": "slab-L01",
+      "area": 9.999999999999998,
+      "slabThickness": 0.22,
+      "removedMaterialVolume": 2.1999999999999997,
+      "cuttingSolidVolume": 2.4000000000000004,
+      "overrunPerFace": 0.01
+    },
+    {
+      "hostId": "A1-S",
+      "sourceSlabId": "slab-L02",
+      "area": 9.999999999999998,
+      "slabThickness": 0.22,
+      "removedMaterialVolume": 2.1999999999999997,
+      "cuttingSolidVolume": 2.400000000000001,
+      "overrunPerFace": 0.01
+    }
+  ],
+  "delivery": {
+    "zipSHA256": "5cd2900b1274b3db44dfb484af4a41f60a85bc97da410d4c281eff0f8e962666",
+    "files": 27,
+    "zipCRC": "passed",
+    "fileSHA256": "passed"
+  },
+  "bcf": {
+    "status": "passed",
+    "version": "2.1",
+    "schemaValidation": "lxml + official buildingSMART XSD",
+    "schemaCommit": "92fdcf4bfaa8f0576e7562730f341fc7781e2065",
+    "schemaSHA256": {
+      "markup.xsd": "15e9af22065870d93ad45431147748adc5b32ef830d6dfe7b4eb10cf5e6c4441",
+      "visinfo.xsd": "ab11687511d9595fc136bcec57b4f640f0e8364d913f9b54c8dc267a13c6f247",
+      "version.xsd": "bb1d108e349423fef4a69ecc1648797e7e73a18ee994bcdf98f978a6a3adf899",
+      "project.xsd": "a1b45e394cadf076209f22ec9f2225039932f580a50cd898c14c4cb9b1c9d5d2"
+    },
+    "topics": 0,
+    "viewpoints": 0,
+    "comments": 0,
+    "selectedComponents": 0,
+    "ifcReferenceValidation": "passed",
+    "zipSHA256": "18cff3a1105e1b592f58e88a6c196a75268983e369b5980367ea883c619526c7",
+    "professionalApplicationAcceptance": "not-run"
+  },
+  "schedules": {
+    "status": "passed",
+    "rows": 106,
+    "csvFiles": 2,
+    "nativeAndIFCBinding": "passed",
+    "unknownCoefficients": "preserved"
+  },
+  "drawings": {
+    "status": "passed",
+    "reader": "lxml + ezdxf + Shapely",
+    "sheets": [
+      {
+        "id": "BIM-plan-L01",
+        "scale": 100,
+        "modelLines": 1593,
+        "dxfAuditErrors": 0,
+        "dxfAuditFixes": 0
+      },
+      {
+        "id": "BIM-plan-L02",
+        "scale": 100,
+        "modelLines": 1617,
+        "dxfAuditErrors": 0,
+        "dxfAuditFixes": 0
+      },
+      {
+        "id": "BIM-plan-L03",
+        "scale": 100,
+        "modelLines": 1531,
+        "dxfAuditErrors": 0,
+        "dxfAuditFixes": 0
+      },
+      {
+        "id": "BIM-section-L01-x",
+        "scale": 100,
+        "modelLines": 1951,
+        "dxfAuditErrors": 0,
+        "dxfAuditFixes": 0
+      },
+      {
+        "id": "BIM-section-L01-y",
+        "scale": 100,
+        "modelLines": 2121,
+        "dxfAuditErrors": 0,
+        "dxfAuditFixes": 0
+      },
+      {
+        "id": "BIM-elevation-L01-x",
+        "scale": 100,
+        "modelLines": 1738,
+        "dxfAuditErrors": 0,
+        "dxfAuditFixes": 0
+      },
+      {
+        "id": "BIM-elevation-L01-y",
+        "scale": 100,
+        "modelLines": 1789,
+        "dxfAuditErrors": 0,
+        "dxfAuditFixes": 0
+      }
+    ],
+    "crossFormatLines": 12340,
+    "independentDimensions": 42,
+    "dimensionDisplayPrecisionMm": 1,
+    "dimensionMetadata": "unrounded source measurement",
+    "incomingStairPlanViews": 2,
+    "independentStairHolePlanEdges": 8,
+    "hatchLines": 3569,
+    "independentWallHatchContainmentChecks": 2283,
+    "printableBook": "A3 landscape HTML",
+    "projection": "wireframe-no-hidden-line-removal"
+  },
+  "spatialIndependent": {
+    "status": "passed",
+    "method": "raw fixed-fixture stair coordinates + GEOS room / floor containment + independent Floyd-Warshall",
+    "stairs": [
+      {
+        "id": "stair-CORE-L01-SPACE-to-L02",
+        "pathPoints": 46,
+        "verticalSegments": 22,
+        "horizontalSegments": 23,
+        "lengthMetres": 11.700000000000001,
+        "clearWidthMetres": 1.2,
+        "headroomMetres": 2.2,
+        "hostId": "A0-S"
+      },
+      {
+        "id": "stair-CORE-L02-SPACE-to-L03",
+        "pathPoints": 46,
+        "verticalSegments": 22,
+        "horizontalSegments": 23,
+        "lengthMetres": 11.700000000000001,
+        "clearWidthMetres": 1.2,
+        "headroomMetres": 2.2,
+        "hostId": "A1-S"
+      }
+    ],
+    "walkEdgesChecked": 17,
+    "doorEdgesChecked": 4,
+    "upperFloorSupportChecks": 11,
+    "fullWidthSlabHeadroomIntersections": 50,
+    "routes": [
+      {
+        "spaceId": "CORE-L01-SPACE",
+        "levelId": "L01",
+        "distanceMetres": 5.443140062742304,
+        "reachable": true,
+        "projectThresholdMetres": 30,
+        "thresholdResult": "pass"
+      },
+      {
+        "spaceId": "CORE-L02-SPACE",
+        "levelId": "L02",
+        "distanceMetres": 18.782024562611678,
+        "reachable": true,
+        "projectThresholdMetres": 30,
+        "thresholdResult": "pass"
+      },
+      {
+        "spaceId": "CORE-L03-SPACE",
+        "levelId": "L03",
+        "distanceMetres": 31.78202456261168,
+        "reachable": true,
+        "projectThresholdMetres": 30,
+        "thresholdResult": "fail"
+      },
+      {
+        "spaceId": "A0-R",
+        "levelId": "L01",
+        "distanceMetres": 17.52932327304691,
+        "reachable": true,
+        "projectThresholdMetres": 30,
+        "thresholdResult": "pass"
+      },
+      {
+        "spaceId": "A1-R",
+        "levelId": "L02",
+        "distanceMetres": 38.6256523150316,
+        "reachable": true,
+        "projectThresholdMetres": 30,
+        "thresholdResult": "fail"
+      },
+      {
+        "spaceId": "A2-R",
+        "levelId": "L03",
+        "distanceMetres": 51.62565231503161,
+        "reachable": true,
+        "projectThresholdMetres": 30,
+        "thresholdResult": "fail"
+      }
+    ],
+    "reachableStarts": 6,
+    "travelDistanceFailuresCorrectlyReported": 3,
+    "projectRuleStatus": "failed",
+    "engineeringApproved": false,
+    "limitations": [
+      "Thresholds are explicit software fixture inputs, not an applicable statutory rule set.",
+      "Shortest distances refer to the declared room sample points and the supplied verified graph, not every possible occupied point.",
+      "Stair distance uses tread horizontals, riser verticals and a real landing polyline; it is not asserted as a statutory measurement convention.",
+      "Slab / door headroom does not include furniture, guardrails, beams, equipment, smoke or occupant dynamics."
+    ]
+  },
+  "limitations": [
+    "This is a fixed software acceptance model, not a project design or regulatory approval.",
+    "Material rates, density and carbon factors are explicitly declared assumptions; unknown unit rates and carbon factors remain null.",
+    "Physical quantities do not deduct intersections between different components.",
+    "Two-sided IFC stair cutters extend 10 mm beyond each host face; removed material uses the real slab thickness.",
+    "Drawings are measured coordination wireframes without hidden-line removal or native CAD associative dimensions.",
+    "Separate engineering reports retain their own association, assumptions and approval status."
+  ],
+  "sourceHashes": {
+    "dist/core/architecture-cases.js": "3274eab659073ec7517b9c381ed48a2a02e8bedc50a153e3cb41a171a8b6b639",
+    "dist/core/architecture-massing.js": "f7b2888fc81a1bc4ef7de940a321ece6f2c17ca150121b6099d8187b0f5c9271",
+    "dist/core/bim-agent.js": "58e498d8aa64a6f497d4a4d5177910b545f8d600445a4e74f21977fedbb1d27e",
+    "dist/core/bim-authoring-commands.js": "668c46bcc19752fc5130eb879b3f7a8f365d487a8b0247d7b9703cec51c7f8b4",
+    "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+    "dist/core/bim-drawings.js": "b3b79dbb2cd4a87a50f990cf4ba3d601ba52f3a7a88bd8e20aa23af513534fbe",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+    "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+    "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+    "dist/core/bim-exchange.js": "d0beee29410a60dcaa0cbf3b2d927b23bf6df6cfee97cc1aaa4c16098bf3958a",
+    "dist/core/bim-federation-blender.js": "cdd750ee5f40c3be14cb3bbcda369b75601ecdccb6ce0ef7cb628f8a3de813c4",
+    "dist/core/bim-federation-import.js": "b5e270888d254a0d6e55e92d6db3992600c4f8a6a5ce9a635da029e360d18cdf",
+    "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+    "dist/core/bim-federation.js": "ed55e5c10199eae563856e8e5514ac36ff3c71289876d765ba09774b66e5c3b9",
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/core/bim-integrated-example.js": "de290ae4cc2f7f25bacfe4e71521e5ab24fd808a48b619c2547079c870283c4d",
+    "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+    "dist/core/bim-measurement.js": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5",
+    "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+    "dist/core/bim-model.js": "112508db5cd2335061a78f27352130a93baf08c47928d7601473040653237607",
+    "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
+    "dist/core/bim-rules.js": "1d4de8a3f58c964b0e5b75614cb9d5d73cccd3462f32019ead7f7dad9ef8310b",
+    "dist/core/bim-schema.js": "2f31ccc88a23d528321e63506b9af2e1c46ec0f0952d6fa0c563eafc53d5ada8",
+    "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+    "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+    "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+    "dist/core/building-editing.js": "5279a58bb3b9030d23240fbfa380a2f8cab3576579ab8ea2219aedca5e83e5b3",
+    "dist/core/building-facade.js": "4d5b74b4d9e71b016bc2267e76b04c60446dc901702efb07d9236d38bdaa80b0",
+    "dist/core/building-io.js": "b503d04f36795821330cba9d08cad0ce3ba7a87d985516592bf101cf8a3f4f61",
+    "dist/core/building-launch.js": "202ee1bab57ebc91897e2ebef9cafa384e8cf51b7f4049bd5ce33458f93031da",
+    "dist/core/building-library.js": "d8465baa69f0293a6f8396d102e90d2c1385c2a0e3fc407d7679d337bc7e1084",
+    "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+    "dist/core/building-quality.js": "ee94fe2b801eb8cf37f7ec1821ad9015e8960d0958afe4c2a6e00d99987926ba",
+    "dist/core/building-session.js": "dd450de451e70105112a2c1d7927dd3f2246d2377474c34511be548a9f20738f",
+    "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+    "dist/core/building-workflow.js": "4363f0eb6c8c9ed36b540e4fa85c44144b12393c7101507d32b113f1b614bf3b",
+    "dist/core/design-agent.js": "0d3f164fb3f83accfcc6a5efd96b36c092cbb065a71841aee859d3a964c909b1",
+    "dist/core/facade-io.js": "54a671585b08099602177077a133bb7652d002fc942960679f3cb2ac22417943",
+    "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
+    "dist/core/facade-search.js": "7d8970ea8ffbc639d2c7283b81c64aa95ae6671c5aad3819438bd1e5f494c6e3",
+    "dist/core/facade-solver.js": "f3893ed850160387d683f06b03d1ae3c497f63cffcf1e7b7f45003a0bd911320",
+    "dist/core/geometry.js": "29be6d83ebdbccb2d8b3f512c5c6c946a9df25bfd937d514969034e39b90e29b",
+    "dist/core/optimizer.js": "1a97da5830ff20db413239a0c9732268664e7ed60bafc6059558cdac495032b5",
+    "dist/core/physics.js": "9409e8b053a6c990749104fedefbcde02d576ff3e90796a6e35d07dfffb9a603",
+    "dist/core/project.js": "b9b895f8502735254c290743ebc9c912ee25e288c2673148f67f37bd3817d137",
+    "dist/core/session.js": "45efa2483c3aed87493cd3134a83ae626a58892d8ae65fb2beb7fcc9b79e21b2",
+    "scripts/validate-bim-integrated.py": "fc09237dd4f7e92e2c6fe00ca959e5f607839ddb9ce0bab56a26b349ae6aa890",
+    "scripts/validate-bim-integrated-spatial.py": "288dd2d62ef4cfbebe5e7a7c8cbc6e30848b11479c3b9552b7b30823f9bd3e1e",
+    "scripts/validate-bim-integrated.mjs": "c174a055b78b35f6331312984f4354d751d58083f3f387c25f54852e99e91c93",
+    "scripts/validate-bim-files.py": "f35d962b5bb6bdd4d40d0d2d85b0368bbb6c57770ca63dfd3e18958bcfddeb7a"
+  },
+  "createdAt": "2026-12-06T16:49:39.228Z",
+  "nativeRoundtrip": {
+    "status": "passed",
+    "schema": "IFC4",
+    "scope": "native-v2-roundtrip",
+    "method": "parsed STEP entity graph compared with canonical source",
+    "entities": 4453,
+    "geometryAndMetadata": "passed",
+    "independentOCC": "not-run-in-browser"
+  },
+  "coordination": {
+    "hardClashes": 48,
+    "clearanceCandidates": 143,
+    "missingMaterials": 0,
+    "openIssues": 0,
+    "truncated": false,
+    "testedPairs": 1593,
+    "engineeringApproved": false
+  },
+  "engineeringSummary": {
+    "mepStatus": "converged",
+    "mepConverged": true,
+    "structureStatus": "solved",
+    "structureConverged": true,
+    "spatialStatus": "failed",
+    "spatial": {
+      "requirements": 7,
+      "nodes": 18,
+      "edges": 23,
+      "stairs": 2,
+      "starts": 6,
+      "reachable": 6,
+      "passed": 32,
+      "failed": 3
+    },
+    "engineeringApproved": false
+  }
+}

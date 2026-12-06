@@ -6,11 +6,84 @@ on:
 permissions:
   contents: read
 jobs:
-  verify:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  independent-engineering:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Clear retained engineering execution report before setup
+        run: rm -f docs/bim-engineering-independent-validation.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: docs/ci-engineering-requirements.txt
+      - name: Install isolated pinned independent solvers
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r docs/ci-engineering-requirements.txt
+          python -m pip check
+      - name: Execute closed forms, PyNite, EPANET and official IDS schema checks
+        run: python scripts/validate-bim-engineering-independent.py
+      - name: Upload actually executed engineering evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TensorArchitect-engineering-execution
+          path: |
+            docs/bim-engineering-independent-validation.json
+            artifacts/bim-engineering/
+          retention-days: 14
+
+  blender-bridge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clear retained Blender bridge execution report before setup
+        run: rm -f docs/bim-blender-interop-validation.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Install headless Blender from the fixed runner distribution
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y blender
+          blender --version
+      - name: Execute actual Blender import, render and controlled return
+        run: node scripts/blender-validate-bridge.mjs
+      - name: Upload actual Blender bridge evidence and model artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TensorArchitect-blender-bridge-execution
+          path: |
+            docs/bim-blender-interop-validation.json
+            artifacts/bim-interop/blender/
+          retention-days: 14
+
+  verify:
+    needs: [independent-engineering, blender-bridge]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clear reports regenerated or replaced by this workflow before setup
+        run: |
+          rm -f docs/test-results.tap docs/release-validation.json \
+            docs/design-presets-validation.json docs/atlas-validation.json \
+            docs/building-file-validation.json docs/bim-file-validation.json \
+            docs/facade-file-validation.json docs/project-worker-validation.json \
+            docs/bim-authoring-validation.json docs/bim-external-ifc-validation.json \
+            docs/bim-measurement-validation.json docs/bim-cde-validation.json \
+            docs/bim-cde-d1-validation.json docs/bim-integrated-validation.json \
+            docs/bim-engineering-independent-validation.json docs/bim-blender-interop-validation.json
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -20,10 +93,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: docs/ci-geometry-requirements.txt
       - name: Install pinned independent CAD and IFC validators
         run: |
-          python -m pip install --disable-pip-version-check --only-binary=:all: ezdxf==1.4.5
-          python -m pip install --disable-pip-version-check --only-binary=:all: ifcopenshell==0.9.0.post1 pytest==9.2.0
+          python -m pip install --disable-pip-version-check --only-binary=:all: -r docs/ci-geometry-requirements.txt
+          python -m pip check
+      - name: Collect current workflow engineering execution
+        uses: actions/download-artifact@v4
+        with:
+          name: TensorArchitect-engineering-execution
+          path: .
+      - name: Collect current workflow Blender execution
+        uses: actions/download-artifact@v4
+        with:
+          name: TensorArchitect-blender-bridge-execution
+          path: .
+      - name: Execute independent authoring, IFC handoff and measurement acceptance
+        run: |
+          node scripts/validate-bim-authoring.mjs
+          python scripts/ifc-build-fixtures.py
+          node scripts/ifc-validate-interop.mjs
+          node scripts/validate-bim-measurement.mjs
+      - name: Execute persisted CDE and D1-only storage acceptance
+        run: |
+          node scripts/validate-cde-service.mjs
+          node scripts/validate-cde-d1.mjs
       - name: Build and verify
         env:
           TENSORARCHITECT_REQUIRE_EZDXF: '1'
@@ -53,13 +148,26 @@ jobs:
           assert.equal(release.designPresetValidation.sha256,createHash('sha256').update(bytes).digest('hex'));
           assert.equal(release.designPresetValidation.sourceRevision,process.env.GITHUB_SHA);
           assert.equal(release.previousTypeBrowserQA.execution,'historical-record-not-rerun');
-          for(const record of [release.browserQA,release.buildingEngineeringQA]){
+          for(const record of [release.browserQA,release.buildingEngineeringQA,release.bimBrowserQA,release.bimWorkspaceBrowserQA]){
             assert.ok(['not-executed','recorded-other-source','separately-executed-current-source'].includes(record.execution));
             if(record.execution==='separately-executed-current-source'){
               assert.equal(record.record.version,release.version);
               assert.equal(record.record.sourceContentSHA256,release.sourceContentSHA256);
             }
           }
+          assert.ok(Object.keys(release.sourceHashes).some(name=>name.endsWith('.wasm')));
+          assert.equal(release.integratedBimValidation.execution,'this-release');
+          assert.equal(release.integratedBimValidation.record.status,'passed');
+          assert.equal(release.integratedBimValidation.sourceMatches,true);
+          assert.equal(release.bimIntegratedDelivery.memberCount,27);
+          assert.equal(release.bimIntegratedDelivery.measurement.ruleConfirmed,false);
+          for(const key of ['bimAuthoringValidation','bimEngineeringValidation','bimMeasurementValidation','bimExternalIfcValidation','bimCdeValidation','bimD1CdeValidation','bimBlenderInteropValidation']){
+            const record=release[key];assert.equal(record.sourceMatches,true,key);assert.equal(record.resultStatus,'passed',key);
+            assert.equal(record.execution,'separately-executed-current-source-subset',key);
+          }
+          const pdf=release.bimPdfValidation;
+          if(pdf.available){assert.equal(pdf.execution,'separately-printed-current-html');assert.equal(pdf.artifact.sha256,pdf.record.pdfSHA256);}
+          else {assert.equal(pdf.execution,'not-executed');assert.ok(!pdf.artifact);}
           JS
       - name: Upload runnable workbench
         uses: actions/upload-artifact@v4
@@ -68,7 +176,7 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 14
-      - name: Upload current execution records
+      - name: Upload release execution and source-bound records
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -79,6 +187,25 @@ jobs:
             docs/design-presets-validation.json
             docs/atlas-validation.json
             docs/building-file-validation.json
+            docs/bim-file-validation.json
+            docs/bim-browser-qa-v010.json
+            docs/bim-workspace-browser-qa-v010.json
+            docs/bim-authoring-validation.json
+            docs/bim-integrated-validation.json
+            docs/bim-integrated-pdf-validation.json
+            docs/bim-engineering-independent-validation.json
+            docs/bim-measurement-validation.json
+            docs/bim-external-ifc-validation.json
+            docs/bim-ifc-browser-validation.json
+            docs/bim-blender-interop-validation.json
+            docs/bim-gpu-validation.json
+            docs/bim-cde-validation.json
+            docs/bim-cde-d1-validation.json
+            docs/bim-cloudflare-live-validation.json
+            artifacts/bim-integrated/
+            artifacts/bim-authoring/
+            artifacts/bim-measurement/
+            artifacts/bim-interop/coordination.bcfzip
             docs/facade-file-validation.json
             docs/world-model-validation.json
             docs/world-visual-review.json
@@ -104,6 +231,7 @@ jobs:
             docs/browser-qa-v04.json
             docs/browser-qa-v05.json
             docs/browser-qa-v06.json
+            docs/bim-browser-qa-v09.json
             docs/facade-validation.json
             docs/facade-radiance-validation.json
             docs/facade-tests.tap

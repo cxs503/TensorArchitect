@@ -1,0 +1,26 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {measureBimQuantities,priceBimMeasurement} from '../dist/core/bim-measurement.js';
+import {emptyBimEngineering} from '../dist/core/bim-engineering-schema.js';
+import {measurementAcceptanceCases} from '../tests/helpers/bim-measurement-fixtures.mjs';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),directory=path.join(root,'artifacts/bim-measurement');
+fs.mkdirSync(directory,{recursive:true});
+const cases=measurementAcceptanceCases().map(value=>({...value,measurement:measureBimQuantities(value.project)}));
+fs.writeFileSync(path.join(directory,'cases.json'),JSON.stringify(cases,null,2)+'\n');
+const referencePath=path.join(directory,'independent-reference.json');
+const result=spawnSync('python',['scripts/validate-bim-measurement.py',directory,'--output',referencePath],{cwd:root,encoding:'utf8',maxBuffer:4*1024*1024});
+if(result.status!==0)throw new Error(result.stderr||result.stdout||'Independent measurement validation failed');
+const report=JSON.parse(fs.readFileSync(referencePath,'utf8')),priced=structuredClone(cases[0].project);
+priced.bim.engineering=emptyBimEngineering();
+priced.bim.engineering.lifecycle.costItems=[{id:'JOINT-PRICE',name:'同一合同体积单价',objectIds:priced.bim.elements.map(e=>e.id),unit:'m3',quantitySource:'netVolume',unitRate:100,currency:'CNY',factor:1.1,kind:'material'}];
+const measurement=measureBimQuantities(priced,{rule:{source:'Acceptance fixture project agreement',basis:'Retain foundation, column, beam order; m3 rate applies to explicitly selected physical objects.',confirmed:true}}),cost=priceBimMeasurement(priced,measurement);
+if(Math.abs(cost.rows[0].cost-1760)>1e-8)throw new Error('Measurement pricing acceptance failed');
+fs.writeFileSync(path.join(directory,'measured-price.json'),JSON.stringify({project:priced,measurement,cost},null,2)+'\n');
+Object.assign(report,{format:'tensorarchitect-bim-measurement-validation',schemaVersion:1,executedAt:new Date().toISOString(),javascriptRuntime:process.version,pricing:{rawVolume:24,measuredVolume:16,explicitUnitRate:100,explicitFactor:1.1,currency:'CNY',calculatedCost:cost.rows[0].cost},scope:{originalQuantityTakeoffUnchanged:true,projectSpecificRule:true,statutoryMeasurementRules:false,curvedAnalyticDeduction:false,externalReferenceDeduction:false,materialLayerDeduction:false},sourceHashes:{}});
+for(const name of ['dist/core/bim-measurement.js','dist/core/bim-geometry.js','dist/core/bim-model.js','dist/core/bim-authoring.js','dist/core/bim-schema.js','dist/core/building-project.js','dist/core/bim-engineering-math.js','tests/bim-measurement.test.mjs','tests/helpers/bim-measurement-fixtures.mjs','scripts/validate-bim-measurement.py','scripts/validate-bim-measurement.mjs'])report.sourceHashes[name]=createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex');
+fs.writeFileSync(path.join(root,'docs/bim-measurement-validation.json'),JSON.stringify(report,null,2)+'\n');
+console.log(JSON.stringify({status:report.status,cases:report.cases.length,occChecks:report.occChecks,shapelyChecks:report.shapelyChecks,maxAbsoluteError:report.maxAbsoluteError,measuredCost:cost.rows[0].cost,report:'docs/bim-measurement-validation.json'}));

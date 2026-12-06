@@ -1,0 +1,884 @@
+{
+  "format": "tensorarchitect-bim-cloudflare-live-validation",
+  "schemaVersion": 1,
+  "runId": "tensorarchitect-bim-acceptance-20261206-738475",
+  "status": "passed",
+  "startedAt": "2026-12-06T16:37:00.867Z",
+  "authentication": {
+    "mode": "ephemeral high-entropy isolated test token",
+    "fixedIdentity": "isolated-acceptance-fixed-owner",
+    "productionAccessLoginTested": false,
+    "missingAndInvalidTokenDenied": true,
+    "forgedIdentityHeaderOverwritten": true
+  },
+  "resources": {
+    "accountId": "d427178f587644e1d8c9632eee249803",
+    "workerName": "tensorarchitect-bim-acceptance-20261206-738475",
+    "workerURL": "https://tensorarchitect-bim-acceptance-20261206-738475.cxs503.workers.dev",
+    "databaseId": "8f324017-06d0-4b17-ab34-52d13ef30612",
+    "databaseName": "tensorarchitect-bim-acceptance-20261206-738475-db",
+    "queueId": "98fa574c99b14b4d981005fe551aceab",
+    "queueName": "tensorarchitect-bim-acceptance-20261206-738475-jobs",
+    "consumerId": "d7b401e13c884a33851c8dde9364e2ac"
+  },
+  "migrations": [
+    {
+      "name": "0001_bim_cde",
+      "sha256": "57f88cd9ef5d00ac0bf880add9ce764cd08d228e0806550fca3ab0922d0420f9",
+      "result": {
+        "success": true,
+        "statements": 17,
+        "allSucceeded": true,
+        "rowsWritten": 33
+      }
+    },
+    {
+      "name": "0002_bim_d1_blobs",
+      "sha256": "b39da04adcb6d5af9fde8bdf83b6b0895ae79026cb86b209c01e9b319f72f6d3",
+      "result": {
+        "success": true,
+        "statements": 10,
+        "allSucceeded": true,
+        "rowsWritten": 18
+      }
+    }
+  ],
+  "checks": [
+    {
+      "phase": "cde",
+      "name": "All tested paths deny missing/invalid token; forged identity cannot select a tenant",
+      "status": "passed"
+    },
+    {
+      "phase": "cde",
+      "name": "Actual D1 immutable snapshot save/read matches complete SHA-256",
+      "status": "passed",
+      "cloudRevision": 1,
+      "bytes": 3002,
+      "sha256": "05a66c4073650418e0d9f8a6225da877fa2516ddd810a097767f7db48fe2aa33"
+    },
+    {
+      "phase": "cde",
+      "name": "Real D1 CAS rejects stale and concurrent writes; original history restores as a new revision",
+      "status": "passed",
+      "revisions": 4,
+      "concurrentWinners": 1,
+      "concurrentConflicts": 1,
+      "restoredSourceRevision": 1
+    },
+    {
+      "phase": "cde",
+      "name": "Version-pinned issue persists and rejects a lost-update CAS",
+      "status": "passed",
+      "issueId": "LIVE-ISSUE",
+      "issueRevision": 2,
+      "modelRevision": 1,
+      "objectId": "EQ-LIVE",
+      "ifcGuid": "2LGal33zHNhAaUISP3yNaH"
+    },
+    {
+      "phase": "cde",
+      "name": "Actual Cloudflare push Queue consumes job and persists real checks pinned to source SHA",
+      "status": "passed",
+      "jobId": "job-80310e5e-2826-43c0-89b3-a4d4cb3c6364",
+      "attempts": 1,
+      "summary": {
+        "hardClashes": 1,
+        "clearanceCandidates": 0,
+        "missingMaterials": 0,
+        "openIssues": 0,
+        "truncated": false,
+        "testedPairs": 1,
+        "engineeringApproved": false
+      }
+    },
+    {
+      "phase": "ai",
+      "name": "Real Workers AI proposal executes production kernels, replays on adoption and persists actual changed geometry",
+      "status": "passed",
+      "providerAttempts": 1,
+      "objectId": "EQ-LIVE",
+      "xBefore": 2,
+      "xAfter": 2.25,
+      "cloudRevision": 5
+    }
+  ],
+  "httpEvidence": [
+    {
+      "phase": "cde",
+      "route": "/__acceptance",
+      "method": "GET",
+      "status": 401,
+      "elapsedMs": 7636,
+      "cfRay": "a65cb6a7da2c35ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "a583c60cebebac828b47495c71f2c1832bd39bc91a38c510ce7d5a99340f5539"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/status",
+      "method": "GET",
+      "status": 401,
+      "elapsedMs": 5378,
+      "cfRay": "a65cb6c9ab5c35ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "a583c60cebebac828b47495c71f2c1832bd39bc91a38c510ce7d5a99340f5539"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/bim/status",
+      "method": "GET",
+      "status": 401,
+      "elapsedMs": 4616,
+      "cfRay": "a65cb6e66c4035ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "a583c60cebebac828b47495c71f2c1832bd39bc91a38c510ce7d5a99340f5539"
+    },
+    {
+      "phase": "cde",
+      "route": "/nonexistent",
+      "method": "GET",
+      "status": 401,
+      "elapsedMs": 4554,
+      "cfRay": "a65cb702b8d835ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "a583c60cebebac828b47495c71f2c1832bd39bc91a38c510ce7d5a99340f5539"
+    },
+    {
+      "phase": "cde",
+      "route": "/__acceptance",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 5751,
+      "cfRay": "a65cb726cb5135ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "485922bb0d9b8055f23a37c0b2c18e5aeff9bbcba93597d3d8591b5b150c6825"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/status",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 5126,
+      "cfRay": "a65cb743da8b35ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "3d6eebc2720648173261ec01d826620cda06ce42bb806e82f17434fc6a6ce40d"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces",
+      "method": "POST",
+      "status": 201,
+      "elapsedMs": 289,
+      "cfRay": "a65cb7471d7435ac-ORD",
+      "requestSHA256": "6c59e8e90acc8c446aa8ef1189763518881369571bc5e0dcd0893d36dacd0503",
+      "responseSHA256": "b93cc04a0031355b0a7c9699593c26f3b6d6ed60433b76bdf8e95f01580da093"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models",
+      "method": "POST",
+      "status": 201,
+      "elapsedMs": 7134,
+      "cfRay": "a65cb765db2935ac-ORD",
+      "requestSHA256": "5a5c38fe215320d5be8e0dc838af1fc15fa20476c7027ee21a7a0bca9cc57672",
+      "responseSHA256": "e5588d2836300b54e5df3228fe092fc1ffb0a8af91d0f41a105a68f0fab64e5b"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 5318,
+      "cfRay": "a65cb7918aa335ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "e5588d2836300b54e5df3228fe092fc1ffb0a8af91d0f41a105a68f0fab64e5b"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/nonexistent-space/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939",
+      "method": "GET",
+      "status": 404,
+      "elapsedMs": 5606,
+      "cfRay": "a65cb7b868d335ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "d516b2ad42abaf0a35ca63e27a844927a189466567b3b85bcccd7974cc37b21a"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939",
+      "method": "PUT",
+      "status": 200,
+      "elapsedMs": 2652,
+      "cfRay": "a65cb7b9fe6b35ac-ORD",
+      "requestSHA256": "2f96fd84d0fd4ed6e575dc4d723948fdbdf0d951f4be46953ebe8ac443298864",
+      "responseSHA256": "71d74fc57ec1e6036326b5246a13f1eae4a9b2f2566a9248c36f30bd5a420d8e"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939",
+      "method": "PUT",
+      "status": 409,
+      "elapsedMs": 627,
+      "cfRay": "a65cb7ca8c4035ac-ORD",
+      "requestSHA256": "9b4b5a56651c3e2c6d665d3f8d3a14a2b503b405ab1c89467330ee9b717ead0d",
+      "responseSHA256": "2f520168c9ce6ffa1719e7a3a6d9ad0ebf632109d0822d1a4fac18fd69b6fe09"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 5713,
+      "cfRay": "a65cb81e08c235ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "f2afde116f618fb9e0c3e7776f3c52e2af208c7b47ce895499673867fc8ca913"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939/versions",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 646,
+      "cfRay": "a65cb823abf935ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "5c6f7ae4c08c8573e0c1b03a6b344552469b489bc4ae8c02dacd1b05f13fc370"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939/versions/1",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 1037,
+      "cfRay": "a65cb827a99335ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "e5588d2836300b54e5df3228fe092fc1ffb0a8af91d0f41a105a68f0fab64e5b"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939",
+      "method": "PUT",
+      "status": 200,
+      "elapsedMs": 1693,
+      "cfRay": "a65cb82e2f4235ac-ORD",
+      "requestSHA256": "bfaf93c0b820c75a90b4fb13f0d6e7fd18d1e1c207b66b34be325eacda4df571",
+      "responseSHA256": "7d8f39b5970288fef432c7834130842d6d62a2a77ca478c6d49ef3694208df1a"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939/versions",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 673,
+      "cfRay": "a65cb838b94a35ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "1750797db8ed46e831b9be855159fbd361c21de9df2ed2e0d718db8bcff34ed2"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939/issues",
+      "method": "POST",
+      "status": 201,
+      "elapsedMs": 1701,
+      "cfRay": "a65cb83cff3c35ac-ORD",
+      "requestSHA256": "c6427bc11700fa9c06e985ef4c2d8768fb7a09ff624e6502cb1e3671cbace433",
+      "responseSHA256": "09fdfe8fd56a6ca5e0176d7957cb86fc40e5b2a2c2addb864664f6cde42a2d92"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939/issues",
+      "method": "POST",
+      "status": 200,
+      "elapsedMs": 6157,
+      "cfRay": "a65cb8639c6335ac-ORD",
+      "requestSHA256": "917b153cf1e46297dbad8d753e772da18931ec8f0c7f10732b8ad44ff38b6093",
+      "responseSHA256": "57bccb17b0fb0705d99cd08390834a128faafa15bfa2c4796a3bab36e4dfd84e"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939/issues",
+      "method": "POST",
+      "status": 409,
+      "elapsedMs": 7725,
+      "cfRay": "a65cb8942c5035ac-ORD",
+      "requestSHA256": "21c06266b51e3b861f6dc15d0eea0f64886e90fe424d9f7bbe1c678a07a6b7d4",
+      "responseSHA256": "407789ccc2bb84f0441d1bb3767c07b3aea7d0bd4145a5db639bfd5d3ffcbf2c"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939/issues/LIVE-ISSUE/versions",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 5780,
+      "cfRay": "a65cb8be8f2835ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "12b86bc2741c1a71401faa46efd53ead9b7448411b0290c0c75e76ee47ef4b06"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/jobs",
+      "method": "POST",
+      "status": 202,
+      "elapsedMs": 6760,
+      "cfRay": "a65cb8e249f435ac-ORD",
+      "requestSHA256": "da31ddcc6b5b1606af29d58f0a1530ce39cad3e32a4e1012323df8462f098af5",
+      "responseSHA256": "9576e971f396afb00f47d87ccb4a2fff4e91a09c9db291c077835bba98138d4d"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/jobs/job-80310e5e-2826-43c0-89b3-a4d4cb3c6364/result",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 849,
+      "cfRay": "a65cb90d098235ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "2ff770ef4e32a4c7971e7ffb8a747a03e20c61fd1cb4b21f79572bd72760c455"
+    },
+    {
+      "phase": "cde",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/audit?limit=200",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 432,
+      "cfRay": "a65cb9125b1d35ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "0bdcd436a04004cc5a9c5edac69afcfba4c0832355af3abb64ac13ac0459fab3"
+    },
+    {
+      "phase": "ai",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 8030,
+      "cfRay": "a65cbc441ca035ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "7d8f39b5970288fef432c7834130842d6d62a2a77ca478c6d49ef3694208df1a"
+    },
+    {
+      "phase": "ai",
+      "route": "/api/bim/status",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 34,
+      "cfRay": "a65cbc49dfb635ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "70330aca7eb6c3be510bded1189a7c4b4528422087915b50da763ba0a1bb378f"
+    },
+    {
+      "phase": "ai",
+      "route": "/api/bim/agent",
+      "method": "POST",
+      "status": 200,
+      "elapsedMs": 13153,
+      "cfRay": "a65cbc4a186835ac-ORD",
+      "requestSHA256": "e802d87192252d916afa53e10cf25b61275d5288d0fb39c77af3ef523b2d85f8",
+      "responseSHA256": "883603db25416769b4ab859519c9f0b51267bdc1613e57277de993aa4ea6bcaf"
+    },
+    {
+      "phase": "ai",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 9904,
+      "cfRay": "a65cbe65ed4635ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "7d8f39b5970288fef432c7834130842d6d62a2a77ca478c6d49ef3694208df1a"
+    },
+    {
+      "phase": "ai",
+      "route": "/api/bim/status",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 38,
+      "cfRay": "a65cbe6b7f6c35ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "70330aca7eb6c3be510bded1189a7c4b4528422087915b50da763ba0a1bb378f"
+    },
+    {
+      "phase": "ai",
+      "route": "/api/bim/agent",
+      "method": "POST",
+      "status": 200,
+      "elapsedMs": 3223,
+      "cfRay": "a65cbe6ba82735ac-ORD",
+      "requestSHA256": "e802d87192252d916afa53e10cf25b61275d5288d0fb39c77af3ef523b2d85f8",
+      "responseSHA256": "94420b845e53245c1ea7391068b37603787a7b8ee88954730340dde79a26f519"
+    },
+    {
+      "phase": "ai",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939",
+      "method": "PUT",
+      "status": 200,
+      "elapsedMs": 2581,
+      "cfRay": "a65cbe800d0735ac-ORD",
+      "requestSHA256": "5e8f13fa0b4bcd812012abc234fc8b5a9361216e13d9d88d628e6743b59505be",
+      "responseSHA256": "5483cc8a11d251b28eae769d2c85c00c3690c7a2aeb7bf64c990c409bde8f6a3"
+    },
+    {
+      "phase": "ai",
+      "route": "/api/cde/workspaces/space-0084e3f9-10dd-4923-ae6d-172b6cd7b817/models/model-eb83a6e0-efd8-4256-997c-4ed1a1826939",
+      "method": "GET",
+      "status": 200,
+      "elapsedMs": 862,
+      "cfRay": "a65cbe9029bc35ac-ORD",
+      "requestSHA256": null,
+      "responseSHA256": "5483cc8a11d251b28eae769d2c85c00c3690c7a2aeb7bf64c990c409bde8f6a3"
+    }
+  ],
+  "phases": {
+    "cde": {
+      "status": "passed",
+      "startedAt": "2026-12-06T16:37:00.868Z",
+      "bundleSHA256": "b3adb8259760a03613bfddbf57728150d10ecd1b49c8d5ad1018f55814964105",
+      "completedAt": "2026-12-06T16:38:47.851Z",
+      "workerVersionId": "a063d342-eea4-4143-8867-161f82a804ab",
+      "workerDeploymentId": "c8e4caeb-f1fb-4000-a11a-fb9cadf7210b",
+      "uploadDeploymentId": "a063d342eea441438867161f82a804ab"
+    },
+    "ai": {
+      "status": "passed",
+      "startedAt": "2026-12-06T16:42:16.556Z",
+      "bundleSHA256": "a0991950e9bfea2860d602580055ab1e51d0ff7c87ae7d121e3ed3caf4a53c24",
+      "completedAt": "2026-12-06T16:42:33.204Z",
+      "workerVersionId": "c3322cbf-1382-40cf-95ab-6265f835702e",
+      "workerDeploymentId": "e48e4caf-a7b9-4cab-9ece-e0b6937edfaa",
+      "uploadDeploymentId": "c3322cbf138240cf95ab6265f835702e"
+    }
+  },
+  "cleanup": {
+    "status": "verified-deleted",
+    "steps": [
+      {
+        "kind": "consumer",
+        "id": "d7b401e13c884a33851c8dde9364e2ac",
+        "success": true,
+        "deletedAt": "2026-12-06T16:43:26.164Z"
+      },
+      {
+        "kind": "worker",
+        "id": "tensorarchitect-bim-acceptance-20261206-738475",
+        "success": true,
+        "deletedAt": "2026-12-06T16:43:26.548Z"
+      },
+      {
+        "kind": "queue",
+        "id": "98fa574c99b14b4d981005fe551aceab",
+        "success": true,
+        "deletedAt": "2026-12-06T16:43:26.779Z"
+      },
+      {
+        "kind": "database",
+        "id": "8f324017-06d0-4b17-ab34-52d13ef30612",
+        "success": true,
+        "deletedAt": "2026-12-06T16:43:27.698Z"
+      }
+    ],
+    "verifications": [
+      {
+        "kind": "worker",
+        "checkedAt": "2026-12-06T16:43:39.533Z",
+        "error": "Error: Cloudflare API error: GET /accounts/d427178f587644e1d8c9632eee249803/workers/scripts/tensorarchitect-bim-acceptance-20261206-738475/subdomain returned HTTP 404 (Ray ID a65cc02de9cae068-ICN).\n\n{\n  \"result\": null,\n  \"success\": false,\n  \"errors\": [\n    {\n      \"code\": 10007,\n      \"message\": \"This Worker does not exist on your account.\"\n    }\n  ],\n  \"messages\": []\n}"
+      },
+      {
+        "kind": "queue",
+        "checkedAt": "2026-12-06T16:43:39.501Z",
+        "error": "Error: Cloudflare API error: GET /accounts/d427178f587644e1d8c9632eee249803/queues/98fa574c99b14b4d981005fe551aceab returned HTTP 404 (Ray ID a65cc02de9c9e068-ICN).\n\n{\n  \"result\": null,\n  \"success\": false,\n  \"errors\": [\n    {\n      \"code\": 11000,\n      \"message\": \"Queue '98fa574c99b14b4d981005fe551aceab' not found. Please verify it exists and try again.\"\n    }\n  ],\n  \"messages\": []\n}"
+      },
+      {
+        "kind": "database",
+        "checkedAt": "2026-12-06T16:43:38.829Z",
+        "error": "Error: Cloudflare API error: GET /accounts/d427178f587644e1d8c9632eee249803/d1/database/8f324017-06d0-4b17-ab34-52d13ef30612 returned HTTP 404 (Ray ID a65cc02de9c8e068-ICN).\n\n{\n  \"messages\": [],\n  \"result\": null,\n  \"success\": false,\n  \"errors\": [\n    {\n      \"code\": 7404,\n      \"message\": \"The database 8f324017-06d0-4b17-ab34-52d13ef30612 could not be found\"\n    }\n  ]\n}"
+      }
+    ],
+    "tokenDeleted": true,
+    "completedAt": "2026-12-06T16:43:59.787246+00:00"
+  },
+  "scope": {
+    "productionResourcesUsed": false,
+    "productionLoginTested": false,
+    "realCloudflareD1": true,
+    "realCloudflareQueueRequested": true,
+    "realWorkersAIRequested": true,
+    "realCloudflareQueueConsumed": true,
+    "realWorkersAICompleted": true,
+    "largeModelCapacityTested": false,
+    "multiUserCloudRBACTested": false,
+    "browserAccessLoginTested": false,
+    "cpuLimitOverrideApplied": false,
+    "billingPlanChanged": false
+  },
+  "deployments": [
+    {
+      "executedAt": "2026-12-06T16:32:33.663Z",
+      "worker": {
+        "id": "tensorarchitect-bim-acceptance-20261206-738475",
+        "etag": "270bffa550a00a35caf502114889df67d2998aaf34c200cf6fc7b3c0f31d69c8",
+        "modified_on": "2026-12-06T16:32:33.303833Z",
+        "deployment_id": "a063d342eea441438867161f82a804ab",
+        "handlers": [
+          "fetch",
+          "queue"
+        ]
+      },
+      "bundleSHA256": "b3adb8259760a03613bfddbf57728150d10ecd1b49c8d5ad1018f55814964105",
+      "bundleBytes": 434989,
+      "sourceHashes": {
+        "dist/core/bim-agent.js": "9eca9d6cb968c38b2c384844a7d6ba3cf17644f5002bb7eb4f1518cb626fc48e",
+        "dist/core/bim-authoring-commands.js": "668c46bcc19752fc5130eb879b3f7a8f365d487a8b0247d7b9703cec51c7f8b4",
+        "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+        "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+        "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+        "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+        "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+        "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+        "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+        "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+        "dist/core/bim-model.js": "112508db5cd2335061a78f27352130a93baf08c47928d7601473040653237607",
+        "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
+        "dist/core/bim-rules.js": "1d4de8a3f58c964b0e5b75614cb9d5d73cccd3462f32019ead7f7dad9ef8310b",
+        "dist/core/bim-schema.js": "2f31ccc88a23d528321e63506b9af2e1c46ec0f0952d6fa0c563eafc53d5ada8",
+        "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+        "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+        "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+        "dist/core/building-io.js": "b503d04f36795821330cba9d08cad0ce3ba7a87d985516592bf101cf8a3f4f61",
+        "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+        "dist/core/building-quality.js": "ee94fe2b801eb8cf37f7ec1821ad9015e8960d0958afe4c2a6e00d99987926ba",
+        "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+        "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+        "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+        "dist/core/design-agent.js": "0d3f164fb3f83accfcc6a5efd96b36c092cbb065a71841aee859d3a964c909b1",
+        "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
+        "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca",
+        "scripts/cloudflare-live-harness.mjs": "83c5edf26a5dab72269858ad3ff5fb298a37812359e4cba427061ffe344506a1",
+        "server/bim-agent-service.js": "325251ecf21350765330c704faca6a96442ede4ad962c68a9afd7ddf67b1c076",
+        "server/building-service.js": "c5d8f178b3cad675de992eaad6f5e29f27e813e9104085eeefd6a9c5897dbb1f",
+        "server/cde-d1-storage.js": "84340dbebab1d5ab5bd4acdeaa8b3fed0c8541e35b99eb3df7d4d20fc5ca291d",
+        "server/cde-service.js": "fe388b9f1659b73b61ada8f3823c39ea1b59884e84a43ccb7e343ed7b99654fa",
+        "server/cloudflare-model.js": "bb2ebfa0612a1fc33f9566c25afc82d8a63294137104e75ba3e55bb6c0b02b03",
+        "server/design-prompts.js": "5fdf3c996208debee4307fdacb2ccc55b39c0ffbe5c1ae3d350f2b0fcf72a0a0",
+        "server/design-service.js": "0788853a44d1bdd2731fc410714bdbbad1fc93af2c95f26b9c4c55a014f03ae0",
+        "server/model-client.js": "21c56e058cfe1ef850dfa10a4bf3414a9a5a83fb9b07d262042c61c23a5a7676",
+        "server/project-service.js": "4cf7cae2467abd047e73135217f08a86dea7b9dc4bc97dd7f30e8e94dbda5eae",
+        "server/site-worker.js": "cf642996d77ca2cf40faa74ff7038348923de6208621fa2b7c3be27037dc626e",
+        "drizzle/0001_bim_cde.sql": "57f88cd9ef5d00ac0bf880add9ce764cd08d228e0806550fca3ab0922d0420f9",
+        "drizzle/0002_bim_d1_blobs.sql": "b39da04adcb6d5af9fde8bdf83b6b0895ae79026cb86b209c01e9b319f72f6d3",
+        "scripts/build-cloudflare-live.mjs": "0d86a5531e465cf8059fd24793402a790e9c2062ffb7f3bc094f05900b7b0e26"
+      }
+    },
+    {
+      "executedAt": "2026-12-06T16:40:48.647Z",
+      "worker": {
+        "id": "tensorarchitect-bim-acceptance-20261206-738475",
+        "etag": "3f942fc3263559bf3c62848e982142d9f9c5de5787360fef377a5031845abd69",
+        "modified_on": "2026-12-06T16:40:48.215904Z",
+        "deployment_id": "c3322cbf138240cf95ab6265f835702e",
+        "handlers": [
+          "fetch",
+          "queue"
+        ]
+      },
+      "bundleSHA256": "a0991950e9bfea2860d602580055ab1e51d0ff7c87ae7d121e3ed3caf4a53c24",
+      "bundleBytes": 440876,
+      "sourceHashes": {
+        "dist/core/bim-agent.js": "58e498d8aa64a6f497d4a4d5177910b545f8d600445a4e74f21977fedbb1d27e",
+        "dist/core/bim-authoring-commands.js": "668c46bcc19752fc5130eb879b3f7a8f365d487a8b0247d7b9703cec51c7f8b4",
+        "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+        "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+        "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+        "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+        "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+        "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+        "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+        "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+        "dist/core/bim-model.js": "112508db5cd2335061a78f27352130a93baf08c47928d7601473040653237607",
+        "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
+        "dist/core/bim-rules.js": "1d4de8a3f58c964b0e5b75614cb9d5d73cccd3462f32019ead7f7dad9ef8310b",
+        "dist/core/bim-schema.js": "2f31ccc88a23d528321e63506b9af2e1c46ec0f0952d6fa0c563eafc53d5ada8",
+        "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+        "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+        "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+        "dist/core/building-io.js": "b503d04f36795821330cba9d08cad0ce3ba7a87d985516592bf101cf8a3f4f61",
+        "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+        "dist/core/building-quality.js": "ee94fe2b801eb8cf37f7ec1821ad9015e8960d0958afe4c2a6e00d99987926ba",
+        "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+        "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+        "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+        "dist/core/design-agent.js": "0d3f164fb3f83accfcc6a5efd96b36c092cbb065a71841aee859d3a964c909b1",
+        "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
+        "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca",
+        "scripts/cloudflare-live-harness.mjs": "83c5edf26a5dab72269858ad3ff5fb298a37812359e4cba427061ffe344506a1",
+        "server/bim-agent-service.js": "55ef5f7884759f1cba24724a520ee469ad0a2ef6a7f3c15a4cdcc354cb173791",
+        "server/building-service.js": "c5d8f178b3cad675de992eaad6f5e29f27e813e9104085eeefd6a9c5897dbb1f",
+        "server/cde-d1-storage.js": "84340dbebab1d5ab5bd4acdeaa8b3fed0c8541e35b99eb3df7d4d20fc5ca291d",
+        "server/cde-service.js": "fe388b9f1659b73b61ada8f3823c39ea1b59884e84a43ccb7e343ed7b99654fa",
+        "server/cloudflare-model.js": "bb2ebfa0612a1fc33f9566c25afc82d8a63294137104e75ba3e55bb6c0b02b03",
+        "server/design-prompts.js": "5fdf3c996208debee4307fdacb2ccc55b39c0ffbe5c1ae3d350f2b0fcf72a0a0",
+        "server/design-service.js": "0788853a44d1bdd2731fc410714bdbbad1fc93af2c95f26b9c4c55a014f03ae0",
+        "server/model-client.js": "21c56e058cfe1ef850dfa10a4bf3414a9a5a83fb9b07d262042c61c23a5a7676",
+        "server/project-service.js": "4cf7cae2467abd047e73135217f08a86dea7b9dc4bc97dd7f30e8e94dbda5eae",
+        "server/site-worker.js": "cf642996d77ca2cf40faa74ff7038348923de6208621fa2b7c3be27037dc626e",
+        "drizzle/0001_bim_cde.sql": "57f88cd9ef5d00ac0bf880add9ce764cd08d228e0806550fca3ab0922d0420f9",
+        "drizzle/0002_bim_d1_blobs.sql": "b39da04adcb6d5af9fde8bdf83b6b0895ae79026cb86b209c01e9b319f72f6d3",
+        "scripts/build-cloudflare-live.mjs": "e70b9b2f8676afd6ee81d59105af481469967a832ec74e0498758671bce32886"
+      }
+    }
+  ],
+  "sourceHashes": {
+    "dist/core/bim-agent.js": "58e498d8aa64a6f497d4a4d5177910b545f8d600445a4e74f21977fedbb1d27e",
+    "dist/core/bim-authoring-commands.js": "668c46bcc19752fc5130eb879b3f7a8f365d487a8b0247d7b9703cec51c7f8b4",
+    "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+    "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+    "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+    "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+    "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+    "dist/core/bim-model.js": "112508db5cd2335061a78f27352130a93baf08c47928d7601473040653237607",
+    "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
+    "dist/core/bim-rules.js": "1d4de8a3f58c964b0e5b75614cb9d5d73cccd3462f32019ead7f7dad9ef8310b",
+    "dist/core/bim-schema.js": "2f31ccc88a23d528321e63506b9af2e1c46ec0f0952d6fa0c563eafc53d5ada8",
+    "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+    "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+    "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+    "dist/core/building-io.js": "b503d04f36795821330cba9d08cad0ce3ba7a87d985516592bf101cf8a3f4f61",
+    "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+    "dist/core/building-quality.js": "ee94fe2b801eb8cf37f7ec1821ad9015e8960d0958afe4c2a6e00d99987926ba",
+    "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+    "dist/core/design-agent.js": "0d3f164fb3f83accfcc6a5efd96b36c092cbb065a71841aee859d3a964c909b1",
+    "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
+    "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca",
+    "scripts/cloudflare-live-harness.mjs": "83c5edf26a5dab72269858ad3ff5fb298a37812359e4cba427061ffe344506a1",
+    "server/bim-agent-service.js": "55ef5f7884759f1cba24724a520ee469ad0a2ef6a7f3c15a4cdcc354cb173791",
+    "server/building-service.js": "c5d8f178b3cad675de992eaad6f5e29f27e813e9104085eeefd6a9c5897dbb1f",
+    "server/cde-d1-storage.js": "84340dbebab1d5ab5bd4acdeaa8b3fed0c8541e35b99eb3df7d4d20fc5ca291d",
+    "server/cde-service.js": "fe388b9f1659b73b61ada8f3823c39ea1b59884e84a43ccb7e343ed7b99654fa",
+    "server/cloudflare-model.js": "bb2ebfa0612a1fc33f9566c25afc82d8a63294137104e75ba3e55bb6c0b02b03",
+    "server/design-prompts.js": "5fdf3c996208debee4307fdacb2ccc55b39c0ffbe5c1ae3d350f2b0fcf72a0a0",
+    "server/design-service.js": "0788853a44d1bdd2731fc410714bdbbad1fc93af2c95f26b9c4c55a014f03ae0",
+    "server/model-client.js": "21c56e058cfe1ef850dfa10a4bf3414a9a5a83fb9b07d262042c61c23a5a7676",
+    "server/project-service.js": "4cf7cae2467abd047e73135217f08a86dea7b9dc4bc97dd7f30e8e94dbda5eae",
+    "server/site-worker.js": "cf642996d77ca2cf40faa74ff7038348923de6208621fa2b7c3be27037dc626e",
+    "drizzle/0001_bim_cde.sql": "57f88cd9ef5d00ac0bf880add9ce764cd08d228e0806550fca3ab0922d0420f9",
+    "drizzle/0002_bim_d1_blobs.sql": "b39da04adcb6d5af9fde8bdf83b6b0895ae79026cb86b209c01e9b319f72f6d3",
+    "scripts/build-cloudflare-live.mjs": "e70b9b2f8676afd6ee81d59105af481469967a832ec74e0498758671bce32886",
+    "scripts/validate-cloudflare-live.mjs": "07ecfd6543cf37c9a593416220d817555ad9e04572c67d2cc5bf3dd5c3c5878a"
+  },
+  "storage": {
+    "userId": "isolated-acceptance-fixed-owner",
+    "available": true,
+    "configured": true,
+    "storage": "d1-chunked",
+    "storageDescription": "D1 metadata + private immutable chunks",
+    "maxSnapshotBytes": 4194304,
+    "storageLimits": {
+      "maxSnapshotBytes": 4194304,
+      "workspaceBytes": 33554432,
+      "globalBytes": 134217728,
+      "workspaceObjects": 1024,
+      "globalObjects": 4096,
+      "dailyWorkspaceBytes": 16777216,
+      "dailyGlobalBytes": 33554432,
+      "dailyWorkspaceObjects": 128,
+      "dailyGlobalObjects": 512
+    },
+    "queueConfigured": true,
+    "missing": []
+  },
+  "queue": {
+    "jobId": "job-80310e5e-2826-43c0-89b3-a4d4cb3c6364",
+    "initialState": "queued",
+    "dispatchState": "sent",
+    "observed": [
+      {
+        "at": "2026-12-06T16:38:41.402Z",
+        "status": "queued"
+      },
+      {
+        "at": "2026-12-06T16:38:44.040Z",
+        "status": "running"
+      },
+      {
+        "at": "2026-12-06T16:38:46.557Z",
+        "status": "completed"
+      }
+    ],
+    "finalState": "completed",
+    "attempts": 1,
+    "inputSHA256": "05a66c4073650418e0d9f8a6225da877fa2516ddd810a097767f7db48fe2aa33",
+    "resultSHA256": "73d6281a6cdd19276e717654bad5c50c38d66a917fe8dbc89f5315c11bdc3e9a",
+    "actualCheckSummary": {
+      "hardClashes": 1,
+      "clearanceCandidates": 0,
+      "missingMaterials": 0,
+      "openIssues": 0,
+      "truncated": false,
+      "testedPairs": 1,
+      "engineeringApproved": false
+    },
+    "auditActions": [
+      "job.completed",
+      "job.started",
+      "job.queued"
+    ],
+    "resultSHA256VerifiedAgainstD1": true,
+    "resultBytes": 8259
+  },
+  "cde": {
+    "workspaceId": "space-0084e3f9-10dd-4923-ae6d-172b6cd7b817",
+    "modelId": "model-eb83a6e0-efd8-4256-997c-4ed1a1826939",
+    "revisions": 4,
+    "initialSHA256": "05a66c4073650418e0d9f8a6225da877fa2516ddd810a097767f7db48fe2aa33"
+  },
+  "previousPhaseAttempts": [
+    {
+      "phase": "ai",
+      "status": "failed",
+      "startedAt": "2026-12-06T16:40:51.135Z",
+      "deployment": "c3322cbf138240cf95ab6265f835702e",
+      "bundleSHA256": "a0991950e9bfea2860d602580055ab1e51d0ff7c87ae7d121e3ed3caf4a53c24",
+      "completedAt": "2026-12-06T16:41:12.363Z",
+      "error": {
+        "name": "AssertionError",
+        "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ '@cf/meta/llama-3.3-70b-json'\n- '@cf/meta/llama-3.3-70b-instruct-fp8-fast'\n                          ^\n"
+      }
+    }
+  ],
+  "model": {
+    "provider": "cloudflare",
+    "requestedModel": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "reportedModel": "@cf/meta/llama-3.3-70b-json",
+    "providerAttempts": 1,
+    "orchestrationRequests": 2,
+    "usage": {
+      "inputTokens": 1953,
+      "outputTokens": 103,
+      "totalTokens": 2056
+    },
+    "runId": "bim-agent-d3c84d7a-0bb5-4e85-ad38-1245163836cb",
+    "startedAt": "2026-12-06T16:42:26.515Z",
+    "completedAt": "2026-12-06T16:42:29.689Z",
+    "toolActions": [
+      {
+        "tool": "model",
+        "arguments": {
+          "op": "update",
+          "collection": "elements",
+          "id": "EQ-LIVE",
+          "changes": {
+            "geometry": {
+              "kind": "box",
+              "x": 2.25,
+              "y": 2,
+              "z": 0.5,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotation": 0
+            }
+          }
+        },
+        "reason": "更新设备 EQ-LIVE 的几何属性以满足新的设计要求"
+      }
+    ],
+    "proposalSource": "deterministic-kernels",
+    "applicable": true,
+    "newHardClashes": 0,
+    "beforeProjectKey": "building-v1:2519:4500f672630ed8f3",
+    "afterProjectKey": "building-v1:2522:8fdf633405d05a3f",
+    "beforeNativeRevision": 1,
+    "afterNativeRevision": 2,
+    "beforeGeometry": {
+      "kind": "box",
+      "x": 2,
+      "y": 2,
+      "z": 0.5,
+      "width": 1,
+      "depth": 1,
+      "height": 1,
+      "rotation": 0
+    },
+    "afterGeometry": {
+      "kind": "box",
+      "x": 2.25,
+      "y": 2,
+      "z": 0.5,
+      "width": 1,
+      "depth": 1,
+      "height": 1,
+      "rotation": 0
+    },
+    "worldTranslation": [
+      0.25,
+      0,
+      0
+    ],
+    "volumeBefore": 1,
+    "volumeAfter": 1,
+    "cloudRevision": 5,
+    "cloudSHA256": "60d926d34a0ec49ed877baa40265564c71208f60f3a1eeecf812800bc0a22327",
+    "engineeringApproved": false,
+    "firstResponseBodyRetained": false,
+    "firstOrchestrationProviderAttempts": null,
+    "firstOrchestrationNote": "HTTP 200; reported-model equality was an invalid runner assumption. Raw response SHA retained; response body was not captured before the assertion. Only the second response was adopted. Successful second orchestration used one provider call."
+  },
+  "cloudApiEvidence": {
+    "queriedAt": "2026-12-06T16:42:39.590Z",
+    "workerVersions": [
+      {
+        "id": "c3322cbf-1382-40cf-95ab-6265f835702e",
+        "number": 2,
+        "createdOn": "2026-12-06T16:40:48.215904Z",
+        "source": "api"
+      },
+      {
+        "id": "a063d342-eea4-4143-8867-161f82a804ab",
+        "number": 1,
+        "createdOn": "2026-12-06T16:32:33.303833Z",
+        "source": "api"
+      }
+    ],
+    "workerDeployments": [
+      {
+        "id": "e48e4caf-a7b9-4cab-9ece-e0b6937edfaa",
+        "source": "api",
+        "strategy": "percentage",
+        "versions": [
+          {
+            "version_id": "c3322cbf-1382-40cf-95ab-6265f835702e",
+            "percentage": 100
+          }
+        ],
+        "createdOn": "2026-12-06T16:40:48.215904Z"
+      },
+      {
+        "id": "c8e4caeb-f1fb-4000-a11a-fb9cadf7210b",
+        "source": "api",
+        "strategy": "percentage",
+        "versions": [
+          {
+            "version_id": "a063d342-eea4-4143-8867-161f82a804ab",
+            "percentage": 100
+          }
+        ],
+        "createdOn": "2026-12-06T16:32:33.303833Z"
+      }
+    ],
+    "jobRow": {
+      "id": "job-80310e5e-2826-43c0-89b3-a4d4cb3c6364",
+      "status": "completed",
+      "model_revision": 1,
+      "attempts": 1,
+      "result_sha256": "73d6281a6cdd19276e717654bad5c50c38d66a917fe8dbc89f5315c11bdc3e9a",
+      "result_bytes": 8259
+    }
+  },
+  "finishedAt": "2026-12-06T16:43:59.787246+00:00",
+  "sourceVerification": {
+    "checkedAt": "2026-12-06T16:43:59.787246+00:00",
+    "sourceFiles": 41,
+    "mismatches": []
+  }
+}

@@ -1,0 +1,776 @@
+{
+  "format": "tensorarchitect-independent-engineering-validation",
+  "schemaVersion": 1,
+  "status": "passed",
+  "seed": 147021,
+  "sourceHashes": {
+    "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+    "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+    "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+    "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+    "dist/core/bim-rules.js": "1d4de8a3f58c964b0e5b75614cb9d5d73cccd3462f32019ead7f7dad9ef8310b",
+    "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
+    "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+    "scripts/bim-engineering-audit-cases.mjs": "3f79911f5f90f9e12f4c5680389e55bf71179727965f5ac15b166ad699ba8168",
+    "scripts/validate-bim-engineering-independent.py": "6b86c92f805f31256606306cddf31bd8efc4271b6e40240073e8849e92db1db2"
+  },
+  "sourceUnchangedDuringRun": true,
+  "caseDataSha256": "44412d0f573225f54742b57914fc18d2fa4a8c603ba48bab4cdf8f751dea7099",
+  "versions": {
+    "node": "v24.22.3",
+    "python": "3.12.16",
+    "numpy": "2.4.6",
+    "PyNiteFEA": "3.2.2",
+    "WNTR": "1.5.0",
+    "EPANET": "2.2",
+    "XMLSchema": "4.3.2"
+  },
+  "predefinedTolerances": {
+    "closedFormNormalized": 1e-09,
+    "independentFrameNormalized": 1e-07,
+    "epanetFlowRelative": 0.02,
+    "epanetHeadLossRelative": 0.02
+  },
+  "counts": {
+    "closedFormBeams": 36,
+    "PyNiteFrames": 20,
+    "EPANETNetworks": 16,
+    "IDSFiles": 1
+  },
+  "comparisons": [
+    {
+      "id": "analytic-0",
+      "reference": "inclined-cantilever-tip",
+      "maxNormalizedError": 4.455841627431755e-15,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-1",
+      "reference": "simply-supported-udl",
+      "maxNormalizedError": 2.4859394976934145e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-2",
+      "reference": "fixed-fixed-udl",
+      "maxNormalizedError": 0.0,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-3",
+      "reference": "inclined-cantilever-tip",
+      "maxNormalizedError": 6.641677115391175e-12,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-4",
+      "reference": "simply-supported-udl",
+      "maxNormalizedError": 1.8336693222422736e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-5",
+      "reference": "fixed-fixed-udl",
+      "maxNormalizedError": 2.6914965203115143e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-6",
+      "reference": "inclined-cantilever-tip",
+      "maxNormalizedError": 3.148332801148418e-13,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-7",
+      "reference": "simply-supported-udl",
+      "maxNormalizedError": 2.8951934202004814e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-8",
+      "reference": "fixed-fixed-udl",
+      "maxNormalizedError": 0.0,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-9",
+      "reference": "inclined-cantilever-tip",
+      "maxNormalizedError": 3.69961264428169e-14,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-10",
+      "reference": "simply-supported-udl",
+      "maxNormalizedError": 1.7555452469856748e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-11",
+      "reference": "fixed-fixed-udl",
+      "maxNormalizedError": 0.0,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-12",
+      "reference": "inclined-cantilever-tip",
+      "maxNormalizedError": 3.3021577231478918e-12,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-13",
+      "reference": "simply-supported-udl",
+      "maxNormalizedError": 1.4610015635370865e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-14",
+      "reference": "fixed-fixed-udl",
+      "maxNormalizedError": 2.3136138753966533e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-15",
+      "reference": "inclined-cantilever-tip",
+      "maxNormalizedError": 2.96509144916438e-14,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-16",
+      "reference": "simply-supported-udl",
+      "maxNormalizedError": 1.2167877237229238e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-17",
+      "reference": "fixed-fixed-udl",
+      "maxNormalizedError": 3.6687045688006237e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-18",
+      "reference": "inclined-cantilever-tip",
+      "maxNormalizedError": 8.906058265144636e-13,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-19",
+      "reference": "simply-supported-udl",
+      "maxNormalizedError": 0.0,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-20",
+      "reference": "fixed-fixed-udl",
+      "maxNormalizedError": 0.0,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-21",
+      "reference": "inclined-cantilever-tip",
+      "maxNormalizedError": 5.4909538849657536e-14,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-22",
+      "reference": "simply-supported-udl",
+      "maxNormalizedError": 1.9557592919540522e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-23",
+      "reference": "fixed-fixed-udl",
+      "maxNormalizedError": 1.8372010613604368e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-24",
+      "reference": "inclined-cantilever-tip",
+      "maxNormalizedError": 8.369086159676305e-14,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-25",
+      "reference": "simply-supported-udl",
+      "maxNormalizedError": 2.1552751924682645e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-26",
+      "reference": "fixed-fixed-udl",
+      "maxNormalizedError": 1.9002182354637222e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-27",
+      "reference": "inclined-cantilever-tip",
+      "maxNormalizedError": 1.9939228412981446e-14,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-28",
+      "reference": "simply-supported-udl",
+      "maxNormalizedError": 2.0441758609495653e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-29",
+      "reference": "fixed-fixed-udl",
+      "maxNormalizedError": 1.5845342218957746e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-30",
+      "reference": "inclined-cantilever-tip",
+      "maxNormalizedError": 1.0442812345208103e-14,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-31",
+      "reference": "simply-supported-udl",
+      "maxNormalizedError": 2.158971291855898e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-32",
+      "reference": "fixed-fixed-udl",
+      "maxNormalizedError": 0.0,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-33",
+      "reference": "inclined-cantilever-tip",
+      "maxNormalizedError": 1.2779576105918056e-14,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-34",
+      "reference": "simply-supported-udl",
+      "maxNormalizedError": 1.3987691839066163e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "analytic-35",
+      "reference": "fixed-fixed-udl",
+      "maxNormalizedError": 1.617164447263533e-16,
+      "tolerance": 1e-09,
+      "passed": true
+    },
+    {
+      "id": "frame-0",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 4,
+      "members": 3,
+      "maxNormalizedError": 1.4713532380171675e-14,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-1",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 9,
+      "members": 10,
+      "maxNormalizedError": 2.161207920838263e-13,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-2",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 8,
+      "members": 7,
+      "maxNormalizedError": 3.787683871525293e-14,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-3",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 6,
+      "members": 6,
+      "maxNormalizedError": 3.750041228196301e-13,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-4",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 6,
+      "members": 5,
+      "maxNormalizedError": 1.0906248031022682e-14,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-5",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 12,
+      "members": 14,
+      "maxNormalizedError": 8.256668398551667e-15,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-6",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 4,
+      "members": 3,
+      "maxNormalizedError": 6.610174101778494e-16,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-7",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 9,
+      "members": 10,
+      "maxNormalizedError": 1.1793896603317282e-13,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-8",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 8,
+      "members": 7,
+      "maxNormalizedError": 1.8925556042754213e-14,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-9",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 6,
+      "members": 6,
+      "maxNormalizedError": 6.189501727145162e-14,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-10",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 6,
+      "members": 5,
+      "maxNormalizedError": 5.558456718392241e-14,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-11",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 12,
+      "members": 14,
+      "maxNormalizedError": 1.908730199591623e-12,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-12",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 4,
+      "members": 3,
+      "maxNormalizedError": 2.164402806314246e-13,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-13",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 9,
+      "members": 10,
+      "maxNormalizedError": 2.0954892960790958e-13,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-14",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 8,
+      "members": 7,
+      "maxNormalizedError": 1.0684382288553326e-12,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-15",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 6,
+      "members": 6,
+      "maxNormalizedError": 4.798145779630911e-14,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-16",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 6,
+      "members": 5,
+      "maxNormalizedError": 1.433713590596852e-14,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-17",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 12,
+      "members": 14,
+      "maxNormalizedError": 9.8826873919506e-14,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-18",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 4,
+      "members": 3,
+      "maxNormalizedError": 1.3914414281660008e-16,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "frame-19",
+      "reference": "PyNiteFEA 3D elastic frame with planar constraints",
+      "nodes": 9,
+      "members": 10,
+      "maxNormalizedError": 9.432433182237175e-14,
+      "tolerance": 1e-07,
+      "passed": true
+    },
+    {
+      "id": "network-0",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "laminar",
+      "maxFlowErrorNormalizedByNetworkFlow": 5.7518230821065524e-08,
+      "maxHeadErrorNormalizedByHeadLoss": 0.0008044842441687979,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 1.8204590921067033e-20,
+        "energyPa": 1.4210854715202004e-14,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-1",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "laminar",
+      "maxFlowErrorNormalizedByNetworkFlow": 2.9597683317424683e-08,
+      "maxHeadErrorNormalizedByHeadLoss": 0.0008042127810953955,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 6.97478692504713e-21,
+        "energyPa": 7.105427357601002e-15,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-2",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "laminar",
+      "maxFlowErrorNormalizedByNetworkFlow": 1.0364660030642623e-07,
+      "maxHeadErrorNormalizedByHeadLoss": 0.0008095209326190901,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 1.2374621963793294e-20,
+        "energyPa": 2.842170943040401e-14,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-3",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "laminar",
+      "maxFlowErrorNormalizedByNetworkFlow": 8.299419494162706e-08,
+      "maxHeadErrorNormalizedByHeadLoss": 0.0008014877028326411,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 2.2287554424628778e-20,
+        "energyPa": 1.4210854715202004e-14,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-4",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "turbulent",
+      "maxFlowErrorNormalizedByNetworkFlow": 9.423576771157408e-05,
+      "maxHeadErrorNormalizedByHeadLoss": 0.003516385053083621,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 3.604226292419632e-13,
+        "energyPa": 9.094947017729282e-13,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-5",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "turbulent",
+      "maxFlowErrorNormalizedByNetworkFlow": 0.0001564446630934351,
+      "maxHeadErrorNormalizedByHeadLoss": 0.0044473962639897955,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 1.691355389077387e-16,
+        "energyPa": 9.094947017729282e-13,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-6",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "turbulent",
+      "maxFlowErrorNormalizedByNetworkFlow": 0.00040310708909649303,
+      "maxHeadErrorNormalizedByHeadLoss": 0.005575222978651268,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 7.45931094670027e-17,
+        "energyPa": 1.8189894035458565e-12,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-7",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "turbulent",
+      "maxFlowErrorNormalizedByNetworkFlow": 0.0003254997213355252,
+      "maxHeadErrorNormalizedByHeadLoss": 0.0013293311878186931,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 4.158045435742608e-14,
+        "energyPa": 9.094947017729282e-13,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-8",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "turbulent",
+      "maxFlowErrorNormalizedByNetworkFlow": 0.0008370701493074517,
+      "maxHeadErrorNormalizedByHeadLoss": 0.0020981228102936286,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 3.4760215539275663e-13,
+        "energyPa": 4.547473508864641e-13,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-9",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "turbulent",
+      "maxFlowErrorNormalizedByNetworkFlow": 0.0004716544111809417,
+      "maxHeadErrorNormalizedByHeadLoss": 0.0012087809650111812,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 1.3537348325654008e-14,
+        "energyPa": 4.547473508864641e-13,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-10",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "turbulent",
+      "maxFlowErrorNormalizedByNetworkFlow": 0.0002629175353037007,
+      "maxHeadErrorNormalizedByHeadLoss": 0.006288745879469648,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 3.5561831257524545e-17,
+        "energyPa": 3.637978807091713e-12,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-11",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "turbulent",
+      "maxFlowErrorNormalizedByNetworkFlow": 0.0006563995415626553,
+      "maxHeadErrorNormalizedByHeadLoss": 0.001060672411093559,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 5.406211502773095e-15,
+        "energyPa": 9.094947017729282e-13,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-12",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "turbulent",
+      "maxFlowErrorNormalizedByNetworkFlow": 0.0009996033046449362,
+      "maxHeadErrorNormalizedByHeadLoss": 0.003007651335985286,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 1.8836885176676255e-13,
+        "energyPa": 1.8189894035458565e-12,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-13",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "turbulent",
+      "maxFlowErrorNormalizedByNetworkFlow": 0.001641342568250382,
+      "maxHeadErrorNormalizedByHeadLoss": 0.0012892926438765474,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 1.201296007113939e-15,
+        "energyPa": 9.094947017729282e-13,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-14",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "turbulent",
+      "maxFlowErrorNormalizedByNetworkFlow": 0.0005633883290821533,
+      "maxHeadErrorNormalizedByHeadLoss": 0.00441169510762251,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 1.4051260155412137e-16,
+        "energyPa": 7.275957614183426e-12,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    },
+    {
+      "id": "network-15",
+      "reference": "EPA EPANET 2.2 through WNTR",
+      "inputRegime": "turbulent",
+      "maxFlowErrorNormalizedByNetworkFlow": 0.0006604581162275532,
+      "maxHeadErrorNormalizedByHeadLoss": 0.004583745636010789,
+      "tolerances": {
+        "flow": 0.02,
+        "headLoss": 0.02
+      },
+      "actualResiduals": {
+        "continuityM3s": 1.231653667943533e-16,
+        "energyPa": 3.637978807091713e-12,
+        "flowTolerance": 1e-12,
+        "pressureTolerance": 1e-06
+      },
+      "passed": true
+    }
+  ],
+  "ids": {
+    "errors": [],
+    "sourceSchemaSha256": "8975dc18bd18f08a345a430a22bf317a54d94671b7db01400042fa43b6c0d1f3"
+  },
+  "failureCount": 0,
+  "failures": [],
+  "limitations": [
+    "These bounded calculations do not establish structural design, code compliance or whole-building engineering approval.",
+    "The hydraulic comparison permits 2% for differing turbulent friction correlations (implicit Colebrook versus EPANET's approximation) and single-precision EPANET output; it is normalized by head loss, not total pressure.",
+    "No transient, compressible, pressure-dependent-demand, plastic, buckling or seismic cases are included.",
+    "IDS XSD validity is distinct from semantic auditing and validation of an actual delivered IFC.",
+    "An initial anaStruct float32 reference comparison is retained in reference-precision-study.json; its stricter 1e-7 frame gate was not weakened when selecting the independent 64-bit PyNite reference."
+  ]
+}

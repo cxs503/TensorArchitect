@@ -1,0 +1,134 @@
+{
+  "status": "passed",
+  "pages": [
+    {
+      "page": 1,
+      "widthMillimetres": 419.9999996111111,
+      "heightMillimetres": 297.00000007777777,
+      "textCharacters": 392
+    },
+    {
+      "page": 2,
+      "widthMillimetres": 419.9999996111111,
+      "heightMillimetres": 297.00000007777777,
+      "textCharacters": 392
+    },
+    {
+      "page": 3,
+      "widthMillimetres": 419.9999996111111,
+      "heightMillimetres": 297.00000007777777,
+      "textCharacters": 392
+    },
+    {
+      "page": 4,
+      "widthMillimetres": 419.9999996111111,
+      "heightMillimetres": 297.00000007777777,
+      "textCharacters": 300
+    },
+    {
+      "page": 5,
+      "widthMillimetres": 419.9999996111111,
+      "heightMillimetres": 297.00000007777777,
+      "textCharacters": 300
+    },
+    {
+      "page": 6,
+      "widthMillimetres": 419.9999996111111,
+      "heightMillimetres": 297.00000007777777,
+      "textCharacters": 292
+    },
+    {
+      "page": 7,
+      "widthMillimetres": 419.9999996111111,
+      "heightMillimetres": 297.00000007777777,
+      "textCharacters": 292
+    }
+  ],
+  "pageCount": 7,
+  "cjkTextExtraction": "passed",
+  "method": "Chromium printed exact HTML / SVG book; pypdf canonical A3 media/crop box without rescaling content, page size and CJK extraction",
+  "browserVersion": "158.0.8127.0",
+  "sourceHTML": "artifacts/bim-integrated/BIM-drawing-book.html",
+  "sourceHTMLSHA256": "41b6f9452d808e33cee4c473bdeef5c8a50879412d3627ee19b03a112007c789",
+  "pdf": "artifacts/bim-integrated/output/pdf/BIM-drawing-book.pdf",
+  "pdfSHA256": "884bbe11b95351f4daf35f01134e12d53d02911bf04608cb8cb91074d70b16e1",
+  "bytes": 983107,
+  "visualReview": {
+    "status": "passed",
+    "reviewedAt": "2026-12-06T15:20:52.872869+00:00",
+    "method": "All seven final PDF pages rasterised with pdftoppm at 100 dpi and visually inspected.",
+    "pages": [
+      {
+        "page": 1,
+        "path": "artifacts/bim-integrated/tmp/pdfs/page-1.png",
+        "sha256": "bbae057a0eab2ea29205691a9ad234e17b2e549b1685c4dc8489d35e5e7dcbb2",
+        "pixels": [
+          1654,
+          1170
+        ]
+      },
+      {
+        "page": 2,
+        "path": "artifacts/bim-integrated/tmp/pdfs/page-2.png",
+        "sha256": "06a4b7c3a5d43cc5e34e8f9dc099886c100d931100fdbc583be236f406f6ffa0",
+        "pixels": [
+          1654,
+          1170
+        ]
+      },
+      {
+        "page": 3,
+        "path": "artifacts/bim-integrated/tmp/pdfs/page-3.png",
+        "sha256": "e7288ffb47c8fc09155abdd22902790201f145e375b1f728b71b99dd578ba15d",
+        "pixels": [
+          1654,
+          1170
+        ]
+      },
+      {
+        "page": 4,
+        "path": "artifacts/bim-integrated/tmp/pdfs/page-4.png",
+        "sha256": "84ad689363a538d1f8b7482135c99053ba4e6342b71c90eb05a0f526e0a8da4b",
+        "pixels": [
+          1654,
+          1170
+        ]
+      },
+      {
+        "page": 5,
+        "path": "artifacts/bim-integrated/tmp/pdfs/page-5.png",
+        "sha256": "30536eb37bdcf7d988e7a78dc5e3b01a8fd614310fdc5ea5e449913edde1b8da",
+        "pixels": [
+          1654,
+          1170
+        ]
+      },
+      {
+        "page": 6,
+        "path": "artifacts/bim-integrated/tmp/pdfs/page-6.png",
+        "sha256": "bae89e20d941f93dd974ac316d0a0a146b38a6fc6a2d2df9a29ae1587aad3693",
+        "pixels": [
+          1654,
+          1170
+        ]
+      },
+      {
+        "page": 7,
+        "path": "artifacts/bim-integrated/tmp/pdfs/page-7.png",
+        "sha256": "33cb2c3b33403db346b76bd4624e03a489f647c9a1cbc8b4092d69ded65c3674",
+        "pixels": [
+          1654,
+          1170
+        ]
+      }
+    ],
+    "observations": [
+      "CJK titles, page names and print notes are legible; sheet borders and model extents are not clipped.",
+      "Wall and opening dimensions use readable orientation and millimetre display, with text baselines clear of their dimension lines.",
+      "Second and third floor plans show incoming flights, intermediate landings and actual retained floor holes.",
+      "Section hatches and exposed model projections are visible; elevations remain explicitly labelled wireframes without hidden-line removal."
+    ]
+  },
+  "renderScriptSHA256": "c6c42507e2c68269825b82e521f227fdb73a79dc76bb154742f25c9389e56955",
+  "cjkExtractionNormalization": "NFKC: Chromium font extraction may use compatible CJK radical glyphs."
+}
