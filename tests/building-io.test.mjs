@@ -7,6 +7,8 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createBuildingProject, normalizeBuildingProject } from '../dist/core/building-project.js';
 import { serializeBuildingProject, parseBuildingProject, exportBuildingPlanSVG, exportBuildingElevationSVG, exportBuildingSectionSVG, exportBuildingOBJ, exportBuildingIFC, exportBuildingSpacesCSV, exportBuildingOpeningsCSV, buildingMesh, createBuildingDelivery } from '../dist/core/building-io.js';
+import {deriveStairGeometry} from '../dist/core/building-stairs.js';
+import {stairFixture,multibuildingStairFixture} from './stair-fixtures.mjs';
 
 const clone = structuredClone;
 const project = () => createBuildingProject();
@@ -27,7 +29,7 @@ test('plan and elevation drawings retain actual opening and space dimensions and
   assert.match(plan,/&lt;script&gt;/);assert.doesNotMatch(plan,/<script>/);assert.match(plan,/A &lt; B &amp; C/);
   const visible=p.spaces.filter(s=>s.levelId===p.levels[0].id);
   assert.equal([...plan.matchAll(/data-space-id=/g)].length,visible.length);
-  for(const s of visible)assert.ok(plan.includes('data-space-id="'+s.id+'" data-x="'+s.x+'" data-y="'+s.y+'" data-width="'+s.width+'" data-depth="'+s.depth+'"'));
+  for(const s of visible){const m=plan.match(new RegExp('data-space-id="'+s.id+'" data-x="([^"]+)" data-y="([^"]+)" data-width="([^"]+)" data-depth="([^"]+)"'));assert.ok(m);for(const [i,key] of ['x','y','width','depth'].entries())assert.ok(Math.abs(Number(m[i+1])-s[key])<1e-7,key+' must preserve metric geometry within SVG precision');}
   const elevations=['south','north','east','west'].map(side=>exportBuildingElevationSVG(p,{side}));
   const shownIds=elevations.flatMap(svg=>[...svg.matchAll(/data-opening-id="([^"]+)"/g)].map(match=>match[1]));
   const external=new Set(p.walls.filter(w=>w.kind==='external').map(w=>w.id));
@@ -56,7 +58,7 @@ test('section intersects only actual geometry and retains a real door void in a 
 test('OBJ uses true world offsets and floor-top slabs without duplicating floor elevations', () => {
   const p=project(),mesh=buildingMesh(p),before=clone(p);
   assert.equal(mesh.units,'m');assert.ok(mesh.faces.length>0);
-  for(const level of p.levels){const slab=mesh.objects.find(o=>o.id==='slab-'+level.id);assert.ok(slab);const vs=mesh.vertices.slice(slab.vertexStart,slab.vertexStart+slab.vertexCount);assert.ok(Math.abs(Math.min(...vs.map(v=>v[2]))-(level.elevation+level.height-level.slabThickness))<1e-8);assert.ok(Math.abs(Math.max(...vs.map(v=>v[2]))-(level.elevation+level.height))<1e-8);const b=p.buildings.find(b=>b.id===level.buildingId);assert.equal(Math.min(...vs.map(v=>v[0])),b.x);assert.equal(Math.min(...vs.map(v=>v[1])),b.y);}
+  for(const level of p.levels){const slabs=mesh.objects.filter(o=>o.id==='slab-'+level.id);assert.ok(slabs.length);const vs=slabs.flatMap(slab=>mesh.vertices.slice(slab.vertexStart,slab.vertexStart+slab.vertexCount));assert.ok(Math.abs(Math.min(...vs.map(v=>v[2]))-(level.elevation+level.height-level.slabThickness))<1e-8);assert.ok(Math.abs(Math.max(...vs.map(v=>v[2]))-(level.elevation+level.height))<1e-8);const b=p.buildings.find(b=>b.id===level.buildingId);assert.equal(Math.min(...vs.map(v=>v[0])),b.x);assert.equal(Math.min(...vs.map(v=>v[1])),b.y);}
   assert.match(exportBuildingOBJ(p),/Wall cells contain actual rectangular voids/);assert.deepEqual(p,before);
 });
 
@@ -64,9 +66,10 @@ test('IFC keeps deterministic identifiers, Unicode names and explicit opening/fi
   const p=project();p.name='建筑甲 · O\'Brien';
   const options={createdAt:'2026-01-01T00:00:00.000Z'},text=exportBuildingIFC(p,options);assert.equal(text,exportBuildingIFC(p,options));
   assert.match(text,/FILE_SCHEMA\(\('IFC4'\)\)/);assert.match(text,/\\X2\\/);
-  for(const [type,count] of [['IFCWALL',p.walls.length],['IFCSPACE',p.spaces.length],['IFCOPENINGELEMENT',p.openings.length],['IFCRELVOIDSELEMENT',p.openings.length],['IFCRELFILLSELEMENT',p.openings.length]])assert.equal([...text.matchAll(new RegExp('='+type+'\\(','g'))].length,count);
-  assert.equal([...text.matchAll(/=IFCSLAB\(/g)].length,p.levels.length);
-  assert.match(text,/Coordination draft/);assert.match(text,/Stair reserved space only/);
+  const stairs=deriveStairGeometry(p);
+  for(const [type,count] of [['IFCWALL',p.walls.length],['IFCSPACE',p.spaces.length],['IFCOPENINGELEMENT',p.openings.length+stairs.openings.length],['IFCRELVOIDSELEMENT',p.openings.length+stairs.openings.length],['IFCRELFILLSELEMENT',p.openings.length],['IFCSTAIR',stairs.stairs.length],['IFCSTAIRFLIGHT',stairs.summary.flightCount]])assert.equal([...text.matchAll(new RegExp('='+type+'\\(','g'))].length,count);
+  assert.equal([...text.matchAll(/=IFCSLAB\(/g)].length,p.levels.length+stairs.summary.landingCount);
+  assert.match(text,/Coordination draft/);assert.match(text,/Pset_StairFlightCommon/);assert.match(text,/Stair-zone envelope/);
 });
 
 test('room and opening CSV are explicit about area and placement and guard spreadsheet formulas', () => {
@@ -119,5 +122,25 @@ test('draft with overlapping openings retains failed checks and exports the unio
   try{const p=project(),opening=p.openings.find(o=>o.kind==='window');p.openings.push({...opening,id:'OVERLAPPING-WINDOW',name:'待解决的重叠窗',offset:opening.offset+.1});
     const delivery=await createBuildingDelivery(p);assert.ok(delivery.manifest.checks.some(c=>c.code==='opening-overlap'&&c.status==='fail'));assert.equal(delivery.manifest.engineeringApproved,false);
     await independentCheck(p,folder,'overlapping-voids');
+  }finally{fs.rmSync(folder,{recursive:true,force:true});}
+});
+
+test('independent readers verify U and straight stair parts plus real slab voids across separate buildings', {timeout:120000},async()=>{
+  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'ta-building-stairs-'));
+  try{const p=multibuildingStairFixture(),r=await independentCheck(p,folder,'separate-buildings');assert.equal(r.data.stairs.modeledConnections,2);assert.equal(r.data.obj.stairVoidChecks,2);assert.equal(r.data.obj.stairPartChecks.length,4);
+    if(r.data.ifc.status==='passed'){assert.equal(r.data.ifc.counts.IfcBuilding,2);assert.equal(r.data.ifc.counts.IfcStair,2);assert.equal(r.data.ifc.counts.IfcStairFlight,3);assert.equal(r.data.ifc.stairVoidChecks,2);assert.equal(r.data.ifc.stairPartChecks.length,4);assert.ok(r.data.ifc.stairPartChecks.every(c=>c.treadSurfaceChecks>0));}
+  }finally{fs.rmSync(folder,{recursive:true,force:true});}
+});
+
+test('unbuildable stair reservations export explicit failure records and no invented IFC stairs or floor holes',async()=>{
+  const p=stairFixture({width:2,depth:4}),d=await createBuildingDelivery(p),record=JSON.parse(d.files.find(f=>f.name==='stair-geometry.json').content),ifc=d.files.find(f=>f.name==='building.ifc').content;
+  assert.equal(record.summary.geometryComplete,false);assert.equal(record.stairs.length,0);assert.equal(record.openings.length,0);assert.ok(record.checks.some(c=>c.status==='fail'));assert.doesNotMatch(ifc,/=IFCSTAIR\(/);assert.equal([...ifc.matchAll(/=IFCOPENINGELEMENT\(/g)].length,p.openings.length);assert.equal(d.manifest.engineeringApproved,false);
+});
+
+test('independent stair verifier rejects self-consistent vertical translations and wrong platform heights against unchanged source floors',()=>{
+  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'ta-stair-source-check-'));
+  try{const p=stairFixture(),data=path.join(folder,'source.json');fs.writeFileSync(data,JSON.stringify({project:p,record:deriveStairGeometry(p)}));
+    const code=`import copy,importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('reader','scripts/validate-building-files.py')\nm=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(open(sys.argv[1]));m.validate_stair_record(d['project'],d['record'])\nfor mode in ('translated-flight','wrong-landing'):\n r=copy.deepcopy(d['record'])\n for s in r['stairs']:\n  if mode=='translated-flight':\n   for f in s['flights']:\n    f['startElevation']+=1;f['endElevation']+=1\n    for b in f['boxes']:b['z']+=1;b['topElevation']+=1\n   for b in s['landings']:b['z']+=1;b['topElevation']+=1\n  else:\n   s['landings'][0]['z']+=.2;s['landings'][0]['topElevation']+=.2\n try:m.validate_stair_record(d['project'],r)\n except AssertionError:pass\n else:raise AssertionError(mode+' escaped source-floor validation')\nprint('both source-boundary mutations rejected')\n`;
+    const result=spawnSync('python',['-c',code,data],{cwd:root,encoding:'utf8'});assert.equal(result.status,0,result.stderr);assert.match(result.stdout,/both source-boundary mutations rejected/);
   }finally{fs.rmSync(folder,{recursive:true,force:true});}
 });

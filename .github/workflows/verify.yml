@@ -26,6 +26,30 @@ jobs:
           TENSORARCHITECT_REQUIRE_EZDXF: '1'
           TENSORARCHITECT_REQUIRE_IFC: '1'
         run: node scripts/release.mjs
+      - name: Check current-source preset evidence
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          const bytes=fs.readFileSync('docs/design-presets-validation.json');
+          const report=JSON.parse(bytes),release=JSON.parse(fs.readFileSync('docs/release-validation.json'));
+          assert.equal(report.execution,'this-release');
+          assert.equal(report.sourceRevision,process.env.GITHUB_SHA);
+          assert.equal(report.gate.status,'passed');
+          assert.equal(report.engineeringApproved,false);
+          assert.equal(report.summary.executed,report.counts.types+report.counts.cases);
+          assert.equal(release.designPresetValidation.sha256,createHash('sha256').update(bytes).digest('hex'));
+          assert.equal(release.designPresetValidation.sourceRevision,process.env.GITHUB_SHA);
+          assert.equal(release.previousTypeBrowserQA.execution,'historical-record-not-rerun');
+          for(const record of [release.browserQA,release.buildingEngineeringQA]){
+            assert.ok(['not-executed','recorded-other-source','separately-executed-current-source'].includes(record.execution));
+            if(record.execution==='separately-executed-current-source'){
+              assert.equal(record.record.version,release.version);
+              assert.equal(record.record.sourceContentSHA256,release.sourceContentSHA256);
+            }
+          }
+          JS
       - name: Upload runnable workbench
         uses: actions/upload-artifact@v4
         with:
@@ -33,7 +57,7 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 14
-      - name: Upload verification records
+      - name: Upload current execution records
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -41,16 +65,28 @@ jobs:
           path: |
             docs/test-results.tap
             docs/release-validation.json
+            docs/design-presets-validation.json
+            docs/atlas-validation.json
+            docs/building-file-validation.json
+            docs/facade-file-validation.json
+            docs/browser-qa-v06.json
+            docs/building-engineering-live-validation.json
+          retention-days: 14
+      - name: Upload retained historical reference records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TensorArchitect-retained-reference-records
+          path: |
             docs/validation-results.json
             docs/browser-qa.json
             docs/browser-qa-v02.json
             docs/browser-qa-v03.json
             docs/design-agent-live-validation.json
-            docs/building-file-validation.json
             docs/building-agent-live-validation.json
             docs/browser-qa-v04.json
+            docs/browser-qa-v05.json
             docs/facade-validation.json
             docs/facade-radiance-validation.json
-            docs/facade-file-validation.json
             docs/facade-tests.tap
           retention-days: 14

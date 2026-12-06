@@ -4,7 +4,7 @@ import {
   BUILDING_FAMILIES, TYPOLOGY_AXES, getBuildingType, resolveBuildingProfile,
   createProjectForType, evaluateTypeRequirements, buildTypeBrief, searchBuildingTypes
 } from '../dist/core/building-types.js';
-import {normalizeBuildingProject, normalizeDesignProfile, analyzeBuildingProject, buildingProjectKey} from '../dist/core/building-project.js';
+import {createBuildingProject, normalizeBuildingProject, normalizeDesignProfile, analyzeBuildingProject, buildingProjectKey} from '../dist/core/building-project.js';
 
 test('catalog covers distinct functional families without treating style as a use',()=>{
   const types=BUILDING_FAMILIES.flatMap(f=>f.types);
@@ -39,6 +39,36 @@ test('every family produces editable geometry with its own functional rooms',()=
     roomNames.add(project.program.map(p=>p.name).join('|'));
   }
   assert.equal(roomNames.size,20,'families must not all share one office program');
+});
+
+test('new synthetic type sites satisfy existing coverage and FAR controls without relaxing them',()=>{
+  const controls=createBuildingProject().constraints;
+  for(const typeId of ['sport.stadium','industry.factory','logistics.warehouse']){
+    const profile=resolveBuildingProfile({typeId}),before=structuredClone(profile);
+    const project=createProjectForType(profile),analysis=analyzeBuildingProject(project);
+    assert.deepEqual(project.constraints,controls,typeId+' must keep project controls');
+    assert.equal(project.buildings[0].width,profile.inputs.width);
+    assert.equal(project.buildings[0].depth,profile.inputs.depth);
+    assert.equal(project.levels.length,profile.inputs.floorCount);
+    for(const code of ['coverage','floor-area-ratio'])assert.equal(analysis.checks.find(c=>c.code===code).status,'pass',typeId+' '+code);
+    assert.match(project.provenance.note,/合成场地假设/);
+    assert.match(project.provenance.note,/未改变建筑尺寸、空间需求或控制阈值/);
+    assert.equal(project.provenance.geometryReviewed,false);
+    assert.equal(analysis.summary.engineeringApproved,false);
+    assert.deepEqual(profile,before,'factory must not rewrite the request');
+  }
+});
+
+test('normalizing an existing fixed-site project preserves its boundary and exposes its conflict',()=>{
+  const project=createProjectForType({typeId:'sport.stadium'}),building=project.buildings[0];
+  project.site.width=building.width+24;project.site.depth=building.depth+24;
+  project.site.name='已导入的固定地块；不得扩大';
+  project.provenance={...project.provenance,kind:'survey-import',note:'本测试固定地块边界，不调用类型工厂重新设计。'};
+  const before=structuredClone(project),reopened=normalizeBuildingProject(project);
+  assert.deepEqual(reopened.site,before.site);
+  assert.deepEqual(reopened.constraints,before.constraints);
+  assert.equal(analyzeBuildingProject(reopened).checks.find(c=>c.code==='coverage').status,'fail');
+  assert.deepEqual(project,before);
 });
 
 test('school and housing capacities reserve different real space counts',()=>{
@@ -130,10 +160,40 @@ test('case and design-language references do not manufacture source or engineeri
 
 test('conflicting area requirements stay visible instead of being relaxed for a passing result',()=>{
   const profile=resolveBuildingProfile({typeId:'housing.apartment',inputs:{unitArea:400,sharedRooms:0,width:42,depth:24}});
-  const project=createProjectForType(profile);
-  assert.equal(project.program.find(p=>p.id==='P-housing-apartment-units').minArea,400);
-  assert.equal(project.program.find(p=>p.id==='P-housing-apartment-units').targetArea,400);
-  assert.equal(evaluateTypeRequirements(profile,project).checks.find(c=>c.id==='area.P-housing-apartment-units').status,'fail');
+  const before=structuredClone(profile);
+  assert.throws(()=>createProjectForType(profile),error=>error.code==='layout-infeasible'&&!!error.diagnostics);
+  assert.deepEqual(profile,before,'infeasibility must not shrink areas or rewrite the request');
+  assert.equal(profile.inputs.unitArea,400);
+});
+
+test('preserved orthogonal blocks use total bounds and maximum per-building storeys with explicit evidence',()=>{
+  const project=createProjectForType({typeId:'housing.detached'}),building=project.buildings[0];
+  project.site.width=110;project.site.depth=60;
+  project.buildings.push({...building,id:'B02',name:'独立体块二',x:60,width:24});
+  const level=project.levels[0];
+  project.levels.push({...level,id:'B02-L01',buildingId:'B02'},
+    {...level,id:'B02-L02',buildingId:'B02',elevation:level.height});
+  project.provenance.kind='massing-orthogonal-blocks';
+  const profile=resolveBuildingProfile({...project.designProfile,inputs:{...project.designProfile.inputs,width:72,depth:20,floorCount:2}});
+  project.designProfile=profile;
+  const result=evaluateTypeRequirements(profile,project);
+  for(const key of ['width','depth','floorCount','floorHeight']){
+    const check=result.checks.find(check=>check.id==='envelope.'+key);
+    assert.equal(check.status,'pass',key);
+    assert.equal(check.evidence.semantics,'all-building-bounds-and-maximum-storeys');
+    assert.equal(check.evidence.buildingCount,2);
+  }
+  const floors=result.checks.find(check=>check.id==='envelope.floorCount');
+  assert.equal(floors.evidence.actual,2,'two buildings have three storey records but a maximum of two storeys');
+  assert.deepEqual(floors.evidence.perBuilding.map(item=>item.floorCount),[1,2]);
+  assert.equal(floors.evidence.maximumTopElevation,2*level.height);
+  assert.equal(result.engineeringApproved,false);
+  const changed=structuredClone(project);changed.buildings[1].width++;
+  assert.equal(evaluateTypeRequirements(profile,changed).checks.find(check=>check.id==='envelope.width').status,'fail');
+  const legacy=structuredClone(project);legacy.provenance.kind='typology-concept';
+  const prior=evaluateTypeRequirements(profile,legacy);
+  assert.equal(prior.checks.find(check=>check.id==='envelope.width').status,'fail');
+  assert.equal(prior.checks.find(check=>check.id==='envelope.floorCount').status,'fail');
 });
 
 test('large case-study envelopes retain their actual dimensions without relaxing project thresholds',()=>{

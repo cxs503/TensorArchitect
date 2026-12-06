@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBuildingProject, buildingProjectKey, applyBuildingAlternative, analyzeBuildingProject, saveBuildingVersion } from '../dist/core/building-project.js';
+import { createBuildingProject, buildingProjectKey, applyBuildingAlternative, analyzeBuildingProject, saveBuildingVersion, BUILDING_PROJECT_VERSION } from '../dist/core/building-project.js';
 import { handleBuildingRequest, executeBuildingProposal, createBuildingProposalSchema } from '../server/building-service.js';
 import { createSiteWorker } from '../server/site-worker.js';
 import gateway from '../server/gateway-worker.js';
@@ -29,6 +29,7 @@ test('building model connection reports configuration without inventing a succes
   const off=await(await handleBuildingRequest(request('/api/building/status'))).json();assert.equal(off.configured,false);
   let calls=0;const on=await(await handleBuildingRequest(request('/api/building/status'),env(()=>{calls++;}))).json();
   assert.equal(on.configured,true);assert.equal(on.capabilities.projectPlanning,true);assert.equal(calls,0);assert.equal(JSON.stringify(on).includes('secret'),false);
+  assert.equal(on.kernelVersion,BUILDING_PROJECT_VERSION);assert.equal(on.capabilities.targetAreaExecution,true);assert.equal(on.capabilities.measuredDesignQuality,true);
   assert.equal((await handleBuildingRequest(request('/api/building/generate',input()))).status,503);
 });
 
@@ -43,7 +44,10 @@ test('model-selected planning parameters execute into distinct full building geo
     assert.deepEqual(alternative.analysis,analyzeBuildingProject(alternative.project));
     assert.deepEqual(applyBuildingAlternative(before,alternative).spaces,alternative.project.spaces);
     assert.equal(alternative.analysis.summary.engineeringApproved,false);
+    assert.equal(alternative.designQuality.status,'pass');assert.equal(alternative.designQuality.engineeringApproved,false);
+    assert.ok(alternative.designQuality.maxAbsoluteRelativeDeviationPercent<=1);
   }
+  assert.equal(result.kernelVersion,BUILDING_PROJECT_VERSION);assert.equal(result.run.kernelVersion,BUILDING_PROJECT_VERSION);
   assert.equal(result.run.repairs,0);assert.equal(result.run.role,'building-planner');assert.equal(result.run.usage.totalTokens,300);
   assert.match(result.run.inputHash,/^[0-9a-f]{64}$/);assert.match(result.run.outputHash,/^[0-9a-f]{64}$/);
   assert.equal(sent.max_tokens,4096);assert.equal(sent.response_format.type,'json_schema');
@@ -55,6 +59,12 @@ test('building planning refuses locked geometry before any provider call',async(
   const payload=input();payload.project.spaces[0].locked=true;let calls=0;
   const r=await handleBuildingRequest(request('/api/building/generate',payload),env(()=>{calls++;}));
   assert.equal(r.status,400);assert.match((await r.json()).error.message,/锁定/);assert.equal(calls,0);assert.equal(payload.project.spaces[0].locked,true);
+});
+
+test('provably impossible area demand is rejected before a model call without rewriting the brief',async()=>{
+  const payload=input();payload.project.program[0].targetArea=2000;const before=structuredClone(payload);let calls=0;
+  const r=await handleBuildingRequest(request('/api/building/generate',payload),env(()=>{calls++;}));
+  assert.equal(r.status,400);assert.match((await r.json()).error.message,/几何上界/);assert.equal(calls,0);assert.deepEqual(payload,before);
 });
 
 test('one bounded model repair preserves real attempt count and rejects unsupported geometry edits',async()=>{
@@ -105,7 +115,9 @@ test('model candidates omit archived snapshots and adoption retains the editor h
 });
 
 test('bounded building response budget carries 24-level candidates without expanding facade limits',async()=>{
-  const project=createBuildingProject({floorCount:12});
+  // This is a transport-budget fixture, with enough actual floor area for all
+  // three strategies; the old fixture depended on shrinking requested rooms.
+  const project=createBuildingProject({floorCount:12,width:30,depth:20});
   for(let i=12;i<24;i++) project.levels.push({...project.levels[0],id:'L'+(i+1),name:(i+1)+'层',elevation:i*3.6});
   project.program[0].count=96;project.program[1].count=24;project.program[2].count=24;
   const result=executeBuildingProposal(project,fixture(project)),body=JSON.stringify(result),bytes=new TextEncoder().encode(body).length;

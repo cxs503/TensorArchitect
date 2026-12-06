@@ -19,3 +19,6 @@ docs/release-validation.json
 docs/building-file-validation.json
 dist/server/
 docs/atlas-validation.json
+docs/design-presets-validation.json
+docs/spatial-design-validation.json
+docs/facade-file-validation.json

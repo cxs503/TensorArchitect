@@ -10,7 +10,9 @@ import {
   createBuildingProject, normalizeBuildingProject, analyzeBuildingProject,
   generateBuildingLayout, applyBuildingAlternative, buildingProjectKey,
   saveBuildingVersion,
+  BUILDING_PROJECT_VERSION,
 } from '../dist/core/building-project.js';
+import {analyzeBuildingDesignQuality} from '../dist/core/building-quality.js';
 import {createProjectForType, evaluateTypeRequirements} from '../dist/core/building-types.js';
 import { serializeBuildingProject, parseBuildingProject } from '../dist/core/building-io.js';
 
@@ -109,6 +111,7 @@ async function call(route, body) {
 
 const sources = [
   'dist/core/building-project.js', 'dist/core/building-io.js', 'dist/core/building-types.js',
+  'dist/core/building-area-policy.js', 'dist/core/building-spatial-solver.js', 'dist/core/building-stairs.js', 'dist/core/building-quality.js',
   'server/building-service.js', 'server/model-client.js',
   'server/gateway-worker.js', 'server/site-worker.js',
   'scripts/validate-building-live.mjs',
@@ -118,20 +121,22 @@ const connectionResponse = await call('/api/building/status');
 const connection = connectionResponse.value;
 assert.equal(connection.configured, true, 'Building model service must report a configured provider.');
 assert.equal(connection.capabilities?.projectPlanning, true, 'This endpoint must expose the building planning service.');
+assert.equal(connection.kernelVersion,BUILDING_PROJECT_VERSION,'The live planner must run the same kernel version.');
+if(config.expectedSourceRevision)assert.equal(connection.deployment?.sourceRevision,config.expectedSourceRevision,'The gateway must use the intended source revision.');
 log({ stage: 'connected', provider: connection.provider, requestedModel: connection.model, transport });
 let deployedBuild = null;
 if (transport === 'site') {
   const { value: build } = await call('/build-info.json');
-  for (const name of ['dist/core/building-project.js', 'dist/core/building-types.js', 'server/building-service.js', 'server/model-client.js']) {
+  for (const name of sources.filter(name=>!name.startsWith('scripts/'))) {
     assert.equal(build.sourceHashes?.[name], sourceHashes[name], 'Deployed source differs from local verification code: ' + name);
   }
   if (config.expectedSourceRevision) assert.equal(build.sourceRevision, config.expectedSourceRevision, 'Unexpected deployed source revision.');
-  deployedBuild = { version: build.version, sourceRevision: build.sourceRevision, sourceDirty: build.sourceDirty, generatedAt: build.generatedAt };
+  deployedBuild = { version: build.version, sourceRevision: build.sourceRevision, sourceContentSHA256:build.sourceContentSHA256, sourceDirty: build.sourceDirty, generatedAt: build.generatedAt };
   log({ stage: 'source-verified', ...deployedBuild });
 }
 
 const project = config.profile?createProjectForType(config.profile):createBuildingProject();
-const brief = config.brief || '根据这个两层办公建筑的空间任务书生成三套完整平面设计，分别探索中央水平走道、纵向走道和沿边单侧走道。保留场地、建筑外轮廓、楼层、空间需求数量与用户控制阈值；结合实际目标面积调整走道净宽、需求排序和面积分配权重。外观应安静、现代、温润，以浅色主体和克制的暖色重点组织层次。说明交通组织、房间宽深比、面积满足度和构图之间的具体取舍。楼梯仅为预留空间，消防、结构、机电和构造均保留待专业核验。';
+const brief = config.brief || '根据空间任务书生成三套完整平面设计，分别探索中央水平走道、纵向走道和沿边单侧走道。保留场地、建筑外轮廓、楼层、原始房间目标面积与数量、类型任务书和用户控制阈值；调整走道净宽、需求排序和房间形状偏好。多余面积必须列为共享或备用空间。外观安静、现代、温润。说明空间组织与构图取舍，不编造具体面积、长宽比或性能结论。受限楼梯几何由执行器生成，规范、栏杆、结构、机电和构造均保留待专业核验。';
 assert.equal(typeof brief, 'string'); assert.ok(brief.trim() && brief.length <= 6000);
 const input = { project, brief };
 jsonFile('request.json', input);
@@ -148,7 +153,8 @@ assert.equal(generated.run.repairs, generated.run.attempts - 1);
 assert.equal(generated.run.baseKey, buildingProjectKey(project));
 assert.equal(generated.alternatives.length, 3);
 assert.equal(new Set(generated.alternatives.map(a => a.id)).size, 3);
-const verifiedOutputHash = jsonDigest({ summary: generated.summary, alternatives: generated.alternatives });
+assert.equal(generated.kernelVersion,BUILDING_PROJECT_VERSION);assert.equal(generated.run.kernelVersion,BUILDING_PROJECT_VERSION);
+const verifiedOutputHash = jsonDigest({ summary: generated.summary, kernelVersion:generated.kernelVersion, alternatives: generated.alternatives });
 assert.equal(verifiedOutputHash, generated.run.outputHash, 'Recorded output hash must match the actual returned candidates.');
 log({ stage: 'generated', run: generated.run.id, model: generated.run.model, names: generated.alternatives.map(a => a.name), repairs: generated.run.repairs, usage: generated.run.usage, responseBytes: generatedResponse.responseBytes });
 
@@ -168,6 +174,11 @@ for (const alternative of generated.alternatives) {
   assert.deepEqual(analysis, alternative.analysis, 'Server quantities and checks must reproduce locally.');
   assert.equal(analysis.summary.geometryValid, true);
   assert.equal(analysis.summary.engineeringApproved, false);
+  assert.equal(analysis.summary.stairGeometryReady,true);
+  assert.equal(analysis.summary.errorCount,0,'Live acceptance sample must meet its declared project controls.');
+  const designQuality=analyzeBuildingDesignQuality(candidate);
+  assert.deepEqual(designQuality,alternative.designQuality,'Target-fit results must reproduce locally.');
+  assert.equal(designQuality.status,'pass');assert.equal(designQuality.engineeringApproved,false);
   assert.equal(analysis.spaces.every(s => s.connected), true);
   for (const name of ['site', 'buildings', 'levels', 'program', 'constraints', 'brief', 'designProfile']) assert.deepEqual(candidate[name], project[name], 'Model changed authoritative controls: ' + name);
   const applied = applyBuildingAlternative(project, alternative);
@@ -178,7 +189,7 @@ for (const alternative of generated.alternatives) {
   assert.deepEqual(parseBuildingProject(serialized), applied, 'Adopted project must survive file roundtrip.');
   adopted.push(applied);
   candidates.push({ id: alternative.id, name: alternative.name, parameters: alternative.parameters, geometryHash, summary: analysis.summary,
-    typeRequirements: project.designProfile ? evaluateTypeRequirements(project.designProfile, applied) : null,
+    designQuality,typeRequirements: project.designProfile ? evaluateTypeRequirements(project.designProfile, applied) : null,
     checks: { parametersReexecuted: true, analysisRecomputed: true, adoptionValidated: true, projectRoundtrip: true, controlsUnchanged: true, editorRecordsRetained: true, allSpacesConnected: true }, projectSHA256: digest(serialized) });
 }
 assert.equal(geometries.size, 3, 'Three actual geometries are required.');
@@ -200,10 +211,11 @@ fs.writeFileSync(path.join(out, exampleName), serializedExample);
 const git = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' });
 const evidence = {
   schemaVersion: 1, status: 'passed', kind: 'real-building-model-validation', isRealProject: false,
+  version:BUILDING_PROJECT_VERSION,sourceRevision:deployedBuild?.sourceRevision??connection.deployment?.sourceRevision??null,sourceContentSHA256:deployedBuild?.sourceContentSHA256??null,
   transport: transport === 'site' ? 'private-site-same-origin-api' : 'direct-model-gateway', origin: endpoint.origin,
   startedAt, completedAt: new Date().toISOString(), provider: connection.provider,
   requestedModel: connection.model, actualModel: generated.run.model, run: generated.run,
-  deployedBuild, localGitCommit: git.status === 0 ? git.stdout.trim() : null, sourceHashes,
+  deployedBuild, deployedGateway:connection.deployment, kernelVersion:connection.kernelVersion, localGitCommit: git.status === 0 ? git.stdout.trim() : null, sourceHashes,
   typeProfile: project.designProfile ?? null,
   requestSHA256: jsonDigest(input), verifiedOutputSHA256: verifiedOutputHash, modelInputHashStatus: 'server-reported',
   checks: { actualProviderRequests: true, alternatives: 3, distinctGeometries: 3, parameterReexecutions: 3, deterministicAnalyses: 3, adoptionChecks: 3, projectRoundtrips: 3, controlsUnchanged: true, editorRecordsRetained: true, outputHashVerified: true, exampleRestorableVersions: example.versions.length, engineeringApproved: false },
@@ -211,10 +223,10 @@ const evidence = {
   responseBytes: generatedResponse.responseBytes,
   limitations: [
     'Synthetic dimensional verification project, not a surveyed client building or engineering approval.',
-    'Candidate planning requirements may remain unmet; each candidate records its actual failed and pending checks.',
+    'This sample passes the declared software target-area and project-control checks; its professional reviews remain pending.',
     'The server reports the model-context input hash; the verifier separately hashes the exact HTTP input and verifies the actual output hash.',
     'This record validates an executed model sample, not a guarantee of every future generation or aesthetic quality.',
-    'Stairs remain reserved spaces; structure, fire safety, MEP, accessibility and construction details remain unverified.',
+    'Restricted stair flights, landings and slab openings are geometric models; railings, structure, fire safety, MEP, accessibility and construction details remain unverified.',
   ],
 };
 jsonFile('validation.json', evidence);
