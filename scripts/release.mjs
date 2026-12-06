@@ -149,6 +149,9 @@ if(fs.existsSync(buildingAgentExampleFile))write(`dist/downloads/TensorArchitect
 const schoolAgentExampleFile = path.join(root, 'examples/school-agent-example.tensorarchitect-building.json');
 if(fs.existsSync(schoolAgentExampleFile))write(`dist/downloads/TensorArchitect-v${version}-school-agent-example.tensorarchitect-building.json`,
   serializeBuildingProject(parseBuildingProject(fs.readFileSync(schoolAgentExampleFile,'utf8'))));
+const engineeringAgentExampleFile = path.join(root, 'examples/school-engineering-agent-example.tensorarchitect-building.json');
+if(fs.existsSync(engineeringAgentExampleFile))write(`dist/downloads/TensorArchitect-v${version}-school-engineering-agent-example.tensorarchitect-building.json`,
+  serializeBuildingProject(parseBuildingProject(fs.readFileSync(engineeringAgentExampleFile,'utf8'))));
 const buildingDelivery = await createBuildingDelivery(buildingProject, { sourceRevision });
 const buildingDeliveryName = `TensorArchitect-v${version}-building-delivery.zip`;
 write(`dist/downloads/${buildingDeliveryName}`, buildingDelivery.zip);
@@ -204,6 +207,7 @@ const summary = JSON.parse(check.stdout.trim().split('\n').at(-1));
 const suites = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.mjs')).sort();
 const browserQA = currentSourceEvidence('docs/browser-qa-v06.json');
 const buildingEngineeringQA = currentSourceEvidence('docs/building-engineering-live-validation.json');
+const buildingEngineeringDeliveryQA = currentSourceEvidence('docs/building-engineering-delivery-validation.json');
 const numerical = evidence('docs/facade-validation.json');
 const radiance = evidence('docs/facade-radiance-validation.json');
 const files = evidence('docs/facade-file-validation.json');
@@ -230,6 +234,7 @@ const record = {
   independentBuildingValidation: {...evidence('docs/building-file-validation.json'),execution:'this-release'},
   browserQA,
   buildingEngineeringQA,
+  buildingEngineeringDeliveryQA,
   atlasValidation:atlasRecord,
   designPresetValidation,
   previousTypeBrowserQA:evidence('docs/browser-qa-v05.json'),
@@ -245,6 +250,7 @@ const record = {
     softwareChecks: 'passed',
     browserSession: browserQA.status,
     buildingEngineeringSession: buildingEngineeringQA.status,
+    buildingEngineeringDeliverySession: buildingEngineeringDeliveryQA.status,
     realProject: 'pending-user-data',
     professionalCadReceipt: 'pending',
     fieldMeasurement: 'not-performed',

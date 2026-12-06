@@ -158,6 +158,17 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 
 ## 验证记录如何阅读
 
+### v0.6 当前源码的独立执行记录
+
+- [浏览器实际工作流](docs/browser-qa-v06.json)：正交庭院保形导入、三维空洞、逐房面积比较、采用、保存、重开恢复和实际ZIP下载。桌面执行；本轮未声称已测移动端。
+- [生产站点真实小学模型调用](docs/building-engineering-live-validation.json)：2026-12-06实际调用已发布的同源服务，一次返回三套方案、0次修复，逐套重新执行参数、面积/楼梯检查、采用与JSON恢复。包含站点与网关来源、实际用量、输入输出哈希和明确的设计质量评议。
+- [实际三方案的独立交付检查](docs/building-engineering-delivery-validation.json)：直接导出该次模型返回的A01/A02/A03，分别通过IfcOpenShell检查空间面积、墙体扣洞体积、楼梯踏步和平台、楼板洞。三套IFC分别形成118/118/102个实际几何形体，schema错误均为0；尚未在Revit或ArchiCAD中进行人工交付验收。
+- [本轮可恢复小学项目](examples/school-engineering-agent-example.tensorarchitect-building.json)：保存本轮三套版本，4间普通教室均约68㎡、2间专用教室均约90㎡，原数量、最低面积和控制条件不变；在建筑工作台使用「打开项目」，再从「版本与交付」恢复各版本。构建后的同一文件位于 `dist/downloads/TensorArchitect-v0.6.0-school-engineering-agent-example.tensorarchitect-building.json`。
+
+该样例的48×28m两层包络原样保留，目标功能房间仅540㎡，仍有约1536–1632㎡的显式共享/备用净面积。模型文字中的“空间利用率高”没有得到这一分配结果的支持，记录中明确不采纳该结论。目标拟合通过不等于校园功能、包络效率或学校工程设计验收通过；所有专业事项和工程批准边界继续保留。
+
+本轮合成任务的原始请求、真实返回结果和调用记录保存在 `examples/live-validation-v06/`。安装上述独立解析器后，运行 `node scripts/validate-building-live-deliveries.mjs` 可重新导出并核验该次实际返回的三套方案；该命令不调用模型，也不覆盖已保存的验证记录，新的结果写入 `artifacts/live-building-v06/`。
+
 ### 保留的 v0.5 执行记录
 
 - [v0.5 浏览器操作记录](docs/browser-qa-v05.json)：建筑谱系、类型任务书、案例构成研究与工作台衔接的浏览器证据；具体执行版本、动作、结果与未执行项以记录为准。

@@ -1,0 +1,1380 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "kind": "real-building-model-validation",
+  "isRealProject": false,
+  "version": "0.6.0",
+  "sourceRevision": "26811f795444f3844ac9f97a699c16552e4a61b7",
+  "sourceContentSHA256": "0a83b1bdba6e4b1cb2209d97e50a16ae1a56ec27935f5f944e983bdc4ece23c6",
+  "transport": "private-site-same-origin-api",
+  "origin": "https://tensorarchitect.chuxuesen.chatgpt.site",
+  "startedAt": "2026-12-06T04:58:27.863Z",
+  "completedAt": "2026-12-06T04:59:14.645Z",
+  "provider": "cloudflare",
+  "requestedModel": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "actualModel": "@cf/meta/llama-3.3-70b-json",
+  "run": {
+    "id": "building-a9ba7d86-c701-4dd1-8098-7301accae8b4",
+    "role": "building-planner",
+    "provider": "cloudflare",
+    "model": "@cf/meta/llama-3.3-70b-json",
+    "requestedModel": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "startedAt": "2026-12-06T04:58:34.969Z",
+    "completedAt": "2026-12-06T04:59:14.431Z",
+    "latencyMs": 39462,
+    "requestIds": [
+      "chatcmpl-38af377b-1175-44ca-9c73-5c671525b82d"
+    ],
+    "attempts": 1,
+    "repairs": 0,
+    "usage": {
+      "inputTokens": 4100,
+      "outputTokens": 707,
+      "totalTokens": 4807
+    },
+    "inputHash": "008f49557abe548d04b5969b3de2c1324d00778be329abf9288d401c0afed9ef",
+    "outputHash": "17fa8cd6c47d9c0e5831af2ada4fb63c3aeb29b69714e9f9d31aa1c304824b9d",
+    "baseKey": "building-v1:15434:fbcc0cc216a3fa52",
+    "execution": "deterministic-building-kernel",
+    "kernelVersion": "0.6.0",
+    "alternatives": 3,
+    "parameters": [
+      {
+        "id": "A01",
+        "parameters": {
+          "strategy": "horizontal",
+          "corridorWidth": 2.5,
+          "programOrder": [
+            "P-education-primary-class",
+            "P-education-primary-specialist",
+            "P-education-primary-staff",
+            "P-education-primary-service"
+          ],
+          "roomWeights": {
+            "P-education-primary-class": 1.2,
+            "P-education-primary-specialist": 1,
+            "P-education-primary-staff": 1.1,
+            "P-education-primary-service": 0.9
+          }
+        }
+      },
+      {
+        "id": "A02",
+        "parameters": {
+          "strategy": "vertical",
+          "corridorWidth": 2.2,
+          "programOrder": [
+            "P-education-primary-class",
+            "P-education-primary-specialist",
+            "P-education-primary-staff",
+            "P-education-primary-service"
+          ],
+          "roomWeights": {
+            "P-education-primary-class": 1.1,
+            "P-education-primary-specialist": 1,
+            "P-education-primary-staff": 1,
+            "P-education-primary-service": 0.8
+          }
+        }
+      },
+      {
+        "id": "A03",
+        "parameters": {
+          "strategy": "perimeter",
+          "corridorWidth": 2,
+          "programOrder": [
+            "P-education-primary-class",
+            "P-education-primary-specialist",
+            "P-education-primary-staff",
+            "P-education-primary-service"
+          ],
+          "roomWeights": {
+            "P-education-primary-class": 1,
+            "P-education-primary-specialist": 1,
+            "P-education-primary-staff": 0.9,
+            "P-education-primary-service": 0.7
+          }
+        }
+      }
+    ]
+  },
+  "deployedBuild": {
+    "version": "0.6.0",
+    "sourceRevision": "26811f795444f3844ac9f97a699c16552e4a61b7",
+    "sourceContentSHA256": "0a83b1bdba6e4b1cb2209d97e50a16ae1a56ec27935f5f944e983bdc4ece23c6",
+    "sourceDirty": false,
+    "generatedAt": "2026-12-06T04:55:18.262Z"
+  },
+  "deployedGateway": {
+    "sourceRevision": "26811f795444f3844ac9f97a699c16552e4a61b7",
+    "kernelSHA256": "2b91e9cd43e5ce4728a0e6ff979aab56c7225c71b87d9f14c54036ad86936eeb"
+  },
+  "kernelVersion": "0.6.0",
+  "localGitCommit": "26811f795444f3844ac9f97a699c16552e4a61b7",
+  "sourceHashes": {
+    "dist/core/building-project.js": "fb1c224e66055914b76b690254f5f372631c9a035de5698ede2bcf1ba598d4a8",
+    "dist/core/building-io.js": "cb91a43df96b9fcf297cbaeaaeefe28bf9f04fb738ed2fbe32fc7c5b1b98e5d2",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+    "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+    "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/core/building-stairs.js": "bfcf2efccf96e10832f419ed3850ec90e9d2f9177b4990878aa2822842616a52",
+    "dist/core/building-quality.js": "ee94fe2b801eb8cf37f7ec1821ad9015e8960d0958afe4c2a6e00d99987926ba",
+    "server/building-service.js": "c5d8f178b3cad675de992eaad6f5e29f27e813e9104085eeefd6a9c5897dbb1f",
+    "server/model-client.js": "21c56e058cfe1ef850dfa10a4bf3414a9a5a83fb9b07d262042c61c23a5a7676",
+    "server/gateway-worker.js": "d57c03c9ffe3501e3030f23738291032326563026075fbbb8c2be32a00b776d4",
+    "server/site-worker.js": "c7cff5b3cc509d55e3a70d4303183269b00d8c208212fce62f7f922212d07f33",
+    "scripts/validate-building-live.mjs": "ca0d567b52c0bb2bd7b79eb35f36ce131eb1664d381e0608ffe576c6103a3cac"
+  },
+  "typeProfile": {
+    "typeId": "education.primary",
+    "inputs": {
+      "floorCount": 2,
+      "width": 48,
+      "depth": 28,
+      "floorHeight": 3.8,
+      "jurisdiction": "",
+      "location": "",
+      "classrooms": 4,
+      "learnersPerClass": 28,
+      "classArea": 68,
+      "specialistRooms": 2,
+      "playSpaceRequired": true
+    },
+    "mixedUses": [],
+    "axes": {
+      "form": "campus"
+    },
+    "sourceCaseId": null
+  },
+  "requestSHA256": "adf008fd390dddf401e75c187310374711e955952de24b2bf1c17ecea52793dc",
+  "verifiedOutputSHA256": "17fa8cd6c47d9c0e5831af2ada4fb63c3aeb29b69714e9f9d31aa1c304824b9d",
+  "modelInputHashStatus": "server-reported",
+  "checks": {
+    "actualProviderRequests": true,
+    "alternatives": 3,
+    "distinctGeometries": 3,
+    "parameterReexecutions": 3,
+    "deterministicAnalyses": 3,
+    "adoptionChecks": 3,
+    "projectRoundtrips": 3,
+    "controlsUnchanged": true,
+    "editorRecordsRetained": true,
+    "outputHashVerified": true,
+    "exampleRestorableVersions": 3,
+    "engineeringApproved": false
+  },
+  "candidates": [
+    {
+      "id": "A01",
+      "name": "小学 · 横向双侧走道",
+      "parameters": {
+        "strategy": "horizontal",
+        "corridorWidth": 2.5,
+        "programOrder": [
+          "P-education-primary-class",
+          "P-education-primary-specialist",
+          "P-education-primary-staff",
+          "P-education-primary-service"
+        ],
+        "roomWeights": {
+          "P-education-primary-class": 1.2,
+          "P-education-primary-specialist": 1,
+          "P-education-primary-staff": 1.1,
+          "P-education-primary-service": 0.9
+        }
+      },
+      "geometryHash": "82cf7c3919164b71237c54fa3e787bfe50ebcf2f5448642f86f9f98cafa64e52",
+      "summary": {
+        "siteArea": 3744,
+        "footprintArea": 1344,
+        "grossFloorArea": 2688,
+        "netSpaceArea": 2501.728037780011,
+        "circulationArea": 237,
+        "buildingHeight": 7.6,
+        "floorAreaRatio": 0.717948717948718,
+        "coverage": 0.358974358974359,
+        "spaceCount": 22,
+        "levelCount": 2,
+        "buildingCount": 1,
+        "doorCount": 22,
+        "windowCount": 7,
+        "errorCount": 0,
+        "warningCount": 0,
+        "pendingCount": 8,
+        "geometryValid": true,
+        "readyForCoordination": true,
+        "engineeringApproved": false,
+        "designTargetFit": "pass",
+        "stairGeometryReady": true,
+        "stairCount": 2,
+        "stairOpeningCount": 2
+      },
+      "designQuality": {
+        "programs": [
+          {
+            "programId": "P-education-primary-class",
+            "name": "小学 · 教学班空间",
+            "targetArea": 68,
+            "requestedCount": 4,
+            "actualCount": 4,
+            "areaMin": 67.99999999991401,
+            "areaMax": 68.00000000047079,
+            "averageAbsoluteRelativeDeviationPercent": 2.383452912159983e-10,
+            "maxAbsoluteRelativeDeviationPercent": 6.923403027351871e-10,
+            "aspectRatioMin": 1.0164186349979096,
+            "aspectRatioMax": 1.4079716013210126,
+            "acceptedAreaRange": [
+              68,
+              68.68
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-specialist",
+            "name": "小学 · 专用教学空间",
+            "targetArea": 90,
+            "requestedCount": 2,
+            "actualCount": 2,
+            "areaMin": 89.99999999991023,
+            "areaMax": 89.99999999991023,
+            "averageAbsoluteRelativeDeviationPercent": 9.974441026214562e-11,
+            "maxAbsoluteRelativeDeviationPercent": 9.974441026214562e-11,
+            "aspectRatioMin": 1.345259958085828,
+            "aspectRatioMax": 1.345259958085828,
+            "acceptedAreaRange": [
+              90,
+              90.9
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-staff",
+            "name": "小学 · 教师支持",
+            "targetArea": 48,
+            "requestedCount": 1,
+            "actualCount": 1,
+            "areaMin": 48.00000000006156,
+            "areaMax": 48.00000000006156,
+            "averageAbsoluteRelativeDeviationPercent": 1.2825296380469808e-10,
+            "maxAbsoluteRelativeDeviationPercent": 1.2825296380469808e-10,
+            "aspectRatioMin": 1.226134780101675,
+            "aspectRatioMax": 1.226134780101675,
+            "acceptedAreaRange": [
+              48,
+              48.480000000000004
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-service",
+            "name": "小学 · 卫生与教学储藏",
+            "targetArea": 40,
+            "requestedCount": 1,
+            "actualCount": 1,
+            "areaMin": 40.000000000166764,
+            "areaMax": 40.000000000166764,
+            "averageAbsoluteRelativeDeviationPercent": 4.169109502072388e-10,
+            "maxAbsoluteRelativeDeviationPercent": 4.169109502072388e-10,
+            "aspectRatioMin": 1.2074107165215873,
+            "aspectRatioMax": 1.2074107165215873,
+            "acceptedAreaRange": [
+              40,
+              40.4
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          }
+        ],
+        "matchedRoomCount": 8,
+        "unassignedSpaceCount": 14,
+        "averageAbsoluteRelativeDeviationPercent": 2.1225423742502768e-10,
+        "maxAbsoluteRelativeDeviationPercent": 6.923403027351871e-10,
+        "unassignedAreaM2": 1961.7280377796574,
+        "reserveAreaM2": 1597.3280377796575,
+        "areaTolerancePercent": 1,
+        "status": "pass",
+        "readyForDesignReview": true,
+        "issues": [],
+        "acceptance": {
+          "status": "pass",
+          "policy": {
+            "id": "target-area-fit-v1",
+            "areaTolerancePercent": 1,
+            "description": "逐个需求空间净面积须处于目标 ±1% 且不低于原任务书最低面积；数量与用途须一致。软件设计拟合规则，非建筑规范或工程签审。"
+          },
+          "issues": []
+        },
+        "purpose": "design-comparison",
+        "engineeringApproved": false
+      },
+      "typeRequirements": {
+        "checks": [
+          {
+            "id": "education.primary.input.jurisdiction",
+            "title": "小学 · 适用地区与规范版本",
+            "discipline": "任务书",
+            "status": "pending",
+            "message": "未提供必需的项目资料。"
+          },
+          {
+            "id": "education.primary.task.learning",
+            "title": "小学 · 年龄适配、家具与课程活动",
+            "discipline": "建筑",
+            "status": "pending",
+            "message": "已识别专门任务；当前未实现专业求解和复核。"
+          },
+          {
+            "id": "education.primary.task.safeguarding",
+            "title": "小学 · 接送、安全管理与师生流线",
+            "discipline": "运营",
+            "status": "pending",
+            "message": "已识别专门任务；当前未实现专业求解和复核。"
+          },
+          {
+            "id": "education.primary.task.play",
+            "title": "小学 · 室外活动容量与校园总图",
+            "discipline": "景观",
+            "status": "pending",
+            "message": "已识别专门任务；当前未实现专业求解和复核。"
+          },
+          {
+            "id": "program.P-education-primary-class",
+            "title": "小学 · 教学班空间 · 数量预留",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "需求 4 个；当前模型 4 个。仅比较空间单元数。",
+            "evidence": {
+              "required": 4,
+              "provided": 4
+            }
+          },
+          {
+            "id": "area.P-education-primary-class",
+            "title": "小学 · 教学班空间 · 目标净面积",
+            "discipline": "建筑",
+            "status": "pass",
+            "message": "目标 68 ㎡/个（示例或用户输入）；0 个已建空间不足。未折减面积要求。",
+            "evidence": {
+              "targetArea": 68,
+              "undersizedIds": []
+            }
+          },
+          {
+            "id": "program.P-education-primary-specialist",
+            "title": "小学 · 专用教学空间 · 数量预留",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "需求 2 个；当前模型 2 个。仅比较空间单元数。",
+            "evidence": {
+              "required": 2,
+              "provided": 2
+            }
+          },
+          {
+            "id": "area.P-education-primary-specialist",
+            "title": "小学 · 专用教学空间 · 目标净面积",
+            "discipline": "建筑",
+            "status": "pass",
+            "message": "目标 90 ㎡/个（示例或用户输入）；0 个已建空间不足。未折减面积要求。",
+            "evidence": {
+              "targetArea": 90,
+              "undersizedIds": []
+            }
+          },
+          {
+            "id": "program.P-education-primary-staff",
+            "title": "小学 · 教师支持 · 数量预留",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "需求 1 个；当前模型 1 个。仅比较空间单元数。",
+            "evidence": {
+              "required": 1,
+              "provided": 1
+            }
+          },
+          {
+            "id": "area.P-education-primary-staff",
+            "title": "小学 · 教师支持 · 目标净面积",
+            "discipline": "建筑",
+            "status": "pass",
+            "message": "目标 48 ㎡/个（示例或用户输入）；0 个已建空间不足。未折减面积要求。",
+            "evidence": {
+              "targetArea": 48,
+              "undersizedIds": []
+            }
+          },
+          {
+            "id": "program.P-education-primary-service",
+            "title": "小学 · 卫生与教学储藏 · 数量预留",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "需求 1 个；当前模型 1 个。仅比较空间单元数。",
+            "evidence": {
+              "required": 1,
+              "provided": 1
+            }
+          },
+          {
+            "id": "area.P-education-primary-service",
+            "title": "小学 · 卫生与教学储藏 · 目标净面积",
+            "discipline": "建筑",
+            "status": "pass",
+            "message": "目标 40 ㎡/个（示例或用户输入）；0 个已建空间不足。未折减面积要求。",
+            "evidence": {
+              "targetArea": 40,
+              "undersizedIds": []
+            }
+          },
+          {
+            "id": "project.geometry",
+            "title": "矩形几何一致性",
+            "discipline": "几何",
+            "status": "pass",
+            "message": "当前模型通过几何检查；该结果不验证用途专业适配。"
+          },
+          {
+            "id": "project.profile",
+            "title": "任务书与模型类型绑定",
+            "discipline": "数据",
+            "status": "pass",
+            "message": "当前模型保存了此类型需求。"
+          },
+          {
+            "id": "envelope.floorCount",
+            "title": "概念包络 · 概念模型层数",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "当前几何与类型需求一致。"
+          },
+          {
+            "id": "envelope.width",
+            "title": "概念包络 · 概念包络宽度",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "当前几何与类型需求一致。"
+          },
+          {
+            "id": "envelope.depth",
+            "title": "概念包络 · 概念包络进深",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "当前几何与类型需求一致。"
+          },
+          {
+            "id": "envelope.floorHeight",
+            "title": "概念包络 · 概念层高",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "当前几何与类型需求一致。"
+          },
+          {
+            "id": "axis.form",
+            "title": "空间与体量形态 · 组团 / 园区",
+            "discipline": "类型研究",
+            "status": "pending",
+            "message": "已记录设计背景；此维度尚未驱动专门几何或工程求解。"
+          },
+          {
+            "id": "source.review",
+            "title": "源资料与参考案例复核",
+            "discipline": "输入",
+            "status": "pending",
+            "message": "场地、测绘、规划条件和业主任务书需项目团队确认。"
+          },
+          {
+            "id": "engineering.approval",
+            "title": "专业设计与工程交付签审",
+            "discipline": "交付",
+            "status": "pending",
+            "message": "本模块没有授权签审、专业计算结果或规范符合性证明。"
+          }
+        ],
+        "missingInputs": [
+          {
+            "key": "jurisdiction",
+            "label": "适用地区与规范版本",
+            "typeId": "education.primary"
+          }
+        ],
+        "summary": {
+          "pass": 14,
+          "fail": 0,
+          "pending": 7,
+          "notApplicable": 0,
+          "geometryValid": true,
+          "engineeringApproved": false
+        },
+        "engineeringApproved": false
+      },
+      "checks": {
+        "parametersReexecuted": true,
+        "analysisRecomputed": true,
+        "adoptionValidated": true,
+        "projectRoundtrip": true,
+        "controlsUnchanged": true,
+        "editorRecordsRetained": true,
+        "allSpacesConnected": true
+      },
+      "projectSHA256": "85fc7eb620f4bf93ebd0ed449cacfc319a8e7b8afe97c0c13758858f341921d9"
+    },
+    {
+      "id": "A02",
+      "name": "小学 · 纵向双侧走道",
+      "parameters": {
+        "strategy": "vertical",
+        "corridorWidth": 2.2,
+        "programOrder": [
+          "P-education-primary-class",
+          "P-education-primary-specialist",
+          "P-education-primary-staff",
+          "P-education-primary-service"
+        ],
+        "roomWeights": {
+          "P-education-primary-class": 1.1,
+          "P-education-primary-specialist": 1,
+          "P-education-primary-staff": 1,
+          "P-education-primary-service": 0.8
+        }
+      },
+      "geometryHash": "b1e2188f099d6763ac814930ae385e42ed3de5eba8650a5f54680c3adcccf0b3",
+      "summary": {
+        "siteArea": 3744,
+        "footprintArea": 1344,
+        "grossFloorArea": 2688,
+        "netSpaceArea": 2525.2412427828604,
+        "circulationArea": 120.56,
+        "buildingHeight": 7.6,
+        "floorAreaRatio": 0.717948717948718,
+        "coverage": 0.358974358974359,
+        "spaceCount": 22,
+        "levelCount": 2,
+        "buildingCount": 1,
+        "doorCount": 22,
+        "windowCount": 7,
+        "errorCount": 0,
+        "warningCount": 0,
+        "pendingCount": 8,
+        "geometryValid": true,
+        "readyForCoordination": true,
+        "engineeringApproved": false,
+        "designTargetFit": "pass",
+        "stairGeometryReady": true,
+        "stairCount": 2,
+        "stairOpeningCount": 2
+      },
+      "designQuality": {
+        "programs": [
+          {
+            "programId": "P-education-primary-class",
+            "name": "小学 · 教学班空间",
+            "targetArea": 68,
+            "requestedCount": 4,
+            "actualCount": 4,
+            "areaMin": 67.99999999976018,
+            "areaMax": 68.00000000007397,
+            "averageAbsoluteRelativeDeviationPercent": 2.8655770566889687e-10,
+            "maxAbsoluteRelativeDeviationPercent": 3.526799767261015e-10,
+            "aspectRatioMin": 1.0604245974011797,
+            "aspectRatioMax": 1.3072293115515832,
+            "acceptedAreaRange": [
+              68,
+              68.68
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-specialist",
+            "name": "小学 · 专用教学空间",
+            "targetArea": 90,
+            "requestedCount": 2,
+            "actualCount": 2,
+            "areaMin": 89.99999999973254,
+            "areaMax": 89.99999999973254,
+            "averageAbsoluteRelativeDeviationPercent": 2.971805517720188e-10,
+            "maxAbsoluteRelativeDeviationPercent": 2.971805517720188e-10,
+            "aspectRatioMin": 1.248112704108393,
+            "aspectRatioMax": 1.248112704108393,
+            "acceptedAreaRange": [
+              90,
+              90.9
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-staff",
+            "name": "小学 · 教师支持",
+            "targetArea": 48,
+            "requestedCount": 1,
+            "actualCount": 1,
+            "areaMin": 47.999999999840604,
+            "areaMax": 47.999999999840604,
+            "averageAbsoluteRelativeDeviationPercent": 3.320751081522152e-10,
+            "maxAbsoluteRelativeDeviationPercent": 3.320751081522152e-10,
+            "aspectRatioMin": 1.0837170297116345,
+            "aspectRatioMax": 1.0837170297116345,
+            "acceptedAreaRange": [
+              48,
+              48.480000000000004
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-service",
+            "name": "小学 · 卫生与教学储藏",
+            "targetArea": 40,
+            "requestedCount": 1,
+            "actualCount": 1,
+            "areaMin": 40.00000000013411,
+            "areaMax": 40.00000000013411,
+            "averageAbsoluteRelativeDeviationPercent": 3.3526958986840327e-10,
+            "maxAbsoluteRelativeDeviationPercent": 3.3526958986840327e-10,
+            "aspectRatioMin": 1.4826831245604686,
+            "aspectRatioMax": 1.4826831245604686,
+            "acceptedAreaRange": [
+              40,
+              40.4
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          }
+        ],
+        "matchedRoomCount": 8,
+        "unassignedSpaceCount": 14,
+        "averageAbsoluteRelativeDeviationPercent": 3.0099207803003047e-10,
+        "maxAbsoluteRelativeDeviationPercent": 3.526799767261015e-10,
+        "unassignedAreaM2": 1985.241242784052,
+        "reserveAreaM2": 1631.721242784052,
+        "areaTolerancePercent": 1,
+        "status": "pass",
+        "readyForDesignReview": true,
+        "issues": [],
+        "acceptance": {
+          "status": "pass",
+          "policy": {
+            "id": "target-area-fit-v1",
+            "areaTolerancePercent": 1,
+            "description": "逐个需求空间净面积须处于目标 ±1% 且不低于原任务书最低面积；数量与用途须一致。软件设计拟合规则，非建筑规范或工程签审。"
+          },
+          "issues": []
+        },
+        "purpose": "design-comparison",
+        "engineeringApproved": false
+      },
+      "typeRequirements": {
+        "checks": [
+          {
+            "id": "education.primary.input.jurisdiction",
+            "title": "小学 · 适用地区与规范版本",
+            "discipline": "任务书",
+            "status": "pending",
+            "message": "未提供必需的项目资料。"
+          },
+          {
+            "id": "education.primary.task.learning",
+            "title": "小学 · 年龄适配、家具与课程活动",
+            "discipline": "建筑",
+            "status": "pending",
+            "message": "已识别专门任务；当前未实现专业求解和复核。"
+          },
+          {
+            "id": "education.primary.task.safeguarding",
+            "title": "小学 · 接送、安全管理与师生流线",
+            "discipline": "运营",
+            "status": "pending",
+            "message": "已识别专门任务；当前未实现专业求解和复核。"
+          },
+          {
+            "id": "education.primary.task.play",
+            "title": "小学 · 室外活动容量与校园总图",
+            "discipline": "景观",
+            "status": "pending",
+            "message": "已识别专门任务；当前未实现专业求解和复核。"
+          },
+          {
+            "id": "program.P-education-primary-class",
+            "title": "小学 · 教学班空间 · 数量预留",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "需求 4 个；当前模型 4 个。仅比较空间单元数。",
+            "evidence": {
+              "required": 4,
+              "provided": 4
+            }
+          },
+          {
+            "id": "area.P-education-primary-class",
+            "title": "小学 · 教学班空间 · 目标净面积",
+            "discipline": "建筑",
+            "status": "pass",
+            "message": "目标 68 ㎡/个（示例或用户输入）；0 个已建空间不足。未折减面积要求。",
+            "evidence": {
+              "targetArea": 68,
+              "undersizedIds": []
+            }
+          },
+          {
+            "id": "program.P-education-primary-specialist",
+            "title": "小学 · 专用教学空间 · 数量预留",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "需求 2 个；当前模型 2 个。仅比较空间单元数。",
+            "evidence": {
+              "required": 2,
+              "provided": 2
+            }
+          },
+          {
+            "id": "area.P-education-primary-specialist",
+            "title": "小学 · 专用教学空间 · 目标净面积",
+            "discipline": "建筑",
+            "status": "pass",
+            "message": "目标 90 ㎡/个（示例或用户输入）；0 个已建空间不足。未折减面积要求。",
+            "evidence": {
+              "targetArea": 90,
+              "undersizedIds": []
+            }
+          },
+          {
+            "id": "program.P-education-primary-staff",
+            "title": "小学 · 教师支持 · 数量预留",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "需求 1 个；当前模型 1 个。仅比较空间单元数。",
+            "evidence": {
+              "required": 1,
+              "provided": 1
+            }
+          },
+          {
+            "id": "area.P-education-primary-staff",
+            "title": "小学 · 教师支持 · 目标净面积",
+            "discipline": "建筑",
+            "status": "pass",
+            "message": "目标 48 ㎡/个（示例或用户输入）；0 个已建空间不足。未折减面积要求。",
+            "evidence": {
+              "targetArea": 48,
+              "undersizedIds": []
+            }
+          },
+          {
+            "id": "program.P-education-primary-service",
+            "title": "小学 · 卫生与教学储藏 · 数量预留",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "需求 1 个；当前模型 1 个。仅比较空间单元数。",
+            "evidence": {
+              "required": 1,
+              "provided": 1
+            }
+          },
+          {
+            "id": "area.P-education-primary-service",
+            "title": "小学 · 卫生与教学储藏 · 目标净面积",
+            "discipline": "建筑",
+            "status": "pass",
+            "message": "目标 40 ㎡/个（示例或用户输入）；0 个已建空间不足。未折减面积要求。",
+            "evidence": {
+              "targetArea": 40,
+              "undersizedIds": []
+            }
+          },
+          {
+            "id": "project.geometry",
+            "title": "矩形几何一致性",
+            "discipline": "几何",
+            "status": "pass",
+            "message": "当前模型通过几何检查；该结果不验证用途专业适配。"
+          },
+          {
+            "id": "project.profile",
+            "title": "任务书与模型类型绑定",
+            "discipline": "数据",
+            "status": "pass",
+            "message": "当前模型保存了此类型需求。"
+          },
+          {
+            "id": "envelope.floorCount",
+            "title": "概念包络 · 概念模型层数",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "当前几何与类型需求一致。"
+          },
+          {
+            "id": "envelope.width",
+            "title": "概念包络 · 概念包络宽度",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "当前几何与类型需求一致。"
+          },
+          {
+            "id": "envelope.depth",
+            "title": "概念包络 · 概念包络进深",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "当前几何与类型需求一致。"
+          },
+          {
+            "id": "envelope.floorHeight",
+            "title": "概念包络 · 概念层高",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "当前几何与类型需求一致。"
+          },
+          {
+            "id": "axis.form",
+            "title": "空间与体量形态 · 组团 / 园区",
+            "discipline": "类型研究",
+            "status": "pending",
+            "message": "已记录设计背景；此维度尚未驱动专门几何或工程求解。"
+          },
+          {
+            "id": "source.review",
+            "title": "源资料与参考案例复核",
+            "discipline": "输入",
+            "status": "pending",
+            "message": "场地、测绘、规划条件和业主任务书需项目团队确认。"
+          },
+          {
+            "id": "engineering.approval",
+            "title": "专业设计与工程交付签审",
+            "discipline": "交付",
+            "status": "pending",
+            "message": "本模块没有授权签审、专业计算结果或规范符合性证明。"
+          }
+        ],
+        "missingInputs": [
+          {
+            "key": "jurisdiction",
+            "label": "适用地区与规范版本",
+            "typeId": "education.primary"
+          }
+        ],
+        "summary": {
+          "pass": 14,
+          "fail": 0,
+          "pending": 7,
+          "notApplicable": 0,
+          "geometryValid": true,
+          "engineeringApproved": false
+        },
+        "engineeringApproved": false
+      },
+      "checks": {
+        "parametersReexecuted": true,
+        "analysisRecomputed": true,
+        "adoptionValidated": true,
+        "projectRoundtrip": true,
+        "controlsUnchanged": true,
+        "editorRecordsRetained": true,
+        "allSpacesConnected": true
+      },
+      "projectSHA256": "53a938f951750f74b685967d2f3fed1eea463758ffec9a3194191343c28f2198"
+    },
+    {
+      "id": "A03",
+      "name": "小学 · 沿边单侧走道",
+      "parameters": {
+        "strategy": "perimeter",
+        "corridorWidth": 2,
+        "programOrder": [
+          "P-education-primary-class",
+          "P-education-primary-specialist",
+          "P-education-primary-staff",
+          "P-education-primary-service"
+        ],
+        "roomWeights": {
+          "P-education-primary-class": 1,
+          "P-education-primary-specialist": 1,
+          "P-education-primary-staff": 0.9,
+          "P-education-primary-service": 0.7
+        }
+      },
+      "geometryHash": "d039d4b2d27df4a7ae95d14968cf781642ea03387e76742d09dade12707c8493",
+      "summary": {
+        "siteArea": 3744,
+        "footprintArea": 1344,
+        "grossFloorArea": 2688,
+        "netSpaceArea": 2527.9416812840414,
+        "circulationArea": 189.6,
+        "buildingHeight": 7.6,
+        "floorAreaRatio": 0.717948717948718,
+        "coverage": 0.358974358974359,
+        "spaceCount": 18,
+        "levelCount": 2,
+        "buildingCount": 1,
+        "doorCount": 18,
+        "windowCount": 7,
+        "errorCount": 0,
+        "warningCount": 0,
+        "pendingCount": 8,
+        "geometryValid": true,
+        "readyForCoordination": true,
+        "engineeringApproved": false,
+        "designTargetFit": "pass",
+        "stairGeometryReady": true,
+        "stairCount": 2,
+        "stairOpeningCount": 2
+      },
+      "designQuality": {
+        "programs": [
+          {
+            "programId": "P-education-primary-class",
+            "name": "小学 · 教学班空间",
+            "targetArea": 68,
+            "requestedCount": 4,
+            "actualCount": 4,
+            "areaMin": 67.99999999978463,
+            "areaMax": 67.99999999993437,
+            "averageAbsoluteRelativeDeviationPercent": 2.066111987380068e-10,
+            "maxAbsoluteRelativeDeviationPercent": 3.1671397530718584e-10,
+            "aspectRatioMin": 1.042424428865991,
+            "aspectRatioMax": 1.1268415637126996,
+            "acceptedAreaRange": [
+              68,
+              68.68
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-specialist",
+            "name": "小学 · 专用教学空间",
+            "targetArea": 90,
+            "requestedCount": 2,
+            "actualCount": 2,
+            "areaMin": 89.99999999971497,
+            "areaMax": 89.99999999978442,
+            "averageAbsoluteRelativeDeviationPercent": 2.781143216957894e-10,
+            "maxAbsoluteRelativeDeviationPercent": 3.1669679224756286e-10,
+            "aspectRatioMin": 1.1745479172795767,
+            "aspectRatioMax": 1.2696646155966598,
+            "acceptedAreaRange": [
+              90,
+              90.9
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-staff",
+            "name": "小学 · 教师支持",
+            "targetArea": 48,
+            "requestedCount": 1,
+            "actualCount": 1,
+            "areaMin": 47.99999999984799,
+            "areaMax": 47.99999999984799,
+            "averageAbsoluteRelativeDeviationPercent": 3.166948185177413e-10,
+            "maxAbsoluteRelativeDeviationPercent": 3.166948185177413e-10,
+            "aspectRatioMin": 1.476767940893487,
+            "aspectRatioMax": 1.476767940893487,
+            "acceptedAreaRange": [
+              48,
+              48.480000000000004
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-service",
+            "name": "小学 · 卫生与教学储藏",
+            "targetArea": 40,
+            "requestedCount": 1,
+            "actualCount": 1,
+            "areaMin": 39.999999999806924,
+            "areaMax": 39.999999999806924,
+            "averageAbsoluteRelativeDeviationPercent": 4.826894439702301e-10,
+            "maxAbsoluteRelativeDeviationPercent": 4.826894439702301e-10,
+            "aspectRatioMin": 1.9156306583189875,
+            "aspectRatioMax": 1.9156306583189875,
+            "acceptedAreaRange": [
+              40,
+              40.4
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          }
+        ],
+        "matchedRoomCount": 8,
+        "unassignedSpaceCount": 10,
+        "averageAbsoluteRelativeDeviationPercent": 2.7275721260394717e-10,
+        "maxAbsoluteRelativeDeviationPercent": 4.826894439702301e-10,
+        "unassignedAreaM2": 1987.9416812854495,
+        "reserveAreaM2": 1536.2616812854496,
+        "areaTolerancePercent": 1,
+        "status": "pass",
+        "readyForDesignReview": true,
+        "issues": [],
+        "acceptance": {
+          "status": "pass",
+          "policy": {
+            "id": "target-area-fit-v1",
+            "areaTolerancePercent": 1,
+            "description": "逐个需求空间净面积须处于目标 ±1% 且不低于原任务书最低面积；数量与用途须一致。软件设计拟合规则，非建筑规范或工程签审。"
+          },
+          "issues": []
+        },
+        "purpose": "design-comparison",
+        "engineeringApproved": false
+      },
+      "typeRequirements": {
+        "checks": [
+          {
+            "id": "education.primary.input.jurisdiction",
+            "title": "小学 · 适用地区与规范版本",
+            "discipline": "任务书",
+            "status": "pending",
+            "message": "未提供必需的项目资料。"
+          },
+          {
+            "id": "education.primary.task.learning",
+            "title": "小学 · 年龄适配、家具与课程活动",
+            "discipline": "建筑",
+            "status": "pending",
+            "message": "已识别专门任务；当前未实现专业求解和复核。"
+          },
+          {
+            "id": "education.primary.task.safeguarding",
+            "title": "小学 · 接送、安全管理与师生流线",
+            "discipline": "运营",
+            "status": "pending",
+            "message": "已识别专门任务；当前未实现专业求解和复核。"
+          },
+          {
+            "id": "education.primary.task.play",
+            "title": "小学 · 室外活动容量与校园总图",
+            "discipline": "景观",
+            "status": "pending",
+            "message": "已识别专门任务；当前未实现专业求解和复核。"
+          },
+          {
+            "id": "program.P-education-primary-class",
+            "title": "小学 · 教学班空间 · 数量预留",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "需求 4 个；当前模型 4 个。仅比较空间单元数。",
+            "evidence": {
+              "required": 4,
+              "provided": 4
+            }
+          },
+          {
+            "id": "area.P-education-primary-class",
+            "title": "小学 · 教学班空间 · 目标净面积",
+            "discipline": "建筑",
+            "status": "pass",
+            "message": "目标 68 ㎡/个（示例或用户输入）；0 个已建空间不足。未折减面积要求。",
+            "evidence": {
+              "targetArea": 68,
+              "undersizedIds": []
+            }
+          },
+          {
+            "id": "program.P-education-primary-specialist",
+            "title": "小学 · 专用教学空间 · 数量预留",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "需求 2 个；当前模型 2 个。仅比较空间单元数。",
+            "evidence": {
+              "required": 2,
+              "provided": 2
+            }
+          },
+          {
+            "id": "area.P-education-primary-specialist",
+            "title": "小学 · 专用教学空间 · 目标净面积",
+            "discipline": "建筑",
+            "status": "pass",
+            "message": "目标 90 ㎡/个（示例或用户输入）；0 个已建空间不足。未折减面积要求。",
+            "evidence": {
+              "targetArea": 90,
+              "undersizedIds": []
+            }
+          },
+          {
+            "id": "program.P-education-primary-staff",
+            "title": "小学 · 教师支持 · 数量预留",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "需求 1 个；当前模型 1 个。仅比较空间单元数。",
+            "evidence": {
+              "required": 1,
+              "provided": 1
+            }
+          },
+          {
+            "id": "area.P-education-primary-staff",
+            "title": "小学 · 教师支持 · 目标净面积",
+            "discipline": "建筑",
+            "status": "pass",
+            "message": "目标 48 ㎡/个（示例或用户输入）；0 个已建空间不足。未折减面积要求。",
+            "evidence": {
+              "targetArea": 48,
+              "undersizedIds": []
+            }
+          },
+          {
+            "id": "program.P-education-primary-service",
+            "title": "小学 · 卫生与教学储藏 · 数量预留",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "需求 1 个；当前模型 1 个。仅比较空间单元数。",
+            "evidence": {
+              "required": 1,
+              "provided": 1
+            }
+          },
+          {
+            "id": "area.P-education-primary-service",
+            "title": "小学 · 卫生与教学储藏 · 目标净面积",
+            "discipline": "建筑",
+            "status": "pass",
+            "message": "目标 40 ㎡/个（示例或用户输入）；0 个已建空间不足。未折减面积要求。",
+            "evidence": {
+              "targetArea": 40,
+              "undersizedIds": []
+            }
+          },
+          {
+            "id": "project.geometry",
+            "title": "矩形几何一致性",
+            "discipline": "几何",
+            "status": "pass",
+            "message": "当前模型通过几何检查；该结果不验证用途专业适配。"
+          },
+          {
+            "id": "project.profile",
+            "title": "任务书与模型类型绑定",
+            "discipline": "数据",
+            "status": "pass",
+            "message": "当前模型保存了此类型需求。"
+          },
+          {
+            "id": "envelope.floorCount",
+            "title": "概念包络 · 概念模型层数",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "当前几何与类型需求一致。"
+          },
+          {
+            "id": "envelope.width",
+            "title": "概念包络 · 概念包络宽度",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "当前几何与类型需求一致。"
+          },
+          {
+            "id": "envelope.depth",
+            "title": "概念包络 · 概念包络进深",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "当前几何与类型需求一致。"
+          },
+          {
+            "id": "envelope.floorHeight",
+            "title": "概念包络 · 概念层高",
+            "discipline": "任务书",
+            "status": "pass",
+            "message": "当前几何与类型需求一致。"
+          },
+          {
+            "id": "axis.form",
+            "title": "空间与体量形态 · 组团 / 园区",
+            "discipline": "类型研究",
+            "status": "pending",
+            "message": "已记录设计背景；此维度尚未驱动专门几何或工程求解。"
+          },
+          {
+            "id": "source.review",
+            "title": "源资料与参考案例复核",
+            "discipline": "输入",
+            "status": "pending",
+            "message": "场地、测绘、规划条件和业主任务书需项目团队确认。"
+          },
+          {
+            "id": "engineering.approval",
+            "title": "专业设计与工程交付签审",
+            "discipline": "交付",
+            "status": "pending",
+            "message": "本模块没有授权签审、专业计算结果或规范符合性证明。"
+          }
+        ],
+        "missingInputs": [
+          {
+            "key": "jurisdiction",
+            "label": "适用地区与规范版本",
+            "typeId": "education.primary"
+          }
+        ],
+        "summary": {
+          "pass": 14,
+          "fail": 0,
+          "pending": 7,
+          "notApplicable": 0,
+          "geometryValid": true,
+          "engineeringApproved": false
+        },
+        "engineeringApproved": false
+      },
+      "checks": {
+        "parametersReexecuted": true,
+        "analysisRecomputed": true,
+        "adoptionValidated": true,
+        "projectRoundtrip": true,
+        "controlsUnchanged": true,
+        "editorRecordsRetained": true,
+        "allSpacesConnected": true
+      },
+      "projectSHA256": "eea21335956165a5a80f1a479bfa732095bf888296f9d4d5f26b736b8a070e03"
+    }
+  ],
+  "project": {
+    "path": "examples/school-engineering-agent-example.tensorarchitect-building.json",
+    "sha256": "c069be2d48104bc4ae3b659c709400686b4161251752436d3df31429db69e231",
+    "bytes": 124077
+  },
+  "responseBytes": 137404,
+  "limitations": [
+    "Synthetic dimensional verification project, not a surveyed client building or engineering approval.",
+    "This sample passes the declared software target-area and project-control checks; its professional reviews remain pending.",
+    "The server reports the model-context input hash; the verifier separately hashes the exact HTTP input and verifies the actual output hash.",
+    "This record validates an executed model sample, not a guarantee of every future generation or aesthetic quality.",
+    "Restricted stair flights, landings and slab openings are geometric models; railings, structure, fire safety, MEP, accessibility and construction details remain unverified."
+  ],
+  "deployment": {
+    "siteVersion": 10,
+    "siteSourceCommit": "76c13d55be39b040b77e2f95b2f55517a7db19e4",
+    "siteDeploymentId": "appgdep_6b14eb38047c8191b43220d3d73a68ac",
+    "githubSourceRevision": "26811f795444f3844ac9f97a699c16552e4a61b7",
+    "githubPullRequest": "https://github.com/cxs503/TensorArchitect/pull/8",
+    "gatewayDeploymentId": "ddd2f014036341378ff78a1174b68894",
+    "gatewayKernelSHA256": "2b91e9cd43e5ce4728a0e6ff979aab56c7225c71b87d9f14c54036ad86936eeb",
+    "audienceChanged": false
+  },
+  "designQualityReview": {
+    "targetFitStatus": "passed",
+    "acceptedAsSchoolDesign": false,
+    "engineeringApproved": false,
+    "note": "All requested room counts, kinds, minimums and target areas reproduce from the actual returned parameters. The unchanged 48×28m two-storey envelope remains oversized for the 540m² requested programme: shared/reserve space is explicitly modeled, and circulation, functional adjacency, teaching operation, envelope efficiency and all professional acceptance still require design review.",
+    "reserveAreaM2ByCandidate": {
+      "A01": 1597.3280377796575,
+      "A02": 1631.721242784052,
+      "A03": 1536.2616812854496
+    },
+    "modelNarrativeReview": {
+      "status": "unsupported-efficiency-claim-retained-as-model-intent",
+      "claims": [
+        {
+          "candidateId": "A01",
+          "claim": "空间利用率高",
+          "assessment": "Not supported by this unchanged oversized-envelope allocation. Shared/reserve area remains explicit; no efficiency acceptance is granted.",
+          "requestedRoomAreaM2": 540,
+          "actualTotalNetSpaceAreaM2": 2501.728037780011,
+          "requestedRoomShareOfNetAreaPercent": 21.585080066464233
+        },
+        {
+          "candidateId": "A02",
+          "claim": "空间利用率高",
+          "assessment": "Not supported by this unchanged oversized-envelope allocation. Shared/reserve area remains explicit; no efficiency acceptance is granted.",
+          "requestedRoomAreaM2": 540,
+          "actualTotalNetSpaceAreaM2": 2525.2412427828604,
+          "requestedRoomShareOfNetAreaPercent": 21.384095541102063
+        },
+        {
+          "candidateId": "A03",
+          "claim": "空间利用率高",
+          "assessment": "Not supported by this unchanged oversized-envelope allocation. Shared/reserve area remains explicit; no efficiency acceptance is granted.",
+          "requestedRoomAreaM2": 540,
+          "actualTotalNetSpaceAreaM2": 2527.9416812840414,
+          "requestedRoomShareOfNetAreaPercent": 21.361252278799117
+        }
+      ]
+    }
+  },
+  "independentDeliveryValidation": {
+    "path": "docs/building-engineering-delivery-validation.json",
+    "sha256": "263a924e50d48e6c75789d1ad16b17e589378e7793f85e492c34a0bdb126f214",
+    "status": "passed",
+    "completedAt": "2026-12-06T05:07:27.307Z",
+    "execution": "actual-returned-candidates-exported-and-independently-parsed",
+    "modelRequestsPerformed": 0,
+    "reproducibleCommand": "node scripts/validate-building-live-deliveries.mjs",
+    "candidates": [
+      {
+        "id": "A01",
+        "status": "passed",
+        "ifcSchemaErrors": 0,
+        "ifcGeometryShapes": 118,
+        "stairPartChecks": 6,
+        "stairVoidChecks": 2
+      },
+      {
+        "id": "A02",
+        "status": "passed",
+        "ifcSchemaErrors": 0,
+        "ifcGeometryShapes": 118,
+        "stairPartChecks": 6,
+        "stairVoidChecks": 2
+      },
+      {
+        "id": "A03",
+        "status": "passed",
+        "ifcSchemaErrors": 0,
+        "ifcGeometryShapes": 102,
+        "stairPartChecks": 6,
+        "stairVoidChecks": 2
+      }
+    ],
+    "engineeringApproved": false
+  },
+  "recordedInputs": {
+    "directory": "examples/live-validation-v06",
+    "sha256": {
+      "request.json": "04bd2ab2c57d115fdef2f9f59af777feefcc63479d578d0bd9ca6ce285be0012",
+      "generation.json": "403667af2ad500ceebeb8b894c003ae0a14a6da7aa7f7de27325caa602ec61ca",
+      "validation.json": "5f3d5be3d55046207a7d912231aa6fd8db723704509f6833fae9a34dd561daa4"
+    },
+    "note": "Byte-identical original synthetic request, actual model response and live invocation record; retained without access credentials. The independent command writes only new artifacts."
+  }
+}

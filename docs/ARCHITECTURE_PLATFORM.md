@@ -84,6 +84,8 @@
 
 历史 v0.5 [真实小学模型验证](building-type-agent-live-validation.json) 从已发布站点实际调用模型，独立重建三套几何、复算检查、采用并保存三套可恢复版本，同时验证类型任务书与专业待办保留。该样本通过执行一致性验证，但教室实际面积明显超过目标，且模型文字中的比例与实际几何不符；记录中的 `designQualityReview` 明确要求继续设计，不将这次样本作为学校方案验收通过。
 
+v0.6另存[当次真实小学调用](building-engineering-live-validation.json)：三套方案均从实际参数重建，4间教室按原任务书约68㎡生成，实际楼梯连接有效，已知项目检查无fail。[实际返回方案的独立交付检查](building-engineering-delivery-validation.json)进一步用IfcOpenShell核对每套IFC的空间面积、墙体扣洞体积、楼梯踏步/平台及楼板洞，schema错误均为0。原始合成任务与模型结果保留，可通过 `node scripts/validate-building-live-deliveries.mjs` 无模型调用复现。大包络的共享/备用净面积仍显式存在，模型“空间利用率高”的文字未被采纳为测量结论，样例未获得学校专业设计验收。
+
 后续研发应沿共享能力推进，再增加各类专业引擎：
 
 1. **几何与专业构件基础**：非矩形楼层、轴网、楼梯栏杆与专业构造、电梯与井道、构造层、参数化构件；模型、图面与导出同步。
