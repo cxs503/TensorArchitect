@@ -1,0 +1,1390 @@
+{
+  "schemaVersion": 1,
+  "kind": "independent-live-candidate-delivery-validation",
+  "status": "passed",
+  "isRealProject": false,
+  "version": "0.6.0",
+  "sourceRevision": "26811f795444f3844ac9f97a699c16552e4a61b7",
+  "sourceContentSHA256": "0a83b1bdba6e4b1cb2209d97e50a16ae1a56ec27935f5f944e983bdc4ece23c6",
+  "startedAt": "2026-12-06T05:07:17.073Z",
+  "completedAt": "2026-12-06T05:07:27.307Z",
+  "execution": "actual-returned-candidates-exported-and-independently-parsed",
+  "modelRequestsPerformed": 0,
+  "sourceHashVerification": "matched-all-live-record-inputs",
+  "liveRun": {
+    "id": "building-a9ba7d86-c701-4dd1-8098-7301accae8b4",
+    "provider": "cloudflare",
+    "model": "@cf/meta/llama-3.3-70b-json",
+    "completedAt": "2026-12-06T04:59:14.431Z",
+    "outputHash": "17fa8cd6c47d9c0e5831af2ada4fb63c3aeb29b69714e9f9d31aa1c304824b9d",
+    "outputHashVerified": true
+  },
+  "inputArtifactsSHA256": {
+    "request.json": "04bd2ab2c57d115fdef2f9f59af777feefcc63479d578d0bd9ca6ce285be0012",
+    "generation.json": "403667af2ad500ceebeb8b894c003ae0a14a6da7aa7f7de27325caa602ec61ca",
+    "validation.json": "5f3d5be3d55046207a7d912231aa6fd8db723704509f6833fae9a34dd561daa4"
+  },
+  "inputDirectory": "examples/live-validation-v06",
+  "independentValidator": {
+    "path": "scripts/validate-building-files.py",
+    "sha256": "bce89e476688e3440691fca40342ab5c9b57ee64cb6e9ec2bc966cc96fc25e8f"
+  },
+  "reproducer": {
+    "path": "scripts/validate-building-live-deliveries.mjs",
+    "sha256": "eeee10f50b014a0e95362a5af217faf576cdc10aa9bf386cde06d8844d9e9735"
+  },
+  "reproducibleCommand": "node scripts/validate-building-live-deliveries.mjs",
+  "candidates": [
+    {
+      "id": "A01",
+      "name": "小学 · 横向双侧走道",
+      "status": "passed",
+      "parameters": {
+        "strategy": "horizontal",
+        "corridorWidth": 2.5,
+        "programOrder": [
+          "P-education-primary-class",
+          "P-education-primary-specialist",
+          "P-education-primary-staff",
+          "P-education-primary-service"
+        ],
+        "roomWeights": {
+          "P-education-primary-class": 1.2,
+          "P-education-primary-specialist": 1,
+          "P-education-primary-staff": 1.1,
+          "P-education-primary-service": 0.9
+        }
+      },
+      "returnedCandidateJSONSHA256": "ddd597a44a98503605f81073587ea5b068301e3d2da994a4a9846cd9cc6360f5",
+      "projectSHA256": "90e6429cf5ebf6df2b73dba9eb5a2da0cdd5810f706f59b5fabf43e03896bf3a",
+      "controlsUnchanged": true,
+      "measuredPrograms": [
+        {
+          "id": "P-education-primary-class",
+          "count": 4,
+          "targetArea": 68,
+          "actualCount": 4,
+          "rooms": [
+            {
+              "id": "L01-P-education-primary-class-1",
+              "name": "小学 · 教学班空间 1",
+              "levelId": "L01",
+              "width": 8.3136314075,
+              "depth": 8.1793378449,
+              "areaM2": 67.99999999991401
+            },
+            {
+              "id": "L01-P-education-primary-class-3",
+              "name": "小学 · 教学班空间 3",
+              "levelId": "L01",
+              "width": 8.8637844884,
+              "depth": 7.6716666667,
+              "areaM2": 68.00000000047079
+            },
+            {
+              "id": "L02-P-education-primary-class-2",
+              "name": "小学 · 教学班空间 2",
+              "levelId": "L02",
+              "width": 8.3136314075,
+              "depth": 8.1793378449,
+              "areaM2": 67.99999999991401
+            },
+            {
+              "id": "L02-P-education-primary-class-4",
+              "name": "小学 · 教学班空间 4",
+              "levelId": "L02",
+              "width": 9.7847876262,
+              "depth": 6.9495631993,
+              "areaM2": 68.00000000000553
+            }
+          ]
+        },
+        {
+          "id": "P-education-primary-specialist",
+          "count": 2,
+          "targetArea": 90,
+          "actualCount": 2,
+          "rooms": [
+            {
+              "id": "L01-P-education-primary-specialist-1",
+              "name": "小学 · 专用教学空间 1",
+              "levelId": "L01",
+              "width": 11.0033356864,
+              "depth": 8.1793378449,
+              "areaM2": 89.99999999991023
+            },
+            {
+              "id": "L02-P-education-primary-specialist-2",
+              "name": "小学 · 专用教学空间 2",
+              "levelId": "L02",
+              "width": 11.0033356864,
+              "depth": 8.1793378449,
+              "areaM2": 89.99999999991023
+            }
+          ]
+        },
+        {
+          "id": "P-education-primary-staff",
+          "count": 1,
+          "targetArea": 48,
+          "actualCount": 1,
+          "rooms": [
+            {
+              "id": "L01-P-education-primary-staff-1",
+              "name": "小学 · 教师支持 1",
+              "levelId": "L01",
+              "width": 6.2567890506,
+              "depth": 7.6716666667,
+              "areaM2": 48.00000000006156
+            }
+          ]
+        },
+        {
+          "id": "P-education-primary-service",
+          "count": 1,
+          "targetArea": 40,
+          "actualCount": 1,
+          "rooms": [
+            {
+              "id": "L02-P-education-primary-service-1",
+              "name": "小学 · 卫生与教学储藏 1",
+              "levelId": "L02",
+              "width": 5.7557574272,
+              "depth": 6.9495631993,
+              "areaM2": 40.000000000166764
+            }
+          ]
+        }
+      ],
+      "areaEqualityToleranceM2": 0.00001,
+      "designQuality": {
+        "programs": [
+          {
+            "programId": "P-education-primary-class",
+            "name": "小学 · 教学班空间",
+            "targetArea": 68,
+            "requestedCount": 4,
+            "actualCount": 4,
+            "areaMin": 67.99999999991401,
+            "areaMax": 68.00000000047079,
+            "averageAbsoluteRelativeDeviationPercent": 2.383452912159983e-10,
+            "maxAbsoluteRelativeDeviationPercent": 6.923403027351871e-10,
+            "aspectRatioMin": 1.0164186349979096,
+            "aspectRatioMax": 1.4079716013210126,
+            "acceptedAreaRange": [
+              68,
+              68.68
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-specialist",
+            "name": "小学 · 专用教学空间",
+            "targetArea": 90,
+            "requestedCount": 2,
+            "actualCount": 2,
+            "areaMin": 89.99999999991023,
+            "areaMax": 89.99999999991023,
+            "averageAbsoluteRelativeDeviationPercent": 9.974441026214562e-11,
+            "maxAbsoluteRelativeDeviationPercent": 9.974441026214562e-11,
+            "aspectRatioMin": 1.345259958085828,
+            "aspectRatioMax": 1.345259958085828,
+            "acceptedAreaRange": [
+              90,
+              90.9
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-staff",
+            "name": "小学 · 教师支持",
+            "targetArea": 48,
+            "requestedCount": 1,
+            "actualCount": 1,
+            "areaMin": 48.00000000006156,
+            "areaMax": 48.00000000006156,
+            "averageAbsoluteRelativeDeviationPercent": 1.2825296380469808e-10,
+            "maxAbsoluteRelativeDeviationPercent": 1.2825296380469808e-10,
+            "aspectRatioMin": 1.226134780101675,
+            "aspectRatioMax": 1.226134780101675,
+            "acceptedAreaRange": [
+              48,
+              48.480000000000004
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-service",
+            "name": "小学 · 卫生与教学储藏",
+            "targetArea": 40,
+            "requestedCount": 1,
+            "actualCount": 1,
+            "areaMin": 40.000000000166764,
+            "areaMax": 40.000000000166764,
+            "averageAbsoluteRelativeDeviationPercent": 4.169109502072388e-10,
+            "maxAbsoluteRelativeDeviationPercent": 4.169109502072388e-10,
+            "aspectRatioMin": 1.2074107165215873,
+            "aspectRatioMax": 1.2074107165215873,
+            "acceptedAreaRange": [
+              40,
+              40.4
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          }
+        ],
+        "matchedRoomCount": 8,
+        "unassignedSpaceCount": 14,
+        "averageAbsoluteRelativeDeviationPercent": 2.1225423742502768e-10,
+        "maxAbsoluteRelativeDeviationPercent": 6.923403027351871e-10,
+        "unassignedAreaM2": 1961.7280377796574,
+        "reserveAreaM2": 1597.3280377796575,
+        "areaTolerancePercent": 1,
+        "status": "pass",
+        "readyForDesignReview": true,
+        "issues": [],
+        "acceptance": {
+          "status": "pass",
+          "policy": {
+            "id": "target-area-fit-v1",
+            "areaTolerancePercent": 1,
+            "description": "逐个需求空间净面积须处于目标 ±1% 且不低于原任务书最低面积；数量与用途须一致。软件设计拟合规则，非建筑规范或工程签审。"
+          },
+          "issues": []
+        },
+        "purpose": "design-comparison",
+        "engineeringApproved": false
+      },
+      "analysisSummary": {
+        "siteArea": 3744,
+        "footprintArea": 1344,
+        "grossFloorArea": 2688,
+        "netSpaceArea": 2501.728037780011,
+        "circulationArea": 237,
+        "buildingHeight": 7.6,
+        "floorAreaRatio": 0.717948717948718,
+        "coverage": 0.358974358974359,
+        "spaceCount": 22,
+        "levelCount": 2,
+        "buildingCount": 1,
+        "doorCount": 22,
+        "windowCount": 7,
+        "errorCount": 0,
+        "warningCount": 0,
+        "pendingCount": 8,
+        "geometryValid": true,
+        "readyForCoordination": true,
+        "engineeringApproved": false,
+        "designTargetFit": "pass",
+        "stairGeometryReady": true,
+        "stairCount": 2,
+        "stairOpeningCount": 2
+      },
+      "stairs": [
+        {
+          "id": "stair-L01-STAIR-A-to-L02",
+          "kind": "half-turn",
+          "fromLevelId": "L01",
+          "toLevelId": "L02",
+          "rise": 3.8,
+          "riserCount": 22,
+          "riserHeight": 0.17272727272727273,
+          "treadDepth": 0.28,
+          "flightWidth": 1.2,
+          "flights": 2,
+          "landings": 1,
+          "opening": {
+            "id": "void-stair-L01-STAIR-A-to-L02",
+            "stairId": "stair-L01-STAIR-A-to-L02",
+            "slabId": "slab-L01",
+            "levelId": "L01",
+            "upperLevelId": "L02",
+            "buildingId": "B01",
+            "x": 0.35000000000000003,
+            "y": 9.2283333333,
+            "width": 2.4999999999999996,
+            "depth": 4.000000000000002,
+            "z": 3.55,
+            "thickness": 0.25
+          }
+        },
+        {
+          "id": "stair-L01-STAIR-B-to-L02",
+          "kind": "half-turn",
+          "fromLevelId": "L01",
+          "toLevelId": "L02",
+          "rise": 3.8,
+          "riserCount": 22,
+          "riserHeight": 0.17272727272727273,
+          "treadDepth": 0.28,
+          "flightWidth": 1.2,
+          "flights": 2,
+          "landings": 1,
+          "opening": {
+            "id": "void-stair-L01-STAIR-B-to-L02",
+            "stairId": "stair-L01-STAIR-B-to-L02",
+            "slabId": "slab-L01",
+            "levelId": "L01",
+            "upperLevelId": "L02",
+            "buildingId": "B01",
+            "x": 45.15,
+            "y": 18.5283333333,
+            "width": 2.5,
+            "depth": 4,
+            "z": 3.55,
+            "thickness": 0.25
+          }
+        }
+      ],
+      "delivery": {
+        "path": "artifacts/live-building-v06/independent-deliveries/A01/delivery.zip",
+        "sha256": "eabd79db96fcfaee0275fc40523a3b107a856853b37450bdc965e44a64cebf33",
+        "bytes": 363223,
+        "stage": "coordination-draft",
+        "engineeringApproved": false
+      },
+      "independentReport": {
+        "path": "artifacts/live-building-v06/independent-deliveries/A01/independent-file-validation.json",
+        "sha256": "6c670804349e3e84c8e19f8f757ce8f6740075055f5e1a79459203f3ac48539f",
+        "status": "passed",
+        "files": 18,
+        "zipCRC": "passed",
+        "fileSHA256": "passed",
+        "objStatus": "passed",
+        "svgStatus": "passed",
+        "csvStatus": "passed",
+        "ifc": {
+          "status": "passed",
+          "reader": "IfcOpenShell",
+          "readerVersion": "0.9.0.post1",
+          "schema": "IFC4",
+          "schemaErrors": 0,
+          "counts": {
+            "IfcProject": 1,
+            "IfcSite": 1,
+            "IfcBuilding": 1,
+            "IfcBuildingStorey": 2,
+            "IfcSpace": 22,
+            "IfcWall": 28,
+            "IfcSlab": 4,
+            "IfcOpeningElement": 31,
+            "IfcDoor": 22,
+            "IfcWindow": 7,
+            "IfcStair": 2,
+            "IfcStairFlight": 4
+          },
+          "actualGeometryShapes": 118,
+          "wallBooleanVolumeChecks": 28,
+          "spaceAreaChecks": 22,
+          "stairPartChecks": 6,
+          "stairVoidChecks": 2,
+          "professionalApplicationAcceptance": "not-run"
+        }
+      },
+      "professionalPendingChecks": [
+        {
+          "id": "survey-review:",
+          "code": "survey-review",
+          "title": "项目输入复核",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未记录实际场地、尺寸与源资料的人工复核",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "statutory-planning:",
+          "code": "statutory-planning",
+          "title": "法定规划条件",
+          "status": "pending",
+          "severity": "info",
+          "message": "需核对红线、法定退界、面积计算口径、日照与项目批准文件",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "fire-review:",
+          "code": "fire-review",
+          "title": "消防与疏散",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未完成防火分区、疏散距离、楼梯构造、出口数量与消防专业审查",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "accessibility:",
+          "code": "accessibility",
+          "title": "无障碍",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未完成无障碍通行、坡度、回转空间与设施审查",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "structure:",
+          "code": "structure",
+          "title": "结构专业",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未完成结构布置、荷载、抗震、构件设计与基础计算",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "mep:",
+          "code": "mep",
+          "title": "机电协同",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未接入真实机电系统、管线净高及综合碰撞",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "construction-details:",
+          "code": "construction-details",
+          "title": "施工图深度",
+          "status": "pending",
+          "severity": "info",
+          "message": "当前矩形模型与图纸不含完整节点、材料做法或专业签审",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "stair-professional-review:L01-STAIR-A:L01-STAIR-B",
+          "code": "stair-professional-review",
+          "title": "楼梯构造与专业审查",
+          "status": "pending",
+          "severity": "info",
+          "message": "已生成梯段、平台和板洞；栏杆扶手、结构支承配筋、防火封闭、疏散宽度和法规适用性仍需专业设计。",
+          "objectIds": [
+            "L01-STAIR-A",
+            "L01-STAIR-B"
+          ],
+          "source": "stair-geometry"
+        }
+      ],
+      "engineeringApproved": false
+    },
+    {
+      "id": "A02",
+      "name": "小学 · 纵向双侧走道",
+      "status": "passed",
+      "parameters": {
+        "strategy": "vertical",
+        "corridorWidth": 2.2,
+        "programOrder": [
+          "P-education-primary-class",
+          "P-education-primary-specialist",
+          "P-education-primary-staff",
+          "P-education-primary-service"
+        ],
+        "roomWeights": {
+          "P-education-primary-class": 1.1,
+          "P-education-primary-specialist": 1,
+          "P-education-primary-staff": 1,
+          "P-education-primary-service": 0.8
+        }
+      },
+      "returnedCandidateJSONSHA256": "9375565c5b634f432e14b491504641519e60e21a265a6be43191882480bdb68f",
+      "projectSHA256": "8360605a70f06537df88de89450d7eee2d50f0c4c710712d353c5ec76cc10685",
+      "controlsUnchanged": true,
+      "measuredPrograms": [
+        {
+          "id": "P-education-primary-class",
+          "count": 4,
+          "targetArea": 68,
+          "actualCount": 4,
+          "rooms": [
+            {
+              "id": "L01-P-education-primary-class-1",
+              "name": "小学 · 教学班空间 1",
+              "levelId": "L01",
+              "width": 8.4916943317,
+              "depth": 8.0078247454,
+              "areaM2": 67.99999999976018
+            },
+            {
+              "id": "L01-P-education-primary-class-3",
+              "name": "小学 · 教学班空间 3",
+              "levelId": "L01",
+              "width": 7.2123794566,
+              "depth": 9.4282338317,
+              "areaM2": 67.99999999977418
+            },
+            {
+              "id": "L02-P-education-primary-class-2",
+              "name": "小学 · 教学班空间 2",
+              "levelId": "L02",
+              "width": 8.4916943317,
+              "depth": 8.0078247454,
+              "areaM2": 67.99999999976018
+            },
+            {
+              "id": "L02-P-education-primary-class-4",
+              "name": "小学 · 教学班空间 4",
+              "levelId": "L02",
+              "width": 7.7011249167,
+              "depth": 8.829878847,
+              "areaM2": 68.00000000007397
+            }
+          ]
+        },
+        {
+          "id": "P-education-primary-specialist",
+          "count": 2,
+          "targetArea": 90,
+          "actualCount": 2,
+          "rooms": [
+            {
+              "id": "L01-P-education-primary-specialist-1",
+              "name": "小学 · 专用教学空间 1",
+              "levelId": "L01",
+              "width": 8.4916943317,
+              "depth": 10.5985915748,
+              "areaM2": 89.99999999973254
+            },
+            {
+              "id": "L02-P-education-primary-specialist-2",
+              "name": "小学 · 专用教学空间 2",
+              "levelId": "L02",
+              "width": 8.4916943317,
+              "depth": 10.5985915748,
+              "areaM2": 89.99999999973254
+            }
+          ]
+        },
+        {
+          "id": "P-education-primary-staff",
+          "count": 1,
+          "targetArea": 48,
+          "actualCount": 1,
+          "rooms": [
+            {
+              "id": "L01-P-education-primary-staff-1",
+              "name": "小学 · 教师支持 1",
+              "levelId": "L01",
+              "width": 7.2123794566,
+              "depth": 6.6552238812,
+              "areaM2": 47.999999999840604
+            }
+          ]
+        },
+        {
+          "id": "P-education-primary-service",
+          "count": 1,
+          "targetArea": 40,
+          "actualCount": 1,
+          "rooms": [
+            {
+              "id": "L02-P-education-primary-service-1",
+              "name": "小学 · 卫生与教学储藏 1",
+              "levelId": "L02",
+              "width": 7.7011249167,
+              "depth": 5.1940463806,
+              "areaM2": 40.00000000013411
+            }
+          ]
+        }
+      ],
+      "areaEqualityToleranceM2": 0.00001,
+      "designQuality": {
+        "programs": [
+          {
+            "programId": "P-education-primary-class",
+            "name": "小学 · 教学班空间",
+            "targetArea": 68,
+            "requestedCount": 4,
+            "actualCount": 4,
+            "areaMin": 67.99999999976018,
+            "areaMax": 68.00000000007397,
+            "averageAbsoluteRelativeDeviationPercent": 2.8655770566889687e-10,
+            "maxAbsoluteRelativeDeviationPercent": 3.526799767261015e-10,
+            "aspectRatioMin": 1.0604245974011797,
+            "aspectRatioMax": 1.3072293115515832,
+            "acceptedAreaRange": [
+              68,
+              68.68
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-specialist",
+            "name": "小学 · 专用教学空间",
+            "targetArea": 90,
+            "requestedCount": 2,
+            "actualCount": 2,
+            "areaMin": 89.99999999973254,
+            "areaMax": 89.99999999973254,
+            "averageAbsoluteRelativeDeviationPercent": 2.971805517720188e-10,
+            "maxAbsoluteRelativeDeviationPercent": 2.971805517720188e-10,
+            "aspectRatioMin": 1.248112704108393,
+            "aspectRatioMax": 1.248112704108393,
+            "acceptedAreaRange": [
+              90,
+              90.9
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-staff",
+            "name": "小学 · 教师支持",
+            "targetArea": 48,
+            "requestedCount": 1,
+            "actualCount": 1,
+            "areaMin": 47.999999999840604,
+            "areaMax": 47.999999999840604,
+            "averageAbsoluteRelativeDeviationPercent": 3.320751081522152e-10,
+            "maxAbsoluteRelativeDeviationPercent": 3.320751081522152e-10,
+            "aspectRatioMin": 1.0837170297116345,
+            "aspectRatioMax": 1.0837170297116345,
+            "acceptedAreaRange": [
+              48,
+              48.480000000000004
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-service",
+            "name": "小学 · 卫生与教学储藏",
+            "targetArea": 40,
+            "requestedCount": 1,
+            "actualCount": 1,
+            "areaMin": 40.00000000013411,
+            "areaMax": 40.00000000013411,
+            "averageAbsoluteRelativeDeviationPercent": 3.3526958986840327e-10,
+            "maxAbsoluteRelativeDeviationPercent": 3.3526958986840327e-10,
+            "aspectRatioMin": 1.4826831245604686,
+            "aspectRatioMax": 1.4826831245604686,
+            "acceptedAreaRange": [
+              40,
+              40.4
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          }
+        ],
+        "matchedRoomCount": 8,
+        "unassignedSpaceCount": 14,
+        "averageAbsoluteRelativeDeviationPercent": 3.0099207803003047e-10,
+        "maxAbsoluteRelativeDeviationPercent": 3.526799767261015e-10,
+        "unassignedAreaM2": 1985.241242784052,
+        "reserveAreaM2": 1631.721242784052,
+        "areaTolerancePercent": 1,
+        "status": "pass",
+        "readyForDesignReview": true,
+        "issues": [],
+        "acceptance": {
+          "status": "pass",
+          "policy": {
+            "id": "target-area-fit-v1",
+            "areaTolerancePercent": 1,
+            "description": "逐个需求空间净面积须处于目标 ±1% 且不低于原任务书最低面积；数量与用途须一致。软件设计拟合规则，非建筑规范或工程签审。"
+          },
+          "issues": []
+        },
+        "purpose": "design-comparison",
+        "engineeringApproved": false
+      },
+      "analysisSummary": {
+        "siteArea": 3744,
+        "footprintArea": 1344,
+        "grossFloorArea": 2688,
+        "netSpaceArea": 2525.2412427828604,
+        "circulationArea": 120.56,
+        "buildingHeight": 7.6,
+        "floorAreaRatio": 0.717948717948718,
+        "coverage": 0.358974358974359,
+        "spaceCount": 22,
+        "levelCount": 2,
+        "buildingCount": 1,
+        "doorCount": 22,
+        "windowCount": 7,
+        "errorCount": 0,
+        "warningCount": 0,
+        "pendingCount": 8,
+        "geometryValid": true,
+        "readyForCoordination": true,
+        "engineeringApproved": false,
+        "designTargetFit": "pass",
+        "stairGeometryReady": true,
+        "stairCount": 2,
+        "stairOpeningCount": 2
+      },
+      "stairs": [
+        {
+          "id": "stair-L01-STAIR-A-to-L02",
+          "kind": "half-turn",
+          "fromLevelId": "L01",
+          "toLevelId": "L02",
+          "rise": 3.8,
+          "riserCount": 22,
+          "riserHeight": 0.17272727272727273,
+          "treadDepth": 0.28,
+          "flightWidth": 1.2,
+          "flights": 2,
+          "landings": 1,
+          "opening": {
+            "id": "void-stair-L01-STAIR-A-to-L02",
+            "stairId": "stair-L01-STAIR-A-to-L02",
+            "slabId": "slab-L01",
+            "levelId": "L01",
+            "upperLevelId": "L02",
+            "buildingId": "B01",
+            "x": 20.9346666667,
+            "y": 0.35000000000000003,
+            "width": 4,
+            "depth": 2.4999999999999996,
+            "z": 3.55,
+            "thickness": 0.25
+          }
+        },
+        {
+          "id": "stair-L01-STAIR-B-to-L02",
+          "kind": "half-turn",
+          "fromLevelId": "L01",
+          "toLevelId": "L02",
+          "rise": 3.8,
+          "riserCount": 22,
+          "riserHeight": 0.17272727272727273,
+          "treadDepth": 0.28,
+          "flightWidth": 1.2,
+          "flights": 2,
+          "landings": 1,
+          "opening": {
+            "id": "void-stair-L01-STAIR-B-to-L02",
+            "stairId": "stair-L01-STAIR-B-to-L02",
+            "slabId": "slab-L01",
+            "levelId": "L01",
+            "upperLevelId": "L02",
+            "buildingId": "B01",
+            "x": 29.9346666667,
+            "y": 25.150000000000002,
+            "width": 4.0000000000000036,
+            "depth": 2.5,
+            "z": 3.55,
+            "thickness": 0.25
+          }
+        }
+      ],
+      "delivery": {
+        "path": "artifacts/live-building-v06/independent-deliveries/A02/delivery.zip",
+        "sha256": "2d8c0528aba856d0ebc213063d2d4182ef74bc5eefcf9f8adc071976abce9160",
+        "bytes": 365654,
+        "stage": "coordination-draft",
+        "engineeringApproved": false
+      },
+      "independentReport": {
+        "path": "artifacts/live-building-v06/independent-deliveries/A02/independent-file-validation.json",
+        "sha256": "6b8fe6f9d84fdf25b810674e0171cd40ab80831005c311ecd2fd03afdd924a7b",
+        "status": "passed",
+        "files": 18,
+        "zipCRC": "passed",
+        "fileSHA256": "passed",
+        "objStatus": "passed",
+        "svgStatus": "passed",
+        "csvStatus": "passed",
+        "ifc": {
+          "status": "passed",
+          "reader": "IfcOpenShell",
+          "readerVersion": "0.9.0.post1",
+          "schema": "IFC4",
+          "schemaErrors": 0,
+          "counts": {
+            "IfcProject": 1,
+            "IfcSite": 1,
+            "IfcBuilding": 1,
+            "IfcBuildingStorey": 2,
+            "IfcSpace": 22,
+            "IfcWall": 28,
+            "IfcSlab": 4,
+            "IfcOpeningElement": 31,
+            "IfcDoor": 22,
+            "IfcWindow": 7,
+            "IfcStair": 2,
+            "IfcStairFlight": 4
+          },
+          "actualGeometryShapes": 118,
+          "wallBooleanVolumeChecks": 28,
+          "spaceAreaChecks": 22,
+          "stairPartChecks": 6,
+          "stairVoidChecks": 2,
+          "professionalApplicationAcceptance": "not-run"
+        }
+      },
+      "professionalPendingChecks": [
+        {
+          "id": "survey-review:",
+          "code": "survey-review",
+          "title": "项目输入复核",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未记录实际场地、尺寸与源资料的人工复核",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "statutory-planning:",
+          "code": "statutory-planning",
+          "title": "法定规划条件",
+          "status": "pending",
+          "severity": "info",
+          "message": "需核对红线、法定退界、面积计算口径、日照与项目批准文件",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "fire-review:",
+          "code": "fire-review",
+          "title": "消防与疏散",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未完成防火分区、疏散距离、楼梯构造、出口数量与消防专业审查",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "accessibility:",
+          "code": "accessibility",
+          "title": "无障碍",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未完成无障碍通行、坡度、回转空间与设施审查",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "structure:",
+          "code": "structure",
+          "title": "结构专业",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未完成结构布置、荷载、抗震、构件设计与基础计算",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "mep:",
+          "code": "mep",
+          "title": "机电协同",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未接入真实机电系统、管线净高及综合碰撞",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "construction-details:",
+          "code": "construction-details",
+          "title": "施工图深度",
+          "status": "pending",
+          "severity": "info",
+          "message": "当前矩形模型与图纸不含完整节点、材料做法或专业签审",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "stair-professional-review:L01-STAIR-A:L01-STAIR-B",
+          "code": "stair-professional-review",
+          "title": "楼梯构造与专业审查",
+          "status": "pending",
+          "severity": "info",
+          "message": "已生成梯段、平台和板洞；栏杆扶手、结构支承配筋、防火封闭、疏散宽度和法规适用性仍需专业设计。",
+          "objectIds": [
+            "L01-STAIR-A",
+            "L01-STAIR-B"
+          ],
+          "source": "stair-geometry"
+        }
+      ],
+      "engineeringApproved": false
+    },
+    {
+      "id": "A03",
+      "name": "小学 · 沿边单侧走道",
+      "status": "passed",
+      "parameters": {
+        "strategy": "perimeter",
+        "corridorWidth": 2,
+        "programOrder": [
+          "P-education-primary-class",
+          "P-education-primary-specialist",
+          "P-education-primary-staff",
+          "P-education-primary-service"
+        ],
+        "roomWeights": {
+          "P-education-primary-class": 1,
+          "P-education-primary-specialist": 1,
+          "P-education-primary-staff": 0.9,
+          "P-education-primary-service": 0.7
+        }
+      },
+      "returnedCandidateJSONSHA256": "807be3b94132d7738c10f3313714c7fb7e21b1dd3d124fa91e2fd0cc7512f600",
+      "projectSHA256": "2561dd1b80ea23b5f6cca6556e9f238bddec938a0527489bf531a3b98c321f60",
+      "controlsUnchanged": true,
+      "measuredPrograms": [
+        {
+          "id": "P-education-primary-class",
+          "count": 4,
+          "targetArea": 68,
+          "actualCount": 4,
+          "rooms": [
+            {
+              "id": "L01-P-education-primary-class-1",
+              "name": "小学 · 教学班空间 1",
+              "levelId": "L01",
+              "width": 8.0766667922,
+              "depth": 8.419314768,
+              "areaM2": 67.99999999978463
+            },
+            {
+              "id": "L01-P-education-primary-class-3",
+              "name": "小学 · 教学班空间 3",
+              "levelId": "L01",
+              "width": 8.0766667922,
+              "depth": 8.419314768,
+              "areaM2": 67.99999999978463
+            },
+            {
+              "id": "L02-P-education-primary-class-2",
+              "name": "小学 · 教学班空间 2",
+              "levelId": "L02",
+              "width": 7.7682470277,
+              "depth": 8.753583628,
+              "areaM2": 67.99999999993437
+            },
+            {
+              "id": "L02-P-education-primary-class-4",
+              "name": "小学 · 教学班空间 4",
+              "levelId": "L02",
+              "width": 7.7682470277,
+              "depth": 8.753583628,
+              "areaM2": 67.99999999993437
+            }
+          ]
+        },
+        {
+          "id": "P-education-primary-specialist",
+          "count": 2,
+          "targetArea": 90,
+          "actualCount": 2,
+          "rooms": [
+            {
+              "id": "L01-P-education-primary-specialist-1",
+              "name": "小学 · 专用教学空间 1",
+              "levelId": "L01",
+              "width": 10.6897060485,
+              "depth": 8.419314768,
+              "areaM2": 89.99999999971497
+            },
+            {
+              "id": "L02-P-education-primary-specialist-2",
+              "name": "小学 · 专用教学空间 2",
+              "levelId": "L02",
+              "width": 10.281503419,
+              "depth": 8.753583628,
+              "areaM2": 89.99999999978442
+            }
+          ]
+        },
+        {
+          "id": "P-education-primary-staff",
+          "count": 1,
+          "targetArea": 48,
+          "actualCount": 1,
+          "rooms": [
+            {
+              "id": "L01-P-education-primary-staff-1",
+              "name": "小学 · 教师支持 1",
+              "levelId": "L01",
+              "width": 5.7011765592,
+              "depth": 8.419314768,
+              "areaM2": 47.99999999984799
+            }
+          ]
+        },
+        {
+          "id": "P-education-primary-service",
+          "count": 1,
+          "targetArea": 40,
+          "actualCount": 1,
+          "rooms": [
+            {
+              "id": "L02-P-education-primary-service-1",
+              "name": "小学 · 卫生与教学储藏 1",
+              "levelId": "L02",
+              "width": 4.5695570751,
+              "depth": 8.753583628,
+              "areaM2": 39.999999999806924
+            }
+          ]
+        }
+      ],
+      "areaEqualityToleranceM2": 0.00001,
+      "designQuality": {
+        "programs": [
+          {
+            "programId": "P-education-primary-class",
+            "name": "小学 · 教学班空间",
+            "targetArea": 68,
+            "requestedCount": 4,
+            "actualCount": 4,
+            "areaMin": 67.99999999978463,
+            "areaMax": 67.99999999993437,
+            "averageAbsoluteRelativeDeviationPercent": 2.066111987380068e-10,
+            "maxAbsoluteRelativeDeviationPercent": 3.1671397530718584e-10,
+            "aspectRatioMin": 1.042424428865991,
+            "aspectRatioMax": 1.1268415637126996,
+            "acceptedAreaRange": [
+              68,
+              68.68
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-specialist",
+            "name": "小学 · 专用教学空间",
+            "targetArea": 90,
+            "requestedCount": 2,
+            "actualCount": 2,
+            "areaMin": 89.99999999971497,
+            "areaMax": 89.99999999978442,
+            "averageAbsoluteRelativeDeviationPercent": 2.781143216957894e-10,
+            "maxAbsoluteRelativeDeviationPercent": 3.1669679224756286e-10,
+            "aspectRatioMin": 1.1745479172795767,
+            "aspectRatioMax": 1.2696646155966598,
+            "acceptedAreaRange": [
+              90,
+              90.9
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-staff",
+            "name": "小学 · 教师支持",
+            "targetArea": 48,
+            "requestedCount": 1,
+            "actualCount": 1,
+            "areaMin": 47.99999999984799,
+            "areaMax": 47.99999999984799,
+            "averageAbsoluteRelativeDeviationPercent": 3.166948185177413e-10,
+            "maxAbsoluteRelativeDeviationPercent": 3.166948185177413e-10,
+            "aspectRatioMin": 1.476767940893487,
+            "aspectRatioMax": 1.476767940893487,
+            "acceptedAreaRange": [
+              48,
+              48.480000000000004
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          },
+          {
+            "programId": "P-education-primary-service",
+            "name": "小学 · 卫生与教学储藏",
+            "targetArea": 40,
+            "requestedCount": 1,
+            "actualCount": 1,
+            "areaMin": 39.999999999806924,
+            "areaMax": 39.999999999806924,
+            "averageAbsoluteRelativeDeviationPercent": 4.826894439702301e-10,
+            "maxAbsoluteRelativeDeviationPercent": 4.826894439702301e-10,
+            "aspectRatioMin": 1.9156306583189875,
+            "aspectRatioMax": 1.9156306583189875,
+            "acceptedAreaRange": [
+              40,
+              40.4
+            ],
+            "outOfRangeIds": [],
+            "missingCount": 0,
+            "extraCount": 0,
+            "mismatchedKindIds": [],
+            "status": "pass"
+          }
+        ],
+        "matchedRoomCount": 8,
+        "unassignedSpaceCount": 10,
+        "averageAbsoluteRelativeDeviationPercent": 2.7275721260394717e-10,
+        "maxAbsoluteRelativeDeviationPercent": 4.826894439702301e-10,
+        "unassignedAreaM2": 1987.9416812854495,
+        "reserveAreaM2": 1536.2616812854496,
+        "areaTolerancePercent": 1,
+        "status": "pass",
+        "readyForDesignReview": true,
+        "issues": [],
+        "acceptance": {
+          "status": "pass",
+          "policy": {
+            "id": "target-area-fit-v1",
+            "areaTolerancePercent": 1,
+            "description": "逐个需求空间净面积须处于目标 ±1% 且不低于原任务书最低面积；数量与用途须一致。软件设计拟合规则，非建筑规范或工程签审。"
+          },
+          "issues": []
+        },
+        "purpose": "design-comparison",
+        "engineeringApproved": false
+      },
+      "analysisSummary": {
+        "siteArea": 3744,
+        "footprintArea": 1344,
+        "grossFloorArea": 2688,
+        "netSpaceArea": 2527.9416812840414,
+        "circulationArea": 189.6,
+        "buildingHeight": 7.6,
+        "floorAreaRatio": 0.717948717948718,
+        "coverage": 0.358974358974359,
+        "spaceCount": 18,
+        "levelCount": 2,
+        "buildingCount": 1,
+        "doorCount": 18,
+        "windowCount": 7,
+        "errorCount": 0,
+        "warningCount": 0,
+        "pendingCount": 8,
+        "geometryValid": true,
+        "readyForCoordination": true,
+        "engineeringApproved": false,
+        "designTargetFit": "pass",
+        "stairGeometryReady": true,
+        "stairCount": 2,
+        "stairOpeningCount": 2
+      },
+      "stairs": [
+        {
+          "id": "stair-L01-STAIR-A-to-L02",
+          "kind": "half-turn",
+          "fromLevelId": "L01",
+          "toLevelId": "L02",
+          "rise": 3.8,
+          "riserCount": 22,
+          "riserHeight": 0.17272727272727273,
+          "treadDepth": 0.28,
+          "flightWidth": 1.2,
+          "flights": 2,
+          "landings": 1,
+          "opening": {
+            "id": "void-stair-L01-STAIR-A-to-L02",
+            "stairId": "stair-L01-STAIR-A-to-L02",
+            "slabId": "slab-L01",
+            "levelId": "L01",
+            "upperLevelId": "L02",
+            "buildingId": "B01",
+            "x": 0.35000000000000003,
+            "y": 3.7,
+            "width": 2.4999999999999996,
+            "depth": 4,
+            "z": 3.55,
+            "thickness": 0.25
+          }
+        },
+        {
+          "id": "stair-L01-STAIR-B-to-L02",
+          "kind": "half-turn",
+          "fromLevelId": "L01",
+          "toLevelId": "L02",
+          "rise": 3.8,
+          "riserCount": 22,
+          "riserHeight": 0.17272727272727273,
+          "treadDepth": 0.28,
+          "flightWidth": 1.2,
+          "flights": 2,
+          "landings": 1,
+          "opening": {
+            "id": "void-stair-L01-STAIR-B-to-L02",
+            "stairId": "stair-L01-STAIR-B-to-L02",
+            "slabId": "slab-L01",
+            "levelId": "L01",
+            "upperLevelId": "L02",
+            "buildingId": "B01",
+            "x": 45.15,
+            "y": 3.7,
+            "width": 2.5,
+            "depth": 4,
+            "z": 3.55,
+            "thickness": 0.25
+          }
+        }
+      ],
+      "delivery": {
+        "path": "artifacts/live-building-v06/independent-deliveries/A03/delivery.zip",
+        "sha256": "f643425b4ee210701aaec9001710d916c0c6758ff71457dacabd42d1459c8eb9",
+        "bytes": 325043,
+        "stage": "coordination-draft",
+        "engineeringApproved": false
+      },
+      "independentReport": {
+        "path": "artifacts/live-building-v06/independent-deliveries/A03/independent-file-validation.json",
+        "sha256": "5bb422e1d7957fb2d77a80638146343d4efefc297e29d2034fcd8be369475050",
+        "status": "passed",
+        "files": 18,
+        "zipCRC": "passed",
+        "fileSHA256": "passed",
+        "objStatus": "passed",
+        "svgStatus": "passed",
+        "csvStatus": "passed",
+        "ifc": {
+          "status": "passed",
+          "reader": "IfcOpenShell",
+          "readerVersion": "0.9.0.post1",
+          "schema": "IFC4",
+          "schemaErrors": 0,
+          "counts": {
+            "IfcProject": 1,
+            "IfcSite": 1,
+            "IfcBuilding": 1,
+            "IfcBuildingStorey": 2,
+            "IfcSpace": 18,
+            "IfcWall": 24,
+            "IfcSlab": 4,
+            "IfcOpeningElement": 27,
+            "IfcDoor": 18,
+            "IfcWindow": 7,
+            "IfcStair": 2,
+            "IfcStairFlight": 4
+          },
+          "actualGeometryShapes": 102,
+          "wallBooleanVolumeChecks": 24,
+          "spaceAreaChecks": 18,
+          "stairPartChecks": 6,
+          "stairVoidChecks": 2,
+          "professionalApplicationAcceptance": "not-run"
+        }
+      },
+      "professionalPendingChecks": [
+        {
+          "id": "survey-review:",
+          "code": "survey-review",
+          "title": "项目输入复核",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未记录实际场地、尺寸与源资料的人工复核",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "statutory-planning:",
+          "code": "statutory-planning",
+          "title": "法定规划条件",
+          "status": "pending",
+          "severity": "info",
+          "message": "需核对红线、法定退界、面积计算口径、日照与项目批准文件",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "fire-review:",
+          "code": "fire-review",
+          "title": "消防与疏散",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未完成防火分区、疏散距离、楼梯构造、出口数量与消防专业审查",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "accessibility:",
+          "code": "accessibility",
+          "title": "无障碍",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未完成无障碍通行、坡度、回转空间与设施审查",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "structure:",
+          "code": "structure",
+          "title": "结构专业",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未完成结构布置、荷载、抗震、构件设计与基础计算",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "mep:",
+          "code": "mep",
+          "title": "机电协同",
+          "status": "pending",
+          "severity": "info",
+          "message": "尚未接入真实机电系统、管线净高及综合碰撞",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "construction-details:",
+          "code": "construction-details",
+          "title": "施工图深度",
+          "status": "pending",
+          "severity": "info",
+          "message": "当前矩形模型与图纸不含完整节点、材料做法或专业签审",
+          "objectIds": [],
+          "source": "unconfigured-professional-review"
+        },
+        {
+          "id": "stair-professional-review:L01-STAIR-A:L01-STAIR-B",
+          "code": "stair-professional-review",
+          "title": "楼梯构造与专业审查",
+          "status": "pending",
+          "severity": "info",
+          "message": "已生成梯段、平台和板洞；栏杆扶手、结构支承配筋、防火封闭、疏散宽度和法规适用性仍需专业设计。",
+          "objectIds": [
+            "L01-STAIR-A",
+            "L01-STAIR-B"
+          ],
+          "source": "stair-geometry"
+        }
+      ],
+      "engineeringApproved": false
+    }
+  ],
+  "engineeringApproved": false,
+  "limitations": [
+    "Uses the exact three candidates returned by the recorded real model call; no substitute candidate or additional model request was used.",
+    "The school brief is synthetic and is not evidence of an authorized real building project.",
+    "IfcOpenShell schema/OCC geometry checks and file consistency do not constitute Revit/ArchiCAD acceptance or professional sign-off.",
+    "Stair treads, landings and slab openings use the disclosed software basis; structure, railings, fire safety and statutory compliance remain pending."
+  ]
+}
