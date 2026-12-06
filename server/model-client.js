@@ -124,11 +124,16 @@ export async function callStructuredModel(env, { messages, schema, schemaName, m
         return { ...config, content: cloudflareContent(response), requestId: safeId(response?.id ?? response?.request_id), usage: reportedUsage(response?.usage), model: modelName(response?.model) || config.model };
       }
       const response = await fetchImpl('https://api.openai.com/v1/responses', {
-        method: 'POST', redirect: 'error', signal: controller.signal,
+        // Older Worker compatibility dates do not accept redirect:"error".
+        // Manual mode sends only this request; reject redirects below without following Location.
+        method: 'POST', redirect: 'manual', signal: controller.signal,
         headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ model: config.model, input: messages, store: false, max_output_tokens: boundedTokens,
           text: { format: { type: 'json_schema', name: schemaName, schema, strict: true } } })
       });
+      if ([301, 302, 303, 307, 308].includes(response.status)) {
+        throw new DesignServiceError('provider_redirect', '模型服务返回了不支持的重定向，请检查服务端连接。请求已停止。', 502);
+      }
       if (!response.ok) {
         // Provider bodies may contain sensitive context or account diagnostics. Do not return them.
         const status = response.status;

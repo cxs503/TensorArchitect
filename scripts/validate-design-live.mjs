@@ -34,10 +34,13 @@ const out = path.resolve(config.outputDirectory || path.join(root, 'artifacts/li
 fs.mkdirSync(out, { recursive: true });
 const startedAt = new Date().toISOString();
 const jsonFile = (name, value) => fs.writeFileSync(path.join(out, name), JSON.stringify(value, null, 2) + '\n');
+const authentication = config.transport === 'site'
+  ? { 'OAI-Sites-Authorization': 'Bearer ' + config.token, Origin: endpoint.origin }
+  : { authorization: 'Bearer ' + config.token };
 async function call(route, body) {
   const response = await fetch(endpoint.origin + '/api/design/' + route, {
     method: body ? 'POST' : 'GET', redirect: 'error', signal: AbortSignal.timeout(155000),
-    headers: { authorization: 'Bearer ' + config.token, ...(body ? { 'content-type': 'application/json' } : {}) },
+    headers: { ...authentication, ...(body ? { 'content-type': 'application/json' } : {}) },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
   const value = await response.json();
@@ -86,6 +89,7 @@ fs.writeFileSync(path.join(out, 'agent-example.tensorarchitect.json'), serialize
 const sources = ['dist/core/design-agent.js', 'dist/core/facade-scene.js', 'dist/core/facade-solver.js', 'server/model-client.js', 'server/design-prompts.js', 'server/design-service.js', 'server/gateway-worker.js'];
 const sourceHashes = Object.fromEntries(sources.map(name => [name, createHash('sha256').update(fs.readFileSync(path.join(root, name))).digest('hex')]));
 const evidence = { schemaVersion: 1, status: 'passed', kind: 'real-model-provider-validation', isRealProject: false,
+  transport: config.transport === 'site' ? 'private-site-same-origin-api' : 'direct-model-gateway',
   startedAt, completedAt: new Date().toISOString(), provider: connection.provider, model: connection.model, scope,
   checks: { actualProviderRequests: true, alternatives: 3, distinctAlternatives: 3, lockedWindowUnchanged: true, physicalConditionsUnchanged: true,
     actualSolverRuns: 3, quality: 'standard', critiqueCompleted: true, projectSerialized: true, layoutChangedCandidates: candidates.filter(c => c.layoutChanged).length },

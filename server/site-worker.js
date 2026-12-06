@@ -74,9 +74,12 @@ export function createSiteWorker(assetLookup, { fetchImpl = (...args) => fetch(.
       request.signal.addEventListener('abort', abort, { once: true });
       try {
         const upstream = await fetchImpl(config.origin + url.pathname, {
-          method, body, signal: controller.signal, redirect: 'error',
+          // Older Worker compatibility dates reject redirect: 'error' before
+          // sending a request. Manual mode keeps credentials on this origin.
+          method, body, signal: controller.signal, redirect: 'manual',
           headers: { authorization: `Bearer ${config.token}`, ...(method === 'POST' ? { 'content-type': 'application/json' } : {}) },
         });
+        if (upstream.status >= 300 && upstream.status < 400) throw new Error('upstream-redirect');
         if (!/^application\/json(?:\s*;|$)/i.test(upstream.headers.get('content-type') || '')) throw new Error('upstream-format');
         const response = await boundedBytes(upstream.body, RESPONSE_LIMIT);
         return new Response(response, { status: upstream.status, headers: {

@@ -292,14 +292,37 @@ test('OpenAI adapter uses Responses strict schema, refuses truncation and does n
   const env = { DESIGN_PROVIDER: 'openai', OPENAI_API_KEY: 'test-private-secret', OPENAI_MODEL: 'test-model' };
   let outgoing;
   const result = await callStructuredModel(env, { messages: [{ role: 'user', content: 'bounded test' }], schema: DESIGN_PROPOSAL_SCHEMA, schemaName: 'test_schema' }, async (url, init) => {
+    // Simulate Workers before the fetch_redirect_error compatibility flag.
+    if (init.redirect === 'error') throw new TypeError('Unsupported redirect mode');
     outgoing = { url, init, body: JSON.parse(init.body) };
     return Response.json({ id: 'resp_test', status: 'completed', model: 'test-model-snapshot', output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(fixtureProposal()) }] }], usage: { input_tokens: 123, output_tokens: 456, total_tokens: 579 } });
   });
   assert.equal(outgoing.url, 'https://api.openai.com/v1/responses'); assert.equal(outgoing.body.store, false); assert.equal(outgoing.body.text.format.strict, true);
+  assert.equal(outgoing.init.redirect, 'manual');
   assert.equal(outgoing.init.headers.Authorization, 'Bearer test-private-secret'); assert.equal(result.model, 'test-model-snapshot'); assert.equal(result.usage.totalTokens, 579);
   await assert.rejects(() => callStructuredModel(env, { messages: [], schema: {}, schemaName: 'test_schema' }, async () => Response.json({ status: 'incomplete', output: [] })), error => error.code === 'model_incomplete');
   const failed = await handleDesignRequest(request('/api/design/generate', generatePayload()), env, {}, { fetchImpl: async () => Response.json({ message: 'test-private-secret Account-sensitive' }, { status: 401 }) });
   const failedText = await failed.text(); assert.equal(failed.status, 502); assert.ok(!failedText.includes('test-private-secret')); assert.ok(!failedText.includes('Account-sensitive'));
+});
+
+test('OpenAI manual redirects never forward credentials and preserve auth, rate-limit and timeout failures', async () => {
+  const env = { DESIGN_PROVIDER: 'openai', OPENAI_API_KEY: 'test-private-secret', OPENAI_MODEL: 'test-model' };
+  const options = { messages: [], schema: {}, schemaName: 'test_schema' };
+  for (const status of [301, 302, 303, 307, 308]) {
+    const requests = [];
+    await assert.rejects(() => callStructuredModel(env, options, async (url, init) => {
+      if (init.redirect === 'error') throw new TypeError('Unsupported redirect mode');
+      requests.push({ url, authorization: init.headers.Authorization });
+      assert.equal(init.redirect, 'manual');
+      return new Response(null, { status, headers: { Location: 'https://redirect-target.invalid/collect?private=must-not-leak' } });
+    }), error => error.code === 'provider_redirect' && error.status === 502 && !error.message.includes('redirect-target') && !error.message.includes('must-not-leak'));
+    assert.deepEqual(requests, [{ url: 'https://api.openai.com/v1/responses', authorization: 'Bearer test-private-secret' }]);
+  }
+  for (const [status, code, publicStatus] of [[403, 'provider_auth', 502], [429, 'provider_rate_limit', 429]]) {
+    await assert.rejects(() => callStructuredModel(env, options, async () => Response.json({ message: 'test-private-secret' }, { status })),
+      error => error.code === code && error.status === publicStatus && !error.message.includes('test-private-secret'));
+  }
+  await assert.rejects(() => callStructuredModel(env, { ...options, timeoutMs: 5 }, () => new Promise(() => {})), error => error.code === 'model_timeout' && error.status === 504);
 });
 
 test('model refusal, timeout and cancellation are explicit and are never repaired into fabricated output', async () => {
