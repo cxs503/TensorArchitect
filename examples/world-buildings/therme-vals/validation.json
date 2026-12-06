@@ -1,0 +1,449 @@
+{
+  "format": "tensorarchitect-world-validation",
+  "schemaVersion": 1,
+  "caseId": "therme-vals",
+  "status": "passed",
+  "checks": [
+    {
+      "id": "manifest_identity",
+      "passed": true,
+      "details": {
+        "format": "tensorarchitect-world-building",
+        "schemaVersion": 1,
+        "caseId": "therme-vals"
+      }
+    },
+    {
+      "id": "saved_blend_sha256",
+      "passed": true,
+      "details": {
+        "actualSHA256": "b0a144e986e93ab2800056e8ecd46a0f0934052cf430e301999ddfae5b1064f1",
+        "expectedSHA256": "b0a144e986e93ab2800056e8ecd46a0f0934052cf430e301999ddfae5b1064f1"
+      }
+    },
+    {
+      "id": "saved_scene_identity",
+      "passed": true,
+      "details": {
+        "caseId": "therme-vals",
+        "definitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b"
+      }
+    },
+    {
+      "id": "research_scope_flags",
+      "passed": true,
+      "details": {
+        "sceneEngineeringApproved": false,
+        "manifestEngineeringApproved": false,
+        "asBuilt": false,
+        "scope": "Public-source architectural research reconstruction; not as-built BIM"
+      }
+    },
+    {
+      "id": "metre_units",
+      "passed": true,
+      "details": {
+        "system": "METRIC",
+        "lengthUnit": "METERS",
+        "scaleLength": 1.0
+      }
+    },
+    {
+      "id": "embedded_source_snapshots",
+      "passed": true,
+      "details": {
+        "sources": [
+          {
+            "file": "scripts/blender/world_common.py",
+            "expectedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+            "embeddedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f"
+          },
+          {
+            "file": "scripts/blender/build_world_cases.py",
+            "expectedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+            "embeddedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026"
+          },
+          {
+            "file": "scripts/blender/world_cases_b.py",
+            "expectedSHA256": "3d6179d67ce6ad3d4feadb09d0140b0ecb5b2d6c609c48f94b62f341bd5d79c0",
+            "embeddedSHA256": "3d6179d67ce6ad3d4feadb09d0140b0ecb5b2d6c609c48f94b62f341bd5d79c0"
+          },
+          {
+            "file": "docs/world-case-sources-b.json",
+            "expectedSHA256": "da8435478fd10753731a9e1faafd07a578856b9a97df417091d84b9c078c9017",
+            "embeddedSHA256": "da8435478fd10753731a9e1faafd07a578856b9a97df417091d84b9c078c9017"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "id": "embedded_definition_sha256",
+      "passed": true,
+      "details": {
+        "calculated": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+        "expected": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b"
+      }
+    },
+    {
+      "id": "embedded_scope_and_sources",
+      "passed": true,
+      "details": {
+        "readmePresent": true,
+        "caseSourceRecordPresent": true
+      }
+    },
+    {
+      "id": "current_repository_sources",
+      "passed": true,
+      "details": {
+        "differences": []
+      }
+    },
+    {
+      "id": "saved_model_record",
+      "passed": true,
+      "details": {
+        "matchesManifest": true
+      }
+    },
+    {
+      "id": "two_saved_cameras",
+      "passed": true,
+      "details": {
+        "cameras": {
+          "exterior": {
+            "present": true,
+            "valid": true,
+            "location": [
+              131.71060180664062,
+              -144.9924774169922,
+              88.69124603271484
+            ]
+          },
+          "opposite": {
+            "present": true,
+            "valid": true,
+            "location": [
+              -142.24745178222656,
+              158.671875,
+              143.1051483154297
+            ]
+          }
+        },
+        "activeCamera": "CAM / exterior"
+      }
+    },
+    {
+      "id": "saved_cycles_settings",
+      "passed": true,
+      "details": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 64,
+        "denoising": false,
+        "adaptiveThreshold": 0.02500000037252903
+      }
+    },
+    {
+      "id": "saved_object_and_feature_inventory",
+      "passed": true,
+      "details": {
+        "sceneObjects": 154,
+        "meshObjects": 150,
+        "featureCounts": {
+          "pool_surround": 4,
+          "pool_basin": 1,
+          "indoor_pool": 1,
+          "outdoor_pool": 1,
+          "pool_coping": 3,
+          "stone_chamber": 45,
+          "stone_lintel": 15,
+          "separated_roof_plate": 15,
+          "grass_roof": 18,
+          "bath_bench": 15,
+          "stone_courses": 1,
+          "slit_lit_pool_hall": 3,
+          "framed_glazing": 15,
+          "hillside_ground": 1,
+          "hillside": 1,
+          "terrace": 1,
+          "terrace_furniture": 9
+        },
+        "incorrectMetadataObjects": []
+      }
+    },
+    {
+      "id": "saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "measured": {
+          "min": [
+            -48.0,
+            -33.0,
+            -1.649999976158142
+          ],
+          "max": [
+            48.0,
+            55.0,
+            12.024999618530273
+          ],
+          "size": [
+            96.0,
+            88.0,
+            13.674999594688416
+          ]
+        },
+        "expected": {
+          "min": [
+            -48.0,
+            -33.0,
+            -1.649999976158142
+          ],
+          "max": [
+            48.0,
+            55.0,
+            12.024999618530273
+          ],
+          "size": [
+            96.0,
+            88.0,
+            13.674999594688416
+          ]
+        }
+      }
+    },
+    {
+      "id": "evaluated_geometry",
+      "passed": true,
+      "details": {
+        "problems": [],
+        "inspectedGeometryObjects": 150,
+        "partialDegenerateTriangles": 0,
+        "policy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure."
+      }
+    },
+    {
+      "id": "web_mesh_file_sha256",
+      "passed": true,
+      "details": {
+        "filename": "model.mesh.gz",
+        "expectedSHA256": "6085e292829c2c3d50d73169fed0e91c34ec0da2f774697070975854b6247c58"
+      }
+    },
+    {
+      "id": "web_mesh_format",
+      "passed": true,
+      "details": {
+        "header": {
+          "format": "tensorarchitect-world-mesh",
+          "schemaVersion": 1,
+          "caseId": "therme-vals",
+          "strideFloats": 10,
+          "vertices": 65238,
+          "opaqueVertices": 65130,
+          "triangles": 21746,
+          "bounds": {
+            "min": [
+              -48.0,
+              -33.0,
+              -1.649999976158142
+            ],
+            "max": [
+              48.0,
+              55.0,
+              12.024999618530273
+            ],
+            "size": [
+              96.0,
+              88.0,
+              13.674999594688416
+            ]
+          },
+          "objects": 149,
+          "geometry": "evaluated-blender-scene-triangles",
+          "simplified": false,
+          "engineeringApproved": false
+        },
+        "uncompressedBytes": 2609924
+      }
+    },
+    {
+      "id": "web_mesh_finite_payload",
+      "passed": true,
+      "details": {
+        "actualVertices": 65238,
+        "declaredVertices": 65238
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_counts",
+      "passed": true,
+      "details": {
+        "savedScene": {
+          "objects": 149,
+          "triangles": 21746,
+          "vertices": 65238,
+          "opaqueVertices": 65130
+        },
+        "header": {
+          "objects": 149,
+          "triangles": 21746,
+          "vertices": 65238,
+          "opaqueVertices": 65130
+        }
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "payloadMin": [
+          -48.0,
+          -33.0,
+          -1.649999976158142
+        ],
+        "payloadMax": [
+          48.0,
+          55.0,
+          12.024999618530273
+        ],
+        "savedSceneVertexBounds": {
+          "min": [
+            -48.0,
+            -33.0,
+            -1.649999976158142
+          ],
+          "max": [
+            48.0,
+            55.0,
+            12.024999618530273
+          ]
+        },
+        "note": "Header bounds use transformed object boxes; payload bounds use actual evaluated vertices."
+      }
+    },
+    {
+      "id": "web_mesh_triangle_content",
+      "passed": true,
+      "details": {
+        "opaqueTrianglesCompared": 21710,
+        "transparentTrianglesCompared": 36,
+        "comparison": "Order-independent two-lane 64-bit triangle signatures, including positions, flat normals and RGBA",
+        "positionToleranceM": 0.0001
+      }
+    },
+    {
+      "id": "case_feature_geometry",
+      "passed": true,
+      "details": {
+        "requiredFeatures": [
+          "stone_chamber",
+          "separated_roof_plate",
+          "indoor_pool"
+        ],
+        "evaluatedCounts": {
+          "stone_chamber": 45,
+          "separated_roof_plate": 15,
+          "indoor_pool": 1
+        }
+      }
+    },
+    {
+      "id": "render_files_and_dimensions",
+      "passed": true,
+      "details": {
+        "views": [
+          "exterior",
+          "opposite"
+        ],
+        "errors": [],
+        "requireTwoViews": true
+      }
+    },
+    {
+      "id": "original_blend_unmodified",
+      "passed": true,
+      "details": {
+        "beforeSHA256": "b0a144e986e93ab2800056e8ecd46a0f0934052cf430e301999ddfae5b1064f1",
+        "afterSHA256": "b0a144e986e93ab2800056e8ecd46a0f0934052cf430e301999ddfae5b1064f1",
+        "operation": "Read-only open/evaluate; no save operation is performed"
+      }
+    }
+  ],
+  "blendSHA256": "b0a144e986e93ab2800056e8ecd46a0f0934052cf430e301999ddfae5b1064f1",
+  "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+  "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+  "checkedAt": "2026-12-06T08:12:45.294250+00:00",
+  "metrics": {
+    "currentSourceDrift": [],
+    "sourceSnapshotPolicy": "Embedded exact source snapshot and combined definition hash are required; current repository equality is required only with --require-current-sources.",
+    "sceneGeometryObjects": 150,
+    "exportedObjects": 149,
+    "evaluatedVertices": 14500,
+    "rawTriangles": 21746,
+    "validTriangles": 21746,
+    "discardedDegenerateTriangles": 0,
+    "opaqueTriangles": 21710,
+    "transparentTriangles": 36,
+    "stageObjects": 1,
+    "actualVertexBounds": {
+      "min": [
+        -48.0,
+        -33.0,
+        -1.649999976158142
+      ],
+      "max": [
+        48.0,
+        55.0,
+        12.024999618530273
+      ]
+    },
+    "degenerateObjectCount": 0,
+    "degenerateExamples": [],
+    "problemObjects": [],
+    "zeroAreaPolicy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure.",
+    "features": {
+      "pool_surround": 4,
+      "pool_basin": 1,
+      "indoor_pool": 1,
+      "outdoor_pool": 1,
+      "pool_coping": 3,
+      "stone_chamber": 45,
+      "stone_lintel": 15,
+      "separated_roof_plate": 15,
+      "grass_roof": 18,
+      "bath_bench": 15,
+      "stone_courses": 1,
+      "slit_lit_pool_hall": 3,
+      "framed_glazing": 15,
+      "hillside_ground": 1,
+      "hillside": 1,
+      "terrace": 1,
+      "terrace_furniture": 9
+    },
+    "bounds": {
+      "min": [
+        -48.0,
+        -33.0,
+        -1.649999976158142
+      ],
+      "max": [
+        48.0,
+        55.0,
+        12.024999618530273
+      ],
+      "size": [
+        96.0,
+        88.0,
+        13.674999594688416
+      ]
+    },
+    "renderViews": [
+      "exterior",
+      "opposite"
+    ]
+  },
+  "engineeringApproved": false,
+  "asBuilt": false
+}

@@ -1,0 +1,451 @@
+{
+  "format": "tensorarchitect-world-validation",
+  "schemaVersion": 1,
+  "caseId": "villa-savoye",
+  "status": "passed",
+  "checks": [
+    {
+      "id": "manifest_identity",
+      "passed": true,
+      "details": {
+        "format": "tensorarchitect-world-building",
+        "schemaVersion": 1,
+        "caseId": "villa-savoye"
+      }
+    },
+    {
+      "id": "saved_blend_sha256",
+      "passed": true,
+      "details": {
+        "actualSHA256": "38cfac040468465a5a704955fb3073ee9e5a619a40fcb5999ea8612674842ff7",
+        "expectedSHA256": "38cfac040468465a5a704955fb3073ee9e5a619a40fcb5999ea8612674842ff7"
+      }
+    },
+    {
+      "id": "saved_scene_identity",
+      "passed": true,
+      "details": {
+        "caseId": "villa-savoye",
+        "definitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07"
+      }
+    },
+    {
+      "id": "research_scope_flags",
+      "passed": true,
+      "details": {
+        "sceneEngineeringApproved": false,
+        "manifestEngineeringApproved": false,
+        "asBuilt": false,
+        "scope": "Public-source architectural research reconstruction; not as-built BIM"
+      }
+    },
+    {
+      "id": "metre_units",
+      "passed": true,
+      "details": {
+        "system": "METRIC",
+        "lengthUnit": "METERS",
+        "scaleLength": 1.0
+      }
+    },
+    {
+      "id": "embedded_source_snapshots",
+      "passed": true,
+      "details": {
+        "sources": [
+          {
+            "file": "scripts/blender/world_common.py",
+            "expectedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+            "embeddedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f"
+          },
+          {
+            "file": "scripts/blender/build_world_cases.py",
+            "expectedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+            "embeddedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026"
+          },
+          {
+            "file": "scripts/blender/world_cases_a.py",
+            "expectedSHA256": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f",
+            "embeddedSHA256": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f"
+          },
+          {
+            "file": "docs/world-case-sources-a.json",
+            "expectedSHA256": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae",
+            "embeddedSHA256": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "id": "embedded_definition_sha256",
+      "passed": true,
+      "details": {
+        "calculated": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+        "expected": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07"
+      }
+    },
+    {
+      "id": "embedded_scope_and_sources",
+      "passed": true,
+      "details": {
+        "readmePresent": true,
+        "caseSourceRecordPresent": true
+      }
+    },
+    {
+      "id": "current_repository_sources",
+      "passed": true,
+      "details": {
+        "differences": []
+      }
+    },
+    {
+      "id": "saved_model_record",
+      "passed": true,
+      "details": {
+        "matchesManifest": true
+      }
+    },
+    {
+      "id": "two_saved_cameras",
+      "passed": true,
+      "details": {
+        "cameras": {
+          "exterior": {
+            "present": true,
+            "valid": true,
+            "location": [
+              33.0,
+              -39.0,
+              23.0
+            ]
+          },
+          "opposite": {
+            "present": true,
+            "valid": true,
+            "location": [
+              -33.0,
+              39.0,
+              20.028600692749023
+            ]
+          }
+        },
+        "activeCamera": "CAM / exterior"
+      }
+    },
+    {
+      "id": "saved_cycles_settings",
+      "passed": true,
+      "details": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 64,
+        "denoising": false,
+        "adaptiveThreshold": 0.02500000037252903
+      }
+    },
+    {
+      "id": "saved_object_and_feature_inventory",
+      "passed": true,
+      "details": {
+        "sceneObjects": 513,
+        "meshObjects": 509,
+        "featureCounts": {
+          "pilotis": 16,
+          "floor_slab": 1,
+          "curved_wall": 2,
+          "wall": 1,
+          "framed_glazing": 370,
+          "curved_glazing": 18,
+          "window_frame": 18,
+          "slab_with_opening": 2,
+          "ribbon_window_wall": 8,
+          "corner_pier": 4,
+          "interior_partition": 4,
+          "interior_furniture": 9,
+          "architectural_ramp": 4,
+          "ramp_guardrail": 8,
+          "spiral_stair": 36,
+          "solarium_screen": 1,
+          "solarium_opening": 4,
+          "terrace_planter": 2
+        },
+        "incorrectMetadataObjects": []
+      }
+    },
+    {
+      "id": "saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "measured": {
+          "min": [
+            -11.125,
+            -9.614999771118164,
+            0.0
+          ],
+          "max": [
+            11.129000663757324,
+            9.614999771118164,
+            9.270000457763672
+          ],
+          "size": [
+            22.254000663757324,
+            19.229999542236328,
+            9.270000457763672
+          ]
+        },
+        "expected": {
+          "min": [
+            -11.125,
+            -9.614999771118164,
+            0.0
+          ],
+          "max": [
+            11.129000663757324,
+            9.614999771118164,
+            9.270000457763672
+          ],
+          "size": [
+            22.254000663757324,
+            19.229999542236328,
+            9.270000457763672
+          ]
+        }
+      }
+    },
+    {
+      "id": "evaluated_geometry",
+      "passed": true,
+      "details": {
+        "problems": [],
+        "inspectedGeometryObjects": 509,
+        "partialDegenerateTriangles": 0,
+        "policy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure."
+      }
+    },
+    {
+      "id": "web_mesh_file_sha256",
+      "passed": true,
+      "details": {
+        "filename": "model.mesh.gz",
+        "expectedSHA256": "2c072ee215ddd38fe1694a9d2d0418c705e5b7665a032dd428b826bff48e4951"
+      }
+    },
+    {
+      "id": "web_mesh_format",
+      "passed": true,
+      "details": {
+        "header": {
+          "format": "tensorarchitect-world-mesh",
+          "schemaVersion": 1,
+          "caseId": "villa-savoye",
+          "strideFloats": 10,
+          "vertices": 25932,
+          "opaqueVertices": 23160,
+          "triangles": 8644,
+          "bounds": {
+            "min": [
+              -11.125,
+              -9.614999771118164,
+              0.0
+            ],
+            "max": [
+              11.129000663757324,
+              9.614999771118164,
+              9.270000457763672
+            ],
+            "size": [
+              22.254000663757324,
+              19.229999542236328,
+              9.270000457763672
+            ]
+          },
+          "objects": 508,
+          "geometry": "evaluated-blender-scene-triangles",
+          "simplified": false,
+          "engineeringApproved": false
+        },
+        "uncompressedBytes": 1037736
+      }
+    },
+    {
+      "id": "web_mesh_finite_payload",
+      "passed": true,
+      "details": {
+        "actualVertices": 25932,
+        "declaredVertices": 25932
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_counts",
+      "passed": true,
+      "details": {
+        "savedScene": {
+          "objects": 508,
+          "triangles": 8644,
+          "vertices": 25932,
+          "opaqueVertices": 23160
+        },
+        "header": {
+          "objects": 508,
+          "triangles": 8644,
+          "vertices": 25932,
+          "opaqueVertices": 23160
+        }
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "payloadMin": [
+          -11.125,
+          -9.614999771118164,
+          0.0
+        ],
+        "payloadMax": [
+          11.129000663757324,
+          9.614999771118164,
+          9.270000457763672
+        ],
+        "savedSceneVertexBounds": {
+          "min": [
+            -11.125,
+            -9.614999771118164,
+            0.0
+          ],
+          "max": [
+            11.129000663757324,
+            9.614999771118164,
+            9.270000457763672
+          ]
+        },
+        "note": "Header bounds use transformed object boxes; payload bounds use actual evaluated vertices."
+      }
+    },
+    {
+      "id": "web_mesh_triangle_content",
+      "passed": true,
+      "details": {
+        "opaqueTrianglesCompared": 7720,
+        "transparentTrianglesCompared": 924,
+        "comparison": "Order-independent two-lane 64-bit triangle signatures, including positions, flat normals and RGBA",
+        "positionToleranceM": 0.0001
+      }
+    },
+    {
+      "id": "case_feature_geometry",
+      "passed": true,
+      "details": {
+        "requiredFeatures": [
+          "pilotis",
+          "architectural_ramp",
+          "curved_glazing"
+        ],
+        "evaluatedCounts": {
+          "pilotis": 16,
+          "architectural_ramp": 4,
+          "curved_glazing": 18
+        }
+      }
+    },
+    {
+      "id": "render_files_and_dimensions",
+      "passed": true,
+      "details": {
+        "views": [
+          "exterior",
+          "opposite"
+        ],
+        "errors": [],
+        "requireTwoViews": true
+      }
+    },
+    {
+      "id": "original_blend_unmodified",
+      "passed": true,
+      "details": {
+        "beforeSHA256": "38cfac040468465a5a704955fb3073ee9e5a619a40fcb5999ea8612674842ff7",
+        "afterSHA256": "38cfac040468465a5a704955fb3073ee9e5a619a40fcb5999ea8612674842ff7",
+        "operation": "Read-only open/evaluate; no save operation is performed"
+      }
+    }
+  ],
+  "blendSHA256": "38cfac040468465a5a704955fb3073ee9e5a619a40fcb5999ea8612674842ff7",
+  "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+  "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+  "checkedAt": "2026-12-06T09:39:57.526706+00:00",
+  "metrics": {
+    "currentSourceDrift": [],
+    "sourceSnapshotPolicy": "Embedded exact source snapshot and combined definition hash are required; current repository equality is required only with --require-current-sources.",
+    "sceneGeometryObjects": 509,
+    "exportedObjects": 508,
+    "evaluatedVertices": 5384,
+    "rawTriangles": 8644,
+    "validTriangles": 8644,
+    "discardedDegenerateTriangles": 0,
+    "opaqueTriangles": 7720,
+    "transparentTriangles": 924,
+    "stageObjects": 1,
+    "actualVertexBounds": {
+      "min": [
+        -11.125,
+        -9.614999771118164,
+        0.0
+      ],
+      "max": [
+        11.129000663757324,
+        9.614999771118164,
+        9.270000457763672
+      ]
+    },
+    "degenerateObjectCount": 0,
+    "degenerateExamples": [],
+    "problemObjects": [],
+    "zeroAreaPolicy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure.",
+    "features": {
+      "pilotis": 16,
+      "floor_slab": 1,
+      "curved_wall": 2,
+      "wall": 1,
+      "framed_glazing": 370,
+      "curved_glazing": 18,
+      "window_frame": 18,
+      "slab_with_opening": 2,
+      "ribbon_window_wall": 8,
+      "corner_pier": 4,
+      "interior_partition": 4,
+      "interior_furniture": 9,
+      "architectural_ramp": 4,
+      "ramp_guardrail": 8,
+      "spiral_stair": 36,
+      "solarium_screen": 1,
+      "solarium_opening": 4,
+      "terrace_planter": 2
+    },
+    "bounds": {
+      "min": [
+        -11.125,
+        -9.614999771118164,
+        0.0
+      ],
+      "max": [
+        11.129000663757324,
+        9.614999771118164,
+        9.270000457763672
+      ],
+      "size": [
+        22.254000663757324,
+        19.229999542236328,
+        9.270000457763672
+      ]
+    },
+    "renderViews": [
+      "exterior",
+      "opposite"
+    ]
+  },
+  "engineeringApproved": false,
+  "asBuilt": false
+}

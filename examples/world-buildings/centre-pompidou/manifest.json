@@ -1,0 +1,178 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "centre-pompidou",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "14 external steel portals",
+      "45m clear-span lattice girders and gerberettes",
+      "Two-level Saint Andrew bracing",
+      "Recessed glazed envelope",
+      "Glazed diagonal escalator with real steps",
+      "Colour-coded external services and large ventilation intakes",
+      "Urban piazza"
+    ],
+    "dimensions": {
+      "lengthM": 166,
+      "overallWidthM": 60,
+      "heightM": 42,
+      "portalSpacingM": 12.8,
+      "primarySpanM": 45,
+      "status": "official-primary-dimensions-local-details-estimated"
+    },
+    "camera": {
+      "location": [
+        205,
+        -195,
+        119
+      ],
+      "target": [
+        0,
+        -4,
+        19
+      ]
+    },
+    "notes": [
+      "Primary dimensions and structural counts follow museum documentation.",
+      "Escalator segment endpoints, interior exhibition layouts and pipe routes are visual reconstruction estimates."
+    ]
+  },
+  "bounds": {
+    "min": [
+      -95.0,
+      -109.0,
+      -1.1776692867279053
+    ],
+    "max": [
+      95.0,
+      40.0,
+      44.99629211425781
+    ],
+    "size": [
+      190.0,
+      149.0,
+      46.17396140098572
+    ]
+  },
+  "objects": 6070,
+  "meshObjects": 5971,
+  "materials": 19,
+  "collections": 8,
+  "features": {
+    "clear_span_floor": 7,
+    "external_primary_column": 28,
+    "external_tie": 28,
+    "gerberette": 168,
+    "long_span_truss": 1176,
+    "facade_cross_bracing": 156,
+    "framed_glazing": 4020,
+    "escalator_tube": 6,
+    "escalator_hoop": 72,
+    "stair_tread": 240,
+    "escalator_guard": 12,
+    "escalator_landing": 6,
+    "escalator_landing_glazing": 6,
+    "external_services": 19,
+    "ventilation_intake": 7,
+    "public_piazza": 1,
+    "paving_joint": 23,
+    "gallery_partition": 15,
+    "interior_furniture": 75
+  },
+  "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_a.py": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f",
+    "docs/world-case-sources-a.json": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 1734631,
+    "sha256": "f4fb01bbcbc80285e18b095862f68de0a5c7e443430e09f342fe2bb60c3d5adf",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "centre-pompidou",
+    "strideFloats": 10,
+    "vertices": 414312,
+    "opaqueVertices": 384504,
+    "triangles": 138104,
+    "bounds": {
+      "min": [
+        -95.0,
+        -109.0,
+        -1.1776692867279053
+      ],
+      "max": [
+        95.0,
+        40.0,
+        44.99629211425781
+      ],
+      "size": [
+        190.0,
+        149.0,
+        46.17396140098572
+      ]
+    },
+    "objects": 6065,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 16572892
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 85.441,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1291377,
+        "sha256": "6831f2c789aa4f2c4eff4366553ba5c2d5909f329465fa95d5f3d84cde773ceb"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 91846,
+        "sha256": "3f1bed985180730587a9ea65a49fde4d4436c714dab8a8fadfcf8267ce7225fd"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 112.471,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1310089,
+        "sha256": "5dfb9823caac510e6a8442529ec37ca8020a8964a87db51c68dc2998b3dcf109"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 92080,
+        "sha256": "83d33f58404b610edb46b4aa2aa26cf5f2efac3677665b26664852b081419ca5"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "centre-pompidou.blend",
+    "bytes": 804351,
+    "sha256": "5345d08daa70f117de299ed14beea2b053f17362790f22cdfdade53b2edee322"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 203.672
+}

@@ -1,0 +1,174 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "villa-savoye",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "Pilotis",
+      "Continuous ribbon windows with actual wall gaps",
+      "Curved recessed ground enclosure",
+      "Interior and roof-access ramps",
+      "Spiral stair",
+      "Open roof terrace and curved solarium"
+    ],
+    "dimensions": {
+      "lengthM": 21.5,
+      "widthM": 19,
+      "modelTopM": 9.27,
+      "status": "proportional-reconstruction-estimate"
+    },
+    "camera": {
+      "location": [
+        33,
+        -39,
+        23
+      ],
+      "target": [
+        0,
+        0,
+        3.8
+      ]
+    },
+    "notes": [
+      "Overall dimensions and room subdivisions are reconstruction estimates, not a measured survey.",
+      "The official source verifies pilotis, curved ground level, strip windows, central ramp and roof solarium."
+    ]
+  },
+  "bounds": {
+    "min": [
+      -11.125,
+      -9.614999771118164,
+      0.0
+    ],
+    "max": [
+      11.129000663757324,
+      9.614999771118164,
+      9.270000457763672
+    ],
+    "size": [
+      22.254000663757324,
+      19.229999542236328,
+      9.270000457763672
+    ]
+  },
+  "objects": 513,
+  "meshObjects": 509,
+  "materials": 19,
+  "collections": 6,
+  "features": {
+    "pilotis": 16,
+    "floor_slab": 1,
+    "curved_wall": 2,
+    "wall": 1,
+    "framed_glazing": 370,
+    "curved_glazing": 18,
+    "window_frame": 18,
+    "slab_with_opening": 2,
+    "ribbon_window_wall": 8,
+    "corner_pier": 4,
+    "interior_partition": 4,
+    "interior_furniture": 9,
+    "architectural_ramp": 4,
+    "ramp_guardrail": 8,
+    "spiral_stair": 36,
+    "solarium_screen": 1,
+    "solarium_opening": 4,
+    "terrace_planter": 2
+  },
+  "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_a.py": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f",
+    "docs/world-case-sources-a.json": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 78300,
+    "sha256": "2c072ee215ddd38fe1694a9d2d0418c705e5b7665a032dd428b826bff48e4951",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "villa-savoye",
+    "strideFloats": 10,
+    "vertices": 25932,
+    "opaqueVertices": 23160,
+    "triangles": 8644,
+    "bounds": {
+      "min": [
+        -11.125,
+        -9.614999771118164,
+        0.0
+      ],
+      "max": [
+        11.129000663757324,
+        9.614999771118164,
+        9.270000457763672
+      ],
+      "size": [
+        22.254000663757324,
+        19.229999542236328,
+        9.270000457763672
+      ]
+    },
+    "objects": 508,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 1037736
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 64.716,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1318602,
+        "sha256": "716db8076f685c9bf623029aa0bf36bf4d1a07d514b30f07acd6a6123f0c82b9"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 97765,
+        "sha256": "632e699b97f7f36e368647ddf51172d6f1b28825a5a2033376d353bb32c9187c"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 49.719,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1282609,
+        "sha256": "1e8a39278d709424183bb643c54de830bd8bf79e20fe5957a9f71f7226ffff82"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 85513,
+        "sha256": "8cef5dace4b045ab11c885c72355f64f8d0dc59de52df40f07d8e070bd19e7b7"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "villa-savoye.blend",
+    "bytes": 247848,
+    "sha256": "38cfac040468465a5a704955fb3073ee9e5a619a40fcb5999ea8612674842ff7"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 115.81
+}

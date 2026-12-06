@@ -1,0 +1,170 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "hsbc-hong-kong",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "三段不同高度的悬挂办公楼体",
+      "八组四管钢桅杆",
+      "外露吊挂桁架与吊杆",
+      "侧置服务核",
+      "地面公共架空空间及扶梯"
+    ],
+    "dimensions": {
+      "estimatedHeightM": 180,
+      "mastGroups": 8,
+      "modelFootprintM": [
+        76,
+        58
+      ]
+    },
+    "camera": {
+      "location": [
+        178,
+        -210,
+        140
+      ],
+      "target": [
+        0,
+        0,
+        87
+      ]
+    },
+    "notes": [
+      "八组桅杆和三段楼体依据官方描述；各段层数、桁架节点、尺寸与机电设备为研究估计。"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -50.0,
+      -50.5,
+      -0.375
+    ],
+    "max": [
+      50.0,
+      44.5,
+      192.18507385253906
+    ],
+    "size": [
+      100.0,
+      95.0,
+      192.56007385253906
+    ]
+  },
+  "objects": 518,
+  "meshObjects": 510,
+  "materials": 19,
+  "collections": 6,
+  "features": {
+    "suspended_office_floors": 3,
+    "office_glazing": 3,
+    "compound_steel_mast": 32,
+    "mast_collar": 188,
+    "suspension_truss": 78,
+    "suspension_hanger": 52,
+    "facade_mullion": 46,
+    "edge_service_core": 6,
+    "roof_service": 3,
+    "public_undercroft": 1,
+    "public_escalator": 84,
+    "escalator_balustrade": 4,
+    "sun_scoop_reflector": 1,
+    "roof_maintenance": 12
+  },
+  "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_b.py": "3d6179d67ce6ad3d4feadb09d0140b0ecb5b2d6c609c48f94b62f341bd5d79c0",
+    "docs/world-case-sources-b.json": "da8435478fd10753731a9e1faafd07a578856b9a97df417091d84b9c078c9017"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 205841,
+    "sha256": "e54a6041216a322303bce958c15c9e318e5d9a0dc4469367274611136a43c94c",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "hsbc-hong-kong",
+    "strideFloats": 10,
+    "vertices": 75708,
+    "opaqueVertices": 45084,
+    "triangles": 25236,
+    "bounds": {
+      "min": [
+        -50.0,
+        -50.5,
+        -0.375
+      ],
+      "max": [
+        50.0,
+        44.5,
+        192.18507385253906
+      ],
+      "size": [
+        100.0,
+        95.0,
+        192.56007385253906
+      ]
+    },
+    "objects": 513,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 3028716
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 57.543,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1398166,
+        "sha256": "95c02292eb4bf8894cd59bdd6f99e610cf1f81ab08618399e81b5d9b76164d9c"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 116120,
+        "sha256": "a713b7bb133927a5a1a76b2b60e424ccc833b4c762d8e49c16b19c9cac1288be"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 62.788,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1295290,
+        "sha256": "794e27d07203626c7b62d292fbe3f386668a917800bf2f6facce89b05d45dee8"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 85032,
+        "sha256": "c6f176b311fda6bbf013cf1dba73fb8fbfaaa0e55c0783dc6871ad0b59cb8863"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "hsbc-hong-kong.blend",
+    "bytes": 294174,
+    "sha256": "20e11026dd7f8e587e7d53922d65888c621569850ea4c73b85c0ba969f61a422"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 120.759
+}

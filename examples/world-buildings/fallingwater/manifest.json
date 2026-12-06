@@ -1,0 +1,179 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "fallingwater",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "Offset cantilever concrete trays",
+      "Local stone vertical core with bed joints",
+      "Corner plate glazing",
+      "Waterfall and stratified rock setting",
+      "Stair down to the stream",
+      "Guesthouse and covered connection"
+    ],
+    "dimensions": {
+      "modelMainEnvelopeM": [
+        28,
+        25,
+        13.2
+      ],
+      "status": "proportional-reconstruction-estimate"
+    },
+    "camera": {
+      "location": [
+        43,
+        -55,
+        28
+      ],
+      "target": [
+        0,
+        2,
+        5
+      ]
+    },
+    "notes": [
+      "Terrace extents, internal subdivision, guesthouse position and terrain are approximate.",
+      "Water is static modeled geometry; it is not a hydrodynamic result."
+    ]
+  },
+  "bounds": {
+    "min": [
+      -21.5,
+      -29.5,
+      -3.325000047683716
+    ],
+    "max": [
+      23.600000381469727,
+      28.600000381469727,
+      13.199999809265137
+    ],
+    "size": [
+      45.10000038146973,
+      58.10000038146973,
+      16.524999856948853
+    ]
+  },
+  "objects": 746,
+  "meshObjects": 742,
+  "materials": 22,
+  "collections": 8,
+  "features": {
+    "rock_ledge": 7,
+    "site_water": 2,
+    "waterfall_sheet": 6,
+    "waterfall_detail": 90,
+    "estimated_hillside_terrain": 1,
+    "stone_core": 3,
+    "masonry_joint": 168,
+    "cantilever_terrace": 3,
+    "terrace_finish": 3,
+    "terrace_parapet": 12,
+    "roof_slab": 3,
+    "stone_wall": 3,
+    "framed_glazing": 390,
+    "interior_partition": 3,
+    "interior_furniture": 19,
+    "stair_tread": 20,
+    "covered_walk": 1,
+    "walk_support": 3,
+    "guesthouse_floor": 1,
+    "guesthouse_roof": 1,
+    "guesthouse_wall": 2
+  },
+  "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_a.py": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f",
+    "docs/world-case-sources-a.json": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 110010,
+    "sha256": "14592c6801ab2c2418859b1e20276105338ea66179917f2f11ac53276ab5d8f8",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "fallingwater",
+    "strideFloats": 10,
+    "vertices": 35136,
+    "opaqueVertices": 32328,
+    "triangles": 11712,
+    "bounds": {
+      "min": [
+        -21.5,
+        -29.5,
+        -3.325000047683716
+      ],
+      "max": [
+        23.600000381469727,
+        28.600000381469727,
+        13.199999809265137
+      ],
+      "size": [
+        45.10000038146973,
+        58.10000038146973,
+        16.524999856948853
+      ]
+    },
+    "objects": 741,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 1405896
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 53.272,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1219941,
+        "sha256": "7fa9dd7b657fb7a67b823efc2c72766f2510a4fc959bea7e6b1c906b65477121"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 73546,
+        "sha256": "edd174ea06acfabfffa98f4db78be9ee84cfa63076a7a677cb6ed1958453cfef"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 78.469,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1160509,
+        "sha256": "ec8b276fdfd7c2eaf224290e5a23b4388dd78f5bfcc271c893104480204a9919"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 54769,
+        "sha256": "049a64bc1922a2e068f077ffd0525c318d4fb5570ceab30d34522d16109b6dbb"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "fallingwater.blend",
+    "bytes": 260741,
+    "sha256": "a1a2548dc5896b190b59ca22dcd7d9333318c1c56e666f4e17b6bfd9c847d459"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 132.623
+}

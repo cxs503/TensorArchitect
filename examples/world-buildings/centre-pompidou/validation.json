@@ -1,0 +1,453 @@
+{
+  "format": "tensorarchitect-world-validation",
+  "schemaVersion": 1,
+  "caseId": "centre-pompidou",
+  "status": "passed",
+  "checks": [
+    {
+      "id": "manifest_identity",
+      "passed": true,
+      "details": {
+        "format": "tensorarchitect-world-building",
+        "schemaVersion": 1,
+        "caseId": "centre-pompidou"
+      }
+    },
+    {
+      "id": "saved_blend_sha256",
+      "passed": true,
+      "details": {
+        "actualSHA256": "5345d08daa70f117de299ed14beea2b053f17362790f22cdfdade53b2edee322",
+        "expectedSHA256": "5345d08daa70f117de299ed14beea2b053f17362790f22cdfdade53b2edee322"
+      }
+    },
+    {
+      "id": "saved_scene_identity",
+      "passed": true,
+      "details": {
+        "caseId": "centre-pompidou",
+        "definitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07"
+      }
+    },
+    {
+      "id": "research_scope_flags",
+      "passed": true,
+      "details": {
+        "sceneEngineeringApproved": false,
+        "manifestEngineeringApproved": false,
+        "asBuilt": false,
+        "scope": "Public-source architectural research reconstruction; not as-built BIM"
+      }
+    },
+    {
+      "id": "metre_units",
+      "passed": true,
+      "details": {
+        "system": "METRIC",
+        "lengthUnit": "METERS",
+        "scaleLength": 1.0
+      }
+    },
+    {
+      "id": "embedded_source_snapshots",
+      "passed": true,
+      "details": {
+        "sources": [
+          {
+            "file": "scripts/blender/world_common.py",
+            "expectedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+            "embeddedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f"
+          },
+          {
+            "file": "scripts/blender/build_world_cases.py",
+            "expectedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+            "embeddedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026"
+          },
+          {
+            "file": "scripts/blender/world_cases_a.py",
+            "expectedSHA256": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f",
+            "embeddedSHA256": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f"
+          },
+          {
+            "file": "docs/world-case-sources-a.json",
+            "expectedSHA256": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae",
+            "embeddedSHA256": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "id": "embedded_definition_sha256",
+      "passed": true,
+      "details": {
+        "calculated": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+        "expected": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07"
+      }
+    },
+    {
+      "id": "embedded_scope_and_sources",
+      "passed": true,
+      "details": {
+        "readmePresent": true,
+        "caseSourceRecordPresent": true
+      }
+    },
+    {
+      "id": "current_repository_sources",
+      "passed": true,
+      "details": {
+        "differences": []
+      }
+    },
+    {
+      "id": "saved_model_record",
+      "passed": true,
+      "details": {
+        "matchesManifest": true
+      }
+    },
+    {
+      "id": "two_saved_cameras",
+      "passed": true,
+      "details": {
+        "cameras": {
+          "exterior": {
+            "present": true,
+            "valid": true,
+            "location": [
+              301.21234130859375,
+              -284.6417236328125,
+              165.93284606933594
+            ]
+          },
+          "opposite": {
+            "present": true,
+            "valid": true,
+            "location": [
+              -278.9002990722656,
+              255.85342407226562,
+              224.19215393066406
+            ]
+          }
+        },
+        "activeCamera": "CAM / exterior"
+      }
+    },
+    {
+      "id": "saved_cycles_settings",
+      "passed": true,
+      "details": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 64,
+        "denoising": false,
+        "adaptiveThreshold": 0.02500000037252903
+      }
+    },
+    {
+      "id": "saved_object_and_feature_inventory",
+      "passed": true,
+      "details": {
+        "sceneObjects": 6070,
+        "meshObjects": 5971,
+        "featureCounts": {
+          "clear_span_floor": 7,
+          "external_primary_column": 28,
+          "external_tie": 28,
+          "gerberette": 168,
+          "long_span_truss": 1176,
+          "facade_cross_bracing": 156,
+          "framed_glazing": 4020,
+          "escalator_tube": 6,
+          "escalator_hoop": 72,
+          "stair_tread": 240,
+          "escalator_guard": 12,
+          "escalator_landing": 6,
+          "escalator_landing_glazing": 6,
+          "external_services": 19,
+          "ventilation_intake": 7,
+          "public_piazza": 1,
+          "paving_joint": 23,
+          "gallery_partition": 15,
+          "interior_furniture": 75
+        },
+        "incorrectMetadataObjects": []
+      }
+    },
+    {
+      "id": "saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "measured": {
+          "min": [
+            -95.0,
+            -109.0,
+            -1.1776692867279053
+          ],
+          "max": [
+            95.0,
+            40.0,
+            44.99629211425781
+          ],
+          "size": [
+            190.0,
+            149.0,
+            46.17396140098572
+          ]
+        },
+        "expected": {
+          "min": [
+            -95.0,
+            -109.0,
+            -1.1776692867279053
+          ],
+          "max": [
+            95.0,
+            40.0,
+            44.99629211425781
+          ],
+          "size": [
+            190.0,
+            149.0,
+            46.17396140098572
+          ]
+        }
+      }
+    },
+    {
+      "id": "evaluated_geometry",
+      "passed": true,
+      "details": {
+        "problems": [],
+        "inspectedGeometryObjects": 6066,
+        "partialDegenerateTriangles": 0,
+        "policy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure."
+      }
+    },
+    {
+      "id": "web_mesh_file_sha256",
+      "passed": true,
+      "details": {
+        "filename": "model.mesh.gz",
+        "expectedSHA256": "f4fb01bbcbc80285e18b095862f68de0a5c7e443430e09f342fe2bb60c3d5adf"
+      }
+    },
+    {
+      "id": "web_mesh_format",
+      "passed": true,
+      "details": {
+        "header": {
+          "format": "tensorarchitect-world-mesh",
+          "schemaVersion": 1,
+          "caseId": "centre-pompidou",
+          "strideFloats": 10,
+          "vertices": 414312,
+          "opaqueVertices": 384504,
+          "triangles": 138104,
+          "bounds": {
+            "min": [
+              -95.0,
+              -109.0,
+              -1.1776692867279053
+            ],
+            "max": [
+              95.0,
+              40.0,
+              44.99629211425781
+            ],
+            "size": [
+              190.0,
+              149.0,
+              46.17396140098572
+            ]
+          },
+          "objects": 6065,
+          "geometry": "evaluated-blender-scene-triangles",
+          "simplified": false,
+          "engineeringApproved": false
+        },
+        "uncompressedBytes": 16572892
+      }
+    },
+    {
+      "id": "web_mesh_finite_payload",
+      "passed": true,
+      "details": {
+        "actualVertices": 414312,
+        "declaredVertices": 414312
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_counts",
+      "passed": true,
+      "details": {
+        "savedScene": {
+          "objects": 6065,
+          "triangles": 138104,
+          "vertices": 414312,
+          "opaqueVertices": 384504
+        },
+        "header": {
+          "objects": 6065,
+          "triangles": 138104,
+          "vertices": 414312,
+          "opaqueVertices": 384504
+        }
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "payloadMin": [
+          -95.0,
+          -109.0,
+          -1.1776692867279053
+        ],
+        "payloadMax": [
+          95.0,
+          40.0,
+          44.99629211425781
+        ],
+        "savedSceneVertexBounds": {
+          "min": [
+            -95.0,
+            -109.0,
+            -1.1776692867279053
+          ],
+          "max": [
+            95.0,
+            40.0,
+            44.99629211425781
+          ]
+        },
+        "note": "Header bounds use transformed object boxes; payload bounds use actual evaluated vertices."
+      }
+    },
+    {
+      "id": "web_mesh_triangle_content",
+      "passed": true,
+      "details": {
+        "opaqueTrianglesCompared": 128168,
+        "transparentTrianglesCompared": 9936,
+        "comparison": "Order-independent two-lane 64-bit triangle signatures, including positions, flat normals and RGBA",
+        "positionToleranceM": 0.0001
+      }
+    },
+    {
+      "id": "case_feature_geometry",
+      "passed": true,
+      "details": {
+        "requiredFeatures": [
+          "external_primary_column",
+          "gerberette",
+          "escalator_tube"
+        ],
+        "evaluatedCounts": {
+          "external_primary_column": 28,
+          "gerberette": 168,
+          "escalator_tube": 6
+        }
+      }
+    },
+    {
+      "id": "render_files_and_dimensions",
+      "passed": true,
+      "details": {
+        "views": [
+          "exterior",
+          "opposite"
+        ],
+        "errors": [],
+        "requireTwoViews": true
+      }
+    },
+    {
+      "id": "original_blend_unmodified",
+      "passed": true,
+      "details": {
+        "beforeSHA256": "5345d08daa70f117de299ed14beea2b053f17362790f22cdfdade53b2edee322",
+        "afterSHA256": "5345d08daa70f117de299ed14beea2b053f17362790f22cdfdade53b2edee322",
+        "operation": "Read-only open/evaluate; no save operation is performed"
+      }
+    }
+  ],
+  "blendSHA256": "5345d08daa70f117de299ed14beea2b053f17362790f22cdfdade53b2edee322",
+  "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+  "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+  "checkedAt": "2026-12-06T09:43:24.639451+00:00",
+  "metrics": {
+    "currentSourceDrift": [],
+    "sourceSnapshotPolicy": "Embedded exact source snapshot and combined definition hash are required; current repository equality is required only with --require-current-sources.",
+    "sceneGeometryObjects": 6066,
+    "exportedObjects": 6065,
+    "evaluatedVertices": 81682,
+    "rawTriangles": 138104,
+    "validTriangles": 138104,
+    "discardedDegenerateTriangles": 0,
+    "opaqueTriangles": 128168,
+    "transparentTriangles": 9936,
+    "stageObjects": 1,
+    "actualVertexBounds": {
+      "min": [
+        -95.0,
+        -109.0,
+        -1.1776692867279053
+      ],
+      "max": [
+        95.0,
+        40.0,
+        44.99629211425781
+      ]
+    },
+    "degenerateObjectCount": 0,
+    "degenerateExamples": [],
+    "problemObjects": [],
+    "zeroAreaPolicy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure.",
+    "features": {
+      "clear_span_floor": 7,
+      "external_primary_column": 28,
+      "external_tie": 28,
+      "gerberette": 168,
+      "long_span_truss": 1176,
+      "facade_cross_bracing": 156,
+      "framed_glazing": 4020,
+      "escalator_tube": 6,
+      "escalator_hoop": 72,
+      "stair_tread": 240,
+      "escalator_guard": 12,
+      "escalator_landing": 6,
+      "escalator_landing_glazing": 6,
+      "external_services": 19,
+      "ventilation_intake": 7,
+      "public_piazza": 1,
+      "paving_joint": 23,
+      "gallery_partition": 15,
+      "interior_furniture": 75
+    },
+    "bounds": {
+      "min": [
+        -95.0,
+        -109.0,
+        -1.1776692867279053
+      ],
+      "max": [
+        95.0,
+        40.0,
+        44.99629211425781
+      ],
+      "size": [
+        190.0,
+        149.0,
+        46.17396140098572
+      ]
+    },
+    "renderViews": [
+      "exterior",
+      "opposite"
+    ]
+  },
+  "engineeringApproved": false,
+  "asBuilt": false
+}

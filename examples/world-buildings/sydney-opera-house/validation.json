@@ -1,0 +1,548 @@
+{
+  "format": "tensorarchitect-world-validation",
+  "schemaVersion": 1,
+  "caseId": "sydney-opera-house",
+  "status": "passed",
+  "checks": [
+    {
+      "id": "manifest_identity",
+      "passed": true,
+      "details": {
+        "format": "tensorarchitect-world-building",
+        "schemaVersion": 1,
+        "caseId": "sydney-opera-house"
+      }
+    },
+    {
+      "id": "saved_blend_sha256",
+      "passed": true,
+      "details": {
+        "actualSHA256": "d61f78c28953b166ffed74bfb2657369f3487083e29fd7fb82f6928ba67627e6",
+        "expectedSHA256": "d61f78c28953b166ffed74bfb2657369f3487083e29fd7fb82f6928ba67627e6"
+      }
+    },
+    {
+      "id": "saved_scene_identity",
+      "passed": true,
+      "details": {
+        "caseId": "sydney-opera-house",
+        "definitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07"
+      }
+    },
+    {
+      "id": "research_scope_flags",
+      "passed": true,
+      "details": {
+        "sceneEngineeringApproved": false,
+        "manifestEngineeringApproved": false,
+        "asBuilt": false,
+        "scope": "Public-source architectural research reconstruction; not as-built BIM"
+      }
+    },
+    {
+      "id": "metre_units",
+      "passed": true,
+      "details": {
+        "system": "METRIC",
+        "lengthUnit": "METERS",
+        "scaleLength": 1.0
+      }
+    },
+    {
+      "id": "embedded_source_snapshots",
+      "passed": true,
+      "details": {
+        "sources": [
+          {
+            "file": "scripts/blender/world_common.py",
+            "expectedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+            "embeddedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f"
+          },
+          {
+            "file": "scripts/blender/build_world_cases.py",
+            "expectedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+            "embeddedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026"
+          },
+          {
+            "file": "scripts/blender/world_cases_a.py",
+            "expectedSHA256": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f",
+            "embeddedSHA256": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f"
+          },
+          {
+            "file": "docs/world-case-sources-a.json",
+            "expectedSHA256": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae",
+            "embeddedSHA256": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "id": "embedded_definition_sha256",
+      "passed": true,
+      "details": {
+        "calculated": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+        "expected": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07"
+      }
+    },
+    {
+      "id": "embedded_scope_and_sources",
+      "passed": true,
+      "details": {
+        "readmePresent": true,
+        "caseSourceRecordPresent": true
+      }
+    },
+    {
+      "id": "current_repository_sources",
+      "passed": true,
+      "details": {
+        "differences": []
+      }
+    },
+    {
+      "id": "saved_model_record",
+      "passed": true,
+      "details": {
+        "matchesManifest": true
+      }
+    },
+    {
+      "id": "two_saved_cameras",
+      "passed": true,
+      "details": {
+        "cameras": {
+          "exterior": {
+            "present": true,
+            "valid": true,
+            "location": [
+              453.3744201660156,
+              -308.72637939453125,
+              173.1248321533203
+            ]
+          },
+          "opposite": {
+            "present": true,
+            "valid": true,
+            "location": [
+              -419.7911071777344,
+              285.8577575683594,
+              479.5723571777344
+            ]
+          }
+        },
+        "activeCamera": "CAM / exterior"
+      }
+    },
+    {
+      "id": "saved_cycles_settings",
+      "passed": true,
+      "details": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 64,
+        "denoising": false,
+        "adaptiveThreshold": 0.02500000037252903
+      }
+    },
+    {
+      "id": "saved_object_and_feature_inventory",
+      "passed": true,
+      "details": {
+        "sceneObjects": 2867,
+        "meshObjects": 2023,
+        "featureCounts": {
+          "harbour_setting": 1,
+          "public_podium": 1,
+          "monumental_steps": 36,
+          "paving_joint": 19,
+          "spherical_roof_shell": 20,
+          "shell_rib": 300,
+          "shell_tile_joint": 500,
+          "foyer_glazing_frame": 480,
+          "foyer_glazing": 40,
+          "shell_edge": 40,
+          "auditorium_floor": 2,
+          "auditorium_stage": 2,
+          "auditorium_tier": 32,
+          "auditorium_seat": 896,
+          "guardrail": 108,
+          "framed_glazing": 385
+        },
+        "incorrectMetadataObjects": []
+      }
+    },
+    {
+      "id": "saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "measured": {
+          "min": [
+            -110.0,
+            -136.0,
+            -1.100000023841858
+          ],
+          "max": [
+            110.0,
+            144.0,
+            56.45128631591797
+          ],
+          "size": [
+            220.0,
+            280.0,
+            57.55128633975983
+          ]
+        },
+        "expected": {
+          "min": [
+            -110.0,
+            -136.0,
+            -1.100000023841858
+          ],
+          "max": [
+            110.0,
+            144.0,
+            56.45128631591797
+          ],
+          "size": [
+            220.0,
+            280.0,
+            57.55128633975983
+          ]
+        }
+      }
+    },
+    {
+      "id": "evaluated_geometry",
+      "passed": true,
+      "details": {
+        "problems": [],
+        "inspectedGeometryObjects": 2863,
+        "partialDegenerateTriangles": 1120,
+        "policy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure."
+      }
+    },
+    {
+      "id": "web_mesh_file_sha256",
+      "passed": true,
+      "details": {
+        "filename": "model.mesh.gz",
+        "expectedSHA256": "d7c73d10c539348bb4fc0fa740145a40222d2e0a00c1454a86ac10c9cf870550"
+      }
+    },
+    {
+      "id": "web_mesh_format",
+      "passed": true,
+      "details": {
+        "header": {
+          "format": "tensorarchitect-world-mesh",
+          "schemaVersion": 1,
+          "caseId": "sydney-opera-house",
+          "strideFloats": 10,
+          "vertices": 1054476,
+          "opaqueVertices": 1045944,
+          "triangles": 351492,
+          "bounds": {
+            "min": [
+              -110.0,
+              -136.0,
+              -1.100000023841858
+            ],
+            "max": [
+              110.0,
+              144.0,
+              56.45128631591797
+            ],
+            "size": [
+              220.0,
+              280.0,
+              57.55128633975983
+            ]
+          },
+          "objects": 2862,
+          "geometry": "evaluated-blender-scene-triangles",
+          "simplified": false,
+          "engineeringApproved": false
+        },
+        "uncompressedBytes": 42179460
+      }
+    },
+    {
+      "id": "web_mesh_finite_payload",
+      "passed": true,
+      "details": {
+        "actualVertices": 1054476,
+        "declaredVertices": 1054476
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_counts",
+      "passed": true,
+      "details": {
+        "savedScene": {
+          "objects": 2862,
+          "triangles": 351492,
+          "vertices": 1054476,
+          "opaqueVertices": 1045944
+        },
+        "header": {
+          "objects": 2862,
+          "triangles": 351492,
+          "vertices": 1054476,
+          "opaqueVertices": 1045944
+        }
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "payloadMin": [
+          -110.0,
+          -136.0,
+          -1.100000023841858
+        ],
+        "payloadMax": [
+          110.0,
+          144.0,
+          56.45128631591797
+        ],
+        "savedSceneVertexBounds": {
+          "min": [
+            -110.0,
+            -136.0,
+            -1.100000023841858
+          ],
+          "max": [
+            110.0,
+            144.0,
+            56.45128631591797
+          ]
+        },
+        "note": "Header bounds use transformed object boxes; payload bounds use actual evaluated vertices."
+      }
+    },
+    {
+      "id": "web_mesh_triangle_content",
+      "passed": true,
+      "details": {
+        "opaqueTrianglesCompared": 348648,
+        "transparentTrianglesCompared": 2844,
+        "comparison": "Order-independent two-lane 64-bit triangle signatures, including positions, flat normals and RGBA",
+        "positionToleranceM": 0.0001
+      }
+    },
+    {
+      "id": "case_feature_geometry",
+      "passed": true,
+      "details": {
+        "requiredFeatures": [
+          "spherical_roof_shell",
+          "monumental_steps",
+          "auditorium_floor"
+        ],
+        "evaluatedCounts": {
+          "spherical_roof_shell": 20,
+          "monumental_steps": 36,
+          "auditorium_floor": 2
+        }
+      }
+    },
+    {
+      "id": "render_files_and_dimensions",
+      "passed": true,
+      "details": {
+        "views": [
+          "exterior",
+          "opposite"
+        ],
+        "errors": [],
+        "requireTwoViews": true
+      }
+    },
+    {
+      "id": "original_blend_unmodified",
+      "passed": true,
+      "details": {
+        "beforeSHA256": "d61f78c28953b166ffed74bfb2657369f3487083e29fd7fb82f6928ba67627e6",
+        "afterSHA256": "d61f78c28953b166ffed74bfb2657369f3487083e29fd7fb82f6928ba67627e6",
+        "operation": "Read-only open/evaluate; no save operation is performed"
+      }
+    }
+  ],
+  "blendSHA256": "d61f78c28953b166ffed74bfb2657369f3487083e29fd7fb82f6928ba67627e6",
+  "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+  "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+  "checkedAt": "2026-12-06T09:43:35.941853+00:00",
+  "metrics": {
+    "currentSourceDrift": [],
+    "sourceSnapshotPolicy": "Embedded exact source snapshot and combined definition hash are required; current repository equality is required only with --require-current-sources.",
+    "sceneGeometryObjects": 2863,
+    "exportedObjects": 2862,
+    "evaluatedVertices": 186910,
+    "rawTriangles": 352612,
+    "validTriangles": 351492,
+    "discardedDegenerateTriangles": 1120,
+    "opaqueTriangles": 348648,
+    "transparentTriangles": 2844,
+    "stageObjects": 1,
+    "actualVertexBounds": {
+      "min": [
+        -110.0,
+        -136.0,
+        -1.100000023841858
+      ],
+      "max": [
+        110.0,
+        144.0,
+        56.45128631591797
+      ]
+    },
+    "degenerateObjectCount": 20,
+    "degenerateExamples": [
+      {
+        "object": "Concert shell 1 left shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Concert shell 1 right shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Concert shell 2 left shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Concert shell 2 right shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Concert shell 3 left shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Concert shell 3 right shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Concert shell 4 left shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Concert shell 4 right shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Opera shell 1 left shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Opera shell 1 right shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Opera shell 2 left shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Opera shell 2 right shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Opera shell 3 left shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Opera shell 3 right shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Opera shell 4 left shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Opera shell 4 right shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Bennelong restaurant south left shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Bennelong restaurant south right shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Bennelong restaurant north left shell",
+        "triangles": 56,
+        "total": 2840
+      },
+      {
+        "object": "Bennelong restaurant north right shell",
+        "triangles": 56,
+        "total": 2840
+      }
+    ],
+    "problemObjects": [],
+    "zeroAreaPolicy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure.",
+    "features": {
+      "harbour_setting": 1,
+      "public_podium": 1,
+      "monumental_steps": 36,
+      "paving_joint": 19,
+      "spherical_roof_shell": 20,
+      "shell_rib": 300,
+      "shell_tile_joint": 500,
+      "foyer_glazing_frame": 480,
+      "foyer_glazing": 40,
+      "shell_edge": 40,
+      "auditorium_floor": 2,
+      "auditorium_stage": 2,
+      "auditorium_tier": 32,
+      "auditorium_seat": 896,
+      "guardrail": 108,
+      "framed_glazing": 385
+    },
+    "bounds": {
+      "min": [
+        -110.0,
+        -136.0,
+        -1.100000023841858
+      ],
+      "max": [
+        110.0,
+        144.0,
+        56.45128631591797
+      ],
+      "size": [
+        220.0,
+        280.0,
+        57.55128633975983
+      ]
+    },
+    "renderViews": [
+      "exterior",
+      "opposite"
+    ]
+  },
+  "engineeringApproved": false,
+  "asBuilt": false
+}

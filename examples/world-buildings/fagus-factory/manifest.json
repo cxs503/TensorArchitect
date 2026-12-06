@@ -1,0 +1,179 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "fagus-factory",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "三层主楼的连续玻璃幕墙",
+      "无厚重支柱的玻璃转角",
+      "后退承重柱及黄赭砖墩",
+      "独立窗框细分",
+      "五层仓库、生产附房和烟囱"
+    ],
+    "dimensions": {
+      "mainLevels": 3,
+      "mainEnvelopeEstimateM": [
+        63,
+        17,
+        12.9
+      ]
+    },
+    "camera": {
+      "location": [
+        116,
+        -119,
+        70
+      ],
+      "target": [
+        0,
+        17,
+        8
+      ]
+    },
+    "notes": [
+      "选取主楼及相邻生产体量；总平面、幕墙分格与尺寸为公开形态研究估计，不代表整个遗产地实测。"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -52.5,
+      -42.0,
+      -0.4000000059604645
+    ],
+    "max": [
+      52.5,
+      68.0,
+      30.0
+    ],
+    "size": [
+      105.0,
+      110.0,
+      30.400000005960464
+    ]
+  },
+  "objects": 599,
+  "meshObjects": 595,
+  "materials": 20,
+  "collections": 6,
+  "features": {
+    "main_floor_plate": 4,
+    "recessed_structure": 30,
+    "ochre_brick_pier": 14,
+    "corner_curtain_glazing": 1,
+    "window_grid": 1,
+    "brick_parapet": 1,
+    "flat_roof": 1,
+    "entrance_pier": 2,
+    "entrance_canopy": 1,
+    "framed_glazing": 385,
+    "clock": 1,
+    "clock_hand": 2,
+    "industrial_annex_wall": 6,
+    "storehouse_masonry": 90,
+    "industrial_annex_roof": 3,
+    "storage_floor": 4,
+    "industrial_annex_plinth": 4,
+    "industrial_annex_lintel": 4,
+    "industrial_annex_pier": 34,
+    "industrial_chimney": 1,
+    "chimney_collar": 3,
+    "industrial_workbench": 1,
+    "site": 1
+  },
+  "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_b.py": "3d6179d67ce6ad3d4feadb09d0140b0ecb5b2d6c609c48f94b62f341bd5d79c0",
+    "docs/world-case-sources-b.json": "da8435478fd10753731a9e1faafd07a578856b9a97df417091d84b9c078c9017"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 80115,
+    "sha256": "78a12077c1360c79600cb5b02e55b600e64e32991ac2a02539ba014e00b185f6",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "fagus-factory",
+    "strideFloats": 10,
+    "vertices": 30672,
+    "opaqueVertices": 24984,
+    "triangles": 10224,
+    "bounds": {
+      "min": [
+        -52.5,
+        -42.0,
+        -0.4000000059604645
+      ],
+      "max": [
+        52.5,
+        68.0,
+        30.0
+      ],
+      "size": [
+        105.0,
+        110.0,
+        30.400000005960464
+      ]
+    },
+    "objects": 594,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 1227272
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 52.89,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1161459,
+        "sha256": "219680c4798096a6565c659a6ef2fc65c0bdd18abee3ab5489a1fe3c45807865"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 54745,
+        "sha256": "0368c43bdf676f70ab4896f396e3ce2fcd9b15901bca36f629b62e63ec776f84"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 48.438,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1185837,
+        "sha256": "2eba087e9586307c0291c0d89e505d641e02c74c05e4683fb9dfb514ce7378d1"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 57834,
+        "sha256": "e72fbd83c363edcad790633095dbad0b6b04ef08524cf0b063cc0bc8e8c75ba6"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "fagus-factory.blend",
+    "bytes": 251502,
+    "sha256": "dbf058a25c116eaadbacb179a231981a3bf1ff1432e82b572edbc91c342a31b6"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 101.971
+}

@@ -1,0 +1,167 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "kew-palm-house",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "抬高中央玻璃大厅",
+      "低矮两翼和弧形端部",
+      "独立白色铁肋与玻璃分格",
+      "9米高廊道",
+      "两处真实螺旋楼梯",
+      "温室植物与前池"
+    ],
+    "dimensions": {
+      "publishedNominalLengthM": 108,
+      "publishedMaximumWidthM": 30,
+      "modelRoofHeightM": 19,
+      "upperWalkwayM": 9
+    },
+    "camera": {
+      "location": [
+        115,
+        -135,
+        65
+      ],
+      "target": [
+        0,
+        -4,
+        7
+      ]
+    },
+    "notes": [
+      "Kew现行网页称屋顶19米，UNESCO提名资料约20米；模型采用19米。",
+      "铁肋间距、玻璃分格及植物种类布置为估算，没有复刻所有现状构件或植物。"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -55.0,
+      -56.0,
+      -0.5
+    ],
+    "max": [
+      55.0,
+      16.0,
+      19.064952850341797
+    ],
+    "size": [
+      110.0,
+      72.0,
+      19.564952850341797
+    ]
+  },
+  "objects": 884,
+  "meshObjects": 803,
+  "materials": 19,
+  "collections": 5,
+  "features": {
+    "foundation": 1,
+    "glasshouse_glazing": 9,
+    "iron_ribs": 173,
+    "glazing_bars": 135,
+    "base_wall": 6,
+    "central_nave_gable": 60,
+    "rounded_glass_apse": 50,
+    "upper_walkway": 74,
+    "spiral_stair": 104,
+    "landscape": 266,
+    "interior_path": 1
+  },
+  "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_c.py": "e7d54f2b4b7ff27b79c31e8be338c2193ef7b2a5613111b64f0c363a73d91086",
+    "docs/world-case-sources-c.json": "a570219d358492d14196ad250d2bd6908930c231f57f4fb751fd469a830435eb"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 738151,
+    "sha256": "f035a778d765db6aa04129b26c7a9dd7536f2f58490a9f0a5c70f2365f89b5f0",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "kew-palm-house",
+    "strideFloats": 10,
+    "vertices": 150528,
+    "opaqueVertices": 125952,
+    "triangles": 50176,
+    "bounds": {
+      "min": [
+        -55.0,
+        -56.0,
+        -0.5
+      ],
+      "max": [
+        55.0,
+        16.0,
+        19.064952850341797
+      ],
+      "size": [
+        110.0,
+        72.0,
+        19.564952850341797
+      ]
+    },
+    "objects": 879,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 6021516
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 50.139,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1227309,
+        "sha256": "1537fa98033cc4bc0c0415ccc82ce65a5bdba6989c4c31fc872f276f0fce8589"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 73782,
+        "sha256": "d30122e438e1f2ffc5e5f4b836b4ef2d55cec71128315012d4dac1dcfafce18d"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 63.325,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1248482,
+        "sha256": "f9c8960d776e9ae938a37451ca5fc881fd746c643372c55fd8617c280743d4a3"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 74598,
+        "sha256": "2396bf955d689acfb03f1c22c5e696aa64bb2561ebcb4feea65f73e0bc2c9022"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "kew-palm-house.blend",
+    "bytes": 350257,
+    "sha256": "c122134940bb000e3cde1b5cf3329567ed6db2a20a3ffbf3231bfa275d98defc"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 114.378
+}

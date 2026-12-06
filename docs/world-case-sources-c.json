@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-06",
+  "scope": "Eight individually authored, source-informed architectural research reconstructions. Source statements, published dimensional anchors, modelling estimates and omissions are distinguished. No third-party drawings, meshes, photos or textures are redistributed.",
+  "engineeringApproved": false,
+  "cases": {
+    "paimio-sanatorium": {
+      "representation": "1933 main-building research reconstruction; not an as-built survey of subsequent alterations",
+      "sources": [
+        {
+          "title": "Alvar Aalto Foundation — Paimio Sanatorium",
+          "url": "https://www.alvaraalto.fi/en/architecture/paimio-sanatorium/",
+          "evidence": "The foundation describes the 1933 completion, distinct use-specific wings, original colour scheme, sun terraces, and later alterations. Its gallery provides the building plan, site plan, patient-wing plan and historical terrace photographs."
+        },
+        {
+          "title": "Paimio Sanatorium — Architectural Path 6",
+          "url": "https://paimiosanatorium.com/experiences/architectural-path-6/",
+          "evidence": "The operator identifies the seven-storey sun-deck wing, its single column row and massive rear wall."
+        },
+        {
+          "title": "Paimio Sanatorium conservation resource — Floor plan",
+          "url": "https://www.paimiosanatorium.fi/parantolan-arkkitehtuuri/toimintojen-erottaminen/pohjapiirros/",
+          "evidence": "The architectural account describes the non-rectilinear but controlled coordinate system, southern sun balconies and communal halls, and curved canopy of the top-floor terrace."
+        }
+      ],
+      "publishedDimensions": {
+        "sunBalconyLevels": 7
+      },
+      "estimatedDimensions": {
+        "wardLengthM": 92,
+        "wardDepthM": 12,
+        "storeyHeightM": 3.45,
+        "communalWingAngleDegrees": 34
+      },
+      "modeledFeatures": [
+        "seven patient-wing levels with floor slabs",
+        "segmented exterior walls surrounding actual window openings",
+        "separate framed glazing",
+        "single-loaded corridor and estimated room partitions",
+        "seven open sun balconies and column row",
+        "rooftop sun terrace and curved canopy",
+        "angled communal wing",
+        "staircase, entrance canopy and heating chimney"
+      ],
+      "omissions": [
+        "No room-by-room measured reconstruction",
+        "Estimated window module, partitions, wing lengths and connection angle",
+        "Later enclosed balconies, surgical additions and staff housing are excluded",
+        "Furniture and services are not fully reconstructed"
+      ],
+      "accuracy": "Published architectural organization with estimated metric geometry; no dimensional survey accuracy is asserted."
+    },
+    "lotus-temple": {
+      "representation": "Ninefold shell-and-space research reconstruction",
+      "sources": [
+        {
+          "title": "Bahá’í World News Service — In the shadow of the lotus, peace and calm prevail",
+          "url": "https://news.bahai.org/story/611/in-shadow-lotus-peace-calm-prevail",
+          "evidence": "The operator describes the familiar 27 exterior petals, grouped into a nine-sided composition, and identifies Fariborz Sahba."
+        },
+        {
+          "title": "UNESCO Tentative List submission by India — Bahá’í House of Worship at New Delhi",
+          "url": "https://whc.unesco.org/en/tentativelists/5921/",
+          "evidence": "The state submission distinguishes three sets of nine exterior leaves from two sets of nine internal dome shells, giving 45 shells in total. It describes more than 34 m height, white marble cladding, nine entrances and nine pools. It is a tentative-list submission, not a World Heritage inscription."
+        }
+      ],
+      "publishedDimensions": {
+        "externalLeaves": 27,
+        "internalDomeShells": 18,
+        "entrances": 9,
+        "pools": 9,
+        "heightDescriptionM": ">34"
+      },
+      "estimatedDimensions": {
+        "innerLeafPeakM": 34.3,
+        "prayerHallRadiusM": 17.5,
+        "podiumRadiusM": 39.6,
+        "leafSurfaceDefinition": "Analytical double-curved reconstruction; original setting-out data unavailable"
+      },
+      "modeledFeatures": [
+        "27 separately editable exterior leaves",
+        "18 separately editable inner dome shells",
+        "open entrance spaces",
+        "prayer-hall floor, supporting piers and seating",
+        "nine curvilinear pools",
+        "radial steps and stepped podium"
+      ],
+      "omissions": [
+        "Shell curvatures, thicknesses and marble panel joints are not original construction geometry",
+        "Ancillary office, library and museum buildings are excluded",
+        "Pool outlines, bridges and seating positions are estimates",
+        "No shell stress, daylight or environmental performance calculation"
+      ],
+      "accuracy": "Documented counts and overall spatial principles; leaf geometry and most dimensions are estimates."
+    },
+    "beijing-national-stadium": {
+      "representation": "Stadium envelope, seating-bowl and interwoven-steel research reconstruction",
+      "sources": [
+        {
+          "title": "Herzog & de Meuron — 226 National Stadium",
+          "url": "https://www.herzogdemeuron.com/projects/226-national-stadium/",
+          "evidence": "The architect describes the undulating bowl, integrated facade/roof lattice, translucent roof infill and 24 regularly distributed trussed columns."
+        },
+        {
+          "title": "Beijing Municipal Government — 国家体育场",
+          "url": "https://www.beijing.gov.cn/renwen/rwzyd/qxdw/shaozhcqychy/gjtyc/202309/t20230921_3263702.html",
+          "evidence": "The government overview gives north–south length 333 m, east–west width 296 m, maximum height 69 m and three main seating tiers."
+        },
+        {
+          "title": "Arup — Chinese National Stadium",
+          "url": "https://www.arup.com/en-us/projects/chinese-national-stadium/",
+          "evidence": "The engineer explains that the bowl was designed before the wrapping facade and that the apparently random lattice follows complex geometric rules."
+        }
+      ],
+      "publishedDimensions": {
+        "northSouthLengthM": 333,
+        "eastWestWidthM": 296,
+        "maximumHeightM": 69,
+        "mainTrussColumns": 24,
+        "seatingTiers": 3
+      },
+      "estimatedDimensions": {
+        "facadeMemberSectionM": [
+          0.78,
+          1.05
+        ],
+        "roofOpeningRadiiM": [
+          86,
+          117
+        ],
+        "modelSeatingRows": 46,
+        "roofSecondaryArchRiseM": 3
+      },
+      "modeledFeatures": [
+        "elliptical plinth",
+        "three-tier open seating bowl",
+        "radial spectator aisles and concourses",
+        "football field and running track",
+        "24 compound truss-column groups",
+        "individually editable interwoven box members",
+        "open-centred roof and transparent infill"
+      ],
+      "omissions": [
+        "Lattice member endpoints and sizes are rule-based approximations, not the original engineered node schedule",
+        "Roof profile and local arch rise are estimated; the highest modeled main member outer edge approaches the69m published anchor.",
+        "Seating geometry does not reproduce the exact seat count",
+        "Suites, underground levels, original joints and all service rooms are excluded"
+      ],
+      "accuracy": "Published envelope anchors and main organizing counts; detailed steel geometry and circulation are research estimates."
+    },
+    "kew-palm-house": {
+      "representation": "Iron-and-glass greenhouse research reconstruction",
+      "sources": [
+        {
+          "title": "Royal Botanic Gardens, Kew — Palm House",
+          "url": "https://www.kew.org/kew-gardens/whats-in-the-gardens/palm-house",
+          "evidence": "Kew describes the 1844–1848 iron-and-glass building, its shipbuilding-derived form, 19 m roof, upper walkway and winding staircase."
+        },
+        {
+          "title": "UNESCO nomination dossier — Royal Botanic Gardens, Kew, Palm House section",
+          "url": "https://whc.unesco.org/uploads/nominations/1084.pdf",
+          "evidence": "The indexed nomination text records a 108 m length, maximum width 30 m and approximately 20 m height. Direct PDF retrieval was unavailable during this session; these anchors were read from the indexed primary-source excerpt."
+        },
+        {
+          "title": "Kew Living Collections Strategy 2019 — Palm House",
+          "url": "https://www.kew.org/sites/default/files/2019-07/Living%20Collections%20Strategy%202019.pdf",
+          "evidence": "The indexed Kew strategy describes the central atrium, attached wings and 9 m walkway reached by two spiral staircases."
+        }
+      ],
+      "publishedDimensions": {
+        "nominalLengthM": 108,
+        "maximumWidthM": 30,
+        "roofHeightCurrentKewPageM": 19,
+        "roofHeightNominationApproxM": 20,
+        "upperWalkwayM": 9
+      },
+      "estimatedDimensions": {
+        "centralNaveLengthM": 36,
+        "sideWingStraightLengthM": 28,
+        "roundedEndRadiusM": 8,
+        "glassAndIronModules": "Estimated from overall form"
+      },
+      "modeledFeatures": [
+        "tall central nave",
+        "two lower wings",
+        "rounded glazed ends",
+        "separate iron ribs and glazing bars",
+        "transparent wall and roof panels",
+        "9 m gallery walkway",
+        "two spiral staircases with individual treads",
+        "interior paths, illustrative palms and front pond"
+      ],
+      "omissions": [
+        "Not every original iron junction, glass pane or historic alteration is reconstructed",
+        "Plant species, location and quantity are illustrative",
+        "Pond dimensions and parterre layout are approximate",
+        "No botanical collection inventory or conservation survey"
+      ],
+      "accuracy": "Uses published envelope anchors; roof-height source discrepancy is retained rather than silently reconciled."
+    },
+    "markthal-rotterdam": {
+      "representation": "Inhabited arch and market-hall research reconstruction",
+      "sources": [
+        {
+          "title": "MVRDV — Markthal Rotterdam opens today",
+          "url": "https://www.mvrdv.com/news/248/markthal-rotterdam-opens-today",
+          "evidence": "The architect's indexed project text gives an approximately 120 m by 70 m footprint and 40 m arch, grey stone exterior, and transparent cable-net end facades. Direct page opening returned a minimal script shell; facts were read from the indexed official text."
+        },
+        {
+          "title": "MVRDV — Markthal project",
+          "url": "https://www.mvrdv.com/projects/115/markthal",
+          "evidence": "The architect describes 228 apartments, 96 market stalls/shop units, a vaulted interior mural and the transparent cable-net closure. The model does not reproduce the mural artwork."
+        }
+      ],
+      "publishedDimensions": {
+        "approximateLengthM": 120,
+        "approximateWidthM": 70,
+        "archHeightM": 40,
+        "marketStallsAndShopUnits": 96
+      },
+      "estimatedDimensions": {
+        "innerArchWidthM": 48,
+        "innerArchHeightM": 29,
+        "apartmentFloorModuleM": 3.55,
+        "modeledApartmentFloorPlateLevels": 10
+      },
+      "modeledFeatures": [
+        "horseshoe housing arch with a genuinely open market interior",
+        "outer glazed and opaque panel cells",
+        "apartment floor plates and estimated divisions",
+        "transparent arch-end walls and crossed cable grid",
+        "96 individually editable market-stall assemblies",
+        "original abstract coloured inner panels"
+      ],
+      "omissions": [
+        "No reproduction of Arno Coenen and Iris Roskam's Cornucopia artwork; original abstract colours substitute for it",
+        "Does not reconstruct all 228 apartment plans",
+        "Basement parking, structural details, exact facade module and original tenant fit-outs excluded"
+      ],
+      "accuracy": "Published overall size and market count; cross-section, dwelling partitions and facade subdivision are estimates."
+    },
+    "burj-khalifa": {
+      "representation": "Y-plan tower, spiral setbacks and facade research reconstruction",
+      "sources": [
+        {
+          "title": "SOM — Burj Khalifa",
+          "url": "https://www.som.com/projects/burj-khalifa/",
+          "evidence": "SOM gives architectural height 828 m and describes the Y-shaped plan, central buttressed core, upward-spiralling setbacks, glass cladding and sculpted pinnacle. The facts panel lists 160 stories while body text describes a 162-story tower; this model does not resolve that counting convention."
+        }
+      ],
+      "publishedDimensions": {
+        "architecturalHeightM": 828,
+        "planArms": 3,
+        "sourceStoryCountConventions": [
+          160,
+          162
+        ]
+      },
+      "estimatedDimensions": {
+        "modeledSetbackTiers": 25,
+        "tierHeightM": 26,
+        "modeledFloorPlates": 160,
+        "facadeOutline": "Analytical Y-plan formed by three rounded-ended wings; one wing retreats at each successive tier, with estimated blue-silver reflective glazing"
+      },
+      "modeledFeatures": [
+        "three-wing Y footprint",
+        "25 stepped glass tiers",
+        "160 separate floor plates",
+        "central core",
+        "horizontal bands and vertical facade fins",
+        "six pinnacle sections reaching exactly 828 m",
+        "stepped entrance podium and water feature"
+      ],
+      "omissions": [
+        "The model follows the 160-story count in the SOM fact panel; its 160 slab levels are estimated and do not resolve the 162-story convention appearing in the same page body.",
+        "Exact setback levels, curtain-wall modules and core walls are not reconstructed",
+        "Hotel, residential and office partitions are not modeled room by room",
+        "Complete podium, underground levels and surrounding downtown development excluded"
+      ],
+      "accuracy": "Overall height and tower organizing principles are sourced; the detailed silhouette is a documented-feature estimate, not a measured facade model."
+    },
+    "pantheon-rome": {
+      "representation": "Hollow rotunda, open oculus and portico research reconstruction",
+      "sources": [
+        {
+          "title": "Italian Ministry of Culture — Pantheon, historical account",
+          "url": "https://direzionemuseiroma.cultura.gov.it/pantheon/cenni-storici/",
+          "evidence": "The operator gives 43.30 m interior diameter and equal interior height, an approximately 9 m oculus, 16 Corinthian portico columns and a bronze doorway 7.53 m high by about 4.90 m wide. It describes seven chapels and eight aedicules."
+        },
+        {
+          "title": "Italian Ministry of Culture — Pantheon",
+          "url": "https://direzionemuseiroma.cultura.gov.it/en/pantheon/",
+          "evidence": "The operator describes the thick cylindrical rotunda supporting the concrete dome and confirms the 43.30 m dimension."
+        }
+      ],
+      "publishedDimensions": {
+        "interiorDiameterM": 43.3,
+        "interiorTheoreticalHeightM": 43.3,
+        "oculusApproximateDiameterM": 9,
+        "porticoColumns": 16,
+        "bronzeDoorHeightM": 7.53,
+        "bronzeDoorApproximateWidthM": 4.9
+      },
+      "estimatedDimensions": {
+        "outerDrumRadiusM": 27.9,
+        "porticoEnvelopeM": [
+          34.5,
+          25
+        ],
+        "cofferRecessM": 0.7,
+        "modeledCofferPattern": "5 rings × 28 panels"
+      },
+      "modeledFeatures": [
+        "genuinely hollow drum",
+        "open bronze entrance",
+        "double-surface dome with unfilled oculus",
+        "140 individually recessed coffer panels",
+        "stepped outer dome rings",
+        "16-column portico",
+        "estimated Corinthian capitals",
+        "triangular pediment",
+        "interior aedicule articulation and marble floor"
+      ],
+      "omissions": [
+        "Seven original chapels are not fully excavated into the drum geometry",
+        "Later altars, sculpture, inscriptions and precise historic material patterns excluded",
+        "Coffer depth, dome external thickness profile, capitals and entablature are estimates",
+        "No structural analysis or archaeological accuracy claim"
+      ],
+      "accuracy": "Major interior dimensions, door dimensions and portico column count are sourced; ornamental and sectional detail is approximate."
+    },
+    "new-gourna": {
+      "representation": "Public-building ensemble study: mosque, khan and theatre only; not an entire-village reconstruction",
+      "sources": [
+        {
+          "title": "UNESCO World Heritage Centre — Safeguarding project of Hassan Fathy’s New Gourna Village",
+          "url": "https://whc.unesco.org/en/activities/637/",
+          "evidence": "UNESCO records Hassan Fathy's 1946–1952 project, local earthen construction and climatic ideas, and the safeguarding needs of the surviving public buildings."
+        },
+        {
+          "title": "UNESCO — Safeguarding Hassan Fathy's architectural legacy in New Gourna",
+          "url": "https://www.unesco.org/en/articles/safeguarding-hassan-fathys-architectural-legacy-new-gourna",
+          "evidence": "UNESCO identifies the Khan, Mosque and Theatre as the three public-building sites in the restoration project."
+        },
+        {
+          "title": "TU Delft DASH — New Gourna Village research plan",
+          "url": "https://platform-affordable-dwelling.bk.tudelft.nl/files/DASH_Global_Housing_Affordable_Dwellings_for_Growing_Cities_New_Gourna_Village.pdf",
+          "evidence": "The indexed university research drawing names the mosque, theatre and khan within Fathy's urban plan. Direct PDF retrieval was unavailable. No exact distances or building footprints were extracted from it."
+        }
+      ],
+      "publishedDimensions": {},
+      "estimatedDimensions": {
+        "mosqueEnvelopeM": [
+          30,
+          28
+        ],
+        "khanEnvelopeM": [
+          34,
+          31
+        ],
+        "theatreSeatingRows": 9,
+        "sitePlacement": "Estimated display arrangement, not the surveyed village plan"
+      },
+      "modeledFeatures": [
+        "mosque courtyard with open arcades",
+        "domed prayer hall",
+        "square-to-octagonal minaret",
+        "khan open courtyard and barrel-vaulted perimeter rooms",
+        "real room door gaps",
+        "open-air theatre seating and vaulted side ranges",
+        "earthen wall appearance"
+      ],
+      "omissions": [
+        "The remaining village, houses, market complex and all later alterations are excluded",
+        "Dimensions, relative placement, vault profiles and room counts are estimated",
+        "No surveyed master-plan coordinates or archival construction measurements were available",
+        "This three-building interpretive ensemble must not be labelled a complete New Gourna reconstruction"
+      ],
+      "accuracy": "Documented building identities and vernacular architectural features; geometric research approximation with explicit scope restriction."
+    }
+  }
+}

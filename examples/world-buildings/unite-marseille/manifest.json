@@ -1,0 +1,176 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "unite-marseille",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "Ground pilotis and transfer structure",
+      "Recessed coloured loggia grid",
+      "Independent floor plates",
+      "Interior streets and representative apartment furnishings",
+      "Two-level commercial ribbon",
+      "Roof gym, ventilation stacks, kindergarten, pool and theatre"
+    ],
+    "dimensions": {
+      "lengthM": 135,
+      "widthM": 24,
+      "heightM": 56,
+      "status": "official-overall-dimensions-local-geometry-estimated"
+    },
+    "camera": {
+      "location": [
+        177,
+        -142,
+        100
+      ],
+      "target": [
+        0,
+        0,
+        27
+      ]
+    },
+    "notes": [
+      "The official foundation publishes 135 × 24 × 56 m; balcony bays, roof furniture and sample apartment layouts are reconstructed estimates.",
+      "This does not reproduce all 23 original apartment types or every duplex connection."
+    ]
+  },
+  "bounds": {
+    "min": [
+      -67.67500305175781,
+      -13.024999618530273,
+      0.0
+    ],
+    "max": [
+      67.67500305175781,
+      13.024999618530273,
+      56.0
+    ],
+    "size": [
+      135.35000610351562,
+      26.049999237060547,
+      56.0
+    ]
+  },
+  "objects": 4446,
+  "meshObjects": 4442,
+  "materials": 19,
+  "collections": 6,
+  "features": {
+    "pilotis": 24,
+    "transfer_structure": 1,
+    "entrance_lobby": 1,
+    "floor_slab": 18,
+    "loggia_fin": 76,
+    "loggia_colour": 1258,
+    "recessed_glazing": 1258,
+    "loggia_balustrade": 1258,
+    "window_frame": 340,
+    "commercial_street_glazing": 4,
+    "end_wall": 2,
+    "framed_glazing": 50,
+    "interior_street": 12,
+    "interior_furniture": 126,
+    "roof_parapet": 4,
+    "roof_ventilation_stack": 2,
+    "roof_gymnasium": 1,
+    "roof_kindergarten": 1,
+    "roof_pool": 1,
+    "roof_theatre": 4
+  },
+  "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_a.py": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f",
+    "docs/world-case-sources-a.json": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 423558,
+    "sha256": "9a5a642bb7c57b96bb78352476d898cac9572195d87c73c93ea679275fd5929c",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "unite-marseille",
+    "strideFloats": 10,
+    "vertices": 160752,
+    "opaqueVertices": 114924,
+    "triangles": 53584,
+    "bounds": {
+      "min": [
+        -67.67500305175781,
+        -13.024999618530273,
+        0.0
+      ],
+      "max": [
+        67.67500305175781,
+        13.024999618530273,
+        56.0
+      ],
+      "size": [
+        135.35000610351562,
+        26.049999237060547,
+        56.0
+      ]
+    },
+    "objects": 4441,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 6430528
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 53.013,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1423168,
+        "sha256": "dfc8602a9cb0e46aac532d324f557f845db1898a5d8ae2ffbe53714676ae501d"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 137209,
+        "sha256": "790700c54623748e5499558713ddaac6ecba5da3e703f04eaf4f5409f0953aa4"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 58.835,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1333282,
+        "sha256": "6cf877ded244a27d22c8730eb303948ef197f5214571bee6d8969ffb177f88dd"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 111429,
+        "sha256": "6a3ff54beef5445e96e6828fe2528444554dc4693686fedf633ab57a530cb140"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "unite-marseille.blend",
+    "bytes": 617081,
+    "sha256": "e25e5cacd383aa8fbfe19267e3037065c2056792e17a9598d9b6b1adf00234e2"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 115.777
+}

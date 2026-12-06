@@ -1,0 +1,176 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "sydney-opera-house",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "Two main paired shell sequences and smaller restaurant shells",
+      "Analytic common-sphere roof surfaces with thickness",
+      "Radiating precast rib and panel seam geometry",
+      "Folded foyer glazing and mullions",
+      "Monumental podium steps",
+      "Selected auditorium floors, stages and raked seating"
+    ],
+    "dimensions": {
+      "podiumApproxM": [
+        123,
+        184,
+        6
+      ],
+      "sphereRadiusModelM": 75,
+      "status": "common-sphere-radius-documented-boundaries-and-local-size-estimated"
+    },
+    "camera": {
+      "location": [
+        210,
+        -143,
+        92
+      ],
+      "target": [
+        0,
+        0,
+        22
+      ]
+    },
+    "notes": [
+      "The official 2017 Conservation Management Plan, pages 26–27, documents the spherical fan construction and 246 ft common radius (approximately 75 m).",
+      "Shell boundary angles, shell spacing, podium outline and seating are reconstructive approximations informed by the official east elevation; no original Yellow Book coordinates were imported.",
+      "The model includes selected auditorium geometry, not all back-of-house rooms or acoustic construction."
+    ]
+  },
+  "bounds": {
+    "min": [
+      -110.0,
+      -136.0,
+      -1.100000023841858
+    ],
+    "max": [
+      110.0,
+      144.0,
+      56.45128631591797
+    ],
+    "size": [
+      220.0,
+      280.0,
+      57.55128633975983
+    ]
+  },
+  "objects": 2867,
+  "meshObjects": 2023,
+  "materials": 20,
+  "collections": 6,
+  "features": {
+    "harbour_setting": 1,
+    "public_podium": 1,
+    "monumental_steps": 36,
+    "paving_joint": 19,
+    "spherical_roof_shell": 20,
+    "shell_rib": 300,
+    "shell_tile_joint": 500,
+    "foyer_glazing_frame": 480,
+    "foyer_glazing": 40,
+    "shell_edge": 40,
+    "auditorium_floor": 2,
+    "auditorium_stage": 2,
+    "auditorium_tier": 32,
+    "auditorium_seat": 896,
+    "guardrail": 108,
+    "framed_glazing": 385
+  },
+  "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_a.py": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f",
+    "docs/world-case-sources-a.json": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 7744717,
+    "sha256": "d7c73d10c539348bb4fc0fa740145a40222d2e0a00c1454a86ac10c9cf870550",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "sydney-opera-house",
+    "strideFloats": 10,
+    "vertices": 1054476,
+    "opaqueVertices": 1045944,
+    "triangles": 351492,
+    "bounds": {
+      "min": [
+        -110.0,
+        -136.0,
+        -1.100000023841858
+      ],
+      "max": [
+        110.0,
+        144.0,
+        56.45128631591797
+      ],
+      "size": [
+        220.0,
+        280.0,
+        57.55128633975983
+      ]
+    },
+    "objects": 2862,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 42179460
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 93.788,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1166099,
+        "sha256": "b2f772a6e4a17ac30bf11678dd9c0526aefb6a15a24b3f7d7b00274c6e34c075"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 60064,
+        "sha256": "17e295efa85159aa4f5b2b1e13e6a15dfd072ae10fefc324810e9c5c01955985"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 64.854,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1146514,
+        "sha256": "5688ca11c0b2f079c5616ba73d893344d8572ec5fd44b17dc680520c93f28c0b"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 52639,
+        "sha256": "4cc6fb9eb0c845c0db4aaeea845c7396694520ec8d87e687f6713321efdb981d"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "sydney-opera-house.blend",
+    "bytes": 1066262,
+    "sha256": "d61f78c28953b166ffed74bfb2657369f3487083e29fd7fb82f6928ba67627e6"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 171.09
+}

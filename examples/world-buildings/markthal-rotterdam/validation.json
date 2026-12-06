@@ -1,0 +1,445 @@
+{
+  "format": "tensorarchitect-world-validation",
+  "schemaVersion": 1,
+  "caseId": "markthal-rotterdam",
+  "status": "passed",
+  "checks": [
+    {
+      "id": "manifest_identity",
+      "passed": true,
+      "details": {
+        "format": "tensorarchitect-world-building",
+        "schemaVersion": 1,
+        "caseId": "markthal-rotterdam"
+      }
+    },
+    {
+      "id": "saved_blend_sha256",
+      "passed": true,
+      "details": {
+        "actualSHA256": "a2a07921cfbb9a204b95bc7a862de7a00dcde50ea2c52c36ad307aa16116bac0",
+        "expectedSHA256": "a2a07921cfbb9a204b95bc7a862de7a00dcde50ea2c52c36ad307aa16116bac0"
+      }
+    },
+    {
+      "id": "saved_scene_identity",
+      "passed": true,
+      "details": {
+        "caseId": "markthal-rotterdam",
+        "definitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307"
+      }
+    },
+    {
+      "id": "research_scope_flags",
+      "passed": true,
+      "details": {
+        "sceneEngineeringApproved": false,
+        "manifestEngineeringApproved": false,
+        "asBuilt": false,
+        "scope": "Public-source architectural research reconstruction; not as-built BIM"
+      }
+    },
+    {
+      "id": "metre_units",
+      "passed": true,
+      "details": {
+        "system": "METRIC",
+        "lengthUnit": "METERS",
+        "scaleLength": 1.0
+      }
+    },
+    {
+      "id": "embedded_source_snapshots",
+      "passed": true,
+      "details": {
+        "sources": [
+          {
+            "file": "scripts/blender/world_common.py",
+            "expectedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+            "embeddedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f"
+          },
+          {
+            "file": "scripts/blender/build_world_cases.py",
+            "expectedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+            "embeddedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026"
+          },
+          {
+            "file": "scripts/blender/world_cases_c.py",
+            "expectedSHA256": "e7d54f2b4b7ff27b79c31e8be338c2193ef7b2a5613111b64f0c363a73d91086",
+            "embeddedSHA256": "e7d54f2b4b7ff27b79c31e8be338c2193ef7b2a5613111b64f0c363a73d91086"
+          },
+          {
+            "file": "docs/world-case-sources-c.json",
+            "expectedSHA256": "a570219d358492d14196ad250d2bd6908930c231f57f4fb751fd469a830435eb",
+            "embeddedSHA256": "a570219d358492d14196ad250d2bd6908930c231f57f4fb751fd469a830435eb"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "id": "embedded_definition_sha256",
+      "passed": true,
+      "details": {
+        "calculated": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+        "expected": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307"
+      }
+    },
+    {
+      "id": "embedded_scope_and_sources",
+      "passed": true,
+      "details": {
+        "readmePresent": true,
+        "caseSourceRecordPresent": true
+      }
+    },
+    {
+      "id": "current_repository_sources",
+      "passed": true,
+      "details": {
+        "differences": []
+      }
+    },
+    {
+      "id": "saved_model_record",
+      "passed": true,
+      "details": {
+        "matchesManifest": true
+      }
+    },
+    {
+      "id": "two_saved_cameras",
+      "passed": true,
+      "details": {
+        "cameras": {
+          "exterior": {
+            "present": true,
+            "valid": true,
+            "location": [
+              120.0,
+              -180.0,
+              96.0
+            ]
+          },
+          "opposite": {
+            "present": true,
+            "valid": true,
+            "location": [
+              -129.60000610351562,
+              194.40000915527344,
+              115.07156372070312
+            ]
+          }
+        },
+        "activeCamera": "CAM / exterior"
+      }
+    },
+    {
+      "id": "saved_cycles_settings",
+      "passed": true,
+      "details": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 64,
+        "denoising": false,
+        "adaptiveThreshold": 0.02500000037252903
+      }
+    },
+    {
+      "id": "saved_object_and_feature_inventory",
+      "passed": true,
+      "details": {
+        "sceneObjects": 2366,
+        "meshObjects": 2362,
+        "featureCounts": {
+          "market_floor": 1,
+          "stone_arch_cladding": 696,
+          "apartment_glazing": 360,
+          "inhabited_arch": 2,
+          "apartment_floor": 20,
+          "estimated_apartment_partition": 240,
+          "abstract_mural_replacement": 512,
+          "cable_net_glazing": 2,
+          "cable_net": 48,
+          "market_stall": 480
+        },
+        "incorrectMetadataObjects": []
+      }
+    },
+    {
+      "id": "saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "measured": {
+          "min": [
+            -35.0,
+            -60.1150016784668,
+            -0.4000000059604645
+          ],
+          "max": [
+            35.0,
+            60.1150016784668,
+            40.0
+          ],
+          "size": [
+            70.0,
+            120.2300033569336,
+            40.400000005960464
+          ]
+        },
+        "expected": {
+          "min": [
+            -35.0,
+            -60.1150016784668,
+            -0.4000000059604645
+          ],
+          "max": [
+            35.0,
+            60.1150016784668,
+            40.0
+          ],
+          "size": [
+            70.0,
+            120.2300033569336,
+            40.400000005960464
+          ]
+        }
+      }
+    },
+    {
+      "id": "evaluated_geometry",
+      "passed": true,
+      "details": {
+        "problems": [],
+        "inspectedGeometryObjects": 2362,
+        "partialDegenerateTriangles": 0,
+        "policy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure."
+      }
+    },
+    {
+      "id": "web_mesh_file_sha256",
+      "passed": true,
+      "details": {
+        "filename": "model.mesh.gz",
+        "expectedSHA256": "5b5f623ccf319ec416cd0ad969d8d8aa24ecb5863a1d49442d28505c5648f374"
+      }
+    },
+    {
+      "id": "web_mesh_format",
+      "passed": true,
+      "details": {
+        "header": {
+          "format": "tensorarchitect-world-mesh",
+          "schemaVersion": 1,
+          "caseId": "markthal-rotterdam",
+          "strideFloats": 10,
+          "vertices": 43566,
+          "opaqueVertices": 41028,
+          "triangles": 14522,
+          "bounds": {
+            "min": [
+              -35.0,
+              -60.1150016784668,
+              -0.4000000059604645
+            ],
+            "max": [
+              35.0,
+              60.1150016784668,
+              40.0
+            ],
+            "size": [
+              70.0,
+              120.2300033569336,
+              40.400000005960464
+            ]
+          },
+          "objects": 2361,
+          "geometry": "evaluated-blender-scene-triangles",
+          "simplified": false,
+          "engineeringApproved": false
+        },
+        "uncompressedBytes": 1743076
+      }
+    },
+    {
+      "id": "web_mesh_finite_payload",
+      "passed": true,
+      "details": {
+        "actualVertices": 43566,
+        "declaredVertices": 43566
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_counts",
+      "passed": true,
+      "details": {
+        "savedScene": {
+          "objects": 2361,
+          "triangles": 14522,
+          "vertices": 43566,
+          "opaqueVertices": 41028
+        },
+        "header": {
+          "objects": 2361,
+          "triangles": 14522,
+          "vertices": 43566,
+          "opaqueVertices": 41028
+        }
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "payloadMin": [
+          -35.0,
+          -60.1150016784668,
+          -0.4000000059604645
+        ],
+        "payloadMax": [
+          35.0,
+          60.1150016784668,
+          40.0
+        ],
+        "savedSceneVertexBounds": {
+          "min": [
+            -35.0,
+            -60.1150016784668,
+            -0.4000000059604645
+          ],
+          "max": [
+            35.0,
+            60.1150016784668,
+            40.0
+          ]
+        },
+        "note": "Header bounds use transformed object boxes; payload bounds use actual evaluated vertices."
+      }
+    },
+    {
+      "id": "web_mesh_triangle_content",
+      "passed": true,
+      "details": {
+        "opaqueTrianglesCompared": 13676,
+        "transparentTrianglesCompared": 846,
+        "comparison": "Order-independent two-lane 64-bit triangle signatures, including positions, flat normals and RGBA",
+        "positionToleranceM": 0.0001
+      }
+    },
+    {
+      "id": "case_feature_geometry",
+      "passed": true,
+      "details": {
+        "requiredFeatures": [
+          "inhabited_arch",
+          "apartment_glazing",
+          "cable_net_glazing",
+          "market_stall"
+        ],
+        "evaluatedCounts": {
+          "inhabited_arch": 2,
+          "apartment_glazing": 360,
+          "cable_net_glazing": 2,
+          "market_stall": 480
+        }
+      }
+    },
+    {
+      "id": "markthal_ninety_six_stalls",
+      "passed": true,
+      "details": {
+        "separateCounterMeshes": 96,
+        "allStallComponents": 480
+      }
+    },
+    {
+      "id": "render_files_and_dimensions",
+      "passed": true,
+      "details": {
+        "views": [
+          "exterior",
+          "opposite"
+        ],
+        "errors": [],
+        "requireTwoViews": true
+      }
+    },
+    {
+      "id": "original_blend_unmodified",
+      "passed": true,
+      "details": {
+        "beforeSHA256": "a2a07921cfbb9a204b95bc7a862de7a00dcde50ea2c52c36ad307aa16116bac0",
+        "afterSHA256": "a2a07921cfbb9a204b95bc7a862de7a00dcde50ea2c52c36ad307aa16116bac0",
+        "operation": "Read-only open/evaluate; no save operation is performed"
+      }
+    }
+  ],
+  "blendSHA256": "a2a07921cfbb9a204b95bc7a862de7a00dcde50ea2c52c36ad307aa16116bac0",
+  "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+  "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+  "checkedAt": "2026-12-06T08:12:32.826848+00:00",
+  "metrics": {
+    "currentSourceDrift": [],
+    "sourceSnapshotPolicy": "Embedded exact source snapshot and combined definition hash are required; current repository equality is required only with --require-current-sources.",
+    "sceneGeometryObjects": 2362,
+    "exportedObjects": 2361,
+    "evaluatedVertices": 13742,
+    "rawTriangles": 14522,
+    "validTriangles": 14522,
+    "discardedDegenerateTriangles": 0,
+    "opaqueTriangles": 13676,
+    "transparentTriangles": 846,
+    "stageObjects": 1,
+    "actualVertexBounds": {
+      "min": [
+        -35.0,
+        -60.1150016784668,
+        -0.4000000059604645
+      ],
+      "max": [
+        35.0,
+        60.1150016784668,
+        40.0
+      ]
+    },
+    "degenerateObjectCount": 0,
+    "degenerateExamples": [],
+    "problemObjects": [],
+    "zeroAreaPolicy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure.",
+    "features": {
+      "market_floor": 1,
+      "stone_arch_cladding": 696,
+      "apartment_glazing": 360,
+      "inhabited_arch": 2,
+      "apartment_floor": 20,
+      "estimated_apartment_partition": 240,
+      "abstract_mural_replacement": 512,
+      "cable_net_glazing": 2,
+      "cable_net": 48,
+      "market_stall": 480
+    },
+    "bounds": {
+      "min": [
+        -35.0,
+        -60.1150016784668,
+        -0.4000000059604645
+      ],
+      "max": [
+        35.0,
+        60.1150016784668,
+        40.0
+      ],
+      "size": [
+        70.0,
+        120.2300033569336,
+        40.400000005960464
+      ]
+    },
+    "renderViews": [
+      "exterior",
+      "opposite"
+    ]
+  },
+  "engineeringApproved": false,
+  "asBuilt": false
+}

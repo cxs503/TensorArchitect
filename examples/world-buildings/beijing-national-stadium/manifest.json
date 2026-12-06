@@ -1,0 +1,171 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "beijing-national-stadium",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "333×296米椭圆轮廓",
+      "24组主桁架柱",
+      "三维交织箱形外架",
+      "中央开口屋盖",
+      "三层看台与环廊",
+      "比赛场地和跑道"
+    ],
+    "dimensions": {
+      "publishedEnvelopeM": [
+        333,
+        296,
+        69
+      ],
+      "mainTrussColumns": 24,
+      "seatingTiers": 3
+    },
+    "camera": {
+      "location": [
+        390,
+        -440,
+        300
+      ],
+      "target": [
+        0,
+        0,
+        27
+      ]
+    },
+    "notes": [
+      "整体轴向在模型中旋转为Y向长轴；外架节点与梁截面是规则化研究重建，未复制原结构计算模型。",
+      "屋面最高杆件外缘约69米；起伏轮廓和局部拱度属于估计。",
+      "看台逐排形态和通道是展示几何，不复原座位总数。"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -179.0,
+      -196.0,
+      -2.4000000953674316
+    ],
+    "max": [
+      179.0,
+      196.0,
+      68.98514556884766
+    ],
+    "size": [
+      358.0,
+      392.0,
+      71.38514566421509
+    ]
+  },
+  "objects": 4534,
+  "meshObjects": 4523,
+  "materials": 19,
+  "collections": 5,
+  "features": {
+    "stadium_plinth": 1,
+    "playing_field": 1,
+    "pitch_marking": 5,
+    "running_track": 8,
+    "seating_bowl": 46,
+    "concourse": 3,
+    "spectator_aisle": 108,
+    "main_truss_column": 576,
+    "interwoven_facade": 1920,
+    "interwoven_roof": 1860,
+    "roof_membrane": 1
+  },
+  "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_c.py": "e7d54f2b4b7ff27b79c31e8be338c2193ef7b2a5613111b64f0c363a73d91086",
+    "docs/world-case-sources-c.json": "a570219d358492d14196ad250d2bd6908930c231f57f4fb751fd469a830435eb"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 1944555,
+    "sha256": "0cfccffa061e2f9ddcf75a0608b93684ade7c4968fa642f30fb6fecc71a51d95",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "beijing-national-stadium",
+    "strideFloats": 10,
+    "vertices": 355428,
+    "opaqueVertices": 345060,
+    "triangles": 118476,
+    "bounds": {
+      "min": [
+        -179.0,
+        -196.0,
+        -2.4000000953674316
+      ],
+      "max": [
+        179.0,
+        196.0,
+        68.98514556884766
+      ],
+      "size": [
+        358.0,
+        392.0,
+        71.38514566421509
+      ]
+    },
+    "objects": 4529,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 14217544
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 60.098,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1415493,
+        "sha256": "ab113799d5b5cc06fd6b1bf02a8e426022562fef8135fce513f2865a845ce256"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 124708,
+        "sha256": "f90ecd97d4de9bf80348a571aadd073aadd154cb08d78d6898479b470b8d9901"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 66.928,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1355921,
+        "sha256": "81253f75787a0c96fb13eb05679629c881d75be6dd9301ce8f5e31861abcb9c3"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 103743,
+        "sha256": "3498b70fb320ae1302d7dd1a6ff7dc0396886fed4dbd89b2bb5c5d0641635cd7"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "beijing-national-stadium.blend",
+    "bytes": 902860,
+    "sha256": "b830565b4b5eb3dc77a985f31e04bd606ab6eba5e29cb3c9b0f4227993a6ec1a"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 131.049
+}

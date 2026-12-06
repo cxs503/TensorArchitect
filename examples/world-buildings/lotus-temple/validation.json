@@ -1,0 +1,450 @@
+{
+  "format": "tensorarchitect-world-validation",
+  "schemaVersion": 1,
+  "caseId": "lotus-temple",
+  "status": "passed",
+  "checks": [
+    {
+      "id": "manifest_identity",
+      "passed": true,
+      "details": {
+        "format": "tensorarchitect-world-building",
+        "schemaVersion": 1,
+        "caseId": "lotus-temple"
+      }
+    },
+    {
+      "id": "saved_blend_sha256",
+      "passed": true,
+      "details": {
+        "actualSHA256": "c1dff4cd19945d2803adc0ddf8d1c495ae6c114f977405d5bdb4f4859c71654b",
+        "expectedSHA256": "c1dff4cd19945d2803adc0ddf8d1c495ae6c114f977405d5bdb4f4859c71654b"
+      }
+    },
+    {
+      "id": "saved_scene_identity",
+      "passed": true,
+      "details": {
+        "caseId": "lotus-temple",
+        "definitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307"
+      }
+    },
+    {
+      "id": "research_scope_flags",
+      "passed": true,
+      "details": {
+        "sceneEngineeringApproved": false,
+        "manifestEngineeringApproved": false,
+        "asBuilt": false,
+        "scope": "Public-source architectural research reconstruction; not as-built BIM"
+      }
+    },
+    {
+      "id": "metre_units",
+      "passed": true,
+      "details": {
+        "system": "METRIC",
+        "lengthUnit": "METERS",
+        "scaleLength": 1.0
+      }
+    },
+    {
+      "id": "embedded_source_snapshots",
+      "passed": true,
+      "details": {
+        "sources": [
+          {
+            "file": "scripts/blender/world_common.py",
+            "expectedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+            "embeddedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f"
+          },
+          {
+            "file": "scripts/blender/build_world_cases.py",
+            "expectedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+            "embeddedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026"
+          },
+          {
+            "file": "scripts/blender/world_cases_c.py",
+            "expectedSHA256": "e7d54f2b4b7ff27b79c31e8be338c2193ef7b2a5613111b64f0c363a73d91086",
+            "embeddedSHA256": "e7d54f2b4b7ff27b79c31e8be338c2193ef7b2a5613111b64f0c363a73d91086"
+          },
+          {
+            "file": "docs/world-case-sources-c.json",
+            "expectedSHA256": "a570219d358492d14196ad250d2bd6908930c231f57f4fb751fd469a830435eb",
+            "embeddedSHA256": "a570219d358492d14196ad250d2bd6908930c231f57f4fb751fd469a830435eb"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "id": "embedded_definition_sha256",
+      "passed": true,
+      "details": {
+        "calculated": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+        "expected": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307"
+      }
+    },
+    {
+      "id": "embedded_scope_and_sources",
+      "passed": true,
+      "details": {
+        "readmePresent": true,
+        "caseSourceRecordPresent": true
+      }
+    },
+    {
+      "id": "current_repository_sources",
+      "passed": true,
+      "details": {
+        "differences": []
+      }
+    },
+    {
+      "id": "saved_model_record",
+      "passed": true,
+      "details": {
+        "matchesManifest": true
+      }
+    },
+    {
+      "id": "two_saved_cameras",
+      "passed": true,
+      "details": {
+        "cameras": {
+          "exterior": {
+            "present": true,
+            "valid": true,
+            "location": [
+              154.27947998046875,
+              -183.66603088378906,
+              107.50634765625
+            ]
+          },
+          "opposite": {
+            "present": true,
+            "valid": true,
+            "location": [
+              -154.27947998046875,
+              183.66603088378906,
+              138.75244140625
+            ]
+          }
+        },
+        "activeCamera": "CAM / exterior"
+      }
+    },
+    {
+      "id": "saved_cycles_settings",
+      "passed": true,
+      "details": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 64,
+        "denoising": false,
+        "adaptiveThreshold": 0.02500000037252903
+      }
+    },
+    {
+      "id": "saved_object_and_feature_inventory",
+      "passed": true,
+      "details": {
+        "sceneObjects": 200,
+        "meshObjects": 196,
+        "featureCounts": {
+          "prayer_hall": 1,
+          "stepped_podium": 5,
+          "nine_pools": 18,
+          "nine_entrances": 63,
+          "external_inner_petal": 9,
+          "external_outer_petal": 9,
+          "external_entrance_petal": 9,
+          "prayer_hall_pier": 9,
+          "entrance_glazing": 18,
+          "internal_dome_petal": 18,
+          "prayer_seating": 36
+        },
+        "incorrectMetadataObjects": []
+      }
+    },
+    {
+      "id": "saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "measured": {
+          "min": [
+            -53.011348724365234,
+            -55.239200592041016,
+            -1.1649999618530273
+          ],
+          "max": [
+            56.0,
+            55.239200592041016,
+            34.29999923706055
+          ],
+          "size": [
+            109.01134872436523,
+            110.47840118408203,
+            35.464999198913574
+          ]
+        },
+        "expected": {
+          "min": [
+            -53.011348724365234,
+            -55.239200592041016,
+            -1.1649999618530273
+          ],
+          "max": [
+            56.0,
+            55.239200592041016,
+            34.29999923706055
+          ],
+          "size": [
+            109.01134872436523,
+            110.47840118408203,
+            35.464999198913574
+          ]
+        }
+      }
+    },
+    {
+      "id": "evaluated_geometry",
+      "passed": true,
+      "details": {
+        "problems": [],
+        "inspectedGeometryObjects": 196,
+        "partialDegenerateTriangles": 0,
+        "policy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure."
+      }
+    },
+    {
+      "id": "web_mesh_file_sha256",
+      "passed": true,
+      "details": {
+        "filename": "model.mesh.gz",
+        "expectedSHA256": "ad25ed58e3b8a2c2efdb622ce63718e3c6a2248905342a8232334c11c9ef40a9"
+      }
+    },
+    {
+      "id": "web_mesh_format",
+      "passed": true,
+      "details": {
+        "header": {
+          "format": "tensorarchitect-world-mesh",
+          "schemaVersion": 1,
+          "caseId": "lotus-temple",
+          "strideFloats": 10,
+          "vertices": 257400,
+          "opaqueVertices": 256752,
+          "triangles": 85800,
+          "bounds": {
+            "min": [
+              -53.011348724365234,
+              -55.239200592041016,
+              -1.1649999618530273
+            ],
+            "max": [
+              56.0,
+              55.239200592041016,
+              34.29999923706055
+            ],
+            "size": [
+              109.01134872436523,
+              110.47840118408203,
+              35.464999198913574
+            ]
+          },
+          "objects": 195,
+          "geometry": "evaluated-blender-scene-triangles",
+          "simplified": false,
+          "engineeringApproved": false
+        },
+        "uncompressedBytes": 10296476
+      }
+    },
+    {
+      "id": "web_mesh_finite_payload",
+      "passed": true,
+      "details": {
+        "actualVertices": 257400,
+        "declaredVertices": 257400
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_counts",
+      "passed": true,
+      "details": {
+        "savedScene": {
+          "objects": 195,
+          "triangles": 85800,
+          "vertices": 257400,
+          "opaqueVertices": 256752
+        },
+        "header": {
+          "objects": 195,
+          "triangles": 85800,
+          "vertices": 257400,
+          "opaqueVertices": 256752
+        }
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "payloadMin": [
+          -53.011348724365234,
+          -55.239200592041016,
+          -1.1649999618530273
+        ],
+        "payloadMax": [
+          56.0,
+          55.239200592041016,
+          34.29999923706055
+        ],
+        "savedSceneVertexBounds": {
+          "min": [
+            -53.011348724365234,
+            -55.239200592041016,
+            -1.1649999618530273
+          ],
+          "max": [
+            56.0,
+            55.239200592041016,
+            34.29999923706055
+          ]
+        },
+        "note": "Header bounds use transformed object boxes; payload bounds use actual evaluated vertices."
+      }
+    },
+    {
+      "id": "web_mesh_triangle_content",
+      "passed": true,
+      "details": {
+        "opaqueTrianglesCompared": 85584,
+        "transparentTrianglesCompared": 216,
+        "comparison": "Order-independent two-lane 64-bit triangle signatures, including positions, flat normals and RGBA",
+        "positionToleranceM": 0.0001
+      }
+    },
+    {
+      "id": "case_feature_geometry",
+      "passed": true,
+      "details": {
+        "requiredFeatures": [
+          "external_inner_petal",
+          "external_outer_petal",
+          "external_entrance_petal"
+        ],
+        "evaluatedCounts": {
+          "external_inner_petal": 9,
+          "external_outer_petal": 9,
+          "external_entrance_petal": 9
+        }
+      }
+    },
+    {
+      "id": "lotus_shell_counts",
+      "passed": true,
+      "details": {
+        "externalPetalGroups": [
+          9,
+          9,
+          9
+        ],
+        "externalPetals": 27,
+        "internalShells": 18
+      }
+    },
+    {
+      "id": "render_files_and_dimensions",
+      "passed": true,
+      "details": {
+        "views": [
+          "exterior",
+          "opposite"
+        ],
+        "errors": [],
+        "requireTwoViews": true
+      }
+    },
+    {
+      "id": "original_blend_unmodified",
+      "passed": true,
+      "details": {
+        "beforeSHA256": "c1dff4cd19945d2803adc0ddf8d1c495ae6c114f977405d5bdb4f4859c71654b",
+        "afterSHA256": "c1dff4cd19945d2803adc0ddf8d1c495ae6c114f977405d5bdb4f4859c71654b",
+        "operation": "Read-only open/evaluate; no save operation is performed"
+      }
+    }
+  ],
+  "blendSHA256": "c1dff4cd19945d2803adc0ddf8d1c495ae6c114f977405d5bdb4f4859c71654b",
+  "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+  "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+  "checkedAt": "2026-12-06T08:12:29.460896+00:00",
+  "metrics": {
+    "currentSourceDrift": [],
+    "sourceSnapshotPolicy": "Embedded exact source snapshot and combined definition hash are required; current repository equality is required only with --require-current-sources.",
+    "sceneGeometryObjects": 196,
+    "exportedObjects": 195,
+    "evaluatedVertices": 43290,
+    "rawTriangles": 85800,
+    "validTriangles": 85800,
+    "discardedDegenerateTriangles": 0,
+    "opaqueTriangles": 85584,
+    "transparentTriangles": 216,
+    "stageObjects": 1,
+    "actualVertexBounds": {
+      "min": [
+        -53.011348724365234,
+        -55.239200592041016,
+        -1.1649999618530273
+      ],
+      "max": [
+        56.0,
+        55.239200592041016,
+        34.29999923706055
+      ]
+    },
+    "degenerateObjectCount": 0,
+    "degenerateExamples": [],
+    "problemObjects": [],
+    "zeroAreaPolicy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure.",
+    "features": {
+      "prayer_hall": 1,
+      "stepped_podium": 5,
+      "nine_pools": 18,
+      "nine_entrances": 63,
+      "external_inner_petal": 9,
+      "external_outer_petal": 9,
+      "external_entrance_petal": 9,
+      "prayer_hall_pier": 9,
+      "entrance_glazing": 18,
+      "internal_dome_petal": 18,
+      "prayer_seating": 36
+    },
+    "bounds": {
+      "min": [
+        -53.011348724365234,
+        -55.239200592041016,
+        -1.1649999618530273
+      ],
+      "max": [
+        56.0,
+        55.239200592041016,
+        34.29999923706055
+      ],
+      "size": [
+        109.01134872436523,
+        110.47840118408203,
+        35.464999198913574
+      ]
+    },
+    "renderViews": [
+      "exterior",
+      "opposite"
+    ]
+  },
+  "engineeringApproved": false,
+  "asBuilt": false
+}

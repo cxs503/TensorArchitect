@@ -1,0 +1,172 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "paimio-sanatorium",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "七层病房翼楼",
+      "真实分段开窗",
+      "七层敞开日光阳台",
+      "屋顶日光露台与弧形雨盖",
+      "斜接公共翼楼",
+      "可见楼梯与服务烟囱"
+    ],
+    "dimensions": {
+      "wardLengthEstimatedM": 92,
+      "wardDepthEstimatedM": 12,
+      "wardLevels": 7,
+      "storeyHeightEstimatedM": 3.45
+    },
+    "camera": {
+      "location": [
+        135,
+        -145,
+        95
+      ],
+      "target": [
+        -7,
+        7,
+        11
+      ]
+    },
+    "notes": [
+      "采用1933年开放阳台形态；后期封闭阳台和新增医疗楼不在本次范围。",
+      "翼楼角度、各房间尺度与服务翼长度由公开平面关系估算，未逐间测绘。"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -79.25,
+      -17.5,
+      -0.07500000298023224
+    ],
+    "max": [
+      62.060001373291016,
+      43.25,
+      28.0
+    ],
+    "size": [
+      141.31000137329102,
+      60.75,
+      28.075000002980232
+    ]
+  },
+  "objects": 3497,
+  "meshObjects": 3493,
+  "materials": 19,
+  "collections": 5,
+  "features": {
+    "ward_floor": 7,
+    "perforated_facade": 364,
+    "ward_window": 1680,
+    "ward_wall": 14,
+    "estimated_partition": 665,
+    "roof_sun_deck": 30,
+    "sun_balcony": 7,
+    "sun_balcony_support": 28,
+    "sun_balcony_rail": 21,
+    "communal_wing": 28,
+    "communal_glazing": 400,
+    "central_staircase": 169,
+    "entrance_canopy": 3,
+    "service_wing": 5,
+    "service_glazing": 70,
+    "service_chimney": 1
+  },
+  "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_c.py": "e7d54f2b4b7ff27b79c31e8be338c2193ef7b2a5613111b64f0c363a73d91086",
+    "docs/world-case-sources-c.json": "a570219d358492d14196ad250d2bd6908930c231f57f4fb751fd469a830435eb"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 348878,
+    "sha256": "1c67244be065fafe02c21102e35b62c8a1445f051b031f7daa88fe429930a8bf",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "paimio-sanatorium",
+    "strideFloats": 10,
+    "vertices": 131580,
+    "opaqueVertices": 116064,
+    "triangles": 43860,
+    "bounds": {
+      "min": [
+        -79.25,
+        -17.5,
+        -0.07500000298023224
+      ],
+      "max": [
+        62.060001373291016,
+        43.25,
+        28.0
+      ],
+      "size": [
+        141.31000137329102,
+        60.75,
+        28.075000002980232
+      ]
+    },
+    "objects": 3492,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 5263632
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 53.544,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1259437,
+        "sha256": "3c7c0339eafa2a48bb223acb2e3b7bf60be061e4b3287ee5b95c31a05f90084c"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 88671,
+        "sha256": "2375459e7879898cdff48616ae953ecaf9a3d2212747cabbeb914636a73402e0"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 57.08,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1208241,
+        "sha256": "de23c60056ec28963f5db83d6c526eb8c974ceda7ffbee2e57b0b5d689978456"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 68698,
+        "sha256": "396f31cd0e73daba862d9d16884d5e0f05d7cf4f4aa4327d71b6fa48d8ffc192"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "paimio-sanatorium.blend",
+    "bytes": 514839,
+    "sha256": "4c691f5f33989cd9ded800616ceb46a01c8495318839b6be119ec97f5a11811c"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 113.256
+}
