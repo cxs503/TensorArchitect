@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "kind": "real-model-provider-validation",
+  "isRealProject": false,
+  "startedAt": "2026-12-06T00:22:54.182Z",
+  "completedAt": "2026-12-06T00:23:31.400Z",
+  "provider": "cloudflare",
+  "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  "scope": "concept",
+  "checks": {
+    "actualProviderRequests": true,
+    "alternatives": 3,
+    "distinctAlternatives": 3,
+    "lockedWindowUnchanged": true,
+    "physicalConditionsUnchanged": true,
+    "actualSolverRuns": 3,
+    "quality": "standard",
+    "critiqueCompleted": true,
+    "projectSerialized": true,
+    "layoutChangedCandidates": 2
+  },
+  "designer": {
+    "id": "design-a0425535-44ad-47b1-a537-777296870054",
+    "role": "designer",
+    "provider": "cloudflare",
+    "model": "@cf/meta/llama-3.3-70b-json",
+    "startedAt": "2026-12-06T00:22:59.079Z",
+    "completedAt": "2026-12-06T00:23:22.666Z",
+    "latencyMs": 23587,
+    "requestIds": [
+      "chatcmpl-727f9719-092a-41a8-b5d9-f71bb590c293"
+    ],
+    "usage": {
+      "inputTokens": 2617,
+      "outputTokens": 760,
+      "totalTokens": 3377
+    },
+    "attempts": 1,
+    "repairs": 0,
+    "inputHash": "36c593ca5b0e3532a0674ce2aff9fa9b50728d5dcd83fbd8012db0b51c3af4a5",
+    "outputHash": "72b819160bfc57ba2d4d10f6da34968d6f8ee97221a316e7068ac8e2b9892ec9"
+  },
+  "critic": {
+    "id": "design-e28388ce-7edb-4755-aec5-0aca0c456a39",
+    "role": "critic",
+    "provider": "cloudflare",
+    "model": "@cf/meta/llama-3.3-70b-json",
+    "startedAt": "2026-12-06T00:23:22.759Z",
+    "completedAt": "2026-12-06T00:23:31.367Z",
+    "latencyMs": 8608,
+    "requestIds": [
+      "chatcmpl-72fa85e8-3081-4b93-a948-b2d64fec159a"
+    ],
+    "usage": {
+      "inputTokens": 3031,
+      "outputTokens": 290,
+      "totalTokens": 3321
+    },
+    "attempts": 1,
+    "repairs": 0,
+    "inputHash": "78881845a18fc34bba9d1cbf48ccc643f1db93a78dc286ffb57b701a6d7dea2a",
+    "outputHash": "7d0f8b37b2bde4826755bfdccce621a7ee9b930abbb127546b5a716275d39362"
+  },
+  "candidates": [
+    {
+      "id": "A01",
+      "layoutChanged": true,
+      "composition": {
+        "facadeArea": 96,
+        "windowArea": 32.56,
+        "openingRatio": 0.33916666666666667,
+        "windowCount": 6,
+        "meanAspectRatio": 1.121212121212121,
+        "aspectRatioSpread": 0.36363636363636354,
+        "widthTypes": 2,
+        "heightTypes": 1,
+        "rowCount": 2,
+        "columnCount": 3,
+        "shadeDepthTypes": 2
+      },
+      "metrics": {
+        "windowArea": 32.56,
+        "incidentKWh": 51.97537616332392,
+        "meanIncidentKWhM2": 1.5962953367114225,
+        "meanSkyView": 0.5860808725392059,
+        "feasible": true,
+        "quality": "standard"
+      }
+    },
+    {
+      "id": "A02",
+      "layoutChanged": true,
+      "composition": {
+        "facadeArea": 96,
+        "windowArea": 34.760000000000005,
+        "openingRatio": 0.36208333333333337,
+        "windowCount": 6,
+        "meanAspectRatio": 0.8761904761904762,
+        "aspectRatioSpread": 0.37142857142857133,
+        "widthTypes": 1,
+        "heightTypes": 2,
+        "rowCount": 3,
+        "columnCount": 3,
+        "shadeDepthTypes": 2
+      },
+      "metrics": {
+        "windowArea": 34.760000000000005,
+        "incidentKWh": 58.85859401214677,
+        "meanIncidentKWhM2": 1.693285213237824,
+        "meanSkyView": 0.6545969096733865,
+        "feasible": true,
+        "quality": "standard"
+      }
+    },
+    {
+      "id": "A03",
+      "layoutChanged": false,
+      "composition": {
+        "facadeArea": 96,
+        "windowArea": 29.040000000000003,
+        "openingRatio": 0.30250000000000005,
+        "windowCount": 6,
+        "meanAspectRatio": 1,
+        "aspectRatioSpread": 0,
+        "widthTypes": 1,
+        "heightTypes": 1,
+        "rowCount": 2,
+        "columnCount": 3,
+        "shadeDepthTypes": 4
+      },
+      "metrics": {
+        "windowArea": 29.040000000000003,
+        "incidentKWh": 44.31797300161802,
+        "meanIncidentKWhM2": 1.5261009986783063,
+        "meanSkyView": 0.55639146090535,
+        "feasible": false,
+        "quality": "standard"
+      }
+    }
+  ],
+  "recommendedId": "A01",
+  "sourceHashes": {
+    "dist/core/design-agent.js": "0d3f164fb3f83accfcc6a5efd96b36c092cbb065a71841aee859d3a964c909b1",
+    "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
+    "dist/core/facade-solver.js": "f3893ed850160387d683f06b03d1ae3c497f63cffcf1e7b7f45003a0bd911320",
+    "server/model-client.js": "7f5a5eee18fdbceb5eb370051678ce71e9bd4382f76e936a7f19e1314c580a57",
+    "server/design-prompts.js": "5fdf3c996208debee4307fdacb2ccc55b39c0ffbe5c1ae3d350f2b0fcf72a0a0",
+    "server/design-service.js": "0788853a44d1bdd2731fc410714bdbbad1fc93af2c95f26b9c4c55a014f03ae0",
+    "server/gateway-worker.js": "dc83126a67f0c9ea3e69bde853b02f50aad66684e79a5128ad7fc25d7820267b"
+  },
+  "limitations": [
+    "Synthetic validation scene; no client building or engineering approval.",
+    "This record is an executed sample, not a guarantee of future model success or aesthetic quality.",
+    "OpenAI adapter was not invoked in this live check."
+  ],
+  "gatewayDeployment": {
+    "etag": "d93624753c875167c62e9ac6c1237955750b9a78f19b70c3b399489cee211d94",
+    "deployedAt": "2026-12-06T00:19:51.256541Z"
+  },
+  "exampleProject": {
+    "path": "examples/agent-design-example.tensorarchitect.json",
+    "sha256": "52e43b5fa94d4c4b84e2bbd5de8a905a9400aa128164b57bdb8f7d2ec04bd2ed"
+  },
+  "browserIterationRecord": "docs/browser-qa-v03.json"
+}

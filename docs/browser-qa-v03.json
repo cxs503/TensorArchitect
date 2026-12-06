@@ -1,0 +1,359 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "environment": "Managed Sites preview controlled through CUA",
+  "applicationVersion": "0.3.0",
+  "url": "http://127.0.0.1:4173/",
+  "checks": [
+    {
+      "name": "Real gateway connection shown",
+      "status": "passed",
+      "evidence": "cloudflare / @cf/zai-org/glm-4.7-flash status in browser; no browser API key."
+    },
+    {
+      "name": "Manual appearance persisted and restored",
+      "status": "passed",
+      "evidence": "Changed vertical facade lines, wall #e4e8e6 and material text; saved and restored a version."
+    },
+    {
+      "name": "Project download and file chooser roundtrip",
+      "status": "passed",
+      "evidence": "Downloaded project, changed pattern, reopened downloaded project through file chooser; wall, material and pattern restored.",
+      "artifactSHA256": "98b2153d203cacb8fe9e9812cdf60c02ffccffd5e447222fc6220e576bff8aa5"
+    },
+    {
+      "name": "Actual retrofit proposals and deterministic candidate metrics",
+      "status": "passed",
+      "evidence": "Browser displayed three actual Llama alternatives, all locally computed; one candidate flagged unmet user conditions; no automatic adoption.",
+      "designerRunId": "design-906d317f-43fa-4c59-ac8f-35bbce0e47f5"
+    },
+    {
+      "name": "Preview, adoption and lock preservation",
+      "status": "passed",
+      "evidence": "Preview showed candidate-only state at revision 11. Adopted A03 via UI to revision 12 and editable workbench. Downloaded actual project has unchanged W01 and all aperture positions/dimensions, with five shade modifications.",
+      "artifactSHA256": "1cd9683c34b832e5a6afd00312bfce4fcd8a13912f1035e8a1fb3ddf62c25a90"
+    },
+    {
+      "name": "Critic failure retains proposals and designer history",
+      "status": "passed",
+      "evidence": "Actual critic returned format validation error. Three computed candidates remained previewable/adoptable; downloaded project retained designer run with critique=null."
+    },
+    {
+      "name": "Changed starting scene disables old adoption",
+      "status": "passed",
+      "evidence": "After adoption, old cards remained visible with disabled regenerate-required actions and changed-start warning."
+    },
+    {
+      "name": "Complete feedback iteration with real designer and critic",
+      "status": "passed",
+      "evidence": "Submitted feedback to reduce the adopted W03 overhang. Actual model returned three valid candidates; local solver completed all three; critic reviewed all three and selected A03. No repair needed.",
+      "designerRunId": "design-98c02e70-1a1a-4969-9560-484f83acbad2",
+      "criticRunId": "design-d400445e-6493-49b5-bb6f-dd9534464099"
+    },
+    {
+      "name": "Scope-change protection",
+      "status": "passed",
+      "evidence": "Changing retrofit to concept made all prior adopt actions disabled and showed the changed-scope warning. Restoring the exact input scope re-enabled valid candidates."
+    },
+    {
+      "name": "Adopt feedback and roundtrip complete model history",
+      "status": "passed",
+      "evidence": "Expanded actual operation W03 overhang 1.80 to 1.20 m, adopted it, downloaded and reopened project. W01 remained locked and identical; both designer and critic history were visible.",
+      "artifactSHA256": "c8db2b9a1374e500892e48a8977f2899e2af385a5fb6a0eec2994c8e9142fd04"
+    },
+    {
+      "name": "Browser delivery export contains design artifacts",
+      "status": "passed",
+      "evidence": "Exported 15-file ZIP via UI; Python ZIP CRC read passed; design.json, design-elevation.svg and design-notes.html present.",
+      "artifactSHA256": "cfb19b50490510e7a4c10188cee16792c48eb11d913d1c4cf8db311c878080fe"
+    },
+    {
+      "name": "Application console after successful iteration",
+      "status": "passed",
+      "evidence": "No application warning/error entries since 2026-12-06T00:19:50Z during successful iteration, adoption, reopen and export. Browser extension logs excluded."
+    }
+  ],
+  "remaining": [],
+  "clientSourceHashes": {
+    "dist/app.js": "0f1dc3efcfb594f56f0747d43c31d100d02f86b8f4c6e8d7655131dcb7e0cfd3",
+    "dist/core/design-agent.js": "0d3f164fb3f83accfcc6a5efd96b36c092cbb065a71841aee859d3a964c909b1",
+    "dist/core/facade-io.js": "884c06eebf6887c07cc8fe9d798a5aa38fb5ddb0d8fda815e936307d8f089f9f",
+    "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
+    "dist/core/facade-search.js": "7d8970ea8ffbc639d2c7283b81c64aa95ae6671c5aad3819438bd1e5f494c6e3",
+    "dist/core/facade-solver.js": "f3893ed850160387d683f06b03d1ae3c497f63cffcf1e7b7f45003a0bd911320",
+    "dist/core/geometry.js": "29be6d83ebdbccb2d8b3f512c5c6c946a9df25bfd937d514969034e39b90e29b",
+    "dist/core/optimizer.js": "1a97da5830ff20db413239a0c9732268664e7ed60bafc6059558cdac495032b5",
+    "dist/core/physics.js": "9409e8b053a6c990749104fedefbcde02d576ff3e90796a6e35d07dfffb9a603",
+    "dist/core/project.js": "b9b895f8502735254c290743ebc9c912ee25e288c2673148f67f37bd3817d137",
+    "dist/core/session.js": "45efa2483c3aed87493cd3134a83ae626a58892d8ae65fb2beb7fcc9b79e21b2",
+    "dist/design-ui.js": "38c386c80d7f434538a91c94282ee99906a274a2054791f259d93fb1a90da0b6",
+    "dist/design-worker.js": "bb2152faa9c66eb2601e8c26272317837e7d21ef6306c67a52af94b408bf60ac",
+    "dist/design.css": "3d894bcb2baeff1789fd955ec44b60065de49943722a1e329d6af9996d591b61",
+    "dist/facade-viewer.js": "bc14c0b813250a0a1506705a50a7b4eb75414c16093f60f5889f57a41fa6cb35",
+    "dist/facade-worker.js": "ad35986f0493d54b549f57d841e45a73c8df3ccb36dd73779aee21b3087cb6d4",
+    "dist/index.html": "390481e088931e6b91a2b137b164498548b81816186e5d19317df88996d607ea",
+    "dist/legacy.html": "0639db47e995d15bf347e78049d4dc5a308ba7e7c5480df3c550a365667e4964",
+    "dist/studio.css": "22f31893ad8cbe6b474aa36e40f97554525a9f14161d7830f56b7caec48fa3bf",
+    "dist/studio.js": "f21149e4715c7a3ed08de6e0b791a8c630d22302dd0cabbb2f0933c264ca6274",
+    "dist/styles.css": "077ce47c35b3fc52d1c684e1620bb7feed5a73b417dbad38f100e1e5fad2f074",
+    "dist/viewer.js": "24eb14f1ef85763fe6709c97ae3188aeaa0f188a63be609410a601868424fe49",
+    "dist/worker.js": "2d2bc9906b49fb75ca3ab2d94aebc70cd0dc26743d5454cb97cede0375082767"
+  },
+  "completedAt": "2026-12-06T00:23:24.473Z",
+  "realModelIteration": {
+    "isRealProject": false,
+    "scope": "retrofit",
+    "requestedModel": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "runs": [
+      {
+        "id": "design-98c02e70-1a1a-4969-9560-484f83acbad2",
+        "role": "designer",
+        "provider": "cloudflare",
+        "model": "@cf/meta/llama-3.3-70b-json",
+        "startedAt": "2026-12-06T00:20:05.862Z",
+        "completedAt": "2026-12-06T00:20:28.641Z",
+        "latencyMs": 22779,
+        "requestIds": [
+          "chatcmpl-271dff7e-9669-493f-be77-95c93e29e489"
+        ],
+        "usage": {
+          "inputTokens": 3476,
+          "outputTokens": 760,
+          "totalTokens": 4236
+        },
+        "attempts": 1,
+        "repairs": 0,
+        "inputHash": "3c8888827135dadcc06a3dcc4aff138436d22684edad48b829d7abfa733ab596",
+        "outputHash": "050f8fe0e6672b895705e63a1497919b671ebf41a8ca7ff6b72ddcff88361813"
+      },
+      {
+        "id": "design-d400445e-6493-49b5-bb6f-dd9534464099",
+        "role": "critic",
+        "provider": "cloudflare",
+        "model": "@cf/meta/llama-3.3-70b-json",
+        "startedAt": "2026-12-06T00:20:28.890Z",
+        "completedAt": "2026-12-06T00:20:36.503Z",
+        "latencyMs": 7613,
+        "requestIds": [
+          "chatcmpl-14c69744-70fb-4b37-8625-4de185cdf2c7"
+        ],
+        "usage": {
+          "inputTokens": 3142,
+          "outputTokens": 200,
+          "totalTokens": 3342
+        },
+        "attempts": 1,
+        "repairs": 0,
+        "inputHash": "edf929dc443a0549026d17a622b3c187d438c7f1f68f73193416634daa2930ef",
+        "outputHash": "391c87542d0fadb552bf78946224cd7311cd32aae84133560d71bccae2555fdc"
+      }
+    ],
+    "recommendedId": "A03",
+    "candidates": [
+      {
+        "id": "A01",
+        "name": "舒展平衡",
+        "changes": [
+          {
+            "windowId": "W02",
+            "field": "overhang",
+            "from": 0.6,
+            "to": 1.2
+          },
+          {
+            "windowId": "W03",
+            "field": "leftFin",
+            "from": 0,
+            "to": 0.6
+          },
+          {
+            "windowId": "W04",
+            "field": "rightFin",
+            "from": 0,
+            "to": 0.6
+          },
+          {
+            "windowId": "W05",
+            "field": "overhang",
+            "from": 0.6,
+            "to": 1.2
+          },
+          {
+            "windowId": "W06",
+            "field": "leftFin",
+            "from": 0.6,
+            "to": 0.9
+          }
+        ],
+        "layoutChanged": false,
+        "metrics": {
+          "windowArea": 29.040000000000003,
+          "incidentKWh": 35.806552682229444,
+          "meanIncidentKWhM2": 1.2330080124734657,
+          "meanSkyView": 0.40631430041152267,
+          "feasible": false
+        }
+      },
+      {
+        "id": "A02",
+        "name": "局部暖色重点",
+        "changes": [
+          {
+            "windowId": "W02",
+            "field": "leftFin",
+            "from": 0,
+            "to": 0.9
+          },
+          {
+            "windowId": "W03",
+            "field": "rightFin",
+            "from": 0,
+            "to": 0.6
+          },
+          {
+            "windowId": "W04",
+            "field": "overhang",
+            "from": 0.6,
+            "to": 1.5
+          },
+          {
+            "windowId": "W05",
+            "field": "leftFin",
+            "from": 0,
+            "to": 0.6
+          },
+          {
+            "windowId": "W06",
+            "field": "overhang",
+            "from": 0.6,
+            "to": 1.2
+          }
+        ],
+        "layoutChanged": false,
+        "metrics": {
+          "windowArea": 29.040000000000003,
+          "incidentKWh": 34.60969223857499,
+          "meanIncidentKWhM2": 1.1917938098682848,
+          "meanSkyView": 0.3726851851851852,
+          "feasible": false
+        }
+      },
+      {
+        "id": "A03",
+        "name": "竖向侧翼",
+        "changes": [
+          {
+            "windowId": "W03",
+            "field": "overhang",
+            "from": 1.8,
+            "to": 1.2
+          }
+        ],
+        "layoutChanged": false,
+        "metrics": {
+          "windowArea": 29.040000000000003,
+          "incidentKWh": 41.53670766499421,
+          "meanIncidentKWhM2": 1.4303273989323073,
+          "meanSkyView": 0.4808384773662552,
+          "feasible": true
+        }
+      }
+    ]
+  },
+  "modelServerSourceHashes": {
+    "server/model-client.js": "7f5a5eee18fdbceb5eb370051678ce71e9bd4382f76e936a7f19e1314c580a57",
+    "server/design-service.js": "0788853a44d1bdd2731fc410714bdbbad1fc93af2c95f26b9c4c55a014f03ae0",
+    "server/design-prompts.js": "5fdf3c996208debee4307fdacb2ccc55b39c0ffbe5c1ae3d350f2b0fcf72a0a0",
+    "server/gateway-worker.js": "dc83126a67f0c9ea3e69bde853b02f50aad66684e79a5128ad7fc25d7820267b"
+  },
+  "limitations": [
+    "Synthetic validation scene, not a surveyed client building.",
+    "Desktop Chrome interaction was inspected; no mobile UI session was executed.",
+    "Model prose and aesthetic choices remain qualitative suggestions requiring design review."
+  ],
+  "independentDeliveryValidation": {
+    "format": "tensorarchitect-facade-file-validation",
+    "schemaVersion": 1,
+    "checkedAt": "2026-12-06T00:23:24.601323+00:00",
+    "fixture": "explicit-dimension validation example, not a measured building",
+    "artifactName": "browser-complete-delivery.zip",
+    "artifactSHA256": "cfb19b50490510e7a4c10188cee16792c48eb11d913d1c4cf8db311c878080fe",
+    "runId": "run-44a320ea-72c5-4f85-b90a-c1caca57e16a",
+    "sceneSHA256": "feb6c041b3bf1be9b68d99aa0a720255b7be41f39afba1d88908d973df26da91",
+    "engineVersion": "0.2.0",
+    "pythonVersion": "3.12.16",
+    "zip": {
+      "status": "passed",
+      "reader": "Python zipfile",
+      "fileCount": 15,
+      "checks": [
+        "CRC32",
+        "unique safe names",
+        "all file SHA-256 and byte lengths",
+        "project/scene/result/baseline hash linkage"
+      ]
+    },
+    "obj": {
+      "status": "passed",
+      "vertexCount": 140,
+      "surfaceCount": 35,
+      "kindCounts": {
+        "wall": 13,
+        "glazing": 6,
+        "overhang": 6,
+        "rightFin": 2,
+        "leftFin": 2,
+        "obstacle": 6
+      },
+      "windowAreaM2": 29.040000000000006,
+      "opaqueWallAreaM2": 66.96,
+      "checks": [
+        "finite indexed vertices",
+        "inverse world transform",
+        "window and shade extents",
+        "context box extents",
+        "aperture area",
+        "opaque wall excludes apertures"
+      ]
+    },
+    "dxf": {
+      "status": "passed",
+      "parser": "ezdxf",
+      "parserVersion": "1.4.5",
+      "dxfVersion": "AC1021",
+      "insunits": 6,
+      "entityCount": 110,
+      "windowPolylineCount": 6,
+      "auditErrors": [],
+      "auditRepairs": [],
+      "checks": [
+        "independent DXF parse without repair",
+        "metre declaration",
+        "closed window geometry vs source",
+        "stable window labels",
+        "dimension graphics",
+        "section declaration"
+      ]
+    },
+    "svg": {
+      "status": "passed",
+      "parser": "Python ElementTree",
+      "windowIdCount": 6
+    },
+    "professionalSoftwareAcceptance": {
+      "status": "not-performed",
+      "software": [
+        "AutoCAD",
+        "Revit",
+        "Rhino"
+      ],
+      "note": "Parser verification is not professional CAD/BIM acceptance."
+    },
+    "sourceFilesSHA256": {
+      "dist/core/facade-io.js": "884c06eebf6887c07cc8fe9d798a5aa38fb5ddb0d8fda815e936307d8f089f9f",
+      "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
+      "dist/core/facade-solver.js": "f3893ed850160387d683f06b03d1ae3c497f63cffcf1e7b7f45003a0bd911320",
+      "scripts/validate-facade-files.py": "9323967dadbb743500a4d0c128b37c9644af454a28730cd2b96f77ea10ee8b20"
+    }
+  }
+}

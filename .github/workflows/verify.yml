@@ -42,6 +42,8 @@ jobs:
             docs/validation-results.json
             docs/browser-qa.json
             docs/browser-qa-v02.json
+            docs/browser-qa-v03.json
+            docs/design-agent-live-validation.json
             docs/facade-validation.json
             docs/facade-radiance-validation.json
             docs/facade-file-validation.json

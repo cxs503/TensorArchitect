@@ -1,4 +1,6 @@
 node_modules/
+.env*
+.dev.vars*
 .DS_Store
 artifacts/
 *.tar.gz
@@ -13,3 +15,4 @@ dist/facade-example.tensorarchitect.json
 dist/build-info.json
 docs/test-results.tap
 docs/release-validation.json
+dist/server/

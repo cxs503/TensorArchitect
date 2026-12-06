@@ -3,7 +3,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 const root = path.resolve(import.meta.dirname, '..');
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(item => item.isDirectory() ? walk(path.join(dir, item.name)) : [path.join(dir, item.name)]);
-const runtime = walk(path.join(root, 'dist')).filter(p => p.endsWith('.js'));
+const runtime = [...walk(path.join(root, 'dist')).filter(p => !p.includes('/dist/server/')), ...walk(path.join(root, 'server'))].filter(p => p.endsWith('.js'));
 for (const file of runtime) {
   const result = spawnSync(process.execPath, ['--check', file], { encoding:'utf8' });
   if (result.status !== 0) throw new Error(result.stderr || `Syntax check failed: ${file}`);

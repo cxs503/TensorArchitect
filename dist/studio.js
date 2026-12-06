@@ -1,6 +1,7 @@
 import {DEFAULT_SCENE,normalizeScene,sceneKey,alignBaseline} from './core/facade-scene.js';
 import {createFacadeProject,parseFacadeProject,serializeFacadeProject,validateFacadeProject,importWindowCSV,windowCsvTemplate,migrateLegacyProject,createDelivery} from './core/facade-io.js';
 import {FacadeViewer} from './facade-viewer.js';
+import {createDesignStudio} from './design-ui.js';
 
 const $=id=>document.getElementById(id),clone=value=>structuredClone(value);
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,9 +15,9 @@ try{
   const saved=localStorage.getItem(STORAGE);
   if(saved){try{project=parseFacadeProject(saved);}catch(error){storageBlocked=true;recoveryText=saved;initialError='本机项目无法读取，已暂停自动保存并保留原始内容。请先下载恢复文件，再打开有效项目。'+error.message;}}
 }catch{storageBlocked=true;initialError='浏览器未允许本机存储。可以继续设计，请通过“保存文件”下载项目。';}
-const state={page:'design',panel:'windows',selectedWindow:project.current.windows[0].id,selectedObstacle:project.current.obstacles[0]?.id??null,
-  result:null,baselineResult:null,missingIds:[],search:null,searchKey:null,worker:null,job:0,busy:false,exporting:false,overlay:false,mode:'elevation',history:[],build:{version:'0.2.0',sourceRevision:'unavailable'}};
-let toastTimer;
+const state={page:'ai',panel:'windows',selectedWindow:project.current.windows[0].id,selectedObstacle:project.current.obstacles[0]?.id??null,
+  result:null,baselineResult:null,missingIds:[],search:null,searchKey:null,worker:null,job:0,busy:false,exporting:false,overlay:false,mode:'elevation',history:[],build:{version:'0.3.0',sourceRevision:'unavailable'}};
+let toastTimer,designStudio;
 const viewer=new FacadeViewer($('scene-canvas'),{
   onSelectWindow:id=>selectWindow(id),onSelectObstacle:id=>selectObstacle(id)
 });
@@ -37,6 +38,7 @@ function commit(edit,{geometry=false,message='',resetSearch=false}={}){
     const before=currentKey(),beforeBaseline=sceneKey(project.baseline),next=clone(project);edit(next);
     next.current.revision=project.current.revision+1;next.updatedAt=now();
     if(geometry)next.current.provenance.geometryReviewed=false;
+    if(next.currentDesign?.appearance?.accentWindowIds)next.currentDesign.appearance.accentWindowIds=next.currentDesign.appearance.accentWindowIds.filter(id=>next.current.windows.some(w=>w.id===id));
     const clean=validateFacadeProject(next);snapshot();project=clean;
     if(before!==currentKey())invalidate();
     else if(beforeBaseline!==sceneKey(project.baseline))state.baselineResult=null;
@@ -51,7 +53,7 @@ function ensureSelection(){
 function selectedObject(){return state.panel==='obstacles'?state.selectedObstacle:state.selectedWindow;}
 function selectWindow(id){if(!project.current.windows.some(w=>w.id===id))return;state.selectedWindow=id;state.panel='windows';renderInspector();renderTable();renderSelected();viewer.setSelected(id);renderSceneLabels();}
 function selectObstacle(id){if(!project.current.obstacles.some(b=>b.id===id))return;state.selectedObstacle=id;state.panel='obstacles';renderInspector();viewer.setSelected(id);renderSceneLabels();}
-function goPage(page){state.page=page;for(const name of ['design','compare','methods'])$(name+'-page').hidden=name!==page;document.querySelectorAll('.main-nav [data-page]').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(page==='design')requestAnimationFrame(()=>viewer.resize());}
+function goPage(page){if(state.page==='ai'&&page!=='ai'&&designStudio?.flushDraft()===false)return;state.page=page;for(const name of ['ai','design','compare','methods'])$(name+'-page').hidden=name!==page;document.querySelectorAll('.main-nav [data-page]').forEach(b=>{if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});if(page==='design')requestAnimationFrame(()=>viewer.resize());if(page==='ai')designStudio?.resize();}
 function updateButtons(){
   $('undo-btn').disabled=!state.history.length||state.exporting;
   $('calculate-btn').disabled=state.busy||state.exporting;
@@ -149,7 +151,7 @@ function renderVersions(){
   $('saved-count').textContent=project.saved.length+' / 30';
   $('saved-list').innerHTML=project.saved.length?project.saved.map(v=>`<div class="saved-row"><div><strong>${escape(v.name)}</strong><small>${escape(new Date(v.createdAt).toLocaleString('zh-CN'))} · ${v.scene.windows.length} 扇窗</small></div><button class="button small" data-restore="${escape(v.id)}">恢复</button><button class="text-button" data-remove-version="${escape(v.id)}" aria-label="删除版本 ${escape(v.name)}">删除</button></div>`).join(''):'<p class="subtle">保存版本会留下完整模型快照；下载项目文件可跨设备恢复。</p>';
 }
-function renderAll(){renderHeader();renderInspector();renderSceneLabels();viewer.setScene(project.current);viewer.setSelected(selectedObject());viewer.setResult(hasResult()?state.result:null);renderTable();renderResults();renderCandidates();renderVersions();}
+function renderAll(){renderHeader();renderInspector();renderSceneLabels();viewer.setScene(project.current);viewer.setAppearance(project.currentDesign?.appearance);viewer.setSelected(selectedObject());viewer.setResult(hasResult()?state.result:null);renderTable();renderResults();renderCandidates();renderVersions();designStudio?.update();}
 function calculate(kind='calculate',quality='standard'){
   stopJob();error('');const id=++state.job,key=currentKey();state.busy=true;
   $('progress').hidden=false;$('progress-text').textContent=kind==='search'?'正在搜索并逐一复算遮阳方案…':quality==='fine'?'正在加密窗面、天空与时间采样…':'正在计算全部窗与基准…';
@@ -191,12 +193,13 @@ function addObject(kind){
     const id=uniqueId('W');if(commit(p=>p.current.windows.push({id,name:'新增窗',...slot,width,height,glassSHGC:.45,overhang:0,leftFin:0,rightFin:0,locked:false}),{geometry:true,message:'已添加 '+id+'，请填写实际尺寸。'}))selectWindow(id);
   }else{const id=uniqueId('CTX');if(commit(p=>p.current.obstacles.push({id,name:'新增外部体块',u:0,v:0,n:4,width:3,height:6,depth:3}),{geometry:true,message:'已添加 '+id+'，请填写实际尺寸与距离。'}))selectObstacle(id);}
 }
-function saveVersion(){if(project.saved.length>=30){error('最多保存 30 个版本。请先导出项目备份，或删除不需要的快照。');return;}const name=$('version-name').value.trim()||'方案 '+new Date().toLocaleString('zh-CN');if(commit(p=>p.saved.push({id:'version-'+crypto.randomUUID(),name,scene:clone(p.current),createdAt:now()}),{message:'模型版本已保存到本项目。'}))$('version-name').value='';}
+function saveVersion(){if(designStudio?.flushDraft()===false)return;if(project.saved.length>=30){error('最多保存 30 个版本。请先导出项目备份，或删除不需要的快照。');return;}const name=$('version-name').value.trim()||'方案 '+new Date().toLocaleString('zh-CN');if(commit(p=>p.saved.push({id:'version-'+crypto.randomUUID(),name,scene:clone(p.current),design:clone(p.currentDesign),createdAt:now()}),{message:'模型与设计外观已保存到本项目。'}))$('version-name').value='';}
 function download(name,data,mime='application/octet-stream'){const url=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 function safeName(){return (project.name.replace(/[^\p{L}\p{N}_.-]+/gu,'-').slice(0,80)||'facade')+'-r'+project.current.revision;}
 function loadProject(next,message){snapshot();stopJob();project=validateFacadeProject(next);state.result=null;state.baselineResult=null;state.search=null;state.searchKey=null;state.missingIds=[];storageBlocked=false;ensureSelection();persist();error('');renderAll();viewer.resetView();goPage('design');calculate();toast(message);}
 async function readFile(input,maxBytes){const file=input.files?.[0];input.value='';if(!file)return null;if(file.size>maxBytes)throw new Error('输入文件超过 '+fmt(maxBytes/1024/1024,0)+' MB 限制。');return {file,text:await file.text()};}
 async function exportDelivery(){
+  if(designStudio?.flushDraft()===false)return;
   if(!hasResult()||state.busy||state.exporting)return;
   state.exporting=true;updateButtons();const input=clone(project),result=clone(state.result),baselineResult=state.baselineResult?clone(state.baselineResult):null,filename=safeName()+'-delivery.zip';
   try{const delivery=await createDelivery(input,result,{sourceRevision:state.build.sourceRevision||'unavailable',baselineResult});download(filename,delivery.zip,'application/zip');toast('已导出 '+delivery.files.length+' 个文件，含计算记录、尺寸图与 SHA-256 清单。');}
@@ -217,7 +220,7 @@ document.addEventListener('click',event=>{
       w[change.field]=change.to;
     }
   },{geometry:true,message:'已采用候选，正在以当前场景复算。'})){goPage('design');calculate();}}
-  if(b.dataset.restore){const v=project.saved.find(v=>v.id===b.dataset.restore);if(v&&commit(p=>{p.current=clone(v.scene);},{message:'已恢复完整模型版本，可撤销。'})){goPage('design');calculate();}}
+  if(b.dataset.restore){const v=project.saved.find(v=>v.id===b.dataset.restore);if(v&&commit(p=>{p.current=clone(v.scene);p.currentDesign=clone(v.design);},{message:'已恢复模型与设计外观，可撤销。'})){goPage('design');calculate();}}
   if(b.dataset.removeVersion)commit(p=>{p.saved=p.saved.filter(v=>v.id!==b.dataset.removeVersion);},{message:'已移除版本快照，可撤销。'});
 });
 $('controls').addEventListener('change',e=>{if(e.target.dataset.field)setField(e.target);});
@@ -229,7 +232,7 @@ $('compare-search-btn').onclick=()=>calculate('search');$('cancel-btn').onclick=
 for(const [id,mode] of [['elevation-btn','elevation'],['perspective-btn','3d']])$(id).onclick=()=>{state.mode=mode;viewer.setMode(mode);$('elevation-btn').setAttribute('aria-pressed',String(mode==='elevation'));$('perspective-btn').setAttribute('aria-pressed',String(mode==='3d'));$('view-help').textContent=mode==='3d'?'拖动旋转 · 滚轮缩放':'点击对象选择 · 滚轮缩放';};
 $('overlay-btn').onclick=()=>{state.overlay=!state.overlay;viewer.setOverlay(state.overlay);$('overlay-btn').setAttribute('aria-pressed',String(state.overlay));};$('reset-view-btn').onclick=()=>viewer.resetView();
 $('save-version-btn').onclick=saveVersion;$('compare-save-btn').onclick=saveVersion;
-$('set-baseline-btn').onclick=()=>{if(commit(p=>{p.baseline=clone(p.current);},{message:'已将当前遮阳设为同场景基准。'}))calculate();};
+$('set-baseline-btn').onclick=()=>{if(commit(p=>{p.baseline=clone(p.current);p.baselineDesign=clone(p.currentDesign);},{message:'已将当前遮阳设为同场景基准。'}))calculate();};
 $('restore-baseline-btn').onclick=()=>{const aligned=alignBaseline(project.baseline,project.current);if(aligned.missingIds.length){error('基准缺少 '+aligned.missingIds.join('、')+'，请先核对并重新设置基准。');return;}const lockedChanges=project.current.windows.filter(w=>w.locked&&Object.keys(SHADES).some(field=>w[field]!==aligned.scene.windows.find(b=>b.id===w.id)[field]));if(lockedChanges.length){error('基准会修改已锁定窗 '+lockedChanges.map(w=>w.id).join('、')+' 的遮阳。请先解锁这些窗，再恢复基准。');return;}if(commit(p=>{p.current=aligned.scene;},{geometry:true,message:'已恢复基准遮阳，当前窗洞与工况保持一致。'}))calculate();};
 $('delivery-btn').onclick=exportDelivery;
 $('open-btn').onclick=()=>$('project-file').click();$('csv-dialog-btn').onclick=()=>$('csv-dialog').showModal();$('close-csv-btn').onclick=()=>$('csv-dialog').close();
@@ -245,9 +248,10 @@ $('csv-file').onchange=async e=>{
     $('csv-dialog').close();if(commit(p=>{p.current=imported.scene;},{geometry:true,resetSearch:true,message:'已导入 '+imported.scene.windows.length+' 扇窗，输入文件指纹已记录。'})){calculate();if(imported.warnings.length)error('窗表导入提示：'+imported.warnings.join(' '));}
   }catch(e){$('csv-dialog').close();error(e.message);}
 };
-document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();download(safeName()+'.tensorarchitect.json',serializeFacadeProject(project),'application/json');}if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){event.preventDefault();$('undo-btn').click();}});
-const backup=document.createElement('button');backup.id='project-export-btn';backup.className='button';backup.textContent='保存文件';backup.title='下载可恢复的项目 JSON · Ctrl/⌘ S';backup.onclick=()=>download(safeName()+'.tensorarchitect.json',serializeFacadeProject(project),'application/json');$('save-version-btn').before(backup);
-renderAll();persist();calculate();
+document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();if(designStudio?.flushDraft()!==false)download(safeName()+'.tensorarchitect.json',serializeFacadeProject(project),'application/json');}if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){event.preventDefault();$('undo-btn').click();}});
+const backup=document.createElement('button');backup.id='project-export-btn';backup.className='button';backup.textContent='保存文件';backup.title='下载可恢复的项目 JSON · Ctrl/⌘ S';backup.onclick=()=>{if(designStudio?.flushDraft()!==false)download(safeName()+'.tensorarchitect.json',serializeFacadeProject(project),'application/json');};$('save-version-btn').before(backup);
+designStudio=createDesignStudio({root:$('ai-page'),getProject:()=>project,commit,notify:toast,onAdopt:()=>{goPage('design');calculate();},onEditGeometry:()=>goPage('design')});
+renderAll();goPage('ai');persist();calculate();
 if(initialError){error(initialError);if(recoveryText){const recovery=document.createElement('button');recovery.className='button small';recovery.textContent='下载原始恢复文件';recovery.onclick=()=>download('tensorarchitect-recovery.txt',recoveryText,'text/plain');$('error-banner').append(' ',recovery);}}
 Promise.allSettled([fetch('./build-info.json').then(r=>r.ok?r.json():Promise.reject()),fetch('./validation.json').then(r=>r.ok?r.json():Promise.reject())]).then(([build,validation])=>{
   if(build.status==='fulfilled'){state.build=build.value;$('build-summary').textContent='构建 '+state.build.version+' · 源码 '+String(state.build.sourceRevision||'unavailable').slice(0,12)+(state.build.sourceDirty?'（工作区有未提交修改）':'')+'。交付包保留本次构建、输入与数值设置。';$('build-footer').textContent='v'+state.build.version+' · '+String(state.build.sourceRevision||'开发工作区').slice(0,10);}

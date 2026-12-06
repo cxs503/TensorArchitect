@@ -8,7 +8,7 @@ import { generateCandidates } from '../dist/core/optimizer.js';
 import { createProject, serializeProject, exportReport, exportCSV, exportDXF, exportOBJ } from '../dist/core/project.js';
 import { DEFAULT_SCENE, SCENE_ENGINE_VERSION } from '../dist/core/facade-scene.js';
 import { searchScene } from '../dist/core/facade-search.js';
-import { createFacadeProject, serializeFacadeProject, windowCsvTemplate, createDelivery } from '../dist/core/facade-io.js';
+import { createFacadeProject, parseFacadeProject, serializeFacadeProject, windowCsvTemplate, createDelivery } from '../dist/core/facade-io.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -24,8 +24,8 @@ const write = (relative, value) => {
 const json = (relative, value) => write(relative, JSON.stringify(value, null, 2) + '\n');
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
   entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
-const runtimeFiles = walk(path.join(root, 'dist')).filter(file =>
-  /\.(?:js|html|css)$/.test(file) && !/[/\\](?:downloads|docs)[/\\]/.test(file)).sort();
+const runtimeFiles = [...walk(path.join(root, 'dist')), ...walk(path.join(root, 'server'))].filter(file =>
+  /\.(?:js|html|css)$/.test(file) && !/[/\\](?:downloads|docs)[/\\]/.test(file) && !file.includes(path.join('dist','server') + path.sep)).sort();
 const sourceHashes = Object.fromEntries(runtimeFiles.map(file =>
   [path.relative(root, file).replaceAll(path.sep, '/'), hash(fs.readFileSync(file))]));
 const sourceContentSHA256 = hash(JSON.stringify(sourceHashes));
@@ -87,6 +87,11 @@ facadeProject.saved = facadeSearch.candidates.map(c => ({ id: c.id, name: c.labe
 facadeProject.updatedAt = generatedAt;
 write('dist/facade-example.tensorarchitect.json', serializeFacadeProject(facadeProject));
 write(`dist/downloads/TensorArchitect-v${version}-example.tensorarchitect.json`, serializeFacadeProject(facadeProject));
+const agentExampleFile = path.join(root, 'examples/agent-design-example.tensorarchitect.json');
+if (fs.existsSync(agentExampleFile)) {
+  const agentExample = parseFacadeProject(fs.readFileSync(agentExampleFile, 'utf8'));
+  write(`dist/downloads/TensorArchitect-v${version}-agent-example.tensorarchitect.json`, serializeFacadeProject(agentExample));
+}
 write('dist/downloads/facade-windows.csv', windowCsvTemplate(DEFAULT_SCENE));
 json(`dist/downloads/TensorArchitect-v${version}-benchmark.json`, {
   kind: 'validation-example', isRealProject: false, engineVersion: SCENE_ENGINE_VERSION,
@@ -133,7 +138,7 @@ if (check.status !== 0) {
 }
 const summary = JSON.parse(check.stdout.trim().split('\n').at(-1));
 const suites = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.mjs')).sort();
-const browserQA = evidence('docs/browser-qa-v02.json');
+const browserQA = evidence('docs/browser-qa-v03.json');
 const numerical = evidence('docs/facade-validation.json');
 const radiance = evidence('docs/facade-radiance-validation.json');
 const files = evidence('docs/facade-file-validation.json');
@@ -148,14 +153,17 @@ const record = {
   tests: summary.tests, syntaxFiles: summary.syntaxFiles,
   testSuites: {
     facade: suites.filter(name => name.startsWith('facade-')),
-    legacy: suites.filter(name => !name.startsWith('facade-')),
+    designAgent: suites.filter(name => /^(design-|model-|site-)/.test(name)),
+    legacy: suites.filter(name => !/^(facade-|design-|model-|site-)/.test(name)),
     execution: 'All listed Node test suites executed by scripts/check.mjs during this release.',
     tap: 'docs/test-results.tap',
   },
   independentNumerics: { facade: numerical, radiance, legacy: legacyNumerics },
   independentFileValidation: files,
   browserQA,
+  previousFacadeBrowserQA: evidence('docs/browser-qa-v02.json'),
   legacyBrowserQA: evidence('docs/browser-qa.json'),
+  designAgentQA: evidence('docs/design-agent-live-validation.json'),
   delivery: deliveryMetadata,
   acceptance: {
     softwareChecks: 'passed',
@@ -164,7 +172,7 @@ const record = {
     professionalCadReceipt: 'pending',
     fieldMeasurement: 'not-performed',
   },
-  scope: 'v0.2 uses explicit rectangular windows, ideal zero-thickness shades and local-axis context boxes in one shared geometric scene. Direct irradiance uses a declared fixed-DNI design day; exterior sky visibility is not indoor daylight or a daylight factor. SHGC is a proxy, not annual energy, HVAC load or measured savings. No design-code approval or professional sign-off is implied.',
+  scope: 'v0.3 adds real LLM-designed editable facade alternatives and visual material intentions, with local deterministic checks and a separate qualitative critic. Appearance does not change thermal properties. The retained physical engine uses explicit rectangular windows, ideal zero-thickness shades and local-axis context boxes in one shared geometric scene. Direct irradiance uses a declared fixed-DNI design day; exterior sky visibility is not indoor daylight or a daylight factor. SHGC is a proxy, not annual energy, HVAC load or measured savings. No design-code approval or professional sign-off is implied.',
 };
 json('dist/validation.json', record);
 json('docs/release-validation.json', record);
@@ -172,6 +180,8 @@ json('dist/build-info.json', { ...build, verificationStatus: 'software-checks-pa
   tests: summary.tests, browserQA: browserQA.status });
 copyDocs();
 sourceArchive();
+const workerBuild = spawnSync(process.execPath, ['scripts/build-worker.mjs'], { cwd: root, encoding: 'utf8' });
+if (workerBuild.status !== 0) throw new Error(workerBuild.stderr || 'Worker build failed');
 console.log(JSON.stringify({ status: 'software-release-verified', version,
   tests: summary.tests, runtimeFiles: Object.keys(sourceHashes).length,
   sourceRevision, sourceDirty, facadeWindows: DEFAULT_SCENE.windows.length,

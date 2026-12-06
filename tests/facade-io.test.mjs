@@ -21,7 +21,8 @@ test('v0.2 project roundtrip keeps explicit geometry, stable IDs and user review
   const p=createFacadeProject(scene);p.current.provenance.geometryReviewed=true;
   p.saved=[{id:'revision-1',name:'Initial',scene:clone(scene),createdAt:p.updatedAt}];p.result={unsafeCache:true};
   const read=parseFacadeProject(serializeFacadeProject(p));
-  assert.deepEqual(read.current,p.current);assert.deepEqual(read.saved,p.saved);assert.equal(read.id,p.id);
+  assert.deepEqual(read.current,p.current);assert.deepEqual(read.saved.map(({design,...saved})=>saved),p.saved);assert.equal(read.id,p.id);
+  assert.equal(read.saved[0].design.provenance,null);assert.deepEqual(read.saved[0].design.appearance,read.currentDesign.appearance);
   assert.equal(read.current.provenance.geometryReviewed,true);assert.equal(read.result,undefined);
   assert.throws(()=>parseFacadeProject(serializeProject(createProject())),/v0.1/);
   for(const mutate of [

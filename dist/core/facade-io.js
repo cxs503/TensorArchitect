@@ -1,5 +1,6 @@
 import { DEFAULT_SCENE, SCENE_ENGINE_VERSION, normalizeScene, sceneKey, sceneSurfaces, alignBaseline } from './facade-scene.js';
 import { parseProject } from './project.js';
+import { normalizeAppearance, normalizeDesignState, normalizeDesignHistory, compositionMetrics } from './design-agent.js';
 
 const FORMAT='tensorarchitect-facade-project';
 const MAX_PROJECT_BYTES=8*1024*1024,MAX_CSV_BYTES=1024*1024,MAX_SAVED=30;
@@ -70,9 +71,13 @@ export function validateFacadeProject(input){
     object(entry,'已保存方案');
     const id=identifier(entry.id,'方案 ID');
     if(seen.has(id))throw new RangeError('已保存方案 ID 重复。');seen.add(id);
-    return {id,name:boundedText(entry.name,'方案名称'),scene:normalizeScene(entry.scene),createdAt:timestamp(entry.createdAt,'方案时间')};
+    const scene=normalizeScene(entry.scene);
+    return {id,name:boundedText(entry.name,'方案名称'),scene,design:normalizeDesignState(entry.design,scene),createdAt:timestamp(entry.createdAt,'方案时间')};
   });
-  const out={format:FORMAT,schemaVersion:2,id:identifier(input.id,'项目 ID'),name:boundedText(input.name,'项目名称'),current:normalizeScene(input.current),baseline:normalizeScene(input.baseline),saved,updatedAt:timestamp(input.updatedAt,'项目时间')};
+  const current=normalizeScene(input.current),baseline=normalizeScene(input.baseline);
+  const out={format:FORMAT,schemaVersion:2,id:identifier(input.id,'项目 ID'),name:boundedText(input.name,'项目名称'),current,baseline,
+    currentDesign:normalizeDesignState(input.currentDesign,current),baselineDesign:normalizeDesignState(input.baselineDesign,baseline),
+    saved,designRuns:normalizeDesignHistory(input.designRuns),updatedAt:timestamp(input.updatedAt,'项目时间')};
   withinBytes(JSON.stringify(out),MAX_PROJECT_BYTES,'项目文件');
   return out;
 }
@@ -295,6 +300,78 @@ export function exportFacadeSVG(input){
   return parts.join('\n')+'\n';
 }
 
+/** Proportional elevation from actual editable apertures; finish graphics are not new physical geometry. */
+export function exportDesignSVG(input,appearanceInput){
+  const scene=normalizeScene(input),appearance=normalizeAppearance(appearanceInput,scene),f=scene.facade;
+  const W=1100,H=760,pad=90,scale=Math.min((W-2*pad)/f.width,460/f.height),left=(W-f.width*scale)/2,bottom=580;
+  const x=u=>left+u*scale,y=v=>bottom-v*scale;
+  const text=(px,py,value,size=13,anchor='start')=>'<text x="'+fixed(px)+'" y="'+fixed(py)+'" font-size="'+size+'" text-anchor="'+anchor+'">'+esc(value)+'</text>';
+  const line=(u0,v0,u1,v1,color,width=1,opacity=1)=>'<line x1="'+fixed(x(u0))+'" y1="'+fixed(y(v0))+'" x2="'+fixed(x(u1))+'" y2="'+fixed(y(v1))+'" stroke="'+color+'" stroke-width="'+width+'" opacity="'+opacity+'"/>';
+  const accentIds=new Set(appearance.accentWindowIds),metrics=compositionMetrics(scene);
+  const parts=['<?xml version="1.0" encoding="UTF-8"?>',
+    '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(scene.name)+' · 设计立面">',
+    '<title>'+esc(scene.name)+' · 设计立面</title><desc>真实窗洞口位置、宽高和遮阳边线来自可编辑场景。颜色、墙面分格和窗框线条仅为设计意向，不改变求解器的物理材料。外挑深度以文字标注。</desc>',
+    '<rect width="1100" height="760" fill="#f8f7f4"/><g font-family="sans-serif" fill="#303933">',
+    text(44,43,scene.name+' · 设计立面',23),
+    text(44,70,fixed(f.width)+' × '+fixed(f.height)+' m · '+f.id+' · 方位 '+fixed(f.azimuth)+'° · 洞口面积比 '+fixed(metrics.openingRatio*100,2)+'%'),
+    '<rect x="'+fixed(x(0))+'" y="'+fixed(y(f.height))+'" width="'+fixed(f.width*scale)+'" height="'+fixed(f.height*scale)+'" fill="'+appearance.wall+'" stroke="'+appearance.frame+'" stroke-width="1.5"/>'];
+  // Graphic finish joints are drawn behind apertures, without modifying the common solver mesh.
+  const spacing=Math.max(.3,Math.max(f.width,f.height)/60);
+  if(['horizontal','grid'].includes(appearance.pattern))for(let v=spacing;v<f.height-1e-9;v+=spacing)parts.push(line(0,v,f.width,v,appearance.accent,.75,.32));
+  if(['vertical','grid'].includes(appearance.pattern))for(let u=spacing;u<f.width-1e-9;u+=spacing)parts.push(line(u,0,u,f.height,appearance.accent,.75,.32));
+  for(const w of scene.windows){
+    const frame=accentIds.has(w.id)?appearance.accent:appearance.frame;
+    parts.push('<g data-window-id="'+esc(w.id)+'">',
+      '<rect data-aperture="true" x="'+fixed(x(w.u))+'" y="'+fixed(y(w.v+w.height))+'" width="'+fixed(w.width*scale)+'" height="'+fixed(w.height*scale)+'" fill="'+appearance.glazing+'" stroke="'+frame+'" stroke-width="'+(accentIds.has(w.id)?5:2.5)+'"/>');
+    if(w.overhang>0)parts.push(line(w.u,w.v+w.height,w.u+w.width,w.v+w.height,appearance.shade,5));
+    if(w.leftFin>0)parts.push(line(w.u,w.v,w.u,w.v+w.height,appearance.shade,5));
+    if(w.rightFin>0)parts.push(line(w.u+w.width,w.v,w.u+w.width,w.v+w.height,appearance.shade,5));
+    if(w.width*scale>60&&w.height*scale>48){
+      parts.push(text(x(w.u+w.width/2),y(w.v+w.height/2)-3,w.id,12,'middle'),
+        text(x(w.u+w.width/2),y(w.v+w.height/2)+14,fixed(w.width)+' × '+fixed(w.height)+' m',10,'middle'),
+        text(x(w.u+w.width/2),y(w.v)-9,'OH/L/R '+[w.overhang,w.leftFin,w.rightFin].map(v=>fixed(v)).join('/'),9,'middle'));
+    }
+    parts.push('</g>');
+  }
+  parts.push(text(W/2,608,fixed(f.width)+' m · 洞口比例和排列按实际输入绘制',12,'middle'));
+  const labels={wall:'墙面',shade:'遮阳',frame:'窗框',glazing:'玻璃表达',accent:'重点色'};
+  Object.keys(labels).forEach((key,index)=>parts.push('<rect x="'+(44+index*200)+'" y="632" width="22" height="22" rx="3" fill="'+appearance[key]+'" stroke="#abb3ab"/>',text(74+index*200,648,labels[key]+' '+appearance[key],12)));
+  parts.push(text(44,686,'颜色、分格与窗框描线是视觉意向；未指定实际产品、构造、反射率或玻璃性能。',12),
+    text(44,708,'OH/L/R 为遮阳外挑 m；本图不模拟光影。外部遮挡、尺寸与剖面见 facade.svg / facade.dxf。',12),
+    text(44,730,'最终几何见 scene.json / facade.obj；工程指标须使用相同场景重新求解。',12),'</g></svg>');
+  return parts.join('\n')+'\n';
+}
+
+function designRecord(project){
+  return {format:'tensorarchitect-facade-design',schemaVersion:1,scene:clone(project.current),design:clone(project.currentDesign),
+    composition:compositionMetrics(project.current),history:clone(project.designRuns),
+    interpretation:{paletteAndPattern:'视觉意向；不是物理材料参数，不改变 SHGC 或求解器遮挡几何',
+      composition:'面积比、窗宽高比和中心排列是几何描述，不是美学评分；尺寸类型和行列按 0.01 m 容差归组',
+      scope:'单个竖直立面上的矩形窗及零厚度遮阳；不包含建筑平面、体量、构造或施工图',
+      provenance:'模型运行元数据由服务记录；项目 JSON 可以编辑，不构成身份签名或专业审查'}};
+}
+export function exportDesignJSON(input){return canonicalFile(designRecord(validateFacadeProject(input)));}
+
+/** An offline, escaped design brief accompanies the numeric engineering report. */
+export function exportDesignNotes(input){
+  const project=validateFacadeProject(input),design=project.currentDesign,scene=project.current,metrics=compositionMetrics(scene),run=design.provenance;
+  const items=values=>values.length?'<ul>'+values.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul>':'<p>未填写。</p>';
+  const svg=exportDesignSVG(scene,design.appearance).replace(/^<\?xml[^>]*\?>\s*/,'');
+  return '<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:"><title>'+esc(project.name)+' · 设计说明</title>'+
+    '<style>body{font:15px/1.7 system-ui,sans-serif;color:#303933;max-width:1100px;margin:40px auto;padding:0 28px}h1{font-size:30px}h2{margin-top:34px;font-size:21px}svg{width:100%;height:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin:18px 0}th,td{border:1px solid #ccd2c9;padding:9px;text-align:left;overflow-wrap:anywhere}th{background:#f2f3ee}.scope{padding:16px;background:#f3f1e9}pre{white-space:pre-wrap;overflow-wrap:anywhere}@media print{svg,table{break-inside:avoid}}</style></head><body>'+
+    '<h1>'+esc(design.name||project.name)+' · 设计说明</h1><p class="scope">'+(design.scope==='concept'?'概念立面：可调整未锁定的矩形窗洞口位置、尺寸与遮阳。':'既有立面改造：Agent 仅调整遮阳与外观意向。')+'本说明对应当前保存的真实场景；颜色、纹理和材料意向不代表物理材料性能、构造选型或专业验收。</p>'+
+    '<h2>设计任务与意图</h2><p>'+esc(design.brief||'未填写设计任务。')+'</p><p>'+esc(design.intent||'未填写设计意图。')+'</p>'+svg+
+    '<h2>构图依据</h2>'+table(['维度','设计说明'],[['节奏',design.composition.rhythm||'未填写'],['主次',design.composition.hierarchy||'未填写'],['比例',design.composition.proportion||'未填写']])+
+    table(['真实几何描述','数值'],[['窗数量',metrics.windowCount],['立面面积 m²',fixed(metrics.facadeArea)],['洞口总面积 m²',fixed(metrics.windowArea)],['洞口面积比',fixed(metrics.openingRatio*100,2)+'%'],['平均窗宽高比',fixed(metrics.meanAspectRatio)],['宽高比极差',fixed(metrics.aspectRatioSpread)],['窗中心行 / 列数量',metrics.rowCount+' / '+metrics.columnCount],['宽 / 高尺寸类型数量',metrics.widthTypes+' / '+metrics.heightTypes]])+
+    '<p>行列与尺寸类型按 0.01 m 容差归组。这些量用于核对设计描述，不构成审美优劣评分；构图文字保留设计者的判断。</p>'+
+    '<h2>材料与配色意向</h2>'+items(design.appearance.materialIntent)+table(['表达部位','颜色'],Object.entries({墙面:design.appearance.wall,遮阳:design.appearance.shade,窗框:design.appearance.frame,玻璃表达:design.appearance.glazing,重点色:design.appearance.accent}))+
+    '<p>墙面图案：'+esc(design.appearance.pattern)+'；重点窗：'+esc(design.appearance.accentWindowIds.join('、')||'无')+'。图案只在视觉层绘制，窗框为表达线条；实际材料参数仍以 scene.json 的逐窗 glassSHGC 为准。</p>'+
+    '<h2>设计取舍</h2>'+items(design.tradeoffs)+'<h2>待验证事项</h2>'+items(design.unverified)+
+    '<h2>当前可编辑尺寸</h2>'+table(['窗 ID','u / v m','宽 / 高 m','水平遮阳 / 左翼板 / 右翼板 m','SHGC','锁定'],scene.windows.map(w=>[w.id,[w.u,w.v].map(v=>fixed(v)).join(' / '),[w.width,w.height].map(v=>fixed(v)).join(' / '),[w.overhang,w.leftFin,w.rightFin].map(v=>fixed(v)).join(' / '),fixed(w.glassSHGC),w.locked?'是':'否']))+
+    '<h2>生成来源</h2>'+(run?table(['运行字段','记录'],[['提供方',run.provider],['模型',run.model],['运行 ID',run.id],['完成时间',run.completedAt],['输入摘要',run.inputHash],['输出摘要',run.outputHash],['调用次数 / 修复次数',run.attempts+' / '+run.repairs]])+'<p>以上为保存的模型调用元数据。当前场景还可继续手工编辑；元数据与内容哈希不构成第三方签名，也不证明设计已通过专业审查。</p>':'<p>当前设计未记录模型调用来源；本文件不声称由大模型生成。</p>')+
+    '<p>设计状态、当前场景及最多 10 次有界运行记录见 design.json；全部交付文件的字节摘要见 manifest.json。物理计算、设计工况和同场景遮阳基准比较见 report.html。概念方案改变洞口时，遮阳基准比较不表示整个设计的改善。</p></body></html>\n';
+}
+
 function finite(value,label,min=0,max=Infinity){
   if(typeof value!=='number'||!Number.isFinite(value)||value<min-1e-9||value>max+1e-9)throw new TypeError(label+'必须是范围内有限数字。');
   return value;
@@ -383,6 +460,9 @@ export async function createRunManifest(input,result,{sourceRevision,baselineRes
     transform:{worldAxes:{x:'east',y:'up',z:'north'},localAxes:{u:'rightwards when facing facade from outside',v:'up',n:'outward'},origin:clone(s.facade.origin),azimuthDegrees:s.facade.azimuth,
       tangent:{x:-Math.cos(a),y:0,z:Math.sin(a)},normal:{x:Math.sin(a),y:0,z:Math.cos(a)},formula:'world = origin + u * tangent + v * up + n * normal'},
     input:{scene:clone(s),sceneSHA256:await digest(canonicalFile(s)),physicalSceneSHA256:await digest(sceneKey(s)),projectSHA256:await digest(serializeFacadeProject(project)),provenance:clone(s.provenance)},
+    design:{sha256:await digest(canonicalFile(designRecord(project))),current:clone(project.currentDesign),composition:compositionMetrics(s),historyCount:project.designRuns.length,
+      appearancePolicy:'颜色、纹理、窗框描线和材料意向仅用于视觉表达；物理输入仍以 scene.json 为准，未改变 SHGC 或求解器几何',
+      provenancePolicy:'保存的模型运行元数据并非签名认证；几何与外观可继续手工编辑，运行来源不表示工程审查通过'},
     result:{sha256:await digest(canonicalFile(result)),evidence:resultEvidence(result),
       sceneMetadataDiffers:canonical(normalizeScene(result.scene))!==canonical(s),
       metadataPolicy:'result.json 保留求解时的完整场景快照；报告和 CSV 窗名称使用本次输入场景。仅名称、revision 和来源可不同，物理 sceneKey 必须完全相同。'},
@@ -390,7 +470,7 @@ export async function createRunManifest(input,result,{sourceRevision,baselineRes
     assurance:{geometryReview:{value:s.provenance.geometryReviewed,meaning:'仅为用户对输入几何的复核声明；不证明专业软件兼容、现场测量或计算认证'},
       professionalSoftwareAcceptance:'not-performed',integrity:'SHA-256 绑定本次输入、结果与文件字节；不是电子签名、真实来源认证或工程精度保证',
       exportGeometry:'共享 sceneSurfaces；洞口墙面已切分；玻璃和遮阳为零厚度设计面；不含 BIM 语义或构造'},
-    limitations:[...result.assumptions,'仅支持一个竖直平面上的矩形窗和外部轴对齐箱体；导入 CSV 是尺寸输入，不是 CAD/BIM 语义导入。','DXF 尺寸为可编辑线与文字，不是关联尺寸对象；未在 AutoCAD/Revit/Rhino 中做本次文件验收。','用户的几何复核标记、源码版本标签和来源文件名都不是签名认证；真实项目仍需核对尺寸、单位、原点和北向。'],
+    limitations:[...result.assumptions,'仅支持一个竖直平面上的矩形窗和外部轴对齐箱体；导入 CSV 是尺寸输入，不是 CAD/BIM 语义导入。','DXF 尺寸为可编辑线与文字，不是关联尺寸对象；未在 AutoCAD/Revit/Rhino 中做本次文件验收。','用户的几何复核标记、源码版本标签和来源文件名都不是签名认证；真实项目仍需核对尺寸、单位、原点和北向。','设计配色、墙面分格、窗框描线和材料意向不改变物理材料或遮挡网格；不模拟真实材质、构造或光影。','概念设计改变洞口后，同场景基准只比较遮阳尺寸，不表示整个设计的性能改善；构图描述不是美学评分。'],
     files:[]
   };
   return manifest;
@@ -402,6 +482,7 @@ function checkedReportInputs(input,result,manifest,baselineResult){
   if(manifest.format!=='tensorarchitect-facade-run'||manifest.schemaVersion!==1||manifest.engineVersion!==SCENE_ENGINE_VERSION)throw new RangeError('运行清单格式或版本不正确。');
   identifier(manifest.runId,'运行 ID');timestamp(manifest.createdAt,'运行时间');
   if(canonical(manifest.input?.scene)!==canonical(project.current)||canonical(manifest.result?.evidence)!==canonical(resultEvidence(result)))throw new RangeError('运行清单与当前输入或报告指标不一致，请重新创建交付包。');
+  if(canonical(manifest.design?.current??null)!==canonical(project.currentDesign)||canonical(manifest.design?.composition??null)!==canonical(compositionMetrics(project.current)))throw new RangeError('运行清单与当前设计状态不一致，请重新创建交付包。');
   const comparison=comparisonFor(project,result,baselineResult);
   if(manifest.comparison?.status!==comparison.status||canonical(manifest.comparison?.alignedScene)!==canonical(comparison.alignedScene)||canonical(manifest.comparison?.missingIds)!==canonical(comparison.missingIds)||canonical(manifest.comparison?.changes)!==canonical(comparison.changes))throw new RangeError('运行清单与当前基准比较不一致。');
   if(canonical(manifest.comparison.baselineEvidence)!==canonical(baselineResult?resultEvidence(baselineResult):null))throw new RangeError('运行清单中的基准结果不匹配。');
@@ -487,7 +568,7 @@ function zipStore(files,createdAt){
 }
 function deliveryReadme(project,manifest){
   return '# TensorArchitect 立面交付包\n\n运行 ID：'+manifest.runId+'\n生成时间：'+manifest.createdAt+'\n引擎：'+SCENE_ENGINE_VERSION+'\n\n'+
-    '## 打开和复算\n\n- report.html：可离线打开的自包含报告；没有外部脚本、字体或网络依赖。\n- project.tensorarchitect.json：在 v0.2 工作台导入项目后，用清单中的采样质量重新计算；不保存旧结果为有效缓存。\n- scene.json：本次完整规范化输入，所有长度为 m。\n- result.json：本次完整逐窗与逐点计算结果，不能在修改输入后继续使用。\n- baseline-aligned.scene.json / baseline-result.json（若有）：在当前场景中仅替换同 ID 窗的基准遮阳尺寸。缺失 ID 时不得报告改善。\n- facade.obj：与求解器/视图共用的世界坐标面网格；x 东、y 上、z 北，单位 m。含真实窗洞口；窗和遮阳为零厚度面。\n- facade.dxf：局部 u/v 尺寸立面及 A–A 剖面，单位 m；尺寸是线和文字，不是关联 DIMENSION。\n- facade.svg：带尺寸的局部立面，可直接查看；遮挡体是裁切后的投影。\n- window-metrics.csv：逐窗实际计算数据；列名含分母和单位。\n- manifest.json：输入、结果、基准和每个交付文件的 SHA-256 摘要；清单不摘要自身，以避免自引用。\n\n'+
+    '## 打开和复算\n\n- report.html：可离线打开的自包含报告；没有外部脚本、字体或网络依赖。\n- project.tensorarchitect.json：在工作台导入项目后，用清单中的采样质量重新计算；保留当前/基准/已保存方案的外观和设计理由，不保存旧结果为有效缓存。\n- scene.json：本次完整规范化输入，所有长度为 m。\n- design.json：当前可编辑场景、配色和材料意向、设计理由、构图几何描述及最多 10 次有界模型运行记录；不含凭据。\n- design-elevation.svg：依据当前真实窗洞口比例绘制的设计立面；色彩、图案、窗框线条不改变物理模型。\n- design-notes.html：可离线打开的设计说明，含任务、构图依据、材料意向、取舍、待验证事项和来源记录。\n- result.json：本次完整逐窗与逐点计算结果，不能在修改输入后继续使用。\n- baseline-aligned.scene.json / baseline-result.json（若有）：在当前场景中仅替换同 ID 窗的基准遮阳尺寸。缺失 ID 时不得报告改善。\n- facade.obj：与求解器/视图共用的世界坐标面网格；x 东、y 上、z 北，单位 m。含真实窗洞口；窗和遮阳为零厚度面。\n- facade.dxf：局部 u/v 尺寸立面及 A–A 剖面，单位 m；尺寸是线和文字，不是关联 DIMENSION。\n- facade.svg：带尺寸的局部立面，可直接查看；遮挡体是裁切后的投影。\n- window-metrics.csv：逐窗实际计算数据；列名含分母和单位。\n- manifest.json：输入、结果、设计、基准和每个交付文件的 SHA-256 摘要；清单不摘要自身，以避免自引用。\n\n'+
     '## 接收检查\n\n1. 核对来源、单位、原点、立面朝向、窗 ID、窗尺寸、外部箱体与分析工况。\n2. 对 manifest.json 的 files 列表逐一计算文件原始字节的 SHA-256，核对 sizeBytes 和 sha256。JSON 摘要使用包内实际规范化 UTF-8 文件字节（带末尾换行）。\n3. 在目标专业软件实际打开几何，并记录软件名、版本、单位、轴向、对象数与尺寸检查；本包不声称已通过 AutoCAD、Revit 或 Rhino 验收。\n4. 标为 geometryReviewed 的值仅来自用户确认；不替代接收复核、签章或计算认证。\n\n'+
     '## 范围\n\n恒定 DNI 的指定设计时段、矩形窗和零厚度遮阳；SHGC 折算直射得热不是全年能耗、制冷负荷或节能量；窗外天空可见比例不是室内采光或规范指标。CSV 尺寸导入不等同于 CAD/BIM 导入；当前不含 IFC 对象语义、构造节点、结构连接、审批签名或现场测量认证。\n\n'+
     'SHA-256 只用于字节一致性核对，不能验证调用方提供的源码版本、来源文件或结果的真实性。ZIP 文件自身的摘要由下载操作返回并在包外记录，避免循环自引用。\n\n'+
@@ -501,6 +582,9 @@ export async function createDelivery(input,result,{sourceRevision,baselineResult
   const files=[
     {name:'project.tensorarchitect.json',mime:'application/json',content:serializeFacadeProject(project)},
     {name:'scene.json',mime:'application/json',content:canonicalFile(project.current)},
+    {name:'design.json',mime:'application/json',content:canonicalFile(designRecord(project))},
+    {name:'design-elevation.svg',mime:'image/svg+xml',content:exportDesignSVG(project.current,project.currentDesign.appearance)},
+    {name:'design-notes.html',mime:'text/html',content:exportDesignNotes(project)},
     {name:'result.json',mime:'application/json',content:canonicalFile(result)},
     {name:'facade.obj',mime:'text/plain',content:exportFacadeOBJ(project.current)},
     {name:'facade.dxf',mime:'application/dxf',content:exportFacadeDXF(project.current)},

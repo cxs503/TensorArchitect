@@ -3,6 +3,7 @@
  * from the canonical scene module; colour values come from completed results.
  */
 import { sceneSurfaces, toWorld, sceneKey } from './core/facade-scene.js';
+import { normalizeAppearance } from './core/design-agent.js';
 
 const RAD = Math.PI / 180;
 const TAU = Math.PI * 2;
@@ -62,6 +63,8 @@ export class FacadeViewer {
     this.onSelectObstacle = onSelectObstacle;
     this.mode = 'elevation';
     this.overlay = false;
+    this.appearance = normalizeAppearance();
+    this.presentation = false;
     this.scene = null;
     this.surfaces = [];
     this.result = null;
@@ -177,6 +180,11 @@ export class FacadeViewer {
   }
 
   setOverlay(enabled) { this.overlay = Boolean(enabled); this.requestRender(); }
+
+  /** Colours and surface markings express material intent; they add no occluders. */
+  setAppearance(appearance) { this.appearance = normalizeAppearance(appearance); this.requestRender(); }
+
+  setPresentation(enabled) { this.presentation = Boolean(enabled); this.requestRender(); }
 
   resetView() {
     this.zoom = 1;
@@ -321,15 +329,30 @@ export class FacadeViewer {
 
   drawSurface(surface) {
     const c = this.ctx, selected = surface.ownerId === this.selectedId;
+    const a = this.appearance;
     if (surface.kind === 'wall') {
-      this.worldPolygon(surface.points, '#f7f9f9', null);
+      const polygon = this.worldPolygon(surface.points, a.wall, null);
+      // Clip surface colour lines to canonical wall polygons, including real holes.
+      if (a.pattern !== 'none') {
+        c.save(); this.path(polygon); c.clip();
+        c.strokeStyle = a.frame; c.globalAlpha = .13; c.lineWidth = .75;
+        const f = this.scene.facade;
+        if (a.pattern === 'horizontal' || a.pattern === 'grid') for (let v=.55;v<f.height;v+=.55) {
+          this.path([this.at(0,v),this.at(f.width,v)],false);c.stroke();
+        }
+        if (a.pattern === 'vertical' || a.pattern === 'grid') for (let u=.6;u<f.width;u+=.6) {
+          this.path([this.at(u,0),this.at(u,f.height)],false);c.stroke();
+        }
+        c.restore();
+      }
       return;
     }
     if (surface.kind === 'glazing') {
       const value = this.resultWindows.get(surface.ownerId)?.incidentKWhM2;
       const color = this.overlay && Number.isFinite(value) ? heatColour(value, this.heatMax)
-        : selected ? '#a1c0c5' : '#b2c9d3';
-      const p = this.worldPolygon(surface.points, color, selected ? '#16796e' : '#607f8f', selected ? 1.6 : 1.05);
+        : a.glazing;
+      const frame = a.accentWindowIds.includes(surface.ownerId) ? a.accent : a.frame;
+      const p = this.worldPolygon(surface.points, color, selected ? '#16796e' : frame, selected ? 2.4 : 2);
       if (this.overlay && this.result) {
         c.save(); this.path(p); c.clip();
         for (const cell of this.windowGrid.get(surface.ownerId) || []) this.worldPolygon(cell.points, heatColour(cell.value, this.heatMax), null);
@@ -358,7 +381,8 @@ export class FacadeViewer {
       return;
     }
     if (['overhang','leftFin','rightFin'].includes(surface.kind)) {
-      const p = this.worldPolygon(surface.points, selected ? '#82aaa7' : '#b7c9cc', selected ? '#397d75' : '#72929c', selected ? 1.35 : .9);
+      const shade = a.accentWindowIds.includes(surface.ownerId) ? a.accent : a.shade;
+      const p = this.worldPolygon(surface.points, shade, selected ? '#397d75' : a.frame, selected ? 1.8 : 1.1);
       this.hits.push({ id: surface.ownerId, type: 'window', polygon: p, edge: this.mode === 'elevation' });
     }
   }
@@ -482,14 +506,14 @@ export class FacadeViewer {
   render() {
     const c=this.ctx;
     c.setTransform(this.dpr,0,0,this.dpr,0,0);
-    c.fillStyle='#eef4f7';c.fillRect(0,0,this.width,this.height);
+    c.fillStyle=this.presentation?'#eeeee8':'#eef4f7';c.fillRect(0,0,this.width,this.height);
     this.hits=[];
     if (!this.scene || this.sceneError) {
       this.pill(this.sceneError || '请载入立面场景',this.width/2,this.height/2,{size:14,colour:'#607987'});
       return;
     }
     this.projection();
-    this.drawGrid();
+    if(!this.presentation)this.drawGrid();
     const surfaces=this.surfaces.slice().sort((a,b)=>
       mean(a.points.map(p=>this.raw(p).depth))-mean(b.points.map(p=>this.raw(p).depth)));
     if(this.mode==='elevation') {
@@ -499,9 +523,7 @@ export class FacadeViewer {
     for(const surface of surfaces)this.drawSurface(surface);
     this.facadeOutline();
     this.drawElevationContext();
-    this.drawLabels();
-    this.drawDimensions();
-    this.drawHeading();
+    if(!this.presentation){this.drawLabels();this.drawDimensions();this.drawHeading();}
     this.drawLegend();
   }
 
