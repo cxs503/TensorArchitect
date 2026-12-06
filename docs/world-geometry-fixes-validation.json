@@ -1,0 +1,88 @@
+{
+  "format": "tensorarchitect-a-geometry-fix-validation",
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-06T09:48:49.625376+00:00",
+  "scriptSHA256": "46f308c0bd77dcc5e7d8af129d8e2a1a2d3ec50c86ddfbdb4791863ffca68d8c",
+  "passed": true,
+  "cases": [
+    {
+      "caseId": "fallingwater",
+      "passed": true,
+      "blendSHA256": "a1a2548dc5896b190b59ca22dcd7d9333318c1c56e666f4e17b6bfd9c847d459",
+      "method": "Downward rays from all four guesthouse floor footprint corners and the centre must hit the actual terrain surface within 1 mm of the floor underside.",
+      "samples": [
+        {
+          "sampleXYM": [
+            1.5,
+            13.0
+          ],
+          "hitZM": 8.149999618530273,
+          "verticalGapM": 9.5367431640625e-07,
+          "passed": true
+        },
+        {
+          "sampleXYM": [
+            1.5,
+            23.0
+          ],
+          "hitZM": 8.149999618530273,
+          "verticalGapM": 9.5367431640625e-07,
+          "passed": true
+        },
+        {
+          "sampleXYM": [
+            18.5,
+            13.0
+          ],
+          "hitZM": 8.149999618530273,
+          "verticalGapM": 9.5367431640625e-07,
+          "passed": true
+        },
+        {
+          "sampleXYM": [
+            18.5,
+            23.0
+          ],
+          "hitZM": 8.149999618530273,
+          "verticalGapM": 9.5367431640625e-07,
+          "passed": true
+        },
+        {
+          "sampleXYM": [
+            10.0,
+            18.0
+          ],
+          "hitZM": 8.149999618530273,
+          "verticalGapM": 9.5367431640625e-07,
+          "passed": true
+        }
+      ],
+      "waterTerrainIntersections": [
+        {
+          "object": "Bear Run lower water",
+          "intersectingFacePairs": 0,
+          "passed": true
+        },
+        {
+          "object": "Bear Run upstream",
+          "intersectingFacePairs": 0,
+          "passed": true
+        }
+      ],
+      "terrainBasis": "estimated-context-no-surveyed-contours",
+      "blendUnmodified": true
+    },
+    {
+      "caseId": "sesc-pompeia",
+      "passed": true,
+      "blendSHA256": "adf96e7507c3df525a621fef2371eb19d5a3eb6ac7d2eac3129a639b6dc6c898",
+      "method": "Inspect actual saved wall-cell vertices: every rectangular outer boundary retains all four exact corners on both faces; tolerance 0.01 mm.",
+      "wallCells": 192,
+      "testedCorners": 1536,
+      "maximumCornerDistanceM": 7.105427357601002e-15,
+      "failures": [],
+      "blendUnmodified": true
+    }
+  ],
+  "scope": "Targets two observed presentation-geometry defects; does not establish as-built accuracy or engineering approval."
+}

@@ -1,0 +1,169 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "bibliotheca-alexandrina",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "直径160米的倾斜圆盘屋顶",
+      "最高约32米圆形石墙",
+      "北向锯齿采光构件",
+      "七级阅览台地",
+      "环绕水池与球形天文馆"
+    ],
+    "dimensions": {
+      "diameterM": 160,
+      "roofMaxHeightM": 32,
+      "basementDepthM": 12,
+      "readingTerraces": 7
+    },
+    "presentationGroundZ": -0.4,
+    "camera": {
+      "location": [
+        205,
+        -228,
+        185
+      ],
+      "target": [
+        7,
+        0,
+        11
+      ]
+    },
+    "notes": [
+      "屋顶细格、台地间距和天文馆尺寸为估计；外墙使用原创示意笔画，未复制原建筑文字艺术。"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -105.0,
+      -108.5,
+      -12.0
+    ],
+    "max": [
+      126.0,
+      91.0,
+      32.0
+    ],
+    "size": [
+      231.0,
+      199.5,
+      44.0
+    ]
+  },
+  "objects": 387,
+  "meshObjects": 104,
+  "materials": 20,
+  "collections": 7,
+  "features": {
+    "circular_stone_enclosure": 1,
+    "inclined_disc_roof": 1,
+    "northlight_glazing": 1,
+    "sawtooth_roof": 1,
+    "roof_grid": 1,
+    "stepped_reading_terrace": 7,
+    "interior_furniture": 14,
+    "reading_hall_column": 45,
+    "estimated_inscription_pattern": 279,
+    "reflecting_pool": 1,
+    "public_plaza": 1,
+    "planetarium_sphere": 1,
+    "planetarium_plinth": 1,
+    "entry_stairs": 28
+  },
+  "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_b.py": "3d6179d67ce6ad3d4feadb09d0140b0ecb5b2d6c609c48f94b62f341bd5d79c0",
+    "docs/world-case-sources-b.json": "da8435478fd10753731a9e1faafd07a578856b9a97df417091d84b9c078c9017"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 581603,
+    "sha256": "59d651d9a6b46a9b3753ba92a1cbec8e45a5611fc8f16a1593c562a8fb6867d5",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "bibliotheca-alexandrina",
+    "strideFloats": 10,
+    "vertices": 161106,
+    "opaqueVertices": 159588,
+    "triangles": 53702,
+    "bounds": {
+      "min": [
+        -105.0,
+        -108.5,
+        -12.0
+      ],
+      "max": [
+        126.0,
+        91.0,
+        32.0
+      ],
+      "size": [
+        231.0,
+        199.5,
+        44.0
+      ]
+    },
+    "objects": 382,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 6444620
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 56.629,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1168269,
+        "sha256": "3aac035c32f06261b0cb0292753f6512dddf1a400ee67344926d4ea6eaec9712"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 70140,
+        "sha256": "d072e1acf1b6a3fc5d93ddeac3b5d9a4ed77aa08e463ce696665ded12c8aa51f"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 57.92,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1173876,
+        "sha256": "ff672bb279eefb6ac8c3d036ddd58c7e193272903f07002ca12dec38fba61ac6"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 65601,
+        "sha256": "763caa31e5933074cb2783a7c08a1b9a4744b786115f070052ce6638cf021104"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "bibliotheca-alexandrina.blend",
+    "bytes": 495803,
+    "sha256": "ecc4d41ab7b105e5477c1a9d13241cddb298ca9a01cb4167421214942d5ced24"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 115.397
+}

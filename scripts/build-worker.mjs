@@ -18,11 +18,33 @@ for (const filename of walk(dist).sort()) {
   const data = fs.readFileSync(filename);
   assets[name] = { mime: types[path.extname(filename)] || 'application/octet-stream', content: data.toString('base64'), etag: createHash('sha256').update(data).digest('hex') };
 }
+const worldManifestFile=path.join(dist,'world-models.json');
+const remoteWorldAssets={};
+if(fs.existsSync(path.join(dist,'world.html'))&&!fs.existsSync(worldManifestFile))throw new Error('World model page requires its complete asset catalogue');
+if(fs.existsSync(worldManifestFile)){
+  const world=JSON.parse(fs.readFileSync(worldManifestFile,'utf8'));
+  if(world.format!=='tensorarchitect-world-catalogue'||world.models?.length!==24||new Set(world.models.map(m=>m.id)).size!==24)throw new Error('World model catalogue must contain 24 distinct cases');
+  if(!/^[a-f0-9]{40}$/.test(world.assetRevision))throw new Error('World assets require an immutable Git revision');
+  for(const item of world.models){
+    if(!/^[a-z0-9-]+$/.test(item.id))throw new Error('Invalid world case ID');
+    if(item.status!=='verified-rendered'||Object.keys(item.files||{}).length!==8)throw new Error('World case delivery is incomplete: '+item.id);
+    for(const [key,record] of Object.entries(item.files)){
+      if(!/^[a-z0-9.-]+$/.test(record.filename)||!/^[a-f0-9]{64}$/.test(record.sha256))throw new Error('Invalid world asset record');
+      const route='/world-assets/'+item.id+'/'+record.filename;
+      remoteWorldAssets[route]={url:'https://raw.githubusercontent.com/cxs503/TensorArchitect/'+world.assetRevision+'/examples/world-buildings/'+item.id+'/'+record.filename,
+        bytes:record.bytes,sha256:record.sha256,mime:record.mime,
+        ...(key==='blend'?{download:record.filename}:{})};
+    }
+  }
+}
 const serverDirectory = path.join(root, 'server'), sourceFile = path.join(serverDirectory, 'site-worker.js');
 if (!fs.lstatSync(serverDirectory).isDirectory() || !fs.lstatSync(sourceFile).isFile()) throw new Error('Site handler must be a regular source file without symbolic links');
 const source = fs.readFileSync(sourceFile, 'utf8');
 const output = source + '\nconst ASSETS = ' + JSON.stringify(assets) + `;
-const lookup = (pathname, request) => {
+const remoteWorldAssets = ${JSON.stringify(remoteWorldAssets)};
+const worldLookup = createWorldAssetLookup(remoteWorldAssets);
+const lookup = async (pathname, request) => {
+  if(Object.hasOwn(remoteWorldAssets,pathname))return worldLookup(pathname,request);
   const key = pathname === '/' ? '/index.html' : pathname;
   const asset = ASSETS[key];
   if (!asset) return null;

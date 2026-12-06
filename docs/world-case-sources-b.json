@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 1,
+  "group": "B",
+  "cases": {
+    "rolex-learning-center": {
+      "name": "劳力士学习中心",
+      "scope": "单层主建筑、14庭院、起伏楼板与屋顶、玻璃围护及选择性阅览陈设",
+      "sources": [
+        {
+          "url": "https://www.epfl.ch/campus/visitors/buildings/rolex-learning-center/building/",
+          "publisher": "EPFL",
+          "title": "EPFL · 劳力士学习中心",
+          "evidence": "SANAA设计；连续开放空间，起伏地面围绕内部庭院，曲面屋顶由细柱支承。"
+        },
+        {
+          "url": "https://infoscience.epfl.ch/server/api/core/bitstreams/2007cc7c-16f8-458a-b780-10bfd86823b4/content",
+          "publisher": "EPFL institutional research archive / 2018 Building Performance Analysis Conference",
+          "locator": "PDF正文“OUTDOOR COMFORT SIMULATION”段，印刷页660–661",
+          "title": "EPFL institutional research archive / 2018 Building Performance Analysis Conference · 劳力士学习中心",
+          "evidence": "研究正文列平面166×120米、14处孔洞。"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "surveyed": false,
+      "engineeringApproved": false,
+      "externalMeshAssetsUsed": false,
+      "publishedDimensions": [
+        {
+          "field": "envelopeM",
+          "value": [
+            166,
+            120
+          ],
+          "sourceIndex": 1
+        },
+        {
+          "field": "patioCount",
+          "value": 14,
+          "sourceIndex": 1
+        }
+      ],
+      "estimatedDimensions": [
+        "14庭院位置、椭圆近似轮廓与朝向",
+        "起伏曲面高程及控制函数",
+        "幕墙分格、细柱和屋面厚度",
+        "书架、桌椅和校园铺装"
+      ],
+      "omissions": [
+        "原设计完整曲面控制网",
+        "所有服务房间、隔声玻璃包间及固定家具",
+        "地下层与邻近校园建筑"
+      ],
+      "modeledFeatures": [
+        "单层主建筑",
+        "14庭院",
+        "起伏楼板与屋顶",
+        "玻璃围护及选择性阅览陈设"
+      ],
+      "representation": "architectural-research-reconstruction"
+    },
+    "twa-flight-center": {
+      "name": "TWA 航空中心",
+      "scope": "历史航站主厅、四翼屋盖、分叉支承、夹层、休息区及两条登机通道",
+      "sources": [
+        {
+          "url": "https://www.twahotel.com/hotel",
+          "publisher": "TWA Hotel",
+          "title": "TWA Hotel · TWA 航空中心",
+          "evidence": "运营方确认Eero Saarinen的1962年航站；主厅、下沉休息区和登机管道保留在酒店中。"
+        },
+        {
+          "url": "https://www.twahotel.com/hotel-project-would-revive-embodiment-jet-age-kennedy-airport",
+          "publisher": "TWA Hotel转载历史报道",
+          "qualification": "该尺度来自运营方收录的报道，并非原施工图。",
+          "title": "TWA Hotel转载历史报道 · TWA 航空中心",
+          "evidence": "屋盖展宽记为310英尺。"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "surveyed": false,
+      "engineeringApproved": false,
+      "externalMeshAssetsUsed": false,
+      "publishedDimensions": [
+        {
+          "field": "overallRoofWidthM",
+          "value": 94.488,
+          "original": "310 ft × 0.3048",
+          "sourceIndex": 1
+        }
+      ],
+      "estimatedDimensions": [
+        "四片混凝土壳的曲率、厚度和缝隙",
+        "玻璃曲面、支承分叉和夹层轮廓",
+        "大厅进深、楼梯、休息区及通道截面和长度"
+      ],
+      "omissions": [
+        "完整机场卫星厅",
+        "后来增建的两座酒店楼",
+        "原始结构节点、所有室内细部与历史标识"
+      ],
+      "modeledFeatures": [
+        "历史航站主厅",
+        "四翼屋盖",
+        "分叉支承",
+        "夹层",
+        "休息区及两条登机通道"
+      ],
+      "representation": "architectural-research-reconstruction"
+    },
+    "therme-vals": {
+      "name": "瓦尔斯温泉浴场",
+      "scope": "石质室体、分离屋顶与草坡、主要室内外池、南向开口及层理细部",
+      "sources": [
+        {
+          "url": "https://7132.com/media/rqvnkqir/7132-broschuere-spa.pdf",
+          "publisher": "7132 Therme",
+          "locator": "PDF第3–4页（零基页2–3）",
+          "title": "7132 Therme · 瓦尔斯温泉浴场",
+          "evidence": "1996年Peter Zumthor温泉建筑；当地瓦尔斯石英岩形成墙地面，窄缝采光，具有室内与室外水池。"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "surveyed": false,
+      "engineeringApproved": false,
+      "externalMeshAssetsUsed": false,
+      "publishedDimensions": [],
+      "estimatedDimensions": [
+        "57×39米主范围及5.3米高度",
+        "15个室体的尺寸、位置和开口",
+        "屋顶分缝、草坡与石材层高",
+        "水池形状深度和家具"
+      ],
+      "omissions": [
+        "完整原始浴池平面与房间名称对应",
+        "地下更衣、设备空间和酒店",
+        "原结构、管线和施工详图"
+      ],
+      "modeledFeatures": [
+        "石质室体",
+        "分离屋顶与草坡",
+        "主要室内外池",
+        "南向开口及层理细部",
+        "连接屋顶的实体坡地剖块"
+      ],
+      "representation": "architectural-research-reconstruction"
+    },
+    "bibliotheca-alexandrina": {
+      "name": "亚历山大图书馆",
+      "scope": "倾斜圆盘建筑、围护石墙、北向屋顶采光、七级阅览台地、水池与球形天文馆",
+      "sources": [
+        {
+          "url": "https://www.snohetta.com/projects/bibliotheca-alexandrina",
+          "publisher": "Snøhetta",
+          "title": "Snøhetta · 亚历山大图书馆",
+          "evidence": "设计方列直径160米、最高32米、地下12米；阅览室分七级台地，以北向天窗采光；外墙为花岗岩文字艺术，周围有广场和水池。"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "surveyed": false,
+      "engineeringApproved": false,
+      "externalMeshAssetsUsed": false,
+      "publishedDimensions": [
+        {
+          "field": "diameterM",
+          "value": 160,
+          "sourceIndex": 0
+        },
+        {
+          "field": "mainRoofMaxHeightM",
+          "value": 32,
+          "sourceIndex": 0
+        },
+        {
+          "field": "basementDepthM",
+          "value": 12,
+          "sourceIndex": 0
+        },
+        {
+          "field": "readingTerraces",
+          "value": 7,
+          "sourceIndex": 0
+        }
+      ],
+      "estimatedDimensions": [
+        "倾斜平面的具体坡度与屋顶分格",
+        "七台地的分界位置、家具和柱网",
+        "天文馆、入口台阶及水景位置尺度",
+        "外墙笔画为原创示意图案，未复制原艺术作品"
+      ],
+      "omissions": [
+        "11层全部房间和垂直交通",
+        "藏书系统、全部博物馆及附馆",
+        "原墙面约4000文字的真实艺术排布",
+        "完整地下施工范围"
+      ],
+      "modeledFeatures": [
+        "倾斜圆盘建筑",
+        "围护石墙",
+        "北向屋顶采光",
+        "七级阅览台地",
+        "水池与球形天文馆",
+        "贯穿主屋面的真实采光开口与玻璃锯齿罩"
+      ],
+      "representation": "architectural-research-reconstruction"
+    },
+    "marina-bay-sands": {
+      "name": "滨海湾金沙酒店与空中花园",
+      "scope": "三座酒店塔楼、连接中庭、船形SkyPark、泳池、屋顶花园及前场",
+      "sources": [
+        {
+          "url": "https://www.safdiearchitects.com/projects/marina-bay-sands-hotel-and-skypark",
+          "publisher": "Safdie Architects",
+          "qualification": "同一页面另有142米等冲突文本，采用正文重复出现的151米，不将其视为精确现状测量。",
+          "title": "Safdie Architects · 滨海湾金沙酒店与空中花园",
+          "evidence": "三座塔楼在57层相连；底部双翼展开并形成中庭；设计方列泳池151米、观景悬挑66.5米。"
+        },
+        {
+          "url": "https://www.marinabaysands.com/guides/exceptional-experiences/marina-bay-sands-architecture.html",
+          "publisher": "Marina Bay Sands",
+          "title": "Marina Bay Sands · 滨海湾金沙酒店与空中花园",
+          "evidence": "运营方列三座57层塔楼，塔高约191米，屋顶观景层约200米。"
+        },
+        {
+          "url": "https://www.marinabaysands.com/content/dam/singapore/marinabaysands/master/main/home/company-information/media-centre/factsheets/amenities/marina-bay-sands-hotel.pdf",
+          "publisher": "Marina Bay Sands factsheet",
+          "title": "Marina Bay Sands factsheet · 滨海湾金沙酒店与空中花园",
+          "evidence": "SkyPark高度200米，泳池约150米。"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "surveyed": false,
+      "engineeringApproved": false,
+      "externalMeshAssetsUsed": false,
+      "publishedDimensions": [
+        {
+          "field": "floorsPerTower",
+          "value": 57,
+          "sourceIndex": 1
+        },
+        {
+          "field": "towerHeightM",
+          "value": 191,
+          "sourceIndex": 1,
+          "precision": "approximately"
+        },
+        {
+          "field": "skyparkHeightM",
+          "value": 200,
+          "sourceIndex": 2
+        },
+        {
+          "field": "modeledPoolLengthM",
+          "value": 151,
+          "sourceIndex": 0,
+          "precision": "source discrepancy: operator rounds to 150m"
+        }
+      ],
+      "estimatedDimensions": [
+        "各塔宽深、双翼曲线与位置",
+        "340米SkyPark总长、船形轮廓和结构板厚",
+        "酒店隔墙、立面分格、玻璃亭和庭园布置",
+        "地面前场水岸位置"
+      ],
+      "omissions": [
+        "综合度假区的商场、会展、赌场、剧场和ArtScience Museum",
+        "所有2600余间客房及完整服务交通",
+        "结构连接及悬挑计算"
+      ],
+      "modeledFeatures": [
+        "三座酒店塔楼",
+        "连接中庭",
+        "船形SkyPark",
+        "泳池",
+        "屋顶花园及前场"
+      ],
+      "representation": "architectural-research-reconstruction"
+    },
+    "hsbc-hong-kong": {
+      "name": "香港汇丰总行大厦",
+      "scope": "三段悬挂办公楼体、八组桅杆、吊挂桁架、侧置服务区、架空地面和扶梯",
+      "sources": [
+        {
+          "url": "https://history.hsbc.com/exhibitions/queens-road-a-unique-proposition",
+          "publisher": "HSBC History",
+          "title": "HSBC History · 香港汇丰总行大厦",
+          "evidence": "八组钢桅杆支承三塔式吊挂结构；服务设施置于边缘，竖向分成五个活动区。"
+        },
+        {
+          "url": "https://www.hsbc.com/news-and-views/news/hsbc-news-archive/back-to-the-future",
+          "publisher": "HSBC",
+          "title": "HSBC · 香港汇丰总行大厦",
+          "evidence": "开放办公空间、银行大厅及允许行人穿过的底层架空空间是设计核心。"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "surveyed": false,
+      "engineeringApproved": false,
+      "externalMeshAssetsUsed": false,
+      "publishedDimensions": [
+        {
+          "field": "compoundMastGroups",
+          "value": 8,
+          "sourceIndex": 0
+        }
+      ],
+      "estimatedDimensions": [
+        "最高180米、另外两段138/153米和76×58米平面范围",
+        "各段层数和楼板间距",
+        "五道主桁架高度及吊杆、桅杆尺寸",
+        "扶梯位置、反光板与屋顶维护设施"
+      ],
+      "omissions": [
+        "全部办公室、银行金库与地下层",
+        "原装配连接节点、完整机电系统",
+        "精确立面杆件体系及日光反射计算"
+      ],
+      "modeledFeatures": [
+        "三段悬挂办公楼体",
+        "八组桅杆",
+        "吊挂桁架",
+        "侧置服务区",
+        "架空地面和扶梯"
+      ],
+      "representation": "architectural-research-reconstruction"
+    },
+    "salk-institute": {
+      "name": "索尔克研究所",
+      "scope": "两侧实验楼、设备夹层、折角书房塔、柚木屏、石灰华庭院和中央水渠",
+      "sources": [
+        {
+          "url": "https://www.salk.edu/about/visiting-salk/virtual-architecture-tour/",
+          "publisher": "Salk Institute",
+          "locator": "Lab Space / Interstitial Space transcripts",
+          "title": "Salk Institute · 索尔克研究所",
+          "evidence": "实验层约65英尺宽、245英尺长；实验与设备夹层交替，采用Vierendeel构架；两侧对称建筑围合石灰华庭院。"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "surveyed": false,
+      "engineeringApproved": false,
+      "externalMeshAssetsUsed": false,
+      "publishedDimensions": [
+        {
+          "field": "laboratoryFloorM",
+          "value": [
+            74.676,
+            19.812
+          ],
+          "original": "245 ft × 65 ft converted with 0.3048",
+          "sourceIndex": 0
+        }
+      ],
+      "estimatedDimensions": [
+        "楼层标高、可见书房塔的轮廓、数量与间距",
+        "柚木屏和窗格",
+        "庭院及水渠宽长、台阶和环境地形"
+      ],
+      "omissions": [
+        "后续扩建建筑",
+        "完整地下层及设备层管线",
+        "每间实验室的设备和全部功能分隔"
+      ],
+      "modeledFeatures": [
+        "两侧实验楼",
+        "设备夹层",
+        "折角书房塔",
+        "柚木屏",
+        "石灰华庭院和中央水渠",
+        "分段柚木屏内的真实窗洞"
+      ],
+      "representation": "architectural-research-reconstruction"
+    },
+    "fagus-factory": {
+      "name": "法古斯工厂",
+      "scope": "三层玻璃主楼、黄赭砖墩、玻璃转角及选取的仓库、生产附房和烟囱",
+      "sources": [
+        {
+          "url": "https://whc.unesco.org/archive/advisory_body_evaluation/1368.pdf",
+          "publisher": "UNESCO / ICOMOS",
+          "locator": "Fagus Factory evaluation, printed pp238–239 (PDF pp1–2)",
+          "title": "UNESCO / ICOMOS · 法古斯工厂",
+          "evidence": "主楼三层连续幕墙独立于承重结构，黄赭砖与玻璃构成外观；厂区还包含五层仓库、锯木、干燥和加工建筑。"
+        }
+      ],
+      "checkedAt": "2026-12-06",
+      "surveyed": false,
+      "engineeringApproved": false,
+      "externalMeshAssetsUsed": false,
+      "publishedDimensions": [
+        {
+          "field": "mainStoreys",
+          "value": 3,
+          "sourceIndex": 0
+        },
+        {
+          "field": "storehouseStoreys",
+          "value": 5,
+          "sourceIndex": 0
+        }
+      ],
+      "estimatedDimensions": [
+        "主楼63×17×12.9米尺度",
+        "立面分格、砖柱和入口细节",
+        "附属建筑位置、尺寸及烟囱高度",
+        "室内工位与庭院铺装"
+      ],
+      "omissions": [
+        "完整遗产地十栋建筑与各时代扩建精确总图",
+        "完整生产机械和内部房间",
+        "构件节点与测绘级砖缝"
+      ],
+      "modeledFeatures": [
+        "三层玻璃主楼",
+        "黄赭砖墩",
+        "玻璃转角及选取的仓库",
+        "生产附房和烟囱"
+      ],
+      "representation": "architectural-research-reconstruction"
+    }
+  },
+  "checkedAt": "2026-12-06",
+  "scope": "Eight independently modeled architectural research reconstructions; source-supported features and dimensions are distinguished from estimated geometry. Not surveyed or construction BIM."
+}

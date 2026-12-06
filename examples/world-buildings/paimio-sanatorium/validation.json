@@ -1,0 +1,455 @@
+{
+  "format": "tensorarchitect-world-validation",
+  "schemaVersion": 1,
+  "caseId": "paimio-sanatorium",
+  "status": "passed",
+  "checks": [
+    {
+      "id": "manifest_identity",
+      "passed": true,
+      "details": {
+        "format": "tensorarchitect-world-building",
+        "schemaVersion": 1,
+        "caseId": "paimio-sanatorium"
+      }
+    },
+    {
+      "id": "saved_blend_sha256",
+      "passed": true,
+      "details": {
+        "actualSHA256": "4c691f5f33989cd9ded800616ceb46a01c8495318839b6be119ec97f5a11811c",
+        "expectedSHA256": "4c691f5f33989cd9ded800616ceb46a01c8495318839b6be119ec97f5a11811c"
+      }
+    },
+    {
+      "id": "saved_scene_identity",
+      "passed": true,
+      "details": {
+        "caseId": "paimio-sanatorium",
+        "definitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307"
+      }
+    },
+    {
+      "id": "research_scope_flags",
+      "passed": true,
+      "details": {
+        "sceneEngineeringApproved": false,
+        "manifestEngineeringApproved": false,
+        "asBuilt": false,
+        "scope": "Public-source architectural research reconstruction; not as-built BIM"
+      }
+    },
+    {
+      "id": "metre_units",
+      "passed": true,
+      "details": {
+        "system": "METRIC",
+        "lengthUnit": "METERS",
+        "scaleLength": 1.0
+      }
+    },
+    {
+      "id": "embedded_source_snapshots",
+      "passed": true,
+      "details": {
+        "sources": [
+          {
+            "file": "scripts/blender/world_common.py",
+            "expectedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+            "embeddedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f"
+          },
+          {
+            "file": "scripts/blender/build_world_cases.py",
+            "expectedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+            "embeddedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026"
+          },
+          {
+            "file": "scripts/blender/world_cases_c.py",
+            "expectedSHA256": "e7d54f2b4b7ff27b79c31e8be338c2193ef7b2a5613111b64f0c363a73d91086",
+            "embeddedSHA256": "e7d54f2b4b7ff27b79c31e8be338c2193ef7b2a5613111b64f0c363a73d91086"
+          },
+          {
+            "file": "docs/world-case-sources-c.json",
+            "expectedSHA256": "a570219d358492d14196ad250d2bd6908930c231f57f4fb751fd469a830435eb",
+            "embeddedSHA256": "a570219d358492d14196ad250d2bd6908930c231f57f4fb751fd469a830435eb"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "id": "embedded_definition_sha256",
+      "passed": true,
+      "details": {
+        "calculated": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+        "expected": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307"
+      }
+    },
+    {
+      "id": "embedded_scope_and_sources",
+      "passed": true,
+      "details": {
+        "readmePresent": true,
+        "caseSourceRecordPresent": true
+      }
+    },
+    {
+      "id": "current_repository_sources",
+      "passed": true,
+      "details": {
+        "differences": []
+      }
+    },
+    {
+      "id": "saved_model_record",
+      "passed": true,
+      "details": {
+        "matchesManifest": true
+      }
+    },
+    {
+      "id": "two_saved_cameras",
+      "passed": true,
+      "details": {
+        "cameras": {
+          "exterior": {
+            "present": true,
+            "valid": true,
+            "location": [
+              146.36000061035156,
+              -157.16000366210938,
+              101.72000122070312
+            ]
+          },
+          "opposite": {
+            "present": true,
+            "valid": true,
+            "location": [
+              -172.62881469726562,
+              184.29281616210938,
+              146.42372131347656
+            ]
+          }
+        },
+        "activeCamera": "CAM / exterior"
+      }
+    },
+    {
+      "id": "saved_cycles_settings",
+      "passed": true,
+      "details": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 64,
+        "denoising": false,
+        "adaptiveThreshold": 0.02500000037252903
+      }
+    },
+    {
+      "id": "saved_object_and_feature_inventory",
+      "passed": true,
+      "details": {
+        "sceneObjects": 3497,
+        "meshObjects": 3493,
+        "featureCounts": {
+          "ward_floor": 7,
+          "perforated_facade": 364,
+          "ward_window": 1680,
+          "ward_wall": 14,
+          "estimated_partition": 665,
+          "roof_sun_deck": 30,
+          "sun_balcony": 7,
+          "sun_balcony_support": 28,
+          "sun_balcony_rail": 21,
+          "communal_wing": 28,
+          "communal_glazing": 400,
+          "central_staircase": 169,
+          "entrance_canopy": 3,
+          "service_wing": 5,
+          "service_glazing": 70,
+          "service_chimney": 1
+        },
+        "incorrectMetadataObjects": []
+      }
+    },
+    {
+      "id": "saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "measured": {
+          "min": [
+            -79.25,
+            -17.5,
+            -0.07500000298023224
+          ],
+          "max": [
+            62.060001373291016,
+            43.25,
+            28.0
+          ],
+          "size": [
+            141.31000137329102,
+            60.75,
+            28.075000002980232
+          ]
+        },
+        "expected": {
+          "min": [
+            -79.25,
+            -17.5,
+            -0.07500000298023224
+          ],
+          "max": [
+            62.060001373291016,
+            43.25,
+            28.0
+          ],
+          "size": [
+            141.31000137329102,
+            60.75,
+            28.075000002980232
+          ]
+        }
+      }
+    },
+    {
+      "id": "evaluated_geometry",
+      "passed": true,
+      "details": {
+        "problems": [],
+        "inspectedGeometryObjects": 3493,
+        "partialDegenerateTriangles": 0,
+        "policy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure."
+      }
+    },
+    {
+      "id": "web_mesh_file_sha256",
+      "passed": true,
+      "details": {
+        "filename": "model.mesh.gz",
+        "expectedSHA256": "1c67244be065fafe02c21102e35b62c8a1445f051b031f7daa88fe429930a8bf"
+      }
+    },
+    {
+      "id": "web_mesh_format",
+      "passed": true,
+      "details": {
+        "header": {
+          "format": "tensorarchitect-world-mesh",
+          "schemaVersion": 1,
+          "caseId": "paimio-sanatorium",
+          "strideFloats": 10,
+          "vertices": 131580,
+          "opaqueVertices": 116064,
+          "triangles": 43860,
+          "bounds": {
+            "min": [
+              -79.25,
+              -17.5,
+              -0.07500000298023224
+            ],
+            "max": [
+              62.060001373291016,
+              43.25,
+              28.0
+            ],
+            "size": [
+              141.31000137329102,
+              60.75,
+              28.075000002980232
+            ]
+          },
+          "objects": 3492,
+          "geometry": "evaluated-blender-scene-triangles",
+          "simplified": false,
+          "engineeringApproved": false
+        },
+        "uncompressedBytes": 5263632
+      }
+    },
+    {
+      "id": "web_mesh_finite_payload",
+      "passed": true,
+      "details": {
+        "actualVertices": 131580,
+        "declaredVertices": 131580
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_counts",
+      "passed": true,
+      "details": {
+        "savedScene": {
+          "objects": 3492,
+          "triangles": 43860,
+          "vertices": 131580,
+          "opaqueVertices": 116064
+        },
+        "header": {
+          "objects": 3492,
+          "triangles": 43860,
+          "vertices": 131580,
+          "opaqueVertices": 116064
+        }
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "payloadMin": [
+          -79.25,
+          -17.5,
+          -0.07500000298023224
+        ],
+        "payloadMax": [
+          62.060001373291016,
+          43.25,
+          28.0
+        ],
+        "savedSceneVertexBounds": {
+          "min": [
+            -79.25,
+            -17.5,
+            -0.07500000298023224
+          ],
+          "max": [
+            62.060001373291016,
+            43.25,
+            28.0
+          ]
+        },
+        "note": "Header bounds use transformed object boxes; payload bounds use actual evaluated vertices."
+      }
+    },
+    {
+      "id": "web_mesh_triangle_content",
+      "passed": true,
+      "details": {
+        "opaqueTrianglesCompared": 38688,
+        "transparentTrianglesCompared": 5172,
+        "comparison": "Order-independent two-lane 64-bit triangle signatures, including positions, flat normals and RGBA",
+        "positionToleranceM": 0.0001
+      }
+    },
+    {
+      "id": "case_feature_geometry",
+      "passed": true,
+      "details": {
+        "requiredFeatures": [
+          "ward_floor",
+          "ward_window",
+          "sun_balcony"
+        ],
+        "evaluatedCounts": {
+          "ward_floor": 7,
+          "ward_window": 1680,
+          "sun_balcony": 7
+        }
+      }
+    },
+    {
+      "id": "paimio_seven_storeys_and_sun_terraces",
+      "passed": true,
+      "details": {
+        "wardFloorMeshes": 7,
+        "sunBalconySlabs": 7
+      }
+    },
+    {
+      "id": "render_files_and_dimensions",
+      "passed": true,
+      "details": {
+        "views": [
+          "exterior",
+          "opposite"
+        ],
+        "errors": [],
+        "requireTwoViews": true
+      }
+    },
+    {
+      "id": "original_blend_unmodified",
+      "passed": true,
+      "details": {
+        "beforeSHA256": "4c691f5f33989cd9ded800616ceb46a01c8495318839b6be119ec97f5a11811c",
+        "afterSHA256": "4c691f5f33989cd9ded800616ceb46a01c8495318839b6be119ec97f5a11811c",
+        "operation": "Read-only open/evaluate; no save operation is performed"
+      }
+    }
+  ],
+  "blendSHA256": "4c691f5f33989cd9ded800616ceb46a01c8495318839b6be119ec97f5a11811c",
+  "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+  "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+  "checkedAt": "2026-12-06T08:10:27.204752+00:00",
+  "metrics": {
+    "currentSourceDrift": [],
+    "sourceSnapshotPolicy": "Embedded exact source snapshot and combined definition hash are required; current repository equality is required only with --require-current-sources.",
+    "sceneGeometryObjects": 3493,
+    "exportedObjects": 3492,
+    "evaluatedVertices": 28914,
+    "rawTriangles": 43860,
+    "validTriangles": 43860,
+    "discardedDegenerateTriangles": 0,
+    "opaqueTriangles": 38688,
+    "transparentTriangles": 5172,
+    "stageObjects": 1,
+    "actualVertexBounds": {
+      "min": [
+        -79.25,
+        -17.5,
+        -0.07500000298023224
+      ],
+      "max": [
+        62.060001373291016,
+        43.25,
+        28.0
+      ]
+    },
+    "degenerateObjectCount": 0,
+    "degenerateExamples": [],
+    "problemObjects": [],
+    "zeroAreaPolicy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure.",
+    "features": {
+      "ward_floor": 7,
+      "perforated_facade": 364,
+      "ward_window": 1680,
+      "ward_wall": 14,
+      "estimated_partition": 665,
+      "roof_sun_deck": 30,
+      "sun_balcony": 7,
+      "sun_balcony_support": 28,
+      "sun_balcony_rail": 21,
+      "communal_wing": 28,
+      "communal_glazing": 400,
+      "central_staircase": 169,
+      "entrance_canopy": 3,
+      "service_wing": 5,
+      "service_glazing": 70,
+      "service_chimney": 1
+    },
+    "bounds": {
+      "min": [
+        -79.25,
+        -17.5,
+        -0.07500000298023224
+      ],
+      "max": [
+        62.060001373291016,
+        43.25,
+        28.0
+      ],
+      "size": [
+        141.31000137329102,
+        60.75,
+        28.075000002980232
+      ]
+    },
+    "renderViews": [
+      "exterior",
+      "opposite"
+    ]
+  },
+  "engineeringApproved": false,
+  "asBuilt": false
+}

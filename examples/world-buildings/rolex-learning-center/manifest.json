@@ -1,0 +1,164 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "rolex-learning-center",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "14贯穿屋顶及起伏楼板的庭院",
+      "连续波状结构板",
+      "周边及庭院玻璃幕墙",
+      "开放阅览区和书架"
+    ],
+    "dimensions": {
+      "envelopeM": [
+        166,
+        120
+      ],
+      "courtyards": 14,
+      "levels": 1
+    },
+    "camera": {
+      "location": [
+        177,
+        -162,
+        129
+      ],
+      "target": [
+        0,
+        0,
+        3
+      ]
+    },
+    "notes": [
+      "14庭院中心与轮廓、曲面高程及家具为研究估计；并非原设计控制点。"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -92.5,
+      -70.0,
+      -0.32499998807907104
+    ],
+    "max": [
+      92.5,
+      70.0,
+      9.463726997375488
+    ],
+    "size": [
+      185.0,
+      140.0,
+      9.78872698545456
+    ]
+  },
+  "objects": 932,
+  "meshObjects": 898,
+  "materials": 19,
+  "collections": 6,
+  "features": {
+    "undulating_floor_with_patios": 1,
+    "undulating_roof_with_patios": 1,
+    "curtain_mullion": 862,
+    "glazing": 15,
+    "curtain_rail": 30,
+    "patio_ground": 14,
+    "interior_furniture": 2,
+    "library_stacks": 1,
+    "site": 1
+  },
+  "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_b.py": "3d6179d67ce6ad3d4feadb09d0140b0ecb5b2d6c609c48f94b62f341bd5d79c0",
+    "docs/world-case-sources-b.json": "da8435478fd10753731a9e1faafd07a578856b9a97df417091d84b9c078c9017"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 1437705,
+    "sha256": "f2650b5b1ff96a10e5ccb37f782110f6f65fb6d4942e614c54f9ddf6c81e6028",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "rolex-learning-center",
+    "strideFloats": 10,
+    "vertices": 299592,
+    "opaqueVertices": 294420,
+    "triangles": 99864,
+    "bounds": {
+      "min": [
+        -92.5,
+        -70.0,
+        -0.32499998807907104
+      ],
+      "max": [
+        92.5,
+        70.0,
+        9.463726997375488
+      ],
+      "size": [
+        185.0,
+        140.0,
+        9.78872698545456
+      ]
+    },
+    "objects": 927,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 11984096
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 57.89,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1174960,
+        "sha256": "91af42bcb0cfe013a9ad44688a33f70f5f821137a008eab756939d7d087712a8"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 61740,
+        "sha256": "25d8ce54233b524a952d5e9ecbe0a81f4c5d7a2a288d1dee5e36b82368475ca5"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 53.32,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1156982,
+        "sha256": "8bc7d0813c306d3a5729562ff8405eb18da4307c065e88f618487310fd0161b1"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 54656,
+        "sha256": "d942b870f3f41ca18c1d5f265498cc7da8b8dc26f62f242591295e05141783e4"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "rolex-learning-center.blend",
+    "bytes": 637128,
+    "sha256": "2572c7092a8f81fe5720961c7843b9d5c4b864a43bb4542076291d9588ba0f0a"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 112.807
+}

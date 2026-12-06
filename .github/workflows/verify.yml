@@ -28,6 +28,8 @@ jobs:
         run: node scripts/release.mjs
       - name: Verify stored Blender evidence (no render)
         run: node scripts/check-blender-evidence.mjs
+      - name: Verify all world model assets and independent scene evidence (no render)
+        run: node scripts/check-world-models.mjs
       - name: Check current-source preset evidence
         run: |
           node --input-type=module <<'JS'
@@ -71,6 +73,11 @@ jobs:
             docs/atlas-validation.json
             docs/building-file-validation.json
             docs/facade-file-validation.json
+            docs/world-model-validation.json
+            docs/world-visual-review.json
+            docs/world-geometry-fixes-validation.json
+            docs/world-remote-assets-validation.json
+            docs/world-browser-qa.json
             docs/browser-qa-v06.json
             docs/building-engineering-live-validation.json
           retention-days: 14

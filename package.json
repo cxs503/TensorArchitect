@@ -1,6 +1,6 @@
 {
   "name": "tensorarchitect",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "An architectural project workbench spanning briefs, sites, multi-storey spaces, real wall openings, model-guided planning, coordination checks and independently verified IFC delivery.",

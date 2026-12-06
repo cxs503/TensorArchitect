@@ -1,0 +1,186 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "guggenheim-bilbao",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "Distinct asymmetric titanium-clad curved volumes",
+      "Modeled titanium panel seams",
+      "Orthogonal limestone gallery wings",
+      "Tall faceted glazed atrium and skylight",
+      "Three-level organization and curved atrium walkways",
+      "Glass lift shafts",
+      "River terrace curved canopy and concave titanium flank",
+      "Riverfront promenade and La Salve context"
+    ],
+    "dimensions": {
+      "approxEnvelopeM": [
+        164,
+        86,
+        48
+      ],
+      "status": "proportional-reconstruction-estimate"
+    },
+    "camera": {
+      "location": [
+        133,
+        189,
+        82
+      ],
+      "target": [
+        7,
+        8,
+        19
+      ]
+    },
+    "notes": [
+      "The official museum confirms titanium/limestone/glass, the atrium and three levels; three official riverfront/detail photographs were reviewed to reconstruct the flared titanium walls and canopy.",
+      "Freeform surfaces, exact building boundary, atrium heights and gallery arrangement are hand-constructed visual approximations, not Gehry/CATIA production surfaces.",
+      "The art installations and exact bridge artwork are intentionally not reproduced."
+    ]
+  },
+  "bounds": {
+    "min": [
+      -120.0,
+      -71.5,
+      -0.5900000333786011
+    ],
+    "max": [
+      120.0,
+      98.5,
+      52.182861328125
+    ],
+    "size": [
+      240.0,
+      170.0,
+      52.7728613615036
+    ]
+  },
+  "objects": 861,
+  "meshObjects": 318,
+  "materials": 21,
+  "collections": 8,
+  "features": {
+    "river_setting": 1,
+    "river_promenade": 1,
+    "public_approach": 1,
+    "entry_steps": 16,
+    "wall": 16,
+    "gallery_roof": 4,
+    "gallery_floor": 12,
+    "limestone_panel_joint": 74,
+    "framed_glazing": 80,
+    "titanium_curved_envelope": 7,
+    "titanium_curved_roof": 7,
+    "titanium_panel_joint": 534,
+    "atrium_glazing": 7,
+    "atrium_glazing_frame": 70,
+    "atrium_skylight": 1,
+    "atrium_walkway": 2,
+    "atrium_guardrail": 2,
+    "atrium_lift": 2,
+    "lift_structure": 4,
+    "atrium_titanium_flank": 1,
+    "river_terrace_canopy": 1,
+    "canopy_support": 1,
+    "canopy_structure": 8,
+    "large_gallery_floor": 1,
+    "context_bridge": 3
+  },
+  "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_a.py": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f",
+    "docs/world-case-sources-a.json": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 9198383,
+    "sha256": "08ab514fc4f8ffed3538f79314d0ae57a955236413ad3ef55e3b879031bd75fa",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "guggenheim-bilbao",
+    "strideFloats": 10,
+    "vertices": 1185495,
+    "opaqueVertices": 1184400,
+    "triangles": 395165,
+    "bounds": {
+      "min": [
+        -120.0,
+        -71.5,
+        -0.5900000333786011
+      ],
+      "max": [
+        120.0,
+        98.5,
+        52.182861328125
+      ],
+      "size": [
+        240.0,
+        170.0,
+        52.7728613615036
+      ]
+    },
+    "objects": 856,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 47420212
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 45.455,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1185176,
+        "sha256": "8eb621cdd55286037061c60547e9ddf3197c0adb04040cf8733f1edc0deeaaf7"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 58757,
+        "sha256": "42b3511a10ada779bc01cbf5b0f06fd27fa9a7a1a0d98ef9574aab4b6a90d23e"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 80.068,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1125945,
+        "sha256": "da0721ca4f52abc990302f85b4ec5878b51031f583967b19b91754f1441f08c0"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 48974,
+        "sha256": "a36b8566af41872b4987871eeb7fcf1731ab2f5d5bfd5bf55b29c66b93743f34"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "guggenheim-bilbao.blend",
+    "bytes": 902487,
+    "sha256": "58c4c0f7bfdfc54587fabe0ae79f3185260aa3ee3802c1c9cd710fa793feaf3c"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 127.966
+}

@@ -1,0 +1,170 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "sendai-mediatheque",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "Thirteen variable steel lattice tubes",
+      "Seven inhabited levels with actual tube holes through plates",
+      "Spiral stairs and lifts inside selected tubes",
+      "South double-skin glass facade",
+      "Independent side curtain walls",
+      "Library shelves, public tables and gallery partitions"
+    ],
+    "dimensions": {
+      "sideApproxM": 50,
+      "officialMaximumHeightM": 36.49,
+      "aboveGroundFloors": 7,
+      "tubeCount": 13,
+      "status": "official-envelope-and-system-local-layout-estimated"
+    },
+    "camera": {
+      "location": [
+        84,
+        -99,
+        61
+      ],
+      "target": [
+        0,
+        0,
+        17
+      ]
+    },
+    "notes": [
+      "The operator confirms 13 tubes, seven above-ground floors, 36.49 m maximum height and the double skin. The approximately 50 m sides occur in the 1996 design archive.",
+      "Tube positions, lattice paths, exact level elevations and furniture layout are reconstructed estimates; basement rooms are omitted."
+    ]
+  },
+  "bounds": {
+    "min": [
+      -32.0,
+      -34.5,
+      -0.2849999964237213
+    ],
+    "max": [
+      32.0,
+      25.03499984741211,
+      36.4900016784668
+    ],
+    "size": [
+      64.0,
+      59.53499984741211,
+      36.77500167489052
+    ]
+  },
+  "objects": 8551,
+  "meshObjects": 8352,
+  "materials": 19,
+  "collections": 7,
+  "features": {
+    "perforated_floor_plate": 8,
+    "lattice_tube": 2100,
+    "tube_diagonal": 2100,
+    "tube_ring": 195,
+    "curved_wall": 13,
+    "tube_stair": 336,
+    "tube_lift": 2,
+    "framed_glazing": 3500,
+    "double_skin_facade": 25,
+    "double_skin_support": 25,
+    "interior_furniture": 235,
+    "gallery_partition": 6,
+    "urban_sidewalk": 1
+  },
+  "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_a.py": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f",
+    "docs/world-case-sources-a.json": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 5024051,
+    "sha256": "294f7a04131270b71df4ad957798d19bb61cd2bc052465881dc794849db0034c",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "sendai-mediatheque",
+    "strideFloats": 10,
+    "vertices": 821580,
+    "opaqueVertices": 795120,
+    "triangles": 273860,
+    "bounds": {
+      "min": [
+        -32.0,
+        -34.5,
+        -0.2849999964237213
+      ],
+      "max": [
+        32.0,
+        25.03499984741211,
+        36.4900016784668
+      ],
+      "size": [
+        64.0,
+        59.53499984741211,
+        36.77500167489052
+      ]
+    },
+    "objects": 8546,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 32863636
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 128.034,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1476141,
+        "sha256": "d582fb3fc1154724f3b32e3a16956432b35273cd1b9d87677f14d5ad05c4080e"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 147382,
+        "sha256": "2dc11c0db72927662e6cb6a302ae5ced0bb8c509cb56067eda629a23c6f30044"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 91.048,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1529697,
+        "sha256": "1a6b4607c3a1bc03edc4892404ea2e2b769104f5902d949a8aa3e76bb68d0fd7"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 167413,
+        "sha256": "9c7946b0fd1b7fe8ac348e527aa2eb17c79dc6df992bbdce7458d257c7d70226"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "sendai-mediatheque.blend",
+    "bytes": 1273262,
+    "sha256": "387fb778ba129918306869a54691e1fe67112971fa8ef2420fe39cd213771e6a"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 228.661
+}

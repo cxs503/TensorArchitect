@@ -1,0 +1,172 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "salk-institute",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "两侧对称实验楼",
+      "实验室与设备夹层交替",
+      "可见Vierendeel构架",
+      "朝海的折角书房塔",
+      "柚木屏与玻璃窗",
+      "石灰华庭院及中央水渠"
+    ],
+    "dimensions": {
+      "publishedLabFloorM": [
+        74.676,
+        19.812
+      ],
+      "modeledSlabLevels": 7
+    },
+    "presentationGroundZ": -0.4,
+    "camera": {
+      "location": [
+        145,
+        -35,
+        62
+      ],
+      "target": [
+        0,
+        0,
+        7
+      ]
+    },
+    "notes": [
+      "实验楼层宽长来自运营方；庭院、书房及竖向标高为估计，未复原后续扩建和全部地下空间。"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -52.5,
+      -50.0,
+      -7.199999809265137
+    ],
+    "max": [
+      52.5,
+      50.0,
+      17.600000381469727
+    ],
+    "size": [
+      105.0,
+      100.0,
+      24.800000190734863
+    ]
+  },
+  "objects": 1225,
+  "meshObjects": 1221,
+  "materials": 19,
+  "collections": 5,
+  "features": {
+    "laboratory_service_floor": 14,
+    "concrete_frame": 24,
+    "vierendeel_structure": 216,
+    "framed_glazing": 690,
+    "interstitial_service_band": 12,
+    "study_tower_floor": 40,
+    "study_tower_pier": 50,
+    "angled_study_glazing": 30,
+    "teak_study_screen": 120,
+    "study_link": 10,
+    "travertine_courtyard": 1,
+    "central_water_rill": 1,
+    "water_basin": 1,
+    "courtyard_steps": 10,
+    "site": 1
+  },
+  "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_b.py": "3d6179d67ce6ad3d4feadb09d0140b0ecb5b2d6c609c48f94b62f341bd5d79c0",
+    "docs/world-case-sources-b.json": "da8435478fd10753731a9e1faafd07a578856b9a97df417091d84b9c078c9017"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 131568,
+    "sha256": "acc5ec9a57894b4526506536319dcf408117159e7550952d56f64158a5cc0d99",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "salk-institute",
+    "strideFloats": 10,
+    "vertices": 51816,
+    "opaqueVertices": 46668,
+    "triangles": 17272,
+    "bounds": {
+      "min": [
+        -52.5,
+        -50.0,
+        -7.199999809265137
+      ],
+      "max": [
+        52.5,
+        50.0,
+        17.600000381469727
+      ],
+      "size": [
+        105.0,
+        100.0,
+        24.800000190734863
+      ]
+    },
+    "objects": 1220,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 2073048
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 60.504,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1254085,
+        "sha256": "b9efa5aa89b5ea1e0c3480dd6a1550c1d3180f8f397b0e273c39e26c6439ec98"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 73683,
+        "sha256": "eb0f538b5e0a26291971bcfa2d178f13ffdc2fca27c21861fc10fa2f6b45f10e"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 64.487,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1219834,
+        "sha256": "8b9dfb3bc3e7f961ebec9acb437075ff58f695c9aac7cdd8ac1b7e020bd3caf1"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 65451,
+        "sha256": "9f53af24c86e6aa069cf003aa944353f25e1dec9e96042569182edd1bfa9e008"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "salk-institute.blend",
+    "bytes": 330941,
+    "sha256": "93e38709112c9d8b3a0d5a565984f305598eaa1086e64e3ef32041a53dd3be81"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 125.946
+}

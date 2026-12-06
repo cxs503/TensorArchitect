@@ -1,0 +1,461 @@
+{
+  "format": "tensorarchitect-world-validation",
+  "schemaVersion": 1,
+  "caseId": "fagus-factory",
+  "status": "passed",
+  "checks": [
+    {
+      "id": "manifest_identity",
+      "passed": true,
+      "details": {
+        "format": "tensorarchitect-world-building",
+        "schemaVersion": 1,
+        "caseId": "fagus-factory"
+      }
+    },
+    {
+      "id": "saved_blend_sha256",
+      "passed": true,
+      "details": {
+        "actualSHA256": "dbf058a25c116eaadbacb179a231981a3bf1ff1432e82b572edbc91c342a31b6",
+        "expectedSHA256": "dbf058a25c116eaadbacb179a231981a3bf1ff1432e82b572edbc91c342a31b6"
+      }
+    },
+    {
+      "id": "saved_scene_identity",
+      "passed": true,
+      "details": {
+        "caseId": "fagus-factory",
+        "definitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b"
+      }
+    },
+    {
+      "id": "research_scope_flags",
+      "passed": true,
+      "details": {
+        "sceneEngineeringApproved": false,
+        "manifestEngineeringApproved": false,
+        "asBuilt": false,
+        "scope": "Public-source architectural research reconstruction; not as-built BIM"
+      }
+    },
+    {
+      "id": "metre_units",
+      "passed": true,
+      "details": {
+        "system": "METRIC",
+        "lengthUnit": "METERS",
+        "scaleLength": 1.0
+      }
+    },
+    {
+      "id": "embedded_source_snapshots",
+      "passed": true,
+      "details": {
+        "sources": [
+          {
+            "file": "scripts/blender/world_common.py",
+            "expectedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+            "embeddedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f"
+          },
+          {
+            "file": "scripts/blender/build_world_cases.py",
+            "expectedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+            "embeddedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026"
+          },
+          {
+            "file": "scripts/blender/world_cases_b.py",
+            "expectedSHA256": "3d6179d67ce6ad3d4feadb09d0140b0ecb5b2d6c609c48f94b62f341bd5d79c0",
+            "embeddedSHA256": "3d6179d67ce6ad3d4feadb09d0140b0ecb5b2d6c609c48f94b62f341bd5d79c0"
+          },
+          {
+            "file": "docs/world-case-sources-b.json",
+            "expectedSHA256": "da8435478fd10753731a9e1faafd07a578856b9a97df417091d84b9c078c9017",
+            "embeddedSHA256": "da8435478fd10753731a9e1faafd07a578856b9a97df417091d84b9c078c9017"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "id": "embedded_definition_sha256",
+      "passed": true,
+      "details": {
+        "calculated": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+        "expected": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b"
+      }
+    },
+    {
+      "id": "embedded_scope_and_sources",
+      "passed": true,
+      "details": {
+        "readmePresent": true,
+        "caseSourceRecordPresent": true
+      }
+    },
+    {
+      "id": "current_repository_sources",
+      "passed": true,
+      "details": {
+        "differences": []
+      }
+    },
+    {
+      "id": "saved_model_record",
+      "passed": true,
+      "details": {
+        "matchesManifest": true
+      }
+    },
+    {
+      "id": "two_saved_cameras",
+      "passed": true,
+      "details": {
+        "cameras": {
+          "exterior": {
+            "present": true,
+            "valid": true,
+            "location": [
+              157.81675720214844,
+              -168.0265350341797,
+              92.35032653808594
+            ]
+          },
+          "opposite": {
+            "present": true,
+            "valid": true,
+            "location": [
+              -135.3024139404297,
+              175.6304168701172,
+              113.67584228515625
+            ]
+          }
+        },
+        "activeCamera": "CAM / exterior"
+      }
+    },
+    {
+      "id": "saved_cycles_settings",
+      "passed": true,
+      "details": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 64,
+        "denoising": false,
+        "adaptiveThreshold": 0.02500000037252903
+      }
+    },
+    {
+      "id": "saved_object_and_feature_inventory",
+      "passed": true,
+      "details": {
+        "sceneObjects": 599,
+        "meshObjects": 595,
+        "featureCounts": {
+          "main_floor_plate": 4,
+          "recessed_structure": 30,
+          "ochre_brick_pier": 14,
+          "corner_curtain_glazing": 1,
+          "window_grid": 1,
+          "brick_parapet": 1,
+          "flat_roof": 1,
+          "entrance_pier": 2,
+          "entrance_canopy": 1,
+          "framed_glazing": 385,
+          "clock": 1,
+          "clock_hand": 2,
+          "industrial_annex_wall": 6,
+          "storehouse_masonry": 90,
+          "industrial_annex_roof": 3,
+          "storage_floor": 4,
+          "industrial_annex_plinth": 4,
+          "industrial_annex_lintel": 4,
+          "industrial_annex_pier": 34,
+          "industrial_chimney": 1,
+          "chimney_collar": 3,
+          "industrial_workbench": 1,
+          "site": 1
+        },
+        "incorrectMetadataObjects": []
+      }
+    },
+    {
+      "id": "saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "measured": {
+          "min": [
+            -52.5,
+            -42.0,
+            -0.4000000059604645
+          ],
+          "max": [
+            52.5,
+            68.0,
+            30.0
+          ],
+          "size": [
+            105.0,
+            110.0,
+            30.400000005960464
+          ]
+        },
+        "expected": {
+          "min": [
+            -52.5,
+            -42.0,
+            -0.4000000059604645
+          ],
+          "max": [
+            52.5,
+            68.0,
+            30.0
+          ],
+          "size": [
+            105.0,
+            110.0,
+            30.400000005960464
+          ]
+        }
+      }
+    },
+    {
+      "id": "evaluated_geometry",
+      "passed": true,
+      "details": {
+        "problems": [],
+        "inspectedGeometryObjects": 595,
+        "partialDegenerateTriangles": 0,
+        "policy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure."
+      }
+    },
+    {
+      "id": "web_mesh_file_sha256",
+      "passed": true,
+      "details": {
+        "filename": "model.mesh.gz",
+        "expectedSHA256": "78a12077c1360c79600cb5b02e55b600e64e32991ac2a02539ba014e00b185f6"
+      }
+    },
+    {
+      "id": "web_mesh_format",
+      "passed": true,
+      "details": {
+        "header": {
+          "format": "tensorarchitect-world-mesh",
+          "schemaVersion": 1,
+          "caseId": "fagus-factory",
+          "strideFloats": 10,
+          "vertices": 30672,
+          "opaqueVertices": 24984,
+          "triangles": 10224,
+          "bounds": {
+            "min": [
+              -52.5,
+              -42.0,
+              -0.4000000059604645
+            ],
+            "max": [
+              52.5,
+              68.0,
+              30.0
+            ],
+            "size": [
+              105.0,
+              110.0,
+              30.400000005960464
+            ]
+          },
+          "objects": 594,
+          "geometry": "evaluated-blender-scene-triangles",
+          "simplified": false,
+          "engineeringApproved": false
+        },
+        "uncompressedBytes": 1227272
+      }
+    },
+    {
+      "id": "web_mesh_finite_payload",
+      "passed": true,
+      "details": {
+        "actualVertices": 30672,
+        "declaredVertices": 30672
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_counts",
+      "passed": true,
+      "details": {
+        "savedScene": {
+          "objects": 594,
+          "triangles": 10224,
+          "vertices": 30672,
+          "opaqueVertices": 24984
+        },
+        "header": {
+          "objects": 594,
+          "triangles": 10224,
+          "vertices": 30672,
+          "opaqueVertices": 24984
+        }
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "payloadMin": [
+          -52.5,
+          -42.0,
+          -0.4000000059604645
+        ],
+        "payloadMax": [
+          52.5,
+          68.0,
+          30.0
+        ],
+        "savedSceneVertexBounds": {
+          "min": [
+            -52.5,
+            -42.0,
+            -0.4000000059604645
+          ],
+          "max": [
+            52.5,
+            68.0,
+            30.0
+          ]
+        },
+        "note": "Header bounds use transformed object boxes; payload bounds use actual evaluated vertices."
+      }
+    },
+    {
+      "id": "web_mesh_triangle_content",
+      "passed": true,
+      "details": {
+        "opaqueTrianglesCompared": 8328,
+        "transparentTrianglesCompared": 1896,
+        "comparison": "Order-independent two-lane 64-bit triangle signatures, including positions, flat normals and RGBA",
+        "positionToleranceM": 0.0001
+      }
+    },
+    {
+      "id": "case_feature_geometry",
+      "passed": true,
+      "details": {
+        "requiredFeatures": [
+          "main_floor_plate",
+          "corner_curtain_glazing",
+          "industrial_chimney"
+        ],
+        "evaluatedCounts": {
+          "main_floor_plate": 4,
+          "corner_curtain_glazing": 1,
+          "industrial_chimney": 1
+        }
+      }
+    },
+    {
+      "id": "render_files_and_dimensions",
+      "passed": true,
+      "details": {
+        "views": [
+          "exterior",
+          "opposite"
+        ],
+        "errors": [],
+        "requireTwoViews": true
+      }
+    },
+    {
+      "id": "original_blend_unmodified",
+      "passed": true,
+      "details": {
+        "beforeSHA256": "dbf058a25c116eaadbacb179a231981a3bf1ff1432e82b572edbc91c342a31b6",
+        "afterSHA256": "dbf058a25c116eaadbacb179a231981a3bf1ff1432e82b572edbc91c342a31b6",
+        "operation": "Read-only open/evaluate; no save operation is performed"
+      }
+    }
+  ],
+  "blendSHA256": "dbf058a25c116eaadbacb179a231981a3bf1ff1432e82b572edbc91c342a31b6",
+  "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+  "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+  "checkedAt": "2026-12-06T08:21:49.209309+00:00",
+  "metrics": {
+    "currentSourceDrift": [],
+    "sourceSnapshotPolicy": "Embedded exact source snapshot and combined definition hash are required; current repository equality is required only with --require-current-sources.",
+    "sceneGeometryObjects": 595,
+    "exportedObjects": 594,
+    "evaluatedVertices": 7976,
+    "rawTriangles": 10224,
+    "validTriangles": 10224,
+    "discardedDegenerateTriangles": 0,
+    "opaqueTriangles": 8328,
+    "transparentTriangles": 1896,
+    "stageObjects": 1,
+    "actualVertexBounds": {
+      "min": [
+        -52.5,
+        -42.0,
+        -0.4000000059604645
+      ],
+      "max": [
+        52.5,
+        68.0,
+        30.0
+      ]
+    },
+    "degenerateObjectCount": 0,
+    "degenerateExamples": [],
+    "problemObjects": [],
+    "zeroAreaPolicy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure.",
+    "features": {
+      "main_floor_plate": 4,
+      "recessed_structure": 30,
+      "ochre_brick_pier": 14,
+      "corner_curtain_glazing": 1,
+      "window_grid": 1,
+      "brick_parapet": 1,
+      "flat_roof": 1,
+      "entrance_pier": 2,
+      "entrance_canopy": 1,
+      "framed_glazing": 385,
+      "clock": 1,
+      "clock_hand": 2,
+      "industrial_annex_wall": 6,
+      "storehouse_masonry": 90,
+      "industrial_annex_roof": 3,
+      "storage_floor": 4,
+      "industrial_annex_plinth": 4,
+      "industrial_annex_lintel": 4,
+      "industrial_annex_pier": 34,
+      "industrial_chimney": 1,
+      "chimney_collar": 3,
+      "industrial_workbench": 1,
+      "site": 1
+    },
+    "bounds": {
+      "min": [
+        -52.5,
+        -42.0,
+        -0.4000000059604645
+      ],
+      "max": [
+        52.5,
+        68.0,
+        30.0
+      ],
+      "size": [
+        105.0,
+        110.0,
+        30.400000005960464
+      ]
+    },
+    "renderViews": [
+      "exterior",
+      "opposite"
+    ]
+  },
+  "engineeringApproved": false,
+  "asBuilt": false
+}

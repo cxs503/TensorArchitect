@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>世界建筑实体模型 · TensorArchitect</title>
+  <meta name="description" content="24个世界建筑的Blender研究复原、真实渲染与可旋转实体模型。逐项记录公开资料、已建特征和复原范围。">
+  <link rel="stylesheet" href="./world.css"><script type="module" src="./world.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳至内容</a>
+  <header><a class="brand" href="./atlas.html">TensorArchitect<span>WORLD ARCHITECTURE</span></a><nav><a href="./atlas.html#cases">建筑案例库</a><a href="./building.html">建筑工作台</a></nav></header>
+  <main id="main">
+    <section class="intro"><div><p class="eyebrow">BLENDER ARCHITECTURAL RECONSTRUCTIONS</p><h1>从世界建筑，<br>走进真实的空间。</h1><p class="lead">逐栋重建建筑的形体、立面和代表性空间。查看真实场景渲染，旋转模型，下载后继续研究。</p></div><div class="intro-note"><strong id="model-count">—</strong><span>世界建筑 · 可编辑实体模型</span><p>依据公开资料进行研究复原。各案例列出已建特征、尺寸依据及估计部分，未公开的完整室内和隐蔽构造不视为已复原。</p></div></section>
+    <section class="catalogue" aria-labelledby="catalogue-title"><div class="section-head"><h2 id="catalogue-title">选择一座建筑</h2><label>搜索案例<input id="world-search" type="search" placeholder="名称、建筑师或城市" autocomplete="off"></label></div><p id="catalogue-status" role="status">正在加载模型清单…</p><div id="world-grid" class="world-grid"></div></section>
+    <section id="world-detail" class="detail" hidden aria-labelledby="detail-title">
+      <div class="detail-head"><div><p id="detail-kicker" class="eyebrow"></p><h2 id="detail-title"></h2><p id="detail-english" class="muted"></p></div><a id="download-model" class="button primary" download>下载 Blender 模型</a></div>
+      <div class="view-toolbar"><div class="tabs" role="group" aria-label="查看方式"><button id="show-render" aria-pressed="true">真实渲染</button><button id="show-model" aria-pressed="false">旋转实体模型</button></div><div id="render-controls" class="small-controls"><button id="exterior-view" aria-pressed="true">主要视角</button><button id="opposite-view" aria-pressed="false">另一视角</button><a id="full-render" target="_blank" rel="noopener">查看原图</a></div></div>
+      <div id="render-panel" class="render-panel"><img id="detail-render" alt=""><p id="render-caption" class="caption"></p></div>
+      <div id="model-panel" class="model-panel" hidden><canvas id="model-canvas" tabindex="0" aria-label="可旋转建筑实体模型；方向键旋转，加减键缩放"></canvas><p id="model-status" class="model-status" role="status"></p><div class="viewer-controls"><div><button id="zoom-in" aria-label="放大模型">＋</button><button id="zoom-out" aria-label="缩小模型">−</button><button id="reset-view">复位视角</button></div><label>切层查看<input id="clip-height" type="range" min="0" max="100" value="100"><output id="clip-label">完整模型</output></label></div><p class="caption">拖动旋转，滚轮或按钮缩放。网页显示同一 Blender 场景导出的实体三角网格；切层仅改变显示，不修改下载的模型。</p></div>
+      <div class="detail-grid"><section><h3>这栋建筑已经建了什么</h3><ul id="feature-list"></ul><div id="model-metrics" class="metrics"></div><h3>公开资料中的参数</h3><div id="public-parameters"></div></section><section><h3>复原范围与尺寸依据</h3><div id="model-scope"></div><h3>公开资料</h3><ul id="source-list" class="sources"></ul><a id="model-record">查看模型与渲染记录</a></section></div>
+    </section>
+  </main>
+  <footer><strong>TensorArchitect</strong><p>世界建筑研究复原 · 可编辑几何 · 实际 Blender 渲染</p><a href="./atlas.html">返回建筑设计平台</a></footer>
+</body></html>

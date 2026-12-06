@@ -1,0 +1,167 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "twa-flight-center",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "四片独立混凝土翼形曲面屋顶",
+      "分叉支承",
+      "曲面玻璃围护",
+      "开放夹层与红色下沉休息区",
+      "两条管状登机通道"
+    ],
+    "dimensions": {
+      "publishedRoofWidthM": 94.488,
+      "modelDepthM": 86
+    },
+    "camera": {
+      "location": [
+        113,
+        -117,
+        67
+      ],
+      "target": [
+        0,
+        8,
+        9
+      ]
+    },
+    "notes": [
+      "复原范围为历史航站主厅与通道；新酒店楼不在本模型范围。壳体控制曲线和内部比例为估计。"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -62.5,
+      -47.5,
+      -0.3633773624897003
+    ],
+    "max": [
+      62.5,
+      67.5,
+      21.0
+    ],
+    "size": [
+      125.0,
+      115.0,
+      21.3633773624897
+    ]
+  },
+  "objects": 198,
+  "meshObjects": 162,
+  "materials": 19,
+  "collections": 6,
+  "features": {
+    "wing_shell": 4,
+    "branching_pier": 8,
+    "curtain_mullion": 100,
+    "glazing": 1,
+    "curtain_rail": 2,
+    "concourse": 1,
+    "mezzanine": 2,
+    "balustrade": 2,
+    "flight_tube_frame": 28,
+    "flight_tube": 2,
+    "flight_tube_walkway": 2,
+    "sunken_lounge": 1,
+    "lounge_seating": 1,
+    "interior_stair": 38,
+    "site": 1
+  },
+  "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_b.py": "3d6179d67ce6ad3d4feadb09d0140b0ecb5b2d6c609c48f94b62f341bd5d79c0",
+    "docs/world-case-sources-b.json": "da8435478fd10753731a9e1faafd07a578856b9a97df417091d84b9c078c9017"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 611150,
+    "sha256": "302a14d5d981818920e6d9b9b7878a78c6ba096c65b969b0f394c407d752decd",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "twa-flight-center",
+    "strideFloats": 10,
+    "vertices": 100908,
+    "opaqueVertices": 97236,
+    "triangles": 33636,
+    "bounds": {
+      "min": [
+        -62.5,
+        -47.5,
+        -0.3633773624897003
+      ],
+      "max": [
+        62.5,
+        67.5,
+        21.0
+      ],
+      "size": [
+        125.0,
+        115.0,
+        21.3633773624897
+      ]
+    },
+    "objects": 193,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 4036716
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 56.635,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1155415,
+        "sha256": "2cc7c9a5600487c859486a7c5e87eda93275835cf898605e5da48f1af1493892"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 55623,
+        "sha256": "db71c455b0921da2bb7dea34204194237e1956c042e614b7b4a105ac94a99e21"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 62.174,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1146477,
+        "sha256": "3c0ca7ae7240119ed76c4870a6d6b3f4ca6b0b8c75e682449dc986f859a8b976"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 49417,
+        "sha256": "68a74aee99297b4ab95789e5f98520cfc484480c9de8cb736c516dbff9528a96"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "twa-flight-center.blend",
+    "bytes": 252735,
+    "sha256": "229340c1dad95402a2a282cba878287679d5740be73080376e33a60b4215fc7f"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 119.285
+}

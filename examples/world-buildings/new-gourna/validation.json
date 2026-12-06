@@ -1,0 +1,465 @@
+{
+  "format": "tensorarchitect-world-validation",
+  "schemaVersion": 1,
+  "caseId": "new-gourna",
+  "status": "passed",
+  "checks": [
+    {
+      "id": "manifest_identity",
+      "passed": true,
+      "details": {
+        "format": "tensorarchitect-world-building",
+        "schemaVersion": 1,
+        "caseId": "new-gourna"
+      }
+    },
+    {
+      "id": "saved_blend_sha256",
+      "passed": true,
+      "details": {
+        "actualSHA256": "d0d9eb3a6d5810d019612ede00415396c59f638abfbcce56395c538e60b11594",
+        "expectedSHA256": "d0d9eb3a6d5810d019612ede00415396c59f638abfbcce56395c538e60b11594"
+      }
+    },
+    {
+      "id": "saved_scene_identity",
+      "passed": true,
+      "details": {
+        "caseId": "new-gourna",
+        "definitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307"
+      }
+    },
+    {
+      "id": "research_scope_flags",
+      "passed": true,
+      "details": {
+        "sceneEngineeringApproved": false,
+        "manifestEngineeringApproved": false,
+        "asBuilt": false,
+        "scope": "Public-source architectural research reconstruction; not as-built BIM"
+      }
+    },
+    {
+      "id": "metre_units",
+      "passed": true,
+      "details": {
+        "system": "METRIC",
+        "lengthUnit": "METERS",
+        "scaleLength": 1.0
+      }
+    },
+    {
+      "id": "embedded_source_snapshots",
+      "passed": true,
+      "details": {
+        "sources": [
+          {
+            "file": "scripts/blender/world_common.py",
+            "expectedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+            "embeddedSHA256": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f"
+          },
+          {
+            "file": "scripts/blender/build_world_cases.py",
+            "expectedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+            "embeddedSHA256": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026"
+          },
+          {
+            "file": "scripts/blender/world_cases_c.py",
+            "expectedSHA256": "e7d54f2b4b7ff27b79c31e8be338c2193ef7b2a5613111b64f0c363a73d91086",
+            "embeddedSHA256": "e7d54f2b4b7ff27b79c31e8be338c2193ef7b2a5613111b64f0c363a73d91086"
+          },
+          {
+            "file": "docs/world-case-sources-c.json",
+            "expectedSHA256": "a570219d358492d14196ad250d2bd6908930c231f57f4fb751fd469a830435eb",
+            "embeddedSHA256": "a570219d358492d14196ad250d2bd6908930c231f57f4fb751fd469a830435eb"
+          }
+        ],
+        "errors": []
+      }
+    },
+    {
+      "id": "embedded_definition_sha256",
+      "passed": true,
+      "details": {
+        "calculated": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+        "expected": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307"
+      }
+    },
+    {
+      "id": "embedded_scope_and_sources",
+      "passed": true,
+      "details": {
+        "readmePresent": true,
+        "caseSourceRecordPresent": true
+      }
+    },
+    {
+      "id": "current_repository_sources",
+      "passed": true,
+      "details": {
+        "differences": []
+      }
+    },
+    {
+      "id": "saved_model_record",
+      "passed": true,
+      "details": {
+        "matchesManifest": true
+      }
+    },
+    {
+      "id": "two_saved_cameras",
+      "passed": true,
+      "details": {
+        "cameras": {
+          "exterior": {
+            "present": true,
+            "valid": true,
+            "location": [
+              140.63360595703125,
+              -180.79202270507812,
+              119.4736099243164
+            ]
+          },
+          "opposite": {
+            "present": true,
+            "valid": true,
+            "location": [
+              -137.9199981689453,
+              167.40000915527344,
+              110.05682373046875
+            ]
+          }
+        },
+        "activeCamera": "CAM / exterior"
+      }
+    },
+    {
+      "id": "saved_cycles_settings",
+      "passed": true,
+      "details": {
+        "engine": "CYCLES",
+        "device": "CPU",
+        "samples": 64,
+        "denoising": false,
+        "adaptiveThreshold": 0.02500000037252903
+      }
+    },
+    {
+      "id": "saved_object_and_feature_inventory",
+      "passed": true,
+      "details": {
+        "sceneObjects": 225,
+        "meshObjects": 221,
+        "featureCounts": {
+          "mosque_floor": 1,
+          "mosque_enclosure": 5,
+          "prayer_hall": 6,
+          "mosque_dome": 1,
+          "earthen_vault": 2,
+          "courtyard_arcade": 10,
+          "minaret": 12,
+          "khan_courtyard": 1,
+          "khan_vault": 14,
+          "khan_wall": 46,
+          "khan_doorway": 36,
+          "theatre_seating": 9,
+          "theatre_stage": 1,
+          "theatre_wall": 3,
+          "theatre_vault": 2,
+          "display_site": 1,
+          "landscape": 70
+        },
+        "incorrectMetadataObjects": []
+      }
+    },
+    {
+      "id": "saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "measured": {
+          "min": [
+            -61.22861862182617,
+            -55.43163299560547,
+            -0.1550000011920929
+          ],
+          "max": [
+            52.5,
+            41.43163299560547,
+            18.80000114440918
+          ],
+          "size": [
+            113.72861862182617,
+            96.86326599121094,
+            18.955001145601273
+          ]
+        },
+        "expected": {
+          "min": [
+            -61.22861862182617,
+            -55.43163299560547,
+            -0.1550000011920929
+          ],
+          "max": [
+            52.5,
+            41.43163299560547,
+            18.80000114440918
+          ],
+          "size": [
+            113.72861862182617,
+            96.86326599121094,
+            18.955001145601273
+          ]
+        }
+      }
+    },
+    {
+      "id": "evaluated_geometry",
+      "passed": true,
+      "details": {
+        "problems": [],
+        "inspectedGeometryObjects": 221,
+        "partialDegenerateTriangles": 256,
+        "policy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure."
+      }
+    },
+    {
+      "id": "web_mesh_file_sha256",
+      "passed": true,
+      "details": {
+        "filename": "model.mesh.gz",
+        "expectedSHA256": "8798a8be01dcc55231b96ebce8774a524ed6852644d3edeacca7be10ad5319e0"
+      }
+    },
+    {
+      "id": "web_mesh_format",
+      "passed": true,
+      "details": {
+        "header": {
+          "format": "tensorarchitect-world-mesh",
+          "schemaVersion": 1,
+          "caseId": "new-gourna",
+          "strideFloats": 10,
+          "vertices": 71910,
+          "opaqueVertices": 71910,
+          "triangles": 23970,
+          "bounds": {
+            "min": [
+              -61.22861862182617,
+              -55.43163299560547,
+              -0.1550000011920929
+            ],
+            "max": [
+              52.5,
+              41.43163299560547,
+              18.80000114440918
+            ],
+            "size": [
+              113.72861862182617,
+              96.86326599121094,
+              18.955001145601273
+            ]
+          },
+          "objects": 220,
+          "geometry": "evaluated-blender-scene-triangles",
+          "simplified": false,
+          "engineeringApproved": false
+        },
+        "uncompressedBytes": 2876868
+      }
+    },
+    {
+      "id": "web_mesh_finite_payload",
+      "passed": true,
+      "details": {
+        "actualVertices": 71910,
+        "declaredVertices": 71910
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_counts",
+      "passed": true,
+      "details": {
+        "savedScene": {
+          "objects": 220,
+          "triangles": 23970,
+          "vertices": 71910,
+          "opaqueVertices": 71910
+        },
+        "header": {
+          "objects": 220,
+          "triangles": 23970,
+          "vertices": 71910,
+          "opaqueVertices": 71910
+        }
+      }
+    },
+    {
+      "id": "web_mesh_saved_scene_bounds",
+      "passed": true,
+      "details": {
+        "payloadMin": [
+          -61.22861862182617,
+          -55.43163299560547,
+          -0.1550000011920929
+        ],
+        "payloadMax": [
+          52.5,
+          41.43163299560547,
+          18.80000114440918
+        ],
+        "savedSceneVertexBounds": {
+          "min": [
+            -61.22861862182617,
+            -55.43163299560547,
+            -0.1550000011920929
+          ],
+          "max": [
+            52.5,
+            41.43163299560547,
+            18.80000114440918
+          ]
+        },
+        "note": "Header bounds use transformed object boxes; payload bounds use actual evaluated vertices."
+      }
+    },
+    {
+      "id": "web_mesh_triangle_content",
+      "passed": true,
+      "details": {
+        "opaqueTrianglesCompared": 23970,
+        "transparentTrianglesCompared": 0,
+        "comparison": "Order-independent two-lane 64-bit triangle signatures, including positions, flat normals and RGBA",
+        "positionToleranceM": 0.0001
+      }
+    },
+    {
+      "id": "case_feature_geometry",
+      "passed": true,
+      "details": {
+        "requiredFeatures": [
+          "mosque_dome",
+          "khan_vault",
+          "theatre_seating"
+        ],
+        "evaluatedCounts": {
+          "mosque_dome": 1,
+          "khan_vault": 14,
+          "theatre_seating": 9
+        }
+      }
+    },
+    {
+      "id": "new_gourna_public_ensemble_scope",
+      "passed": true,
+      "details": {
+        "mosqueDomes": 1,
+        "khanCourtyards": 1,
+        "theatreStages": 1,
+        "scope": "Selected mosque, khan and theatre ensemble; not a complete measured village model."
+      }
+    },
+    {
+      "id": "render_files_and_dimensions",
+      "passed": true,
+      "details": {
+        "views": [
+          "exterior",
+          "opposite"
+        ],
+        "errors": [],
+        "requireTwoViews": true
+      }
+    },
+    {
+      "id": "original_blend_unmodified",
+      "passed": true,
+      "details": {
+        "beforeSHA256": "d0d9eb3a6d5810d019612ede00415396c59f638abfbcce56395c538e60b11594",
+        "afterSHA256": "d0d9eb3a6d5810d019612ede00415396c59f638abfbcce56395c538e60b11594",
+        "operation": "Read-only open/evaluate; no save operation is performed"
+      }
+    }
+  ],
+  "blendSHA256": "d0d9eb3a6d5810d019612ede00415396c59f638abfbcce56395c538e60b11594",
+  "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+  "validatorSHA256": "a21f186b8b553f0ddf06dddd0b9aa492f5d83c82cefa8261a72e4f747b2b9b49",
+  "checkedAt": "2026-12-06T08:12:39.107506+00:00",
+  "metrics": {
+    "currentSourceDrift": [],
+    "sourceSnapshotPolicy": "Embedded exact source snapshot and combined definition hash are required; current repository equality is required only with --require-current-sources.",
+    "sceneGeometryObjects": 221,
+    "exportedObjects": 220,
+    "evaluatedVertices": 12614,
+    "rawTriangles": 24226,
+    "validTriangles": 23970,
+    "discardedDegenerateTriangles": 256,
+    "opaqueTriangles": 23970,
+    "transparentTriangles": 0,
+    "stageObjects": 1,
+    "actualVertexBounds": {
+      "min": [
+        -61.22861862182617,
+        -55.43163299560547,
+        -0.1550000011920929
+      ],
+      "max": [
+        52.5,
+        41.43163299560547,
+        18.80000114440918
+      ]
+    },
+    "degenerateObjectCount": 1,
+    "degenerateExamples": [
+      {
+        "object": "Earthen mosque dome",
+        "triangles": 256,
+        "total": 6496
+      }
+    ],
+    "problemObjects": [],
+    "zeroAreaPolicy": "Singular-pole and partial zero-area triangles are counted and omitted using cross-length > 1e-10, as in the delivery mesh; wholly degenerate or non-finite objects fail. Open or overlapping surfaces do not imply failure.",
+    "features": {
+      "mosque_floor": 1,
+      "mosque_enclosure": 5,
+      "prayer_hall": 6,
+      "mosque_dome": 1,
+      "earthen_vault": 2,
+      "courtyard_arcade": 10,
+      "minaret": 12,
+      "khan_courtyard": 1,
+      "khan_vault": 14,
+      "khan_wall": 46,
+      "khan_doorway": 36,
+      "theatre_seating": 9,
+      "theatre_stage": 1,
+      "theatre_wall": 3,
+      "theatre_vault": 2,
+      "display_site": 1,
+      "landscape": 70
+    },
+    "bounds": {
+      "min": [
+        -61.22861862182617,
+        -55.43163299560547,
+        -0.1550000011920929
+      ],
+      "max": [
+        52.5,
+        41.43163299560547,
+        18.80000114440918
+      ],
+      "size": [
+        113.72861862182617,
+        96.86326599121094,
+        18.955001145601273
+      ]
+    },
+    "renderViews": [
+      "exterior",
+      "opposite"
+    ]
+  },
+  "engineeringApproved": false,
+  "asBuilt": false
+}

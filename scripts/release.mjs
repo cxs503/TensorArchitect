@@ -35,6 +35,12 @@ const runtimeFiles = [...walk(path.join(root, 'dist')), ...walk(path.join(root, 
 const sourceHashes = Object.fromEntries(runtimeFiles.map(file =>
   [path.relative(root, file).replaceAll(path.sep, '/'), hash(fs.readFileSync(file))]));
 const sourceContentSHA256 = hash(JSON.stringify(sourceHashes));
+let worldAssetIntegrity = {status:'not-applicable'};
+if(fs.existsSync(path.join(root,'dist/world.html'))){
+  const check=spawnSync(process.execPath,['scripts/check-world-models.mjs'],{cwd:root,encoding:'utf8'});
+  if(check.status!==0)throw new Error(check.stderr||check.error?.message||'World model delivery is incomplete');
+  worldAssetIntegrity={...JSON.parse(check.stdout.trim().split('\n').at(-1)),execution:'this-release-saved-evidence-integrity-check-no-render'};
+}
 
 function git(args) {
   const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
@@ -206,6 +212,11 @@ if (check.status !== 0) {
 const summary = JSON.parse(check.stdout.trim().split('\n').at(-1));
 const suites = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.mjs')).sort();
 const browserQA = currentSourceEvidence('docs/browser-qa-v06.json');
+const worldBrowserQA = currentSourceEvidence('docs/world-browser-qa.json');
+const worldCataloguePath=path.join(root,'dist/world-models.json');
+if(worldBrowserQA.sourceMatches&&(!fs.existsSync(worldCataloguePath)||worldBrowserQA.record.catalogueSHA256!==hash(fs.readFileSync(worldCataloguePath)))){
+  Object.assign(worldBrowserQA,{status:'pending-source-match',sourceMatches:false,execution:'recorded-other-source',note:'The retained world-browser session does not match this exact catalogue.'});
+}
 const buildingEngineeringQA = currentSourceEvidence('docs/building-engineering-live-validation.json');
 const buildingEngineeringDeliveryQA = currentSourceEvidence('docs/building-engineering-delivery-validation.json');
 const numerical = evidence('docs/facade-validation.json');
@@ -225,7 +236,8 @@ const record = {
     building: suites.filter(name => name.startsWith('building-')),
     designAgent: suites.filter(name => /^(design-|model-|site-)/.test(name)),
     atlas: suites.filter(name => /^(architecture-|atlas-)/.test(name)),
-    legacy: suites.filter(name => !/^(architecture-|atlas-|building-|facade-|design-|model-|site-)/.test(name)),
+    world: suites.filter(name => name.startsWith('world-')),
+    legacy: suites.filter(name => !/^(architecture-|atlas-|building-|facade-|design-|model-|site-|world-)/.test(name)),
     execution: 'All listed Node test suites executed by scripts/check.mjs during this release.',
     tap: 'docs/test-results.tap',
   },
@@ -233,6 +245,12 @@ const record = {
   independentFileValidation: files,
   independentBuildingValidation: {...evidence('docs/building-file-validation.json'),execution:'this-release'},
   browserQA,
+  worldBrowserQA,
+  worldModelValidation:evidence('docs/world-model-validation.json'),
+  worldAssetIntegrity,
+  worldVisualReview:evidence('docs/world-visual-review.json'),
+  worldGeometryFixValidation:evidence('docs/world-geometry-fixes-validation.json'),
+  worldRemoteAssetValidation:evidence('docs/world-remote-assets-validation.json'),
   buildingEngineeringQA,
   buildingEngineeringDeliveryQA,
   atlasValidation:atlasRecord,

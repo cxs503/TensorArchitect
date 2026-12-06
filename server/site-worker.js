@@ -42,6 +42,38 @@ function gatewayConfig(env) {
   } catch { return null; }
 }
 
+/** Serve only committed, hash-verified model assets declared by the build.
+ * No browser-supplied destination or Site credential is forwarded to GitHub.
+ */
+export function createWorldAssetLookup(records, {fetchImpl=(...args)=>fetch(...args), timeoutMs=30000}={}) {
+  return async (pathname, request) => {
+    const record=Object.hasOwn(records,pathname)?records[pathname]:null;
+    if(!record)return null;
+    let url;
+    try{url=new URL(record.url);}catch{return new Response('Invalid asset configuration',{status:503});}
+    if(url.origin!=='https://raw.githubusercontent.com'||!/^\/cxs503\/TensorArchitect\/[a-f0-9]{40}\/examples\/world-buildings\/[a-z0-9-]+\/[a-z0-9.-]+$/.test(url.pathname)
+      ||url.username||url.password||url.search||url.hash||!Number.isSafeInteger(record.bytes)||record.bytes<=0||record.bytes>64*1024*1024
+      ||!/^[a-f0-9]{64}$/.test(record.sha256)||!['application/octet-stream','application/gzip','application/json','image/jpeg','image/png'].includes(record.mime)
+      ||(record.download&&!/^[a-z0-9.-]+$/.test(record.download)))return new Response('Invalid asset configuration',{status:503});
+    const headers={'content-type':record.mime,'cache-control':'public, max-age=3600',
+      'etag':'"'+record.sha256+'"','x-content-type-options':'nosniff'};
+    if(record.download)headers['content-disposition']='attachment; filename="'+record.download+'"';
+    if(request.headers.get('if-none-match')===headers.etag)return new Response(null,{status:304,headers});
+    if(request.method==='HEAD')return new Response(null,{headers:{...headers,'content-length':String(record.bytes)}});
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs);
+    try{
+      const response=await fetchImpl(url.href,{method:'GET',redirect:'manual',signal:controller.signal});
+      if(response.status!==200)throw new Error('asset-status');
+      const bytes=await boundedBytes(response.body,record.bytes);
+      if(bytes.byteLength!==record.bytes)throw new Error('asset-length');
+      const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+      if(hash!==record.sha256)throw new Error('asset-integrity');
+      return new Response(bytes,{headers:{...headers,'content-length':String(bytes.byteLength)}});
+    }catch{return new Response('Model asset temporarily unavailable',{status:502,headers:{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'}});}
+    finally{clearTimeout(timer);}
+  };
+}
+
 /** assetLookup returns a Response or null. Hosting controls the Site's audience. */
 export function createSiteWorker(assetLookup, { fetchImpl = (...args) => fetch(...args), timeoutMs = 150000 } = {}) {
   return {

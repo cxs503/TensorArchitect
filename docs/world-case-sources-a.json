@@ -1,0 +1,607 @@
+{
+  "format": "tensorarchitect-world-reconstruction-sources",
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-06",
+  "group": "a",
+  "scope": "Individually built editable architectural visual reconstructions from primary-source spatial descriptions and selected imagery. These are not original CAD, measured surveys, construction BIM, or engineering approvals.",
+  "cases": {
+    "villa-savoye": {
+      "id": "villa-savoye",
+      "name": "萨伏伊别墅",
+      "representation": "source-informed-visual-reconstruction",
+      "sources": [
+        {
+          "id": "savoye-foundation",
+          "url": "https://www.fondationlecorbusier.fr/en/work-architecture/achievements-villa-savoye-and-gardeners-lodge-poissy-france-1928-1931/",
+          "publisher": "Fondation Le Corbusier",
+          "evidence": "架空柱支承上部居住盒体；地面层曲线回应汽车回转；横向长窗；中央坡道和楼梯组织漫游；屋顶日光浴场。",
+          "title": "Fondation Le Corbusier · savoye-foundation"
+        },
+        {
+          "id": "savoye-promenade",
+          "url": "https://www.villa-savoye.fr/en/discover/an-architectural-promenade",
+          "publisher": "Centre des monuments nationaux",
+          "evidence": "坡道由室内延续到室外，以平行梯段连接上层与屋顶，并与螺旋楼梯并存。",
+          "title": "Centre des monuments nationaux · savoye-promenade"
+        }
+      ],
+      "dimensions": {
+        "modelEnvelopeM": [
+          21.5,
+          19,
+          9.27
+        ],
+        "status": "estimate",
+        "basis": "整体比例与屋顶轮廓的研究复原估计，未获取可用于测量的完整竣工图。"
+      },
+      "modeledFeatures": [
+        "独立架空柱",
+        "后退曲线底层",
+        "连续带状窗及真实墙面空隙",
+        "开放露台与U形屋面",
+        "双折坡道和螺旋楼梯",
+        "弧形屋顶屏墙与取景洞口"
+      ],
+      "referenceImageReviewed": {
+        "url": "https://www.fondationlecorbusier.fr/wp-content/uploads/2022/04/villa-savoye-flc-adagp-marc-tulane-dist-centre-des-monuments-nationaux-base-regards.jpg",
+        "usage": "仅核对外观比例及构件关系；照片不随仓库分发。"
+      },
+      "assumptions": [
+        "柱网、层高、窗分格、房间划分及家具为估计。",
+        "坡道和楼梯表达建筑漫游的构成关系，未按原图逐尺寸复刻。"
+      ],
+      "omissions": [
+        "门房",
+        "全部原装室内固定家具",
+        "实测场地和隐蔽构造"
+      ],
+      "engineeringApproved": false,
+      "publishedDimensions": {},
+      "estimatedDimensions": {
+        "modelEnvelopeM": [
+          21.5,
+          19,
+          9.27
+        ]
+      },
+      "accuracy": "公开特征与可核定整体参数的可编辑研究复原；局部几何和未取得的图纸部分采用明确估计，未声称测量精度。"
+    },
+    "fallingwater": {
+      "id": "fallingwater",
+      "name": "流水别墅",
+      "representation": "source-informed-visual-reconstruction",
+      "sources": [
+        {
+          "id": "fallingwater-design",
+          "url": "https://fallingwater.org/history/the-kaufmanns-fallingwater/designing-fallingwater/",
+          "publisher": "Western Pennsylvania Conservancy / Fallingwater",
+          "evidence": "住宅悬于Bear Run瀑布之上；混凝土悬挑平台围绕当地砂岩垂直核心叠合；转角玻璃和从室内延伸到露台的石地面强化内外关系；客房于1939年完成。",
+          "title": "Western Pennsylvania Conservancy / Fallingwater · fallingwater-design"
+        },
+        {
+          "id": "fallingwater-preservation",
+          "url": "https://fallingwater.org/projects/world-heritage-preservation/",
+          "publisher": "Western Pennsylvania Conservancy / Fallingwater",
+          "evidence": "主屋和客房之间有带顶连接步道，露台与该步道都属于持续保养对象。",
+          "title": "Western Pennsylvania Conservancy / Fallingwater · fallingwater-preservation"
+        }
+      ],
+      "dimensions": {
+        "mainModelApproxEnvelopeM": [
+          28,
+          25,
+          13.2
+        ],
+        "status": "estimate",
+        "basis": "按水平平台、核心和客房之间的视觉比例组织，未使用测绘坐标。"
+      },
+      "modeledFeatures": [
+        "错位的悬挑混凝土露台",
+        "分层砂岩核心和墙面接缝",
+        "红色钢框与转角玻璃",
+        "石质露台及实体栏板",
+        "下行到溪流的踏步",
+        "客房与带顶步道",
+        "层状岩石、溪流和静态瀑布几何",
+        "承托上坡客房的连续估计岩体"
+      ],
+      "assumptions": [
+        "平台出挑、客房位置、房间分隔和河床地形均为估计。",
+        "水面和瀑布为静态展示几何，不是水动力模拟。",
+        "补建客房下方连续上坡岩体，使地形承托客房楼板；高程、轮廓与坡比为背景地形估计，未声称实测等高线。",
+        "上游静态水面仅保留在估计坡体前方的可见河段，避免矩形水面穿出坡体侧面；未据此补造实测河道走向。"
+      ],
+      "omissions": [
+        "精确地形测绘",
+        "原建筑悬挑配筋与2002年加固系统",
+        "全部原装家具和私密房间"
+      ],
+      "engineeringApproved": false,
+      "publishedDimensions": {},
+      "estimatedDimensions": {
+        "mainModelApproxEnvelopeM": [
+          28,
+          25,
+          13.2
+        ]
+      },
+      "accuracy": "公开特征与可核定整体参数的可编辑研究复原；局部几何和未取得的图纸部分采用明确估计，未声称测量精度。",
+      "referenceImagesReviewed": [
+        {
+          "url": "https://fallingwater.org/wp-content/themes/Fallingwater/images/FW_Page-Header_GENERAL_Southwest-Upshot-Spring_1600x600.jpg",
+          "evidence": "官方西南外观：错层悬挑露台、石材烟囱核心、转角玻璃和溪流关系。",
+          "usage": "实际查看，仅作为建模研究依据；不把版权照片打包到模型或产品。"
+        }
+      ]
+    },
+    "unite-marseille": {
+      "id": "unite-marseille",
+      "name": "马赛居住单元",
+      "representation": "source-informed-visual-reconstruction",
+      "sources": [
+        {
+          "id": "unite-foundation",
+          "url": "https://www.fondationlecorbusier.fr/oeuvre-architecture/realisations-unite-dhabitation-marseille-france-1945-1952/",
+          "publisher": "Fondation Le Corbusier",
+          "evidence": "基金会给出135米长、24米宽、56米高；架空柱、独立结构、彩色loggia、内街、7与8层商业层，以及屋顶体育、幼儿活动和公共设施。",
+          "title": "Fondation Le Corbusier · unite-foundation"
+        }
+      ],
+      "dimensions": {
+        "lengthM": 135,
+        "widthM": 24,
+        "heightM": 56,
+        "status": "official-overall-dimensions",
+        "sourceId": "unite-foundation"
+      },
+      "modeledFeatures": [
+        "粗壮架空柱与转换层",
+        "独立楼板",
+        "凹入玻璃和具有深度的彩色loggia",
+        "内部街道和少量代表性家具",
+        "双层商业立面带",
+        "屋顶体育馆、通风塔、幼儿区、水池和露天看台"
+      ],
+      "assumptions": [
+        "37个立面分格及17层居住显示带是比例复原的离散化选择，不是逐户原图。",
+        "屋面设施位置、局部剖面和代表性室内陈设采用估计。"
+      ],
+      "omissions": [
+        "全部23种原始户型",
+        "各户复式连接与设备管网",
+        "完整疏散及使用合规计算"
+      ],
+      "engineeringApproved": false,
+      "publishedDimensions": {
+        "lengthM": 135,
+        "widthM": 24,
+        "heightM": 56
+      },
+      "estimatedDimensions": {},
+      "accuracy": "公开特征与可核定整体参数的可编辑研究复原；局部几何和未取得的图纸部分采用明确估计，未声称测量精度。",
+      "referenceImagesReviewed": [
+        {
+          "url": "https://www.fondationlecorbusier.fr/wp-content/uploads/2022/04/unite-dhabitation-de-marseille-flc-adagp-timothee-jourdain-1.jpg",
+          "evidence": "基金会实景：巨大锥形架空柱、内退彩色露廊与混凝土框架。",
+          "usage": "实际查看，仅作为建模研究依据；不把版权照片打包到模型或产品。"
+        }
+      ]
+    },
+    "sesc-pompeia": {
+      "id": "sesc-pompeia",
+      "name": "SESC庞培亚文化体育中心",
+      "representation": "source-informed-visual-reconstruction",
+      "sources": [
+        {
+          "id": "sesc-sports",
+          "url": "https://portal.sescsp.org.br/online/artigo/compartilhar/13465_A%2BHISTORIA%2BDO%2BCONJUNTO%2BESPORTIVO%2BDO%2BSESC%2BPOMPEIA",
+          "publisher": "Sesc São Paulo",
+          "evidence": "旧厂房经适应性改造成为文化空间；新增体育部分由两座清水混凝土块体通过四层步桥连接，下方有木平台日光浴场。",
+          "title": "Sesc São Paulo · sesc-sports"
+        },
+        {
+          "id": "sesc-unit",
+          "url": "https://portal.sescsp.org.br/pt/sobre-o-sesc/unidades/11_SESC%20POMPEIA",
+          "publisher": "Sesc São Paulo",
+          "evidence": "运营方记录Lina Bo Bardi、André Vainer及Marcelo Ferraz与项目的关系，并给出1982年开放日期。",
+          "title": "Sesc São Paulo · sesc-unit"
+        },
+        {
+          "id": "sesc-official-exterior",
+          "title": "Sesc Pompeia official architecture profile and Renato Parada photographs",
+          "url": "https://www.sescsp.org.br/sesc-pompeia-e-eleito-uma-das-25-obras-arquitetonicas-mais-importantes-do-pos-guerra-pelo-jornal-the-new-york-times/",
+          "publisher": "Sesc São Paulo",
+          "evidence": "官方发布的2021年Renato Parada建筑照片，实际核对体育塔不规则开孔、服务塔方孔和红色透空防护网；照片未进入产品。"
+        }
+      ],
+      "dimensions": {
+        "sportsTowerModelM": [
+          29,
+          34,
+          43.5
+        ],
+        "serviceTowerModelM": [
+          13,
+          27,
+          48
+        ],
+        "waterTowerModelHeightM": 62,
+        "status": "estimate"
+      },
+      "modeledFeatures": [
+        "体育塔不规则真穿孔与服务塔方形真穿孔",
+        "红色开敞金属防护网",
+        "四个连接标高上的混凝土桥廊与实心护墙",
+        "与桥廊标高对齐的楼板",
+        "带模板环缝的圆形水塔",
+        "保留砖墙瓦顶工厂厅与屋架",
+        "木铺装日光甲板和代表性球场设施"
+      ],
+      "assumptions": [
+        "塔楼和厂房尺度、数量、布局、每个孔洞轮廓及桥梁落点为比例估计。",
+        "保留新旧建筑与连桥的可识别空间关系，未取得完整现场测绘。",
+        "模型桥数取7条（前三层各两条、顶层一条），桥位、厂房数量与孔位为比例估计；有官方实据的是两个主体及四个桥廊层级。",
+        "穿孔墙外边界保留每个矩形单元的精确四角，避免拼合处出现非设计洞缝；内洞轮廓仍为形态估计。"
+      ],
+      "omissions": [
+        "完整原厂房内部节目空间",
+        "真实河渠坐标",
+        "桥梁配筋及专业节点"
+      ],
+      "engineeringApproved": false,
+      "publishedDimensions": {},
+      "estimatedDimensions": {
+        "sportsTowerModelM": [
+          29,
+          34,
+          43.5
+        ],
+        "serviceTowerModelM": [
+          13,
+          27,
+          48
+        ],
+        "waterTowerModelHeightM": 62,
+        "sportsFloorElevationsM": [
+          0,
+          9,
+          18,
+          27,
+          36,
+          43.5
+        ]
+      },
+      "accuracy": "公开特征与可核定整体参数的可编辑研究复原；局部几何和未取得的图纸部分采用明确估计，未声称测量精度。",
+      "referenceImagesReviewed": [
+        {
+          "url": "https://www.sescsp.org.br/wp-content/uploads/2021/08/Sesc_Pompeia_2021%C2%A9Renato_Parada_014-800x425.jpg",
+          "evidence": "SESC官方实景：体育塔不规则孔、服务塔方孔、红色开敞金属网、圆形水塔及砖墙瓦顶厂房。",
+          "usage": "实际查看，仅作为建模研究依据；不把版权照片打包到模型或产品。"
+        }
+      ]
+    },
+    "centre-pompidou": {
+      "id": "centre-pompidou",
+      "name": "蓬皮杜中心",
+      "representation": "source-informed-visual-reconstruction",
+      "sources": [
+        {
+          "id": "pompidou-structure",
+          "url": "https://www.centrepompidou.fr/en/offre-aux-professionnels/enseignants/dossiers-ressources-sur-lart/larchitecture-du-centre-pompidou/structure-et-modules",
+          "publisher": "Centre Pompidou",
+          "evidence": "馆方列出166×60×42米、14榀门架、12.8米间距、45米主梁、28根85厘米直径柱、168个8米gerberettes和两层高外部交叉支撑。",
+          "title": "Centre Pompidou · pompidou-structure"
+        },
+        {
+          "id": "pompidou-iconic",
+          "url": "https://www.centrepompidou.fr/en/centre-pompidou-is-transforming-itself/an-iconic-architecture",
+          "publisher": "Centre Pompidou",
+          "evidence": "透明外置自动扶梯连接各层；技术管线以颜色区分并移到外侧；内部开敞楼层与城市广场构成公共空间。",
+          "title": "Centre Pompidou · pompidou-iconic"
+        }
+      ],
+      "dimensions": {
+        "lengthM": 166,
+        "overallWidthM": 60,
+        "heightM": 42,
+        "portalCount": 14,
+        "portalSpacingM": 12.8,
+        "primarySpanM": 45,
+        "columnDiameterM": 0.85,
+        "status": "official-primary-system",
+        "sourceIds": [
+          "pompidou-structure",
+          "pompidou-iconic"
+        ]
+      },
+      "modeledFeatures": [
+        "14榀外露钢门架",
+        "45米跨桁架",
+        "168个铸钢摇臂的几何表达",
+        "外置拉杆及双层交叉支撑",
+        "位于结构内侧的独立玻璃幕墙",
+        "透明扶梯管、圈梁和实体踏步",
+        "彩色外置管线及大型进风弯管",
+        "城市前广场"
+      ],
+      "assumptions": [
+        "gerberette外形是几何简化，不是铸造制造模型。",
+        "扶梯各段长度、管线路径及临时展墙位置为复原估计。",
+        "主跨度与门户间距采用官方参数，166米与13×12.8米的端部尺度关系保留0.4米离散差异。",
+        "实际查看馆方扶梯近景后区分14米斜行段和11.3米水平平台；两者数值属于模型估计。"
+      ],
+      "omissions": [
+        "地下16米基础",
+        "完整真实设备系统",
+        "2030年改造方案"
+      ],
+      "engineeringApproved": false,
+      "publishedDimensions": {
+        "lengthM": 166,
+        "overallWidthM": 60,
+        "heightM": 42,
+        "portalCount": 14,
+        "portalSpacingM": 12.8,
+        "primarySpanM": 45,
+        "columnDiameterM": 0.85
+      },
+      "estimatedDimensions": {},
+      "accuracy": "公开特征与可核定整体参数的可编辑研究复原；局部几何和未取得的图纸部分采用明确估计，未声称测量精度。",
+      "referenceImagesReviewed": [
+        {
+          "url": "https://www.centrepompidou.fr/fileadmin/_processed_/8/4/csm_Centre_Pompidou_-_2018-04-18_-_114_-_HDManuel_Braun_513521c91a.jpg",
+          "evidence": "馆方近景：大尺度玻璃外扶梯包含斜行段与水平平台，外置钢结构与对角拉杆。",
+          "usage": "实际查看，仅作为建模研究依据；不把版权照片打包到模型或产品。"
+        }
+      ]
+    },
+    "sydney-opera-house": {
+      "id": "sydney-opera-house",
+      "name": "悉尼歌剧院",
+      "representation": "source-informed-visual-reconstruction",
+      "sources": [
+        {
+          "id": "sydney-sphere",
+          "url": "https://www.sydneyoperahouse.com/our-story/the-spherical-solution",
+          "publisher": "Sydney Opera House",
+          "evidence": "最终屋顶来自共同球面，单侧壳片镜像形成拱体；预制肋与铺瓦系统随球面规则统一，1962年Yellow Book包含其原则。",
+          "title": "Sydney Opera House · sydney-sphere"
+        },
+        {
+          "id": "sydney-heritage",
+          "url": "https://whc.unesco.org/document/152883",
+          "publisher": "UNESCO World Heritage",
+          "evidence": "成组屋顶、预制放射肋、土色花岗岩基座和Peter Hall完成的折面玻璃幕墙。球面半径以歌剧院2017年保护管理计划中的246英尺为依据。",
+          "title": "UNESCO World Heritage · sydney-heritage"
+        },
+        {
+          "id": "sydney-cmp-2017",
+          "title": "Respecting the Vision — Sydney Opera House Conservation Management Plan, fourth edition, 2017, pp. 26–27",
+          "url": "https://www.sydneyoperahouse.com/sites/default/files/collaborodam_assets/soh-cmp-interactive-1.pdf#page=21",
+          "publisher": "Sydney Opera House",
+          "evidence": "PDF第21页（书内26–27页）包含球面分片模型、东立面和屋顶实景，明确共同球半径246英尺，约75米。已下载PDF并实际查看图像，按足点向脊线放射的镜像扇片关系修建模型。"
+        }
+      ],
+      "dimensions": {
+        "podiumModelApproxM": [
+          123,
+          184,
+          6
+        ],
+        "chosenSphereRadiusM": 75,
+        "status": "common-sphere-radius-documented-boundaries-and-local-size-estimated",
+        "basis": "246英尺共同球面半径有官方保护管理计划依据，约合74.9808米，模型取75米；壳片边界、支座位置和场地尺寸未按Yellow Book逐点标定。"
+      },
+      "modeledFeatures": [
+        "两组前后交叠的主要镜像球面白壳及较小餐厅壳群",
+        "每片球面从侧脚支点放射至中脊，沿中脊准确拼合",
+        "有厚度的解析球面壳片，镜像球心同半径",
+        "放射肋和面板接缝",
+        "倾斜曲边玻璃及竖梃",
+        "临水基座和纪念性台阶",
+        "选取的内厅、舞台和坡形座席"
+      ],
+      "assumptions": [
+        "全部壳片使用同一75米球半径（官方246英尺的米制近似），不使用缩放椭球替代；壳片边界、间距、场地轮廓及座席布局是估计。",
+        "当前几何支持研究球面规则与空间关系，不能当原建筑放样几何或声学模型。"
+      ],
+      "omissions": [
+        "完整后台和地下空间",
+        "原图精确壳片边界",
+        "真实百万级瓷砖数量与构造节点",
+        "声学内壳"
+      ],
+      "engineeringApproved": false,
+      "publishedDimensions": {
+        "sphereRadiusFt": 246,
+        "sphereRadiusMConverted": 74.9808,
+        "sourceId": "sydney-cmp-2017"
+      },
+      "estimatedDimensions": {
+        "podiumModelApproxM": [
+          123,
+          184,
+          6
+        ]
+      },
+      "accuracy": "公开特征与可核定整体参数的可编辑研究复原；局部几何和未取得的图纸部分采用明确估计，未声称测量精度。",
+      "referenceImagesReviewed": [
+        {
+          "url": "https://www.sydneyoperahouse.com/sites/default/files/collaborodam_assets/soh-cmp-interactive-1.pdf#page=21",
+          "pages": [
+            21
+          ],
+          "usage": "仅作为形体研究依据，不把PDF页面或版权照片打包到模型或产品。"
+        }
+      ]
+    },
+    "guggenheim-bilbao": {
+      "id": "guggenheim-bilbao",
+      "name": "毕尔巴鄂古根海姆博物馆",
+      "representation": "source-informed-visual-reconstruction",
+      "sources": [
+        {
+          "id": "bilbao-construction",
+          "url": "https://www.guggenheim-bilbao.eus/en/the-building/the-construction",
+          "publisher": "Guggenheim Museum Bilbao",
+          "evidence": "博物馆结合钛板、石灰石和玻璃；复杂外形通过CATIA转化到建造，钛板形成细分外表皮。",
+          "title": "Guggenheim Museum Bilbao · bilbao-construction"
+        },
+        {
+          "id": "bilbao-interior",
+          "url": "https://www.guggenheim-bilbao.eus/en/the-building/inside-the-museum",
+          "publisher": "Guggenheim Museum Bilbao",
+          "evidence": "三层空间围绕采光中庭组织，通过曲线步道、玻璃及钛材电梯和楼梯连接；展厅既有规则形状也有自由形状。",
+          "title": "Guggenheim Museum Bilbao · bilbao-interior"
+        },
+        {
+          "id": "bilbao-building",
+          "url": "https://www.guggenheim-bilbao.eus/en/the-building",
+          "publisher": "Guggenheim Museum Bilbao",
+          "evidence": "馆方给出总面积24000平方米，其中9000平方米为展览空间；此面积只作为原建筑资料，本次近似模型不宣称复现该面积。",
+          "title": "Guggenheim Museum Bilbao · bilbao-building"
+        }
+      ],
+      "dimensions": {
+        "modelApproxEnvelopeM": [
+          164,
+          86,
+          48
+        ],
+        "status": "estimate"
+      },
+      "modeledFeatures": [
+        "非对称空心钛板自由曲面",
+        "实际面板接缝",
+        "规则石灰石展厅翼部",
+        "多折面玻璃中庭及天窗",
+        "三层展厅与中庭曲线步道",
+        "玻璃电梯井",
+        "临河弯曲雨棚、单柱支承与凹曲钛板侧墙",
+        "滨水步道和La Salve桥场景"
+      ],
+      "assumptions": [
+        "曲面为手工控制的独立放样几何，未获得原CATIA曲面，不代表逐形体精确复刻。",
+        "体量边界、展厅布局、中庭标高与桥梁位置属于比例复原。",
+        "钛板翼部采用不同高度、长短比例、扭转方向与外张曲线的独立放样面；其总体轮廓依据官方河岸照片，细部控制点为估计。"
+      ],
+      "omissions": [
+        "原始CATIA生产曲面与钢节点",
+        "全部20个展厅的完整原平面",
+        "艺术品和公共雕塑",
+        "完整消防机电系统"
+      ],
+      "engineeringApproved": false,
+      "publishedDimensions": {},
+      "estimatedDimensions": {
+        "modelApproxEnvelopeM": [
+          164,
+          86,
+          48
+        ]
+      },
+      "accuracy": "公开特征与可核定整体参数的可编辑研究复原；局部几何和未取得的图纸部分采用明确估计，未声称测量精度。",
+      "referenceImagesReviewed": [
+        {
+          "url": "https://cms.guggenheim-bilbao.eus/uploads/2021/03/10-1.jpg",
+          "usage": "实际查看官方外观照片，核对外张的钛板片墙、临河长展厅、玻璃中庭与曲面雨棚；仅用于研究，照片未加入产品。"
+        },
+        {
+          "url": "https://cms.guggenheim-bilbao.eus/uploads/2019/03/edificio-exterior-noche-guggenheim-bilbao-museoa.jpeg",
+          "usage": "实际查看官方外观照片，核对外张的钛板片墙、临河长展厅、玻璃中庭与曲面雨棚；仅用于研究，照片未加入产品。"
+        },
+        {
+          "url": "https://cms.guggenheim-bilbao.eus/uploads/2019/03/edificio-tulipanes-guggenheim-bilbao-museoa.jpeg",
+          "usage": "实际查看官方外观照片，核对外张的钛板片墙、临河长展厅、玻璃中庭与曲面雨棚；仅用于研究，照片未加入产品。"
+        }
+      ]
+    },
+    "sendai-mediatheque": {
+      "id": "sendai-mediatheque",
+      "name": "仙台媒体中心",
+      "representation": "source-informed-visual-reconstruction",
+      "sources": [
+        {
+          "id": "sendai-character",
+          "url": "https://www.smt.jp/info/about/character/",
+          "publisher": "Sendai Mediatheque",
+          "evidence": "运营方列出13根独立钢管束、地上7层和屋顶层、最大高36.49米；南侧为双层玻璃，管束兼作设备、楼梯和电梯路径。",
+          "title": "Sendai Mediatheque · sendai-character"
+        },
+        {
+          "id": "sendai-plan",
+          "url": "https://www.smt.jp/archive/data/mediatheque/plan/",
+          "publisher": "Sendai Mediatheque design archive",
+          "evidence": "1996年设计档案记载外墙边长各约50米，公开楼层功能：地面公共广场、低层交流、图书馆、上层画廊及媒体空间。",
+          "title": "Sendai Mediatheque design archive · sendai-plan"
+        },
+        {
+          "id": "sendai-construction",
+          "url": "https://www.smt.jp/archive/data/mediatheque/construction/",
+          "publisher": "Sendai Mediatheque construction archive",
+          "evidence": "旧施工档案的高度为34.8米，与现行介绍36.49米不一致，保留资料阶段差异，不混用为精确竣工尺寸。",
+          "title": "Sendai Mediatheque construction archive · sendai-construction"
+        }
+      ],
+      "dimensions": {
+        "sideApproxM": 50,
+        "currentOfficialMaximumHeightM": 36.49,
+        "historicalConstructionHeightM": 34.8,
+        "aboveGroundFloors": 7,
+        "tubeCount": 13,
+        "status": "official-system-local-layout-estimated"
+      },
+      "modeledFeatures": [
+        "13组曲线变截面钢管格构",
+        "贯穿全部楼板的真实管束洞口",
+        "选取管束内的螺旋楼梯和电梯",
+        "薄楼板与独立幕墙",
+        "南侧双层玻璃",
+        "图书架、阅读桌和临时展墙"
+      ],
+      "assumptions": [
+        "管束中心坐标、曲率、每层准确标高、门窗分格与家具布局为估计。",
+        "楼板厚度和圆形洞口采用可编辑的几何近似，不是原蜂窝钢板构造。"
+      ],
+      "omissions": [
+        "地下两层",
+        "全部原始蜂窝钢板和抗震构造",
+        "精确每层运营布置与设备管线"
+      ],
+      "engineeringApproved": false,
+      "publishedDimensions": {
+        "sideApproxM": 50,
+        "currentOfficialMaximumHeightM": 36.49,
+        "historicalConstructionHeightM": 34.8,
+        "aboveGroundFloors": 7,
+        "tubeCount": 13
+      },
+      "estimatedDimensions": {
+        "floorElevationsM": [
+          0,
+          5.1,
+          9.2,
+          13.3,
+          17.4,
+          22.7,
+          28.2,
+          35.3
+        ]
+      },
+      "accuracy": "公开特征与可核定整体参数的可编辑研究复原；局部几何和未取得的图纸部分采用明确估计，未声称测量精度。",
+      "referenceImagesReviewed": [
+        {
+          "url": "https://www.smt.jp/info/1.png",
+          "evidence": "运营方街景：南侧大面积双层玻璃、独立管状钢结构与水平层板。",
+          "usage": "实际查看，仅作为建模研究依据；不把版权照片打包到模型或产品。"
+        },
+        {
+          "url": "https://www.smt.jp/info/%E5%86%99%E7%9C%9F%205%E7%95%AA%E3%83%81%E3%83%A5%E3%83%BC%E3%83%96.png",
+          "evidence": "运营方管束照片：不规则倾斜竖杆、环梁及管内垂直交通。",
+          "usage": "实际查看，仅作为建模研究依据；不把版权照片打包到模型或产品。"
+        }
+      ]
+    }
+  },
+  "engineeringApproved": false
+}

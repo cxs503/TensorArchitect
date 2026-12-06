@@ -1,0 +1,167 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "burj-khalifa",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "Y形三翼平面",
+      "逐级缩减的螺旋退台",
+      "160张可编辑楼板",
+      "玻璃表皮与竖向翼片",
+      "中央核心筒",
+      "828米尖顶"
+    ],
+    "dimensions": {
+      "publishedArchitecturalHeightM": 828,
+      "modelSetbackTiers": 25,
+      "modelFloorPlates": 160
+    },
+    "camera": {
+      "location": [
+        1450,
+        -1800,
+        1040
+      ],
+      "target": [
+        0,
+        0,
+        398
+      ]
+    },
+    "notes": [
+      "828米高度和Y形退台原则来自SOM；每级轮廓、层位及幕墙模数为研究估算。",
+      "采用SOM项目事实栏160层计数建立160张楼板；该页正文另有162层表述，具体层位与统计口径未复原。",
+      "未复原酒店、住宅和办公内部装修、完整裙房及地下层。"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -94.2286148071289,
+      -133.0,
+      -4.0
+    ],
+    "max": [
+      190.0,
+      114.43163299560547,
+      828.0
+    ],
+    "size": [
+      284.2286148071289,
+      247.43163299560547,
+      832.0
+    ]
+  },
+  "objects": 1388,
+  "meshObjects": 1224,
+  "materials": 20,
+  "collections": 5,
+  "features": {
+    "podium": 1,
+    "spiral_setback_glazing": 25,
+    "setback_terrace": 25,
+    "facade_fin": 900,
+    "tower_floor": 160,
+    "facade_band": 160,
+    "central_core": 25,
+    "828m_spire": 6,
+    "entrance_podium": 30,
+    "water_landscape": 1,
+    "landscape": 50
+  },
+  "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_c.py": "e7d54f2b4b7ff27b79c31e8be338c2193ef7b2a5613111b64f0c363a73d91086",
+    "docs/world-case-sources-c.json": "a570219d358492d14196ad250d2bd6908930c231f57f4fb751fd469a830435eb"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 5486679,
+    "sha256": "f102d2a8672eba78f5ea0743ca3ed62f98049b6910add1dfab7eeba2d3286beb",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "burj-khalifa",
+    "strideFloats": 10,
+    "vertices": 1203354,
+    "opaqueVertices": 1202814,
+    "triangles": 401118,
+    "bounds": {
+      "min": [
+        -94.2286148071289,
+        -133.0,
+        -4.0
+      ],
+      "max": [
+        190.0,
+        114.43163299560547,
+        828.0
+      ],
+      "size": [
+        284.2286148071289,
+        247.43163299560547,
+        832.0
+      ]
+    },
+    "objects": 1383,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 48134584
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 41.627,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1067674,
+        "sha256": "adb1794bcb03a1fa8ca35e5ee139d647b34d87df826cf6f9f06f9f91bdda6df1"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 33763,
+        "sha256": "8d2a1fbcb8009fe4896dd70471a24725b751b3bb55f8293bd41ca56337b383a6"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 40.316,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1066156,
+        "sha256": "6709f88f07b583c57ee1c2ac54537dd82f37d19a5f65e155d49a7812ce3b052f"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 34083,
+        "sha256": "ef10ee4d505b89c183c794de652b8ec14e23d1d661763ec19c68baa1f22fc620"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "burj-khalifa.blend",
+    "bytes": 516170,
+    "sha256": "4f55559f4a33b959b92d857c214560403e2896347580046569684c7859ce8360"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 86.488
+}

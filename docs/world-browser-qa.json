@@ -1,0 +1,111 @@
+{
+  "format": "tensorarchitect-world-browser-qa",
+  "schemaVersion": 1,
+  "version": "0.7.0",
+  "status": "passed",
+  "checkedAt": "2026-12-06T10:01:53.147Z",
+  "sourceContentSHA256": "fdeead112bc5874b1ce4fb9c327e1be5a0fc4bdcedf6cd8064d629d70a325b68",
+  "catalogueSHA256": "98184878527337f5d0431d529d6737ed070fec1c0cbd12dade3cc9e7197f9e2e",
+  "assetRevision": "becbd82adbcc13d28bc6aff88dd692a143ef7b20",
+  "execution": "actual-cloud-Chrome-UI-via-managed-preview",
+  "previewURL": "http://127.0.0.1:4173/",
+  "scope": "Desktop actual UI checks of the gallery, images, downloaded editable Blender artifact and Canvas2D real-mesh compatibility viewer.",
+  "steps": [
+    {
+      "id": "entry-navigation",
+      "status": "passed",
+      "observation": "Home world-case page opens case details, then the matching /world.html?case=fallingwater model; updated home and atlas describe Blender scene renders and provide the complete gallery link."
+    },
+    {
+      "id": "gallery-images",
+      "status": "passed",
+      "observation": "24 gallery entries; DOM read confirms all 24 images completed with 1280 by 896 natural dimensions."
+    },
+    {
+      "id": "search",
+      "status": "passed",
+      "observation": "Chinese query 哈利法 yields 1 of 24; a nonmatching Chinese query yields 0 of 24."
+    },
+    {
+      "id": "render-views",
+      "status": "passed",
+      "caseId": "fallingwater",
+      "observation": "Main and opposite controls update image, selected state and full-resolution PNG link; final opposite image was visually inspected."
+    },
+    {
+      "id": "editable-download",
+      "status": "passed",
+      "caseId": "fallingwater",
+      "filename": "fallingwater.blend",
+      "actualBytes": 260741,
+      "actualSHA256": "a1a2548dc5896b190b59ca22dcd7d9333318c1c56e666f4e17b6bfd9c847d459",
+      "observation": "Clicked visible download control, waited for actual browser download completion and independently hashed downloaded bytes; matches catalogue."
+    },
+    {
+      "id": "large-mesh-load",
+      "status": "passed",
+      "caseId": "burj-khalifa",
+      "renderer": "canvas2d",
+      "processedTriangles": 401118,
+      "displayedTriangles": 47664,
+      "subpixelTriangles": 353454,
+      "prepareMs": 220.7,
+      "observedFrameMs": 151.4,
+      "observation": "Actual mesh SHA verified, complete mesh processed, projected image inspected; subpixel omission is counted and disclosed."
+    },
+    {
+      "id": "keyboard-and-zoom",
+      "status": "passed",
+      "caseId": "burj-khalifa",
+      "observation": "ArrowRight changes yaw from -2.2 to -2.08; zoom button changes radius from 2.15 to 1.72; real frame updates."
+    },
+    {
+      "id": "height-clip",
+      "status": "passed",
+      "caseId": "burj-khalifa",
+      "requestedPercent": 31,
+      "renderedPercent": 31,
+      "heightClippedTriangles": 624,
+      "heightDiscardedTriangles": 230230,
+      "observedFrameMs": 276.7,
+      "observation": "Waited for ready with renderedClip=31; inspected image showing only lower tower, with original camera scale retained."
+    },
+    {
+      "id": "reselect-and-reset",
+      "status": "passed",
+      "observation": "Re-selecting the current card after clipping restores both actual renderedClip and UI to 100. Reset returns yaw=-2.2 and radius=2.15."
+    },
+    {
+      "id": "case-switch-cancellation",
+      "status": "passed",
+      "observation": "Rapidly selected Guggenheim then Villa Savoye. Final canvas caseId, title and model SHA all identify Villa Savoye; 8644 source triangles processed, frame 30.3ms."
+    },
+    {
+      "id": "complex-curves",
+      "status": "passed",
+      "caseId": "guggenheim-bilbao",
+      "renderer": "canvas2d",
+      "processedTriangles": 395165,
+      "displayedTriangles": 40912,
+      "subpixelTriangles": 354253,
+      "prepareMs": 212.3,
+      "observedFrameMs": 162.7,
+      "observation": "Actual complex-curve mesh frame visually inspected."
+    },
+    {
+      "id": "pointer-drag",
+      "status": "passed",
+      "caseId": "guggenheim-bilbao",
+      "observedFrameMs": 121.1,
+      "observation": "Dragged actual canvas; yaw changed to about -3.672 and pitch to about 0.91, with a completed new frame."
+    }
+  ],
+  "environmentLimits": [
+    "This cloud Chrome session did not expose WebGL; actual 3D UI tests used the Canvas2D compatibility renderer. Hardware WebGL drawing was not exercised in this browser session.",
+    "Frame values are individual observed desktop software-renderer timings, not a general FPS or device performance guarantee.",
+    "No mobile viewport API was exposed; mobile layout and real-device memory use were not tested in this session.",
+    "Browser console capture contained extension metadata errors originating from chrome-extension URLs; these were kept separate from application evidence."
+  ],
+  "engineeringApproved": false,
+  "asBuilt": false
+}

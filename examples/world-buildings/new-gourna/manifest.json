@@ -1,0 +1,179 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "new-gourna",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "清真寺开放院落与拱顶祈祷厅",
+      "八角宣礼塔",
+      "Khan真实天井与桶拱房间",
+      "露天剧场阶梯看台",
+      "土色墙体和公共前场"
+    ],
+    "dimensions": {
+      "scope": "mosque-khan-theatre-ensemble",
+      "mosqueEnvelopeEstimatedM": [
+        30,
+        28
+      ],
+      "khanEnvelopeEstimatedM": [
+        34,
+        31
+      ],
+      "theatreSeatingRowsEstimated": 9
+    },
+    "camera": {
+      "location": [
+        120,
+        -155,
+        103
+      ],
+      "target": [
+        -4,
+        0,
+        4
+      ]
+    },
+    "notes": [
+      "范围严格限于有文献支持的清真寺、Khan和剧场，未将三栋组群称为整个新古尔纳村复原。",
+      "各建筑尺寸、相对位置、房间数和构件厚度为公开资料基础上的展示估计；不是测绘总平面。",
+      "土拱形态与结构细节尚未对照完整档案逐构件复核。"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -61.22861862182617,
+      -55.43163299560547,
+      -0.1550000011920929
+    ],
+    "max": [
+      52.5,
+      41.43163299560547,
+      18.80000114440918
+    ],
+    "size": [
+      113.72861862182617,
+      96.86326599121094,
+      18.955001145601273
+    ]
+  },
+  "objects": 225,
+  "meshObjects": 221,
+  "materials": 19,
+  "collections": 6,
+  "features": {
+    "mosque_floor": 1,
+    "mosque_enclosure": 5,
+    "prayer_hall": 6,
+    "mosque_dome": 1,
+    "earthen_vault": 2,
+    "courtyard_arcade": 10,
+    "minaret": 12,
+    "khan_courtyard": 1,
+    "khan_vault": 14,
+    "khan_wall": 46,
+    "khan_doorway": 36,
+    "theatre_seating": 9,
+    "theatre_stage": 1,
+    "theatre_wall": 3,
+    "theatre_vault": 2,
+    "display_site": 1,
+    "landscape": 70
+  },
+  "sceneDefinitionSHA256": "c889847bb603130c73752078d7095ef89cf7e14ee611b1aed1ee33c1696dd307",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_c.py": "e7d54f2b4b7ff27b79c31e8be338c2193ef7b2a5613111b64f0c363a73d91086",
+    "docs/world-case-sources-c.json": "a570219d358492d14196ad250d2bd6908930c231f57f4fb751fd469a830435eb"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 275237,
+    "sha256": "8798a8be01dcc55231b96ebce8774a524ed6852644d3edeacca7be10ad5319e0",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "new-gourna",
+    "strideFloats": 10,
+    "vertices": 71910,
+    "opaqueVertices": 71910,
+    "triangles": 23970,
+    "bounds": {
+      "min": [
+        -61.22861862182617,
+        -55.43163299560547,
+        -0.1550000011920929
+      ],
+      "max": [
+        52.5,
+        41.43163299560547,
+        18.80000114440918
+      ],
+      "size": [
+        113.72861862182617,
+        96.86326599121094,
+        18.955001145601273
+      ]
+    },
+    "objects": 220,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 2876868
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 54.027,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1180234,
+        "sha256": "5d133e05bc2dd2a50b3cff07e81e91647f3b48e54cb3b11006a698d5bbb5755d"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 56152,
+        "sha256": "b04e86a606c863f92da13f6cf5f75f44d1308c8a4bc339ad20b3e9d673f9c19b"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 48.051,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1182734,
+        "sha256": "8d7606d19da5c9bceba6269f715376adf0de06f65427efdb12f3af17b4aca716"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 55669,
+        "sha256": "9fa122a3076138260b526ddbdd5f70080059fa92dd9f73571f8dc1ec3f915ea4"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "new-gourna.blend",
+    "bytes": 302680,
+    "sha256": "d0d9eb3a6d5810d019612ede00415396c59f638abfbcce56395c538e60b11594"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 102.437
+}

@@ -1,0 +1,186 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "sesc-pompeia",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "Two differentiated concrete sports/service towers",
+      "Irregular sports apertures and square service openings with red open metal grilles",
+      "Concrete pedestrian bridges at four levels",
+      "Cylindrical water tower",
+      "Retained pitched-roof brick factory halls",
+      "Timber solarium deck and sports equipment"
+    ],
+    "dimensions": {
+      "sportsTowerM": [
+        29,
+        34,
+        43.5
+      ],
+      "serviceTowerM": [
+        13,
+        27,
+        48
+      ],
+      "waterTowerHeightM": 62,
+      "status": "proportional-reconstruction-estimate"
+    },
+    "camera": {
+      "location": [
+        64,
+        -185,
+        98
+      ],
+      "target": [
+        1,
+        2,
+        20
+      ]
+    },
+    "notes": [
+      "Four bridge levels and two connected concrete blocks are verified by the operator.",
+      "Tower sizes, factory count/arrangement and local opening outlines are proportional estimates, not survey data."
+    ]
+  },
+  "bounds": {
+    "min": [
+      -63.150001525878906,
+      -44.150001525878906,
+      -0.17499999701976776
+    ],
+    "max": [
+      67.63999938964844,
+      33.150001525878906,
+      62.0
+    ],
+    "size": [
+      130.79000091552734,
+      77.30000305175781,
+      62.17499999701977
+    ]
+  },
+  "objects": 2284,
+  "meshObjects": 2272,
+  "materials": 19,
+  "collections": 7,
+  "features": {
+    "sports_floor": 6,
+    "irregular_through_opening": 80,
+    "red_open_window_grille": 192,
+    "roof_parapet": 4,
+    "service_floor": 12,
+    "square_through_opening": 112,
+    "pedestrian_bridge": 7,
+    "bridge_parapet": 14,
+    "water_tower": 1,
+    "curved_wall": 30,
+    "solarium_deck": 1,
+    "deck_joint": 44,
+    "factory_floor": 8,
+    "factory_wall": 32,
+    "framed_glazing": 1040,
+    "factory_pitched_roof": 16,
+    "roof_tile_joint": 384,
+    "factory_end_wall": 32,
+    "factory_truss": 64,
+    "sports_equipment": 8,
+    "sports_marking": 8,
+    "guardrail": 184
+  },
+  "sceneDefinitionSHA256": "64739c22dd9947a04db08b56475141b7e2d10919e1d0a89e83c5c95501fa4c07",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_a.py": "882b8a41132f731aae866b77fdc8f85dc4567e41b8a061618e911b0a0819096f",
+    "docs/world-case-sources-a.json": "f3c68a69da2be40208fad428fee5c9331ff76392df3d7b2f918f091fafe69eae"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 894343,
+    "sha256": "cdcb6be3ff2a762cfa88b135a62f0879affd0b5b73ca90d663cc689d8f0d9690",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "sesc-pompeia",
+    "strideFloats": 10,
+    "vertices": 269532,
+    "opaqueVertices": 262044,
+    "triangles": 89844,
+    "bounds": {
+      "min": [
+        -63.150001525878906,
+        -44.150001525878906,
+        -0.17499999701976776
+      ],
+      "max": [
+        67.63999938964844,
+        33.150001525878906,
+        62.0
+      ],
+      "size": [
+        130.79000091552734,
+        77.30000305175781,
+        62.17499999701977
+      ]
+    },
+    "objects": 2279,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 10781756
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 72.243,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1316304,
+        "sha256": "2f7da35907a743c2b2ed33e633a095861968e74a18fc22861bc488b2753c20bf"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 88609,
+        "sha256": "c247aeba161570301fa84bac5fade7cbe472be10408f8fb17b30f2de0e078191"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 91.033,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1346539,
+        "sha256": "1a28cd383e766a171c7531e98f51e2e27e32c7cad0295e3d86a01566a3bfff4b"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 88975,
+        "sha256": "938e64bfd690d513dcfb0c16110765070192b8f2187dca46f93719295bc7bf24"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "sesc-pompeia.blend",
+    "bytes": 534376,
+    "sha256": "adf96e7507c3df525a621fef2371eb19d5a3eb6ac7d2eac3129a639b6dc6c898"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 165.879
+}

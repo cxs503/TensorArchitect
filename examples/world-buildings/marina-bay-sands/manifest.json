@@ -1,0 +1,175 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "marina-bay-sands",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "三座57层双翼弧形酒店塔楼",
+      "逐层楼板和幕墙分格",
+      "地面贯通中庭",
+      "船形空中花园",
+      "151米泳池和北端悬挑",
+      "屋顶花园植物"
+    ],
+    "dimensions": {
+      "towerHeightM": 191,
+      "floors": 57,
+      "skyparkHeightM": 200,
+      "poolLengthM": 151,
+      "skyparkLengthEstimateM": 340
+    },
+    "camera": {
+      "location": [
+        440,
+        -360,
+        570
+      ],
+      "target": [
+        15,
+        0,
+        96
+      ]
+    },
+    "notes": [
+      "本模型包括酒店、空中花园和入口中庭；不覆盖整个综合度假区。各塔曲率、房间隔墙与花园布置为估计。"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -210.0,
+      -209.0,
+      -0.5
+    ],
+    "max": [
+      210.0,
+      25.0,
+      206.3000030517578
+    ],
+    "size": [
+      420.0,
+      234.0,
+      206.8000030517578
+    ]
+  },
+  "objects": 189,
+  "meshObjects": 119,
+  "materials": 19,
+  "collections": 6,
+  "features": {
+    "hotel_floor_plates": 3,
+    "hotel_glazing": 3,
+    "hotel_partition_grid": 3,
+    "horizontal_spandrels": 3,
+    "tower_mullion": 90,
+    "service_core": 6,
+    "skypark_pavilion": 3,
+    "public_atrium_floor": 1,
+    "atrium_roof_truss": 5,
+    "atrium_glass_roof": 1,
+    "skypark_deck": 1,
+    "skypark_surface": 1,
+    "infinity_pool": 1,
+    "pool_coping": 1,
+    "skypark_balustrade": 1,
+    "sky_garden": 5,
+    "landscape": 54,
+    "site": 1,
+    "waterfront": 1
+  },
+  "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_b.py": "3d6179d67ce6ad3d4feadb09d0140b0ecb5b2d6c609c48f94b62f341bd5d79c0",
+    "docs/world-case-sources-b.json": "da8435478fd10753731a9e1faafd07a578856b9a97df417091d84b9c078c9017"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 1180381,
+    "sha256": "bf3b4c1a793552cccba76d58c76ac3969532302d55d5fc8e49b14c953f35d88e",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "marina-bay-sands",
+    "strideFloats": 10,
+    "vertices": 305028,
+    "opaqueVertices": 276852,
+    "triangles": 101676,
+    "bounds": {
+      "min": [
+        -210.0,
+        -209.0,
+        -0.5
+      ],
+      "max": [
+        210.0,
+        25.0,
+        206.3000030517578
+      ],
+      "size": [
+        420.0,
+        234.0,
+        206.8000030517578
+      ]
+    },
+    "objects": 184,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 12201520
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 58.517,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1205961,
+        "sha256": "25a9e754a18612448732d9a1b4bb23a62c807a2d26fdbba7874d321f23c70282"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 62822,
+        "sha256": "48ac3a386d325bd77a0c6ac5506471941a43103cf8d78151a4a879b1da9ef0ca"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 57.796,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1226262,
+        "sha256": "b68caf5ad3a5247612047f382c88b71acbf1926131bf28d636370e447c5ce44a"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 69945,
+        "sha256": "6af607730febfd6eeb24df4ed89fe7bb19841da9bfaea8838c49ee9b3043c246"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "marina-bay-sands.blend",
+    "bytes": 563265,
+    "sha256": "b2fadbfebd75cf14fbe9a6328806a72270c5e8d0b1f7bb3baf20a079e0964e9a"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 117.398
+}

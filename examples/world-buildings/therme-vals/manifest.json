@@ -1,0 +1,173 @@
+{
+  "format": "tensorarchitect-world-building",
+  "schemaVersion": 1,
+  "caseId": "therme-vals",
+  "status": "rendered",
+  "blenderVersion": "4.3.2",
+  "model": {
+    "features": [
+      "分离的石质浴室组团",
+      "石英岩横向层理",
+      "屋顶窄缝与草坡",
+      "室内外水池",
+      "南侧深窗洞及休憩露台"
+    ],
+    "dimensions": {
+      "modelEnvelopeM": [
+        57,
+        39,
+        5.3
+      ],
+      "modeledStoneChambers": 15
+    },
+    "camera": {
+      "location": [
+        83,
+        -91,
+        57
+      ],
+      "target": [
+        0,
+        1,
+        3
+      ]
+    },
+    "notes": [
+      "模型尺度、15个室体的位置与池体尺寸为研究估计；未获得完整原图，未复原所有浴池或地下更衣区。"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -48.0,
+      -33.0,
+      -1.649999976158142
+    ],
+    "max": [
+      48.0,
+      55.0,
+      12.024999618530273
+    ],
+    "size": [
+      96.0,
+      88.0,
+      13.674999594688416
+    ]
+  },
+  "objects": 154,
+  "meshObjects": 150,
+  "materials": 21,
+  "collections": 6,
+  "features": {
+    "pool_surround": 4,
+    "pool_basin": 1,
+    "indoor_pool": 1,
+    "outdoor_pool": 1,
+    "pool_coping": 3,
+    "stone_chamber": 45,
+    "stone_lintel": 15,
+    "separated_roof_plate": 15,
+    "grass_roof": 18,
+    "bath_bench": 15,
+    "stone_courses": 1,
+    "slit_lit_pool_hall": 3,
+    "framed_glazing": 15,
+    "hillside_ground": 1,
+    "hillside": 1,
+    "terrace": 1,
+    "terrace_furniture": 9
+  },
+  "sceneDefinitionSHA256": "78ee6f68114b3dc4fb21dd00bbbf493104e505a6cea3088ca71dbe3307c2a87b",
+  "sourceFiles": {
+    "scripts/blender/world_common.py": "575a68deccb49c94b94db6c293f54f1098797fd93d3c019b1ebf3c96aba3b24f",
+    "scripts/blender/build_world_cases.py": "b3ce14c8ea9b6264a2856cd4cbf978fd3736ea05a7647fe50da70b3d029c6026",
+    "scripts/blender/world_cases_b.py": "3d6179d67ce6ad3d4feadb09d0140b0ecb5b2d6c609c48f94b62f341bd5d79c0",
+    "docs/world-case-sources-b.json": "da8435478fd10753731a9e1faafd07a578856b9a97df417091d84b9c078c9017"
+  },
+  "webMesh": {
+    "filename": "model.mesh.gz",
+    "bytes": 157176,
+    "sha256": "6085e292829c2c3d50d73169fed0e91c34ec0da2f774697070975854b6247c58",
+    "format": "tensorarchitect-world-mesh",
+    "schemaVersion": 1,
+    "caseId": "therme-vals",
+    "strideFloats": 10,
+    "vertices": 65238,
+    "opaqueVertices": 65130,
+    "triangles": 21746,
+    "bounds": {
+      "min": [
+        -48.0,
+        -33.0,
+        -1.649999976158142
+      ],
+      "max": [
+        48.0,
+        55.0,
+        12.024999618530273
+      ],
+      "size": [
+        96.0,
+        88.0,
+        13.674999594688416
+      ]
+    },
+    "objects": 149,
+    "geometry": "evaluated-blender-scene-triangles",
+    "simplified": false,
+    "engineeringApproved": false,
+    "uncompressedBytes": 2609924
+  },
+  "renders": [
+    {
+      "view": "exterior",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 50.484,
+      "png": {
+        "filename": "exterior.png",
+        "bytes": 1157120,
+        "sha256": "2500ceb055f32fc2cde1b762779defc1c8b750999bd7998caa76cb9ab45ac30d"
+      },
+      "jpeg": {
+        "filename": "exterior.jpg",
+        "bytes": 58529,
+        "sha256": "263b2e9e7c3863f616b5a248291e4c32ed55cf4e02a0f4bc59a04381f5c1aba7"
+      }
+    },
+    {
+      "view": "opposite",
+      "width": 1280,
+      "height": 896,
+      "samples": 64,
+      "seconds": 46.88,
+      "png": {
+        "filename": "opposite.png",
+        "bytes": 1141511,
+        "sha256": "26053b89c1147890f260ce90c76a5193c1d7f9e965253935a9eba389e8702066"
+      },
+      "jpeg": {
+        "filename": "opposite.jpg",
+        "bytes": 50829,
+        "sha256": "0558a86c9d61b164d01dfd90e3b6036eddd84b0c1ef387708c4c3732bf3d361e"
+      }
+    }
+  ],
+  "engineeringApproved": false,
+  "fidelity": "documented-features-with-explicit-estimates",
+  "asBuilt": false,
+  "blend": {
+    "filename": "therme-vals.blend",
+    "bytes": 396557,
+    "sha256": "b0a144e986e93ab2800056e8ecd46a0f0934052cf430e301999ddfae5b1064f1"
+  },
+  "renderSettings": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 64,
+    "adaptiveThreshold": 0.025,
+    "denoising": false,
+    "glassShadows": "transparent-shadow-ray-approximation"
+  },
+  "elapsedSeconds": 97.896
+}
