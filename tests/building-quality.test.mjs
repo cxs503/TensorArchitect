@@ -23,6 +23,26 @@ test('severely oversized 68 m² classrooms report their actual 228–258 m² geo
   assert.ok(Math.abs(rooms.averageAbsoluteRelativeDeviationPercent-257.3529411764706)<1e-10);
   assert.equal(rooms.aspectRatioMin,19/12);assert.equal(rooms.aspectRatioMax,21.5/12);
   assert.equal(quality.engineeringApproved,false);assert.equal(quality.purpose,'design-comparison');assert.deepEqual(project,before);
+  assert.equal(quality.status,'fail');assert.equal(quality.readyForDesignReview,false);assert.equal(quality.acceptance.status,'fail');
+  assert.equal(quality.areaTolerancePercent,1);assert.deepEqual(rooms.acceptedAreaRange,[68,68.68]);
+  assert.deepEqual(rooms.outOfRangeIds,['S-CLASS-1','S-CLASS-2']);assert.equal(quality.programs[1].missingCount,1);
+});
+
+test('target-fit gate evaluates every room against the declared interval, original minimum, count and kind',()=>{
+  const p=schoolFixture();p.program=p.program.slice(0,1);p.spaces=p.spaces.filter(s=>s.programId==='P-CLASS');
+  p.spaces[0].width=8.5;p.spaces[0].depth=8;p.spaces[1].width=8.5;p.spaces[1].depth=8;
+  let q=analyzeBuildingDesignQuality(p);assert.equal(q.status,'pass');assert.equal(q.readyForDesignReview,true);
+  p.spaces[0].width=8.5*1.009;assert.equal(analyzeBuildingDesignQuality(p).status,'pass');
+  p.spaces[0].width=8.5*1.011;q=analyzeBuildingDesignQuality(p);assert.equal(q.status,'fail');assert.deepEqual(q.programs[0].outOfRangeIds,['S-CLASS-1']);
+  p.spaces[0].width=8.5*.999;assert.equal(analyzeBuildingDesignQuality(p).status,'fail','the original 68 m² minimum is not loosened by a ±1% comparison rule');
+  p.spaces[0].width=8.5;p.spaces[0].kind='office';q=analyzeBuildingDesignQuality(p);assert.equal(q.status,'fail');assert.equal(q.programs[0].missingCount,1);assert.deepEqual(q.programs[0].mismatchedKindIds,['S-CLASS-1']);
+  assert.equal(q.engineeringApproved,false);
+});
+
+test('unassigned spare rooms are measured explicitly and never count toward the programme or dilute deviation',()=>{
+  const p=schoolFixture();p.spaces.push({id:'S-RESERVE',name:'待分配备用空间',kind:'other',levelId:p.levels[0].id,programId:null,x:1,y:11,width:20,depth:15,locked:false});
+  const q=analyzeBuildingDesignQuality(p);assert.equal(q.reserveAreaM2,300);assert.equal(q.unassignedAreaM2,320);assert.equal(q.status,'fail');
+  assert.equal(q.matchedRoomCount,2);assert.ok(q.maxAbsoluteRelativeDeviationPercent>200);assert.equal(q.programs[1].actualCount,0);
 });
 
 test('opposite deviations do not cancel, and unassigned spaces do not dilute target comparison',()=>{

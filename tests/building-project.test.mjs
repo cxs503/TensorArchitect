@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {analyzeBuildingDesignQuality} from '../dist/core/building-quality.js';
 import {
   createBuildingProject, normalizeBuildingProject, validateBuildingProject,
   analyzeBuildingProject, generateBuildingLayout, generateBuildingAlternatives,
@@ -15,11 +17,14 @@ test('two-storey fixture has independently calculable net area, envelope area an
   const p=createBuildingProject(),a=analyzeBuildingProject(p),floorArea=28*18;
   const innerArea=(28-2*.3)*(18-2*.3);
   const corridorWalls=2*(28-2*.3)*.2;
-  const sixPartitions=6*.2*((18-2*.3-2*.2-2.4)/2);
+  // Exact target fitting adds two explicitly separate reserve rooms per floor.
+  const eightPartitions=8*.2*((18-2*.3-2*.2-2.4)/2);
   approx(a.summary.siteArea,60*44);approx(a.summary.grossFloorArea,2*floorArea);
-  approx(a.summary.netSpaceArea,2*(innerArea-corridorWalls-sixPartitions));
+  approx(a.summary.netSpaceArea,2*(innerArea-corridorWalls-eightPartitions));
   approx(a.summary.floorAreaRatio,1008/2640);approx(a.summary.coverage,504/2640);
-  assert.equal(a.summary.spaceCount,18);assert.equal(a.summary.doorCount,18);assert.equal(a.summary.windowCount,10);
+  assert.equal(a.summary.spaceCount,22);assert.equal(a.summary.doorCount,22);assert.equal(a.summary.windowCount,10);
+  approx(p.spaces.filter(s=>s.programId).reduce((sum,s)=>sum+s.width*s.depth,0),2*(3*58+2*45+30));
+  assert.equal(a.summary.designTargetFit,'pass');assert.equal(a.summary.stairGeometryReady,true);
   assert.equal(a.spaces.every(s=>s.connected),true);assert.deepEqual(failed(p),[]);
   assert.equal(a.summary.engineeringApproved,false);assert.ok(a.issues.some(i=>i.code==='fire-review'&&i.status==='pending'));
   assert.ok(a.issues.some(i=>i.code==='structure'&&i.status==='pending'));
@@ -40,12 +45,12 @@ test('three parameter strategies produce different real room coordinates and pre
   assert.deepEqual(p,before);
 });
 
-test('model parameters actually influence geometry and taskbook weighting',()=>{
+test('model parameters influence room geometry without scaling or rewriting target areas',()=>{
   const p=createBuildingProject(),order=p.program.map(v=>v.id);
   const a=generateBuildingLayout(p,{strategy:'horizontal',corridorWidth:2.4,programOrder:order,roomWeights:{'P-OFFICE':.8}});
   const b=generateBuildingLayout(p,{strategy:'horizontal',corridorWidth:3.2,programOrder:order,roomWeights:{'P-OFFICE':1.4}});
   const officeId=a.spaces.find(s=>s.programId==='P-OFFICE').id;
-  const oa=a.spaces.find(s=>s.id===officeId),ob=b.spaces.find(s=>s.id===officeId);assert.notEqual(oa.width*oa.depth,ob.width*ob.depth);
+  const oa=a.spaces.find(s=>s.id===officeId),ob=b.spaces.find(s=>s.id===officeId);assert.notDeepEqual([oa.width,oa.depth],[ob.width,ob.depth]);approx(oa.width*oa.depth,58);approx(ob.width*ob.depth,58);
   assert.equal(b.spaces.find(s=>s.id==='L01-CIRC').depth,3.2);
   assert.deepEqual(b.program,p.program);assert.deepEqual(b.constraints,p.constraints);
   assert.throws(()=>generateBuildingLayout(p,{strategy:'horizontal',corridorWidth:.5}),/范围/);
@@ -115,11 +120,15 @@ test('upper-storey connectivity is independent of JSON array order and requires 
 
 test('user requirements fail openly when changed and are not relaxed by a layout',()=>{
   const p=createBuildingProject();p.constraints.maxHeight=6;p.constraints.maxFloorAreaRatio=.3;p.constraints.maxCoverage=.15;p.constraints.minCorridorWidth=3;
-  p.program[0].minArea=57;p.program[0].targetArea=100;
+  p.program[0].minArea=57;
   const generated=generateBuildingLayout(p,{strategy:'horizontal'}),a=analyzeBuildingProject(generated);
   assert.deepEqual(generated.constraints,p.constraints);assert.deepEqual(generated.program,p.program);
   for(const code of ['height','floor-area-ratio','coverage','corridor-width'])assert.ok(a.checks.some(c=>c.code===code&&c.status==='fail'));
-  assert.ok(a.checks.some(c=>c.code==='program-target'&&c.status==='warning'));assert.equal(a.summary.readyForCoordination,false);
+  assert.equal(a.summary.designTargetFit,'pass');assert.equal(a.summary.readyForCoordination,false);
+  const impossible=clone(p);impossible.program[0].targetArea=100;const before=clone(impossible);
+  assert.throws(()=>generateBuildingLayout(impossible),error=>error.code==='layout-infeasible'&&error.diagnostics.some(d=>d.code==='floor-capacity'));
+  assert.throws(()=>generateBuildingLayout(impossible),error=>error.message.includes('按当前楼层分配与条带布局')&&error.diagnostics.every(d=>d.scope.includes('general architectural feasibility is not established')));
+  assert.deepEqual(impossible,before);
   const tooMany=createBuildingProject();tooMany.program[0].count=150;assert.throws(()=>generateBuildingLayout(tooMany),/无法|不足/);
 });
 
@@ -140,9 +149,10 @@ test('lock preservation covers unchanged plans, moved geometry, locked parents a
 test('explicit envelope and level reconfiguration regenerates dependent objects in one transaction',()=>{
   const p=createBuildingProject(),before=clone(p);
   assert.throws(()=>applyBuildingCommands(p,[{op:'update',collection:'buildings',id:'B01',changes:{width:25}}]),/边界/);
-  const updated=reconfigureBuildingLayout(p,{buildingUpdates:[{id:'B01',changes:{width:25,depth:17}}],levelUpdates:[{id:'L01',changes:{height:3.2}},{id:'L02',changes:{elevation:3.2,height:3.2}}],parameters:{strategy:'horizontal',corridorWidth:2.4},expectedKey:buildingProjectKey(p)});
-  assert.equal(updated.buildings[0].width,25);assert.equal(updated.levels[1].elevation,3.2);assert.ok(updated.walls.every(w=>Math.abs(w.height-2.95)<1e-9));assert.equal(updated.revision,p.revision+1);assert.equal(analyzeBuildingProject(updated).summary.geometryValid,true);assert.deepEqual(updated.constraints,p.constraints);assert.deepEqual(p,before);
-  const locked=clone(p);locked.spaces[0].locked=true;assert.throws(()=>reconfigureBuildingLayout(locked,{buildingUpdates:[{id:'B01',changes:{width:25}}]}),/锁定/);
+  const updated=reconfigureBuildingLayout(p,{buildingUpdates:[{id:'B01',changes:{width:30,depth:20}}],levelUpdates:[{id:'L01',changes:{height:3.2}},{id:'L02',changes:{elevation:3.2,height:3.2}}],parameters:{strategy:'horizontal',corridorWidth:2.4},expectedKey:buildingProjectKey(p)});
+  assert.equal(updated.buildings[0].width,30);assert.equal(updated.levels[1].elevation,3.2);assert.ok(updated.walls.every(w=>Math.abs(w.height-2.95)<1e-9));assert.equal(updated.revision,p.revision+1);assert.equal(analyzeBuildingProject(updated).summary.geometryValid,true);assert.deepEqual(updated.constraints,p.constraints);assert.deepEqual(updated.program,p.program);assert.deepEqual(p,before);
+  assert.throws(()=>reconfigureBuildingLayout(p,{buildingUpdates:[{id:'B01',changes:{width:25,depth:17}}]}),error=>error.code==='layout-infeasible');
+  const locked=clone(p);locked.spaces[0].locked=true;assert.throws(()=>reconfigureBuildingLayout(locked,{buildingUpdates:[{id:'B01',changes:{width:30,depth:20}}]}),/锁定/);
   assert.throws(()=>reconfigureBuildingLayout(p,{levelUpdates:[{id:'L01',changes:{buildingId:'B02'}}]}),/未知/);
   assert.throws(()=>reconfigureBuildingLayout(p,{buildingUpdates:[{id:'B01',changes:{locked:false}}]}),/未知/);
   assert.throws(()=>reconfigureBuildingLayout(p,{buildingUpdates:[{id:'B01',changes:{width:5}}]}),/不足|无法/);
@@ -187,4 +197,68 @@ test('opening segment uses wall start and direction, including reversed wall axe
   const w={x1:10,y1:8,x2:2,y2:8,thickness:.2},o={offset:1,width:2};
   approx(wallLength(w),8);assert.deepEqual(openingSegment(w,o),{x1:9,y1:8,x2:7,y2:8});
   assert.deepEqual(wallBounds(w),{x:2,y:7.9,width:8,depth:.2});
+});
+
+test('the recorded oversized school imports unchanged and all three regenerated strategies meet the original 68 m² classroom target',()=>{
+  const historical=JSON.parse(readFileSync(new URL('../examples/school-agent-example.tensorarchitect-building.json',import.meta.url),'utf8'));
+  const original=clone(historical),imported=normalizeBuildingProject(historical),legacy=analyzeBuildingDesignQuality(imported);
+  assert.equal(legacy.status,'fail');assert.ok(legacy.maxAbsoluteRelativeDeviationPercent>200);
+  assert.deepEqual(imported.spaces,historical.spaces,'historical geometry is never silently repaired during import');
+  const runs=JSON.parse(readFileSync(new URL('../docs/building-type-agent-live-validation.json',import.meta.url),'utf8')).run.parameters;
+  for(const {parameters} of runs){
+    const generated=generateBuildingLayout(imported,parameters),analysis=analyzeBuildingProject(generated),quality=analyzeBuildingDesignQuality(generated);
+    for(const key of ['site','buildings','levels','program','constraints','brief','designProfile'])assert.deepEqual(generated[key],imported[key],key);
+    assert.equal(quality.status,'pass');assert.ok(quality.maxAbsoluteRelativeDeviationPercent<1e-6);
+    const classrooms=generated.spaces.filter(s=>s.programId==='P-education-primary-class');assert.equal(classrooms.length,4);
+    for(const space of classrooms)approx(space.width*space.depth,68);
+    assert.ok(quality.reserveAreaM2>500,'unused floor area remains visible as real non-program spaces');
+    assert.ok(generated.spaces.some(s=>s.programId===null&&s.id.includes('FOYER')));
+    assert.deepEqual(analysis.checks.filter(c=>c.status==='fail'),[]);assert.equal(analysis.summary.stairGeometryReady,true);
+    assert.equal(analysis.summary.engineeringApproved,false);
+  }
+  assert.deepEqual(historical,original);
+});
+
+test('unequal building envelopes receive area-balanced loads without losing programme instances or changing site controls',()=>{
+  const project=createBuildingProject({width:48,depth:28});project.site.width=120;project.site.depth=60;
+  project.buildings.push({id:'B02',name:'小翼',x:75,y:12,width:24,depth:20,locked:false});
+  project.levels.push({id:'L03',buildingId:'B02',name:'小翼一层',elevation:0,height:3.6,slabThickness:.25,locked:false},{id:'L04',buildingId:'B02',name:'小翼二层',elevation:3.6,height:3.6,slabThickness:.25,locked:false});
+  const before=clone(project),generated=generateBuildingLayout(project,{strategy:'horizontal'}),analysis=analyzeBuildingProject(generated);
+  assert.deepEqual(analysis.checks.filter(c=>c.status==='fail'),[]);assert.equal(analysis.designQuality.status,'pass');
+  const area=id=>generated.spaces.filter(s=>s.programId&&generated.levels.find(l=>l.id===s.levelId).buildingId===id).reduce((n,s)=>n+s.width*s.depth,0);
+  assert.ok(area('B01')>area('B02'));assert.ok(area('B02')>0);
+  for(const q of project.program)assert.equal(generated.spaces.filter(s=>s.programId===q.id).length,q.count);
+  for(const key of ['site','buildings','levels','program','constraints'])assert.deepEqual(generated[key],project[key]);
+  assert.deepEqual(project,before);
+});
+
+test('reserved stair runs follow actual 4.2 m storey rises and only actual connections provide upper-floor access',()=>{
+  const project=createBuildingProject({width:48,depth:28,floorCount:3});
+  project.levels.forEach((level,i)=>{level.elevation=i*4.2;level.height=4.2;});
+  const generated=generateBuildingLayout(project,{strategy:'horizontal'}),analysis=analyzeBuildingProject(generated);
+  assert.equal(analysis.summary.stairGeometryReady,true);assert.equal(analysis.summary.stairCount,4);
+  assert.ok(generated.spaces.filter(s=>s.kind==='stair').every(s=>s.depth>=5.48-1e-6));
+  assert.ok(analysis.spaces.every(s=>s.connected));
+});
+
+test('the exact 4.2 m / 0.175 m riser boundary reserves 5.48 m runs instead of rounding to an extra pair of risers',()=>{
+  const project=createBuildingProject();project.buildings[0].depth=14.36;
+  project.levels.forEach((level,i)=>{level.elevation=i*4.2;level.height=4.2;});
+  project.program=[{id:'P-SMALL',name:'小房间',kind:'office',count:2,targetArea:20,minArea:20}];
+  project.spaces=[];project.walls=[];project.openings=[];
+  const generated=generateBuildingLayout(project,{strategy:'horizontal',corridorWidth:2.4}),analysis=analyzeBuildingProject(generated);
+  const cores=generated.spaces.filter(s=>s.kind==='stair');assert.equal(cores.length,4);
+  for(const core of cores)approx(core.depth,5.48);
+  assert.equal(analysis.summary.stairGeometryReady,true);assert.equal(analysis.summary.stairCount,2);assert.deepEqual(analysis.checks.filter(c=>c.status==='fail'),[]);
+});
+
+test('adoption recomputes the target-fit gate and rejects forged applicable or summary flags while manual drafts stay readable',()=>{
+  const project=createBuildingProject({width:48,depth:28}),candidate=generateBuildingAlternatives(project)[0];
+  // Relabel an exact 58 m² room against an intact but 100 m² original taskbook.
+  const original=clone(project);original.program[0].targetArea=100;
+  candidate.baseKey=buildingProjectKey(original);candidate.project.program=clone(original.program);candidate.applicable=true;
+  candidate.analysis={summary:{readyForCoordination:true},designQuality:{status:'pass'}};
+  assert.throws(()=>applyBuildingAlternative(original,candidate),/目标拟合/);
+  const draft=normalizeBuildingProject(candidate.project);assert.equal(analyzeBuildingDesignQuality(draft).status,'fail');
+  assert.equal(draft.program[0].targetArea,100,'failed historical/manual drafts preserve the actual brief');
 });

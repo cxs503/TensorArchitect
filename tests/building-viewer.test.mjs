@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createBuildingProject} from '../dist/core/building-project.js';
 import {buildingViewFaces,projectBuildingFaces,rasterizeBuildingFaces,BuildingViewer} from '../dist/building-viewer.js';
+import {deriveStairGeometry} from '../dist/core/building-stairs.js';
 
 const RAD=Math.PI/180;
 const inside=(p,poly)=>{let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;}return hit;};
@@ -41,4 +42,14 @@ test('explicit cutaway clips shared faces at the selected floor plus 1.2 metres 
  assert.ok(surfaces.every(f=>f.points.every(p=>p[2]<=level.elevation+1.2+1e-8)));assert.equal(surfaces.some(f=>f.meshKind==='roof'),false);
  const {faces}=projectBuildingFaces(surfaces,project.site,{width:640,height:440,pitch:55*RAD}),r=rasterizeBuildingFaces(faces,640,440,{outlines:false});
  const counts=new Map();for(const owner of r.owners){if(owner<0)continue;const kind=faces[owner].kind;counts.set(kind,(counts.get(kind)||0)+1);}assert.ok(counts.get('spaces')>100);assert.ok(counts.get('walls')>100);
+});
+
+test('upper-storey view leaves the real stair opening uncovered and exposes the shared mid-landing',()=>{
+ const p=createBuildingProject(),s=deriveStairGeometry(p).stairs[0],l=p.levels.find(v=>v.id===s.toLevelId),b=p.buildings.find(v=>v.id===s.buildingId),surfaces=buildingViewFaces(p,{levelId:l.id,cutaway:true});
+ assert.ok(surfaces.some(f=>f.meshKind==='stair-flight'));assert.ok(surfaces.some(f=>f.meshKind==='stair-landing'));
+ const h=s.opening,point={x:b.x+h.x+h.width/2,y:b.y+h.y+h.depth/2};
+ for(const surface of surfaces.filter(f=>f.kind==='spaces'&&f.points.every(v=>Math.abs(v[2]-(l.elevation+.012))<1e-7)))assert.equal(inside(point,surface.points.map(v=>({x:v[0],y:v[1]}))),false,'decorative space fill must not cap a floor penetration');
+ const landing=s.landings[0],{faces,projectPoint}=projectBuildingFaces(surfaces,p.site,{width:900,height:650,pitch:89*RAD,yaw:0}),r=rasterizeBuildingFaces(faces,900,650,{outlines:false}),screen=projectPoint([b.x+landing.x+landing.width/2,b.y+landing.y+landing.depth/2,landing.topElevation]);
+ assert.equal(visible(r,faces,screen.x,screen.y).meshKind,'stair-landing');
+ const selected=BuildingViewer.prototype.pick3D.call({width:900,height:650,rasterFrame:{...r,faces}},screen);assert.deepEqual(selected,{kind:'spaces',id:s.lowerSpaceId});
 });

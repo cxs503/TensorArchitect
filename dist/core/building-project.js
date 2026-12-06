@@ -2,14 +2,18 @@
  * Rectangular, axis-aligned planning geometry is intentionally explicit. Statutory
  * area, fire safety, structure and MEP approvals are never inferred from this model.
  */
-export const BUILDING_PROJECT_VERSION='0.5.0';
+import {solveOrthogonalLayout} from './building-spatial-solver.js';
+import {measureBuildingAreaQuality} from './building-area-policy.js';
+import {deriveStairGeometry} from './building-stairs.js';
+export {LayoutFeasibilityError} from './building-spatial-solver.js';
+export const BUILDING_PROJECT_VERSION='0.6.0';
 export const BUILDING_FORMAT='tensorarchitect-building';
 export const SPACE_KINDS=['office','meeting','lobby','service','circulation','stair','lift','residential','storage','other'];
 export const LAYOUT_STRATEGIES=['horizontal','vertical','perimeter'];
 const EPS=1e-7,MAX_OBJECTS=2400,MAX_VERSIONS=20;
 const clone=value=>structuredClone(value);
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const round=value=>Math.round(value*1e8)/1e8;
+const round=value=>Math.round(value*1e10)/1e10;
 const rectOverlap=(a,b)=>Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>EPS&&Math.min(a.y+a.depth,b.y+b.depth)-Math.max(a.y,b.y)>EPS;
 const within=(r,w,d)=>r.x>=-EPS&&r.y>=-EPS&&r.x+r.width<=w+EPS&&r.y+r.depth<=d+EPS;
 const listNames=['buildings','levels','spaces','walls','openings','program'];
@@ -122,6 +126,7 @@ function issue(code,title,status,message,objectIds=[],source='geometry',severity
 /** Measured geometric quantities and explicit project checks, without claiming statutory compliance. */
 export function analyzeBuildingProject(input){
   const p=normalizeBuildingProject(input),checks=[],bm=new Map(p.buildings.map(b=>[b.id,b])),lm=new Map(p.levels.map(l=>[l.id,l])),wm=new Map(p.walls.map(w=>[w.id,w]));
+  const stairGeometry=deriveStairGeometry(p),designQuality=measureBuildingAreaQuality(p);
   const byLevel=id=>p.spaces.filter(s=>s.levelId===id),wallByLevel=id=>p.walls.filter(w=>w.levelId===id);
   for(let i=0;i<p.buildings.length;i++)for(let j=i+1;j<p.buildings.length;j++)if(rectOverlap(p.buildings[i],p.buildings[j]))checks.push(issue('building-overlap','建筑体量相交','fail','建筑平面范围重叠；尚不支持多体量叠合',[p.buildings[i].id,p.buildings[j].id]));
   for(const b of p.buildings){const ls=p.levels.filter(l=>l.buildingId===b.id).sort((a,c)=>a.elevation-c.elevation);if(!ls.length)checks.push(issue('building-empty','建筑缺少楼层','fail','建筑尚无楼层',[b.id]));
@@ -142,12 +147,13 @@ export function analyzeBuildingProject(input){
     for(const d of doors){const w=wm.get(d.wallId),connected=spaces.filter(s=>touchesDoor(s,w,d));if(w.kind==='external'){if(!hasLower)for(const s of connected)exits.add(s.id);else checks.push(issue('upper-exterior-door','上层外门接续','warning','上层外门不自动作为到达地面的连接；室外平台和楼梯未建模',[d.id]));if(!connected.length)checks.push(issue('door-orphan','外门未接入空间','fail','外门与当前空间边界没有完整对应',[d.id]));}else if(connected.length!==2)checks.push(issue('door-orphan','内门未连接两侧空间','fail','门洞应完整落在两侧净空间的公共墙面上',[d.id,...connected.map(s=>s.id)]));
       for(const a of connected)for(const b of connected)if(a.id!==b.id)adj.get(a.id).add(b.id);
     }
-    // For upper storeys, stairs are destinations only if the lower level has the same core and an exterior route.
+    // A matching reservation is insufficient: only a successfully derived stair
+    // with actual flights, landing, opening and headroom can connect levels.
     const lower=p.levels.filter(v=>v.buildingId===l.buildingId&&v.elevation<l.elevation).sort((a,b)=>b.elevation-a.elevation)[0];
-    const roots=new Set(exits);if(lower)for(const s of spaces.filter(v=>v.kind==='stair')){const below=byLevel(lower.id).find(v=>v.kind==='stair'&&near(v.x,s.x)&&near(v.y,s.y)&&near(v.width,s.width)&&near(v.depth,s.depth));if(below&&connectivity.get(below.id))roots.add(s.id);}
+    const roots=new Set(exits);if(lower)for(const stair of stairGeometry.stairs.filter(v=>v.fromLevelId===lower.id&&v.toLevelId===l.id))if(connectivity.get(stair.lowerSpaceId))roots.add(stair.upperSpaceId);
     // Analyze levels in ascending elevation below; direct exterior doors remain visible if imported on an upper floor.
     const visited=new Set(roots),queue=[...roots];while(queue.length){const a=queue.shift();for(const b of adj.get(a)??[])if(!visited.has(b)){visited.add(b);queue.push(b);}}
-    for(const s of spaces){connectivity.set(s.id,visited.has(s.id));checks.push(issue('space-access','门连接图可达性',visited.has(s.id)?'pass':'fail',visited.has(s.id)?'通过已建模门洞连接到外门或对齐楼梯；未计算法规疏散距离':'尚无连续的已建模门洞路径到外门或对齐楼梯',[s.id]));if(s.kind==='circulation'){const width=Math.min(s.width,s.depth),pass=width>=p.constraints.minCorridorWidth-EPS;checks.push(issue('corridor-width','用户走道净宽目标',pass?'pass':'fail','几何净宽 '+round(width)+' m；用户目标 '+p.constraints.minCorridorWidth+' m',[s.id],'project-requirement'));}}
+    for(const s of spaces){connectivity.set(s.id,visited.has(s.id));checks.push(issue('space-access','门连接图可达性',visited.has(s.id)?'pass':'fail',visited.has(s.id)?'通过已建模门洞与实际派生楼梯连接到外门；未计算法规疏散距离':'尚无连续的已建模门洞及实际楼梯路径到外门',[s.id]));if(s.kind==='circulation'){const width=Math.min(s.width,s.depth),pass=width>=p.constraints.minCorridorWidth-EPS;checks.push(issue('corridor-width','用户走道净宽目标',pass?'pass':'fail','几何净宽 '+round(width)+' m；用户目标 '+p.constraints.minCorridorWidth+' m',[s.id],'project-requirement'));}}
   }
   for(const w of p.walls){const os=p.openings.filter(o=>o.wallId===w.id);for(let i=0;i<os.length;i++)for(let j=i+1;j<os.length;j++){const a=os[i],b=os[j];if(Math.min(a.offset+a.width,b.offset+b.width)-Math.max(a.offset,b.offset)>EPS&&Math.min(a.sill+a.height,b.sill+b.height)-Math.max(a.sill,b.sill)>EPS)checks.push(issue('opening-overlap','同墙洞口重叠','fail','同一宿主墙上的洞口重叠',[a.id,b.id]));}}
   const levelMetrics=p.levels.map(l=>{const b=bm.get(l.buildingId),ss=byLevel(l.id);return {id:l.id,name:l.name,buildingId:b.id,grossArea:b.width*b.depth,netArea:ss.reduce((a,s)=>a+s.width*s.depth,0),spaceCount:ss.length,height:l.height,elevation:l.elevation};});
@@ -158,8 +164,10 @@ export function analyzeBuildingProject(input){
   if(!p.provenance.geometryReviewed)checks.push(issue('survey-review','项目输入复核','pending','尚未记录实际场地、尺寸与源资料的人工复核',[],'unconfigured-professional-review'));
   for(const [code,title,message] of [['statutory-planning','法定规划条件','需核对红线、法定退界、面积计算口径、日照与项目批准文件'],['fire-review','消防与疏散','尚未完成防火分区、疏散距离、楼梯构造、出口数量与消防专业审查'],['accessibility','无障碍','尚未完成无障碍通行、坡度、回转空间与设施审查'],['structure','结构专业','尚未完成结构布置、荷载、抗震、构件设计与基础计算'],['mep','机电协同','尚未接入真实机电系统、管线净高及综合碰撞'],['construction-details','施工图深度','当前矩形模型与图纸不含完整节点、材料做法或专业签审']])checks.push(issue(code,title,'pending',message,[],'unconfigured-professional-review'));
   const userIssues=p.issues.map(v=>issue('coordination-'+v.id,v.title,v.status==='resolved'?'pass':v.status==='accepted'?'pending':'warning',v.note,v.objectIds,'project-requirement'));
-  checks.push(...userIssues);const issues=checks.filter(c=>c.status!=='pass');summary.errorCount=issues.filter(v=>v.severity==='error').length;summary.warningCount=issues.filter(v=>v.status==='warning').length;summary.pendingCount=issues.filter(v=>v.status==='pending').length;summary.geometryValid=!checks.some(c=>c.status==='fail'&&c.source==='geometry');summary.readyForCoordination=summary.errorCount===0;summary.engineeringApproved=false;
-  return {summary,levels:levelMetrics,spaces:p.spaces.map(s=>({id:s.id,name:s.name,levelId:s.levelId,programId:s.programId,kind:s.kind,area:s.width*s.depth,targetArea:p.program.find(v=>v.id===s.programId)?.targetArea??null,minArea:p.program.find(v=>v.id===s.programId)?.minArea??null,connected:connectivity.get(s.id)??false})),program:programs,checks,issues};
+  checks.push(...stairGeometry.checks,...designQuality.issues.map(v=>issue(v.code,'任务书目标拟合',v.status,v.message,v.objectIds,v.source)),...userIssues);
+  const issues=checks.filter(c=>c.status!=='pass');summary.errorCount=issues.filter(v=>v.severity==='error').length;summary.warningCount=issues.filter(v=>v.status==='warning').length;summary.pendingCount=issues.filter(v=>v.status==='pending').length;summary.geometryValid=!checks.some(c=>c.status==='fail'&&c.source==='geometry');summary.readyForCoordination=summary.errorCount===0;summary.engineeringApproved=false;
+  summary.designTargetFit=designQuality.status;summary.stairGeometryReady=stairGeometry.summary.geometryComplete;summary.stairCount=stairGeometry.stairs.length;summary.stairOpeningCount=stairGeometry.openings.length;
+  return {summary,designQuality,stairGeometry:stairGeometry.summary,levels:levelMetrics,spaces:p.spaces.map(s=>({id:s.id,name:s.name,levelId:s.levelId,programId:s.programId,kind:s.kind,area:s.width*s.depth,targetArea:p.program.find(v=>v.id===s.programId)?.targetArea??null,minArea:p.program.find(v=>v.id===s.programId)?.minArea??null,connected:connectivity.get(s.id)??false})),program:programs,checks,issues};
 }
 
 function lockedDifference(before,after){
@@ -187,44 +195,57 @@ function normalizeLayoutParameters(p,options={}){
 
 function makeLayout(p,parameters){
   const out=clone(p);out.spaces=[];out.walls=[];out.openings=[];
-  const {strategy,corridorWidth,programOrder,roomWeights}=parameters,levels=[...p.levels].sort((a,b)=>a.buildingId.localeCompare(b.buildingId)||a.elevation-b.elevation),assign=new Map(levels.map(l=>[l.id,[]]));
-  let cursor=0;for(const q of p.program){for(let n=1;n<=q.count;n++){const l=levels[cursor++%levels.length];assign.get(l.id).push({id:l.id+'-'+q.id+'-'+n,name:q.name+' '+n,kind:q.kind,programId:q.id,weight:q.targetArea*(roomWeights[q.id]??1)});}}
-  for(const list of assign.values())list.sort((a,b)=>programOrder.indexOf(a.programId)-programOrder.indexOf(b.programId));
-  if(cursor>350)throw new RangeError('本轮空间数量超过布局执行器上限 350');
-  const balances=new Map();for(const level of levels){const rooms=assign.get(level.id),split=Math.ceil(rooms.length/2),prior=balances.get(level.buildingId)??[0,0];prior[0]+=30+rooms.slice(0,split).reduce((sum,r)=>sum+r.weight,0);prior[1]+=30+rooms.slice(split).reduce((sum,r)=>sum+r.weight,0);balances.set(level.buildingId,prior);}
-  for(const level of levels){
-    const b=p.buildings.find(v=>v.id===level.buildingId),transpose=strategy==='vertical',L=transpose?b.depth:b.width,D=transpose?b.width:b.depth,t=.2,outer=.3,wallHeight=level.height-level.slabThickness;
+  const solution=solveOrthogonalLayout(p,parameters),single=parameters.strategy==='perimeter',transpose=parameters.strategy==='vertical';
+  const t=.2,outer=.3;
+  for(const plan of solution.levels){
+    const level=plan.level,L=plan.length,D=plan.depth,coreWidth=plan.coreWidth,wallHeight=level.height-level.slabThickness;
     const point=(a,c)=>transpose?{x:c,y:a}:{x:a,y:c};
     const addSpace=(data,x,y,width,depth)=>{const xy=point(x,y),s={id:data.id,levelId:level.id,programId:data.programId??null,name:data.name,kind:data.kind,x:round(xy.x),y:round(xy.y),width:round(transpose?depth:width),depth:round(transpose?width:depth),locked:false};out.spaces.push(s);return s;};
     const addWall=(suffix,name,a1,b1,a2,b2,thickness,kind)=>{const p1=point(a1,b1),p2=point(a2,b2),w={id:level.id+'-W-'+suffix,levelId:level.id,name,x1:round(p1.x),y1:round(p1.y),x2:round(p2.x),y2:round(p2.y),thickness,height:wallHeight,kind,locked:false};out.walls.push(w);return w;};
     const addOpening=(suffix,wall,kind,offset,width,height,sill=0)=>{const o={id:level.id+'-'+suffix,wallId:wall.id,name:(kind==='door'?'门 ':'窗 ')+suffix,kind,offset:round(offset),width:round(width),height:round(height),sill:round(sill),locked:false};out.openings.push(o);return o;};
     const ext={south:addWall('S','外墙 A',0,outer/2,L,outer/2,outer,'external'),north:addWall('N','外墙 B',0,D-outer/2,L,D-outer/2,outer,'external'),west:addWall('W','外墙 C',outer/2,outer,outer/2,D-outer,outer,'external'),east:addWall('E','外墙 D',L-outer/2,outer,L-outer/2,D-outer,outer,'external')};
-    const single=strategy==='perimeter',balance=balances.get(b.id),rowDepth=D-2*outer-2*t-corridorWidth,corridorY=single?outer:outer+t+rowDepth*balance[0]/(balance[0]+balance[1]),corridorEnd=corridorY+corridorWidth;
-    if(corridorEnd+outer+t+2.5>D||(!single&&corridorY-outer-t<2.5))throw new RangeError(level.id+' 进深不足以容纳所选走道和净空间');
-    addSpace({id:level.id+'-CIRC',name:'公共走道',kind:'circulation'},outer,corridorY,L-2*outer,corridorWidth);
+    const corridorY=single?outer:outer+plan.rows[0].rowDepth+t,corridorEnd=corridorY+parameters.corridorWidth;
+    addSpace({id:level.id+'-CIRC',name:'公共走道',kind:'circulation'},outer,corridorY,L-2*outer,parameters.corridorWidth);
     const lowWall=single?null:addWall('C-A','走道分隔墙 A',outer,corridorY-t/2,L-outer,corridorY-t/2,t,'internal');
     const highWall=addWall('C-B','走道分隔墙 B',outer,corridorEnd+t/2,L-outer,corridorEnd+t/2,t,'internal');
-    const rooms=assign.get(level.id),split=Math.ceil(rooms.length/2),stairA={id:level.id+'-STAIR-A',name:'楼梯预留 A',kind:'stair',weight:30},stairB={id:level.id+'-STAIR-B',name:'楼梯预留 B',kind:'stair',weight:30};
-    const rows=single?[{items:[stairA,...rooms,stairB],y:corridorEnd+t,depth:D-outer-corridorEnd-t,wall:highWall,outerWall:ext.north,side:'B'}]:[{items:[stairA,...rooms.slice(0,split)],y:outer,depth:corridorY-t-outer,wall:lowWall,outerWall:ext.south,side:'A'},{items:[...rooms.slice(split),stairB],y:corridorEnd+t,depth:D-outer-corridorEnd-t,wall:highWall,outerWall:ext.north,side:'B'}];
-    for(const row of rows){
-      const available=L-2*outer-t*(row.items.length-1),coreCount=row.items.filter(v=>v.kind==='stair').length,coreWidth=4.2,totalWeight=row.items.filter(v=>v.kind!=='stair').reduce((sum,v)=>sum+v.weight,0),remaining=available-coreCount*coreWidth;
-      if(remaining<=.8||(!totalWeight&&Math.abs(remaining)>EPS)){
-        if(!totalWeight){const cores=row.items.filter(v=>v.kind==='stair'),lobby={id:level.id+'-LOBBY-'+row.side,name:'交通前厅',kind:'lobby',weight:1};if(cores.length===1){if(cores[0].id.endsWith('STAIR-B'))row.items.unshift(lobby);else row.items.push(lobby);}else if(cores.length===2)row.items.splice(1,0,lobby);else throw new RangeError(level.id+' 空间需求不足，无法布置布局');}
-        else throw new RangeError(level.id+' 空间需求数量过多，无法保留楼梯和墙厚');
+    for(let index=0;index<plan.rows.length;index++){
+      const row=plan.rows[index],isLower=!single&&index===0,rowY=isLower?outer:corridorEnd+t,mainWall=isLower?lowWall:highWall,outerWall=isLower?ext.south:ext.north;
+      const leftCore=single||index===0,rightCore=single||index===1;
+      const zoneX=outer+(leftCore?coreWidth+t:0),zoneWidth=L-2*outer-(leftCore?coreWidth+t:0)-(rightCore?coreWidth+t:0);
+      for(const [present,atLeft,label] of [[leftCore,true,'A'],[rightCore,false,'B']])if(present){
+        const x=atLeft?outer:L-outer-coreWidth;
+        addSpace({id:level.id+'-STAIR-'+label,name:'楼梯预留 '+label,kind:'stair'},x,rowY,coreWidth,row.rowDepth);
+        const boundary=atLeft?x+coreWidth+t/2:x-t/2;
+        addWall('CORE-'+label,'楼梯分隔墙 '+label,boundary,rowY,boundary,rowY+row.rowDepth,t,'internal');
+        addOpening('D-STAIR-'+label,mainWall,'door',x-outer+(coreWidth-1.2)/2,1.2,Math.min(2.2,wallHeight));
       }
-      // Core width remains fixed across storeys so different program distribution cannot move vertical circulation.
-      const adjustedAvailable=L-2*outer-t*(row.items.length-1),adjustedRemaining=adjustedAvailable-coreCount*coreWidth,weight=row.items.filter(v=>v.kind!=='stair').reduce((sum,v)=>sum+v.weight,0);
-      let x=outer;row.items.forEach((data,index)=>{
-        const width=data.kind==='stair'?coreWidth:adjustedRemaining*data.weight/weight;if(width<1.2-EPS)throw new RangeError(level.id+' 的 '+data.name+' 净宽不足 1.2 m，当前任务书无法放入此布局');
-        addSpace(data,x,row.y,width,row.depth);
-        const doorWidth=Math.min(1.2,width-.2);addOpening('D-'+data.id.replace(level.id+'-',''),row.wall,'door',x-outer+(width-doorWidth)/2,doorWidth,Math.min(2.2,wallHeight));
-        if(data.kind!=='stair'&&data.kind!=='service'&&data.kind!=='storage'){const windowWidth=Math.min(2.4,width-.3);addOpening('WIN-'+data.id.replace(level.id+'-',''),row.outerWall,'window',x+(width-windowWidth)/2,windowWidth,Math.min(1.6,wallHeight-1),.9);}
-        x+=width;if(index<row.items.length-1){addWall('P-'+row.side+'-'+index,'分隔墙 '+row.side+' '+(index+1),x+t/2,row.y,x+t/2,row.y+row.depth,t,'internal');x+=t;}
+      const bandY=isLower?rowY:rowY+row.rowDepth-row.depth;
+      let doorWall=mainWall,doorWallStart=outer;
+      if(row.foyerDepth>EPS){
+        const boundary=isLower?bandY+row.depth+t/2:bandY-t/2,foyerY=isLower?bandY+row.depth+t:rowY;
+        doorWall=addWall('FOYER-'+row.side,'共享前厅分隔墙 '+row.side,zoneX,boundary,zoneX+zoneWidth,boundary,t,'internal');doorWallStart=zoneX;
+        addSpace({id:level.id+'-FOYER-'+row.side,name:'未分配共享前厅 '+row.side+' · 非任务书房间',kind:'lobby'},zoneX,foyerY,zoneWidth,row.foyerDepth);
+        const doorWidth=Math.min(1.2,zoneWidth-.2);
+        addOpening('D-FOYER-'+row.side,mainWall,'door',zoneX-outer+(zoneWidth-doorWidth)/2,doorWidth,Math.min(2.2,wallHeight));
+      }
+      const cells=[...row.rooms];
+      if(row.reserveWidth>EPS)cells.push({id:level.id+'-RESERVE-'+row.side,name:'待分配备用空间 '+row.side+' · 非任务书房间',kind:'other',programId:null,width:row.reserveWidth});
+      let x=zoneX;
+      cells.forEach((data,cellIndex)=>{
+        const width=data.width;
+        addSpace(data,x,bandY,width,row.depth);
+        const doorWidth=Math.min(1.2,width-.2);
+        addOpening('D-'+data.id.replace(level.id+'-',''),doorWall,'door',x-doorWallStart+(width-doorWidth)/2,doorWidth,Math.min(2.2,wallHeight));
+        if(data.programId!==null&&data.kind!=='service'&&data.kind!=='storage'){
+          const windowWidth=Math.min(2.4,width-.3);
+          addOpening('WIN-'+data.id.replace(level.id+'-',''),outerWall,'window',x+(width-windowWidth)/2,windowWidth,Math.min(1.6,wallHeight-1),.9);
+        }
+        x+=width;
+        if(cellIndex<cells.length-1){addWall('P-'+row.side+'-'+cellIndex,'分隔墙 '+row.side+' '+(cellIndex+1),x+t/2,bandY,x+t/2,bandY+row.depth,t,'internal');x+=t;}
       });
     }
-    // Ground-storey external doors connect the corridor at both ends; upper floors use aligned reserved stairs.
     const isGround=!p.levels.some(l=>l.buildingId===level.buildingId&&l.elevation<level.elevation-EPS);
-    if(isGround){const doorWidth=Math.min(1.4,corridorWidth-.2),offset=corridorY-outer+(corridorWidth-doorWidth)/2;addOpening('EXIT-A',ext.west,'door',offset,doorWidth,Math.min(2.2,wallHeight));addOpening('EXIT-B',ext.east,'door',offset,doorWidth,Math.min(2.2,wallHeight));}
+    if(isGround){const doorWidth=Math.min(1.4,parameters.corridorWidth-.2),offset=corridorY-outer+(parameters.corridorWidth-doorWidth)/2;addOpening('EXIT-A',ext.west,'door',offset,doorWidth,Math.min(2.2,wallHeight));addOpening('EXIT-B',ext.east,'door',offset,doorWidth,Math.min(2.2,wallHeight));}
   }
   for(const collection of ['spaces','walls','openings']){const before=new Map(p[collection].map(v=>[v.id,v]));for(const v of out[collection])if(before.has(v.id))v.locked=before.get(v.id).locked;}
   out.revision=p.revision+1;out.provenance.geometryReviewed=false;return normalizeBuildingProject(out);
@@ -234,7 +255,7 @@ function makeLayout(p,parameters){
 export function generateBuildingLayout(input,options={}){
   const p=normalizeBuildingProject(input),parameters=normalizeLayoutParameters(p,options),out=makeLayout(p,parameters),locked=lockedDifference(p,out);
   if(locked)throw new RangeError('布局将改变锁定对象 '+locked+'，请保留该对象或由操作者明确解锁');
-  const fatal=analyzeBuildingProject(out).checks.filter(v=>v.status==='fail'&&v.source==='geometry');if(fatal.length)throw new RangeError('布局几何未通过：'+fatal.slice(0,3).map(v=>v.message+' ['+v.objectIds.join(',')+']').join('；'));
+  const fatal=analyzeBuildingProject(out).checks.filter(v=>v.status==='fail'&&['geometry','stair-geometry'].includes(v.source));if(fatal.length)throw new RangeError('布局几何未通过：'+fatal.slice(0,3).map(v=>v.message+' ['+v.objectIds.join(',')+']').join('；'));
   return out;
 }
 
@@ -252,7 +273,7 @@ export function reconfigureBuildingLayout(input,options={}){
   const controls=normalizeBuildingProject(draft),out=makeLayout(controls,normalizeLayoutParameters(controls,options.parameters??{}));
   for(const collection of ['spaces','walls','openings']){const originals=new Map(before[collection].map(v=>[v.id,v]));for(const object of out[collection])if(originals.has(object.id))object.locked=originals.get(object.id).locked;}
   const locked=lockedDifference(before,out);if(locked)throw new RangeError('重新布局会改变锁定对象 '+locked+'；原项目未修改');
-  const normalized=normalizeBuildingProject(out),fatal=analyzeBuildingProject(normalized).checks.filter(v=>v.status==='fail'&&v.source==='geometry');if(fatal.length)throw new RangeError('重新布局几何未通过：'+fatal[0].message);
+  const normalized=normalizeBuildingProject(out),fatal=analyzeBuildingProject(normalized).checks.filter(v=>v.status==='fail'&&['geometry','stair-geometry'].includes(v.source));if(fatal.length)throw new RangeError('重新布局几何未通过：'+fatal[0].message);
   normalized.revision=before.revision+1;normalized.provenance.geometryReviewed=false;return normalized;
 }
 
@@ -268,7 +289,8 @@ export function applyBuildingAlternative(input,alternative){
   const out=normalizeBuildingProject(alternative.project),locked=lockedDifference(p,out);if(locked)throw new RangeError('候选改变锁定对象 '+locked);
   for(const key of ['id','units','site','buildings','levels','program','constraints','brief','designProfile'])if(!equal(p[key],out[key]))throw new RangeError('候选不能改变项目控制输入 '+key);
   out.issues=p.issues;out.versions=p.versions;out.designRuns=p.designRuns;
-  const errors=analyzeBuildingProject(out).checks.filter(v=>v.status==='fail'&&v.source==='geometry');if(errors.length)throw new RangeError('候选存在几何错误：'+errors[0].message);
+  const errors=analyzeBuildingProject(out).checks.filter(v=>v.status==='fail'&&['geometry','stair-geometry'].includes(v.source));if(errors.length)throw new RangeError('候选存在几何错误：'+errors[0].message);
+  const quality=measureBuildingAreaQuality(out);if(!quality.readyForDesignReview)throw new RangeError('候选未通过原任务书目标拟合：'+(quality.issues[0]?.message??'尚无可验收的空间需求'));
   out.revision=p.revision+1;out.provenance={...p.provenance,geometryReviewed:false};return out;
 }
 
@@ -299,6 +321,6 @@ export function createBuildingProject(options={}){
     levels:Array.from({length:floorCount},(_,i)=>({id:'L'+String(i+1).padStart(2,'0'),buildingId:'B01',name:(i+1)+'层',elevation:i*3.6,height:3.6,slabThickness:.25,locked:false})),spaces:[],walls:[],openings:[],
     program:[{id:'P-OFFICE',name:'办公空间',kind:'office',count:floorCount*3,targetArea:58,minArea:40},{id:'P-MEETING',name:'会议空间',kind:'meeting',count:floorCount*2,targetArea:45,minArea:25},{id:'P-SERVICE',name:'服务空间',kind:'service',count:floorCount,targetArea:30,minArea:18}],
     constraints:{maxHeight:45,maxFloorAreaRatio:2,maxCoverage:.45,minCorridorWidth:1.8},appearance:{wall:'#e8e1d5',roof:'#5f706b',glazing:'#9fb8bc',accent:'#b56e4b'},
-    provenance:{kind:'validation-example',reference:'明确尺寸的两层矩形办公楼软件验证样例',note:'不对应客户项目、规划批准或专业签审；楼梯只为对齐的空间预留。',geometryReviewed:false},issues:[],versions:[],designRuns:[]};
+    provenance:{kind:'validation-example',reference:'明确尺寸的两层矩形办公楼软件验证样例',note:'不对应客户项目、规划批准或专业签审；楼梯由预留空间和明确的内置几何假设派生，仍需专业复核。',geometryReviewed:false},issues:[],versions:[],designRuns:[]};
   const normalized=normalizeBuildingProject(p),laidOut=makeLayout(normalized,{strategy:'horizontal',corridorWidth:2.4,programOrder:p.program.map(v=>v.id),roomWeights:{}});laidOut.revision=1;return laidOut;
 }

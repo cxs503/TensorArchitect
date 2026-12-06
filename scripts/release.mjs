@@ -14,6 +14,7 @@ import { ARCHITECTURE_CASES } from '../dist/core/architecture-cases.js';
 import { createMassingStudy, serializeMassingStudy, massingMesh, analyzeMassingStudy, MASSING_STRATEGIES } from '../dist/core/architecture-massing.js';
 import { searchScene } from '../dist/core/facade-search.js';
 import { createFacadeProject, parseFacadeProject, serializeFacadeProject, windowCsvTemplate, createDelivery } from '../dist/core/facade-io.js';
+import { writeDesignPresetValidation } from './validate-design-presets.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -52,7 +53,22 @@ function evidence(relative) {
   const bytes = fs.readFileSync(filename);
   return { status: 'recorded', source: relative, sha256: hash(bytes),
     record: JSON.parse(bytes.toString('utf8')),
+    execution: 'historical-record-not-rerun',
     note: 'Stored independently executed record. The release command does not rerun its external solver or manual browser session.' };
+}
+
+// A separately executed browser/model session is current only when its record
+// names this exact runtime source. Missing or stale records do not prevent an
+// offline software build, and never become a claimed execution of this build.
+function currentSourceEvidence(relative) {
+  const saved=evidence(relative);
+  if(saved.status==='pending')return {...saved,execution:'not-executed',sourceMatches:false};
+  const sourceMatches=saved.record.version===version&&saved.record.sourceContentSHA256===sourceContentSHA256;
+  return {...saved,status:sourceMatches?'recorded':'pending-source-match',sourceMatches,
+    execution:sourceMatches?'separately-executed-current-source':'recorded-other-source',
+    note:sourceMatches
+      ? 'A separately executed session record matches this release version and exact runtime source hash. This build did not rerun the session; its actual steps and outcome remain in the record.'
+      : 'The saved session is retained, but its version or runtime source hash does not match this build. No current-source execution is implied.'};
 }
 
 function copyDocs() {
@@ -147,18 +163,30 @@ if(buildingFileRecord.zipSHA256!==buildingDeliveryMetadata.sha256)throw new Erro
 
 const atlasTypes=BUILDING_FAMILIES.flatMap(f=>f.types.map(t=>({familyId:f.id,typeId:t.id,name:t.name})));
 const atlasCaseRecords=ARCHITECTURE_CASES.map(c=>{const study=createMassingStudy(c),mesh=massingMesh(study);if(mesh.vertices.some(v=>v.some(n=>!Number.isFinite(n))))throw new Error('Invalid study vertices: '+c.id);return {id:c.id,name:c.name,typeId:c.typeId,strategy:study.strategy,analysis:analyzeMassingStudy(study),sources:c.sources};});
-const atlasTypeRecords=BUILDING_FAMILIES.map(f=>{const typeId=f.types[0].id,profile=resolveBuildingProfile({typeId}),project=createProjectForType(profile),analysis=analyzeBuildingProject(project);return {familyId:f.id,typeId,spaceCount:project.spaces.length,programCount:project.program.length,geometryErrors:analysis.checks.filter(c=>c.status==='fail'&&c.source==='geometry').length,requirements:evaluateTypeRequirements(profile,project).summary};});
+const atlasTypeRecords=atlasTypes.map(({familyId,typeId})=>{const profile=resolveBuildingProfile({typeId}),project=createProjectForType(profile),analysis=analyzeBuildingProject(project);return {familyId,typeId,spaceCount:project.spaces.length,programCount:project.program.length,geometryErrors:analysis.checks.filter(c=>c.status==='fail'&&c.source==='geometry').length,requirements:evaluateTypeRequirements(profile,project).summary};});
 if(atlasTypeRecords.some(t=>t.geometryErrors))throw new Error('A type-family default has a geometric error');
 const atlasRecord={schemaVersion:1,version,generatedAt,sourceRevision,counts:{families:BUILDING_FAMILIES.length,types:atlasTypes.length,axes:Object.keys(TYPOLOGY_AXES).length,cases:ARCHITECTURE_CASES.length,strategies:MASSING_STRATEGIES.length},types:atlasTypeRecords,cases:atlasCaseRecords,engineeringApproved:false,scope:'Classification and editable original composition studies; type-specific programmes in the rectangular kernel; specialized professional validation remains pending.'};
 json('dist/downloads/architecture-atlas-catalog.json',{version,types:atlasTypes,axes:TYPOLOGY_AXES,cases:ARCHITECTURE_CASES});
 json('docs/atlas-validation.json',atlasRecord);
 write('dist/downloads/architecture-study-example.json',serializeMassingStudy(createMassingStudy(ARCHITECTURE_CASES[0])));
 
+// Execute the full catalogue against this source, rather than reusing prior QA.
+// Negative research fixtures must match explicitly reviewed failures and retain
+// all pending professional work. Their software acceptance is not design approval.
+const executedPresets=writeDesignPresetValidation({sourceRevision,version,generatedAt});
+if(executedPresets.report.gate.status!=='passed')
+  throw new Error('Design preset acceptance failed; complete current evidence is in '+executedPresets.source+'\n'+executedPresets.report.gate.errors.slice(0,12).join('\n'));
+const designPresetValidation={
+  status:'passed',execution:'this-release',source:executedPresets.source,sha256:executedPresets.sha256,
+  generatedAt:executedPresets.report.generatedAt,sourceRevision:executedPresets.report.sourceRevision,
+  counts:executedPresets.report.counts,summary:executedPresets.report.summary,engineeringApproved:false
+};
+
 const build = {
   schemaVersion: 2, application: 'TensorArchitect', version, generatedAt,
   sourceRevision, gitCommit, sourceDirty, sourceContentSHA256, runtime: process.version,
   engines: { building: BUILDING_PROJECT_VERSION, facade: SCENE_ENGINE_VERSION, legacy: ENGINE_VERSION },
-  sourceHashes, atlas:atlasRecord.counts, delivery: deliveryMetadata, buildingDelivery: buildingDeliveryMetadata,
+  sourceHashes, atlas:atlasRecord.counts, designPresetValidation, delivery: deliveryMetadata, buildingDelivery: buildingDeliveryMetadata,
   scope: 'Project-level architectural coordination: sites, buildings, storeys, clear spaces, walls and hosted openings; retained facade physics study. Shipped inputs are validation examples, not surveyed projects.',
 };
 json('dist/build-info.json', { ...build, verificationStatus: 'pending-tests' });
@@ -174,7 +202,8 @@ if (check.status !== 0) {
 }
 const summary = JSON.parse(check.stdout.trim().split('\n').at(-1));
 const suites = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.mjs')).sort();
-const browserQA = evidence('docs/browser-qa-v05.json');
+const browserQA = currentSourceEvidence('docs/browser-qa-v06.json');
+const buildingEngineeringQA = currentSourceEvidence('docs/building-engineering-live-validation.json');
 const numerical = evidence('docs/facade-validation.json');
 const radiance = evidence('docs/facade-radiance-validation.json');
 const files = evidence('docs/facade-file-validation.json');
@@ -200,7 +229,10 @@ const record = {
   independentFileValidation: files,
   independentBuildingValidation: {...evidence('docs/building-file-validation.json'),execution:'this-release'},
   browserQA,
+  buildingEngineeringQA,
   atlasValidation:atlasRecord,
+  designPresetValidation,
+  previousTypeBrowserQA:evidence('docs/browser-qa-v05.json'),
   previousBuildingBrowserQA:evidence('docs/browser-qa-v04.json'),
   previousFacadeBrowserQA: evidence('docs/browser-qa-v02.json'),
   previousDesignBrowserQA: evidence('docs/browser-qa-v03.json'),
@@ -212,11 +244,12 @@ const record = {
   acceptance: {
     softwareChecks: 'passed',
     browserSession: browserQA.status,
+    buildingEngineeringSession: buildingEngineeringQA.status,
     realProject: 'pending-user-data',
     professionalCadReceipt: 'pending',
     fieldMeasurement: 'not-performed',
   },
-  scope: 'v0.5 adds a multidimensional building typology, differentiated input/programme/task modules, source-backed world architecture case records, twelve original editable massing strategies, and explicit envelope-to-workbench translation. Specialized typology engines remain pending. The platform includes a canonical building project, model-selected executable spatial planning, real wall openings, multi-storey views, project checks and independently parsed IFC4 delivery. Geometry is axis-aligned and rectangular. Stair cores are space reservations, not complete stairs. Statutory area, fire, accessibility, structural and MEP design, detailed construction documents and receiving-software approval remain unverified. Existing facade methods retain their documented physical limits. No design-code approval or professional sign-off is implied.',
+  scope: 'This release executes every shipped default type project and original research-study conversion against complete project checks and measured programme/target-area quality. Explicitly reviewed research conflicts remain failed design checks; acceptance of their software fixtures is not design approval. Source-linked type briefs, rectangular spatial planning, actual wall openings, derived stair geometry, model views and independently parsed IFC4 delivery are checked within their recorded scope. Specialized typology engines, statutory area, fire, accessibility, structural and MEP design, complete construction documents and receiving-software approval remain unverified. Synthetic site sizing and massing translation are explicitly disclosed. Existing facade methods retain their documented physical limits. No design-code approval or professional sign-off is implied.',
 };
 json('dist/validation.json', record);
 json('docs/release-validation.json', record);
@@ -231,4 +264,5 @@ console.log(JSON.stringify({ status: 'software-release-verified', version,
   sourceRevision, sourceDirty, facadeWindows: DEFAULT_SCENE.windows.length,
   building:analyzeBuildingProject(buildingProject).summary,buildingDelivery:buildingDeliveryName,
   facadeCandidates: facadeSearch.candidates.length, delivery: deliveryName,
+  designPresets:designPresetValidation.summary,
   browserQA: browserQA.status, realProject: 'pending-user-data' }));

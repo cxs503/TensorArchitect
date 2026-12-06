@@ -40,6 +40,130 @@ def groups(items, field="id"):
     return {item[field]: item for item in items}
 
 
+def slab_net_area(building, holes):
+    """Independent scanline union area, not the JavaScript slab-cell algorithm."""
+    cuts = sorted({0.0, building["width"], *(h["x"] for h in holes), *(h["x"] + h["width"] for h in holes)})
+    removed = 0.0
+    for lo, hi in zip(cuts, cuts[1:]):
+        mid = (lo + hi) / 2
+        spans = sorted((h["y"], h["y"] + h["depth"]) for h in holes if h["x"] < mid < h["x"] + h["width"])
+        union = []
+        for a, b in spans:
+            if union and a <= union[-1][1]:
+                union[-1][1] = max(union[-1][1], b)
+            else:
+                union.append([a, b])
+        removed += (hi-lo) * sum(b-a for a, b in union)
+    return building["width"] * building["depth"] - removed
+
+
+def horizontal_surfaces_at(vertices, triangles, x, y):
+    result = []
+    for indices in triangles:
+        a, b, c = (vertices[i] for i in indices)
+        if max(a[2], b[2], c[2]) - min(a[2], b[2], c[2]) > 1e-6:
+            continue
+        det = (b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1])
+        if abs(det) < 1e-10:
+            continue
+        u = ((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/det
+        v = ((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/det
+        if min(u, v, 1-u-v) >= -1e-7:
+            result.append(a[2])
+    return result
+
+
+def validate_stair_record(project, record):
+    """Check supplied derived design against source levels and spaces independently.
+
+    The record is an exchange schedule, not acceptance evidence. The independent
+    readers below then check actual OBJ and OCC surfaces against every tread.
+    """
+    if record is None:
+        return {"status": "legacy-no-stair-geometry", "stairs": [], "openings": []}
+    assert record["engineeringApproved"] is False and record["units"] == "m"
+    # These are the disclosed v1 software design assumptions, not legal limits.
+    # Bind the schedule to its declared kernel rather than accepting a rewritten
+    # basis that makes an incorrect output appear self-consistent.
+    assert record["kernelVersion"] == "1.0.0"
+    expected_basis={"maxRiser":.175,"treadDepth":.28,"flightWidth":1.2,"landingDepth":1.2,"centralGap":.1,"waistThickness":.15,"landingThickness":.18,"minHeadroom":2.0}
+    for key,value in expected_basis.items():
+        near(record["assumptions"][key],value,"declared stair basis "+key)
+    stairs, openings = record["stairs"], record["openings"]
+    assert len(openings) == len(stairs)
+    assert len({s["id"] for s in stairs}) == len(stairs)
+    spaces, levels = groups(project["spaces"]), groups(project["levels"])
+    doors, walls = groups(project["openings"]), groups(project["walls"])
+    for s in stairs:
+        assert s["status"] == "pass"
+        lower, upper = levels[s["fromLevelId"]], levels[s["toLevelId"]]
+        a, b = spaces[s["lowerSpaceId"]], spaces[s["upperSpaceId"]]
+        assert a["kind"] == b["kind"] == "stair"
+        assert a["levelId"] == lower["id"] and b["levelId"] == upper["id"]
+        assert lower["buildingId"] == upper["buildingId"] == s["buildingId"]
+        for name in ("x", "y", "width", "depth"):
+            near(a[name], b[name], "aligned stair source spaces")
+        near(lower["elevation"] + lower["height"], upper["elevation"], "stair source level continuity")
+        near(s["rise"], upper["elevation"] - lower["elevation"], "stair source rise")
+        assert s["kind"] in ("half-turn","straight")
+        assert len(s["flights"]) == (2 if s["kind"]=="half-turn" else 1)
+        assert len(s["landings"]) == (1 if s["kind"]=="half-turn" else 0)
+        expected_risers=2*math.ceil(s["rise"]/(2*expected_basis["maxRiser"])-1e-10) if s["kind"]=="half-turn" else math.ceil(s["rise"]/expected_basis["maxRiser"]-1e-10)
+        near(s["riserCount"],expected_risers,"stair count from source rise and design basis")
+        near(s["riserHeight"],s["rise"]/expected_risers,"stair uniform riser")
+        near(s["flights"][0]["startElevation"],lower["elevation"],"stair first flight bound to source floor")
+        near(s["flights"][-1]["endElevation"],upper["elevation"],"stair last flight bound to source floor")
+        for previous,following in zip(s["flights"],s["flights"][1:]):
+            near(previous["endElevation"],following["startElevation"],"stair intermediate flight continuity")
+        if s["landings"]:
+            landing=s["landings"][0]
+            near(landing["z"]+landing["height"],lower["elevation"]+s["rise"]/2,"stair mid-landing bound to source rise")
+            near(landing["topElevation"],landing["z"]+landing["height"],"stair landing top metadata")
+            near(landing["topElevation"],s["flights"][0]["endElevation"],"first flight meets mid-landing")
+            near(landing["topElevation"],s["flights"][1]["startElevation"],"second flight starts at mid-landing")
+            near(landing["height"],expected_basis["landingThickness"],"landing declared geometric thickness")
+        for key, level in (("entryDoorId", lower), ("exitDoorId", upper)):
+            door = doors[s[key]]
+            assert door["kind"] == "door" and walls[door["wallId"]]["levelId"] == level["id"]
+            near(door["sill"], 0, "stair door threshold")
+        near(sum(f["risers"] * f["riserHeight"] for f in s["flights"]), s["rise"], "sum of real flight rises")
+        near(sum(f["risers"] for f in s["flights"]), s["riserCount"], "stair riser count")
+        for flight in s["flights"]:
+            assert isinstance(flight["risers"], int) and flight["risers"] >= 2
+            near(flight["risers"],expected_risers/len(s["flights"]),"flight riser count")
+            near(flight["riserHeight"],s["riserHeight"],"flight uniform riser height")
+            near(flight["treadDepth"],expected_basis["treadDepth"],"flight declared tread depth")
+            near(flight["width"],expected_basis["flightWidth"],"flight declared width")
+            assert flight["treads"] == flight["risers"]-1 == len(flight["boxes"])
+            near(flight["endElevation"]-flight["startElevation"], flight["risers"]*flight["riserHeight"], "flight rise")
+            for index, box in enumerate(flight["boxes"], 1):
+                assert min(box["width"], box["depth"], box["height"]) > 0
+                near(box["z"]+box["height"], flight["startElevation"]+index*flight["riserHeight"], "each stepped tread height")
+                assert (math.isclose(box["width"], flight["width"], abs_tol=1e-6) and math.isclose(box["depth"], flight["treadDepth"], abs_tol=1e-6)) or (math.isclose(box["depth"], flight["width"], abs_tol=1e-6) and math.isclose(box["width"], flight["treadDepth"], abs_tol=1e-6))
+        for box in [q for f in s["flights"] for q in f["boxes"]] + s["landings"] + [s["opening"]]:
+            assert box["x"] >= a["x"]-1e-6 and box["y"] >= a["y"]-1e-6
+            assert box["x"]+box["width"] <= a["x"]+a["width"]+1e-6
+            assert box["y"]+box["depth"] <= a["y"]+a["depth"]+1e-6
+        hole = next(h for h in openings if h["stairId"] == s["id"])
+        assert hole == s["opening"] and hole["slabId"] == "slab-"+lower["id"]
+        near(hole["z"], upper["elevation"]-lower["slabThickness"], "stair void slab bottom")
+        near(hole["thickness"], lower["slabThickness"], "stair void slab thickness")
+    return record
+
+
+def check_stair_part_geometry(vertices, triangles, boxes, building, label):
+    expected_volume = sum(b["width"]*b["depth"]*b["height"] for b in boxes)
+    measured = volume(vertices, triangles)
+    near(measured, expected_volume, label+" volume", absolute=3e-5)
+    for box in boxes:
+        x, y = building["x"]+box["x"]+box["width"]/2, building["y"]+box["y"]+box["depth"]/2
+        zs = horizontal_surfaces_at(vertices, triangles, x, y)
+        assert zs, label+" has no actual horizontal tread surface"
+        near(max(zs), box["z"]+box["height"], label+" actual tread/landing top")
+        near(min(zs), box["z"], label+" actual tread/landing bottom")
+    return {"expectedVolumeM3": expected_volume, "measuredVolumeM3": measured, "treadSurfaceChecks": len(boxes)}
+
+
 def wall_net_volume(wall, openings):
     length = math.hypot(wall["x2"] - wall["x1"], wall["y2"] - wall["y1"])
     holes = [o for o in openings if o["wallId"] == wall["id"]]
@@ -61,7 +185,7 @@ def wall_net_volume(wall, openings):
     return (length * wall["height"] - removed) * wall["thickness"]
 
 
-def validate_obj(data, project):
+def validate_obj(data, project, stairs):
     vertices, faces_by_group, group = [], {}, None
     for line in data.decode("utf-8").splitlines():
         if line.startswith("v "):
@@ -92,11 +216,23 @@ def validate_obj(data, project):
         candidates = [(name, tris) for name, tris in faces_by_group.items() if name in ("floor_slab-" + sanitized(level["id"]), "roof_slab-" + sanitized(level["id"]))]
         assert len(candidates) == 1
         _, triangles = candidates[0]
-        near(volume(vertices, triangles), b["width"] * b["depth"] * level["slabThickness"], f"OBJ slab volume {level['id']}")
+        holes=[h for h in stairs["openings"] if h["slabId"] == "slab-"+level["id"]]
+        near(volume(vertices, triangles), slab_net_area(b,holes) * level["slabThickness"], f"OBJ slab volume {level['id']}")
+        for h in holes:
+            assert not horizontal_surfaces_at(vertices, triangles, b["x"]+h["x"]+h["width"]/2, b["y"]+h["y"]+h["depth"]/2), "OBJ slab still caps stair opening"
         z_values = [vertices[i][2] for tri in triangles for i in tri]
         near(min(z_values), level["elevation"] + level["height"] - level["slabThickness"], "OBJ slab bottom")
         near(max(z_values), level["elevation"] + level["height"], "OBJ slab top")
-    return {"status": "passed", "vertices": len(vertices), "groups": len(faces_by_group), "wallVolumeChecks": wall_checks}
+    stair_checks=[]
+    for stair in stairs["stairs"]:
+        building=buildings[stair["buildingId"]]
+        for flight in stair["flights"]:
+            triangles=faces_by_group["stair-flight_"+sanitized(flight["id"])]
+            stair_checks.append({"id":flight["id"],**check_stair_part_geometry(vertices,triangles,flight["boxes"],building,"OBJ flight")})
+        for landing in stair["landings"]:
+            triangles=faces_by_group["stair-landing_"+sanitized(landing["id"])]
+            stair_checks.append({"id":landing["id"],**check_stair_part_geometry(vertices,triangles,[landing],building,"OBJ landing")})
+    return {"status": "passed", "vertices": len(vertices), "groups": len(faces_by_group), "wallVolumeChecks": wall_checks, "stairPartChecks":stair_checks,"stairVoidChecks":len(stairs["openings"])}
 
 
 def validate_drawings(files, project):
@@ -144,7 +280,7 @@ def validate_schedules(files, project):
     return {"status": "passed", "spaces": len(rooms), "openings": len(openings)}
 
 
-def validate_ifc(data, project, required):
+def validate_ifc(data, project, required, stairs):
     try:
         import ifcopenshell
         import ifcopenshell.geom
@@ -164,7 +300,7 @@ def validate_ifc(data, project, required):
         ifcopenshell.validate.validate(model, logger, express_rules=True)
         assert not logger.statements, json.dumps(logger.statements, default=str, ensure_ascii=False)[:10000]
         near(ifcopenshell.util.unit.calculate_unit_scale(model), 1.0, "IFC metre scale")
-        expected_counts = {"IfcProject": 1, "IfcSite": 1, "IfcBuilding": len(project["buildings"]), "IfcBuildingStorey": len(project["levels"]), "IfcSpace": len(project["spaces"]), "IfcWall": len(project["walls"]), "IfcSlab": len(project["levels"]), "IfcOpeningElement": len(project["openings"]), "IfcDoor": sum(o["kind"] == "door" for o in project["openings"]), "IfcWindow": sum(o["kind"] == "window" for o in project["openings"])}
+        expected_counts = {"IfcProject": 1, "IfcSite": 1, "IfcBuilding": len(project["buildings"]), "IfcBuildingStorey": len(project["levels"]), "IfcSpace": len(project["spaces"]), "IfcWall": len(project["walls"]), "IfcSlab": len(project["levels"])+sum(len(s["landings"]) for s in stairs["stairs"]), "IfcOpeningElement": len(project["openings"])+len(stairs["openings"]), "IfcDoor": sum(o["kind"] == "door" for o in project["openings"]), "IfcWindow": sum(o["kind"] == "window" for o in project["openings"]), "IfcStair":len(stairs["stairs"]),"IfcStairFlight":sum(len(s["flights"]) for s in stairs["stairs"])}
         for kind, expected in expected_counts.items():
             assert len(model.by_type(kind)) == expected, (kind, len(model.by_type(kind)), expected)
         roots = model.by_type("IfcRoot")
@@ -244,15 +380,54 @@ def validate_ifc(data, project, required):
                 near(min(v[axis] for v in vs), min(point[axis] for point in points), "IFC opening world minimum")
                 near(max(v[axis] for v in vs), max(point[axis] for point in points), "IFC opening world maximum")
             geometry(filling)
-        for slab in model.by_type("IfcSlab"):
+        for slab in [item for item in model.by_type("IfcSlab") if item.PredefinedType != "LANDING"]:
             level_id = slab.Tag.removeprefix("slab-")
             level = levels[level_id]
             building = buildings[level["buildingId"]]
             vs, fs = geometry(slab)
             near(min(v[2] for v in vs), level["elevation"] + level["height"] - level["slabThickness"], "IFC slab bottom")
             near(max(v[2] for v in vs), level["elevation"] + level["height"], "IFC slab top")
-            near(volume(vs, fs), building["width"] * building["depth"] * level["slabThickness"], "IFC slab volume")
-        return {"status": "passed", "reader": "IfcOpenShell", "readerVersion": ifcopenshell.version, "schema": model.schema, "schemaErrors": len(logger.statements), "metresPerLengthUnit": 1.0, "counts": expected_counts, "actualGeometryShapes": shape_count, "spaceAreaChecks": space_area_checks, "wallBooleanVolumeChecks": wall_checks, "professionalApplicationAcceptance": "not-run"}
+            holes=[h for h in stairs["openings"] if h["slabId"] == slab.Tag]
+            near(volume(vs, fs), slab_net_area(building,holes) * level["slabThickness"], "IFC actual Boolean slab net volume", absolute=3e-5)
+            for h in holes:
+                assert not horizontal_surfaces_at(vs,fs,building["x"]+h["x"]+h["width"]/2,building["y"]+h["y"]+h["depth"]/2), "IFC slab still caps stair void"
+        stair_checks=[]
+        for stair in stairs["stairs"]:
+            item=next(s for s in model.by_type("IfcStair") if s.Tag == stair["id"])
+            assert item.Representation is None, "stair assembly must not duplicate child bodies"
+            assert len(item.ContainedInStructure)==1 and item.ContainedInStructure[0].RelatingStructure==ifc_levels[stair["fromLevelId"]]
+            assert len(item.ReferencedInStructures)==1 and item.ReferencedInStructures[0].RelatingStructure==ifc_levels[stair["toLevelId"]]
+            assert item.PredefinedType == ("HALF_TURN_STAIR" if stair["kind"]=="half-turn" else "STRAIGHT_RUN_STAIR")
+            children=[child for relation in item.IsDecomposedBy for child in relation.RelatedObjects]
+            assert {child.Tag for child in children} == {part["id"] for part in stair["flights"]+stair["landings"]}
+            building=buildings[stair["buildingId"]]
+            for flight in stair["flights"]:
+                part=next(c for c in children if c.Tag==flight["id"])
+                assert part.is_a("IfcStairFlight") and not part.ContainedInStructure
+                assert part.PredefinedType=="STRAIGHT"
+                assert all(getattr(part,name) is None for name in ("NumberOfRisers","NumberOfTreads","RiserHeight","TreadLength")), "deprecated IFC4 flight attributes must be NIL"
+                psets=[r.RelatingPropertyDefinition for r in part.IsDefinedBy if r.RelatingPropertyDefinition.Name=="Pset_StairFlightCommon"]
+                assert len(psets)==1
+                props={p.Name:p.NominalValue.wrappedValue for p in psets[0].HasProperties}
+                for name,key in (("NumberOfRisers","risers"),("NumberOfTreads","treads"),("RiserHeight","riserHeight"),("TreadLength","treadDepth")):
+                    near(props[name],flight[key],"IFC flight property "+name)
+                vs,fs=geometry(part)
+                stair_checks.append({"id":flight["id"],**check_stair_part_geometry(vs,fs,flight["boxes"],building,"IFC flight")})
+            for landing in stair["landings"]:
+                part=next(c for c in children if c.Tag==landing["id"])
+                assert part.is_a("IfcSlab") and part.PredefinedType=="LANDING" and not part.ContainedInStructure
+                vs,fs=geometry(part)
+                stair_checks.append({"id":landing["id"],**check_stair_part_geometry(vs,fs,[landing],building,"IFC landing")})
+            hole=stair["opening"]
+            void=next(v for v in model.by_type("IfcOpeningElement") if v.Tag==hole["id"])
+            assert not void.ContainedInStructure and not void.HasFillings
+            assert len(void.VoidsElements)==1 and void.VoidsElements[0].RelatingBuildingElement.Tag==hole["slabId"]
+            vs,fs=geometry(void)
+            near(volume(vs,fs),hole["width"]*hole["depth"]*(hole["thickness"]+.02),"IFC stair penetration volume")
+            for axis,origin,extent in ((0,building["x"]+hole["x"],hole["width"]),(1,building["y"]+hole["y"],hole["depth"]),(2,hole["z"]-.01,hole["thickness"]+.02)):
+                near(min(v[axis] for v in vs),origin,"IFC stair void minimum")
+                near(max(v[axis] for v in vs),origin+extent,"IFC stair void maximum")
+        return {"status": "passed", "reader": "IfcOpenShell", "readerVersion": ifcopenshell.version, "schema": model.schema, "schemaErrors": len(logger.statements), "metresPerLengthUnit": 1.0, "counts": expected_counts, "actualGeometryShapes": shape_count, "spaceAreaChecks": space_area_checks, "wallBooleanVolumeChecks": wall_checks, "stairPartChecks":stair_checks,"stairVoidChecks":len(stairs["openings"]),"professionalApplicationAcceptance": "not-run"}
 
 
 def validate(path, required_ifc=False):
@@ -273,8 +448,9 @@ def validate(path, required_ifc=False):
     assert hashlib.sha256(files["project.tensorarchitect-building.json"]).hexdigest() == manifest["projectSHA256"]
     project = json.loads(files["project.tensorarchitect-building.json"])
     assert project["format"] == "tensorarchitect-building" and project["units"] == "m"
-    ifc = validate_ifc(files["building.ifc"], project, required_ifc)
-    return {"schemaVersion": 1, "status": "passed" if ifc["status"] == "passed" else "partial", "kind": "independent-building-delivery-validation", "executedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(), "zipSHA256": hashlib.sha256(raw).hexdigest(), "sourceRevision": manifest["sourceRevision"], "projectId": project["id"], "files": len(files), "zipCRC": "passed", "fileSHA256": "passed", "obj": validate_obj(files["building.obj"], project), "svg": validate_drawings(files, project), "csv": validate_schedules(files, project), "ifc": ifc, "limitations": ["Synthetic/default project is not evidence of a surveyed real building.", "IfcOpenShell parsing and geometry checks do not constitute Revit/ArchiCAD/AutoCAD acceptance or professional engineering approval."]}
+    stairs=validate_stair_record(project,json.loads(files["stair-geometry.json"]) if "stair-geometry.json" in files else None)
+    ifc = validate_ifc(files["building.ifc"], project, required_ifc,stairs)
+    return {"schemaVersion": 1, "status": "passed" if ifc["status"] == "passed" else "partial", "kind": "independent-building-delivery-validation", "executedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(), "zipSHA256": hashlib.sha256(raw).hexdigest(), "sourceRevision": manifest["sourceRevision"], "projectId": project["id"], "files": len(files), "zipCRC": "passed", "fileSHA256": "passed", "obj": validate_obj(files["building.obj"], project,stairs), "svg": validate_drawings(files, project), "csv": validate_schedules(files, project), "ifc": ifc, "stairs":{"modeledConnections":len(stairs["stairs"]),"openingCount":len(stairs["openings"]),"engineeringApproved":False}, "limitations": ["Synthetic/default project is not evidence of a surveyed real building.", "IfcOpenShell parsing and geometry checks do not constitute Revit/ArchiCAD/AutoCAD acceptance or professional engineering approval.", "Stair dimensions follow a disclosed software design basis; railings, structure and applicable statutory criteria remain unverified."]}
 
 
 def main():

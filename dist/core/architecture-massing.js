@@ -106,7 +106,9 @@ const xml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 export function exportMassingPlanSVG(input){const s=normalizeMassingStudy(input),m=massingMesh(s),scale=720/Math.max(m.bounds.width,m.bounds.depth),w=m.bounds.width*scale+80,h=m.bounds.depth*scale+115;const paths=m.faces.filter(f=>f.kind==='roof').map(f=>'<polygon points="'+f.indices.map(i=>[40+m.vertices[i][0]*scale,40+(m.bounds.depth-m.vertices[i][1])*scale].join(',')).join(' ')+'" fill="'+f.color+'" stroke="#425b50" stroke-width="0.7"/>').join('');return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img"><title>${xml(s.name)} · 构成研究平面投影</title><rect width="100%" height="100%" fill="#fafbf8"/>${paths}<text x="40" y="${h-40}" font-family="sans-serif" font-size="15">${xml(s.name)}</text><text x="40" y="${h-18}" font-family="sans-serif" font-size="12">原创参数化构成 · 非原建筑 BIM · 非施工图 · 单位 m</text></svg>\n`;}
 
 /** Explicit envelope translation, never presented as a shape-preserving BIM conversion. */
-export function createBuildingFromStudy(input,profile){
+export function createBuildingFromStudy(input,profile,options={}){
+  if(options.mode==='preserve-blocks')return createBuildingsFromOrthogonalStudy(input,profile);
+  if(options.mode!==undefined&&options.mode!=='envelope')throw new RangeError('不支持该研究转译方式');
   const s=normalizeMassingStudy(input),base=resolveBuildingProfile({...profile??s.designProfile??{typeId:s.typeId},sourceCaseId:s.caseId}),m=massingMesh(s),floorHeight=s.parameters.height/s.parameters.levels;
   if(floorHeight<2.4||floorHeight>20)throw new RangeError('矩形空间草案的层高须在2.4–20m；请调整研究高度或层数后转换。大跨壳体本身仍保留在研究模型中。');
   const inputs={...base.inputs,width:m.bounds.width,depth:m.bounds.depth,floorCount:s.parameters.levels,floorHeight};
@@ -116,4 +118,50 @@ export function createBuildingFromStudy(input,profile){
   p.levels=Array.from({length:s.parameters.levels},(_,i)=>({id:'L'+String(i+1).padStart(2,'0'),buildingId:'B01',name:(i+1)+'层',elevation:i*floorHeight,height:floorHeight,slabThickness:.25,locked:false}));p.spaces=[];p.walls=[];p.openings=[];p.versions=[];p.designRuns=[];p.issues=[];
   p.provenance={kind:'massing-envelope-translation',reference:s.provenance.reference,note:'使用研究网格的轴对齐外包络，按类型空间需求重新生成正交空间草案。未保留曲面、庭院空洞、退台、架空、悬挑及原体量形状；不是原建筑BIM或原形体转BIM。完整研究模型须另存研究JSON。研究参数：'+JSON.stringify(s.parameters),geometryReviewed:false};
   const next=generateBuildingLayout(normalizeBuildingProject(p),{strategy:'horizontal',corridorWidth:Math.min(4.5,Math.max(1.2,p.constraints.minCorridorWidth))});next.revision=1;return next;
+}
+
+/** Only ground-supported orthogonal boxes have a lossless footprint mapping in this kernel.
+ * Each box remains a separate building, with its own exterior access and vertical circulation.
+ * Adjoining wings are not silently claimed to be connected internal spaces.
+ */
+export function massingTransferCapabilities(input){
+  const study=normalizeMassingStudy(input);
+  if(!['courtyard','cluster'].includes(study.strategy))return {preserveBlocks:false,reason:'当前保形转换支持庭院和组团；其他形体可保留研究文件，或明确选择矩形简化。'};
+  if(Math.abs(study.parameters.rotation/90-Math.round(study.parameters.rotation/90))>1e-8)return {preserveBlocks:false,reason:'保形转换要求整体旋转为90°的整数倍；任意角度不会被外包框替代。'};
+  const mesh=massingMesh(study);
+  const blocks=mesh.objects.map(object=>{
+    const points=mesh.vertices.slice(object.firstVertex,object.firstVertex+object.vertexCount);
+    const low=[0,1,2].map(axis=>Math.min(...points.map(point=>point[axis]))),high=[0,1,2].map(axis=>Math.max(...points.map(point=>point[axis])));
+    if(object.vertexCount!==8||Math.abs(low[2])>1e-6)throw new RangeError('保形转换要求每个构成单元是落地矩形体块');
+    return {sourceId:object.id,name:object.name,x:low[0],y:low[1],width:round(high[0]-low[0]),depth:round(high[1]-low[1]),height:round(high[2]-low[2])};
+  });
+  if(blocks.some(block=>block.width<8||block.depth<8))return {preserveBlocks:false,reason:'部分体块净尺度不足以容纳当前走道与楼梯内核；请加宽翼部或调整庭院比例。'};
+  return {preserveBlocks:true,reason:'保留每个矩形体块的位置、宽深、高度及庭院/组团间隙；各体块生成独立楼栋。内部连通与专业设计另行核验。',blocks,bounds:mesh.bounds};
+}
+
+export function createBuildingsFromOrthogonalStudy(input,profile){
+  const study=normalizeMassingStudy(input),capability=massingTransferCapabilities(study);
+  if(!capability.preserveBlocks)throw new RangeError(capability.reason);
+  const nominalHeight=study.parameters.height/study.parameters.levels;
+  if(nominalHeight<2.4||nominalHeight>20)throw new RangeError('保形空间草案的名义层高须在2.4–20m');
+  const base=resolveBuildingProfile({...profile??study.designProfile??{typeId:study.typeId},sourceCaseId:study.caseId});
+  const inputs={...base.inputs,width:capability.bounds.width,depth:capability.bounds.depth,floorCount:study.parameters.levels,floorHeight:nominalHeight};
+  const resolved=resolveBuildingProfile({...base,inputs,mixedUses:base.mixedUses.map(use=>use.typeId===base.typeId?{...use,inputs}:use)});
+  const p=clone(createProjectForType(resolved));
+  p.name=study.name+' · 保形分栋草案';p.appearance=clone(study.appearance);
+  p.site={...p.site,width:capability.bounds.width+24,depth:capability.bounds.depth+24,setbacks:{north:6,south:6,east:6,west:6}};
+  p.buildings=capability.blocks.map((block,index)=>({id:'B'+String(index+1).padStart(2,'0'),name:block.name,x:round(block.x+12),y:round(block.y+12),width:block.width,depth:block.depth,locked:false}));
+  p.levels=capability.blocks.flatMap((block,index)=>{
+    const building=p.buildings[index];let count=Math.max(1,Math.round(block.height/nominalHeight));
+    while(count>1&&block.height/count<2.4)count--;
+    const height=block.height/count;if(height<2.4||height>20)throw new RangeError(building.name+' 的体块高度无法形成当前支持的楼层');
+    return Array.from({length:count},(_,i)=>({id:building.id+'-L'+String(i+1).padStart(2,'0'),buildingId:building.id,name:building.name+' / '+(i+1)+'层',elevation:round(i*height),height:round(height),slabThickness:.25,locked:false}));
+  });
+  if(p.levels.length>100)throw new RangeError('保形分栋后的楼层总数超过100，请调整研究层数');
+  p.spaces=[];p.walls=[];p.openings=[];p.versions=[];p.designRuns=[];p.issues=[];
+  p.brief.intent+='\n保形转译：各体块为独立楼栋，保留外形与院落间隙；楼栋间内部连接、连廊及整体疏散尚需设计。';
+  p.provenance={kind:'massing-orthogonal-blocks',reference:study.provenance.reference,
+    note:'从原创研究的真实矩形体块建立独立楼栋，保留位置、外轮廓、高度及庭院/组团间隙。不是原建筑重建。相接翼部仍为独立外墙，未建立跨翼室内门；各楼栋独立交通。场地为研究假设，项目阈值原样保留，冲突须复核。完整构成参数：'+JSON.stringify(study.parameters),geometryReviewed:false};
+  const next=generateBuildingLayout(normalizeBuildingProject(p),{strategy:'horizontal',corridorWidth:Math.min(4.5,Math.max(1.2,p.constraints.minCorridorWidth))});
+  next.revision=1;return next;
 }

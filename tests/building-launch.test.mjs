@@ -9,6 +9,7 @@ import {
 import {normalizeBuildingProject} from '../dist/core/building-project.js';
 import {serializeBuildingProject, parseBuildingProject} from '../dist/core/building-io.js';
 import {createProjectForType, resolveBuildingProfile} from '../dist/core/building-types.js';
+import {buildingLaunchDetails} from '../dist/building-ui.js';
 
 function memoryStorage(initial = {}, hooks = {}) {
   const data = new Map(Object.entries(initial)), writes = [], removals = [];
@@ -204,7 +205,7 @@ function launchUI({quotaAt = null} = {}) {
   const context = {
     $, state, BUILDING_LAUNCH_KEY, STORAGE_KEY: BUILDING_STORAGE_KEY,
     normalizeBuildingProject, serializeBuildingProject, parseBuildingProject,
-    parseBuildingLaunch, commitBuildingLaunch, readBuildingLaunchBackup, URLSearchParams,
+    parseBuildingLaunch, commitBuildingLaunch, readBuildingLaunchBackup, buildingLaunchDetails, URLSearchParams,
     location: {search: '?launch=1', pathname: '/building.html'},
     history: {replaceState() {}}, localStorage: activeStorage, sessionStorage: transferStorage,
     showError(message) { if (message) errors.push(message); },

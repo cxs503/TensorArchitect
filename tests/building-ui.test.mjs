@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createBuildingProject,generateBuildingAlternatives,buildingProjectKey,saveBuildingVersion,applyBuildingAlternative} from '../dist/core/building-project.js';
 import {serializeBuildingProject} from '../dist/core/building-io.js';
-import {parseProjectFileForBuilding,inspectBuildingAlternatives,candidateMatchesProject,buildingModelSnapshot} from '../dist/building-ui.js';
+import {parseProjectFileForBuilding,inspectBuildingAlternatives,candidateMatchesProject,buildingModelSnapshot,buildingLaunchDetails} from '../dist/building-ui.js';
 
 test('building import preserves the complete project and identifies old facade files instead of converting them',()=>{
  const project=createBuildingProject();assert.deepEqual(parseProjectFileForBuilding(serializeBuildingProject(project)),project);
@@ -44,4 +44,13 @@ test('model request snapshot excludes history while retaining the exact active m
  assert.ok(JSON.stringify(snapshot).length<JSON.stringify(project).length/2);assert.deepEqual(project,before);
  const candidates=inspectBuildingAlternatives(project,{alternatives:generateBuildingAlternatives(snapshot)}),adopted=applyBuildingAlternative(project,candidates[0]);
  assert.deepEqual(adopted.versions,before.versions);assert.deepEqual(adopted.designRuns,before.designRuns);assert.deepEqual(adopted.issues,before.issues);
+});
+
+
+test('multi-building handoff describes the tallest building and preserves conversion restrictions',async()=>{
+ const {createMassingStudy,createBuildingFromStudy}=await import('../dist/core/architecture-massing.js');
+ const study=createMassingStudy({typeId:'education.primary',inputs:{classrooms:4}},{overrides:{strategy:'courtyard',parameters:{width:96,depth:72,height:12,levels:3,voidRatio:.3,spacing:8,rotation:0}}});
+ const project=createBuildingFromStudy(study,null,{mode:'preserve-blocks'}),review=buildingLaunchDetails(project);
+ assert.match(review.description,/4 栋、最高 3 层/);assert.doesNotMatch(review.description,/12 层/);
+ assert.equal(review.conversion,project.provenance.note);assert.match(review.conversion,/独立|连通|连接/);
 });

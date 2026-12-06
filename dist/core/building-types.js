@@ -299,6 +299,24 @@ export function buildTypeBrief(input){
   return lines.join('\n');
 }
 
+/**
+ * Size an explicitly synthetic site for a newly created type study. This factory
+ * has no surveyed site input: a location string is not a boundary. Keep the
+ * building, programme and project controls unchanged; imported or saved projects
+ * never pass through this helper. Centimetre rounding is upward so that a site
+ * exactly sized to the coverage/FAR bound is not undersized by serialization.
+ */
+function syntheticTypeSite(project, inputs){
+  const building=project.buildings[0],setbacks=project.site.setbacks;
+  const baseWidth=Math.max(60,inputs.width+24,building.x+inputs.width+setbacks.east);
+  const baseDepth=Math.max(44,inputs.depth+24,building.y+inputs.depth+setbacks.north);
+  const footprint=inputs.width*inputs.depth,grossFloorArea=footprint*inputs.floorCount;
+  const requiredArea=Math.max(baseWidth*baseDepth,footprint/project.constraints.maxCoverage,grossFloorArea/project.constraints.maxFloorAreaRatio);
+  const scale=Math.sqrt(requiredArea/(baseWidth*baseDepth));
+  const width=Math.ceil(baseWidth*scale*100)/100,depth=Math.ceil(baseDepth*scale*100)/100;
+  return {width,depth,note:'合成场地假设：'+width+' m × '+depth+' m；由建筑包络、退界和既定项目覆盖率/容积率上限推导足够面积，未改变建筑尺寸、空间需求或控制阈值。该场地不是测绘、真实地块或规划许可；地点文字也不能替代真实边界。'};
+}
+
 /** A complete editable room/wall/opening draft, with source and approval gates intact. */
 export function createProjectForType(input){
   const profile=resolveBuildingProfile(input),type=getBuildingType(profile.typeId),i=profile.inputs;
@@ -307,7 +325,8 @@ export function createProjectForType(input){
   project.program=programsFor(profile);
   if(project.program.reduce((sum,p)=>sum+p.count,0)>350)throw new RangeError('组合需求超过当前 350 个房间执行上限；请拆成楼栋或分期，需求未被截断。');
   project.spaces=[];project.walls=[];project.openings=[];
-  project.site.width=Math.max(60,i.width+24);project.site.depth=Math.max(44,i.depth+24);
+  const syntheticSite=syntheticTypeSite(project,i);
+  project.site.width=syntheticSite.width;project.site.depth=syntheticSite.depth;
   project.buildings[0].width=i.width;project.buildings[0].depth=i.depth;
   project.brief={use:profile.typeId,intent:buildTypeBrief(profile),location:i.location||'合成矩形场地；待补真实测绘和规划条件。'};
   if(project.brief.intent.length>6000)throw new RangeError('混合任务书超过当前 6000 字符范围，请拆分项目。');
@@ -316,7 +335,7 @@ export function createProjectForType(input){
   project.levels=Array.from({length:i.floorCount},(_,index)=>({id:'L'+String(index+1).padStart(2,'0'),buildingId:project.buildings[0].id,name:(index+1)+'层',elevation:index*i.floorHeight,height:i.floorHeight,slabThickness:.25,locked:false}));
   // Factory limits remain explicitly synthetic project controls. Do not widen them
   // to turn checks green when the user's envelope or floors conflict with them.
-  project.provenance={kind:'typology-concept',reference:profile.sourceCaseId?'案例研究 '+profile.sourceCaseId:'建筑谱系 '+profile.typeId,note:'所有面积、尺寸和容量是示例或用户假设。矩形草案不是参考案例的真实模型；规划阈值沿用软件示例输入，须替换为项目条件。',geometryReviewed:false};
+  project.provenance={kind:'typology-concept',reference:profile.sourceCaseId?'案例研究 '+profile.sourceCaseId:'建筑谱系 '+profile.typeId,note:'所有面积、尺寸和容量是示例或用户假设。矩形草案不是参考案例的真实模型；规划阈值沿用软件示例输入，须替换为项目条件。'+syntheticSite.note,geometryReviewed:false};
   project.issues=[{id:'TYPE-REVIEW',title:'类型专业需求待设计与复核',discipline:'建筑 / 专业协同',status:'open',note:type.capability.limitations.join(' '),objectIds:[]}];
   project=generateBuildingLayout(normalizeBuildingProject(project),{strategy:type.strategy,corridorWidth:2.4});
   project.designProfile=clone(profile);
@@ -360,10 +379,27 @@ export function evaluateTypeRequirements(input,project=null){
     const actual=normalized.designProfile;
     const matches=actual&&JSON.stringify(resolveBuildingProfile(actual))===JSON.stringify(profile);
     add('project.profile','任务书与模型类型绑定','数据',matches?'pass':'fail',matches?'当前模型保存了此类型需求。':'当前模型未绑定此需求，或类型需求已经发生变化。');
+    // An explicitly preserved orthogonal study has several real buildings.
+    // Its type brief describes their combined footprint envelope and maximum
+    // storeys per building, not the first block or the sum of all storeys.
+    // Existing single-envelope projects keep their original semantics.
+    const multiBlock=normalized.provenance.kind==='massing-orthogonal-blocks';
+    const perBuilding=multiBlock?normalized.buildings.map(building=>{
+      const levels=normalized.levels.filter(level=>level.buildingId===building.id);
+      const top=levels.length?Math.max(...levels.map(level=>level.elevation+level.height)):null;
+      const bottom=levels.length?Math.min(0,...levels.map(level=>level.elevation)):null;
+      return {buildingId:building.id,floorCount:levels.length,topElevation:top,height:levels.length?top-bottom:null};
+    }):null;
+    const bounds=multiBlock?{
+      width:Math.max(...normalized.buildings.map(b=>b.x+b.width))-Math.min(...normalized.buildings.map(b=>b.x)),
+      depth:Math.max(...normalized.buildings.map(b=>b.y+b.depth))-Math.min(...normalized.buildings.map(b=>b.y)),
+      floorCount:Math.max(...perBuilding.map(building=>building.floorCount))
+    }:null;
     for(const key of ['floorCount','width','depth','floorHeight']){
-      const actualValue=key==='floorCount'?normalized.levels.length:key==='floorHeight'?null:normalized.buildings[0]?.[key];
+      const actualValue=key==='floorHeight'?null:multiBlock?bounds[key]:key==='floorCount'?normalized.levels.length:normalized.buildings[0]?.[key];
       const matchesGeometry=key==='floorHeight'?normalized.levels.every(l=>Math.abs(l.height-profile.inputs.floorHeight)<1e-8):Math.abs(actualValue-profile.inputs[key])<1e-8;
-      add('envelope.'+key,'概念包络 · '+getBuildingType(profile.typeId).inputs.find(f=>f.key===key).label,'任务书',matchesGeometry?'pass':'fail',matchesGeometry?'当前几何与类型需求一致。':'模型控制参数与类型需求不一致；需明确选择保留哪一方。');
+      const evidence=multiBlock?{semantics:'all-building-bounds-and-maximum-storeys',expected:profile.inputs[key],actual:key==='floorHeight'?[...new Set(normalized.levels.map(level=>level.height))]:actualValue,buildingCount:normalized.buildings.length,maximumTopElevation:Math.max(...perBuilding.filter(building=>building.topElevation!==null).map(building=>building.topElevation)),perBuilding}:null;
+      add('envelope.'+key,'概念包络 · '+getBuildingType(profile.typeId).inputs.find(f=>f.key===key).label,'任务书',matchesGeometry?'pass':'fail',matchesGeometry?(multiBlock?'类型宽深对应所有楼栋的总外包络，层数对应单栋最大层数；逐层层高仍按原任务书核对。':'当前几何与类型需求一致。'):'模型控制参数与类型需求不一致；需明确选择保留哪一方。',evidence);
     }
   }
   if(profile.mixedUses.length>1){

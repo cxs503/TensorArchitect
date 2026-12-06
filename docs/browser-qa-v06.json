@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "version": "0.6.0",
+  "status": "passed-with-scope",
+  "kind": "manual-browser-workflow-validation",
+  "recordedAt": "2026-12-06T04:50:58.143Z",
+  "executionDate": "2026-12-06",
+  "sourceRevision": "431bb08beda70d4fd34334e8a2e1954be43e78fa+dirty",
+  "sourceContentSHA256": "0a83b1bdba6e4b1cb2209d97e50a16ae1a56ec27935f5f944e983bdc4ece23c6",
+  "sourceHashes": {
+    "dist/app.js": "0f1dc3efcfb594f56f0747d43c31d100d02f86b8f4c6e8d7655131dcb7e0cfd3",
+    "dist/atlas-ui.js": "35bfaf1df50f9b439f086b627ec953d565f0f4670d932cd2f37985be27b7187d",
+    "dist/atlas-viewer.js": "54f76dbbce0fa5c0a531b0721196e5fa91e63e19d779fd112f5a2a9a6843d07d",
+    "dist/atlas.css": "7d5e63f29c9575b5dee21e3dba314973db44a2ddeeb8748299214d544df8ab24",
+    "dist/atlas.html": "17cb4b6d9b38470b27a12cf0bb00c42bc247dc03d9e37dcfa34d33100a64ee3f",
+    "dist/building-ui.js": "931a7ed63bb16404da199abc90d97ac64ae02b65fa143af8a28a75cf15ea2fe6",
+    "dist/building-viewer.js": "41b1f7517e973172c994221a66dc3e70f3c1d34d7450c55c012fa63ed682b3d9",
+    "dist/building.css": "0b5ab7cefb1cbfe8ef9bc8c43262744231ef59422ccfe662fb68be0d258cceae",
+    "dist/building.html": "d02287be9f96e63d34d5ab9689d364ad40d458b16aa6ac81d8a0e5abc72cb0d0",
+    "dist/core/architecture-cases.js": "3274eab659073ec7517b9c381ed48a2a02e8bedc50a153e3cb41a171a8b6b639",
+    "dist/core/architecture-massing.js": "f7b2888fc81a1bc4ef7de940a321ece6f2c17ca150121b6099d8187b0f5c9271",
+    "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+    "dist/core/building-facade.js": "4d5b74b4d9e71b016bc2267e76b04c60446dc901702efb07d9236d38bdaa80b0",
+    "dist/core/building-io.js": "cb91a43df96b9fcf297cbaeaaeefe28bf9f04fb738ed2fbe32fc7c5b1b98e5d2",
+    "dist/core/building-launch.js": "202ee1bab57ebc91897e2ebef9cafa384e8cf51b7f4049bd5ce33458f93031da",
+    "dist/core/building-project.js": "fb1c224e66055914b76b690254f5f372631c9a035de5698ede2bcf1ba598d4a8",
+    "dist/core/building-quality.js": "ee94fe2b801eb8cf37f7ec1821ad9015e8960d0958afe4c2a6e00d99987926ba",
+    "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/core/building-stairs.js": "bfcf2efccf96e10832f419ed3850ec90e9d2f9177b4990878aa2822842616a52",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+    "dist/core/building-workflow.js": "dbe88ecd165258f8027605b279541825d5267fddc9ef8b6ea88362b12bf3c383",
+    "dist/core/design-agent.js": "0d3f164fb3f83accfcc6a5efd96b36c092cbb065a71841aee859d3a964c909b1",
+    "dist/core/facade-io.js": "54a671585b08099602177077a133bb7652d002fc942960679f3cb2ac22417943",
+    "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
+    "dist/core/facade-search.js": "7d8970ea8ffbc639d2c7283b81c64aa95ae6671c5aad3819438bd1e5f494c6e3",
+    "dist/core/facade-solver.js": "f3893ed850160387d683f06b03d1ae3c497f63cffcf1e7b7f45003a0bd911320",
+    "dist/core/geometry.js": "29be6d83ebdbccb2d8b3f512c5c6c946a9df25bfd937d514969034e39b90e29b",
+    "dist/core/optimizer.js": "1a97da5830ff20db413239a0c9732268664e7ed60bafc6059558cdac495032b5",
+    "dist/core/physics.js": "9409e8b053a6c990749104fedefbcde02d576ff3e90796a6e35d07dfffb9a603",
+    "dist/core/project.js": "b9b895f8502735254c290743ebc9c912ee25e288c2673148f67f37bd3817d137",
+    "dist/core/session.js": "45efa2483c3aed87493cd3134a83ae626a58892d8ae65fb2beb7fcc9b79e21b2",
+    "dist/design-ui.js": "38c386c80d7f434538a91c94282ee99906a274a2054791f259d93fb1a90da0b6",
+    "dist/design-worker.js": "bb2152faa9c66eb2601e8c26272317837e7d21ef6306c67a52af94b408bf60ac",
+    "dist/design.css": "3d894bcb2baeff1789fd955ec44b60065de49943722a1e329d6af9996d591b61",
+    "dist/facade-viewer.js": "bc14c0b813250a0a1506705a50a7b4eb75414c16093f60f5889f57a41fa6cb35",
+    "dist/facade-worker.js": "ad35986f0493d54b549f57d841e45a73c8df3ccb36dd73779aee21b3087cb6d4",
+    "dist/facade.html": "8b55799823ea59bafaa292f2b1a02b3fd1b60eb610e2cc6efbaa79b8b7526cef",
+    "dist/index.html": "17cb4b6d9b38470b27a12cf0bb00c42bc247dc03d9e37dcfa34d33100a64ee3f",
+    "dist/legacy.html": "c9f3bd3a1238d11f0f89686ae23c311eee312042e30c05e6e017d34064992974",
+    "dist/studio.css": "22f31893ad8cbe6b474aa36e40f97554525a9f14161d7830f56b7caec48fa3bf",
+    "dist/studio.js": "f21149e4715c7a3ed08de6e0b791a8c630d22302dd0cabbb2f0933c264ca6274",
+    "dist/styles.css": "077ce47c35b3fc52d1c684e1620bb7feed5a73b417dbad38f100e1e5fad2f074",
+    "dist/viewer.js": "24eb14f1ef85763fe6709c97ae3188aeaa0f188a63be609410a601868424fe49",
+    "dist/worker.js": "2d2bc9906b49fb75ca3ab2d94aebc70cd0dc26743d5454cb97cede0375082767",
+    "server/building-service.js": "c5d8f178b3cad675de992eaad6f5e29f27e813e9104085eeefd6a9c5897dbb1f",
+    "server/design-prompts.js": "5fdf3c996208debee4307fdacb2ccc55b39c0ffbe5c1ae3d350f2b0fcf72a0a0",
+    "server/design-service.js": "0788853a44d1bdd2731fc410714bdbbad1fc93af2c95f26b9c4c55a014f03ae0",
+    "server/gateway-worker.js": "d57c03c9ffe3501e3030f23738291032326563026075fbbb8c2be32a00b776d4",
+    "server/model-client.js": "21c56e058cfe1ef850dfa10a4bf3414a9a5a83fb9b07d262042c61c23a5a7676",
+    "server/site-worker.js": "c7cff5b3cc509d55e3a70d4303183269b00d8c208212fce62f7f922212d07f33"
+  },
+  "environment": {
+    "transport": "managed-local-preview",
+    "origin": "http://127.0.0.1:4173",
+    "browser": "Chrome",
+    "viewport": {
+      "width": 1348,
+      "height": 923
+    },
+    "modelService": "unconfigured-in-local-preview"
+  },
+  "steps": [
+    {
+      "id": "unsupported-shape",
+      "status": "passed",
+      "observed": "Shell study disables preserve-blocks action and explains its supported scope; explicit rectangular simplification remains separate."
+    },
+    {
+      "id": "courtyard-transfer",
+      "status": "passed",
+      "input": {
+        "strategy": "courtyard",
+        "width": 96,
+        "depth": 72,
+        "height": 12,
+        "levels": 3,
+        "voidRatio": 0.28,
+        "spacing": 9,
+        "rotation": 0
+      },
+      "observed": "Transfer preview shows four buildings, maximum three floors, 73 spaces, and independent-wing/no-interior-connection restrictions before acceptance."
+    },
+    {
+      "id": "durable-handoff",
+      "status": "passed",
+      "observed": "Accepted transfer shows original-project backup/download and undo controls. Working project and task-specific brief changed only after acceptance."
+    },
+    {
+      "id": "courtyard-3d",
+      "status": "passed",
+      "observed": "Rendered three-dimensional model retains the open central courtyard. Four wings have separately identified levels. One project-control failure remains visible."
+    },
+    {
+      "id": "new-reference-project",
+      "status": "passed",
+      "observed": "New default office shows 22 spaces, two floors, zero failed checks, and exact 58/45/30 square metre program rooms. Reserve spaces are explicit."
+    },
+    {
+      "id": "section-display",
+      "status": "passed",
+      "observed": "Three-dimensional cutaway displays the modeled partitions; plan and candidate SVG display real stair treads, UP direction and opening legend."
+    },
+    {
+      "id": "three-candidates",
+      "status": "passed",
+      "observed": "Three distinct local candidates generated. Each shows actual counts and target ranges 58–58, 45–45 and 30–30 square metres, rounded 0% area deviation, explicit reserve/unassigned areas, and eight pending checks."
+    },
+    {
+      "id": "adopt-and-edit",
+      "status": "passed",
+      "observed": "Adopted horizontal layout advances project revision and remains editable with zero failed checks."
+    },
+    {
+      "id": "version-persistence",
+      "status": "passed",
+      "observed": "Saved named v0.6 version, reloaded page, reopened delivery and restored the saved version; UI confirms restore and revision 4."
+    },
+    {
+      "id": "zip-download",
+      "status": "passed",
+      "observed": "Actual browser download event completed. UI confirms coordination draft with zero failed and eight pending checks included."
+    },
+    {
+      "id": "final-source-smoke",
+      "status": "passed",
+      "observed": "After reloading final runtime source, restored the named version and regenerated three adoptable layouts; rendered target/quantity checks and reserve values retained. No page-origin console errors returned."
+    }
+  ],
+  "notExecuted": [
+    "Mobile viewport interaction in this run.",
+    "Live provider calls through this local preview.",
+    "Third-party CAD/BIM application UI import or professional acceptance."
+  ],
+  "engineeringApproved": false,
+  "isRealProject": false,
+  "notes": [
+    "This is an actually operated desktop workflow, not an automated screenshot substitute.",
+    "External extension metadata warnings were excluded from application error assessment.",
+    "Full independent IFC/OBJ/DXF parsing is recorded separately by the release validators.",
+    "Browser steps validate the stated local runtime; production source and actual model calls require their separate records."
+  ]
+}

@@ -1,5 +1,6 @@
 /** Building viewer. Metric geometry comes from the saved project; view state is not model data. */
 import {buildingMesh} from './core/building-io.js';
+import {deriveStairGeometry,subtractRectangles} from './core/building-stairs.js';
 const RAD = Math.PI / 180;
 const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
 const finite = n => Number.isFinite(n) ? n : 0;
@@ -16,8 +17,8 @@ export function buildingViewFaces(project,{levelId,cutaway=false}={}){
   const p=project,selected=p.levels.find(l=>l.id===levelId)||p.levels[0],surfaces=[],mesh=buildingMesh(p),cut=cutaway?selected.elevation+1.2:Infinity;
   const clip=points=>{if(!Number.isFinite(cut))return points;const out=[];for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length],ai=a[2]<=cut+1e-9,bi=b[2]<=cut+1e-9;if(ai)out.push(a);if(ai!==bi){const t=(cut-a[2])/(b[2]-a[2]);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),cut]);}}return out;};
   surfaces.push({points:rectangle(0,0,p.site.width,p.site.depth,-.05),fill:'#e3e9df',kind:'site',id:p.site.id,tone:1});
-  for(const f of mesh.faces){const points=clip(f.indices.map(i=>mesh.vertices[i]));if(points.length<3)continue;let kind,id,fill;if(f.kind==='wall'){kind='walls';id=f.objectId;fill=p.appearance.wall;}else if(f.kind==='door'||f.kind==='window'){kind='openings';id=f.objectId;fill=f.kind==='window'?p.appearance.glazing:p.appearance.accent;}else{kind='levels';id=f.objectId.slice(5);fill=p.appearance.roof;}const horizontal=points.every(v=>Math.abs(v[2]-points[0][2])<1e-8),xPlane=points.every(v=>Math.abs(v[0]-points[0][0])<1e-8);surfaces.push({points,fill,kind,id,meshKind:f.kind,tone:horizontal?1:xPlane?.88:.94,alpha:f.kind==='window'?.75:1});}
-  for(const space of p.spaces){const level=p.levels.find(l=>l.id===space.levelId),b=p.buildings.find(b=>b.id===level.buildingId);if(level.elevation>cut)continue;surfaces.push({points:rectangle(b.x+space.x,b.y+space.y,space.width,space.depth,level.elevation+.012),fill:SPACE_COLOURS[space.kind]||SPACE_COLOURS.other,kind:'spaces',id:space.id,tone:1});}
+  for(const f of mesh.faces){const points=clip(f.indices.map(i=>mesh.vertices[i]));if(points.length<3)continue;let kind,id,fill;if(f.kind==='wall'){kind='walls';id=f.objectId;fill=p.appearance.wall;}else if(f.kind==='door'||f.kind==='window'){kind='openings';id=f.objectId;fill=f.kind==='window'?p.appearance.glazing:p.appearance.accent;}else if(f.kind==='stair-flight'||f.kind==='stair-landing'){kind='spaces';id=f.spaceId;fill='#bc936d';}else{kind='levels';id=f.objectId.slice(5);fill=p.appearance.roof;}const horizontal=points.every(v=>Math.abs(v[2]-points[0][2])<1e-8),xPlane=points.every(v=>Math.abs(v[0]-points[0][0])<1e-8);surfaces.push({points,fill,kind,id,meshKind:f.kind,stairId:f.stairId,tone:horizontal?1:xPlane?.88:.94,alpha:f.kind==='window'?.75:1});}
+  for(const space of p.spaces){const level=p.levels.find(l=>l.id===space.levelId),b=p.buildings.find(b=>b.id===level.buildingId);if(level.elevation>cut)continue;const holes=mesh.stairs.openings.filter(o=>o.upperLevelId===level.id);for(const cell of subtractRectangles(space,holes))surfaces.push({points:rectangle(b.x+cell.x,b.y+cell.y,cell.width,cell.depth,level.elevation+.012),fill:SPACE_COLOURS[space.kind]||SPACE_COLOURS.other,kind:'spaces',id:space.id,tone:1});}
   return surfaces;
 }
 
@@ -105,6 +106,10 @@ export class BuildingViewer {
     } else {
       this.polygon(poly(0,0,width,depth),{fill:'#fff',stroke:'#64776a',width:1.5});
       for(const space of p.spaces.filter(s=>s.levelId===l.id)){const selected=this.selection?.kind==='spaces'&&this.selection.id===space.id,polygon=poly(space.x,space.y,space.width,space.depth);this.polygon(polygon,{fill:SPACE_COLOURS[space.kind]||SPACE_COLOURS.other,stroke:selected?'#087964':'#adbdb1',width:selected?3:1});this.hits.push({kind:'spaces',id:space.id,polygon});if(this.labels&&space.width*scale>48&&space.depth*scale>35){const a=xy(space.x+space.width/2,space.y+space.depth/2);this.text(space.name.length>12?space.name.slice(0,12)+'…':space.name,a.x,a.y-3,{align:'center',weight:550,size:Math.min(12,space.width*scale/5)});if(space.depth*scale>48)this.text(`${label(space.width*space.depth)} m²`,a.x,a.y+14,{align:'center',size:10,colour:'#60746a'});}}
+      for(const stair of deriveStairGeometry(p).stairs.filter(s=>s.fromLevelId===l.id||s.toLevelId===l.id)){
+        for(const flight of stair.flights){for(const step of flight.boxes)this.polygon(poly(step.x,step.y,step.width,step.depth),{fill:'#e6d5ca',stroke:'#936946',width:.7});const a=xy(...flight.start),b=xy(...flight.end);this.line(a,b,{colour:'#704f35',width:1.3});this.text('UP',b.x,b.y-2,{size:9,align:'center'});}
+        for(const landing of stair.landings)this.polygon(poly(landing.x,landing.y,landing.width,landing.depth),{fill:'#d9b58f',stroke:'#936946',width:1});
+      }
       const walls=p.walls.filter(w=>w.levelId===l.id);
       for(const w of walls){const a=xy(w.x1,w.y1),d=xy(w.x2,w.y2),selected=this.selection?.kind==='walls'&&this.selection.id===w.id;this.line(a,d,{colour:selected?'#087964':'#69736a',width:Math.max(1.5,w.thickness*scale)});this.hits.push({kind:'walls',id:w.id,line:[a,d],width:w.thickness*scale/2});}
       for(const o of p.openings){const wall=walls.find(w=>w.id===o.wallId);if(!wall)continue;const len=Math.hypot(wall.x2-wall.x1,wall.y2-wall.y1),ux=(wall.x2-wall.x1)/len,uy=(wall.y2-wall.y1)/len,a=xy(wall.x1+ux*o.offset,wall.y1+uy*o.offset),d=xy(wall.x1+ux*(o.offset+o.width),wall.y1+uy*(o.offset+o.width));this.line(a,d,{colour:'#f6f7f4',width:Math.max(3,wall.thickness*scale+2)});this.line(a,d,{colour:o.kind==='window'?'#6298a3':'#b28a56',width:this.selection?.id===o.id?5:2});this.hits.push({kind:'openings',id:o.id,line:[a,d],width:6});}

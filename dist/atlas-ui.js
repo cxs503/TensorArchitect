@@ -1,6 +1,6 @@
 import {BUILDING_FAMILIES,TYPOLOGY_AXES,getBuildingType,resolveBuildingProfile,createProjectForType,evaluateTypeRequirements,buildTypeBrief,searchBuildingTypes} from './core/building-types.js';
 import {ARCHITECTURE_CASES,getArchitectureCase,searchArchitectureCases} from './core/architecture-cases.js';
-import {createMassingStudy,normalizeMassingStudy,analyzeMassingStudy,serializeMassingStudy,parseMassingStudy,exportMassingOBJ,exportMassingPlanSVG,createBuildingFromStudy} from './core/architecture-massing.js';
+import {createMassingStudy,normalizeMassingStudy,analyzeMassingStudy,serializeMassingStudy,parseMassingStudy,exportMassingOBJ,exportMassingPlanSVG,createBuildingFromStudy,massingTransferCapabilities} from './core/architecture-massing.js';
 import {normalizeBuildingProject} from './core/building-project.js';
 import {AtlasViewer,drawMassingPreview} from './atlas-viewer.js';
 
@@ -281,6 +281,7 @@ function startAtlas(){
   function renderStudy(){
     const study=app.study,analysis=analyzeMassingStudy(study),caseItem=study.caseId?getArchitectureCase(study.caseId):null;
     $('study-title').textContent=study.name;
+    const transfer=massingTransferCapabilities(study);$('study-preserve-launch').disabled=!transfer.preserveBlocks;$('study-transfer-scope').textContent=transfer.reason;
     $('study-source-label').textContent=caseItem?'设计启发：'+caseItem.name+' · 原创研究，不是原建筑 BIM':getBuildingType(study.typeId).name+' · 类型驱动的原创构成研究';
     $('study-name').value=study.name;
     $('study-strategy').innerHTML=Object.entries(MASSING_STRATEGIES).map(([key,label])=>`<option value="${key}"${key===study.strategy?' selected':''}>${escapeHTML(label)}</option>`).join('');
@@ -355,6 +356,7 @@ function startAtlas(){
   $('study-file').addEventListener('change',async event=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;try{clearError();if(file.size>120_000)throw new RangeError('研究文件必须小于 120 KB');const study=parseAtlasStudyFile(await file.text());if(replaceStudy(study)){showPage('study');toast('研究文件已打开，参数和类型任务书已恢复。');}}catch(problem){error(problem);}});
   $('study-export-obj').addEventListener('click',safely(()=>{const study=flushStudyForm();download(exportMassingOBJ(study),filename(study.name)+'.obj','text/plain');toast('已从当前几何生成 OBJ 文件。');}));
   $('study-export-plan').addEventListener('click',safely(()=>{const study=flushStudyForm();download(exportMassingPlanSVG(study),filename(study.name)+'-俯视.svg','image/svg+xml');toast('已从当前几何生成俯视 SVG。');}));
+  $('study-preserve-launch').addEventListener('click',safely(()=>{const study=flushStudyForm(),project=createBuildingFromStudy(study,profileForStudy(study),{mode:'preserve-blocks'});launch(project,{kind:study.caseId?'case-study':'type-template',id:study.caseId||study.typeId,label:study.name+' · 保形分栋草案'});}));
   $('study-launch').addEventListener('click',safely(()=>{const study=flushStudyForm(),profile=profileForStudy(study),project=createBuildingFromStudy(study,profile);launch(project,{kind:study.caseId?'case-study':'type-template',id:study.caseId||study.typeId,label:study.name+' · 矩形包络空间草案'});}));
   window.addEventListener('hashchange',()=>showPage(location.hash.slice(1),{scroll:false}));
   window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{drawHero();if(app.page==='cases'){for(const canvas of document.querySelectorAll('[data-case-preview]'))delete canvas.dataset.drawn;queueCasePreviews();}},150);});
