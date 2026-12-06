@@ -9,18 +9,38 @@ version = json.loads((root / 'package.json').read_text(encoding='utf-8'))['versi
 if not re.fullmatch(r'\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?', version):
     raise ValueError('Invalid package version')
 out = root / f'dist/downloads/TensorArchitect-v{version}-source.zip'
+for destination in [root / 'dist', out.parent, out]:
+    if destination.is_symlink():
+        raise ValueError('Source archive destination must not be a symbolic link')
 out.parent.mkdir(parents=True, exist_ok=True)
+excluded_parts = {'downloads', '__pycache__', '.openai', '.sites-local', 'artifacts', 'node_modules'}
+
+
+def excluded(relative):
+    return (any(part in excluded_parts or part.startswith(('.env', '.dev.vars')) for part in relative.parts)
+            or relative.parts[:2] == ('dist', 'server')
+            or relative.name.startswith('qa-'))
+
+
+def source_files(directory):
+    if directory.is_symlink() or not directory.is_dir():
+        return
+    for entry in directory.iterdir():
+        if entry.is_symlink() or excluded(entry.relative_to(root)):
+            continue
+        if entry.is_dir():
+            yield from source_files(entry)
+        elif entry.is_file():
+            yield entry
+
+
 included = [root / name for name in ['README.md', 'package.json', '.gitignore', 'LICENSE']]
-for folder in ['dist', 'tests', 'docs', 'scripts', 'examples', '.github']:
-    directory = root / folder
-    if directory.exists():
-        included.extend(p for p in directory.rglob('*') if p.is_file())
+for folder in ['dist', 'tests', 'docs', 'scripts', 'examples', '.github', 'server']:
+    included.extend(source_files(root / folder))
 with ZipFile(out, 'w', ZIP_DEFLATED) as archive:
     for p in sorted(set(included)):
         rel = p.relative_to(root)
-        if (not p.is_file() or p == out or 'downloads' in rel.parts
-                or '__pycache__' in rel.parts or '.openai' in rel.parts
-                or '.sites-local' in rel.parts or p.name.startswith('qa-')):
+        if p.is_symlink() or not p.is_file() or p == out or excluded(rel):
             continue
         archive.write(p, 'TensorArchitect/' + rel.as_posix())
 print(str(out))

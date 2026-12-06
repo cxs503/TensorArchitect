@@ -1,6 +1,6 @@
-# TensorArchitect 0.2.0
+# TensorArchitect 0.3.0
 
-**显式多窗建筑立面的遮阳方案工作台。** 编辑每个窗与周边障碍物，在同一个几何场景中计算遮挡、比较方案，并导出能够复算和检查的交付包。
+**让设计 agent 提出有美学意图、可编辑的建筑立面方案。** 描述建筑气质与使用需求，由真实大模型提出三套构图与色材方案，再用确定性程序检查几何、复算物理指标，采用后继续编辑和交付。
 
 [![Verify TensorArchitect](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml/badge.svg)](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml)
 
@@ -8,7 +8,19 @@
 
 随软件发布的案例是显式尺寸**验证样例**，不对应真实工程、实测气象或客户验收。v0.1 的代表窗研究工具及其测试继续保留，入口为 `legacy.html`。
 
-## v0.2 的主要能力
+## v0.3 的设计能力
+
+- 设计任务书、改造和概念两种范围；构图策略、节奏、主次、比例与色材意向一起生成。
+- 真实模型调用、结构化几何操作、逐套实际计算和独立设计评议。
+- 三套可见差异的方案预览、逐项改动说明、采用、撤销和追加反馈迭代。
+- 墙面、遮阳、窗框、玻璃和强调色可手工调整；当前设计与收藏版本保存完整外观。
+- 保护锁定窗、工况与玻璃物理参数；模型不能通过放宽阈值伪造性能改善。
+- 服务端接入 Cloudflare Workers AI，保留 OpenAI Responses 适配；未连接或失败时如实显示。
+- 设计来源、真实模型请求记录和设计意图进入项目与交付包。
+
+详细用法、部署配置及边界见 [设计 agent](docs/DESIGN_AGENT.md)。
+
+## 保留的立面工程能力
 
 - 一面固定朝向的竖直立面，使用具有稳定 ID 的独立矩形窗对象。
 - 每窗位置、尺寸、SHGC、上遮阳、左右侧翼与锁定状态独立编辑。
@@ -41,10 +53,10 @@
 
 ```bash
 npm run build
-python -m http.server 8080 --directory dist
+npm run dev
 ```
 
-然后访问 `http://localhost:8080`。请通过 HTTP 服务打开，避免浏览器直接双击文件时对 ES modules 和 Web Worker 的限制。
+然后访问 `http://localhost:5173`。请通过 HTTP 服务打开，避免浏览器直接双击文件时对 ES modules 和 Web Worker 的限制。
 
 独立执行自动化测试：
 
@@ -62,10 +74,11 @@ npm test
 | --- | --- |
 | `facade-example.tensorarchitect.json` | v0.2 显式多窗验证项目 |
 | `downloads/facade-windows.csv` | 可编辑的窗表模板 |
-| `downloads/TensorArchitect-v0.2.0-delivery.zip` | 默认验证项目的完整交付包 |
-| `downloads/TensorArchitect-v0.2.0/` | 同一交付包展开的单文件资料 |
-| `downloads/TensorArchitect-v0.2.0-benchmark.json` | 当前源代码实际计算的默认场景和候选 |
-| `downloads/TensorArchitect-v0.2.0-source.zip` | 包含示例、测试、文档与许可证的源码 |
+| `downloads/TensorArchitect-v0.3.0-delivery.zip` | 默认验证项目的完整交付包 |
+| `downloads/TensorArchitect-v0.3.0-agent-example.tensorarchitect.json` | 真实大模型生成并评议的三方案验证项目，可从“打开项目”载入 |
+| `downloads/TensorArchitect-v0.3.0/` | 同一交付包展开的单文件资料 |
+| `downloads/TensorArchitect-v0.3.0-benchmark.json` | 当前源代码实际计算的默认场景和候选 |
+| `downloads/TensorArchitect-v0.3.0-source.zip` | 包含示例、测试、文档与许可证的源码 |
 | `build-info.json` | 应用/引擎版本、源版本、源码内容哈希及本次交付信息 |
 | `validation.json` | 本次测试、模块哈希、独立参考和浏览器记录状态 |
 | `example.tensorarchitect.json` | 保留的 v0.1 参数项目，用于旧入口和迁移 |
@@ -80,7 +93,9 @@ npm test
 
 1. **本次执行的软件测试。** `scripts/check.mjs` 执行全部 Node 测试，保存 TAP 输出；v0.1 与 v0.2 套件同时保留。
 2. **独立执行的参考记录。** v0.2 的数值与 Radiance 记录分别位于 `docs/facade-validation.json` 和 `docs/facade-radiance-validation.json`。普通发布将已有记录及其哈希纳入清单，不会冒充重新执行外部求解器；记录不存在时显示 `pending`。发布还会对本次实际生成的交付 ZIP 运行独立 Python CRC/SHA、OBJ 和 SVG 检查，输出 `docs/facade-file-validation.json`；DXF 的 ezdxf 解析检查仅在依赖可用时执行，否则记录 `not-run`。可设置 `TENSORARCHITECT_REQUIRE_EZDXF=1` 将缺少该解析器视为失败。
-3. **人工浏览器观察。** v0.2 使用 `docs/browser-qa-v02.json`，缺失时为 `pending`。`docs/browser-qa.json` 是 v0.1 历史记录，不能替代新版检查。
+3. **真实模型与浏览器观察。** 当前浏览器记录为 `docs/browser-qa-v03.json`，真实模型执行记录为 `docs/design-agent-live-validation.json`。缺失时为 `pending`；旧版浏览器记录保留为历史证据，不能替代新版检查。
+
+v0.3 已实际执行概念设计的生成、三方案复算与逐方案评议，以及浏览器中的改造设计、反馈迭代、采用、保存重开和交付导出。可恢复的真实调用样例位于 [`examples/agent-design-example.tensorarchitect.json`](examples/agent-design-example.tensorarchitect.json)。这是合成场景的软件验证案例；模型的美学文案与取舍仍需设计者判断。
 
 独立重建入口包括旧版 `tests/reference-physics.py`、新版 `tests/reference-facade-radiance.py` 和 `scripts/validate-facade-files.py`。它们需要各自声明的外部依赖，应根据脚本和执行记录复现。真实执行范围、版本、容差与结果见对应记录，不能据脚本存在就认定验证通过。
 
@@ -94,7 +109,7 @@ v0.2 使用一面竖直立面、矩形开口、理想零厚遮阳板及立面局
 
 **天空可见比例是窗外几何指标。** 它不包含房间内部、反射、工作面照度或完整采光系数，不应标成 DF、sDA、室内采光达标率或法规结论。
 
-软件尚未覆盖任意 BIM/IFC 自动转换、完整房间生成、结构/消防审查、全年气象能耗计算或云端大模型服务。方案搜索执行的是明确目录和范围内的计算，报告有限搜索策略及不可行情形。
+软件尚未覆盖任意 BIM/IFC 自动转换、完整房间生成、结构/消防审查、全年气象能耗计算。方案搜索执行的是明确目录和范围内的计算，报告有限搜索策略及不可行情形。
 
 真实项目的几何复核、专业软件接收、预先约定的工程误差和使用价值仍需要合作方提供资料并验收。
 
@@ -108,7 +123,10 @@ v0.2 使用一面竖直立面、矩形开口、理想零厚遮阳板及立面局
 
 | 文件 | 职责 |
 | --- | --- |
-| `dist/studio.js`、`studio.css` | v0.2 场景编辑、状态、版本、计算与导出 |
+| `dist/studio.js`、`studio.css` | 场景编辑、状态、版本、计算与导出 |
+| `dist/design-ui.js`、`design.css`、`design-worker.js` | 任务书、生成、预览、计算、评议与迭代 |
+| `dist/core/design-agent.js` | 严格设计契约、外观、操作验证和构图统计 |
+| `server/` | 模型服务、结构化调用、鉴权和同源代理 |
 | `dist/facade-viewer.js` | 同一场景表面的立面/三维显示与对象选择 |
 | `dist/facade-worker.js` | 计算、搜索、取消和过期响应隔离 |
 | `dist/core/facade-scene.js` | 严格场景格式、坐标、共享表面和基准对齐 |

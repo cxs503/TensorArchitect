@@ -1,18 +1,18 @@
 {
   "format": "tensorarchitect-facade-file-validation",
   "schemaVersion": 1,
-  "checkedAt": "2026-12-05T20:35:26.930219+00:00",
+  "checkedAt": "2026-12-06T00:24:33.936543+00:00",
   "fixture": "explicit-dimension validation example, not a measured building",
-  "artifactName": "TensorArchitect-v0.2.0-delivery.zip",
-  "artifactSHA256": "6c77fa6448f037418d249353606a3bd7ee1a04e91e51c0b3708a65b6d95dc6f1",
-  "runId": "run-72526a21-5024-43c6-9bc5-7196f81bbcc5",
+  "artifactName": "TensorArchitect-v0.3.0-delivery.zip",
+  "artifactSHA256": "1461be0f03173fe85a20c3ecf1ada7f7e19521e4855b82f1805c808a2d3918ed",
+  "runId": "run-60863694-0ad2-4c42-847e-74778478928c",
   "sceneSHA256": "61c3d956bd5b80a5b77f9498d37b142ab4ba81ac2d347bdf7b2563a81460efec",
   "engineVersion": "0.2.0",
   "pythonVersion": "3.12.16",
   "zip": {
     "status": "passed",
     "reader": "Python zipfile",
-    "fileCount": 12,
+    "fileCount": 15,
     "checks": [
       "CRC32",
       "unique safe names",
@@ -75,7 +75,7 @@
     "note": "Parser verification is not professional CAD/BIM acceptance."
   },
   "sourceFilesSHA256": {
-    "dist/core/facade-io.js": "6140fcbbfed1796c974639df305ae88f9c650ae2218bc00da6146800dc545940",
+    "dist/core/facade-io.js": "884c06eebf6887c07cc8fe9d798a5aa38fb5ddb0d8fda815e936307d8f089f9f",
     "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
     "dist/core/facade-solver.js": "f3893ed850160387d683f06b03d1ae3c497f63cffcf1e7b7f45003a0bd911320",
     "scripts/validate-facade-files.py": "9323967dadbb743500a4d0c128b37c9644af454a28730cd2b96f77ea10ee8b20"

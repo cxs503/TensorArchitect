@@ -1,0 +1,1241 @@
+{
+  "format": "tensorarchitect-facade-project",
+  "schemaVersion": 2,
+  "id": "project-6132a771-908d-447a-b2d8-067e48ca8aee",
+  "name": "Agent 立面设计 · 真实调用验证样例",
+  "current": {
+    "format": "tensorarchitect-facade-scene",
+    "schemaVersion": 2,
+    "id": "scene-demo",
+    "name": "办公立面 · 验证样例",
+    "revision": 2,
+    "units": "m",
+    "facade": {
+      "id": "F01",
+      "name": "西立面",
+      "width": 12,
+      "height": 8,
+      "azimuth": 270,
+      "origin": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    "location": {
+      "latitude": 30.2741,
+      "longitude": 120.1551,
+      "timezone": 8
+    },
+    "scenario": {
+      "year": 2026,
+      "month": 7,
+      "day": 21,
+      "startHour": 8,
+      "endHour": 18,
+      "stepMinutes": 30,
+      "dni": 700
+    },
+    "windows": [
+      {
+        "id": "W01",
+        "name": "窗 01",
+        "u": 1.1,
+        "v": 1,
+        "width": 2.2,
+        "height": 2.2,
+        "glassSHGC": 0.45,
+        "overhang": 0.6,
+        "leftFin": 0,
+        "rightFin": 0,
+        "locked": true
+      },
+      {
+        "id": "W02",
+        "name": "窗 02",
+        "u": 4.3,
+        "v": 1,
+        "width": 3,
+        "height": 2.2,
+        "glassSHGC": 0.45,
+        "overhang": 0.6,
+        "leftFin": 0,
+        "rightFin": 0,
+        "locked": false
+      },
+      {
+        "id": "W03",
+        "name": "窗 03",
+        "u": 8.7,
+        "v": 1,
+        "width": 2.2,
+        "height": 2.2,
+        "glassSHGC": 0.45,
+        "overhang": 0.6,
+        "leftFin": 0,
+        "rightFin": 0,
+        "locked": false
+      },
+      {
+        "id": "W04",
+        "name": "窗 04",
+        "u": 1.1,
+        "v": 4.7,
+        "width": 2.2,
+        "height": 2.2,
+        "glassSHGC": 0.45,
+        "overhang": 0.6,
+        "leftFin": 0,
+        "rightFin": 0,
+        "locked": false
+      },
+      {
+        "id": "W05",
+        "name": "窗 05",
+        "u": 4.3,
+        "v": 4.7,
+        "width": 3,
+        "height": 2.2,
+        "glassSHGC": 0.45,
+        "overhang": 0.6,
+        "leftFin": 0,
+        "rightFin": 0,
+        "locked": false
+      },
+      {
+        "id": "W06",
+        "name": "窗 06",
+        "u": 8.7,
+        "v": 4.7,
+        "width": 2.2,
+        "height": 2.2,
+        "glassSHGC": 0.45,
+        "overhang": 0.6,
+        "leftFin": 0,
+        "rightFin": 0,
+        "locked": false
+      }
+    ],
+    "obstacles": [
+      {
+        "id": "CTX01",
+        "name": "外部遮挡体 · 验证用",
+        "u": 9.4,
+        "v": 0,
+        "n": 4,
+        "width": 3.8,
+        "height": 8.5,
+        "depth": 2.5
+      }
+    ],
+    "constraints": {
+      "maxProjection": 2,
+      "minSkyView": 0.35,
+      "catalogue": [
+        0,
+        0.3,
+        0.6,
+        0.9,
+        1.2,
+        1.5,
+        1.8,
+        2
+      ]
+    },
+    "provenance": {
+      "kind": "validation-example",
+      "reference": "显式尺寸验证样例",
+      "note": "不对应真实工程；外部箱体用于验证位置差异",
+      "geometryReviewed": false
+    }
+  },
+  "baseline": {
+    "format": "tensorarchitect-facade-scene",
+    "schemaVersion": 2,
+    "id": "scene-demo",
+    "name": "办公立面 · 验证样例",
+    "revision": 1,
+    "units": "m",
+    "facade": {
+      "id": "F01",
+      "name": "西立面",
+      "width": 12,
+      "height": 8,
+      "azimuth": 270,
+      "origin": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      }
+    },
+    "location": {
+      "latitude": 30.2741,
+      "longitude": 120.1551,
+      "timezone": 8
+    },
+    "scenario": {
+      "year": 2026,
+      "month": 7,
+      "day": 21,
+      "startHour": 8,
+      "endHour": 18,
+      "stepMinutes": 30,
+      "dni": 700
+    },
+    "windows": [
+      {
+        "id": "W01",
+        "name": "窗 01",
+        "u": 1.1,
+        "v": 1,
+        "width": 2.2,
+        "height": 2.2,
+        "glassSHGC": 0.45,
+        "overhang": 0.6,
+        "leftFin": 0,
+        "rightFin": 0,
+        "locked": true
+      },
+      {
+        "id": "W02",
+        "name": "窗 02",
+        "u": 4.9,
+        "v": 1,
+        "width": 2.2,
+        "height": 2.2,
+        "glassSHGC": 0.45,
+        "overhang": 0.6,
+        "leftFin": 0,
+        "rightFin": 0,
+        "locked": false
+      },
+      {
+        "id": "W03",
+        "name": "窗 03",
+        "u": 8.7,
+        "v": 1,
+        "width": 2.2,
+        "height": 2.2,
+        "glassSHGC": 0.45,
+        "overhang": 0.6,
+        "leftFin": 0,
+        "rightFin": 0,
+        "locked": false
+      },
+      {
+        "id": "W04",
+        "name": "窗 04",
+        "u": 1.1,
+        "v": 4.7,
+        "width": 2.2,
+        "height": 2.2,
+        "glassSHGC": 0.45,
+        "overhang": 0.6,
+        "leftFin": 0,
+        "rightFin": 0,
+        "locked": false
+      },
+      {
+        "id": "W05",
+        "name": "窗 05",
+        "u": 4.9,
+        "v": 4.7,
+        "width": 2.2,
+        "height": 2.2,
+        "glassSHGC": 0.45,
+        "overhang": 0.6,
+        "leftFin": 0,
+        "rightFin": 0,
+        "locked": false
+      },
+      {
+        "id": "W06",
+        "name": "窗 06",
+        "u": 8.7,
+        "v": 4.7,
+        "width": 2.2,
+        "height": 2.2,
+        "glassSHGC": 0.45,
+        "overhang": 0.6,
+        "leftFin": 0,
+        "rightFin": 0,
+        "locked": false
+      }
+    ],
+    "obstacles": [
+      {
+        "id": "CTX01",
+        "name": "外部遮挡体 · 验证用",
+        "u": 9.4,
+        "v": 0,
+        "n": 4,
+        "width": 3.8,
+        "height": 8.5,
+        "depth": 2.5
+      }
+    ],
+    "constraints": {
+      "maxProjection": 2,
+      "minSkyView": 0.35,
+      "catalogue": [
+        0,
+        0.3,
+        0.6,
+        0.9,
+        1.2,
+        1.5,
+        1.8,
+        2
+      ]
+    },
+    "provenance": {
+      "kind": "validation-example",
+      "reference": "显式尺寸验证样例",
+      "note": "不对应真实工程；外部箱体用于验证位置差异",
+      "geometryReviewed": false
+    }
+  },
+  "currentDesign": {
+    "appearance": {
+      "wall": "#e8e1d5",
+      "shade": "#76634c",
+      "frame": "#313f42",
+      "glazing": "#9fb8bc",
+      "accent": "#b56e4b",
+      "materialIntent": [
+        "浅色矿物墙面",
+        "深色金属窗框"
+      ],
+      "pattern": "none",
+      "accentWindowIds": []
+    },
+    "brief": "为这面杭州科技办公建筑立面设计三套明确不同的方案：水平舒展、竖向秩序、局部暖色重点。气质安静现代，浅色矿物主体与少量暖色金属。概念模式允许未锁定窗的比例与位置改变，请在三套中实际做出窗洞构图差异；W01必须保持原样。每套说明比例、节奏和主次。不改变立面边界、物理材料、工况或约束。",
+    "scope": "concept",
+    "name": "水平舒展",
+    "intent": "通过水平方向的窗户布局，创造舒适的视觉效果",
+    "composition": {
+      "rhythm": "水平重复",
+      "hierarchy": "主窗为W02和W05",
+      "proportion": "宽度大于高度"
+    },
+    "tradeoffs": [
+      "可能影响到竖向的视觉效果",
+      "增加了窗户的宽度，可能会影响到建筑物的能效"
+    ],
+    "unverified": [
+      "需要专业核对窗户的尺寸和位置是否符合建筑规范"
+    ],
+    "provenance": {
+      "id": "design-a0425535-44ad-47b1-a537-777296870054",
+      "role": "designer",
+      "provider": "cloudflare",
+      "model": "@cf/meta/llama-3.3-70b-json",
+      "startedAt": "2026-12-06T00:22:59.079Z",
+      "completedAt": "2026-12-06T00:23:22.666Z",
+      "latencyMs": 23587,
+      "requestIds": [
+        "chatcmpl-727f9719-092a-41a8-b5d9-f71bb590c293"
+      ],
+      "usage": {
+        "inputTokens": 2617,
+        "outputTokens": 760,
+        "totalTokens": 3377
+      },
+      "attempts": 1,
+      "repairs": 0,
+      "inputHash": "36c593ca5b0e3532a0674ce2aff9fa9b50728d5dcd83fbd8012db0b51c3af4a5",
+      "outputHash": "72b819160bfc57ba2d4d10f6da34968d6f8ee97221a316e7068ac8e2b9892ec9"
+    }
+  },
+  "baselineDesign": {
+    "appearance": {
+      "wall": "#e8e1d5",
+      "shade": "#76634c",
+      "frame": "#313f42",
+      "glazing": "#9fb8bc",
+      "accent": "#b56e4b",
+      "materialIntent": [
+        "浅色矿物墙面",
+        "深色金属窗框"
+      ],
+      "pattern": "none",
+      "accentWindowIds": []
+    },
+    "brief": "",
+    "scope": "retrofit",
+    "name": "",
+    "intent": "",
+    "composition": {
+      "rhythm": "",
+      "hierarchy": "",
+      "proportion": ""
+    },
+    "tradeoffs": [],
+    "unverified": [],
+    "provenance": null
+  },
+  "saved": [
+    {
+      "id": "A01",
+      "name": "水平舒展",
+      "scene": {
+        "format": "tensorarchitect-facade-scene",
+        "schemaVersion": 2,
+        "id": "scene-demo",
+        "name": "办公立面 · 验证样例",
+        "revision": 2,
+        "units": "m",
+        "facade": {
+          "id": "F01",
+          "name": "西立面",
+          "width": 12,
+          "height": 8,
+          "azimuth": 270,
+          "origin": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        "location": {
+          "latitude": 30.2741,
+          "longitude": 120.1551,
+          "timezone": 8
+        },
+        "scenario": {
+          "year": 2026,
+          "month": 7,
+          "day": 21,
+          "startHour": 8,
+          "endHour": 18,
+          "stepMinutes": 30,
+          "dni": 700
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "name": "窗 01",
+            "u": 1.1,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": true
+          },
+          {
+            "id": "W02",
+            "name": "窗 02",
+            "u": 4.3,
+            "v": 1,
+            "width": 3,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W03",
+            "name": "窗 03",
+            "u": 8.7,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W04",
+            "name": "窗 04",
+            "u": 1.1,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W05",
+            "name": "窗 05",
+            "u": 4.3,
+            "v": 4.7,
+            "width": 3,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W06",
+            "name": "窗 06",
+            "u": 8.7,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          }
+        ],
+        "obstacles": [
+          {
+            "id": "CTX01",
+            "name": "外部遮挡体 · 验证用",
+            "u": 9.4,
+            "v": 0,
+            "n": 4,
+            "width": 3.8,
+            "height": 8.5,
+            "depth": 2.5
+          }
+        ],
+        "constraints": {
+          "maxProjection": 2,
+          "minSkyView": 0.35,
+          "catalogue": [
+            0,
+            0.3,
+            0.6,
+            0.9,
+            1.2,
+            1.5,
+            1.8,
+            2
+          ]
+        },
+        "provenance": {
+          "kind": "validation-example",
+          "reference": "显式尺寸验证样例",
+          "note": "不对应真实工程；外部箱体用于验证位置差异",
+          "geometryReviewed": false
+        }
+      },
+      "design": {
+        "appearance": {
+          "wall": "#e8e1d5",
+          "shade": "#76634c",
+          "frame": "#313f42",
+          "glazing": "#9fb8bc",
+          "accent": "#b56e4b",
+          "materialIntent": [
+            "浅色矿物墙面",
+            "深色金属窗框"
+          ],
+          "pattern": "none",
+          "accentWindowIds": []
+        },
+        "brief": "为这面杭州科技办公建筑立面设计三套明确不同的方案：水平舒展、竖向秩序、局部暖色重点。气质安静现代，浅色矿物主体与少量暖色金属。概念模式允许未锁定窗的比例与位置改变，请在三套中实际做出窗洞构图差异；W01必须保持原样。每套说明比例、节奏和主次。不改变立面边界、物理材料、工况或约束。",
+        "scope": "concept",
+        "name": "水平舒展",
+        "intent": "通过水平方向的窗户布局，创造舒适的视觉效果",
+        "composition": {
+          "rhythm": "水平重复",
+          "hierarchy": "主窗为W02和W05",
+          "proportion": "宽度大于高度"
+        },
+        "tradeoffs": [
+          "可能影响到竖向的视觉效果",
+          "增加了窗户的宽度，可能会影响到建筑物的能效"
+        ],
+        "unverified": [
+          "需要专业核对窗户的尺寸和位置是否符合建筑规范"
+        ],
+        "provenance": {
+          "id": "design-a0425535-44ad-47b1-a537-777296870054",
+          "role": "designer",
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-3.3-70b-json",
+          "startedAt": "2026-12-06T00:22:59.079Z",
+          "completedAt": "2026-12-06T00:23:22.666Z",
+          "latencyMs": 23587,
+          "requestIds": [
+            "chatcmpl-727f9719-092a-41a8-b5d9-f71bb590c293"
+          ],
+          "usage": {
+            "inputTokens": 2617,
+            "outputTokens": 760,
+            "totalTokens": 3377
+          },
+          "attempts": 1,
+          "repairs": 0,
+          "inputHash": "36c593ca5b0e3532a0674ce2aff9fa9b50728d5dcd83fbd8012db0b51c3af4a5",
+          "outputHash": "72b819160bfc57ba2d4d10f6da34968d6f8ee97221a316e7068ac8e2b9892ec9"
+        }
+      },
+      "createdAt": "2026-12-06T00:23:31.396Z"
+    },
+    {
+      "id": "A02",
+      "name": "竖向秩序",
+      "scene": {
+        "format": "tensorarchitect-facade-scene",
+        "schemaVersion": 2,
+        "id": "scene-demo",
+        "name": "办公立面 · 验证样例",
+        "revision": 2,
+        "units": "m",
+        "facade": {
+          "id": "F01",
+          "name": "西立面",
+          "width": 12,
+          "height": 8,
+          "azimuth": 270,
+          "origin": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        "location": {
+          "latitude": 30.2741,
+          "longitude": 120.1551,
+          "timezone": 8
+        },
+        "scenario": {
+          "year": 2026,
+          "month": 7,
+          "day": 21,
+          "startHour": 8,
+          "endHour": 18,
+          "stepMinutes": 30,
+          "dni": 700
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "name": "窗 01",
+            "u": 1.1,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": true
+          },
+          {
+            "id": "W02",
+            "name": "窗 02",
+            "u": 4.9,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W03",
+            "name": "窗 03",
+            "u": 8.7,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W04",
+            "name": "窗 04",
+            "u": 1.1,
+            "v": 4.2,
+            "width": 2.2,
+            "height": 3.5,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W05",
+            "name": "窗 05",
+            "u": 4.9,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W06",
+            "name": "窗 06",
+            "u": 8.7,
+            "v": 4.2,
+            "width": 2.2,
+            "height": 3.5,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          }
+        ],
+        "obstacles": [
+          {
+            "id": "CTX01",
+            "name": "外部遮挡体 · 验证用",
+            "u": 9.4,
+            "v": 0,
+            "n": 4,
+            "width": 3.8,
+            "height": 8.5,
+            "depth": 2.5
+          }
+        ],
+        "constraints": {
+          "maxProjection": 2,
+          "minSkyView": 0.35,
+          "catalogue": [
+            0,
+            0.3,
+            0.6,
+            0.9,
+            1.2,
+            1.5,
+            1.8,
+            2
+          ]
+        },
+        "provenance": {
+          "kind": "validation-example",
+          "reference": "显式尺寸验证样例",
+          "note": "不对应真实工程；外部箱体用于验证位置差异",
+          "geometryReviewed": false
+        }
+      },
+      "design": {
+        "appearance": {
+          "wall": "#e8e1d5",
+          "shade": "#76634c",
+          "frame": "#313f42",
+          "glazing": "#9fb8bc",
+          "accent": "#b56e4b",
+          "materialIntent": [
+            "浅色矿物墙面",
+            "深色金属窗框"
+          ],
+          "pattern": "none",
+          "accentWindowIds": []
+        },
+        "brief": "为这面杭州科技办公建筑立面设计三套明确不同的方案：水平舒展、竖向秩序、局部暖色重点。气质安静现代，浅色矿物主体与少量暖色金属。概念模式允许未锁定窗的比例与位置改变，请在三套中实际做出窗洞构图差异；W01必须保持原样。每套说明比例、节奏和主次。不改变立面边界、物理材料、工况或约束。",
+        "scope": "concept",
+        "name": "竖向秩序",
+        "intent": "通过竖向方向的窗户布局，创造秩序的视觉效果",
+        "composition": {
+          "rhythm": "竖向重复",
+          "hierarchy": "主窗为W04和W06",
+          "proportion": "高度大于宽度"
+        },
+        "tradeoffs": [
+          "可能影响到水平的视觉效果",
+          "增加了窗户的高度，可能会影响到建筑物的稳定性"
+        ],
+        "unverified": [
+          "需要专业核对窗户的尺寸和位置是否符合建筑规范"
+        ],
+        "provenance": {
+          "id": "design-a0425535-44ad-47b1-a537-777296870054",
+          "role": "designer",
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-3.3-70b-json",
+          "startedAt": "2026-12-06T00:22:59.079Z",
+          "completedAt": "2026-12-06T00:23:22.666Z",
+          "latencyMs": 23587,
+          "requestIds": [
+            "chatcmpl-727f9719-092a-41a8-b5d9-f71bb590c293"
+          ],
+          "usage": {
+            "inputTokens": 2617,
+            "outputTokens": 760,
+            "totalTokens": 3377
+          },
+          "attempts": 1,
+          "repairs": 0,
+          "inputHash": "36c593ca5b0e3532a0674ce2aff9fa9b50728d5dcd83fbd8012db0b51c3af4a5",
+          "outputHash": "72b819160bfc57ba2d4d10f6da34968d6f8ee97221a316e7068ac8e2b9892ec9"
+        }
+      },
+      "createdAt": "2026-12-06T00:23:31.396Z"
+    },
+    {
+      "id": "A03",
+      "name": "局部暖色重点",
+      "scene": {
+        "format": "tensorarchitect-facade-scene",
+        "schemaVersion": 2,
+        "id": "scene-demo",
+        "name": "办公立面 · 验证样例",
+        "revision": 2,
+        "units": "m",
+        "facade": {
+          "id": "F01",
+          "name": "西立面",
+          "width": 12,
+          "height": 8,
+          "azimuth": 270,
+          "origin": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        "location": {
+          "latitude": 30.2741,
+          "longitude": 120.1551,
+          "timezone": 8
+        },
+        "scenario": {
+          "year": 2026,
+          "month": 7,
+          "day": 21,
+          "startHour": 8,
+          "endHour": 18,
+          "stepMinutes": 30,
+          "dni": 700
+        },
+        "windows": [
+          {
+            "id": "W01",
+            "name": "窗 01",
+            "u": 1.1,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": true
+          },
+          {
+            "id": "W02",
+            "name": "窗 02",
+            "u": 4.9,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W03",
+            "name": "窗 03",
+            "u": 8.7,
+            "v": 1,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 1.2,
+            "leftFin": 0.8,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W04",
+            "name": "窗 04",
+            "u": 1.1,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W05",
+            "name": "窗 05",
+            "u": 4.9,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          },
+          {
+            "id": "W06",
+            "name": "窗 06",
+            "u": 8.7,
+            "v": 4.7,
+            "width": 2.2,
+            "height": 2.2,
+            "glassSHGC": 0.45,
+            "overhang": 0.6,
+            "leftFin": 0,
+            "rightFin": 0,
+            "locked": false
+          }
+        ],
+        "obstacles": [
+          {
+            "id": "CTX01",
+            "name": "外部遮挡体 · 验证用",
+            "u": 9.4,
+            "v": 0,
+            "n": 4,
+            "width": 3.8,
+            "height": 8.5,
+            "depth": 2.5
+          }
+        ],
+        "constraints": {
+          "maxProjection": 2,
+          "minSkyView": 0.35,
+          "catalogue": [
+            0,
+            0.3,
+            0.6,
+            0.9,
+            1.2,
+            1.5,
+            1.8,
+            2
+          ]
+        },
+        "provenance": {
+          "kind": "validation-example",
+          "reference": "显式尺寸验证样例",
+          "note": "不对应真实工程；外部箱体用于验证位置差异",
+          "geometryReviewed": false
+        }
+      },
+      "design": {
+        "appearance": {
+          "wall": "#e8e1d5",
+          "shade": "#76634c",
+          "frame": "#313f42",
+          "glazing": "#9fb8bc",
+          "accent": "#b56e4b",
+          "materialIntent": [
+            "浅色矿物墙面",
+            "深色金属窗框"
+          ],
+          "pattern": "none",
+          "accentWindowIds": [
+            "W03"
+          ]
+        },
+        "brief": "为这面杭州科技办公建筑立面设计三套明确不同的方案：水平舒展、竖向秩序、局部暖色重点。气质安静现代，浅色矿物主体与少量暖色金属。概念模式允许未锁定窗的比例与位置改变，请在三套中实际做出窗洞构图差异；W01必须保持原样。每套说明比例、节奏和主次。不改变立面边界、物理材料、工况或约束。",
+        "scope": "concept",
+        "name": "局部暖色重点",
+        "intent": "通过局部的暖色装饰，创造出醒目的视觉效果",
+        "composition": {
+          "rhythm": "局部装饰",
+          "hierarchy": "主窗为W03",
+          "proportion": "宽度和高度相等"
+        },
+        "tradeoffs": [
+          "可能影响到整体的视觉效果",
+          "增加了窗户的装饰，可能会影响到建筑物的成本"
+        ],
+        "unverified": [
+          "需要专业核对窗户的尺寸和位置是否符合建筑规范"
+        ],
+        "provenance": {
+          "id": "design-a0425535-44ad-47b1-a537-777296870054",
+          "role": "designer",
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-3.3-70b-json",
+          "startedAt": "2026-12-06T00:22:59.079Z",
+          "completedAt": "2026-12-06T00:23:22.666Z",
+          "latencyMs": 23587,
+          "requestIds": [
+            "chatcmpl-727f9719-092a-41a8-b5d9-f71bb590c293"
+          ],
+          "usage": {
+            "inputTokens": 2617,
+            "outputTokens": 760,
+            "totalTokens": 3377
+          },
+          "attempts": 1,
+          "repairs": 0,
+          "inputHash": "36c593ca5b0e3532a0674ce2aff9fa9b50728d5dcd83fbd8012db0b51c3af4a5",
+          "outputHash": "72b819160bfc57ba2d4d10f6da34968d6f8ee97221a316e7068ac8e2b9892ec9"
+        }
+      },
+      "createdAt": "2026-12-06T00:23:31.396Z"
+    }
+  ],
+  "designRuns": [
+    {
+      "brief": "为这面杭州科技办公建筑立面设计三套明确不同的方案：水平舒展、竖向秩序、局部暖色重点。气质安静现代，浅色矿物主体与少量暖色金属。概念模式允许未锁定窗的比例与位置改变，请在三套中实际做出窗洞构图差异；W01必须保持原样。每套说明比例、节奏和主次。不改变立面边界、物理材料、工况或约束。",
+      "scope": "concept",
+      "proposal": {
+        "schemaVersion": 1,
+        "briefSummary": "三套不同方案：水平舒展、竖向秩序、局部暖色重点",
+        "alternatives": [
+          {
+            "id": "A01",
+            "name": "水平舒展",
+            "intent": "通过水平方向的窗户布局，创造舒适的视觉效果",
+            "composition": {
+              "rhythm": "水平重复",
+              "hierarchy": "主窗为W02和W05",
+              "proportion": "宽度大于高度"
+            },
+            "appearance": {
+              "wall": "#e8e1d5",
+              "shade": "#76634c",
+              "frame": "#313f42",
+              "glazing": "#9fb8bc",
+              "accent": "#b56e4b",
+              "materialIntent": [
+                "浅色矿物墙面",
+                "深色金属窗框"
+              ],
+              "pattern": "none",
+              "accentWindowIds": []
+            },
+            "operations": [
+              {
+                "windowId": "W02",
+                "field": "width",
+                "from": 2.2,
+                "to": 3
+              },
+              {
+                "windowId": "W02",
+                "field": "u",
+                "from": 4.9,
+                "to": 4.3
+              },
+              {
+                "windowId": "W05",
+                "field": "width",
+                "from": 2.2,
+                "to": 3
+              },
+              {
+                "windowId": "W05",
+                "field": "u",
+                "from": 4.9,
+                "to": 4.3
+              }
+            ],
+            "tradeoffs": [
+              "可能影响到竖向的视觉效果",
+              "增加了窗户的宽度，可能会影响到建筑物的能效"
+            ],
+            "unverified": [
+              "需要专业核对窗户的尺寸和位置是否符合建筑规范"
+            ]
+          },
+          {
+            "id": "A02",
+            "name": "竖向秩序",
+            "intent": "通过竖向方向的窗户布局，创造秩序的视觉效果",
+            "composition": {
+              "rhythm": "竖向重复",
+              "hierarchy": "主窗为W04和W06",
+              "proportion": "高度大于宽度"
+            },
+            "appearance": {
+              "wall": "#e8e1d5",
+              "shade": "#76634c",
+              "frame": "#313f42",
+              "glazing": "#9fb8bc",
+              "accent": "#b56e4b",
+              "materialIntent": [
+                "浅色矿物墙面",
+                "深色金属窗框"
+              ],
+              "pattern": "none",
+              "accentWindowIds": []
+            },
+            "operations": [
+              {
+                "windowId": "W04",
+                "field": "height",
+                "from": 2.2,
+                "to": 3.5
+              },
+              {
+                "windowId": "W04",
+                "field": "v",
+                "from": 4.7,
+                "to": 4.2
+              },
+              {
+                "windowId": "W06",
+                "field": "height",
+                "from": 2.2,
+                "to": 3.5
+              },
+              {
+                "windowId": "W06",
+                "field": "v",
+                "from": 4.7,
+                "to": 4.2
+              }
+            ],
+            "tradeoffs": [
+              "可能影响到水平的视觉效果",
+              "增加了窗户的高度，可能会影响到建筑物的稳定性"
+            ],
+            "unverified": [
+              "需要专业核对窗户的尺寸和位置是否符合建筑规范"
+            ]
+          },
+          {
+            "id": "A03",
+            "name": "局部暖色重点",
+            "intent": "通过局部的暖色装饰，创造出醒目的视觉效果",
+            "composition": {
+              "rhythm": "局部装饰",
+              "hierarchy": "主窗为W03",
+              "proportion": "宽度和高度相等"
+            },
+            "appearance": {
+              "wall": "#e8e1d5",
+              "shade": "#76634c",
+              "frame": "#313f42",
+              "glazing": "#9fb8bc",
+              "accent": "#b56e4b",
+              "materialIntent": [
+                "浅色矿物墙面",
+                "深色金属窗框"
+              ],
+              "pattern": "none",
+              "accentWindowIds": [
+                "W03"
+              ]
+            },
+            "operations": [
+              {
+                "windowId": "W03",
+                "field": "overhang",
+                "from": 0.6,
+                "to": 1.2
+              },
+              {
+                "windowId": "W03",
+                "field": "leftFin",
+                "from": 0,
+                "to": 0.8
+              }
+            ],
+            "tradeoffs": [
+              "可能影响到整体的视觉效果",
+              "增加了窗户的装饰，可能会影响到建筑物的成本"
+            ],
+            "unverified": [
+              "需要专业核对窗户的尺寸和位置是否符合建筑规范"
+            ]
+          }
+        ]
+      },
+      "critique": {
+        "summary": ":A01、A02 和 A03 三个方案各有特点，A01 的水平舒展方案具有舒适的视觉效果，但可能影响竖向的视觉效果；A02 的竖向秩序方案具有秩序的视觉效果，但可能影响水平的视觉效果；A03 的局部暖色重点方案具有醒目的视觉效果，但可能影响整体的视觉效果。",
+        "recommendedId": "A01",
+        "reviews": [
+          {
+            "alternativeId": "A01",
+            "strengths": [
+              "水平重复的窗户布局创造舒适的视觉效果"
+            ],
+            "concerns": [
+              "可能影响竖向的视觉效果"
+            ],
+            "nextStep": "需要进一步调整窗户的尺寸和位置以平衡水平和竖向的视觉效果"
+          },
+          {
+            "alternativeId": "A02",
+            "strengths": [
+              "竖向重复的窗户布局创造秩序的视觉效果"
+            ],
+            "concerns": [
+              "可能影响水平的视觉效果"
+            ],
+            "nextStep": "需要进一步调整窗户的高度和宽度以平衡水平和竖向的视觉效果"
+          },
+          {
+            "alternativeId": "A03",
+            "strengths": [
+              "局部暖色装饰创造醒目的视觉效果"
+            ],
+            "concerns": [
+              "可能影响整体的视觉效果"
+            ],
+            "nextStep": "需要进一步调整暖色装饰的位置和大小以平衡整体的视觉效果"
+          }
+        ]
+      },
+      "runs": [
+        {
+          "id": "design-a0425535-44ad-47b1-a537-777296870054",
+          "role": "designer",
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-3.3-70b-json",
+          "startedAt": "2026-12-06T00:22:59.079Z",
+          "completedAt": "2026-12-06T00:23:22.666Z",
+          "latencyMs": 23587,
+          "requestIds": [
+            "chatcmpl-727f9719-092a-41a8-b5d9-f71bb590c293"
+          ],
+          "usage": {
+            "inputTokens": 2617,
+            "outputTokens": 760,
+            "totalTokens": 3377
+          },
+          "attempts": 1,
+          "repairs": 0,
+          "inputHash": "36c593ca5b0e3532a0674ce2aff9fa9b50728d5dcd83fbd8012db0b51c3af4a5",
+          "outputHash": "72b819160bfc57ba2d4d10f6da34968d6f8ee97221a316e7068ac8e2b9892ec9"
+        },
+        {
+          "id": "design-e28388ce-7edb-4755-aec5-0aca0c456a39",
+          "role": "critic",
+          "provider": "cloudflare",
+          "model": "@cf/meta/llama-3.3-70b-json",
+          "startedAt": "2026-12-06T00:23:22.759Z",
+          "completedAt": "2026-12-06T00:23:31.367Z",
+          "latencyMs": 8608,
+          "requestIds": [
+            "chatcmpl-72fa85e8-3081-4b93-a948-b2d64fec159a"
+          ],
+          "usage": {
+            "inputTokens": 3031,
+            "outputTokens": 290,
+            "totalTokens": 3321
+          },
+          "attempts": 1,
+          "repairs": 0,
+          "inputHash": "78881845a18fc34bba9d1cbf48ccc643f1db93a78dc286ffb57b701a6d7dea2a",
+          "outputHash": "7d0f8b37b2bde4826755bfdccce621a7ee9b930abbb127546b5a716275d39362"
+        }
+      ]
+    }
+  ],
+  "updatedAt": "2026-12-06T00:23:31.394Z"
+}

@@ -1,12 +1,14 @@
 {
   "name": "tensorarchitect",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "An explicit multi-window facade workbench with shared scene geometry, obstruction analysis and reproducible delivery packets.",
+  "description": "An aesthetics-aware facade design agent with editable alternatives, deterministic geometry and physics validation, and reproducible design delivery.",
   "scripts": {
     "build": "node scripts/release.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "dev": "node scripts/devserver.mjs",
+    "build:worker": "node scripts/build-worker.mjs"
   }
 }
