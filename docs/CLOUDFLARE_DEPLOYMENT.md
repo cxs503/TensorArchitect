@@ -36,6 +36,34 @@ npm run verify:cloudflare
 
 ## 绑定与身份门禁
 
+### v0.11 Agent 工具与持久任务
+
+首页与 `/api/agent/*` 使用通用 Agent 任务协议，现有 `/api/missions/*` 保留专用建筑流程。两者使用相同的可信身份代理，后台仍为 `tensorarchitect-missions`；新增接口不会获得浏览器提供的 owner 权限。
+
+`npm run build` 同时生成 `build/mission/index.js` 和 `build/mission/manifest.json`。对现有后台应用 `server/agent-migrations.sql`，对前端 `DB` 重新应用可重复执行的 `server/public-visitor-migrations.sql`，使 Agent 幂等预算记录可用。在后台保留现有 AI、D1、Workflow、Mission Durable Object 及 Secret，增加：
+
+```json
+{
+  "bindings": [
+    {"name":"AGENT_MODULE_LOADER","type":"worker_loader"},
+    {"name":"AGENT_COORDINATOR","type":"durable_object_namespace","class_name":"AgentTaskCoordinator"}
+  ],
+  "migrations": {
+    "old_tag":"mission-v1",
+    "new_tag":"agent-v1",
+    "new_sqlite_classes":["AgentTaskCoordinator"]
+  }
+}
+```
+
+这段只列新增项，上传时须合并既有绑定。`old_tag` 必须匹配实际后台版本；已完成 `agent-v1` 的后续代码更新不再次应用创建迁移。全新部署使用构建清单中的 `freshMigrations`。Secret 使用严格 `inherit` 绑定保留，不能读取后写入仓库。后台 `AGENT_PLATFORM_VERSION`、`DESIGN_SOURCE_REVISION` 和 `AGENT_KERNEL_SHA256` 可记录实际版本和编译文件摘要。
+
+已有每分钟定时协调入口同时恢复 Mission 与 Agent 队列；任务实际分步执行由 `AgentTaskCoordinator` 的持久 alarm 驱动。前端无需增加新密钥，继续使用公开或私有配置各自的任务凭据。部署后先检查 `/api/agent/status` 的模型、任务存储和模块执行器状态，再实际验证首次开发、不同输入复用以及历史成果下载。源码测试中的固定模型响应不能替代该线上验收。
+
+完整工具合同与应用边界见 [AGENT_TOOL_PLATFORM.md](AGENT_TOOL_PLATFORM.md)，隔离执行配置见 [AGENT_MODULE_RUNTIME.md](AGENT_MODULE_RUNTIME.md)。公开生成的 JavaScript 在独立 Dynamic Worker 中运行；Blender 输出目前为同源 Python 场景脚本，未配置在线渲染服务时不会声明已渲染。
+
+### 前端既有绑定
+
 | 绑定 | 类型 | 值或用途 |
 |---|---|---|
 | `ASSETS` | 静态资源绑定 | 本次发布完整静态集合 |

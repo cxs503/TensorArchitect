@@ -1,15 +1,17 @@
 {
   "name": "tensorarchitect",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
-  "description": "An architectural project workbench spanning briefs, sites, multi-storey spaces, real wall openings, model-guided planning, coordination checks and independently verified IFC delivery.",
+  "description": "Reusable agent tools, on-demand module development, verified spatial geometry and versioned design delivery, with dedicated building and BIM workflows.",
   "scripts": {
     "build": "node scripts/release.mjs",
     "test": "node --test tests/*.test.mjs",
     "check": "node scripts/check.mjs",
     "dev": "node scripts/devserver.mjs",
     "build:worker": "node scripts/build-worker.mjs",
+    "build:agent-worker": "node scripts/build-mission-worker.mjs",
+    "agent:tools": "node scripts/agent-tools.mjs",
     "build:cloudflare": "node scripts/build-cloudflare.mjs",
     "verify:worker": "node scripts/validate-project-worker.mjs",
     "verify:cloudflare": "node scripts/validate-cloudflare-worker.mjs",
@@ -21,6 +23,7 @@
     "drizzle-orm": "0.45.2",
     "esbuild": "0.28.2",
     "fake-indexeddb": "6.2.9",
-    "web-ifc": "0.0.81"
+    "web-ifc": "0.0.81",
+    "workerd": "1.20261203.1"
   }
 }

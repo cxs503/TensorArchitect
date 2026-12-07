@@ -1,0 +1,286 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {openCdeD1} from './helpers/cde-storage.mjs';
+import {createAgentStore} from '../server/agent-store.js';
+import {runAgentTaskStep, AGENT_SCENE_VALIDATION_VERSION} from '../server/agent-runner.js';
+import {handleAgentRequest} from '../server/agent-service.js';
+import {hashAgentValue} from '../server/agent-contract.js';
+import {executeAgentModule, AGENT_MODULE_RUNTIME_VERSION} from '../server/agent-module-runtime.js';
+import {createLocalAgentModuleExecutor} from '../scripts/agent-module-local-worker.mjs';
+
+const owner='site:'+'a'.repeat(64), other='site:'+'b'.repeat(64);
+const token='agent-fixture-secret-at-least-32-characters';
+const inputSchema={type:'object',additionalProperties:false,required:['width','depth','treeCount','pathWidth'],properties:{width:{type:'number',minimum:40,maximum:200},depth:{type:'number',minimum:40,maximum:200},treeCount:{type:'integer',minimum:1,maximum:12},pathWidth:{type:'number',minimum:2,maximum:8}}};
+const baseInput={width:80,depth:60,treeCount:4,pathWidth:3};
+const criteria=[{id:'trees',type:'object-count',kind:'tree',min:3},{id:'accessible-width',type:'path-width',kind:'walkway',min:3},{id:'boundary',type:'within-site'}];
+const source=`export default function(input) {
+  const {width:w,depth:d,treeCount:n,pathWidth}=input;
+  const objects=[
+    {id:'lawn',name:'Lawn',kind:'green',geometry:{type:'polygon',points:[[4,4],[w*.48,4],[w*.48,d-4],[4,d-4]],z:0,height:.05},material:{color:'#5b9955'}},
+    {id:'walkway',name:'Accessible walkway',kind:'walkway',geometry:{type:'path',points:[[w*.6,4],[w*.6,d-4]],width:pathWidth,z:.1,height:.08,closed:false},material:{color:'#d9cba2'}}
+  ];
+  for(let i=0;i<n;i++)objects.push({id:'tree-'+i,name:'Tree '+(i+1),kind:'tree',geometry:{type:'sphere',x:w*.8,y:n===1?d/2:5+i*(d-10)/(n-1),z:3,radius:1.5},material:{color:'#33774a'}});
+  return {format:'tensorarchitect-agent-scene',version:1,name:'Parameterized park fixture',units:'m',site:{boundary:[[0,0],[w,0],[w,d],[0,d]]},objects,assumptions:['Reviewed local geometry fixture; not a surveyed site.']};
+}`;
+function planFor({input=baseInput,moduleId='',dependencyIds=[],checks=criteria}={}) {
+  return {title:'Neighborhood park fixture',intent:'Create an accessible neighborhood park with at least three trees',summary:'Parameterize the site, lawn, path and trees and check their actual geometry.',assumptions:['Dimensions are concept assumptions, not a survey.'],criteriaJSON:JSON.stringify(checks),manualChecks:['Review design quality and local engineering requirements.'],capabilities:['scene.geometry','scene.analyze'],gaps:moduleId?[]:['A reusable parameterized park generator'],moduleStrategy:moduleId?'reuse':'develop',moduleId,inputJSON:JSON.stringify(input),moduleName:'Parameterized park generator',moduleDescription:'Creates reusable site, lawn, paths and trees from bounded dimensions.',inputSchemaJSON:JSON.stringify(inputSchema),dependencyIds};
+}
+function codeFor(moduleSource=source) {
+  return {source:moduleSource,usage:'width/depth set the site dimensions; treeCount and pathWidth set actual output.',limitations:['Reviewed test fixture only; no engineering approval.'],testCases:[{name:'different-site',inputJSON:JSON.stringify({width:100,depth:70,treeCount:5,pathWidth:3})}]};
+}
+const deferred=()=>{let resolve;const promise=new Promise(done=>{resolve=done;});return {promise,resolve};};
+
+function fixture(t) {
+  const db=openCdeD1(':memory:',{migrate:false});db.sqlite.exec(fs.readFileSync(new URL('../server/agent-migrations.sql',import.meta.url),'utf8'));t.after(()=>db.close());
+  const env={MISSION_DB:db,MISSION_SERVICE_TOKEN:token};
+  const f={db,env,store:createAgentStore(env),input:structuredClone(baseInput),source,calls:[],executions:[],dispatches:[],localExecutor:createLocalAgentModuleExecutor({allowTrustedFixtures:true})};
+  // The model is intentionally a deterministic test fixture, explicitly labelled
+  // in persisted evidence. Source execution and scene analysis are never mocked.
+  f.callModel=async(_env,args)=>{
+    const kind=args.schemaName==='agent_task_plan'?'plan':'develop',context=JSON.parse(args.messages.at(-1).content),call={kind,context};f.calls.push(call);
+    await f.beforeModel?.(call);
+    const raw=kind==='plan'?(f.plan?await f.plan(context):planFor({input:f.input,moduleId:context.modules[0]?.id||''})):(f.code?await f.code(context):codeFor(f.source));
+    return {content:JSON.stringify(raw),provider:'test-fixture',model:'reviewed-local-fixture-v1',requestId:`fixture-${f.calls.length}`,usage:{prompt_tokens:1,completion_tokens:1,total_tokens:2}};
+  };
+  f.execute=async(module,options)=>{
+    const entry={source:module.source,input:structuredClone(options.input)};f.executions.push(entry);
+    await f.beforeExecute?.(entry);
+    const result=await executeAgentModule(module,{...options,localExecutor:f.localExecutor});entry.execution=result.execution;return result;
+  };
+  f.step=task=>runAgentTaskStep({id:task.id,ownerScope:task.ownerScope},env,{store:f.store,callModel:f.callModel,executeModule:f.execute});
+  f.create=async(scope=owner,extra={})=>(await f.store.create(scope,{brief:'Design an accessible neighborhood park with at least three trees',idempotencyKey:crypto.randomUUID(),...extra})).task;
+  f.api=(path,body,scope=owner)=>handleAgentRequest(new Request(`https://agent.example/api/agent${path}`,{method:body===undefined?'GET':'POST',headers:{Authorization:`Bearer ${token}`,'X-Mission-Owner-Scope':scope,...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})}),env,{}, {store:f.store,dispatch:async ref=>{f.dispatches.push(ref);return {scheduled:true};}});
+  return f;
+}
+async function drain(f,initial) {
+  let task=await f.store.get(initial.ownerScope,initial.id);
+  for(let step=0;step<16&&['queued','running'].includes(task.status);step++)task=await f.step(task);
+  assert.ok(!['queued','running'].includes(task.status),`task failed to settle: ${JSON.stringify({stage:task.stage,execution:task.execution,error:task.error})}`);
+  return task;
+}
+async function oneAttempt(f,task) {task.budget.maxModuleAttempts=1;return f.store.save(task);}
+const countCalls=(f,kind)=>f.calls.filter(call=>call.kind===kind).length;
+
+test('first task develops, really executes, independently checks and retains a reusable module; next task only plans reuse',async t=>{
+  const f=fixture(t),first=await drain(f,await f.create());
+  assert.equal(first.status,'needs-review');assert.equal(first.error,null);assert.equal(first.analysis.engineeringApproved,false);
+  assert.equal(first.analysis.counts.fail,0);assert.ok(first.analysis.counts.unknown>0);
+  assert.equal(countCalls(f,'plan'),1);assert.equal(countCalls(f,'develop'),1);assert.equal(first.budget.modelCalls,2);
+  assert.equal(first.module.reused,false);assert.equal(first.module.validation.status,'contract-verified');assert.equal(first.module.validation.runtimeVersion,AGENT_MODULE_RUNTIME_VERSION);assert.equal(first.module.validation.kernelVersion,AGENT_SCENE_VALIDATION_VERSION);
+  assert.ok(first.module.validation.cases.length>=2);assert.ok(first.module.validation.cases.every(c=>c.executed&&c.runtime==='workerd-local'&&c.codeHash===first.module.codeHash));
+  assert.equal(first.execution.lastRun.runtime,'workerd-local');assert.equal(first.execution.lastRun.executed,true);assert.equal(first.module.codeHash,await hashAgentValue(source));
+  assert.ok(f.executions.length>=3);assert.ok(first.modelRuns.every(run=>run.provider==='test-fixture'));
+  assert.equal(first.scene.objects.filter(object=>object.kind==='tree').length,baseInput.treeCount);
+  for(const format of ['json','svg','obj','module','report','blender'])assert.ok(first.artifacts.some(a=>a.format===format));
+  const firstHash=first.sceneHash,executions=f.executions.length;
+  f.input={width:120,depth:90,treeCount:6,pathWidth:4};
+  const second=await drain(f,await f.create(owner,{brief:'A larger neighborhood park with six trees'}));
+  assert.equal(second.error,null);assert.equal(second.module.id,first.module.id);assert.equal(second.module.reused,true);assert.equal(second.module.reuseCount,1);
+  assert.equal(countCalls(f,'develop'),1,'reuse must not cause source generation');assert.equal(countCalls(f,'plan'),2);assert.equal(second.budget.modelCalls,1);
+  assert.equal(f.executions.length,executions+1,'the new input must still run and be checked');assert.notEqual(second.sceneHash,firstHash);
+  assert.equal(second.scene.objects.filter(object=>object.kind==='tree').length,6);assert.equal(second.analysis.counts.fail,0);
+  assert.deepEqual((await f.store.getVersion(owner,first.id,1)).scene,first.scene);
+  const terminalRevision=second.revision,terminalCalls=f.calls.length;await f.step(second);
+  assert.equal((await f.store.get(owner,second.id)).revision,terminalRevision);assert.equal(f.calls.length,terminalCalls);assert.equal((await f.store.getModule(owner,first.module.id)).reuseCount,1);
+});
+
+test('reuse repeats this task requirements and preserves a failed current result without promoting it',async t=>{
+  const f=fixture(t),first=await drain(f,await f.create());
+  f.plan=()=>planFor({moduleId:first.module.id,checks:[{id:'new-count',type:'object-count',kind:'tree',min:99}]});
+  let next=await f.create(owner,{brief:'The new task requires 99 trees'});next.budget.maxModuleAttempts=0;next=await f.store.save(next);
+  const failed=await drain(f,next);
+  assert.equal(failed.status,'needs-review');assert.equal(failed.error.code,'scene_checks_failed');assert.equal(failed.analysis.checks.find(c=>c.id==='new-count').status,'fail');
+  assert.ok(failed.scene.objects.length>0);assert.equal(failed.artifacts.length,0);assert.equal(failed.execution.lastRun.executed,true);
+  assert.equal((await f.store.getModule(owner,first.module.id)).reuseCount,0,'failed new input must not be counted as successful reuse');
+  assert.equal((await f.store.listModules(owner)).length,1);assert.equal(countCalls(f,'develop'),1);
+  assert.equal((await f.store.getVersion(owner,failed.id,1)).error.code,'scene_checks_failed');
+});
+
+test('an actual rejected scene is retained for review but never registered as a verified tool',async t=>{
+  const f=fixture(t);f.input={...baseInput,treeCount:1};
+  const failed=await drain(f,await oneAttempt(f,await f.create()));
+  assert.equal(failed.status,'needs-review');assert.equal(failed.error.code,'scene_checks_failed');assert.ok(failed.scene);assert.equal(failed.analysis.counts.fail,1);
+  assert.equal(failed.module,null);assert.deepEqual(await f.store.listModules(owner),[]);assert.equal(failed.artifacts.length,0);
+  assert.equal(failed.execution.lastRun.runtime,'workerd-local');assert.ok(failed.execution.draftModule.source);
+  const saved=await f.store.getVersion(owner,failed.id,1);assert.equal(saved.sceneHash,failed.sceneHash);assert.equal(saved.budget.modelCalls,2);
+});
+
+test('actual check failure requests new source, preserving the repair history without repeating planning',async t=>{
+  const f=fixture(t);let attempts=0;
+  f.code=()=>codeFor(++attempts===1?source.replace('treeCount:n','treeCount:ignored').replace('const objects=[','const n=1;\n  const objects=['):source);
+  const result=await drain(f,await f.create());
+  assert.equal(result.error,null);assert.equal(result.analysis.counts.fail,0);assert.equal(result.module.codeHash,await hashAgentValue(source));
+  assert.equal(countCalls(f,'plan'),1);assert.equal(countCalls(f,'develop'),2);assert.equal(result.budget.modelCalls,3);assert.equal(result.budget.moduleAttempts,2);
+  const repair=result.events.find(event=>event.type==='module.repair_requested');assert.ok(repair);
+  const failure=JSON.parse(repair.data.reason).find(check=>check.code==='object-count');assert.ok(failure);assert.deepEqual(failure.objectIds,['tree-0']);
+  assert.equal(f.calls.filter(call=>call.kind==='develop')[1].context.actualFailure,repair.data.reason);
+  assert.equal((await f.store.listModules(owner)).length,1);
+});
+
+test('a constant scene cannot pass reusable parameter-response coverage merely by declaring a schema',async t=>{
+  const f=fixture(t);f.source=source.replace('const {width:w,depth:d,treeCount:n,pathWidth}=input;','const w=80,d=60,n=4,pathWidth=3;');
+  const result=await drain(f,await oneAttempt(f,await f.create()));
+  assert.equal(result.status,'needs-review');assert.equal(result.error.code,'module_ignores_input');assert.equal(result.analysis.counts.fail,0);
+  assert.ok(result.scene);assert.equal(result.module,null);assert.deepEqual(await f.store.listModules(owner),[]);
+  assert.ok(f.executions.length>=3,'the rejection comes from real alternative-input execution');
+});
+
+test('unavailable execution and forged model approval cannot become successful module evidence',async t=>{
+  const missing=fixture(t);missing.localExecutor=undefined;
+  const unavailable=await drain(missing,await oneAttempt(missing,await missing.create()));
+  assert.equal(unavailable.status,'failed');assert.equal(unavailable.error.code,'module_runtime_unconfigured');assert.equal(unavailable.scene,null);assert.equal(unavailable.module,null);assert.deepEqual(await missing.store.listModules(owner),[]);
+  const unavailableReport=await missing.api(`/tasks/${unavailable.id}/artifacts/report?iteration=1`);assert.equal(unavailableReport.status,200);assert.equal((await unavailableReport.json()).engineeringApproved,false);
+  const forged=fixture(t);forged.source=source.replace("return {format:'tensorarchitect-agent-scene'","return {engineeringApproved:true,format:'tensorarchitect-agent-scene'");
+  const rejected=await drain(forged,await oneAttempt(forged,await forged.create()));
+  assert.equal(rejected.status,'failed');assert.equal(rejected.scene,null);assert.equal(rejected.module,null);assert.ok(rejected.error);
+  assert.deepEqual(await forged.store.listModules(owner),[]);assert.equal(forged.executions[0].execution.executed,true,'source ran; independent scene normalization rejected its claimed approval');
+});
+
+test('a public result larger than its durable snapshot budget ends with an explicit retained capacity error',async t=>{
+  const f=fixture(t),scope='public:'+'c'.repeat(64);
+  f.plan=()=>planFor({checks:[{id:'objects',type:'object-count',min:1}]});
+  f.source=`export default function(input){const {width:w,depth:d}=input;return {format:'tensorarchitect-agent-scene',version:1,name:'Valid bounded but storage-heavy fixture',units:'m',site:{boundary:[[0,0],[w,0],[w,d],[0,d]]},assumptions:['Reviewed local test fixture'],objects:Array.from({length:500},(_,i)=>({id:'object-'+i,name:'Object '+i,kind:'planting',description:'fixture '.repeat(100),geometry:{type:'box',x:(i%25+.1)*w/25,y:(Math.floor(i/25)+.1)*d/20,z:0,width:w/50,depth:d/40,height:.1},material:{color:'#337755'}}))};}`;
+  const initial=await oneAttempt(f,await f.create(scope)),result=await drain(f,initial);
+  assert.equal(result.status,'failed');assert.equal(result.error.code,'task_capacity');assert.equal(result.stage,'finished');
+  assert.equal(result.budget.modelCalls,2);assert.equal(result.artifacts.length,0);assert.equal(result.scene,null);assert.equal(result.analysis,null);
+  assert.equal((await f.store.getModule(scope,result.module.id)).source,f.source,'the exact verified source survives in the tool registry');
+  assert.equal(result.execution.lastRun.executed,true);assert.equal(result.execution.rejectedOutput.objectCount,500);assert.equal(result.execution.rejectedOutput.outputHash,result.execution.lastRun.outputHash);
+  const retained=await f.store.getVersion(scope,result.id,1);assert.equal(retained.error.code,'task_capacity');
+  const executions=f.executions.length;await f.step(result);assert.equal(f.executions.length,executions,'known capacity failure must not replay execution or become outcome-unknown');
+});
+
+test('oversized planning or code responses retain completed provider evidence without repeated charging',async t=>{
+  for(const kind of ['plan','develop']){
+    const f=fixture(t),scope='public:'+(kind==='plan'?'d':'e').repeat(64);
+    if(kind==='plan')f.plan=()=>({...planFor(),summary:'中'.repeat(118000)});
+    else f.code=()=>({...codeFor(),usage:'中'.repeat(118000)});
+    const result=await drain(f,await f.create(scope));
+    assert.equal(result.status,'failed');assert.equal(result.error.code,'task_capacity');assert.equal(result.budget.modelCalls,kind==='plan'?1:2);assert.equal(f.executions.length,0);
+    assert.ok(result.modelRuns.every(run=>run.status==='completed'));assert.equal(result.execution.rejectedOutput.modelResponse.kind,kind);assert.equal(result.execution.rejectedOutput.modelResponse.responseHash,result.modelRuns.at(-1).responseHash);
+    if(kind==='develop')assert.equal(result.execution.draftModule.source,source);
+    const calls=f.calls.length;await f.step(result);assert.equal(f.calls.length,calls);assert.equal((await f.store.getVersion(scope,result.id,1)).error.code,'task_capacity');
+  }
+});
+
+test('a parameterized fixture can compose a privately retrieved verified dependency and retain both hashes',async t=>{
+  const f=fixture(t),base=await drain(f,await f.create());
+  f.plan=()=>planFor({dependencyIds:[base.module.id],input:{...baseInput,width:90}});
+  f.source=`import buildBase from './deps/${base.module.id}.js'; export default function(input){const scene=buildBase(input);scene.name='Composed park fixture';return scene;}`;
+  const composite=await drain(f,await f.create(owner,{brief:'Compose a new reusable park tool from the verified generator'}));
+  assert.equal(composite.error,null);assert.equal(composite.module.reused,false);assert.notEqual(composite.module.id,base.module.id);
+  assert.equal(composite.module.dependencies.length,1);assert.equal(composite.module.dependencies[0].id,base.module.id);assert.equal(composite.module.dependencies[0].codeHash,base.module.codeHash);
+  assert.notEqual(composite.module.validation.dependencyHash,base.module.validation.dependencyHash);assert.ok(composite.module.validation.cases.every(c=>c.dependencyHash===composite.module.validation.dependencyHash&&c.runtime==='workerd-local'));
+  assert.equal((await f.store.listModules(owner)).length,2);assert.equal(f.calls.filter(c=>c.kind==='develop').at(-1).context.dependencies[0].specifier,`deps/${base.module.id}.js`);
+});
+
+test('another owner cannot select a module or attach it as a dependency, even if its ID is known',async t=>{
+  const f=fixture(t),base=await drain(f,await f.create()),executions=f.executions.length,codegens=countCalls(f,'develop');
+  f.plan=()=>planFor({moduleId:base.module.id});
+  const reuse=await drain(f,await f.create(other));assert.equal(reuse.status,'failed');assert.equal(reuse.error.code,'module_not_found');
+  assert.deepEqual(f.calls.at(-1).context.modules,[]);assert.equal(f.executions.length,executions);
+  f.plan=()=>planFor({dependencyIds:[base.module.id]});
+  const dependency=await drain(f,await f.create(other));assert.equal(dependency.status,'failed');assert.equal(dependency.error.code,'module_not_found');assert.equal(countCalls(f,'develop'),codegens);
+  assert.equal((await f.api(`/modules/${base.module.id}`,undefined,other)).status,404);
+});
+
+test('active model re-entry neither charges again nor marks the in-flight request failed',async t=>{
+  const f=fixture(t),entered=deferred(),release=deferred();let active=true;
+  f.beforeModel=async call=>{if(active&&call.kind==='plan'){active=false;entered.resolve();await release.promise;}};
+  const task=await f.create(),pending=f.step(task);await entered.promise;
+  try{
+    const reentry=await f.step(task);assert.equal(reentry.status,'running');assert.equal(reentry.budget.modelCalls,1);assert.equal(countCalls(f,'plan'),1);assert.equal(reentry.error,null);
+  }finally{release.resolve();await pending.catch(()=>{});}
+  const result=await pending;assert.equal(result.execution.step,'develop');assert.equal(result.modelRuns[0].status,'completed');assert.equal(result.budget.modelCalls,1);
+});
+
+test('persisted model response survives a stage transition conflict without a second model call or budget charge',async t=>{
+  const f=fixture(t),originalSave=f.store.save.bind(f.store);let interrupted='capability.development';
+  f.store.save=async(task,event)=>{if(event?.type===interrupted){interrupted=null;throw Object.assign(new Error('Injected transition conflict after response persistence'),{code:'revision_conflict'});}return originalSave(task,event);};
+  let task=await f.create();await assert.rejects(f.step(task),{code:'revision_conflict'});
+  task=await f.step(task);assert.equal(task.execution.step,'develop');assert.equal(countCalls(f,'plan'),1);assert.equal(task.budget.modelCalls,1);
+  interrupted='module.source_ready';await assert.rejects(f.step(task),{code:'revision_conflict'});
+  task=await f.step(task);assert.equal(task.execution.step,'execute');assert.equal(countCalls(f,'develop'),1);assert.equal(task.budget.modelCalls,2);assert.equal(task.budget.moduleAttempts,1);
+});
+
+test('an expired model reservation is retained as unknown and is never silently reissued',async t=>{
+  const f=fixture(t);let task=await f.create();
+  task.budget.modelCalls=1;task.modelRuns=[{id:'fixture-interrupted-run',iteration:1,kind:'plan',status:'running',startedAt:'2000-01-01T00:00:00.000Z'}];task.status='running';task=await f.store.save(task);
+  const failed=await f.step(task);assert.equal(failed.status,'failed');assert.equal(failed.error.code,'model_outcome_unknown');assert.equal(failed.budget.modelCalls,1);assert.equal(f.calls.length,0);
+  assert.equal((await f.store.getVersion(owner,task.id,1)).modelRuns.length,1);
+});
+
+test('overlapping reuse execution is reserved once and cannot increment reuse twice',async t=>{
+  const f=fixture(t),base=await drain(f,await f.create());let task=await f.create(owner,{brief:'Reuse once under duplicate execution requests'});task=await f.step(task);assert.equal(task.execution.step,'execute');
+  const entered=deferred(),release=deferred();let hold=true;const executions=f.executions.length;
+  f.beforeExecute=async()=>{if(hold){hold=false;entered.resolve();await release.promise;}};
+  const pending=f.step(task);await entered.promise;
+  try{
+    const reentry=await f.step(task);assert.equal(reentry.status,'running');assert.equal(f.executions.length,executions+1);assert.equal(reentry.error,null);
+  }finally{release.resolve();await pending.catch(()=>{});}
+  const result=await pending;assert.equal(result.execution.step,'deliver');assert.equal((await f.store.getModule(owner,base.module.id)).reuseCount,1);
+  const delivered=await drain(f,result);assert.equal(delivered.module.reused,true);assert.equal(f.executions.length,executions+1);assert.equal(countCalls(f,'develop'),1);
+});
+
+test('direct module runs bind idempotency to input and requirements while avoiding all model calls',async t=>{
+  const f=fixture(t),base=await drain(f,await f.create()),calls=f.calls.length;
+  const body={title:'Direct reuse fixture',input:{...baseInput,width:96},requirements:{intent:'Reuse for a new site',assumptions:[],criteria,manualChecks:['Review engineering suitability.']},idempotencyKey:'direct-run-1'};
+  const response=await f.api(`/modules/${base.module.id}/run`,body);assert.equal(response.status,202);const created=(await response.json()).task;
+  const retry=await f.api(`/modules/${base.module.id}/run`,body);assert.equal(retry.status,200);assert.equal((await retry.json()).task.id,created.id);
+  const changedInput=await f.api(`/modules/${base.module.id}/run`,{...body,input:{...body.input,width:110}});assert.equal(changedInput.status,409);assert.equal((await changedInput.json()).error.code,'idempotency_conflict');
+  const changedRequirements=await f.api(`/modules/${base.module.id}/run`,{...body,requirements:{...body.requirements,criteria:[...criteria,{id:'more-trees',type:'object-count',kind:'tree',min:9}]}});assert.equal(changedRequirements.status,409);
+  assert.equal((await f.api(`/modules/${base.module.id}/run`,body,other)).status,404);
+  const result=await drain(f,{id:created.id,ownerScope:owner});assert.equal(result.error,null);assert.equal(result.budget.modelCalls,0);assert.equal(f.calls.length,calls);assert.equal(result.module.reused,true);assert.equal(result.analysis.counts.fail,0);
+});
+
+test('an external agent can submit source, execute real verification and register without any platform model call',async t=>{
+  const f=fixture(t),body={name:'External agent park tool',description:'Reviewed fixture submitted through the Agent tool API',source,inputSchema,input:baseInput,testCases:[{name:'larger-site',input:{...baseInput,width:100}}],requirements:{intent:'Validate the submitted park tool',assumptions:[],criteria,manualChecks:[]},dependencyIds:[],idempotencyKey:'external-agent-tool'};
+  const response=await f.api('/modules',body);assert.equal(response.status,202);const pending=(await response.json()).task;
+  assert.equal(pending.development.status,'unverified');assert.equal(pending.development.source,source);assert.equal(pending.budget.maxModelCalls,0);
+  const replay=await f.api('/modules',body);assert.equal(replay.status,200);assert.equal((await replay.json()).task.id,pending.id);
+  const changed=await f.api('/modules',{...body,source:source+'\n// different source'});assert.equal(changed.status,409);
+  const result=await drain(f,{id:pending.id,ownerScope:owner});assert.equal(result.error,null);assert.equal(result.module.createdBy.kind,'agent-supplied');assert.equal(result.module.validation.status,'contract-verified');assert.equal(result.budget.modelCalls,0);assert.equal(f.calls.length,0);assert.ok(result.module.validation.cases.every(c=>c.runtime==='workerd-local'&&c.executed));
+  const foreign=await f.api('/modules',{...body,dependencyIds:[result.module.id],idempotencyKey:'foreign-dependency'},other);assert.equal(foreign.status,404);
+});
+
+test('failed external source stays unverified and never starts platform code generation',async t=>{
+  const f=fixture(t),broken='export default function(){throw new Error("reviewed fixture execution failure");}';
+  const response=await f.api('/modules',{name:'Failing supplied module',description:'Reviewed source failure fixture',source:broken,inputSchema,input:baseInput,testCases:[{name:'different-input',input:{...baseInput,width:100}}],dependencyIds:[],idempotencyKey:'external-source-failure'});assert.equal(response.status,202);const pending=(await response.json()).task;
+  const result=await drain(f,{id:pending.id,ownerScope:owner});assert.equal(result.status,'failed');assert.equal(result.error.code,'module_execution_failed');assert.equal(result.budget.modelCalls,0);assert.equal(f.calls.length,0);assert.equal(result.module,null);assert.equal(result.execution.draftModule.source,broken);assert.deepEqual(await f.store.listModules(owner),[]);
+  const report=await f.api(`/tasks/${result.id}/artifacts/report?iteration=1`);assert.equal(report.status,200);const payload=await report.json();assert.equal(payload.unverifiedModule.source,broken);assert.equal(payload.unverifiedModule.status,'unverified');assert.equal(payload.executionFailure.executed,false);assert.equal(payload.engineeringApproved,false);
+});
+
+test('feedback creates a new version, reuses the module, preserves previous artifacts and is idempotent',async t=>{
+  const f=fixture(t),first=await drain(f,await f.create()),firstHash=first.sceneHash,firstRevision=first.revision,calls=f.calls.length;
+  f.input={width:110,depth:80,treeCount:7,pathWidth:4};
+  const feedback={feedback:'Widen the park and provide seven trees and a four-metre path.',expectedRevision:firstRevision,idempotencyKey:'feedback-v2'};
+  const response=await f.api(`/tasks/${first.id}/continue`,feedback);assert.equal(response.status,202);const pending=(await response.json()).task;
+  assert.equal(pending.iteration,2);assert.equal(pending.status,'queued');assert.equal(pending.brief,first.brief);assert.equal(pending.iterations[0].sceneHash,firstHash);
+  assert.equal(pending.scene,null);assert.equal(pending.analysis,null);assert.equal(pending.sceneHash,null,'a previous scene must not be presented as the new iteration result');
+  const retry=await f.api(`/tasks/${first.id}/continue`,feedback);assert.equal(retry.status,200);assert.equal((await retry.json()).task.iteration,2);
+  const changed=await f.api(`/tasks/${first.id}/continue`,{...feedback,feedback:'Different feedback'});assert.equal(changed.status,409);
+  const result=await drain(f,{id:first.id,ownerScope:owner});assert.equal(result.iteration,2);assert.equal(result.module.id,first.module.id);assert.equal(result.module.reused,true);assert.notEqual(result.sceneHash,firstHash);assert.equal(f.calls.length,calls+1);assert.equal(countCalls(f,'develop'),1);assert.equal(result.budget.modelCalls,first.budget.modelCalls+1);
+  const previous=await f.store.getVersion(owner,first.id,1);assert.equal(previous.sceneHash,firstHash);assert.equal(previous.revision,firstRevision);assert.equal(previous.scene.objects.filter(o=>o.kind==='tree').length,4);
+  assert.equal((await f.store.getVersion(owner,first.id,2)).scene.objects.filter(o=>o.kind==='tree').length,7);
+  const oldArtifact=await f.api(`/tasks/${first.id}/artifacts/json?iteration=1`);assert.equal(oldArtifact.status,200);const old=await oldArtifact.json();assert.equal(old.report.sceneHash,firstHash);assert.equal(old.report.engineeringApproved,false);
+  const currentArtifact=await f.api(`/tasks/${first.id}/artifacts/report?iteration=2`);assert.equal(currentArtifact.status,200);assert.equal((await currentArtifact.json()).sceneHash,result.sceneHash);
+  assert.equal((await f.api(`/tasks/${first.id}/artifacts/json?iteration=1`,undefined,other)).status,404);
+  assert.equal((await f.api(`/tasks/${first.id}/artifacts/json?iteration=1&revision=${firstRevision+1}`)).status,409);
+});
+
+test('terminal result and version remain retrievable if the follow-up archive call is interrupted',async t=>{
+  const f=fixture(t),archive=f.store.archive.bind(f.store);let inject=true;
+  f.store.archive=async task=>{if(inject){inject=false;throw new Error('Injected interruption after terminal task save');}return archive(task);};
+  const result=await drain(f,await f.create());assert.equal(result.error,null);assert.equal(result.stage,'finished');
+  const version=await f.store.getVersion(owner,result.id,1);assert.equal(version.sceneHash,result.sceneHash);assert.equal(version.revision,result.revision);
+  const artifact=await f.api(`/tasks/${result.id}/artifacts/json?iteration=1`);assert.equal(artifact.status,200);assert.equal((await artifact.json()).report.sceneHash,result.sceneHash);
+  assert.equal(countCalls(f,'develop'),1);
+});
+
+test('model errors and exhausted budgets retain their real history without repeated charging',async t=>{
+  const failed=fixture(t);failed.beforeModel=()=>{throw Object.assign(new Error('Injected fixture provider failure'),{code:'fixture_provider_failure'});};
+  const task=await drain(failed,await failed.create());assert.equal(task.status,'failed');assert.equal(task.error.code,'fixture_provider_failure');assert.equal(task.budget.modelCalls,1);assert.equal(task.modelRuns[0].status,'failed');assert.equal(task.module,null);
+  await failed.step(task);assert.equal(failed.calls.length,1);assert.equal((await failed.store.getVersion(owner,task.id,1)).budget.modelCalls,1);
+  const exhausted=fixture(t);let capped=await exhausted.create();capped.budget.maxModelCalls=0;capped=await exhausted.store.save(capped);
+  capped=await exhausted.step(capped);assert.equal(capped.status,'failed');assert.equal(capped.error.code,'budget_exhausted');assert.equal(capped.budget.modelCalls,0);assert.equal(exhausted.calls.length,0);
+});

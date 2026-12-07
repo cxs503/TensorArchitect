@@ -1,0 +1,19 @@
+{
+  "format": "tensorarchitect-agent-blender-readback",
+  "executed": true,
+  "blenderVersion": "4.3.2",
+  "sourceSceneSHA256": "4252fd53e23e80871183841de6b466e53d706b448913bc9ccaf59a1fe0619aaa",
+  "meshObjectCount": 34,
+  "vertices": 2550,
+  "triangles": 4964,
+  "maxCoordinateErrorM": 1.7744140592412805e-06,
+  "topologyIdentical": true,
+  "materialMappingIdentical": true,
+  "artifactHashesIdentical": true,
+  "imageSize": [
+    640,
+    480
+  ],
+  "engineeringApproved": false,
+  "scope": "Reopened the actual saved .blend and compared every mesh coordinate, face and material against exported mesh.json. Independent geometry execution fixture, not a new AI task generation."
+}

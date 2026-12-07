@@ -15,3 +15,12 @@ CREATE TABLE IF NOT EXISTS public_visitor_budget_reservations (
 );
 CREATE INDEX IF NOT EXISTS public_visitor_budget_reservations_day
   ON public_visitor_budget_reservations(day);
+
+-- Stable admissions apply only to durable Agent operations with idempotency keys.
+-- IDs and payload hashes are HMAC digests; keys, prompts and identities are absent.
+CREATE TABLE IF NOT EXISTS public_agent_request_admissions (
+  id TEXT PRIMARY KEY CHECK (length(id) = 64),
+  body_hash TEXT NOT NULL CHECK (length(body_hash) = 64),
+  reservation_id TEXT NOT NULL UNIQUE REFERENCES public_visitor_budget_reservations(id),
+  created_at TEXT NOT NULL
+);
