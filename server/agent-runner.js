@@ -2,7 +2,7 @@
 import {callStructuredModel,parseModelJSON} from './model-client.js';
 import {AgentError,agentObject,agentText,hashAgentValue,parseAgentJSON,normalizeAgentRequirements,validateAgentInputSchema,validateAgentModuleInput} from './agent-contract.js';
 import {createAgentStore} from './agent-store.js';
-import {executeAgentModule,AGENT_MODULE_RUNTIME_VERSION,AGENT_MODULE_LIMITS} from './agent-module-runtime.js';
+import {executeAgentModule,AGENT_MODULE_RUNTIME_VERSION,AGENT_MODULE_LIMITS,agentModuleRuntimeConfiguration} from './agent-module-runtime.js';
 import {isPublicMissionScope,PUBLIC_AGENT_STORAGE_LIMITS} from './public-visitor-budget.js';
 import {normalizeAgentScene,analyzeAgentScene} from '../dist/core/agent-scene.js';
 import {listAgentTools} from '../dist/core/agent-tool-catalog.js';
@@ -129,9 +129,10 @@ async function requestRepair(task,store,error) {
   delete task.execution.operation;delete task.execution.modelResponse;
   const reason=String(error.message||error).slice(0,8000);task.execution.lastError=reason;
   if(error.execution)task.execution.lastExecutionFailure=error.execution;
-  if(task.budget.moduleAttempts<task.budget.maxModuleAttempts&&task.budget.modelCalls<task.budget.maxModelCalls){task.plan.moduleStrategy='develop';task.plan.moduleId='';task.execution.step='develop';task.stage='developing';task.status='running';return await store.save(task,{type:'module.repair_requested',message:'实际执行或检查发现问题，Agent 将修正模块后重跑。',data:{reason}});}
+  const runtimeMissing=error.code==='module_runtime_unconfigured';
+  if(!runtimeMissing&&task.budget.moduleAttempts<task.budget.maxModuleAttempts&&task.budget.modelCalls<task.budget.maxModelCalls){task.plan.moduleStrategy='develop';task.plan.moduleId='';task.execution.step='develop';task.stage='developing';task.status='running';return await store.save(task,{type:'module.repair_requested',message:'实际执行或检查发现问题，Agent 将修正模块后重跑。',data:{reason}});}
   task.status=task.scene?'needs-review':'failed';task.stage='finished';task.error={code:error.code||'validation_failed',message:reason};task.execution.step='done';
-  task=await store.save(task,{type:'task.stopped',message:'本轮已达到修正额度，实际成果与未解决问题均已保留。',data:{reason}});await store.archive(task);return task;
+  task=await store.save(task,{type:'task.stopped',message:runtimeMissing?'模块隔离执行尚未连接，本轮已停止；源码与已有成果保留。':'本轮已达到修正额度，实际成果与未解决问题均已保留。',data:{reason}});await store.archive(task);return task;
 }
 export async function runAgentTaskStep(ref,env,options={}) {
   const store=options.store||createAgentStore(env),execute=options.executeModule||executeAgentModule;
@@ -144,6 +145,10 @@ export async function runAgentTaskStep(ref,env,options={}) {
       if(Number.isFinite(age)&&age<90000)return task;
       throw new AgentError(activeModel?'model_outcome_unknown':'module_outcome_unknown','上次执行已中断且没有持久结果；已保留执行记录，不会自动重复计费或采用未知成果。',409);
     }
+    // All current goal plans need a module. Stop before any paid model call;
+    // already computed deliveries and explicit host/test executors remain usable.
+    const customExecutor=typeof execute==='function'&&execute!==executeAgentModule||typeof options.localExecutor==='function';
+    if(['plan','develop','execute'].includes(task.execution.step)&&!customExecutor&&!agentModuleRuntimeConfiguration(env).configured)throw new AgentError('module_runtime_unconfigured','模块隔离执行尚未连接，本轮没有继续调用模型或运行模块。已有源码与成果已保留。',503);
     if(task.execution.step==='plan') {
       task.status='running';task.stage='planning';
       const library=(await store.listModules(task.ownerScope)).filter(reusable).slice(0,30);

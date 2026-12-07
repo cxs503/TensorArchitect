@@ -1,7 +1,7 @@
 /** Agent-facing API: discover tools, create goals, reuse modules, retrieve versioned results. */
 import {authorizedMissionScope} from './mission-service.js';
 import {modelConfiguration} from './model-client.js';
-import {agentModuleRuntimeConfiguration,prepareAgentModuleExecution} from './agent-module-runtime.js';
+import {agentModuleRuntimeConfiguration,prepareAgentModuleExecution,executeAgentModule} from './agent-module-runtime.js';
 import {AgentError,AGENT_MAX_BODY,agentKeys,agentText,normalizeAgentRequirements,validateAgentInputSchema,validateAgentModuleInput,taskPublicView,modulePublicView,hashAgentValue} from './agent-contract.js';
 import {createAgentStore,requireAgentTaskId} from './agent-store.js';
 import {AGENT_SCENE_VALIDATION_VERSION} from './agent-runner.js';
@@ -22,6 +22,14 @@ export function agentServiceStatus(env) {
   const model=modelConfiguration(env),runtime=agentModuleRuntimeConfiguration(env),storage=!!env.MISSION_DB?.prepare,durable=!!env.AGENT_COORDINATOR?.getByName;
   const reasons=[...(!model.configured?['任务规划模型尚未连接。']:[]),...(!runtime.configured?['模块隔离执行尚未连接。']:[]),...(!storage?['任务与工具库尚未连接。']:[]),...(!durable?['持久任务执行尚未连接。']:[])];
   return {apiVersion:1,configured:!reasons.length,release:{version:env.AGENT_PLATFORM_VERSION||null,sourceRevision:env.DESIGN_SOURCE_REVISION||null,kernelSHA256:env.AGENT_KERNEL_SHA256||null},model:{configured:model.configured,provider:model.provider,name:model.model},runtime,storage:{configured:storage,backend:'d1'},capabilities:{goalTasks:true,toolDiscovery:true,onDemandModuleDevelopment:runtime.configured,externalModuleSubmission:runtime.configured&&storage&&durable,moduleReuse:true,sceneGeometry:true,versionedArtifacts:true,blenderScript:true,blenderRendering:false,engineeringApproved:false},reasons};
+}
+function requireModuleRuntime(env,options) {
+  // A dispatcher alone only promises to queue work. Custom hosts must also
+  // explicitly provide the executor that their injected dispatcher will use.
+  const custom=typeof options.dispatch==='function'&&(
+    typeof options.executeModule==='function'&&options.executeModule!==executeAgentModule||
+    typeof options.localExecutor==='function');
+  if(!agentModuleRuntimeConfiguration(env).configured&&!custom)throw new AgentError('module_runtime_unconfigured','模块隔离执行尚未连接，本次未启动新的执行任务。已有任务和成果仍可查看。',503);
 }
 async function dispatch(task,env,options) {
   const ref={id:task.id,ownerScope:task.ownerScope};
@@ -64,6 +72,7 @@ export async function handleAgentRequest(request,env={},ctx={},options={}) {
     store=options.store||createAgentStore(env);
     if(path==='/api/agent/modules'&&method==='GET')return json({modules:(await store.listModules(owner)).map(m=>modulePublicView(m)),tools:listAgentTools()});
     if(path==='/api/agent/modules'&&method==='POST'){
+      requireModuleRuntime(env,options);
       const input=await bodyJSON(request);agentKeys(input,['name','description','source','inputSchema','input','testCases','requirements','dependencyIds','idempotencyKey'],'Agent 模块提交');
       const name=agentText(input.name,'模块名称',120),description=agentText(input.description,'模块说明',2000),source=agentText(input.source,'模块源码',70000);
       validateAgentInputSchema(input.inputSchema);if(input.inputSchema.type!=='object')throw new AgentError('invalid_schema','模块参数接口必须是对象。');validateAgentModuleInput(input.input,input.inputSchema);
@@ -86,6 +95,7 @@ export async function handleAgentRequest(request,env={},ctx={},options={}) {
       if(method!=='POST'||moduleMatch[2]!=='run')throw new AgentError('method_not_allowed','此工具接口不支持该请求方法。',405);
       if(module.validation?.runtimeVersion!==AGENT_MODULE_RUNTIME_VERSION||module.validation?.kernelVersion!==AGENT_SCENE_VALIDATION_VERSION)throw new AgentError('module_revalidation_required','模块需要在当前执行版本重新验证。',422);
       const input=await bodyJSON(request);agentKeys(input,['input','title','requirements','idempotencyKey'],'模块复用');validateAgentModuleInput(input.input,module.inputSchema);
+      requireModuleRuntime(env,options);
       const requirements=normalizeAgentRequirements(input.requirements||{intent:input.title||`复用 ${module.name}`,assumptions:[],criteria:[],manualChecks:['核对本次成果是否满足实际任务。']});
       const initialState={requirements,requirementsHash:await hashAgentValue(requirements),plan:{summary:'由调用方指定参数直接复用已经验证的模块。',capabilities:module.capabilities||[],gaps:[],moduleStrategy:'reuse',moduleId:module.id,input:input.input,inputSchema:module.inputSchema,moduleName:module.name,moduleDescription:module.description,dependencyIds:[]},module:{...module,reused:true}};
       const creation=await store.create(owner,{brief:requirements.intent,title:input.title||module.name,idempotencyKey:input.idempotencyKey,requestIdentity:{type:'module-run',moduleId:module.id,assetHash:module.assetHash,input:input.input,requirements}},{initialState});const task=creation.task;
@@ -93,6 +103,7 @@ export async function handleAgentRequest(request,env={},ctx={},options={}) {
     }
     if(path==='/api/agent/tasks'&&method==='GET')return json({tasks:await store.list(owner)});
     if(path==='/api/agent/tasks'&&method==='POST'){
+      requireModuleRuntime(env,options);
       const input=await bodyJSON(request);agentKeys(input,['brief','title','idempotencyKey'],'任务');
       const created=await store.create(owner,input);
       try{await dispatch(created.task,env,options);}catch(error){if(error.code==='agent_execution_unconfigured')throw error;/* Persisted queued task is retried by reconciliation. */}
@@ -116,6 +127,7 @@ export async function handleAgentRequest(request,env={},ctx={},options={}) {
     if(['queued','running'].includes(task.status))throw new AgentError('task_running','请等待本轮执行结束后再继续。',409);
     if(task.iteration>=task.budget.maxRounds)throw new AgentError('round_limit','本任务已达到迭代额度，可下载成果或建立新的复用任务。',409);
     if(task.budget.modelCalls>=task.budget.maxModelCalls)throw new AgentError('budget_exhausted','本任务的模型调用额度已用完。现有工具与成果仍可复用。',409);
+    requireModuleRuntime(env,options);
     await store.archive(task);
     task.iterations.push({iteration:task.iteration,revision:task.revision,title:task.title,sceneHash:task.sceneHash||null,moduleId:task.module?.id||null,status:task.status,counts:task.analysis?.counts||null,feedback:task.execution.feedback||null});
     task.iteration++;task.status='queued';task.stage='planning';task.error=null;task.artifacts=[];task.budget.moduleAttempts=0;

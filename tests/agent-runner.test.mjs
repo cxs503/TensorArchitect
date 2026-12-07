@@ -50,7 +50,7 @@ function fixture(t) {
   };
   f.step=task=>runAgentTaskStep({id:task.id,ownerScope:task.ownerScope},env,{store:f.store,callModel:f.callModel,executeModule:f.execute});
   f.create=async(scope=owner,extra={})=>(await f.store.create(scope,{brief:'Design an accessible neighborhood park with at least three trees',idempotencyKey:crypto.randomUUID(),...extra})).task;
-  f.api=(path,body,scope=owner)=>handleAgentRequest(new Request(`https://agent.example/api/agent${path}`,{method:body===undefined?'GET':'POST',headers:{Authorization:`Bearer ${token}`,'X-Mission-Owner-Scope':scope,...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})}),env,{}, {store:f.store,dispatch:async ref=>{f.dispatches.push(ref);return {scheduled:true};}});
+  f.api=(path,body,scope=owner,options={})=>handleAgentRequest(new Request(`https://agent.example/api/agent${path}`,{method:body===undefined?'GET':'POST',headers:{Authorization:`Bearer ${token}`,'X-Mission-Owner-Scope':scope,...(body===undefined?{}:{'Content-Type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})}),env,{}, {store:f.store,executeModule:f.execute,dispatch:async ref=>{f.dispatches.push(ref);return {scheduled:true};},...options});
   return f;
 }
 async function drain(f,initial) {
@@ -283,4 +283,132 @@ test('model errors and exhausted budgets retain their real history without repea
   await failed.step(task);assert.equal(failed.calls.length,1);assert.equal((await failed.store.getVersion(owner,task.id,1)).budget.modelCalls,1);
   const exhausted=fixture(t);let capped=await exhausted.create();capped.budget.maxModelCalls=0;capped=await exhausted.store.save(capped);
   capped=await exhausted.step(capped);assert.equal(capped.status,'failed');assert.equal(capped.error.code,'budget_exhausted');assert.equal(capped.budget.modelCalls,0);assert.equal(exhausted.calls.length,0);
+});
+
+const withoutRuntime={executeModule:undefined,localExecutor:undefined,dispatch:undefined};
+const tableCounts=f=>Object.fromEntries(['agent_tasks','agent_task_versions','agent_modules'].map(table=>[table,f.db.sqlite.prepare('SELECT COUNT(*) AS n FROM '+table).get().n]));
+async function expectRuntimeUnavailable(response) {
+  assert.equal(response.status,503);
+  const payload=await response.json();assert.equal(payload.error.code,'module_runtime_unconfigured');
+  assert.match(payload.error.message,/执行/);return payload;
+}
+
+test('missing module runtime rejects new goals and supplied modules before persisting or dispatching',async t=>{
+  const f=fixture(t),before=tableCounts(f);
+  const requests=[
+    ['/tasks',{brief:'A goal needing an isolated module',idempotencyKey:'unavailable-goal'}],
+    ['/modules',{name:'Unavailable submitted module',description:'Explicit reviewed fixture',source,inputSchema,input:baseInput,testCases:[{name:'different-input',input:{...baseInput,width:100}}],idempotencyKey:'unavailable-submission'}]
+  ];
+  for(const [path,body] of requests)await expectRuntimeUnavailable(await f.api(path,body,owner,withoutRuntime));
+  assert.deepEqual(tableCounts(f),before);assert.equal(f.dispatches.length,0);assert.equal(f.calls.length,0);assert.equal(f.executions.length,0);
+});
+
+test('missing runtime rejects reuse and continuation without changing existing results, budgets or versions',async t=>{
+  const f=fixture(t),completed=await drain(f,await f.create()),snapshot=await f.store.get(owner,completed.id);
+  const before=tableCounts(f),modelCalls=f.calls.length,executions=f.executions.length,reuseCount=(await f.store.getModule(owner,completed.module.id)).reuseCount;
+  await expectRuntimeUnavailable(await f.api('/modules/'+completed.module.id+'/run',{input:{...baseInput,width:100},idempotencyKey:'unavailable-reuse'},owner,withoutRuntime));
+  await expectRuntimeUnavailable(await f.api('/tasks/'+completed.id+'/continue',{feedback:'Keep the existing result until execution is available',expectedRevision:completed.revision,idempotencyKey:'unavailable-continue'},owner,withoutRuntime));
+  assert.deepEqual(await f.store.get(owner,completed.id),snapshot);assert.deepEqual(tableCounts(f),before);
+  assert.equal((await f.store.getModule(owner,completed.module.id)).reuseCount,reuseCount);
+  assert.equal(f.dispatches.length,0);assert.equal(f.calls.length,modelCalls);assert.equal(f.executions.length,executions);
+  for(const path of ['/tasks','/modules','/modules/'+completed.module.id,'/tasks/'+completed.id,'/tasks/'+completed.id+'/artifacts/json?iteration=1']){
+    const response=await f.api(path,undefined,owner,withoutRuntime);assert.equal(response.status,200,path);
+  }
+});
+
+test('continue idempotency replay stays read-only when the runtime becomes unavailable',async t=>{
+  const f=fixture(t),completed=await drain(f,await f.create());
+  const feedback={feedback:'A saved continuation request',expectedRevision:completed.revision,idempotencyKey:'saved-continue'};
+  const started=await f.api('/tasks/'+completed.id+'/continue',feedback);assert.equal(started.status,202);
+  const snapshot=await f.store.get(owner,completed.id),before=tableCounts(f),dispatches=f.dispatches.length;
+  const replay=await f.api('/tasks/'+completed.id+'/continue',feedback,owner,withoutRuntime);
+  assert.equal(replay.status,200);assert.equal((await replay.json()).task.revision,snapshot.revision);
+  assert.deepEqual(await f.store.get(owner,completed.id),snapshot);assert.deepEqual(tableCounts(f),before);assert.equal(f.dispatches.length,dispatches);
+});
+
+test('custom execution admission requires a paired dispatcher and actual executor, or a native loader',async t=>{
+  const f=fixture(t),dispatch=async ref=>{f.dispatches.push(ref);return {scheduled:true};};
+  const denied=[
+    {dispatch},
+    {executeModule:f.execute},
+    {localExecutor:f.localExecutor},
+    {dispatch,executeModule:executeAgentModule}
+  ];
+  for(const [index,options] of denied.entries())await expectRuntimeUnavailable(await f.api('/tasks',{brief:'Incomplete custom executor configuration',idempotencyKey:'denied-'+index},owner,{...withoutRuntime,...options}));
+  assert.equal(tableCounts(f).agent_tasks,0);assert.equal(f.dispatches.length,0);
+  for(const [index,options] of [{dispatch,executeModule:f.execute},{dispatch,localExecutor:f.localExecutor}].entries()){
+    const response=await f.api('/tasks',{brief:'Explicit custom runtime admission',idempotencyKey:'custom-'+index},owner,{...withoutRuntime,...options});
+    assert.equal(response.status,202);
+  }
+  for(const kind of ['load','get']){
+    f.env.AGENT_MODULE_LOADER={[kind](){throw new Error('API admission must not execute the native loader');}};
+    const response=await f.api('/tasks',{brief:'Native runtime admission',idempotencyKey:'native-'+kind},owner,{...withoutRuntime,dispatch});
+    assert.equal(response.status,202);
+  }
+  assert.equal(tableCounts(f).agent_tasks,4);assert.equal(f.dispatches.length,4);assert.equal(f.calls.length,0);assert.equal(f.executions.length,0);
+});
+
+test('missing runtime leaves capability reads and direct builtin tools available',async t=>{
+  const f=fixture(t);
+  const status=await f.api('/status',undefined,owner,withoutRuntime);assert.equal(status.status,200);
+  const capability=await status.json();assert.equal(capability.configured,false);assert.equal(capability.runtime.configured,false);assert.equal(capability.capabilities.onDemandModuleDevelopment,false);assert.equal(capability.capabilities.externalModuleSubmission,false);
+  const tools=await f.api('/tools',undefined,owner,withoutRuntime);assert.equal(tools.status,200);assert.ok((await tools.json()).tools.some(tool=>tool.id==='sketch.import.dxf'));
+  const text=fs.readFileSync(new URL('../examples/sketch-intake/slanted-plan.dxf',import.meta.url),'utf8');
+  const imported=await f.api('/tools/sketch.import.dxf',{input:{text,name:'slanted-reference.dxf'}},owner,withoutRuntime);
+  assert.equal(imported.status,200);assert.equal((await imported.json()).result.walls.length,4);
+  const unavailable=await f.api('/tools/sketch.recognize',{input:{}},owner,withoutRuntime);
+  assert.equal(unavailable.status,200);assert.equal((await unavailable.json()).result.executed,false);
+  assert.deepEqual(tableCounts(f),{agent_tasks:0,agent_task_versions:0,agent_modules:0});assert.equal(f.calls.length,0);
+});
+
+test('queued plan, develop and execute steps stop before further model calls when no runtime exists',async t=>{
+  for(const phase of ['plan','develop','execute']){
+    const f=fixture(t);let task=await f.create();
+    while(task.execution.step!==phase)task=await f.step(task);
+    const budget=structuredClone(task.budget),draft=structuredClone(task.execution.draftModule),modelCalls=f.calls.length,executions=f.executions.length;
+    const stopped=await runAgentTaskStep({id:task.id,ownerScope:owner},f.env,{store:f.store,callModel:f.callModel});
+    assert.equal(stopped.status,'failed',phase);assert.equal(stopped.error.code,'module_runtime_unconfigured');
+    assert.equal(stopped.execution.step,'done');assert.equal(stopped.execution.operation,undefined);
+    assert.deepEqual(stopped.budget,budget);assert.deepEqual(stopped.execution.draftModule,draft);
+    assert.equal(f.calls.length,modelCalls);assert.equal(f.executions.length,executions);
+    assert.equal(stopped.events.some(event=>event.type==='module.repair_requested'),false);
+    assert.equal((await f.store.getVersion(owner,task.id,1)).error.code,'module_runtime_unconfigured');
+    const repeated=await runAgentTaskStep({id:task.id,ownerScope:owner},f.env,{store:f.store,callModel:f.callModel});
+    assert.equal(repeated.revision,stopped.revision);assert.equal(f.calls.length,modelCalls);
+  }
+});
+
+test('the default executor passed explicitly is not a custom runtime, while a local executor really runs',async t=>{
+  const unavailable=fixture(t),pending=await unavailable.create();
+  const stopped=await runAgentTaskStep({id:pending.id,ownerScope:owner},unavailable.env,{store:unavailable.store,callModel:unavailable.callModel,executeModule:executeAgentModule});
+  assert.equal(stopped.error.code,'module_runtime_unconfigured');assert.equal(unavailable.calls.length,0);
+  const local=fixture(t);let task=await local.create();
+  for(let step=0;step<8&&['queued','running'].includes(task.status);step++)task=await runAgentTaskStep({id:task.id,ownerScope:owner},local.env,{store:local.store,callModel:local.callModel,localExecutor:local.localExecutor});
+  assert.equal(task.error,null);assert.equal(task.stage,'finished');assert.equal(task.execution.lastRun.executed,true);assert.equal(task.execution.lastRun.runtime,'workerd-local');assert.ok(task.module.validation.cases.length>=2);
+});
+
+test('an executor losing availability clears its running operation and cannot trigger model repair',async t=>{
+  const f=fixture(t);let task=await f.create();task=await f.step(task);task=await f.step(task);
+  assert.equal(task.execution.step,'execute');const draft=structuredClone(task.execution.draftModule),budget=structuredClone(task.budget),modelCalls=f.calls.length;let executions=0;
+  const execute=async(module,options)=>{executions++;return executeAgentModule(module,{input:options.input,env:{}});};
+  const stopped=await runAgentTaskStep({id:task.id,ownerScope:owner},f.env,{store:f.store,callModel:f.callModel,executeModule:execute});
+  assert.equal(stopped.status,'failed');assert.equal(stopped.error.code,'module_runtime_unconfigured');assert.equal(executions,1);assert.equal(f.calls.length,modelCalls);
+  assert.equal(stopped.execution.operation,undefined);assert.equal(stopped.execution.step,'done');assert.deepEqual(stopped.execution.draftModule,draft);assert.deepEqual(stopped.budget,budget);
+  assert.equal(stopped.events.some(event=>event.type==='module.repair_requested'),false);assert.match(stopped.events.at(-1).message,/执行尚未连接/);
+  const archived=await f.store.getVersion(owner,task.id,1);assert.equal(archived.execution.operation,undefined);assert.equal(archived.error.code,'module_runtime_unconfigured');
+});
+
+test('missing runtime preserves in-flight outcome handling and allows already computed delivery',async t=>{
+  const active=fixture(t);let pending=await active.create();pending.modelRuns.push({id:'inflight-fixture',status:'running',startedAt:active.store.now()});pending=await active.store.save(pending);
+  const waiting=await runAgentTaskStep({id:pending.id,ownerScope:owner},active.env,{store:active.store,callModel:active.callModel});
+  assert.equal(waiting.revision,pending.revision);assert.equal(waiting.status,'queued');assert.equal(active.calls.length,0);
+  pending.modelRuns[0].startedAt=new Date(Date.now()-120000).toISOString();pending=await active.store.save(pending);
+  const unknown=await runAgentTaskStep({id:pending.id,ownerScope:owner},active.env,{store:active.store,callModel:active.callModel});
+  assert.equal(unknown.error.code,'model_outcome_unknown');assert.equal(active.calls.length,0);
+  const f=fixture(t);let task=await f.create();for(let step=0;step<3;step++)task=await f.step(task);
+  assert.equal(task.execution.step,'deliver');assert.equal(task.execution.lastRun.executed,true);
+  const modelCalls=f.calls.length,executions=f.executions.length,sceneHash=task.sceneHash;
+  const delivered=await runAgentTaskStep({id:task.id,ownerScope:owner},f.env,{store:f.store,callModel:f.callModel});
+  assert.equal(delivered.stage,'finished');assert.equal(delivered.error,null);assert.equal(delivered.sceneHash,sceneHash);assert.ok(delivered.artifacts.length);
+  assert.equal(f.calls.length,modelCalls);assert.equal(f.executions.length,executions);assert.equal((await f.store.getVersion(owner,task.id,1)).sceneHash,sceneHash);
 });
