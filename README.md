@@ -1,6 +1,6 @@
-# TensorArchitect 0.10.0
+# TensorArchitect 0.11.0
 
-**面向建筑师与设计 agent 的建筑设计平台。** 建筑谱系、类型任务书、世界案例与原创构成研究连接同一个项目工作台。 从任务书、场地、建筑和楼层出发，将空间需求、可编辑房间、真实墙体与门窗洞口组织到同一个项目中，再生成方案、执行几何检查并交付同源图纸和交换模型。
+**供 agent 发现、复用、组合和扩展工具，并沉淀可验证成果的 Tensor 工具平台。** Agent 从目标检索已有能力，遇到缺口时开发参数化模块，经隔离执行与独立检查后保存模块、版本及适用范围；新输入复用已有能力并重新检查实际成果。当前通路面向建筑、景观与空间场景，任务入口位于 `agent.html`，既有建筑布局、BIM、案例和专业计算保留为专项工具。平台同时提供机器可读的工具目录、CLI/API、场景查看以及同源 JSON/SVG/OBJ/Blender 脚本交付。协议、复用边界和可复现示例见 [Agent 工具平台](docs/AGENT_TOOL_PLATFORM.md)。
 
 [![Verify TensorArchitect](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml/badge.svg)](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml)
 

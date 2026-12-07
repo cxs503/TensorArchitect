@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f36">
+  <meta name="description" content="查看 Agent 的实际设计成果、需求、检查结果与工具来源，并继续修改设计。">
+  <title>设计任务 · TensorArchitect</title>
+  <link rel="stylesheet" href="./agent.css">
+</head>
+<body data-agent-page="task">
+  <a class="skip-link" href="#main">跳到任务成果</a>
+  <header class="platform-header"><a class="brand" href="./" aria-label="TensorArchitect 首页"><span class="brand-mark" aria-hidden="true">TA</span><span><strong>TensorArchitect</strong><small>Agent 设计工作台</small></span></a><nav class="platform-nav" aria-label="平台导航"><a href="./">任务与成果</a><a href="./#modules">工具模块</a><a href="./atlas.html#cases">世界案例</a></nav><a class="workbench-link" href="./bim.html">BIM 工作台</a></header>
+  <main id="main" class="workspace-main">
+    <div class="breadcrumb"><a href="./#tasks">任务与成果</a><span aria-hidden="true">/</span><span id="agent-breadcrumb">读取任务</span></div>
+    <div id="task-error" class="error-banner" role="alert" hidden></div>
+    <div id="task-loading" class="empty-state loading-state"><span class="loading-mark" aria-hidden="true"></span><h1>正在打开设计任务</h1><p>读取已保存的模型、检查和执行记录。</p></div>
+    <article id="task-workspace" hidden>
+      <header class="task-heading"><div><p class="eyebrow">DESIGN MISSION <span id="task-version"></span></p><h1 id="task-title">设计任务</h1><div class="task-meta"><span id="task-status" class="status-badge"></span><span id="task-updated"></span><span id="task-provenance"></span></div></div><div class="task-heading-actions"><a id="task-latest" class="button secondary" hidden>打开当前任务</a><button class="button secondary" id="refresh-agent-task" type="button">刷新状态</button><a class="button secondary" href="./">新建设计</a></div></header>
+      <div class="execution-banner" aria-live="polite"><div><span id="task-stage" class="execution-title">正在读取实际状态</span><p id="task-stage-detail"></p></div><span id="task-live-note" class="field-help"></span></div>
+      <nav class="workspace-tabs" aria-label="任务内容"><button type="button" data-tab="results" class="is-active" aria-selected="true">成果与检查</button><button type="button" data-tab="requirements" aria-selected="false">设计要求</button><button type="button" data-tab="execution" aria-selected="false">执行记录</button><button type="button" data-tab="modules" aria-selected="false">工具与代码</button><button type="button" data-tab="versions" aria-selected="false">版本</button></nav>
+      <section data-panel="results">
+        <div class="result-layout"><div class="result-main"><section class="scene-card" aria-labelledby="scene-title"><div class="scene-toolbar"><div><h2 id="scene-title">设计模型</h2><p id="scene-caption">模型生成后将在这里显示。</p></div><div class="scene-controls"><div class="segmented" role="group" aria-label="模型视图"><button id="scene-3d" type="button" class="is-active" aria-pressed="true">三维</button><button id="scene-plan" type="button" aria-pressed="false">平面</button></div><button id="scene-reset" class="button small secondary" type="button">复位</button></div></div><div class="scene-viewport"><canvas id="agent-scene" tabindex="0" aria-label="实际设计模型，拖动旋转，滚轮缩放，方向键调整视角" hidden></canvas><div id="scene-empty" class="scene-empty"><span class="empty-frame" aria-hidden="true"></span><h3>等待实际模型</h3><p>任务生成的几何、检查与成果会在此保留。</p></div></div><div class="viewer-footer"><span id="scene-interaction">拖动旋转 · 滚轮缩放 · Shift 拖动平移</span><span id="scene-selected">点选对象查看名称</span></div></section><div id="scene-metrics" class="metric-grid"></div><section class="paper-panel"><div class="panel-heading"><div><h2>模型对象</h2><p>当前成果中实际存在的对象。</p></div><span id="scene-object-count" class="small-label"></span></div><div id="scene-objects" class="object-list"><p class="muted">尚无模型对象。</p></div></section></div>
+          <aside class="result-aside"><section class="paper-panel feedback-panel"><p class="eyebrow">CONTINUE DESIGNING</p><h2>继续这份设计</h2><form id="agent-feedback-form"><label class="field" for="agent-feedback"><span>希望怎样调整？</span><textarea id="agent-feedback" maxlength="6000" rows="5" placeholder="例如：把儿童活动区移到东侧，增加遮阴，并保留主要环路。"></textarea></label><button id="agent-continue" class="button primary" type="submit" disabled>继续设计</button><p id="feedback-help" class="field-help">读取任务后即可查看下一步。</p><p id="feedback-error" class="inline-error" role="alert" hidden></p></form></section><section class="paper-panel"><div class="panel-heading"><div><h2>下载成果</h2><p>来自当前保存版本。</p></div></div><div id="task-downloads" class="download-list"><p class="muted">成果生成后可下载。</p></div><p id="blender-download-note" class="field-help" hidden>画布显示本次成果的实际几何。Blender 场景脚本需在 Blender 中运行后渲染。</p></section><section class="paper-panel"><h2>设计说明</h2><p id="task-summary" class="preserve-lines muted">等待任务形成方案。</p><div id="task-assumptions"></div></section></aside></div>
+        <section class="checks-section"><div class="section-heading"><div><p class="eyebrow">CHECKS &amp; EVIDENCE</p><h2>成果检查</h2><p>通过、未通过与尚未验证的项目分别保留。</p></div><div id="task-check-counts" class="check-counts"></div></div><div id="task-checks" class="check-list"><div class="empty-state"><p>尚未返回本次模型的检查结果。</p></div></div></section>
+      </section>
+      <section data-panel="requirements" hidden><div class="two-column"><section class="paper-panel"><p class="eyebrow">YOUR REQUEST</p><h2>原始委托</h2><p id="task-brief" class="preserve-lines"></p></section><section class="paper-panel"><p class="eyebrow">TASK REQUIREMENTS</p><h2>任务理解与约束</h2><div id="task-requirements"></div></section></div><section class="paper-panel spaced-panel"><h2>执行计划</h2><div id="task-plan"></div></section></section>
+      <section data-panel="execution" hidden><div class="section-heading"><div><p class="eyebrow">EXECUTION HISTORY</p><h2>实际执行记录</h2><p>模块检索、开发、运行与检查的记录。</p></div></div><ol id="task-events" class="event-list"></ol></section>
+      <section data-panel="modules" hidden><div class="two-column"><section class="paper-panel"><p class="eyebrow">CAPABILITY REUSE</p><h2>本次使用的模块</h2><div id="task-module"></div></section><section class="paper-panel"><p class="eyebrow">VALIDATION EVIDENCE</p><h2>版本与验证记录</h2><div id="task-module-evidence"></div></section></div><section class="paper-panel spaced-panel"><div class="panel-heading"><div><h2>可复用模块源码</h2><p>查看本次使用的实现，代码仅作为文本展示。</p></div><a id="module-source-download" class="button secondary" hidden>下载模块包</a></div><pre id="task-module-code" class="source-code" tabindex="0">模块形成后可查看源码。</pre></section></section>
+      <section data-panel="versions" hidden><div class="section-heading"><div><p class="eyebrow">DESIGN ITERATIONS</p><h2>设计版本</h2><p>保留每次委托、调整与成果的版本关系。</p></div></div><div id="task-versions" class="version-list"></div></section>
+    </article>
+  </main>
+  <footer class="platform-footer"><a href="./">TensorArchitect</a><span>每一次设计，都留下可继续使用的成果。</span><div><a href="./#modules">工具模块</a><a href="./bim.html">BIM 工作台</a><a href="./building-mission.html">专项设计任务</a></div></footer>
+  <noscript><p class="noscript-note">请启用 JavaScript 以读取任务和查看模型。</p></noscript>
+  <script type="module" src="./agent-ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+{
+  "format": "tensorarchitect-agent-blender-evidence",
+  "version": 1,
+  "executed": true,
+  "engine": "Blender",
+  "blenderVersion": "4.3.2",
+  "renderer": "CYCLES",
+  "device": "CPU",
+  "sourceSceneSHA256": "4252fd53e23e80871183841de6b466e53d706b448913bc9ccaf59a1fe0619aaa",
+  "sourceMeshSHA256": "8285fda4b3eccf566bd01d2f9d2fcbe3332348eb04d08d580b57fa74a17efba7",
+  "scriptSHA256": "a742ca0768174654f769ee169b68a884dc327d9d122174c16847bacdf8450e99",
+  "startedAt": "2026-12-07T06:45:17.285551+00:00",
+  "completedAt": "2026-12-07T06:45:18.648622+00:00",
+  "elapsedSeconds": 1.363,
+  "geometry": {
+    "designObjectCount": 33,
+    "meshObjectCount": 34,
+    "meshObjectIds": [
+      "site",
+      "central-lawn",
+      "loop",
+      "pond",
+      "playground",
+      "shade-roof",
+      "column-0",
+      "column-1",
+      "column-2",
+      "column-3",
+      "trunk-0",
+      "canopy-0",
+      "trunk-1",
+      "canopy-1",
+      "trunk-2",
+      "canopy-2",
+      "trunk-3",
+      "canopy-3",
+      "trunk-4",
+      "canopy-4",
+      "trunk-5",
+      "canopy-5",
+      "trunk-6",
+      "canopy-6",
+      "trunk-7",
+      "canopy-7",
+      "trunk-8",
+      "canopy-8",
+      "trunk-9",
+      "canopy-9",
+      "trunk-10",
+      "canopy-10",
+      "trunk-11",
+      "canopy-11"
+    ],
+    "vertices": 2550,
+    "triangles": 4964,
+    "units": "m"
+  },
+  "render": {
+    "width": 640,
+    "height": 480,
+    "samples": 16,
+    "camera": {
+      "projection": "orthographic",
+      "scale": 83.38350677490234,
+      "position": [
+        79.19999694824219,
+        -42.400001525878906,
+        54.19999694824219
+      ]
+    }
+  },
+  "files": {
+    "render.png": {
+      "sha256": "aa63683859b28f4d0d5a2e4298269dcb7f42b1192235a89f70be9b3a737d3550",
+      "bytes": 380262
+    },
+    "scene.blend": {
+      "sha256": "ec4e838a46175caf0e0af3a786f070e112f6abcc6281a4f0ceea84b3f170b0b3",
+      "bytes": 121431
+    }
+  },
+  "engineeringApproved": false,
+  "scope": "Actual execution of this exported source mesh. Does not establish a persistent cloud renderer, design approval, quantitative daylight or a new model call.",
+  "assumptions": [
+    "确定性几何测试样例，用于检验同源导出与真实 Blender 执行；不是本轮云端 AI 生成结果。",
+    "模型是概念场景，不构成工程设计批准。",
+    "Materials, camera and lights are presentation settings.",
+    "Separate source primitives are not Boolean-unioned or converted to semantic BIM."
+  ]
+}

@@ -155,6 +155,8 @@ function copyDocs() {
     if (name !== 'project-worker-validation.json' && fs.statSync(path.join(docs, name)).isFile())
       fs.copyFileSync(path.join(docs, name), path.join(root, 'dist/docs', name));
   }
+  const agentEvidence=path.join(docs,'validation/agent-scene');
+  if(fs.existsSync(agentEvidence))fs.cpSync(agentEvidence,path.join(root,'dist/docs/validation/agent-scene'),{recursive:true});
 }
 
 function sourceArchive() {
@@ -381,9 +383,10 @@ const record = {
     building: suites.filter(name => name.startsWith('building-')),
     bim: suites.filter(name=>name.startsWith('bim-')),
     designAgent: suites.filter(name => /^(design-|model-|site-)/.test(name)),
+    agentTools: suites.filter(name => name.startsWith('agent-')),
     atlas: suites.filter(name => /^(architecture-|atlas-)/.test(name)),
     world: suites.filter(name => name.startsWith('world-')),
-    legacy: suites.filter(name => !/^(architecture-|atlas-|building-|bim-|facade-|design-|model-|site-|world-)/.test(name)),
+    legacy: suites.filter(name => !/^(agent-|architecture-|atlas-|building-|bim-|facade-|design-|model-|site-|world-)/.test(name)),
     execution: 'All listed Node test suites executed by scripts/check.mjs during this release.',
     tap: 'docs/test-results.tap',
   },
@@ -401,6 +404,7 @@ const record = {
   worldBrowserQA,
   worldModelValidation:evidence('docs/world-model-validation.json'),
   worldAssetIntegrity, blenderAssetIntegrity, dependencyValidation,
+  agentPlatform:{taskEntry:'agent.html',toolCatalogue:'core/agent-tool-catalog.js',moduleRuntime:'separate Cloudflare Dynamic Worker; workerd for reviewed local fixtures',modelFixtureTests:'Test model responses are explicitly marked fixtures; source execution and geometry checks run for real.',blenderRendering:'Generated same-source script; live tasks require a connected external Blender executor.',engineeringApproved:false},
   worldVisualReview:evidence('docs/world-visual-review.json'),
   worldGeometryFixValidation:evidence('docs/world-geometry-fixes-validation.json'),
   worldRemoteAssetValidation:evidence('docs/world-remote-assets-validation.json'),
@@ -446,9 +450,11 @@ if (workerBuild.status !== 0) throw new Error(workerBuild.stderr || 'Worker buil
 const workerCheck = spawnSync(process.execPath, ['scripts/validate-project-worker.mjs'], { cwd: root, encoding: 'utf8' });
 if (workerCheck.status !== 0) throw new Error(workerCheck.stdout + workerCheck.stderr || 'Compiled Worker validation failed');
 const workerValidation = JSON.parse(workerCheck.stdout.trim().split('\n').at(-1));
+const agentWorkerBuild=spawnSync(process.execPath,['scripts/build-mission-worker.mjs'],{cwd:root,encoding:'utf8'});
+if(agentWorkerBuild.status!==0)throw new Error(agentWorkerBuild.stderr||'Agent/mission Worker build failed');
 if(JSON.stringify(runtimeHashes())!==JSON.stringify(sourceHashes))throw new Error('Runtime sources changed while the worker was built; freeze the source and rebuild.');
 const releaseReceipt = completeRelease(root, releaseSession, {tests: summary.tests, workerValidation,
-  dependencyValidation, worldAssetIntegrity, blenderAssetIntegrity});
+  agentWorkerBuild:JSON.parse(agentWorkerBuild.stdout.trim().split('\n').at(-1)),dependencyValidation, worldAssetIntegrity, blenderAssetIntegrity});
 releaseCompleted = true;
 console.log(JSON.stringify({ status: 'software-release-verified', version,
   tests: summary.tests, runtimeFiles: Object.keys(sourceHashes).length,

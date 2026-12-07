@@ -3,63 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#153f35">
-  <meta name="description" content="TensorArchitect：提出建筑委托，由 AI 持续推进方案、模型、检查与交付。保留每一步依据，由你决定重要取舍。">
-  <title>TensorArchitect · AI 建筑设计</title>
-  <link rel="stylesheet" href="./mission.css">
+  <meta name="theme-color" content="#143f36">
+  <meta name="description" content="TensorArchitect：让 Agent 复用工具、补齐能力，产出可检查、可编辑、可继续使用的设计成果。">
+  <title>TensorArchitect · Agent 设计工作台</title>
+  <link rel="stylesheet" href="./agent.css">
 </head>
-<body data-mission-page="home">
-  <a class="skip-link" href="#main">跳到设计委托</a>
+<body data-agent-page="home">
+  <a class="skip-link" href="#main">跳到设计任务</a>
   <header class="platform-header">
-    <a class="brand" href="./" aria-label="TensorArchitect 首页"><span class="brand-mark" aria-hidden="true">T<span>A</span></span><span><strong>TensorArchitect</strong><small>AI 建筑设计</small></span></a>
-    <nav class="platform-nav" aria-label="平台导航"><a href="./" aria-current="page">设计任务</a><a href="./atlas.html#cases">世界案例</a><a href="./atlas.html">建筑知识</a></nav>
-    <div class="workbench-links"><a href="./bim.html">BIM 工作台 <span aria-hidden="true">↗</span></a><a href="./building.html">建筑工作台 <span aria-hidden="true">↗</span></a></div>
+    <a class="brand" href="./" aria-label="TensorArchitect 首页"><span class="brand-mark" aria-hidden="true">TA</span><span><strong>TensorArchitect</strong><small>Agent 设计工作台</small></span></a>
+    <nav class="platform-nav" aria-label="平台导航"><a href="./" aria-current="page">任务与成果</a><a href="#modules">工具模块</a><a href="./atlas.html#cases">世界案例</a></nav>
+    <a class="workbench-link" href="./bim.html">BIM 工作台</a>
   </header>
   <main id="main" class="home-main">
-    <section class="mission-hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
+    <section class="home-hero" aria-labelledby="hero-title">
+      <div class="hero-main">
         <p class="eyebrow">TENSOR / ARCHITECT</p>
-        <h1 id="hero-title">让设计意图，<br>成为建筑。</h1>
-        <p class="hero-intro">告诉 AI 你要解决的建筑问题。让方案生成、模型检查与持续修改，在一个设计任务里向前推进。</p>
-        <form id="commission-form" class="commission-form">
-          <div class="form-heading"><label for="commission-brief">你的建筑委托</label><span id="service-status" class="service-pill" role="status">正在连接任务服务</span></div>
-          <textarea id="commission-brief" name="brief" rows="6" maxlength="6000" required placeholder="描述建筑的用途、场地条件、需要保留的部分，以及你最在意的设计目标。"></textarea>
-          <div class="prompt-examples"><button type="button" id="use-courtyard-prompt">试试：深化庭院学习中心</button><span>可继续修改这份委托</span></div>
-          <details class="commission-options">
-            <summary>项目起点与执行额度</summary>
-            <div class="option-grid">
-              <label class="field"><span>任务名称</span><input id="commission-title" name="title" maxlength="120" placeholder="例如：庭院学习中心 · 方案深化"></label>
-              <label class="field"><span>模型起点</span><select id="commission-source" name="source"><option value="courtyard">庭院学习中心 · 现有示范模型</option><option value="upload">导入我的建筑 / BIM 项目</option></select></label>
-              <label class="field upload-field" id="commission-upload-field" hidden><span>建筑项目 JSON</span><input id="commission-file" type="file" accept=".json,application/json"><small>使用建筑或 BIM 工作台导出的项目文件，大小不超过 1.8 MiB。</small></label>
-              <label class="field"><span>最多设计轮次</span><select id="commission-rounds" name="rounds"><option value="1">1 轮</option><option value="3" selected>3 轮</option><option value="6">6 轮</option></select></label>
-              <label class="field"><span>最多模型调用</span><select id="commission-calls" name="calls"><option value="3">3 次</option><option value="6" selected>6 次</option><option value="12">12 次</option></select></label>
-            </div>
-            <p class="field-help">每轮会保留方案与检查记录。达到额度后停止推进，已有成果仍可查看与下载。</p>
-          </details>
-          <div class="commission-footer"><span id="commission-source-label">以庭院学习中心的可编辑模型为起点</span><button id="commission-submit" class="button primary" type="submit" disabled>创建并启动任务</button></div>
-          <p id="commission-error" class="inline-error" role="alert" hidden></p>
-          <p id="service-explanation" class="service-explanation" hidden></p>
-          <p id="public-visitor-note" class="field-help" hidden>无需注册，使用当前浏览器可访问自己的任务（30 天）。重要成果请下载保存；更换浏览器或清除浏览器数据后，无法找回原任务。</p>
+        <h1 id="hero-title">从一个目标，<br>开始新的设计。</h1>
+        <p class="hero-intro">让 Agent 组织工具、补齐能力，把想法变成可查看、可修改的成果。每一次工作，都留下下一次可用的积累。</p>
+        <form id="agent-commission" class="commission-form">
+          <div class="form-top"><label for="agent-brief">这次想完成什么？</label><span id="agent-service" class="service-label" role="status">正在连接</span></div>
+          <textarea id="agent-brief" name="brief" rows="6" maxlength="6000" required placeholder="例如：设计一个 100 × 80 米的社区公园，有环形步道、儿童活动区、安静休憩区和遮阴树木。希望保留西侧入口，并形成可编辑模型和总平面。"></textarea>
+          <div class="prompt-chips" aria-label="填写一个示例需求"><button type="button" data-prompt="park">社区公园</button><button type="button" data-prompt="pavilion">小型展亭</button><button type="button" data-prompt="plaza">遮阴广场</button><span>填入后可自由修改</span></div>
+          <details class="commission-details"><summary>任务名称与补充条件</summary><div class="field-grid"><label class="field"><span>任务名称</span><input id="agent-title" maxlength="120" placeholder="留空时由任务内容命名"></label><label class="field field-wide"><span>场地、保留条件或其他要求</span><textarea id="agent-conditions" rows="3" maxlength="2000" placeholder="补充尺寸、位置、不可改变的对象、设计偏好或期望交付。"></textarea></label></div></details>
+          <div class="commission-bottom"><p>从你的委托建立任务。已有工具与新开发的模块共同参与。</p><button id="agent-submit" class="button primary" type="submit" disabled>开始设计</button></div>
+          <p id="agent-form-error" class="inline-error" role="alert" hidden></p>
+          <p id="agent-service-message" class="service-message" hidden></p>
+          <p id="agent-public-note" class="field-help" hidden>无需注册。任务保存在当前浏览器的独立工作区中，访问有效期为 30 天；重要成果请下载保存。</p>
         </form>
       </div>
-      <figure class="hero-render">
-        <a class="hero-image" href="./docs/blender-courtyard.html" aria-label="查看庭院学习中心的真实 Blender 场景与模型"><img src="./assets/courtyard-blender-hero.jpg" width="1600" height="1000" fetchpriority="high" decoding="async" alt="庭院学习中心的 Blender 实体场景渲染。两层建筑围合庭院，玻璃窗、木色窗框、树木与石材铺地呈现空间和光影。"><span class="image-label">BLENDER / CYCLES</span></a>
-        <figcaption><div><span class="eyebrow">贯穿设计案例</span><h2>庭院学习中心</h2><p>从现有模型出发，让教室、庭院与公共空间的关系继续生长。</p></div><a class="text-link" href="./docs/blender-courtyard.html">查看原始建筑与模型 <span aria-hidden="true">↗</span></a></figcaption>
-        <p class="image-note">图为既有示范建筑的真实渲染；新任务的候选视图来自各自生成的模型。</p>
-      </figure>
+      <aside class="hero-aside" aria-labelledby="working-title">
+        <div class="aside-topline"><span class="eyebrow">从任务到成果</span><span class="line-icon" aria-hidden="true">+</span></div>
+        <h2 id="working-title">把工作做完，<br>把能力留下。</h2>
+        <div class="working-steps"><div><span class="step-index">01</span><div><h3>理解目标</h3><p>保留你的需求与约束，形成可执行的计划。</p></div></div><div><span class="step-index">02</span><div><h3>组织能力</h3><p>复用合适的工具，为缺失的能力开发模块。</p></div></div><div><span class="step-index">03</span><div><h3>检查与交付</h3><p>运行实际模型、保留检查结果，继续修改并交付。</p></div></div></div>
+        <a class="existing-work" href="./docs/blender-courtyard.html"><img src="./assets/courtyard-blender-hero.jpg" width="1600" height="1000" alt="已有作品：庭院学习中心 Blender 场景" loading="lazy"><span><small>已有作品</small><strong>庭院学习中心</strong><span>查看模型与真实渲染</span></span></a>
+      </aside>
     </section>
-    <section class="recent-section" aria-labelledby="recent-title">
-      <div class="section-heading"><div><p class="eyebrow">YOUR DESIGN MISSIONS</p><h2 id="recent-title">继续你的设计</h2><p>方案、取舍与修改记录，都留在同一个任务里。</p></div><button class="button quiet" id="refresh-missions" type="button">刷新任务</button></div>
-      <div id="recent-missions" class="recent-missions" aria-live="polite"><div class="empty-state"><p>正在读取已保存的任务。</p></div></div>
+    <section id="tasks" class="library-section" aria-labelledby="tasks-title">
+      <div class="section-heading"><div><p class="eyebrow">TASKS &amp; DELIVERABLES</p><h2 id="tasks-title">任务与成果</h2><p>继续尚未完成的工作，或从已有成果开始下一轮设计。</p></div><button class="button secondary" id="refresh-agent-tasks" type="button">刷新任务</button></div>
+      <div id="agent-tasks" class="task-grid" aria-live="polite"><div class="empty-state"><p>正在读取已保存的任务。</p></div></div>
     </section>
-    <section class="design-principles" aria-label="设计协作方式">
-      <div><span class="principle-number">01</span><h3>把意图变成任务</h3><p>保留场地、房间需求与模型约束，明确这一次设计要解决什么。</p></div>
-      <div><span class="principle-number">02</span><h3>让方案接受验证</h3><p>用实际模型比较空间与指标。检查的问题留在方案旁，继续修改也有依据。</p></div>
-      <div><span class="principle-number">03</span><h3>你决定关键取舍</h3><p>选定值得深化的方向，用自然语言继续反馈，再进入 BIM 工作台精细设计。</p></div>
+    <section id="modules" class="library-section module-section" aria-labelledby="modules-title">
+      <div class="section-heading"><div><p class="eyebrow">REUSABLE CAPABILITIES</p><h2 id="modules-title">工具模块</h2><p>现有工具与任务中积累的能力，保留版本、适用范围和验证记录。</p></div><button class="button secondary" id="refresh-agent-modules" type="button">刷新模块</button></div>
+      <div class="module-filter" role="group" aria-label="筛选工具模块"><button type="button" class="is-active" data-module-filter="all" aria-pressed="true">全部能力</button><button type="button" data-module-filter="built-in" aria-pressed="false">已有工具</button><button type="button" data-module-filter="developed" aria-pressed="false">任务中沉淀</button></div>
+      <div id="agent-modules" class="module-grid" aria-live="polite"><div class="empty-state"><p>正在读取工具模块。</p></div></div>
     </section>
+    <section class="specialist-strip" aria-label="专项工作台"><div><h2>继续已有项目</h2><p>需要精细编辑，或继续一个已明确边界的建筑任务？</p></div><div><a class="button secondary" href="./bim.html">BIM 创作</a><a class="button secondary" href="./building.html">建筑工作台</a><a class="button secondary" href="./building-mission.html">已有建筑布局任务</a></div></section>
   </main>
-  <footer class="platform-footer"><a href="./" class="footer-brand">TensorArchitect</a><span>从意图，到可继续设计的建筑。</span><div><a href="./atlas.html#cases">世界案例</a><a href="./atlas.html">建筑知识</a><a href="./bim.html">BIM 工作台</a><a href="./building.html">建筑工作台</a></div></footer>
-  <noscript><p class="noscript-note">设计任务需要启用 JavaScript。你仍可查看<a href="./docs/blender-courtyard.html">庭院学习中心与模型</a>。</p></noscript>
-  <script type="module" src="./mission-ui.js"></script>
+  <footer class="platform-footer"><a href="./">TensorArchitect</a><span>工具可以复用，成果可以继续生长。</span><div><a href="./atlas.html">建筑知识</a><a href="./world.html">世界建筑模型</a><a href="./building-mission.html">专项设计任务</a></div></footer>
+  <noscript><p class="noscript-note">请启用 JavaScript 以创建任务和查看模型。已有作品可在<a href="./docs/blender-courtyard.html">作品页</a>查看。</p></noscript>
+  <script type="module" src="./agent-ui.js"></script>
 </body>
 </html>

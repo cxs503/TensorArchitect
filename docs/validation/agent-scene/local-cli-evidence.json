@@ -1,0 +1,223 @@
+{
+  "format": "tensorarchitect-agent-local-result",
+  "version": 1,
+  "scene": {
+    "format": "tensorarchitect-agent-scene",
+    "version": 1,
+    "name": "Reviewed parametric surface fixture",
+    "units": "m",
+    "site": {
+      "boundary": [
+        [
+          0,
+          0
+        ],
+        [
+          60,
+          0
+        ],
+        [
+          60,
+          40
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "z": 0,
+      "color": "#dce5d4"
+    },
+    "objects": [
+      {
+        "id": "surface",
+        "name": "Parametric surface",
+        "kind": "activity",
+        "geometry": {
+          "type": "polygon",
+          "points": [
+            [
+              2,
+              2
+            ],
+            [
+              58,
+              2
+            ],
+            [
+              58,
+              38
+            ],
+            [
+              2,
+              38
+            ]
+          ],
+          "holes": [],
+          "z": 0.02,
+          "height": 0.1
+        },
+        "material": {
+          "color": "#8ca59a"
+        }
+      }
+    ],
+    "assumptions": [
+      "Reviewed local software fixture; not a live model-generated design."
+    ]
+  },
+  "sceneHash": "a180e4cb7fd5188b636fd40df6eef3bf287cb71fc9d2014ca531d1c59f92c4bf",
+  "requirements": {
+    "intent": "本地可信模块的新输入检查",
+    "assumptions": [],
+    "criteria": [],
+    "manualChecks": [
+      "核对本次实际空间成果是否满足委托与专业要求。"
+    ]
+  },
+  "analysis": {
+    "status": "ready-for-review",
+    "executed": true,
+    "engineeringApproved": false,
+    "checks": [
+      {
+        "id": "scene-schema",
+        "code": "scene-schema",
+        "title": "实际场景几何",
+        "status": "pass",
+        "message": "全部对象已经通过坐标、尺寸、多边形拓扑和 ID 检查。",
+        "objectIds": []
+      },
+      {
+        "id": "scene-objects",
+        "code": "scene-objects",
+        "title": "实际设计对象",
+        "status": "pass",
+        "message": "场景含 1 个可编辑对象。",
+        "objectIds": []
+      },
+      {
+        "id": "site-containment",
+        "code": "site-containment",
+        "title": "场地边界",
+        "status": "pass",
+        "message": "全部对象水平投影位于场地内；未建立规划退界结论。",
+        "objectIds": []
+      },
+      {
+        "id": "manual-1",
+        "code": "manual-review",
+        "title": "核对本次实际空间成果是否满足委托与专业要求。",
+        "status": "unknown",
+        "message": "这项要求需要进一步的工具执行、输入资料或人工评议。",
+        "objectIds": []
+      },
+      {
+        "id": "design-acceptance",
+        "code": "design-acceptance",
+        "title": "完整设计任务验收",
+        "status": "unknown",
+        "message": "几何与显式指标检查不自动证明全部自然语言要求、美学、功能、结构或规范已经满足。",
+        "objectIds": []
+      }
+    ],
+    "counts": {
+      "pass": 3,
+      "fail": 0,
+      "unknown": 2
+    },
+    "metrics": {
+      "siteAreaM2": 2400,
+      "objectCount": 1,
+      "kindCounts": {
+        "activity": 1
+      },
+      "footprintSumM2": 2016,
+      "footprintSumM2ByKind": {
+        "activity": 2016
+      },
+      "footprintUnmeasuredObjectIds": [],
+      "footprintScope": "Sum of individual known projections; overlaps are not subtracted. Paths excluded.",
+      "pathLengthM": 0,
+      "pathConnectivity": {
+        "pathCount": 0,
+        "componentCount": 0,
+        "components": []
+      },
+      "bounds": {
+        "min": [
+          0,
+          0,
+          0
+        ],
+        "max": [
+          60,
+          40,
+          0.12
+        ],
+        "width": 60,
+        "depth": 40,
+        "height": 0.12
+      }
+    },
+    "objects": [
+      {
+        "id": "surface",
+        "name": "Parametric surface",
+        "kind": "activity",
+        "footprintAreaM2": 2016,
+        "pathLengthM": 0,
+        "pathSurfaceEstimateM2": null,
+        "bounds": {
+          "min": [
+            2,
+            2,
+            0.02
+          ],
+          "max": [
+            58,
+            38,
+            0.12
+          ],
+          "width": 56,
+          "depth": 36,
+          "height": 0.1
+        },
+        "withinSite": true
+      }
+    ],
+    "assumptions": [
+      "Reviewed local software fixture; not a live model-generated design."
+    ]
+  },
+  "execution": {
+    "version": "1.0.0",
+    "codeHash": "582dc1a3297f1ad5494c65aa06b92bce6c13d1a783ec132bd7bd02c49500a210",
+    "inputHash": "2361834bd1de0370fe1166858ac2b980f15822a569a19f25769b6e010cf193d4",
+    "dependencyHash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "dependencies": [],
+    "wrapperHash": "3e5f43dcc7e913f5e4540e1f98e4794e5e23b69b0c2b683f4f01426f1b4cfe76",
+    "executionFingerprint": "3e9f87ee97cf51489e3af3e2ba7dbbead59f19e1356ac7556211a0d6629fb885",
+    "compatibilityDate": "2026-12-01",
+    "limits": {
+      "timeoutMs": 5000,
+      "cpuMs": 1000,
+      "maxOutputBytes": 1500000
+    },
+    "network": "denied",
+    "environment": "empty",
+    "runtime": "workerd-local",
+    "startedAt": "2026-12-07T06:53:37.936Z",
+    "executed": true,
+    "outputHash": "71dad0ba6e8be975c12fbf74eded3f5f6e6acb279d9500758b0d3458f57d4541",
+    "completedAt": "2026-12-07T06:53:38.007Z",
+    "elapsedMs": 71,
+    "validation": "execution-only; caller must validate outputs and task requirements"
+  },
+  "inputSchemaHash": "eb367e6b187964a36e07985556db2dc5d7d85871a50f6d3081d3a6f3ceb3947b",
+  "priorValidation": {
+    "adopted": false,
+    "scope": "Saved evidence is historical. This receipt and analysis cover only this local input; no module-library promotion or engineering approval."
+  },
+  "engineeringApproved": false
+}

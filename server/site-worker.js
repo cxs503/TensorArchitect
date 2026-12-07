@@ -92,7 +92,8 @@ export function createSiteWorker(assetLookup, { fetchImpl = (...args) => fetch(.
   return {
     async fetch(request, env = {}, ctx = {}) {
       const url = new URL(request.url);
-      if (url.pathname === '/api/missions' || url.pathname.startsWith('/api/missions/')) return missionProxy(request,env);
+      if (url.pathname === '/api/missions' || url.pathname.startsWith('/api/missions/')
+        || url.pathname === '/api/agent' || url.pathname.startsWith('/api/agent/')) return missionProxy(request,env);
       if (url.pathname === '/api/cde' || url.pathname.startsWith('/api/cde/')) { const {handleCdeRequest}=await import('./cde-service.js'); return handleCdeRequest(request,env); }
       if (url.pathname === '/api/projects' || url.pathname.startsWith('/api/projects/')) return handleProjectRequest(request, env);
       if (!url.pathname.startsWith('/api/')) {

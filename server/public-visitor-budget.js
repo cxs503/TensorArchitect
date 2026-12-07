@@ -7,6 +7,9 @@ const MiB = 1024 * 1024;
 export const PUBLIC_MISSION_LIMITS = Object.freeze({
   maxModelCalls: 6, maxRounds: 3, maxRepairPasses: 2, maxRenderJobs: 1, maxTensorJobs: 1
 });
+export const PUBLIC_AGENT_STORAGE_LIMITS = Object.freeze({
+  taskSnapshotBytes: 350000, moduleBytes: 180000, reservationBytes: 3 * MiB
+});
 export const PUBLIC_VISITOR_BUDGET_DEFAULTS = Object.freeze({
   dailyGlobal: 30, dailyVisitor: 6, dailyIP: 20,
   maxStorageRequestBytes: 2 * MiB, minimumStorageChargeBytes: 64 * 1024,
@@ -74,12 +77,27 @@ async function boundedRequestBytes(request, maximum) {
   for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
   return bytes;
 }
+function canonicalJSON(value,depth=0) {
+  if(depth>64)throw new TypeError('JSON nesting exceeds the task input limit');
+  if(value===null||typeof value==='string'||typeof value==='boolean')return JSON.stringify(value);
+  if(typeof value==='number'&&Number.isFinite(value))return JSON.stringify(value);
+  if(Array.isArray(value))return '['+value.map(item=>canonicalJSON(item,depth+1)).join(',')+']';
+  if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(key=>JSON.stringify(key)+':'+canonicalJSON(value[key],depth+1)).join(',')+'}';
+  throw new TypeError('Task input must be finite JSON');
+}
 async function requestCosts(request, config) {
   const method = request.method.toUpperCase(), path = new URL(request.url).pathname.replace(/\/$/, '');
+  const newAgentTask=method==='POST'&&(path==='/api/agent/tasks'||path==='/api/agent/modules'||/^\/api\/agent\/modules\/mod_[a-f0-9]{32}\/run$/.test(path));
+  const durableAgentOperation=newAgentTask||method==='POST'&&/^\/api\/agent\/tasks\/a_[a-f0-9-]{36}\/continue$/.test(path);
   let compute = false;
   if (method === 'POST') {
     compute = ['/api/design/generate', '/api/design/critique', '/api/building/generate', '/api/bim/agent', '/api/bim/preview', '/api/missions'].includes(path)
       || /^\/api\/missions\/[^/]+\/(feedback|select)$/.test(path)
+      || path === '/api/agent/tasks'
+      || path === '/api/agent/modules'
+      || /^\/api\/agent\/tasks\/a_[a-f0-9-]{36}\/continue$/.test(path)
+      || /^\/api\/agent\/modules\/mod_[a-f0-9]{32}\/run$/.test(path)
+      || /^\/api\/agent\/tools\/[a-z0-9.-]{1,120}$/.test(path)
       || /^\/api\/cde\/workspaces\/[^/]+\/jobs(?:\/[^/]+\/dispatch)?$/.test(path);
     if (/^\/api\/missions\/[^/]+\/control$/.test(path)) {
       const bytes = await boundedRequestBytes(request, 64 * 1024);
@@ -93,21 +111,44 @@ async function requestCosts(request, config) {
   const storage = ['POST', 'PUT'].includes(method)
     && (/^\/api\/projects(?:\/[^/]+)?$/.test(path) || /^\/api\/cde\/workspaces(?:\/|$)/.test(path))
     && !/\/jobs\/[^/]+\/cancel$/.test(path);
-  let storageBytes = 0;
+  // Reserve each public Agent task's full bounded lifetime before dispatch.
+  // Four snapshots plus six model-derived modules remain below this 3 MiB
+  // reservation. Continuing the same task spends compute, not another reserve.
+  let storageBytes = 0,agentAdmission=null;
+  if(durableAgentOperation){
+    const bytes=await boundedRequestBytes(request,MiB);
+    if(bytes===null)return {rejected:response(413,'PUBLIC_REQUEST_TOO_LARGE','Agent 任务单次输入最多 1 MiB，尚未预留计算或存储额度。',{maxRequestBytes:MiB})};
+    let input;
+    try{
+      input=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+      if(!input||typeof input!=='object'||Array.isArray(input))throw new TypeError('Task input must be an object');
+      const key=input.idempotencyKey;
+      if(key!==undefined&&key!==null&&key!==''){
+        if(typeof key!=='string'||!key.trim()||key.length>160||/[\u0000\u0008]/.test(key))throw new TypeError('Invalid idempotency key');
+        const body={...input};delete body.idempotencyKey;
+        agentAdmission={route:path,key:key.trim(),canonicalBody:canonicalJSON(body)};
+      }
+    }catch{return {rejected:response(400,'PUBLIC_INVALID_INPUT','Agent 任务须为有效 JSON 对象，提交标识应为 1–160 字。')};}
+    if(newAgentTask)storageBytes=PUBLIC_AGENT_STORAGE_LIMITS.reservationBytes;
+  }
   if (storage) {
     const bytes = await boundedRequestBytes(request, config.maxStorageRequestBytes);
     if (bytes === null) return {rejected: response(413, 'PUBLIC_REQUEST_TOO_LARGE', '公开云保存单次请求最多 2 MiB；本地项目仍可使用。', {maxRequestBytes: config.maxStorageRequestBytes})};
     storageBytes = Math.max(config.minimumStorageChargeBytes, bytes.byteLength);
   }
-  return {compute: compute ? 1 : 0, storageBytes};
+  return {compute: compute ? 1 : 0, storageBytes,agentAdmission};
 }
-async function hashesFor(request, identity, secret) {
+async function hashesFor(request, identity, secret, agentAdmission) {
   const ip = request.headers.get('cf-connecting-ip')?.trim();
   if (!ip || ip.length > 64 || !/^[0-9a-fA-F:.]+$/.test(ip)) throw new Error('trusted_ip_missing');
   const key = await crypto.subtle.importKey('raw', encoder.encode(secret), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']);
   const hash = async value => [...new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode('tensorarchitect-public-budget:v1\n' + value)))].map(b => b.toString(16).padStart(2, '0')).join('');
   const [visitor, ipHash] = await Promise.all([hash('visitor:' + identity), hash('ip:' + ip.toLowerCase())]);
-  return {visitor, ip: ipHash};
+  const admission=agentAdmission?{
+    id:await hash('agent-admission:'+JSON.stringify([identity,'POST',agentAdmission.route,agentAdmission.key])),
+    bodyHash:await hash('agent-body:'+agentAdmission.canonicalBody)
+  }:null;
+  return {visitor, ip: ipHash,admission};
 }
 function countersFor(costs, config, day, hashes) {
   const counters = [];
@@ -125,24 +166,33 @@ function countersFor(costs, config, day, hashes) {
   }
   return counters;
 }
-async function reserveCounters(db, counters, {day, timestamp, id}) {
+async function reserveCounters(db, counters, {day, timestamp, id, admission}) {
   // The first INSERT is a transaction-local admission record. All counter writes
   // depend on that exact random record; an over-limit admission inserts nothing.
   const condition = counters.map(() => 'COALESCE((SELECT amount FROM public_visitor_budget_usage WHERE period = ? AND bucket = ?), 0) <= ?').join(' AND ');
-  const statements = [db.prepare('INSERT INTO public_visitor_budget_reservations (id, day, created_at) SELECT ?, ?, ? WHERE ' + condition)
-    .bind(id, day, timestamp, ...counters.flatMap(c => [c.period, c.bucket, c.limit - c.amount]))];
-  for (const counter of counters) statements.push(db.prepare('INSERT INTO public_visitor_budget_usage (period, bucket, amount, updated_at) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM public_visitor_budget_reservations WHERE id = ?) ON CONFLICT(period, bucket) DO UPDATE SET amount = amount + excluded.amount, updated_at = excluded.updated_at')
-    .bind(counter.period, counter.bucket, counter.amount, timestamp, id));
-  statements.push(db.prepare('SELECT id FROM public_visitor_budget_reservations WHERE id = ?').bind(id));
+  const absent=admission?'NOT EXISTS (SELECT 1 FROM public_agent_request_admissions WHERE id = ?) AND ':'';
+  const statements = [db.prepare('INSERT INTO public_visitor_budget_reservations (id, day, created_at) SELECT ?, ?, ? WHERE '+absent+condition)
+    .bind(id, day, timestamp,...(admission?[admission.id]:[]), ...counters.flatMap(c => [c.period, c.bucket, c.limit - c.amount]))];
+  if(admission)statements.push(db.prepare('INSERT INTO public_agent_request_admissions (id, body_hash, reservation_id, created_at) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM public_visitor_budget_reservations WHERE id = ?)')
+    .bind(admission.id,admission.bodyHash,id,timestamp,id));
+  // Counter writes depend on this attempt's fresh random nonce, never merely on
+  // a stable admission left by an earlier request. The entire batch is atomic.
+  const admitted=admission?'EXISTS (SELECT 1 FROM public_agent_request_admissions WHERE id = ? AND body_hash = ? AND reservation_id = ?)':'EXISTS (SELECT 1 FROM public_visitor_budget_reservations WHERE id = ?)';
+  const admissionArgs=admission?[admission.id,admission.bodyHash,id]:[id];
+  for (const counter of counters) statements.push(db.prepare('INSERT INTO public_visitor_budget_usage (period, bucket, amount, updated_at) SELECT ?, ?, ?, ? WHERE '+admitted+' ON CONFLICT(period, bucket) DO UPDATE SET amount = amount + excluded.amount, updated_at = excluded.updated_at')
+    .bind(counter.period, counter.bucket, counter.amount, timestamp,...admissionArgs));
+  const admissionIndex=statements.length;
+  statements.push(admission?db.prepare('SELECT id, body_hash FROM public_agent_request_admissions WHERE id = ?').bind(admission.id):db.prepare('SELECT id FROM public_visitor_budget_reservations WHERE id = ?').bind(id));
   for (const counter of counters) statements.push(db.prepare('SELECT COALESCE((SELECT amount FROM public_visitor_budget_usage WHERE period = ? AND bucket = ?), 0) AS amount').bind(counter.period, counter.bucket));
-  const results = await db.batch(statements), admission = results[counters.length + 1]?.results?.[0];
+  const results = await db.batch(statements),record=results[admissionIndex]?.results?.[0];
   if (!Array.isArray(results) || results.some(result => result?.success === false)) throw new Error('budget_transaction_failed');
   const remaining = Object.fromEntries(counters.map((counter, i) => {
-    const amount = results[counters.length + 2 + i]?.results?.[0]?.amount;
+    const amount = results[admissionIndex + 1 + i]?.results?.[0]?.amount;
     if (!Number.isSafeInteger(amount) || amount < 0) throw new Error('budget_counter_unavailable');
     return [counter.label, Math.max(0, counter.limit - amount)];
   }));
-  return {admitted: admission?.id === id, remaining};
+  return {admitted:admission?record?.id===admission.id&&record.body_hash===admission.bodyHash:record?.id===id,
+    conflict:!!(admission&&record&&record.body_hash!==admission.bodyHash),remaining};
 }
 
 /** Returns an error Response or null. Call only after trusted identity injection.
@@ -161,8 +211,9 @@ export async function enforcePublicVisitorBudget(request, env = {}, {now = () =>
     const instant = new Date(now());
     if (!Number.isFinite(instant.getTime())) throw new Error('invalid_time');
     const timestamp = instant.toISOString(), day = timestamp.slice(0, 10), resetAt = new Date(Date.parse(day + 'T00:00:00.000Z') + 86400000).toISOString();
-    const hashes = await hashesFor(request, identity, env.PUBLIC_SESSION_SECRET), counters = countersFor(costs, config, day, hashes);
-    const result = await reserveCounters(env.DB, counters, {day, timestamp, id: uuid()});
+    const hashes = await hashesFor(request, identity, env.PUBLIC_SESSION_SECRET,costs.agentAdmission), counters = countersFor(costs, config, day, hashes);
+    const result = await reserveCounters(env.DB, counters, {day, timestamp, id: uuid(),admission:hashes.admission});
+    if(result.conflict)return response(409,'PUBLIC_IDEMPOTENCY_CONFLICT','此提交标识已用于不同内容；请为修改后的任务使用新的提交标识。');
     if (result.admitted) return null;
     const exhaustedStorage = counters.some(c => c.label.startsWith('storage') && result.remaining[c.label] < c.amount);
     const lifetimeExhausted = costs.storageBytes > 0 && result.remaining.storageTotalBytes < costs.storageBytes;

@@ -4,6 +4,8 @@ import { handleMissionRequest, dispatchMissionOutbox, authorizedMissionScope } f
 import { executeMissionWorkflow, runMissionPhase, failMissionExecution, normalizeMissionExecutionRef } from './mission-runner.js';
 import { createMissionStore, MissionError } from './mission-store.js';
 import { missionExecutorConfiguration, executeMissionRender, executeMissionTensor } from './mission-executors.js';
+import { handleAgentRequest, reconcileAgentTasks } from './agent-service.js';
+export { AgentTaskCoordinator } from './agent-worker.js';
 const executors = { configuration: missionExecutorConfiguration, render: executeMissionRender, tensor: executeMissionTensor };
 const envelope = async fn => { try { return { ok: true, value: await fn() }; } catch (error) { return { ok: false, error: { code: error.code || 'execution_failed', message: String(error.message || '后台执行失败。').slice(0, 1200), status: error.status || 503 } }; } };
 const unwrap = result => { if (!result?.ok) throw new MissionError(result?.error?.code || 'coordinator_failed', result?.error?.message || '后台协调器未返回结果。', result?.error?.status || 503); return result.value; };
@@ -76,9 +78,11 @@ export async function reconcileMissionWorkflows(env) {
   return { ...dispatched, reconciled };
 }
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx = {}) {
     try {
       const ownerScope = await authorizedMissionScope(request, env);
+      const path=new URL(request.url).pathname;
+      if(path==='/api/agent'||path.startsWith('/api/agent/'))return handleAgentRequest(request,env,ctx);
       // Authenticated reads use immutable snapshots and never enqueue work.
       // A status probe or a new browser's empty list must not create an owner DO.
       if (request.method === 'GET') return handleMissionRequest(request, env, {}, {executors});
@@ -88,5 +92,16 @@ export default {
       return new Response(JSON.stringify({ error: { code: error.code || 'mission_service_error', message: error.code ? String(error.message).slice(0, 1200) : '设计任务服务暂时不可用。' } }), { status: error.status || 503, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
     }
   },
-  scheduled(_event, env, ctx) { ctx.waitUntil(env.MISSION_COORDINATOR.getByName('dispatch-reconciliation').reconcile().then(unwrap)); }
+  scheduled(_event, env, ctx) {
+    // Start both recovery paths independently; one failure must not prevent the
+    // other task family from receiving its durable execution alarm.
+    ctx.waitUntil(Promise.allSettled([
+      Promise.resolve().then(()=>env.MISSION_COORDINATOR.getByName('dispatch-reconciliation').reconcile()).then(unwrap),
+      reconcileAgentTasks(env)
+    ]).then(results=>{
+      const failure=results.find(result=>result.status==='rejected');
+      if(failure)throw failure.reason;
+      return results.map(result=>result.value);
+    }));
+  }
 };

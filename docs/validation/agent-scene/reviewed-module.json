@@ -1,0 +1,27 @@
+{
+  "name": "Reviewed parameterized surface fixture",
+  "description": "Local CLI interoperability fixture; no persisted contract-verified claim.",
+  "source": "export default function(input) {\n  return {format:'tensorarchitect-agent-scene',version:1,name:'Reviewed parametric surface fixture',units:'m',site:{boundary:[[0,0],[input.width,0],[input.width,input.depth],[0,input.depth]]},objects:[{id:'surface',name:'Parametric surface',kind:'activity',geometry:{type:'polygon',points:[[2,2],[input.width-2,2],[input.width-2,input.depth-2],[2,input.depth-2]],z:0.02,height:0.1},material:{color:'#8ca59a'}}],assumptions:['Reviewed local software fixture; not a live model-generated design.']};\n}\n",
+  "codeHash": "582dc1a3297f1ad5494c65aa06b92bce6c13d1a783ec132bd7bd02c49500a210",
+  "dependencies": [],
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "width": {
+        "type": "number",
+        "minimum": 10,
+        "maximum": 100
+      },
+      "depth": {
+        "type": "number",
+        "minimum": 10,
+        "maximum": 80
+      }
+    },
+    "required": [
+      "width",
+      "depth"
+    ]
+  }
+}
