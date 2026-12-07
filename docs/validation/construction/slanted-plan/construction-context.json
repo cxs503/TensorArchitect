@@ -1,0 +1,192 @@
+{
+  "format": "tensorarchitect-construction-context",
+  "schemaVersion": 1,
+  "projectId": "sketch-575f9aa4d3afc500",
+  "sourceProjectKey": "building-v1:3165:0e66cf58586dee16",
+  "location": "程序化验证，非真实工程地点",
+  "requiredDisciplines": [
+    "architecture",
+    "structure",
+    "hvac",
+    "electrical",
+    "low-voltage",
+    "fire",
+    "plumbing"
+  ],
+  "conditions": [
+    {
+      "id": "source-dimensions",
+      "name": "草图比例、关键尺寸与层高",
+      "discipline": "architecture",
+      "value": "",
+      "unit": "",
+      "source": "",
+      "status": "unconfirmed",
+      "confirmedBy": "",
+      "objectIds": []
+    },
+    {
+      "id": "project-location",
+      "name": "项目地区、场地与规划依据",
+      "discipline": "general",
+      "value": "程序化验证，非真实工程地点",
+      "unit": "",
+      "source": "",
+      "status": "unconfirmed",
+      "confirmedBy": "",
+      "objectIds": []
+    },
+    {
+      "id": "project-use",
+      "name": "建筑用途、规模与人员使用条件",
+      "discipline": "architecture",
+      "value": "other",
+      "unit": "",
+      "source": "",
+      "status": "unconfirmed",
+      "confirmedBy": "",
+      "objectIds": []
+    },
+    {
+      "id": "structural-system",
+      "name": "结构体系与材料方案",
+      "discipline": "structure",
+      "value": "",
+      "unit": "",
+      "source": "",
+      "status": "unconfirmed",
+      "confirmedBy": "",
+      "objectIds": []
+    },
+    {
+      "id": "geotechnical-data",
+      "name": "地勘、地基与基础条件",
+      "discipline": "structure",
+      "value": "",
+      "unit": "",
+      "source": "",
+      "status": "unconfirmed",
+      "confirmedBy": "",
+      "objectIds": []
+    },
+    {
+      "id": "design-actions",
+      "name": "荷载、设防与结构设计依据",
+      "discipline": "structure",
+      "value": "",
+      "unit": "",
+      "source": "",
+      "status": "unconfirmed",
+      "confirmedBy": "",
+      "objectIds": []
+    },
+    {
+      "id": "hvac-conditions",
+      "name": "室内外设计条件、热工与使用时段",
+      "discipline": "hvac",
+      "value": "",
+      "unit": "",
+      "source": "",
+      "status": "unconfirmed",
+      "confirmedBy": "",
+      "objectIds": []
+    },
+    {
+      "id": "electrical-supply",
+      "name": "用电需求、供电条件与可靠性要求",
+      "discipline": "electrical",
+      "value": "",
+      "unit": "",
+      "source": "",
+      "status": "unconfirmed",
+      "confirmedBy": "",
+      "objectIds": []
+    },
+    {
+      "id": "low-voltage-brief",
+      "name": "弱电系统需求与接口",
+      "discipline": "low-voltage",
+      "value": "",
+      "unit": "",
+      "source": "",
+      "status": "unconfirmed",
+      "confirmedBy": "",
+      "objectIds": []
+    },
+    {
+      "id": "fire-design-basis",
+      "name": "防火、疏散与消防系统设计条件",
+      "discipline": "fire",
+      "value": "",
+      "unit": "",
+      "source": "",
+      "status": "unconfirmed",
+      "confirmedBy": "",
+      "objectIds": []
+    },
+    {
+      "id": "plumbing-utilities",
+      "name": "给排水需求、市政接驳与水源条件",
+      "discipline": "plumbing",
+      "value": "",
+      "unit": "",
+      "source": "",
+      "status": "unconfirmed",
+      "confirmedBy": "",
+      "objectIds": []
+    },
+    {
+      "id": "cost-scope",
+      "name": "投资目标、计价时点及费用范围",
+      "discipline": "general",
+      "value": "",
+      "unit": "",
+      "source": "",
+      "status": "unconfirmed",
+      "confirmedBy": "",
+      "objectIds": []
+    }
+  ],
+  "standards": [],
+  "decisions": [],
+  "budget": {
+    "currency": "CNY",
+    "limit": null,
+    "stage": "drawing-budget",
+    "scope": "仅设置一项故意缺报价的楼板测试清单，其他专业未配置。",
+    "scopeDeclaredComplete": false,
+    "measurementMode": "raw",
+    "sourceProjectKey": "building-v1:3165:0e66cf58586dee16",
+    "items": [
+      {
+        "id": "UNPRICED-SLAB",
+        "name": "故意未报价的楼板计量验证项",
+        "objectIds": [
+          "sketch-slab"
+        ],
+        "unit": "m³",
+        "quantity": null,
+        "unitRate": null,
+        "currency": "CNY",
+        "kind": "material",
+        "quantitySource": "netVolume",
+        "factor": 1,
+        "discipline": "structure",
+        "priceSource": "",
+        "priceDate": null,
+        "measurementBasis": "程序化参考楼板的原始体积；单价故意缺失以验证未知状态",
+        "scopeCode": "",
+        "sourceProjectKey": "building-v1:3165:0e66cf58586dee16"
+      }
+    ]
+  },
+  "measurement": {
+    "rule": {
+      "id": "fixture-volume-union",
+      "name": "测试构件优先保留",
+      "source": "此脚本的明确验证条件；非法定计量依据",
+      "basis": "独立比较原生实体并集，空间不计实体材料体积。",
+      "confirmed": true
+    }
+  }
+}

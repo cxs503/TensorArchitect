@@ -20,8 +20,10 @@ import {createBimDelivery,readBCFArchive} from '../dist/core/bim-exchange.js';
 import {measureBimQuantities,priceBimMeasurement} from '../dist/core/bim-measurement.js';
 import {exportInformationIDS} from '../dist/core/bim-rules.js';
 import {beginRelease, failRelease, completeRelease, checkReleaseDependencies, releaseRuntimeHashes} from './release-receipt.mjs';
+import {preparePDFJSAssets} from './vendor-pdfjs.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
+preparePDFJSAssets(root);
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const version = pkg.version;
 if (!/^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(version)) throw new Error('Invalid release version');
@@ -155,8 +157,10 @@ function copyDocs() {
     if (name !== 'project-worker-validation.json' && fs.statSync(path.join(docs, name)).isFile())
       fs.copyFileSync(path.join(docs, name), path.join(root, 'dist/docs', name));
   }
-  const agentEvidence=path.join(docs,'validation/agent-scene');
-  if(fs.existsSync(agentEvidence))fs.cpSync(agentEvidence,path.join(root,'dist/docs/validation/agent-scene'),{recursive:true});
+  for(const name of ['agent-scene','construction','sketch-intake']){
+    const evidenceFolder=path.join(docs,'validation',name);
+    if(fs.existsSync(evidenceFolder))fs.cpSync(evidenceFolder,path.join(root,'dist/docs/validation',name),{recursive:true});
+  }
 }
 
 function sourceArchive() {

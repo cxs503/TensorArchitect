@@ -1,10 +1,22 @@
-# TensorArchitect 0.11.0
+# TensorArchitect 0.12.0
 
 **供 agent 发现、复用、组合和扩展工具，并沉淀可验证成果的 Tensor 工具平台。** Agent 从目标检索已有能力，遇到缺口时开发参数化模块，经隔离执行与独立检查后保存模块、版本及适用范围；新输入复用已有能力并重新检查实际成果。当前通路面向建筑、景观与空间场景，任务入口位于 `agent.html`，既有建筑布局、BIM、案例和专业计算保留为专项工具。平台同时提供机器可读的工具目录、CLI/API、场景查看以及同源 JSON/SVG/OBJ/Blender 脚本交付。协议、复用边界和可复现示例见 [Agent 工具平台](docs/AGENT_TOOL_PLATFORM.md)。
 
 [![Verify TensorArchitect](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml/badge.svg)](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml)
 
-源码与开发入口：[cxs503/TensorArchitect](https://github.com/cxs503/TensorArchitect)。Cloudflare 主入口：[TensorArchitect BIM 工作台](https://tensorarchitect.cxs503.workers.dev/bim.html)（现有私有登录，需获准身份通过 Cloudflare Access）。既有 [Sites 工作台](https://tensorarchitect.chuxuesen.chatgpt.site/)继续保留，需具有访问权限的 ChatGPT 账号。实际线上版本以页面和 `build-info.json` 为准；本次上线、登录及云端执行证据单独记录，不由源码版本推断。
+源码与开发入口：[cxs503/TensorArchitect](https://github.com/cxs503/TensorArchitect)。Cloudflare 主入口：[草图深化与出图](https://tensorarchitect.cxs503.workers.dev/construction.html) · [BIM 工作台](https://tensorarchitect.cxs503.workers.dev/bim.html)。当前 Cloudflare 入口沿用公开访客会话，各访客的云端数据隔离；本机工作档案保存在浏览器。既有 [Sites 工作台](https://tensorarchitect.chuxuesen.chatgpt.site/)继续保留，需具有访问权限的 ChatGPT 账号。实际线上版本以页面和 `build-info.json` 为准；发布与真实模型执行证据单独记录，不由源码版本推断。
+
+## 0.12：从实际草图到同源工程交付
+
+`construction.html` 接通草图来源、几何确认、可编辑 BIM、专业缺项、造价清单和图纸交付，复用现有建模、出图及计算工具。Agent 工具目录同时新增 DXF 草图导入、确认后建模与工程审查入口。
+
+- **接收已有设计**：PNG/JPEG、在本机选页转图的 PDF、受支持的 ASCII DXF，以及原生项目 JSON。DWG 需要先另存为 DXF。图片视觉模型必须显式配置，文字模型可用不代表图像识别已连接。
+- **保留草图形状**：原图叠加可编辑墙线；明确选墙、内外墙类别、比例、层高、墙厚、板厚与洞口高度后转为原生模型。支持斜墙与已给出的凹形轮廓；没有边界时不补造矩形楼板。当前平面导入建立一层，可继续在 BIM 工作台深化多层和构件。
+- **跨专业条件与费用**：独立保存地区、结构、机电、消防等条件、规范来源及人工待决。工程量和有来源、有日期的单价形成分专业预算；未知价格及未完整覆盖的总价保留未知，成本达标与工程合规分别记录。
+- **同源成果**：当前模型对应的 SVG、毫米 DXF、可打印 HTML 图册、IFC、原生项目、实际计算输入/结果、工程量、费用和待处理事项统一打包。文件逐一绑定 SHA-256 和项目版本。支持工作档案下载、IndexedDB 自动保存和恢复。
+- **改动需要重新核对**：草图改动后旧模型不能直接作为本次成果导出；从 BIM 返回后旧人工数量和费用范围保留原版本，不自动重新批准。
+
+本版交付阶段是 `coordination-draft`。任意草图的完整结构布置与构件设计、配筋、全部机电设计、完整地域规范校核和专业签审尚未完成；现有二维框架和稳态管网求解不等同于全专业施工图设计。图片识别返回候选，仍须叠加检查并确认尺度。使用合同和限制见 [草图接入](docs/SKETCH_INTAKE.md) 与 [工程深化及费用](docs/CONSTRUCTION_WORKFLOW.md)。验证样例见 [examples/sketch-intake](examples/sketch-intake)。
 
 [建筑设计全栈任务与工程验收](docs/BUILDING_DESIGN_STACK.md) 定义 12 个任务域、48 个完整工程目标及各自的输入、输出和验收条件。**v0.10 已新增自由平面建模、独立验证的二维框架与稳态管网计算、真实跨层路线、IDS 子集、4D/清单/资产、外部 IFC/Blender、受限 AI 事务和团队 CDE。** 详细的已实现范围、独立证据与专业边界以 [BIM v1 功能与验收](docs/BIM_V1_ACCEPTANCE.md) 为准；既有运行时任务目录保留完整工程目标，未在本轮逐项改写。完整地域规范、商业 BIM 软件接收、专业签审和真实项目工程验收仍未完成。
 

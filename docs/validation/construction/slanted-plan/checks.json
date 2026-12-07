@@ -1,0 +1,569 @@
+[
+  {
+    "id": "geometry-0",
+    "discipline": "architecture",
+    "title": "用户设定退界",
+    "status": "pass",
+    "message": "建筑位于用户设定的退界范围内",
+    "objectIds": [
+      "sketch-building"
+    ],
+    "source": "project-requirement"
+  },
+  {
+    "id": "geometry-1",
+    "discipline": "architecture",
+    "title": "楼层未布置空间",
+    "status": "fail",
+    "message": "该楼层尚未布置可核对的使用空间",
+    "objectIds": [
+      "sketch-level"
+    ],
+    "source": "geometry"
+  },
+  {
+    "id": "geometry-2",
+    "discipline": "architecture",
+    "title": "建筑外包围未完成",
+    "status": "fail",
+    "message": "该层实际外墙没有完整覆盖建筑包络；包络调整后需同步修改构件或明确重新布局",
+    "objectIds": [
+      "sketch-level"
+    ],
+    "source": "geometry"
+  },
+  {
+    "id": "geometry-3",
+    "discipline": "architecture",
+    "title": "用户高度上限",
+    "status": "pass",
+    "message": "计算值 3.6；用户阈值 500",
+    "objectIds": [],
+    "source": "project-requirement"
+  },
+  {
+    "id": "geometry-4",
+    "discipline": "architecture",
+    "title": "几何容积率代理上限",
+    "status": "pass",
+    "message": "计算值 1；用户阈值 50",
+    "objectIds": [],
+    "source": "project-requirement"
+  },
+  {
+    "id": "geometry-5",
+    "discipline": "architecture",
+    "title": "几何覆盖率上限",
+    "status": "pass",
+    "message": "计算值 1；用户阈值 1",
+    "objectIds": [],
+    "source": "project-requirement"
+  },
+  {
+    "id": "geometry-6",
+    "discipline": "architecture",
+    "title": "项目输入复核",
+    "status": "pending",
+    "message": "尚未记录实际场地、尺寸与源资料的人工复核",
+    "objectIds": [],
+    "source": "unconfigured-professional-review"
+  },
+  {
+    "id": "geometry-7",
+    "discipline": "architecture",
+    "title": "法定规划条件",
+    "status": "pending",
+    "message": "需核对红线、法定退界、面积计算口径、日照与项目批准文件",
+    "objectIds": [],
+    "source": "unconfigured-professional-review"
+  },
+  {
+    "id": "geometry-8",
+    "discipline": "architecture",
+    "title": "消防与疏散",
+    "status": "pending",
+    "message": "尚未完成防火分区、疏散距离、楼梯构造、出口数量与消防专业审查",
+    "objectIds": [],
+    "source": "unconfigured-professional-review"
+  },
+  {
+    "id": "geometry-9",
+    "discipline": "architecture",
+    "title": "无障碍",
+    "status": "pending",
+    "message": "尚未完成无障碍通行、坡度、回转空间与设施审查",
+    "objectIds": [],
+    "source": "unconfigured-professional-review"
+  },
+  {
+    "id": "geometry-10",
+    "discipline": "architecture",
+    "title": "结构专业",
+    "status": "pending",
+    "message": "尚未完成结构布置、荷载、抗震、构件设计与基础计算",
+    "objectIds": [],
+    "source": "unconfigured-professional-review"
+  },
+  {
+    "id": "geometry-11",
+    "discipline": "architecture",
+    "title": "机电协同",
+    "status": "pending",
+    "message": "BIM 工作台可检查机电实体与几何碰撞；系统连通、容量、水力/热力/电气计算及专业复核仍未完成",
+    "objectIds": [],
+    "source": "unconfigured-professional-review"
+  },
+  {
+    "id": "geometry-12",
+    "discipline": "architecture",
+    "title": "施工图深度",
+    "status": "pending",
+    "message": "当前矩形模型与图纸不含完整节点、材料做法或专业签审",
+    "objectIds": [],
+    "source": "unconfigured-professional-review"
+  },
+  {
+    "id": "geometry-13",
+    "discipline": "architecture",
+    "title": "场地与规划条件待确认",
+    "status": "warning",
+    "message": "场地矩形仅为导入对象的显示包围范围，非测绘红线；真北、退界和规划指标尚未确认。",
+    "objectIds": [],
+    "source": "project-requirement"
+  },
+  {
+    "id": "geometry-14",
+    "discipline": "architecture",
+    "title": "项目检查阈值待确认",
+    "status": "warning",
+    "message": "项目阈值仅供现有编辑器容纳导入草案，不作为法规或项目设计依据。",
+    "objectIds": [],
+    "source": "project-requirement"
+  },
+  {
+    "id": "geometry-15",
+    "discipline": "architecture",
+    "title": "专业设计与材料条件待补齐",
+    "status": "warning",
+    "message": "只建立所选单层墙、房间及明确洞口；结构、机电、材料、造价与工程设计条件尚待补充。",
+    "objectIds": [],
+    "source": "project-requirement"
+  },
+  {
+    "id": "coordination-0",
+    "discipline": "general",
+    "title": "实体材料分配",
+    "status": "warning",
+    "message": "5 个实体构件尚未指定材料；质量和价格将保留未知。",
+    "objectIds": [
+      "sketch-wall-1",
+      "sketch-wall-2",
+      "sketch-wall-3",
+      "sketch-wall-4",
+      "sketch-slab"
+    ],
+    "source": "bim-coordination"
+  },
+  {
+    "id": "coordination-1",
+    "discipline": "general",
+    "title": "实体碰撞",
+    "status": "fail",
+    "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+    "objectIds": [
+      "sketch-wall-3",
+      "sketch-wall-4"
+    ],
+    "source": "bim-coordination"
+  },
+  {
+    "id": "coordination-2",
+    "discipline": "general",
+    "title": "净距复核候选",
+    "status": "warning",
+    "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+    "objectIds": [
+      "sketch-slab",
+      "sketch-wall-4"
+    ],
+    "source": "bim-coordination"
+  },
+  {
+    "id": "coordination-3",
+    "discipline": "general",
+    "title": "实体碰撞",
+    "status": "fail",
+    "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+    "objectIds": [
+      "sketch-wall-1",
+      "sketch-wall-4"
+    ],
+    "source": "bim-coordination"
+  },
+  {
+    "id": "coordination-4",
+    "discipline": "general",
+    "title": "净距复核候选",
+    "status": "warning",
+    "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+    "objectIds": [
+      "sketch-slab",
+      "sketch-wall-3"
+    ],
+    "source": "bim-coordination"
+  },
+  {
+    "id": "coordination-5",
+    "discipline": "general",
+    "title": "实体碰撞",
+    "status": "fail",
+    "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+    "objectIds": [
+      "sketch-wall-2",
+      "sketch-wall-3"
+    ],
+    "source": "bim-coordination"
+  },
+  {
+    "id": "coordination-6",
+    "discipline": "general",
+    "title": "净距复核候选",
+    "status": "warning",
+    "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+    "objectIds": [
+      "sketch-slab",
+      "sketch-wall-1"
+    ],
+    "source": "bim-coordination"
+  },
+  {
+    "id": "coordination-7",
+    "discipline": "general",
+    "title": "净距复核候选",
+    "status": "warning",
+    "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+    "objectIds": [
+      "sketch-slab",
+      "sketch-wall-2"
+    ],
+    "source": "bim-coordination"
+  },
+  {
+    "id": "coordination-8",
+    "discipline": "general",
+    "title": "实体碰撞",
+    "status": "fail",
+    "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+    "objectIds": [
+      "sketch-wall-1",
+      "sketch-wall-2"
+    ],
+    "source": "bim-coordination"
+  },
+  {
+    "id": "condition-source-dimensions",
+    "discipline": "architecture",
+    "title": "草图比例、关键尺寸与层高",
+    "status": "pending",
+    "message": "需补充条件值、来源及确认人，并明确确认状态。",
+    "objectIds": [],
+    "source": "recorded-project-condition"
+  },
+  {
+    "id": "condition-project-location",
+    "discipline": "general",
+    "title": "项目地区、场地与规划依据",
+    "status": "pending",
+    "message": "需补充条件值、来源及确认人，并明确确认状态。",
+    "objectIds": [],
+    "source": "recorded-project-condition"
+  },
+  {
+    "id": "condition-project-use",
+    "discipline": "architecture",
+    "title": "建筑用途、规模与人员使用条件",
+    "status": "pending",
+    "message": "需补充条件值、来源及确认人，并明确确认状态。",
+    "objectIds": [],
+    "source": "recorded-project-condition"
+  },
+  {
+    "id": "condition-structural-system",
+    "discipline": "structure",
+    "title": "结构体系与材料方案",
+    "status": "pending",
+    "message": "需补充条件值、来源及确认人，并明确确认状态。",
+    "objectIds": [],
+    "source": "recorded-project-condition"
+  },
+  {
+    "id": "condition-geotechnical-data",
+    "discipline": "structure",
+    "title": "地勘、地基与基础条件",
+    "status": "pending",
+    "message": "需补充条件值、来源及确认人，并明确确认状态。",
+    "objectIds": [],
+    "source": "recorded-project-condition"
+  },
+  {
+    "id": "condition-design-actions",
+    "discipline": "structure",
+    "title": "荷载、设防与结构设计依据",
+    "status": "pending",
+    "message": "需补充条件值、来源及确认人，并明确确认状态。",
+    "objectIds": [],
+    "source": "recorded-project-condition"
+  },
+  {
+    "id": "condition-hvac-conditions",
+    "discipline": "hvac",
+    "title": "室内外设计条件、热工与使用时段",
+    "status": "pending",
+    "message": "需补充条件值、来源及确认人，并明确确认状态。",
+    "objectIds": [],
+    "source": "recorded-project-condition"
+  },
+  {
+    "id": "condition-electrical-supply",
+    "discipline": "electrical",
+    "title": "用电需求、供电条件与可靠性要求",
+    "status": "pending",
+    "message": "需补充条件值、来源及确认人，并明确确认状态。",
+    "objectIds": [],
+    "source": "recorded-project-condition"
+  },
+  {
+    "id": "condition-low-voltage-brief",
+    "discipline": "low-voltage",
+    "title": "弱电系统需求与接口",
+    "status": "pending",
+    "message": "需补充条件值、来源及确认人，并明确确认状态。",
+    "objectIds": [],
+    "source": "recorded-project-condition"
+  },
+  {
+    "id": "condition-fire-design-basis",
+    "discipline": "fire",
+    "title": "防火、疏散与消防系统设计条件",
+    "status": "pending",
+    "message": "需补充条件值、来源及确认人，并明确确认状态。",
+    "objectIds": [],
+    "source": "recorded-project-condition"
+  },
+  {
+    "id": "condition-plumbing-utilities",
+    "discipline": "plumbing",
+    "title": "给排水需求、市政接驳与水源条件",
+    "status": "pending",
+    "message": "需补充条件值、来源及确认人，并明确确认状态。",
+    "objectIds": [],
+    "source": "recorded-project-condition"
+  },
+  {
+    "id": "condition-cost-scope",
+    "discipline": "general",
+    "title": "投资目标、计价时点及费用范围",
+    "status": "pending",
+    "message": "需补充条件值、来源及确认人，并明确确认状态。",
+    "objectIds": [],
+    "source": "recorded-project-condition"
+  },
+  {
+    "id": "standards-missing",
+    "discipline": "general",
+    "title": "项目适用规范与设计依据",
+    "status": "pending",
+    "message": "尚未登记项目适用的规范版本、地区、来源及适用性确认。",
+    "objectIds": [],
+    "source": "construction-workflow"
+  },
+  {
+    "id": "analysis-structure",
+    "discipline": "structure",
+    "title": "二维线弹性杆系计算",
+    "status": "pending",
+    "message": "请建立二维分析杆件、材料、截面、支座及荷载。",
+    "objectIds": [],
+    "source": "structure"
+  },
+  {
+    "id": "analysis-mep",
+    "discipline": "plumbing",
+    "title": "给定条件的稳态管网计算",
+    "status": "pending",
+    "message": "请建立管路连接与压力边界。",
+    "objectIds": [],
+    "source": "mep"
+  },
+  {
+    "id": "budget-missing-0",
+    "discipline": "structure",
+    "title": "预算待补：UNPRICED-SLAB",
+    "status": "pending",
+    "message": "尚未提供单价。",
+    "objectIds": [],
+    "source": "explicit-budget"
+  },
+  {
+    "id": "budget-missing-1",
+    "discipline": "structure",
+    "title": "预算待补：UNPRICED-SLAB",
+    "status": "pending",
+    "message": "尚未记录单价来源。",
+    "objectIds": [],
+    "source": "explicit-budget"
+  },
+  {
+    "id": "budget-missing-2",
+    "discipline": "structure",
+    "title": "预算待补：UNPRICED-SLAB",
+    "status": "pending",
+    "message": "尚未记录单价适用日期。",
+    "objectIds": [],
+    "source": "explicit-budget"
+  },
+  {
+    "id": "budget-missing-3",
+    "discipline": "general",
+    "title": "预算待补：scope-unconfirmed",
+    "status": "pending",
+    "message": "预算范围尚未声明完整。",
+    "objectIds": [],
+    "source": "explicit-budget"
+  },
+  {
+    "id": "budget-missing-4",
+    "discipline": "architecture",
+    "title": "预算待补：discipline-cost-missing",
+    "status": "pending",
+    "message": "所要求专业尚未提供清单；不能视为零成本。",
+    "objectIds": [],
+    "source": "explicit-budget"
+  },
+  {
+    "id": "budget-missing-5",
+    "discipline": "hvac",
+    "title": "预算待补：discipline-cost-missing",
+    "status": "pending",
+    "message": "所要求专业尚未提供清单；不能视为零成本。",
+    "objectIds": [],
+    "source": "explicit-budget"
+  },
+  {
+    "id": "budget-missing-6",
+    "discipline": "electrical",
+    "title": "预算待补：discipline-cost-missing",
+    "status": "pending",
+    "message": "所要求专业尚未提供清单；不能视为零成本。",
+    "objectIds": [],
+    "source": "explicit-budget"
+  },
+  {
+    "id": "budget-missing-7",
+    "discipline": "low-voltage",
+    "title": "预算待补：discipline-cost-missing",
+    "status": "pending",
+    "message": "所要求专业尚未提供清单；不能视为零成本。",
+    "objectIds": [],
+    "source": "explicit-budget"
+  },
+  {
+    "id": "budget-missing-8",
+    "discipline": "fire",
+    "title": "预算待补：discipline-cost-missing",
+    "status": "pending",
+    "message": "所要求专业尚未提供清单；不能视为零成本。",
+    "objectIds": [],
+    "source": "explicit-budget"
+  },
+  {
+    "id": "budget-missing-9",
+    "discipline": "plumbing",
+    "title": "预算待补：discipline-cost-missing",
+    "status": "pending",
+    "message": "所要求专业尚未提供清单；不能视为零成本。",
+    "objectIds": [],
+    "source": "explicit-budget"
+  },
+  {
+    "id": "budget-limit",
+    "discipline": "general",
+    "title": "总体造价目标",
+    "status": "pending",
+    "message": "尚未提供总体造价上限。",
+    "objectIds": [],
+    "source": "explicit-budget"
+  },
+  {
+    "id": "scope-architecture",
+    "discipline": "architecture",
+    "title": "建筑完整施工设计",
+    "status": "unsupported",
+    "message": "尚缺：完整构造节点及材料做法设计；法定规划、消防及无障碍综合审查",
+    "objectIds": [],
+    "source": "capability-coverage"
+  },
+  {
+    "id": "scope-structure",
+    "discipline": "structure",
+    "title": "结构完整施工设计",
+    "status": "unsupported",
+    "message": "尚缺：整栋三维结构体系设计与优化；荷载组合、抗震、稳定和地基基础设计；承载力、配筋、节点与构件施工设计",
+    "objectIds": [],
+    "source": "capability-coverage"
+  },
+  {
+    "id": "scope-hvac",
+    "discipline": "hvac",
+    "title": "暖通空调完整施工设计",
+    "status": "unsupported",
+    "message": "尚缺：房间冷热负荷及新风设计；设备选型、系统控制、噪声与完整暖通设计",
+    "objectIds": [],
+    "source": "capability-coverage"
+  },
+  {
+    "id": "scope-electrical",
+    "discipline": "electrical",
+    "title": "强电完整施工设计",
+    "status": "unsupported",
+    "message": "尚缺：负荷计算、供配电系统设计；短路、电压降、保护配合、防雷接地与电缆设计",
+    "objectIds": [],
+    "source": "capability-coverage"
+  },
+  {
+    "id": "scope-low-voltage",
+    "discipline": "low-voltage",
+    "title": "弱电完整施工设计",
+    "status": "unsupported",
+    "message": "尚缺：通信、网络、安防及智能化系统设计；容量、拓扑、可靠性及系统接口计算",
+    "objectIds": [],
+    "source": "capability-coverage"
+  },
+  {
+    "id": "scope-fire",
+    "discipline": "fire",
+    "title": "消防完整施工设计",
+    "status": "unsupported",
+    "message": "尚缺：防火分区与综合疏散设计；消防给水、报警联动、防排烟和消防供电设计；项目适用规范的完整专项审查",
+    "objectIds": [],
+    "source": "capability-coverage"
+  },
+  {
+    "id": "scope-plumbing",
+    "discipline": "plumbing",
+    "title": "给排水完整施工设计",
+    "status": "unsupported",
+    "message": "尚缺：给排水需求、雨水与排水设计；水源、泵组、水池、器具选型及完整系统设计",
+    "objectIds": [],
+    "source": "capability-coverage"
+  },
+  {
+    "id": "scope-general",
+    "discipline": "general",
+    "title": "综合与造价完整施工设计",
+    "status": "unsupported",
+    "message": "尚缺：完整法定计量计价规则；全专业独立审查和正式工程签审",
+    "objectIds": [],
+    "source": "capability-coverage"
+  }
+]

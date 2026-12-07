@@ -17,6 +17,7 @@ const MIME = Object.freeze({
   '.webp': 'image/webp', '.dxf': 'application/dxf', '.obj': 'text/plain; charset=utf-8',
   '.license':'text/plain; charset=utf-8', '.pdf':'application/pdf', '.py':'text/plain; charset=utf-8', '.bcfzip':'application/zip', '.ids':'application/xml', '.xml':'application/xml',
   '.ifc': 'application/x-step', '.gz': 'application/gzip', '.wasm': 'application/wasm',
+  '.bcmap':'application/octet-stream', '.pfb':'application/octet-stream', '.ttf':'font/ttf', '.icc':'application/vnd.iccprofile',
 });
 const EXCLUDED = new Set(['server', 'artifacts', 'node_modules']);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');

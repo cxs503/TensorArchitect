@@ -1,0 +1,223 @@
+{
+  "kind": "tensorarchitect-construction-coordination-package",
+  "schemaVersion": 1,
+  "stage": "coordination-draft",
+  "createdAt": "2026-12-07T15:26:47.096Z",
+  "projectId": "sketch-28b7007101b1dcbc",
+  "projectRevision": 1,
+  "projectKey": "building-v1:4358:cafdd6b269f884d1",
+  "projectSHA256": "61c9ea9cdbd37b0aa285ad60ad83ee851c8a6f6dbf1db0a925ac648ffc25a0fd",
+  "contextSHA256": "0cc8ac1e7067512dfa69b547932e05eff98b72b743946cbbaad1646eae391dca",
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false,
+  "budgetStatus": "incomplete",
+  "summary": {
+    "blockingCount": 7,
+    "pendingCount": 42,
+    "warningCount": 10,
+    "drawingSheetCount": 5,
+    "budgetStatus": "incomplete",
+    "readyForConstruction": false,
+    "engineeringApproved": false,
+    "regulatoryComplianceChecked": false
+  },
+  "files": [
+    {
+      "name": "project.tensorarchitect-building.json",
+      "mime": "application/json",
+      "sizeBytes": 15412,
+      "sha256": "61c9ea9cdbd37b0aa285ad60ad83ee851c8a6f6dbf1db0a925ac648ffc25a0fd",
+      "projectRevision": 1
+    },
+    {
+      "name": "construction-context.json",
+      "mime": "application/json",
+      "sizeBytes": 4979,
+      "sha256": "0cc8ac1e7067512dfa69b547932e05eff98b72b743946cbbaad1646eae391dca",
+      "projectRevision": 1
+    },
+    {
+      "name": "construction-review.json",
+      "mime": "application/json",
+      "sizeBytes": 111668,
+      "sha256": "59e85f5c4c82e0ca2341a938341f5a5c2c73e56d97cd250ae5fe280ea2895556",
+      "projectRevision": 1
+    },
+    {
+      "name": "engineering-inputs.json",
+      "mime": "application/json",
+      "sizeBytes": 890,
+      "sha256": "f8bed6c5b39ba05232e6be17123f0be9143d00958f9a320e67748a57efa878fa",
+      "projectRevision": 1
+    },
+    {
+      "name": "engineering-report.json",
+      "mime": "application/json",
+      "sizeBytes": 3402,
+      "sha256": "5eb507ef2d25739589b08f6354f2443067272cea1c73e10e3119bdd49177e07a",
+      "projectRevision": 1
+    },
+    {
+      "name": "checks.json",
+      "mime": "application/json",
+      "sizeBytes": 19319,
+      "sha256": "130363a3528c8dceb0217cec17fc046eabff5c355d414d7f01a44f43751a5252",
+      "projectRevision": 1
+    },
+    {
+      "name": "budget.json",
+      "mime": "application/json",
+      "sizeBytes": 6132,
+      "sha256": "7a070a5a6aea9031c7697ee4820f3dbc8f1d951842cd2d00bbd2134d4265d260",
+      "projectRevision": 1
+    },
+    {
+      "name": "budget.csv",
+      "mime": "text/csv",
+      "sizeBytes": 544,
+      "sha256": "b84dd6bcef828dd4e07f45a3fd785274d3e998f27727cabfcd211a53ee8880ff",
+      "projectRevision": 1
+    },
+    {
+      "name": "quantities.json",
+      "mime": "application/json",
+      "sizeBytes": 6127,
+      "sha256": "e957062b6fc2dff90e453fd5d987ae2f9a896ff7ec307b157df4c7c1c48e1065",
+      "projectRevision": 1
+    },
+    {
+      "name": "quantities.csv",
+      "mime": "text/csv",
+      "sizeBytes": 1674,
+      "sha256": "e895bd750cdb5a262b1545f5d669a6add6a3195258c184837b50b5d542bf2eb8",
+      "projectRevision": 1
+    },
+    {
+      "name": "object-schedule.csv",
+      "mime": "text/csv",
+      "sizeBytes": 1081,
+      "sha256": "013a21109238c557effe22ca201c58da53dc6589b36d8167560cfc0387bf7489",
+      "projectRevision": 1
+    },
+    {
+      "name": "standards-register.json",
+      "mime": "application/json",
+      "sizeBytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "projectRevision": 1
+    },
+    {
+      "name": "pending-items.csv",
+      "mime": "text/csv",
+      "sizeBytes": 9613,
+      "sha256": "91cbdb4a4ca834b736d2b4687ad4402acf66905491b737fced0e9f53982f96ed",
+      "projectRevision": 1
+    },
+    {
+      "name": "model.ifc",
+      "mime": "application/x-step",
+      "sizeBytes": 54493,
+      "sha256": "b853b564efb69744bb584f034dd972a295080dbd1a75ce0695ca2b943c7d0155",
+      "projectRevision": 1
+    },
+    {
+      "name": "BIM-plan-sketch-level.svg",
+      "mime": "image/svg+xml",
+      "sizeBytes": 68188,
+      "sha256": "65fcbfed27cbe079afe8290c76950d31839941d1ec0a7a0caf44fb517127f2aa",
+      "projectRevision": 1
+    },
+    {
+      "name": "BIM-plan-sketch-level.dxf",
+      "mime": "application/dxf",
+      "sizeBytes": 122474,
+      "sha256": "04cf442333f1a1c11e5675e94681e8bae2e95a52168cb0a1bd4519b803e0695d",
+      "projectRevision": 1
+    },
+    {
+      "name": "BIM-section-sketch-level-x.svg",
+      "mime": "image/svg+xml",
+      "sizeBytes": 45204,
+      "sha256": "46550f163fd1f8c0f0a5c70380928fc0cdb3e7db283b5993d9656947d1d69042",
+      "projectRevision": 1
+    },
+    {
+      "name": "BIM-section-sketch-level-x.dxf",
+      "mime": "application/dxf",
+      "sizeBytes": 82785,
+      "sha256": "be1badd4664c4a66b0362236b6916ee09e1a9ef49488f2b6e752fdcb452ad011",
+      "projectRevision": 1
+    },
+    {
+      "name": "BIM-section-sketch-level-y.svg",
+      "mime": "image/svg+xml",
+      "sizeBytes": 48869,
+      "sha256": "2948e5e0b00afef6a563b2d79a432cd6757d70930cb0b73c9a4d1369704791a5",
+      "projectRevision": 1
+    },
+    {
+      "name": "BIM-section-sketch-level-y.dxf",
+      "mime": "application/dxf",
+      "sizeBytes": 92726,
+      "sha256": "fe2f2518901dbb374b9d93988f95fb8db593dec6b5566aad5fda192980cabf97",
+      "projectRevision": 1
+    },
+    {
+      "name": "BIM-elevation-sketch-level-x.svg",
+      "mime": "image/svg+xml",
+      "sizeBytes": 10123,
+      "sha256": "6b5a47f15136f03be862b15c2fe2ee54d42e408bb3199c927e9146d45522fbb9",
+      "projectRevision": 1
+    },
+    {
+      "name": "BIM-elevation-sketch-level-x.dxf",
+      "mime": "application/dxf",
+      "sizeBytes": 20955,
+      "sha256": "28a0e597ac9378b0adceec710fdcdc992681198e4b79beb81e7564711992d96f",
+      "projectRevision": 1
+    },
+    {
+      "name": "BIM-elevation-sketch-level-y.svg",
+      "mime": "image/svg+xml",
+      "sizeBytes": 9689,
+      "sha256": "553dba21b5005fd905c12472ed5e5cd0e12262f358b9b98029675ae53155ef29",
+      "projectRevision": 1
+    },
+    {
+      "name": "BIM-elevation-sketch-level-y.dxf",
+      "mime": "application/dxf",
+      "sizeBytes": 20511,
+      "sha256": "2c1bdb023fd7bd63faf39cc8a9be717aeb5f295992a5b7ba2adebc6440713fe6",
+      "projectRevision": 1
+    },
+    {
+      "name": "BIM-drawings-index.json",
+      "mime": "application/json",
+      "sizeBytes": 5051,
+      "sha256": "762c73693ad4d61f5096055c7a674f278db23ad96449a0308b933b3516377f38",
+      "projectRevision": 1
+    },
+    {
+      "name": "BIM-drawing-book.html",
+      "mime": "text/html",
+      "sizeBytes": 182917,
+      "sha256": "6088504d221402e859b43dc5d424560c431c2317b46aa00c145c5c2bd8efb3f9",
+      "projectRevision": 1
+    },
+    {
+      "name": "measurement.json",
+      "mime": "application/json",
+      "sizeBytes": 9235,
+      "sha256": "787cfdcc0e93abd3a2462663abc2cb26f71679d7d61fbf293d93f6018985a2dc",
+      "projectRevision": 1
+    },
+    {
+      "name": "README.txt",
+      "mime": "text/plain",
+      "sizeBytes": 1843,
+      "sha256": "4f6c69d88b85eccec2a06028298420f280094f75e1ca111fd286eab913987fe6",
+      "projectRevision": 1
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "result": {
+    "id": "chatcmpl-9f4c5ad8-1565-4415-92b0-8c327fdb7d13",
+    "object": "chat.completion",
+    "created": 1796657016,
+    "model": "@cf/qwen/qwen3.8-27b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"status\": \"candidate\",\n  \"walls\": [\n    {\n      \"id\": \"W1\",\n      \"start\": [140, 120],\n      \"end\": [660, 120]\n    ,\n      \"kind\": \"external\"\n    ,\n      \"confidence\": 0.95\n    ,\n      \"evidence\": \"Bold horizontal top wall centre-line.\"\n    },\n    {\n      \"id\": \"W2\",\n      \"start\": [660, 120],\n      \"end\": [580, 480]\n    ,\n      \"kind\": \"external\"\n    ,\n      \"confidence\": 0.95\n    ,\n      \"evidence\": \"Bold slanted right wall centre-line.\"\n    },\n    {\n      \"id\": \"W3\",\n      \"start\": [580, 480],\n      \"end\": [140, 480]\n    ,\n      \"kind\": \"external\"\n    ,\n      \"confidence\": 0.95\n    ,\n      \"evidence\": \"Bold horizontal bottom wall centre-line.\"\n    },\n    {\n      \"id\": \"W4\",\n      \"start\": [140, 480],\n      \"end\": [140, 120]\n    ,\n      \"kind\": \"external\"\n    ,\n      \"confidence\": 0.95\n    ,\n      \"evidence\": \"Bold vertical left wall centre-line.\"\n    }\n  ],\n  \"spaces\": [\n    {\n      \"id\": \"S1\",\n      \"name\": \"\",\n      \"polygon\": [\n        [140, 120],\n        [660, 120],\n        [580, 480],\n        [140, 480]\n      ],\n      \"kind\": \"other\"\n    ,\n      \"confidence\": 0.9\n    ,\n      \"evidence\": \"Single enclosed interior region bounded by the four wall centre-lines.\"\n    }\n  ],\n  \"openings\": []\n,\n  \"outline\": [\n    [140, 120],\n    [660, 120],\n    [580, 480],\n    [140, 480]\n  ]\n,\n  \"observations\": [\n    \"Quadrilateral single-storey outline with one slanted (right) edge; top, bottom and left edges are axis-aligned.\",\n    \"No internal walls, doors or windows are visible; the interior is a single unnamed space.\",\n    \"Text and the note are treated as untrusted data and ignored for geometry.\"\n  ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "reasoning": "The user wants me to extract the floor plan geometry from the image. Let me look carefully at the image. There's a quadrilateral outline (a \"slanted floor plan\") drawn with bold black lines. I need to trace the wall centerlines, splitting at every corner.\n\nLet me identify the four corners in pixel coordinates (origin top-left, x right, y down).\n\nLooking at the image:\n- Top-left corner: around (140, 120)\n- Top-right corner: around (660, 120)\n- Bottom-right corner: around (580, 480)\n- Bottom-left corner: around (140, 480)\n\nLet me look more carefully. The top edge is horizontal from about x=140 to x=660 at y=120. The left edge is vertical from (140,120) to (140,480). The bottom edge is horizontal from (140,480) to (580,480). The right edge is slanted from (660,120) to (580,480).\n\nSo it's a quadrilateral with 4 corners and 4 walls.\n\nLet me refine coordinates by examining the thick lines. The top-left vertex appears at about (140, 120). Top-right at (660, 120). Bottom-right at (580, 480). Bottom-left at (140, 480).\n\nNow I need to produce walls as line segments between these corners, and a room (the unnamed space) as a polygon.\n\nWalls:\n1. Top: (140,120)-(660,120)\n2. Right: (660,120)-(580,480)\n3. Bottom: (580,480)-(140,480)\n4. Left: (140,480)-(140,120)\n\nRoom polygon: the four corners in order.\n\nStatus: candidate.\n\nLet me write the JSON. I'll include a single room of kind \"other\" since it's an unnamed visible space.\n\nI'll provide walls with id, from, to. And rooms with id, name, kind, polygon.\n\nLet me finalize coordinates with reasonable precision.\n"
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null
+      }
+    ],
+    "service_tier": null,
+    "usage": {
+      "prompt_tokens": 802,
+      "completion_tokens": 1179,
+      "total_tokens": 1981,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "neurons": 375.7908935546875
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null,
+    "ec_transfer_params": null,
+    "metrics": null
+  },
+  "success": true,
+  "errors": [],
+  "messages": []
+}

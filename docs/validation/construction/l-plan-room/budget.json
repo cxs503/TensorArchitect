@@ -1,0 +1,223 @@
+{
+  "format": "tensorarchitect-construction-budget",
+  "schemaVersion": 1,
+  "projectId": "sketch-28b7007101b1dcbc",
+  "projectRevision": 1,
+  "projectKey": "building-v1:4358:cafdd6b269f884d1",
+  "status": "incomplete",
+  "currency": "CNY",
+  "limit": null,
+  "stage": "drawing-budget",
+  "scope": "仅设置一项故意缺报价的楼板测试清单，其他专业未配置。",
+  "scopeDeclaredComplete": false,
+  "measurementMode": "raw",
+  "knownCost": 0,
+  "totalCost": null,
+  "complete": false,
+  "remaining": null,
+  "knownOverrun": 0,
+  "rows": [
+    {
+      "id": "UNPRICED-SLAB",
+      "name": "故意未报价的楼板计量验证项",
+      "objectIds": [
+        "sketch-slab"
+      ],
+      "unit": "m³",
+      "quantity": null,
+      "unitRate": null,
+      "currency": "CNY",
+      "kind": "material",
+      "quantitySource": "netVolume",
+      "factor": 1,
+      "discipline": "structure",
+      "priceSource": "",
+      "priceDate": null,
+      "measurementBasis": "程序化参考楼板的原始体积；单价故意缺失以验证未知状态",
+      "scopeCode": "",
+      "sourceProjectKey": "building-v1:4358:cafdd6b269f884d1",
+      "baseQuantity": 9.642857142857142,
+      "calculatedQuantity": 9.642857142857142,
+      "cost": null,
+      "missingObjectIds": [],
+      "status": "incomplete",
+      "reasons": [
+        {
+          "code": "unit-rate-unknown",
+          "message": "尚未提供单价。"
+        },
+        {
+          "code": "price-source-missing",
+          "message": "尚未记录单价来源。"
+        },
+        {
+          "code": "price-date-missing",
+          "message": "尚未记录单价适用日期。"
+        }
+      ],
+      "quantityMethod": "native-bim-geometry"
+    }
+  ],
+  "byDiscipline": [
+    {
+      "id": "architecture",
+      "discipline": "architecture",
+      "required": true,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    },
+    {
+      "id": "structure",
+      "discipline": "structure",
+      "required": true,
+      "rowCount": 1,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "incomplete"
+    },
+    {
+      "id": "hvac",
+      "discipline": "hvac",
+      "required": true,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    },
+    {
+      "id": "electrical",
+      "discipline": "electrical",
+      "required": true,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    },
+    {
+      "id": "low-voltage",
+      "discipline": "low-voltage",
+      "required": true,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    },
+    {
+      "id": "fire",
+      "discipline": "fire",
+      "required": true,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    },
+    {
+      "id": "plumbing",
+      "discipline": "plumbing",
+      "required": true,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    },
+    {
+      "id": "general",
+      "discipline": "general",
+      "required": false,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    }
+  ],
+  "totals": [
+    {
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "unpricedCount": 1,
+      "incompleteCount": 1
+    }
+  ],
+  "missing": [
+    {
+      "itemId": "UNPRICED-SLAB",
+      "discipline": "structure",
+      "code": "unit-rate-unknown",
+      "message": "尚未提供单价。"
+    },
+    {
+      "itemId": "UNPRICED-SLAB",
+      "discipline": "structure",
+      "code": "price-source-missing",
+      "message": "尚未记录单价来源。"
+    },
+    {
+      "itemId": "UNPRICED-SLAB",
+      "discipline": "structure",
+      "code": "price-date-missing",
+      "message": "尚未记录单价适用日期。"
+    },
+    {
+      "code": "scope-unconfirmed",
+      "message": "预算范围尚未声明完整。"
+    },
+    {
+      "code": "discipline-cost-missing",
+      "discipline": "architecture",
+      "message": "所要求专业尚未提供清单；不能视为零成本。"
+    },
+    {
+      "code": "discipline-cost-missing",
+      "discipline": "hvac",
+      "message": "所要求专业尚未提供清单；不能视为零成本。"
+    },
+    {
+      "code": "discipline-cost-missing",
+      "discipline": "electrical",
+      "message": "所要求专业尚未提供清单；不能视为零成本。"
+    },
+    {
+      "code": "discipline-cost-missing",
+      "discipline": "low-voltage",
+      "message": "所要求专业尚未提供清单；不能视为零成本。"
+    },
+    {
+      "code": "discipline-cost-missing",
+      "discipline": "fire",
+      "message": "所要求专业尚未提供清单；不能视为零成本。"
+    },
+    {
+      "code": "discipline-cost-missing",
+      "discipline": "plumbing",
+      "message": "所要求专业尚未提供清单；不能视为零成本。"
+    }
+  ],
+  "regulatoryComplianceChecked": false,
+  "assumptions": [
+    "knownCost 仅为本币种已计算金额小计；未知或缺失费用不会作为零金额通过预算。",
+    "预算范围完整声明不等于工程合规或第三方造价审定。",
+    "原始几何计量按构件分别计算；未自动执行法定清单扣减、税费、汇率、钢筋或措施项目规则。",
+    "构件优先扣减仅在显式选择、报告有效且项目规则已确认时使用；材料分层、未知实体及外部模型可能不支持。",
+    "单价、数量乘数、费用范围和时间依据均来自明确输入。"
+  ]
+}

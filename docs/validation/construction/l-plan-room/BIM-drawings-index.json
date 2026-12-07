@@ -1,0 +1,205 @@
+{
+  "format": "tensorarchitect-bim-drawings",
+  "schemaVersion": 1,
+  "projectId": "sketch-28b7007101b1dcbc",
+  "projectRevision": 1,
+  "units": "mm",
+  "worldUnits": "m",
+  "projection": "wireframe-no-hidden-line-removal",
+  "notes": [
+    "SVG 按所列实际比例在 A3 纸上以 100% 打印；DXF 是 1:1 毫米模型空间。",
+    "粗线对应真实剖切，投影保留可追溯的原生构件 ID，未执行隐藏线消除。",
+    "协调模型不包含完整施工节点或专业签审。"
+  ],
+  "sheets": [
+    {
+      "id": "BIM-plan-sketch-level",
+      "title": "草图所示楼层 · BIM 综合平面",
+      "view": {
+        "kind": "plan",
+        "levelId": "sketch-level",
+        "buildingId": "sketch-building",
+        "axis": "y",
+        "position": 1.2,
+        "cutHeight": 1.2,
+        "preferredScale": 100
+      },
+      "scale": 100,
+      "scaleAdjusted": false,
+      "paper": "A3",
+      "svg": "BIM-plan-sketch-level.svg",
+      "dxf": "BIM-plan-sketch-level.dxf",
+      "objectIds": [
+        "sketch-wall-1",
+        "sketch-wall-2",
+        "sketch-wall-3",
+        "sketch-wall-4",
+        "sketch-wall-5",
+        "sketch-wall-6",
+        "sketch-slab",
+        "sketch-room-1"
+      ],
+      "primitiveCount": 318,
+      "bounds": {
+        "min": [
+          0.009999999999999995,
+          0.009999999999999995
+        ],
+        "max": [
+          10.209999999999999,
+          6.638571428571429
+        ]
+      }
+    },
+    {
+      "id": "BIM-section-sketch-level-x",
+      "title": "BIM X 向综合剖面",
+      "view": {
+        "kind": "section",
+        "levelId": "sketch-level",
+        "buildingId": "sketch-building",
+        "axis": "x",
+        "position": 5.11,
+        "cutHeight": 1.2,
+        "preferredScale": 100
+      },
+      "scale": 100,
+      "scaleAdjusted": false,
+      "paper": "A3",
+      "svg": "BIM-section-sketch-level-x.svg",
+      "dxf": "BIM-section-sketch-level-x.dxf",
+      "objectIds": [
+        "sketch-wall-1",
+        "sketch-wall-3",
+        "sketch-wall-4",
+        "sketch-wall-5",
+        "sketch-wall-6",
+        "sketch-slab"
+      ],
+      "primitiveCount": 211,
+      "bounds": {
+        "min": [
+          0.009999999999999995,
+          -0.20000000000002216
+        ],
+        "max": [
+          6.638571428571429,
+          3.4
+        ]
+      }
+    },
+    {
+      "id": "BIM-section-sketch-level-y",
+      "title": "BIM Y 向综合剖面",
+      "view": {
+        "kind": "section",
+        "levelId": "sketch-level",
+        "buildingId": "sketch-building",
+        "axis": "y",
+        "position": 3.3242857142857143,
+        "cutHeight": 1.2,
+        "preferredScale": 100
+      },
+      "scale": 100,
+      "scaleAdjusted": false,
+      "paper": "A3",
+      "svg": "BIM-section-sketch-level-y.svg",
+      "dxf": "BIM-section-sketch-level-y.dxf",
+      "objectIds": [
+        "sketch-wall-1",
+        "sketch-wall-2",
+        "sketch-wall-3",
+        "sketch-wall-4",
+        "sketch-wall-6",
+        "sketch-slab"
+      ],
+      "primitiveCount": 247,
+      "bounds": {
+        "min": [
+          0.009999999999999995,
+          -0.2
+        ],
+        "max": [
+          10.209999999999999,
+          3.4
+        ]
+      }
+    },
+    {
+      "id": "BIM-elevation-sketch-level-x",
+      "title": "BIM 东立面线框",
+      "view": {
+        "kind": "elevation",
+        "levelId": "sketch-level",
+        "buildingId": "sketch-building",
+        "axis": "x",
+        "position": 5.11,
+        "cutHeight": 1.2,
+        "preferredScale": 100
+      },
+      "scale": 100,
+      "scaleAdjusted": false,
+      "paper": "A3",
+      "svg": "BIM-elevation-sketch-level-x.svg",
+      "dxf": "BIM-elevation-sketch-level-x.dxf",
+      "objectIds": [
+        "sketch-wall-1",
+        "sketch-wall-2",
+        "sketch-wall-3",
+        "sketch-wall-4",
+        "sketch-wall-5",
+        "sketch-wall-6",
+        "sketch-slab"
+      ],
+      "primitiveCount": 35,
+      "bounds": {
+        "min": [
+          0.009999999999999995,
+          -0.2
+        ],
+        "max": [
+          6.638571428571429,
+          3.4
+        ]
+      }
+    },
+    {
+      "id": "BIM-elevation-sketch-level-y",
+      "title": "BIM 南立面线框",
+      "view": {
+        "kind": "elevation",
+        "levelId": "sketch-level",
+        "buildingId": "sketch-building",
+        "axis": "y",
+        "position": 3.3242857142857143,
+        "cutHeight": 1.2,
+        "preferredScale": 100
+      },
+      "scale": 100,
+      "scaleAdjusted": false,
+      "paper": "A3",
+      "svg": "BIM-elevation-sketch-level-y.svg",
+      "dxf": "BIM-elevation-sketch-level-y.dxf",
+      "objectIds": [
+        "sketch-wall-1",
+        "sketch-wall-2",
+        "sketch-wall-3",
+        "sketch-wall-4",
+        "sketch-wall-5",
+        "sketch-wall-6",
+        "sketch-slab"
+      ],
+      "primitiveCount": 35,
+      "bounds": {
+        "min": [
+          0.009999999999999995,
+          -0.2
+        ],
+        "max": [
+          10.209999999999999,
+          3.4
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "format": "tensorarchitect-sketch-fixtures",
+  "version": 1,
+  "purpose": "Synthetic, explicitly dimensioned software validation only; not a building design.",
+  "visionExecuted": false,
+  "cases": [
+    {
+      "id": "l-plan",
+      "image": "l-plan.png",
+      "imageSHA256": "28b7007101b1dcbce68e409b536c38134a4b4968ed8d04909a69dd13022fac5f",
+      "imageBytes": 17333,
+      "expectedCandidate": "l-plan.candidate.json",
+      "expectedWallCount": 6,
+      "referencePixelVertices": [
+        [
+          120,
+          120
+        ],
+        [
+          680,
+          120
+        ],
+        [
+          680,
+          300
+        ],
+        [
+          400,
+          300
+        ],
+        [
+          400,
+          480
+        ],
+        [
+          120,
+          480
+        ]
+      ],
+      "referenceMetresPerPixel": 0.017857142857142856,
+      "referenceOutlineAreaM2": 48.21428571428571,
+      "calibration": {
+        "start": [
+          120,
+          120
+        ],
+        "end": [
+          680,
+          120
+        ],
+        "metres": 10,
+        "confirmed": true
+      },
+      "confirmedFixtureOnlyInputs": {
+        "levelHeight": 3.6,
+        "wallThickness": 0.2,
+        "slabThickness": 0.2
+      },
+      "recognitionEvaluation": "Compare an actual model response to this reference; never pass the reference candidate to vision as its answer. Pixel error includes line thickness; inspect all omitted/extra edges."
+    },
+    {
+      "id": "slanted-plan",
+      "image": "slanted-plan.png",
+      "imageSHA256": "575f9aa4d3afc500d61679409e5771732a871f36683358f4e73b06181491cd25",
+      "imageBytes": 17797,
+      "expectedCandidate": "slanted-plan.candidate.json",
+      "expectedWallCount": 4,
+      "referencePixelVertices": [
+        [
+          140,
+          120
+        ],
+        [
+          660,
+          120
+        ],
+        [
+          580,
+          480
+        ],
+        [
+          140,
+          480
+        ]
+      ],
+      "referenceMetresPerPixel": 0.019230769230769232,
+      "referenceOutlineAreaM2": 63.90532544378699,
+      "calibration": {
+        "start": [
+          140,
+          120
+        ],
+        "end": [
+          660,
+          120
+        ],
+        "metres": 10,
+        "confirmed": true
+      },
+      "confirmedFixtureOnlyInputs": {
+        "levelHeight": 3.6,
+        "wallThickness": 0.2,
+        "slabThickness": 0.2
+      },
+      "recognitionEvaluation": "Compare an actual model response to this reference; never pass the reference candidate to vision as its answer. Pixel error includes line thickness; inspect all omitted/extra edges."
+    }
+  ]
+}

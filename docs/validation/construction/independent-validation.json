@@ -1,0 +1,922 @@
+{
+  "format": "tensorarchitect-construction-independent-validation",
+  "schemaVersion": 1,
+  "status": "passed",
+  "validatedAt": "2026-12-07T15:26:48.064354+00:00",
+  "generationSHA256": "f58d2a90afe50d763cf0cab1742b606789a5ec866a57a7b679bea6d04c36fdbc",
+  "visionExecuted": false,
+  "method": "Explicit pixel/calibration oracle; native IfcOpenShell OCC and schema validation; ezdxf real DXF audit and coordinates; Shapely independent polygon union; zipfile CRC and hashlib SHA-256.",
+  "versions": {
+    "python": "3.12.16",
+    "ifcopenshell": "0.9.0.post1",
+    "ezdxf": "1.4.5",
+    "numpy": "2.3.5",
+    "shapely": "2.2.0"
+  },
+  "tolerance": {
+    "absoluteLengthMetres": 1e-06,
+    "absoluteAreaM2": 1e-06,
+    "absoluteVolumeM3": 1e-06,
+    "relative": 1e-07,
+    "displayedDimensionMm": 0.500001
+  },
+  "sourceChecks": [
+    {
+      "path": "dist/core/bim-authoring.js",
+      "expectedSHA256": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+      "actualSHA256": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d"
+    },
+    {
+      "path": "dist/core/bim-drawings.js",
+      "expectedSHA256": "b3b79dbb2cd4a87a50f990cf4ba3d601ba52f3a7a88bd8e20aa23af513534fbe",
+      "actualSHA256": "b3b79dbb2cd4a87a50f990cf4ba3d601ba52f3a7a88bd8e20aa23af513534fbe"
+    },
+    {
+      "path": "dist/core/bim-engineering-math.js",
+      "expectedSHA256": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+      "actualSHA256": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17"
+    },
+    {
+      "path": "dist/core/bim-engineering-schema.js",
+      "expectedSHA256": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+      "actualSHA256": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177"
+    },
+    {
+      "path": "dist/core/bim-engineering.js",
+      "expectedSHA256": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+      "actualSHA256": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac"
+    },
+    {
+      "path": "dist/core/bim-exchange.js",
+      "expectedSHA256": "d0beee29410a60dcaa0cbf3b2d927b23bf6df6cfee97cc1aaa4c16098bf3958a",
+      "actualSHA256": "d0beee29410a60dcaa0cbf3b2d927b23bf6df6cfee97cc1aaa4c16098bf3958a"
+    },
+    {
+      "path": "dist/core/bim-federation-schema.js",
+      "expectedSHA256": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+      "actualSHA256": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02"
+    },
+    {
+      "path": "dist/core/bim-geometry.js",
+      "expectedSHA256": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+      "actualSHA256": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3"
+    },
+    {
+      "path": "dist/core/bim-lifecycle.js",
+      "expectedSHA256": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+      "actualSHA256": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb"
+    },
+    {
+      "path": "dist/core/bim-measurement.js",
+      "expectedSHA256": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5",
+      "actualSHA256": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5"
+    },
+    {
+      "path": "dist/core/bim-mep.js",
+      "expectedSHA256": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+      "actualSHA256": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799"
+    },
+    {
+      "path": "dist/core/bim-model.js",
+      "expectedSHA256": "112508db5cd2335061a78f27352130a93baf08c47928d7601473040653237607",
+      "actualSHA256": "112508db5cd2335061a78f27352130a93baf08c47928d7601473040653237607"
+    },
+    {
+      "path": "dist/core/bim-rules-spatial.js",
+      "expectedSHA256": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
+      "actualSHA256": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204"
+    },
+    {
+      "path": "dist/core/bim-rules.js",
+      "expectedSHA256": "1d4de8a3f58c964b0e5b75614cb9d5d73cccd3462f32019ead7f7dad9ef8310b",
+      "actualSHA256": "1d4de8a3f58c964b0e5b75614cb9d5d73cccd3462f32019ead7f7dad9ef8310b"
+    },
+    {
+      "path": "dist/core/bim-schema.js",
+      "expectedSHA256": "2f31ccc88a23d528321e63506b9af2e1c46ec0f0952d6fa0c563eafc53d5ada8",
+      "actualSHA256": "2f31ccc88a23d528321e63506b9af2e1c46ec0f0952d6fa0c563eafc53d5ada8"
+    },
+    {
+      "path": "dist/core/bim-structural.js",
+      "expectedSHA256": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+      "actualSHA256": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0"
+    },
+    {
+      "path": "dist/core/building-area-policy.js",
+      "expectedSHA256": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+      "actualSHA256": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83"
+    },
+    {
+      "path": "dist/core/building-drawings.js",
+      "expectedSHA256": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+      "actualSHA256": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19"
+    },
+    {
+      "path": "dist/core/building-io.js",
+      "expectedSHA256": "b503d04f36795821330cba9d08cad0ce3ba7a87d985516592bf101cf8a3f4f61",
+      "actualSHA256": "b503d04f36795821330cba9d08cad0ce3ba7a87d985516592bf101cf8a3f4f61"
+    },
+    {
+      "path": "dist/core/building-project.js",
+      "expectedSHA256": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+      "actualSHA256": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998"
+    },
+    {
+      "path": "dist/core/building-spatial-solver.js",
+      "expectedSHA256": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+      "actualSHA256": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff"
+    },
+    {
+      "path": "dist/core/building-stairs.js",
+      "expectedSHA256": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+      "actualSHA256": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08"
+    },
+    {
+      "path": "dist/core/building-types.js",
+      "expectedSHA256": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+      "actualSHA256": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f"
+    },
+    {
+      "path": "dist/core/construction-cost.js",
+      "expectedSHA256": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1",
+      "actualSHA256": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1"
+    },
+    {
+      "path": "dist/core/construction-workflow.js",
+      "expectedSHA256": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93",
+      "actualSHA256": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93"
+    },
+    {
+      "path": "dist/core/sketch-intake.js",
+      "expectedSHA256": "926d0bccf043abd6d91fcff303bcb1755a1ba48b122eeafa73545df221695684",
+      "actualSHA256": "926d0bccf043abd6d91fcff303bcb1755a1ba48b122eeafa73545df221695684"
+    },
+    {
+      "path": "dist/vendor/earcut.js",
+      "expectedSHA256": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca",
+      "actualSHA256": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca"
+    },
+    {
+      "path": "examples/sketch-intake/generate-fixtures.py",
+      "expectedSHA256": "59e306bbc215f2ca261711ead54bf852a39e2923b2e25e5cf33af06cc49d0d72",
+      "actualSHA256": "59e306bbc215f2ca261711ead54bf852a39e2923b2e25e5cf33af06cc49d0d72"
+    },
+    {
+      "path": "examples/sketch-intake/l-plan.candidate.json",
+      "expectedSHA256": "5f1a15e288e47fa51772cbd11f79dbf98d8815cb2b0a86f1fea099e19400c075",
+      "actualSHA256": "5f1a15e288e47fa51772cbd11f79dbf98d8815cb2b0a86f1fea099e19400c075"
+    },
+    {
+      "path": "examples/sketch-intake/l-plan.dxf",
+      "expectedSHA256": "eba1be02dc074e3f109fc870b5cfa1cec08aa725561431c3bb6dba1f8c0aadfa",
+      "actualSHA256": "eba1be02dc074e3f109fc870b5cfa1cec08aa725561431c3bb6dba1f8c0aadfa"
+    },
+    {
+      "path": "examples/sketch-intake/l-plan.png",
+      "expectedSHA256": "28b7007101b1dcbce68e409b536c38134a4b4968ed8d04909a69dd13022fac5f",
+      "actualSHA256": "28b7007101b1dcbce68e409b536c38134a4b4968ed8d04909a69dd13022fac5f"
+    },
+    {
+      "path": "examples/sketch-intake/manifest.json",
+      "expectedSHA256": "18216c9a62a7d689e7906e9b9fe6d9e3753c464baee6f5462d7faf193a312da8",
+      "actualSHA256": "18216c9a62a7d689e7906e9b9fe6d9e3753c464baee6f5462d7faf193a312da8"
+    },
+    {
+      "path": "examples/sketch-intake/slanted-plan.candidate.json",
+      "expectedSHA256": "e418d0d96189987f8197e9f404bc0884a71b90fdab62fbe0972a66ee46061ae8",
+      "actualSHA256": "e418d0d96189987f8197e9f404bc0884a71b90fdab62fbe0972a66ee46061ae8"
+    },
+    {
+      "path": "examples/sketch-intake/slanted-plan.dxf",
+      "expectedSHA256": "23c377b1d4384eddaeedf196377d18dd296b471d01ae93071db4b9d68d43405b",
+      "actualSHA256": "23c377b1d4384eddaeedf196377d18dd296b471d01ae93071db4b9d68d43405b"
+    },
+    {
+      "path": "examples/sketch-intake/slanted-plan.png",
+      "expectedSHA256": "575f9aa4d3afc500d61679409e5771732a871f36683358f4e73b06181491cd25",
+      "actualSHA256": "575f9aa4d3afc500d61679409e5771732a871f36683358f4e73b06181491cd25"
+    },
+    {
+      "path": "scripts/verify-construction-package.mjs",
+      "expectedSHA256": "930379a0f4c3e09963232e46646a5d4b1ece38f9badbe1dc13efc3213084c7ff",
+      "actualSHA256": "930379a0f4c3e09963232e46646a5d4b1ece38f9badbe1dc13efc3213084c7ff"
+    },
+    {
+      "path": "scripts/verify-construction-package.py",
+      "expectedSHA256": "24ef3488e210f5a26cb47e53b360f42bbf97dfeb5719c3421bb62a6de277e2ff",
+      "actualSHA256": "24ef3488e210f5a26cb47e53b360f42bbf97dfeb5719c3421bb62a6de277e2ff"
+    }
+  ],
+  "sourceHashMismatches": [],
+  "cases": [
+    {
+      "id": "l-plan",
+      "status": "passed",
+      "variant": "unchanged-programmatic-reference",
+      "candidateProvenance": "programmatically authored reference; not a model response",
+      "visionExecuted": false,
+      "referenceMetresPerPixel": 0.017857142857142856,
+      "referenceOutlineAreaM2": 48.214285714285715,
+      "package": {
+        "zipSHA256": "b27c80203f6e6ad6ce857d8783fcbfc6e08fbfccdebf223ea5846fc35191501c",
+        "zipBytes": 953263,
+        "fileCount": 29,
+        "allFileHashesAndRevisionsMatch": true,
+        "crcErrors": 0
+      },
+      "ifc": {
+        "ifcSHA256": "2a99b29f4fd7ab7ae323e35885c9b6817280b0f0497f554b415ede8587b96397",
+        "schema": "IFC4",
+        "schemaErrors": 0,
+        "lengthUnitScaleToMetres": 1,
+        "wallChecks": [
+          {
+            "objectId": "sketch-wall-1",
+            "sourceWallId": "wall-1",
+            "sourceLengthMetres": 10.0,
+            "directionXY": [
+              1.0,
+              0.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 6.7999999999999625,
+            "expectedVolumeM3": 6.8,
+            "volumeAbsoluteErrorM3": 3.730349362740526e-14,
+            "coordinateAbsoluteErrorMetres": 1.428571400063916e-09
+          },
+          {
+            "objectId": "sketch-wall-2",
+            "sourceWallId": "wall-2",
+            "sourceLengthMetres": 3.214285714285715,
+            "directionXY": [
+              0.0,
+              -1.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 2.1857142827999767,
+            "expectedVolumeM3": 2.1857142857142864,
+            "volumeAbsoluteErrorM3": 2.9143096824668646e-09,
+            "coordinateAbsoluteErrorMetres": 3.5714284862820023e-09
+          },
+          {
+            "objectId": "sketch-wall-3",
+            "sourceWallId": "wall-3",
+            "sourceLengthMetres": 4.999999999999999,
+            "directionXY": [
+              -1.0,
+              0.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 3.40000000000001,
+            "expectedVolumeM3": 3.3999999999999995,
+            "volumeAbsoluteErrorM3": 1.0658141036401503e-14,
+            "coordinateAbsoluteErrorMetres": 4.2857145332586555e-09
+          },
+          {
+            "objectId": "sketch-wall-4",
+            "sourceWallId": "wall-4",
+            "sourceLengthMetres": 3.2142857142857144,
+            "directionXY": [
+              0.0,
+              -1.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 2.185714282799993,
+            "expectedVolumeM3": 2.185714285714286,
+            "volumeAbsoluteErrorM3": 2.9142928070768903e-09,
+            "coordinateAbsoluteErrorMetres": 9.285714419604574e-09
+          },
+          {
+            "objectId": "sketch-wall-5",
+            "sourceWallId": "wall-5",
+            "sourceLengthMetres": 5.0,
+            "directionXY": [
+              -1.0,
+              0.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 3.4,
+            "expectedVolumeM3": 3.4,
+            "volumeAbsoluteErrorM3": 0.0,
+            "coordinateAbsoluteErrorMetres": 1.3877787807814457e-17
+          },
+          {
+            "objectId": "sketch-wall-6",
+            "sourceWallId": "wall-6",
+            "sourceLengthMetres": 6.428571428571429,
+            "directionXY": [
+              0.0,
+              1.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 4.371428572400001,
+            "expectedVolumeM3": 4.371428571428572,
+            "volumeAbsoluteErrorM3": 9.714291593354574e-10,
+            "coordinateAbsoluteErrorMetres": 4.999999969612645e-09
+          }
+        ],
+        "slab": {
+          "count": 1,
+          "topAreaM2": 48.21428575,
+          "referenceAreaM2": 48.214285714285715,
+          "boundingRectangleAreaM2": 64.28571428571429,
+          "boundingRectangleExcessAreaM2": 16.071428571428577,
+          "referenceIsConcave": true,
+          "topFootprintSymmetricDifferenceM2": 3.5714282642373973e-08,
+          "occVolumeM3": 9.642857150000001,
+          "volumeAbsoluteErrorM3": 7.1428569725640045e-09
+        },
+        "spaceChecks": []
+      },
+      "dxf": {
+        "planFile": "BIM-plan-sketch-level.dxf",
+        "sheetCount": 5,
+        "sheets": [
+          {
+            "file": "BIM-elevation-sketch-level-x.dxf",
+            "sha256": "4c174b517f4d0e2ec3a6237bf9cbf92789ce46218354d876d23bd673bb241aa3",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 46,
+            "associatedEntityCount": 46
+          },
+          {
+            "file": "BIM-elevation-sketch-level-y.dxf",
+            "sha256": "3ed9f9c46c7d249ab52b803e638bdcb2d67fb65f85983948b8a5383e291a2eef",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 46,
+            "associatedEntityCount": 46
+          },
+          {
+            "file": "BIM-plan-sketch-level.dxf",
+            "sha256": "2ed80a5fe20ae9afbdac228f116a593b3d59e6c3bab4085d25270d53f8505027",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 328,
+            "associatedEntityCount": 328
+          },
+          {
+            "file": "BIM-section-sketch-level-x.dxf",
+            "sha256": "f5c05c3ef9600992a142cb94f2b7d6a50655c83bb9f67f62014804b6bd753107",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 222,
+            "associatedEntityCount": 222
+          },
+          {
+            "file": "BIM-section-sketch-level-y.dxf",
+            "sha256": "846f76b52192bc3580fefb6f6407b888d5b8a98b61e9450111af612fcf0ce2a4",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 258,
+            "associatedEntityCount": 258
+          }
+        ],
+        "wallChecks": [
+          {
+            "objectId": "sketch-wall-1",
+            "lineCount": 8,
+            "sourceLengthMetres": 10.0,
+            "displayedDimensionMm": 10000.0,
+            "coordinateAbsoluteErrorMetres": 2.8571450760850325e-11
+          },
+          {
+            "objectId": "sketch-wall-2",
+            "lineCount": 8,
+            "sourceLengthMetres": 3.214285714285715,
+            "displayedDimensionMm": 3214.0,
+            "coordinateAbsoluteErrorMetres": 2.857092340491363e-11
+          },
+          {
+            "objectId": "sketch-wall-3",
+            "lineCount": 8,
+            "sourceLengthMetres": 4.999999999999999,
+            "displayedDimensionMm": 5000.0,
+            "coordinateAbsoluteErrorMetres": 1.4285989058393511e-11
+          },
+          {
+            "objectId": "sketch-wall-4",
+            "lineCount": 8,
+            "sourceLengthMetres": 3.2142857142857144,
+            "displayedDimensionMm": 3214.0,
+            "coordinateAbsoluteErrorMetres": 1.4285905791666664e-11
+          },
+          {
+            "objectId": "sketch-wall-5",
+            "lineCount": 8,
+            "sourceLengthMetres": 5.0,
+            "displayedDimensionMm": 5000.0,
+            "coordinateAbsoluteErrorMetres": 1.3877787807814457e-17
+          },
+          {
+            "objectId": "sketch-wall-6",
+            "lineCount": 8,
+            "sourceLengthMetres": 6.428571428571429,
+            "displayedDimensionMm": 6429.0,
+            "coordinateAbsoluteErrorMetres": 2.857092340491363e-11
+          }
+        ]
+      },
+      "accounting": {
+        "physicalRowCount": 7,
+        "spaceRowCount": 0,
+        "physicalSlabCount": 1,
+        "spaceAreaM2": 0,
+        "spaceRowsExcludedFromPhysicalVolume": true,
+        "rawPhysicalVolumeM3": 31.985714285714284,
+        "referenceRawPhysicalVolumeM3": 31.985714285714288,
+        "rawPhysicalVolumeAbsoluteErrorM3": 3.552713678800501e-15,
+        "allocatedPhysicalVolumeM3": 31.781714285714287,
+        "referenceUnionVolumeM3": 31.781714285714273,
+        "allocatedVolumeAbsoluteErrorM3": 1.4210854715202004e-14,
+        "overlapDeductionM3": 0.20400000000001484,
+        "budgetStatus": "incomplete",
+        "budgetTotalCost": null,
+        "knownSubtotal": 0,
+        "allUnquotedRowsRemainNull": true,
+        "readyForConstruction": false,
+        "engineeringApproved": false
+      }
+    },
+    {
+      "id": "l-plan-room",
+      "status": "passed",
+      "variant": "explicit-room-accounting-reference",
+      "candidateProvenance": "programmatically authored reference; not a model response",
+      "visionExecuted": false,
+      "referenceMetresPerPixel": 0.017857142857142856,
+      "referenceOutlineAreaM2": 48.214285714285715,
+      "package": {
+        "zipSHA256": "98955b83185157803b0a8f75ae0e7261a886f9d6b2ab9b81a533c67e7b697b0e",
+        "zipBytes": 966498,
+        "fileCount": 29,
+        "allFileHashesAndRevisionsMatch": true,
+        "crcErrors": 0
+      },
+      "ifc": {
+        "ifcSHA256": "b853b564efb69744bb584f034dd972a295080dbd1a75ce0695ca2b943c7d0155",
+        "schema": "IFC4",
+        "schemaErrors": 0,
+        "lengthUnitScaleToMetres": 1,
+        "wallChecks": [
+          {
+            "objectId": "sketch-wall-1",
+            "sourceWallId": "wall-1",
+            "sourceLengthMetres": 10.0,
+            "directionXY": [
+              1.0,
+              0.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 6.7999999999999625,
+            "expectedVolumeM3": 6.8,
+            "volumeAbsoluteErrorM3": 3.730349362740526e-14,
+            "coordinateAbsoluteErrorMetres": 1.428571400063916e-09
+          },
+          {
+            "objectId": "sketch-wall-2",
+            "sourceWallId": "wall-2",
+            "sourceLengthMetres": 3.214285714285715,
+            "directionXY": [
+              0.0,
+              -1.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 2.1857142827999767,
+            "expectedVolumeM3": 2.1857142857142864,
+            "volumeAbsoluteErrorM3": 2.9143096824668646e-09,
+            "coordinateAbsoluteErrorMetres": 3.5714284862820023e-09
+          },
+          {
+            "objectId": "sketch-wall-3",
+            "sourceWallId": "wall-3",
+            "sourceLengthMetres": 4.999999999999999,
+            "directionXY": [
+              -1.0,
+              0.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 3.40000000000001,
+            "expectedVolumeM3": 3.3999999999999995,
+            "volumeAbsoluteErrorM3": 1.0658141036401503e-14,
+            "coordinateAbsoluteErrorMetres": 4.2857145332586555e-09
+          },
+          {
+            "objectId": "sketch-wall-4",
+            "sourceWallId": "wall-4",
+            "sourceLengthMetres": 3.2142857142857144,
+            "directionXY": [
+              0.0,
+              -1.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 2.185714282799993,
+            "expectedVolumeM3": 2.185714285714286,
+            "volumeAbsoluteErrorM3": 2.9142928070768903e-09,
+            "coordinateAbsoluteErrorMetres": 9.285714419604574e-09
+          },
+          {
+            "objectId": "sketch-wall-5",
+            "sourceWallId": "wall-5",
+            "sourceLengthMetres": 5.0,
+            "directionXY": [
+              -1.0,
+              0.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 3.4,
+            "expectedVolumeM3": 3.4,
+            "volumeAbsoluteErrorM3": 0.0,
+            "coordinateAbsoluteErrorMetres": 1.3877787807814457e-17
+          },
+          {
+            "objectId": "sketch-wall-6",
+            "sourceWallId": "wall-6",
+            "sourceLengthMetres": 6.428571428571429,
+            "directionXY": [
+              0.0,
+              1.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 4.371428572400001,
+            "expectedVolumeM3": 4.371428571428572,
+            "volumeAbsoluteErrorM3": 9.714291593354574e-10,
+            "coordinateAbsoluteErrorMetres": 4.999999969612645e-09
+          }
+        ],
+        "slab": {
+          "count": 1,
+          "topAreaM2": 48.21428575,
+          "referenceAreaM2": 48.214285714285715,
+          "boundingRectangleAreaM2": 64.28571428571429,
+          "boundingRectangleExcessAreaM2": 16.071428571428577,
+          "referenceIsConcave": true,
+          "topFootprintSymmetricDifferenceM2": 3.5714282642373973e-08,
+          "occVolumeM3": 9.642857150000001,
+          "volumeAbsoluteErrorM3": 7.1428569725640045e-09
+        },
+        "spaceChecks": [
+          {
+            "objectId": "sketch-room-1",
+            "areaM2": 6.377551020408163,
+            "occVolumeM3": 21.68367345204082,
+            "volumeAbsoluteErrorM3": 1.7346931002748534e-08
+          }
+        ]
+      },
+      "dxf": {
+        "planFile": "BIM-plan-sketch-level.dxf",
+        "sheetCount": 5,
+        "sheets": [
+          {
+            "file": "BIM-elevation-sketch-level-x.dxf",
+            "sha256": "28a0e597ac9378b0adceec710fdcdc992681198e4b79beb81e7564711992d96f",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 46,
+            "associatedEntityCount": 46
+          },
+          {
+            "file": "BIM-elevation-sketch-level-y.dxf",
+            "sha256": "2c1bdb023fd7bd63faf39cc8a9be717aeb5f295992a5b7ba2adebc6440713fe6",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 46,
+            "associatedEntityCount": 46
+          },
+          {
+            "file": "BIM-plan-sketch-level.dxf",
+            "sha256": "04cf442333f1a1c11e5675e94681e8bae2e95a52168cb0a1bd4519b803e0695d",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 329,
+            "associatedEntityCount": 329
+          },
+          {
+            "file": "BIM-section-sketch-level-x.dxf",
+            "sha256": "be1badd4664c4a66b0362236b6916ee09e1a9ef49488f2b6e752fdcb452ad011",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 222,
+            "associatedEntityCount": 222
+          },
+          {
+            "file": "BIM-section-sketch-level-y.dxf",
+            "sha256": "fe2f2518901dbb374b9d93988f95fb8db593dec6b5566aad5fda192980cabf97",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 258,
+            "associatedEntityCount": 258
+          }
+        ],
+        "wallChecks": [
+          {
+            "objectId": "sketch-wall-1",
+            "lineCount": 8,
+            "sourceLengthMetres": 10.0,
+            "displayedDimensionMm": 10000.0,
+            "coordinateAbsoluteErrorMetres": 2.8571450760850325e-11
+          },
+          {
+            "objectId": "sketch-wall-2",
+            "lineCount": 8,
+            "sourceLengthMetres": 3.214285714285715,
+            "displayedDimensionMm": 3214.0,
+            "coordinateAbsoluteErrorMetres": 2.857092340491363e-11
+          },
+          {
+            "objectId": "sketch-wall-3",
+            "lineCount": 8,
+            "sourceLengthMetres": 4.999999999999999,
+            "displayedDimensionMm": 5000.0,
+            "coordinateAbsoluteErrorMetres": 1.4285989058393511e-11
+          },
+          {
+            "objectId": "sketch-wall-4",
+            "lineCount": 8,
+            "sourceLengthMetres": 3.2142857142857144,
+            "displayedDimensionMm": 3214.0,
+            "coordinateAbsoluteErrorMetres": 1.4285905791666664e-11
+          },
+          {
+            "objectId": "sketch-wall-5",
+            "lineCount": 8,
+            "sourceLengthMetres": 5.0,
+            "displayedDimensionMm": 5000.0,
+            "coordinateAbsoluteErrorMetres": 1.3877787807814457e-17
+          },
+          {
+            "objectId": "sketch-wall-6",
+            "lineCount": 8,
+            "sourceLengthMetres": 6.428571428571429,
+            "displayedDimensionMm": 6429.0,
+            "coordinateAbsoluteErrorMetres": 2.857092340491363e-11
+          }
+        ]
+      },
+      "accounting": {
+        "physicalRowCount": 7,
+        "spaceRowCount": 1,
+        "physicalSlabCount": 1,
+        "spaceAreaM2": 6.377551020408163,
+        "spaceRowsExcludedFromPhysicalVolume": true,
+        "rawPhysicalVolumeM3": 31.985714285714284,
+        "referenceRawPhysicalVolumeM3": 31.985714285714288,
+        "rawPhysicalVolumeAbsoluteErrorM3": 3.552713678800501e-15,
+        "allocatedPhysicalVolumeM3": 31.781714285714287,
+        "referenceUnionVolumeM3": 31.781714285714273,
+        "allocatedVolumeAbsoluteErrorM3": 1.4210854715202004e-14,
+        "overlapDeductionM3": 0.20400000000001484,
+        "budgetStatus": "incomplete",
+        "budgetTotalCost": null,
+        "knownSubtotal": 0,
+        "allUnquotedRowsRemainNull": true,
+        "readyForConstruction": false,
+        "engineeringApproved": false
+      }
+    },
+    {
+      "id": "slanted-plan",
+      "status": "passed",
+      "variant": "unchanged-programmatic-reference",
+      "candidateProvenance": "programmatically authored reference; not a model response",
+      "visionExecuted": false,
+      "referenceMetresPerPixel": 0.019230769230769232,
+      "referenceOutlineAreaM2": 63.90532544378699,
+      "package": {
+        "zipSHA256": "4f1227c7a3b7cb600040128cec78cc2b3ab723306f52e78a78232d1e3414c007",
+        "zipBytes": 775777,
+        "fileCount": 29,
+        "allFileHashesAndRevisionsMatch": true,
+        "crcErrors": 0
+      },
+      "ifc": {
+        "ifcSHA256": "2dedff6164296502bbdeab303a5bacc9958c5ca58151fb3f1cff8705a6c9c8d1",
+        "schema": "IFC4",
+        "schemaErrors": 0,
+        "lengthUnitScaleToMetres": 1,
+        "wallChecks": [
+          {
+            "objectId": "sketch-wall-1",
+            "sourceWallId": "wall-1",
+            "sourceLengthMetres": 10.0,
+            "directionXY": [
+              1.0,
+              0.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 6.7999999999999625,
+            "expectedVolumeM3": 6.8,
+            "volumeAbsoluteErrorM3": 3.730349362740526e-14,
+            "coordinateAbsoluteErrorMetres": 3.0769239656169844e-09
+          },
+          {
+            "objectId": "sketch-wall-2",
+            "sourceWallId": "wall-2",
+            "sourceLengthMetres": 7.0919572748406825,
+            "directionXY": [
+              -0.21693045781865591,
+              -0.9761870601839528
+            ],
+            "slanted": true,
+            "occVolumeM3": 4.822530943599996,
+            "expectedVolumeM3": 4.822530946891664,
+            "volumeAbsoluteErrorM3": 3.2916682712880174e-09,
+            "coordinateAbsoluteErrorMetres": 1.4717138951958475e-08
+          },
+          {
+            "objectId": "sketch-wall-3",
+            "sourceWallId": "wall-3",
+            "sourceLengthMetres": 8.461538461538463,
+            "directionXY": [
+              -1.0,
+              0.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 5.7538461528000004,
+            "expectedVolumeM3": 5.753846153846155,
+            "volumeAbsoluteErrorM3": 1.046154274320088e-09,
+            "coordinateAbsoluteErrorMetres": 1.5384635787540901e-09
+          },
+          {
+            "objectId": "sketch-wall-4",
+            "sourceWallId": "wall-4",
+            "sourceLengthMetres": 6.923076923076923,
+            "directionXY": [
+              0.0,
+              1.0
+            ],
+            "slanted": false,
+            "occVolumeM3": 4.7076923056,
+            "expectedVolumeM3": 4.707692307692308,
+            "volumeAbsoluteErrorM3": 2.0923076604617563e-09,
+            "coordinateAbsoluteErrorMetres": 3.0769236047945014e-09
+          }
+        ],
+        "slab": {
+          "count": 1,
+          "topAreaM2": 63.90532541005917,
+          "referenceAreaM2": 63.90532544378699,
+          "boundingRectangleAreaM2": 69.23076923076923,
+          "boundingRectangleExcessAreaM2": 5.325443786982234,
+          "referenceIsConcave": false,
+          "topFootprintSymmetricDifferenceM2": 3.5184353353069845e-08,
+          "occVolumeM3": 12.781065082011834,
+          "volumeAbsoluteErrorM3": 6.7455658836479415e-09
+        },
+        "spaceChecks": []
+      },
+      "dxf": {
+        "planFile": "BIM-plan-sketch-level.dxf",
+        "sheetCount": 5,
+        "sheets": [
+          {
+            "file": "BIM-elevation-sketch-level-x.dxf",
+            "sha256": "d894a5ef5c1004caf032cbb400516563942b1fe3364e11a2f5dd34a9eb55fef5",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 41,
+            "associatedEntityCount": 41
+          },
+          {
+            "file": "BIM-elevation-sketch-level-y.dxf",
+            "sha256": "aa6ac33537ea7761bd82b868b23f33c2b7637a4b5c597eeef1f1cdd1fab75a1d",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 46,
+            "associatedEntityCount": 46
+          },
+          {
+            "file": "BIM-plan-sketch-level.dxf",
+            "sha256": "28c3c771976046b8bf1c5c96437827a82b9f939566b1e1e35356566e037e7552",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 282,
+            "associatedEntityCount": 282
+          },
+          {
+            "file": "BIM-section-sketch-level-x.dxf",
+            "sha256": "66ad32d1d14711a84986532cec7b429cc05ee417d7dbdab996d288e7409d9d50",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 141,
+            "associatedEntityCount": 141
+          },
+          {
+            "file": "BIM-section-sketch-level-y.dxf",
+            "sha256": "faeef5ed3b12c3b38d9a2a1b4b6ba4a1600a5f97c9a68619dc0d4e31b738ca1d",
+            "insunits": 4,
+            "measurement": 1,
+            "auditErrors": 0,
+            "auditFixes": 0,
+            "entityCount": 167,
+            "associatedEntityCount": 167
+          }
+        ],
+        "wallChecks": [
+          {
+            "objectId": "sketch-wall-1",
+            "lineCount": 8,
+            "sourceLengthMetres": 10.0,
+            "displayedDimensionMm": 10000.0,
+            "coordinateAbsoluteErrorMetres": 2.3077012523131657e-11
+          },
+          {
+            "objectId": "sketch-wall-2",
+            "lineCount": 8,
+            "sourceLengthMetres": 7.0919572748406825,
+            "displayedDimensionMm": 7092.0,
+            "coordinateAbsoluteErrorMetres": 4.6048428958833654e-11
+          },
+          {
+            "objectId": "sketch-wall-3",
+            "lineCount": 8,
+            "sourceLengthMetres": 8.461538461538463,
+            "displayedDimensionMm": 8462.0,
+            "coordinateAbsoluteErrorMetres": 3.8463454643533623e-11
+          },
+          {
+            "objectId": "sketch-wall-4",
+            "lineCount": 8,
+            "sourceLengthMetres": 6.923076923076923,
+            "displayedDimensionMm": 6923.0,
+            "coordinateAbsoluteErrorMetres": 2.3076651700648654e-11
+          }
+        ]
+      },
+      "accounting": {
+        "physicalRowCount": 5,
+        "spaceRowCount": 0,
+        "physicalSlabCount": 1,
+        "spaceAreaM2": 0,
+        "spaceRowsExcludedFromPhysicalVolume": true,
+        "rawPhysicalVolumeM3": 34.865134497187526,
+        "referenceRawPhysicalVolumeM3": 34.865134497187526,
+        "rawPhysicalVolumeAbsoluteErrorM3": 0.0,
+        "allocatedPhysicalVolumeM3": 34.72747571684354,
+        "referenceUnionVolumeM3": 34.72747571684356,
+        "allocatedVolumeAbsoluteErrorM3": 1.4210854715202004e-14,
+        "overlapDeductionM3": 0.13765878034396906,
+        "budgetStatus": "incomplete",
+        "budgetTotalCost": null,
+        "knownSubtotal": 0,
+        "allUnquotedRowsRemainNull": true,
+        "readyForConstruction": false,
+        "engineeringApproved": false
+      }
+    }
+  ],
+  "limitations": [
+    "These are synthetic software fixtures, not actual building designs.",
+    "No AI model or vision provider was run.",
+    "The checker validates bounded geometry, exchange units, quantity accounting and unknown budget status; it does not validate structural, MEP or code design.",
+    "This validates explicitly authored references; it does not measure vision recognition accuracy.",
+    "DXF validation is native parser, unit, geometry and association readback; no commercial CAD user interface was exercised.",
+    "The allocation rule is an explicit software-test convention, not a statutory measurement or pricing standard.",
+    "Raw physical volume sums physical members and may include member intersections; allocated volume independently subtracts those intersections."
+  ],
+  "roomAccountingComparison": {
+    "baseCase": "l-plan",
+    "roomVariant": "l-plan-room",
+    "physicalTotalsUnchanged": true,
+    "spaceAreaAddedM2": 6.377551020408163
+  },
+  "sourceUnchangedDuringReadback": true,
+  "summary": {
+    "caseCount": 3,
+    "passedCases": 3,
+    "failedCases": 0,
+    "sourceFilesBound": 37,
+    "sourceHashMismatches": 0,
+    "visionExecuted": false
+  }
+}
