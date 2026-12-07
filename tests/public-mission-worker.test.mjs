@@ -19,6 +19,9 @@ const {default: worker, AgentTaskCoordinator} = await import('data:text/javascri
 const publicToken = 'worker-public-mission-token-12345678901234567890';
 const privateToken = 'worker-private-mission-token-09876543210987654321';
 const publicScope = 'public:' + 'b'.repeat(64);
+// Route/admission fixtures declare execution availability; their coordinator
+// only records dispatch, and no generated module is executed in these tests.
+const admissionRuntime = {load() { throw new Error('HTTP admission must not execute a module'); }};
 function request(path, {scope = publicScope, token = publicToken, method = 'GET', body = {}} = {}) {
   return new Request('https://missions.test' + path, {method, headers: {authorization: 'Bearer ' + token, 'x-mission-owner-scope': scope, 'content-type': 'application/json'}, ...(method === 'POST' ? {body: JSON.stringify(body)} : {})});
 }
@@ -42,6 +45,7 @@ test('authenticated public status/list reads create no coordinator; writes retai
 test('Agent routes use the real task service and per-task coordinator without entering legacy building workflow',async t=>{
   const db=openCdeD1(':memory:',{migrate:false});db.sqlite.exec(fs.readFileSync(new URL('../server/agent-migrations.sql',import.meta.url),'utf8'));t.after(()=>db.close());
   const starts=[],env={MISSION_SERVICE_TOKEN:privateToken,MISSION_PUBLIC_SERVICE_TOKEN:publicToken,MISSION_DB:db,
+    AGENT_MODULE_LOADER:admissionRuntime,
     AI:{async run(){throw new Error('HTTP task creation must not execute a model');}},
     MISSION_COORDINATOR:{getByName(){throw new Error('Agent routes must not enter legacy mission coordinator');}},
     AGENT_COORDINATOR:{getByName(name){return {async start(ref){starts.push({name,ref});return {scheduled:true};}};}}
@@ -81,7 +85,7 @@ test('scheduled recovery starts Agent tasks alongside legacy reconciliation even
 
 test('public cookie, atomic quota, trusted proxy and real task store preserve one charged task across retries',async t=>{
   const db=openCdeD1(':memory:',{migrate:false});for(const file of ['agent-migrations.sql','public-visitor-migrations.sql'])db.sqlite.exec(fs.readFileSync(new URL('../server/'+file,import.meta.url),'utf8'));t.after(()=>db.close());
-  const starts=[],backend={MISSION_DB:db,MISSION_SERVICE_TOKEN:privateToken,MISSION_PUBLIC_SERVICE_TOKEN:publicToken,AGENT_COORDINATOR:{getByName(name){return {async start(ref){starts.push({name,ref});return {scheduled:true};}};}}};
+  const starts=[],backend={MISSION_DB:db,MISSION_SERVICE_TOKEN:privateToken,MISSION_PUBLIC_SERVICE_TOKEN:publicToken,AGENT_MODULE_LOADER:admissionRuntime,AGENT_COORDINATOR:{getByName(name){return {async start(ref){starts.push({name,ref});return {scheduled:true};}};}}};
   const site=createCloudflareWorker({staticAssets:{},remoteWorldAssets:{}}),origin='https://architect.test',env={DB:db,PUBLIC_ACCESS_ENABLED:true,PUBLIC_SESSION_SECRET:'actual-public-agent-retry-session-'.repeat(2),MISSION_GATEWAY_TOKEN:privateToken,MISSION_PUBLIC_GATEWAY_TOKEN:publicToken,MISSION_GATEWAY:{fetch(request){return worker.fetch(request,backend);}}};
   const call=(path,{cookie,body}={})=>site.fetch(new Request(origin+path,{method:body===undefined?'GET':'POST',headers:{origin,'cf-connecting-ip':'203.0.113.25',...(cookie?{cookie}:{}),...(body===undefined?{}:{'content-type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)})}),env);
   const bootstrap=await call('/api/agent/status'),cookie=bootstrap.headers.get('set-cookie').split(';')[0];

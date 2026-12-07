@@ -224,7 +224,8 @@ test('the existing real task runner includes new tools and their availability in
   const db = openCdeD1(':memory:', {migrate: false});
   db.sqlite.exec(fs.readFileSync(new URL('../server/agent-migrations.sql', import.meta.url), 'utf8'));
   t.after(() => db.close());
-  const env = {MISSION_DB: db}, store = createAgentStore(env), ownerScope = 'site:' + 'a'.repeat(64);
+  // This planning-only fixture declares a runtime but must never execute it.
+  const env = {MISSION_DB: db, AGENT_MODULE_LOADER: {load() { throw new Error('Planning discovery must not execute a module'); }}}, store = createAgentStore(env), ownerScope = 'site:' + 'a'.repeat(64);
   const {task} = await store.create(ownerScope, {brief: 'Review available project preparation tools', idempotencyKey: crypto.randomUUID()});
   let captured;
   // This deterministic provider only tests runner discovery and persistence.
