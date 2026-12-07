@@ -2,7 +2,7 @@
   "kind": "integrated-bim-independent-acceptance",
   "schemaVersion": 1,
   "status": "passed",
-  "executedAt": "2026-12-06T16:49:45.716361+00:00",
+  "executedAt": "2026-12-07T15:34:53.604482+00:00",
   "engineeringApproved": false,
   "projectId": "TA-INTEGRATED-ACCEPTANCE",
   "sourceProjectSHA256": "e7320369c71215ca92c667395029150c32f9752a2fa202cac0f4d07b215ccc78",
@@ -886,7 +886,7 @@
     }
   ],
   "delivery": {
-    "zipSHA256": "5cd2900b1274b3db44dfb484af4a41f60a85bc97da410d4c281eff0f8e962666",
+    "zipSHA256": "5a2267af1ae8a671eff30239cbcbdba1459a43506ed6af0e7103e4437c9db0c7",
     "files": 27,
     "zipCRC": "passed",
     "fileSHA256": "passed"
@@ -1081,6 +1081,9 @@
     "Separate engineering reports retain their own association, assumptions and approval status."
   ],
   "sourceHashes": {
+    "dist/core/agent-blender.js": "a4d8861bce8831df071beaefd9b96954e0d5a4621559b32f5b45dac1f1107c17",
+    "dist/core/agent-scene.js": "43bdd9a905eb1bdf2bb32d85a0eb34d39f64144184621477880ea23e9af439ae",
+    "dist/core/agent-tool-catalog.js": "67d246a805ae0f57b2a1b2da3a13597bea3e6bb07933ae04e45f6e8d038bdaf6",
     "dist/core/architecture-cases.js": "3274eab659073ec7517b9c381ed48a2a02e8bedc50a153e3cb41a171a8b6b639",
     "dist/core/architecture-massing.js": "f7b2888fc81a1bc4ef7de940a321ece6f2c17ca150121b6099d8187b0f5c9271",
     "dist/core/bim-agent.js": "58e498d8aa64a6f497d4a4d5177910b545f8d600445a4e74f21977fedbb1d27e",
@@ -1119,7 +1122,12 @@
     "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
     "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
     "dist/core/building-workflow.js": "4363f0eb6c8c9ed36b540e4fa85c44144b12393c7101507d32b113f1b614bf3b",
+    "dist/core/construction-cost.js": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1",
+    "dist/core/construction-session.js": "5e61751011cbbc2c22ac2ad98f5cf25d10e9a9a65653f9f30d7ad3fa72c6e231",
+    "dist/core/construction-workflow.js": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93",
     "dist/core/design-agent.js": "0d3f164fb3f83accfcc6a5efd96b36c092cbb065a71841aee859d3a964c909b1",
+    "dist/core/design-mission-geometry.js": "77058519c4eaf49ad7764c17ed1a6c221a22a32d3018adef3b66904d6b6e0135",
+    "dist/core/design-mission.js": "b2471bc830aa4b335ef3f076c5d1f0a1e037b1851e2fb9d0427f5af43efe6fa2",
     "dist/core/facade-io.js": "54a671585b08099602177077a133bb7652d002fc942960679f3cb2ac22417943",
     "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
     "dist/core/facade-search.js": "7d8970ea8ffbc639d2c7283b81c64aa95ae6671c5aad3819438bd1e5f494c6e3",
@@ -1129,12 +1137,14 @@
     "dist/core/physics.js": "9409e8b053a6c990749104fedefbcde02d576ff3e90796a6e35d07dfffb9a603",
     "dist/core/project.js": "b9b895f8502735254c290743ebc9c912ee25e288c2673148f67f37bd3817d137",
     "dist/core/session.js": "45efa2483c3aed87493cd3134a83ae626a58892d8ae65fb2beb7fcc9b79e21b2",
+    "dist/core/sketch-intake.js": "926d0bccf043abd6d91fcff303bcb1755a1ba48b122eeafa73545df221695684",
+    "dist/core/sketch-pdf.js": "f4c582d09a11b4423d94d5e28f8a2d6bc15d623852aabb43c68eb82a8a626358",
     "scripts/validate-bim-integrated.py": "fc09237dd4f7e92e2c6fe00ca959e5f607839ddb9ce0bab56a26b349ae6aa890",
     "scripts/validate-bim-integrated-spatial.py": "288dd2d62ef4cfbebe5e7a7c8cbc6e30848b11479c3b9552b7b30823f9bd3e1e",
     "scripts/validate-bim-integrated.mjs": "c174a055b78b35f6331312984f4354d751d58083f3f387c25f54852e99e91c93",
     "scripts/validate-bim-files.py": "f35d962b5bb6bdd4d40d0d2d85b0368bbb6c57770ca63dfd3e18958bcfddeb7a"
   },
-  "createdAt": "2026-12-06T16:49:39.228Z",
+  "createdAt": "2026-12-07T15:34:47.358Z",
   "nativeRoundtrip": {
     "status": "passed",
     "schema": "IFC4",
