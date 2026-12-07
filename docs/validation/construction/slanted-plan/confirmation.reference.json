@@ -1,0 +1,20 @@
+{
+  "name": "slanted-plan · 明确参考几何交付验证",
+  "calibration": {
+    "start": [
+      140,
+      120
+    ],
+    "end": [
+      660,
+      120
+    ],
+    "metres": 10,
+    "confirmed": true
+  },
+  "levelHeight": 3.6,
+  "wallThickness": 0.2,
+  "slabThickness": 0.2,
+  "geometryConfirmed": true,
+  "openingHeights": {}
+}

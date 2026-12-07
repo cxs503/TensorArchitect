@@ -1,0 +1,70 @@
+{
+  "format": "tensorarchitect-construction-browser-validation",
+  "version": "0.12.0",
+  "status": "passed-scoped",
+  "performedAt": "2026-12-07T15:30:55.603443+00:00",
+  "environment": "Managed Sites preview, CUA Chrome browser",
+  "url": "http://127.0.0.1:4173/construction.html",
+  "sourceHashes": {
+    "dist/construction.html": "d5e1668dc88d010c92711718e53e44990efe659e75dc75a7f70c7bd475470ca6",
+    "dist/construction-ui.js": "37156617d58c63c599dd6b5305712e3f6eb907db7dedeaef852e7834420e2f82",
+    "dist/construction.css": "bd4b80b6546ed581a390baad2b63694ace92e8566efab4df742f1cd8da30df00",
+    "dist/core/construction-session.js": "5e61751011cbbc2c22ac2ad98f5cf25d10e9a9a65653f9f30d7ad3fa72c6e231",
+    "dist/core/sketch-intake.js": "926d0bccf043abd6d91fcff303bcb1755a1ba48b122eeafa73545df221695684",
+    "dist/core/sketch-pdf.js": "f4c582d09a11b4423d94d5e28f8a2d6bc15d623852aabb43c68eb82a8a626358",
+    "dist/core/construction-workflow.js": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93",
+    "dist/core/construction-cost.js": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1",
+    "dist/bim-viewer.js": "0fcb9b13d3c9d9682cccf37b8f4d7bf364c8021593edf3306ad3f413bc214513",
+    "examples/sketch-intake/l-plan.dxf": "eba1be02dc074e3f109fc870b5cfa1cec08aa725561431c3bb6dba1f8c0aadfa",
+    "examples/sketch-intake/two-plan-pages.pdf": "f2a30e02ab609c595724798bf7ceed4f2f51f99b122f14ef3056cb43d53f486c"
+  },
+  "steps": [
+    {
+      "name": "DXF actual import",
+      "result": "Loaded six original metre-based L-shaped centre lines; selected source layer, explicitly classified exterior walls and confirmed m units, 3.6m storey, 0.2m wall/slab inputs."
+    },
+    {
+      "name": "Model",
+      "result": "Actual six-wall concave L-shaped 3D model visibly rendered; initial SVG visibility defect was fixed and rechecked."
+    },
+    {
+      "name": "Drawings",
+      "result": "Generated and displayed 5 source-matched plan/section/elevation coordination sheets; 41 pending and 8 blocking review items remained visible."
+    },
+    {
+      "name": "Actual downloads",
+      "result": "Captured completed DXF, ZIP and workspace download paths; root independently opened the downloaded ZIP and validated CRC, every manifest SHA/size, six-wall model, 5 sheets and unknown total budget."
+    },
+    {
+      "name": "Recovery",
+      "result": "Reload restored the original model and source; recovery list retained independent L-plan, PDF page 1 and PDF page 2 workspaces."
+    },
+    {
+      "name": "PDF",
+      "result": "Locally rendered two-page PDF at 2048x1536; page selection changed source image hash; second page visibly preserved diagonal outline."
+    },
+    {
+      "name": "Tracing",
+      "result": "Created an editable manual wall on the PDF background. Multiwall pointer tracing was not fully exercised; geometry conversion and source-preserving transformations have separate unit tests."
+    }
+  ],
+  "downloads": {
+    "package": {
+      "bytes": 797607,
+      "sha256": "3d68c28c4e0aacfc633a1cd09cda9126b30f051cb90269a655404c67adb2bbff",
+      "fileCount": 28
+    },
+    "workspace": {
+      "bytes": 26186,
+      "sha256": "ec670bc9493784b706956eef69e68881ea4a87ae4cc69636401741f7e6cd6f5d",
+      "format": "tensorarchitect-construction-workspace"
+    }
+  },
+  "notExecuted": [
+    "production vision endpoint in this browser session",
+    "mobile browser",
+    "complete structural/MEP engineering or drawing approval",
+    "commercial CAD application UI acceptance"
+  ],
+  "engineeringApproved": false
+}

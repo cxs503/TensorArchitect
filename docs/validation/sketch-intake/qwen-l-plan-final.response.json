@@ -1,0 +1,46 @@
+{
+  "result": {
+    "id": "chatcmpl-b77306f4-07d2-4bc6-928c-ee658ba874ef",
+    "object": "chat.completion",
+    "created": 1796657157,
+    "model": "@cf/qwen/qwen3.8-27b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"status\": \"candidate\",\n  \"walls\": [\n    {\n      \"id\": \"w1\",\n      \"start\": [120, 120],\n      \"end\": [680, 120],\n      \"kind\": \"external\",\n      \"confidence\": 0.95,\n      \"evidence\": \"top bold horizontal line\"\n    },\n    {\n      \"id\": \"w2\",\n      \"start\": [680, 120],\n      \"end\": [680, 300],\n      \"kind\": \"external\",\n      \"confidence\": 0.95,\n      \"evidence\": \"right bold vertical line\"\n    },\n    {\n      \"id\": \"w3\",\n      \"start\": [680, 300],\n      \"end\": [400, 300],\n      \"kind\": \"external\",\n      \"confidence\": 0.95,\n      \"evidence\": \"inner horizontal line\"\n    },\n    {\n      \"id\": \"w4\",\n      \"start\": [400, 300],\n      \"end\": [400, 480],\n      \"kind\": \"external\",\n      \"confidence\": 0.95,\n      \"evidence\": \"inner vertical line\"\n    },\n    {\n      \"id\": \"w5\",\n      \"start\": [400, 480],\n      \"end\": [120, 480],\n      \"kind\": \"external\",\n      \"confidence\": 0.95,\n      \"evidence\": \"bottom bold horizontal line\"\n    },\n    {\n      \"id\": \"w6\",\n      \"start\": [120, 480],\n      \"end\": [120, 120],\n      \"kind\": \"external\",\n      \"confidence\": 0.95,\n      \"evidence\": \"left bold vertical line\"\n    }\n  ],\n  \"spaces\": [\n    {\n      \"id\": \"s1\",\n      \"name\": \"Unlabelled space\",\n      \"polygon\": [\n        [120, 120],\n        [680, 120],\n        [680, 300],\n        [400, 300],\n        [400, 480],\n        [120, 480]\n      ],\n      \"kind\": \"other\",\n      \"confidence\": 0.9,\n      \"evidence\": \"single L-shaped enclosed area\"\n    }\n  ],\n  \"openings\": [],\n  \"outline\": [\n    [120, 120],\n    [680, 120],\n    [680, 300],\n    [400, 300],\n    [400, 480],\n    [120, 480]\n  ],\n  \"observations\": [\n    \"L-shaped single-storey outline with one concave corner at (400,300).\",\n    \"No interior walls, doors or windows drawn.\",\n    \"No room labels present; space left unlabelled.\"\n  ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "reasoning": "The user wants me to extract the floor plan geometry from the image. Let me carefully trace the wall centerlines of this L-shaped plan.\n\nLooking at the image, I see an L-shaped outline with bold black lines. Let me identify the corners in pixel coordinates (origin top-left, x right, y down).\n\nTracing the outline:\n- Top-left corner: around (120, 120)\n- Top-right corner: around (680, 120)\n- Right side goes down to: (680, 300)\n- Then left to the inner concave corner: (400, 300)\n- Then down to: (400, 480)\n- Then left to bottom-left: (120, 480)\n- Then up to top-left: (120, 120)\n\nLet me look more carefully at the pixel positions. The top wall spans from about x=120 to x=680 at y=120. The right wall goes from y=120 to y=300 at x=680. The inner horizontal wall goes from x=680 to x=400 at y=300. The inner vertical wall goes from y=300 to y=480 at x=400. The bottom wall goes from x=400 to x=120 at y=480. The left wall goes from y=480 to y=120 at x=120.\n\nSo I have 6 wall segments forming a closed L-shape with 6 corners (one concave at (400,300)).\n\nLet me define walls:\n- w1: top wall (120,120) -> (680,120)\n- w2: right wall (680,120) -> (680,300)\n- w3: inner horizontal (680,300) -> (400,300)\n- w4: inner vertical (400,300) -> (400,480)\n- w5: bottom wall (400,480) -> (120,480)\n- w6: left wall (120,480) -> (120,120)\n\nThis is a single space (the L-shaped room). It's unlabelled, so kind \"other\", label \"Unlabelled space\".\n\nNo openings visible. No interior walls.\n\nStatus: candidate.\n\nLet me write the JSON.\n"
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null
+      }
+    ],
+    "service_tier": null,
+    "usage": {
+      "prompt_tokens": 874,
+      "completion_tokens": 1370,
+      "total_tokens": 2244,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "neurons": 434.29998779296875
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null,
+    "ec_transfer_params": null,
+    "metrics": null
+  },
+  "success": true,
+  "errors": [],
+  "messages": []
+}

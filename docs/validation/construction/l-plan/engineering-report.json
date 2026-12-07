@@ -1,0 +1,122 @@
+{
+  "format": "tensorarchitect-engineering-report",
+  "schemaVersion": 1,
+  "projectId": "sketch-28b7007101b1dcbc",
+  "projectRevision": 1,
+  "engineeringApproved": false,
+  "mep": {
+    "status": "not-configured",
+    "converged": false,
+    "scope": "steady-incompressible",
+    "engineeringApproved": false,
+    "diagnostics": [
+      "请建立管路连接与压力边界。"
+    ],
+    "nodes": [],
+    "edges": [],
+    "modelAssociation": {
+      "status": "independent-analysis",
+      "objectIds": [],
+      "sourceRevision": null,
+      "currentRevision": 1,
+      "sourceGeometryHash": null,
+      "currentGeometryHash": null,
+      "sourceAnalysisHash": null,
+      "currentAnalysisHash": "fnv1a64:6bfba53abafb837a"
+    },
+    "assumptions": []
+  },
+  "structure": {
+    "status": "not-configured",
+    "converged": false,
+    "engineeringApproved": false,
+    "scope": "linear-elastic-frame-2d",
+    "nodes": [],
+    "members": [],
+    "diagnostics": [
+      "请建立二维分析杆件、材料、截面、支座及荷载。"
+    ],
+    "modelAssociation": {
+      "status": "independent-analysis",
+      "objectIds": [],
+      "sourceRevision": null,
+      "currentRevision": 1,
+      "sourceGeometryHash": null,
+      "currentGeometryHash": null,
+      "sourceAnalysisHash": null,
+      "currentAnalysisHash": "fnv1a64:1311f88947075ca1"
+    },
+    "assumptions": []
+  },
+  "information": {
+    "status": "not-configured",
+    "standard": "project-information-rules / supported IDS 1.0 subset",
+    "geometryChecked": false,
+    "regulatoryComplianceChecked": false,
+    "engineeringApproved": false,
+    "summary": {
+      "rules": 0,
+      "objects": 7,
+      "passed": 0,
+      "failed": 0,
+      "notApplicable": 0
+    },
+    "results": []
+  },
+  "spatial": {
+    "status": "not-configured",
+    "engineeringApproved": false,
+    "regulatoryComplianceChecked": false,
+    "results": [],
+    "routes": [],
+    "nodes": [],
+    "stairs": [],
+    "diagnostics": [
+      "请选择出口门并录入带来源的项目阈值。"
+    ]
+  },
+  "lifecycle": {
+    "inputHash": "fnv1a64:c18c37af26a5126f",
+    "schedule": {
+      "status": "not-configured",
+      "method": "finish-to-start CPM; elapsed calendar days; nonnegative lags",
+      "durationDays": 0,
+      "startDate": "2026-01-01",
+      "finishAt": "2026-01-01T00:00:00.000Z",
+      "atDay": 0,
+      "atDate": "2026-01-01T00:00:00.000Z",
+      "criticalTaskIds": [],
+      "criticalLinks": [],
+      "criticalPaths": [],
+      "criticalPathsTruncated": false,
+      "tasks": [],
+      "objectStates": [],
+      "limitations": [
+        "工作日历、资源平衡、采购约束及概率工期尚未参与 CPM。",
+        "计划状态和人工记录的实际完成率分别保留。"
+      ]
+    },
+    "cost": {
+      "status": "not-configured",
+      "rows": [],
+      "totals": [],
+      "assumptions": [
+        "数量乘数和综合单价均为用户明确输入。",
+        "不同币种分别合计，未应用汇率。",
+        "人工、机械及其他费用仅在对应清单行存在时计入。",
+        "不自动宣称符合任何地区清单或税费规则。"
+      ]
+    },
+    "assets": {
+      "status": "not-configured",
+      "date": "2026-12-07",
+      "assets": [],
+      "summary": {
+        "total": 0,
+        "overdue": 0,
+        "dueToday": 0,
+        "notScheduled": 0
+      }
+    }
+  }
+}

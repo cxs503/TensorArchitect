@@ -8,12 +8,15 @@ const API_PATHS = new Map([
   ['/api/building/status', 'GET'],
   ['/api/building/generate', 'POST'],
   ['/api/bim/status','GET'], ['/api/bim/agent','POST'], ['/api/bim/preview','POST'],
+  ['/api/sketch/status', 'GET'], ['/api/sketch/recognize', 'POST'],
 ]);
 const BODY_LIMIT = 256 * 1024;
 const RESPONSE_LIMIT = 512 * 1024;
 // Three executed building candidates include object-level geometry and checks.
 // Keep the smaller facade budget; all responses remain stream-bounded.
 const BUILDING_RESPONSE_LIMIT = 2 * 1024 * 1024;
+const SKETCH_REQUEST_LIMIT = 2 * 1024 * 1024;
+const SKETCH_RESPONSE_LIMIT = 2 * 1024 * 1024;
 const json = (value, status = 200) => new Response(JSON.stringify(value), {
   status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
 });
@@ -120,7 +123,7 @@ export function createSiteWorker(assetLookup, { fetchImpl = (...args) => fetch(.
       }
       if (method === 'POST' && !/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) return json({ error: { code: 'JSON_REQUIRED', message: '设计请求必须使用 JSON。' } }, 415);
       let body;
-      try { body = method === 'POST' ? await boundedBytes(request.body, url.pathname.startsWith('/api/bim/')?4*1024*1024:BODY_LIMIT) : undefined; }
+      try { body = method === 'POST' ? await boundedBytes(request.body, url.pathname.startsWith('/api/sketch/') ? SKETCH_REQUEST_LIMIT : url.pathname.startsWith('/api/bim/')?4*1024*1024:BODY_LIMIT) : undefined; }
       catch { return json({ error: { code: 'INPUT_TOO_LARGE', message: '任务书或模型超过本次设计的大小限制。' } }, 413); }
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -147,7 +150,7 @@ export function createSiteWorker(assetLookup, { fetchImpl = (...args) => fetch(.
             : await fetchImpl(config.origin + url.pathname, options);
           if (upstream.status >= 300 && upstream.status < 400) throw new Error('upstream-redirect');
           if (!/^application\/json(?:\s*;|$)/i.test(upstream.headers.get('content-type') || '')) throw new Error('upstream-format');
-          const response = await boundedBytes(upstream.body, url.pathname.startsWith('/api/bim/') ? 8*1024*1024 : url.pathname === '/api/building/generate' ? BUILDING_RESPONSE_LIMIT : RESPONSE_LIMIT, controller.signal);
+          const response = await boundedBytes(upstream.body, url.pathname.startsWith('/api/sketch/') ? SKETCH_RESPONSE_LIMIT : url.pathname.startsWith('/api/bim/') ? 8*1024*1024 : url.pathname === '/api/building/generate' ? BUILDING_RESPONSE_LIMIT : RESPONSE_LIMIT, controller.signal);
           return new Response(response, { status: upstream.status, headers: {
             'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
           } });

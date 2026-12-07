@@ -1,0 +1,169 @@
+{
+  "sourceSHA256": "28b7007101b1dcbce68e409b536c38134a4b4968ed8d04909a69dd13022fac5f",
+  "evaluation": "rejected: not-a-plan returned with nonempty rectangular geometry, inconsistent with L-shaped source; no candidate accepted",
+  "providerResponse": {
+    "result": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "index": 0,
+          "logprobs": null,
+          "message": {
+            "annotations": null,
+            "audio": null,
+            "content": "{\n  \"observations\": [\n    \"L-shaped single-storey plan with wall centre-lines.\"\n  ],\n  \"openings\": [],\n  \"outline\": [\n    [0, 0],\n    [800, 0],\n    [800, 600],\n    [0, 600],\n    [0, 0]\n  ],\n  \"spaces\": [\n    {\n      \"confidence\": 1,\n      \"evidence\": \"visible room boundary\",\n      \"id\": \"R1\",\n      \"kind\": \"other\",\n      \"name\": \"\",\n      \"polygon\": [\n        [98, 98],\n        [702, 98],\n        [702, 502],\n        [98, 502],\n        [98, 98]\n      ]\n    }\n  ],\n  \"status\": \"not-a-plan\",\n  \"walls\": [\n    {\n      \"confidence\": 1,\n      \"end\": [\n        98,\n        98\n      ],\n      \"evidence\": \"visible wall centre-line\",\n      \"id\": \"W1\",\n      \"kind\": \"external\",\n      \"start\": [\n        702,\n        98\n      ]\n    },\n    {\n      \"confidence\": 1,\n      \"end\": [\n        702,\n        502\n      ],\n      \"evidence\": \"visible wall centre-line\",\n      \"id\": \"W2\",\n      \"kind\": \"external\",\n      \"start\": [\n        702,\n        98\n      ]\n    },\n    {\n      \"confidence\": 1,\n      \"end\": [\n        98,\n        502\n      ],\n      \"evidence\": \"visible wall centre-line\",\n      \"id\": \"W3\",\n      \"kind\": \"external\",\n      \"start\": [\n        702,\n        502\n      ]\n    },\n    {\n      \"confidence\": 1,\n      \"end\": [\n        98,\n        98\n      ],\n      \"evidence\": \"visible wall centre-line\",\n      \"id\": \"W4\",\n      \"kind\": \"external\",\n      \"start\": [\n        98,\n        502\n      ]\n    }\n  ]\n}",
+            "function_call": null,
+            "reasoning": null,
+            "refusal": null,
+            "role": "assistant"
+          },
+          "routed_experts": null,
+          "stop_reason": null,
+          "token_ids": null
+        }
+      ],
+      "created": 1796656558,
+      "ec_transfer_params": null,
+      "id": "chatcmpl-540ef471-25b6-4bb5-b9d2-c997fd9b16ad",
+      "kv_transfer_params": null,
+      "metrics": null,
+      "model": "@cf/meta/llama-4-scout-17b-16e-instruct",
+      "object": "chat.completion",
+      "prompt_logprobs": null,
+      "prompt_text": null,
+      "prompt_token_ids": null,
+      "response": {
+        "observations": [
+          "L-shaped single-storey plan with wall centre-lines."
+        ],
+        "openings": [],
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            800,
+            0
+          ],
+          [
+            800,
+            600
+          ],
+          [
+            0,
+            600
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "spaces": [
+          {
+            "confidence": 1,
+            "evidence": "visible room boundary",
+            "id": "R1",
+            "kind": "other",
+            "name": "",
+            "polygon": [
+              [
+                98,
+                98
+              ],
+              [
+                702,
+                98
+              ],
+              [
+                702,
+                502
+              ],
+              [
+                98,
+                502
+              ],
+              [
+                98,
+                98
+              ]
+            ]
+          }
+        ],
+        "status": "not-a-plan",
+        "walls": [
+          {
+            "confidence": 1,
+            "end": [
+              98,
+              98
+            ],
+            "evidence": "visible wall centre-line",
+            "id": "W1",
+            "kind": "external",
+            "start": [
+              702,
+              98
+            ]
+          },
+          {
+            "confidence": 1,
+            "end": [
+              702,
+              502
+            ],
+            "evidence": "visible wall centre-line",
+            "id": "W2",
+            "kind": "external",
+            "start": [
+              702,
+              98
+            ]
+          },
+          {
+            "confidence": 1,
+            "end": [
+              98,
+              502
+            ],
+            "evidence": "visible wall centre-line",
+            "id": "W3",
+            "kind": "external",
+            "start": [
+              702,
+              502
+            ]
+          },
+          {
+            "confidence": 1,
+            "end": [
+              98,
+              98
+            ],
+            "evidence": "visible wall centre-line",
+            "id": "W4",
+            "kind": "external",
+            "start": [
+              98,
+              502
+            ]
+          }
+        ]
+      },
+      "service_tier": null,
+      "tool_calls": [],
+      "usage": {
+        "prompt_tokens": 1431,
+        "completion_tokens": 444,
+        "total_tokens": 1875,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "neurons": 69.43363952636719
+      }
+    },
+    "success": true,
+    "errors": [],
+    "messages": []
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "format": "tensorarchitect-sketch-candidate",
+  "version": 1,
+  "source": {
+    "name": "slanted-plan.png",
+    "mime": "image/png",
+    "sha256": "575f9aa4d3afc500d61679409e5771732a871f36683358f4e73b06181491cd25",
+    "width": 800,
+    "height": 600,
+    "units": "px"
+  },
+  "coordinates": "image-pixels-top-left",
+  "walls": [
+    {
+      "id": "w1",
+      "start": [
+        140,
+        120
+      ],
+      "end": [
+        660,
+        120
+      ],
+      "kind": "external",
+      "selected": true,
+      "confidence": 0.9,
+      "evidence": "bold horizontal top centre-line"
+    },
+    {
+      "id": "w2",
+      "start": [
+        660,
+        120
+      ],
+      "end": [
+        580,
+        480
+      ],
+      "kind": "external",
+      "selected": true,
+      "confidence": 0.9,
+      "evidence": "bold slanted right centre-line"
+    },
+    {
+      "id": "w3",
+      "start": [
+        580,
+        480
+      ],
+      "end": [
+        140,
+        480
+      ],
+      "kind": "external",
+      "selected": true,
+      "confidence": 0.9,
+      "evidence": "bold horizontal bottom centre-line"
+    },
+    {
+      "id": "w4",
+      "start": [
+        140,
+        480
+      ],
+      "end": [
+        140,
+        120
+      ],
+      "kind": "external",
+      "selected": true,
+      "confidence": 0.9,
+      "evidence": "bold vertical left centre-line"
+    }
+  ],
+  "spaces": [
+    {
+      "id": "s1",
+      "name": "Unlabelled space",
+      "polygon": [
+        [
+          140,
+          120
+        ],
+        [
+          660,
+          120
+        ],
+        [
+          580,
+          480
+        ],
+        [
+          140,
+          480
+        ]
+      ],
+      "kind": "other",
+      "selected": true,
+      "confidence": 0.8,
+      "evidence": "single enclosed quadrilateral interior"
+    }
+  ],
+  "openings": [],
+  "outline": [
+    [
+      140,
+      120
+    ],
+    [
+      660,
+      120
+    ],
+    [
+      580,
+      480
+    ],
+    [
+      140,
+      480
+    ]
+  ],
+  "diagnostics": [
+    {
+      "code": "vision-observation-1",
+      "message": "Single-storey slanted quadrilateral outline"
+    },
+    {
+      "code": "vision-observation-2",
+      "message": "Right wall is diagonal, others axis-aligned"
+    },
+    {
+      "code": "vision-observation-3",
+      "message": "No openings or internal walls visible"
+    }
+  ],
+  "recognition": {
+    "status": "candidate",
+    "executed": true,
+    "provider": "cloudflare",
+    "model": "@cf/qwen/qwen3.8-27b",
+    "requestId": "chatcmpl-4d39496f-59d7-4f18-be59-117a75b3e0f7",
+    "sourceSHA256": "575f9aa4d3afc500d61679409e5771732a871f36683358f4e73b06181491cd25"
+  }
+}

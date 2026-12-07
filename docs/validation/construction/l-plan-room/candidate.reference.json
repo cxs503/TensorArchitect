@@ -1,0 +1,167 @@
+{
+  "format": "tensorarchitect-sketch-candidate",
+  "version": 1,
+  "source": {
+    "name": "l-plan.png",
+    "mime": "image/png",
+    "sha256": "28b7007101b1dcbce68e409b536c38134a4b4968ed8d04909a69dd13022fac5f",
+    "width": 800,
+    "height": 600,
+    "units": "px"
+  },
+  "coordinates": "image-pixels-top-left",
+  "walls": [
+    {
+      "id": "wall-1",
+      "start": [
+        120,
+        120
+      ],
+      "end": [
+        680,
+        120
+      ],
+      "kind": "external",
+      "selected": true,
+      "evidence": "Explicit synthetic fixture centre-line, not model recognition."
+    },
+    {
+      "id": "wall-2",
+      "start": [
+        680,
+        120
+      ],
+      "end": [
+        680,
+        300
+      ],
+      "kind": "external",
+      "selected": true,
+      "evidence": "Explicit synthetic fixture centre-line, not model recognition."
+    },
+    {
+      "id": "wall-3",
+      "start": [
+        680,
+        300
+      ],
+      "end": [
+        400,
+        300
+      ],
+      "kind": "external",
+      "selected": true,
+      "evidence": "Explicit synthetic fixture centre-line, not model recognition."
+    },
+    {
+      "id": "wall-4",
+      "start": [
+        400,
+        300
+      ],
+      "end": [
+        400,
+        480
+      ],
+      "kind": "external",
+      "selected": true,
+      "evidence": "Explicit synthetic fixture centre-line, not model recognition."
+    },
+    {
+      "id": "wall-5",
+      "start": [
+        400,
+        480
+      ],
+      "end": [
+        120,
+        480
+      ],
+      "kind": "external",
+      "selected": true,
+      "evidence": "Explicit synthetic fixture centre-line, not model recognition."
+    },
+    {
+      "id": "wall-6",
+      "start": [
+        120,
+        480
+      ],
+      "end": [
+        120,
+        120
+      ],
+      "kind": "external",
+      "selected": true,
+      "evidence": "Explicit synthetic fixture centre-line, not model recognition."
+    }
+  ],
+  "spaces": [
+    {
+      "id": "fixture-room",
+      "name": "显式空间计量验证房间",
+      "kind": "other",
+      "polygon": [
+        [
+          160,
+          160
+        ],
+        [
+          360,
+          160
+        ],
+        [
+          360,
+          260
+        ],
+        [
+          160,
+          260
+        ]
+      ],
+      "selected": true,
+      "evidence": "Explicit synthetic room added for nonphysical-space accounting only; not image recognition."
+    }
+  ],
+  "openings": [],
+  "outline": [
+    [
+      120,
+      120
+    ],
+    [
+      680,
+      120
+    ],
+    [
+      680,
+      300
+    ],
+    [
+      400,
+      300
+    ],
+    [
+      400,
+      480
+    ],
+    [
+      120,
+      480
+    ]
+  ],
+  "diagnostics": [
+    {
+      "code": "synthetic-fixture",
+      "message": "程序化验证几何；不对应真实项目，不能当作模型识别结果。"
+    },
+    {
+      "code": "accounting-room-variant",
+      "message": "独立计量验证变体：明确增加内部矩形房间，不作为视觉识别或实际建筑设计。"
+    }
+  ],
+  "recognition": {
+    "status": "manual",
+    "executed": false
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "format": "tensorarchitect-sketch-recording-validation",
+  "version": 1,
+  "validatedAt": "2026-12-07T15:30:50.333Z",
+  "inferenceDuringValidation": false,
+  "description": "Strict local replay of unmodified responses from actual Cloudflare API calls; explicit synthetic fixture dimensions only.",
+  "engineeringApproved": false,
+  "referenceCandidateSentToModel": false,
+  "cases": [
+    {
+      "id": "l-plan",
+      "sourceSHA256": "28b7007101b1dcbce68e409b536c38134a4b4968ed8d04909a69dd13022fac5f",
+      "provider": "cloudflare",
+      "model": "@cf/qwen/qwen3.8-27b",
+      "requestId": "chatcmpl-b77306f4-07d2-4bc6-928c-ee658ba874ef",
+      "startedAt": "2026-12-07T15:25:57.400Z",
+      "interfaceElapsedMs": 69052,
+      "usage": {
+        "prompt_tokens": 874,
+        "completion_tokens": 1370,
+        "total_tokens": 2244,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "neurons": 434.29998779296875
+      },
+      "finishReason": "stop",
+      "strictServiceStatus": 200,
+      "modelGeometryEdited": false,
+      "expectedWallCount": 6,
+      "actualWallCount": 6,
+      "maxNearestReferenceVertexErrorPixels": 0,
+      "exactEdgeSetMatches": true,
+      "outlineAreaM2": 48.21428571428571,
+      "expectedOutlineAreaM2": 48.21428571428571,
+      "calibration": {
+        "start": [
+          120,
+          120
+        ],
+        "end": [
+          680,
+          120
+        ],
+        "metres": 10,
+        "confirmed": true
+      },
+      "confirmedSyntheticFixtureInputs": {
+        "levelHeight": 3.6,
+        "wallThickness": 0.2,
+        "slabThickness": 0.2
+      },
+      "ifcNativeEditableRoundTrip": true,
+      "dxfReadback": {
+        "units": "mm",
+        "outlineBoundaryEdgeCount": 6,
+        "allOutlineBoundaryEdgesPreserved": true,
+        "slabLineCount": 9,
+        "additionalWireframeDiagonalCount": 3,
+        "anyLinesAutomaticallySelected": false,
+        "sha256": "f1ad5ce564f04b25d4c7ff28e414f4db329c51a25b05d500893ae448f5d407c1"
+      },
+      "quantities": {
+        "wallGrossVolumeM3": 22.34285714285715,
+        "physicalObjectCount": 7,
+        "unpricedObjectCount": 7
+      },
+      "engineeringApproved": false,
+      "artifacts": {
+        "project": {
+          "file": "qwen-l-plan-final.project.json",
+          "sha256": "992901f1829ad5abc167e6d5da153fbd323c33d5e9475c3efe5858ad4a84f663"
+        },
+        "ifc": {
+          "file": "qwen-l-plan-final.ifc",
+          "sha256": "44e3fd8d7dcf7f19e58361af3572acad2107ca8826f214a8cfbf427933ca1b9c"
+        },
+        "dxf": {
+          "file": "qwen-l-plan-final.plan.dxf",
+          "sha256": "f1ad5ce564f04b25d4c7ff28e414f4db329c51a25b05d500893ae448f5d407c1"
+        }
+      }
+    },
+    {
+      "id": "slanted-plan",
+      "sourceSHA256": "575f9aa4d3afc500d61679409e5771732a871f36683358f4e73b06181491cd25",
+      "provider": "cloudflare",
+      "model": "@cf/qwen/qwen3.8-27b",
+      "requestId": "chatcmpl-4d39496f-59d7-4f18-be59-117a75b3e0f7",
+      "startedAt": "2026-12-07T15:25:57.400Z",
+      "interfaceElapsedMs": 21644,
+      "usage": {
+        "prompt_tokens": 876,
+        "completion_tokens": 1001,
+        "total_tokens": 1877,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "neurons": 327.0363464355469
+      },
+      "finishReason": "stop",
+      "strictServiceStatus": 200,
+      "modelGeometryEdited": false,
+      "expectedWallCount": 4,
+      "actualWallCount": 4,
+      "maxNearestReferenceVertexErrorPixels": 0,
+      "exactEdgeSetMatches": true,
+      "outlineAreaM2": 63.90532544378699,
+      "expectedOutlineAreaM2": 63.90532544378699,
+      "calibration": {
+        "start": [
+          140,
+          120
+        ],
+        "end": [
+          660,
+          120
+        ],
+        "metres": 10,
+        "confirmed": true
+      },
+      "confirmedSyntheticFixtureInputs": {
+        "levelHeight": 3.6,
+        "wallThickness": 0.2,
+        "slabThickness": 0.2
+      },
+      "ifcNativeEditableRoundTrip": true,
+      "dxfReadback": {
+        "units": "mm",
+        "outlineBoundaryEdgeCount": 4,
+        "allOutlineBoundaryEdgesPreserved": true,
+        "slabLineCount": 4,
+        "additionalWireframeDiagonalCount": 0,
+        "anyLinesAutomaticallySelected": false,
+        "sha256": "423228b0a2d6a953223d499a555a86b962fb22ecb591552cc6755a24b91d5330"
+      },
+      "quantities": {
+        "wallGrossVolumeM3": 22.08406940843013,
+        "physicalObjectCount": 5,
+        "unpricedObjectCount": 5
+      },
+      "engineeringApproved": false,
+      "artifacts": {
+        "project": {
+          "file": "qwen-slanted-plan-final.project.json",
+          "sha256": "0117d3f3d1bcc5890ed7acd32b4539b8bfc16d74bade71d00c0f97957f137571"
+        },
+        "ifc": {
+          "file": "qwen-slanted-plan-final.ifc",
+          "sha256": "f36a425d06390b47b0227066a0b266025c5600a04bea3eac0dc863df8c0698a3"
+        },
+        "dxf": {
+          "file": "qwen-slanted-plan-final.plan.dxf",
+          "sha256": "423228b0a2d6a953223d499a555a86b962fb22ecb591552cc6755a24b91d5330"
+        }
+      }
+    }
+  ]
+}

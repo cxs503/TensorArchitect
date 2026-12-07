@@ -1,6 +1,6 @@
 {
   "name": "tensorarchitect",
-  "version": "0.11.0",
+  "version": "0.13.0",
   "private": true,
   "type": "module",
   "description": "Reusable agent tools, on-demand module development, verified spatial geometry and versioned design delivery, with dedicated building and BIM workflows.",
@@ -9,6 +9,8 @@
     "test": "node --test tests/*.test.mjs",
     "check": "node scripts/check.mjs",
     "dev": "node scripts/devserver.mjs",
+    "predev": "node scripts/vendor-pdfjs.mjs",
+    "vendor:pdf": "node scripts/vendor-pdfjs.mjs",
     "build:worker": "node scripts/build-worker.mjs",
     "build:agent-worker": "node scripts/build-mission-worker.mjs",
     "agent:tools": "node scripts/agent-tools.mjs",
@@ -23,6 +25,7 @@
     "drizzle-orm": "0.45.2",
     "esbuild": "0.28.2",
     "fake-indexeddb": "6.2.9",
+    "pdfjs-dist": "6.5.438",
     "web-ifc": "0.0.81",
     "workerd": "1.20261203.1"
   }

@@ -1,0 +1,515 @@
+{
+  "format": "tensorarchitect-building",
+  "schemaVersion": 2,
+  "units": "m",
+  "id": "sketch-575f9aa4d3afc500",
+  "name": "Validation fixture slanted-plan",
+  "revision": 1,
+  "brief": {
+    "use": "other",
+    "intent": "从来源草图的已确认几何建立可继续编辑的单层模型。",
+    "location": "场地、地域与工程条件待确认"
+  },
+  "site": {
+    "id": "sketch-site",
+    "name": "导入几何显示范围（非用地红线）",
+    "width": 10.22,
+    "depth": 7.143076923076923,
+    "northDegrees": 0,
+    "setbacks": {
+      "north": 0,
+      "south": 0,
+      "east": 0,
+      "west": 0
+    }
+  },
+  "buildings": [
+    {
+      "id": "sketch-building",
+      "name": "已确认草图几何",
+      "x": 0,
+      "y": 0,
+      "width": 10.22,
+      "depth": 7.143076923076923,
+      "locked": false
+    }
+  ],
+  "levels": [
+    {
+      "id": "sketch-level",
+      "name": "草图所示楼层",
+      "buildingId": "sketch-building",
+      "elevation": 0,
+      "height": 3.6,
+      "slabThickness": 0.2,
+      "locked": false
+    }
+  ],
+  "program": [],
+  "spaces": [],
+  "walls": [],
+  "openings": [],
+  "constraints": {
+    "maxHeight": 500,
+    "maxFloorAreaRatio": 50,
+    "maxCoverage": 1,
+    "minCorridorWidth": 0.5
+  },
+  "appearance": {
+    "wall": "#d9d4c9",
+    "roof": "#7a8588",
+    "glazing": "#9fb8bc",
+    "accent": "#b56e4b"
+  },
+  "provenance": {
+    "kind": "confirmed-sketch-intake",
+    "reference": "sha256:575f9aa4d3afc500d61679409e5771732a871f36683358f4e73b06181491cd25",
+    "note": "源图候选与比例已由操作者确认；识别置信度不作为几何或工程验收。\n场地矩形仅为导入对象的显示包围范围，非测绘红线；真北、退界和规划指标尚未确认。\n项目阈值仅供现有编辑器容纳导入草案，不作为法规或项目设计依据。\n只建立所选单层墙、房间及明确洞口；结构、机电、材料、造价与工程设计条件尚待补充。",
+    "geometryReviewed": false
+  },
+  "issues": [
+    {
+      "id": "sketch-review-1",
+      "title": "场地与规划条件待确认",
+      "discipline": "建筑",
+      "status": "open",
+      "note": "场地矩形仅为导入对象的显示包围范围，非测绘红线；真北、退界和规划指标尚未确认。",
+      "objectIds": []
+    },
+    {
+      "id": "sketch-review-2",
+      "title": "项目检查阈值待确认",
+      "discipline": "建筑",
+      "status": "open",
+      "note": "项目阈值仅供现有编辑器容纳导入草案，不作为法规或项目设计依据。",
+      "objectIds": []
+    },
+    {
+      "id": "sketch-review-3",
+      "title": "专业设计与材料条件待补齐",
+      "discipline": "建筑",
+      "status": "open",
+      "note": "只建立所选单层墙、房间及明确洞口；结构、机电、材料、造价与工程设计条件尚待补充。",
+      "objectIds": []
+    }
+  ],
+  "designRuns": [
+    {
+      "kind": "sketch-intake",
+      "version": "1.0.0",
+      "source": {
+        "name": "slanted-plan.png",
+        "mime": "image/png",
+        "sha256": "575f9aa4d3afc500d61679409e5771732a871f36683358f4e73b06181491cd25",
+        "width": 800,
+        "height": 600,
+        "units": "px"
+      },
+      "recognition": {
+        "status": "candidate",
+        "executed": true,
+        "provider": "cloudflare",
+        "model": "@cf/qwen/qwen3.8-27b",
+        "requestId": "chatcmpl-4d39496f-59d7-4f18-be59-117a75b3e0f7",
+        "sourceSHA256": "575f9aa4d3afc500d61679409e5771732a871f36683358f4e73b06181491cd25"
+      },
+      "calibration": {
+        "method": "segment",
+        "start": [
+          140,
+          120
+        ],
+        "end": [
+          660,
+          120
+        ],
+        "metres": 10,
+        "sourceDistance": 520,
+        "metresPerUnit": 0.019230769230769232,
+        "confirmed": true
+      },
+      "confirmedInputs": {
+        "levelHeight": 3.6,
+        "wallThickness": 0.2,
+        "slabThickness": 0.2,
+        "geometryConfirmed": true,
+        "openingHeights": {}
+      },
+      "sourceCoordinates": "image-pixels-top-left",
+      "localTransform": {
+        "metresPerUnit": 0.019230769230769232,
+        "flipY": true,
+        "offset": [
+          -2.5823076923076926,
+          9.340769230769231
+        ]
+      },
+      "objectMap": [
+        {
+          "candidateId": "w1",
+          "objectId": "sketch-wall-1"
+        },
+        {
+          "candidateId": "w2",
+          "objectId": "sketch-wall-2"
+        },
+        {
+          "candidateId": "w3",
+          "objectId": "sketch-wall-3"
+        },
+        {
+          "candidateId": "w4",
+          "objectId": "sketch-wall-4"
+        },
+        {
+          "candidateId": "s1",
+          "objectId": "sketch-room-1"
+        }
+      ],
+      "candidate": {
+        "format": "tensorarchitect-sketch-candidate",
+        "version": 1,
+        "source": {
+          "name": "slanted-plan.png",
+          "mime": "image/png",
+          "sha256": "575f9aa4d3afc500d61679409e5771732a871f36683358f4e73b06181491cd25",
+          "width": 800,
+          "height": 600,
+          "units": "px"
+        },
+        "coordinates": "image-pixels-top-left",
+        "walls": [
+          {
+            "id": "w1",
+            "start": [
+              140,
+              120
+            ],
+            "end": [
+              660,
+              120
+            ],
+            "kind": "external",
+            "selected": true,
+            "confidence": 0.9,
+            "evidence": "bold horizontal top centre-line"
+          },
+          {
+            "id": "w2",
+            "start": [
+              660,
+              120
+            ],
+            "end": [
+              580,
+              480
+            ],
+            "kind": "external",
+            "selected": true,
+            "confidence": 0.9,
+            "evidence": "bold slanted right centre-line"
+          },
+          {
+            "id": "w3",
+            "start": [
+              580,
+              480
+            ],
+            "end": [
+              140,
+              480
+            ],
+            "kind": "external",
+            "selected": true,
+            "confidence": 0.9,
+            "evidence": "bold horizontal bottom centre-line"
+          },
+          {
+            "id": "w4",
+            "start": [
+              140,
+              480
+            ],
+            "end": [
+              140,
+              120
+            ],
+            "kind": "external",
+            "selected": true,
+            "confidence": 0.9,
+            "evidence": "bold vertical left centre-line"
+          }
+        ],
+        "spaces": [
+          {
+            "id": "s1",
+            "name": "Unlabelled space",
+            "polygon": [
+              [
+                140,
+                120
+              ],
+              [
+                660,
+                120
+              ],
+              [
+                580,
+                480
+              ],
+              [
+                140,
+                480
+              ]
+            ],
+            "kind": "other",
+            "selected": true,
+            "confidence": 0.8,
+            "evidence": "single enclosed quadrilateral interior"
+          }
+        ],
+        "openings": [],
+        "outline": [
+          [
+            140,
+            120
+          ],
+          [
+            660,
+            120
+          ],
+          [
+            580,
+            480
+          ],
+          [
+            140,
+            480
+          ]
+        ],
+        "diagnostics": [
+          {
+            "code": "vision-observation-1",
+            "message": "Single-storey slanted quadrilateral outline"
+          },
+          {
+            "code": "vision-observation-2",
+            "message": "Right wall is diagonal, others axis-aligned"
+          },
+          {
+            "code": "vision-observation-3",
+            "message": "No openings or internal walls visible"
+          }
+        ],
+        "recognition": {
+          "status": "candidate",
+          "executed": true,
+          "provider": "cloudflare",
+          "model": "@cf/qwen/qwen3.8-27b",
+          "requestId": "chatcmpl-4d39496f-59d7-4f18-be59-117a75b3e0f7",
+          "sourceSHA256": "575f9aa4d3afc500d61679409e5771732a871f36683358f4e73b06181491cd25"
+        }
+      },
+      "engineeringApproved": false
+    }
+  ],
+  "bim": {
+    "schemaVersion": 1,
+    "materials": [],
+    "types": [],
+    "systems": [],
+    "elements": [],
+    "authoring": {
+      "schemaVersion": 1,
+      "grids": [],
+      "nodes": [
+        {
+          "id": "sketch-node-1",
+          "name": "草图控制点 1",
+          "buildingId": "sketch-building",
+          "x": 0.11,
+          "y": 7.033076923076924,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "sketch-node-2",
+          "name": "草图控制点 2",
+          "buildingId": "sketch-building",
+          "x": 10.11,
+          "y": 7.033076923076924,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "sketch-node-3",
+          "name": "草图控制点 3",
+          "buildingId": "sketch-building",
+          "x": 8.571538461538463,
+          "y": 0.11,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "sketch-node-4",
+          "name": "草图控制点 4",
+          "buildingId": "sketch-building",
+          "x": 0.11,
+          "y": 0.11,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        }
+      ],
+      "walls": [
+        {
+          "id": "sketch-wall-1",
+          "name": "w1",
+          "levelId": "sketch-level",
+          "startNodeId": "sketch-node-1",
+          "endNodeId": "sketch-node-2",
+          "thickness": 0.2,
+          "heightMode": "level",
+          "height": 3.4,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "sketch-wall-2",
+          "name": "w2",
+          "levelId": "sketch-level",
+          "startNodeId": "sketch-node-2",
+          "endNodeId": "sketch-node-3",
+          "thickness": 0.2,
+          "heightMode": "level",
+          "height": 3.4,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "sketch-wall-3",
+          "name": "w3",
+          "levelId": "sketch-level",
+          "startNodeId": "sketch-node-3",
+          "endNodeId": "sketch-node-4",
+          "thickness": 0.2,
+          "heightMode": "level",
+          "height": 3.4,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "sketch-wall-4",
+          "name": "w4",
+          "levelId": "sketch-level",
+          "startNodeId": "sketch-node-4",
+          "endNodeId": "sketch-node-1",
+          "thickness": 0.2,
+          "heightMode": "level",
+          "height": 3.4,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        }
+      ],
+      "openings": [],
+      "rooms": [
+        {
+          "id": "sketch-room-1",
+          "name": "Unlabelled space",
+          "levelId": "sketch-level",
+          "kind": "other",
+          "boundary": [],
+          "holeBoundaries": [],
+          "profile": [
+            [
+              0.11,
+              0.11
+            ],
+            [
+              8.571538461538463,
+              0.11
+            ],
+            [
+              10.11,
+              7.033076923076924
+            ],
+            [
+              0.11,
+              7.033076923076924
+            ]
+          ],
+          "holes": [],
+          "extraHoles": [],
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        }
+      ],
+      "slabs": [
+        {
+          "id": "sketch-slab",
+          "name": "已确认草图楼板边界",
+          "levelId": "sketch-level",
+          "category": "slab",
+          "profile": [
+            [
+              0.11,
+              0.11
+            ],
+            [
+              8.571538461538463,
+              0.11
+            ],
+            [
+              10.11,
+              7.033076923076924
+            ],
+            [
+              0.11,
+              7.033076923076924
+            ]
+          ],
+          "holes": [],
+          "nodeIds": [],
+          "holeNodeIds": [],
+          "z": -0.2,
+          "attachment": "fixed",
+          "thickness": 0.2,
+          "replacesDerivedId": null,
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        }
+      ],
+      "constraints": []
+    },
+    "assignments": [],
+    "suppressedDerivedIds": [
+      "slab-sketch-level"
+    ],
+    "issues": [],
+    "settings": {
+      "clashTolerance": 0.001,
+      "clearance": 0.05,
+      "currency": "CNY"
+    }
+  },
+  "versions": []
+}

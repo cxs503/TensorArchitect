@@ -1,0 +1,3451 @@
+{
+  "format": "tensorarchitect-construction-review",
+  "schemaVersion": 1,
+  "projectId": "sketch-28b7007101b1dcbc",
+  "projectRevision": 1,
+  "projectKey": "building-v1:3985:d21fac17c6a72b5e",
+  "createdAt": "2026-12-07T15:26:47.096Z",
+  "stage": "coordination-draft",
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "association": {
+    "status": "current",
+    "sourceProjectKey": "building-v1:3985:d21fac17c6a72b5e",
+    "currentProjectKey": "building-v1:3985:d21fac17c6a72b5e"
+  },
+  "context": {
+    "format": "tensorarchitect-construction-context",
+    "schemaVersion": 1,
+    "projectId": "sketch-28b7007101b1dcbc",
+    "sourceProjectKey": "building-v1:3985:d21fac17c6a72b5e",
+    "location": "程序化验证，非真实工程地点",
+    "requiredDisciplines": [
+      "architecture",
+      "structure",
+      "hvac",
+      "electrical",
+      "low-voltage",
+      "fire",
+      "plumbing"
+    ],
+    "conditions": [
+      {
+        "id": "source-dimensions",
+        "name": "草图比例、关键尺寸与层高",
+        "discipline": "architecture",
+        "value": "",
+        "unit": "",
+        "source": "",
+        "status": "unconfirmed",
+        "confirmedBy": "",
+        "objectIds": []
+      },
+      {
+        "id": "project-location",
+        "name": "项目地区、场地与规划依据",
+        "discipline": "general",
+        "value": "程序化验证，非真实工程地点",
+        "unit": "",
+        "source": "",
+        "status": "unconfirmed",
+        "confirmedBy": "",
+        "objectIds": []
+      },
+      {
+        "id": "project-use",
+        "name": "建筑用途、规模与人员使用条件",
+        "discipline": "architecture",
+        "value": "other",
+        "unit": "",
+        "source": "",
+        "status": "unconfirmed",
+        "confirmedBy": "",
+        "objectIds": []
+      },
+      {
+        "id": "structural-system",
+        "name": "结构体系与材料方案",
+        "discipline": "structure",
+        "value": "",
+        "unit": "",
+        "source": "",
+        "status": "unconfirmed",
+        "confirmedBy": "",
+        "objectIds": []
+      },
+      {
+        "id": "geotechnical-data",
+        "name": "地勘、地基与基础条件",
+        "discipline": "structure",
+        "value": "",
+        "unit": "",
+        "source": "",
+        "status": "unconfirmed",
+        "confirmedBy": "",
+        "objectIds": []
+      },
+      {
+        "id": "design-actions",
+        "name": "荷载、设防与结构设计依据",
+        "discipline": "structure",
+        "value": "",
+        "unit": "",
+        "source": "",
+        "status": "unconfirmed",
+        "confirmedBy": "",
+        "objectIds": []
+      },
+      {
+        "id": "hvac-conditions",
+        "name": "室内外设计条件、热工与使用时段",
+        "discipline": "hvac",
+        "value": "",
+        "unit": "",
+        "source": "",
+        "status": "unconfirmed",
+        "confirmedBy": "",
+        "objectIds": []
+      },
+      {
+        "id": "electrical-supply",
+        "name": "用电需求、供电条件与可靠性要求",
+        "discipline": "electrical",
+        "value": "",
+        "unit": "",
+        "source": "",
+        "status": "unconfirmed",
+        "confirmedBy": "",
+        "objectIds": []
+      },
+      {
+        "id": "low-voltage-brief",
+        "name": "弱电系统需求与接口",
+        "discipline": "low-voltage",
+        "value": "",
+        "unit": "",
+        "source": "",
+        "status": "unconfirmed",
+        "confirmedBy": "",
+        "objectIds": []
+      },
+      {
+        "id": "fire-design-basis",
+        "name": "防火、疏散与消防系统设计条件",
+        "discipline": "fire",
+        "value": "",
+        "unit": "",
+        "source": "",
+        "status": "unconfirmed",
+        "confirmedBy": "",
+        "objectIds": []
+      },
+      {
+        "id": "plumbing-utilities",
+        "name": "给排水需求、市政接驳与水源条件",
+        "discipline": "plumbing",
+        "value": "",
+        "unit": "",
+        "source": "",
+        "status": "unconfirmed",
+        "confirmedBy": "",
+        "objectIds": []
+      },
+      {
+        "id": "cost-scope",
+        "name": "投资目标、计价时点及费用范围",
+        "discipline": "general",
+        "value": "",
+        "unit": "",
+        "source": "",
+        "status": "unconfirmed",
+        "confirmedBy": "",
+        "objectIds": []
+      }
+    ],
+    "standards": [],
+    "decisions": [],
+    "budget": {
+      "currency": "CNY",
+      "limit": null,
+      "stage": "drawing-budget",
+      "scope": "仅设置一项故意缺报价的楼板测试清单，其他专业未配置。",
+      "scopeDeclaredComplete": false,
+      "measurementMode": "raw",
+      "sourceProjectKey": "building-v1:3985:d21fac17c6a72b5e",
+      "items": [
+        {
+          "id": "UNPRICED-SLAB",
+          "name": "故意未报价的楼板计量验证项",
+          "objectIds": [
+            "sketch-slab"
+          ],
+          "unit": "m³",
+          "quantity": null,
+          "unitRate": null,
+          "currency": "CNY",
+          "kind": "material",
+          "quantitySource": "netVolume",
+          "factor": 1,
+          "discipline": "structure",
+          "priceSource": "",
+          "priceDate": null,
+          "measurementBasis": "程序化参考楼板的原始体积；单价故意缺失以验证未知状态",
+          "scopeCode": "",
+          "sourceProjectKey": "building-v1:3985:d21fac17c6a72b5e"
+        }
+      ]
+    },
+    "measurement": {
+      "rule": {
+        "id": "fixture-volume-union",
+        "name": "测试构件优先保留",
+        "source": "此脚本的明确验证条件；非法定计量依据",
+        "basis": "独立比较原生实体并集，空间不计实体材料体积。",
+        "confirmed": true
+      }
+    }
+  },
+  "summary": {
+    "blockingCount": 8,
+    "pendingCount": 41,
+    "warningCount": 10,
+    "drawingSheetCount": 5,
+    "budgetStatus": "incomplete",
+    "readyForConstruction": false,
+    "engineeringApproved": false,
+    "regulatoryComplianceChecked": false
+  },
+  "disciplines": [
+    {
+      "id": "architecture",
+      "label": "建筑",
+      "implemented": [
+        "明确几何的平立剖与 DXF/SVG 图册",
+        "空间、门窗、楼层及自定义尺寸条件检查"
+      ],
+      "missing": [
+        "完整构造节点及材料做法设计",
+        "法定规划、消防及无障碍综合审查"
+      ],
+      "required": true,
+      "status": "partial",
+      "calculationStatus": "geometry-invalid",
+      "engineeringApproved": false
+    },
+    {
+      "id": "structure",
+      "label": "结构",
+      "implemented": [
+        "显式支座、荷载和材料输入的二维线弹性杆系计算",
+        "有限范围 BIM 杆件提取与分析结果关联"
+      ],
+      "missing": [
+        "整栋三维结构体系设计与优化",
+        "荷载组合、抗震、稳定和地基基础设计",
+        "承载力、配筋、节点与构件施工设计"
+      ],
+      "required": true,
+      "status": "partial",
+      "calculationStatus": "not-configured",
+      "engineeringApproved": false
+    },
+    {
+      "id": "hvac",
+      "label": "暖通空调",
+      "implemented": [
+        "给定流体和边界条件的稳态不可压管网计算",
+        "管道与风管实体协调"
+      ],
+      "missing": [
+        "房间冷热负荷及新风设计",
+        "设备选型、系统控制、噪声与完整暖通设计"
+      ],
+      "required": true,
+      "status": "partial",
+      "calculationStatus": "not-configured",
+      "engineeringApproved": false
+    },
+    {
+      "id": "electrical",
+      "label": "强电",
+      "implemented": [
+        "设备和桥架几何协调"
+      ],
+      "missing": [
+        "负荷计算、供配电系统设计",
+        "短路、电压降、保护配合、防雷接地与电缆设计"
+      ],
+      "required": true,
+      "status": "partial",
+      "calculationStatus": "not-implemented",
+      "engineeringApproved": false
+    },
+    {
+      "id": "low-voltage",
+      "label": "弱电",
+      "implemented": [
+        "明确几何对象的协调表达"
+      ],
+      "missing": [
+        "通信、网络、安防及智能化系统设计",
+        "容量、拓扑、可靠性及系统接口计算"
+      ],
+      "required": true,
+      "status": "partial",
+      "calculationStatus": "not-implemented",
+      "engineeringApproved": false
+    },
+    {
+      "id": "fire",
+      "label": "消防",
+      "implemented": [
+        "显式项目阈值下的有限空间路线检查",
+        "消防相关对象的信息要求检查"
+      ],
+      "missing": [
+        "防火分区与综合疏散设计",
+        "消防给水、报警联动、防排烟和消防供电设计",
+        "项目适用规范的完整专项审查"
+      ],
+      "required": true,
+      "status": "partial",
+      "calculationStatus": "not-configured",
+      "engineeringApproved": false
+    },
+    {
+      "id": "plumbing",
+      "label": "给排水",
+      "implemented": [
+        "给定需求的稳态水力网络计算",
+        "管道端口提取与几何协调"
+      ],
+      "missing": [
+        "给排水需求、雨水与排水设计",
+        "水源、泵组、水池、器具选型及完整系统设计"
+      ],
+      "required": true,
+      "status": "partial",
+      "calculationStatus": "not-configured",
+      "engineeringApproved": false
+    },
+    {
+      "id": "general",
+      "label": "综合与造价",
+      "implemented": [
+        "工程条件、规范来源、待决事项及版本登记",
+        "明确清单数量和报价的分专业预算与总额比较"
+      ],
+      "missing": [
+        "完整法定计量计价规则",
+        "全专业独立审查和正式工程签审"
+      ],
+      "required": true,
+      "status": "partial",
+      "calculationStatus": "incomplete",
+      "engineeringApproved": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "geometry-0",
+      "discipline": "architecture",
+      "title": "用户设定退界",
+      "status": "pass",
+      "message": "建筑位于用户设定的退界范围内",
+      "objectIds": [
+        "sketch-building"
+      ],
+      "source": "project-requirement"
+    },
+    {
+      "id": "geometry-1",
+      "discipline": "architecture",
+      "title": "楼层未布置空间",
+      "status": "fail",
+      "message": "该楼层尚未布置可核对的使用空间",
+      "objectIds": [
+        "sketch-level"
+      ],
+      "source": "geometry"
+    },
+    {
+      "id": "geometry-2",
+      "discipline": "architecture",
+      "title": "建筑外包围未完成",
+      "status": "fail",
+      "message": "该层实际外墙没有完整覆盖建筑包络；包络调整后需同步修改构件或明确重新布局",
+      "objectIds": [
+        "sketch-level"
+      ],
+      "source": "geometry"
+    },
+    {
+      "id": "geometry-3",
+      "discipline": "architecture",
+      "title": "用户高度上限",
+      "status": "pass",
+      "message": "计算值 3.6；用户阈值 500",
+      "objectIds": [],
+      "source": "project-requirement"
+    },
+    {
+      "id": "geometry-4",
+      "discipline": "architecture",
+      "title": "几何容积率代理上限",
+      "status": "pass",
+      "message": "计算值 1；用户阈值 50",
+      "objectIds": [],
+      "source": "project-requirement"
+    },
+    {
+      "id": "geometry-5",
+      "discipline": "architecture",
+      "title": "几何覆盖率上限",
+      "status": "pass",
+      "message": "计算值 1；用户阈值 1",
+      "objectIds": [],
+      "source": "project-requirement"
+    },
+    {
+      "id": "geometry-6",
+      "discipline": "architecture",
+      "title": "项目输入复核",
+      "status": "pending",
+      "message": "尚未记录实际场地、尺寸与源资料的人工复核",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-7",
+      "discipline": "architecture",
+      "title": "法定规划条件",
+      "status": "pending",
+      "message": "需核对红线、法定退界、面积计算口径、日照与项目批准文件",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-8",
+      "discipline": "architecture",
+      "title": "消防与疏散",
+      "status": "pending",
+      "message": "尚未完成防火分区、疏散距离、楼梯构造、出口数量与消防专业审查",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-9",
+      "discipline": "architecture",
+      "title": "无障碍",
+      "status": "pending",
+      "message": "尚未完成无障碍通行、坡度、回转空间与设施审查",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-10",
+      "discipline": "architecture",
+      "title": "结构专业",
+      "status": "pending",
+      "message": "尚未完成结构布置、荷载、抗震、构件设计与基础计算",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-11",
+      "discipline": "architecture",
+      "title": "机电协同",
+      "status": "pending",
+      "message": "BIM 工作台可检查机电实体与几何碰撞；系统连通、容量、水力/热力/电气计算及专业复核仍未完成",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-12",
+      "discipline": "architecture",
+      "title": "施工图深度",
+      "status": "pending",
+      "message": "当前矩形模型与图纸不含完整节点、材料做法或专业签审",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-13",
+      "discipline": "architecture",
+      "title": "场地与规划条件待确认",
+      "status": "warning",
+      "message": "场地矩形仅为导入对象的显示包围范围，非测绘红线；真北、退界和规划指标尚未确认。",
+      "objectIds": [],
+      "source": "project-requirement"
+    },
+    {
+      "id": "geometry-14",
+      "discipline": "architecture",
+      "title": "项目检查阈值待确认",
+      "status": "warning",
+      "message": "项目阈值仅供现有编辑器容纳导入草案，不作为法规或项目设计依据。",
+      "objectIds": [],
+      "source": "project-requirement"
+    },
+    {
+      "id": "geometry-15",
+      "discipline": "architecture",
+      "title": "专业设计与材料条件待补齐",
+      "status": "warning",
+      "message": "只建立所选单层墙、房间及明确洞口；结构、机电、材料、造价与工程设计条件尚待补充。",
+      "objectIds": [],
+      "source": "project-requirement"
+    },
+    {
+      "id": "coordination-0",
+      "discipline": "general",
+      "title": "实体材料分配",
+      "status": "warning",
+      "message": "7 个实体构件尚未指定材料；质量和价格将保留未知。",
+      "objectIds": [
+        "sketch-wall-1",
+        "sketch-wall-2",
+        "sketch-wall-3",
+        "sketch-wall-4",
+        "sketch-wall-5",
+        "sketch-wall-6",
+        "sketch-slab"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-1",
+      "discipline": "general",
+      "title": "净距复核候选",
+      "status": "warning",
+      "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+      "objectIds": [
+        "sketch-slab",
+        "sketch-wall-6"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-2",
+      "discipline": "general",
+      "title": "实体碰撞",
+      "status": "fail",
+      "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+      "objectIds": [
+        "sketch-wall-1",
+        "sketch-wall-6"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-3",
+      "discipline": "general",
+      "title": "实体碰撞",
+      "status": "fail",
+      "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+      "objectIds": [
+        "sketch-wall-5",
+        "sketch-wall-6"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-4",
+      "discipline": "general",
+      "title": "净距复核候选",
+      "status": "warning",
+      "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+      "objectIds": [
+        "sketch-slab",
+        "sketch-wall-1"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-5",
+      "discipline": "general",
+      "title": "净距复核候选",
+      "status": "warning",
+      "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+      "objectIds": [
+        "sketch-slab",
+        "sketch-wall-5"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-6",
+      "discipline": "general",
+      "title": "净距复核候选",
+      "status": "warning",
+      "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+      "objectIds": [
+        "sketch-slab",
+        "sketch-wall-4"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-7",
+      "discipline": "general",
+      "title": "净距复核候选",
+      "status": "warning",
+      "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+      "objectIds": [
+        "sketch-slab",
+        "sketch-wall-3"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-8",
+      "discipline": "general",
+      "title": "净距复核候选",
+      "status": "warning",
+      "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+      "objectIds": [
+        "sketch-slab",
+        "sketch-wall-2"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-9",
+      "discipline": "general",
+      "title": "实体碰撞",
+      "status": "fail",
+      "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+      "objectIds": [
+        "sketch-wall-1",
+        "sketch-wall-2"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-10",
+      "discipline": "general",
+      "title": "实体碰撞",
+      "status": "fail",
+      "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+      "objectIds": [
+        "sketch-wall-4",
+        "sketch-wall-5"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-11",
+      "discipline": "general",
+      "title": "实体碰撞",
+      "status": "fail",
+      "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+      "objectIds": [
+        "sketch-wall-3",
+        "sketch-wall-4"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-12",
+      "discipline": "general",
+      "title": "实体碰撞",
+      "status": "fail",
+      "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+      "objectIds": [
+        "sketch-wall-2",
+        "sketch-wall-3"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "condition-source-dimensions",
+      "discipline": "architecture",
+      "title": "草图比例、关键尺寸与层高",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-project-location",
+      "discipline": "general",
+      "title": "项目地区、场地与规划依据",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-project-use",
+      "discipline": "architecture",
+      "title": "建筑用途、规模与人员使用条件",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-structural-system",
+      "discipline": "structure",
+      "title": "结构体系与材料方案",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-geotechnical-data",
+      "discipline": "structure",
+      "title": "地勘、地基与基础条件",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-design-actions",
+      "discipline": "structure",
+      "title": "荷载、设防与结构设计依据",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-hvac-conditions",
+      "discipline": "hvac",
+      "title": "室内外设计条件、热工与使用时段",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-electrical-supply",
+      "discipline": "electrical",
+      "title": "用电需求、供电条件与可靠性要求",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-low-voltage-brief",
+      "discipline": "low-voltage",
+      "title": "弱电系统需求与接口",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-fire-design-basis",
+      "discipline": "fire",
+      "title": "防火、疏散与消防系统设计条件",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-plumbing-utilities",
+      "discipline": "plumbing",
+      "title": "给排水需求、市政接驳与水源条件",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-cost-scope",
+      "discipline": "general",
+      "title": "投资目标、计价时点及费用范围",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "standards-missing",
+      "discipline": "general",
+      "title": "项目适用规范与设计依据",
+      "status": "pending",
+      "message": "尚未登记项目适用的规范版本、地区、来源及适用性确认。",
+      "objectIds": [],
+      "source": "construction-workflow"
+    },
+    {
+      "id": "analysis-structure",
+      "discipline": "structure",
+      "title": "二维线弹性杆系计算",
+      "status": "pending",
+      "message": "请建立二维分析杆件、材料、截面、支座及荷载。",
+      "objectIds": [],
+      "source": "structure"
+    },
+    {
+      "id": "analysis-mep",
+      "discipline": "plumbing",
+      "title": "给定条件的稳态管网计算",
+      "status": "pending",
+      "message": "请建立管路连接与压力边界。",
+      "objectIds": [],
+      "source": "mep"
+    },
+    {
+      "id": "budget-missing-0",
+      "discipline": "structure",
+      "title": "预算待补：UNPRICED-SLAB",
+      "status": "pending",
+      "message": "尚未提供单价。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-1",
+      "discipline": "structure",
+      "title": "预算待补：UNPRICED-SLAB",
+      "status": "pending",
+      "message": "尚未记录单价来源。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-2",
+      "discipline": "structure",
+      "title": "预算待补：UNPRICED-SLAB",
+      "status": "pending",
+      "message": "尚未记录单价适用日期。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-3",
+      "discipline": "general",
+      "title": "预算待补：scope-unconfirmed",
+      "status": "pending",
+      "message": "预算范围尚未声明完整。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-4",
+      "discipline": "architecture",
+      "title": "预算待补：discipline-cost-missing",
+      "status": "pending",
+      "message": "所要求专业尚未提供清单；不能视为零成本。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-5",
+      "discipline": "hvac",
+      "title": "预算待补：discipline-cost-missing",
+      "status": "pending",
+      "message": "所要求专业尚未提供清单；不能视为零成本。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-6",
+      "discipline": "electrical",
+      "title": "预算待补：discipline-cost-missing",
+      "status": "pending",
+      "message": "所要求专业尚未提供清单；不能视为零成本。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-7",
+      "discipline": "low-voltage",
+      "title": "预算待补：discipline-cost-missing",
+      "status": "pending",
+      "message": "所要求专业尚未提供清单；不能视为零成本。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-8",
+      "discipline": "fire",
+      "title": "预算待补：discipline-cost-missing",
+      "status": "pending",
+      "message": "所要求专业尚未提供清单；不能视为零成本。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-9",
+      "discipline": "plumbing",
+      "title": "预算待补：discipline-cost-missing",
+      "status": "pending",
+      "message": "所要求专业尚未提供清单；不能视为零成本。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-limit",
+      "discipline": "general",
+      "title": "总体造价目标",
+      "status": "pending",
+      "message": "尚未提供总体造价上限。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "scope-architecture",
+      "discipline": "architecture",
+      "title": "建筑完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：完整构造节点及材料做法设计；法定规划、消防及无障碍综合审查",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-structure",
+      "discipline": "structure",
+      "title": "结构完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：整栋三维结构体系设计与优化；荷载组合、抗震、稳定和地基基础设计；承载力、配筋、节点与构件施工设计",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-hvac",
+      "discipline": "hvac",
+      "title": "暖通空调完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：房间冷热负荷及新风设计；设备选型、系统控制、噪声与完整暖通设计",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-electrical",
+      "discipline": "electrical",
+      "title": "强电完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：负荷计算、供配电系统设计；短路、电压降、保护配合、防雷接地与电缆设计",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-low-voltage",
+      "discipline": "low-voltage",
+      "title": "弱电完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：通信、网络、安防及智能化系统设计；容量、拓扑、可靠性及系统接口计算",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-fire",
+      "discipline": "fire",
+      "title": "消防完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：防火分区与综合疏散设计；消防给水、报警联动、防排烟和消防供电设计；项目适用规范的完整专项审查",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-plumbing",
+      "discipline": "plumbing",
+      "title": "给排水完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：给排水需求、雨水与排水设计；水源、泵组、水池、器具选型及完整系统设计",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-general",
+      "discipline": "general",
+      "title": "综合与造价完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：完整法定计量计价规则；全专业独立审查和正式工程签审",
+      "objectIds": [],
+      "source": "capability-coverage"
+    }
+  ],
+  "pendingItems": [
+    {
+      "id": "geometry-1",
+      "discipline": "architecture",
+      "title": "楼层未布置空间",
+      "status": "fail",
+      "message": "该楼层尚未布置可核对的使用空间",
+      "objectIds": [
+        "sketch-level"
+      ],
+      "source": "geometry"
+    },
+    {
+      "id": "geometry-2",
+      "discipline": "architecture",
+      "title": "建筑外包围未完成",
+      "status": "fail",
+      "message": "该层实际外墙没有完整覆盖建筑包络；包络调整后需同步修改构件或明确重新布局",
+      "objectIds": [
+        "sketch-level"
+      ],
+      "source": "geometry"
+    },
+    {
+      "id": "geometry-6",
+      "discipline": "architecture",
+      "title": "项目输入复核",
+      "status": "pending",
+      "message": "尚未记录实际场地、尺寸与源资料的人工复核",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-7",
+      "discipline": "architecture",
+      "title": "法定规划条件",
+      "status": "pending",
+      "message": "需核对红线、法定退界、面积计算口径、日照与项目批准文件",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-8",
+      "discipline": "architecture",
+      "title": "消防与疏散",
+      "status": "pending",
+      "message": "尚未完成防火分区、疏散距离、楼梯构造、出口数量与消防专业审查",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-9",
+      "discipline": "architecture",
+      "title": "无障碍",
+      "status": "pending",
+      "message": "尚未完成无障碍通行、坡度、回转空间与设施审查",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-10",
+      "discipline": "architecture",
+      "title": "结构专业",
+      "status": "pending",
+      "message": "尚未完成结构布置、荷载、抗震、构件设计与基础计算",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-11",
+      "discipline": "architecture",
+      "title": "机电协同",
+      "status": "pending",
+      "message": "BIM 工作台可检查机电实体与几何碰撞；系统连通、容量、水力/热力/电气计算及专业复核仍未完成",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-12",
+      "discipline": "architecture",
+      "title": "施工图深度",
+      "status": "pending",
+      "message": "当前矩形模型与图纸不含完整节点、材料做法或专业签审",
+      "objectIds": [],
+      "source": "unconfigured-professional-review"
+    },
+    {
+      "id": "geometry-13",
+      "discipline": "architecture",
+      "title": "场地与规划条件待确认",
+      "status": "warning",
+      "message": "场地矩形仅为导入对象的显示包围范围，非测绘红线；真北、退界和规划指标尚未确认。",
+      "objectIds": [],
+      "source": "project-requirement"
+    },
+    {
+      "id": "geometry-14",
+      "discipline": "architecture",
+      "title": "项目检查阈值待确认",
+      "status": "warning",
+      "message": "项目阈值仅供现有编辑器容纳导入草案，不作为法规或项目设计依据。",
+      "objectIds": [],
+      "source": "project-requirement"
+    },
+    {
+      "id": "geometry-15",
+      "discipline": "architecture",
+      "title": "专业设计与材料条件待补齐",
+      "status": "warning",
+      "message": "只建立所选单层墙、房间及明确洞口；结构、机电、材料、造价与工程设计条件尚待补充。",
+      "objectIds": [],
+      "source": "project-requirement"
+    },
+    {
+      "id": "coordination-0",
+      "discipline": "general",
+      "title": "实体材料分配",
+      "status": "warning",
+      "message": "7 个实体构件尚未指定材料；质量和价格将保留未知。",
+      "objectIds": [
+        "sketch-wall-1",
+        "sketch-wall-2",
+        "sketch-wall-3",
+        "sketch-wall-4",
+        "sketch-wall-5",
+        "sketch-wall-6",
+        "sketch-slab"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-1",
+      "discipline": "general",
+      "title": "净距复核候选",
+      "status": "warning",
+      "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+      "objectIds": [
+        "sketch-slab",
+        "sketch-wall-6"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-2",
+      "discipline": "general",
+      "title": "实体碰撞",
+      "status": "fail",
+      "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+      "objectIds": [
+        "sketch-wall-1",
+        "sketch-wall-6"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-3",
+      "discipline": "general",
+      "title": "实体碰撞",
+      "status": "fail",
+      "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+      "objectIds": [
+        "sketch-wall-5",
+        "sketch-wall-6"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-4",
+      "discipline": "general",
+      "title": "净距复核候选",
+      "status": "warning",
+      "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+      "objectIds": [
+        "sketch-slab",
+        "sketch-wall-1"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-5",
+      "discipline": "general",
+      "title": "净距复核候选",
+      "status": "warning",
+      "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+      "objectIds": [
+        "sketch-slab",
+        "sketch-wall-5"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-6",
+      "discipline": "general",
+      "title": "净距复核候选",
+      "status": "warning",
+      "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+      "objectIds": [
+        "sketch-slab",
+        "sketch-wall-4"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-7",
+      "discipline": "general",
+      "title": "净距复核候选",
+      "status": "warning",
+      "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+      "objectIds": [
+        "sketch-slab",
+        "sketch-wall-3"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-8",
+      "discipline": "general",
+      "title": "净距复核候选",
+      "status": "warning",
+      "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+      "objectIds": [
+        "sketch-slab",
+        "sketch-wall-2"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-9",
+      "discipline": "general",
+      "title": "实体碰撞",
+      "status": "fail",
+      "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+      "objectIds": [
+        "sketch-wall-1",
+        "sketch-wall-2"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-10",
+      "discipline": "general",
+      "title": "实体碰撞",
+      "status": "fail",
+      "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+      "objectIds": [
+        "sketch-wall-4",
+        "sketch-wall-5"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-11",
+      "discipline": "general",
+      "title": "实体碰撞",
+      "status": "fail",
+      "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+      "objectIds": [
+        "sketch-wall-3",
+        "sketch-wall-4"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "coordination-12",
+      "discipline": "general",
+      "title": "实体碰撞",
+      "status": "fail",
+      "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+      "objectIds": [
+        "sketch-wall-2",
+        "sketch-wall-3"
+      ],
+      "source": "bim-coordination"
+    },
+    {
+      "id": "condition-source-dimensions",
+      "discipline": "architecture",
+      "title": "草图比例、关键尺寸与层高",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-project-location",
+      "discipline": "general",
+      "title": "项目地区、场地与规划依据",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-project-use",
+      "discipline": "architecture",
+      "title": "建筑用途、规模与人员使用条件",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-structural-system",
+      "discipline": "structure",
+      "title": "结构体系与材料方案",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-geotechnical-data",
+      "discipline": "structure",
+      "title": "地勘、地基与基础条件",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-design-actions",
+      "discipline": "structure",
+      "title": "荷载、设防与结构设计依据",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-hvac-conditions",
+      "discipline": "hvac",
+      "title": "室内外设计条件、热工与使用时段",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-electrical-supply",
+      "discipline": "electrical",
+      "title": "用电需求、供电条件与可靠性要求",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-low-voltage-brief",
+      "discipline": "low-voltage",
+      "title": "弱电系统需求与接口",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-fire-design-basis",
+      "discipline": "fire",
+      "title": "防火、疏散与消防系统设计条件",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-plumbing-utilities",
+      "discipline": "plumbing",
+      "title": "给排水需求、市政接驳与水源条件",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "condition-cost-scope",
+      "discipline": "general",
+      "title": "投资目标、计价时点及费用范围",
+      "status": "pending",
+      "message": "需补充条件值、来源及确认人，并明确确认状态。",
+      "objectIds": [],
+      "source": "recorded-project-condition"
+    },
+    {
+      "id": "standards-missing",
+      "discipline": "general",
+      "title": "项目适用规范与设计依据",
+      "status": "pending",
+      "message": "尚未登记项目适用的规范版本、地区、来源及适用性确认。",
+      "objectIds": [],
+      "source": "construction-workflow"
+    },
+    {
+      "id": "analysis-structure",
+      "discipline": "structure",
+      "title": "二维线弹性杆系计算",
+      "status": "pending",
+      "message": "请建立二维分析杆件、材料、截面、支座及荷载。",
+      "objectIds": [],
+      "source": "structure"
+    },
+    {
+      "id": "analysis-mep",
+      "discipline": "plumbing",
+      "title": "给定条件的稳态管网计算",
+      "status": "pending",
+      "message": "请建立管路连接与压力边界。",
+      "objectIds": [],
+      "source": "mep"
+    },
+    {
+      "id": "budget-missing-0",
+      "discipline": "structure",
+      "title": "预算待补：UNPRICED-SLAB",
+      "status": "pending",
+      "message": "尚未提供单价。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-1",
+      "discipline": "structure",
+      "title": "预算待补：UNPRICED-SLAB",
+      "status": "pending",
+      "message": "尚未记录单价来源。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-2",
+      "discipline": "structure",
+      "title": "预算待补：UNPRICED-SLAB",
+      "status": "pending",
+      "message": "尚未记录单价适用日期。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-3",
+      "discipline": "general",
+      "title": "预算待补：scope-unconfirmed",
+      "status": "pending",
+      "message": "预算范围尚未声明完整。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-4",
+      "discipline": "architecture",
+      "title": "预算待补：discipline-cost-missing",
+      "status": "pending",
+      "message": "所要求专业尚未提供清单；不能视为零成本。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-5",
+      "discipline": "hvac",
+      "title": "预算待补：discipline-cost-missing",
+      "status": "pending",
+      "message": "所要求专业尚未提供清单；不能视为零成本。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-6",
+      "discipline": "electrical",
+      "title": "预算待补：discipline-cost-missing",
+      "status": "pending",
+      "message": "所要求专业尚未提供清单；不能视为零成本。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-7",
+      "discipline": "low-voltage",
+      "title": "预算待补：discipline-cost-missing",
+      "status": "pending",
+      "message": "所要求专业尚未提供清单；不能视为零成本。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-8",
+      "discipline": "fire",
+      "title": "预算待补：discipline-cost-missing",
+      "status": "pending",
+      "message": "所要求专业尚未提供清单；不能视为零成本。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-missing-9",
+      "discipline": "plumbing",
+      "title": "预算待补：discipline-cost-missing",
+      "status": "pending",
+      "message": "所要求专业尚未提供清单；不能视为零成本。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "budget-limit",
+      "discipline": "general",
+      "title": "总体造价目标",
+      "status": "pending",
+      "message": "尚未提供总体造价上限。",
+      "objectIds": [],
+      "source": "explicit-budget"
+    },
+    {
+      "id": "scope-architecture",
+      "discipline": "architecture",
+      "title": "建筑完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：完整构造节点及材料做法设计；法定规划、消防及无障碍综合审查",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-structure",
+      "discipline": "structure",
+      "title": "结构完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：整栋三维结构体系设计与优化；荷载组合、抗震、稳定和地基基础设计；承载力、配筋、节点与构件施工设计",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-hvac",
+      "discipline": "hvac",
+      "title": "暖通空调完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：房间冷热负荷及新风设计；设备选型、系统控制、噪声与完整暖通设计",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-electrical",
+      "discipline": "electrical",
+      "title": "强电完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：负荷计算、供配电系统设计；短路、电压降、保护配合、防雷接地与电缆设计",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-low-voltage",
+      "discipline": "low-voltage",
+      "title": "弱电完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：通信、网络、安防及智能化系统设计；容量、拓扑、可靠性及系统接口计算",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-fire",
+      "discipline": "fire",
+      "title": "消防完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：防火分区与综合疏散设计；消防给水、报警联动、防排烟和消防供电设计；项目适用规范的完整专项审查",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-plumbing",
+      "discipline": "plumbing",
+      "title": "给排水完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：给排水需求、雨水与排水设计；水源、泵组、水池、器具选型及完整系统设计",
+      "objectIds": [],
+      "source": "capability-coverage"
+    },
+    {
+      "id": "scope-general",
+      "discipline": "general",
+      "title": "综合与造价完整施工设计",
+      "status": "unsupported",
+      "message": "尚缺：完整法定计量计价规则；全专业独立审查和正式工程签审",
+      "objectIds": [],
+      "source": "capability-coverage"
+    }
+  ],
+  "geometry": {
+    "summary": {
+      "siteArea": 67.9484,
+      "footprintArea": 67.9484,
+      "grossFloorArea": 67.9484,
+      "netSpaceArea": 0,
+      "circulationArea": 0,
+      "buildingHeight": 3.6,
+      "floorAreaRatio": 1,
+      "coverage": 1,
+      "spaceCount": 0,
+      "levelCount": 1,
+      "buildingCount": 1,
+      "doorCount": 0,
+      "windowCount": 0,
+      "authoringNetSpaceArea": 0,
+      "envelopeAreaBasis": "rectangular planning envelope; authored clear-space area reported separately",
+      "errorCount": 2,
+      "warningCount": 3,
+      "pendingCount": 7,
+      "geometryValid": false,
+      "readyForCoordination": false,
+      "engineeringApproved": false,
+      "designTargetFit": "not-evaluated",
+      "stairGeometryReady": true,
+      "stairCount": 0,
+      "stairOpeningCount": 0
+    },
+    "designQuality": {
+      "programs": [],
+      "matchedRoomCount": 0,
+      "unassignedSpaceCount": 0,
+      "averageAbsoluteRelativeDeviationPercent": null,
+      "maxAbsoluteRelativeDeviationPercent": null,
+      "unassignedAreaM2": 0,
+      "reserveAreaM2": 0,
+      "areaTolerancePercent": 1,
+      "status": "not-evaluated",
+      "readyForDesignReview": false,
+      "issues": [],
+      "acceptance": {
+        "status": "not-evaluated",
+        "policy": {
+          "id": "target-area-fit-v1",
+          "areaTolerancePercent": 1,
+          "description": "逐个需求空间净面积须处于目标 ±1% 且不低于原任务书最低面积；数量与用途须一致。软件设计拟合规则，非建筑规范或工程签审。"
+        },
+        "issues": []
+      },
+      "purpose": "design-comparison",
+      "engineeringApproved": false
+    },
+    "stairGeometry": {
+      "expectedConnections": 0,
+      "modeledConnections": 0,
+      "flightCount": 0,
+      "landingCount": 0,
+      "openingCount": 0,
+      "failedChecks": 0,
+      "geometryComplete": true,
+      "engineeringApproved": false
+    },
+    "levels": [
+      {
+        "id": "sketch-level",
+        "name": "草图所示楼层",
+        "buildingId": "sketch-building",
+        "grossArea": 67.9484,
+        "netArea": 0,
+        "spaceCount": 0,
+        "height": 3.6,
+        "elevation": 0
+      }
+    ],
+    "spaces": [],
+    "program": [],
+    "checks": [
+      {
+        "id": "setback:sketch-building",
+        "code": "setback",
+        "title": "用户设定退界",
+        "status": "pass",
+        "severity": "info",
+        "message": "建筑位于用户设定的退界范围内",
+        "objectIds": [
+          "sketch-building"
+        ],
+        "source": "project-requirement"
+      },
+      {
+        "id": "level-empty:sketch-level",
+        "code": "level-empty",
+        "title": "楼层未布置空间",
+        "status": "fail",
+        "severity": "error",
+        "message": "该楼层尚未布置可核对的使用空间",
+        "objectIds": [
+          "sketch-level"
+        ],
+        "source": "geometry"
+      },
+      {
+        "id": "building-enclosure:sketch-level",
+        "code": "building-enclosure",
+        "title": "建筑外包围未完成",
+        "status": "fail",
+        "severity": "error",
+        "message": "该层实际外墙没有完整覆盖建筑包络；包络调整后需同步修改构件或明确重新布局",
+        "objectIds": [
+          "sketch-level"
+        ],
+        "source": "geometry"
+      },
+      {
+        "id": "height:",
+        "code": "height",
+        "title": "用户高度上限",
+        "status": "pass",
+        "severity": "info",
+        "message": "计算值 3.6；用户阈值 500",
+        "objectIds": [],
+        "source": "project-requirement"
+      },
+      {
+        "id": "floor-area-ratio:",
+        "code": "floor-area-ratio",
+        "title": "几何容积率代理上限",
+        "status": "pass",
+        "severity": "info",
+        "message": "计算值 1；用户阈值 50",
+        "objectIds": [],
+        "source": "project-requirement"
+      },
+      {
+        "id": "coverage:",
+        "code": "coverage",
+        "title": "几何覆盖率上限",
+        "status": "pass",
+        "severity": "info",
+        "message": "计算值 1；用户阈值 1",
+        "objectIds": [],
+        "source": "project-requirement"
+      },
+      {
+        "id": "survey-review:",
+        "code": "survey-review",
+        "title": "项目输入复核",
+        "status": "pending",
+        "severity": "info",
+        "message": "尚未记录实际场地、尺寸与源资料的人工复核",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "statutory-planning:",
+        "code": "statutory-planning",
+        "title": "法定规划条件",
+        "status": "pending",
+        "severity": "info",
+        "message": "需核对红线、法定退界、面积计算口径、日照与项目批准文件",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "fire-review:",
+        "code": "fire-review",
+        "title": "消防与疏散",
+        "status": "pending",
+        "severity": "info",
+        "message": "尚未完成防火分区、疏散距离、楼梯构造、出口数量与消防专业审查",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "accessibility:",
+        "code": "accessibility",
+        "title": "无障碍",
+        "status": "pending",
+        "severity": "info",
+        "message": "尚未完成无障碍通行、坡度、回转空间与设施审查",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "structure:",
+        "code": "structure",
+        "title": "结构专业",
+        "status": "pending",
+        "severity": "info",
+        "message": "尚未完成结构布置、荷载、抗震、构件设计与基础计算",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "mep:",
+        "code": "mep",
+        "title": "机电协同",
+        "status": "pending",
+        "severity": "info",
+        "message": "BIM 工作台可检查机电实体与几何碰撞；系统连通、容量、水力/热力/电气计算及专业复核仍未完成",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "construction-details:",
+        "code": "construction-details",
+        "title": "施工图深度",
+        "status": "pending",
+        "severity": "info",
+        "message": "当前矩形模型与图纸不含完整节点、材料做法或专业签审",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "coordination-sketch-review-1:",
+        "code": "coordination-sketch-review-1",
+        "title": "场地与规划条件待确认",
+        "status": "warning",
+        "severity": "warning",
+        "message": "场地矩形仅为导入对象的显示包围范围，非测绘红线；真北、退界和规划指标尚未确认。",
+        "objectIds": [],
+        "source": "project-requirement"
+      },
+      {
+        "id": "coordination-sketch-review-2:",
+        "code": "coordination-sketch-review-2",
+        "title": "项目检查阈值待确认",
+        "status": "warning",
+        "severity": "warning",
+        "message": "项目阈值仅供现有编辑器容纳导入草案，不作为法规或项目设计依据。",
+        "objectIds": [],
+        "source": "project-requirement"
+      },
+      {
+        "id": "coordination-sketch-review-3:",
+        "code": "coordination-sketch-review-3",
+        "title": "专业设计与材料条件待补齐",
+        "status": "warning",
+        "severity": "warning",
+        "message": "只建立所选单层墙、房间及明确洞口；结构、机电、材料、造价与工程设计条件尚待补充。",
+        "objectIds": [],
+        "source": "project-requirement"
+      }
+    ],
+    "issues": [
+      {
+        "id": "level-empty:sketch-level",
+        "code": "level-empty",
+        "title": "楼层未布置空间",
+        "status": "fail",
+        "severity": "error",
+        "message": "该楼层尚未布置可核对的使用空间",
+        "objectIds": [
+          "sketch-level"
+        ],
+        "source": "geometry"
+      },
+      {
+        "id": "building-enclosure:sketch-level",
+        "code": "building-enclosure",
+        "title": "建筑外包围未完成",
+        "status": "fail",
+        "severity": "error",
+        "message": "该层实际外墙没有完整覆盖建筑包络；包络调整后需同步修改构件或明确重新布局",
+        "objectIds": [
+          "sketch-level"
+        ],
+        "source": "geometry"
+      },
+      {
+        "id": "survey-review:",
+        "code": "survey-review",
+        "title": "项目输入复核",
+        "status": "pending",
+        "severity": "info",
+        "message": "尚未记录实际场地、尺寸与源资料的人工复核",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "statutory-planning:",
+        "code": "statutory-planning",
+        "title": "法定规划条件",
+        "status": "pending",
+        "severity": "info",
+        "message": "需核对红线、法定退界、面积计算口径、日照与项目批准文件",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "fire-review:",
+        "code": "fire-review",
+        "title": "消防与疏散",
+        "status": "pending",
+        "severity": "info",
+        "message": "尚未完成防火分区、疏散距离、楼梯构造、出口数量与消防专业审查",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "accessibility:",
+        "code": "accessibility",
+        "title": "无障碍",
+        "status": "pending",
+        "severity": "info",
+        "message": "尚未完成无障碍通行、坡度、回转空间与设施审查",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "structure:",
+        "code": "structure",
+        "title": "结构专业",
+        "status": "pending",
+        "severity": "info",
+        "message": "尚未完成结构布置、荷载、抗震、构件设计与基础计算",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "mep:",
+        "code": "mep",
+        "title": "机电协同",
+        "status": "pending",
+        "severity": "info",
+        "message": "BIM 工作台可检查机电实体与几何碰撞；系统连通、容量、水力/热力/电气计算及专业复核仍未完成",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "construction-details:",
+        "code": "construction-details",
+        "title": "施工图深度",
+        "status": "pending",
+        "severity": "info",
+        "message": "当前矩形模型与图纸不含完整节点、材料做法或专业签审",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "coordination-sketch-review-1:",
+        "code": "coordination-sketch-review-1",
+        "title": "场地与规划条件待确认",
+        "status": "warning",
+        "severity": "warning",
+        "message": "场地矩形仅为导入对象的显示包围范围，非测绘红线；真北、退界和规划指标尚未确认。",
+        "objectIds": [],
+        "source": "project-requirement"
+      },
+      {
+        "id": "coordination-sketch-review-2:",
+        "code": "coordination-sketch-review-2",
+        "title": "项目检查阈值待确认",
+        "status": "warning",
+        "severity": "warning",
+        "message": "项目阈值仅供现有编辑器容纳导入草案，不作为法规或项目设计依据。",
+        "objectIds": [],
+        "source": "project-requirement"
+      },
+      {
+        "id": "coordination-sketch-review-3:",
+        "code": "coordination-sketch-review-3",
+        "title": "专业设计与材料条件待补齐",
+        "status": "warning",
+        "severity": "warning",
+        "message": "只建立所选单层墙、房间及明确洞口；结构、机电、材料、造价与工程设计条件尚待补充。",
+        "objectIds": [],
+        "source": "project-requirement"
+      }
+    ]
+  },
+  "coordination": {
+    "checks": [
+      {
+        "id": "setback-0",
+        "code": "setback",
+        "title": "用户设定退界",
+        "status": "pass",
+        "severity": "info",
+        "message": "建筑位于用户设定的退界范围内",
+        "objectIds": [
+          "sketch-building"
+        ],
+        "source": "project-requirement"
+      },
+      {
+        "id": "level-empty-1",
+        "code": "level-empty",
+        "title": "楼层未布置空间",
+        "status": "fail",
+        "severity": "error",
+        "message": "该楼层尚未布置可核对的使用空间",
+        "objectIds": [
+          "sketch-level"
+        ],
+        "source": "geometry"
+      },
+      {
+        "id": "building-enclosure-2",
+        "code": "building-enclosure",
+        "title": "建筑外包围未完成",
+        "status": "fail",
+        "severity": "error",
+        "message": "该层实际外墙没有完整覆盖建筑包络；包络调整后需同步修改构件或明确重新布局",
+        "objectIds": [
+          "sketch-level"
+        ],
+        "source": "geometry"
+      },
+      {
+        "id": "height-3",
+        "code": "height",
+        "title": "用户高度上限",
+        "status": "pass",
+        "severity": "info",
+        "message": "计算值 3.6；用户阈值 500",
+        "objectIds": [],
+        "source": "project-requirement"
+      },
+      {
+        "id": "floor-area-ratio-4",
+        "code": "floor-area-ratio",
+        "title": "几何容积率代理上限",
+        "status": "pass",
+        "severity": "info",
+        "message": "计算值 1；用户阈值 50",
+        "objectIds": [],
+        "source": "project-requirement"
+      },
+      {
+        "id": "coverage-5",
+        "code": "coverage",
+        "title": "几何覆盖率上限",
+        "status": "pass",
+        "severity": "info",
+        "message": "计算值 1；用户阈值 1",
+        "objectIds": [],
+        "source": "project-requirement"
+      },
+      {
+        "id": "survey-review-6",
+        "code": "survey-review",
+        "title": "项目输入复核",
+        "status": "pending",
+        "severity": "info",
+        "message": "尚未记录实际场地、尺寸与源资料的人工复核",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "statutory-planning-7",
+        "code": "statutory-planning",
+        "title": "法定规划条件",
+        "status": "pending",
+        "severity": "info",
+        "message": "需核对红线、法定退界、面积计算口径、日照与项目批准文件",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "fire-review-8",
+        "code": "fire-review",
+        "title": "消防与疏散",
+        "status": "pending",
+        "severity": "info",
+        "message": "尚未完成防火分区、疏散距离、楼梯构造、出口数量与消防专业审查",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "accessibility-9",
+        "code": "accessibility",
+        "title": "无障碍",
+        "status": "pending",
+        "severity": "info",
+        "message": "尚未完成无障碍通行、坡度、回转空间与设施审查",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "structure-10",
+        "code": "structure",
+        "title": "结构专业",
+        "status": "pending",
+        "severity": "info",
+        "message": "尚未完成结构布置、荷载、抗震、构件设计与基础计算",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "mep-11",
+        "code": "mep",
+        "title": "机电协同",
+        "status": "pending",
+        "severity": "info",
+        "message": "BIM 工作台可检查机电实体与几何碰撞；系统连通、容量、水力/热力/电气计算及专业复核仍未完成",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "construction-details-12",
+        "code": "construction-details",
+        "title": "施工图深度",
+        "status": "pending",
+        "severity": "info",
+        "message": "当前矩形模型与图纸不含完整节点、材料做法或专业签审",
+        "objectIds": [],
+        "source": "unconfigured-professional-review"
+      },
+      {
+        "id": "coordination-sketch-review-1-13",
+        "code": "coordination-sketch-review-1",
+        "title": "场地与规划条件待确认",
+        "status": "warning",
+        "severity": "warning",
+        "message": "场地矩形仅为导入对象的显示包围范围，非测绘红线；真北、退界和规划指标尚未确认。",
+        "objectIds": [],
+        "source": "project-requirement"
+      },
+      {
+        "id": "coordination-sketch-review-2-14",
+        "code": "coordination-sketch-review-2",
+        "title": "项目检查阈值待确认",
+        "status": "warning",
+        "severity": "warning",
+        "message": "项目阈值仅供现有编辑器容纳导入草案，不作为法规或项目设计依据。",
+        "objectIds": [],
+        "source": "project-requirement"
+      },
+      {
+        "id": "coordination-sketch-review-3-15",
+        "code": "coordination-sketch-review-3",
+        "title": "专业设计与材料条件待补齐",
+        "status": "warning",
+        "severity": "warning",
+        "message": "只建立所选单层墙、房间及明确洞口；结构、机电、材料、造价与工程设计条件尚待补充。",
+        "objectIds": [],
+        "source": "project-requirement"
+      },
+      {
+        "id": "bim-material-fbdda0dfeb1b2d3d",
+        "code": "bim-material",
+        "title": "实体材料分配",
+        "status": "warning",
+        "message": "7 个实体构件尚未指定材料；质量和价格将保留未知。",
+        "objectIds": [
+          "sketch-wall-1",
+          "sketch-wall-2",
+          "sketch-wall-3",
+          "sketch-wall-4",
+          "sketch-wall-5",
+          "sketch-wall-6",
+          "sketch-slab"
+        ]
+      },
+      {
+        "id": "bim-clearance-6902372ee0058bb8",
+        "code": "bim-clearance",
+        "title": "净距复核候选",
+        "status": "warning",
+        "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+        "objectIds": [
+          "sketch-slab",
+          "sketch-wall-6"
+        ]
+      },
+      {
+        "id": "bim-hard-f35a943396d1dd52",
+        "code": "bim-hard",
+        "title": "实体碰撞",
+        "status": "fail",
+        "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+        "objectIds": [
+          "sketch-wall-1",
+          "sketch-wall-6"
+        ]
+      },
+      {
+        "id": "bim-hard-ea88a1aff5cd61be",
+        "code": "bim-hard",
+        "title": "实体碰撞",
+        "status": "fail",
+        "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+        "objectIds": [
+          "sketch-wall-5",
+          "sketch-wall-6"
+        ]
+      },
+      {
+        "id": "bim-clearance-69023e2ee005979d",
+        "code": "bim-clearance",
+        "title": "净距复核候选",
+        "status": "warning",
+        "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+        "objectIds": [
+          "sketch-slab",
+          "sketch-wall-1"
+        ]
+      },
+      {
+        "id": "bim-clearance-69023a2ee00590d1",
+        "code": "bim-clearance",
+        "title": "净距复核候选",
+        "status": "warning",
+        "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+        "objectIds": [
+          "sketch-slab",
+          "sketch-wall-5"
+        ]
+      },
+      {
+        "id": "bim-clearance-6902392ee0058f1e",
+        "code": "bim-clearance",
+        "title": "净距复核候选",
+        "status": "warning",
+        "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+        "objectIds": [
+          "sketch-slab",
+          "sketch-wall-4"
+        ]
+      },
+      {
+        "id": "bim-clearance-69023c2ee0059437",
+        "code": "bim-clearance",
+        "title": "净距复核候选",
+        "status": "warning",
+        "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+        "objectIds": [
+          "sketch-slab",
+          "sketch-wall-3"
+        ]
+      },
+      {
+        "id": "bim-clearance-69023b2ee0059284",
+        "code": "bim-clearance",
+        "title": "净距复核候选",
+        "status": "warning",
+        "message": "包围盒距离下界小于所设阈值，需复核实际表面净距。",
+        "objectIds": [
+          "sketch-slab",
+          "sketch-wall-2"
+        ]
+      },
+      {
+        "id": "bim-hard-f35a903396d1d686",
+        "code": "bim-hard",
+        "title": "实体碰撞",
+        "status": "fail",
+        "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+        "objectIds": [
+          "sketch-wall-1",
+          "sketch-wall-2"
+        ]
+      },
+      {
+        "id": "bim-hard-1342f3c8748a793c",
+        "code": "bim-hard",
+        "title": "实体碰撞",
+        "status": "fail",
+        "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+        "objectIds": [
+          "sketch-wall-4",
+          "sketch-wall-5"
+        ]
+      },
+      {
+        "id": "bim-hard-1d00a91828cddce6",
+        "code": "bim-hard",
+        "title": "实体碰撞",
+        "status": "fail",
+        "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+        "objectIds": [
+          "sketch-wall-3",
+          "sketch-wall-4"
+        ]
+      },
+      {
+        "id": "bim-hard-d993cc84e86a6d40",
+        "code": "bim-hard",
+        "title": "实体碰撞",
+        "status": "fail",
+        "message": "凸分解实体相交；离散圆截面、构造连接和容差需要结合项目复核。",
+        "objectIds": [
+          "sketch-wall-2",
+          "sketch-wall-3"
+        ]
+      }
+    ],
+    "clashes": [
+      {
+        "id": "clash-clearance-5adee51a",
+        "aId": "sketch-slab",
+        "bId": "sketch-wall-6",
+        "kind": "clearance",
+        "distance": 0,
+        "penetration": null,
+        "point": [
+          0.16,
+          3.3242857142857147,
+          0
+        ],
+        "method": "aabb-distance-lower-bound-candidate"
+      },
+      {
+        "id": "clash-hard-8669081b",
+        "aId": "sketch-wall-1",
+        "bId": "sketch-wall-6",
+        "kind": "hard",
+        "distance": 0,
+        "penetration": 0.09999999999999964,
+        "point": [
+          0.16,
+          6.488571428571429,
+          1.7
+        ],
+        "method": "convex-sat-faceted"
+      },
+      {
+        "id": "clash-hard-380a141f",
+        "aId": "sketch-wall-5",
+        "bId": "sketch-wall-6",
+        "kind": "hard",
+        "distance": 0,
+        "penetration": 0.0999999999999997,
+        "point": [
+          0.16000000000000017,
+          0.16,
+          1.7
+        ],
+        "method": "convex-sat-faceted"
+      },
+      {
+        "id": "clash-clearance-eb402507",
+        "aId": "sketch-slab",
+        "bId": "sketch-wall-1",
+        "kind": "clearance",
+        "distance": 0,
+        "penetration": null,
+        "point": [
+          5.109999999999999,
+          6.488571428571429,
+          0
+        ],
+        "method": "aabb-distance-lower-bound-candidate"
+      },
+      {
+        "id": "clash-clearance-2f0ad9c3",
+        "aId": "sketch-slab",
+        "bId": "sketch-wall-5",
+        "kind": "clearance",
+        "distance": 0,
+        "penetration": null,
+        "point": [
+          2.6100000000000003,
+          0.16,
+          0
+        ],
+        "method": "aabb-distance-lower-bound-candidate"
+      },
+      {
+        "id": "clash-clearance-01aded18",
+        "aId": "sketch-slab",
+        "bId": "sketch-wall-4",
+        "kind": "clearance",
+        "distance": 0,
+        "penetration": null,
+        "point": [
+          5.11,
+          1.717142857142857,
+          0
+        ],
+        "method": "aabb-distance-lower-bound-candidate"
+      },
+      {
+        "id": "clash-clearance-6e7b3279",
+        "aId": "sketch-slab",
+        "bId": "sketch-wall-3",
+        "kind": "clearance",
+        "distance": 0,
+        "penetration": null,
+        "point": [
+          7.609999999999999,
+          3.3242857142857143,
+          0
+        ],
+        "method": "aabb-distance-lower-bound-candidate"
+      },
+      {
+        "id": "clash-clearance-4f26bdce",
+        "aId": "sketch-slab",
+        "bId": "sketch-wall-2",
+        "kind": "clearance",
+        "distance": 0,
+        "penetration": null,
+        "point": [
+          10.059999999999999,
+          4.9314285714285715,
+          0
+        ],
+        "method": "aabb-distance-lower-bound-candidate"
+      },
+      {
+        "id": "clash-hard-190fc8f7",
+        "aId": "sketch-wall-1",
+        "bId": "sketch-wall-2",
+        "kind": "hard",
+        "distance": 0,
+        "penetration": 0.09999999999999964,
+        "point": [
+          10.059999999999999,
+          6.488571428571429,
+          1.7
+        ],
+        "method": "convex-sat-faceted"
+      },
+      {
+        "id": "clash-hard-3349a2ad",
+        "aId": "sketch-wall-4",
+        "bId": "sketch-wall-5",
+        "kind": "hard",
+        "distance": 0,
+        "penetration": 0.09999999999999964,
+        "point": [
+          5.0600000000000005,
+          0.15999999999999995,
+          1.7
+        ],
+        "method": "convex-sat-faceted"
+      },
+      {
+        "id": "clash-hard-c5cd1697",
+        "aId": "sketch-wall-3",
+        "bId": "sketch-wall-4",
+        "kind": "hard",
+        "distance": 0,
+        "penetration": 0.09999999999999964,
+        "point": [
+          5.16,
+          3.274285714285714,
+          1.7
+        ],
+        "method": "convex-sat-faceted"
+      },
+      {
+        "id": "clash-hard-84946591",
+        "aId": "sketch-wall-2",
+        "bId": "sketch-wall-3",
+        "kind": "hard",
+        "distance": 0,
+        "penetration": 0.09999999999999964,
+        "point": [
+          10.059999999999999,
+          3.3742857142857146,
+          1.7
+        ],
+        "method": "convex-sat-faceted"
+      }
+    ],
+    "summary": {
+      "hardClashes": 6,
+      "clearanceCandidates": 6,
+      "missingMaterials": 7,
+      "openIssues": 0,
+      "truncated": false,
+      "testedPairs": 16,
+      "engineeringApproved": false
+    },
+    "method": "AABB sweep + complete convex SAT; circular surfaces have 32 facets. Clearance distance is an AABB lower bound and requires review."
+  },
+  "engineering": {
+    "format": "tensorarchitect-engineering-report",
+    "schemaVersion": 1,
+    "projectId": "sketch-28b7007101b1dcbc",
+    "projectRevision": 1,
+    "engineeringApproved": false,
+    "mep": {
+      "status": "not-configured",
+      "converged": false,
+      "scope": "steady-incompressible",
+      "engineeringApproved": false,
+      "diagnostics": [
+        "请建立管路连接与压力边界。"
+      ],
+      "nodes": [],
+      "edges": [],
+      "modelAssociation": {
+        "status": "independent-analysis",
+        "objectIds": [],
+        "sourceRevision": null,
+        "currentRevision": 1,
+        "sourceGeometryHash": null,
+        "currentGeometryHash": null,
+        "sourceAnalysisHash": null,
+        "currentAnalysisHash": "fnv1a64:6bfba53abafb837a"
+      },
+      "assumptions": []
+    },
+    "structure": {
+      "status": "not-configured",
+      "converged": false,
+      "engineeringApproved": false,
+      "scope": "linear-elastic-frame-2d",
+      "nodes": [],
+      "members": [],
+      "diagnostics": [
+        "请建立二维分析杆件、材料、截面、支座及荷载。"
+      ],
+      "modelAssociation": {
+        "status": "independent-analysis",
+        "objectIds": [],
+        "sourceRevision": null,
+        "currentRevision": 1,
+        "sourceGeometryHash": null,
+        "currentGeometryHash": null,
+        "sourceAnalysisHash": null,
+        "currentAnalysisHash": "fnv1a64:1311f88947075ca1"
+      },
+      "assumptions": []
+    },
+    "information": {
+      "status": "not-configured",
+      "standard": "project-information-rules / supported IDS 1.0 subset",
+      "geometryChecked": false,
+      "regulatoryComplianceChecked": false,
+      "engineeringApproved": false,
+      "summary": {
+        "rules": 0,
+        "objects": 7,
+        "passed": 0,
+        "failed": 0,
+        "notApplicable": 0
+      },
+      "results": []
+    },
+    "spatial": {
+      "status": "not-configured",
+      "engineeringApproved": false,
+      "regulatoryComplianceChecked": false,
+      "results": [],
+      "routes": [],
+      "nodes": [],
+      "stairs": [],
+      "diagnostics": [
+        "请选择出口门并录入带来源的项目阈值。"
+      ]
+    },
+    "lifecycle": {
+      "inputHash": "fnv1a64:c18c37af26a5126f",
+      "schedule": {
+        "status": "not-configured",
+        "method": "finish-to-start CPM; elapsed calendar days; nonnegative lags",
+        "durationDays": 0,
+        "startDate": "2026-01-01",
+        "finishAt": "2026-01-01T00:00:00.000Z",
+        "atDay": 0,
+        "atDate": "2026-01-01T00:00:00.000Z",
+        "criticalTaskIds": [],
+        "criticalLinks": [],
+        "criticalPaths": [],
+        "criticalPathsTruncated": false,
+        "tasks": [],
+        "objectStates": [],
+        "limitations": [
+          "工作日历、资源平衡、采购约束及概率工期尚未参与 CPM。",
+          "计划状态和人工记录的实际完成率分别保留。"
+        ]
+      },
+      "cost": {
+        "status": "not-configured",
+        "rows": [],
+        "totals": [],
+        "assumptions": [
+          "数量乘数和综合单价均为用户明确输入。",
+          "不同币种分别合计，未应用汇率。",
+          "人工、机械及其他费用仅在对应清单行存在时计入。",
+          "不自动宣称符合任何地区清单或税费规则。"
+        ]
+      },
+      "assets": {
+        "status": "not-configured",
+        "date": "2026-12-07",
+        "assets": [],
+        "summary": {
+          "total": 0,
+          "overdue": 0,
+          "dueToday": 0,
+          "notScheduled": 0
+        }
+      }
+    }
+  },
+  "quantities": {
+    "rows": [
+      {
+        "id": "sketch-wall-1",
+        "name": "wall-1",
+        "category": "wall",
+        "discipline": "architecture",
+        "levelId": "sketch-level",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "count": 1,
+        "length": 10,
+        "area": 34,
+        "grossVolume": 6.800000000000001,
+        "netVolume": 6.8,
+        "surfaceArea": 73.36,
+        "physical": true,
+        "mass": null,
+        "cost": null,
+        "carbon": null
+      },
+      {
+        "id": "sketch-wall-2",
+        "name": "wall-2",
+        "category": "wall",
+        "discipline": "architecture",
+        "levelId": "sketch-level",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "count": 1,
+        "length": 3.214285714285715,
+        "area": 10.92857142857143,
+        "grossVolume": 2.1857142857142864,
+        "netVolume": 2.1857142857142864,
+        "surfaceArea": 24.502857142857145,
+        "physical": true,
+        "mass": null,
+        "cost": null,
+        "carbon": null
+      },
+      {
+        "id": "sketch-wall-3",
+        "name": "wall-3",
+        "category": "wall",
+        "discipline": "architecture",
+        "levelId": "sketch-level",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "count": 1,
+        "length": 4.999999999999999,
+        "area": 16.999999999999996,
+        "grossVolume": 3.3999999999999995,
+        "netVolume": 3.3999999999999995,
+        "surfaceArea": 37.35999999999999,
+        "physical": true,
+        "mass": null,
+        "cost": null,
+        "carbon": null
+      },
+      {
+        "id": "sketch-wall-4",
+        "name": "wall-4",
+        "category": "wall",
+        "discipline": "architecture",
+        "levelId": "sketch-level",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "count": 1,
+        "length": 3.2142857142857144,
+        "area": 10.928571428571429,
+        "grossVolume": 2.185714285714286,
+        "netVolume": 2.185714285714286,
+        "surfaceArea": 24.502857142857142,
+        "physical": true,
+        "mass": null,
+        "cost": null,
+        "carbon": null
+      },
+      {
+        "id": "sketch-wall-5",
+        "name": "wall-5",
+        "category": "wall",
+        "discipline": "architecture",
+        "levelId": "sketch-level",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "count": 1,
+        "length": 5,
+        "area": 17,
+        "grossVolume": 3.4000000000000004,
+        "netVolume": 3.4,
+        "surfaceArea": 37.36,
+        "physical": true,
+        "mass": null,
+        "cost": null,
+        "carbon": null
+      },
+      {
+        "id": "sketch-wall-6",
+        "name": "wall-6",
+        "category": "wall",
+        "discipline": "architecture",
+        "levelId": "sketch-level",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "count": 1,
+        "length": 6.428571428571429,
+        "area": 21.857142857142858,
+        "grossVolume": 4.371428571428572,
+        "netVolume": 4.371428571428572,
+        "surfaceArea": 47.645714285714284,
+        "physical": true,
+        "mass": null,
+        "cost": null,
+        "carbon": null
+      },
+      {
+        "id": "sketch-slab",
+        "name": "已确认草图楼板边界",
+        "category": "slab",
+        "discipline": "structure",
+        "levelId": "sketch-level",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "count": 1,
+        "length": 0.2,
+        "area": 48.21428571428571,
+        "grossVolume": 9.642857142857142,
+        "netVolume": 9.642857142857142,
+        "surfaceArea": 102.99999999999999,
+        "physical": true,
+        "mass": null,
+        "cost": null,
+        "carbon": null
+      }
+    ],
+    "totals": {
+      "count": 7,
+      "physicalCount": 7,
+      "netVolume": 31.985714285714284,
+      "area": 159.92857142857144,
+      "length": 33.057142857142864,
+      "spaceArea": 0,
+      "knownMass": 0,
+      "knownCost": 0,
+      "knownCarbon": 0,
+      "unpricedCount": 7,
+      "unknownMassCount": 7,
+      "unknownCarbonCount": 7
+    },
+    "byCategory": [
+      {
+        "category": "wall",
+        "label": "墙",
+        "count": 6,
+        "netVolume": 22.34285714285714,
+        "area": 111.71428571428572,
+        "knownCost": 0
+      },
+      {
+        "category": "slab",
+        "label": "楼板",
+        "count": 1,
+        "netVolume": 9.642857142857142,
+        "area": 48.21428571428571,
+        "knownCost": 0
+      }
+    ],
+    "materialLayers": [],
+    "currency": "CNY",
+    "assumptions": [
+      "长度单位 m，面积 m²，体积 m³，密度 kg/m³，质量 kg；材料单价按币种/m³，碳因子 kgCO₂e/kg。未填写的系数保留未知，已知合计不代表完整总造价或全生命周期碳排放。",
+      "实体数量按各构件几何分别计量，扣除本构件的显式孔洞与空心截面；相交构件之间未做布尔合并或计价规则扣减。",
+      "空间是非实体体积，不计入实体材料体积、质量、价格和碳排放。不同类别的面积口径不同，不应相加作为法定建筑面积。",
+      "基础建筑墙和门窗使用直墙及简化板体；楼梯采用分段协调实体。构件净体积估算不能替代项目清单计价、施工节点、配筋或专业审核。",
+      "圆形截面的体积和面积按解析圆计算，屏幕与碰撞使用明确的离散圆面；材料密度、单价和碳因子由使用者提供。"
+    ]
+  },
+  "measurement": {
+    "schemaVersion": 1,
+    "projectId": "sketch-28b7007101b1dcbc",
+    "projectRevision": 1,
+    "projectKey": "building-v1:3985:d21fac17c6a72b5e",
+    "units": {
+      "length": "m",
+      "volume": "m³"
+    },
+    "rule": {
+      "id": "fixture-volume-union",
+      "name": "测试构件优先保留",
+      "source": "此脚本的明确验证条件；非法定计量依据",
+      "basis": "独立比较原生实体并集，空间不计实体材料体积。",
+      "confirmed": true
+    },
+    "priority": [
+      "foundation",
+      "column",
+      "beam",
+      "slab",
+      "wall"
+    ],
+    "objectPriority": [],
+    "tolerance": 1e-8,
+    "limits": {
+      "maxObjects": 2000,
+      "maxPairs": 250000,
+      "maxOperations": 200000,
+      "maxPieces": 100000,
+      "maxEvidence": 10000
+    },
+    "method": "sequential-convex-polyhedron-subtraction",
+    "scope": {
+      "nativePhysicalObjects": true,
+      "externalReferenceModelsIncluded": false,
+      "externalReferenceModelCount": 0,
+      "materialLayerDeductions": false,
+      "statutoryMeasurementRules": false
+    },
+    "rows": [
+      {
+        "id": "sketch-slab",
+        "name": "已确认草图楼板边界",
+        "category": "slab",
+        "levelId": "sketch-level",
+        "materialId": null,
+        "phase": "new",
+        "priorityIndex": 0,
+        "physical": true,
+        "rawVolume": 9.642857142857142,
+        "grossVolume": 9.642857142857142,
+        "deductedVolume": 0,
+        "measuredNetVolume": 9.642857142857142,
+        "status": "measured",
+        "method": "polyhedral-convex-difference",
+        "diagnostics": [],
+        "polyhedralVolume": 9.642857142857142,
+        "remainingCellCount": 3
+      },
+      {
+        "id": "sketch-wall-1",
+        "name": "wall-1",
+        "category": "wall",
+        "levelId": "sketch-level",
+        "materialId": null,
+        "phase": "new",
+        "priorityIndex": 1,
+        "physical": true,
+        "rawVolume": 6.8,
+        "grossVolume": 6.800000000000001,
+        "deductedVolume": 0,
+        "measuredNetVolume": 6.8,
+        "status": "measured",
+        "method": "polyhedral-convex-difference",
+        "diagnostics": [],
+        "polyhedralVolume": 6.799999999999975,
+        "remainingCellCount": 1
+      },
+      {
+        "id": "sketch-wall-2",
+        "name": "wall-2",
+        "category": "wall",
+        "levelId": "sketch-level",
+        "materialId": null,
+        "phase": "new",
+        "priorityIndex": 2,
+        "physical": true,
+        "rawVolume": 2.1857142857142864,
+        "grossVolume": 2.1857142857142864,
+        "deductedVolume": 0.03399999999999981,
+        "measuredNetVolume": 2.1517142857142866,
+        "status": "measured",
+        "method": "polyhedral-convex-difference",
+        "diagnostics": [],
+        "polyhedralVolume": 2.1857142857142784,
+        "remainingCellCount": 2
+      },
+      {
+        "id": "sketch-wall-3",
+        "name": "wall-3",
+        "category": "wall",
+        "levelId": "sketch-level",
+        "materialId": null,
+        "phase": "new",
+        "priorityIndex": 3,
+        "physical": true,
+        "rawVolume": 3.3999999999999995,
+        "grossVolume": 3.3999999999999995,
+        "deductedVolume": 0.03399999999999981,
+        "measuredNetVolume": 3.3659999999999997,
+        "status": "measured",
+        "method": "polyhedral-convex-difference",
+        "diagnostics": [],
+        "polyhedralVolume": 3.400000000000002,
+        "remainingCellCount": 2
+      },
+      {
+        "id": "sketch-wall-4",
+        "name": "wall-4",
+        "category": "wall",
+        "levelId": "sketch-level",
+        "materialId": null,
+        "phase": "new",
+        "priorityIndex": 4,
+        "physical": true,
+        "rawVolume": 2.185714285714286,
+        "grossVolume": 2.185714285714286,
+        "deductedVolume": 0.03399999999999981,
+        "measuredNetVolume": 2.151714285714286,
+        "status": "measured",
+        "method": "polyhedral-convex-difference",
+        "diagnostics": [],
+        "polyhedralVolume": 2.185714285714278,
+        "remainingCellCount": 2
+      },
+      {
+        "id": "sketch-wall-5",
+        "name": "wall-5",
+        "category": "wall",
+        "levelId": "sketch-level",
+        "materialId": null,
+        "phase": "new",
+        "priorityIndex": 5,
+        "physical": true,
+        "rawVolume": 3.4,
+        "grossVolume": 3.4000000000000004,
+        "deductedVolume": 0.03399999999999981,
+        "measuredNetVolume": 3.366,
+        "status": "measured",
+        "method": "polyhedral-convex-difference",
+        "diagnostics": [],
+        "polyhedralVolume": 3.4000000000000004,
+        "remainingCellCount": 2
+      },
+      {
+        "id": "sketch-wall-6",
+        "name": "wall-6",
+        "category": "wall",
+        "levelId": "sketch-level",
+        "materialId": null,
+        "phase": "new",
+        "priorityIndex": 6,
+        "physical": true,
+        "rawVolume": 4.371428571428572,
+        "grossVolume": 4.371428571428572,
+        "deductedVolume": 0.06800000000000139,
+        "measuredNetVolume": 4.3034285714285705,
+        "status": "measured",
+        "method": "polyhedral-convex-difference",
+        "diagnostics": [],
+        "polyhedralVolume": 4.371428571428573,
+        "remainingCellCount": 3
+      }
+    ],
+    "deductions": [
+      {
+        "fromId": "sketch-wall-2",
+        "retainedById": "sketch-wall-1",
+        "fromCategory": "wall",
+        "retainedByCategory": "wall",
+        "fromPriorityIndex": 2,
+        "retainedByPriorityIndex": 1,
+        "volume": 0.03399999999999981,
+        "beforeVolume": 2.1857142857142784,
+        "afterVolume": 2.1517142857142786,
+        "method": "remaining-convex-cells-difference"
+      },
+      {
+        "fromId": "sketch-wall-3",
+        "retainedById": "sketch-wall-2",
+        "fromCategory": "wall",
+        "retainedByCategory": "wall",
+        "fromPriorityIndex": 3,
+        "retainedByPriorityIndex": 2,
+        "volume": 0.03399999999999981,
+        "beforeVolume": 3.400000000000002,
+        "afterVolume": 3.3660000000000023,
+        "method": "remaining-convex-cells-difference"
+      },
+      {
+        "fromId": "sketch-wall-4",
+        "retainedById": "sketch-wall-3",
+        "fromCategory": "wall",
+        "retainedByCategory": "wall",
+        "fromPriorityIndex": 4,
+        "retainedByPriorityIndex": 3,
+        "volume": 0.03399999999999981,
+        "beforeVolume": 2.185714285714278,
+        "afterVolume": 2.151714285714278,
+        "method": "remaining-convex-cells-difference"
+      },
+      {
+        "fromId": "sketch-wall-5",
+        "retainedById": "sketch-wall-4",
+        "fromCategory": "wall",
+        "retainedByCategory": "wall",
+        "fromPriorityIndex": 5,
+        "retainedByPriorityIndex": 4,
+        "volume": 0.03399999999999981,
+        "beforeVolume": 3.4000000000000004,
+        "afterVolume": 3.3660000000000005,
+        "method": "remaining-convex-cells-difference"
+      },
+      {
+        "fromId": "sketch-wall-6",
+        "retainedById": "sketch-wall-1",
+        "fromCategory": "wall",
+        "retainedByCategory": "wall",
+        "fromPriorityIndex": 6,
+        "retainedByPriorityIndex": 1,
+        "volume": 0.03399999999999981,
+        "beforeVolume": 4.371428571428573,
+        "afterVolume": 4.337428571428573,
+        "method": "remaining-convex-cells-difference"
+      },
+      {
+        "fromId": "sketch-wall-6",
+        "retainedById": "sketch-wall-5",
+        "fromCategory": "wall",
+        "retainedByCategory": "wall",
+        "fromPriorityIndex": 6,
+        "retainedByPriorityIndex": 5,
+        "volume": 0.034000000000001585,
+        "beforeVolume": 4.337428571428573,
+        "afterVolume": 4.303428571428571,
+        "method": "remaining-convex-cells-difference"
+      }
+    ],
+    "totals": {
+      "rawVolume": 31.985714285714288,
+      "knownRawVolume": 31.985714285714288,
+      "knownDeductedVolume": 0.20400000000000063,
+      "knownMeasuredNetVolume": 31.781714285714287,
+      "unknownRawVolume": 0,
+      "physicalCount": 7,
+      "measuredCount": 7,
+      "unknownCount": 0,
+      "excludedCount": 0,
+      "complete": true,
+      "measuredNetVolume": 31.781714285714287,
+      "deductedVolume": 0.20400000000000063
+    },
+    "stats": {
+      "objects": 7,
+      "physicalObjects": 7,
+      "broadPhaseTests": 15,
+      "candidatePairs": 6,
+      "partPairs": 6,
+      "planeOperations": 36,
+      "createdPieces": 33,
+      "peakRemainingPieces": 3,
+      "evidence": 6
+    },
+    "engineeringReviewed": false,
+    "assumptions": [
+      "原始净体积已包含自身明确孔洞及空心截面；本报告只增加项目优先级规则下的构件交叠扣减。",
+      "所有保留体积采用逐次凸单元差集；三构件及以上的重叠不会重复扣减。",
+      "保留优先级为项目约定，未自动套用法定清单、构造连接、钢筋或材料分层扣减规则。",
+      "数值容差只控制浮点几何，不代表合同中不计微小孔洞或微小体积的阈值。圆形、未知实体和外部参考模型没有被计入精确扣减。",
+      "原始 BIM 工程量保持不变；材料分层体积不可按整体净体积比例自动折算。"
+    ],
+    "reportKey": "fnv1a64:b7f3778a70fb0beb"
+  },
+  "budget": {
+    "format": "tensorarchitect-construction-budget",
+    "schemaVersion": 1,
+    "projectId": "sketch-28b7007101b1dcbc",
+    "projectRevision": 1,
+    "projectKey": "building-v1:3985:d21fac17c6a72b5e",
+    "status": "incomplete",
+    "currency": "CNY",
+    "limit": null,
+    "stage": "drawing-budget",
+    "scope": "仅设置一项故意缺报价的楼板测试清单，其他专业未配置。",
+    "scopeDeclaredComplete": false,
+    "measurementMode": "raw",
+    "knownCost": 0,
+    "totalCost": null,
+    "complete": false,
+    "remaining": null,
+    "knownOverrun": 0,
+    "rows": [
+      {
+        "id": "UNPRICED-SLAB",
+        "name": "故意未报价的楼板计量验证项",
+        "objectIds": [
+          "sketch-slab"
+        ],
+        "unit": "m³",
+        "quantity": null,
+        "unitRate": null,
+        "currency": "CNY",
+        "kind": "material",
+        "quantitySource": "netVolume",
+        "factor": 1,
+        "discipline": "structure",
+        "priceSource": "",
+        "priceDate": null,
+        "measurementBasis": "程序化参考楼板的原始体积；单价故意缺失以验证未知状态",
+        "scopeCode": "",
+        "sourceProjectKey": "building-v1:3985:d21fac17c6a72b5e",
+        "baseQuantity": 9.642857142857142,
+        "calculatedQuantity": 9.642857142857142,
+        "cost": null,
+        "missingObjectIds": [],
+        "status": "incomplete",
+        "reasons": [
+          {
+            "code": "unit-rate-unknown",
+            "message": "尚未提供单价。"
+          },
+          {
+            "code": "price-source-missing",
+            "message": "尚未记录单价来源。"
+          },
+          {
+            "code": "price-date-missing",
+            "message": "尚未记录单价适用日期。"
+          }
+        ],
+        "quantityMethod": "native-bim-geometry"
+      }
+    ],
+    "byDiscipline": [
+      {
+        "id": "architecture",
+        "discipline": "architecture",
+        "required": true,
+        "rowCount": 0,
+        "currency": "CNY",
+        "knownCost": 0,
+        "totalCost": null,
+        "complete": false,
+        "status": "not-configured"
+      },
+      {
+        "id": "structure",
+        "discipline": "structure",
+        "required": true,
+        "rowCount": 1,
+        "currency": "CNY",
+        "knownCost": 0,
+        "totalCost": null,
+        "complete": false,
+        "status": "incomplete"
+      },
+      {
+        "id": "hvac",
+        "discipline": "hvac",
+        "required": true,
+        "rowCount": 0,
+        "currency": "CNY",
+        "knownCost": 0,
+        "totalCost": null,
+        "complete": false,
+        "status": "not-configured"
+      },
+      {
+        "id": "electrical",
+        "discipline": "electrical",
+        "required": true,
+        "rowCount": 0,
+        "currency": "CNY",
+        "knownCost": 0,
+        "totalCost": null,
+        "complete": false,
+        "status": "not-configured"
+      },
+      {
+        "id": "low-voltage",
+        "discipline": "low-voltage",
+        "required": true,
+        "rowCount": 0,
+        "currency": "CNY",
+        "knownCost": 0,
+        "totalCost": null,
+        "complete": false,
+        "status": "not-configured"
+      },
+      {
+        "id": "fire",
+        "discipline": "fire",
+        "required": true,
+        "rowCount": 0,
+        "currency": "CNY",
+        "knownCost": 0,
+        "totalCost": null,
+        "complete": false,
+        "status": "not-configured"
+      },
+      {
+        "id": "plumbing",
+        "discipline": "plumbing",
+        "required": true,
+        "rowCount": 0,
+        "currency": "CNY",
+        "knownCost": 0,
+        "totalCost": null,
+        "complete": false,
+        "status": "not-configured"
+      },
+      {
+        "id": "general",
+        "discipline": "general",
+        "required": false,
+        "rowCount": 0,
+        "currency": "CNY",
+        "knownCost": 0,
+        "totalCost": null,
+        "complete": false,
+        "status": "not-configured"
+      }
+    ],
+    "totals": [
+      {
+        "currency": "CNY",
+        "knownCost": 0,
+        "totalCost": null,
+        "complete": false,
+        "unpricedCount": 1,
+        "incompleteCount": 1
+      }
+    ],
+    "missing": [
+      {
+        "itemId": "UNPRICED-SLAB",
+        "discipline": "structure",
+        "code": "unit-rate-unknown",
+        "message": "尚未提供单价。"
+      },
+      {
+        "itemId": "UNPRICED-SLAB",
+        "discipline": "structure",
+        "code": "price-source-missing",
+        "message": "尚未记录单价来源。"
+      },
+      {
+        "itemId": "UNPRICED-SLAB",
+        "discipline": "structure",
+        "code": "price-date-missing",
+        "message": "尚未记录单价适用日期。"
+      },
+      {
+        "code": "scope-unconfirmed",
+        "message": "预算范围尚未声明完整。"
+      },
+      {
+        "code": "discipline-cost-missing",
+        "discipline": "architecture",
+        "message": "所要求专业尚未提供清单；不能视为零成本。"
+      },
+      {
+        "code": "discipline-cost-missing",
+        "discipline": "hvac",
+        "message": "所要求专业尚未提供清单；不能视为零成本。"
+      },
+      {
+        "code": "discipline-cost-missing",
+        "discipline": "electrical",
+        "message": "所要求专业尚未提供清单；不能视为零成本。"
+      },
+      {
+        "code": "discipline-cost-missing",
+        "discipline": "low-voltage",
+        "message": "所要求专业尚未提供清单；不能视为零成本。"
+      },
+      {
+        "code": "discipline-cost-missing",
+        "discipline": "fire",
+        "message": "所要求专业尚未提供清单；不能视为零成本。"
+      },
+      {
+        "code": "discipline-cost-missing",
+        "discipline": "plumbing",
+        "message": "所要求专业尚未提供清单；不能视为零成本。"
+      }
+    ],
+    "regulatoryComplianceChecked": false,
+    "assumptions": [
+      "knownCost 仅为本币种已计算金额小计；未知或缺失费用不会作为零金额通过预算。",
+      "预算范围完整声明不等于工程合规或第三方造价审定。",
+      "原始几何计量按构件分别计算；未自动执行法定清单扣减、税费、汇率、钢筋或措施项目规则。",
+      "构件优先扣减仅在显式选择、报告有效且项目规则已确认时使用；材料分层、未知实体及外部模型可能不支持。",
+      "单价、数量乘数、费用范围和时间依据均来自明确输入。"
+    ]
+  },
+  "limitations": [
+    "自动生成的是当前输入对应的施工深化协调草案，完整结构、机电、消防与法定审查仍按能力清单列为待完成。",
+    "二维杆系求解不等于整栋结构设计；稳态管网计算不等于空调、给排水、电气或消防系统设计。",
+    "规范来源登记与人工确认记录不等于已实现全部规范校核，也不构成签章或身份认证。",
+    "成本达标、几何一致、计算收敛和工程合规分别记录。",
+    "图纸、工程量和计算只覆盖当前支持的原生模型；外部参考模型及缺失构件需另行处理。"
+  ],
+  "drawings": {
+    "index": {
+      "format": "tensorarchitect-bim-drawings",
+      "schemaVersion": 1,
+      "projectId": "sketch-28b7007101b1dcbc",
+      "projectRevision": 1,
+      "units": "mm",
+      "worldUnits": "m",
+      "projection": "wireframe-no-hidden-line-removal",
+      "notes": [
+        "SVG 按所列实际比例在 A3 纸上以 100% 打印；DXF 是 1:1 毫米模型空间。",
+        "粗线对应真实剖切，投影保留可追溯的原生构件 ID，未执行隐藏线消除。",
+        "协调模型不包含完整施工节点或专业签审。"
+      ],
+      "sheets": [
+        {
+          "id": "BIM-plan-sketch-level",
+          "title": "草图所示楼层 · BIM 综合平面",
+          "view": {
+            "kind": "plan",
+            "levelId": "sketch-level",
+            "buildingId": "sketch-building",
+            "axis": "y",
+            "position": 1.2,
+            "cutHeight": 1.2,
+            "preferredScale": 100
+          },
+          "scale": 100,
+          "scaleAdjusted": false,
+          "paper": "A3",
+          "svg": "BIM-plan-sketch-level.svg",
+          "dxf": "BIM-plan-sketch-level.dxf",
+          "objectIds": [
+            "sketch-wall-1",
+            "sketch-wall-2",
+            "sketch-wall-3",
+            "sketch-wall-4",
+            "sketch-wall-5",
+            "sketch-wall-6",
+            "sketch-slab"
+          ],
+          "primitiveCount": 317,
+          "bounds": {
+            "min": [
+              0.009999999999999995,
+              0.009999999999999995
+            ],
+            "max": [
+              10.209999999999999,
+              6.638571428571429
+            ]
+          }
+        },
+        {
+          "id": "BIM-section-sketch-level-x",
+          "title": "BIM X 向综合剖面",
+          "view": {
+            "kind": "section",
+            "levelId": "sketch-level",
+            "buildingId": "sketch-building",
+            "axis": "x",
+            "position": 5.11,
+            "cutHeight": 1.2,
+            "preferredScale": 100
+          },
+          "scale": 100,
+          "scaleAdjusted": false,
+          "paper": "A3",
+          "svg": "BIM-section-sketch-level-x.svg",
+          "dxf": "BIM-section-sketch-level-x.dxf",
+          "objectIds": [
+            "sketch-wall-1",
+            "sketch-wall-3",
+            "sketch-wall-4",
+            "sketch-wall-5",
+            "sketch-wall-6",
+            "sketch-slab"
+          ],
+          "primitiveCount": 211,
+          "bounds": {
+            "min": [
+              0.009999999999999995,
+              -0.20000000000002216
+            ],
+            "max": [
+              6.638571428571429,
+              3.4
+            ]
+          }
+        },
+        {
+          "id": "BIM-section-sketch-level-y",
+          "title": "BIM Y 向综合剖面",
+          "view": {
+            "kind": "section",
+            "levelId": "sketch-level",
+            "buildingId": "sketch-building",
+            "axis": "y",
+            "position": 3.3242857142857143,
+            "cutHeight": 1.2,
+            "preferredScale": 100
+          },
+          "scale": 100,
+          "scaleAdjusted": false,
+          "paper": "A3",
+          "svg": "BIM-section-sketch-level-y.svg",
+          "dxf": "BIM-section-sketch-level-y.dxf",
+          "objectIds": [
+            "sketch-wall-1",
+            "sketch-wall-2",
+            "sketch-wall-3",
+            "sketch-wall-4",
+            "sketch-wall-6",
+            "sketch-slab"
+          ],
+          "primitiveCount": 247,
+          "bounds": {
+            "min": [
+              0.009999999999999995,
+              -0.2
+            ],
+            "max": [
+              10.209999999999999,
+              3.4
+            ]
+          }
+        },
+        {
+          "id": "BIM-elevation-sketch-level-x",
+          "title": "BIM 东立面线框",
+          "view": {
+            "kind": "elevation",
+            "levelId": "sketch-level",
+            "buildingId": "sketch-building",
+            "axis": "x",
+            "position": 5.11,
+            "cutHeight": 1.2,
+            "preferredScale": 100
+          },
+          "scale": 100,
+          "scaleAdjusted": false,
+          "paper": "A3",
+          "svg": "BIM-elevation-sketch-level-x.svg",
+          "dxf": "BIM-elevation-sketch-level-x.dxf",
+          "objectIds": [
+            "sketch-wall-1",
+            "sketch-wall-2",
+            "sketch-wall-3",
+            "sketch-wall-4",
+            "sketch-wall-5",
+            "sketch-wall-6",
+            "sketch-slab"
+          ],
+          "primitiveCount": 35,
+          "bounds": {
+            "min": [
+              0.009999999999999995,
+              -0.2
+            ],
+            "max": [
+              6.638571428571429,
+              3.4
+            ]
+          }
+        },
+        {
+          "id": "BIM-elevation-sketch-level-y",
+          "title": "BIM 南立面线框",
+          "view": {
+            "kind": "elevation",
+            "levelId": "sketch-level",
+            "buildingId": "sketch-building",
+            "axis": "y",
+            "position": 3.3242857142857143,
+            "cutHeight": 1.2,
+            "preferredScale": 100
+          },
+          "scale": 100,
+          "scaleAdjusted": false,
+          "paper": "A3",
+          "svg": "BIM-elevation-sketch-level-y.svg",
+          "dxf": "BIM-elevation-sketch-level-y.dxf",
+          "objectIds": [
+            "sketch-wall-1",
+            "sketch-wall-2",
+            "sketch-wall-3",
+            "sketch-wall-4",
+            "sketch-wall-5",
+            "sketch-wall-6",
+            "sketch-slab"
+          ],
+          "primitiveCount": 35,
+          "bounds": {
+            "min": [
+              0.009999999999999995,
+              -0.2
+            ],
+            "max": [
+              10.209999999999999,
+              3.4
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

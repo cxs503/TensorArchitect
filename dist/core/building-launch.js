@@ -1,3 +1,4 @@
+import {browserUUID} from './browser-ids.js';
 /** An explicit, reviewable handoff. Reading a transfer must never mutate current storage. */
 import {normalizeBuildingProject} from './building-project.js';
 export const BUILDING_LAUNCH_KEY='tensorarchitect-launch-project-v1';
@@ -16,7 +17,7 @@ export function commitBuildingLaunch({activeStorage,transferStorage,currentProje
   const transfer=parseBuildingLaunch(rawTransfer);
   if(transferStorage.getItem(BUILDING_LAUNCH_KEY)!==rawTransfer)throw new Error('待导入项目已被更新，请刷新后重新审阅。');
   const previous=activeStorage.getItem(BUILDING_STORAGE_KEY),raw=previous??JSON.stringify(normalizeBuildingProject(currentProject),null,2)+'\n';
-  const createdAt=new Date().toISOString(),key='tensorarchitect-building-backup-'+crypto.randomUUID();
+  const createdAt=new Date().toISOString(),key='tensorarchitect-building-backup-'+browserUUID();
   activeStorage.setItem(key,raw);
   activeStorage.setItem(BUILDING_BACKUP_LATEST_KEY,JSON.stringify({key,createdAt}));
   activeStorage.setItem(BUILDING_STORAGE_KEY,JSON.stringify(transfer.project,null,2)+'\n');

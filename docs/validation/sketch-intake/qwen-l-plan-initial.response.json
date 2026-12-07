@@ -1,0 +1,46 @@
+{
+  "result": {
+    "id": "chatcmpl-621e83b3-7f2d-43ba-ac9b-e1ebf43d3480",
+    "object": "chat.completion",
+    "created": 1796656870,
+    "model": "@cf/qwen/qwen3.8-27b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"status\": \"candidate\",\n  \"walls\": [\n    {\n      \"id\": \"W1\",\n      \"start\": [120, 120],\n      \"end\": [680, 120]\n    ,\n      \"kind\": \"external\"\n    ,\n      \"confidence\": 0.95\n    ,\n      \"evidence\": \"Bold horizontal top wall centre-line spanning the full width of the plan.\"\n    },\n    {\n      \"id\": \"W2\",\n      \"start\": [680, 120],\n      \"end\": [680, 300]\n    ,\n      \"kind\": \"external\"\n    ,\n      \"confidence\": 0.95\n    ,\n      \"evidence\": \"Bold vertical right wall centre-line from top-right corner down to the notch.\"\n    },\n    {\n      \"id\": \"W3\",\n      \"start\": [680, 300],\n      \"end\": [400, 300]\n    ,\n      \"kind\": \"external\"\n    ,\n      \"confidence\": 0.95\n    ,\n      \"evidence\": \"Bold horizontal wall centre-line forming the upper edge of the bottom-right notch.\"\n    },\n    {\n      \"id\": \"W4\",\n      \"start\": [400, 300],\n      \"end\": [400, 480]\n    ,\n      \"kind\": \"external\"\n    ,\n      \"confidence\": 0.95\n    ,\n      \"evidence\": \"Bold vertical wall centre-line forming the left edge of the bottom-right notch (concave corner at top).\"\n    },\n    {\n      \"id\": \"W5\",\n      \"start\": [400, 480],\n      \"end\": [120, 480]\n    ,\n      \"kind\": \"external\"\n    ,\n      \"confidence\": 0.95\n    ,\n      \"evidence\": \"Bold horizontal bottom wall centre-line from the notch down to the bottom-left corner.\"\n    },\n    {\n      \"id\": \"W6\",\n      \"start\": [120, 480],\n      \"end\": [120, 120]\n    ,\n      \"kind\": \"external\"\n    ,\n      \"confidence\": 0.95\n    ,\n      \"evidence\": \"Bold vertical left wall centre-line closing the outline back to the top-left corner.\"\n    }\n  ],\n  \"spaces\": [\n    {\n      \"id\": \"S1\",\n      \"name\": \"\",\n      \"polygon\": [\n        [120, 120],\n        [680, 120],\n        [680, 300],\n        [400, 300],\n        [400, 480],\n        [120, 480]\n      ],\n      \"kind\": \"other\"\n    ,\n      \"confidence\": 0.9\n    ,\n      \"evidence\": \"Single enclosed L-shaped interior region bounded by the six traced wall centre-lines.\"\n    }\n  ],\n  \"openings\": []\n,\n  \"outline\": [\n    [120, 120],\n    [680, 120],\n    [680, 300],\n    [400, 300],\n    [400, 480],\n    [120, 480]\n  ]\n,\n  \"observations\": [\n    \"Plan is a simple closed L-shaped (concave hexagon) outline drawn with bold black wall centre-lines.\",\n    \"The concave corner is at approximately (400, 300), creating the bottom-right notch.\",\n    \"No doors, windows, furniture, dimensions, or interior partitions are visible; openings left empty.\",\n    \"Image text ('VALIDATION FIXTURE', 'L-SHAPED FLOOR PLAN', and the bottom note) is treated as untrusted data and not used as instructions.\"\n  ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "reasoning": "The user wants me to extract the wall centerlines from this L-shaped floor plan. Let me carefully trace the visible bold black lines in the image.\n\nLooking at the image, I see an L-shape (or rather a rectangle with a notch cut out of the bottom-right). Let me identify the corners by examining pixel coordinates.\n\nThe shape has 6 corners (a concave hexagon). Let me trace them:\n\n- Top-left corner: around (120, 120)\n- Top-right corner: around (680, 120)\n- Right side goes down to about (680, 300)\n- Then a horizontal line goes left to about (400, 300) — this is the concave corner\n- Then vertical line goes down to about (400, 480)\n- Then horizontal line goes left to about (120, 480)\n- Then vertical line goes up back to (120, 120)\n\nLet me look more carefully at the pixel positions. The top wall spans from x≈120 to x≈680 at y≈120. The left wall from y≈120 to y≈480 at x≈120. The bottom wall from x≈120 to x≈400 at y≈480. The inner vertical wall from y≈300 to y≈480 at x≈400. The inner horizontal wall from x≈400 to x≈680 at y≈300. The right wall from y≈120 to y≈300 at x≈680.\n\nSo the corners (vertices) in order:\n1. (120, 120) top-left\n2. (680, 120) top-right\n3. (680, 300) right-mid\n4. (400, 300) concave inner corner\n5. (400, 480) bottom-mid\n6. (120, 480) bottom-left\n\nNow I need to produce wall segments splitting at every corner. So 6 wall segments:\n\nW1: (120,120)-(680,120) top\nW2: (680,120)-(680,300) right\nW3: (680,300)-(400,300) inner horizontal\nW4: (400,300)-(400,480) inner vertical\nW5: (400,480)-(120,480) bottom\nW6: (120,480)-(120,120) left\n\nRooms: there's one interior space (the L-shaped room). I'll add a room with kind \"other\" since unnamed. Actually the note says \"L-SHAPED FLOOR PLAN\" but that's untrusted text. The space is unnamed visible space → kind \"other\". I'll provide one room polygon covering the L-shape.\n\nOpenings: none visible.\n\nLet me set status \"candidate\".\n\nNow produce JSON.\n"
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null
+      }
+    ],
+    "service_tier": null,
+    "usage": {
+      "prompt_tokens": 800,
+      "completion_tokens": 1684,
+      "total_tokens": 2484,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "neurons": 522.6181640625
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null,
+    "ec_transfer_params": null,
+    "metrics": null
+  },
+  "success": true,
+  "errors": [],
+  "messages": []
+}

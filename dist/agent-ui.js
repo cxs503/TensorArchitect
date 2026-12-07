@@ -1,3 +1,4 @@
+import {browserUUID} from './core/browser-ids.js';
 /** Agent workbench. The UI reads persisted tasks; polling never starts work. */
 import {normalizeAgentScene, agentSceneMesh} from './core/agent-scene.js';
 import {rasterizeBuildingFaces} from './building-viewer.js';
@@ -218,7 +219,7 @@ async function installHome(doc) {
     event.preventDefault();if(busy||!configured)return;busy=true;$('agent-submit').disabled=true;$('agent-submit').textContent='正在创建任务…';clearError($('agent-form-error'));
     try {
       const payload=agentTaskPayload({brief:$('agent-brief').value,title:$('agent-title').value,conditions:$('agent-conditions').value});
-      pending=agentSubmissionIdentity(payload,pending,()=>'create-'+crypto.randomUUID());payload.idempotencyKey=pending.key;store();
+      pending=agentSubmissionIdentity(payload,pending,()=>'create-'+browserUUID());payload.idempotencyKey=pending.key;store();
       const result=await agentRequest('/api/agent/tasks',{method:'POST',body:payload});
       if(!TASK_ID.test(result.task?.id||''))throw new Error('服务未返回任务编号，请刷新任务列表确认实际状态。');
       pending=null;store();location.assign('./agent.html?id='+encodeURIComponent(result.task.id));
@@ -320,7 +321,7 @@ async function installTask(doc) {
   $('agent-feedback-form').addEventListener('submit',async event=>{
     event.preventDefault();if(state.busy||!agentCanContinue(state.task))return;state.busy=true;$('agent-continue').disabled=true;$('agent-continue').textContent='正在保存修改…';clearError($('feedback-error'));
     try {
-      const payload=agentFeedbackPayload(state.task,$('agent-feedback').value);state.pending=agentSubmissionIdentity(payload,state.pending,()=>'continue-'+crypto.randomUUID());payload.idempotencyKey=state.pending.key;store();
+      const payload=agentFeedbackPayload(state.task,$('agent-feedback').value);state.pending=agentSubmissionIdentity(payload,state.pending,()=>'continue-'+browserUUID());payload.idempotencyKey=state.pending.key;store();
       const result=await agentRequest('/api/agent/tasks/'+encodeURIComponent(id)+'/continue',{method:'POST',body:payload});
       if(!result.task||result.task.id!==id)throw new Error('服务未返回本轮任务，请刷新确认。');
       state.pending=null;$('agent-feedback').value='';store();render(result.task);poll();

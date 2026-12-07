@@ -1,3 +1,4 @@
+import {browserUUID} from './core/browser-ids.js';
 /** Mission pages display persisted execution. Reads never advance a design task. */
 import {BuildingViewer, buildingViewFaces, projectBuildingFaces, rasterizeBuildingFaces} from './building-viewer.js';
 import {parseBuildingProject} from './core/building-io.js';
@@ -207,7 +208,7 @@ async function installHomepage(doc) {
       }
       const payload = missionRequestPayload({project,brief:$('commission-brief').value,title:$('commission-title').value,maxRounds:Number($('commission-rounds').value),maxModelCalls:Number($('commission-calls').value)});
       const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload))), signature = [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2,'0')).join('');
-      if (pendingSubmission?.signature !== signature) pendingSubmission = {signature,key:'create-'+crypto.randomUUID()};
+      if (pendingSubmission?.signature !== signature) pendingSubmission = {signature,key:'create-'+browserUUID()};
       payload.idempotencyKey = pendingSubmission.key; saveDraft();
       validateMissionCreateSize(payload);
       const result = await missionRequest('/api/missions',{method:'POST',body:payload});

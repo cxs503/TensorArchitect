@@ -1,3 +1,4 @@
+import {browserUUID} from './core/browser-ids.js';
 import {DEFAULT_SCENE,normalizeScene,sceneKey,alignBaseline} from './core/facade-scene.js';
 import {createFacadeProject,parseFacadeProject,serializeFacadeProject,validateFacadeProject,importWindowCSV,windowCsvTemplate,migrateLegacyProject,createDelivery} from './core/facade-io.js';
 import {FacadeViewer} from './facade-viewer.js';
@@ -193,7 +194,7 @@ function addObject(kind){
     const id=uniqueId('W');if(commit(p=>p.current.windows.push({id,name:'新增窗',...slot,width,height,glassSHGC:.45,overhang:0,leftFin:0,rightFin:0,locked:false}),{geometry:true,message:'已添加 '+id+'，请填写实际尺寸。'}))selectWindow(id);
   }else{const id=uniqueId('CTX');if(commit(p=>p.current.obstacles.push({id,name:'新增外部体块',u:0,v:0,n:4,width:3,height:6,depth:3}),{geometry:true,message:'已添加 '+id+'，请填写实际尺寸与距离。'}))selectObstacle(id);}
 }
-function saveVersion(){if(designStudio?.flushDraft()===false)return;if(project.saved.length>=30){error('最多保存 30 个版本。请先导出项目备份，或删除不需要的快照。');return;}const name=$('version-name').value.trim()||'方案 '+new Date().toLocaleString('zh-CN');if(commit(p=>p.saved.push({id:'version-'+crypto.randomUUID(),name,scene:clone(p.current),design:clone(p.currentDesign),createdAt:now()}),{message:'模型与设计外观已保存到本项目。'}))$('version-name').value='';}
+function saveVersion(){if(designStudio?.flushDraft()===false)return;if(project.saved.length>=30){error('最多保存 30 个版本。请先导出项目备份，或删除不需要的快照。');return;}const name=$('version-name').value.trim()||'方案 '+new Date().toLocaleString('zh-CN');if(commit(p=>p.saved.push({id:'version-'+browserUUID(),name,scene:clone(p.current),design:clone(p.currentDesign),createdAt:now()}),{message:'模型与设计外观已保存到本项目。'}))$('version-name').value='';}
 function download(name,data,mime='application/octet-stream'){const url=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 function safeName(){return (project.name.replace(/[^\p{L}\p{N}_.-]+/gu,'-').slice(0,80)||'facade')+'-r'+project.current.revision;}
 function loadProject(next,message){snapshot();stopJob();project=validateFacadeProject(next);state.result=null;state.baselineResult=null;state.search=null;state.searchKey=null;state.missingIds=[];storageBlocked=false;ensureSelection();persist();error('');renderAll();viewer.resetView();goPage('design');calculate();toast(message);}

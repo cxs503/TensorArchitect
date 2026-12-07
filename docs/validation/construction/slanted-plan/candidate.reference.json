@@ -1,0 +1,101 @@
+{
+  "format": "tensorarchitect-sketch-candidate",
+  "version": 1,
+  "source": {
+    "name": "slanted-plan.png",
+    "mime": "image/png",
+    "sha256": "575f9aa4d3afc500d61679409e5771732a871f36683358f4e73b06181491cd25",
+    "width": 800,
+    "height": 600,
+    "units": "px"
+  },
+  "coordinates": "image-pixels-top-left",
+  "walls": [
+    {
+      "id": "wall-1",
+      "start": [
+        140,
+        120
+      ],
+      "end": [
+        660,
+        120
+      ],
+      "kind": "external",
+      "selected": true,
+      "evidence": "Explicit synthetic fixture centre-line, not model recognition."
+    },
+    {
+      "id": "wall-2",
+      "start": [
+        660,
+        120
+      ],
+      "end": [
+        580,
+        480
+      ],
+      "kind": "external",
+      "selected": true,
+      "evidence": "Explicit synthetic fixture centre-line, not model recognition."
+    },
+    {
+      "id": "wall-3",
+      "start": [
+        580,
+        480
+      ],
+      "end": [
+        140,
+        480
+      ],
+      "kind": "external",
+      "selected": true,
+      "evidence": "Explicit synthetic fixture centre-line, not model recognition."
+    },
+    {
+      "id": "wall-4",
+      "start": [
+        140,
+        480
+      ],
+      "end": [
+        140,
+        120
+      ],
+      "kind": "external",
+      "selected": true,
+      "evidence": "Explicit synthetic fixture centre-line, not model recognition."
+    }
+  ],
+  "spaces": [],
+  "openings": [],
+  "outline": [
+    [
+      140,
+      120
+    ],
+    [
+      660,
+      120
+    ],
+    [
+      580,
+      480
+    ],
+    [
+      140,
+      480
+    ]
+  ],
+  "diagnostics": [
+    {
+      "code": "synthetic-fixture",
+      "message": "程序化验证几何；不对应真实项目，不能当作模型识别结果。"
+    }
+  ],
+  "recognition": {
+    "status": "manual",
+    "executed": false
+  }
+}

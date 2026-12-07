@@ -1,0 +1,7 @@
+{
+  "exampleType": "synthetic-hand-check",
+  "calculatorId": "electrical.load-and-drop",
+  "input": {"basis": {"source": "人工构造的正弦稳态验证回路"}, "phase": "single-phase", "voltageV": 230, "loads": [{"id": "load-1", "installedRealPowerW": 4600, "demandFactor": 0.5, "powerFactor": 0.8, "reactiveMode": "lagging", "source": "验证样例：电气输入功率、需用系数、位移功率因数"}], "branch": {"oneWayResistanceOhm": 0.2, "oneWayReactanceOhm": 0.1, "source": "验证样例：等阻抗去回导体的每根单程总阻抗"}},
+  "expected": {"installedRealPowerW": 4600, "realPowerW": 2300, "reactivePowerVar": 1725, "apparentPowerVA": 2875, "powerFactor": 0.8, "currentA": 12.5, "approximateVoltageDropV": 5.5, "approximateVoltageDropPercent": 2.391304347826087, "conductorLossW": 62.5},
+  "handDerivation": ["P = 4600 × 0.5 = 2300 W；cosφ=0.8，sinφ=0.6", "S = 2300 / 0.8 = 2875 VA；Q = 2875 × 0.6 = 1725 var", "I = 2875 / 230 = 12.5 A", "单相去回压降 = 2 × 12.5 × (0.2 × 0.8 + 0.1 × 0.6) = 5.5 V", "两根导体损耗 = 2 × 12.5² × 0.2 = 62.5 W；未评价任何法定限值"]
+}

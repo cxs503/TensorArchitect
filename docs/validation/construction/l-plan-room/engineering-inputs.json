@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "mep": {
+    "fluid": {
+      "name": "水 · 20 °C 假设",
+      "density": 998.2,
+      "dynamicViscosity": 0.001002,
+      "gravity": 9.80665
+    },
+    "nodes": [],
+    "edges": [],
+    "sourceRevision": null,
+    "sourceGeometryHash": null,
+    "sourceAnalysisHash": null,
+    "assumptions": []
+  },
+  "structure": {
+    "plane": "XZ",
+    "nodes": [],
+    "members": [],
+    "materials": [],
+    "sections": [],
+    "loads": [],
+    "sourceRevision": null,
+    "sourceGeometryHash": null,
+    "sourceAnalysisHash": null,
+    "assumptions": []
+  },
+  "rules": [],
+  "spatial": {
+    "schemaVersion": 1,
+    "requirements": [],
+    "nodes": [],
+    "edges": [],
+    "sourceGeometryHash": null,
+    "sourceRevision": null,
+    "diagnostics": []
+  },
+  "lifecycle": {
+    "startDate": "2026-01-01",
+    "tasks": [],
+    "costItems": [],
+    "assets": []
+  }
+}

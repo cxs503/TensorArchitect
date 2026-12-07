@@ -36,6 +36,14 @@ npm run verify:cloudflare
 
 ## 绑定与身份门禁
 
+### v0.12 草图与工程交付
+
+`/api/sketch/status` 与 `/api/sketch/recognize` 通过现有设计网关处理；图像识别另需显式 `SKETCH_VISION_MODEL`，允许的模型及原生视觉协议见 `server/sketch-model.js`。缺少视觉配置时返回 `503 vision_unconfigured`，不回退到文字模型或示例几何。识别 POST 使用既有公开计算额度；状态读取、DXF、描线、PDF 本机转图和本机出图不消耗模型次数。
+
+浏览器处理 PDF 使用锁定版本的 `pdfjs-dist`。`npm run build` 和 `npm run dev` 会从 `node_modules` 准备同源静态依赖（含字体、CMap、解码器及许可证），不从第三方 CDN 加载，也不把原 PDF 上传。部署时必须一并上传完整资产清单。`dist/vendor/pdfjs` 是可重建依赖，禁止手改；更新依赖须同时更新锁文件并重新发布验证。
+
+新工程条件和预算采用独立侧车及本机 IndexedDB，不新增生产数据库表。导入图片和下载档案保留源文件摘要；未完成的专业计算、未知预算和陈旧条件原样导出。实际视觉调用及几何文件回读证据需单独记录，不由接口配置或单元测试推定成功。
+
 ### v0.11 Agent 工具与持久任务
 
 首页与 `/api/agent/*` 使用通用 Agent 任务协议，现有 `/api/missions/*` 保留专用建筑流程。两者使用相同的可信身份代理，后台仍为 `tensorarchitect-missions`；新增接口不会获得浏览器提供的 owner 权限。

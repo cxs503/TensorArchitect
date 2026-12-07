@@ -1,0 +1,7 @@
+{
+  "exampleType": "synthetic-hand-check",
+  "calculatorId": "hvac.ventilation-demand",
+  "input": {"basis": {"source": "人工构造算术验证；所列数值不是规范推荐指标"}, "occupants": 20, "areaM2": 100, "personRateLSPerPerson": 5, "areaRateLSPerM2": 0.5, "personRateSource": "验证样例5 L/(s·人)", "areaRateSource": "验证样例0.5 L/(s·m²)", "combination": "sum"},
+  "expected": {"personComponentLS": 100, "areaComponentLS": 50, "outdoorAirLS": 150, "outdoorAirM3S": 0.15, "outdoorAirM3H": 540},
+  "handDerivation": ["人数项20 × 5 = 100 L/s；面积项100 × 0.5 = 50 L/s", "明确选择sum：100 + 50 = 150 L/s", "150 L/s = 0.15 m³/s = 540 m³/h；数值不是规范推荐值"]
+}

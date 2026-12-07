@@ -169,6 +169,7 @@ export async function bootBimWorkbench(documentRoot = document) {
     try {localStorage.setItem(ACTIVE_DOCUMENT_KEY,record.id);} catch {}
     const url=new URL(location.href);url.searchParams.set('project',record.id);history.replaceState(null,'',url);
     $('building-link').href='./building.html?project='+encodeURIComponent(record.id);
+    $('construction-link').href='./construction.html?project='+encodeURIComponent(record.id);
   }
   function createSession(record) {
     session=new BuildingSession(library,{onChange:persistenceChanged,onCommit:committed=>{

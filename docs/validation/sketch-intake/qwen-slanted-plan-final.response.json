@@ -1,0 +1,46 @@
+{
+  "result": {
+    "id": "chatcmpl-4d39496f-59d7-4f18-be59-117a75b3e0f7",
+    "object": "chat.completion",
+    "created": 1796657157,
+    "model": "@cf/qwen/qwen3.8-27b",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"status\": \"candidate\",\n  \"walls\": [\n    {\n      \"id\": \"w1\",\n      \"start\": [140, 120],\n      \"end\": [660, 120],\n      \"kind\": \"external\",\n      \"confidence\": 0.9,\n      \"evidence\": \"bold horizontal top centre-line\"\n    },\n    {\n      \"id\": \"w2\",\n      \"start\": [660, 120],\n      \"end\": [580, 480],\n      \"kind\": \"external\",\n      \"confidence\": 0.9,\n      \"evidence\": \"bold slanted right centre-line\"\n    },\n    {\n      \"id\": \"w3\",\n      \"start\": [580, 480],\n      \"end\": [140, 480],\n      \"kind\": \"external\",\n      \"confidence\": 0.9,\n      \"evidence\": \"bold horizontal bottom centre-line\"\n    },\n    {\n      \"id\": \"w4\",\n      \"start\": [140, 480],\n      \"end\": [140, 120],\n      \"kind\": \"external\",\n      \"confidence\": 0.9,\n      \"evidence\": \"bold vertical left centre-line\"\n    }\n  ],\n  \"spaces\": [\n    {\n      \"id\": \"s1\",\n      \"name\": \"Unlabelled space\",\n      \"polygon\": [\n        [140, 120],\n        [660, 120],\n        [580, 480],\n        [140, 480]\n      ],\n      \"kind\": \"other\",\n      \"confidence\": 0.8,\n      \"evidence\": \"single enclosed quadrilateral interior\"\n    }\n  ],\n  \"openings\": [],\n  \"outline\": [\n    [140, 120],\n    [660, 120],\n    [580, 480],\n    [140, 480]\n  ],\n  \"observations\": [\n    \"Single-storey slanted quadrilateral outline\",\n    \"Right wall is diagonal, others axis-aligned\",\n    \"No openings or internal walls visible\"\n  ]\n}",
+          "refusal": null,
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "reasoning": "The user wants me to extract the floor plan geometry from the image. Let me look carefully at the image. There's a quadrilateral outline (a \"slanted floor plan\") drawn with bold black lines. I need to trace the wall centerlines, splitting at every corner.\n\nLet me read the pixel coordinates of the four corners from the image (800x600).\n\nLooking at the image:\n- Top-left corner: around (140, 120)\n- Top-right corner: around (660, 120)\n- Bottom-right corner: around (580, 480)\n- Bottom-left corner: around (140, 480)\n\nLet me look more carefully. The top edge is horizontal from about x=140 to x=660 at y=120. The left edge is vertical from (140,120) to (140,480). The bottom edge is horizontal from (140,480) to (580,480). The right edge is slanted from (660,120) to (580,480).\n\nSo it's a quadrilateral with 4 walls and 4 corners.\n\nLet me define walls:\n- w1: top wall from (140,120) to (660,120)\n- w2: right slanted wall from (660,120) to (580,480)\n- w3: bottom wall from (580,480) to (140,480)\n- w4: left wall from (140,480) to (140,120)\n\nSpaces: one interior space, unlabelled. So kind \"other\", label \"Unlabelled space\".\n\nNo openings visible.\n\nStatus: candidate.\n\nLet me write evidence brief.\n\nI'll produce JSON.\n"
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "stop_reason": null,
+        "token_ids": null,
+        "routed_experts": null
+      }
+    ],
+    "service_tier": null,
+    "usage": {
+      "prompt_tokens": 876,
+      "completion_tokens": 1001,
+      "total_tokens": 1877,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "neurons": 327.0363464355469
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "prompt_text": null,
+    "kv_transfer_params": null,
+    "ec_transfer_params": null,
+    "metrics": null
+  },
+  "success": true,
+  "errors": [],
+  "messages": []
+}

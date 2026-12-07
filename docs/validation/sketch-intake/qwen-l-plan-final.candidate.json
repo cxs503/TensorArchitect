@@ -1,0 +1,190 @@
+{
+  "format": "tensorarchitect-sketch-candidate",
+  "version": 1,
+  "source": {
+    "name": "l-plan.png",
+    "mime": "image/png",
+    "sha256": "28b7007101b1dcbce68e409b536c38134a4b4968ed8d04909a69dd13022fac5f",
+    "width": 800,
+    "height": 600,
+    "units": "px"
+  },
+  "coordinates": "image-pixels-top-left",
+  "walls": [
+    {
+      "id": "w1",
+      "start": [
+        120,
+        120
+      ],
+      "end": [
+        680,
+        120
+      ],
+      "kind": "external",
+      "selected": true,
+      "confidence": 0.95,
+      "evidence": "top bold horizontal line"
+    },
+    {
+      "id": "w2",
+      "start": [
+        680,
+        120
+      ],
+      "end": [
+        680,
+        300
+      ],
+      "kind": "external",
+      "selected": true,
+      "confidence": 0.95,
+      "evidence": "right bold vertical line"
+    },
+    {
+      "id": "w3",
+      "start": [
+        680,
+        300
+      ],
+      "end": [
+        400,
+        300
+      ],
+      "kind": "external",
+      "selected": true,
+      "confidence": 0.95,
+      "evidence": "inner horizontal line"
+    },
+    {
+      "id": "w4",
+      "start": [
+        400,
+        300
+      ],
+      "end": [
+        400,
+        480
+      ],
+      "kind": "external",
+      "selected": true,
+      "confidence": 0.95,
+      "evidence": "inner vertical line"
+    },
+    {
+      "id": "w5",
+      "start": [
+        400,
+        480
+      ],
+      "end": [
+        120,
+        480
+      ],
+      "kind": "external",
+      "selected": true,
+      "confidence": 0.95,
+      "evidence": "bottom bold horizontal line"
+    },
+    {
+      "id": "w6",
+      "start": [
+        120,
+        480
+      ],
+      "end": [
+        120,
+        120
+      ],
+      "kind": "external",
+      "selected": true,
+      "confidence": 0.95,
+      "evidence": "left bold vertical line"
+    }
+  ],
+  "spaces": [
+    {
+      "id": "s1",
+      "name": "Unlabelled space",
+      "polygon": [
+        [
+          120,
+          120
+        ],
+        [
+          680,
+          120
+        ],
+        [
+          680,
+          300
+        ],
+        [
+          400,
+          300
+        ],
+        [
+          400,
+          480
+        ],
+        [
+          120,
+          480
+        ]
+      ],
+      "kind": "other",
+      "selected": true,
+      "confidence": 0.9,
+      "evidence": "single L-shaped enclosed area"
+    }
+  ],
+  "openings": [],
+  "outline": [
+    [
+      120,
+      120
+    ],
+    [
+      680,
+      120
+    ],
+    [
+      680,
+      300
+    ],
+    [
+      400,
+      300
+    ],
+    [
+      400,
+      480
+    ],
+    [
+      120,
+      480
+    ]
+  ],
+  "diagnostics": [
+    {
+      "code": "vision-observation-1",
+      "message": "L-shaped single-storey outline with one concave corner at (400,300)."
+    },
+    {
+      "code": "vision-observation-2",
+      "message": "No interior walls, doors or windows drawn."
+    },
+    {
+      "code": "vision-observation-3",
+      "message": "No room labels present; space left unlabelled."
+    }
+  ],
+  "recognition": {
+    "status": "candidate",
+    "executed": true,
+    "provider": "cloudflare",
+    "model": "@cf/qwen/qwen3.8-27b",
+    "requestId": "chatcmpl-b77306f4-07d2-4bc6-928c-ee658ba874ef",
+    "sourceSHA256": "28b7007101b1dcbce68e409b536c38134a4b4968ed8d04909a69dd13022fac5f"
+  }
+}

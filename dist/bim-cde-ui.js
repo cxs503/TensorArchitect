@@ -1,3 +1,4 @@
+import {browserUUID} from './core/browser-ids.js';
 /** CDE controls keep the viewed revision as the compare-and-swap precondition. */
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const table=(head,rows)=>`<div class="table-scroll"><table><thead><tr>${head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')}</tbody></table></div>`;
@@ -122,7 +123,7 @@ export function installBimCdeUI({documentRoot:doc,state,download,toast,attempt,c
   on('cde-issues','click',e=>{const id=e.target.closest('[data-cde-issue]')?.dataset.cdeIssue;if(!id)return;captureDrafts($('cde-issue-edit'));editor=structuredClone(issueRows.find(i=>i.id===id));renderIssues();});
   on('cde-issues','submit',async e=>{
     if(e.target.id!=='cde-issue-edit'||!editor)return;const target=captureTarget(),base=modelBase(),value=formValues(e.target),date=new Date().toISOString(),source=editor,issue={...pureIssue(source),status:value.status,assignedTo:value.assignedTo,modifiedAt:date};
-    if(value.comment.trim())issue.comments=[...issue.comments,{id:'COMMENT-'+crypto.randomUUID(),author:currentUser,text:value.comment.trim(),createdAt:date}];
+    if(value.comment.trim())issue.comments=[...issue.comments,{id:'COMMENT-'+browserUUID(),author:currentUser,text:value.comment.trim(),createdAt:date}];
     return submitting(e.target,async()=>{const saved=await api(base+'/issues',{method:'POST',body:{issue,modelRevision:source.modelRevision,expectedIssueRevision:source.revision}});
     if(isCurrent(target)&&editor?.id===source.id&&editor?.revision===source.revision&&$('cde-issue-edit')===e.target){clean(e.target);editor=saved.issue;await loadWorkspace(target.workspaceId,target.name);}toast('议题修订和讨论已保存到原模型版本。');});
   });

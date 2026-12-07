@@ -20,11 +20,25 @@ import {createBimDelivery,readBCFArchive} from '../dist/core/bim-exchange.js';
 import {measureBimQuantities,priceBimMeasurement} from '../dist/core/bim-measurement.js';
 import {exportInformationIDS} from '../dist/core/bim-rules.js';
 import {beginRelease, failRelease, completeRelease, checkReleaseDependencies, releaseRuntimeHashes} from './release-receipt.mjs';
+import {preparePDFJSAssets} from './vendor-pdfjs.mjs';
+
+import {packageProjectTools} from './package-project-tools.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
+preparePDFJSAssets(root);
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const version = pkg.version;
 if (!/^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(version)) throw new Error('Invalid release version');
+// Refresh every shipped entry before the release and runtime hashes are bound.
+// Generated downloads are replaced below, so old static links cannot be retained.
+const entryDirectory = path.join(root, 'dist');
+const downloadVersion = /(\bdownloads\/TensorArchitect-v)\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+?)??(?=-(?:source|example|benchmark|delivery|agent|building|school|bim|blender)(?=[-./])|\/)/g;
+for (const entry of fs.readdirSync(entryDirectory, {withFileTypes: true})) {
+  if (!entry.isFile() || !/\.(?:html|js)$/.test(entry.name)) continue;
+  const filename = path.join(entryDirectory, entry.name), before = fs.readFileSync(filename, 'utf8');
+  const after = before.replace(downloadVersion, (_, prefix) => prefix + version);
+  if (after !== before) fs.writeFileSync(filename, after);
+}
 const releaseSession = beginRelease(root, version);
 let releaseCompleted = false;
 process.on('exit', () => {
@@ -155,8 +169,10 @@ function copyDocs() {
     if (name !== 'project-worker-validation.json' && fs.statSync(path.join(docs, name)).isFile())
       fs.copyFileSync(path.join(docs, name), path.join(root, 'dist/docs', name));
   }
-  const agentEvidence=path.join(docs,'validation/agent-scene');
-  if(fs.existsSync(agentEvidence))fs.cpSync(agentEvidence,path.join(root,'dist/docs/validation/agent-scene'),{recursive:true});
+  for(const name of ['agent-scene','construction','sketch-intake']){
+    const evidenceFolder=path.join(docs,'validation',name);
+    if(fs.existsSync(evidenceFolder))fs.cpSync(evidenceFolder,path.join(root,'dist/docs/validation',name),{recursive:true});
+  }
 }
 
 function sourceArchive() {
@@ -323,16 +339,25 @@ const designPresetValidation={
   counts:executedPresets.report.counts,summary:executedPresets.report.summary,engineeringApproved:false
 };
 
+// This gate runs the real DXF reader and verifies the honest unavailable-ODA path.
+// It does not install, simulate or claim a native DWG conversion.
+const cadCheck=spawnSync(process.env.PYTHON||'python',['tests/test_cad_delivery.py','-v'],{cwd:root,encoding:'utf8',maxBuffer:2*1024*1024});
+if(cadCheck.status!==0)throw new Error(cadCheck.stderr||cadCheck.stdout||cadCheck.error?.message||'CAD intake validation failed');
+const cadTestCount=Number((cadCheck.stderr+'\n'+cadCheck.stdout).match(/Ran (\d+) tests?/)?.[1]);
+if(!Number.isSafeInteger(cadTestCount)||cadTestCount<1)throw new Error('CAD intake validation did not report executed tests');
+const projectCadValidation={status:'passed',execution:'this-release',testCount:cadTestCount,source:'tests/test_cad_delivery.py',sourceSHA256:hash(fs.readFileSync(path.join(root,'tests/test_cad_delivery.py'))),nativeDWGConversion:'not-executed',engineeringApproved:false};
+
 const build = {
   schemaVersion: 2, application: 'TensorArchitect', version, generatedAt, releaseId: releaseSession.releaseId,
   sourceRevision, gitCommit, sourceDirty, sourceContentSHA256, runtime: process.version,
   engines: { building: BUILDING_PROJECT_VERSION, bim:version, facade: SCENE_ENGINE_VERSION, legacy: ENGINE_VERSION },
-  sourceHashes, atlas:atlasRecord.counts, designPresetValidation, delivery: deliveryMetadata, buildingDelivery: buildingDeliveryMetadata,bimDelivery:bimDeliveryMetadata,bimIntegratedDelivery:integratedDeliveryMetadata,
+  sourceHashes, atlas:atlasRecord.counts, designPresetValidation, projectCadValidation, delivery: deliveryMetadata, buildingDelivery: buildingDeliveryMetadata,bimDelivery:bimDeliveryMetadata,bimIntegratedDelivery:integratedDeliveryMetadata,
   scope: 'Project-level architectural coordination: sites, buildings, storeys, clear spaces, walls and hosted openings; retained facade physics study. Shipped inputs are validation examples, not surveyed projects.',
 };
 json('dist/build-info.json', { ...build, verificationStatus: 'pending-tests' });
 json('dist/validation.json', { schemaVersion: 2, version, status: 'pending-tests', generatedAt });
 copyDocs();
+packageProjectTools(root);
 // Create the source download before link validation, then rebuild with final evidence.
 sourceArchive();
 const check = spawnSync(process.execPath, ['scripts/check.mjs'], { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
@@ -412,6 +437,7 @@ const record = {
   buildingEngineeringDeliveryQA,
   atlasValidation:atlasRecord,
   designPresetValidation,
+  projectCadValidation,
   previousTypeBrowserQA:evidence('docs/browser-qa-v05.json'),
   previousV06BrowserQA:evidence('docs/browser-qa-v06.json'),
   previousBuildingBrowserQA:evidence('docs/browser-qa-v04.json'),
