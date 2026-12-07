@@ -1,0 +1,69 @@
+{
+  "format": "tensorarchitect-blender-bridge-validation",
+  "schemaVersion": 1,
+  "status": "passed",
+  "executedAt": "2026-12-06T14:25:20.727Z",
+  "blenderVersion": "4.3.2",
+  "sourceProjectId": "BIM-BLENDER-ACCEPTANCE",
+  "sourceProjectKey": "building-v1:46531:b4e3fd47538e5e7e",
+  "sourceSHA256": "d89dd8bacece78f4734f13277a699ca317682e2617049a1de43ffee6d6134677",
+  "objects": 106,
+  "guidsPreserved": 106,
+  "editedObject": "BIM-L01-column-1",
+  "expectedTranslation": [
+    0.5,
+    0.25,
+    0
+  ],
+  "actualTranslation": [
+    0.5000000000000004,
+    0.25000000000000044,
+    0
+  ],
+  "checks": [
+    "actual Blender mesh import and saved .blend",
+    "actual Cycles render",
+    "source GUID preservation",
+    "mesh fingerprint unchanged",
+    "one supported BIM transform returned atomically",
+    "edited topology rejected",
+    "stale revision rejected"
+  ],
+  "files": [
+    {
+      "name": "scene.json",
+      "sizeBytes": 402932,
+      "sha256": "d837b773f2fd41c9252e500913949fe2dbb4b65975a97b0a4eb8fea7e069c3ac"
+    },
+    {
+      "name": "return.json",
+      "sizeBytes": 56891,
+      "sha256": "1e038a399434199013cc2a2d5fb6a4d55117d30865ed8f0c1bd04f1025d630a7"
+    },
+    {
+      "name": "source-project.json",
+      "sizeBytes": 80424,
+      "sha256": "399b88f6b3deece975fd9185339330fe81ea08a47b2998cb5bc3d0031ecb4d7e"
+    },
+    {
+      "name": "edited-project.json",
+      "sizeBytes": 80450,
+      "sha256": "5e3581c4d179c73b25369f90a3aa09a9a215a52045014ccf2a2e14fa55195f4b"
+    },
+    {
+      "name": "BIM_Interop_Acceptance.blend",
+      "sizeBytes": 1295584,
+      "sha256": "57d411f78ad34053148a7815c8f7d6e6f2ca9ece7c498408788bce39aa3078c5"
+    },
+    {
+      "name": "BIM_Interop_Acceptance.png",
+      "sizeBytes": 469425,
+      "sha256": "4383803164b9cf9880c3408f06ebb6312f58db812bce40d70ec4c2ad27730ee5"
+    }
+  ],
+  "scriptSHA256": "cd5abddfff5ab9edf97d44473dc710daeba8bcb02d3f35aac2a585cd5dfb1666",
+  "limitations": [
+    "Verified unlocked authored rectangular prism transform only.",
+    "Professional CAD/BIM receiving application acceptance is not executed."
+  ]
+}

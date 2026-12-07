@@ -1,0 +1,514 @@
+{
+  "generator": "IfcOpenShell API; no TensorArchitect IFC writer",
+  "reference": "IfcOpenShell OpenCascade world-coordinate geometry",
+  "ifcopenshellVersion": "0.9.0.post1",
+  "fixtures": [
+    {
+      "name": "ifc4-millimetre-rotated",
+      "filename": "ifc4-millimetre-rotated.ifc",
+      "sourceSHA256": "5255146cb669a2d98ed377e58969bcfb64b9187b422dc060a4e7e2e5d2a7e354",
+      "schema": "IFC4",
+      "lengthUnit": "MILLIMETRE",
+      "offsetMetres": [
+        1234.5,
+        -345.2,
+        6
+      ],
+      "rotationDegrees": 31,
+      "products": [
+        {
+          "expressId": 126,
+          "guid": "0X$OpumFDKygaEdNckWtmP",
+          "ifcClass": "IFCBEAM",
+          "name": "Beam above",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              1232.8003743527968,
+              -342.62849809789384,
+              8.5
+            ],
+            "max": [
+              1237.2407222787804,
+              -339.79615753313294,
+              9.0
+            ]
+          },
+          "volume": 0.7500000002328355,
+          "surfaceArea": 8.299999999999635
+        },
+        {
+          "expressId": 170,
+          "guid": "2qA6A1csrMZhCQGCwGP3M1",
+          "ifcClass": "IFCBUILDINGELEMENTPROXY",
+          "name": "Metadata-only equipment",
+          "hasRepresentation": false
+        },
+        {
+          "expressId": 72,
+          "guid": "35DGiuWz9MngyufclhMvXm",
+          "ifcClass": "IFCCOLUMN",
+          "name": "Rectangular column",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              1239.3854847667576,
+              -342.10977155053985,
+              6.0
+            ],
+            "max": [
+              1239.9858707244935,
+              -341.47517267022477,
+              9.0
+            ]
+          },
+          "volume": 0.5999999998603585,
+          "surfaceArea": 5.7999999999998995
+        },
+        {
+          "expressId": 101,
+          "guid": "0gOdFITovU$hYqU_MMeZfc",
+          "ifcClass": "IFCSLAB",
+          "name": "Floor slab",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              1231.9248096254498,
+              -346.05716730070225,
+              5.75
+            ],
+            "max": [
+              1241.872376480527,
+              -336.79385889720913,
+              6.0
+            ]
+          },
+          "volume": 11.999999999999993,
+          "surfaceArea": 102.99999999999994
+        },
+        {
+          "expressId": 23,
+          "guid": "10LXl6pkzKAOH$qYRdo9a7",
+          "ifcClass": "IFCWALL",
+          "name": "Wall with opening",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              1234.3712404812725,
+              -345.2,
+              6.0
+            ],
+            "max": [
+              1238.7858365035106,
+              -342.4105178002742,
+              9.0
+            ]
+          },
+          "volume": 3.2500000000000853,
+          "surfaceArea": 30.999999999999606
+        },
+        {
+          "expressId": 151,
+          "guid": "34GUitvlbQnB4wNg3DQAy_",
+          "ifcClass": "IFCPIPESEGMENT",
+          "name": "Hollow inclined supply pipe",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              1234.100837745825,
+              -340.8125831344779,
+              6.730717967697244
+            ],
+            "max": [
+              1236.434768407249,
+              -339.3315611020938,
+              8.368875898060963
+            ]
+          },
+          "volume": 0.011429506354036004,
+          "surfaceArea": 2.8667441583252544
+        },
+        {
+          "expressId": 49,
+          "guid": "3B_BDDDwbO8AiNveIOFNdE",
+          "ifcClass": "IFCOPENINGELEMENT",
+          "name": "External door void",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              1235.1511520707381,
+              -344.7706786551601,
+              6.0
+            ],
+            "max": [
+              1236.2658384088952,
+              -343.827056929899,
+              8.0
+            ]
+          },
+          "volume": 1.0000000002328684,
+          "surfaceArea": 6.999999999999623
+        },
+        {
+          "expressId": 13,
+          "guid": "13rOCfP_PMcexKjgBqs5Fe",
+          "ifcClass": "IFCBUILDING",
+          "name": "Source building",
+          "hasRepresentation": false
+        },
+        {
+          "expressId": 14,
+          "guid": "2cllrtFBzStfrAr02n0qIo",
+          "ifcClass": "IFCBUILDINGSTOREY",
+          "name": "Source level 01",
+          "hasRepresentation": false
+        },
+        {
+          "expressId": 12,
+          "guid": "0Baz_$kkfSzAPRQbgkHTgS",
+          "ifcClass": "IFCSITE",
+          "name": "Independent site",
+          "hasRepresentation": false
+        }
+      ]
+    },
+    {
+      "name": "ifc4-metre-axis",
+      "filename": "ifc4-metre-axis.ifc",
+      "sourceSHA256": "88d61454e26e624e5ffd32339e866efa9148c93b31df4ce747fc49d9c35bc78c",
+      "schema": "IFC4",
+      "lengthUnit": "METRE",
+      "offsetMetres": [
+        0,
+        0,
+        0
+      ],
+      "rotationDegrees": 0,
+      "products": [
+        {
+          "expressId": 126,
+          "guid": "1_1IOgT1bHZv6aI_xgn0Mt",
+          "ifcClass": "IFCBEAM",
+          "name": "Beam above",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              0.0,
+              3.0,
+              2.5
+            ],
+            "max": [
+              5.0,
+              3.3,
+              3.0
+            ]
+          },
+          "volume": 0.75,
+          "surfaceArea": 8.299999999999999
+        },
+        {
+          "expressId": 170,
+          "guid": "2I9GrVJtbLDeiiy1Doc1Vs",
+          "ifcClass": "IFCBUILDINGELEMENTPROXY",
+          "name": "Metadata-only equipment",
+          "hasRepresentation": false
+        },
+        {
+          "expressId": 72,
+          "guid": "2WuLDj0HjHGPZZ5EZ$TZNg",
+          "ifcClass": "IFCCOLUMN",
+          "name": "Rectangular column",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              6.0,
+              0.0,
+              0.0
+            ],
+            "max": [
+              6.4,
+              0.5,
+              3.0
+            ]
+          },
+          "volume": 0.6000000000000011,
+          "surfaceArea": 5.800000000000001
+        },
+        {
+          "expressId": 101,
+          "guid": "28aEic0DXNAwHyt4IxzM5T",
+          "ifcClass": "IFCSLAB",
+          "name": "Floor slab",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              0.0,
+              -1.0,
+              -0.25
+            ],
+            "max": [
+              8.0,
+              5.0,
+              0.0
+            ]
+          },
+          "volume": 12.0,
+          "surfaceArea": 103.0
+        },
+        {
+          "expressId": 23,
+          "guid": "3ITXJcdDfTcweMjf4MYrmK",
+          "ifcClass": "IFCWALL",
+          "name": "Wall with opening",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "max": [
+              5.0,
+              0.25,
+              3.0
+            ]
+          },
+          "volume": 3.25,
+          "surfaceArea": 31.0
+        },
+        {
+          "expressId": 151,
+          "guid": "1pN0kfyDrK_8RMzTKuU56U",
+          "ifcClass": "IFCPIPESEGMENT",
+          "name": "Hollow inclined supply pipe",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              1.9602344817138255,
+              3.9201173268919103,
+              0.730717967697245
+            ],
+            "max": [
+              4.638076211353316,
+              4.07988267310809,
+              2.368875898060964
+            ]
+          },
+          "volume": 0.011429507260649452,
+          "surfaceArea": 2.8667441583250435
+        },
+        {
+          "expressId": 49,
+          "guid": "3s9oGGEnbHahC0pK0w4dVS",
+          "ifcClass": "IFCOPENINGELEMENT",
+          "name": "External door void",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              1.0,
+              -0.1,
+              0.0
+            ],
+            "max": [
+              2.0,
+              0.4,
+              2.0
+            ]
+          },
+          "volume": 1.0,
+          "surfaceArea": 7.0
+        },
+        {
+          "expressId": 13,
+          "guid": "32gtL0OZjNygf8kiIA7JT1",
+          "ifcClass": "IFCBUILDING",
+          "name": "Source building",
+          "hasRepresentation": false
+        },
+        {
+          "expressId": 14,
+          "guid": "3$IMeGyNzPteYkxRrN1P8a",
+          "ifcClass": "IFCBUILDINGSTOREY",
+          "name": "Source level 01",
+          "hasRepresentation": false
+        },
+        {
+          "expressId": 12,
+          "guid": "02yrnKW1bKVhFMgOliw_K_",
+          "ifcClass": "IFCSITE",
+          "name": "Independent site",
+          "hasRepresentation": false
+        }
+      ]
+    },
+    {
+      "name": "ifc4x3-metre-offset",
+      "filename": "ifc4x3-metre-offset.ifc",
+      "sourceSHA256": "866bdcf6a49888e8c464c7f63e2cb6303fde278e6ce4871932da9c17593289f5",
+      "schema": "IFC4X3",
+      "lengthUnit": "METRE",
+      "offsetMetres": [
+        -23,
+        48,
+        9
+      ],
+      "rotationDegrees": -17,
+      "products": [
+        {
+          "expressId": 126,
+          "guid": "0fXhlBOBLNJfPV_2ROZLPH",
+          "ifcClass": "IFCBEAM",
+          "name": "Beam above",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              -22.12288488583179,
+              49.40705574427541,
+              11.5
+            ],
+            "max": [
+              -17.253649594599793,
+              51.15580569467801,
+              12.0
+            ]
+          },
+          "volume": 0.7499999999990923,
+          "surfaceArea": 8.300000000000017
+        },
+        {
+          "expressId": 170,
+          "guid": "1KRSETsHfPAfcvjAAfeJpw",
+          "ifcClass": "IFCBUILDINGELEMENTPROXY",
+          "name": "Metadata-only equipment",
+          "hasRepresentation": false
+        },
+        {
+          "expressId": 72,
+          "guid": "1IrZboIozR9vkB2gvRx$Hp",
+          "ifcClass": "IFCCOLUMN",
+          "name": "Rectangular column",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              -17.26217146422179,
+              46.12882108977449,
+              9.0
+            ],
+            "max": [
+              -16.733463709475206,
+              46.7239221496451,
+              12.0
+            ]
+          },
+          "volume": 0.600000000000062,
+          "surfaceArea": 5.7999999999999865
+        },
+        {
+          "expressId": 101,
+          "guid": "3k8SYjqdLUIwiKKGgXESx1",
+          "ifcClass": "IFCSLAB",
+          "name": "Floor slab",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              -23.292371704722736,
+              44.70472160625508,
+              8.75
+            ],
+            "max": [
+              -13.887703428682032,
+              52.78152377981518,
+              9.0
+            ]
+          },
+          "volume": 12.000000000000458,
+          "surfaceArea": 102.99999999999994
+        },
+        {
+          "expressId": 23,
+          "guid": "3qQzOVt69QQhcHfdxA4fnR",
+          "ifcClass": "IFCWALL",
+          "name": "Wall with opening",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              -23.0,
+              46.538141476386315,
+              9.0
+            ],
+            "max": [
+              -18.14538329400414,
+              48.23907618899076,
+              12.0
+            ]
+          },
+          "volume": 3.2500000000021267,
+          "surfaceArea": 30.999999999999996
+        },
+        {
+          "expressId": 151,
+          "guid": "1x2AbzF79Hae3jWlhJY4DD",
+          "ifcClass": "IFCPIPESEGMENT",
+          "name": "Hollow inclined supply pipe",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              -19.96273900170093,
+              50.40384631588161,
+              9.730717967697245
+            ],
+            "max": [
+              -17.388743863158407,
+              51.317864185277045,
+              11.368875898060965
+            ]
+          },
+          "volume": 0.01142950726231608,
+          "surfaceArea": 2.8667441583250346
+        },
+        {
+          "expressId": 49,
+          "guid": "0vOhD_tdnJKRyM9wKiF98m",
+          "ifcClass": "IFCOPENINGELEMENT",
+          "name": "External door void",
+          "hasRepresentation": true,
+          "bounds": {
+            "min": [
+              -22.07293241450924,
+              47.31962611495822,
+              9.0
+            ],
+            "max": [
+              -20.970441806184837,
+              48.090150197662474,
+              11.0
+            ]
+          },
+          "volume": 0.9999999999981833,
+          "surfaceArea": 7.000000000000001
+        },
+        {
+          "expressId": 14,
+          "guid": "23X3esyF5UqgxpTRmifTMo",
+          "ifcClass": "IFCBUILDINGSTOREY",
+          "name": "Source level 01",
+          "hasRepresentation": false
+        },
+        {
+          "expressId": 13,
+          "guid": "371JGMysnHfeU7hKg4zw3X",
+          "ifcClass": "IFCBUILDING",
+          "name": "Source building",
+          "hasRepresentation": false
+        },
+        {
+          "expressId": 12,
+          "guid": "0kIwPnc$1UQfhq2nmqtSbn",
+          "ifcClass": "IFCSITE",
+          "name": "Independent site",
+          "hasRepresentation": false
+        }
+      ]
+    }
+  ]
+}

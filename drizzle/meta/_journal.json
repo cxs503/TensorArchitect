@@ -8,6 +8,20 @@
       "when": 1796553313937,
       "tag": "0000_building_projects",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1796553313938,
+      "tag": "0001_bim_cde",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796553313939,
+      "tag": "0002_bim_d1_blobs",
+      "breakpoints": true
     }
   ]
 }

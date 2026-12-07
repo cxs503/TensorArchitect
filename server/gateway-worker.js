@@ -1,3 +1,4 @@
+import {handleBimAgentRequest} from './bim-agent-service.js';
 import { handleDesignRequest, jsonResponse } from './design-service.js';
 import { handleBuildingRequest } from './building-service.js';
 
@@ -17,6 +18,7 @@ export async function authorizedGatewayRequest(request, env) {
 export default {
   async fetch(request, env, ctx) {
     if (!await authorizedGatewayRequest(request, env)) return jsonResponse({ error: { code: 'unauthorized', message: '此设计服务仅接受已授权的站点请求。' } }, 401, { 'WWW-Authenticate': 'Bearer', Vary: 'Authorization' });
+    if(new URL(request.url).pathname.startsWith('/api/bim/'))return handleBimAgentRequest(request,env,ctx);
     return new URL(request.url).pathname.startsWith('/api/building/') ? handleBuildingRequest(request, env, ctx) : handleDesignRequest(request, env, ctx);
   }
 };

@@ -1,0 +1,10 @@
+# Python 3.12 geometry / exchange verification environment.
+# Keep solver auditing in its separate environment; PyNite has a different
+# declared NumPy minimum. These versions were used for the geometry evidence.
+numpy==2.3.5
+ifcopenshell==0.9.0.post1
+shapely==2.2.0
+ezdxf==1.4.5
+lxml==6.1.1
+pytest==9.2.0
+pypdf==6.21.4

@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import {build as bundle} from 'esbuild';
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.md': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.tap': 'text/plain; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.zip': 'application/zip', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.dxf': 'application/dxf', '.obj': 'text/plain; charset=utf-8' };
+const types = { '.wasm':'application/wasm', '.pdf':'application/pdf', '.py':'text/plain; charset=utf-8', '.ifc':'application/x-step', '.bcfzip':'application/zip', '.ids':'application/xml', '.xml':'application/xml', '.license':'text/plain; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.md': 'text/plain; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.tap': 'text/plain; charset=utf-8', '.csv': 'text/csv; charset=utf-8', '.zip': 'application/zip', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.dxf': 'application/dxf', '.obj': 'text/plain; charset=utf-8' };
 if (!fs.lstatSync(dist).isDirectory()) throw new Error('Static asset root must be a real directory, not a symbolic link');
 const excludedDirectories = new Set(['artifacts', 'node_modules']);
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(item => {

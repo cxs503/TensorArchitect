@@ -80,7 +80,7 @@ try {
   const token = signed + '.' + Buffer.from(await crypto.subtle.sign({name: 'RSASSA-PKCS1-v1_5'}, pair.privateKey, new TextEncoder().encode(signed))).toString('base64url');
   const headers = {'cf-access-jwt-assertion': token, authorization: 'Bearer fixture-browser-value', cookie: 'fixture=value'};
   let checks = 0;
-  for (const route of ['/', '/building.html', '/api/projects/status', '/api/design/status', '/api/building/status']) {
+  for (const route of ['/', '/building.html', '/bim.html', '/api/projects/status', '/api/design/status', '/api/building/status', '/api/bim/status', '/api/cde/status']) {
     const response = await worker.fetch(new Request(origin + route, {headers: {'oai-authenticated-user-id': 'forged'}}), env);
     assert.equal(response.status, 401, route);
     assert.equal(response.headers.get('cache-control'), 'private, no-store');
@@ -88,7 +88,7 @@ try {
   }
   assert.equal(assetFetches, 0);
   assert.equal(d1Queries, 0);
-  for (const route of ['/', '/building.html', '/world.html', '/app.js', '/core/building-project.js']) {
+  for (const route of ['/', '/building.html', '/bim.html', '/world.html', '/app.js', '/core/building-project.js', '/vendor/web-ifc/web-ifc.wasm']) {
     const response = await worker.fetch(new Request(origin + route + '?fixture=ignored', {headers}), env);
     assert.equal(response.status, 200, route);
     assert.equal(response.headers.get('cache-control'), 'private, no-store');
@@ -99,7 +99,7 @@ try {
     assert.equal(response.headers.get('content-type'), record.mime);
     checks++;
   }
-  for (const route of ['/api/projects/status', '/api/design/status', '/api/building/status']) {
+  for (const route of ['/api/projects/status', '/api/design/status', '/api/building/status', '/api/bim/status']) {
     const response = await worker.fetch(new Request(origin + route, {headers}), env);
     assert.equal(response.status, 200, route);
     assert.equal((await response.json()).configured, true, route);
@@ -112,6 +112,9 @@ try {
   assert.equal(jwksFetches, 1);
   assert.equal(d1Queries, 1);
   assert.equal(modelCalls, 0);
+  assert.equal(typeof worker.queue,'function');
+  await worker.queue({messages:[]},env);
+  checks++;
   console.log(JSON.stringify({
     status: 'passed', checks, workerSHA256: manifest.worker.sha256,
     assetFetches, jwksFetches, d1Queries, modelCalls,

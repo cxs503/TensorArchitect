@@ -6,6 +6,7 @@ const API_PATHS = new Map([
   ['/api/design/critique', 'POST'],
   ['/api/building/status', 'GET'],
   ['/api/building/generate', 'POST'],
+  ['/api/bim/status','GET'], ['/api/bim/agent','POST'], ['/api/bim/preview','POST'],
 ]);
 const BODY_LIMIT = 256 * 1024;
 const RESPONSE_LIMIT = 512 * 1024;
@@ -87,8 +88,9 @@ export function createWorldAssetLookup(records, {fetchImpl=(...args)=>fetch(...a
 /** assetLookup returns a Response or null. Hosting controls the Site's audience. */
 export function createSiteWorker(assetLookup, { fetchImpl = (...args) => fetch(...args), timeoutMs = 150000 } = {}) {
   return {
-    async fetch(request, env = {}) {
+    async fetch(request, env = {}, ctx = {}) {
       const url = new URL(request.url);
+      if (url.pathname === '/api/cde' || url.pathname.startsWith('/api/cde/')) { const {handleCdeRequest}=await import('./cde-service.js'); return handleCdeRequest(request,env); }
       if (url.pathname === '/api/projects' || url.pathname.startsWith('/api/projects/')) return handleProjectRequest(request, env);
       if (!url.pathname.startsWith('/api/')) {
         if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
@@ -114,7 +116,7 @@ export function createSiteWorker(assetLookup, { fetchImpl = (...args) => fetch(.
       }
       if (method === 'POST' && !/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) return json({ error: { code: 'JSON_REQUIRED', message: '设计请求必须使用 JSON。' } }, 415);
       let body;
-      try { body = method === 'POST' ? await boundedBytes(request.body, BODY_LIMIT) : undefined; }
+      try { body = method === 'POST' ? await boundedBytes(request.body, url.pathname.startsWith('/api/bim/')?4*1024*1024:BODY_LIMIT) : undefined; }
       catch { return json({ error: { code: 'INPUT_TOO_LARGE', message: '任务书或模型超过本次设计的大小限制。' } }, 413); }
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -141,7 +143,7 @@ export function createSiteWorker(assetLookup, { fetchImpl = (...args) => fetch(.
             : await fetchImpl(config.origin + url.pathname, options);
           if (upstream.status >= 300 && upstream.status < 400) throw new Error('upstream-redirect');
           if (!/^application\/json(?:\s*;|$)/i.test(upstream.headers.get('content-type') || '')) throw new Error('upstream-format');
-          const response = await boundedBytes(upstream.body, url.pathname === '/api/building/generate' ? BUILDING_RESPONSE_LIMIT : RESPONSE_LIMIT, controller.signal);
+          const response = await boundedBytes(upstream.body, url.pathname.startsWith('/api/bim/') ? 8*1024*1024 : url.pathname === '/api/building/generate' ? BUILDING_RESPONSE_LIMIT : RESPONSE_LIMIT, controller.signal);
           return new Response(response, { status: upstream.status, headers: {
             'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
           } });

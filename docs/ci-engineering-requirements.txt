@@ -1,0 +1,10 @@
+# Python 3.12: independently rerun in a clean venv with this declared-compatible
+# NumPy / SciPy pair. PyNiteFEA 3.2.2 requires NumPy >= 2.4.0.
+numpy==2.4.6
+scipy==1.17.0
+PyNiteFEA==3.2.2
+wntr==1.5.0
+xmlschema==4.3.2
+# WNTR imports six but does not declare it; recent python-dateutil no longer
+# supplies it transitively. A clean environment needs this explicit pin.
+six==1.17.0

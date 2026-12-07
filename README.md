@@ -1,14 +1,14 @@
-# TensorArchitect 0.8.0
+# TensorArchitect 0.10.0
 
 **面向建筑师与设计 agent 的建筑设计平台。** 建筑谱系、类型任务书、世界案例与原创构成研究连接同一个项目工作台。 从任务书、场地、建筑和楼层出发，将空间需求、可编辑房间、真实墙体与门窗洞口组织到同一个项目中，再生成方案、执行几何检查并交付同源图纸和交换模型。
 
 [![Verify TensorArchitect](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml/badge.svg)](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml)
 
-源码与开发入口：[cxs503/TensorArchitect](https://github.com/cxs503/TensorArchitect)。在线入口：[TensorArchitect 工作台](https://tensorarchitect.chuxuesen.chatgpt.site/)（需具有访问权限的 ChatGPT 账号；实际部署版本以页面及 `build-info.json` 为准）。
+源码与开发入口：[cxs503/TensorArchitect](https://github.com/cxs503/TensorArchitect)。Cloudflare 主入口：[TensorArchitect BIM 工作台](https://tensorarchitect.cxs503.workers.dev/bim.html)（现有私有登录，需获准身份通过 Cloudflare Access）。既有 [Sites 工作台](https://tensorarchitect.chuxuesen.chatgpt.site/)继续保留，需具有访问权限的 ChatGPT 账号。实际线上版本以页面和 `build-info.json` 为准；本次上线、登录及云端执行证据单独记录，不由源码版本推断。
 
-[建筑设计全栈任务与工程验收](docs/BUILDING_DESIGN_STACK.md) 定义 12 个任务域、48 个任务及各自的输入、输出和验收条件。v0.8 在既有类型化设计、真实楼梯和 24 座世界建筑研究模型之上，补充多项目保存与恢复、受限隔墙联动编辑，以及毫米 DXF 和定比例 A3 SVG 图册。任务目录分别标明已实现、部分实现和待开发能力；结构、机电、完整规范审查、专业签审及真实工程接收仍是后续工作。
+[建筑设计全栈任务与工程验收](docs/BUILDING_DESIGN_STACK.md) 定义 12 个任务域、48 个完整工程目标及各自的输入、输出和验收条件。**v0.10 已新增自由平面建模、独立验证的二维框架与稳态管网计算、真实跨层路线、IDS 子集、4D/清单/资产、外部 IFC/Blender、受限 AI 事务和团队 CDE。** 详细的已实现范围、独立证据与专业边界以 [BIM v1 功能与验收](docs/BIM_V1_ACCEPTANCE.md) 为准；既有运行时任务目录保留完整工程目标，未在本轮逐项改写。完整地域规范、商业 BIM 软件接收、专业签审和真实项目工程验收仍未完成。
 
-随软件发布的两层办公建筑和原立面案例均为**合成验证样例**。它们用于检查软件行为、几何和文件交换，不对应真实测绘、实测气象或客户工程验收。
+随软件发布的三层 BIM 综合示例、两层办公建筑和原立面案例均为**合成验证样例**。它们用于检查软件行为、几何、计算和文件交换，不对应真实测绘、实测气象或客户工程验收。
 
 ## 建筑谱系与类型化平台
 
@@ -21,13 +21,37 @@
 - **继续建筑设计**：先审阅待导入项目，保存当前内容后创建独立建筑文档；原项目和原始备份保留在项目库。正交庭院与组团可选择保留各体块的平面、空洞、间隙和高度，作为独立楼栋继续设计；其余构成保留明确的矩形简化入口。独立楼栋间的连接与专业分隔仍需设计。
 - **类型感知 agent 与交付**：类型输入与待核验任务进入模型上下文；候选不能修改该任务书。带类型的协调包包含 `type-brief.txt` 和 `type-requirements.json`。
 
-入口为 `index.html` / `atlas.html`，建筑工作台位于 `building.html`，立面专项仍位于 `facade.html`。建筑工作台使用本机 IndexedDB 多项目库，并提供基于 Sites 身份与 D1 的个人云端快照接口；构成研究和立面专项仍使用各自的文件与存储流程。个人云端保存不等于多人实时协同，生产站点的登录后读写仍需单独验收。
+入口为 `index.html` / `atlas.html`，建筑规划工作台位于 `building.html`，BIM 建模、专业与协同入口为 `bim.html`，立面专项仍位于 `facade.html`。建筑与 BIM 工作台使用同一个本机 IndexedDB 多项目库，保留个人云端快照，并新增有角色权限、不可变版本、条件更新和后台任务的 [团队 CDE](docs/BIM_CDE.md)。构成研究和立面专项仍使用各自的文件与存储流程。CDE 的版本协同不表示多人同时编辑同一个模型；生产身份和实际读写仍按部署证据单独验收。
 
 详细设计：[平台全栈开发矩阵](docs/ARCHITECTURE_PLATFORM.md) · [建筑谱系与边界](docs/BUILDING_TYPOLOGY.md) · [世界案例与来源](docs/ARCHITECTURE_CASES.md)。
 
-**能力边界：** “类型覆盖”表示输入、任务与可编辑概念草案已经覆盖，并不表示医院洁污流线、机场运行、工厂工艺、结构机电、完整消防或施工图签审均已完成。构成练习继续使用原创教学参数；新增的 Blender 研究复原则逐项列出公开参数、估计几何及未建部分，不代表完整测绘或竣工 BIM。
+**能力边界：** “类型覆盖”表示输入、任务与可编辑概念草案已经覆盖，并不表示医院洁污流线、机场运行、工厂工艺、完整结构机电设计、完整消防或施工图签审均已完成。构成练习继续使用原创教学参数；Blender 研究复原则逐项列出公开参数、估计几何及未建部分，不代表完整测绘或竣工 BIM。
 
-## 0.8：项目可靠性、联动编辑与 CAD 图册
+## 0.10：建筑创作、专业计算与实施协同
+
+- **建筑创作与构造层**：斜向宿主墙、门窗、关联多边形空间、楼板/屋面、轴网及楼层编辑；构造材料层驱动厚度与数量；真实梯段、踏步、平台和宿主板洞共享同一几何。见 [建筑创作](docs/BIM_AUTHORING_V1.md)。
+- **结构与管网计算**：实际二维线弹性框架求解，以及恒密度稳态管网的联立流量/压力计算；显式支座、荷载、材料/截面和压力边界，报告位移、反力、内力、质量/能量残差。独立对标包含 36 个闭式梁、20 个 PyNite 框架和 16 个 EPANET 网络；来源几何变化会使结果过期。见 [工程模块](docs/BIM_ENGINEERING.md)。
+- **项目要求与跨层路线**：支持的 IDS 1.0 信息规则导入/导出；真实门、逐级楼梯和楼面平台的路径、净宽与净高检查。用户明确填写阈值、来源、区域和日期；综合示例保留 3 个距离超限项，未获得疏散批准。
+- **4D、费用与运维**：FS 依赖及等待、CPM 和并行关键路径；实际 3D 构件按计划/录入进度着色；分币种清单、未知金额、资产与维修记录。受支持实体可按用户确认的规则进行交叠扣减，详见 [计量规则](docs/BIM_MEASUREMENT.md)。
+- **外部 IFC 与 Blender**：多来源 IFC 的实际网格、单位、放置、GUID 和属性；实际 Blender 场景生成、渲染和受支持变换回传。外部网格保留参考模型语义，转换只覆盖已支持的对象。见 [互操作范围](docs/BIM_INTEROP_V1.md)。
+- **受限 AI 设计事务**：模型提出有类型的操作，实际建模/工程内核生成预览与证据，采用时重放并检查基础版本。锁定、任务书、信息/空间规则和既有分析控制受保护；不能通过删除构件、拆除、清空分析或改荷载让检查通过。
+- **团队与大模型交互**：CDE 工作空间、成员角色、不可变版本、修订冲突、问题讨论、审计和后台计算任务；私有 D1 小模型存储与可选 R2。WebGL 支持实际深度、拾取与缓存，并保留 CPU 回退，性能结论仅适用于记录的测量环境。见 [CDE](docs/BIM_CDE.md)、[D1 存储](docs/BIM_CDE_D1_STORAGE.md)、[GPU 验证](docs/BIM_GPU_RENDERER.md)。
+- **综合交付与验收**：三层庭院示例包含 106 个模型对象、2 处真实跨层楼梯连接，统一导出 IFC、图纸、数量、IDS 和工程结果。见 [综合示例](docs/BIM_INTEGRATED_ACCEPTANCE.md)、[功能验收登记](docs/BIM_V1_ACCEPTANCE.md)、[发布与 CI](docs/BIM_RELEASE_AND_CI.md)。
+
+可编辑综合项目为 `downloads/TensorArchitect-v0.10.0-bim-integrated-project.tensorarchitect-building.json`，交付包为 `downloads/TensorArchitect-v0.10.0-bim-integrated-delivery.zip`。专业计算和可用文件交换均有明确范围；整栋建筑结构设计、完整机电设计、商业接收软件往返和工程签审继续作为独立目标，所有相关报告保留 `engineeringApproved:false`。
+
+## 保留的 0.9：BIM 建模、信息、算量与协调
+
+- **统一可编辑模型**：旧 schemaVersion 1 项目显式升级到 v2，原有快照保持兼容；柱、梁、基础、管线、风管、桥架、设备、栏杆、家具、自定义楼板/屋面加入同一项目，支持旋转、倾斜扫掠和凹轮廓/孔洞。
+- **类型、材料与属性**：类型继承与实例覆盖、有类型的属性集、分类、机电系统、锁定及原子引用校验；改变材料或类型也不能绕过构件锁定。
+- **工程量与估价**：显式孔洞/空腔扣减、解析圆形截面、构件独立数量、材料质量/体积单价/材料碳因子；未知系数保留未知。示例材料数值均为演示假设，非报价或实测。
+- **模型协调**：凸分解 SAT 硬碰，清楚标识的净距候选、检查预算和截断状态；碰撞关联问题、责任人、优先级、评论、正交视点、版本差异和状态闭环。
+- **完整文件交换**：真实 IFC4 构件、类型、材料、分类、Psets 和 QTO；原生 IFC 受控验证回读；BCF 2.1 问题包导入导出；完整模型 OBJ、CSV、SVG、毫米 DXF 与含 SHA-256 清单的交付 ZIP。
+- **独立验收**：IfcOpenShell schema/OCC、官方 BCF2.1 XSD、ezdxf 与自动化浏览器流程；当前执行结果和历史记录分别记录，不推断工程签审或通用第三方 IFC 接收。
+
+v0.9 基础使用说明见 [BIM 工作台](docs/BIM_WORKBENCH.md)，模型/API 约定见 [BIM 数据契约](docs/BIM_DATA_CONTRACT.md)；其中旧版待开发清单由本版 [功能验收登记](docs/BIM_V1_ACCEPTANCE.md) 补充。保留的基础示例下载为 `downloads/TensorArchitect-v0.10.0-bim-example.tensorarchitect-building.json` 和 `downloads/TensorArchitect-v0.10.0-bim-delivery.zip`。
+
+## 保留的 0.8：项目可靠性、联动编辑与 CAD 图册
 
 - **项目库与恢复**：独立文档 ID、不可变自动修订、原始备份、旧单槽幂等迁移；保存事务检查预期修订，跨标签冲突保留输入并提供另存副本。未应用名称、对象属性、任务书、控制值及设计输入可以保存为恢复草稿；损坏记录保留原文和可读历史。项目 JSON 与本机快照使用一致的 32 MiB UTF-8 限制。
 - **个人云端快照**：服务按 Sites 注入的用户 ID 隔离 D1 文档和历史；使用独立云修订及条件更新，冲突返回 409，未配置或数据库异常返回 503。每个云快照限制 1,900,000 字节，超限仍可继续本机保存与文件恢复。云端为主动提交；本地 SQLite 与模拟身份测试不代表生产账户已完成读写验收。
@@ -75,7 +99,7 @@
 
 项目中的建筑、楼层、空间、墙和门窗具有稳定 ID。长度单位为米，楼层标高是相对项目零点的完成地面标高。楼板顶面为该标高加层高，底面再扣除板厚；墙高受楼板底面限制。视图、图纸、表格和交换文件读取同一组对象与墙洞关系。
 
-空间面积采用净矩形面积；建筑外轮廓面积及其楼层合计属于几何统计。覆盖率与容积率仅是根据这些几何量计算的代理值，适用工程的建筑面积、计容和规划规则需要另行确定。
+建筑规划器的空间面积采用净矩形面积；BIM 创作空间支持扣除孔洞的净多边形面积。建筑外轮廓面积及其楼层合计属于几何统计。覆盖率与容积率仅是根据这些几何量计算的代理值，适用工程的建筑面积、计容和规划规则需要另行确定。
 
 ### Agent 如何参与设计
 
@@ -84,13 +108,19 @@
 - **参数化生成**：在横向双侧布房、纵向双侧布房和侧走道策略中，依据原始目标面积生成三个可编辑候选；无法容纳时保留具体失败原因。
 - **真实模型生成**：服务端模型根据任务书提出布局策略、需求顺序、走道宽度、房间形状偏好、外观颜色和设计理由；确定性执行器建立实际对象并重新检查。
 
-模型当前在上述参数范围内组织空间，任意曲面、自由平面、电梯及完整专业构造还不在执行器范围内；楼梯支持受限的直跑/折返梯段、平台与实际楼板开孔。外观颜色表示美学意向，不自动成为材料的热工、防火或光学参数。几何、面积和阈值结果由程序计算；方案中的设计理由由模型提供。
+`building.html` 的空间规划模型在上述参数范围内组织正交空间；`bim.html` 另有可执行自由平面对象操作的受限 BIM agent。任意曲面、电梯和完整专业构造仍未覆盖；楼梯支持受限的直跑/折返梯段、平台与实际楼板开孔。外观颜色表示美学意向，不自动成为材料的热工、防火或光学参数。几何、面积和阈值结果由程序计算；方案中的设计理由由模型提供。
 
 采用方案时重新检查起点、锁定对象、几何和逐房目标拟合。每间需求房间必须满足原始数量、用途、最低面积和目标 ±1% 的软件拟合策略；该容差不作为法规标准。用户高度、覆盖率等尚未满足的候选只能「采用为待协调草案」，原失败继续保留，不能成为工程批准。项目变化后旧候选失效；锁定条件与整栋布局生成冲突时保留明确的拒绝原因。未配置模型服务或调用失败时显示实际状态，参数化结果具有独立的来源标识。
 
 模型接入使用服务端配置和同源代理，保留原有 Cloudflare Workers AI 与 OpenAI Responses 适配。实际启用的供应商、模型和执行证据以服务状态及对应记录为准。项目保存调用来源、执行参数和调用标识；历史记录的存在不表示每轮完整输入与全部候选都可重放。
 
 ## 使用流程
+
+### BIM 综合工作区
+
+在 `bim.html` 选择「新建综合工程验收项目」创建三层庭院示例，或打开自己的项目，进入创作、结构/管网、信息与空间、施工费用、外部模型或团队工作区。先核对来源、单位、分析支承/荷载及项目阈值，再运行当前版本的实际计算；修改关联几何后重新提取或重建对应输入。查看逐项未通过和未知结果，最后保存项目版本并导出交付。团队保存、后台任务和 AI 服务均以接口实际返回状态为准。
+
+### 建筑规划工作台
 
 1. 打开建筑项目工作台，载入验证样例或项目 JSON，先核对场地、建筑尺寸、楼层标高、北向及来源。
 2. 在「任务书」中填写用途、设计意图与空间需求，设置用户项目控制值。任务书的数量和最低面积会进入后续检查。
@@ -116,30 +146,33 @@
 
 ## 当前工程边界
 
-当前建筑项目工作台继续采用矩形场地、多栋矩形建筑、轴对齐墙与矩形净空间。正交庭院与组团研究可以保留体块和空隙，但每个体块作为独立建筑，尚未建立相邻翼楼的内部连接、合并墙体或整体疏散关系。非直角旋转、曲面、架空和退台仍需保留研究模型，或由用户显式选择矩形包络简化。
+`building.html` 的概念布局仍采用矩形场地、多栋矩形建筑和正交净空间。`bim.html` 的创作层已支持斜向墙、多边形空间/板和关联开口，不能再将平台全部模型范围描述为矩形。正交庭院与组团研究的保形转换仍把体块保存为独立建筑；跨楼栋连接、完整场地地形、任意曲面和通用实体编辑尚需设计与验证。
 
-楼梯从逐层对齐的净空间及真实门位推导，支持受限直跑和折返形式，生成梯段、踏步、平台和中间楼板洞口。尺寸与净空使用明确的内置几何设计假设；不构成地区规范判定。栏杆扶手、专业结构设计、构造、电梯实体及电梯井仍未完成。门窗具有真实宿主开孔关系，填充构件仍为简化实体；墙交接处可能存在独立墙体实体重叠，当前数量不能作为材料工程量结算依据。
+楼梯从逐层对齐的净空间及真实门位推导，支持受限直跑和折返形式。v0.10 进一步核实逐级路径、平台、真实板洞、上层楼板支持和所支持范围的净高。完整扶手/防护构造、楼梯结构设计、电梯及井道仍未完成。门窗为具有实际宿主开孔的简化实体。构件原始数量与按用户规则扣减后的计量分别保存，后者需确认适用口径，不自动成为工程结算依据。
 
-IFC4 导出包含 Project/Site/Building/BuildingStorey/Space 层级、墙与楼板、门窗、楼梯及梯段/平台、Opening 以及宿主开孔和填充关系。独立读取检查可以验证单位、对象数量、楼层标高、世界坐标、面积、墙洞、梯段踏步和楼板开孔几何。任意 BIM 导入、模型无损往返及特定 Revit/Rhino/CAD 接收流程需要另外实现与验收。
+IFC4 导出包含真实空间层级、构件、材料/类型/属性/数量以及宿主开孔和填充关系。外部 IFC 已能解析为带来源数据的联合参考模型，原生受控子集支持验证回读。独立引擎验收覆盖记录的单位、放置、语义和几何；任意编辑后的无损往返及 Revit/Archicad/Rhino 等特定接收流程仍需实际验收。
 
-当前已输出矩形场地总图、平立剖、毫米 DXF、A3 SVG 图册与房间/门窗表。图号、源项目版本、实例编号和实际打印比例随索引保留；尺寸使用可编辑线和文字，尚不是关联 DIMENSION 对象。完整轴网/分段尺寸、材料规格、构造节点、专业说明和施工图签审仍未完成。图册中的立面按外包矩形边界投影，剖面按实际切面求交，不等于任意复杂形体的隐藏线及剖后投影。
+当前图纸读取建筑与 BIM 创作几何，含轴网/尺寸、门窗与材料分层表、平立剖、毫米 DXF、SVG 和打印图册。图号、源版本、实例编号和实际打印比例保留；尺寸仍以可编辑线和文字表达。完整遮挡线消隐、CAD 原生关联尺寸、专业节点/说明及施工图审签未完成。
 
-结构分析、机电系统、完整疏散与无障碍路径、地方规范规则包、年度采光热工、多专业协同与审签尚未完成。任务目录与检查保留待核验状态。所有建筑交付包均标记为 `coordination-draft`，`engineeringApproved: false`；通过软件测试或用户几何阈值检查不会改变这一工程批准状态。
+二维线弹性框架、稳态管网、指定起点的跨层路线、IDS 子集及团队版本协同已实现并有独立证据。完整荷载组合/抗震/配筋、热力电气与瞬态、全域最不利疏散和无障碍、地方规范包、年度采光热工、专业审签及真实项目接收仍未完成。TensorFEM 外部任务仅导出可追踪请求，未执行时保持 `not-submitted`。交付仍为 `coordination-draft`，`engineeringApproved:false`。
 
 完整任务依赖及后续批次见 [建筑设计全栈任务与工程验收](docs/BUILDING_DESIGN_STACK.md) 和 [产品路线](docs/ROADMAP.md)。
 
 ## 本地运行
 
-使用 **Node.js 24** 与 Python 3。构建和测试依赖已固定在 `package-lock.json`；先安装锁定依赖：
+使用 **Node.js 24** 与 **Python 3.12**。Node 依赖固定在 `package-lock.json`；v0.10 完整发布会实际执行综合 IFC/几何验收，因此也需安装独立的几何验证环境：
 
 ```bash
+python -m venv .venv-geometry
+source .venv-geometry/bin/activate
+python -m pip install --only-binary=:all: -r docs/ci-geometry-requirements.txt
 npm ci
 npm run assets:restore
 npm run build
 npm run dev
 ```
 
-然后访问 `http://localhost:5173`。通过 HTTP 服务打开页面，以便 ES modules、Web Worker 和本机项目库正常使用。模型生成需要配置并连接服务端模型接口；参数化方案不需要模型密钥。个人云端项目服务需要 Sites 的可信身份入口、`DB` 绑定及已应用的 D1 迁移；仅运行本地页面不代表已经接通生产云存储。
+然后访问 `http://localhost:5173/bim.html`。通过 HTTP 服务打开页面，以便 ES modules、Web Worker 和本机项目库正常使用。模型生成需要已配置的服务端接口；参数化方案不需要模型密钥。云端项目和 CDE 需要可信身份、数据库迁移与对应绑定；仅运行本地页面不代表接通生产云存储。Cloudflare 构建、私有登录和回滚步骤见 [独立部署说明](docs/CLOUDFLARE_DEPLOYMENT.md)。
 
 独立运行自动化测试：
 
@@ -149,16 +182,16 @@ npm test
 
 `assets:restore` 校验并补齐固定提交中的历史 Blender/世界模型验收文件；完整 Git checkout 已有正确文件时会直接跳过。源码 ZIP 不重复嵌入这些二进制资产，重建步骤见 [源码包与验证资产恢复](docs/SOURCE_REBUILD.md)。
 
-完整构建 `node scripts/release.mjs` 生成各代示例、交付包和源码 ZIP，检查 JavaScript 语法与资源链接，运行 Node 测试及独立 Python 文件读取检查。最终 Worker 还会使用真实 SQLite 文件进行路由、身份隔离、冲突和关闭重开验收，报告独立保存为 `docs/project-worker-validation.json`，不会反向嵌入其自身所校验的 Worker。Node 24 的 `node:sqlite` 用于真实 SQL 事务测试；前端发布文件不包含测试依赖。IFC 和 DXF 的专业格式读取分别使用 IfcOpenShell 与 ezdxf；普通构建缺少可选解析器时会记录未执行项，不能据此声称独立格式验证通过。
+完整构建 `node scripts/release.mjs` 生成各代示例、综合交付和源码 ZIP，检查 JavaScript 语法与资源链接，运行 Node 测试及独立 Python 文件验收。综合项目使用实际 IFC/OCC、GEOS、DXF 和跨层路线参考计算；缺失必需依赖会使该阶段失败。最终 Worker 的真实 SQLite 路由、身份隔离、冲突和关闭重开验收独立记录。Node 24 的 `node:sqlite` 用于 SQL 事务测试；验证依赖不进入浏览器发布文件。
 
 需要与 CI 一样强制执行文件解析时，安装验证依赖后运行：
 
 ```bash
-python -m pip install --only-binary=:all: ezdxf==1.4.5 ifcopenshell==0.9.0.post1 pytest==9.2.0
+python -m pip install --only-binary=:all: -r docs/ci-geometry-requirements.txt
 TENSORARCHITECT_REQUIRE_EZDXF=1 TENSORARCHITECT_REQUIRE_IFC=1 npm run build
 ```
 
-IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证环境，不进入浏览器应用。普通构建不要求运行 Radiance、SciPy 或商业 CAD/BIM 软件。
+结构/管网/IDS 的外部参考求解在另一 Python 环境使用 `docs/ci-engineering-requirements.txt`，不要与几何环境混装不同 NumPy 约束；命令见 [工程复现](docs/BIM_ENGINEERING.md)。发布构建不会冒充重新运行 Blender、Radiance、真实浏览器或商业 CAD/BIM 软件，已保存的外部证据按其源文件绑定范围核对，详见 [发布与 CI](docs/BIM_RELEASE_AND_CI.md)。
 
 ## 可复现交付与版本
 
@@ -166,17 +199,21 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 
 | 输出 | 内容 |
 | --- | --- |
+| `downloads/TensorArchitect-v0.10.0-bim-integrated-project.tensorarchitect-building.json` | 三层庭院 BIM 综合项目，含创作、真实楼梯、专业分析、项目规则和施工费用 |
+| `downloads/TensorArchitect-v0.10.0-bim-integrated-delivery.zip` | 同源 IFC/BCF、图纸、数量与模型交付；保留实际未通过结果 |
+| `downloads/TensorArchitect-v0.10.0-bim-integrated/` | 展开交付与工程报告、协调检查、计量/计价、IDS 和哈希清单 |
+| `downloads/TensorArchitect-v0.10.0-bim-integrated-drawings.pdf` | 仅当打印源、PDF 字节和已审阅记录匹配时附带的七页图册 |
 | `building-example.tensorarchitect.json` | 两层建筑验证项目 |
-| `downloads/TensorArchitect-v0.8.0-building-example.tensorarchitect.json` | 带发布版本名的同一建筑样例 |
-| `downloads/TensorArchitect-v0.8.0-building-agent-example.tensorarchitect-building.json` | 随本版打包的历史 v0.4 建筑模型项目，保留当时三套可恢复版本与调用来源 |
-| `downloads/TensorArchitect-v0.8.0-school-agent-example.tensorarchitect-building.json` | 小学类型任务书，三套可恢复版本，实际运行和类型待核验事项以记录为准 |
-| `downloads/TensorArchitect-v0.8.0-building-delivery.zip` | 建筑项目、检查、总平立剖毫米 DXF/A3 SVG、图册/索引、房间与门窗 CSV、IFC4、OBJ 及 SHA-256 清单 |
-| `downloads/TensorArchitect-v0.8.0-building/` | 建筑交付包的展开文件 |
+| `downloads/TensorArchitect-v0.10.0-building-example.tensorarchitect.json` | 带发布版本名的同一建筑样例 |
+| `downloads/TensorArchitect-v0.10.0-building-agent-example.tensorarchitect-building.json` | 随本版打包的历史 v0.4 建筑模型项目，保留当时三套可恢复版本与调用来源 |
+| `downloads/TensorArchitect-v0.10.0-school-agent-example.tensorarchitect-building.json` | 小学类型任务书，三套可恢复版本，实际运行和类型待核验事项以记录为准 |
+| `downloads/TensorArchitect-v0.10.0-building-delivery.zip` | 建筑项目、检查、总平立剖毫米 DXF/A3 SVG、图册/索引、房间与门窗 CSV、IFC4、OBJ 及 SHA-256 清单 |
+| `downloads/TensorArchitect-v0.10.0-building/` | 建筑交付包的展开文件 |
 | `facade-example.tensorarchitect.json`、`downloads/facade-windows.csv` | 保留的显式多窗立面样例与窗表模板 |
-| `downloads/TensorArchitect-v0.8.0-delivery.zip` | 保留的立面专项交付包 |
-| `downloads/TensorArchitect-v0.8.0-agent-example.tensorarchitect.json` | 随本版打包的历史 v0.3 真实模型立面项目，在 `facade.html` 打开 |
-| `downloads/TensorArchitect-v0.8.0-benchmark.json` | 当前源码计算的立面默认场景及候选 |
-| `downloads/TensorArchitect-v0.8.0-source.zip` | 源码、示例、测试、文档、锁定依赖清单及 D1 schema/迁移；不含部署身份和凭据 |
+| `downloads/TensorArchitect-v0.10.0-delivery.zip` | 保留的立面专项交付包 |
+| `downloads/TensorArchitect-v0.10.0-agent-example.tensorarchitect.json` | 随本版打包的历史 v0.3 真实模型立面项目，在 `facade.html` 打开 |
+| `downloads/TensorArchitect-v0.10.0-benchmark.json` | 当前源码计算的立面默认场景及候选 |
+| `downloads/TensorArchitect-v0.10.0-source.zip` | 源码、示例、测试、文档、锁定依赖清单及 D1 schema/迁移；不含部署身份和凭据 |
 | `build-info.json` | 应用与引擎版本、源版本、源码内容哈希及本次交付信息 |
 | `validation.json` | 本次软件/文件测试与各版本外部、浏览器、模型证据状态 |
 | `example.tensorarchitect.json` | 保留的 v0.1 参数项目，用于旧入口和迁移 |
@@ -195,12 +232,18 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 
 ## 验证记录如何阅读
 
+### 当前 v0.10 的 BIM 证据
+
+[功能验收登记](docs/BIM_V1_ACCEPTANCE.md) 汇总已实现范围、实际测试和独立结果；[综合交付](docs/bim-integrated-validation.json)、[工程数值](docs/bim-engineering-independent-validation.json)、[计量](docs/bim-measurement-validation.json)、[外部 IFC](docs/bim-external-ifc-validation.json)与 [Blender 回传](docs/bim-blender-interop-validation.json)保留各自的真实输入、版本和源文件摘要。
+
+[BIM 浏览器流程](docs/bim-browser-qa-v010.json)与 [综合工作区浏览器流程](docs/bim-workspace-browser-qa-v010.json)使用真实 Chromium 执行；全量 Node 回归、GPU、本地 CDE 与独立引擎证据分别记录。发布命令重新校验证据范围，不把已有记录写成当次重新执行。云端实机与正式部署状态以验收登记及对应上线记录为准。
+
 ### 保留的 v0.6 独立执行记录
 
 - [浏览器实际工作流](docs/browser-qa-v06.json)：正交庭院保形导入、三维空洞、逐房面积比较、采用、保存、重开恢复和实际ZIP下载。桌面执行；本轮未声称已测移动端。
 - [生产站点真实小学模型调用](docs/building-engineering-live-validation.json)：2026-12-06实际调用已发布的同源服务，一次返回三套方案、0次修复，逐套重新执行参数、面积/楼梯检查、采用与JSON恢复。包含站点与网关来源、实际用量、输入输出哈希和明确的设计质量评议。
 - [实际三方案的独立交付检查](docs/building-engineering-delivery-validation.json)：直接导出该次模型返回的A01/A02/A03，分别通过IfcOpenShell检查空间面积、墙体扣洞体积、楼梯踏步和平台、楼板洞。三套IFC分别形成118/118/102个实际几何形体，schema错误均为0；尚未在Revit或ArchiCAD中进行人工交付验收。
-- [本轮可恢复小学项目](examples/school-engineering-agent-example.tensorarchitect-building.json)：保存本轮三套版本，4间普通教室均约68㎡、2间专用教室均约90㎡，原数量、最低面积和控制条件不变；在建筑工作台使用「打开项目」，再从「版本与交付」恢复各版本。构建后的同一文件位于 `dist/downloads/TensorArchitect-v0.8.0-school-engineering-agent-example.tensorarchitect-building.json`。
+- [本轮可恢复小学项目](examples/school-engineering-agent-example.tensorarchitect-building.json)：保存本轮三套版本，4间普通教室均约68㎡、2间专用教室均约90㎡，原数量、最低面积和控制条件不变；在建筑工作台使用「打开项目」，再从「版本与交付」恢复各版本。构建后的同一文件位于 `dist/downloads/TensorArchitect-v0.10.0-school-engineering-agent-example.tensorarchitect-building.json`。
 
 该样例的48×28m两层包络原样保留，目标功能房间仅540㎡，仍有约1536–1632㎡的显式共享/备用净面积。模型文字中的“空间利用率高”没有得到这一分配结果的支持，记录中明确不采纳该结论。目标拟合通过不等于校园功能、包络效率或学校工程设计验收通过；所有专业事项和工程批准边界继续保留。
 
@@ -210,7 +253,7 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 
 - [v0.5 浏览器操作记录](docs/browser-qa-v05.json)：建筑谱系、类型任务书、案例构成研究与工作台衔接的浏览器证据；具体执行版本、动作、结果与未执行项以记录为准。
 - [v0.5 类型感知建筑模型调用记录](docs/building-type-agent-live-validation.json)：v0.5 类型任务书进入模型上下文的历史执行证据。实际调用、候选检查、恢复验证与待核验事项以记录为准，不将打包动作视为模型重跑。
-- [小学类型设计项目](examples/school-agent-example.tensorarchitect-building.json)：小学类型任务书，三套可恢复版本，实际运行和类型待核验事项以记录为准。构建后的下载文件为 `dist/downloads/TensorArchitect-v0.8.0-school-agent-example.tensorarchitect-building.json`，在 `building.html` 打开。
+- [小学类型设计项目](examples/school-agent-example.tensorarchitect-building.json)：小学类型任务书，三套可恢复版本，实际运行和类型待核验事项以记录为准。构建后的下载文件为 `dist/downloads/TensorArchitect-v0.10.0-school-agent-example.tensorarchitect-building.json`，在 `building.html` 打开。
 
 该小学样本通过执行一致性与记录保留检查，但实际教室面积明显超过目标、模型文字中的房间比例也与几何不符；`designQualityReview` 保留这些问题，样本仍须继续设计，不能作为学校方案验收通过。
 
@@ -222,7 +265,7 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 
 每次发布对当次建筑 ZIP 执行 `scripts/validate-building-files.py`，生成 `docs/building-file-validation.json`。检查包括 ZIP CRC、逐文件 SHA-256、完整图纸目录、SVG 几何与物理比例、图册单页一致性、毫米 DXF 实体/XDATA/尺寸、CSV 净面积和标高、OBJ 对象及体积；依赖可用时，进一步运行 IfcOpenShell schema/EXPRESS 校验与实体几何读回，核对空间层级、门窗宿主、开孔、数量、标高和坐标，并验证楼梯踏步标高/体积、平台及楼板洞的布尔体积和实际贯通。强制 IFC 或 DXF 模式缺少相应依赖，或验证失败时，构建失败。
 
-发布脚本以 `docs/browser-qa-v08.json` 记录本轮项目库、草稿、跨标签冲突、联动编辑和图纸下载的实际桌面浏览器操作；记录的版本与运行源码摘要必须匹配才标为当前证据。`docs/browser-qa-v06.json`、`docs/building-engineering-live-validation.json` 及更早记录继续保留为相应版本的独立执行证据。只有记录中注明的输入、版本和动作属于实际执行范围；记录缺失时为 `pending`，历史执行不会因打包进新版本而成为当次重跑。
+当前 BIM 浏览器证据使用 `docs/bim-browser-qa-v010.json` 和 `docs/bim-workspace-browser-qa-v010.json`，版本和完整运行源码摘要匹配后才属于当前版本。`docs/browser-qa-v08.json`、`docs/browser-qa-v06.json`、`docs/building-engineering-live-validation.json` 及更早记录保留为相应版本的历史执行。记录缺失时为 `pending`，历史执行不会因打包进新版本而成为当次重跑。
 
 ### 保留的历史 v0.4 建筑证据
 
@@ -243,7 +286,7 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 
 ## GitHub 构建与开发
 
-每次 push 和 pull request 运行 `.github/workflows/verify.yml`，也可在 Actions 页面手动执行。工作流使用 Node.js 24、Python 3.12，先 `npm ci`，并固定 `ezdxf==1.4.5`、`ifcopenshell==0.9.0.post1` 与 `pytest==9.2.0`，执行完整构建并强制 IFC/DXF 独立解析。成功后保存可运行工作台和验证资料。在线站点由 Sites 承载，发布及生产登录后云端项目读写需要单独确认。
+每次 push 和 pull request 运行 `.github/workflows/verify.yml`，也可手动执行。工作流使用 Node.js 24、Python 3.12，将独立工程求解、实际 Blender 桥验收和主几何/发布验收分为三个任务；几何与数值环境分别锁定依赖。实际执行内容和源快照绑定见 [发布与 CI](docs/BIM_RELEASE_AND_CI.md)，远端是否通过以 GitHub Actions 结果为准。Cloudflare 与 Sites 构建入口分开，生产身份、发布和云端读写不会由无凭据 CI 自动完成。
 
 `dist/` 下 HTML、CSS 和 JavaScript 是应用源码；下载包、文档副本、构建信息与发布记录由脚本生成。全新 checkout 先运行 `npm run build`，再访问下载及资料链接。
 
@@ -255,15 +298,22 @@ IfcOpenShell 的 EXPRESS 规则检查使用 pytest。上述解析器属于验证
 | `dist/core/architecture-massing.js` | 原创构成研究、参数网格、研究文件与 OBJ/SVG 导出、保形分栋及显式矩形转译 |
 | `dist/atlas-viewer.js` | 构成研究与案例预览显示 |
 | `dist/building.html`、`dist/building-ui.js`、`dist/building.css` | 建筑项目工作台、任务书、编辑、比选、问题、版本与交付 |
+| `dist/bim.html`、`dist/bim-workspace-ui.js`、`dist/bim-cde-ui.js` | BIM 创作、专业计算、4D、参考模型、AI 与团队工作区 |
+| `dist/core/bim-authoring.js`、`bim-authoring-commands.js` | 宿主墙/洞口、多边形空间/板、构造层、轴网与原子编辑 |
+| `dist/core/bim-engineering.js`、`bim-structural.js`、`bim-mep.js` | 专业数据、来源关联、二维框架与稳态网络实际求解 |
+| `dist/core/bim-rules.js`、`bim-rules-spatial.js`、`bim-lifecycle.js`、`bim-measurement.js` | IDS 子集、真实空间/楼梯路线、CPM/费用/资产与交叠计量 |
+| `dist/core/bim-federation*.js`、`dist/bim-gpu-renderer.js` | 外部 IFC、Blender 交换、参考模型与 GPU 渲染 |
+| `dist/core/bim-agent.js`、`server/bim-agent-service.js` | 受限 AI 命令、确定性预览/采用门禁与真实模型服务 |
 | `dist/building-viewer.js` | 建筑平面、三维与场地显示；读取共享模型几何 |
 | `dist/core/building-spatial-solver.js`、`building-area-policy.js` | 按原始目标求解净空间、明确不可行诊断、统一逐房验收策略 |
 | `dist/core/building-stairs.js` | 派生梯段、平台、净空诊断与楼板开孔，供视图和交换共同读取 |
 | `dist/core/building-project.js` | 严格项目格式、几何检查、空间布局、锁定、版本与事务编辑 |
-| `dist/core/building-workflow.js` | 12 个任务域、48 项输入/输出/验收与实现状态 |
+| `dist/core/building-workflow.js` | 保留的 12 个任务域、48 项完整工程目标目录；v0.10 有界新增范围以验收登记补充 |
 | `dist/core/building-io.js` | 建筑 JSON、平立剖、CSV、IFC4、OBJ 与哈希交付包 |
 | `dist/core/building-facade.js` | 从整体建筑提取实际窗洞与上下文，建立独立立面研究快照 |
 | `server/building-service.js` | 类型任务书与待核验任务的模型上下文、受控布局参数执行及调用来源 |
 | `server/gateway-worker.js`、`site-worker.js` | 服务端模型鉴权、供应商调用与同源代理 |
+| `server/cloudflare-worker.js`、`scripts/build-cloudflare.mjs` | 独立 Cloudflare 入口、私有身份校验与构建 |
 | `dist/facade.html`、`studio.js`、`design-ui.js` 与 `core/facade-*.js` | 保留的立面编辑、美学 agent、物理计算与交换能力 |
 | `dist/legacy.html` 与原 v0.1 模块 | 代表窗研究工具和迁移起点 |
 | `scripts/validate-building-files.py` | 建筑交付 ZIP 的独立解析及 IFC 语义/几何核对 |

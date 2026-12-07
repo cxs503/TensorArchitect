@@ -2,6 +2,7 @@
 import {createSiteWorker, createWorldAssetLookup} from './site-worker.js';
 import {createCloudflareAccessGate} from './cloudflare-auth.js';
 import {createCloudflareModelGateway} from './cloudflare-model.js';
+import {consumeCdeJobs} from './cde-service.js';
 
 /** The generated allowlist is the complete set of public application files.
  * ASSETS is an internal binding: do not forward browser credentials to it.
@@ -55,5 +56,6 @@ export function createCloudflareWorker({staticAssets, remoteWorldAssets}, {
       return createSiteWorker(lookup, {fetchImpl, timeoutMs}).fetch(request, runtime, ctx);
     },
   };
-  return createCloudflareAccessGate(worker, authOptions);
+  const gated = createCloudflareAccessGate(worker, authOptions);
+  return {...gated, queue(batch, env) { return consumeCdeJobs(batch, env); }};
 }

@@ -1,0 +1,1871 @@
+{
+  "status": "passed",
+  "method": "Shapely polygon and offset geometry + native IfcOpenShell OCC",
+  "tolerance": {
+    "absoluteVolume": 0.000001,
+    "relativeVolume": 1e-7,
+    "absoluteArea": 0.00002
+  },
+  "cases": [
+    {
+      "name": "base",
+      "objects": 48,
+      "schemaErrors": 0,
+      "materialLayerUsages": 30,
+      "hostedVoids": 15,
+      "checks": [
+        {
+          "objectId": "A0-W0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 17.5716,
+          "occVolume": 17.571600000000103,
+          "volumeAbsoluteError": 1.0302869668521453e-13
+        },
+        {
+          "objectId": "A0-W1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 7.364482038703101,
+          "occVolume": 7.364482041402384,
+          "volumeAbsoluteError": 2.6992834634143037e-9
+        },
+        {
+          "objectId": "A0-W2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 9.04182372003177,
+          "occVolume": 9.041823721026395,
+          "volumeAbsoluteError": 9.946248269443458e-10
+        },
+        {
+          "objectId": "A0-W3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 19.5912,
+          "occVolume": 19.591200000001116,
+          "volumeAbsoluteError": 1.1155520951433573e-12
+        },
+        {
+          "objectId": "A0-W4",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 15.028200000000002,
+          "occVolume": 15.028199999999966,
+          "volumeAbsoluteError": 3.552713678800501e-14
+        },
+        {
+          "objectId": "A0-C0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475599999999762,
+          "volumeAbsoluteError": 2.389199948993337e-13
+        },
+        {
+          "objectId": "A0-C1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475600000000024,
+          "volumeAbsoluteError": 2.3092638912203256e-14
+        },
+        {
+          "objectId": "A0-C2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475600000000393,
+          "volumeAbsoluteError": 3.9168668308775523e-13
+        },
+        {
+          "objectId": "A0-C3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475599999999986,
+          "volumeAbsoluteError": 1.509903313490213e-14
+        },
+        {
+          "objectId": "A1-W0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 17.5716,
+          "occVolume": 17.571599999999712,
+          "volumeAbsoluteError": 2.877698079828406e-13
+        },
+        {
+          "objectId": "A1-W1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 7.364482038703101,
+          "occVolume": 7.364482041401633,
+          "volumeAbsoluteError": 2.6985320644712374e-9
+        },
+        {
+          "objectId": "A1-W2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 9.04182372003177,
+          "occVolume": 9.041823721026347,
+          "volumeAbsoluteError": 9.94576865309682e-10
+        },
+        {
+          "objectId": "A1-W3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 19.5912,
+          "occVolume": 19.591200000002377,
+          "volumeAbsoluteError": 2.376765451117535e-12
+        },
+        {
+          "objectId": "A1-W4",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 15.028200000000002,
+          "occVolume": 15.028199999999682,
+          "volumeAbsoluteError": 3.197442310920451e-13
+        },
+        {
+          "objectId": "A1-C0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475599999999986,
+          "volumeAbsoluteError": 1.509903313490213e-14
+        },
+        {
+          "objectId": "A1-C1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475599999999716,
+          "volumeAbsoluteError": 2.851052727237402e-13
+        },
+        {
+          "objectId": "A1-C2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.4756000000002985,
+          "volumeAbsoluteError": 2.9753977059954195e-13
+        },
+        {
+          "objectId": "A1-C3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475599999999806,
+          "volumeAbsoluteError": 1.9451107391432743e-13
+        },
+        {
+          "objectId": "A2-W0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 17.355600000000003,
+          "occVolume": 17.35559999999998,
+          "volumeAbsoluteError": 2.1316282072803006e-14
+        },
+        {
+          "objectId": "A2-W1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 7.271576925819041,
+          "occVolume": 7.271576928485349,
+          "volumeAbsoluteError": 2.666308063226097e-9
+        },
+        {
+          "objectId": "A2-W2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 8.929068409735535,
+          "occVolume": 8.929068410716354,
+          "volumeAbsoluteError": 9.80818981588527e-10
+        },
+        {
+          "objectId": "A2-W3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 19.3536,
+          "occVolume": 19.353600000003638,
+          "volumeAbsoluteError": 3.637978807091713e-12
+        },
+        {
+          "objectId": "A2-W4",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 14.844600000000002,
+          "occVolume": 14.844599999999552,
+          "volumeAbsoluteError": 4.4941828036826337e-13
+        },
+        {
+          "objectId": "A2-C0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.4108,
+          "occVolume": 5.41079999999981,
+          "volumeAbsoluteError": 1.900701818158268e-13
+        },
+        {
+          "objectId": "A2-C1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.4108,
+          "occVolume": 5.410799999999265,
+          "volumeAbsoluteError": 7.354117315117037e-13
+        },
+        {
+          "objectId": "A2-C2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.4108,
+          "occVolume": 5.410799999999644,
+          "volumeAbsoluteError": 3.561595462997502e-13
+        },
+        {
+          "objectId": "A2-C3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.4108,
+          "occVolume": 5.41079999999988,
+          "volumeAbsoluteError": 1.199040866595169e-13
+        },
+        {
+          "objectId": "A0-D0",
+          "ifcClass": "IfcDoor",
+          "referenceVolume": 0.11980800000000001,
+          "occVolume": 0.11980799999992024,
+          "volumeAbsoluteError": 7.97695243193175e-14
+        },
+        {
+          "objectId": "A0-O1",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999978432,
+          "volumeAbsoluteError": 2.1567470032124447e-13
+        },
+        {
+          "objectId": "A0-O2",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.048844799999964536,
+          "volumeAbsoluteError": 3.545774784896594e-14
+        },
+        {
+          "objectId": "A0-O3",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999986927,
+          "volumeAbsoluteError": 1.3072182225570828e-13
+        },
+        {
+          "objectId": "A0-O4",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000016755,
+          "volumeAbsoluteError": 1.6755347109764784e-13
+        },
+        {
+          "objectId": "A1-D0",
+          "ifcClass": "IfcDoor",
+          "referenceVolume": 0.11980800000000001,
+          "occVolume": 0.11980800000003392,
+          "volumeAbsoluteError": 3.390343561449072e-14
+        },
+        {
+          "objectId": "A1-O1",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000009767,
+          "volumeAbsoluteError": 9.767880948530205e-14
+        },
+        {
+          "objectId": "A1-O2",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.048844799999944316,
+          "volumeAbsoluteError": 5.56776846849516e-14
+        },
+        {
+          "objectId": "A1-O3",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.0488448000012345,
+          "volumeAbsoluteError": 1.234505553338039e-12
+        },
+        {
+          "objectId": "A1-O4",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999941527,
+          "volumeAbsoluteError": 5.847267114944543e-13
+        },
+        {
+          "objectId": "A2-D0",
+          "ifcClass": "IfcDoor",
+          "referenceVolume": 0.11980800000000001,
+          "occVolume": 0.11980799999969481,
+          "volumeAbsoluteError": 3.0520030946945553e-13
+        },
+        {
+          "objectId": "A2-O1",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999964316,
+          "volumeAbsoluteError": 3.568326190084292e-13
+        },
+        {
+          "objectId": "A2-O2",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000237042,
+          "volumeAbsoluteError": 2.370423302089364e-12
+        },
+        {
+          "objectId": "A2-O3",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.048844800001461484,
+          "volumeAbsoluteError": 1.4614906507226522e-12
+        },
+        {
+          "objectId": "A2-O4",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000009745,
+          "volumeAbsoluteError": 9.745676488037702e-14
+        },
+        {
+          "objectId": "A0-R",
+          "ifcClass": "IfcSpace",
+          "referenceVolume": 1158.3924818893317,
+          "occVolume": 1158.3924817221941,
+          "volumeAbsoluteError": 1.6713761397113558e-7
+        },
+        {
+          "objectId": "A1-R",
+          "ifcClass": "IfcSpace",
+          "referenceVolume": 1158.3924818893317,
+          "occVolume": 1158.3924817221946,
+          "volumeAbsoluteError": 1.671371592237847e-7
+        },
+        {
+          "objectId": "A2-R",
+          "ifcClass": "IfcSpace",
+          "referenceVolume": 1144.6836951214107,
+          "occVolume": 1144.6836949562517,
+          "volumeAbsoluteError": 1.6515900824742857e-7
+        },
+        {
+          "objectId": "A0-S",
+          "ifcClass": "IfcSlab",
+          "referenceVolume": 78.43,
+          "occVolume": 78.42999999999977,
+          "volumeAbsoluteError": 2.4158453015843406e-13
+        },
+        {
+          "objectId": "A1-S",
+          "ifcClass": "IfcSlab",
+          "referenceVolume": 78.43,
+          "occVolume": 78.42999999999962,
+          "volumeAbsoluteError": 3.836930773104541e-13
+        },
+        {
+          "objectId": "A2-S",
+          "ifcClass": "IfcSlab",
+          "referenceVolume": 92.69,
+          "occVolume": 92.68999999999743,
+          "volumeAbsoluteError": 2.5721647034515627e-12
+        }
+      ],
+      "ifcSHA256": "d3d1e419e8fe68cb21e416d55667b40036275343137be9246918283ab5571458"
+    },
+    {
+      "name": "grid-change",
+      "objects": 48,
+      "schemaErrors": 0,
+      "materialLayerUsages": 30,
+      "hostedVoids": 15,
+      "checks": [
+        {
+          "objectId": "A0-W0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 18.4842,
+          "occVolume": 18.484199999999845,
+          "volumeAbsoluteError": 1.5631940186722204e-13
+        },
+        {
+          "objectId": "A0-W1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.871616421097256,
+          "occVolume": 6.871616422650003,
+          "volumeAbsoluteError": 1.5527472640997075e-9
+        },
+        {
+          "objectId": "A0-W2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 9.04182372003177,
+          "occVolume": 9.041823721026395,
+          "volumeAbsoluteError": 9.946248269443458e-10
+        },
+        {
+          "objectId": "A0-W3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 19.5912,
+          "occVolume": 19.591200000001116,
+          "volumeAbsoluteError": 1.1155520951433573e-12
+        },
+        {
+          "objectId": "A0-W4",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 15.028200000000002,
+          "occVolume": 15.028199999999966,
+          "volumeAbsoluteError": 3.552713678800501e-14
+        },
+        {
+          "objectId": "A0-C0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475599999999762,
+          "volumeAbsoluteError": 2.389199948993337e-13
+        },
+        {
+          "objectId": "A0-C1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475600000000024,
+          "volumeAbsoluteError": 2.3092638912203256e-14
+        },
+        {
+          "objectId": "A0-C2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475600000000393,
+          "volumeAbsoluteError": 3.9168668308775523e-13
+        },
+        {
+          "objectId": "A0-C3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475599999999986,
+          "volumeAbsoluteError": 1.509903313490213e-14
+        },
+        {
+          "objectId": "A1-W0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 18.4842,
+          "occVolume": 18.484199999999717,
+          "volumeAbsoluteError": 2.8421709430404007e-13
+        },
+        {
+          "objectId": "A1-W1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.871616421097256,
+          "occVolume": 6.871616422649899,
+          "volumeAbsoluteError": 1.552642459046183e-9
+        },
+        {
+          "objectId": "A1-W2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 9.04182372003177,
+          "occVolume": 9.041823721026347,
+          "volumeAbsoluteError": 9.94576865309682e-10
+        },
+        {
+          "objectId": "A1-W3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 19.5912,
+          "occVolume": 19.591200000002377,
+          "volumeAbsoluteError": 2.376765451117535e-12
+        },
+        {
+          "objectId": "A1-W4",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 15.028200000000002,
+          "occVolume": 15.028199999999682,
+          "volumeAbsoluteError": 3.197442310920451e-13
+        },
+        {
+          "objectId": "A1-C0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475599999999986,
+          "volumeAbsoluteError": 1.509903313490213e-14
+        },
+        {
+          "objectId": "A1-C1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475599999999716,
+          "volumeAbsoluteError": 2.851052727237402e-13
+        },
+        {
+          "objectId": "A1-C2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.4756000000002985,
+          "volumeAbsoluteError": 2.9753977059954195e-13
+        },
+        {
+          "objectId": "A1-C3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475599999999806,
+          "volumeAbsoluteError": 1.9451107391432743e-13
+        },
+        {
+          "objectId": "A2-W0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 18.257399999999997,
+          "occVolume": 18.257399999999773,
+          "volumeAbsoluteError": 2.2382096176443156e-13
+        },
+        {
+          "objectId": "A2-W1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.784544037415631,
+          "occVolume": 6.784544038950423,
+          "volumeAbsoluteError": 1.5347918491670498e-9
+        },
+        {
+          "objectId": "A2-W2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 8.929068409735535,
+          "occVolume": 8.929068410716354,
+          "volumeAbsoluteError": 9.80818981588527e-10
+        },
+        {
+          "objectId": "A2-W3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 19.3536,
+          "occVolume": 19.353600000003638,
+          "volumeAbsoluteError": 3.637978807091713e-12
+        },
+        {
+          "objectId": "A2-W4",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 14.844600000000002,
+          "occVolume": 14.844599999999552,
+          "volumeAbsoluteError": 4.4941828036826337e-13
+        },
+        {
+          "objectId": "A2-C0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.4108,
+          "occVolume": 5.41079999999981,
+          "volumeAbsoluteError": 1.900701818158268e-13
+        },
+        {
+          "objectId": "A2-C1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.4108,
+          "occVolume": 5.410799999999265,
+          "volumeAbsoluteError": 7.354117315117037e-13
+        },
+        {
+          "objectId": "A2-C2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.4108,
+          "occVolume": 5.410799999999644,
+          "volumeAbsoluteError": 3.561595462997502e-13
+        },
+        {
+          "objectId": "A2-C3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.4108,
+          "occVolume": 5.41079999999988,
+          "volumeAbsoluteError": 1.199040866595169e-13
+        },
+        {
+          "objectId": "A0-D0",
+          "ifcClass": "IfcDoor",
+          "referenceVolume": 0.11980800000000001,
+          "occVolume": 0.11980800000014938,
+          "volumeAbsoluteError": 1.49366630175507e-13
+        },
+        {
+          "objectId": "A0-O1",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000013453,
+          "volumeAbsoluteError": 1.3453821390285725e-13
+        },
+        {
+          "objectId": "A0-O2",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.048844799999964536,
+          "volumeAbsoluteError": 3.545774784896594e-14
+        },
+        {
+          "objectId": "A0-O3",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999986927,
+          "volumeAbsoluteError": 1.3072182225570828e-13
+        },
+        {
+          "objectId": "A0-O4",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000016755,
+          "volumeAbsoluteError": 1.6755347109764784e-13
+        },
+        {
+          "objectId": "A1-D0",
+          "ifcClass": "IfcDoor",
+          "referenceVolume": 0.11980800000000001,
+          "occVolume": 0.11980800000014774,
+          "volumeAbsoluteError": 1.477290512141849e-13
+        },
+        {
+          "objectId": "A1-O1",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.048844799999187,
+          "volumeAbsoluteError": 8.129955042512904e-13
+        },
+        {
+          "objectId": "A1-O2",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.048844799999944316,
+          "volumeAbsoluteError": 5.56776846849516e-14
+        },
+        {
+          "objectId": "A1-O3",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.0488448000012345,
+          "volumeAbsoluteError": 1.234505553338039e-12
+        },
+        {
+          "objectId": "A1-O4",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999941527,
+          "volumeAbsoluteError": 5.847267114944543e-13
+        },
+        {
+          "objectId": "A2-D0",
+          "ifcClass": "IfcDoor",
+          "referenceVolume": 0.11980800000000001,
+          "occVolume": 0.11980800000037647,
+          "volumeAbsoluteError": 3.7646274986258277e-13
+        },
+        {
+          "objectId": "A2-O1",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000100748,
+          "volumeAbsoluteError": 1.0074857614839061e-12
+        },
+        {
+          "objectId": "A2-O2",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000237042,
+          "volumeAbsoluteError": 2.370423302089364e-12
+        },
+        {
+          "objectId": "A2-O3",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.048844800001461484,
+          "volumeAbsoluteError": 1.4614906507226522e-12
+        },
+        {
+          "objectId": "A2-O4",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000009745,
+          "volumeAbsoluteError": 9.745676488037702e-14
+        },
+        {
+          "objectId": "A0-R",
+          "ifcClass": "IfcSpace",
+          "referenceVolume": 1170.0128898383223,
+          "occVolume": 1170.012889837336,
+          "volumeAbsoluteError": 9.863470040727407e-10
+        },
+        {
+          "objectId": "A1-R",
+          "ifcClass": "IfcSpace",
+          "referenceVolume": 1170.0128898383223,
+          "occVolume": 1170.0128898373373,
+          "volumeAbsoluteError": 9.849827620200813e-10
+        },
+        {
+          "objectId": "A2-R",
+          "ifcClass": "IfcSpace",
+          "referenceVolume": 1156.166583449703,
+          "occVolume": 1156.1665834487285,
+          "volumeAbsoluteError": 9.745235729496926e-10
+        },
+        {
+          "objectId": "A0-S",
+          "ifcClass": "IfcSlab",
+          "referenceVolume": 79.2,
+          "occVolume": 79.19999999999972,
+          "volumeAbsoluteError": 2.8421709430404007e-13
+        },
+        {
+          "objectId": "A1-S",
+          "ifcClass": "IfcSlab",
+          "referenceVolume": 79.2,
+          "occVolume": 79.19999999999968,
+          "volumeAbsoluteError": 3.268496584496461e-13
+        },
+        {
+          "objectId": "A2-S",
+          "ifcClass": "IfcSlab",
+          "referenceVolume": 93.60000000000001,
+          "occVolume": 93.59999999999741,
+          "volumeAbsoluteError": 2.6005864128819667e-12
+        }
+      ],
+      "ifcSHA256": "6760c242159032bea59b31ec9734a59b67710538b910718103d959f1f93bf1ed"
+    },
+    {
+      "name": "compound-change",
+      "objects": 48,
+      "schemaErrors": 0,
+      "materialLayerUsages": 30,
+      "hostedVoids": 15,
+      "checks": [
+        {
+          "objectId": "A0-W0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 21.4764,
+          "occVolume": 21.476400000000034,
+          "volumeAbsoluteError": 3.197442310920451e-14
+        },
+        {
+          "objectId": "A0-W1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 9.001033602859346,
+          "occVolume": 9.00103360615812,
+          "volumeAbsoluteError": 3.298774586824038e-9
+        },
+        {
+          "objectId": "A0-W2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 11.05111788003883,
+          "occVolume": 11.051117881253605,
+          "volumeAbsoluteError": 1.214774059121737e-9
+        },
+        {
+          "objectId": "A0-W3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 23.9448,
+          "occVolume": 23.94479999999909,
+          "volumeAbsoluteError": 9.094947017729282e-13
+        },
+        {
+          "objectId": "A0-W4",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 18.367800000000003,
+          "occVolume": 18.36779999999978,
+          "volumeAbsoluteError": 2.2382096176443156e-13
+        },
+        {
+          "objectId": "A0-C0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.692400000000001,
+          "occVolume": 6.69239999999991,
+          "volumeAbsoluteError": 9.059419880941277e-14
+        },
+        {
+          "objectId": "A0-C1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.692400000000001,
+          "occVolume": 6.692400000000015,
+          "volumeAbsoluteError": 1.4210854715202004e-14
+        },
+        {
+          "objectId": "A0-C2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.692400000000001,
+          "occVolume": 6.692399999999926,
+          "volumeAbsoluteError": 7.460698725481052e-14
+        },
+        {
+          "objectId": "A0-C3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.692400000000001,
+          "occVolume": 6.692399999999884,
+          "volumeAbsoluteError": 1.1723955140041653e-13
+        },
+        {
+          "objectId": "A1-W0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 21.4764,
+          "occVolume": 21.476400000000027,
+          "volumeAbsoluteError": 2.4868995751603507e-14
+        },
+        {
+          "objectId": "A1-W1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 9.001033602859346,
+          "occVolume": 9.001033606158028,
+          "volumeAbsoluteError": 3.2986822162683893e-9
+        },
+        {
+          "objectId": "A1-W2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 11.05111788003883,
+          "occVolume": 11.051117881253655,
+          "volumeAbsoluteError": 1.2148237971132403e-9
+        },
+        {
+          "objectId": "A1-W3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 23.9448,
+          "occVolume": 23.944799999997848,
+          "volumeAbsoluteError": 2.1529444893531036e-12
+        },
+        {
+          "objectId": "A1-W4",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 18.367800000000003,
+          "occVolume": 18.367800000000226,
+          "volumeAbsoluteError": 2.2382096176443156e-13
+        },
+        {
+          "objectId": "A1-C0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.692400000000001,
+          "occVolume": 6.692400000000133,
+          "volumeAbsoluteError": 1.3233858453531866e-13
+        },
+        {
+          "objectId": "A1-C1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.692400000000001,
+          "occVolume": 6.692400000000389,
+          "volumeAbsoluteError": 3.8813396940895473e-13
+        },
+        {
+          "objectId": "A1-C2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.692400000000001,
+          "occVolume": 6.692400000000447,
+          "volumeAbsoluteError": 4.4586556668946287e-13
+        },
+        {
+          "objectId": "A1-C3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.692400000000001,
+          "occVolume": 6.692399999999926,
+          "volumeAbsoluteError": 7.460698725481052e-14
+        },
+        {
+          "objectId": "A2-W0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 21.212400000000002,
+          "occVolume": 21.21240000000037,
+          "volumeAbsoluteError": 3.659295089164516e-13
+        },
+        {
+          "objectId": "A2-W1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 8.887482909334382,
+          "occVolume": 8.887482912594274,
+          "volumeAbsoluteError": 3.259891911966406e-9
+        },
+        {
+          "objectId": "A2-W2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 10.913305834121209,
+          "occVolume": 10.913305835321642,
+          "volumeAbsoluteError": 1.2004335303572589e-9
+        },
+        {
+          "objectId": "A2-W3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 23.6544,
+          "occVolume": 23.65439999999807,
+          "volumeAbsoluteError": 1.929123527588672e-12
+        },
+        {
+          "objectId": "A2-W4",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 18.143400000000003,
+          "occVolume": 18.143399999999318,
+          "volumeAbsoluteError": 6.856737400084967e-13
+        },
+        {
+          "objectId": "A2-C0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.6132,
+          "occVolume": 6.613199999999622,
+          "volumeAbsoluteError": 3.7836400679225335e-13
+        },
+        {
+          "objectId": "A2-C1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.6132,
+          "occVolume": 6.613200000000765,
+          "volumeAbsoluteError": 7.647216193618078e-13
+        },
+        {
+          "objectId": "A2-C2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.6132,
+          "occVolume": 6.613199999999931,
+          "volumeAbsoluteError": 6.927791673660977e-14
+        },
+        {
+          "objectId": "A2-C3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.6132,
+          "occVolume": 6.613199999999761,
+          "volumeAbsoluteError": 2.389199948993337e-13
+        },
+        {
+          "objectId": "A0-D0",
+          "ifcClass": "IfcDoor",
+          "referenceVolume": 0.11980800000000001,
+          "occVolume": 0.11980799999992024,
+          "volumeAbsoluteError": 7.97695243193175e-14
+        },
+        {
+          "objectId": "A0-O1",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999978432,
+          "volumeAbsoluteError": 2.1567470032124447e-13
+        },
+        {
+          "objectId": "A0-O2",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.048844799999964536,
+          "volumeAbsoluteError": 3.545774784896594e-14
+        },
+        {
+          "objectId": "A0-O3",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999986927,
+          "volumeAbsoluteError": 1.3072182225570828e-13
+        },
+        {
+          "objectId": "A0-O4",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000016755,
+          "volumeAbsoluteError": 1.6755347109764784e-13
+        },
+        {
+          "objectId": "A1-D0",
+          "ifcClass": "IfcDoor",
+          "referenceVolume": 0.11980800000000001,
+          "occVolume": 0.11980800000003392,
+          "volumeAbsoluteError": 3.390343561449072e-14
+        },
+        {
+          "objectId": "A1-O1",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000009767,
+          "volumeAbsoluteError": 9.767880948530205e-14
+        },
+        {
+          "objectId": "A1-O2",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.048844799999944316,
+          "volumeAbsoluteError": 5.56776846849516e-14
+        },
+        {
+          "objectId": "A1-O3",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.0488448000012345,
+          "volumeAbsoluteError": 1.234505553338039e-12
+        },
+        {
+          "objectId": "A1-O4",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999941527,
+          "volumeAbsoluteError": 5.847267114944543e-13
+        },
+        {
+          "objectId": "A2-D0",
+          "ifcClass": "IfcDoor",
+          "referenceVolume": 0.11980800000000001,
+          "occVolume": 0.11980799999969481,
+          "volumeAbsoluteError": 3.0520030946945553e-13
+        },
+        {
+          "objectId": "A2-O1",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999964316,
+          "volumeAbsoluteError": 3.568326190084292e-13
+        },
+        {
+          "objectId": "A2-O2",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000237042,
+          "volumeAbsoluteError": 2.370423302089364e-12
+        },
+        {
+          "objectId": "A2-O3",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.048844800001461484,
+          "volumeAbsoluteError": 1.4614906507226522e-12
+        },
+        {
+          "objectId": "A2-O4",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000009745,
+          "volumeAbsoluteError": 9.745676488037702e-14
+        },
+        {
+          "objectId": "A0-R",
+          "ifcClass": "IfcSpace",
+          "referenceVolume": 1148.037721875991,
+          "occVolume": 1148.03772183634,
+          "volumeAbsoluteError": 3.965101313951891e-8
+        },
+        {
+          "objectId": "A1-R",
+          "ifcClass": "IfcSpace",
+          "referenceVolume": 1148.037721875991,
+          "occVolume": 1148.0377218363408,
+          "volumeAbsoluteError": 3.965033101849258e-8
+        },
+        {
+          "objectId": "A2-R",
+          "ifcClass": "IfcSpace",
+          "referenceVolume": 1134.4514766466896,
+          "occVolume": 1134.4514766075083,
+          "volumeAbsoluteError": 3.918125912605319e-8
+        },
+        {
+          "objectId": "A0-S",
+          "ifcClass": "IfcSlab",
+          "referenceVolume": 78.43,
+          "occVolume": 78.42999999999977,
+          "volumeAbsoluteError": 2.4158453015843406e-13
+        },
+        {
+          "objectId": "A1-S",
+          "ifcClass": "IfcSlab",
+          "referenceVolume": 78.43,
+          "occVolume": 78.42999999999962,
+          "volumeAbsoluteError": 3.836930773104541e-13
+        },
+        {
+          "objectId": "A2-S",
+          "ifcClass": "IfcSlab",
+          "referenceVolume": 92.69,
+          "occVolume": 92.68999999999743,
+          "volumeAbsoluteError": 2.5721647034515627e-12
+        }
+      ],
+      "ifcSHA256": "ccd301a4263d0dcedccb082a599be005bb2b66ea06bb4c476c3a3fc27b60b304"
+    },
+    {
+      "name": "level-change",
+      "objects": 48,
+      "schemaErrors": 0,
+      "materialLayerUsages": 30,
+      "hostedVoids": 15,
+      "checks": [
+        {
+          "objectId": "A0-W0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 19.731600000000004,
+          "occVolume": 19.731599999999894,
+          "volumeAbsoluteError": 1.1013412404281553e-13
+        },
+        {
+          "objectId": "A0-W1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 8.293533167543705,
+          "occVolume": 8.29353317056206,
+          "volumeAbsoluteError": 3.0183553434426358e-9
+        },
+        {
+          "objectId": "A0-W2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 10.16937682299411,
+          "occVolume": 10.169376824106028,
+          "volumeAbsoluteError": 1.1119176690499444e-9
+        },
+        {
+          "objectId": "A0-W3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 21.967200000000002,
+          "occVolume": 21.967200000001178,
+          "volumeAbsoluteError": 1.1759482276829658e-12
+        },
+        {
+          "objectId": "A0-W4",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 16.8642,
+          "occVolume": 16.8642000000003,
+          "volumeAbsoluteError": 2.984279490192421e-13
+        },
+        {
+          "objectId": "A0-C0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.123600000000001,
+          "occVolume": 6.1236000000003505,
+          "volumeAbsoluteError": 3.4994229736184934e-13
+        },
+        {
+          "objectId": "A0-C1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.123600000000001,
+          "occVolume": 6.123599999999826,
+          "volumeAbsoluteError": 1.7497114868092467e-13
+        },
+        {
+          "objectId": "A0-C2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.123600000000001,
+          "occVolume": 6.1236000000003505,
+          "volumeAbsoluteError": 3.4994229736184934e-13
+        },
+        {
+          "objectId": "A0-C3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 6.123600000000001,
+          "occVolume": 6.1235999999999065,
+          "volumeAbsoluteError": 9.414691248821327e-14
+        },
+        {
+          "objectId": "A1-W0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 17.5716,
+          "occVolume": 17.571599999999936,
+          "volumeAbsoluteError": 6.394884621840902e-14
+        },
+        {
+          "objectId": "A1-W1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 7.364482038703101,
+          "occVolume": 7.364482041401857,
+          "volumeAbsoluteError": 2.698755885433002e-9
+        },
+        {
+          "objectId": "A1-W2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 9.04182372003177,
+          "occVolume": 9.041823721026494,
+          "volumeAbsoluteError": 9.947243029273523e-10
+        },
+        {
+          "objectId": "A1-W3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 19.5912,
+          "occVolume": 19.59120000000115,
+          "volumeAbsoluteError": 1.1510792319313623e-12
+        },
+        {
+          "objectId": "A1-W4",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 15.028200000000002,
+          "occVolume": 15.02819999999974,
+          "volumeAbsoluteError": 2.611244553918368e-13
+        },
+        {
+          "objectId": "A1-C0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.47560000000021,
+          "volumeAbsoluteError": 2.0872192862952943e-13
+        },
+        {
+          "objectId": "A1-C1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475599999999849,
+          "volumeAbsoluteError": 1.5187850976872141e-13
+        },
+        {
+          "objectId": "A1-C2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475600000000668,
+          "volumeAbsoluteError": 6.67021993194794e-13
+        },
+        {
+          "objectId": "A1-C3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.475600000000001,
+          "occVolume": 5.475599999999721,
+          "volumeAbsoluteError": 2.7977620220553945e-13
+        },
+        {
+          "objectId": "A2-W0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 17.355600000000003,
+          "occVolume": 17.355600000000777,
+          "volumeAbsoluteError": 7.744915819785092e-13
+        },
+        {
+          "objectId": "A2-W1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 7.271576925819041,
+          "occVolume": 7.271576928486718,
+          "volumeAbsoluteError": 2.6676776343492747e-9
+        },
+        {
+          "objectId": "A2-W2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 8.929068409735535,
+          "occVolume": 8.929068410718946,
+          "volumeAbsoluteError": 9.83410686217212e-10
+        },
+        {
+          "objectId": "A2-W3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 19.3536,
+          "occVolume": 19.3536000000003,
+          "volumeAbsoluteError": 2.984279490192421e-13
+        },
+        {
+          "objectId": "A2-W4",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 14.844600000000002,
+          "occVolume": 14.8446000000003,
+          "volumeAbsoluteError": 2.984279490192421e-13
+        },
+        {
+          "objectId": "A2-C0",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.4108,
+          "occVolume": 5.410800000000563,
+          "volumeAbsoluteError": 5.631051180898794e-13
+        },
+        {
+          "objectId": "A2-C1",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.4108,
+          "occVolume": 5.410800000000019,
+          "volumeAbsoluteError": 1.865174681370263e-14
+        },
+        {
+          "objectId": "A2-C2",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.4108,
+          "occVolume": 5.410799999999643,
+          "volumeAbsoluteError": 3.5704772471945034e-13
+        },
+        {
+          "objectId": "A2-C3",
+          "ifcClass": "IfcWall",
+          "referenceVolume": 5.4108,
+          "occVolume": 5.410800000000705,
+          "volumeAbsoluteError": 7.052136652418994e-13
+        },
+        {
+          "objectId": "A0-D0",
+          "ifcClass": "IfcDoor",
+          "referenceVolume": 0.11980800000000001,
+          "occVolume": 0.11980799999992024,
+          "volumeAbsoluteError": 7.97695243193175e-14
+        },
+        {
+          "objectId": "A0-O1",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999978432,
+          "volumeAbsoluteError": 2.1567470032124447e-13
+        },
+        {
+          "objectId": "A0-O2",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.048844799999964536,
+          "volumeAbsoluteError": 3.545774784896594e-14
+        },
+        {
+          "objectId": "A0-O3",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999986927,
+          "volumeAbsoluteError": 1.3072182225570828e-13
+        },
+        {
+          "objectId": "A0-O4",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000016755,
+          "volumeAbsoluteError": 1.6755347109764784e-13
+        },
+        {
+          "objectId": "A1-D0",
+          "ifcClass": "IfcDoor",
+          "referenceVolume": 0.11980800000000001,
+          "occVolume": 0.11980799999963665,
+          "volumeAbsoluteError": 3.633621181720059e-13
+        },
+        {
+          "objectId": "A1-O1",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999941435,
+          "volumeAbsoluteError": 5.856426454897701e-13
+        },
+        {
+          "objectId": "A1-O2",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999964231,
+          "volumeAbsoluteError": 3.576861029586098e-13
+        },
+        {
+          "objectId": "A1-O3",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.0488448000000977,
+          "volumeAbsoluteError": 9.770656506091768e-14
+        },
+        {
+          "objectId": "A1-O4",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884480000032468,
+          "volumeAbsoluteError": 3.2468472355162703e-13
+        },
+        {
+          "objectId": "A2-D0",
+          "ifcClass": "IfcDoor",
+          "referenceVolume": 0.11980800000000001,
+          "occVolume": 0.11980800000048998,
+          "volumeAbsoluteError": 4.899691763426972e-13
+        },
+        {
+          "objectId": "A2-O1",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.048844799998278426,
+          "volumeAbsoluteError": 1.721567333134999e-12
+        },
+        {
+          "objectId": "A2-O2",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.048844799999336955,
+          "volumeAbsoluteError": 6.630390680939513e-13
+        },
+        {
+          "objectId": "A2-O3",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999873364,
+          "volumeAbsoluteError": 1.266355076356973e-12
+        },
+        {
+          "objectId": "A2-O4",
+          "ifcClass": "IfcWindow",
+          "referenceVolume": 0.048844799999999994,
+          "occVolume": 0.04884479999964239,
+          "volumeAbsoluteError": 3.576028362317629e-13
+        },
+        {
+          "objectId": "A0-R",
+          "ifcClass": "IfcSpace",
+          "referenceVolume": 1295.4803495685426,
+          "occVolume": 1295.4803493816253,
+          "volumeAbsoluteError": 1.8691730474529322e-7
+        },
+        {
+          "objectId": "A1-R",
+          "ifcClass": "IfcSpace",
+          "referenceVolume": 1158.3924818893317,
+          "occVolume": 1158.3924817221946,
+          "volumeAbsoluteError": 1.671371592237847e-7
+        },
+        {
+          "objectId": "A2-R",
+          "ifcClass": "IfcSpace",
+          "referenceVolume": 1144.6836951214107,
+          "occVolume": 1144.683694956251,
+          "volumeAbsoluteError": 1.651596903684549e-7
+        },
+        {
+          "objectId": "A0-S",
+          "ifcClass": "IfcSlab",
+          "referenceVolume": 78.43,
+          "occVolume": 78.43000000000008,
+          "volumeAbsoluteError": 7.105427357601002e-14
+        },
+        {
+          "objectId": "A1-S",
+          "ifcClass": "IfcSlab",
+          "referenceVolume": 78.43,
+          "occVolume": 78.42999999999914,
+          "volumeAbsoluteError": 8.668621376273222e-13
+        },
+        {
+          "objectId": "A2-S",
+          "ifcClass": "IfcSlab",
+          "referenceVolume": 92.69,
+          "occVolume": 92.69000000000202,
+          "volumeAbsoluteError": 2.0179413695586845e-12
+        }
+      ],
+      "ifcSHA256": "65c5194e393be404bce6f7636a0f48d84b77cd6800b57f0bcda4b5f4acc257ca"
+    }
+  ],
+  "objectChecks": 192,
+  "stairHostCase": {
+    "name": "actual-stair-host",
+    "schemaErrors": 0,
+    "representedProductChecks": 72,
+    "flightCount": 4,
+    "holes": [
+      {
+        "hostId": "A0-S",
+        "sourceSlabId": "slab-L01",
+        "holeArea": 9.999999999999998,
+        "hostThickness": 0.22,
+        "remainingSlabArea": 346.5,
+        "removedMaterialVolume": 2.1999999999999997,
+        "ifcCutterOverrunPerFace": 0.01,
+        "occOpeningCutterVolume": 2.4000000000000727
+      },
+      {
+        "hostId": "A1-S",
+        "sourceSlabId": "slab-L02",
+        "holeArea": 9.999999999999998,
+        "hostThickness": 0.22,
+        "remainingSlabArea": 346.5,
+        "removedMaterialVolume": 2.1999999999999997,
+        "ifcCutterOverrunPerFace": 0.01,
+        "occOpeningCutterVolume": 2.4000000000000927
+      }
+    ],
+    "checks": [
+      {
+        "objectId": "CORE-L01-SPACE",
+        "ifcClass": "IfcSpace",
+        "occVolume": 64.89599999999986,
+        "volumeAbsoluteError": 1.4210854715202004e-13
+      },
+      {
+        "objectId": "CORE-L02-SPACE",
+        "ifcClass": "IfcSpace",
+        "occVolume": 64.89599999999983,
+        "volumeAbsoluteError": 1.7053025658242404e-13
+      },
+      {
+        "objectId": "CORE-L03-SPACE",
+        "ifcClass": "IfcSpace",
+        "occVolume": 64.12800000000007,
+        "volumeAbsoluteError": 7.105427357601002e-14
+      },
+      {
+        "objectId": "CORE-L01-S",
+        "ifcClass": "IfcWall",
+        "occVolume": 1.3500000000001466,
+        "volumeAbsoluteError": 1.4921397450962104e-13
+      },
+      {
+        "objectId": "CORE-L01-N",
+        "ifcClass": "IfcWall",
+        "occVolume": 1.8252000000000002,
+        "volumeAbsoluteError": 3.1086244689504383e-15
+      },
+      {
+        "objectId": "CORE-L01-W",
+        "ifcClass": "IfcWall",
+        "occVolume": 4.112784000000147,
+        "volumeAbsoluteError": 1.5543122344752192e-13
+      },
+      {
+        "objectId": "CORE-L01-E",
+        "ifcClass": "IfcWall",
+        "occVolume": 4.112783999999937,
+        "volumeAbsoluteError": 5.417888360170764e-14
+      },
+      {
+        "objectId": "CORE-L02-S",
+        "ifcClass": "IfcWall",
+        "occVolume": 1.3500000000002685,
+        "volumeAbsoluteError": 2.7111646261346323e-13
+      },
+      {
+        "objectId": "CORE-L02-N",
+        "ifcClass": "IfcWall",
+        "occVolume": 1.8252000000002226,
+        "volumeAbsoluteError": 2.2537527399890678e-13
+      },
+      {
+        "objectId": "CORE-L02-W",
+        "ifcClass": "IfcWall",
+        "occVolume": 4.112783999999756,
+        "volumeAbsoluteError": 2.362554596402333e-13
+      },
+      {
+        "objectId": "CORE-L02-E",
+        "ifcClass": "IfcWall",
+        "occVolume": 4.112784000000213,
+        "volumeAbsoluteError": 2.2026824808563106e-13
+      },
+      {
+        "objectId": "CORE-L03-S",
+        "ifcClass": "IfcWall",
+        "occVolume": 1.3284000000002147,
+        "volumeAbsoluteError": 2.1782575743145571e-13
+      },
+      {
+        "objectId": "CORE-L03-N",
+        "ifcClass": "IfcWall",
+        "occVolume": 1.8036000000002634,
+        "volumeAbsoluteError": 2.6689761511988763e-13
+      },
+      {
+        "objectId": "CORE-L03-W",
+        "ifcClass": "IfcWall",
+        "occVolume": 4.064112000000354,
+        "volumeAbsoluteError": 3.632649736573512e-13
+      },
+      {
+        "objectId": "CORE-L03-E",
+        "ifcClass": "IfcWall",
+        "occVolume": 4.064112000000222,
+        "volumeAbsoluteError": 2.3092638912203256e-13
+      },
+      {
+        "objectId": "CORE-L01-DOOR",
+        "ifcClass": "IfcDoor",
+        "occVolume": 0.11880000000007725,
+        "volumeAbsoluteError": 7.262246359829305e-14
+      },
+      {
+        "objectId": "CORE-L02-DOOR",
+        "ifcClass": "IfcDoor",
+        "occVolume": 0.1187999999999642,
+        "volumeAbsoluteError": 4.043987367197133e-14
+      },
+      {
+        "objectId": "CORE-L03-DOOR",
+        "ifcClass": "IfcDoor",
+        "occVolume": 0.11880000000019209,
+        "volumeAbsoluteError": 1.8746115770795768e-13
+      },
+      {
+        "objectId": "stair-CORE-L01-SPACE-to-L02-flight-1",
+        "ifcClass": "IfcStairFlight",
+        "occVolume": 1.0538181696001516,
+        "volumeAbsoluteError": 1.2218032585664673e-8
+      },
+      {
+        "objectId": "stair-CORE-L01-SPACE-to-L02-flight-2",
+        "ifcClass": "IfcStairFlight",
+        "occVolume": 1.0538181695999358,
+        "volumeAbsoluteError": 1.221824930119908e-8
+      },
+      {
+        "objectId": "stair-CORE-L01-SPACE-to-L02-landing",
+        "ifcClass": "IfcSlab",
+        "occVolume": 0.5399999999999069,
+        "volumeAbsoluteError": 9.259260025373806e-14
+      },
+      {
+        "objectId": "stair-CORE-L02-SPACE-to-L03-flight-1",
+        "ifcClass": "IfcStairFlight",
+        "occVolume": 1.0538181696007887,
+        "volumeAbsoluteError": 1.2217395095603933e-8
+      },
+      {
+        "objectId": "stair-CORE-L02-SPACE-to-L03-flight-2",
+        "ifcClass": "IfcStairFlight",
+        "occVolume": 1.0538181696006172,
+        "volumeAbsoluteError": 1.221756762426196e-8
+      },
+      {
+        "objectId": "stair-CORE-L02-SPACE-to-L03-landing",
+        "ifcClass": "IfcSlab",
+        "occVolume": 0.5399999999999634,
+        "volumeAbsoluteError": 3.5416114485542494e-14
+      },
+      {
+        "objectId": "A0-W0",
+        "ifcClass": "IfcWall",
+        "occVolume": 17.571600000000103,
+        "volumeAbsoluteError": 1.0302869668521453e-13
+      },
+      {
+        "objectId": "A0-W1",
+        "ifcClass": "IfcWall",
+        "occVolume": 7.364482041402384,
+        "volumeAbsoluteError": 2.6992834634143037e-9
+      },
+      {
+        "objectId": "A0-W2",
+        "ifcClass": "IfcWall",
+        "occVolume": 9.041823721026395,
+        "volumeAbsoluteError": 9.946266033011852e-10
+      },
+      {
+        "objectId": "A0-W3",
+        "ifcClass": "IfcWall",
+        "occVolume": 19.591200000001116,
+        "volumeAbsoluteError": 1.1155520951433573e-12
+      },
+      {
+        "objectId": "A0-W4",
+        "ifcClass": "IfcWall",
+        "occVolume": 15.028199999999966,
+        "volumeAbsoluteError": 3.552713678800501e-14
+      },
+      {
+        "objectId": "A0-C0",
+        "ifcClass": "IfcWall",
+        "occVolume": 5.475599999999762,
+        "volumeAbsoluteError": 2.3803181647963356e-13
+      },
+      {
+        "objectId": "A0-C1",
+        "ifcClass": "IfcWall",
+        "occVolume": 5.475600000000024,
+        "volumeAbsoluteError": 2.398081733190338e-14
+      },
+      {
+        "objectId": "A0-C2",
+        "ifcClass": "IfcWall",
+        "occVolume": 5.475600000000393,
+        "volumeAbsoluteError": 3.9257486150745535e-13
+      },
+      {
+        "objectId": "A0-C3",
+        "ifcClass": "IfcWall",
+        "occVolume": 5.475599999999986,
+        "volumeAbsoluteError": 1.4210854715202004e-14
+      },
+      {
+        "objectId": "A1-W0",
+        "ifcClass": "IfcWall",
+        "occVolume": 17.571599999999712,
+        "volumeAbsoluteError": 2.877698079828406e-13
+      },
+      {
+        "objectId": "A1-W1",
+        "ifcClass": "IfcWall",
+        "occVolume": 7.364482041401633,
+        "volumeAbsoluteError": 2.6985320644712374e-9
+      },
+      {
+        "objectId": "A1-W2",
+        "ifcClass": "IfcWall",
+        "occVolume": 9.041823721026347,
+        "volumeAbsoluteError": 9.945786416665214e-10
+      },
+      {
+        "objectId": "A1-W3",
+        "ifcClass": "IfcWall",
+        "occVolume": 19.591200000002377,
+        "volumeAbsoluteError": 2.376765451117535e-12
+      },
+      {
+        "objectId": "A1-W4",
+        "ifcClass": "IfcWall",
+        "occVolume": 15.028199999999682,
+        "volumeAbsoluteError": 3.197442310920451e-13
+      },
+      {
+        "objectId": "A1-C0",
+        "ifcClass": "IfcWall",
+        "occVolume": 5.475599999999986,
+        "volumeAbsoluteError": 1.4210854715202004e-14
+      },
+      {
+        "objectId": "A1-C1",
+        "ifcClass": "IfcWall",
+        "occVolume": 5.475599999999716,
+        "volumeAbsoluteError": 2.8421709430404007e-13
+      },
+      {
+        "objectId": "A1-C2",
+        "ifcClass": "IfcWall",
+        "occVolume": 5.4756000000002985,
+        "volumeAbsoluteError": 2.984279490192421e-13
+      },
+      {
+        "objectId": "A1-C3",
+        "ifcClass": "IfcWall",
+        "occVolume": 5.475599999999806,
+        "volumeAbsoluteError": 1.936228954946273e-13
+      },
+      {
+        "objectId": "A2-W0",
+        "ifcClass": "IfcWall",
+        "occVolume": 17.35559999999998,
+        "volumeAbsoluteError": 1.7763568394002505e-14
+      },
+      {
+        "objectId": "A2-W1",
+        "ifcClass": "IfcWall",
+        "occVolume": 7.271576928485349,
+        "volumeAbsoluteError": 2.666308063226097e-9
+      },
+      {
+        "objectId": "A2-W2",
+        "ifcClass": "IfcWall",
+        "occVolume": 8.929068410716354,
+        "volumeAbsoluteError": 9.80818981588527e-10
+      },
+      {
+        "objectId": "A2-W3",
+        "ifcClass": "IfcWall",
+        "occVolume": 19.353600000003638,
+        "volumeAbsoluteError": 3.637978807091713e-12
+      },
+      {
+        "objectId": "A2-W4",
+        "ifcClass": "IfcWall",
+        "occVolume": 14.844599999999552,
+        "volumeAbsoluteError": 4.4941828036826337e-13
+      },
+      {
+        "objectId": "A2-C0",
+        "ifcClass": "IfcWall",
+        "occVolume": 5.41079999999981,
+        "volumeAbsoluteError": 1.900701818158268e-13
+      },
+      {
+        "objectId": "A2-C1",
+        "ifcClass": "IfcWall",
+        "occVolume": 5.410799999999265,
+        "volumeAbsoluteError": 7.354117315117037e-13
+      },
+      {
+        "objectId": "A2-C2",
+        "ifcClass": "IfcWall",
+        "occVolume": 5.410799999999644,
+        "volumeAbsoluteError": 3.561595462997502e-13
+      },
+      {
+        "objectId": "A2-C3",
+        "ifcClass": "IfcWall",
+        "occVolume": 5.41079999999988,
+        "volumeAbsoluteError": 1.199040866595169e-13
+      },
+      {
+        "objectId": "A0-D0",
+        "ifcClass": "IfcDoor",
+        "occVolume": 0.11980799999992024,
+        "volumeAbsoluteError": 7.968625759247061e-14
+      },
+      {
+        "objectId": "A0-O1",
+        "ifcClass": "IfcWindow",
+        "occVolume": 0.04884479999978432,
+        "volumeAbsoluteError": 2.1565388363953275e-13
+      },
+      {
+        "objectId": "A0-O2",
+        "ifcClass": "IfcWindow",
+        "occVolume": 0.048844799999964536,
+        "volumeAbsoluteError": 3.5388358909926865e-14
+      },
+      {
+        "objectId": "A0-O3",
+        "ifcClass": "IfcWindow",
+        "occVolume": 0.04884479999986927,
+        "volumeAbsoluteError": 1.3082590566426688e-13
+      },
+      {
+        "objectId": "A0-O4",
+        "ifcClass": "IfcWindow",
+        "occVolume": 0.04884480000016755,
+        "volumeAbsoluteError": 1.6753265441593612e-13
+      },
+      {
+        "objectId": "A1-D0",
+        "ifcClass": "IfcDoor",
+        "occVolume": 0.11980800000003392,
+        "volumeAbsoluteError": 3.3986702341337605e-14
+      },
+      {
+        "objectId": "A1-O1",
+        "ifcClass": "IfcWindow",
+        "occVolume": 0.04884480000009767,
+        "volumeAbsoluteError": 9.769962616701378e-14
+      },
+      {
+        "objectId": "A1-O2",
+        "ifcClass": "IfcWindow",
+        "occVolume": 0.048844799999944316,
+        "volumeAbsoluteError": 5.560829574591253e-14
+      },
+      {
+        "objectId": "A1-O3",
+        "ifcClass": "IfcWindow",
+        "occVolume": 0.0488448000012345,
+        "volumeAbsoluteError": 1.2344014699294803e-12
+      },
+      {
+        "objectId": "A1-O4",
+        "ifcClass": "IfcWindow",
+        "occVolume": 0.04884479999941527,
+        "volumeAbsoluteError": 5.84747528176166e-13
+      },
+      {
+        "objectId": "A2-D0",
+        "ifcClass": "IfcDoor",
+        "occVolume": 0.11980799999969481,
+        "volumeAbsoluteError": 3.0511704274260865e-13
+      },
+      {
+        "objectId": "A2-O1",
+        "ifcClass": "IfcWindow",
+        "occVolume": 0.04884479999964316,
+        "volumeAbsoluteError": 3.568118023267175e-13
+      },
+      {
+        "objectId": "A2-O2",
+        "ifcClass": "IfcWindow",
+        "occVolume": 0.04884480000237042,
+        "volumeAbsoluteError": 2.370492691028403e-12
+      },
+      {
+        "objectId": "A2-O3",
+        "ifcClass": "IfcWindow",
+        "occVolume": 0.048844800001461484,
+        "volumeAbsoluteError": 1.4613865673140936e-12
+      },
+      {
+        "objectId": "A2-O4",
+        "ifcClass": "IfcWindow",
+        "occVolume": 0.04884480000009745,
+        "volumeAbsoluteError": 9.74359481986653e-14
+      },
+      {
+        "objectId": "A0-R",
+        "ifcClass": "IfcSpace",
+        "occVolume": 1081.6205137221941,
+        "volumeAbsoluteError": 1.6713738659746014e-7
+      },
+      {
+        "objectId": "A1-R",
+        "ifcClass": "IfcSpace",
+        "occVolume": 1081.6205137221948,
+        "volumeAbsoluteError": 1.671367044764338e-7
+      },
+      {
+        "objectId": "A2-R",
+        "ifcClass": "IfcSpace",
+        "occVolume": 1068.8202709562513,
+        "volumeAbsoluteError": 1.6515923562110402e-7
+      },
+      {
+        "objectId": "A0-S",
+        "ifcClass": "IfcSlab",
+        "occVolume": 76.22999999999955,
+        "volumeAbsoluteError": 4.547473508864641e-13
+      },
+      {
+        "objectId": "A1-S",
+        "ifcClass": "IfcSlab",
+        "occVolume": 76.22999999999944,
+        "volumeAbsoluteError": 5.684341886080801e-13
+      },
+      {
+        "objectId": "A2-S",
+        "ifcClass": "IfcSlab",
+        "occVolume": 92.68999999999743,
+        "volumeAbsoluteError": 2.5721647034515627e-12
+      }
+    ],
+    "ifcSHA256": "8a53aa0a9ee398a07397421dcfaf1c374cb708c681b21cc6348ba08a335c800b"
+  },
+  "createdAt": "2026-12-06T15:20:11.791Z",
+  "sourceFiles": {
+    "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+    "dist/core/bim-authoring-commands.js": "668c46bcc19752fc5130eb879b3f7a8f365d487a8b0247d7b9703cec51c7f8b4",
+    "dist/core/bim-schema.js": "2f31ccc88a23d528321e63506b9af2e1c46ec0f0952d6fa0c563eafc53d5ada8",
+    "dist/core/bim-model.js": "112508db5cd2335061a78f27352130a93baf08c47928d7601473040653237607",
+    "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+    "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+    "dist/core/building-io.js": "b503d04f36795821330cba9d08cad0ce3ba7a87d985516592bf101cf8a3f4f61",
+    "dist/core/bim-drawings.js": "b3b79dbb2cd4a87a50f990cf4ba3d601ba52f3a7a88bd8e20aa23af513534fbe",
+    "scripts/validate-bim-authoring.py": "e6fe3ed636bbec6afde09b7f57fba49a1373e0632370b6cf2e205e0b094e868b"
+  }
+}

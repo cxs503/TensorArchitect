@@ -24,3 +24,6 @@ docs/design-presets-validation.json
 docs/spatial-design-validation.json
 docs/facade-file-validation.json
 docs/project-worker-validation.json
+dist/bim-example.tensorarchitect-building.json
+docs/bim-file-validation.json
+

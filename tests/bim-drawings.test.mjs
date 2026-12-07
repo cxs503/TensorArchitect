@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {createBimProject,createBimDemoProject,applyBimCommands,listBimObjects} from '../dist/core/bim-model.js';
+import {createBimDrawingView,createBimDrawingSet,exportBimDrawingSVG,exportBimDrawingDXF} from '../dist/core/bim-drawings.js';
+
+const near=(a,b,tol=1e-7)=>assert.ok(Math.abs(a-b)<tol,`${a} != ${b}`);
+const has=(view,id,role)=>view.primitives.some(e=>e.objectId===id&&(!role||e.role===role));
+const add=(p,geometry,extra={})=>applyBimCommands(p,[{op:'add',collection:'elements',value:{id:'TEST',name:'图纸校验构件',category:'equipment',levelId:p.levels[0].id,geometry,...extra}}]);
+
+test('full BIM drawings include native architecture, structure and MEP with actual cut/overhead geometry',()=>{
+  const p=createBimDemoProject(),before=structuredClone(p),view=createBimDrawingView(p,{kind:'plan',levelId:p.levels[0].id});
+  for(const category of ['wall','door','window','column','beam','pipe','duct','cabletray','equipment','foundation','furniture'])assert.ok(view.primitives.some(e=>e.category===category),category+' is drawn from the same model');
+  const column=p.bim.elements.find(e=>e.category==='column'),beam=p.bim.elements.find(e=>e.category==='beam'),duct=p.bim.elements.find(e=>e.category==='duct');
+  assert.ok(has(view,column.id,'cut'));assert.ok(has(view,beam.id,'overhead'));assert.ok(has(view,duct.id,'overhead'));
+  assert.ok(view.primitives.some(e=>e.role==='space-label'&&e.text.includes('m²')));assert.deepEqual(p,before);
+  const svg=exportBimDrawingSVG(p);assert.match(svg,/<svg[^>]*width="420mm" height="297mm" viewBox="0 0 420 297"/);assert.match(svg,/data-layer="TA_DUCT"/);assert.match(svg,/data-role="cut"/);assert.match(svg,/未进行隐藏线消除/);assert.match(svg,/data-scale="100"/);assert.doesNotMatch(svg,/NaN|Infinity/);
+});
+
+test('BIM plan cuts retain actual concave/void contours and cross-storey risers',()=>{
+  let p=createBimProject();const level=p.levels[0],building=p.buildings[0];
+  p=add(p,{kind:'extrusion',profile:[[2,2],[6,2],[6,6],[2,6]],holes:[[[3,3],[5,3],[5,5],[3,5]]],z:0,height:2});
+  const view=createBimDrawingView(p,{kind:'plan',levelId:level.id,cutHeight:1}),cuts=view.primitives.filter(e=>e.objectId==='TEST'&&e.role==='cut');assert.equal(cuts.length,8);
+  near(cuts.reduce((s,e)=>s+Math.hypot(e.points[1][0]-e.points[0][0],e.points[1][1]-e.points[0][1]),0),24);
+  assert.ok(cuts.some(e=>e.points.every(pt=>Math.abs(pt[0]-(building.x+3))<1e-7)),'inner edge remains a real hole');
+  const high=createBimDrawingView(p,{kind:'plan',cutHeight:3});assert.ok(!has(high,'TEST','cut'));assert.ok(has(high,'TEST','projection'));
+  const demo=createBimDemoProject(),riser=demo.bim.elements.find(e=>e.name==='给水立管'),upper=createBimDrawingView(demo,{kind:'plan',levelId:demo.levels[1].id});assert.ok(has(upper,riser.id,'cut'),'riser on first level still cuts the second-level plan');
+});
+
+test('BIM section and elevation use declared world coordinates and section direction',()=>{
+  let p=createBimProject();const b=p.buildings[0];p=add(p,{kind:'box',x:4,y:5,z:1,width:2,depth:3,height:2});
+  const section=createBimDrawingView(p,{kind:'section',axis:'x',position:b.x+5});const cuts=section.primitives.filter(e=>e.objectId==='TEST'&&e.role==='cut');assert.equal(cuts.length,4);
+  const points=cuts.flatMap(e=>e.points);near(Math.min(...points.map(p=>p[0])),b.y+5);near(Math.max(...points.map(p=>p[0])),b.y+8);near(Math.min(...points.map(p=>p[1])),1);near(Math.max(...points.map(p=>p[1])),3);
+  assert.match(section.subtitle,/世界剖切平面 x=/);assert.match(section.subtitle,/−X/);
+  const removed=createBimDrawingView(p,{kind:'section',axis:'x',position:b.x+3});assert.ok(!has(removed,'TEST'),'east-side front geometry is removed by the declared cutaway');
+  const elevation=createBimDrawingView(p,{kind:'elevation',axis:'y'});assert.ok(has(elevation,'TEST','projection'));assert.ok(!elevation.primitives.some(p=>p.role==='cut'));assert.match(elevation.subtitle,/未进行隐藏线消除/);
+  assert.throws(()=>createBimDrawingView(p,{kind:'section',axis:'y',position:9999}),/没有可出图/);
+});
+
+test('BIM negative relative plan cut exports the actual underground foundation section',()=>{
+  const p=createBimDemoProject(),foundation=p.bim.elements.find(e=>e.category==='foundation'),view=createBimDrawingView(p,{kind:'plan',levelId:foundation.levelId,cutHeight:-.35});
+  assert.equal(view.view.position,-.35);const cuts=view.primitives.filter(e=>e.objectId===foundation.id&&e.role==='cut');assert.equal(cuts.length,4);
+  near(cuts.reduce((s,e)=>s+Math.hypot(e.points[1][0]-e.points[0][0],e.points[1][1]-e.points[0][1]),0),6.4);
+  assert.match(exportBimDrawingSVG(p,{kind:'plan',cutHeight:-.35}),/data-cut-position="-0.35"/);assert.match(exportBimDrawingDXF(p,{kind:'plan',cutHeight:-.35}),/TA_FOUNDATION/);
+});
+
+test('BIM A3 layout changes scale explicitly and never clips the geometry extents',()=>{
+  let p=createBimProject();p=add(p,{kind:'box',x:-300,y:-50,z:0,width:600,depth:100,height:20});
+  const view=createBimDrawingView(p,{kind:'plan',scale:100}),layout=view.layout;assert.ok(layout.scale>100);assert.equal(layout.scaleAdjusted,true);assert.ok(layout.drawingSize[0]<=362+1e-6);assert.ok(layout.drawingSize[1]<=187+1e-6);
+  for(const e of view.primitives.filter(e=>e.type==='line'))for(const [x,y] of e.points){const sx=layout.origin[0]+(x-view.bounds.min[0])*layout.factor,sy=layout.origin[1]+(view.bounds.max[1]-y)*layout.factor;assert.ok(sx>=25-1e-6&&sx<=387+1e-6);assert.ok(sy>=43-1e-6&&sy<=230+1e-6);}
+  const svg=exportBimDrawingSVG(p,{kind:'plan',scale:100});assert.match(svg,/按图幅调整/);assert.match(svg,new RegExp('data-scale="'+layout.scale+'"'));assert.match(exportBimDrawingDXF(p),/600000 mm/);
+});
+
+test('BIM SVG escapes imported text and DXF options and XDATA retain native IDs safely',()=>{
+  const p=createBimProject({name:'图纸 <script>alert(1)</script> & "test"'}),svg=exportBimDrawingSVG(p);assert.doesNotMatch(svg,/<script>/);assert.match(svg,/&lt;script&gt;/);assert.match(svg,/&amp;/);
+  for(const options of [{kind:'camera'},{axis:'z'},{levelId:'missing'},{scale:0},{position:Infinity},{kind:'plan',cutHeight:-1001},{unknown:true}])assert.throws(()=>createBimDrawingView(p,options));
+  const dxf=exportBimDrawingDXF(p);assert.match(dxf,/\$INSUNITS\n70\n4\n/);assert.match(dxf,/1001\nTA_BIM\n/);assert.match(dxf,/objectId=/);assert.match(dxf,/projection=wireframe-no-hidden-line-removal/);
+});
+
+test('BIM drawing set has complete view index and collision-free portable filenames',()=>{
+  const p=createBimDemoProject(),set=createBimDrawingSet(p);assert.equal(set.sheets.length,p.levels.length+p.buildings.length*4);assert.equal(set.files.length,set.sheets.length*2+2);assert.ok(set.files.some(f=>f.name==='BIM-drawing-book.html'&&f.content.includes('window.print()')));assert.equal(set.index.units,'mm');
+  assert.equal(new Set(set.files.map(f=>f.name)).size,set.files.length);assert.ok(set.files.every(f=>/^[A-Za-z0-9_.-]+$/.test(f.name)&&f.name.length<255));
+  const ids=new Set(listBimObjects(p).map(o=>o.id));for(const sheet of set.sheets){assert.ok(set.files.some(f=>f.name===sheet.svg));assert.ok(set.files.some(f=>f.name===sheet.dxf));assert.ok(sheet.objectIds.every(id=>ids.has(id)));}
+  const special=createBimProject();const old=special.levels[0].id;special.levels[0].id='L:A';for(const collection of ['walls','spaces'])for(const item of special[collection])if(item.levelId===old)item.levelId='L:A';special.levels[1].id='L_A';for(const collection of ['walls','spaces'])for(const item of special[collection])if(item.levelId==='L02')item.levelId='L_A';const named=createBimDrawingSet(special);assert.equal(new Set(named.files.map(f=>f.name)).size,named.files.length);
+});
+
+test('BIM DXF is independently parsed/audited with ezdxf and geometry/XDATA are exact millimetres',()=>{
+  const p=createBimDemoProject(),options={kind:'section',axis:'x',position:p.buildings[0].x+8.5},view=createBimDrawingView(p,options),dxf=exportBimDrawingDXF(p,options),svg=exportBimDrawingSVG(p,options),line=view.primitives.find(e=>e.type==='line'&&e.role==='cut'&&e.category==='duct');assert.ok(line);
+  const program=`import io,json,sys,xml.etree.ElementTree as ET\nimport ezdxf\nd=json.load(sys.stdin);doc=ezdxf.read(io.StringIO(d['dxf']));audit=doc.audit();assert not audit.errors and not audit.fixes;assert doc.header['$INSUNITS']==4\nroot=ET.fromstring(d['svg']);assert root.attrib['width']=='420mm' and root.attrib['height']=='297mm'\nlinked=list(doc.modelspace());assert all(e.has_xdata('TA_BIM') for e in linked)\nmatch=[]\nfor e in linked:\n data=dict(str(t.value).split('=',1) for t in e.get_xdata('TA_BIM') if t.code==1000)\n if e.dxftype()=='LINE' and data.get('objectId')==d['line']['objectId'] and data.get('role')=='cut':\n  a=list(e.dxf.start)[:2];b=list(e.dxf.end)[:2];expected=d['line']['points'];\n  if all(abs(a[i]-expected[0][i]*1000)<1e-4 and abs(b[i]-expected[1][i]*1000)<1e-4 for i in [0,1]):match.append(e)\nassert match,'No exact native-ID linked millimetre cut line'\nprint(json.dumps({'entities':len(linked),'errors':len(audit.errors),'fixes':len(audit.fixes),'exactLines':len(match)}))\n`;
+  const run=spawnSync(process.env.PYTHON||'python',['-c',program],{input:JSON.stringify({dxf,svg,line}),encoding:'utf8',maxBuffer:4*1024*1024});assert.equal(run.status,0,run.stderr);const report=JSON.parse(run.stdout);assert.ok(report.entities>300);assert.ok(report.exactLines>0);
+});

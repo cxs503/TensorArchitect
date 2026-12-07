@@ -1,0 +1,577 @@
+{
+  "format": "tensorarchitect-bim-production-release-validation",
+  "schemaVersion": 1,
+  "version": "0.10.0",
+  "status": "deployed",
+  "recordedAt": "2026-12-06T17:01:49.156508+00:00",
+  "applicationURL": "https://tensorarchitect.cxs503.workers.dev/bim.html",
+  "sourceRevision": "c253d03f673a62b196327f607d3455c869d2fa64",
+  "sourceContentSHA256": "3513a15e959e1cf6e086fb88d0ddf94fc4dd2ceb4ede695d4911c7b36587b628",
+  "build": {
+    "assetManifestSHA256": "03c56e3d8a21c0be093888987ca19714a4e4918e6c4cc775b5765e68bfcba3ca",
+    "deploymentManifestSHA256": "5b2e12c7548e54cfba46068e6640494b1856cf8aae0a6a30bd404568942364e4",
+    "worker": {
+      "path": "index.js",
+      "bytes": 760756,
+      "sha256": "8e6cd57f1801cd05540028ad7ed2df31ae65ea722f2cc39902e5288a088a3f87"
+    },
+    "assets": 293,
+    "assetBytes": 62294715,
+    "remoteWorldAssets": 192,
+    "gzipBase64Length": 258692,
+    "build": {
+      "version": "0.10.0",
+      "generatedAt": "2026-12-06T16:49:27.450Z",
+      "sourceRevision": "c253d03f673a62b196327f607d3455c869d2fa64",
+      "sourceDirty": false,
+      "sourceContentSHA256": "3513a15e959e1cf6e086fb88d0ddf94fc4dd2ceb4ede695d4911c7b36587b628"
+    }
+  },
+  "deployment": {
+    "format": "tensorarchitect-cloudflare-production-deployment",
+    "deployedAt": "2026-12-06T16:55:43.795Z",
+    "workerName": "tensorarchitect",
+    "url": "https://tensorarchitect.cxs503.workers.dev",
+    "sourceRevision": "c253d03f673a62b196327f607d3455c869d2fa64",
+    "sourceContentSHA256": "3513a15e959e1cf6e086fb88d0ddf94fc4dd2ceb4ede695d4911c7b36587b628",
+    "workerSHA256": "8e6cd57f1801cd05540028ad7ed2df31ae65ea722f2cc39902e5288a088a3f87",
+    "workerBytes": 760756,
+    "previousVersion": "9f9fe98f-6eb1-404e-9671-63bc6453a9ce",
+    "upload": {
+      "success": true,
+      "id": "tensorarchitect",
+      "etag": "1525d8d76dcc29ba7a86a988692ee1a3ad01dd86ba76fd8940f3893420a783d2",
+      "modified_on": "2026-12-06T16:55:42.815265Z",
+      "reportedDeploymentId": "dfa35d9d4080425eae9250a6107f9148",
+      "handlers": [
+        "fetch",
+        "queue"
+      ]
+    },
+    "deployment": [
+      {
+        "id": "6f1928d3-4bb5-4754-b3a7-1e4e7714101c",
+        "created_on": "2026-12-06T16:55:42.815265Z",
+        "versions": [
+          {
+            "version_id": "dfa35d9d-4080-425e-ae92-50a6107f9148",
+            "percentage": 100
+          }
+        ]
+      }
+    ],
+    "preservedBindings": [
+      {
+        "name": "ACCESS_ALLOWED_EMAIL",
+        "type": "plain_text",
+        "unchanged": true
+      },
+      {
+        "name": "ACCESS_AUD",
+        "type": "plain_text",
+        "unchanged": true
+      },
+      {
+        "name": "ACCESS_TEAM_DOMAIN",
+        "type": "plain_text",
+        "unchanged": true
+      },
+      {
+        "name": "AI",
+        "type": "ai",
+        "unchanged": true
+      },
+      {
+        "name": "DB",
+        "type": "d1",
+        "unchanged": true
+      },
+      {
+        "name": "DESIGN_MODEL",
+        "type": "plain_text",
+        "unchanged": true
+      },
+      {
+        "name": "DESIGN_PROVIDER",
+        "type": "plain_text",
+        "unchanged": true
+      }
+    ],
+    "bindings": [
+      {
+        "name": "ACCESS_ALLOWED_EMAIL",
+        "type": "plain_text"
+      },
+      {
+        "name": "ACCESS_AUD",
+        "type": "plain_text"
+      },
+      {
+        "name": "ACCESS_TEAM_DOMAIN",
+        "type": "plain_text"
+      },
+      {
+        "name": "AI",
+        "type": "ai"
+      },
+      {
+        "name": "ASSETS",
+        "type": "assets"
+      },
+      {
+        "name": "BIM_JOBS",
+        "type": "queue"
+      },
+      {
+        "name": "DB",
+        "type": "d1"
+      },
+      {
+        "name": "DESIGN_KERNEL_SHA256",
+        "type": "plain_text"
+      },
+      {
+        "name": "DESIGN_MODEL",
+        "type": "plain_text"
+      },
+      {
+        "name": "DESIGN_PROVIDER",
+        "type": "plain_text"
+      },
+      {
+        "name": "DESIGN_SOURCE_REVISION",
+        "type": "plain_text"
+      }
+    ],
+    "submittedAssetConfig": {
+      "run_worker_first": true,
+      "html_handling": "none",
+      "not_found_handling": "none"
+    },
+    "observability": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "redact_query_string": true,
+      "logs": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "persist": true,
+        "invocation_logs": true
+      },
+      "traces": {
+        "enabled": true,
+        "persist": true,
+        "head_sampling_rate": 1
+      }
+    }
+  },
+  "databaseMigrations": {
+    "format": "tensorarchitect-production-cde-migrations",
+    "appliedAt": "2026-12-06T16:40:18.905Z",
+    "databaseId": "1494eb87-3acb-479a-a9c6-1e98c0a2f491",
+    "migrations": [
+      {
+        "file": "drizzle/0001_bim_cde.sql",
+        "sha256": "57f88cd9ef5d00ac0bf880add9ce764cd08d228e0806550fca3ab0922d0420f9",
+        "statements": 17,
+        "passed": true
+      },
+      {
+        "file": "drizzle/0002_bim_d1_blobs.sql",
+        "sha256": "b39da04adcb6d5af9fde8bdf83b6b0895ae79026cb86b209c01e9b319f72f6d3",
+        "statements": 10,
+        "passed": true
+      }
+    ],
+    "before": [
+      [
+        {
+          "name": "building_projects",
+          "n": 0
+        },
+        {
+          "name": "building_project_revisions",
+          "n": 0
+        }
+      ]
+    ],
+    "after": [
+      [
+        {
+          "name": "building_projects",
+          "n": 0
+        },
+        {
+          "name": "building_project_revisions",
+          "n": 0
+        }
+      ]
+    ],
+    "schema": [
+      {
+        "name": "cde_audit",
+        "type": "table"
+      },
+      {
+        "name": "cde_audit_no_delete",
+        "type": "trigger"
+      },
+      {
+        "name": "cde_audit_no_update",
+        "type": "trigger"
+      },
+      {
+        "name": "cde_audit_workspace_time",
+        "type": "index"
+      },
+      {
+        "name": "cde_blob_chunk_closed",
+        "type": "trigger"
+      },
+      {
+        "name": "cde_blob_chunk_no_delete",
+        "type": "trigger"
+      },
+      {
+        "name": "cde_blob_chunk_no_update",
+        "type": "trigger"
+      },
+      {
+        "name": "cde_blob_chunks",
+        "type": "table"
+      },
+      {
+        "name": "cde_blob_complete_immutable",
+        "type": "trigger"
+      },
+      {
+        "name": "cde_blob_daily_usage",
+        "type": "table"
+      },
+      {
+        "name": "cde_blob_manifest_no_delete",
+        "type": "trigger"
+      },
+      {
+        "name": "cde_blob_objects",
+        "type": "table"
+      },
+      {
+        "name": "cde_blob_objects_workspace",
+        "type": "index"
+      },
+      {
+        "name": "cde_blob_usage",
+        "type": "table"
+      },
+      {
+        "name": "cde_issue_versions",
+        "type": "table"
+      },
+      {
+        "name": "cde_issue_versions_no_delete",
+        "type": "trigger"
+      },
+      {
+        "name": "cde_issue_versions_no_update",
+        "type": "trigger"
+      },
+      {
+        "name": "cde_issues",
+        "type": "table"
+      },
+      {
+        "name": "cde_jobs",
+        "type": "table"
+      },
+      {
+        "name": "cde_jobs_status",
+        "type": "index"
+      },
+      {
+        "name": "cde_members",
+        "type": "table"
+      },
+      {
+        "name": "cde_members_user",
+        "type": "index"
+      },
+      {
+        "name": "cde_model_versions",
+        "type": "table"
+      },
+      {
+        "name": "cde_model_versions_no_delete",
+        "type": "trigger"
+      },
+      {
+        "name": "cde_model_versions_no_update",
+        "type": "trigger"
+      },
+      {
+        "name": "cde_models",
+        "type": "table"
+      },
+      {
+        "name": "cde_workspaces",
+        "type": "table"
+      }
+    ],
+    "additiveOnly": true
+  },
+  "queue": {
+    "created": {
+      "type": "worker",
+      "consumer_id": "6cca41055ad7426482d2e748b9d30bc8",
+      "queue_name": "tensorarchitect-bim-jobs",
+      "script_name": "tensorarchitect",
+      "settings": {
+        "batch_size": 1,
+        "max_retries": 3,
+        "max_wait_time_ms": 1000,
+        "max_concurrency": 1,
+        "retry_delay": 30
+      },
+      "dead_letter_queue": "",
+      "created_on": "2026-12-06T16:56:06.132649Z"
+    },
+    "readback": [
+      {
+        "script": "tensorarchitect",
+        "settings": {
+          "batch_size": 1,
+          "max_retries": 3,
+          "max_wait_time_ms": 1000,
+          "max_concurrency": 1,
+          "retry_delay": 30
+        },
+        "type": "worker",
+        "queue_name": "tensorarchitect-bim-jobs",
+        "queue_id": "c76dd088aeb9481a801b18b2114aadf9",
+        "consumer_id": "6cca41055ad7426482d2e748b9d30bc8",
+        "created_on": "2026-12-06T16:56:06.132649Z"
+      }
+    ]
+  },
+  "publishedRuntime": {
+    "id": "dfa35d9d-4080-425e-ae92-50a6107f9148",
+    "versionNumber": 3,
+    "keys": [
+      "id",
+      "number",
+      "metadata",
+      "annotations",
+      "resources"
+    ],
+    "resourceKeys": [
+      "script",
+      "script_runtime",
+      "bindings"
+    ],
+    "assetKeys": [],
+    "assetConfig": {},
+    "scriptRuntime": {
+      "assets": {
+        "html_handling": "none",
+        "not_found_handling": "none",
+        "serve_directly": false,
+        "raw_run_worker_first": true,
+        "base_path": "/"
+      },
+      "compatibility_date": "2026-12-06",
+      "usage_model": "standard"
+    }
+  },
+  "accessProbes": {
+    "format": "tensorarchitect-cloudflare-production-access-probe",
+    "checkedAt": "2026-12-06T16:59:05.644Z",
+    "url": "https://tensorarchitect.cxs503.workers.dev",
+    "status": "passed",
+    "client": "Node.js native fetch",
+    "checks": [
+      {
+        "path": "/",
+        "forgedIdentity": false,
+        "status": 302,
+        "protectedByLoginRedirect": true,
+        "redirectOrigin": "https://tensorarchitect-cxs503.cloudflareaccess.com",
+        "contentType": "text/html; charset=UTF-8",
+        "responseBytes": 143
+      },
+      {
+        "path": "/bim.html",
+        "forgedIdentity": false,
+        "status": 302,
+        "protectedByLoginRedirect": true,
+        "redirectOrigin": "https://tensorarchitect-cxs503.cloudflareaccess.com",
+        "contentType": "text/html; charset=UTF-8",
+        "responseBytes": 143
+      },
+      {
+        "path": "/build-info.json",
+        "forgedIdentity": false,
+        "status": 302,
+        "protectedByLoginRedirect": true,
+        "redirectOrigin": "https://tensorarchitect-cxs503.cloudflareaccess.com",
+        "contentType": "text/html; charset=UTF-8",
+        "responseBytes": 143
+      },
+      {
+        "path": "/vendor/web-ifc/web-ifc.wasm",
+        "forgedIdentity": false,
+        "status": 302,
+        "protectedByLoginRedirect": true,
+        "redirectOrigin": "https://tensorarchitect-cxs503.cloudflareaccess.com",
+        "contentType": "text/html; charset=UTF-8",
+        "responseBytes": 143
+      },
+      {
+        "path": "/downloads/TensorArchitect-v0.10.0-bim-integrated-delivery.zip",
+        "forgedIdentity": false,
+        "status": 302,
+        "protectedByLoginRedirect": true,
+        "redirectOrigin": "https://tensorarchitect-cxs503.cloudflareaccess.com",
+        "contentType": "text/html; charset=UTF-8",
+        "responseBytes": 143
+      },
+      {
+        "path": "/api/projects/status",
+        "forgedIdentity": false,
+        "status": 302,
+        "protectedByLoginRedirect": true,
+        "redirectOrigin": "https://tensorarchitect-cxs503.cloudflareaccess.com",
+        "contentType": "text/html; charset=UTF-8",
+        "responseBytes": 143
+      },
+      {
+        "path": "/api/bim/status",
+        "forgedIdentity": false,
+        "status": 302,
+        "protectedByLoginRedirect": true,
+        "redirectOrigin": "https://tensorarchitect-cxs503.cloudflareaccess.com",
+        "contentType": "text/html; charset=UTF-8",
+        "responseBytes": 143
+      },
+      {
+        "path": "/api/cde/status",
+        "forgedIdentity": false,
+        "status": 302,
+        "protectedByLoginRedirect": true,
+        "redirectOrigin": "https://tensorarchitect-cxs503.cloudflareaccess.com",
+        "contentType": "text/html; charset=UTF-8",
+        "responseBytes": 143
+      },
+      {
+        "path": "/bim.html",
+        "forgedIdentity": true,
+        "status": 302,
+        "protectedByLoginRedirect": true,
+        "redirectOrigin": "https://tensorarchitect-cxs503.cloudflareaccess.com",
+        "contentType": "text/html; charset=UTF-8",
+        "responseBytes": 143
+      },
+      {
+        "path": "/api/cde/status",
+        "forgedIdentity": true,
+        "status": 302,
+        "protectedByLoginRedirect": true,
+        "redirectOrigin": "https://tensorarchitect-cxs503.cloudflareaccess.com",
+        "contentType": "text/html; charset=UTF-8",
+        "responseBytes": 143
+      }
+    ],
+    "productionOwnerLoginExecuted": false,
+    "scope": "Actual unauthenticated and forged-header HTTPS requests redirect to the existing Cloudflare Access login; no owner credentials, project writes or inference used.",
+    "preliminaryPythonProbe": {
+      "status": "edge-denied",
+      "scope": "Unauthenticated and forged-header HTTPS probes received HTTP 403. A subsequent probe received Cloudflare error 1010; these observations prove requests did not receive application data, but do not validate the production Access login flow or attribute every denial to the application gate.",
+      "followupProbe": {
+        "status": 403,
+        "body": "error code: 1010",
+        "productionAccessLoginValidated": false
+      }
+    }
+  },
+  "isolatedCloudValidation": {
+    "status": "passed",
+    "checks": 6,
+    "sourceFiles": 41,
+    "cleanup": "verified-deleted",
+    "fixedTestIdentity": true,
+    "productionOwnerLoginTested": false,
+    "reportSHA256": "6c36f31c252378201945298450573558fbf661903b508762f4795e0b268b1fbf"
+  },
+  "verification": {
+    "unitTests": 582,
+    "unitFailures": 0,
+    "unitSkipped": 0,
+    "legacyBimBrowserWorkflows": 15,
+    "workspaceBrowserWorkflows": 16,
+    "compiledCloudflareChecks": 21,
+    "productionAnonymousAccessProbes": 10,
+    "beamClosedForms": 36,
+    "independentFrameCases": 20,
+    "epanetCases": 16,
+    "integratedObjects": 106,
+    "integratedIFCSchemaErrors": 0,
+    "drawingSheets": 7,
+    "productionOwnerLoginExecuted": false,
+    "productionOwnerModelWritesExecuted": false,
+    "productionInferenceExecuted": false,
+    "githubActionsExecuted": false,
+    "engineeringApproved": false
+  },
+  "artifacts": [
+    {
+      "file": "TensorArchitect-v0.10.0-source.zip",
+      "bytes": 5711323,
+      "sha256": "b3ef9a8e1cd41d47929c4822904f2edf48b77d6b73683e5cdef146b11c2d5f6b"
+    },
+    {
+      "file": "TensorArchitect-v0.10.0-bim-integrated-delivery.zip",
+      "bytes": 10363148,
+      "sha256": "5cd2900b1274b3db44dfb484af4a41f60a85bc97da410d4c281eff0f8e962666"
+    },
+    {
+      "file": "TensorArchitect-v0.10.0-bim-integrated-drawings.pdf",
+      "bytes": 983107,
+      "sha256": "884bbe11b95351f4daf35f01134e12d53d02911bf04608cb8cb91074d70b16e1"
+    }
+  ],
+  "evidence": [
+    {
+      "file": "docs/release-validation.json",
+      "sha256": "ee0bf98571255365a29263eca2187cfbb22f843b6873ad1f64cedabe6dac32d9"
+    },
+    {
+      "file": "docs/bim-browser-qa-v010.json",
+      "sha256": "4f862ba7beba144d7d1477baad7ac29c7fad682281812285e5b05ee1193623e4"
+    },
+    {
+      "file": "docs/bim-workspace-browser-qa-v010.json",
+      "sha256": "dec765b6a76ea7e451339168a169ff606f764e58a28508ef035cfbbf12df8411"
+    },
+    {
+      "file": "docs/bim-engineering-independent-validation.json",
+      "sha256": "c8c69e8627ecdf84bb7f1b696f7c1e0c0ed957050ef538c8612abf0144ae0086"
+    },
+    {
+      "file": "docs/bim-integrated-validation.json",
+      "sha256": "e6368d066067570aebacaeba3e8153bdd987935587bf993f6a72c40992255b68"
+    },
+    {
+      "file": "docs/bim-cloudflare-live-validation.json",
+      "sha256": "6c36f31c252378201945298450573558fbf661903b508762f4795e0b268b1fbf"
+    }
+  ],
+  "limits": {
+    "cloudSnapshotBytes": 4194304,
+    "storageBackend": "d1-chunked",
+    "r2Enabled": false,
+    "productionAccessScope": "existing owner access preserved",
+    "professionalApproval": false,
+    "externalTensorFEMJob": "exported-contract-not-executed",
+    "commercialBimReceiverValidation": false
+  },
+  "scopeNote": "Source/download assets are the frozen build produced before publication. This post-deployment receipt is separate and does not rewrite the tested asset bundle. The production Access login and owner data writes were not exercised; actual D1/Queue/AI operations were tested using separate isolated resources and a fixed test identity."
+}
