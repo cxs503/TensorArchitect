@@ -19,7 +19,10 @@ function filesIn(directory, {staticFiles = false} = {}) {
   const result = [];
   if (!fs.existsSync(directory)) return result;
   for (const entry of fs.readdirSync(directory, {withFileTypes: true}).sort((a, b) => a.name.localeCompare(b.name))) {
-    if (entry.isSymbolicLink() || entry.name.startsWith('.') || (staticFiles && excluded.has(entry.name))) continue;
+    // Python validators create bytecode while running. Match source-archive.py's
+    // generated-cache exclusion; the corresponding .py sources remain bound.
+    if (entry.isSymbolicLink() || entry.name.startsWith('.') || (!staticFiles && entry.name === '__pycache__')
+      || (staticFiles && excluded.has(entry.name))) continue;
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) result.push(...filesIn(file, {staticFiles}));
     else if (entry.isFile()) result.push(file);
@@ -85,7 +88,12 @@ export function checkReleaseDependencies(root, {python = process.env.PYTHON || '
 }
 
 export function completeRelease(root, session, gates) {
-  if (JSON.stringify(releaseInputHashes(root)) !== JSON.stringify(session.inputHashes)) throw new Error('Release scripts, tests, configuration or server sources changed during the release; freeze the source and rebuild.');
+  const currentInputs = releaseInputHashes(root);
+  if (JSON.stringify(currentInputs) !== JSON.stringify(session.inputHashes)) {
+    const changed = [...new Set([...Object.keys(currentInputs), ...Object.keys(session.inputHashes)])]
+      .filter(name => currentInputs[name] !== session.inputHashes[name]);
+    throw new Error('Release scripts, tests, configuration or server sources changed during the release; freeze the source and rebuild. Changed: ' + changed.slice(0, 12).join(', '));
+  }
   if (gates?.tests?.failed !== 0 || !(gates?.tests?.passed > 0) || gates?.workerValidation?.status !== 'passed') throw new Error('Release receipt requires passing current tests and compiled Worker validation.');
   const info = read(path.join(root, 'dist/build-info.json')), validation = read(path.join(root, 'dist/validation.json'));
   const runtimeHashes = releaseRuntimeHashes(root), sourceContentSHA256 = hash(JSON.stringify(runtimeHashes));
