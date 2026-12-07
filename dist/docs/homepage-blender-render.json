@@ -1,0 +1,67 @@
+{
+  "format": "tensorarchitect-home-blender-render",
+  "schemaVersion": 1,
+  "stage": "final",
+  "status": "rendered",
+  "createdAt": "2026-12-07T01:18:53.410315+00:00",
+  "blenderVersion": "4.3.2",
+  "source": {
+    "path": "examples/blender/courtyard-learning-centre.blend",
+    "sha256": "21e445cd1fea688b63483993c1ed65572ccd0dd844474e8e6723e0d493cf1f72",
+    "unchangedAfterRender": true,
+    "modelScope": "Detailed editable architectural presentation; professional construction/BIM acceptance remains pending.",
+    "engineeringApproved": false
+  },
+  "script": {
+    "path": "scripts/blender/render_homepage.py",
+    "sha256": "6fe21322838fa673036dbd602364539066285d771a5df9fa0bf60e88278c6169",
+    "executedFrom": "artifacts/home-blender-render/render_hero.py"
+  },
+  "render": {
+    "engine": "CYCLES",
+    "device": "CPU",
+    "samples": 256,
+    "adaptiveThreshold": 0.014999999664723873,
+    "denoising": false,
+    "openImageDenoiseCompiled": false,
+    "threads": 8,
+    "width": 1600,
+    "height": 1000,
+    "seconds": 315.957,
+    "worldStrength": 0.22,
+    "exposure": 0.2,
+    "viewTransform": "AgX",
+    "look": "AgX - Medium High Contrast"
+  },
+  "camera": {
+    "name": "CAM / courtyard",
+    "location": [
+      -10.0,
+      -8.0,
+      1.7200000286102295
+    ],
+    "rotationEuler": [
+      1.6180508136749268,
+      -6.214231973444839e-08,
+      -0.7724120020866394
+    ],
+    "lensMm": 22.0,
+    "type": "PERSP"
+  },
+  "image": {
+    "filename": "courtyard-blender-hero.jpg",
+    "bytes": 581524,
+    "sha256": "6e65bedb8cbe499a4816961ed4703dbad2bbd4d4ae24f91cb1dcb939d634914a",
+    "format": "JPEG",
+    "quality": 95,
+    "renderedFilename": "courtyard-hero.jpg",
+    "path": "dist/assets/courtyard-blender-hero.jpg"
+  },
+  "sceneObjects": 13231,
+  "elapsedSeconds": 325.94,
+  "notes": [
+    "Actually rendered by Blender Cycles from the named existing model and camera.",
+    "Original synthetic architectural presentation, not a surveyed building or as-built BIM.",
+    "No source blend save, AI image generation or external image compositing."
+  ]
+}

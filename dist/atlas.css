@@ -29,3 +29,18 @@ table,th,td{font-size:14px}th{color:#617456}td{color:#4d6645}.discipline-group>s
 
 /* Case thumbnails are rendered from the downloadable Blender scenes. */
 .case-preview img{display:block;width:100%;height:100%;object-fit:cover}.case-detail-heading>a{flex:none}@media(max-width:760px){.case-detail-heading>a{white-space:normal;max-width:100%}}
+
+/* Homepage hero is rendered from the editable Blender courtyard scene. */
+.hero-render{margin:0;min-width:0;align-self:center;background:#edf1e8;border:1px solid #dce3d7;overflow:hidden}
+.hero-render-image{display:block;position:relative;background:#cbd3cc;overflow:hidden}
+.hero-render-image img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover}
+.hero-render-label{position:absolute;top:18px;left:18px;padding:7px 10px;background:#f9faf6ed;color:#294137;font-size:10px;font-weight:650;letter-spacing:.13em;line-height:1.4}
+.hero-render-caption{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 21px 20px}
+.hero-render-caption strong{display:block;font-size:17px;font-weight:600;line-height:1.5;margin-bottom:4px}
+.hero-render-caption div>span{display:block;font-size:13px;line-height:1.7;color:#607160}
+.hero-render-caption .text-button{display:inline-flex;align-items:center;gap:8px;flex:none;font-size:14px;white-space:nowrap}
+.hero-render-caption .text-button span{font-size:18px;font-weight:400}
+.hero-render-image:focus-visible{outline-offset:-4px}
+@media(min-width:881px){.hero-render-image img{min-height:320px}}
+@media(max-width:1120px) and (min-width:881px){.hero-render-caption{align-items:flex-start;flex-direction:column;gap:7px}.hero-render-caption .text-button{padding-left:0}}
+@media(max-width:620px){.hero-render-label{top:12px;left:12px;font-size:9px}.hero-render-caption{padding:16px;gap:8px;align-items:flex-start;flex-direction:column}.hero-render-caption .text-button{padding-left:0}.hero-render-caption div>span{font-size:14px}}

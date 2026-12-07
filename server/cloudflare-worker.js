@@ -1,6 +1,8 @@
-/** Direct Cloudflare entry. Access protects every route before asset or API work. */
+/** Direct Cloudflare entry. Private Access or public visitor identity gates every route. */
 import {createSiteWorker, createWorldAssetLookup} from './site-worker.js';
 import {createCloudflareAccessGate} from './cloudflare-auth.js';
+import {createPublicVisitorGate, publicAccessEnabled} from './public-visitor-auth.js';
+import {enforcePublicVisitorBudget} from './public-visitor-budget.js';
 import {createCloudflareModelGateway} from './cloudflare-model.js';
 import {consumeCdeJobs} from './cde-service.js';
 
@@ -39,23 +41,34 @@ export function createCloudflareAssetLookup(staticAssets, assetsBinding, worldLo
   };
 }
 
-/** Mandatory authentication is outside all routes, including downloads and 404s.
+/** Mandatory identity handling is outside all routes, including downloads and 404s.
+ * Access remains the default; public visitors require explicit deployment opt-in.
  * Deployment must also set assets.config.run_worker_first=true; otherwise the
  * platform can serve a matching static file before this gate executes.
  */
 export function createCloudflareWorker({staticAssets, remoteWorldAssets}, {
   authOptions,
+  publicAuthOptions,
   fetchImpl = (...args) => fetch(...args),
   timeoutMs = 150000,
 } = {}) {
   const worldLookup = createWorldAssetLookup(remoteWorldAssets, {fetchImpl});
   const worker = {
     async fetch(request, env = {}, ctx) {
+      // The outer gate has replaced client-supplied identity before quota checks.
+      const limited = await enforcePublicVisitorBudget(request, env);
+      if (limited) return limited;
       const lookup = createCloudflareAssetLookup(staticAssets, env.ASSETS, worldLookup);
       const runtime = {...env, DESIGN_GATEWAY: env.DESIGN_GATEWAY ?? createCloudflareModelGateway(env, ctx)};
       return createSiteWorker(lookup, {fetchImpl, timeoutMs}).fetch(request, runtime, ctx);
     },
   };
   const gated = createCloudflareAccessGate(worker, authOptions);
-  return {...gated, queue(batch, env) { return consumeCdeJobs(batch, env); }};
+  const publicGated = createPublicVisitorGate(worker, publicAuthOptions);
+  return {
+    fetch(request, env = {}, ctx) {
+      return (publicAccessEnabled(env) ? publicGated : gated).fetch(request, env, ctx);
+    },
+    queue(batch, env) { return consumeCdeJobs(batch, env); },
+  };
 }

@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {build} from 'esbuild';
+const root=path.resolve(import.meta.dirname,'..'),out=path.join(root,'build/mission');
+const bundle=await build({entryPoints:[path.join(root,'server/mission-worker.js')],bundle:true,format:'esm',platform:'browser',target:'es2022',external:['cloudflare:workers'],write:false,legalComments:'none'});
+fs.mkdirSync(out,{recursive:true});const code=bundle.outputFiles[0].contents;
+fs.writeFileSync(path.join(out,'index.js'),code);
+const manifest={format:'tensorarchitect-mission-worker',schemaVersion:1,worker:{file:'index.js',bytes:code.length,sha256:createHash('sha256').update(code).digest('hex')},scriptName:'tensorarchitect-missions',workflow:{name:'tensorarchitect-design-mission',className:'DesignMissionWorkflow'},coordinator:{className:'DesignMissionCoordinator',binding:'MISSION_COORDINATOR',migration:'mission-v1',storage:'sqlite'},d1:{name:'tensorarchitect-missions',binding:'MISSION_DB'},optionalR2:{binding:'MISSION_BUCKET'},requiredSecret:'MISSION_SERVICE_TOKEN',compatibilityDate:'2026-12-07',model:{provider:'cloudflare',name:'@cf/meta/llama-3.3-70b-instruct-fp8-fast'},sourceMigration:'server/mission-migrations.sql'};
+fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+console.log(JSON.stringify(manifest));

@@ -1,0 +1,1000 @@
+{
+  "format": "tensorarchitect-cloud-mission-validation",
+  "schemaVersion": 1,
+  "validatedAt": "2026-12-07T02:49:43.987Z",
+  "status": "passed-with-design-failures-preserved",
+  "actor": {
+    "kind": "synthetic-service-acceptance",
+    "humanUserTask": false
+  },
+  "mission": {
+    "id": "m_f1ff525c-b6f7-4b81-8320-732a67ebcb8e",
+    "revision": 23,
+    "status": "awaiting_selection",
+    "stage": "awaiting_selection",
+    "checkpoint": "finished",
+    "createdAt": "2026-12-07T02:33:09.913Z",
+    "updatedAt": "2026-12-07T02:40:08.289Z",
+    "selectedCandidateId": null,
+    "engineeringApproved": false
+  },
+  "workflow": {
+    "id": "m_f1ff525c-b6f7-4b81-8320-732a67ebcb8e-r1-e1",
+    "versionId": "2d39639e-fbd6-4b86-8f9d-b3fcb339e1fd",
+    "status": "complete",
+    "success": true,
+    "trigger": "api",
+    "queuedAt": "2026-12-07T02:39:22.760Z",
+    "startedAt": "2026-12-07T02:39:23.963Z",
+    "completedAt": "2026-12-07T02:40:08.923Z",
+    "durationMs": 44960,
+    "reportedStepCount": 29,
+    "returnedStepDetailCount": 0,
+    "outputMatchesSnapshot": true,
+    "initialDispatchIssue": "Initial native parameters were supplied as a string; orchestrator corrected parameters and restarted successfully. This note is execution context, not evidence of authenticated browser execution."
+  },
+  "modelRun": {
+    "id": "run_4c75c88d-2dc9-4096-b2c7-d3acfbbe3528",
+    "epoch": 1,
+    "round": 1,
+    "kind": "candidate-plan",
+    "status": "completed",
+    "provider": "cloudflare",
+    "model": "@cf/meta/llama-3.3-70b-json",
+    "startedAt": "2026-12-07T02:39:25.688Z",
+    "completedAt": "2026-12-07T02:39:37.581Z",
+    "executed": true,
+    "outcome": "validated-plan",
+    "promptHash": "b7078e3027c974bf77f3e0ce40fa53422c16947960d124abf5741eb3e96680e5",
+    "responseHash": "cc8c98d4488d801b3f0fb6eb7bfb21a40b0bed3a52d775dd96d3aaa440561708",
+    "requestId": "chatcmpl-cff47382-7e36-4aa4-b1d1-f764a8b43300",
+    "usage": {
+      "inputTokens": 1603,
+      "outputTokens": 392,
+      "totalTokens": 1995
+    },
+    "requestedModelInStartedEvent": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "effectiveModelInCompletedRun": "@cf/meta/llama-3.3-70b-json",
+    "planValidatedAgain": true,
+    "modelCallCount": 1
+  },
+  "snapshot": {
+    "backend": "native D1 immutable chunk store",
+    "objectKey": "missions/m_f1ff525c-b6f7-4b81-8320-732a67ebcb8e/snapshots/23-b4998f4410bb2b454b8299a07ab44313115a96bfd25ae31037a298347bc579d5.json",
+    "sha256": "b4998f4410bb2b454b8299a07ab44313115a96bfd25ae31037a298347bc579d5",
+    "storedBytes": 59276,
+    "uncompressedBytes": 600929,
+    "chunks": 1,
+    "compression": "gzip",
+    "manifestAndHashVerified": true,
+    "providedFinalJsonMatches": true
+  },
+  "requirements": {
+    "hash": "mission-v1:11127:83ccdb1d23db4273",
+    "sourceKey": "building-v1:52562:2c040553ce92882b",
+    "sourceRevision": 1,
+    "site": {
+      "id": "SITE01",
+      "name": "类型模板合成场地 · 非真实项目边界",
+      "width": 84,
+      "depth": 72,
+      "northDegrees": 0,
+      "setbacks": {
+        "north": 6,
+        "south": 6,
+        "east": 6,
+        "west": 6
+      }
+    },
+    "buildingCount": 4,
+    "levelsPerBuilding": [
+      {
+        "buildingId": "B01",
+        "levels": 2
+      },
+      {
+        "buildingId": "B02",
+        "levels": 2
+      },
+      {
+        "buildingId": "B03",
+        "levels": 2
+      },
+      {
+        "buildingId": "B04",
+        "levels": 2
+      }
+    ],
+    "program": [
+      {
+        "id": "P-education-training-class",
+        "count": 24,
+        "targetArea": 68,
+        "minArea": 68
+      },
+      {
+        "id": "P-education-training-specialist",
+        "count": 6,
+        "targetArea": 90,
+        "minArea": 90
+      },
+      {
+        "id": "P-education-training-staff",
+        "count": 1,
+        "targetArea": 48,
+        "minArea": 48
+      },
+      {
+        "id": "P-education-training-service",
+        "count": 1,
+        "targetArea": 40,
+        "minArea": 40
+      }
+    ],
+    "unchangedForBothGeneratedCandidates": true
+  },
+  "candidates": [
+    {
+      "id": "r1-C01",
+      "name": "水平中走廊双侧布房",
+      "strategy": "horizontal",
+      "parameters": {
+        "strategy": "horizontal",
+        "corridorWidth": 3.5,
+        "programOrder": [
+          "P-education-training-class",
+          "P-education-training-specialist",
+          "P-education-training-staff",
+          "P-education-training-service"
+        ],
+        "roomWeights": {
+          "P-education-training-class": 1,
+          "P-education-training-specialist": 1.2,
+          "P-education-training-staff": 0.8,
+          "P-education-training-service": 1
+        }
+      },
+      "status": "blocked",
+      "sourceHash": null,
+      "sourceRevision": null,
+      "requirementsHash": "mission-v1:11127:83ccdb1d23db4273",
+      "planHash": "mission-v1:1248:463cc67ba0260297",
+      "checks": {
+        "pass": 0,
+        "fail": 0,
+        "unknown": 1
+      },
+      "metrics": null,
+      "reEvaluation": {
+        "performed": false,
+        "matchingCounts": true,
+        "matchingMetrics": true,
+        "matchingChecks": true,
+        "status": "blocked"
+      },
+      "failedChecks": [],
+      "unknownCheckCodes": [
+        "generation-unavailable"
+      ],
+      "repair": [],
+      "artifactCount": 0,
+      "artifacts": [],
+      "renderStatus": "unconfigured",
+      "tensorStatus": "unconfigured",
+      "engineeringApproved": false,
+      "blockedReason": "当前正交布局无法容纳原任务书：南翼 的固定进深不足以同时容纳目标房间与按实际层间升高推导的两处楼梯。项目、目标面积和控制值未修改。"
+    },
+    {
+      "id": "r1-C02",
+      "name": "纵向中走廊双侧布房",
+      "strategy": "vertical",
+      "parameters": {
+        "strategy": "vertical",
+        "corridorWidth": 2.8,
+        "programOrder": [
+          "P-education-training-class",
+          "P-education-training-specialist",
+          "P-education-training-staff",
+          "P-education-training-service"
+        ],
+        "roomWeights": {
+          "P-education-training-class": 1.1,
+          "P-education-training-specialist": 1,
+          "P-education-training-staff": 0.9,
+          "P-education-training-service": 1.1
+        }
+      },
+      "status": "requires-review",
+      "sourceHash": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+      "sourceRevision": 3,
+      "requirementsHash": "mission-v1:11127:83ccdb1d23db4273",
+      "planHash": "mission-v1:1248:463cc67ba0260297",
+      "checks": {
+        "pass": 151,
+        "fail": 1,
+        "unknown": 14
+      },
+      "metrics": {
+        "programCount": 32,
+        "requiredProgramCount": 32,
+        "teachingRoomCount": 30,
+        "requiredTeachingRoomCount": 30,
+        "missingExteriorWindowCount": 0,
+        "connectedBuildingCount": 2,
+        "requiredBuildingCount": 4,
+        "inaccessibleProgramSpaceCount": 0,
+        "grossFloorArea": 4838.400000000001,
+        "netSpaceArea": 4371.565283026779,
+        "unassignedArea": 2111.565283,
+        "reserveArea": 1016.525283,
+        "stairConnectionCount": 8
+      },
+      "reEvaluation": {
+        "performed": true,
+        "matchingCounts": true,
+        "matchingMetrics": true,
+        "matchingChecks": true,
+        "status": "requires-review"
+      },
+      "failedChecks": [
+        {
+          "code": "indoor-wing-connection",
+          "objectIds": [
+            "B01",
+            "B02",
+            "B03",
+            "B04"
+          ]
+        }
+      ],
+      "unknownCheckCodes": [
+        "upper-exterior-door",
+        "survey-review",
+        "statutory-planning",
+        "fire-review",
+        "accessibility",
+        "structure",
+        "mep",
+        "construction-details",
+        "stair-professional-review",
+        "quantitative-daylight",
+        "simulation-energy"
+      ],
+      "repair": [
+        {
+          "accepted": true,
+          "operationCount": 4,
+          "status": "improved",
+          "operations": [
+            {
+              "op": "add-paired-doors",
+              "objectIds": [
+                "B01-L01-W-E-MD",
+                "B04-L01-W-W-MD"
+              ],
+              "spaceIds": [
+                "B01-L01-STAIR-B",
+                "B04-L01-STAIR-A"
+              ]
+            },
+            {
+              "op": "add-paired-doors",
+              "objectIds": [
+                "B01-L02-W-E-MD",
+                "B04-L02-W-W-MD"
+              ],
+              "spaceIds": [
+                "B01-L02-STAIR-B",
+                "B04-L02-CIRC"
+              ]
+            },
+            {
+              "op": "add-paired-doors",
+              "objectIds": [
+                "B02-L01-W-W-MD",
+                "B03-L01-W-E-MD"
+              ],
+              "spaceIds": [
+                "B02-L01-STAIR-A",
+                "B03-L01-STAIR-B"
+              ]
+            },
+            {
+              "op": "add-paired-doors",
+              "objectIds": [
+                "B02-L02-W-W-MD",
+                "B03-L02-W-E-MD"
+              ],
+              "spaceIds": [
+                "B02-L02-STAIR-A",
+                "B03-L02-CIRC"
+              ]
+            }
+          ],
+          "beforeCounts": {
+            "pass": 150,
+            "fail": 2,
+            "unknown": 10
+          },
+          "afterCounts": {
+            "pass": 151,
+            "fail": 1,
+            "unknown": 14
+          },
+          "beforeMetrics": {
+            "programCount": 32,
+            "requiredProgramCount": 32,
+            "teachingRoomCount": 30,
+            "requiredTeachingRoomCount": 30,
+            "missingExteriorWindowCount": 0,
+            "connectedBuildingCount": 1,
+            "requiredBuildingCount": 4,
+            "inaccessibleProgramSpaceCount": 8,
+            "grossFloorArea": 4838.400000000001,
+            "netSpaceArea": 4371.565283026779,
+            "unassignedArea": 2111.565283,
+            "reserveArea": 1016.525283,
+            "stairConnectionCount": 8
+          },
+          "afterMetrics": {
+            "programCount": 32,
+            "requiredProgramCount": 32,
+            "teachingRoomCount": 30,
+            "requiredTeachingRoomCount": 30,
+            "missingExteriorWindowCount": 0,
+            "connectedBuildingCount": 2,
+            "requiredBuildingCount": 4,
+            "inaccessibleProgramSpaceCount": 0,
+            "grossFloorArea": 4838.400000000001,
+            "netSpaceArea": 4371.565283026779,
+            "unassignedArea": 2111.565283,
+            "reserveArea": 1016.525283,
+            "stairConnectionCount": 8
+          }
+        }
+      ],
+      "artifactCount": 12,
+      "artifacts": [
+        {
+          "filename": "project.tensorarchitect-building.json",
+          "mime": "application/json",
+          "bytes": 90040,
+          "sha256": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+          "storedBytes": 7683,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "canonical project equals snapshot project; serializeBuildingProject SHA-256 matches candidate sourceHash"
+        },
+        {
+          "filename": "building.ifc",
+          "mime": "application/x-step",
+          "bytes": 375074,
+          "sha256": "3bd1a7691f56b91a427b5ef139f793384254edb5f8ad781af96368f1cf574dc7",
+          "storedBytes": 69551,
+          "chunks": 2,
+          "compression": "gzip",
+          "sourceHash": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "IFC STEP file boundary sanity plus byte/source identity; no IFC roundtrip claimed"
+        },
+        {
+          "filename": "checks.json",
+          "mime": "application/json",
+          "bytes": 169638,
+          "sha256": "8b5700b93228204d092b1edb1a41126dcf8c31ecb0e4e40df4b9785f07a49ab0",
+          "storedBytes": 13461,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "stored check report identity and all checks match independent core re-evaluation"
+        },
+        {
+          "filename": "plan-01.svg",
+          "mime": "image/svg+xml",
+          "bytes": 24010,
+          "sha256": "24bfb3fb30a835cecf9e06745000e967fb05a93eb2abc0889bacd6aeb7d50cf2",
+          "storedBytes": 3691,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-02.svg",
+          "mime": "image/svg+xml",
+          "bytes": 23468,
+          "sha256": "7f7b4cb883081c228712936dd2e605e482e7cdb1bdb64ede5cbc91782bf09394",
+          "storedBytes": 3607,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-03.svg",
+          "mime": "image/svg+xml",
+          "bytes": 24022,
+          "sha256": "ad545ec5a7cc2f8b3e96d22d80fba0f21ea420c689ac087087f5c2ba0166c04e",
+          "storedBytes": 3582,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-04.svg",
+          "mime": "image/svg+xml",
+          "bytes": 23793,
+          "sha256": "bd8bee9617dbb88911ee0d0fe3b512ba9fca76c2fc1f4c858c524162de8376f7",
+          "storedBytes": 3554,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-05.svg",
+          "mime": "image/svg+xml",
+          "bytes": 18966,
+          "sha256": "45bdd7ae8263223c1bfeb4ff7321dc2eb96003e8cdebb8f671a57a7300e7e517",
+          "storedBytes": 3002,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-06.svg",
+          "mime": "image/svg+xml",
+          "bytes": 18726,
+          "sha256": "78eb7d1cecb362e3deedd6437faf5e6b64f25fa7c66a6b9e9f4f7f5f7fc10755",
+          "storedBytes": 2967,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-07.svg",
+          "mime": "image/svg+xml",
+          "bytes": 18972,
+          "sha256": "6761bd77c6b179bb197ced77044a20f7e07eac7c17037893fe5cc59a076b7607",
+          "storedBytes": 3003,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-08.svg",
+          "mime": "image/svg+xml",
+          "bytes": 18732,
+          "sha256": "379190300863fea58251a81ea41f2262d58e37351ffd472f6b1f2bf16bffbf80",
+          "storedBytes": 2966,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "manifest.json",
+          "mime": "application/json",
+          "bytes": 2407,
+          "sha256": "11ed31f5685f44f59839e22c784d240c8dd469eca9c36e449e468a5a5ef7fa1d",
+          "storedBytes": 2407,
+          "chunks": 1,
+          "compression": "none",
+          "sourceHash": "ddf6e84bf692466c95c81b5f4b1a1e0ad8f78660388f1c75eb482b5a248120e6",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "delivery manifest lists every other artifact with matching hash, size and MIME"
+        }
+      ],
+      "renderStatus": "unconfigured",
+      "tensorStatus": "unconfigured",
+      "engineeringApproved": false
+    },
+    {
+      "id": "r1-C03",
+      "name": "单侧走廊布房",
+      "strategy": "perimeter",
+      "parameters": {
+        "strategy": "perimeter",
+        "corridorWidth": 4.2,
+        "programOrder": [
+          "P-education-training-class",
+          "P-education-training-specialist",
+          "P-education-training-staff",
+          "P-education-training-service"
+        ],
+        "roomWeights": {
+          "P-education-training-class": 1.2,
+          "P-education-training-specialist": 1.1,
+          "P-education-training-staff": 0.7,
+          "P-education-training-service": 1.3
+        }
+      },
+      "status": "requires-review",
+      "sourceHash": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+      "sourceRevision": 3,
+      "requirementsHash": "mission-v1:11127:83ccdb1d23db4273",
+      "planHash": "mission-v1:1248:463cc67ba0260297",
+      "checks": {
+        "pass": 132,
+        "fail": 12,
+        "unknown": 18
+      },
+      "metrics": {
+        "programCount": 32,
+        "requiredProgramCount": 32,
+        "teachingRoomCount": 30,
+        "requiredTeachingRoomCount": 30,
+        "missingExteriorWindowCount": 12,
+        "connectedBuildingCount": 4,
+        "requiredBuildingCount": 4,
+        "inaccessibleProgramSpaceCount": 0,
+        "grossFloorArea": 4838.400000000001,
+        "netSpaceArea": 4406.400000005683,
+        "unassignedArea": 2146.4,
+        "reserveArea": 365.28,
+        "stairConnectionCount": 8
+      },
+      "reEvaluation": {
+        "performed": true,
+        "matchingCounts": true,
+        "matchingMetrics": true,
+        "matchingChecks": true,
+        "status": "requires-review"
+      },
+      "failedChecks": [
+        {
+          "code": "direct-exterior-window",
+          "objectIds": [
+            "B01-L01-P-education-training-class-9"
+          ]
+        },
+        {
+          "code": "direct-exterior-window",
+          "objectIds": [
+            "B01-L01-P-education-training-class-13"
+          ]
+        },
+        {
+          "code": "direct-exterior-window",
+          "objectIds": [
+            "B01-L02-P-education-training-class-10"
+          ]
+        },
+        {
+          "code": "direct-exterior-window",
+          "objectIds": [
+            "B01-L02-P-education-training-class-14"
+          ]
+        },
+        {
+          "code": "direct-exterior-window",
+          "objectIds": [
+            "B03-L01-P-education-training-class-3"
+          ]
+        },
+        {
+          "code": "direct-exterior-window",
+          "objectIds": [
+            "B03-L01-P-education-training-class-19"
+          ]
+        },
+        {
+          "code": "direct-exterior-window",
+          "objectIds": [
+            "B03-L02-P-education-training-class-4"
+          ]
+        },
+        {
+          "code": "direct-exterior-window",
+          "objectIds": [
+            "B03-L02-P-education-training-class-20"
+          ]
+        },
+        {
+          "code": "direct-exterior-window",
+          "objectIds": [
+            "B04-L01-P-education-training-class-5"
+          ]
+        },
+        {
+          "code": "direct-exterior-window",
+          "objectIds": [
+            "B04-L01-P-education-training-class-21"
+          ]
+        },
+        {
+          "code": "direct-exterior-window",
+          "objectIds": [
+            "B04-L02-P-education-training-class-6"
+          ]
+        },
+        {
+          "code": "direct-exterior-window",
+          "objectIds": [
+            "B04-L02-P-education-training-class-22"
+          ]
+        }
+      ],
+      "unknownCheckCodes": [
+        "upper-exterior-door",
+        "survey-review",
+        "statutory-planning",
+        "fire-review",
+        "accessibility",
+        "structure",
+        "mep",
+        "construction-details",
+        "stair-professional-review",
+        "quantitative-daylight",
+        "simulation-energy"
+      ],
+      "repair": [
+        {
+          "accepted": true,
+          "operationCount": 8,
+          "status": "improved",
+          "operations": [
+            {
+              "op": "add-paired-doors",
+              "objectIds": [
+                "B01-L01-W-N-MD",
+                "B03-L01-W-S-MD"
+              ],
+              "spaceIds": [
+                "B01-L01-STAIR-A",
+                "B03-L01-CIRC"
+              ]
+            },
+            {
+              "op": "add-paired-doors",
+              "objectIds": [
+                "B01-L01-W-N-MD-2",
+                "B04-L01-W-S-MD"
+              ],
+              "spaceIds": [
+                "B01-L01-STAIR-B",
+                "B04-L01-CIRC"
+              ]
+            },
+            {
+              "op": "add-paired-doors",
+              "objectIds": [
+                "B01-L02-W-N-MD",
+                "B03-L02-W-S-MD"
+              ],
+              "spaceIds": [
+                "B01-L02-STAIR-A",
+                "B03-L02-CIRC"
+              ]
+            },
+            {
+              "op": "add-paired-doors",
+              "objectIds": [
+                "B01-L02-W-N-MD-2",
+                "B04-L02-W-S-MD"
+              ],
+              "spaceIds": [
+                "B01-L02-STAIR-B",
+                "B04-L02-CIRC"
+              ]
+            },
+            {
+              "op": "add-paired-doors",
+              "objectIds": [
+                "B02-L01-W-S-MD",
+                "B03-L01-W-N-MD"
+              ],
+              "spaceIds": [
+                "B02-L01-CIRC",
+                "B03-L01-STAIR-A"
+              ]
+            },
+            {
+              "op": "add-paired-doors",
+              "objectIds": [
+                "B02-L01-W-S-MD-2",
+                "B04-L01-W-N-MD"
+              ],
+              "spaceIds": [
+                "B02-L01-CIRC",
+                "B04-L01-STAIR-A"
+              ]
+            },
+            {
+              "op": "add-paired-doors",
+              "objectIds": [
+                "B02-L02-W-S-MD",
+                "B03-L02-W-N-MD"
+              ],
+              "spaceIds": [
+                "B02-L02-CIRC",
+                "B03-L02-STAIR-A"
+              ]
+            },
+            {
+              "op": "add-paired-doors",
+              "objectIds": [
+                "B02-L02-W-S-MD-2",
+                "B04-L02-W-N-MD"
+              ],
+              "spaceIds": [
+                "B02-L02-CIRC",
+                "B04-L02-STAIR-A"
+              ]
+            }
+          ],
+          "beforeCounts": {
+            "pass": 131,
+            "fail": 13,
+            "unknown": 10
+          },
+          "afterCounts": {
+            "pass": 132,
+            "fail": 12,
+            "unknown": 18
+          },
+          "beforeMetrics": {
+            "programCount": 32,
+            "requiredProgramCount": 32,
+            "teachingRoomCount": 30,
+            "requiredTeachingRoomCount": 30,
+            "missingExteriorWindowCount": 12,
+            "connectedBuildingCount": 1,
+            "requiredBuildingCount": 4,
+            "inaccessibleProgramSpaceCount": 0,
+            "grossFloorArea": 4838.400000000001,
+            "netSpaceArea": 4406.400000005683,
+            "unassignedArea": 2146.4,
+            "reserveArea": 365.28,
+            "stairConnectionCount": 8
+          },
+          "afterMetrics": {
+            "programCount": 32,
+            "requiredProgramCount": 32,
+            "teachingRoomCount": 30,
+            "requiredTeachingRoomCount": 30,
+            "missingExteriorWindowCount": 12,
+            "connectedBuildingCount": 4,
+            "requiredBuildingCount": 4,
+            "inaccessibleProgramSpaceCount": 0,
+            "grossFloorArea": 4838.400000000001,
+            "netSpaceArea": 4406.400000005683,
+            "unassignedArea": 2146.4,
+            "reserveArea": 365.28,
+            "stairConnectionCount": 8
+          }
+        }
+      ],
+      "artifactCount": 12,
+      "artifacts": [
+        {
+          "filename": "project.tensorarchitect-building.json",
+          "mime": "application/json",
+          "bytes": 88729,
+          "sha256": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+          "storedBytes": 7199,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "canonical project equals snapshot project; serializeBuildingProject SHA-256 matches candidate sourceHash"
+        },
+        {
+          "filename": "building.ifc",
+          "mime": "application/x-step",
+          "bytes": 360686,
+          "sha256": "b92cedf612e3b1433cdf4e4ba5ad4231b75662364edd17c7f820e95dee165803",
+          "storedBytes": 66638,
+          "chunks": 2,
+          "compression": "gzip",
+          "sourceHash": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "IFC STEP file boundary sanity plus byte/source identity; no IFC roundtrip claimed"
+        },
+        {
+          "filename": "checks.json",
+          "mime": "application/json",
+          "bytes": 175777,
+          "sha256": "97067490d945df001e4f7e9cd7e2b796fee7291f3d00e7348a8b7f952b914a7d",
+          "storedBytes": 13532,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "stored check report identity and all checks match independent core re-evaluation"
+        },
+        {
+          "filename": "plan-01.svg",
+          "mime": "image/svg+xml",
+          "bytes": 22872,
+          "sha256": "af338d4cbfdf21716ce0305fbebba09e1da34bfc9c7bef2b8897e49b0096e778",
+          "storedBytes": 3141,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-02.svg",
+          "mime": "image/svg+xml",
+          "bytes": 22386,
+          "sha256": "abf8d4554f53af3ca22ee5de941dc7d3bc24adc7a03eaf45aadff8a6f33d2433",
+          "storedBytes": 3108,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-03.svg",
+          "mime": "image/svg+xml",
+          "bytes": 22842,
+          "sha256": "a3b934998b9582172bb8f5541597aa678537dc062db266e556c0efc9432411c6",
+          "storedBytes": 3104,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-04.svg",
+          "mime": "image/svg+xml",
+          "bytes": 22620,
+          "sha256": "ac0fb7a532e25161732000c6fee6f4a6b07e00652265effe889aa36f39132063",
+          "storedBytes": 3081,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-05.svg",
+          "mime": "image/svg+xml",
+          "bytes": 18378,
+          "sha256": "fb898097f26a01da8bdb92579ae7bbfd3b69b1d4a120ca220442258d606a57d6",
+          "storedBytes": 2856,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-06.svg",
+          "mime": "image/svg+xml",
+          "bytes": 18139,
+          "sha256": "b6e8be9b650c35258a1841344687e5f51610d3e436a2b3c5445ed5d984c2ce68",
+          "storedBytes": 2814,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-07.svg",
+          "mime": "image/svg+xml",
+          "bytes": 18378,
+          "sha256": "40b671c18a91e9eeaae957f5d4e1ef31131e69df57bbfefd40e61d2bbfad4aff",
+          "storedBytes": 2861,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "plan-08.svg",
+          "mime": "image/svg+xml",
+          "bytes": 18139,
+          "sha256": "092959bae2fb577041fe60160599e1e29bc11434b5c9efbbd863f76ddf1f3420",
+          "storedBytes": 2814,
+          "chunks": 1,
+          "compression": "gzip",
+          "sourceHash": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "SVG document boundary sanity plus byte/source identity; no browser visual inspection claimed"
+        },
+        {
+          "filename": "manifest.json",
+          "mime": "application/json",
+          "bytes": 2408,
+          "sha256": "1e09abe3ce7d13564915ff83bdf0ad3c706c46d5eba7c08ce9100382f5c8d689",
+          "storedBytes": 2408,
+          "chunks": 1,
+          "compression": "none",
+          "sourceHash": "888d34c03ec464215280a707f5684645ae94cf1942270ad75c4820450204992e",
+          "sourceRevision": 3,
+          "verified": true,
+          "semanticCheck": "delivery manifest lists every other artifact with matching hash, size and MIME"
+        }
+      ],
+      "renderStatus": "unconfigured",
+      "tensorStatus": "unconfigured",
+      "engineeringApproved": false
+    }
+  ],
+  "storage": {
+    "artifactCount": 24,
+    "artifactChunkRowCount": 26,
+    "allCandidateArtifactsCovered": true,
+    "allStoredArtifactObjectsReferenced": true,
+    "totalArtifactOriginalBytes": 1599202,
+    "totalArtifactStoredBytes": 233030,
+    "nativeObjectCountIncludingSnapshots": 47,
+    "nativeStoredBytesIncludingSnapshots": 1284873
+  },
+  "dispatchOutbox": {
+    "observed": [
+      {
+        "workflow_id": "m_f1ff525c-b6f7-4b81-8320-732a67ebcb8e-r1-e1",
+        "status": "pending",
+        "attempts": 1,
+        "last_error": "工作流投递暂时失败，后台会重试。"
+      }
+    ],
+    "reconciliationValidated": false,
+    "note": "Native outbox remains pending, attempts=1. Successful direct Workflow completion does not prove cron/outbox reconciliation."
+  },
+  "verificationScope": {
+    "performed": [
+      "Read native D1 row exports and native Workflow instance GET evidence.",
+      "Decode each base64 chunk independently, sort by chunk_index, concatenate binary bytes, validate chunk bounds, then decompress gzip as declared.",
+      "Verify original-byte SHA-256, stored/original lengths, metadata, and every candidate artifact sourceHash/sourceRevision.",
+      "Normalize and serialize each delivered project; require its SHA-256 and contents to match the candidate.",
+      "Run evaluateMissionCandidate again; compare full checks, metrics and counts for both editable candidates.",
+      "Revalidate the actual LLM plan without another model call.",
+      "Verify checks.json and delivery manifest bindings; sanity-check IFC/SVG document boundaries."
+    ],
+    "notClaimed": [
+      "Human-authenticated HTTP or browser/UI end-to-end acceptance.",
+      "Direct Python HTTP access: Cloudflare edge returned 1010 in the orchestrator observation.",
+      "Cron or outbox reconciliation: the inspected outbox is still pending.",
+      "A live external Blender render or TensorFEM calculation for these cloud candidates: both are unconfigured and both budgets are zero.",
+      "IFC geometric roundtrip, visual drawing acceptance, engineering/physical approval, quantitative daylight or regulatory compliance."
+    ],
+    "retention": "No cloud token, raw model prompt/response, full snapshot, or artifact body is stored in this report."
+  }
+}
