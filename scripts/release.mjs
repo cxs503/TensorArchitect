@@ -30,7 +30,7 @@ if (!/^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(version)) throw new Error('In
 // Refresh every shipped entry before the release and runtime hashes are bound.
 // Generated downloads are replaced below, so old static links cannot be retained.
 const entryDirectory = path.join(root, 'dist');
-const downloadVersion = /(\bdownloads\/TensorArchitect-v)\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+?)?(?=-(?:source|example|benchmark|delivery|agent|building|school|bim|blender)(?=[-./])|\/)/g;
+const downloadVersion = /(\bdownloads\/TensorArchitect-v)\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+?)??(?=-(?:source|example|benchmark|delivery|agent|building|school|bim|blender)(?=[-./])|\/)/g;
 for (const entry of fs.readdirSync(entryDirectory, {withFileTypes: true})) {
   if (!entry.isFile() || !/\.(?:html|js)$/.test(entry.name)) continue;
   const filename = path.join(entryDirectory, entry.name), before = fs.readFileSync(filename, 'utf8');
