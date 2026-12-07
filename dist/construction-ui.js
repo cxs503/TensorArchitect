@@ -1,3 +1,4 @@
+import {browserUUID} from './core/browser-ids.js';
 import {createSketchCandidate,normalizeSketchCandidate,parseSketchDXF,createBuildingFromSketch,sketchSHA256,SKETCH_MAX_IMAGE_BYTES} from './core/sketch-intake.js';
 import {CONSTRUCTION_DISCIPLINES,createConstructionContext,analyzeConstructionWorkflow,createConstructionPackage,exportConstructionBudgetCSV} from './core/construction-workflow.js';
 import {createConstructionWorkspace,normalizeConstructionWorkspace,parseConstructionWorkspace,serializeConstructionWorkspace,verifyConstructionSources,constructionDataURLBytes,replaceConstructionCandidate,acceptConstructionRecognition,attachConstructionProject,isConstructionModelCurrent,constructionReviewKey,constructionNumber,openConstructionWorkspaceStore,CONSTRUCTION_WORKSPACE_FORMAT,CONSTRUCTION_WORKSPACE_MAX_BYTES} from './core/construction-session.js';
@@ -9,7 +10,7 @@ import {BimViewer} from './bim-viewer.js';
 
 export {isConstructionModelCurrent,acceptConstructionRecognition,constructionNumber,parseConstructionWorkspace,serializeConstructionWorkspace};
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-const uid=prefix=>prefix+'-'+crypto.randomUUID();
+const uid=prefix=>prefix+'-'+browserUUID();
 const clone=value=>structuredClone(value);
 const activeStorageKey='tensorarchitect-construction-active-workspace-v1';
 const labels=Object.fromEntries(CONSTRUCTION_DISCIPLINES.map(row=>[row.id,row.label]));

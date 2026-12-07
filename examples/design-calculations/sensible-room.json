@@ -1,0 +1,16 @@
+{
+  "exampleType": "synthetic-hand-check",
+  "calculatorId": "hvac.sensible-room-balance",
+  "input": {
+    "basis": {"source": "人工构造的定常算术验证样例，不是实际建筑设计条件"},
+    "indoorTemperatureC": 24,
+    "envelope": [{"id": "wall", "areaM2": 10, "uValueWPerM2K": 2, "adjacentTemperatureC": 34, "source": "验证样例：10 m²，U=2 W/(m²·K)，边界34°C"}],
+    "gains": [
+      {"id": "solar", "kind": "solar", "sensibleW": 100, "source": "验证样例：显式100 W太阳显热"},
+      {"id": "equipment", "kind": "internal", "sensibleW": 200, "source": "验证样例：显式200 W室内显热"}
+    ],
+    "outdoorAir": {"flowM3S": 0.1, "temperatureC": 34, "densityKgM3": 1.2, "specificHeatJPerKgK": 1000, "source": "验证样例：定常空气物性及流量"}
+  },
+  "expected": {"envelopeSensibleW": 200, "solarSensibleW": 100, "internalSensibleW": 200, "netSensibleW": 1700, "sensibleRemovalRequiredW": 1700, "sensibleAdditionRequiredW": 0},
+  "handDerivation": ["围护：2 × 10 × (34 − 24) = 200 W", "空气质量流量：1.2 × 0.1 = 0.12 kg/s；显热0.12 × 1000 × 10 = 1200 W", "房间净显热：200 + 100 + 200 + 1200 = 1700 W；结果不包含潜热、蓄热或设备余量"]
+}

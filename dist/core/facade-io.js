@@ -1,3 +1,4 @@
+import {browserUUID} from './browser-ids.js';
 import { DEFAULT_SCENE, SCENE_ENGINE_VERSION, normalizeScene, sceneKey, sceneSurfaces, alignBaseline } from './facade-scene.js';
 import { parseProject } from './project.js';
 import { normalizeAppearance, normalizeDesignState, normalizeDesignHistory, compositionMetrics } from './design-agent.js';
@@ -13,7 +14,7 @@ const esc=value=>String(value??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u0
 const fixed=(value,digits=4)=>Number.isFinite(value)?String(Number(value.toFixed(digits))):'未计算';
 const rawNumber=value=>Object.is(value,-0)?'0':String(value);
 const dateNow=()=>new Date().toISOString();
-const uid=prefix=>prefix+'-'+globalThis.crypto.randomUUID();
+const uid=prefix=>prefix+'-'+browserUUID();
 
 function object(value,label){
   if(!value||typeof value!=='object'||Array.isArray(value)||![Object.prototype,null].includes(Object.getPrototypeOf(value)))throw new TypeError(label+'必须是普通对象。');

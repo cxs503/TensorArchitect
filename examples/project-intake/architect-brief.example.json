@@ -1,0 +1,204 @@
+{
+  "format": "tensorarchitect-project-dossier",
+  "schemaVersion": 1,
+  "id": "architect-intake-template",
+  "name": "建筑师项目接入模板：待提供真实项目",
+  "brief": "我有一个建筑设计的方案 3D 模型，模型用 SketchUp 建构，表达建筑基本的空间构成和材质意向；有完整建筑设计任务书，包含各部分功能需求和基本性能指标。希望对标一个或几个类似已建成建筑项目，运用各专业设计规程和计算方法，完成总图、建筑、结构、空调、消防、智能化、给排水、电气等施工图，最终输出 DWG。模板仅记录该委托，不含实际项目资料。",
+  "location": "",
+  "revision": 14,
+  "sourceRevision": 14,
+  "createdAt": "2026-12-07T00:00:00.000Z",
+  "updatedAt": "2026-12-07T00:00:00.000Z",
+  "requiredDisciplines": [
+    "site",
+    "architecture",
+    "structure",
+    "hvac",
+    "plumbing",
+    "fire",
+    "electrical",
+    "intelligent",
+    "cost",
+    "cad"
+  ],
+  "documents": [],
+  "conditions": [],
+  "requirements": [
+    {
+      "id": "input-model",
+      "text": "保留并核对建筑师既有 SketchUp 方案的空间构成和材质意向",
+      "disciplineIds": [
+        "architecture"
+      ],
+      "source": "用户提供的建筑师需求文字；当前仅作接入模板，待完整任务书和责任人确认",
+      "documentIds": [],
+      "acceptance": "模型来源、单位、关键尺寸、支持对象和转换差异经过核对；未支持对象保留诊断。",
+      "status": "captured",
+      "confirmedBy": ""
+    },
+    {
+      "id": "input-brief",
+      "text": "将完整任务书分解为有来源的功能需求和基本性能指标",
+      "disciplineIds": [
+        "site",
+        "architecture",
+        "structure",
+        "hvac",
+        "plumbing",
+        "fire",
+        "electrical",
+        "intelligent",
+        "cost",
+        "cad"
+      ],
+      "source": "用户提供的建筑师需求文字；当前仅作接入模板，待完整任务书和责任人确认",
+      "documentIds": [],
+      "acceptance": "每条需求有来源位置、责任专业、验收指标和待决状态。",
+      "status": "captured",
+      "confirmedBy": ""
+    },
+    {
+      "id": "built-reference",
+      "text": "对标一个或几个类似的已建成建筑项目",
+      "disciplineIds": [
+        "architecture",
+        "structure",
+        "hvac",
+        "plumbing",
+        "fire",
+        "electrical",
+        "intelligent",
+        "cost"
+      ],
+      "source": "用户提供的建筑师需求文字；当前仅作接入模板，待完整任务书和责任人确认",
+      "documentIds": [],
+      "acceptance": "逐项比较用途、规模、气候、结构、机电、规范和造价口径；记录建成依据、资料缺口及适用性。",
+      "status": "captured",
+      "confirmedBy": ""
+    },
+    {
+      "id": "site-drawings",
+      "text": "完成总图设计及相应图纸",
+      "disciplineIds": [
+        "site"
+      ],
+      "source": "用户提供的建筑师需求文字；当前仅作接入模板，待完整任务书和责任人确认",
+      "documentIds": [],
+      "acceptance": "具体设计范围和图纸深度须依据实际任务书及项目条件确认。",
+      "status": "captured",
+      "confirmedBy": ""
+    },
+    {
+      "id": "architecture-drawings",
+      "text": "完成建筑深化、平立剖、构造及节点图纸",
+      "disciplineIds": [
+        "architecture"
+      ],
+      "source": "用户提供的建筑师需求文字；当前仅作接入模板，待完整任务书和责任人确认",
+      "documentIds": [],
+      "acceptance": "图纸目录、构造做法、模型一致性和专业复核要求待实际项目确认。",
+      "status": "captured",
+      "confirmedBy": ""
+    },
+    {
+      "id": "structure-design",
+      "text": "完成结构体系、作用分析、构件及基础设计与图纸",
+      "disciplineIds": [
+        "structure"
+      ],
+      "source": "用户提供的建筑师需求文字；当前仅作接入模板，待完整任务书和责任人确认",
+      "documentIds": [],
+      "acceptance": "明确地勘、材料、荷载、设防、分析模型和独立验算要求；最终图纸关联计算结果。",
+      "status": "captured",
+      "confirmedBy": ""
+    },
+    {
+      "id": "hvac-design",
+      "text": "完成暖通空调系统设计、计算与图纸",
+      "disciplineIds": [
+        "hvac"
+      ],
+      "source": "用户提供的建筑师需求文字；当前仅作接入模板，待完整任务书和责任人确认",
+      "documentIds": [],
+      "acceptance": "明确室内外条件、冷热负荷、新风、设备、系统控制和图纸目录。",
+      "status": "captured",
+      "confirmedBy": ""
+    },
+    {
+      "id": "plumbing-design",
+      "text": "完成给排水系统设计、计算与图纸",
+      "disciplineIds": [
+        "plumbing"
+      ],
+      "source": "用户提供的建筑师需求文字；当前仅作接入模板，待完整任务书和责任人确认",
+      "documentIds": [],
+      "acceptance": "明确水源市政、使用需求、给排水与雨水设计、设备及图纸目录。",
+      "status": "captured",
+      "confirmedBy": ""
+    },
+    {
+      "id": "fire-design",
+      "text": "完成消防设计及跨专业联动图纸",
+      "disciplineIds": [
+        "fire"
+      ],
+      "source": "用户提供的建筑师需求文字；当前仅作接入模板，待完整任务书和责任人确认",
+      "documentIds": [],
+      "acceptance": "明确防火疏散、消防水电、报警联动、防排烟和专项复核要求。",
+      "status": "captured",
+      "confirmedBy": ""
+    },
+    {
+      "id": "electrical-design",
+      "text": "完成电气设计、计算与图纸",
+      "disciplineIds": [
+        "electrical"
+      ],
+      "source": "用户提供的建筑师需求文字；当前仅作接入模板，待完整任务书和责任人确认",
+      "documentIds": [],
+      "acceptance": "明确用电需求、供配电、短路保护、线缆、防雷接地和图纸目录。",
+      "status": "captured",
+      "confirmedBy": ""
+    },
+    {
+      "id": "intelligent-design",
+      "text": "完成智能化与弱电设计及图纸",
+      "disciplineIds": [
+        "intelligent"
+      ],
+      "source": "用户提供的建筑师需求文字；当前仅作接入模板，待完整任务书和责任人确认",
+      "documentIds": [],
+      "acceptance": "明确通信网络安防楼控等系统范围、容量、接口、点表和图纸目录。",
+      "status": "captured",
+      "confirmedBy": ""
+    },
+    {
+      "id": "cost-control",
+      "text": "形成与设计范围对应的分专业预算和总额比较",
+      "disciplineIds": [
+        "cost"
+      ],
+      "source": "用户提供的建筑师需求文字；当前仅作接入模板，待完整任务书和责任人确认",
+      "documentIds": [],
+      "acceptance": "投资控制值、费用范围、价格时点、地区、税费及计量计价依据待项目方确认。",
+      "status": "captured",
+      "confirmedBy": ""
+    },
+    {
+      "id": "dwg-delivery",
+      "text": "最终交付可编辑的 DWG 设计成果",
+      "disciplineIds": [
+        "cad"
+      ],
+      "source": "用户提供的建筑师需求文字；当前仅作接入模板，待完整任务书和责任人确认",
+      "documentIds": [],
+      "acceptance": "由建筑师确认 DWG 版本、接收 CAD、图层字体图框和打印要求；在指定软件中实际打开编辑回存并验收。",
+      "status": "captured",
+      "confirmedBy": ""
+    }
+  ],
+  "standards": [],
+  "decisions": [],
+  "references": [],
+  "reviews": []
+}

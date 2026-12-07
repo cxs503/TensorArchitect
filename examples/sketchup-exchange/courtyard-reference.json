@@ -1,0 +1,767 @@
+{
+  "format": "tensorarchitect-sketchup-exchange",
+  "version": 1,
+  "name": "合成庭院参考几何 · 非客户模型",
+  "units": "m",
+  "coordinateSystem": "right-handed-z-up",
+  "source": {
+    "fileName": "synthetic-courtyard.skp",
+    "sketchupVersion": "synthetic-fixture-not-desktop-executed",
+    "exporterVersion": "fixture-generator-1.0.0",
+    "exportedAt": "2026-12-07T12:00:00Z",
+    "modelGuid": "synthetic-courtyard",
+    "savedFileSHA256": null,
+    "modifiedSinceSave": false,
+    "displayUnit": "LengthUnit=4"
+  },
+  "options": {
+    "visibility": "all",
+    "textures": "metadata-only"
+  },
+  "objects": [
+    {
+      "id": "su:100:201",
+      "name": "屋面参考面（真实保留庭院开口）",
+      "tag": "屋面参考",
+      "sourceFaceId": "201",
+      "instancePath": [
+        {
+          "id": "100",
+          "name": "合成庭院体块",
+          "kind": "group",
+          "tag": "概念模型",
+          "definitionGuid": "synthetic-courtyard-definition"
+        }
+      ],
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "positions": [
+        0,
+        0,
+        3.6,
+        18,
+        0,
+        3.6,
+        18,
+        14,
+        3.6,
+        0,
+        14,
+        3.6,
+        4,
+        4,
+        3.6,
+        14,
+        4,
+        3.6,
+        14,
+        10,
+        3.6,
+        4,
+        10,
+        3.6
+      ],
+      "indices": [
+        0,
+        1,
+        5,
+        0,
+        5,
+        4,
+        1,
+        2,
+        6,
+        1,
+        6,
+        5,
+        2,
+        3,
+        7,
+        2,
+        7,
+        6,
+        3,
+        0,
+        4,
+        3,
+        4,
+        7
+      ],
+      "frontMaterial": {
+        "name": "示意颜色",
+        "color": [
+          0.75,
+          0.78,
+          0.72,
+          1
+        ],
+        "texture": null,
+        "source": "face"
+      },
+      "backMaterial": null
+    },
+    {
+      "id": "su:100:202",
+      "name": "楼面参考面（不是建筑面积测算）",
+      "tag": "楼面参考",
+      "sourceFaceId": "202",
+      "instancePath": [
+        {
+          "id": "100",
+          "name": "合成庭院体块",
+          "kind": "group",
+          "tag": "概念模型",
+          "definitionGuid": "synthetic-courtyard-definition"
+        }
+      ],
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "positions": [
+        0,
+        0,
+        0,
+        18,
+        0,
+        0,
+        18,
+        14,
+        0,
+        0,
+        14,
+        0,
+        4,
+        4,
+        0,
+        14,
+        4,
+        0,
+        14,
+        10,
+        0,
+        4,
+        10,
+        0
+      ],
+      "indices": [
+        0,
+        1,
+        5,
+        0,
+        5,
+        4,
+        1,
+        2,
+        6,
+        1,
+        6,
+        5,
+        2,
+        3,
+        7,
+        2,
+        7,
+        6,
+        3,
+        0,
+        4,
+        3,
+        4,
+        7
+      ],
+      "frontMaterial": {
+        "name": "示意颜色",
+        "color": [
+          0.69,
+          0.62,
+          0.51,
+          1
+        ],
+        "texture": null,
+        "source": "face"
+      },
+      "backMaterial": null
+    },
+    {
+      "id": "su:100:210",
+      "name": "围护参考面 0",
+      "tag": "围护参考",
+      "sourceFaceId": "210",
+      "instancePath": [
+        {
+          "id": "100",
+          "name": "合成庭院体块",
+          "kind": "group",
+          "tag": "概念模型",
+          "definitionGuid": "synthetic-courtyard-definition"
+        }
+      ],
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "positions": [
+        0,
+        0,
+        0,
+        18,
+        0,
+        0,
+        18,
+        0,
+        3.6,
+        0,
+        0,
+        3.6
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3
+      ],
+      "frontMaterial": {
+        "name": "示意颜色",
+        "color": [
+          0.87,
+          0.86,
+          0.81,
+          1
+        ],
+        "texture": null,
+        "source": "face"
+      },
+      "backMaterial": null
+    },
+    {
+      "id": "su:100:211",
+      "name": "围护参考面 1",
+      "tag": "围护参考",
+      "sourceFaceId": "211",
+      "instancePath": [
+        {
+          "id": "100",
+          "name": "合成庭院体块",
+          "kind": "group",
+          "tag": "概念模型",
+          "definitionGuid": "synthetic-courtyard-definition"
+        }
+      ],
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "positions": [
+        18,
+        0,
+        0,
+        18,
+        14,
+        0,
+        18,
+        14,
+        3.6,
+        18,
+        0,
+        3.6
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3
+      ],
+      "frontMaterial": {
+        "name": "示意颜色",
+        "color": [
+          0.87,
+          0.86,
+          0.81,
+          1
+        ],
+        "texture": null,
+        "source": "face"
+      },
+      "backMaterial": null
+    },
+    {
+      "id": "su:100:212",
+      "name": "围护参考面 2",
+      "tag": "围护参考",
+      "sourceFaceId": "212",
+      "instancePath": [
+        {
+          "id": "100",
+          "name": "合成庭院体块",
+          "kind": "group",
+          "tag": "概念模型",
+          "definitionGuid": "synthetic-courtyard-definition"
+        }
+      ],
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "positions": [
+        18,
+        14,
+        0,
+        0,
+        14,
+        0,
+        0,
+        14,
+        3.6,
+        18,
+        14,
+        3.6
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3
+      ],
+      "frontMaterial": {
+        "name": "示意颜色",
+        "color": [
+          0.87,
+          0.86,
+          0.81,
+          1
+        ],
+        "texture": null,
+        "source": "face"
+      },
+      "backMaterial": null
+    },
+    {
+      "id": "su:100:213",
+      "name": "围护参考面 3",
+      "tag": "围护参考",
+      "sourceFaceId": "213",
+      "instancePath": [
+        {
+          "id": "100",
+          "name": "合成庭院体块",
+          "kind": "group",
+          "tag": "概念模型",
+          "definitionGuid": "synthetic-courtyard-definition"
+        }
+      ],
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "positions": [
+        0,
+        14,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3.6,
+        0,
+        14,
+        3.6
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3
+      ],
+      "frontMaterial": {
+        "name": "示意颜色",
+        "color": [
+          0.87,
+          0.86,
+          0.81,
+          1
+        ],
+        "texture": null,
+        "source": "face"
+      },
+      "backMaterial": null
+    },
+    {
+      "id": "su:100:214",
+      "name": "围护参考面 0",
+      "tag": "围护参考",
+      "sourceFaceId": "214",
+      "instancePath": [
+        {
+          "id": "100",
+          "name": "合成庭院体块",
+          "kind": "group",
+          "tag": "概念模型",
+          "definitionGuid": "synthetic-courtyard-definition"
+        }
+      ],
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "positions": [
+        4,
+        4,
+        0,
+        4,
+        10,
+        0,
+        4,
+        10,
+        3.6,
+        4,
+        4,
+        3.6
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3
+      ],
+      "frontMaterial": {
+        "name": "示意颜色",
+        "color": [
+          0.87,
+          0.86,
+          0.81,
+          1
+        ],
+        "texture": null,
+        "source": "face"
+      },
+      "backMaterial": null
+    },
+    {
+      "id": "su:100:215",
+      "name": "围护参考面 1",
+      "tag": "围护参考",
+      "sourceFaceId": "215",
+      "instancePath": [
+        {
+          "id": "100",
+          "name": "合成庭院体块",
+          "kind": "group",
+          "tag": "概念模型",
+          "definitionGuid": "synthetic-courtyard-definition"
+        }
+      ],
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "positions": [
+        4,
+        10,
+        0,
+        14,
+        10,
+        0,
+        14,
+        10,
+        3.6,
+        4,
+        10,
+        3.6
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3
+      ],
+      "frontMaterial": {
+        "name": "示意颜色",
+        "color": [
+          0.87,
+          0.86,
+          0.81,
+          1
+        ],
+        "texture": null,
+        "source": "face"
+      },
+      "backMaterial": null
+    },
+    {
+      "id": "su:100:216",
+      "name": "围护参考面 2",
+      "tag": "围护参考",
+      "sourceFaceId": "216",
+      "instancePath": [
+        {
+          "id": "100",
+          "name": "合成庭院体块",
+          "kind": "group",
+          "tag": "概念模型",
+          "definitionGuid": "synthetic-courtyard-definition"
+        }
+      ],
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "positions": [
+        14,
+        10,
+        0,
+        14,
+        4,
+        0,
+        14,
+        4,
+        3.6,
+        14,
+        10,
+        3.6
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3
+      ],
+      "frontMaterial": {
+        "name": "示意颜色",
+        "color": [
+          0.87,
+          0.86,
+          0.81,
+          1
+        ],
+        "texture": null,
+        "source": "face"
+      },
+      "backMaterial": null
+    },
+    {
+      "id": "su:100:217",
+      "name": "围护参考面 3",
+      "tag": "围护参考",
+      "sourceFaceId": "217",
+      "instancePath": [
+        {
+          "id": "100",
+          "name": "合成庭院体块",
+          "kind": "group",
+          "tag": "概念模型",
+          "definitionGuid": "synthetic-courtyard-definition"
+        }
+      ],
+      "transform": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "positions": [
+        14,
+        4,
+        0,
+        4,
+        4,
+        0,
+        4,
+        4,
+        3.6,
+        14,
+        4,
+        3.6
+      ],
+      "indices": [
+        0,
+        1,
+        2,
+        0,
+        2,
+        3
+      ],
+      "frontMaterial": {
+        "name": "示意颜色",
+        "color": [
+          0.87,
+          0.86,
+          0.81,
+          1
+        ],
+        "texture": null,
+        "source": "face"
+      },
+      "backMaterial": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "severity": "warning",
+      "code": "synthetic-fixture",
+      "message": "程序生成的交换格式验证样例；没有对应客户 SKP，也没有执行 SketchUp 导出器。",
+      "count": 1
+    },
+    {
+      "severity": "warning",
+      "code": "concept-surfaces",
+      "message": "仅用于检查坐标、真实孔洞与参考视图；没有门窗、墙厚、构件语义或工程设计。",
+      "count": 1
+    }
+  ]
+}

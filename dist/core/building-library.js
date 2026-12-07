@@ -1,3 +1,4 @@
+import {browserUUID} from './browser-ids.js';
 /** Durable building documents. A successful result means the IndexedDB transaction committed. */
 import {normalizeBuildingProject} from './building-project.js';
 import {BUILDING_PROJECT_MAX_BYTES, serializeBuildingProject} from './building-io.js';
@@ -124,7 +125,7 @@ function checkedBinding(value) {
 }
 
 /** Inject indexedDB/name only for isolated tests or a separate explicitly named workspace. */
-export async function openBuildingLibrary({indexedDB = globalThis.indexedDB, name = BUILDING_LIBRARY_NAME, now = () => new Date().toISOString(), uuid = () => crypto.randomUUID()} = {}) {
+export async function openBuildingLibrary({indexedDB = globalThis.indexedDB, name = BUILDING_LIBRARY_NAME, now = () => new Date().toISOString(), uuid = () => browserUUID()} = {}) {
   if (!indexedDB?.open) throw failure('STORAGE_UNAVAILABLE', '浏览器未提供项目库。请保存项目文件，现有本地数据不会被覆盖。');
   let db;
   try {

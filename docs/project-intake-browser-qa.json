@@ -1,0 +1,48 @@
+{
+  "format": "tensorarchitect-project-intake-browser-qa",
+  "version": "0.13.0",
+  "status": "passed",
+  "executedAt": "2026-12-07T16:05:16.221Z",
+  "environment": "actual cloud Chromium via CUA on managed preview",
+  "sourceContentSHA256": "b05714b0d54925d94cc77b23cfbbe066ff54d355a453f0c82bd7ac412aa05fb8",
+  "scope": "Project intake UI flow on 1363px desktop viewport; synthetic files only. Does not attest to physical mobile, native SketchUp, native DWG, or real project approval.",
+  "observed": [
+    "Create project and persist original files in IndexedDB",
+    "Import synthetic SketchUp exchange geometry; verify 10 faces,32 triangles,18x14x3.6m and active document source",
+    "Extract actual compressed DOCX",
+    "Extract actual two-page Chinese CID PDF in browser Worker with page markers",
+    "Capture requirements with empty scopes and confirm one explicit architecture requirement",
+    "Execute 150L/s ventilation sample and retain synthetic flag",
+    "Reset calculation inputs and instantaneous result after project switch",
+    "Persist complete CAD contract and two confirmed dossier conditions",
+    "Edit and confirm design-standard applicability",
+    "Display all38 tasks including7 coordination tasks",
+    "Download real archive and independently read CRC/member hashes and saved data",
+    "Reload actual browser and restore files and source-bound state",
+    "Visually inspect desktop layout; document width1348px within viewport1363px"
+  ],
+  "archive": {
+    "artifactSHA256": "bf012745938a800be10b5c7e15dcd7b75707f3f6acc85155e349a7ad5ae606ef",
+    "memberCount": 12,
+    "fileHashCount": 11,
+    "documents": 3,
+    "requirements": 9,
+    "confirmedRequirementScopes": [
+      "architecture"
+    ],
+    "calculations": 2,
+    "allCalculationsHistoricalAfterInputChanges": true,
+    "sourceRevision": 22,
+    "activeModelSourceBound": true,
+    "cadConfirmedConditions": [
+      "cad-version",
+      "drawing-standard"
+    ]
+  },
+  "observedLimitations": [
+    "PDF page-marker-only lines are captured as reviewable text rows; no semantic requirement classification is claimed.",
+    "DOM and screenshots prove this browser session only; no physical phone run.",
+    "Browser extension metadata errors were present; no application failure was observed in the completed workflow."
+  ],
+  "engineeringApproved": false
+}

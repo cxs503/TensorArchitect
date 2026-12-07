@@ -1,0 +1,7 @@
+{
+  "exampleType": "synthetic-hand-check",
+  "calculatorId": "plumbing.rational-rainwater",
+  "input": {"basis": {"source": "人工构造算术验证，不是当地暴雨参数"}, "intensityMmPerHour": 100, "intensitySource": "验证样例：给定均匀100 mm/h", "catchments": [{"id": "roof", "areaM2": 1000, "runoffCoefficient": 0.8, "source": "验证样例：明确面积与系数"}]},
+  "expected": {"areaM2": 1000, "effectiveAreaM2": 800, "areaWeightedRunoffCoefficient": 0.8, "dischargeLS": 22.22222222222222, "dischargeM3S": 0.022222222222222223, "dischargeM3H": 80},
+  "handDerivation": ["100 mm/h = 0.1 m/h；1000 m²表面的降雨体积100 m³/h", "径流体积100 × 0.8 = 80 m³/h", "80 / 3600 = 0.022222222222222223 m³/s = 22.22222222222222 L/s"]
+}

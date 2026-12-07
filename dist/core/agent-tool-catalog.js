@@ -3,6 +3,11 @@
  * Adapter presence never implies that an external service is connected.
  */
 import {normalizeAgentScene,analyzeAgentScene,agentSceneMesh,exportAgentSceneSVG,exportAgentSceneOBJ} from './agent-scene.js';
+import {listDesignCalculators,runDesignCalculation} from './design-calculations.js';
+import {createProjectDossier,normalizeProjectDossier,setActiveProjectModel,analyzeProjectDossier,planProjectDisciplines,updateProjectDossierInfo,addProjectDocument,setProjectCondition,addProjectRequirement,addProjectStandard,addProjectDecision,addProjectReference,addProjectReview,updateProjectRequirement,updateProjectStandard,updateProjectDecision,updateProjectReference} from './project-dossier.js';
+import {extractBriefRequirements} from './project-documents.js';
+import {normalizeSketchUpExchange,analyzeSketchUpExchange,exportSketchUpOBJ,exportSketchUpSVG} from './sketchup-exchange.js';
+import {analyzeCadContract,inspectCadBytes} from './cad-delivery.js';
 import {exportAgentSceneBlender} from './agent-blender.js';
 
 const sceneEvidence=['tests/agent-scene.test.mjs'];
@@ -26,6 +31,24 @@ const catalog=[
   {id:'blender.render',version:'1.0.0',name:'Blender 实体建模与渲染适配',description:'可对接真实 Blender 执行服务；运行时必须另行确认连接、输入和返回证据。',availability:'external-adapter',inputFormat:'executor-specific project or scene',outputFormats:['application/x-blender','image/png','image/jpeg'],source:'server/mission-executors.js',verification:{scope:'已有独立 Blender 场景执行证据；本目录不证明持续服务已配置或本次任务已运行。',evidenceFiles:['docs/mission-blender-validation.json','tests/mission-executors.test.mjs']}},
   {id:'tensorfem.solve',version:'1.0.0',name:'TensorFEM 分析适配',description:'对明确的结构模型、材料、边界与荷载提交计算；需实际执行器。',availability:'external-adapter',inputFormat:'confirmed structural analysis model',outputFormats:['application/json'],source:'server/mission-executors.js',verification:{scope:'独立二维框架数值算例；不代表任意新建筑的完整结构验算。',evidenceFiles:['docs/mission-tensorfem-validation.json','tests/mission-tensor-result.test.mjs']}},
 ];
+const preparationTool=(id,name,description,inputFormat,source,evidenceFiles,scope)=>({id,name,description,version:'1.0.0',availability:'builtin',inputFormat,outputFormats:[id==='sketchup.export.obj'?'model/obj':id==='sketchup.export.svg'?'image/svg+xml':'application/json'],source:id==='project.brief.extract'?'dist/core/project-documents.js':source,verification:{scope,evidenceFiles}});
+for(const [id,name,description] of [
+ ['project.dossier.create','建立真实项目档案','建立有版本的项目输入和专业范围。'],
+ ['project.dossier.analyze','检查项目资料与条件','检查实际登记的输入来源、缺项、对标覆盖和历史复核。'],
+ ['project.dossier.plan','编排专业设计任务','逐项列出前置依赖、图纸与计算成果，以及未具备的专业能力。'],
+ ['project.dossier.update','更新项目记录','以明确 operation 调用相同严格接口；变更自动使旧复核过期。'],
+ ['project.brief.extract','提取原文需求','保留任务书原文与行号，形成待确认条目；不推测未提供条件。']
+])catalog.push(preparationTool(id,name,description,'project dossier or documented operation','dist/core/project-dossier.js',['tests/project-dossier.test.mjs','tests/project-intake-files.test.mjs'],'项目输入记录、依赖与验收证据；不代替专业计算或施工批准。'));
+for(const [id,name,description] of [
+ ['sketchup.validate','SketchUp 交换校验','校验 Desktop 导出的米制实例、变换、材质与实际三角形。'],
+ ['sketchup.analyze','SketchUp 实际几何检查','计算交换模型包围尺寸与逐面面积，保留来源和缺项。'],
+ ['sketchup.export.obj','SketchUp 同源 OBJ','从真实交换几何导出可查看网格。'],
+ ['sketchup.export.svg','SketchUp 参考投影','从真实交换几何产生轴测或俯视参考图。']
+])catalog.push(preparationTool(id,name,description,'tensorarchitect-sketchup-exchange','dist/core/sketchup-exchange.js',['tests/sketchup-exchange.test.mjs'],'参考几何，不原生解析 SKP、不自动重建工程 BIM、不证明施工设计。'));
+for(const calculator of listDesignCalculators())catalog.push({...preparationTool(calculator.id,calculator.name,calculator.description,'explicit SI inputs with source evidence','dist/core/design-calculations.js',['tests/design-calculations.test.mjs'],calculator.scope),inputExample:calculator.inputExample,inputUnits:calculator.inputUnits,limitations:calculator.limitations,sources:calculator.sources});
+catalog.push(preparationTool('cad.contract','CAD 接收条件检查','检查接收软件、DWG 版本、单位、图层、字体、图框与打印约定。','CAD contract','dist/core/cad-delivery.js',['tests/project-intake-files.test.mjs'],'交付约定完整性；不代表原生 CAD 已完成验收。'));
+catalog.push(preparationTool('cad.inspect','CAD 文件内容初检','检查实际 DWG 文件头或 ASCII DXF 结构、单位与实体；原生回读另行执行。字节数组或 Base64 二选一，本地上限 2 MiB；HTTP 请求仍有 1 MiB 总体限制。','{name,base64:string} or {name,bytes:[0..255]}','dist/core/cad-delivery.js',['tests/project-intake-files.test.mjs'],'有界文件识别及 DXF 语法初检，不等于图纸内容或完整原生文件验证。'));
+catalog.push({id:'cad.dwg.convert',version:'1.0.0',name:'原生 DWG 转换与回读',description:'通过已配置的本机 ODA 引擎真实转换 DXF 并回读；未配置时保留 requires-executor。',availability:'external-adapter',inputFormat:'local DXF file + receiving contract',outputFormats:['application/acad','application/json'],source:'scripts/cad-delivery.py',verification:{scope:'本机 ezdxf 实际 DXF 审计及执行器配置测试；原生 DWG 转换须另有实际执行证据。',evidenceFiles:['tests/test_cad_delivery.py','docs/CAD_DELIVERY.md']}});
 const freeze=value=>{if(value&&typeof value==='object'){Object.freeze(value);for(const child of Object.values(value))freeze(child);}return value;};
 export const AGENT_TOOL_CATALOG=freeze(catalog);
 export function listAgentTools(query='') { const q=typeof query==='string'?query:query?.query??'';if(typeof q!=='string'||q.length>1000)throw new TypeError('工具检索文字无效');const terms=q.toLowerCase().trim().split(/\s+/).filter(Boolean);return structuredClone(catalog.filter(item=>terms.every(term=>JSON.stringify(item).toLowerCase().includes(term)))); }
@@ -33,6 +56,29 @@ export function getAgentTool(id) { const item=catalog.find(tool=>tool.id===id);r
 export async function executeAgentTool(id,input) {
   const tool=getAgentTool(id);if(!tool)throw new RangeError('未发现工具 '+id+'；需要检索、组合或开发能力。');
   if(tool.availability==='external-adapter')return {executed:false,status:'requires-executor',toolId:id,message:'存在适配代码，须由运行时绑定和核验真实执行器；未进行本次计算。'};
+  if(id==='project.dossier.create')return createProjectDossier(input);
+  if(id==='project.dossier.analyze')return analyzeProjectDossier(input?.dossier??input);
+  if(id==='project.dossier.plan')return planProjectDisciplines(input?.dossier??input);
+  if(id==='project.brief.extract')return {requirements:extractBriefRequirements(input.text,{source:input.source}),engineeringApproved:false};
+  if(id==='project.dossier.update'){
+    const operations={'model.select':d=>setActiveProjectModel(d,input.id??null),info:d=>updateProjectDossierInfo(d,input.changes),document:d=>addProjectDocument(d,input.record),condition:d=>setProjectCondition(d,input.id,input.record),requirement:d=>addProjectRequirement(d,input.record),standard:d=>addProjectStandard(d,input.record),decision:d=>addProjectDecision(d,input.record),reference:d=>addProjectReference(d,input.record),review:d=>addProjectReview(d,input.record),'requirement.update':d=>updateProjectRequirement(d,input.id,input.changes),'standard.update':d=>updateProjectStandard(d,input.id,input.changes),'decision.update':d=>updateProjectDecision(d,input.id,input.changes),'reference.update':d=>updateProjectReference(d,input.id,input.changes)};
+    if(!Object.hasOwn(operations,input?.operation))throw new RangeError('项目档案 operation 无效。');return operations[input.operation](normalizeProjectDossier(input.dossier));
+  }
+  if(id==='sketchup.validate')return normalizeSketchUpExchange(input?.model??input);
+  if(id==='sketchup.analyze')return analyzeSketchUpExchange(input?.model??input);
+  if(id==='sketchup.export.obj')return exportSketchUpOBJ(input?.model??input);
+  if(id==='sketchup.export.svg')return exportSketchUpSVG(input?.model??input,input?.options??{});
+  if(listDesignCalculators().some(tool=>tool.id===id))return runDesignCalculation(id,input);
+  if(id==='cad.contract')return analyzeCadContract(input);
+  if(id==='cad.inspect'){
+    if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['name','bytes','base64'].includes(k)))throw new TypeError('CAD 输入仅支持 name 和 bytes / base64。');
+    const hasBytes=Object.hasOwn(input,'bytes'),hasBase64=Object.hasOwn(input,'base64');
+    if(hasBytes===hasBase64)throw new TypeError('CAD 文件须且仅须提供 bytes 或 base64。');
+    let bytes;
+    if(hasBytes){if(!Array.isArray(input.bytes)||input.bytes.length>2*1024*1024||input.bytes.some(n=>!Number.isInteger(n)||n<0||n>255))throw new RangeError('CAD 工具字节须为最多 2 MiB 的整数数组。');bytes=new Uint8Array(input.bytes);}
+    else {const encoded=input.base64;if(typeof encoded!=='string'||encoded.length>2796204||!encoded.length||encoded.length%4!==0||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded))throw new TypeError('CAD base64 须为标准、含正确填充的 Base64 字符串。');const decoded=atob(encoded);if(btoa(decoded)!==encoded||decoded.length>2*1024*1024)throw new RangeError('CAD base64 内容无效或超过 2 MiB。');bytes=Uint8Array.from(decoded,c=>c.charCodeAt(0));}
+    return inspectCadBytes({name:input.name,bytes});
+  }
   const scene=input?.scene??input;
   if(id==='scene.validate')return normalizeAgentScene(scene);
   if(id==='scene.analyze')return analyzeAgentScene(scene,input?.requirements??{});

@@ -1,3 +1,4 @@
+import {browserUUID} from './browser-ids.js';
 /** Browser-independent state for source-bound sketch work and recoverable engineering inputs. */
 import {normalizeBuildingProject,buildingProjectKey} from './building-project.js';
 import {normalizeSketchCandidate,sketchSHA256} from './sketch-intake.js';
@@ -16,7 +17,7 @@ export function constructionNumber(value,label,{nullable=false,min=0,max=1e15}={
   if(typeof value==='boolean'||typeof value==='string'&&!value.trim()||!Number.isFinite(result)||result<min||result>max)throw new RangeError(label+'须为 '+min+' 至 '+max+' 范围内的数值');
   return result;
 }
-export function createConstructionWorkspace({id='workspace-'+crypto.randomUUID(),now=new Date().toISOString()}={}){
+export function createConstructionWorkspace({id='workspace-'+browserUUID(),now=new Date().toISOString()}={}){
   return {format:CONSTRUCTION_WORKSPACE_FORMAT,version:1,id:identifier(id),updatedAt:now,inputRevision:0,projectInputRevision:null,source:null,candidate:null,project:null,modelOrigin:null,context:null,libraryDocumentId:null,brief:'',drafts:{},geometry:{name:'',scaleMode:'points',calibrationPoints:[],unit:'',metres:'',scaleConfirmed:false,levelHeight:'',wallThickness:'',slabThickness:'',geometryConfirmed:false,openingHeights:{}},report:null};
 }
 export function isConstructionModelCurrent(state){return !!state.project&&(state.modelOrigin==='project'||state.projectInputRevision===state.inputRevision);}

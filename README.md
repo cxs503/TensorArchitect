@@ -1,10 +1,25 @@
-# TensorArchitect 0.12.0
+# TensorArchitect 0.13.0
 
 **供 agent 发现、复用、组合和扩展工具，并沉淀可验证成果的 Tensor 工具平台。** Agent 从目标检索已有能力，遇到缺口时开发参数化模块，经隔离执行与独立检查后保存模块、版本及适用范围；新输入复用已有能力并重新检查实际成果。当前通路面向建筑、景观与空间场景，任务入口位于 `agent.html`，既有建筑布局、BIM、案例和专业计算保留为专项工具。平台同时提供机器可读的工具目录、CLI/API、场景查看以及同源 JSON/SVG/OBJ/Blender 脚本交付。协议、复用边界和可复现示例见 [Agent 工具平台](docs/AGENT_TOOL_PLATFORM.md)。
 
 [![Verify TensorArchitect](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml/badge.svg)](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml)
 
-源码与开发入口：[cxs503/TensorArchitect](https://github.com/cxs503/TensorArchitect)。Cloudflare 主入口：[草图深化与出图](https://tensorarchitect.cxs503.workers.dev/construction.html) · [BIM 工作台](https://tensorarchitect.cxs503.workers.dev/bim.html)。当前 Cloudflare 入口沿用公开访客会话，各访客的云端数据隔离；本机工作档案保存在浏览器。既有 [Sites 工作台](https://tensorarchitect.chuxuesen.chatgpt.site/)继续保留，需具有访问权限的 ChatGPT 账号。实际线上版本以页面和 `build-info.json` 为准；发布与真实模型执行证据单独记录，不由源码版本推断。
+源码与开发入口：[cxs503/TensorArchitect](https://github.com/cxs503/TensorArchitect)。Cloudflare 主入口：[项目接收与深化](https://tensorarchitect.cxs503.workers.dev/project-intake.html) · [草图深化与出图](https://tensorarchitect.cxs503.workers.dev/construction.html) · [BIM 工作台](https://tensorarchitect.cxs503.workers.dev/bim.html)。当前 Cloudflare 入口沿用公开访客会话，各访客的云端数据隔离；本机工作档案保存在浏览器。既有 [Sites 工作台](https://tensorarchitect.chuxuesen.chatgpt.site/)继续保留，需具有访问权限的 ChatGPT 账号。实际线上版本以页面和 `build-info.json` 为准；发布与真实模型执行证据单独记录，不由源码版本推断。
+
+## 0.13：接收建筑师方案与真实工程条件
+
+新增 `project-intake.html` 工作区，可在真实项目材料到达前建立档案、整理待补条件与交付约定。文件原件、SHA-256、来源、任务书需求、专业范围、对标依据、计算和复核记录绑定同一来源修订。
+
+- **模型与任务书接收**：TXT/Markdown/DOCX 正文和 PDF 文字层可在本机提取，扫描 PDF 明确保留待补。原始 SKP 保存为来源文件；SketchUp Desktop 导出器输出实际实例变换、三角网格、材质与源文件信息，工作区可核对参考几何并导出同源 OBJ。它不把任意网格自动宣称为语义 BIM。
+- **可编辑的工程输入**：10 个专业、36 项设计条件、38 项有依赖的准备与交付任务；逐条确认需求范围与验收口径。规范版本、适用区域、已建案例证据和设计决策均可修改，未提供的内容保持待补。
+- **实际辅助计算**：稳态房间显热、新风量、电负荷与近似支路压降、合理公式雨水峰值流量、水泵输入功率。工具要求明确数值及来源，保留全部输入、公式范围和结果，样例有独立标记。
+- **版本与备份**：IndexedDB 保存原件；同一项目并发写入冲突会拒绝覆盖。输入或当前模型来源改变后，旧计算与复核保留为历史。完整 ZIP 包含原件、任务计划、记录、CAD 条件及逐文件摘要；档案 JSON 只包含元数据，恢复时须附加原件。
+- **CAD 接收准备**：登记软件、DWG 版本、单位、图层、字体、图框和打印标准；检查实际 DXF 内容，拒绝改名伪装的 DWG。附带 Python 工具支持真实 ODA 转换及回读比对，未配置执行器时返回明确不可执行状态。
+- **Agent 工具入口**：上述确定性工具可以通过已有 CLI/API 直接调用，工具目录提供输入样例、单位、验证范围。既有场景 Agent 能发现这些工具，但其自动状态机仍面向场景模块；目录可发现不代表已经完成自主全专业编排。
+
+使用说明：[项目资料与专业计划](docs/PROJECT_DOSSIER.md) · [SketchUp 交换](docs/SKETCHUP_EXCHANGE.md) · [PDF 任务书](docs/PROJECT_PDF.md) · [有界专业计算](docs/DESIGN_CALCULATIONS.md) · [CAD 接收及执行器](docs/CAD_DELIVERY.md)。工具包由发布脚本生成，入口为 `/downloads/TensorArchitect-project-tools.zip`。截图中的浏览器 `crypto.randomUUID` 兼容问题已集中处理，仍使用系统密码学随机数。
+
+真实 SketchUp 宿主导出、原生 DWG 转换和项目专业验收必须分别取得实际执行证据；当前软件测试与合成算例不替代这些步骤。全专业施工图深化仍需真实项目输入、适用的专业求解器及设计复核。
 
 ## 0.12：从实际草图到同源工程交付
 
