@@ -23,7 +23,7 @@ becbd82adbcc13d28bc6aff88dd692a143ef7b20
 
 ```bash
 npm ci --no-audit --no-fund
-python -m pip install --only-binary=:all: ezdxf==1.4.5 ifcopenshell==0.9.0.post1 pytest==9.2.0
+python -m pip install --only-binary=:all: -r docs/ci-geometry-requirements.txt
 node scripts/restore-validation-assets.mjs
 TENSORARCHITECT_REQUIRE_EZDXF=1 TENSORARCHITECT_REQUIRE_IFC=1 npm run build
 node scripts/check-blender-evidence.mjs
@@ -55,6 +55,10 @@ node scripts/restore-validation-assets.mjs \
 脚本输出 `verified-asset-restoration-no-render` 记录，明确恢复数量、复用数量、固定提交和核验总字节数。恢复文件不等于重新执行历史 Blender 渲染、独立 Blender 场景检查或人工图像审查；已有报告不会被改写成新的执行结果。
 
 恢复之后，`npm run build` 会运行本次源码的测试和发布检查。`check-world-models.mjs` 校核所有已保存模型、图片、源文件哈希及历史验证记录；`check-blender-evidence.mjs` 校核学习中心二进制、图片和确定性项目导出。它们均明确声明没有重新渲染历史场景。
+
+完整发布需要 IfcOpenShell、Shapely、ezdxf、lxml、NumPy 和 pytest，不能只安装旧版说明中的 IFC/DXF 读取器。`release.mjs` 会在重建下载前检查这些模块的实际导入；缺少依赖时保留明确失败状态，不沿用先前 `passed` 的构建信息。
+
+发布会重新生成 `build-info.json`、当前交付与源码 ZIP，并执行本次测试和实际编译 Worker 验证。全部步骤成功后才生成本地 `build/release-receipt.json`，它绑定源码、发布工具与所有可发布静态/下载文件的哈希。该收据不在源码 ZIP 内，下载源码后必须重新构建；旧验证 JSON 不能代替新执行。Cloudflare 构建会核对这份收据，源码或下载变化后需要重新运行 `npm run build`。公开站点随后运行 `npm run build:cloudflare -- --profile public`，默认不带参数仍生成私有配置。完整绑定与验收范围见 `CLOUDFLARE_DEPLOYMENT.md`。
 
 ## 可重建的边界
 

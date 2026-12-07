@@ -1,0 +1,3010 @@
+{
+  "format": "tensorarchitect-tensorfem-verification",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T02:35:20.507173Z",
+  "repository": "https://github.com/cxs503/TensorFEM.git",
+  "repositoryRevision": "48327da03a6a759b896569e20b2a1319424f401d",
+  "adapterVersion": "1.0.0",
+  "engineeringApproved": false,
+  "scope": "Actual public TensorFEM FrameModel / solve_frame_static, float64 CPU; explicit numerical fixtures only. Courtyard analysis remains blocked without a model, materials, supports and loads.",
+  "positive": [
+    {
+      "id": "cantilever-tip-point-load",
+      "status": "passed",
+      "analysisJob": {
+        "format": "tensorarchitect-analysis-job",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "not-submitted",
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:6df2cf0bafa5b6dd",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:5b9c95a4f283d3b8"
+        },
+        "units": {
+          "length": "m",
+          "force": "N",
+          "stress": "Pa"
+        },
+        "analysis": {
+          "plane": "XZ",
+          "nodes": [
+            {
+              "id": "A",
+              "name": "A",
+              "x": 0,
+              "y": 0,
+              "restraints": [
+                true,
+                true,
+                true
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "B",
+              "name": "B",
+              "x": 3,
+              "y": 0,
+              "restraints": [
+                false,
+                false,
+                false
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "members": [
+            {
+              "id": "BEAM",
+              "name": "BEAM",
+              "from": "A",
+              "to": "B",
+              "materialId": "MAT",
+              "sectionId": "SEC",
+              "objectId": null,
+              "uniformLoad": [
+                0,
+                0
+              ]
+            }
+          ],
+          "materials": [
+            {
+              "id": "MAT",
+              "name": "MAT",
+              "E": 200000000000,
+              "density": null
+            }
+          ],
+          "sections": [
+            {
+              "id": "SEC",
+              "name": "SEC",
+              "A": 0.01,
+              "I": 1e-05,
+              "depth": 0.2
+            }
+          ],
+          "loads": [
+            {
+              "id": "LOAD",
+              "nodeId": "B",
+              "fx": 0,
+              "fy": -1000,
+              "moment": 0
+            }
+          ],
+          "sourceRevision": null,
+          "sourceGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "assumptions": [
+            "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+            "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+          ]
+        },
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "execution": null
+      },
+      "analytical": [
+        {
+          "path": "nodes.1.uy",
+          "formula": "P L^3 / (3 E I)",
+          "actual": -0.0045,
+          "expected": -0.0045,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "passed": true
+        },
+        {
+          "path": "nodes.1.rotation",
+          "formula": "P L^2 / (2 E I)",
+          "actual": -0.00225,
+          "expected": -0.00225,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "passed": true
+        },
+        {
+          "path": "nodes.0.reactions.1",
+          "formula": "-P",
+          "actual": 1000.0,
+          "expected": 1000,
+          "absoluteError": 0.0,
+          "tolerance": 1e-05,
+          "passed": true
+        },
+        {
+          "path": "nodes.0.reactions.2",
+          "formula": "-P L",
+          "actual": 3000.0,
+          "expected": 3000,
+          "absoluteError": 0.0,
+          "tolerance": 3e-05,
+          "passed": true
+        },
+        {
+          "path": "strainEnergy",
+          "formula": "P^2 L^3 / (6 E I)",
+          "actual": 2.25,
+          "expected": 2.25,
+          "absoluteError": 0.0,
+          "tolerance": 2.25e-08,
+          "passed": true
+        }
+      ],
+      "jsCrossCheck": {
+        "passed": true,
+        "maxAbsoluteErrors": {
+          "nodeDisplacement": 1.734723475976807e-18,
+          "nodeRotation": 1.3010426069826053e-18,
+          "reaction": 9.094947017729282e-13,
+          "memberEndForce": 9.094947017729282e-13,
+          "strainEnergy": 1.7763568394002505e-15
+        },
+        "toleranceRule": "1e-8 * max(1, abs(reference))"
+      },
+      "result": {
+        "format": "tensorarchitect-analysis-result",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "solved",
+        "converged": true,
+        "engineeringApproved": false,
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:6df2cf0bafa5b6dd",
+        "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "units": {
+          "length": "m",
+          "force": "N",
+          "moment": "N·m",
+          "stress": "Pa",
+          "rotation": "rad",
+          "strainEnergy": "J"
+        },
+        "scope": "2D prismatic linear-elastic Euler–Bernoulli frame; rigid joints; zero prescribed displacement; local transverse uniform loads. No shear deformation, second-order, buckling, plasticity, reinforcement or statutory approval.",
+        "execution": {
+          "executed": true,
+          "engine": "TensorFEM",
+          "provider": "TensorFEM",
+          "startedAt": "2026-12-07T02:35:20.507Z",
+          "sourceRevision": 1,
+          "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+          "inputHash": "fnv1a64:6df2cf0bafa5b6dd",
+          "version": "0.45.0",
+          "repository": "https://github.com/cxs503/TensorFEM.git",
+          "repositoryRevision": "48327da03a6a759b896569e20b2a1319424f401d",
+          "sourceModule": "tensorfem.frame2d",
+          "sourceModuleSha256": "7b80a74b7b43ae03854cc12397a6308da0b83ea3971d6fc972570f7f8d1880a9",
+          "torchVersion": "2.15.0+cpu",
+          "dtype": "float64",
+          "device": "cpu",
+          "adapterVersion": "1.0.0",
+          "solveStartedAt": "2026-12-07T02:35:22.550Z",
+          "solveCompletedAt": "2026-12-07T02:35:22.553Z",
+          "completedAt": "2026-12-07T02:35:22.553Z",
+          "elapsedMs": 2046.058,
+          "status": "solved"
+        },
+        "diagnostics": [],
+        "analysisSha256": "96cd5cd64eedb349547e9b76173f330eee6a6d979be81b3b2ad73de39d1bbf45",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:5b9c95a4f283d3b8"
+        },
+        "plane": "XZ",
+        "assumptions": [
+          "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+          "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+        ],
+        "nodes": [
+          {
+            "id": "A",
+            "name": "A",
+            "x": 0,
+            "y": 0,
+            "ux": 0.0,
+            "uy": 0.0,
+            "rotation": 0.0,
+            "restraints": [
+              true,
+              true,
+              true
+            ],
+            "reactions": [
+              0.0,
+              1000.0,
+              3000.0
+            ]
+          },
+          {
+            "id": "B",
+            "name": "B",
+            "x": 3,
+            "y": 0,
+            "ux": 0.0,
+            "uy": -0.0045,
+            "rotation": -0.00225,
+            "restraints": [
+              false,
+              false,
+              false
+            ],
+            "reactions": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "BEAM",
+            "name": "BEAM",
+            "objectId": null,
+            "from": "A",
+            "to": "B",
+            "length": 3.0,
+            "localEndForces": [
+              0.0,
+              1000.0,
+              3000.0,
+              0.0,
+              -1000.0,
+              0.0
+            ],
+            "uniformLoad": [
+              0,
+              0
+            ]
+          }
+        ],
+        "strainEnergy": 2.25,
+        "maxNodalDisplacement": 0.0045,
+        "dofs": {
+          "total": 6,
+          "free": 3,
+          "restrained": 3
+        },
+        "residuals": {
+          "relativeFreeDof": 0.0,
+          "absoluteFreeForce": 0.0,
+          "absoluteFreeMoment": 0.0,
+          "globalEquilibrium": {
+            "fx": 0.0,
+            "fy": 0.0,
+            "moment": 0.0
+          },
+          "relativeGlobalEquilibrium": 0.0,
+          "forceScaleN": 1000.0,
+          "momentScaleNm": 3000.0,
+          "tolerance": 1e-07
+        }
+      }
+    },
+    {
+      "id": "cantilever-transverse-uniform-load",
+      "status": "passed",
+      "analysisJob": {
+        "format": "tensorarchitect-analysis-job",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "not-submitted",
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:0457ef743c04f11c",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:5b9c95a4f283d3b8"
+        },
+        "units": {
+          "length": "m",
+          "force": "N",
+          "stress": "Pa"
+        },
+        "analysis": {
+          "plane": "XZ",
+          "nodes": [
+            {
+              "id": "A",
+              "name": "A",
+              "x": 0,
+              "y": 0,
+              "restraints": [
+                true,
+                true,
+                true
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "B",
+              "name": "B",
+              "x": 3,
+              "y": 0,
+              "restraints": [
+                false,
+                false,
+                false
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "members": [
+            {
+              "id": "BEAM",
+              "name": "BEAM",
+              "from": "A",
+              "to": "B",
+              "materialId": "MAT",
+              "sectionId": "SEC",
+              "objectId": null,
+              "uniformLoad": [
+                0,
+                -1000
+              ]
+            }
+          ],
+          "materials": [
+            {
+              "id": "MAT",
+              "name": "MAT",
+              "E": 200000000000,
+              "density": null
+            }
+          ],
+          "sections": [
+            {
+              "id": "SEC",
+              "name": "SEC",
+              "A": 0.01,
+              "I": 1e-05,
+              "depth": 0.2
+            }
+          ],
+          "loads": [],
+          "sourceRevision": null,
+          "sourceGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "assumptions": [
+            "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+            "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+          ]
+        },
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "execution": null
+      },
+      "analytical": [
+        {
+          "path": "nodes.1.uy",
+          "formula": "q L^4 / (8 E I)",
+          "actual": -0.005062499999999999,
+          "expected": -0.005062499999999999,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "passed": true
+        },
+        {
+          "path": "nodes.1.rotation",
+          "formula": "q L^3 / (6 E I)",
+          "actual": -0.00225,
+          "expected": -0.00225,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "passed": true
+        },
+        {
+          "path": "nodes.0.reactions.1",
+          "formula": "-q L",
+          "actual": 3000.0,
+          "expected": 3000,
+          "absoluteError": 0.0,
+          "tolerance": 3e-05,
+          "passed": true
+        },
+        {
+          "path": "nodes.0.reactions.2",
+          "formula": "-q L^2 / 2",
+          "actual": 4500.0,
+          "expected": 4500,
+          "absoluteError": 0.0,
+          "tolerance": 4.5e-05,
+          "passed": true
+        }
+      ],
+      "jsCrossCheck": {
+        "passed": true,
+        "maxAbsoluteErrors": {
+          "nodeDisplacement": 3.469446951953614e-18,
+          "nodeRotation": 1.734723475976807e-18,
+          "reaction": 1.8189894035458565e-12,
+          "memberEndForce": 1.8189894035458565e-12,
+          "strainEnergy": 3.1086244689504383e-15
+        },
+        "toleranceRule": "1e-8 * max(1, abs(reference))"
+      },
+      "result": {
+        "format": "tensorarchitect-analysis-result",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "solved",
+        "converged": true,
+        "engineeringApproved": false,
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:0457ef743c04f11c",
+        "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "units": {
+          "length": "m",
+          "force": "N",
+          "moment": "N·m",
+          "stress": "Pa",
+          "rotation": "rad",
+          "strainEnergy": "J"
+        },
+        "scope": "2D prismatic linear-elastic Euler–Bernoulli frame; rigid joints; zero prescribed displacement; local transverse uniform loads. No shear deformation, second-order, buckling, plasticity, reinforcement or statutory approval.",
+        "execution": {
+          "executed": true,
+          "engine": "TensorFEM",
+          "provider": "TensorFEM",
+          "startedAt": "2026-12-07T02:35:22.553Z",
+          "sourceRevision": 1,
+          "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+          "inputHash": "fnv1a64:0457ef743c04f11c",
+          "version": "0.45.0",
+          "repository": "https://github.com/cxs503/TensorFEM.git",
+          "repositoryRevision": "48327da03a6a759b896569e20b2a1319424f401d",
+          "sourceModule": "tensorfem.frame2d",
+          "sourceModuleSha256": "7b80a74b7b43ae03854cc12397a6308da0b83ea3971d6fc972570f7f8d1880a9",
+          "torchVersion": "2.15.0+cpu",
+          "dtype": "float64",
+          "device": "cpu",
+          "adapterVersion": "1.0.0",
+          "solveStartedAt": "2026-12-07T02:35:22.712Z",
+          "solveCompletedAt": "2026-12-07T02:35:22.714Z",
+          "completedAt": "2026-12-07T02:35:22.714Z",
+          "elapsedMs": 161.011,
+          "status": "solved"
+        },
+        "diagnostics": [],
+        "analysisSha256": "cfd8667af3483a2a15fe66c7605e48db314bfdf668f98e0906eda9ceade61a07",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:5b9c95a4f283d3b8"
+        },
+        "plane": "XZ",
+        "assumptions": [
+          "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+          "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+        ],
+        "nodes": [
+          {
+            "id": "A",
+            "name": "A",
+            "x": 0,
+            "y": 0,
+            "ux": 0.0,
+            "uy": 0.0,
+            "rotation": 0.0,
+            "restraints": [
+              true,
+              true,
+              true
+            ],
+            "reactions": [
+              0.0,
+              3000.0,
+              4500.0
+            ]
+          },
+          {
+            "id": "B",
+            "name": "B",
+            "x": 3,
+            "y": 0,
+            "ux": 0.0,
+            "uy": -0.005062499999999999,
+            "rotation": -0.00225,
+            "restraints": [
+              false,
+              false,
+              false
+            ],
+            "reactions": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "BEAM",
+            "name": "BEAM",
+            "objectId": null,
+            "from": "A",
+            "to": "B",
+            "length": 3.0,
+            "localEndForces": [
+              0.0,
+              3000.0,
+              4500.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "uniformLoad": [
+              0,
+              -1000
+            ]
+          }
+        ],
+        "strainEnergy": 2.9531249999999996,
+        "maxNodalDisplacement": 0.005062499999999999,
+        "dofs": {
+          "total": 6,
+          "free": 3,
+          "restrained": 3
+        },
+        "residuals": {
+          "relativeFreeDof": 0.0,
+          "absoluteFreeForce": 0.0,
+          "absoluteFreeMoment": 0.0,
+          "globalEquilibrium": {
+            "fx": 0.0,
+            "fy": 0.0,
+            "moment": 0.0
+          },
+          "relativeGlobalEquilibrium": 0.0,
+          "forceScaleN": 3000.0,
+          "momentScaleNm": 9000.0,
+          "tolerance": 1e-07
+        }
+      }
+    },
+    {
+      "id": "simply-supported-transverse-uniform-load",
+      "status": "passed",
+      "analysisJob": {
+        "format": "tensorarchitect-analysis-job",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "not-submitted",
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:df4660925520f618",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:5b9c95a4f283d3b8"
+        },
+        "units": {
+          "length": "m",
+          "force": "N",
+          "stress": "Pa"
+        },
+        "analysis": {
+          "plane": "XZ",
+          "nodes": [
+            {
+              "id": "A",
+              "name": "A",
+              "x": 0,
+              "y": 0,
+              "restraints": [
+                true,
+                true,
+                false
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "B",
+              "name": "B",
+              "x": 3,
+              "y": 0,
+              "restraints": [
+                false,
+                true,
+                false
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "members": [
+            {
+              "id": "BEAM",
+              "name": "BEAM",
+              "from": "A",
+              "to": "B",
+              "materialId": "MAT",
+              "sectionId": "SEC",
+              "objectId": null,
+              "uniformLoad": [
+                0,
+                -1000
+              ]
+            }
+          ],
+          "materials": [
+            {
+              "id": "MAT",
+              "name": "MAT",
+              "E": 200000000000,
+              "density": null
+            }
+          ],
+          "sections": [
+            {
+              "id": "SEC",
+              "name": "SEC",
+              "A": 0.01,
+              "I": 1e-05,
+              "depth": 0.2
+            }
+          ],
+          "loads": [],
+          "sourceRevision": null,
+          "sourceGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "assumptions": [
+            "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+            "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+          ]
+        },
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "execution": null
+      },
+      "analytical": [
+        {
+          "path": "nodes.0.reactions.1",
+          "formula": "-q L / 2",
+          "actual": 1500.0,
+          "expected": 1500,
+          "absoluteError": 0.0,
+          "tolerance": 1.5e-05,
+          "passed": true
+        },
+        {
+          "path": "nodes.1.reactions.1",
+          "formula": "-q L / 2",
+          "actual": 1500.0,
+          "expected": 1500,
+          "absoluteError": 0.0,
+          "tolerance": 1.5e-05,
+          "passed": true
+        },
+        {
+          "path": "nodes.0.rotation",
+          "formula": "q L^3 / (24 E I)",
+          "actual": -0.0005625,
+          "expected": -0.0005625,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "passed": true
+        },
+        {
+          "path": "nodes.1.rotation",
+          "formula": "-q L^3 / (24 E I)",
+          "actual": 0.0005625,
+          "expected": 0.0005625,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "passed": true
+        }
+      ],
+      "jsCrossCheck": {
+        "passed": true,
+        "maxAbsoluteErrors": {
+          "nodeDisplacement": 0.0,
+          "nodeRotation": 0.0,
+          "reaction": 0.0,
+          "memberEndForce": 0.0,
+          "strainEnergy": 0.0
+        },
+        "toleranceRule": "1e-8 * max(1, abs(reference))"
+      },
+      "result": {
+        "format": "tensorarchitect-analysis-result",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "solved",
+        "converged": true,
+        "engineeringApproved": false,
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:df4660925520f618",
+        "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "units": {
+          "length": "m",
+          "force": "N",
+          "moment": "N·m",
+          "stress": "Pa",
+          "rotation": "rad",
+          "strainEnergy": "J"
+        },
+        "scope": "2D prismatic linear-elastic Euler–Bernoulli frame; rigid joints; zero prescribed displacement; local transverse uniform loads. No shear deformation, second-order, buckling, plasticity, reinforcement or statutory approval.",
+        "execution": {
+          "executed": true,
+          "engine": "TensorFEM",
+          "provider": "TensorFEM",
+          "startedAt": "2026-12-07T02:35:22.714Z",
+          "sourceRevision": 1,
+          "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+          "inputHash": "fnv1a64:df4660925520f618",
+          "version": "0.45.0",
+          "repository": "https://github.com/cxs503/TensorFEM.git",
+          "repositoryRevision": "48327da03a6a759b896569e20b2a1319424f401d",
+          "sourceModule": "tensorfem.frame2d",
+          "sourceModuleSha256": "7b80a74b7b43ae03854cc12397a6308da0b83ea3971d6fc972570f7f8d1880a9",
+          "torchVersion": "2.15.0+cpu",
+          "dtype": "float64",
+          "device": "cpu",
+          "adapterVersion": "1.0.0",
+          "solveStartedAt": "2026-12-07T02:35:22.823Z",
+          "solveCompletedAt": "2026-12-07T02:35:22.824Z",
+          "completedAt": "2026-12-07T02:35:22.824Z",
+          "elapsedMs": 110.064,
+          "status": "solved"
+        },
+        "diagnostics": [],
+        "analysisSha256": "0e8b141bb5aa908d6a2e7fb40dd672b67bb3244d3f2fabf25ee6f95d84e43746",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:5b9c95a4f283d3b8"
+        },
+        "plane": "XZ",
+        "assumptions": [
+          "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+          "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+        ],
+        "nodes": [
+          {
+            "id": "A",
+            "name": "A",
+            "x": 0,
+            "y": 0,
+            "ux": 0.0,
+            "uy": 0.0,
+            "rotation": -0.0005625,
+            "restraints": [
+              true,
+              true,
+              false
+            ],
+            "reactions": [
+              0.0,
+              1500.0,
+              0.0
+            ]
+          },
+          {
+            "id": "B",
+            "name": "B",
+            "x": 3,
+            "y": 0,
+            "ux": 0.0,
+            "uy": 0.0,
+            "rotation": 0.0005625,
+            "restraints": [
+              false,
+              true,
+              false
+            ],
+            "reactions": [
+              0.0,
+              1500.0,
+              0.0
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "BEAM",
+            "name": "BEAM",
+            "objectId": null,
+            "from": "A",
+            "to": "B",
+            "length": 3.0,
+            "localEndForces": [
+              0.0,
+              1500.0,
+              0.0,
+              0.0,
+              1500.0,
+              0.0
+            ],
+            "uniformLoad": [
+              0,
+              -1000
+            ]
+          }
+        ],
+        "strainEnergy": 0.42187499999999994,
+        "maxNodalDisplacement": 0.0,
+        "dofs": {
+          "total": 6,
+          "free": 3,
+          "restrained": 3
+        },
+        "residuals": {
+          "relativeFreeDof": 0.0,
+          "absoluteFreeForce": 0.0,
+          "absoluteFreeMoment": 0.0,
+          "globalEquilibrium": {
+            "fx": 0.0,
+            "fy": 0.0,
+            "moment": 0.0
+          },
+          "relativeGlobalEquilibrium": 0.0,
+          "forceScaleN": 3000.0,
+          "momentScaleNm": 9000.0,
+          "tolerance": 1e-07
+        }
+      }
+    },
+    {
+      "id": "cantilever-axial-point-load",
+      "status": "passed",
+      "analysisJob": {
+        "format": "tensorarchitect-analysis-job",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "not-submitted",
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:f87533597ae53794",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:5b9c95a4f283d3b8"
+        },
+        "units": {
+          "length": "m",
+          "force": "N",
+          "stress": "Pa"
+        },
+        "analysis": {
+          "plane": "XZ",
+          "nodes": [
+            {
+              "id": "A",
+              "name": "A",
+              "x": 0,
+              "y": 0,
+              "restraints": [
+                true,
+                true,
+                true
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "B",
+              "name": "B",
+              "x": 3,
+              "y": 0,
+              "restraints": [
+                false,
+                false,
+                false
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "members": [
+            {
+              "id": "BEAM",
+              "name": "BEAM",
+              "from": "A",
+              "to": "B",
+              "materialId": "MAT",
+              "sectionId": "SEC",
+              "objectId": null,
+              "uniformLoad": [
+                0,
+                0
+              ]
+            }
+          ],
+          "materials": [
+            {
+              "id": "MAT",
+              "name": "MAT",
+              "E": 200000000000,
+              "density": null
+            }
+          ],
+          "sections": [
+            {
+              "id": "SEC",
+              "name": "SEC",
+              "A": 0.01,
+              "I": 1e-05,
+              "depth": 0.2
+            }
+          ],
+          "loads": [
+            {
+              "id": "LOAD",
+              "nodeId": "B",
+              "fx": 1000,
+              "fy": 0,
+              "moment": 0
+            }
+          ],
+          "sourceRevision": null,
+          "sourceGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "assumptions": [
+            "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+            "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+          ]
+        },
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "execution": null
+      },
+      "analytical": [
+        {
+          "path": "nodes.1.ux",
+          "formula": "P L / (E A)",
+          "actual": 1.5e-06,
+          "expected": 1.5e-06,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "passed": true
+        },
+        {
+          "path": "nodes.0.reactions.0",
+          "formula": "-P",
+          "actual": -1000.0,
+          "expected": -1000,
+          "absoluteError": 0.0,
+          "tolerance": 1e-05,
+          "passed": true
+        }
+      ],
+      "jsCrossCheck": {
+        "passed": true,
+        "maxAbsoluteErrors": {
+          "nodeDisplacement": 0.0,
+          "nodeRotation": 0.0,
+          "reaction": 0.0,
+          "memberEndForce": 0.0,
+          "strainEnergy": 0.0
+        },
+        "toleranceRule": "1e-8 * max(1, abs(reference))"
+      },
+      "result": {
+        "format": "tensorarchitect-analysis-result",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "solved",
+        "converged": true,
+        "engineeringApproved": false,
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:f87533597ae53794",
+        "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "units": {
+          "length": "m",
+          "force": "N",
+          "moment": "N·m",
+          "stress": "Pa",
+          "rotation": "rad",
+          "strainEnergy": "J"
+        },
+        "scope": "2D prismatic linear-elastic Euler–Bernoulli frame; rigid joints; zero prescribed displacement; local transverse uniform loads. No shear deformation, second-order, buckling, plasticity, reinforcement or statutory approval.",
+        "execution": {
+          "executed": true,
+          "engine": "TensorFEM",
+          "provider": "TensorFEM",
+          "startedAt": "2026-12-07T02:35:22.824Z",
+          "sourceRevision": 1,
+          "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+          "inputHash": "fnv1a64:f87533597ae53794",
+          "version": "0.45.0",
+          "repository": "https://github.com/cxs503/TensorFEM.git",
+          "repositoryRevision": "48327da03a6a759b896569e20b2a1319424f401d",
+          "sourceModule": "tensorfem.frame2d",
+          "sourceModuleSha256": "7b80a74b7b43ae03854cc12397a6308da0b83ea3971d6fc972570f7f8d1880a9",
+          "torchVersion": "2.15.0+cpu",
+          "dtype": "float64",
+          "device": "cpu",
+          "adapterVersion": "1.0.0",
+          "solveStartedAt": "2026-12-07T02:35:22.977Z",
+          "solveCompletedAt": "2026-12-07T02:35:22.977Z",
+          "completedAt": "2026-12-07T02:35:22.978Z",
+          "elapsedMs": 153.55,
+          "status": "solved"
+        },
+        "diagnostics": [],
+        "analysisSha256": "568fe619f496e88f4c7603b4951241b31c05744ddcd44e8766e880fb66557cad",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:5b9c95a4f283d3b8"
+        },
+        "plane": "XZ",
+        "assumptions": [
+          "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+          "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+        ],
+        "nodes": [
+          {
+            "id": "A",
+            "name": "A",
+            "x": 0,
+            "y": 0,
+            "ux": 0.0,
+            "uy": 0.0,
+            "rotation": 0.0,
+            "restraints": [
+              true,
+              true,
+              true
+            ],
+            "reactions": [
+              -1000.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "B",
+            "name": "B",
+            "x": 3,
+            "y": 0,
+            "ux": 1.5e-06,
+            "uy": -0.0,
+            "rotation": 0.0,
+            "restraints": [
+              false,
+              false,
+              false
+            ],
+            "reactions": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "BEAM",
+            "name": "BEAM",
+            "objectId": null,
+            "from": "A",
+            "to": "B",
+            "length": 3.0,
+            "localEndForces": [
+              -1000.0,
+              0.0,
+              0.0,
+              1000.0,
+              0.0,
+              0.0
+            ],
+            "uniformLoad": [
+              0,
+              0
+            ]
+          }
+        ],
+        "strainEnergy": 0.00075,
+        "maxNodalDisplacement": 1.5e-06,
+        "dofs": {
+          "total": 6,
+          "free": 3,
+          "restrained": 3
+        },
+        "residuals": {
+          "relativeFreeDof": 0.0,
+          "absoluteFreeForce": 0.0,
+          "absoluteFreeMoment": 0.0,
+          "globalEquilibrium": {
+            "fx": 0.0,
+            "fy": 0.0,
+            "moment": 0.0
+          },
+          "relativeGlobalEquilibrium": 0.0,
+          "forceScaleN": 1000.0,
+          "momentScaleNm": 1.0,
+          "tolerance": 1e-07
+        }
+      }
+    },
+    {
+      "id": "rotated-cantilever-point-load",
+      "status": "passed",
+      "analysisJob": {
+        "format": "tensorarchitect-analysis-job",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "not-submitted",
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:37229cf5c8739550",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:4cd00c53389e3784"
+        },
+        "units": {
+          "length": "m",
+          "force": "N",
+          "stress": "Pa"
+        },
+        "analysis": {
+          "plane": "XZ",
+          "nodes": [
+            {
+              "id": "A",
+              "name": "A",
+              "x": 0,
+              "y": 0,
+              "restraints": [
+                true,
+                true,
+                true
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "B",
+              "name": "B",
+              "x": 0,
+              "y": 3,
+              "restraints": [
+                false,
+                false,
+                false
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "members": [
+            {
+              "id": "BEAM",
+              "name": "BEAM",
+              "from": "A",
+              "to": "B",
+              "materialId": "MAT",
+              "sectionId": "SEC",
+              "objectId": null,
+              "uniformLoad": [
+                0,
+                0
+              ]
+            }
+          ],
+          "materials": [
+            {
+              "id": "MAT",
+              "name": "MAT",
+              "E": 200000000000,
+              "density": null
+            }
+          ],
+          "sections": [
+            {
+              "id": "SEC",
+              "name": "SEC",
+              "A": 0.01,
+              "I": 1e-05,
+              "depth": 0.2
+            }
+          ],
+          "loads": [
+            {
+              "id": "LOAD",
+              "nodeId": "B",
+              "fx": 1000,
+              "fy": 0,
+              "moment": 0
+            }
+          ],
+          "sourceRevision": null,
+          "sourceGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "assumptions": [
+            "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+            "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+          ]
+        },
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "execution": null
+      },
+      "analytical": [
+        {
+          "path": "nodes.1.ux",
+          "formula": "P L^3 / (3 E I), transformed to global +x",
+          "actual": 0.0045,
+          "expected": 0.0045,
+          "absoluteError": 0.0,
+          "tolerance": 1e-08,
+          "passed": true
+        },
+        {
+          "path": "nodes.0.reactions.0",
+          "formula": "-Fx",
+          "actual": -1000.0,
+          "expected": -1000,
+          "absoluteError": 0.0,
+          "tolerance": 1e-05,
+          "passed": true
+        },
+        {
+          "path": "nodes.0.reactions.2",
+          "formula": "Fy*x - Fx*y equilibrium",
+          "actual": 3000.0,
+          "expected": 3000,
+          "absoluteError": 0.0,
+          "tolerance": 3e-05,
+          "passed": true
+        }
+      ],
+      "jsCrossCheck": {
+        "passed": true,
+        "maxAbsoluteErrors": {
+          "nodeDisplacement": 1.734723475976807e-18,
+          "nodeRotation": 1.3010426069826053e-18,
+          "reaction": 9.094947017729282e-13,
+          "memberEndForce": 9.094947017729282e-13,
+          "strainEnergy": 1.7763568394002505e-15
+        },
+        "toleranceRule": "1e-8 * max(1, abs(reference))"
+      },
+      "result": {
+        "format": "tensorarchitect-analysis-result",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "solved",
+        "converged": true,
+        "engineeringApproved": false,
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:37229cf5c8739550",
+        "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "units": {
+          "length": "m",
+          "force": "N",
+          "moment": "N·m",
+          "stress": "Pa",
+          "rotation": "rad",
+          "strainEnergy": "J"
+        },
+        "scope": "2D prismatic linear-elastic Euler–Bernoulli frame; rigid joints; zero prescribed displacement; local transverse uniform loads. No shear deformation, second-order, buckling, plasticity, reinforcement or statutory approval.",
+        "execution": {
+          "executed": true,
+          "engine": "TensorFEM",
+          "provider": "TensorFEM",
+          "startedAt": "2026-12-07T02:35:22.978Z",
+          "sourceRevision": 1,
+          "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+          "inputHash": "fnv1a64:37229cf5c8739550",
+          "version": "0.45.0",
+          "repository": "https://github.com/cxs503/TensorFEM.git",
+          "repositoryRevision": "48327da03a6a759b896569e20b2a1319424f401d",
+          "sourceModule": "tensorfem.frame2d",
+          "sourceModuleSha256": "7b80a74b7b43ae03854cc12397a6308da0b83ea3971d6fc972570f7f8d1880a9",
+          "torchVersion": "2.15.0+cpu",
+          "dtype": "float64",
+          "device": "cpu",
+          "adapterVersion": "1.0.0",
+          "solveStartedAt": "2026-12-07T02:35:23.173Z",
+          "solveCompletedAt": "2026-12-07T02:35:23.180Z",
+          "completedAt": "2026-12-07T02:35:23.181Z",
+          "elapsedMs": 202.857,
+          "status": "solved"
+        },
+        "diagnostics": [],
+        "analysisSha256": "b23e82f14d1e4fd5e521d396225729a4b415d7ba6d8480c901bc2e3b9c2faa3f",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:4cd00c53389e3784"
+        },
+        "plane": "XZ",
+        "assumptions": [
+          "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+          "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+        ],
+        "nodes": [
+          {
+            "id": "A",
+            "name": "A",
+            "x": 0,
+            "y": 0,
+            "ux": 0.0,
+            "uy": 0.0,
+            "rotation": 0.0,
+            "restraints": [
+              true,
+              true,
+              true
+            ],
+            "reactions": [
+              -1000.0,
+              0.0,
+              3000.0
+            ]
+          },
+          {
+            "id": "B",
+            "name": "B",
+            "x": 0,
+            "y": 3,
+            "ux": 0.0045,
+            "uy": 0.0,
+            "rotation": -0.00225,
+            "restraints": [
+              false,
+              false,
+              false
+            ],
+            "reactions": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "BEAM",
+            "name": "BEAM",
+            "objectId": null,
+            "from": "A",
+            "to": "B",
+            "length": 3.0,
+            "localEndForces": [
+              0.0,
+              1000.0,
+              3000.0,
+              0.0,
+              -1000.0,
+              0.0
+            ],
+            "uniformLoad": [
+              0,
+              0
+            ]
+          }
+        ],
+        "strainEnergy": 2.25,
+        "maxNodalDisplacement": 0.0045,
+        "dofs": {
+          "total": 6,
+          "free": 3,
+          "restrained": 3
+        },
+        "residuals": {
+          "relativeFreeDof": 0.0,
+          "absoluteFreeForce": 0.0,
+          "absoluteFreeMoment": 0.0,
+          "globalEquilibrium": {
+            "fx": 0.0,
+            "fy": 0.0,
+            "moment": 0.0
+          },
+          "relativeGlobalEquilibrium": 0.0,
+          "forceScaleN": 1000.0,
+          "momentScaleNm": 3000.0,
+          "tolerance": 1e-07
+        }
+      }
+    },
+    {
+      "id": "inclined-transverse-uniform-load",
+      "status": "passed",
+      "analysisJob": {
+        "format": "tensorarchitect-analysis-job",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "not-submitted",
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:2ebe02ec245f1111",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:d878235c0a1e953b"
+        },
+        "units": {
+          "length": "m",
+          "force": "N",
+          "stress": "Pa"
+        },
+        "analysis": {
+          "plane": "XZ",
+          "nodes": [
+            {
+              "id": "A",
+              "name": "A",
+              "x": 0,
+              "y": 0,
+              "restraints": [
+                true,
+                true,
+                true
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "B",
+              "name": "B",
+              "x": 2.1213203435596424,
+              "y": 2.1213203435596424,
+              "restraints": [
+                false,
+                false,
+                false
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "members": [
+            {
+              "id": "BEAM",
+              "name": "BEAM",
+              "from": "A",
+              "to": "B",
+              "materialId": "MAT",
+              "sectionId": "SEC",
+              "objectId": null,
+              "uniformLoad": [
+                0,
+                -1000
+              ]
+            }
+          ],
+          "materials": [
+            {
+              "id": "MAT",
+              "name": "MAT",
+              "E": 200000000000,
+              "density": null
+            }
+          ],
+          "sections": [
+            {
+              "id": "SEC",
+              "name": "SEC",
+              "A": 0.01,
+              "I": 1e-05,
+              "depth": 0.2
+            }
+          ],
+          "loads": [],
+          "sourceRevision": null,
+          "sourceGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "assumptions": [
+            "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+            "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+          ]
+        },
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "execution": null
+      },
+      "analytical": [
+        {
+          "path": "nodes.1.ux",
+          "formula": "-sin(45deg) q L^4 / (8 E I)",
+          "actual": 0.0035797280797582333,
+          "expected": 0.0035797280797568963,
+          "absoluteError": 1.337038119109124e-15,
+          "tolerance": 1e-08,
+          "passed": true
+        },
+        {
+          "path": "nodes.1.uy",
+          "formula": "cos(45deg) q L^4 / (8 E I)",
+          "actual": -0.0035797280797582333,
+          "expected": -0.0035797280797568963,
+          "absoluteError": 1.337038119109124e-15,
+          "tolerance": 1e-08,
+          "passed": true
+        }
+      ],
+      "jsCrossCheck": {
+        "passed": true,
+        "maxAbsoluteErrors": {
+          "nodeDisplacement": 4.106957829375091e-16,
+          "nodeRotation": 2.90132501357121e-16,
+          "reaction": 3.8835423765704036e-10,
+          "memberEndForce": 3.8835423765704036e-10,
+          "strainEnergy": 1.7719159473017498e-13
+        },
+        "toleranceRule": "1e-8 * max(1, abs(reference))"
+      },
+      "result": {
+        "format": "tensorarchitect-analysis-result",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "solved",
+        "converged": true,
+        "engineeringApproved": false,
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:2ebe02ec245f1111",
+        "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "units": {
+          "length": "m",
+          "force": "N",
+          "moment": "N·m",
+          "stress": "Pa",
+          "rotation": "rad",
+          "strainEnergy": "J"
+        },
+        "scope": "2D prismatic linear-elastic Euler–Bernoulli frame; rigid joints; zero prescribed displacement; local transverse uniform loads. No shear deformation, second-order, buckling, plasticity, reinforcement or statutory approval.",
+        "execution": {
+          "executed": true,
+          "engine": "TensorFEM",
+          "provider": "TensorFEM",
+          "startedAt": "2026-12-07T02:35:23.181Z",
+          "sourceRevision": 1,
+          "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+          "inputHash": "fnv1a64:2ebe02ec245f1111",
+          "version": "0.45.0",
+          "repository": "https://github.com/cxs503/TensorFEM.git",
+          "repositoryRevision": "48327da03a6a759b896569e20b2a1319424f401d",
+          "sourceModule": "tensorfem.frame2d",
+          "sourceModuleSha256": "7b80a74b7b43ae03854cc12397a6308da0b83ea3971d6fc972570f7f8d1880a9",
+          "torchVersion": "2.15.0+cpu",
+          "dtype": "float64",
+          "device": "cpu",
+          "adapterVersion": "1.0.0",
+          "solveStartedAt": "2026-12-07T02:35:23.297Z",
+          "solveCompletedAt": "2026-12-07T02:35:23.298Z",
+          "completedAt": "2026-12-07T02:35:23.298Z",
+          "elapsedMs": 117.239,
+          "status": "solved"
+        },
+        "diagnostics": [],
+        "analysisSha256": "216db24ef712d89439483528905c08a5d3aa0172bb97eda5e13bf8ed9789054e",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:d878235c0a1e953b"
+        },
+        "plane": "XZ",
+        "assumptions": [
+          "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+          "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+        ],
+        "nodes": [
+          {
+            "id": "A",
+            "name": "A",
+            "x": 0,
+            "y": 0,
+            "ux": 0.0,
+            "uy": 0.0,
+            "rotation": 0.0,
+            "restraints": [
+              true,
+              true,
+              true
+            ],
+            "reactions": [
+              -2121.320343559625,
+              2121.320343559625,
+              4500.0000000012615
+            ]
+          },
+          {
+            "id": "B",
+            "name": "B",
+            "x": 2.1213203435596424,
+            "y": 2.1213203435596424,
+            "ux": 0.0035797280797582333,
+            "uy": -0.0035797280797582333,
+            "rotation": -0.002250000000000945,
+            "restraints": [
+              false,
+              false,
+              false
+            ],
+            "reactions": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "BEAM",
+            "name": "BEAM",
+            "objectId": null,
+            "from": "A",
+            "to": "B",
+            "length": 2.9999999999999996,
+            "localEndForces": [
+              0.0,
+              3000.000000000422,
+              4500.0000000012615,
+              0.0,
+              -4.2223291529808193e-10,
+              1.0231815394945443e-12
+            ],
+            "uniformLoad": [
+              0,
+              -1000
+            ]
+          }
+        ],
+        "strainEnergy": 2.953125000001018,
+        "maxNodalDisplacement": 0.00506250000000189,
+        "dofs": {
+          "total": 6,
+          "free": 3,
+          "restrained": 3
+        },
+        "residuals": {
+          "relativeFreeDof": 5.760133111227735e-15,
+          "absoluteFreeForce": 1.7280399333685637e-11,
+          "absoluteFreeMoment": 1.0231815394945443e-12,
+          "globalEquilibrium": {
+            "fx": 1.7280399333685637e-11,
+            "fy": -1.7280399333685637e-11,
+            "moment": 1.2623786460608244e-09
+          },
+          "relativeGlobalEquilibrium": 1.402642940067583e-13,
+          "forceScaleN": 3000.000000000422,
+          "momentScaleNm": 8999.999999999998,
+          "tolerance": 1e-07
+        }
+      }
+    },
+    {
+      "id": "mixed-material-portal",
+      "status": "passed",
+      "analysisJob": {
+        "format": "tensorarchitect-analysis-job",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "not-submitted",
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:1564e8770ba42758",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:3f3d6ff69c65ac39"
+        },
+        "units": {
+          "length": "m",
+          "force": "N",
+          "stress": "Pa"
+        },
+        "analysis": {
+          "plane": "XZ",
+          "nodes": [
+            {
+              "id": "A",
+              "name": "A",
+              "x": 0,
+              "y": 0,
+              "restraints": [
+                true,
+                true,
+                true
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "B",
+              "name": "B",
+              "x": 0,
+              "y": 3,
+              "restraints": [
+                false,
+                false,
+                false
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "C",
+              "name": "C",
+              "x": 4,
+              "y": 3,
+              "restraints": [
+                false,
+                false,
+                false
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "D",
+              "name": "D",
+              "x": 4,
+              "y": 0,
+              "restraints": [
+                true,
+                true,
+                true
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "members": [
+            {
+              "id": "AB",
+              "name": "AB",
+              "from": "A",
+              "to": "B",
+              "materialId": "CONCRETE",
+              "sectionId": "COL",
+              "objectId": null,
+              "uniformLoad": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "BC",
+              "name": "BC",
+              "from": "B",
+              "to": "C",
+              "materialId": "STEEL",
+              "sectionId": "BM",
+              "objectId": null,
+              "uniformLoad": [
+                0,
+                -1000
+              ]
+            },
+            {
+              "id": "DC",
+              "name": "DC",
+              "from": "D",
+              "to": "C",
+              "materialId": "CONCRETE",
+              "sectionId": "COL",
+              "objectId": null,
+              "uniformLoad": [
+                0,
+                0
+              ]
+            }
+          ],
+          "materials": [
+            {
+              "id": "CONCRETE",
+              "name": "CONCRETE",
+              "E": 30000000000,
+              "density": null
+            },
+            {
+              "id": "STEEL",
+              "name": "STEEL",
+              "E": 200000000000,
+              "density": null
+            }
+          ],
+          "sections": [
+            {
+              "id": "COL",
+              "name": "COL",
+              "A": 0.16,
+              "I": 0.00213333333333333,
+              "depth": 0.4
+            },
+            {
+              "id": "BM",
+              "name": "BM",
+              "A": 0.01,
+              "I": 1e-05,
+              "depth": 0.2
+            }
+          ],
+          "loads": [
+            {
+              "id": "POINT",
+              "nodeId": "B",
+              "fx": 2000,
+              "fy": -5000,
+              "moment": 0
+            }
+          ],
+          "sourceRevision": null,
+          "sourceGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "assumptions": [
+            "Independent mixed-material numerical portal fixture; not a structural proposal for the courtyard."
+          ]
+        },
+        "objectMap": [
+          {
+            "analysisId": "AB",
+            "objectId": null
+          },
+          {
+            "analysisId": "BC",
+            "objectId": null
+          },
+          {
+            "analysisId": "DC",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "execution": null
+      },
+      "analytical": [],
+      "jsCrossCheck": {
+        "passed": true,
+        "maxAbsoluteErrors": {
+          "nodeDisplacement": 8.402566836762659e-19,
+          "nodeRotation": 4.1335207826009857e-19,
+          "reaction": 1.864464138634503e-11,
+          "memberEndForce": 1.864464138634503e-11,
+          "strainEnergy": 6.106226635438361e-16
+        },
+        "toleranceRule": "1e-8 * max(1, abs(reference))"
+      },
+      "result": {
+        "format": "tensorarchitect-analysis-result",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "solved",
+        "converged": true,
+        "engineeringApproved": false,
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:1564e8770ba42758",
+        "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+        "objectMap": [
+          {
+            "analysisId": "AB",
+            "objectId": null
+          },
+          {
+            "analysisId": "BC",
+            "objectId": null
+          },
+          {
+            "analysisId": "DC",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "units": {
+          "length": "m",
+          "force": "N",
+          "moment": "N·m",
+          "stress": "Pa",
+          "rotation": "rad",
+          "strainEnergy": "J"
+        },
+        "scope": "2D prismatic linear-elastic Euler–Bernoulli frame; rigid joints; zero prescribed displacement; local transverse uniform loads. No shear deformation, second-order, buckling, plasticity, reinforcement or statutory approval.",
+        "execution": {
+          "executed": true,
+          "engine": "TensorFEM",
+          "provider": "TensorFEM",
+          "startedAt": "2026-12-07T02:35:23.298Z",
+          "sourceRevision": 1,
+          "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+          "inputHash": "fnv1a64:1564e8770ba42758",
+          "version": "0.45.0",
+          "repository": "https://github.com/cxs503/TensorFEM.git",
+          "repositoryRevision": "48327da03a6a759b896569e20b2a1319424f401d",
+          "sourceModule": "tensorfem.frame2d",
+          "sourceModuleSha256": "7b80a74b7b43ae03854cc12397a6308da0b83ea3971d6fc972570f7f8d1880a9",
+          "torchVersion": "2.15.0+cpu",
+          "dtype": "float64",
+          "device": "cpu",
+          "adapterVersion": "1.0.0",
+          "solveStartedAt": "2026-12-07T02:35:23.411Z",
+          "solveCompletedAt": "2026-12-07T02:35:23.412Z",
+          "completedAt": "2026-12-07T02:35:23.413Z",
+          "elapsedMs": 114.419,
+          "status": "solved"
+        },
+        "diagnostics": [],
+        "analysisSha256": "f1cc728b55f2d7cfdb0c0512e4404563ab0e7de0d908bf847592f73114888329",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:3f3d6ff69c65ac39"
+        },
+        "plane": "XZ",
+        "assumptions": [
+          "Independent mixed-material numerical portal fixture; not a structural proposal for the courtyard."
+        ],
+        "nodes": [
+          {
+            "id": "A",
+            "name": "A",
+            "x": 0,
+            "y": 0,
+            "ux": 0.0,
+            "uy": 0.0,
+            "rotation": 0.0,
+            "restraints": [
+              true,
+              true,
+              true
+            ],
+            "reactions": [
+              -353.1730484227551,
+              6906.5452553745035,
+              2189.6850980386303
+            ]
+          },
+          {
+            "id": "B",
+            "name": "B",
+            "x": 0,
+            "y": 3,
+            "ux": 0.00012912975348861643,
+            "uy": -4.316590784609065e-06,
+            "rotation": -7.780900900333596e-05,
+            "restraints": [
+              false,
+              false,
+              false
+            ],
+            "reactions": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "C",
+            "name": "C",
+            "x": 4,
+            "y": 3,
+            "ux": 0.00012583609958546194,
+            "uy": -1.308409215390935e-06,
+            "rotation": -4.52932263793831e-05,
+            "restraints": [
+              false,
+              false,
+              false
+            ],
+            "reactions": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "D",
+            "name": "D",
+            "x": 4,
+            "y": 0,
+            "ux": 0.0,
+            "uy": 0.0,
+            "rotation": 0.0,
+            "restraints": [
+              true,
+              true,
+              true
+            ],
+            "reactions": [
+              -1646.826951577236,
+              2093.454744625496,
+              3436.495923459358
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "AB",
+            "name": "AB",
+            "objectId": null,
+            "from": "A",
+            "to": "B",
+            "length": 3.0,
+            "localEndForces": [
+              6906.5452553745035,
+              353.1730484227551,
+              2189.6850980386303,
+              -6906.5452553745035,
+              -353.1730484227551,
+              -1130.165952770365
+            ],
+            "uniformLoad": [
+              0,
+              0
+            ]
+          },
+          {
+            "id": "BC",
+            "name": "BC",
+            "objectId": null,
+            "from": "B",
+            "to": "C",
+            "length": 4.0,
+            "localEndForces": [
+              1646.826951577248,
+              1906.545255374504,
+              1130.1659527703646,
+              -1646.826951577248,
+              2093.454744625496,
+              -1503.984931272349
+            ],
+            "uniformLoad": [
+              0,
+              -1000
+            ]
+          },
+          {
+            "id": "DC",
+            "name": "DC",
+            "objectId": null,
+            "from": "D",
+            "to": "C",
+            "length": 3.0,
+            "localEndForces": [
+              2093.454744625496,
+              1646.826951577236,
+              3436.495923459358,
+              -2093.454744625496,
+              -1646.826951577236,
+              1503.9849312723486
+            ],
+            "uniformLoad": [
+              0,
+              0
+            ]
+          }
+        ],
+        "strainEnergy": 0.16722341886610775,
+        "maxNodalDisplacement": 0.0001292018815344135,
+        "dofs": {
+          "total": 12,
+          "free": 6,
+          "restrained": 6
+        },
+        "residuals": {
+          "relativeFreeDof": 1.0534872856326331e-15,
+          "absoluteFreeForce": 7.275957614183426e-12,
+          "absoluteFreeMoment": 6.821210263296962e-13,
+          "globalEquilibrium": {
+            "fx": 8.86757334228605e-12,
+            "fy": -4.547473508864641e-13,
+            "moment": -2.9103830456733704e-11
+          },
+          "relativeGlobalEquilibrium": 1.8189894035458565e-15,
+          "forceScaleN": 6906.5452553745035,
+          "momentScaleNm": 16000.0,
+          "tolerance": 1e-07
+        }
+      }
+    },
+    {
+      "id": "explicit-bim-beam-verification-fixture",
+      "status": "passed",
+      "analysisJob": {
+        "format": "tensorarchitect-analysis-job",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "not-submitted",
+        "projectId": "bim-d952ecc2-4542-4ff9-9a6a-c10e2074471c",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:7127fd58e7d67a68",
+        "modelAssociation": {
+          "status": "current",
+          "objectIds": [
+            "BIM-L01-beam-1"
+          ],
+          "sourceRevision": 1,
+          "currentRevision": 1,
+          "sourceGeometryHash": "fnv1a64:b193e6719d88f0aa",
+          "currentGeometryHash": "fnv1a64:b193e6719d88f0aa",
+          "sourceAnalysisHash": "fnv1a64:b5e66c119fc88bc0",
+          "currentAnalysisHash": "fnv1a64:b5e66c119fc88bc0"
+        },
+        "units": {
+          "length": "m",
+          "force": "N",
+          "stress": "Pa"
+        },
+        "analysis": {
+          "plane": "XZ",
+          "nodes": [
+            {
+              "id": "ANA-A",
+              "name": "演示固定端",
+              "x": 0,
+              "y": 0,
+              "restraints": [
+                true,
+                true,
+                true
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "ANA-B",
+              "name": "演示自由端",
+              "x": 21.450000000000003,
+              "y": 0,
+              "restraints": [
+                false,
+                false,
+                false
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "members": [
+            {
+              "id": "ANA-BEAM",
+              "name": "框架梁 Y2 · 演示悬臂边界",
+              "from": "ANA-A",
+              "to": "ANA-B",
+              "materialId": "ANA-MAT",
+              "sectionId": "ANA-SECTION",
+              "objectId": "BIM-L01-beam-1",
+              "uniformLoad": [
+                0,
+                0
+              ]
+            }
+          ],
+          "materials": [
+            {
+              "id": "ANA-MAT",
+              "name": "线弹性演示假设 E=30 GPa",
+              "E": 30000000000,
+              "density": null
+            }
+          ],
+          "sections": [
+            {
+              "id": "ANA-SECTION",
+              "name": "与 BIM 实体一致的矩形截面",
+              "A": 0.1575,
+              "I": 0.0026578125000000005,
+              "depth": 0.45
+            }
+          ],
+          "loads": [
+            {
+              "id": "ANA-LOAD",
+              "nodeId": "ANA-B",
+              "fx": 0,
+              "fy": -1000,
+              "moment": 0
+            }
+          ],
+          "sourceRevision": 1,
+          "sourceGeometryHash": "fnv1a64:b193e6719d88f0aa",
+          "sourceAnalysisHash": "fnv1a64:b5e66c119fc88bc0",
+          "assumptions": [
+            "单根实际 BIM 梁的长度和截面用于演示；分析坐标采用局部轴线。",
+            "悬臂固定端、1 kN 端荷载和 E=30 GPa 均为演示假设，未按建筑真实连接或荷载设计。"
+          ]
+        },
+        "objectMap": [
+          {
+            "analysisId": "ANA-BEAM",
+            "objectId": "BIM-L01-beam-1"
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "execution": null
+      },
+      "analytical": [],
+      "jsCrossCheck": {
+        "passed": true,
+        "maxAbsoluteErrors": {
+          "nodeDisplacement": 1.3877787807814457e-17,
+          "nodeRotation": 8.673617379884035e-19,
+          "reaction": 7.275957614183426e-12,
+          "memberEndForce": 7.275957614183426e-12,
+          "strainEnergy": 1.4210854715202004e-14
+        },
+        "toleranceRule": "1e-8 * max(1, abs(reference))"
+      },
+      "result": {
+        "format": "tensorarchitect-analysis-result",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "solved",
+        "converged": true,
+        "engineeringApproved": false,
+        "projectId": "bim-d952ecc2-4542-4ff9-9a6a-c10e2074471c",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:7127fd58e7d67a68",
+        "sourceHash": "21bdf15503d6da3f579a77836d1435a40f365fee8ca1eb54e70db0b009df965c",
+        "objectMap": [
+          {
+            "analysisId": "ANA-BEAM",
+            "objectId": "BIM-L01-beam-1"
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "units": {
+          "length": "m",
+          "force": "N",
+          "moment": "N·m",
+          "stress": "Pa",
+          "rotation": "rad",
+          "strainEnergy": "J"
+        },
+        "scope": "2D prismatic linear-elastic Euler–Bernoulli frame; rigid joints; zero prescribed displacement; local transverse uniform loads. No shear deformation, second-order, buckling, plasticity, reinforcement or statutory approval.",
+        "execution": {
+          "executed": true,
+          "engine": "TensorFEM",
+          "provider": "TensorFEM",
+          "startedAt": "2026-12-07T02:35:23.413Z",
+          "sourceRevision": 1,
+          "sourceHash": "21bdf15503d6da3f579a77836d1435a40f365fee8ca1eb54e70db0b009df965c",
+          "inputHash": "fnv1a64:7127fd58e7d67a68",
+          "version": "0.45.0",
+          "repository": "https://github.com/cxs503/TensorFEM.git",
+          "repositoryRevision": "48327da03a6a759b896569e20b2a1319424f401d",
+          "sourceModule": "tensorfem.frame2d",
+          "sourceModuleSha256": "7b80a74b7b43ae03854cc12397a6308da0b83ea3971d6fc972570f7f8d1880a9",
+          "torchVersion": "2.15.0+cpu",
+          "dtype": "float64",
+          "device": "cpu",
+          "adapterVersion": "1.0.0",
+          "solveStartedAt": "2026-12-07T02:35:23.576Z",
+          "solveCompletedAt": "2026-12-07T02:35:23.577Z",
+          "completedAt": "2026-12-07T02:35:23.577Z",
+          "elapsedMs": 164.254,
+          "status": "solved"
+        },
+        "diagnostics": [],
+        "analysisSha256": "7c2db8b0cc8c96c1be0ae40bc3ee2cda9a4f363e49e9b08a19ff41253a62b402",
+        "modelAssociation": {
+          "status": "current",
+          "objectIds": [
+            "BIM-L01-beam-1"
+          ],
+          "sourceRevision": 1,
+          "currentRevision": 1,
+          "sourceGeometryHash": "fnv1a64:b193e6719d88f0aa",
+          "currentGeometryHash": "fnv1a64:b193e6719d88f0aa",
+          "sourceAnalysisHash": "fnv1a64:b5e66c119fc88bc0",
+          "currentAnalysisHash": "fnv1a64:b5e66c119fc88bc0"
+        },
+        "plane": "XZ",
+        "assumptions": [
+          "单根实际 BIM 梁的长度和截面用于演示；分析坐标采用局部轴线。",
+          "悬臂固定端、1 kN 端荷载和 E=30 GPa 均为演示假设，未按建筑真实连接或荷载设计。"
+        ],
+        "nodes": [
+          {
+            "id": "ANA-A",
+            "name": "演示固定端",
+            "x": 0,
+            "y": 0,
+            "ux": 0.0,
+            "uy": 0.0,
+            "rotation": 0.0,
+            "restraints": [
+              true,
+              true,
+              true
+            ],
+            "reactions": [
+              0.0,
+              1000.0000000000009,
+              21450.000000000015
+            ]
+          },
+          {
+            "id": "ANA-B",
+            "name": "演示自由端",
+            "x": 21.450000000000003,
+            "y": 0,
+            "ux": 0.0,
+            "uy": -0.041258652557319246,
+            "rotation": -0.0028852204585537926,
+            "restraints": [
+              false,
+              false,
+              false
+            ],
+            "reactions": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "members": [
+          {
+            "id": "ANA-BEAM",
+            "name": "框架梁 Y2 · 演示悬臂边界",
+            "objectId": "BIM-L01-beam-1",
+            "from": "ANA-A",
+            "to": "ANA-B",
+            "length": 21.450000000000003,
+            "localEndForces": [
+              0.0,
+              1000.0000000000009,
+              21450.000000000015,
+              0.0,
+              -1000.0000000000009,
+              7.275957614183426e-12
+            ],
+            "uniformLoad": [
+              0,
+              0
+            ]
+          }
+        ],
+        "strainEnergy": 20.62932627865963,
+        "maxNodalDisplacement": 0.041258652557319246,
+        "dofs": {
+          "total": 6,
+          "free": 3,
+          "restrained": 3
+        },
+        "residuals": {
+          "relativeFreeDof": 9.094947017729275e-16,
+          "absoluteFreeForce": 9.094947017729282e-13,
+          "absoluteFreeMoment": 7.275957614183426e-12,
+          "globalEquilibrium": {
+            "fx": 0.0,
+            "fy": 9.094947017729282e-13,
+            "moment": 1.0913936421275139e-11
+          },
+          "relativeGlobalEquilibrium": 9.094947017729275e-16,
+          "forceScaleN": 1000.0000000000009,
+          "momentScaleNm": 21450.000000000015,
+          "tolerance": 1e-07
+        }
+      }
+    }
+  ],
+  "blocked": [
+    {
+      "id": "empty-analysis",
+      "status": "passed",
+      "expectedCode": "missing-analysis-model",
+      "actualCode": "missing-analysis-model",
+      "reason": "The project has no configured structural nodes and members.",
+      "executed": false
+    },
+    {
+      "id": "unknown-loads-not-invented",
+      "status": "passed",
+      "expectedCode": "missing-explicit-loads",
+      "actualCode": "missing-explicit-loads",
+      "reason": "No nonzero explicit nodal or local transverse uniform load was supplied; self-weight and operational loads were not inferred.",
+      "executed": false
+    },
+    {
+      "id": "axial-distributed-load-not-discarded",
+      "status": "passed",
+      "expectedCode": "unsupported-axial-distributed-load",
+      "actualCode": "unsupported-axial-distributed-load",
+      "reason": "The pinned API supports local transverse uniform load only; nonzero axial uniform load was not discarded.",
+      "executed": false
+    },
+    {
+      "id": "nonzero-prescribed-displacement-not-discarded",
+      "status": "passed",
+      "expectedCode": "unsupported-prescribed-displacement",
+      "actualCode": "unsupported-prescribed-displacement",
+      "reason": "The pinned TensorFEM frame API supports zero prescribed displacement only; nonzero values were not discarded.",
+      "executed": false
+    },
+    {
+      "id": "supports-not-invented",
+      "status": "passed",
+      "expectedCode": "missing-supports",
+      "actualCode": "missing-supports",
+      "reason": "Explicit support restraints are required; none were inferred.",
+      "executed": false
+    },
+    {
+      "id": "input-hash-change",
+      "status": "passed",
+      "expectedCode": "input-hash-mismatch",
+      "actualCode": "input-hash-mismatch",
+      "reason": "The normalized analysis input no longer matches inputHash.",
+      "executed": false
+    },
+    {
+      "id": "object-map-change",
+      "status": "passed",
+      "expectedCode": "object-map-mismatch",
+      "actualCode": "object-map-mismatch",
+      "reason": "The portable object map does not exactly match normalized member associations.",
+      "executed": false
+    },
+    {
+      "id": "stale-project-revision",
+      "status": "passed",
+      "expectedCode": "source-revision-mismatch",
+      "actualCode": "source-revision-mismatch",
+      "reason": "The current source project ID or revision differs from this analysis job.",
+      "executed": false
+    },
+    {
+      "id": "source-sha256-change",
+      "status": "passed",
+      "expectedCode": "source-hash-mismatch",
+      "actualCode": "source-hash-mismatch",
+      "reason": "serializeBuildingProject SHA-256 does not match the expected source artifact.",
+      "executed": false
+    },
+    {
+      "id": "unqualified-stress-output",
+      "status": "passed",
+      "expectedCode": "unsupported-output",
+      "actualCode": "unsupported-output",
+      "reason": "Only displacement, reaction and local member end forces are qualified; stress recovery is not provided by this adapter.",
+      "executed": false
+    },
+    {
+      "id": "real-courtyard-has-no-structural-model",
+      "status": "passed",
+      "expectedCode": "missing-analysis-model",
+      "actualCode": "missing-analysis-model",
+      "reason": "The project has no configured structural nodes and members.",
+      "executed": false
+    },
+    {
+      "id": "associated-model-requires-source",
+      "status": "passed",
+      "expectedCode": "source-project-required",
+      "actualCode": "source-project-required",
+      "reason": "BIM-associated members require the current source project for geometry and revision validation.",
+      "executed": false
+    },
+    {
+      "id": "changed-associated-bim-geometry",
+      "status": "passed",
+      "expectedCode": "association-mismatch",
+      "actualCode": "association-mismatch",
+      "reason": "The job association record differs from a fresh source and analytical geometry check.",
+      "executed": false
+    }
+  ],
+  "failed": [
+    {
+      "id": "rigid-body-mechanism-is-failed",
+      "status": "passed",
+      "analysisJob": {
+        "format": "tensorarchitect-analysis-job",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "not-submitted",
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:87f23331211c417e",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:5b9c95a4f283d3b8"
+        },
+        "units": {
+          "length": "m",
+          "force": "N",
+          "stress": "Pa"
+        },
+        "analysis": {
+          "plane": "XZ",
+          "nodes": [
+            {
+              "id": "A",
+              "name": "A",
+              "x": 0,
+              "y": 0,
+              "restraints": [
+                true,
+                true,
+                false
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "id": "B",
+              "name": "B",
+              "x": 3,
+              "y": 0,
+              "restraints": [
+                false,
+                false,
+                false
+              ],
+              "prescribed": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "members": [
+            {
+              "id": "BEAM",
+              "name": "BEAM",
+              "from": "A",
+              "to": "B",
+              "materialId": "MAT",
+              "sectionId": "SEC",
+              "objectId": null,
+              "uniformLoad": [
+                0,
+                0
+              ]
+            }
+          ],
+          "materials": [
+            {
+              "id": "MAT",
+              "name": "MAT",
+              "E": 200000000000,
+              "density": null
+            }
+          ],
+          "sections": [
+            {
+              "id": "SEC",
+              "name": "SEC",
+              "A": 0.01,
+              "I": 1e-05,
+              "depth": 0.2
+            }
+          ],
+          "loads": [
+            {
+              "id": "LOAD",
+              "nodeId": "B",
+              "fx": 0,
+              "fy": -1000,
+              "moment": 0
+            }
+          ],
+          "sourceRevision": null,
+          "sourceGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "assumptions": [
+            "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+            "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+          ]
+        },
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "execution": null
+      },
+      "result": {
+        "format": "tensorarchitect-analysis-result",
+        "schemaVersion": 1,
+        "solver": "TensorFEM",
+        "capability": "linear-elastic-frame-2d",
+        "status": "failed",
+        "converged": false,
+        "engineeringApproved": false,
+        "projectId": "building-project-example",
+        "sourceRevision": 1,
+        "inputHash": "fnv1a64:87f23331211c417e",
+        "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+        "objectMap": [
+          {
+            "analysisId": "BEAM",
+            "objectId": null
+          }
+        ],
+        "requestedOutputs": [
+          "displacement",
+          "reaction",
+          "member-force"
+        ],
+        "units": {
+          "length": "m",
+          "force": "N",
+          "moment": "N·m",
+          "stress": "Pa",
+          "rotation": "rad",
+          "strainEnergy": "J"
+        },
+        "scope": "2D prismatic linear-elastic Euler–Bernoulli frame; rigid joints; zero prescribed displacement; local transverse uniform loads. No shear deformation, second-order, buckling, plasticity, reinforcement or statutory approval.",
+        "execution": {
+          "executed": true,
+          "engine": "TensorFEM",
+          "provider": "TensorFEM",
+          "startedAt": "2026-12-07T02:35:24.846Z",
+          "sourceRevision": 1,
+          "sourceHash": "902ce3922c3426945ad61944a5870cf59fea558d2dd98d9cbfc3011137e5fcdc",
+          "inputHash": "fnv1a64:87f23331211c417e",
+          "version": "0.45.0",
+          "repository": "https://github.com/cxs503/TensorFEM.git",
+          "repositoryRevision": "48327da03a6a759b896569e20b2a1319424f401d",
+          "sourceModule": "tensorfem.frame2d",
+          "sourceModuleSha256": "7b80a74b7b43ae03854cc12397a6308da0b83ea3971d6fc972570f7f8d1880a9",
+          "torchVersion": "2.15.0+cpu",
+          "dtype": "float64",
+          "device": "cpu",
+          "adapterVersion": "1.0.0",
+          "solveStartedAt": "2026-12-07T02:35:24.942Z",
+          "completedAt": "2026-12-07T02:35:24.945Z",
+          "elapsedMs": 98.244,
+          "status": "failed"
+        },
+        "diagnostics": [],
+        "analysisSha256": "d2ba5355904cbb3c87ea86d341ee33d4b76b80ba3b015d7f8eb2ad58583f4755",
+        "modelAssociation": {
+          "status": "independent-analysis",
+          "objectIds": [],
+          "sourceRevision": null,
+          "currentRevision": 1,
+          "sourceGeometryHash": null,
+          "currentGeometryHash": null,
+          "sourceAnalysisHash": null,
+          "currentAnalysisHash": "fnv1a64:5b9c95a4f283d3b8"
+        },
+        "plane": "XZ",
+        "assumptions": [
+          "Independent numerical verification fixture: L=3 m, E=200 GPa, A=0.01 m2, I=1e-5 m4.",
+          "Explicit mathematical supports and loads are for solver verification, not courtyard engineering conditions."
+        ],
+        "code": "solver-failed",
+        "reason": "torch.linalg.solve: The solver failed because the input matrix is singular."
+      }
+    }
+  ],
+  "summary": {
+    "passed": 22,
+    "numericalFixtures": 8,
+    "blockedInputGuards": 13,
+    "actualSolverFailuresDetected": 1,
+    "status": "passed",
+    "maximumFreeDofResidual": 5.760133111227735e-15,
+    "maximumEquilibriumResidual": 1.402642940067583e-13
+  }
+}

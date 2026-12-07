@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import {build as bundle} from 'esbuild';
 const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
@@ -14,10 +15,17 @@ const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(item =>
   return item.isDirectory() ? walk(filename) : item.isFile() ? [filename] : [];
 });
 const assets = {};
+let originalAssetBytes = 0, embeddedAssetBytes = 0, gzipAssets = 0;
 for (const filename of walk(dist).sort()) {
   const name = '/' + path.relative(dist, filename).replaceAll(path.sep, '/');
   const data = fs.readFileSync(filename);
-  assets[name] = { mime: types[path.extname(filename)] || 'application/octet-stream', content: data.toString('base64'), etag: createHash('sha256').update(data).digest('hex') };
+  const compressed = gzipSync(data, {level: 9});
+  const useGzip = compressed.byteLength < data.byteLength;
+  const stored = useGzip ? compressed : data;
+  originalAssetBytes += data.byteLength; embeddedAssetBytes += stored.byteLength;
+  if (useGzip) gzipAssets++;
+  assets[name] = { mime: types[path.extname(filename)] || 'application/octet-stream', content: stored.toString('base64'),
+    encoding: useGzip ? 'gzip' : 'identity', bytes: data.byteLength, etag: createHash('sha256').update(data).digest('hex') };
 }
 const worldManifestFile=path.join(dist,'world-models.json');
 const remoteWorldAssets={};
@@ -49,10 +57,16 @@ const lookup = async (pathname, request) => {
   const key = pathname === '/' ? '/index.html' : pathname;
   const asset = ASSETS[key];
   if (!asset) return null;
-  const headers = {'content-type':asset.mime,'cache-control':'no-cache','etag':'"'+asset.etag+'"','x-content-type-options':'nosniff'};
+  // Compression is internal storage only. The HTTP representation, length and
+  // ETag still describe the original file; do not advertise Content-Encoding.
+  const headers = {'content-type':asset.mime,'content-length':String(asset.bytes),'cache-control':'no-cache','etag':'"'+asset.etag+'"','x-content-type-options':'nosniff'};
   if(request.headers.get('if-none-match')===headers.etag) return new Response(null,{status:304,headers});
+  if(request.method==='HEAD') return new Response(null,{headers});
   const data = Uint8Array.from(atob(asset.content), c => c.charCodeAt(0));
-  return new Response(data,{headers});
+  const body = asset.encoding==='gzip'
+    ? new Response(data).body.pipeThrough(new DecompressionStream('gzip'))
+    : data;
+  return new Response(body,{headers});
 };
 export default createSiteWorker(lookup);
 `;
@@ -66,4 +80,6 @@ fs.mkdirSync(outputDirectory, { recursive: true });
 const compiled = await bundle({stdin:{contents:output,resolveDir:serverDirectory,sourcefile:'site-entry.js',loader:'js'},bundle:true,format:'esm',platform:'browser',target:'es2022',write:false,legalComments:'none'});
 const worker = compiled.outputFiles[0].contents;
 fs.writeFileSync(outputFile, worker);
-console.log(JSON.stringify({ status: 'worker-built', assets: Object.keys(assets).length, bytes: worker.byteLength, sha256: createHash('sha256').update(worker).digest('hex') }));
+console.log(JSON.stringify({ status: 'worker-built', assets: Object.keys(assets).length, remoteWorldAssets: Object.keys(remoteWorldAssets).length,
+  gzipAssets, identityAssets: Object.keys(assets).length-gzipAssets, originalAssetBytes, embeddedAssetBytes,
+  bytes: worker.byteLength, sha256: createHash('sha256').update(worker).digest('hex') }));

@@ -19,11 +19,18 @@ import {createBimDemoProject,runBimChecks,createBimIssueFromClash,bimQuantities}
 import {createBimDelivery,readBCFArchive} from '../dist/core/bim-exchange.js';
 import {measureBimQuantities,priceBimMeasurement} from '../dist/core/bim-measurement.js';
 import {exportInformationIDS} from '../dist/core/bim-rules.js';
+import {beginRelease, failRelease, completeRelease, checkReleaseDependencies, releaseRuntimeHashes} from './release-receipt.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const version = pkg.version;
 if (!/^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(version)) throw new Error('Invalid release version');
+const releaseSession = beginRelease(root, version);
+let releaseCompleted = false;
+process.on('exit', () => {
+  if (!releaseCompleted) failRelease(root, releaseSession);
+});
+const dependencyValidation = checkReleaseDependencies(root);
 // These ignored directories contain only generated release copies. Recreate
 // them so a second build cannot embed an older release ZIP or stale evidence.
 for (const relative of ['dist/downloads', 'dist/docs']) {
@@ -32,7 +39,7 @@ for (const relative of ['dist/downloads', 'dist/docs']) {
   fs.rmSync(directory, {recursive: true, force: true});
   fs.mkdirSync(directory, {recursive: true});
 }
-const generatedAt = new Date().toISOString();
+const generatedAt = releaseSession.generatedAt;
 const hash = data => createHash('sha256').update(data).digest('hex');
 const write = (relative, value) => {
   const file = path.join(root, relative);
@@ -40,12 +47,7 @@ const write = (relative, value) => {
   fs.writeFileSync(file, value);
 };
 const json = (relative, value) => write(relative, JSON.stringify(value, null, 2) + '\n');
-const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
-  entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
-const runtimeFiles = () => [...walk(path.join(root, 'dist')), ...walk(path.join(root, 'server'))].filter(file =>
-  /\.(?:js|html|css|wasm)$/.test(file) && !/[/\\](?:downloads|docs)[/\\]/.test(file) && !file.includes(path.join('dist','server') + path.sep)).sort();
-const runtimeHashes = () => Object.fromEntries(runtimeFiles().map(file =>
-  [path.relative(root, file).replaceAll(path.sep, '/'), hash(fs.readFileSync(file))]));
+const runtimeHashes = () => releaseRuntimeHashes(root);
 const sourceHashes = runtimeHashes();
 const sourceContentSHA256 = hash(JSON.stringify(sourceHashes));
 let worldAssetIntegrity = {status:'not-applicable'};
@@ -53,6 +55,12 @@ if(fs.existsSync(path.join(root,'dist/world.html'))){
   const check=spawnSync(process.execPath,['scripts/check-world-models.mjs'],{cwd:root,encoding:'utf8'});
   if(check.status!==0)throw new Error(check.stderr||check.error?.message||'World model delivery is incomplete');
   worldAssetIntegrity={...JSON.parse(check.stdout.trim().split('\n').at(-1)),execution:'this-release-saved-evidence-integrity-check-no-render'};
+}
+let blenderAssetIntegrity = {status: 'not-applicable'};
+if (fs.existsSync(path.join(root, 'docs/blender-render-manifest.json'))) {
+  const check = spawnSync(process.execPath, ['scripts/check-blender-evidence.mjs'], {cwd: root, encoding: 'utf8'});
+  if (check.status !== 0) throw new Error(check.stderr || check.error?.message || 'Stored Blender evidence does not match its source and artifacts');
+  blenderAssetIntegrity = {...JSON.parse(check.stdout), execution: 'this-release-saved-evidence-integrity-check-no-render'};
 }
 
 function git(args) {
@@ -314,7 +322,7 @@ const designPresetValidation={
 };
 
 const build = {
-  schemaVersion: 2, application: 'TensorArchitect', version, generatedAt,
+  schemaVersion: 2, application: 'TensorArchitect', version, generatedAt, releaseId: releaseSession.releaseId,
   sourceRevision, gitCommit, sourceDirty, sourceContentSHA256, runtime: process.version,
   engines: { building: BUILDING_PROJECT_VERSION, bim:version, facade: SCENE_ENGINE_VERSION, legacy: ENGINE_VERSION },
   sourceHashes, atlas:atlasRecord.counts, designPresetValidation, delivery: deliveryMetadata, buildingDelivery: buildingDeliveryMetadata,bimDelivery:bimDeliveryMetadata,bimIntegratedDelivery:integratedDeliveryMetadata,
@@ -392,7 +400,7 @@ const record = {
   browserQA,
   worldBrowserQA,
   worldModelValidation:evidence('docs/world-model-validation.json'),
-  worldAssetIntegrity,
+  worldAssetIntegrity, blenderAssetIntegrity, dependencyValidation,
   worldVisualReview:evidence('docs/world-visual-review.json'),
   worldGeometryFixValidation:evidence('docs/world-geometry-fixes-validation.json'),
   worldRemoteAssetValidation:evidence('docs/world-remote-assets-validation.json'),
@@ -439,9 +447,12 @@ const workerCheck = spawnSync(process.execPath, ['scripts/validate-project-worke
 if (workerCheck.status !== 0) throw new Error(workerCheck.stdout + workerCheck.stderr || 'Compiled Worker validation failed');
 const workerValidation = JSON.parse(workerCheck.stdout.trim().split('\n').at(-1));
 if(JSON.stringify(runtimeHashes())!==JSON.stringify(sourceHashes))throw new Error('Runtime sources changed while the worker was built; freeze the source and rebuild.');
+const releaseReceipt = completeRelease(root, releaseSession, {tests: summary.tests, workerValidation,
+  dependencyValidation, worldAssetIntegrity, blenderAssetIntegrity});
+releaseCompleted = true;
 console.log(JSON.stringify({ status: 'software-release-verified', version,
   tests: summary.tests, runtimeFiles: Object.keys(sourceHashes).length,
-  workerValidation,
+  workerValidation, releaseReceipt: {path: 'build/release-receipt.json', releaseId: releaseReceipt.releaseId, outputs: Object.keys(releaseReceipt.outputs).length},
   sourceRevision, sourceDirty, facadeWindows: DEFAULT_SCENE.windows.length,
   building:analyzeBuildingProject(buildingProject).summary,buildingDelivery:buildingDeliveryName,
   bim:{...bimDeliveryMetadata,browserQA:bimBrowserQA.status,independentValidation:bimFileRecord.status},

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#153f35">
+  <meta name="description" content="TensorArchitect AI 建筑设计任务：需求、可编辑方案、真实检查、交付与持续记录。">
+  <title>设计任务 · TensorArchitect</title>
+  <link rel="stylesheet" href="./mission.css">
+</head>
+<body data-mission-page="workspace">
+  <a class="skip-link" href="#main">跳到设计任务</a>
+  <header class="platform-header">
+    <a class="brand" href="./" aria-label="TensorArchitect 首页"><span class="brand-mark" aria-hidden="true">T<span>A</span></span><span><strong>TensorArchitect</strong><small>AI 建筑设计</small></span></a>
+    <nav class="platform-nav" aria-label="平台导航"><a href="./" aria-current="page">设计任务</a><a href="./atlas.html#cases">世界案例</a><a href="./atlas.html">建筑知识</a></nav>
+    <div class="workbench-links"><a href="./bim.html">BIM 工作台 <span aria-hidden="true">↗</span></a><a href="./building.html">建筑工作台 <span aria-hidden="true">↗</span></a></div>
+  </header>
+  <main id="main" class="workspace-main">
+    <p class="breadcrumb"><a href="./">所有设计任务</a><span aria-hidden="true"> / </span><span id="mission-breadcrumb">正在读取</span></p>
+    <div id="workspace-error" class="error-banner" role="alert" hidden></div>
+    <section id="workspace-loading" class="empty-state loading-state"><span class="loading-mark" aria-hidden="true"></span><h1>正在打开设计任务</h1><p>读取已保存的模型、检查与执行记录。</p></section>
+    <div id="mission-workspace" hidden>
+      <section class="mission-heading" aria-labelledby="mission-title">
+        <div><p class="eyebrow">DESIGN MISSION <span id="mission-short-id"></span></p><h1 id="mission-title">建筑设计任务</h1><p class="mission-meta"><span id="mission-status" class="status-badge"></span><span id="mission-revision"></span><span id="mission-updated"></span></p></div>
+        <div class="mission-controls"><button class="button quiet" id="refresh-mission" type="button">刷新</button><button class="button" id="mission-pause" type="button" hidden>暂停任务</button><button class="button primary" id="mission-resume" type="button" hidden>继续执行</button><button class="button danger-quiet" id="mission-cancel" type="button" hidden>取消任务</button></div>
+      </section>
+      <section class="execution-strip" aria-label="当前执行状态"><div class="execution-copy"><span id="execution-dot" class="execution-dot" aria-hidden="true"></span><div><strong id="mission-stage"></strong><p id="mission-latest-event"></p></div></div><div class="execution-budget" id="mission-budget"></div></section>
+      <p class="connection-note" id="mission-persistence">任务记录已保存，重新打开此页可继续查看。</p>
+      <section id="mission-decision" class="decision-note" hidden><div><span class="eyebrow">需要你的取舍</span><h2 id="decision-title">选择下一步深化的方向</h2><p id="decision-description"></p></div><button class="button primary" id="review-candidates" type="button">查看方案</button></section>
+      <nav class="mission-tabs" aria-label="任务内容"><button type="button" data-mission-tab="brief">需求</button><button type="button" data-mission-tab="proposals" aria-current="page">方案 <span id="candidate-count">0</span></button><button type="button" data-mission-tab="validation">验证</button><button type="button" data-mission-tab="delivery">交付</button><button type="button" data-mission-tab="history">记录</button></nav>
+      <section id="mission-panel-brief" class="mission-panel" hidden aria-labelledby="brief-heading">
+        <div class="panel-heading"><div><p class="eyebrow">DESIGN INTENT</p><h2 id="brief-heading">需求与设计边界</h2><p>每轮设计都以保存的需求和模型为依据。</p></div></div>
+        <div class="brief-layout"><article class="paper-panel"><h3>原始委托</h3><p id="mission-brief" class="preserve-lines"></p><div id="mission-source-summary" class="source-summary"></div></article><article class="paper-panel"><h3>保留的约束</h3><div id="mission-requirements"></div></article></div>
+      </section>
+      <section id="mission-panel-proposals" class="mission-panel" aria-labelledby="proposals-heading">
+        <div class="panel-heading"><div><p class="eyebrow">EXPLORE & DECIDE</p><h2 id="proposals-heading">把方案放在同一尺度下</h2><p id="comparison-description">每个视图直接读取对应方案的实际建筑模型。</p></div><div class="comparison-controls"><div class="segmented" aria-label="方案视图"><button type="button" data-comparison-view="3d" aria-pressed="true">三维</button><button type="button" data-comparison-view="plan" aria-pressed="false">首层剖切</button></div><button class="button quiet" id="reset-comparison" type="button">复位视角</button></div></div>
+        <div id="candidate-grid" class="candidate-grid"></div>
+        <section id="candidate-detail" class="candidate-detail" hidden>
+          <article class="paper-panel candidate-reasoning"><div class="section-heading compact"><div><p class="eyebrow">CURRENT DIRECTION</p><h3 id="focus-candidate-name"></h3></div><span id="focus-candidate-status" class="status-badge"></span></div><p id="focus-candidate-summary"></p><div id="focus-candidate-metrics" class="metric-grid"></div><div id="focus-candidate-changes"></div><div class="candidate-detail-actions"><button class="button" id="open-candidate-bim" type="button">在 BIM 中继续设计</button><button class="text-button" id="view-candidate-checks" type="button">查看此方案的检查</button></div><p class="field-help">将在本机项目库创建此方案的独立副本，任务中的方案记录继续保留。</p></article>
+          <article class="paper-panel feedback-panel"><p class="eyebrow">DESIGN TOGETHER</p><h3>告诉 AI，下一步怎么改</h3><form id="feedback-form"><label class="field" for="mission-feedback"><span id="feedback-candidate-label">对当前查看的方案提出反馈</span><textarea id="mission-feedback" rows="5" maxlength="6000" placeholder="例如：保留庭院比例，把缺少外窗的普通教室移到外侧；同时让四翼的室内交通连续。" required></textarea></label><p id="feedback-availability" class="field-help"></p><div class="feedback-actions"><span>修改会形成下一轮方案与记录</span><button class="button primary" id="submit-feedback" type="submit">按反馈继续设计</button></div></form></article>
+        </section>
+      </section>
+      <section id="mission-panel-validation" class="mission-panel" hidden aria-labelledby="validation-heading">
+        <div class="panel-heading"><div><p class="eyebrow">EVIDENCE & OPEN QUESTIONS</p><h2 id="validation-heading">让判断有依据</h2><p>几何检查、专业待核验项与实际失败项分别保留。</p></div><label class="inline-field"><span>查看方案</span><select id="validation-candidate"></select></label></div>
+        <div id="validation-summary" class="validation-summary"></div><div id="external-checks" class="external-executions"></div><div id="candidate-checks" class="checks-list"></div><section id="mission-blockers-panel" class="paper-panel blockers-panel" hidden><h3>当前阻碍</h3><div id="mission-blockers"></div></section>
+      </section>
+      <section id="mission-panel-delivery" class="mission-panel" hidden aria-labelledby="delivery-heading">
+        <div class="panel-heading"><div><p class="eyebrow">SAME MODEL, EVERY DELIVERABLE</p><h2 id="delivery-heading">带走这一次设计</h2><p>成果保留对应方案、模型版本与内容指纹，便于继续编辑与核对。</p></div></div><div id="mission-delivery-summary" class="delivery-summary"></div><div id="mission-artifacts" class="artifact-list"></div><div id="mission-render-gallery" class="render-gallery"></div>
+      </section>
+      <section id="mission-panel-history" class="mission-panel" hidden aria-labelledby="history-heading">
+        <div class="panel-heading"><div><p class="eyebrow">A TRACEABLE PROCESS</p><h2 id="history-heading">每一步，都有记录</h2><p>这里显示服务保存的真实执行事件。</p></div></div><div id="mission-runs" class="model-runs"></div><ol id="mission-events" class="event-timeline"></ol>
+      </section>
+    </div>
+  </main>
+  <footer class="platform-footer"><a href="./" class="footer-brand">TensorArchitect</a><span>从意图，到可继续设计的建筑。</span><div><a href="./atlas.html#cases">世界案例</a><a href="./atlas.html">建筑知识</a><a href="./building.html">建筑工作台</a></div></footer>
+  <div id="mission-toast" class="toast" role="status" hidden></div>
+  <script type="module" src="./mission-ui.js"></script>
+</body>
+</html>

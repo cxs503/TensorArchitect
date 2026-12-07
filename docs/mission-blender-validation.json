@@ -1,0 +1,52 @@
+{
+  "format": "tensorarchitect-mission-blender-evidence",
+  "schemaVersion": 1,
+  "engine": "Blender",
+  "renderer": "Cycles",
+  "device": "CPU",
+  "version": "4.3.2",
+  "jobId": "local-real-render-20261207",
+  "sourceHash": "4d650e86b45474ef2a33633b82761ecadd6565d5cff4a6650d566ba2354e0c5f",
+  "sourceRevision": 3,
+  "meshHash": "524e83db0e778ff1ea4d613622fffa4f149c66d3131c620d99807c29221160ec",
+  "scriptSha256": "240d92e9d624dbedf78d690849dae4192876b24ac3e2bf5e66abae2e145f74f1",
+  "startedAt": "2026-12-07T02:24:10.422584+00:00",
+  "completedAt": "2026-12-07T02:24:22.333324+00:00",
+  "elapsedSeconds": 11.911,
+  "render": {
+    "width": 1000,
+    "height": 625,
+    "samples": 48,
+    "denoising": false,
+    "camera": {
+      "projection": "orthographic",
+      "scale": 82.80000305175781,
+      "position": [
+        88.80000305175781,
+        -27.0,
+        47.20000076293945
+      ]
+    }
+  },
+  "geometry": {
+    "objects": 239,
+    "vertices": 6960,
+    "faces": 5220
+  },
+  "image": {
+    "filename": "render.jpg",
+    "sha256": "c7507078b7f1f6e96fac6aa5deed160adcdba108e688c20612e2163960caac6d"
+  },
+  "blend": {
+    "filename": "model.blend",
+    "sha256": "f211ff4f31e9f5ce269bd344e6e896b3c01f570f2490b295c6023bbbef718269"
+  },
+  "engineeringApproved": false,
+  "assumptions": [
+    "Display materials, soft sky and neutral ground are presentation assumptions.",
+    "Walls, slabs, openings and stairs use the canonical version-bound mesh.",
+    "This presentation is not a quantitative daylight calculation or engineering approval."
+  ],
+  "validationScope": "Actual local Blender executor on a deterministic geometry fixture; not a cloud AI mission render.",
+  "artifactsRoot": "examples/mission-render-validation"
+}

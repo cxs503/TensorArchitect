@@ -1,9 +1,10 @@
-/** Build a small Access-gated Worker and an independently uploaded asset set. */
+/** Build a small Worker and an independently uploaded, verified asset set. */
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {build as bundle} from 'esbuild';
+import {verifyReleaseReceipt} from './release-receipt.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const MIME = Object.freeze({
@@ -19,6 +20,44 @@ const MIME = Object.freeze({
 });
 const EXCLUDED = new Set(['server', 'artifacts', 'node_modules']);
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+
+/** Only binding names and non-secret settings belong in deployable artifacts. */
+export function cloudflareDeploymentProfile(profile = 'private') {
+  if (!['private', 'public'].includes(profile)) throw new Error('Cloudflare profile must be private or public');
+  const isPublic = profile === 'public';
+  const missionToken = isPublic ? 'MISSION_PUBLIC_GATEWAY_TOKEN' : 'MISSION_GATEWAY_TOKEN';
+  return {
+    deploymentProfile: profile,
+    authentication: {mode: isPublic ? 'public-visitor-sessions' : 'cloudflare-access', requiresAccess: !isPublic},
+    profileBindings: [{name: 'PUBLIC_ACCESS_ENABLED', type: 'plain_text', text: String(isPublic)}],
+    requiredBindings: ['DB', 'MISSION_GATEWAY', missionToken, ...(isPublic
+      ? ['PUBLIC_ACCESS_ENABLED', 'PUBLIC_SESSION_SECRET']
+      : ['ACCESS_TEAM_DOMAIN', 'ACCESS_AUD', 'ACCESS_ALLOWED_EMAIL'])],
+    bindingAlternatives: {MISSION_GATEWAY: ['MISSION_GATEWAY_URL']},
+    requiredSecrets: [
+      {name: missionToken, type: 'secret_text', minimumBytes: 32, maximumBytes: 512},
+      ...(isPublic ? [{name: 'PUBLIC_SESSION_SECRET', type: 'secret_text', minimumBytes: 32, maximumBytes: 512}] : []),
+    ],
+    requiredMigrations: ['drizzle/0000_building_projects.sql', 'drizzle/0001_bim_cde.sql', 'drizzle/0002_bim_d1_blobs.sql',
+      ...(isPublic ? ['server/public-visitor-migrations.sql'] : [])],
+    missionBindings: {
+      service: {name: 'MISSION_GATEWAY', type: 'service'},
+      httpsAlternative: {name: 'MISSION_GATEWAY_URL', type: 'plain_text', requiresHTTPSOrigin: true},
+      token: {name: missionToken, type: 'secret_text'},
+      backendToken: {name: isPublic ? 'MISSION_PUBLIC_SERVICE_TOKEN' : 'MISSION_SERVICE_TOKEN', type: 'secret_text', matchingGatewayToken: true},
+    },
+  };
+}
+
+export function parseCloudflareBuildArguments(args) {
+  if (args.length === 0) return {profile: 'private'};
+  let profile;
+  if (args.length === 2 && args[0] === '--profile') profile = args[1];
+  else if (args.length === 1 && args[0].startsWith('--profile=')) profile = args[0].slice('--profile='.length);
+  else throw new Error('Usage: npm run build:cloudflare -- --profile private|public');
+  cloudflareDeploymentProfile(profile);
+  return {profile};
+}
 
 /** Build an exact file allowlist; hidden files, links and server output cannot ship. */
 export function collectCloudflareAssets(dist) {
@@ -68,7 +107,9 @@ export function cloudflareWorldAssets(world) {
   return result;
 }
 
-export async function buildCloudflare({projectRoot = root, outputDirectory = path.join(projectRoot, 'build/cloudflare')} = {}) {
+export async function buildCloudflare({projectRoot = root, outputDirectory = path.join(projectRoot, 'build/cloudflare'), profile = 'private'} = {}) {
+  const deployment = cloudflareDeploymentProfile(profile);
+  const receipt = verifyReleaseReceipt(projectRoot);
   const dist = path.join(projectRoot, 'dist');
   const files = collectCloudflareAssets(dist);
   const catalogueFile = path.join(dist, 'world-models.json');
@@ -101,6 +142,12 @@ export async function buildCloudflare({projectRoot = root, outputDirectory = pat
   fs.writeFileSync(path.join(output, 'asset-manifest.json'), JSON.stringify({manifest}, null, 2) + '\n');
   const report = {
     format: 'tensorarchitect-cloudflare-deployment', version: 1,
+    deploymentProfile: deployment.deploymentProfile,
+    authentication: deployment.authentication,
+    release: {receiptSHA256: receipt.receiptSHA256, releaseId: receipt.releaseId,
+      applicationVersion: receipt.applicationVersion, generatedAt: receipt.generatedAt,
+      sourceRevision: receipt.sourceRevision, sourceContentSHA256: receipt.sourceContentSHA256,
+      tests: receipt.gates.tests, savedBlenderRendering: 'not-rerun'},
     worker: {path: 'index.js', bytes: worker.byteLength, sha256: sha256(worker)},
     assets: files.map(({file, ...record}) => ({...record, path: 'assets' + record.route})),
     assetBytes: files.reduce((sum, file) => sum + file.bytes, 0),
@@ -108,16 +155,22 @@ export async function buildCloudflare({projectRoot = root, outputDirectory = pat
     requiredMetadata: {
       main_module: 'index.js', compatibility_date: '2026-12-06',
       assets: {config: {run_worker_first: true, html_handling: 'none', not_found_handling: 'none'}},
-      bindings: [{name: 'ASSETS', type: 'assets'}],
+      bindings: [{name: 'ASSETS', type: 'assets'}, ...deployment.profileBindings],
       observability: {enabled: true, logs: {enabled: true, invocation_logs: true}, traces: {enabled: true}},
     },
-    requiredBindings: ['DB', 'ACCESS_TEAM_DOMAIN', 'ACCESS_AUD', 'ACCESS_ALLOWED_EMAIL'],
+    requiredBindings: deployment.requiredBindings,
+    requiredSecrets: deployment.requiredSecrets,
+    requiredMigrations: deployment.requiredMigrations,
+    bindingAlternatives: deployment.bindingAlternatives,
+    missionBindings: deployment.missionBindings,
     modelBindings: ['AI', 'DESIGN_PROVIDER', 'DESIGN_MODEL'],
   };
+  // Reject concurrent source/evidence changes instead of publishing a mixed build.
+  verifyReleaseReceipt(projectRoot);
   fs.writeFileSync(path.join(output, 'deployment-manifest.json'), JSON.stringify(report, null, 2) + '\n');
-  return {status: 'cloudflare-built', outputDirectory: output, assets: files.length, assetBytes: report.assetBytes, remoteWorldAssets: report.remoteWorldAssets, worker: report.worker};
+  return {status: 'cloudflare-built', deploymentProfile: profile, outputDirectory: output, assets: files.length, assetBytes: report.assetBytes, remoteWorldAssets: report.remoteWorldAssets, worker: report.worker, release: report.release};
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  console.log(JSON.stringify(await buildCloudflare()));
+  console.log(JSON.stringify(await buildCloudflare(parseCloudflareBuildArguments(process.argv.slice(2)))));
 }

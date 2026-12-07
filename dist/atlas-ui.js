@@ -133,7 +133,6 @@ function startAtlas(){
     try{history.replaceState(null,'','#'+page);}catch{}
     if(page==='study')requestAnimationFrame(()=>app.viewer?.draw());
     if(page==='cases')queueCasePreviews();
-    if(page==='atlas')requestAnimationFrame(drawHero);
     if(scroll)window.scrollTo({top:0,behavior:'instant'});
   }
 
@@ -313,8 +312,6 @@ function startAtlas(){
     if(result.staged){app.briefDirty=false;app.studyFormDirty=false;window.location.assign('./building.html?launch=1');}
   }
 
-  function drawHero(){if(app.page!=='atlas'||!featured||!$('hero-canvas').clientWidth)return;try{drawMassingPreview($('hero-canvas'),createMassingStudy(featured));}catch{$('hero-study-subtitle').textContent='打开设计研究，查看可编辑的建筑构成。';}}
-
   function restoreSavedStudy(){
     let raw;
     try{raw=localStorage.getItem(ATLAS_STUDY_KEY);}catch{$('study-storage-notice').textContent='浏览器本地保存不可用，请使用“保存研究”下载文件保留进度。';$('study-storage-notice').hidden=false;return;}
@@ -344,7 +341,6 @@ function startAtlas(){
   $('brief-launch').addEventListener('click',safely(()=>{const {profile,project}=refreshBrief();launch(project,{kind:'type-template',id:profile.typeId,label:getBuildingType(profile.typeId).name+' · 类型任务书'});}));
   $('brief-download').addEventListener('click',safely(()=>{refreshBrief();download(buildTypeBrief(app.profile),filename(getBuildingType(app.profile.typeId).name)+'-任务书.txt','text/plain;charset=utf-8');toast('任务书文件已准备下载。');}));
   $('case-search').addEventListener('input',safely(renderCases));$('case-family').addEventListener('change',safely(renderCases));$('case-region').addEventListener('change',safely(renderCases));
-  $('hero-study-open').addEventListener('click',safely(()=>startCaseStudy(featured.id)));
   $('study-source-open').addEventListener('click',safely(()=>{if(app.study.caseId)showCase(app.study.caseId);}));
   $('study-form').addEventListener('input',()=>{app.studyFormDirty=true;$('study-edit-status').textContent='更改尚未应用。点击“应用参数”更新模型。';});
   $('study-form').addEventListener('change',()=>{app.studyFormDirty=true;const strategy=$('study-strategy').value;for(const key of ['voidRatio','spacing']){const input=$('study-form').elements.namedItem(key),inactive=!PARAMETER_USE[strategy].includes(key);input.disabled=inactive;const note=input.closest('label').querySelector('[data-inactive-note]');if(note)note.remove();if(inactive)input.insertAdjacentHTML('afterend','<small data-inactive-note>此构成不使用此参数</small>');}$('study-edit-status').textContent='更改尚未应用。点击“应用参数”更新模型。';});
@@ -359,13 +355,13 @@ function startAtlas(){
   $('study-preserve-launch').addEventListener('click',safely(()=>{const study=flushStudyForm(),project=createBuildingFromStudy(study,profileForStudy(study),{mode:'preserve-blocks'});launch(project,{kind:study.caseId?'case-study':'type-template',id:study.caseId||study.typeId,label:study.name+' · 保形分栋草案'});}));
   $('study-launch').addEventListener('click',safely(()=>{const study=flushStudyForm(),profile=profileForStudy(study),project=createBuildingFromStudy(study,profile);launch(project,{kind:study.caseId?'case-study':'type-template',id:study.caseId||study.typeId,label:study.name+' · 矩形包络空间草案'});}));
   window.addEventListener('hashchange',()=>showPage(location.hash.slice(1),{scroll:false}));
-  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{drawHero();if(app.page==='cases'){for(const canvas of document.querySelectorAll('[data-case-preview]'))delete canvas.dataset.drawn;queueCasePreviews();}},150);});
+  window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(app.page==='cases'){for(const canvas of document.querySelectorAll('[data-case-preview]'))delete canvas.dataset.drawn;queueCasePreviews();}},150);});
   window.addEventListener('beforeunload',event=>{if(app.studyFormDirty||app.briefDirty){event.preventDefault();event.returnValue='';}});
 
   $('family-total').textContent=BUILDING_FAMILIES.length;$('family-count-label').textContent=BUILDING_FAMILIES.length;$('type-total').textContent=allTypes().length;$('case-total').textContent=ARCHITECTURE_CASES.length;
   $('case-family').innerHTML='<option value="">全部功能</option>'+BUILDING_FAMILIES.filter(family=>ARCHITECTURE_CASES.some(item=>item.familyId===family.id)).map(family=>`<option value="${family.id}">${escapeHTML(family.name)}</option>`).join('');
   renderFamilies();renderAxesOverview();renderBriefFields();renderBriefOutput();renderCases();
-  if(featured){$('hero-study-title').textContent='从 '+featured.name+' 获得启发';$('hero-study-subtitle').textContent=featured.lessons[0];const profile=resolveBuildingProfile({typeId:featured.typeId,sourceCaseId:featured.id});replaceStudy(createMassingStudy(featured,{overrides:{designProfile:profile}}),{ask:false,persist:false});}
+  if(featured){const profile=resolveBuildingProfile({typeId:featured.typeId,sourceCaseId:featured.id});replaceStudy(createMassingStudy(featured,{overrides:{designProfile:profile}}),{ask:false,persist:false});}
   else replaceStudy(createMassingStudy(defaultProfile,{overrides:{designProfile:defaultProfile}}),{ask:false,persist:false});
   restoreSavedStudy();showPage(location.hash.slice(1)||'atlas',{scroll:false});
 }
