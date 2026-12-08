@@ -53,3 +53,16 @@ scripts/validate-native-dwg-browser.mjs 用实际 Chromium 对四图元示例及
 - https://github.com/LibreDWG/libredwg/releases/tag/0.15
 - https://emscripten.org/docs/porting/connecting_cpp_and_javascript/Interacting-with-code.html
 - https://emscripten.org/docs/tools_reference/settings_reference.html
+
+## 2026-12-08 验收快照
+
+运行资产源提交：7e8ca3f6ac3eba20d012a291a812ec2bfb353156。
+完整通过的工作流：https://github.com/cxs503/TensorArchitect/actions/runs/48066016244 。
+
+- 58 张公共合成生产图：WASM 实际生成 R2018 DWG，独立原生 LibreDWG + ezdxf 共 2,088 项检查通过，失败 0。
+- 实际 Chromium：四图元示例及58张生产 ZIP，转换、下载、取消完整记账、单位拒绝、移动端与同源静态请求共13项通过。
+- 浏览器下载的59张 DWG：独立原生/ezdxf 1,888 项检查通过，另551项归档与来源核对通过。
+- 已发布运行资产的真实 GitHub 下载、缓存、损坏修复与篡改拒绝共8项通过。ZIP为22,074,376字节，SHA-256为0dec9dc63b63f375d0208bc657a7875290f24e0631be1c40cf67e0ec1609d262。
+- 上述为文件生成与表达验收；接收 CAD 应用的可视、字体、打印验收尚未运行，工程审批字段保持 false。
+
+仓库中的 native/native-dwg-runtime.json 固定该实际验证版本和五个文件摘要。报告位于上述工作流的 TensorArchitect-native-dwg-wasm artifact。
