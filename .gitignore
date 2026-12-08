@@ -22,6 +22,7 @@ docs/building-file-validation.json
 dist/server/
 build/cloudflare/
 build/mission/
+build/live-qa-preflight/
 build/release-receipt.json
 docs/atlas-validation.json
 docs/design-presets-validation.json
