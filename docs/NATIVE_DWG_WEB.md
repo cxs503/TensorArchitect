@@ -39,7 +39,7 @@ GNU FTP 同版本 archive 与 GitHub release archive 的摘要不一定相同，
 
 ## 独立开源组件
 
-新增 native-dwg 浏览器组件、桥接 C 文件和对应构建脚本按 GPL-3.0-or-later 提供；仓库其它文件保留各自许可证。原始 LibreDWG 源码、适配源码及构建方法随对应源码包发布。对应源码包中的库源码应与实际编译资产的 PROVENANCE.json 摘要一致。
+新增 native-dwg 浏览器组件、桥接 C 文件和对应构建脚本按 GPL-3.0-or-later 提供；仓库其它文件保留各自许可证。原始 LibreDWG 源码、适配源码及构建方法随对应源码包发布。对应源码包中的库源码应与实际编译资产的 PROVENANCE.json 摘要一致。源码包的 licenses/ 同时保留 Emscripten、musl、compiler-rt 与 zlib 的原始版权/许可通知及对应官方源码位置。
 
 ## 实际执行记录
 

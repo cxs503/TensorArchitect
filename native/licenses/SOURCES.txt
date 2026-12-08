@@ -1,0 +1,30 @@
+Upstream runtime notices retained without modification.
+
+LibreDWG 0.15 is distributed under GPL-3.0-or-later; its complete original source
+archive and COPYING are included elsewhere in this corresponding-source ZIP.
+The TensorArchitect bridge, browser component and build scripts retain their
+SPDX notices in their source files.
+
+Emscripten 4.0.20 provides compiler-generated JavaScript and system runtime code.
+Its original license and AUTHORS are included here:
+https://github.com/emscripten-core/emscripten/blob/4.0.20/LICENSE
+https://github.com/emscripten-core/emscripten/blob/4.0.20/AUTHORS
+Complete upstream compiler/runtime sources:
+https://github.com/emscripten-core/emscripten/tree/4.0.20
+https://github.com/emscripten-core/emscripten/archive/refs/tags/4.0.20.tar.gz
+
+The musl and compiler-rt notices are from that same Emscripten source release:
+https://github.com/emscripten-core/emscripten/blob/4.0.20/system/lib/libc/musl/COPYRIGHT
+https://github.com/emscripten-core/emscripten/blob/4.0.20/system/lib/compiler-rt/LICENSE.TXT
+
+Emscripten 4.0.20's USE_ZLIB port uses zlib 1.3.1. Its original license is included:
+https://github.com/madler/zlib/blob/v1.3.1/LICENSE
+Complete upstream zlib sources:
+https://github.com/madler/zlib/archive/refs/tags/v1.3.1.tar.gz
+The exact source archive SHA-512 is fixed by the Emscripten port recipe:
+8c9642495bafd6fad4ab9fb67f09b268c69ff9af0f4f20cf15dfc18852ff1f312bd8ca41de761b3f8d8e90e77d79f2ccacd3d4c5b19e475ecf09d021fdfe9088
+https://github.com/emscripten-core/emscripten/blob/4.0.20/tools/ports/zlib.py
+
+The build script fixes the LibreDWG archive digest and Emscripten version.
+The CI fixes emsdk commit e4fe26ef59168ff44f4c23c466e497bf60b3411e.
+These are build dependencies, not project data.

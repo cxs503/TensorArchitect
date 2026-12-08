@@ -58,6 +58,7 @@ files=[
 for folder,pattern in [('dist','native-dwg*'),('dist/core','native-dwg*.js'),('scripts','*native-dwg*'),('native','native-dwg*'),('tests','native-dwg*.test.mjs')]:
  for p in sorted((root/folder).glob(pattern)):
   if p.is_file() and all(existing!=p for existing,_ in files): files.append((p,p.relative_to(root).as_posix()))
+for p in sorted((root/'native/licenses').glob('*.txt')): files.append((p,'licenses/'+p.name))
 source_note='LibreDWG 0.15 is GPL-3.0-or-later. The bridge and its build script are GPL-3.0-or-later.\nUse Emscripten 4.0.20 from emsdk commit e4fe26ef59168ff44f4c23c466e497bf60b3411e.\nThe original, complete upstream source archive is included. It is not a modified upstream tree.\nThe bridge source and the exact compilation command are included. Place bridge under native/ and script under scripts/ in a checkout before running the script.\n'
 with zipfile.ZipFile(out/'corresponding-source.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
  for p,name in files:
@@ -75,7 +76,7 @@ report={
  'sourceArchiveSHA256':'fa24ad4798fcb68ac3432bc6658f037a58d094bde764fa2ca32d86a25266b48d',
  'sourceURL':'https://github.com/LibreDWG/libredwg/releases/download/0.15/libredwg-0.15.tar.xz',
  'license':'GPL-3.0-or-later','correspondingSource':'corresponding-source.zip',
- 'memoryMaximumBytes':268435456,'files':records,
+ 'memoryMaximumBytes':268435456,'files':records,'thirdPartyNotices':'corresponding-source.zip/licenses/',
  'engineeringApproved':False,'validation':'requires actual conversion and independent readback',
 }
 (out/'PROVENANCE.json').write_text(json.dumps(report,indent=2)+'\n')
