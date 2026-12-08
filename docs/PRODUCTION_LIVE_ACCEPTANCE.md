@@ -30,3 +30,21 @@ Playwright 与 Chromium 须已安装；可通过 `PLAYWRIGHT_MODULE`、`CHROMIUM
 每次实际执行生成 `checks.json`、真实交付 ZIP 和有限视口截图。机器报告只记录本次执行；失败不会覆盖为通过，Artifact 保留14天。
 
 Playwright 官方流程参考：[GitHub Actions CI](https://playwright.dev/docs/ci-intro)，固定运行包版本：[v1.56.1](https://github.com/microsoft/playwright/releases/tag/v1.56.1)。
+
+## 单独执行云端保存与隔离验收
+
+`tests/manual/production-cloud-live-browser.mjs` 是额外的真实生产测试。它需要显式的 `--allow-synthetic-cloud-writes` 参数，且只接受上述 TensorArchitect HTTPS 地址。默认只读工作流只检查此脚本语法，不会运行它。确认带云功能的版本和 D1 迁移已发布后，才可使用相同的已核实发布清单执行：
+
+```bash
+node tests/manual/production-cloud-live-browser.mjs \
+  /tmp/tensorarchitect-cloud-live-new \
+  https://tensorarchitect.cxs503.workers.dev \
+  /tmp/deployment-manifest.json \
+  --allow-synthetic-cloud-writes
+```
+
+此脚本在两个全新匿名浏览器会话中，只用平台公开合成算例，实际执行云端新建、编辑追加版本、另一个访客的拒绝访问、陈旧修订号冲突、从历史恢复后追加第三版、整页刷新后载入输入，以及无 Cookie 和跨来源写入拒绝。它独立核对已保存输入的规范化 SHA-256 和字节数，并验证恢复会撤销已有计算成果。
+
+一次成功运行会保留一个合成工作区及三条不可变历史记录。服务没有删除端点，脚本不会破坏历史来清理；只有本次新会话的合成数据会被创建或更新。输出报告登记其工作区 ID 和各版摘要，便于后续审计。报告不保存访客 Cookie、部署凭据或私有项目内容。
+
+脚本存在或语法通过不等于生产验证成功。只有实际 Chromium 执行生成的 `status: passed` 报告，且绑定本次部署清单和线上源文件摘要，才能作为这组云端验收的执行证据。

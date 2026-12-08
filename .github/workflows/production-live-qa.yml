@@ -6,6 +6,7 @@ on:
     paths:
       - .github/workflows/production-live-qa.yml
       - tests/manual/production-live-*
+      - tests/manual/production-cloud-live-browser.mjs
 
 permissions:
   contents: read
@@ -36,6 +37,7 @@ jobs:
         run: |
           node --check tests/manual/production-live-browser.mjs
           node --check tests/manual/production-live-preflight.mjs
+          node --check tests/manual/production-cloud-live-browser.mjs
       - name: Check target and real public fixture without contacting production
         id: target
         run: node tests/manual/production-live-preflight.mjs
