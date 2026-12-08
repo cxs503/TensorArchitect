@@ -15,9 +15,10 @@ if ! emcc --version | head -1 | grep -Fq '4.0.20'; then
 fi
 ARCHIVE="$WORK/libredwg-$VERSION.tar.xz"
 if [ ! -f "$ARCHIVE" ]; then
-  curl --fail --location --retry 3 --max-time 300 "https://ftp.gnu.org/gnu/libredwg/libredwg-$VERSION.tar.xz" -o "$ARCHIVE"
+  curl --fail --location --retry 3 --max-time 300 "https://github.com/LibreDWG/libredwg/releases/download/$VERSION/libredwg-$VERSION.tar.xz" -o "$ARCHIVE"
 fi
-echo "$EXPECTED  $ARCHIVE" | sha256sum --check --status
+sha256sum "$ARCHIVE"
+echo "$EXPECTED  $ARCHIVE" | sha256sum --check
 if [ ! -d "$WORK/libredwg-$VERSION" ]; then
   tar -xJf "$ARCHIVE" -C "$WORK"
 fi
@@ -65,7 +66,7 @@ report={
  'format':'tensorarchitect-native-dwg-wasm-assets','schemaVersion':1,
  'engine':'LibreDWG','engineVersion':'0.15','emscriptenVersion':'4.0.20',
  'sourceArchiveSHA256':'fa24ad4798fcb68ac3432bc6658f037a58d094bde764fa2ca32d86a25266b48d',
- 'sourceURL':'https://ftp.gnu.org/gnu/libredwg/libredwg-0.15.tar.xz',
+ 'sourceURL':'https://github.com/LibreDWG/libredwg/releases/download/0.15/libredwg-0.15.tar.xz',
  'license':'GPL-3.0-or-later','correspondingSource':'corresponding-source.zip',
  'memoryMaximumBytes':268435456,'files':records,
  'engineeringApproved':False,'validation':'requires actual conversion and independent readback',
