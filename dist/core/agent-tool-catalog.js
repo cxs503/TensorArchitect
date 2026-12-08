@@ -10,6 +10,7 @@ import {normalizeSketchUpExchange,analyzeSketchUpExchange,exportSketchUpOBJ,expo
 import {analyzeCadContract,inspectCadBytes} from './cad-delivery.js';
 import {exportAgentSceneBlender} from './agent-blender.js';
 import {createPhotoStairProject,normalizePhotoStairProject,buildPhotoStairModel,photoStairReview,exportPhotoStairSVG,exportPhotoStairDXF,exportPhotoStairOBJ,exportPhotoStairDAE} from './photo-reconstruction.js';
+import {buildPhotoDrawingSet,exportPhotoDrawingDXF} from './photo-drawing-set.js';
 
 const sceneEvidence=['tests/agent-scene.test.mjs'];
 const sceneScope='有限坐标下的场景格式、几何拓扑、边界、显式数量/面积/路径检查；不证明美学、完整功能、法规或工程合格。';
@@ -69,6 +70,7 @@ for(const [id,name,format] of [
 ])catalog.push({id,name,version:'1.0.0',availability:'builtin',inputFormat:'tensorarchitect-photo-stair or {project,view?}',outputFormats:[format],source:'dist/core/photo-reconstruction.js',
   description:'双跑折返楼梯专项工具；输入具有来源状态的显式参数，生成同源可编辑实体与复测图。创建项目仅使用标记为假设的初值，不表示识别了图片。',
   verification:{scope:'几何、证据引用、单位与同源出图；不包含自动摄影测量、隐蔽构造、结构验算或施工审签。',evidenceFiles:['tests/photo-reconstruction.test.mjs','tests/photo-reconstruction-integration.test.mjs']}});
+for(const [id,name,format] of [['photo.stair.drawing-set','生成可重复出图的A3建筑施工图初稿','application/json'],['photo.stair.export.drawing-dxf','导出当前版施工图初稿DXF','application/dxf']])catalog.push({id,name,version:'1.0.0',availability:'builtin',inputFormat:'{project,settings?}',outputFormats:[format],source:'dist/core/photo-drawing-set.js',description:'按同一参数快照生成图号、版次、实际比例和尺寸状态完整的建筑图册；暂定尺寸可以直接出图，修改后可重新生成。',verification:{scope:'尺寸、几何、图册比例与版本信息的一致性；隐蔽构造及工程签发仍待专业深化。',evidenceFiles:['tests/photo-drawing-set.test.mjs','tests/photo-drawing-export.test.mjs']}});
 catalog.push({id:'photo.recognize',name:'多照片视觉观察与尺寸候选',version:'1.0.0',availability:'external-adapter',inputFormat:'images with source SHA256 and optional brief',outputFormats:['application/json'],source:'server/photo-reconstruction-service.js',
   description:'经 /api/photo-reconstruction/recognize 调用已配置的视觉模型，最多6张照片。返回来源绑定的待审阅观察和可读尺寸候选；不自动覆盖模型，不从典型尺寸补数。',
   verification:{scope:'受限图像输入、实际字节摘要、候选字段与引用校验；单元测试为明确夹具，云端推理须单独记录。',evidenceFiles:['tests/photo-reconstruction-service.test.mjs']}});
@@ -89,6 +91,8 @@ export async function executeAgentTool(id,input) {
   if(id==='photo.stair.export.dxf')return exportPhotoStairDXF(input?.project??input);
   if(id==='photo.stair.export.obj')return exportPhotoStairOBJ(input?.project??input);
   if(id==='photo.stair.export.dae')return exportPhotoStairDAE(input?.project??input);
+  if(id==='photo.stair.drawing-set')return buildPhotoDrawingSet(input?.project??input,input?.settings);
+  if(id==='photo.stair.export.drawing-dxf')return exportPhotoDrawingDXF(input?.project??input,input?.settings);
   if(id==='project.dossier.create')return createProjectDossier(input);
   if(id==='project.dossier.analyze')return analyzeProjectDossier(input?.dossier??input);
   if(id==='project.dossier.plan')return planProjectDisciplines(input?.dossier??input);

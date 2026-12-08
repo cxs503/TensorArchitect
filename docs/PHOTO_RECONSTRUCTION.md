@@ -14,6 +14,8 @@
 
 ## 同源参数与几何
 
+0.16增加了[可调尺寸、可重复出图的施工图初稿图册](PHOTO_DRAWING_DRAFTS.md)：暂定尺寸可直接生成A3图纸，改参后保存新版并重新导出。新图册包含实际比例、图号、尺寸链、标高、节点索引和版本快照；旧复测视图及普通项目JSON仍保留兼容性。
+
 `dist/core/photo-reconstruction.js` 在浏览器、Node及Agent工具中使用同一套实现。每个参数为 `{value,status,source,evidenceIds}`：
 
 - `assumed`：显式建模假设，不能当作现场值。

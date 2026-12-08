@@ -1,10 +1,18 @@
-# TensorArchitect 0.15.0
+# TensorArchitect 0.16.0
 
 **供 agent 发现、复用、组合和扩展工具，并沉淀可验证成果的 Tensor 工具平台。** Agent 从目标检索已有能力，遇到缺口时开发参数化模块，经隔离执行与独立检查后保存模块、版本及适用范围；新输入复用已有能力并重新检查实际成果。当前通路面向建筑、景观与空间场景，任务入口位于 `agent.html`，既有建筑布局、BIM、案例和专业计算保留为专项工具。平台同时提供机器可读的工具目录、CLI/API、场景查看以及同源 JSON/SVG/OBJ/Blender 脚本交付。协议、复用边界和可复现示例见 [Agent 工具平台](docs/AGENT_TOOL_PLATFORM.md)。
 
 [![Verify TensorArchitect](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml/badge.svg)](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml)
 
 源码与开发入口：[cxs503/TensorArchitect](https://github.com/cxs503/TensorArchitect)。Cloudflare 主入口：[项目接收与深化](https://tensorarchitect.cxs503.workers.dev/project-intake.html) · [草图深化与出图](https://tensorarchitect.cxs503.workers.dev/construction.html) · [BIM 工作台](https://tensorarchitect.cxs503.workers.dev/bim.html)。当前 Cloudflare 入口沿用公开访客会话，各访客的云端数据隔离；本机工作档案保存在浏览器。既有 [Sites 工作台](https://tensorarchitect.chuxuesen.chatgpt.site/)继续保留，需具有访问权限的 ChatGPT 账号。实际线上版本以页面和 `build-info.json` 为准；发布与真实模型执行证据单独记录，不由源码版本推断。
+
+## 0.16：可调尺寸、可重复出图的建筑施工图初稿
+
+[楼梯工作台](https://tensorarchitect.cxs503.workers.dev/photo-reconstruction.html)可以用当前暂定尺寸直接出图，并在复测后改参、保存新版、重新导出。新增六张A3横版图纸：图纸目录与参数说明、楼梯投影平面、立面、剖面、踏步节点示意、栏杆尺寸详图。图号、项目编号、日期、版次、尺寸来源及每页实际比例随同一参数快照生成。指定比例放不下时明确报错，不偷偷缩小后保留错误比例。
+
+网页保留最近20份出图快照，可查看参数变化、恢复旧版、下载当前版DXF和打印整套PDF。原项目JSON继续可用；图册档案另外包含设置与版本历史。新建案例或恢复普通项目时不会把其他案例的版本带入。全部尺寸保留暂定/照片估读/用户实测的来源，未知配筋与锚固做法保持待深化。
+
+离线复现：`scripts/export-photo-drawing-set.mjs` 从同一项目输出图册SVG、真实毫米DXF与三维交换模型；`scripts/render-photo-drawing-pdf.py`保持A3物理尺寸生成PDF。使用说明见[可重复出图](docs/PHOTO_DRAWING_DRAFTS.md)。这些出图功能不依赖视觉模型调用，照片自动重建的能力与运行结果单独验收。
 
 ## 0.15：既有楼梯照片、可编辑模型与同源二维图纸
 
