@@ -17,20 +17,21 @@ ROOT=Path(sys.argv[1])
 ORIGIN="https://tensorarchitect-release-relay.cxs503.workers.dev"
 SOURCE=os.environ["GITHUB_SHA"]
 AUDIENCE="tensorarchitect-cloudflare-release"
+USER_AGENT="TensorArchitect-Release-Stager/1.0 (+https://github.com/cxs503/TensorArchitect)"
 TOKEN=None
 TOKEN_AT=0
 def identity():
     global TOKEN,TOKEN_AT
     if TOKEN and time.time()-TOKEN_AT<120:return TOKEN
     url=os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]+"&audience="+urllib.parse.quote(AUDIENCE,safe="")
-    request=urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+    request=urllib.request.Request(url,headers={"Authorization":"Bearer "+os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"],"User-Agent":USER_AGENT})
     with urllib.request.urlopen(request,timeout=20) as response:TOKEN=json.load(response)["value"]
     TOKEN_AT=time.time()
     return TOKEN
 def relay(name,value=None,retries=24):
     data=None if value is None else value if isinstance(value,bytes) else json.dumps(value,separators=(",",":")).encode()
     request=urllib.request.Request(ORIGIN+"/ci/"+SOURCE+"/"+name,data=data,method="GET" if value is None else "POST",
-        headers={"Authorization":"Bearer "+identity(),"Content-Type":"application/octet-stream"})
+        headers={"Authorization":"Bearer "+identity(),"Content-Type":"application/octet-stream","User-Agent":USER_AGENT})
     for attempt in range(retries):
         request.headers["Authorization"]="Bearer "+identity()
         try:
@@ -79,7 +80,7 @@ with zipfile.ZipFile(ROOT/"cloudflare-assets.zip") as archive:
             parts.append(base64.b64encode(data));parts.append(b"\r\n")
         parts.append(("--"+boundary+"--\r\n").encode())
         request=urllib.request.Request("https://api.cloudflare.com/client/v4/accounts/"+account+"/workers/assets/upload?base64=true",data=b"".join(parts),method="POST",
-            headers={"Authorization":"Bearer "+token,"Content-Type":"multipart/form-data; boundary="+boundary})
+            headers={"Authorization":"Bearer "+token,"Content-Type":"multipart/form-data; boundary="+boundary,"User-Agent":USER_AGENT})
         try:
             with urllib.request.urlopen(request,timeout=90) as response:result=json.load(response)
         except urllib.error.HTTPError as error:raise RuntimeError("Asset upload HTTP "+str(error.code)) from None
