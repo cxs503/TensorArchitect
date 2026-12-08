@@ -21,14 +21,14 @@ export function readNativeDwgStoredZip(bytes){
   if(seen.has(key))throw new Error('生产 ZIP 文件名重复：'+name);seen.add(key);
   const content=bytes.subarray(start,end);if(crc(content)!==checksum)throw new Error('生产 ZIP CRC 不匹配：'+name);
   total+=plain;if(total>NATIVE_DWG_ZIP_MAX_BYTES)throw new Error('生产 ZIP 成员总量超限');
-  records.set(name,{name,bytes:content,offset:at,checksum,size});at=end;
+  records.set(name,{name,bytes:content,offset:at,checksum,size,flags});at=end;
  }
  const centralStart=at,centralNames=new Set();let centralCount=0;
  while(at+4<=bytes.length&&d.getUint32(at,true)===0x02014b50){
   if(at+46>bytes.length)throw new Error('生产 ZIP 中央目录损坏');
   const nl=d.getUint16(at+28,true),el=d.getUint16(at+30,true),cl=d.getUint16(at+32,true),end=at+46+nl+el+cl;if(end>bytes.length)throw new Error('生产 ZIP 目录边界损坏');
   const name=text.decode(bytes.subarray(at+46,at+46+nl)),record=records.get(name);
-  if(!record||centralNames.has(name)||d.getUint32(at+42,true)!==record.offset||d.getUint16(at+10,true)!==0||d.getUint32(at+16,true)!==record.checksum||d.getUint32(at+20,true)!==record.size||d.getUint32(at+24,true)!==record.size)throw new Error('生产 ZIP 中央目录与内容不一致');
+  if(!record||centralNames.has(name)||d.getUint32(at+42,true)!==record.offset||d.getUint16(at+8,true)!==record.flags||d.getUint16(at+34,true)!==0||d.getUint16(at+10,true)!==0||d.getUint32(at+16,true)!==record.checksum||d.getUint32(at+20,true)!==record.size||d.getUint32(at+24,true)!==record.size)throw new Error('生产 ZIP 中央目录与内容不一致');
   centralNames.add(name);centralCount++;at=end;
  }
  if(at+22!==bytes.length||d.getUint32(at,true)!==0x06054b50||d.getUint16(at+4,true)!==0||d.getUint16(at+6,true)!==0||d.getUint16(at+8,true)!==records.size||d.getUint16(at+10,true)!==records.size||d.getUint32(at+12,true)!==at-centralStart||d.getUint32(at+16,true)!==centralStart||d.getUint16(at+20,true)!==0||centralCount!==records.size)throw new Error('生产 ZIP 结束记录不一致');
@@ -52,10 +52,10 @@ export async function importNativeDwgProductionZip(bytes,{name='production-deliv
   const filename=safePath(sheet?.dxf);
   if(!filename.startsWith('drawings/')||!filename.toLowerCase().endsWith('.dxf')||selected.has(filename.toLowerCase()))throw new Error('图纸目录含无效或重复的生产 DXF');
   selected.add(filename.toLowerCase());const member=members.get(filename);if(!member)throw new Error('图纸目录引用的 DXF 缺失：'+filename);
-  const base=filename.split('/').at(-1);nativeDwgName(base);
+  const base=filename.split('/').at(-1),outputName=String(i+1).padStart(3,'0')+'-'+base;nativeDwgName(outputName);
   total+=member.bytes.length;if(total>NATIVE_DWG_LIMITS.batchBytes)throw new Error('图纸目录中的 DXF 总量超过 16 MiB');
   const inspection=inspectNativeDwgDXF(member.bytes);
-  files.push({name:String(i+1).padStart(3,'0')+'-'+base,originalPath:filename,bytes:member.bytes.slice(),inspection});
+  files.push({name:outputName,originalPath:filename,bytes:member.bytes.slice(),sourceSHA256:await nativeDwgSHA256(member.bytes),inspection});
  }
  const declared=[...members.keys()].filter(n=>n.startsWith('drawings/')&&n.toLowerCase().endsWith('.dxf'));
  if(declared.length!==selected.size||declared.some(n=>!selected.has(n.toLowerCase())))throw new Error('生产 DXF 与图纸目录没有完整对应');

@@ -3,16 +3,19 @@ on:
   push:
     branches: [feature/native-dwg-browser-v019]
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
   native-wasm:
-    if: "!contains(github.event.head_commit.message, '[dwg-diagnostics]')"
+    if: "!contains(github.event.head_commit.message, '[dwg-diagnostics]') && !contains(github.event.head_commit.message, '[dwg-checkpoint]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       NODE_OPTIONS: --max-old-space-size=1024
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
@@ -65,6 +68,23 @@ jobs:
         run: node scripts/validate-native-dwg-wasm.mjs
       - name: Independently read and compare actual WASM DWGs
         run: .native-dwg-build/python/bin/python scripts/validate-native-dwg-wasm-independent.py .native-dwg-build/native/programs
+      - name: Install fixed real browser test runtime
+        run: |
+          npm install --prefix .native-dwg-build/browser --no-save --package-lock=false playwright@1.56.1
+          node .native-dwg-build/browser/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Actual Chromium conversion, batch ZIP, cancellation and download
+        env:
+          NATIVE_PLAYWRIGHT_ENTRY: ${{ github.workspace }}/.native-dwg-build/browser/node_modules/playwright/index.mjs
+        run: node scripts/validate-native-dwg-browser.mjs
+      - name: Independently validate all 59 real browser DWGs and archive accounting
+        run: .native-dwg-build/python/bin/python scripts/validate-native-dwg-browser-archive.py .native-dwg-build/native/programs
+      - name: Package validated runtime with immutable byte pin
+        run: python3 scripts/package-native-dwg-runtime.py
+      - name: Publish independent validated runtime prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "native-dwg-wasm-$GITHUB_SHA" artifacts/native-dwg-wasm/TensorArchitect-native-dwg-runtime.zip artifacts/native-dwg-wasm/native-dwg-runtime.json --target "$GITHUB_SHA" --prerelease --title "Native DWG WASM $GITHUB_SHA" --notes-file artifacts/native-dwg-wasm/RELEASE.md
       - name: Upload execution evidence and distributable sources
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

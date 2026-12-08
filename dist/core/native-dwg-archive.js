@@ -5,7 +5,9 @@ const utf8=new TextEncoder(),MAX=128*1024*1024;
 const crcTable=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
 const crc=bytes=>{let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;};
 export async function createNativeDwgArchive(results,{failures=[],cancelled=false,sourceArchive=null,createdAt=new Date().toISOString()}={}){
- if(!Array.isArray(results)||!results.length||results.length>100)throw new Error('没有可下载的已验证 DWG');
+ if(!Array.isArray(results)||!Array.isArray(failures)||results.length+failures.length===0||results.length+failures.length>100)throw new Error('没有可下载的转换记录，或记录超过 100 张');
+ const inputNames=new Set();for(const item of [...results,...failures]){nativeDwgName(item.name);const key=item.name.toLowerCase();if(inputNames.has(key))throw new Error('转换记录文件名重复');inputNames.add(key);}
+ if(sourceArchive&&sourceArchive.selectedProductionDrawings!==inputNames.size)throw new Error('生产图纸缺少转换结果或失败记录');
  const date=new Date(createdAt);if(!Number.isFinite(date.getTime())||date.getUTCFullYear()<1980||date.getUTCFullYear()>2107)throw new Error('成果时间无效');
  const dosDate=((date.getUTCFullYear()-1980)<<9)|((date.getUTCMonth()+1)<<5)|date.getUTCDate(),dosTime=(date.getUTCHours()<<11)|(date.getUTCMinutes()<<5)|Math.floor(date.getUTCSeconds()/2);
  const files=[],seen=new Set(),manifest={format:'tensorarchitect-browser-native-dwg-delivery',schemaVersion:1,createdAt,sourceArchive,cancelled:Boolean(cancelled),converted:results.length,failed:failures,engineeringApproved:false,cadApplicationVisualReview:'not-run',files:[]};

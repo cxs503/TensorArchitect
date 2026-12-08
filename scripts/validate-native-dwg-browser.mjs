@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Actual Chromium use of the standalone native DWG page; synthetic files only. */
+/** Actual Chromium conversion, production-ZIP batch intake and cancellation. */
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
@@ -16,33 +16,58 @@ const server=http.createServer((req,res)=>{
  res.setHeader('content-type',types[path.extname(target)]??'application/octet-stream');res.end(fs.readFileSync(target));
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const origin='http://127.0.0.1:'+server.address().port,checks=[],errors=[],requests=[];
+const origin='http://127.0.0.1:'+server.address().port,checks=[],errors=[],requests=[],downloads=[];
 const browser=await chromium.launch({headless:true});
+let page,fatal=null;
+const check=(name,passed)=>{checks.push({name,passed:Boolean(passed)});if(!passed)throw new Error(name+' failed');};
+async function download(name){
+ const event=page.waitForEvent('download');await page.locator('#download').click();const item=await event,file=path.join(out,name);await item.saveAs(file);
+ const b=fs.readFileSync(file);check(name+'DownloadedActualBytes',b.length>100);downloads.push({name,bytes:b.length,sha256:createHash('sha256').update(b).digest('hex')});
+}
 try{
- const page=await browser.newPage({viewport:{width:1280,height:900},acceptDownloads:true});
+ page=await browser.newPage({viewport:{width:1280,height:900},acceptDownloads:true});
  page.on('pageerror',error=>errors.push(String(error)));
  page.on('request',request=>requests.push({url:request.url(),method:request.method()}));
  await page.goto(origin+'/native-dwg.html');
  await page.waitForFunction(()=>document.getElementById('engine-status').textContent==='浏览器引擎已就绪',undefined,{timeout:20000});
- checks.push({name:'actualEngineManifestAvailable',passed:true});
+ check('actualEngineManifestAvailable',true);
  await page.locator('#load-example').click();
  await page.locator('#convert').click();
- await page.waitForFunction(()=>document.querySelector('#results td:nth-child(2)')?.textContent==='已通过',undefined,{timeout:60000});
- checks.push({name:'actualFourEntityWasmConversionAndReadback',passed:true});
+ await page.waitForFunction(()=>document.getElementById('run-status').textContent.startsWith('处理完成'),undefined,{timeout:60000});
+ check('actualFourEntityWasmConversionAndReadback',await page.locator('#results td:nth-child(2)').textContent()==='已通过');
  const source=createNativeDwgExample();fs.writeFileSync(path.join(out,'browser-example.source.dxf'),source.bytes);
- const downloadEvent=page.waitForEvent('download');await page.locator('#download').click();const download=await downloadEvent;
- const zip=path.join(out,'browser-native-dwg.zip');await download.saveAs(zip);
- checks.push({name:'actualDownloadedZip',passed:fs.statSync(zip).size>1000});
+ await download('browser-native-dwg.zip');
+ await page.locator('#dwg-input').setInputFiles(path.join(out,'production-input.zip'));
+ await page.waitForFunction(()=>document.getElementById('input-summary').textContent.includes('选中 58 张生产 DXF'),undefined,{timeout:30000});
+ check('productionZipAll58IndexedDrawingsAccepted',!await page.locator('#convert').isDisabled());
+ await page.locator('#convert').click();
+ await page.waitForFunction(()=>document.getElementById('run-status').textContent.startsWith('处理完成'),undefined,{timeout:300000});
+ const states=await page.locator('#results td:nth-child(2)').allTextContents();
+ check('actualBrowser58SheetBatchConversionAndReadback',states.length===58&&states.every(s=>s==='已通过'));
+ await page.screenshot({path:path.join(out,'browser-batch-success.png'),fullPage:true});
+ await download('browser-native-dwg-batch.zip');
+ // Exercise real worker termination and complete accounting, even with zero successes.
+ await page.locator('#dwg-input').setInputFiles([]);
+ await page.locator('#dwg-input').setInputFiles(path.join(out,'production-input.zip'));
+ await page.waitForFunction(()=>document.getElementById('input-summary').textContent.includes('选中 58 张生产 DXF'),undefined,{timeout:30000});
+ await page.locator('#convert').click();await page.locator('#cancel').click();
+ await page.waitForFunction(()=>document.getElementById('run-status').textContent.startsWith('已停止'),undefined,{timeout:15000});
+ check('cancellationAccountsForEveryInput',await page.locator('#results tr').count()===58);
+ check('cancelledBatchHasDownloadableReport',!await page.locator('#download').isDisabled());
+ await download('browser-native-dwg-cancelled.zip');
  await page.locator('#dwg-input').setInputFiles({name:'wrong-unit.dxf',mimeType:'application/dxf',buffer:Buffer.from(new TextDecoder().decode(source.bytes).replace('$INSUNITS\n70\n4','$INSUNITS\n70\n6'))});
  await page.waitForFunction(()=>document.getElementById('input-summary').textContent.includes('毫米'));
- checks.push({name:'wrongUnitsRejectedAndOldDownloadInvalidated',passed:await page.locator('#convert').isDisabled()&&await page.locator('#download').isDisabled()});
+ check('wrongUnitsRejectedAndOldDownloadInvalidated',await page.locator('#convert').isDisabled()&&await page.locator('#download').isDisabled());
  await page.setViewportSize({width:390,height:844});
- checks.push({name:'mobileNoHorizontalOverflow',passed:await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)});
+ check('mobileNoHorizontalOverflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.screenshot({path:path.join(out,'browser-mobile.png')});
- checks.push({name:'noBrowserPageErrors',passed:errors.length===0});
- checks.push({name:'onlySameOriginStaticGET',passed:requests.every(r=>r.url.startsWith(origin+'/')&&r.method==='GET')});
- const report={format:'tensorarchitect-native-dwg-browser-validation',schemaVersion:1,executedAt:new Date().toISOString(),browser:await browser.version(),scope:'real local Chromium, public four-entity synthetic DXF, no production deploy',checks,errors,requestCount:requests.length,uploadedProjectRequests:requests.filter(r=>r.method!=='GET').length,zip:{bytes:fs.statSync(zip).size,sha256:createHash('sha256').update(fs.readFileSync(zip)).digest('hex')},engineeringApproved:false};
- fs.writeFileSync(path.join(out,'browser-validation.json'),JSON.stringify(report,null,2)+'\n');
- console.log(JSON.stringify(report));
- if(checks.some(c=>!c.passed))throw new Error('A browser verification check failed');
-}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+ check('noBrowserPageErrors',errors.length===0);
+ check('onlySameOriginStaticGET',requests.every(r=>r.url.startsWith(origin+'/')&&r.method==='GET'));
+}catch(error){
+ fatal=String(error.stack??error);if(page)await page.screenshot({path:path.join(out,'browser-failure.png'),fullPage:true}).catch(()=>{});
+}finally{
+ const report={format:'tensorarchitect-native-dwg-browser-validation',schemaVersion:1,executedAt:new Date().toISOString(),browser:await browser.version(),scope:'real local Chromium, public four-entity synthetic DXF and current 58-sheet platform ZIP, no production deploy',checks,errors,fatal,requestCount:requests.length,uploadedProjectRequests:requests.filter(r=>r.method!=='GET').length,downloads,engineeringApproved:false};
+ fs.writeFileSync(path.join(out,'browser-validation.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));
+ await browser.close();await new Promise(resolve=>server.close(resolve));
+}
+if(fatal||checks.some(c=>!c.passed))throw new Error(fatal??'A browser verification check failed');
