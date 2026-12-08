@@ -26,6 +26,7 @@ jobs:
       manifest_asset: ${{ steps.target.outputs.manifest_asset }}
       manifest_sha: ${{ steps.target.outputs.manifest_sha }}
       application_version: ${{ steps.target.outputs.application_version }}
+      mission_worker_sha: ${{ steps.target.outputs.mission_worker_sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -60,6 +61,7 @@ jobs:
       MANIFEST_ASSET: ${{ needs.prepare.outputs.manifest_asset }}
       MANIFEST_SHA: ${{ needs.prepare.outputs.manifest_sha }}
       EXPECTED_VERSION: ${{ needs.prepare.outputs.application_version }}
+      EXPECTED_MISSION_WORKER_SHA256: ${{ needs.prepare.outputs.mission_worker_sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -76,7 +78,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/release-manifest"
-          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$MANIFEST_ASSET" --dir "$RUNNER_TEMP/release-manifest"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$MANIFEST_ASSET" --pattern "mission-manifest.json" --dir "$RUNNER_TEMP/release-manifest"
           node --input-type=module - <<'NODE'
           import fs from 'node:fs';
           import assert from 'node:assert/strict';
@@ -86,6 +88,9 @@ jobs:
           const manifest=JSON.parse(bytes);
           assert.equal(manifest.release.applicationVersion,process.env.EXPECTED_VERSION);
           assert.equal(manifest.deploymentProfile,'public');
+          const mission=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/release-manifest/mission-manifest.json'));
+          assert.equal(mission.applicationVersion,manifest.release.applicationVersion);
+          assert.equal(mission.worker.sha256,process.env.EXPECTED_MISSION_WORKER_SHA256);
           console.log('Pinned public deployment manifest verified; live application is checked next.');
           NODE
       - name: Execute actual read-only production browser acceptance

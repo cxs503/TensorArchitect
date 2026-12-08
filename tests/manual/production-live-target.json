@@ -5,5 +5,6 @@
   "manifestAsset": "deployment-manifest.json",
   "applicationVersion": "0.18.0",
   "expectedManifestSHA256": null,
-  "reason": "Waiting for the source-specific release asset and actual deployment; live job remains skipped until enabled with a pinned manifest digest."
+  "reason": "Waiting for the source-specific release asset and actual deployment; live job remains skipped until enabled with a pinned manifest digest.",
+  "expectedMissionWorkerSHA256": null
 }

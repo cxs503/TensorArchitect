@@ -25,7 +25,8 @@ else if(process.env.CHROMIUM_MODULE){const m=await importModule(process.env.CHRO
 fs.mkdirSync(out,{recursive:false});
 const report={format:'tensorarchitect-production-cloud-live-browser-validation',schemaVersion:1,startedAt:new Date().toISOString(),origin,scope:'Actual deployed UI and D1 API with public synthetic inputs in newly issued anonymous visitor sessions. One workspace and three immutable revisions are deliberately retained; no deletion endpoint exists. No inference or private client project.',expectedRelease:manifest.release,deploymentManifestSHA256:sha(manifestBytes),reproductionScriptSHA256:sha(fs.readFileSync(new URL(import.meta.url))),checks:[],errors:[],requests:[],remoteSourceHashes:{},records:[]};
 const pass=(name,detail={})=>report.checks.push({name,status:'passed',...detail});
-const responses=[];
+const responses=[],sensitiveValues=new Set();
+const redact=text=>{for(const value of sensitiveValues)if(value)text=text.replaceAll(value,'[visitor credential omitted]');return text;};
 function canonical(v){if(Array.isArray(v))return '['+v.map(canonical).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}';return JSON.stringify(v);}
 function checkRecord(r){assert.match(r.id,/^production-[a-f0-9]{32}$/);assert.equal(r.synthetic,true);const text=canonical(r.workspace);assert.equal(r.bytes,Buffer.byteLength(text));assert.equal(r.sha256,sha(text));assert.equal('report' in r.workspace,false);assert.equal('readyForConstruction' in r.workspace,false);return{id:r.id,revision:r.revision,bytes:r.bytes,sha256:r.sha256,synthetic:r.synthetic};}
 async function setup(context){
@@ -47,7 +48,7 @@ try{
  const page=await a.newPage(),other=await b.newPage();page.setDefaultTimeout(60000);other.setDefaultTimeout(60000);
  for(const p of [page,other]){p.on('pageerror',e=>report.errors.push(e.message));p.on('crash',()=>report.errors.push('renderer crashed'));const r=await p.goto(origin+'/design-production.html');assert.equal(r.status(),200);await p.waitForFunction(()=>document.querySelectorAll('.production-tool').length===21);await idle(p);}
  report.initialBuild=await build(a);
- const cookiesA=await a.cookies(),cookiesB=await b.cookies(),ca=cookiesA.find(c=>c.name==='__Host-tensorarchitect-visitor'),cb=cookiesB.find(c=>c.name==='__Host-tensorarchitect-visitor');assert.ok(ca&&cb);assert.notEqual(ca.value,cb.value);for(const cookie of [ca,cb]){assert.equal(cookie.httpOnly,true);assert.equal(cookie.secure,true);assert.equal(cookie.sameSite,'Lax');assert.equal(cookie.path,'/');}
+ const cookiesA=await a.cookies(),cookiesB=await b.cookies(),ca=cookiesA.find(c=>c.name==='__Host-tensorarchitect-visitor'),cb=cookiesB.find(c=>c.name==='__Host-tensorarchitect-visitor');assert.ok(ca&&cb);sensitiveValues.add(ca.value);sensitiveValues.add(cb.value);assert.notEqual(ca.value,cb.value);for(const cookie of [ca,cb]){assert.equal(cookie.httpOnly,true);assert.equal(cookie.secure,true);assert.equal(cookie.sameSite,'Lax');assert.equal(cookie.path,'/');}
  assert.equal(await page.locator('#production-cloud-list option:not([value=""])').count(),0);assert.equal(await other.locator('#production-cloud-list option:not([value=""])').count(),0);
  pass('Two fresh anonymous visitors open the exact deployed release and see separate empty cloud lists',{build:report.initialBuild,cookieValuesRecorded:false});
  await page.locator('#production-example').click();await page.waitForFunction(()=>document.querySelectorAll('[data-task]').length===18);assert.ok(await page.locator('#production-synthetic').isVisible());
@@ -58,13 +59,16 @@ try{
  const second=await exchange(page,'PUT','/'+r1.id,'#production-cloud-save');assert.equal(second.status,200);assert.equal(second.submitted.expectedRevision,1);const r2=second.data.record;assert.equal(r2.revision,2);assert.equal(r2.workspace.tasks.find(t=>t.toolId==='electrical.distribution-tree').input.source.voltageV,415);report.records.push(checkRecord(r2));await idle(page);
  pass('Changed electrical input revokes prior report and appends real revision 2 through compare-and-swap',{record:report.records[1]});
  await other.locator('#production-cloud-refresh').click();await idle(other);assert.equal(await other.locator('#production-cloud-list option:not([value=""])').count(),0);
- for(const suffix of ['/'+r1.id,'/'+r1.id+'/revisions','/'+r1.id+'/revisions/1'])assert.equal((await api(b,suffix,{headers:{'oai-authenticated-user-id':'forged-private-owner'}})).status,404);
+ const ownerIdPart=ca.value.split('.')[1];assert.match(ownerIdPart,/^[a-f0-9]{64}$/);const forgedOwner='public-visitor:'+ownerIdPart;sensitiveValues.add(forgedOwner);
+ for(const suffix of ['/'+r1.id,'/'+r1.id+'/revisions','/'+r1.id+'/revisions/1']){assert.equal((await api(b,suffix)).status,404);assert.equal((await api(b,suffix,{headers:{'oai-authenticated-user-id':forgedOwner}})).status,404);}
  const otherWrite=await api(b,'/'+r1.id,{method:'PUT',body:{workspace:r1.workspace,expectedRevision:2,synthetic:true}});assert.equal(otherWrite.status,404);
  pass('Second visitor cannot list, read history, read contents or overwrite the first visitor workspace, including forged owner-header attempts');
  const losing=structuredClone(r2.workspace);losing.name='公共合成验收：该冲突输入不得覆盖';
  const stale=await api(a,'/'+r1.id,{method:'PUT',body:{workspace:losing,expectedRevision:1,synthetic:true}});assert.equal(stale.status,409);assert.equal(stale.data.error.code,'REVISION_CONFLICT');assert.equal(stale.data.current.revision,2);assert.equal('workspace' in stale.data.current,false);
  const head=await api(a,'/'+r1.id);assert.equal(head.status,200);assert.equal(head.data.record.sha256,r2.sha256);assert.equal(head.data.record.name,r2.name);
  pass('A stale writer receives 409 and cannot change current revision 2 or its input digest');
+ await page.locator('#production-run').click();await page.waitForFunction(()=>!document.getElementById('production-export').disabled);assert.equal(await page.locator('.production-result').count(),18);
+ pass('Revision 2 is recalculated before historical loading, so result invalidation is tested against existing live results');
  await page.locator('#production-cloud-revisions').selectOption('1');
  const old=await exchange(page,'GET','/'+r1.id+'/revisions/1','#production-cloud-load-revision');assert.equal(old.status,200);await idle(page);assert.equal(await voltage(page),'400');assert.ok(await page.locator('#production-synthetic').isVisible());assert.ok(await page.locator('#production-export').isDisabled());assert.equal(await page.locator('.production-result').count(),0);assert.match(await page.locator('#production-cloud-current').textContent(),/本机载入第 1 版/);
  const restored=await exchange(page,'PUT','/'+r1.id,'#production-cloud-save');assert.equal(restored.status,200);assert.equal(restored.submitted.expectedRevision,2);const r3=restored.data.record;assert.equal(r3.revision,3);assert.equal(r3.sha256,r1.sha256);report.records.push(checkRecord(r3));await idle(page);
@@ -82,5 +86,5 @@ try{
  await page.waitForLoadState('networkidle');await other.waitForLoadState('networkidle');await Promise.all(responses);report.finalBuild=await build(a);assert.deepEqual(report.finalBuild,report.initialBuild);assert.deepEqual(report.errors,[]);
  pass('No uncaught browser error or inference occurred and requested live static bodies matched the selected release manifest',{sourceFileCount:Object.keys(report.remoteSourceHashes).length});
  report.status='passed';report.retainedSyntheticRecords={workspaces:1,revisions:3,id:r1.id};
-}catch(error){report.status='failed';report.failure=error.stack;throw error;}
-finally{report.finishedAt=new Date().toISOString();fs.writeFileSync(path.join(out,'checks.json'),JSON.stringify(report,null,2)+'\n');if(browser)await browser.close();console.log(JSON.stringify({status:report.status,checks:report.checks.length,report:path.join(out,'checks.json'),retainedSyntheticRecords:report.retainedSyntheticRecords}));}
+}catch(error){report.status='failed';report.failure=error.stack;process.exitCode=1;}
+finally{report.finishedAt=new Date().toISOString();if(browser)for(const context of browser.contexts()){try{for(const cookie of await context.cookies())sensitiveValues.add(cookie.value);}catch{}}fs.writeFileSync(path.join(out,'checks.json'),redact(JSON.stringify(report,null,2))+'\n');if(report.status==='failed')console.error(redact(report.failure??'Browser acceptance failed'));if(browser)await browser.close();console.log(JSON.stringify({status:report.status,checks:report.checks.length,report:path.join(out,'checks.json'),retainedSyntheticRecords:report.retainedSyntheticRecords}));}

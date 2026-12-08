@@ -18,6 +18,8 @@ const origin=targetURL.origin,out=path.resolve(outputArgument);
 const manifestBytes=fs.readFileSync(path.resolve(manifestArgument)),deployment=JSON.parse(manifestBytes);
 if(deployment.format!=='tensorarchitect-cloudflare-deployment'||deployment.deploymentProfile!=='public'||!Array.isArray(deployment.assets))throw new Error('Expected a public Cloudflare deployment manifest');
 const expectedAssets=new Map(deployment.assets.map(a=>[a.route,a]));
+const expectedMissionWorkerSHA256=process.env.EXPECTED_MISSION_WORKER_SHA256;
+assert.match(expectedMissionWorkerSHA256??'',/^[a-f0-9]{64}$/,'Set the exact published mission-worker.js SHA-256 in EXPECTED_MISSION_WORKER_SHA256');
 const sha=data=>createHash('sha256').update(data).digest('hex');
 const importModule=specifier=>import(path.isAbsolute(specifier)?pathToFileURL(specifier).href:specifier);
 const {chromium}=await importModule(process.env.PLAYWRIGHT_MODULE??'playwright');
@@ -29,9 +31,10 @@ else if(process.env.CHROMIUM_MODULE){
  launchOptions.executablePath=await binary.executablePath();launchOptions.args=binary.args;
 }
 fs.mkdirSync(out,{recursive:false});
-const report={format:'tensorarchitect-production-live-browser-validation',schemaVersion:1,startedAt:new Date().toISOString(),origin,scope:'Real remote HTTPS Chromium; fresh anonymous sessions; public synthetic professional examples; actual downloaded ZIP and local browser persistence. No private project, cloud project writes or model inference. Application acceptance does not constitute engineering approval.',checks:[],errors:[],requests:[],remoteSourceHashes:{},sourceHashScope:'Response bodies of static files actually requested from the live origin are compared with the exact supplied Cloudflare deployment manifest. Does not attest unrequested files or substitute for native CAD visual review.',deploymentManifestSHA256:sha(manifestBytes),expectedRelease:deployment.release,reproductionScriptSHA256:sha(fs.readFileSync(new URL(import.meta.url)))};
+const report={format:'tensorarchitect-production-live-browser-validation',schemaVersion:1,startedAt:new Date().toISOString(),origin,scope:'Real remote HTTPS Chromium; fresh anonymous sessions; public synthetic professional examples; actual downloaded ZIP and local browser persistence. No private project, cloud project writes or model inference. Application acceptance does not constitute engineering approval.',checks:[],errors:[],requests:[],remoteSourceHashes:{},sourceHashScope:'Response bodies of static files actually requested from the live origin are compared with the exact supplied Cloudflare deployment manifest. Does not attest unrequested files or substitute for native CAD visual review.',deploymentManifestSHA256:sha(manifestBytes),expectedRelease:deployment.release,expectedMissionWorkerSHA256,reproductionScriptSHA256:sha(fs.readFileSync(new URL(import.meta.url)))};
 const pass=(name,details={})=>report.checks.push({name,status:'passed',...details});
-const responseTasks=[];
+const responseTasks=[],sensitiveValues=new Set();
+const redact=text=>{for(const value of sensitiveValues)if(value)text=text.replaceAll(value,'[visitor credential omitted]');return text;};
 function verifyRemoteAsset(route,data,status,headers={}){
  const expected=expectedAssets.get(route==='/'?'/index.html':route);if(!expected)return;
  assert.equal(status,200,'live asset status '+route);assert.equal(data.length,expected.bytes,'live asset length '+route);assert.equal(sha(data),expected.sha256,'live asset digest '+route);
@@ -67,6 +70,8 @@ function readZIP(bytes){
  for(let i=0;i<count;i++){
   assert.equal(bytes.readUInt32LE(at),0x02014b50);const flags=bytes.readUInt16LE(at+8),method=bytes.readUInt16LE(at+10),crc=bytes.readUInt32LE(at+16),compressed=bytes.readUInt32LE(at+20),size=bytes.readUInt32LE(at+24),nameLength=bytes.readUInt16LE(at+28),extraLength=bytes.readUInt16LE(at+30),commentLength=bytes.readUInt16LE(at+32),localAt=bytes.readUInt32LE(at+42),name=bytes.subarray(at+46,at+46+nameLength).toString('utf8');
   assert.equal(flags&1,0,'ZIP is not encrypted');assert.ok(!entries.has(name),'unique ZIP entry');assert.ok(!name.startsWith('/')&&!name.split('/').includes('..'),'portable relative ZIP entry');assert.equal(bytes.readUInt32LE(localAt),0x04034b50);
+  assert.equal(bytes.readUInt16LE(localAt+6),flags,'local ZIP flags '+name);assert.equal(bytes.readUInt16LE(localAt+8),method,'local ZIP method '+name);
+  if(!(flags&8)){assert.equal(bytes.readUInt32LE(localAt+14),crc,'local ZIP CRC '+name);assert.equal(bytes.readUInt32LE(localAt+18),compressed,'local ZIP compressed length '+name);assert.equal(bytes.readUInt32LE(localAt+22),size,'local ZIP length '+name);}
   const localNameLength=bytes.readUInt16LE(localAt+26),localExtraLength=bytes.readUInt16LE(localAt+28),start=localAt+30+localNameLength+localExtraLength;assert.equal(bytes.subarray(localAt+30,localAt+30+localNameLength).toString('utf8'),name);assert.ok(start+compressed<=centralStart);
   const raw=bytes.subarray(start,start+compressed),data=method===0?raw:method===8?inflateRawSync(raw):null;assert.ok(data,'supported ZIP method');assert.equal(data.length,size);assert.equal(crc32(data),crc,'CRC '+name);entries.set(name,data);at+=46+nameLength+extraLength+commentLength;
  }
@@ -74,6 +79,7 @@ function readZIP(bytes){
 }
 function verifyDelivery(bytes){
  const entries=readZIP(bytes),manifest=JSON.parse(entries.get('manifest.json').toString('utf8')),execution=JSON.parse(entries.get('production-report.json').toString('utf8')),index=JSON.parse(entries.get('drawing-index.json').toString('utf8'));
+ const listedNames=manifest.files.map(file=>file.name);assert.equal(new Set(listedNames).size,listedNames.length,'unique manifest members');assert.deepEqual([...listedNames].sort(),[...entries.keys()].filter(name=>name!=='manifest.json').sort(),'manifest covers every archive member exactly once');
  assert.equal(entries.size,manifest.files.length+1);assert.equal(manifest.engineeringApproved,false);assert.equal(manifest.readyForConstruction,false);assert.equal(execution.summary.executedCount,18);assert.equal(execution.summary.taskCount,18);assert.equal(execution.summary.readyForConstruction,false);
  for(const file of manifest.files){assert.ok(entries.has(file.name),file.name);const actual=entries.get(file.name);assert.equal(actual.length,file.bytes);assert.equal(sha(actual),file.sha256,'manifest hash '+file.name);}
  for(const sheet of index){assert.ok(entries.has(sheet.dxf));assert.ok(entries.has(sheet.svg));assert.ok(sheet.primitiveCount>0);}
@@ -88,11 +94,11 @@ try{
  assert.deepEqual(await context.cookies(),[]);await protectContext(context);
  const first=await context.request.get(origin+'/');assert.equal(first.status(),200);assert.equal(new URL(first.url()).origin,origin);verifyRemoteAsset('/',await first.body(),first.status(),first.headers());
  report.initialBuild=await readBuild(context);
- const visitor=(await context.cookies()).find(c=>c.name==='__Host-tensorarchitect-visitor');assert.ok(visitor);assert.equal(visitor.httpOnly,true);assert.equal(visitor.secure,true);assert.equal(visitor.sameSite,'Lax');assert.equal(visitor.path,'/');
+ const visitor=(await context.cookies()).find(c=>c.name==='__Host-tensorarchitect-visitor');assert.ok(visitor);sensitiveValues.add(visitor.value);assert.equal(visitor.httpOnly,true);assert.equal(visitor.secure,true);assert.equal(visitor.sameSite,'Lax');assert.equal(visitor.path,'/');
  pass('Fresh anonymous visitor receives the live application directly, a secure scoped cookie, and the exact expected release without email verification',{build:report.initialBuild,cookie:{name:visitor.name,httpOnly:visitor.httpOnly,secure:visitor.secure,sameSite:visitor.sameSite,path:visitor.path}});
- const other=await browser.newContext();assert.deepEqual(await other.cookies(),[]);await protectContext(other);const otherHome=await other.request.get(origin+'/');assert.equal(otherHome.status(),200);const otherVisitor=(await other.cookies()).find(c=>c.name===visitor.name);assert.ok(otherVisitor);assert.notEqual(otherVisitor.value,visitor.value);await other.close();
+ const other=await browser.newContext();assert.deepEqual(await other.cookies(),[]);await protectContext(other);const otherHome=await other.request.get(origin+'/');assert.equal(otherHome.status(),200);const otherVisitor=(await other.cookies()).find(c=>c.name===visitor.name);assert.ok(otherVisitor);sensitiveValues.add(otherVisitor.value);assert.notEqual(otherVisitor.value,visitor.value);await other.close();
  pass('Two fresh anonymous contexts receive different server-signed visitor cookies without credentials',{identityValuesRecorded:false,cloudDataIsolationTested:false});
- const statusResponse=await context.request.get(origin+'/api/agent/status');assert.equal(statusResponse.status(),200);const agentStatus=await statusResponse.json();assert.equal(agentStatus.release.version,deployment.release.applicationVersion);
+ const statusResponse=await context.request.get(origin+'/api/agent/status');assert.equal(statusResponse.status(),200);const agentStatus=await statusResponse.json();assert.equal(agentStatus.release.version,deployment.release.applicationVersion);assert.equal(agentStatus.release.sourceRevision,deployment.release.sourceRevision,'live mission source revision');assert.equal(agentStatus.release.kernelSHA256,expectedMissionWorkerSHA256,'live mission compiled Worker digest');
  const catalogueResponse=await context.request.get(origin+'/api/agent/tools');assert.equal(catalogueResponse.status(),200);const catalogue=await catalogueResponse.json(),toolIds=new Set(catalogue.tools.map(t=>t.id));
  for(const id of ['production.workspace.create','production.workspace.run','production.tools.list','production.delivery.prepare','structure.model.from-bim','structure.external.prepare','structure.external.import','structure.rc.rectangular-flexure','hvac.room-load-series','electrical.distribution-tree','intelligent.network-capacity','plumbing.pressure-tree','fire.cause-effect','site.grading','architecture.schedules','architecture.egress','interiors.finishes'])assert.ok(toolIds.has(id),'deployed backend tool '+id);
  report.agentBackend={release:agentStatus.release,toolCount:catalogue.tools.length,hasProductionTools:true,modelInvoked:false};
@@ -156,9 +162,12 @@ try{
  assert.deepEqual(report.errors,[]);assert.ok(report.requests.every(r=>['GET','HEAD'].includes(r.method)));pass('No uncaught page errors, inference requests, unexpected origins or remote writes');
  pass('Live release stayed unchanged and every requested static response matched the frozen deployment manifest',{sourceFileCount:Object.keys(report.remoteSourceHashes).length});
  report.status='passed';
-}catch(err){report.status='failed';report.failure=err.stack;throw err;}
+}catch(err){report.status='failed';report.failure=err.stack;process.exitCode=1;}
 finally{
- report.finishedAt=new Date().toISOString();fs.writeFileSync(path.join(out,'checks.json'),JSON.stringify(report,null,2)+'\n');
+ report.finishedAt=new Date().toISOString();
+ if(browser)for(const context of browser.contexts()){try{for(const cookie of await context.cookies())sensitiveValues.add(cookie.value);}catch{}}
+ fs.writeFileSync(path.join(out,'checks.json'),redact(JSON.stringify(report,null,2))+'\n');
+ if(report.status==='failed')console.error(redact(report.failure??'Browser acceptance failed'));
  if(browser)await browser.close();
  console.log(JSON.stringify({status:report.status,checks:report.checks.length,delivery:report.delivery,report:path.join(out,'checks.json')}));
 }
