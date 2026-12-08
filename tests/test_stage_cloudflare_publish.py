@@ -178,6 +178,9 @@ class StagingPolicyTests(unittest.TestCase):
         for response in [(401, {"error": "identity_rejected"}),
                          (400, {"error": "manifest_digest_mismatch"}),
                          (400, {"error": "invalid_staged_artifact"}),
+                         (403, {"error": "release_not_authorized"}),
+                         (409, {"error": "release_not_authorized"}),
+                         (500, {"error": "release_not_authorized"}),
                          (409, {"error": "immutable_stage_conflict"})]:
             with self.subTest(status=response[0], error=response[1]["error"]):
                 self.calls, self.error, self.exit_code = [], None, None
@@ -189,7 +192,8 @@ class StagingPolicyTests(unittest.TestCase):
     def test_other_503_shapes_and_values_cannot_hide_failures(self):
         for value in [{"error": "temporarily_unavailable"}, {"error": "release_not_authorized "},
                       {"error": ["release_not_authorized"]}, {"status": "release_not_authorized"},
-                      ["release_not_authorized"], "release_not_authorized", None, b"not-json", b"\xff"]:
+                      ["release_not_authorized"], "release_not_authorized", None, b"not-json", b"\xff",
+                      b'{"error":"release_not_authorized"}' + b" " * 4096 + b"trailing-invalid-data"]:
             with self.subTest(value=repr(value)):
                 self.calls, self.error, self.exit_code = [], None, None
                 self.execute({"manifest": [(503, value)]})
