@@ -29,7 +29,7 @@ export function createReleaseRelay({fetchImpl=(...args)=>fetch(...args),now=()=>
     if(!token.startsWith('Bearer ')||token.length>20000)throw new Error('auth');
     const parts=token.slice(7).split('.');if(parts.length!==3)throw new Error('auth');
     const header=json(decode(parts[0])),claims=json(decode(parts[1])),seconds=Math.floor(now()/1000);
-    if(header.alg!=='RS256'||header.typ!=='JWT'||typeof header.kid!=='string'||header.kid.length>200)throw new Error('auth');
+    if(header.alg!=='RS256'||header.typ!=='JWT'||typeof header.kid!=='string'||header.kid.length>200)throw new Error('header');
     if(claims.iss!==ISSUER||claims.aud!==AUDIENCE||claims.repository!==REPOSITORY||
       String(claims.repository_id)!==REPOSITORY_ID||String(claims.repository_owner_id)!==REPOSITORY_OWNER_ID||claims.repository_visibility!=='public'||
       claims.event_name!=='push'||claims.ref!==env.EXPECTED_REF||claims.sha!==env.EXPECTED_SOURCE_SHA||
@@ -38,15 +38,26 @@ export function createReleaseRelay({fetchImpl=(...args)=>fetch(...args),now=()=>
       claims.workflow_sha!==env.EXPECTED_SOURCE_SHA||
       claims.sub!==SUBJECT_REPOSITORY+':ref:'+env.EXPECTED_REF||
       !Number.isSafeInteger(claims.exp)||!Number.isSafeInteger(claims.iat)||!Number.isSafeInteger(claims.nbf)||
-      claims.exp<=seconds||claims.exp>seconds+900||claims.iat>seconds+30||claims.iat<seconds-900||claims.nbf>seconds+30)throw new Error('auth');
-    const response=await fetchImpl(ISSUER+'/.well-known/jwks',{signal:AbortSignal.timeout(8000),redirect:'error'});
-    if(!response.ok)throw new Error('auth');
+      claims.exp<=seconds||claims.exp>seconds+900||claims.iat>seconds+30||claims.iat<seconds-900||claims.nbf>seconds+30){
+      const checks={issuer:claims.iss===ISSUER,audience:claims.aud===AUDIENCE,repository:claims.repository===REPOSITORY,
+        repository_id:String(claims.repository_id)===REPOSITORY_ID,owner_id:String(claims.repository_owner_id)===REPOSITORY_OWNER_ID,
+        visibility:claims.repository_visibility==='public',event:claims.event_name==='push',ref:claims.ref===env.EXPECTED_REF,
+        source:claims.sha===env.EXPECTED_SOURCE_SHA,run:String(claims.run_id)===env.EXPECTED_RUN_ID,
+        workflow:claims.workflow_ref===REPOSITORY+'/.github/workflows/verify.yml@'+env.EXPECTED_REF,
+        workflow_source:claims.workflow_sha===env.EXPECTED_SOURCE_SHA,subject:claims.sub===SUBJECT_REPOSITORY+':ref:'+env.EXPECTED_REF,
+        expiration:Number.isSafeInteger(claims.exp)&&claims.exp>seconds&&claims.exp<=seconds+900,
+        issued:Number.isSafeInteger(claims.iat)&&claims.iat<=seconds+30&&claims.iat>=seconds-900,
+        not_before:Number.isSafeInteger(claims.nbf)&&claims.nbf<=seconds+30};
+      throw new Error('claims:'+Object.keys(checks).filter(k=>!checks[k]).join(','));
+    }
+    let response;try{response=await fetchImpl(ISSUER+'/.well-known/jwks',{signal:AbortSignal.timeout(8000),redirect:'error'});}catch{throw new Error('jwks_network');}
+    if(!response.ok)throw new Error('jwks_http');
     const jwks=json(await bounded(response.body,65536));
-    if(!Array.isArray(jwks.keys)||jwks.keys.length>20)throw new Error('auth');
+    if(!Array.isArray(jwks.keys)||jwks.keys.length>20)throw new Error('jwks_shape');
     const candidates=jwks.keys.filter(key=>key.kid===header.kid&&key.kty==='RSA'&&(!key.use||key.use==='sig')&&(!key.alg||key.alg==='RS256'));
-    if(candidates.length!==1)throw new Error('auth');
+    if(candidates.length!==1)throw new Error('jwks_key');
     const key=await crypto.subtle.importKey('jwk',candidates[0],{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
-    if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(parts[2]),encoder.encode(parts[0]+'.'+parts[1])))throw new Error('auth');
+    if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(parts[2]),encoder.encode(parts[0]+'.'+parts[1])))throw new Error('signature');
   }
   return {async fetch(request,env) {
     const path=new URL(request.url).pathname,match=/^\/ci\/([a-f0-9]{40})\/(manifest|session|completion|cloudflare-worker\.js|mission-worker\.js)$/.exec(path);
@@ -55,7 +66,7 @@ export function createReleaseRelay({fetchImpl=(...args)=>fetch(...args),now=()=>
        !/^[a-f0-9]{40}$/.test(env.EXPECTED_SOURCE_SHA||'')||!/^[a-f0-9]{64}$/.test(env.EXPECTED_MANIFEST_SHA256||'')||!/^\d+$/.test(env.EXPECTED_RUN_ID||'')||
        !['refs/heads/main','refs/heads/release/cloudflare-publish'].includes(env.EXPECTED_REF)||
        match[1]!==env.EXPECTED_SOURCE_SHA)return answer(503,{error:'release_not_authorized'});
-    try{await verify(request,env);}catch{return answer(401,{error:'identity_rejected'});}
+    try{await verify(request,env);}catch(error){const reason=/^(?:auth|header|jwks_network|jwks_http|jwks_shape|jwks_key|signature|claims:[a-z_,]+)$/.test(error?.message||'')?error.message:'validation';console.warn(JSON.stringify({event:'release_identity_rejected',reason}));return answer(401,{error:'identity_rejected'});}
     const name=match[2],prefix=env.EXPECTED_SOURCE_SHA+':'+env.EXPECTED_RUN_ID+':';
     if(name==='session'){
       if(request.method!=='GET')return answer(405,{error:'method'});
@@ -109,3 +120,4 @@ export function createReleaseRelay({fetchImpl=(...args)=>fetch(...args),now=()=>
   }};
 }
 export default createReleaseRelay();
+
