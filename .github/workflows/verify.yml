@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: tensorarchitect-verify-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   independent-engineering:
     runs-on: ubuntu-24.04
@@ -307,6 +310,26 @@ jobs:
           
           The asset ZIP index records compressed byte ranges and independent SHA-256 values so deployment can transfer only explicitly requested, verified files. Publishing this bundle does not itself deploy a Worker or prove engineering approval.
           EOF
-          gh release create "$TAG" publish/* --target "$GITHUB_SHA" --prerelease --title "TensorArchitect deployable build $VERSION (${GITHUB_SHA:0:7})" --notes-file /tmp/deployment-release-notes.md
+          if gh release view "$TAG" --json tagName > /tmp/existing-release.json 2>/dev/null; then
+            gh api "repos/$GH_REPO/releases/tags/$TAG" > /tmp/existing-release-assets.json
+            python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          release=json.loads(Path("/tmp/existing-release-assets.json").read_text())
+          if release["target_commitish"]!=os.environ["GITHUB_SHA"]:
+              raise SystemExit("Existing release targets different source")
+          assets={a["name"]:a for a in release["assets"]}
+          for file in Path("publish").iterdir():
+              if not file.is_file(): continue
+              data=file.read_bytes()
+              expected="sha256:"+hashlib.sha256(data).hexdigest()
+              actual=assets.get(file.name,{})
+              if actual.get("digest")!=expected or actual.get("size")!=len(data):
+                  raise SystemExit("Existing release differs: "+file.name)
+          print("Reusing exact previously published release files")
+          PY
+          else
+            gh release create "$TAG" publish/* --target "$GITHUB_SHA" --prerelease --title "TensorArchitect deployable build $VERSION (${GITHUB_SHA:0:7})" --notes-file /tmp/deployment-release-notes.md
+          fi
       - name: Stage verified release for explicit Cloudflare publication
         run: python scripts/stage-cloudflare-publish.py publish
