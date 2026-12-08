@@ -1,0 +1,6 @@
+{
+  "format": "tensorarchitect-native-dwg-runtime-pin",
+  "schemaVersion": 1,
+  "status": "awaiting-actual-validation",
+  "note": "Filled only after independent native and real Chromium execution both pass. This is not an installable runtime pin."
+}

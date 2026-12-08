@@ -15,6 +15,7 @@ const module=await createModule({wasmBinary:wasm,print:()=>{},printErr:message=>
 if(module._ta_engine_version()!==15)throw new Error('Wrong native DWG engine version');
 const workspace=JSON.parse(fs.readFileSync(path.join(root,'examples/design-production-workspace.json'),'utf8'));
 const delivery=await createProductionDelivery(workspace,{createdAt:'2026-12-08T00:00:00Z'});
+fs.writeFileSync(path.join(out,'production-input.zip'),delivery.bytes);
 const drawings=delivery.files.filter(f=>f.name.startsWith('drawings/')&&f.name.endsWith('.dxf'));
 if(drawings.length!==58)throw new Error('Expected 58 actual production drawing sheets');
 const records=[];

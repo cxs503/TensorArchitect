@@ -1,0 +1,43 @@
+# 浏览器原生 DWG 转换
+
+独立页面为 /native-dwg.html。它接收平台导出的独立、毫米制 ASCII / UTF-8 DXF，调用同源部署的 LibreDWG 0.15 WebAssembly，在独立 Web Worker 中生成真实 R2018 DWG，再回读为 DXF。只有受支持内容通过语义比较，成果才进入下载包。
+
+## 生产 ZIP 批量导入
+
+可直接选择平台原始 production-delivery.zip（最多 64 MiB）。导入器核对 ZIP 本地与中央目录、成员 CRC、大小、路径、大小写重复及文件/目录冲突，随后验证 manifest.json 列出的全部来源文件 SHA-256，再按 drawing-index.json 选择顶部生产图纸。目录引用缺失、摘要不匹配、未入目录的生产 DXF 都会整体拒绝，不能静默跳过。平台生成的是 stored ZIP，重新压缩/加密的 ZIP 不在本版支持范围内。
+
+每张图纸按顺序转换；结果列表明确失败或取消。下载包只包含回读通过的图纸，并在总 manifest 中记录全部失败项、是否取消及来源 ZIP 摘要。BIM 参考 DXF 未列入顶部生产目录时不自动转入，界面显示其数量。
+
+## 范围
+
+支持模型空间 LINE、CIRCLE、TEXT、LWPOLYLINE。首版输入限每张 2 MiB，每批 100 张、总计 16 MiB、每张 20,000 图元。含 BLOCKS、OBJECTS 等非空扩展段、未知图元属性、非毫米单位、非有限坐标的输入会被拒绝。复杂来源图纸应继续使用明确配置的原生 CAD 执行器处理。
+
+比较包括支持图元的坐标与关键显示属性、文字、引用图层和文字样式、声明单位。数值比较分辨率为 1e-7 mm。它不承担工程合规检查，也不替代接收 CAD 应用的字体与打印验收。DWG 写入和回读使用同一个 LibreDWG 引擎；CI 另用独立原生可执行文件及 ezdxf 读回，记录其实际范围。
+
+每个文件使用独立 Worker，内存上限 256 MiB，60 秒超时终止，可主动取消。用户图纸字节只在浏览器内处理；网络读取限于同源脚本、WASM 与许可证等静态资源。页面通过输入检查不意味着转换已执行；转换成功必须有实际 AC1032 字节和回读校验结果。
+
+## 构建
+
+运行 scripts/build-native-dwg-wasm.sh 前，激活 Emscripten 4.0.20。CI 固定 emsdk 源码 commit e4fe26ef59168ff44f4c23c466e497bf60b3411e。
+
+LibreDWG 来源为官方 GitHub release 0.15 的 libredwg-0.15.tar.xz，SHA-256：
+fa24ad4798fcb68ac3432bc6658f037a58d094bde764fa2ca32d86a25266b48d。
+
+GNU FTP 同版本 archive 与 GitHub release archive 的摘要不一定相同，本构建只接受上述已核实的官方 release asset，不用不匹配的下载替换。
+
+构建生成 dist/vendor/native-dwg/native-dwg-engine.js、native-dwg-engine.wasm、GPL-3.0.txt、PROVENANCE.json 及 corresponding-source.zip。必须完整发布这些资源。没有引擎时页面显示不可用，不使用示例文件代替实际转换。
+
+## 独立开源组件
+
+新增 native-dwg 浏览器组件、桥接 C 文件和对应构建脚本按 GPL-3.0-or-later 提供；仓库其它文件保留各自许可证。原始 LibreDWG 源码、适配源码及构建方法随对应源码包发布。对应源码包中的库源码应与实际编译资产的 PROVENANCE.json 摘要一致。
+
+## 实际执行记录
+
+scripts/validate-native-dwg-wasm.mjs 使用当前公共合成生产工作区实际生成 58 张图纸，执行 WASM 转换。
+scripts/validate-native-dwg-wasm-independent.py 使用单独编译的原生 LibreDWG 和 ezdxf 逐张读回。
+实际通过状态以对应 GitHub Actions 运行及其 artifacts/native-dwg-wasm 报告为准；源码和构建脚本本身不证明执行成功。
+
+官方参考：
+- https://github.com/LibreDWG/libredwg/releases/tag/0.15
+- https://emscripten.org/docs/porting/connecting_cpp_and_javascript/Interacting-with-code.html
+- https://emscripten.org/docs/tools_reference/settings_reference.html
