@@ -39,7 +39,7 @@ export function cloudflareDeploymentProfile(profile = 'private') {
       {name: missionToken, type: 'secret_text', minimumBytes: 32, maximumBytes: 512},
       ...(isPublic ? [{name: 'PUBLIC_SESSION_SECRET', type: 'secret_text', minimumBytes: 32, maximumBytes: 512}] : []),
     ],
-    requiredMigrations: ['drizzle/0000_building_projects.sql', 'drizzle/0001_bim_cde.sql', 'drizzle/0002_bim_d1_blobs.sql',
+    requiredMigrations: ['drizzle/0000_building_projects.sql', 'drizzle/0001_bim_cde.sql', 'drizzle/0002_bim_d1_blobs.sql', 'server/production-workspace-migrations.sql',
       ...(isPublic ? ['server/public-visitor-migrations.sql'] : [])],
     missionBindings: {
       service: {name: 'MISSION_GATEWAY', type: 'service'},

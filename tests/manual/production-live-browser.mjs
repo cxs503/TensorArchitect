@@ -28,8 +28,9 @@ if(process.env.CHROMIUM_EXECUTABLE_PATH)launchOptions.executablePath=path.resolv
 else if(process.env.CHROMIUM_MODULE){
  const module=await importModule(process.env.CHROMIUM_MODULE),binary=module.default??module;
  if(typeof binary.executablePath!=='function'||!Array.isArray(binary.args))throw new Error('CHROMIUM_MODULE must expose executablePath() and args.');
- launchOptions.executablePath=await binary.executablePath();launchOptions.args=binary.args;
+ launchOptions.executablePath=await binary.executablePath();launchOptions.args=binary.args.filter(arg=>!['--single-process','--allow-running-insecure-content','--disable-site-isolation-trials','--disable-web-security'].includes(arg)&&!arg.startsWith('--disable-features=')&&!arg.startsWith('--enable-features='));
 }
+if(process.env.LIVE_QA_PROXY_URL){const proxy=new URL(process.env.LIVE_QA_PROXY_URL);if(!['http:','https:'].includes(proxy.protocol)||proxy.username||proxy.password||proxy.pathname!=='/'||proxy.search||proxy.hash)throw new Error('LIVE_QA_PROXY_URL must be a credential-free HTTP(S) proxy origin');launchOptions.proxy={server:proxy.origin};}
 fs.mkdirSync(out,{recursive:false});
 const report={format:'tensorarchitect-production-live-browser-validation',schemaVersion:1,startedAt:new Date().toISOString(),origin,scope:'Real remote HTTPS Chromium; fresh anonymous sessions; public synthetic professional examples; actual downloaded ZIP and local browser persistence. No private project, cloud project writes or model inference. Application acceptance does not constitute engineering approval.',checks:[],errors:[],requests:[],remoteSourceHashes:{},sourceHashScope:'Response bodies of static files actually requested from the live origin are compared with the exact supplied Cloudflare deployment manifest. Does not attest unrequested files or substitute for native CAD visual review.',deploymentManifestSHA256:sha(manifestBytes),expectedRelease:deployment.release,expectedMissionWorkerSHA256,reproductionScriptSHA256:sha(fs.readFileSync(new URL(import.meta.url)))};
 const pass=(name,details={})=>report.checks.push({name,status:'passed',...details});

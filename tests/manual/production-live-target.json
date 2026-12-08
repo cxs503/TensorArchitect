@@ -1,10 +1,10 @@
 {
-  "enabled": true,
+  "enabled": false,
   "origin": "https://tensorarchitect.cxs503.workers.dev",
-  "releaseTag": "tensorarchitect-cloudflare-v0.18.0-c5b7484",
+  "releaseTag": "tensorarchitect-cloudflare-v0.19.0-pending",
   "manifestAsset": "deployment-manifest.json",
-  "applicationVersion": "0.18.0",
-  "expectedManifestSHA256": "14562f5623cebc031322e1fd0e441a20ffb1a7130e5ce7ee166171d2d7f787b9",
-  "reason": "Root confirmed actual frontend and mission deployment of source c5b748401b0fb8fce68597b4b367ed06dc8dba02 and release 91bd7037-0d98-41e0-a18a-9ee39aa6cab5. Execute read-only public synthetic Chromium acceptance; cloud writes remain unapproved for this deployment.",
-  "expectedMissionWorkerSHA256": "f82c4c5e8d4fa5c389187d73ab6ce072a25c461c2ce098c6f6b563197ad65269"
+  "applicationVersion": "0.19.0",
+  "expectedManifestSHA256": "d6ab7ec62dff1c88cbe0f9d2f58ef2dfd19926cb4f336e94b8c3d13fb770cc68",
+  "reason": "Actual remote v0.19 acceptance completed in the restored executor; GitHub Actions remained queued. Await the matching public release asset before enabling CI. Production cloud-write acceptance was blocked by automatic approval and remains incomplete.",
+  "expectedMissionWorkerSHA256": "60c41991c518c22c02af9375bc3cb83fd4ed9183bef18946d37c546e79464c4e"
 }
