@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createDesignProduction, normalizeDesignProduction} from '../dist/core/design-production.js';
+import {createProductionWorkspaceService} from '../server/production-workspace-service.js';
 import {openCdeD1} from './helpers/cde-storage.mjs';
 import {enforcePublicVisitorBudget, PUBLIC_VISITOR_BUDGET_DEFAULTS, PUBLIC_AGENT_STORAGE_LIMITS} from '../server/public-visitor-budget.js';
 
@@ -295,4 +297,47 @@ test('failed SQL rolls every counter back; missing schema/configuration/IP fail 
   assert.equal((await enforcePublicVisitorBudget(request(), unmigrated.env, {now})).status, 503);
   assert.equal(await enforcePublicVisitorBudget(request(), {...env, PUBLIC_SESSION_SECRET: '访'.repeat(12)}, {now}), null, 'secret contract uses UTF-8 byte length');
   assert.equal(PUBLIC_VISITOR_BUDGET_DEFAULTS.dailyGlobal, 30);
+});
+
+test('production cloud snapshots reserve both head and history, preserve body and do not consume compute', async t => {
+  const {db, env} = fixture(t), body = JSON.stringify({workspace: {padding: 'x'.repeat(70000)}, requestId: 'budget-probe'});
+  const original = request('/api/production-workspaces', {body});
+  assert.equal(await enforcePublicVisitorBudget(original, env, {now}), null);
+  assert.equal(await original.text(), body);
+  const expected = Buffer.byteLength(body) * 2;
+  assert.equal(amount(db, 'storage:global', 'all'), expected);
+  assert.equal(amount(db, 'compute:global'), 0);
+  assert.equal(await enforcePublicVisitorBudget(request('/api/production-workspaces/production-' + 'a'.repeat(32), {method: 'PUT', body}), env, {now}), null);
+  assert.equal(amount(db, 'storage:global', 'all'), expected * 2);
+  const before = usage(db);
+  for (const suffix of ['', '/status', '/production-' + 'a'.repeat(32), '/production-' + 'a'.repeat(32) + '/revisions/1'])
+    assert.equal(await enforcePublicVisitorBudget(request('/api/production-workspaces' + suffix, {method: 'GET'}), {}), null);
+  assert.deepEqual(usage(db), before);
+});
+test('production cloud writes remain subject to existing bounded body and cumulative public quotas', async t => {
+  const {db, env} = fixture(t, {PUBLIC_STORAGE_TOTAL_BYTES: 130000});
+  const body = JSON.stringify({workspace: {padding: 'x'.repeat(70000)}});
+  const denied = await enforcePublicVisitorBudget(request('/api/production-workspaces', {body}), env, {now});
+  assert.equal(denied.status, 429); assert.deepEqual(usage(db), []);
+  const oversized = await enforcePublicVisitorBudget(request('/api/production-workspaces', {body: 'x'.repeat(2 * 1024 * 1024 + 1)}), env, {now});
+  assert.equal(oversized.status, 413); assert.deepEqual(usage(db), []);
+});
+
+test('compact valid production defaults cannot under-reserve the actual SQLite head and history', async t => {
+  const {db, env} = fixture(t), workspace = createDesignProduction();
+  db.sqlite.exec(fs.readFileSync(new URL('../server/production-workspace-migrations.sql', import.meta.url), 'utf8'));
+  workspace.parameters = Array.from({length: 3000}, (_, index) => ({
+    id: 'p-' + index, label: 'parameter', discipline: 'structure', kind: 'number', unit: 'kN', value: 1, status: 'provisional'
+  }));
+  const body = JSON.stringify({workspace, requestId: 'compact-normalization'}), normalized = normalizeDesignProduction(workspace);
+  const rawBytes = Buffer.byteLength(body), storedBytes = Buffer.byteLength(JSON.stringify(normalized));
+  assert.ok(storedBytes > rawBytes); assert.ok(rawBytes * 2 > 64 * 1024);
+  const original = request('/api/production-workspaces', {body});
+  assert.equal(await enforcePublicVisitorBudget(original, env, {now}), null);
+  assert.equal(amount(db, 'storage:global', 'all'), storedBytes * 2);
+  const result = await createProductionWorkspaceService().fetch(original, env);
+  assert.equal(result.status, 201); const saved = (await result.json()).record;
+  const persisted = db.sqlite.prepare('SELECT (SELECT SUM(bytes) FROM production_workspaces) + (SELECT SUM(bytes) FROM production_workspace_revisions) AS n').get().n;
+  assert.equal(saved.bytes, storedBytes); assert.equal(persisted, storedBytes * 2);
+  assert.ok(amount(db, 'storage:global', 'all') >= persisted); assert.equal(amount(db, 'compute:global'), 0);
 });

@@ -5,11 +5,20 @@
 <a class="skip-link" href="#production-main">跳到设计工作区</a>
 <header class="platform-header"><a class="brand" href="./"><span class="brand-mark">TA</span><span><strong>TensorArchitect</strong><small>全专业设计生产</small></span></a><nav class="platform-nav" aria-label="平台导航"><a href="./">任务与成果</a><a href="./project-intake.html">项目接收</a><a href="./design-production.html" aria-current="page">全专业设计</a><a href="./engineering.html">工程计算</a><a href="./bim.html">BIM</a></nav></header>
 <main id="production-main" class="construction-main production-main">
- <header class="construction-heading"><div><p class="eyebrow">DESIGN · CALCULATE · DRAW · REVIEW</p><h1>把各专业接成一条设计流程。</h1><p>按已有资料先行设计，登记暂定参数与待补项。补充条件后重新计算，生成对应版本的图纸、计算书和模型。</p></div><div class="heading-actions"><button id="production-save" class="button secondary">保存工作</button><button id="production-restore" class="button secondary">恢复工作</button></div></header>
+ <header class="construction-heading"><div><p class="eyebrow">DESIGN · CALCULATE · DRAW · REVIEW</p><h1>把各专业接成一条设计流程。</h1><p>按已有资料先行设计，登记暂定参数与待补项。补充条件后重新计算，生成对应版本的图纸、计算书和模型。</p></div><div class="heading-actions"><button id="production-save" class="button secondary">保存到本机</button><button id="production-restore" class="button secondary">恢复本机工作</button></div></header>
  <div id="production-error" class="error-banner" role="alert" hidden></div><div id="production-notice" class="notice-banner" role="status" hidden></div>
  <div id="production-synthetic" class="production-warning" hidden>当前为公共合成验证项目。参数用于验证软件功能，不能作为实际楼栋的设计依据。</div>
  <div class="work-summary"><div><span>当前项目</span><strong id="production-name">空白工作区</strong></div><div><span>专业任务</span><strong id="production-count">0 项</strong></div><div><span>待补参数</span><strong id="production-missing">0 项</strong></div><div><span>当前成果</span><strong id="production-state">尚未运行</strong></div></div>
  <section class="paper-panel production-intake"><div><h2>方案与设计工作</h2><p id="production-model">尚未关联 BIM，可先运行独立专业计算。</p></div><div class="action-row"><label class="button secondary" for="production-import">导入项目 / 工作区<input id="production-import" type="file" accept=".json,application/json" class="sr-only"></label><button id="production-new" class="button secondary">空白工作区</button><button id="production-example" class="button secondary">载入全专业合成算例</button><button id="production-rebind" class="button secondary" disabled>重新绑定当前模型</button></div><details><summary>资料来源与版本登记</summary><p>登记原文件、版本和摘要。原件是否可读取仍以实际接收结果为准。</p><textarea id="production-sources" class="production-code" rows="5" aria-label="资料来源 JSON">[]</textarea></details></section>
+ <section class="paper-panel spaced-panel production-cloud" aria-labelledby="production-cloud-heading">
+  <div class="panel-heading"><div><h2 id="production-cloud-heading">云端工作区与版本</h2><p id="production-cloud-status" role="status">正在读取云端状态…</p></div><button id="production-cloud-refresh" class="button secondary">刷新云端列表</button></div>
+  <p class="field-help">点击保存才上传当前工作区输入、参数及关联模型。公开入口按当前浏览器访客会话隔离；清除站点 Cookie 后不能凭名称找回，请保留下载备份。读取云端会替换当前输入，计算成果需重新生成。</p>
+  <p id="production-cloud-current" class="production-cloud-current">当前输入尚未关联云端工作区。</p>
+  <div class="action-row"><button id="production-cloud-save-copy" class="button secondary">另存云端副本</button><button id="production-cloud-save" class="button primary" disabled>保存当前云端新版本</button></div>
+  <div class="production-cloud-picker"><label class="field"><span>当前会话的云端工作区</span><select id="production-cloud-list"><option value="">尚未读取列表</option></select></label><button id="production-cloud-load" class="button secondary" disabled>载入选中工作区</button></div>
+  <div class="production-cloud-picker"><label class="field"><span>选中工作区的历史版本</span><select id="production-cloud-revisions"><option value="">选择工作区后读取历史</option></select></label><button id="production-cloud-load-revision" class="button secondary" disabled>载入选中历史输入</button></div>
+  <p class="field-help">历史版本始终保留。恢复历史输入后，点击“保存当前云端新版本”追加修订；若其他页面已更新，平台会提示版本冲突。单版本最多 1,900,000 字节，公开云保存另受每日额度限制。</p>
+ </section>
  <div class="production-layout">
   <aside class="paper-panel production-palette"><h2>专业工具</h2><label class="field"><span>专业范围</span><select id="production-filter"><option value="all">全部专业</option></select></label><p class="field-help">添加空白任务后填写实际输入；“算例”会明确载入合成测试参数。</p><div id="production-tools"></div></aside>
   <div class="production-center">
