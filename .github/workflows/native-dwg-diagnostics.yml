@@ -17,4 +17,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh run download 48053799392 --name TensorArchitect-native-dwg-wasm --dir .native-dwg-diagnostics
+          gh run view 48053799392 --log-failed > .native-dwg-diagnostics/failed-step.log
           python3 scripts/inspect-native-dwg-evidence.py .native-dwg-diagnostics
