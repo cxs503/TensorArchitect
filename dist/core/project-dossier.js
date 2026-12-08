@@ -7,7 +7,9 @@ const freezeRows=rows=>Object.freeze(rows.map(row=>Object.freeze({...row,...(row
 export const PROJECT_DISCIPLINES=freezeRows([
   {id:'site',label:'总图'}, {id:'architecture',label:'建筑'}, {id:'structure',label:'结构'},
   {id:'hvac',label:'暖通空调'}, {id:'plumbing',label:'给排水'}, {id:'fire',label:'消防'},
-  {id:'electrical',label:'电气'}, {id:'intelligent',label:'智能化与弱电'}, {id:'cost',label:'工程造价'}, {id:'cad',label:'CAD 交付'}
+  {id:'electrical',label:'电气'}, {id:'intelligent',label:'智能化与弱电'},
+  {id:'interiors',label:'精装修'}, {id:'energy',label:'节能与低碳'},
+  {id:'cost',label:'工程造价'}, {id:'cad',label:'CAD 交付'}
 ]);
 const disciplineIds=PROJECT_DISCIPLINES.map(row=>row.id),all=()=>[...disciplineIds];
 export const PROJECT_DOCUMENT_ROLES=freezeRows([
@@ -55,6 +57,11 @@ export const PROJECT_CONDITION_DEFINITIONS=freezeRows([
   condition('load-reliability','负荷等级、备用电源与持续供电要求',['electrical','fire']),
   condition('electrical-equipment','设备负荷表、照明及插座使用需求',['electrical']),
   condition('intelligent-brief','通信、网络、安防、楼控及接口需求',['intelligent']),
+  condition('interior-room-data','房间装修范围、材料性能、完成面与儿童使用要求',['interiors','architecture','fire']),
+  condition('interior-ceiling-interfaces','吊顶净高、机电末端、检修与固定家具条件',['interiors','hvac','electrical','intelligent']),
+  condition('energy-service-boundary','节能基准与设计的气象、面积、用途和运行服务边界',['energy','hvac','electrical']),
+  condition('energy-system-performance','分时负荷、设备效率、输配及光伏运行数据',['energy','hvac','electrical']),
+  condition('carbon-factor-basis','运营及材料碳核算边界、排放因子与版本来源',['energy','cost']),
   condition('budget-cap','项目总投资或建安费控制值',['cost'],'元','number'),
   condition('budget-scope','预算费用范围、专业范围及排除项',['cost']),
   condition('budget-include-tax','控制价是否包含税费',['cost'],'','boolean'),
@@ -110,7 +117,7 @@ function date(value,label){if(value===''||value===null)return '';if(typeof value
 function array(value,label,max){if(!Array.isArray(value)||value.length>max)throw new RangeError(label+' 数组无效或超限');return value;}
 function unique(rows,label){if(new Set(rows.map(row=>row.id)).size!==rows.length)throw new TypeError(label+' ID 重复');return rows;}
 function strings(value,label,max=100,length=2000){const rows=array(value,label,max).map(item=>text(item,label,length,true));if(new Set(rows).size!==rows.length)throw new TypeError(label+' 含重复项');return rows;}
-function disciplines(value,label='专业范围'){const rows=array(value,label,10).map(item=>choice(item,disciplineIds,label));if(!rows.length||new Set(rows).size!==rows.length)throw new TypeError(label+' 不能为空或重复');return rows;}
+function disciplines(value,label='专业范围'){const rows=array(value,label,disciplineIds.length).map(item=>choice(item,disciplineIds,label));if(!rows.length||new Set(rows).size!==rows.length)throw new TypeError(label+' 不能为空或重复');return rows;}
 function scalar(value,label){if(value===null)return null;if(typeof value==='string')return text(value,label,8000);if(typeof value==='boolean'||typeof value==='number'&&Number.isFinite(value))return value;throw new TypeError(label+' 只接受文本、有限数、布尔值或 null');}
 const hasValue=value=>value!==null&&value!==undefined&&(typeof value!=='string'||value.trim()!=='');
 function documentIds(value,known,label){return strings(value??[],label,200,160).map(value=>{id(value);if(!known.has(value))throw new TypeError(label+' 引用不存在的文件 '+value);return value;});}
@@ -176,7 +183,7 @@ const TASKS=[
   task('architecture.drawings','architecture','编制建筑施工图并核对图模一致性',{dependencies:['architecture.details'],deliverables:['建筑设计说明','平立剖施工图','详图与门窗表'],scope:'既有 DXF 平立剖工具可复用；完整施工内容仍须设计'}),
   task('structure.scheme','structure','设计并比较结构体系与基础方案',{dependencies:['architecture.semantic-model','intake.standards'],conditions:['structural-system','geotechnical-basis','structural-materials','design-working-life'],roles:['geotechnical-report'],deliverables:['结构体系、柱网及基础方案比较']}),
   task('structure.actions','structure','建立设计作用、组合及计算模型',{dependencies:['structure.scheme'],conditions:['design-actions','seismic-basis'],deliverables:['荷载取值与组合表','分析模型与边界条件']}),
-  task('structure.analysis','structure','执行整体分析、抗震、稳定与基础计算',{dependencies:['structure.actions'],deliverables:['整体结构计算书','抗震与稳定结果','基础计算书'],scope:'平台现有二维线弹性框架不覆盖整栋三维及完整规范设计'}),
+  task('structure.analysis','structure','执行整体分析、抗震、稳定与基础计算',{dependencies:['structure.actions'],deliverables:['整体结构计算书','抗震与稳定结果','基础计算书'],scope:'可复用二维及三维线弹性直杆分析；三维直杆不覆盖剪力墙、抗震、稳定、基础及完整规范设计'}),
   task('structure.members','structure','完成构件承载力、配筋和连接设计',{dependencies:['structure.analysis'],deliverables:['构件验算','配筋与连接设计','构件设计变更记录']}),
   task('structure.drawings','structure','编制结构施工图并关联计算结果',{dependencies:['structure.members'],deliverables:['结构设计说明','基础及各层结构平面','配筋图与节点详图']}),
   task('hvac.loads','hvac','计算冷热负荷、新风与通风需求',{dependencies:['architecture.layout','intake.standards'],conditions:['indoor-design','outdoor-climate','operating-profile','architectural-assemblies'],deliverables:['逐房间冷热负荷及新风计算书']}),
@@ -193,7 +200,11 @@ const TASKS=[
   task('electrical.drawings','electrical','编制电气平面、系统与安装图',{dependencies:['electrical.systems'],deliverables:['电气说明及设备表','配电系统图','动力照明与应急平面','防雷接地及安装节点']}),
   task('intelligent.systems','intelligent','设计通信、网络、安防与楼控系统',{dependencies:['architecture.layout','intake.standards','fire.strategy'],conditions:['intelligent-brief'],deliverables:['系统容量与拓扑','设备与接口表','消防及建筑设备联动边界']}),
   task('intelligent.drawings','intelligent','编制弱电与智能化图纸',{dependencies:['intelligent.systems'],deliverables:['弱电智能化说明','设备与点表','布点、桥架及系统图']}),
-  task('coordination.model','coordination','校核专业接口、净高、碰撞及预留预埋',{dependencies:['site.design','architecture.drawings','structure.drawings','hvac.drawings','plumbing.drawings','fire.drawings','electrical.drawings','intelligent.drawings'],deliverables:['综合协调模型','碰撞与净高问题闭环','预留预埋会签'],capability:'professional-review',standards:false}),
+  task('interiors.design','interiors','设计房间装修做法、吊顶与固定家具',{dependencies:['architecture.layout','fire.strategy'],conditions:['interior-room-data','interior-ceiling-interfaces'],deliverables:['房间材料与性能表','地坪及吊顶完成面','机电末端及检修协调条件']}),
+  task('interiors.drawings','interiors','编制精装修平面、内立面及构造节点',{dependencies:['interiors.design','hvac.systems','electrical.systems','intelligent.systems'],deliverables:['装修说明与材料表','地坪及吊顶图','内立面、固定家具与节点图']}),
+  task('energy.boundary','energy','统一节能与低碳比较边界',{dependencies:['architecture.layout','intake.standards'],conditions:['energy-service-boundary','carbon-factor-basis'],deliverables:['基准与设计的共同服务边界','气象时段及排放因子来源']}),
+  task('energy.analysis','energy','计算分项能源与运营碳并校核节能目标',{dependencies:['energy.boundary','hvac.loads','hvac.systems','electrical.systems'],conditions:['energy-system-performance'],deliverables:['全年逐时负荷与系统能耗证据','分项能源及运营碳计算书','可再生能源与绿建目标核对'],scope:'内置分时能源账本使用显式负荷，不替代动态负荷模拟、围护热工或绿建评价'}),
+  task('coordination.model','coordination','校核专业接口、净高、碰撞及预留预埋',{dependencies:['site.design','architecture.drawings','structure.drawings','hvac.drawings','plumbing.drawings','fire.drawings','electrical.drawings','intelligent.drawings','interiors.drawings','energy.analysis'],deliverables:['综合协调模型','碰撞与净高问题闭环','预留预埋会签'],capability:'professional-review',standards:false}),
   task('cost.basis','cost','确定计量计价依据与预算范围',{dependencies:['intake.requirements'],conditions:['budget-cap','budget-scope','budget-include-tax','price-basis'],deliverables:['造价范围与计价依据','分专业费用限额']}),
   task('cost.quantities','cost','按项目计量规则编制分专业工程量',{dependencies:['cost.basis','coordination.model'],deliverables:['分专业工程量清单','缺项、扣减与计量证据']}),
   task('cost.budget','cost','编制预算并核对总投资限制',{dependencies:['cost.quantities'],deliverables:['分专业预算','设备、措施、税费及其他费用','限额对比与方案调整建议']}),

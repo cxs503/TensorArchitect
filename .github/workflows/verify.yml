@@ -120,7 +120,19 @@ jobs:
           node scripts/validate-cde-service.mjs
           node scripts/validate-cde-d1.mjs
       - name: Verify bounded native DWG delivery validator
-        run: python -m unittest discover -s tests -p test_cad_libredwg.py -v
+        run: |
+          python -m unittest discover -s tests -p test_cad_libredwg.py -v
+          python -m unittest discover -s tests -p test_cad_delivery.py -v
+          python -m unittest discover -s tests -p test_production_dwg.py -v
+      - name: Export and independently inspect synthetic engineering delivery
+        run: |
+          mkdir -p artifacts
+          node scripts/export-engineering-delivery.mjs --workspace examples/engineering-workspace.json --output artifacts/engineering-delivery --created-at 2026-12-08T08:00:00Z
+          python scripts/validate-engineering-delivery.py --directory artifacts/engineering-delivery --report docs/engineering-delivery-validation.json
+      - name: Export and independently inspect full professional production sample
+        run: |
+          node scripts/export-production-delivery.mjs --workspace examples/design-production-workspace.json --output artifacts/production-delivery --created-at 2026-12-08T12:00:00Z
+          python scripts/validate-production-delivery.py --directory artifacts/production-delivery --report docs/production-delivery-validation.json
       - name: Build and verify
         env:
           TENSORARCHITECT_REQUIRE_EZDXF: '1'
@@ -208,6 +220,13 @@ jobs:
             docs/bim-cde-validation.json
             docs/bim-cde-d1-validation.json
             docs/bim-cloudflare-live-validation.json
+            docs/engineering-delivery-validation.json
+            docs/production-delivery-validation.json
+            docs/production-browser-validation.json
+            docs/production-native-dwg-validation.json
+            docs/engineering-browser-validation.json
+            artifacts/engineering-delivery/
+            artifacts/production-delivery/
             artifacts/bim-integrated/
             artifacts/bim-authoring/
             artifacts/bim-measurement/

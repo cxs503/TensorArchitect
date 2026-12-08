@@ -1,0 +1,2722 @@
+{
+  "format": "tensorarchitect-production-independent-validation",
+  "schemaVersion": 1,
+  "status": "passed",
+  "checkedAt": "2026-12-08T10:29:08.005743+00:00",
+  "scope": "Exact fixed public 18-tool synthetic workspace; software/files only",
+  "runtime": {
+    "python": "3.12.16",
+    "ezdxf": "1.4.5",
+    "ifcopenshell": "0.9.0.post1"
+  },
+  "fixture": {
+    "file": "examples/design-production-workspace.json",
+    "sha256": "dc080628d9303b732078da3d961bb786e42779ec0721fa2867244d69880b5e07"
+  },
+  "summary": {
+    "manifestFileCount": 234,
+    "zipFileCount": 235,
+    "taskCount": 18,
+    "calculationBooks": 18,
+    "productionDrawingCount": 58,
+    "allDXFCount": 74,
+    "allDXFEntityCount": 19220,
+    "ifcCount": 1,
+    "independentNumericCheckCount": 30,
+    "auditErrors": 0,
+    "auditFixes": 0,
+    "nonFiniteNumericValues": 0
+  },
+  "zip": {
+    "bytes": 14209304,
+    "sha256": "798f9309bc4839e2e61269072c4f2bba172e121c128e9b8c286876b2faa164bf",
+    "crcAndManifestMatch": true
+  },
+  "sourceHashes": [
+    {
+      "file": "dist/core/architectural-design.js",
+      "sha256": "63483a8ff479a533113d5bd680ef0212bb99041deb2ef3636e8b477bd74e92f3"
+    },
+    {
+      "file": "dist/core/bim-authoring.js",
+      "sha256": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d"
+    },
+    {
+      "file": "dist/core/bim-drawings.js",
+      "sha256": "ae7425c0e4898f25f33f8a78390f0c5ad8649741fe3a9b6c0f2bc89057b91d2c"
+    },
+    {
+      "file": "dist/core/bim-engineering-math.js",
+      "sha256": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17"
+    },
+    {
+      "file": "dist/core/bim-engineering-schema.js",
+      "sha256": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177"
+    },
+    {
+      "file": "dist/core/bim-engineering.js",
+      "sha256": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac"
+    },
+    {
+      "file": "dist/core/bim-exchange.js",
+      "sha256": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d"
+    },
+    {
+      "file": "dist/core/bim-federation-schema.js",
+      "sha256": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02"
+    },
+    {
+      "file": "dist/core/bim-geometry.js",
+      "sha256": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3"
+    },
+    {
+      "file": "dist/core/bim-lifecycle.js",
+      "sha256": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb"
+    },
+    {
+      "file": "dist/core/bim-measurement.js",
+      "sha256": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5"
+    },
+    {
+      "file": "dist/core/bim-mep.js",
+      "sha256": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799"
+    },
+    {
+      "file": "dist/core/bim-model.js",
+      "sha256": "112508db5cd2335061a78f27352130a93baf08c47928d7601473040653237607"
+    },
+    {
+      "file": "dist/core/bim-rules-spatial.js",
+      "sha256": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204"
+    },
+    {
+      "file": "dist/core/bim-rules.js",
+      "sha256": "1d4de8a3f58c964b0e5b75614cb9d5d73cccd3462f32019ead7f7dad9ef8310b"
+    },
+    {
+      "file": "dist/core/bim-schema.js",
+      "sha256": "2f31ccc88a23d528321e63506b9af2e1c46ec0f0952d6fa0c563eafc53d5ada8"
+    },
+    {
+      "file": "dist/core/bim-structural.js",
+      "sha256": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0"
+    },
+    {
+      "file": "dist/core/building-area-policy.js",
+      "sha256": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83"
+    },
+    {
+      "file": "dist/core/building-drawings.js",
+      "sha256": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19"
+    },
+    {
+      "file": "dist/core/building-io.js",
+      "sha256": "b503d04f36795821330cba9d08cad0ce3ba7a87d985516592bf101cf8a3f4f61"
+    },
+    {
+      "file": "dist/core/building-project.js",
+      "sha256": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998"
+    },
+    {
+      "file": "dist/core/building-spatial-solver.js",
+      "sha256": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff"
+    },
+    {
+      "file": "dist/core/building-stairs.js",
+      "sha256": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08"
+    },
+    {
+      "file": "dist/core/building-types.js",
+      "sha256": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f"
+    },
+    {
+      "file": "dist/core/construction-cost.js",
+      "sha256": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1"
+    },
+    {
+      "file": "dist/core/construction-workflow.js",
+      "sha256": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93"
+    },
+    {
+      "file": "dist/core/design-calculations.js",
+      "sha256": "174b9eb1167b2a1954e4c78264824583c6489e116f893e4407f9efc64a94659c"
+    },
+    {
+      "file": "dist/core/design-production.js",
+      "sha256": "2c1b00a28be12519b512dcfc9305dd1d8fc5164d2e91e75d8defca43fdfe8ced"
+    },
+    {
+      "file": "dist/core/engineering-delivery.js",
+      "sha256": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b"
+    },
+    {
+      "file": "dist/core/mep-system-design.js",
+      "sha256": "c5737b8c950c45c3db189443038d535b99daf279689f8ff32023784b4d91ce4f"
+    },
+    {
+      "file": "dist/core/operational-energy.js",
+      "sha256": "3489308bd8aa7a49aa988fec51d2d581c6d0007428398f80acc557c9e184998a"
+    },
+    {
+      "file": "dist/core/production-data.js",
+      "sha256": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9"
+    },
+    {
+      "file": "dist/core/production-drawings.js",
+      "sha256": "d0ea091705d4fc85c50ab1a4b817afd39f6cb45e500fa90e2ba44069e5d41d57"
+    },
+    {
+      "file": "dist/core/production-tools.js",
+      "sha256": "99fc49243da32ddbc9cf81b413a11df673db7ac9601bc5037300f15f7854a9d4"
+    },
+    {
+      "file": "dist/core/project-dossier.js",
+      "sha256": "b0f62e963251d3be05a716cfc9f9a976629be5413919dc0c0bbd526435f5a444"
+    },
+    {
+      "file": "dist/core/structural-design.js",
+      "sha256": "8e7e80ed9a2ef0dd11934cd190aded8d3671ecc337771b7409cab758e252d8ab"
+    },
+    {
+      "file": "dist/core/structural-frame3d.js",
+      "sha256": "6155a0e4a94f86d6153fc0d1b4987ea667cb77ed8fc71600f1d77c60549a1644"
+    },
+    {
+      "file": "dist/examples/design-production-workspace.json",
+      "sha256": "dc080628d9303b732078da3d961bb786e42779ec0721fa2867244d69880b5e07"
+    },
+    {
+      "file": "dist/vendor/earcut.js",
+      "sha256": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca"
+    },
+    {
+      "file": "examples/design-production-workspace.json",
+      "sha256": "dc080628d9303b732078da3d961bb786e42779ec0721fa2867244d69880b5e07"
+    },
+    {
+      "file": "scripts/export-production-delivery.mjs",
+      "sha256": "eb3604e5d1b58051e4716583f2baf228b12140a24d2fdcad00f0f865cb909afd"
+    },
+    {
+      "file": "scripts/validate-engineering-delivery.py",
+      "sha256": "c2b5314b0ea9e944d0bd7aa69e292b969e6d35f9aea6c0d4cf472c4cd19a188c"
+    },
+    {
+      "file": "scripts/validate-production-delivery.py",
+      "sha256": "30b6c7693f211e3f0187e6d5fd6a61f713c723c857a0a1d048f9b562bf71d280"
+    }
+  ],
+  "sourceHashScope": "Transitive local JS imports, fixed fixture copies and two independent validator scripts",
+  "sourceFilesUnchangedDuringValidation": true,
+  "currentSourcesReproduceExactZipBytes": true,
+  "dxfFiles": [
+    {
+      "file": "drawings/site/sample-01-001.dxf",
+      "sha256": "a26eb6df9beb463b3423bb6c610211b43a4d95618f43c5726b959166076dd69b",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 52,
+      "entityClasses": {
+        "LINE": 28,
+        "TEXT": 24
+      },
+      "scannedLiveEntityCount": 102,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/site/sample-01-002.dxf",
+      "sha256": "042ec506ac3b620febb79f2c4bdbedfe9b7a8e126ff6b6a2144624d49c930bcf",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 49,
+      "entityClasses": {
+        "LINE": 28,
+        "TEXT": 21
+      },
+      "scannedLiveEntityCount": 99,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/site/sample-01-003.dxf",
+      "sha256": "ea4eaed1b77fa704b5c565b271a0be93f3472029c04fc73687ffb7b39b33f20b",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 24,
+      "entityClasses": {
+        "LINE": 14,
+        "TEXT": 10
+      },
+      "scannedLiveEntityCount": 74,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/architecture/sample-02-001.dxf",
+      "sha256": "b66f8f89d357c8905123985a2cf3b5d3c5b9731f28732c86c2e616225ac44b3f",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 429,
+      "entityClasses": {
+        "LINE": 219,
+        "TEXT": 210
+      },
+      "scannedLiveEntityCount": 479,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/architecture/sample-02-002.dxf",
+      "sha256": "28218c2b9b111edb82fce4afa14ca302a2b4caf44758eb9de27f47e1044ad536",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 140,
+      "entityClasses": {
+        "LINE": 76,
+        "TEXT": 64
+      },
+      "scannedLiveEntityCount": 190,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/architecture/sample-02-003.dxf",
+      "sha256": "7856456c83cab8c95a1e8e5784019d2e3264b26d963c04c746ca45dad7dc626d",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 398,
+      "entityClasses": {
+        "LINE": 219,
+        "TEXT": 179
+      },
+      "scannedLiveEntityCount": 448,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/architecture/sample-02-004.dxf",
+      "sha256": "f17d0003dfd8bc95a0fb92835db8d36c193f7ab5b125810486c1151d17482ea0",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 320,
+      "entityClasses": {
+        "LINE": 175,
+        "TEXT": 145
+      },
+      "scannedLiveEntityCount": 370,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/architecture/sample-03-001.dxf",
+      "sha256": "b2e485bec7959eaa125e3e0945650f1e33b3ec1f2f76d7a231dce60feec7841c",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 53,
+      "entityClasses": {
+        "LINE": 30,
+        "TEXT": 23
+      },
+      "scannedLiveEntityCount": 103,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/architecture/sample-03-002.dxf",
+      "sha256": "08fce030e4d84b89c1b786294c745b34cba07fd3944e6c0d7dbe439ce0e90bdf",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 79,
+      "entityClasses": {
+        "LINE": 46,
+        "TEXT": 33
+      },
+      "scannedLiveEntityCount": 129,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/architecture/sample-03-003.dxf",
+      "sha256": "03bf2ed987b6f50f4517bd4a4d8052ad86db3c3be3e4862e63cfa0d6ad3a0b15",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 44,
+      "entityClasses": {
+        "LINE": 28,
+        "TEXT": 16
+      },
+      "scannedLiveEntityCount": 94,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/architecture/sample-03-004.dxf",
+      "sha256": "ea4e52bc550eb0bf881ec1fb4ad0833b6eeb2dd7a9ecf5982be138a2ba2fe487",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 55,
+      "entityClasses": {
+        "LINE": 34,
+        "TEXT": 21
+      },
+      "scannedLiveEntityCount": 105,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/architecture/sample-03-005.dxf",
+      "sha256": "a9153fb293f245d40e21ad37d12483c42a29866c91b25aaf63c0c0af1abe90f3",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 58,
+      "entityClasses": {
+        "LINE": 34,
+        "TEXT": 24
+      },
+      "scannedLiveEntityCount": 108,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/interiors/sample-04-001.dxf",
+      "sha256": "7980cf7ba2e21d3a7133d3880a78b1dc240484d08e060a813e9de765f5358b1b",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 53,
+      "entityClasses": {
+        "LINE": 30,
+        "TEXT": 23
+      },
+      "scannedLiveEntityCount": 103,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/interiors/sample-04-002.dxf",
+      "sha256": "21a0add8381fa98686bff12fbf6a04dd105a8a67ad36e160ce0c7056a1303a27",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 97,
+      "entityClasses": {
+        "LINE": 54,
+        "TEXT": 43
+      },
+      "scannedLiveEntityCount": 147,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/interiors/sample-04-003.dxf",
+      "sha256": "77fbd3439d63e4d2f34ec5f0e53865101171287e91d42c8c5ff1bfa2e3a5c284",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 57,
+      "entityClasses": {
+        "LINE": 30,
+        "TEXT": 27
+      },
+      "scannedLiveEntityCount": 107,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/interiors/sample-04-004.dxf",
+      "sha256": "f35acb3f0582ad9d09c2fda5ead1ad5f567be679724ff60035b792bc8567a0b7",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 50,
+      "entityClasses": {
+        "LINE": 28,
+        "TEXT": 22
+      },
+      "scannedLiveEntityCount": 100,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/interiors/sample-04-005.dxf",
+      "sha256": "a6d130131b2cb70ac1189bbad9194b0c01bbd9d0f0147fa6735b5f3c6857a8b6",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 24,
+      "entityClasses": {
+        "LINE": 14,
+        "TEXT": 10
+      },
+      "scannedLiveEntityCount": 74,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/structure/sample-05-001.dxf",
+      "sha256": "dcfa213f3f73e08bee182d5f7089c6444058738ea1fe65e9129e575c554616d3",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 436,
+      "entityClasses": {
+        "LINE": 219,
+        "TEXT": 217
+      },
+      "scannedLiveEntityCount": 486,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/structure/sample-05-002.dxf",
+      "sha256": "4bb75b88112dd19fc500115090cc85d3de6e03b3417d5cc25ad447be0ceff437",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 53,
+      "entityClasses": {
+        "LINE": 32,
+        "TEXT": 21
+      },
+      "scannedLiveEntityCount": 103,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/structure/sample-05-003.dxf",
+      "sha256": "2f416ad3d091850ec734b29eae4a0f2905aad180fb4c5d7fdd51118d3d637052",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 59,
+      "entityClasses": {
+        "LINE": 32,
+        "TEXT": 27
+      },
+      "scannedLiveEntityCount": 109,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/structure/sample-05-004.dxf",
+      "sha256": "9f507cefcb5edd507eede78167f43b65b6303df3332a0224d98e740a53823a24",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 45,
+      "entityClasses": {
+        "LINE": 28,
+        "TEXT": 17
+      },
+      "scannedLiveEntityCount": 95,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/structure/sample-05-005.dxf",
+      "sha256": "766f8eab1343e06ebdb34c6d82bb9c5ba81bf534e122a749599d4f11536b73b8",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 55,
+      "entityClasses": {
+        "LINE": 34,
+        "TEXT": 21
+      },
+      "scannedLiveEntityCount": 105,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/structure/sample-05-006.dxf",
+      "sha256": "247722361957be8ab52fd0092850e71efb1bd3a0e0622fc198e6902dafbd30b8",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 58,
+      "entityClasses": {
+        "LINE": 34,
+        "TEXT": 24
+      },
+      "scannedLiveEntityCount": 108,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/hvac/sample-06-001.dxf",
+      "sha256": "e05d60075db140ca9ea245f3e0de5c36af33386972620afa49adcd0d0542821f",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 71,
+      "entityClasses": {
+        "LINE": 40,
+        "TEXT": 31
+      },
+      "scannedLiveEntityCount": 121,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/hvac/sample-06-002.dxf",
+      "sha256": "01c76ac5f1b803b626d0ddda6b58bb64456d6abeb25813e446eb8b1c9cb5a18c",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 57,
+      "entityClasses": {
+        "LINE": 32,
+        "TEXT": 25
+      },
+      "scannedLiveEntityCount": 107,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/hvac/sample-06-003.dxf",
+      "sha256": "a5dce3a454360e609b51da007ec16d91f5cb22dfce001115530e3210d0b13d79",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 44,
+      "entityClasses": {
+        "LINE": 28,
+        "TEXT": 16
+      },
+      "scannedLiveEntityCount": 94,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/hvac/sample-06-004.dxf",
+      "sha256": "21356dcf5e2fc53e45294b439058b6cd995f8c38209f539a9e3f65a7ead2756d",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 55,
+      "entityClasses": {
+        "LINE": 34,
+        "TEXT": 21
+      },
+      "scannedLiveEntityCount": 105,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/hvac/sample-06-005.dxf",
+      "sha256": "3ce32f2afcb73b53f6a506d3c9c180c25b765ec831b3bdb3953e05b4a0ef3983",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 58,
+      "entityClasses": {
+        "LINE": 34,
+        "TEXT": 24
+      },
+      "scannedLiveEntityCount": 108,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/electrical/sample-07-001.dxf",
+      "sha256": "35e99faa8fed9492fb35a4d423260af924e7a376d29f383d2ceedf92696e64b9",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 98,
+      "entityClasses": {
+        "LINE": 54,
+        "TEXT": 44
+      },
+      "scannedLiveEntityCount": 148,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/electrical/sample-07-002.dxf",
+      "sha256": "5836dc4d0276546d82e083f876b3ca65a509d3d400c88b26fa9ef4b415b491f7",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 87,
+      "entityClasses": {
+        "LINE": 50,
+        "TEXT": 37
+      },
+      "scannedLiveEntityCount": 137,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/electrical/sample-07-003.dxf",
+      "sha256": "9a521ff0e38ee766e9027428886c9b06e26a0789bcecbc58df23b3453b3e4ad4",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 53,
+      "entityClasses": {
+        "LINE": 35,
+        "TEXT": 18
+      },
+      "scannedLiveEntityCount": 103,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/electrical/sample-07-004.dxf",
+      "sha256": "13ace3c510624f0f6d9d7cccb6a7287ee6d5235983a74fd03b6989e0ed4bd7bf",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 64,
+      "entityClasses": {
+        "LINE": 40,
+        "TEXT": 24
+      },
+      "scannedLiveEntityCount": 114,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/electrical/sample-07-005.dxf",
+      "sha256": "4162dd686d99172bcbf3b446b04d5d3669478430fbc6be07a18a0be5e9b5d529",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 71,
+      "entityClasses": {
+        "LINE": 42,
+        "TEXT": 29
+      },
+      "scannedLiveEntityCount": 121,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/intelligent/sample-08-001.dxf",
+      "sha256": "750d71f03ed8f216c2e82921d4995220ae38d06e48dae81d29f13f12f36c109b",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 77,
+      "entityClasses": {
+        "LINE": 43,
+        "TEXT": 34
+      },
+      "scannedLiveEntityCount": 127,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/intelligent/sample-08-002.dxf",
+      "sha256": "03a710c6461b9672e1094987c7a2f17b958babac574d7b45889a7f4f4fcb3dcf",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 76,
+      "entityClasses": {
+        "LINE": 43,
+        "TEXT": 33
+      },
+      "scannedLiveEntityCount": 126,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/intelligent/sample-08-003.dxf",
+      "sha256": "fcaf30c9e6177f5ca3a5addff7dd5e72bdf9dc46e1db22be456cc85ddce5661c",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 53,
+      "entityClasses": {
+        "LINE": 35,
+        "TEXT": 18
+      },
+      "scannedLiveEntityCount": 103,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/intelligent/sample-08-004.dxf",
+      "sha256": "9513dde019a19ca184826911af2306550fbb84a886ae59540953b106c80f7c0a",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 64,
+      "entityClasses": {
+        "LINE": 40,
+        "TEXT": 24
+      },
+      "scannedLiveEntityCount": 114,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/intelligent/sample-08-005.dxf",
+      "sha256": "1489e1271830aaa80cc2e719b642e84c52b720ed974ffcd84952992c6557aedb",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 71,
+      "entityClasses": {
+        "LINE": 42,
+        "TEXT": 29
+      },
+      "scannedLiveEntityCount": 121,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/plumbing/sample-09-001.dxf",
+      "sha256": "2588112d062ba006fb40b179e0abcc0237199a95b34296c555ae6f94ce63d1b3",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 108,
+      "entityClasses": {
+        "LINE": 54,
+        "TEXT": 54
+      },
+      "scannedLiveEntityCount": 158,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/plumbing/sample-09-002.dxf",
+      "sha256": "e653ea3bfdaa01755816f3458713ba01548cd0346cbc58d7154e790501234b11",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 53,
+      "entityClasses": {
+        "LINE": 35,
+        "TEXT": 18
+      },
+      "scannedLiveEntityCount": 103,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/plumbing/sample-09-003.dxf",
+      "sha256": "2b8162a228d35567935f27dcbe97830c7ee19328353571bb8d044de60fd5dcf8",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 64,
+      "entityClasses": {
+        "LINE": 40,
+        "TEXT": 24
+      },
+      "scannedLiveEntityCount": 114,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/plumbing/sample-09-004.dxf",
+      "sha256": "e8bd89fc4c3d5145d00543976de22350de2331ad52b6234bb8c444ed9f826883",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 71,
+      "entityClasses": {
+        "LINE": 42,
+        "TEXT": 29
+      },
+      "scannedLiveEntityCount": 121,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/fire/sample-10-001.dxf",
+      "sha256": "3bef54e3dfa1f715f7f6753bda811d6552848c1bd46393be0bc815844faae32f",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 54,
+      "entityClasses": {
+        "LINE": 30,
+        "TEXT": 24
+      },
+      "scannedLiveEntityCount": 104,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/fire/sample-10-002.dxf",
+      "sha256": "12aa1c95fb4e54fee64b9205b157379720a6548a24edbb4b979fdae8cb363c14",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 57,
+      "entityClasses": {
+        "LINE": 32,
+        "TEXT": 25
+      },
+      "scannedLiveEntityCount": 107,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/fire/sample-10-003.dxf",
+      "sha256": "7ec831cd1ef4525666ffdd6b608208fcef0983098dd281612cfef9ce0c7e40d1",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 59,
+      "entityClasses": {
+        "LINE": 39,
+        "TEXT": 20
+      },
+      "scannedLiveEntityCount": 109,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/fire/sample-10-004.dxf",
+      "sha256": "fbd36a5d703cd35ce4b8444a55a22e4a425c10c9d7a63639f6f8428929427e89",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 73,
+      "entityClasses": {
+        "LINE": 46,
+        "TEXT": 27
+      },
+      "scannedLiveEntityCount": 123,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/fire/sample-10-005.dxf",
+      "sha256": "1a320f9bc679249c0325e71b653858c5fa74a2aa46fd54f6dc3865046b21579e",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 71,
+      "entityClasses": {
+        "LINE": 42,
+        "TEXT": 29
+      },
+      "scannedLiveEntityCount": 121,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/structure/sample-11-001.dxf",
+      "sha256": "a4f816db4cefd79193ae8b0b10ee39840331074128113229e8329270b4fba904",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 144,
+      "entityClasses": {
+        "LINE": 82,
+        "TEXT": 62
+      },
+      "scannedLiveEntityCount": 194,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/structure/sample-11-002.dxf",
+      "sha256": "b57acc0990efc4d52a4d481be534d5e7e33c7ee52b96394d1338d5ace1c525c8",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 356,
+      "entityClasses": {
+        "LINE": 199,
+        "TEXT": 157
+      },
+      "scannedLiveEntityCount": 406,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/structure/sample-11-003.dxf",
+      "sha256": "ed24d5c8eb22fcfc2456580fd2aa10f5fe1f776ae8da3158c408d8f5203ae84a",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 100,
+      "entityClasses": {
+        "LINE": 55,
+        "TEXT": 45
+      },
+      "scannedLiveEntityCount": 150,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/energy/sample-12-001.dxf",
+      "sha256": "c6617b0e3cdf595cb3fddbbf8a2164f465c242e82b6b570e70100f5128245f4a",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 255,
+      "entityClasses": {
+        "LINE": 166,
+        "TEXT": 89
+      },
+      "scannedLiveEntityCount": 305,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/energy/sample-12-002.dxf",
+      "sha256": "e2d50ac2cef255ae7687a47a8d6d9a326a2c38bd2a75f3916c30da21e7c4f082",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 139,
+      "entityClasses": {
+        "LINE": 88,
+        "TEXT": 51
+      },
+      "scannedLiveEntityCount": 189,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/energy/sample-13-001.dxf",
+      "sha256": "3d81b738797aa0a1aa47958f74f8feccc0efd9d64f1ea7020338223e5b856457",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 215,
+      "entityClasses": {
+        "LINE": 136,
+        "TEXT": 79
+      },
+      "scannedLiveEntityCount": 265,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/hvac/sample-14-001.dxf",
+      "sha256": "ffef6f9d4b888888234281b32ec76da3367ddcfbee14af959d9fb8310f33ac9c",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 109,
+      "entityClasses": {
+        "LINE": 70,
+        "TEXT": 39
+      },
+      "scannedLiveEntityCount": 159,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/hvac/sample-15-001.dxf",
+      "sha256": "20de6c54476636740d926756dd79a2f637307f0c1b5f6f6abd568c91ff696034",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 73,
+      "entityClasses": {
+        "LINE": 46,
+        "TEXT": 27
+      },
+      "scannedLiveEntityCount": 123,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/electrical/sample-16-001.dxf",
+      "sha256": "546330ce8d2d9f86ccd70beb461b12cf047f43edffeef128f050e17af62db2ed",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 118,
+      "entityClasses": {
+        "LINE": 76,
+        "TEXT": 42
+      },
+      "scannedLiveEntityCount": 168,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/plumbing/sample-17-001.dxf",
+      "sha256": "a89cc138b7fad94c4bc369a2f3bb1c9305d591428ae03ff5a2ca95858a60e4ec",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 91,
+      "entityClasses": {
+        "LINE": 58,
+        "TEXT": 33
+      },
+      "scannedLiveEntityCount": 141,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "drawings/plumbing/sample-18-001.dxf",
+      "sha256": "9392537f73fa3b7683761a48a410471a21fa6988f3e2fddde8bf626d7060aea5",
+      "version": "AC1015",
+      "insunits": 4,
+      "modelspaceEntityCount": 109,
+      "entityClasses": {
+        "LINE": 70,
+        "TEXT": 39
+      },
+      "scannedLiveEntityCount": 159,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/model-and-coordination/BIM-plan-L01.dxf",
+      "sha256": "76d37613b7e57d433f9e0804ad87ecb6dfbda15866c0f33e8625a1d758c75651",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 2267,
+      "entityClasses": {
+        "LINE": 2251,
+        "TEXT": 16
+      },
+      "scannedLiveEntityCount": 2334,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/model-and-coordination/BIM-plan-L02.dxf",
+      "sha256": "4a8317468ff261d58870797e83bd55c3e586968fa43d422b866a544e3c53d2ba",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 2176,
+      "entityClasses": {
+        "LINE": 2160,
+        "TEXT": 16
+      },
+      "scannedLiveEntityCount": 2243,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/model-and-coordination/BIM-section-L01-x.dxf",
+      "sha256": "3d02254e0baea29ae436186a9f7944271979afef7c0a418cc1ba85969d59facf",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 1269,
+      "entityClasses": {
+        "LINE": 1262,
+        "TEXT": 7
+      },
+      "scannedLiveEntityCount": 1336,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/model-and-coordination/BIM-section-L01-y.dxf",
+      "sha256": "b06f2cad896fe31046f020384a5f81fae51a334d4c3cec04989bbeb2a33f444b",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 957,
+      "entityClasses": {
+        "LINE": 950,
+        "TEXT": 7
+      },
+      "scannedLiveEntityCount": 1024,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/model-and-coordination/BIM-elevation-L01-x.dxf",
+      "sha256": "6c3c68c86277881bb00aa2d1f51242d0c2cda1a1b9705edd70c0e558e929a878",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 885,
+      "entityClasses": {
+        "LINE": 878,
+        "TEXT": 7
+      },
+      "scannedLiveEntityCount": 952,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/model-and-coordination/BIM-elevation-L01-y.dxf",
+      "sha256": "0e9e18456e0ba28cfa52dbf208a11d769bdf86bf48a5eed3bc43ef02a642dd7a",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 1129,
+      "entityClasses": {
+        "LINE": 1122,
+        "TEXT": 7
+      },
+      "scannedLiveEntityCount": 1196,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/disciplines/architecture/L01.dxf",
+      "sha256": "fb945bf0ab0dea1f02a2ec8df573854b93e184ea3f09abfd74568522dd4c96a5",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 1832,
+      "entityClasses": {
+        "LINE": 1816,
+        "TEXT": 16
+      },
+      "scannedLiveEntityCount": 1899,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/disciplines/architecture/L02.dxf",
+      "sha256": "116b14f60e488f8f3f1a1e9322915d8f056894e1cf2972729f333d0e8efeefa7",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 1773,
+      "entityClasses": {
+        "LINE": 1757,
+        "TEXT": 16
+      },
+      "scannedLiveEntityCount": 1840,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/disciplines/structure/L01.dxf",
+      "sha256": "788ec8338f8362f6986eb1066d5b4ec9c926a09b5e48b00a4149a18b0dc0ca18",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 197,
+      "entityClasses": {
+        "LINE": 192,
+        "TEXT": 5
+      },
+      "scannedLiveEntityCount": 264,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/disciplines/structure/L02.dxf",
+      "sha256": "0054536b4f431f75a0e61818122a90be456b1d5bef2d731d9abf19cc85bad6f9",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 165,
+      "entityClasses": {
+        "LINE": 160,
+        "TEXT": 5
+      },
+      "scannedLiveEntityCount": 232,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/disciplines/hvac/L01.dxf",
+      "sha256": "0fb6887cbcc78c4fe1a67f1974a663c1f69d7889abeaeae5fbf25af8d00261be",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 27,
+      "entityClasses": {
+        "LINE": 22,
+        "TEXT": 5
+      },
+      "scannedLiveEntityCount": 94,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/disciplines/hvac/L02.dxf",
+      "sha256": "79cf5088ae8c287569e774c7301987edab75b5ef226fd37416fec75671016558",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 27,
+      "entityClasses": {
+        "LINE": 22,
+        "TEXT": 5
+      },
+      "scannedLiveEntityCount": 94,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/disciplines/plumbing/L01.dxf",
+      "sha256": "de40d37a41ffe24f520c5bf2919626e474a10d059d5a966273f2ba6623904a13",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 236,
+      "entityClasses": {
+        "LINE": 231,
+        "TEXT": 5
+      },
+      "scannedLiveEntityCount": 303,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/disciplines/plumbing/L02.dxf",
+      "sha256": "2f6288afa8279e58ea8802a3a65c50d5ddc092d55a8fe2af1bf03ad686552707",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 236,
+      "entityClasses": {
+        "LINE": 231,
+        "TEXT": 5
+      },
+      "scannedLiveEntityCount": 303,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/disciplines/electrical/L01.dxf",
+      "sha256": "1ebf9e5d696ade93fcba7aa8deedc7d1913ab82334b8bfa49d0910790868b941",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 19,
+      "entityClasses": {
+        "LINE": 14,
+        "TEXT": 5
+      },
+      "scannedLiveEntityCount": 86,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    },
+    {
+      "file": "bim-and-coordination/disciplines/electrical/L02.dxf",
+      "sha256": "f7e5bda17f42f1a101db22cdb473d21bf91919ff5c801280742121ee69f0795a",
+      "version": "AC1021",
+      "insunits": 4,
+      "modelspaceEntityCount": 19,
+      "entityClasses": {
+        "LINE": 14,
+        "TEXT": 5
+      },
+      "scannedLiveEntityCount": 86,
+      "nonFiniteNumericValues": 0,
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "sourceUnchanged": true
+    }
+  ],
+  "ifcFiles": [
+    {
+      "file": "bim-and-coordination/model-and-coordination/model.ifc",
+      "sha256": "9cc233be4deaedfa6fc498a8a703fc9e348752d575708f3378f4292a0e536d25",
+      "schema": "IFC4",
+      "entityClasses": {
+        "IfcArbitraryProfileDefWithVoids": 1,
+        "IfcAxis2Placement2D": 197,
+        "IfcAxis2Placement3D": 211,
+        "IfcBeam": 4,
+        "IfcBeamType": 1,
+        "IfcBuilding": 1,
+        "IfcBuildingElementProxy": 2,
+        "IfcBuildingElementProxyType": 1,
+        "IfcBuildingStorey": 2,
+        "IfcCableCarrierSegment": 2,
+        "IfcCableCarrierSegmentType": 1,
+        "IfcCartesianPoint": 418,
+        "IfcCircleHollowProfileDef": 3,
+        "IfcClassification": 1,
+        "IfcClassificationReference": 16,
+        "IfcColourRgb": 5,
+        "IfcColumn": 16,
+        "IfcColumnType": 1,
+        "IfcDirection": 97,
+        "IfcDistributionSystem": 3,
+        "IfcDoor": 22,
+        "IfcDoorType": 1,
+        "IfcDuctSegment": 2,
+        "IfcDuctSegmentType": 1,
+        "IfcElementQuantity": 157,
+        "IfcExtrudedAreaSolid": 198,
+        "IfcFooting": 8,
+        "IfcFootingType": 1,
+        "IfcFurniture": 1,
+        "IfcFurnitureType": 1,
+        "IfcGeometricRepresentationContext": 1,
+        "IfcLocalPlacement": 168,
+        "IfcMaterial": 5,
+        "IfcMaterialDefinitionRepresentation": 5,
+        "IfcMaterialProperties": 5,
+        "IfcOpeningElement": 34,
+        "IfcPipeSegment": 3,
+        "IfcPipeSegmentType": 1,
+        "IfcPolyline": 2,
+        "IfcProductDefinitionShape": 162,
+        "IfcProject": 1,
+        "IfcPropertySet": 153,
+        "IfcPropertySingleValue": 708,
+        "IfcQuantityArea": 260,
+        "IfcQuantityLength": 269,
+        "IfcQuantityVolume": 214,
+        "IfcRailingType": 1,
+        "IfcRectangleHollowProfileDef": 4,
+        "IfcRectangleProfileDef": 190,
+        "IfcRelAggregates": 7,
+        "IfcRelAssignsToGroup": 3,
+        "IfcRelAssociatesClassification": 148,
+        "IfcRelAssociatesMaterial": 125,
+        "IfcRelConnectsElements": 6,
+        "IfcRelContainedInSpatialStructure": 2,
+        "IfcRelDefinesByProperties": 292,
+        "IfcRelDefinesByType": 17,
+        "IfcRelFillsElement": 32,
+        "IfcRelReferencedInSpatialStructure": 2,
+        "IfcRelVoidsElement": 34,
+        "IfcSIUnit": 5,
+        "IfcShapeRepresentation": 162,
+        "IfcSite": 1,
+        "IfcSlab": 4,
+        "IfcSlabType": 3,
+        "IfcSpace": 22,
+        "IfcSpaceType": 1,
+        "IfcStair": 2,
+        "IfcStairFlight": 4,
+        "IfcStairFlightType": 1,
+        "IfcStairType": 1,
+        "IfcStyledItem": 5,
+        "IfcStyledRepresentation": 5,
+        "IfcSurfaceStyle": 5,
+        "IfcSurfaceStyleShading": 5,
+        "IfcUnitAssignment": 1,
+        "IfcWall": 28,
+        "IfcWallType": 1,
+        "IfcWindow": 10,
+        "IfcWindowType": 1
+      },
+      "ifcElementCount": 142,
+      "physicalElementCountIncludingAssemblies": 108,
+      "representedPhysicalElementCount": 106,
+      "physicalElementClasses": {
+        "IfcBeam": 4,
+        "IfcBuildingElementProxy": 2,
+        "IfcCableCarrierSegment": 2,
+        "IfcColumn": 16,
+        "IfcDoor": 22,
+        "IfcDuctSegment": 2,
+        "IfcFooting": 8,
+        "IfcFurniture": 1,
+        "IfcPipeSegment": 3,
+        "IfcSlab": 4,
+        "IfcStair": 2,
+        "IfcStairFlight": 4,
+        "IfcWall": 28,
+        "IfcWindow": 10
+      },
+      "notAnnotationOnly": true,
+      "nonFiniteNumericValues": 0,
+      "sourceUnchanged": true,
+      "scope": "Parsed IFC attributes and physical representations; no full geometric or statutory validation"
+    }
+  ],
+  "productionSheets": [
+    {
+      "id": "sample-01-001",
+      "lineCount": 28,
+      "textCount": 24,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-01-002",
+      "lineCount": 28,
+      "textCount": 21,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-01-003",
+      "lineCount": 14,
+      "textCount": 10,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-02-001",
+      "lineCount": 219,
+      "textCount": 210,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-02-002",
+      "lineCount": 76,
+      "textCount": 64,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-02-003",
+      "lineCount": 219,
+      "textCount": 179,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-02-004",
+      "lineCount": 175,
+      "textCount": 145,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-03-001",
+      "lineCount": 30,
+      "textCount": 23,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-03-002",
+      "lineCount": 46,
+      "textCount": 33,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-03-003",
+      "lineCount": 28,
+      "textCount": 16,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-03-004",
+      "lineCount": 34,
+      "textCount": 21,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-03-005",
+      "lineCount": 34,
+      "textCount": 24,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-04-001",
+      "lineCount": 30,
+      "textCount": 23,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-04-002",
+      "lineCount": 54,
+      "textCount": 43,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-04-003",
+      "lineCount": 30,
+      "textCount": 27,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-04-004",
+      "lineCount": 28,
+      "textCount": 22,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-04-005",
+      "lineCount": 14,
+      "textCount": 10,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-05-001",
+      "lineCount": 219,
+      "textCount": 217,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-05-002",
+      "lineCount": 32,
+      "textCount": 21,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-05-003",
+      "lineCount": 32,
+      "textCount": 27,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-05-004",
+      "lineCount": 28,
+      "textCount": 17,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-05-005",
+      "lineCount": 34,
+      "textCount": 21,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-05-006",
+      "lineCount": 34,
+      "textCount": 24,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-06-001",
+      "lineCount": 40,
+      "textCount": 31,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-06-002",
+      "lineCount": 32,
+      "textCount": 25,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-06-003",
+      "lineCount": 28,
+      "textCount": 16,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-06-004",
+      "lineCount": 34,
+      "textCount": 21,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-06-005",
+      "lineCount": 34,
+      "textCount": 24,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-07-001",
+      "lineCount": 54,
+      "textCount": 44,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-07-002",
+      "lineCount": 50,
+      "textCount": 37,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-07-003",
+      "lineCount": 35,
+      "textCount": 18,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-07-004",
+      "lineCount": 40,
+      "textCount": 24,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-07-005",
+      "lineCount": 42,
+      "textCount": 29,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-08-001",
+      "lineCount": 43,
+      "textCount": 34,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-08-002",
+      "lineCount": 43,
+      "textCount": 33,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-08-003",
+      "lineCount": 35,
+      "textCount": 18,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-08-004",
+      "lineCount": 40,
+      "textCount": 24,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-08-005",
+      "lineCount": 42,
+      "textCount": 29,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-09-001",
+      "lineCount": 54,
+      "textCount": 54,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-09-002",
+      "lineCount": 35,
+      "textCount": 18,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-09-003",
+      "lineCount": 40,
+      "textCount": 24,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-09-004",
+      "lineCount": 42,
+      "textCount": 29,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-10-001",
+      "lineCount": 30,
+      "textCount": 24,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-10-002",
+      "lineCount": 32,
+      "textCount": 25,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-10-003",
+      "lineCount": 39,
+      "textCount": 20,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-10-004",
+      "lineCount": 46,
+      "textCount": 27,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-10-005",
+      "lineCount": 42,
+      "textCount": 29,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-11-001",
+      "lineCount": 82,
+      "textCount": 62,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-11-002",
+      "lineCount": 199,
+      "textCount": 157,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-11-003",
+      "lineCount": 55,
+      "textCount": 45,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-12-001",
+      "lineCount": 166,
+      "textCount": 89,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-12-002",
+      "lineCount": 88,
+      "textCount": 51,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-13-001",
+      "lineCount": 136,
+      "textCount": 79,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-14-001",
+      "lineCount": 70,
+      "textCount": 39,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-15-001",
+      "lineCount": 46,
+      "textCount": 27,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-16-001",
+      "lineCount": 76,
+      "textCount": 42,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-17-001",
+      "lineCount": 58,
+      "textCount": 33,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "sample-18-001",
+      "lineCount": 70,
+      "textCount": 39,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    }
+  ],
+  "numericChecks": [
+    {
+      "id": "site.cut",
+      "actual": 4.166666666666667,
+      "expected": 4.166666666666667,
+      "unit": "m³",
+      "absoluteTolerance": 4.166666666666667e-08,
+      "formula": "Negative subtriangle: area 12.5 × depth 1 / 3",
+      "passed": true
+    },
+    {
+      "id": "site.fill",
+      "actual": 20.833333333333336,
+      "expected": 20.833333333333332,
+      "unit": "m³",
+      "absoluteTolerance": 2.0833333333333333e-07,
+      "formula": "Net 50/3 plus cut 25/6",
+      "passed": true
+    },
+    {
+      "id": "site.net",
+      "actual": 16.666666666666668,
+      "expected": 16.666666666666668,
+      "unit": "m³",
+      "absoluteTolerance": 1.6666666666666668e-07,
+      "formula": "50 × (1 - 1 + 1) / 3",
+      "passed": true
+    },
+    {
+      "id": "architecture.room-area",
+      "actual": 908.2400000014688,
+      "expected": 908.240000001469,
+      "unit": "m²",
+      "absoluteTolerance": 9.08240000001469e-06,
+      "formula": "Independent sum of the fixture rectangular space widths × depths",
+      "passed": true
+    },
+    {
+      "id": "egress.distance",
+      "actual": 10,
+      "expected": 10,
+      "unit": "m",
+      "absoluteTolerance": 1e-07,
+      "formula": "Two supplied edges 6 + 4",
+      "passed": true
+    },
+    {
+      "id": "interiors.wall",
+      "actual": 52,
+      "expected": 52,
+      "unit": "m²",
+      "absoluteTolerance": 5.2e-07,
+      "formula": "Perimeter × height minus opening",
+      "passed": true
+    },
+    {
+      "id": "interiors.material",
+      "actual": 0.966,
+      "expected": 0.9660000000000001,
+      "unit": "m³",
+      "absoluteTolerance": 1e-08,
+      "formula": "Surface area × explicit layer thickness × explicit waste",
+      "passed": true
+    },
+    {
+      "id": "interiors.material-carbon",
+      "actual": 193.20000000000002,
+      "expected": 193.20000000000002,
+      "unit": "kgCO2e",
+      "absoluteTolerance": 1.9320000000000003e-06,
+      "formula": "Order volume × explicit density × factor",
+      "passed": true
+    },
+    {
+      "id": "rc.provided-area",
+      "actual": 1256.6370614359173,
+      "expected": 1256.6370614359173,
+      "unit": "mm²",
+      "absoluteTolerance": 1.2566370614359173e-05,
+      "formula": "4 × pi × 20² / 4",
+      "passed": true
+    },
+    {
+      "id": "rc.provided-capacity",
+      "actual": 182.88923507459458,
+      "expected": 182.88923507459458,
+      "unit": "kN·m",
+      "absoluteTolerance": 1.8288923507459459e-06,
+      "formula": "Force equilibrium then M = fy As (d-x/2)",
+      "passed": true
+    },
+    {
+      "id": "hvac.coincident-peak",
+      "actual": 6220,
+      "expected": 6220,
+      "unit": "W",
+      "absoluteTolerance": 6.220000000000001e-05,
+      "formula": "First interval sum of independently listed component heat balances",
+      "passed": true
+    },
+    {
+      "id": "hvac.noncoincident",
+      "actual": 6280,
+      "expected": 6280,
+      "unit": "W",
+      "absoluteTolerance": 6.28e-05,
+      "formula": "Sum of separate room maxima, deliberately distinct from coincident maximum",
+      "passed": true
+    },
+    {
+      "id": "hvac.energy",
+      "actual": 10.76,
+      "expected": 10.76,
+      "unit": "kWh",
+      "absoluteTolerance": 1.076e-07,
+      "formula": "Two one-hour intervals",
+      "passed": true
+    },
+    {
+      "id": "electrical.source-current",
+      "actual": 17.320508075688775,
+      "expected": 17.320508075688775,
+      "unit": "A",
+      "absoluteTolerance": 1.7320508075688775e-07,
+      "formula": "Balanced unity-power-factor current P / (sqrt(3) V)",
+      "passed": true
+    },
+    {
+      "id": "electrical.remote-drop",
+      "actual": 2.1,
+      "expected": 2.1,
+      "unit": "V",
+      "absoluteTolerance": 2.1000000000000003e-08,
+      "formula": "Shared trunk and branch drop are additive",
+      "passed": true
+    },
+    {
+      "id": "intelligent.storage",
+      "actual": 0.6652800000000001,
+      "expected": 0.6652800000000001,
+      "unit": "TB",
+      "absoluteTolerance": 1e-08,
+      "formula": "Bitrate × retention / 8, decimal TB, explicit 10% overhead",
+      "passed": true
+    },
+    {
+      "id": "intelligent.ups",
+      "actual": 1.2307692307692308,
+      "expected": 1.2307692307692308,
+      "unit": "h",
+      "absoluteTolerance": 1.2307692307692308e-08,
+      "formula": "Explicit usable battery energy / battery draw",
+      "passed": true
+    },
+    {
+      "id": "plumbing.root-flow",
+      "actual": 0.0005,
+      "expected": 0.0005,
+      "unit": "m³/s",
+      "absoluteTolerance": 1e-08,
+      "formula": "Two prescribed simultaneous terminal demands",
+      "passed": true
+    },
+    {
+      "id": "plumbing.velocity",
+      "actual": 0.25464790894703254,
+      "expected": 0.25464790894703254,
+      "unit": "m/s",
+      "absoluteTolerance": 1e-08,
+      "formula": "Continuity Q / circular area",
+      "passed": true
+    },
+    {
+      "id": "fire.command-delay",
+      "actual": 0,
+      "expected": 0,
+      "unit": "s",
+      "absoluteTolerance": 1e-08,
+      "formula": "Explicit zero-delay action",
+      "passed": true
+    },
+    {
+      "id": "frame.tip-z",
+      "actual": 0.014999999999999996,
+      "expected": 0.014999999999999998,
+      "unit": "m",
+      "absoluteTolerance": 1e-08,
+      "formula": "Euler-Bernoulli cantilever tip force and end moment superposition",
+      "passed": true
+    },
+    {
+      "id": "energy.electric-demand",
+      "actual": 14.5,
+      "expected": 14.5,
+      "unit": "kWh",
+      "absoluteTolerance": 1.4500000000000001e-07,
+      "formula": "Explicit three-hour thermal service and COP plus auxiliary demands",
+      "passed": true
+    },
+    {
+      "id": "energy.grid-import",
+      "actual": 3.5,
+      "expected": 3.5,
+      "unit": "kWh",
+      "absoluteTolerance": 3.5e-08,
+      "formula": "First-hour demand; second interval contemporaneously covered by PV",
+      "passed": true
+    },
+    {
+      "id": "energy.carbon",
+      "actual": 1.75,
+      "expected": 1.75,
+      "unit": "kgCO2e",
+      "absoluteTolerance": 1.75e-08,
+      "formula": "Grid import × synthetic factor, with no export credit",
+      "passed": true
+    },
+    {
+      "id": "energy.compare",
+      "actual": 6,
+      "expected": 6.0,
+      "unit": "kWh",
+      "absoluteTolerance": 6.000000000000001e-08,
+      "formula": "Independent baseline-minus-design demand",
+      "passed": true
+    },
+    {
+      "id": "legacy.sensible",
+      "actual": 1700,
+      "expected": 1700.0,
+      "unit": "W",
+      "absoluteTolerance": 1.7e-05,
+      "formula": "UA deltaT + explicit gains + outdoor air sensible heat",
+      "passed": true
+    },
+    {
+      "id": "legacy.ventilation",
+      "actual": 0.15,
+      "expected": 0.15,
+      "unit": "m³/s",
+      "absoluteTolerance": 1e-08,
+      "formula": "Explicit summed person and area rates",
+      "passed": true
+    },
+    {
+      "id": "legacy.electrical-current",
+      "actual": 12.499999999999998,
+      "expected": 12.5,
+      "unit": "A",
+      "absoluteTolerance": 1.25e-07,
+      "formula": "Demand real power / power factor / circuit voltage",
+      "passed": true
+    },
+    {
+      "id": "legacy.rainwater",
+      "actual": 0.022222222222222223,
+      "expected": 0.022222222222222223,
+      "unit": "m³/s",
+      "absoluteTolerance": 1e-08,
+      "formula": "CIA with mm/h to L/s and m³/s conversion",
+      "passed": true
+    },
+    {
+      "id": "legacy.pump",
+      "actual": 2725,
+      "expected": 2725.0,
+      "unit": "W",
+      "absoluteTolerance": 2.725e-05,
+      "formula": "rho g Q H / pump efficiency / motor efficiency",
+      "passed": true
+    }
+  ],
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false,
+  "limitations": [
+    "Not a native AutoCAD/Revit/SketchUp or commercial solver acceptance; no native DWG conversion is run.",
+    "IFC representations/attributes are parsed; no full geometry equivalence or statutory project design is verified.",
+    "Sheet extents use available ezdxf fonts after decoding Unicode escapes; native CAD font substitution and printing remain separate checks.",
+    "Unknown project inputs and professional review issues remain unknown; synthetic tests do not fill those gaps.",
+    "Numerical oracles apply only to the exact repository fixture, not arbitrary projects or standards."
+  ]
+}

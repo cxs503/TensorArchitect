@@ -1,0 +1,149 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createDesignProduction,normalizeDesignProduction,createProductionTask,createProductionExample,runDesignProduction,createProductionDelivery,listProductionTools} from '../dist/core/design-production.js';
+import {createStructuralDesignExample} from '../dist/core/structural-design.js';
+import {productionOutputUnit,productionInputUnit,runProductionTool} from '../dist/core/production-tools.js';
+import {readBCFArchive} from '../dist/core/bim-exchange.js';
+
+const time={createdAt:'2026-12-08T10:00:00.000Z'},encode=new TextEncoder(),decode=new TextDecoder();
+const sha=value=>createHash('sha256').update(value).digest('hex');
+const taskBy=(r,id)=>r.tasks.find(t=>t.id===id);
+const near=(actual,expected,tolerance=1e-10)=>assert.ok(Math.abs(actual-expected)<=tolerance*Math.max(1,Math.abs(expected)),`${actual} != ${expected}`);
+const fromTask=(targetPath,sourceId,path,unit)=>({targetPath,source:{kind:'task',id:sourceId,path,unit},targetUnit:unit});
+const fromParameter=(targetPath,sourceId,unit)=>({targetPath,source:{kind:'parameter',id:sourceId},targetUnit:unit});
+function rcTask(id){return createProductionTask('structure.rc.rectangular-flexure',{taskId:id,example:true});}
+function parameter({id='moment',value=100,status='provisional',source='合成参数来源 A'}={}){return {id,label:'显式合成设计弯矩',discipline:'structure',kind:'number',unit:'kN·m',value,status,source,confirmedBy:'',note:'仅用于软件回归验证'};}
+function linkedStructural(){
+  const e=createStructuralDesignExample(),w=createDesignProduction({project:e.project,name:'合成结构依赖链（非实际工程）'});w.requiredDisciplines=['structure'];
+  const build=createProductionTask('structure.model.from-bim',{taskId:'build-frame',project:e.project});build.input={...e.builderInput,project:null};build.objectIds=['SYNTH-COLUMN','SYNTH-BEAM'];build.basis={status:'provisional',source:'公开合成建模输入；非实际项目设计依据'};
+  const solve=createProductionTask('structure.frame3d.combinations',{taskId:'solve-frame',project:e.project});solve.input={model:null,options:e.frameOptions};solve.objectIds=[...build.objectIds];solve.bindings=[fromTask(['model'],'build-frame',['results','model'],'frame3d-model')];solve.basis={...build.basis};
+  const request=createProductionTask('structure.external.prepare',{taskId:'external-request',project:e.project});request.input={project:null,model:null,...e.externalRequestSettings};request.objectIds=[...build.objectIds];request.dependsOn=['solve-frame'];request.bindings.push(fromTask(['model'],'build-frame',['results','model'],'frame3d-model'));request.basis={...build.basis};
+  w.tasks=[build,solve,request];return {workspace:normalizeDesignProduction(w),analyticCheck:e.analyticCheck};
+}
+function reviewed(w,report,taskId='rc'){
+  w.reviews=[{id:'review-1',taskId,role:'checker',reviewer:'合成测试记录人',date:time.createdAt,decision:'accepted',resultSHA256:taskBy(report,taskId).resultSHA256,note:'软件验证记录，不是真实工程签章'}];return w;
+}
+
+test('empty production has no automatic examples, no calculation and no implied construction readiness',async()=>{
+  const w=createDesignProduction(),r=await runDesignProduction(w,time);assert.equal(w.project,null);assert.deepEqual(w.tasks,[]);assert.equal(r.summary.calculatedCount,0);assert.equal(r.coverage.length,10);assert.ok(r.coverage.every(c=>c.calculatedCount===0&&c.readyForConstruction===false));
+  for(const key of ['engineeringApproved','regulatoryComplianceChecked','readyForConstruction'])assert.equal(r[key],false);assert.equal(r.summary.professionalSignoff,false);
+  const blank=rcTask('comparison'),fresh=createProductionTask(blank.toolId,{taskId:'blank'});assert.equal(fresh.input.momentDesignKNm,null);assert.equal(blank.input.momentDesignKNm,100);assert.notEqual(fresh.basis.source,blank.basis.source);
+});
+
+test('actual BIM -> analysis model -> frame wrapper -> external task runs in dependency order',async()=>{
+  const {workspace:w,analyticCheck}=linkedStructural(),before=structuredClone(w),r=await runDesignProduction(w,time);
+  assert.deepEqual(w,before);assert.deepEqual(r.tasks.map(t=>t.status),['prepared','calculated','awaiting-external']);assert.equal(r.summary.preparedCount,1);assert.equal(r.summary.calculatedCount,1);assert.equal(r.summary.waitingExternalCount,1);assert.equal(r.summary.importedCount,0);
+  const model=taskBy(r,'build-frame').result.results.model,solve=taskBy(r,'solve-frame'),tip=solve.result.results.loadCases.find(c=>c.selection.id===analyticCheck.caseId).nodes.find(n=>n.id===analyticCheck.nodeId);
+  assert.deepEqual(solve.input.model,model);analyticCheck.displacementM.forEach((v,i)=>near(tip.displacement[i],v));analyticCheck.rotationRad.forEach((v,i)=>near(tip.rotation[i],v));assert.equal(solve.association,'current-reference');
+  assert.equal(solve.upstream[0].resultSHA256,taskBy(r,'build-frame').resultSHA256);assert.equal(solve.upstream[0].unit,'frame3d-model');
+  const pending=taskBy(r,'external-request');assert.equal(pending.result.results.externalSolverExecuted,false);assert.equal(pending.result.results.task.project.sha256,model.sourceModelHash);assert.equal(pending.result.results.task.mapping.length,2);
+  assert.ok(!r.coverage[0].missingConfiguredTools.includes('structure.model.from-bim'));assert.ok(!r.coverage[0].missingConfiguredTools.includes('structure.frame3d.combinations'));assert.equal(r.readyForConstruction,false);
+});
+
+test('dependency reordering preserves calculation results and output binding hashes',async()=>{
+  const {workspace:w}=linkedStructural(),first=await runDesignProduction(w,time);w.tasks.reverse();const second=await runDesignProduction(w,time);
+  assert.deepEqual(second.tasks.map(t=>t.id),['external-request','solve-frame','build-frame']);
+  for(const id of ['build-frame','solve-frame','external-request']){assert.equal(taskBy(first,id).status,taskBy(second,id).status);assert.equal(taskBy(first,id).inputSHA256,taskBy(second,id).inputSHA256);assert.equal(taskBy(first,id).resultSHA256,taskBy(second,id).resultSHA256);}
+});
+
+test('external preparation does not satisfy a calculation dependency',async()=>{
+  const {workspace:w}=linkedStructural(),next=rcTask('after-external');next.dependsOn=['external-request'];w.tasks.push(next);const r=await runDesignProduction(w,time);
+  assert.equal(taskBy(r,'external-request').status,'awaiting-external');assert.equal(taskBy(r,'after-external').status,'blocked');assert.match(taskBy(r,'after-external').error.message,/没有当前可用结果/);assert.equal(r.summary.calculatedCount,1);
+});
+
+test('external importer may consume the prepared contract but still waits for actual response bytes',async()=>{
+  const {workspace:w}=linkedStructural(),task=createProductionTask('structure.external.import',{taskId:'receive-external',project:w.project});
+  task.bindings.push(fromTask(['task'],'external-request',['results','task'],'structural-external-task'),fromParameter(['response'],'external-response','structural-external-response'));task.input={project:null,task:null,response:null};
+  w.parameters.push({id:'external-response',label:'实际外部软件响应及报告内容',discipline:'structure',kind:'json',unit:'structural-external-response',value:null,status:'missing',source:'',confirmedBy:'',note:'无实际求解器运行时保持缺失'});w.tasks.push(task);
+  const r=await runDesignProduction(w,time),received=taskBy(r,'receive-external');assert.equal(received.status,'blocked');assert.match(received.error.message,/缺少参数/);assert.equal(received.result,null);assert.equal(r.summary.waitingExternalCount,1);assert.equal(r.summary.importedCount,0);
+});
+
+test('missing parameters and source documents block only their dependent tasks',async()=>{
+  const w=createDesignProduction(),good=rcTask('independent'),pending=rcTask('needs-moment');pending.bindings=[fromParameter(['momentDesignKNm'],'moment','kN·m')];w.parameters=[parameter({value:null,status:'missing',source:''})];w.sources=[{id:'geotechnical',name:'后续待补勘察报告',format:'PDF',version:'',sha256:null,status:'pending',note:'缺项不阻断独立软件算例'}];w.tasks=[pending,good];
+  const r=await runDesignProduction(w,time);assert.equal(taskBy(r,'needs-moment').status,'blocked');assert.equal(taskBy(r,'independent').status,'calculated');assert.equal(r.summary.missingParameterCount,1);assert.ok(r.issues.some(i=>i.kind==='missing-source'));
+  w.parameters[0]=parameter();const completed=await runDesignProduction(w,time);assert.equal(taskBy(completed,'needs-moment').status,'calculated');assert.equal(completed.summary.calculatedCount,2);
+});
+
+test('review records become stale when only parameter provenance changes',async()=>{
+  const w=createDesignProduction(),task=rcTask('rc');task.bindings=[fromParameter(['momentDesignKNm'],'moment','kN·m')];w.parameters=[parameter()];w.tasks=[task];const first=await runDesignProduction(w,time);reviewed(w,first);
+  const current=await runDesignProduction(w,time);assert.equal(current.reviews[0].status,'current-record');assert.equal(current.reviews[0].identityVerified,false);assert.equal(current.reviews[0].professionalSignoff,false);
+  w.parameters[0].source='修订后来源 B，数值保持相同';const revised=await runDesignProduction(w,time);assert.equal(revised.reviews[0].status,'stale-record');assert.notEqual(taskBy(first,'rc').inputSHA256,taskBy(revised,'rc').inputSHA256);assert.deepEqual(taskBy(first,'rc').result.results,taskBy(revised,'rc').result.results);
+});
+
+test('task basis and parameter confirmation changes invalidate the result identity and old review',async()=>{
+  const w=createDesignProduction();w.tasks=[rcTask('rc')];const first=await runDesignProduction(w,time);reviewed(w,first);w.tasks[0].basis={status:'confirmed',source:'新的可追溯设计输入依据'};const revised=await runDesignProduction(w,time);assert.equal(revised.reviews[0].status,'stale-record');assert.notEqual(taskBy(first,'rc').resultSHA256,taskBy(revised,'rc').resultSHA256);
+  w.tasks[0].bindings=[fromParameter(['momentDesignKNm'],'moment','kN·m')];w.parameters=[parameter()];const provisional=await runDesignProduction(w,time);reviewed(w,provisional);w.parameters[0].status='confirmed';w.parameters[0].confirmedBy='合成确认记录人';const confirmed=await runDesignProduction(w,time);assert.equal(confirmed.reviews[0].status,'stale-record');
+});
+
+test('an upstream evidence-only change propagates into the dependent result and review digest',async()=>{
+  const w=createDesignProduction(),a=rcTask('source-rc'),b=rcTask('dependent-rc');b.bindings=[fromTask(['momentDesignKNm'],'source-rc',['results','selected','capacityKNm'],'kN·m')];w.tasks=[b,a];let first=await runDesignProduction(w,time);assert.equal(taskBy(first,'dependent-rc').status,'calculated');reviewed(w,first,'dependent-rc');
+  a.basis.source='另一份合成来源；数值不变';const revised=await runDesignProduction(w,time);assert.equal(revised.reviews[0].status,'stale-record');assert.equal(taskBy(first,'dependent-rc').input.momentDesignKNm,taskBy(revised,'dependent-rc').input.momentDesignKNm);assert.notEqual(taskBy(first,'dependent-rc').inputSHA256,taskBy(revised,'dependent-rc').inputSHA256);
+});
+
+test('project change preserves bindings and makes all linked calculations stale without disabling independent work',async()=>{
+  const {workspace:w}=linkedStructural();w.tasks.push(rcTask('independent'));const previousKeys=w.tasks.slice(0,3).map(t=>t.projectKey);w.project.bim.elements.find(e=>e.id==='SYNTH-BEAM').geometry.end[0]+=.1;
+  assert.deepEqual(normalizeDesignProduction(w).tasks.slice(0,3).map(t=>t.projectKey),previousKeys);const r=await runDesignProduction(w,time);assert.ok(r.tasks.slice(0,3).every(t=>t.status==='stale'&&t.result===null));assert.equal(taskBy(r,'independent').status,'calculated');assert.equal(r.summary.staleCount,3);
+});
+
+test('failed sections do not become available to dependents and disabled work is never executed',async()=>{
+  const w=createDesignProduction(),a=rcTask('fails'),b=rcTask('dependent'),disabled=rcTask('disabled');a.input.material.xiLimit=.01;b.dependsOn=['fails'];disabled.enabled=false;disabled.input={nonsense:true};w.tasks=[a,b,disabled];
+  const r=await runDesignProduction(w,time);assert.equal(taskBy(r,'fails').status,'requires-correction');assert.equal(taskBy(r,'dependent').status,'blocked');assert.equal(taskBy(r,'disabled').status,'disabled');assert.equal(taskBy(r,'disabled').result,null);assert.equal(r.summary.calculatedCount,0);
+});
+
+test('dependency cycles, missing IDs and self references are rejected before execution',()=>{
+  const w=createDesignProduction(),a=rcTask('a'),b=rcTask('b');a.dependsOn=['b'];b.dependsOn=['a'];w.tasks=[a,b];assert.throws(()=>normalizeDesignProduction(w),/环/);
+  b.dependsOn=[];a.dependsOn=['missing'];assert.throws(()=>normalizeDesignProduction(w),/依赖无效/);a.dependsOn=['a'];assert.throws(()=>normalizeDesignProduction(w),/依赖无效/);
+});
+
+test('binding units are verified against both actual producer paths and consumer fields',async()=>{
+  const w=createDesignProduction(),a=rcTask('producer'),b=rcTask('consumer');w.tasks=[a,b];
+  b.bindings=[fromTask(['momentDesignKNm'],'producer',['results','selected','steelAreaMm2'],'kN·m')];let r=await runDesignProduction(w,time);assert.equal(taskBy(r,'consumer').status,'blocked');assert.match(taskBy(r,'consumer').error.message,/上游结果的实际单位/);
+  b.bindings=[fromTask(['momentDesignKNm'],'producer',['results','selected','steelAreaMm2'],'mm²')];r=await runDesignProduction(w,time);assert.equal(taskBy(r,'consumer').status,'blocked');assert.match(taskBy(r,'consumer').error.message,/目标输入的实际单位/);
+  b.bindings=[fromTask(['momentDesignKNm'],'producer',['inputs','momentDesignKNm'],'kN·m')];r=await runDesignProduction(w,time);assert.equal(taskBy(r,'consumer').status,'blocked');assert.match(taskBy(r,'consumer').error.message,/上游结果的实际单位/);
+  assert.equal(productionOutputUnit(a.toolId,['results','candidates','0','steelAreaMm2']),'mm²');assert.equal(productionOutputUnit(a.toolId,['results','candidates','map','steelAreaMm2']),null);assert.equal(productionInputUnit(b.toolId,['material','fcDesignMPa']),'MPa');
+});
+
+test('unmapped paths, overlapping writes and sparse-array bindings cannot overwrite hidden state',async()=>{
+  const w=createDesignProduction(),t=rcTask('target');w.parameters=[parameter()];w.tasks=[t];t.bindings=[fromParameter(['__proto__','polluted'],'moment','kN·m')];assert.throws(()=>normalizeDesignProduction(w),/路径/);assert.equal({}.polluted,undefined);
+  t.bindings=[fromParameter(['material'],'moment','kN·m'),fromParameter(['material','fcDesignMPa'],'moment','kN·m')];assert.throws(()=>normalizeDesignProduction(w),/覆盖/);
+  w.parameters[0].unit='mm';t.bindings=[fromParameter(['bars','diametersMm','99'],'moment','mm')];const r=await runDesignProduction(w,time);assert.equal(taskBy(r,'target').status,'blocked');assert.match(taskBy(r,'target').error.message,/稀疏数组/);
+});
+
+test('unknown results, approval booleans, accessors, cycles and nonfinite project JSON are not trusted',()=>{
+  const w=createDesignProduction();w.tasks=[rcTask('rc')];const forged=structuredClone(w);forged.tasks[0].result={readyForConstruction:true};assert.throws(()=>normalizeDesignProduction(forged),/未知字段/);
+  const approval=structuredClone(w);approval.readyForConstruction=true;assert.throws(()=>normalizeDesignProduction(approval),/未知字段/);
+  const getter=structuredClone(w);let called=false;Object.defineProperty(getter.tasks[0].input,'momentDesignKNm',{enumerable:true,get(){called=true;return 100;}});assert.throws(()=>normalizeDesignProduction(getter),/访问器/);assert.equal(called,false);
+  const cyclic=structuredClone(w);cyclic.tasks[0].input.circular=cyclic;assert.throws(()=>normalizeDesignProduction(cyclic),/无循环/);
+  const inf=structuredClone(w);inf.tasks[0].input.momentDesignKNm=Infinity;assert.throws(()=>normalizeDesignProduction(inf),/非有限/);
+  const sparse=structuredClone(w);sparse.tasks[0].input.bars.diametersMm=new Array(2);assert.throws(()=>normalizeDesignProduction(sparse),/稀疏/);
+});
+
+test('HTML report escapes project and trace text while preserving substantive results',async()=>{
+  const w=createDesignProduction({name:'<script>unsafe()</script>'});w.tasks=[rcTask('rc')];w.tasks[0].basis.source='<img src=x onerror=unsafe()>';const r=await runDesignProduction(w,time);assert.doesNotMatch(r.html,/<script>|<img src=x/);assert.match(r.html,/&lt;script&gt;/);assert.match(r.html,/calculated/);assert.equal(r.readyForConstruction,false);
+});
+
+test('explicit full-discipline example runs eighteen real tools, with actual numerical oracles and visible scope gaps',async()=>{
+  const w=createProductionExample(),r=await runDesignProduction(w,time);assert.equal(listProductionTools().length,21);assert.equal(w.tasks.length,18);assert.equal(r.summary.calculatedCount,18);assert.equal(r.summary.blockedCount,0);assert.equal(r.summary.correctionCount,0);assert.equal(r.summary.disciplineCount,10);
+  const energy=r.tasks.find(t=>t.toolId==='energy.operational.calculate').result.results;near(energy.results.totals.operationalKgCO2e,1.75);near(energy.results.totals.gridImportKWh,3.5);assert.equal(energy.results.eui.annualKWhM2,null);
+  const frame=r.tasks.find(t=>t.toolId==='structure.frame3d.combinations').result.results;near(frame.loadCases.find(c=>c.selection.id==='P').nodes.find(n=>n.id==='B').displacement[2],.015);
+  assert.ok(r.coverage.every(c=>c.remainingScope.length>0&&c.readyForConstruction===false));assert.equal(r.summary.professionalSignoff,false);assert.equal(r.readyForConstruction,false);
+});
+
+test('full actual delivery ZIP, all manifest hashes and source sheet traces agree',async()=>{
+  const w=createProductionExample(),packet=await createProductionDelivery(w,time),files=await readBCFArchive(packet.bytes),manifest=JSON.parse(decode.decode(files.get('manifest.json')));
+  assert.equal(sha(packet.bytes),packet.zipSHA256);assert.equal(files.size,packet.files.length);assert.equal(manifest.files.length,packet.files.length-1);assert.equal(manifest.readyForConstruction,false);assert.equal(manifest.engineeringApproved,false);assert.equal(manifest.summary.calculatedCount,18);
+  for(const entry of manifest.files){const bytes=files.get(entry.name);assert.ok(bytes,entry.name);assert.equal(bytes.length,entry.bytes,entry.name);assert.equal(sha(bytes),entry.sha256,entry.name);}
+  for(const f of packet.files){const bytes=typeof f.content==='string'?encode.encode(f.content):f.content;assert.equal(sha(bytes),sha(files.get(f.name)),f.name);}
+  const index=JSON.parse(decode.decode(files.get('drawing-index.json')));assert.equal(index.length,manifest.drawingCount);assert.ok(index.length>20);assert.equal(new Set(index.map(s=>s.discipline)).size,10);
+  for(const sheet of index){assert.match(sheet.sourceInputSHA256,/^[a-f0-9]{64}$/);assert.ok(files.has(sheet.dxf)&&files.has(sheet.svg));assert.ok(sheet.sourceReferences.length>0);assert.equal(sheet.engineeringApproved,false);assert.ok(sheet.primitiveCount>0);assert.match(decode.decode(files.get(sheet.dxf)),/\$INSUNITS\n70\n4\n/);}
+  const ifc=[...files].find(([name])=>name.endsWith('.ifc'));assert.ok(ifc);assert.match(decode.decode(ifc[1]),/IFCBEAM|IFCCOLUMN/);
+  const books=[...files.keys()].filter(p=>/^tasks\/[^/]+\/calculation-book\.html$/.test(p));assert.equal(books.length,18);assert.ok(files.has('missing-and-review.csv'));assert.ok(files.has('parameters.csv'));
+  const actual=JSON.parse(decode.decode(files.get('production-report.json')));assert.equal(actual.workspaceSHA256,manifest.workspaceSHA256);assert.equal(actual.readyForConstruction,false);
+});
+
+test('linked structural fixture stays executable and contains no invented external response',async()=>{
+  const filename=new URL('../examples/professional-design/linked-structural-production.json',import.meta.url),input=JSON.parse(fs.readFileSync(filename,'utf8')),r=await runDesignProduction(input,time);
+  assert.deepEqual(r.tasks.map(t=>t.status),['prepared','calculated','awaiting-external']);assert.equal(r.summary.importedCount,0);assert.equal(input.tasks.some(t=>t.toolId==='structure.external.import'),false);assert.equal(r.summary.calculatedCount,1);assert.equal(r.readyForConstruction,false);
+});

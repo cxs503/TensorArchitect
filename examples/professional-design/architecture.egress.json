@@ -1,0 +1,64 @@
+{
+  "basis": {
+    "source": "公共合成验证输入，不代表实际项目或法定指标"
+  },
+  "units": "m",
+  "nodes": [
+    {
+      "id": "ROOM",
+      "label": "合成房间",
+      "kind": "room",
+      "x": 0,
+      "y": 0,
+      "occupants": 20,
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    },
+    {
+      "id": "J",
+      "label": "走道节点",
+      "kind": "junction",
+      "x": 6,
+      "y": 0,
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    },
+    {
+      "id": "EXIT",
+      "label": "显式安全出口",
+      "kind": "exit",
+      "x": 10,
+      "y": 0,
+      "clearWidthM": 1.2,
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    }
+  ],
+  "edges": [
+    {
+      "id": "D",
+      "from": "ROOM",
+      "to": "J",
+      "lengthM": 6,
+      "widthM": 1.2,
+      "direction": "both",
+      "available": true,
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    },
+    {
+      "id": "C",
+      "from": "J",
+      "to": "EXIT",
+      "lengthM": 4,
+      "widthM": 1.5,
+      "direction": "both",
+      "available": true,
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    }
+  ],
+  "criteria": {
+    "maxTravelM": 20,
+    "minWidthM": 1.1,
+    "capacityPersonsPerM": 50,
+    "minimumReachableExits": 1,
+    "source": "公共合成验证输入，不代表实际项目或法定指标"
+  },
+  "assignments": []
+}

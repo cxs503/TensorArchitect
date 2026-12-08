@@ -28,11 +28,11 @@ const escapeText = value => String(value).replace(/[&<>"']/g, c => ({
 const render = (dossier = fresh(), extras = {}) => createProjectReviewReport({dossier, ...extras});
 const tags = (html, pattern) => html.match(pattern) ?? [];
 
-test('empty real dossier exposes all ten disciplines and 38 tasks without inventing calculations or approval', () => {
+test('empty real dossier exposes twelve planning domains and 42 tasks including interiors and energy without inventing approval', () => {
   const dossier = fresh(), before = structuredClone(dossier), actual = render(dossier), readiness = analyzeProjectDossier(dossier);
   assert.deepEqual(dossier, before);
-  assert.equal(actual.summary.disciplines.length, 10);
-  assert.equal(actual.summary.counts.tasks, 38);
+  assert.equal(actual.summary.disciplines.length, 12);
+  assert.equal(actual.summary.counts.tasks, 42);
   assert.equal(actual.summary.counts.documents, 0);
   assert.equal(actual.summary.counts.calculationRecords, 0);
   assert.equal(actual.summary.counts.currentProjectCalculationRecords, 0);
@@ -43,6 +43,8 @@ test('empty real dossier exposes all ten disciplines and 38 tasks without invent
   assert.ok(actual.html.includes('结构配筋与构造详图') || actual.html.includes('结构施工图'));
   assert.ok(actual.summary.tasks.some(row => row.id === 'fire.systems'));
   assert.ok(actual.summary.tasks.some(row => row.id === 'cad.roundtrip'));
+  assert.ok(actual.summary.tasks.some(row => row.id === 'interiors.drawings'));
+  assert.ok(actual.summary.tasks.some(row => row.id === 'energy.analysis'));
   assert.equal(actual.summary.counts.htmlBytes, Buffer.byteLength(actual.html));
   assert.ok(actual.summary.counts.htmlBytes < 200000);
   assert.deepEqual(render(dossier), actual, 'report generation is deterministic and does not add a new date or revision');

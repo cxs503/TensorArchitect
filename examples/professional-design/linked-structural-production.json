@@ -1,0 +1,1059 @@
+{
+  "format": "tensorarchitect-design-production",
+  "schemaVersion": 1,
+  "name": "合成结构建模、真实杆系求解与外部任务准备（非委托项目）",
+  "revision": 1,
+  "project": {
+    "format": "tensorarchitect-building",
+    "schemaVersion": 2,
+    "units": "m",
+    "id": "SYNTHETIC-STRUCTURAL-PRODUCTION",
+    "name": "合成一柱一梁结构建模验证",
+    "revision": 1,
+    "brief": {
+      "use": "office",
+      "intent": "围绕明确的空间任务书，比较交通组织、房间比例、面积满足度和立面表达。",
+      "location": "合成场地；请在实际项目中填写源资料和地点。"
+    },
+    "site": {
+      "id": "SITE01",
+      "name": "矩形场地 · 验证用",
+      "width": 60,
+      "depth": 48,
+      "northDegrees": 0,
+      "setbacks": {
+        "north": 6,
+        "south": 6,
+        "east": 6,
+        "west": 6
+      }
+    },
+    "buildings": [
+      {
+        "id": "B01",
+        "name": "办公楼",
+        "x": 12,
+        "y": 12,
+        "width": 32,
+        "depth": 24,
+        "locked": false
+      }
+    ],
+    "levels": [
+      {
+        "id": "L01",
+        "name": "1层",
+        "buildingId": "B01",
+        "elevation": 0,
+        "height": 3.6,
+        "slabThickness": 0.25,
+        "locked": false
+      }
+    ],
+    "program": [
+      {
+        "id": "P-OFFICE",
+        "name": "办公空间",
+        "kind": "office",
+        "count": 3,
+        "targetArea": 58,
+        "minArea": 40
+      },
+      {
+        "id": "P-MEETING",
+        "name": "会议空间",
+        "kind": "meeting",
+        "count": 2,
+        "targetArea": 45,
+        "minArea": 25
+      },
+      {
+        "id": "P-SERVICE",
+        "name": "服务空间",
+        "kind": "service",
+        "count": 1,
+        "targetArea": 30,
+        "minArea": 18
+      }
+    ],
+    "spaces": [
+      {
+        "id": "L01-CIRC",
+        "name": "公共走道",
+        "levelId": "L01",
+        "programId": null,
+        "kind": "circulation",
+        "x": 0.3,
+        "y": 10.7418079096,
+        "width": 31.4,
+        "depth": 2.4,
+        "locked": false
+      },
+      {
+        "id": "L01-STAIR-A",
+        "name": "楼梯预留 A",
+        "levelId": "L01",
+        "programId": null,
+        "kind": "stair",
+        "x": 0.3,
+        "y": 0.3,
+        "width": 2.6,
+        "depth": 10.2418079096,
+        "locked": false
+      },
+      {
+        "id": "L01-FOYER-A",
+        "name": "未分配共享前厅 A · 非任务书房间",
+        "levelId": "L01",
+        "programId": null,
+        "kind": "lobby",
+        "x": 3.1,
+        "y": 8.1418079096,
+        "width": 28.6,
+        "depth": 2.4,
+        "locked": false
+      },
+      {
+        "id": "L01-P-OFFICE-1",
+        "name": "办公空间 1",
+        "levelId": "L01",
+        "programId": "P-OFFICE",
+        "kind": "office",
+        "x": 3.1,
+        "y": 0.3,
+        "width": 7.5898269999,
+        "depth": 7.6418079096,
+        "locked": false
+      },
+      {
+        "id": "L01-P-OFFICE-3",
+        "name": "办公空间 3",
+        "levelId": "L01",
+        "programId": "P-OFFICE",
+        "kind": "office",
+        "x": 10.8898269999,
+        "y": 0.3,
+        "width": 7.5898269999,
+        "depth": 7.6418079096,
+        "locked": false
+      },
+      {
+        "id": "L01-P-SERVICE-1",
+        "name": "服务空间 1",
+        "levelId": "L01",
+        "programId": "P-SERVICE",
+        "kind": "service",
+        "x": 18.6796539997,
+        "y": 0.3,
+        "width": 3.9257725861,
+        "depth": 7.6418079096,
+        "locked": false
+      },
+      {
+        "id": "L01-RESERVE-A",
+        "name": "待分配备用空间 A · 非任务书房间",
+        "levelId": "L01",
+        "programId": null,
+        "kind": "other",
+        "x": 22.8054265858,
+        "y": 0.3,
+        "width": 8.8945734142,
+        "depth": 7.6418079096,
+        "locked": false
+      },
+      {
+        "id": "L01-STAIR-B",
+        "name": "楼梯预留 B",
+        "levelId": "L01",
+        "programId": null,
+        "kind": "stair",
+        "x": 29.1,
+        "y": 13.3418079096,
+        "width": 2.6,
+        "depth": 10.3581920904,
+        "locked": false
+      },
+      {
+        "id": "L01-FOYER-B",
+        "name": "未分配共享前厅 B · 非任务书房间",
+        "levelId": "L01",
+        "programId": null,
+        "kind": "lobby",
+        "x": 0.3,
+        "y": 13.3418079096,
+        "width": 28.6,
+        "depth": 3.1474651001,
+        "locked": false
+      },
+      {
+        "id": "L01-P-OFFICE-2",
+        "name": "办公空间 2",
+        "levelId": "L01",
+        "programId": "P-OFFICE",
+        "kind": "office",
+        "x": 0.3,
+        "y": 16.6892730097,
+        "width": 8.2730364597,
+        "depth": 7.0107269903,
+        "locked": false
+      },
+      {
+        "id": "L01-P-MEETING-1",
+        "name": "会议空间 1",
+        "levelId": "L01",
+        "programId": "P-MEETING",
+        "kind": "meeting",
+        "x": 8.7730364597,
+        "y": 16.6892730097,
+        "width": 6.4187351843,
+        "depth": 7.0107269903,
+        "locked": false
+      },
+      {
+        "id": "L01-P-MEETING-2",
+        "name": "会议空间 2",
+        "levelId": "L01",
+        "programId": "P-MEETING",
+        "kind": "meeting",
+        "x": 15.391771644,
+        "y": 16.6892730097,
+        "width": 6.4187351843,
+        "depth": 7.0107269903,
+        "locked": false
+      },
+      {
+        "id": "L01-RESERVE-B",
+        "name": "待分配备用空间 B · 非任务书房间",
+        "levelId": "L01",
+        "programId": null,
+        "kind": "other",
+        "x": 22.0105068283,
+        "y": 16.6892730097,
+        "width": 6.8894931717,
+        "depth": 7.0107269903,
+        "locked": false
+      }
+    ],
+    "walls": [
+      {
+        "id": "L01-W-S",
+        "name": "外墙 A",
+        "levelId": "L01",
+        "x1": 0,
+        "y1": 0.15,
+        "x2": 32,
+        "y2": 0.15,
+        "thickness": 0.3,
+        "height": 3.35,
+        "kind": "external",
+        "locked": false
+      },
+      {
+        "id": "L01-W-N",
+        "name": "外墙 B",
+        "levelId": "L01",
+        "x1": 0,
+        "y1": 23.85,
+        "x2": 32,
+        "y2": 23.85,
+        "thickness": 0.3,
+        "height": 3.35,
+        "kind": "external",
+        "locked": false
+      },
+      {
+        "id": "L01-W-W",
+        "name": "外墙 C",
+        "levelId": "L01",
+        "x1": 0.15,
+        "y1": 0.3,
+        "x2": 0.15,
+        "y2": 23.7,
+        "thickness": 0.3,
+        "height": 3.35,
+        "kind": "external",
+        "locked": false
+      },
+      {
+        "id": "L01-W-E",
+        "name": "外墙 D",
+        "levelId": "L01",
+        "x1": 31.85,
+        "y1": 0.3,
+        "x2": 31.85,
+        "y2": 23.7,
+        "thickness": 0.3,
+        "height": 3.35,
+        "kind": "external",
+        "locked": false
+      },
+      {
+        "id": "L01-W-C-A",
+        "name": "走道分隔墙 A",
+        "levelId": "L01",
+        "x1": 0.3,
+        "y1": 10.6418079096,
+        "x2": 31.7,
+        "y2": 10.6418079096,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-C-B",
+        "name": "走道分隔墙 B",
+        "levelId": "L01",
+        "x1": 0.3,
+        "y1": 13.2418079096,
+        "x2": 31.7,
+        "y2": 13.2418079096,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-CORE-A",
+        "name": "楼梯分隔墙 A",
+        "levelId": "L01",
+        "x1": 3,
+        "y1": 0.3,
+        "x2": 3,
+        "y2": 10.5418079096,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-FOYER-A",
+        "name": "共享前厅分隔墙 A",
+        "levelId": "L01",
+        "x1": 3.1,
+        "y1": 8.0418079096,
+        "x2": 31.7,
+        "y2": 8.0418079096,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-P-A-0",
+        "name": "分隔墙 A 1",
+        "levelId": "L01",
+        "x1": 10.7898269999,
+        "y1": 0.3,
+        "x2": 10.7898269999,
+        "y2": 7.9418079096,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-P-A-1",
+        "name": "分隔墙 A 2",
+        "levelId": "L01",
+        "x1": 18.5796539997,
+        "y1": 0.3,
+        "x2": 18.5796539997,
+        "y2": 7.9418079096,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-P-A-2",
+        "name": "分隔墙 A 3",
+        "levelId": "L01",
+        "x1": 22.7054265858,
+        "y1": 0.3,
+        "x2": 22.7054265858,
+        "y2": 7.9418079096,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-CORE-B",
+        "name": "楼梯分隔墙 B",
+        "levelId": "L01",
+        "x1": 29,
+        "y1": 13.3418079096,
+        "x2": 29,
+        "y2": 23.7,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-FOYER-B",
+        "name": "共享前厅分隔墙 B",
+        "levelId": "L01",
+        "x1": 0.3,
+        "y1": 16.5892730097,
+        "x2": 28.9,
+        "y2": 16.5892730097,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-P-B-0",
+        "name": "分隔墙 B 1",
+        "levelId": "L01",
+        "x1": 8.6730364597,
+        "y1": 16.6892730097,
+        "x2": 8.6730364597,
+        "y2": 23.7,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-P-B-1",
+        "name": "分隔墙 B 2",
+        "levelId": "L01",
+        "x1": 15.291771644,
+        "y1": 16.6892730097,
+        "x2": 15.291771644,
+        "y2": 23.7,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-P-B-2",
+        "name": "分隔墙 B 3",
+        "levelId": "L01",
+        "x1": 21.9105068283,
+        "y1": 16.6892730097,
+        "x2": 21.9105068283,
+        "y2": 23.7,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      }
+    ],
+    "openings": [
+      {
+        "id": "L01-D-STAIR-A",
+        "name": "门 D-STAIR-A",
+        "wallId": "L01-W-C-A",
+        "kind": "door",
+        "offset": 0.7,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-D-FOYER-A",
+        "name": "门 D-FOYER-A",
+        "wallId": "L01-W-C-A",
+        "kind": "door",
+        "offset": 16.5,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-D-P-OFFICE-1",
+        "name": "门 D-P-OFFICE-1",
+        "wallId": "L01-W-FOYER-A",
+        "kind": "door",
+        "offset": 3.1949134999,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-WIN-P-OFFICE-1",
+        "name": "窗 WIN-P-OFFICE-1",
+        "wallId": "L01-W-S",
+        "kind": "window",
+        "offset": 5.6949134999,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L01-D-P-OFFICE-3",
+        "name": "门 D-P-OFFICE-3",
+        "wallId": "L01-W-FOYER-A",
+        "kind": "door",
+        "offset": 10.9847404998,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-WIN-P-OFFICE-3",
+        "name": "窗 WIN-P-OFFICE-3",
+        "wallId": "L01-W-S",
+        "kind": "window",
+        "offset": 13.4847404998,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L01-D-P-SERVICE-1",
+        "name": "门 D-P-SERVICE-1",
+        "wallId": "L01-W-FOYER-A",
+        "kind": "door",
+        "offset": 16.9425402928,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-D-RESERVE-A",
+        "name": "门 D-RESERVE-A",
+        "wallId": "L01-W-FOYER-A",
+        "kind": "door",
+        "offset": 23.5527132929,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-D-STAIR-B",
+        "name": "门 D-STAIR-B",
+        "wallId": "L01-W-C-B",
+        "kind": "door",
+        "offset": 29.5,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-D-FOYER-B",
+        "name": "门 D-FOYER-B",
+        "wallId": "L01-W-C-B",
+        "kind": "door",
+        "offset": 13.7,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-D-P-OFFICE-2",
+        "name": "门 D-P-OFFICE-2",
+        "wallId": "L01-W-FOYER-B",
+        "kind": "door",
+        "offset": 3.5365182299,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-WIN-P-OFFICE-2",
+        "name": "窗 WIN-P-OFFICE-2",
+        "wallId": "L01-W-N",
+        "kind": "window",
+        "offset": 3.2365182299,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L01-D-P-MEETING-1",
+        "name": "门 D-P-MEETING-1",
+        "wallId": "L01-W-FOYER-B",
+        "kind": "door",
+        "offset": 11.0824040519,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-WIN-P-MEETING-1",
+        "name": "窗 WIN-P-MEETING-1",
+        "wallId": "L01-W-N",
+        "kind": "window",
+        "offset": 10.7824040519,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L01-D-P-MEETING-2",
+        "name": "门 D-P-MEETING-2",
+        "wallId": "L01-W-FOYER-B",
+        "kind": "door",
+        "offset": 17.7011392362,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-WIN-P-MEETING-2",
+        "name": "窗 WIN-P-MEETING-2",
+        "wallId": "L01-W-N",
+        "kind": "window",
+        "offset": 17.4011392362,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L01-D-RESERVE-B",
+        "name": "门 D-RESERVE-B",
+        "wallId": "L01-W-FOYER-B",
+        "kind": "door",
+        "offset": 24.5552534142,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-EXIT-A",
+        "name": "门 EXIT-A",
+        "wallId": "L01-W-W",
+        "kind": "door",
+        "offset": 10.9418079096,
+        "width": 1.4,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-EXIT-B",
+        "name": "门 EXIT-B",
+        "wallId": "L01-W-E",
+        "kind": "door",
+        "offset": 10.9418079096,
+        "width": 1.4,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      }
+    ],
+    "constraints": {
+      "maxHeight": 45,
+      "maxFloorAreaRatio": 2,
+      "maxCoverage": 0.45,
+      "minCorridorWidth": 1.8
+    },
+    "appearance": {
+      "wall": "#e8e1d5",
+      "roof": "#5f706b",
+      "glazing": "#9fb8bc",
+      "accent": "#b56e4b"
+    },
+    "provenance": {
+      "kind": "validation-example",
+      "reference": "明确尺寸的两层矩形办公楼软件验证样例",
+      "note": "不对应客户项目、规划批准或专业签审；楼梯由预留空间和明确的内置几何假设派生，仍需专业复核。",
+      "geometryReviewed": false
+    },
+    "issues": [],
+    "designRuns": [],
+    "bim": {
+      "schemaVersion": 1,
+      "materials": [],
+      "types": [],
+      "systems": [],
+      "elements": [
+        {
+          "id": "SYNTH-COLUMN",
+          "name": "合成 SYNTH-COLUMN",
+          "category": "column",
+          "levelId": "L01",
+          "typeId": null,
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "明确选择后载入的软件验证模型，非实际工程条件",
+          "geometry": {
+            "kind": "box",
+            "x": 1,
+            "y": 2,
+            "z": 0,
+            "width": 0.4,
+            "depth": 0.6,
+            "height": 3,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "SYNTH-BEAM",
+          "name": "合成 SYNTH-BEAM",
+          "category": "beam",
+          "levelId": "L01",
+          "typeId": null,
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "明确选择后载入的软件验证模型，非实际工程条件",
+          "geometry": {
+            "kind": "segment",
+            "start": [
+              1.2,
+              2.3,
+              3
+            ],
+            "end": [
+              5.2,
+              2.3,
+              3
+            ],
+            "section": "rectangle",
+            "width": 0.2,
+            "height": 0.1,
+            "wallThickness": 0
+          }
+        }
+      ],
+      "assignments": [],
+      "suppressedDerivedIds": [],
+      "issues": [],
+      "settings": {
+        "clashTolerance": 0.001,
+        "clearance": 0.05,
+        "currency": "CNY"
+      }
+    },
+    "versions": []
+  },
+  "sources": [],
+  "parameters": [],
+  "tasks": [
+    {
+      "id": "build-frame",
+      "title": "BIM 梁柱分析模型",
+      "toolId": "structure.model.from-bim",
+      "enabled": true,
+      "input": {
+        "project": null,
+        "modelId": "SYNTHETIC-ANALYSIS",
+        "name": "合成一柱一梁显式杆系",
+        "basis": {
+          "source": "软件验证：显式支承、节点、材料和荷载，不用于实际工程。"
+        },
+        "toleranceM": 1e-8,
+        "nodes": [
+          {
+            "id": "N1",
+            "position": [
+              13.2,
+              14.3,
+              0
+            ],
+            "restraints": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "N2",
+            "position": [
+              13.2,
+              14.3,
+              3
+            ],
+            "restraints": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          },
+          {
+            "id": "N3",
+            "position": [
+              17.2,
+              14.3,
+              3
+            ],
+            "restraints": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        ],
+        "memberAssignments": [
+          {
+            "id": "COLUMN",
+            "objectId": "SYNTH-COLUMN",
+            "from": "N1",
+            "to": "N2",
+            "materialId": "SYNTH-MAT",
+            "sectionId": "COLUMN-SECTION",
+            "localY": [
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "id": "BEAM",
+            "objectId": "SYNTH-BEAM",
+            "from": "N2",
+            "to": "N3",
+            "materialId": "SYNTH-MAT",
+            "sectionId": "BEAM-SECTION",
+            "localY": [
+              0,
+              1,
+              0
+            ]
+          }
+        ],
+        "materials": [
+          {
+            "id": "SYNTH-MAT",
+            "E": 200000000000,
+            "G": 80000000000,
+            "density": 7850,
+            "source": "合成线弹性参数，非工程材料确认"
+          }
+        ],
+        "sections": [
+          {
+            "id": "COLUMN-SECTION",
+            "A": 0.24,
+            "Iy": 0.0072,
+            "Iz": 0.0032,
+            "J": 0.007,
+            "source": "明确的合成截面：A/I 为矩形几何值，J 为独立测试输入"
+          },
+          {
+            "id": "BEAM-SECTION",
+            "A": 0.02,
+            "Iy": 0.000016666666666666667,
+            "Iz": 0.00006666666666666667,
+            "J": 0.0000458,
+            "source": "明确的合成截面：A/I 为矩形几何值，J 为独立测试输入"
+          }
+        ],
+        "loadCases": [
+          {
+            "id": "P",
+            "name": "独立解析端力",
+            "source": "合成1000 N竖向端载",
+            "nodalLoads": [
+              {
+                "nodeId": "N3",
+                "forces": [
+                  0,
+                  0,
+                  -1000
+                ],
+                "moments": [
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "memberLoads": []
+          },
+          {
+            "id": "G",
+            "name": "显式自重",
+            "source": "合成密度及重力",
+            "nodalLoads": [],
+            "memberLoads": [],
+            "gravity": {
+              "acceleration": [
+                0,
+                0,
+                -9.81
+              ],
+              "source": "明确测试向量"
+            }
+          }
+        ],
+        "combinations": [
+          {
+            "id": "C",
+            "name": "系数算术检验",
+            "source": "1.2/1.4 仅为软件组合验证，未作规范选择",
+            "limitState": "other",
+            "factors": [
+              {
+                "caseId": "G",
+                "factor": 1.2
+              },
+              {
+                "caseId": "P",
+                "factor": 1.4
+              }
+            ]
+          }
+        ],
+        "assumptions": [
+          "一柱一梁合成模型，小变形线弹性；未执行整体工程设计。"
+        ]
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公开合成建模输入；非实际项目设计依据"
+      },
+      "projectKey": "building-v1:9900:aac340ae2e2908b3",
+      "objectIds": [
+        "SYNTH-COLUMN",
+        "SYNTH-BEAM"
+      ],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": [
+        {
+          "targetPath": [
+            "project"
+          ],
+          "source": {
+            "kind": "project"
+          },
+          "targetUnit": "project"
+        }
+      ]
+    },
+    {
+      "id": "solve-frame",
+      "title": "三维杆系工况、组合与包络",
+      "toolId": "structure.frame3d.combinations",
+      "enabled": true,
+      "input": {
+        "model": null,
+        "options": {
+          "samplesPerMember": 12
+        }
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公开合成建模输入；非实际项目设计依据"
+      },
+      "projectKey": "building-v1:9900:aac340ae2e2908b3",
+      "objectIds": [
+        "SYNTH-COLUMN",
+        "SYNTH-BEAM"
+      ],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": [
+        {
+          "targetPath": [
+            "model"
+          ],
+          "source": {
+            "kind": "task",
+            "id": "build-frame",
+            "path": [
+              "results",
+              "model"
+            ],
+            "unit": "frame3d-model"
+          },
+          "targetUnit": "frame3d-model"
+        }
+      ]
+    },
+    {
+      "id": "external-request",
+      "title": "导出外部结构计算任务",
+      "toolId": "structure.external.prepare",
+      "enabled": true,
+      "input": {
+        "project": null,
+        "model": null,
+        "requestedScopes": [
+          "static-frame"
+        ],
+        "solver": {
+          "name": "尚未配置实际外部求解器",
+          "version": "尚未配置"
+        },
+        "taskId": "SYNTHETIC-EXTERNAL-1",
+        "toleranceM": 1e-8,
+        "equilibriumRelativeTolerance": 1e-8
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公开合成建模输入；非实际项目设计依据"
+      },
+      "projectKey": "building-v1:9900:aac340ae2e2908b3",
+      "objectIds": [
+        "SYNTH-COLUMN",
+        "SYNTH-BEAM"
+      ],
+      "spaceIds": [],
+      "dependsOn": [
+        "solve-frame"
+      ],
+      "bindings": [
+        {
+          "targetPath": [
+            "project"
+          ],
+          "source": {
+            "kind": "project"
+          },
+          "targetUnit": "project"
+        },
+        {
+          "targetPath": [
+            "model"
+          ],
+          "source": {
+            "kind": "task",
+            "id": "build-frame",
+            "path": [
+              "results",
+              "model"
+            ],
+            "unit": "frame3d-model"
+          },
+          "targetUnit": "frame3d-model"
+        }
+      ]
+    }
+  ],
+  "reviews": [],
+  "requiredDisciplines": [
+    "structure"
+  ]
+}

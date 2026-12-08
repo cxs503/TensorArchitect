@@ -1,0 +1,54 @@
+{
+  "basis": {
+    "source": "公共合成验证输入，不代表实际项目或法定指标"
+  },
+  "units": "m",
+  "nodes": [
+    {
+      "id": "A",
+      "x": 0,
+      "y": 0,
+      "existingZ": 0,
+      "designZ": 1,
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    },
+    {
+      "id": "B",
+      "x": 10,
+      "y": 0,
+      "existingZ": 0,
+      "designZ": -1,
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    },
+    {
+      "id": "C",
+      "x": 0,
+      "y": 10,
+      "existingZ": 0,
+      "designZ": 1,
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    }
+  ],
+  "triangles": [
+    {
+      "id": "T1",
+      "nodeIds": [
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  ],
+  "contourElevationsM": [
+    0
+  ],
+  "roads": [
+    {
+      "id": "R1",
+      "from": "A",
+      "to": "B",
+      "maxAbsoluteGrade": 0.25,
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    }
+  ]
+}

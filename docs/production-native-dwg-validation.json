@@ -1,0 +1,105 @@
+{
+  "format": "tensorarchitect-production-native-dwg-validation",
+  "schemaVersion": 1,
+  "executedAt": "2026-12-08T10:34:44.968967+00:00",
+  "status": "completed-and-readback-checked",
+  "scope": "public-synthetic-professional-production-sheets-only",
+  "execution": {
+    "entrypoint": "scripts/export-production-dwg.py",
+    "pythonVersion": "3.12.16",
+    "exitCode": 0,
+    "durationSeconds": 8.846,
+    "executionEnvironment": "explicit-local-cli",
+    "browserExecutesNativeCAD": false,
+    "runtime": {
+      "dxf2dwg": {
+        "version": "0.15",
+        "sha256": "082ca0de37964801eb9a3572c77967ffb3c6e3b1d2c1279c2acb906f4cf257aa"
+      },
+      "dwg2dxf": {
+        "version": "0.15",
+        "sha256": "5d3762b29e2d25701696156fa56f15e55b4486f4f0a37531d54d28ffa4e32377"
+      }
+    },
+    "ezdxfVersions": [
+      "1.4.5"
+    ]
+  },
+  "source": {
+    "productionManifestSHA256": "3f4441e4e2266b071af98715470568a77dcf2b36a1155be34f09606a67c71468",
+    "drawingIndexSHA256": "0c329a400f3d02654f88a130ea9de7e24d90a811933cfcc06348b87e121f6435",
+    "workspaceSHA256": "a5920ad4569db9e5d6aff96ce331055bc94146c7d4fe660e33961cd163c038a2",
+    "selectedSheets": 58,
+    "sourceFilesRechecked": 60,
+    "allSourceFilesUnchanged": true,
+    "selection": "Only DXF entries in top-level drawing-index.json; BIM reference drawings excluded."
+  },
+  "results": {
+    "nativeDWGFiles": 58,
+    "failedSheets": 0,
+    "actualSignatures": [
+      "AC1032"
+    ],
+    "targetVersion": "R2018",
+    "perSheetReports": 58,
+    "sourceEntityCount": 6006,
+    "readbackChecks": 986,
+    "readbackChecksPassed": 986,
+    "normalizationChecks": 812,
+    "normalizationChecksPassed": 812,
+    "preparedViewChecks": 174,
+    "preparedViewChecksPassed": 174,
+    "readbackAuditErrors": 0,
+    "readbackAuditFixes": 0,
+    "allEntitySemanticHashesMatch": true,
+    "allTextSemanticHashesMatch": true,
+    "disciplineCounts": {
+      "architecture": 9,
+      "electrical": 6,
+      "energy": 3,
+      "fire": 5,
+      "hvac": 7,
+      "intelligent": 5,
+      "interiors": 5,
+      "plumbing": 6,
+      "site": 3,
+      "structure": 9
+    }
+  },
+  "archive": {
+    "name": "production-native-dwg.zip",
+    "bytes": 711976,
+    "sha256": "dc9c40227df8dc5ea355d2ec84bd419d89cad09949e364335e5e79a08f59601e",
+    "fileCount": 179,
+    "manifestFileHashesChecked": 178,
+    "manifestSHA256": "3b7a0e1cac3a4b8b941a25cbffd1c7e47ca3e78b307bb919dff4e95a7f30329c",
+    "crcVerified": true
+  },
+  "sourceHashes": [
+    {
+      "file": "scripts/export-production-dwg.py",
+      "sha256": "726f48312ef4c1895717d66b7acb134d628ee278fc9fd48d0775f6c862df0782"
+    },
+    {
+      "file": "scripts/cad-libredwg.py",
+      "sha256": "38aef3c0895ad2e4275286757bd8860f24ba247c2370621b4f65dc8b51cb4d77"
+    },
+    {
+      "file": "tests/test_production_dwg.py",
+      "sha256": "1a9977664eb49a94da0f02116733db6631fabe4ddd275a1d30316226ce65ad37"
+    }
+  ],
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false,
+  "cadApplicationVisualReview": "not-run",
+  "cadApplicationPrintReview": "not-run",
+  "limitations": [
+    "Only indexed professional production sheets were selected; BIM reference plans are not converted by this batch.",
+    "LibreDWG performs both native encoding and decoding; ezdxf separately parses and audits the readback DXF.",
+    "Only the existing converter supported entity types are accepted: LINE, TEXT, LWPOLYLINE, CIRCLE.",
+    "No receiving CAD application visual/print review, commercial CAD approval, or construction release is implied.",
+    "Source geometry, schedules and system schematics remain their original design-stage scope.",
+    "The browser cannot execute this local CLI or its native binaries without an explicitly installed host integration."
+  ]
+}

@@ -43,14 +43,17 @@ function wireEdges(object,clip){
 
 function resolveOptions(project,input){
   if(!input||typeof input!=='object'||Array.isArray(input))throw new TypeError('图纸选项必须为对象');
-  for(const k of Object.keys(input))if(!['kind','levelId','axis','position','scale','cutHeight'].includes(k))throw new RangeError('未知图纸选项 '+k);
+  for(const k of Object.keys(input))if(!['kind','levelId','axis','position','scale','cutHeight','objectIds','title'].includes(k))throw new RangeError('未知图纸选项 '+k);
+  let objectIds=null;
+  if(input.objectIds!==undefined){if(!Array.isArray(input.objectIds)||!input.objectIds.length||input.objectIds.length>5000||input.objectIds.some(id=>typeof id!=='string'||!id||id.length>200)||new Set(input.objectIds).size!==input.objectIds.length)throw new TypeError('图纸对象须为非空、不重复的构件ID清单');objectIds=[...input.objectIds];}
+  const title=input.title??null;if(title!==null&&(typeof title!=='string'||!title.trim()||title.length>200||/[\u0000-\u001f]/.test(title)))throw new TypeError('图名须为有效的单行文字');
   const kind=input.kind??'plan';if(!['plan','section','elevation'].includes(kind))throw new RangeError('图纸类型须为 plan、section 或 elevation');
   const level=project.levels.find(l=>l.id===(input.levelId??project.levels[0]?.id));if(!level)throw new RangeError('图纸楼层不存在');
   const building=project.buildings.find(b=>b.id===level.buildingId),axis=input.axis??'y';if(!['x','y'].includes(axis))throw new RangeError('剖立面轴须为 x 或 y');
   if(input.position!==undefined)finite(input.position,'世界剖切坐标');
   const cutHeight=finite(input.cutHeight??1.2,'相对楼面切高',-1000,1000),scale=finite(input.scale??100,'出图比例分母',1,1000000);
   const position=finite(kind==='plan'?level.elevation+cutHeight:(input.position??(axis==='x'?building.x+building.width/2:building.y+building.depth/2)),'世界剖切坐标');
-  return {kind,levelId:level.id,buildingId:building.id,axis,position,cutHeight,preferredScale:scale,level,building};
+  return {kind,levelId:level.id,buildingId:building.id,axis,position,cutHeight,preferredScale:scale,level,building,objectIds,title};
 }
 function paperLayout(view){
   const width=Math.max(.01,view.bounds.max[0]-view.bounds.min[0]),height=Math.max(.01,view.bounds.max[1]-view.bounds.min[1]),available={width:362,height:187};
@@ -80,11 +83,13 @@ function dimensionPrimitives(objectId,levelId,a,b,offset=.45){
 /** Derived geometry and annotations, all 2D model coordinates still in metres. */
 export function createBimDrawingView(input,options={}){
   const project=normalizeBuildingProject(input),view=resolveOptions(project,options),level=view.level,building=view.building,all=listBimObjects(project);
+  const selected=view.objectIds===null?null:new Set(view.objectIds),known=new Set(all.map(o=>o.id));
+  if(selected)for(const id of selected)if(!known.has(id))throw new RangeError('图纸引用不存在的模型对象 '+id);
   // A floor plan also shows the staircase arriving from below and the real
   // hole in its retained floor. These solids belong to the lower source level,
   // so a simple same-level / cut-height filter would omit the top-storey stair.
   const incoming=new Set(view.kind==='plan'?deriveStairGeometry(project).stairs.filter(s=>s.toLevelId===level.id).flatMap(s=>[...s.flights.map(f=>f.id),...s.landings.map(l=>l.id),s.opening.slabId]):[]);
-  const objects=all.filter(o=>o.buildingId===building.id&&o.phase!=='demolished'&&o.category!=='space'&&!o.assembly&&o.faces.length&&(view.kind!=='plan'||o.levelId===level.id||incoming.has(o.id)||(o.bounds&&o.bounds.min[2]<level.elevation+level.height-EPS&&o.bounds.max[2]>level.elevation+EPS)));
+  const objects=all.filter(o=>(!selected||selected.has(o.id))&&o.buildingId===building.id&&o.phase!=='demolished'&&o.category!=='space'&&!o.assembly&&o.faces.length&&(view.kind!=='plan'||o.levelId===level.id||incoming.has(o.id)||(o.bounds&&o.bounds.min[2]<level.elevation+level.height-EPS&&o.bounds.max[2]>level.elevation+EPS)));
   const projectPoint=point=>view.kind==='plan'?[point[0],point[1]]:view.axis==='x'?[point[1],point[2]]:[point[0],point[2]],primitives=[];
   const add=(object,points,role)=>{const projected=points.map(projectPoint);if(Math.hypot(...sub(projected[1],projected[0]))<EPS)return;primitives.push({type:'line',objectId:object.id,levelId:object.levelId,category:object.category,layer:'TA_'+object.category.toUpperCase(),role,points:projected});if(primitives.length>MAX_PRIMITIVES)throw new RangeError('图纸超过 50,000 条线，请减少选定建筑中的复杂构件后出图');};
   const cut=view.kind==='section'?{axis:view.axis==='x'?0:1,position:view.position,positive:view.axis==='y'}:null;
@@ -96,11 +101,11 @@ export function createBimDrawingView(input,options={}){
   if(!primitives.length)throw new RangeError('当前剖切位置或阶段范围没有可出图的实体，请调整视图范围');
   const geometryBounds=bounds(primitives.flatMap(p=>p.points));
   if(view.kind==='plan'){
-    for(const s of project.spaces.filter(s=>s.levelId===level.id)){const points=[[building.x+s.x+s.width/2,building.y+s.y+s.depth/2]];primitives.push({type:'text',objectId:s.id,levelId:s.levelId,category:'space',layer:'TA_TEXT',role:'space-label',points,text:s.name+' / '+number(Math.round(s.width*s.depth*100)/100)+' m²',paperHeight:2.1,anchor:'middle',maxWidth:s.width});}
+    for(const s of project.spaces.filter(s=>s.levelId===level.id&&(!selected||selected.has(s.id)))){const points=[[building.x+s.x+s.width/2,building.y+s.y+s.depth/2]];primitives.push({type:'text',objectId:s.id,levelId:s.levelId,category:'space',layer:'TA_TEXT',role:'space-label',points,text:s.name+' / '+number(Math.round(s.width*s.depth*100)/100)+' m²',paperHeight:2.1,anchor:'middle',maxWidth:s.width});}
   }
   if(view.kind==='plan'&&project.bim?.authoring){
     const authoring=project.bim.authoring;
-    for(const object of all.filter(o=>o.source==='authoring'&&o.levelId===level.id&&o.phase!=='demolished')){
+    for(const object of all.filter(o=>o.source==='authoring'&&o.levelId===level.id&&o.phase!=='demolished'&&(!selected||selected.has(o.id)))){
       if(object.category==='space'){
         const candidates=object.faces.filter(f=>f.points.length===3&&f.points.every(p=>Math.abs(p[2]-level.elevation)<1e-6)).map(f=>({points:f.points,area:Math.abs((f.points[1][0]-f.points[0][0])*(f.points[2][1]-f.points[0][1])-(f.points[2][0]-f.points[0][0])*(f.points[1][1]-f.points[0][1]))})).sort((a,b)=>b.area-a.area),triangle=candidates[0]?.points;
         const point=triangle?[0,1].map(i=>triangle.reduce((s,p)=>s+p[i],0)/3):[0,1].map(i=>(object.bounds.min[i]+object.bounds.max[i])/2);
@@ -118,7 +123,7 @@ export function createBimDrawingView(input,options={}){
   if(view.kind!=='plan')for(const floor of project.levels.filter(l=>l.buildingId===building.id)){
     const z=floor.elevation;primitives.push({type:'line',objectId:floor.id,levelId:floor.id,category:'level',layer:'TA_LEVEL',role:'level-marker',points:[[geometryBounds.min[0],z],[geometryBounds.max[0],z]]});primitives.push({type:'text',objectId:floor.id,levelId:floor.id,category:'level',layer:'TA_TEXT',role:'level-label',points:[[geometryBounds.min[0],z]],text:floor.name+' '+(z>=0?'+':'')+number(z)+' m',paperHeight:2.2,anchor:'start',paperOffsetY:-2});
   }
-  const direction=view.axis==='x'?'东侧看向 −X':'南侧看向 +Y',title=view.kind==='plan'?level.name+' · BIM 综合平面':view.kind==='section'?'BIM '+view.axis.toUpperCase()+' 向综合剖面':'BIM '+(view.axis==='x'?'东':'南')+'立面线框';
+  const direction=view.axis==='x'?'东侧看向 −X':'南侧看向 +Y',title=view.title??(view.kind==='plan'?level.name+' · BIM 综合平面':view.kind==='section'?'BIM '+view.axis.toUpperCase()+' 向综合剖面':'BIM '+(view.axis==='x'?'东':'南')+'立面线框');
   const subtitle=view.kind==='plan'?'水平剖切 z='+number(view.position)+' m，相对楼面 '+number(view.cutHeight)+' m；上方构件虚线投影':view.kind==='section'?'世界剖切平面 '+view.axis+'='+number(view.position)+' m；'+direction+'，保留剖切后方真实投影':direction+'；完整模型正投影线框，未进行隐藏线消除';
   const visibleIds=[...new Set(primitives.filter(p=>p.category!=='level').map(p=>p.objectId))];
   const result={id:'BIM-'+view.kind+'-'+level.id+(view.kind==='plan'?'':'-'+view.axis),projectId:project.id,projectName:project.name,revision:project.revision,title,subtitle,view:{kind:view.kind,levelId:view.levelId,buildingId:view.buildingId,axis:view.axis,position:view.position,cutHeight:view.cutHeight,preferredScale:view.preferredScale},bounds:geometryBounds,objects:visibleIds,primitives};

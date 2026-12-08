@@ -10,10 +10,13 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 import ezdxf
 from ezdxf.addons import odafc
+from ezdxf.math import Vec3
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / 'scripts' / 'cad-delivery.py'
@@ -59,6 +62,9 @@ class CadDeliveryTests(unittest.TestCase):
         self.assertTrue(any('mm' in text for text in report['texts']))
         self.assertIsNotNone(report['bounds'])
         self.assertTrue(all(math.isfinite(number) for point in report['bounds'].values() for number in point))
+        self.assertEqual(report['boundsStatus'], 'available')
+        self.assertEqual(report['numericAttributes']['status'], 'finite')
+        self.assertEqual(report['numericAttributes']['nonFiniteEntityCount'], 0)
 
     def test_cli_inspection_preserves_actual_file_hash_and_disclaims_approval(self):
         code, report = self.cli('inspect', '--input', self.source)
@@ -142,6 +148,141 @@ class CadDeliveryTests(unittest.TestCase):
             mutate(changed)
             checks = {row['name']: row['passed'] for row in CAD.compare(source, changed)}
             self.assertFalse(checks[key], key)
+
+    def nested_attribute_document(self):
+        """Real ezdxf blocks; malformed numeric values simulate a decoded DXF.
+
+        Namespace injection intentionally bypasses setters which may correct a
+        NaN text height. The file is then written and independently read below.
+        No original DWG or project drawing is used by this fixture.
+        """
+        document = ezdxf.new('R2018')
+        document.units = 4
+        inner = document.blocks.new('INNER_ATTRIBUTE_BLOCK')
+        inner.add_line((0, 0), (10, 10))
+        definition = inner.add_attdef('AXIS', insert=(1, 1), text='A', height=1)
+        outer = document.blocks.new('OUTER_ATTRIBUTE_BLOCK')
+        nested = outer.add_blockref(inner.name, (20, 0))
+        attribute = nested.add_attrib('AXIS', 'A', (1, 1), dxfattribs={'height': 1})
+        attribute.dxf.__dict__['insert'] = Vec3(math.nan, math.nan, 0)
+        attribute.dxf.__dict__['height'] = math.nan
+        attribute.dxf.__dict__['rotation'] = math.inf
+        definition.dxf.__dict__['insert'] = Vec3(0, -math.inf, 0)
+        document.modelspace().add_line((0, 0), (100, 100))
+        document.modelspace().add_blockref(outer.name, (100, 200))
+        return document, attribute.dxf.handle, definition.dxf.handle
+
+    def test_nested_attribute_nan_is_detected_despite_clean_audit_and_finite_bounds(self):
+        document, attribute_handle, definition_handle = self.nested_attribute_document()
+        path = self.folder / 'nested-nonfinite-attributes.dxf'
+        document.saveas(path)
+        before = hashlib.sha256(path.read_bytes()).hexdigest()
+        readback = ezdxf.readfile(path)
+        report = CAD.inspect_document(readback)
+        # These two older acceptance conditions both pass for this actual DXF.
+        self.assertEqual(report['auditErrors'], [])
+        self.assertEqual(report['auditFixes'], [])
+        self.assertEqual(report['boundsStatus'], 'available')
+        self.assertTrue(all(math.isfinite(v) for point in report['bounds'].values() for v in point))
+        numeric = report['numericAttributes']
+        self.assertEqual(numeric['status'], 'non-finite-values')
+        self.assertEqual(numeric['nonFiniteEntityCount'], 2)
+        self.assertEqual(numeric['nonFiniteAttributeCount'], 4)
+        self.assertEqual(numeric['nonFiniteValueCount'], 5)
+        self.assertEqual(numeric['scanErrorCount'], 0)
+        evidence = {(sample['handle'], sample['type'], sample['field']) for sample in numeric['samples']}
+        self.assertIn((attribute_handle, 'ATTRIB', 'insert[0]'), evidence)
+        self.assertIn((attribute_handle, 'ATTRIB', 'height'), evidence)
+        self.assertIn((attribute_handle, 'ATTRIB', 'rotation'), evidence)
+        self.assertIn((definition_handle, 'ATTDEF', 'insert[1]'), evidence)
+        self.assertTrue(math.isnan(readback.entitydb[attribute_handle].dxf.insert.x))
+        self.assertTrue(math.isnan(readback.entitydb[attribute_handle].dxf.height))
+        # Diagnostic JSON uses string labels; invalid JSON NaN/Infinity is absent.
+        json.dumps(report, allow_nan=False)
+        self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), before)
+
+    def test_nonfinite_dxf_is_rejected_before_conversion_and_source_remains_identical(self):
+        document, _, _ = self.nested_attribute_document()
+        path = self.folder / 'reject-before-converter.dxf'
+        document.saveas(path)
+        before = path.read_bytes()
+        output = self.folder / 'nonfinite-must-not-be-published.dwg'
+        code, report = self.cli('inspect', '--input', path)
+        self.assertEqual(code, 2)
+        self.assertEqual(report['status'], 'requires-correction')
+        self.assertFalse(report['conversionExecuted'])
+        self.assertEqual(report['input']['sha256'], hashlib.sha256(before).hexdigest())
+        code, report = self.cli('convert', '--input', path, '--output', output)
+        self.assertEqual(code, 2)
+        self.assertEqual(report['status'], 'requires-correction')
+        self.assertFalse(report['conversionExecuted'])
+        self.assertIn('upstream DWG corruption is not established', report['message'])
+        self.assertNotIn('output', report)
+        self.assertFalse(output.exists())
+        self.assertEqual(path.read_bytes(), before)
+        args = SimpleNamespace(command='convert', input=str(path), output=str(output), version='R2018', converter=None)
+        # An invalid numeric input cannot even reach runtime availability probing.
+        with mock.patch.object(odafc, 'is_installed', side_effect=AssertionError('converter path must not be reached')):
+            self.assertEqual(CAD.run(args)['status'], 'requires-correction')
+        self.assertFalse(output.exists())
+
+    def test_readback_comparison_rejects_equal_nonfinite_reports_with_normal_bounds(self):
+        document, _, _ = self.nested_attribute_document()
+        invalid = CAD.inspect_document(document)
+        checks = {row['name']: row['passed'] for row in CAD.compare(invalid, copy.deepcopy(invalid))}
+        self.assertTrue(checks['geometryBounds'])
+        self.assertTrue(checks['readbackAudit'])
+        self.assertFalse(checks['sourceNumericAttributes'])
+        self.assertFalse(checks['readbackNumericAttributes'])
+        valid = CAD.inspect_document(ezdxf.readfile(self.source))
+        only_numeric_changed = copy.deepcopy(valid)
+        only_numeric_changed['numericAttributes'] = invalid['numericAttributes']
+        checks = {row['name']: row['passed'] for row in CAD.compare(valid, only_numeric_changed)}
+        self.assertTrue(checks['sourceNumericAttributes'])
+        self.assertFalse(checks['readbackNumericAttributes'])
+
+    def test_scan_samples_are_bounded_and_destroyed_entities_are_excluded(self):
+        document = ezdxf.new('R2018')
+        document.modelspace().add_line((0, 0), (1, 1))
+        block = document.blocks.new('BOUNDED_ATTRIBUTES')
+        reference = document.modelspace().add_blockref(block.name, (10, 20))
+        for index in range(CAD.NUMERIC_SAMPLE_LIMIT + 1):
+            attribute = reference.add_attrib('AXIS' + str(index), str(index), (1, 1), dxfattribs={'height': 1})
+            attribute.dxf.__dict__['insert'] = Vec3(math.nan, 0, 0)
+        dead = block.add_attdef('DELETED', insert=(0, 0), height=1)
+        dead.dxf.__dict__['height'] = math.nan
+        dead.destroy()
+        numeric = CAD.inspect_numeric_attributes(document)
+        self.assertEqual(numeric['nonFiniteEntityCount'], CAD.NUMERIC_SAMPLE_LIMIT + 1)
+        self.assertEqual(numeric['nonFiniteAttributeCount'], CAD.NUMERIC_SAMPLE_LIMIT + 1)
+        self.assertEqual(len(numeric['samples']), CAD.NUMERIC_SAMPLE_LIMIT)
+        self.assertTrue(numeric['samplesTruncated'])
+        self.assertTrue(all(sample['type'] == 'ATTRIB' for sample in numeric['samples']))
+        with self.assertRaises(ValueError):
+            CAD.inspect_numeric_attributes(document, sample_limit=CAD.NUMERIC_SAMPLE_LIMIT + 1)
+
+    def test_bounds_failure_is_diagnostic_and_cannot_be_accepted_as_empty_geometry(self):
+        args = SimpleNamespace(command='inspect', input=str(self.source), output=None, version='R2018', converter=None)
+        with mock.patch('ezdxf.bbox.extents', side_effect=ArithmeticError('bounded fixture: extents unavailable')):
+            report = CAD.run(args)
+        self.assertEqual(report['status'], 'requires-correction')
+        inspected = report['inputInspection']
+        self.assertEqual(inspected['boundsStatus'], 'unavailable')
+        self.assertIsNone(inspected['bounds'])
+        self.assertTrue(inspected['boundsDiagnostics'])
+        self.assertEqual(inspected['numericAttributes']['status'], 'finite')
+        checks = {row['name']: row['passed'] for row in CAD.compare(inspected, copy.deepcopy(inspected))}
+        self.assertFalse(checks['geometryBounds'])
+
+    def test_readback_infinite_bounds_and_legacy_unscanned_reports_cannot_pass(self):
+        report = CAD.inspect_document(ezdxf.readfile(self.source))
+        report['bounds']['max'][0] = math.inf
+        checks = {row['name']: row['passed'] for row in CAD.compare(report, copy.deepcopy(report))}
+        self.assertFalse(checks['geometryBounds'])  # math.isclose(inf, inf) alone would pass.
+        del report['numericAttributes']
+        checks = {row['name']: row['passed'] for row in CAD.compare(report, copy.deepcopy(report))}
+        self.assertFalse(checks['sourceNumericAttributes'])
+        self.assertFalse(checks['readbackNumericAttributes'])
 
 
 if __name__ == '__main__':
