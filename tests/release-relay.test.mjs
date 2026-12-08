@@ -7,9 +7,9 @@ const pair=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLeng
 const jwk={...await crypto.subtle.exportKey('jwk',pair.publicKey),kid:'fixture',alg:'RS256',use:'sig'};
 async function token(overrides={},header={alg:'RS256',typ:'JWT',kid:'fixture'}) {
  const s=Math.floor(now/1000),claims={iss:'https://token.actions.githubusercontent.com',aud:'tensorarchitect-cloudflare-release',
- repository:'cxs503/TensorArchitect',repository_id:'1485040497',repository_visibility:'public',event_name:'push',ref,sha,
+ repository:'cxs503/TensorArchitect',repository_id:'1485040497',repository_owner_id:'31194764',repository_visibility:'public',event_name:'push',ref,sha,
  run_id:'123',workflow_ref:'cxs503/TensorArchitect/.github/workflows/verify.yml@'+ref,workflow_sha:sha,
- sub:'repo:cxs503/TensorArchitect:ref:'+ref,iat:s,nbf:s,exp:s+300,...overrides};
+ sub:'repo:cxs503@31194764/TensorArchitect@1485040497:ref:'+ref,iat:s,nbf:s,exp:s+300,...overrides};
  const a=Buffer.from(JSON.stringify(header)).toString('base64url'),b=Buffer.from(JSON.stringify(claims)).toString('base64url');
  return a+'.'+b+'.'+Buffer.from(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',pair.privateKey,enc.encode(a+'.'+b))).toString('base64url');
 }
@@ -85,4 +85,24 @@ test('worker bytes cannot use a stale manifest even if their own hash matches it
  await f.call('manifest',{body:m.body});
  f.data.set(sha+':123:manifest',JSON.stringify({...m.body,stale:true}));
  assert.equal((await f.call('cloudflare-worker.js',{body:m.source})).status,400);
+});
+
+test('exact immutable repository and owner subject is required; legacy names are not accepted',async()=>{
+ const positive=fixture(),m=await manifest();
+ positive.env.EXPECTED_MANIFEST_SHA256=await hex(enc.encode(JSON.stringify(m.body)));
+ assert.equal((await positive.call('manifest',{body:m.body,identity:await token()})).status,201);
+ assert.ok(positive.writes.length>0);assert.equal(positive.fetches(),1);
+ const mismatches=[
+  {sub:'repo:cxs503/TensorArchitect:ref:'+ref},
+  {repository_owner_id:'31194765'},
+  {repository_owner_id:undefined},
+  {sub:'repo:cxs503@31194765/TensorArchitect@1485040497:ref:'+ref},
+  {sub:'repo:cxs503@31194764/TensorArchitect@1485040498:ref:'+ref},
+  {sub:'repo:cxs503@31194764/TensorArchitect@1485040497:ref:refs/heads/main'},
+ ];
+ for(const change of mismatches){
+  const f=fixture();f.env.EXPECTED_MANIFEST_SHA256=positive.env.EXPECTED_MANIFEST_SHA256;
+  assert.equal((await f.call('manifest',{body:m.body,identity:await token(change)})).status,401);
+  assert.equal(f.writes.length,0);assert.equal(f.fetches(),0);
+ }
 });

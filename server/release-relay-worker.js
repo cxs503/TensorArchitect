@@ -3,6 +3,9 @@ const ISSUER='https://token.actions.githubusercontent.com';
 const AUDIENCE='tensorarchitect-cloudflare-release';
 const REPOSITORY='cxs503/TensorArchitect';
 const REPOSITORY_ID='1485040497';
+const REPOSITORY_OWNER_ID='31194764';
+// This repository was created after GitHub's 2026-07-15 immutable-subject rollout.
+const SUBJECT_REPOSITORY='repo:cxs503@'+REPOSITORY_OWNER_ID+'/TensorArchitect@'+REPOSITORY_ID;
 const TTL=3600;
 const encoder=new TextEncoder();
 const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -28,12 +31,12 @@ export function createReleaseRelay({fetchImpl=(...args)=>fetch(...args),now=()=>
     const header=json(decode(parts[0])),claims=json(decode(parts[1])),seconds=Math.floor(now()/1000);
     if(header.alg!=='RS256'||header.typ!=='JWT'||typeof header.kid!=='string'||header.kid.length>200)throw new Error('auth');
     if(claims.iss!==ISSUER||claims.aud!==AUDIENCE||claims.repository!==REPOSITORY||
-      String(claims.repository_id)!==REPOSITORY_ID||claims.repository_visibility!=='public'||
+      String(claims.repository_id)!==REPOSITORY_ID||String(claims.repository_owner_id)!==REPOSITORY_OWNER_ID||claims.repository_visibility!=='public'||
       claims.event_name!=='push'||claims.ref!==env.EXPECTED_REF||claims.sha!==env.EXPECTED_SOURCE_SHA||
       String(claims.run_id)!==env.EXPECTED_RUN_ID||
       claims.workflow_ref!==REPOSITORY+'/.github/workflows/verify.yml@'+env.EXPECTED_REF||
       claims.workflow_sha!==env.EXPECTED_SOURCE_SHA||
-      claims.sub!=='repo:'+REPOSITORY+':ref:'+env.EXPECTED_REF||
+      claims.sub!==SUBJECT_REPOSITORY+':ref:'+env.EXPECTED_REF||
       !Number.isSafeInteger(claims.exp)||!Number.isSafeInteger(claims.iat)||!Number.isSafeInteger(claims.nbf)||
       claims.exp<=seconds||claims.exp>seconds+900||claims.iat>seconds+30||claims.iat<seconds-900||claims.nbf>seconds+30)throw new Error('auth');
     const response=await fetchImpl(ISSUER+'/.well-known/jwks',{signal:AbortSignal.timeout(8000),redirect:'error'});
