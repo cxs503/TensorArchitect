@@ -162,3 +162,7 @@ python tests/test_cad_delivery.py -v
 DOCX 测试文件由 Python 标准库生成，分别覆盖 stored、deflate、带 data descriptor 及偏移字节视图。损坏正文 CRC、伪造本地记录、解压尺寸、目录越界、重复主文档、非法实体定义均进入失败验证。IndexedDB 使用 `fake-indexeddb` 的事务实现验证关闭重开、原件持久化、并发写冲突及存储后篡改检测；它不代替不同浏览器的现场兼容验收。
 
 Python 测试直接运行平台的真实 DXF 生成函数，再用 ezdxf 独立读取。没有伪造 ODA 程序，没有把 DXF 改名为 DWG，也没有使用模拟回读作为真实转换证据。后续原生转换和接收软件验收应在执行器可用后以建筑师的实际图纸重新执行并留存报告。
+
+## Native R2018 export for modelspace drawing sets
+
+The optional [LibreDWG 0.15 delivery CLI](CAD_NATIVE_LIBREDWG.md) now supports actual R2018 DWG output for the platform’s LINE / CIRCLE / TEXT / LWPOLYLINE drawing sets, with strict Unicode, unit, style and per-entity readback checks. It uses an explicitly installed local converter and remains separate from browser DXF export. The existing ODA path is unchanged.

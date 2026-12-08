@@ -119,6 +119,8 @@ jobs:
         run: |
           node scripts/validate-cde-service.mjs
           node scripts/validate-cde-d1.mjs
+      - name: Verify bounded native DWG delivery validator
+        run: python -m unittest discover -s tests -p test_cad_libredwg.py -v
       - name: Build and verify
         env:
           TENSORARCHITECT_REQUIRE_EZDXF: '1'
