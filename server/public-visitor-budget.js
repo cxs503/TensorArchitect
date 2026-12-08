@@ -2,6 +2,7 @@
  * Every requested counter is reserved in one D1 transaction. A denied request
  * changes no counter; a SQL failure rolls back the reservation and all counters.
  */
+import {normalizeDesignProduction} from '../dist/core/design-production.js';
 const encoder = new TextEncoder();
 const MiB = 1024 * 1024;
 export const PUBLIC_MISSION_LIMITS = Object.freeze({
@@ -134,9 +135,21 @@ async function requestCosts(request, config) {
   if (storage) {
     const bytes = await boundedRequestBytes(request, config.maxStorageRequestBytes);
     if (bytes === null) return {rejected: response(413, 'PUBLIC_REQUEST_TOO_LARGE', '公开云保存单次请求最多 2 MiB；本地项目仍可使用。', {maxRequestBytes: config.maxStorageRequestBytes})};
-    // Production snapshots retain both the current row and immutable history.
-    const copies = /^\/api\/production-workspaces(?:\/[^/]+)?$/.test(path) ? 2 : 1;
-    storageBytes = Math.max(config.minimumStorageChargeBytes, bytes.byteLength * copies);
+    // Normalization can add omitted default fields. Charge the larger of the
+    // submitted request and canonical stored snapshot, including head + history.
+    const production = /^\/api\/production-workspaces(?:\/[^/]+)?$/.test(path);
+    let persistedBytes = bytes.byteLength;
+    if (production) {
+      try {
+        const input = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(bytes));
+        const normalized = normalizeDesignProduction(input?.workspace);
+        persistedBytes = Math.max(persistedBytes, encoder.encode(canonicalJSON(normalized)).byteLength);
+      } catch {
+        // Invalid inputs cannot be persisted by the service using the same
+        // normalizer; retain the existing bounded-request admission behavior.
+      }
+    }
+    storageBytes = Math.max(config.minimumStorageChargeBytes, persistedBytes * (production ? 2 : 1));
   }
   return {compute: compute ? 1 : 0, storageBytes,agentAdmission,durableAgentOperation};
 }

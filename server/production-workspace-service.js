@@ -99,17 +99,25 @@ export function createProductionWorkspaceService({normalize = normalizeDesignPro
           return json({record: initial, head: metadata(currentHead), replayed: changes(result[0]) === 0}, changes(result[0]) === 1 ? 201 : 200);
         }
         if (id && isHistory && request.method === 'GET') {
-          const head = await db.prepare('SELECT ' + HEAD + ' FROM production_workspaces WHERE id = ? AND owner_id = ?').bind(id, owner).first();
-          if (!head) fail(404, 'NOT_FOUND', '云端工作区不存在或当前会话无权访问。');
+          let historyQuery;
           if (revisionPath !== undefined) {
             if (!/^[1-9]\d*$/.test(revisionPath)) fail(400, 'INVALID_REVISION', '历史修订号无效。');
             const r = revision(Number(revisionPath));
-            const row = await db.prepare('SELECT ' + HISTORY + ', workspace_json FROM production_workspace_revisions WHERE workspace_id = ? AND owner_id = ? AND revision = ?').bind(id, owner, r).first();
+            historyQuery = db.prepare('SELECT ' + HISTORY + ', workspace_json FROM production_workspace_revisions WHERE workspace_id = ? AND owner_id = ? AND revision = ?').bind(id, owner, r);
+          } else historyQuery = db.prepare('SELECT ' + HISTORY + ' FROM production_workspace_revisions WHERE workspace_id = ? AND owner_id = ? ORDER BY revision DESC LIMIT ' + PRODUCTION_CLOUD_LIMITS.revisions).bind(id, owner);
+          // Head and history share one transactional read snapshot.
+          const result = await db.batch([
+            db.prepare('SELECT ' + HEAD + ' FROM production_workspaces WHERE id = ? AND owner_id = ?').bind(id, owner),
+            historyQuery,
+          ]);
+          const head = rows(result[0])[0];
+          if (!head) fail(404, 'NOT_FOUND', '云端工作区不存在或当前会话无权访问。');
+          if (revisionPath !== undefined) {
+            const row = rows(result[1])[0];
             if (!row) fail(404, 'NOT_FOUND', '历史版本不存在。');
             return json({record: record(row), head: metadata(head)});
           }
-          const result = await db.prepare('SELECT ' + HISTORY + ' FROM production_workspace_revisions WHERE workspace_id = ? AND owner_id = ? ORDER BY revision DESC LIMIT ' + PRODUCTION_CLOUD_LIMITS.revisions).bind(id, owner).all();
-          return json({revisions: rows(result).map(metadata), head: metadata(head)});
+          return json({revisions: rows(result[1]).map(metadata), head: metadata(head)});
         }
         if (id && !isHistory && request.method === 'GET') {
           const row = await db.prepare('SELECT ' + HEAD + ', workspace_json FROM production_workspaces WHERE id = ? AND owner_id = ?').bind(id, owner).first();

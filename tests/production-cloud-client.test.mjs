@@ -168,3 +168,31 @@ test('cloud bindings never enter engineering JSON or local session payloads', as
   assert.equal(JSON.stringify(production.session()).includes(saved.record.id), false);
   assert.equal('report' in saved.record.workspace, false);
 });
+
+test('a newer local replacement intent cancels a cloud read before either changes input', async t => {
+  const {client, production} = fixture(t), saved = await client.create(workspace(), {requestId: 'intent-order'}), gate = pending();
+  const cloud = createProductionCloudController(production, {client: {...client, get: () => gate.promise}});
+  const loading = cloud.load(saved.record.id), localIntent = production.beginReplacement();
+  gate.resolve(saved);
+  assert.equal((await loading).discarded, true); assert.equal(production.canReplace(localIntent), true);
+  assert.equal(cloud.state().binding, null);
+});
+
+test('late sample or file input is ineligible after a newer cloud load or current input edit', async t => {
+  const {client, production, cloud} = fixture(t), saved = await client.create({...workspace(), name: 'cloud selected'}, {requestId: 'later-cloud'});
+  const sampleIntent = production.beginReplacement();
+  await cloud.load(saved.record.id);
+  assert.equal(production.canReplace(sampleIntent), false);
+  assert.equal(production.state().workspace.name, 'cloud selected');
+  const fileIntent = production.beginReplacement(); production.edit(w => {w.name = 'typed later';});
+  assert.equal(production.canReplace(fileIntent), false); assert.equal(production.state().workspace.name, 'typed later');
+});
+
+test('only latest replacement intent can apply and invalid raw edits also cancel pending replacement', () => {
+  const production = createProductionController(), first = production.beginReplacement(), second = production.beginReplacement();
+  assert.equal(production.canReplace(first), false); assert.equal(production.canReplace(second), true);
+  production.setJSON('parameters', '{invalid', (w, v) => {w.parameters = v;});
+  assert.equal(production.canReplace(second), false);
+  const third = production.beginReplacement(); production.load(createDesignProduction());
+  assert.equal(production.canReplace(third), false);
+});

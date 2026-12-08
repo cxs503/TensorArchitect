@@ -5,13 +5,13 @@ import {ENGINEERING_DISCIPLINES} from './core/engineering-delivery.js';
 import {clone,checkJSON,escapeHTML,readPath,writePath,json} from './core/production-data.js';
 const SESSION_FORMAT='tensorarchitect-production-session';
 export function createProductionController(api=engine,{onChange=()=>{}}={}){
- let workspace=api.createDesignProduction(),report=null,generation=0,busy=false,exporting=false,token=0,synthetic=false,editTexts={};
+ let workspace=api.createDesignProduction(),report=null,generation=0,busy=false,exporting=false,token=0,replacementIntent=0,synthetic=false,editTexts={};
  const invalid=()=>Object.values(editTexts).filter(v=>v.error);
  const state=()=>({workspace:clone(workspace),report:clone(report),generation,busy,exporting,synthetic,editTexts:clone(editTexts),invalidCount:invalid().length,canExport:!!report&&!busy&&!exporting&&!invalid().length});
  const notify=()=>onChange(state());
  function invalidate(){generation++;report=null;}
  function edit(change,{clearEditors=[]}={}){const next=clone(workspace);invalidate();try{change(next);next.revision++;workspace=api.normalizeDesignProduction(next);for(const key of clearEditors)delete editTexts[key];return state();}finally{notify();}}
- function load(input,{isSynthetic=false}={}){workspace=api.normalizeDesignProduction(input);synthetic=isSynthetic;report=null;editTexts={};busy=false;exporting=false;token++;invalidate();notify();return state();}
+ function load(input,{isSynthetic=false}={}){workspace=api.normalizeDesignProduction(input);replacementIntent++;synthetic=isSynthetic;report=null;editTexts={};busy=false;exporting=false;token++;invalidate();notify();return state();}
  function setJSON(key,raw,change){
   if(typeof raw!=='string')throw new TypeError('编辑内容须为文字');invalidate();let error=null;
   try{if(new TextEncoder().encode(raw).length>api.PRODUCTION_MAX_BYTES)throw new RangeError('编辑内容超过16 MiB');const parsed=JSON.parse(raw),next=clone(workspace);change(next,parsed);next.revision++;workspace=api.normalizeDesignProduction(next);}catch(e){error=e.message;}
@@ -30,7 +30,9 @@ export function createProductionController(api=engine,{onChange=()=>{}}={}){
  function session(){return {format:SESSION_FORMAT,schemaVersion:1,workspace:clone(workspace),editTexts:clone(Object.fromEntries(Object.entries(editTexts).filter(([,v])=>v.error!==null))),synthetic};}
  function restore(value){checkJSON(value);if(value?.format!==SESSION_FORMAT||value.schemaVersion!==1)throw new TypeError('本机工作格式不支持');load(value.workspace,{isSynthetic:value.synthetic===true});for(const [key,edit] of Object.entries(value.editTexts??{})){if(typeof edit.raw!=='string')throw new TypeError('保存的编辑状态无效');const match=/^task:(.*):(input|bindings)$/.exec(key);if(['parameters','sources','reviews'].includes(key))setJSON(key,edit.raw,(w,v)=>w[key]=v);else if(match&&workspace.tasks.some(t=>t.id===match[1]))setJSON(key,edit.raw,(w,v)=>w.tasks.find(t=>t.id===match[1])[match[2]]=v);else throw new TypeError('保存的编辑字段不存在');}notify();return state();}
  function serialize(){return json(currentInput());}
- return {state,edit,load,setJSON,run,delivery,rebind,session,restore,serialize};
+ function beginReplacement(){return {intent:++replacementIntent,generation};}
+ function canReplace(ticket){return !!ticket&&ticket.intent===replacementIntent&&ticket.generation===generation;}
+ return {state,edit,load,setJSON,run,delivery,rebind,session,restore,serialize,beginReplacement,canReplace};
 }
 export async function openProductionStore(indexedDB=globalThis.indexedDB){
  if(!indexedDB)throw new Error('当前环境不支持本机保存，请下载工作区');
@@ -102,10 +104,10 @@ function launch(){
  $('production-cloud-refresh').onclick=guarded(async()=>{await cloud.refresh();if($('production-cloud-list').value)await readCloudHistory();notice('已读取当前访客会话的云端工作区。');});
  $('production-cloud-list').onchange=guarded(readCloudHistory);
  $('production-cloud-revisions').onchange=renderCloud;
- async function loadCloud(revision){const documentId=$('production-cloud-list').value;if(!documentId)throw new Error('请先选择云端工作区');const result=await cloud.load(documentId,revision);if(result.discarded){notice('云端读取已取消，当前输入保留。');return;}renderAll();await readCloudHistory();notice('已载入云端第 '+result.record.revision+' 版输入，计算成果需重新生成。');}
+ async function loadCloud(revision){const documentId=$('production-cloud-list').value;if(!documentId)throw new Error('请先选择云端工作区');const result=await cloud.load(documentId,revision);if(result.discarded){notice('云端读取已取消，当前输入保留。');return;}$('production-cloud-list').value=result.record.id;renderAll();await readCloudHistory();notice('已载入云端第 '+result.record.revision+' 版输入，计算成果需重新生成。');}
  $('production-cloud-load').onclick=guarded(()=>loadCloud());
  $('production-cloud-load-revision').onclick=guarded(()=>loadCloud(Number($('production-cloud-revisions').value)));
- async function saveCloud(copy){const result=await cloud.save({copy});if(result.discarded){notice(result.record?'提交时的输入已保存，但当前工作区已更换；可在云端列表查看。':'云端操作已取消，当前输入保留。');return;}await readCloudHistory();notice('已保存云端第 '+result.record.revision+' 版'+(result.changedDuringSave?'；保存期间的新编辑仍在本机，尚未上传。':'；输入与历史版本可从列表读取。'));}
+ async function saveCloud(copy){const result=await cloud.save({copy});if(result.discarded){notice(result.record?'提交时的输入已保存，但当前工作区已更换；可在云端列表查看。':'云端操作已取消，当前输入保留。');return;}$('production-cloud-list').value=result.record.id;await readCloudHistory();notice('已保存云端第 '+result.record.revision+' 版'+(result.changedDuringSave?'；保存期间的新编辑仍在本机，尚未上传。':'；输入与历史版本可从列表读取。'));}
  $('production-cloud-save-copy').onclick=guarded(()=>saveCloud(true));
  $('production-cloud-save').onclick=guarded(()=>saveCloud(false));
 
@@ -124,9 +126,9 @@ function launch(){
  for(const key of ['sources','reviews','parameters']){const element=$(key==='parameters'?'production-parameters-json':'production-'+key);element.addEventListener('input',()=>controller.setJSON(key,element.value,(w,v)=>w[key]=v));}
  $('production-add-parameter').onclick=guarded(()=>{controller.edit(w=>{let n=w.parameters.length+1;while(w.parameters.some(p=>p.id==='parameter-'+n))n++;w.parameters.push({id:'parameter-'+n,label:'待补设计参数 '+n,discipline:toolFilter==='all'?'architecture':toolFilter,kind:'number',unit:'请填写单位',value:null,status:'missing',source:'',confirmedBy:'',note:''});});renderParameters();});
  $('production-parameters').addEventListener('change',guarded(event=>{const el=event.target;if(!el.dataset.param)return;controller.edit(w=>{const p=w.parameters.find(p=>p.id===el.dataset.param),key=el.dataset.paramField;if(key==='value'){p.value=el.value===''?null:p.kind==='number'?Number(el.value):p.kind==='boolean'?JSON.parse(el.value):p.kind==='json'?JSON.parse(el.value):el.value;p.status=p.value===null?'missing':'provisional';p.confirmedBy='';}else{p[key]=el.value;if(key==='status'&&p.status==='missing')p.value=null;}},{clearEditors:['parameters']});renderParameters();}));
- $('production-import').onchange=guarded(async()=>{const file=$('production-import').files[0];if(!file)return;if(file.size>engine.PRODUCTION_MAX_BYTES)throw new Error('输入文件超过16 MiB');const value=JSON.parse(await file.text());if(value.format===engine.PRODUCTION_FORMAT){controller.load(value);cloud.detach();}else if(value.format==='tensorarchitect-engineering-workspace'){const w=engine.createDesignProduction({project:value.project,name:value.name});w.tasks=value.design.jobs.map(j=>({...engine.createProductionTask(j.toolId,{taskId:j.id,project:value.project}),input:j.input,projectKey:value.design.projectKey,objectIds:j.objectIds,spaceIds:j.spaceIds,basis:{status:value.design.basis.status,source:value.design.basis.source}}));controller.load(w);cloud.detach();notice('已转入工程任务。旧工作区的数值检查与资料档案仍保留在原文件，请在工程工作台继续核对。');}else{const project=engine.createDesignProduction({project:value}).project;controller.edit(w=>w.project=project);notice('已替换当前模型。原任务保留旧版本绑定，核对后可重新绑定。');}renderAll();$('production-import').value='';});
+ $('production-import').onchange=guarded(async()=>{const file=$('production-import').files[0];if(!file)return;if(file.size>engine.PRODUCTION_MAX_BYTES)throw new Error('输入文件超过16 MiB');const replacement=controller.beginReplacement(),raw=await file.text();if(!controller.canReplace(replacement)){notice('文件读取已被较新的输入操作取代，当前工作保留。');$('production-import').value='';return;}const value=JSON.parse(raw);if(value.format===engine.PRODUCTION_FORMAT){controller.load(value);cloud.detach();}else if(value.format==='tensorarchitect-engineering-workspace'){const w=engine.createDesignProduction({project:value.project,name:value.name});w.tasks=value.design.jobs.map(j=>({...engine.createProductionTask(j.toolId,{taskId:j.id,project:value.project}),input:j.input,projectKey:value.design.projectKey,objectIds:j.objectIds,spaceIds:j.spaceIds,basis:{status:value.design.basis.status,source:value.design.basis.source}}));controller.load(w);cloud.detach();notice('已转入工程任务。旧工作区的数值检查与资料档案仍保留在原文件，请在工程工作台继续核对。');}else{const project=engine.createDesignProduction({project:value}).project;controller.edit(w=>w.project=project);notice('已替换当前模型。原任务保留旧版本绑定，核对后可重新绑定。');}renderAll();$('production-import').value='';});
  $('production-new').onclick=guarded(()=>{controller.load(engine.createDesignProduction());cloud.detach();renderAll();notice('已开始空白工作区。');});
- $('production-example').onclick=guarded(async()=>{const response=await fetch('./examples/design-production-workspace.json');if(!response.ok)throw new Error('合成样例暂不可读取');const raw=await response.text();if(new TextEncoder().encode(raw).length>engine.PRODUCTION_MAX_BYTES)throw new Error('样例文件超限');controller.load(JSON.parse(raw),{isSynthetic:true});cloud.detach();renderAll();notice('已载入全专业公共合成流程，可运行并检查实际生成的表格、系统图和交付包。');});
+ $('production-example').onclick=guarded(async()=>{const replacement=controller.beginReplacement();const response=await fetch('./examples/design-production-workspace.json');if(!response.ok)throw new Error('合成样例暂不可读取');const raw=await response.text();if(new TextEncoder().encode(raw).length>engine.PRODUCTION_MAX_BYTES)throw new Error('样例文件超限');if(!controller.canReplace(replacement)){notice('样例读取已被较新的输入操作取代，当前工作保留。');return;}controller.load(JSON.parse(raw),{isSynthetic:true});cloud.detach();renderAll();notice('已载入全专业公共合成流程，可运行并检查实际生成的表格、系统图和交付包。');});
  $('production-rebind').onclick=guarded(()=>{controller.rebind();renderTasks();notice('相关任务已改用当前模型版本，输入依据恢复为暂定；请重新计算。');});
  $('production-run').onclick=guarded(async()=>{const result=await controller.run();if(result.discarded)notice('运行期间输入已变更，旧结果已撤销。');else notice('已执行 '+result.report.summary.executedCount+' 项任务；待补或修正项见下方清单。');});
  $('production-json').onclick=guarded(()=>download('design-production.json',controller.serialize()));
@@ -134,7 +136,7 @@ function launch(){
  $('production-export').onclick=guarded(async()=>{const d=await controller.delivery();download('TensorArchitect-Design-Production.zip',d.bytes,'application/zip');$('production-files').innerHTML='<div class="production-file-summary">已生成 '+d.files.length+' 个文件，其中生产图 '+d.sheets.length+' 张，ZIP '+(d.bytes.length/1024/1024).toFixed(2)+' MiB。<br>SHA-256：'+e(d.zipSHA256)+'</div>';});
  const getStore=()=>storePromise??=openProductionStore();
  $('production-save').onclick=guarded(async()=>{const store=await getStore();await store.save(controller.session());$('production-save-state').textContent='已保存当前输入；运行结果恢复后需重新生成';notice('当前工作和未完成的编辑已保存。');});
- $('production-restore').onclick=guarded(async()=>{const store=await getStore(),value=await store.load();if(!value)throw new Error('没有已保存的生产工作区');controller.restore(value);cloud.detach();renderAll();notice('已恢复输入，计算结果需重新生成。');});
+ $('production-restore').onclick=guarded(async()=>{const replacement=controller.beginReplacement(),store=await getStore(),value=await store.load();if(!controller.canReplace(replacement)){notice('本机恢复已被较新的输入操作取代，当前工作保留。');return;}if(!value)throw new Error('没有已保存的生产工作区');controller.restore(value);cloud.detach();renderAll();notice('已恢复输入，计算结果需重新生成。');});
  renderAll();
  void cloud.refresh().catch(()=>renderCloud());
 }

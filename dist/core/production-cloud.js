@@ -125,9 +125,10 @@ export function createProductionCloudController(production, {client = createProd
       } catch (error) { if (active()) available = false; throw error; }
     }); },
     async load(documentId, revision) { return run(async active => {
-      const generation = production.state().generation, data = await client.get(documentId, revision);
+      const generation = production.state().generation, replacement = production.beginReplacement?.(), data = await client.get(documentId, revision);
       if (!active()) return {discarded: true};
       if (production.state().generation !== generation) throw new ProductionCloudError('读取期间本机输入已变化，云端内容未替换当前工作。', {code: 'LOCAL_INPUT_CHANGED'});
+      if (replacement && !production.canReplace(replacement)) return {discarded: true};
       production.load(data.record.workspace, {isSynthetic: data.record.synthetic});
       bind(data, data.record.sha256 === data.head.sha256 && data.record.synthetic === data.head.synthetic ? production.state().generation : -1);
       history = []; available = true; return {discarded: false, record: data.record, head: data.head};

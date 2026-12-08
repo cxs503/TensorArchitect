@@ -192,3 +192,14 @@ test('actual public worker cookies isolate production workspaces and reject forg
   assert.equal(current.status, 200); assert.equal((await current.json()).record.revision, 2);
   assert.equal(DB.sqlite.prepare("SELECT COUNT(*) n FROM public_visitor_budget_usage WHERE bucket LIKE 'compute:%'").get().n, 0);
 });
+
+test('history metadata and rows are fetched in the same actual D1 transaction snapshot', async t => {
+  const {DB, create, call} = fixture(t), saved = await create();
+  let count = DB.batches;
+  const list = await call('/' + saved.id + '/revisions');
+  assert.equal(list.status, 200); assert.equal(DB.batches, count + 1);
+  count = DB.batches;
+  const old = await call('/' + saved.id + '/revisions/1');
+  assert.equal(old.status, 200); assert.equal(DB.batches, count + 1);
+  assert.equal(old.data.record.revision, old.data.head.revision);
+});

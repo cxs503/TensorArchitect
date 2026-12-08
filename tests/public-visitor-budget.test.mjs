@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createDesignProduction, normalizeDesignProduction} from '../dist/core/design-production.js';
+import {createProductionWorkspaceService} from '../server/production-workspace-service.js';
 import {openCdeD1} from './helpers/cde-storage.mjs';
 import {enforcePublicVisitorBudget, PUBLIC_VISITOR_BUDGET_DEFAULTS, PUBLIC_AGENT_STORAGE_LIMITS} from '../server/public-visitor-budget.js';
 
@@ -319,4 +321,23 @@ test('production cloud writes remain subject to existing bounded body and cumula
   assert.equal(denied.status, 429); assert.deepEqual(usage(db), []);
   const oversized = await enforcePublicVisitorBudget(request('/api/production-workspaces', {body: 'x'.repeat(2 * 1024 * 1024 + 1)}), env, {now});
   assert.equal(oversized.status, 413); assert.deepEqual(usage(db), []);
+});
+
+test('compact valid production defaults cannot under-reserve the actual SQLite head and history', async t => {
+  const {db, env} = fixture(t), workspace = createDesignProduction();
+  db.sqlite.exec(fs.readFileSync(new URL('../server/production-workspace-migrations.sql', import.meta.url), 'utf8'));
+  workspace.parameters = Array.from({length: 3000}, (_, index) => ({
+    id: 'p-' + index, label: 'parameter', discipline: 'structure', kind: 'number', unit: 'kN', value: 1, status: 'provisional'
+  }));
+  const body = JSON.stringify({workspace, requestId: 'compact-normalization'}), normalized = normalizeDesignProduction(workspace);
+  const rawBytes = Buffer.byteLength(body), storedBytes = Buffer.byteLength(JSON.stringify(normalized));
+  assert.ok(storedBytes > rawBytes); assert.ok(rawBytes * 2 > 64 * 1024);
+  const original = request('/api/production-workspaces', {body});
+  assert.equal(await enforcePublicVisitorBudget(original, env, {now}), null);
+  assert.equal(amount(db, 'storage:global', 'all'), storedBytes * 2);
+  const result = await createProductionWorkspaceService().fetch(original, env);
+  assert.equal(result.status, 201); const saved = (await result.json()).record;
+  const persisted = db.sqlite.prepare('SELECT (SELECT SUM(bytes) FROM production_workspaces) + (SELECT SUM(bytes) FROM production_workspace_revisions) AS n').get().n;
+  assert.equal(saved.bytes, storedBytes); assert.equal(persisted, storedBytes * 2);
+  assert.ok(amount(db, 'storage:global', 'all') >= persisted); assert.equal(amount(db, 'compute:global'), 0);
 });
