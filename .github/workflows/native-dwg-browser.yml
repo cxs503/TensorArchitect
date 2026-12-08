@@ -1,0 +1,56 @@
+name: Native DWG browser build
+on:
+  push:
+    branches: [feature/native-dwg-browser-v019]
+permissions:
+  contents: read
+jobs:
+  native-wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=1024
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: emscripten-core/emsdk
+          ref: e4fe26ef59168ff44f4c23c466e497bf60b3411e
+          path: .native-dwg-build/emsdk
+          persist-credentials: false
+      - name: Install pinned compiler and native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y automake autoconf libtool build-essential zlib1g-dev python3-venv
+          .native-dwg-build/emsdk/emsdk install 4.0.20
+          .native-dwg-build/emsdk/emsdk activate 4.0.20
+          python3 -m venv .native-dwg-build/python
+          .native-dwg-build/python/bin/python -m pip install --disable-pip-version-check --only-binary=:all: ezdxf==1.4.5 numpy==1.26.4
+      - name: Compile actual LibreDWG WASM
+        run: |
+          source .native-dwg-build/emsdk/emsdk_env.sh
+          bash scripts/build-native-dwg-wasm.sh
+      - name: Execute WASM for 58 current production drawings
+        run: node scripts/validate-native-dwg-wasm.mjs
+      - name: Build independent native LibreDWG reader
+        run: |
+          mkdir -p .native-dwg-build/native
+          cd .native-dwg-build/native
+          ../libredwg-0.15/configure --enable-release --disable-docs --disable-python --disable-bindings --disable-shared
+          make -j2 -C src
+          make -j2 -C programs dwg2dxf
+      - name: Independently read and compare actual WASM DWGs
+        run: .native-dwg-build/python/bin/python scripts/validate-native-dwg-wasm-independent.py .native-dwg-build/native/programs
+      - name: Upload execution evidence and distributable sources
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TensorArchitect-native-dwg-wasm
+          path: |
+            dist/vendor/native-dwg/
+            artifacts/native-dwg-wasm/
+            .native-dwg-build/toolchain-version.txt
+          retention-days: 14
