@@ -27,18 +27,28 @@ def identity():
     with urllib.request.urlopen(request,timeout=20) as response:TOKEN=json.load(response)["value"]
     TOKEN_AT=time.time()
     return TOKEN
-def relay(name,value=None):
+def relay(name,value=None,retries=24):
     data=None if value is None else value if isinstance(value,bytes) else json.dumps(value,separators=(",",":")).encode()
     request=urllib.request.Request(ORIGIN+"/ci/"+SOURCE+"/"+name,data=data,method="GET" if value is None else "POST",
         headers={"Authorization":"Bearer "+identity(),"Content-Type":"application/octet-stream"})
-    try:
-        with urllib.request.urlopen(request,timeout=30) as response:return response.status,json.load(response)
-    except urllib.error.HTTPError as error:raise RuntimeError("Release relay HTTP "+str(error.code)+" at "+name) from None
+    for attempt in range(retries):
+        request.headers["Authorization"]="Bearer "+identity()
+        try:
+            with urllib.request.urlopen(request,timeout=30) as response:return response.status,json.load(response)
+        except urllib.error.HTTPError as error:
+            if error.code in (409,503) and attempt+1<retries:
+                try: detail=json.loads(error.read(4096)).get("error")
+                except Exception: detail=None
+                if detail in ("manifest_required","release_not_authorized"):
+                    time.sleep(5)
+                    continue
+            raise RuntimeError("Release relay HTTP "+str(error.code)+" at "+name) from None
 manifest=json.loads((ROOT/"deployment-manifest.json").read_text())
 assets=json.loads((ROOT/"asset-manifest.json").read_text())
 mission=json.loads((ROOT/"mission-manifest.json").read_text())
 if manifest["release"]["sourceRevision"]!=SOURCE:raise RuntimeError("Source revision mismatch")
-relay("manifest",{"deploymentManifest":manifest,"assetManifest":assets,"missionManifest":mission})
+asset_digest=hashlib.sha256((ROOT/"asset-manifest.json").read_bytes()).hexdigest()
+relay("manifest",(ROOT/"relay-manifest.json").read_bytes(),retries=180)
 for name,record in [("cloudflare-worker.js",manifest["worker"]),("mission-worker.js",mission["worker"])]:
     data=(ROOT/name).read_bytes()
     if len(data)!=record["bytes"] or hashlib.sha256(data).hexdigest()!=record["sha256"]:raise RuntimeError("Compiled Worker mismatch")
@@ -50,6 +60,7 @@ for attempt in range(180):
     if status==200:session=value;break
     time.sleep(5)
 if session is None:raise RuntimeError("Asset session was not authorized within 15 minutes")
+if session.get("sourceRevision")!=SOURCE or session.get("releaseId")!=manifest["release"]["releaseId"] or session.get("assetManifestSHA256")!=asset_digest:raise RuntimeError("Asset session release identity mismatch")
 account=session["accountId"]
 if account!="d427178f587644e1d8c9632eee249803":raise RuntimeError("Unexpected deployment account")
 value=session["result"]; token=value["jwt"]; buckets=value.get("buckets",[])
@@ -78,5 +89,5 @@ with zipfile.ZipFile(ROOT/"cloudflare-assets.zip") as archive:
         del parts,request
 if not completion:raise RuntimeError("No asset completion token")
 relay("completion",{"jwt":completion,"sourceRevision":SOURCE,"releaseId":manifest["release"]["releaseId"],
-                    "uploadedAssets":len(wanted),"registeredAssets":len(manifest["assets"])})
+                    "assetManifestSHA256":asset_digest,"uploadedAssets":len(wanted),"registeredAssets":len(manifest["assets"])})
 print(json.dumps({"status":"assets-staged-awaiting-operator-worker-publication","sourceRevision":SOURCE,"releaseId":manifest["release"]["releaseId"],"assetsUploaded":len(wanted)}),flush=True)

@@ -49,7 +49,7 @@ export function createReleaseRelay({fetchImpl=(...args)=>fetch(...args),now=()=>
     const path=new URL(request.url).pathname,match=/^\/ci\/([a-f0-9]{40})\/(manifest|session|completion|cloudflare-worker\.js|mission-worker\.js)$/.exec(path);
     if(!match)return answer(404,{error:'not_found'});
     if(!env.RELEASE_KV||!Number.isFinite(Number(env.ENABLED_UNTIL))||now()>=Number(env.ENABLED_UNTIL)||
-       !/^[a-f0-9]{40}$/.test(env.EXPECTED_SOURCE_SHA||'')||!/^\d+$/.test(env.EXPECTED_RUN_ID||'')||
+       !/^[a-f0-9]{40}$/.test(env.EXPECTED_SOURCE_SHA||'')||!/^[a-f0-9]{64}$/.test(env.EXPECTED_MANIFEST_SHA256||'')||!/^\d+$/.test(env.EXPECTED_RUN_ID||'')||
        !['refs/heads/main','refs/heads/release/cloudflare-publish'].includes(env.EXPECTED_REF)||
        match[1]!==env.EXPECTED_SOURCE_SHA)return answer(503,{error:'release_not_authorized'});
     try{await verify(request,env);}catch{return answer(401,{error:'identity_rejected'});}
@@ -62,10 +62,13 @@ export function createReleaseRelay({fetchImpl=(...args)=>fetch(...args),now=()=>
     if(request.method!=='POST')return answer(405,{error:'method'});
     try{
       const bytes=await bounded(request.body,name.endsWith('.js')?3*1024*1024:1024*1024);
-      const digest=await hash(bytes),key=prefix+name,existing=await env.RELEASE_KV.get(key+':sha');
+      const digest=await hash(bytes),key=prefix+name;
+      if(name==='manifest'&&digest!==env.EXPECTED_MANIFEST_SHA256)return answer(400,{error:'manifest_digest_mismatch'});
+      const existing=await env.RELEASE_KV.get(key+':sha');
       if(existing)return existing===digest?answer(200,{status:'staged',sha256:digest,replayed:true}):answer(409,{error:'immutable_stage_conflict'});
       if(name==='manifest'){
         const value=json(bytes),m=value.deploymentManifest,registered=value.assetManifest?.manifest,mission=value.missionManifest;
+        if(!/^[a-f0-9]{64}$/.test(value.assetManifestSHA256||''))throw new Error('manifest');
         if(m?.deploymentProfile!=='public'||m.release?.sourceRevision!==env.EXPECTED_SOURCE_SHA||
            !/^[a-f0-9]{64}$/.test(m.worker?.sha256||'')||!Array.isArray(m.assets)||m.assets.length>4000||
            !registered||typeof registered!=='object'||Array.isArray(registered)||
@@ -83,15 +86,17 @@ export function createReleaseRelay({fetchImpl=(...args)=>fetch(...args),now=()=>
         }
         if(routes.size!==Object.keys(registered).length)throw new Error('manifest');
       }else{
-        const m=await env.RELEASE_KV.get(prefix+'manifest','json');
-        if(!m)return answer(409,{error:'manifest_required'});
+        const manifestText=await env.RELEASE_KV.get(prefix+'manifest');
+        if(!manifestText)return answer(409,{error:'manifest_required'});
+        if(await hash(encoder.encode(manifestText))!==env.EXPECTED_MANIFEST_SHA256)throw new Error('manifest_hash');
+        const m=JSON.parse(manifestText);
         if(name.endsWith('.js')){
           const expected=name==='cloudflare-worker.js'?m.deploymentManifest.worker:m.missionManifest.worker;
           if(digest!==expected.sha256||bytes.length!==expected.bytes)throw new Error('worker_hash');
         }else{
           const value=json(bytes);
           if(typeof value.jwt!=='string'||value.jwt.length<30||value.jwt.length>65536||
-             value.sourceRevision!==env.EXPECTED_SOURCE_SHA||value.releaseId!==m.deploymentManifest.release.releaseId)throw new Error('completion');
+             value.sourceRevision!==env.EXPECTED_SOURCE_SHA||value.releaseId!==m.deploymentManifest.release.releaseId||value.assetManifestSHA256!==m.assetManifestSHA256)throw new Error('completion');
         }
       }
       await env.RELEASE_KV.put(key,bytes,{expirationTtl:TTL});

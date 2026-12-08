@@ -74,6 +74,7 @@ def main():
                           "compressedBytes":info.compress_size})
     for original,name in [(cloud/"deployment-manifest.json","deployment-manifest.json"),(cloud/"asset-manifest.json","asset-manifest.json"),(ROOT/"build/release-receipt.json","release-receipt.json"),(ROOT/"build/mission/manifest.json","mission-manifest.json")]:
         shutil.copyfile(original,output/name)
+    write_json(output/"relay-manifest.json",{"deploymentManifest":manifest,"assetManifest":{"manifest":registered},"missionManifest":mission,"assetManifestSHA256":sha((cloud/"asset-manifest.json").read_bytes())})
     (output/"cloudflare-worker.js").write_bytes(worker)
     (output/"mission-worker.js").write_bytes(mission_worker)
     record={"format":"tensorarchitect-cloudflare-publish-index","schemaVersion":1,
