@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>原生 DWG 转换 · TensorArchitect</title><link rel="stylesheet" href="./native-dwg.css"></head>
+<body>
+<header><a class="brand" href="./">TensorArchitect</a><nav aria-label="平台导航"><a href="./design-production.html">全专业设计生产</a><a href="./engineering.html">结构与能源</a><a href="./bim.html">BIM 工作台</a></nav></header>
+<main>
+<p class="eyebrow">CAD 文件交付</p><h1>原生 DWG 转换</h1>
+<p class="lead">把平台导出的独立 DXF 图纸转换为 R2018 DWG。逐张回读，核对图元、文字、图层和毫米单位，再下载成果。</p>
+<section class="panel" aria-labelledby="input-title"><div class="section-head"><h2 id="input-title">1. 选择图纸</h2><span id="engine-status" class="badge">正在检查引擎</span></div>
+<p>支持二维平面、连续线型的 LINE、CIRCLE、TEXT、LWPOLYLINE；每张最多 2 MiB，一批最多 100 张、合计 16 MiB。图纸在当前浏览器处理。</p>
+<div class="actions"><label class="button" for="dwg-input">选择生产 ZIP / DXF 图纸</label><input id="dwg-input" class="visually-hidden" type="file" accept=".dxf,.zip" multiple><button id="load-example" type="button" class="secondary">载入公开合成示例</button></div>
+<p class="note">可以直接选择全专业设计生产工作台导出的原始 ZIP（最多 64 MiB），或一次选择多张 DXF。ZIP 将完整核验后按图纸目录转换；含图块、布局和扩展对象的 DXF 会被提示另行处理。</p>
+<div id="input-summary" role="status" aria-live="polite">尚未选择图纸。</div></section>
+<section class="panel" aria-labelledby="execute-title"><h2 id="execute-title">2. 转换并校验</h2>
+<div class="actions"><button id="convert" type="button" disabled>转换并校验</button><button id="cancel" type="button" class="secondary" disabled>停止后续转换</button><button id="download" type="button" class="secondary" disabled>下载 DWG 包</button></div>
+<p id="run-status" role="status" aria-live="polite">选择图纸后开始。</p>
+<div class="table-wrap"><table><thead><tr><th>图纸</th><th>状态</th><th>结果</th></tr></thead><tbody id="results"></tbody></table></div></section>
+<section class="panel subtle"><h2>交付范围</h2><p>成果包包含通过校验的真实 DWG、原始 DXF、规范化 DXF、回读 DXF 和逐张执行报告；全部失败或取消时可下载未交付报告。转换校验针对文件表达；图纸的设计深度、规范符合性，以及接收 CAD 软件中的字体和打印效果仍需按项目检查。</p>
+<p id="license-note">引擎：LibreDWG 0.15 / GPL-3.0-or-later。<a href="./vendor/native-dwg/GPL-3.0.txt">许可证</a> · <a href="./vendor/native-dwg/corresponding-source.zip">对应源码与构建方法</a> · <a href="./docs/NATIVE_DWG_WEB.md">功能说明</a></p></section>
+</main><script type="module" src="./native-dwg-ui.js"></script></body></html>

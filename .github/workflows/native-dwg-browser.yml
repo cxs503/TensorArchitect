@@ -1,0 +1,108 @@
+name: Native DWG browser build
+on:
+  push:
+    branches: [feature/native-dwg-browser-v019]
+concurrency:
+  group: native-dwg-browser-feature-v019
+  cancel-in-progress: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  native-wasm:
+    if: "!contains(github.event.head_commit.message, '[dwg-diagnostics]') && !contains(github.event.head_commit.message, '[dwg-checkpoint]')"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=1024
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: emscripten-core/emsdk
+          ref: e4fe26ef59168ff44f4c23c466e497bf60b3411e
+          path: .native-dwg-build/emsdk
+          persist-credentials: false
+      - uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        id: native-cache
+        with:
+          path: |
+            .native-dwg-build/libredwg-0.15.tar.xz
+            .native-dwg-build/libredwg-0.15
+            .native-dwg-build/wasm
+            .native-dwg-build/native
+          key: native-dwg-0.15-em4.0.20-ubuntu24-v1
+      - name: Validate JavaScript conversion boundaries
+        run: node --test tests/native-dwg*.test.mjs
+      - name: Install pinned compiler and native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y automake autoconf libtool build-essential zlib1g-dev python3-venv
+          .native-dwg-build/emsdk/emsdk install 4.0.20
+          .native-dwg-build/emsdk/emsdk activate 4.0.20
+          python3 -m venv .native-dwg-build/python
+          .native-dwg-build/python/bin/python -m pip install --disable-pip-version-check --only-binary=:all: ezdxf==1.4.5 numpy==1.26.4
+      - name: Reproduce the fixed public R2007 skeleton
+        run: |
+          .native-dwg-build/python/bin/python native/generate-native-dwg-template.py
+          git diff --exit-code -- dist/core/native-dwg-template.js
+      - name: Compile actual LibreDWG WASM
+        run: |
+          source .native-dwg-build/emsdk/emsdk_env.sh
+          bash scripts/build-native-dwg-wasm.sh
+      - name: Build independent native LibreDWG reader
+        run: |
+          mkdir -p .native-dwg-build/native
+          cd .native-dwg-build/native
+          if [ ! -f Makefile ]; then ../libredwg-0.15/configure --disable-docs --disable-python --disable-bindings --disable-shared; fi
+          make -j2 -C src
+          make -j2 -C programs dwg2dxf
+      - uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684
+        if: steps.native-cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            .native-dwg-build/libredwg-0.15.tar.xz
+            .native-dwg-build/libredwg-0.15
+            .native-dwg-build/wasm
+            .native-dwg-build/native
+          key: native-dwg-0.15-em4.0.20-ubuntu24-v1
+      - name: Execute WASM for 58 current production drawings
+        run: node scripts/validate-native-dwg-wasm.mjs
+      - name: Independently read and compare actual WASM DWGs
+        run: .native-dwg-build/python/bin/python scripts/validate-native-dwg-wasm-independent.py .native-dwg-build/native/programs
+      - name: Install fixed real browser test runtime
+        run: |
+          npm install --prefix .native-dwg-build/browser --no-save --package-lock=false playwright@1.56.1
+          node .native-dwg-build/browser/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Actual Chromium conversion, batch ZIP, cancellation and download
+        env:
+          NATIVE_PLAYWRIGHT_ENTRY: ${{ github.workspace }}/.native-dwg-build/browser/node_modules/playwright/index.mjs
+        run: node scripts/validate-native-dwg-browser.mjs
+      - name: Independently validate all 59 real browser DWGs and archive accounting
+        run: .native-dwg-build/python/bin/python scripts/validate-native-dwg-browser-archive.py .native-dwg-build/native/programs
+      - name: Package validated runtime with immutable byte pin
+        run: python3 scripts/package-native-dwg-runtime.py
+      - name: Publish independent validated runtime prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          DWG_BRANCH_SHA="$(gh api repos/$GITHUB_REPOSITORY/git/ref/heads/feature/native-dwg-browser-v019 --jq .object.sha)"
+          if [ "$DWG_BRANCH_SHA" != "$GITHUB_SHA" ]; then echo "Obsolete native DWG source head; refusing runtime publication."; exit 1; fi
+          gh release create "native-dwg-wasm-$GITHUB_SHA" artifacts/native-dwg-wasm/TensorArchitect-native-dwg-runtime.zip artifacts/native-dwg-wasm/native-dwg-runtime.json --target "$GITHUB_SHA" --prerelease --title "Native DWG WASM $GITHUB_SHA" --notes-file artifacts/native-dwg-wasm/RELEASE.md
+      - name: Verify real release download, cache repair and tamper rejection
+        run: node scripts/validate-native-dwg-restoration.mjs artifacts/native-dwg-wasm/native-dwg-runtime.json artifacts/native-dwg-wasm/TensorArchitect-native-dwg-runtime.zip artifacts/native-dwg-wasm/restoration-validation.json
+      - name: Upload execution evidence and distributable sources
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TensorArchitect-native-dwg-wasm
+          path: |
+            dist/vendor/native-dwg/
+            artifacts/native-dwg-wasm/
+            .native-dwg-build/toolchain-version.txt
+          retention-days: 14

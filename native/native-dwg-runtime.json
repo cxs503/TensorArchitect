@@ -1,0 +1,44 @@
+{
+  "format": "tensorarchitect-native-dwg-runtime-pin",
+  "schemaVersion": 1,
+  "status": "validated",
+  "sourceCommit": "7e8ca3f6ac3eba20d012a291a812ec2bfb353156",
+  "sourceTree": "GitHub commit 7e8ca3f6ac3eba20d012a291a812ec2bfb353156",
+  "url": "https://github.com/cxs503/TensorArchitect/releases/download/native-dwg-wasm-7e8ca3f6ac3eba20d012a291a812ec2bfb353156/TensorArchitect-native-dwg-runtime.zip",
+  "bytes": 22074376,
+  "sha256": "0dec9dc63b63f375d0208bc657a7875290f24e0631be1c40cf67e0ec1609d262",
+  "files": [
+    {
+      "name": "native-dwg-engine.js",
+      "bytes": 66393,
+      "sha256": "776277ad0e9d5fc45c9ed15f1fbf80e9a3e22d1d8b2e602764f4c61503ae3cde"
+    },
+    {
+      "name": "native-dwg-engine.wasm",
+      "bytes": 10556039,
+      "sha256": "a72c6be0e5973e0c2ae32320933b60c65cfb72a52eb6f98691b6b4274f1b12ef"
+    },
+    {
+      "name": "GPL-3.0.txt",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "name": "PROVENANCE.json",
+      "bytes": 1540,
+      "sha256": "72887031c99a52a2029561bc15cc5abaf8643fb4cd052481a0c3b18723a1966c"
+    },
+    {
+      "name": "corresponding-source.zip",
+      "bytes": 11414671,
+      "sha256": "1ee45fde0eee66978f7573938161371ad884ce6d1d132aa3c15973f67ca3bdc3"
+    }
+  ],
+  "validation": {
+    "productionSheets": 58,
+    "independentChecks": 2088,
+    "browserChecks": 13,
+    "browserIndependentChecks": 551,
+    "browserNativeReadbacks": 59
+  }
+}

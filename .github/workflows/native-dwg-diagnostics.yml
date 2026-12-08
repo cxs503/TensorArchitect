@@ -1,0 +1,21 @@
+name: Native DWG artifact diagnostics
+on:
+  push:
+    branches: [feature/native-dwg-browser-v019]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    if: contains(github.event.head_commit.message, '[dwg-diagnostics]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Inspect actual previous execution evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 48053799392 --name TensorArchitect-native-dwg-wasm --dir .native-dwg-diagnostics
+          gh run view 48053799392 --log-failed > .native-dwg-diagnostics/failed-step.log
+          python3 scripts/inspect-native-dwg-evidence.py .native-dwg-diagnostics
