@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   prepare:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       enabled: ${{ steps.target.outputs.enabled }}
@@ -50,7 +50,7 @@ jobs:
   live-browser:
     needs: prepare
     if: needs.prepare.outputs.enabled == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       TARGET_ORIGIN: ${{ needs.prepare.outputs.origin }}
