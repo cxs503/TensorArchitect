@@ -803,7 +803,7 @@
   "maxAbsoluteError": 1.2079226507921703e-12,
   "format": "tensorarchitect-bim-measurement-validation",
   "schemaVersion": 1,
-  "executedAt": "2026-12-06T15:10:01.105Z",
+  "executedAt": "2026-12-08T16:32:37.163Z",
   "javascriptRuntime": "v24.22.3",
   "pricing": {
     "rawVolume": 24,
@@ -824,9 +824,9 @@
   "sourceHashes": {
     "dist/core/bim-measurement.js": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5",
     "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
-    "dist/core/bim-model.js": "112508db5cd2335061a78f27352130a93baf08c47928d7601473040653237607",
+    "dist/core/bim-model.js": "5241194a48c373f774254394ffd5906eef013e3b803ec0a5ac3b31b3a15b3fe0",
     "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
-    "dist/core/bim-schema.js": "2f31ccc88a23d528321e63506b9af2e1c46ec0f0952d6fa0c563eafc53d5ada8",
+    "dist/core/bim-schema.js": "53c6d1de485643f27c369c24972d93557d9f5e505c014ceb736c0a4d37a2966c",
     "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
     "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
     "tests/bim-measurement.test.mjs": "0b31c2debf01b60255e2bb74091cecee1c75384b752e50f68a10af289e85dce8",

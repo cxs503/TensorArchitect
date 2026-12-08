@@ -28,10 +28,15 @@ jobs:
   independent-engineering:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      SOURCE_REVISION: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
       - name: Clear retained engineering execution report before setup
-        run: rm -f docs/bim-engineering-independent-validation.json
+        run: |
+          rm -f docs/bim-engineering-independent-validation.json
+          rm -rf artifacts/bim-engineering artifacts/engineering-v020
+          mkdir -p artifacts/engineering-v020
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -46,8 +51,58 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check --only-binary=:all: -r docs/ci-engineering-requirements.txt
           python -m pip check
+      - name: Record current source before independent engineering execution
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          paths = sorted(Path('dist/core').glob('*.js')) + [Path(p) for p in [
+              '.github/workflows/verify.yml', 'docs/ci-engineering-requirements.txt',
+              'scripts/validate-structural-advanced-independent.py', 'scripts/structural-advanced-audit-cases.mjs',
+              'scripts/validate-mep-advanced-independent.py', 'scripts/mep-advanced-audit-cases.mjs',
+              'scripts/validate-building-thermal-independent.py', 'scripts/export-building-thermal-validation.mjs']]
+          record = {'execution': 'this-workflow', 'sourceRevision': os.environ['GITHUB_SHA'],
+                    'workflowRunId': os.environ['GITHUB_RUN_ID'], 'workflowRunAttempt': os.environ['GITHUB_RUN_ATTEMPT'],
+                    'sourceHashes': {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}}
+          Path('artifacts/engineering-v020/source-before.json').write_text(json.dumps(record, indent=2) + '\n')
+          PY
       - name: Execute closed forms, PyNite, EPANET and official IDS schema checks
         run: python scripts/validate-bim-engineering-independent.py
+      - name: Execute independent modal, spectrum and buckling references
+        run: python scripts/validate-structural-advanced-independent.py --output artifacts/engineering-v020/structural-advanced-independent.json
+      - name: Execute independent EPANET and complex-network protection references
+        run: python scripts/validate-mep-advanced-independent.py --output artifacts/engineering-v020/mep-advanced-independent.json
+      - name: Execute independent continuous thermal and capacity references
+        run: python scripts/validate-building-thermal-independent.py --output artifacts/engineering-v020/building-thermal-independent.json
+      - name: Bind successful independent reports to this source and workflow run
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          directory = Path('artifacts/engineering-v020')
+          record = json.loads((directory / 'source-before.json').read_text())
+          assert record['sourceRevision'] == os.environ['GITHUB_SHA']
+          assert record['workflowRunId'] == os.environ['GITHUB_RUN_ID']
+          assert record['workflowRunAttempt'] == os.environ['GITHUB_RUN_ATTEMPT']
+          for name, expected in record['sourceHashes'].items():
+              assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected, name
+          reports = []
+          for name, status_key, expected in [
+              ('structural-advanced-independent.json', 'passed', True),
+              ('mep-advanced-independent.json', 'status', 'passed'),
+              ('building-thermal-independent.json', 'passed', True)]:
+              path = directory / name
+              data = path.read_bytes()
+              report = json.loads(data)
+              assert report[status_key] == expected, name
+              for source, digest in report.get('sourceHashes', {}).items():
+                  assert hashlib.sha256(Path(source).read_bytes()).hexdigest() == digest, source
+              if name == 'building-thermal-independent.json':
+                  assert report['moduleSHA256'] == record['sourceHashes']['dist/core/building-thermal-tools.js']
+              reports.append({'file': str(path), 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
+          record.update({'status': 'passed', 'sourceUnchangedDuringRun': True, 'reports': reports})
+          (directory / 'execution-index.json').write_text(json.dumps(record, indent=2) + '\n')
+          PY
       - name: Upload actually executed engineering evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -56,6 +111,7 @@ jobs:
           path: |
             docs/bim-engineering-independent-validation.json
             artifacts/bim-engineering/
+            artifacts/engineering-v020/
           retention-days: 14
 
   blender-bridge:
@@ -91,6 +147,8 @@ jobs:
     needs: [independent-engineering, blender-bridge, release-staging-policy]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      SOURCE_REVISION: ${{ github.sha }}
     steps:
       - uses: actions/checkout@v4
       - name: Clear reports regenerated or replaced by this workflow before setup
@@ -102,7 +160,12 @@ jobs:
             docs/bim-authoring-validation.json docs/bim-external-ifc-validation.json \
             docs/bim-measurement-validation.json docs/bim-cde-validation.json \
             docs/bim-cde-d1-validation.json docs/bim-integrated-validation.json \
-            docs/bim-engineering-independent-validation.json docs/bim-blender-interop-validation.json
+            docs/bim-engineering-independent-validation.json docs/bim-blender-interop-validation.json \
+            docs/reinforcement-independent-validation.json \
+            docs/reinforcement-orientation-independent-validation.json
+          rm -rf artifacts/engineering-v020 artifacts/reinforcement-independent \
+            artifacts/reinforcement-orientation-independent artifacts/thermal-annual-delivery
+          rm -f artifacts/v020-delivery-execution-index.json
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -128,6 +191,26 @@ jobs:
         with:
           name: TensorArchitect-blender-bridge-execution
           path: .
+      - name: Verify independent engineering artifacts belong to this exact workflow execution
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          record = json.loads(Path('artifacts/engineering-v020/execution-index.json').read_text())
+          assert record['execution'] == 'this-workflow' and record['status'] == 'passed'
+          assert record['sourceRevision'] == os.environ['GITHUB_SHA']
+          assert record['workflowRunId'] == os.environ['GITHUB_RUN_ID']
+          # A failed-job rerun can reuse a successful dependency from an earlier
+          # attempt of this same run. Its original attempt remains recorded;
+          # source revision, every source byte and report digest must still match.
+          assert 1 <= int(record['workflowRunAttempt']) <= int(os.environ['GITHUB_RUN_ATTEMPT'])
+          for name, digest in record['sourceHashes'].items():
+              assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest, name
+          for report in record['reports']:
+              data = Path(report['file']).read_bytes()
+              assert len(data) == report['bytes'] and hashlib.sha256(data).hexdigest() == report['sha256'], report['file']
+          print('Verified engineering evidence:', record['workflowRunId'], record['workflowRunAttempt'], record['sourceRevision'])
+          PY
       - name: Execute independent authoring, IFC handoff and measurement acceptance
         run: |
           node scripts/validate-bim-authoring.mjs
@@ -143,6 +226,7 @@ jobs:
           python -m unittest discover -s tests -p test_cad_libredwg.py -v
           python -m unittest discover -s tests -p test_cad_delivery.py -v
           python -m unittest discover -s tests -p test_production_dwg.py -v
+          python -m unittest discover -s tests -p test_package_native_dwg_runtime.py -v
       - name: Export and independently inspect synthetic engineering delivery
         run: |
           mkdir -p artifacts
@@ -152,6 +236,36 @@ jobs:
         run: |
           node scripts/export-production-delivery.mjs --workspace examples/design-production-workspace.json --output artifacts/production-delivery --created-at 2026-12-08T12:00:00Z
           python scripts/validate-production-delivery.py --directory artifacts/production-delivery --report docs/production-delivery-validation.json
+      - name: Execute independent reinforcing-bar IFC and CAD geometry acceptance
+        run: python scripts/validate-reinforcement-independent.py
+      - name: Execute rotated host and rebar orientation acceptance in actual IFC geometry
+        run: python scripts/validate-reinforcement-orientation-independent.py
+      - name: Execute complete 8760-interval synthetic thermal delivery and independent archive verification
+        run: node scripts/validate-building-thermal-annual-delivery.mjs --output artifacts/thermal-annual-delivery
+      - name: Bind current reinforcing-bar and annual-delivery reports to this workflow
+        run: |
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          paths = [Path('docs/reinforcement-independent-validation.json'),
+                   Path('docs/reinforcement-orientation-independent-validation.json'),
+                   Path('artifacts/thermal-annual-delivery/annual-delivery-report.json'),
+                   Path('artifacts/thermal-annual-delivery/independent-archive-report.json')]
+          reinforcement, orientation, annual, archive = [json.loads(p.read_text()) for p in paths]
+          assert reinforcement['status'] == 'passed' and reinforcement['sourceRevision'] == os.environ['GITHUB_SHA']
+          assert orientation['status'] == 'passed' and orientation['execution'] == 'actually-executed'
+          assert orientation['validatorSHA256'] == hashlib.sha256(Path('scripts/validate-reinforcement-orientation-independent.py').read_bytes()).hexdigest()
+          assert annual['passed'] is True and archive['passed'] is True
+          assert annual['archive']['sha256'] == archive['archive']['sha256']
+          for report in [reinforcement, orientation, annual]:
+              for name, digest in report['sourceHashes'].items():
+                  assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest, name
+          record = {'execution': 'this-workflow', 'status': 'passed', 'sourceRevision': os.environ['GITHUB_SHA'],
+                    'workflowRunId': os.environ['GITHUB_RUN_ID'], 'workflowRunAttempt': os.environ['GITHUB_RUN_ATTEMPT'],
+                    'reports': [{'file': str(p), 'bytes': p.stat().st_size, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in paths],
+                    'annualArchiveUploadPolicy': 'Reports only; the synthetic annual ZIP and expanded raw files remain in the runner and are not uploaded.'}
+          Path('artifacts/v020-delivery-execution-index.json').write_text(json.dumps(record, indent=2) + '\n')
+          PY
       - name: Build and verify
         env:
           TENSORARCHITECT_REQUIRE_EZDXF: '1'
@@ -253,6 +367,14 @@ jobs:
             docs/production-browser-validation.json
             docs/production-native-dwg-validation.json
             docs/engineering-browser-validation.json
+            docs/reinforcement-independent-validation.json
+            docs/reinforcement-orientation-independent-validation.json
+            artifacts/engineering-v020/
+            artifacts/v020-delivery-execution-index.json
+            artifacts/thermal-annual-delivery/annual-delivery-report.json
+            artifacts/thermal-annual-delivery/independent-archive-report.json
+            artifacts/reinforcement-independent/
+            artifacts/reinforcement-orientation-independent/
             artifacts/engineering-delivery/
             artifacts/production-delivery/
             artifacts/bim-integrated/

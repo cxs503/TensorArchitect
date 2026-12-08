@@ -2,7 +2,7 @@
   "format": "tensorarchitect-cde-d1-validation",
   "schemaVersion": 1,
   "status": "passed",
-  "executedAt": "2026-12-06T15:08:15.720Z",
+  "executedAt": "2026-12-08T16:32:19.454Z",
   "runtime": "v24.22.3",
   "storage": "real file-backed SQLite using production D1 SQL and immutable base64 chunks",
   "bindingsUsed": [
@@ -28,7 +28,7 @@
   },
   "modelVersions": 2,
   "jobStatus": "completed",
-  "jobInputSHA256": "cdbb4508166ed4a5840ff1524a66a148387bc405a2dfda7c38acfed759ef45a3",
+  "jobInputSHA256": "8d3e12fdb2723ab4ad34e4bc76c85f2c7d050e4501e5d4a0f84748f022bcd6d2",
   "actualCheckSummary": {
     "hardClashes": 34,
     "clearanceCandidates": 186,

@@ -1,0 +1,469 @@
+{
+  "format": "tensorarchitect-mep-advanced-independent-validation",
+  "schemaVersion": 1,
+  "status": "failed",
+  "sourceHashes": {
+    "dist/core/mep-advanced-tools.js": "60099bca187dfd4cf4184ba567ebbc32c62f772053232ee91597143819e36c46",
+    "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+    "scripts/mep-advanced-audit-cases.mjs": "f729ea9b0eab3a5263c7b763ddd849225af883e1af6c9d68190bd4baa8fee99c",
+    "scripts/validate-mep-advanced-independent.py": "6ac4c7bf8ebd6c30f277f80fa74857e19e96457209ddea75bca519b6428a0f08"
+  },
+  "sourceUnchangedDuringRun": true,
+  "caseDataSHA256": "d651ae98399bedc34d4d83be0a248a98c88d00b436eb598aec5c35f1d61d56a5",
+  "versions": {
+    "node": "v24.22.3",
+    "python": "3.12.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.0",
+    "WNTR": "1.5.0",
+    "EPANET": "2.2"
+  },
+  "predeclaredTolerances": {
+    "epanetFlow": 0.02,
+    "epanetHeadChange": 0.02,
+    "complexNodalCurrent": 1e-10,
+    "complexNodalComponents": 1e-10
+  },
+  "counts": {
+    "EPANETNetworks": 6,
+    "complexNodalNetworks": 3,
+    "complexFaultCases": 23
+  },
+  "comparisons": [
+    {
+      "id": "darcy-loop",
+      "reference": "EPA EPANET 2.2 native engine via WNTR",
+      "regime": "fully turbulent; implicit Colebrook versus EPANET approximation",
+      "linkCount": 4,
+      "cycleRank": 1,
+      "flowNormalizedError": 4.518568536338397e-05,
+      "headChangeNormalizedError": 0.009308590138671349,
+      "outletDemandNormalizedError": 2.3748724514282474e-08,
+      "continuityResidualM3S": 3.4724827180365736e-15,
+      "energyResidualM": 8.326672684688674e-17,
+      "passed": true
+    },
+    {
+      "id": "two-reservoir-loop",
+      "reference": "EPA EPANET 2.2 native engine via WNTR",
+      "regime": "fully turbulent, two fixed heads",
+      "linkCount": 5,
+      "cycleRank": 1,
+      "flowNormalizedError": 0.0015818324820150301,
+      "headChangeNormalizedError": 0.005148047223455111,
+      "outletDemandNormalizedError": 3.1458348900938284e-08,
+      "continuityResidualM3S": 3.7782168236036306e-11,
+      "energyResidualM": 2.7755575615628914e-17,
+      "passed": true
+    },
+    {
+      "id": "poiseuille-laminar",
+      "reference": "EPA EPANET 2.2 native engine via WNTR",
+      "regime": "laminar, independent Poiseuille physical law",
+      "linkCount": 1,
+      "cycleRank": 0,
+      "flowNormalizedError": 2.5252085100479488e-09,
+      "headChangeNormalizedError": 0.0006958901936955312,
+      "outletDemandNormalizedError": 2.52475725324416e-09,
+      "continuityResidualM3S": 4.512568026497285e-19,
+      "energyResidualM": 4.336808689942018e-19,
+      "passed": true
+    },
+    {
+      "id": "pump-pipe-emitter",
+      "reference": "EPA EPANET 2.2 native engine via WNTR",
+      "regime": "explicit quadratic pump and square-root outlet demand",
+      "linkCount": 2,
+      "cycleRank": 0,
+      "flowNormalizedError": 7.204864169432944e-05,
+      "headChangeNormalizedError": 0.00023179918122949672,
+      "outletDemandNormalizedError": 7.2048641693651e-05,
+      "continuityResidualM3S": 2.6020852139652106e-18,
+      "energyResidualM": 2.220446049250313e-16,
+      "passed": true
+    },
+    {
+      "id": "loop-emitter",
+      "reference": "EPA EPANET 2.2 native engine via WNTR",
+      "regime": "fully turbulent loop with pressure-driven outlet",
+      "linkCount": 4,
+      "cycleRank": 1,
+      "flowNormalizedError": 1.7078693552976512e-05,
+      "headChangeNormalizedError": 0.010204625566690953,
+      "outletDemandNormalizedError": 1.714190130761276e-05,
+      "continuityResidualM3S": 2.030537196717752e-14,
+      "energyResidualM": 5.551115123125783e-17,
+      "passed": true
+    },
+    {
+      "id": "three-loops",
+      "reference": "EPA EPANET 2.2 native engine via WNTR",
+      "regime": "three independent hydraulic cycles",
+      "linkCount": 6,
+      "cycleRank": 3,
+      "flowNormalizedError": 0.00033743632807626514,
+      "headChangeNormalizedError": 0.00718978353631599,
+      "outletDemandNormalizedError": 4.66928901973411e-08,
+      "continuityResidualM3S": 1.470178145890344e-16,
+      "energyResidualM": 5.551115123125783e-17,
+      "passed": true
+    },
+    {
+      "id": "radial-complex-two-scenarios",
+      "reference": "Independent complex Y-bus with SciPy LAPACK node-voltage solution",
+      "faultCases": [
+        {
+          "scenarioId": "S1",
+          "nodeId": "SUPPLY",
+          "normalizedMagnitudeError": 1.186073247839206e-16,
+          "normalizedComponentError": 2.372146495678412e-16,
+          "referenceKirchhoffResidual": 0.0
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "MAIN",
+          "normalizedMagnitudeError": 0.0,
+          "normalizedComponentError": 7.214601910145437e-17,
+          "referenceKirchhoffResidual": 5.930366239196031e-17
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "BRANCH",
+          "normalizedMagnitudeError": 0.8156423055297655,
+          "normalizedComponentError": 0.8296974966320179,
+          "referenceKirchhoffResidual": 10.84212414411957
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "SUPPLY",
+          "normalizedMagnitudeError": 0.0,
+          "normalizedComponentError": 1.99673852202156e-16,
+          "referenceKirchhoffResidual": 0.0
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "MAIN",
+          "normalizedMagnitudeError": 0.0,
+          "normalizedComponentError": 1.055142421268996e-16,
+          "referenceKirchhoffResidual": 1.3394529205598005e-16
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "BRANCH",
+          "normalizedMagnitudeError": 0.6682157963281787,
+          "normalizedComponentError": 0.6969491555799893,
+          "referenceKirchhoffResidual": 5.789904964619839
+        }
+      ],
+      "maxMagnitudeError": 0.8156423055297655,
+      "maxComplexComponentError": 0.8296974966320179,
+      "passed": false
+    },
+    {
+      "id": "branched-six-circuits",
+      "reference": "Independent complex Y-bus with SciPy LAPACK node-voltage solution",
+      "faultCases": [
+        {
+          "scenarioId": "S1",
+          "nodeId": "SUPPLY",
+          "normalizedMagnitudeError": 1.186073247839206e-16,
+          "normalizedComponentError": 2.372146495678412e-16,
+          "referenceKirchhoffResidual": 0.0
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "B3",
+          "normalizedMagnitudeError": 4.196755563585139e-16,
+          "normalizedComponentError": 4.0972135975437848e-16,
+          "referenceKirchhoffResidual": 8.371064336989036e-16
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "B2",
+          "normalizedMagnitudeError": 0.98467955837324,
+          "normalizedComponentError": 0.9869955207085206,
+          "referenceKirchhoffResidual": 152.7869461766087
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "B1",
+          "normalizedMagnitudeError": 0.7273782889273211,
+          "normalizedComponentError": 0.7377676919864944,
+          "referenceKirchhoffResidual": 7.095691036076208
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "B0",
+          "normalizedMagnitudeError": 0.5037900865051722,
+          "normalizedComponentError": 0.507180943318936,
+          "referenceKirchhoffResidual": 3.0494561548497408
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "BRANCH",
+          "normalizedMagnitudeError": 0.8688166901305139,
+          "normalizedComponentError": 0.8782356675141492,
+          "referenceKirchhoffResidual": 16.033361693692243
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "MAIN",
+          "normalizedMagnitudeError": 0.1912639156968117,
+          "normalizedComponentError": 0.5881716976750462,
+          "referenceKirchhoffResidual": 0.7272727272727274
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "SUPPLY",
+          "normalizedMagnitudeError": 0.0,
+          "normalizedComponentError": 1.99673852202156e-16,
+          "referenceKirchhoffResidual": 0.0
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "B3",
+          "normalizedMagnitudeError": 0.947838058846248,
+          "normalizedComponentError": 0.957881908817359,
+          "referenceKirchhoffResidual": 48.154105562593706
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "B2",
+          "normalizedMagnitudeError": 0.8161570141146136,
+          "normalizedComponentError": 0.8455941533944409,
+          "referenceKirchhoffResidual": 12.455765994436305
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "B1",
+          "normalizedMagnitudeError": 0.5839015705834455,
+          "normalizedComponentError": 0.6028011109625205,
+          "referenceKirchhoffResidual": 4.413742206641937
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "B0",
+          "normalizedMagnitudeError": 0.3945485034982139,
+          "normalizedComponentError": 0.4004276737733537,
+          "referenceKirchhoffResidual": 2.3135545068161867
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "BRANCH",
+          "normalizedMagnitudeError": 0.7092719408763019,
+          "normalizedComponentError": 0.73310198862392,
+          "referenceKirchhoffResidual": 6.988447416456528
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "MAIN",
+          "normalizedMagnitudeError": 0.1429233086100064,
+          "normalizedComponentError": 0.5151888440911564,
+          "referenceKirchhoffResidual": 0.6011000523834469
+        }
+      ],
+      "maxMagnitudeError": 0.98467955837324,
+      "maxComplexComponentError": 0.9869955207085206,
+      "passed": false
+    },
+    {
+      "id": "curve-interior-stationary-minimum",
+      "reference": "Independent complex Y-bus with SciPy LAPACK node-voltage solution",
+      "faultCases": [
+        {
+          "scenarioId": "S1",
+          "nodeId": "SUPPLY",
+          "normalizedMagnitudeError": 0.0,
+          "normalizedComponentError": 0.0,
+          "referenceKirchhoffResidual": 0.0
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "MAIN",
+          "normalizedMagnitudeError": 0.0,
+          "normalizedComponentError": 0.0,
+          "referenceKirchhoffResidual": 0.0
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "BRANCH",
+          "normalizedMagnitudeError": 0.0,
+          "normalizedComponentError": 0.0,
+          "referenceKirchhoffResidual": 0.0
+        }
+      ],
+      "maxMagnitudeError": 0.0,
+      "maxComplexComponentError": 0.0,
+      "passed": true
+    }
+  ],
+  "failureCount": 2,
+  "failures": [
+    {
+      "id": "radial-complex-two-scenarios",
+      "reference": "Independent complex Y-bus with SciPy LAPACK node-voltage solution",
+      "faultCases": [
+        {
+          "scenarioId": "S1",
+          "nodeId": "SUPPLY",
+          "normalizedMagnitudeError": 1.186073247839206e-16,
+          "normalizedComponentError": 2.372146495678412e-16,
+          "referenceKirchhoffResidual": 0.0
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "MAIN",
+          "normalizedMagnitudeError": 0.0,
+          "normalizedComponentError": 7.214601910145437e-17,
+          "referenceKirchhoffResidual": 5.930366239196031e-17
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "BRANCH",
+          "normalizedMagnitudeError": 0.8156423055297655,
+          "normalizedComponentError": 0.8296974966320179,
+          "referenceKirchhoffResidual": 10.84212414411957
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "SUPPLY",
+          "normalizedMagnitudeError": 0.0,
+          "normalizedComponentError": 1.99673852202156e-16,
+          "referenceKirchhoffResidual": 0.0
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "MAIN",
+          "normalizedMagnitudeError": 0.0,
+          "normalizedComponentError": 1.055142421268996e-16,
+          "referenceKirchhoffResidual": 1.3394529205598005e-16
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "BRANCH",
+          "normalizedMagnitudeError": 0.6682157963281787,
+          "normalizedComponentError": 0.6969491555799893,
+          "referenceKirchhoffResidual": 5.789904964619839
+        }
+      ],
+      "maxMagnitudeError": 0.8156423055297655,
+      "maxComplexComponentError": 0.8296974966320179,
+      "passed": false
+    },
+    {
+      "id": "branched-six-circuits",
+      "reference": "Independent complex Y-bus with SciPy LAPACK node-voltage solution",
+      "faultCases": [
+        {
+          "scenarioId": "S1",
+          "nodeId": "SUPPLY",
+          "normalizedMagnitudeError": 1.186073247839206e-16,
+          "normalizedComponentError": 2.372146495678412e-16,
+          "referenceKirchhoffResidual": 0.0
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "B3",
+          "normalizedMagnitudeError": 4.196755563585139e-16,
+          "normalizedComponentError": 4.0972135975437848e-16,
+          "referenceKirchhoffResidual": 8.371064336989036e-16
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "B2",
+          "normalizedMagnitudeError": 0.98467955837324,
+          "normalizedComponentError": 0.9869955207085206,
+          "referenceKirchhoffResidual": 152.7869461766087
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "B1",
+          "normalizedMagnitudeError": 0.7273782889273211,
+          "normalizedComponentError": 0.7377676919864944,
+          "referenceKirchhoffResidual": 7.095691036076208
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "B0",
+          "normalizedMagnitudeError": 0.5037900865051722,
+          "normalizedComponentError": 0.507180943318936,
+          "referenceKirchhoffResidual": 3.0494561548497408
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "BRANCH",
+          "normalizedMagnitudeError": 0.8688166901305139,
+          "normalizedComponentError": 0.8782356675141492,
+          "referenceKirchhoffResidual": 16.033361693692243
+        },
+        {
+          "scenarioId": "S1",
+          "nodeId": "MAIN",
+          "normalizedMagnitudeError": 0.1912639156968117,
+          "normalizedComponentError": 0.5881716976750462,
+          "referenceKirchhoffResidual": 0.7272727272727274
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "SUPPLY",
+          "normalizedMagnitudeError": 0.0,
+          "normalizedComponentError": 1.99673852202156e-16,
+          "referenceKirchhoffResidual": 0.0
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "B3",
+          "normalizedMagnitudeError": 0.947838058846248,
+          "normalizedComponentError": 0.957881908817359,
+          "referenceKirchhoffResidual": 48.154105562593706
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "B2",
+          "normalizedMagnitudeError": 0.8161570141146136,
+          "normalizedComponentError": 0.8455941533944409,
+          "referenceKirchhoffResidual": 12.455765994436305
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "B1",
+          "normalizedMagnitudeError": 0.5839015705834455,
+          "normalizedComponentError": 0.6028011109625205,
+          "referenceKirchhoffResidual": 4.413742206641937
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "B0",
+          "normalizedMagnitudeError": 0.3945485034982139,
+          "normalizedComponentError": 0.4004276737733537,
+          "referenceKirchhoffResidual": 2.3135545068161867
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "BRANCH",
+          "normalizedMagnitudeError": 0.7092719408763019,
+          "normalizedComponentError": 0.73310198862392,
+          "referenceKirchhoffResidual": 6.988447416456528
+        },
+        {
+          "scenarioId": "S2",
+          "nodeId": "MAIN",
+          "normalizedMagnitudeError": 0.1429233086100064,
+          "normalizedComponentError": 0.5151888440911564,
+          "referenceKirchhoffResidual": 0.6011000523834469
+        }
+      ],
+      "maxMagnitudeError": 0.98467955837324,
+      "maxComplexComponentError": 0.9869955207085206,
+      "passed": false
+    }
+  ],
+  "limitations": [
+    "All cases are synthetic numerical/physical verification, never actual project or Chinese-code design approval.",
+    "EPANET comparison allows 2% for different turbulent friction correlations and float32 outputs; normalization uses head change, not absolute pressure.",
+    "Emitter reference covers explicit square-root zero-threshold outlets. Other exponents/thresholds have separate closed-form Node tests.",
+    "EPANET does not certify our pump/valve control behavior; this tool rejects invalid curve-domain final states and does not switch valves.",
+    "Electrical reference validates balanced three-phase RMS calculation only. Protection envelope algebra is tested separately and never proves a manufacturer-tested selective combination."
+  ]
+}

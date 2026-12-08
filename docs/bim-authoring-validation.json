@@ -351,7 +351,7 @@
           "volumeAbsoluteError": 2.5721647034515627e-12
         }
       ],
-      "ifcSHA256": "d3d1e419e8fe68cb21e416d55667b40036275343137be9246918283ab5571458"
+      "ifcSHA256": "2b1d63312c0a845586de8242d8b9d30810701691ffaf22d32ad4244c75b8b8a4"
     },
     {
       "name": "grid-change",
@@ -697,7 +697,7 @@
           "volumeAbsoluteError": 2.6005864128819667e-12
         }
       ],
-      "ifcSHA256": "6760c242159032bea59b31ec9734a59b67710538b910718103d959f1f93bf1ed"
+      "ifcSHA256": "7d417f49d85fe1fe671ee0d2e87cdaab0192aca9098edb2e62e94f39551cca58"
     },
     {
       "name": "compound-change",
@@ -1043,7 +1043,7 @@
           "volumeAbsoluteError": 2.5721647034515627e-12
         }
       ],
-      "ifcSHA256": "ccd301a4263d0dcedccb082a599be005bb2b66ea06bb4c476c3a3fc27b60b304"
+      "ifcSHA256": "b4dcd5b820669f61d1912b543da7b100309f2b39afb4f83536daa9e06b276c55"
     },
     {
       "name": "level-change",
@@ -1389,7 +1389,7 @@
           "volumeAbsoluteError": 2.0179413695586845e-12
         }
       ],
-      "ifcSHA256": "65c5194e393be404bce6f7636a0f48d84b77cd6800b57f0bcda4b5f4acc257ca"
+      "ifcSHA256": "e3a1e71e1d627b9c9e0f0b425438a5284a994d813850a28c90ef5b85ae03ad47"
     }
   ],
   "objectChecks": 192,
@@ -1854,18 +1854,18 @@
         "volumeAbsoluteError": 2.5721647034515627e-12
       }
     ],
-    "ifcSHA256": "8a53aa0a9ee398a07397421dcfaf1c374cb708c681b21cc6348ba08a335c800b"
+    "ifcSHA256": "420ef58492f0ddd7465ee4d2437fb030619077ac2df29ee74bdabff81137bfc9"
   },
-  "createdAt": "2026-12-06T15:20:11.791Z",
+  "createdAt": "2026-12-08T16:32:17.360Z",
   "sourceFiles": {
     "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
     "dist/core/bim-authoring-commands.js": "668c46bcc19752fc5130eb879b3f7a8f365d487a8b0247d7b9703cec51c7f8b4",
-    "dist/core/bim-schema.js": "2f31ccc88a23d528321e63506b9af2e1c46ec0f0952d6fa0c563eafc53d5ada8",
-    "dist/core/bim-model.js": "112508db5cd2335061a78f27352130a93baf08c47928d7601473040653237607",
+    "dist/core/bim-schema.js": "53c6d1de485643f27c369c24972d93557d9f5e505c014ceb736c0a4d37a2966c",
+    "dist/core/bim-model.js": "5241194a48c373f774254394ffd5906eef013e3b803ec0a5ac3b31b3a15b3fe0",
     "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
     "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
-    "dist/core/building-io.js": "b503d04f36795821330cba9d08cad0ce3ba7a87d985516592bf101cf8a3f4f61",
-    "dist/core/bim-drawings.js": "b3b79dbb2cd4a87a50f990cf4ba3d601ba52f3a7a88bd8e20aa23af513534fbe",
+    "dist/core/building-io.js": "e353bfce13a1fbc9575b3e30f350a9f7d9b0a609595a50d0a683a28396a39085",
+    "dist/core/bim-drawings.js": "ae7425c0e4898f25f33f8a78390f0c5ad8649741fe3a9b6c0f2bc89057b91d2c",
     "scripts/validate-bim-authoring.py": "e6fe3ed636bbec6afde09b7f57fba49a1373e0632370b6cf2e205e0b094e868b"
   }
 }

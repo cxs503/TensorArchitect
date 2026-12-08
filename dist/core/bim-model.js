@@ -10,7 +10,7 @@ const clone=v=>structuredClone(v),same=(a,b)=>JSON.stringify(a)===JSON.stringify
 const catalogue=new Map(BIM_CATEGORIES.map(v=>[v.id,v]));
 const emptyQuantities=()=>({length:0,area:0,grossVolume:0,netVolume:0,surfaceArea:0});
 const id=prefix=>prefix+'-'+(globalThis.crypto?.randomUUID?.()??Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
-const colours={wall:'#b3b4ad',door:'#a67a52',window:'#74adbb',space:'#99b9ad',slab:'#b5afa3',roof:'#89969a',stair:'#aab3ad',column:'#bca996',beam:'#c2ae98',foundation:'#9b9387',pipe:'#48a7b6',duct:'#7fa7a9',cabletray:'#d4ad59',equipment:'#7a96b1',railing:'#687985',furniture:'#b39477'};
+const colours={wall:'#b3b4ad',door:'#a67a52',window:'#74adbb',space:'#99b9ad',slab:'#b5afa3',roof:'#89969a',stair:'#aab3ad',column:'#bca996',beam:'#c2ae98',foundation:'#9b9387',rebar:'#ba7346',pipe:'#48a7b6',duct:'#7fa7a9',cabletray:'#d4ad59',equipment:'#7a96b1',railing:'#687985',furniture:'#b39477'};
 const hash=text=>{let n=0xcbf29ce484222325n;for(const c of text)n=BigInt.asUintN(64,(n^BigInt(c.codePointAt(0)))*0x100000001b3n);return n.toString(16).padStart(16,'0');};
 const bounds=points=>points.length?geometryBounds(points):null;
 const distance=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
@@ -151,7 +151,7 @@ export function createBimDemoProject(options={}){
     {id:'MAT-GLASS',name:'玻璃 · 演示假设',color:'#7ab2c0',density:2500,unitCost:null,carbonFactor:null,description:'价格与碳因子未配置，合计保留未知。'},
     {id:'MAT-WOOD',name:'木材 · 演示假设',color:'#ab845f',density:650,unitCost:null,carbonFactor:null,description:'简化门板示例，非门窗成品工程清单。'},
   ];
-  const materialFor=c=>c==='space'?null:c==='wall'?'MAT-MASONRY':c==='window'?'MAT-GLASS':c==='door'||c==='furniture'?'MAT-WOOD':['pipe','duct','cabletray','equipment','railing'].includes(c)?'MAT-STEEL':'MAT-CONCRETE';
+  const materialFor=c=>c==='space'?null:c==='wall'?'MAT-MASONRY':c==='window'?'MAT-GLASS':c==='door'||c==='furniture'?'MAT-WOOD':['pipe','duct','cabletray','equipment','railing','rebar'].includes(c)?'MAT-STEEL':'MAT-CONCRETE';
   p.bim.types=BIM_CATEGORIES.map(c=>({id:'TYPE-'+c.id.toUpperCase(),name:c.label+' · 示例类型',category:c.id,materialId:materialFor(c.id),description:'可编辑示例类型',classification:{system:'TensorArchitect demo',code:c.id.toUpperCase(),name:c.label},properties:[{set:'TA_Identity',name:'DesignStatus',type:'text',value:'示例待复核',unit:''}]}));
   p.bim.systems=[{id:'SYS-AIR',name:'送风系统 S1',discipline:'mechanical',description:'物理管线示例，尚未做风量和压损计算。'},{id:'SYS-WATER',name:'给水系统 W1',discipline:'plumbing',description:'物理管线示例，尚未做流量和水力计算。'},{id:'SYS-POWER',name:'配电桥架 E1',discipline:'electrical',description:'桥架实体示例，未设计电气容量。'}];
   const add=(level,category,name,geometry,systemId=null)=>{const e={id:'BIM-'+level.id+'-'+category+'-'+(p.bim.elements.filter(e=>e.category===category&&e.levelId===level.id).length+1),name,category,levelId:level.id,typeId:'TYPE-'+category.toUpperCase(),materialId:null,systemId,phase:'new',locked:false,description:'BIM 综合演示构件',classification:null,properties:[],geometry};p.bim.elements.push(e);return e;};

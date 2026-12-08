@@ -1,0 +1,89 @@
+{
+  "format": "tensorarchitect-building-thermal-annual-volume-validation",
+  "schemaVersion": 1,
+  "scope": "one synthetic adiabatic room, 8760 explicit hourly records; serialization and table-policy capacity only, not physical weather/annual project validation or complete ZIP acceptance",
+  "moduleSHA256": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+  "limits": {
+    "defaultItemLimit": 1200000,
+    "calculationResultBytes": 67108864,
+    "drawingInputBytes": 33554432,
+    "packageUncompressedBytes": 134217728
+  },
+  "sizes": {
+    "inputJSONBytes": 8356653,
+    "resultJSONBytes": 30947145,
+    "resultItemCount": 1139581,
+    "seriesCSVBytes": 962935,
+    "calculationBookHTMLBytes": 73948135
+  },
+  "checks": [
+    {
+      "name": "complete 8760 input intervals remain present after real calculation and energy accounting",
+      "passed": true,
+      "thermalIntervalCount": 8760,
+      "accountingIntervalCount": 8760
+    },
+    {
+      "name": "calendar-year coverage is actual and never annualized",
+      "passed": true,
+      "coverage": {
+        "periodStatus": "annual",
+        "calendarYear": 2025,
+        "declaredHours": 8760,
+        "simulatedHours": 8760,
+        "completeDeclaredPeriod": true,
+        "fractionOfDeclaredPeriod": 1,
+        "annualized": false,
+        "completedThrough": "2026-01-01T00:00:00.000Z",
+        "missingOrUncomputedHours": 0
+      }
+    },
+    {
+      "name": "unmodified default item limit and byte limit 67108864",
+      "passed": true,
+      "maxItems": 1200000,
+      "maxBytes": 67108864,
+      "resultJSONBytes": 30947145,
+      "error": null
+    },
+    {
+      "name": "unmodified default item limit and byte limit 33554432",
+      "passed": true,
+      "maxItems": 1200000,
+      "maxBytes": 33554432,
+      "resultJSONBytes": 30947145,
+      "error": null
+    },
+    {
+      "name": "complete report-only series has an explicit explanation and no omitted table columns",
+      "passed": true,
+      "rows": 8760,
+      "policy": "report-only",
+      "reason": "逐时段原始计算时序完整保留在结果 JSON、计算书 HTML 与本表 CSV，并在 tables-index.json 记录；不逐小时生成 A3 表格。建筑时段汇总、同时峰值、数值残差、房间汇总与步长比较另表正常出图，避免年度明细超过出图页数界限。",
+      "columns": [
+        "id",
+        "start",
+        "end",
+        "hours",
+        "substepCount",
+        "substepSeconds",
+        "deliveredHeatingKWh",
+        "deliveredCoolingKWh",
+        "meanHeatingKW",
+        "meanCoolingKW",
+        "storedChangeKWh",
+        "gainsKWh",
+        "boundaryConductionKWh",
+        "airflowKWh"
+      ]
+    },
+    {
+      "name": "building totals, simultaneous peaks and numerical residuals remain drawing tables",
+      "passed": true,
+      "summaryRows": 18
+    }
+  ],
+  "passed": true,
+  "checkCount": 6,
+  "failureCount": 0
+}

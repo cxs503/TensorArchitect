@@ -39,6 +39,8 @@ jobs:
           key: native-dwg-0.15-em4.0.20-ubuntu24-v1
       - name: Validate JavaScript conversion boundaries
         run: node --test tests/native-dwg*.test.mjs
+      - name: Validate runtime release counts, artifact identity and rejection gates
+        run: python3 -m unittest discover -s tests -p 'test_package_native_dwg_runtime.py' -v
       - name: Install pinned compiler and native build dependencies
         run: |
           sudo apt-get update
@@ -71,7 +73,7 @@ jobs:
             .native-dwg-build/wasm
             .native-dwg-build/native
           key: native-dwg-0.15-em4.0.20-ubuntu24-v1
-      - name: Execute WASM for 58 current production drawings
+      - name: Execute WASM for every indexed production CAD batch
         run: node scripts/validate-native-dwg-wasm.mjs
       - name: Independently read and compare actual WASM DWGs
         run: .native-dwg-build/python/bin/python scripts/validate-native-dwg-wasm-independent.py .native-dwg-build/native/programs
@@ -79,11 +81,11 @@ jobs:
         run: |
           npm install --prefix .native-dwg-build/browser --no-save --package-lock=false playwright@1.56.1
           node .native-dwg-build/browser/node_modules/playwright/cli.js install --with-deps chromium
-      - name: Actual Chromium conversion, batch ZIP, cancellation and download
+      - name: Actual Chromium conversion, all CAD batches, cancellation and download
         env:
           NATIVE_PLAYWRIGHT_ENTRY: ${{ github.workspace }}/.native-dwg-build/browser/node_modules/playwright/index.mjs
         run: node scripts/validate-native-dwg-browser.mjs
-      - name: Independently validate all 59 real browser DWGs and archive accounting
+      - name: Independently validate every real browser DWG and complete archive accounting
         run: .native-dwg-build/python/bin/python scripts/validate-native-dwg-browser-archive.py .native-dwg-build/native/programs
       - name: Package validated runtime with immutable byte pin
         run: python3 scripts/package-native-dwg-runtime.py

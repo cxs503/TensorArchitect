@@ -3,8 +3,8 @@ import {normalizeBimFederation,normalizeIfcReferenceModel,normalizeFederationTra
 import {normalizeBuildingProject} from './building-project.js';
 import {geometryBounds} from './bim-geometry.js';
 export {federationObjectRefs,federationObjectId,normalizeBimFederation};
-const CATEGORIES={IFCWALL:'wall',IFCWALLSTANDARDCASE:'wall',IFCDOOR:'door',IFCWINDOW:'window',IFCSPACE:'space',IFCSLAB:'slab',IFCROOF:'roof',IFCSTAIR:'stair',IFCSTAIRFLIGHT:'stair',IFCCOLUMN:'column',IFCBEAM:'beam',IFCFOOTING:'foundation',IFCPILE:'foundation',IFCPIPESEGMENT:'pipe',IFCPIPEFITTING:'pipe',IFCDUCTSEGMENT:'duct',IFCDUCTFITTING:'duct',IFCCABLECARRIERSEGMENT:'cabletray',IFCCABLECARRIERFITTING:'cabletray',IFCFURNISHINGELEMENT:'furniture',IFCFURNITURE:'furniture',IFCRAILING:'railing'};
-const discipline=c=>['beam','column','foundation','slab'].includes(c)?'structure':c==='pipe'?'plumbing':c==='cabletray'?'electrical':['equipment','duct'].includes(c)?'mechanical':'architecture';
+const CATEGORIES={IFCWALL:'wall',IFCWALLSTANDARDCASE:'wall',IFCDOOR:'door',IFCWINDOW:'window',IFCSPACE:'space',IFCSLAB:'slab',IFCROOF:'roof',IFCSTAIR:'stair',IFCSTAIRFLIGHT:'stair',IFCCOLUMN:'column',IFCBEAM:'beam',IFCREINFORCINGBAR:'rebar',IFCFOOTING:'foundation',IFCPILE:'foundation',IFCPIPESEGMENT:'pipe',IFCPIPEFITTING:'pipe',IFCDUCTSEGMENT:'duct',IFCDUCTFITTING:'duct',IFCCABLECARRIERSEGMENT:'cabletray',IFCCABLECARRIERFITTING:'cabletray',IFCFURNISHINGELEMENT:'furniture',IFCFURNITURE:'furniture',IFCRAILING:'railing'};
+const discipline=c=>['beam','column','foundation','slab','rebar'].includes(c)?'structure':c==='pipe'?'plumbing':c==='cabletray'?'electrical':['equipment','duct'].includes(c)?'mechanical':'architecture';
 const hex=c=>'#'+c.slice(0,3).map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
 export function transformFederationPoint(p,t){const a=t.rotationZ*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [c*p[0]-s*p[1]+t.translation[0],s*p[0]+c*p[1]+t.translation[1],p[2]+t.translation[2]];}
 export function federationObjects(project,{includeHidden=false,includeUnmeshed=false,includeVoids=false}={}){

@@ -1,0 +1,91 @@
+{
+  "format": "tensorarchitect-native-dwg-v020-local-acceptance",
+  "schemaVersion": 1,
+  "status": "passed",
+  "recordedAt": "2026-12-08T16:59:52.449119+00:00",
+  "scope": "Actual local WASM and Chromium public synthetic 103-sheet production batch conversion; independent native LibreDWG plus ezdxf. Does not attest a remote deployment or receiving CAD visual acceptance.",
+  "validation": {
+    "status": "passed",
+    "productionSheets": 103,
+    "productionBatches": 2,
+    "browserNativeReadbacks": 104,
+    "cancellationDrawings": 100,
+    "independentChecks": 3811,
+    "browserChecks": 25,
+    "browserIndependentChecks": 1671,
+    "independentParser": "ezdxf 1.4.5",
+    "productionInputSHA256": "2ca220b82e55b7b786ffa5cc2b121f0e80d8865ce7a23926c1e175e56aaa8fd6",
+    "runtimeWasmSHA256": "a72c6be0e5973e0c2ae32320933b60c65cfb72a52eb6f98691b6b4274f1b12ef",
+    "nativeDwg2DxfSHA256": "f31481f1f85707fa2b7aed482019f4b74588fdbc912e3796993ab36cafc25bd7",
+    "evidenceSHA256": {
+      "wasm-execution.json": "796f953dd05f6e33fcd7ab003f0a74f2cfd4840efe53c00ea20909b007916c41",
+      "independent-validation.json": "e9e2d629b27fa99772677863f0f9356ef8daa0de084fbafda65f071015980f44",
+      "browser-validation.json": "fa80d1be000859964fcb18b3c75c85cf1703cb807191f08fd899c6ea25ebfe45",
+      "browser-independent-validation.json": "45f64728182fee2f7dde5f8896e85b62b979b21fbbd336c8943f0f8a52b6f24d"
+    },
+    "runtimeFilesSHA256": {
+      "native-dwg-engine.js": "776277ad0e9d5fc45c9ed15f1fbf80e9a3e22d1d8b2e602764f4c61503ae3cde",
+      "native-dwg-engine.wasm": "a72c6be0e5973e0c2ae32320933b60c65cfb72a52eb6f98691b6b4274f1b12ef",
+      "GPL-3.0.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "PROVENANCE.json": "72887031c99a52a2029561bc15cc5abaf8643fb4cd052481a0c3b18723a1966c",
+      "corresponding-source.zip": "1ee45fde0eee66978f7573938161371ad884ce6d1d132aa3c15973f67ca3bdc3"
+    },
+    "engineeringApproved": false,
+    "cadApplicationVisualReview": "not-run"
+  },
+  "executionReports": {
+    "wasm-execution.json": {
+      "bytes": 511600,
+      "sha256": "796f953dd05f6e33fcd7ab003f0a74f2cfd4840efe53c00ea20909b007916c41",
+      "format": "tensorarchitect-native-dwg-wasm-execution"
+    },
+    "independent-validation.json": {
+      "bytes": 1745565,
+      "sha256": "e9e2d629b27fa99772677863f0f9356ef8daa0de084fbafda65f071015980f44",
+      "format": "tensorarchitect-native-dwg-wasm-independent-validation"
+    },
+    "browser-validation.json": {
+      "bytes": 4271,
+      "sha256": "fa80d1be000859964fcb18b3c75c85cf1703cb807191f08fd899c6ea25ebfe45",
+      "format": "tensorarchitect-native-dwg-browser-validation"
+    },
+    "browser-independent-validation.json": {
+      "bytes": 1356302,
+      "sha256": "45f64728182fee2f7dde5f8896e85b62b979b21fbbd336c8943f0f8a52b6f24d",
+      "format": "tensorarchitect-browser-dwg-independent-validation"
+    }
+  },
+  "sourceHashes": {
+    "scripts/validate-native-dwg-wasm.mjs": "dcb84fc6d161fda943fb1e4bc421e5d91534bd189bd9ac0aee7a97a47bae4516",
+    "scripts/validate-native-dwg-wasm-independent.py": "e7c1606f4d5d412b2409f993e2e928acc299c09ac5345b050b4a64ccc58403e7",
+    "scripts/validate-native-dwg-browser.mjs": "3c9e2e8277df5219d9df7de2be72e1451d1f4f13f5f0a12d827cfa086c3e80b4",
+    "scripts/validate-native-dwg-browser-archive.py": "df316fcfa08eef41114103d20f9f77b2e8a09f45a33229ec50d8d0d210bed062",
+    "scripts/package-native-dwg-runtime.py": "87af4de0ecbb3bfab43cf007a226f98fb567da73e8c3b5470f6c2e89e47efd52",
+    "dist/core/production-cad-batches.js": "d83085a5d69c61f94c38ecbab726306b26d4f824c92513251812909ba0df3a98",
+    "native/native-dwg-runtime.json": "c6842d7b69187accbe22f6dc8aaf8897ecd989f62fd435477d4cdc55379c9bbe",
+    "dist/core/native-dwg-archive.js": "3252404caee1a8ace0560c3ec2c04cc710d0118814c4398c0883f1ecd48250dd",
+    "dist/core/native-dwg-import.js": "347c0f1b708dceed28ba6ce2afaab119162cf195c2d8dcde0cc951ea41bd7b95",
+    "dist/core/native-dwg-normalize.js": "9dc4fd04cfefc0cb9f997eb1949ee21b9008d332d1b390e8dae85fc466a6e3f9",
+    "dist/core/native-dwg-template.js": "d272a0919462cf17dab7c9c98e61bf5abb640ed960de4d6b816a8ea19fefa945",
+    "dist/core/native-dwg.js": "8acdbd5ba5be24c46728cef5a63aa44ddaf23337662800fdf22536fdf509e224",
+    "dist/native-dwg-client.js": "635f3df2506bbfd3e83ecca2fb2ff00701887a44566752396a1f62886f1b0407",
+    "dist/native-dwg-ui.js": "a0ebe5fa246dabb078c0edadf1010eaca45aa2c79bd582b00bf52f1641a7ffd4",
+    "dist/native-dwg-worker.js": "37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04",
+    "dist/native-dwg.css": "c71e22e2c3989cf97a0aaa5480dffa1a19f7fbdc911b957ac6b49813b3cd62dc",
+    "dist/native-dwg.html": "0a1e430887e6f5b47720ad151645258fbd3aee22410c99b9c4300e663595ef80"
+  },
+  "sourceHashScope": "Files used by the repeated independent reader and packaging gate, plus the unchanged local conversion/browser implementation. Only this explicit subset is covered.",
+  "priorAttempts": [
+    {
+      "record": "docs/validation/native-dwg-browser-v020-initial.json",
+      "resolution": "File.bytes() method was misread as an inline byte array; actual modern-browser input handling was fixed and re-executed."
+    },
+    {
+      "record": "docs/validation/native-dwg-browser-v020-concurrent-attempt.json",
+      "resolution": "Renderer exited while three browser workloads ran concurrently. Cause not established. Serial full execution subsequently passed; no completed batch is claimed for the failed attempt."
+    }
+  ],
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false
+}

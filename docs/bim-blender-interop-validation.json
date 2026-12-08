@@ -2,11 +2,11 @@
   "format": "tensorarchitect-blender-bridge-validation",
   "schemaVersion": 1,
   "status": "passed",
-  "executedAt": "2026-12-06T14:25:20.727Z",
+  "executedAt": "2026-12-08T16:32:21.374Z",
   "blenderVersion": "4.3.2",
   "sourceProjectId": "BIM-BLENDER-ACCEPTANCE",
-  "sourceProjectKey": "building-v1:46531:b4e3fd47538e5e7e",
-  "sourceSHA256": "d89dd8bacece78f4734f13277a699ca317682e2617049a1de43ffee6d6134677",
+  "sourceProjectKey": "building-v1:46815:4adbfc15fb7468ed",
+  "sourceSHA256": "7b85ae07156afa0fba869c7f5c3490a4b4efac44deb13de6dfb51aaf9cc6db85",
   "objects": 106,
   "guidsPreserved": 106,
   "editedObject": "BIM-L01-column-1",
@@ -33,32 +33,32 @@
     {
       "name": "scene.json",
       "sizeBytes": 402932,
-      "sha256": "d837b773f2fd41c9252e500913949fe2dbb4b65975a97b0a4eb8fea7e069c3ac"
+      "sha256": "ad8e41a7a88a3a06cc41c6802c773efdce31b0d44e5864c97f4a6e880b1d1db6"
     },
     {
       "name": "return.json",
       "sizeBytes": 56891,
-      "sha256": "1e038a399434199013cc2a2d5fb6a4d55117d30865ed8f0c1bd04f1025d630a7"
+      "sha256": "c9b6a4efaa68d7d22f2d85dbbc655d3adeef7d7db347b419df37a0882190f6a0"
     },
     {
       "name": "source-project.json",
-      "sizeBytes": 80424,
-      "sha256": "399b88f6b3deece975fd9185339330fe81ea08a47b2998cb5bc3d0031ecb4d7e"
+      "sizeBytes": 80979,
+      "sha256": "9fab88ff7c1d35c3219dfc0af976756baf5f72bb55c7ac3a70d4f6c3c32492db"
     },
     {
       "name": "edited-project.json",
-      "sizeBytes": 80450,
-      "sha256": "5e3581c4d179c73b25369f90a3aa09a9a215a52045014ccf2a2e14fa55195f4b"
+      "sizeBytes": 81005,
+      "sha256": "4c9459a1b1496a996eafe12946e71f404fc739c15a40d5bea233def925ff5be1"
     },
     {
       "name": "BIM_Interop_Acceptance.blend",
       "sizeBytes": 1295584,
-      "sha256": "57d411f78ad34053148a7815c8f7d6e6f2ca9ece7c498408788bce39aa3078c5"
+      "sha256": "0e0122b7aade7c528566e3b1e0dfb217a6da421f8386b390d2ed6c9a6fc782d9"
     },
     {
       "name": "BIM_Interop_Acceptance.png",
-      "sizeBytes": 469425,
-      "sha256": "4383803164b9cf9880c3408f06ebb6312f58db812bce40d70ec4c2ad27730ee5"
+      "sizeBytes": 469399,
+      "sha256": "c9652beb091a930daef11c8a103becad53f514539c93761788074e56b26266e7"
     }
   ],
   "scriptSHA256": "cd5abddfff5ab9edf97d44473dc710daeba8bcb02d3f35aac2a585cd5dfb1666",

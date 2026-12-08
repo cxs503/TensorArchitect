@@ -1,0 +1,134 @@
+{
+  "format": "tensorarchitect-independent-annual-delivery-artifact-validation",
+  "schemaVersion": 1,
+  "scope": "synthetic one-room annual data-capacity archive; not actual weather/building annual verification",
+  "archive": {
+    "name": "synthetic-building-thermal-annual-delivery.zip",
+    "bytes": 98362805,
+    "sha256": "58c291c92a3e5699190f30f290293249483232189efbc938817ee94f06b6102f"
+  },
+  "checks": [
+    {
+      "name": "ZIP members exactly match manifest and contain no duplicate or unsafe paths",
+      "passed": true,
+      "member_count": 34,
+      "manifest_file_count": 33
+    },
+    {
+      "name": "independent Python ZIP CRC verifies every member",
+      "passed": true,
+      "failing_member": null,
+      "checked_member_count": 34
+    },
+    {
+      "name": "all archived member SHA256, lengths and extracted bytes independently match",
+      "passed": true,
+      "errors": [],
+      "verified_manifest_files": 33
+    },
+    {
+      "name": "full input workspace preserved in archive",
+      "passed": true,
+      "task_count": 1
+    },
+    {
+      "name": "complete original thermal and accounting inputs preserved in execution and separate input",
+      "passed": true,
+      "interval_count": 8760
+    },
+    {
+      "name": "all hourly outputs remain present, ordered and paired with energy",
+      "passed": true,
+      "thermal_steps": 8760,
+      "energy_steps": 8760
+    },
+    {
+      "name": "every CSV has all its table rows and columns; every cell matches the actual output",
+      "passed": true,
+      "errors": [],
+      "checked_cells": 122776,
+      "tables": [
+        {
+          "id": "thermal-balance-summary",
+          "rows": 18,
+          "columns": 3,
+          "file": "tasks/thermal-annual-volume/tables/thermal-balance-summary.csv"
+        },
+        {
+          "id": "thermal-zone-service",
+          "rows": 1,
+          "columns": 11,
+          "file": "tasks/thermal-annual-volume/tables/thermal-zone-service.csv"
+        },
+        {
+          "id": "thermal-period-series",
+          "rows": 8760,
+          "columns": 14,
+          "file": "tasks/thermal-annual-volume/tables/thermal-period-series.csv"
+        },
+        {
+          "id": "thermal-refinement",
+          "rows": 1,
+          "columns": 8,
+          "file": "tasks/thermal-annual-volume/tables/thermal-refinement.csv"
+        },
+        {
+          "id": "thermal-operational-energy",
+          "rows": 21,
+          "columns": 3,
+          "file": "tasks/thermal-annual-volume/tables/thermal-operational-energy.csv"
+        }
+      ]
+    },
+    {
+      "name": "HTML calculation book includes every table row including all 8760 hours",
+      "passed": true,
+      "observed_table_rows": [
+        19,
+        2,
+        8761,
+        2,
+        22
+      ],
+      "expected_table_rows": [
+        19,
+        2,
+        8761,
+        2,
+        22
+      ]
+    },
+    {
+      "name": "HTML relative complete-data links resolve to real archived files",
+      "passed": true,
+      "links": [
+        "resolved-input.json",
+        "execution.json",
+        "tables-index.json"
+      ],
+      "resolved_targets": [
+        "tasks/thermal-annual-volume/resolved-input.json",
+        "tasks/thermal-annual-volume/execution.json",
+        "tasks/thermal-annual-volume/tables-index.json"
+      ]
+    },
+    {
+      "name": "CAD includes summaries and no raw hourly paper expansion",
+      "passed": true,
+      "drawing_count": 7
+    },
+    {
+      "name": "every indexed CAD drawing has complete millimetre DXF and SVG members",
+      "passed": true,
+      "errors": [],
+      "checked_drawings": 7
+    },
+    {
+      "name": "engineering approval remains false on this data-capacity fixture",
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "checkCount": 12,
+  "failureCount": 0
+}

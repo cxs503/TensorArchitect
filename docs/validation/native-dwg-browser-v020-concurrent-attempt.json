@@ -1,0 +1,65 @@
+{
+  "format": "tensorarchitect-native-dwg-browser-validation",
+  "schemaVersion": 1,
+  "executedAt": "2026-12-08T16:43:18.797Z",
+  "browser": "158.0.8127.0",
+  "scope": "real local Chromium, public four-entity synthetic DXF and every indexed production CAD batch, no production deploy",
+  "expectedProductionDrawings": 103,
+  "convertedProductionDrawings": 0,
+  "convertedBrowserDrawings": 1,
+  "batchCount": 0,
+  "batches": [],
+  "cancelledBatchNumber": 1,
+  "checks": [
+    {
+      "name": "publicFixtureHasCompleteMultipleCadBatches",
+      "passed": true
+    },
+    {
+      "name": "actualEngineManifestAvailable",
+      "passed": true
+    },
+    {
+      "name": "actualFourEntityWasmConversionAndReadback",
+      "passed": true
+    },
+    {
+      "name": "browser-native-dwg.zipDownloadedActualBytes",
+      "passed": true
+    },
+    {
+      "name": "oversizeFullProductionZipRejectedWithoutRelaxingLimits",
+      "passed": true
+    },
+    {
+      "name": "batch1SafeInputPath",
+      "passed": true
+    },
+    {
+      "name": "batch1InputHashMatchesIndex",
+      "passed": true
+    },
+    {
+      "name": "batch1IndexedDrawingsAccepted",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "fatal": "page.waitForFunction: Target crashed \n    at /tmp/tensorarchitect-next/scripts/validate-native-dwg-browser.mjs:58:14",
+  "requestCount": 134,
+  "uploadedProjectRequests": 0,
+  "downloads": [
+    {
+      "name": "browser-native-dwg.zip",
+      "bytes": 53536,
+      "sha256": "2f0460add8c727d7b515f37efcaecc0300ef4e285a02cb1f037c3a2efd76fa3e"
+    }
+  ],
+  "engineeringApproved": false,
+  "status": "failed",
+  "context": {
+    "observed": "Renderer target crashed during first CAD batch; no completed-batch success is claimed for this attempt.",
+    "concurrentLocalAcceptance": "Native DWG, full professional production and annual thermal UI browsers were running concurrently. Resource contention is a hypothesis, not an established product failure diagnosis.",
+    "nextAction": "Repeat complete native acceptance in one isolated sequential browser run; retain original failure."
+  }
+}

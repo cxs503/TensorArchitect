@@ -1,0 +1,149 @@
+{
+  "format": "tensorarchitect-native-dwg-browser-validation",
+  "schemaVersion": 1,
+  "executedAt": "2026-12-08T16:39:24.023Z",
+  "browser": "158.0.8127.0",
+  "scope": "real local Chromium, public four-entity synthetic DXF and every indexed production CAD batch, no production deploy",
+  "expectedProductionDrawings": 103,
+  "convertedProductionDrawings": 103,
+  "convertedBrowserDrawings": 104,
+  "batchCount": 2,
+  "batches": [
+    {
+      "batchNumber": 1,
+      "inputName": "cad-batches/cad-batch-001.zip",
+      "inputSHA256": "ae444f8178b61a51443ff2c96aa786de55bc6fe8db30694b255095217e22d5ff",
+      "drawingCount": 100,
+      "outputArchive": "browser-native-dwg-batch-001.zip",
+      "outputBytes": 9376236,
+      "outputSHA256": "f0399ebdfda82cf61c7804a39c004c59536f51cf4b7bfd341effdeddc69012dc"
+    },
+    {
+      "batchNumber": 2,
+      "inputName": "cad-batches/cad-batch-002.zip",
+      "inputSHA256": "26ce18784643ada15daf8538b9a19cba8dd450b3d6b2ba57085158288d7d0d33",
+      "drawingCount": 3,
+      "outputArchive": "browser-native-dwg-batch-002.zip",
+      "outputBytes": 279520,
+      "outputSHA256": "ec5e11feda267f2b91dd64eb463a127a6a6118d0790973f14f414a2ce415ff6b"
+    }
+  ],
+  "cancelledBatchNumber": 1,
+  "checks": [
+    {
+      "name": "publicFixtureHasCompleteMultipleCadBatches",
+      "passed": true
+    },
+    {
+      "name": "actualEngineManifestAvailable",
+      "passed": true
+    },
+    {
+      "name": "actualFourEntityWasmConversionAndReadback",
+      "passed": true
+    },
+    {
+      "name": "browser-native-dwg.zipDownloadedActualBytes",
+      "passed": true
+    },
+    {
+      "name": "oversizeFullProductionZipRejectedWithoutRelaxingLimits",
+      "passed": true
+    },
+    {
+      "name": "batch1SafeInputPath",
+      "passed": true
+    },
+    {
+      "name": "batch1InputHashMatchesIndex",
+      "passed": true
+    },
+    {
+      "name": "batch1IndexedDrawingsAccepted",
+      "passed": true
+    },
+    {
+      "name": "batch1ActualBrowserConversionAndReadback",
+      "passed": true
+    },
+    {
+      "name": "browser-native-dwg-batch-001.zipDownloadedActualBytes",
+      "passed": true
+    },
+    {
+      "name": "batch2SafeInputPath",
+      "passed": true
+    },
+    {
+      "name": "batch2InputHashMatchesIndex",
+      "passed": true
+    },
+    {
+      "name": "batch2IndexedDrawingsAccepted",
+      "passed": true
+    },
+    {
+      "name": "batch2ActualBrowserConversionAndReadback",
+      "passed": true
+    },
+    {
+      "name": "browser-native-dwg-batch-002.zipDownloadedActualBytes",
+      "passed": true
+    },
+    {
+      "name": "actualBrowserAllIndexedCadBatchesConvertedAndReadBack",
+      "passed": true
+    },
+    {
+      "name": "cancellationUsesFirst100DrawingBatch",
+      "passed": true
+    },
+    {
+      "name": "cancellationAccountsForEveryInput",
+      "passed": true
+    },
+    {
+      "name": "cancelledBatchHasDownloadableReport",
+      "passed": true
+    },
+    {
+      "name": "browser-native-dwg-cancelled.zipDownloadedActualBytes",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "fatal": "page.waitForFunction: Timeout 30000ms exceeded.\n    at /tmp/tensorarchitect-next/scripts/validate-native-dwg-browser.mjs:76:13",
+  "requestCount": 741,
+  "uploadedProjectRequests": 0,
+  "downloads": [
+    {
+      "name": "browser-native-dwg.zip",
+      "bytes": 53536,
+      "sha256": "faaf23584ba106a9216beca8e62a297bd724c20608210151de5410b2b6b2d5c2"
+    },
+    {
+      "name": "browser-native-dwg-batch-001.zip",
+      "bytes": 9376236,
+      "sha256": "f0399ebdfda82cf61c7804a39c004c59536f51cf4b7bfd341effdeddc69012dc"
+    },
+    {
+      "name": "browser-native-dwg-batch-002.zip",
+      "bytes": 279520,
+      "sha256": "ec5e11feda267f2b91dd64eb463a127a6a6118d0790973f14f414a2ce415ff6b"
+    },
+    {
+      "name": "browser-native-dwg-cancelled.zip",
+      "bytes": 31902,
+      "sha256": "d906aa4dff934f2256d6402208549862200033ab9978000b4ea15f77b80e2523"
+    }
+  ],
+  "engineeringApproved": false,
+  "status": "failed",
+  "resolution": {
+    "cause": "Modern browser File.bytes is a method. The previous direct DXF intake treated bytes.length as a byte-array length and read the method arity 0 instead of File.size. ZIP intake and the 104 completed WASM conversions were unaffected.",
+    "change": "Accept inline bytes only when they are Uint8Array; otherwise use File.size and arrayBuffer, then verify actual byte length.",
+    "rerunRequired": true
+  },
+  "observedInputMessage": "wrong-unit.dxf：每张最多 2 MiB",
+  "failedRuntimeSourceSHA256": "1cc0e826817c9e333c94a5dad20b340b5d968590503410c991626df9f83124f3"
+}

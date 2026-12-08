@@ -21,17 +21,19 @@ async function accept(items){
    $('input-summary').textContent='正在校验生产 ZIP 的目录、CRC 和逐文件摘要…';
    const imported=await importNativeDwgProductionZip(new Uint8Array(await item.arrayBuffer()),{name:item.name});
    if(token!==generation)return;inputs=imported.files;sourceArchive=imported.sourceArchive;
-   $('input-summary').textContent='完整核验 '+sourceArchive.verifiedManifestFiles+' 个来源文件；选中 '+inputs.length+' 张生产 DXF。BIM 参考 DXF '+sourceArchive.excludedBimReferenceDxf+' 张未列入此生产目录。';
-   status('生产 ZIP 校验通过，可以逐张转换。');buttons();return;
+   const batch=sourceArchive.format==='tensorarchitect-cad-conversion-batch';
+   $('input-summary').textContent=batch?'CAD 分包 '+sourceArchive.batchNumber+' / '+sourceArchive.batchTotal+'：已核验本包 '+sourceArchive.verifiedManifestFiles+' 个文件，选中 '+inputs.length+' 张生产 DXF。来源完整目录声明 '+sourceArchive.sourceDrawingCount+' 张；来源摘要仅随包记录，本次未核验原工作区或其他分包。':'完整核验 '+sourceArchive.verifiedManifestFiles+' 个来源文件；选中 '+inputs.length+' 张生产 DXF。BIM 参考 DXF '+sourceArchive.excludedBimReferenceDxf+' 张未列入此生产目录。';
+   status((batch?'CAD 分包':'生产 ZIP')+'校验通过，可以逐张转换。');buttons();return;
   }
   if(items.some(item=>item.name?.toLowerCase().endsWith('.zip')))throw new Error('请单独选择一个平台生产 ZIP，或选择多张 DXF');
   if(!items.length||items.length>NATIVE_DWG_LIMITS.batchFiles)throw new Error('每批请选择 1–100 张 DXF');
   let total=0;const names=new Set(),next=[];
   for(const item of items){
    nativeDwgName(item.name);const name=item.name.toLowerCase();if(names.has(name))throw new Error('同批图纸文件名重复：'+item.name);names.add(name);
-   const size=item.bytes?.length??item.size;if(!Number.isSafeInteger(size)||size<=0||size>NATIVE_DWG_LIMITS.fileBytes)throw new Error(item.name+'：每张最多 2 MiB');
+   const inlineBytes=item.bytes instanceof Uint8Array?item.bytes:null;
+   const size=inlineBytes?.byteLength??item.size;if(!Number.isSafeInteger(size)||size<=0||size>NATIVE_DWG_LIMITS.fileBytes)throw new Error(item.name+'：每张最多 2 MiB');
    total+=size;if(total>NATIVE_DWG_LIMITS.batchBytes)throw new Error('同批图纸合计超过 16 MiB');
-   const bytes=item.bytes??new Uint8Array(await item.arrayBuffer());if(token!==generation)return;const inspection=inspectNativeDwgDXF(bytes);const sourceSHA256=await nativeDwgSHA256(bytes);if(token!==generation)return;next.push({name:item.name,bytes,sourceSHA256,inspection});
+   const bytes=inlineBytes??new Uint8Array(await item.arrayBuffer());if(token!==generation)return;if(bytes.byteLength!==size)throw new Error(item.name+'：实际字节数与文件大小不符');const inspection=inspectNativeDwgDXF(bytes);const sourceSHA256=await nativeDwgSHA256(bytes);if(token!==generation)return;next.push({name:item.name,bytes,sourceSHA256,inspection});
   }
   if(token!==generation)return;inputs=next;$('input-summary').textContent='已选择 '+inputs.length+' 张图纸，共 '+total.toLocaleString()+' 字节。';status('已检查 DXF 输入；可以开始真实转换。');
  }catch(error){if(token===generation){$('input-summary').textContent=String(error.message);status('输入尚未通过检查。');}}

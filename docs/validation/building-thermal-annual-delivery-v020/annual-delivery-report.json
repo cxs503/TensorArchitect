@@ -1,0 +1,226 @@
+{
+  "format": "tensorarchitect-building-thermal-annual-delivery-validation",
+  "schemaVersion": 1,
+  "scope": "one synthetic adiabatic room with 8760 explicit intervals; full delivery data-capacity and integrity acceptance, not weather/real-building annual or code validation",
+  "sourceHashes": {
+    "dist/core/building-thermal-tools.js": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+    "dist/core/operational-energy.js": "3489308bd8aa7a49aa988fec51d2d581c6d0007428398f80acc557c9e184998a",
+    "dist/core/production-tools.js": "d49476411b66c1a3988e4dd988bed5fadcf69b538da34c9d385148499e1b8755",
+    "dist/core/production-data.js": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9",
+    "dist/core/production-drawings.js": "6fd2e48beff9a461a4a0c08363b3d39d064f9538163938c3b2b44dcea0509119",
+    "dist/core/design-production.js": "55d3eb4d82c5bffdeb3577df8b13f4626352a4ed34654f6d2954b52710dcb8e2",
+    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d"
+  },
+  "elapsedSeconds": 7.189892684,
+  "archive": {
+    "name": "synthetic-building-thermal-annual-delivery.zip",
+    "bytes": 98362805,
+    "sha256": "58c291c92a3e5699190f30f290293249483232189efbc938817ee94f06b6102f",
+    "memberCount": 34,
+    "summedUncompressedFileBytes": 98357533
+  },
+  "sizes": {
+    "calculationBookHTMLBytes": 1777121,
+    "inputJSONBytes": 8356659,
+    "resultJSONBytes": 30947151
+  },
+  "tableCount": 5,
+  "drawingCount": 7,
+  "checks": [
+    {
+      "name": "actual production execution completed one calculated task",
+      "passed": true,
+      "summary": {
+        "taskCount": 1,
+        "executedCount": 1,
+        "preparedCount": 0,
+        "waitingExternalCount": 0,
+        "importedCount": 0,
+        "correctionCount": 0,
+        "calculatedCount": 1,
+        "blockedCount": 0,
+        "staleCount": 0,
+        "disabledCount": 0,
+        "missingParameterCount": 0,
+        "provisionalParameterCount": 0,
+        "reviewIssueCount": 1,
+        "disciplineCount": 1,
+        "professionalSignoff": false,
+        "readyForConstruction": false
+      },
+      "taskStatus": "calculated"
+    },
+    {
+      "name": "actual production result passes unmodified 1200000-item and 64/32 MiB boundaries",
+      "passed": true,
+      "resultJSONBytes": 30947151
+    },
+    {
+      "name": "complete original input and actual output survive all delivery serialization",
+      "passed": true,
+      "resolvedInputThermalSteps": 8760,
+      "resolvedInputAccountingSteps": 8760,
+      "outputThermalSteps": 8760,
+      "outputEnergySteps": 8760
+    },
+    {
+      "name": "all actual annual hours are covered without annualization",
+      "passed": true,
+      "coverage": {
+        "periodStatus": "annual",
+        "calendarYear": 2025,
+        "declaredHours": 8760,
+        "simulatedHours": 8760,
+        "completeDeclaredPeriod": true,
+        "fractionOfDeclaredPeriod": 1,
+        "annualized": false,
+        "completedThrough": "2026-01-01T00:00:00.000Z",
+        "missingOrUncomputedHours": 0
+      }
+    },
+    {
+      "name": "complete hourly table and its reason are included in the table index",
+      "passed": true,
+      "tableIndex": {
+        "id": "thermal-period-series",
+        "title": "建筑逐时段显热服务与能量收支",
+        "file": "tables/thermal-period-series.csv",
+        "rowCount": 8760,
+        "columns": [
+          {
+            "key": "id",
+            "label": "时段"
+          },
+          {
+            "key": "start",
+            "label": "开始"
+          },
+          {
+            "key": "end",
+            "label": "结束"
+          },
+          {
+            "key": "hours",
+            "label": "时长",
+            "unit": "h"
+          },
+          {
+            "key": "substepCount",
+            "label": "子步数",
+            "unit": "1"
+          },
+          {
+            "key": "substepSeconds",
+            "label": "子步长",
+            "unit": "s"
+          },
+          {
+            "key": "deliveredHeatingKWh",
+            "label": "供暖",
+            "unit": "kWh"
+          },
+          {
+            "key": "deliveredCoolingKWh",
+            "label": "供冷",
+            "unit": "kWh"
+          },
+          {
+            "key": "meanHeatingKW",
+            "label": "平均供暖",
+            "unit": "kW"
+          },
+          {
+            "key": "meanCoolingKW",
+            "label": "平均供冷",
+            "unit": "kW"
+          },
+          {
+            "key": "storedChangeKWh",
+            "label": "蓄热变化",
+            "unit": "kWh"
+          },
+          {
+            "key": "gainsKWh",
+            "label": "得热",
+            "unit": "kWh"
+          },
+          {
+            "key": "boundaryConductionKWh",
+            "label": "边界导热",
+            "unit": "kWh"
+          },
+          {
+            "key": "airflowKWh",
+            "label": "空气换热",
+            "unit": "kWh"
+          }
+        ],
+        "drawingPolicy": "report-only",
+        "drawingReason": "逐时段原始计算时序完整保留在结果 JSON、计算书 HTML 与本表 CSV，并在 tables-index.json 记录；不逐小时生成 A3 表格。建筑时段汇总、同时峰值、数值残差、房间汇总与步长比较另表正常出图，避免年度明细超过出图页数界限。"
+      }
+    },
+    {
+      "name": "every actual result table has its own full CSV artifact",
+      "passed": true,
+      "tableCount": 5
+    },
+    {
+      "name": "raw hourly table is not expanded into CAD pages",
+      "passed": true,
+      "drawingCount": 7,
+      "hourlyTableDrawingReferences": 0
+    },
+    {
+      "name": "ordinary summary and residual tables retain actual CAD references",
+      "passed": true,
+      "drawnTableIds": [
+        "thermal-balance-summary",
+        "thermal-zone-service",
+        "thermal-refinement",
+        "thermal-operational-energy",
+        "thermal-network-nodes"
+      ]
+    },
+    {
+      "name": "all manifest lengths and SHA256 match the actual returned bytes",
+      "passed": true,
+      "verifiedFiles": 33,
+      "actualFileCount": 34
+    },
+    {
+      "name": "tested relevant source bytes did not change during the run",
+      "passed": true,
+      "sourceBefore": {
+        "dist/core/building-thermal-tools.js": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+        "dist/core/operational-energy.js": "3489308bd8aa7a49aa988fec51d2d581c6d0007428398f80acc557c9e184998a",
+        "dist/core/production-tools.js": "d49476411b66c1a3988e4dd988bed5fadcf69b538da34c9d385148499e1b8755",
+        "dist/core/production-data.js": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9",
+        "dist/core/production-drawings.js": "6fd2e48beff9a461a4a0c08363b3d39d064f9538163938c3b2b44dcea0509119",
+        "dist/core/design-production.js": "55d3eb4d82c5bffdeb3577df8b13f4626352a4ed34654f6d2954b52710dcb8e2",
+        "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d"
+      },
+      "sourceAfter": {
+        "dist/core/building-thermal-tools.js": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+        "dist/core/operational-energy.js": "3489308bd8aa7a49aa988fec51d2d581c6d0007428398f80acc557c9e184998a",
+        "dist/core/production-tools.js": "d49476411b66c1a3988e4dd988bed5fadcf69b538da34c9d385148499e1b8755",
+        "dist/core/production-data.js": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9",
+        "dist/core/production-drawings.js": "6fd2e48beff9a461a4a0c08363b3d39d064f9538163938c3b2b44dcea0509119",
+        "dist/core/design-production.js": "55d3eb4d82c5bffdeb3577df8b13f4626352a4ed34654f6d2954b52710dcb8e2",
+        "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d"
+      }
+    },
+    {
+      "name": "independent ZIP CRC/membership/hash, CSV and HTML validation passed",
+      "passed": true,
+      "status": 0,
+      "checkCount": 12,
+      "failureCount": 0,
+      "stderr": "",
+      "parseableReport": true
+    }
+  ],
+  "independentReportFile": "independent-archive-report.json",
+  "passed": true,
+  "checkCount": 11,
+  "failureCount": 0
+}

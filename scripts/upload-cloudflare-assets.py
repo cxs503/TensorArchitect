@@ -58,6 +58,7 @@ def main():
             'https://api.cloudflare.com/client/v4/accounts/'+account+'/workers/assets/upload?base64=true',
             data=b''.join(parts), method='POST',
             headers={'Authorization': 'Bearer '+token,
+                     'User-Agent': 'TensorArchitect-Release-Operator/1.0 (+https://github.com/cxs503/TensorArchitect)',
                      'Content-Type': 'multipart/form-data; boundary='+boundary},
         )
         try:
