@@ -1,10 +1,21 @@
-# TensorArchitect 0.14.0
+# TensorArchitect 0.15.0
 
 **供 agent 发现、复用、组合和扩展工具，并沉淀可验证成果的 Tensor 工具平台。** Agent 从目标检索已有能力，遇到缺口时开发参数化模块，经隔离执行与独立检查后保存模块、版本及适用范围；新输入复用已有能力并重新检查实际成果。当前通路面向建筑、景观与空间场景，任务入口位于 `agent.html`，既有建筑布局、BIM、案例和专业计算保留为专项工具。平台同时提供机器可读的工具目录、CLI/API、场景查看以及同源 JSON/SVG/OBJ/Blender 脚本交付。协议、复用边界和可复现示例见 [Agent 工具平台](docs/AGENT_TOOL_PLATFORM.md)。
 
 [![Verify TensorArchitect](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml/badge.svg)](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml)
 
 源码与开发入口：[cxs503/TensorArchitect](https://github.com/cxs503/TensorArchitect)。Cloudflare 主入口：[项目接收与深化](https://tensorarchitect.cxs503.workers.dev/project-intake.html) · [草图深化与出图](https://tensorarchitect.cxs503.workers.dev/construction.html) · [BIM 工作台](https://tensorarchitect.cxs503.workers.dev/bim.html)。当前 Cloudflare 入口沿用公开访客会话，各访客的云端数据隔离；本机工作档案保存在浏览器。既有 [Sites 工作台](https://tensorarchitect.chuxuesen.chatgpt.site/)继续保留，需具有访问权限的 ChatGPT 账号。实际线上版本以页面和 `build-info.json` 为准；发布与真实模型执行证据单独记录，不由源码版本推断。
+
+## 0.15：既有楼梯照片、可编辑模型与同源二维图纸
+
+新增 [照片重建工作台](https://tensorarchitect.cxs503.workers.dev/photo-reconstruction.html)。首个专项案例是双跑折返楼梯：照片保存在本机，逐项记录来源和摘要；可编辑参数驱动三维梯段、面层、平台、中央墙、栏杆和独立扶手，同时更新平面、立面、剖面和栏杆图。每个尺寸保留“推定 / 照片候选 / 实测”状态；上传照片本身不会把示例参数变成识别或测绘结果。
+
+- **照片证据与真实识别**：用户主动提交后，由现有视觉模型接口返回观察、照片关系、可直接读出的尺寸候选及缺测项；不能从无尺度照片补造绝对尺寸，也不自动覆盖模型参数。配置、夹具验证和真实云端执行分别记录。
+- **同源编辑和导出**：浏览器可旋转三维、隐藏中央墙、编辑参数、保存恢复项目，导出毫米 DXF、SVG、OBJ 和 COLLADA DAE，并打印图册。参数或证据改变会使旧复核失效；所有版本都保持 `constructionReady: false`。
+- **原生 Rhino 离线交付**：附带 Node/Python 导出器，以相同构件定义生成有效闭合的 Rhino Extrusion/BRep、3DM、A3 PDF；可通过真实 Blender 执行生成预览、GLB 和可编辑场景。导出器实际回读 3DM、DXF、DAE 并记录文件摘要。Rhino/SketchUp 桌面接收仍须单独检查。
+- **首个案例范围**：当前照片足以支持可审查的形体假设；总高、级数、净宽及构造尺寸尚未实测。尺子局部照片与主体楼梯的对应关系保持未确认，结构配筋、锚固节点和专业审签不由照片推定。
+
+使用及复现：[照片重建与楼梯图纸](docs/PHOTO_RECONSTRUCTION.md)。第二个案例在取得任务和资料后独立建立，不复制本例作为识别结果。新增八个内置 Agent 工具及两个真实执行器适配入口。
 
 ## 0.14：完整资料恢复、深化审阅与可执行性准入
 
