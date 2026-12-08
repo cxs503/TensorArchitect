@@ -77,12 +77,42 @@ catalog.push({id:'photo.recognize',name:'多照片视觉观察与尺寸候选',v
 catalog.push({id:'photo.stair.export.rhino',name:'原生Rhino模型本机导出',version:'1.0.0',availability:'external-adapter',inputFormat:'local tensorarchitect-photo-stair JSON',outputFormats:['model/vnd.rhino','application/pdf'],source:'scripts/export-photo-reconstruction.py',
   description:'本机执行器从同一JS参数快照写入毫米制3DM封闭Extrusion/BRep、回读并形成复测PDF；浏览器导出或工具登记本身不证明该执行器已连接。',
   verification:{scope:'本机rhino3dm、ezdxf、pycollada独立文件回读；Rhino/SketchUp桌面端验收另行记录。',evidenceFiles:['docs/PHOTO_RECONSTRUCTION.md']}});
+for(const [id,name,format,source,scope,evidence] of [
+  ['structure.frame3d.solve','三维直杆线弹性静力计算','application/json','structural-frame3d.js','6自由度空间直杆、显式材料截面与局部坐标、荷载及支座；未实现抗震、壳墙、稳定或配筋设计。','structural-frame3d'],
+  ['structure.frame3d.combinations','三维结构工况、组合与包络','application/json','structural-frame3d.js','显式组合系数、多工况实际求解与数值平衡；不自动选择规范组合系数或证明结构整体合规。','structural-frame3d'],
+  ['structure.frame3d.report','结构静力计算书','text/html','structural-frame3d.js','从同一输入重新计算，输出可打印输入、方法、反力、位移与杆端力记录；不是完整法定结构计算书。','structural-frame3d'],
+  ['energy.operational.calculate','分时能源与运营碳计算','application/json','operational-energy.js','对显式负荷、效率、光伏及排放因子积分；区分完整公历年与部分时段，不生成动态冷热负荷。','operational-energy'],
+  ['energy.operational.compare','同服务边界能源方案比较','application/json','operational-energy.js','严格相同需求、时段、面积、气象和排放因子下比较供能技术；不把降低服务水平当节能。','operational-energy'],
+  ['energy.operational.report','能源与运营碳计算书','text/html','operational-energy.js','从输入重算的分项能源、光伏自用/外送与碳核算；未证明规范、绿建等级或低碳认证。','operational-energy'],
+  ['engineering.workspace.create','建立全专业工程工作区','application/json','engineering-delivery.js','统一项目、档案、设计版本及计算任务；总图、结构、机电、精装修与节能的成果覆盖明确登记。','engineering-delivery'],
+  ['engineering.workspace.run','执行工程计算与成果覆盖检查','application/json','engineering-delivery.js','重新执行真实计算，检查模型版本、对象引用、数值要求与专业缺项；不继承用户传入的通过标记。','engineering-delivery'],
+  ['engineering.delivery.prepare','生成同源工程计算与CAD/BIM交付包','application/json','engineering-delivery.js','从同一快照生成计算书、已建模对象专业投影、IFC与SHA-256清单；完整施工深度仍按缺项保存。','engineering-delivery'],
+])catalog.push({id,name,version:'1.0.0',availability:'builtin',inputFormat:id.startsWith('engineering.')?'tensorarchitect-engineering-workspace or create options':id.startsWith('structure.')?'tensorarchitect-frame3d or {model,options?}':'tensorarchitect-operational-energy or {baseline,design}',outputFormats:[format],source:'dist/core/'+source,description:scope+' HTTP仍有现有请求与响应大小限制；大项目可在本机工作台或CLI执行。',verification:{scope,evidenceFiles:['tests/'+evidence+'.test.mjs']}});
 export const AGENT_TOOL_CATALOG=freeze(catalog);
 export function listAgentTools(query='') { const q=typeof query==='string'?query:query?.query??'';if(typeof q!=='string'||q.length>1000)throw new TypeError('工具检索文字无效');const terms=q.toLowerCase().trim().split(/\s+/).filter(Boolean);return structuredClone(catalog.filter(item=>terms.every(term=>JSON.stringify(item).toLowerCase().includes(term)))); }
 export function getAgentTool(id) { const item=catalog.find(tool=>tool.id===id);return item?structuredClone(item):null; }
 export async function executeAgentTool(id,input) {
   const tool=getAgentTool(id);if(!tool)throw new RangeError('未发现工具 '+id+'；需要检索、组合或开发能力。');
   if(tool.availability==='external-adapter')return {executed:false,status:'requires-executor',toolId:id,message:'存在适配代码，须由运行时绑定和核验真实执行器；未进行本次计算。'};
+  if(id.startsWith('structure.frame3d.')){
+    const m=await import('./structural-frame3d.js'),model=input?.model??input,options=input?.model?input.options??{}:{};
+    if(id==='structure.frame3d.solve')return m.solveLinearFrame3D(model,options);
+    if(id==='structure.frame3d.combinations')return m.runFrame3DLoadCombinations(model,options);
+    return m.exportFrame3DCalculationHTML(model,options);
+  }
+  if(id.startsWith('energy.operational.')){
+    const m=await import('./operational-energy.js');
+    if(id==='energy.operational.calculate')return m.calculateOperationalEnergy(input);
+    if(id==='energy.operational.compare')return m.compareOperationalEnergy(input?.baseline,input?.design);
+    return m.exportOperationalEnergyHTML(input);
+  }
+  if(id.startsWith('engineering.')){
+    const m=await import('./engineering-delivery.js');
+    if(id==='engineering.workspace.create')return m.createEngineeringWorkspace(input);
+    if(id==='engineering.workspace.run')return m.runEngineeringWorkspace(input?.workspace??input,input?.workspace?input.options??{}:{});
+    const {files,manifest,report,zipSHA256,bytes}=await m.createEngineeringDelivery(input?.workspace??input,input?.workspace?input.options??{}:{});
+    return {files,manifest,summary:report.summary,zipSHA256,zipByteLength:bytes.length};
+  }
   if(id==='photo.stair.create')return createPhotoStairProject();
   if(id==='photo.stair.validate')return normalizePhotoStairProject(input?.project??input);
   if(id==='photo.stair.mesh')return buildPhotoStairModel(input?.project??input);

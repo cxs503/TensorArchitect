@@ -1,10 +1,22 @@
-# TensorArchitect 0.16.0
+# TensorArchitect 0.17.0
 
 **供 agent 发现、复用、组合和扩展工具，并沉淀可验证成果的 Tensor 工具平台。** Agent 从目标检索已有能力，遇到缺口时开发参数化模块，经隔离执行与独立检查后保存模块、版本及适用范围；新输入复用已有能力并重新检查实际成果。当前通路面向建筑、景观与空间场景，任务入口位于 `agent.html`，既有建筑布局、BIM、案例和专业计算保留为专项工具。平台同时提供机器可读的工具目录、CLI/API、场景查看以及同源 JSON/SVG/OBJ/Blender 脚本交付。协议、复用边界和可复现示例见 [Agent 工具平台](docs/AGENT_TOOL_PLATFORM.md)。
 
 [![Verify TensorArchitect](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml/badge.svg)](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml)
 
 源码与开发入口：[cxs503/TensorArchitect](https://github.com/cxs503/TensorArchitect)。Cloudflare 主入口：[项目接收与深化](https://tensorarchitect.cxs503.workers.dev/project-intake.html) · [草图深化与出图](https://tensorarchitect.cxs503.workers.dev/construction.html) · [BIM 工作台](https://tensorarchitect.cxs503.workers.dev/bim.html)。当前 Cloudflare 入口沿用公开访客会话，各访客的云端数据隔离；本机工作档案保存在浏览器。既有 [Sites 工作台](https://tensorarchitect.chuxuesen.chatgpt.site/)继续保留，需具有访问权限的 ChatGPT 账号。实际线上版本以页面和 `build-info.json` 为准；发布与真实模型执行证据单独记录，不由源码版本推断。
+
+## 0.17：三维结构、分时能碳与全专业交付工作区
+
+新增 `engineering.html`，从明确的模型和计算输入运行工程任务，并导出可重算的输入、计算书、分专业毫米 DXF/SVG、IFC、覆盖清单及逐文件 SHA-256。工作台从空白开始，提供显式合成算例、JSON 导入编辑、本机保存恢复、版本失效与整包下载；未曾计算的设计内容保持待完成。
+
+- **真实三维结构静力计算**：六自由度空间杆系、节点/均布/自重载荷、显式工况组合、位移/反力/截面力、平衡及能量检查、可打印计算书。新增与刚度法独立的静力平衡及虚功积分测试，覆盖异质空间折线杆、扭矩与支座沉降。板壳、抗震、配筋和基础仍待专项实现。
+- **分时用能与运营碳**：明确冷热需求、设备性能、辅助电负荷、时段与排放因子，逐时段核算购电/购热及光伏自用、外送和限发；同等服务边界才计算改善率。局部时间输入不会变成全年节能结论。
+- **模型与结果关联**：旧模型指纹在恢复时保留，模型或输入变化会撤销旧结果；未知对象、错误单位、缺少计算或不完整年度数据不能通过数值比较。独立算例不计为实际楼栋专业完成。
+- **全专业交付范围**：总图、建筑、结构、暖通、给排水、消防、强电、弱电、精装修和节能低碳共 33 个成果族分别记录。专业参考图使用实际对象与跨层相交，不将综合平面换标签复制为各专业成果。新增九个可复用 Agent 工具和受控 CLI 导出器。
+- **CAD 接收可靠性**：扫描嵌套块中存活实体的数值属性，发现非有限 `ATTRIB` / `ATTDEF`、不可用包围盒或回读差异时拒绝发布，原图保持不变。
+
+使用、真实实现范围、验证方法及后续工程验收见 [工程计算与交付](docs/ENGINEERING_DELIVERY.md)。网页源码已提供；线上版本仍以实际部署及 `build-info.json` 为准。完整全专业施工图、地域规范校核和专业签审尚未完成。
 
 ## 0.16：可调尺寸、可重复出图的建筑施工图初稿
 

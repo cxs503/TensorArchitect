@@ -4,7 +4,7 @@
 
 本模块接收建筑师已经确定的方案与委托，建立可保存、可恢复、可复核来源的项目资料包。它实现资料清单、设计条件、任务书要求、规范适用性登记、假设和决策、已建项目对标、依赖计划与复核记录。**登记了文件不表示解析了模型；制定了施工图任务不表示已经完成专业设计。**
 
-当前计划覆盖总图、建筑、结构、暖通空调、给排水、消防、电气、智能化弱电、工程造价及 CAD 交付 10 个专业，提供 36 项工程条件和 38 个有依赖关系的任务。`engineeringApproved`、`regulatoryComplianceChecked`、`readyForConstruction` 在分析和计划结果中始终为 `false`。
+当前计划覆盖总图、建筑、结构、暖通空调、给排水、消防、电气、智能化弱电、精装修、节能与低碳、工程造价及 CAD 交付 12 个计划域，提供 41 项工程条件和 42 个有依赖关系的任务。实际三维结构、分时能源及阶段文件导出见[工程计算与交付](ENGINEERING_DELIVERY.md)。`engineeringApproved`、`regulatoryComplianceChecked`、`readyForConstruction` 在分析和计划结果中始终为 `false`。
 
 ## 接入已有模型和任务书
 

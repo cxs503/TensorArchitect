@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#143f36">
+  <meta name="description" content="为当前建筑方案组织真实工程计算、核对专业覆盖，并导出与输入版本对应的阶段成果。">
+  <title>工程计算与交付 · TensorArchitect</title>
+  <link rel="stylesheet" href="./engineering.css">
+</head>
+<body data-engineering-workspace>
+  <a class="skip-link" href="#engineering-main">跳到工程工作台</a>
+  <header class="platform-header">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">TA</span><span><strong>TensorArchitect</strong><small>工程计算与交付</small></span></a>
+    <nav class="platform-nav" aria-label="平台导航"><a href="./">任务与成果</a><a href="./construction.html">草图出图</a><a href="./bim.html">BIM 工作台</a><a href="./engineering.html" aria-current="page">工程计算</a></nav>
+    <span class="workbench-link">输入、计算与成果保持同一版本</span>
+  </header>
+  <main id="engineering-main" class="construction-main engineering-main">
+    <header class="construction-heading">
+      <div><p class="eyebrow">ENGINEERING · CALCULATE · COORDINATE</p><h1>让计算成为设计依据。</h1><p>关联项目，填写计算参数，逐项查看结果与专业缺项。每次修改输入后重新计算，再导出对应成果。</p></div>
+      <div class="heading-actions"><button id="engineering-save" class="button secondary" type="button">保存本机工作</button><button id="engineering-restore" class="button secondary" type="button">恢复本机工作</button></div>
+    </header>
+    <div id="engineering-error" class="error-banner" role="alert" hidden></div>
+    <div id="engineering-notice" class="notice-banner" role="status" hidden></div>
+    <div id="engineering-synthetic" class="engineering-warning" role="status" hidden><strong>当前为合成验证算例。</strong> 参数用于验证计算与交付流程，与用户实际楼栋无关。计算通过不能代表实际项目合规。</div>
+    <div class="work-summary" aria-label="当前工程状态">
+      <div><span>当前项目</span><strong id="engineering-project-summary">尚未关联模型</strong></div>
+      <div><span>设计依据</span><strong id="engineering-basis-summary">待确认</strong></div>
+      <div><span>计算输入</span><strong id="engineering-input-summary">尚无计算任务</strong></div>
+      <div><span>成果状态</span><strong id="engineering-delivery-summary">尚未计算</strong></div>
+    </div>
+
+    <div class="engineering-work-layout">
+      <aside class="engineering-input-column">
+        <section class="paper-panel">
+          <div class="panel-heading"><div><h2>载入项目与工作</h2><p>选择工程工作区、建筑项目或资料档案 JSON。</p></div></div>
+          <label class="upload-zone" for="engineering-file"><span class="upload-symbol" aria-hidden="true">＋</span><strong>选择已有设计文件</strong><span>JSON · 文件在当前浏览器中处理</span><input id="engineering-file" type="file" accept=".json,application/json"></label>
+          <p id="engineering-model-details" class="field-help engineering-gap">当前没有关联建筑模型。可先明确计算输入；独立计算会如实标记为未关联楼栋。</p>
+          <p id="engineering-dossier-details" class="field-help">尚未载入资料档案。</p>
+          <div class="action-row"><button id="engineering-new" class="button secondary" type="button">开始空白工作</button><button id="engineering-rebind" class="button secondary" type="button" disabled>改用当前模型版本</button></div>
+          <p class="field-help engineering-gap">载入另一建筑项目会清空旧计算任务。载入资料档案保留当前模型并清空计算任务。工作区文件保留原有版本关联，变化会在计算中列出。</p>
+          <details class="engineering-example"><summary>查看平台合成验证算例</summary><p>显式载入一组独立计算输入，验证计算结果、专业缺项及成果导出；不会把这些参数填入你的楼栋。</p><button id="engineering-example-load" class="button secondary" type="button">载入合成验证算例包</button></details>
+        </section>
+
+        <section class="paper-panel">
+          <h2>设计依据与范围</h2>
+          <label class="field"><span>依据状态</span><select id="engineering-basis-status"><option value="provisional">暂定，待核对</option><option value="confirmed">已有明确确认记录</option></select></label>
+          <label class="field"><span>来源及有效版本</span><textarea id="engineering-basis-source" rows="3" maxlength="4000" placeholder="填写方案、任务书或设计条件的来源与版本"></textarea></label>
+          <label class="field"><span>确认记录人</span><input id="engineering-confirmed-by" maxlength="200" placeholder="依据尚未确认时留空"></label>
+          <p class="field-help">这里记录设计输入的确认情况，不代替工程校审或签署。</p>
+          <fieldset class="engineering-disciplines"><legend>本次专业范围</legend><div id="engineering-discipline-inputs"></div></fieldset>
+        </section>
+      </aside>
+
+      <div class="engineering-results-column">
+        <section class="paper-panel">
+          <div class="panel-heading"><div><h2>计算任务</h2><p>每项计算保存自己的参数和对象关联。实际参数未齐时，保留缺项。</p></div><button id="engineering-run" class="button primary" type="button">运行计算与覆盖检查</button></div>
+          <div id="engineering-jobs-preview" class="engineering-job-outline"><p class="muted">尚无计算任务。载入已有工程工作区，或在下方高级编辑区填写参数。</p></div>
+          <details class="engineering-json-editor" open><summary>高级编辑：计算任务 JSON</summary><p class="field-help">编辑 jobs 数组：每项包含 id、toolId、input、objectIds 和 spaceIds。各工具参数以具体计算接口为准，不自动补猜工程数值。</p><label class="field"><span class="sr-only">计算任务 JSON</span><textarea id="engineering-jobs-json" class="engineering-code" rows="12" spellcheck="false" aria-describedby="engineering-edit-state">[]</textarea></label></details>
+          <details class="engineering-json-editor"><summary>高级编辑：数值检查 JSON</summary><p class="field-help">保留明确的数值阈值、单位和来源；未知要求可留空，不能通过空检查宣称合规。</p><label class="field"><span class="sr-only">数值检查 JSON</span><textarea id="engineering-checks-json" class="engineering-code" rows="6" spellcheck="false">[]</textarea></label></details>
+          <p id="engineering-edit-state" class="field-help engineering-edit-state" role="status">输入就绪；尚未计算。</p>
+        </section>
+
+        <section class="paper-panel" aria-labelledby="engineering-results-heading">
+          <div class="panel-heading"><div><h2 id="engineering-results-heading">计算结果</h2><p id="engineering-results-description">运行后展示当前输入对应的数值结果、失败原因及模型关联。</p></div></div>
+          <div id="engineering-metrics" class="engineering-metrics"></div>
+          <div id="engineering-results" class="engineering-job-results"><p class="muted">没有当前计算结果。</p></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="paper-panel spaced-panel" aria-labelledby="engineering-coverage-heading">
+      <div class="panel-heading"><div><h2 id="engineering-coverage-heading">专业成果覆盖</h2><p>分别列出已有对象、可生成成果与待补内容。单项完成不表示全套施工图已经完成。</p></div></div>
+      <div id="engineering-coverage" class="engineering-coverage-grid"><p class="muted">运行覆盖检查后展示本次范围。</p></div>
+    </section>
+    <section class="paper-panel spaced-panel" aria-labelledby="engineering-issues-heading">
+      <div class="panel-heading"><div><h2 id="engineering-issues-heading">需要处理的事项</h2><p>参数、计算、专业交付和校审状态分别记录。</p></div></div>
+      <div id="engineering-issues"><p class="muted">尚未运行检查。</p></div>
+    </section>
+    <section class="engineering-delivery paper-panel spaced-panel">
+      <div><h2>导出本次阶段成果</h2><p id="engineering-package-note">导出包记录实际计算结果、当前支持的图纸与模型，以及专业缺项。当前版本不签发完整施工合规结论。</p></div>
+      <div class="delivery-actions"><button id="engineering-download-workspace" class="button secondary" type="button">下载工作区 JSON</button><button id="engineering-print" class="button secondary" type="button" disabled>打印报告 / 保存 PDF</button><button id="engineering-export" class="button primary" type="button" disabled>导出阶段成果 ZIP</button></div>
+      <div id="engineering-files" class="engineering-file-list"></div>
+    </section>
+    <details id="engineering-report-panel" class="paper-panel spaced-panel" hidden><summary>查看本次报告</summary><iframe id="engineering-report" title="当前输入对应的工程计算报告" sandbox="allow-same-origin allow-modals"></iframe></details>
+  </main>
+  <footer class="platform-footer"><a href="./">TensorArchitect</a><span id="engineering-save-status" role="status">工作保存在当前浏览器；请下载工作区文件保留副本。</span><div><a href="./construction.html">草图出图</a><a href="./bim.html">BIM 深化</a></div></footer>
+  <noscript><p class="noscript-note">请启用 JavaScript 以编辑参数、运行工程计算和导出成果。</p></noscript>
+  <script type="module" src="./engineering-ui.js"></script>
+</body>
+</html>

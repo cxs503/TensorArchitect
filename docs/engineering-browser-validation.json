@@ -1,0 +1,210 @@
+{
+  "scope": "Real local Chromium and current engineering core; explicit synthetic BIM/structure/energy example; no actual-project conclusions",
+  "startedAt": "2026-12-08T09:18:01.206Z",
+  "checks": [
+    {
+      "name": "Blank start has no example request or old export status",
+      "status": "passed"
+    },
+    {
+      "name": "Explicit sample button loads three independent inputs and visibly identifies synthetic data",
+      "status": "passed"
+    },
+    {
+      "name": "Actual frame3d and both energy tasks calculate; four synthetic checks and ten discipline coverage cards render",
+      "status": "passed"
+    },
+    {
+      "name": "Completed calculations remain separate from 33 unfinished deliverable families",
+      "status": "passed"
+    },
+    {
+      "name": "Browser exports actual CAD/BIM/three-calculation-book package",
+      "status": "passed",
+      "fileCount": 72,
+      "zipBytes": 14186455,
+      "sha256": "cfad226a4603485841cd4dc02526d9b291541f757a95008d933e167cf6fd9681"
+    },
+    {
+      "name": "Editing sample basis immediately revokes prior ZIP and report",
+      "status": "passed"
+    },
+    {
+      "name": "390px mobile layout remains within viewport",
+      "status": "passed",
+      "scrollWidth": 390,
+      "viewportWidth": 390
+    },
+    {
+      "name": "No page exceptions or network inference requests",
+      "status": "passed"
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "url": "/engineering.html"
+    },
+    {
+      "method": "GET",
+      "url": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "url": "/engineering-ui.js"
+    },
+    {
+      "method": "GET",
+      "url": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "url": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "url": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "url": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "url": "/examples/engineering-workspace.json"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-frame3d.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/operational-energy.js"
+    }
+  ],
+  "sourceHashes": {
+    "dist/engineering.html": "b89097d850d6fcd8fa086a70034115efe7b642b5ea3746561051422543781694",
+    "dist/engineering-ui.js": "44abdc827aba3009da4faf202b33475869112868925f678e28dab278bb03958c",
+    "dist/engineering.css": "583d1cc4e6500699260e3bf86f76dc0c7ce3db96eff7c1ff6b834dd17a2a4307",
+    "dist/core/engineering-delivery.js": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b",
+    "dist/examples/engineering-workspace.json": "e3c7b264795a1577b7c3afe38c2a7eb484a3a84f6f1acec3aaf9b85e99d643dd"
+  },
+  "sourceHashScope": "Only the five paths listed in sourceHashes are attested. This is a declared runtime-file subset, not all imported dependencies, the reproduction script, or the complete release.",
+  "browser": "158.0.8127.0",
+  "delivery": {
+    "fileCount": 72,
+    "zipBytes": 14186455,
+    "sha256": "cfad226a4603485841cd4dc02526d9b291541f757a95008d933e167cf6fd9681"
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-08T09:18:06.156Z"
+}

@@ -1,0 +1,62 @@
+{
+  "format": "tensorarchitect-operational-energy",
+  "schemaVersion": 1,
+  "id": "synthetic-district-heat",
+  "name": "合成购热输送效率手算（非项目预测）",
+  "basis": {
+    "source": "独立手算用的合成三小时时序；功率、COP及碳因子均为测试输入，不是规范推荐值或真实项目数据",
+    "date": "2026-12-08"
+  },
+  "boundary": {
+    "floorAreaM2": 100,
+    "areaSource": "合成面积100平方米",
+    "weatherKey": "synthetic-common-weather",
+    "weatherSource": "合成测试标识，不含已验证气象文件",
+    "useProfileKey": "synthetic-common-use",
+    "useProfileSource": "两种方案完全相同的合成使用时段与辅助电需求",
+    "thermalServiceKey": "synthetic-common-service",
+    "thermalServiceSource": "固定服务边界：前1小时供暖8kW、后2小时供冷12kW；不计算动态建筑负荷"
+  },
+  "period": {
+    "start": "2026-01-01T00:00:00+08:00",
+    "end": "2026-01-01T01:00:00+08:00"
+  },
+  "systems": {
+    "heating": {
+      "carrier": "district-heat",
+      "source": "合成购热边界至房间收到热量的效率0.8"
+    },
+    "cooling": {
+      "carrier": "electricity",
+      "source": "明示供冷COP，不含辅助电需求"
+    },
+    "photovoltaic": {
+      "maximumExportKW": 1,
+      "source": "合成交流侧可用光伏曲线，自用优先，最多外送1kW，剩余弃用"
+    }
+  },
+  "steps": [
+    {
+      "id": "hour-1",
+      "start": "2026-01-01T00:00:00+08:00",
+      "end": "2026-01-01T01:00:00+08:00",
+      "source": "合成均值功率，独立于冷热机的其他电负荷合计1.5kW",
+      "heatingDemandKW": 12,
+      "coolingDemandKW": 0,
+      "heatingPerformanceRatio": 0.8,
+      "coolingPerformanceRatio": 3,
+      "performanceSource": "明示购热输送与换热综合效率0.8，供冷COP3但本时段无冷负荷",
+      "electricLoadsKW": {
+        "fans": 0.2,
+        "pumps": 0.1,
+        "lighting": 0.5,
+        "equipment": 0.4,
+        "other": 0.3
+      },
+      "pvGenerationKW": 0,
+      "gridCarbonKgCO2ePerKWh": 0.5,
+      "districtHeatCarbonKgCO2ePerKWh": 0.2,
+      "carbonFactorSource": "合成电/热因子0.5/0.2；购热因子在本电供热工况未使用，保留同一情景边界"
+    }
+  ]
+}

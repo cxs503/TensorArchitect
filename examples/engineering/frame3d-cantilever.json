@@ -1,0 +1,24 @@
+{
+  "format": "tensorarchitect-frame3d",
+  "schemaVersion": 1,
+  "id": "synthetic-frame3d-cantilever",
+  "name": "三维悬臂独立解析验证算例（合成输入）",
+  "units": {"length": "m", "force": "N", "stress": "Pa", "mass": "kg", "rotation": "rad"},
+  "basis": {"source": "合成解析基准；不是实际工程输入或规范组合。E=200 GPa、G=80 GPa、L=4 m。"},
+  "nodes": [
+    {"id": "A", "position": [0, 0, 0], "restraints": [true, true, true, true, true, true]},
+    {"id": "B", "position": [4, 0, 0], "restraints": [false, false, false, false, false, false]}
+  ],
+  "materials": [{"id": "MAT", "E": 200000000000, "G": 80000000000, "density": 7850, "source": "合成线弹性材料参数；未按工程材料牌号选取。"}],
+  "sections": [{"id": "SEC", "A": 0.02, "Iy": 0.00002, "Iz": 0.00005, "J": 0.00001, "source": "独立指定主轴截面特性，仅供解析核对；未用于实际构件选型。"}],
+  "members": [{"id": "M1", "from": "A", "to": "B", "materialId": "MAT", "sectionId": "SEC", "localY": [0, 1, 0], "objectId": "SYNTHETIC-BEAM-1"}],
+  "loadCases": [
+    {"id": "P", "name": "三向端力与端矩", "source": "合成验算载荷；六个分量显式给出。", "nodalLoads": [{"nodeId": "B", "forces": [1000, -2000, 3000], "moments": [400, 500, -600]}], "memberLoads": []},
+    {"id": "G", "name": "显式自重", "source": "density × A × 显式重力加速度；无其他构造恒载。", "nodalLoads": [], "memberLoads": [], "gravity": {"acceleration": [0, 0, -9.81], "source": "本合成验算取 g=9.81 m/s²；方向为全局 -Z。"}}
+  ],
+  "combinations": [
+    {"id": "C1", "name": "显式系数测试组合", "source": "仅为线性组合数值测试，1.2/1.5不是本程序确定的规范系数。", "limitState": "other", "factors": [{"caseId": "G", "factor": 1.2}, {"caseId": "P", "factor": 1.5}]},
+    {"id": "C2", "name": "反向端载组合", "source": "仅为负系数和控制组合包络验证。", "limitState": "other", "factors": [{"caseId": "G", "factor": 1}, {"caseId": "P", "factor": -1}]}
+  ],
+  "assumptions": ["理想刚接悬臂，根部六自由度固定。", "小变形线弹性；不含剪切变形、二阶效应、屈服或材料规范验算。"]
+}

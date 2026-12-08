@@ -1,0 +1,171 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import {createBimDemoProject,listBimObjects} from '../dist/core/bim-model.js';
+import {buildingProjectKey} from '../dist/core/building-project.js';
+import {createBimDrawingView} from '../dist/core/bim-drawings.js';
+import {executeAgentTool,getAgentTool} from '../dist/core/agent-tool-catalog.js';
+import {ENGINEERING_DISCIPLINES,createEngineeringWorkspace,normalizeEngineeringWorkspace,runEngineeringWorkspace,createEngineeringDelivery,createEngineeringDisciplineDrawings} from '../dist/core/engineering-delivery.js';
+
+const time={createdAt:'2026-12-08T08:00:00.000Z'};
+const fixture=name=>JSON.parse(fs.readFileSync(new URL('../examples/engineering/'+name+'.json',import.meta.url),'utf8'));
+const frame=()=>{const m=fixture('frame3d-cantilever');for(const member of m.members)delete member.objectId;return m;};
+const job=(id,toolId,input,extra={})=>({id,toolId,input,objectIds:[],spaceIds:[],...extra});
+const check=(id,jobId,discipline,resultPath,unit,limit=1,extra={})=>({id,title:'合成测试限值 '+id,jobId,discipline,resultPath,operator:'lte',limit,unit,standard:{code:'SYNTHETIC-TEST',edition:'1',clause:'fixture-only',source:'仅验证软件数值比较；不是建筑规范条文。'},...extra});
+const sha=value=>createHash('sha256').update(value).digest('hex');
+const examples=()=>[
+  job('frame','structure.frame3d.combinations',frame()),
+  job('energy','energy.operational.calculate',fixture('energy-design')),
+  job('compare','energy.operational.compare',{baseline:fixture('energy-baseline'),design:fixture('energy-design')}),
+];
+const workspace=(project=null)=>{const w=createEngineeringWorkspace({project});w.design.jobs=examples();return w;};
+
+test('empty workspace reports all required scope missing and never approves an empty model',async()=>{
+  const w=createEngineeringWorkspace(),r=await runEngineeringWorkspace(w,time);
+  assert.equal(r.summary.jobCount,0);assert.equal(r.coverage.length,10);
+  assert.equal(r.binding,'independent');assert.ok(r.coverage.every(d=>d.status==='missing'));
+  assert.ok(r.coverage.flatMap(d=>d.deliverables).every(d=>d.status==='missing'));
+  assert.equal(r.engineeringApproved,false);assert.equal(r.regulatoryComplianceChecked,false);assert.equal(r.summary.readyForConstruction,false);
+  assert.ok(ENGINEERING_DISCIPLINES.some(d=>d.id==='interiors'));assert.ok(ENGINEERING_DISCIPLINES.some(d=>d.id==='plumbing'));
+});
+
+test('one workspace executes real 3D combinations and equal-service energy comparisons without claiming project coverage',async()=>{
+  const w=workspace(createBimDemoProject()),before=structuredClone(w),r=await runEngineeringWorkspace(w,time);
+  assert.deepEqual(w,before);assert.equal(r.summary.calculatedCount,3);
+  assert.ok(r.jobs.every(j=>j.association.status==='independent'));
+  assert.ok(r.coverage.every(d=>d.linkedJobIds.length===0));
+  assert.equal(r.jobs[0].result.loadCases.length,2);assert.equal(r.jobs[0].result.combinations.length,2);
+  assert.ok(Math.abs(r.jobs[0].result.combinations[0].nodes[1].displacement[2]-.007714368)<1e-14);
+  assert.equal(r.jobs[1].result.results.totals.gridImportKWh,3.5);
+  assert.equal(r.jobs[2].result.metrics.operationalKgCO2e.design,1.75);
+  assert.equal(r.jobs[1].result.results.eui.annualKWhM2,null);
+  assert.equal(r.summary.readyForConstruction,false);
+});
+
+test('model mutation preserves old binding and blocks old tasks and checks rather than silently rebinding',async()=>{
+  const w=workspace(createBimDemoProject()),old=w.design.projectKey;
+  w.design.numericChecks=[check('deflection','frame','structure',['loadCases','0','maxNodalDisplacement'],'m')];
+  w.project.revision++;
+  assert.equal(normalizeEngineeringWorkspace(w).design.projectKey,old);
+  assert.notEqual(buildingProjectKey(w.project),old);
+  const r=await runEngineeringWorkspace(w,time);assert.equal(r.binding,'stale');
+  assert.equal(r.summary.staleCount,3);assert.ok(r.jobs.every(j=>j.result===null));assert.equal(r.checks[0].status,'blocked');
+  w.design.projectKey=null;assert.equal((await runEngineeringWorkspace(w,time)).binding,'unbound');
+});
+
+test('changed loads change the input digest and numerical response',async()=>{
+  const w=workspace(),a=await runEngineeringWorkspace(w,time);
+  w.design.jobs[0].input.loadCases.find(c=>c.id==='P').nodalLoads[0].forces[2]*=2;
+  const b=await runEngineeringWorkspace(w,time);
+  assert.notEqual(a.workspaceSHA256,b.workspaceSHA256);assert.notEqual(a.jobs[0].inputSHA256,b.jobs[0].inputSHA256);
+  assert.notEqual(a.jobs[0].result.loadCases[0].nodes[1].displacement[2],b.jobs[0].result.loadCases[0].nodes[1].displacement[2]);
+});
+
+test('real result paths have exact declared units; wrong units, disciplines, fake paths and annualization cannot pass',async()=>{
+  const w=workspace();w.design.numericChecks=[
+    check('u','frame','structure',['combinations','0','maxNodalDisplacement'],'m'),
+    check('residual','frame','structure',['loadCases','0','residuals','relativeForce'],'1',1e-8),
+    check('carbon','energy','energy',['results','totals','operationalKgCO2e'],'kgCO2e',2),
+    check('demand','compare','energy',['metrics','electricDemandKWh','reductionFraction'],'1',.3),
+    check('over','energy','energy',['results','totals','gridImportKWh'],'kWh',3),
+    check('units','frame','structure',['combinations','0','maxNodalDisplacement'],'mm'),
+    check('wrong-profession','frame','hvac',['combinations','0','maxNodalDisplacement'],'m'),
+    check('echo','frame','structure',['input','nodes','0','position','0'],'m'),
+    check('annual','energy','energy',['results','eui','annualKWhM2'],'kWh/(m²·a)'),
+  ];
+  const r=await runEngineeringWorkspace(w,time);
+  assert.deepEqual(r.checks.map(c=>c.status),['pass','pass','pass','pass','fail','blocked','blocked','blocked','blocked']);
+  assert.ok(r.checks.every(c=>c.standardApplicabilityVerified===false&&c.regulatoryComplianceChecked===false));
+  assert.equal(r.summary.readyForConstruction,false);
+});
+
+test('bad jobs fail individually and never erase valid calculation results',async()=>{
+  const w=workspace();w.design.jobs[0].input.nodes[0].restraints=[false,false,false,false,false,false];
+  const r=await runEngineeringWorkspace(w,time);assert.equal(r.jobs[0].status,'failed');assert.equal(r.jobs[0].result,null);
+  assert.equal(r.summary.calculatedCount,2);assert.equal(r.summary.failedCount,1);
+  const packet=await createEngineeringDelivery(w,time);
+  assert.ok(!packet.files.some(f=>f.name==='calculations/frame/calculation-book.html'));
+  assert.ok(packet.files.some(f=>f.name==='calculations/energy/calculation-book.html'));
+});
+
+test('missing IDs, non-space references and unlisted member mapping are rejected without model-equivalence claims',async()=>{
+  const p=createBimDemoProject(),w=createEngineeringWorkspace({project:p}),beam=listBimObjects(p).find(o=>o.category==='beam');
+  const raw=frame();raw.members[0].objectId=beam.id;
+  w.design.jobs=[job('missing','energy.operational.calculate',fixture('energy-design'),{objectIds:['missing']}),job('not-space','energy.operational.calculate',fixture('energy-design'),{spaceIds:[beam.id]}),job('unlisted','structure.frame3d.combinations',raw),job('listed','structure.frame3d.combinations',raw,{objectIds:[beam.id]})];
+  const r=await runEngineeringWorkspace(w,time);assert.deepEqual(r.jobs.map(j=>j.status),['failed','failed','failed','calculated']);
+  assert.equal(r.jobs[3].association.geometryEquivalenceVerified,false);
+  const coverage=r.coverage.find(d=>d.id==='structure');assert.deepEqual(coverage.linkedJobIds,['listed']);
+  assert.equal(coverage.deliverables.find(d=>d.id==='structure-static').status,'partial');
+  assert.equal(coverage.deliverables.find(d=>d.id==='structure-members').status,'missing');
+});
+
+test('schema rejects injected approval, unsafe paths, accessors, sparse arrays and non-finite numbers',()=>{
+  const base=workspace();
+  for(const mutate of [w=>w.readyForConstruction=true,w=>w.design.jobs[0].status='calculated',w=>w.design.jobs[0].input.nodes[0].position[0]=Infinity,w=>{delete w.design.jobs[0].input.nodes[0].position[1];},w=>Object.defineProperty(w.design,'extra',{enumerable:true,get(){throw new Error('must not invoke');}})]){
+    const w=structuredClone(base);mutate(w);assert.throws(()=>normalizeEngineeringWorkspace(w));
+  }
+  base.design.numericChecks=[check('unsafe','frame','structure',['constructor','x'],'m')];assert.throws(()=>normalizeEngineeringWorkspace(base),/路径/);
+});
+
+test('discipline projections retain risers on upper floors and exclude other professional geometry',()=>{
+  const p=createBimDemoProject(),all=listBimObjects(p),riser=all.find(o=>o.name==='给水立管'),out=createEngineeringDisciplineDrawings(p,['plumbing']);
+  assert.ok(riser);assert.equal(out.diagnostics.length,0);
+  const upper=out.sheets.find(s=>s.levelId===p.levels[1].id);assert.ok(upper.objectIds.includes(riser.id));
+  const allowed=new Set(all.filter(o=>o.discipline==='plumbing').map(o=>o.id));
+  for(const s of out.sheets)assert.ok(s.objectIds.every(id=>allowed.has(id)));
+  assert.match(out.files.find(f=>f.name===upper.dxf).content,new RegExp('objectId='+riser.id));
+  assert.ok(!out.files.some(f=>f.name.endsWith('.svg')&&f.content.includes('data-layer="TA_DUCT"')));
+  assert.throws(()=>createEngineeringDisciplineDrawings(p,['not-a-discipline']));
+});
+
+test('explicit weak-current classification does not also export the same object as strong-current geometry',()=>{
+  const p=createBimDemoProject(),tray=p.bim.elements.find(o=>o.category==='cabletray');
+  tray.properties.push({set:'TA_Engineering',name:'Discipline',type:'text',value:'intelligent',unit:''});
+  const out=createEngineeringDisciplineDrawings(p,['intelligent','electrical']);
+  assert.ok(out.sheets.some(s=>s.discipline==='intelligent'&&s.objectIds.includes(tray.id)));
+  assert.ok(out.sheets.filter(s=>s.discipline==='electrical').every(s=>!s.objectIds.includes(tray.id)));
+});
+
+test('object selection is validated and only selected object labels and geometry are drawn',()=>{
+  const p=createBimDemoProject(),one=listBimObjects(p).find(o=>o.category==='beam');
+  const view=createBimDrawingView(p,{objectIds:[one.id],title:'专业 <script> 示例'});
+  assert.deepEqual(view.objects,[one.id]);assert.equal(view.title,'专业 <script> 示例');
+  assert.ok(view.primitives.every(e=>e.objectId===one.id||['grid','level'].includes(e.category)));
+  for(const objectIds of [[],[one.id,one.id],['absent']])assert.throws(()=>createBimDrawingView(p,{objectIds}));
+});
+
+test('delivery regenerates all artifacts, records exact content hashes and contains real IFC/DXF and recalculated books',async()=>{
+  const w=workspace(createBimDemoProject()),before=structuredClone(w),packet=await createEngineeringDelivery(w,time);
+  assert.deepEqual(w,before);assert.equal(packet.bytes[0],0x50);assert.equal(packet.bytes[1],0x4b);assert.equal(sha(packet.bytes),packet.zipSHA256);
+  assert.equal(new Set(packet.files.map(f=>f.name)).size,packet.files.length);
+  for(const row of packet.manifest.files){const f=packet.files.find(f=>f.name===row.name);assert.ok(f);assert.equal(Buffer.byteLength(f.content),row.bytes);assert.equal(sha(f.content),row.sha256);}
+  assert.ok(packet.files.some(f=>f.name.endsWith('.ifc')&&f.content.includes('IFCBEAM(')));
+  assert.ok(packet.files.some(f=>f.name.endsWith('.dxf')&&f.content.includes('SECTION')&&f.content.includes('TA_BIM')));
+  assert.equal(packet.files.filter(f=>f.name.endsWith('/calculation-book.html')).length,3);
+  assert.ok(packet.files.some(f=>f.name==='calculations/frame/calculation-book.html'&&f.content.includes('应变能')));
+  assert.equal(packet.manifest.readyForConstruction,false);assert.equal(packet.manifest.engineeringApproved,false);
+  assert.ok(packet.files.every(f=>!f.name.endsWith('.dwg')));
+});
+
+test('special job IDs produce portable collision-free paths, and report text is escaped',async()=>{
+  const w=workspace();w.name='<script>unsafe()</script>';w.design.jobs=[{...w.design.jobs[0],id:'FRAME:A'}];
+  const packet=await createEngineeringDelivery(w,time);
+  assert.ok(packet.files.every(f=>/^[A-Za-z0-9_./-]+$/.test(f.name)&&!f.name.includes('..')));
+  assert.doesNotMatch(packet.report.html,/<script>unsafe/);assert.match(packet.report.html,/&lt;script&gt;/);
+});
+
+test('agent tools dispatch real calculators, workspace execution and delivery without a fake executor',async()=>{
+  const w=workspace();
+  for(const id of ['structure.frame3d.solve','structure.frame3d.combinations','structure.frame3d.report','energy.operational.calculate','energy.operational.compare','energy.operational.report','engineering.workspace.create','engineering.workspace.run','engineering.delivery.prepare'])assert.equal(getAgentTool(id).availability,'builtin');
+  const result=await executeAgentTool('engineering.workspace.run',{workspace:w,options:time});assert.equal(result.summary.calculatedCount,3);
+  const packet=await executeAgentTool('engineering.delivery.prepare',{workspace:w,options:time});assert.ok(packet.zipByteLength>1000);assert.ok(packet.files.some(f=>f.name==='manifest.json'));assert.equal(packet.manifest.engineeringApproved,false);
+});
+
+test('browser ZIP export rejects case collisions and reserved workstation paths before publishing bytes',async()=>{
+  const w=workspace(),input=w.design.jobs[0];
+  w.design.jobs=[{...input,id:'Case'},{...input,id:'case'}];
+  await assert.rejects(createEngineeringDelivery(w,time),/不区分大小写/);
+  w.design.jobs=[{...input,id:'CON'}];
+  await assert.rejects(createEngineeringDelivery(w,time),/安全解压/);
+});
