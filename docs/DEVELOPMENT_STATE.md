@@ -6,9 +6,11 @@ Continue implementation and deployment until the real workflow covers plan/sourc
 
 ## Active work
 
-v0.20.0 is being integrated on `feature/engineering-production-v020`. Do not duplicate an active branch or deploy from a stale checkout. Read the actual branch/PR, exact-head CI, current `build-info.json`, Cloudflare settings and version receipts before resuming. The deployed baseline before this release was v0.19.1, source `f32f436102e7b1f36b9d7018db8441ff152d3077`; do not presume v0.20 is active until the release evidence records it.
+v0.20.0 was merged in PR #35, but its first mission upload was rejected by Cloudflare because a static reinforcement example called a random ID API during module initialization. The frontend was not uploaded, and both active deployments were independently confirmed unchanged. The fix is being completed on `fix/worker-module-initialization-v020`: a deterministic example identity and actual compiled workerd startup gates for both Workers. Do not reuse the rejected deployment package or presume v0.20 is active. Read actual PR/CI and deployment receipts before resuming. The current confirmed deployed baseline remains v0.19.1, source `f32f436102e7b1f36b9d7018db8441ff152d3077`.
 
 Implemented v0.20 scope and limitations are in `RELEASE_0_20_0.md`. Main integrations: 29 tools, 26 actual public synthetic tasks, 103 CAD sheets, physical straight reinforcement with IFC, explicitly verified units, failed-result retention, annual complete data/report handling and bounded CAD batches. Native batch import and exact browser acceptance belong to the same release.
+
+A separate follow-on branch is implementing source-bound generated-model patches, conflict/ownership checks and actual writeback into the coordinated BIM. Coordinate with that active work instead of duplicating it; its implementation and independent IFC review are not yet a deployed feature.
 
 ## Next substantive engineering work
 

@@ -2,7 +2,7 @@
   "format": "tensorarchitect-production-independent-validation",
   "schemaVersion": 1,
   "status": "passed",
-  "checkedAt": "2026-12-08T16:28:24.107103+00:00",
+  "checkedAt": "2026-12-08T17:31:56.360057+00:00",
   "scope": "Exact fixed public 26-tool synthetic workspace; software/files only",
   "runtime": {
     "python": "3.12.16",
@@ -29,7 +29,7 @@
   },
   "zip": {
     "bytes": 20153479,
-    "sha256": "d98aa531e8ab078faf6c29061f6b495360c0dddef7fbd094539fed523a0dd506",
+    "sha256": "a05a1f06d3e0f27a972e13c7cfb8a4d08a99f355c528c0450cdaf43c70f48714",
     "crcAndManifestMatch": true
   },
   "sourceHashes": [
@@ -191,7 +191,7 @@
     },
     {
       "file": "dist/core/reinforcement-design.js",
-      "sha256": "b9f327a04042b26470606e25db30ddf71cfb5b858f391cb63ca72c75e819d90d"
+      "sha256": "b7eb0fc829718080f694ec6a584adb9d2d90af255e7196fe4381bad25d6fd370"
     },
     {
       "file": "dist/core/structural-advanced-tools.js",
@@ -2147,7 +2147,7 @@
   "ifcFiles": [
     {
       "file": "tasks/sample-11/generated-model.ifc",
-      "sha256": "c735b58e4762d5df4a95c285bd3443840bedfb1979075e6df7f61af8b5409683",
+      "sha256": "0e137dc60ba9aa078941b213e9e4b3df0155d03ea837399a6786dd573060c46c",
       "schema": "IFC4",
       "entityClasses": {
         "IfcArbitraryProfileDefWithVoids": 1,
@@ -2262,7 +2262,7 @@
     },
     {
       "file": "bim-and-coordination/model-and-coordination/model.ifc",
-      "sha256": "19b056ba3c29945ef2cc66a383b9571994f32de50a4798085c593279a90869c9",
+      "sha256": "de29b9696ad64a59d86b83ce01b770aad739623f8d77b7b180cea869fada5a0f",
       "schema": "IFC4",
       "entityClasses": {
         "IfcArbitraryProfileDefWithVoids": 1,

@@ -1,7 +1,7 @@
 {
   "format": "tensorarchitect-production-browser-validation",
   "schemaVersion": 1,
-  "startedAt": "2026-12-08T16:42:57.608Z",
+  "startedAt": "2026-12-08T17:27:27.936Z",
   "scope": "Real local Chromium, explicit public synthetic professional examples, actual downloaded ZIP and persistence; no project approval or remote-model inference.",
   "checks": [
     {
@@ -109,7 +109,7 @@
       "calculationBookCount": 26,
       "manifestHashCount": 438,
       "zipBytes": 20153479,
-      "sha256": "1c2cc85712369209fb242fbd81302d10272e56022ba7ac155b5f45536707e2a1",
+      "sha256": "a05a1f06d3e0f27a972e13c7cfb8a4d08a99f355c528c0450cdaf43c70f48714",
       "cadBatches": {
         "sourceDrawingIndexSHA256": "2ac1ae3129602ac208ff2382e02232b988745074c498063962b1a131ed624641",
         "sourceDrawingCount": 103,
@@ -127,8 +127,8 @@
             "dxfBytes": 790606,
             "crcEntryCount": 202,
             "manifestHashCount": 201,
-            "sha256": "74fd1dcb1457ed93d5d537b5b08a6fc18270338ec3eaa69492cfe331b6b38d2b",
-            "manifestSHA256": "b5352c86fb4672cf0cdcd0fb0370256f386afea1c6100c61300d933beff8cc19",
+            "sha256": "f3394cf9d48c89a219876dbb0b1e385f17ac7cac4249f009d04218d992fadddc",
+            "manifestSHA256": "a006cf76b838d1500397e499d770ec2ea3bdf2fdbe6d9e56c4b19e13c65742f9",
             "drawingIndexSHA256": "13c2f898ceff1eb5818b8f5491461e72d045d14a3ebc4446b41dc02f0da1084f"
           },
           {
@@ -138,8 +138,8 @@
             "dxfBytes": 23345,
             "crcEntryCount": 8,
             "manifestHashCount": 7,
-            "sha256": "99986d2a7948efff600f470cafdc392d657842673db128a4864483bf7f27d5d6",
-            "manifestSHA256": "5756faa21c842ddfed015c59f2f869bb3f7a8359506b8df9857dc87c204b91af",
+            "sha256": "c111547021a3b3c39cc7d10629fd57076a0e99a38779709ef5f9bf4a7cc3b5ff",
+            "manifestSHA256": "5b760cef69d1e8c0ac1b1f57f1d3191cca721c35084f3175ce2c020ff198ae50",
             "drawingIndexSHA256": "7f9c0bd36349461229813afac6b67343a830b223961404c41cd956fd203d7e71"
           }
         ]
@@ -364,7 +364,7 @@
           "file": "browser-cad-batch-001.zip",
           "sourceMember": "cad-batches/cad-batch-001.zip",
           "bytes": 2176193,
-          "sha256": "74fd1dcb1457ed93d5d537b5b08a6fc18270338ec3eaa69492cfe331b6b38d2b",
+          "sha256": "f3394cf9d48c89a219876dbb0b1e385f17ac7cac4249f009d04218d992fadddc",
           "drawingCount": 100,
           "byteIdentical": true
         },
@@ -372,7 +372,7 @@
           "file": "browser-cad-batch-002.zip",
           "sourceMember": "cad-batches/cad-batch-002.zip",
           "bytes": 68655,
-          "sha256": "99986d2a7948efff600f470cafdc392d657842673db128a4864483bf7f27d5d6",
+          "sha256": "c111547021a3b3c39cc7d10629fd57076a0e99a38779709ef5f9bf4a7cc3b5ff",
           "drawingCount": 3,
           "byteIdentical": true
         }
@@ -479,11 +479,11 @@
     },
     {
       "method": "GET",
-      "url": "/core/production-cloud.js"
+      "url": "/construction.css"
     },
     {
       "method": "GET",
-      "url": "/construction.css"
+      "url": "/core/production-cloud.js"
     },
     {
       "method": "GET",
@@ -503,11 +503,11 @@
     },
     {
       "method": "GET",
-      "url": "/core/bim-exchange.js"
+      "url": "/core/building-io.js"
     },
     {
       "method": "GET",
-      "url": "/core/building-io.js"
+      "url": "/core/bim-exchange.js"
     },
     {
       "method": "GET",
@@ -531,6 +531,10 @@
     },
     {
       "method": "GET",
+      "url": "/agent.css"
+    },
+    {
+      "method": "GET",
       "url": "/core/building-area-policy.js"
     },
     {
@@ -544,10 +548,6 @@
     {
       "method": "GET",
       "url": "/core/bim-authoring.js"
-    },
-    {
-      "method": "GET",
-      "url": "/agent.css"
     },
     {
       "method": "GET",
@@ -567,15 +567,15 @@
     },
     {
       "method": "GET",
+      "url": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
       "url": "/core/bim-geometry.js"
     },
     {
       "method": "GET",
       "url": "/core/bim-federation-schema.js"
-    },
-    {
-      "method": "GET",
-      "url": "/core/building-types.js"
     },
     {
       "method": "GET",
@@ -603,15 +603,15 @@
     },
     {
       "method": "GET",
-      "url": "/core/building-thermal-tools.js"
-    },
-    {
-      "method": "GET",
       "url": "/core/structural-frame3d.js"
     },
     {
       "method": "GET",
       "url": "/core/operational-energy.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-thermal-tools.js"
     },
     {
       "method": "GET",
@@ -639,11 +639,11 @@
     },
     {
       "method": "GET",
-      "url": "/core/bim-engineering-math.js"
+      "url": "/core/structural-advanced.js"
     },
     {
       "method": "GET",
-      "url": "/core/structural-advanced.js"
+      "url": "/core/bim-engineering-math.js"
     },
     {
       "method": "GET",
@@ -691,6 +691,10 @@
     },
     {
       "method": "GET",
+      "url": "/construction.css"
+    },
+    {
+      "method": "GET",
       "url": "/core/design-production.js"
     },
     {
@@ -711,11 +715,15 @@
     },
     {
       "method": "GET",
-      "url": "/construction.css"
+      "url": "/agent.css"
     },
     {
       "method": "GET",
       "url": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-drawings.js"
     },
     {
       "method": "GET",
@@ -727,7 +735,7 @@
     },
     {
       "method": "GET",
-      "url": "/core/building-drawings.js"
+      "url": "/core/production-unit-conversion.js"
     },
     {
       "method": "GET",
@@ -736,30 +744,6 @@
     {
       "method": "GET",
       "url": "/core/bim-exchange.js"
-    },
-    {
-      "method": "GET",
-      "url": "/core/production-tools.js"
-    },
-    {
-      "method": "GET",
-      "url": "/core/production-unit-conversion.js"
-    },
-    {
-      "method": "GET",
-      "url": "/core/project-dossier.js"
-    },
-    {
-      "method": "GET",
-      "url": "/core/bim-drawings.js"
-    },
-    {
-      "method": "GET",
-      "url": "/core/construction-workflow.js"
-    },
-    {
-      "method": "GET",
-      "url": "/core/design-calculations.js"
     },
     {
       "method": "GET",
@@ -783,11 +767,39 @@
     },
     {
       "method": "GET",
-      "url": "/agent.css"
+      "url": "/core/production-tools.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/project-dossier.js"
     },
     {
       "method": "GET",
       "url": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering-schema.js"
     },
     {
       "method": "GET",
@@ -827,14 +839,6 @@
     },
     {
       "method": "GET",
-      "url": "/core/bim-federation-schema.js"
-    },
-    {
-      "method": "GET",
-      "url": "/core/building-types.js"
-    },
-    {
-      "method": "GET",
       "url": "/core/bim-engineering.js"
     },
     {
@@ -847,19 +851,15 @@
     },
     {
       "method": "GET",
-      "url": "/core/bim-engineering-schema.js"
-    },
-    {
-      "method": "GET",
       "url": "/vendor/earcut.js"
     },
     {
       "method": "GET",
-      "url": "/core/structural-advanced.js"
+      "url": "/core/bim-mep.js"
     },
     {
       "method": "GET",
-      "url": "/core/bim-mep.js"
+      "url": "/core/structural-advanced.js"
     },
     {
       "method": "GET",
@@ -898,48 +898,48 @@
     "dist/engineering.css": "583d1cc4e6500699260e3bf86f76dc0c7ce3db96eff7c1ff6b834dd17a2a4307",
     "dist/core/design-production.js": "55d3eb4d82c5bffdeb3577df8b13f4626352a4ed34654f6d2954b52710dcb8e2",
     "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
-    "dist/core/production-cloud.js": "2bae0302e5ae79dc397a72afcaa86a909dd6ded2bc1a91f8bf42d5256d5d5bb9",
     "dist/construction.css": "bd4b80b6546ed581a390baad2b63694ace92e8566efab4df742f1cd8da30df00",
+    "dist/core/production-cloud.js": "2bae0302e5ae79dc397a72afcaa86a909dd6ded2bc1a91f8bf42d5256d5d5bb9",
     "dist/core/engineering-delivery.js": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b",
     "dist/core/production-data.js": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9",
     "dist/core/bim-model.js": "5241194a48c373f774254394ffd5906eef013e3b803ec0a5ac3b31b3a15b3fe0",
     "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
-    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d",
     "dist/core/building-io.js": "e353bfce13a1fbc9575b3e30f350a9f7d9b0a609595a50d0a683a28396a39085",
+    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d",
     "dist/core/production-tools.js": "d49476411b66c1a3988e4dd988bed5fadcf69b538da34c9d385148499e1b8755",
     "dist/core/production-drawings.js": "6fd2e48beff9a461a4a0c08363b3d39d064f9538163938c3b2b44dcea0509119",
     "dist/core/production-cad-batches.js": "d83085a5d69c61f94c38ecbab726306b26d4f824c92513251812909ba0df3a98",
     "dist/core/production-unit-conversion.js": "d26b3d091211b2b4aadfcdbcfcd73a5a049cca3bc11a8a9fa1b319628319c7c7",
     "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/agent.css": "62d883bc8e2bff8baf78139e556f3265d534775ca8169fc706bb05ff58e4a645",
     "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
     "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
     "dist/core/bim-schema.js": "53c6d1de485643f27c369c24972d93557d9f5e505c014ceb736c0a4d37a2966c",
     "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
-    "dist/agent.css": "62d883bc8e2bff8baf78139e556f3265d534775ca8169fc706bb05ff58e4a645",
     "dist/core/project-dossier.js": "b0f62e963251d3be05a716cfc9f9a976629be5413919dc0c0bbd526435f5a444",
     "dist/core/bim-drawings.js": "ae7425c0e4898f25f33f8a78390f0c5ad8649741fe3a9b6c0f2bc89057b91d2c",
     "dist/core/construction-workflow.js": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93",
     "dist/core/design-calculations.js": "174b9eb1167b2a1954e4c78264824583c6489e116f893e4407f9efc64a94659c",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
     "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
     "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
-    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
     "dist/core/structural-design.js": "4a305de3779e2ebc51239621cdd8cba9e131b9b5757033c70bd2a165757bf835",
     "dist/core/mep-system-design.js": "c5737b8c950c45c3db189443038d535b99daf279689f8ff32023784b4d91ce4f",
     "dist/core/architectural-design.js": "63483a8ff479a533113d5bd680ef0212bb99041deb2ef3636e8b477bd74e92f3",
-    "dist/core/reinforcement-design.js": "b9f327a04042b26470606e25db30ddf71cfb5b858f391cb63ca72c75e819d90d",
+    "dist/core/reinforcement-design.js": "b7eb0fc829718080f694ec6a584adb9d2d90af255e7196fe4381bad25d6fd370",
     "dist/core/structural-advanced-tools.js": "0acecaf1604acead09cf5ab724a2125df3ba04a8f486abde3deda0ee527f054c",
     "dist/core/mep-advanced-tools.js": "107589161d2d3cf8ffcd4883cfef3bb6ba43f687732a7f736eb3c090473d169b",
-    "dist/core/building-thermal-tools.js": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
     "dist/core/structural-frame3d.js": "4c092a495fc7778173666ad1f733cda4a9d86c742543d597f0a27451f7270e76",
     "dist/core/operational-energy.js": "3489308bd8aa7a49aa988fec51d2d581c6d0007428398f80acc557c9e184998a",
+    "dist/core/building-thermal-tools.js": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
     "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
     "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
     "dist/core/bim-measurement.js": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5",
     "dist/core/construction-cost.js": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1",
     "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca",
     "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
-    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
     "dist/core/structural-advanced.js": "5fe314f6d6e7888484741999b885db7eb78cd386075810f8a5de6db17ec818a7",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
     "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
     "dist/core/bim-rules.js": "a1a6bf2f2198db438ed6400bbec63526071c28c4a5f3a59e98e61bc1c984b24d",
     "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
@@ -1028,7 +1028,7 @@
     "calculationBookCount": 26,
     "manifestHashCount": 438,
     "zipBytes": 20153479,
-    "sha256": "1c2cc85712369209fb242fbd81302d10272e56022ba7ac155b5f45536707e2a1",
+    "sha256": "a05a1f06d3e0f27a972e13c7cfb8a4d08a99f355c528c0450cdaf43c70f48714",
     "cadBatches": {
       "sourceDrawingIndexSHA256": "2ac1ae3129602ac208ff2382e02232b988745074c498063962b1a131ed624641",
       "sourceDrawingCount": 103,
@@ -1046,8 +1046,8 @@
           "dxfBytes": 790606,
           "crcEntryCount": 202,
           "manifestHashCount": 201,
-          "sha256": "74fd1dcb1457ed93d5d537b5b08a6fc18270338ec3eaa69492cfe331b6b38d2b",
-          "manifestSHA256": "b5352c86fb4672cf0cdcd0fb0370256f386afea1c6100c61300d933beff8cc19",
+          "sha256": "f3394cf9d48c89a219876dbb0b1e385f17ac7cac4249f009d04218d992fadddc",
+          "manifestSHA256": "a006cf76b838d1500397e499d770ec2ea3bdf2fdbe6d9e56c4b19e13c65742f9",
           "drawingIndexSHA256": "13c2f898ceff1eb5818b8f5491461e72d045d14a3ebc4446b41dc02f0da1084f"
         },
         {
@@ -1057,8 +1057,8 @@
           "dxfBytes": 23345,
           "crcEntryCount": 8,
           "manifestHashCount": 7,
-          "sha256": "99986d2a7948efff600f470cafdc392d657842673db128a4864483bf7f27d5d6",
-          "manifestSHA256": "5756faa21c842ddfed015c59f2f869bb3f7a8359506b8df9857dc87c204b91af",
+          "sha256": "c111547021a3b3c39cc7d10629fd57076a0e99a38779709ef5f9bf4a7cc3b5ff",
+          "manifestSHA256": "5b760cef69d1e8c0ac1b1f57f1d3191cca721c35084f3175ce2c020ff198ae50",
           "drawingIndexSHA256": "7f9c0bd36349461229813afac6b67343a830b223961404c41cd956fd203d7e71"
         }
       ]
@@ -1280,7 +1280,7 @@
       "file": "browser-cad-batch-001.zip",
       "sourceMember": "cad-batches/cad-batch-001.zip",
       "bytes": 2176193,
-      "sha256": "74fd1dcb1457ed93d5d537b5b08a6fc18270338ec3eaa69492cfe331b6b38d2b",
+      "sha256": "f3394cf9d48c89a219876dbb0b1e385f17ac7cac4249f009d04218d992fadddc",
       "drawingCount": 100,
       "byteIdentical": true
     },
@@ -1288,7 +1288,7 @@
       "file": "browser-cad-batch-002.zip",
       "sourceMember": "cad-batches/cad-batch-002.zip",
       "bytes": 68655,
-      "sha256": "99986d2a7948efff600f470cafdc392d657842673db128a4864483bf7f27d5d6",
+      "sha256": "c111547021a3b3c39cc7d10629fd57076a0e99a38779709ef5f9bf4a7cc3b5ff",
       "drawingCount": 3,
       "byteIdentical": true
     }
@@ -1312,5 +1312,5 @@
     "equalsPackagedModel": true
   },
   "status": "passed",
-  "finishedAt": "2026-12-08T16:43:28.198Z"
+  "finishedAt": "2026-12-08T17:27:53.463Z"
 }
