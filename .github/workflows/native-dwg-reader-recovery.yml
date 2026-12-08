@@ -1,0 +1,63 @@
+name: Recover verified native DWG reader
+on:
+  push:
+    branches: [feature/native-dwg-browser-v019]
+    paths: [.github/workflows/native-dwg-reader-recovery.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: native-dwg-reader-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: "contains(github.event.head_commit.message, '[dwg-reader-recovery]')"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: |
+            .native-dwg-build/libredwg-0.15.tar.xz
+            .native-dwg-build/libredwg-0.15
+            .native-dwg-build/wasm
+            .native-dwg-build/native
+          key: native-dwg-0.15-em4.0.20-ubuntu24-v1
+          fail-on-cache-miss: true
+      - name: Verify and package the already validated native reader
+        run: |
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,shutil,subprocess
+          root=pathlib.Path('.native-dwg-build')
+          binary=root/'native/programs/dwg2dxf'
+          source=root/'libredwg-0.15.tar.xz'
+          expected_binary='f31481f1f85707fa2b7aed482019f4b74588fdbc912e3796993ab36cafc25bd7'
+          expected_source='fa24ad4798fcb68ac3432bc6658f037a58d094bde764fa2ca32d86a25266b48d'
+          def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          assert binary.is_file() and not binary.is_symlink(), 'Native reader is absent or not a regular file'
+          assert sha(binary)==expected_binary, 'Native reader does not match the passed independent readback report'
+          assert source.is_file() and sha(source)==expected_source, 'Official source archive hash mismatch'
+          assert binary.read_bytes()[:4]==b'\x7fELF', 'Reader must be a native ELF binary'
+          version=subprocess.run([str(binary),'--version'],check=True,capture_output=True,text=True,timeout=10)
+          assert '0.15' in version.stdout, 'Wrong native LibreDWG version'
+          deps=subprocess.run(['ldd',str(binary)],check=True,capture_output=True,text=True,timeout=10)
+          assert 'not found' not in deps.stdout, 'Unresolved native dependency'
+          target=pathlib.Path('artifacts/native-dwg-reader')
+          target.mkdir(parents=True,exist_ok=True)
+          shutil.copyfile(binary,target/'dwg2dxf')
+          shutil.copyfile(source,target/'libredwg-0.15.tar.xz')
+          shutil.copyfile(root/'libredwg-0.15/COPYING',target/'GPL-3.0.txt')
+          (target/'VERSION.txt').write_text(version.stdout)
+          (target/'DEPENDENCIES.txt').write_text(deps.stdout)
+          manifest={'format':'tensorarchitect-native-dwg-reader-recovery','schemaVersion':1,'recoverySourceCommit':os.environ['GITHUB_SHA'],'recoveryRunId':os.environ['GITHUB_RUN_ID'],'validatedRunId':'48066016244','validatedWasmSourceCommit':'7e8ca3f6ac3eba20d012a291a812ec2bfb353156','nativeReaderSHA256':expected_binary,'originalSourceSHA256':expected_source,'libredwgVersion':'0.15','compiledDuringRecovery':False,'files':[{'name':p.name,'bytes':p.stat().st_size,'sha256':sha(p)} for p in sorted(target.iterdir())]}
+          (target/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+          print(json.dumps({'nativeReaderSHA256':expected_binary,'sourceSHA256':expected_source,'compiledDuringRecovery':False,'fileCount':len(manifest['files'])}))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TensorArchitect-verified-native-dwg-reader
+          path: artifacts/native-dwg-reader/
+          retention-days: 14
