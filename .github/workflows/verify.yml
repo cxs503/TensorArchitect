@@ -275,10 +275,12 @@ jobs:
     needs: [verify]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/cloudflare-publish')
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: write
+      id-token: write
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: TensorArchitect-cloudflare-publish
@@ -306,3 +308,5 @@ jobs:
           The asset ZIP index records compressed byte ranges and independent SHA-256 values so deployment can transfer only explicitly requested, verified files. Publishing this bundle does not itself deploy a Worker or prove engineering approval.
           EOF
           gh release create "$TAG" publish/* --target "$GITHUB_SHA" --prerelease --title "TensorArchitect deployable build $VERSION (${GITHUB_SHA:0:7})" --notes-file /tmp/deployment-release-notes.md
+      - name: Stage verified release for explicit Cloudflare publication
+        run: python scripts/stage-cloudflare-publish.py publish

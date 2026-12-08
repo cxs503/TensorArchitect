@@ -67,6 +67,8 @@ def main():
             header=stream.read(30)
             if header[:4]!=b"PK\x03\x04": raise ValueError("Bad ZIP local header")
             name_len,extra_len=struct.unpack_from("<HH",header,26)
+            payload=z.read(info)
+            if len(payload)!=item["bytes"] or sha(payload)!=item["sha256"]: raise ValueError("ZIP member differs from verified asset")
             index.append({**item,"zipEntry":info.filename,"compression":info.compress_type,
                           "crc32":f"{info.CRC:08x}","dataOffset":info.header_offset+30+name_len+extra_len,
                           "compressedBytes":info.compress_size})
