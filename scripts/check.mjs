@@ -15,7 +15,7 @@ for (const file of runtime) {
     if (!fs.existsSync(target)) throw new Error(`Missing module ${match[1]} in ${file}`);
   }
 }
-for(const entry of ['index.html','project-intake.html','construction.html','engineering.html','photo-reconstruction.html','agent.html','building-mission.html','atlas.html','world.html','building.html','bim.html','facade.html','legacy.html']){
+for(const entry of ['index.html','project-intake.html','construction.html','engineering.html','design-production.html','photo-reconstruction.html','agent.html','building-mission.html','atlas.html','world.html','building.html','bim.html','facade.html','legacy.html']){
   const html = fs.readFileSync(path.join(root,'dist',entry),'utf8');
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   if(new Set(ids).size!==ids.length) throw new Error('Duplicate HTML IDs in '+entry);
@@ -24,7 +24,7 @@ for(const entry of ['index.html','project-intake.html','construction.html','engi
   }
 }
 const tests = fs.readdirSync(path.join(root,'tests')).filter(n=>n.endsWith('.test.mjs')).sort().map(n=>path.join(root,'tests',n));
-const result = spawnSync(process.execPath,['--test','--test-reporter=tap',...tests],{encoding:'utf8'});
+const result = spawnSync(process.execPath,['--test','--test-concurrency=4','--test-reporter=tap',...tests],{encoding:'utf8'});
 fs.writeFileSync(path.join(root,'docs/test-results.tap'),result.stdout + result.stderr);
 if(result.status!==0) { process.stdout.write(result.stdout);process.stderr.write(result.stderr);process.exit(result.status||1); }
 const passed = Number(result.stdout.match(/^# pass (\d+)$/m)?.[1]);

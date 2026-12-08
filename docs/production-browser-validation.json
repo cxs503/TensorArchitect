@@ -1,0 +1,683 @@
+{
+  "format": "tensorarchitect-production-browser-validation",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-08T10:30:47.488Z",
+  "scope": "Real local Chromium, explicit public synthetic professional examples, actual downloaded ZIP and persistence; no project approval or remote-model inference.",
+  "checks": [
+    {
+      "name": "Blank start exposes 21 actual tools and 10 professional filters without loaded sample or prior results",
+      "status": "passed"
+    },
+    {
+      "name": "All ten discipline filters select available tools",
+      "status": "passed"
+    },
+    {
+      "name": "Explicit synthetic button creates 18 configured tasks and visibly marks synthetic input",
+      "status": "passed",
+      "taskCount": 18
+    },
+    {
+      "name": "18 tasks actually execute, 10 coverage cards render and six independent numeric/logical assertions agree",
+      "status": "passed"
+    },
+    {
+      "name": "Every individual task result can be expanded to actual table or result data",
+      "status": "passed"
+    },
+    {
+      "name": "Browser downloads actual CAD/BIM/calculation package with ZIP CRC and every manifest hash independently checked",
+      "status": "passed",
+      "fileCount": 235,
+      "productionDrawingCount": 58,
+      "dxfCount": 74,
+      "svgCount": 74,
+      "ifcCount": 1,
+      "calculationBookCount": 18,
+      "manifestHashCount": 234,
+      "zipBytes": 14209304,
+      "sha256": "71c2744c43cc9bb04b02085d09a382bc99f297cd782bb7ed24c1b699e544d882",
+      "taskStatuses": [
+        {
+          "id": "sample-01",
+          "toolId": "site.grading",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-02",
+          "toolId": "architecture.schedules",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-03",
+          "toolId": "architecture.egress",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-04",
+          "toolId": "interiors.finishes",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-05",
+          "toolId": "structure.rc.rectangular-flexure",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-06",
+          "toolId": "hvac.room-load-series",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-07",
+          "toolId": "electrical.distribution-tree",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-08",
+          "toolId": "intelligent.network-capacity",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-09",
+          "toolId": "plumbing.pressure-tree",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-10",
+          "toolId": "fire.cause-effect",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-11",
+          "toolId": "structure.frame3d.combinations",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-12",
+          "toolId": "energy.operational.calculate",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-13",
+          "toolId": "energy.operational.compare",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-14",
+          "toolId": "hvac.sensible-room-balance",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-15",
+          "toolId": "hvac.ventilation-demand",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-16",
+          "toolId": "electrical.load-and-drop",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-17",
+          "toolId": "plumbing.rational-rainwater",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-18",
+          "toolId": "plumbing.pump-input-power",
+          "status": "calculated"
+        }
+      ]
+    },
+    {
+      "name": "390px layout with actual report, an expanded table and ZIP hash stays within viewport",
+      "status": "passed",
+      "scrollWidth": 390,
+      "viewportWidth": 390
+    },
+    {
+      "name": "Numeric and source edits revoke old export immediately; rerun calculates actual changed current",
+      "status": "passed"
+    },
+    {
+      "name": "Invalid JSON disables execution and export; scalar form correction clears the invalid draft and permits recalculation",
+      "status": "passed"
+    },
+    {
+      "name": "A missing shared parameter blocks its dependent electrical task while 17 independent tasks still execute",
+      "status": "passed"
+    },
+    {
+      "name": "Entering a provisional shared parameter clears the missing value and restores the dependent calculation",
+      "status": "passed"
+    },
+    {
+      "name": "IndexedDB save and full page reload restore inputs and corrected drafts but never computed results",
+      "status": "passed"
+    },
+    {
+      "name": "No uncaught page errors or network inference/write requests",
+      "status": "passed"
+    },
+    {
+      "name": "All runtime files actually served and reproduction script remain byte-identical through validation",
+      "status": "passed",
+      "sourceFileCount": 46
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "url": "/design-production.html"
+    },
+    {
+      "method": "GET",
+      "url": "/design-production.css"
+    },
+    {
+      "method": "GET",
+      "url": "/design-production-ui.js"
+    },
+    {
+      "method": "GET",
+      "url": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "url": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "url": "/core/design-production.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-data.js"
+    },
+    {
+      "method": "GET",
+      "url": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-tools.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/mep-system-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/architectural-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-frame3d.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/operational-energy.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "url": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "url": "/examples/design-production-workspace.json"
+    },
+    {
+      "method": "GET",
+      "url": "/design-production.html"
+    },
+    {
+      "method": "GET",
+      "url": "/design-production.css"
+    },
+    {
+      "method": "GET",
+      "url": "/design-production-ui.js"
+    },
+    {
+      "method": "GET",
+      "url": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "url": "/core/design-production.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-data.js"
+    },
+    {
+      "method": "GET",
+      "url": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-tools.js"
+    },
+    {
+      "method": "GET",
+      "url": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/mep-system-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/architectural-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-frame3d.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/operational-energy.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "url": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-rules-spatial.js"
+    }
+  ],
+  "sourceHashes": {
+    "tests/manual/production-browser.mjs": "56bcde3c97ed571116e2632431faf89d45114fc2aa660e838fd3494ee9c6f810",
+    "dist/design-production.html": "24f402c6115d44bcd16b091e0f8a4a2ddd8ec87d9919b5b63640f10c4dea8285",
+    "dist/design-production.css": "da9cb05b140a0d9de9d9dc6749feab1386af4c27ed9007c4fc7b38dc4bced034",
+    "dist/design-production-ui.js": "4312937bab1ae3b2b5645776e50936dc7df060145ca93c7bd093666eb4565021",
+    "dist/engineering.css": "583d1cc4e6500699260e3bf86f76dc0c7ce3db96eff7c1ff6b834dd17a2a4307",
+    "dist/construction.css": "bd4b80b6546ed581a390baad2b63694ace92e8566efab4df742f1cd8da30df00",
+    "dist/core/design-production.js": "2c1b00a28be12519b512dcfc9305dd1d8fc5164d2e91e75d8defca43fdfe8ced",
+    "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+    "dist/core/engineering-delivery.js": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b",
+    "dist/core/production-data.js": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9",
+    "dist/agent.css": "62d883bc8e2bff8baf78139e556f3265d534775ca8169fc706bb05ff58e4a645",
+    "dist/core/bim-model.js": "112508db5cd2335061a78f27352130a93baf08c47928d7601473040653237607",
+    "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d",
+    "dist/core/production-tools.js": "99fc49243da32ddbc9cf81b413a11df673db7ac9601bc5037300f15f7854a9d4",
+    "dist/core/project-dossier.js": "b0f62e963251d3be05a716cfc9f9a976629be5413919dc0c0bbd526435f5a444",
+    "dist/core/bim-drawings.js": "ae7425c0e4898f25f33f8a78390f0c5ad8649741fe3a9b6c0f2bc89057b91d2c",
+    "dist/core/construction-workflow.js": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93",
+    "dist/core/production-drawings.js": "d0ea091705d4fc85c50ab1a4b817afd39f6cb45e500fa90e2ba44069e5d41d57",
+    "dist/core/design-calculations.js": "174b9eb1167b2a1954e4c78264824583c6489e116f893e4407f9efc64a94659c",
+    "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+    "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+    "dist/core/bim-schema.js": "2f31ccc88a23d528321e63506b9af2e1c46ec0f0952d6fa0c563eafc53d5ada8",
+    "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+    "dist/core/building-io.js": "b503d04f36795821330cba9d08cad0ce3ba7a87d985516592bf101cf8a3f4f61",
+    "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+    "dist/core/mep-system-design.js": "c5737b8c950c45c3db189443038d535b99daf279689f8ff32023784b4d91ce4f",
+    "dist/core/structural-design.js": "8e7e80ed9a2ef0dd11934cd190aded8d3671ecc337771b7409cab758e252d8ab",
+    "dist/core/architectural-design.js": "63483a8ff479a533113d5bd680ef0212bb99041deb2ef3636e8b477bd74e92f3",
+    "dist/core/structural-frame3d.js": "6155a0e4a94f86d6153fc0d1b4987ea667cb77ed8fc71600f1d77c60549a1644",
+    "dist/core/operational-energy.js": "3489308bd8aa7a49aa988fec51d2d581c6d0007428398f80acc557c9e184998a",
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+    "dist/core/bim-measurement.js": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5",
+    "dist/core/construction-cost.js": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1",
+    "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+    "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+    "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+    "dist/core/bim-rules.js": "1d4de8a3f58c964b0e5b75614cb9d5d73cccd3462f32019ead7f7dad9ef8310b",
+    "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+    "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
+    "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+    "dist/examples/design-production-workspace.json": "dc080628d9303b732078da3d961bb786e42779ec0721fa2867244d69880b5e07"
+  },
+  "sourceHashScope": "Every local runtime file served to this browser, plus this reproduction script. Does not attest unrequested release files, CAD-native opening, IFC geometry equivalence or engineering signoff.",
+  "browser": "158.0.8127.0",
+  "delivery": {
+    "fileCount": 235,
+    "productionDrawingCount": 58,
+    "dxfCount": 74,
+    "svgCount": 74,
+    "ifcCount": 1,
+    "calculationBookCount": 18,
+    "manifestHashCount": 234,
+    "zipBytes": 14209304,
+    "sha256": "71c2744c43cc9bb04b02085d09a382bc99f297cd782bb7ed24c1b699e544d882",
+    "taskStatuses": [
+      {
+        "id": "sample-01",
+        "toolId": "site.grading",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-02",
+        "toolId": "architecture.schedules",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-03",
+        "toolId": "architecture.egress",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-04",
+        "toolId": "interiors.finishes",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-05",
+        "toolId": "structure.rc.rectangular-flexure",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-06",
+        "toolId": "hvac.room-load-series",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-07",
+        "toolId": "electrical.distribution-tree",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-08",
+        "toolId": "intelligent.network-capacity",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-09",
+        "toolId": "plumbing.pressure-tree",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-10",
+        "toolId": "fire.cause-effect",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-11",
+        "toolId": "structure.frame3d.combinations",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-12",
+        "toolId": "energy.operational.calculate",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-13",
+        "toolId": "energy.operational.compare",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-14",
+        "toolId": "hvac.sensible-room-balance",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-15",
+        "toolId": "hvac.ventilation-demand",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-16",
+        "toolId": "electrical.load-and-drop",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-17",
+        "toolId": "plumbing.rational-rainwater",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-18",
+        "toolId": "plumbing.pump-input-power",
+        "status": "calculated"
+      }
+    ]
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-08T10:30:54.655Z"
+}

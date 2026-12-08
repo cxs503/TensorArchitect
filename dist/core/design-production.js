@@ -1,0 +1,136 @@
+/** Versioned design production: missing inputs, executable dependencies, drawings, review and delivery. */
+import {normalizeBuildingProject,buildingProjectKey} from './building-project.js';
+import {createBimDemoProject,listBimObjects} from './bim-model.js';
+import {ENGINEERING_DISCIPLINES,createEngineeringWorkspace,createEngineeringDelivery} from './engineering-delivery.js';
+import {buildingDrawingFileId} from './building-drawings.js';
+import {createDesignArchive} from './bim-exchange.js';
+import {listProductionTools,runProductionTool,productionCalculationBook,productionOutputUnit,productionInputUnit} from './production-tools.js';
+import {createProductionSheets,productionSheetFiles} from './production-drawings.js';
+import {PRODUCTION_MAX_BYTES,checkJSON,plain,text,id,choice,rows,unique,finite,pathParts,readPath,writePath,clone,json,hashJSON,sha256,utf8,escapeHTML,csv,validateFileNames,validTime} from './production-data.js';
+export {listProductionTools,PRODUCTION_MAX_BYTES};
+export const PRODUCTION_FORMAT='tensorarchitect-design-production';
+const disciplineIds=ENGINEERING_DISCIPLINES.map(d=>d.id);
+const hashPattern=/^[a-f0-9]{64}$/;
+export const PRODUCTION_SCOPE_REQUIREMENTS=Object.freeze([
+ {discipline:'site',tools:['site.grading'],remaining:['经确认的红线、地形、市政接口与场地消防设计','室外综合管线施工设计']},
+ {discipline:'architecture',tools:['architecture.schedules','architecture.egress'],remaining:['项目防火与无障碍条文适用性','围护、防水、门窗及楼梯全套施工节点']},
+ {discipline:'structure',tools:['structure.model.from-bim','structure.frame3d.combinations','structure.rc.rectangular-flexure'],remaining:['板壳、抗震动力、稳定及地基基础专项求解器与结果','完整构件验算、配筋布置、节点与结构校审']},
+ {discipline:'hvac',tools:['hvac.room-load-series'],remaining:['有验证来源的逐时分项负荷与设备性能','系统水力、阻力、设备安装及防排烟专项']},
+ {discipline:'plumbing',tools:['plumbing.pressure-tree'],remaining:['项目生活与消防用水条件','排水通气、热水、提升及机房详图']},
+ {discipline:'fire',tools:['fire.cause-effect'],remaining:['防火分区、疏散容量与消防系统设计条件','消防水、防排烟设计与联动专业会签']},
+ {discipline:'electrical',tools:['electrical.distribution-tree'],remaining:['短路、保护选择性与接地专项计算','照明、防雷、应急系统及安装节点']},
+ {discipline:'intelligent',tools:['intelligent.network-capacity'],remaining:['项目点位与设备接口协议','空间布点、机柜配线与安装节点']},
+ {discipline:'interiors',tools:['interiors.finishes'],remaining:['材料性能及房间实际构造做法','施工细部、检修与末端综合协调']},
+ {discipline:'energy',tools:['energy.operational.calculate'],remaining:['项目全年气象、需求与设备曲线','当地节能判定、隐含碳及生命周期边界']},
+]);
+function hash(value,label,nullable=false){if(nullable&&value===null)return null;if(typeof value!=='string'||!hashPattern.test(value))throw new TypeError(label+' 必须为 SHA-256');return value;}
+function refs(value,label){return unique(rows(value??[],label,5000).map(v=>id(v,label)),label);}
+function inputBasis(value){plain(value,['status','source'],'输入依据');const b={status:choice(value.status,['provisional','confirmed'],'输入状态'),source:text(value.source,'输入来源',4000,true)};if(b.status==='confirmed'&&!b.source)throw new TypeError('明确输入须有来源记录');return b;}
+export function createDesignProduction({project=null,name='全专业设计生产工作区'}={}){
+ return normalizeDesignProduction({format:PRODUCTION_FORMAT,schemaVersion:1,name,revision:1,project,sources:[],parameters:[],tasks:[],reviews:[],requiredDisciplines:[...disciplineIds]});
+}
+export function normalizeDesignProduction(input){
+ checkJSON(input);plain(input,['format','schemaVersion','name','revision','project','sources','parameters','tasks','reviews','requiredDisciplines'],'设计生产工作区');
+ if(input.format!==PRODUCTION_FORMAT||input.schemaVersion!==1)throw new TypeError('设计生产文件格式或版本不支持');if(!Number.isSafeInteger(input.revision)||input.revision<1)throw new TypeError('工作区修订须为正整数');
+ const project=input.project===null?null:normalizeBuildingProject(input.project),requiredDisciplines=unique(rows(input.requiredDisciplines,'专业范围',10).map(v=>choice(v,disciplineIds,'专业')),'专业');if(!requiredDisciplines.length)throw new TypeError('至少选择一个专业');
+ const sources=rows(input.sources,'资料来源',1000).map(s=>{plain(s,['id','name','format','version','sha256','status','note'],'资料');return {id:id(s.id),name:text(s.name,'资料名称',500),format:text(s.format,'资料格式',100),version:text(s.version,'资料版本',200,true),sha256:hash(s.sha256,'资料摘要',true),status:choice(s.status,['pending','received','selected','superseded'],'资料状态'),note:text(s.note??'','资料说明',4000,true)};});unique(sources.map(s=>s.id),'资料ID');
+ const parameters=rows(input.parameters,'参数登记',3000).map(p=>{
+  plain(p,['id','label','discipline','kind','unit','value','status','source','confirmedBy','note'],'参数');const kind=choice(p.kind,['number','string','boolean','json'],'参数类型'),status=choice(p.status,['missing','provisional','confirmed'],'参数状态');
+  if(status==='missing'&&p.value!==null)throw new TypeError('缺失参数必须为空值');if(status!=='missing'&&(p.value===null||kind!=='json'&&typeof p.value!==kind))throw new TypeError('参数值与类型不匹配');
+  const source=text(p.source??'','参数来源',4000,true),confirmedBy=text(p.confirmedBy??'','确认记录人',200,true);if(status==='confirmed'&&(!source||!confirmedBy))throw new TypeError('确认参数须有来源与记录人');
+  return {id:id(p.id),label:text(p.label,'参数名称',500),discipline:choice(p.discipline,disciplineIds,'参数专业'),kind,unit:text(p.unit,'参数单位',80),value:clone(p.value),status,source,confirmedBy,note:text(p.note??'','参数说明',4000,true)};
+ });unique(parameters.map(p=>p.id),'参数ID');const parameterMap=new Map(parameters.map(p=>[p.id,p])),tools=new Map(listProductionTools().map(t=>[t.id,t]));
+ const tasks=rows(input.tasks,'专业任务',64).map(t=>{
+  plain(t,['id','title','toolId','enabled','input','basis','projectKey','objectIds','spaceIds','dependsOn','bindings'],'任务');const toolId=text(t.toolId,'工具ID',160);if(!tools.has(toolId))throw new TypeError('尚未实现的任务工具 '+toolId);if(typeof t.enabled!=='boolean')throw new TypeError('任务启用状态须为布尔值');
+  if(!t.input||typeof t.input!=='object'||Array.isArray(t.input))throw new TypeError('任务输入须为对象');
+  const bindings=rows(t.bindings??[],'输入绑定',500).map(b=>{
+   plain(b,['targetPath','source','targetUnit'],'输入绑定');const targetPath=pathParts(b.targetPath,'输入路径');plain(b.source,['kind','id','path','unit'],'输入来源');const kind=choice(b.source.kind,['parameter','task','project'],'绑定来源');
+   const source={kind};if(kind!=='project')source.id=id(b.source.id,'来源ID');if(kind==='task'){source.path=pathParts(b.source.path,'来源结果路径');source.unit=text(b.source.unit,'声明的结果单位',80);}
+   if(kind==='parameter'&&!parameterMap.has(source.id))throw new TypeError('绑定参数不存在 '+source.id);
+   const targetUnit=text(b.targetUnit,'目标单位',80);if(kind==='project'&&targetUnit!=='project')throw new TypeError('模型绑定单位须为 project');if(kind==='parameter'&&parameterMap.get(source.id).unit!==targetUnit)throw new TypeError('参数绑定单位不一致');if(kind==='task'&&source.unit!==targetUnit)throw new TypeError('上游结果与目标单位不一致；不进行隐式换算');return {targetPath,source,targetUnit};
+  });
+  for(let a=0;a<bindings.length;a++)for(let b=0;b<a;b++){const x=bindings[a].targetPath,y=bindings[b].targetPath;if(x.slice(0,Math.min(x.length,y.length)).every((p,i)=>p===y[i]))throw new TypeError('任务绑定路径重复或相互覆盖');}
+  return {id:id(t.id),title:text(t.title,'任务名称',500),toolId,enabled:t.enabled,input:clone(t.input),basis:inputBasis(t.basis),projectKey:t.projectKey===null?null:text(t.projectKey,'绑定模型版本',500),objectIds:refs(t.objectIds,'对象引用'),spaceIds:refs(t.spaceIds,'空间引用'),dependsOn:refs(t.dependsOn,'前置任务'),bindings};
+ });unique(tasks.map(t=>t.id),'任务ID');const taskIds=new Set(tasks.map(t=>t.id));
+ for(const t of tasks){const deps=unique([...new Set([...t.dependsOn,...t.bindings.filter(b=>b.source.kind==='task').map(b=>b.source.id)])],'前置任务');for(const dep of deps)if(dep===t.id||!taskIds.has(dep))throw new TypeError('任务依赖无效 '+t.id+' → '+dep);}
+ topological(tasks);
+ const reviews=rows(input.reviews,'校审记录',1000).map(r=>{plain(r,['id','taskId','role','reviewer','date','decision','resultSHA256','note'],'校审记录');const taskId=id(r.taskId);if(!taskIds.has(taskId))throw new TypeError('校审任务不存在');return {id:id(r.id),taskId,role:choice(r.role,['designer','checker','reviewer'],'校审角色'),reviewer:text(r.reviewer,'记录人',200),date:validTime(r.date),decision:choice(r.decision,['accepted','changes-requested'],'校审决定'),resultSHA256:hash(r.resultSHA256,'校审成果摘要'),note:text(r.note??'','校审说明',4000,true)};});unique(reviews.map(r=>r.id),'校审ID');
+ return {format:PRODUCTION_FORMAT,schemaVersion:1,name:text(input.name,'项目名称',500),revision:input.revision,project,sources,parameters,tasks,reviews,requiredDisciplines};
+}
+function dependencies(t){return [...new Set([...t.dependsOn,...t.bindings.filter(b=>b.source.kind==='task').map(b=>b.source.id)])];}
+function topological(tasks){const visited=new Set(),active=new Set(),out=[],map=new Map(tasks.map(t=>[t.id,t]));function visit(t){if(active.has(t.id))throw new TypeError('专业任务依赖存在环');if(visited.has(t.id))return;active.add(t.id);for(const dep of dependencies(t))visit(map.get(dep));active.delete(t.id);visited.add(t.id);out.push(t);}tasks.forEach(visit);return out;}
+function blank(value,key=''){
+ if(value===null)return null;if(typeof value!=='object')return key==='format'||key==='schemaVersion'?value:null;
+ if(Array.isArray(value))return value.length?[blank(value[0])]:[];return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,k==='units'?clone(v):blank(v,k)]));
+}
+export function createProductionTask(toolId,{taskId='task-1',project=null,example=false}={}){
+ const descriptor=listProductionTools().find(t=>t.id===toolId);if(!descriptor)throw new RangeError('工具不存在');
+ const input=example?clone(descriptor.inputExample??{}):blank(descriptor.inputExample??{}),bindings=[];
+ if(Object.hasOwn(input,'project'))bindings.push({targetPath:['project'],source:{kind:'project'},targetUnit:'project'});
+ return {id:id(taskId),title:descriptor.name,toolId,enabled:true,input,basis:{status:'provisional',source:example?'公共合成软件验证算例；不是实际项目条件':''},projectKey:project?buildingProjectKey(project):null,objectIds:[],spaceIds:[],dependsOn:[],bindings};
+}
+export function createProductionExample(){
+ const w=createDesignProduction({project:createBimDemoProject(),name:'全专业生产流程合成验证（非委托项目）'});
+ for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import'].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
+ return normalizeDesignProduction(w);
+}
+function issue(kind,message,extra={}){return {id:kind+'-'+(extra.taskId??extra.parameterId??'project'),kind,message,...extra};}
+export async function runDesignProduction(input,{createdAt=new Date().toISOString()}={}){
+ const w=normalizeDesignProduction(input),time=validTime(createdAt),projectKey=w.project?buildingProjectKey(w.project):null,objects=w.project?listBimObjects(w.project):[],objectMap=new Map(objects.map(o=>[o.id,o])),params=new Map(w.parameters.map(p=>[p.id,p])),completed=new Map(),tools=new Map(listProductionTools().map(t=>[t.id,t])),issues=[];
+ for(const p of w.parameters)if(p.status==='missing')issues.push(issue('missing-parameter',p.label+' 尚未提供',{parameterId:p.id,discipline:p.discipline,unit:p.unit,source:p.source}));
+ for(const s of w.sources)if(s.status==='pending')issues.push(issue('missing-source',s.name+' 待接收',{sourceId:s.id}));
+ for(const t of topological(w.tasks)){
+  const descriptor=tools.get(t.toolId),r={id:t.id,title:t.title,toolId:t.toolId,discipline:descriptor.discipline,status:'pending',basis:clone(t.basis),association:'independent',input:null,inputSHA256:null,result:null,resultSHA256:null,usedParameters:[],upstream:[],error:null,issues:[]};
+  completed.set(t.id,r);if(!t.enabled){r.status='disabled';continue;}
+  const fail=(status,message)=>{r.status=status;r.error={message};issues.push(issue(status,message,{taskId:t.id,discipline:r.discipline}));};
+  const usesProject=t.projectKey!==null||t.objectIds.length||t.spaceIds.length||t.bindings.some(b=>b.source.kind==='project');
+  if(usesProject&&(!projectKey||t.projectKey!==projectKey)){fail('stale','任务未绑定当前模型版本；请核对后重新绑定');continue;}
+  if(usesProject){r.association='current-reference';const missing=t.objectIds.find(x=>!objectMap.has(x))??t.spaceIds.find(x=>objectMap.get(x)?.category!=='space');if(missing){fail('blocked','模型对象或空间引用无效 '+missing);continue;}}
+  const dep=dependencies(t).find(x=>{const state=completed.get(x)?.status;return !['calculated','prepared','imported'].includes(state)&&!(state==='awaiting-external'&&t.toolId==='structure.external.import'&&t.bindings.some(b=>b.source.kind==='task'&&b.source.id===x&&b.source.path.join('.')==='results.task'));});if(dep){fail('blocked','上游任务 '+dep+' 没有当前可用结果');continue;}
+  const resolved=clone(t.input);let bindingError=null;
+  try{for(const b of t.bindings){
+   if(b.source.kind==='project'){if(b.targetPath.join('.')!=='project'||!Object.hasOwn(descriptor.inputExample??{},'project')){bindingError='模型只能绑定到明确支持的 project 输入';break;}writePath(resolved,b.targetPath,w.project);continue;}
+   const targetUnit=productionInputUnit(t.toolId,b.targetPath);if(!targetUnit||targetUnit!==b.targetUnit){bindingError='目标输入的实际单位没有映射或与绑定单位不一致 '+b.targetPath.join('.');break;}
+   if(b.source.kind==='parameter'){const p=params.get(b.source.id);if(p.status==='missing'){bindingError='缺少参数 '+p.label+'（'+p.id+'）';break;}writePath(resolved,b.targetPath,p.value);r.usedParameters.push({id:p.id,status:p.status,source:p.source,unit:p.unit});}
+   else{const up=completed.get(b.source.id),actualUnit=productionOutputUnit(up.toolId,b.source.path),v=readPath(up.result,b.source.path);if(!actualUnit||actualUnit!==b.source.unit){bindingError='上游结果的实际单位没有映射或与绑定单位不一致 '+b.source.path.join('.');break;}if(!v.found||v.value===null){bindingError='上游结果路径不存在或为空 '+b.source.path.join('.');break;}writePath(resolved,b.targetPath,v.value);r.upstream.push({taskId:up.id,resultSHA256:up.resultSHA256,path:b.source.path,unit:actualUnit,unitCompatibility:'tool-result-path-verified-no-conversion'});}
+  }
+  }catch(e){bindingError=e.message;}
+  if(bindingError){fail('blocked',bindingError);continue;}
+  r.input=resolved;r.inputSHA256=await hashJSON({toolId:t.toolId,input:resolved,basis:t.basis,parameterRecords:r.usedParameters.map(p=>params.get(p.id)),upstream:r.upstream,projectKey:usesProject?projectKey:null,objectIds:t.objectIds,spaceIds:t.spaceIds});
+  try{
+   const result=await runProductionTool(t.toolId,resolved);if(result.status==='failed'||result.results?.converged===false)throw new Error('计算没有收敛或返回失败状态');
+   r.result=result;r.resultSHA256=await hashJSON({inputSHA256:r.inputSHA256,result});r.status=result.status==='requires-correction'||result.issues?.some(i=>i.severity==='error')?'requires-correction':t.toolId==='structure.external.prepare'?'awaiting-external':t.toolId==='structure.external.import'?'imported':t.toolId==='structure.model.from-bim'?'prepared':'calculated';r.issues=clone(result.issues??[]);
+   if(r.status==='requires-correction')issues.push(issue('requires-correction','任务已执行，但结果需要修正；依赖任务保持阻断',{taskId:t.id,discipline:r.discipline,severity:'error'}));
+   for(const e of r.issues)issues.push(issue('calculation-review',e.message??e.note??String(e),{taskId:t.id,discipline:r.discipline,severity:e.severity??'review'}));
+  }catch(e){fail('blocked',e.message);r.result=null;r.resultSHA256=null;}
+ }
+ const tasks=w.tasks.map(t=>completed.get(t.id));
+ const reviews=w.reviews.map(r=>({...r,status:completed.get(r.taskId).resultSHA256===r.resultSHA256?'current-record':'stale-record',identityVerified:false,professionalSignoff:false}));
+ const coverage=w.requiredDisciplines.map(d=>{const req=PRODUCTION_SCOPE_REQUIREMENTS.find(s=>s.discipline===d),runs=tasks.filter(t=>t.discipline===d),calculated=runs.filter(t=>t.status==='calculated');return {id:d,label:ENGINEERING_DISCIPLINES.find(s=>s.id===d).label,availableTools:[...tools.values()].filter(t=>t.discipline===d).map(t=>t.id),taskCount:runs.length,calculatedCount:calculated.length,projectLinkedCount:calculated.filter(t=>t.association==='current-reference').length,missingConfiguredTools:req.tools.filter(id=>!runs.some(t=>t.toolId===id&&['calculated','prepared','imported'].includes(t.status))),remainingScope:[...req.remaining],readyForConstruction:false};});
+ const report={format:'tensorarchitect-design-production-report',schemaVersion:1,name:w.name,revision:w.revision,createdAt:time,workspaceSHA256:await hashJSON(w),projectKey,parameters:clone(w.parameters),sources:clone(w.sources),tasks,reviews,coverage,issues,summary:{taskCount:tasks.length,executedCount:tasks.filter(t=>t.result!==null).length,preparedCount:tasks.filter(t=>t.status==='prepared').length,waitingExternalCount:tasks.filter(t=>t.status==='awaiting-external').length,importedCount:tasks.filter(t=>t.status==='imported').length,correctionCount:tasks.filter(t=>t.status==='requires-correction').length,calculatedCount:tasks.filter(t=>t.status==='calculated').length,blockedCount:tasks.filter(t=>t.status==='blocked').length,staleCount:tasks.filter(t=>t.status==='stale').length,disabledCount:tasks.filter(t=>t.status==='disabled').length,missingParameterCount:w.parameters.filter(p=>p.status==='missing').length,provisionalParameterCount:w.parameters.filter(p=>p.status==='provisional').length,reviewIssueCount:issues.filter(i=>i.kind==='calculation-review').length,disciplineCount:coverage.length,professionalSignoff:false,readyForConstruction:false},engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
+ report.html=renderProductionReport(report);return report;
+}
+export function renderProductionReport(r){
+ const e=escapeHTML,table=(head,data)=>'<table><thead><tr>'+head.map(x=>'<th>'+e(x)+'</th>').join('')+'</tr></thead><tbody>'+data.map(row=>'<tr>'+row.map(x=>'<td>'+e(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+e(r.name)+'</title><style>body{font:14px/1.65 system-ui;max-width:1200px;margin:32px auto;padding:20px;color:#203b31}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border:1px solid #c7d5cd;padding:7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eff4f0}code{overflow-wrap:anywhere}@media print{body{font-size:9pt}tr{break-inside:avoid}}</style><h1>'+e(r.name)+'</h1><p>版次 '+r.revision+' · '+e(r.createdAt)+' · 当前计算 '+r.summary.calculatedCount+'/'+r.summary.taskCount+'</p><p>输入摘要 <code>'+r.workspaceSHA256+'</code></p><h2>专业任务及实际结果</h2>'+table(['任务','工具','执行','项目关联','问题'],r.tasks.map(t=>[t.title,t.toolId,t.status,t.association,t.error?.message??t.issues.map(i=>i.message??'待复核').join('；')]))+'<h2>参数与补录清单</h2>'+table(['参数','专业','值','单位','状态','来源'],r.parameters.map(p=>[p.label,p.discipline,JSON.stringify(p.value),p.unit,p.status,p.source]))+'<h2>需要补齐的资料或处理项</h2>'+table(['类型','任务 / 参数','说明'],r.issues.map(i=>[i.kind,i.taskId??i.parameterId??i.sourceId??'',i.message]))+'<h2>专业设计范围</h2>'+table(['专业','当前计算','未执行的配置任务','尚需完整专业设计'],r.coverage.map(c=>[c.label,c.calculatedCount+'/'+c.taskCount,c.missingConfiguredTools.join('、'),c.remainingScope.join('；')]))+'<h2>校审记录</h2>'+table(['任务','角色','记录人','决定','版本状态'],r.reviews.map(v=>[v.taskId,v.role,v.reviewer,v.decision,v.status]))+'<p>工作区允许暂定参数先行计算并保留来源，缺项只阻断依赖任务。任务、表格与系统图绑定同一输入，后续补录后重新计算。输入和校审记录不等于实名签章；完整工程合规及施工签发仍需相应专业能力、实际项目条件和审查。</p></html>';
+}
+export async function createProductionDelivery(input,options={}){
+ const w=normalizeDesignProduction(input),r=await runDesignProduction(w,options),files=[],sheetIndex=[];let total=0;
+ const add=(name,content,mime='application/json')=>{const size=typeof content==='string'?utf8.encode(content).length:content.length;total+=size;if(total>128*1024*1024)throw new RangeError('生产交付包超过128 MiB，请拆分任务');files.push({name,content,mime});};
+ add('design-production.json',json(w));const {html,...report}=r;add('production-report.json',json(report));add('production-report.html',html,'text/html');
+ add('missing-and-review.csv',csv([['类型','专业','任务','参数','内容'],...r.issues.map(i=>[i.kind,i.discipline,i.taskId,i.parameterId,i.message])]),'text/csv');
+ add('parameters.csv',csv([['ID','名称','专业','值','单位','状态','来源'],...w.parameters.map(p=>[p.id,p.label,p.discipline,JSON.stringify(p.value),p.unit,p.status,p.source])]),'text/csv');
+ for(const task of r.tasks){
+  const stem='tasks/'+buildingDrawingFileId(task.id);add(stem+'/execution.json',json(task));if(task.input)add(stem+'/resolved-input.json',json(task.input));if(task.result===null)continue;
+  add(stem+'/calculation-book.html',productionCalculationBook(task.toolId,task.input,task.result,{taskId:task.id,inputSHA256:task.inputSHA256,createdAt:r.createdAt}),'text/html');
+  const sheets=createProductionSheets(task.result,{projectName:w.name,discipline:task.discipline,taskId:buildingDrawingFileId(task.id),revision:w.revision,inputSHA256:task.inputSHA256});
+  if(sheetIndex.length+sheets.length>600)throw new RangeError('本次交付超过600张生产图，请拆分任务');
+  for(const f of productionSheetFiles(sheets,'drawings/'+task.discipline))add(f.name,f.content,f.mime);
+  for(const s of sheets){const {primitives,...info}=s;sheetIndex.push({...info,dxf:'drawings/'+task.discipline+'/'+s.id+'.dxf',svg:'drawings/'+task.discipline+'/'+s.id+'.svg',primitiveCount:primitives.length});}
+ }
+ if(w.project){const engineering=createEngineeringWorkspace({project:w.project,name:w.name});engineering.design.requiredDisciplines=[...w.requiredDisciplines];const base=await createEngineeringDelivery(engineering,{createdAt:r.createdAt});for(const f of base.files)add('bim-and-coordination/'+f.name,f.content,f.mime);}
+ add('drawing-index.json',json(sheetIndex));
+ add('README.txt','TensorArchitect 全专业设计生产阶段成果\n\n从 design-production.json 本次重算。production-report.html 汇总执行与补录清单，tasks 包含实际输入、结果和计算书，drawings 包含同源 A3 明细表、系统图及明确比例的已提供几何图。bim-and-coordination 保留当前实际 BIM 及平立剖/专业参考投影，不从计算表伪造未建模构件。\n\n输入暂定、计算完成、设计范围、专业校审分别记录；整包并不等于完整施工签发。DWG 需经真实 CAD 执行器转换与回读，不能修改扩展名。原生 SKP/RVT 需要相应软件接入。manifest.json 逐文件绑定 SHA-256，清单自身不参与自己的哈希。\n','text/plain');
+ validateFileNames(files);const manifest={format:'tensorarchitect-production-delivery',schemaVersion:1,createdAt:r.createdAt,workspaceSHA256:r.workspaceSHA256,projectKey:r.projectKey,summary:r.summary,drawingCount:sheetIndex.length,engineeringApproved:false,readyForConstruction:false,files:[]};
+ for(const f of files){const bytes=typeof f.content==='string'?utf8.encode(f.content):f.content;manifest.files.push({name:f.name,mime:f.mime,bytes:bytes.length,sha256:await sha256(bytes)});}add('manifest.json',json(manifest));const bytes=createDesignArchive(files);return {files,bytes,manifest,report:r,sheets:sheetIndex,zipSHA256:await sha256(bytes)};
+}

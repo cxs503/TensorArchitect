@@ -1,0 +1,117 @@
+{
+  "basis": {
+    "source": "公共合成验证输入，不代表实际项目或法定指标"
+  },
+  "units": "m",
+  "project": null,
+  "materials": [
+    {
+      "id": "M1",
+      "name": "合成饰面材料",
+      "densityKgM3": 1000,
+      "unitCostPerM3": 100,
+      "embodiedKgCO2ePerKg": 0.2,
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    }
+  ],
+  "finishes": [
+    {
+      "id": "F1",
+      "name": "合成floor做法",
+      "surface": "floor",
+      "layers": [
+        {
+          "materialId": "M1",
+          "thicknessM": 0.01,
+          "wasteFraction": 0.05,
+          "source": "公共合成验证输入，不代表实际项目或法定指标"
+        }
+      ],
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    },
+    {
+      "id": "W1",
+      "name": "合成wall做法",
+      "surface": "wall",
+      "layers": [
+        {
+          "materialId": "M1",
+          "thicknessM": 0.01,
+          "wasteFraction": 0.05,
+          "source": "公共合成验证输入，不代表实际项目或法定指标"
+        }
+      ],
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    },
+    {
+      "id": "C1",
+      "name": "合成ceiling做法",
+      "surface": "ceiling",
+      "layers": [
+        {
+          "materialId": "M1",
+          "thicknessM": 0.01,
+          "wasteFraction": 0.05,
+          "source": "公共合成验证输入，不代表实际项目或法定指标"
+        }
+      ],
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R1",
+      "name": "合成矩形房间",
+      "spaceId": null,
+      "profile": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          0
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "holes": [],
+      "floorElevationM": 0,
+      "soffitElevationM": 3.5,
+      "ceilingElevationM": 3,
+      "finishes": {
+        "floor": "F1",
+        "wall": "W1",
+        "ceiling": "C1"
+      },
+      "openings": [
+        {
+          "id": "O1",
+          "ringIndex": 0,
+          "edgeIndex": 0,
+          "offsetM": 1,
+          "widthM": 1,
+          "bottomM": 0,
+          "heightM": 2,
+          "source": "公共合成验证输入，不代表实际项目或法定指标"
+        }
+      ],
+      "services": [
+        {
+          "id": "DUCT1",
+          "bottomElevationM": 3.2,
+          "topElevationM": 3.4,
+          "requiredClearanceM": 0.1,
+          "source": "公共合成验证输入，不代表实际项目或法定指标"
+        }
+      ],
+      "source": "公共合成验证输入，不代表实际项目或法定指标"
+    }
+  ]
+}

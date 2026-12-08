@@ -1,0 +1,4947 @@
+{
+  "format": "tensorarchitect-design-production",
+  "schemaVersion": 1,
+  "name": "全专业生产流程合成验证（非委托项目）",
+  "revision": 1,
+  "project": {
+    "format": "tensorarchitect-building",
+    "schemaVersion": 2,
+    "units": "m",
+    "id": "bim-d2353358-cee0-4860-8fe5-ef9d260a6703",
+    "name": "双层办公楼 · BIM 综合示例",
+    "revision": 1,
+    "brief": {
+      "use": "office",
+      "intent": "围绕明确的空间任务书，比较交通组织、房间比例、面积满足度和立面表达。",
+      "location": "合成场地；请在实际项目中填写源资料和地点。"
+    },
+    "site": {
+      "id": "SITE01",
+      "name": "矩形场地 · 验证用",
+      "width": 60,
+      "depth": 44,
+      "northDegrees": 0,
+      "setbacks": {
+        "north": 6,
+        "south": 6,
+        "east": 6,
+        "west": 6
+      }
+    },
+    "buildings": [
+      {
+        "id": "B01",
+        "name": "办公楼",
+        "x": 12,
+        "y": 12,
+        "width": 28,
+        "depth": 18,
+        "locked": false
+      }
+    ],
+    "levels": [
+      {
+        "id": "L01",
+        "name": "1层",
+        "buildingId": "B01",
+        "elevation": 0,
+        "height": 3.6,
+        "slabThickness": 0.25,
+        "locked": false
+      },
+      {
+        "id": "L02",
+        "name": "2层",
+        "buildingId": "B01",
+        "elevation": 3.6,
+        "height": 3.6,
+        "slabThickness": 0.25,
+        "locked": false
+      }
+    ],
+    "program": [
+      {
+        "id": "P-OFFICE",
+        "name": "办公空间",
+        "kind": "office",
+        "count": 6,
+        "targetArea": 58,
+        "minArea": 40
+      },
+      {
+        "id": "P-MEETING",
+        "name": "会议空间",
+        "kind": "meeting",
+        "count": 4,
+        "targetArea": 45,
+        "minArea": 25
+      },
+      {
+        "id": "P-SERVICE",
+        "name": "服务空间",
+        "kind": "service",
+        "count": 2,
+        "targetArea": 30,
+        "minArea": 18
+      }
+    ],
+    "spaces": [
+      {
+        "id": "L01-CIRC",
+        "name": "公共走道",
+        "levelId": "L01",
+        "programId": null,
+        "kind": "circulation",
+        "x": 0.3,
+        "y": 7.7549382716,
+        "width": 27.4,
+        "depth": 2.4,
+        "locked": false
+      },
+      {
+        "id": "L01-STAIR-A",
+        "name": "楼梯预留 A",
+        "levelId": "L01",
+        "programId": null,
+        "kind": "stair",
+        "x": 0.3,
+        "y": 0.3,
+        "width": 2.6,
+        "depth": 7.2549382716,
+        "locked": false
+      },
+      {
+        "id": "L01-P-OFFICE-1",
+        "name": "办公空间 1",
+        "levelId": "L01",
+        "programId": "P-OFFICE",
+        "kind": "office",
+        "x": 3.1,
+        "y": 0.3,
+        "width": 7.9945545818,
+        "depth": 7.2549382716,
+        "locked": false
+      },
+      {
+        "id": "L01-P-OFFICE-5",
+        "name": "办公空间 5",
+        "levelId": "L01",
+        "programId": "P-OFFICE",
+        "kind": "office",
+        "x": 11.2945545818,
+        "y": 0.3,
+        "width": 7.9945545818,
+        "depth": 7.2549382716,
+        "locked": false
+      },
+      {
+        "id": "L01-P-SERVICE-1",
+        "name": "服务空间 1",
+        "levelId": "L01",
+        "programId": "P-SERVICE",
+        "kind": "service",
+        "x": 19.4891091636,
+        "y": 0.3,
+        "width": 4.1351144389,
+        "depth": 7.2549382716,
+        "locked": false
+      },
+      {
+        "id": "L01-RESERVE-A",
+        "name": "待分配备用空间 A · 非任务书房间",
+        "levelId": "L01",
+        "programId": null,
+        "kind": "other",
+        "x": 23.8242236025,
+        "y": 0.3,
+        "width": 3.8757763975,
+        "depth": 7.2549382716,
+        "locked": false
+      },
+      {
+        "id": "L01-STAIR-B",
+        "name": "楼梯预留 B",
+        "levelId": "L01",
+        "programId": null,
+        "kind": "stair",
+        "x": 25.1,
+        "y": 10.3549382716,
+        "width": 2.6,
+        "depth": 7.3450617284,
+        "locked": false
+      },
+      {
+        "id": "L01-P-OFFICE-3",
+        "name": "办公空间 3",
+        "levelId": "L01",
+        "programId": "P-OFFICE",
+        "kind": "office",
+        "x": 0.3,
+        "y": 10.3549382716,
+        "width": 7.8964618876,
+        "depth": 7.3450617284,
+        "locked": false
+      },
+      {
+        "id": "L01-P-MEETING-1",
+        "name": "会议空间 1",
+        "levelId": "L01",
+        "programId": "P-MEETING",
+        "kind": "meeting",
+        "x": 8.3964618876,
+        "y": 10.3549382716,
+        "width": 6.1265652576,
+        "depth": 7.3450617284,
+        "locked": false
+      },
+      {
+        "id": "L01-P-MEETING-3",
+        "name": "会议空间 3",
+        "levelId": "L01",
+        "programId": "P-MEETING",
+        "kind": "meeting",
+        "x": 14.7230271451,
+        "y": 10.3549382716,
+        "width": 6.1265652576,
+        "depth": 7.3450617284,
+        "locked": false
+      },
+      {
+        "id": "L01-RESERVE-B",
+        "name": "待分配备用空间 B · 非任务书房间",
+        "levelId": "L01",
+        "programId": null,
+        "kind": "other",
+        "x": 21.0495924027,
+        "y": 10.3549382716,
+        "width": 3.8504075973,
+        "depth": 7.3450617284,
+        "locked": false
+      },
+      {
+        "id": "L02-CIRC",
+        "name": "公共走道",
+        "levelId": "L02",
+        "programId": null,
+        "kind": "circulation",
+        "x": 0.3,
+        "y": 7.7549382716,
+        "width": 27.4,
+        "depth": 2.4,
+        "locked": false
+      },
+      {
+        "id": "L02-STAIR-A",
+        "name": "楼梯预留 A",
+        "levelId": "L02",
+        "programId": null,
+        "kind": "stair",
+        "x": 0.3,
+        "y": 0.3,
+        "width": 2.6,
+        "depth": 7.2549382716,
+        "locked": false
+      },
+      {
+        "id": "L02-P-OFFICE-2",
+        "name": "办公空间 2",
+        "levelId": "L02",
+        "programId": "P-OFFICE",
+        "kind": "office",
+        "x": 3.1,
+        "y": 0.3,
+        "width": 7.9945545818,
+        "depth": 7.2549382716,
+        "locked": false
+      },
+      {
+        "id": "L02-P-OFFICE-6",
+        "name": "办公空间 6",
+        "levelId": "L02",
+        "programId": "P-OFFICE",
+        "kind": "office",
+        "x": 11.2945545818,
+        "y": 0.3,
+        "width": 7.9945545818,
+        "depth": 7.2549382716,
+        "locked": false
+      },
+      {
+        "id": "L02-P-SERVICE-2",
+        "name": "服务空间 2",
+        "levelId": "L02",
+        "programId": "P-SERVICE",
+        "kind": "service",
+        "x": 19.4891091636,
+        "y": 0.3,
+        "width": 4.1351144389,
+        "depth": 7.2549382716,
+        "locked": false
+      },
+      {
+        "id": "L02-RESERVE-A",
+        "name": "待分配备用空间 A · 非任务书房间",
+        "levelId": "L02",
+        "programId": null,
+        "kind": "other",
+        "x": 23.8242236025,
+        "y": 0.3,
+        "width": 3.8757763975,
+        "depth": 7.2549382716,
+        "locked": false
+      },
+      {
+        "id": "L02-STAIR-B",
+        "name": "楼梯预留 B",
+        "levelId": "L02",
+        "programId": null,
+        "kind": "stair",
+        "x": 25.1,
+        "y": 10.3549382716,
+        "width": 2.6,
+        "depth": 7.3450617284,
+        "locked": false
+      },
+      {
+        "id": "L02-P-OFFICE-4",
+        "name": "办公空间 4",
+        "levelId": "L02",
+        "programId": "P-OFFICE",
+        "kind": "office",
+        "x": 0.3,
+        "y": 10.3549382716,
+        "width": 7.8964618876,
+        "depth": 7.3450617284,
+        "locked": false
+      },
+      {
+        "id": "L02-P-MEETING-2",
+        "name": "会议空间 2",
+        "levelId": "L02",
+        "programId": "P-MEETING",
+        "kind": "meeting",
+        "x": 8.3964618876,
+        "y": 10.3549382716,
+        "width": 6.1265652576,
+        "depth": 7.3450617284,
+        "locked": false
+      },
+      {
+        "id": "L02-P-MEETING-4",
+        "name": "会议空间 4",
+        "levelId": "L02",
+        "programId": "P-MEETING",
+        "kind": "meeting",
+        "x": 14.7230271451,
+        "y": 10.3549382716,
+        "width": 6.1265652576,
+        "depth": 7.3450617284,
+        "locked": false
+      },
+      {
+        "id": "L02-RESERVE-B",
+        "name": "待分配备用空间 B · 非任务书房间",
+        "levelId": "L02",
+        "programId": null,
+        "kind": "other",
+        "x": 21.0495924027,
+        "y": 10.3549382716,
+        "width": 3.8504075973,
+        "depth": 7.3450617284,
+        "locked": false
+      }
+    ],
+    "walls": [
+      {
+        "id": "L01-W-S",
+        "name": "外墙 A",
+        "levelId": "L01",
+        "x1": 0,
+        "y1": 0.15,
+        "x2": 28,
+        "y2": 0.15,
+        "thickness": 0.3,
+        "height": 3.35,
+        "kind": "external",
+        "locked": false
+      },
+      {
+        "id": "L01-W-N",
+        "name": "外墙 B",
+        "levelId": "L01",
+        "x1": 0,
+        "y1": 17.85,
+        "x2": 28,
+        "y2": 17.85,
+        "thickness": 0.3,
+        "height": 3.35,
+        "kind": "external",
+        "locked": false
+      },
+      {
+        "id": "L01-W-W",
+        "name": "外墙 C",
+        "levelId": "L01",
+        "x1": 0.15,
+        "y1": 0.3,
+        "x2": 0.15,
+        "y2": 17.7,
+        "thickness": 0.3,
+        "height": 3.35,
+        "kind": "external",
+        "locked": false
+      },
+      {
+        "id": "L01-W-E",
+        "name": "外墙 D",
+        "levelId": "L01",
+        "x1": 27.85,
+        "y1": 0.3,
+        "x2": 27.85,
+        "y2": 17.7,
+        "thickness": 0.3,
+        "height": 3.35,
+        "kind": "external",
+        "locked": false
+      },
+      {
+        "id": "L01-W-C-A",
+        "name": "走道分隔墙 A",
+        "levelId": "L01",
+        "x1": 0.3,
+        "y1": 7.6549382716,
+        "x2": 27.7,
+        "y2": 7.6549382716,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-C-B",
+        "name": "走道分隔墙 B",
+        "levelId": "L01",
+        "x1": 0.3,
+        "y1": 10.2549382716,
+        "x2": 27.7,
+        "y2": 10.2549382716,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-CORE-A",
+        "name": "楼梯分隔墙 A",
+        "levelId": "L01",
+        "x1": 3,
+        "y1": 0.3,
+        "x2": 3,
+        "y2": 7.5549382716,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-P-A-0",
+        "name": "分隔墙 A 1",
+        "levelId": "L01",
+        "x1": 11.1945545818,
+        "y1": 0.3,
+        "x2": 11.1945545818,
+        "y2": 7.5549382716,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-P-A-1",
+        "name": "分隔墙 A 2",
+        "levelId": "L01",
+        "x1": 19.3891091636,
+        "y1": 0.3,
+        "x2": 19.3891091636,
+        "y2": 7.5549382716,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-P-A-2",
+        "name": "分隔墙 A 3",
+        "levelId": "L01",
+        "x1": 23.7242236025,
+        "y1": 0.3,
+        "x2": 23.7242236025,
+        "y2": 7.5549382716,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-CORE-B",
+        "name": "楼梯分隔墙 B",
+        "levelId": "L01",
+        "x1": 25,
+        "y1": 10.3549382716,
+        "x2": 25,
+        "y2": 17.7,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-P-B-0",
+        "name": "分隔墙 B 1",
+        "levelId": "L01",
+        "x1": 8.2964618876,
+        "y1": 10.3549382716,
+        "x2": 8.2964618876,
+        "y2": 17.7,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-P-B-1",
+        "name": "分隔墙 B 2",
+        "levelId": "L01",
+        "x1": 14.6230271451,
+        "y1": 10.3549382716,
+        "x2": 14.6230271451,
+        "y2": 17.7,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L01-W-P-B-2",
+        "name": "分隔墙 B 3",
+        "levelId": "L01",
+        "x1": 20.9495924027,
+        "y1": 10.3549382716,
+        "x2": 20.9495924027,
+        "y2": 17.7,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L02-W-S",
+        "name": "外墙 A",
+        "levelId": "L02",
+        "x1": 0,
+        "y1": 0.15,
+        "x2": 28,
+        "y2": 0.15,
+        "thickness": 0.3,
+        "height": 3.35,
+        "kind": "external",
+        "locked": false
+      },
+      {
+        "id": "L02-W-N",
+        "name": "外墙 B",
+        "levelId": "L02",
+        "x1": 0,
+        "y1": 17.85,
+        "x2": 28,
+        "y2": 17.85,
+        "thickness": 0.3,
+        "height": 3.35,
+        "kind": "external",
+        "locked": false
+      },
+      {
+        "id": "L02-W-W",
+        "name": "外墙 C",
+        "levelId": "L02",
+        "x1": 0.15,
+        "y1": 0.3,
+        "x2": 0.15,
+        "y2": 17.7,
+        "thickness": 0.3,
+        "height": 3.35,
+        "kind": "external",
+        "locked": false
+      },
+      {
+        "id": "L02-W-E",
+        "name": "外墙 D",
+        "levelId": "L02",
+        "x1": 27.85,
+        "y1": 0.3,
+        "x2": 27.85,
+        "y2": 17.7,
+        "thickness": 0.3,
+        "height": 3.35,
+        "kind": "external",
+        "locked": false
+      },
+      {
+        "id": "L02-W-C-A",
+        "name": "走道分隔墙 A",
+        "levelId": "L02",
+        "x1": 0.3,
+        "y1": 7.6549382716,
+        "x2": 27.7,
+        "y2": 7.6549382716,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L02-W-C-B",
+        "name": "走道分隔墙 B",
+        "levelId": "L02",
+        "x1": 0.3,
+        "y1": 10.2549382716,
+        "x2": 27.7,
+        "y2": 10.2549382716,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L02-W-CORE-A",
+        "name": "楼梯分隔墙 A",
+        "levelId": "L02",
+        "x1": 3,
+        "y1": 0.3,
+        "x2": 3,
+        "y2": 7.5549382716,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L02-W-P-A-0",
+        "name": "分隔墙 A 1",
+        "levelId": "L02",
+        "x1": 11.1945545818,
+        "y1": 0.3,
+        "x2": 11.1945545818,
+        "y2": 7.5549382716,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L02-W-P-A-1",
+        "name": "分隔墙 A 2",
+        "levelId": "L02",
+        "x1": 19.3891091636,
+        "y1": 0.3,
+        "x2": 19.3891091636,
+        "y2": 7.5549382716,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L02-W-P-A-2",
+        "name": "分隔墙 A 3",
+        "levelId": "L02",
+        "x1": 23.7242236025,
+        "y1": 0.3,
+        "x2": 23.7242236025,
+        "y2": 7.5549382716,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L02-W-CORE-B",
+        "name": "楼梯分隔墙 B",
+        "levelId": "L02",
+        "x1": 25,
+        "y1": 10.3549382716,
+        "x2": 25,
+        "y2": 17.7,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L02-W-P-B-0",
+        "name": "分隔墙 B 1",
+        "levelId": "L02",
+        "x1": 8.2964618876,
+        "y1": 10.3549382716,
+        "x2": 8.2964618876,
+        "y2": 17.7,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L02-W-P-B-1",
+        "name": "分隔墙 B 2",
+        "levelId": "L02",
+        "x1": 14.6230271451,
+        "y1": 10.3549382716,
+        "x2": 14.6230271451,
+        "y2": 17.7,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      },
+      {
+        "id": "L02-W-P-B-2",
+        "name": "分隔墙 B 3",
+        "levelId": "L02",
+        "x1": 20.9495924027,
+        "y1": 10.3549382716,
+        "x2": 20.9495924027,
+        "y2": 17.7,
+        "thickness": 0.2,
+        "height": 3.35,
+        "kind": "internal",
+        "locked": false
+      }
+    ],
+    "openings": [
+      {
+        "id": "L01-D-STAIR-A",
+        "name": "门 D-STAIR-A",
+        "wallId": "L01-W-C-A",
+        "kind": "door",
+        "offset": 0.7,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-D-P-OFFICE-1",
+        "name": "门 D-P-OFFICE-1",
+        "wallId": "L01-W-C-A",
+        "kind": "door",
+        "offset": 6.1972772909,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-WIN-P-OFFICE-1",
+        "name": "窗 WIN-P-OFFICE-1",
+        "wallId": "L01-W-S",
+        "kind": "window",
+        "offset": 5.8972772909,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L01-D-P-OFFICE-5",
+        "name": "门 D-P-OFFICE-5",
+        "wallId": "L01-W-C-A",
+        "kind": "door",
+        "offset": 14.3918318727,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-WIN-P-OFFICE-5",
+        "name": "窗 WIN-P-OFFICE-5",
+        "wallId": "L01-W-S",
+        "kind": "window",
+        "offset": 14.0918318727,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L01-D-P-SERVICE-1",
+        "name": "门 D-P-SERVICE-1",
+        "wallId": "L01-W-C-A",
+        "kind": "door",
+        "offset": 20.6566663831,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-D-RESERVE-A",
+        "name": "门 D-RESERVE-A",
+        "wallId": "L01-W-C-A",
+        "kind": "door",
+        "offset": 24.8621118012,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-D-STAIR-B",
+        "name": "门 D-STAIR-B",
+        "wallId": "L01-W-C-B",
+        "kind": "door",
+        "offset": 25.5,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-D-P-OFFICE-3",
+        "name": "门 D-P-OFFICE-3",
+        "wallId": "L01-W-C-B",
+        "kind": "door",
+        "offset": 3.3482309438,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-WIN-P-OFFICE-3",
+        "name": "窗 WIN-P-OFFICE-3",
+        "wallId": "L01-W-N",
+        "kind": "window",
+        "offset": 3.0482309438,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L01-D-P-MEETING-1",
+        "name": "门 D-P-MEETING-1",
+        "wallId": "L01-W-C-B",
+        "kind": "door",
+        "offset": 10.5597445163,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-WIN-P-MEETING-1",
+        "name": "窗 WIN-P-MEETING-1",
+        "wallId": "L01-W-N",
+        "kind": "window",
+        "offset": 10.2597445163,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L01-D-P-MEETING-3",
+        "name": "门 D-P-MEETING-3",
+        "wallId": "L01-W-C-B",
+        "kind": "door",
+        "offset": 16.8863097739,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-WIN-P-MEETING-3",
+        "name": "窗 WIN-P-MEETING-3",
+        "wallId": "L01-W-N",
+        "kind": "window",
+        "offset": 16.5863097739,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L01-D-RESERVE-B",
+        "name": "门 D-RESERVE-B",
+        "wallId": "L01-W-C-B",
+        "kind": "door",
+        "offset": 22.0747962014,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-EXIT-A",
+        "name": "门 EXIT-A",
+        "wallId": "L01-W-W",
+        "kind": "door",
+        "offset": 7.9549382716,
+        "width": 1.4,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L01-EXIT-B",
+        "name": "门 EXIT-B",
+        "wallId": "L01-W-E",
+        "kind": "door",
+        "offset": 7.9549382716,
+        "width": 1.4,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L02-D-STAIR-A",
+        "name": "门 D-STAIR-A",
+        "wallId": "L02-W-C-A",
+        "kind": "door",
+        "offset": 0.7,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L02-D-P-OFFICE-2",
+        "name": "门 D-P-OFFICE-2",
+        "wallId": "L02-W-C-A",
+        "kind": "door",
+        "offset": 6.1972772909,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L02-WIN-P-OFFICE-2",
+        "name": "窗 WIN-P-OFFICE-2",
+        "wallId": "L02-W-S",
+        "kind": "window",
+        "offset": 5.8972772909,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L02-D-P-OFFICE-6",
+        "name": "门 D-P-OFFICE-6",
+        "wallId": "L02-W-C-A",
+        "kind": "door",
+        "offset": 14.3918318727,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L02-WIN-P-OFFICE-6",
+        "name": "窗 WIN-P-OFFICE-6",
+        "wallId": "L02-W-S",
+        "kind": "window",
+        "offset": 14.0918318727,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L02-D-P-SERVICE-2",
+        "name": "门 D-P-SERVICE-2",
+        "wallId": "L02-W-C-A",
+        "kind": "door",
+        "offset": 20.6566663831,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L02-D-RESERVE-A",
+        "name": "门 D-RESERVE-A",
+        "wallId": "L02-W-C-A",
+        "kind": "door",
+        "offset": 24.8621118012,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L02-D-STAIR-B",
+        "name": "门 D-STAIR-B",
+        "wallId": "L02-W-C-B",
+        "kind": "door",
+        "offset": 25.5,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L02-D-P-OFFICE-4",
+        "name": "门 D-P-OFFICE-4",
+        "wallId": "L02-W-C-B",
+        "kind": "door",
+        "offset": 3.3482309438,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L02-WIN-P-OFFICE-4",
+        "name": "窗 WIN-P-OFFICE-4",
+        "wallId": "L02-W-N",
+        "kind": "window",
+        "offset": 3.0482309438,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L02-D-P-MEETING-2",
+        "name": "门 D-P-MEETING-2",
+        "wallId": "L02-W-C-B",
+        "kind": "door",
+        "offset": 10.5597445163,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L02-WIN-P-MEETING-2",
+        "name": "窗 WIN-P-MEETING-2",
+        "wallId": "L02-W-N",
+        "kind": "window",
+        "offset": 10.2597445163,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L02-D-P-MEETING-4",
+        "name": "门 D-P-MEETING-4",
+        "wallId": "L02-W-C-B",
+        "kind": "door",
+        "offset": 16.8863097739,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      },
+      {
+        "id": "L02-WIN-P-MEETING-4",
+        "name": "窗 WIN-P-MEETING-4",
+        "wallId": "L02-W-N",
+        "kind": "window",
+        "offset": 16.5863097739,
+        "width": 2.4,
+        "height": 1.6,
+        "sill": 0.9,
+        "locked": false
+      },
+      {
+        "id": "L02-D-RESERVE-B",
+        "name": "门 D-RESERVE-B",
+        "wallId": "L02-W-C-B",
+        "kind": "door",
+        "offset": 22.0747962014,
+        "width": 1.2,
+        "height": 2.2,
+        "sill": 0,
+        "locked": false
+      }
+    ],
+    "constraints": {
+      "maxHeight": 45,
+      "maxFloorAreaRatio": 2,
+      "maxCoverage": 0.45,
+      "minCorridorWidth": 1.8
+    },
+    "appearance": {
+      "wall": "#e8e1d5",
+      "roof": "#5f706b",
+      "glazing": "#9fb8bc",
+      "accent": "#b56e4b"
+    },
+    "provenance": {
+      "kind": "bim-demonstrator",
+      "reference": "TensorArchitect v0.9 BIM 综合示例",
+      "note": "构件、材料系数和机电系统为可编辑的演示输入。含有意保留的梁/风管协调问题，不能直接用于施工。",
+      "geometryReviewed": false
+    },
+    "issues": [],
+    "designRuns": [],
+    "bim": {
+      "schemaVersion": 1,
+      "materials": [
+        {
+          "id": "MAT-CONCRETE",
+          "name": "混凝土 · 演示假设",
+          "color": "#b7afa0",
+          "density": 2400,
+          "unitCost": 480,
+          "carbonFactor": 0.12,
+          "description": "示例输入，用于验证计量计算；密度、材料单价和碳因子须按实际项目更换，不是报价或认证数据。"
+        },
+        {
+          "id": "MAT-MASONRY",
+          "name": "砌体 · 演示假设",
+          "color": "#c8bda8",
+          "density": 1800,
+          "unitCost": 320,
+          "carbonFactor": 0.15,
+          "description": "演示系数，不包含人工、措施费或构造收口。"
+        },
+        {
+          "id": "MAT-STEEL",
+          "name": "钢材 · 演示假设",
+          "color": "#7d98a0",
+          "density": 7850,
+          "unitCost": 36000,
+          "carbonFactor": 1.9,
+          "description": "体积单价演示值；并非实时价格。"
+        },
+        {
+          "id": "MAT-GLASS",
+          "name": "玻璃 · 演示假设",
+          "color": "#7ab2c0",
+          "density": 2500,
+          "unitCost": null,
+          "carbonFactor": null,
+          "description": "价格与碳因子未配置，合计保留未知。"
+        },
+        {
+          "id": "MAT-WOOD",
+          "name": "木材 · 演示假设",
+          "color": "#ab845f",
+          "density": 650,
+          "unitCost": null,
+          "carbonFactor": null,
+          "description": "简化门板示例，非门窗成品工程清单。"
+        }
+      ],
+      "types": [
+        {
+          "id": "TYPE-WALL",
+          "name": "墙 · 示例类型",
+          "category": "wall",
+          "materialId": "MAT-MASONRY",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "WALL",
+            "name": "墙"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-DOOR",
+          "name": "门 · 示例类型",
+          "category": "door",
+          "materialId": "MAT-WOOD",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "DOOR",
+            "name": "门"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-WINDOW",
+          "name": "窗 · 示例类型",
+          "category": "window",
+          "materialId": "MAT-GLASS",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "WINDOW",
+            "name": "窗"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-SPACE",
+          "name": "空间 · 示例类型",
+          "category": "space",
+          "materialId": null,
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "SPACE",
+            "name": "空间"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-SLAB",
+          "name": "楼板 · 示例类型",
+          "category": "slab",
+          "materialId": "MAT-CONCRETE",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "SLAB",
+            "name": "楼板"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-ROOF",
+          "name": "屋面 · 示例类型",
+          "category": "roof",
+          "materialId": "MAT-CONCRETE",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "ROOF",
+            "name": "屋面"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-STAIR",
+          "name": "楼梯 · 示例类型",
+          "category": "stair",
+          "materialId": "MAT-CONCRETE",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "STAIR",
+            "name": "楼梯"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-COLUMN",
+          "name": "柱 · 示例类型",
+          "category": "column",
+          "materialId": "MAT-CONCRETE",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "COLUMN",
+            "name": "柱"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-BEAM",
+          "name": "梁 · 示例类型",
+          "category": "beam",
+          "materialId": "MAT-CONCRETE",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "BEAM",
+            "name": "梁"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-FOUNDATION",
+          "name": "基础 · 示例类型",
+          "category": "foundation",
+          "materialId": "MAT-CONCRETE",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "FOUNDATION",
+            "name": "基础"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-PIPE",
+          "name": "管道 · 示例类型",
+          "category": "pipe",
+          "materialId": "MAT-STEEL",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "PIPE",
+            "name": "管道"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-DUCT",
+          "name": "风管 · 示例类型",
+          "category": "duct",
+          "materialId": "MAT-STEEL",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "DUCT",
+            "name": "风管"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-CABLETRAY",
+          "name": "桥架 · 示例类型",
+          "category": "cabletray",
+          "materialId": "MAT-STEEL",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "CABLETRAY",
+            "name": "桥架"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-EQUIPMENT",
+          "name": "设备 · 示例类型",
+          "category": "equipment",
+          "materialId": "MAT-STEEL",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "EQUIPMENT",
+            "name": "设备"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-RAILING",
+          "name": "栏杆 · 示例类型",
+          "category": "railing",
+          "materialId": "MAT-STEEL",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "RAILING",
+            "name": "栏杆"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "id": "TYPE-FURNITURE",
+          "name": "家具 · 示例类型",
+          "category": "furniture",
+          "materialId": "MAT-WOOD",
+          "description": "可编辑示例类型",
+          "classification": {
+            "system": "TensorArchitect demo",
+            "code": "FURNITURE",
+            "name": "家具"
+          },
+          "properties": [
+            {
+              "set": "TA_Identity",
+              "name": "DesignStatus",
+              "type": "text",
+              "value": "示例待复核",
+              "unit": ""
+            }
+          ]
+        }
+      ],
+      "systems": [
+        {
+          "id": "SYS-AIR",
+          "name": "送风系统 S1",
+          "discipline": "mechanical",
+          "description": "物理管线示例，尚未做风量和压损计算。"
+        },
+        {
+          "id": "SYS-WATER",
+          "name": "给水系统 W1",
+          "discipline": "plumbing",
+          "description": "物理管线示例，尚未做流量和水力计算。"
+        },
+        {
+          "id": "SYS-POWER",
+          "name": "配电桥架 E1",
+          "discipline": "electrical",
+          "description": "桥架实体示例，未设计电气容量。"
+        }
+      ],
+      "elements": [
+        {
+          "id": "BIM-L01-column-1",
+          "name": "框架柱 1.5/2",
+          "category": "column",
+          "levelId": "L01",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 1.275,
+            "y": 1.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-column-2",
+          "name": "框架柱 1.5/16",
+          "category": "column",
+          "levelId": "L01",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 1.275,
+            "y": 15.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-column-3",
+          "name": "框架柱 8.5/2",
+          "category": "column",
+          "levelId": "L01",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 8.275,
+            "y": 1.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-column-4",
+          "name": "框架柱 8.5/16",
+          "category": "column",
+          "levelId": "L01",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 8.275,
+            "y": 15.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-column-5",
+          "name": "框架柱 15.5/2",
+          "category": "column",
+          "levelId": "L01",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 15.275,
+            "y": 1.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-column-6",
+          "name": "框架柱 15.5/16",
+          "category": "column",
+          "levelId": "L01",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 15.275,
+            "y": 15.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-column-7",
+          "name": "框架柱 22.5/2",
+          "category": "column",
+          "levelId": "L01",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 22.275,
+            "y": 1.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-column-8",
+          "name": "框架柱 22.5/16",
+          "category": "column",
+          "levelId": "L01",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 22.275,
+            "y": 15.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-beam-1",
+          "name": "框架梁 Y2",
+          "category": "beam",
+          "levelId": "L01",
+          "typeId": "TYPE-BEAM",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "segment",
+            "start": [
+              1.275,
+              2,
+              3.125
+            ],
+            "end": [
+              22.725,
+              2,
+              3.125
+            ],
+            "section": "rectangle",
+            "width": 0.35,
+            "height": 0.45,
+            "wallThickness": 0
+          }
+        },
+        {
+          "id": "BIM-L01-beam-2",
+          "name": "框架梁 Y16",
+          "category": "beam",
+          "levelId": "L01",
+          "typeId": "TYPE-BEAM",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "segment",
+            "start": [
+              1.275,
+              16,
+              3.125
+            ],
+            "end": [
+              22.725,
+              16,
+              3.125
+            ],
+            "section": "rectangle",
+            "width": 0.35,
+            "height": 0.45,
+            "wallThickness": 0
+          }
+        },
+        {
+          "id": "BIM-L01-duct-1",
+          "name": "送风主风管 · 与梁的协调示例",
+          "category": "duct",
+          "levelId": "L01",
+          "typeId": "TYPE-DUCT",
+          "materialId": null,
+          "systemId": "SYS-AIR",
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "segment",
+            "start": [
+              8.5,
+              1,
+              3
+            ],
+            "end": [
+              8.5,
+              17,
+              3
+            ],
+            "section": "rectangle",
+            "width": 0.6,
+            "height": 0.35,
+            "wallThickness": 0.005
+          }
+        },
+        {
+          "id": "BIM-L01-pipe-1",
+          "name": "给水横管",
+          "category": "pipe",
+          "levelId": "L01",
+          "typeId": "TYPE-PIPE",
+          "materialId": null,
+          "systemId": "SYS-WATER",
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "segment",
+            "start": [
+              2,
+              8,
+              2.7
+            ],
+            "end": [
+              24,
+              8,
+              2.7
+            ],
+            "section": "circle",
+            "diameter": 0.16,
+            "wallThickness": 0.008
+          }
+        },
+        {
+          "id": "BIM-L01-cabletray-1",
+          "name": "电缆桥架",
+          "category": "cabletray",
+          "levelId": "L01",
+          "typeId": "TYPE-CABLETRAY",
+          "materialId": null,
+          "systemId": "SYS-POWER",
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "segment",
+            "start": [
+              3,
+              9.5,
+              2.8
+            ],
+            "end": [
+              24,
+              9.5,
+              2.8
+            ],
+            "section": "rectangle",
+            "width": 0.35,
+            "height": 0.12,
+            "wallThickness": 0.004
+          }
+        },
+        {
+          "id": "BIM-L01-equipment-1",
+          "name": "空调机组示例",
+          "category": "equipment",
+          "levelId": "L01",
+          "typeId": "TYPE-EQUIPMENT",
+          "materialId": null,
+          "systemId": "SYS-AIR",
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 24,
+            "y": 1.5,
+            "z": 0.2,
+            "width": 1.4,
+            "depth": 1,
+            "height": 1.6,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L02-column-1",
+          "name": "框架柱 1.5/2",
+          "category": "column",
+          "levelId": "L02",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 1.275,
+            "y": 1.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L02-column-2",
+          "name": "框架柱 1.5/16",
+          "category": "column",
+          "levelId": "L02",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 1.275,
+            "y": 15.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L02-column-3",
+          "name": "框架柱 8.5/2",
+          "category": "column",
+          "levelId": "L02",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 8.275,
+            "y": 1.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L02-column-4",
+          "name": "框架柱 8.5/16",
+          "category": "column",
+          "levelId": "L02",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 8.275,
+            "y": 15.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L02-column-5",
+          "name": "框架柱 15.5/2",
+          "category": "column",
+          "levelId": "L02",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 15.275,
+            "y": 1.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L02-column-6",
+          "name": "框架柱 15.5/16",
+          "category": "column",
+          "levelId": "L02",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 15.275,
+            "y": 15.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L02-column-7",
+          "name": "框架柱 22.5/2",
+          "category": "column",
+          "levelId": "L02",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 22.275,
+            "y": 1.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L02-column-8",
+          "name": "框架柱 22.5/16",
+          "category": "column",
+          "levelId": "L02",
+          "typeId": "TYPE-COLUMN",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 22.275,
+            "y": 15.775,
+            "z": 0,
+            "width": 0.45,
+            "depth": 0.45,
+            "height": 2.9,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L02-beam-1",
+          "name": "框架梁 Y2",
+          "category": "beam",
+          "levelId": "L02",
+          "typeId": "TYPE-BEAM",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "segment",
+            "start": [
+              1.275,
+              2,
+              3.125
+            ],
+            "end": [
+              22.725,
+              2,
+              3.125
+            ],
+            "section": "rectangle",
+            "width": 0.35,
+            "height": 0.45,
+            "wallThickness": 0
+          }
+        },
+        {
+          "id": "BIM-L02-beam-2",
+          "name": "框架梁 Y16",
+          "category": "beam",
+          "levelId": "L02",
+          "typeId": "TYPE-BEAM",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "segment",
+            "start": [
+              1.275,
+              16,
+              3.125
+            ],
+            "end": [
+              22.725,
+              16,
+              3.125
+            ],
+            "section": "rectangle",
+            "width": 0.35,
+            "height": 0.45,
+            "wallThickness": 0
+          }
+        },
+        {
+          "id": "BIM-L02-duct-1",
+          "name": "送风主风管 · 与梁的协调示例",
+          "category": "duct",
+          "levelId": "L02",
+          "typeId": "TYPE-DUCT",
+          "materialId": null,
+          "systemId": "SYS-AIR",
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "segment",
+            "start": [
+              8.5,
+              1,
+              3
+            ],
+            "end": [
+              8.5,
+              17,
+              3
+            ],
+            "section": "rectangle",
+            "width": 0.6,
+            "height": 0.35,
+            "wallThickness": 0.005
+          }
+        },
+        {
+          "id": "BIM-L02-pipe-1",
+          "name": "给水横管",
+          "category": "pipe",
+          "levelId": "L02",
+          "typeId": "TYPE-PIPE",
+          "materialId": null,
+          "systemId": "SYS-WATER",
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "segment",
+            "start": [
+              2,
+              8,
+              2.7
+            ],
+            "end": [
+              24,
+              8,
+              2.7
+            ],
+            "section": "circle",
+            "diameter": 0.16,
+            "wallThickness": 0.008
+          }
+        },
+        {
+          "id": "BIM-L02-cabletray-1",
+          "name": "电缆桥架",
+          "category": "cabletray",
+          "levelId": "L02",
+          "typeId": "TYPE-CABLETRAY",
+          "materialId": null,
+          "systemId": "SYS-POWER",
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "segment",
+            "start": [
+              3,
+              9.5,
+              2.8
+            ],
+            "end": [
+              24,
+              9.5,
+              2.8
+            ],
+            "section": "rectangle",
+            "width": 0.35,
+            "height": 0.12,
+            "wallThickness": 0.004
+          }
+        },
+        {
+          "id": "BIM-L02-equipment-1",
+          "name": "空调机组示例",
+          "category": "equipment",
+          "levelId": "L02",
+          "typeId": "TYPE-EQUIPMENT",
+          "materialId": null,
+          "systemId": "SYS-AIR",
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 24,
+            "y": 1.5,
+            "z": 0.2,
+            "width": 1.4,
+            "depth": 1,
+            "height": 1.6,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-foundation-1",
+          "name": "独立基础 1.5/2",
+          "category": "foundation",
+          "levelId": "L01",
+          "typeId": "TYPE-FOUNDATION",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 0.7,
+            "y": 1.2,
+            "z": -0.7,
+            "width": 1.6,
+            "depth": 1.6,
+            "height": 0.7,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-foundation-2",
+          "name": "独立基础 1.5/16",
+          "category": "foundation",
+          "levelId": "L01",
+          "typeId": "TYPE-FOUNDATION",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 0.7,
+            "y": 15.2,
+            "z": -0.7,
+            "width": 1.6,
+            "depth": 1.6,
+            "height": 0.7,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-foundation-3",
+          "name": "独立基础 8.5/2",
+          "category": "foundation",
+          "levelId": "L01",
+          "typeId": "TYPE-FOUNDATION",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 7.7,
+            "y": 1.2,
+            "z": -0.7,
+            "width": 1.6,
+            "depth": 1.6,
+            "height": 0.7,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-foundation-4",
+          "name": "独立基础 8.5/16",
+          "category": "foundation",
+          "levelId": "L01",
+          "typeId": "TYPE-FOUNDATION",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 7.7,
+            "y": 15.2,
+            "z": -0.7,
+            "width": 1.6,
+            "depth": 1.6,
+            "height": 0.7,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-foundation-5",
+          "name": "独立基础 15.5/2",
+          "category": "foundation",
+          "levelId": "L01",
+          "typeId": "TYPE-FOUNDATION",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 14.7,
+            "y": 1.2,
+            "z": -0.7,
+            "width": 1.6,
+            "depth": 1.6,
+            "height": 0.7,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-foundation-6",
+          "name": "独立基础 15.5/16",
+          "category": "foundation",
+          "levelId": "L01",
+          "typeId": "TYPE-FOUNDATION",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 14.7,
+            "y": 15.2,
+            "z": -0.7,
+            "width": 1.6,
+            "depth": 1.6,
+            "height": 0.7,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-foundation-7",
+          "name": "独立基础 22.5/2",
+          "category": "foundation",
+          "levelId": "L01",
+          "typeId": "TYPE-FOUNDATION",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 21.7,
+            "y": 1.2,
+            "z": -0.7,
+            "width": 1.6,
+            "depth": 1.6,
+            "height": 0.7,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-foundation-8",
+          "name": "独立基础 22.5/16",
+          "category": "foundation",
+          "levelId": "L01",
+          "typeId": "TYPE-FOUNDATION",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "box",
+            "x": 21.7,
+            "y": 15.2,
+            "z": -0.7,
+            "width": 1.6,
+            "depth": 1.6,
+            "height": 0.7,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "BIM-L01-pipe-2",
+          "name": "给水立管",
+          "category": "pipe",
+          "levelId": "L01",
+          "typeId": "TYPE-PIPE",
+          "materialId": null,
+          "systemId": "SYS-WATER",
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "segment",
+            "start": [
+              2,
+              8,
+              -0.3
+            ],
+            "end": [
+              2,
+              8,
+              6.5
+            ],
+            "section": "circle",
+            "diameter": 0.16,
+            "wallThickness": 0.008
+          }
+        },
+        {
+          "id": "BIM-L01-furniture-1",
+          "name": "带孔展示台",
+          "category": "furniture",
+          "levelId": "L01",
+          "typeId": "TYPE-FURNITURE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": [],
+          "locked": false,
+          "description": "BIM 综合演示构件",
+          "geometry": {
+            "kind": "extrusion",
+            "profile": [
+              [
+                3,
+                3
+              ],
+              [
+                6,
+                3
+              ],
+              [
+                6,
+                4.5
+              ],
+              [
+                5,
+                4.5
+              ],
+              [
+                5,
+                5.5
+              ],
+              [
+                3,
+                5.5
+              ]
+            ],
+            "holes": [
+              [
+                [
+                  3.5,
+                  4.3
+                ],
+                [
+                  4.5,
+                  4.3
+                ],
+                [
+                  4.5,
+                  3.5
+                ],
+                [
+                  3.5,
+                  3.5
+                ]
+              ]
+            ],
+            "z": 0,
+            "height": 0.85
+          }
+        }
+      ],
+      "assignments": [
+        {
+          "objectId": "L01-CIRC",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-STAIR-A",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-P-OFFICE-1",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-P-OFFICE-5",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-P-SERVICE-1",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-RESERVE-A",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-STAIR-B",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-P-OFFICE-3",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-P-MEETING-1",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-P-MEETING-3",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-RESERVE-B",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-CIRC",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-STAIR-A",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-P-OFFICE-2",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-P-OFFICE-6",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-P-SERVICE-2",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-RESERVE-A",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-STAIR-B",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-P-OFFICE-4",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-P-MEETING-2",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-P-MEETING-4",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-RESERVE-B",
+          "typeId": "TYPE-SPACE",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-S",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-N",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-W",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-E",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-C-A",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-C-B",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-CORE-A",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-P-A-0",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-P-A-1",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-P-A-2",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-CORE-B",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-P-B-0",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-P-B-1",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-W-P-B-2",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-S",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-N",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-W",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-E",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-C-A",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-C-B",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-CORE-A",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-P-A-0",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-P-A-1",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-P-A-2",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-CORE-B",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-P-B-0",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-P-B-1",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-W-P-B-2",
+          "typeId": "TYPE-WALL",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-D-STAIR-A",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-D-P-OFFICE-1",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-WIN-P-OFFICE-1",
+          "typeId": "TYPE-WINDOW",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-D-P-OFFICE-5",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-WIN-P-OFFICE-5",
+          "typeId": "TYPE-WINDOW",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-D-P-SERVICE-1",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-D-RESERVE-A",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-D-STAIR-B",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-D-P-OFFICE-3",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-WIN-P-OFFICE-3",
+          "typeId": "TYPE-WINDOW",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-D-P-MEETING-1",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-WIN-P-MEETING-1",
+          "typeId": "TYPE-WINDOW",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-D-P-MEETING-3",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-WIN-P-MEETING-3",
+          "typeId": "TYPE-WINDOW",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-D-RESERVE-B",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-EXIT-A",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L01-EXIT-B",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-D-STAIR-A",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-D-P-OFFICE-2",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-WIN-P-OFFICE-2",
+          "typeId": "TYPE-WINDOW",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-D-P-OFFICE-6",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-WIN-P-OFFICE-6",
+          "typeId": "TYPE-WINDOW",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-D-P-SERVICE-2",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-D-RESERVE-A",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-D-STAIR-B",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-D-P-OFFICE-4",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-WIN-P-OFFICE-4",
+          "typeId": "TYPE-WINDOW",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-D-P-MEETING-2",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-WIN-P-MEETING-2",
+          "typeId": "TYPE-WINDOW",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-D-P-MEETING-4",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-WIN-P-MEETING-4",
+          "typeId": "TYPE-WINDOW",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "L02-D-RESERVE-B",
+          "typeId": "TYPE-DOOR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "slab-L01",
+          "typeId": "TYPE-SLAB",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "slab-L02",
+          "typeId": "TYPE-ROOF",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "stair-L01-STAIR-A-to-L02",
+          "typeId": "TYPE-STAIR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "stair-L01-STAIR-A-to-L02-flight-1",
+          "typeId": "TYPE-STAIR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "stair-L01-STAIR-A-to-L02-flight-2",
+          "typeId": "TYPE-STAIR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "stair-L01-STAIR-A-to-L02-landing",
+          "typeId": "TYPE-SLAB",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "stair-L01-STAIR-B-to-L02",
+          "typeId": "TYPE-STAIR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "stair-L01-STAIR-B-to-L02-flight-1",
+          "typeId": "TYPE-STAIR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "stair-L01-STAIR-B-to-L02-flight-2",
+          "typeId": "TYPE-STAIR",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        },
+        {
+          "objectId": "stair-L01-STAIR-B-to-L02-landing",
+          "typeId": "TYPE-SLAB",
+          "materialId": null,
+          "systemId": null,
+          "phase": "new",
+          "classification": null,
+          "properties": []
+        }
+      ],
+      "suppressedDerivedIds": [],
+      "issues": [],
+      "settings": {
+        "clashTolerance": 0.001,
+        "clearance": 0.05,
+        "currency": "CNY"
+      }
+    },
+    "versions": []
+  },
+  "sources": [],
+  "parameters": [],
+  "tasks": [
+    {
+      "id": "sample-01",
+      "title": "场地三角网竖向与挖填",
+      "toolId": "site.grading",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "公共合成验证输入，不代表实际项目或法定指标"
+        },
+        "units": "m",
+        "nodes": [
+          {
+            "id": "A",
+            "x": 0,
+            "y": 0,
+            "existingZ": 0,
+            "designZ": 1,
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          },
+          {
+            "id": "B",
+            "x": 10,
+            "y": 0,
+            "existingZ": 0,
+            "designZ": -1,
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          },
+          {
+            "id": "C",
+            "x": 0,
+            "y": 10,
+            "existingZ": 0,
+            "designZ": 1,
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          }
+        ],
+        "triangles": [
+          {
+            "id": "T1",
+            "nodeIds": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        ],
+        "contourElevationsM": [
+          0
+        ],
+        "roads": [
+          {
+            "id": "R1",
+            "from": "A",
+            "to": "B",
+            "maxAbsoluteGrade": 0.25,
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          }
+        ]
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-02",
+      "title": "建筑房间与门窗明细",
+      "toolId": "architecture.schedules",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "公共合成验证输入，不代表实际项目或法定指标"
+        },
+        "units": "m",
+        "project": null,
+        "roomData": [],
+        "openingData": []
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": "building-v1:46549:4f20ae5db3ac28cb",
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": [
+        {
+          "targetPath": [
+            "project"
+          ],
+          "source": {
+            "kind": "project"
+          },
+          "targetUnit": "project"
+        }
+      ]
+    },
+    {
+      "id": "sample-03",
+      "title": "显式疏散路径与宽度容量",
+      "toolId": "architecture.egress",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "公共合成验证输入，不代表实际项目或法定指标"
+        },
+        "units": "m",
+        "nodes": [
+          {
+            "id": "ROOM",
+            "label": "合成房间",
+            "kind": "room",
+            "x": 0,
+            "y": 0,
+            "occupants": 20,
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          },
+          {
+            "id": "J",
+            "label": "走道节点",
+            "kind": "junction",
+            "x": 6,
+            "y": 0,
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          },
+          {
+            "id": "EXIT",
+            "label": "显式安全出口",
+            "kind": "exit",
+            "x": 10,
+            "y": 0,
+            "clearWidthM": 1.2,
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          }
+        ],
+        "edges": [
+          {
+            "id": "D",
+            "from": "ROOM",
+            "to": "J",
+            "lengthM": 6,
+            "widthM": 1.2,
+            "direction": "both",
+            "available": true,
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          },
+          {
+            "id": "C",
+            "from": "J",
+            "to": "EXIT",
+            "lengthM": 4,
+            "widthM": 1.5,
+            "direction": "both",
+            "available": true,
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          }
+        ],
+        "criteria": {
+          "maxTravelM": 20,
+          "minWidthM": 1.1,
+          "capacityPersonsPerM": 50,
+          "minimumReachableExits": 1,
+          "source": "公共合成验证输入，不代表实际项目或法定指标"
+        },
+        "assignments": []
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-04",
+      "title": "房间装修构造与净高协调",
+      "toolId": "interiors.finishes",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "公共合成验证输入，不代表实际项目或法定指标"
+        },
+        "units": "m",
+        "project": null,
+        "materials": [
+          {
+            "id": "M1",
+            "name": "合成饰面材料",
+            "densityKgM3": 1000,
+            "unitCostPerM3": 100,
+            "embodiedKgCO2ePerKg": 0.2,
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          }
+        ],
+        "finishes": [
+          {
+            "id": "F1",
+            "name": "合成floor做法",
+            "surface": "floor",
+            "layers": [
+              {
+                "materialId": "M1",
+                "thicknessM": 0.01,
+                "wasteFraction": 0.05,
+                "source": "公共合成验证输入，不代表实际项目或法定指标"
+              }
+            ],
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          },
+          {
+            "id": "W1",
+            "name": "合成wall做法",
+            "surface": "wall",
+            "layers": [
+              {
+                "materialId": "M1",
+                "thicknessM": 0.01,
+                "wasteFraction": 0.05,
+                "source": "公共合成验证输入，不代表实际项目或法定指标"
+              }
+            ],
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          },
+          {
+            "id": "C1",
+            "name": "合成ceiling做法",
+            "surface": "ceiling",
+            "layers": [
+              {
+                "materialId": "M1",
+                "thicknessM": 0.01,
+                "wasteFraction": 0.05,
+                "source": "公共合成验证输入，不代表实际项目或法定指标"
+              }
+            ],
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          }
+        ],
+        "rooms": [
+          {
+            "id": "R1",
+            "name": "合成矩形房间",
+            "spaceId": null,
+            "profile": [
+              [
+                0,
+                0
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                5,
+                4
+              ],
+              [
+                0,
+                4
+              ]
+            ],
+            "holes": [],
+            "floorElevationM": 0,
+            "soffitElevationM": 3.5,
+            "ceilingElevationM": 3,
+            "finishes": {
+              "floor": "F1",
+              "wall": "W1",
+              "ceiling": "C1"
+            },
+            "openings": [
+              {
+                "id": "O1",
+                "ringIndex": 0,
+                "edgeIndex": 0,
+                "offsetM": 1,
+                "widthM": 1,
+                "bottomM": 0,
+                "heightM": 2,
+                "source": "公共合成验证输入，不代表实际项目或法定指标"
+              }
+            ],
+            "services": [
+              {
+                "id": "DUCT1",
+                "bottomElevationM": 3.2,
+                "topElevationM": 3.4,
+                "requiredClearanceM": 0.1,
+                "source": "公共合成验证输入，不代表实际项目或法定指标"
+              }
+            ],
+            "source": "公共合成验证输入，不代表实际项目或法定指标"
+          }
+        ]
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": "building-v1:46549:4f20ae5db3ac28cb",
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": [
+        {
+          "targetPath": [
+            "project"
+          ],
+          "source": {
+            "kind": "project"
+          },
+          "targetUnit": "project"
+        }
+      ]
+    },
+    {
+      "id": "sample-05",
+      "title": "矩形单筋受弯与排筋",
+      "toolId": "structure.rc.rectangular-flexure",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "合成力学验算例；非实际项目材料或规范系数",
+          "standard": "SYNTHETIC-TEST",
+          "edition": "1",
+          "clause": "explicit-section-equilibrium"
+        },
+        "units": {
+          "length": "mm",
+          "stress": "MPa",
+          "moment": "kN·m",
+          "area": "mm²"
+        },
+        "memberId": "SYNTHETIC-RC-1",
+        "objectId": null,
+        "momentDesignKNm": 100,
+        "tensionFace": "bottom",
+        "section": {
+          "widthMm": 300,
+          "heightMm": 500,
+          "coverMm": 25,
+          "stirrupDiameterMm": 8,
+          "minClearSpacingMm": 25,
+          "minClearToDiameterFactor": 1,
+          "source": "合成几何及净距输入"
+        },
+        "material": {
+          "fcDesignMPa": 14.3,
+          "fyDesignMPa": 360,
+          "alpha1": 1,
+          "xiLimit": 0.518,
+          "rhoMin": 0.002,
+          "minimumRatioBasis": "gross",
+          "source": "合成明确参数；未进行项目适用性判断"
+        },
+        "bars": {
+          "diametersMm": [
+            16,
+            18,
+            20,
+            22,
+            25
+          ],
+          "minCount": 2,
+          "maxCount": 8,
+          "provided": {
+            "diameterMm": 20,
+            "count": 4
+          },
+          "source": "合成候选清单及已给定配筋"
+        }
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-06",
+      "title": "房间分项负荷与系统同时峰值",
+      "toolId": "hvac.room-load-series",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+        },
+        "mode": "supplied-component-loads",
+        "air": {
+          "dryAirDensityKgM3": 1.2,
+          "specificHeatJPerKgK": 1000,
+          "latentHeatJPerKg": 2500000,
+          "source": "SYNTHETIC-TEST：明示定物性"
+        },
+        "intervals": [
+          {
+            "id": "H1",
+            "start": "2026-07-01T09:00:00+08:00",
+            "end": "2026-07-01T10:00:00+08:00",
+            "outdoorTemperatureC": 32,
+            "outdoorHumidityRatio": 0.012
+          },
+          {
+            "id": "H2",
+            "start": "2026-07-01T10:00:00+08:00",
+            "end": "2026-07-01T11:00:00+08:00",
+            "outdoorTemperatureC": 30,
+            "outdoorHumidityRatio": 0.01
+          }
+        ],
+        "systems": [
+          {
+            "id": "SYS-1",
+            "name": "合成空调系统",
+            "coolingCapacityW": 7000,
+            "heatingCapacityW": 5000,
+            "capacitySource": "SYNTHETIC-TEST：明示容量"
+          }
+        ],
+        "rooms": [
+          {
+            "id": "ROOM-A",
+            "name": "合成房间 A",
+            "spaceId": null,
+            "systemId": "SYS-1",
+            "areaM2": 40,
+            "indoorTemperatureC": 24,
+            "indoorHumidityRatio": 0.008,
+            "loadSource": "SYNTHETIC-TEST：非动态模拟结果，仅验证逐时汇总",
+            "series": [
+              {
+                "intervalId": "H1",
+                "envelopeSensibleW": 200,
+                "solarSensibleW": 100,
+                "internalSensibleW": 1000,
+                "internalLatentW": 100,
+                "outdoorAirM3S": 0.1,
+                "source": "SYNTHETIC-TEST：明示分项平均负荷，已排除本工具另算的新风项"
+              },
+              {
+                "intervalId": "H2",
+                "envelopeSensibleW": 200,
+                "solarSensibleW": 100,
+                "internalSensibleW": 100,
+                "internalLatentW": 100,
+                "outdoorAirM3S": 0.1,
+                "source": "SYNTHETIC-TEST：明示分项平均负荷，已排除本工具另算的新风项"
+              }
+            ]
+          },
+          {
+            "id": "ROOM-B",
+            "name": "合成房间 B",
+            "spaceId": null,
+            "systemId": "SYS-1",
+            "areaM2": 30,
+            "indoorTemperatureC": 24,
+            "indoorHumidityRatio": 0.008,
+            "loadSource": "SYNTHETIC-TEST：非动态模拟结果，仅验证逐时汇总",
+            "series": [
+              {
+                "intervalId": "H1",
+                "envelopeSensibleW": 200,
+                "solarSensibleW": 100,
+                "internalSensibleW": 100,
+                "internalLatentW": 100,
+                "outdoorAirM3S": 0.1,
+                "source": "SYNTHETIC-TEST：明示分项平均负荷，已排除本工具另算的新风项"
+              },
+              {
+                "intervalId": "H2",
+                "envelopeSensibleW": 200,
+                "solarSensibleW": 100,
+                "internalSensibleW": 1000,
+                "internalLatentW": 100,
+                "outdoorAirM3S": 0.1,
+                "source": "SYNTHETIC-TEST：明示分项平均负荷，已排除本工具另算的新风项"
+              }
+            ]
+          }
+        ]
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-07",
+      "title": "配电树负荷、压降与给定保护参数核对",
+      "toolId": "electrical.distribution-tree",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+        },
+        "source": {
+          "id": "SUPPLY",
+          "name": "合成 400 V 电源",
+          "phase": "three-phase-balanced",
+          "voltageV": 400,
+          "capacityVA": 50000,
+          "source": "SYNTHETIC-TEST：明示电源"
+        },
+        "circuits": [
+          {
+            "id": "MAIN",
+            "parentId": "SUPPLY",
+            "name": "主干",
+            "loads": [],
+            "cable": {
+              "lengthM": 50,
+              "resistanceOhmPerKm": 1,
+              "reactanceOhmPerKm": 0,
+              "tabulatedAmpacityA": 40,
+              "correctionFactors": [
+                {
+                  "id": "temperature",
+                  "factor": 1,
+                  "source": "SYNTHETIC-TEST：校正系数 1"
+                }
+              ],
+              "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+            },
+            "protection": {
+              "ratingA": 32,
+              "conventionalOperatingCurrentA": 40,
+              "overloadLimitFactor": 1.45,
+              "breakingCapacityA": 6000,
+              "prospectiveShortCircuitA": 3000,
+              "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+            },
+            "maxVoltageDeviationFraction": 0.05,
+            "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+          },
+          {
+            "id": "A",
+            "parentId": "MAIN",
+            "name": "分路 A",
+            "loads": [
+              {
+                "id": "A-load",
+                "name": "分路 A负荷",
+                "installedRealPowerW": 4000,
+                "coincidentFactor": 1,
+                "powerFactor": 1,
+                "reactiveMode": "lagging",
+                "source": "SYNTHETIC-TEST：同时运行电负荷"
+              }
+            ],
+            "cable": {
+              "lengthM": 20,
+              "resistanceOhmPerKm": 1,
+              "reactanceOhmPerKm": 0,
+              "tabulatedAmpacityA": 40,
+              "correctionFactors": [
+                {
+                  "id": "temperature",
+                  "factor": 1,
+                  "source": "SYNTHETIC-TEST：校正系数 1"
+                }
+              ],
+              "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+            },
+            "protection": {
+              "ratingA": 32,
+              "conventionalOperatingCurrentA": 40,
+              "overloadLimitFactor": 1.45,
+              "breakingCapacityA": 6000,
+              "prospectiveShortCircuitA": 3000,
+              "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+            },
+            "maxVoltageDeviationFraction": 0.05,
+            "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+          },
+          {
+            "id": "B",
+            "parentId": "MAIN",
+            "name": "分路 B",
+            "loads": [
+              {
+                "id": "B-load",
+                "name": "分路 B负荷",
+                "installedRealPowerW": 8000,
+                "coincidentFactor": 1,
+                "powerFactor": 1,
+                "reactiveMode": "lagging",
+                "source": "SYNTHETIC-TEST：同时运行电负荷"
+              }
+            ],
+            "cable": {
+              "lengthM": 30,
+              "resistanceOhmPerKm": 1,
+              "reactanceOhmPerKm": 0,
+              "tabulatedAmpacityA": 40,
+              "correctionFactors": [
+                {
+                  "id": "temperature",
+                  "factor": 1,
+                  "source": "SYNTHETIC-TEST：校正系数 1"
+                }
+              ],
+              "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+            },
+            "protection": {
+              "ratingA": 32,
+              "conventionalOperatingCurrentA": 40,
+              "overloadLimitFactor": 1.45,
+              "breakingCapacityA": 6000,
+              "prospectiveShortCircuitA": 3000,
+              "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+            },
+            "maxVoltageDeviationFraction": 0.05,
+            "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+          }
+        ]
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-08",
+      "title": "弱电网络、PoE、存储和 UPS 容量",
+      "toolId": "intelligent.network-capacity",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+        },
+        "switches": [
+          {
+            "id": "SW-CORE",
+            "name": "合成核心",
+            "parentSwitchId": null,
+            "endpointPorts": 8,
+            "interSwitchPorts": 4,
+            "poePorts": 0,
+            "poePortLimitW": 0,
+            "poeBudgetW": 0,
+            "uplinkCapacityMbps": 1000,
+            "baseInputPowerW": 30,
+            "poeSupplyEfficiency": 0.9,
+            "source": "SYNTHETIC-TEST"
+          },
+          {
+            "id": "SW-EDGE",
+            "name": "合成接入",
+            "parentSwitchId": "SW-CORE",
+            "endpointPorts": 8,
+            "interSwitchPorts": 2,
+            "poePorts": 8,
+            "poePortLimitW": 30,
+            "poeBudgetW": 120,
+            "uplinkCapacityMbps": 100,
+            "baseInputPowerW": 20,
+            "poeSupplyEfficiency": 0.8,
+            "source": "SYNTHETIC-TEST"
+          }
+        ],
+        "devices": [
+          {
+            "id": "CAM-1",
+            "name": "合成摄像机",
+            "switchId": "SW-EDGE",
+            "portCount": 1,
+            "poweredPortCount": 1,
+            "poeAllocationPerPortW": 16,
+            "localInputPowerW": 0,
+            "upstreamBandwidthMbps": 8,
+            "recordingBitrateMbps": 8,
+            "recordingFraction": 1,
+            "source": "SYNTHETIC-TEST"
+          },
+          {
+            "id": "AP-1",
+            "name": "合成接入点",
+            "switchId": "SW-EDGE",
+            "portCount": 1,
+            "poweredPortCount": 1,
+            "poeAllocationPerPortW": 24,
+            "localInputPowerW": 0,
+            "upstreamBandwidthMbps": 40,
+            "recordingBitrateMbps": 0,
+            "recordingFraction": 0,
+            "source": "SYNTHETIC-TEST"
+          }
+        ],
+        "storage": {
+          "retentionDays": 7,
+          "overheadFactor": 1.1,
+          "usableCapacityTB": 2,
+          "source": "SYNTHETIC-TEST"
+        },
+        "ups": {
+          "loadPowerFactor": 0.8,
+          "ratedPowerW": 400,
+          "ratedVA": 500,
+          "batteryNominalWh": 200,
+          "usableFraction": 0.8,
+          "inverterEfficiency": 0.8,
+          "idleInputPowerW": 5,
+          "requiredRuntimeHours": 1,
+          "source": "SYNTHETIC-TEST"
+        }
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-09",
+      "title": "供水树流量、阻力与服务压力",
+      "toolId": "plumbing.pressure-tree",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+        },
+        "source": {
+          "id": "WATER",
+          "name": "合成市政边界",
+          "elevationM": 0,
+          "pressurePa": 300000,
+          "source": "SYNTHETIC-TEST：给定边界压力"
+        },
+        "fluid": {
+          "densityKgM3": 1000,
+          "dynamicViscosityPaS": 0.001,
+          "gravityMS2": 9.81,
+          "source": "SYNTHETIC-TEST：给定水物性"
+        },
+        "nodes": [
+          {
+            "id": "JUNCTION",
+            "parentId": "WATER",
+            "name": "JUNCTION",
+            "elevationM": 0,
+            "demandM3S": 0,
+            "requiredPressurePa": 100000,
+            "maxPressurePa": 500000,
+            "limitSource": "SYNTHETIC-TEST：给定服务压力范围",
+            "pipe": {
+              "id": "PIPE-JUNCTION",
+              "lengthM": 10,
+              "diameterM": 0.05,
+              "roughnessM": 0,
+              "minorLossCoefficient": 0,
+              "maxVelocityMS": 2,
+              "source": "SYNTHETIC-TEST：明示管道物性和局部损失"
+            }
+          },
+          {
+            "id": "TAP-A",
+            "parentId": "JUNCTION",
+            "name": "TAP-A",
+            "elevationM": 3,
+            "demandM3S": 0.0002,
+            "requiredPressurePa": 100000,
+            "maxPressurePa": 500000,
+            "limitSource": "SYNTHETIC-TEST：给定服务压力范围",
+            "pipe": {
+              "id": "PIPE-TAP-A",
+              "lengthM": 10,
+              "diameterM": 0.025,
+              "roughnessM": 0,
+              "minorLossCoefficient": 0,
+              "maxVelocityMS": 2,
+              "source": "SYNTHETIC-TEST：明示管道物性和局部损失"
+            }
+          },
+          {
+            "id": "TAP-B",
+            "parentId": "JUNCTION",
+            "name": "TAP-B",
+            "elevationM": 6,
+            "demandM3S": 0.0003,
+            "requiredPressurePa": 100000,
+            "maxPressurePa": 500000,
+            "limitSource": "SYNTHETIC-TEST：给定服务压力范围",
+            "pipe": {
+              "id": "PIPE-TAP-B",
+              "lengthM": 10,
+              "diameterM": 0.025,
+              "roughnessM": 0,
+              "minorLossCoefficient": 0,
+              "maxVelocityMS": 2,
+              "source": "SYNTHETIC-TEST：明示管道物性和局部损失"
+            }
+          }
+        ]
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-10",
+      "title": "消防报警联动矩阵与场景核对",
+      "toolId": "fire.cause-effect",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+        },
+        "signals": [
+          {
+            "id": "SMOKE-A",
+            "name": "合成烟感 A",
+            "kind": "automatic",
+            "zoneId": "ZONE-1",
+            "source": "SYNTHETIC-TEST"
+          },
+          {
+            "id": "SMOKE-B",
+            "name": "合成烟感 B",
+            "kind": "automatic",
+            "zoneId": "ZONE-1",
+            "source": "SYNTHETIC-TEST"
+          },
+          {
+            "id": "FAN-RUN",
+            "name": "合成风机反馈",
+            "kind": "status",
+            "zoneId": "ZONE-1",
+            "source": "SYNTHETIC-TEST"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "FAN",
+            "name": "合成排烟风机",
+            "states": [
+              "stopped",
+              "running"
+            ],
+            "safeState": "stopped",
+            "feedbackSignalId": "FAN-RUN",
+            "source": "SYNTHETIC-TEST"
+          }
+        ],
+        "rules": [
+          {
+            "id": "R1",
+            "name": "合成双信号触发",
+            "condition": {
+              "operator": "all",
+              "signalIds": [
+                "SMOKE-A",
+                "SMOKE-B"
+              ]
+            },
+            "actions": [
+              {
+                "outputId": "FAN",
+                "state": "running",
+                "delaySeconds": 0
+              }
+            ],
+            "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "S1",
+            "name": "两信号合成测试",
+            "activeSignalIds": [
+              "SMOKE-A",
+              "SMOKE-B"
+            ],
+            "expectedOutputs": [
+              {
+                "outputId": "FAN",
+                "state": "running",
+                "maxDelaySeconds": 1
+              }
+            ],
+            "source": "SYNTHETIC-TEST"
+          }
+        ]
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-11",
+      "title": "三维杆系工况、组合与包络",
+      "toolId": "structure.frame3d.combinations",
+      "enabled": true,
+      "input": {
+        "format": "tensorarchitect-frame3d",
+        "schemaVersion": 1,
+        "id": "synthetic-frame3d-cantilever",
+        "name": "三维悬臂独立解析验证算例（合成输入）",
+        "units": {
+          "length": "m",
+          "force": "N",
+          "stress": "Pa",
+          "mass": "kg",
+          "rotation": "rad"
+        },
+        "basis": {
+          "source": "合成解析基准；不是实际工程输入或规范组合。E=200 GPa、G=80 GPa、L=4 m。"
+        },
+        "nodes": [
+          {
+            "id": "A",
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "restraints": [
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          },
+          {
+            "id": "B",
+            "position": [
+              4,
+              0,
+              0
+            ],
+            "restraints": [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        ],
+        "materials": [
+          {
+            "id": "MAT",
+            "E": 200000000000,
+            "G": 80000000000,
+            "density": 7850,
+            "source": "合成线弹性材料参数；未按工程材料牌号选取。"
+          }
+        ],
+        "sections": [
+          {
+            "id": "SEC",
+            "A": 0.02,
+            "Iy": 0.00002,
+            "Iz": 0.00005,
+            "J": 0.00001,
+            "source": "独立指定主轴截面特性，仅供解析核对；未用于实际构件选型。"
+          }
+        ],
+        "members": [
+          {
+            "id": "M1",
+            "from": "A",
+            "to": "B",
+            "materialId": "MAT",
+            "sectionId": "SEC",
+            "localY": [
+              0,
+              1,
+              0
+            ],
+            "objectId": null
+          }
+        ],
+        "loadCases": [
+          {
+            "id": "P",
+            "name": "三向端力与端矩",
+            "source": "合成验算载荷；六个分量显式给出。",
+            "nodalLoads": [
+              {
+                "nodeId": "B",
+                "forces": [
+                  1000,
+                  -2000,
+                  3000
+                ],
+                "moments": [
+                  400,
+                  500,
+                  -600
+                ]
+              }
+            ],
+            "memberLoads": []
+          },
+          {
+            "id": "G",
+            "name": "显式自重",
+            "source": "density × A × 显式重力加速度；无其他构造恒载。",
+            "nodalLoads": [],
+            "memberLoads": [],
+            "gravity": {
+              "acceleration": [
+                0,
+                0,
+                -9.81
+              ],
+              "source": "本合成验算取 g=9.81 m/s²；方向为全局 -Z。"
+            }
+          }
+        ],
+        "combinations": [
+          {
+            "id": "C1",
+            "name": "显式系数测试组合",
+            "source": "仅为线性组合数值测试，1.2/1.5不是本程序确定的规范系数。",
+            "limitState": "other",
+            "factors": [
+              {
+                "caseId": "G",
+                "factor": 1.2
+              },
+              {
+                "caseId": "P",
+                "factor": 1.5
+              }
+            ]
+          },
+          {
+            "id": "C2",
+            "name": "反向端载组合",
+            "source": "仅为负系数和控制组合包络验证。",
+            "limitState": "other",
+            "factors": [
+              {
+                "caseId": "G",
+                "factor": 1
+              },
+              {
+                "caseId": "P",
+                "factor": -1
+              }
+            ]
+          }
+        ],
+        "assumptions": [
+          "理想刚接悬臂，根部六自由度固定。",
+          "小变形线弹性；不含剪切变形、二阶效应、屈服或材料规范验算。"
+        ]
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-12",
+      "title": "分时能源与运营碳",
+      "toolId": "energy.operational.calculate",
+      "enabled": true,
+      "input": {
+        "format": "tensorarchitect-operational-energy",
+        "schemaVersion": 1,
+        "id": "synthetic-system-design",
+        "name": "合成三小时设备与光伏方案（非项目预测）",
+        "basis": {
+          "source": "独立手算用的合成三小时时序；功率、COP及碳因子均为测试输入，不是规范推荐值或真实项目数据",
+          "date": "2026-12-08"
+        },
+        "boundary": {
+          "floorAreaM2": 100,
+          "areaSource": "合成面积100平方米",
+          "weatherKey": "synthetic-common-weather",
+          "weatherSource": "合成测试标识，不含已验证气象文件",
+          "useProfileKey": "synthetic-common-use",
+          "useProfileSource": "两种方案完全相同的合成使用时段与辅助电需求",
+          "thermalServiceKey": "synthetic-common-service",
+          "thermalServiceSource": "固定服务边界：前1小时供暖8kW、后2小时供冷12kW；不计算动态建筑负荷"
+        },
+        "period": {
+          "start": "2026-01-01T00:00:00+08:00",
+          "end": "2026-01-01T03:00:00+08:00"
+        },
+        "systems": {
+          "heating": {
+            "carrier": "electricity",
+            "source": "明示供热COP，不含辅助电需求"
+          },
+          "cooling": {
+            "carrier": "electricity",
+            "source": "明示供冷COP，不含辅助电需求"
+          },
+          "photovoltaic": {
+            "maximumExportKW": 1,
+            "source": "合成交流侧可用光伏曲线，自用优先，最多外送1kW，剩余弃用"
+          }
+        },
+        "steps": [
+          {
+            "id": "hour-1",
+            "start": "2026-01-01T00:00:00+08:00",
+            "end": "2026-01-01T01:00:00+08:00",
+            "source": "合成均值功率，独立于冷热机的其他电负荷合计1.5kW",
+            "heatingDemandKW": 8,
+            "coolingDemandKW": 0,
+            "heatingPerformanceRatio": 4,
+            "coolingPerformanceRatio": 3,
+            "performanceSource": "合成COP4/3，非设备性能证明",
+            "electricLoadsKW": {
+              "fans": 0.2,
+              "pumps": 0.1,
+              "lighting": 0.5,
+              "equipment": 0.4,
+              "other": 0.3
+            },
+            "pvGenerationKW": 0,
+            "gridCarbonKgCO2ePerKWh": 0.5,
+            "districtHeatCarbonKgCO2ePerKWh": 0.2,
+            "carbonFactorSource": "合成电/热因子0.5/0.2；购热因子在本电供热工况未使用，保留同一情景边界"
+          },
+          {
+            "id": "hours-2-3",
+            "start": "2026-01-01T01:00:00+08:00",
+            "end": "2026-01-01T03:00:00+08:00",
+            "source": "合成均值功率；时长2小时，非1小时",
+            "heatingDemandKW": 0,
+            "coolingDemandKW": 12,
+            "heatingPerformanceRatio": 4,
+            "coolingPerformanceRatio": 3,
+            "performanceSource": "合成COP4/3，非设备性能证明",
+            "electricLoadsKW": {
+              "fans": 0.2,
+              "pumps": 0.1,
+              "lighting": 0.5,
+              "equipment": 0.4,
+              "other": 0.3
+            },
+            "pvGenerationKW": 8,
+            "gridCarbonKgCO2ePerKWh": 0.5,
+            "districtHeatCarbonKgCO2ePerKWh": 0.2,
+            "carbonFactorSource": "与基准一致的合成因子，不是项目默认值"
+          }
+        ]
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-13",
+      "title": "同服务边界能源方案比较",
+      "toolId": "energy.operational.compare",
+      "enabled": true,
+      "input": {
+        "baseline": {
+          "format": "tensorarchitect-operational-energy",
+          "schemaVersion": 1,
+          "id": "synthetic-system-baseline",
+          "name": "合成三小时基准设备（非项目预测）",
+          "basis": {
+            "source": "独立手算用的合成三小时时序；功率、COP及碳因子均为测试输入，不是规范推荐值或真实项目数据",
+            "date": "2026-12-08"
+          },
+          "boundary": {
+            "floorAreaM2": 100,
+            "areaSource": "合成面积100平方米",
+            "weatherKey": "synthetic-common-weather",
+            "weatherSource": "合成测试标识，不含已验证气象文件",
+            "useProfileKey": "synthetic-common-use",
+            "useProfileSource": "两种方案完全相同的合成使用时段与辅助电需求",
+            "thermalServiceKey": "synthetic-common-service",
+            "thermalServiceSource": "固定服务边界：前1小时供暖8kW、后2小时供冷12kW；不计算动态建筑负荷"
+          },
+          "period": {
+            "start": "2026-01-01T00:00:00+08:00",
+            "end": "2026-01-01T03:00:00+08:00"
+          },
+          "systems": {
+            "heating": {
+              "carrier": "electricity",
+              "source": "明示供热COP，不含辅助电需求"
+            },
+            "cooling": {
+              "carrier": "electricity",
+              "source": "明示供冷COP，不含辅助电需求"
+            },
+            "photovoltaic": {
+              "maximumExportKW": 1,
+              "source": "基准无光伏发电，外送限额仅保留同一接入条件"
+            }
+          },
+          "steps": [
+            {
+              "id": "hour-1",
+              "start": "2026-01-01T00:00:00+08:00",
+              "end": "2026-01-01T01:00:00+08:00",
+              "source": "合成均值功率，独立于冷热机的其他电负荷合计1.5kW",
+              "heatingDemandKW": 8,
+              "coolingDemandKW": 0,
+              "heatingPerformanceRatio": 2,
+              "coolingPerformanceRatio": 2,
+              "performanceSource": "合成基准COP2/2；冷热服务需求与方案相同",
+              "electricLoadsKW": {
+                "fans": 0.2,
+                "pumps": 0.1,
+                "lighting": 0.5,
+                "equipment": 0.4,
+                "other": 0.3
+              },
+              "pvGenerationKW": 0,
+              "gridCarbonKgCO2ePerKWh": 0.5,
+              "districtHeatCarbonKgCO2ePerKWh": 0.2,
+              "carbonFactorSource": "合成电/热因子0.5/0.2；购热因子在本电供热工况未使用，保留同一情景边界"
+            },
+            {
+              "id": "hours-2-3",
+              "start": "2026-01-01T01:00:00+08:00",
+              "end": "2026-01-01T03:00:00+08:00",
+              "source": "合成均值功率；时长2小时，非1小时",
+              "heatingDemandKW": 0,
+              "coolingDemandKW": 12,
+              "heatingPerformanceRatio": 2,
+              "coolingPerformanceRatio": 2,
+              "performanceSource": "合成基准COP2/2；冷热服务需求与方案相同",
+              "electricLoadsKW": {
+                "fans": 0.2,
+                "pumps": 0.1,
+                "lighting": 0.5,
+                "equipment": 0.4,
+                "other": 0.3
+              },
+              "pvGenerationKW": 0,
+              "gridCarbonKgCO2ePerKWh": 0.5,
+              "districtHeatCarbonKgCO2ePerKWh": 0.2,
+              "carbonFactorSource": "与基准一致的合成因子，不是项目默认值"
+            }
+          ]
+        },
+        "design": {
+          "format": "tensorarchitect-operational-energy",
+          "schemaVersion": 1,
+          "id": "synthetic-system-design",
+          "name": "合成三小时设备与光伏方案（非项目预测）",
+          "basis": {
+            "source": "独立手算用的合成三小时时序；功率、COP及碳因子均为测试输入，不是规范推荐值或真实项目数据",
+            "date": "2026-12-08"
+          },
+          "boundary": {
+            "floorAreaM2": 100,
+            "areaSource": "合成面积100平方米",
+            "weatherKey": "synthetic-common-weather",
+            "weatherSource": "合成测试标识，不含已验证气象文件",
+            "useProfileKey": "synthetic-common-use",
+            "useProfileSource": "两种方案完全相同的合成使用时段与辅助电需求",
+            "thermalServiceKey": "synthetic-common-service",
+            "thermalServiceSource": "固定服务边界：前1小时供暖8kW、后2小时供冷12kW；不计算动态建筑负荷"
+          },
+          "period": {
+            "start": "2026-01-01T00:00:00+08:00",
+            "end": "2026-01-01T03:00:00+08:00"
+          },
+          "systems": {
+            "heating": {
+              "carrier": "electricity",
+              "source": "明示供热COP，不含辅助电需求"
+            },
+            "cooling": {
+              "carrier": "electricity",
+              "source": "明示供冷COP，不含辅助电需求"
+            },
+            "photovoltaic": {
+              "maximumExportKW": 1,
+              "source": "合成交流侧可用光伏曲线，自用优先，最多外送1kW，剩余弃用"
+            }
+          },
+          "steps": [
+            {
+              "id": "hour-1",
+              "start": "2026-01-01T00:00:00+08:00",
+              "end": "2026-01-01T01:00:00+08:00",
+              "source": "合成均值功率，独立于冷热机的其他电负荷合计1.5kW",
+              "heatingDemandKW": 8,
+              "coolingDemandKW": 0,
+              "heatingPerformanceRatio": 4,
+              "coolingPerformanceRatio": 3,
+              "performanceSource": "合成COP4/3，非设备性能证明",
+              "electricLoadsKW": {
+                "fans": 0.2,
+                "pumps": 0.1,
+                "lighting": 0.5,
+                "equipment": 0.4,
+                "other": 0.3
+              },
+              "pvGenerationKW": 0,
+              "gridCarbonKgCO2ePerKWh": 0.5,
+              "districtHeatCarbonKgCO2ePerKWh": 0.2,
+              "carbonFactorSource": "合成电/热因子0.5/0.2；购热因子在本电供热工况未使用，保留同一情景边界"
+            },
+            {
+              "id": "hours-2-3",
+              "start": "2026-01-01T01:00:00+08:00",
+              "end": "2026-01-01T03:00:00+08:00",
+              "source": "合成均值功率；时长2小时，非1小时",
+              "heatingDemandKW": 0,
+              "coolingDemandKW": 12,
+              "heatingPerformanceRatio": 4,
+              "coolingPerformanceRatio": 3,
+              "performanceSource": "合成COP4/3，非设备性能证明",
+              "electricLoadsKW": {
+                "fans": 0.2,
+                "pumps": 0.1,
+                "lighting": 0.5,
+                "equipment": 0.4,
+                "other": 0.3
+              },
+              "pvGenerationKW": 8,
+              "gridCarbonKgCO2ePerKWh": 0.5,
+              "districtHeatCarbonKgCO2ePerKWh": 0.2,
+              "carbonFactorSource": "与基准一致的合成因子，不是项目默认值"
+            }
+          ]
+        }
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-14",
+      "title": "房间稳态显热收支",
+      "toolId": "hvac.sensible-room-balance",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "人工构造的定常算术验证样例，不是实际建筑设计条件"
+        },
+        "indoorTemperatureC": 24,
+        "envelope": [
+          {
+            "id": "wall",
+            "areaM2": 10,
+            "uValueWPerM2K": 2,
+            "adjacentTemperatureC": 34,
+            "source": "验证样例：10 m²，U=2 W/(m²·K)，边界34°C"
+          }
+        ],
+        "gains": [
+          {
+            "id": "solar",
+            "kind": "solar",
+            "sensibleW": 100,
+            "source": "验证样例：显式100 W太阳显热"
+          },
+          {
+            "id": "equipment",
+            "kind": "internal",
+            "sensibleW": 200,
+            "source": "验证样例：显式200 W室内显热"
+          }
+        ],
+        "outdoorAir": {
+          "flowM3S": 0.1,
+          "temperatureC": 34,
+          "densityKgM3": 1.2,
+          "specificHeatJPerKgK": 1000,
+          "source": "验证样例：定常空气物性及流量"
+        }
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-15",
+      "title": "明确指标的新风量",
+      "toolId": "hvac.ventilation-demand",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "人工构造算术验证；所列数值不是规范推荐指标"
+        },
+        "occupants": 20,
+        "areaM2": 100,
+        "personRateLSPerPerson": 5,
+        "areaRateLSPerM2": 0.5,
+        "personRateSource": "验证样例5 L/(s·人)",
+        "areaRateSource": "验证样例0.5 L/(s·m²)",
+        "combination": "sum"
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-16",
+      "title": "电负荷与支路压降",
+      "toolId": "electrical.load-and-drop",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "人工构造的正弦稳态验证回路"
+        },
+        "phase": "single-phase",
+        "voltageV": 230,
+        "loads": [
+          {
+            "id": "load-1",
+            "installedRealPowerW": 4600,
+            "demandFactor": 0.5,
+            "powerFactor": 0.8,
+            "reactiveMode": "lagging",
+            "source": "验证样例：电气输入功率、需用系数、位移功率因数"
+          }
+        ],
+        "branch": {
+          "oneWayResistanceOhm": 0.2,
+          "oneWayReactanceOhm": 0.1,
+          "source": "验证样例：等阻抗去回导体的每根单程总阻抗"
+        }
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-17",
+      "title": "合理公式雨水峰值流量",
+      "toolId": "plumbing.rational-rainwater",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "人工构造算术验证，不是当地暴雨参数"
+        },
+        "intensityMmPerHour": 100,
+        "intensitySource": "验证样例：给定均匀100 mm/h",
+        "catchments": [
+          {
+            "id": "roof",
+            "areaM2": 1000,
+            "runoffCoefficient": 0.8,
+            "source": "验证样例：明确面积与系数"
+          }
+        ]
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    },
+    {
+      "id": "sample-18",
+      "title": "给定工况水泵输入功率",
+      "toolId": "plumbing.pump-input-power",
+      "enabled": true,
+      "input": {
+        "basis": {
+          "source": "人工构造的定效率功率验证样例"
+        },
+        "flowM3S": 0.01,
+        "totalHeadM": 20,
+        "densityKgM3": 1000,
+        "gravityMS2": 9.81,
+        "pumpEfficiency": 0.8,
+        "motorEfficiency": 0.9,
+        "driveEfficiency": 1,
+        "operatingPointSource": "验证样例：显式流量、总扬程、密度与重力",
+        "efficiencySource": "验证样例：给定泵/电机效率；无额外传动损失取1"
+      },
+      "basis": {
+        "status": "provisional",
+        "source": "公共合成软件验证算例；不是实际项目条件"
+      },
+      "projectKey": null,
+      "objectIds": [],
+      "spaceIds": [],
+      "dependsOn": [],
+      "bindings": []
+    }
+  ],
+  "reviews": [],
+  "requiredDisciplines": [
+    "site",
+    "architecture",
+    "structure",
+    "hvac",
+    "plumbing",
+    "fire",
+    "electrical",
+    "intelligent",
+    "interiors",
+    "energy"
+  ]
+}

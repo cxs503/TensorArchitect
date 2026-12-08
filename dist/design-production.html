@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#143f36"><title>全专业设计生产 · TensorArchitect</title><link rel="stylesheet" href="./design-production.css"></head>
+<body data-design-production>
+<a class="skip-link" href="#production-main">跳到设计工作区</a>
+<header class="platform-header"><a class="brand" href="./"><span class="brand-mark">TA</span><span><strong>TensorArchitect</strong><small>全专业设计生产</small></span></a><nav class="platform-nav" aria-label="平台导航"><a href="./">任务与成果</a><a href="./project-intake.html">项目接收</a><a href="./design-production.html" aria-current="page">全专业设计</a><a href="./engineering.html">工程计算</a><a href="./bim.html">BIM</a></nav></header>
+<main id="production-main" class="construction-main production-main">
+ <header class="construction-heading"><div><p class="eyebrow">DESIGN · CALCULATE · DRAW · REVIEW</p><h1>把各专业接成一条设计流程。</h1><p>按已有资料先行设计，登记暂定参数与待补项。补充条件后重新计算，生成对应版本的图纸、计算书和模型。</p></div><div class="heading-actions"><button id="production-save" class="button secondary">保存工作</button><button id="production-restore" class="button secondary">恢复工作</button></div></header>
+ <div id="production-error" class="error-banner" role="alert" hidden></div><div id="production-notice" class="notice-banner" role="status" hidden></div>
+ <div id="production-synthetic" class="production-warning" hidden>当前为公共合成验证项目。参数用于验证软件功能，不能作为实际楼栋的设计依据。</div>
+ <div class="work-summary"><div><span>当前项目</span><strong id="production-name">空白工作区</strong></div><div><span>专业任务</span><strong id="production-count">0 项</strong></div><div><span>待补参数</span><strong id="production-missing">0 项</strong></div><div><span>当前成果</span><strong id="production-state">尚未运行</strong></div></div>
+ <section class="paper-panel production-intake"><div><h2>方案与设计工作</h2><p id="production-model">尚未关联 BIM，可先运行独立专业计算。</p></div><div class="action-row"><label class="button secondary" for="production-import">导入项目 / 工作区<input id="production-import" type="file" accept=".json,application/json" class="sr-only"></label><button id="production-new" class="button secondary">空白工作区</button><button id="production-example" class="button secondary">载入全专业合成算例</button><button id="production-rebind" class="button secondary" disabled>重新绑定当前模型</button></div><details><summary>资料来源与版本登记</summary><p>登记原文件、版本和摘要。原件是否可读取仍以实际接收结果为准。</p><textarea id="production-sources" class="production-code" rows="5" aria-label="资料来源 JSON">[]</textarea></details></section>
+ <div class="production-layout">
+  <aside class="paper-panel production-palette"><h2>专业工具</h2><label class="field"><span>专业范围</span><select id="production-filter"><option value="all">全部专业</option></select></label><p class="field-help">添加空白任务后填写实际输入；“算例”会明确载入合成测试参数。</p><div id="production-tools"></div></aside>
+  <div class="production-center">
+   <section class="paper-panel"><div class="panel-heading"><div><h2>专业任务与依赖</h2><p>任务按依赖顺序执行。缺项阻断依赖任务，其他专业继续运行。</p></div><button id="production-run" class="button primary">运行当前设计</button></div><div id="production-tasks"><p class="muted">从左侧选择专业工具，或导入已有设计工作。</p></div></section>
+   <section class="paper-panel spaced-panel"><div class="panel-heading"><div><h2>统一参数与待补资料</h2><p>在任务的“输入绑定”中引用参数 ID。暂定值可计算，空值保持待补。</p></div><button id="production-add-parameter" class="button secondary">登记参数</button></div><div id="production-parameters"><p class="muted">尚未登记统一参数。</p></div><details><summary>参数登记 JSON</summary><textarea id="production-parameters-json" class="production-code" rows="7" aria-label="参数登记 JSON">[]</textarea></details></section>
+  </div>
+ </div>
+ <section class="paper-panel spaced-panel"><h2>本次执行与成果</h2><div id="production-results"><p class="muted">运行后显示每项实际结果、错误与后续所需资料。</p></div></section>
+ <section class="paper-panel spaced-panel"><h2>全专业设计范围</h2><div id="production-coverage" class="engineering-coverage-grid"></div></section>
+ <section class="paper-panel spaced-panel"><h2>补录与复核清单</h2><div id="production-issues"><p class="muted">运行后集中列出缺项和设计问题。</p></div><details><summary>校审记录与成果版本</summary><p>记录与任务结果 SHA-256 关联。结果变化后旧记录自动显示过期；记录不构成实名签章。</p><textarea id="production-reviews" class="production-code" rows="6" aria-label="校审记录 JSON">[]</textarea></details></section>
+ <section class="paper-panel spaced-panel production-delivery"><div><h2>导出同一版本的设计成果</h2><p>包括当前任务计算书、专业表格与系统图 DXF / SVG、实际 BIM 及参考平立剖、参数与缺项清单。完整施工节点及专业签审按实际范围保留状态。</p></div><div class="action-row"><button id="production-json" class="button secondary">下载工作区</button><button id="production-report" class="button secondary" disabled>打开计算报告</button><button id="production-export" class="button primary" disabled>生成 CAD / BIM 交付包</button></div><div id="production-files"></div></section>
+</main><footer class="platform-footer"><a href="./">TensorArchitect</a><span id="production-save-state">工作尚未保存</span><a href="./bim.html">继续编辑 BIM</a></footer>
+<script type="module" src="./design-production-ui.js"></script><noscript><p>请启用 JavaScript 以编辑参数、运行计算并导出成果。</p></noscript></body></html>
