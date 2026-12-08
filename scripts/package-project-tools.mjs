@@ -7,7 +7,7 @@ import {listDesignCalculators} from '../dist/core/design-calculations.js';
 import {createProjectDossier} from '../dist/core/project-dossier.js';
 
 export function packageProjectTools(root=path.resolve(import.meta.dirname,'..')){
-  const files=[],sources=['scripts/sketchup/tensorarchitect_export.rb','scripts/cad-delivery.py','docs/SKETCHUP_EXCHANGE.md','docs/PROJECT_DOSSIER.md','docs/PROJECT_PDF.md','docs/DESIGN_CALCULATIONS.md','docs/CAD_DELIVERY.md','examples/project-intake/architect-brief.example.json'];
+  const files=[],sources=['scripts/sketchup/tensorarchitect_export.rb','scripts/cad-delivery.py','docs/SKETCHUP_EXCHANGE.md','docs/PROJECT_DOSSIER.md','docs/PROJECT_INTAKE_TRANSFER.md','docs/PROJECT_PDF.md','docs/DESIGN_CALCULATIONS.md','docs/CAD_DELIVERY.md','examples/project-intake/architect-brief.example.json'];
   for(const file of sources){const filename=path.join(root,file);if(!fs.existsSync(filename))throw new Error('项目工具包缺少 '+file);files.push({name:file,content:new Uint8Array(fs.readFileSync(filename))});}
   files.push({name:'examples/project-dossier.json',content:JSON.stringify(createProjectDossier({id:'new-project-intake',name:'待填写的真实项目',createdAt:'2026-12-07T00:00:00.000Z'}),null,2)+'\n'});
   for(const calculator of listDesignCalculators())files.push({name:'examples/calculations/'+calculator.id+'.json',content:JSON.stringify({demonstration:true,calculatorId:calculator.id,input:calculator.inputExample},null,2)+'\n'});

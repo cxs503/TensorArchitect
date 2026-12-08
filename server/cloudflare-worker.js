@@ -3,6 +3,7 @@ import {createSiteWorker, createWorldAssetLookup} from './site-worker.js';
 import {createCloudflareAccessGate} from './cloudflare-auth.js';
 import {createPublicVisitorGate, publicAccessEnabled} from './public-visitor-auth.js';
 import {enforcePublicVisitorBudget} from './public-visitor-budget.js';
+import {createAgentOperationPreflight} from './mission-site-proxy.js';
 import {createCloudflareModelGateway} from './cloudflare-model.js';
 import {consumeCdeJobs} from './cde-service.js';
 
@@ -53,10 +54,11 @@ export function createCloudflareWorker({staticAssets, remoteWorldAssets}, {
   timeoutMs = 150000,
 } = {}) {
   const worldLookup = createWorldAssetLookup(remoteWorldAssets, {fetchImpl});
+  const beforeAgentAdmission = createAgentOperationPreflight({fetchImpl, timeoutMs: Math.min(timeoutMs, 5000)});
   const worker = {
     async fetch(request, env = {}, ctx) {
       // The outer gate has replaced client-supplied identity before quota checks.
-      const limited = await enforcePublicVisitorBudget(request, env);
+      const limited = await enforcePublicVisitorBudget(request, env, {beforeAgentAdmission});
       if (limited) return limited;
       const lookup = createCloudflareAssetLookup(staticAssets, env.ASSETS, worldLookup);
       const runtime = {...env, DESIGN_GATEWAY: env.DESIGN_GATEWAY ?? createCloudflareModelGateway(env, ctx)};

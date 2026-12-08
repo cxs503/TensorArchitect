@@ -130,6 +130,10 @@ jobs:
         run: |
           npm run build:cloudflare
           npm run verify:cloudflare
+      - name: Build and verify public Cloudflare target and Agent admission
+        run: |
+          npm run build:cloudflare -- --profile public
+          npm run verify:cloudflare
       - name: Verify all world model assets and independent scene evidence (no render)
         run: node scripts/check-world-models.mjs
       - name: Check current-source preset evidence
@@ -148,7 +152,7 @@ jobs:
           assert.equal(release.designPresetValidation.sha256,createHash('sha256').update(bytes).digest('hex'));
           assert.equal(release.designPresetValidation.sourceRevision,process.env.GITHUB_SHA);
           assert.equal(release.previousTypeBrowserQA.execution,'historical-record-not-rerun');
-          for(const record of [release.browserQA,release.buildingEngineeringQA,release.bimBrowserQA,release.bimWorkspaceBrowserQA]){
+          for(const record of [release.browserQA,release.buildingEngineeringQA,release.bimBrowserQA,release.bimWorkspaceBrowserQA,release.projectIntakeTransferBrowserQA]){
             assert.ok(['not-executed','recorded-other-source','separately-executed-current-source'].includes(record.execution));
             if(record.execution==='separately-executed-current-source'){
               assert.equal(record.record.version,release.version);

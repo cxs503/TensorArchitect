@@ -19,9 +19,14 @@ async function bodyJSON(request) {
   try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{throw new AgentError('invalid_json','请求不是有效 JSON。');}
 }
 export function agentServiceStatus(env) {
-  const model=modelConfiguration(env),runtime=agentModuleRuntimeConfiguration(env),storage=!!env.MISSION_DB?.prepare,durable=!!env.AGENT_COORDINATOR?.getByName;
-  const reasons=[...(!model.configured?['任务规划模型尚未连接。']:[]),...(!runtime.configured?['模块隔离执行尚未连接。']:[]),...(!storage?['任务与工具库尚未连接。']:[]),...(!durable?['持久任务执行尚未连接。']:[])];
-  return {apiVersion:1,configured:!reasons.length,release:{version:env.AGENT_PLATFORM_VERSION||null,sourceRevision:env.DESIGN_SOURCE_REVISION||null,kernelSHA256:env.AGENT_KERNEL_SHA256||null},model:{configured:model.configured,provider:model.provider,name:model.model},runtime,storage:{configured:storage,backend:'d1'},capabilities:{goalTasks:true,toolDiscovery:true,onDemandModuleDevelopment:runtime.configured,externalModuleSubmission:runtime.configured&&storage&&durable,moduleReuse:true,sceneGeometry:true,versionedArtifacts:true,blenderScript:true,blenderRendering:false,engineeringApproved:false},reasons};
+  const model=modelConfiguration(env),runtime=agentModuleRuntimeConfiguration(env),storage=typeof env.MISSION_DB?.prepare==='function'&&typeof env.MISSION_DB?.batch==='function',durable=typeof env.AGENT_COORDINATOR?.getByName==='function';
+  const executionReasons=[...(!runtime.configured?['模块隔离执行尚未连接。']:[]),...(!storage?['任务与工具库尚未连接。']:[]),...(!durable?['持久任务执行尚未连接。']:[])];
+  const reasons=[...(!model.configured?['任务规划模型尚未连接。']:[]),...executionReasons];
+  const readiness=reasons=>({configured:reasons.length===0,reasons:[...reasons]});
+  // Keep capability support flags compatible. Admission uses the operation's
+  // actual prerequisites: supplied/reused modules do not require model access.
+  const operations={createGoal:readiness(reasons),submitModule:readiness(executionReasons),runModule:readiness(executionReasons),continueTask:readiness(reasons),executeBuiltinTool:readiness([])};
+  return {apiVersion:1,configured:!reasons.length,release:{version:env.AGENT_PLATFORM_VERSION||null,sourceRevision:env.DESIGN_SOURCE_REVISION||null,kernelSHA256:env.AGENT_KERNEL_SHA256||null},model:{configured:model.configured,provider:model.provider,name:model.model},runtime,storage:{configured:storage,backend:'d1'},capabilities:{goalTasks:true,toolDiscovery:true,onDemandModuleDevelopment:runtime.configured,externalModuleSubmission:runtime.configured&&storage&&durable,moduleReuse:true,sceneGeometry:true,versionedArtifacts:true,blenderScript:true,blenderRendering:false,engineeringApproved:false},operations,reasons};
 }
 function requireModuleRuntime(env,options) {
   // A dispatcher alone only promises to queue work. Custom hosts must also

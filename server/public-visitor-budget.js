@@ -136,7 +136,7 @@ async function requestCosts(request, config) {
     if (bytes === null) return {rejected: response(413, 'PUBLIC_REQUEST_TOO_LARGE', '公开云保存单次请求最多 2 MiB；本地项目仍可使用。', {maxRequestBytes: config.maxStorageRequestBytes})};
     storageBytes = Math.max(config.minimumStorageChargeBytes, bytes.byteLength);
   }
-  return {compute: compute ? 1 : 0, storageBytes,agentAdmission};
+  return {compute: compute ? 1 : 0, storageBytes,agentAdmission,durableAgentOperation};
 }
 async function hashesFor(request, identity, secret, agentAdmission) {
   const ip = request.headers.get('cf-connecting-ip')?.trim();
@@ -198,7 +198,7 @@ async function reserveCounters(db, counters, {day, timestamp, id, admission}) {
 /** Returns an error Response or null. Call only after trusted identity injection.
  * GET/HEAD, downloads and private identities never touch the quota database.
  */
-export async function enforcePublicVisitorBudget(request, env = {}, {now = () => new Date(), uuid = () => crypto.randomUUID()} = {}) {
+export async function enforcePublicVisitorBudget(request, env = {}, {now = () => new Date(), uuid = () => crypto.randomUUID(), beforeAgentAdmission} = {}) {
   const identity = request.headers.get('oai-authenticated-user-id');
   if (!identity?.startsWith('public-visitor:') || ['GET', 'HEAD', 'OPTIONS'].includes(request.method.toUpperCase())) return null;
   if (!isPublicVisitorIdentity(identity)) return response(401, 'PUBLIC_IDENTITY_REQUIRED', '访客身份无效，请刷新页面后重试。');
@@ -212,6 +212,21 @@ export async function enforcePublicVisitorBudget(request, env = {}, {now = () =>
     if (!Number.isFinite(instant.getTime())) throw new Error('invalid_time');
     const timestamp = instant.toISOString(), day = timestamp.slice(0, 10), resetAt = new Date(Date.parse(day + 'T00:00:00.000Z') + 86400000).toISOString();
     const hashes = await hashesFor(request, identity, env.PUBLIC_SESSION_SECRET,costs.agentAdmission), counters = countersFor(costs, config, day, hashes);
+    if(costs.durableAgentOperation&&beforeAgentAdmission){
+      // A previously charged request is a replay, even if its response was lost
+      // or the executor has since disappeared. Never refund/re-reserve it and
+      // never let a client-supplied flag stand in for this owner-bound record.
+      if(hashes.admission){
+        const prior=await env.DB.prepare('SELECT body_hash FROM public_agent_request_admissions WHERE id = ?').bind(hashes.admission.id).first();
+        if(prior)return prior.body_hash===hashes.admission.bodyHash?null:response(409,'PUBLIC_IDEMPOTENCY_CONFLICT','此提交标识已用于不同内容；请为修改后的任务使用新的提交标识。');
+      }
+      // Only the outer worker installs this trusted backend preflight. It runs
+      // before every new reservation, not after dispatch or an ambiguous 503.
+      // The transaction below still decides concurrent quota/key admission.
+      const unavailable=await beforeAgentAdmission(request,env);
+      if(unavailable instanceof Response)return unavailable;
+      if(unavailable!==null)throw new Error('invalid_agent_admission_check');
+    }
     const result = await reserveCounters(env.DB, counters, {day, timestamp, id: uuid(),admission:hashes.admission});
     if(result.conflict)return response(409,'PUBLIC_IDEMPOTENCY_CONFLICT','此提交标识已用于不同内容；请为修改后的任务使用新的提交标识。');
     if (result.admitted) return null;
