@@ -85,7 +85,7 @@ function launch(){
  controller=createProductionController(engine,{onChange:renderMeta});
  function renderCloud(){
   if(!cloud)return;const s=cloud.state(),p=controller.state(),list=$('production-cloud-list'),selected=list.value,revision=$('production-cloud-revisions').value;
-  $('production-cloud-status').textContent=s.busy?'正在处理云端工作…':s.available===true?'云端可用 · 输入与历史版本已隔离保存':s.available===false?'云端暂不可用；本机工作仍可使用，请点击刷新重试。':'尚未读取云端状态。';
+  $('production-cloud-status').textContent=s.busy?'正在处理云端工作…':s.available===true?'云端可用 · 各访客的输入与历史版本相互隔离':s.available===false?'云端暂不可用；本机工作仍可使用，请点击刷新重试。':'尚未读取云端状态。';
   $('production-cloud-current').textContent=s.binding?s.binding.name+' · 当前云端基线第 '+s.binding.revision+' 版'+(s.binding.loadedRevision!==s.binding.revision?' · 本机载入第 '+s.binding.loadedRevision+' 版':'')+(s.dirty?' · 本机输入尚未保存到该版本':' · 当前输入已保存'):'当前输入尚未关联云端工作区。';
   list.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent=s.workspaces.length?'请选择工作区':'当前会话尚无云端工作区';list.append(empty);
   for(const r of s.workspaces){const o=document.createElement('option');o.value=r.id;o.textContent=r.name+' · 第 '+r.revision+' 版'+(r.synthetic?' · 合成算例':'');list.append(o);}
