@@ -58,6 +58,7 @@ node tests/manual/production-cloud-live-browser.mjs \
 | --- | --- | --- | --- |
 | v0.18 / c5b7484 | 20:43:01–20:43:44 | 17 项通过；47 个已请求源文件摘要匹配 | [机器报告](production-live-v018-c5b7484.json) |
 | v0.19 / 5902cfa | 20:46:46–20:47:32 | 17 项通过；48 个已请求源文件摘要匹配 | [机器报告](production-live-v019-5902cfa.json) |
+| v0.19.1 / f32f436 | 21:31:53–21:32:41 | 17 项通过；48 个已请求源文件摘要匹配 | [机器报告](production-live-v0191-f32f436.json) |
 | v0.19 云端可用性 | 20:52:15–20:52:59 | 7 项只读检查通过；47 个源文件摘要匹配 | [只读报告](production-cloud-readonly-v019-5902cfa.json) |
 
 两版均在真实浏览器中运行 18 项公开合成任务、检查六项独立数值或逻辑断言，并实际下载与校验交付 ZIP。各含 235 个文件、58 张生产图、74 份 DXF、74 份 SVG、18 份计算书和一个 IFC4 文件；逐项核验 234 条清单摘要、全部 ZIP CRC 和目录对应关系。输入改变、无效 JSON、缺参补录、本机恢复和 390px 布局均实际检查。这是合成流程的软件验收，交付数据继续保持 engineeringApproved/readyForConstruction 为 false。
@@ -91,3 +92,20 @@ node tests/manual/production-cloud-readonly-browser.mjs \
 | 第二次 | passed：11 项 | production-f495bcfdcafb74e60df21b676645af10，3 版 | [执行报告](production-cloud-staging-v019-attempt2.json) |
 
 这组记录属于 disposable-staging，不能替代生产云写入验收。2026-12-08 21:09:36（北京时间），发布操作者只读核对专用 D1 恰有 2 个合成工作区、4 条历史，随后删除专用 Worker 和数据库 `e6661725-c525-4e2c-9352-88ec5e64c8b4`。清理只针对上述新建测试资源，没有强制删除或修改生产资源。此清理信息来自操作者的独立 Cloudflare 核查与删除回执；原始浏览器报告按执行时状态保留。
+
+## v0.19.1 部署后的平台回归
+
+2026-12-08 21:31:53–21:32:41（北京时间），同一已提交的浏览器脚本在真实生产域名执行，17 项全部通过。开始、结束及 Mission 状态均匹配 v0.19.1；48 个实际请求的静态文件与冻结部署清单逐字节摘要一致。报告记录 95 个 GET/HEAD 请求，页面异常为零，未提交云工作区或调用模型。桌面和 390px 截图已人工查看，新增“DWG 转换”导航可见且没有横向溢出。
+
+| 绑定项 | 实际值 |
+| --- | --- |
+| 发布源 SHA | `f32f436102e7b1f36b9d7018db8441ff152d3077` |
+| releaseId | `bd9d5ff5-b5c4-4db8-98db-1399bc6ef55d` |
+| 部署清单 SHA-256 | `81cbce7f3115ffdad9c72d6bdeff8f9c37a406d81fa218ee393805d6b7099139` |
+| Mission 编译 Worker SHA-256 | `60c41991c518c22c02af9375bc3cb83fd4ed9183bef18946d37c546e79464c4e` |
+| 精确复现脚本 SHA-256 | `ae21596ac5ec79bc595e26ab4033afd236065c15271ea11c496b1aee934cf9d0` |
+| 实际下载 ZIP SHA-256 | `0331e07d5da15b537e13f87b168bf1dc8a0719795ab418fcaeda48ed3ab5fe51` |
+
+本次实际导出包为 14,209,304 字节，包含 235 个文件、58 张生产图、74 份 DXF、74 份 SVG、18 份计算书和一个 IFC4；234 个清单文件摘要、ZIP CRC 及唯一目录对应关系均通过。18 个任务均实际计算，六项独立断言、输入改变后的成果失效与重算、无效输入修复、缺参恢复及本机输入恢复均通过。输出仍保留 `engineeringApproved: false` 和 `readyForConstruction: false`。
+
+这份回归记录只覆盖上述平台流程，不把它代替原生 DWG 的另行转换/回读验收，也不改写生产云写入未完成的状态。完整机器记录：[production-live-v0191-f32f436.json](production-live-v0191-f32f436.json)。
