@@ -1,10 +1,20 @@
-# TensorArchitect 0.13.0
+# TensorArchitect 0.14.0
 
 **供 agent 发现、复用、组合和扩展工具，并沉淀可验证成果的 Tensor 工具平台。** Agent 从目标检索已有能力，遇到缺口时开发参数化模块，经隔离执行与独立检查后保存模块、版本及适用范围；新输入复用已有能力并重新检查实际成果。当前通路面向建筑、景观与空间场景，任务入口位于 `agent.html`，既有建筑布局、BIM、案例和专业计算保留为专项工具。平台同时提供机器可读的工具目录、CLI/API、场景查看以及同源 JSON/SVG/OBJ/Blender 脚本交付。协议、复用边界和可复现示例见 [Agent 工具平台](docs/AGENT_TOOL_PLATFORM.md)。
 
 [![Verify TensorArchitect](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml/badge.svg)](https://github.com/cxs503/TensorArchitect/actions/workflows/verify.yml)
 
 源码与开发入口：[cxs503/TensorArchitect](https://github.com/cxs503/TensorArchitect)。Cloudflare 主入口：[项目接收与深化](https://tensorarchitect.cxs503.workers.dev/project-intake.html) · [草图深化与出图](https://tensorarchitect.cxs503.workers.dev/construction.html) · [BIM 工作台](https://tensorarchitect.cxs503.workers.dev/bim.html)。当前 Cloudflare 入口沿用公开访客会话，各访客的云端数据隔离；本机工作档案保存在浏览器。既有 [Sites 工作台](https://tensorarchitect.chuxuesen.chatgpt.site/)继续保留，需具有访问权限的 ChatGPT 账号。实际线上版本以页面和 `build-info.json` 为准；发布与真实模型执行证据单独记录，不由源码版本推断。
+
+## 0.14：完整资料恢复、深化审阅与可执行性准入
+
+项目接收工作区现在可直接恢复完整 ZIP：先核对原件、清单、模型来源与计算记录，再展示资料包和本机同一项目的版本差异。预览及取消不写入项目；替换已有项目须明确选择，保存时仍核对本机存储修订，其他页面刚保存的修改不会被旧预览覆盖。原始项目身份、来源版本、历史计算与复核记录继续保留。
+
+新增离线可打印的深化审阅 HTML，把项目资料、需求与条件、10 个专业的任务和缺项、规范与案例、计算输入输出和历史状态、CAD 接收约定集中展示。报告中的已保存结果不因排版而变成独立验证或施工批准。Agent 可直接调用 `project.review.report` 和 `project.review.export.html`，无需模型或动态代码执行器。
+
+公共 Agent 的新任务、模块提交、复用与继续操作先读取可信后台的对应运行能力。明确不可执行或无法确认时，在新的公共额度事务之前拒绝；内置工具保持独立可用。既有已准入请求的幂等重放沿用原记录，派发后结果不明的操作不自动退款或重复执行。详见 [公共任务准入](docs/PUBLIC_AGENT_ADMISSION.md)。
+
+使用与恢复边界：[完整资料恢复与深化审阅](docs/PROJECT_INTAKE_TRANSFER.md)。本次增加的是资料交接与审阅闭环，原生 SketchUp/DWG、动态运行器和真实项目专业验收仍分别以实际运行证据为准。
 
 ## 0.13：接收建筑师方案与真实工程条件
 

@@ -12,14 +12,14 @@ const route = /^\/api\/missions(?:\/(status|[A-Za-z0-9][A-Za-z0-9_.:-]{0,159})(?
  */
 function agentRoute(path) {
   if (path === '/api/agent/status') return {methods:['GET'],isStatus:true};
-  if (path === '/api/agent/tasks') return {methods:['GET','POST']};
-  if (path === '/api/agent/modules') return {methods:['GET','POST']};
+  if (path === '/api/agent/tasks') return {methods:['GET','POST'],operation:'createGoal'};
+  if (path === '/api/agent/modules') return {methods:['GET','POST'],operation:'submitModule'};
   if (path === '/api/agent/tools') return {methods:['GET']};
   if (/^\/api\/agent\/tasks\/a_[a-f0-9-]{36}$/.test(path)) return {methods:['GET']};
-  if (/^\/api\/agent\/tasks\/a_[a-f0-9-]{36}\/continue$/.test(path)) return {methods:['POST']};
+  if (/^\/api\/agent\/tasks\/a_[a-f0-9-]{36}\/continue$/.test(path)) return {methods:['POST'],operation:'continueTask'};
   if (/^\/api\/agent\/tasks\/a_[a-f0-9-]{36}\/artifacts\/(json|svg|obj|blender|module|module-bundle|report)$/.test(path)) return {methods:['GET'],artifact:true};
   if (/^\/api\/agent\/modules\/mod_[a-f0-9]{32}$/.test(path)) return {methods:['GET']};
-  if (/^\/api\/agent\/modules\/mod_[a-f0-9]{32}\/run$/.test(path)) return {methods:['POST']};
+  if (/^\/api\/agent\/modules\/mod_[a-f0-9]{32}\/run$/.test(path)) return {methods:['POST'],operation:'runModule'};
   if (/^\/api\/agent\/tools\/[a-z0-9.-]{1,120}$/.test(path)) return {methods:['POST']};
   return null;
 }
@@ -52,6 +52,39 @@ export async function missionOwnerScope(userId) {
   const value=new TextEncoder().encode(SITE_ID+'\n'+userId);
   const digest=await crypto.subtle.digest('SHA-256',value);
   return (isPublicVisitorIdentity(userId)?'public:':'site:')+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+}
+/** Admission must inspect the execution backend, not the frontend's bindings or
+ * any browser-provided readiness flag. Reuse the authenticated proxy so public
+ * credentials, owner isolation, redirect rejection and response bounds agree.
+ * This is a read-only check; a later dispatch failure is never a refund signal.
+ */
+export function createAgentOperationPreflight({fetchImpl=(...args)=>fetch(...args),timeoutMs=5000}={}) {
+  const proxy=createMissionSiteProxy({fetchImpl,timeoutMs});
+  return async(request,env={})=>{
+    const unavailable=()=>error(503,'agent_operation_status_unavailable','任务执行条件暂时无法确认；本次尚未预留公开额度或提交执行任务，请稍后再试。');
+    const url=new URL(request.url),operation=agentRoute(url.pathname)?.operation;
+    if(request.method!=='POST'||!operation)return unavailable();
+    url.pathname='/api/agent/status';url.search='';url.hash='';
+    const headers=new Headers();
+    for(const name of ['origin','sec-fetch-site','oai-authenticated-user-id']){const value=request.headers.get(name);if(value!==null)headers.set(name,value);}
+    const controller=new AbortController(),abort=()=>controller.abort();
+    request.signal.addEventListener('abort',abort,{once:true});
+    if(request.signal.aborted)controller.abort();
+    let timer;
+    try{
+      // Service bindings need not settle immediately on abort. Bound this GET
+      // independently; no mutating request has been forwarded at this point.
+      const deadline=new Promise(resolve=>{timer=setTimeout(()=>{controller.abort();resolve(null);},timeoutMs);});
+      const response=await Promise.race([proxy(new Request(url,{headers,signal:controller.signal}),env),deadline]);
+      if(!response?.ok||controller.signal.aborted)return unavailable();
+      const status=await response.json(),readiness=status?.operations?.[operation];
+      if(status?.apiVersion!==1||!readiness||Array.isArray(readiness)||typeof readiness.configured!=='boolean'||!Array.isArray(readiness.reasons)||readiness.reasons.length>8||readiness.reasons.some(reason=>typeof reason!=='string'||!reason.trim()||reason.length>300))return unavailable();
+      if(readiness.configured!==(readiness.reasons.length===0))return unavailable();
+      if(!readiness.configured)return json({error:{code:'agent_operation_unconfigured',message:readiness.reasons.join(' ')+' 本次尚未预留公开额度或提交执行任务。已有任务和成果仍可查看。'},operation,reasons:readiness.reasons},503);
+      return null;
+    }catch{return unavailable();}
+    finally{clearTimeout(timer);request.signal.removeEventListener('abort',abort);}
+  };
 }
 export function createMissionSiteProxy({fetchImpl=(...args)=>fetch(...args),timeoutMs=30000}={}) {
   return async (request,env={})=>{

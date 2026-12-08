@@ -50,6 +50,12 @@ catalog.push(preparationTool('cad.contract','CAD 接收条件检查','检查接�
 catalog.push(preparationTool('cad.inspect','CAD 文件内容初检','检查实际 DWG 文件头或 ASCII DXF 结构、单位与实体；原生回读另行执行。字节数组或 Base64 二选一，本地上限 2 MiB；HTTP 请求仍有 1 MiB 总体限制。','{name,base64:string} or {name,bytes:[0..255]}','dist/core/cad-delivery.js',['tests/project-intake-files.test.mjs'],'有界文件识别及 DXF 语法初检，不等于图纸内容或完整原生文件验证。'));
 catalog.push({id:'cad.dwg.convert',version:'1.0.0',name:'原生 DWG 转换与回读',description:'通过已配置的本机 ODA 引擎真实转换 DXF 并回读；未配置时保留 requires-executor。',availability:'external-adapter',inputFormat:'local DXF file + receiving contract',outputFormats:['application/acad','application/json'],source:'scripts/cad-delivery.py',verification:{scope:'本机 ezdxf 实际 DXF 审计及执行器配置测试；原生 DWG 转换须另有实际执行证据。',evidenceFiles:['tests/test_cad_delivery.py','docs/CAD_DELIVERY.md']}});
 const freeze=value=>{if(value&&typeof value==='object'){Object.freeze(value);for(const child of Object.values(value))freeze(child);}return value;};
+for(const [id,name,format] of [['project.review.report','项目深化审阅报告与摘要','application/json'],['project.review.export.html','可打印的项目深化审阅报告','text/html']])catalog.push({
+  id,name,version:'1.0.0',availability:'builtin',
+  description:'从当前档案与实际保存的计算记录整理资料来源、专业任务、历史状态及 CAD 交付要求；不调用模型，不补造计算或审签。HTTP 仍受既有 1 MiB 请求和 16 MiB 代理响应上限约束，大型报告可在工作台本机生成。',
+  inputFormat:'{dossier,calculations?,exchange?,cad?}',outputFormats:[format],source:'dist/core/project-review-report.js',
+  verification:{scope:'有界离线报告、安全转义及实际记录时效；不证明输入真实性、原件存在或工程符合性。',evidenceFiles:['tests/project-review-report.test.mjs','tests/project-review-tools.test.mjs']},
+});
 export const AGENT_TOOL_CATALOG=freeze(catalog);
 export function listAgentTools(query='') { const q=typeof query==='string'?query:query?.query??'';if(typeof q!=='string'||q.length>1000)throw new TypeError('工具检索文字无效');const terms=q.toLowerCase().trim().split(/\s+/).filter(Boolean);return structuredClone(catalog.filter(item=>terms.every(term=>JSON.stringify(item).toLowerCase().includes(term)))); }
 export function getAgentTool(id) { const item=catalog.find(tool=>tool.id===id);return item?structuredClone(item):null; }
@@ -59,6 +65,10 @@ export async function executeAgentTool(id,input) {
   if(id==='project.dossier.create')return createProjectDossier(input);
   if(id==='project.dossier.analyze')return analyzeProjectDossier(input?.dossier??input);
   if(id==='project.dossier.plan')return planProjectDisciplines(input?.dossier??input);
+  if(id==='project.review.report'||id==='project.review.export.html'){
+    const {createProjectReviewReport}=await import('./project-review-report.js');
+    const report=createProjectReviewReport(input);return id==='project.review.export.html'?report.html:report;
+  }
   if(id==='project.brief.extract')return {requirements:extractBriefRequirements(input.text,{source:input.source}),engineeringApproved:false};
   if(id==='project.dossier.update'){
     const operations={'model.select':d=>setActiveProjectModel(d,input.id??null),info:d=>updateProjectDossierInfo(d,input.changes),document:d=>addProjectDocument(d,input.record),condition:d=>setProjectCondition(d,input.id,input.record),requirement:d=>addProjectRequirement(d,input.record),standard:d=>addProjectStandard(d,input.record),decision:d=>addProjectDecision(d,input.record),reference:d=>addProjectReference(d,input.record),review:d=>addProjectReview(d,input.record),'requirement.update':d=>updateProjectRequirement(d,input.id,input.changes),'standard.update':d=>updateProjectStandard(d,input.id,input.changes),'decision.update':d=>updateProjectDecision(d,input.id,input.changes),'reference.update':d=>updateProjectReference(d,input.id,input.changes)};

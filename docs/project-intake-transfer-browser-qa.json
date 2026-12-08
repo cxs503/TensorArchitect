@@ -1,0 +1,72 @@
+{
+  "format": "tensorarchitect-project-intake-transfer-browser-qa",
+  "version": "0.14.0",
+  "status": "passed",
+  "executedAt": "2026-12-08T00:49:37.170Z",
+  "environment": "actual cloud Chromium via CUA on managed localhost preview",
+  "sourceContentSHA256": "5a840269a27db5d992664e6ad913e83296dfa8c79adb050ba6e9b735e2c9ff31",
+  "scope": "Synthetic project on 1363px desktop browser. Actual ZIP chooser, IndexedDB restore, replacement confirmation, backup/download, local divergence cancellation and offline HTML rendering. Does not attest to production deployment, native CAD/SketchUp or engineering design approval.",
+  "sourceHashes": {
+    "dist/project-intake.html": "3f1b9d6840bff91036029353f75cead70fbcb6ad8656edcead9cafa148bfb2f3",
+    "dist/project-intake.css": "1bc978e17dfe57b1f803f78903a46e5c5d1e1e2af3cbdbbe9a4f968140a980e1",
+    "dist/project-intake-ui.js": "bb831346633c5faa1ff3ded2e6e0fcbf062955421fa98db53f7d7448a71a9109",
+    "dist/core/project-intake-restore.js": "ce4742a734c697d51a2c2697c208a3722accb9b4fa8e3ac5c780f55ae32829cb",
+    "dist/core/project-intake-archive.js": "6de76206589678e79319eddfff6518e49d95b5ce4c554aaacd8054059ea91aaa",
+    "dist/core/project-review-report.js": "89f0becf82b7ca83e3ac591cdba96affdb685c30074e206c6bbcaa68036427a8",
+    "dist/core/project-intake-storage.js": "3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7",
+    "dist/core/project-dossier.js": "021d9c5abef0f36518acfeec317d4360402b207b59e5d46a72f446787033392b",
+    "dist/core/design-calculations.js": "174b9eb1167b2a1954e4c78264824583c6489e116f893e4407f9efc64a94659c",
+    "dist/core/sketchup-exchange.js": "f27433aaa19d5ab644742bf87cdbfe786c9b2d6401e4f81d182af38d24396631"
+  },
+  "observed": [
+    "Select real synthetic ZIP through the browser file chooser; preview shows no existing same-ID project while the previously active project remains unchanged.",
+    "Explicitly import the project and display both retained source originals, source revision 8 and source-bound exchange geometry (10 faces, 32 triangles, 18 x 14 x 3.6m).",
+    "Display two actually saved ventilation calculation records, both teaching examples, including one historical source revision.",
+    "Download the actual generated review HTML and complete archive through page controls.",
+    "Re-import the same project ZIP: replacement is disabled until an explicit checkbox choice; current-project backup downloads successfully.",
+    "Explicitly replace the synthetic same-ID project, then reload the browser and recover its two source originals and model from IndexedDB.",
+    "Save a local brief edit (revision 9) and preview the incoming revision 8 archive: equal file/requirement/calculation counts with task-book content difference clearly listed.",
+    "Cancel restoration and observe both hidden preview and retained local brief edit at revision 9.",
+    "Open the exact downloaded HTML bytes through a temporary local preview route and visually inspect cover and calculation section; 10 section headings, no scripts or external resources, document width 1348px within viewport 1363px."
+  ],
+  "downloadedArtifacts": {
+    "archive": {
+      "bytes": 242744,
+      "sha256": "c6a9a762e44cd979f27e1942c037c39d2bd1aeeed170686d7e7288888e26b9d9",
+      "documents": 2,
+      "calculations": 2,
+      "sourceRevision": 8,
+      "staleIds": [
+        "calc-qa-historical"
+      ]
+    },
+    "backup": {
+      "bytes": 242744,
+      "sha256": "b8c0fb3bd310f3d800da2e961602a7488fb0c6de99d50b495469d78a226d074a",
+      "documents": 2,
+      "calculations": 2,
+      "sourceRevision": 8,
+      "staleIds": [
+        "calc-qa-historical"
+      ]
+    },
+    "report": {
+      "bytes": 124770,
+      "sha256": "9ab5caa14ceffc3311df898b960553846d045615ec567d2f288c0887bd685c25",
+      "noScripts": true,
+      "printStyles": true
+    }
+  },
+  "independentDownloadCheck": {
+    "executed": true,
+    "method": "Actual downloaded ZIP files read by project archive validator; dossier, source byte arrays, model, CAD and calculations compared by strict deep equality with original fixture. Both ZIPs retain one historical calculation.",
+    "engineeringApproved": false
+  },
+  "observedLimitations": [
+    "No PDF was printed in this session. A4 styles and actual HTML layout were checked; physical printing and pagination are not certified.",
+    "No physical mobile, production upload, native SKP export, DWG conversion or real project inputs were exercised.",
+    "Same-version and same-count divergent-content coverage is supplied by the separate restore controller tests; this browser divergence had revision 9 versus 8.",
+    "Initial replacement wait used the wrong button label and timed out. Fresh observed UI supplied the correct label; subsequent action and resulting state passed."
+  ],
+  "engineeringApproved": false
+}

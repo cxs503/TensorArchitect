@@ -369,6 +369,7 @@ if (check.status !== 0) {
 const summary = JSON.parse(check.stdout.trim().split('\n').at(-1));
 const suites = fs.readdirSync(path.join(root, 'tests')).filter(name => name.endsWith('.test.mjs')).sort();
 const browserQA = currentSourceEvidence('docs/browser-qa-v08.json');
+const projectIntakeTransferBrowserQA = currentSourceEvidence('docs/project-intake-transfer-browser-qa.json');
 const bimBrowserQA = currentSourceEvidence('docs/bim-browser-qa-v010.json');
 const bimWorkspaceBrowserQA=currentSourceEvidence('docs/bim-workspace-browser-qa-v010.json');
 const bimAuthoringValidation=scopedSourceEvidence('docs/bim-authoring-validation.json');
@@ -426,6 +427,8 @@ const record = {
   bimBrowserQA,
   bimWorkspaceBrowserQA,
   browserQA,
+  projectIntakeTransferBrowserQA,
+  previousProjectIntakeBrowserQA:evidence('docs/project-intake-browser-qa.json'),
   worldBrowserQA,
   worldModelValidation:evidence('docs/world-model-validation.json'),
   worldAssetIntegrity, blenderAssetIntegrity, dependencyValidation,

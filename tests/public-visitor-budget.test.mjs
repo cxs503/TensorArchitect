@@ -24,6 +24,59 @@ const amount = (db, bucket, period = '2026-12-07') => db.sqlite.prepare('SELECT 
 const count = db => db.sqlite.prepare('SELECT count(*) n FROM public_visitor_budget_reservations').get().n;
 const admissions = db => db.sqlite.prepare('SELECT id,body_hash,reservation_id,created_at FROM public_agent_request_admissions ORDER BY id').all();
 
+test('trusted runtime rejection precedes every new durable admission and leaves no quota or idempotency record',async t=>{
+  const {db,env}=fixture(t),paths=['/api/agent/tasks','/api/agent/modules','/api/agent/modules/mod_'+'a'.repeat(32)+'/run','/api/agent/tasks/a_12345678-1234-1234-1234-123456789abc/continue'];
+  const checked=[],beforeAgentAdmission=async original=>{checked.push(await original.clone().json());return Response.json({error:{code:'module_runtime_unconfigured'}},{status:503});};
+  for(const path of paths)for(const keyed of [false,true]){
+    const body=JSON.stringify({brief:'保留原始请求',...(keyed?{idempotencyKey:'unavailable-key'}:{})}),original=request(path,{body});
+    const denied=await enforcePublicVisitorBudget(original,env,{now,beforeAgentAdmission});
+    assert.equal(denied.status,503);assert.equal((await denied.json()).error.code,'module_runtime_unconfigured');
+    assert.equal(await original.text(),body,'readiness checks preserve the actual downstream body');
+  }
+  assert.equal(checked.length,8);assert.equal(count(db),0);assert.deepEqual(admissions(db),[]);assert.deepEqual(usage(db),[]);
+  // The same key can enter normally after restoration; the rejected preflight
+  // must not leave a free stable admission that bypasses the real transaction.
+  const body=JSON.stringify({brief:'保留原始请求',idempotencyKey:'unavailable-key'});
+  assert.equal(await enforcePublicVisitorBudget(request(paths[0],{body}),env,{now,beforeAgentAdmission:async()=>null}),null);
+  assert.equal(count(db),1);assert.equal(admissions(db).length,1);assert.equal(amount(db,'compute:global'),1);
+  assert.equal(amount(db,'storage:global','all'),PUBLIC_AGENT_STORAGE_LIMITS.reservationBytes);
+});
+
+test('paid owner-bound replays bypass readiness without refunds; changed bodies and other visitors do not',async t=>{
+  const {db,env}=fixture(t),body=JSON.stringify({brief:'可能已派发但响应丢失',idempotencyKey:'unknown-result-key'});
+  assert.equal(await enforcePublicVisitorBudget(request('/api/agent/tasks',{body}),env,{now,beforeAgentAdmission:async()=>null}),null);
+  const before={usage:usage(db),admissions:admissions(db),count:count(db)};let checks=0;
+  const unavailable=async()=>{checks++;return Response.json({error:{code:'module_runtime_unconfigured'}},{status:503});};
+  const tomorrow=()=>new Date('2026-12-08T00:00:01Z');
+  assert.equal(await enforcePublicVisitorBudget(request('/api/agent/tasks',{body,ip:'203.0.113.99'}),env,{now:tomorrow,beforeAgentAdmission:unavailable}),null);
+  const conflict=await enforcePublicVisitorBudget(request('/api/agent/tasks',{body:JSON.stringify({brief:'修改了任务',idempotencyKey:'unknown-result-key'})}),env,{now:tomorrow,beforeAgentAdmission:unavailable});
+  assert.equal(conflict.status,409);assert.equal(checks,0,'paid replay and payload conflict are decided by trusted D1 records');
+  assert.equal((await enforcePublicVisitorBudget(request('/api/agent/tasks',{body,visitor:2}),env,{now:tomorrow,beforeAgentAdmission:unavailable})).status,503);
+  assert.equal((await enforcePublicVisitorBudget(request('/api/agent/modules',{body}),env,{now:tomorrow,beforeAgentAdmission:unavailable})).status,503);
+  assert.equal(checks,2);assert.deepEqual({usage:usage(db),admissions:admissions(db),count:count(db)},before);
+});
+
+test('concurrent successful preflights still use one atomic quota decision and one admission per key',async t=>{
+  const {db,env}=fixture(t),keys=Array.from({length:12},(_,i)=>'preflight-race-'+i);
+  let release,arrived=0;const ready=new Promise(resolve=>{release=resolve;});
+  const beforeAgentAdmission=async()=>{if(++arrived===keys.length)release();await ready;return null;};
+  const responses=await Promise.all(keys.map(idempotencyKey=>enforcePublicVisitorBudget(request('/api/agent/tasks',{body:JSON.stringify({brief:'并发设计任务',idempotencyKey})}),env,{now,beforeAgentAdmission})));
+  assert.equal(responses.filter(value=>value===null).length,2);assert.ok(responses.filter(Boolean).every(value=>value.status===429));
+  assert.equal(count(db),2);assert.equal(admissions(db).length,2);assert.equal(amount(db,'compute:global'),2);
+  assert.equal(amount(db,'storage:global','all'),2*PUBLIC_AGENT_STORAGE_LIMITS.reservationBytes);
+});
+
+test('unavailable or invalid preflight fails closed while stateless tools never depend on runtime readiness',async t=>{
+  const {db,env}=fixture(t);let checks=0;
+  for(const beforeAgentAdmission of [async()=>{checks++;throw new Error('backend transport unavailable');},async()=>{checks++;return {configured:true};}]){
+    assert.equal((await enforcePublicVisitorBudget(request('/api/agent/tasks'),env,{now,beforeAgentAdmission})).status,503);
+  }
+  assert.equal(count(db),0);assert.deepEqual(usage(db),[]);
+  const beforeAgentAdmission=async()=>{throw new Error('stateless calls must not preflight a module runtime');};
+  for(let i=0;i<2;i++)assert.equal(await enforcePublicVisitorBudget(request('/api/agent/tools/scene.analyze'),env,{now,beforeAgentAdmission}),null);
+  assert.equal(checks,2);assert.equal(amount(db,'compute:global'),2);assert.equal(amount(db,'storage:global','all'),0);assert.deepEqual(admissions(db),[]);
+});
+
 test('public reads/downloads, private traffic and stop operations need no quota binding', async () => {
   for (const path of ['/api/missions/status', '/api/missions/m_123/artifacts/a.json', '/api/projects/status', '/api/cde/status', '/api/agent/status', '/api/agent/tasks', '/api/agent/modules', '/api/agent/tools', '/api/agent/tasks/a_12345678-1234-1234-1234-123456789abc/artifacts/report']) {
     assert.equal(await enforcePublicVisitorBudget(request(path, {method: 'GET'}), {}), null);
