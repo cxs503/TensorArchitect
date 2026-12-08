@@ -17,7 +17,7 @@ export function convertNativeDwgFile(file,{signal,timeoutMs=NATIVE_DWG_LIMITS.ti
   worker.onmessage=({data})=>{
    if(data?.id!==id)return;
    if(!data.ok){finish(new Error(data.error||'原生转换失败'));return;}
-   if(!(data.dwg instanceof Uint8Array)||!(data.readback instanceof Uint8Array)||data.report?.comparison?.passed!==true||data.report?.conversionExecuted!==true||data.report?.readbackExecuted!==true){finish(new Error('转换器返回内容无效'));return;}
+   if(!(data.dwg instanceof Uint8Array)||!(data.readback instanceof Uint8Array)||!(data.prepared instanceof Uint8Array)||data.report?.normalization?.passed!==true||data.report?.comparison?.passed!==true||data.report?.conversionExecuted!==true||data.report?.readbackExecuted!==true){finish(new Error('转换器返回内容无效'));return;}
    finish(null,data);
   };
   const bytes=file.bytes.slice();worker.postMessage({id,method:'convert',name:file.name,bytes},[bytes.buffer]);

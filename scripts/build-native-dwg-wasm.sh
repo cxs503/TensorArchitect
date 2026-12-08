@@ -51,6 +51,9 @@ files=[
  (root/'native/native-dwg-bridge.c','native-dwg-bridge.c'),
  (root/'scripts/build-native-dwg-wasm.sh','build-native-dwg-wasm.sh'),
  (out/'GPL-3.0.txt','COPYING'),
+ (root/'native/generate-native-dwg-template.py','native/generate-native-dwg-template.py'),
+ (root/'docs/NATIVE_DWG_WEB.md','docs/NATIVE_DWG_WEB.md'),
+ (root/'.github/workflows/native-dwg-browser.yml','.github/workflows/native-dwg-browser.yml'),
 ]
 for folder,pattern in [('dist','native-dwg*'),('dist/core','native-dwg*.js'),('scripts','*native-dwg*'),('native','native-dwg*'),('tests','native-dwg*.test.mjs')]:
  for p in sorted((root/folder).glob(pattern)):

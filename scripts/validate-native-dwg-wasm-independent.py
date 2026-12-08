@@ -17,15 +17,19 @@ for record in execution['records']:
   if result.returncode or not native.is_file():
    raise RuntimeError('independent native conversion failed: '+str(result.returncode)+' '+result.stderr.decode('utf-8','replace')[-1500:])
   source=cad.inspect_document(ezdxf.readfile(OUT/(stem+'.source.dxf')))
+  prepared_document=ezdxf.readfile(OUT/(stem+'.prepared.dxf'));prepared=cad.inspect_document(prepared_document)
   readback_document=ezdxf.readfile(native)
   back=cad.inspect_document(readback_document)
   wasmback=cad.inspect_document(ezdxf.readfile(OUT/(stem+'.readback.dxf')))
-  checks=cad.compare(source,back)
+  checks=[{'name':'normalization:'+c['name'],'passed':c['passed']} for c in cad.compare(source,prepared)]
+  _,prepared_view_checks=cad.check_view(prepared_document)
+  checks.extend({'name':'prepared:'+c['name'],'passed':c['passed']} for c in prepared_view_checks)
+  checks.extend(cad.compare(source,back))
   checks.append({'name':'wasmReadbackMatchesNative','passed':wasmback['records']==back['records'] and wasmback['texts']==back['texts']})
   view,view_checks=cad.check_view(readback_document)
   checks.extend(view_checks)
   bad=[c['name'] for c in checks if not c['passed']]
-  report.update(checks=checks,source=cad.compact_inspection(source),nativeReadback=cad.compact_inspection(back),nativeView=view)
+  report.update(checks=checks,prepared=cad.compact_inspection(prepared),source=cad.compact_inspection(source),nativeReadback=cad.compact_inspection(back),nativeView=view)
   if bad:
    report['differences']={key:{'source':source.get(key),'native':back.get(key)} for key in bad if key in source}
    failures.append({'name':record['name'],'failedChecks':bad})
@@ -41,5 +45,6 @@ summary={'format':'tensorarchitect-native-dwg-wasm-independent-validation','sche
 (OUT/'independent-validation.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
 print(json.dumps({k:v for k,v in summary.items() if k not in ('records','failures')}|{'firstFailures':failures[:10]},ensure_ascii=False))
 for r in records[:1]:
- print('FIRST_DIAGNOSTIC',json.dumps(r,ensure_ascii=False)[:20000])
+ print('FIRST_DIAGNOSTIC',json.dumps({k:v for k,v in r.items() if k!='differences'},ensure_ascii=False)[:12000])
+ for key,value in list(r.get('differences',{}).items())[:10]:print('DIFFERENCE',key,json.dumps({k:(v[:2] if isinstance(v,list) else v) for k,v in value.items()},ensure_ascii=False)[:1500])
 sys.exit(1 if failures else 0)

@@ -32,21 +32,22 @@ for label,archive_name,count in [('example','browser-native-dwg.zip',1),('batch'
  observed=[]
  for number,name in enumerate(reports,1):
   report=json.loads(z.read(name));stem=name[len('reports/'):-len('.json')]
-  source=z.read('source/'+stem+'.dxf');dwg=z.read('dwg/'+stem+'.dwg')
+  source=z.read('source/'+stem+'.dxf');prepared=z.read('prepared/'+stem+'.dxf');dwg=z.read('dwg/'+stem+'.dwg')
   require(label+':native-signature:'+stem,dwg[:6]==b'AC1032')
-  require(label+':execution-report:'+stem,report['conversionExecuted'] and report['readbackExecuted'] and report['comparison']['passed'] and all(c['passed'] for c in report['comparison']['checks']))
-  require(label+':source-and-output-hashes:'+stem,hashlib.sha256(source).hexdigest()==report['source']['sha256'] and hashlib.sha256(dwg).hexdigest()==report['output']['sha256'])
+  require(label+':execution-report:'+stem,report['conversionExecuted'] and report['readbackExecuted'] and report['comparison']['passed'] and report['normalization']['passed'] and all(c['passed'] for c in report['comparison']['checks']+report['normalization']['checks']+report['viewChecks']+report['preparedViewChecks']))
+  require(label+':source-and-output-hashes:'+stem,hashlib.sha256(source).hexdigest()==report['source']['sha256'] and hashlib.sha256(prepared).hexdigest()==report['prepared']['sha256'] and hashlib.sha256(dwg).hexdigest()==report['output']['sha256'])
   if label=='batch':
    original_path=report['source']['originalArchivePath'];observed.append(original_path)
    require(label+':original-bytes:'+stem,originals.get(original_path)==source)
   else:require(label+':original-example-bytes',source==(out/'browser-example.source.dxf').read_bytes())
   native=out/(label+'-'+str(number).zfill(3)+'.native.dxf');dwgfile=out/(label+'-'+str(number).zfill(3)+'.dwg');sourcefile=out/(label+'-'+str(number).zfill(3)+'.source.dxf')
-  dwgfile.write_bytes(dwg);sourcefile.write_bytes(source)
+  dwgfile.write_bytes(dwg);sourcefile.write_bytes(source);preparedfile=out/(label+'-'+str(number).zfill(3)+'.prepared.dxf');preparedfile.write_bytes(prepared)
   local_checks=[]
   try:
    subprocess.run([str(binary),'-v0','--as','r2007','-o',str(native),str(dwgfile)],check=True,capture_output=True,timeout=30)
    document=ezdxf.readfile(native);original=cad.inspect_document(ezdxf.readfile(sourcefile));back=cad.inspect_document(document)
-   local_checks=cad.compare(original,back);_,view_checks=cad.check_view(document);local_checks.extend(view_checks)
+   normalized=cad.inspect_document(ezdxf.readfile(preparedfile));local_checks=[{'name':'normalized:'+c['name'],'passed':c['passed']} for c in cad.compare(original,normalized)]
+   local_checks.extend(cad.compare(original,back));_,view_checks=cad.check_view(document);local_checks.extend(view_checks)
    bad=[c['name'] for c in local_checks if not c['passed']]
    if bad:failures.append({'name':name,'label':label,'checks':bad})
    records.append({'name':name,'label':label,'checks':local_checks,'source':cad.compact_inspection(original),'nativeReadback':cad.compact_inspection(back)})

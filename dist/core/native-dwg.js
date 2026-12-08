@@ -23,14 +23,14 @@ function pairs(content,readback){
  if(!(bytes instanceof Uint8Array)||!bytes.length||bytes.length>(readback?NATIVE_DWG_LIMITS.readbackBytes:NATIVE_DWG_LIMITS.fileBytes))fail('DXF 文件为空或超过大小限制');
  const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
  if(text.includes('\0')||text.startsWith('AutoCAD Binary DXF'))fail('目前只支持 UTF-8 / ASCII 文本 DXF');
- const lines=text.replace(/\r\n?/g,'\n').split('\n');if(lines.at(-1)==='')lines.pop();
+ const lines=text.replace(/\r\n?/g,'\n').split('\n');while(lines.at(-1)==='')lines.pop();
  if(lines.length%2)fail('DXF 组码与值不成对');
  const result=[];
  for(let i=0;i<lines.length;i+=2){
   if(!/^\s*\d{1,4}\s*$/.test(lines[i]))fail('DXF 组码无效');
   const code=Number(lines[i]),value=lines[i+1];if(code>1071)fail('DXF 组码超限');
   if(numberCode(code)||integerCode(code)){if(!value.trim()||!Number.isFinite(Number(value))||integerCode(code)&&!Number.isSafeInteger(Number(value)))fail('DXF 含非有限值或无效整数');}
-  result.push([code,value]);
+  if(code!==999)result.push([code,value]);
  }return result;
 }
 function sections(p){
@@ -44,7 +44,7 @@ function sections(p){
   if(i===p.length)fail('DXF 段未结束');result.set(name,p.slice(start,i));i++;
  }fail('DXF 缺少 EOF');
 }
-function grouped(p){
+export function nativeDwgGroupedRecords(p){
  const records=[];let item=null;
  for(const pair of p){if(pair[0]===0){item={type:pair[1].trim(),pairs:[]};records.push(item);}else if(item)item.pairs.push(pair);else fail('DXF 记录缺少类型');}
  return records;
@@ -82,22 +82,26 @@ export function inspectNativeDwgDXF(content,{readback=false}={}){
  const header=new Map();let key=null;
  for(const p of s.get('HEADER')){if(p[0]===9){key=p[1];if(header.has(key))fail('DXF 头变量重复');header.set(key,[]);}else if(key)header.get(key).push(p);}
  if(val(header.get('$INSUNITS')??[],70,0)!==4)fail('DXF 必须明确声明毫米单位（$INSUNITS=4）');
- const records=grouped(s.get('ENTITIES')).map(item=>entity(item,{readback}));
+ const records=nativeDwgGroupedRecords(s.get('ENTITIES')).map(item=>entity(item,{readback}));
  if(!records.length||records.length>NATIVE_DWG_LIMITS.entities)fail('图元为空或数量超过限制');
- const layers=new Map(),styles=new Map();
- for(const item of grouped(s.get('TABLES')??[])){
+ const layers=new Map(),styles=new Map(),linetypes=new Map();
+ for(const item of nativeDwgGroupedRecords(s.get('TABLES')??[])){
   const p=item.pairs;if(item.type==='LAYER'){const name=unicode(one(p,2,''));if(layers.has(name))fail('图层名称重复');layers.set(name,{name,color:val(p,62,7),linetype:String(one(p,6,'CONTINUOUS')).toUpperCase(),flags:val(p,70,0),lineweight:val(p,370,-3),plot:val(p,290,1),trueColor:one(p,420,null)===null?null:val(p,420)});}
+  if(item.type==='LTYPE'){const name=String(one(p,2,'')).toUpperCase();if(linetypes.has(name))fail('线型名称重复');linetypes.set(name,{name,description:one(p,3,''),flags:val(p,70,0),pattern:p.filter(([code])=>[72,73,40,49,74].includes(code)).map(([code,value])=>[code,rounded(value)])});}
   if(item.type==='STYLE'){const name=String(one(p,2,'')).toUpperCase();if(styles.has(name))fail('文字样式重复');styles.set(name,{name,font:one(p,3,'txt'),bigfont:one(p,4,''),height:val(p,40,0),width:val(p,41,1),oblique:val(p,50,0),flags:val(p,70,0),generationFlag:val(p,71,0)});}
  }
- const usedLayers=[...new Set(records.map(r=>r.layer))].sort(),usedStyles=[...new Set(records.filter(r=>r.type==='TEXT').map(r=>r.style))].sort();
- const layerRecords=usedLayers.map(name=>layers.get(name)??(name==='0'?{name:'0',color:7,linetype:'CONTINUOUS',flags:0,lineweight:-3,plot:1,trueColor:null}:fail('图层定义缺失：'+name)));
- const styleRecords=usedStyles.map(name=>styles.get(name)??fail('文字样式定义缺失：'+name));
+ if(!layers.has('0'))layers.set('0',{name:'0',color:7,linetype:'CONTINUOUS',flags:0,lineweight:-3,plot:1,trueColor:null});
+ if(!layers.has('Defpoints'))layers.set('Defpoints',{name:'Defpoints',color:7,linetype:'CONTINUOUS',flags:0,lineweight:-3,plot:0,trueColor:null});
+ if(!styles.has('STANDARD'))styles.set('STANDARD',{name:'STANDARD',font:'txt',bigfont:'',height:0,width:1,oblique:0,flags:0,generationFlag:0});
+ for(const name of ['BYBLOCK','BYLAYER','CONTINUOUS'])if(!linetypes.has(name))linetypes.set(name,{name,description:name==='CONTINUOUS'?'Solid line':'',flags:0,pattern:[[72,65],[73,0],[40,0]]});
+ for(const record of records){if(!layers.has(record.layer))fail('图层定义缺失：'+record.layer);if(record.type==='TEXT'&&!styles.has(record.style))fail('文字样式定义缺失：'+record.style);}
+ const layerRecords=[...layers.values()].sort((a,b)=>a.name.localeCompare(b.name)),styleRecords=[...styles.values()].sort((a,b)=>a.name.localeCompare(b.name)),linetypeRecords=[...linetypes.values()].sort((a,b)=>a.name.localeCompare(b.name));
  records.sort((a,b)=>stable(a).localeCompare(stable(b)));
- return {units:'mm',insunits:4,measurement:val(header.get('$MEASUREMENT')??[],70,0),globalLinetypeScale:val(header.get('$LTSCALE')??[],40,1),entityCount:records.length,entityCounts:records.reduce((o,r)=>(o[r.type]=(o[r.type]??0)+1,o),{}),records,layers:layerRecords,styles:styleRecords,texts:records.filter(r=>r.type==='TEXT').map(r=>r.text).sort()};
+ return {units:'mm',insunits:4,measurement:val(header.get('$MEASUREMENT')??[],70,1),globalLinetypeScale:val(header.get('$LTSCALE')??[],40,1),entityCount:records.length,entityCounts:records.reduce((o,r)=>(o[r.type]=(o[r.type]??0)+1,o),{}),records,layers:layerRecords,styles:styleRecords,linetypes:linetypeRecords,plotStyleMode:val(header.get('$PSTYLEMODE')??[],290,1),lineweightDisplay:val(header.get('$LWDISPLAY')??[],290,0),texts:records.filter(r=>r.type==='TEXT').map(r=>r.text).sort()};
 }
 export function compareNativeDwgDXF(source,readback){
- const checks=['units','insunits','measurement','globalLinetypeScale','entityCount','entityCounts','records','layers','styles','texts'].map(name=>({name,passed:stable(source[name])===stable(readback[name])}));
- return {passed:checks.every(x=>x.passed),checks,comparisonResolutionMm:1e-7,scope:'modelspace supported entities, referenced layers/styles and declared units'};
+ const checks=['units','insunits','measurement','globalLinetypeScale','entityCount','entityCounts','records','layers','styles','linetypes','plotStyleMode','lineweightDisplay','texts'].map(name=>({name,passed:stable(source[name])===stable(readback[name])}));
+ return {passed:checks.every(x=>x.passed),checks,comparisonResolutionMm:1e-7,scope:'supported modelspace entities, effective layers/styles/linetypes, units and display settings'};
 }
 export function createNativeDwgExample(){
  const p=[],add=(c,v)=>p.push(String(c),String(v));
@@ -110,8 +114,10 @@ export function createNativeDwgExample(){
  add(0,'LINE');add(8,'TA_EXAMPLE');add(10,10);add(20,10);add(30,0);add(11,100);add(21,60);add(31,0);
  add(0,'CIRCLE');add(8,'TA_EXAMPLE');add(10,100);add(20,90);add(30,0);add(40,12.5);
  add(0,'TEXT');add(8,'TA_EXAMPLE');add(10,10);add(20,130);add(30,0);add(40,5);add(1,'DWG \\U+5408\\U+6210\\U+9A8C\\U+8BC1 0123');add(7,'STANDARD');
- add(0,'LWPOLYLINE');add(8,'TA_EXAMPLE');add(90,4);add(70,1);
+ add(0,'LWPOLYLINE');add(100,'AcDbEntity');add(8,'TA_EXAMPLE');add(100,'AcDbPolyline');add(90,4);add(70,1);
  for(const [x,y]of [[10,80],[60,80],[60,110],[10,110]]){add(10,x);add(20,y);}
  add(0,'ENDSEC');add(0,'EOF');
  return {name:'TensorArchitect-native-dwg-example.dxf',bytes:encoder.encode(p.join('\n')+'\n')};
 }
+
+export function nativeDwgDXFSections(content,{readback=false}={}){return sections(pairs(content,readback));}

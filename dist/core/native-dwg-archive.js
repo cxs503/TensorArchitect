@@ -15,9 +15,9 @@ export async function createNativeDwgArchive(results,{failures=[],cancelled=fals
  const add=async(name,bytes)=>{if(typeof bytes==='string')bytes=utf8.encode(bytes);if(!(bytes instanceof Uint8Array)||seen.has(name.toLowerCase()))throw new Error('成果文件名重复或内容无效');seen.add(name.toLowerCase());total+=bytes.length;if(total>MAX)throw new Error('DWG 包超过 128 MiB，请分批转换');files.push({name,bytes});manifest.files.push({name,bytes:bytes.length,sha256:await nativeDwgSHA256(bytes)});};
  for(const [i,result]of results.entries()){
   const stem=String(i+1).padStart(3,'0')+'-'+nativeDwgName(result.name);
-  if(result.report?.comparison?.passed!==true||result.report?.conversionExecuted!==true||new TextDecoder('ascii').decode(result.dwg?.subarray(0,6))!=='AC1032')throw new Error('成果中包含未验证的 DWG');
-  if(await nativeDwgSHA256(result.dwg)!==result.report.output?.sha256||await nativeDwgSHA256(result.source)!==result.report.source?.sha256||await nativeDwgSHA256(result.readback)!==result.report.readback?.sha256)throw new Error('成果字节与执行报告摘要不一致');
-  await add('dwg/'+stem+'.dwg',result.dwg);await add('source/'+stem+'.dxf',result.source);await add('readback/'+stem+'.dxf',result.readback);await add('reports/'+stem+'.json',JSON.stringify(result.report,null,2)+'\n');
+  if(result.report?.comparison?.passed!==true||result.report?.normalization?.passed!==true||!result.report?.viewChecks?.every(c=>c.passed)||result.report?.conversionExecuted!==true||new TextDecoder('ascii').decode(result.dwg?.subarray(0,6))!=='AC1032')throw new Error('成果中包含未验证的 DWG');
+  if(await nativeDwgSHA256(result.prepared)!==result.report.prepared?.sha256||await nativeDwgSHA256(result.dwg)!==result.report.output?.sha256||await nativeDwgSHA256(result.source)!==result.report.source?.sha256||await nativeDwgSHA256(result.readback)!==result.report.readback?.sha256)throw new Error('成果字节与执行报告摘要不一致');
+  await add('dwg/'+stem+'.dwg',result.dwg);await add('source/'+stem+'.dxf',result.source);await add('prepared/'+stem+'.dxf',result.prepared);await add('readback/'+stem+'.dxf',result.readback);await add('reports/'+stem+'.json',JSON.stringify(result.report,null,2)+'\n');
  }
  const info=utf8.encode(JSON.stringify(manifest,null,2)+'\n');files.push({name:'manifest.json',bytes:info});total+=info.length;
  const local=[],central=[];let offset=0,centralSize=0;
