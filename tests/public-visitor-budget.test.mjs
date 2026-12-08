@@ -296,3 +296,27 @@ test('failed SQL rolls every counter back; missing schema/configuration/IP fail 
   assert.equal(await enforcePublicVisitorBudget(request(), {...env, PUBLIC_SESSION_SECRET: '访'.repeat(12)}, {now}), null, 'secret contract uses UTF-8 byte length');
   assert.equal(PUBLIC_VISITOR_BUDGET_DEFAULTS.dailyGlobal, 30);
 });
+
+test('production cloud snapshots reserve both head and history, preserve body and do not consume compute', async t => {
+  const {db, env} = fixture(t), body = JSON.stringify({workspace: {padding: 'x'.repeat(70000)}, requestId: 'budget-probe'});
+  const original = request('/api/production-workspaces', {body});
+  assert.equal(await enforcePublicVisitorBudget(original, env, {now}), null);
+  assert.equal(await original.text(), body);
+  const expected = Buffer.byteLength(body) * 2;
+  assert.equal(amount(db, 'storage:global', 'all'), expected);
+  assert.equal(amount(db, 'compute:global'), 0);
+  assert.equal(await enforcePublicVisitorBudget(request('/api/production-workspaces/production-' + 'a'.repeat(32), {method: 'PUT', body}), env, {now}), null);
+  assert.equal(amount(db, 'storage:global', 'all'), expected * 2);
+  const before = usage(db);
+  for (const suffix of ['', '/status', '/production-' + 'a'.repeat(32), '/production-' + 'a'.repeat(32) + '/revisions/1'])
+    assert.equal(await enforcePublicVisitorBudget(request('/api/production-workspaces' + suffix, {method: 'GET'}), {}), null);
+  assert.deepEqual(usage(db), before);
+});
+test('production cloud writes remain subject to existing bounded body and cumulative public quotas', async t => {
+  const {db, env} = fixture(t, {PUBLIC_STORAGE_TOTAL_BYTES: 130000});
+  const body = JSON.stringify({workspace: {padding: 'x'.repeat(70000)}});
+  const denied = await enforcePublicVisitorBudget(request('/api/production-workspaces', {body}), env, {now});
+  assert.equal(denied.status, 429); assert.deepEqual(usage(db), []);
+  const oversized = await enforcePublicVisitorBudget(request('/api/production-workspaces', {body: 'x'.repeat(2 * 1024 * 1024 + 1)}), env, {now});
+  assert.equal(oversized.status, 413); assert.deepEqual(usage(db), []);
+});

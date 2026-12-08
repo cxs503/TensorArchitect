@@ -1,5 +1,6 @@
 /** Same-origin Site entry point. Model credentials never enter a browser asset. */
 import {handleProjectRequest} from './project-service.js';
+import {handleProductionWorkspaceRequest} from './production-workspace-service.js';
 import {createMissionSiteProxy} from './mission-site-proxy.js';
 const API_PATHS = new Map([
   ['/api/design/status', 'GET'],
@@ -100,6 +101,7 @@ export function createSiteWorker(assetLookup, { fetchImpl = (...args) => fetch(.
         || url.pathname === '/api/agent' || url.pathname.startsWith('/api/agent/')) return missionProxy(request,env);
       if (url.pathname === '/api/cde' || url.pathname.startsWith('/api/cde/')) { const {handleCdeRequest}=await import('./cde-service.js'); return handleCdeRequest(request,env); }
       if (url.pathname === '/api/projects' || url.pathname.startsWith('/api/projects/')) return handleProjectRequest(request, env);
+      if (url.pathname === '/api/production-workspaces' || url.pathname.startsWith('/api/production-workspaces/')) return handleProductionWorkspaceRequest(request, env);
       if (!url.pathname.startsWith('/api/')) {
         if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
         const asset = await assetLookup(url.pathname, request);

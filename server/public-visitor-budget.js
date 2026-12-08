@@ -109,7 +109,7 @@ async function requestCosts(request, config) {
     }
   }
   const storage = ['POST', 'PUT'].includes(method)
-    && (/^\/api\/projects(?:\/[^/]+)?$/.test(path) || /^\/api\/cde\/workspaces(?:\/|$)/.test(path))
+    && (/^\/api\/projects(?:\/[^/]+)?$/.test(path) || /^\/api\/production-workspaces(?:\/[^/]+)?$/.test(path) || /^\/api\/cde\/workspaces(?:\/|$)/.test(path))
     && !/\/jobs\/[^/]+\/cancel$/.test(path);
   // Reserve each public Agent task's full bounded lifetime before dispatch.
   // Four snapshots plus six model-derived modules remain below this 3 MiB
@@ -134,7 +134,9 @@ async function requestCosts(request, config) {
   if (storage) {
     const bytes = await boundedRequestBytes(request, config.maxStorageRequestBytes);
     if (bytes === null) return {rejected: response(413, 'PUBLIC_REQUEST_TOO_LARGE', '公开云保存单次请求最多 2 MiB；本地项目仍可使用。', {maxRequestBytes: config.maxStorageRequestBytes})};
-    storageBytes = Math.max(config.minimumStorageChargeBytes, bytes.byteLength);
+    // Production snapshots retain both the current row and immutable history.
+    const copies = /^\/api\/production-workspaces(?:\/[^/]+)?$/.test(path) ? 2 : 1;
+    storageBytes = Math.max(config.minimumStorageChargeBytes, bytes.byteLength * copies);
   }
   return {compute: compute ? 1 : 0, storageBytes,agentAdmission,durableAgentOperation};
 }
