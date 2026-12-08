@@ -38,7 +38,7 @@ emcc -O2 -DNDEBUG -sUSE_ZLIB=1 \
   -sENVIRONMENT=worker,node -sALLOW_MEMORY_GROWTH=1 \
   -sINITIAL_MEMORY=33554432 -sMAXIMUM_MEMORY=268435456 -sSTACK_SIZE=5242880 \
   -sDYNAMIC_EXECUTION=0 -sFILESYSTEM=1 \
-  -sEXPORTED_FUNCTIONS='["_ta_convert","_ta_readback","_ta_source_error","_ta_write_error","_ta_readback_error","_ta_engine_version"]' \
+  -sEXPORTED_FUNCTIONS='["_ta_convert","_ta_readback","_ta_source_error","_ta_write_error","_ta_readback_error","_ta_engine_version","_ta_critical_error"]' \
   -sEXPORTED_RUNTIME_METHODS='["FS","ccall"]' \
   -o "$OUTPUT/native-dwg-engine.js"
 cp "$SOURCE/COPYING" "$OUTPUT/GPL-3.0.txt"
@@ -52,6 +52,9 @@ files=[
  (root/'scripts/build-native-dwg-wasm.sh','build-native-dwg-wasm.sh'),
  (out/'GPL-3.0.txt','COPYING'),
 ]
+for folder,pattern in [('dist','native-dwg*'),('dist/core','native-dwg*.js'),('scripts','*native-dwg*'),('native','native-dwg*'),('tests','native-dwg*.test.mjs')]:
+ for p in sorted((root/folder).glob(pattern)):
+  if p.is_file() and all(existing!=p for existing,_ in files): files.append((p,p.relative_to(root).as_posix()))
 source_note='LibreDWG 0.15 is GPL-3.0-or-later. The bridge and its build script are GPL-3.0-or-later.\nUse Emscripten 4.0.20 from emsdk commit e4fe26ef59168ff44f4c23c466e497bf60b3411e.\nThe original, complete upstream source archive is included. It is not a modified upstream tree.\nThe bridge source and the exact compilation command are included. Place bridge under native/ and script under scripts/ in a checkout before running the script.\n'
 with zipfile.ZipFile(out/'corresponding-source.zip','w',compression=zipfile.ZIP_DEFLATED,compresslevel=6) as z:
  for p,name in files:

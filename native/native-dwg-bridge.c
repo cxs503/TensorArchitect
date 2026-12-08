@@ -16,7 +16,8 @@ static int readback_error = 0;
 int ta_source_error(void) { return source_error; }
 int ta_write_error(void) { return write_error; }
 int ta_readback_error(void) { return readback_error; }
-int ta_engine_version(void) { return 15; }
+int ta_engine_version(void) { return strcmp(dwg_api_version_string(), "0.15") == 0 ? 15 : -1; }
+int ta_critical_error(void) { return DWG_ERR_CRITICAL; }
 
 int ta_convert(void) {
   Dwg_Data dwg;
@@ -28,7 +29,8 @@ int ta_convert(void) {
     dwg_free(&dwg);
     return source_error;
   }
-  dwg.opts = 0;
+  /* Preserve DWG_OPTS_INDXF exactly as the upstream dxf2dwg program does. */
+  dwg.opts &= ~DWG_OPTS_LOGLEVEL;
   dwg.header.version = R_2018;
   if (dwg.header.from_version == R_INVALID)
     dwg.header.from_version = dwg.header.version;
@@ -45,6 +47,10 @@ int ta_readback(void) {
     dwg_free(&dwg);
     return readback_error;
   }
+  /* Same explicit UTF-8 readback version as the verified native CLI path. */
+  if (dwg.header.from_version != dwg.header.version)
+    dwg.header.from_version = dwg.header.version;
+  dwg.header.version = R_2007;
   int result = dxf_write_file("/readback.dxf", &dwg, 0);
   dwg_free(&dwg);
   readback_error |= result;
