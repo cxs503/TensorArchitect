@@ -28,6 +28,7 @@ for record in execution['records']:
   checks.append({'name':'wasmReadbackMatchesNative','passed':wasmback['records']==back['records'] and wasmback['texts']==back['texts']})
   view,view_checks=cad.check_view(readback_document)
   checks.extend(view_checks)
+  checks.append({'name':'opensModelSpace','passed':readback_document.header.get('$TILEMODE')==1})
   bad=[c['name'] for c in checks if not c['passed']]
   report.update(checks=checks,prepared=cad.compact_inspection(prepared),source=cad.compact_inspection(source),nativeReadback=cad.compact_inspection(back),nativeView=view)
   if bad:

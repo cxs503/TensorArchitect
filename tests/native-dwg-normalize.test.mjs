@@ -37,3 +37,23 @@ test('corrupt extents and saved viewport are rejected by actual-view checks',()=
  const corrupt=text.replace(/\$EXTMAX\n10\n[^\n]+/, '$EXTMAX\n10\n-1000');
  assert.equal(checkNativeDwgPreparedView(corrupt,r.preparation).find(c=>c.name==='headerExtentsCoverPreparedBounds').passed,false);
 });
+
+test('ALIGNED text is rejected before an unaccounted height scaling can occur',()=>{
+ const source=decoder.decode(createNativeDwgExample().bytes).replace('7\nSTANDARD\n','7\nSTANDARD\n72\n3\n11\n1000\n21\n0\n31\n0\n');
+ assert.throws(()=>normalizeNativeDwgDXF(source),/ALIGNED/);
+});
+test('a tapered polyline end is covered at both segment endpoints',()=>{
+ const source=decoder.decode(createNativeDwgExample().bytes).replace('90\n4\n70\n1\n10\n10\n20\n80\n10\n60\n20\n80\n10\n60\n20\n110\n10\n10\n20\n110\n','90\n2\n70\n0\n10\n0\n20\n0\n40\n0\n41\n100\n10\n1000\n20\n1000\n');
+ const r=normalizeNativeDwgDXF(source);assert.ok(r.preparation.bounds.max[0]>=1050);assert.ok(r.preparation.bounds.max[1]>=1050);
+});
+
+test('paper-space opening and stale HEADER object handles are rejected',()=>{
+ const source=decoder.decode(createNativeDwgExample().bytes);
+ for(const header of ['9\n$TILEMODE\n70\n0\n','9\n$CEPSNTYPE\n380\n3\n9\n$CPSNID\n390\nABCD\n','9\n$CMATERIAL\n347\nABCD\n']){
+  assert.throws(()=>normalizeNativeDwgDXF(source.replace('0\nENDSEC\n',header+'0\nENDSEC\n')),/HEADER|TILEMODE/);
+ }
+});
+test('saved-view inspection rejects a prepared file that opens empty paper space',()=>{
+ const r=normalizeNativeDwgDXF(createNativeDwgExample().bytes),changed=decoder.decode(r.bytes).replace('$TILEMODE\n70\n1','$TILEMODE\n70\n0');
+ assert.equal(checkNativeDwgPreparedView(changed,r.preparation).find(c=>c.name==='opensModelSpace').passed,false);
+});

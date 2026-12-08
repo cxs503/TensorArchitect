@@ -2,6 +2,9 @@ name: Native DWG browser build
 on:
   push:
     branches: [feature/native-dwg-browser-v019]
+concurrency:
+  group: native-dwg-browser-feature-v019
+  cancel-in-progress: true
 permissions:
   contents: write
   actions: read
@@ -44,6 +47,10 @@ jobs:
           .native-dwg-build/emsdk/emsdk activate 4.0.20
           python3 -m venv .native-dwg-build/python
           .native-dwg-build/python/bin/python -m pip install --disable-pip-version-check --only-binary=:all: ezdxf==1.4.5 numpy==1.26.4
+      - name: Reproduce the fixed public R2007 skeleton
+        run: |
+          .native-dwg-build/python/bin/python native/generate-native-dwg-template.py
+          git diff --exit-code -- dist/core/native-dwg-template.js
       - name: Compile actual LibreDWG WASM
         run: |
           source .native-dwg-build/emsdk/emsdk_env.sh
@@ -84,7 +91,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          DWG_BRANCH_SHA="$(gh api repos/$GITHUB_REPOSITORY/git/ref/heads/feature/native-dwg-browser-v019 --jq .object.sha)"
+          if [ "$DWG_BRANCH_SHA" != "$GITHUB_SHA" ]; then echo "Obsolete native DWG source head; refusing runtime publication."; exit 1; fi
           gh release create "native-dwg-wasm-$GITHUB_SHA" artifacts/native-dwg-wasm/TensorArchitect-native-dwg-runtime.zip artifacts/native-dwg-wasm/native-dwg-runtime.json --target "$GITHUB_SHA" --prerelease --title "Native DWG WASM $GITHUB_SHA" --notes-file artifacts/native-dwg-wasm/RELEASE.md
+      - name: Verify real release download, cache repair and tamper rejection
+        run: node scripts/validate-native-dwg-restoration.mjs artifacts/native-dwg-wasm/native-dwg-runtime.json artifacts/native-dwg-wasm/TensorArchitect-native-dwg-runtime.zip artifacts/native-dwg-wasm/restoration-validation.json
       - name: Upload execution evidence and distributable sources
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

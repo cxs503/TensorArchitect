@@ -21,11 +21,29 @@ function tableRecords(pairs){
  }
  if(table)throw new Error('DXF 表未结束');return tables;
 }
+function validateInputHeader(pairs){
+ const allowed=new Set(['$ACADVER','$ACADMAINTVER','$DWGCODEPAGE','$HANDSEED','$INSUNITS','$MEASUREMENT','$LTSCALE','$PSTYLEMODE','$LWDISPLAY','$TILEMODE','$EXTMIN','$EXTMAX']);
+ for(const [name,value]of headers(pairs)){
+  if(!allowed.has(name))throw new Error('当前规范化不支持 HEADER 变量 '+name+'，请使用平台独立图纸');
+  if(name==='$EXTMIN'||name==='$EXTMAX'){if(value.length!==3||[10,20,30].some(code=>value.filter(([c])=>c===code).length!==1)||value.some(([,v])=>!Number.isFinite(Number(v))))throw new Error('DXF 范围变量无效');continue;}
+  if(value.length!==1)throw new Error('DXF 头变量必须具有唯一值：'+name);
+  const [code,raw]=value[0],number=Number(raw),integer=Number.isSafeInteger(number);
+  if(name==='$ACADVER'){if(code!==1||!['AC1015','AC1018','AC1021','AC1024','AC1027','AC1032'].includes(raw))throw new Error('DXF 版本不在本版输入范围');continue;}
+  if(name==='$DWGCODEPAGE'){if(code!==3||!['ANSI_1252','UTF-8'].includes(raw))throw new Error('当前输入仅支持 ASCII / UTF-8 编码');continue;}
+  if(name==='$HANDSEED'){if(code!==5||!/^[0-9A-Fa-f]{1,16}$/.test(raw))throw new Error('DXF HANDSEED 无效');continue;}
+  if(name==='$ACADMAINTVER'){if(![70,90].includes(code)||!integer||number<0||number>65535)throw new Error('DXF 维护版本无效');continue;}
+  if(name==='$LTSCALE'){if(code!==40||!Number.isFinite(number)||number<=0||number>1000000)throw new Error('DXF 全局线型比例无效');continue;}
+  if(name==='$PSTYLEMODE'||name==='$LWDISPLAY'){if(code!==290||!integer||![0,1].includes(number))throw new Error('DXF 显示设置无效');continue;}
+  if(code!==70||!integer||name==='$INSUNITS'&&number!==4||name==='$MEASUREMENT'&&![0,1].includes(number))throw new Error('DXF 单位或测量设置无效');
+  if(name==='$TILEMODE'&&number!==1)throw new Error('当前规范化要求 TILEMODE=1，打开模型空间');
+ }
+}
 function validateFlat(source){
  for(const r of source.records){
   if(r.extrusion.some((v,i)=>v!==[0,0,1][i])||r.thickness!==0)throw new Error('当前规范化支持 XY 平面二维图纸，暂不支持非默认拉伸或厚度');
   const points=r.type==='LINE'?[r.start,r.end]:r.type==='CIRCLE'?[r.center]:r.type==='TEXT'?[r.insert,...r.alignPoint?[r.alignPoint]:[]]:[];
   if(points.some(p=>p[2]!==0)||r.type==='LWPOLYLINE'&&r.elevation!==0)throw new Error('当前规范化仅支持 Z=0 的二维图纸');
+  if(r.type==='TEXT'&&r.halign===3)throw new Error('当前规范化暂不支持 ALIGNED 自适应缩放文字');
   if(r.type==='TEXT'&&(r.width<=0||Math.abs(r.oblique)>=85))throw new Error('文字宽度或倾斜超出受支持范围');
  }
 }
@@ -41,6 +59,7 @@ function drawingBounds(source){
    for(let i=0;i<count;i++){
     const a=r.points[i],b=r.points[(i+1)%count],pad=Math.max(Math.abs(a[2]),Math.abs(a[3]),Math.abs(r.constantWidth))/2;
     point(a[0],a[1],pad);
+    if(r.closed||i<count-1)point(b[0],b[1],pad);
     if((r.closed||i<count-1)&&a[4]!==0){
      const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy),bulge=a[4];
      if(length===0)throw new Error('含弧段的多段线不得有零长度弦');
@@ -65,6 +84,7 @@ function drawingBounds(source){
 export function normalizeNativeDwgDXF(content){
  const source=inspectNativeDwgDXF(content);validateFlat(source);
  const input=nativeDwgDXFSections(content),prepared=nativeDwgDXFSections(NATIVE_DWG_DXF_TEMPLATE,{readback:true});
+ validateInputHeader(input.get('HEADER'));
  const inputTables=tableRecords(input.get('TABLES')??[]),tables=tableRecords(prepared.get('TABLES'));
  let nextHandle=0x1000;const handle=()=>String((nextHandle++).toString(16).toUpperCase());
  const allowed={LTYPE:new Set([2,70,3,72,73,40]),LAYER:new Set([2,70,62,6,370,290,420]),STYLE:new Set([2,70,40,41,50,71,42,3,4])};
@@ -125,6 +145,7 @@ export function checkNativeDwgPreparedView(content,preparation){
  const active=nativeDwgGroupedRecords(sections.get('TABLES')??[]).filter(r=>r.type==='VPORT'&&first(r.pairs,2).toUpperCase()==='*ACTIVE');
  const view=active[0]?.pairs??[],cx=read(view,12),cy=read(view,22),height=read(view,40),aspect=read(view,41);
  return [
+  {name:'opensModelSpace',passed:read(h.get('$TILEMODE')??[],70)===1},
   {name:'headerExtentsCoverPreparedBounds',passed:cover(minimum,maximum)},
   {name:'modelLayoutExtentsCoverPreparedBounds',passed:!!layout&&cover([14,24,34].map(c=>read(layout.pairs,c)),[15,25,35].map(c=>read(layout.pairs,c)))},
   {name:'savedActiveViewportCoversPreparedBounds',passed:active.length===1&&Number.isFinite(height)&&Number.isFinite(aspect)&&height>0&&aspect>0&&height<1e19&&aspect<1e6&&cx-height*aspect/2<=bounds.min[0]+1e-5&&cx+height*aspect/2>=bounds.max[0]-1e-5&&cy-height/2<=bounds.min[1]+1e-5&&cy+height/2>=bounds.max[1]-1e-5&&[16,26,36,17,27,37,51].every((c,i)=>read(view,c)===[0,0,1,0,0,0,0][i])}

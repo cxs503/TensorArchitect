@@ -63,7 +63,8 @@ with zipfile.ZipFile(out/'corresponding-source.zip','w',compression=zipfile.ZIP_
  for p,name in files:
   info=zipfile.ZipInfo(name,date_time=(2026,12,8,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED
   z.writestr(info,p.read_bytes())
- z.writestr('BUILD.txt',source_note)
+ info=zipfile.ZipInfo('BUILD.txt',date_time=(2026,12,8,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED
+ z.writestr(info,source_note)
 records=[]
 for p in sorted(out.iterdir()):
  if p.is_file() and p.name!='PROVENANCE.json':

@@ -47,7 +47,7 @@ for label,archive_name,count in [('example','browser-native-dwg.zip',1),('batch'
    subprocess.run([str(binary),'-v0','--as','r2007','-o',str(native),str(dwgfile)],check=True,capture_output=True,timeout=30)
    document=ezdxf.readfile(native);original=cad.inspect_document(ezdxf.readfile(sourcefile));back=cad.inspect_document(document)
    normalized=cad.inspect_document(ezdxf.readfile(preparedfile));local_checks=[{'name':'normalized:'+c['name'],'passed':c['passed']} for c in cad.compare(original,normalized)]
-   local_checks.extend(cad.compare(original,back));_,view_checks=cad.check_view(document);local_checks.extend(view_checks)
+   local_checks.extend(cad.compare(original,back));_,view_checks=cad.check_view(document);local_checks.extend(view_checks);local_checks.append({'name':'opensModelSpace','passed':document.header.get('$TILEMODE')==1})
    bad=[c['name'] for c in local_checks if not c['passed']]
    if bad:failures.append({'name':name,'label':label,'checks':bad})
    records.append({'name':name,'label':label,'checks':local_checks,'source':cad.compact_inspection(original),'nativeReadback':cad.compact_inspection(back)})
