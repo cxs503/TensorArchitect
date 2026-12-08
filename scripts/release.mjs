@@ -21,11 +21,15 @@ import {measureBimQuantities,priceBimMeasurement} from '../dist/core/bim-measure
 import {exportInformationIDS} from '../dist/core/bim-rules.js';
 import {beginRelease, failRelease, completeRelease, checkReleaseDependencies, releaseRuntimeHashes} from './release-receipt.mjs';
 import {preparePDFJSAssets} from './vendor-pdfjs.mjs';
+import {restoreNativeDwgAssets} from './restore-native-dwg-assets.mjs';
 
 import {packageProjectTools} from './package-project-tools.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 preparePDFJSAssets(root);
+// Restore only the independently validated immutable runtime before binding
+// the release receipt and static-source hashes. A missing/bad pin fails closed.
+await restoreNativeDwgAssets({projectRoot: root});
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const version = pkg.version;
 if (!/^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(version)) throw new Error('Invalid release version');

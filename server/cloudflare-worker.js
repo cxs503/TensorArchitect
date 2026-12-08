@@ -6,6 +6,7 @@ import {enforcePublicVisitorBudget} from './public-visitor-budget.js';
 import {createAgentOperationPreflight} from './mission-site-proxy.js';
 import {createCloudflareModelGateway} from './cloudflare-model.js';
 import {consumeCdeJobs} from './cde-service.js';
+import {ASSET_CSP_POLICIES} from './asset-security-headers.js';
 
 /** The generated allowlist is the complete set of public application files.
  * ASSETS is an internal binding: do not forward browser credentials to it.
@@ -26,6 +27,7 @@ export function createCloudflareAssetLookup(staticAssets, assetsBinding, worldLo
       'etag': '"' + record.sha256 + '"',
       'x-content-type-options': 'nosniff',
     });
+    if (Object.hasOwn(ASSET_CSP_POLICIES, key)) headers.set('content-security-policy', ASSET_CSP_POLICIES[key]);
     if (request.headers.get('if-none-match') === headers.get('etag')) {
       return new Response(null, {status: 304, headers});
     }

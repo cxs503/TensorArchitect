@@ -22,6 +22,7 @@ function fixture(t) {
   put(root, 'server/worker.js', 'export default {};');
   put(root, 'scripts/check.mjs', '// current check');
   put(root, 'tests/app.test.mjs', '// current test');
+  put(root, 'native/native-dwg-runtime.json', {sourceCommit: 'a'.repeat(40), sha256: 'b'.repeat(64)});
   put(root, 'dist/downloads/source.zip', 'current source archive fixture');
   return root;
 }
@@ -88,6 +89,7 @@ test('A failure after software checks also invalidates public metadata and the r
 test('Receipt rejects changed runtime, test scripts, downloads and new static files', t => {
   for (const [name, expected] of [
     ['dist/app.js', /runtime sources/], ['tests/app.test.mjs', /build inputs/],
+    ['native/native-dwg-runtime.json', /build inputs/],
     ['dist/downloads/source.zip', /static files and downloads/], ['dist/new-file.json', /static files and downloads/],
   ]) {
     const root = fixture(t);

@@ -37,6 +37,10 @@ GNU FTP 同版本 archive 与 GitHub release archive 的摘要不一定相同，
 
 构建生成 dist/vendor/native-dwg/native-dwg-engine.js、native-dwg-engine.wasm、GPL-3.0.txt、PROVENANCE.json 及 corresponding-source.zip。必须完整发布这些资源。没有引擎时页面显示不可用，不使用示例文件代替实际转换。
 
+正常平台发布执行 `npm run build`：在生成 release receipt 和运行资产摘要之前，自动按 `native/native-dwg-runtime.json` 恢复并核对五个固定资源；也可单独执行 `npm run assets:restore:native`。有效缓存逐文件校验，恢复失败直接阻断发布。`npm run assets:restore -- --from-checkout ...` 继续只处理其原有离线验证资产。正常发布无需重新编译 SDK。
+
+首页与全专业设计工作台均有“DWG 转换”入口。Cloudflare 构建清单同时提供原生页面和模块 Worker 的精确路径 CSP，外层 Worker 在 GET、HEAD 和 304 响应中保留同一策略。脚本、Worker 和网络读取限同源，仅启用 WASM 所需的 `wasm-unsafe-eval`，不启用任意 JavaScript `unsafe-eval`；上线浏览器验收另行核对实际响应与完整转换。
+
 ## 独立开源组件
 
 新增 native-dwg 浏览器组件、桥接 C 文件和对应构建脚本按 GPL-3.0-or-later 提供；仓库其它文件保留各自许可证。原始 LibreDWG 源码、适配源码及构建方法随对应源码包发布。对应源码包中的库源码应与实际编译资产的 PROVENANCE.json 摘要一致。源码包的 licenses/ 同时保留 Emscripten、musl、compiler-rt 与 zlib 的原始版权/许可通知及对应官方源码位置。

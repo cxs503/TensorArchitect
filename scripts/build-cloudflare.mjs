@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {build as bundle} from 'esbuild';
 import {verifyReleaseReceipt} from './release-receipt.mjs';
+import {CLOUDFLARE_ASSET_HEADERS} from '../server/asset-security-headers.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const MIME = Object.freeze({
@@ -155,7 +156,7 @@ export async function buildCloudflare({projectRoot = root, outputDirectory = pat
     remoteWorldAssets: Object.keys(remoteWorldAssets).length,
     requiredMetadata: {
       main_module: 'index.js', compatibility_date: '2026-12-06',
-      assets: {config: {run_worker_first: true, html_handling: 'none', not_found_handling: 'none'}},
+      assets: {config: {run_worker_first: true, html_handling: 'none', not_found_handling: 'none', _headers: CLOUDFLARE_ASSET_HEADERS}},
       bindings: [{name: 'ASSETS', type: 'assets'}, ...deployment.profileBindings],
       observability: {enabled: true, logs: {enabled: true, invocation_logs: true}, traces: {enabled: true}},
     },
