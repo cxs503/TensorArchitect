@@ -1,0 +1,322 @@
+{
+  "startedAt": "2026-12-08T02:00:24.118Z",
+  "scope": "Actual local Chromium, static runtime, real uploaded photos; no production or live vision execution",
+  "statusEndpoint": "explicit-unconfigured-fixture",
+  "sourceHashes": {
+    "dist/core/photo-reconstruction.js": "d4ad1471379ec05249b31ceb1ca0523fe20e2a764f46e016b16e1e2f48d83758",
+    "dist/photo-reconstruction-ui.js": "4232f1565f422ac3dac3272ad911fb6de34b709515e585504edfec8ec8dfedf6",
+    "dist/photo-reconstruction-viewer.js": "682807930a084b10d6c11478c6f98a30beb526a6ced56b7f52e86ef5067f359c",
+    "dist/photo-reconstruction.html": "55f8adee9fbd74fb986a002403db5fc292da3213717f0f575ba871b40c6210b5",
+    "dist/photo-reconstruction.css": "b68096696e1d97eea7905442a1f7017e0243ec3fc52e7227d527b8dd956cae5e"
+  },
+  "checks": [
+    {
+      "name": "Final 258-object model; both flight objects and 8 evidence entries; wall explicitly hidden",
+      "status": "passed",
+      "objects": 258,
+      "triangles": 3352,
+      "geometryFingerprint": "geometry-v1-decee9ac",
+      "flightIds": [
+        "flight-1",
+        "flight-2"
+      ],
+      "parameters": {
+        "totalRise": {
+          "value": 4200,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "riserCount1": {
+          "value": 14,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "riserCount2": {
+          "value": 14,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "treadDepth": {
+          "value": 300,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "flightWidth": {
+          "value": 1500,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "landingDepth": {
+          "value": 1500,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "centralWallThickness": {
+          "value": 200,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "wallHeight": {
+          "value": 5100,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "waistThickness": {
+          "value": 200,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "landingThickness": {
+          "value": 220,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "guardHeight": {
+          "value": 1100,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "handrailHeight": {
+          "value": 900,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "railTopWidth": {
+          "value": 40,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "railThickness": {
+          "value": 10,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "barThickness": {
+          "value": 10,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "barDepth": {
+          "value": 40,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "barSpacing": {
+          "value": 90,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        },
+        "stoneThickness": {
+          "value": 30,
+          "status": "assumed",
+          "source": "初始几何假设；待现场复测，非照片实测值",
+          "evidenceIds": []
+        }
+      },
+      "renderedObjects": 257,
+      "renderedFaces": 3340
+    },
+    {
+      "name": "Parameter change updates actual model",
+      "status": "passed",
+      "from": 4200,
+      "to": 4480
+    },
+    {
+      "name": "Same-source section carries changed height",
+      "status": "passed"
+    },
+    {
+      "name": "Actual browser DXF download includes revised value",
+      "status": "passed",
+      "sha256": "f9fdc8c42b9db019f464134224b0f54e3449cc69237635191b60975a4af4fb56"
+    },
+    {
+      "name": "Two supplied photos linked, hashed and stored locally",
+      "status": "passed"
+    },
+    {
+      "name": "Reload restores parameters and actual photo blobs",
+      "status": "passed"
+    },
+    {
+      "name": "Project download carries source hashes and draft state",
+      "status": "passed",
+      "geometryFingerprint": "geometry-v1-f6c797da"
+    },
+    {
+      "name": "Explicit project restore",
+      "status": "passed"
+    },
+    {
+      "name": "390px mobile view has no page overflow",
+      "status": "passed",
+      "scrollWidth": 390,
+      "viewportWidth": 390
+    },
+    {
+      "name": "No photo upload POST without explicit recognition click",
+      "status": "passed",
+      "postRequests": 0
+    },
+    {
+      "name": "Runtime source unchanged throughout acceptance",
+      "status": "passed"
+    }
+  ],
+  "pageErrors": [],
+  "visualInspection": {
+    "status": "passed",
+    "method": "Assistant directly inspected final-258/desktop-model.png and final-258/mobile.png with view_image after this browser run",
+    "desktop": "Initial view shows both opposing stair flights and their treads, the middle landing, guardrails and reference support without canvas clipping; central wall is explicitly hidden.",
+    "mobile": "390 px full-page screenshot has legible controls and no horizontal overflow; model, evidence and parameter panels remain available.",
+    "screenshots": [
+      "desktop-model.png",
+      "desktop-initial.png",
+      "desktop-photo-evidence.png",
+      "mobile.png"
+    ]
+  },
+  "browserVersion": "158.0.8127.0",
+  "initialModel": {
+    "objects": 258,
+    "triangles": 3352,
+    "geometryFingerprint": "geometry-v1-decee9ac",
+    "flightIds": [
+      "flight-1",
+      "flight-2"
+    ],
+    "parameters": {
+      "totalRise": {
+        "value": 4200,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "riserCount1": {
+        "value": 14,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "riserCount2": {
+        "value": 14,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "treadDepth": {
+        "value": 300,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "flightWidth": {
+        "value": 1500,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "landingDepth": {
+        "value": 1500,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "centralWallThickness": {
+        "value": 200,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "wallHeight": {
+        "value": 5100,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "waistThickness": {
+        "value": 200,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "landingThickness": {
+        "value": 220,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "guardHeight": {
+        "value": 1100,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "handrailHeight": {
+        "value": 900,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "railTopWidth": {
+        "value": 40,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "railThickness": {
+        "value": 10,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "barThickness": {
+        "value": 10,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "barDepth": {
+        "value": 40,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "barSpacing": {
+        "value": 90,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      },
+      "stoneThickness": {
+        "value": 30,
+        "status": "assumed",
+        "source": "初始几何假设；待现场复测，非照片实测值",
+        "evidenceIds": []
+      }
+    },
+    "renderedObjects": 257,
+    "renderedFaces": 3340
+  },
+  "revisedGeometryFingerprint": "geometry-v1-f6c797da",
+  "status": "passed",
+  "finishedAt": "2026-12-08T02:00:31.551Z"
+}

@@ -1,0 +1,10 @@
+# Optional local model/file exporters. Browser and Worker kernels remain JS-only.
+rhino3dm==8.35.0
+trimesh>=4.5,<5
+ezdxf==1.4.5
+numpy==2.3.5
+reportlab>=4.2,<5
+PyMuPDF>=1.24,<2
+CairoSVG>=2.7,<3
+pycollada>=0.9,<1
+Pillow>=11,<13

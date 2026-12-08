@@ -91,7 +91,7 @@ async function requestCosts(request, config) {
   const durableAgentOperation=newAgentTask||method==='POST'&&/^\/api\/agent\/tasks\/a_[a-f0-9-]{36}\/continue$/.test(path);
   let compute = false;
   if (method === 'POST') {
-    compute = ['/api/design/generate', '/api/design/critique', '/api/building/generate', '/api/bim/agent', '/api/bim/preview', '/api/sketch/recognize', '/api/missions'].includes(path)
+    compute = ['/api/design/generate', '/api/design/critique', '/api/building/generate', '/api/bim/agent', '/api/bim/preview', '/api/sketch/recognize', '/api/photo-reconstruction/recognize', '/api/missions'].includes(path)
       || /^\/api\/missions\/[^/]+\/(feedback|select)$/.test(path)
       || path === '/api/agent/tasks'
       || path === '/api/agent/modules'

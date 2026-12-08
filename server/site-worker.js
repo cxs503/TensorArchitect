@@ -9,6 +9,7 @@ const API_PATHS = new Map([
   ['/api/building/generate', 'POST'],
   ['/api/bim/status','GET'], ['/api/bim/agent','POST'], ['/api/bim/preview','POST'],
   ['/api/sketch/status', 'GET'], ['/api/sketch/recognize', 'POST'],
+  ['/api/photo-reconstruction/status', 'GET'], ['/api/photo-reconstruction/recognize', 'POST'],
 ]);
 const BODY_LIMIT = 256 * 1024;
 const RESPONSE_LIMIT = 512 * 1024;
@@ -123,7 +124,7 @@ export function createSiteWorker(assetLookup, { fetchImpl = (...args) => fetch(.
       }
       if (method === 'POST' && !/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) return json({ error: { code: 'JSON_REQUIRED', message: '设计请求必须使用 JSON。' } }, 415);
       let body;
-      try { body = method === 'POST' ? await boundedBytes(request.body, url.pathname.startsWith('/api/sketch/') ? SKETCH_REQUEST_LIMIT : url.pathname.startsWith('/api/bim/')?4*1024*1024:BODY_LIMIT) : undefined; }
+      try { body = method === 'POST' ? await boundedBytes(request.body, url.pathname.startsWith('/api/photo-reconstruction/') ? 4*1024*1024 : url.pathname.startsWith('/api/sketch/') ? SKETCH_REQUEST_LIMIT : url.pathname.startsWith('/api/bim/')?4*1024*1024:BODY_LIMIT) : undefined; }
       catch { return json({ error: { code: 'INPUT_TOO_LARGE', message: '任务书或模型超过本次设计的大小限制。' } }, 413); }
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);

@@ -9,6 +9,7 @@ import {extractBriefRequirements} from './project-documents.js';
 import {normalizeSketchUpExchange,analyzeSketchUpExchange,exportSketchUpOBJ,exportSketchUpSVG} from './sketchup-exchange.js';
 import {analyzeCadContract,inspectCadBytes} from './cad-delivery.js';
 import {exportAgentSceneBlender} from './agent-blender.js';
+import {createPhotoStairProject,normalizePhotoStairProject,buildPhotoStairModel,photoStairReview,exportPhotoStairSVG,exportPhotoStairDXF,exportPhotoStairOBJ,exportPhotoStairDAE} from './photo-reconstruction.js';
 
 const sceneEvidence=['tests/agent-scene.test.mjs'];
 const sceneScope='有限坐标下的场景格式、几何拓扑、边界、显式数量/面积/路径检查；不证明美学、完整功能、法规或工程合格。';
@@ -56,12 +57,38 @@ for(const [id,name,format] of [['project.review.report','项目深化审阅报�
   inputFormat:'{dossier,calculations?,exchange?,cad?}',outputFormats:[format],source:'dist/core/project-review-report.js',
   verification:{scope:'有界离线报告、安全转义及实际记录时效；不证明输入真实性、原件存在或工程符合性。',evidenceFiles:['tests/project-review-report.test.mjs','tests/project-review-tools.test.mjs']},
 });
+for(const [id,name,format] of [
+  ['photo.stair.create','创建照片楼梯复测项目','tensorarchitect-photo-stair'],
+  ['photo.stair.validate','校验楼梯参数及证据引用','tensorarchitect-photo-stair'],
+  ['photo.stair.mesh','生成同源楼梯与栏杆实体','indexed-triangle-mesh'],
+  ['photo.stair.review','检查复测尺寸与深化缺项','application/json'],
+  ['photo.stair.export.svg','照片楼梯平立剖与详图','image/svg+xml'],
+  ['photo.stair.export.dxf','照片楼梯毫米制二维DXF','application/dxf'],
+  ['photo.stair.export.obj','照片楼梯语义分组OBJ','model/obj'],
+  ['photo.stair.export.dae','照片楼梯SketchUp导入DAE','model/vnd.collada+xml'],
+])catalog.push({id,name,version:'1.0.0',availability:'builtin',inputFormat:'tensorarchitect-photo-stair or {project,view?}',outputFormats:[format],source:'dist/core/photo-reconstruction.js',
+  description:'双跑折返楼梯专项工具；输入具有来源状态的显式参数，生成同源可编辑实体与复测图。创建项目仅使用标记为假设的初值，不表示识别了图片。',
+  verification:{scope:'几何、证据引用、单位与同源出图；不包含自动摄影测量、隐蔽构造、结构验算或施工审签。',evidenceFiles:['tests/photo-reconstruction.test.mjs','tests/photo-reconstruction-integration.test.mjs']}});
+catalog.push({id:'photo.recognize',name:'多照片视觉观察与尺寸候选',version:'1.0.0',availability:'external-adapter',inputFormat:'images with source SHA256 and optional brief',outputFormats:['application/json'],source:'server/photo-reconstruction-service.js',
+  description:'经 /api/photo-reconstruction/recognize 调用已配置的视觉模型，最多6张照片。返回来源绑定的待审阅观察和可读尺寸候选；不自动覆盖模型，不从典型尺寸补数。',
+  verification:{scope:'受限图像输入、实际字节摘要、候选字段与引用校验；单元测试为明确夹具，云端推理须单独记录。',evidenceFiles:['tests/photo-reconstruction-service.test.mjs']}});
+catalog.push({id:'photo.stair.export.rhino',name:'原生Rhino模型本机导出',version:'1.0.0',availability:'external-adapter',inputFormat:'local tensorarchitect-photo-stair JSON',outputFormats:['model/vnd.rhino','application/pdf'],source:'scripts/export-photo-reconstruction.py',
+  description:'本机执行器从同一JS参数快照写入毫米制3DM封闭Extrusion/BRep、回读并形成复测PDF；浏览器导出或工具登记本身不证明该执行器已连接。',
+  verification:{scope:'本机rhino3dm、ezdxf、pycollada独立文件回读；Rhino/SketchUp桌面端验收另行记录。',evidenceFiles:['docs/PHOTO_RECONSTRUCTION.md']}});
 export const AGENT_TOOL_CATALOG=freeze(catalog);
 export function listAgentTools(query='') { const q=typeof query==='string'?query:query?.query??'';if(typeof q!=='string'||q.length>1000)throw new TypeError('工具检索文字无效');const terms=q.toLowerCase().trim().split(/\s+/).filter(Boolean);return structuredClone(catalog.filter(item=>terms.every(term=>JSON.stringify(item).toLowerCase().includes(term)))); }
 export function getAgentTool(id) { const item=catalog.find(tool=>tool.id===id);return item?structuredClone(item):null; }
 export async function executeAgentTool(id,input) {
   const tool=getAgentTool(id);if(!tool)throw new RangeError('未发现工具 '+id+'；需要检索、组合或开发能力。');
   if(tool.availability==='external-adapter')return {executed:false,status:'requires-executor',toolId:id,message:'存在适配代码，须由运行时绑定和核验真实执行器；未进行本次计算。'};
+  if(id==='photo.stair.create')return createPhotoStairProject();
+  if(id==='photo.stair.validate')return normalizePhotoStairProject(input?.project??input);
+  if(id==='photo.stair.mesh')return buildPhotoStairModel(input?.project??input);
+  if(id==='photo.stair.review')return photoStairReview(input?.project??input);
+  if(id==='photo.stair.export.svg')return exportPhotoStairSVG(input?.project??input,input?.view??'plan');
+  if(id==='photo.stair.export.dxf')return exportPhotoStairDXF(input?.project??input);
+  if(id==='photo.stair.export.obj')return exportPhotoStairOBJ(input?.project??input);
+  if(id==='photo.stair.export.dae')return exportPhotoStairDAE(input?.project??input);
   if(id==='project.dossier.create')return createProjectDossier(input);
   if(id==='project.dossier.analyze')return analyzeProjectDossier(input?.dossier??input);
   if(id==='project.dossier.plan')return planProjectDisciplines(input?.dossier??input);

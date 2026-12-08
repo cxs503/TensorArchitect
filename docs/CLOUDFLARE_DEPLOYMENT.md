@@ -36,6 +36,12 @@ npm run verify:cloudflare
 
 ## 绑定与身份门禁
 
+### v0.15 照片重建
+
+`/api/photo-reconstruction/status` 与 `/api/photo-reconstruction/recognize` 复用既有 `SKETCH_VISION_MODEL` 和 AI 绑定，不需要新数据库迁移。识别仅在主动提交后执行，至多六张 PNG/JPEG，每张512 KiB，总流式正文4 MiB；同源身份与公开计算额度继续生效。照片保存在浏览器本机，上传素材不会进入静态发布清单。真实识别返回待确认观察和直接读数候选，不自动赋予绝对尺寸或覆盖楼梯参数。配置和测试夹具都不能替代实际线上运行记录。
+
+`build/mission/index.js` 同时带有照片专项的 Agent 工具目录，更新现有 `tensorarchitect-missions` 时保留全部既有 Durable Object、Workflow、D1 和 Secret，已经应用过的迁移不能重复创建。原生 Rhino 和 Blender 导出器为本机执行工具；本版未增加在线桌面 CAD 执行环境。工作台和复现流程见 [照片重建](PHOTO_RECONSTRUCTION.md)。
+
 ### v0.12 草图与工程交付
 
 `/api/sketch/status` 与 `/api/sketch/recognize` 通过现有设计网关处理；图像识别另需显式 `SKETCH_VISION_MODEL`，允许的模型及原生视觉协议见 `server/sketch-model.js`。缺少视觉配置时返回 `503 vision_unconfigured`，不回退到文字模型或示例几何。识别 POST 使用既有公开计算额度；状态读取、DXF、描线、PDF 本机转图和本机出图不消耗模型次数。
