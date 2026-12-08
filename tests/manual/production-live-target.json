@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "releaseTag": "tensorarchitect-cloudflare-v0.19.0-pending",
+  "manifestAsset": "deployment-manifest.json",
+  "applicationVersion": "0.19.0",
+  "expectedManifestSHA256": "d6ab7ec62dff1c88cbe0f9d2f58ef2dfd19926cb4f336e94b8c3d13fb770cc68",
+  "reason": "Actual remote v0.19 acceptance completed in the restored executor; GitHub Actions remained queued. Await the matching public release asset before enabling CI. Production cloud-write acceptance was blocked by automatic approval and remains incomplete.",
+  "expectedMissionWorkerSHA256": "60c41991c518c22c02af9375bc3cb83fd4ed9183bef18946d37c546e79464c4e"
+}

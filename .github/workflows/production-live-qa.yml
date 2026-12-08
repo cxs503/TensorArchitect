@@ -1,0 +1,110 @@
+name: Production live acceptance
+
+on:
+  push:
+    branches: [feature/production-live-qa-v019]
+    paths:
+      - .github/workflows/production-live-qa.yml
+      - tests/manual/production-live-*
+      - tests/manual/production-cloud-live-browser.mjs
+      - tests/manual/production-cloud-readonly-browser.mjs
+      - tests/manual/production-cloud-staging-browser.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tensorarchitect-production-live-qa
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      enabled: ${{ steps.target.outputs.enabled }}
+      origin: ${{ steps.target.outputs.origin }}
+      release_tag: ${{ steps.target.outputs.release_tag }}
+      manifest_asset: ${{ steps.target.outputs.manifest_asset }}
+      manifest_sha: ${{ steps.target.outputs.manifest_sha }}
+      application_version: ${{ steps.target.outputs.application_version }}
+      mission_worker_sha: ${{ steps.target.outputs.mission_worker_sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Check Node module syntax
+        run: |
+          node --check tests/manual/production-live-browser.mjs
+          node --check tests/manual/production-live-preflight.mjs
+          node --check tests/manual/production-cloud-live-browser.mjs
+          node --check tests/manual/production-cloud-readonly-browser.mjs
+          node --check tests/manual/production-cloud-staging-browser.mjs
+      - name: Check target and real public fixture without contacting production
+        id: target
+        run: node tests/manual/production-live-preflight.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-live-preflight
+          path: build/live-qa-preflight/
+          if-no-files-found: warn
+          retention-days: 14
+
+  live-browser:
+    needs: prepare
+    if: needs.prepare.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      TARGET_ORIGIN: ${{ needs.prepare.outputs.origin }}
+      RELEASE_TAG: ${{ needs.prepare.outputs.release_tag }}
+      MANIFEST_ASSET: ${{ needs.prepare.outputs.manifest_asset }}
+      MANIFEST_SHA: ${{ needs.prepare.outputs.manifest_sha }}
+      EXPECTED_VERSION: ${{ needs.prepare.outputs.application_version }}
+      EXPECTED_MISSION_WORKER_SHA256: ${{ needs.prepare.outputs.mission_worker_sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Install pinned Playwright and real Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ta-live-browser" --no-save --ignore-scripts playwright@1.56.1
+          node "$RUNNER_TEMP/ta-live-browser/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Download the explicitly selected release manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-manifest"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern "$MANIFEST_ASSET" --pattern "mission-manifest.json" --dir "$RUNNER_TEMP/release-manifest"
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          const bytes=fs.readFileSync(process.env.RUNNER_TEMP+'/release-manifest/'+process.env.MANIFEST_ASSET);
+          assert.equal(createHash('sha256').update(bytes).digest('hex'),process.env.MANIFEST_SHA);
+          const manifest=JSON.parse(bytes);
+          assert.equal(manifest.release.applicationVersion,process.env.EXPECTED_VERSION);
+          assert.equal(manifest.deploymentProfile,'public');
+          const mission=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/release-manifest/mission-manifest.json'));
+          assert.equal(mission.applicationVersion,manifest.release.applicationVersion);
+          assert.equal(mission.worker.sha256,process.env.EXPECTED_MISSION_WORKER_SHA256);
+          console.log('Pinned public deployment manifest verified; live application is checked next.');
+          NODE
+      - name: Execute actual read-only production browser acceptance
+        run: |
+          mkdir -p build
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/ta-live-browser/node_modules/playwright/index.mjs" node tests/manual/production-live-browser.mjs build/production-live-browser "$TARGET_ORIGIN" "$RUNNER_TEMP/release-manifest/$MANIFEST_ASSET"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-live-browser
+          path: build/production-live-browser/
+          if-no-files-found: warn
+          retention-days: 14
