@@ -27,7 +27,7 @@ mkdir -p "$WORK/wasm"
 if [ ! -f "$WORK/wasm/Makefile" ]; then
   (cd "$WORK/wasm" &&
     emconfigure "$SOURCE/configure" CFLAGS="-O2 -sUSE_ZLIB=1 -DNDEBUG" CC=emcc \
-      --host=wasm32-unknown-emscripten --enable-release --disable-docs --disable-python --disable-bindings \
+      --host=wasm32-unknown-emscripten --disable-docs --disable-python --disable-bindings \
       --disable-shared --disable-json)
 fi
 emmake make -j2 -C "$WORK/wasm/src"

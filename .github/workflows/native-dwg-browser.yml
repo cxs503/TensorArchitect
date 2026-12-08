@@ -39,7 +39,7 @@ jobs:
         run: |
           mkdir -p .native-dwg-build/native
           cd .native-dwg-build/native
-          ../libredwg-0.15/configure --enable-release --disable-docs --disable-python --disable-bindings --disable-shared
+          ../libredwg-0.15/configure --disable-docs --disable-python --disable-bindings --disable-shared
           make -j2 -C src
           make -j2 -C programs dwg2dxf
       - name: Independently read and compare actual WASM DWGs
