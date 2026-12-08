@@ -2,6 +2,10 @@
 import {listStructuralDesignTools,runStructuralDesignTool} from './structural-design.js';
 import {listMepSystemDesignTools,runMepSystemDesignTool} from './mep-system-design.js';
 import {listArchitecturalDesignTools,runArchitecturalDesignTool} from './architectural-design.js';
+import {listReinforcementDesignTools,runReinforcementDesignTool} from './reinforcement-design.js';
+import {listStructuralAdvancedTools,runStructuralAdvancedTool} from './structural-advanced-tools.js';
+import {listMepAdvancedTools,runMepAdvancedTool} from './mep-advanced-tools.js';
+import {listBuildingThermalTools,runBuildingThermalTool} from './building-thermal-tools.js';
 import {listDesignCalculators,runDesignCalculation} from './design-calculations.js';
 import {runFrame3DLoadCombinations,exportFrame3DCalculationHTML} from './structural-frame3d.js';
 import {calculateOperationalEnergy,compareOperationalEnergy,exportOperationalEnergyHTML} from './operational-energy.js';
@@ -15,8 +19,8 @@ const extras=[
  {id:'energy.operational.compare',name:'同服务边界能源方案比较',discipline:'energy',description:'核对同服务边界后比较供能、光伏和碳排差异。',inputExample:{baseline:baselineExample,design:energyExample},inputUnits:{energy:'kWh',carbon:'kgCO2e',reduction:'1'},limitations:['仅允许相同热服务、辅助用电需求、时段及碳因子；不替代全年建筑能耗模拟。'],sources:[]},
  ...listDesignCalculators().map(t=>({...t,discipline:t.id.startsWith('hvac.')?'hvac':t.id.startsWith('electrical.')?'electrical':'plumbing'})),
 ];
-export function listProductionTools(){return clone([...listArchitecturalDesignTools(),...listStructuralDesignTools(),...listMepSystemDesignTools(),...extras]);}
-export function listNewProfessionalTools(){return clone([...listArchitecturalDesignTools(),...listStructuralDesignTools(),...listMepSystemDesignTools()]);}
+export function listNewProfessionalTools(){return clone([...listArchitecturalDesignTools(),...listStructuralDesignTools(),...listMepSystemDesignTools(),...listReinforcementDesignTools(),...listStructuralAdvancedTools(),...listMepAdvancedTools(),...listBuildingThermalTools()]);}
+export function listProductionTools(){return clone([...listNewProfessionalTools(),...extras]);}
 const extraOutputUnits={
  'hvac.ventilation-demand':{'results.results.outdoorAirLS':'L/s','results.results.outdoorAirM3S':'m³/s','results.results.outdoorAirM3H':'m³/h'},
  'hvac.sensible-room-balance':Object.fromEntries(['netSensibleW','sensibleRemovalRequiredW','sensibleAdditionRequiredW','envelopeSensibleW','solarSensibleW','internalSensibleW'].map(k=>['results.results.'+k,'W'])),
@@ -57,6 +61,10 @@ function scalarRows(value,prefix='',out=[]){for(const [key,item] of Object.entri
 export async function runProductionTool(toolId,input){
  checkJSON(input);let result;
  if(listStructuralDesignTools().some(t=>t.id===toolId))result=await runStructuralDesignTool(toolId,input);
+ else if(listReinforcementDesignTools().some(t=>t.id===toolId))result=await runReinforcementDesignTool(toolId,input);
+ else if(listStructuralAdvancedTools().some(t=>t.id===toolId))result=await runStructuralAdvancedTool(toolId,input);
+ else if(listMepAdvancedTools().some(t=>t.id===toolId))result=await runMepAdvancedTool(toolId,input);
+ else if(listBuildingThermalTools().some(t=>t.id===toolId))result=await runBuildingThermalTool(toolId,input);
  else if(listMepSystemDesignTools().some(t=>t.id===toolId))result=await runMepSystemDesignTool(toolId,input);
  else if(listArchitecturalDesignTools().some(t=>t.id===toolId))result=await runArchitecturalDesignTool(toolId,input);
  else if(toolId==='structure.frame3d.combinations'){
@@ -75,10 +83,14 @@ export async function runProductionTool(toolId,input){
  }else throw new RangeError('未实现的专业工具 '+toolId);
  checkJSON(result,{maxBytes:64*1024*1024});return {...result,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
 }
-export function productionCalculationBook(toolId,input,result,{taskId,inputSHA256,createdAt}){
+export function productionCalculationBook(toolId,input,result,{taskId,inputSHA256,resultSHA256,createdAt,dataFiles=null}){
  if(toolId==='structure.frame3d.combinations')return exportFrame3DCalculationHTML(input.model??input,input.model?input.options??{}:{});
  if(toolId.startsWith('energy.operational.'))return exportOperationalEnergyHTML(input);
  const descriptor=listProductionTools().find(t=>t.id===toolId),esc=escapeHTML;
+ const largeData=dataFiles&&new TextEncoder().encode(JSON.stringify(input)+JSON.stringify(result.results)).length>1024*1024;
+ if(dataFiles&&Object.values(dataFiles).some(p=>!['resolved-input.json','execution.json','tables-index.json'].includes(p)))throw new TypeError('计算书数据链接必须指向同任务的完整交付数据');
+ const dataSection=largeData?'<h2>完整数据与来源摘要</h2><p>本次完整输入、输出和逐行表格随计算书同包交付。下列相对链接需要解压整个交付包后打开；数据没有截断或抽样。</p><ul><li><a href="'+esc(dataFiles.input)+'">完整计算输入</a></li><li><a href="'+esc(dataFiles.execution)+'">完整执行、输出、诊断和成果摘要</a></li><li><a href="'+esc(dataFiles.tables)+'">全部 CSV 明细及表索引</a></li></ul><p>本次成果 SHA-256：'+esc(resultSHA256??'见完整执行记录')+'</p>':'<h2>完整计算输入</h2><pre>'+esc(JSON.stringify(input,null,2))+'</pre><h2>完整计算输出</h2><pre>'+esc(JSON.stringify(result.results,null,2))+'</pre>';
+
  const tables=(result.tables??[]).map(t=>'<h2>'+esc(t.title)+'</h2><table><thead><tr>'+t.columns.map(c=>'<th>'+esc(c.label)+(c.unit?' / '+esc(c.unit):'')+'</th>').join('')+'</tr></thead><tbody>'+t.rows.map(r=>'<tr>'+t.columns.map(c=>'<td>'+esc(typeof r[c.key]==='object'?JSON.stringify(r[c.key]):r[c.key])+'</td>').join('')+'</tr>').join('')+'</tbody></table>').join('');
- return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+esc(descriptor?.name??toolId)+'</title><style>body{font:14px/1.65 system-ui,sans-serif;max-width:1100px;margin:32px auto;padding:20px;color:#203a30}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #bccdc5;padding:6px;overflow-wrap:anywhere;text-align:left}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6f3;padding:12px}a{color:#176b53}@media print{body{font-size:9pt;margin:0}tr{break-inside:avoid}h2{break-after:avoid}}</style><h1>'+esc(descriptor?.name??toolId)+'</h1><p>任务 '+esc(taskId)+' · '+esc(createdAt)+'</p><p>输入 SHA-256：'+esc(inputSHA256)+'</p><p>本书覆盖下列输入、公式范围与本次实际执行结果，工程签审仍独立记录。</p>'+tables+'<h2>问题与适用范围</h2><pre>'+esc(JSON.stringify({issues:result.issues??[],limitations:result.limitations??descriptor?.limitations??[]},null,2))+'</pre><h2>方法来源</h2><ul>'+(descriptor?.sources??[]).map(s=>'<li>'+esc(s.title??s.name??'方法资料')+' '+esc(s.url??s)+'</li>').join('')+'</ul><h2>完整计算输入</h2><pre>'+esc(JSON.stringify(input,null,2))+'</pre><h2>完整计算输出</h2><pre>'+esc(JSON.stringify(result.results,null,2))+'</pre></html>';
+ return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+esc(descriptor?.name??toolId)+'</title><style>body{font:14px/1.65 system-ui,sans-serif;max-width:1100px;margin:32px auto;padding:20px;color:#203a30}table{border-collapse:collapse;width:100%;margin:16px 0}th,td{border:1px solid #bccdc5;padding:6px;overflow-wrap:anywhere;text-align:left}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6f3;padding:12px}a{color:#176b53}@media print{body{font-size:9pt;margin:0}tr{break-inside:avoid}h2{break-after:avoid}}</style><h1>'+esc(descriptor?.name??toolId)+'</h1><p>任务 '+esc(taskId)+' · '+esc(createdAt)+'</p><p>输入 SHA-256：'+esc(inputSHA256)+'</p><p>本书覆盖下列输入、公式范围与本次实际执行结果，工程签审仍独立记录。</p>'+tables+'<h2>问题与适用范围</h2><pre>'+esc(JSON.stringify({issues:result.issues??[],limitations:result.limitations??descriptor?.limitations??[]},null,2))+'</pre><h2>方法来源</h2><ul>'+(descriptor?.sources??[]).map(s=>'<li>'+esc(s.title??s.name??'方法资料')+' '+esc(s.url??s)+'</li>').join('')+'</ul>'+dataSection+'</html>';
 }

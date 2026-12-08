@@ -1,0 +1,96 @@
+{
+  "format": "tensorarchitect-reinforcement-orientation-independent-validation",
+  "execution": "actually-executed",
+  "checkedAt": "2026-12-08T16:26:12.482873+00:00",
+  "sourceRevision": "6d7b9f15279c4381968f095eeb6f0bd570bf6c95",
+  "sourceFilesHadUncommittedChanges": false,
+  "sourceHashes": {
+    "dist/core/reinforcement-design.js": "b9f327a04042b26470606e25db30ddf71cfb5b858f391cb63ca72c75e819d90d",
+    "dist/core/structural-design.js": "4a305de3779e2ebc51239621cdd8cba9e131b9b5757033c70bd2a165757bf835",
+    "dist/core/building-io.js": "e353bfce13a1fbc9575b3e30f350a9f7d9b0a609595a50d0a683a28396a39085",
+    "dist/core/bim-schema.js": "53c6d1de485643f27c369c24972d93557d9f5e505c014ceb736c0a4d37a2966c",
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/core/bim-model.js": "5241194a48c373f774254394ffd5906eef013e3b803ec0a5ac3b31b3a15b3fe0",
+    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d"
+  },
+  "validatorSHA256": "25036875ffec921af15148e7cb67f364a0d2c846a346ffbcd93a77fe9bcf9a73",
+  "versions": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "ifcopenshell": "0.9.0.post1"
+  },
+  "scope": "Five synthetic host orientations, twenty explicit straight bars and five real type assignments; no full reinforcement, anchorage or construction acceptance.",
+  "oracle": "Section centres and end distances independently derived from explicit input; actual IFC host placement inverted with IfcOpenShell; no embedded project JSON used as geometry evidence.",
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false,
+  "checkCount": 216,
+  "caseCount": 5,
+  "barCount": 20,
+  "typedBarCount": 5,
+  "maximumHostLocalEndpointErrorM": 7.643574218008098e-09,
+  "maximumReportedWorldEndpointErrorM": 3.1568186287245226e-08,
+  "cases": [
+    {
+      "case": "vertical-up",
+      "hostId": "BIM-L01-beam-1",
+      "barCount": 4,
+      "typedBarCount": 1,
+      "occurrenceAttributeCount": 14,
+      "allSteelGradesUnset": true,
+      "ifc4SchemaAndExpressPassed": true,
+      "maximumHostLocalEndpointErrorM": 4.996003610813204e-16,
+      "maximumReportedWorldEndpointErrorM": 0.0,
+      "ifcSHA256": "f62a96a8b131d6278117f1ed824378b20fc2077bfe48e3a3665b8216e243d5ff"
+    },
+    {
+      "case": "vertical-down",
+      "hostId": "BIM-L01-beam-1",
+      "barCount": 4,
+      "typedBarCount": 1,
+      "occurrenceAttributeCount": 14,
+      "allSteelGradesUnset": true,
+      "ifc4SchemaAndExpressPassed": true,
+      "maximumHostLocalEndpointErrorM": 4.996003610813204e-16,
+      "maximumReportedWorldEndpointErrorM": 3.469446951953614e-17,
+      "ifcSHA256": "b7958f9f7efb4f4e0eae308d8c277925029726c9eb0605257281044f64005a83"
+    },
+    {
+      "case": "oblique-3d",
+      "hostId": "BIM-L01-beam-1",
+      "barCount": 4,
+      "typedBarCount": 1,
+      "occurrenceAttributeCount": 14,
+      "allSteelGradesUnset": true,
+      "ifc4SchemaAndExpressPassed": true,
+      "maximumHostLocalEndpointErrorM": 5.6512470814062965e-09,
+      "maximumReportedWorldEndpointErrorM": 3.1568186287245226e-08,
+      "ifcSHA256": "e5f509b4a316a360188413f95a12366096df40f6645dca94876a9d7f86ad6bdc"
+    },
+    {
+      "case": "above-reference-axis-threshold",
+      "hostId": "BIM-L01-beam-1",
+      "barCount": 4,
+      "typedBarCount": 1,
+      "occurrenceAttributeCount": 14,
+      "allSteelGradesUnset": true,
+      "ifc4SchemaAndExpressPassed": true,
+      "maximumHostLocalEndpointErrorM": 7.643574218008098e-09,
+      "maximumReportedWorldEndpointErrorM": 2.2774532482117138e-08,
+      "ifcSHA256": "6d92fbbbf136a583650cec3b1785e7d8304b5c502899c89bf08cfbdb6e5a10f2"
+    },
+    {
+      "case": "below-reference-axis-threshold",
+      "hostId": "BIM-L01-beam-1",
+      "barCount": 4,
+      "typedBarCount": 1,
+      "occurrenceAttributeCount": 14,
+      "allSteelGradesUnset": true,
+      "ifc4SchemaAndExpressPassed": true,
+      "maximumHostLocalEndpointErrorM": 1.5583241710914741e-09,
+      "maximumReportedWorldEndpointErrorM": 7.129470347422284e-09,
+      "ifcSHA256": "8b71475d37405623461c8d609e45fe63e342daef0c88d9d484b56b0bf1bebf5d"
+    }
+  ],
+  "status": "passed"
+}

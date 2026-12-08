@@ -220,6 +220,7 @@ export function exportBuildingOpeningsCSV(input) {
 // No IfcOpeningElement is directly contained in a storey; its host carries containment.
 function stepText(value){const s=String(value??'');if(/[^\x20-\x7e]|\\/.test(s)){let hex='';for(let i=0;i<s.length;i++)hex+=s.charCodeAt(i).toString(16).toUpperCase().padStart(4,'0');return "'\\X2\\"+hex+"\\X0\\'";}return "'"+s.replaceAll("'","''")+"'";}
 function real(value){const v=n(value);return /[.Ee]/.test(v)?v:v+'.';}
+function preciseReal(value){if(!Number.isFinite(value))throw new TypeError('非有限 IFC 数值');const v=Number(value.toPrecision(15)).toString();return /[.Ee]/.test(v)?v:v+'.';}
 function ifcGuid(key){const mask=(1n<<128n)-1n;let hash=0x6c62272e07bb014262b821756295c58dn;for(const byte of encoder.encode(key)){hash^=BigInt(byte);hash=(hash*0x1000000000000000000013bn)&mask;}const alphabet='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$';let out='';for(let i=0;i<22;i++){out=alphabet[Number(hash&63n)]+out;hash>>=6n;}return out;}
 /** Public identity shared by IFC, BCF and schedules; preserves all v1 GUIDs. */
 export function buildingIFCGuid(projectId,key){return ifcGuid(String(projectId)+':'+String(key));}
@@ -319,7 +320,12 @@ function appendBimIFC(w){
       if(g.section==='circle')profile=g.wallThickness>0?add('IfcCircleHollowProfileDef','.AREA.','$',ref(center),real(g.diameter/2),real(g.wallThickness)):add('IfcCircleProfileDef','.AREA.','$',ref(center),real(g.diameter/2));
       else profile=g.wallThickness>0?add('IfcRectangleHollowProfileDef','.AREA.','$',ref(center),real(g.width),real(g.height),real(g.wallThickness),'$','$'):add('IfcRectangleProfileDef','.AREA.','$',ref(center),real(g.width),real(g.height));
     }
-    const ifcClass=classes.get(element.category),id=add(ifcClass,guid('bim:'+element.id),'$',stepText(element.name),stepText(element.description),stepText(element.category),ref(place),ref(productShape({id:profile,length})),stepText(element.id),'.'+predef(element.category)+'.');objectRefs.set(element.id,id);contained.get(element.levelId).push(id);
+    const ifcClass=classes.get(element.category),args=[guid('bim:'+element.id),'$',stepText(element.name),stepText(element.description),stepText(element.category),ref(place),ref(productShape({id:profile,length})),stepText(element.id)];
+    // IFC4 reinforcing bars inherit SteelGrade before their five attributes.
+    // Diameter/length also remain on the occurrence for receivers that use them.
+    if(element.category==='rebar')args.push('$',real(g.diameter),preciseReal(Math.PI*g.diameter*g.diameter/4),real(length),'.NOTDEFINED.','$');
+    else args.push('.'+predef(element.category)+'.');
+    const id=add(ifcClass,...args);objectRefs.set(element.id,id);contained.get(element.levelId).push(id);
     geomQuantities.set(element.id,{...elementGeometry(element,p).quantities,sweepLength:length});
   }
   // Native authored walls retain gross swept bodies plus hosted void/fill relations.
@@ -348,6 +354,10 @@ function appendBimIFC(w){
     objectRefs.set(object.id,id);
   }
   for(const [levelId,objects] of authSpaceGroups)add('IfcRelAggregates',guid('authoring-spaces:'+levelId),'$','$','$',ref(levelRefs.get(levelId).id),tuple(objects));
+  for(const bar of bim.elements.filter(e=>e.category==='rebar')){
+    const host=bar.properties.find(p=>p.set==='TA_Reinforcement'&&p.name==='HostId');
+    if(host){if(host.type!=='text'||!objectRefs.has(host.value)||host.value===bar.id)throw new RangeError('钢筋宿主引用无效 '+bar.id);add('IfcRelAssignsToProduct',guid('rebar-host:'+bar.id),'$',stepText('Reinforcement host'),stepText('Explicit host association; does not certify anchorage or structural design.'),tuple([objectRefs.get(bar.id)]),'$',ref(objectRefs.get(host.value)));}
+  }
   function unit(unit){
     if(!unit)return '$';if(unitRefs.has(unit))return ref(unitRefs.get(unit));
     const specs={m:['LENGTHUNIT',null,'METRE'],mm:['LENGTHUNIT','MILLI','METRE'],cm:['LENGTHUNIT','CENTI','METRE'],'m2':['AREAUNIT',null,'SQUARE_METRE'],'m²':['AREAUNIT',null,'SQUARE_METRE'],'m3':['VOLUMEUNIT',null,'CUBIC_METRE'],'m³':['VOLUMEUNIT',null,'CUBIC_METRE'],kg:['MASSUNIT','KILO','GRAM'],s:['TIMEUNIT',null,'SECOND'],K:['THERMODYNAMICTEMPERATUREUNIT',null,'KELVIN'],Pa:['PRESSUREUNIT',null,'PASCAL']},spec=specs[unit];
@@ -384,6 +394,7 @@ function appendBimIFC(w){
     args.push('.'+defined+'.');
     if(['IfcDoorType','IfcWindowType'].includes(typeClass))args.push('.NOTDEFINED.','.F.','$');
     if(typeClass==='IfcSpaceType')args.push('$');
+    if(typeClass==='IfcReinforcingBarType')args.push('$','$','$','$','$','$');
     const id=add(typeClass,...args);typeRefs.set(key,id);typeGroups.set(id,{key,sourceId:source.id,objects:[]});if(!layeredMaterial(id,source,source.category,'type:'+key,false))material(id,source.materialId,'type:'+key);classify(id,source.classification,'type:'+key);return id;
   }
   for(const system of bim.systems){const id=add('IfcDistributionSystem',guid('bim-system:'+system.id),'$',stepText(system.name),stepText(system.description),stepText(system.discipline),stepText(system.id),'.NOTDEFINED.');systemRefs.set(system.id,{id,objects:[]});}

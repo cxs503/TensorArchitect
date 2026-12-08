@@ -9,11 +9,11 @@ export const BIM_CATEGORIES=Object.freeze([
   ['wall','墙','architecture','IfcWall'],['door','门','architecture','IfcDoor'],['window','窗','architecture','IfcWindow'],
   ['space','空间','architecture','IfcSpace'],['slab','楼板','structure','IfcSlab'],['roof','屋面','architecture','IfcSlab'],
   ['stair','楼梯','architecture','IfcStair'],['column','柱','structure','IfcColumn'],['beam','梁','structure','IfcBeam'],
-  ['foundation','基础','structure','IfcFooting'],['pipe','管道','plumbing','IfcPipeSegment'],['duct','风管','mechanical','IfcDuctSegment'],
+  ['foundation','基础','structure','IfcFooting'],['rebar','钢筋','structure','IfcReinforcingBar'],['pipe','管道','plumbing','IfcPipeSegment'],['duct','风管','mechanical','IfcDuctSegment'],
   ['cabletray','桥架','electrical','IfcCableCarrierSegment'],['equipment','设备','mechanical','IfcBuildingElementProxy'],
   ['railing','栏杆','architecture','IfcRailing'],['furniture','家具','architecture','IfcFurniture'],
 ].map(([id,label,discipline,ifcClass])=>Object.freeze({id,label,discipline,ifcClass})));
-export const BIM_AUTHORED_CATEGORIES=Object.freeze(['column','beam','foundation','pipe','duct','cabletray','equipment','railing','furniture','slab','roof']);
+export const BIM_AUTHORED_CATEGORIES=Object.freeze(['column','beam','foundation','rebar','pipe','duct','cabletray','equipment','railing','furniture','slab','roof']);
 const CATEGORIES=BIM_CATEGORIES.map(c=>c.id),PHASES=['new','existing','demolished'];
 const fail=message=>{throw new RangeError(message);};
 const plain=(v,label)=>{if(!v||typeof v!=='object'||Array.isArray(v)||![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw new TypeError(label+' 必须是普通对象');return v;};
@@ -64,6 +64,7 @@ export function normalizeBimData(input,baseProject){
   const systems=new Map(out.systems.map(v=>[v.id,v])),levels=new Map(baseProject.levels.map(v=>[v.id,v]));
   const metadata=(v,category)=>{const typeId=ref(v.typeId,types,'构件类型'),materialId=ref(v.materialId,materials,'构件材料'),systemId=ref(v.systemId,systems,'构件系统');if(typeId&&types.get(typeId).category!==category)fail('构件类别与类型类别不符');if(systemId){const expected=BIM_CATEGORIES.find(c=>c.id===category).discipline;if(category!=='equipment'&&systems.get(systemId).discipline!==expected)fail('构件与系统专业不符');if(!['mechanical','electrical','plumbing'].includes(expected))fail('只有机电构件可加入系统');}return {typeId,materialId,systemId,phase:choice(v.phase??'new',PHASES,'构件阶段'),classification:classification(v.classification),properties:normalizeBimProperties(v.properties)};};
   out.elements=array(input.elements??[],'BIM 构件',1800).map(v=>{keys(v,['id','name','category','levelId','typeId','materialId','systemId','phase','locked','description','classification','properties','geometry'],'BIM 构件');const name=named(v,'BIM 构件'),category=choice(v.category,BIM_AUTHORED_CATEGORIES,'BIM 构件类别'),levelId=ref(v.levelId,levels,'BIM 构件楼层');if(levelId==null)fail('BIM 构件须指定楼层');return {...name,category,levelId,...metadata(v,category),locked:boolean(v.locked??false,'BIM 构件锁定'),description:text(v.description??'','构件说明',2000,true),geometry:normalizeBimGeometry(v.geometry)};});
+  for(const e of out.elements)if(e.category==='rebar'&&(e.geometry.kind!=='segment'||e.geometry.section!=='circle'||e.geometry.wallThickness!==0))fail('当前钢筋实体仅支持实心圆截面直筋；弯折、空心及其他截面不得标记为已实现钢筋');
   const complexity=out.elements.reduce((n,e)=>{const g=e.geometry;return n+(g.kind==='extrusion'?8*(g.profile.length+g.holes.reduce((s,r)=>s+r.length,0)):g.kind==='segment'?(g.section==='circle'?(g.wallThickness?384:64):(g.wallThickness?48:8)):8);},0);
   if(complexity>120000)fail('BIM 几何复杂度超过当前交互范围；请分拆模型，未生成截断几何');
   let wallCellBudget=0;for(const wall of baseProject.walls){const os=baseProject.openings.filter(o=>o.wallId===wall.id),us=new Set([0,Math.hypot(wall.x2-wall.x1,wall.y2-wall.y1)]),zs=new Set([0,wall.height]);for(const o of os){us.add(o.offset);us.add(o.offset+o.width);zs.add(o.sill);zs.add(o.sill+o.height);}const cells=(us.size-1)*(zs.size-1);if(cells>5000)fail('单墙洞口分解超过 5000 单元的交互范围；请分段建模');wallCellBudget+=cells;}
@@ -78,6 +79,10 @@ export function normalizeBimData(input,baseProject){
   const protectedSlabs=new Set(deriveStairGeometry({...baseProject,bim:out}).openings.map(o=>o.sourceSlabId??o.slabId));for(const s of out.suppressedDerivedIds){if(!baseProject.levels.some(l=>'slab-'+l.id===s))fail('替换的派生楼板不存在 '+s);if(protectedSlabs.has(s)&&!out.authoring?.slabs.some(slab=>slab.replacesDerivedId===s))fail('楼板 '+s+' 承载楼梯洞口，须保留其宿主关系或指定有实际洞口的创作替换楼板');if(assigned.has(s))fail('替换派生楼板前须显式移除其属性分配 '+s);}
   for(const slab of out.authoring?.slabs??[])if(slab.replacesDerivedId&&!out.suppressedDerivedIds.includes(slab.replacesDerivedId))fail('创作替换楼板须显式抑制原生楼板，避免重复实体 '+slab.replacesDerivedId);
   const elementIds=new Set([...baseMap.keys(),...out.elements.map(v=>v.id),...federationObjectRefs({...baseProject,bim:out}).map(v=>v.id)].filter(v=>!out.suppressedDerivedIds.includes(v)));
+  for(const bar of out.elements.filter(e=>e.category==='rebar')){
+    const host=bar.properties.find(p=>p.set==='TA_Reinforcement'&&p.name==='HostId');
+    if(host&&(host.type!=='text'||host.value===bar.id||!elementIds.has(host.value)))fail('钢筋宿主引用无效 '+bar.id+'；请保留宿主，或显式在同批命令中移除其关联钢筋');
+  }
   out.issues=array(input.issues??[],'BIM 协调问题',500).map(v=>{
     keys(v,['id','title','status','priority','discipline','assignedTo','description','elementIds','createdAt','modifiedAt','comments','viewpoint'],'BIM 问题');const issueId=id(v.id,'问题 ID');unique(issueId,'BIM 问题');const objectIds=array(v.elementIds??[],'问题构件',200).map(x=>objectRefId(x,'问题构件 ID'));if(new Set(objectIds).size!==objectIds.length)fail('问题构件 ID 重复');for(const x of objectIds)if(!elementIds.has(x))fail('BIM 问题引用了不存在的构件 '+x);
     const createdAt=iso(v.createdAt,'问题创建时间'),modifiedAt=iso(v.modifiedAt??v.createdAt,'问题更新时间');if(modifiedAt<createdAt)fail('问题更新时间不能早于创建时间');

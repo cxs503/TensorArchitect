@@ -9,7 +9,7 @@
     "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
     "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
     "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
-    "dist/core/bim-rules.js": "1d4de8a3f58c964b0e5b75614cb9d5d73cccd3462f32019ead7f7dad9ef8310b",
+    "dist/core/bim-rules.js": "a1a6bf2f2198db438ed6400bbec63526071c28c4a5f3a59e98e61bc1c984b24d",
     "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
     "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
     "scripts/bim-engineering-audit-cases.mjs": "3f79911f5f90f9e12f4c5680389e55bf71179727965f5ac15b166ad699ba8168",

@@ -1,0 +1,367 @@
+{
+  "format": "tensorarchitect-building-thermal",
+  "schemaVersion": 1,
+  "id": "synthetic-two-zone-thermal",
+  "name": "合成双房间与围护蓄热演示（不是项目预测）",
+  "basis": {
+    "source": "合成模型用于热平衡、温控和步长收敛演示；非规范默认值。",
+    "geometrySource": "两个合成房间，面积各 50 m²。",
+    "weatherSource": "三小时显式合成温度和太阳辐照，不是真实天气。",
+    "useProfileSource": "逐时明确的合成热源、风量和双设点。",
+    "envelopeSource": "明示等效热导与热容，仅供数值演示。",
+    "initialConditionsSource": "合成初温 20 °C；未自动预热。"
+  },
+  "period": {
+    "start": "2026-01-01T00:00:00+08:00",
+    "end": "2026-01-01T03:00:00+08:00"
+  },
+  "air": {
+    "densityKgM3": 1.2,
+    "specificHeatJPerKgK": 1000,
+    "source": "合成常数，供热平衡核对。"
+  },
+  "solver": {
+    "maximumStepSeconds": 300,
+    "controlTemperatureToleranceC": 1e-8,
+    "controlPowerToleranceW": 0.00001,
+    "maxControlIterations": 1000,
+    "maxRefinements": 4,
+    "temperatureToleranceC": 0.02,
+    "energyAbsoluteToleranceKWh": 0.005,
+    "energyRelativeTolerance": 0.005
+  },
+  "nodes": [
+    {
+      "id": "Z1",
+      "name": "合成房间 1",
+      "kind": "zone",
+      "heatCapacityJPerK": 3600000,
+      "initialTemperatureC": 20,
+      "floorAreaM2": 50,
+      "source": "明示等效热容，非空气热容默认倍数。"
+    },
+    {
+      "id": "Z2",
+      "name": "合成房间 2",
+      "kind": "zone",
+      "heatCapacityJPerK": 3600000,
+      "initialTemperatureC": 20,
+      "floorAreaM2": 50,
+      "source": "明示等效热容。"
+    },
+    {
+      "id": "M1",
+      "name": "合成围护蓄热",
+      "kind": "mass",
+      "heatCapacityJPerK": 7200000,
+      "initialTemperatureC": 20,
+      "source": "单个等效热容；未代替真实层状围护构造。"
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "OUT",
+      "name": "合成室外温度",
+      "source": "每小时合成边界。"
+    }
+  ],
+  "conductances": [
+    {
+      "id": "Z1-M1",
+      "fromNodeId": "Z1",
+      "toNodeId": "M1",
+      "boundaryId": null,
+      "conductanceWPerK": 100,
+      "source": "合成室内侧热导。"
+    },
+    {
+      "id": "M1-OUT",
+      "fromNodeId": "M1",
+      "toNodeId": null,
+      "boundaryId": "OUT",
+      "conductanceWPerK": 100,
+      "source": "合成室外侧热导。"
+    },
+    {
+      "id": "Z2-OUT",
+      "fromNodeId": "Z2",
+      "toNodeId": null,
+      "boundaryId": "OUT",
+      "conductanceWPerK": 50,
+      "source": "合成直接边界热导。"
+    },
+    {
+      "id": "Z1-Z2",
+      "fromNodeId": "Z1",
+      "toNodeId": "Z2",
+      "boundaryId": null,
+      "conductanceWPerK": 25,
+      "source": "合成房间间热导。"
+    }
+  ],
+  "airflows": [
+    {
+      "id": "VENT1",
+      "zoneId": "Z1",
+      "boundaryId": "OUT",
+      "source": "明示平衡新风；无渗透通路。"
+    },
+    {
+      "id": "VENT2",
+      "zoneId": "Z2",
+      "boundaryId": "OUT",
+      "source": "明示平衡新风；无渗透通路。"
+    }
+  ],
+  "solarApertures": [
+    {
+      "id": "WINDOW1",
+      "receivingNodeId": "Z1",
+      "areaM2": 4,
+      "effectiveGainFactor": 0.5,
+      "source": "合成有效太阳得热系数，几何遮阳另在时段中明确。"
+    }
+  ],
+  "steps": [
+    {
+      "id": "hour-1",
+      "start": "2026-01-01T00:00:00+08:00",
+      "end": "2026-01-01T01:00:00+08:00",
+      "source": "明确的合成一小时恒定边界，不作气象插值。",
+      "boundaryTemperatures": [
+        {
+          "boundaryId": "OUT",
+          "temperatureC": 0
+        }
+      ],
+      "nodeGains": [
+        {
+          "nodeId": "Z1",
+          "internalSensibleW": 200,
+          "absorbedSolarW": 0,
+          "source": "合成房间显热。"
+        },
+        {
+          "nodeId": "Z2",
+          "internalSensibleW": 100,
+          "absorbedSolarW": 0,
+          "source": "合成房间显热。"
+        },
+        {
+          "nodeId": "M1",
+          "internalSensibleW": 0,
+          "absorbedSolarW": 0,
+          "source": "显式无直接热源。"
+        }
+      ],
+      "airflowConditions": [
+        {
+          "airflowId": "VENT1",
+          "volumeFlowM3S": 0.05,
+          "sensibleRecoveryEffectiveness": 0.6,
+          "source": "合成新风与显热回收。"
+        },
+        {
+          "airflowId": "VENT2",
+          "volumeFlowM3S": 0.05,
+          "sensibleRecoveryEffectiveness": 0,
+          "source": "合成无热回收的新风。"
+        }
+      ],
+      "solarConditions": [
+        {
+          "apertureId": "WINDOW1",
+          "incidentIrradianceWPerM2": 0,
+          "shadingFactor": 0.8,
+          "source": "明示合成辐照，不是太阳位置计算。"
+        }
+      ],
+      "zoneControls": [
+        {
+          "zoneId": "Z1",
+          "heating": {
+            "setpointC": 20,
+            "capacityW": 3000
+          },
+          "cooling": {
+            "setpointC": 26,
+            "capacityW": 3000
+          },
+          "source": "合成双设点及容量，非规范要求。"
+        },
+        {
+          "zoneId": "Z2",
+          "heating": {
+            "setpointC": 20,
+            "capacityW": 3000
+          },
+          "cooling": {
+            "setpointC": 26,
+            "capacityW": 3000
+          },
+          "source": "合成双设点及容量，非规范要求。"
+        }
+      ]
+    },
+    {
+      "id": "hour-2",
+      "start": "2026-01-01T01:00:00+08:00",
+      "end": "2026-01-01T02:00:00+08:00",
+      "source": "明确的合成一小时恒定边界，不作气象插值。",
+      "boundaryTemperatures": [
+        {
+          "boundaryId": "OUT",
+          "temperatureC": 5
+        }
+      ],
+      "nodeGains": [
+        {
+          "nodeId": "Z1",
+          "internalSensibleW": 200,
+          "absorbedSolarW": 0,
+          "source": "合成房间显热。"
+        },
+        {
+          "nodeId": "Z2",
+          "internalSensibleW": 100,
+          "absorbedSolarW": 0,
+          "source": "合成房间显热。"
+        },
+        {
+          "nodeId": "M1",
+          "internalSensibleW": 0,
+          "absorbedSolarW": 0,
+          "source": "显式无直接热源。"
+        }
+      ],
+      "airflowConditions": [
+        {
+          "airflowId": "VENT1",
+          "volumeFlowM3S": 0.05,
+          "sensibleRecoveryEffectiveness": 0.6,
+          "source": "合成新风与显热回收。"
+        },
+        {
+          "airflowId": "VENT2",
+          "volumeFlowM3S": 0.05,
+          "sensibleRecoveryEffectiveness": 0,
+          "source": "合成无热回收的新风。"
+        }
+      ],
+      "solarConditions": [
+        {
+          "apertureId": "WINDOW1",
+          "incidentIrradianceWPerM2": 100,
+          "shadingFactor": 0.8,
+          "source": "明示合成辐照，不是太阳位置计算。"
+        }
+      ],
+      "zoneControls": [
+        {
+          "zoneId": "Z1",
+          "heating": {
+            "setpointC": 20,
+            "capacityW": 3000
+          },
+          "cooling": {
+            "setpointC": 26,
+            "capacityW": 3000
+          },
+          "source": "合成双设点及容量，非规范要求。"
+        },
+        {
+          "zoneId": "Z2",
+          "heating": {
+            "setpointC": 20,
+            "capacityW": 3000
+          },
+          "cooling": {
+            "setpointC": 26,
+            "capacityW": 3000
+          },
+          "source": "合成双设点及容量，非规范要求。"
+        }
+      ]
+    },
+    {
+      "id": "hour-3",
+      "start": "2026-01-01T02:00:00+08:00",
+      "end": "2026-01-01T03:00:00+08:00",
+      "source": "明确的合成一小时恒定边界，不作气象插值。",
+      "boundaryTemperatures": [
+        {
+          "boundaryId": "OUT",
+          "temperatureC": 10
+        }
+      ],
+      "nodeGains": [
+        {
+          "nodeId": "Z1",
+          "internalSensibleW": 400,
+          "absorbedSolarW": 0,
+          "source": "合成房间显热。"
+        },
+        {
+          "nodeId": "Z2",
+          "internalSensibleW": 100,
+          "absorbedSolarW": 0,
+          "source": "合成房间显热。"
+        },
+        {
+          "nodeId": "M1",
+          "internalSensibleW": 0,
+          "absorbedSolarW": 0,
+          "source": "显式无直接热源。"
+        }
+      ],
+      "airflowConditions": [
+        {
+          "airflowId": "VENT1",
+          "volumeFlowM3S": 0.05,
+          "sensibleRecoveryEffectiveness": 0.6,
+          "source": "合成新风与显热回收。"
+        },
+        {
+          "airflowId": "VENT2",
+          "volumeFlowM3S": 0.05,
+          "sensibleRecoveryEffectiveness": 0,
+          "source": "合成无热回收的新风。"
+        }
+      ],
+      "solarConditions": [
+        {
+          "apertureId": "WINDOW1",
+          "incidentIrradianceWPerM2": 200,
+          "shadingFactor": 0.8,
+          "source": "明示合成辐照，不是太阳位置计算。"
+        }
+      ],
+      "zoneControls": [
+        {
+          "zoneId": "Z1",
+          "heating": {
+            "setpointC": 20,
+            "capacityW": 3000
+          },
+          "cooling": {
+            "setpointC": 26,
+            "capacityW": 3000
+          },
+          "source": "合成双设点及容量，非规范要求。"
+        },
+        {
+          "zoneId": "Z2",
+          "heating": {
+            "setpointC": 20,
+            "capacityW": 3000
+          },
+          "cooling": {
+            "setpointC": 26,
+            "capacityW": 3000
+          },
+          "source": "合成双设点及容量，非规范要求。"
+        }
+      ]
+    }
+  ]
+}

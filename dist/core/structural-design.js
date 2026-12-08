@@ -240,7 +240,7 @@ export function designRectangularConcreteFlexure(input){
     const x=fy*As/(alpha1*fc*widthMm),xi=d>0?x/d:null,minAs=minimumRatioBasis==='gross'?rhoMin*widthMm*heightMm:d>0?rhoMin*widthMm*d:null,discriminant=d>0?d*d-2*momentNmm/(alpha1*fc*widthMm):null;
     // Stable smaller root avoids loss of accuracy for small design moments.
     const requiredX=discriminant!==null&&discriminant>=0?2*momentNmm/(alpha1*fc*widthMm)/(d+Math.sqrt(discriminant)):null;
-    const requiredAs=requiredX===null?null:Math.max(alpha1*fc*widthMm*requiredX/fy,minAs),fits=d>0&&clearSpacingMm>=requiredClearSpacingMm-1e-9&&diameterMm<=innerWidth;
+    const requiredAs=requiredX===null?null:Math.max(alpha1*fc*widthMm*requiredX/fy,minAs),fits=d>0&&clearSpacingMm>=requiredClearSpacingMm-1e-9&&diameterMm<=innerWidth&&diameterMm<=heightMm-2*(coverMm+stirrupDiameterMm);
     const underReinforced=d>0&&xi<=xiLimit+1e-12,capacityKNm=underReinforced?fy*As*(d-x/2)/1e6:null,minimumSteelPassed=minAs!==null&&As>=minAs-1e-9,strengthPassed=capacityKNm!==null&&capacityKNm>=momentDesignKNm-1e-9;
     return {diameterMm,count,effectiveDepthMm:d,steelAreaMm2:As,minimumSteelAreaMm2:minAs,requiredSteelAreaMm2:requiredAs,compressionBlockMm:x,xi,xiLimit,capacityKNm,clearSpacingMm,requiredClearSpacingMm,layoutFits:fits,minimumSteelPassed,compressionDepthPassed:underReinforced,strengthPassed,passed:fits&&minimumSteelPassed&&underReinforced&&strengthPassed};
   };

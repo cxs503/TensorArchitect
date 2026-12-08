@@ -9,7 +9,8 @@
 <p class="lead">把平台导出的独立 DXF 图纸转换为 R2018 DWG。逐张回读，核对图元、文字、图层和毫米单位，再下载成果。</p>
 <section class="panel" aria-labelledby="input-title"><div class="section-head"><h2 id="input-title">1. 选择图纸</h2><span id="engine-status" class="badge">正在检查引擎</span></div>
 <p>支持二维平面、连续线型的 LINE、CIRCLE、TEXT、LWPOLYLINE；每张最多 2 MiB，一批最多 100 张、合计 16 MiB。图纸在当前浏览器处理。</p>
-<div class="actions"><label class="button" for="dwg-input">选择生产 ZIP / DXF 图纸</label><input id="dwg-input" class="visually-hidden" type="file" accept=".dxf,.zip" multiple><button id="load-example" type="button" class="secondary">载入公开合成示例</button></div>
+<div class="actions"><label class="button" for="dwg-input">选择 CAD 分包 / 生产 ZIP / DXF</label><input id="dwg-input" class="visually-hidden" type="file" accept=".dxf,.zip" multiple><button id="load-example" type="button" class="secondary">载入公开合成示例</button></div>
+<p>超过 100 张图纸或 16 MiB DXF 总量时，请从设计生产工作台下载 CAD 分包，逐包转换。分包只核验本批图纸；原工作区及完整目录摘要保留为来源声明，每批仍受 64 MiB ZIP、单张 2 MiB 和 100 张限制。</p>
 <p class="note">可以直接选择全专业设计生产工作台导出的原始 ZIP（最多 64 MiB），或一次选择多张 DXF。ZIP 将完整核验后按图纸目录转换；含图块、布局和扩展对象的 DXF 会被提示另行处理。</p>
 <div id="input-summary" role="status" aria-live="polite">尚未选择图纸。</div></section>
 <section class="panel" aria-labelledby="execute-title"><h2 id="execute-title">2. 转换并校验</h2>

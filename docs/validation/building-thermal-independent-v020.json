@@ -1,0 +1,210 @@
+{
+  "format": "tensorarchitect-independent-building-thermal-validation",
+  "schemaVersion": 1,
+  "scope": "synthetic reduced sensible RC model; exact matrix exponential plus analytical thermostat/capacity cases; not building code or EnergyPlus validation",
+  "versions": {
+    "python": "3.12.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.0"
+  },
+  "moduleSHA256": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+  "referenceMethods": [
+    "independently entered physical K,C; SciPy augmented expm for continuous constant-forcing periods",
+    "independent controlled equilibrium",
+    "capacity-limited coupled room continuous closed form"
+  ],
+  "checks": [
+    {
+      "name": "three-state full elapsed time and independently solved final temperatures",
+      "passed": true,
+      "actual_step_s": 60,
+      "maximum_temperature_error_K": 0.0045237671020181836,
+      "reference_end_C": [
+        17.88466915729844,
+        16.435492691617004,
+        15.926597448333958
+      ],
+      "actual_end_C": [
+        17.889072330936457,
+        16.436392532222083,
+        15.92541424053281
+      ]
+    },
+    {
+      "name": "three-state discrete total and substep energy conservation",
+      "passed": true,
+      "energy_residual_kWh": -1.9040372636583115e-13,
+      "maximum_substep_relative_residual": 3.1649895512269284e-13
+    },
+    {
+      "name": "three-state full elapsed time and independently solved final temperatures",
+      "passed": true,
+      "actual_step_s": 30,
+      "maximum_temperature_error_K": 0.002264164779212763,
+      "reference_end_C": [
+        17.88466915729844,
+        16.435492691617004,
+        15.926597448333958
+      ],
+      "actual_end_C": [
+        17.8868726170057,
+        16.435942906555812,
+        15.92600516471808
+      ]
+    },
+    {
+      "name": "three-state discrete total and substep energy conservation",
+      "passed": true,
+      "energy_residual_kWh": -2.7101486921310423e-12,
+      "maximum_substep_relative_residual": 1.071902217676306e-12
+    },
+    {
+      "name": "three-state full elapsed time and independently solved final temperatures",
+      "passed": true,
+      "actual_step_s": 15,
+      "maximum_temperature_error_K": 0.0011326537408891113,
+      "reference_end_C": [
+        17.88466915729844,
+        16.435492691617004,
+        15.926597448333958
+      ],
+      "actual_end_C": [
+        17.885771356105817,
+        16.435717872859524,
+        15.926301136308979
+      ]
+    },
+    {
+      "name": "three-state discrete total and substep energy conservation",
+      "passed": true,
+      "energy_residual_kWh": -1.9806126753489175e-12,
+      "maximum_substep_relative_residual": 1.983917744596777e-12
+    },
+    {
+      "name": "three-state full elapsed time and independently solved final temperatures",
+      "passed": true,
+      "actual_step_s": 7.5,
+      "maximum_temperature_error_K": 0.0005664698379845845,
+      "reference_end_C": [
+        17.88466915729844,
+        16.435492691617004,
+        15.926597448333958
+      ],
+      "actual_end_C": [
+        17.885220374030958,
+        16.435605300694323,
+        15.92644924973506
+      ]
+    },
+    {
+      "name": "three-state discrete total and substep energy conservation",
+      "passed": true,
+      "energy_residual_kWh": 3.3558656771977743e-12,
+      "maximum_substep_relative_residual": 3.1249969820910898e-12
+    },
+    {
+      "name": "independent exact ODE comparison exhibits first-order temporal convergence",
+      "passed": true,
+      "error_ratios": [
+        1.997984927400501,
+        1.9989911280701171,
+        1.9994952333542153
+      ],
+      "error_sequence_K": [
+        0.0045237671020181836,
+        0.002264164779212763,
+        0.0011326537408891113,
+        0.0005664698379845845
+      ]
+    },
+    {
+      "name": "simultaneous two-zone controlled equilibrium from independent matrix balance",
+      "passed": true,
+      "independent_heat_W": 1400.0,
+      "independent_cooling_W": 360.0,
+      "actual_totals": {
+        "deliveredHeatingKWh": 1.3999999999996138,
+        "deliveredCoolingKWh": 0.360000000000301,
+        "gainsKWh": 1,
+        "boundaryConductionKWh": -2.039999999999987,
+        "airflowKWh": 0,
+        "storedChangeKWh": 0,
+        "balanceResidualKWh": 6.743034140931235e-13,
+        "peakSimultaneousHeatingW": 1400.0000009294383,
+        "peakSimultaneousCoolingW": 360.00000000032907
+      }
+    },
+    {
+      "name": "capacity-limited coupled room response and cooling energy match continuous independent solution",
+      "passed": true,
+      "actual_step_s": 60,
+      "exact_end_temperature_C": 19.628554603800154,
+      "temperature_error_K": 0.0004296782879897876,
+      "exact_delivered_cooling_kWh": 0.3409635974665636,
+      "cooling_energy_error_kWh": 0.0002864521916316476
+    },
+    {
+      "name": "finite capacity remains explicit unmet service",
+      "passed": true,
+      "heating_unmet_hours": 1.0000000000000013,
+      "heating_unmet_degree_hours": 0.1932285472530048
+    },
+    {
+      "name": "capacity-limited coupled room response and cooling energy match continuous independent solution",
+      "passed": true,
+      "actual_step_s": 30,
+      "exact_end_temperature_C": 19.628554603800154,
+      "temperature_error_K": 0.00021500791805451058,
+      "exact_delivered_cooling_kWh": 0.3409635974665636,
+      "cooling_energy_error_kWh": 0.0001433386119338298
+    },
+    {
+      "name": "finite capacity remains explicit unmet service",
+      "passed": true,
+      "heating_unmet_hours": 0.9999999999999989,
+      "heating_unmet_degree_hours": 0.19179741145311635
+    },
+    {
+      "name": "capacity-limited coupled room response and cooling energy match continuous independent solution",
+      "passed": true,
+      "actual_step_s": 15,
+      "exact_end_temperature_C": 19.628554603800154,
+      "temperature_error_K": 0.00010754620863551168,
+      "exact_delivered_cooling_kWh": 0.3409635974665636,
+      "cooling_energy_error_kWh": 7.169747474755628e-05
+    },
+    {
+      "name": "finite capacity remains explicit unmet service",
+      "passed": true,
+      "heating_unmet_hours": 0.9999999999999977,
+      "heating_unmet_degree_hours": 0.1910810000616478
+    },
+    {
+      "name": "capacity-limited coupled room response and cooling energy match continuous independent solution",
+      "passed": true,
+      "actual_step_s": 7.5,
+      "exact_end_temperature_C": 19.628554603800154,
+      "temperature_error_K": 5.37836754013199e-05,
+      "exact_delivered_cooling_kWh": 0.3409635974665636,
+      "cooling_energy_error_kWh": 3.5855783780847084e-05
+    },
+    {
+      "name": "finite capacity remains explicit unmet service",
+      "passed": true,
+      "heating_unmet_hours": 0.9999999999999971,
+      "heating_unmet_degree_hours": 0.19072258316147234
+    },
+    {
+      "name": "controlled capacity-limited case also converges toward exact continuous solution",
+      "passed": true,
+      "error_ratios": [
+        1.9984300665655113,
+        1.9992142985086612,
+        1.9996069036381325
+      ]
+    }
+  ],
+  "passed": true,
+  "checkCount": 19,
+  "failures": []
+}

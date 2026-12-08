@@ -2,7 +2,7 @@
   "format": "tensorarchitect-external-ifc-validation",
   "schemaVersion": 1,
   "status": "passed",
-  "executedAt": "2026-12-06T14:26:58.856Z",
+  "executedAt": "2026-12-08T16:32:36.055Z",
   "parser": "web-ifc 0.0.81 node WASM",
   "reference": "IfcOpenShell OpenCascade world-coordinate geometry",
   "referenceGenerator": "IfcOpenShell API; no TensorArchitect IFC writer",
@@ -398,8 +398,8 @@
   "sourceHashes": {
     "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
     "dist/core/bim-federation-import.js": "b5e270888d254a0d6e55e92d6db3992600c4f8a6a5ce9a635da029e360d18cdf",
-    "dist/core/bim-federation.js": "ed55e5c10199eae563856e8e5514ac36ff3c71289876d765ba09774b66e5c3b9",
-    "dist/core/bim-exchange.js": "d0beee29410a60dcaa0cbf3b2d927b23bf6df6cfee97cc1aaa4c16098bf3958a",
+    "dist/core/bim-federation.js": "302c313f58e83d624f5989cc33d5198608eb2a697b3aa6ab34a1d09bcc090f5b",
+    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d",
     "dist/vendor/web-ifc/web-ifc-api.js": "1de7dbdc6d21addb5ed617ecc0c932830fba8713b290505dd84c0d0836cdb494",
     "dist/vendor/web-ifc/web-ifc.wasm": "401f95450d584a8ccacfa7f59572c520e92c87cac3c5842479a7af2a9ecb7569",
     "scripts/ifc-build-fixtures.py": "f483f39ffd52af72ec49af1961f5266696d61da54e2441e0d8eacb762003b579"

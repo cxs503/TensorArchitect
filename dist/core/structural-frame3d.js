@@ -154,6 +154,16 @@ function prepare(model){
   const solve=factorPositiveDefinite(free.map(i=>free.map(j=>K[i][j])));
   return {K,prepared,index,free,fixed,prescribed,solve,ndof};
 }
+/**
+ * In-memory analysis kernel for the advanced frame tools. This validates the
+ * original model and reuses exactly the static solver's member matrices,
+ * transformations, supports and stability check. Matrices and solve() are not
+ * a portable result format; callers must not expose this object as JSON.
+ */
+export function assembleFrame3DSystem(input){
+  const model=normalizeFrame3D(input);
+  return {model,...prepare(model)};
+}
 function equivalentLoads(q,L){const [qx,qy,qz,mx]=q;return [qx*L/2,qy*L/2,qz*L/2,mx*L/2,-qz*L*L/12,qy*L*L/12,qx*L/2,qy*L/2,qz*L/2,mx*L/2,qz*L*L/12,-qy*L*L/12];}
 function buildCaseLoads(loadCase,prepared){
   const force=new Float64Array(prepared.ndof),memberUniform=new Map();

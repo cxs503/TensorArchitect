@@ -1,4 +1,12 @@
-# TensorArchitect 0.18.0
+# TensorArchitect 0.20.0
+
+## v0.20 专业计算、实体钢筋与完整交付
+
+设计生产工作台现有 29 项专业工具，公共合成流程实际运行 26 项任务，生成 103 张专业表图。新增三维框架模态/反应谱/特征值屈曲、多水源环网与泵/压力出流、复阻抗三相短路和显式保护曲线、耦合动态显热及逐时能碳核算。经有限截面计算的直筋可生成实际可编辑 BIM、IfcReinforcingBar 和带尺寸圆截面的 CAD 图。
+
+任务间单位换算须显式选用已实现的转换，失败结果保留数值诊断并阻断下游。完整逐时结果保存为 JSON、CSV 和计算书；8,760 小时表不会重复生成数千张 CAD。专业 CAD 按转换器容量自动分包，103 张图分成 100 + 3 张；每批都保留原图、来源摘要和实际转换后的回读记录。完整专业范围仍逐项列出待实现内容，合成算例不授予工程批准。
+
+[本轮实现与验证](docs/RELEASE_0_20_0.md) · [结构动力与稳定](docs/structural-advanced-analysis.md) · [动态热工及能碳](docs/BUILDING_THERMAL_V020.md) · [持续开发状态](docs/DEVELOPMENT_STATE.md)。线上是否已激活本版，以 [build-info.json](https://tensorarchitect.cxs503.workers.dev/build-info.json) 和独立部署回执为准。
 
 ## v0.18 全专业设计生产
 

@@ -20,7 +20,7 @@ const CATEGORY = Object.fromEntries(BIM_CATEGORIES.map(value => [value.id, value
 const DISCIPLINES = {architecture: '建筑', structure: '结构', structural: '结构', mechanical: '暖通', electrical: '电气', plumbing: '给排水', coordination: '综合协调', other: '其他'};
 const PHASES = {new: '新建', existing: '现状', demolished: '拆除'};
 const ISSUE_STATUSES = {open: '待处理', 'in-progress': '处理中', resolved: '已解决', accepted: '已接受'};
-const AUTHORED_CATEGORIES = ['column','beam','foundation','pipe','duct','cabletray','equipment','railing','furniture','slab','roof'];
+const AUTHORED_CATEGORIES = ['column','beam','foundation','rebar','pipe','duct','cabletray','equipment','railing','furniture','slab','roof'];
 const BASE_COLLECTIONS = {wall:'walls', door:'openings', window:'openings', space:'spaces'};
 const option = (value, label, selected) => `<option value="${html(value)}"${String(value) === String(selected) ? ' selected' : ''}>${html(label)}</option>`;
 const options = (items, selected, empty = null) => (empty === null ? '' : option('', empty, selected)) + items.map(item => option(item.id, item.name || item.label || item.id, selected)).join('');
@@ -99,6 +99,7 @@ export function defaultBimElement(project, category, {levelId = project.levels[0
   const box = {kind:'box',x:2,y:2,z:0,width:.4,depth:.4,height:heights,rotation:0};
   let geometry = box;
   if (category === 'beam') geometry = {kind:'segment',start:[2,2,heights-.35],end:[8,2,heights-.35],section:'rectangle',width:.3,height:.5,wallThickness:0};
+  if (category === 'rebar') geometry = {kind:'segment',start:[2,2,heights-.5],end:[8,2,heights-.5],section:'circle',diameter:.02,wallThickness:0};
   if (category === 'foundation') geometry = {...box,x:1.5,y:1.5,z:-.6,width:1.4,depth:1.4,height:.6};
   if (category === 'pipe') geometry = {kind:'segment',start:[2,3,2.5],end:[9,3,2.5],section:'circle',diameter:.15,wallThickness:.01};
   if (category === 'duct') geometry = {kind:'segment',start:[2,3,2.7],end:[9,3,2.7],section:'rectangle',width:.6,height:.3,wallThickness:.01};

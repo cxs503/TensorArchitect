@@ -2,7 +2,7 @@
   "format": "tensorarchitect-cde-validation",
   "schemaVersion": 1,
   "status": "passed",
-  "executedAt": "2026-12-06T15:08:30.015Z",
+  "executedAt": "2026-12-08T16:32:17.626Z",
   "runtime": "v24.22.3",
   "metadataDatabase": "real file-backed SQLite through production D1 SQL API shape",
   "objectStore": "real local files through R2 get/conditional-put shape",
@@ -10,7 +10,7 @@
   "cloudflareProductionAcceptance": "not-run",
   "modelVersions": 2,
   "jobStatus": "completed",
-  "jobInputSHA256": "b70634c856ef930999009ef573be6875fa17e69a6ef933ad24e0a6f1b3d2a4d1",
+  "jobInputSHA256": "4280c0065777039ab7d5399e8abae0b529924605239434478119bdcc8aab9635",
   "actualCheckSummary": {
     "hardClashes": 34,
     "clearanceCandidates": 186,

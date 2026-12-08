@@ -52,7 +52,7 @@ def source_hashes():
 
 def numeric_oracles(report, workspace):
     tasks = {t['toolId']: t for t in report['tasks']}
-    require(len(tasks) == 18 and len(report['tasks']) == 18, 'Expected the exact 18-tool public fixture')
+    require(len(tasks) == 26 and len(report['tasks']) == 26, 'Expected the exact 26-tool public fixture')
     checks = []
     def near(name, actual, expected, unit, formula):
         require(isinstance(actual, (float, int)) and math.isfinite(actual), name + ': missing finite value')
@@ -125,6 +125,11 @@ def inspect_sheet_pair(root, sheet):
         for actual, expected in [(d.dxf.start.x, float(s.attrib['x1'])), (d.dxf.start.y, 297 - float(s.attrib['y1'])),
                                  (d.dxf.end.x, float(s.attrib['x2'])), (d.dxf.end.y, 297 - float(s.attrib['y2']))]:
             require(abs(actual - expected) < 1e-7, 'DXF/SVG paper coordinates differ')
+    svg_circles = xml.findall('.//' + ns + 'circle')
+    dxf_circles = list(doc.modelspace().query('CIRCLE'))
+    require(len(svg_circles) == len(dxf_circles), 'DXF/SVG circle counts differ')
+    for s, d in zip(svg_circles, dxf_circles):
+        require(abs(d.dxf.center.x-float(s.attrib['cx']))<1e-7 and abs(d.dxf.center.y-(297-float(s.attrib['cy'])))<1e-7 and abs(d.dxf.radius-float(s.attrib['r']))<1e-7, 'DXF/SVG circle geometry differs')
     texts = list(doc.modelspace().query('TEXT'))
     require([decode_dxf_unicode(t.dxf.text) for t in texts] == [t.text or '' for t in xml.findall('.//' + ns + 'text')], 'DXF/SVG text content differs')
     # DXF Unicode escapes are not glyphs. Decode in memory only before font-based extents.
@@ -173,7 +178,7 @@ def validate(directory):
     require(repeated['workspaceSHA256'] == manifest['workspaceSHA256'] == report['workspaceSHA256'], 'Workspace hash differs')
     require(source_hashes() == before, 'Source files changed during validation')
     return {'format': 'tensorarchitect-production-independent-validation', 'schemaVersion': 1, 'status': 'passed',
-            'checkedAt': datetime.now(timezone.utc).isoformat(), 'scope': 'Exact fixed public 18-tool synthetic workspace; software/files only',
+            'checkedAt': datetime.now(timezone.utc).isoformat(), 'scope': 'Exact fixed public 26-tool synthetic workspace; software/files only',
             'runtime': {'python': platform.python_version(), 'ezdxf': ezdxf.__version__, 'ifcopenshell': ifcopenshell.version},
             'fixture': {'file': str(FIXTURE.relative_to(REPO)), 'sha256': sha(FIXTURE)},
             'summary': {'manifestFileCount': len(names), 'zipFileCount': len(expected), 'taskCount': len(report['tasks']),

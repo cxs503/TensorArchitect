@@ -1,7 +1,7 @@
 /** Explicit information requirements and a supported IDS 1.0 exchange subset. No building-code claims. */
 import {normalizeInformationRules} from './bim-engineering-schema.js';
 
-const IFC={wall:'IFCWALL',door:'IFCDOOR',window:'IFCWINDOW',space:'IFCSPACE',slab:'IFCSLAB',roof:'IFCSLAB',stair:'IFCSTAIR',column:'IFCCOLUMN',beam:'IFCBEAM',foundation:'IFCFOOTING',pipe:'IFCPIPESEGMENT',duct:'IFCDUCTSEGMENT',cabletray:'IFCCABLECARRIERSEGMENT',equipment:'IFCBUILDINGELEMENTPROXY',railing:'IFCRAILING',furniture:'IFCFURNISHINGELEMENT'};
+const IFC={wall:'IFCWALL',door:'IFCDOOR',window:'IFCWINDOW',space:'IFCSPACE',slab:'IFCSLAB',roof:'IFCSLAB',stair:'IFCSTAIR',column:'IFCCOLUMN',beam:'IFCBEAM',rebar:'IFCREINFORCINGBAR',foundation:'IFCFOOTING',pipe:'IFCPIPESEGMENT',duct:'IFCDUCTSEGMENT',cabletray:'IFCCABLECARRIERSEGMENT',equipment:'IFCBUILDINGELEMENTPROXY',railing:'IFCRAILING',furniture:'IFCFURNISHINGELEMENT'};
 const hasValue=v=>v!==null&&v!==undefined&&v!=='';
 function actualValue(object,requirement){
   if(requirement.facet==='property')return object.properties?.find(p=>p.set===requirement.propertySet&&p.name===requirement.name)?.value;

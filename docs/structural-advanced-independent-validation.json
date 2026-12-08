@@ -1,0 +1,192 @@
+{
+  "format": "tensorarchitect-structural-advanced-independent-audit",
+  "passed": true,
+  "runtime": {
+    "python": "3.12.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.0"
+  },
+  "caseCount": 11,
+  "methods": [
+    "8-point energy-integral matrix assembly",
+    "SciPy generalized symmetric eigensolver",
+    "independent static equilibrium and axial-force reconstruction",
+    "white-noise oscillator cross-spectrum integration for CQC",
+    "Euler–Bernoulli continuum frequency and Euler buckling mesh convergence"
+  ],
+  "maximumCQCIntegralAbsoluteError": 2.7755575615628914e-16,
+  "cases": [
+    {
+      "case": "cantilever-1",
+      "freeDofs": 6,
+      "maximumEigenvalueRelativeError": 1.5011095529779113e-14,
+      "frequencyVectorRelativeError": 2.113785529661043e-16,
+      "independentModeShapeResidual": 3.409984726086569e-15,
+      "massSummaryRelativeError": 3.975877621273663e-16,
+      "bucklingLoadFactorRelativeError": 2.678842252775608e-16,
+      "referenceAxialForceRelativeError": 1.1368683772161603e-16
+    },
+    {
+      "case": "cantilever-2",
+      "freeDofs": 12,
+      "maximumEigenvalueRelativeError": 9.37764549467994e-13,
+      "frequencyVectorRelativeError": 3.0617500850941814e-15,
+      "independentModeShapeResidual": 9.617242934163676e-14,
+      "massSummaryRelativeError": 4.608036271287275e-16,
+      "bucklingLoadFactorRelativeError": 6.415380540644157e-15,
+      "referenceAxialForceRelativeError": 2.27373675443232e-16
+    },
+    {
+      "case": "cantilever-4",
+      "freeDofs": 24,
+      "maximumEigenvalueRelativeError": 5.36052938620002e-13,
+      "frequencyVectorRelativeError": 1.2789618185575547e-15,
+      "independentModeShapeResidual": 4.983273870693995e-11,
+      "massSummaryRelativeError": 1.0005979601527847e-15,
+      "bucklingLoadFactorRelativeError": 2.887387633354937e-15,
+      "referenceAxialForceRelativeError": 1.414247811297257e-15,
+      "spectrumPeakDisplacementRelativeError": 4.062078344157036e-12,
+      "spectrumCorrelationMaxAbsoluteError": 6.238759509002989e-14,
+      "spectrumEndForcePeakRelativeError": 2.5811005129188316e-11
+    },
+    {
+      "case": "cantilever-8",
+      "freeDofs": 48,
+      "maximumEigenvalueRelativeError": 3.187936206156982e-11,
+      "frequencyVectorRelativeError": 7.813275161107489e-15,
+      "independentModeShapeResidual": 1.1538909113396634e-11,
+      "massSummaryRelativeError": 7.872118783372847e-16,
+      "bucklingLoadFactorRelativeError": 8.99792017165045e-15,
+      "referenceAxialForceRelativeError": 3.115517212346437e-15
+    },
+    {
+      "case": "cantilever-16",
+      "freeDofs": 96,
+      "maximumEigenvalueRelativeError": 6.057310533665455e-10,
+      "frequencyVectorRelativeError": 2.38299827219571e-14,
+      "independentModeShapeResidual": 3.884981975091933e-10,
+      "massSummaryRelativeError": 5.394061802541542e-16,
+      "bucklingLoadFactorRelativeError": 2.0774271498072925e-13,
+      "referenceAxialForceRelativeError": 7.93881993036231e-15
+    },
+    {
+      "case": "spatial-mixed-material-and-added-mass",
+      "freeDofs": 24,
+      "maximumEigenvalueRelativeError": 3.2211658961721454e-11,
+      "frequencyVectorRelativeError": 1.3780995987679467e-14,
+      "independentModeShapeResidual": 3.2810943431869365e-11,
+      "massSummaryRelativeError": 5.553748663623433e-16,
+      "bucklingLoadFactorRelativeError": 1.3037525623492797e-13,
+      "referenceAxialForceRelativeError": 6.690080026109428e-13,
+      "spectrumPeakDisplacementRelativeError": 3.9442494505248064e-11,
+      "spectrumCorrelationMaxAbsoluteError": 2.47055986779543e-11,
+      "spectrumEndForcePeakRelativeError": 1.4748293280194257e-11
+    },
+    {
+      "case": "linearly-varying-reference-axial-force",
+      "freeDofs": 24,
+      "maximumEigenvalueRelativeError": 5.36052938620002e-13,
+      "frequencyVectorRelativeError": 1.2789618185575547e-15,
+      "independentModeShapeResidual": 4.983273870693995e-11,
+      "massSummaryRelativeError": 1.0005979601527847e-15,
+      "bucklingLoadFactorRelativeError": 4.745402314782665e-15,
+      "referenceAxialForceRelativeError": 1.8895045008060403e-15
+    },
+    {
+      "case": "pin-ended-1",
+      "freeDofs": 6,
+      "maximumEigenvalueRelativeError": 3.156444383045975e-15,
+      "frequencyVectorRelativeError": 6.109662395138763e-16,
+      "independentModeShapeResidual": 1.6857280264425772e-15,
+      "massSummaryRelativeError": 6.307417321329467e-16,
+      "bucklingLoadFactorRelativeError": 3.864215072329754e-16,
+      "referenceAxialForceRelativeError": 1.1368683772161603e-16
+    },
+    {
+      "case": "pin-ended-2",
+      "freeDofs": 12,
+      "maximumEigenvalueRelativeError": 9.914937556747546e-13,
+      "frequencyVectorRelativeError": 5.911451850136389e-15,
+      "independentModeShapeResidual": 2.7351561651802054e-15,
+      "massSummaryRelativeError": 4.92323756693933e-16,
+      "bucklingLoadFactorRelativeError": 1.1648581562466782e-15,
+      "referenceAxialForceRelativeError": 2.27373675443232e-16
+    },
+    {
+      "case": "pin-ended-4",
+      "freeDofs": 24,
+      "maximumEigenvalueRelativeError": 6.483121693990072e-12,
+      "frequencyVectorRelativeError": 1.0689008603867766e-14,
+      "independentModeShapeResidual": 2.4181734976793803e-12,
+      "massSummaryRelativeError": 4.907664919733815e-16,
+      "bucklingLoadFactorRelativeError": 1.6000572583220916e-15,
+      "referenceAxialForceRelativeError": 1.414247811297257e-15
+    },
+    {
+      "case": "pin-ended-8",
+      "freeDofs": 48,
+      "maximumEigenvalueRelativeError": 8.510004940150412e-11,
+      "frequencyVectorRelativeError": 3.1951352377961014e-14,
+      "independentModeShapeResidual": 1.362938268734819e-12,
+      "massSummaryRelativeError": 2.365470006493041e-16,
+      "bucklingLoadFactorRelativeError": 4.248571072885843e-15,
+      "referenceAxialForceRelativeError": 3.115517212346437e-15
+    }
+  ],
+  "continuumConvergence": [
+    {
+      "case": "cantilever-1",
+      "segments": 1,
+      "frequency": 5.609071221131698,
+      "continuumFrequency": 5.582530066737074,
+      "frequencyRelativeError": 0.004754323591155709,
+      "bucklingForce": 621490.4247799854,
+      "continuumBucklingForce": 616850.275068085,
+      "bucklingRelativeError": 0.007522327377398591
+    },
+    {
+      "case": "cantilever-2",
+      "segments": 2,
+      "frequency": 5.585228870316648,
+      "continuumFrequency": 5.582530066737074,
+      "frequencyRelativeError": 0.00048343735677388,
+      "bucklingForce": 617166.1891025715,
+      "continuumBucklingForce": 616850.275068085,
+      "bucklingRelativeError": 0.000512140542454401
+    },
+    {
+      "case": "cantilever-4",
+      "segments": 4,
+      "frequency": 5.582712660553046,
+      "continuumFrequency": 5.582530066737074,
+      "frequencyRelativeError": 3.270807569135053e-05,
+      "bucklingForce": 616870.4868370241,
+      "continuumBucklingForce": 616850.275068085,
+      "bucklingRelativeError": 3.276608563873775e-05
+    },
+    {
+      "case": "cantilever-8",
+      "segments": 8,
+      "frequency": 5.582541695231294,
+      "continuumFrequency": 5.582530066737074,
+      "frequencyRelativeError": 2.0830150632365055e-06,
+      "bucklingForce": 616851.5459094165,
+      "continuumBucklingForce": 616850.275068085,
+      "bucklingRelativeError": 2.0602103669810957e-06
+    },
+    {
+      "case": "cantilever-16",
+      "segments": 16,
+      "frequency": 5.582530795315732,
+      "continuumFrequency": 5.582530066737074,
+      "frequencyRelativeError": 1.3051047627856322e-07,
+      "bucklingForce": 616850.3546145991,
+      "continuumBucklingForce": 616850.275068085,
+      "bucklingRelativeError": 1.289559515739321e-07
+    }
+  ],
+  "limitations": [
+    "These are synthetic numerical and continuum benchmarks, not project or Chinese regulatory validation.",
+    "Eigenvalue buckling uses axial initial-stress stiffness only; nonlinear equilibrium, imperfections, wall/shell and material buckling are not covered."
+  ]
+}
