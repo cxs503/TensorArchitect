@@ -38,7 +38,7 @@ const redact=text=>{for(const value of sensitiveValues)if(value)text=text.replac
 function verifyRemoteAsset(route,data,status,headers={}){
  const expected=expectedAssets.get(route==='/'?'/index.html':route);if(!expected)return;
  assert.equal(status,200,'live asset status '+route);assert.equal(data.length,expected.bytes,'live asset length '+route);assert.equal(sha(data),expected.sha256,'live asset digest '+route);
- if(headers.etag)assert.equal(headers.etag,'"'+expected.sha256+'"','live ETag '+route);
+ if(headers.etag)assert.equal(headers.etag.replace(/^W\//,''),'"'+expected.sha256+'"','live ETag content identifier '+route);
  if(report.remoteSourceHashes[route])assert.equal(report.remoteSourceHashes[route],expected.sha256,'live asset changed '+route);
  report.remoteSourceHashes[route]=expected.sha256;
 }

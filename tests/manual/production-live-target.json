@@ -1,10 +1,10 @@
 {
-  "enabled": false,
+  "enabled": true,
   "origin": "https://tensorarchitect.cxs503.workers.dev",
-  "releaseTag": "tensorarchitect-cloudflare-v0.18.0-pending",
+  "releaseTag": "tensorarchitect-cloudflare-v0.18.0-c5b7484",
   "manifestAsset": "deployment-manifest.json",
   "applicationVersion": "0.18.0",
-  "expectedManifestSHA256": null,
-  "reason": "Waiting for the source-specific release asset and actual deployment; live job remains skipped until enabled with a pinned manifest digest.",
-  "expectedMissionWorkerSHA256": null
+  "expectedManifestSHA256": "14562f5623cebc031322e1fd0e441a20ffb1a7130e5ce7ee166171d2d7f787b9",
+  "reason": "Root confirmed actual frontend and mission deployment of source c5b748401b0fb8fce68597b4b367ed06dc8dba02 and release 91bd7037-0d98-41e0-a18a-9ee39aa6cab5. Execute read-only public synthetic Chromium acceptance; cloud writes remain unapproved for this deployment.",
+  "expectedMissionWorkerSHA256": "f82c4c5e8d4fa5c389187d73ab6ce072a25c461c2ce098c6f6b563197ad65269"
 }
