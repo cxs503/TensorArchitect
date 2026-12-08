@@ -1,8 +1,8 @@
 {
   "status": "passed",
   "execution": "actually-executed",
-  "checkedAt": "2026-12-08T16:28:32.324646+00:00",
-  "sourceRevision": "7c5ccca869cfe31e46a6c006909af62b27204df6",
+  "checkedAt": "2026-12-08T17:29:40.008774+00:00",
+  "sourceRevision": "c585969240c3bf81c8e48c37ae5904e8886bfc05",
   "scope": "Explicit synthetic straight reinforcing bars only; no anchorage, stirrup or complete member design acceptance",
   "versions": {
     "python": "3.12.16",
@@ -10,7 +10,7 @@
     "ezdxf": "1.4.5"
   },
   "sourceHashes": {
-    "dist/core/reinforcement-design.js": "b9f327a04042b26470606e25db30ddf71cfb5b858f391cb63ca72c75e819d90d",
+    "dist/core/reinforcement-design.js": "b7eb0fc829718080f694ec6a584adb9d2d90af255e7196fe4381bad25d6fd370",
     "dist/core/structural-design.js": "4a305de3779e2ebc51239621cdd8cba9e131b9b5757033c70bd2a165757bf835",
     "dist/core/bim-model.js": "5241194a48c373f774254394ffd5906eef013e3b803ec0a5ac3b31b3a15b3fe0",
     "dist/core/production-tools.js": "d49476411b66c1a3988e4dd988bed5fadcf69b538da34c9d385148499e1b8755",

@@ -1,0 +1,34 @@
+{
+  "sourceRevision": "e1b6cd6f6de36564a77d714f7321f0d3a1bddce2",
+  "version": "0.20.0",
+  "releaseId": "82f0b781-5f7d-451d-a096-637cdaaadde3",
+  "stage": "mission-worker-upload",
+  "providerRejected": true,
+  "error": "Error: Cloudflare API error: PUT /accounts/d427178f587644e1d8c9632eee249803/workers/scripts/tensorarchitect-missions returned HTTP 400 (Ray ID a66d6b3a3ff7d1dd-ICN).\n\n{\n  \"result\": null,\n  \"success\": false,\n  \"errors\": [\n    {\n      \"code\": 10021,\n      \"message\": \"Uncaught Error: Disallowed operation called within global scope. Asynchronous I/O (ex: fetch() or connect()), setting a timeout, and generating random values are not allowed within global scope. To fix this error, perform this operation within a handler. https://developers.cloudflare.com/workers/runtime-apis/handlers/\\n  at file:///bundle/index.js:5840:70 in id5\\n  at file:///bundle/index.js:5574:23 in createBimProject\\n  at file:///bundle/index.js:5796:13 in createBimDemoProject\\n  at file:///bundle/index.js:12076:23 in dist/core/reinforcement-design.js\\n  at file:///bundle/index.js:6:58 in __init\\n  at file:///bundle/index.js:13753:5 in dist/core/production-tools.js\\n  at file:///bundle/index.js:6:58 in __init\\n  at file:///bundle/index.js:14687:5 in dist/core/design-production.js\\n  at file:///bundle/index.js:6:58 in __init\\n  at file:///bundle/index.js:17026:1\\n\",\n      \"documentation_url\": \"https://developers.cloudflare.com/workers/observability/errors/#validation-errors-10021\"\n    }\n  ],\n  \"messages\": []\n}",
+  "productionMutationConfirmed": false,
+  "productionUnchangedConfirmed": true,
+  "after": [
+    {
+      "name": "tensorarchitect",
+      "sourceRevision": "f32f436102e7b1f36b9d7018db8441ff152d3077",
+      "deploymentId": "18c31dac-61c4-4e2f-83a5-74b2719dbfa3",
+      "versions": [
+        {
+          "version_id": "dfd02b44-3230-4d42-b8d4-b491b3a0f052",
+          "percentage": 100
+        }
+      ]
+    },
+    {
+      "name": "tensorarchitect-missions",
+      "sourceRevision": "f32f436102e7b1f36b9d7018db8441ff152d3077",
+      "deploymentId": "3d664fee-9a1d-4643-a82d-043ab681447b",
+      "versions": [
+        {
+          "version_id": "884be8cc-63b4-4917-97e0-fe88a462a0b1",
+          "percentage": 100
+        }
+      ]
+    }
+  ]
+}
