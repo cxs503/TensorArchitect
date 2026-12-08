@@ -45,7 +45,7 @@ def source_files(directory):
 
 
 included = [root / name for name in ['README.md', 'CHANGELOG.md', 'package.json', 'package-lock.json', 'drizzle.config.ts', '.gitignore', 'LICENSE']]
-for folder in ['dist', 'tests', 'docs', 'scripts', 'examples', '.github', 'server', 'db', 'drizzle']:
+for folder in ['dist', 'tests', 'docs', 'scripts', 'examples', '.github', 'server', 'db', 'drizzle', 'native']:
     included.extend(source_files(root / folder))
 entries = []
 with ZipFile(out, 'w', ZIP_DEFLATED) as archive:
@@ -72,9 +72,23 @@ with ZipFile(out, 'w', ZIP_DEFLATED) as archive:
     missing = [name for name in required if name not in by_path]
     if missing:
         raise ValueError('Portable BIM source archive is missing required files: '+', '.join(missing))
+    native_required = [
+        'native/native-dwg-runtime.json', 'native/native-dwg-bridge.c',
+        'native/generate-native-dwg-template.py', 'scripts/build-native-dwg-wasm.sh',
+        'scripts/restore-native-dwg-assets.mjs', 'dist/native-dwg.html',
+        'dist/native-dwg-worker.js', 'dist/vendor/native-dwg/GPL-3.0.txt',
+        'dist/vendor/native-dwg/PROVENANCE.json',
+        'dist/vendor/native-dwg/corresponding-source.zip',
+        'dist/vendor/native-dwg/native-dwg-engine.js',
+        'dist/vendor/native-dwg/native-dwg-engine.wasm',
+    ]
+    missing = [name for name in native_required if name not in by_path]
+    if missing:
+        raise ValueError('Portable DWG source archive is missing required files: '+', '.join(missing))
     manifest = {
         'format': 'tensorarchitect-source-archive', 'schemaVersion': 1,
         'version': version, 'files': entries, 'requiredBimFiles': required,
+        'requiredNativeDwgFiles': native_required,
         'excludedGeneratedDeliveries': 'Downloads, local artifacts, compiled worker output and separately supplied binary Blender/PDF deliveries are not nested in this source archive.',
         'verification': 'Hashes describe the actual archived file bytes; they do not imply a new browser, rendering, cloud or engineering execution.',
     }

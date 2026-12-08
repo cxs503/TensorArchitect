@@ -40,7 +40,7 @@ export function releaseRuntimeHashes(root) {
 export function releaseInputHashes(root) {
   const files = ['package.json', 'package-lock.json', 'docs/ci-geometry-requirements.txt',
     'docs/CLOUDFLARE_DEPLOYMENT.md', 'docs/SOURCE_REBUILD.md'].map(name => path.join(root, name));
-  for (const folder of ['scripts', 'tests', 'server', 'db', 'drizzle']) files.push(...filesIn(path.join(root, folder)));
+  for (const folder of ['scripts', 'tests', 'server', 'db', 'drizzle', 'native']) files.push(...filesIn(path.join(root, folder)));
   return Object.fromEntries(files.filter(file => fs.statSync(file, {throwIfNoEntry: false})?.isFile()).sort()
     .map(file => [path.relative(root, file).split(path.sep).join('/'), hash(fs.readFileSync(file))]));
 }

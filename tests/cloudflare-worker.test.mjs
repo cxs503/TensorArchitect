@@ -97,6 +97,33 @@ test('Verified Cloudflare identity reaches D1 and retains origin guards', async 
   assert.equal(owners.length, 1);
 });
 
+test('DWG page and module Worker retain same-origin WASM policy through GET, HEAD and 304', async () => {
+  const assets = {...staticAssets};
+  for (const route of ['/native-dwg.html', '/native-dwg-worker.js'])
+    assets[route] = {mime: route.endsWith('.html') ? 'text/html' : 'text/javascript', bytes: 9, sha256: 'd'.repeat(64)};
+  const worker = createCloudflareWorker({staticAssets: assets, remoteWorldAssets: {}}, {authOptions});
+  const env = {...fixtureEnv, ASSETS: {fetch: async () => new Response('workbench')}};
+  for (const route of ['/native-dwg.html', '/native-dwg-worker.js']) {
+    for (const options of [{}, {method: 'HEAD'}, {headers: {'if-none-match': '"' + 'd'.repeat(64) + '"'}}]) {
+      const response = await worker.fetch(authenticated(route, options), env);
+      assert.equal(response.status, options.headers ? 304 : 200);
+      const policy = response.headers.get('content-security-policy');
+      assert.ok(policy, 'The outer Worker must preserve its route policy even without ASSETS headers');
+      const directives = new Map(policy.split(';').map(value => value.trim().split(/\s+/)).map(([name, ...values]) => [name, values]));
+      assert.deepEqual(directives.get('default-src'), ["'self'"]);
+      assert.deepEqual(directives.get('connect-src'), ["'self'"]);
+      assert.deepEqual(directives.get('script-src'), ["'self'", "'wasm-unsafe-eval'"]);
+      assert.deepEqual(directives.get('object-src'), ["'none'"]);
+      if (route.endsWith('.html')) {
+        assert.deepEqual(directives.get('worker-src'), ["'self'"]);
+        assert.deepEqual(directives.get('frame-ancestors'), ["'none'"]);
+      }
+    }
+  }
+  assert.equal((await worker.fetch(authenticated('/'), env)).headers.get('content-security-policy'), null);
+  assert.equal((await worker.fetch(request('/native-dwg.html'), env)).status, 401);
+});
+
 test('World assets keep immutable lookup and remain behind the outer Access gate', async () => {
   const payload = new TextEncoder().encode('model');
   const hash = Buffer.from(await crypto.subtle.digest('SHA-256', payload)).toString('hex');

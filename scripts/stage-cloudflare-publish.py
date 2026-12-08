@@ -40,7 +40,8 @@ def relay(name,value=None,retries=24,optional_initial_activation=False):
             with urllib.request.urlopen(request,timeout=30) as response:return response.status,json.load(response)
         except urllib.error.HTTPError as error:
             try:
-                payload=json.loads(error.read(4096))
+                raw=error.read(4097)
+                payload=json.loads(raw) if len(raw)<=4096 else None
                 detail=payload.get("error") if isinstance(payload,dict) else None
             except (ValueError,UnicodeError):
                 detail=None

@@ -1,6 +1,6 @@
 {
   "name": "tensorarchitect",
-  "version": "0.19.0",
+  "version": "0.19.1",
   "private": true,
   "type": "module",
   "description": "Reusable agent tools, on-demand module development, verified spatial geometry and versioned design delivery, with dedicated building and BIM workflows.",
@@ -18,6 +18,7 @@
     "verify:worker": "node scripts/validate-project-worker.mjs",
     "verify:cloudflare": "node scripts/validate-cloudflare-worker.mjs",
     "assets:restore": "node scripts/restore-validation-assets.mjs",
+    "assets:restore:native": "node scripts/restore-native-dwg-assets.mjs",
     "db:generate": "drizzle-kit generate",
     "engineering:export": "node scripts/export-engineering-delivery.mjs",
     "production:export": "node scripts/export-production-delivery.mjs"
