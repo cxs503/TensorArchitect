@@ -9,6 +9,22 @@ concurrency:
   group: tensorarchitect-verify-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  release-staging-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify offline staging policy and signed relay identities
+        run: |
+          python -m unittest discover -s tests -p test_stage_cloudflare_publish.py -v
+          node --test tests/release-relay.test.mjs
+
   independent-engineering:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -72,7 +88,7 @@ jobs:
           retention-days: 14
 
   verify:
-    needs: [independent-engineering, blender-bridge]
+    needs: [independent-engineering, blender-bridge, release-staging-policy]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -332,4 +348,4 @@ jobs:
             gh release create "$TAG" publish/* --target "$GITHUB_SHA" --prerelease --title "TensorArchitect deployable build $VERSION (${GITHUB_SHA:0:7})" --notes-file /tmp/deployment-release-notes.md
           fi
       - name: Stage verified release for explicit Cloudflare publication
-        run: python scripts/stage-cloudflare-publish.py publish
+        run: python scripts/stage-cloudflare-publish.py publish --optional-activation
