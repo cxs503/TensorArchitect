@@ -260,3 +260,79 @@ export function exportFrame3DCalculationHTML(input,options={}){
 }
 
 export const FRAME3D_LIMITS=LIMITS;
+
+// Free vibration uses the same frame stiffness and explicit, independently supplied mass.
+function modalMassLocal(L,density,A,Iy,Iz) {
+ const m=Array.from({length:12},()=>Array(12).fill(0));
+ for(const [a,b,v] of [[0,6,density*A*L/6],[3,9,density*(Iy+Iz)*L/6]]){m[a][a]=m[b][b]=2*v;m[a][b]=m[b][a]=v;}
+ const h=[[156,22*L,54,-13*L],[22*L,4*L*L,13*L,-3*L*L],[54,13*L,156,-22*L],[-13*L,-3*L*L,-22*L,4*L*L]];
+ for(const [ix,s] of [[[1,5,7,11],[1,1,1,1]],[[2,4,8,10],[1,-1,1,-1]]])for(let i=0;i<4;i++)for(let j=0;j<4;j++)m[ix[i]][ix[j]]=density*A*L/420*h[i][j]*s[i]*s[j];
+ return m;
+}
+function modalEigen(K,M) {
+ const n=K.length,zeros=()=>Array.from({length:n},()=>Array(n).fill(0)),L=zeros();
+ const d=M.map((r,i)=>Math.sqrt(r[i]));
+ if(d.some(x=>!(x>0)||!Number.isFinite(x)))throw new RangeError('modal: free DOF has no positive mass/inertia');
+ for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let a=M[i][j]/d[i]/d[j];for(let k=0;k<j;k++)a-=L[i][k]*L[j][k];if(i===j){if(!(a>1e-12))throw new RangeError('modal: singular/ill-conditioned mass');L[i][j]=Math.sqrt(a);}else L[i][j]=a/L[j][j];}
+ const left=zeros(),B=zeros(),V=zeros();
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){let a=K[i][j]/d[i]/d[j];for(let k=0;k<i;k++)a-=L[i][k]*left[k][j];left[i][j]=a/L[i][i];}
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){let a=left[i][j];for(let k=0;k<j;k++)a-=L[j][k]*B[i][k];B[i][j]=a/L[j][j];}
+ for(let i=0;i<n;i++){V[i][i]=1;for(let j=0;j<i;j++)B[i][j]=B[j][i]=(B[i][j]+B[j][i])/2;}
+ const scale=Math.max(...B.flat().map(Math.abs));if(!(scale>0)||!Number.isFinite(scale))throw new RangeError('modal: invalid stiffness scale');
+ let converged=false,sweeps=0;
+ for(;sweeps<80;sweeps++){
+  let max=0;for(let p=0;p<n;p++)for(let q=p+1;q<n;q++)max=Math.max(max,Math.abs(B[p][q]));
+  if(max<=scale*1e-14){converged=true;break;}
+  for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){
+   const b=B[p][q];if(Math.abs(b)<=scale*1e-16)continue;
+   const a=B[p][p],c=B[q][q],tau=(c-a)/(2*b),t=(tau>=0?1:-1)/(Math.abs(tau)+Math.hypot(1,tau)),cs=1/Math.hypot(1,t),sn=t*cs;
+   for(let k=0;k<n;k++)if(k!==p&&k!==q){const x=B[k][p],y=B[k][q];B[k][p]=B[p][k]=cs*x-sn*y;B[k][q]=B[q][k]=sn*x+cs*y;}
+   B[p][p]=a-t*b;B[q][q]=c+t*b;B[p][q]=B[q][p]=0;
+   for(let k=0;k<n;k++){const x=V[k][p],y=V[k][q];V[k][p]=cs*x-sn*y;V[k][q]=sn*x+cs*y;}
+  }
+ }
+ if(!converged)throw new RangeError('modal: Jacobi iteration did not converge');
+ const mv=(A,x)=>A.map(r=>r.reduce((s,a,j)=>s+a*x[j],0)),inner=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+ const modes=Array.from({length:n},(_,i)=>{
+  const lambda=B[i][i],y=Array(n).fill(0);if(!(lambda>0)||!Number.isFinite(lambda))throw new RangeError('modal: non-positive eigenvalue');
+  for(let j=n-1;j>=0;j--){let a=V[j][i];for(let k=j+1;k<n;k++)a-=L[k][j]*y[k];y[j]=a/L[j][j];}
+  let x=y.map((a,j)=>a/d[j]);const mn=Math.sqrt(inner(x,mv(M,x)));if(!(mn>0)||!Number.isFinite(mn))throw new RangeError('modal: invalid mode mass');x=x.map(a=>a/mn);
+  const kx=mv(K,x),mx=mv(M,x),res=kx.map((a,j)=>(a-lambda*mx[j])/d[j]),den=Math.hypot(...kx.map((a,j)=>a/d[j]))+Math.hypot(...mx.map((a,j)=>lambda*a/d[j]));
+  return {lambda,x,mx,residual:Math.hypot(...res)/den};
+ }).sort((a,b)=>a.lambda-b.lambda);
+ return {modes,sweeps};
+}
+export function solveFrame3DModal(input) {
+ object(input,'modal',['model','mass','options']);
+ const model=normalizeFrame3D(input.model),mass=input.mass;
+ object(mass,'modal.mass',['source','includeMemberMass','nodalMasses']);
+ const source=text(mass.source,'modal.mass.source');
+ if(typeof mass.includeMemberMass!=='boolean')fail('modal.mass.includeMemberMass','须明确是否计入杆件质量');
+ if(model.nodes.some(n=>n.prescribed.some(v=>v!==0)))fail('modal.model','不支持预变形或支座沉降状态的模态');
+ const nodal=unique(rows(mass.nodalMasses??[],'modal.mass.nodalMasses',LIMITS.nodes).map((r,i)=>{
+  const p='modal.mass.nodalMasses['+i+']';object(r,p,['nodeId','massKg','inertiaKgM2','source']);
+  return {nodeId:id(r.nodeId,p+'.nodeId'),massKg:number(r.massKg,p+'.massKg',{min:0}),inertiaKgM2:vector(r.inertiaKgM2,3,p+'.inertiaKgM2',{min:0}),source:text(r.source,p+'.source')};
+ }),'modal.mass.nodalMasses','nodeId');
+ const options=input.options??{};object(options,'modal.options',['modeCount']);
+ const freeCount=model.nodes.reduce((n,r)=>n+r.restraints.filter(x=>!x).length,0);
+ if(freeCount<1||freeCount>96)fail('modal.model','自由自由度须为 1–96');
+ const count=number(options.modeCount??Math.min(6,freeCount),'modal.options.modeCount',{min:1,max:Math.min(24,freeCount)});
+ if(!Number.isSafeInteger(count))fail('modal.options.modeCount','须为整数');
+ const p=prepare(model),M=Array.from({length:p.ndof},()=>new Float64Array(p.ndof));let memberMassKg=0,nodalMassKg=0;
+ if(mass.includeMemberMass)for(const e of p.prepared){
+  if(e.material.density==null)fail('modal.mass','计入杆件质量须提供每个已用材料的 density');
+  memberMassKg+=e.material.density*e.section.A*e.L;
+  const local=modalMassLocal(e.L,e.material.density,e.section.A,e.section.Iy,e.section.Iz),mt=Array.from({length:12},()=>Array(12).fill(0));
+  for(let i=0;i<12;i++)for(let j=0;j<12;j++)for(let h=0;h<12;h++)mt[i][j]+=local[i][h]*e.T[h][j];
+  for(let i=0;i<12;i++)for(let j=0;j<12;j++)for(let h=0;h<12;h++)M[e.dofs[i]][e.dofs[j]]+=e.T[h][i]*mt[h][j];
+ }
+ for(const r of nodal){const i=p.index.get(r.nodeId);if(i===undefined)fail('modal.mass.nodalMasses','节点不存在 '+r.nodeId);nodalMassKg+=r.massKg;for(let j=0;j<3;j++){M[i+j][i+j]+=r.massKg;M[i+3+j][i+3+j]+=r.inertiaKgM2[j];}}
+ const Kf=p.free.map(i=>p.free.map(j=>p.K[i][j])),Mf=p.free.map(i=>p.free.map(j=>M[i][j])),eig=modalEigen(Kf,Mf);
+ const selected=eig.modes.slice(0,count),inner=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);let orthogonalityError=0;
+ for(let i=0;i<count;i++)for(let j=0;j<count;j++)orthogonalityError=Math.max(orthogonalityError,Math.abs(inner(selected[i].x,selected[j].mx)-(i===j?1:0)));
+ const maxResidual=Math.max(...selected.map(m=>m.residual)),converged=Number.isFinite(maxResidual)&&maxResidual<=1e-7&&orthogonalityError<=1e-8;
+ const modes=selected.map((m,i)=>{const shape=Array(p.ndof).fill(0);p.free.forEach((j,k)=>shape[j]=m.x[k]);const omega=Math.sqrt(m.lambda);
+ return {mode:i+1,eigenvalueRad2PerS2:m.lambda,frequencyHz:omega/(2*Math.PI),periodS:2*Math.PI/omega,residual:m.residual,massNormalizedNodes:model.nodes.map((n,j)=>({nodeId:n.id,translation:shape.slice(6*j,6*j+3),rotation:shape.slice(6*j+3,6*j+6)}))};});
+ const result={format:'tensorarchitect-frame3d-modal-result',schemaVersion:1,modelId:model.id,sourceRevision:model.sourceRevision,sourceModelHash:model.sourceModelHash,inputHash:stableEngineeringHash({model,mass:{source,includeMemberMass:mass.includeMemberMass,nodalMasses:nodal},modeCount:count}),scope:'undamped-linear-elastic-frame-free-vibration',status:converged?'solved':'failed',converged,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,memberMassKg,nodalMassKg,freeDOFs:freeCount,modes,verification:{maxResidual,orthogonalityError,sweeps:eig.sweeps,residualTolerance:1e-7,orthogonalityTolerance:1e-8},limitations:['仅无阻尼、无预应力、刚接线弹性杆系自由振动；不含反应谱、时程、模态组合、抗震规范或二阶效应。','杆件采用一致质量矩阵：轴向和扭转线性插值、弯曲 Hermite 插值；忽略弯曲转动惯量及剪切变形。','附加节点质量及全局对角转动惯量由调用者明确给出；不自动从静力荷载推导地震质量。','振型按质量归一化，符号任意；重复特征值的基底不唯一。','频率仅为离散模型结果，需要网格收敛、质量来源与真实工程边界复核。']};
+ finiteResult(result);return result;
+}

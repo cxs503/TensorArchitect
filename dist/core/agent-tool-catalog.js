@@ -89,6 +89,7 @@ for(const [id,name,format,source,scope,evidence] of [
   ['engineering.workspace.run','执行工程计算与成果覆盖检查','application/json','engineering-delivery.js','重新执行真实计算，检查模型版本、对象引用、数值要求与专业缺项；不继承用户传入的通过标记。','engineering-delivery'],
   ['engineering.delivery.prepare','生成同源工程计算与CAD/BIM交付包','application/json','engineering-delivery.js','从同一快照生成计算书、已建模对象专业投影、IFC与SHA-256清单；完整施工深度仍按缺项保存。','engineering-delivery'],
 ])catalog.push({id,name,version:'1.0.0',availability:'builtin',inputFormat:id.startsWith('engineering.')?'tensorarchitect-engineering-workspace or create options':id.startsWith('structure.')?'tensorarchitect-frame3d or {model,options?}':'tensorarchitect-operational-energy or {baseline,design}',outputFormats:[format],source:'dist/core/'+source,description:scope+' HTTP仍有现有请求与响应大小限制；大项目可在本机工作台或CLI执行。',verification:{scope,evidenceFiles:['tests/'+evidence+'.test.mjs']}});
+catalog.push({id:'structure.frame3d.modal',name:'三维杆系自由振动模态分析',version:'1.0.0',availability:'builtin',inputFormat:'{model,mass,options?}',outputFormats:['application/json'],source:'dist/core/structural-frame3d.js',description:'显式质量和同源三维刚度求解频率及振型；不代表抗震合规。',verification:{scope:'无阻尼线弹性杆系自由振动；解析轴向/弯曲与收敛验证',evidenceFiles:['tests/structural-frame3d-modal.test.mjs']}});
 for(const t of listNewProfessionalTools())catalog.push({...t,version:'1.0.0',availability:'builtin',inputFormat:'explicit professional design input',outputFormats:['application/json'],source:'dist/core/production-tools.js',verification:{scope:t.description,evidenceFiles:['tests/structural-design.test.mjs','tests/mep-system-design.test.mjs','tests/architectural-design.test.mjs']}});
 for(const [id,name] of [['production.workspace.create','创建全专业设计生产工作区'],['production.workspace.run','按依赖执行专业设计与补录检查'],['production.task.create','创建专业任务参数模板'],['production.tools.list','列出专业设计工具与输入输出单位'],['production.delivery.prepare','生成全专业设计生产阶段交付包']])catalog.push({id,name,description:'版本绑定的专业任务、真实计算、图纸与待补资料；未知项目条件保留待补，不授予施工批准。',version:'1.0.0',availability:'builtin',inputFormat:'documented design production input',outputFormats:['application/json'],source:'dist/core/design-production.js',verification:{scope:'实际任务编排、数据传递、A3专业表图与同源模型交付',evidenceFiles:['tests/design-production.test.mjs','tests/production-drawings.test.mjs']}});
 export const AGENT_TOOL_CATALOG=freeze(catalog);
@@ -106,6 +107,7 @@ export async function executeAgentTool(id,input) {
     if(id==='production.workspace.run')return m.runDesignProduction(input?.workspace??input,input?.workspace?input.options??{}:{});
     const {files,manifest,report,zipSHA256,bytes}=await m.createProductionDelivery(input?.workspace??input,input?.workspace?input.options??{}:{});return {files,manifest,summary:report.summary,zipSHA256,zipByteLength:bytes.length};
   }
+  if(id==='structure.frame3d.modal'){const m=await import('./structural-frame3d.js');return m.solveFrame3DModal(input);}
   if(id.startsWith('structure.frame3d.')){
     const m=await import('./structural-frame3d.js'),model=input?.model??input,options=input?.model?input.options??{}:{};
     if(id==='structure.frame3d.solve')return m.solveLinearFrame3D(model,options);

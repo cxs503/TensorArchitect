@@ -14,7 +14,7 @@ const hashPattern=/^[a-f0-9]{64}$/;
 export const PRODUCTION_SCOPE_REQUIREMENTS=Object.freeze([
  {discipline:'site',tools:['site.grading'],remaining:['经确认的红线、地形、市政接口与场地消防设计','室外综合管线施工设计']},
  {discipline:'architecture',tools:['architecture.schedules','architecture.egress'],remaining:['项目防火与无障碍条文适用性','围护、防水、门窗及楼梯全套施工节点']},
- {discipline:'structure',tools:['structure.model.from-bim','structure.frame3d.combinations','structure.rc.rectangular-flexure'],remaining:['板壳、抗震动力、稳定及地基基础专项求解器与结果','完整构件验算、配筋布置、节点与结构校审']},
+ {discipline:'structure',tools:['structure.model.from-bim','structure.frame3d.combinations','structure.frame3d.modal','structure.rc.rectangular-flexure'],remaining:['板壳、反应谱/时程抗震、稳定及地基基础专项求解器与结果','完整构件验算、配筋布置、节点与结构校审']},
  {discipline:'hvac',tools:['hvac.room-load-series'],remaining:['有验证来源的逐时分项负荷与设备性能','系统水力、阻力、设备安装及防排烟专项']},
  {discipline:'plumbing',tools:['plumbing.pressure-tree'],remaining:['项目生活与消防用水条件','排水通气、热水、提升及机房详图']},
  {discipline:'fire',tools:['fire.cause-effect'],remaining:['防火分区、疏散容量与消防系统设计条件','消防水、防排烟设计与联动专业会签']},
@@ -71,7 +71,7 @@ export function createProductionTask(toolId,{taskId='task-1',project=null,exampl
 }
 export function createProductionExample(){
  const w=createDesignProduction({project:createBimDemoProject(),name:'全专业生产流程合成验证（非委托项目）'});
- for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import'].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
+ for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import','structure.frame3d.modal'].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
  return normalizeDesignProduction(w);
 }
 function issue(kind,message,extra={}){return {id:kind+'-'+(extra.taskId??extra.parameterId??'project'),kind,message,...extra};}
