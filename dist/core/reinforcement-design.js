@@ -70,8 +70,10 @@ export async function detailStraightReinforcement(input){
  return result;
 }
 
-// The same explicit public demonstrator used by the production workspace.
-const EXAMPLE_PROJECT=createBimDemoProject(),EXAMPLE_HOST=EXAMPLE_PROJECT.bim.elements.find(e=>e.category==='beam');
+// Catalogue initialization also runs in a Worker global scope, where random
+// APIs are unavailable. Only this static fixture gets a stable explicit ID;
+// request-time BIM creation retains its normal random-ID behavior.
+const EXAMPLE_PROJECT=createBimDemoProject({id:'SYNTHETIC-REINFORCEMENT-PRODUCTION'}),EXAMPLE_HOST=EXAMPLE_PROJECT.bim.elements.find(e=>e.category==='beam');
 const EXAMPLE_CALCULATION=clone(listStructuralDesignTools().find(t=>t.id==='structure.rc.rectangular-flexure').inputExample);
 EXAMPLE_CALCULATION.objectId=EXAMPLE_HOST.id;EXAMPLE_CALCULATION.section.widthMm=EXAMPLE_HOST.geometry.width*1000;EXAMPLE_CALCULATION.section.heightMm=EXAMPLE_HOST.geometry.height*1000;
 const EXAMPLE={project:EXAMPLE_PROJECT,hostId:EXAMPLE_HOST.id,calculation:EXAMPLE_CALCULATION,layout:{idPrefix:'SYNTHETIC-STRAIGHT-REBAR',materialId:'MAT-STEEL',source:'合成直筋实体及导出校核；直线退距不是项目锚固设计',startOffsetM:.04,endOffsetM:.04,geometryToleranceM:1e-8}};

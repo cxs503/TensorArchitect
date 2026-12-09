@@ -1,4 +1,12 @@
-# TensorArchitect 0.20.0
+# TensorArchitect 0.21.0
+
+## v0.21 结构膜分析与任务执行诊断
+
+新增独立三角网格与原生无洞直墙的二维面内膜分析，连接当前 BIM 几何、明示材料/支承/载荷、真实位移应力、计算书和 CAD/IFC 交付。非仿射制造解、独立 SciPy 求解和实际 CAD/IFC 读回进入当前提交的 CI；完整剪力墙、板弯曲、壳、基础及构件节点设计仍待实现。专业目录为 31 项工具，页面动态合成流程为 28 任务，原有 26 任务固定样例继续回归。
+
+首页新增“检查任务执行”和现有专业工具入口。运行诊断只使用固定输入，核验实际隔离、依赖、空环境和禁网，不创建任务或写入项目历史。当前 Cloudflare 账户添加动态加载器时返回 10195，要求 Workers Paid plan；未升级套餐，也未把本地验证写成线上已连接。
+
+[本版范围与复现](docs/RELEASE_0_21_0.md) · [膜分析](docs/STRUCTURAL_PLANE_STRESS_CST.md) · [运行环境](docs/AGENT_MODULE_RUNTIME.md) · [实际线上版本](https://tensorarchitect.cxs503.workers.dev/build-info.json)
 
 ## v0.20 专业计算、实体钢筋与完整交付
 

@@ -49,6 +49,18 @@ Cloudflare Worker 上传元数据需要增加以下绑定，名称保持固定�
 
 绑定缺失会抛出 `module_runtime_unconfigured`；模块源码可以保存，不能被展示成已经执行。加载失败、缺少依赖、非法输出、超限及取消均返回有类型的失败。任何失败均不自动采用输出。
 
+### 配置状态与实际运行核验
+
+`GET /api/agent/status` 保持被动读取。`runtime.configured` 只表示当前后台绑定提供可调用的 Loader API；`runtime.verification` 单独报告当前进程中的固定样例核验状态。配置存在不会自动产生 `passed`。业务的新建、复用和继续操作保留既有身份、公开额度和准入检查。
+
+新增 `GET /api/agent/runtime-check` 在既有可信网关、签名访客或私有身份以及同源检查之后运行。它只接受该精确路径和 GET，不接受 query、源码、参数或 POST，也不会初始化任务存储。程序仅运行两次应用自有的固定矩形面积模块，检查显式依赖、42/56 两个不同输入结果、每次新 Worker 的局部计数、空环境以及全局 fetch 被拒绝。每次调用上限为 25 ms CPU、1 秒总时限和 2 KiB 输出，复用现有 `globalOutbound:null` 与 `subRequests:0`。
+
+响应保留两次执行摘要和实际检查；成功为 HTTP 200 / `passed`，失败或缺少绑定为 HTTP 503 / `failed` 或 `unconfigured`。未配置响应明确列出 `requiredBinding: {name:'AGENT_MODULE_LOADER', type:'worker_loader'}`。对未知失败不会推定原因，也不会泄露底层异常内容。公开 API 返回 `Cache-Control: no-store`；后台针对同一 Loader 在本进程内合并在途请求，并保留成功或失败结果 60 秒。缓存命中显式标记，不能作为新的执行时间；新进程或新部署需要新的核验。
+
+该诊断不调用模型、不提交 Agent 任务、不读写 D1/R2/DO、不保存项目和工具库，也不消耗或改写任务历史。它不能替代生成模块的独立设计检查、模型推理可用性或工程验收。`global-fetch-rejected` 记录的是固定尝试的实际结果，网络隔离还依赖执行记录中的明确禁网配置。
+
+Cloudflare [当前产品可用性](https://developers.cloudflare.com/dynamic-workers/pricing/)要求 Workers Paid plan。2026-12-09 的部署尝试已由 Cloudflare 返回 HTTP 403 / 错误 10195，表示当前账户不能启用 Worker Loader；保留现有绑定继续发布，不自动修改计费。此具体账户限制属于部署证据，不能从任意一次 `unconfigured` 响应推定出来。本地 workerd 通过也不证明该账户已开通生产 Dynamic Workers；必须在真实目标域名取得 `passed` 才能报告生产隔离执行已连通。原有内置专业工具不依赖此绑定。
+
 ## 执行记录与复用边界
 
 成功返回 `{output, execution}`。执行记录由宿主生成，包含根源码 `codeHash`、各依赖摘要、`dependencyHash`、包装器摘要、输入/输出摘要、完整 `executionFingerprint`、运行时版本、限制及执行起止时间。
@@ -63,6 +75,7 @@ Cloudflare Worker 上传元数据需要增加以下绑定，名称保持固定�
 
 ```bash
 node --test tests/agent-module-runtime.test.mjs
+node --test tests/agent-runtime-check.test.mjs
 node scripts/agent-module-local-worker.mjs
 ```
 

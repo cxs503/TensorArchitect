@@ -9,6 +9,7 @@ import {pathToFileURL,fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {openCdeD1} from '../tests/helpers/cde-storage.mjs';
 import {createAgentStore} from '../server/agent-store.js';
+import {checkWorkerStartup} from './worker-startup-check.mjs';
 
 async function main() {
 const directory = path.resolve(import.meta.dirname, '../build/cloudflare');
@@ -29,6 +30,9 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const workerBytes = fs.readFileSync(path.join(directory, 'index.js'));
 assert.equal(hash(workerBytes), manifest.worker.sha256, 'Compiled Worker must match its deployment manifest');
 assert.equal(workerBytes.byteLength, manifest.worker.bytes);
+const startupReportPath=path.join(directory,'startup-validation.json');
+fs.rmSync(startupReportPath,{force:true});
+const actualWorkerStartup=await checkWorkerStartup({workerBytes,expectedSHA256:manifest.worker.sha256,compatibilityDate:manifest.requiredMetadata.compatibility_date,bindings:{PUBLIC_ACCESS_ENABLED:String(isPublic)},expectedStatus:503,expectedErrorCode:isPublic?'PUBLIC_SESSION_UNCONFIGURED':'AUTH_UNCONFIGURED'});
 const records = new Map(manifest.assets.map(asset => [asset.route, asset]));
 assert.equal(records.size, manifest.assets.length, 'Static routes must be unique');
 for (const record of records.values()) {
@@ -185,9 +189,10 @@ try {
   checks++;
   const agentAdmission=isPublic?await validateCompiledPublicAgentAdmission(worker):{status:'not-applicable',reason:'private-profile'};
   checks+=agentAdmission.checks??0;
+  fs.writeFileSync(startupReportPath,JSON.stringify({...actualWorkerStartup,deploymentProfile:manifest.deploymentProfile},null,2)+'\n');
   console.log(JSON.stringify({
     status: 'passed', profile: manifest.deploymentProfile, checks, workerSHA256: manifest.worker.sha256,
-    assetFetches, jwksFetches, d1Queries, missionCalls, modelCalls,agentAdmission,
+    assetFetches, jwksFetches, d1Queries, missionCalls, modelCalls,agentAdmission,actualWorkerStartup,
     scope: 'compiled-worker-local-identity-and-service-fixtures; production-access-missions-and-inference-not-executed',
   }));
 } finally {

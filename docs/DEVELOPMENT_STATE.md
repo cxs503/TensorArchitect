@@ -6,13 +6,19 @@ Continue implementation and deployment until the real workflow covers plan/sourc
 
 ## Active work
 
-v0.20.0 is being integrated on `feature/engineering-production-v020`. Do not duplicate an active branch or deploy from a stale checkout. Read the actual branch/PR, exact-head CI, current `build-info.json`, Cloudflare settings and version receipts before resuming. The deployed baseline before this release was v0.19.1, source `f32f436102e7b1f36b9d7018db8441ff152d3077`; do not presume v0.20 is active until the release evidence records it.
+The v0.20 Worker initialization fix was merged in PR #37, source `13f213c194a120efd8578204e4cb938a749111bc`, and exact-source CI run `48127140963` passed. That verified release was deployed on 2026-12-09 at 00:19 UTC, mission service first and frontend second. Read `deployment-v020-20261209.json` and `deployment-v020-readonly-20261209.json` for this historical checkpoint. Subsequent production versions must be read from the live `build-info.json` and their actual deployment receipts, not inferred from the source version.
 
 Implemented v0.20 scope and limitations are in `RELEASE_0_20_0.md`. Main integrations: 29 tools, 26 actual public synthetic tasks, 103 CAD sheets, physical straight reinforcement with IFC, explicitly verified units, failed-result retention, annual complete data/report handling and bounded CAD batches. Native batch import and exact browser acceptance belong to the same release.
 
+v0.21 integrates the existing CST membrane work with two professional tools, explicit native opening-free wall mapping, actual production drawings and independent non-affine/IFC/CAD validation. It also adds a fixed no-persistence runtime diagnostic and a user-facing diagnostic entry. See `RELEASE_0_21_0.md`; the source scope does not itself prove production activation.
+
+The real attempt to add `AGENT_MODULE_LOADER` was rejected by Cloudflare with HTTP 403 / 10195: Dynamic Workers requires a Workers Paid plan. No billing change was made. Existing bindings and public access were preserved. Keep this capability unconfigured until the account supports the binding and the real fixed runtime check passes. Do not substitute local workerd evidence or a temporary public executor for production readiness.
+
+Source-bound generated-model patches, conflict/ownership checks and complete writeback into coordinated BIM remain separate work. Check current branches and ongoing changes before starting another implementation.
+
 ## Next substantive engineering work
 
-1. Structural wall/slab/shell and foundation analysis: explicit material/mesh/support/load model, independent numerical comparisons and model connectivity; then geotechnical inputs, raft/pile/punching/soil interaction. Preserve analytical-model and BIM identities.
+1. Extend beyond the current linear in-plane membrane: plate bending, shells, walls with openings and foundation analysis; then geotechnical inputs, raft/pile/punching/soil interaction. Preserve explicit material/mesh/support/load inputs and analytical-model/BIM identities. Do not label the current isolated wall membrane as complete wall design.
 2. Complete member design and detailing: axial/biaxial/shear/torsion checks, load-envelope links, rebar anchorage/laps/stirrups/joints and seismic detailing. Do not relabel existing straight bars as a complete reinforcement design.
 3. Nonlinear second-order equilibrium, explicit imperfections and project seismic combinations/criteria; effective mass and drift limits require appropriate project sources.
 4. HVAC moisture/latent loads, actual weather, plant/system controls, smoke control and full annual model acceptance; plumbing/fire scenario semantics and valves; electrical earth faults, peak withstand and verified device data.

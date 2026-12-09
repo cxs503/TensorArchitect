@@ -1,0 +1,139 @@
+{
+  "format": "tensorarchitect-plane-stress-independent-validation",
+  "schemaVersion": 1,
+  "status": "passed",
+  "checkedAt": "2026-12-09T00:31:14.558416+00:00",
+  "runtime": {
+    "python": "3.12.16",
+    "numpy": "2.4.6",
+    "scipy": "1.17.0"
+  },
+  "sourceHashes": {
+    "dist/core/structural-plane-stress.js": "f2227463027b13ec091a3a11547ea1ec515bb4f0d4aed3498aa72804b7d0c96f",
+    "dist/core/structural-plane-stress-tools.js": "5c0e10cf5baf60d457c005a6320abb5a82914c0f1845312f0be21648ad8c7687",
+    "scripts/validate-structural-plane-stress-independent.py": "174ddb3bf35a9bd1920eb8d897967589a6d6a0edc48889e20d67e54005909cbd"
+  },
+  "sourceFilesUnchangedDuringValidation": true,
+  "tolerances": {
+    "discreteRelative": 1e-09,
+    "discreteReactionRelative": 1e-08,
+    "fineDisplacementL2": 0.06,
+    "fineStressL2": 0.25,
+    "minimumDisplacementOrder": 1.5,
+    "minimumStressOrder": 0.8
+  },
+  "checks": [
+    {
+      "id": "MMS-2-0-0",
+      "kind": "non-affine-continuum",
+      "nodes": 9,
+      "elements": 8,
+      "relativeErrors": {
+        "displacement": 4.936530791859169e-16,
+        "reaction": 1.1179268915916965e-16,
+        "stress": 3.6510240348684134e-16,
+        "energy": 0.0
+      },
+      "passed": true,
+      "continuum": {
+        "displacementL2": 0.5673546025968104,
+        "stressL2": 0.7266787287216341
+      }
+    },
+    {
+      "id": "MMS-4-0-0",
+      "kind": "non-affine-continuum",
+      "nodes": 25,
+      "elements": 32,
+      "relativeErrors": {
+        "displacement": 5.789035050905394e-16,
+        "reaction": 4.056546953875312e-16,
+        "stress": 6.511390409878344e-16,
+        "energy": 2.220446049250313e-16
+      },
+      "passed": true,
+      "continuum": {
+        "displacementL2": 0.18976116314024777,
+        "stressL2": 0.4156081451905251
+      }
+    },
+    {
+      "id": "MMS-8-0-0",
+      "kind": "non-affine-continuum",
+      "nodes": 81,
+      "elements": 128,
+      "relativeErrors": {
+        "displacement": 3.5401601789941896e-15,
+        "reaction": 1.6831995939334558e-15,
+        "stress": 2.948032083301759e-15,
+        "energy": 2.4424906541753444e-15
+      },
+      "passed": true,
+      "continuum": {
+        "displacementL2": 0.0519450279617317,
+        "stressL2": 0.21666399130731145
+      }
+    },
+    {
+      "id": "MMS-4-1-0",
+      "kind": "non-affine-continuum",
+      "nodes": 25,
+      "elements": 32,
+      "relativeErrors": {
+        "displacement": 7.553557477020283e-16,
+        "reaction": 4.083764480057492e-16,
+        "stress": 7.132448402236067e-16,
+        "energy": 6.661338147750939e-16
+      },
+      "passed": true,
+      "continuum": {
+        "displacementL2": 0.19594261275783964,
+        "stressL2": 0.4208197947886118
+      }
+    },
+    {
+      "id": "MMS-4-1-1",
+      "kind": "heterogeneous-independent-discretization",
+      "nodes": 25,
+      "elements": 32,
+      "relativeErrors": {
+        "displacement": 4.134649728213661e-16,
+        "reaction": 3.4530609097333903e-16,
+        "stress": 5.790141631148442e-16,
+        "energy": 2.220446049250313e-16
+      },
+      "passed": true
+    },
+    {
+      "id": "manufactured-refinement-2-4-8",
+      "rates": {
+        "displacementL2": [
+          1.5800659586358405,
+          1.8691271880526183
+        ],
+        "stressL2": [
+          0.8060937476818849,
+          0.9397645256287818
+        ]
+      },
+      "fineErrors": {
+        "displacementL2": 0.0519450279617317,
+        "stressL2": 0.21666399130731145
+      },
+      "passed": true
+    }
+  ],
+  "summary": {
+    "checks": 6,
+    "passed": 6,
+    "failed": 0
+  },
+  "method": "Independent tensor energy integral / SciPy; polynomial exact continuum solution; Duffy 6x6 quadrature.",
+  "limitations": [
+    "Synthetic small-strain membrane verification; not plate bending, shell or code approval.",
+    "Mesh convergence is demonstrated for the explicit manufactured continuum problem, not every user model."
+  ],
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false
+}

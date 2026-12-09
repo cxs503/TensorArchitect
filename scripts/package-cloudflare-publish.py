@@ -50,6 +50,16 @@ def main():
     mission=json.loads((ROOT/"build/mission/manifest.json").read_text())
     mission_worker=(ROOT/"build/mission/index.js").read_bytes()
     if sha(worker)!=manifest["worker"]["sha256"] or sha(mission_worker)!=mission["worker"]["sha256"]: raise ValueError("Worker mismatch")
+    if mission!=receipt["gates"].get("agentWorkerBuild"): raise ValueError("Mission bundle differs from the completed release receipt")
+    frontend_startup=json.loads((cloud/"startup-validation.json").read_text())
+    for label,startup,code,date in [("mission",mission.get("startup",{}),mission_worker,mission["compatibilityDate"]),
+                                    ("frontend",frontend_startup,worker,manifest["requiredMetadata"]["compatibility_date"])]:
+        if (startup.get("format")!="tensorarchitect-actual-workerd-startup" or startup.get("status")!="passed"
+            or startup.get("workerSHA256")!=sha(code) or startup.get("workerBytes")!=len(code)
+            or startup.get("compatibilityDate")!=date or startup.get("cloudflareBaseClasses")!="native-unmodified"
+            or startup.get("inheritedEnvironment") is not False or startup.get("outboundNetwork")!="denied"):
+            raise ValueError(label+" is missing actual source-bound workerd startup evidence")
+    if frontend_startup.get("deploymentProfile")!="public": raise ValueError("Public frontend startup evidence required")
     output.mkdir(parents=True)
     archive=output/"cloudflare-assets.zip"
     index=[]
@@ -77,6 +87,7 @@ def main():
     write_json(output/"relay-manifest.json",{"deploymentManifest":manifest,"assetManifest":{"manifest":registered},"missionManifest":mission,"assetManifestSHA256":sha((cloud/"asset-manifest.json").read_bytes())})
     (output/"cloudflare-worker.js").write_bytes(worker)
     (output/"mission-worker.js").write_bytes(mission_worker)
+    write_json(output/"frontend-startup-validation.json",frontend_startup)
     record={"format":"tensorarchitect-cloudflare-publish-index","schemaVersion":1,
             "sourceRevision":manifest["release"]["sourceRevision"],"releaseId":manifest["release"]["releaseId"],
             "applicationVersion":manifest["release"]["applicationVersion"],

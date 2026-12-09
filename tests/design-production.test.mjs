@@ -124,8 +124,8 @@ test('HTML report escapes project and trace text while preserving substantive re
   const w=createDesignProduction({name:'<script>unsafe()</script>'});w.tasks=[rcTask('rc')];w.tasks[0].basis.source='<img src=x onerror=unsafe()>';const r=await runDesignProduction(w,time);assert.doesNotMatch(r.html,/<script>|<img src=x/);assert.match(r.html,/&lt;script&gt;/);assert.match(r.html,/calculated/);assert.equal(r.readyForConstruction,false);
 });
 
-test('explicit full-discipline example runs twenty-six real tools, with actual numerical oracles and visible scope gaps',async()=>{
-  const w=createProductionExample(),r=await runDesignProduction(w,time);assert.equal(listProductionTools().length,29);assert.equal(w.tasks.length,26);assert.equal(r.summary.calculatedCount,26);assert.equal(r.summary.blockedCount,0);assert.equal(r.summary.correctionCount,0);assert.equal(r.summary.disciplineCount,10);
+test('explicit full-discipline example runs twenty-eight real tools, with actual numerical oracles and visible scope gaps',async()=>{
+  const w=createProductionExample(),r=await runDesignProduction(w,time);assert.equal(listProductionTools().length,31);assert.equal(w.tasks.length,28);assert.equal(r.summary.calculatedCount,28);assert.equal(r.summary.blockedCount,0);assert.equal(r.summary.correctionCount,0);assert.equal(r.summary.disciplineCount,10);
   const energy=r.tasks.find(t=>t.toolId==='energy.operational.calculate').result.results;near(energy.results.totals.operationalKgCO2e,1.75);near(energy.results.totals.gridImportKWh,3.5);assert.equal(energy.results.eui.annualKWhM2,null);
   const frame=r.tasks.find(t=>t.toolId==='structure.frame3d.combinations').result.results;near(frame.loadCases.find(c=>c.selection.id==='P').nodes.find(n=>n.id==='B').displacement[2],.015);
   assert.ok(r.coverage.every(c=>c.remainingScope.length>0&&c.readyForConstruction===false));assert.equal(r.summary.professionalSignoff,false);assert.equal(r.readyForConstruction,false);
@@ -133,13 +133,13 @@ test('explicit full-discipline example runs twenty-six real tools, with actual n
 
 test('full actual delivery ZIP, all manifest hashes and source sheet traces agree',async()=>{
   const w=createProductionExample(),packet=await createProductionDelivery(w,time),files=await readBCFArchive(packet.bytes),manifest=JSON.parse(decode.decode(files.get('manifest.json')));
-  assert.equal(sha(packet.bytes),packet.zipSHA256);assert.equal(files.size,packet.files.length);assert.equal(manifest.files.length,packet.files.length-1);assert.equal(manifest.readyForConstruction,false);assert.equal(manifest.engineeringApproved,false);assert.equal(manifest.summary.calculatedCount,26);
+  assert.equal(sha(packet.bytes),packet.zipSHA256);assert.equal(files.size,packet.files.length);assert.equal(manifest.files.length,packet.files.length-1);assert.equal(manifest.readyForConstruction,false);assert.equal(manifest.engineeringApproved,false);assert.equal(manifest.summary.calculatedCount,28);
   for(const entry of manifest.files){const bytes=files.get(entry.name);assert.ok(bytes,entry.name);assert.equal(bytes.length,entry.bytes,entry.name);assert.equal(sha(bytes),entry.sha256,entry.name);}
   for(const f of packet.files){const bytes=typeof f.content==='string'?encode.encode(f.content):f.content;assert.equal(sha(bytes),sha(files.get(f.name)),f.name);}
   const index=JSON.parse(decode.decode(files.get('drawing-index.json')));assert.equal(index.length,manifest.drawingCount);assert.ok(index.length>20);assert.equal(new Set(index.map(s=>s.discipline)).size,10);
   for(const sheet of index){assert.match(sheet.sourceInputSHA256,/^[a-f0-9]{64}$/);assert.ok(files.has(sheet.dxf)&&files.has(sheet.svg));assert.ok(sheet.sourceReferences.length>0);assert.equal(sheet.engineeringApproved,false);assert.ok(sheet.primitiveCount>0);assert.match(decode.decode(files.get(sheet.dxf)),/\$INSUNITS\n70\n4\n/);}
   const ifc=[...files].find(([name])=>name.endsWith('.ifc'));assert.ok(ifc);assert.match(decode.decode(ifc[1]),/IFCBEAM|IFCCOLUMN/);
-  const books=[...files.keys()].filter(p=>/^tasks\/[^/]+\/calculation-book\.html$/.test(p));assert.equal(books.length,26);assert.ok(files.has('missing-and-review.csv'));assert.ok(files.has('parameters.csv'));
+  const books=[...files.keys()].filter(p=>/^tasks\/[^/]+\/calculation-book\.html$/.test(p));assert.equal(books.length,28);assert.ok(files.has('missing-and-review.csv'));assert.ok(files.has('parameters.csv'));
   const actual=JSON.parse(decode.decode(files.get('production-report.json')));assert.equal(actual.workspaceSHA256,manifest.workspaceSHA256);assert.equal(actual.readyForConstruction,false);
 });
 

@@ -215,6 +215,20 @@ async function installHome(doc) {
   for(const button of doc.querySelectorAll('[data-module-filter]'))button.addEventListener('click',()=>{filter=button.dataset.moduleFilter;for(const other of doc.querySelectorAll('[data-module-filter]')){other.classList.toggle('is-active',other===button);other.setAttribute('aria-pressed',String(other===button));}renderModules();});
   $('refresh-agent-tasks').addEventListener('click',()=>Promise.allSettled([service(),tasks()]));
   $('refresh-agent-modules').addEventListener('click',loadModules);
+  const runtimeButton=$('agent-runtime-check'),runtimeMessage=$('agent-runtime-check-message');
+  if(runtimeButton&&runtimeMessage)runtimeButton.addEventListener('click',async()=>{
+    runtimeButton.disabled=true;runtimeMessage.hidden=false;runtimeMessage.textContent='正在核验任务执行服务，不会创建项目或设计任务。';
+    try{
+      let result;
+      try{result=await agentRequest('/api/agent/runtime-check');}
+      catch(error){if(error.details?.format==='tensorarchitect-agent-runtime-check')result=error.details;else throw error;}
+      if(result.status==='passed'&&result.executed===true)runtimeMessage.textContent='固定样例运行核验通过。任务是否可以启动，以当前服务状态为准。';
+      else if(result.status==='unconfigured')runtimeMessage.textContent='自主模块执行暂未接通。现有专业计算与出图可以继续使用，你填写的需求会保留。';
+      else runtimeMessage.textContent='任务执行核验未通过，尚不能确认自主模块可用。现有专业工具仍可单独使用。';
+      await service();
+    }catch(error){runtimeMessage.textContent='暂时无法完成执行核验。'+error.message+' 你的输入会保留。';}
+    finally{runtimeButton.disabled=false;}
+  });
   $('agent-commission').addEventListener('submit',async event=>{
     event.preventDefault();if(busy||!configured)return;busy=true;$('agent-submit').disabled=true;$('agent-submit').textContent='正在创建任务…';clearError($('agent-form-error'));
     try {

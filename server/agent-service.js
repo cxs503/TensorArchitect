@@ -2,6 +2,7 @@
 import {authorizedMissionScope} from './mission-service.js';
 import {modelConfiguration} from './model-client.js';
 import {agentModuleRuntimeConfiguration,prepareAgentModuleExecution,executeAgentModule} from './agent-module-runtime.js';
+import {agentRuntimeCheck} from './agent-runtime-check.js';
 import {AgentError,AGENT_MAX_BODY,agentKeys,agentText,normalizeAgentRequirements,validateAgentInputSchema,validateAgentModuleInput,taskPublicView,modulePublicView,hashAgentValue} from './agent-contract.js';
 import {createAgentStore,requireAgentTaskId} from './agent-store.js';
 import {AGENT_SCENE_VALIDATION_VERSION} from './agent-runner.js';
@@ -19,7 +20,7 @@ async function bodyJSON(request) {
   try{return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{throw new AgentError('invalid_json','请求不是有效 JSON。');}
 }
 export function agentServiceStatus(env) {
-  const model=modelConfiguration(env),runtime=agentModuleRuntimeConfiguration(env),storage=typeof env.MISSION_DB?.prepare==='function'&&typeof env.MISSION_DB?.batch==='function',durable=typeof env.AGENT_COORDINATOR?.getByName==='function';
+  const model=modelConfiguration(env),runtime={...agentModuleRuntimeConfiguration(env),verification:agentRuntimeCheck.verification(env)},storage=typeof env.MISSION_DB?.prepare==='function'&&typeof env.MISSION_DB?.batch==='function',durable=typeof env.AGENT_COORDINATOR?.getByName==='function';
   const executionReasons=[...(!runtime.configured?['模块隔离执行尚未连接。']:[]),...(!storage?['任务与工具库尚未连接。']:[]),...(!durable?['持久任务执行尚未连接。']:[])];
   const reasons=[...(!model.configured?['任务规划模型尚未连接。']:[]),...executionReasons];
   const readiness=reasons=>({configured:reasons.length===0,reasons:[...reasons]});
@@ -71,6 +72,11 @@ export async function handleAgentRequest(request,env={},ctx={},options={}) {
     owner=await(options.authorize||authorizedMissionScope)(request,env);
     const url=new URL(request.url),path=url.pathname.replace(/\/$/,''),method=request.method;
     if(path==='/api/agent/status'&&method==='GET')return json({...agentServiceStatus(env),publicAccess:isPublicMissionScope(owner)});
+    if(path==='/api/agent/runtime-check'){
+      if(method!=='GET')throw new AgentError('method_not_allowed','运行核验只接受 GET。',405);
+      if(url.search||url.pathname!==path)throw new AgentError('runtime_check_input','运行核验使用固定样例，不接受参数或路径别名。',400);
+      const result=await agentRuntimeCheck.run(env);return json(result,result.status==='passed'?200:503);
+    }
     if(path==='/api/agent/tools'&&method==='GET')return json({tools:listAgentTools(url.searchParams.get('q')||'')});
     const toolMatch=/^\/api\/agent\/tools\/([a-z0-9.-]+)$/.exec(path);
     if(toolMatch&&method==='POST'){const input=await bodyJSON(request);agentKeys(input,['input'],'工具调用');return json({result:await executeAgentTool(toolMatch[1],input.input)});}

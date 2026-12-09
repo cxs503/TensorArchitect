@@ -1,0 +1,235 @@
+{
+  "execution": "live-read-only-http",
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "sourceRevision": "13f213c194a120efd8578204e4cb938a749111bc",
+  "releaseId": "7503bba0-7fcd-4f09-8777-57336dccb9ef",
+  "checkedAt": "2026-12-09T00:21:10Z",
+  "productionWrites": false,
+  "aiCalls": false,
+  "results": [
+    {
+      "path": "/",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/",
+      "bytes": 7962,
+      "sha256": "ee7dfd4fc5cf146c59260b18db07a5ac638508e90d60cffa498ecd839f98dc0f",
+      "title": [
+        "TensorArchitect · Agent 设计工作台"
+      ]
+    },
+    {
+      "path": "/build-info.json",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/build-info.json",
+      "bytes": 40323,
+      "sha256": "69244ed2067923bf87ce72ef5a94bd813b9b93a43314b29794856623173cba8b",
+      "matchesExactCIAsset": true,
+      "build": {
+        "version": "0.20.0",
+        "sourceRevision": "13f213c194a120efd8578204e4cb938a749111bc",
+        "releaseId": "7503bba0-7fcd-4f09-8777-57336dccb9ef",
+        "sourceDirty": true,
+        "tests": {
+          "passed": 1470,
+          "failed": 0
+        }
+      }
+    },
+    {
+      "path": "/agent-ui.js",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/agent-ui.js",
+      "bytes": 39063,
+      "sha256": "8a3e35c24afb7b86b60bd1b5ba5d9c4d8fd2ba399fdede4a0cfbdaeb9fb9c24e",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/design-production.html",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/design-production.html",
+      "bytes": 8333,
+      "sha256": "a1ac6caffa7b84a963fe9088de2804987e94660fc813512d0507c83f8ee7ce2e",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/design-production-ui.js",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/design-production-ui.js",
+      "bytes": 32783,
+      "sha256": "7403779277e038021dc8820ba9ff9d6c1b44aa133c09f4976b6f1747dc198485",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/native-dwg.html",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/native-dwg.html",
+      "bytes": 3366,
+      "sha256": "0a1e430887e6f5b47720ad151645258fbd3aee22410c99b9c4300e663595ef80",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/native-dwg-ui.js",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/native-dwg-ui.js",
+      "bytes": 8133,
+      "sha256": "a0ebe5fa246dabb078c0edadf1010eaca45aa2c79bd582b00bf52f1641a7ffd4",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/native-dwg-worker.js",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/native-dwg-worker.js",
+      "bytes": 4956,
+      "sha256": "37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/core/reinforcement-design.js",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/core/reinforcement-design.js",
+      "bytes": 11458,
+      "sha256": "b7eb0fc829718080f694ec6a584adb9d2d90af255e7196fe4381bad25d6fd370",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/core/structural-advanced.js",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/core/structural-advanced.js",
+      "bytes": 31419,
+      "sha256": "5fe314f6d6e7888484741999b885db7eb78cd386075810f8a5de6db17ec818a7",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/core/structural-frame3d.js",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/core/structural-frame3d.js",
+      "bytes": 35189,
+      "sha256": "4c092a495fc7778173666ad1f733cda4a9d86c742543d597f0a27451f7270e76",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/core/building-thermal-tools.js",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/core/building-thermal-tools.js",
+      "bytes": 58261,
+      "sha256": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/core/production-cad-batches.js",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/core/production-cad-batches.js",
+      "bytes": 13588,
+      "sha256": "d83085a5d69c61f94c38ecbab726306b26d4f824c92513251812909ba0df3a98",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/core/production-cloud.js",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/core/production-cloud.js",
+      "bytes": 12627,
+      "sha256": "2bae0302e5ae79dc397a72afcaa86a909dd6ded2bc1a91f8bf42d5256d5d5bb9",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/core/production-unit-conversion.js",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/core/production-unit-conversion.js",
+      "bytes": 1732,
+      "sha256": "d26b3d091211b2b4aadfcdbcfcd73a5a049cca3bc11a8a9fa1b319628319c7c7",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/core/design-production.js",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/core/design-production.js",
+      "bytes": 28416,
+      "sha256": "55d3eb4d82c5bffdeb3577df8b13f4626352a4ed34654f6d2954b52710dcb8e2",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/core/production-tools.js",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/core/production-tools.js",
+      "bytes": 21194,
+      "sha256": "d49476411b66c1a3988e4dd988bed5fadcf69b538da34c9d385148499e1b8755",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/examples/design-production-workspace.json",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/examples/design-production-workspace.json",
+      "bytes": 303803,
+      "sha256": "d0b42bc2126f2330a3c84da2596f6bee58dcac39ec6c28f81144776b0d0b135c",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/vendor/native-dwg/native-dwg-engine.wasm",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/vendor/native-dwg/native-dwg-engine.wasm",
+      "bytes": 10556039,
+      "sha256": "a72c6be0e5973e0c2ae32320933b60c65cfb72a52eb6f98691b6b4274f1b12ef",
+      "matchesExactCIAsset": true
+    },
+    {
+      "path": "/api/agent/status",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/api/agent/status",
+      "bytes": 1467,
+      "sha256": "5855431ed78cf7bd8efc7865a754d4757be88bc04c736a8a577ee30086b8b374",
+      "apiSummary": {
+        "configured": false,
+        "release": {
+          "version": "0.20.0",
+          "sourceRevision": "13f213c194a120efd8578204e4cb938a749111bc",
+          "kernelSHA256": "ae63d416bb2247925b7cfc98653ef376ada685113efbd55df9e38d1fbe3c7735"
+        },
+        "reasons": [
+          "模块隔离执行尚未连接。"
+        ]
+      }
+    },
+    {
+      "path": "/api/design/status",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/api/design/status",
+      "bytes": 394,
+      "sha256": "ed8c22a355b8710c3df10513343c134fa3d6c2002fc6c8dcbb32acbfdf387e42",
+      "apiSummary": {
+        "configured": true
+      }
+    },
+    {
+      "path": "/api/bim/status",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/api/bim/status",
+      "bytes": 197,
+      "sha256": "70330aca7eb6c3be510bded1189a7c4b4528422087915b50da763ba0a1bb378f",
+      "apiSummary": {
+        "configured": true
+      }
+    },
+    {
+      "path": "/api/production-workspaces/status",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/api/production-workspaces/status",
+      "bytes": 266,
+      "sha256": "0f91c69cf3dbe4413113f693282e4612f8be12c15ec3b2e1d64b6fdc331e2200",
+      "apiSummary": {
+        "configured": true,
+        "available": true
+      }
+    },
+    {
+      "path": "/api/agent/modules",
+      "status": 200,
+      "url": "https://tensorarchitect.cxs503.workers.dev/api/agent/modules",
+      "bytes": 212559,
+      "sha256": "e2f805f911e742091e9528cb70788ac56cd6f6536e6c2462a986cb1b8803b011",
+      "apiSummary": {
+        "toolCount": 82
+      }
+    }
+  ],
+  "passed": true
+}
