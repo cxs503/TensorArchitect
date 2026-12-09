@@ -1,0 +1,2851 @@
+{
+  "schemaVersion": 1,
+  "planId": "TA-ENGINEERING-2026-12",
+  "baseline": {
+    "sourceCommit": "6ffcc31c35ef07768b667877e1d637bf377262e8",
+    "sourceVersion": "0.21.1",
+    "inspectedOn": "2026-12-09",
+    "evidencePolicy": "Capability references are retained source/test/evidence records, not experiments rerun by this planning change."
+  },
+  "authority": "docs/PLATFORM_MASTER_PLAN.md",
+  "areas": [
+    {
+      "id": "overview",
+      "title": "项目概览"
+    },
+    {
+      "id": "sources",
+      "title": "资料与依据"
+    },
+    {
+      "id": "model",
+      "title": "设计与模型"
+    },
+    {
+      "id": "tasks",
+      "title": "任务与专业计算"
+    },
+    {
+      "id": "review",
+      "title": "校审与问题"
+    },
+    {
+      "id": "delivery",
+      "title": "成果与交付"
+    },
+    {
+      "id": "assets",
+      "title": "工具、案例与知识资产"
+    },
+    {
+      "id": "operations",
+      "title": "运行与开发管理"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "title": "统一工程项目身份",
+      "acceptance": [
+        "在资料、模型、任务、问题和成果视图保持同一projectId及明确基线；跨页继续不依赖人为导出再导入。"
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "title": "项目范围、阶段与责任",
+      "acceptance": [
+        "登记专业范围、阶段深度、角色、交付清单和当前阻塞；单项完成不能提升全项目状态。"
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "title": "原始资料及来源版本",
+      "acceptance": [
+        "保留原件、摘要、来源、解析范围和替代关系；原件收到与内容已理解分别记录。"
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "title": "多格式接收与语义转换",
+      "acceptance": [
+        "实际处理SKP/DWG/IFC/PDF/照片/草图的已支持内容；核对坐标单位和对象映射，列出未支持或损失的信息。"
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "title": "需求、参数与暂定依据",
+      "acceptance": [
+        "原文需求可追溯；参数有类型单位、来源及暂定/确认/缺失状态；新资料只使依赖任务重新检查。"
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "title": "可编辑设计模型及对象关系",
+      "acceptance": [
+        "场地、楼栋、楼层、空间、构件和系统有稳定身份；模型修改同步更新受支持的几何、属性、图纸与数量。"
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "title": "开放目标、方案与美学设计",
+      "acceptance": [
+        "按用户真实任务形成方案及取舍依据；公园不被楼房模板替代；同一需求下比较功能、形体、美学与性能。"
+      ]
+    },
+    {
+      "id": "REQ-008",
+      "title": "项目级Agent任务编排",
+      "acceptance": [
+        "从项目目标和资料建立依赖任务、选择工具、执行、处理失败和写回成果；人工和Agent操作可在同一任务中继续。"
+      ]
+    },
+    {
+      "id": "REQ-009",
+      "title": "工具开发、验证与复用",
+      "acceptance": [
+        "能力缺口成为明确开发任务；新工具记录契约、版本、适用范围、隔离执行和独立验证，再在新输入上复用。"
+      ]
+    },
+    {
+      "id": "REQ-010",
+      "title": "模型变更与成果影响",
+      "acceptance": [
+        "变更定位受影响对象、任务、图纸和审阅；旧结果保留为历史且不得覆盖新输入；未受影响结果可按绑定复用。"
+      ]
+    },
+    {
+      "id": "REQ-011",
+      "title": "总图与场地工程",
+      "acceptance": [
+        "形成实际坐标/标高下的总图、竖向、道路、场地排水、接驳和土方；与建筑入口及室外系统核对。"
+      ]
+    },
+    {
+      "id": "REQ-012",
+      "title": "建筑空间、交通与围护",
+      "acceptance": [
+        "完成需求匹配的平立剖、交通、门窗、围护、无障碍和防火适用检查；施工节点索引对应实际构件。"
+      ]
+    },
+    {
+      "id": "REQ-013",
+      "title": "结构体系、分析模型和荷载",
+      "acceptance": [
+        "建筑构件与分析节点单元可映射；材料、质量、支座、荷载和组合有来源，简化假设可审查。"
+      ]
+    },
+    {
+      "id": "REQ-014",
+      "title": "结构整体分析与工程验算",
+      "acceptance": [
+        "按实际体系完成所需静动力、稳定、板墙壳及基础分析；记录独立参考、平衡、收敛及未覆盖工况。"
+      ]
+    },
+    {
+      "id": "REQ-015",
+      "title": "结构构件、连接和配筋深化",
+      "acceptance": [
+        "控制内力驱动构件验算和节点/钢筋设计，落实锚固、搭接、箍筋及适用抗震构造，结果关联实体和详图。"
+      ]
+    },
+    {
+      "id": "REQ-016",
+      "title": "暖通负荷、系统与设备设计",
+      "acceptance": [
+        "围护/气象/使用条件进入冷热湿负荷，连接设备选择、风水系统、控制、净高和安装节点。"
+      ]
+    },
+    {
+      "id": "REQ-017",
+      "title": "给排水与泵房系统设计",
+      "acceptance": [
+        "按真实需求、市政和降雨条件设计供水、热水、排水通气、雨水及泵房，核对流量压力、坡度标高和空间路线。"
+      ]
+    },
+    {
+      "id": "REQ-018",
+      "title": "强电供配电与安装设计",
+      "acceptance": [
+        "负荷等级、回路、压降、短路保护、照明应急、防雷接地与设备/线路/节点按同一系统核对。"
+      ]
+    },
+    {
+      "id": "REQ-019",
+      "title": "弱电智能化与系统接口",
+      "acceptance": [
+        "系统点位、通信协议、端口/PoE/带宽/存储/UPS容量和空间布线路由相符，接口及联动有明确来源。"
+      ]
+    },
+    {
+      "id": "REQ-020",
+      "title": "跨专业消防设计",
+      "acceptance": [
+        "同一项目火灾场景下防火分区、疏散、消防水、防排烟、报警联动与应急供电相互核对。"
+      ]
+    },
+    {
+      "id": "REQ-021",
+      "title": "精装修与综合末端深化",
+      "acceptance": [
+        "平面、天花、铺装、立面、做法和节点对应真实完成面；材料、净高、检修与机电末端协调。"
+      ]
+    },
+    {
+      "id": "REQ-022",
+      "title": "节能、性能与低碳比较",
+      "acceptance": [
+        "在相同服务边界和实际时段下计算全年负荷/能源/运行碳，声明隐含碳边界和来源，方案比较不靠降低服务或遗漏系统。"
+      ]
+    },
+    {
+      "id": "REQ-023",
+      "title": "工程量、预算与限额",
+      "acceptance": [
+        "各专业数量可定位构件，计量扣减、单价、地区时间和未计价项明确；预算与变更差额不把未知价格当零。"
+      ]
+    },
+    {
+      "id": "REQ-024",
+      "title": "专业协调与问题闭环",
+      "acceptance": [
+        "统一坐标标高，检查碰撞、净高、检修、洞口和专业条件；问题关闭绑定当前对象、版本及处理证据。"
+      ]
+    },
+    {
+      "id": "REQ-025",
+      "title": "适用标准与条文证据",
+      "acceptance": [
+        "标准有官方来源、版本、实施替代及适用条件；条款检查绑定输入、方法和证据，未覆盖项不当作通过。"
+      ]
+    },
+    {
+      "id": "REQ-026",
+      "title": "校核、审核与签发状态",
+      "acceptance": [
+        "真实责任、意见、结果摘要和复核范围可追溯；依据变化使旧复核过期，草案生成与正式签发分别记录。"
+      ]
+    },
+    {
+      "id": "REQ-027",
+      "title": "施工图表达与原生CAD",
+      "acceptance": [
+        "按阶段生成完整目录、说明、平立剖/系统图/节点/表格、图号比例尺寸索引；DWG/DXF经约定软件读回、编辑和打印。",
+        "S0按专业和阶段约定目录/图号、说明、平立剖/系统/节点/表格、轴网尺寸标高比例及修订深度；图数或格式成功不代替内容验收。"
+      ]
+    },
+    {
+      "id": "REQ-028",
+      "title": "全专业BIM与交换交付",
+      "acceptance": [
+        "明确各专业几何与属性深度、系统关系和源版本；原生模型/IFC/第三方格式分别验证可编辑性、对象关系及信息损失。",
+        "按阶段和使用目的分别验收原生可编辑及IFC模型的几何、属性、系统、坐标单位和来源深度。"
+      ]
+    },
+    {
+      "id": "REQ-029",
+      "title": "统一版本成果包及接收",
+      "acceptance": [
+        "图纸、BIM、计算书、工程量预算、审阅和缺项来自明确发布基线，包内引用完整；接收反馈进入新修订。",
+        "兼容基线冻结各专业模型/来源/运行/工具/文件摘要，并以坐标单位、接口依赖与差异影响检查证明兼容；不能仅自报兼容。"
+      ]
+    },
+    {
+      "id": "REQ-030",
+      "title": "持久保存、协作与权限",
+      "acceptance": [
+        "完整项目可恢复、并发不静默覆盖、原始资料有备份；公开访客边界和私有资料访问范围保持明确。"
+      ]
+    },
+    {
+      "id": "REQ-031",
+      "title": "可恢复任务运行与资源",
+      "acceptance": [
+        "长任务有持久状态、幂等、取消、检查点和实际执行证据；隔离、配额及费用边界明确，失败不吞结果。"
+      ]
+    },
+    {
+      "id": "REQ-032",
+      "title": "独立方法与工程验证",
+      "acceptance": [
+        "每项支持范围有预定义判据、独立参考及实际结果；软件、几何、方法、专业深度和工程接收分别验收。"
+      ]
+    },
+    {
+      "id": "REQ-033",
+      "title": "建筑类型、案例和知识资产",
+      "acceptance": [
+        "类型与案例以来源清楚的资产复用；新增类型映射需求和适用工具，不能用分类覆盖数量冒充工程能力。"
+      ]
+    },
+    {
+      "id": "REQ-034",
+      "title": "可用性、性能与跨设备连续性",
+      "acceptance": [
+        "移动端可查看/接收/跟踪/审阅；大模型及长序列有明确资源范围，关键项目状态、结果和恢复不丢失。"
+      ]
+    },
+    {
+      "id": "REQ-035",
+      "title": "需求约束开发与规划一致性",
+      "acceptance": [
+        "每个变更绑定工作包、需求、场景和证据；新入口登记归属；机器清单、可读台账和开发状态保持一致。"
+      ]
+    },
+    {
+      "id": "REQ-036",
+      "title": "真实委托与实施反馈验收",
+      "acceptance": [
+        "楼梯与方案委托分别保留真实输入和接收记录；现场复测、变更与竣工核实可反馈，公开合成测试不代替真实项目。"
+      ]
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "SCN-001",
+      "title": "同一项目跨入口继续、保存与恢复",
+      "status": "planned",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-005",
+        "REQ-006",
+        "REQ-010",
+        "REQ-030",
+        "REQ-034"
+      ],
+      "acceptance": [
+        "在BIM已选择项目后进入专业设计、资料和成果区，身份和版本保持一致。",
+        "关闭后恢复完整项目；旧工作区迁移保留资料、数值检查和历史，不依靠用户搬运文件。"
+      ],
+      "evidencePaths": []
+    },
+    {
+      "id": "SCN-002",
+      "title": "既有楼梯照片、复测与重复出图",
+      "status": "planned",
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-010",
+        "REQ-015",
+        "REQ-021",
+        "REQ-027",
+        "REQ-028",
+        "REQ-029",
+        "REQ-036"
+      ],
+      "acceptance": [
+        "照片观察、暂定尺寸与实测分别留痕，当前双跑折返工具只声明已支持拓扑。",
+        "改层高/净宽/级数后，同版模型、尺寸、图册及数量更新，旧版可恢复，未完成节点明确列出。"
+      ],
+      "evidencePaths": []
+    },
+    {
+      "id": "SCN-003",
+      "title": "建筑方案到全专业阶段成果与接收",
+      "status": "planned",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006",
+        "REQ-008",
+        "REQ-010",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-016",
+        "REQ-017",
+        "REQ-018",
+        "REQ-019",
+        "REQ-020",
+        "REQ-021",
+        "REQ-023",
+        "REQ-024",
+        "REQ-025",
+        "REQ-026",
+        "REQ-027",
+        "REQ-028",
+        "REQ-029",
+        "REQ-032",
+        "REQ-036"
+      ],
+      "acceptance": [
+        "同一项目中接收方案并形成各专业任务、计算模型、协调对象、图纸、计算书、预算和BIM。",
+        "分别给出项目链路验收和各专业工程深度验收；缺资料或未支持方法不影响其他独立工作，也不能提升工程通过状态。",
+        "同一火灾场景关联总图/建筑防火、防排烟、消防供水、供配电及报警联动；检查各专业接口和未满足条件。"
+      ],
+      "evidencePaths": []
+    },
+    {
+      "id": "SCN-004",
+      "title": "轴网、层高或洞口变更的影响重算",
+      "status": "planned",
+      "requirements": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-010",
+        "REQ-013",
+        "REQ-015",
+        "REQ-023",
+        "REQ-024",
+        "REQ-026",
+        "REQ-027",
+        "REQ-028",
+        "REQ-029"
+      ],
+      "acceptance": [
+        "修改可定位影响对象和下游任务，相关计算/图纸/校审过期，旧异步结果不能覆盖新输入。",
+        "按新基线更新专业模型、图纸和造价；新增不支持洞口/体系准确阻断相关计算。"
+      ],
+      "evidencePaths": []
+    },
+    {
+      "id": "SCN-005",
+      "title": "开放公园目标与能力复用开发",
+      "status": "planned",
+      "requirements": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-033"
+      ],
+      "acceptance": [
+        "输入公园目标，任务、几何及评价保持该目标，不被庭院教学楼或其他样例替换。",
+        "适用模块复用；缺失模块形成开发、独立验证和执行记录，结果归入原项目。"
+      ],
+      "evidencePaths": []
+    },
+    {
+      "id": "SCN-006",
+      "title": "原始格式转换与接收端CAD/BIM回读",
+      "status": "planned",
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-006",
+        "REQ-027",
+        "REQ-028",
+        "REQ-029",
+        "REQ-036"
+      ],
+      "acceptance": [
+        "实际SKP/DWG/IFC输入按支持范围转换，单位、坐标、宿主和信息损失可核对。",
+        "同版交付自动组织CAD分包任务并归档；按约定软件执行打开、编辑、回存和打印，反馈可追踪。"
+      ],
+      "evidencePaths": []
+    },
+    {
+      "id": "SCN-007",
+      "title": "多Agent并发、失败、断网与长任务恢复",
+      "status": "planned",
+      "requirements": [
+        "REQ-001",
+        "REQ-008",
+        "REQ-009",
+        "REQ-010",
+        "REQ-030",
+        "REQ-031",
+        "REQ-034"
+      ],
+      "acceptance": [
+        "不同Agent及人工修改不静默覆盖，旧输入结果不成为当前成果，任务依赖和执行费用具备幂等边界。",
+        "断网/刷新/执行器失败后恢复检查点；独立任务继续，取消和部分结果保留。"
+      ],
+      "evidencePaths": []
+    },
+    {
+      "id": "SCN-008",
+      "title": "各专业实际方法与独立数值对照",
+      "status": "planned",
+      "requirements": [
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-016",
+        "REQ-017",
+        "REQ-018",
+        "REQ-019",
+        "REQ-020",
+        "REQ-021",
+        "REQ-022",
+        "REQ-023",
+        "REQ-024",
+        "REQ-032"
+      ],
+      "acceptance": [
+        "按明确几何、边界、工况和单位，对解析解/独立求解器/实验开展适用范围内验证。",
+        "预定义误差、平衡和收敛要求；保留失败、原始结果与不同方法范围，不能用图纸数量替代计算准确。",
+        "总图地形/挖填、建筑空间/通行图、装修计量与扣减分别对独立几何、手算或外部方法复核，不因已有局部数值工具免除新增范围验证。"
+      ],
+      "evidencePaths": []
+    },
+    {
+      "id": "SCN-009",
+      "title": "全年能源、预算限额与低碳方案比较",
+      "status": "planned",
+      "requirements": [
+        "REQ-007",
+        "REQ-016",
+        "REQ-022",
+        "REQ-023",
+        "REQ-032"
+      ],
+      "acceptance": [
+        "相同气象、用途、时段和服务需求下完成全年能源与碳比较，完整逐时数据可追溯。",
+        "同步核对专业造价、未计价项和限额，变更差额可定位；不能靠遗漏专业或降低服务改善指标。"
+      ],
+      "evidencePaths": []
+    },
+    {
+      "id": "SCN-010",
+      "title": "私有项目、公开成果与运行发布边界",
+      "status": "planned",
+      "requirements": [
+        "REQ-003",
+        "REQ-029",
+        "REQ-030",
+        "REQ-031",
+        "REQ-034",
+        "REQ-036"
+      ],
+      "acceptance": [
+        "公开访客与团队项目的数据访问范围正确，私有原件不进入公开CI或示例。",
+        "固定源码、构建包、实际运行能力和发布记录对应，恢复和只读线上检查能证明所声明范围。"
+      ],
+      "evidencePaths": []
+    },
+    {
+      "id": "SCN-011",
+      "title": "依据版本变化与专业校审闭环",
+      "status": "planned",
+      "requirements": [
+        "REQ-002",
+        "REQ-005",
+        "REQ-010",
+        "REQ-020",
+        "REQ-024",
+        "REQ-025",
+        "REQ-026",
+        "REQ-029"
+      ],
+      "acceptance": [
+        "适用依据替换时标记受影响专业、任务和审阅，保留原设计依据，不无声更新历史结论。",
+        "问题和复核绑定当前结果及责任角色，正式签发与待审阶段成果分别管理。"
+      ],
+      "evidencePaths": []
+    },
+    {
+      "id": "SCN-012",
+      "title": "新增类型、复杂几何和规模扩展",
+      "status": "planned",
+      "requirements": [
+        "REQ-006",
+        "REQ-007",
+        "REQ-012",
+        "REQ-028",
+        "REQ-033",
+        "REQ-034"
+      ],
+      "acceptance": [
+        "新增住宅/公共/工业/改造或景观类型复用同一项目合同，明确新增规则和专业需求。",
+        "复杂模型与大规模数据按声明范围验证编辑、计算、查看、交付和恢复，性能退化与资源限额可见。"
+      ],
+      "evidencePaths": []
+    },
+    {
+      "id": "SCN-013",
+      "title": "规划与PR约束的正反向验证",
+      "status": "verified",
+      "requirements": [
+        "REQ-035"
+      ],
+      "acceptance": [
+        "合法规划和范围正确的PR通过；未知需求、依赖环、漏登记入口、越界证据和越范围改动被拒绝。",
+        "可读台账与机器清单同步；门禁明确仅验证计划契约，不认证工程正确性或部署。"
+      ],
+      "evidencePaths": [
+        "tests/platform-plan.test.mjs",
+        "docs/planning/validation.json"
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "CAP-001",
+      "title": "统一项目身份、文档与修订",
+      "area": "overview",
+      "integration": "shared-subset",
+      "disposition": "保留建筑与BIM共享文档库，适配其他独立工作区并迁移活动项目与版本引用。",
+      "codePaths": [
+        "dist/core/building-library.js",
+        "dist/core/building-session.js",
+        "dist/core/project-intake-storage.js"
+      ],
+      "evidencePaths": [
+        "tests/building-library.test.mjs",
+        "tests/building-session.test.mjs",
+        "tests/project-intake-flow.test.mjs"
+      ],
+      "limitations": [
+        "建筑/BIM已有共享项目库、历史修订和跨标签冲突处理；尚无贯穿资料、照片、Agent、工程和生产的统一项目聚合根。",
+        "整合必须保持旧文档及历史可恢复，并建立输入、模型、任务和成果的版本关系。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-010",
+        "REQ-030",
+        "REQ-034"
+      ],
+      "workPackages": [
+        "WP-002",
+        "WP-003"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-002",
+      "title": "项目资料、任务书与模型接收",
+      "area": "sources",
+      "integration": "isolated",
+      "disposition": "保留真实原件、来源摘要、资料档案和ZIP恢复内核，挂接统一项目并合并孤立创建入口。",
+      "codePaths": [
+        "dist/core/project-dossier.js",
+        "dist/core/project-documents.js",
+        "dist/core/project-pdf.js",
+        "dist/core/sketchup-exchange.js",
+        "dist/core/project-intake-archive.js"
+      ],
+      "evidencePaths": [
+        "tests/project-dossier.test.mjs",
+        "tests/project-pdf.test.mjs",
+        "tests/sketchup-exchange.test.mjs",
+        "tests/project-intake-restore.test.mjs"
+      ],
+      "limitations": [
+        "已有任务书文字提取、档案及原件恢复；原始SKP依赖SketchUp导出交换数据，不等于任意SKP/DWG全语义直接解析。",
+        "项目接收到Agent目前主要下载工作包；扫描PDF不能由文字层提取冒充识别。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-036"
+      ],
+      "workPackages": [
+        "WP-003",
+        "WP-007",
+        "WP-016"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-003",
+      "title": "草图、平面图与CAD线稿确认建模",
+      "area": "sources",
+      "integration": "shared-subset",
+      "disposition": "保留视觉候选、底图编辑、尺度确认及原生建模链，将construction档案迁入统一项目。",
+      "codePaths": [
+        "dist/core/sketch-intake.js",
+        "dist/core/construction-session.js",
+        "dist/construction-ui.js",
+        "server/sketch-service.js"
+      ],
+      "evidencePaths": [
+        "tests/sketch-intake.test.mjs",
+        "tests/sketch-service.test.mjs",
+        "tests/construction-ui-state.test.mjs"
+      ],
+      "limitations": [
+        "已有草图识别接口、手工描线、ASCII DXF选线和单层墙/门窗/空间建模；视觉能力须以实际服务状态判断。",
+        "单层信息不自动生成未知楼层、结构荷载或机电设计；待补多层关联、完整CAD语义及增量更新。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-006",
+        "REQ-027"
+      ],
+      "workPackages": [
+        "WP-003",
+        "WP-007"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-004",
+      "title": "照片重建与楼梯参数出图",
+      "area": "sources",
+      "integration": "isolated",
+      "disposition": "保留楼梯参数、证据和图册版本工具，把专用案例并入项目输入、模型及成果区。",
+      "codePaths": [
+        "dist/core/photo-reconstruction.js",
+        "dist/core/photo-drawing-set.js",
+        "dist/photo-reconstruction-ui.js",
+        "server/photo-reconstruction-service.js"
+      ],
+      "evidencePaths": [
+        "tests/photo-reconstruction.test.mjs",
+        "tests/photo-reconstruction-integration.test.mjs",
+        "tests/photo-drawing-workspace.test.mjs"
+      ],
+      "limitations": [
+        "现有原生模型限定双跑折返楼梯half-turn，支持证据、可调尺寸和重复图册；不是通用任意建筑照片重建。",
+        "照片项目独立存储，与主BIM对象、项目及版本尚未统一；待补可靠语义映射和多视图重建。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-003",
+        "REQ-005",
+        "REQ-006",
+        "REQ-027",
+        "REQ-036"
+      ],
+      "workPackages": [
+        "WP-003",
+        "WP-006",
+        "WP-007"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-005",
+      "title": "建筑谱系、世界案例与设计参考",
+      "area": "assets",
+      "integration": "shared-subset",
+      "disposition": "保留类型、案例和参数化构成数据，将知识入口收敛为项目可引用的共享资源。",
+      "codePaths": [
+        "dist/core/building-types.js",
+        "dist/core/architecture-cases.js",
+        "dist/core/architecture-massing.js"
+      ],
+      "evidencePaths": [
+        "tests/building-types.test.mjs",
+        "tests/architecture-cases.test.mjs",
+        "tests/massing-building-transfer.test.mjs"
+      ],
+      "limitations": [
+        "已有类型谱系、描述轴、案例来源和概念构成；类型目录不等于所有类型施工设计已实现。",
+        "混合用途意向不保证面积、交通与防火边界；待补类型约束到项目验收及复杂体量到BIM的语义转换。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-007",
+        "REQ-033"
+      ],
+      "workPackages": [
+        "WP-017"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-006",
+      "title": "设计委托、方案生成与反馈迭代",
+      "area": "tasks",
+      "integration": "isolated",
+      "disposition": "保留通用Agent与建筑Mission执行器，统一项目任务入口、方案轮次与派生关系。",
+      "codePaths": [
+        "server/agent-runner.js",
+        "server/mission-runner.js",
+        "dist/agent-ui.js",
+        "dist/mission-ui.js",
+        "dist/core/design-mission.js"
+      ],
+      "evidencePaths": [
+        "tests/agent-runner.test.mjs",
+        "tests/design-mission.test.mjs",
+        "tests/mission-ui.test.mjs"
+      ],
+      "limitations": [
+        "现存/api/agent/tasks与/api/missions两套任务体系，前者为通用参数场景，后者为建筑候选及检查。",
+        "Mission进入BIM时创建独立副本；首页任务列表未覆盖接收档案、照片及生产工作区，需统一项目调度和反馈关联。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-010"
+      ],
+      "workPackages": [
+        "WP-002",
+        "WP-004",
+        "WP-017"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-007",
+      "title": "工具目录、模块沉淀与实际执行",
+      "area": "operations",
+      "integration": "shared-subset",
+      "disposition": "保留工具注册、CLI、隔离和多输入验证，统一各目录的版本、输入输出及适用范围。",
+      "codePaths": [
+        "dist/core/agent-tool-catalog.js",
+        "server/agent-module-runtime.js",
+        "server/agent-store.js",
+        "server/agent-runtime-check.js",
+        "scripts/agent-tools.mjs"
+      ],
+      "evidencePaths": [
+        "tests/agent-module-runtime.test.mjs",
+        "tests/agent-runtime-check.test.mjs",
+        "tests/agent-preparation-tools.test.mjs",
+        "docs/RELEASE_0_21_1.md"
+      ],
+      "limitations": [
+        "已有模块源码与依赖摘要、重复执行、多输入验证及运行诊断；工具库按身份范围隔离。",
+        "基线生产Dynamic Workers loader未接通；本地证据不能代替线上执行，需真实执行闭环和工具开发到发布的状态管理。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-008",
+        "REQ-009",
+        "REQ-031",
+        "REQ-032"
+      ],
+      "workPackages": [
+        "WP-004",
+        "WP-009"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-008",
+      "title": "原生建筑与BIM创作",
+      "area": "model",
+      "integration": "shared-subset",
+      "disposition": "保留原生模型、宿主关系与共享项目库，合并建筑/BIM重叠主入口并提供专业视图。",
+      "codePaths": [
+        "dist/core/building-project.js",
+        "dist/core/bim-authoring.js",
+        "dist/core/bim-authoring-commands.js",
+        "dist/core/bim-model.js"
+      ],
+      "evidencePaths": [
+        "tests/bim-authoring.test.mjs",
+        "tests/bim-model.test.mjs",
+        "docs/bim-authoring-validation.json",
+        "docs/bim-geometry-independent-validation.json"
+      ],
+      "limitations": [
+        "已有自由方向直墙、宿主门窗、多边形空间板屋面、庭院、规则楼梯和复合做法联动。",
+        "未覆盖任意曲面/NURBS、一般三维CSG或通用约束求解；待补专业结果写回及跨专业变更影响传播。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-006",
+        "REQ-010",
+        "REQ-012",
+        "REQ-021",
+        "REQ-028"
+      ],
+      "workPackages": [
+        "WP-002",
+        "WP-005",
+        "WP-017",
+        "WP-018"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-009",
+      "title": "外部模型联合、碰撞与协同问题",
+      "area": "review",
+      "integration": "shared-subset",
+      "disposition": "保留IFC联合、BCF和CDE，统一问题与项目/模型版本的关联并复用访问边界。",
+      "codePaths": [
+        "dist/core/bim-federation.js",
+        "dist/core/bim-federation-import.js",
+        "dist/core/bim-rules.js",
+        "dist/core/bim-rules-spatial.js",
+        "server/cde-service.js"
+      ],
+      "evidencePaths": [
+        "tests/bim-federation.test.mjs",
+        "tests/cde-service.test.mjs",
+        "docs/bim-external-ifc-validation.json",
+        "docs/bim-cde-validation.json"
+      ],
+      "limitations": [
+        "已有IFC GUID/属性/系统/摘要、模型变换、BCF、有限原生转换及CDE版本问题API。",
+        "外部参考网格不自动进入原生精确计量或现有碰撞覆盖；待补外部更新差异、跨模型协调和CDE/生产版本关系。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-004",
+        "REQ-024",
+        "REQ-026",
+        "REQ-028",
+        "REQ-030"
+      ],
+      "workPackages": [
+        "WP-005",
+        "WP-006",
+        "WP-007",
+        "WP-008",
+        "WP-018"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-010",
+      "title": "模型查看、Blender与真实渲染",
+      "area": "model",
+      "integration": "shared-subset",
+      "disposition": "保留GPU/软件查看器、世界模型及Blender桥接，将渲染和场景资产归入项目版本。",
+      "codePaths": [
+        "dist/bim-gpu-renderer.js",
+        "dist/core/bim-federation-blender.js",
+        "scripts/blender/render_mission.py",
+        "scripts/blender-bim-bridge.py"
+      ],
+      "evidencePaths": [
+        "tests/bim-gpu.test.mjs",
+        "tests/bim-blender-bridge.test.mjs",
+        "docs/bim-blender-interop-validation.json",
+        "docs/world-model-validation.json"
+      ],
+      "limitations": [
+        "已有真实场景、Cycles脚本和模型验证；Blender回传只支持明确范围内的变换及材料。",
+        "任意网格编辑不能自动回写BIM；持续在线渲染依赖执行宿主，需队列、版本绑定和变更审阅。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-006",
+        "REQ-007",
+        "REQ-028",
+        "REQ-031",
+        "REQ-034"
+      ],
+      "workPackages": [
+        "WP-005",
+        "WP-009",
+        "WP-017"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-011",
+      "title": "总图、建筑表格与疏散关系",
+      "area": "tasks",
+      "integration": "shared-subset",
+      "disposition": "保留场地与建筑专业工具，统一资料、模型和专业任务绑定。",
+      "codePaths": [
+        "dist/core/architectural-design.js",
+        "dist/core/building-workflow.js"
+      ],
+      "evidencePaths": [
+        "tests/architectural-design.test.mjs",
+        "tests/production-independent.test.mjs",
+        "docs/ARCHITECTURAL_DESIGN.md"
+      ],
+      "limitations": [
+        "已有共同三角网挖填方、坡度/等高线、房间门窗表、有向通行图与人数容量比较。",
+        "尚非完整室外管线、交通、法定疏散/无障碍或人群仿真；待补实际场地来源和项目适用条文。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-011",
+        "REQ-012",
+        "REQ-020"
+      ],
+      "workPackages": [
+        "WP-015",
+        "WP-018"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-012",
+      "title": "结构分析模型、杆系静力与外部结果交换",
+      "area": "tasks",
+      "integration": "shared-subset",
+      "disposition": "保留BIM映射、线弹性杆系和外部交换契约，编入统一结构分析任务链。",
+      "codePaths": [
+        "dist/core/structural-design.js",
+        "dist/core/structural-frame3d.js"
+      ],
+      "evidencePaths": [
+        "tests/structural-design.test.mjs",
+        "tests/structural-frame3d.test.mjs",
+        "tests/structural-frame3d-independent.test.mjs",
+        "docs/STRUCTURAL_DESIGN.md"
+      ],
+      "limitations": [
+        "已有显式轴线/材料/截面/荷载映射、3D六自由度杆系、工况组合包络及平衡校核。",
+        "外部契约和结果接收不等于商业求解器已执行；待补基础、沉降抗浮、完整分析模型及执行器连接。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-013",
+        "REQ-014",
+        "REQ-032"
+      ],
+      "workPackages": [
+        "WP-010"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-013",
+      "title": "结构模态、反应谱与线性屈曲",
+      "area": "tasks",
+      "integration": "shared-subset",
+      "disposition": "保留当前高级结构内核、独立验证和有效质量阈值阻断，统一质量与结构模型输入。",
+      "codePaths": [
+        "dist/core/structural-advanced.js",
+        "dist/core/structural-advanced-tools.js"
+      ],
+      "evidencePaths": [
+        "tests/structural-advanced.test.mjs",
+        "tests/structural-advanced-production.test.mjs",
+        "docs/structural-advanced-independent-validation.json"
+      ],
+      "limitations": [
+        "已经实现一致杆质量/显式节点质量、模态、有效质量、单向伪加速度谱SRSS/CQC和线性特征屈曲，并已注册生产工具。",
+        "未含完整多向规范抗震、缺失质量修正、时程、P-Delta或材料非线性；不可沿用旧文档宣称动力能力全部缺失。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-013",
+        "REQ-014",
+        "REQ-032"
+      ],
+      "workPackages": [
+        "WP-010"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-014",
+      "title": "CST膜分析与直墙映射",
+      "area": "tasks",
+      "integration": "shared-subset",
+      "disposition": "保留膜分析及无洞直墙映射，统一网格、对象、版本失效和结果视图。",
+      "codePaths": [
+        "dist/core/structural-plane-stress.js",
+        "dist/core/structural-plane-stress-tools.js"
+      ],
+      "evidencePaths": [
+        "tests/structural-plane-stress.test.mjs",
+        "tests/structural-plane-stress-production.test.mjs",
+        "docs/structural-plane-stress-independent-validation.json",
+        "docs/structural-plane-stress-delivery-validation.json"
+      ],
+      "limitations": [
+        "已有线弹性平面应力CST位移、反力、应力应变、能量平衡和无洞直墙中面/世界坐标映射及交付。",
+        "不是板弯曲、壳、含洞墙、完整剪力墙或非线性混凝土；待补板壳、复杂网格与项目网格收敛。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-013",
+        "REQ-014",
+        "REQ-032"
+      ],
+      "workPackages": [
+        "WP-010"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-015",
+      "title": "截面设计与钢筋实体",
+      "area": "tasks",
+      "integration": "shared-subset",
+      "disposition": "保留截面和直筋工具，连接控制内力、截面计算、BIM对象与定位图。",
+      "codePaths": [
+        "dist/core/structural-design.js",
+        "dist/core/reinforcement-design.js"
+      ],
+      "evidencePaths": [
+        "tests/reinforcement-design.test.mjs",
+        "docs/reinforcement-independent-validation.json",
+        "docs/reinforcement-orientation-independent-validation.json"
+      ],
+      "limitations": [
+        "已有单筋矩形纯受弯、单层同直径排筋及校验宿主后生成直纵筋BIM/定位图/表。",
+        "未覆盖完整受压剪扭、裂缝挠度、锚固搭接、箍筋和抗震节点；不能将已有实体能力写为全缺。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-015",
+        "REQ-027",
+        "REQ-028"
+      ],
+      "workPackages": [
+        "WP-005",
+        "WP-011"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-016",
+      "title": "暖通负荷与动态显热模型",
+      "area": "tasks",
+      "integration": "shared-subset",
+      "disposition": "保留分项时序和动态热网络内核，统一热区、围护、气象与运行时段输入。",
+      "codePaths": [
+        "dist/core/mep-system-design.js",
+        "dist/core/building-thermal-tools.js"
+      ],
+      "evidencePaths": [
+        "tests/mep-system-design.test.mjs",
+        "tests/building-thermal.test.mjs",
+        "docs/building-thermal-annual-browser-validation.json",
+        "docs/BUILDING_THERMAL_V020.md"
+      ],
+      "limitations": [
+        "已有房间负荷时序、新风显潜热及显式多房间热容/热导、太阳/通风、有限容量双设点和步长核验，存在完整年序列验收。",
+        "不是BIM/EPW自动生成的完整热湿与HVAC联合仿真；待补热区映射、气象、湿负荷、设备及风水系统深化。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-016",
+        "REQ-022",
+        "REQ-032"
+      ],
+      "workPackages": [
+        "WP-012",
+        "WP-018"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-017",
+      "title": "给排水、水力网络与泵",
+      "area": "tasks",
+      "integration": "shared-subset",
+      "disposition": "保留基础和高级水力工具，统一系统对象、设备与空间引用。",
+      "codePaths": [
+        "dist/core/design-calculations.js",
+        "dist/core/mep-system-design.js",
+        "dist/core/mep-advanced-tools.js"
+      ],
+      "evidencePaths": [
+        "tests/mep-system-design.test.mjs",
+        "tests/mep-advanced-tools.test.mjs",
+        "docs/mep-advanced-independent-validation.json"
+      ],
+      "limitations": [
+        "已有树网和有环稳态管网、多定水头边界、明确Q-H泵曲线、压力出流及连续性/能量残差。",
+        "未含完整需求法、非满管排水、水锤、阀状态切换与消防水设计；待补需求依据和空间管线/节点。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-017",
+        "REQ-020",
+        "REQ-032"
+      ],
+      "workPackages": [
+        "WP-013",
+        "WP-018"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-018",
+      "title": "强电配电、短路与保护曲线",
+      "area": "tasks",
+      "integration": "shared-subset",
+      "disposition": "保留配电与高级电气内核，统一回路、设备、单线图和项目版本。",
+      "codePaths": [
+        "dist/core/mep-system-design.js",
+        "dist/core/mep-advanced-tools.js"
+      ],
+      "evidencePaths": [
+        "tests/mep-system-design.test.mjs",
+        "tests/mep-advanced-tools.test.mjs",
+        "docs/mep-advanced-independent-validation.json"
+      ],
+      "limitations": [
+        "已有配电P/Q/S、电流压降、明示载流量及单电源径向同电压侧三相对称短路和保护时间包络。",
+        "未含单相接地/零序/不平衡、厂家组合认证、防雷接地和完整热稳定；不能把全部短路能力列为未实现。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-018",
+        "REQ-032"
+      ],
+      "workPackages": [
+        "WP-014",
+        "WP-018"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-019",
+      "title": "弱电与消防联动",
+      "area": "tasks",
+      "integration": "shared-subset",
+      "disposition": "保留容量与联动工具，统一系统图、点表、模型设备和问题记录。",
+      "codePaths": [
+        "dist/core/mep-system-design.js",
+        "dist/core/bim-mep.js"
+      ],
+      "evidencePaths": [
+        "tests/mep-system-design.test.mjs",
+        "tests/bim-engineering.test.mjs",
+        "docs/MEP_SYSTEM_DESIGN.md"
+      ],
+      "limitations": [
+        "已有端口、PoE、带宽、录像存储、UPS和消防正逻辑触发、延时、命令冲突及场景核对。",
+        "不是完整防火分区、消防水、防排烟或法定联动设计；待补布点布线、设备接口及跨专业规则。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-019",
+        "REQ-020"
+      ],
+      "workPackages": [
+        "WP-013",
+        "WP-014",
+        "WP-018"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-020",
+      "title": "精装修、工程量与造价约束",
+      "area": "tasks",
+      "integration": "shared-subset",
+      "disposition": "保留装修做法、几何计量和预算核验，统一材料、对象、计价依据与成本版本。",
+      "codePaths": [
+        "dist/core/architectural-design.js",
+        "dist/core/bim-measurement.js",
+        "dist/core/construction-cost.js"
+      ],
+      "evidencePaths": [
+        "tests/bim-measurement.test.mjs",
+        "tests/construction-workflow.test.mjs",
+        "tests/architectural-design.test.mjs",
+        "docs/bim-measurement-validation.json"
+      ],
+      "limitations": [
+        "已有地墙顶分层做法、洞口并集扣减、净距、原生凸实体交叠扣减、显式计价与未计价项。",
+        "尚非完整法定清单、所有几何及材料层独立扣减或自动市场单价；待补装修节点和全专业成本覆盖。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-021",
+        "REQ-023",
+        "REQ-024"
+      ],
+      "workPackages": [
+        "WP-015",
+        "WP-018"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-021",
+      "title": "立面性能、能源与低碳比较",
+      "area": "tasks",
+      "integration": "shared-subset",
+      "disposition": "保留早期facade/physics工具及能源账本，纳入统一目录并绑定模型、气象与系统条件。",
+      "codePaths": [
+        "dist/core/facade-solver.js",
+        "dist/core/facade-search.js",
+        "dist/core/physics.js",
+        "dist/core/operational-energy.js",
+        "dist/core/building-thermal-tools.js"
+      ],
+      "evidencePaths": [
+        "tests/facade-core.test.mjs",
+        "tests/facade-radiance.test.mjs",
+        "tests/operational-energy.test.mjs",
+        "docs/facade-radiance-validation.json"
+      ],
+      "limitations": [
+        "已有直射遮挡、SHGC指标、窗外天空可见率、有限遮阳搜索、购能/光伏/运营碳比较和动态显热能源桥接。",
+        "天空可见率不是室内采光，局部直射不是全年节能；待补气象热湿、几何遮阳到热模型和生命周期碳。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-007",
+        "REQ-022",
+        "REQ-023",
+        "REQ-032"
+      ],
+      "workPackages": [
+        "WP-012",
+        "WP-015",
+        "WP-017"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-022",
+      "title": "专业生产编排、参数与依赖",
+      "area": "tasks",
+      "integration": "shared-subset",
+      "disposition": "保留生产内核作为执行主干，适配旧engineering/design/mission工作区并合并并列入口。",
+      "codePaths": [
+        "dist/core/design-production.js",
+        "dist/core/production-tools.js",
+        "dist/core/production-data.js",
+        "dist/design-production-ui.js"
+      ],
+      "evidencePaths": [
+        "tests/design-production.test.mjs",
+        "tests/production-advanced-integration.test.mjs",
+        "tests/production-independent.test.mjs",
+        "docs/production-live-v021-validation.json"
+      ],
+      "limitations": [
+        "基线目录实际注册31项工具；已有统一参数、单位路径、依赖阻断、模型过期、结果摘要及校审绑定。",
+        "工程工作区转入时未完整迁入dossier和numericChecks；待补无损迁移、统一异步任务和变更影响/增量重算。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-005",
+        "REQ-008",
+        "REQ-010",
+        "REQ-029",
+        "REQ-031"
+      ],
+      "workPackages": [
+        "WP-003",
+        "WP-004",
+        "WP-005"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-023",
+      "title": "图纸、计算书、CAD/BIM打包与原生DWG",
+      "area": "delivery",
+      "integration": "shared-subset",
+      "disposition": "保留全部生成、摘要及回读校验，合并分散下载入口，把DWG批次转换作为项目交付任务。",
+      "codePaths": [
+        "dist/core/production-drawings.js",
+        "dist/core/bim-drawings.js",
+        "dist/core/production-cad-batches.js",
+        "dist/core/native-dwg.js",
+        "dist/native-dwg-ui.js"
+      ],
+      "evidencePaths": [
+        "tests/production-drawings.test.mjs",
+        "tests/production-cad-batches.test.mjs",
+        "tests/test_production_dwg.py",
+        "docs/production-native-dwg-validation.json"
+      ],
+      "limitations": [
+        "已有同源平立剖、表图/系统图/网格图、DXF/SVG、IFC、计算书、manifest、CAD分包和实际LibreDWG编码/回读。",
+        "表图和参考投影不等于完整施工节点；分包仍需跨页手动导入，待补自动批次和接收端字体/打印/施工深度验收。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-027",
+        "REQ-028",
+        "REQ-029",
+        "REQ-036"
+      ],
+      "workPackages": [
+        "WP-006",
+        "WP-011",
+        "WP-016",
+        "WP-018"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-024",
+      "title": "规范依据、校审、缺项与工程状态",
+      "area": "review",
+      "integration": "shared-subset",
+      "disposition": "保留证据和工程状态边界，合并各工作台规范、问题、复核和批准信息。",
+      "codePaths": [
+        "dist/core/project-dossier.js",
+        "dist/core/project-review-report.js",
+        "dist/core/engineering-delivery.js",
+        "dist/project-review-editors.js"
+      ],
+      "evidencePaths": [
+        "tests/project-review-report.test.mjs",
+        "tests/project-review-editors.test.mjs",
+        "tests/engineering-delivery.test.mjs",
+        "docs/ENGINEERING_STANDARDS.md"
+      ],
+      "limitations": [
+        "已有规范来源登记、需求条件、专业覆盖、显式数值比较、摘要绑定和过期；元数据核查与条文阅读分开。",
+        "尚无完整项目适用规则、全部专业审查与实名签章；calculated不能自动提升readyForConstruction。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-002",
+        "REQ-025",
+        "REQ-026",
+        "REQ-032"
+      ],
+      "workPackages": [
+        "WP-008",
+        "WP-016"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-025",
+      "title": "云端保存、公开访问、发布与验收",
+      "area": "operations",
+      "integration": "shared-subset",
+      "disposition": "保留公开访问、预算和发布验收门，整合项目持久化、生产/CDE身份和单一发布信息。",
+      "codePaths": [
+        "dist/core/production-cloud.js",
+        "server/production-workspace-service.js",
+        "server/public-visitor-auth.js",
+        "server/public-visitor-budget.js",
+        "server/site-worker.js"
+      ],
+      "evidencePaths": [
+        "tests/production-cloud-client.test.mjs",
+        "tests/production-cloud-service.test.mjs",
+        "tests/release-deployment.test.mjs",
+        "docs/deployment-v021-readonly-20261209.json"
+      ],
+      "limitations": [
+        "已有访客隔离、云输入快照历史、冲突检测、D1/CDE和源码摘要/浏览器发布验收；恢复生产快照后结果须重算。",
+        "各云身份未统一，动态执行有真实配置阻塞；待补长期项目/成果恢复和异步执行，整合不得恢复强制邮箱验证。"
+      ],
+      "implementation": "implemented-subset",
+      "requirements": [
+        "REQ-001",
+        "REQ-030",
+        "REQ-031",
+        "REQ-034",
+        "REQ-036"
+      ],
+      "workPackages": [
+        "WP-002",
+        "WP-009",
+        "WP-016"
+      ],
+      "evidenceScope": "existing-source-and-retained-records-not-rerun"
+    },
+    {
+      "id": "CAP-026",
+      "title": "工程规划、开发追踪与自动约束",
+      "area": "operations",
+      "implementation": "implemented-subset",
+      "integration": "shared-subset",
+      "disposition": "本轮建立总体规划、单一机器清单、生成台账和PR/CI契约检查；后续模块按工作包接入。",
+      "codePaths": [
+        "scripts/verify-platform-plan.mjs",
+        "scripts/render-platform-plan.mjs"
+      ],
+      "evidencePaths": [
+        "tests/platform-plan.test.mjs"
+      ],
+      "limitations": [
+        "这是本次规划改动新增的治理能力，不属于v0.21.1历史专业能力。",
+        "自动检查只核对引用、路径、范围和登记；不认证实际证据内容、科学正确性、工程接收或部署。"
+      ],
+      "requirements": [
+        "REQ-035"
+      ],
+      "workPackages": [
+        "WP-001"
+      ],
+      "evidenceScope": "introduced-by-this-planning-change"
+    }
+  ],
+  "workPackages": [
+    {
+      "id": "WP-001",
+      "title": "建立工程总体规划及开发约束",
+      "priority": "P0",
+      "status": "verified",
+      "dependsOn": [],
+      "requirements": [
+        "REQ-035"
+      ],
+      "capabilities": [
+        "CAP-026"
+      ],
+      "scenarios": [
+        "SCN-013"
+      ],
+      "deliverables": [
+        "工程主规划、单一追踪清单及可读台账",
+        "开发Agent规则、PR模板、CI规划契约与回归"
+      ],
+      "acceptance": [
+        "完整工程需求均映射到工作包与验收场景，现有主要能力和全部顶层入口入账。",
+        "真实运行正反向门禁回归；旧安全、发布和专业验收要求保持有效。"
+      ],
+      "changeScopes": [
+        ".github/PULL_REQUEST_TEMPLATE.md",
+        ".github/workflows/verify.yml",
+        "AGENTS.md",
+        "README.md",
+        "docs/ARCHITECTURE_PLATFORM.md",
+        "docs/BUILDING_DESIGN_STACK.md",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/PLATFORM_MASTER_PLAN.md",
+        "docs/ROADMAP.md",
+        "docs/planning/",
+        "package.json",
+        "scripts/render-platform-plan.mjs",
+        "scripts/verify-platform-plan.mjs",
+        "tests/platform-plan.test.mjs"
+      ],
+      "evidencePaths": [
+        "tests/platform-plan.test.mjs",
+        "docs/planning/validation.json"
+      ]
+    },
+    {
+      "id": "WP-002",
+      "title": "统一项目身份、项目列表与工作空间",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-001"
+      ],
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-030",
+        "REQ-034"
+      ],
+      "capabilities": [
+        "CAP-001",
+        "CAP-006",
+        "CAP-008",
+        "CAP-025"
+      ],
+      "scenarios": [
+        "SCN-001",
+        "SCN-007",
+        "SCN-010"
+      ],
+      "deliverables": [
+        "项目聚合索引及旧身份别名",
+        "统一项目标题、阶段、当前基线与跨页面上下文"
+      ],
+      "acceptance": [
+        "BIM进入专业设计仍为同一项目，所有现有入口能继续当前项目。",
+        "保存、恢复、并发和权限有明确行为，不能按名称自动合并无关项目。"
+      ],
+      "changeScopes": [
+        "dist/agent-ui.js",
+        "dist/agent.css",
+        "dist/agent.html",
+        "dist/atlas.html",
+        "dist/bim-ui.js",
+        "dist/bim.css",
+        "dist/bim.html",
+        "dist/building-mission.html",
+        "dist/building-ui.js",
+        "dist/building.html",
+        "dist/construction-ui.js",
+        "dist/construction.html",
+        "dist/core/bim-authoring-commands.js",
+        "dist/core/bim-authoring.js",
+        "dist/core/bim-model.js",
+        "dist/core/building-library.js",
+        "dist/core/building-project.js",
+        "dist/core/building-session.js",
+        "dist/core/design-mission.js",
+        "dist/core/platform-project.js",
+        "dist/core/production-cloud.js",
+        "dist/core/project-intake-storage.js",
+        "dist/core/project/",
+        "dist/design-production-ui.js",
+        "dist/design-production.html",
+        "dist/engineering-ui.js",
+        "dist/engineering.html",
+        "dist/facade.html",
+        "dist/index.html",
+        "dist/legacy.html",
+        "dist/mission-ui.js",
+        "dist/mission.html",
+        "dist/native-dwg.html",
+        "dist/photo-reconstruction-ui.js",
+        "dist/photo-reconstruction.html",
+        "dist/project-intake-ui.js",
+        "dist/project-intake.html",
+        "dist/project/",
+        "dist/studio.css",
+        "dist/world.html",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-002/",
+        "server/agent-runner.js",
+        "server/mission-runner.js",
+        "server/platform-project-migrations.sql",
+        "server/platform-project-service.js",
+        "server/production-workspace-service.js",
+        "server/project/",
+        "server/public-visitor-auth.js",
+        "server/public-visitor-budget.js",
+        "server/site-worker.js",
+        "tests/agent-runner.test.mjs",
+        "tests/bim-authoring.test.mjs",
+        "tests/bim-model.test.mjs",
+        "tests/building-library.test.mjs",
+        "tests/building-session.test.mjs",
+        "tests/design-mission.test.mjs",
+        "tests/mission-ui.test.mjs",
+        "tests/production-cloud-client.test.mjs",
+        "tests/production-cloud-service.test.mjs",
+        "tests/project-intake-flow.test.mjs",
+        "tests/project-platform/",
+        "tests/release-deployment.test.mjs"
+      ]
+    },
+    {
+      "id": "WP-003",
+      "title": "旧工作区、资料与检查无损迁移",
+      "priority": "P0",
+      "status": "planned",
+      "dependsOn": [
+        "WP-002"
+      ],
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-010"
+      ],
+      "capabilities": [
+        "CAP-001",
+        "CAP-002",
+        "CAP-003",
+        "CAP-004",
+        "CAP-022"
+      ],
+      "scenarios": [
+        "SCN-001",
+        "SCN-002",
+        "SCN-003",
+        "SCN-004"
+      ],
+      "deliverables": [
+        "dossier/building/construction/photo/engineering/production迁移适配",
+        "来源、numericChecks、参数、图册和历史引用完整性报告"
+      ],
+      "acceptance": [
+        "旧工程任务迁移后可在当前项目查看资料档案和数值检查。",
+        "可预览、重复执行及回退迁移；不支持字段进入明确清单，不能静默丢失。"
+      ],
+      "changeScopes": [
+        "dist/construction-ui.js",
+        "dist/core/building-library.js",
+        "dist/core/building-session.js",
+        "dist/core/construction-session.js",
+        "dist/core/design-production.js",
+        "dist/core/photo-drawing-set.js",
+        "dist/core/photo-reconstruction.js",
+        "dist/core/production-data.js",
+        "dist/core/production-tools.js",
+        "dist/core/project-documents.js",
+        "dist/core/project-dossier.js",
+        "dist/core/project-intake-archive.js",
+        "dist/core/project-intake-storage.js",
+        "dist/core/project-migration/",
+        "dist/core/project-pdf.js",
+        "dist/core/sketch-intake.js",
+        "dist/core/sketchup-exchange.js",
+        "dist/design-production-ui.js",
+        "dist/engineering-ui.js",
+        "dist/photo-reconstruction-ui.js",
+        "dist/project-intake-ui.js",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-003/",
+        "server/photo-reconstruction-service.js",
+        "server/sketch-service.js",
+        "tests/building-library.test.mjs",
+        "tests/building-session.test.mjs",
+        "tests/construction-ui-state.test.mjs",
+        "tests/design-production.test.mjs",
+        "tests/photo-drawing-workspace.test.mjs",
+        "tests/photo-reconstruction-integration.test.mjs",
+        "tests/photo-reconstruction.test.mjs",
+        "tests/production-advanced-integration.test.mjs",
+        "tests/production-independent.test.mjs",
+        "tests/project-dossier.test.mjs",
+        "tests/project-intake-flow.test.mjs",
+        "tests/project-intake-restore.test.mjs",
+        "tests/project-migration/",
+        "tests/project-pdf.test.mjs",
+        "tests/sketch-intake.test.mjs",
+        "tests/sketch-service.test.mjs",
+        "tests/sketchup-exchange.test.mjs"
+      ]
+    },
+    {
+      "id": "WP-004",
+      "title": "统一Agent、Mission与专业任务编排",
+      "priority": "P1",
+      "status": "planned",
+      "dependsOn": [
+        "WP-002",
+        "WP-003"
+      ],
+      "requirements": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-031"
+      ],
+      "capabilities": [
+        "CAP-006",
+        "CAP-007",
+        "CAP-022"
+      ],
+      "scenarios": [
+        "SCN-003",
+        "SCN-005",
+        "SCN-007"
+      ],
+      "deliverables": [
+        "项目级任务/运行索引及统一状态",
+        "从资料档案直接发起Agent任务、调用专业工具并归档成果"
+      ],
+      "acceptance": [
+        "同一项目内按依赖执行现有工具，能力缺口转开发任务，用户不用手工拼接各工作包。",
+        "任务失败、重试及取消可追踪，场景执行和专业计算保留各自适用范围。"
+      ],
+      "changeScopes": [
+        "dist/agent-ui.js",
+        "dist/core/agent-tool-catalog.js",
+        "dist/core/design-mission.js",
+        "dist/core/design-production.js",
+        "dist/core/production-data.js",
+        "dist/core/production-tools.js",
+        "dist/core/project-tasks/",
+        "dist/design-production-ui.js",
+        "dist/mission-ui.js",
+        "dist/project-intake-ui.js",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-004/",
+        "scripts/agent-tools.mjs",
+        "server/agent-module-runtime.js",
+        "server/agent-runner.js",
+        "server/agent-runtime-check.js",
+        "server/agent-store.js",
+        "server/mission-runner.js",
+        "server/project-tasks/",
+        "tests/agent-module-runtime.test.mjs",
+        "tests/agent-preparation-tools.test.mjs",
+        "tests/agent-runner.test.mjs",
+        "tests/agent-runtime-check.test.mjs",
+        "tests/design-mission.test.mjs",
+        "tests/design-production.test.mjs",
+        "tests/mission-ui.test.mjs",
+        "tests/production-advanced-integration.test.mjs",
+        "tests/production-independent.test.mjs",
+        "tests/project-tasks/"
+      ]
+    },
+    {
+      "id": "WP-005",
+      "title": "模型回写、版本差异与变更影响",
+      "priority": "P1",
+      "status": "planned",
+      "dependsOn": [
+        "WP-003",
+        "WP-004"
+      ],
+      "requirements": [
+        "REQ-006",
+        "REQ-010",
+        "REQ-024"
+      ],
+      "capabilities": [
+        "CAP-008",
+        "CAP-009",
+        "CAP-010",
+        "CAP-015",
+        "CAP-022"
+      ],
+      "scenarios": [
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-007"
+      ],
+      "deliverables": [
+        "带源版本和对象范围的修改命令",
+        "模型—参数—任务—图纸—校审依赖与失效传播"
+      ],
+      "acceptance": [
+        "Agent/计算结果受控回写当前对象，锁定和并发冲突可处理。",
+        "轴网、层高、洞口变更触发相关任务/成果过期；旧异步结果不能覆盖新基线。"
+      ],
+      "changeScopes": [
+        "dist/bim-gpu-renderer.js",
+        "dist/bim-ui.js",
+        "dist/building-ui.js",
+        "dist/core/bim-authoring-commands.js",
+        "dist/core/bim-authoring.js",
+        "dist/core/bim-federation-blender.js",
+        "dist/core/bim-federation-import.js",
+        "dist/core/bim-federation.js",
+        "dist/core/bim-model.js",
+        "dist/core/bim-rules-spatial.js",
+        "dist/core/bim-rules.js",
+        "dist/core/building-project.js",
+        "dist/core/design-production.js",
+        "dist/core/production-data.js",
+        "dist/core/production-tools.js",
+        "dist/core/project-changes/",
+        "dist/core/reinforcement-design.js",
+        "dist/core/structural-design.js",
+        "dist/design-production-ui.js",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-005/",
+        "scripts/blender-bim-bridge.py",
+        "scripts/blender/render_mission.py",
+        "server/cde-service.js",
+        "server/project-changes/",
+        "tests/bim-authoring.test.mjs",
+        "tests/bim-blender-bridge.test.mjs",
+        "tests/bim-federation.test.mjs",
+        "tests/bim-gpu.test.mjs",
+        "tests/bim-model.test.mjs",
+        "tests/cde-service.test.mjs",
+        "tests/design-production.test.mjs",
+        "tests/production-advanced-integration.test.mjs",
+        "tests/production-independent.test.mjs",
+        "tests/project-changes/",
+        "tests/reinforcement-design.test.mjs"
+      ]
+    },
+    {
+      "id": "WP-006",
+      "title": "统一成果目录与CAD/BIM交付任务",
+      "priority": "P1",
+      "status": "planned",
+      "dependsOn": [
+        "WP-003",
+        "WP-005"
+      ],
+      "requirements": [
+        "REQ-027",
+        "REQ-028",
+        "REQ-029"
+      ],
+      "capabilities": [
+        "CAP-004",
+        "CAP-009",
+        "CAP-023"
+      ],
+      "scenarios": [
+        "SCN-002",
+        "SCN-003",
+        "SCN-006"
+      ],
+      "deliverables": [
+        "统一图册、计算书、预算和模型成果索引",
+        "可恢复CAD分包转换任务、交付基线与接收回执"
+      ],
+      "acceptance": [
+        "同一基线生成成果包，转换无需用户下载后再跨页上传。",
+        "约定格式的实际读回、对象引用和信息损失进入交付记录；未支持施工细部保持待完成。"
+      ],
+      "changeScopes": [
+        "dist/core/bim-drawings.js",
+        "dist/core/bim-federation-import.js",
+        "dist/core/bim-federation.js",
+        "dist/core/bim-rules-spatial.js",
+        "dist/core/bim-rules.js",
+        "dist/core/engineering-delivery.js",
+        "dist/core/native-dwg.js",
+        "dist/core/photo-drawing-set.js",
+        "dist/core/photo-reconstruction.js",
+        "dist/core/production-cad-batches.js",
+        "dist/core/production-drawings.js",
+        "dist/core/project-delivery/",
+        "dist/design-production-ui.js",
+        "dist/engineering-ui.js",
+        "dist/native-dwg-ui.js",
+        "dist/photo-reconstruction-ui.js",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-006/",
+        "server/cde-service.js",
+        "server/photo-reconstruction-service.js",
+        "server/project-delivery/",
+        "tests/bim-federation.test.mjs",
+        "tests/cde-service.test.mjs",
+        "tests/photo-drawing-workspace.test.mjs",
+        "tests/photo-reconstruction-integration.test.mjs",
+        "tests/photo-reconstruction.test.mjs",
+        "tests/production-cad-batches.test.mjs",
+        "tests/production-drawings.test.mjs",
+        "tests/project-delivery/",
+        "tests/test_production_dwg.py"
+      ]
+    },
+    {
+      "id": "WP-007",
+      "title": "真实方案文件到可编辑语义模型",
+      "priority": "P1",
+      "status": "planned",
+      "dependsOn": [
+        "WP-002",
+        "WP-003"
+      ],
+      "requirements": [
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-006"
+      ],
+      "capabilities": [
+        "CAP-002",
+        "CAP-003",
+        "CAP-004",
+        "CAP-009"
+      ],
+      "scenarios": [
+        "SCN-002",
+        "SCN-003",
+        "SCN-006"
+      ],
+      "deliverables": [
+        "多格式解析/交换适配和单位坐标报告",
+        "原件、识别候选、确认几何和BIM对象的来源映射"
+      ],
+      "acceptance": [
+        "实际文件字节和对象在支持范围内读取；照片尺度与未知语义不由默认模板冒充。",
+        "新资料替代旧资料后支持增量确认，保留原件和旧解释。"
+      ],
+      "changeScopes": [
+        "dist/construction-ui.js",
+        "dist/core/bim-federation-import.js",
+        "dist/core/bim-federation.js",
+        "dist/core/bim-rules-spatial.js",
+        "dist/core/bim-rules.js",
+        "dist/core/construction-session.js",
+        "dist/core/photo-drawing-set.js",
+        "dist/core/photo-reconstruction.js",
+        "dist/core/project-documents.js",
+        "dist/core/project-dossier.js",
+        "dist/core/project-intake-archive.js",
+        "dist/core/project-pdf.js",
+        "dist/core/sketch-intake.js",
+        "dist/core/sketchup-exchange.js",
+        "dist/core/source-adapters/",
+        "dist/photo-reconstruction-ui.js",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-007/",
+        "scripts/sketchup/",
+        "server/cde-service.js",
+        "server/photo-reconstruction-service.js",
+        "server/sketch-service.js",
+        "server/source-adapters/",
+        "tests/bim-federation.test.mjs",
+        "tests/cde-service.test.mjs",
+        "tests/construction-ui-state.test.mjs",
+        "tests/photo-drawing-workspace.test.mjs",
+        "tests/photo-reconstruction-integration.test.mjs",
+        "tests/photo-reconstruction.test.mjs",
+        "tests/project-dossier.test.mjs",
+        "tests/project-intake-restore.test.mjs",
+        "tests/project-pdf.test.mjs",
+        "tests/sketch-intake.test.mjs",
+        "tests/sketch-service.test.mjs",
+        "tests/sketchup-exchange.test.mjs",
+        "tests/source-adapters/"
+      ]
+    },
+    {
+      "id": "WP-008",
+      "title": "统一标准适用性、问题与专业校审",
+      "priority": "P1",
+      "status": "planned",
+      "dependsOn": [
+        "WP-002",
+        "WP-003"
+      ],
+      "requirements": [
+        "REQ-024",
+        "REQ-025",
+        "REQ-026"
+      ],
+      "capabilities": [
+        "CAP-009",
+        "CAP-024"
+      ],
+      "scenarios": [
+        "SCN-003",
+        "SCN-011"
+      ],
+      "deliverables": [
+        "官方依据和项目生效规则注册表",
+        "跨专业问题、审阅、签发候选与历史证据索引"
+      ],
+      "acceptance": [
+        "条文适用性、输入覆盖、计算检查和人工复核分别记录。",
+        "依据/模型变化使旧复核过期；未覆盖项可定位且不会被勾选为工程批准。"
+      ],
+      "changeScopes": [
+        "dist/core/bim-federation-import.js",
+        "dist/core/bim-federation.js",
+        "dist/core/bim-rules-spatial.js",
+        "dist/core/bim-rules.js",
+        "dist/core/engineering-delivery.js",
+        "dist/core/project-dossier.js",
+        "dist/core/project-review-report.js",
+        "dist/core/project-review/",
+        "dist/project-review-editors.js",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/ENGINEERING_STANDARDS.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-008/",
+        "server/cde-service.js",
+        "server/project-review/",
+        "tests/bim-federation.test.mjs",
+        "tests/cde-service.test.mjs",
+        "tests/engineering-delivery.test.mjs",
+        "tests/project-review-editors.test.mjs",
+        "tests/project-review-report.test.mjs",
+        "tests/project-review/"
+      ]
+    },
+    {
+      "id": "WP-009",
+      "title": "执行器、存储、协作和可恢复运行",
+      "priority": "P1",
+      "status": "planned",
+      "dependsOn": [
+        "WP-002"
+      ],
+      "requirements": [
+        "REQ-030",
+        "REQ-031",
+        "REQ-034"
+      ],
+      "capabilities": [
+        "CAP-007",
+        "CAP-010",
+        "CAP-025"
+      ],
+      "scenarios": [
+        "SCN-007",
+        "SCN-010"
+      ],
+      "deliverables": [
+        "长任务队列/检查点/资源和执行可用性",
+        "统一持久项目/成果索引及运行发布验收"
+      ],
+      "acceptance": [
+        "真实执行环境验证后才标可用；断网、刷新、重试不会重复费用或丢失部分成果。",
+        "公开访客隔离、团队权限、原件备份和并发冲突通过实际范围验收。"
+      ],
+      "changeScopes": [
+        "dist/bim-gpu-renderer.js",
+        "dist/core/agent-tool-catalog.js",
+        "dist/core/bim-federation-blender.js",
+        "dist/core/production-cloud.js",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-009/",
+        "scripts/agent-tools.mjs",
+        "scripts/blender-bim-bridge.py",
+        "scripts/blender/render_mission.py",
+        "scripts/build-cloudflare.mjs",
+        "scripts/build-mission-worker.mjs",
+        "scripts/validate-agent-runtime-live.mjs",
+        "server/agent-module-runtime.js",
+        "server/agent-runtime-check.js",
+        "server/agent-store.js",
+        "server/cde-d1-storage.js",
+        "server/cde-service.js",
+        "server/cloudflare-worker.js",
+        "server/gateway-worker.js",
+        "server/mission-worker.js",
+        "server/production-workspace-service.js",
+        "server/project-runtime/",
+        "server/public-visitor-auth.js",
+        "server/public-visitor-budget.js",
+        "server/site-worker.js",
+        "tests/agent-module-runtime.test.mjs",
+        "tests/agent-preparation-tools.test.mjs",
+        "tests/agent-runtime-check.test.mjs",
+        "tests/bim-blender-bridge.test.mjs",
+        "tests/bim-gpu.test.mjs",
+        "tests/production-cloud-client.test.mjs",
+        "tests/production-cloud-service.test.mjs",
+        "tests/project-runtime/",
+        "tests/release-deployment.test.mjs"
+      ]
+    },
+    {
+      "id": "WP-010",
+      "title": "结构整体、板壳墙与基础分析深化",
+      "priority": "P2",
+      "status": "planned",
+      "dependsOn": [
+        "WP-005"
+      ],
+      "requirements": [
+        "REQ-013",
+        "REQ-014",
+        "REQ-032"
+      ],
+      "capabilities": [
+        "CAP-012",
+        "CAP-013",
+        "CAP-014"
+      ],
+      "scenarios": [
+        "SCN-003",
+        "SCN-008"
+      ],
+      "deliverables": [
+        "项目分析模型和荷载质量来源",
+        "所选工程体系所需板壳/洞口墙/基础/非线性及抗震稳定能力"
+      ],
+      "acceptance": [
+        "现有杆系、动力、屈曲和膜内核继续独立回归，新增适用范围有独立数值对照。",
+        "分析对象、荷载、假设及结果能回溯真实BIM，不能把局部算例当整栋设计完成。"
+      ],
+      "changeScopes": [
+        "dist/core/structural-advanced-tools.js",
+        "dist/core/structural-advanced.js",
+        "dist/core/structural-design.js",
+        "dist/core/structural-frame3d.js",
+        "dist/core/structural-plane-stress-tools.js",
+        "dist/core/structural-plane-stress.js",
+        "dist/core/structural/",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/STRUCTURAL_DESIGN.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-010/",
+        "scripts/structural/",
+        "scripts/validate-structural-advanced-independent.py",
+        "scripts/validate-structural-plane-stress-independent.py",
+        "tests/structural-advanced-production.test.mjs",
+        "tests/structural-advanced.test.mjs",
+        "tests/structural-design.test.mjs",
+        "tests/structural-frame3d-independent.test.mjs",
+        "tests/structural-frame3d.test.mjs",
+        "tests/structural-plane-stress-production.test.mjs",
+        "tests/structural-plane-stress.test.mjs",
+        "tests/structural/"
+      ]
+    },
+    {
+      "id": "WP-011",
+      "title": "构件设计、配筋连接与施工节点",
+      "priority": "P2",
+      "status": "planned",
+      "dependsOn": [
+        "WP-010"
+      ],
+      "requirements": [
+        "REQ-015",
+        "REQ-023",
+        "REQ-027"
+      ],
+      "capabilities": [
+        "CAP-015",
+        "CAP-023"
+      ],
+      "scenarios": [
+        "SCN-003",
+        "SCN-004",
+        "SCN-008"
+      ],
+      "deliverables": [
+        "控制内力到构件验算、配筋和连接设计链",
+        "锚固/搭接/箍筋/节点实体、详图及工程量"
+      ],
+      "acceptance": [
+        "受弯以外所需验算和构造按项目范围补齐，计算控制值定位具体构件。",
+        "修改后构件、表图和用量同步，独立验算与CAD/BIM回读均有记录。"
+      ],
+      "changeScopes": [
+        "dist/core/bim-drawings.js",
+        "dist/core/native-dwg.js",
+        "dist/core/production-cad-batches.js",
+        "dist/core/production-drawings.js",
+        "dist/core/reinforcement-design.js",
+        "dist/core/structural-design.js",
+        "dist/core/structural-detailing/",
+        "dist/native-dwg-ui.js",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-011/",
+        "scripts/structural-detailing/",
+        "tests/production-cad-batches.test.mjs",
+        "tests/production-drawings.test.mjs",
+        "tests/reinforcement-design.test.mjs",
+        "tests/structural-detailing/",
+        "tests/test_production_dwg.py"
+      ]
+    },
+    {
+      "id": "WP-012",
+      "title": "暖通热湿、系统设备与全年能碳",
+      "priority": "P2",
+      "status": "planned",
+      "dependsOn": [
+        "WP-005"
+      ],
+      "requirements": [
+        "REQ-016",
+        "REQ-022",
+        "REQ-032",
+        "REQ-020"
+      ],
+      "capabilities": [
+        "CAP-016",
+        "CAP-021"
+      ],
+      "scenarios": [
+        "SCN-003",
+        "SCN-008",
+        "SCN-009"
+      ],
+      "deliverables": [
+        "BIM热区/围护/气象映射和冷热湿负荷",
+        "设备曲线、系统控制、全年能源碳与方案比较",
+        "按项目火灾场景组织防排烟分区、风量/压力、设备与控制，以及与建筑/消防联动的接口"
+      ],
+      "acceptance": [
+        "现有动态显热和全年序列继续复用，新热湿/系统能力有独立参考。",
+        "统一服务边界下比较方案，完整逐时结果和设备参数可追溯。",
+        "防排烟设计在明确适用条件和项目规则下独立复核，与防火分区、补风、机房/竖井及联动状态一致；未支持工况保留缺项。"
+      ],
+      "changeScopes": [
+        "dist/core/building-thermal-tools.js",
+        "dist/core/energy/",
+        "dist/core/facade-search.js",
+        "dist/core/facade-solver.js",
+        "dist/core/hvac/",
+        "dist/core/mep-system-design.js",
+        "dist/core/operational-energy.js",
+        "dist/core/physics.js",
+        "docs/BUILDING_THERMAL_V020.md",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-012/",
+        "scripts/thermal/",
+        "tests/building-thermal.test.mjs",
+        "tests/energy/",
+        "tests/facade-core.test.mjs",
+        "tests/facade-radiance.test.mjs",
+        "tests/hvac/",
+        "tests/mep-system-design.test.mjs",
+        "tests/operational-energy.test.mjs"
+      ]
+    },
+    {
+      "id": "WP-013",
+      "title": "给排水与消防水系统深度",
+      "priority": "P2",
+      "status": "planned",
+      "dependsOn": [
+        "WP-005",
+        "WP-008"
+      ],
+      "requirements": [
+        "REQ-017",
+        "REQ-020",
+        "REQ-024",
+        "REQ-032"
+      ],
+      "capabilities": [
+        "CAP-017",
+        "CAP-019"
+      ],
+      "scenarios": [
+        "SCN-003",
+        "SCN-008"
+      ],
+      "deliverables": [
+        "真实项目用水/排水/雨水/消防场景及设备设计",
+        "管网、泵房、标高/坡度、节点与专业接口"
+      ],
+      "acceptance": [
+        "有环水力、泵和压力内核继续验证，排水/热水/消防缺口逐项补齐。",
+        "系统计算、设备选择和空间路线同源，与消防策略及其他专业核对。"
+      ],
+      "changeScopes": [
+        "dist/core/bim-mep.js",
+        "dist/core/design-calculations.js",
+        "dist/core/fire/",
+        "dist/core/mep-advanced-tools.js",
+        "dist/core/mep-system-design.js",
+        "dist/core/plumbing/",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/MEP_SYSTEM_DESIGN.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-013/",
+        "tests/bim-engineering.test.mjs",
+        "tests/fire/",
+        "tests/mep-advanced-tools.test.mjs",
+        "tests/mep-system-design.test.mjs",
+        "tests/plumbing/"
+      ]
+    },
+    {
+      "id": "WP-014",
+      "title": "强弱电、保护和消防联动深度",
+      "priority": "P2",
+      "status": "planned",
+      "dependsOn": [
+        "WP-005",
+        "WP-008"
+      ],
+      "requirements": [
+        "REQ-018",
+        "REQ-019",
+        "REQ-020",
+        "REQ-032"
+      ],
+      "capabilities": [
+        "CAP-018",
+        "CAP-019"
+      ],
+      "scenarios": [
+        "SCN-003",
+        "SCN-008"
+      ],
+      "deliverables": [
+        "完整项目故障/保护/接地照明与设备数据",
+        "弱电布点、协议、线路、机柜及跨专业联动"
+      ],
+      "acceptance": [
+        "现有短路保护和容量工具保留范围，新故障类型/设备条件独立核验。",
+        "点位、回路、系统图和设备接口对应实际对象，不以容量表替代完整设计。"
+      ],
+      "changeScopes": [
+        "dist/core/bim-mep.js",
+        "dist/core/electrical/",
+        "dist/core/intelligent/",
+        "dist/core/mep-advanced-tools.js",
+        "dist/core/mep-system-design.js",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/MEP_SYSTEM_DESIGN.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-014/",
+        "tests/bim-engineering.test.mjs",
+        "tests/electrical/",
+        "tests/intelligent/",
+        "tests/mep-advanced-tools.test.mjs",
+        "tests/mep-system-design.test.mjs"
+      ]
+    },
+    {
+      "id": "WP-015",
+      "title": "总图建筑精装节点与造价约束",
+      "priority": "P2",
+      "status": "planned",
+      "dependsOn": [
+        "WP-005",
+        "WP-008"
+      ],
+      "requirements": [
+        "REQ-011",
+        "REQ-012",
+        "REQ-021",
+        "REQ-023",
+        "REQ-024",
+        "REQ-020",
+        "REQ-032"
+      ],
+      "capabilities": [
+        "CAP-011",
+        "CAP-020",
+        "CAP-021"
+      ],
+      "scenarios": [
+        "SCN-003",
+        "SCN-004",
+        "SCN-009",
+        "SCN-008"
+      ],
+      "deliverables": [
+        "场地/建筑/装修施工深度及构造材料库",
+        "多专业计量规则、预算限额、备选方案和变更费用",
+        "项目适用的总图消防通行、建筑防火分区、疏散与装修材料策略，连接同一消防场景"
+      ],
+      "acceptance": [
+        "平立剖/节点/做法与实际对象一致，交通、净高、收口和检修可复核。",
+        "数量、扣减、价格来源和未计价项完整，不能靠漏项满足预算。",
+        "场地几何/挖填、空间/通行检查、装修扣减采用独立参考对照；建筑与总图消防要求有条文依据、对象定位和跨专业复核。"
+      ],
+      "changeScopes": [
+        "dist/core/architectural-design.js",
+        "dist/core/architecture/",
+        "dist/core/bim-measurement.js",
+        "dist/core/building-thermal-tools.js",
+        "dist/core/building-workflow.js",
+        "dist/core/construction-cost.js",
+        "dist/core/cost/",
+        "dist/core/facade-search.js",
+        "dist/core/facade-solver.js",
+        "dist/core/interiors/",
+        "dist/core/operational-energy.js",
+        "dist/core/physics.js",
+        "docs/ARCHITECTURAL_DESIGN.md",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-015/",
+        "tests/architectural-design.test.mjs",
+        "tests/architecture/",
+        "tests/bim-measurement.test.mjs",
+        "tests/construction-workflow.test.mjs",
+        "tests/cost/",
+        "tests/facade-core.test.mjs",
+        "tests/facade-radiance.test.mjs",
+        "tests/interiors/",
+        "tests/operational-energy.test.mjs",
+        "tests/production-independent.test.mjs"
+      ]
+    },
+    {
+      "id": "WP-016",
+      "title": "真实委托分阶段验收、工程接收及反馈",
+      "priority": "P1",
+      "status": "planned",
+      "dependsOn": [
+        "WP-002",
+        "WP-003"
+      ],
+      "requirements": [
+        "REQ-002",
+        "REQ-027",
+        "REQ-028",
+        "REQ-029",
+        "REQ-032",
+        "REQ-036"
+      ],
+      "capabilities": [
+        "CAP-002",
+        "CAP-023",
+        "CAP-024",
+        "CAP-025"
+      ],
+      "scenarios": [
+        "SCN-002",
+        "SCN-003",
+        "SCN-004",
+        "SCN-006",
+        "SCN-008",
+        "SCN-009",
+        "SCN-010",
+        "SCN-011"
+      ],
+      "deliverables": [
+        "P1开始楼梯与建筑方案的真实委托阶段验收，按已支持范围逐项验证，不等待全部专业深化完成",
+        "P2持续完成全专业深度验收，以及约定接收软件的CAD/BIM/计算书/预算回执和修订闭环"
+      ],
+      "acceptance": [
+        "项目流程与专业深度分别给出结论，待输入和未支持项真实保留。",
+        "实际项目资料在授权私有环境处理；现场复测与实施变更反馈到对应设计基线。",
+        "阶段验收按声明范围选择WP-006/007/008/009等必要实现，独立条件具备即可开展；开始本包不代表这些能力或整个项目已通过。",
+        "本包最终全专业接收必须满足本项目实际适用的WP-006至WP-015及WP-018交付和专业审阅条件；阶段成功不能将整个工作包标为verified。"
+      ],
+      "changeScopes": [
+        "dist/core/bim-drawings.js",
+        "dist/core/engineering-delivery.js",
+        "dist/core/native-dwg.js",
+        "dist/core/production-cad-batches.js",
+        "dist/core/production-cloud.js",
+        "dist/core/production-drawings.js",
+        "dist/core/project-documents.js",
+        "dist/core/project-dossier.js",
+        "dist/core/project-intake-archive.js",
+        "dist/core/project-pdf.js",
+        "dist/core/project-review-report.js",
+        "dist/core/sketchup-exchange.js",
+        "dist/native-dwg-ui.js",
+        "dist/project-review-editors.js",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/ENGINEERING_STANDARDS.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/acceptance/",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-016/",
+        "scripts/project-acceptance/",
+        "server/production-workspace-service.js",
+        "server/public-visitor-auth.js",
+        "server/public-visitor-budget.js",
+        "server/site-worker.js",
+        "tests/engineering-delivery.test.mjs",
+        "tests/production-cad-batches.test.mjs",
+        "tests/production-cloud-client.test.mjs",
+        "tests/production-cloud-service.test.mjs",
+        "tests/production-drawings.test.mjs",
+        "tests/project-acceptance/",
+        "tests/project-dossier.test.mjs",
+        "tests/project-intake-restore.test.mjs",
+        "tests/project-pdf.test.mjs",
+        "tests/project-review-editors.test.mjs",
+        "tests/project-review-report.test.mjs",
+        "tests/release-deployment.test.mjs",
+        "tests/sketchup-exchange.test.mjs",
+        "tests/test_production_dwg.py"
+      ]
+    },
+    {
+      "id": "WP-017",
+      "title": "更多类型、美学策略、高阶优化与规模扩展",
+      "priority": "P3",
+      "status": "planned",
+      "dependsOn": [
+        "WP-004",
+        "WP-005",
+        "WP-006"
+      ],
+      "requirements": [
+        "REQ-007",
+        "REQ-033",
+        "REQ-034"
+      ],
+      "capabilities": [
+        "CAP-005",
+        "CAP-006",
+        "CAP-008",
+        "CAP-010",
+        "CAP-021"
+      ],
+      "scenarios": [
+        "SCN-005",
+        "SCN-012"
+      ],
+      "deliverables": [
+        "按项目需求扩展更多类型、美学策略及高阶多目标优化；基本方案美学、预算和能耗取舍已在前序设计工作中落实",
+        "案例来源、复杂几何、模型规模及跨设备体验验证"
+      ],
+      "acceptance": [
+        "新增类型使用同一项目和任务合同，用户目标不被案例替代。",
+        "每项新增复杂几何和规模声明可编辑、可计算、可恢复与交付范围。",
+        "高级扩展不延后前序方案设计中的基本美学、方案比较、预算与能耗职责。"
+      ],
+      "changeScopes": [
+        "dist/agent-ui.js",
+        "dist/atlas-ui.js",
+        "dist/atlas.html",
+        "dist/bim-gpu-renderer.js",
+        "dist/core/architecture-cases.js",
+        "dist/core/architecture-massing.js",
+        "dist/core/bim-authoring-commands.js",
+        "dist/core/bim-authoring.js",
+        "dist/core/bim-federation-blender.js",
+        "dist/core/bim-model.js",
+        "dist/core/building-project.js",
+        "dist/core/building-thermal-tools.js",
+        "dist/core/building-types.js",
+        "dist/core/design-mission.js",
+        "dist/core/facade-search.js",
+        "dist/core/facade-solver.js",
+        "dist/core/operational-energy.js",
+        "dist/core/physics.js",
+        "dist/core/types/",
+        "dist/design-ui.js",
+        "dist/facade.html",
+        "dist/legacy.html",
+        "dist/mission-ui.js",
+        "dist/world.html",
+        "dist/world.js",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-017/",
+        "scripts/blender-bim-bridge.py",
+        "scripts/blender/render_mission.py",
+        "server/agent-runner.js",
+        "server/mission-runner.js",
+        "tests/agent-runner.test.mjs",
+        "tests/architecture-cases.test.mjs",
+        "tests/bim-authoring.test.mjs",
+        "tests/bim-blender-bridge.test.mjs",
+        "tests/bim-gpu.test.mjs",
+        "tests/bim-model.test.mjs",
+        "tests/building-types.test.mjs",
+        "tests/design-mission.test.mjs",
+        "tests/facade-core.test.mjs",
+        "tests/facade-radiance.test.mjs",
+        "tests/massing-building-transfer.test.mjs",
+        "tests/mission-ui.test.mjs",
+        "tests/operational-energy.test.mjs",
+        "tests/performance/",
+        "tests/types/"
+      ]
+    },
+    {
+      "id": "WP-018",
+      "title": "机电空间布置与全专业综合深化",
+      "priority": "P2",
+      "status": "planned",
+      "dependsOn": [
+        "WP-005",
+        "WP-012",
+        "WP-013",
+        "WP-014",
+        "WP-015"
+      ],
+      "requirements": [
+        "REQ-012",
+        "REQ-016",
+        "REQ-017",
+        "REQ-018",
+        "REQ-019",
+        "REQ-020",
+        "REQ-021",
+        "REQ-024",
+        "REQ-027"
+      ],
+      "capabilities": [
+        "CAP-008",
+        "CAP-009",
+        "CAP-011",
+        "CAP-016",
+        "CAP-017",
+        "CAP-018",
+        "CAP-019",
+        "CAP-020",
+        "CAP-023"
+      ],
+      "scenarios": [
+        "SCN-003",
+        "SCN-004",
+        "SCN-006"
+      ],
+      "deliverables": [
+        "系统计算到设备/管线/洞口/末端空间布置",
+        "综合净高、检修、预留预埋和安装详图"
+      ],
+      "acceptance": [
+        "系统拓扑、尺寸、标高与实际可编辑对象一致，受影响专业意见可闭环。",
+        "全专业平面/系统/剖面/节点按适用范围生成并关联计算与BIM。"
+      ],
+      "changeScopes": [
+        "dist/core/architectural-design.js",
+        "dist/core/bim-authoring-commands.js",
+        "dist/core/bim-authoring.js",
+        "dist/core/bim-drawings.js",
+        "dist/core/bim-federation-import.js",
+        "dist/core/bim-federation.js",
+        "dist/core/bim-measurement.js",
+        "dist/core/bim-mep.js",
+        "dist/core/bim-model.js",
+        "dist/core/bim-rules-spatial.js",
+        "dist/core/bim-rules.js",
+        "dist/core/building-project.js",
+        "dist/core/building-thermal-tools.js",
+        "dist/core/building-workflow.js",
+        "dist/core/construction-cost.js",
+        "dist/core/design-calculations.js",
+        "dist/core/mep-advanced-tools.js",
+        "dist/core/mep-layout/",
+        "dist/core/mep-system-design.js",
+        "dist/core/native-dwg.js",
+        "dist/core/production-cad-batches.js",
+        "dist/core/production-drawings.js",
+        "dist/native-dwg-ui.js",
+        "docs/ARCHITECTURAL_DESIGN.md",
+        "docs/BUILDING_THERMAL_V020.md",
+        "docs/DEVELOPMENT_STATE.md",
+        "docs/MEP_SYSTEM_DESIGN.md",
+        "docs/planning/IMPLEMENTATION_MAP.md",
+        "docs/planning/platform-plan.json",
+        "docs/work-packages/WP-018/",
+        "server/cde-service.js",
+        "tests/architectural-design.test.mjs",
+        "tests/bim-authoring.test.mjs",
+        "tests/bim-engineering.test.mjs",
+        "tests/bim-federation.test.mjs",
+        "tests/bim-measurement.test.mjs",
+        "tests/bim-model.test.mjs",
+        "tests/building-thermal.test.mjs",
+        "tests/cde-service.test.mjs",
+        "tests/construction-workflow.test.mjs",
+        "tests/mep-advanced-tools.test.mjs",
+        "tests/mep-layout/",
+        "tests/mep-system-design.test.mjs",
+        "tests/production-cad-batches.test.mjs",
+        "tests/production-drawings.test.mjs",
+        "tests/production-independent.test.mjs",
+        "tests/test_production_dwg.py"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "path": "dist/index.html",
+      "targetArea": "overview",
+      "workPackage": "WP-002",
+      "migration": "统一项目入口与项目任务概览；完整工具目录移至资产视图按需打开。"
+    },
+    {
+      "path": "dist/project-intake.html",
+      "targetArea": "sources",
+      "workPackage": "WP-003",
+      "migration": "作为当前项目的资料与依据视图；原件、档案与Agent任务共享项目身份。"
+    },
+    {
+      "path": "dist/design-production.html",
+      "targetArea": "tasks",
+      "workPackage": "WP-004",
+      "migration": "保留专业生产内核，接入项目任务/参数/模型和统一成果索引。"
+    },
+    {
+      "path": "dist/engineering.html",
+      "targetArea": "tasks",
+      "workPackage": "WP-003",
+      "migration": "作为专业计算兼容视图；任务、numericChecks和dossier完整接续后再收敛入口。"
+    },
+    {
+      "path": "dist/construction.html",
+      "targetArea": "model",
+      "workPackage": "WP-003",
+      "migration": "归入项目从图纸建模与出图工具；保留旧工作档案和共享建筑库关联。"
+    },
+    {
+      "path": "dist/photo-reconstruction.html",
+      "targetArea": "sources",
+      "workPackage": "WP-003",
+      "migration": "照片作为项目资料，楼梯建模和图册作为关联任务及成果；保留专用拓扑范围。"
+    },
+    {
+      "path": "dist/bim.html",
+      "targetArea": "model",
+      "workPackage": "WP-002",
+      "migration": "保留对象编辑和专业视图；顶部采用同一项目上下文及稳定导航。"
+    },
+    {
+      "path": "dist/building.html",
+      "targetArea": "model",
+      "workPackage": "WP-002",
+      "migration": "归入项目建筑创作视图，与BIM保持同一对象和修订。"
+    },
+    {
+      "path": "dist/agent.html",
+      "targetArea": "tasks",
+      "workPackage": "WP-004",
+      "migration": "通用Agent任务进入项目任务索引，场景成果及模块关联项目。"
+    },
+    {
+      "path": "dist/mission.html",
+      "targetArea": "tasks",
+      "workPackage": "WP-004",
+      "migration": "保留建筑候选执行器，明确方案派生关系及BIM回写。"
+    },
+    {
+      "path": "dist/building-mission.html",
+      "targetArea": "tasks",
+      "workPackage": "WP-004",
+      "migration": "兼容建筑委托入口，接续当前项目目标和资料。"
+    },
+    {
+      "path": "dist/native-dwg.html",
+      "targetArea": "delivery",
+      "workPackage": "WP-006",
+      "migration": "作为交付批次中的转换任务，回读结果归档；保留独立转换的外部文件交换入口。"
+    },
+    {
+      "path": "dist/atlas.html",
+      "targetArea": "assets",
+      "workPackage": "WP-017",
+      "migration": "类型与世界案例作为项目可引用资产，任务与专业适用范围明确。"
+    },
+    {
+      "path": "dist/world.html",
+      "targetArea": "assets",
+      "workPackage": "WP-017",
+      "migration": "模型和渲染作为有来源案例资产，可在项目中引用。"
+    },
+    {
+      "path": "dist/facade.html",
+      "targetArea": "model",
+      "workPackage": "WP-017",
+      "migration": "保留专项立面设计和性能工具，在当前项目内绑定实际窗/立面及工况。"
+    },
+    {
+      "path": "dist/legacy.html",
+      "targetArea": "assets",
+      "workPackage": "WP-017",
+      "migration": "历史研究入口明确标注版本和范围，保留可复查能力并归入资产。"
+    }
+  ],
+  "rules": [
+    {
+      "id": "RULE-001",
+      "text": "每个开发变更绑定稳定工作包、工程需求和验收场景，先检查已有能力和并发工作。"
+    },
+    {
+      "id": "RULE-002",
+      "text": "现有工具优先复用；新增专业能力必须说明项目输入、对象关系、输出和独立验证。"
+    },
+    {
+      "id": "RULE-003",
+      "text": "跨页面保留项目、模型、资料和任务上下文；新顶层入口登记归属和迁移关系。"
+    },
+    {
+      "id": "RULE-004",
+      "text": "旧格式迁移不得静默丢失档案、数值检查、参数来源、照片证据和历史成果。"
+    },
+    {
+      "id": "RULE-005",
+      "text": "缺资料只阻断实际依赖任务，其他独立开发/计算/草案继续；暂定值标注来源。"
+    },
+    {
+      "id": "RULE-006",
+      "text": "修改模型、输入或依据使受影响成果和复核过期；迟到结果不能覆盖新版本。"
+    },
+    {
+      "id": "RULE-007",
+      "text": "目录可发现、源码已实现、本地验证、线上执行及工程接收分别记录。"
+    },
+    {
+      "id": "RULE-008",
+      "text": "所有新增方法预定义适用范围、单位、独立参考和判据；失败和未支持项真实保留。"
+    },
+    {
+      "id": "RULE-009",
+      "text": "专业成果绑定同一发布基线；图纸张数或交换文件可解析不能替代施工深度。"
+    },
+    {
+      "id": "RULE-010",
+      "text": "既有公开访问、私有资料隔离、发布权限与自动审批拒绝约束继续有效。"
+    },
+    {
+      "id": "RULE-011",
+      "text": "规划机器清单是映射状态来源，可读台账自动生成；历史版本文档不代替当前状态。"
+    },
+    {
+      "id": "RULE-012",
+      "text": "规划门禁验证引用/文件/范围，不认证证据真实性、科学正确性、专业签审或部署。"
+    }
+  ]
+}

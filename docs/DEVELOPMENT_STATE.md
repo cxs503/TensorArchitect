@@ -6,6 +6,16 @@ Continue implementation and deployment until the real workflow covers plan/sourc
 
 ## Active work
 
+The user's 2026-12-09 direction is to plan around real engineering needs, integrate existing capabilities into that plan, and use explicit priorities to constrain subsequent development. The authoritative plan is now `PLATFORM_MASTER_PLAN.md`; `planning/platform-plan.json` is the single traceability manifest and `planning/IMPLEMENTATION_MAP.md` its generated view. `AGENTS.md`, the PR template and the planning CI gate implement the development contract. Planning inventory baseline: `6ffcc31c35ef07768b667877e1d637bf377262e8` / v0.21.1.
+
+WP-001 covers planning and governance only. Actual unified product workflows remain unverified until their own acceptance scenarios execute. The next ready implementation is WP-002 (shared project identity/context/shell), followed by WP-003 (lossless association/migration of existing dossier, building/BIM, photo, engineering/production and agent/mission workspaces). Existing numeric checks, original sources, historical outputs and unsupported fields must remain accessible. See the manifest for dependencies, acceptance and evidence; independent professional algorithms can proceed in parallel with an explicit integration path.
+
+WP-001 local validation is recorded in `planning/validation.json`: 14 planning-contract regressions plus 18 existing release/relay regressions passed (32 Node tests total), and all 15 staging-policy Python tests passed. Workflow structural comparison retained all five original jobs and their security/publication steps, adding only the planning dependency to the main verification job. One initial local release-test load failed because dependencies had not yet been installed; the record retains that failure and the successful rerun after locked `npm ci`. This receipt covers local governance validation, not a new engineering experiment, production deployment or receiving-software acceptance. GitHub checks provide the separate exact-commit CI result.
+
+P1 then connects project tasks, model changes, same-baseline delivery, input adapters, review and recoverable execution. The engineering depth items below belong to P2 work packages and retain their substantive acceptance requirements. This ordering does not defer basic aesthetics, scheme comparison, budget or energy decisions; those remain part of the current design process. No production data, billing, bindings or deployment are changed by the planning work.
+
+## Existing engineering and deployment checkpoints
+
 The v0.20 Worker initialization fix was merged in PR #37, source `13f213c194a120efd8578204e4cb938a749111bc`, and exact-source CI run `48127140963` passed. That verified release was deployed on 2026-12-09 at 00:19 UTC, mission service first and frontend second. Read `deployment-v020-20261209.json` and `deployment-v020-readonly-20261209.json` for this historical checkpoint. Subsequent production versions must be read from the live `build-info.json` and their actual deployment receipts, not inferred from the source version.
 
 Implemented v0.20 scope and limitations are in `RELEASE_0_20_0.md`. Main integrations: 29 tools, 26 actual public synthetic tasks, 103 CAD sheets, physical straight reinforcement with IFC, explicitly verified units, failed-result retention, annual complete data/report handling and bounded CAD batches. Native batch import and exact browser acceptance belong to the same release.
@@ -18,7 +28,7 @@ The real attempt to add `AGENT_MODULE_LOADER` was rejected by Cloudflare with HT
 
 Source-bound generated-model patches, conflict/ownership checks and complete writeback into coordinated BIM remain separate work. Check current branches and ongoing changes before starting another implementation.
 
-## Next substantive engineering work
+## Engineering depth backlog (scheduled by the master plan)
 
 1. Extend beyond the current linear in-plane membrane: plate bending, shells, walls with openings and foundation analysis; then geotechnical inputs, raft/pile/punching/soil interaction. Preserve explicit material/mesh/support/load inputs and analytical-model/BIM identities. Do not label the current isolated wall membrane as complete wall design.
 2. Complete member design and detailing: axial/biaxial/shear/torsion checks, load-envelope links, rebar anchorage/laps/stirrups/joints and seismic detailing. Do not relabel existing straight bars as a complete reinforcement design.

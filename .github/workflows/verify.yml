@@ -2,6 +2,7 @@ name: Verify TensorArchitect
 on:
   push:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,6 +10,28 @@ concurrency:
   group: tensorarchitect-verify-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  platform-plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify engineering requirements, capability map and registered routes
+        run: node scripts/verify-platform-plan.mjs
+      - name: Check the generated implementation map matches the plan
+        run: node scripts/render-platform-plan.mjs --check
+      - name: Exercise planning contract rejection cases
+        run: node --test tests/platform-plan.test.mjs
+      - name: Verify PR work packages, evidence and actual change scope
+        if: github.event_name == 'pull_request'
+        env:
+          PLATFORM_PLAN_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/verify-platform-plan.mjs --pr-event "$GITHUB_EVENT_PATH" --base-ref "$PLATFORM_PLAN_BASE_SHA"
+
   release-staging-policy:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -148,7 +171,7 @@ jobs:
           retention-days: 14
 
   verify:
-    needs: [independent-engineering, blender-bridge, release-staging-policy]
+    needs: [independent-engineering, blender-bridge, release-staging-policy, platform-plan]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
