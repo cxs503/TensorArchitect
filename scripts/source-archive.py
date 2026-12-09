@@ -44,11 +44,11 @@ def source_files(directory):
             yield entry
 
 
-included = [root / name for name in ['README.md', 'CHANGELOG.md', 'package.json', 'package-lock.json', 'drizzle.config.ts', '.gitignore', 'LICENSE']]
+included = [root / name for name in ['README.md', 'CHANGELOG.md', 'AGENTS.md', 'package.json', 'package-lock.json', 'drizzle.config.ts', '.gitignore', 'LICENSE']]
 for folder in ['dist', 'tests', 'docs', 'scripts', 'examples', '.github', 'server', 'db', 'drizzle', 'native']:
     included.extend(source_files(root / folder))
 entries = []
-with ZipFile(out, 'w', ZIP_DEFLATED) as archive:
+with ZipFile(out, 'w', ZIP_DEFLATED, compresslevel=9) as archive:
     for p in sorted(set(included)):
         rel = p.relative_to(root)
         if p.is_symlink() or not p.is_file() or p == out or excluded(rel):
@@ -58,7 +58,10 @@ with ZipFile(out, 'w', ZIP_DEFLATED) as archive:
         data = p.read_bytes()
         info = ZipInfo.from_file(p, 'TensorArchitect/' + rel.as_posix())
         info.compress_type = ZIP_DEFLATED
-        archive.writestr(info, data)
+        # Explicit ZipInfo objects do not inherit ZipFile's compression level.
+        # Use standard DEFLATE at its highest level without removing source,
+        # evidence or corresponding-source/license bytes to fit the asset limit.
+        archive.writestr(info, data, compresslevel=9)
         entries.append({'path': rel.as_posix(), 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()})
     by_path = {row['path']: row for row in entries}
     required = [
@@ -85,10 +88,21 @@ with ZipFile(out, 'w', ZIP_DEFLATED) as archive:
     missing = [name for name in native_required if name not in by_path]
     if missing:
         raise ValueError('Portable DWG source archive is missing required files: '+', '.join(missing))
+    planning_required = [
+        'AGENTS.md', 'docs/PLATFORM_MASTER_PLAN.md', 'docs/DEVELOPMENT_STATE.md',
+        'docs/planning/platform-plan.json', 'docs/planning/IMPLEMENTATION_MAP.md',
+        'scripts/render-platform-plan.mjs', 'scripts/verify-platform-plan.mjs',
+        'tests/platform-plan.test.mjs', 'tests/test_source_archive.py',
+        '.github/PULL_REQUEST_TEMPLATE.md',
+    ]
+    missing = [name for name in planning_required if name not in by_path]
+    if missing:
+        raise ValueError('Portable planning source archive is missing required files: '+', '.join(missing))
     manifest = {
         'format': 'tensorarchitect-source-archive', 'schemaVersion': 1,
         'version': version, 'files': entries, 'requiredBimFiles': required,
         'requiredNativeDwgFiles': native_required,
+        'requiredPlanningFiles': planning_required,
         'excludedGeneratedDeliveries': 'Downloads, local artifacts, compiled worker output and separately supplied binary Blender/PDF deliveries are not nested in this source archive.',
         'verification': 'Hashes describe the actual archived file bytes; they do not imply a new browser, rendering, cloud or engineering execution.',
     }
@@ -98,4 +112,8 @@ with ZipFile(out) as archive:
         raise ValueError('The distributed IFC runtime is not a WebAssembly module')
     if archive.testzip() is not None:
         raise ValueError('Source archive failed CRC verification')
+    for entry in entries:
+        data = archive.read('TensorArchitect/' + entry['path'])
+        if len(data) != entry['bytes'] or hashlib.sha256(data).hexdigest() != entry['sha256']:
+            raise ValueError('Source archive failed content hash verification: ' + entry['path'])
 print(str(out))

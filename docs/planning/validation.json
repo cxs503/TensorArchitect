@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-09T03:11:52.700172+00:00",
+  "scope": "WP-001 / REQ-035 / SCN-013 — local platform planning and development contract",
+  "baseCommit": "6ffcc31c35ef07768b667877e1d637bf377262e8",
+  "status": "local-validation-passed",
+  "environment": {
+    "node": "v24.22.3",
+    "python": "Python 3.12.16"
+  },
+  "inventory": {
+    "requirements": 36,
+    "baselineCapabilities": 25,
+    "newGovernanceCapabilities": 1,
+    "workPackages": 18,
+    "scenarios": 13,
+    "registeredRootHtmlEntries": 16
+  },
+  "observedChecks": [
+    {
+      "command": "node --test tests/platform-plan.test.mjs tests/release-relay.test.mjs tests/release-deployment.test.mjs",
+      "passed": 32,
+      "failed": 0,
+      "composition": {
+        "planningContract": 14,
+        "existingReleaseAndRelay": 18
+      }
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_stage_cloudflare_publish.py -v",
+      "passed": 15,
+      "failed": 0
+    },
+    {
+      "command": "npm run plan:check",
+      "result": "passed; references, coverage, paths, dependencies and root HTML registration"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "result": "passed; deterministic generated map matches manifest"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "method": "Parse base and working YAML/JSON and compare their structures",
+      "result": "All five existing workflow jobs preserved except verify.needs appends platform-plan; original permissions/concurrency/publication rules and package fields preserved; only plan scripts and planning job/PR edited trigger added."
+    },
+    {
+      "method": "verifyPlatformPlan with actual proposed PR body and git diff --cached file list",
+      "result": "passed; WP-001 / REQ-035 / SCN-013 and all 16 proposed file paths validated"
+    }
+  ],
+  "retainedAttempts": [
+    {
+      "command": "node --test tests/platform-plan.test.mjs tests/release-relay.test.mjs tests/release-deployment.test.mjs",
+      "result": "initial attempt: 24 passed, 1 file failed to load",
+      "reason": "ERR_MODULE_NOT_FOUND for esbuild before dependency installation",
+      "resolution": "npm ci --no-audit --no-fund installed 24 locked packages; exact same test command then passed 32/32."
+    },
+    {
+      "command": "git diff --cached --check",
+      "result": "two intentional Markdown hard-break spaces were flagged on initial staging",
+      "resolution": "replaced hard breaks with blank paragraphs; staged whitespace check rerun"
+    }
+  ],
+  "reviewedCorrections": [
+    "P1 real-project phase acceptance starts before all P2 disciplines; final full-scope acceptance remains conditional.",
+    "Smoke control and architectural/site fire responsibilities explicitly assigned to WP-012 and WP-015.",
+    "Independent site, architectural and interior method verification assigned to WP-015 / SCN-008.",
+    "Historical execution reports remain references; later package scopes use new package-specific evidence directories.",
+    "Every declared PR work package must have at least one associated declared requirement and scenario."
+  ],
+  "ci": {
+    "status": "not-recorded-by-this-local-receipt",
+    "note": "GitHub Actions separately evaluates push commits and the PR merge result; PR checkout uses its default merge SHA."
+  },
+  "limits": [
+    "Only WP-001 and SCN-013 are verified by this planning change; all 12 unified product/engineering scenarios remain planned.",
+    "Planning checks enforce explicit references and file scopes; they do not attest evidence truth or engineering correctness.",
+    "Existing discipline evidence is inventoried, not re-executed as a new professional experiment in this local receipt.",
+    "No production project data, runtime deployment, billing, bindings or access policy changed."
+  ],
+  "sourceBinding": {
+    "method": "SHA-256 of changed repository files; this receipt is excluded to avoid self-reference.",
+    "files": {
+      ".github/PULL_REQUEST_TEMPLATE.md": "065bc5e4d4c9da0eaac3a245a6dbaf978ea2193060c758c42543e2ac47c5490e",
+      ".github/workflows/verify.yml": "2baf0d34284fa784b07741a9d98c3e639d4b6da575f41b38f044b24c0b1b6b64",
+      "AGENTS.md": "d5518f82101d9799fe18ea5ba6c9b8772732f7063851d2378afdd3cb9a524c6d",
+      "README.md": "78b91a8e4cced276c5ba99432dbb9ec99473f73b735f216a9f480a383ba46fbb",
+      "docs/ARCHITECTURE_PLATFORM.md": "8e5d87c40fc5f974d630b3d2a0b0f151cdd6949f02f56a92c63d2e7f9e7dc4dc",
+      "docs/BUILDING_DESIGN_STACK.md": "97b8f6bf70eb0c291dfc2c9a2b013501f0159d68044be6a6451c6b389f79e74d",
+      "docs/DEVELOPMENT_STATE.md": "d32702cb27a173a5b9a2e8186e39df6a14b0acfd88530d036508f3a9dccdbdfb",
+      "docs/PLATFORM_MASTER_PLAN.md": "58e830648926a707348391d798721311a4501c34d853404bce38f469fc731912",
+      "docs/ROADMAP.md": "da249af4476a7094a9c4335688b18da3e2219d5bdcd2a4a02ec4d81785edea1c",
+      "docs/planning/IMPLEMENTATION_MAP.md": "e8da3f67afc39b44ea9532a99a464a517319eec646a81f850f5dcb01906ec02c",
+      "docs/planning/platform-plan.json": "4b9c0c453ed9134d5f1e87f3aa8768a38e552c4dbc76445beec96ecd9fa37840",
+      "package.json": "58c2ae19e5f5ef4cec0f64872564f692c2dc2cf904a87b52f6e1882894e4a013",
+      "scripts/render-platform-plan.mjs": "6d0c98a7fc942c2b53c4e210c375005783e90c8eea2af2ec43756daca1506bfd",
+      "scripts/verify-platform-plan.mjs": "4efe178053e1210640475f8b4ad43f2ff8ef3ea6bacc9ed3af0b245cfda7680d",
+      "tests/platform-plan.test.mjs": "29320e0848b5a8d58449f08a8b28334589ec769d45ae469d27b15655a1c386b4"
+    }
+  }
+}

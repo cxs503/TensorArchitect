@@ -8,6 +8,8 @@
     "build": "node scripts/release.mjs",
     "test": "node --test --test-concurrency=4 tests/*.test.mjs",
     "check": "node scripts/check.mjs",
+    "plan:check": "node scripts/verify-platform-plan.mjs",
+    "plan:render": "node scripts/render-platform-plan.mjs",
     "dev": "node scripts/devserver.mjs",
     "predev": "node scripts/vendor-pdfjs.mjs",
     "vendor:pdf": "node scripts/vendor-pdfjs.mjs",
