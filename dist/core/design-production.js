@@ -9,6 +9,7 @@ import {listProductionTools,runProductionTool,productionCalculationBook,producti
 import {createProductionSheets,productionSheetFiles} from './production-drawings.js';
 import {createProductionCadBatches} from './production-cad-batches.js';
 import {PRODUCTION_UNIT_CONVERSIONS,validateProductionConversion,convertProductionBinding} from './production-unit-conversion.js';
+import {normalizeEngineeringImports,verifyEngineeringImports,readEngineeringSource} from './project-migration/engineering-evidence.js';
 import {PRODUCTION_MAX_BYTES,checkJSON,plain,text,id,choice,rows,unique,finite,pathParts,readPath,writePath,clone,json,hashJSON,sha256,utf8,escapeHTML,csv,validateFileNames,validTime} from './production-data.js';
 export {listProductionTools,PRODUCTION_MAX_BYTES};
 export {PRODUCTION_UNIT_CONVERSIONS};
@@ -35,7 +36,7 @@ export function createDesignProduction({project=null,name='全专业设计生产
  return normalizeDesignProduction({format:PRODUCTION_FORMAT,schemaVersion:1,name,revision:1,project,sources:[],parameters:[],tasks:[],reviews:[],requiredDisciplines:[...disciplineIds]});
 }
 export function normalizeDesignProduction(input){
- checkJSON(input);plain(input,['format','schemaVersion','name','revision','project','sources','parameters','tasks','reviews','requiredDisciplines'],'设计生产工作区');
+ checkJSON(input);plain(input,['format','schemaVersion','name','revision','project','sources','parameters','tasks','reviews','requiredDisciplines','engineeringImports'],'设计生产工作区');
  if(input.format!==PRODUCTION_FORMAT||input.schemaVersion!==1)throw new TypeError('设计生产文件格式或版本不支持');if(!Number.isSafeInteger(input.revision)||input.revision<1)throw new TypeError('工作区修订须为正整数');
  const project=input.project===null?null:normalizeBuildingProject(input.project),requiredDisciplines=unique(rows(input.requiredDisciplines,'专业范围',10).map(v=>choice(v,disciplineIds,'专业')),'专业');if(!requiredDisciplines.length)throw new TypeError('至少选择一个专业');
  const sources=rows(input.sources,'资料来源',1000).map(s=>{plain(s,['id','name','format','version','sha256','status','note'],'资料');return {id:id(s.id),name:text(s.name,'资料名称',500),format:text(s.format,'资料格式',100),version:text(s.version,'资料版本',200,true),sha256:hash(s.sha256,'资料摘要',true),status:choice(s.status,['pending','received','selected','superseded'],'资料状态'),note:text(s.note??'','资料说明',4000,true)};});unique(sources.map(s=>s.id),'资料ID');
@@ -63,7 +64,8 @@ export function normalizeDesignProduction(input){
  for(const t of tasks){const deps=unique([...new Set([...t.dependsOn,...t.bindings.filter(b=>b.source.kind==='task').map(b=>b.source.id)])],'前置任务');for(const dep of deps)if(dep===t.id||!taskIds.has(dep))throw new TypeError('任务依赖无效 '+t.id+' → '+dep);}
  topological(tasks);
  const reviews=rows(input.reviews,'校审记录',1000).map(r=>{plain(r,['id','taskId','role','reviewer','date','decision','resultSHA256','note'],'校审记录');const taskId=id(r.taskId);if(!taskIds.has(taskId))throw new TypeError('校审任务不存在');return {id:id(r.id),taskId,role:choice(r.role,['designer','checker','reviewer'],'校审角色'),reviewer:text(r.reviewer,'记录人',200),date:validTime(r.date),decision:choice(r.decision,['accepted','changes-requested'],'校审决定'),resultSHA256:hash(r.resultSHA256,'校审成果摘要'),note:text(r.note??'','校审说明',4000,true)};});unique(reviews.map(r=>r.id),'校审ID');
- return {format:PRODUCTION_FORMAT,schemaVersion:1,name:text(input.name,'项目名称',500),revision:input.revision,project,sources,parameters,tasks,reviews,requiredDisciplines};
+ return {format:PRODUCTION_FORMAT,schemaVersion:1,name:text(input.name,'项目名称',500),revision:input.revision,project,sources,parameters,tasks,reviews,requiredDisciplines,
+  ...(input.engineeringImports!==undefined?{engineeringImports:normalizeEngineeringImports(input.engineeringImports)}:{})};
 }
 function dependencies(t){return [...new Set([...t.dependsOn,...t.bindings.filter(b=>b.source.kind==='task').map(b=>b.source.id)])];}
 function topological(tasks){const visited=new Set(),active=new Set(),out=[],map=new Map(tasks.map(t=>[t.id,t]));function visit(t){if(active.has(t.id))throw new TypeError('专业任务依赖存在环');if(visited.has(t.id))return;active.add(t.id);for(const dep of dependencies(t))visit(map.get(dep));active.delete(t.id);visited.add(t.id);out.push(t);}tasks.forEach(visit);return out;}
@@ -85,6 +87,11 @@ export function createProductionExample(){
 function issue(kind,message,extra={}){return {id:kind+'-'+(extra.taskId??extra.parameterId??'project'),kind,message,...extra};}
 export async function runDesignProduction(input,{createdAt=new Date().toISOString()}={}){
  const w=normalizeDesignProduction(input),time=validTime(createdAt),projectKey=w.project?buildingProjectKey(w.project):null,objects=w.project?listBimObjects(w.project):[],objectMap=new Map(objects.map(o=>[o.id,o])),params=new Map(w.parameters.map(p=>[p.id,p])),completed=new Map(),tools=new Map(listProductionTools().map(t=>[t.id,t])),issues=[];
+ const engineeringImports=await verifyEngineeringImports(w.engineeringImports??[]);
+ for(const record of engineeringImports.filter(row=>row.status==='active')){
+  if(record.report.numericChecksCount)issues.push({id:'legacy-numeric-checks-'+record.id,kind:'legacy-numeric-checks',sourceId:record.id,message:record.sourceName+' 的 '+record.report.numericChecksCount+' 项旧数值检查已完整保留，尚未针对当前生产结果重新执行；不能视为本轮通过。'});
+  if(record.report.retainedOnly.length)issues.push({id:'legacy-unmapped-'+record.id,kind:'legacy-unmapped',sourceId:record.id,message:record.sourceName+' 有 '+record.report.retainedOnly.length+' 处来源字段仅保留原值，详见迁移报告；相关未知任务扩展须复核后启用。'});
+ }
  for(const p of w.parameters)if(p.status==='missing')issues.push(issue('missing-parameter',p.label+' 尚未提供',{parameterId:p.id,discipline:p.discipline,unit:p.unit,source:p.source}));
  for(const s of w.sources)if(s.status==='pending')issues.push(issue('missing-source',s.name+' 待接收',{sourceId:s.id}));
  for(const t of topological(w.tasks)){
@@ -128,6 +135,13 @@ export async function createProductionDelivery(input,options={}){
  const w=normalizeDesignProduction(input),r=await runDesignProduction(w,options),files=[],sheetIndex=[];let total=0;
  const add=(name,content,mime='application/json')=>{const size=typeof content==='string'?utf8.encode(content).length:content.length;total+=size;if(total>128*1024*1024)throw new RangeError('生产交付包超过128 MiB，请拆分任务');files.push({name,content,mime});};
  add('design-production.json',deliveryJSON(w));const {html,...report}=r;add('production-report.json',deliveryJSON(report));add('production-report.html',html,'text/html');
+ for(const record of w.engineeringImports??[]){
+  const stem='legacy-engineering/'+buildingDrawingFileId(record.id),source=readEngineeringSource(record.sourceText);
+  add(stem+'/source-workspace.json',record.sourceText);
+  add(stem+'/migration-report.json',json({id:record.id,status:record.status,sourceName:record.sourceName,sourceSHA256:record.sourceSHA256,sourceReference:record.sourceReference,importedAt:record.importedAt,...record.report}));
+  if(source.dossier!=null)add(stem+'/dossier.json',deliveryJSON(source.dossier));
+  if(source.design?.numericChecks!==undefined)add(stem+'/numeric-checks.json',deliveryJSON(source.design.numericChecks));
+ }
  add('missing-and-review.csv',csv([['类型','专业','任务','参数','内容'],...r.issues.map(i=>[i.kind,i.discipline,i.taskId,i.parameterId,i.message])]),'text/csv');
  add('parameters.csv',csv([['ID','名称','专业','值','单位','状态','来源'],...w.parameters.map(p=>[p.id,p.label,p.discipline,JSON.stringify(p.value),p.unit,p.status,p.source])]),'text/csv');
  for(const task of r.tasks){

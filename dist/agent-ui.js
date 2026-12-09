@@ -1,4 +1,5 @@
 import {browserUUID} from './core/browser-ids.js';
+import {getPlatformLibrary,currentProjectId,ensureProjectContext,projectHref,registerProjectNavigationGuard,announceProjectSave} from './core/project/browser-context.js';
 /** Agent workbench. The UI reads persisted tasks; polling never starts work. */
 import {normalizeAgentScene, agentSceneMesh} from './core/agent-scene.js';
 import {rasterizeBuildingFaces} from './building-viewer.js';
@@ -174,12 +175,51 @@ function clearError(element) { element.textContent='';element.hidden=true; }
 function rawDetails(value,label='查看完整记录') { let json;try{json=JSON.stringify(value,null,2);}catch{return '';}if(!json)return '';return '<details class="raw-detail"><summary>'+esc(label)+'</summary><pre>'+esc(json.slice(0,40000))+(json.length>40000?'\n…完整记录请下载。':'')+'</pre></details>'; }
 function bulletList(values) { const items=list(values);return items.length?'<ul class="detail-list">'+items.map(item=>'<li>'+esc(text(item)||JSON.stringify(item))+'</li>').join('')+'</ul>':''; }
 
+/** A goal can move to another workbench before any remote task is submitted. */
+export function createAgentHomeNavigationGuard({isBusy,readPayload,hasProject,ensureProject,persist,flush,readSavedFingerprint}) {
+  let operation=null;
+  return ()=>{
+    if(operation)return operation;
+    operation=(async()=>{
+      if(isBusy())throw new Error('设计任务正在提交，请确认任务创建结果后再切换项目。');
+      const value=readPayload(),draft=value.draft??{},hasInput=[draft.brief,draft.title,draft.conditions].some(value=>typeof value==='string'&&value.trim())||draft.pending!=null||value.taskRefs?.length>0;
+      if(!hasProject()&&hasInput)await ensureProject();
+      if(isBusy())throw new Error('设计任务正在提交，请确认任务创建结果后再切换项目。');
+      await persist();await flush();
+      if(isBusy())throw new Error('设计任务正在提交，请确认任务创建结果后再切换项目。');
+      if(JSON.stringify(readPayload())!==readSavedFingerprint())throw new Error('保存期间设计目标又有修改，请完成输入后再切换。');
+    })().finally(()=>{operation=null;});
+    return operation;
+  };
+}
+
 async function installHome(doc) {
-  const $=id=>doc.getElementById(id),draft=saved(DRAFT_KEY)||{};let configured=false,busy=false,modules=[],filter='all',pending=draft.pending||null;
+  const loadingControls=[...doc.querySelectorAll('#agent-commission input,#agent-commission textarea,#agent-commission button')].map(element=>({element,disabled:element.disabled}));
+  for(const {element} of loadingControls)element.disabled=true;
+  const $=id=>doc.getElementById(id);let projectId=currentProjectId(),workspaceRevision=0,taskRefs=[],project=null,saveQueue=Promise.resolve(),lastSaved=null,projectCreation=null;
+  if(projectId){project=await(await getPlatformLibrary()).get(projectId);if(!project)throw new Error('所选工程项目不存在，未读取其他项目的设计目标。');}
+  const snapshot=projectId?await(await getPlatformLibrary()).getWorkspace(projectId,'agent'):null;
+  const draft=projectId?(snapshot?.payload?.draft??{}):(saved(DRAFT_KEY)||{});
+  workspaceRevision=snapshot?.revision??0;taskRefs=snapshot?.payload?.taskRefs??[];
+  let configured=false,busy=false,modules=[],filter='all',pending=draft.pending||null;
   for(const [id,key] of [['agent-brief','brief'],['agent-title','title'],['agent-conditions','conditions']])if(typeof draft[key]==='string')$(id).value=draft[key];
-  const store=()=>save(DRAFT_KEY,{brief:$('agent-brief').value,title:$('agent-title').value,conditions:$('agent-conditions').value,pending});
-  $('agent-commission').addEventListener('input',store);
-  for(const button of doc.querySelectorAll('[data-prompt]'))button.addEventListener('click',()=>{$('agent-brief').value=AGENT_PROMPTS[button.dataset.prompt];pending=null;store();$('agent-brief').focus();});
+  for(const {element,disabled} of loadingControls)element.disabled=disabled;
+  const payload=()=>({draft:{brief:$('agent-brief').value,title:$('agent-title').value,conditions:$('agent-conditions').value,pending},taskRefs:[...taskRefs]});
+  lastSaved=JSON.stringify(payload());
+  const ensureHomeProject=()=>{
+    if(projectId)return Promise.resolve(project);
+    return projectCreation??=(ensureProjectContext({name:$('agent-title').value.trim()||$('agent-brief').value.trim().slice(0,60)||'设计项目',stage:'S1'}).then(value=>{project=value;projectId=value.id;lastSaved=null;return value;}).finally(()=>{projectCreation=null;}));
+  };
+  const store=()=>{
+    const captured=payload(),fingerprint=JSON.stringify(captured);
+    if(!projectId){try{localStorage.setItem(DRAFT_KEY,JSON.stringify(captured.draft));lastSaved=fingerprint;return Promise.resolve();}catch(error){return Promise.reject(new Error('设计目标尚未保存，请保留当前页面。'+error.message));}}
+    const operation=saveQueue.catch(()=>{}).then(async()=>{if(fingerprint===lastSaved)return;const record=await(await getPlatformLibrary()).saveWorkspace(projectId,'agent',captured,{expectedRevision:workspaceRevision,source:{kind:'agent-home-local-references'}});workspaceRevision=record.revision;lastSaved=fingerprint;announceProjectSave('agent',record.revision);});
+    saveQueue=operation;return operation;
+  };
+  const keepDraft=()=>store().catch(error=>errorInto($('agent-form-error'),error));
+  $('agent-commission').addEventListener('input',keepDraft);
+  for(const button of doc.querySelectorAll('[data-prompt]'))button.addEventListener('click',()=>{$('agent-brief').value=AGENT_PROMPTS[button.dataset.prompt];pending=null;keepDraft();$('agent-brief').focus();});
+  registerProjectNavigationGuard(createAgentHomeNavigationGuard({isBusy:()=>busy,readPayload:payload,hasProject:()=>!!projectId,ensureProject:ensureHomeProject,persist:store,flush:()=>saveQueue,readSavedFingerprint:()=>lastSaved}));
   async function service() {
     try {
       const result=await agentRequest('/api/agent/status');configured=result.configured===true;
@@ -193,8 +233,9 @@ async function installHome(doc) {
   async function tasks() {
     $('refresh-agent-tasks').disabled=true;
     try {
-      const result=await agentRequest('/api/agent/tasks'),items=list(result.tasks).filter(task=>TASK_ID.test(task.id||''));
-      $('agent-tasks').innerHTML=items.length?items.slice(0,18).map(task=>{const status=agentTaskPresentation(task.status),module=agentModulePresentation(task.module);return '<a class="task-card" href="'+esc(agentTaskURL(task.id))+'"><div class="task-card-head">'+badge(status.label,status.tone)+'<time>'+esc(date(task.updatedAt||task.createdAt))+'</time></div><h3>'+esc(task.title||'设计任务')+'</h3><p>'+esc(task.brief||task.summary||STAGE[task.stage]||'打开任务查看实际记录。')+'</p><div class="task-card-bottom"><span>'+esc(task.scene||task.hasScene||task.objectCount>0?'已保存模型'+(task.objectCount?' · '+num(task.objectCount,0)+' 个对象':''):STAGE[task.stage]||status.label)+'</span><span>'+esc(task.module?module.label:'查看任务')+'</span></div></a>';}).join(''):empty('从一个新目标开始','描述想完成的工作，生成的模型、模块与执行记录会保存在这里。');
+      const result=await agentRequest('/api/agent/tasks'),items=list(result.tasks).filter(task=>TASK_ID.test(task.id||'')&&(!projectId||taskRefs.some(ref=>ref.id===task.id)));
+      $('tasks-title').textContent=projectId?'本项目的设计任务与成果':'当前访客会话的设计任务';
+      $('agent-tasks').innerHTML=items.length?items.slice(0,18).map(task=>{const status=agentTaskPresentation(task.status),module=agentModulePresentation(task.module),href=project?projectHref(agentTaskURL(task.id),project):agentTaskURL(task.id);return '<a class="task-card" data-project-explicit href="'+esc(href)+'"><div class="task-card-head">'+badge(status.label,status.tone)+'<time>'+esc(date(task.updatedAt||task.createdAt))+'</time></div><h3>'+esc(task.title||'设计任务')+'</h3><p>'+esc(task.brief||task.summary||STAGE[task.stage]||'打开任务查看实际记录。')+'</p><div class="task-card-bottom"><span>'+esc(task.scene||task.hasScene||task.objectCount>0?'已保存模型'+(task.objectCount?' · '+num(task.objectCount,0)+' 个对象':''):STAGE[task.stage]||status.label)+'</span><span>'+esc(task.module?module.label:'查看任务')+'</span></div></a>';}).join(''):empty(projectId?'本项目尚无可读取的设计任务':'从一个新目标开始','任务访问以当前访客会话实际权限为准。创建后的任务会关联当前项目；旧任务不会按名称自动并入。');
     } catch(error) { $('agent-tasks').innerHTML=empty('暂时无法读取任务',error.message); }
     finally { $('refresh-agent-tasks').disabled=false; }
   }
@@ -232,11 +273,14 @@ async function installHome(doc) {
   $('agent-commission').addEventListener('submit',async event=>{
     event.preventDefault();if(busy||!configured)return;busy=true;$('agent-submit').disabled=true;$('agent-submit').textContent='正在创建任务…';clearError($('agent-form-error'));
     try {
+      await ensureHomeProject();
       const payload=agentTaskPayload({brief:$('agent-brief').value,title:$('agent-title').value,conditions:$('agent-conditions').value});
-      pending=agentSubmissionIdentity(payload,pending,()=>'create-'+browserUUID());payload.idempotencyKey=pending.key;store();
+      pending=agentSubmissionIdentity(payload,pending,()=>'create-'+browserUUID());payload.idempotencyKey=pending.key;await store();
       const result=await agentRequest('/api/agent/tasks',{method:'POST',body:payload});
       if(!TASK_ID.test(result.task?.id||''))throw new Error('服务未返回任务编号，请刷新任务列表确认实际状态。');
-      pending=null;store();location.assign('./agent.html?id='+encodeURIComponent(result.task.id));
+      if(!taskRefs.some(ref=>ref.id===result.task.id))taskRefs.push({id:result.task.id,createdAt:result.task.createdAt??new Date().toISOString()});
+      const submitted=pending;pending=null;try{await store();}catch(error){pending=submitted;throw new Error('任务 '+result.task.id+' 已创建，但项目关联未保存：'+error.message+' 请保留页面并重试同一任务。');}
+      location.assign(projectHref('./agent.html?id='+encodeURIComponent(result.task.id),project));
     } catch(error){errorInto($('agent-form-error'),error);}
     finally{busy=false;$('agent-submit').disabled=!configured;$('agent-submit').textContent='开始设计';}
   });
@@ -246,8 +290,17 @@ async function installHome(doc) {
 async function installTask(doc) {
   const $=id=>doc.getElementById(id),query=new URLSearchParams(location.search),id=query.get('id'),iteration=query.has('iteration')?Number(query.get('iteration')):undefined,historical=iteration!==undefined;
   if(!TASK_ID.test(id||'')){ $('task-loading').innerHTML=empty('还没有选择任务','从首页打开一个已保存任务，或提出新的设计目标。')+'<p><a class="button primary" href="./">返回任务工作台</a></p>';return; }
-  if(!agentTaskURL(id,iteration)){ $('task-loading').innerHTML=empty('版本编号无效','请从任务的版本列表重新打开已保存成果。')+'<p><a class="button primary" href="'+esc(agentTaskURL(id))+'">打开当前任务</a></p>';return; }
-  if(historical){$('task-latest').hidden=false;$('task-latest').href=agentTaskURL(id);}
+  const projectId=currentProjectId();let project=null;
+  if(projectId){
+    const library=await getPlatformLibrary();project=await library.get(projectId);
+    const workspace=project?await library.getWorkspace(projectId,'agent'):null;
+    if(!project||!workspace?.payload?.taskRefs?.some(ref=>ref.id===id)){
+      $('task-loading').innerHTML=empty('任务与当前项目不匹配','此任务尚未登记在当前工程项目中。请从所属项目的任务列表打开；项目名称和访客访问权限不能替代任务关联。')+'<p><a class="button primary" href="./index.html">返回项目总览</a></p>';return;
+    }
+  }
+  const taskLink=round=>{const href=agentTaskURL(id,round);return href&&project?projectHref(href,project):href;};
+  if(!taskLink(iteration)){ $('task-loading').innerHTML=empty('版本编号无效','请从任务的版本列表重新打开已保存成果。')+'<p><a class="button primary" data-project-explicit href="'+esc(taskLink())+'">打开当前任务</a></p>';return; }
+  if(historical){$('task-latest').hidden=false;$('task-latest').href=taskLink();$('task-latest').setAttribute('data-project-explicit','');}
   const stateKey='tensorarchitect-agent-task-'+id,local=saved(stateKey)||{};
   const state={task:null,tab:TABS.includes(location.hash.slice(1))?location.hash.slice(1):TABS.includes(local.tab)?local.tab:'results',busy:false,fetching:false,poll:null,disposed:false,viewer:null,sceneSignature:null,readAt:null,pending:local.pending||null};
   $('agent-feedback').value=typeof local.feedback==='string'?local.feedback:'';
@@ -300,7 +353,7 @@ async function installTask(doc) {
   function renderVersions(task) {
     const iterations=list(task.iterations);
     const rows=[...iterations,{iteration:task.iteration,revision:task.revision,brief:task.brief,createdAt:task.createdAt,updatedAt:task.updatedAt,status:task.status,current:!historical,viewed:true}];
-    $('task-versions').innerHTML=rows.slice().reverse().map((version,index)=>{const status=agentTaskPresentation(version.status),round=version.iteration??rows.length-index,href=agentTaskURL(id,version.current?undefined:round);return '<article class="version-card"><div class="version-top"><h3>第 '+esc(round)+' 轮'+(version.current?' · 当前':version.viewed?' · 正在查看':'')+'</h3>'+(version.updatedAt||version.createdAt?'<time>'+esc(date(version.updatedAt||version.createdAt))+'</time>':'')+'</div><p class="preserve-lines">'+esc(version.feedback||version.brief||version.summary||'此轮任务记录已保留。')+'</p>'+badge(status.label,status.tone)+(version.moduleId?'<p class="field-help">模块 '+esc(version.moduleId)+'</p>':'')+rawDetails(version,'查看版本记录')+(href&&!version.viewed?'<p><a class="button secondary small" href="'+esc(href)+'">打开本轮成果</a></p>':'')+'</article>';}).join('');
+    $('task-versions').innerHTML=rows.slice().reverse().map((version,index)=>{const status=agentTaskPresentation(version.status),round=version.iteration??rows.length-index,href=taskLink(version.current?undefined:round);return '<article class="version-card"><div class="version-top"><h3>第 '+esc(round)+' 轮'+(version.current?' · 当前':version.viewed?' · 正在查看':'')+'</h3>'+(version.updatedAt||version.createdAt?'<time>'+esc(date(version.updatedAt||version.createdAt))+'</time>':'')+'</div><p class="preserve-lines">'+esc(version.feedback||version.brief||version.summary||'此轮任务记录已保留。')+'</p>'+badge(status.label,status.tone)+(version.moduleId?'<p class="field-help">模块 '+esc(version.moduleId)+'</p>':'')+rawDetails(version,'查看版本记录')+(href&&!version.viewed?'<p><a class="button secondary small" data-project-explicit href="'+esc(href)+'">打开本轮成果</a></p>':'')+'</article>';}).join('');
   }
   function render(task) {
     state.task=task;$('task-loading').hidden=true;$('task-workspace').hidden=false;

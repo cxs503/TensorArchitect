@@ -1,0 +1,307 @@
+{
+  "format": "tensorarchitect-model-workspace-browser-validation",
+  "workPackage": "WP-002",
+  "scenarioIds": [
+    "SCN-001",
+    "SCN-007",
+    "SCN-010"
+  ],
+  "startedAt": "2026-12-09T05:40:17.358Z",
+  "scope": "Real local Chromium UI; public synthetic models, engineering inputs and legacy workspaces; no cloud or professional-engineering verification",
+  "sourceBefore": {
+    "scripts/validate-project-models.mjs": "2a236e48d06e04fb9b89e0de2f1236d715a53f533a31710acb0669970add53c7",
+    "dist/bim-ui.js": "c2d5b1ddd945b86e08febd6995c1a35caa2356337f4910923a547124faa223e2",
+    "dist/building-ui.js": "1f7c0ca6cf594ab0b68588256c8972f8b101233eb8fa81b38a8d7e2a2613a2f8",
+    "dist/construction-ui.js": "2e1211f9ba2515eb76b49015d043f80d3b5281535c7ef254d9bf9b8b0de53a98",
+    "dist/bim.html": "d1e473486b5474b112785eac83b666fde3b1f9c89b96710acebbb3ab1f772eb8",
+    "dist/building.html": "453d903bcf89dc293d84b728c5a97e7512f5750eaf09a5f00db281d64c16ffe6",
+    "dist/construction.html": "b3010a0d97d2a7d0daff84301a98ca1ca3c89f2fd4ba109b2a78f13dcbdc352f",
+    "dist/project-shell.js": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/core/platform-project.js": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+    "dist/core/project/platform-storage.js": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+    "dist/core/building-library.js": "44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d"
+  },
+  "checks": [
+    {
+      "id": "model-connection",
+      "title": "Empty canonical project shows explicit model choices without an automatic sample",
+      "status": "passed",
+      "durationMs": 3828,
+      "projectId": "platform-04617657-80e5-471b-94b1-b8aed0e1674b",
+      "documentId": "document-87306931-6eff-483d-8dec-3a6a000889e7",
+      "explicitTemplateClick": true
+    },
+    {
+      "id": "building-drafts",
+      "title": "Building preserves invalid unapplied fields and design feedback across BIM navigation and refresh",
+      "status": "passed",
+      "durationMs": 7510,
+      "projectId": "platform-87f4529a-4a16-4c96-8ade-75d39e5bf5d5",
+      "documentId": "document-2bff313c-77a3-4924-bcd3-b976b185f5c1",
+      "invalidFieldPreserved": true,
+      "feedbackPreserved": true,
+      "refreshRecovered": true
+    },
+    {
+      "id": "bim-unapplied-guard",
+      "title": "BIM blocks cross-workspace navigation until the property form is explicitly applied",
+      "status": "passed",
+      "durationMs": 3480,
+      "projectId": "platform-87f4529a-4a16-4c96-8ade-75d39e5bf5d5",
+      "documentId": "document-2bff313c-77a3-4924-bcd3-b976b185f5c1",
+      "blockedUntilApplied": true
+    },
+    {
+      "id": "construction-round-trip",
+      "title": "Construction restores exact legacy model context, retains costs and drafts, and returns from BIM on the same document",
+      "status": "passed",
+      "durationMs": 11474,
+      "projectId": "platform-3932dc14-8d8b-4f73-8ef9-65b126dca282",
+      "documentId": "document-eb93e005-df11-4eaa-8cb0-c6755d64ef0e",
+      "workspaceRevision": 4,
+      "modelRevision": 2,
+      "unitRate": 789.5,
+      "legacyOriginalUnchanged": true
+    },
+    {
+      "id": "explicit-multiple-models",
+      "title": "A project with multiple models retains the explicit selected document through building and construction",
+      "status": "passed",
+      "durationMs": 4044,
+      "projectId": "platform-5025f3ed-9b74-4b10-8b2e-019128bcda2d",
+      "selectedDocumentId": "document-b072363b-d366-4f10-9baa-1c44afb119a7",
+      "otherDocumentId": "document-c094dc97-e867-498e-83a5-58471fccb2f9"
+    },
+    {
+      "id": "independent-model-actions",
+      "title": "BIM new and fork plus building new and duplicate create independent project identities with full-page navigation",
+      "status": "passed",
+      "durationMs": 9534,
+      "identities": [
+        {
+          "kind": "bim",
+          "action": "new-project",
+          "path": "/bim.html",
+          "projectId": "platform-1b8ce51c-0215-4339-b743-22ca61e20bf4",
+          "documentId": "document-5288783b-dc08-45cb-8b1a-11c0d0c06836"
+        },
+        {
+          "kind": "bim",
+          "action": "fork-project",
+          "path": "/bim.html",
+          "projectId": "platform-24c8922d-cbcb-4441-89a5-9e40c8b3686f",
+          "documentId": "document-b7a5ce07-8b94-487e-8f66-c0a87bdbb4e3"
+        },
+        {
+          "kind": "building",
+          "action": "new-project",
+          "path": "/building.html",
+          "projectId": "platform-dc181750-64a8-45a8-9ee0-7c534fb7f2f9",
+          "documentId": "document-e47ef60e-b07c-4bba-8645-1c708b2724c1"
+        },
+        {
+          "kind": "building",
+          "action": "duplicate-project",
+          "path": "/building.html",
+          "projectId": "platform-ac5a4104-25d2-4662-bb49-bbbf90dba5e0",
+          "documentId": "document-9d76a9fd-ff27-4c15-906b-6e25b93c083e"
+        }
+      ],
+      "originalDocumentPreserved": true
+    },
+    {
+      "id": "type-template-launch",
+      "title": "Reviewed type-template launch saves the prior model and raw draft, opens an independent document, and restores prior context on return",
+      "status": "passed",
+      "durationMs": 4049,
+      "originalProjectId": "platform-87f4529a-4a16-4c96-8ade-75d39e5bf5d5",
+      "originalDocumentId": "document-2bff313c-77a3-4924-bcd3-b976b185f5c1",
+      "newProjectId": "platform-89e16c5f-745e-426e-a901-13f3f4249d9c",
+      "newDocumentId": "document-948a18b4-df18-4e64-8d1b-98b80d100b2e",
+      "sourceInternalIdCollisionPreserved": true,
+      "priorDraftAndBackupPreserved": true
+    },
+    {
+      "id": "explicit-invalid-context",
+      "title": "Missing, foreign and ambiguous model URLs stop before active-workspace editing",
+      "status": "passed",
+      "durationMs": 2962,
+      "tested": 3,
+      "noFallbackModelCreated": true
+    },
+    {
+      "id": "network-and-runtime",
+      "title": "No cloud mutations, external requests, uncaught page errors or lost-input navigation prompts",
+      "status": "passed",
+      "durationMs": 3,
+      "productionCloudWrites": 0,
+      "apiStatusFixturesOnly": true
+    }
+  ],
+  "pageErrors": [],
+  "dialogs": [],
+  "blockedExternalRequests": [],
+  "apiRequests": [
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/sketch/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/sketch/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/sketch/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/sketch/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    }
+  ],
+  "mutationRequests": [],
+  "productionCloudWrites": 0,
+  "professionalVerification": false,
+  "browserVersion": "158.0.8127.0",
+  "baseURL": "http://127.0.0.1:44545/",
+  "fixtures": {
+    "publicSynthetic": true,
+    "projectIds": [
+      "platform-87f4529a-4a16-4c96-8ade-75d39e5bf5d5",
+      "platform-3932dc14-8d8b-4f73-8ef9-65b126dca282",
+      "platform-04617657-80e5-471b-94b1-b8aed0e1674b",
+      "platform-5025f3ed-9b74-4b10-8b2e-019128bcda2d"
+    ],
+    "modelIds": [
+      "document-2bff313c-77a3-4924-bcd3-b976b185f5c1",
+      "document-eb93e005-df11-4eaa-8cb0-c6755d64ef0e",
+      "document-c094dc97-e867-498e-83a5-58471fccb2f9",
+      "document-b072363b-d366-4f10-9baa-1c44afb119a7"
+    ],
+    "legacyWorkspaceIds": [
+      "public-construction-A",
+      "public-construction-B"
+    ]
+  },
+  "sourceAfter": {
+    "scripts/validate-project-models.mjs": "2a236e48d06e04fb9b89e0de2f1236d715a53f533a31710acb0669970add53c7",
+    "dist/bim-ui.js": "c2d5b1ddd945b86e08febd6995c1a35caa2356337f4910923a547124faa223e2",
+    "dist/building-ui.js": "1f7c0ca6cf594ab0b68588256c8972f8b101233eb8fa81b38a8d7e2a2613a2f8",
+    "dist/construction-ui.js": "2e1211f9ba2515eb76b49015d043f80d3b5281535c7ef254d9bf9b8b0de53a98",
+    "dist/bim.html": "d1e473486b5474b112785eac83b666fde3b1f9c89b96710acebbb3ab1f772eb8",
+    "dist/building.html": "453d903bcf89dc293d84b728c5a97e7512f5750eaf09a5f00db281d64c16ffe6",
+    "dist/construction.html": "b3010a0d97d2a7d0daff84301a98ca1ca3c89f2fd4ba109b2a78f13dcbdc352f",
+    "dist/project-shell.js": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/core/platform-project.js": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+    "dist/core/project/platform-storage.js": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+    "dist/core/building-library.js": "44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d"
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-09T05:41:06.754Z"
+}

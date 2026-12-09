@@ -8,7 +8,7 @@
   <title>TensorArchitect · 建筑方案设计工作台</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23163b44'/%3E%3Cpath d='M12 36V17l12-7 12 7v19M12 23l12-7 12 7M24 16v20M18 25v11M30 25v11' stroke='%23b7e2d1' fill='none' stroke-width='2.5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
-</head>
+<link rel="stylesheet" href="./project-shell.css"><script type="module" src="./project-shell.js"></script></head>
 <body>
   <a href="#main" class="skip-link">跳到工作台</a>
   <header class="app-header">
@@ -90,7 +90,7 @@
     </section>
 
     <section id="methods-page" class="page-section" hidden>
-      <div class="page-heading"><div><div class="eyebrow">METHODS & VERIFICATION</div><h1>让每个数值都能被解释</h1><p>首版的计算边界、验收证据和可复现模型。</p></div><a class="button primary" href="./downloads/TensorArchitect-v0.20.0-source.zip" download>下载源代码</a></div>
+      <div class="page-heading"><div><div class="eyebrow">METHODS & VERIFICATION</div><h1>让每个数值都能被解释</h1><p>首版的计算边界、验收证据和可复现模型。</p></div><a class="button primary" href="./downloads/TensorArchitect-v0.20.0-source.zip" download>下载应用源码</a></div>
       <div class="method-grid">
         <article class="method-card"><span class="method-icon">01</span><h2>太阳与直射遮阳</h2><p>根据经纬度、时区和日期计算太阳位置，在 06:00–18:00 对窗面入射和遮挡进行数值积分。恒定 DNI = 700 W/m² 是可控设计场景，未采用实测天气。</p><p>直射得热指标以<strong>固定立面面积</strong>归一，包含窗墙比与 SHGC。它表达本场景中由常数 SHGC 折算的太阳得热，不能直接解释为建筑全年能耗或实际节能量。</p></article>
         <article class="method-card"><span class="method-icon">02</span><h2>直达天空光</h2><p>采用标准阴天天空亮度分布，计算天空通过玻璃直接到达代表房间工作面（0.8 m）的贡献。网格数值包含几何遮挡与玻璃可见光透射比。</p><p>本模型<strong>未计入室内及室外反射</strong>。界面指标是直达天空光分量，不是完整采光系数、照度实测、全年 sDA 或规范合格结论。</p></article>

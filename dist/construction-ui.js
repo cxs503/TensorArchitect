@@ -7,6 +7,8 @@ import {parseBuildingProject,serializeBuildingProject} from './core/building-io.
 import {listBimObjects} from './core/bim-model.js';
 import {openBuildingLibrary} from './core/building-library.js';
 import {BimViewer} from './bim-viewer.js';
+import {readPlatformProjectContext} from './core/platform-project.js';
+import {adoptLocalWorkspace,getPlatformLibrary,loadProjectModel,projectBuildingId,projectHref,setProjectContext,registerProjectNavigationGuard,prepareProjectNavigation,announceProjectSave} from './core/project/browser-context.js';
 
 export {isConstructionModelCurrent,acceptConstructionRecognition,constructionNumber,parseConstructionWorkspace,serializeConstructionWorkspace};
 const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -25,6 +27,117 @@ const formatPoint=p=>p.map(value=>Number(value.toFixed(3))).join(', ');
 const fileName=name=>(name||'工程成果').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'-').slice(0,100);
 const dataURL=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);});
 const blobFromDataURL=url=>{const bytes=constructionDataURLBytes(url);return new Blob([bytes],{type:url.slice(5,url.indexOf(';'))});};
+
+/** Read one explicit project. A legacy global-active preference is never consulted here. */
+export async function readConstructionProject({project,platformLibrary,legacyStore=null,modelRecord=null}){
+  if(!project)throw new Error('工程项目不存在，未打开其他草图。');
+  if(modelRecord)projectBuildingId(project,modelRecord.id);
+  const snapshot=await platformLibrary.getWorkspace(project.id,'construction');
+  let workspace=snapshot?.payload??null,legacyId=null;
+  if(!workspace){
+    const aliases=project.aliases.filter(a=>a.kind==='construction'&&a.scope==='local');
+    if(aliases.length>1)throw new Error('此项目关联多份旧草图档案，请明确选择后再继续。');
+    if(aliases.length){
+      legacyId=aliases[0].id;
+      workspace=await legacyStore?.get(legacyId);
+      if(!workspace)throw new Error('关联的草图原档案不存在，未替换成其他工作。');
+    }else if(modelRecord&&legacyStore){
+      const matches=(await legacyStore.list()).filter(row=>row.libraryDocumentId===modelRecord.id);
+      if(matches.length>1)throw new Error('此模型有多份旧草图工作，请在恢复列表中明确选择。');
+      if(matches.length){legacyId=matches[0].id;workspace=await legacyStore.get(legacyId);if(!workspace)throw new Error('草图原档案读取未完成。');}
+    }
+  }
+  workspace=await verifyConstructionSources(normalizeConstructionWorkspace(workspace??createConstructionWorkspace()));
+  if(workspace.libraryDocumentId){
+    projectBuildingId(project,workspace.libraryDocumentId);
+    if(modelRecord&&workspace.libraryDocumentId!==modelRecord.id)throw new Error('这份草图属于项目中的另一模型，请明确选择对应模型。');
+  }
+  const source={...(snapshot?.source??{}),workspaceId:workspace.id,legacyId:snapshot?.source?.legacyId??legacyId,model:snapshot?.source?.model??null};
+  let modelConflict=false;
+  if(modelRecord){
+    const latestKey=buildingProjectKey(modelRecord.project),localKey=workspace.project?buildingProjectKey(workspace.project):null;
+    if(!workspace.project||localKey===latestKey){
+      if(!workspace.project)workspace=attachConstructionProject(workspace,modelRecord.project,{origin:'project',libraryDocumentId:modelRecord.id});
+      workspace.libraryDocumentId=modelRecord.id;
+      source.model={id:modelRecord.id,revision:modelRecord.revision,key:latestKey};
+    }else if(source.model?.id===modelRecord.id&&source.model.revision!==modelRecord.revision&&localKey===source.model.key){
+      workspace=attachConstructionProject(workspace,modelRecord.project,{origin:'project',libraryDocumentId:modelRecord.id});
+      source.model={id:modelRecord.id,revision:modelRecord.revision,key:latestKey};
+    }else if(source.model?.id!==modelRecord.id||source.model.revision!==modelRecord.revision){
+      modelConflict=true; // Both sources remain intact until a deliberate reconciliation.
+    }
+    if(!workspace.geometry.name)workspace.geometry.name=modelRecord.project.name;
+    if(!workspace.source)workspace.source={kind:'project',name:modelRecord.project.name};
+  }
+  return {workspace,snapshot,source,modelConflict};
+}
+
+/** Serialized local saves retain the caller's expected revision after any conflict. */
+export class ConstructionProjectSession {
+  constructor(platformLibrary,projectId,{snapshot=null,source=null}={}){
+    this.library=platformLibrary;this.projectId=projectId;this.revision=snapshot?.revision??0;
+    this.source=source;this.error=null;this.pending=null;this.running=null;
+    this.savedText=snapshot?JSON.stringify(normalizeConstructionWorkspace(snapshot.payload)):null;
+    this.savedSourceText=snapshot?JSON.stringify(snapshot.source):null;
+  }
+  async save(input){
+    const workspace=normalizeConstructionWorkspace(input),text=JSON.stringify(workspace),source=clone(this.source),sourceText=JSON.stringify(source);
+    this.pending=workspace;
+    const previous=this.running;
+    const work=async()=>{
+      if(this.error)throw this.error;
+      if(text===this.savedText&&sourceText===this.savedSourceText){if(this.pending===workspace)this.pending=null;return {revision:this.revision,payload:workspace};}
+      try{
+        const saved=await this.library.saveWorkspace(this.projectId,'construction',workspace,{expectedRevision:this.revision,source,
+          ...(this.revision===0&&source?.legacyId?{migrationKey:'construction:'+source.legacyId}:{})});
+        this.revision=saved.revision;this.savedText=text;this.savedSourceText=sourceText;if(this.pending===workspace)this.pending=null;return saved;
+      }catch(error){this.error=error;throw error;}
+    };
+    const running=(previous?previous.catch(()=>{}):Promise.resolve()).then(work);
+    this.running=running;
+    try{return await running;}finally{if(this.running===running)this.running=null;}
+  }
+}
+
+/** Associate explicit source identities; names are display metadata only. */
+export async function connectConstructionProject({workspace,platformLibrary,projectId=null}){
+  const alias={kind:'construction',id:workspace.id,scope:'local'};
+  const owner=await platformLibrary.findByAlias(alias);
+  let project=projectId?await platformLibrary.get(projectId):owner;
+  if(projectId&&!project)throw new Error('工程项目不存在，草图未写入其他项目。');
+  if(project&&owner&&owner.id!==project.id)throw Object.assign(new Error('这份草图已属于另一工程项目，请从其原项目继续。'),{code:'ALIAS_CONFLICT'});
+  if(project&&workspace.libraryDocumentId){
+    const modelOwner=await platformLibrary.findByAlias({kind:'building',id:workspace.libraryDocumentId,scope:'local'});
+    if(modelOwner&&modelOwner.id!==project.id)throw Object.assign(new Error('此草图引用了另一工程项目的模型，原始关联保持原样。'),{code:'ALIAS_CONFLICT'});
+  }
+  if(!project&&workspace.libraryDocumentId){
+    project=await platformLibrary.ensureProjectForAlias({kind:'building',id:workspace.libraryDocumentId,scope:'local'},{name:workspace.project?.name||workspace.geometry.name||'草图深化项目'});
+  }
+  project??=await platformLibrary.ensureProjectForAlias(alias,{name:workspace.project?.name||workspace.geometry.name||'草图深化项目'});
+  if(!project.aliases.some(a=>a.kind==='construction'&&a.scope==='local'&&a.id===workspace.id))project=await platformLibrary.linkAlias(project.id,alias,{expectedRevision:project.revision});
+  if(workspace.libraryDocumentId&&!project.aliases.some(a=>a.kind==='building'&&a.scope==='local'&&a.id===workspace.libraryDocumentId)){
+    project=await platformLibrary.linkAlias(project.id,{kind:'building',id:workspace.libraryDocumentId,scope:'local'},{expectedRevision:project.revision});
+  }
+  return project;
+}
+
+/** Continue the same model, comparing its original library revision before any write. */
+export async function commitConstructionModel({workspace,source,project,platformLibrary,buildingLibrary}){
+  if(!isConstructionModelCurrent(workspace))throw new Error('请先确认并建立当前草图模型。');
+  project=await platformLibrary.get(project.id);
+  if(!project)throw new Error('工程项目不存在，模型未写入其他项目。');
+  const linked=projectBuildingId(project,workspace.libraryDocumentId);
+  if(linked){
+    if(workspace.libraryDocumentId!==linked||source?.model?.id!==linked||!Number.isSafeInteger(source.model.revision))throw new Error('原模型版本尚未核对，请先恢复对应模型后再继续 BIM。');
+    const record=await buildingLibrary.get(linked);
+    if(!record)throw new Error('原模型文档不存在，未自动创建替代模型。');
+    if(record.revision!==source.model.revision)throw Object.assign(new Error('BIM 模型已有新修订，草图输入已保留，请先核对两边修改后继续。'),{code:'REVISION_CONFLICT',expectedRevision:source.model.revision,actualRevision:record.revision});
+    return buildingProjectKey(record.project)===buildingProjectKey(workspace.project)?record:buildingLibrary.save(linked,workspace.project,{expectedRevision:source.model.revision});
+  }
+  const record=await buildingLibrary.create(workspace.project);
+  await platformLibrary.linkAlias(project.id,{kind:'building',id:record.id,scope:'local'},{expectedRevision:project.revision});
+  return record;
+}
 
 /** Exact submitted image is used for both recognition and tracing. Original bytes are retained separately. */
 export async function prepareConstructionImage(blob,{name,originalSHA256}={}){
@@ -56,11 +169,12 @@ export async function prepareConstructionImage(blob,{name,originalSHA256}={}){
 
 export async function initConstructionUI(){
   const $=id=>document.getElementById(id),$$=selector=>Array.from(document.querySelectorAll(selector));
-  let state=createConstructionWorkspace(),store=null,library=null,saveTimer=null,saveQueue=Promise.resolve(),viewer=null,busy=false,selectedWall=null,traceMode='select',traceStart=null,traceHistory=[],viewBox=null,showingModel=false,reportKey=null,selectedSheet=0,pdfFile=null,recognitionController=null,recognitionCancelled=false;
+  let state=createConstructionWorkspace(),store=null,library=null,saveTimer=null,viewer=null,busy=false,selectedWall=null,traceMode='select',traceStart=null,traceHistory=[],viewBox=null,showingModel=false,reportKey=null,selectedSheet=0,pdfFile=null,recognitionController=null,recognitionCancelled=false,platformLibrary=null,platformProject=null,projectSession=null,modelConflict=false,initialized=false,navigatingWorkspace=false;
+  $('main').inert=true;
   const showError=error=>{$('construction-error').textContent=error?.message??String(error);$('construction-error').hidden=false;$('construction-notice').hidden=true;};
   const notice=message=>{$('construction-notice').textContent=message;$('construction-notice').hidden=!message;};
   const clearError=()=>{$('construction-error').hidden=true;};
-  const guarded=fn=>async event=>{try{clearError();await fn(event);}catch(error){showError(error);}};
+  const guarded=fn=>async event=>{try{if(!initialized)throw new Error('当前项目尚未载入，请先恢复对应档案。');clearError();await fn(event);}catch(error){showError(error);}};
   const hasReport=()=>!!state.report&&reportKey===constructionReviewKey(state);
   function showTab(name){for(const tab of $$('[data-tab]')){const active=tab.dataset.tab===name;tab.classList.toggle('is-active',active);tab.setAttribute('aria-selected',String(active));}for(const panel of $$('[data-panel]'))panel.hidden=panel.dataset.panel!==name;if(name==='sketch'&&showingModel)requestAnimationFrame(()=>viewer?.resize());}
   function queueSave(){
@@ -68,15 +182,19 @@ export async function initConstructionUI(){
     saveTimer=setTimeout(()=>persist().catch(error=>{$('autosave-status').textContent=error.message;}),450);
   }
   async function persist(){
-    clearTimeout(saveTimer);const snapshot=normalizeConstructionWorkspace(state);
-    if(!store){$('autosave-status').textContent='浏览器存储不可用，请下载工作档案保存。';return;}
-    saveQueue=saveQueue.catch(()=>{}).then(async()=>{const saved=await store.save(snapshot);try{localStorage.setItem(activeStorageKey,saved.id);}catch{}$('autosave-status').textContent='已保存于当前浏览器 · '+new Date(saved.updatedAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+' · 重要成果请下载档案';});
-    await saveQueue;
+    clearTimeout(saveTimer);saveTimer=null;const snapshot=normalizeConstructionWorkspace(state);
+    if(!projectSession)throw new Error('本机项目存储尚未就绪，请下载工作档案保存。');
+    try{
+      const saved=await projectSession.save(snapshot);
+      $('autosave-status').textContent='已保存于本机当前项目 · 草图修订 '+saved.revision+' · 重要成果请下载档案';
+      announceProjectSave('construction',saved.revision);return saved;
+    }catch(error){$('autosave-status').textContent='当前输入尚未保存：'+error.message;throw error;}
   }
   function invalidateReport(){state.report=null;reportKey=null;renderSummary();renderReview();renderDrawings();}
   function dirtyGeometry(){state.inputRevision++;state.modelOrigin='sketch';state.geometry.geometryConfirmed=false;invalidateReport();queueSave();}
-  function replaceCandidate(candidate,{record=true}={}){
+  function replaceCandidate(candidate,{record=true,clearWallDraft=false}={}){
     const nextState=replaceConstructionCandidate(state,candidate);
+    if(clearWallDraft){nextState.drafts={...nextState.drafts};delete nextState.drafts.wall;}
     if(record&&state.candidate){traceHistory.push(clone(state.candidate));if(traceHistory.length>30)traceHistory.shift();}
     state=nextState;traceStart=null;reportKey=null;renderGeometry();renderSketch();renderWallList();renderCandidates();renderSummary();renderReview();renderDrawings();queueSave();
   }
@@ -143,7 +261,9 @@ export async function initConstructionUI(){
     $('layer-selection').querySelectorAll('input').forEach(input=>{const layer=layers[Number(input.dataset.layerIndex)],rows=walls.filter(w=>(w.layer??'手工 / 识别')===layer);input.indeterminate=rows.some(w=>w.selected)&&!rows.every(w=>w.selected);input.addEventListener('change',guarded(()=>{const next=clone(state.candidate);for(const wall of next.walls)if((wall.layer??'手工 / 识别')===layer)wall.selected=input.checked;replaceCandidate(next);}));});
     $('wall-list').innerHTML=walls.length?walls.map(w=>'<div class="wall-row '+(w.id===selectedWall?'is-selected':'')+'"><input type="checkbox" data-wall-check="'+escapeHTML(w.id)+'" aria-label="将 '+escapeHTML(w.id)+' 作为墙体"'+(w.selected?' checked':'')+'><button type="button" data-wall-select="'+escapeHTML(w.id)+'">'+escapeHTML(w.id)+' · '+escapeHTML({unknown:'待判断',external:'外墙',internal:'内墙'}[w.kind])+'</button></div>').join(''):'<p class="muted">尚无墙线。请选择描墙，在原图点击墙中心线的两个端点。</p>';
     const wall=walls.find(w=>w.id===selectedWall);$('wall-form').hidden=!wall;
-    if(wall){$('wall-name').value=wall.id;$('wall-x1').value=wall.start[0];$('wall-y1').value=wall.start[1];$('wall-x2').value=wall.end[0];$('wall-y2').value=wall.end[1];$('wall-selected').checked=wall.selected;$('wall-kind').value=wall.kind;}
+    if(wall){$('wall-name').value=wall.id;$('wall-x1').value=wall.start[0];$('wall-y1').value=wall.start[1];$('wall-x2').value=wall.end[0];$('wall-y2').value=wall.end[1];$('wall-selected').checked=wall.selected;$('wall-kind').value=wall.kind;
+      if(state.drafts.wall?.id===wall.id)for(const [id,value]of Object.entries(state.drafts.wall.values)){if(id==='wall-selected')$(id).checked=value;else $(id).value=value;}
+    }
   }
   function renderCandidates(){
     const c=state.candidate;if(!c){$('candidate-details').innerHTML='<p class="muted">识别的空间和门窗将在这里列出。</p>';return;}
@@ -216,8 +336,25 @@ export async function initConstructionUI(){
     state.drafts.context=readContextDraft();state.drafts.budget=readBudgetDraft();
     const costs={};for(const form of $$('[data-cost-id]'))costs[form.dataset.costId]=readCostForm(form);if(Object.keys(costs).length)state.drafts.costs=costs;
   }
-  async function installWorkspace(next,{message='已载入工作，可以继续确认与编辑。'}={}){
-    state=normalizeConstructionWorkspace(next);selectedWall=null;traceStart=null;traceHistory=[];viewBox=null;showingModel=false;reportKey=null;selectedSheet=0;pdfFile=null;renderAll();showTab('sketch');notice(message);await persist();
+  async function installWorkspace(next,{message='已载入工作，可以继续确认与编辑。',initial=false,existing=false,independent=false}={}){
+    next=await verifyConstructionSources(normalizeConstructionWorkspace(next));
+    if(!initial){
+      navigatingWorkspace=true;
+      try{await prepareProjectNavigation('./construction.html');}finally{navigatingWorkspace=false;}
+      const imported={workspaceId:next.id,buildingDocumentId:next.libraryDocumentId};
+      if(!existing&&(next.libraryDocumentId||await platformLibrary.findByAlias({kind:'construction',id:next.id,scope:'local'}))){next={...next,id:uid('workspace'),libraryDocumentId:null};}
+      const currentIsEmpty=!state.source&&!state.candidate&&!state.project&&!state.brief&&!state.geometry.name;
+      const target=await connectConstructionProject({workspace:next,platformLibrary,projectId:!existing&&!independent&&currentIsEmpty?platformProject.id:null});
+      const previous=await platformLibrary.getWorkspace(target.id,'construction');
+      if(!existing||!previous){
+        const source={workspaceId:next.id,legacyId:existing?next.id:null,model:null,...(!existing&&imported.workspaceId!==next.id?{imported}:{} )};
+        const nextSession=new ConstructionProjectSession(platformLibrary,target.id,{snapshot:previous,source});
+        await nextSession.save(next);
+      }
+      location.assign(projectHref('./construction.html',target,{buildingDocumentId:next.libraryDocumentId}));
+      return;
+    }
+    state=next;selectedWall=state.drafts.wall?.id??null;traceStart=null;traceHistory=[];viewBox=null;showingModel=false;reportKey=null;selectedSheet=0;pdfFile=null;renderAll();showTab('sketch');notice(message);
   }
   async function importImage(file,{originalFile=file,pdf=null}={}){
     if(originalFile.size>20*1024*1024)throw new RangeError('原始文件请控制在 20 MiB 内，或拆分为单张平面图');
@@ -282,9 +419,13 @@ export async function initConstructionUI(){
   function download(content,name,type='application/octet-stream'){
     const blob=content instanceof Blob?content:new Blob([content],{type}),url=URL.createObjectURL(blob),anchor=document.createElement('a');anchor.href=url;anchor.download=fileName(name);document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   }
-  async function saveArchive(){captureDrafts();await persist();download(serializeConstructionWorkspace(state),fileName(state.project?.name??state.geometry.name??'草图工作')+'.construction-workspace.json','application/json');notice('工作档案已下载，包含原图、候选线条、模型、工程条件和输入草稿。');}
+  async function saveArchive(){captureDrafts();let failed=false;try{await persist();}catch(error){failed=true;showError(error);}download(serializeConstructionWorkspace(state),fileName(state.project?.name??state.geometry.name??'草图工作')+'.construction-workspace.json','application/json');notice('工作档案已下载，包含原图、候选线条、模型、工程条件和输入草稿。'+(failed?'本机保存仍未完成，下载文件保留了当前输入。':''));}
   async function continueBim(){
-    requireModel();commitAll();library??=await openBuildingLibrary();const record=await library.create(state.project);state.libraryDocumentId=record.id;await persist();window.location.href='./bim.html?project='+encodeURIComponent(record.id);
+    requireModel();if(modelConflict)throw new Error('草图保存的模型与 BIM 当前模型不同，当前输入已保留。请先核对两份模型后继续。');commitAll();captureDrafts();await persist();await prepareProjectNavigation('./bim.html');
+    library??=await openBuildingLibrary();const record=await commitConstructionModel({workspace:state,source:projectSession.source,project:platformProject,platformLibrary,buildingLibrary:library});
+    state.libraryDocumentId=record.id;projectSession.source={...projectSession.source,model:{id:record.id,revision:record.revision,key:buildingProjectKey(record.project)}};
+    await persist();platformProject=await platformLibrary.get(platformProject.id);
+    location.assign(projectHref('./bim.html',platformProject,{buildingDocumentId:record.id}));
   }
   async function downloadPackage(){
     requireModel();if(!hasReport())throw new Error('请先生成当前版本的检查与图册');const key=constructionReviewKey(state),project=clone(state.project),context=clone(state.context);busy=true;renderSummary();
@@ -292,8 +433,11 @@ export async function initConstructionUI(){
   }
   async function showSaved(){
     $('restore-panel').hidden=!$('restore-panel').hidden;if($('restore-panel').hidden)return;
-    if(!store){$('saved-workspaces').innerHTML='<p>当前浏览器存储不可用，请使用档案文件恢复。</p>';return;}
-    const rows=await store.list();$('saved-workspaces').innerHTML=rows.length?rows.map(row=>'<article class="saved-workspace"><div><strong>'+escapeHTML(row.name||row.sourceName||'未命名工作')+'</strong><p>'+escapeHTML(row.sourceName)+' · '+new Date(row.updatedAt).toLocaleString('zh-CN')+'</p></div><button class="button secondary" type="button" data-restore-id="'+escapeHTML(row.id)+'">恢复这份工作</button></article>').join(''):'<p class="muted">尚无本机保存的工作，可以导入工作档案恢复。</p>';$('restore-panel').scrollIntoView({behavior:'smooth',block:'start'});
+    const projects=await platformLibrary.list(),current=await Promise.all(projects.map(async project=>({project,snapshot:await platformLibrary.getWorkspace(project.id,'construction')})));
+    const known=new Set(current.filter(row=>row.snapshot).map(row=>row.snapshot.payload.id)),rows=store?(await store.list()).filter(row=>!known.has(row.id)):[];
+    $('saved-workspaces').innerHTML=current.filter(row=>row.snapshot).map(({project,snapshot})=>'<article class="saved-workspace"><div><strong>'+escapeHTML(project.name)+'</strong><p>本机项目 · 草图修订 '+snapshot.revision+'</p></div><button class="button secondary" type="button" data-restore-project="'+escapeHTML(project.id)+'">继续此项目</button></article>').join('')+rows.map(row=>'<article class="saved-workspace"><div><strong>'+escapeHTML(row.name||row.sourceName||'未命名工作')+'</strong><p>旧档案 · '+escapeHTML(row.sourceName)+' · '+new Date(row.updatedAt).toLocaleString('zh-CN')+'</p></div><button class="button secondary" type="button" data-restore-id="'+escapeHTML(row.id)+'">接续这份旧工作</button></article>').join('');
+    if(!$('saved-workspaces').innerHTML)$('saved-workspaces').innerHTML='<p class="muted">尚无本机保存的工作，可以导入工作档案恢复。</p>';
+    $('restore-panel').scrollIntoView({behavior:'smooth',block:'start'});
   }
   function pointerPoint(event){
     const svg=$('sketch-canvas'),matrix=svg.getScreenCTM();if(!matrix)throw new Error('草图视图未就绪');const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());let result=[point.x,state.candidate.coordinates==='cad-xy'?-point.y:point.y];
@@ -324,7 +468,8 @@ export async function initConstructionUI(){
   $('undo-trace').addEventListener('click',guarded(()=>{const previous=traceHistory.pop();if(previous)replaceCandidate(previous,{record:false});}));
   $('wall-list').addEventListener('click',event=>{const button=event.target.closest('[data-wall-select]');if(button){selectedWall=button.dataset.wallSelect;renderWallList();renderSketch();}});
   $('wall-list').addEventListener('change',guarded(event=>{const input=event.target.closest('[data-wall-check]');if(!input)return;const next=clone(state.candidate);next.walls.find(w=>w.id===input.dataset.wallCheck).selected=input.checked;replaceCandidate(next);}));
-  $('wall-form').addEventListener('submit',guarded(event=>{event.preventDefault();const next=clone(state.candidate),wall=next.walls.find(w=>w.id===selectedWall);if(!wall)return;const coord=id=>constructionNumber($(id).value,'墙线坐标',{min:-1e7,max:1e7});wall.start=[coord('wall-x1'),coord('wall-y1')];wall.end=[coord('wall-x2'),coord('wall-y2')];wall.kind=$('wall-kind').value;wall.selected=$('wall-selected').checked;replaceCandidate(next);}));
+  $('wall-form').addEventListener('input',()=>{if(!selectedWall)return;state.drafts.wall={id:selectedWall,values:Object.fromEntries(['wall-x1','wall-y1','wall-x2','wall-y2','wall-kind','wall-selected'].map(id=>[id,id==='wall-selected'?$(id).checked:$(id).value]))};queueSave();});
+  $('wall-form').addEventListener('submit',guarded(event=>{event.preventDefault();const next=clone(state.candidate),wall=next.walls.find(w=>w.id===selectedWall);if(!wall)return;const coord=id=>constructionNumber($(id).value,'墙线坐标',{min:-1e7,max:1e7});wall.start=[coord('wall-x1'),coord('wall-y1')];wall.end=[coord('wall-x2'),coord('wall-y2')];wall.kind=$('wall-kind').value;wall.selected=$('wall-selected').checked;replaceCandidate(next,{clearWallDraft:true});}));
   $('delete-wall').addEventListener('click',guarded(removeWall));
   $('apply-wall-kind').addEventListener('click',guarded(()=>{const next=clone(state.candidate);for(const wall of next.walls)if(wall.selected)wall.kind=$('bulk-wall-kind').value;replaceCandidate(next);}));
   $('candidate-details').addEventListener('change',guarded(event=>{
@@ -352,29 +497,42 @@ export async function initConstructionUI(){
   $('download-budget').addEventListener('click',guarded(()=>{if(!hasReport())throw new Error('请重新运行费用核对');download(exportConstructionBudgetCSV(state.report.budget),fileName(state.project.name)+'-分专业费用.csv','text/csv');}));
   $('download-package').addEventListener('click',guarded(downloadPackage));$('save-workspace').addEventListener('click',guarded(saveArchive));$('restore-workspace').addEventListener('click',guarded(showSaved));
   $('import-workspace').addEventListener('click',()=>$('restore-file').click());$('restore-file').addEventListener('change',guarded(async event=>{await importSource(event.target.files[0]);event.target.value='';}));
-  $('saved-workspaces').addEventListener('click',guarded(async event=>{const button=event.target.closest('[data-restore-id]');if(!button)return;if(busy)throw new Error('当前操作尚未完成，请等待或先取消识别');captureDrafts();await persist();const saved=await store.get(button.dataset.restoreId);if(!saved)throw new Error('这份本机工作不存在');await installWorkspace(await verifyConstructionSources(saved));$('restore-panel').hidden=true;}));
+  $('saved-workspaces').addEventListener('click',guarded(async event=>{const button=event.target.closest('[data-restore-id],[data-restore-project]');if(!button)return;if(busy)throw new Error('当前操作尚未完成，请等待或先取消识别');captureDrafts();await persist();if(button.dataset.restoreProject){const target=await platformLibrary.get(button.dataset.restoreProject);if(!target)throw new Error('工程项目不存在');const href=projectHref('./construction.html',target);await prepareProjectNavigation(href);location.assign(href);return;}const saved=await store.get(button.dataset.restoreId);if(!saved)throw new Error('这份本机工作不存在');await installWorkspace(await verifyConstructionSources(saved),{existing:true});}));
   $('source-file').addEventListener('change',guarded(event=>importSource(event.target.files[0])));
   $('recognize-sketch').addEventListener('click',guarded(recognize));
   $('cancel-recognition').addEventListener('click',()=>{recognitionCancelled=true;recognitionController?.abort();});
-  $('new-blank').addEventListener('click',guarded(async()=>{captureDrafts();await persist();const next=createConstructionWorkspace(),name='手工草图',text='Manual canvas '+next.id,sha256=await sketchSHA256(text);next.source={kind:'manual',name,mime:'text/plain',text,originalSHA256:sha256};next.candidate=createSketchCandidate({name,mime:'text/plain',sha256,width:1000,height:700,units:'unknown',bounds:{min:[0,0],max:[1000,700]}});next.geometry.name=name;await installWorkspace(next,{message:'空白草图已建立。请描绘实际墙中心线，再通过已知长度确定比例。'});setTraceMode('wall');}));
+  $('new-blank').addEventListener('click',guarded(async()=>{captureDrafts();await persist();const next=createConstructionWorkspace(),name='手工草图',text='Manual canvas '+next.id,sha256=await sketchSHA256(text);next.source={kind:'manual',name,mime:'text/plain',text,originalSHA256:sha256};next.candidate=createSketchCandidate({name,mime:'text/plain',sha256,width:1000,height:700,units:'unknown',bounds:{min:[0,0],max:[1000,700]}});next.geometry.name=name;await installWorkspace(next,{independent:true,message:'空白草图已建立。请描绘实际墙中心线，再通过已知长度确定比例。'});}));
   $('load-pdf-page').addEventListener('click',guarded(async()=>{if(state.source?.kind!=='pdf')return;const pageNumber=constructionNumber($('pdf-page').value,'PDF 页码',{min:1,max:state.source.pageCount});if(!Number.isInteger(pageNumber))throw new Error('PDF 页码须为整数');const file=pdfFile??new File([blobFromDataURL(state.source.originalDataURL)],state.source.name,{type:'application/pdf'});captureDrafts();await persist();busy=true;renderSummary();try{await importPDF(file,pageNumber);}finally{busy=false;renderSummary();}}));
   $('upload-zone').addEventListener('dragover',event=>{event.preventDefault();$('upload-zone').classList.add('is-dragging');});$('upload-zone').addEventListener('dragleave',()=>$('upload-zone').classList.remove('is-dragging'));
   $('upload-zone').addEventListener('drop',guarded(async event=>{event.preventDefault();$('upload-zone').classList.remove('is-dragging');if(busy)return;if(event.dataTransfer.files.length!==1)throw new Error('每次请导入一个楼层或一张草图');await importSource(event.dataTransfer.files[0]);}));
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persist().catch(()=>{});});
-  renderAll();
-  try{store=await openConstructionWorkspaceStore();}catch(error){$('autosave-status').textContent=error.message;}
+  const unregisterNavigation=registerProjectNavigationGuard(async()=>{
+    if(!initialized)throw new Error('当前工程项目尚未载入，原档案仍保留。');
+    if(busy&&!navigatingWorkspace)throw new Error('当前草图操作尚未完成，请先等待或取消识别再切换。');
+    captureDrafts();await persist();
+  });
+  window.addEventListener('beforeunload',event=>{if(saveTimer||projectSession?.pending||projectSession?.running||projectSession?.error){event.preventDefault();event.returnValue='';}});
+  document.addEventListener('visibilitychange',()=>{if(initialized&&document.visibilityState==='hidden'){captureDrafts();persist().catch(showError);}});
   try{
-    const projectId=new URLSearchParams(location.search).get('project');
-    if(projectId){
-      library=await openBuildingLibrary();const record=await library.get(projectId);if(!record)throw new Error('项目库中没有这份项目，请先打开或导入项目');
-      const associated=store?(await store.list()).find(row=>row.libraryDocumentId===projectId):null;
-      const prior=associated?await verifyConstructionSources(await store.get(associated.id)):createConstructionWorkspace();
-      let next=attachConstructionProject(prior,record.project,{origin:'project',libraryDocumentId:projectId});next.geometry.name=record.project.name;if(!next.source)next.source={kind:'project',name:record.project.name};
-      await installWorkspace(next,{message:associated?'已恢复对应工程条件与费用，并载入 BIM 最新模型。原确认若来自旧版本，将列为待核对。':'已打开项目库中的实际模型，可继续补充工程条件与预算。'});showModel();
-    }else if(store){let active=null;try{active=localStorage.getItem(activeStorageKey);}catch{}if(active){const saved=await store.get(active);if(saved)await installWorkspace(await verifyConstructionSources(saved),{message:'已恢复上次工作，原图与输入均已保留。'});}}
-  }catch(error){showError(error);}
+    const context=readPlatformProjectContext();platformLibrary=await getPlatformLibrary();
+    try{store=await openConstructionWorkspaceStore();}catch(error){$('autosave-status').textContent='旧草图库暂不可用：'+error.message;}
+    let modelRecord=await loadProjectModel(context.projectId),loaded=null;
+    if(context.projectId){platformProject=await platformLibrary.get(context.projectId);if(!platformProject)throw new Error('工程项目不存在，未打开其他工作。');}
+    else if(modelRecord)platformProject=await adoptLocalWorkspace('building',modelRecord.id,{name:modelRecord.project.name});
+    else{
+      let active=null;try{active=localStorage.getItem(activeStorageKey);}catch{}
+      const legacy=active&&store?await store.get(active):null;
+      if(legacy){platformProject=await connectConstructionProject({workspace:await verifyConstructionSources(legacy),platformLibrary});setProjectContext(platformProject,{buildingDocumentId:legacy.libraryDocumentId});modelRecord=await loadProjectModel(platformProject.id);}
+      else{platformProject=await connectConstructionProject({workspace:state,platformLibrary});loaded={workspace:state,snapshot:null,source:{workspaceId:state.id,legacyId:null,model:null},modelConflict:false};}
+    }
+    loaded??=await readConstructionProject({project:platformProject,platformLibrary,legacyStore:store,modelRecord});
+    platformProject=await connectConstructionProject({workspace:loaded.workspace,platformLibrary,projectId:platformProject.id});
+    setProjectContext(platformProject,{buildingDocumentId:modelRecord?.id??loaded.workspace.libraryDocumentId});
+    projectSession=new ConstructionProjectSession(platformLibrary,platformProject.id,{snapshot:loaded.snapshot,source:loaded.source});modelConflict=loaded.modelConflict;
+    await installWorkspace(loaded.workspace,{initial:true,message:modelConflict?'草图保存的模型与 BIM 当前模型不同，已保留当前草图与工程输入；继续 BIM 前需要核对两份模型。':'已载入本项目草图、工程条件及未应用输入。'});
+    initialized=true;$('main').inert=false;await persist();if(state.project)showModel();
+  }catch(error){showError(error);if(!initialized){unregisterNavigation();return {error};}}
   fetch('/api/sketch/status').then(async response=>{if(!response.ok)throw new Error('unavailable');return response.json();}).then(result=>{const configured=result.configured??result.available??result.vision?.configured??false;$('vision-status').textContent=configured?'图像识别可用':'可先手工描线 · 图像识别待配置';}).catch(()=>{$('vision-status').textContent='可先手工描线 · 图像识别服务未连接';});
-  return {getState:()=>clone(state),persist};
+  return {getState:()=>clone(state),persist,destroy(){unregisterNavigation();clearTimeout(saveTimer);viewer?.destroy();store?.close();library?.close();}};
 }
 
 if(typeof document!=='undefined'&&document.querySelector('[data-construction-workspace]'))initConstructionUI().catch(error=>{const node=document.getElementById('construction-error');if(node){node.textContent='工作台未能启动：'+error.message;node.hidden=false;}});

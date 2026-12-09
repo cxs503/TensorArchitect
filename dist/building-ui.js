@@ -17,6 +17,8 @@ import {getBuildingType,resolveBuildingProfile,evaluateTypeRequirements,buildTyp
 import {evaluateDesignWorkflow} from './core/building-workflow.js';
 import {analyzeBuildingDesignQuality} from './core/building-quality.js';
 import {BuildingViewer,SPACE_COLOURS} from './building-viewer.js';
+import {readPlatformProjectContext} from './core/platform-project.js';
+import {adoptLocalWorkspace,getPlatformLibrary,loadProjectModel,projectHref,registerProjectNavigationGuard,prepareProjectNavigation,requireModelConnection,announceProjectSave} from './core/project/browser-context.js';
 
 const clone=value=>structuredClone(value);
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -69,12 +71,13 @@ export function renderCandidateDesignQuality(project){
   return `<section class="candidate-quality" aria-label="从候选几何重算的设计比较"><h3>实际几何测量 · 设计比较</h3><p class="quality-headline"><span class="status-badge ${quality.status==='pass'?'':'fail'}">${status}</span> 平均面积绝对偏差 <strong>${quality.averageAbsoluteRelativeDeviationPercent===null?'未有对应房间':fmt(quality.averageAbsoluteRelativeDeviationPercent,1)+'%'}</strong></p><p class="quality-scope">逐房核对数量、用途、最低面积和目标面积；目标拟合容差为 ±${fmt(quality.areaTolerancePercent??1,1)}%（软件设计验收策略），不构成规范合格判定。</p><div class="quality-allocation"><span>备用净面积 <strong>${fmt(quality.reserveAreaM2??0,1)} m²</strong></span><span>未关联任务书的净面积 <strong>${fmt(quality.unassignedAreaM2??0,1)} m²</strong></span></div><details open><summary>逐类房间面积与长宽比</summary><div class="quality-table-scroll"><table><thead><tr><th>空间需求 / 实际数量</th><th>单间目标 / m²</th><th>实际单间最小–最大 / m²</th><th>平均绝对偏差</th><th>实际长边 / 短边</th></tr></thead><tbody>${quality.programs.map(program=>`<tr><td>${escape(program.name)}<small>实际 ${program.actualCount} / 目标 ${program.requestedCount} 间</small></td><td>${fmt(program.targetArea,1)}</td><td>${range(program.areaMin,program.areaMax)}</td><td>${program.averageAbsoluteRelativeDeviationPercent===null?'无对应房间':fmt(program.averageAbsoluteRelativeDeviationPercent,1)+'%'}</td><td>${range(program.aspectRatioMin,program.aspectRatioMax,2)}</td></tr>`).join('')}</tbody></table></div><p class="quality-formula">平均绝对偏差＝各房间 |实际净面积−单间目标| ÷ 单间目标的平均值。仅统计关联空间需求的 ${quality.matchedRoomCount} 间；未关联空间 ${quality.unassignedSpaceCount} 个。备用空间和交通空间单列，不计入已满足的需求面积。</p></details></section>`;
 }
 
-if(typeof document!=='undefined')boot().catch(error=>{const el=document.getElementById('project-error');if(el){el.hidden=false;el.textContent='工作台载入失败：'+error.message;}});
+if(typeof document!=='undefined'&&document.getElementById('building-canvas'))bootBuildingWorkbench().catch(error=>{const el=document.getElementById('project-error');if(el){el.hidden=false;el.textContent='工作台载入失败：'+error.message;}});
 
-async function boot(){
+export async function bootBuildingWorkbench(){
   const $=id=>document.getElementById(id);
+  $('workspace-main').inert=true;
   const state={project:null,analysis:null,history:[],page:'model',kind:'spaces',selection:null,levelId:null,alternatives:[],preview:null,connection:null,busy:false,abort:null,sequence:0,persistenceBlocked:false,recoveryText:null,documentBusy:false,nameDirty:false,historyDocumentId:null,partitionPreview:null,cloudAvailable:false,cloudBusy:false,cloudBinding:null,cloudConflict:null};
-  let library=null,session=null,channel=null,librarySequence=0,draftTimer=null,draftWrite=Promise.resolve(),staleFormDraft=null,draftGeneration=0,draftPersistedGeneration=0;
+  let library=null,session=null,channel=null,librarySequence=0,draftTimer=null,draftWrite=Promise.resolve(),staleFormDraft=null,draftGeneration=0,draftPersistedGeneration=0,platformProject=null,activeDocumentId=null,navigatingRecord=false;
   const archivedFormDrafts=new WeakSet();
   let tabId;try{tabId=sessionStorage.getItem('tensorarchitect-building-tab-v1');if(!tabId){tabId='tab-'+crypto.randomUUID();sessionStorage.setItem('tensorarchitect-building-tab-v1',tabId);}}catch{tabId='tab-'+crypto.randomUUID();}
   const cloud=createBuildingCloudClient();
@@ -102,30 +105,27 @@ async function boot(){
   let legacyRaw=null;
   try{legacyRaw=localStorage.getItem(STORAGE_KEY);}catch{/* File export remains available without browser preferences. */}
   try{
+    const context=readPlatformProjectContext();
     library=await openBuildingLibrary();
+    let record=await loadProjectModel(context.projectId);
+    if(context.projectId&&!record){requireModelConnection();library.close();return {needsModel:true};}
     let migrated=null;
-    if(legacyRaw!==null){const result=await library.migrateLegacy(legacyRaw,{source:STORAGE_KEY});migrated=result.record;if(result.error){state.recoveryText=legacyRaw;$('recovery-note').hidden=false;showError('旧存档无法解析，已保留原始备份：'+(result.error.message||result.error));}}
-    const requested=new URLSearchParams(location.search).get('project');let preferred=requested;
-    if(!preferred)try{preferred=localStorage.getItem(ACTIVE_DOCUMENT_KEY);}catch{}
-    let record=preferred?await library.get(preferred):null;
-    if(!record){const documents=await library.list();record=migrated||(documents[0]?await library.get(documents[0].id):null)||await library.create(createBuildingProject());if(requested)showError('所选本机项目未找到，已打开项目库中的另一份存档。');}
+    if(!record&&legacyRaw!==null){const result=await library.migrateLegacy(legacyRaw,{source:STORAGE_KEY});migrated=result.record;if(result.error){state.recoveryText=legacyRaw;$('recovery-note').hidden=false;showError('旧存档无法解析，已保留原始备份：'+(result.error.message||result.error));}}
+    let preferred=null;
+    if(!record)try{preferred=localStorage.getItem(ACTIVE_DOCUMENT_KEY);}catch{}
+    if(!record&&preferred)record=await library.get(preferred);
+    if(!record){const documents=await library.list();record=migrated||(documents[0]?await library.get(documents[0].id):null)||await library.create(createBuildingProject());}
+    platformProject=context.projectId?await(await getPlatformLibrary()).get(context.projectId):await adoptLocalWorkspace('building',record.id,{name:record.project.name});
+    activeDocumentId=record.id;
     state.project=normalizeBuildingProject(record.project);
-    session=new BuildingSession(library,{onChange:persistenceChanged,onCommit:record=>{scheduleFormDraft();channel?.postMessage({id:record.id,revision:record.revision});if(state.page==='library')refreshLibrary().catch(error=>showError(error.message));}});
+    session=new BuildingSession(library,{onChange:persistenceChanged,onCommit:record=>{scheduleFormDraft();announceProjectSave('building',record.revision);channel?.postMessage({id:record.id,revision:record.revision});if(state.page==='library')refreshLibrary().catch(error=>showError(error.message));}});
     session.attach(record);rememberDocument(record.id);
     if(typeof BroadcastChannel!=='undefined'){channel=new BroadcastChannel('tensorarchitect-building-documents');channel.onmessage=event=>{if(event.data?.id===session.record?.id&&event.data.revision>session.record.revision)session.inspectExternalChange().catch(error=>showError(error.message));};}
   }catch(error){
-    if(!state.project)try{state.project=legacyRaw?parseProjectFileForBuilding(legacyRaw):createBuildingProject();}catch{state.project=createBuildingProject();state.recoveryText=legacyRaw;$('recovery-note').hidden=!legacyRaw;}
     state.persistenceBlocked=true;
-    if(library&&!session){
-      try{
-        const project=normalizeBuildingProject(state.project);project.name=project.name.slice(0,105)+' · 读取恢复';
-        const record=await library.create(project);state.project=record.project;
-        session=new BuildingSession(library,{onChange:persistenceChanged,onCommit:record=>{scheduleFormDraft();channel?.postMessage({id:record.id,revision:record.revision});if(state.page==='library')refreshLibrary().catch(problem=>showError(problem.message));}});
-        session.attach(record);rememberDocument(record.id);state.persistenceBlocked=false;
-      }catch{/* A storage failure must never replace the original document. */}
-    }
-    if(!session)persistenceChanged({state:'error',error});
-    showError('原项目读取未完成：'+error.message+(session?'。已打开独立恢复项目，原存档及历史保持原样，可在项目库查看其他项目的历史。':'。当前内容可下载为项目文件，旧数据保持原样。'));
+    persistenceChanged({state:'error',error});
+    showError('原项目读取未完成：'+error.message+'。原存档及历史保持原样，请重新选择或恢复这份项目。');
+    library?.close();return {error};
   }
   if(session&&!channel&&typeof BroadcastChannel!=='undefined'){channel=new BroadcastChannel('tensorarchitect-building-documents');channel.onmessage=event=>{if(event.data?.id===session.record?.id&&event.data.revision>session.record.revision)session.inspectExternalChange().catch(error=>showError(error.message));};}
   state.levelId=state.project.levels[0]?.id;state.selection={kind:'spaces',id:state.project.spaces.find(s=>s.levelId===state.levelId)?.id};
@@ -150,11 +150,21 @@ async function boot(){
   function commands(list,message,{allowUnlock=false}={}){const next=applyBuildingCommands(state.project,list,{expectedKey:buildingProjectKey(state.project),allowUnlock});updateProject(next,message);}
   function rememberDocument(id){
     try{localStorage.setItem(ACTIVE_DOCUMENT_KEY,id);}catch{}
-    const url=new URL(location.href);url.searchParams.set('project',id);history.replaceState(null,'',url.pathname+url.search+url.hash);
+    history.replaceState(history.state,'',projectHref(location.href,platformProject,{buildingDocumentId:id}));
   }
   const displayTime=value=>new Date(value).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});
   function clearDrafts(){state.nameDirty=false;for(const id of ['object-form','brief-form','constraint-form','provenance-form'])$(id).dataset.dirty='false';}
-  async function useStoredDocument(record){
+  async function useStoredDocument(record,{destination='./building.html',beforeNavigate=null}={}){
+    if(!record)throw new Error('项目记录不存在。');
+    if(record.id!==activeDocumentId){
+      navigatingRecord=true;
+      try{await prepareProjectNavigation(destination);}finally{navigatingRecord=false;}
+      const project=await adoptLocalWorkspace('building',record.id,{name:record.project.name,preferCurrent:false,activate:false});
+      const href=projectHref(destination,project,{buildingDocumentId:record.id});
+      const undo=beforeNavigate?.();
+      try{location.assign(href);}catch(error){undo?.();throw error;}
+      return;
+    }
     state.project=normalizeBuildingProject(record.project);session.attach(record);state.persistenceBlocked=false;
     state.history=[];state.historyDocumentId=null;state.preview=null;state.partitionPreview=null;state.partitionCandidate=null;state.alternatives=[];state.cloudConflict=null;staleFormDraft=null;$('form-draft-note').hidden=true;
     state.levelId=state.project.levels[0]?.id;state.kind='spaces';state.selection=null;clearDrafts();ensureSelection();rememberDocument(record.id);resetDesignContext();render();await restoreFormDraft();
@@ -226,7 +236,7 @@ async function boot(){
     let notice=$('bim-handoff-notice');
     if(!notice){notice=document.createElement('section');notice.id='bim-handoff-notice';notice.className='storage-warning';notice.setAttribute('aria-label','完整 BIM 模型入口');document.querySelector('.project-storage-bar').after(notice);}
     notice.hidden=!state.project.bim;
-    if(state.project.bim){notice.replaceChildren();const text=document.createElement('p');text.textContent='此项目包含 BIM 构件与信息。本页显示和编辑基础建筑；完整结构、机电、材料、工程量和协调交付请进入 BIM 工作台。';const link=document.createElement('a');link.className='button primary';link.textContent='继续编辑同一 BIM 项目';link.href='./bim.html'+(session?.record?.id?'?project='+encodeURIComponent(session.record.id):'');notice.append(text,link);}
+    if(state.project.bim){notice.replaceChildren();const text=document.createElement('p');text.textContent='此项目包含 BIM 构件与信息。本页显示和编辑基础建筑；完整结构、机电、材料、工程量和协调交付请进入 BIM 工作台。';const link=document.createElement('a');link.className='button primary';link.textContent='继续编辑同一 BIM 项目';link.href=projectHref('./bim.html',platformProject,{buildingDocumentId:activeDocumentId});notice.append(text,link);}
   }
   function render(){renderBimNotice();state.analysis=analyzeBuildingProject(state.project);$('building-project-name').value=state.project.name;$('revision-label').textContent='版本 '+state.project.revision;$('source-label').textContent=state.project.provenance.kind==='validation-example'?'尺寸验证样例':'项目输入';$('undo-project').disabled=!state.history.length||state.busy;$('nav-issue-count').textContent=state.analysis.summary.errorCount+state.analysis.summary.warningCount;renderModel();renderBrief();renderTypeProfile();renderAlternatives();renderChecks();renderWorkflow();renderDelivery();renderBusy();}
   function renderModel(){const p=viewProject(),level=activeLevel(p),building=activeBuilding(p);$('active-level').innerHTML=state.project.levels.map(l=>`<option value="${escape(l.id)}" ${l.id===state.levelId?'selected':''}>${escape(l.name)} · ${fmt(l.elevation)} m</option>`).join('');document.querySelectorAll('[data-object-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.objectKind===state.kind)));const objects=objectsFor(state.kind);$('object-total').textContent=objects.length+' 项';$('object-list').innerHTML=objects.length?objects.map(o=>{let note=o.id;if(state.kind==='spaces')note=`${kindLabels[o.kind]} · ${fmt(o.width*o.depth)} m²`;if(state.kind==='levels')note=`标高 ${fmt(o.elevation)} m · 层高 ${fmt(o.height)} m`;if(state.kind==='walls')note=`${o.kind==='external'?'外墙':'内墙'} · ${fmt(Math.hypot(o.x2-o.x1,o.y2-o.y1))} m`;if(state.kind==='openings')note=`${o.kind==='door'?'门':'窗'} · ${fmt(o.width)} × ${fmt(o.height)} m`;return `<button class="object-row ${state.selection?.id===o.id?'selected':''}" data-select-kind="${escape(state.kind)}" data-select-id="${escape(o.id)}"><i class="swatch" style="background:${state.kind==='spaces'?SPACE_COLOURS[o.kind]||SPACE_COLOURS.other:'#dce5d8'}"></i><span><strong>${escape(o.name)}</strong><small>${escape(note)}</small></span>${o.locked?'<span class="row-end">锁定</span>':''}</button>`;}).join(''):'<p class="no-data">当前楼层暂无此类对象。</p>';$('add-object').hidden=state.kind==='site';$('add-object').textContent='＋ 添加'+collectionLabels[state.kind];$('add-object').disabled=state.busy||Boolean(inheritedLock(state.kind,{levelId:state.levelId},state.project));
@@ -270,14 +280,17 @@ async function boot(){
   function resetDesignContext(){ $('design-brief').value=state.project.brief.intent;$('design-feedback').value=''; }
   function reviewLaunch(){
     if(new URLSearchParams(location.search).get('launch')!=='1')return;
-    let raw;try{raw=sessionStorage.getItem(BUILDING_LAUNCH_KEY);if(!raw){showError('未找到待导入草案；当前项目保持原样。');return;}const transfer=parseBuildingLaunch(raw);const details=buildingLaunchDetails(transfer.project);$('launch-title').textContent=transfer.source.label;$('launch-description').textContent=details.description;$('launch-conversion').textContent=details.conversion;$('launch-review').hidden=false;
+    let raw,preparedRecord=null;try{raw=sessionStorage.getItem(BUILDING_LAUNCH_KEY);if(!raw){showError('未找到待导入草案；当前项目保持原样。');return;}const transfer=parseBuildingLaunch(raw);const details=buildingLaunchDetails(transfer.project);$('launch-title').textContent=transfer.source.label;$('launch-description').textContent=details.description;$('launch-conversion').textContent=details.conversion;$('launch-review').hidden=false;
       $('launch-accept').onclick=()=>attempt(()=>documentOperation(async()=>{
         if(sessionStorage.getItem(BUILDING_LAUNCH_KEY)!==raw)throw new Error('待导入项目已被另一个页面更新，请重新审阅。');
         const transfer=parseBuildingLaunch(raw),previousId=session.record.id;
         await library.backupRaw(serializeBuildingProject(state.project),{reason:'载入类型草案前保留当前项目',source:previousId});
-        const record=await library.create(transfer.project);
-        if(sessionStorage.getItem(BUILDING_LAUNCH_KEY)===raw)sessionStorage.removeItem(BUILDING_LAUNCH_KEY);
-        await useStoredDocument(record);$('launch-review').hidden=true;const url=new URL(location.href);url.searchParams.delete('launch');history.replaceState(null,'',url.pathname+url.search);page('brief');toast('已载入独立类型草案，原项目与原始备份保留在项目库');
+        preparedRecord??=await library.create(transfer.project);
+        await useStoredDocument(preparedRecord,{destination:'./building.html?page=brief',beforeNavigate:()=>{
+          if(sessionStorage.getItem(BUILDING_LAUNCH_KEY)!==raw)return null;
+          sessionStorage.removeItem(BUILDING_LAUNCH_KEY);
+          return ()=>{if(sessionStorage.getItem(BUILDING_LAUNCH_KEY)===null)sessionStorage.setItem(BUILDING_LAUNCH_KEY,raw);};
+        }});
       }));
       $('launch-dismiss').onclick=()=>{if(sessionStorage.getItem(BUILDING_LAUNCH_KEY)===raw)sessionStorage.removeItem(BUILDING_LAUNCH_KEY);$('launch-review').hidden=true;const url=new URL(location.href);url.searchParams.delete('launch');history.replaceState(null,'',url.pathname+url.search);toast('已保留当前项目');};
     }catch(error){showError('草案导入被阻止：'+error.message+'。当前项目和待导入原始数据已保留。');}
@@ -363,8 +376,14 @@ async function boot(){
   $('form-draft-download').onclick=()=>{const draft=staleFormDraft||{documentId:session?.record?.id,baseRevision:session?.record?.revision,forms:captureDrafts(),projectName:$('building-project-name').value,selection:state.selection,levelId:state.levelId,designBrief:$('design-brief').value,designFeedback:$('design-feedback').value};download('建筑项目-未应用输入.json',JSON.stringify(draft,null,2)+'\n','application/json');};
   $('form-draft-recover').onclick=()=>attempt(()=>documentOperation(async()=>{
     const draft=staleFormDraft;if(!draft)throw new Error('尚无待恢复的旧修订输入。');const original=await library.getRevision(draft.documentId,draft.baseRevision);if(!original)throw new Error('输入对应的原修订不存在，请下载原始输入。');
-    const project=original.project;project.name=project.name.slice(0,105)+' · 输入恢复';await useStoredDocument(await library.create(project));fillFormDraft(draft);await writeFormDraft();page('model');toast('已在原修订的独立副本恢复输入，请核对后应用');
+    const project=original.project;project.name=project.name.slice(0,105)+' · 输入恢复';const record=await library.create(project);const {documentId,tabId:sourceTab,updatedAt,...input}=draft;await library.saveDraft(record.id,tabId,{...input,baseRevision:record.revision});await useStoredDocument(record);
   }));
+  const unregisterNavigation=registerProjectNavigationGuard(async()=>{
+    if(state.documentBusy&&!navigatingRecord)throw new Error('正在处理建筑项目文件，请等待完成后切换。');
+    if(state.busy)throw new Error('设计请求仍在进行，请先等待或取消，再切换项目。');
+    if(!session||state.persistenceBlocked)throw new Error('当前建筑输入尚未安全保存，请先下载文件。');
+    await session.flush();if(session.record.id===activeDocumentId)await writeFormDraft();
+  });
   for(const id of ['design-brief','design-feedback'])$(id).addEventListener('input',scheduleFormDraft);
   window.addEventListener('beforeunload',event=>{if(!session||state.persistenceBlocked||session.status.dirty||draftGeneration>draftPersistedGeneration){event.preventDefault();event.returnValue='';}});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')writeFormDraft().catch(()=>{});});
@@ -452,5 +471,6 @@ async function boot(){
   $('facade-extract-form').onsubmit=event=>{event.preventDefault();attempt(async()=>{const form=$('facade-extract-form'),buildingId=$('drawing-building').value,side=$('drawing-side').value;const date=form.elements.date.value.split('-').map(Number);if(date.length!==3||date.some(n=>!Number.isInteger(n)))throw new Error('请填写有效的设计日');const location={latitude:inputNumber(form.elements.latitude.value,'纬度'),longitude:inputNumber(form.elements.longitude.value,'经度'),timezone:inputNumber(form.elements.timezone.value,'时区')};const scenario={year:date[0],month:date[1],day:date[2]};for(const k of ['startHour','endHour','stepMinutes','dni'])scenario[k]=inputNumber(form.elements[k].value,k);const glassSHGC=inputNumber(form.elements.glassSHGC.value,'玻璃 SHGC');flushDrafts();const project=clone(state.project);const [{createFacadeFromBuilding},{serializeFacadeProject}]=await Promise.all([import('./core/building-facade.js'),import('./core/facade-io.js')]);const facade=createFacadeFromBuilding(project,{buildingId,side,location,scenario,glassSHGC});download(safeName(project.name)+'-'+side+'.tensorarchitect.json',serializeFacadeProject(facade),'application/json');$('delivery-status').textContent='已按实际外墙窗洞提取立面项目。请进入「立面专项 → 打开项目」载入，并确认假设工况后计算。';toast('已导出立面专项项目，物理工况需项目确认');});};
   try{$('download-launch-backup').hidden=!readBuildingLaunchBackup(localStorage);}catch{$('download-launch-backup').hidden=true;}
   $('download-launch-backup').onclick=()=>attempt(()=>{const backup=readBuildingLaunchBackup(localStorage);if(!backup)throw new Error('尚无载入前备份');download('载入前原始项目-'+backup.createdAt.replace(/[:.]/g,'-')+'.json',backup.raw,'application/json');});
-  const params=new URLSearchParams(location.search);const initialPage=['model','brief','alternatives','workflow','checks','delivery','library'].includes(params.get('page'))?params.get('page'):'model';render();page(initialPage);reviewLaunch();refreshConnection();refreshCloudLibrary();await restoreFormDraft();
+  const params=new URLSearchParams(location.search);const initialPage=['model','brief','alternatives','workflow','checks','delivery','library'].includes(params.get('page'))?params.get('page'):'model';render();page(initialPage);reviewLaunch();refreshConnection();refreshCloudLibrary();await restoreFormDraft();$('workspace-main').inert=false;
+  return {get state(){return state;},get session(){return session;},destroy(){unregisterNavigation();viewer.destroy();channel?.close();library?.close();}};
 }

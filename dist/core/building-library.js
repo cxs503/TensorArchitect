@@ -2,9 +2,10 @@ import {browserUUID} from './browser-ids.js';
 /** Durable building documents. A successful result means the IndexedDB transaction committed. */
 import {normalizeBuildingProject} from './building-project.js';
 import {BUILDING_PROJECT_MAX_BYTES, serializeBuildingProject} from './building-io.js';
+import {upgradePlatformProjectStores} from './project/platform-schema.js';
 
 export const BUILDING_LIBRARY_NAME = 'tensorarchitect-building-library-v1';
-export const BUILDING_LIBRARY_VERSION = 2;
+export const BUILDING_LIBRARY_VERSION = 3;
 export const BUILDING_DRAFT_MAX_BYTES = 256 * 1024;
 const encoder = new TextEncoder();
 const clone = value => structuredClone(value);
@@ -144,6 +145,7 @@ export async function openBuildingLibrary({indexedDB = globalThis.indexedDB, nam
         if (!database.objectStoreNames.contains('backups')) database.createObjectStore('backups', {keyPath: 'id'}).createIndex('createdAt', 'createdAt');
         if (!database.objectStoreNames.contains('backupContents')) database.createObjectStore('backupContents', {keyPath: 'id'});
         if (!database.objectStoreNames.contains('drafts')) database.createObjectStore('drafts', {keyPath: ['documentId', 'tabId']});
+        upgradePlatformProjectStores(database);
       };
       request.onsuccess = () => { if (abandoned) request.result.close(); else resolve(request.result); };
       request.onerror = () => reject(request.error);

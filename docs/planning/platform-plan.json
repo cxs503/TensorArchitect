@@ -577,6 +577,53 @@
         "tests/platform-plan.test.mjs",
         "docs/planning/validation.json"
       ]
+    },
+    {
+      "id": "SCN-014",
+      "title": "本机项目连续工作与旧工程输入迁移",
+      "status": "verified",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003",
+        "REQ-004",
+        "REQ-005",
+        "REQ-010",
+        "REQ-030",
+        "REQ-034"
+      ],
+      "acceptance": [
+        "两个同名项目保持独立身份，主要工作区按显式项目读取；没有关联模型的项目不自动借用全局模型或样例。",
+        "BIM、建筑、资料、工程计算、生产与草图/照片接入在各自实际支持范围保持本机项目，导航与恢复保留输入草稿；CAS冲突拒绝覆盖。",
+        "工程工作迁移先预览，保留原始文本、档案、数值检查、未应用草稿和未支持字段；重复迁移幂等，回退不覆盖后续编辑。",
+        "使用公开合成资料验证本机工作链路；不将该范围标为云端协作或实际工程签审完成。"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-002/validation.json",
+        "docs/work-packages/WP-002/browser-validation.json",
+        "docs/work-packages/WP-002/model-workspace-browser.final.json",
+        "docs/work-packages/WP-003/source-workspace-browser.final.json",
+        "tests/platform-project.test.mjs",
+        "tests/production-project-migration.test.mjs",
+        "tests/project-context-ui.test.mjs",
+        "tests/project-model-context.test.mjs"
+      ]
+    },
+    {
+      "id": "SCN-015",
+      "title": "完整源码分包校验与离线恢复",
+      "status": "planned",
+      "requirements": [
+        "REQ-030",
+        "REQ-031",
+        "REQ-034"
+      ],
+      "acceptance": [
+        "主包和所有配套包均低于原25MiB限制；源码、治理文件、版权和原生运行时对应源码全部进入完整清单。",
+        "标准库恢复器在写目标前验证所有包和每个文件；缺包、篡改、重复路径、链接和路径逃逸拒绝恢复，目标已有内容不被静默覆盖。",
+        "实际发布的整组源码能够离线完整重组，重复恢复幂等，网页下载入口列明配套包和恢复说明。"
+      ],
+      "evidencePaths": []
     }
   ],
   "capabilities": [
@@ -1519,7 +1566,7 @@
       "id": "WP-002",
       "title": "统一项目身份、项目列表与工作空间",
       "priority": "P0",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-001"
       ],
@@ -1538,7 +1585,8 @@
       "scenarios": [
         "SCN-001",
         "SCN-007",
-        "SCN-010"
+        "SCN-010",
+        "SCN-014"
       ],
       "deliverables": [
         "项目聚合索引及旧身份别名",
@@ -1549,6 +1597,7 @@
         "保存、恢复、并发和权限有明确行为，不能按名称自动合并无关项目。"
       ],
       "changeScopes": [
+        "README.md",
         "dist/agent-ui.js",
         "dist/agent.css",
         "dist/agent.html",
@@ -1572,6 +1621,7 @@
         "dist/core/production-cloud.js",
         "dist/core/project-intake-storage.js",
         "dist/core/project/",
+        "dist/core/project/browser-context.js",
         "dist/design-production-ui.js",
         "dist/design-production.html",
         "dist/engineering-ui.js",
@@ -1586,13 +1636,20 @@
         "dist/photo-reconstruction.html",
         "dist/project-intake-ui.js",
         "dist/project-intake.html",
+        "dist/project-shell.css",
+        "dist/project-shell.js",
         "dist/project/",
         "dist/studio.css",
         "dist/world.html",
         "docs/DEVELOPMENT_STATE.md",
+        "docs/RELEASE_0_22_0.md",
         "docs/planning/IMPLEMENTATION_MAP.md",
         "docs/planning/platform-plan.json",
         "docs/work-packages/WP-002/",
+        "package-lock.json",
+        "package.json",
+        "scripts/validate-project-continuity.mjs",
+        "scripts/validate-project-models.mjs",
         "server/agent-runner.js",
         "server/mission-runner.js",
         "server/platform-project-migrations.sql",
@@ -1603,15 +1660,21 @@
         "server/public-visitor-budget.js",
         "server/site-worker.js",
         "tests/agent-runner.test.mjs",
+        "tests/agent-ui.test.mjs",
         "tests/bim-authoring.test.mjs",
         "tests/bim-model.test.mjs",
+        "tests/building-launch.test.mjs",
         "tests/building-library.test.mjs",
         "tests/building-session.test.mjs",
         "tests/design-mission.test.mjs",
+        "tests/engineering-ui.test.mjs",
         "tests/mission-ui.test.mjs",
+        "tests/platform-project.test.mjs",
         "tests/production-cloud-client.test.mjs",
         "tests/production-cloud-service.test.mjs",
+        "tests/project-context-ui.test.mjs",
         "tests/project-intake-flow.test.mjs",
+        "tests/project-model-context.test.mjs",
         "tests/project-platform/",
         "tests/release-deployment.test.mjs"
       ]
@@ -1620,7 +1683,7 @@
       "id": "WP-003",
       "title": "旧工作区、资料与检查无损迁移",
       "priority": "P0",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-002"
       ],
@@ -1641,7 +1704,8 @@
         "SCN-001",
         "SCN-002",
         "SCN-003",
-        "SCN-004"
+        "SCN-004",
+        "SCN-014"
       ],
       "deliverables": [
         "dossier/building/construction/photo/engineering/production迁移适配",
@@ -1677,6 +1741,7 @@
         "docs/planning/IMPLEMENTATION_MAP.md",
         "docs/planning/platform-plan.json",
         "docs/work-packages/WP-003/",
+        "scripts/validate-project-sources.mjs",
         "server/photo-reconstruction-service.js",
         "server/sketch-service.js",
         "tests/building-library.test.mjs",
@@ -1688,6 +1753,7 @@
         "tests/photo-reconstruction.test.mjs",
         "tests/production-advanced-integration.test.mjs",
         "tests/production-independent.test.mjs",
+        "tests/production-project-migration.test.mjs",
         "tests/project-dossier.test.mjs",
         "tests/project-intake-flow.test.mjs",
         "tests/project-intake-restore.test.mjs",
@@ -2042,7 +2108,7 @@
       "id": "WP-009",
       "title": "执行器、存储、协作和可恢复运行",
       "priority": "P1",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-002"
       ],
@@ -2058,7 +2124,8 @@
       ],
       "scenarios": [
         "SCN-007",
-        "SCN-010"
+        "SCN-010",
+        "SCN-015"
       ],
       "deliverables": [
         "长任务队列/检查点/资源和执行可用性",
@@ -2070,6 +2137,7 @@
         "公开访客隔离、团队权限、原件备份和并发冲突通过实际范围验收。"
       ],
       "changeScopes": [
+        ".github/workflows/verify.yml",
         "dist/bim-gpu-renderer.js",
         "dist/core/agent-tool-catalog.js",
         "dist/core/bim-federation-blender.js",
@@ -2083,6 +2151,10 @@
         "scripts/blender/render_mission.py",
         "scripts/build-cloudflare.mjs",
         "scripts/build-mission-worker.mjs",
+        "scripts/release.mjs",
+        "scripts/source-archive.py",
+        "scripts/source-distribution.py",
+        "scripts/source-restore.py",
         "scripts/validate-agent-runtime-live.mjs",
         "server/agent-module-runtime.js",
         "server/agent-runtime-check.js",
@@ -2105,7 +2177,8 @@
         "tests/production-cloud-client.test.mjs",
         "tests/production-cloud-service.test.mjs",
         "tests/project-runtime/",
-        "tests/release-deployment.test.mjs"
+        "tests/release-deployment.test.mjs",
+        "tests/test_source_archive.py"
       ]
     },
     {
