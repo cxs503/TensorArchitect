@@ -1,0 +1,38 @@
+✔ free-plan fixture has actual angled hosted walls, frame/panel solids, courtyard clear spaces and typed slabs (113.884629ms)
+✔ grid edits rebuild attached nodes, host openings, clear-space offset boundaries and slab vertices atomically (90.987145ms)
+✔ construction thickness and door/window types drive all instances and weighted material quantities (38.730015ms)
+✔ layer quantities keep unknown material coefficients distinct from zero and retain known partial totals (16.025129ms)
+✔ level edits update level-attached walls/slabs and cascade upper storeys without hiding stale edits (32.243994ms)
+✔ invalid wall rings, crossing polygons, hosts, constraints and destructive reference edits fail without partial mutation (45.183843ms)
+✔ object locks protect indirect grid, material and level changes through every editor command family (63.806972ms)
+✔ versions, IFC native roundtrip, GUIDs and issue references preserve the authored semantic identity (232.935928ms)
+✔ drawings carry rebuilt wall/opening dimensions, grids, true cut hatches, layered boundaries and printable A3 book (734.744897ms)
+✔ independent GEOS and native OCC verify changed slanted walls, voids, clear-space offsets, layer quantities and IFC (17459.868003ms)
+✔ real stair core uses explicit polygon slab replacements and updates actual holes and walls after storey changes (229.792428ms)
+✔ native OCC measures stair slabs and verifies hosted IFC void/flight relations after polygon replacement (5254.347132ms)
+✔ v1 IFC stays free of v2 payload, while enhanced export contains real authored IFC classes (147.766507ms)
+✔ IFC GUIDs remain stable through geometric and semantic revisions, including base v1 identities (17.19701ms)
+✔ native IFC roundtrip checks actual entity values and returns a fully editable project (318.800527ms)
+✔ BCF 2.1 retains actual topic, comments, GUID selections and camera through import (16.150418ms)
+✔ unknown BCF GUIDs produce explicit unresolved diagnostics instead of binding an authoring ID (7.896645ms)
+✔ BCF ZIP rejects unsafe paths, duplicate entries, corruption, excessive declarations and XML entities (6.63448ms)
+✔ BCF reader accepts real DEFLATE ZIP and rejects Unix symlink entries (139.674241ms)
+✔ independent IfcOpenShell native OCC and official BCF XSD verify real geometry, semantics and exchange references (6748.486244ms)
+✔ independent IFC reader rejects changed solids and material metadata even when the embedded project is untouched (10795.343025ms)
+✔ measurement deducts a triple joint once, with retained-owner evidence and unchanged canonical QTO (80.885298ms)
+✔ measurement priority is explicit and deterministic, including object overrides and full containment (41.694101ms)
+✔ measurement respects concave extrusion holes and rectangular hollow swept interiors (65.830669ms)
+✔ measurement leaves analytic circles and affected lower-priority volumes explicitly unknown (7.41969ms)
+✔ measurement excludes demolished phases, spaces and assembly containers rather than double counting (322.646812ms)
+✔ measurement rejects quota exhaustion and malformed rules without returning partial accepted quantities (91.620974ms)
+✔ measurement pricing requires matching project and report provenance and an explicit compatible m³ basis (23.653288ms)
+✔ measurement pricing does not silently price mixed material, layered or partly unsupported object sets (367.585725ms)
+✔ measurement has independent native OCC Boolean and Shapely volume agreement for 14 fixtures (2486.414776ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24610.127655
