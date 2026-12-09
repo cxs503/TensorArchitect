@@ -4,6 +4,10 @@
 
 @media(max-width:800px){body[data-design-production] .platform-nav{min-width:0;max-width:100%;flex-wrap:wrap;gap:0 18px}}
 
+.production-delivery{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}.production-delivery>*{min-width:0}
+
 body[data-design-production] .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 .production-cloud{margin-top:20px}.production-cloud-picker{display:flex;align-items:end;gap:12px;margin-top:14px;min-width:0}.production-cloud-picker .field{flex:1;min-width:0}.production-cloud-picker select{max-width:100%;width:100%;min-width:0}.production-cloud-current{background:#eff5f1;border-radius:8px;padding:12px;overflow-wrap:anywhere}.production-cloud .action-row{flex-wrap:wrap}@media(max-width:720px){.production-cloud-picker{align-items:stretch;flex-direction:column}.production-cloud .panel-heading{flex-wrap:wrap}.production-cloud .action-row .button{flex:1 1 180px}}
+
+.production-structure{min-width:0;overflow-wrap:anywhere}.production-structure .panel-heading,.production-structure .action-row{flex-wrap:wrap}.production-structure-summary{margin:16px 0;padding:14px;background:#edf5ef;border:1px solid #c7dccd;border-radius:8px}.production-structure-summary p{margin:8px 0 0}.production-structure details{margin:14px 0}.production-structure summary{cursor:pointer;font-weight:600}.production-structure .production-code{max-height:340px;overflow:auto;white-space:pre-wrap}.production-structure-exclusions ul{margin:12px 0;padding-left:22px;max-height:260px;overflow:auto}.production-structure-exclusions li{margin:8px 0;font-size:13px;line-height:1.6}.production-structure-file{padding:10px 12px;background:#edf5ef;border-left:3px solid #3d8060}.production-structure .action-row label:has(input:disabled){opacity:.55;cursor:not-allowed}@media(max-width:720px){.production-structure .panel-heading{align-items:stretch}.production-structure .action-row .button{flex:1 1 180px}.production-structure .panel-heading>.button{width:100%}.production-structure{padding:14px}.production-structure-status{font-size:13px}}

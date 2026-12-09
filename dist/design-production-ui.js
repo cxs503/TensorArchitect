@@ -2,9 +2,12 @@ import * as engine from './core/design-production.js';
 import {buildingProjectKey} from './core/building-project.js';
 import {createProductionCloudController} from './core/production-cloud.js';
 import {ENGINEERING_DISCIPLINES} from './core/engineering-delivery.js';
-import {clone,checkJSON,escapeHTML,readPath,writePath,json as prettyJSON} from './core/production-data.js';
+import {clone,checkJSON,escapeHTML,readPath,writePath,sha256,utf8,json as prettyJSON} from './core/production-data.js';
 import {previewEngineeringMigration,applyEngineeringMigration,rollbackEngineeringMigration,engineeringProjectSnapshotSource} from './core/project-migration/engineering-production.js';
 import {readEngineeringSource,verifyEngineeringImports} from './core/project-migration/engineering-evidence.js';
+import {readPlatformProjectContext} from './core/platform-project.js';
+import {captureProductionBaseline,assertProductionBaselineCurrent,productionDeliveryIndexHTML} from './core/project-delivery/production-baseline.js';
+import {createStructuralWorkflowController,structuralWorkflowPreviewHTML} from './project-structural-workflow-ui.js';
 const SESSION_FORMAT='tensorarchitect-production-session';
 // Keep valid large workspaces and editors within the same raw-byte intake budget.
 const json=value=>{const compact=JSON.stringify(value);return compact.length>256*1024?compact+'\n':prettyJSON(value);};
@@ -81,6 +84,41 @@ export function attachProductionProjectModel(workspace,record,{projectId=null}={
  if(!next.sources.some(source=>source.id===sourceId))next.sources.push({id:sourceId,name:('项目 BIM · '+project.name).slice(0,500),format:'tensorarchitect-building',version:(record.id+'@'+record.revision).slice(0,200),sha256:record.sha256,status:'selected',note:'统一项目 '+(projectId??'未指定')+'；模型文档 '+record.id+'；文档版次 '+record.revision+'；模型修订 '+project.revision+'。旧任务绑定不自动改变。'});
  return engine.normalizeDesignProduction(next);
 }
+/** An explicit rebind may replace model inputs only while the selected document
+ * and its actual saved bytes remain the ones the user asked to read. */
+export async function rebindCurrentProductionModel(controller,{loadProjectModel,readSelection=readPlatformProjectContext}){
+ if(typeof loadProjectModel!=='function')throw new TypeError('需要当前项目模型读取函数');
+ const ticket=controller.beginReplacement(),selected=clone(readSelection());
+ const current=()=>{
+  const after=readSelection();
+  if(after.projectId!==selected.projectId||after.buildingDocumentId!==selected.buildingDocumentId)throw new Error('重新绑定期间工程或模型选择已变化，当前输入保持不变，请重新绑定。');
+  return controller.canReplace(ticket);
+ };
+ if(!selected.projectId){if(!current())return {discarded:true};controller.rebind();return {discarded:false,record:null};}
+ const record=await loadProjectModel(selected.projectId);if(!current())return {discarded:true};
+ if(!record)throw new Error('当前工程尚未关联 BIM，请先保存并关联实际模型。');
+ if(selected.buildingDocumentId!==null&&record.id!==selected.buildingDocumentId)throw new Error('读取的 BIM 与当前选定文档不同，当前输入保持不变。');
+ const workspace=controller.state().workspace,next=attachProductionProjectModel(workspace,record,{projectId:selected.projectId}),serialized=JSON.stringify(next.project);
+ if(utf8.encode(serialized).length!==record.bytes||await sha256(serialized)!==record.sha256)throw new Error('BIM 保存内容与来源摘要不符，当前输入保持不变。');
+ if(!current())return {discarded:true};
+ const fresh=await loadProjectModel(selected.projectId);if(!current())return {discarded:true};
+ if(!fresh||fresh.id!==record.id||fresh.revision!==record.revision||fresh.sha256!==record.sha256||fresh.bytes!==record.bytes||await sha256(JSON.stringify(engine.createDesignProduction({project:fresh.project}).project))!==record.sha256)throw new Error('重新绑定期间 BIM 保存版本已变化，当前输入保持不变，请重新读取。');
+ if(!current())return {discarded:true};
+ controller.edit(w=>Object.assign(w,next));controller.rebind();
+ return {discarded:false,record:clone(record)};
+}
+/** The caller supplies actual current-library reads. No result is returned until the second read still matches. */
+export async function exportCurrentProjectProduction(controller,{saveCurrent,readCurrent,options={}}){
+ const start=controller.state();if(!start.canExport)throw new Error('请先运行当前输入，再生成项目成果');
+ const unchanged=()=>{if(controller.state().generation!==start.generation)throw new Error('准备或核验交付期间输入已变化，旧包未下载；请重新运行当前输入');};
+ await saveCurrent();unchanged();
+ const initial=await readCurrent();unchanged();
+ const baseline=await captureProductionBaseline({...initial,workspace:start.workspace});unchanged();
+ const result=await controller.delivery({...options,projectBaseline:baseline});unchanged();
+ const current=await readCurrent();unchanged();
+ await assertProductionBaselineCurrent(baseline,{...current,workspace:controller.state().workspace});unchanged();
+ return result;
+}
 const names={basis:'依据',source:'来源',id:'编号',name:'名称',units:'单位',project:'关联模型',modelId:'分析模型编号',memberId:'构件编号',section:'截面',widthMm:'宽度 mm',heightMm:'高度 mm',coverMm:'保护层 mm',momentDesignKNm:'设计弯矩 kN·m',occupants:'人数',areaM2:'面积 m²',voltageV:'电压 V',powerFactor:'功率因数',demandFactor:'需用系数',diameterM:'内径 m',lengthM:'长度 m',flowM3S:'流量 m³/s',pressurePa:'压力 Pa',requiredPressurePa:'所需压力 Pa',roomId:'房间编号',sourceNodeId:'源节点',temperatureC:'温度 °C',indoorTemperatureC:'室内温度 °C',source:'来源',unit:'单位',value:'值',start:'开始时间',end:'结束时间',floorAreaM2:'建筑面积 m²',sourcePressurePa:'源压力 Pa',densityKgM3:'密度 kg/m³',installedRealPowerW:'设备有功输入 W',currentA:'电流 A'};
 const statusNames={calculated:'已计算',prepared:'已建模 / 已准备',imported:'已校验导入',blocked:'待补输入 / 上游阻断',stale:'模型版本待重绑',disabled:'未启用','requires-correction':'需要修正','awaiting-external':'待外部计算'};
 const e=escapeHTML;
@@ -93,7 +131,7 @@ function taskResultDetails(task){
 function tableHTML(table,max=40){return '<div class="production-table-scroll"><table><thead><tr>'+table.columns.map(c=>'<th>'+e(c.label)+(c.unit?' / '+e(c.unit):'')+'</th>').join('')+'</tr></thead><tbody>'+table.rows.slice(0,max).map(r=>'<tr>'+table.columns.map(c=>'<td>'+e(formatValue(r[c.key]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(table.rows.length>max?'<p class="field-help">页面预览前 '+max+' 行，交付包包含全部 '+table.rows.length+' 行。</p>':'');}
 function download(name,content,mime='application/json'){const url=URL.createObjectURL(new Blob([content],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
 function launch(){
- const $=id=>document.getElementById(id);let controller,cloud=null,storePromise=null,lastGeneration=-1,toolFilter='all',invalidWarning=false,projectStore=null,savedGeneration=0,latestModel=null,pendingMigration=null,saveOperation=null;
+ const $=id=>document.getElementById(id);let controller,cloud=null,structural=null,storePromise=null,lastGeneration=-1,toolFilter='all',invalidWarning=false,projectStore=null,savedGeneration=0,latestModel=null,pendingMigration=null,saveOperation=null,projectExportPending=false;
  const contextPromise=import('./core/project/browser-context.js');
  const notice=message=>{$('production-notice').textContent=message;$('production-notice').hidden=!message;};
  const error=message=>{$('production-error').textContent=message;$('production-error').hidden=!message;};
@@ -103,12 +141,23 @@ function launch(){
   $('production-state').textContent=s.busy?'正在运行':s.report?'已执行 '+s.report.summary.executedCount+' 项':'输入已更新，待运行';$('production-synthetic').hidden=!s.synthetic;
   $('production-model').textContent=s.workspace.project?s.workspace.project.name+' · 模型版次 '+s.workspace.project.revision+' · 工作区版次 '+s.workspace.revision:'尚未关联 BIM，可先运行独立专业计算。';
   if(latestModel&&(!s.workspace.project||buildingProjectKey(latestModel.project)!==buildingProjectKey(s.workspace.project)))$('production-model').textContent+=' · 当前项目模型已有其他版本；查看来源后，可点“重新绑定当前模型”接续并使旧成果失效。';
-  $('production-rebind').disabled=!s.workspace.project&&!latestModel;$('production-run').disabled=s.busy||s.exporting||s.invalidCount>0;$('production-run').textContent=s.busy?'运行中…':'运行当前设计';
-  $('production-export').disabled=!s.canExport;$('production-export').textContent=s.exporting?'正在生成…':'生成 CAD / BIM 交付包';$('production-report').disabled=!s.report;
+  $('production-rebind').disabled=!s.workspace.project&&!latestModel;$('production-run').disabled=s.busy||s.exporting||projectExportPending||s.invalidCount>0;$('production-run').textContent=s.busy?'运行中…':'运行当前设计';
+  $('production-export').disabled=!s.canExport||projectExportPending;$('production-export').textContent=s.exporting||projectExportPending?'正在生成并核对基线…':'生成 CAD / BIM 交付包';$('production-report').disabled=!s.report;
   if(lastGeneration!==s.generation){$('production-files').replaceChildren();lastGeneration=s.generation;}
   if(s.invalidCount){error('有 '+s.invalidCount+' 处 JSON 编辑无效；修改后再运行，旧成果已撤销。');invalidWarning=true;}else if(invalidWarning){error('');invalidWarning=false;}
   for(const t of s.workspace.tasks){const label=document.querySelector('[data-task-status="'+CSS.escape(t.id)+'"]');if(label){const r=s.report?.tasks.find(x=>x.id===t.id);label.textContent=r?statusNames[r.status]??r.status:'尚未运行';}}
-  renderResults(s);renderCloud();
+  renderResults(s);renderCloud();renderStructural();
+ }
+ function renderStructural(){
+  if(!structural||!$('production-structure-preview-result'))return;
+  const s=structural.state(),c=controller.state(),host=$('production-structure-preview-result');
+  host.dataset.structureState=s.busy?'working':s.phase;host.dataset.structureMode=s.mode;host.innerHTML=structuralWorkflowPreviewHTML(s);
+  $('production-structure-preview').disabled=s.busy||c.busy||c.exporting||projectExportPending||c.invalidCount>0;
+  $('production-structure-conditions').disabled=!s.preview?.canApply||s.stale||s.busy||s.phase==='error'||c.busy||c.exporting||projectExportPending;
+  $('production-structure-download').disabled=!s.preview?.canApply||s.stale||s.busy||s.phase==='error';
+  $('production-structure-apply').disabled=!s.canApply||projectExportPending;
+  $('production-structure-apply').textContent=s.mode==='update'?'更新本次结构条件':s.mode==='conflict'?'请先核对已有结构链':'建立当前项目结构任务';
+  $('production-structure-status').textContent=s.busy?'正在读取并核对当前项目模型与条件…':s.error?s.error:s.stale?'预览后输入已改变，请重新预览；当前工作保持原样。':s.phase==='applied'?'结构任务和条件已进入当前工作区。可运行检查结果，再保存当前项目。':s.preview?s.mode==='update'?'本范围已有结构链。可载入工程条件更新参数，或在下方统一参数区继续编辑。':'预览已就绪；可载入明确条件，或先建立待补任务。':'先预览当前模型，再载入有来源的条件，或先建立待补任务。';
  }
  function renderTools(){const tools=engine.listProductionTools().filter(t=>toolFilter==='all'||t.discipline===toolFilter);$('production-tools').innerHTML=tools.map(t=>'<article class="production-tool"><h3>'+e(t.name)+'</h3><p>'+e(t.description)+'</p><div class="action-row"><button class="button secondary" data-add-tool="'+e(t.id)+'">添加任务</button><button class="button secondary" data-example-tool="'+e(t.id)+'">算例</button></div></article>').join('');}
  function inputForm(task){const descriptor=engine.listProductionTools().find(t=>t.id===task.toolId);return '<div class="production-form">'+leaves(task.input).filter(v=>v.path[0]!=='project'&&v.path[0]!=='units'&&!['format','schemaVersion'].includes(v.path[0])).map(v=>{
@@ -138,6 +187,22 @@ function launch(){
  }
  function renderAll(){const s=controller.state();$('production-sources').value=s.editTexts.sources?.raw??json(s.workspace.sources);$('production-reviews').value=s.editTexts.reviews?.raw??json(s.workspace.reviews);renderTools();renderTasks();renderParameters();renderMeta(s);renderMigrationHistory();}
  controller=createProductionController(engine,{onChange:renderMeta});
+ structural=createStructuralWorkflowController(controller,{onChange:renderStructural,readCurrent:async()=>{
+  const selected=readPlatformProjectContext(),context=await contextPromise;
+  if(!selected.projectId)throw new Error('请先从项目列表进入当前工程，再读取该项目实际模型。');
+  const library=await context.getPlatformLibrary(),platformProject=await library.get(selected.projectId),buildingRecord=await context.loadProjectModel(selected.projectId),after=readPlatformProjectContext();
+  if(after.projectId!==selected.projectId||after.buildingDocumentId!==selected.buildingDocumentId)throw new Error('读取期间工程或模型选择已变化，当前输入保持不变。');
+  latestModel=buildingRecord;return {projectId:selected.projectId,selectedBuildingId:selected.buildingDocumentId,platformProject,buildingRecord};
+ }});
+ $('production-structure-preview').onclick=guarded(async()=>{await structural.preview();notice('已读取当前项目实际梁柱及完整模型来源。缺少的分析条件继续保持待补。');});
+ $('production-structure-conditions').onchange=guarded(async()=>{
+  const input=$('production-structure-conditions'),file=input.files[0];if(!file)return;
+  try{await structural.loadConditionsFile(file);notice('已核对工程条件来源与当前模型。请查看预览后点击应用；当前工作区尚未改变。');}finally{input.value='';}
+ });
+ $('production-structure-download').onclick=guarded(()=>download('project-structural-conditions.json',json(structural.conditionsDocument())));
+ $('production-structure-apply').onclick=guarded(async()=>{
+  const result=await structural.apply();renderAll();notice((result.mode==='update'?'已更新':'已建立')+'当前项目结构链，待补条件 '+result.missingConditionCount+' 项。实际计算与成果由下方“运行当前设计”生成；请保存当前项目。');
+ });
  function renderCloud(){
   if(!cloud)return;const s=cloud.state(),p=controller.state(),list=$('production-cloud-list'),selected=list.value,revision=$('production-cloud-revisions').value;
   $('production-cloud-status').textContent=s.busy?'正在处理云端工作…':s.available===true?'云端可用 · 各访客的输入与历史版本相互隔离':s.available===false?'云端暂不可用；本机工作仍可使用，请点击刷新重试。':'尚未读取云端状态。';
@@ -228,19 +293,33 @@ function launch(){
  $('production-new').onclick=guarded(()=>{controller.load(engine.createDesignProduction());clearMigration();cloud.detach();renderAll();notice('当前项目已开始空白生产输入；保存后会留下新的项目版本。');});
  $('production-example').onclick=guarded(()=>{controller.beginReplacement();controller.load(engine.createProductionExample(),{isSynthetic:true});clearMigration();cloud.detach();renderAll();notice('已从当前工具目录建立全专业公共合成流程，可运行并检查实际生成的表格、系统图和交付包。');});
  $('production-rebind').onclick=guarded(async()=>{
-  const replacement=controller.beginReplacement(),context=await contextPromise,projectId=context.currentProjectId(),record=projectId?await context.loadProjectModel(projectId):null;
-  if(!controller.canReplace(replacement)){notice('读取模型期间输入已变化，当前工作保留。');return;}
-  if(record){latestModel=record;controller.edit(w=>Object.assign(w,attachProductionProjectModel(w,record,{projectId})));}
-  controller.rebind();renderAll();notice('相关任务已显式接续当前项目模型版本，输入依据恢复为暂定；请重新计算。');
+  const context=await contextPromise,result=await rebindCurrentProductionModel(controller,{loadProjectModel:context.loadProjectModel});
+  if(result.discarded){notice('读取模型期间输入已变化，当前工作保留。');return;}
+  if(result.record)latestModel=result.record;
+  renderAll();notice('相关任务已显式接续当前项目模型版本，输入依据恢复为暂定；请重新计算。');
  });
  $('production-run').onclick=guarded(async()=>{const result=await controller.run();if(result.discarded)notice('运行期间输入已变更，旧结果已撤销。');else notice('已执行 '+result.report.summary.executedCount+' 项任务；待补或修正项见下方清单。');});
  $('production-json').onclick=guarded(()=>download('design-production.json',controller.serialize()));
  $('production-report').onclick=guarded(()=>{const r=controller.state().report;if(r)download('production-report.html',r.html,'text/html');});
  $('production-export').onclick=guarded(async()=>{
-  const d=await controller.delivery();download('TensorArchitect-Design-Production.zip',d.bytes,'application/zip');
+  if(projectExportPending)throw new Error('当前交付仍在核验，请等待完成');
+  projectExportPending=true;renderMeta(controller.state());
+  try{
+  const context=await contextPromise,projectId=context.currentProjectId();
+  const readCurrent=async()=>{
+   const selection=readPlatformProjectContext();
+   if(selection.projectId!==projectId)throw new Error('当前工程项目已切换，旧成果未下载');
+   const library=await context.getPlatformLibrary(),platformProject=await library.get(projectId),buildingRecord=await context.loadProjectModel(projectId),productionRecord=await library.getWorkspace(projectId,'production');
+   const after=readPlatformProjectContext();
+   if(after.projectId!==projectId||after.buildingDocumentId!==selection.buildingDocumentId)throw new Error('读取期间项目或模型选择已变化，旧成果未下载');
+   return {platformProject,selectedBuildingId:selection.buildingDocumentId,buildingRecord,productionRecord};
+  };
+  const d=projectId?await exportCurrentProjectProduction(controller,{saveCurrent:saveProjectInput,readCurrent}):await controller.delivery();
+  download('TensorArchitect-Design-Production.zip',d.bytes,'application/zip');
   const batches=d.cadBatches?.batches??[];
-  $('production-files').innerHTML='<div class="production-file-summary">已生成 '+d.files.length+' 个文件，其中生产图 '+d.sheets.length+' 张，ZIP '+(d.bytes.length/1024/1024).toFixed(2)+' MiB。<br>SHA-256：'+e(d.zipSHA256)+'</div>'+(batches.length?'<h3>原生 DWG 转换分包</h3><p>按转换器容量生成 '+batches.length+' 个 CAD 分包，每包保留对应 DXF、SVG、目录和摘要。在<a href="/native-dwg.html" target="_blank" rel="noopener">原生 DWG 工作台</a>逐包导入并执行转换；转换结果会记录实际回读状态。</p><div class="action-row">'+batches.map((batch,i)=>'<button class="button secondary" data-download-cad-batch="'+i+'">下载第 '+batch.batchNumber+' / '+batch.batchTotal+' 包 · '+batch.drawingCount+' 张 · '+(batch.bytes/1024/1024).toFixed(2)+' MiB</button>').join('')+'</div>':'')+(d.cadBatchIssues?.length?'<h3>需处理的分包图纸</h3>'+d.cadBatchIssues.map(issue=>'<p>'+e(issue.drawingId)+'：'+e(issue.message)+'</p>').join(''):'');
+  $('production-files').innerHTML='<div class="production-file-summary">已生成 '+d.files.length+' 个文件，其中生产图 '+d.sheets.length+' 张，ZIP '+(d.bytes.length/1024/1024).toFixed(2)+' MiB。<br>SHA-256：'+e(d.zipSHA256)+'</div>'+(d.deliveryIndex?productionDeliveryIndexHTML(d.deliveryIndex,{links:false}):'')+(batches.length?'<h3>原生 DWG 转换分包</h3><p>按转换器容量生成 '+batches.length+' 个 CAD 分包，每包保留对应 DXF、SVG、目录和摘要。在<a href="/native-dwg.html" target="_blank" rel="noopener">原生 DWG 工作台</a>逐包导入并执行转换；转换结果会记录实际回读状态。</p><div class="action-row">'+batches.map((batch,i)=>'<button class="button secondary" data-download-cad-batch="'+i+'">下载第 '+batch.batchNumber+' / '+batch.batchTotal+' 包 · '+batch.drawingCount+' 张 · '+(batch.bytes/1024/1024).toFixed(2)+' MiB</button>').join('')+'</div>':'')+(d.cadBatchIssues?.length?'<h3>需处理的分包图纸</h3>'+d.cadBatchIssues.map(issue=>'<p>'+e(issue.drawingId)+'：'+e(issue.message)+'</p>').join(''):'');
   for(const button of $('production-files').querySelectorAll('[data-download-cad-batch]'))button.onclick=guarded(()=>{const batch=batches[Number(button.dataset.downloadCadBatch)],file=d.files.find(f=>f.name===batch.name);if(!file)throw new Error('CAD 分包文件缺失，请重新生成');download(batch.name.split('/').at(-1),file.content,'application/zip');});
+  }finally{projectExportPending=false;renderMeta(controller.state());}
  });
  const getLegacyStore=()=>storePromise??=openProductionStore();
  async function getProjectStore({create=false}={}){

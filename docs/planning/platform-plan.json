@@ -627,6 +627,49 @@
         "实际发布的整组源码能够离线完整重组，重复恢复幂等，网页下载入口列明配套包和恢复说明。"
       ],
       "evidencePaths": []
+    },
+    {
+      "id": "SCN-016",
+      "title": "当前BIM梁柱到有来源的结构任务和阶段成果",
+      "status": "verified",
+      "requirements": [
+        "REQ-008",
+        "REQ-010",
+        "REQ-013",
+        "REQ-014",
+        "REQ-029",
+        "REQ-032"
+      ],
+      "acceptance": [
+        "仅从当前模型提取已支持的实际梁柱轴线及几何，明确列出墙板基础和其他未纳入对象；不以合成模型替代用户项目。",
+        "未知材料、支座、荷载、组合与连接保持待补；补齐显式来源后通过既有依赖链实际求解并产生计算书与图纸；独立解析案例核对真实数值。",
+        "重复应用、篡改或源模型变化不得覆盖既有工作；修改实际尺寸后旧关联失效，完整工程状态仍未完成。"
+      ],
+      "evidencePaths": [
+        "tests/project-structural-workflow.test.mjs",
+        "tests/project-structural-ui.test.mjs",
+        "docs/work-packages/WP-004/project-structure-delivery-validation.json"
+      ]
+    },
+    {
+      "id": "SCN-017",
+      "title": "当前项目同版交付目录及导出期间变更拒绝",
+      "status": "verified",
+      "requirements": [
+        "REQ-010",
+        "REQ-027",
+        "REQ-028",
+        "REQ-029"
+      ],
+      "acceptance": [
+        "使用明确选定的当前项目、BIM文档及生产快照，核验完整内容SHA和修订，包内实际文件目录与计算/图纸/IFC相互对应。",
+        "导出前已过期或生成期间被其他标签修改的模型/生产快照拒绝作为当前交付；不静默重绑、不覆盖新输入。",
+        "无模型的独立计算及缺参/失败任务可生成如实标记的阶段成果；不能伪造完整设计、DWG转换或工程批准。"
+      ],
+      "evidencePaths": [
+        "tests/project-delivery-baseline.test.mjs",
+        "docs/work-packages/WP-004/project-structure-delivery-validation.json"
+      ]
     }
   ],
   "capabilities": [
@@ -1771,7 +1814,7 @@
       "id": "WP-004",
       "title": "统一Agent、Mission与专业任务编排",
       "priority": "P1",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-002",
         "WP-003"
@@ -1790,7 +1833,8 @@
       "scenarios": [
         "SCN-003",
         "SCN-005",
-        "SCN-007"
+        "SCN-007",
+        "SCN-016"
       ],
       "deliverables": [
         "项目级任务/运行索引及统一状态",
@@ -1801,21 +1845,28 @@
         "任务失败、重试及取消可追踪，场景执行和专业计算保留各自适用范围。"
       ],
       "changeScopes": [
+        ".github/workflows/verify.yml",
         "dist/agent-ui.js",
         "dist/core/agent-tool-catalog.js",
         "dist/core/design-mission.js",
         "dist/core/design-production.js",
         "dist/core/production-data.js",
         "dist/core/production-tools.js",
+        "dist/core/project-structural-workflow.js",
         "dist/core/project-tasks/",
         "dist/design-production-ui.js",
+        "dist/design-production.css",
+        "dist/design-production.html",
         "dist/mission-ui.js",
         "dist/project-intake-ui.js",
+        "dist/project-structural-workflow-ui.js",
         "docs/DEVELOPMENT_STATE.md",
+        "docs/PLATFORM_MASTER_PLAN.md",
         "docs/planning/IMPLEMENTATION_MAP.md",
         "docs/planning/platform-plan.json",
         "docs/work-packages/WP-004/",
         "scripts/agent-tools.mjs",
+        "scripts/validate-project-structure-delivery.mjs",
         "server/agent-module-runtime.js",
         "server/agent-runner.js",
         "server/agent-runtime-check.js",
@@ -1831,6 +1882,8 @@
         "tests/mission-ui.test.mjs",
         "tests/production-advanced-integration.test.mjs",
         "tests/production-independent.test.mjs",
+        "tests/project-structural-ui.test.mjs",
+        "tests/project-structural-workflow.test.mjs",
         "tests/project-tasks/"
       ]
     },
@@ -1838,7 +1891,7 @@
       "id": "WP-005",
       "title": "模型回写、版本差异与变更影响",
       "priority": "P1",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-003",
         "WP-004"
@@ -1859,7 +1912,8 @@
         "SCN-002",
         "SCN-003",
         "SCN-004",
-        "SCN-007"
+        "SCN-007",
+        "SCN-017"
       ],
       "deliverables": [
         "带源版本和对象范围的修改命令",
@@ -1886,6 +1940,7 @@
         "dist/core/production-data.js",
         "dist/core/production-tools.js",
         "dist/core/project-changes/",
+        "dist/core/project-delivery/",
         "dist/core/reinforcement-design.js",
         "dist/core/structural-design.js",
         "dist/design-production-ui.js",
@@ -1906,7 +1961,9 @@
         "tests/design-production.test.mjs",
         "tests/production-advanced-integration.test.mjs",
         "tests/production-independent.test.mjs",
+        "tests/production-ui.test.mjs",
         "tests/project-changes/",
+        "tests/project-delivery-baseline.test.mjs",
         "tests/reinforcement-design.test.mjs"
       ]
     },
@@ -1914,7 +1971,7 @@
       "id": "WP-006",
       "title": "统一成果目录与CAD/BIM交付任务",
       "priority": "P1",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-003",
         "WP-005"
@@ -1932,7 +1989,8 @@
       "scenarios": [
         "SCN-002",
         "SCN-003",
-        "SCN-006"
+        "SCN-006",
+        "SCN-017"
       ],
       "deliverables": [
         "统一图册、计算书、预算和模型成果索引",
@@ -1948,6 +2006,7 @@
         "dist/core/bim-federation.js",
         "dist/core/bim-rules-spatial.js",
         "dist/core/bim-rules.js",
+        "dist/core/design-production.js",
         "dist/core/engineering-delivery.js",
         "dist/core/native-dwg.js",
         "dist/core/photo-drawing-set.js",
@@ -1963,6 +2022,7 @@
         "docs/planning/IMPLEMENTATION_MAP.md",
         "docs/planning/platform-plan.json",
         "docs/work-packages/WP-006/",
+        "scripts/validate-project-structure-delivery.mjs",
         "server/cde-service.js",
         "server/photo-reconstruction-service.js",
         "server/project-delivery/",
@@ -1973,6 +2033,8 @@
         "tests/photo-reconstruction.test.mjs",
         "tests/production-cad-batches.test.mjs",
         "tests/production-drawings.test.mjs",
+        "tests/production-ui.test.mjs",
+        "tests/project-delivery-baseline.test.mjs",
         "tests/project-delivery/",
         "tests/test_production_dwg.py"
       ]
@@ -2188,7 +2250,7 @@
       "id": "WP-010",
       "title": "结构整体、板壳墙与基础分析深化",
       "priority": "P2",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-005"
       ],
@@ -2204,7 +2266,8 @@
       ],
       "scenarios": [
         "SCN-003",
-        "SCN-008"
+        "SCN-008",
+        "SCN-016"
       ],
       "deliverables": [
         "项目分析模型和荷载质量来源",
@@ -2215,6 +2278,7 @@
         "分析对象、荷载、假设及结果能回溯真实BIM，不能把局部算例当整栋设计完成。"
       ],
       "changeScopes": [
+        "dist/core/project-structural-workflow.js",
         "dist/core/structural-advanced-tools.js",
         "dist/core/structural-advanced.js",
         "dist/core/structural-design.js",
@@ -2230,6 +2294,7 @@
         "scripts/structural/",
         "scripts/validate-structural-advanced-independent.py",
         "scripts/validate-structural-plane-stress-independent.py",
+        "tests/project-structural-workflow.test.mjs",
         "tests/structural-advanced-production.test.mjs",
         "tests/structural-advanced.test.mjs",
         "tests/structural-design.test.mjs",

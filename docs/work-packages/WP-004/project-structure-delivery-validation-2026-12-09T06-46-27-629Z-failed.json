@@ -1,0 +1,733 @@
+{
+  "format": "tensorarchitect-project-structure-delivery-browser",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T06:46:27.629Z",
+  "scope": "Local HTTP server, real Chromium and IndexedDB. Public synthetic cantilever BIM and explicit provisional analytical conditions. Actual project UI, numerical engines and downloaded ZIP; independent Python ZIP and byte-hash inspection. Local API routes report unavailable. No private-project, backend, native DWG, complete structural-design or professional acceptance claim.",
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false,
+  "productionWrites": false,
+  "checks": [
+    {
+      "name": "The actual production page reads the selected canonical project and its saved public BIM without adding sample tasks",
+      "status": "passed",
+      "publicSynthetic": true,
+      "projectId": "platform-98462291-6e66-4630-a34f-5f393895aa8c",
+      "documentId": "document-ee0a11b9-3050-4295-a480-111d081089b9",
+      "modelLibraryRevision": 1,
+      "modelLibrarySHA256": "e48fde1af93c331fdde87db5f7a06325f8cf149a6689b24d298cf3b7a877569d",
+      "modelCanonicalSHA256": "0150fe9d5ddd368a6869a56132f44086ba2ffeb8d2bd0da968f58a5cf845caa6",
+      "objectId": "TEST-BEAM",
+      "lengthM": 4
+    },
+    {
+      "name": "Real BIM preview and downloaded source-bound template preserve all seven missing analytical conditions",
+      "status": "passed",
+      "templateSHA256": "5e93659f14a52644f5289bbdee70d2ac6d48d1e1588c21e98ed33146fd1c021a",
+      "modelCanonicalSHA256": "0150fe9d5ddd368a6869a56132f44086ba2ffeb8d2bd0da968f58a5cf845caa6"
+    },
+    {
+      "name": "Missing conditions generate two blocked tasks and a truthful partial stage package with no invented calculation book",
+      "status": "passed",
+      "executedCount": 0,
+      "missingConditionCount": 7,
+      "taskCount": 2,
+      "zipSHA256": "f9fe63913686e99b5418510c2a73d5c566a14836123d025b685d1b49a95e1149",
+      "fileCount": 54
+    },
+    {
+      "name": "Explicit uploaded conditions update the same chain and actual browser calculation matches the independent cantilever solution",
+      "status": "passed",
+      "method": "Euler-Bernoulli fixed cantilever with explicit point load, 4 m span; no engineering defaults",
+      "P_N": 12000,
+      "L_m": 4,
+      "E_Pa": 200000000000,
+      "Iy_m4": 0.003125,
+      "expected": {
+        "tipDisplacementZM": -0.0004096,
+        "tipRotationYRad": 0.0001536,
+        "rootReactionZN": 12000,
+        "rootMomentYNM": -48000
+      },
+      "actual": {
+        "tipDisplacementZM": -0.0004095999999999998,
+        "tipRotationYRad": 0.0001535999999999999,
+        "rootReactionZN": 12000,
+        "rootMomentYNM": -47999.999999999985
+      },
+      "tolerance": 1e-10,
+      "residuals": {
+        "relativeForce": 0,
+        "relativeMoment": 3.0316490059097617e-16,
+        "relativeGlobalForce": 0,
+        "relativeGlobalMoment": 1.5158245029548806e-16,
+        "tolerance": 1e-8,
+        "globalForce": [
+          0,
+          0,
+          0
+        ],
+        "globalMoment": [
+          0,
+          1.4551915228366852e-11,
+          0
+        ],
+        "momentOrigin": [
+          14,
+          15,
+          2
+        ]
+      },
+      "modelCanonicalSHA256": "0150fe9d5ddd368a6869a56132f44086ba2ffeb8d2bd0da968f58a5cf845caa6"
+    },
+    {
+      "name": "Downloaded ZIP has matching manifest, exact model and input baseline, actual index, two books, DXF and IFC",
+      "status": "passed",
+      "zipSHA256": "6ceb0b3da157052448c2ac8f6b260c2ba318d9d779d78f6328998b7c48965c7f",
+      "fileCount": 76,
+      "dxfCount": 13,
+      "ifcCount": 1,
+      "calculationBookCount": 2
+    },
+    {
+      "name": "A real second-tab model save changes full SHA and blocks the old page export despite unchanged geometry key",
+      "status": "passed",
+      "modelRevision": 2,
+      "unchangedProjectKey": "building-v1:8536:57d2cee831b66712",
+      "previousSHA256": "e48fde1af93c331fdde87db5f7a06325f8cf149a6689b24d298cf3b7a877569d",
+      "currentSHA256": "2fd694d5bbc9551ce4762ec81933c243a79d370b8905837aca91d1fe6ca3a96a",
+      "rejection": "当前项目 BIM 已变化，或生产输入关联了另一模型；请明确重新绑定当前模型并重算，旧输入已保留。",
+      "downloadTriggered": false
+    },
+    {
+      "name": "Explicit current-model rebind invalidates old results and recalculation exports the new revision while retaining source history",
+      "status": "passed",
+      "modelRevision": 2,
+      "modelSHA256": "2fd694d5bbc9551ce4762ec81933c243a79d370b8905837aca91d1fe6ca3a96a",
+      "canonicalSourceModelSHA256": "e14c468174122c0c34da139a33b4f127e078b31d210eb13faed74cac9336634e",
+      "productionRevision": 4,
+      "zipSHA256": "b1c4e6ded5228055b416062c8cd8488d93bf1bed49eb46dac8de55c36fb96bd8"
+    }
+  ],
+  "pageErrors": [],
+  "serverMutations": [],
+  "unavailableAPIReads": [
+    "/api/production-workspaces/status",
+    "/api/production-workspaces",
+    "/api/production-workspaces/status",
+    "/api/production-workspaces",
+    "/api/production-workspaces/status",
+    "/api/production-workspaces"
+  ],
+  "blockedExternalRequests": [],
+  "downloads": [
+    {
+      "filename": "project-structural-conditions.json"
+    },
+    {
+      "filename": "TensorArchitect-Design-Production.zip"
+    },
+    {
+      "filename": "TensorArchitect-Design-Production.zip"
+    },
+    {
+      "filename": "TensorArchitect-Design-Production.zip"
+    }
+  ],
+  "sourceChanges": [],
+  "browser": "158.0.8127.0",
+  "fixture": {
+    "publicSynthetic": true,
+    "projectId": "platform-98462291-6e66-4630-a34f-5f393895aa8c",
+    "documentId": "document-ee0a11b9-3050-4295-a480-111d081089b9",
+    "modelLibraryRevision": 1,
+    "modelLibrarySHA256": "e48fde1af93c331fdde87db5f7a06325f8cf149a6689b24d298cf3b7a877569d",
+    "modelCanonicalSHA256": "0150fe9d5ddd368a6869a56132f44086ba2ffeb8d2bd0da968f58a5cf845caa6",
+    "objectId": "TEST-BEAM",
+    "lengthM": 4
+  },
+  "blockedDelivery": {
+    "zipSHA256": "f9fe63913686e99b5418510c2a73d5c566a14836123d025b685d1b49a95e1149",
+    "fileCount": 54,
+    "manifestFileCount": 53,
+    "manifestSHA256": "7b4d914286a11a196e3b5dcf934abb6c78535662be0b46fda346739ed23f7e58",
+    "baselineFileSHA256": "d67cb936f4a12b4c3acb04e9b8e1a24c550685080a0ae6eb4734ebde2803adcf",
+    "allManifestHashesVerified": true,
+    "allIndexHashesVerified": true,
+    "allTaskReferencesVerified": true,
+    "baseline": {
+      "format": "tensorarchitect-project-production-baseline",
+      "schemaVersion": 1,
+      "scope": "project-stage-delivery",
+      "project": {
+        "id": "platform-98462291-6e66-4630-a34f-5f393895aa8c",
+        "name": "公开解析悬臂 · 浏览器阶段验收",
+        "revision": 1,
+        "sha256": "b03f1dd656efb24e7e18fda9ab51fbc31782848c51340adea61e0ee1815bd780"
+      },
+      "model": {
+        "documentId": "document-ee0a11b9-3050-4295-a480-111d081089b9",
+        "revision": 1,
+        "sha256": "e48fde1af93c331fdde87db5f7a06325f8cf149a6689b24d298cf3b7a877569d",
+        "modelId": "PUBLIC-STRUCTURAL-BROWSER",
+        "modelRevision": 1,
+        "projectKey": "building-v1:8536:57d2cee831b66712",
+        "included": true
+      },
+      "production": {
+        "revision": 1,
+        "sha256": "9c1e52c60ef666c5ec3e16a6d576820ce2b1c1a50640ba956723d06e6a822e82",
+        "workspaceSHA256": "1a4633b21c1480220ea8a6474547f20be4b548fb7f1d534a337fe3c271b77f16"
+      },
+      "engineeringApproved": false,
+      "regulatoryComplianceChecked": false,
+      "readyForConstruction": false
+    },
+    "tasks": [
+      {
+        "id": "project-structure-6adf060d83a41b3495037ce4-build",
+        "title": "当前项目梁柱：建立有来源的分析模型",
+        "discipline": "structure",
+        "toolId": "structure.model.from-bim",
+        "status": "blocked",
+        "association": "current-reference",
+        "inputSHA256": null,
+        "resultSHA256": null,
+        "execution": "tasks/project-structure-6adf060d83a41b3495037ce4-build/execution.json",
+        "calculationBook": null,
+        "resultUse": "diagnostic-or-pending",
+        "drawings": [],
+        "issue": "缺少参数 分析节点、明确连接与六自由度支承（project-structure-6adf060d83a41b3495037ce4-condition-nodes）"
+      },
+      {
+        "id": "project-structure-6adf060d83a41b3495037ce4-solve",
+        "title": "当前项目梁柱：工况求解、内力与计算书",
+        "discipline": "structure",
+        "toolId": "structure.frame3d.combinations",
+        "status": "blocked",
+        "association": "current-reference",
+        "inputSHA256": null,
+        "resultSHA256": null,
+        "execution": "tasks/project-structure-6adf060d83a41b3495037ce4-solve/execution.json",
+        "calculationBook": null,
+        "resultUse": "diagnostic-or-pending",
+        "drawings": [],
+        "issue": "上游任务 project-structure-6adf060d83a41b3495037ce4-build 没有当前可用结果"
+      }
+    ],
+    "dxf": [
+      "bim-and-coordination/model-and-coordination/BIM-plan-L01.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-section-L01-x.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-section-L01-y.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-elevation-L01-x.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-elevation-L01-y.dxf",
+      "bim-and-coordination/disciplines/architecture/L01.dxf",
+      "bim-and-coordination/disciplines/structure/L01.dxf"
+    ],
+    "ifc": [
+      "bim-and-coordination/model-and-coordination/model.ifc"
+    ],
+    "calculationBooks": [],
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "nativeDWGConversionPerformed": false
+  },
+  "solvedDelivery": {
+    "zipSHA256": "6ceb0b3da157052448c2ac8f6b260c2ba318d9d779d78f6328998b7c48965c7f",
+    "conditionsFileSHA256": "a7fe20aaa2bfa7155462a0b8d5e43a5473122f975038d77b8681ebb94a6d74fb",
+    "fileCount": 76,
+    "manifestFileCount": 75,
+    "manifestSHA256": "23e9a6d6dced46dcfb7e668d750450fab164c5412037af27a807d1eb6b51ab20",
+    "baselineFileSHA256": "c86567d3db5fa9173ab6a72f5af8491602a5317a159e693b13bdb2721a17c6fa",
+    "allManifestHashesVerified": true,
+    "allIndexHashesVerified": true,
+    "allTaskReferencesVerified": true,
+    "baseline": {
+      "format": "tensorarchitect-project-production-baseline",
+      "schemaVersion": 1,
+      "scope": "project-stage-delivery",
+      "project": {
+        "id": "platform-98462291-6e66-4630-a34f-5f393895aa8c",
+        "name": "公开解析悬臂 · 浏览器阶段验收",
+        "revision": 1,
+        "sha256": "b03f1dd656efb24e7e18fda9ab51fbc31782848c51340adea61e0ee1815bd780"
+      },
+      "model": {
+        "documentId": "document-ee0a11b9-3050-4295-a480-111d081089b9",
+        "revision": 1,
+        "sha256": "e48fde1af93c331fdde87db5f7a06325f8cf149a6689b24d298cf3b7a877569d",
+        "modelId": "PUBLIC-STRUCTURAL-BROWSER",
+        "modelRevision": 1,
+        "projectKey": "building-v1:8536:57d2cee831b66712",
+        "included": true
+      },
+      "production": {
+        "revision": 2,
+        "sha256": "ce4f39dbe24a16dc8b1c407346471450c358f97d0800fbfcbc5a090e48a62de8",
+        "workspaceSHA256": "606d9b0cd4d94dead28b88bf395debff51784a291f3b10b1fa2c6f1cc8333603"
+      },
+      "engineeringApproved": false,
+      "regulatoryComplianceChecked": false,
+      "readyForConstruction": false
+    },
+    "tasks": [
+      {
+        "id": "project-structure-6adf060d83a41b3495037ce4-build",
+        "title": "当前项目梁柱：建立有来源的分析模型",
+        "discipline": "structure",
+        "toolId": "structure.model.from-bim",
+        "status": "prepared",
+        "association": "current-reference",
+        "inputSHA256": "e295fbd13d40f8fa5f7597c193f1af4cc5b9cb577002cd1cdd382dda65e33bb0",
+        "resultSHA256": "8d8089ffa1eb13627edc45bda138195fdc802ca8c45273a6508462b1c74734ea",
+        "execution": "tasks/project-structure-6adf060d83a41b3495037ce4-build/execution.json",
+        "calculationBook": "tasks/project-structure-6adf060d83a41b3495037ce4-build/calculation-book.html",
+        "resultUse": "stage-result",
+        "drawings": [
+          {
+            "id": "project-structure-6adf060d83a41b3495037ce4-build-001",
+            "title": "BIM 与杆件映射",
+            "dxf": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-001.dxf",
+            "svg": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-001.svg",
+            "scale": "示意 / 表格"
+          },
+          {
+            "id": "project-structure-6adf060d83a41b3495037ce4-build-002",
+            "title": "显式节点连接图（拓扑示意） · 系统 1",
+            "dxf": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-002.dxf",
+            "svg": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-002.svg",
+            "scale": "不按比例"
+          },
+          {
+            "id": "project-structure-6adf060d83a41b3495037ce4-build-003",
+            "title": "显式节点连接图（拓扑示意） · 节点完整名称",
+            "dxf": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-003.dxf",
+            "svg": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-003.svg",
+            "scale": "示意 / 表格"
+          },
+          {
+            "id": "project-structure-6adf060d83a41b3495037ce4-build-004",
+            "title": "显式节点连接图（拓扑示意） · 系统连接表",
+            "dxf": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-004.dxf",
+            "svg": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-004.svg",
+            "scale": "示意 / 表格"
+          }
+        ],
+        "issue": null
+      },
+      {
+        "id": "project-structure-6adf060d83a41b3495037ce4-solve",
+        "title": "当前项目梁柱：工况求解、内力与计算书",
+        "discipline": "structure",
+        "toolId": "structure.frame3d.combinations",
+        "status": "calculated",
+        "association": "current-reference",
+        "inputSHA256": "511a02f01f4863cb6a5cf06df2c50402b786547611fcf5f08af86efa2437aaee",
+        "resultSHA256": "eff884f8d6ab45d35c81c1a018ea8cef73227bbf29321a503944e3cd23bb8344",
+        "execution": "tasks/project-structure-6adf060d83a41b3495037ce4-solve/execution.json",
+        "calculationBook": "tasks/project-structure-6adf060d83a41b3495037ce4-solve/calculation-book.html",
+        "resultUse": "stage-result",
+        "drawings": [
+          {
+            "id": "project-structure-6adf060d83a41b3495037ce4-solve-001",
+            "title": "三维杆系节点位移",
+            "dxf": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-solve-001.dxf",
+            "svg": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-solve-001.svg",
+            "scale": "示意 / 表格"
+          },
+          {
+            "id": "project-structure-6adf060d83a41b3495037ce4-solve-002",
+            "title": "杆件截面内力极值",
+            "dxf": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-solve-002.dxf",
+            "svg": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-solve-002.svg",
+            "scale": "示意 / 表格"
+          }
+        ],
+        "issue": null
+      }
+    ],
+    "dxf": [
+      "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-001.dxf",
+      "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-002.dxf",
+      "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-003.dxf",
+      "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-004.dxf",
+      "drawings/structure/project-structure-6adf060d83a41b3495037ce4-solve-001.dxf",
+      "drawings/structure/project-structure-6adf060d83a41b3495037ce4-solve-002.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-plan-L01.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-section-L01-x.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-section-L01-y.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-elevation-L01-x.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-elevation-L01-y.dxf",
+      "bim-and-coordination/disciplines/architecture/L01.dxf",
+      "bim-and-coordination/disciplines/structure/L01.dxf"
+    ],
+    "ifc": [
+      "bim-and-coordination/model-and-coordination/model.ifc"
+    ],
+    "calculationBooks": [
+      "tasks/project-structure-6adf060d83a41b3495037ce4-build/calculation-book.html",
+      "tasks/project-structure-6adf060d83a41b3495037ce4-solve/calculation-book.html"
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "nativeDWGConversionPerformed": false,
+    "oracle": {
+      "method": "Euler-Bernoulli fixed cantilever with explicit point load, 4 m span; no engineering defaults",
+      "P_N": 12000,
+      "L_m": 4,
+      "E_Pa": 200000000000,
+      "Iy_m4": 0.003125,
+      "expected": {
+        "tipDisplacementZM": -0.0004096,
+        "tipRotationYRad": 0.0001536,
+        "rootReactionZN": 12000,
+        "rootMomentYNM": -48000
+      },
+      "actual": {
+        "tipDisplacementZM": -0.0004095999999999998,
+        "tipRotationYRad": 0.0001535999999999999,
+        "rootReactionZN": 12000,
+        "rootMomentYNM": -47999.999999999985
+      },
+      "tolerance": 1e-10,
+      "residuals": {
+        "relativeForce": 0,
+        "relativeMoment": 3.0316490059097617e-16,
+        "relativeGlobalForce": 0,
+        "relativeGlobalMoment": 1.5158245029548806e-16,
+        "tolerance": 1e-8,
+        "globalForce": [
+          0,
+          0,
+          0
+        ],
+        "globalMoment": [
+          0,
+          1.4551915228366852e-11,
+          0
+        ],
+        "momentOrigin": [
+          14,
+          15,
+          2
+        ]
+      },
+      "modelCanonicalSHA256": "0150fe9d5ddd368a6869a56132f44086ba2ffeb8d2bd0da968f58a5cf845caa6"
+    }
+  },
+  "crossPageChange": {
+    "scope": "A second tab changes model provenance before the old page exports; geometry and compact project key remain unchanged.",
+    "beforeKey": "building-v1:8536:57d2cee831b66712",
+    "afterKey": "building-v1:8536:57d2cee831b66712",
+    "beforeSHA256": "e48fde1af93c331fdde87db5f7a06325f8cf149a6689b24d298cf3b7a877569d",
+    "afterSHA256": "2fd694d5bbc9551ce4762ec81933c243a79d370b8905837aca91d1fe6ca3a96a",
+    "afterCanonicalSHA256": "e14c468174122c0c34da139a33b4f127e078b31d210eb13faed74cac9336634e",
+    "revision": 2,
+    "note": "不对应客户项目、规划批准或专业签审；楼梯由预留空间和明确的内置几何假设派生，仍需专业复核。；公开浏览器并发验收：新增资料来源记录",
+    "history": [
+      {
+        "id": "document-ee0a11b9-3050-4295-a480-111d081089b9",
+        "revision": 2,
+        "name": "公开解析悬臂 · 浏览器阶段验收",
+        "projectRevision": 1,
+        "bytes": 9397,
+        "sha256": "2fd694d5bbc9551ce4762ec81933c243a79d370b8905837aca91d1fe6ca3a96a",
+        "createdAt": "2026-12-09T06:46:36.064Z",
+        "updatedAt": "2026-12-09T06:46:36.064Z",
+        "documentCreatedAt": "2026-12-09T06:46:30.321Z",
+        "reason": "save"
+      },
+      {
+        "id": "document-ee0a11b9-3050-4295-a480-111d081089b9",
+        "revision": 1,
+        "name": "公开解析悬臂 · 浏览器阶段验收",
+        "projectRevision": 1,
+        "bytes": 9340,
+        "sha256": "e48fde1af93c331fdde87db5f7a06325f8cf149a6689b24d298cf3b7a877569d",
+        "createdAt": "2026-12-09T06:46:30.321Z",
+        "updatedAt": "2026-12-09T06:46:30.321Z",
+        "documentCreatedAt": "2026-12-09T06:46:30.321Z",
+        "reason": "create"
+      }
+    ],
+    "rejection": "当前项目 BIM 已变化，或生产输入关联了另一模型；请明确重新绑定当前模型并重算，旧输入已保留。",
+    "downloadTriggered": false,
+    "oldInputPreserved": true
+  },
+  "reboundDelivery": {
+    "zipSHA256": "b1c4e6ded5228055b416062c8cd8488d93bf1bed49eb46dac8de55c36fb96bd8",
+    "fileCount": 76,
+    "manifestFileCount": 75,
+    "manifestSHA256": "dbe5e7742c8d8af95a2fab74076a8b6160defb74d24c44a4ff3d008936ac1c5b",
+    "baselineFileSHA256": "c17137e687126295fe7fb4e9c6d6b8c7b146b69d4f5a321e3a311fe36746463e",
+    "allManifestHashesVerified": true,
+    "allIndexHashesVerified": true,
+    "allTaskReferencesVerified": true,
+    "baseline": {
+      "format": "tensorarchitect-project-production-baseline",
+      "schemaVersion": 1,
+      "scope": "project-stage-delivery",
+      "project": {
+        "id": "platform-98462291-6e66-4630-a34f-5f393895aa8c",
+        "name": "公开解析悬臂 · 浏览器阶段验收",
+        "revision": 1,
+        "sha256": "b03f1dd656efb24e7e18fda9ab51fbc31782848c51340adea61e0ee1815bd780"
+      },
+      "model": {
+        "documentId": "document-ee0a11b9-3050-4295-a480-111d081089b9",
+        "revision": 2,
+        "sha256": "2fd694d5bbc9551ce4762ec81933c243a79d370b8905837aca91d1fe6ca3a96a",
+        "modelId": "PUBLIC-STRUCTURAL-BROWSER",
+        "modelRevision": 1,
+        "projectKey": "building-v1:8536:57d2cee831b66712",
+        "included": true
+      },
+      "production": {
+        "revision": 4,
+        "sha256": "6897e66f88860281d0a04d7c2c8d0e1f8c571e42890362f5d4bad71e12ae7256",
+        "workspaceSHA256": "7e1c6abba614b7fba01d695eabc5a8eea1b57bb84949326af436abc30eaf546b"
+      },
+      "engineeringApproved": false,
+      "regulatoryComplianceChecked": false,
+      "readyForConstruction": false
+    },
+    "tasks": [
+      {
+        "id": "project-structure-6adf060d83a41b3495037ce4-build",
+        "title": "当前项目梁柱：建立有来源的分析模型",
+        "discipline": "structure",
+        "toolId": "structure.model.from-bim",
+        "status": "prepared",
+        "association": "current-reference",
+        "inputSHA256": "eccb9affdb71b157ff615f43cfd6562ff7b0585406af9ec3c82ab3c6cde9d01c",
+        "resultSHA256": "d942169be9dd4e79a601868eacdae83e7b6441e34bb41fce4b15d1a9157c3a3f",
+        "execution": "tasks/project-structure-6adf060d83a41b3495037ce4-build/execution.json",
+        "calculationBook": "tasks/project-structure-6adf060d83a41b3495037ce4-build/calculation-book.html",
+        "resultUse": "stage-result",
+        "drawings": [
+          {
+            "id": "project-structure-6adf060d83a41b3495037ce4-build-001",
+            "title": "BIM 与杆件映射",
+            "dxf": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-001.dxf",
+            "svg": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-001.svg",
+            "scale": "示意 / 表格"
+          },
+          {
+            "id": "project-structure-6adf060d83a41b3495037ce4-build-002",
+            "title": "显式节点连接图（拓扑示意） · 系统 1",
+            "dxf": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-002.dxf",
+            "svg": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-002.svg",
+            "scale": "不按比例"
+          },
+          {
+            "id": "project-structure-6adf060d83a41b3495037ce4-build-003",
+            "title": "显式节点连接图（拓扑示意） · 节点完整名称",
+            "dxf": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-003.dxf",
+            "svg": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-003.svg",
+            "scale": "示意 / 表格"
+          },
+          {
+            "id": "project-structure-6adf060d83a41b3495037ce4-build-004",
+            "title": "显式节点连接图（拓扑示意） · 系统连接表",
+            "dxf": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-004.dxf",
+            "svg": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-004.svg",
+            "scale": "示意 / 表格"
+          }
+        ],
+        "issue": null
+      },
+      {
+        "id": "project-structure-6adf060d83a41b3495037ce4-solve",
+        "title": "当前项目梁柱：工况求解、内力与计算书",
+        "discipline": "structure",
+        "toolId": "structure.frame3d.combinations",
+        "status": "calculated",
+        "association": "current-reference",
+        "inputSHA256": "308a5fa737f6a388e1b16a3c7db5ac54ffcad34c694bf848437437fe3c15d763",
+        "resultSHA256": "cb2e05fc574d670c0bf4a41e348902aed757b4e4c3e0027ce9128754871eda2b",
+        "execution": "tasks/project-structure-6adf060d83a41b3495037ce4-solve/execution.json",
+        "calculationBook": "tasks/project-structure-6adf060d83a41b3495037ce4-solve/calculation-book.html",
+        "resultUse": "stage-result",
+        "drawings": [
+          {
+            "id": "project-structure-6adf060d83a41b3495037ce4-solve-001",
+            "title": "三维杆系节点位移",
+            "dxf": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-solve-001.dxf",
+            "svg": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-solve-001.svg",
+            "scale": "示意 / 表格"
+          },
+          {
+            "id": "project-structure-6adf060d83a41b3495037ce4-solve-002",
+            "title": "杆件截面内力极值",
+            "dxf": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-solve-002.dxf",
+            "svg": "drawings/structure/project-structure-6adf060d83a41b3495037ce4-solve-002.svg",
+            "scale": "示意 / 表格"
+          }
+        ],
+        "issue": null
+      }
+    ],
+    "dxf": [
+      "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-001.dxf",
+      "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-002.dxf",
+      "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-003.dxf",
+      "drawings/structure/project-structure-6adf060d83a41b3495037ce4-build-004.dxf",
+      "drawings/structure/project-structure-6adf060d83a41b3495037ce4-solve-001.dxf",
+      "drawings/structure/project-structure-6adf060d83a41b3495037ce4-solve-002.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-plan-L01.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-section-L01-x.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-section-L01-y.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-elevation-L01-x.dxf",
+      "bim-and-coordination/model-and-coordination/BIM-elevation-L01-y.dxf",
+      "bim-and-coordination/disciplines/architecture/L01.dxf",
+      "bim-and-coordination/disciplines/structure/L01.dxf"
+    ],
+    "ifc": [
+      "bim-and-coordination/model-and-coordination/model.ifc"
+    ],
+    "calculationBooks": [
+      "tasks/project-structure-6adf060d83a41b3495037ce4-build/calculation-book.html",
+      "tasks/project-structure-6adf060d83a41b3495037ce4-solve/calculation-book.html"
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "nativeDWGConversionPerformed": false,
+    "oracle": {
+      "method": "Euler-Bernoulli fixed cantilever with explicit point load, 4 m span; no engineering defaults",
+      "P_N": 12000,
+      "L_m": 4,
+      "E_Pa": 200000000000,
+      "Iy_m4": 0.003125,
+      "expected": {
+        "tipDisplacementZM": -0.0004096,
+        "tipRotationYRad": 0.0001536,
+        "rootReactionZN": 12000,
+        "rootMomentYNM": -48000
+      },
+      "actual": {
+        "tipDisplacementZM": -0.0004095999999999998,
+        "tipRotationYRad": 0.0001535999999999999,
+        "rootReactionZN": 12000,
+        "rootMomentYNM": -47999.999999999985
+      },
+      "tolerance": 1e-10,
+      "residuals": {
+        "relativeForce": 0,
+        "relativeMoment": 3.0316490059097617e-16,
+        "relativeGlobalForce": 0,
+        "relativeGlobalMoment": 1.5158245029548806e-16,
+        "tolerance": 1e-8,
+        "globalForce": [
+          0,
+          0,
+          0
+        ],
+        "globalMoment": [
+          0,
+          1.4551915228366852e-11,
+          0
+        ],
+        "momentOrigin": [
+          14,
+          15,
+          2
+        ]
+      },
+      "modelCanonicalSHA256": "e14c468174122c0c34da139a33b4f127e078b31d210eb13faed74cac9336634e"
+    }
+  },
+  "screenshots": [],
+  "status": "failed",
+  "error": {
+    "name": "AssertionError",
+    "message": "{\"viewport\":390,\"scrollWidth\":630,\"controls\":[{\"id\":\"production-structure-preview\",\"left\":27,\"right\":363,\"width\":336,\"height\":46.5},{\"id\":\"production-structure-apply\",\"left\":27,\"right\":363,\"width\":336,\"height\":46.5},{\"id\":\"production-rebind\",\"left\":30,\"right\":188.015625,\"width\":158.015625,\"height\":46.5},{\"id\":\"production-export\",\"left\":436.671875,\"right\":630,\"width\":193.328125,\"height\":69}]}",
+    "stack": "AssertionError [ERR_ASSERTION]: {\"viewport\":390,\"scrollWidth\":630,\"controls\":[{\"id\":\"production-structure-preview\",\"left\":27,\"right\":363,\"width\":336,\"height\":46.5},{\"id\":\"production-structure-apply\",\"left\":27,\"right\":363,\"width\":336,\"height\":46.5},{\"id\":\"production-rebind\",\"left\":30,\"right\":188.015625,\"width\":158.015625,\"height\":46.5},{\"id\":\"production-export\",\"left\":436.671875,\"right\":630,\"width\":193.328125,\"height\":69}]}\n    at file:///workspace/scratch/2e354b41fe83/TensorArchitect-fasttrack/scripts/validate-project-structure-delivery.mjs:230:12"
+  },
+  "failurePage": {
+    "url": "http://127.0.0.1:46557/design-production.html?platformProject=platform-98462291-6e66-4630-a34f-5f393895aa8c&project=document-ee0a11b9-3050-4295-a480-111d081089b9",
+    "readyState": "complete",
+    "project": "公开解析悬臂 · 浏览器阶段验收 · S0 资料接收 · 本机项目",
+    "notice": "当前项目的输入和未完成编辑已保存；计算成果恢复后需重新生成。",
+    "error": "",
+    "structureStatus": "预览后输入已改变，请重新预览；当前工作保持原样。",
+    "structureState": "stale",
+    "taskStates": [
+      "已建模 / 已准备",
+      "已计算"
+    ]
+  },
+  "failureScreenshot": "docs/work-packages/WP-004/project-structure-delivery-validation-2026-12-09T06-46-27-629Z-failure.png",
+  "finishedAt": "2026-12-09T06:46:38.549Z",
+  "sourceHashes": {
+    "scripts/validate-project-structure-delivery.mjs": "ec9f8cadd089f38fa143279daff09ea93ccb1ed5ef5f5172390ea7af32b7010d",
+    "dist/agent.css": "ef4341f0d982fb3ce319424839ad927d84fed697d369234faff8d1dd473cf0be",
+    "dist/construction.css": "bd4b80b6546ed581a390baad2b63694ace92e8566efab4df742f1cd8da30df00",
+    "dist/core/architectural-design.js": "63483a8ff479a533113d5bd680ef0212bb99041deb2ef3636e8b477bd74e92f3",
+    "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+    "dist/core/bim-drawings.js": "ae7425c0e4898f25f33f8a78390f0c5ad8649741fe3a9b6c0f2bc89057b91d2c",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+    "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+    "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d",
+    "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+    "dist/core/bim-measurement.js": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5",
+    "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+    "dist/core/bim-model.js": "5241194a48c373f774254394ffd5906eef013e3b803ec0a5ac3b31b3a15b3fe0",
+    "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
+    "dist/core/bim-rules.js": "a1a6bf2f2198db438ed6400bbec63526071c28c4a5f3a59e98e61bc1c984b24d",
+    "dist/core/bim-schema.js": "53c6d1de485643f27c369c24972d93557d9f5e505c014ceb736c0a4d37a2966c",
+    "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+    "dist/core/browser-ids.js": "089b6fc3de713650deeba427dd617349ea5dd204ffeaf101b487f50ddd6f0140",
+    "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+    "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+    "dist/core/building-io.js": "e353bfce13a1fbc9575b3e30f350a9f7d9b0a609595a50d0a683a28396a39085",
+    "dist/core/building-library.js": "44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d",
+    "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+    "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+    "dist/core/building-thermal-tools.js": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+    "dist/core/construction-cost.js": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1",
+    "dist/core/construction-workflow.js": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93",
+    "dist/core/design-calculations.js": "174b9eb1167b2a1954e4c78264824583c6489e116f893e4407f9efc64a94659c",
+    "dist/core/design-production.js": "6abfcdcfc5e69dd8117978bb61703cd42f8562e4e0631d8097554fd48930fa8e",
+    "dist/core/engineering-delivery.js": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b",
+    "dist/core/mep-advanced-tools.js": "107589161d2d3cf8ffcd4883cfef3bb6ba43f687732a7f736eb3c090473d169b",
+    "dist/core/mep-system-design.js": "c5737b8c950c45c3db189443038d535b99daf279689f8ff32023784b4d91ce4f",
+    "dist/core/operational-energy.js": "3489308bd8aa7a49aa988fec51d2d581c6d0007428398f80acc557c9e184998a",
+    "dist/core/platform-project.js": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+    "dist/core/production-cad-batches.js": "d83085a5d69c61f94c38ecbab726306b26d4f824c92513251812909ba0df3a98",
+    "dist/core/production-cloud.js": "2bae0302e5ae79dc397a72afcaa86a909dd6ded2bc1a91f8bf42d5256d5d5bb9",
+    "dist/core/production-data.js": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9",
+    "dist/core/production-drawings.js": "6fd2e48beff9a461a4a0c08363b3d39d064f9538163938c3b2b44dcea0509119",
+    "dist/core/production-tools.js": "29ac835ca598605f85749c930a29d82f53c48e77dc649dafb86cb9401055cbbc",
+    "dist/core/production-unit-conversion.js": "d26b3d091211b2b4aadfcdbcfcd73a5a049cca3bc11a8a9fa1b319628319c7c7",
+    "dist/core/project-delivery/production-baseline.js": "943476a6059492b68d98a265dd21ecdb8b0eec4c79cf7709969bdf4bb6124c89",
+    "dist/core/project-dossier.js": "b0f62e963251d3be05a716cfc9f9a976629be5413919dc0c0bbd526435f5a444",
+    "dist/core/project-intake-storage.js": "3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7",
+    "dist/core/project-migration/engineering-evidence.js": "65cd765192f6ebc985d1c21d764635330ed6bfbe7ef86e1320896cdc2df6b877",
+    "dist/core/project-migration/engineering-production.js": "f8f5fa28601bc5fb3bb6601599d6f03948d0a4f5675cd874641307ded8705e30",
+    "dist/core/project-structural-workflow.js": "230f6b01c8faf5f677d3763e92451f9f0ef326f109b961f6552a08f439e4d46d",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/core/project/platform-schema.js": "ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d",
+    "dist/core/project/platform-storage.js": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+    "dist/core/reinforcement-design.js": "b7eb0fc829718080f694ec6a584adb9d2d90af255e7196fe4381bad25d6fd370",
+    "dist/core/structural-advanced-tools.js": "0acecaf1604acead09cf5ab724a2125df3ba04a8f486abde3deda0ee527f054c",
+    "dist/core/structural-advanced.js": "5fe314f6d6e7888484741999b885db7eb78cd386075810f8a5de6db17ec818a7",
+    "dist/core/structural-design.js": "4a305de3779e2ebc51239621cdd8cba9e131b9b5757033c70bd2a165757bf835",
+    "dist/core/structural-frame3d.js": "4c092a495fc7778173666ad1f733cda4a9d86c742543d597f0a27451f7270e76",
+    "dist/core/structural-plane-stress-tools.js": "5c0e10cf5baf60d457c005a6320abb5a82914c0f1845312f0be21648ad8c7687",
+    "dist/core/structural-plane-stress.js": "f2227463027b13ec091a3a11547ea1ec515bb4f0d4aed3498aa72804b7d0c96f",
+    "dist/design-production-ui.js": "aa274d0efbfa8f78f6b1e4cd70f3921c650ec051b0bb95ee561c48e77684c35d",
+    "dist/design-production.css": "62524352f52fdb20990ae9dc029080f47b34622752e0f158d6d9d974d6652b96",
+    "dist/design-production.html": "c5eeef96ac4667bf121533648b4d7b1a300175437bcf174d00abdc971314c6a0",
+    "dist/engineering.css": "583d1cc4e6500699260e3bf86f76dc0c7ce3db96eff7c1ff6b834dd17a2a4307",
+    "dist/project-shell.css": "fa5c3bb506c7b01f42b3248f166e377dbe080cef808e1a78d4e436e8a76387df",
+    "dist/project-shell.js": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+    "dist/project-structural-workflow-ui.js": "8953f4a2d9787978c1ee6804b563c09d4dd6daec5c1a4557a78ffb5a74ed64a1",
+    "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca"
+  },
+  "retainedFailureReport": "project-structure-delivery-validation-2026-12-09T06-46-27-629Z-failed.json"
+}

@@ -319,6 +319,7 @@ jobs:
           node scripts/validate-project-continuity.mjs --output artifacts/project-continuity-browser.json
           node scripts/validate-project-models.mjs
           node scripts/validate-project-sources.mjs --output artifacts/project-sources-browser.json
+          node scripts/validate-project-structure-delivery.mjs --output artifacts/project-structure-delivery-browser.json
       - name: Reconstruct and verify complete portable source distribution
         run: |
           python - <<'PY'
@@ -410,6 +411,7 @@ jobs:
           path: |
             artifacts/project-*.json
             artifacts/project-continuity-*.png
+            artifacts/project-structure-*.png
             docs/test-results.tap
             docs/release-validation.json
             docs/design-presets-validation.json
