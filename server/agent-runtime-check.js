@@ -3,21 +3,14 @@
  * Status/configuration checks remain passive; this separate route runs a probe.
  */
 import {agentModuleRuntimeConfiguration, executeAgentModule} from './agent-module-runtime.js';
+import fixtureData from './agent-runtime-check-fixture.json' with {type:'json'};
 
 export const AGENT_RUNTIME_CHECK_CACHE_MS = 60000;
+// Child module sources are data, not imports in this server module. Keep the
+// reviewed fixture separate so source-dependency checks inspect real imports.
 const fixture = Object.freeze({
-  source: `import {env} from 'cloudflare:workers';
-import {rectangleArea} from './deps/geometry.js';
-let calls = 0;
-export default async input => {
-  let globalFetchRejected = false;
-  try { await fetch('https://example.com/tensorarchitect-runtime-check'); }
-  catch { globalFetchRejected = true; }
-  return {area:rectangleArea(input.width,input.height),calls:++calls,
-    environmentKeys:Object.keys(env),processEnvironmentKeys:Object.keys(globalThis.process?.env||{}),
-    globalFetchRejected};
-};`,
-  dependencies: Object.freeze([Object.freeze({specifier:'deps/geometry.js', source:'export const rectangleArea = (width,height) => width * height;'})]),
+  source: fixtureData.source,
+  dependencies: Object.freeze(fixtureData.dependencies.map(dependency=>Object.freeze({...dependency}))),
 });
 const inputs = Object.freeze([Object.freeze({width:6,height:7}), Object.freeze({width:8,height:7})]);
 const limits = Object.freeze({cpuMs:25,timeoutMs:1000,maxOutputBytes:2048});

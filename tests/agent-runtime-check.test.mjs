@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {createAgentRuntimeCheck,AGENT_RUNTIME_CHECK_CACHE_MS} from '../server/agent-runtime-check.js';
+import fixtureData from '../server/agent-runtime-check-fixture.json' with {type:'json'};
 import {executeAgentModule} from '../server/agent-module-runtime.js';
 import {createLocalAgentModuleExecutor} from '../scripts/agent-module-local-worker.mjs';
 import {handleAgentRequest,agentServiceStatus} from '../server/agent-service.js';
@@ -30,6 +32,8 @@ test('fixed runtime probe executes real workerd, explicit dependencies, empty bi
   const localExecutor=createLocalAgentModuleExecutor({allowTrustedFixtures:true});
   const check=createAgentRuntimeCheck({now:()=>time,executeModule:async(module,options)=>{
     calls++;
+    assert.ok(Object.isFrozen(module)&&Object.isFrozen(module.dependencies)&&module.dependencies.every(Object.isFrozen));
+    assert.throws(()=>{module.dependencies[0].source='export const rectangleArea = () => 0;';},TypeError);
     // This is an explicitly local fixture execution, recorded as workerd-local.
     return executeAgentModule(module,{...options,env:{},localExecutor});
   }});
@@ -40,6 +44,10 @@ test('fixed runtime probe executes real workerd, explicit dependencies, empty bi
   const [actual,cached]=await Promise.all([first,joined]);
   assert.equal(actual.status,'passed');assert.equal(actual.runtime,'workerd-local');assert.equal(actual.executed,true);
   assert.equal(actual.checks.length,6);assert.ok(actual.checks.every(item=>item.passed));
+  for(const receipt of actual.executions){
+    assert.equal(receipt.codeHash,createHash('sha256').update(fixtureData.source).digest('hex'));
+    assert.deepEqual(receipt.dependencies,fixtureData.dependencies.map(({specifier,source})=>({specifier,codeHash:createHash('sha256').update(source).digest('hex')})));
+  }
   assert.deepEqual(actual.observations.map(item=>item.area),[42,56]);assert.deepEqual(actual.observations.map(item=>item.invocations),[1,1]);
   assert.equal(actual.cache.hit,false);assert.equal(cached.cache.hit,true);assert.equal(calls,2);
   assert.equal(check.verification(env).status,'passed');assert.equal((await check.run(env)).cache.hit,true);assert.equal(calls,2);

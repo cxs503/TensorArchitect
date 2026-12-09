@@ -24,8 +24,9 @@ const report={format:'tensorarchitect-agent-runtime-live-validation',schemaVersi
 const check=(name,details={})=>report.checks.push({name,status:'passed',...details});
 const launch={headless:true,...(process.env.ARCHITECT_CHROMIUM_PATH?{executablePath:process.env.ARCHITECT_CHROMIUM_PATH}:{}),args:['--no-sandbox']};
 if(process.env.HTTPS_PROXY){const proxy=new URL(process.env.HTTPS_PROXY);launch.proxy={server:proxy.protocol+'//'+proxy.host};if(proxy.username)launch.proxy.username=decodeURIComponent(proxy.username);if(proxy.password)launch.proxy.password=decodeURIComponent(proxy.password);}
-const browser=await chromium.launch(launch);
+let browser;
 try{
+  browser=await chromium.launch(launch);
   const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
   await context.route('**/*',async route=>{
     const request=route.request();
@@ -83,5 +84,5 @@ finally{
   report.finishedAt=new Date().toISOString();
   report.sourceHashes=Object.fromEntries(['scripts/validate-agent-runtime-live.mjs','dist/index.html','dist/agent-ui.js'].map(p=>[p,hash(fs.readFileSync(p))]));
   fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');
-  await browser.close();console.log(JSON.stringify({status:report.status,checks:report.checks.length,runtime:report.runtime,report:output,error:report.error}));
+  await browser?.close();console.log(JSON.stringify({status:report.status,checks:report.checks.length,runtime:report.runtime,report:output,error:report.error}));
 }
