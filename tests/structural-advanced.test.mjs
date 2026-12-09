@@ -144,3 +144,5 @@ test('sparse arrays and accessor payloads are rejected before invoking getters',
 
 // Include the WP-010 plate suite in the existing root test discovery.
 import './structural/rectangular-mindlin-plate.test.mjs';
+
+import './structural/bim-rectangular-plate.test.mjs';
