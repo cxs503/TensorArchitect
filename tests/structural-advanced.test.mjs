@@ -141,3 +141,6 @@ test('sparse arrays and accessor payloads are rejected before invoking getters',
   const p=createStructuralAdvancedExample();p.mass.nodalMasses=new Array(1);assert.throws(()=>solveFrame3DModal(p));
   let called=false;const q=createStructuralAdvancedExample();Object.defineProperty(q.mass,'source',{get(){called=true;return 'hidden';},enumerable:true});assert.throws(()=>solveFrame3DModal(q));assert.equal(called,false);
 });
+
+// Include the WP-010 plate suite in the existing root test discovery.
+import './structural/rectangular-mindlin-plate.test.mjs';

@@ -1,0 +1,396 @@
+{
+  "format": "tensorarchitect-wp010-plate-validation",
+  "sourceParent": "f2f85d421ea5924f826dce5d8bfe3ab1e41c2a6f",
+  "execution": "Actual isolated V8 execution of the exact function declarations in proposed source and tests; Node/full CI not executed at this point.",
+  "scope": "Independent synthetic numerical benchmark only",
+  "assertions": [
+    {
+      "ok": true,
+      "message": "reference convergence thin"
+    },
+    {
+      "ok": true,
+      "message": "mesh convergence thin 4 0.02302053486248163"
+    },
+    {
+      "ok": true,
+      "message": "balance"
+    },
+    {
+      "ok": true,
+      "message": "approval boundaries"
+    },
+    {
+      "ok": true,
+      "message": "mesh convergence thin 8 0.005506962105054585"
+    },
+    {
+      "ok": true,
+      "message": "balance"
+    },
+    {
+      "ok": true,
+      "message": "approval boundaries"
+    },
+    {
+      "ok": true,
+      "message": "mesh convergence thin 12 0.0024353862929956745"
+    },
+    {
+      "ok": true,
+      "message": "balance"
+    },
+    {
+      "ok": true,
+      "message": "approval boundaries"
+    },
+    {
+      "ok": true,
+      "message": "12x12 center deflection <2.5% thin 0.0024353862929956745"
+    },
+    {
+      "ok": true,
+      "message": "reference convergence moderate"
+    },
+    {
+      "ok": true,
+      "message": "mesh convergence moderate 4 0.020603716103253226"
+    },
+    {
+      "ok": true,
+      "message": "balance"
+    },
+    {
+      "ok": true,
+      "message": "approval boundaries"
+    },
+    {
+      "ok": true,
+      "message": "mesh convergence moderate 8 0.004914011835905251"
+    },
+    {
+      "ok": true,
+      "message": "balance"
+    },
+    {
+      "ok": true,
+      "message": "approval boundaries"
+    },
+    {
+      "ok": true,
+      "message": "mesh convergence moderate 12 0.002172864329032739"
+    },
+    {
+      "ok": true,
+      "message": "balance"
+    },
+    {
+      "ok": true,
+      "message": "approval boundaries"
+    },
+    {
+      "ok": true,
+      "message": "12x12 center deflection <2.5% moderate 0.002172864329032739"
+    },
+    {
+      "ok": true,
+      "message": "reference convergence foundation"
+    },
+    {
+      "ok": true,
+      "message": "mesh convergence foundation 4 0.01784108158102531"
+    },
+    {
+      "ok": true,
+      "message": "balance"
+    },
+    {
+      "ok": true,
+      "message": "approval boundaries"
+    },
+    {
+      "ok": true,
+      "message": "mesh convergence foundation 8 0.004710977097395871"
+    },
+    {
+      "ok": true,
+      "message": "balance"
+    },
+    {
+      "ok": true,
+      "message": "approval boundaries"
+    },
+    {
+      "ok": true,
+      "message": "mesh convergence foundation 12 0.0021011478219412883"
+    },
+    {
+      "ok": true,
+      "message": "balance"
+    },
+    {
+      "ok": true,
+      "message": "approval boundaries"
+    },
+    {
+      "ok": true,
+      "message": "12x12 center deflection <2.5% foundation 0.0021011478219412883"
+    },
+    {
+      "ok": true,
+      "message": "free plate constant foundation patch"
+    },
+    {
+      "ok": true,
+      "message": "free edge reaction"
+    },
+    {
+      "ok": true,
+      "message": "foundation reaction"
+    },
+    {
+      "ok": true,
+      "message": "clamped vs simply supported"
+    },
+    {
+      "ok": true,
+      "message": "negative unrestrained no foundation"
+    },
+    {
+      "ok": true,
+      "message": "negative negative foundation"
+    },
+    {
+      "ok": true,
+      "message": "negative missing source"
+    },
+    {
+      "ok": true,
+      "message": "negative bad poisson"
+    },
+    {
+      "ok": true,
+      "message": "negative unsupported mesh"
+    },
+    {
+      "ok": true,
+      "message": "negative bad restraint"
+    },
+    {
+      "ok": true,
+      "message": "negative unsupported thick geometry"
+    }
+  ],
+  "evidence": {
+    "reference": "Independent hard-simply-supported Mindlin separated sine-series elimination of rotations; odd modes through 201, 101 truncation crosscheck.",
+    "criteria": {
+      "referenceTruncation": 0.000001,
+      "meshMonotonic": true,
+      "maxFineRelativeCenterError": 0.025,
+      "freeFoundationPatch": 1e-8,
+      "maxBalance": 0.000001,
+      "maxBackwardError": 1e-9
+    },
+    "rows": [
+      {
+        "case": "thin",
+        "n": 4,
+        "centerM": 0.0007463289476150689,
+        "analyticM": 0.0007639146719527176,
+        "relativeError": 0.02302053486248163,
+        "freeDofs": 39,
+        "minScaledPivot": 0.004237429803169627,
+        "maxFreeBackwardError": 2.6477169748049093e-16,
+        "verticalForceRelativeResidual": 1.0326554426380229e-14,
+        "energyRelativeResidual": 1.4184657512577383e-13,
+        "appliedForceN": 1200,
+        "edgeSupportForceN": -1199.9999999999752,
+        "foundationResistingForceN": 0,
+        "bendingEnergyJ": 0.16449031735531283,
+        "shearEnergyJ": 0.00007085778792285747,
+        "foundationEnergyJ": 0,
+        "externalWorkJ": 0.3291223502865647
+      },
+      {
+        "case": "thin",
+        "n": 8,
+        "centerM": 0.0007597078228027788,
+        "analyticM": 0.0007639146719527176,
+        "relativeError": 0.005506962105054585,
+        "freeDofs": 175,
+        "minScaledPivot": 0.015436298336512189,
+        "maxFreeBackwardError": 4.604860153318325e-16,
+        "verticalForceRelativeResidual": 3.329129564615764e-13,
+        "energyRelativeResidual": 5.784435803663259e-13,
+        "appliedForceN": 1200,
+        "edgeSupportForceN": -1199.999999999201,
+        "foundationResistingForceN": 0,
+        "bendingEnergyJ": 0.18573882300874722,
+        "shearEnergyJ": 0.00007612977090323708,
+        "foundationEnergyJ": 0,
+        "externalWorkJ": 0.37162990555973086
+      },
+      {
+        "case": "thin",
+        "n": 12,
+        "centerM": 0.0007620542446316257,
+        "analyticM": 0.0007639146719527176,
+        "relativeError": 0.0024353862929956745,
+        "freeDofs": 407,
+        "minScaledPivot": 0.03306095537986569,
+        "maxFreeBackwardError": 4.838827062469147e-16,
+        "verticalForceRelativeResidual": 6.319093396693557e-14,
+        "energyRelativeResidual": 1.6239000754181765e-13,
+        "appliedForceN": 1200,
+        "edgeSupportForceN": -1199.9999999998483,
+        "foundationResistingForceN": 0,
+        "bendingEnergyJ": 0.18981412911234355,
+        "shearEnergyJ": 0.00007713929607700427,
+        "foundationEnergyJ": 0,
+        "externalWorkJ": 0.37978253681671775
+      },
+      {
+        "case": "moderate",
+        "n": 4,
+        "centerM": 7.743459610053314e-7,
+        "analyticM": 7.90636000704866e-7,
+        "relativeError": 0.020603716103253226,
+        "freeDofs": 39,
+        "minScaledPivot": 0.28650756323519583,
+        "maxFreeBackwardError": 2.2127425665097656e-16,
+        "verticalForceRelativeResidual": 3.7895612573872e-16,
+        "energyRelativeResidual": 4.028422997007344e-15,
+        "appliedForceN": 1200,
+        "edgeSupportForceN": -1200.000000000001,
+        "foundationResistingForceN": 0,
+        "bendingEnergyJ": 0.00016449081814689864,
+        "shearEnergyJ": 0.000007084730268195448,
+        "foundationEnergyJ": 0,
+        "externalWorkJ": 0.0003431510968301854
+      },
+      {
+        "case": "moderate",
+        "n": 8,
+        "centerM": 7.867508060395095e-7,
+        "analyticM": 7.90636000704866e-7,
+        "relativeError": 0.004914011835905251,
+        "freeDofs": 175,
+        "minScaledPivot": 0.5449634962777327,
+        "maxFreeBackwardError": 3.3487479086681893e-16,
+        "verticalForceRelativeResidual": 3.4106051316484693e-15,
+        "energyRelativeResidual": 9.32231891767545e-15,
+        "appliedForceN": 1200,
+        "edgeSupportForceN": -1200.0000000000082,
+        "foundationResistingForceN": 0,
+        "bendingEnergyJ": 0.00018573890732402734,
+        "shearEnergyJ": 0.0000076127820651427215,
+        "foundationEnergyJ": 0,
+        "externalWorkJ": 0.00038670337877833293
+      },
+      {
+        "case": "moderate",
+        "n": 12,
+        "centerM": 7.889180559416853e-7,
+        "analyticM": 7.90636000704866e-7,
+        "relativeError": 0.002172864329032739,
+        "freeDofs": 407,
+        "minScaledPivot": 0.6502122641371404,
+        "maxFreeBackwardError": 4.448513573792129e-16,
+        "verticalForceRelativeResidual": 4.5095778962909724e-14,
+        "energyRelativeResidual": 6.421957480733065e-14,
+        "appliedForceN": 1200,
+        "edgeSupportForceN": -1199.9999999998918,
+        "foundationResistingForceN": 0,
+        "bendingEnergyJ": 0.0001898141554669266,
+        "shearEnergyJ": 0.00000771386392805042,
+        "foundationEnergyJ": 0,
+        "externalWorkJ": 0.00039505603879000476
+      },
+      {
+        "case": "foundation",
+        "n": 4,
+        "centerM": 0.0000019813344824501687,
+        "analyticM": 0.0000019466049448235446,
+        "relativeError": 0.01784108158102531,
+        "freeDofs": 39,
+        "minScaledPivot": 0.16342045886279663,
+        "maxFreeBackwardError": 2.0191967441357327e-16,
+        "verticalForceRelativeResidual": 5.565918096787483e-15,
+        "energyRelativeResidual": 6.850297888394752e-15,
+        "appliedForceN": 1200,
+        "edgeSupportForceN": -1024.3194046352603,
+        "foundationResistingForceN": 175.68059536472634,
+        "bendingEnergyJ": 0.0003345032981730631,
+        "shearEnergyJ": 0.0000064825878896045715,
+        "foundationEnergyJ": 0.00009821560234914233,
+        "externalWorkJ": 0.000878402976823632
+      },
+      {
+        "case": "foundation",
+        "n": 8,
+        "centerM": 0.000001955775356136286,
+        "analyticM": 0.0000019466049448235446,
+        "relativeError": 0.004710977097395871,
+        "freeDofs": 175,
+        "minScaledPivot": 0.38319400620664323,
+        "maxFreeBackwardError": 3.889189824456196e-16,
+        "verticalForceRelativeResidual": 2.364923072188144e-14,
+        "energyRelativeResidual": 3.3464310936912664e-14,
+        "appliedForceN": 1200,
+        "edgeSupportForceN": -1006.2554162945702,
+        "foundationResistingForceN": 193.74458370548658,
+        "bendingEnergyJ": 0.00036108781814924985,
+        "shearEnergyJ": 0.000006752593008990012,
+        "foundationEnergyJ": 0.00011652104810550853,
+        "externalWorkJ": 0.0009687229185274319
+      },
+      {
+        "case": "foundation",
+        "n": 12,
+        "centerM": 0.0000019506950495635407,
+        "analyticM": 0.0000019466049448235446,
+        "relativeError": 0.0021011478219412883,
+        "freeDofs": 407,
+        "minScaledPivot": 0.5378449457897687,
+        "maxFreeBackwardError": 4.276946242509439e-16,
+        "verticalForceRelativeResidual": 9.89312335756744e-14,
+        "energyRelativeResidual": 1.4936850300446732e-13,
+        "appliedForceN": 1200,
+        "edgeSupportForceN": -1002.8571592240868,
+        "foundationResistingForceN": 197.14284077567578,
+        "bendingEnergyJ": 0.0003659982536276639,
+        "shearEnergyJ": 0.000006806324820061584,
+        "foundationEnergyJ": 0.00012005252349131596,
+        "externalWorkJ": 0.0009857142038783772
+      },
+      {
+        "case": "free foundation patch",
+        "relativeError": 5.1669009782512314e-14,
+        "freeDofs": 75,
+        "minScaledPivot": 0.01951316482869784,
+        "maxFreeBackwardError": 2.6477314816308816e-16,
+        "verticalForceRelativeResidual": 1.5063505998114352e-14,
+        "energyRelativeResidual": 1.5178830414797756e-14,
+        "appliedForceN": 1200,
+        "edgeSupportForceN": 0,
+        "foundationResistingForceN": 1199.9999999999638,
+        "bendingEnergyJ": 1.2307128820874864e-30,
+        "shearEnergyJ": 5.374756545408141e-32,
+        "foundationEnergyJ": 0.0029999999999998175,
+        "externalWorkJ": 0.005999999999999817
+      }
+    ],
+    "clampedCenterM": 8.009324239877079e-7,
+    "negativePassed": [
+      "unrestrained no foundation",
+      "negative foundation",
+      "missing source",
+      "bad poisson",
+      "unsupported mesh",
+      "bad restraint",
+      "unsupported thick geometry"
+    ]
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
