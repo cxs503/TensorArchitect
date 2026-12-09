@@ -1,8 +1,10 @@
 /** Current-project structural workflow UI adapter. Uses the existing production
  * controller/session; preview and file staging never replace project inputs.
  */
-import {createDesignProduction,normalizeDesignProduction} from './core/design-production.js';
+import {createDesignProduction,normalizeDesignProduction,createProductionTask} from './core/design-production.js';
 import {normalizeBuildingProject} from './core/building-project.js';
+import {listBimObjects} from './core/bim-model.js';
+import {inspectRectangularPlateObject} from './core/structural/bim-rectangular-plate.js';
 import {previewStructuralWorkflow,applyStructuralWorkflow} from './core/project-structural-workflow.js';
 import {checkJSON,plain,id,text,rows,unique,clone,hashJSON,sha256,utf8,escapeHTML} from './core/production-data.js';
 
@@ -163,4 +165,72 @@ export function structuralWorkflowPreviewHTML(s){
     '<div class="production-table-scroll"><table><thead><tr><th>条件</th><th>单位 / 数据</th><th>本次载入</th><th>来源</th></tr></thead><tbody>'+conditions+'</tbody></table></div>'+
     (s.conditionFile?'<p class="production-structure-file">已读取 '+e(s.conditionFile.name)+' · '+s.conditionFile.fieldCount+' 类条件；点击应用后进入当前工作区。</p>':'')+
     '<details><summary>实际几何参考与来源摘要</summary><p>模型 SHA-256：'+e(p.project.sha256)+'</p><p>完全重合的端点组 '+p.geometryDraft.coincidentEndpointGroups.length+' 个，尚未合并。截面候选的 J、节点支承和材料均保持待补。</p><pre class="production-code">'+e(JSON.stringify(p.geometryDraft,null,2))+'</pre></details>';
+}
+
+/** Stage one explicitly selected rectangular plate in the existing workbench.
+ * No synthetic engineering conditions, no new store, no implicit rebind.
+ */
+export function createPlateWorkflowController(controller,{readCurrent,onChange=()=>{}}){
+  if(typeof readCurrent!=='function')throw new TypeError('需要当前模型读取函数');
+  let ticket=null,source=null,candidates=[],excluded=[],busy=false,error='',phase='empty',sequence=0;
+  const state=()=>{
+    const c=controller.state(),stale=!!source&&(!ticket||!controller.canReplace(ticket));
+    return {source:clone(source),candidates:clone(candidates),excluded:clone(excluded),busy,error,phase:stale?'stale':phase,stale,
+      canApply:!!source&&!stale&&!busy&&!c.busy&&!c.exporting&&!c.invalidCount&&phase==='ready'&&candidates.length>0};
+  };
+  const notify=()=>onChange(state());
+  function available(){const c=controller.state();if(busy||c.busy||c.exporting||c.invalidCount)throw new Error('请先完成当前操作并修正无效输入');return c;}
+  function current(op){if(op.seq!==sequence||!controller.canReplace(op.ticket))fail('PLATE_PREVIEW_STALE','读取期间输入已改变，请重新预览；未覆盖现有工作。');}
+  async function read(op,w){const records=await readCurrent();current(op);const result=await assertCurrentStructuralModel(w,records);current(op);return result;}
+  async function operation(action){
+    const w=available().workspace,op={seq:++sequence,ticket:controller.beginReplacement()};ticket=op.ticket;busy=true;error='';notify();
+    try{return await action(op,w);}catch(e){if(op.seq===sequence){phase='error';error=e.message??String(e);}throw e;}
+    finally{if(op.seq===sequence){busy=false;notify();}}
+  }
+  async function preview(){
+    return operation(async(op,w)=>{
+      const before=await read(op,w),p=normalizeBuildingProject(w.project),ok=[],no=[];
+      for(const o of listBimObjects(p).filter(o=>['slab','foundation'].includes(o.category))){
+        const info={objectId:o.id,name:o.name,category:o.category,levelId:o.levelId};
+        try{const g=inspectRectangularPlateObject(p,o);
+          const existing=w.tasks.some(t=>t.toolId==='structure.plate.bim'&&(t.objectIds.includes(o.id)||t.input.objectId===o.id));
+          if(existing)no.push({...info,reason:'已有该对象的板分析任务；在统一任务区核对，禁止重复或隐式替换。'});
+          else ok.push({...info,lengthM:g.a,widthM:g.b,thicknessM:g.t,origin:[g.building.x+g.corner[0],g.building.y+g.corner[1],g.level.elevation+g.z+g.t/2]});
+        }catch(e){no.push({...info,reason:e.message});}
+      }
+      const after=await read(op,w);if(!await same(before,after))fail('PLATE_SOURCE_CHANGED','读取期间已保存的项目或模型发生变化，请重新预览。');current(op);
+      source=before;candidates=ok;excluded=no;phase='ready';return {candidates:clone(ok),excluded:clone(no),source:clone(before)};
+    });
+  }
+  async function apply(objectId,geometrySource){
+    if(!state().canApply)fail('PLATE_PREVIEW_STALE','请先取得当前模型板候选预览。');
+    const selection=id(objectId,'板对象ID'),basis=text(geometrySource,'几何及结构用途依据',2500);
+    if(!candidates.some(c=>c.objectId===selection))fail('PLATE_SCOPE','所选对象未通过本次矩形板几何预览。');
+    return operation(async(op,w)=>{
+      const fresh=await read(op,w);if(!await same(fresh,source))fail('PLATE_SOURCE_CHANGED','已保存的工程来源改变，请重新预览。');current(op);
+      const p=normalizeBuildingProject(w.project),o=listBimObjects(p).find(x=>x.id===selection);
+      inspectRectangularPlateObject(p,o);
+      if(w.tasks.some(t=>t.toolId==='structure.plate.bim'&&(t.objectIds.includes(selection)||t.input.objectId===selection)))fail('PLATE_DUPLICATE','已有该对象的板任务，原任务保持不变。');
+      const taskId='project-plate-'+(await hashJSON({projectSHA256:fresh.modelSHA256,objectId:selection})).slice(0,24);
+      if(w.tasks.some(t=>t.id===taskId))fail('PLATE_DUPLICATE','板任务 ID 冲突，未自动覆盖。');
+      const task=createProductionTask('structure.plate.bim',{taskId,project:p});
+      task.objectIds=[selection];Object.assign(task.input,{objectId:selection,expectedProjectSHA256:fresh.modelSHA256,geometrySource:basis});
+      // createProductionTask's generic blank array retains one item; preserve all three explicit DOFs.
+      for(const edge of Object.values(task.input.edgeRestraints))edge.fixed=[null,null,null];
+      task.basis={status:'provisional',source:'所选模型 '+fresh.modelSHA256+' / '+selection+'；几何及结构用途依据：'+basis+'；材料、压力、支承、地基和网格待补。'};
+      const next=normalizeDesignProduction({...w,tasks:[...w.tasks,task]});
+      const last=await read(op,w);if(!await same(last,fresh))fail('PLATE_SOURCE_CHANGED','应用前工程来源发生变化，现有任务保持不变。');current(op);
+      controller.edit(workspace=>{const revision=workspace.revision;Object.assign(workspace,next);workspace.revision=revision;});
+      phase='applied';ticket=controller.beginReplacement();return {taskId,objectId:selection};
+    });
+  }
+  return {state,preview,apply};
+}
+export function plateWorkflowPreviewHTML(s){
+  const e=escapeHTML;
+  if(!s.source)return '<p class="muted">先核对本项目已保存模型，再选择矩形板。</p>';
+  const rows=s.candidates.map(c=>'<tr><td>'+e(c.name)+'<br><small>'+e(c.objectId)+'</small></td><td>'+e(c.category)+' · '+e(c.levelId)+'</td><td>'+e(display(c.lengthM))+' × '+e(display(c.widthM))+' × '+e(display(c.thicknessM))+'</td><td>'+e(display(c.origin))+'</td></tr>').join('');
+  return '<p>当前模型完整摘要：'+e(s.source.modelSHA256)+'。仅几何筛查；结构用途及条件须另行复核。</p>'+
+    '<div class="production-table-scroll"><table><thead><tr><th>候选对象</th><th>类别 / 楼层</th><th>长×宽×厚 (m)</th><th>中面原点 (m)</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<details'+(s.excluded.length?' open':'')+'><summary>不纳入此批 · '+s.excluded.length+'</summary><ul>'+s.excluded.map(c=>'<li>'+e(c.name)+' · '+e(c.objectId)+'：'+e(c.reason)+'</li>').join('')+'</ul></details>';
 }

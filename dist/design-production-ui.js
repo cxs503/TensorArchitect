@@ -7,7 +7,7 @@ import {previewEngineeringMigration,applyEngineeringMigration,rollbackEngineerin
 import {readEngineeringSource,verifyEngineeringImports} from './core/project-migration/engineering-evidence.js';
 import {readPlatformProjectContext} from './core/platform-project.js';
 import {captureProductionBaseline,assertProductionBaselineCurrent,productionDeliveryIndexHTML} from './core/project-delivery/production-baseline.js';
-import {createStructuralWorkflowController,structuralWorkflowPreviewHTML} from './project-structural-workflow-ui.js';
+import {createStructuralWorkflowController,structuralWorkflowPreviewHTML,createPlateWorkflowController,plateWorkflowPreviewHTML} from './project-structural-workflow-ui.js';
 const SESSION_FORMAT='tensorarchitect-production-session';
 // Keep valid large workspaces and editors within the same raw-byte intake budget.
 const json=value=>{const compact=JSON.stringify(value);return compact.length>256*1024?compact+'\n':prettyJSON(value);};
@@ -131,7 +131,7 @@ function taskResultDetails(task){
 function tableHTML(table,max=40){return '<div class="production-table-scroll"><table><thead><tr>'+table.columns.map(c=>'<th>'+e(c.label)+(c.unit?' / '+e(c.unit):'')+'</th>').join('')+'</tr></thead><tbody>'+table.rows.slice(0,max).map(r=>'<tr>'+table.columns.map(c=>'<td>'+e(formatValue(r[c.key]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(table.rows.length>max?'<p class="field-help">页面预览前 '+max+' 行，交付包包含全部 '+table.rows.length+' 行。</p>':'');}
 function download(name,content,mime='application/json'){const url=URL.createObjectURL(new Blob([content],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
 function launch(){
- const $=id=>document.getElementById(id);let controller,cloud=null,structural=null,storePromise=null,lastGeneration=-1,toolFilter='all',invalidWarning=false,projectStore=null,savedGeneration=0,latestModel=null,pendingMigration=null,saveOperation=null,projectExportPending=false;
+ const $=id=>document.getElementById(id);let controller,cloud=null,structural=null,plate=null,storePromise=null,lastGeneration=-1,toolFilter='all',invalidWarning=false,projectStore=null,savedGeneration=0,latestModel=null,pendingMigration=null,saveOperation=null,projectExportPending=false;
  const contextPromise=import('./core/project/browser-context.js');
  const notice=message=>{$('production-notice').textContent=message;$('production-notice').hidden=!message;};
  const error=message=>{$('production-error').textContent=message;$('production-error').hidden=!message;};
@@ -146,7 +146,7 @@ function launch(){
   if(lastGeneration!==s.generation){$('production-files').replaceChildren();lastGeneration=s.generation;}
   if(s.invalidCount){error('有 '+s.invalidCount+' 处 JSON 编辑无效；修改后再运行，旧成果已撤销。');invalidWarning=true;}else if(invalidWarning){error('');invalidWarning=false;}
   for(const t of s.workspace.tasks){const label=document.querySelector('[data-task-status="'+CSS.escape(t.id)+'"]');if(label){const r=s.report?.tasks.find(x=>x.id===t.id);label.textContent=r?statusNames[r.status]??r.status:'尚未运行';}}
-  renderResults(s);renderCloud();renderStructural();
+  renderResults(s);renderCloud();renderStructural();renderPlate();
  }
  function renderStructural(){
   if(!structural||!$('production-structure-preview-result'))return;
@@ -158,6 +158,24 @@ function launch(){
   $('production-structure-apply').disabled=!s.canApply||projectExportPending;
   $('production-structure-apply').textContent=s.mode==='update'?'更新本次结构条件':s.mode==='conflict'?'请先核对已有结构链':'建立当前项目结构任务';
   $('production-structure-status').textContent=s.busy?'正在读取并核对当前项目模型与条件…':s.error?s.error:s.stale?'预览后输入已改变，请重新预览；当前工作保持原样。':s.phase==='applied'?'结构任务和条件已进入当前工作区。可运行检查结果，再保存当前项目。':s.preview?s.mode==='update'?'本范围已有结构链。可载入工程条件更新参数，或在下方统一参数区继续编辑。':'预览已就绪；可载入明确条件，或先建立待补任务。':'先预览当前模型，再载入有来源的条件，或先建立待补任务。';
+ }
+ function renderPlate(){
+  if(!plate||!$('production-plate-result'))return;
+  const s=plate.state(),c=controller.state(),select=$('production-plate-object'),source=$('production-plate-source');
+  $('production-plate-result').innerHTML=plateWorkflowPreviewHTML(s);
+  $('production-plate-preview').disabled=s.busy||c.busy||c.exporting||projectExportPending||c.invalidCount>0;
+  $('production-plate-status').textContent=s.busy?'正在核对当前模型…':s.error?s.error:s.stale?'输入已改变，请重新预览。':s.phase==='applied'?'已加入待补板任务；在下方填写实际条件后计算并保存。':s.source?'已读取 '+s.candidates.length+' 个几何候选，须明确选择对象及来源。':'尚未预览';
+  const selected=select.value;
+  const signature=JSON.stringify([s.source?.modelSHA256??null,s.candidates.map(x=>[x.objectId,x.name])]);
+  if(select.dataset.signature!==signature){
+    select.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent='请选择板对象';select.append(empty);
+    for(const v of s.candidates){const option=document.createElement('option');option.value=v.objectId;option.textContent=v.name+' · '+v.objectId;select.append(option);}
+    if(s.candidates.some(v=>v.objectId===selected))select.value=selected;
+    select.dataset.signature=signature;source.value='';
+  }
+  const disabled=!s.canApply||projectExportPending;
+  select.disabled=disabled;source.disabled=disabled;
+  $('production-plate-apply').disabled=disabled||!select.value||!source.value.trim();
  }
  function renderTools(){const tools=engine.listProductionTools().filter(t=>toolFilter==='all'||t.discipline===toolFilter);$('production-tools').innerHTML=tools.map(t=>'<article class="production-tool"><h3>'+e(t.name)+'</h3><p>'+e(t.description)+'</p><div class="action-row"><button class="button secondary" data-add-tool="'+e(t.id)+'">添加任务</button><button class="button secondary" data-example-tool="'+e(t.id)+'">算例</button></div></article>').join('');}
  function inputForm(task){const descriptor=engine.listProductionTools().find(t=>t.id===task.toolId);return '<div class="production-form">'+leaves(task.input).filter(v=>v.path[0]!=='project'&&v.path[0]!=='units'&&!['format','schemaVersion'].includes(v.path[0])).map(v=>{
@@ -187,13 +205,15 @@ function launch(){
  }
  function renderAll(){const s=controller.state();$('production-sources').value=s.editTexts.sources?.raw??json(s.workspace.sources);$('production-reviews').value=s.editTexts.reviews?.raw??json(s.workspace.reviews);renderTools();renderTasks();renderParameters();renderMeta(s);renderMigrationHistory();}
  controller=createProductionController(engine,{onChange:renderMeta});
- structural=createStructuralWorkflowController(controller,{onChange:renderStructural,readCurrent:async()=>{
+ const readCurrentStructural=async()=>{
   const selected=readPlatformProjectContext(),context=await contextPromise;
   if(!selected.projectId)throw new Error('请先从项目列表进入当前工程，再读取该项目实际模型。');
   const library=await context.getPlatformLibrary(),platformProject=await library.get(selected.projectId),buildingRecord=await context.loadProjectModel(selected.projectId),after=readPlatformProjectContext();
   if(after.projectId!==selected.projectId||after.buildingDocumentId!==selected.buildingDocumentId)throw new Error('读取期间工程或模型选择已变化，当前输入保持不变。');
   latestModel=buildingRecord;return {projectId:selected.projectId,selectedBuildingId:selected.buildingDocumentId,platformProject,buildingRecord};
- }});
+ };
+ structural=createStructuralWorkflowController(controller,{onChange:renderStructural,readCurrent:readCurrentStructural});
+ plate=createPlateWorkflowController(controller,{onChange:renderPlate,readCurrent:readCurrentStructural});
  $('production-structure-preview').onclick=guarded(async()=>{await structural.preview();notice('已读取当前项目实际梁柱及完整模型来源。缺少的分析条件继续保持待补。');});
  $('production-structure-conditions').onchange=guarded(async()=>{
   const input=$('production-structure-conditions'),file=input.files[0];if(!file)return;
@@ -202,6 +222,16 @@ function launch(){
  $('production-structure-download').onclick=guarded(()=>download('project-structural-conditions.json',json(structural.conditionsDocument())));
  $('production-structure-apply').onclick=guarded(async()=>{
   const result=await structural.apply();renderAll();notice((result.mode==='update'?'已更新':'已建立')+'当前项目结构链，待补条件 '+result.missingConditionCount+' 项。实际计算与成果由下方“运行当前设计”生成；请保存当前项目。');
+ });
+ $('production-plate-preview').onclick=guarded(async()=>{
+  $('production-plate-source').value='';$('production-plate-object').value='';
+  await plate.preview();renderPlate();notice('已核对当前模型板候选；请选择对象并填写几何及结构用途来源。');
+ });
+ $('production-plate-object').onchange=()=>{$('production-plate-source').value='';renderPlate();};
+ $('production-plate-source').oninput=renderPlate;
+ $('production-plate-apply').onclick=guarded(async()=>{
+  const result=await plate.apply($('production-plate-object').value,$('production-plate-source').value);
+  renderAll();notice('已建立待补板任务 '+result.taskId+'；请在统一任务区填写条件并实际运行。');
  });
  function renderCloud(){
   if(!cloud)return;const s=cloud.state(),p=controller.state(),list=$('production-cloud-list'),selected=list.value,revision=$('production-cloud-revisions').value;
