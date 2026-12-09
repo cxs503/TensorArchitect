@@ -18,7 +18,13 @@ The next ready engineering intake is to reconcile native drawing units, encoding
 
 Read-only live acceptance completed on 2026-12-09 at 15:35 China time: 12 home/runtime browser checks, 6 project-continuity/source-link browser checks, and 64 HTTP checks passed. Actual source downloads match the exact CI package; 1,192 manifest-listed files plus the manifest were restored offline, and a repeated restoration left all 1,193 files and 60 directories unchanged. SCN-015 is now verified from the combined download, restore, idempotence and visible-link evidence. Its individual earlier reports retain their pending flags as historical partial observations. SCN-014/016/017 retain their declared bounded scope; broad work packages remain in progress. The live checks used public synthetic browser-local data and GET/HEAD only, with no cloud-project/history writes or remote model execution. Dynamic Workers remains `503 / unconfigured / executed:false`.
 
-## Current execution handoff — 2026-12-09
+## Current execution handoff — 2026-12-10
+
+### WP-010 bounded rectangular plate bending and bilateral foundation kernel
+
+Proposed branch `feat/rectangular-mindlin-plate-20261210` from `f2f85d421ea5924f826dce5d8bfe3ab1e41c2a6f`. The actual 4-node regular rectangular Mindlin plate uses MITC4 midpoint shear tying, full 2×2 quadrature, explicit zero edge restraints and uniform pressure/linear bilateral Winkler modulus, scaled Cholesky, and integrated energy/vertical balance. Every geometry/material/load/support/foundation input has explicit provenance, including zero foundation. No project design assumptions or private project geometry in this branch. The independent hard simply supported Mindlin sine-series solution (201 vs 101 odd-mode cutoff), three mesh refinements for thin/moderate/foundation plates, exact free-foundation patch, clamped comparison and seven invalid inputs were executed in isolated V8: 44 assertions passed. See `docs/work-packages/WP-010/rectangular-mindlin-plate-v8-20261210.json`. Existing root test discovery imports the new regression suite. Full repository Node/CI, merge and release remain pending. This is a kernel, not a project plate/raft design or soil/contact solver. No hole/shell/frame coupling, design envelope, reinforcement, punching, or compliance claim. Next: verify exact source CI and bind a source-confirmed rectangular slab to this kernel in the existing project task chain with explicit material, supports and pressure/foundation conditions; reject unconfirmed or unsupported project geometry. Extend to arbitrary slab/wall meshes and foundation contact thereafter.
+
+## Prior execution handoff — 2026-12-09
 
 ### Active bounded intake slice: source planar footprint to production area (WP-007 / WP-004 / WP-015)
 
