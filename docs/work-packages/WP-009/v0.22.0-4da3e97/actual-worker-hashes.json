@@ -1,0 +1,29 @@
+{
+  "readOnly": true,
+  "records": [
+    {
+      "name": "tensorarchitect-missions",
+      "format": "downloaded-actual-worker-modules",
+      "modules": [
+        {
+          "name": "index.js",
+          "bytes": 2055389,
+          "sha256": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7"
+        }
+      ]
+    },
+    {
+      "name": "tensorarchitect",
+      "format": "downloaded-actual-worker-modules",
+      "modules": [
+        {
+          "name": "index.js",
+          "bytes": 1180594,
+          "sha256": "a6213f08cde264c1dc5df7e4e7c2af7f28121d4832b16c07539f11e1d935cb1b"
+        }
+      ]
+    }
+  ],
+  "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+  "matchesExactVerifiedArtifact": true
+}

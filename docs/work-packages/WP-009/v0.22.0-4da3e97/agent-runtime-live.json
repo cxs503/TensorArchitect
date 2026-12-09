@@ -1,0 +1,590 @@
+{
+  "format": "tensorarchitect-agent-runtime-live-validation",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T07:27:25.940Z",
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "expectedVersion": "0.22.0",
+  "expectedSource": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+  "expectedRuntime": "unconfigured",
+  "scope": "Actual remote Chromium; public synthetic local draft; read-only HTTP and fixed runtime diagnostic only.",
+  "modelInvoked": false,
+  "productionHistoryWrites": false,
+  "runtimeExecuted": false,
+  "engineeringApproved": false,
+  "checks": [
+    {
+      "name": "The public application reports the expected deployed release",
+      "status": "passed"
+    },
+    {
+      "name": "The actual UI bytes match the reviewed local release",
+      "status": "passed",
+      "path": "/",
+      "sha256": "b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6",
+      "bytes": 8403
+    },
+    {
+      "name": "The actual UI bytes match the reviewed local release",
+      "status": "passed",
+      "path": "/agent-ui.js",
+      "sha256": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0",
+      "bytes": 45653
+    },
+    {
+      "name": "The actual UI bytes match the reviewed local release",
+      "status": "passed",
+      "path": "/agent.css",
+      "sha256": "ef4341f0d982fb3ce319424839ad927d84fed697d369234faff8d1dd473cf0be",
+      "bytes": 27773
+    },
+    {
+      "name": "Missing execution remains unavailable and cannot enable task submission",
+      "status": "passed"
+    },
+    {
+      "name": "Professional tools remain accessible and the local input is preserved",
+      "status": "passed"
+    },
+    {
+      "name": "The home page, all six project-area navigation links and five controls fit a 1440px viewport",
+      "status": "passed",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "navigation": [
+        {
+          "href": "./index.html",
+          "label": "项目总览",
+          "left": 22,
+          "right": 102,
+          "width": 80,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./project-intake.html",
+          "label": "资料与条件",
+          "left": 108,
+          "right": 201,
+          "width": 93,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./bim.html",
+          "label": "模型与方案",
+          "left": 207,
+          "right": 300,
+          "width": 93,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./design-production.html",
+          "label": "专业任务",
+          "left": 306,
+          "right": 386,
+          "width": 80,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./design-production.html#production-review",
+          "label": "检查与校审",
+          "left": 392,
+          "right": 485,
+          "width": 93,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./design-production.html#production-delivery",
+          "label": "成果交付",
+          "left": 491,
+          "right": 571,
+          "width": 80,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        }
+      ],
+      "controls": [
+        {
+          "label": "接收模型与任务书",
+          "left": 89.796875,
+          "right": 247.796875,
+          "width": 158,
+          "height": 46.5,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "草图与工程出图",
+          "left": 257.796875,
+          "right": 400.796875,
+          "width": 143,
+          "height": 46.5,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "楼梯照片重建",
+          "left": 410.796875,
+          "right": 538.796875,
+          "width": 128,
+          "height": 46.5,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "检查任务执行",
+          "left": 89.796875,
+          "right": 201.796875,
+          "width": 112,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "使用现有专业工具",
+          "left": 211.796875,
+          "right": 351.796875,
+          "width": 140,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "name": "The home page, all six project-area navigation links and five controls fit a 768px viewport",
+      "status": "passed",
+      "width": 768,
+      "scrollWidth": 768,
+      "navigation": [
+        {
+          "href": "./index.html",
+          "label": "项目总览",
+          "left": 22,
+          "right": 102,
+          "width": 80,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./project-intake.html",
+          "label": "资料与条件",
+          "left": 108,
+          "right": 201,
+          "width": 93,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./bim.html",
+          "label": "模型与方案",
+          "left": 207,
+          "right": 300,
+          "width": 93,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./design-production.html",
+          "label": "专业任务",
+          "left": 306,
+          "right": 386,
+          "width": 80,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./design-production.html#production-review",
+          "label": "检查与校审",
+          "left": 392,
+          "right": 485,
+          "width": 93,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./design-production.html#production-delivery",
+          "label": "成果交付",
+          "left": 491,
+          "right": 571,
+          "width": 80,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        }
+      ],
+      "controls": [
+        {
+          "label": "接收模型与任务书",
+          "left": 56.546875,
+          "right": 214.546875,
+          "width": 158,
+          "height": 46.5,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "草图与工程出图",
+          "left": 224.546875,
+          "right": 367.546875,
+          "width": 143,
+          "height": 46.5,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "楼梯照片重建",
+          "left": 377.546875,
+          "right": 505.546875,
+          "width": 128,
+          "height": 46.5,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "检查任务执行",
+          "left": 59.546875,
+          "right": 171.546875,
+          "width": 112,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "使用现有专业工具",
+          "left": 181.546875,
+          "right": 321.546875,
+          "width": 140,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "name": "The home page, all six project-area navigation links and five controls fit a 390px viewport",
+      "status": "passed",
+      "width": 390,
+      "scrollWidth": 390,
+      "navigation": [
+        {
+          "href": "./index.html",
+          "label": "项目总览",
+          "left": 16,
+          "right": 132.65625,
+          "width": 116.65625,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./project-intake.html",
+          "label": "资料与条件",
+          "left": 136.65625,
+          "right": 253.328125,
+          "width": 116.671875,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./bim.html",
+          "label": "模型与方案",
+          "left": 257.328125,
+          "right": 374,
+          "width": 116.671875,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./design-production.html",
+          "label": "专业任务",
+          "left": 16,
+          "right": 132.65625,
+          "width": 116.65625,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./design-production.html#production-review",
+          "label": "检查与校审",
+          "left": 136.65625,
+          "right": 253.328125,
+          "width": 116.671875,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./design-production.html#production-delivery",
+          "label": "成果交付",
+          "left": 257.328125,
+          "right": 374,
+          "width": 116.671875,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        }
+      ],
+      "controls": [
+        {
+          "label": "接收模型与任务书",
+          "left": 40,
+          "right": 198,
+          "width": 158,
+          "height": 46.5,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "草图与工程出图",
+          "left": 40,
+          "right": 183,
+          "width": 143,
+          "height": 46.5,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "楼梯照片重建",
+          "left": 193,
+          "right": 321,
+          "width": 128,
+          "height": 46.5,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "检查任务执行",
+          "left": 37,
+          "right": 149,
+          "width": 112,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "使用现有专业工具",
+          "left": 159,
+          "right": 299,
+          "width": 140,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "name": "The home page, all six project-area navigation links and five controls fit a 320px viewport",
+      "status": "passed",
+      "width": 320,
+      "scrollWidth": 320,
+      "navigation": [
+        {
+          "href": "./index.html",
+          "label": "项目总览",
+          "left": 16,
+          "right": 109.328125,
+          "width": 93.328125,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./project-intake.html",
+          "label": "资料与条件",
+          "left": 113.328125,
+          "right": 206.671875,
+          "width": 93.34375,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./bim.html",
+          "label": "模型与方案",
+          "left": 210.671875,
+          "right": 304,
+          "width": 93.328125,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./design-production.html",
+          "label": "专业任务",
+          "left": 16,
+          "right": 109.328125,
+          "width": 93.328125,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./design-production.html#production-review",
+          "label": "检查与校审",
+          "left": 113.328125,
+          "right": 206.671875,
+          "width": 93.34375,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "href": "./design-production.html#production-delivery",
+          "label": "成果交付",
+          "left": 210.671875,
+          "right": 304,
+          "width": 93.328125,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        }
+      ],
+      "controls": [
+        {
+          "label": "接收模型与任务书",
+          "left": 40,
+          "right": 198,
+          "width": 158,
+          "height": 46.5,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "草图与工程出图",
+          "left": 40,
+          "right": 183,
+          "width": 143,
+          "height": 46.5,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "楼梯照片重建",
+          "left": 40,
+          "right": 168,
+          "width": 128,
+          "height": 46.5,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "检查任务执行",
+          "left": 37,
+          "right": 149,
+          "width": 112,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        },
+        {
+          "label": "使用现有专业工具",
+          "left": 37,
+          "right": 177,
+          "width": 140,
+          "height": 44,
+          "tabIndex": 0,
+          "disabled": false,
+          "visibility": "visible"
+        }
+      ]
+    },
+    {
+      "name": "Reload restores the local draft without creating a remote task",
+      "status": "passed"
+    },
+    {
+      "name": "No browser exception or attempted production write occurred",
+      "status": "passed"
+    }
+  ],
+  "blockedMutations": [],
+  "pageErrors": [],
+  "release": {
+    "version": "0.22.0",
+    "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+    "releaseId": "bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22",
+    "sourceContentSHA256": "32e121219ae32d0d1d2bd8ab8cc2867c902135caf6f216be483716fb976d11e6"
+  },
+  "runtime": {
+    "status": "unconfigured",
+    "httpStatus": 503,
+    "executed": false,
+    "bindingConfigured": false,
+    "requiredBinding": {
+      "name": "AGENT_MODULE_LOADER",
+      "type": "worker_loader"
+    },
+    "checks": []
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-09T07:27:47.509Z",
+  "sourceHashes": {
+    "scripts/validate-agent-runtime-live.mjs": "28ac8309169d69ebd37b3ceac906a2fdf55f454920f83782b3ae5274769f5774",
+    "dist/index.html": "b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6",
+    "dist/agent-ui.js": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0",
+    "dist/agent.css": "ef4341f0d982fb3ce319424839ad927d84fed697d369234faff8d1dd473cf0be",
+    "dist/project-shell.js": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+    "dist/project-shell.css": "fa5c3bb506c7b01f42b3248f166e377dbe080cef808e1a78d4e436e8a76387df"
+  }
+}

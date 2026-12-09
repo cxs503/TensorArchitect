@@ -1,0 +1,182 @@
+{
+  "format": "tensorarchitect-v022-live-readonly-http",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T07:27:18.793725+00:00",
+  "status": "failed",
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "expectedVersion": "0.22.0",
+  "expectedSource": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+  "scope": "Actual remote HTTP against exact CI public assets; no browser, model inference, cloud project or history writes.",
+  "requestMethodsAllowed": [
+    "GET",
+    "HEAD"
+  ],
+  "redirectsFollowed": false,
+  "credentialHeadersSent": false,
+  "cookieValuesRecorded": false,
+  "tlsVerificationDisabled": false,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "modelInvoked": false,
+  "productionHistoryWritten": false,
+  "cloudProjectsWritten": false,
+  "sourceArchivesDownloaded": false,
+  "engineeringApproved": false,
+  "sourceArchiveVerification": "Owned by the separate complete-source download and restoration acceptance.",
+  "checks": [
+    {
+      "name": "Exact CI public publish package verified locally",
+      "startedAt": "2026-12-09T07:27:18.822517+00:00",
+      "status": "passed",
+      "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+      "applicationVersion": "0.22.0",
+      "releaseId": "bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22",
+      "sourceContentSHA256": "32e121219ae32d0d1d2bd8ab8cc2867c902135caf6f216be483716fb976d11e6",
+      "deploymentManifestSHA256": "df688cab75cb143e38101d7a8f81cb15c249323d240a7708a973406b68e7181b",
+      "assetManifestSHA256": "d2580b3d7d4e302168d111c773708528aa27519083e243f004b6e13834d1e0a7",
+      "receiptSHA256": "f775ccaa8d6507cf7f6c4af369fbec309ad6eeadf8db1e5a515162519b1cebf5",
+      "publishChecksumsSHA256": "323ef70e08c194c824dcd0b6b4e8ae926ed4384fb3ae40a478fa72248710eef5",
+      "assetZIP": {
+        "file": "cloudflare-assets.zip",
+        "bytes": 58095893,
+        "sha256": "e3afd5f648d36d542fd199cf6c17b2657f10bd9f5ffc52dbe7c4340ff49505b7"
+      },
+      "registeredAssets": 812,
+      "selectedAssets": 49,
+      "frontendWorkerSHA256": "a6213f08cde264c1dc5df7e4e7c2af7f28121d4832b16c07539f11e1d935cb1b",
+      "missionWorkerSHA256": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7",
+      "finishedAt": "2026-12-09T07:27:19.190017+00:00"
+    },
+    {
+      "name": "Fresh public homepage: exact bytes, no redirect, secure visitor cookie",
+      "startedAt": "2026-12-09T07:27:19.194513+00:00",
+      "status": "failed",
+      "error": {
+        "name": "ValueError",
+        "message": "ETag differs from the exact CI asset SHA-256"
+      },
+      "finishedAt": "2026-12-09T07:27:27.269038+00:00"
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/",
+      "startedAt": "2026-12-09T07:27:19.194854+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:27:27 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724992dbee5e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 8403,
+      "sha256": "b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6",
+      "bodyTruncated": false,
+      "elapsedMs": 8073,
+      "finishedAt": "2026-12-09T07:27:27.268261+00:00"
+    }
+  ],
+  "package": {
+    "status": "passed",
+    "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+    "applicationVersion": "0.22.0",
+    "releaseId": "bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22",
+    "sourceContentSHA256": "32e121219ae32d0d1d2bd8ab8cc2867c902135caf6f216be483716fb976d11e6",
+    "deploymentManifestSHA256": "df688cab75cb143e38101d7a8f81cb15c249323d240a7708a973406b68e7181b",
+    "assetManifestSHA256": "d2580b3d7d4e302168d111c773708528aa27519083e243f004b6e13834d1e0a7",
+    "receiptSHA256": "f775ccaa8d6507cf7f6c4af369fbec309ad6eeadf8db1e5a515162519b1cebf5",
+    "publishChecksumsSHA256": "323ef70e08c194c824dcd0b6b4e8ae926ed4384fb3ae40a478fa72248710eef5",
+    "assetZIP": {
+      "file": "cloudflare-assets.zip",
+      "bytes": 58095893,
+      "sha256": "e3afd5f648d36d542fd199cf6c17b2657f10bd9f5ffc52dbe7c4340ff49505b7"
+    },
+    "registeredAssets": 812,
+    "selectedAssets": 49,
+    "frontendWorkerSHA256": "a6213f08cde264c1dc5df7e4e7c2af7f28121d4832b16c07539f11e1d935cb1b",
+    "missionWorkerSHA256": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7"
+  },
+  "selectedRoutes": [
+    "/index.html",
+    "/agent.html",
+    "/atlas.html",
+    "/bim.html",
+    "/building.html",
+    "/building-mission.html",
+    "/construction.html",
+    "/design-production.html",
+    "/engineering.html",
+    "/facade.html",
+    "/legacy.html",
+    "/mission.html",
+    "/native-dwg.html",
+    "/photo-reconstruction.html",
+    "/project-intake.html",
+    "/world.html",
+    "/agent-ui.js",
+    "/bim-ui.js",
+    "/building-ui.js",
+    "/construction-ui.js",
+    "/design-production-ui.js",
+    "/engineering-ui.js",
+    "/photo-reconstruction-ui.js",
+    "/project-intake-ui.js",
+    "/native-dwg-ui.js",
+    "/project-shell.js",
+    "/project-shell.css",
+    "/core/platform-project.js",
+    "/core/project/platform-schema.js",
+    "/core/project/platform-storage.js",
+    "/core/project/browser-context.js",
+    "/core/project-migration/engineering-evidence.js",
+    "/core/project-migration/engineering-production.js",
+    "/core/building-library.js",
+    "/core/building-session.js",
+    "/core/building-launch.js",
+    "/core/design-production.js",
+    "/core/engineering-delivery.js",
+    "/core/project-intake-storage.js",
+    "/core/photo-reconstruction.js",
+    "/core/construction-session.js",
+    "/agent.css",
+    "/native-dwg-worker.js",
+    "/build-info.json",
+    "/validation.json",
+    "/core/project-delivery/production-baseline.js",
+    "/core/project-structural-workflow.js",
+    "/project-structural-workflow-ui.js",
+    "/design-production.css"
+  ],
+  "fatalError": {
+    "name": "ValueError",
+    "message": "Critical check failed: Fresh public homepage: exact bytes, no redirect, secure visitor cookie"
+  },
+  "summary": {
+    "passed": 1,
+    "failed": 1,
+    "requests": 1,
+    "requestMethods": [
+      "GET"
+    ]
+  },
+  "finishedAt": "2026-12-09T07:27:27.269398+00:00"
+}

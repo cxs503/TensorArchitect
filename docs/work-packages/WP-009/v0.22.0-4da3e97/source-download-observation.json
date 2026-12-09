@@ -1,0 +1,65 @@
+{
+  "format": "tensorarchitect-source-download-observation",
+  "schemaVersion": 1,
+  "downloadedAt": "2026-12-09T07:27:33.007765+00:00",
+  "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+  "releaseId": "bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22",
+  "downloads": [
+    {
+      "name": "TensorArchitect-v0.22.0-source.zip",
+      "url": "https://tensorarchitect.cxs503.workers.dev/downloads/TensorArchitect-v0.22.0-source.zip",
+      "status": 200,
+      "bytes": 13765663,
+      "sha256": "2342e130f033d699dc9bf8dbe0000262369c2038576720084669480c8b210a6a",
+      "headers": {
+        "Content-Type": "application/zip",
+        "Cache-Control": "private, no-store",
+        "ETag": "\"2342e130f033d699dc9bf8dbe0000262369c2038576720084669480c8b210a6a\"",
+        "Vary": "Cookie",
+        "X-Content-Type-Options": "nosniff"
+      }
+    },
+    {
+      "name": "TensorArchitect-v0.22.0-source-vendor-001.zip",
+      "url": "https://tensorarchitect.cxs503.workers.dev/downloads/TensorArchitect-v0.22.0-source-vendor-001.zip",
+      "status": 200,
+      "bytes": 17803098,
+      "sha256": "34a3df57c2da0cbe2b41cc549fc66db18ea64f47db7444c5776c264db8899f33",
+      "headers": {
+        "Content-Type": "application/zip",
+        "Cache-Control": "private, no-store",
+        "ETag": "\"34a3df57c2da0cbe2b41cc549fc66db18ea64f47db7444c5776c264db8899f33\"",
+        "Vary": "Cookie",
+        "X-Content-Type-Options": "nosniff"
+      }
+    },
+    {
+      "name": "TensorArchitect-v0.22.0-source-distribution.json",
+      "url": "https://tensorarchitect.cxs503.workers.dev/downloads/TensorArchitect-v0.22.0-source-distribution.json",
+      "status": 200,
+      "bytes": 717,
+      "sha256": "3351f62e06929fe678a5dce20d6d4269a76340c1acfe3a225bcc5765a39a14b2",
+      "headers": {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "private, no-store",
+        "ETag": "\"3351f62e06929fe678a5dce20d6d4269a76340c1acfe3a225bcc5765a39a14b2\"",
+        "Vary": "Cookie",
+        "X-Content-Type-Options": "nosniff"
+      }
+    },
+    {
+      "name": "TensorArchitect-v0.22.0-source-README.txt",
+      "url": "https://tensorarchitect.cxs503.workers.dev/downloads/TensorArchitect-v0.22.0-source-README.txt",
+      "status": 200,
+      "bytes": 2485,
+      "sha256": "1619f63ab23cd9f3fa02410d7d5b859795786bcaf4edbd39e8b36f3510d9246a",
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "private, no-store",
+        "ETag": "\"1619f63ab23cd9f3fa02410d7d5b859795786bcaf4edbd39e8b36f3510d9246a\"",
+        "Vary": "Cookie",
+        "X-Content-Type-Options": "nosniff"
+      }
+    }
+  ]
+}

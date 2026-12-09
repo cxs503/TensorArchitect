@@ -1,0 +1,28 @@
+{
+  "status": "verified-current-production-ci-artifact",
+  "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+  "applicationVersion": "0.22.0",
+  "releaseId": "bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22",
+  "artifactSHA256": "dbecb6c08516815280773e1049a38b64b597e54e460e95af0d571549932c7305",
+  "assets": 812,
+  "assetBytes": 126766876,
+  "worker": {
+    "path": "index.js",
+    "bytes": 1180594,
+    "sha256": "a6213f08cde264c1dc5df7e4e7c2af7f28121d4832b16c07539f11e1d935cb1b"
+  },
+  "missionWorker": {
+    "file": "index.js",
+    "bytes": 2055389,
+    "sha256": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7"
+  },
+  "tests": {
+    "passed": 1594,
+    "failed": 0
+  },
+  "publishDirectory": "/tmp/tensorarchitect-v022-4da3e97/publish",
+  "assetsDirectory": "/tmp/tensorarchitect-v022-4da3e97/build/cloudflare/assets",
+  "stageRoot": "/tmp/tensorarchitect-v022-4da3e97",
+  "checksumsVerified": 10,
+  "startup": "passed-native-workerd-both-workers"
+}

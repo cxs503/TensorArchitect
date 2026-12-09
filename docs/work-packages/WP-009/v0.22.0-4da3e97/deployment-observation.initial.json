@@ -1,0 +1,233 @@
+{
+  "format": "tensorarchitect-cloudflare-deployment-observation",
+  "schemaVersion": 1,
+  "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+  "applicationVersion": "0.22.0",
+  "releaseId": "bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22",
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "scope": "Read-only observation of the current deployed descendant of PR40. The later PR41 integration was deployed while the earlier orchestration was unavailable. This report does not claim that this verification phase performed those Worker PUTs.",
+  "relatedPullRequests": [
+    40,
+    41
+  ],
+  "ci": {
+    "runId": 48249460423,
+    "url": "https://github.com/cxs503/TensorArchitect/actions/runs/48249460423",
+    "conclusion": "success",
+    "artifactId": 16257383522,
+    "artifactSHA256": "dbecb6c08516815280773e1049a38b64b597e54e460e95af0d571549932c7305",
+    "tests": {
+      "passed": 1594,
+      "failed": 0
+    }
+  },
+  "artifact": {
+    "status": "verified-current-production-ci-artifact",
+    "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+    "applicationVersion": "0.22.0",
+    "releaseId": "bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22",
+    "artifactSHA256": "dbecb6c08516815280773e1049a38b64b597e54e460e95af0d571549932c7305",
+    "assets": 812,
+    "assetBytes": 126766876,
+    "worker": {
+      "path": "index.js",
+      "bytes": 1180594,
+      "sha256": "a6213f08cde264c1dc5df7e4e7c2af7f28121d4832b16c07539f11e1d935cb1b"
+    },
+    "missionWorker": {
+      "file": "index.js",
+      "bytes": 2055389,
+      "sha256": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7"
+    },
+    "tests": {
+      "passed": 1594,
+      "failed": 0
+    },
+    "publishDirectory": "/tmp/tensorarchitect-v022-4da3e97/publish",
+    "assetsDirectory": "/tmp/tensorarchitect-v022-4da3e97/build/cloudflare/assets",
+    "stageRoot": "/tmp/tensorarchitect-v022-4da3e97",
+    "checksumsVerified": 10,
+    "startup": "passed-native-workerd-both-workers"
+  },
+  "workers": [
+    {
+      "worker": "tensorarchitect-missions",
+      "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+      "deploymentId": "661f0e40-3996-42c0-a2c4-c7ca1044c11c",
+      "deployedAt": "2026-12-09T07:21:29.942912Z",
+      "versionId": "c2d36700-cda6-4d7c-9707-52032123dcd9",
+      "versionNumber": 20,
+      "percentage": 100,
+      "latestEqualsDeployed": true,
+      "workerSHA256": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7",
+      "compatibilityDate": "2026-12-07",
+      "compatibilityFlags": [],
+      "bindings": [
+        {
+          "name": "AGENT_COORDINATOR",
+          "type": "durable_object_namespace"
+        },
+        {
+          "name": "AGENT_KERNEL_SHA256",
+          "type": "plain_text"
+        },
+        {
+          "name": "AGENT_PLATFORM_VERSION",
+          "type": "plain_text"
+        },
+        {
+          "name": "AI",
+          "type": "ai"
+        },
+        {
+          "name": "DESIGN_MODEL",
+          "type": "plain_text"
+        },
+        {
+          "name": "DESIGN_PROVIDER",
+          "type": "plain_text"
+        },
+        {
+          "name": "DESIGN_SOURCE_REVISION",
+          "type": "plain_text"
+        },
+        {
+          "name": "MISSION_COORDINATOR",
+          "type": "durable_object_namespace"
+        },
+        {
+          "name": "MISSION_DB",
+          "type": "d1"
+        },
+        {
+          "name": "MISSION_PUBLIC_SERVICE_TOKEN",
+          "type": "secret_text"
+        },
+        {
+          "name": "MISSION_SERVICE_TOKEN",
+          "type": "secret_text"
+        },
+        {
+          "name": "MISSION_WORKFLOW",
+          "type": "workflow"
+        }
+      ],
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "redact_query_string": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "persist": true,
+          "invocation_logs": true
+        },
+        "traces": {
+          "enabled": true,
+          "persist": true,
+          "head_sampling_rate": 1
+        }
+      },
+      "publicAccessEnabled": null
+    },
+    {
+      "worker": "tensorarchitect",
+      "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+      "deploymentId": "cdda7d61-711b-4f21-a6c2-0d469c601cb8",
+      "deployedAt": "2026-12-09T07:22:13.292585Z",
+      "versionId": "7a1241ac-cd8d-468c-bc6f-3a77b186f74a",
+      "versionNumber": 18,
+      "percentage": 100,
+      "latestEqualsDeployed": true,
+      "workerSHA256": "a6213f08cde264c1dc5df7e4e7c2af7f28121d4832b16c07539f11e1d935cb1b",
+      "compatibilityDate": "2026-12-06",
+      "compatibilityFlags": [],
+      "bindings": [
+        {
+          "name": "AI",
+          "type": "ai"
+        },
+        {
+          "name": "ASSETS",
+          "type": "assets"
+        },
+        {
+          "name": "BIM_JOBS",
+          "type": "queue"
+        },
+        {
+          "name": "DB",
+          "type": "d1"
+        },
+        {
+          "name": "DESIGN_KERNEL_SHA256",
+          "type": "plain_text"
+        },
+        {
+          "name": "DESIGN_MODEL",
+          "type": "plain_text"
+        },
+        {
+          "name": "DESIGN_PROVIDER",
+          "type": "plain_text"
+        },
+        {
+          "name": "DESIGN_SOURCE_REVISION",
+          "type": "plain_text"
+        },
+        {
+          "name": "MISSION_GATEWAY",
+          "type": "service"
+        },
+        {
+          "name": "MISSION_PUBLIC_GATEWAY_TOKEN",
+          "type": "secret_text"
+        },
+        {
+          "name": "PUBLIC_ACCESS_ENABLED",
+          "type": "plain_text"
+        },
+        {
+          "name": "PUBLIC_SESSION_SECRET",
+          "type": "secret_text"
+        },
+        {
+          "name": "SKETCH_VISION_MODEL",
+          "type": "plain_text"
+        }
+      ],
+      "observability": {
+        "enabled": true,
+        "head_sampling_rate": 1,
+        "redact_query_string": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "persist": true,
+          "invocation_logs": true
+        },
+        "traces": {
+          "enabled": true,
+          "persist": true,
+          "head_sampling_rate": 1
+        }
+      },
+      "publicAccessEnabled": "true"
+    }
+  ],
+  "verificationPhase": {
+    "workerWrites": false,
+    "cloudWorkspaceWrites": false,
+    "modelInvocations": false,
+    "billingChanges": false
+  },
+  "supersededPreparation": {
+    "sourceRevision": "601b1d2d990293b6a276693a70cfd96c1134fb2b",
+    "ciRunId": 48240881268,
+    "artifactId": 16254716852,
+    "assetFilesStaged": 82,
+    "workerDeploymentClaimed": false,
+    "olderPackageRetriedAfterNewerDeployment": false
+  },
+  "liveAcceptancePending": true
+}

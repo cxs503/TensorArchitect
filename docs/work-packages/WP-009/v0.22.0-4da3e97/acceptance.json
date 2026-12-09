@@ -1,0 +1,348 @@
+{
+  "format": "tensorarchitect-release-and-scenario-acceptance",
+  "schemaVersion": 1,
+  "status": "passed",
+  "recordedAt": "2026-12-09T07:42:35.364247+00:00",
+  "acceptanceCompletedAt": "2026-12-09T07:35:31.599Z",
+  "applicationVersion": "0.22.0",
+  "deployedSourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+  "releaseId": "bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22",
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "relatedPullRequests": [
+    40,
+    41
+  ],
+  "documentationOnlyFollowup": true,
+  "documentationCommitIsNotDeploymentSource": true,
+  "ci": {
+    "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+    "runId": 48249460423,
+    "runURL": "https://github.com/cxs503/TensorArchitect/actions/runs/48249460423",
+    "conclusion": "success",
+    "tests": {
+      "passed": 1594,
+      "failed": 0
+    },
+    "projectBrowserChecks": {
+      "continuity": 21,
+      "models": 9,
+      "sources": 13,
+      "structureAndDelivery": 10,
+      "total": 53
+    },
+    "jobs": [
+      {
+        "id": 148120311317,
+        "name": "publish-cloudflare-bundle",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148120314328,
+        "name": "verify",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148120359525,
+        "name": "independent-engineering",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148120370450,
+        "name": "release-staging-policy",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148120379250,
+        "name": "platform-plan",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148120386533,
+        "name": "blender-bridge",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "artifact": {
+    "id": 16257383522,
+    "sha256": "dbecb6c08516815280773e1049a38b64b597e54e460e95af0d571549932c7305",
+    "assets": 812,
+    "assetBytes": 126766876,
+    "checksumsVerified": 10,
+    "startup": "passed-native-workerd-both-workers"
+  },
+  "deployment": {
+    "workers": [
+      {
+        "name": "tensorarchitect-missions",
+        "source": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+        "kernel": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7",
+        "versionId": "c2d36700-cda6-4d7c-9707-52032123dcd9",
+        "versionNumber": 20,
+        "deploymentId": "661f0e40-3996-42c0-a2c4-c7ca1044c11c",
+        "versions": [
+          {
+            "version_id": "c2d36700-cda6-4d7c-9707-52032123dcd9",
+            "percentage": 100
+          }
+        ],
+        "publicAccess": null,
+        "loaderConfigured": false
+      },
+      {
+        "name": "tensorarchitect",
+        "source": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+        "kernel": "a6213f08cde264c1dc5df7e4e7c2af7f28121d4832b16c07539f11e1d935cb1b",
+        "versionId": "7a1241ac-cd8d-468c-bc6f-3a77b186f74a",
+        "versionNumber": 18,
+        "deploymentId": "cdda7d61-711b-4f21-a6c2-0d469c601cb8",
+        "versions": [
+          {
+            "version_id": "7a1241ac-cd8d-468c-bc6f-3a77b186f74a",
+            "percentage": 100
+          }
+        ],
+        "publicAccess": "true",
+        "loaderConfigured": false
+      }
+    ],
+    "unchangedDuringAcceptance": true,
+    "actualDownloadedModulesMatchCI": true
+  },
+  "live": {
+    "homeBrowserChecks": 12,
+    "projectBrowserChecks": 6,
+    "httpChecks": 64,
+    "httpRequests": 63,
+    "staticRoutesByteMatched": 49,
+    "all812AssetsFetchedOnline": false,
+    "methods": [
+      "GET",
+      "HEAD"
+    ],
+    "syntheticBrowserLocalInputsOnly": true,
+    "productionCloudWrites": false,
+    "productionHistoryWrites": false,
+    "remoteModelInvoked": false,
+    "workerWritesInAcceptancePhase": false,
+    "localDemoArithmeticMayRun": true
+  },
+  "sourceDistribution": {
+    "packages": [
+      {
+        "name": "TensorArchitect-v0.22.0-source.zip",
+        "bytes": 13765663,
+        "sha256": "2342e130f033d699dc9bf8dbe0000262369c2038576720084669480c8b210a6a",
+        "role": "source",
+        "headroomBytes": 12448737
+      },
+      {
+        "name": "TensorArchitect-v0.22.0-source-vendor-001.zip",
+        "bytes": 17803098,
+        "sha256": "34a3df57c2da0cbe2b41cc549fc66db18ea64f47db7444c5776c264db8899f33",
+        "role": "vendor",
+        "headroomBytes": 8411302
+      }
+    ],
+    "manifestFiles": 1192,
+    "restoredFilesIncludingManifest": 1193,
+    "expandedBytesIncludingManifest": 75163972,
+    "governanceFilesMatchedGit": 10,
+    "archiveAndRestoreScriptsMatchedGit": 2,
+    "nativeCorrespondingSource": {
+      "path": "dist/vendor/native-dwg/corresponding-source.zip",
+      "bytes": 11414671,
+      "sha256": "1ee45fde0eee66978f7573938161371ad884ce6d1d132aa3c15973f67ca3bdc3",
+      "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+    },
+    "idempotentRestoration": {
+      "result": "already-restored",
+      "files": 1193,
+      "directories": 60,
+      "contentAndFileSetUnchanged": true,
+      "fileAndDirectoryMtimeCtimeModeInodeUnchanged": true
+    }
+  },
+  "scenarioDecision": {
+    "id": "SCN-015",
+    "previousStatus": "planned",
+    "status": "verified",
+    "acceptanceTextChanged": false,
+    "criteria": [
+      {
+        "criterion": 1,
+        "result": "passed",
+        "evidence": [
+          "source-ci-audit.json",
+          "source-online-audit.json"
+        ],
+        "scope": "Exact released packages satisfy unchanged 25 MiB limit, complete declared inventory, governance, licenses and native corresponding source."
+      },
+      {
+        "criterion": 2,
+        "result": "passed",
+        "evidence": [
+          "../source-distribution-local.json",
+          "../../../../tests/test_source_archive.py",
+          "ci-execution-summary.json",
+          "source-online-audit.json"
+        ],
+        "scope": "22 existing archive regressions cover refusal paths; actual final downloaded distribution passes complete prepublication restore verification. No destructive tests were run against production files."
+      },
+      {
+        "criterion": 3,
+        "result": "passed",
+        "evidence": [
+          "source-download-observation.json",
+          "source-online-audit.json",
+          "source-online-idempotence.json",
+          "../../WP-002/v0.22.0-4da3e97/project-continuity-live.json"
+        ],
+        "scope": "Actual online downloads, full offline restore and repeated restore plus the visible facade methods page main/vendor/README and manifest identity."
+      }
+    ],
+    "partialReportsPreservedUnchanged": true,
+    "partialPendingFlagsSatisfiedByCombinedEvidence": true,
+    "broadWorkPackageStatusChanged": false
+  },
+  "retainedFailures": {
+    "projectReports": [
+      "docs/work-packages/WP-002/v0.22.0-4da3e97/project-continuity-live.async-wait-diagnostic.json",
+      "docs/work-packages/WP-002/v0.22.0-4da3e97/project-continuity-live.initial-failure.json",
+      "docs/work-packages/WP-002/v0.22.0-4da3e97/project-continuity-live.previous-1796801377558.json",
+      "docs/work-packages/WP-002/v0.22.0-4da3e97/project-continuity-live.previous-1796801513034.json",
+      "docs/work-packages/WP-002/v0.22.0-4da3e97/project-continuity-live.previous-1796801579374.json"
+    ],
+    "httpReport": "docs/work-packages/WP-009/v0.22.0-4da3e97/live-readonly.initial-failure.json",
+    "priorCICorrections": "docs/work-packages/WP-002/ci-validation-corrections.json",
+    "correctionPolicy": "Original records remain unchanged; separate final reports document async readiness and optional ordinary-response ETag handling. Exact bytes, full project content/revision identity, native 304/CSP and engineering thresholds remain required."
+  },
+  "limits": [
+    "Local project index and draft persistence do not establish complete cross-device/cloud collaboration.",
+    "SCN-014/016/017 retain their existing bounded acceptance; WP-002/003/004/005/006/009/010 remain in-progress.",
+    "PR41 structure/delivery execution is evidenced by exact-source CI/local browser checks; the additional live smoke does not rerun private engineering or structural solving.",
+    "Dynamic Workers remains 503/unconfigured/executed:false; no billing change.",
+    "Complete engineering approval, regulatory checks and construction readiness remain false.",
+    "Private source retrieval and native semantic reconciliation remain separate private work; no private input is included."
+  ],
+  "evidenceFiles": [
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/prepared-artifact.json",
+      "bytes": 975,
+      "sha256": "5896a5ca5f833e604bae239174a5b2e017b3c06e9089da704ed706f216fdfacf"
+    },
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/ci-execution-summary.json",
+      "bytes": 4796,
+      "sha256": "d57541750d064e05f955720aaf685b3311e5cbc2a181f325f337f1ccb4e40280"
+    },
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/actual-worker-hashes.json",
+      "bytes": 735,
+      "sha256": "d9b1a446d7788f37a09cf5c6488a57cf8b816406b9cc0d686174070a7ddff885"
+    },
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/deployment-after-acceptance.json",
+      "bytes": 1192,
+      "sha256": "de82564befeab157dbfeebcc4090c7a1889d5fea94ec60252743da6fb9e6b880"
+    },
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/agent-runtime-live.json",
+      "bytes": 16315,
+      "sha256": "31e6d09fc7cc3ef930c86bd9ff78a769281839dd7e0082debe45304506470004"
+    },
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/live-readonly-recheck.json",
+      "bytes": 136314,
+      "sha256": "f62764de046279d7f841400490f213247e788cb9d301a885fa4cdc5052238f3c"
+    },
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/source-ci-audit.json",
+      "bytes": 13758,
+      "sha256": "64fd91d431e236a8bf3d761b7aa5c2bd49ba29c6e8d0f9b66b66f001d73d8df3"
+    },
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/source-online-audit.json",
+      "bytes": 17226,
+      "sha256": "e2c16a31ac3a6133384833fe74d19514d8dda170a41d5c22e48d3febd13e25cd"
+    },
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/source-online-idempotence.json",
+      "bytes": 2994,
+      "sha256": "6891f994444214afe140765f8c41069202ee2044bcbea4e802ddcd99d486ec4c"
+    },
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/source-download-observation.json",
+      "bytes": 2651,
+      "sha256": "f065ba1151dbaff724974765e6134e085dbadcbf9177f433a675646516f06434"
+    },
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/deployment-observation.initial.json",
+      "bytes": 6701,
+      "sha256": "45d6285041a3d6a7946600a0a272988d67cc7afb9795bbdeef2a1d4a67c866bd"
+    },
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/live-readonly.initial-failure.json",
+      "bytes": 6794,
+      "sha256": "26dfc15775a211791c08f12d10459b802ab43d013be6434fd168f9c076ad2db6"
+    },
+    {
+      "path": "docs/work-packages/WP-002/v0.22.0-4da3e97/project-continuity-live.async-wait-diagnostic.json",
+      "bytes": 48994,
+      "sha256": "3f403d342fa766f22aa6a6e1f28a072641b161c63936243bb4651d19fb84aac4"
+    },
+    {
+      "path": "docs/work-packages/WP-002/v0.22.0-4da3e97/project-continuity-live.initial-failure.json",
+      "bytes": 84486,
+      "sha256": "1351426a21081fc059a39259849288c345a402725cb2e817a892be6c1b83d06d"
+    },
+    {
+      "path": "docs/work-packages/WP-002/v0.22.0-4da3e97/project-continuity-live.json",
+      "bytes": 110486,
+      "sha256": "6c96ddb19615e144c6bd0f59138495bddc349223da35b80af7b00e77254855f2"
+    },
+    {
+      "path": "docs/work-packages/WP-002/v0.22.0-4da3e97/project-continuity-live.previous-1796801377558.json",
+      "bytes": 84486,
+      "sha256": "1351426a21081fc059a39259849288c345a402725cb2e817a892be6c1b83d06d"
+    },
+    {
+      "path": "docs/work-packages/WP-002/v0.22.0-4da3e97/project-continuity-live.previous-1796801513034.json",
+      "bytes": 37895,
+      "sha256": "faf011e4f7289c807ac5fa16a536d6d5de9be4afee0cc2ef5ad7f283467070c5"
+    },
+    {
+      "path": "docs/work-packages/WP-002/v0.22.0-4da3e97/project-continuity-live.previous-1796801579374.json",
+      "bytes": 48994,
+      "sha256": "3f403d342fa766f22aa6a6e1f28a072641b161c63936243bb4651d19fb84aac4"
+    },
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/scripts/validate-live-readonly.py",
+      "bytes": 31226,
+      "sha256": "e5e813188f7b906dc86be626ca9b3f38a6c3b6615a45b2d9d18bce59d1485bc6"
+    },
+    {
+      "path": "docs/work-packages/WP-009/v0.22.0-4da3e97/scripts/audit-source-distribution.py",
+      "bytes": 30266,
+      "sha256": "6b724db2d57c996cd43135b738ab7d67a8695f16c5b44a0d1e87c3dc9557d051"
+    },
+    {
+      "path": "docs/work-packages/WP-002/v0.22.0-4da3e97/scripts/validate-project-live.mjs",
+      "bytes": 27601,
+      "sha256": "4785eed0c8b083313a179067707f0361522783d886f13a844a39ddb4aa956636"
+    }
+  ],
+  "auditorProvenance": {
+    "archivedSourceAuditorMatches": "source-online-audit.json",
+    "archivedSourceAuditorSHA256": "6b724db2d57c996cd43135b738ab7d67a8695f16c5b44a0d1e87c3dc9557d051",
+    "earlierCIAuditorSHA256": "0ed49cf1e37fb4e68a24ef71947e3d256fa7de6450913d23ea32c70a8f51e6ec",
+    "earlierCIAuditorSeparatelyArchived": false,
+    "scope": "The final online audit rechecks the same complete CI artifact and the actual online downloads. The archived final auditor is not claimed to be byte-identical to the earlier CI-only auditor."
+  }
+}

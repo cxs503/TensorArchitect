@@ -1,0 +1,356 @@
+{
+  "format": "tensorarchitect-source-distribution-audit",
+  "schemaVersion": 1,
+  "workPackage": "WP-009",
+  "scenario": "SCN-015",
+  "startedAt": "2026-12-09T07:27:18.505306Z",
+  "status": "passed",
+  "stage": "ci-artifact",
+  "auditorSHA256": "0ed49cf1e37fb4e68a24ef71947e3d256fa7de6450913d23ea32c70a8f51e6ec",
+  "checks": [
+    {
+      "name": "Exact CI deployment allowlist, byte limits and asset hashes",
+      "passed": true
+    },
+    {
+      "name": "Complete source package inventory, CRCs, every file hash and 10 governance files against final main",
+      "passed": true
+    },
+    {
+      "name": "Actual bundled-script offline restoration and independent complete directory verification",
+      "passed": true
+    }
+  ],
+  "scenarioAcceptanceEligible": false,
+  "boundary": "Independent distribution integrity and actual offline reassembly only. CI artifacts alone do not prove online delivery. This does not certify engineering suitability, all project workflows, publisher identity, or cloud collaboration.",
+  "provenance": {
+    "ciRun": "https://github.com/cxs503/TensorArchitect/actions/runs/48249460423",
+    "artifactDirectory": "/tmp/tensorarchitect-v022-4da3e97/publish",
+    "finalMain": {
+      "commit": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+      "tree": "d8e6acbf62023e18b541af7ad8896b7e134cf918",
+      "parents": [
+        "601b1d2d990293b6a276693a70cfd96c1134fb2b",
+        "eb069f6098f4db63cae34fe593146cbf53a8eb2d"
+      ]
+    },
+    "ciSource": {
+      "commit": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+      "tree": "d8e6acbf62023e18b541af7ad8896b7e134cf918",
+      "parents": [
+        "601b1d2d990293b6a276693a70cfd96c1134fb2b",
+        "eb069f6098f4db63cae34fe593146cbf53a8eb2d"
+      ]
+    },
+    "ciSourceAndMainTreesEqual": true,
+    "release": {
+      "receiptSHA256": "f775ccaa8d6507cf7f6c4af369fbec309ad6eeadf8db1e5a515162519b1cebf5",
+      "releaseId": "bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22",
+      "applicationVersion": "0.22.0",
+      "generatedAt": "2026-12-09T07:11:40.386Z",
+      "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+      "sourceContentSHA256": "32e121219ae32d0d1d2bd8ab8cc2867c902135caf6f216be483716fb976d11e6",
+      "tests": {
+        "passed": 1594,
+        "failed": 0
+      },
+      "savedBlenderRendering": "not-rerun"
+    },
+    "deploymentManifestSHA256": "df688cab75cb143e38101d7a8f81cb15c249323d240a7708a973406b68e7181b"
+  },
+  "deploymentArchive": {
+    "file": "cloudflare-assets.zip",
+    "bytes": 58095893,
+    "sha256": "e3afd5f648d36d542fd199cf6c17b2657f10bd9f5ffc52dbe7c4340ff49505b7",
+    "publishIndexSHA256": "244ee65f2071c46b702b229ac06849e13fb6959d3bc65be2a7990db7e84f94a6",
+    "publishChecksumsVerified": 10
+  },
+  "deploymentAssets": {
+    "count": 812,
+    "bytes": 126766876,
+    "limitBytesPerAsset": 26214400,
+    "allAssetHashesVerified": true,
+    "assetManifestSHA256": "d2580b3d7d4e302168d111c773708528aa27519083e243f004b6e13834d1e0a7"
+  },
+  "distribution": {
+    "name": "TensorArchitect-v0.22.0-source-distribution.json",
+    "sha256": "3351f62e06929fe678a5dce20d6d4269a76340c1acfe3a225bcc5765a39a14b2",
+    "version": "0.22.0",
+    "packages": [
+      {
+        "name": "TensorArchitect-v0.22.0-source.zip",
+        "bytes": 13765663,
+        "sha256": "2342e130f033d699dc9bf8dbe0000262369c2038576720084669480c8b210a6a",
+        "role": "source",
+        "headroomBytes": 12448737
+      },
+      {
+        "name": "TensorArchitect-v0.22.0-source-vendor-001.zip",
+        "bytes": 17803098,
+        "sha256": "34a3df57c2da0cbe2b41cc549fc66db18ea64f47db7444c5776c264db8899f33",
+        "role": "vendor",
+        "headroomBytes": 8411302
+      }
+    ],
+    "metadata": [
+      {
+        "name": "TensorArchitect-v0.22.0-source-distribution.json",
+        "bytes": 717,
+        "sha256": "3351f62e06929fe678a5dce20d6d4269a76340c1acfe3a225bcc5765a39a14b2"
+      },
+      {
+        "name": "TensorArchitect-v0.22.0-source-README.txt",
+        "bytes": 2485,
+        "sha256": "1619f63ab23cd9f3fa02410d7d5b859795786bcaf4edbd39e8b36f3510d9246a"
+      }
+    ],
+    "allPartsDeclaredByDeployment": true
+  },
+  "sourceInventory": {
+    "manifestSHA256": "e6f32b69dd03abe9790cb5565255b7416e63026679ba812fb4a8a5b62afa10ad",
+    "files": 1192,
+    "actualRestoredFilesIncludingManifest": 1193,
+    "expandedBytesIncludingManifest": 75163972,
+    "allPackageMembersAndFileDigestsVerified": true,
+    "planningFilesMatchedFinalMain": 10,
+    "gitComparisons": [
+      {
+        "path": "AGENTS.md",
+        "bytes": 4482,
+        "sha256": "d5518f82101d9799fe18ea5ba6c9b8772732f7063851d2378afdd3cb9a524c6d",
+        "matchedFinalMain": true
+      },
+      {
+        "path": "docs/PLATFORM_MASTER_PLAN.md",
+        "bytes": 34888,
+        "sha256": "c7c9518b9e6f1bd111166ca7766efcc0681d3869886686ff4d4e38390948d5e2",
+        "matchedFinalMain": true
+      },
+      {
+        "path": "docs/DEVELOPMENT_STATE.md",
+        "bytes": 18235,
+        "sha256": "3c3d15653006335baf3f0bbc05b1c4da241fc7c7d5ad152042ff2e7c938aab77",
+        "matchedFinalMain": true
+      },
+      {
+        "path": "docs/planning/platform-plan.json",
+        "bytes": 106067,
+        "sha256": "c8b1c64cf78d5dde973b89399b5f9720e7e2ebeb748e4164e664baa7b51b7785",
+        "matchedFinalMain": true
+      },
+      {
+        "path": "docs/planning/IMPLEMENTATION_MAP.md",
+        "bytes": 77861,
+        "sha256": "d3276a33ef34db68d72bb2599c6422c47270194d826a0a5d25ad6c6b3419e618",
+        "matchedFinalMain": true
+      },
+      {
+        "path": "scripts/render-platform-plan.mjs",
+        "bytes": 5511,
+        "sha256": "6d0c98a7fc942c2b53c4e210c375005783e90c8eea2af2ec43756daca1506bfd",
+        "matchedFinalMain": true
+      },
+      {
+        "path": "scripts/verify-platform-plan.mjs",
+        "bytes": 16538,
+        "sha256": "4efe178053e1210640475f8b4ad43f2ff8ef3ea6bacc9ed3af0b245cfda7680d",
+        "matchedFinalMain": true
+      },
+      {
+        "path": "tests/platform-plan.test.mjs",
+        "bytes": 12843,
+        "sha256": "29320e0848b5a8d58449f08a8b28334589ec769d45ae469d27b15655a1c386b4",
+        "matchedFinalMain": true
+      },
+      {
+        "path": "tests/test_source_archive.py",
+        "bytes": 29930,
+        "sha256": "ec969653dc1f7e41d50dba0f0a0cc5bbf26fb7a9f27035c216d3d209a7d92d55",
+        "matchedFinalMain": true
+      },
+      {
+        "path": ".github/PULL_REQUEST_TEMPLATE.md",
+        "bytes": 1229,
+        "sha256": "065bc5e4d4c9da0eaac3a245a6dbaf978ea2193060c758c42543e2ac47c5490e",
+        "matchedFinalMain": true
+      },
+      {
+        "path": "scripts/source-archive.py",
+        "bytes": 14598,
+        "sha256": "763db06d53eeb78b740e4d0b7302d4db1bd4112e75e20bab9ffddde8a13e4b1a",
+        "matchedFinalMain": true
+      },
+      {
+        "path": "scripts/source-restore.py",
+        "bytes": 15245,
+        "sha256": "360d14f9da7a6f06d28c3f343bf7d921286065d92333c6ac2543fffd8bffbf69",
+        "matchedFinalMain": true
+      }
+    ],
+    "nativeCorrespondingSource": {
+      "path": "dist/vendor/native-dwg/corresponding-source.zip",
+      "bytes": 11414671,
+      "sha256": "1ee45fde0eee66978f7573938161371ad884ce6d1d132aa3c15973f67ca3bdc3",
+      "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+    },
+    "licensesAndProvenance": [
+      {
+        "path": "dist/vendor/earcut.LICENSE",
+        "bytes": 738,
+        "sha256": "0b348fff56384b43dbb37593906904e56d0f9deb51eae590d4dc6d427fbf1808",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/earcut.PROVENANCE.md",
+        "bytes": 412,
+        "sha256": "3a8d5b986b0efcaf2aae6cd46ae4f24eee5016c970eb112034522a669320694b",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/native-dwg/GPL-3.0.txt",
+        "bytes": 35147,
+        "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/native-dwg/PROVENANCE.json",
+        "bytes": 1540,
+        "sha256": "72887031c99a52a2029561bc15cc5abaf8643fb4cd052481a0c3b18723a1966c",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/pdfjs/PDFJS.license",
+        "bytes": 10174,
+        "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/pdfjs/cmaps/LICENSE.license",
+        "bytes": 2080,
+        "sha256": "aa92ab5a472974865a96fd4a4e9c13bb41bf6fe1b309cb6b8da48bc9e19839a2",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/pdfjs/iccs/LICENSE.license",
+        "bytes": 6553,
+        "sha256": "286e4fd7b447330b2c88e23890e3cd0a9d38cb398d4a59cb247f578ccbda3213",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/pdfjs/standard_fonts/LICENSE_FOXIT.license",
+        "bytes": 1553,
+        "sha256": "b578cdd2345840ada550bd12519533812320d5f1d21cf4c1c7e1b1b0a31c98b7",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/pdfjs/standard_fonts/LICENSE_LIBERATION.license",
+        "bytes": 22154,
+        "sha256": "d2c4d5b3e115a519cb58eb691aa64538397e2611f9ebe801392cf9667997e7dc",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/pdfjs/wasm/LICENSE_JBIG2.license",
+        "bytes": 12862,
+        "sha256": "9e66b7f1b934a28b37f3bc4dac97915de1674271e79a0a88182a18ed9731b4d1",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/pdfjs/wasm/LICENSE_OPENJPEG.license",
+        "bytes": 2112,
+        "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/pdfjs/wasm/LICENSE_PDFJS_JBIG2.license",
+        "bytes": 555,
+        "sha256": "aad3cce09842e00e9e11ad5e8fef8cc02fbc3a3768fe2f007443b9cee37aaee5",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/pdfjs/wasm/LICENSE_PDFJS_OPENJPEG.license",
+        "bytes": 1285,
+        "sha256": "717fc62da03292dbb4dd0c8280bd4ce7bb8550dcf31d772bc93455fb50313425",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/pdfjs/wasm/LICENSE_PDFJS_QCMS.license",
+        "bytes": 1036,
+        "sha256": "508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/pdfjs/wasm/LICENSE_PDFJS_QUICKJS.license",
+        "bytes": 1075,
+        "sha256": "7fdaed3d938f3dfce7189db07e74773c23789143a55db81a95d09dcbfda267b0",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/pdfjs/wasm/LICENSE_QCMS.license",
+        "bytes": 1121,
+        "sha256": "36d847ae882f6574ebc72f56a4f354e4f104fde4a584373496482e97d52d31bc",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/pdfjs/wasm/LICENSE_QUICKJS.license",
+        "bytes": 1130,
+        "sha256": "598fd7fc928e4350abce36e337ba5a1346923c5c692f5be92c3d8e29ddd7c18d",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/web-ifc/LICENSE.md",
+        "bytes": 16725,
+        "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      },
+      {
+        "path": "dist/vendor/web-ifc/PROVENANCE.json",
+        "bytes": 477,
+        "sha256": "6a8558a9aafebfb6eb4fade1093ec10bae50f0450417471509c5d71f2973c772",
+        "package": "TensorArchitect-v0.22.0-source-vendor-001.zip"
+      }
+    ]
+  },
+  "restoration": {
+    "status": "passed",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-I",
+      "-B",
+      "/tmp/tensorarchitect-final-source-audit-_c8hcdw1/bootstrap-source-restore.py",
+      "--archive",
+      "/tmp/tensorarchitect-final-source-audit-_c8hcdw1/downloads/TensorArchitect-v0.22.0-source.zip",
+      "--parts-dir",
+      "/tmp/tensorarchitect-final-source-audit-_c8hcdw1/downloads",
+      "--output",
+      "/tmp/tensorarchitect-v022-4da3e97/restored-ci"
+    ],
+    "result": {
+      "status": "restored",
+      "version": "0.22.0",
+      "files": 1192,
+      "planningFilesVerified": 10,
+      "packages": [
+        {
+          "name": "TensorArchitect-v0.22.0-source.zip",
+          "bytes": 13765663,
+          "sha256": "2342e130f033d699dc9bf8dbe0000262369c2038576720084669480c8b210a6a",
+          "role": "source"
+        },
+        {
+          "name": "TensorArchitect-v0.22.0-source-vendor-001.zip",
+          "bytes": 17803098,
+          "sha256": "34a3df57c2da0cbe2b41cc549fc66db18ea64f47db7444c5776c264db8899f33",
+          "role": "vendor"
+        }
+      ],
+      "expandedBytes": 75163972,
+      "output": "/tmp/tensorarchitect-v022-4da3e97/restored-ci/TensorArchitect"
+    },
+    "outputRetained": true,
+    "independentlyVerifiedFiles": 1193,
+    "inventorySHA256": "1775f46bb734d9794a80d13d0c26dd3fea1811c1abc9149986f0006d6a4d43b7",
+    "executedScriptSHA256": "360d14f9da7a6f06d28c3f343bf7d921286065d92333c6ac2543fffd8bffbf69",
+    "executedScriptMatchesFinalMain": true
+  },
+  "finishedAt": "2026-12-09T07:27:24.518407Z"
+}

@@ -1,0 +1,77 @@
+{
+  "format": "tensorarchitect-online-source-idempotence",
+  "schemaVersion": 1,
+  "workPackage": "WP-009",
+  "scenario": "SCN-015",
+  "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+  "releaseId": "bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22",
+  "startedAt": "2026-12-09T07:29:52.178079Z",
+  "status": "passed",
+  "onlineAuditSHA256": "e2c16a31ac3a6133384833fe74d19514d8dda170a41d5c22e48d3febd13e25cd",
+  "downloadObservationSHA256": "f065ba1151dbaff724974765e6134e085dbadcbf9177f433a675646516f06434",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-I",
+    "-B",
+    "/tmp/tensorarchitect-v022-4da3e97/restored-online/TensorArchitect/scripts/source-restore.py",
+    "--archive",
+    "/tmp/tensorarchitect-v022-4da3e97/online-downloads/TensorArchitect-v0.22.0-source.zip",
+    "--parts-dir",
+    "/tmp/tensorarchitect-v022-4da3e97/online-downloads",
+    "--output",
+    "/tmp/tensorarchitect-v022-4da3e97/restored-online"
+  ],
+  "scriptSHA256": "360d14f9da7a6f06d28c3f343bf7d921286065d92333c6ac2543fffd8bffbf69",
+  "scenarioAcceptanceEligible": false,
+  "remainingAcceptance": "Actual deployed webpage download-link verification is tracked separately.",
+  "returnCode": 0,
+  "stderr": "",
+  "result": {
+    "status": "already-restored",
+    "version": "0.22.0",
+    "files": 1192,
+    "planningFilesVerified": 10,
+    "packages": [
+      {
+        "name": "TensorArchitect-v0.22.0-source.zip",
+        "bytes": 13765663,
+        "sha256": "2342e130f033d699dc9bf8dbe0000262369c2038576720084669480c8b210a6a",
+        "role": "source"
+      },
+      {
+        "name": "TensorArchitect-v0.22.0-source-vendor-001.zip",
+        "bytes": 17803098,
+        "sha256": "34a3df57c2da0cbe2b41cc549fc66db18ea64f47db7444c5776c264db8899f33",
+        "role": "vendor"
+      }
+    ],
+    "expandedBytes": 75163972,
+    "output": "/tmp/tensorarchitect-v022-4da3e97/restored-online/TensorArchitect"
+  },
+  "filesVerified": 1193,
+  "directoriesVerified": 60,
+  "contentAndFileSetUnchanged": true,
+  "fileAndDirectoryMtimeCtimeModeInodeUnchanged": true,
+  "beforeStateSHA256": "16a37a12f3cbc3fc4e4fe8e79829e95ce9aeae39fe6c636191d020ab997a12f8",
+  "afterStateSHA256": "16a37a12f3cbc3fc4e4fe8e79829e95ce9aeae39fe6c636191d020ab997a12f8",
+  "contentInventorySHA256": "1775f46bb734d9794a80d13d0c26dd3fea1811c1abc9149986f0006d6a4d43b7",
+  "originalCIAuditUnchanged": true,
+  "initialOnlineAuditUnchanged": true,
+  "downloadedPackages": [
+    {
+      "name": "TensorArchitect-v0.22.0-source.zip",
+      "bytes": 13765663,
+      "sha256": "2342e130f033d699dc9bf8dbe0000262369c2038576720084669480c8b210a6a",
+      "role": "source",
+      "headroomBytes": 12448737
+    },
+    {
+      "name": "TensorArchitect-v0.22.0-source-vendor-001.zip",
+      "bytes": 17803098,
+      "sha256": "34a3df57c2da0cbe2b41cc549fc66db18ea64f47db7444c5776c264db8899f33",
+      "role": "vendor",
+      "headroomBytes": 8411302
+    }
+  ],
+  "finishedAt": "2026-12-09T07:29:54.436911Z"
+}
