@@ -606,7 +606,10 @@
         "tests/platform-project.test.mjs",
         "tests/production-project-migration.test.mjs",
         "tests/project-context-ui.test.mjs",
-        "tests/project-model-context.test.mjs"
+        "tests/project-model-context.test.mjs",
+        "docs/work-packages/WP-002/ci-validation-corrections.json",
+        "docs/work-packages/WP-002/browser-validation.ci-correction.json",
+        "docs/work-packages/WP-003/source-workspace-browser.ci-correction.json"
       ]
     },
     {

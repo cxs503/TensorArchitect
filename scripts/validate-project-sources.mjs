@@ -51,6 +51,11 @@ const workspace=async(page,id,kind)=>page.evaluate(async({id,kind})=>{const libr
 // itself truthy and must never be accepted as the condition's result.
 const waitAsync=async(page,predicate,arg)=>{const deadline=Date.now()+20000;while(Date.now()<deadline){if(await page.evaluate(predicate,arg))return;await page.waitForTimeout(50);}throw new Error('Timed out waiting for the actual asynchronous browser condition');};
 const waitWorkspace=async(page,id,kind,expectedName)=>waitAsync(page,async({id,kind,expectedName})=>{const library=await(await import('/core/project/browser-context.js')).getPlatformLibrary(),saved=await library.getWorkspace(id,kind);return (saved?.payload.project?.name??saved?.payload.dossier?.name)===expectedName;},{id,kind,expectedName});
+// Network idle does not mean IndexedDB snapshots and their original-file
+// references have finished loading. Observe the actual restored UI before
+// reading it or sending actions to its change handlers.
+const waitPhotoWorkspace=(page,name)=>page.waitForFunction(name=>document.getElementById('photo-project-name')?.value===name
+  && /^\d+ \/ \d+ 张已关联$/.test(document.getElementById('photo-evidence-count')?.textContent??''),name);
 try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));origin='http://127.0.0.1:'+server.address().port;report.origin=origin;
   const {chromium}=await import(process.env.NATIVE_PLAYWRIGHT_ENTRY?pathToFileURL(process.env.NATIVE_PLAYWRIGHT_ENTRY).href:'playwright');
@@ -141,16 +146,43 @@ try{
   });
   await page.close();page=await openPage();
   await check('photo opens per-project snapshots rather than the legacy singleton or another same-name project',async()=>{
-    for(const [id,name]of [[a,'合成照片 A'],[b,'合成照片 B']]){await goto(page,'photo-reconstruction.html',id);await page.waitForFunction(name=>document.getElementById('photo-project-name').value===name,name);assert.equal(await page.evaluate(()=>localStorage.getItem('tensorarchitect-photo-stair-workspace-v1')),seeded.legacyRaw);}
+    for(const [id,name]of [[a,'合成照片 A'],[b,'合成照片 B']]){await goto(page,'photo-reconstruction.html',id);await waitPhotoWorkspace(page,name);assert.equal(await page.evaluate(()=>localStorage.getItem('tensorarchitect-photo-stair-workspace-v1')),seeded.legacyRaw);}
   });
   await check('photo navigation waits for a pending real snapshot write and persisted data survives reload',async()=>{
-    await goto(page,'photo-reconstruction.html',a);await page.waitForFunction(()=>document.getElementById('photo-project-name').value==='合成照片 A');
+    await goto(page,'photo-reconstruction.html',a);await waitPhotoWorkspace(page,'合成照片 A');
     await page.evaluate(async()=>{const library=await(await import('/core/project/browser-context.js')).getPlatformLibrary(),original=library.saveWorkspace;library.saveWorkspace=async(...args)=>{library.saveWorkspace=original;await new Promise(resolve=>{globalThis.__releaseSnapshot=resolve;});return original(...args);};});
     await page.locator('#photo-project-name').fill('合成照片 A · 已修改');await page.locator('#photo-project-name').press('Tab');await page.waitForFunction(()=>typeof globalThis.__releaseSnapshot==='function');
     const guard=page.evaluate(async()=>{await(await import('/core/project/browser-context.js')).prepareProjectNavigation('/index.html');globalThis.__guardFinished=true;});
     await page.waitForTimeout(50);assert.equal(await page.evaluate(()=>globalThis.__guardFinished===true),false);await page.evaluate(()=>globalThis.__releaseSnapshot());await guard;
-    assert.equal((await workspace(page,a,'photo')).payload.project.name,'合成照片 A · 已修改');await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('#photo-project-name').inputValue(),'合成照片 A · 已修改');
+    assert.equal((await workspace(page,a,'photo')).payload.project.name,'合成照片 A · 已修改');
+    // Hold only the real stored photo snapshot's integrity-check completion on
+    // the next load. Its native SHA-256 and IndexedDB bytes are unchanged. This
+    // deterministically reproduces the CI state where HTTP is idle but the UI
+    // still awaits local storage, without sleeps or longer acceptance timeouts.
+    await page.addInitScript(({projectId})=>{
+      const key='synthetic-photo-read-gate';
+      if(sessionStorage.getItem(key)!==projectId)return;
+      sessionStorage.removeItem(key);
+      const nativeDigest=crypto.subtle.digest.bind(crypto.subtle);
+      crypto.subtle.digest=async(algorithm,data)=>{
+        const result=await nativeDigest(algorithm,data);let value;
+        try{value=JSON.parse(new TextDecoder().decode(data));}catch{return result;}
+        if(value.format==='tensorarchitect-platform-workspace'&&value.projectId===projectId&&value.kind==='photo'){
+          crypto.subtle.digest=nativeDigest;
+          await new Promise(resolve=>{globalThis.__releasePhotoRead=resolve;});
+        }
+        return result;
+      };
+    },{projectId:a});
+    await page.evaluate(id=>sessionStorage.setItem('synthetic-photo-read-gate',id),a);
+    await page.reload({waitUntil:'networkidle'});
+    await page.waitForFunction(()=>typeof globalThis.__releasePhotoRead==='function');
+    const beforeReadCompleted={name:await page.locator('#photo-project-name').inputValue(),notice:await page.locator('#photo-notice').innerText()};
+    assert.equal(beforeReadCompleted.name,'');assert.equal(beforeReadCompleted.notice,'正在准备工作台。');
+    await page.evaluate(()=>globalThis.__releasePhotoRead());await waitPhotoWorkspace(page,'合成照片 A · 已修改');
+    assert.equal(await page.locator('#photo-project-name').inputValue(),'合成照片 A · 已修改');
     assert.equal((await workspace(page,b,'photo')).payload.project.name,'合成照片 B');assert.equal(await page.evaluate(()=>localStorage.getItem('tensorarchitect-photo-stair-workspace-v1')),seeded.legacyRaw);
+    return {pendingWriteWaited:true,actualStoredSnapshotReadDelayed:true,networkIdleBeforeSnapshotReadCompleted:beforeReadCompleted,restoredName:'合成照片 A · 已修改'};
   });
   await check('clearing one photo case preserves shared originals and other project/history references',async()=>{
     await page.locator('#photo-clear-files').click();await waitAsync(page,async id=>{const l=await(await import('/core/project/browser-context.js')).getPlatformLibrary();return (await l.getWorkspace(id,'photo')).payload.project.evidence.length===0;},a);
@@ -165,12 +197,13 @@ try{
     assert.equal(await page.evaluate(()=>localStorage.getItem('tensorarchitect-photo-stair-workspace-v1')),seeded.legacyRaw);
   });
   await check('photo archive restore follows the known source owner and reloads without merging current project data',async()=>{
-    await goto(page,'photo-reconstruction.html',a);const before=(await workspace(page,a,'photo')).sha256;
+    await goto(page,'photo-reconstruction.html',a);await waitPhotoWorkspace(page,'合成照片 A · 已修改');const before=(await workspace(page,a,'photo')).sha256;
     const imported={format:'tensorarchitect-photo-drawing-workspace',version:1,project:{...seeded.photos[1].project,name:'合成照片 B · 从图册恢复'},drawingSettings:seeded.photos[1].drawingSettings,revisions:[]};
     report.inputs.restoredPhotoWorkspaceSHA256=hash(JSON.stringify(imported));
     await page.locator('#photo-restore-project').setInputFiles({name:'public-synthetic-photo-B.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(imported))});
     await page.locator('#photo-restore-preview').waitFor({state:'visible'});await page.evaluate(()=>{globalThis.__fullPageMarker='photo-A';});await page.locator('#photo-restore-commit').click();
     await page.waitForFunction(()=>!globalThis.__fullPageMarker&&document.getElementById('photo-project-name')?.value==='合成照片 B · 从图册恢复');
+    await waitPhotoWorkspace(page,'合成照片 B · 从图册恢复');
     assert.equal(new URL(page.url()).searchParams.get('platformProject'),b);assert.equal((await workspace(page,a,'photo')).sha256,before);assert.equal((await workspace(page,b,'photo')).payload.project.id,seeded.photos[1].project.id);
   });
   await check('photo CAS conflict preserves the competing snapshot, current in-memory edit and original bytes',async()=>{

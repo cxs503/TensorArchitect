@@ -1,0 +1,34 @@
+{
+  "format": "tensorarchitect-project-continuity-browser",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T05:52:16.313Z",
+  "scope": "Local HTTP server, real Chromium and IndexedDB, synthetic project and source text. API availability is stubbed as unconfigured; no backend acceptance claim.",
+  "engineeringApproved": false,
+  "productionWrites": false,
+  "checks": [
+    {
+      "name": "The shared shell creates one explicit project identity and exposes six work areas",
+      "status": "passed",
+      "projectId": "platform-0e97e4ea-9671-4312-aae1-b3dc077034ce"
+    }
+  ],
+  "pageErrors": [],
+  "mutations": [],
+  "browser": "158.0.8127.0",
+  "status": "failed",
+  "error": {
+    "name": "TimeoutError",
+    "message": "page.waitForLoadState: Timeout 30000ms exceeded.",
+    "stack": "page.waitForLoadState: Timeout 30000ms exceeded.\n    at clickArea (/home/runner/work/TensorArchitect/TensorArchitect/scripts/validate-project-continuity.mjs:41:269)\n    at async file:///home/runner/work/TensorArchitect/TensorArchitect/scripts/validate-project-continuity.mjs:54:3"
+  },
+  "finishedAt": "2026-12-09T05:52:48.973Z",
+  "sourceHashes": {
+    "scripts/validate-project-continuity.mjs": "4231020de7a32d99568d96ac382fd528512b1a12820fc6aec6e29bb64fd0ad9b",
+    "dist/project-shell.js": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+    "dist/project-shell.css": "fa5c3bb506c7b01f42b3248f166e377dbe080cef808e1a78d4e436e8a76387df",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/engineering-ui.js": "71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de",
+    "dist/design-production-ui.js": "21a0c04d203b851d253a0d55155397337183449d8097fcf7b4f4aeac63f6ab3f",
+    "dist/agent-ui.js": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0"
+  }
+}

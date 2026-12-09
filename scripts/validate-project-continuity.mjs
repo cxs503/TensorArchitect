@@ -35,15 +35,29 @@ const server=http.createServer((req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const origin='http://127.0.0.1:'+server.address().port;
 let browser,context,page;
+const pendingRequests=new Map();
 const contextId=()=>new URL(page.url()).searchParams.get('platformProject');
 const snapshot=async(kind,projectId=contextId())=>page.evaluate(async({kind,projectId})=>{const {openPlatformProjectLibrary}=await import('/core/platform-project.js');const lib=await openPlatformProjectLibrary();try{return await lib.getWorkspace(projectId,kind);}finally{lib.close();}},{kind,projectId});
 const go=async(route,id=contextId())=>{await page.goto(origin+'/'+route+(route.includes('?')?'&':'?')+'platformProject='+encodeURIComponent(id),{waitUntil:'networkidle'});};
-const clickArea=async area=>{const link=page.locator('[data-project-area="'+area+'"]'),target=new URL(await link.getAttribute('href'),page.url());await Promise.all([page.waitForURL(url=>url.pathname===target.pathname&&url.hash===target.hash),link.click()]);await page.waitForLoadState('networkidle');};
+// A navigation is complete when the target document and its shared project shell
+// are ready. Each caller then checks the actual workspace state it needs. Global
+// network idleness is not a workspace readiness signal and can remain unsettled
+// after requests from the document being left have been interrupted.
+const clickArea=async area=>{
+  const link=page.locator('[data-project-area="'+area+'"]'),target=new URL(await link.getAttribute('href'),page.url());
+  await Promise.all([page.waitForURL(url=>url.pathname===target.pathname&&url.hash===target.hash,{waitUntil:'domcontentloaded'}),link.click()]);
+  await page.waitForFunction(()=>{
+    const context=document.getElementById('platform-project-context');
+    return context&&!context.textContent.includes('正在读取')&&document.querySelectorAll('.project-area-nav a').length===6;
+  });
+};
 try{
   browser=await chromium.launch(launch);report.browser=await browser.version();
   context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true,serviceWorkers:'block'});context.setDefaultTimeout(20000);context.setDefaultNavigationTimeout(30000);
   await context.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===origin?route.continue():route.abort('blockedbyclient');});
   page=await context.newPage();page.on('pageerror',error=>report.pageErrors.push(error.message));page.on('dialog',dialog=>dialog.accept());
+  page.on('request',request=>pendingRequests.set(request,{method:request.method(),url:request.url(),resourceType:request.resourceType()}));
+  page.on('requestfinished',request=>pendingRequests.delete(request));page.on('requestfailed',request=>pendingRequests.delete(request));
   await page.goto(origin+'/',{waitUntil:'networkidle'});
   await page.waitForSelector('#platform-project-overview .project-empty');
   assert.equal(await page.locator('.project-area-nav a').count(),6);
@@ -58,7 +72,7 @@ try{
   await page.locator('#project-model-template').click();await page.waitForURL(/project=/);await page.waitForFunction(()=>document.getElementById('project-name')?.value.includes('待调整模板'));
   const modelA=new URL(page.url()).searchParams.get('project');assert.equal(contextId(),projectA);assert.ok(modelA);
   check('An explicitly requested provisional template is linked to the same project',{buildingDocumentId:modelA});
-  await page.locator('.header-links a[href*="engineering.html"]').click();await page.waitForLoadState('networkidle');
+  await Promise.all([page.waitForURL(url=>url.pathname==='/engineering.html',{waitUntil:'domcontentloaded'}),page.locator('.header-links a[href*="engineering.html"]').click()]);
   await page.waitForFunction(()=>document.getElementById('engineering-project-summary')?.textContent.includes('待调整模板'));
   assert.equal(contextId(),projectA);assert.equal(new URL(page.url()).searchParams.get('project'),modelA);
   check('BIM to engineering carries both canonical identity and the actual selected model');
@@ -144,7 +158,7 @@ try{
   check('Concurrent first engineering save and navigation create one project and keep the complete input');
   assert.deepEqual(report.mutations,[]);assert.deepEqual(report.pageErrors,[]);check('The acceptance run made no server mutation and raised no browser exception');
   report.status='passed';
-}catch(error){report.status='failed';report.error={name:error.name,message:error.message,stack:error.stack};process.exitCode=1;if(page){fs.mkdirSync(path.dirname(output),{recursive:true});await page.screenshot({path:output.replace(/\.json$/,'-failure.png'),fullPage:true}).catch(()=>{});}}
+}catch(error){report.status='failed';report.error={name:error.name,message:error.message,stack:error.stack};report.pendingRequests=[...pendingRequests.values()];process.exitCode=1;if(page){report.failurePage=await page.evaluate(()=>({url:location.href,readyState:document.readyState,project:document.getElementById('platform-project-context')?.textContent,projectError:document.getElementById('platform-project-error')?.textContent,modelConnectionVisible:!!document.getElementById('project-model-connection')})).catch(()=>null);fs.mkdirSync(path.dirname(output),{recursive:true});await page.screenshot({path:output.replace(/\.json$/,'-failure.png'),fullPage:true}).catch(()=>{});}}
 finally{
   report.finishedAt=new Date().toISOString();report.sourceHashes=Object.fromEntries(['scripts/validate-project-continuity.mjs','dist/project-shell.js','dist/project-shell.css','dist/core/project/browser-context.js','dist/engineering-ui.js','dist/design-production-ui.js','dist/agent-ui.js'].map(file=>[file,hash(fs.readFileSync(path.join(root,file)))]));
   fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');await browser?.close();await new Promise(resolve=>server.close(resolve));console.log(JSON.stringify({status:report.status,checks:report.checks.length,output,error:report.error?.message}));

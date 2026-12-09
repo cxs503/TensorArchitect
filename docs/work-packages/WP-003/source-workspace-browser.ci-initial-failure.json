@@ -1,0 +1,102 @@
+{
+  "format": "tensorarchitect-project-sources-browser-validation",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T05:53:07.136Z",
+  "status": "failed",
+  "sourceRevision": "9fd067b9580b74c155bf8c37990b8e42132428da",
+  "sourceDirty": true,
+  "sourceVersion": "0.22.0",
+  "sourceHashes": {
+    "dist/project-intake-ui.js": "ea5a9820c9f2fe3e16844490cdcd683166ea713f3eaa9477360db0ef0a6fcfc7",
+    "dist/photo-reconstruction-ui.js": "ec62cca66cee36c7e9a2554b748fc1974659ed75cc93200762e048d7f46461ca",
+    "dist/project-shell.js": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+    "dist/project-intake.html": "345e7eeb1f2cc1eef561c4043727c8a63455b8a3c0007c37c05778a737474254",
+    "dist/photo-reconstruction.html": "7c6fbf574ed618ea1b05e366b72780b883181a71814fe2d192b58bb0bb250cbe",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/core/platform-project.js": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+    "dist/core/project/platform-storage.js": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+    "dist/core/project/platform-schema.js": "ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d",
+    "dist/core/project-intake-storage.js": "3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7",
+    "dist/core/project-intake-archive.js": "6de76206589678e79319eddfff6518e49d95b5ce4c554aaacd8054059ea91aaa",
+    "dist/core/project-intake-restore.js": "ce4742a734c697d51a2c2697c208a3722accb9b4fa8e3ac5c780f55ae32829cb",
+    "dist/core/project-dossier.js": "b0f62e963251d3be05a716cfc9f9a976629be5413919dc0c0bbd526435f5a444",
+    "dist/core/photo-reconstruction.js": "81219e6c0793b6d4e554fb690ec1b3fe860116a9ecf3c6b4a4d3486506a69137",
+    "dist/core/photo-drawing-set.js": "b1530f3b94dc39fe97eab222fb6d189e56590aba3b4c63bd42a8f187eb9c9e1f",
+    "scripts/validate-project-sources.mjs": "70b32e72e8e19b7a942ea53d4a60585e313bb60a157357470c4db30068628db1"
+  },
+  "inputs": {
+    "classification": "Public synthetic browser fixtures only; no real project or customer files",
+    "originals": [
+      {
+        "name": "synthetic-A.txt",
+        "bytes": 69,
+        "sha256": "e7e425c0b924ddad68d9c1efddec62761942974b9f002dca28696c0e140e950b"
+      },
+      {
+        "name": "synthetic-B.txt",
+        "bytes": 63,
+        "sha256": "dc997728eea1c27df596b9beec67df1c292dce3aea5322033f489fcf2ba9b68b"
+      },
+      {
+        "name": "synthetic-shared-pixel.png",
+        "bytes": 68,
+        "sha256": "3d16b843335bf272e78603c08a784cee22d1126279242743c5ee846c45f3f7d2"
+      }
+    ],
+    "photoWorkspaceSHA256": [
+      "68ded9798e08496221d0fab31f981726f8d6948a8934aa3b68e6d7b7b8fc4e51",
+      "e71934c53da1c1eb45a5565c64a474da1e882ba7f47f61bb59915e93a7c0491b"
+    ]
+  },
+  "checks": [
+    {
+      "name": "intake opens only the selected canonical source and keeps legacy active identity unchanged",
+      "passed": true
+    },
+    {
+      "name": "unsaved intake forms block project navigation and keep their exact input",
+      "passed": true
+    },
+    {
+      "name": "intake saves a source-bound JSON snapshot while retaining the actual original bytes",
+      "passed": true,
+      "detail": {
+        "snapshotRevision": 1,
+        "originalSHA256": "e7e425c0b924ddad68d9c1efddec62761942974b9f002dca28696c0e140e950b"
+      }
+    },
+    {
+      "name": "choosing an already owned intake source follows its identity with a full page navigation",
+      "passed": true
+    },
+    {
+      "name": "an empty canonical intake slot never restores the global singleton and can create its own source",
+      "passed": true
+    },
+    {
+      "name": "a competing intake snapshot cannot be overwritten and failed association blocks navigation",
+      "passed": true
+    },
+    {
+      "name": "photo opens per-project snapshots rather than the legacy singleton or another same-name project",
+      "passed": true
+    },
+    {
+      "name": "photo navigation waits for a pending real snapshot write and persisted data survives reload",
+      "passed": false,
+      "error": "Expected values to be strictly equal:\n\n'' !== '合成照片 A · 已修改'\n"
+    }
+  ],
+  "pageErrors": [],
+  "boundary": "Local Chromium project/source persistence acceptance only. No cloud writes, deployment, professional approval or complete multidisciplinary workflow claim.",
+  "origin": "http://127.0.0.1:36599",
+  "browserVersion": "158.0.8127.0",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'' !== '合成照片 A · 已修改'\n\n    at file:///home/runner/work/TensorArchitect/TensorArchitect/scripts/validate-project-sources.mjs:152:141\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9)\n    at async check (file:///home/runner/work/TensorArchitect/TensorArchitect/scripts/validate-project-sources.mjs:34:54)\n    at async file:///home/runner/work/TensorArchitect/TensorArchitect/scripts/validate-project-sources.mjs:146:3",
+  "failurePage": {
+    "url": "http://127.0.0.1:36599/photo-reconstruction.html?platformProject=platform-32a49c30-e806-4ac2-bec5-d46be7971023",
+    "photo": "正在准备工作台。"
+  },
+  "finishedAt": "2026-12-09T05:53:16.059Z",
+  "passed": 7,
+  "failed": 1
+}
