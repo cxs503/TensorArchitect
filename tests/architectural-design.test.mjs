@@ -136,3 +136,25 @@ test('JSON boundary rejects accessors, sparse arrays, cycles, prototype keys and
   const proto=JSON.parse('{"__proto__":{"x":1}}');assert.throws(()=>run('site.grading',proto),/原型/);
   const nonfinite=sample('site.grading');nonfinite.nodes[0].designZ=Infinity;assert.throws(()=>run('site.grading',nonfinite),/非有限/);
 });
+
+
+function sourceFootprintFixture(){
+ return {basis:{source:'Synthetic source footprint; not a building design'},units:'m',project:null,roomData:[],openingData:[],sourceFootprint:{id:'SYN-R1',name:'Synthetic room',levelId:'L1',profile:[[0,0],[6,0],[6,4],[4,4],[4,2],[0,2]],holes:[[[.5,.5],[1.5,.5],[1.5,1.5],[.5,1.5]]],sourceId:'synthetic-footprint',sourceSHA256:'a'.repeat(64),boundaryHandles:['10','11','12','13'],labelHandles:['20'],annotationHandle:'21',annotationAreaM2:15,reviewStatus:'area-correlated'}};
+}
+
+test('source footprint schedules recompute concave profiles and holes without inventing height or BIM',()=>{
+ const f=sourceFootprintFixture(),before=structuredClone(f),result=run('architecture.schedules',f),row=result.results.rooms[0];
+ assert.deepEqual(f,before);near(row.measuredAreaM2,15);near(row.areaM2,15);near(row.perimeterM,24);assert.equal(row.modelStructuralClearHeightM,null);assert.equal(result.results.projectId,null);assert.equal(result.results.sourceBytesVerified,false);assert.equal(result.results.geometryEquivalenceVerified,false);assert.equal(result.results.areaEligibleForProvisionalBinding,true);assert.equal(result.engineeringApproved,false);
+ const reversed=sourceFootprintFixture();reversed.sourceFootprint.profile.reverse();reversed.sourceFootprint.holes[0].reverse();near(run('architecture.schedules',reversed).results.rooms[0].areaM2,15);
+ const translated=sourceFootprintFixture();for(const ring of [translated.sourceFootprint.profile,...translated.sourceFootprint.holes])for(const pt of ring){pt[0]+=100000;pt[1]-=200000;}near(run('architecture.schedules',translated).results.rooms[0].areaM2,15);
+});
+test('source footprint conflicts and missing review retain measured area while rejecting downstream area',()=>{
+ for(const change of [{annotationAreaM2:17},{annotationAreaM2:null,annotationHandle:null},{reviewStatus:'pending'}]){
+  const f=sourceFootprintFixture();Object.assign(f.sourceFootprint,change);const result=run('architecture.schedules',f);
+  assert.equal(result.status,'requires-correction');near(result.results.rooms[0].measuredAreaM2,15);assert.equal(result.results.rooms[0].areaM2,null);assert.deepEqual(result.quantities,[]);
+ }
+});
+test('source footprint rejects invalid topology, sources, units and mixed model mode',()=>{
+ const edits=[f=>f.sourceFootprint.profile=[[0,0],[4,4],[0,4],[4,0]],f=>f.sourceFootprint.holes=[[[5,3],[7,3],[7,3.5],[5,3.5]]],f=>f.sourceFootprint.holes=[[[0,0],[1,0],[1,1],[0,1]]],f=>f.sourceFootprint.boundaryHandles=[],f=>f.sourceFootprint.sourceSHA256='bad',f=>f.sourceFootprint.annotationHandle='20',f=>f.units='mm',f=>f.project={}];
+ for(const edit of edits){const f=sourceFootprintFixture();edit(f);assert.throws(()=>run('architecture.schedules',f));}
+});
