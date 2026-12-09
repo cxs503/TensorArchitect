@@ -1,0 +1,9 @@
+{
+  "source": "import {env} from 'cloudflare:workers';\nimport {rectangleArea} from './deps/geometry.js';\nlet calls = 0;\nexport default async input => {\n  let globalFetchRejected = false;\n  try { await fetch('https://example.com/tensorarchitect-runtime-check'); }\n  catch { globalFetchRejected = true; }\n  return {area:rectangleArea(input.width,input.height),calls:++calls,\n    environmentKeys:Object.keys(env),processEnvironmentKeys:Object.keys(globalThis.process?.env||{}),\n    globalFetchRejected};\n};",
+  "dependencies": [
+    {
+      "specifier": "deps/geometry.js",
+      "source": "export const rectangleArea = (width,height) => width * height;"
+    }
+  ]
+}

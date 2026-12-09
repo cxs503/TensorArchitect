@@ -1,0 +1,101 @@
+{
+  "format": "tensorarchitect-cloudflare-live-deployment",
+  "schemaVersion": 1,
+  "applicationVersion": "0.20.0",
+  "sourceRevision": "13f213c194a120efd8578204e4cb938a749111bc",
+  "releaseId": "7503bba0-7fcd-4f09-8777-57336dccb9ef",
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "artifact": {
+    "workflowRunId": 48127140963,
+    "artifactId": 16199380537,
+    "sha256": "2c0bbced8e00649907af589866579d98cfecf8e2ddcba157b5dcf45965aa4cc2",
+    "receiptSHA256": "07ca330026bc0fbe965a8205323e2cccc99e98040f48b60cac9a13bf23dcc8d2",
+    "manifestSHA256": "e7cdf2a9b0078f0e2f8682468179b88ae68c9867b8bed3250ebfff55b12dbc19",
+    "registeredAssets": 781,
+    "uploadedAssets": 41
+  },
+  "deploymentOrder": [
+    "tensorarchitect-missions",
+    "tensorarchitect"
+  ],
+  "migrationApplied": false,
+  "secretValuesRead": false,
+  "accountCredentialSentToCI": false,
+  "productionAcceptance": {
+    "method": "HTTP GET only",
+    "historyWrites": false,
+    "aiInferenceCalls": false,
+    "readOnlyValidationFile": "deployment-v020-readonly-20261209.json"
+  },
+  "relay": {
+    "authorizationClosed": true,
+    "temporarySessionAndCompletionRemoved": true
+  },
+  "engineeringApproved": false,
+  "notes": [
+    "Release-source receipt includes generated validation artifacts; sourceDirty=true is preserved rather than rewritten.",
+    "Actual cloud application initialized successfully. Fixed-fixture runtime execution was not possible without a worker_loader binding."
+  ],
+  "deployments": [
+    {
+      "worker": "tensorarchitect-missions",
+      "deploymentId": "51722f63-cc12-4c00-8bf8-3018109752be",
+      "versionId": "3ff3b73f-9310-45d2-abca-455771e533fe",
+      "percentage": 100,
+      "deployedAt": "2026-12-09T00:19:05.804774Z",
+      "compatibilityDate": "2026-12-07",
+      "bindingNames": [
+        "AGENT_COORDINATOR",
+        "AGENT_KERNEL_SHA256",
+        "AGENT_PLATFORM_VERSION",
+        "AI",
+        "DESIGN_MODEL",
+        "DESIGN_PROVIDER",
+        "DESIGN_SOURCE_REVISION",
+        "MISSION_COORDINATOR",
+        "MISSION_DB",
+        "MISSION_PUBLIC_SERVICE_TOKEN",
+        "MISSION_SERVICE_TOKEN",
+        "MISSION_WORKFLOW"
+      ],
+      "existingBindingsPreserved": true
+    },
+    {
+      "worker": "tensorarchitect",
+      "deploymentId": "d7ab0138-a360-43f3-9a5f-a144a309d5e2",
+      "versionId": "830fb7c7-8cac-4b6b-b08d-10993bcb225c",
+      "percentage": 100,
+      "deployedAt": "2026-12-09T00:19:37.582355Z",
+      "compatibilityDate": "2026-12-06",
+      "bindingNames": [
+        "AI",
+        "ASSETS",
+        "BIM_JOBS",
+        "DB",
+        "DESIGN_KERNEL_SHA256",
+        "DESIGN_MODEL",
+        "DESIGN_PROVIDER",
+        "DESIGN_SOURCE_REVISION",
+        "MISSION_GATEWAY",
+        "MISSION_PUBLIC_GATEWAY_TOKEN",
+        "PUBLIC_ACCESS_ENABLED",
+        "PUBLIC_SESSION_SECRET",
+        "SKETCH_VISION_MODEL"
+      ],
+      "existingBindingsPreserved": true
+    }
+  ],
+  "moduleRuntime": {
+    "configured": false,
+    "cloudflareRejection": {
+      "httpStatus": 403,
+      "code": 10195,
+      "message": "In order to use Dynamic Workers, you must switch to a paid plan",
+      "attemptResult": "rejected without production deployment change",
+      "paidPlanChanged": false
+    },
+    "productDocumentation": "https://developers.cloudflare.com/dynamic-workers/pricing/"
+  },
+  "sourceReceiptSHA256": "5683dd3bee2e0900af9317ee6f3b806d38aaf8bac7fdec258848dbad2d7affe3",
+  "scope": "Actual v0.20 production deployment and read-only verification; account and internal resource identifiers omitted. No claim of engineering approval."
+}

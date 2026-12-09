@@ -1,0 +1,2036 @@
+{
+  "format": "tensorarchitect-plane-stress-delivery-validation",
+  "schemaVersion": 1,
+  "status": "passed",
+  "checkedAt": "2026-12-09T00:31:20.670955+00:00",
+  "runtime": {
+    "python": "3.12.16",
+    "ezdxf": "1.4.5",
+    "ifcopenshell": "0.9.0.post1"
+  },
+  "sourceHashes": {
+    "dist/core/architectural-design.js": "63483a8ff479a533113d5bd680ef0212bb99041deb2ef3636e8b477bd74e92f3",
+    "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+    "dist/core/bim-drawings.js": "ae7425c0e4898f25f33f8a78390f0c5ad8649741fe3a9b6c0f2bc89057b91d2c",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+    "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+    "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d",
+    "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+    "dist/core/bim-measurement.js": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5",
+    "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+    "dist/core/bim-model.js": "5241194a48c373f774254394ffd5906eef013e3b803ec0a5ac3b31b3a15b3fe0",
+    "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
+    "dist/core/bim-rules.js": "a1a6bf2f2198db438ed6400bbec63526071c28c4a5f3a59e98e61bc1c984b24d",
+    "dist/core/bim-schema.js": "53c6d1de485643f27c369c24972d93557d9f5e505c014ceb736c0a4d37a2966c",
+    "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+    "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+    "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+    "dist/core/building-io.js": "e353bfce13a1fbc9575b3e30f350a9f7d9b0a609595a50d0a683a28396a39085",
+    "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+    "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+    "dist/core/building-thermal-tools.js": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+    "dist/core/construction-cost.js": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1",
+    "dist/core/construction-workflow.js": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93",
+    "dist/core/design-calculations.js": "174b9eb1167b2a1954e4c78264824583c6489e116f893e4407f9efc64a94659c",
+    "dist/core/design-production.js": "bcb18aa0bea69f20bdccf6d017dcaab85abfcec4a9407bc25bead2fce1e30279",
+    "dist/core/engineering-delivery.js": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b",
+    "dist/core/mep-advanced-tools.js": "107589161d2d3cf8ffcd4883cfef3bb6ba43f687732a7f736eb3c090473d169b",
+    "dist/core/mep-system-design.js": "c5737b8c950c45c3db189443038d535b99daf279689f8ff32023784b4d91ce4f",
+    "dist/core/operational-energy.js": "3489308bd8aa7a49aa988fec51d2d581c6d0007428398f80acc557c9e184998a",
+    "dist/core/production-cad-batches.js": "d83085a5d69c61f94c38ecbab726306b26d4f824c92513251812909ba0df3a98",
+    "dist/core/production-data.js": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9",
+    "dist/core/production-drawings.js": "6fd2e48beff9a461a4a0c08363b3d39d064f9538163938c3b2b44dcea0509119",
+    "dist/core/production-tools.js": "29ac835ca598605f85749c930a29d82f53c48e77dc649dafb86cb9401055cbbc",
+    "dist/core/production-unit-conversion.js": "d26b3d091211b2b4aadfcdbcfcd73a5a049cca3bc11a8a9fa1b319628319c7c7",
+    "dist/core/project-dossier.js": "b0f62e963251d3be05a716cfc9f9a976629be5413919dc0c0bbd526435f5a444",
+    "dist/core/reinforcement-design.js": "b7eb0fc829718080f694ec6a584adb9d2d90af255e7196fe4381bad25d6fd370",
+    "dist/core/structural-advanced-tools.js": "0acecaf1604acead09cf5ab724a2125df3ba04a8f486abde3deda0ee527f054c",
+    "dist/core/structural-advanced.js": "5fe314f6d6e7888484741999b885db7eb78cd386075810f8a5de6db17ec818a7",
+    "dist/core/structural-design.js": "4a305de3779e2ebc51239621cdd8cba9e131b9b5757033c70bd2a165757bf835",
+    "dist/core/structural-frame3d.js": "4c092a495fc7778173666ad1f733cda4a9d86c742543d597f0a27451f7270e76",
+    "dist/core/structural-plane-stress-tools.js": "5c0e10cf5baf60d457c005a6320abb5a82914c0f1845312f0be21648ad8c7687",
+    "dist/core/structural-plane-stress.js": "f2227463027b13ec091a3a11547ea1ec515bb4f0d4aed3498aa72804b7d0c96f",
+    "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca",
+    "scripts/export-production-delivery.mjs": "eb3604e5d1b58051e4716583f2baf228b12140a24d2fdcad00f0f865cb909afd",
+    "scripts/validate-engineering-delivery.py": "c2b5314b0ea9e944d0bd7aa69e292b969e6d35f9aea6c0d4cf472c4cd19a188c",
+    "scripts/validate-production-delivery.py": "2e2de44cf9d31c8c1ebf450e9dbaf3252eb92c3cf98fa270dc2c092e3e3706de",
+    "scripts/validate-structural-plane-stress-delivery.py": "b9bb9fb103a44ebb82f7fbadae8415afcff7375b406e73fa46f31df4b05cfb14"
+  },
+  "sourceFilesUnchangedDuringValidation": true,
+  "checks": [
+    {
+      "id": "actual-two-task-execution",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "no-construction-approval",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "zip-crc",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "zip-member-set",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-design-production.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-production-report.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-production-report.html",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-missing-and-review.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-parameters.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/cst/execution.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/cst/resolved-input.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/cst/tables/cst-model-nodes.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/cst/tables/cst-model-elements.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/cst/tables/cst-displacements.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/cst/tables/cst-stresses.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/cst/tables/cst-strains.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/cst/tables/cst-equilibrium.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/cst/tables-index.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/cst/calculation-book.html",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-001.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-001.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-002.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-002.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-003.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-003.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-004.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-004.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-005.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-005.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-006.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-006.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-007.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/cst-007.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/wall/execution.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/wall/resolved-input.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/wall/tables/cst-model-nodes.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/wall/tables/cst-model-elements.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/wall/tables/cst-displacements.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/wall/tables/cst-stresses.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/wall/tables/cst-strains.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/wall/tables/cst-equilibrium.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/wall/tables/cst-bim-world-nodes.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/wall/tables-index.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-tasks/wall/calculation-book.html",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-001.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-001.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-002.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-002.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-003.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-003.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-004.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-004.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-005.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-005.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-006.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-006.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-007.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-007.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-008.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-008.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-009.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-009.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-010.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-010.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-011.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-011.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-012.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-012.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-013.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawings/structure/wall-013.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/engineering-workspace.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/engineering-report.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/engineering-report.html",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/deliverable-coverage.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/project.tensorarchitect-building.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/construction-context.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/construction-review.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/engineering-inputs.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/engineering-report.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/checks.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/budget.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/budget.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/quantities.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/quantities.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/object-schedule.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/standards-register.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/pending-items.csv",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/model.ifc",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-plan-L01.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-plan-L01.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-plan-L02.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-plan-L02.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-section-L01-x.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-section-L01-x.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-section-L01-y.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-section-L01-y.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-elevation-L01-x.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-elevation-L01-x.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-elevation-L01-y.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-elevation-L01-y.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-drawings-index.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/BIM-drawing-book.html",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/README.txt",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/model-and-coordination/manifest.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/disciplines/structure/L01.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/disciplines/structure/L01.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/disciplines/structure/L02.dxf",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/disciplines/structure/L02.svg",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/discipline-drawing-index.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/README.txt",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-bim-and-coordination/manifest.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-drawing-index.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-cad-batches/cad-batch-001.zip",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-cad-batches/index.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-cad-batches/issues.json",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "member-README.txt",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "cst-csv-cst-model-nodes",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "cst-csv-cst-model-elements",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "cst-csv-cst-displacements",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "cst-csv-cst-stresses",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "cst-csv-cst-strains",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "cst-csv-cst-equilibrium",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "cst-calculation-book",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "wall-csv-cst-model-nodes",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "wall-csv-cst-model-elements",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "wall-csv-cst-displacements",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "wall-csv-cst-stresses",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "wall-csv-cst-strains",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "wall-csv-cst-equilibrium",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "wall-csv-cst-bim-world-nodes",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "wall-calculation-book",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-audit-cst-001",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-cst-001",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-cst-002",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-cst-002",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-cst-003",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-cst-003",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-cst-004",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-cst-004",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-cst-005",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-cst-005",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-cst-006",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-cst-006",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-cst-007",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-cst-007",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "physical-mesh-lines-cst-007",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-audit-wall-001",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-wall-001",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-wall-002",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-wall-002",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-wall-003",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-wall-003",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-wall-004",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-wall-004",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-wall-005",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-wall-005",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-wall-006",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-wall-006",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-wall-007",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-wall-007",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-wall-008",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-wall-008",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-wall-009",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-wall-009",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-wall-010",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-wall-010",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-wall-011",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-wall-011",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-wall-012",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-wall-012",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "dxf-audit-wall-013",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "dxf-mm-wall-013",
+      "passed": true,
+      "details": {
+        "actual": 4,
+        "expected": 4,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "physical-mesh-lines-wall-013",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "patch-u-N0:0",
+      "passed": true,
+      "details": {
+        "actual": 0,
+        "expected": 0.0,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-v-N0:0",
+      "passed": true,
+      "details": {
+        "actual": 0,
+        "expected": 0.0,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-u-N1:0",
+      "passed": true,
+      "details": {
+        "actual": 4.999999999999995e-06,
+        "expected": 5e-06,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-v-N1:0",
+      "passed": true,
+      "details": {
+        "actual": 0,
+        "expected": 0.0,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-u-N2:0",
+      "passed": true,
+      "details": {
+        "actual": 9.99999999999999e-06,
+        "expected": 1e-05,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-v-N2:0",
+      "passed": true,
+      "details": {
+        "actual": 0,
+        "expected": 0.0,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-u-N0:1",
+      "passed": true,
+      "details": {
+        "actual": 0,
+        "expected": 0.0,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-v-N0:1",
+      "passed": true,
+      "details": {
+        "actual": -6.249999999999992e-07,
+        "expected": -6.25e-07,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-u-N1:1",
+      "passed": true,
+      "details": {
+        "actual": 4.999999999999995e-06,
+        "expected": 5e-06,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-v-N1:1",
+      "passed": true,
+      "details": {
+        "actual": -6.249999999999984e-07,
+        "expected": -6.25e-07,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-u-N2:1",
+      "passed": true,
+      "details": {
+        "actual": 9.999999999999992e-06,
+        "expected": 1e-05,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-v-N2:1",
+      "passed": true,
+      "details": {
+        "actual": -6.249999999999986e-07,
+        "expected": -6.25e-07,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-u-N0:2",
+      "passed": true,
+      "details": {
+        "actual": 0,
+        "expected": 0.0,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-v-N0:2",
+      "passed": true,
+      "details": {
+        "actual": -1.2499999999999984e-06,
+        "expected": -1.25e-06,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-u-N1:2",
+      "passed": true,
+      "details": {
+        "actual": 4.999999999999996e-06,
+        "expected": 5e-06,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-v-N1:2",
+      "passed": true,
+      "details": {
+        "actual": -1.2499999999999973e-06,
+        "expected": -1.25e-06,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-u-N2:2",
+      "passed": true,
+      "details": {
+        "actual": 9.999999999999992e-06,
+        "expected": 1e-05,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-v-N2:2",
+      "passed": true,
+      "details": {
+        "actual": -1.2499999999999978e-06,
+        "expected": -1.25e-06,
+        "absoluteTolerance": 1e-12
+      }
+    },
+    {
+      "id": "patch-stress-T0",
+      "passed": true,
+      "details": {
+        "actual": 999999.9999999993,
+        "expected": 1000000.0,
+        "absoluteTolerance": 1e-05
+      }
+    },
+    {
+      "id": "patch-stress-T1",
+      "passed": true,
+      "details": {
+        "actual": 999999.9999999992,
+        "expected": 1000000.0,
+        "absoluteTolerance": 1e-05
+      }
+    },
+    {
+      "id": "patch-stress-T2",
+      "passed": true,
+      "details": {
+        "actual": 999999.9999999993,
+        "expected": 1000000.0,
+        "absoluteTolerance": 1e-05
+      }
+    },
+    {
+      "id": "patch-stress-T3",
+      "passed": true,
+      "details": {
+        "actual": 999999.9999999995,
+        "expected": 1000000.0,
+        "absoluteTolerance": 1e-05
+      }
+    },
+    {
+      "id": "patch-stress-T4",
+      "passed": true,
+      "details": {
+        "actual": 999999.9999999993,
+        "expected": 1000000.0,
+        "absoluteTolerance": 1e-05
+      }
+    },
+    {
+      "id": "patch-stress-T5",
+      "passed": true,
+      "details": {
+        "actual": 999999.9999999992,
+        "expected": 1000000.0,
+        "absoluteTolerance": 1e-05
+      }
+    },
+    {
+      "id": "patch-stress-T6",
+      "passed": true,
+      "details": {
+        "actual": 999999.9999999994,
+        "expected": 1000000.0,
+        "absoluteTolerance": 1e-05
+      }
+    },
+    {
+      "id": "patch-stress-T7",
+      "passed": true,
+      "details": {
+        "actual": 999999.9999999993,
+        "expected": 1000000.0,
+        "absoluteTolerance": 1e-05
+      }
+    },
+    {
+      "id": "patch-energy",
+      "passed": true,
+      "details": {
+        "actual": 0.49999999999999944,
+        "expected": 0.5,
+        "absoluteTolerance": 1e-10
+      }
+    },
+    {
+      "id": "actual-ifc",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "ifc-schema",
+      "passed": true,
+      "details": []
+    },
+    {
+      "id": "ifc-metres",
+      "passed": true,
+      "details": {
+        "actual": 1.0,
+        "expected": 1,
+        "absoluteTolerance": 0
+      }
+    },
+    {
+      "id": "ifc-wall-min-0",
+      "passed": true,
+      "details": {
+        "actual": 5.000000413701855e-09,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "ifc-wall-max-0",
+      "passed": true,
+      "details": {
+        "actual": 7.254938275000001,
+        "expected": 7.2549382716,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "ifc-wall-min-1",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "ifc-wall-max-1",
+      "passed": true,
+      "details": {
+        "actual": 3.35,
+        "expected": 3.35,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "ifc-wall-min-2",
+      "passed": true,
+      "details": {
+        "actual": -0.09999999999999964,
+        "expected": -0.1,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "ifc-wall-max-2",
+      "passed": true,
+      "details": {
+        "actual": 0.09999999999999964,
+        "expected": 0.1,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "ifc-wall-volume",
+      "passed": true,
+      "details": {
+        "actual": 4.86080864089991,
+        "expected": 4.8608086419720005,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "wall-is-real-ifc-host",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N0:0",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N0:0",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N1:0",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N1:0",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N2:0",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N2:0",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N3:0",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N3:0",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N4:0",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N4:0",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N0:1",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N0:1",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N1:1",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N1:1",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N2:1",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N2:1",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N3:1",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N3:1",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N4:1",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N4:1",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N0:2",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N0:2",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N1:2",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N1:2",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N2:2",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N2:2",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N3:2",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N3:2",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N4:2",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N4:2",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N0:3",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N0:3",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N1:3",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N1:3",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N2:3",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N2:3",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N3:3",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N3:3",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N4:3",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N4:3",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N0:4",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N0:4",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N1:4",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N1:4",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N2:4",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N2:4",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N3:4",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N3:4",
+      "passed": true,
+      "details": null
+    },
+    {
+      "id": "bim-midsurface-N4:4",
+      "passed": true,
+      "details": {
+        "actual": 0.0,
+        "expected": 0,
+        "absoluteTolerance": 1e-08
+      }
+    },
+    {
+      "id": "bim-node-within-host-N4:4",
+      "passed": true,
+      "details": null
+    }
+  ],
+  "summary": {
+    "checks": 261,
+    "passed": 261,
+    "failed": 0,
+    "taskCount": 2,
+    "productionSheets": 20,
+    "dxfCount": 28,
+    "ifcCount": 1,
+    "zipFileCount": 113
+  },
+  "sheets": [
+    {
+      "id": "cst-001",
+      "lineCount": 110,
+      "textCount": 79,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "cst-002",
+      "lineCount": 82,
+      "textCount": 54,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "cst-003",
+      "lineCount": 90,
+      "textCount": 76,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "cst-004",
+      "lineCount": 100,
+      "textCount": 119,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "cst-005",
+      "lineCount": 100,
+      "textCount": 108,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "cst-006",
+      "lineCount": 28,
+      "textCount": 26,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "cst-007",
+      "lineCount": 26,
+      "textCount": 13,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "wall-001",
+      "lineCount": 260,
+      "textCount": 192,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "wall-002",
+      "lineCount": 30,
+      "textCount": 25,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "wall-003",
+      "lineCount": 226,
+      "textCount": 144,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "wall-004",
+      "lineCount": 66,
+      "textCount": 44,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "wall-005",
+      "lineCount": 170,
+      "textCount": 137,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "wall-006",
+      "lineCount": 74,
+      "textCount": 58,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "wall-007",
+      "lineCount": 200,
+      "textCount": 245,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "wall-008",
+      "lineCount": 170,
+      "textCount": 205,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "wall-009",
+      "lineCount": 190,
+      "textCount": 234,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "wall-010",
+      "lineCount": 170,
+      "textCount": 211,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "wall-011",
+      "lineCount": 28,
+      "textCount": 26,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "wall-012",
+      "lineCount": 218,
+      "textCount": 139,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    },
+    {
+      "id": "wall-013",
+      "lineCount": 66,
+      "textCount": 13,
+      "paperMm": [
+        420,
+        297
+      ],
+      "extentsMm": [
+        10.0,
+        10.0,
+        410.0,
+        287.0
+      ],
+      "svgDxfContentAndLineCoordinatesMatch": true
+    }
+  ],
+  "zip": {
+    "bytes": 11192273,
+    "sha256": "898149eee91247f7a6ccc4e642075686ef4a6f19858406d13027a087cf95c30c"
+  },
+  "fixtureSHA256": "5036ec4c5d238838471ce156508b4be97ae6fd3fd6d9c28800ded3950e561d52",
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false,
+  "limitations": [
+    "Synthetic membrane workflow and one opening-free native wall; not complete wall or building design.",
+    "Independent IFC geometry and DXF/SVG readback; target commercial CAD fonts/printing are not verified."
+  ]
+}

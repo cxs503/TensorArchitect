@@ -150,8 +150,11 @@ curl --fail-with-body --cookie "$AGENT_COOKIES" \
 
 `status` 分别返回模型、隔离执行、D1 存储和任务执行配置；以实际返回为准。`configured:true` 也不表示 Blender 或 FEM 已连接。
 
+`GET /api/agent/runtime-check` 是单独的固定运行样例核验，使用相同的可信身份和同源边界，不接收用户源码/参数，不创建任务或写历史。它与被动 `status` 分开：缺少 Loader 时如实返回 HTTP 503 / `unconfigured`，配置存在后也须实际执行通过才能返回 `passed`。当前进程内 60 秒缓存命中会明确标记，详见[运行状态边界](AGENT_MODULE_RUNTIME.md#配置状态与实际运行核验)。
+
 | 方法与路径 | 用途 |
 | --- | --- |
+| `GET /api/agent/runtime-check` | 固定合成模块的隔离执行核验；不接受输入、不调用模型、不读写任务存储 |
 | `GET /api/agent/tools?q=...` | 发现内置能力 |
 | `POST /api/agent/tools/<tool-id>` | `{input:...}` 直接执行工具 |
 | `GET /api/agent/modules` | 当前身份可复用模块与工具目录 |

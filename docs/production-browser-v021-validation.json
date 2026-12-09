@@ -1,0 +1,1551 @@
+{
+  "format": "tensorarchitect-production-browser-validation",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T00:36:53.456Z",
+  "scope": "Real local Chromium, explicit public synthetic professional examples, actual downloaded ZIP and persistence; no project approval or remote-model inference.",
+  "checks": [
+    {
+      "name": "Blank start exposes 31 actual tools and 10 professional filters without loaded sample or prior results",
+      "status": "passed"
+    },
+    {
+      "name": "All ten discipline filters select available tools",
+      "status": "passed"
+    },
+    {
+      "name": "Explicit synthetic button creates 28 configured tasks and visibly marks synthetic input",
+      "status": "passed",
+      "taskCount": 28
+    },
+    {
+      "name": "28 tasks actually execute, 10 coverage cards render and six independent numeric/logical assertions agree",
+      "status": "passed"
+    },
+    {
+      "name": "Ten professional calculations have finite numeric results, explicit successful checks and preserved engineering scope limits",
+      "status": "passed",
+      "toolCount": 10,
+      "finiteNumericValueCount": 8695,
+      "planeStress": [
+        {
+          "toolId": "structure.plane-stress.cst",
+          "modelSHA256": "5dcf120673a0fe778c235dbd278283eb854d8e62ccec99ad978a4318bedda4ac",
+          "nodeCount": 9,
+          "elementCount": 8,
+          "appliedForceN": [
+            100000,
+            0
+          ],
+          "strainEnergyJ": 0.49999999999999944,
+          "externalWorkJ": 0.9999999999999991,
+          "relativeFreeResidual": 8.731149137020108e-16,
+          "sourceProjectSHA256": null,
+          "sourceProjectChecked": false,
+          "meshConvergenceVerified": false,
+          "engineeringApproved": false,
+          "regulatoryComplianceChecked": false,
+          "readyForConstruction": false
+        },
+        {
+          "toolId": "structure.plane-stress.wall",
+          "modelSHA256": "a2080d089ef53fab38f7e933a74d0e475fb000bc05dd0ac2d48e6dc1c0d882a7",
+          "nodeCount": 25,
+          "elementCount": 32,
+          "appliedForceN": [
+            14509.876543200002,
+            -29019.753086400004
+          ],
+          "strainEnergyJ": 0.0581122347136065,
+          "externalWorkJ": 0.11622446942721326,
+          "relativeFreeResidual": 2.5093241444968554e-15,
+          "sourceProjectSHA256": "82059d8451762cf0ccc2fba7423de2c84046d1acaa88500a4ddd467bd39bc2b2",
+          "sourceProjectChecked": false,
+          "meshConvergenceVerified": false,
+          "engineeringApproved": false,
+          "regulatoryComplianceChecked": false,
+          "readyForConstruction": false
+        }
+      ],
+      "toolStatuses": [
+        {
+          "toolId": "structure.plane-stress.cst",
+          "status": "calculated"
+        },
+        {
+          "toolId": "structure.plane-stress.wall",
+          "status": "calculated"
+        },
+        {
+          "toolId": "structure.rc.detailing.straight",
+          "status": "calculated"
+        },
+        {
+          "toolId": "structure.frame3d.modal",
+          "status": "calculated"
+        },
+        {
+          "toolId": "structure.frame3d.response-spectrum",
+          "status": "calculated"
+        },
+        {
+          "toolId": "structure.frame3d.buckling",
+          "status": "calculated"
+        },
+        {
+          "toolId": "plumbing.hydraulic-network",
+          "status": "calculated"
+        },
+        {
+          "toolId": "electrical.short-circuit-coordination",
+          "status": "calculated"
+        },
+        {
+          "toolId": "hvac.building-thermal.simulate",
+          "status": "calculated"
+        },
+        {
+          "toolId": "energy.building-thermal.account",
+          "status": "calculated"
+        }
+      ],
+      "modalFirstFrequencyHz": 5.582712660553046,
+      "spectrumRetainedModes": 24,
+      "spectrumPhysicalMassRatio": 0.9265026392018222,
+      "spectrumRequiredMassRatio": 0.9,
+      "bucklingCriticalLoadFactor": 616.8704868370241,
+      "hydraulicContinuityResidualM3S": 3.4724827180365736e-15,
+      "hydraulicHeadResidualM": 8.326672684688674e-17,
+      "shortCircuitSourceCurrentA": 15336.231610144654,
+      "thermal": {
+        "simulatedHours": 3,
+        "deliveredHeatingKWh": 5.10430878350911,
+        "balanceResidualKWh": 4.635916815863715e-13,
+        "annualized": false,
+        "peakPowerConvergenceClaimed": false
+      },
+      "gridImportKWh": 3.051436261169703,
+      "operationalKgCO2e": 1.5257181305848515,
+      "rebar": {
+        "barCount": 4,
+        "barIds": [
+          "SYNTHETIC-STRAIGHT-REBAR-001",
+          "SYNTHETIC-STRAIGHT-REBAR-002",
+          "SYNTHETIC-STRAIGHT-REBAR-003",
+          "SYNTHETIC-STRAIGHT-REBAR-004"
+        ],
+        "hostId": "BIM-L01-beam-1",
+        "calculationSHA256": "c700abf703a9eec0102dc66b49a79db710dc17adab1ecaa66a0f1ef485841e64",
+        "completeMemberDetailing": false,
+        "anchorageDesigned": false
+      },
+      "engineeringApproved": false,
+      "regulatoryComplianceChecked": false,
+      "readyForConstruction": false
+    },
+    {
+      "name": "Every individual task result can be expanded to actual table or result data",
+      "status": "passed"
+    },
+    {
+      "name": "Browser downloads 123 production drawings and 28 calculation books with outer ZIP CRC, every manifest SHA and visible-result provenance independently checked",
+      "status": "passed",
+      "fileCount": 500,
+      "productionDrawingCount": 123,
+      "dxfCount": 139,
+      "svgCount": 139,
+      "ifcCount": 2,
+      "calculationBookCount": 28,
+      "manifestHashCount": 499,
+      "zipBytes": 22888348,
+      "sha256": "243d62a740fb0e62847d00b2c10e6b28e958252e0cea322ac3d55aa97cd019e1",
+      "cadBatches": {
+        "sourceDrawingIndexSHA256": "fdfc5705e6fc8dc62c88e6ac9954b2bf17b425d35931d281d7c85e88b9346efa",
+        "sourceDrawingCount": 123,
+        "packagedDrawingCount": 123,
+        "unconvertibleDrawingCount": 0,
+        "batchCount": 2,
+        "allDrawingBytesEqual": true,
+        "allSourceDrawingsAccountedFor": true,
+        "conversionPerformed": false,
+        "batches": [
+          {
+            "name": "cad-batches/cad-batch-001.zip",
+            "drawingCount": 100,
+            "zipBytes": 2533263,
+            "dxfBytes": 938860,
+            "crcEntryCount": 202,
+            "manifestHashCount": 201,
+            "sha256": "4cd16b8383d18f9e59d39c6273edd36eebd3b633979b3b8c41e18085957ab555",
+            "manifestSHA256": "19794448770f55695df9062032ec2642683ae8d3db003bb103373a329da848f7",
+            "drawingIndexSHA256": "e8d444221fa3199b610d9ecf311bdfca60cc07e8a8167b5a974d6f4d5fef05e7"
+          },
+          {
+            "name": "cad-batches/cad-batch-002.zip",
+            "drawingCount": 23,
+            "zipBytes": 580314,
+            "dxfBytes": 204029,
+            "crcEntryCount": 48,
+            "manifestHashCount": 47,
+            "sha256": "6092c834ecf56947a327bfdd419daa5524f4caf285e4bcc063d46554ad0a1a43",
+            "manifestSHA256": "cf43ae0b31d201f782750c1a1a96cac944146cc936e7c52492958effda47e5d5",
+            "drawingIndexSHA256": "f6e732b74ea6185fc748d875b5bcd2544dd07710acb4659ab555702b5c0326e8"
+          }
+        ]
+      },
+      "generatedBIM": {
+        "path": "tasks/sample-11/generated-model.tensorarchitect-building.json",
+        "sha256": "5d877aa3d319d0ab24c6249aada3f99c2033e7e5889f67546b71c615122ebbba",
+        "barCount": 4,
+        "ifcPath": "tasks/sample-11/generated-model.ifc",
+        "ifcRebarEntityCount": 4,
+        "ifcGeometryEquivalenceTested": false
+      },
+      "newProfessionalResults": {
+        "toolCount": 10,
+        "finiteNumericValueCount": 8695,
+        "planeStress": [
+          {
+            "toolId": "structure.plane-stress.cst",
+            "modelSHA256": "5dcf120673a0fe778c235dbd278283eb854d8e62ccec99ad978a4318bedda4ac",
+            "nodeCount": 9,
+            "elementCount": 8,
+            "appliedForceN": [
+              100000,
+              0
+            ],
+            "strainEnergyJ": 0.49999999999999944,
+            "externalWorkJ": 0.9999999999999991,
+            "relativeFreeResidual": 8.731149137020108e-16,
+            "sourceProjectSHA256": null,
+            "sourceProjectChecked": false,
+            "meshConvergenceVerified": false,
+            "engineeringApproved": false,
+            "regulatoryComplianceChecked": false,
+            "readyForConstruction": false
+          },
+          {
+            "toolId": "structure.plane-stress.wall",
+            "modelSHA256": "a2080d089ef53fab38f7e933a74d0e475fb000bc05dd0ac2d48e6dc1c0d882a7",
+            "nodeCount": 25,
+            "elementCount": 32,
+            "appliedForceN": [
+              14509.876543200002,
+              -29019.753086400004
+            ],
+            "strainEnergyJ": 0.0581122347136065,
+            "externalWorkJ": 0.11622446942721326,
+            "relativeFreeResidual": 2.5093241444968554e-15,
+            "sourceProjectSHA256": "82059d8451762cf0ccc2fba7423de2c84046d1acaa88500a4ddd467bd39bc2b2",
+            "sourceProjectChecked": true,
+            "meshConvergenceVerified": false,
+            "engineeringApproved": false,
+            "regulatoryComplianceChecked": false,
+            "readyForConstruction": false
+          }
+        ],
+        "toolStatuses": [
+          {
+            "toolId": "structure.plane-stress.cst",
+            "status": "calculated"
+          },
+          {
+            "toolId": "structure.plane-stress.wall",
+            "status": "calculated"
+          },
+          {
+            "toolId": "structure.rc.detailing.straight",
+            "status": "calculated"
+          },
+          {
+            "toolId": "structure.frame3d.modal",
+            "status": "calculated"
+          },
+          {
+            "toolId": "structure.frame3d.response-spectrum",
+            "status": "calculated"
+          },
+          {
+            "toolId": "structure.frame3d.buckling",
+            "status": "calculated"
+          },
+          {
+            "toolId": "plumbing.hydraulic-network",
+            "status": "calculated"
+          },
+          {
+            "toolId": "electrical.short-circuit-coordination",
+            "status": "calculated"
+          },
+          {
+            "toolId": "hvac.building-thermal.simulate",
+            "status": "calculated"
+          },
+          {
+            "toolId": "energy.building-thermal.account",
+            "status": "calculated"
+          }
+        ],
+        "modalFirstFrequencyHz": 5.582712660553046,
+        "spectrumRetainedModes": 24,
+        "spectrumPhysicalMassRatio": 0.9265026392018222,
+        "spectrumRequiredMassRatio": 0.9,
+        "bucklingCriticalLoadFactor": 616.8704868370241,
+        "hydraulicContinuityResidualM3S": 3.4724827180365736e-15,
+        "hydraulicHeadResidualM": 8.326672684688674e-17,
+        "shortCircuitSourceCurrentA": 15336.231610144654,
+        "thermal": {
+          "simulatedHours": 3,
+          "deliveredHeatingKWh": 5.10430878350911,
+          "balanceResidualKWh": 4.635916815863715e-13,
+          "annualized": false,
+          "peakPowerConvergenceClaimed": false
+        },
+        "gridImportKWh": 3.051436261169703,
+        "operationalKgCO2e": 1.5257181305848515,
+        "rebar": {
+          "barCount": 4,
+          "barIds": [
+            "SYNTHETIC-STRAIGHT-REBAR-001",
+            "SYNTHETIC-STRAIGHT-REBAR-002",
+            "SYNTHETIC-STRAIGHT-REBAR-003",
+            "SYNTHETIC-STRAIGHT-REBAR-004"
+          ],
+          "hostId": "BIM-L01-beam-1",
+          "calculationSHA256": "c700abf703a9eec0102dc66b49a79db710dc17adab1ecaa66a0f1ef485841e64",
+          "completeMemberDetailing": false,
+          "anchorageDesigned": false
+        },
+        "engineeringApproved": false,
+        "regulatoryComplianceChecked": false,
+        "readyForConstruction": false
+      },
+      "taskStatuses": [
+        {
+          "id": "sample-01",
+          "toolId": "site.grading",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-02",
+          "toolId": "architecture.schedules",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-03",
+          "toolId": "architecture.egress",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-04",
+          "toolId": "interiors.finishes",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-05",
+          "toolId": "structure.rc.rectangular-flexure",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-06",
+          "toolId": "hvac.room-load-series",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-07",
+          "toolId": "electrical.distribution-tree",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-08",
+          "toolId": "intelligent.network-capacity",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-09",
+          "toolId": "plumbing.pressure-tree",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-10",
+          "toolId": "fire.cause-effect",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-11",
+          "toolId": "structure.rc.detailing.straight",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-12",
+          "toolId": "structure.frame3d.modal",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-13",
+          "toolId": "structure.frame3d.response-spectrum",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-14",
+          "toolId": "structure.frame3d.buckling",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-15",
+          "toolId": "structure.plane-stress.cst",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-16",
+          "toolId": "structure.plane-stress.wall",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-17",
+          "toolId": "plumbing.hydraulic-network",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-18",
+          "toolId": "electrical.short-circuit-coordination",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-19",
+          "toolId": "hvac.building-thermal.simulate",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-20",
+          "toolId": "energy.building-thermal.account",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-21",
+          "toolId": "structure.frame3d.combinations",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-22",
+          "toolId": "energy.operational.calculate",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-23",
+          "toolId": "energy.operational.compare",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-24",
+          "toolId": "hvac.sensible-room-balance",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-25",
+          "toolId": "hvac.ventilation-demand",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-26",
+          "toolId": "electrical.load-and-drop",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-27",
+          "toolId": "plumbing.rational-rainwater",
+          "status": "calculated"
+        },
+        {
+          "id": "sample-28",
+          "toolId": "plumbing.pump-input-power",
+          "status": "calculated"
+        }
+      ]
+    },
+    {
+      "name": "Both CAD buttons download byte-identical 100+3 drawing batches; nested CRC/SHA and exact source drawing conservation hold",
+      "status": "passed",
+      "downloads": [
+        {
+          "file": "browser-cad-batch-001.zip",
+          "sourceMember": "cad-batches/cad-batch-001.zip",
+          "bytes": 2533263,
+          "sha256": "4cd16b8383d18f9e59d39c6273edd36eebd3b633979b3b8c41e18085957ab555",
+          "drawingCount": 100,
+          "byteIdentical": true
+        },
+        {
+          "file": "browser-cad-batch-002.zip",
+          "sourceMember": "cad-batches/cad-batch-002.zip",
+          "bytes": 580314,
+          "sha256": "6092c834ecf56947a327bfdd419daa5524f4caf285e4bcc063d46554ad0a1a43",
+          "drawingCount": 23,
+          "byteIdentical": true
+        }
+      ],
+      "sourceDrawingIndexSHA256": "fdfc5705e6fc8dc62c88e6ac9954b2bf17b425d35931d281d7c85e88b9346efa",
+      "allSourceDrawingsAccountedFor": true,
+      "conversionPerformed": false
+    },
+    {
+      "name": "Generated BIM button downloads the same four native reinforcing bars, host references and calculation provenance as the visible task and complete delivery",
+      "status": "passed",
+      "file": "browser-sample-11-generated-model.tensorarchitect-building.json",
+      "bytes": 90934,
+      "sha256": "5d877aa3d319d0ab24c6249aada3f99c2033e7e5889f67546b71c615122ebbba",
+      "barCount": 4,
+      "barIds": [
+        "SYNTHETIC-STRAIGHT-REBAR-001",
+        "SYNTHETIC-STRAIGHT-REBAR-002",
+        "SYNTHETIC-STRAIGHT-REBAR-003",
+        "SYNTHETIC-STRAIGHT-REBAR-004"
+      ],
+      "hostId": "BIM-L01-beam-1",
+      "calculationSHA256": "c700abf703a9eec0102dc66b49a79db710dc17adab1ecaa66a0f1ef485841e64",
+      "completeMemberDetailing": false,
+      "anchorageDesigned": false,
+      "equalsVisibleCalculation": true,
+      "equalsPackagedModel": true
+    },
+    {
+      "name": "390px layout with actual report, an expanded table and ZIP hash stays within viewport",
+      "status": "passed",
+      "scrollWidth": 390,
+      "viewportWidth": 390
+    },
+    {
+      "name": "Twelve converged spectrum modes retain an insufficient physical mass ratio and visibly require correction without lowering the 90% criterion",
+      "status": "requires-correction",
+      "retainedModes": 12,
+      "physicalMassRatio": 0.8956253229553178,
+      "minimumEffectiveMassRatio": 0.9,
+      "numericalConverged": true,
+      "massCheckPassed": false,
+      "resultSHA256": "421af52e0324773305b993db9370265d4e87aadb04ff37cfea04968f2b39695d"
+    },
+    {
+      "name": "Restoring 24 spectrum modes passes the unchanged mass criterion and regenerates the current results",
+      "status": "passed"
+    },
+    {
+      "name": "Numeric and source edits revoke old export immediately; rerun calculates actual changed current",
+      "status": "passed"
+    },
+    {
+      "name": "Invalid JSON disables execution and export; scalar form correction clears the invalid draft and permits recalculation",
+      "status": "passed"
+    },
+    {
+      "name": "A missing shared parameter blocks its dependent electrical task while 27 independent tasks still execute",
+      "status": "passed"
+    },
+    {
+      "name": "Entering a provisional shared parameter clears the missing value and restores the dependent calculation",
+      "status": "passed"
+    },
+    {
+      "name": "IndexedDB save and full page reload restore inputs and corrected drafts but never computed results",
+      "status": "passed"
+    },
+    {
+      "name": "No uncaught page errors or network inference/write requests",
+      "status": "passed"
+    },
+    {
+      "name": "Both CST modules were actually served and match the unchanged local source bytes",
+      "status": "passed",
+      "dist/core/structural-plane-stress.js": "f2227463027b13ec091a3a11547ea1ec515bb4f0d4aed3498aa72804b7d0c96f",
+      "dist/core/structural-plane-stress-tools.js": "5c0e10cf5baf60d457c005a6320abb5a82914c0f1845312f0be21648ad8c7687"
+    },
+    {
+      "name": "All runtime files actually served and reproduction script remain byte-identical through validation",
+      "status": "passed",
+      "sourceFileCount": 55
+    }
+  ],
+  "errors": [],
+  "requests": [
+    {
+      "method": "GET",
+      "url": "/design-production.html"
+    },
+    {
+      "method": "GET",
+      "url": "/design-production.css"
+    },
+    {
+      "method": "GET",
+      "url": "/design-production-ui.js"
+    },
+    {
+      "method": "GET",
+      "url": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "url": "/core/design-production.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-cloud.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "url": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-data.js"
+    },
+    {
+      "method": "GET",
+      "url": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-tools.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-cad-batches.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-unit-conversion.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/mep-system-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/architectural-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/reinforcement-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-advanced-tools.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-plane-stress-tools.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/mep-advanced-tools.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-thermal-tools.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-frame3d.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/operational-energy.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-advanced.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-plane-stress.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "url": "/api/production-workspaces/status"
+    },
+    {
+      "method": "GET",
+      "url": "/api/production-workspaces"
+    },
+    {
+      "method": "GET",
+      "url": "/design-production.html"
+    },
+    {
+      "method": "GET",
+      "url": "/design-production.css"
+    },
+    {
+      "method": "GET",
+      "url": "/design-production-ui.js"
+    },
+    {
+      "method": "GET",
+      "url": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "url": "/core/design-production.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-cloud.js"
+    },
+    {
+      "method": "GET",
+      "url": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "url": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-data.js"
+    },
+    {
+      "method": "GET",
+      "url": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-tools.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-cad-batches.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/production-unit-conversion.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/mep-system-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/architectural-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/reinforcement-design.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-advanced-tools.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-plane-stress-tools.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/mep-advanced-tools.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/building-thermal-tools.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-frame3d.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/operational-energy.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "url": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-advanced.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/structural-plane-stress.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "url": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "url": "/api/production-workspaces/status"
+    },
+    {
+      "method": "GET",
+      "url": "/api/production-workspaces"
+    }
+  ],
+  "sourceHashes": {
+    "tests/manual/production-browser.mjs": "58c778fafde6005b0339678746b2d45166a2c5fc8254614d2f1b705cc3fb5aa3",
+    "dist/design-production.html": "a1ac6caffa7b84a963fe9088de2804987e94660fc813512d0507c83f8ee7ce2e",
+    "dist/design-production.css": "2bd8dd65504041920927d166991b5d78996c4522670b151c4ae8bd73b5ae2432",
+    "dist/design-production-ui.js": "b40a23391cb54205c9a20a5252ff5bcb03b35970545d95ef6300547d73215300",
+    "dist/engineering.css": "583d1cc4e6500699260e3bf86f76dc0c7ce3db96eff7c1ff6b834dd17a2a4307",
+    "dist/core/design-production.js": "bcb18aa0bea69f20bdccf6d017dcaab85abfcec4a9407bc25bead2fce1e30279",
+    "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+    "dist/core/production-cloud.js": "2bae0302e5ae79dc397a72afcaa86a909dd6ded2bc1a91f8bf42d5256d5d5bb9",
+    "dist/core/engineering-delivery.js": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b",
+    "dist/construction.css": "bd4b80b6546ed581a390baad2b63694ace92e8566efab4df742f1cd8da30df00",
+    "dist/core/production-data.js": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9",
+    "dist/agent.css": "62d883bc8e2bff8baf78139e556f3265d534775ca8169fc706bb05ff58e4a645",
+    "dist/core/bim-model.js": "5241194a48c373f774254394ffd5906eef013e3b803ec0a5ac3b31b3a15b3fe0",
+    "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+    "dist/core/building-io.js": "e353bfce13a1fbc9575b3e30f350a9f7d9b0a609595a50d0a683a28396a39085",
+    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d",
+    "dist/core/production-tools.js": "29ac835ca598605f85749c930a29d82f53c48e77dc649dafb86cb9401055cbbc",
+    "dist/core/production-drawings.js": "6fd2e48beff9a461a4a0c08363b3d39d064f9538163938c3b2b44dcea0509119",
+    "dist/core/production-cad-batches.js": "d83085a5d69c61f94c38ecbab726306b26d4f824c92513251812909ba0df3a98",
+    "dist/core/production-unit-conversion.js": "d26b3d091211b2b4aadfcdbcfcd73a5a049cca3bc11a8a9fa1b319628319c7c7",
+    "dist/core/project-dossier.js": "b0f62e963251d3be05a716cfc9f9a976629be5413919dc0c0bbd526435f5a444",
+    "dist/core/bim-drawings.js": "ae7425c0e4898f25f33f8a78390f0c5ad8649741fe3a9b6c0f2bc89057b91d2c",
+    "dist/core/construction-workflow.js": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93",
+    "dist/core/design-calculations.js": "174b9eb1167b2a1954e4c78264824583c6489e116f893e4407f9efc64a94659c",
+    "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+    "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+    "dist/core/bim-schema.js": "53c6d1de485643f27c369c24972d93557d9f5e505c014ceb736c0a4d37a2966c",
+    "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+    "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+    "dist/core/structural-design.js": "4a305de3779e2ebc51239621cdd8cba9e131b9b5757033c70bd2a165757bf835",
+    "dist/core/mep-system-design.js": "c5737b8c950c45c3db189443038d535b99daf279689f8ff32023784b4d91ce4f",
+    "dist/core/architectural-design.js": "63483a8ff479a533113d5bd680ef0212bb99041deb2ef3636e8b477bd74e92f3",
+    "dist/core/reinforcement-design.js": "b7eb0fc829718080f694ec6a584adb9d2d90af255e7196fe4381bad25d6fd370",
+    "dist/core/structural-advanced-tools.js": "0acecaf1604acead09cf5ab724a2125df3ba04a8f486abde3deda0ee527f054c",
+    "dist/core/structural-plane-stress-tools.js": "5c0e10cf5baf60d457c005a6320abb5a82914c0f1845312f0be21648ad8c7687",
+    "dist/core/mep-advanced-tools.js": "107589161d2d3cf8ffcd4883cfef3bb6ba43f687732a7f736eb3c090473d169b",
+    "dist/core/building-thermal-tools.js": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+    "dist/core/structural-frame3d.js": "4c092a495fc7778173666ad1f733cda4a9d86c742543d597f0a27451f7270e76",
+    "dist/core/operational-energy.js": "3489308bd8aa7a49aa988fec51d2d581c6d0007428398f80acc557c9e184998a",
+    "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+    "dist/core/bim-measurement.js": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5",
+    "dist/core/construction-cost.js": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1",
+    "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+    "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca",
+    "dist/core/structural-advanced.js": "5fe314f6d6e7888484741999b885db7eb78cd386075810f8a5de6db17ec818a7",
+    "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+    "dist/core/structural-plane-stress.js": "f2227463027b13ec091a3a11547ea1ec515bb4f0d4aed3498aa72804b7d0c96f",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+    "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+    "dist/core/bim-rules.js": "a1a6bf2f2198db438ed6400bbec63526071c28c4a5f3a59e98e61bc1c984b24d",
+    "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+    "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204"
+  },
+  "sourceHashScope": "Every local runtime file served to this browser, plus this reproduction script. Does not attest unrequested release files, CAD-native opening, IFC geometry equivalence or engineering signoff.",
+  "browser": "158.0.8127.0",
+  "newProfessionalResults": {
+    "toolCount": 10,
+    "finiteNumericValueCount": 8695,
+    "planeStress": [
+      {
+        "toolId": "structure.plane-stress.cst",
+        "modelSHA256": "5dcf120673a0fe778c235dbd278283eb854d8e62ccec99ad978a4318bedda4ac",
+        "nodeCount": 9,
+        "elementCount": 8,
+        "appliedForceN": [
+          100000,
+          0
+        ],
+        "strainEnergyJ": 0.49999999999999944,
+        "externalWorkJ": 0.9999999999999991,
+        "relativeFreeResidual": 8.731149137020108e-16,
+        "sourceProjectSHA256": null,
+        "sourceProjectChecked": false,
+        "meshConvergenceVerified": false,
+        "engineeringApproved": false,
+        "regulatoryComplianceChecked": false,
+        "readyForConstruction": false
+      },
+      {
+        "toolId": "structure.plane-stress.wall",
+        "modelSHA256": "a2080d089ef53fab38f7e933a74d0e475fb000bc05dd0ac2d48e6dc1c0d882a7",
+        "nodeCount": 25,
+        "elementCount": 32,
+        "appliedForceN": [
+          14509.876543200002,
+          -29019.753086400004
+        ],
+        "strainEnergyJ": 0.0581122347136065,
+        "externalWorkJ": 0.11622446942721326,
+        "relativeFreeResidual": 2.5093241444968554e-15,
+        "sourceProjectSHA256": "82059d8451762cf0ccc2fba7423de2c84046d1acaa88500a4ddd467bd39bc2b2",
+        "sourceProjectChecked": false,
+        "meshConvergenceVerified": false,
+        "engineeringApproved": false,
+        "regulatoryComplianceChecked": false,
+        "readyForConstruction": false
+      }
+    ],
+    "toolStatuses": [
+      {
+        "toolId": "structure.plane-stress.cst",
+        "status": "calculated"
+      },
+      {
+        "toolId": "structure.plane-stress.wall",
+        "status": "calculated"
+      },
+      {
+        "toolId": "structure.rc.detailing.straight",
+        "status": "calculated"
+      },
+      {
+        "toolId": "structure.frame3d.modal",
+        "status": "calculated"
+      },
+      {
+        "toolId": "structure.frame3d.response-spectrum",
+        "status": "calculated"
+      },
+      {
+        "toolId": "structure.frame3d.buckling",
+        "status": "calculated"
+      },
+      {
+        "toolId": "plumbing.hydraulic-network",
+        "status": "calculated"
+      },
+      {
+        "toolId": "electrical.short-circuit-coordination",
+        "status": "calculated"
+      },
+      {
+        "toolId": "hvac.building-thermal.simulate",
+        "status": "calculated"
+      },
+      {
+        "toolId": "energy.building-thermal.account",
+        "status": "calculated"
+      }
+    ],
+    "modalFirstFrequencyHz": 5.582712660553046,
+    "spectrumRetainedModes": 24,
+    "spectrumPhysicalMassRatio": 0.9265026392018222,
+    "spectrumRequiredMassRatio": 0.9,
+    "bucklingCriticalLoadFactor": 616.8704868370241,
+    "hydraulicContinuityResidualM3S": 3.4724827180365736e-15,
+    "hydraulicHeadResidualM": 8.326672684688674e-17,
+    "shortCircuitSourceCurrentA": 15336.231610144654,
+    "thermal": {
+      "simulatedHours": 3,
+      "deliveredHeatingKWh": 5.10430878350911,
+      "balanceResidualKWh": 4.635916815863715e-13,
+      "annualized": false,
+      "peakPowerConvergenceClaimed": false
+    },
+    "gridImportKWh": 3.051436261169703,
+    "operationalKgCO2e": 1.5257181305848515,
+    "rebar": {
+      "barCount": 4,
+      "barIds": [
+        "SYNTHETIC-STRAIGHT-REBAR-001",
+        "SYNTHETIC-STRAIGHT-REBAR-002",
+        "SYNTHETIC-STRAIGHT-REBAR-003",
+        "SYNTHETIC-STRAIGHT-REBAR-004"
+      ],
+      "hostId": "BIM-L01-beam-1",
+      "calculationSHA256": "c700abf703a9eec0102dc66b49a79db710dc17adab1ecaa66a0f1ef485841e64",
+      "completeMemberDetailing": false,
+      "anchorageDesigned": false
+    },
+    "engineeringApproved": false,
+    "regulatoryComplianceChecked": false,
+    "readyForConstruction": false
+  },
+  "delivery": {
+    "fileCount": 500,
+    "productionDrawingCount": 123,
+    "dxfCount": 139,
+    "svgCount": 139,
+    "ifcCount": 2,
+    "calculationBookCount": 28,
+    "manifestHashCount": 499,
+    "zipBytes": 22888348,
+    "sha256": "243d62a740fb0e62847d00b2c10e6b28e958252e0cea322ac3d55aa97cd019e1",
+    "cadBatches": {
+      "sourceDrawingIndexSHA256": "fdfc5705e6fc8dc62c88e6ac9954b2bf17b425d35931d281d7c85e88b9346efa",
+      "sourceDrawingCount": 123,
+      "packagedDrawingCount": 123,
+      "unconvertibleDrawingCount": 0,
+      "batchCount": 2,
+      "allDrawingBytesEqual": true,
+      "allSourceDrawingsAccountedFor": true,
+      "conversionPerformed": false,
+      "batches": [
+        {
+          "name": "cad-batches/cad-batch-001.zip",
+          "drawingCount": 100,
+          "zipBytes": 2533263,
+          "dxfBytes": 938860,
+          "crcEntryCount": 202,
+          "manifestHashCount": 201,
+          "sha256": "4cd16b8383d18f9e59d39c6273edd36eebd3b633979b3b8c41e18085957ab555",
+          "manifestSHA256": "19794448770f55695df9062032ec2642683ae8d3db003bb103373a329da848f7",
+          "drawingIndexSHA256": "e8d444221fa3199b610d9ecf311bdfca60cc07e8a8167b5a974d6f4d5fef05e7"
+        },
+        {
+          "name": "cad-batches/cad-batch-002.zip",
+          "drawingCount": 23,
+          "zipBytes": 580314,
+          "dxfBytes": 204029,
+          "crcEntryCount": 48,
+          "manifestHashCount": 47,
+          "sha256": "6092c834ecf56947a327bfdd419daa5524f4caf285e4bcc063d46554ad0a1a43",
+          "manifestSHA256": "cf43ae0b31d201f782750c1a1a96cac944146cc936e7c52492958effda47e5d5",
+          "drawingIndexSHA256": "f6e732b74ea6185fc748d875b5bcd2544dd07710acb4659ab555702b5c0326e8"
+        }
+      ]
+    },
+    "generatedBIM": {
+      "path": "tasks/sample-11/generated-model.tensorarchitect-building.json",
+      "sha256": "5d877aa3d319d0ab24c6249aada3f99c2033e7e5889f67546b71c615122ebbba",
+      "barCount": 4,
+      "ifcPath": "tasks/sample-11/generated-model.ifc",
+      "ifcRebarEntityCount": 4,
+      "ifcGeometryEquivalenceTested": false
+    },
+    "newProfessionalResults": {
+      "toolCount": 10,
+      "finiteNumericValueCount": 8695,
+      "planeStress": [
+        {
+          "toolId": "structure.plane-stress.cst",
+          "modelSHA256": "5dcf120673a0fe778c235dbd278283eb854d8e62ccec99ad978a4318bedda4ac",
+          "nodeCount": 9,
+          "elementCount": 8,
+          "appliedForceN": [
+            100000,
+            0
+          ],
+          "strainEnergyJ": 0.49999999999999944,
+          "externalWorkJ": 0.9999999999999991,
+          "relativeFreeResidual": 8.731149137020108e-16,
+          "sourceProjectSHA256": null,
+          "sourceProjectChecked": false,
+          "meshConvergenceVerified": false,
+          "engineeringApproved": false,
+          "regulatoryComplianceChecked": false,
+          "readyForConstruction": false
+        },
+        {
+          "toolId": "structure.plane-stress.wall",
+          "modelSHA256": "a2080d089ef53fab38f7e933a74d0e475fb000bc05dd0ac2d48e6dc1c0d882a7",
+          "nodeCount": 25,
+          "elementCount": 32,
+          "appliedForceN": [
+            14509.876543200002,
+            -29019.753086400004
+          ],
+          "strainEnergyJ": 0.0581122347136065,
+          "externalWorkJ": 0.11622446942721326,
+          "relativeFreeResidual": 2.5093241444968554e-15,
+          "sourceProjectSHA256": "82059d8451762cf0ccc2fba7423de2c84046d1acaa88500a4ddd467bd39bc2b2",
+          "sourceProjectChecked": true,
+          "meshConvergenceVerified": false,
+          "engineeringApproved": false,
+          "regulatoryComplianceChecked": false,
+          "readyForConstruction": false
+        }
+      ],
+      "toolStatuses": [
+        {
+          "toolId": "structure.plane-stress.cst",
+          "status": "calculated"
+        },
+        {
+          "toolId": "structure.plane-stress.wall",
+          "status": "calculated"
+        },
+        {
+          "toolId": "structure.rc.detailing.straight",
+          "status": "calculated"
+        },
+        {
+          "toolId": "structure.frame3d.modal",
+          "status": "calculated"
+        },
+        {
+          "toolId": "structure.frame3d.response-spectrum",
+          "status": "calculated"
+        },
+        {
+          "toolId": "structure.frame3d.buckling",
+          "status": "calculated"
+        },
+        {
+          "toolId": "plumbing.hydraulic-network",
+          "status": "calculated"
+        },
+        {
+          "toolId": "electrical.short-circuit-coordination",
+          "status": "calculated"
+        },
+        {
+          "toolId": "hvac.building-thermal.simulate",
+          "status": "calculated"
+        },
+        {
+          "toolId": "energy.building-thermal.account",
+          "status": "calculated"
+        }
+      ],
+      "modalFirstFrequencyHz": 5.582712660553046,
+      "spectrumRetainedModes": 24,
+      "spectrumPhysicalMassRatio": 0.9265026392018222,
+      "spectrumRequiredMassRatio": 0.9,
+      "bucklingCriticalLoadFactor": 616.8704868370241,
+      "hydraulicContinuityResidualM3S": 3.4724827180365736e-15,
+      "hydraulicHeadResidualM": 8.326672684688674e-17,
+      "shortCircuitSourceCurrentA": 15336.231610144654,
+      "thermal": {
+        "simulatedHours": 3,
+        "deliveredHeatingKWh": 5.10430878350911,
+        "balanceResidualKWh": 4.635916815863715e-13,
+        "annualized": false,
+        "peakPowerConvergenceClaimed": false
+      },
+      "gridImportKWh": 3.051436261169703,
+      "operationalKgCO2e": 1.5257181305848515,
+      "rebar": {
+        "barCount": 4,
+        "barIds": [
+          "SYNTHETIC-STRAIGHT-REBAR-001",
+          "SYNTHETIC-STRAIGHT-REBAR-002",
+          "SYNTHETIC-STRAIGHT-REBAR-003",
+          "SYNTHETIC-STRAIGHT-REBAR-004"
+        ],
+        "hostId": "BIM-L01-beam-1",
+        "calculationSHA256": "c700abf703a9eec0102dc66b49a79db710dc17adab1ecaa66a0f1ef485841e64",
+        "completeMemberDetailing": false,
+        "anchorageDesigned": false
+      },
+      "engineeringApproved": false,
+      "regulatoryComplianceChecked": false,
+      "readyForConstruction": false
+    },
+    "taskStatuses": [
+      {
+        "id": "sample-01",
+        "toolId": "site.grading",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-02",
+        "toolId": "architecture.schedules",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-03",
+        "toolId": "architecture.egress",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-04",
+        "toolId": "interiors.finishes",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-05",
+        "toolId": "structure.rc.rectangular-flexure",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-06",
+        "toolId": "hvac.room-load-series",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-07",
+        "toolId": "electrical.distribution-tree",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-08",
+        "toolId": "intelligent.network-capacity",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-09",
+        "toolId": "plumbing.pressure-tree",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-10",
+        "toolId": "fire.cause-effect",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-11",
+        "toolId": "structure.rc.detailing.straight",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-12",
+        "toolId": "structure.frame3d.modal",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-13",
+        "toolId": "structure.frame3d.response-spectrum",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-14",
+        "toolId": "structure.frame3d.buckling",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-15",
+        "toolId": "structure.plane-stress.cst",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-16",
+        "toolId": "structure.plane-stress.wall",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-17",
+        "toolId": "plumbing.hydraulic-network",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-18",
+        "toolId": "electrical.short-circuit-coordination",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-19",
+        "toolId": "hvac.building-thermal.simulate",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-20",
+        "toolId": "energy.building-thermal.account",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-21",
+        "toolId": "structure.frame3d.combinations",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-22",
+        "toolId": "energy.operational.calculate",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-23",
+        "toolId": "energy.operational.compare",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-24",
+        "toolId": "hvac.sensible-room-balance",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-25",
+        "toolId": "hvac.ventilation-demand",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-26",
+        "toolId": "electrical.load-and-drop",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-27",
+        "toolId": "plumbing.rational-rainwater",
+        "status": "calculated"
+      },
+      {
+        "id": "sample-28",
+        "toolId": "plumbing.pump-input-power",
+        "status": "calculated"
+      }
+    ]
+  },
+  "cadDownloads": [
+    {
+      "file": "browser-cad-batch-001.zip",
+      "sourceMember": "cad-batches/cad-batch-001.zip",
+      "bytes": 2533263,
+      "sha256": "4cd16b8383d18f9e59d39c6273edd36eebd3b633979b3b8c41e18085957ab555",
+      "drawingCount": 100,
+      "byteIdentical": true
+    },
+    {
+      "file": "browser-cad-batch-002.zip",
+      "sourceMember": "cad-batches/cad-batch-002.zip",
+      "bytes": 580314,
+      "sha256": "6092c834ecf56947a327bfdd419daa5524f4caf285e4bcc063d46554ad0a1a43",
+      "drawingCount": 23,
+      "byteIdentical": true
+    }
+  ],
+  "generatedBIMDownload": {
+    "file": "browser-sample-11-generated-model.tensorarchitect-building.json",
+    "bytes": 90934,
+    "sha256": "5d877aa3d319d0ab24c6249aada3f99c2033e7e5889f67546b71c615122ebbba",
+    "barCount": 4,
+    "barIds": [
+      "SYNTHETIC-STRAIGHT-REBAR-001",
+      "SYNTHETIC-STRAIGHT-REBAR-002",
+      "SYNTHETIC-STRAIGHT-REBAR-003",
+      "SYNTHETIC-STRAIGHT-REBAR-004"
+    ],
+    "hostId": "BIM-L01-beam-1",
+    "calculationSHA256": "c700abf703a9eec0102dc66b49a79db710dc17adab1ecaa66a0f1ef485841e64",
+    "completeMemberDetailing": false,
+    "anchorageDesigned": false,
+    "equalsVisibleCalculation": true,
+    "equalsPackagedModel": true
+  },
+  "planeStressSourceHashes": {
+    "dist/core/structural-plane-stress.js": "f2227463027b13ec091a3a11547ea1ec515bb4f0d4aed3498aa72804b7d0c96f",
+    "dist/core/structural-plane-stress-tools.js": "5c0e10cf5baf60d457c005a6320abb5a82914c0f1845312f0be21648ad8c7687"
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-09T00:37:35.246Z"
+}

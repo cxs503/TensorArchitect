@@ -12,6 +12,7 @@ const route = /^\/api\/missions(?:\/(status|[A-Za-z0-9][A-Za-z0-9_.:-]{0,159})(?
  */
 function agentRoute(path) {
   if (path === '/api/agent/status') return {methods:['GET'],isStatus:true};
+  if (path === '/api/agent/runtime-check') return {methods:['GET'],fixedRuntimeCheck:true};
   if (path === '/api/agent/tasks') return {methods:['GET','POST'],operation:'createGoal'};
   if (path === '/api/agent/modules') return {methods:['GET','POST'],operation:'submitModule'};
   if (path === '/api/agent/tools') return {methods:['GET']};
@@ -96,6 +97,7 @@ export function createMissionSiteProxy({fetchImpl=(...args)=>fetch(...args),time
       const match=url.pathname===decodedPath?agentRoute(decodedPath):null;
       if(!match)return error(404,'NOT_FOUND','未知 Agent 任务接口。');
       if(!match.methods.includes(request.method))return error(405,'METHOD_NOT_ALLOWED','Agent 接口不支持此请求方法。');
+      if(match.fixedRuntimeCheck&&url.search)return error(400,'RUNTIME_CHECK_INPUT','运行核验使用固定样例，不接受参数。');
       isStatus=match.isStatus===true;artifact=match.artifact===true;
     }else{
       const match=route.exec(decodedPath);
