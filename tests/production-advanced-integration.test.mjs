@@ -36,3 +36,49 @@ test('a non-converged hydraulic result retains residuals but cannot feed downstr
  const w=createDesignProduction(),a=createProductionTask('plumbing.hydraulic-network',{taskId:'network',example:true}),b=createProductionTask('energy.building-thermal.account',{taskId:'energy',example:true});a.input.solver.maximumIterations=1;b.dependsOn=['network'];w.tasks=[a,b];
  const r=await runDesignProduction(w);assert.equal(r.tasks[0].status,'requires-correction');assert.ok(r.tasks[0].resultSHA256);assert.equal(r.tasks[0].result.results.converged,false);assert.ok(r.tasks[0].result.results.iterationHistory.length);assert.equal(r.tasks[1].status,'blocked');
 });
+
+import {createBimDemoProject} from '../dist/core/bim-model.js';
+import {normalizeBuildingProject,buildingProjectKey} from '../dist/core/building-project.js';
+import {hashJSON} from '../dist/core/production-data.js';
+import {productionInputUnit,productionOutputUnit} from '../dist/core/production-tools.js';
+import {createHash} from 'node:crypto';
+const PLATE='structure.plate.rectangular',BIM_PLATE='structure.plate.bim';
+async function plateWorkspace(){
+ const project=createBimDemoProject({id:'SYNTHETIC-PRODUCTION-PLATE'});
+ const objectId='BIM-L01-foundation-1';
+ project.bim.elements.find(e=>e.id===objectId).geometry={kind:'box',x:2,y:3,z:-.4,width:4,depth:3,height:.15,rotation:30};
+ const w=createDesignProduction({project:normalizeBuildingProject(project)}),a=createProductionTask(BIM_PLATE,{taskId:'bim-plate',project:w.project,example:true}),b=createProductionTask(PLATE,{taskId:'plate-check',example:true});
+ const m=b.input.model;
+ Object.assign(a.input,{objectId,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(w.project)),geometrySource:'Synthetic rectangular solid, no actual engineering approval',material:{EPa:m.EPa,nu:m.nu,shearCorrection:m.shearCorrection,source:m.sources.material,shearCorrectionSource:m.sources.shearCorrection},mesh:{subdivisionsX:m.subdivisionsX,subdivisionsY:m.subdivisionsY},loading:{pressurePa:m.pressurePa,source:m.sources.pressure},foundation:{modulusNPerM3:m.foundationModulusNPerM3,source:m.sources.foundation},edgeRestraints:structuredClone(m.edgeRestraints)});
+ a.objectIds=[objectId];b.bindings=[{targetPath:['model'],source:{kind:'task',id:a.id,path:['results','model'],unit:'rectangular-mindlin-plate-model'},targetUnit:'rectangular-mindlin-plate-model'}];w.tasks=[b,a];return w;
+}
+test('plate task uses reviewed current BIM, typed model dependency, exact node/element results and report-only detailed tables',async()=>{
+ const w=await plateWorkspace(),r=await runDesignProduction(w),[b,a]=r.tasks;
+ assert.equal(a.status,'calculated',JSON.stringify(a.error));assert.equal(b.status,'calculated',JSON.stringify(b.error));
+ assert.equal(a.result.results.association.objectId,w.tasks[1].objectIds[0]);assert.equal(a.result.results.association.projectSHA256,w.tasks[1].input.expectedProjectSHA256);
+ assert.equal(b.upstream[0].resultSHA256,a.resultSHA256);assert.deepEqual(b.result.results.analysis,a.result.results.analysis);
+ assert.equal(a.result.results.analysis.execution.appliedForceN,12000);assert.equal(a.result.results.analysis.nodes.length,25);assert.equal(a.result.diagrams[0].lines.length,40);
+ assert.equal(a.result.tables.find(t=>t.id==='plate-world-nodes').rows.length,25);
+ assert.equal(a.result.readyForConstruction,false);assert.equal(r.readyForConstruction,false);
+ assert.equal(productionInputUnit(PLATE,['model']),'rectangular-mindlin-plate-model');assert.equal(productionOutputUnit(BIM_PLATE,['results','analysis','elements','0','bendingMomentPerWidthNmPerM','0']),'N·m/m');
+});
+test('plate task blocks absent project association, stale full SHA, unknown load and downstream; explicit rebind recomputes',async()=>{
+ const w=await plateWorkspace(),first=await runDesignProduction(w);
+ w.tasks[1].objectIds=[];let r=await runDesignProduction(w);assert.equal(r.tasks[1].status,'blocked');assert.equal(r.tasks[0].status,'blocked');
+ w.tasks[1].objectIds=['BIM-L01-foundation-1'];w.project.bim.elements.find(e=>e.id===w.tasks[1].objectIds[0]).geometry.width=5;
+ r=await runDesignProduction(w);assert.equal(r.tasks[1].status,'stale');assert.equal(r.tasks[0].status,'blocked');
+ w.tasks[1].projectKey=buildingProjectKey(w.project);
+ r=await runDesignProduction(w);assert.equal(r.tasks[1].status,'blocked');assert.match(r.tasks[1].error.message,/SHA-256/);
+ w.tasks[1].input.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(w.project));r=await runDesignProduction(w);assert.equal(r.tasks[1].status,'calculated',JSON.stringify(r.tasks[1].error));assert.notEqual(r.tasks[1].resultSHA256,first.tasks[1].resultSHA256);assert.notEqual(r.tasks[0].resultSHA256,first.tasks[0].resultSHA256);
+ w.tasks[1].input.loading.pressurePa=null;r=await runDesignProduction(w);assert.equal(r.tasks[1].status,'blocked');assert.equal(r.tasks[0].status,'blocked');
+});
+test('plate calculation book, actual editable mesh drawing and complete CSVs are included in current hashed delivery',async()=>{
+ const w=await plateWorkspace(),d=await createProductionDelivery(w,{createdAt:'2026-12-10T00:00:00Z'}),f=new Map(d.files.map(x=>[x.name,x.content])),manifest=JSON.parse(f.get('manifest.json')),drawingIndex=JSON.parse(f.get('drawing-index.json'));
+ assert.equal(manifest.summary.calculatedCount,2);assert.equal(manifest.readyForConstruction,false);
+ for(const id of ['bim-plate','plate-check']){
+  const stem='tasks/'+id,index=JSON.parse(f.get(stem+'/tables-index.json'));assert.equal(index.find(t=>t.id==='plate-elements').rowCount,16);assert.equal(index.find(t=>t.id==='plate-nodes').rowCount,25);assert.ok(f.get(stem+'/calculation-book.html').includes('plate'));assert.ok(f.get(stem+'/tables/plate-elements.csv').trim().split('\r\n').length===17);
+  const mesh=drawingIndex.find(s=>s.taskId===id&&s.sourceReferences.some(x=>x.diagramId==='plate-analysis-mesh'));assert.ok(mesh);assert.equal(mesh.sourceReferences.find(x=>x.diagramId==='plate-analysis-mesh').sourceLineCount,40);assert.ok(f.get(mesh.dxf).includes('LINE'));
+ }
+ assert.ok(f.has('tasks/bim-plate/tables/plate-world-nodes.csv'));
+ for(const m of manifest.files)assert.equal(createHash('sha256').update(f.get(m.name)).digest('hex'),m.sha256);
+});

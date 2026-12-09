@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-10",
+  "parent": "5f215ab4069c287ed12dea4d4af5a0fb0d641c9e",
+  "scope": "Actual fixed-parent Mindlin solver and exact new presentation function executed in isolated V8. Synthetic numerical inputs only. ESM imports removed for execution of these pure functions; BIM adapter, SHA-256, full Node, DAG, CAD/IFC and deployment not executed in this isolated run. Full repository CI required before merge.",
+  "checks": [
+    {
+      "name": "actual applied load",
+      "passed": true
+    },
+    {
+      "name": "force balance",
+      "passed": true
+    },
+    {
+      "name": "energy balance",
+      "passed": true
+    },
+    {
+      "name": "mesh edge count",
+      "passed": true
+    },
+    {
+      "name": "all node rows",
+      "passed": true
+    },
+    {
+      "name": "all element rows",
+      "passed": true
+    },
+    {
+      "name": "center moments copied without resampling",
+      "passed": true
+    },
+    {
+      "name": "load reversal",
+      "passed": true
+    },
+    {
+      "name": "missing pressure rejected",
+      "passed": true
+    },
+    {
+      "name": "independent Navier center moment error <5%",
+      "passed": true
+    }
+  ],
+  "forceResidual": 8.337034766251834e-16,
+  "energyResidual": 1.0433690944700772e-14,
+  "centerMoment": [
+    -393.9041189378062,
+    -609.7971825703104
+  ],
+  "referenceMoment": [
+    -397.226534769041,
+    -614.9448037610318
+  ],
+  "relativeError": [
+    0.008364032964632057,
+    0.008370867042437556
+  ]
+}

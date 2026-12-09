@@ -125,7 +125,7 @@ test('HTML report escapes project and trace text while preserving substantive re
 });
 
 test('explicit full-discipline example runs twenty-eight real tools, with actual numerical oracles and visible scope gaps',async()=>{
-  const w=createProductionExample(),r=await runDesignProduction(w,time);assert.equal(listProductionTools().length,31);assert.equal(w.tasks.length,28);assert.equal(r.summary.calculatedCount,28);assert.equal(r.summary.blockedCount,0);assert.equal(r.summary.correctionCount,0);assert.equal(r.summary.disciplineCount,10);
+  const w=createProductionExample(),r=await runDesignProduction(w,time);assert.equal(listProductionTools().length,33);assert.equal(w.tasks.length,28);assert.equal(r.summary.calculatedCount,28);assert.equal(r.summary.blockedCount,0);assert.equal(r.summary.correctionCount,0);assert.equal(r.summary.disciplineCount,10);
   const energy=r.tasks.find(t=>t.toolId==='energy.operational.calculate').result.results;near(energy.results.totals.operationalKgCO2e,1.75);near(energy.results.totals.gridImportKWh,3.5);assert.equal(energy.results.eui.annualKWhM2,null);
   const frame=r.tasks.find(t=>t.toolId==='structure.frame3d.combinations').result.results;near(frame.loadCases.find(c=>c.selection.id==='P').nodes.find(n=>n.id==='B').displacement[2],.015);
   assert.ok(r.coverage.every(c=>c.remainingScope.length>0&&c.readyForConstruction===false));assert.equal(r.summary.professionalSignoff,false);assert.equal(r.readyForConstruction,false);
