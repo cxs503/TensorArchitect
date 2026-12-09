@@ -20,7 +20,7 @@
 | WP-004 | P1 | 统一Agent、Mission与专业任务编排 | WP-002、WP-003 | 进行中 |
 | WP-005 | P1 | 模型回写、版本差异与变更影响 | WP-003、WP-004 | 进行中 |
 | WP-006 | P1 | 统一成果目录与CAD/BIM交付任务 | WP-003、WP-005 | 进行中 |
-| WP-007 | P1 | 真实方案文件到可编辑语义模型 | WP-002、WP-003 | 待实施 / 待验收 |
+| WP-007 | P1 | 真实方案文件到可编辑语义模型 | WP-002、WP-003 | 进行中 |
 | WP-008 | P1 | 统一标准适用性、问题与专业校审 | WP-002、WP-003 | 待实施 / 待验收 |
 | WP-009 | P1 | 执行器、存储、协作和可恢复运行 | WP-002 | 进行中 |
 | WP-010 | P2 | 结构整体、板壳墙与基础分析深化 | WP-005 | 进行中 |
@@ -802,7 +802,7 @@
 
 ### WP-007
 
-**真实方案文件到可编辑语义模型** · P1 · 待实施 / 待验收
+**真实方案文件到可编辑语义模型** · P1 · 进行中
 
 依赖：WP-002、WP-003。需求：REQ-003、REQ-004、REQ-005、REQ-006。
 
@@ -819,6 +819,8 @@
 - 新资料替代旧资料后支持增量确认，保留原件和旧解释。
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
+
+本包验证记录：[docs/work-packages/WP-007/source-footprint-production-validation-20261209.json](../../docs/work-packages/WP-007/source-footprint-production-validation-20261209.json) · [tests/architectural-design.test.mjs](../../tests/architectural-design.test.mjs) · [tests/design-production.test.mjs](../../tests/design-production.test.mjs)。
 
 ### WP-008
 
