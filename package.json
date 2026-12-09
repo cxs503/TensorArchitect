@@ -1,6 +1,6 @@
 {
   "name": "tensorarchitect",
-  "version": "0.21.0",
+  "version": "0.21.1",
   "private": true,
   "type": "module",
   "description": "Reusable agent tools, on-demand module development, verified spatial geometry and versioned design delivery, with dedicated building and BIM workflows.",

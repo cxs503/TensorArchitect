@@ -43,7 +43,7 @@ try{
   assert.equal(build.version,expectedVersion);assert.equal(build.sourceRevision,expectedSource);
   report.release={version:build.version,sourceRevision:build.sourceRevision,releaseId:build.releaseId,sourceContentSHA256:build.sourceContentSHA256};
   check('The public application reports the expected deployed release');
-  for(const [url,local] of [['/','dist/index.html'],['/agent-ui.js','dist/agent-ui.js']]){
+  for(const [url,local] of [['/','dist/index.html'],['/agent-ui.js','dist/agent-ui.js'],['/agent.css','dist/agent.css']]){
     const response=await context.request.get(origin+url);assert.equal(response.status(),200);
     const body=await response.body(),expected=hash(fs.readFileSync(local));assert.equal(hash(body),expected);
     check('The actual UI bytes match the reviewed local release',{path:url,sha256:expected,bytes:body.length});
@@ -71,9 +71,29 @@ try{
   assert.equal(await page.locator('a[href="./design-production.html"]').filter({hasText:'使用现有专业工具'}).count(),1);
   assert.equal(await page.locator('#agent-brief').inputValue(),draft);
   check('Professional tools remain accessible and the local input is preserved');
-  await page.setViewportSize({width:390,height:844});
-  const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}));
-  assert.ok(size.scrollWidth<=size.width+1,JSON.stringify(size));check('The diagnostic and tool entry fit a 390px viewport',size);
+  await page.waitForFunction(()=>!document.getElementById('agent-runtime-check').disabled);
+  const navigationHrefs=['./','./project-intake.html','./design-production.html','./native-dwg.html','./engineering.html','./construction.html','./photo-reconstruction.html','#modules','./atlas.html#cases'];
+  for(const width of [1440,768,390,320]){
+    await page.setViewportSize({width,height:width<768?844:1000});
+    const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}));
+    assert.ok(size.scrollWidth<=size.width+1,JSON.stringify(size));
+    assert.equal(await page.locator('.platform-nav').isVisible(),true);
+    assert.equal(await page.locator('#agent-runtime-check').isVisible(),true);
+    const navigation=await page.locator('.platform-nav a').evaluateAll(elements=>elements.map(element=>{
+      const box=element.getBoundingClientRect();
+      return {href:element.getAttribute('href'),label:element.textContent.trim(),left:box.left,right:box.right,width:box.width,height:box.height,tabIndex:element.tabIndex,disabled:Boolean(element.disabled),visibility:getComputedStyle(element).visibility};
+    }));
+    assert.deepEqual(navigation.map(link=>link.href),navigationHrefs);
+    const controls=await page.locator('.home-main .toolbar-actions .button').evaluateAll(elements=>elements.map(element=>{
+      const box=element.getBoundingClientRect();
+      return {label:element.textContent.trim(),left:box.left,right:box.right,width:box.width,height:box.height,tabIndex:element.tabIndex,disabled:Boolean(element.disabled),visibility:getComputedStyle(element).visibility};
+    }));
+    assert.equal(controls.length,5);
+    for(const target of [...navigation,...controls]){
+      assert.ok(target.width>0&&target.height>=44-0.5&&target.left>=-1&&target.right<=size.width+1&&target.tabIndex>=0&&target.disabled!==true&&target.visibility==='visible',JSON.stringify({width,target}));
+    }
+    check(`The home page, all nine navigation links and five controls fit a ${width}px viewport`,{...size,navigation,controls});
+  }
   await page.reload({waitUntil:'networkidle'});assert.equal(await page.locator('#agent-brief').inputValue(),draft);
   check('Reload restores the local draft without creating a remote task');
   assert.deepEqual(report.blockedMutations,[]);assert.deepEqual(report.pageErrors,[]);
@@ -82,7 +102,7 @@ try{
 }catch(error){report.status='failed';report.error={name:error.name,message:error.message};process.exitCode=1;}
 finally{
   report.finishedAt=new Date().toISOString();
-  report.sourceHashes=Object.fromEntries(['scripts/validate-agent-runtime-live.mjs','dist/index.html','dist/agent-ui.js'].map(p=>[p,hash(fs.readFileSync(p))]));
+  report.sourceHashes=Object.fromEntries(['scripts/validate-agent-runtime-live.mjs','dist/index.html','dist/agent-ui.js','dist/agent.css'].map(p=>[p,hash(fs.readFileSync(p))]));
   fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');
   await browser?.close();console.log(JSON.stringify({status:report.status,checks:report.checks.length,runtime:report.runtime,report:output,error:report.error}));
 }
