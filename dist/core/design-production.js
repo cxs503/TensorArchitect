@@ -112,7 +112,15 @@ export async function runDesignProduction(input,{createdAt=new Date().toISOStrin
   }
   }catch(e){bindingError=e.message;}
   if(bindingError){fail('blocked',bindingError);continue;}
-  r.input=resolved;r.inputSHA256=await hashJSON({toolId:t.toolId,input:resolved,basis:t.basis,parameterRecords:r.usedParameters.map(p=>params.get(p.id)),upstream:r.upstream,projectKey:usesProject?projectKey:null,objectIds:t.objectIds,spaceIds:t.spaceIds});
+  let footprintSource=null;
+  if(t.toolId==='architecture.schedules'&&Object.hasOwn(resolved,'sourceFootprint')){
+   const f=resolved.sourceFootprint;
+   if(usesProject){fail('blocked','来源平面候选尚非原生 BIM 对象，不允许绑定模型对象或项目输入');continue;}
+   footprintSource=w.sources.find(s=>s.id===f?.sourceId)??null;
+   if(!footprintSource||!['received','selected'].includes(footprintSource.status)||!footprintSource.sha256||footprintSource.sha256!==f?.sourceSHA256){fail('blocked','来源平面候选的登记资料、状态或 SHA-256 不匹配；请重新核对来源版本');continue;}
+   if(t.basis.status!=='provisional'){fail('blocked','来源平面候选只能作为暂定面积，不能自动声明工程条件已确认');continue;}
+  }
+  r.input=resolved;r.inputSHA256=await hashJSON({toolId:t.toolId,input:resolved,basis:t.basis,parameterRecords:r.usedParameters.map(p=>params.get(p.id)),upstream:r.upstream,projectKey:usesProject?projectKey:null,objectIds:t.objectIds,spaceIds:t.spaceIds,...(footprintSource?{footprintSource}: {})});
   try{
    const result=await runProductionTool(t.toolId,resolved);
    // Keep failed numerical output and its digest for inspection. Downstream tasks

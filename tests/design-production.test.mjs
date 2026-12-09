@@ -147,3 +147,29 @@ test('linked structural fixture stays executable and contains no invented extern
   const filename=new URL('../examples/professional-design/linked-structural-production.json',import.meta.url),input=JSON.parse(fs.readFileSync(filename,'utf8')),r=await runDesignProduction(input,time);
   assert.deepEqual(r.tasks.map(t=>t.status),['prepared','calculated','awaiting-external']);assert.equal(r.summary.importedCount,0);assert.equal(input.tasks.some(t=>t.toolId==='structure.external.import'),false);assert.equal(r.summary.calculatedCount,1);assert.equal(r.readyForConstruction,false);
 });
+
+
+function sourceFootprintFixture(){
+ return {basis:{source:'Synthetic source footprint; not a building design'},units:'m',project:null,roomData:[],openingData:[],sourceFootprint:{id:'SYN-R1',name:'Synthetic room',levelId:'L1',profile:[[0,0],[6,0],[6,4],[4,4],[4,2],[0,2]],holes:[[[.5,.5],[1.5,.5],[1.5,1.5],[.5,1.5]]],sourceId:'synthetic-footprint',sourceSHA256:'a'.repeat(64),boundaryHandles:['10','11','12','13'],labelHandles:['20'],annotationHandle:'21',annotationAreaM2:15,reviewStatus:'area-correlated'}};
+}
+
+function sourceFootprintWorkspace(){
+ const w=createDesignProduction({name:'Synthetic planar-to-ventilation chain'});w.requiredDisciplines=['architecture','hvac'];
+ w.sources=[{id:'synthetic-footprint',name:'Synthetic source',format:'JSON',version:'1',sha256:'a'.repeat(64),status:'received',note:'Synthetic regression only'}];
+ const a=createProductionTask('architecture.schedules',{taskId:'planar-area'});a.input=sourceFootprintFixture();a.bindings=[];a.basis={status:'provisional',source:'Synthetic measured footprint'};
+ const h=createProductionTask('hvac.ventilation-demand',{taskId:'fresh-air'});h.input={basis:{source:'Synthetic arithmetic input'},occupants:2,areaM2:null,personRateLSPerPerson:5,areaRateLSPerM2:.5,personRateSource:'Synthetic supplied rate',areaRateSource:'Synthetic supplied rate',combination:'sum'};h.basis={status:'provisional',source:'Synthetic arithmetic input'};h.bindings=[fromTask(['areaM2'],a.id,['results','rooms','0','areaM2'],'m²')];
+ w.tasks=[a,h];return w;
+}
+test('source footprint actual production DAG binds recomputed area and records source revision',async()=>{
+ const w=sourceFootprintWorkspace(),r=await runDesignProduction(w,time);
+ assert.deepEqual(r.tasks.map(t=>t.status),['calculated','calculated']);
+ const a=taskBy(r,'planar-area'),h=taskBy(r,'fresh-air');near(a.result.results.rooms[0].areaM2,15);near(h.input.areaM2,15);near(h.result.results.results.outdoorAirLS,17.5);assert.equal(h.upstream[0].resultSHA256,a.resultSHA256);assert.equal(r.readyForConstruction,false);
+ w.sources[0].version='2';const next=await runDesignProduction(w,time);assert.notEqual(taskBy(next,'planar-area').inputSHA256,a.inputSHA256);assert.notEqual(taskBy(next,'fresh-air').inputSHA256,h.inputSHA256);
+});
+test('source footprint production DAG blocks mismatched, absent, pending or superseded sources and geometry conflict',async()=>{
+ for(const change of [w=>w.sources[0].sha256='b'.repeat(64),w=>w.sources=[],w=>w.sources[0].status='pending',w=>w.sources[0].status='superseded',w=>w.tasks[0].basis.status='confirmed']){
+  const w=sourceFootprintWorkspace();change(w);const r=await runDesignProduction(w,time);assert.deepEqual(r.tasks.map(t=>t.status),['blocked','blocked']);assert.equal(r.tasks[1].result,null);
+ }
+ const w=sourceFootprintWorkspace();w.tasks[0].input.sourceFootprint.annotationAreaM2=18;const r=await runDesignProduction(w,time);
+ assert.deepEqual(r.tasks.map(t=>t.status),['requires-correction','blocked']);near(r.tasks[0].result.results.rooms[0].measuredAreaM2,15);assert.equal(r.tasks[0].result.results.rooms[0].areaM2,null);
+});

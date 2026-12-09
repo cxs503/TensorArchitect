@@ -2055,7 +2055,7 @@
       "id": "WP-007",
       "title": "真实方案文件到可编辑语义模型",
       "priority": "P1",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-002",
         "WP-003"
@@ -2124,6 +2124,11 @@
         "tests/sketch-service.test.mjs",
         "tests/sketchup-exchange.test.mjs",
         "tests/source-adapters/"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-007/source-footprint-production-validation-20261209.json",
+        "tests/architectural-design.test.mjs",
+        "tests/design-production.test.mjs"
       ]
     },
     {
