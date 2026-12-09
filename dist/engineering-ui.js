@@ -1,4 +1,5 @@
 /** Browser workflow for version-bound engineering calculations. No automatic examples or inference requests. */
+import {getPlatformLibrary,currentProjectId,ensureProjectContext,loadProjectModel,loadProjectIntake,registerProjectNavigationGuard,announceProjectSave} from './core/project/browser-context.js';
 export const ENGINEERING_UI_FORMAT='tensorarchitect-engineering-ui-session';
 export const ENGINEERING_WORKSPACE_FORMAT='tensorarchitect-engineering-workspace';
 export const ENGINEERING_UI_MAX_BYTES=16*1024*1024;
@@ -74,8 +75,8 @@ export function createEngineeringController(engine,{onChange=()=>{}}={}){
   }
   function importText(text){return load(parseEngineeringImport(text,workspace,engine));}
   function blank(){return load(engine.createEngineeringWorkspace());}
-  function rebind(){
-    const next=applyDraft();if(!next.project)throw new Error('请先载入要关联的建筑模型');
+  function rebind(project=null){
+    const next=applyDraft();if(project)next.project=project;if(!next.project)throw new Error('请先载入要关联的建筑模型');
     const fresh=engine.createEngineeringWorkspace({project:next.project,dossier:next.dossier??null,name:workspaceName(next)});
     next.design.projectKey=fresh.design.projectKey;
     next.design.basis={...next.design.basis,status:'provisional',confirmedBy:''};
@@ -168,6 +169,25 @@ export async function mountEngineeringWorkbench(document,{engine,fetcher=globalT
   const guarded=fn=>async event=>{try{$('engineering-error').hidden=true;await fn(event);}catch(error){showError(error);}};
   const saveFile=download??((name,data,mime)=>{const url=URL.createObjectURL(new Blob([data],{type:mime})),anchor=document.createElement('a');anchor.href=url;anchor.download=name;document.body.append(anchor);anchor.click();anchor.remove();win.setTimeout(()=>URL.revokeObjectURL(url),2000);});
   const controller=createEngineeringController(engine,{onChange:render});
+  let projectId=currentProjectId(),workspaceRevision=0,savedSession=null,originalImport=null,modelSource=null,saveQueue=Promise.resolve();
+  const session=()=>({...controller.session(),...(originalImport?{originalImport}:{}),...(modelSource?{modelSource}:{})});
+  const initialSession=JSON.stringify(session());
+  async function persist(){
+    const captured=session(),fingerprint=JSON.stringify(captured);
+    if(fingerprint===savedSession)return;
+    if(textBytes(fingerprint)>ENGINEERING_UI_MAX_BYTES*2)throw new RangeError('包含原始输入的工程快照超过 32 MiB，请保留文件并拆分模型');
+    const operation=saveQueue.catch(()=>{}).then(async()=>{
+      if(fingerprint===savedSession)return;
+      const project=await ensureProjectContext({name:workspaceName(captured.workspace),stage:'S2'});
+      if(projectId&&projectId!==project.id)throw new Error('项目已切换，当前工程输入尚未保存。');
+      projectId=project.id;
+      const saved=await(await getPlatformLibrary()).saveWorkspace(projectId,'engineering',captured,{expectedRevision:workspaceRevision,source:{kind:'engineering-ui',model:captured.modelSource??null}});
+      workspaceRevision=saved.revision;savedSession=fingerprint;
+      $('engineering-save-status').textContent='已保存本项目工程工作 · 修订 '+saved.revision+'，包含未应用的输入草稿。';
+      announceProjectSave('engineering',saved.revision);
+    });
+    saveQueue=operation;await operation;
+  }
   $('engineering-discipline-inputs').innerHTML=ENGINEERING_DISCIPLINES.map(([id,label])=>'<label class="check-field"><input type="checkbox" value="'+id+'"><span>'+label+'</span></label>').join('');
   function render(state=controller.state()){
     const {workspace,draft,report,generation}=state,project=workspace.project,summary=report?.summary;
@@ -181,7 +201,7 @@ export async function mountEngineeringWorkbench(document,{engine,fetcher=globalT
     for(const [id,key] of [['engineering-basis-status','basisStatus'],['engineering-basis-source','basisSource'],['engineering-confirmed-by','confirmedBy'],['engineering-jobs-json','jobs'],['engineering-checks-json','numericChecks']])if($(id).value!==draft[key])$(id).value=draft[key];
     $('engineering-discipline-inputs').querySelectorAll('input').forEach(input=>{input.checked=draft.requiredDisciplines.includes(input.value);});
     $('engineering-run').disabled=state.busy||state.exporting;$('engineering-run').textContent=state.busy?'正在计算…':'运行计算与覆盖检查';
-    $('engineering-rebind').disabled=!project||state.busy||state.exporting;
+    $('engineering-rebind').disabled=(!project&&!projectId)||state.busy||state.exporting;
     $('engineering-export').disabled=!state.canExport;$('engineering-export').textContent=state.exporting?'正在生成成果…':'导出阶段成果 ZIP';
     $('engineering-print').disabled=!state.canExport||iframeGeneration!==generation;
     $('engineering-edit-state').dataset.state=state.dirty?'stale':'current';
@@ -205,20 +225,38 @@ export async function mountEngineeringWorkbench(document,{engine,fetcher=globalT
   for(const [id,key] of fields)$(id).addEventListener('input',guarded(()=>controller.updateDraft({[key]:$(id).value})));
   $('engineering-discipline-inputs').addEventListener('change',guarded(()=>controller.updateDraft({requiredDisciplines:[...$('engineering-discipline-inputs').querySelectorAll('input:checked')].map(input=>input.value)})));
   $('engineering-run').addEventListener('click',guarded(async()=>{const result=await controller.run();showNotice(result.discarded?'计算期间输入已变化，旧结果已丢弃，请重新运行。':'已完成本次计算与专业覆盖检查；可导出当前阶段成果。');}));
-  $('engineering-new').addEventListener('click',guarded(()=>{loadToken++;controller.blank();showNotice('已开始空白工作，没有自动载入算例或填入工程参数。');}));
-  $('engineering-rebind').addEventListener('click',guarded(()=>{controller.rebind();showNotice('已改用当前模型版本，设计依据回到待核对。请检查尺寸、荷载及对象关联后重新计算。');}));
+  $('engineering-new').addEventListener('click',guarded(()=>{loadToken++;originalImport=null;modelSource=null;controller.blank();showNotice('已开始空白工作，没有自动载入算例或填入工程参数。');}));
+  $('engineering-rebind').addEventListener('click',guarded(async()=>{const token=++loadToken,generation=controller.state().generation;const record=projectId?await loadProjectModel(projectId):null;if(token!==loadToken||generation!==controller.state().generation)throw new Error('读取模型期间工程输入已变化，未替换当前模型。请重新绑定。');if(projectId&&!record)throw new Error('本项目尚未关联 BIM，请在模型区关联后再绑定。');controller.rebind(record?.project);if(record)modelSource={documentId:record.id,revision:record.revision,sha256:record.sha256};showNotice('已改用当前模型版本，设计依据回到待核对。请检查尺寸、荷载及对象关联后重新计算。');}));
   $('engineering-file').addEventListener('change',guarded(async()=>{
     const file=$('engineering-file').files?.[0];if(!file)return;const token=++loadToken,generation=controller.state().generation;
     if(file.size>ENGINEERING_UI_MAX_BYTES)throw new RangeError('JSON 文件超过 16 MiB 的本机处理范围');
     const text=await file.text();if(token!==loadToken||generation!==controller.state().generation)throw new Error('读取期间输入已变化，请重新选择要载入的文件');
-    controller.importText(text);$('engineering-file').value='';showNotice('已载入 '+file.name+'；没有沿用文件中保存的旧计算结果。');
+    controller.importText(text);originalImport={name:file.name,text};modelSource=null;$('engineering-file').value='';showNotice('已载入 '+file.name+'；原始 JSON 随本机快照保留。没有沿用文件中保存的旧计算结果。');
   }));
   $('engineering-example-load').addEventListener('click',guarded(async()=>{
     const token=++loadToken,generation=controller.state().generation;$('engineering-example-load').disabled=true;
-    try{const response=await fetcher('./examples/engineering-workspace.json');if(!response.ok)throw new Error('合成验证算例暂不可用，请稍后重试');const text=await response.text();if(token!==loadToken||generation!==controller.state().generation)throw new Error('载入期间输入已变化，未覆盖当前工作');controller.load(parseEngineeringImport(text,null,engine),{isSynthetic:true});showNotice('已显式载入合成验证算例。请点击运行查看实际计算结果；这些输入不是用户楼栋参数。');}finally{$('engineering-example-load').disabled=false;}
+    try{const response=await fetcher('./examples/engineering-workspace.json');if(!response.ok)throw new Error('合成验证算例暂不可用，请稍后重试');const text=await response.text();if(token!==loadToken||generation!==controller.state().generation)throw new Error('载入期间输入已变化，未覆盖当前工作');originalImport=null;modelSource=null;controller.load(parseEngineeringImport(text,null,engine),{isSynthetic:true});showNotice('已显式载入合成验证算例。请点击运行查看实际计算结果；这些输入不是用户楼栋参数。');}finally{$('engineering-example-load').disabled=false;}
   }));
-  $('engineering-save').addEventListener('click',guarded(async()=>{const record=controller.session();await (await storage()).save(record);$('engineering-save-status').textContent='已保存本机工作，包含尚未应用的输入草稿。';showNotice('本机工作已保存；恢复后需重新计算，不恢复旧的通过状态。');}));
-  $('engineering-restore').addEventListener('click',guarded(async()=>{const token=++loadToken,generation=controller.state().generation,record=await (await storage()).load();if(!record)throw new Error('当前浏览器没有已保存的工程工作');if(token!==loadToken||generation!==controller.state().generation)throw new Error('恢复期间输入已变化，未覆盖当前工作');controller.restore(record);showNotice('已恢复本机工作和输入草稿，请重新运行计算。');}));
+  $('engineering-save').addEventListener('click',guarded(async()=>{await persist();showNotice('本项目工程工作已保存；恢复后需重新计算，不恢复旧的通过状态。');}));
+  $('engineering-restore').addEventListener('click',guarded(async()=>{
+    const token=++loadToken,generation=controller.state().generation;
+    const stored=projectId?await(await getPlatformLibrary()).getWorkspace(projectId,'engineering'):null,record=stored?.payload??(!projectId?await(await storage()).load():null);
+    if(!record)throw new Error('当前项目没有已保存的工程工作；旧版单工作区请使用“查看旧版本机工作”。');
+    if(token!==loadToken||generation!==controller.state().generation)throw new Error('恢复期间输入已变化，未覆盖当前工作');
+    controller.restore(record);originalImport=record.originalImport??null;modelSource=record.modelSource??null;
+    workspaceRevision=stored?.revision??0;savedSession=stored?JSON.stringify(session()):null;showNotice('已恢复本项目工程工作和输入草稿，请重新运行计算。');
+  }));
+  $('engineering-restore-legacy')?.addEventListener('click',guarded(async()=>{
+    const token=++loadToken,generation=controller.state().generation;
+    const record=await(await storage()).load();if(!record)throw new Error('此浏览器没有旧版单工作区。');
+    if(token!==loadToken||generation!==controller.state().generation)throw new Error('读取旧档期间输入已变化，未覆盖当前工作。');
+    const name=workspaceName(record.workspace??{});
+    if(!win.confirm('旧版工作区：'+name+'。原档案会保留。确认后在当前工程工作区查看这份输入，保存时将新增本项目修订；已有未保存输入会先保存。'))return;
+    if(JSON.stringify(session())!==(savedSession??initialSession))await persist();
+    if(token!==loadToken||generation!==controller.state().generation)throw new Error('保存期间输入已变化，未覆盖当前工作。请重新查看旧档。');
+    controller.restore(record);originalImport={name:'旧版本机工程工作区.json',text:JSON.stringify(record)};modelSource=null;
+    showNotice('已显式载入旧版本机输入，原档案仍保留。请核对所属工程与模型后保存；旧通过状态未恢复。');
+  }));
   $('engineering-download-workspace').addEventListener('click',guarded(()=>{const text=controller.serialize();saveFile(fileName(workspaceName(controller.state().workspace))+'-工程工作区.json',text,'application/json;charset=utf-8');showNotice('已下载工程工作区；包括输入和版本关联，不包含可直接复用的通过状态。');}));
   $('engineering-export').addEventListener('click',guarded(async()=>{
     const result=await controller.delivery();saveFile(fileName(workspaceName(controller.state().workspace))+'-工程阶段成果.zip',result.bytes,'application/zip');
@@ -232,6 +270,28 @@ export async function mountEngineeringWorkbench(document,{engine,fetcher=globalT
     const frame=$('engineering-report');if(frame.contentDocument?.querySelector('meta[name="engineering-generation"]')?.content!==String(state.generation))throw new Error('报告版本不对应当前输入');
     frame.contentWindow.focus();frame.contentWindow.print();
   }));
+  if(projectId){
+    const generation=controller.state().generation,library=await getPlatformLibrary(),project=await library.get(projectId);
+    if(!project)throw new Error('所选项目在当前浏览器不存在，未恢复其他工程工作。');
+    const stored=await library.getWorkspace(projectId,'engineering');
+    if(generation!==controller.state().generation)throw new Error('读取项目期间输入已变化，请先保存当前输入后再恢复。');
+    if(stored){controller.restore(stored.payload);originalImport=stored.payload.originalImport??null;modelSource=stored.payload.modelSource??null;workspaceRevision=stored.revision;savedSession=JSON.stringify(session());$('engineering-save-status').textContent='已恢复本项目工程工作 · 修订 '+stored.revision;}
+    else{
+      const [model,intake]=await Promise.all([loadProjectModel(projectId),loadProjectIntake(projectId)]);
+      if(generation!==controller.state().generation)throw new Error('读取项目资料期间输入已变化，请先保存当前输入后再恢复。');
+      if(model)modelSource={documentId:model.id,revision:model.revision,sha256:model.sha256};
+      controller.load(engine.createEngineeringWorkspace({name:project.name,project:model?.project??null,dossier:intake?.dossier??null}));
+      showNotice('已进入“'+project.name+'”工程工作区。'+(model?'已读取本项目关联模型。':'尚未关联模型，可先填写独立计算输入。'));
+    }
+  }
+  registerProjectNavigationGuard(async()=>{
+    if(controller.state().busy||controller.state().exporting)throw new Error('工程计算或导出尚在进行，请完成后再切换项目。');
+    await saveQueue;
+    const fingerprint=JSON.stringify(session());
+    if(fingerprint!==(savedSession??initialSession))await persist();
+    if(JSON.stringify(session())!==(savedSession??initialSession))throw new Error('保存期间工程输入又有修改，请再保存后切换。');
+  });
+  win.addEventListener?.('beforeunload',event=>{if(JSON.stringify(session())!==(savedSession??initialSession)){event.preventDefault();event.returnValue='';}});
   render();onReady?.(controller);return controller;
 }
 

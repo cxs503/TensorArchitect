@@ -1,0 +1,121 @@
+{
+  "format": "tensorarchitect-project-browser-ci-correction",
+  "schemaVersion": 1,
+  "executedAt": "2026-12-09T05:57:36.041168+00:00",
+  "applicationVersion": "0.22.0",
+  "proposedHeadBeforeCorrection": "9fd067b9580b74c155bf8c37990b8e42132428da",
+  "scope": "Browser acceptance synchronization correction only; application code unchanged. The original overall CI runs failed. New exact-commit CI and deployed acceptance are separate.",
+  "initialCI": [
+    {
+      "runId": 48238670233,
+      "url": "https://github.com/cxs503/TensorArchitect/actions/runs/48238670233",
+      "event": "pull_request",
+      "conclusion": "failure",
+      "nodeTests": {
+        "passed": 1558,
+        "failed": 0
+      },
+      "failure": {
+        "path": "docs/work-packages/WP-002/ci-continuity-initial-failure.json",
+        "sha256": "03e0e2299ccb1517c907eb79624d9495acc3e05abceea2de4cee76ba5bed427b",
+        "status": "failed",
+        "checks": 1,
+        "sourceHashes": {
+          "scripts/validate-project-continuity.mjs": "4231020de7a32d99568d96ac382fd528512b1a12820fc6aec6e29bb64fd0ad9b",
+          "dist/project-shell.js": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+          "dist/project-shell.css": "fa5c3bb506c7b01f42b3248f166e377dbe080cef808e1a78d4e436e8a76387df",
+          "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+          "dist/engineering-ui.js": "71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de",
+          "dist/design-production-ui.js": "21a0c04d203b851d253a0d55155397337183449d8097fcf7b4f4aeac63f6ab3f",
+          "dist/agent-ui.js": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0"
+        }
+      },
+      "finding": "Correct no-model connection UI was visible with no page errors, but the subsequent redundant network-idle wait timed out. The original report did not record pending requests, so its exact network lifecycle is not claimed.",
+      "correction": "Await target URL/DOMContentLoaded and project shell, then preserve workspace-specific assertions. Add pending-request and DOM state diagnostics on future failures."
+    },
+    {
+      "runId": 48238665146,
+      "url": "https://github.com/cxs503/TensorArchitect/actions/runs/48238665146",
+      "event": "push",
+      "conclusion": "failure",
+      "nodeTests": {
+        "passed": 1558,
+        "failed": 0
+      },
+      "continuityBrowserPassed": 21,
+      "modelBrowserPassed": 9,
+      "failure": {
+        "path": "docs/work-packages/WP-003/source-workspace-browser.ci-initial-failure.json",
+        "sha256": "2ea47cb28776bfdbb3563c45f6ba86a0c1f59e18ceb6206f819dabc135e5360b",
+        "status": "failed",
+        "checks": 8,
+        "sourceHashes": {
+          "dist/project-intake-ui.js": "ea5a9820c9f2fe3e16844490cdcd683166ea713f3eaa9477360db0ef0a6fcfc7",
+          "dist/photo-reconstruction-ui.js": "ec62cca66cee36c7e9a2554b748fc1974659ed75cc93200762e048d7f46461ca",
+          "dist/project-shell.js": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+          "dist/project-intake.html": "345e7eeb1f2cc1eef561c4043727c8a63455b8a3c0007c37c05778a737474254",
+          "dist/photo-reconstruction.html": "7c6fbf574ed618ea1b05e366b72780b883181a71814fe2d192b58bb0bb250cbe",
+          "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+          "dist/core/platform-project.js": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+          "dist/core/project/platform-storage.js": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+          "dist/core/project/platform-schema.js": "ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d",
+          "dist/core/project-intake-storage.js": "3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7",
+          "dist/core/project-intake-archive.js": "6de76206589678e79319eddfff6518e49d95b5ce4c554aaacd8054059ea91aaa",
+          "dist/core/project-intake-restore.js": "ce4742a734c697d51a2c2697c208a3722accb9b4fa8e3ac5c780f55ae32829cb",
+          "dist/core/project-dossier.js": "b0f62e963251d3be05a716cfc9f9a976629be5413919dc0c0bbd526435f5a444",
+          "dist/core/photo-reconstruction.js": "81219e6c0793b6d4e554fb690ec1b3fe860116a9ecf3c6b4a4d3486506a69137",
+          "dist/core/photo-drawing-set.js": "b1530f3b94dc39fe97eab222fb6d189e56590aba3b4c63bd42a8f187eb9c9e1f",
+          "scripts/validate-project-sources.mjs": "70b32e72e8e19b7a942ea53d4a60585e313bb60a157357470c4db30068628db1"
+        }
+      },
+      "finding": "The real stored photo name was already correct. Immediately after reload, the input was read while the UI still said it was preparing the workspace.",
+      "correction": "Wait for the restored name and rendered evidence count. Deterministically hold completion of the real stored snapshot integrity check to prove network-idle can precede IndexedDB restoration; release and verify original saved content."
+    }
+  ],
+  "correctedLocalReports": [
+    {
+      "path": "docs/work-packages/WP-002/browser-validation.ci-correction.json",
+      "sha256": "0113ed088b2a2659bc2f28dd461b6cde0ba356cad295328113c930a956290220",
+      "status": "passed",
+      "checks": 21,
+      "sourceHashes": {
+        "scripts/validate-project-continuity.mjs": "c0d95fd3283066bf1ad72e0e3ee02e08277345f9bb2b68e934b4a10bfb9b1376",
+        "dist/project-shell.js": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+        "dist/project-shell.css": "fa5c3bb506c7b01f42b3248f166e377dbe080cef808e1a78d4e436e8a76387df",
+        "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+        "dist/engineering-ui.js": "71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de",
+        "dist/design-production-ui.js": "21a0c04d203b851d253a0d55155397337183449d8097fcf7b4f4aeac63f6ab3f",
+        "dist/agent-ui.js": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0"
+      }
+    },
+    {
+      "path": "docs/work-packages/WP-003/source-workspace-browser.ci-correction.json",
+      "sha256": "ee58b94bd128a2927209ba9dc4c63192b2bd6b512f571b2b1632390703990150",
+      "status": "passed",
+      "checks": 13,
+      "sourceHashes": {
+        "dist/project-intake-ui.js": "ea5a9820c9f2fe3e16844490cdcd683166ea713f3eaa9477360db0ef0a6fcfc7",
+        "dist/photo-reconstruction-ui.js": "ec62cca66cee36c7e9a2554b748fc1974659ed75cc93200762e048d7f46461ca",
+        "dist/project-shell.js": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+        "dist/project-intake.html": "345e7eeb1f2cc1eef561c4043727c8a63455b8a3c0007c37c05778a737474254",
+        "dist/photo-reconstruction.html": "7c6fbf574ed618ea1b05e366b72780b883181a71814fe2d192b58bb0bb250cbe",
+        "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+        "dist/core/platform-project.js": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+        "dist/core/project/platform-storage.js": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+        "dist/core/project/platform-schema.js": "ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d",
+        "dist/core/project-intake-storage.js": "3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7",
+        "dist/core/project-intake-archive.js": "6de76206589678e79319eddfff6518e49d95b5ce4c554aaacd8054059ea91aaa",
+        "dist/core/project-intake-restore.js": "ce4742a734c697d51a2c2697c208a3722accb9b4fa8e3ac5c780f55ae32829cb",
+        "dist/core/project-dossier.js": "b0f62e963251d3be05a716cfc9f9a976629be5413919dc0c0bbd526435f5a444",
+        "dist/core/photo-reconstruction.js": "81219e6c0793b6d4e554fb690ec1b3fe860116a9ecf3c6b4a4d3486506a69137",
+        "dist/core/photo-drawing-set.js": "b1530f3b94dc39fe97eab222fb6d189e56590aba3b4c63bd42a8f187eb9c9e1f",
+        "scripts/validate-project-sources.mjs": "6f660abda6ebfea9e21158c8d66d5f95ddec2a741dc76db3f64863aacd8036b0"
+      }
+    }
+  ],
+  "productCodeChanged": false,
+  "thresholdRelaxed": false,
+  "acceptanceTimeoutIncreased": false,
+  "productionWrites": false,
+  "engineeringApproved": false
+}

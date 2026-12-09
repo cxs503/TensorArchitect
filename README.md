@@ -1,4 +1,4 @@
-# TensorArchitect 0.21.1
+# TensorArchitect 0.22.0
 
 ## 工程平台总体规划与开发顺序
 
@@ -7,6 +7,16 @@
 [总体规划](docs/PLATFORM_MASTER_PLAN.md) · [需求、现有能力与开发工作包](docs/planning/IMPLEMENTATION_MAP.md) · [机器清单](docs/planning/platform-plan.json) · [开发规则](AGENTS.md) · [当前执行状态](docs/DEVELOPMENT_STATE.md)
 
 开发顺序：先统一项目身份和旧工作区数据，再打通任务、模型回写与同版交付，随后深化完整专业能力和真实项目接收。每个 PR 关联需求、工作包、验收场景、证据及集成影响，并由规划门禁检查。规划完成不等于后续功能已实现；未执行的集成验收保持待实施状态。
+
+## v0.22 同一个工程项目中的连续工作
+
+首页增加本机项目列表和项目总览，16 个既有入口共用项目导航。资料、模型、专业任务、检查与校审、成果交付沿用同一个明确的项目身份；同名项目保持独立，未关联模型的项目显示关联入口，不自动借用最后打开的模型或样例。
+
+BIM、建筑、草图、工程计算、生产、资料与照片工作区已接入本机项目。工程工作迁移先预览，保留原始 JSON、资料档案、数值检查、未应用草稿和未映射字段；确认后重新计算，重复导入幂等，撤销保留来源历史。保存与切页使用版本冲突检查，失败保留当前输入。
+
+完整源码采用主 ZIP 与 vendor 配套 ZIP，附逐包、逐文件摘要和离线恢复器，保留原许可证及原生 DWG 对应源码，维持每包 25 MiB 门槛。本轮是 WP-002 / WP-003 / WP-009 的明确本机接续与分发范围；云端统一项目、完整任务模型回写和全专业工程验收继续按总体规划推进。
+
+[本版范围与使用](docs/RELEASE_0_22_0.md) · [工作包验证记录](docs/work-packages/WP-002/validation.json) · [项目首页](https://tensorarchitect.cxs503.workers.dev/) · [线上版本](https://tensorarchitect.cxs503.workers.dev/build-info.json)
 
 ## v0.21.1 首页移动布局修复
 

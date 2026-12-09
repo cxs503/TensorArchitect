@@ -1,0 +1,118 @@
+{
+  "format": "tensorarchitect-model-workspace-browser-validation",
+  "workPackage": "WP-002",
+  "scenarioIds": [
+    "SCN-001",
+    "SCN-007",
+    "SCN-010"
+  ],
+  "startedAt": "2026-12-09T05:31:34.902Z",
+  "scope": "Real local Chromium UI; public synthetic models, engineering inputs and legacy workspaces; no cloud or professional-engineering verification",
+  "sourceBefore": {
+    "dist/bim-ui.js": "c2d5b1ddd945b86e08febd6995c1a35caa2356337f4910923a547124faa223e2",
+    "dist/building-ui.js": "4b38a254b6f3515c1f72d03319c4aa635c9e22c0ba18e11b555e6134b11484c9",
+    "dist/construction-ui.js": "2e1211f9ba2515eb76b49015d043f80d3b5281535c7ef254d9bf9b8b0de53a98",
+    "dist/bim.html": "d1e473486b5474b112785eac83b666fde3b1f9c89b96710acebbb3ab1f772eb8",
+    "dist/building.html": "453d903bcf89dc293d84b728c5a97e7512f5750eaf09a5f00db281d64c16ffe6",
+    "dist/construction.html": "b3010a0d97d2a7d0daff84301a98ca1ca3c89f2fd4ba109b2a78f13dcbdc352f",
+    "dist/project-shell.js": "7e49f3b32b8c24e64d783745ad0d6cb7a5f1c70dcea2be6202525e8659e2e550",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/core/platform-project.js": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+    "dist/core/project/platform-storage.js": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+    "dist/core/building-library.js": "44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d"
+  },
+  "checks": [
+    {
+      "id": "model-connection",
+      "title": "Empty canonical project shows explicit model choices without an automatic sample",
+      "status": "passed",
+      "durationMs": 1517,
+      "projectId": "platform-48f97fcc-873c-497b-bde8-783564945ec0",
+      "documentId": "document-924e95f4-af24-4d40-8d08-d872328c07e1",
+      "explicitTemplateClick": true
+    },
+    {
+      "id": "building-drafts",
+      "title": "Building preserves invalid unapplied fields and design feedback across BIM navigation and refresh",
+      "status": "failed",
+      "durationMs": 17868,
+      "error": "page.waitForFunction: Timeout 15000ms exceeded.\n    at /workspace/scratch/4cf20b824f41/TensorArchitect/scripts/validate-project-models.mjs:121:16\n    at async check (/workspace/scratch/4cf20b824f41/TensorArchitect/scripts/validate-project-models.mjs:27:21)\n    at async file:///workspace/scratch/4cf20b824f41/TensorArchitect/scripts/validate-project-models.mjs:111:3"
+    }
+  ],
+  "pageErrors": [],
+  "dialogs": [],
+  "blockedExternalRequests": [],
+  "apiRequests": [
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/building/status",
+      "method": "GET"
+    },
+    {
+      "path": "/api/projects/status",
+      "method": "GET"
+    }
+  ],
+  "mutationRequests": [],
+  "productionCloudWrites": 0,
+  "professionalVerification": false,
+  "browserVersion": "158.0.8127.0",
+  "baseURL": "http://127.0.0.1:34863/",
+  "fixtures": {
+    "publicSynthetic": true,
+    "projectIds": [
+      "platform-306bd0fa-27e5-49b4-b670-51162d6fd5ab",
+      "platform-7c0b53eb-80e0-4fb5-a381-7f5ec451611a",
+      "platform-48f97fcc-873c-497b-bde8-783564945ec0",
+      "platform-967a798f-6267-43f8-aff5-0e8f74013cb3"
+    ],
+    "modelIds": [
+      "document-a6a6164f-0fdb-41af-879d-19cc1fc8a797",
+      "document-a8060dc0-9966-4f55-a2de-49bf2420ae17",
+      "document-dcdfaeee-baae-453d-a0f7-efd12945dcbe",
+      "document-2d12f4af-eeb2-4188-b1d2-5d4a42de7e89"
+    ],
+    "legacyWorkspaceIds": [
+      "public-construction-A",
+      "public-construction-B"
+    ]
+  },
+  "status": "failed",
+  "failure": "page.waitForFunction: Timeout 15000ms exceeded.\n    at /workspace/scratch/4cf20b824f41/TensorArchitect/scripts/validate-project-models.mjs:121:16\n    at async check (/workspace/scratch/4cf20b824f41/TensorArchitect/scripts/validate-project-models.mjs:27:21)\n    at async file:///workspace/scratch/4cf20b824f41/TensorArchitect/scripts/validate-project-models.mjs:111:3",
+  "failurePage": {
+    "url": "http://127.0.0.1:34863/building.html?platformProject=platform-306bd0fa-27e5-49b4-b670-51162d6fd5ab&project=document-a6a6164f-0fdb-41af-879d-19cc1fc8a797",
+    "title": "TensorArchitect · 建筑项目工作台",
+    "visibleErrors": [],
+    "mainInert": false,
+    "bodyExcerpt": "TA\nTensorArchitect\n工程项目工作平台\n当前本机项目\n全部本机项目\nWP-002 空工程\nWP-002 明确选第二模型\nWP-002 同名工程\nWP-002 同名工程\n新建项目\n全部项目\n项目总览\n资料与条件\n模型与方案\n专业任务\n检查与校审\n成果交付\nBIM 模型\n建筑方案\n草图与出图\n照片重建\n\nWP-002 同名工程 · S0 资料接收 · 本机项目\n\n跳到建筑项目工作台\nT\nA\nTensorArchitect\n建筑项目工作台\n模型与平面\n任务书\n方案比选\n任务与验收\n校核与协同 0\n版本与交付\nBIM 工作台\n建筑谱系\n立面专项\nGitHub\nARCHITECTURAL PROJECT\n项目输入\n版本 2\n已保存到本机项目库 · 修订 2\n↶\n新建样例\n打开项目\n保存文件\n导出协调草案\n项目库与历史\n另存项目副本\n保存到云端\n本机项目可用 · 云端状态见项目库\n\n此项目包含 BIM 构件与信息。本页显示和编辑基础建筑；完整结构、机电、材料、工程量和协调交付请进入 BIM 工作台。\n\n继续编辑同一 BIM 项目\n项目对象\n11 项\n当前楼层\n1层 · 0 m\n2层 · 3.6 m\n空间\n墙\n门窗\n楼层\n建筑\n场地\n公共走道\n交通 · 65.76 m²\n楼梯预留 A\n楼梯预留 · 18.86 m²\n办公空间 1\n办公 · 58 m²\n办公空间 5\n办公 · 58 m²\n服务空间 1\n服务 · 30 m²\n待分配备用空间 A · 非任务书房间\n其他 · 28.12 m²\n楼梯预留 B\n楼梯预留 · 19.1 m²\n办公空间 3\n办公 · 58 m²\n会议空间 1\n会议 · 45 m²\n会议空间 3\n会议 · 45 m²\n待分配备用空间 B · 非任务书房间\n其他 · 28.28 m²\n＋ 添加空间\n\n选择对象后编辑。坐标和尺寸使用米。\n\n楼层平面\n三维\n总图\n剖切\n空间标注\n复位\n办公楼 / 1层\n点击对象选择 · 拖动平移 · 单位 m\n几何楼层总面积\n1,008m²\n空间净面积\n908.2m²\n空间 / 楼层\n22 / 2\n未通过项\n0项\n当前楼层空间表\n11 个空间 · 净面积 454.12 m²\n空间\t用途\t净尺寸 / m\t净面积 / m²\t需求关联\n公共走道\nL01-CIRC\n\t交通\t27.4 × 2.4\t65.76\t未关联\n楼梯预留 A\nL01-STAIR-A\n\t楼梯预留\t2.6 × 7.25\t18.86\t未关联\n办公空间 1\nL01-P-OFFICE-1\n\t办公\t7.99 × 7.25\t58\t办公空间\n办公空间 5\nL01-P-OFFICE-5\n\t办公\t7.99 × 7.25\t58\t办公空间\n服务空间 1\nL01-P-SERVICE-1\n\t服务\t4.14 × 7.25\t30\t服务空间\n待分配备用空间 A · 非任务书房间\nL01-RESERVE-A\n\t其他\t3.88 × 7.25\t28.12\t未关联\n楼梯预留 B\nL01-STAIR-B\n\t楼梯预留\t2.6 × 7.35\t19.1\t未关联\n办公空间 3\nL01-P-OFFICE-3\n\t办公\t7.9 × 7.35\t58\t办公空间\n会议空间 1\nL01-P-MEETING-1\n\t会议\t6.13 × 7.35\t45\t会议空间\n会议空间 3\nL01-P-MEETING-3\n\t会议\t6.13 × 7.35\t45\t会议空间\n待分配备用空间 B · 非任务书房间\nL01-RESERVE-B\n\t其他\t3.85 × 7.35\t28.28\t未关联\n空间属性\nL01-CIRC\n名称\n空间用途\n办公\n会议\n门厅 / 公共\n服务\n交通\n楼梯预留\n电梯预留\n居住\n储藏\n其他\n关联需求\n不关联\n办公空间\n会议空间\n服务空间\n所属楼层\n1层\n2层\n局部 X / m\n局部 Y / m\n空间净宽 / m\n空间净深 / m\n\n净面积 65.76 m² · 房间调整后核对相邻墙、门位与交通连接。\n\n锁定此对象\n应用修改\n删除此对象\n\n移动内隔墙时可预览两侧净空间与接墙的联动结果。普通属性修改保留独立编辑方式，相关问题进入协调清单。\n\nTensorArchitect · 项目、空间与构件使用同一模型。\n矩形建筑与正交墙体 · 协调草案阶段"
+  },
+  "finishedAt": "2026-12-09T05:31:55.559Z",
+  "sourceAfter": {
+    "dist/bim-ui.js": "c2d5b1ddd945b86e08febd6995c1a35caa2356337f4910923a547124faa223e2",
+    "dist/building-ui.js": "4b38a254b6f3515c1f72d03319c4aa635c9e22c0ba18e11b555e6134b11484c9",
+    "dist/construction-ui.js": "2e1211f9ba2515eb76b49015d043f80d3b5281535c7ef254d9bf9b8b0de53a98",
+    "dist/bim.html": "d1e473486b5474b112785eac83b666fde3b1f9c89b96710acebbb3ab1f772eb8",
+    "dist/building.html": "453d903bcf89dc293d84b728c5a97e7512f5750eaf09a5f00db281d64c16ffe6",
+    "dist/construction.html": "b3010a0d97d2a7d0daff84301a98ca1ca3c89f2fd4ba109b2a78f13dcbdc352f",
+    "dist/project-shell.js": "7e49f3b32b8c24e64d783745ad0d6cb7a5f1c70dcea2be6202525e8659e2e550",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/core/platform-project.js": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+    "dist/core/project/platform-storage.js": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+    "dist/core/building-library.js": "44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d"
+  }
+}

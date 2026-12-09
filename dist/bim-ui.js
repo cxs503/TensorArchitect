@@ -9,6 +9,8 @@ import * as BIMExchange from './core/bim-exchange.js';
 import {BimViewer, BIM_DISCIPLINE_COLOURS, matchesBimFilters} from './bim-viewer.js';
 import {installBimWorkspace} from './bim-workspace-ui.js';
 import {federationObjects} from './core/bim-federation.js';
+import {readPlatformProjectContext} from './core/platform-project.js';
+import {adoptLocalWorkspace, getPlatformLibrary, loadProjectModel, projectHref, registerProjectNavigationGuard, prepareProjectNavigation, requireModelConnection, announceProjectSave} from './core/project/browser-context.js';
 
 const ACTIVE_DOCUMENT_KEY = 'tensorarchitect-building-active-document-v1';
 const clone = value => structuredClone(value);
@@ -129,9 +131,10 @@ export function bimPropertyValue(type, value) {
 
 export async function bootBimWorkbench(documentRoot = document) {
   const $ = id => documentRoot.getElementById(id);
+  $('main').inert=true;
   const state = {project:null,objects:[],quantities:null,checks:null,selection:null,page:'model',filters:{levelId:'',discipline:'',category:'',search:''},
     materialId:null,typeId:null,documentBusy:false,checking:false,history:null,versionId:'',dirtyForms:false,formDrafts:new Map()};
-  let library = null, session = null, channel = null, toastTimer, workspace = null;
+  let library = null, session = null, channel = null, toastTimer, workspace = null, platformProject = null, activeDocumentId = null, navigatingRecord = false;
   const showError = error => { $('error-banner').textContent = error?.message || String(error || ''); $('error-banner').hidden = !error; };
   const toast = message => { clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,4200); };
   const attempt = task => Promise.resolve().then(()=>{showError(null);return task();}).catch(showError);
@@ -168,19 +171,26 @@ export async function bootBimWorkbench(documentRoot = document) {
   }
   function remember(record) {
     try {localStorage.setItem(ACTIVE_DOCUMENT_KEY,record.id);} catch {}
-    const url=new URL(location.href);url.searchParams.set('project',record.id);history.replaceState(null,'',url);
-    $('building-link').href='./building.html?project='+encodeURIComponent(record.id);
-    $('construction-link').href='./construction.html?project='+encodeURIComponent(record.id);
+    $('building-link').href=projectHref('./building.html',platformProject,{buildingDocumentId:record.id});
+    $('construction-link').href=projectHref('./construction.html',platformProject,{buildingDocumentId:record.id});
   }
   function createSession(record) {
     session=new BuildingSession(library,{onChange:persistenceChanged,onCommit:committed=>{
       channel?.postMessage({id:committed.id,revision:committed.revision});
+      announceProjectSave('building',committed.revision);
       if(state.page==='library')refreshLibrary().catch(showError);
     }});
     session.attach(record);remember(record);
   }
   async function openRecord(record) {
     if (!record) throw new Error('项目记录不存在。');
+    if (record.id !== activeDocumentId) {
+      navigatingRecord=true;
+      try{await prepareProjectNavigation('./bim.html');}finally{navigatingRecord=false;}
+      const project=await adoptLocalWorkspace('building',record.id,{name:record.project.name,preferCurrent:false,activate:false});
+      location.assign(projectHref('./bim.html',project,{buildingDocumentId:record.id}));
+      return;
+    }
     state.project=normalizeBuildingProject(record.project);state.history=createBimHistory(state.project);
     state.selection=null;state.checks=null;state.versionId='';state.filters={levelId:'',discipline:'',category:'',search:''};state.dirtyForms=false;state.formDrafts.clear();
     for(const form of documentRoot.querySelectorAll('form[data-draft-key]'))form.dataset.dirty='false';
@@ -188,9 +198,15 @@ export async function bootBimWorkbench(documentRoot = document) {
   }
   async function documentOperation(task) {
     if (state.documentBusy) throw new Error('正在处理项目文件，请稍候。');
+    assertAppliedForms();
     state.documentBusy=true;
     try {if(session?.status.dirty)await session.flush();return await task();}
     finally {state.documentBusy=false;}
+  }
+  function assertAppliedForms() {
+    if(state.dirtyForms || state.formDrafts.size || (state.project && $('project-name').value!==state.project.name)) {
+      throw Object.assign(new Error('当前 BIM 表单仍有未应用输入，请先应用或重置表单后再切换项目或入口。'),{code:'UNSAVED_PROJECT_WORK'});
+    }
   }
   function updateProject(next, message = '已更新项目') {
     if (state.documentBusy) throw new Error('正在切换项目，请等待文件操作完成。');
@@ -216,17 +232,27 @@ export async function bootBimWorkbench(documentRoot = document) {
   }
 
   try {
+    const context=readPlatformProjectContext();
     library=await openBuildingLibrary();
-    const requested=new URLSearchParams(location.search).get('project');let preferred=requested;
-    if(!preferred)try {preferred=localStorage.getItem(ACTIVE_DOCUMENT_KEY);}catch{}
-    let record=preferred?await library.get(preferred):null;
-    if(requested&&!record)showError(new Error('所选本机文档不存在，已打开可用项目。'));
+    let record=await loadProjectModel(context.projectId);
+    if(context.projectId&&!record){requireModelConnection();library.close();return {needsModel:true};}
+    let preferred=null;
+    if(!record)try {preferred=localStorage.getItem(ACTIVE_DOCUMENT_KEY);}catch{}
+    if(!record&&preferred)record=await library.get(preferred);
     if(!record){const all=await library.list();record=all[0]?await library.get(all[0].id):await library.create(createBimDemoProject());}
+    platformProject=context.projectId?await(await getPlatformLibrary()).get(context.projectId):await adoptLocalWorkspace('building',record.id,{name:record.project.name});
+    activeDocumentId=record.id;
     state.project=normalizeBuildingProject(record.project);state.history=createBimHistory(state.project);createSession(record);
   } catch(error) {
-    state.project=createBimDemoProject();state.history=createBimHistory(state.project);
-    persistenceChanged({state:'error',error});showError(new Error('原始存档未被覆盖。'+error.message));
+    persistenceChanged({state:'error',error});showError(new Error('项目载入未完成，原始存档保持原样。'+error.message));
+    library?.close();return {error};
   }
+  const unregisterNavigation=registerProjectNavigationGuard(async()=>{
+    if(state.documentBusy&&!navigatingRecord)throw new Error('正在处理 BIM 项目文件，请等待完成后切换。');
+    assertAppliedForms();
+    if(!session)throw new Error('当前 BIM 内容尚未写入本机，请先下载项目文件。');
+    await session.flush();
+  });
   if(typeof BroadcastChannel!=='undefined'){
     channel=new BroadcastChannel('tensorarchitect-building-documents');
     channel.onmessage=event=>{if(event.data?.id===session?.record?.id&&event.data.revision>session.record.revision)session.inspectExternalChange().catch(showError);};
@@ -479,9 +505,9 @@ export async function bootBimWorkbench(documentRoot = document) {
   $('project-list').onclick=event=>{const button=event.target.closest('[data-open-document]');if(button)attempt(()=>documentOperation(async()=>{await openRecord(await library.get(button.dataset.openDocument));page('model');toast('已打开本机项目');}));};
   $('revision-list').onclick=event=>{const button=event.target.closest('[data-restore-revision]');if(button)attempt(async()=>{const record=await library.getRevision(session.record.id,Number(button.dataset.restoreRevision));updateProject(record.project,'已恢复历史内容为新修订');});};
   $('refresh-library').onclick=()=>attempt(refreshLibrary);
-  const fork=()=>attempt(async()=>{if(!library)throw new Error('项目库不可用，请下载 JSON 保存当前内容。');const record=session?await session.fork(state.project):await library.create(state.project);await openRecord(record);toast('已保存独立文档副本');});
+  const fork=()=>attempt(async()=>{assertAppliedForms();if(!library)throw new Error('项目库不可用，请下载 JSON 保存当前内容。');const record=session?await session.fork(state.project):await library.create(state.project);await openRecord(record);toast('已保存独立文档副本');});
   $('fork-project').onclick=fork;$('storage-fork').onclick=fork;
-  $('storage-reload').onclick=()=>attempt(async()=>{const record=await session.loadLatest(state.project);await openRecord(record);toast('已备份当前内容并载入最新修订');});
+  $('storage-reload').onclick=()=>attempt(async()=>{assertAppliedForms();const record=await session.loadLatest(state.project);await openRecord(record);toast('已备份当前内容并载入最新修订');});
   $('storage-retry').onclick=()=>attempt(async()=>{await session.retry();toast('本机保存已完成');});
   $('storage-download').onclick=saveJson;
   $('new-project').onclick=()=>attempt(()=>documentOperation(async()=>{if(!library)throw new Error('请先下载当前项目。本机项目库不可用，无法安全切换文档。');await openRecord(await library.create(createBimProject()));page('model');toast('已新建 BIM 项目');}));
@@ -551,8 +577,8 @@ export async function bootBimWorkbench(documentRoot = document) {
   for(const eventName of ['input','change'])documentRoot.addEventListener(eventName,event=>{const form=event.target.closest('form');if(form){state.dirtyForms=true;form.dataset.dirty='true';captureForm(form);}});
   globalThis.addEventListener('beforeunload',event=>{if(session?.status.dirty||state.dirtyForms){event.preventDefault();event.returnValue='';}});
   globalThis.addEventListener('focus',()=>session?.inspectExternalChange().catch(showError));
-  render();configureSection();
-  return {state,viewer,get session(){return session;},get library(){return library;},updateProject,selectObject,page,flush:()=>session?.flush(),destroy(){workspace?.destroy();viewer.destroy();channel?.close();library?.close();}};
+  render();configureSection();$('main').inert=false;
+  return {state,viewer,get session(){return session;},get library(){return library;},updateProject,selectObject,page,flush:()=>session?.flush(),destroy(){unregisterNavigation();workspace?.destroy();viewer.destroy();channel?.close();library?.close();}};
 }
 
 if(typeof document!=='undefined'&&document.getElementById('bim-canvas'))bootBimWorkbench().catch(error=>{

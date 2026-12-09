@@ -1,0 +1,28 @@
+{
+  "status": "verified",
+  "version": "0.22.0",
+  "files": 1157,
+  "planningFilesVerified": 10,
+  "packages": [
+    {
+      "name": "TensorArchitect-v0.22.0-source.zip",
+      "bytes": 8294730,
+      "sha256": "6bd5f8f8b84ba1e9106ca4910728fd0851625f4ca1dd27bcefd12e9914b30e94",
+      "role": "source"
+    },
+    {
+      "name": "TensorArchitect-v0.22.0-source-vendor-001.zip",
+      "bytes": 17803098,
+      "sha256": "b1f38e454682354c0cc303c58531b15da1ead25390cd79e9543a55b6da539fe1",
+      "role": "vendor"
+    }
+  ],
+  "expandedBytes": 60780712,
+  "output": null,
+  "scope": "Actual v0.22.0 local pre-CI packaging snapshot; later documentation/release-generated records change the final distribution. Final published package identity must come from CI and live download verification.",
+  "archiveRegressionTests": {
+    "passed": 22,
+    "failed": 0
+  },
+  "originalAssetLimitBytes": 26214400
+}

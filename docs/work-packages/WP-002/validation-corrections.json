@@ -1,0 +1,31 @@
+{
+  "format": "tensorarchitect-validation-corrections",
+  "scope": "Failures retained before final current-source reruns; no engineering approval inferred.",
+  "records": [
+    {
+      "report": "continuity-initial-failure.json",
+      "resolution": "The old engineering importer correctly rejects unknown fields; the acceptance now asserts the rejection, then imports a supported source. Unknown-field retention remains tested through the migration adapter."
+    },
+    {
+      "report": "continuity-restore-status-failure.json",
+      "resolution": "Production restored its inputs but showed the default unsaved footer; the UI now displays the actual restored project revision and marks results for regeneration."
+    },
+    {
+      "report": "continuity-project-name-failure.json",
+      "resolution": "A canonical project without a model previously kept the generic production name; it now initializes an empty workspace named after the selected project without inventing a model."
+    },
+    {
+      "report": "continuity-navigation-wait-failure.json",
+      "resolution": "The browser test waited for the old page to be idle while an asynchronous save guard was still running. It now waits for the intended destination URL and its loaded document."
+    },
+    {
+      "report": "initial-full-tests.log",
+      "results": {
+        "tests": 1554,
+        "passed": 1545,
+        "failed": 9
+      },
+      "resolution": "Five independent geometry checks lacked the pinned local IfcOpenShell dependency, installed in an isolated QA environment. Four failing test entries came from the launch VM harness missing new project/navigation dependencies; the harness now uses real shared IndexedDB/guards, retains original backup assertions and adds guard/alias/navigation failure recovery cases."
+    }
+  ]
+}

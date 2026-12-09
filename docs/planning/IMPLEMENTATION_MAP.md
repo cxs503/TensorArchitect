@@ -4,7 +4,7 @@
 
 盘点基线：`6ffcc31c35ef07768b667877e1d637bf377262e8` / v0.21.1，日期 2026-12-09。
 
-清单包含 **36 项工程需求、26 组能力、18 个工作包、13 个验收场景、16 个现有页面入口**。
+清单包含 **36 项工程需求、26 组能力、18 个工作包、15 个验收场景、16 个现有页面入口**。
 
 ## 状态口径
 
@@ -15,14 +15,14 @@
 | 工作包 | 优先级 | 工程目的 | 前置依赖 | 状态 |
 | --- | --- | --- | --- | --- |
 | WP-001 | P0 | 建立工程总体规划及开发约束 | — | 已有本工作包验收记录 |
-| WP-002 | P0 | 统一项目身份、项目列表与工作空间 | WP-001 | 待实施 / 待验收 |
-| WP-003 | P0 | 旧工作区、资料与检查无损迁移 | WP-002 | 待实施 / 待验收 |
+| WP-002 | P0 | 统一项目身份、项目列表与工作空间 | WP-001 | 进行中 |
+| WP-003 | P0 | 旧工作区、资料与检查无损迁移 | WP-002 | 进行中 |
 | WP-004 | P1 | 统一Agent、Mission与专业任务编排 | WP-002、WP-003 | 待实施 / 待验收 |
 | WP-005 | P1 | 模型回写、版本差异与变更影响 | WP-003、WP-004 | 待实施 / 待验收 |
 | WP-006 | P1 | 统一成果目录与CAD/BIM交付任务 | WP-003、WP-005 | 待实施 / 待验收 |
 | WP-007 | P1 | 真实方案文件到可编辑语义模型 | WP-002、WP-003 | 待实施 / 待验收 |
 | WP-008 | P1 | 统一标准适用性、问题与专业校审 | WP-002、WP-003 | 待实施 / 待验收 |
-| WP-009 | P1 | 执行器、存储、协作和可恢复运行 | WP-002 | 待实施 / 待验收 |
+| WP-009 | P1 | 执行器、存储、协作和可恢复运行 | WP-002 | 进行中 |
 | WP-010 | P2 | 结构整体、板壳墙与基础分析深化 | WP-005 | 待实施 / 待验收 |
 | WP-011 | P2 | 构件设计、配筋连接与施工节点 | WP-010 | 待实施 / 待验收 |
 | WP-012 | P2 | 暖通热湿、系统设备与全年能碳 | WP-005 | 待实施 / 待验收 |
@@ -702,11 +702,11 @@
 
 ### WP-002
 
-**统一项目身份、项目列表与工作空间** · P0 · 待实施 / 待验收
+**统一项目身份、项目列表与工作空间** · P0 · 进行中
 
 依赖：WP-001。需求：REQ-001、REQ-002、REQ-030、REQ-034。
 
-复用能力：CAP-001、CAP-006、CAP-008、CAP-025。验收场景：SCN-001、SCN-007、SCN-010。
+复用能力：CAP-001、CAP-006、CAP-008、CAP-025。验收场景：SCN-001、SCN-007、SCN-010、SCN-014。
 
 **应交付**
 
@@ -722,11 +722,11 @@
 
 ### WP-003
 
-**旧工作区、资料与检查无损迁移** · P0 · 待实施 / 待验收
+**旧工作区、资料与检查无损迁移** · P0 · 进行中
 
 依赖：WP-002。需求：REQ-003、REQ-004、REQ-005、REQ-010。
 
-复用能力：CAP-001、CAP-002、CAP-003、CAP-004、CAP-022。验收场景：SCN-001、SCN-002、SCN-003、SCN-004。
+复用能力：CAP-001、CAP-002、CAP-003、CAP-004、CAP-022。验收场景：SCN-001、SCN-002、SCN-003、SCN-004、SCN-014。
 
 **应交付**
 
@@ -842,11 +842,11 @@
 
 ### WP-009
 
-**执行器、存储、协作和可恢复运行** · P1 · 待实施 / 待验收
+**执行器、存储、协作和可恢复运行** · P1 · 进行中
 
 依赖：WP-002。需求：REQ-030、REQ-031、REQ-034。
 
-复用能力：CAP-007、CAP-010、CAP-025。验收场景：SCN-007、SCN-010。
+复用能力：CAP-007、CAP-010、CAP-025。验收场景：SCN-007、SCN-010、SCN-015。
 
 **应交付**
 
@@ -1194,6 +1194,31 @@
 - 可读台账与机器清单同步；门禁明确仅验证计划契约，不认证工程正确性或部署。
 
 本场景执行证据：[tests/platform-plan.test.mjs](../../tests/platform-plan.test.mjs) · [docs/planning/validation.json](../../docs/planning/validation.json)。
+
+### SCN-014
+
+**本机项目连续工作与旧工程输入迁移** · 已执行本场景验证
+
+关联需求：REQ-001、REQ-002、REQ-003、REQ-004、REQ-005、REQ-010、REQ-030、REQ-034。
+
+- 两个同名项目保持独立身份，主要工作区按显式项目读取；没有关联模型的项目不自动借用全局模型或样例。
+- BIM、建筑、资料、工程计算、生产与草图/照片接入在各自实际支持范围保持本机项目，导航与恢复保留输入草稿；CAS冲突拒绝覆盖。
+- 工程工作迁移先预览，保留原始文本、档案、数值检查、未应用草稿和未支持字段；重复迁移幂等，回退不覆盖后续编辑。
+- 使用公开合成资料验证本机工作链路；不将该范围标为云端协作或实际工程签审完成。
+
+本场景执行证据：[docs/work-packages/WP-002/validation.json](../../docs/work-packages/WP-002/validation.json) · [docs/work-packages/WP-002/browser-validation.json](../../docs/work-packages/WP-002/browser-validation.json) · [docs/work-packages/WP-002/model-workspace-browser.final.json](../../docs/work-packages/WP-002/model-workspace-browser.final.json) · [docs/work-packages/WP-003/source-workspace-browser.final.json](../../docs/work-packages/WP-003/source-workspace-browser.final.json) · [tests/platform-project.test.mjs](../../tests/platform-project.test.mjs) · [tests/production-project-migration.test.mjs](../../tests/production-project-migration.test.mjs) · [tests/project-context-ui.test.mjs](../../tests/project-context-ui.test.mjs) · [tests/project-model-context.test.mjs](../../tests/project-model-context.test.mjs) · [docs/work-packages/WP-002/ci-validation-corrections.json](../../docs/work-packages/WP-002/ci-validation-corrections.json) · [docs/work-packages/WP-002/browser-validation.ci-correction.json](../../docs/work-packages/WP-002/browser-validation.ci-correction.json) · [docs/work-packages/WP-003/source-workspace-browser.ci-correction.json](../../docs/work-packages/WP-003/source-workspace-browser.ci-correction.json)。
+
+### SCN-015
+
+**完整源码分包校验与离线恢复** · 待实施 / 待执行验收
+
+关联需求：REQ-030、REQ-031、REQ-034。
+
+- 主包和所有配套包均低于原25MiB限制；源码、治理文件、版权和原生运行时对应源码全部进入完整清单。
+- 标准库恢复器在写目标前验证所有包和每个文件；缺包、篡改、重复路径、链接和路径逃逸拒绝恢复，目标已有内容不被静默覆盖。
+- 实际发布的整组源码能够离线完整重组，重复恢复幂等，网页下载入口列明配套包和恢复说明。
+
+本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
 
 ## 当前页面的迁移归属
 

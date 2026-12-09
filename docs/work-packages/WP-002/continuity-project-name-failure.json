@@ -1,0 +1,73 @@
+{
+  "format": "tensorarchitect-project-continuity-browser",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T05:32:43.195Z",
+  "scope": "Local HTTP server, real Chromium and IndexedDB, synthetic project and source text. API availability is stubbed as unconfigured; no backend acceptance claim.",
+  "engineeringApproved": false,
+  "productionWrites": false,
+  "checks": [
+    {
+      "name": "The shared shell creates one explicit project identity and exposes six work areas",
+      "status": "passed",
+      "projectId": "platform-0068d576-d7c8-4ba4-a443-1876b380e397"
+    },
+    {
+      "name": "A project without a model opens explicit connection choices and creates no substitute model",
+      "status": "passed"
+    },
+    {
+      "name": "An explicitly requested provisional template is linked to the same project",
+      "status": "passed",
+      "buildingDocumentId": "document-a1901203-118e-4389-8fc2-8a586e63c94d"
+    },
+    {
+      "name": "BIM to engineering carries both canonical identity and the actual selected model",
+      "status": "passed"
+    },
+    {
+      "name": "The original engineering importer rejects unsupported fields explicitly and keeps the current model intact",
+      "status": "passed"
+    },
+    {
+      "name": "Navigation saves unfinished engineering input and the exact original uploaded text without parsing away the draft",
+      "status": "passed"
+    },
+    {
+      "name": "Confirmed migration retains dossier, numeric checks, original input and unfinished draft, with no imported pass state",
+      "status": "passed",
+      "mappedJobs": 3,
+      "sourceSHA256": "fb257ae89ab1666aa006c3d1d9d4818d351f728356c54134a4aa114da204cf33"
+    },
+    {
+      "name": "Repeating the same project snapshot migration adds no task and preserves the source history",
+      "status": "passed"
+    },
+    {
+      "name": "Reload restores the same project inputs and migration records without restoring a prior approval or result",
+      "status": "passed"
+    },
+    {
+      "name": "Rollback removes mapped inputs while retaining the complete migration source and history",
+      "status": "passed"
+    }
+  ],
+  "pageErrors": [],
+  "mutations": [],
+  "browser": "158.0.8127.0",
+  "status": "failed",
+  "error": {
+    "name": "TimeoutError",
+    "message": "page.waitForFunction: Timeout 20000ms exceeded.",
+    "stack": "page.waitForFunction: Timeout 20000ms exceeded.\n    at /workspace/scratch/4cf20b824f41/TensorArchitect/scripts/validate-project-continuity.mjs:109:39"
+  },
+  "finishedAt": "2026-12-09T05:33:24.650Z",
+  "sourceHashes": {
+    "scripts/validate-project-continuity.mjs": "386333bf007487e9d4d1febe7434b2705e2cec000f83cffe918845a021fb792f",
+    "dist/project-shell.js": "7e49f3b32b8c24e64d783745ad0d6cb7a5f1c70dcea2be6202525e8659e2e550",
+    "dist/project-shell.css": "43529c09f7cb6fdf765f2d2c1f4a787ca279995479e8b4ec73dcc12c753bc996",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/engineering-ui.js": "71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de",
+    "dist/design-production-ui.js": "37f6a0e7ad6449cc13bd4d8e9841cec4580499c427f77964501aa1cc1f13524a",
+    "dist/agent-ui.js": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0"
+  }
+}

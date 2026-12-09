@@ -1,0 +1,117 @@
+{
+  "format": "tensorarchitect-project-continuity-browser",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T05:55:35.084Z",
+  "scope": "Local HTTP server, real Chromium and IndexedDB, synthetic project and source text. API availability is stubbed as unconfigured; no backend acceptance claim.",
+  "engineeringApproved": false,
+  "productionWrites": false,
+  "checks": [
+    {
+      "name": "The shared shell creates one explicit project identity and exposes six work areas",
+      "status": "passed",
+      "projectId": "platform-51bf82e1-e63b-4769-9fa4-7a9dd0fb2438"
+    },
+    {
+      "name": "A project without a model opens explicit connection choices and creates no substitute model",
+      "status": "passed"
+    },
+    {
+      "name": "An explicitly requested provisional template is linked to the same project",
+      "status": "passed",
+      "buildingDocumentId": "document-686ae1bc-74d6-4726-b9c4-148d94548c25"
+    },
+    {
+      "name": "BIM to engineering carries both canonical identity and the actual selected model",
+      "status": "passed"
+    },
+    {
+      "name": "The original engineering importer rejects unsupported fields explicitly and keeps the current model intact",
+      "status": "passed"
+    },
+    {
+      "name": "Navigation saves unfinished engineering input and the exact original uploaded text without parsing away the draft",
+      "status": "passed"
+    },
+    {
+      "name": "Confirmed migration retains dossier, numeric checks, original input and unfinished draft, with no imported pass state",
+      "status": "passed",
+      "mappedJobs": 3,
+      "sourceSHA256": "b352f4c66cc3e93352a098912ba9ce41db81e06231815aa95551f6e8a81615f1"
+    },
+    {
+      "name": "Repeating the same project snapshot migration adds no task and preserves the source history",
+      "status": "passed"
+    },
+    {
+      "name": "Reload restores the same project inputs and migration records without restoring a prior approval or result",
+      "status": "passed"
+    },
+    {
+      "name": "Rollback removes mapped inputs while retaining the complete migration source and history",
+      "status": "passed"
+    },
+    {
+      "name": "A second project with the same display name has separate identity and no inherited model, draft or migration",
+      "status": "passed",
+      "projectId": "platform-29884e4d-5aed-457f-88c3-60b056f78e59"
+    },
+    {
+      "name": "Switching projects and returning restores each project’s own unfinished draft",
+      "status": "passed"
+    },
+    {
+      "name": "An unrelated task URL is rejected before being displayed as part of the current project",
+      "status": "passed"
+    },
+    {
+      "name": "An explicit foreign model document is rejected without choosing a last active model",
+      "status": "passed"
+    },
+    {
+      "name": "The project overview and six navigation targets fit 1440px",
+      "status": "passed",
+      "viewport": 1440
+    },
+    {
+      "name": "The project overview and six navigation targets fit 768px",
+      "status": "passed",
+      "viewport": 768
+    },
+    {
+      "name": "The project overview and six navigation targets fit 390px",
+      "status": "passed",
+      "viewport": 390
+    },
+    {
+      "name": "The project overview and six navigation targets fit 320px",
+      "status": "passed",
+      "viewport": 320
+    },
+    {
+      "name": "A goal entered before project creation is saved into one project and follows navigation into professional work",
+      "status": "passed"
+    },
+    {
+      "name": "Concurrent first engineering save and navigation create one project and keep the complete input",
+      "status": "passed"
+    },
+    {
+      "name": "The acceptance run made no server mutation and raised no browser exception",
+      "status": "passed"
+    }
+  ],
+  "pageErrors": [],
+  "mutations": [],
+  "browser": "158.0.8127.0",
+  "status": "passed",
+  "finishedAt": "2026-12-09T05:55:56.357Z",
+  "sourceHashes": {
+    "scripts/validate-project-continuity.mjs": "c0d95fd3283066bf1ad72e0e3ee02e08277345f9bb2b68e934b4a10bfb9b1376",
+    "dist/project-shell.js": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+    "dist/project-shell.css": "fa5c3bb506c7b01f42b3248f166e377dbe080cef808e1a78d4e436e8a76387df",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/engineering-ui.js": "71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de",
+    "dist/design-production-ui.js": "21a0c04d203b851d253a0d55155397337183449d8097fcf7b4f4aeac63f6ab3f",
+    "dist/agent-ui.js": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0"
+  }
+}

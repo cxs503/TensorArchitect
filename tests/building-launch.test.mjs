@@ -11,6 +11,7 @@ import {normalizeBuildingProject} from '../dist/core/building-project.js';
 import {serializeBuildingProject, parseBuildingProject} from '../dist/core/building-io.js';
 import {createProjectForType, resolveBuildingProfile} from '../dist/core/building-types.js';
 import {openBuildingLibrary} from '../dist/core/building-library.js';
+import {openPlatformProjectLibrary,withPlatformProjectContext} from '../dist/core/platform-project.js';
 import {BuildingSession} from '../dist/core/building-session.js';
 import {buildingLaunchDetails} from '../dist/building-ui.js';
 
@@ -204,9 +205,11 @@ async function launchUI(t) {
   const legacyRaw = ' \n' + JSON.stringify(currentProject, null, 3) + '\n\t';
   const activeStorage = memoryStorage({[BUILDING_STORAGE_KEY]: legacyRaw});
   const transferStorage = memoryStorage({[BUILDING_LAUNCH_KEY]: rawTransfer});
-  const store = await openBuildingLibrary({indexedDB: new IDBFactory(), name: 'building-launch-ui'});
-  t.after(() => store.close());
+  const indexedDB=new IDBFactory(),store = await openBuildingLibrary({indexedDB, name: 'building-launch-ui'});
+  const platform=await openPlatformProjectLibrary({indexedDB,name:'building-launch-ui'});
+  t.after(() => {store.close();platform.close();});
   const originalRecord = await store.create(currentProject);
+  const originalProject=await platform.ensureProjectForAlias({kind:'building',id:originalRecord.id,scope:'local'},{name:currentProject.name});
   const operations = [], hooks = {failure: null, saveGate: null};
   async function write(type, action, details = {}) {
     operations.push({type, phase: 'start', ...details});
@@ -246,6 +249,12 @@ async function launchUI(t) {
   for (const element of briefElements) briefElements[element.name] = element;
   $('brief-form').elements = briefElements;
   const location = new URL('https://tensorarchitect.example/building.html?launch=1');
+  const navigations=[],navigationGuards=new Set();
+  location.assign=href=>{
+    if(hooks.failure==='navigate')throw new Error('navigate storage full');
+    navigations.push(new URL(href,location).href);location.href=navigations.at(-1);
+    operations.push({type:'navigate',phase:'committed',href:location.href});
+  };
   const rendered = [];
   function render() {
     rendered.push(state.project.name);
@@ -262,6 +271,14 @@ async function launchUI(t) {
     serializeBuildingProject, parseBuildingProject, parseBuildingLaunch,
     buildingLaunchDetails, URLSearchParams, URL, clone: structuredClone,
     location, history: {replaceState(_state, _title, url) { location.href = new URL(url, location).href; }},
+    activeDocumentId:originalRecord.id,platformProject:originalProject,navigatingRecord:false,
+    projectHref:(href,project,options={})=>withPlatformProjectContext(href,{projectId:project.id,buildingDocumentId:options.buildingDocumentId},{base:location.href}),
+    registerProjectNavigationGuard:guard=>{navigationGuards.add(guard);return()=>navigationGuards.delete(guard);},
+    prepareProjectNavigation:()=>write('navigation-guard',async()=>{for(const guard of navigationGuards)await guard();}),
+    adoptLocalWorkspace:(kind,id,options)=>write('associate',async()=>{
+      assert.equal(options.preferCurrent,false);assert.equal(options.activate,false);
+      return platform.ensureProjectForAlias({kind,id,scope:'local'},{name:options.name});
+    }),
     localStorage: activeStorage, sessionStorage: transferStorage, showError,
     attempt(fn) {
       try {
@@ -290,12 +307,21 @@ async function launchUI(t) {
     sourceBetween('  function flushDrafts(){', '  function recordDesign('),
     sourceBetween('  function cancelDesign(', '  async function refreshConnection('),
     sourceBetween('  const captureDrafts=', "  $('form-draft-download').onclick="),
+    sourceBetween('  const unregisterNavigation=registerProjectNavigationGuard(', "  for(const id of ['design-brief','design-feedback'])"),
     sourceBetween("  $('undo-project').onclick=", "  $('new-project').onclick="),
   ].join('\n');
   vm.createContext(context);
   vm.runInContext(selected + '\nreviewLaunch();', context, {timeout: 1000});
   render();
-  return {$, state, context, session, store, hooks, operations, originalRecord, currentProject, incoming, rawTransfer, legacyRaw, oldContext, activeStorage, transferStorage, errors, downloads, rendered, attempts};
+  // A full navigation discards the old UI before the next page initializes. The
+  // DOM adapter re-enters the production record installer at that new boundary;
+  // the separate Chromium audit exercises the actual page destruction/reload.
+  async function finishNavigation(){
+    const target=new URL(navigations.at(-1));const record=await store.get(target.searchParams.get('project'));
+    context.activeDocumentId=record.id;context.platformProject=await platform.get(target.searchParams.get('platformProject'));
+    session.attach(record);await context.useStoredDocument(record);return record;
+  }
+  return {$, state, context, session, store, platform, hooks, operations, originalRecord, originalProject, currentProject, incoming, rawTransfer, legacyRaw, oldContext, activeStorage, transferStorage, errors, downloads, rendered, attempts,navigations,finishNavigation};
 }
 
 function editCurrentForms(ui) {
@@ -323,7 +349,7 @@ test('UI acceptance saves the current document and input draft before backing it
   ui.hooks.saveGate.release.resolve();
   await accepting;
   assert.deepEqual(ui.errors, []);
-  assert.deepEqual(ui.operations.filter(value => value.phase === 'committed').map(value => value.type), ['save', 'draft', 'backup', 'create']);
+  assert.deepEqual(ui.operations.filter(value => value.phase === 'committed').map(value => value.type), ['save', 'draft', 'backup', 'create','draft','navigation-guard','associate','navigate']);
   const old = await ui.store.get(ui.originalRecord.id);
   assert.equal(old.revision, 2);
   assert.equal(old.project.name, '已有办公项目 A · 离开前保存');
@@ -340,7 +366,12 @@ test('UI acceptance saves the current document and input draft before backing it
   assert.equal(backup.raw, serializeBuildingProject(old.project));
   assert.equal(backup.source, old.id);
   assert.equal(backup.reason, '载入类型草案前保留当前项目');
-  const incomingId = ui.session.record.id;
+  assert.equal(ui.navigations.length,1);
+  const target=new URL(ui.navigations[0]),incomingId=target.searchParams.get('project');
+  assert.equal(target.searchParams.get('page'),'brief');assert.notEqual(target.searchParams.get('platformProject'),ui.originalProject.id);
+  assert.equal(ui.session.record.id,old.id,'The prior page retains its own document until the full navigation finishes');
+  assert.equal((await ui.platform.findByAlias({kind:'building',id:incomingId,scope:'local'})).id,target.searchParams.get('platformProject'));
+  await ui.finishNavigation();
   assert.notEqual(incomingId, old.id, 'A matching model ID must not overwrite the previous library document');
   assert.equal(ui.session.record.revision, 1);
   assert.equal(ui.session.status.dirty, false);
@@ -349,7 +380,7 @@ test('UI acceptance saves the current document and input draft before backing it
   assert.equal((await ui.store.list()).length, 2);
   assert.equal(ui.$('design-brief').value, ui.incoming.brief.intent);
   assert.equal(ui.$('design-feedback').value, '');
-  assert.equal(ui.$('launch-review').hidden, true);
+  assert.equal(new URL(ui.navigations[0]).searchParams.has('launch'),false,'The destination opens without the consumed launch request');
   assert.equal(ui.state.history.length, 0, 'Undo must remain inside the new document');
   assert.equal(ui.state.alternatives.length, 0);
   assert.equal(ui.context.location.searchParams.get('launch'), null);
@@ -367,6 +398,8 @@ test('UI acceptance saves the current document and input draft before backing it
   assert.deepEqual(ui.state.project, ui.incoming);
   assert.equal(ui.$('design-feedback').value, '');
   await ui.context.documentOperation(async () => ui.context.useStoredDocument(await ui.store.get(old.id)));
+  assert.equal(new URL(ui.navigations.at(-1)).searchParams.get('platformProject'),ui.originalProject.id);
+  await ui.finishNavigation();
   assert.equal(ui.session.record.id, old.id);
   assert.deepEqual(ui.state.project, old.project);
   assert.equal(ui.$('building-project-name').value, old.project.name);
@@ -416,10 +449,28 @@ test('failed UI backup or document creation preserves the saved old document, it
     ui.hooks.failure = null;
     await ui.$('launch-accept').onclick();
     assert.equal(ui.errors.length, 1, 'Retry must complete without another error');
+    await ui.finishNavigation();
     assert.notEqual(ui.session.record.id, ui.originalRecord.id);
     assert.deepEqual(ui.state.project, ui.incoming);
     assert.equal(ui.transferStorage.getItem(BUILDING_LAUNCH_KEY), null);
     assert.equal((await ui.store.list()).length, 2);
     assert.deepEqual((await ui.store.get(stored.id)).project, stored.project);
+  });
+});
+
+test('launch association and navigation failures retain the reviewed transfer and reuse its already-created independent document',async t=>{
+  for(const failure of ['navigation-guard','associate','navigate'])await t.test(failure,async t=>{
+    const ui=await launchUI(t);editCurrentForms(ui);ui.hooks.failure=failure;
+    await ui.$('launch-accept').onclick();
+    assert.equal(ui.errors.length,1);assert.equal(ui.transferStorage.getItem(BUILDING_LAUNCH_KEY),ui.rawTransfer);
+    assert.equal(ui.session.record.id,ui.originalRecord.id);assert.equal(ui.navigations.length,0);
+    const records=await ui.store.list();assert.equal(records.length,2);
+    const prepared=records.find(record=>record.id!==ui.originalRecord.id);assert.deepEqual((await ui.store.get(prepared.id)).project,ui.incoming);
+    const before=await ui.store.get(ui.originalRecord.id);assert.equal(before.project.brief.intent,'离开前补充并保存的办公任务书。');
+    assert.equal((await ui.store.getDraft(before.id,ui.context.tabId)).designFeedback,ui.oldContext.feedback);
+    ui.hooks.failure=null;await ui.$('launch-accept').onclick();assert.equal(ui.errors.length,1);
+    assert.equal(new URL(ui.navigations[0]).searchParams.get('project'),prepared.id,'Retry reuses the durable prepared document instead of creating another copy');
+    assert.equal((await ui.store.list()).length,2);assert.equal(ui.transferStorage.getItem(BUILDING_LAUNCH_KEY),null);
+    assert.deepEqual(await ui.store.get(before.id),before);await ui.finishNavigation();assert.deepEqual(ui.state.project,ui.incoming);
   });
 });

@@ -1,0 +1,165 @@
+/** Reproducible local browser acceptance. Public synthetic fixtures, no remote writes. */
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+
+const root=path.resolve(import.meta.dirname,'..'),args=process.argv.slice(2);
+const option=(name,fallback)=>{const i=args.indexOf(name);return i<0?fallback:args[i+1];};
+const output=path.resolve(option('--output','artifacts/project-continuity-browser.json'));
+const entry=process.env.ARCHITECT_PLAYWRIGHT_ENTRY??process.env.NATIVE_PLAYWRIGHT_ENTRY;
+if(!entry)throw new Error('Set ARCHITECT_PLAYWRIGHT_ENTRY to the Playwright entry.');
+const {chromium}=await import(pathToFileURL(entry).href);
+const launch={headless:true,args:['--no-sandbox'],...(process.env.ARCHITECT_CHROMIUM_PATH?{executablePath:process.env.ARCHITECT_CHROMIUM_PATH}:{})};
+if(process.env.ARCHITECT_CHROMIUM_MODULE){const module=(await import(pathToFileURL(process.env.ARCHITECT_CHROMIUM_MODULE).href)).default;launch.executablePath=await module.executablePath();launch.args=module.args;}
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const report={format:'tensorarchitect-project-continuity-browser',schemaVersion:1,startedAt:new Date().toISOString(),scope:'Local HTTP server, real Chromium and IndexedDB, synthetic project and source text. API availability is stubbed as unconfigured; no backend acceptance claim.',engineeringApproved:false,productionWrites:false,checks:[],pageErrors:[],mutations:[]};
+const check=(name,details={})=>{report.checks.push({name,status:'passed',...details});console.log('PASS '+name);};
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg','.txt':'text/plain'};
+const server=http.createServer((req,res)=>{
+  const pathname=new URL(req.url,'http://localhost').pathname;
+  if(!['GET','HEAD'].includes(req.method)){report.mutations.push({method:req.method,path:pathname});res.writeHead(405);res.end();return;}
+  if(pathname.startsWith('/api/')){
+    let data={available:false,configured:false,message:'Local acceptance: remote service unconfigured.'};
+    if(pathname==='/api/agent/tasks')data={tasks:[]};
+    if(pathname==='/api/agent/modules')data={tools:[],modules:[]};
+    if(pathname==='/api/agent/status')data={configured:false,publicAccess:true,reasons:[]};
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));return;
+  }
+  const file=path.resolve(root,'dist','.'+decodeURIComponent(pathname==='/'?'/index.html':pathname));
+  if(!file.startsWith(path.join(root,'dist')+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){res.writeHead(404);res.end();return;}
+  res.writeHead(200,{'Content-Type':mime[path.extname(file)]??'application/octet-stream','Cache-Control':'no-store'});res.end(fs.readFileSync(file));
+});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const origin='http://127.0.0.1:'+server.address().port;
+let browser,context,page;
+const pendingRequests=new Map();
+const contextId=()=>new URL(page.url()).searchParams.get('platformProject');
+const snapshot=async(kind,projectId=contextId())=>page.evaluate(async({kind,projectId})=>{const {openPlatformProjectLibrary}=await import('/core/platform-project.js');const lib=await openPlatformProjectLibrary();try{return await lib.getWorkspace(projectId,kind);}finally{lib.close();}},{kind,projectId});
+const go=async(route,id=contextId())=>{await page.goto(origin+'/'+route+(route.includes('?')?'&':'?')+'platformProject='+encodeURIComponent(id),{waitUntil:'networkidle'});};
+// A navigation is complete when the target document and its shared project shell
+// are ready. Each caller then checks the actual workspace state it needs. Global
+// network idleness is not a workspace readiness signal and can remain unsettled
+// after requests from the document being left have been interrupted.
+const clickArea=async area=>{
+  const link=page.locator('[data-project-area="'+area+'"]'),target=new URL(await link.getAttribute('href'),page.url());
+  await Promise.all([page.waitForURL(url=>url.pathname===target.pathname&&url.hash===target.hash,{waitUntil:'domcontentloaded'}),link.click()]);
+  await page.waitForFunction(()=>{
+    const context=document.getElementById('platform-project-context');
+    return context&&!context.textContent.includes('正在读取')&&document.querySelectorAll('.project-area-nav a').length===6;
+  });
+};
+try{
+  browser=await chromium.launch(launch);report.browser=await browser.version();
+  context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true,serviceWorkers:'block'});context.setDefaultTimeout(20000);context.setDefaultNavigationTimeout(30000);
+  await context.route('**/*',route=>{const url=new URL(route.request().url());return url.origin===origin?route.continue():route.abort('blockedbyclient');});
+  page=await context.newPage();page.on('pageerror',error=>report.pageErrors.push(error.message));page.on('dialog',dialog=>dialog.accept());
+  page.on('request',request=>pendingRequests.set(request,{method:request.method(),url:request.url(),resourceType:request.resourceType()}));
+  page.on('requestfinished',request=>pendingRequests.delete(request));page.on('requestfailed',request=>pendingRequests.delete(request));
+  await page.goto(origin+'/',{waitUntil:'networkidle'});
+  await page.waitForSelector('#platform-project-overview .project-empty');
+  assert.equal(await page.locator('.project-area-nav a').count(),6);
+  await page.locator('#platform-project-new').click();await page.locator('#platform-project-name').fill('公开合成 · 同名工程');
+  await page.locator('#platform-project-create button[type=submit]').click();await page.waitForURL(/platformProject=/);
+  const projectA=contextId();assert.ok(projectA);await page.waitForSelector('#platform-project-settings');
+  check('The shared shell creates one explicit project identity and exposes six work areas',{projectId:projectA});
+  await clickArea('model');await page.waitForSelector('#project-model-connection');
+  const noModel=await page.evaluate(async id=>{const {openPlatformProjectLibrary}=await import('/core/platform-project.js');const l=await openPlatformProjectLibrary();try{return (await l.get(id)).aliases;}finally{l.close();}},projectA);
+  assert.equal(noModel.filter(a=>a.kind==='building').length,0);assert.equal(await page.locator('body>main').isVisible(),false);
+  check('A project without a model opens explicit connection choices and creates no substitute model');
+  await page.locator('#project-model-template').click();await page.waitForURL(/project=/);await page.waitForFunction(()=>document.getElementById('project-name')?.value.includes('待调整模板'));
+  const modelA=new URL(page.url()).searchParams.get('project');assert.equal(contextId(),projectA);assert.ok(modelA);
+  check('An explicitly requested provisional template is linked to the same project',{buildingDocumentId:modelA});
+  await Promise.all([page.waitForURL(url=>url.pathname==='/engineering.html',{waitUntil:'domcontentloaded'}),page.locator('.header-links a[href*="engineering.html"]').click()]);
+  await page.waitForFunction(()=>document.getElementById('engineering-project-summary')?.textContent.includes('待调整模板'));
+  assert.equal(contextId(),projectA);assert.equal(new URL(page.url()).searchParams.get('project'),modelA);
+  check('BIM to engineering carries both canonical identity and the actual selected model');
+  const sourceText=await page.evaluate(async()=>{
+    const {loadProjectModel}=await import('/core/project/browser-context.js'),{createEngineeringWorkspace}=await import('/core/engineering-delivery.js'),{createProjectDossier}=await import('/core/project-dossier.js');
+    const model=await loadProjectModel(),fixture=await(await fetch('/examples/engineering-workspace.json')).json();
+    const workspace=createEngineeringWorkspace({name:'公开合成工程输入 A',project:model.project,dossier:createProjectDossier({name:'公开合成资料档案 A'})});
+    workspace.design.jobs=fixture.design.jobs.map(job=>({...job,objectIds:[],spaceIds:[]}));workspace.design.numericChecks=fixture.design.numericChecks;
+    return JSON.stringify(workspace,null,2)+'\n';
+  });
+  const unsupported={...JSON.parse(sourceText),originalUnknownField:{preserve:'原始 JSON 自定义字段'}};
+  await page.locator('#engineering-file').setInputFiles({name:'unsupported-engineering.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(unsupported))});
+  await page.waitForFunction(()=>document.getElementById('engineering-error')?.textContent.includes('originalUnknownField'));
+  assert.match(await page.locator('#engineering-project-summary').textContent(),/待调整模板/);
+  check('The original engineering importer rejects unsupported fields explicitly and keeps the current model intact');
+  await page.locator('#engineering-file').setInputFiles({name:'synthetic-engineering.json',mimeType:'application/json',buffer:Buffer.from(sourceText)});
+  await page.waitForFunction(()=>document.getElementById('engineering-notice')?.textContent.includes('synthetic-engineering.json'));
+  await page.locator('#engineering-checks-json').evaluate(el=>el.closest('details').open=true);
+  await page.locator('#engineering-checks-json').fill('[ 未完成的数值检查草稿');
+  await clickArea('tasks');await page.waitForFunction(()=>document.getElementById('production-model')?.textContent.includes('待调整模板'));
+  const engineering=await snapshot('engineering');assert.ok(engineering);assert.equal(engineering.payload.draft.numericChecks,'[ 未完成的数值检查草稿');assert.equal(engineering.payload.originalImport.text,sourceText);assert.equal(engineering.payload.workspace.design.numericChecks.length,4);
+  check('Navigation saves unfinished engineering input and the exact original uploaded text without parsing away the draft');
+  await page.locator('#production-migrate-project-engineering').click();await page.waitForSelector('#production-migration:not([hidden])');
+  assert.match(await page.locator('#production-migration-summary').textContent(),/4 项旧数值检查/);
+  await page.locator('#production-migration-apply').click();await page.waitForSelector('#production-migration[hidden]',{state:'attached'});
+  await page.locator('#production-save').click();await page.waitForFunction(()=>document.getElementById('production-save-state')?.textContent.includes('已保存到项目'));
+  let production=await snapshot('production'),imported=production.payload.workspace.engineeringImports[0],source=JSON.parse(imported.sourceText);
+  assert.equal(imported.report.numericChecksCount,4);assert.equal(imported.report.dossierPresent,true);assert.equal(imported.report.numericChecksStatus,'retained-not-executed');assert.equal(imported.report.currentResultsImported,false);
+  assert.equal(source.payload.originalImport.text,sourceText);assert.equal(source.payload.draft.numericChecks,engineering.payload.draft.numericChecks);assert.equal(source.projectId,projectA);
+  check('Confirmed migration retains dossier, numeric checks, original input and unfinished draft, with no imported pass state',{mappedJobs:imported.report.mappedJobs.length,sourceSHA256:imported.sourceSHA256});
+  const beforeTasks=production.payload.workspace.tasks.length;
+  await page.locator('#production-migrate-project-engineering').click();await page.waitForSelector('#production-migration:not([hidden])');
+  assert.match(await page.locator('#production-migration-summary').textContent(),/已经导入/);await page.locator('#production-migration-apply').click();await page.locator('#production-save').click();
+  production=await snapshot('production');assert.equal(production.payload.workspace.tasks.length,beforeTasks);assert.equal(production.payload.workspace.engineeringImports.length,1);
+  check('Repeating the same project snapshot migration adds no task and preserves the source history');
+  await page.reload({waitUntil:'networkidle'});await page.waitForFunction(()=>document.getElementById('production-save-state')?.textContent.includes('项目'));
+  assert.match(await page.locator('#production-migration-history').textContent(),/4 项/);assert.equal(await page.locator('#production-report').isDisabled(),true);
+  check('Reload restores the same project inputs and migration records without restoring a prior approval or result');
+  await page.locator('#production-migration-history').evaluate(el=>el.closest('details').open=true);
+  await page.locator('[data-legacy-rollback]').click();await page.locator('#production-save').click();
+  await page.waitForFunction(async id=>{const {openPlatformProjectLibrary}=await import('/core/platform-project.js');const lib=await openPlatformProjectLibrary();try{return (await lib.getWorkspace(id,'production'))?.payload.workspace.engineeringImports[0].status==='rolled-back';}finally{lib.close();}},projectA);
+  production=await snapshot('production');assert.equal(production.payload.workspace.tasks.length,0);assert.equal(production.payload.workspace.engineeringImports[0].status,'rolled-back');
+  assert.equal(production.payload.workspace.engineeringImports[0].sourceText,imported.sourceText);
+  check('Rollback removes mapped inputs while retaining the complete migration source and history');
+  await page.locator('#platform-project-new').click();await page.locator('#platform-project-name').fill('公开合成 · 同名工程');await page.locator('#platform-project-create button[type=submit]').click();
+  await page.waitForURL(url=>url.searchParams.get('platformProject')&&url.searchParams.get('platformProject')!==projectA);
+  const projectB=contextId();assert.notEqual(projectA,projectB);
+  await clickArea('tasks');await page.waitForFunction(()=>document.getElementById('production-name')?.textContent.includes('同名工程'));
+  assert.match(await page.locator('#production-model').textContent(),/尚未关联/);assert.equal(await snapshot('production'),null);assert.equal(await snapshot('engineering'),null);
+  check('A second project with the same display name has separate identity and no inherited model, draft or migration',{projectId:projectB});
+  await page.locator('#production-sources').evaluate(el=>el.closest('details').open=true);
+  await page.locator('#production-sources').fill('[ invalid but recoverable draft');
+  await clickArea('overview');const savedB=await snapshot('production',projectB);assert.ok(savedB);assert.ok(JSON.stringify(savedB.payload).includes('invalid but recoverable draft'));
+  await page.locator('#platform-project-picker').selectOption(projectA);await page.waitForURL(url=>url.searchParams.get('platformProject')===projectA);
+  await go('engineering.html',projectA);await page.waitForFunction(()=>document.getElementById('engineering-checks-json')?.value==='[ 未完成的数值检查草稿');
+  check('Switching projects and returning restores each project’s own unfinished draft');
+  await go('agent.html?id=TASK-NOT-IN-THIS-PROJECT',projectA);
+  assert.match(await page.locator('#task-loading').textContent(),/任务与当前项目不匹配/);
+  check('An unrelated task URL is rejected before being displayed as part of the current project');
+  await go('bim.html?project=FOREIGN-MODEL',projectB);
+  await page.waitForFunction(()=>document.getElementById('platform-project-error')?.textContent.includes('不属于')||document.getElementById('error-banner')?.textContent.includes('不属于'));
+  check('An explicit foreign model document is rejected without choosing a last active model');
+  await go('index.html',projectA);await page.waitForSelector('#platform-project-settings');
+  for(const width of [1440,768,390,320]){
+    await page.setViewportSize({width,height:width<768?844:1000});
+    const size=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.ok(size.scroll<=size.width+1,JSON.stringify(size));
+    const links=await page.locator('.project-area-nav a').evaluateAll(els=>els.map(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,height:r.height};}));
+    assert.ok(links.every(r=>r.left>=0&&r.right<=width+1&&r.height>=44-.5));
+    check('The project overview and six navigation targets fit '+width+'px',{viewport:width});
+  }
+  fs.mkdirSync(path.dirname(output),{recursive:true});await page.screenshot({path:output.replace(/\.json$/, '-mobile.png'),fullPage:true});
+  await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:output.replace(/\.json$/, '-desktop.png'),fullPage:true});
+  await page.goto(origin+'/',{waitUntil:'networkidle'});await page.locator('#agent-brief').fill('公开合成：先记录这个项目目标，再进入专业设计。');
+  await clickArea('tasks');const goalProject=contextId();assert.ok(goalProject);assert.notEqual(goalProject,projectA);assert.notEqual(goalProject,projectB);
+  const goal=await snapshot('agent');assert.equal(goal.payload.draft.brief,'公开合成：先记录这个项目目标，再进入专业设计。');
+  check('A goal entered before project creation is saved into one project and follows navigation into professional work');
+  const countBefore=await page.evaluate(async()=>{const {openPlatformProjectLibrary}=await import('/core/platform-project.js');const lib=await openPlatformProjectLibrary();try{return (await lib.list()).length;}finally{lib.close();}});
+  await page.goto(origin+'/engineering.html',{waitUntil:'networkidle'});await page.locator('#engineering-basis-source').fill('公开合成：首次保存与导航竞争验证');
+  await page.evaluate(()=>{document.getElementById('engineering-save').click();document.querySelector('[data-project-area="tasks"]').click();});
+  await page.waitForURL(url=>url.pathname==='/design-production.html'&&url.searchParams.has('platformProject'));
+  const raced=await snapshot('engineering');assert.equal(raced.payload.draft.basisSource,'公开合成：首次保存与导航竞争验证');
+  const countAfter=await page.evaluate(async()=>{const {openPlatformProjectLibrary}=await import('/core/platform-project.js');const lib=await openPlatformProjectLibrary();try{return (await lib.list()).length;}finally{lib.close();}});assert.equal(countAfter,countBefore+1);
+  check('Concurrent first engineering save and navigation create one project and keep the complete input');
+  assert.deepEqual(report.mutations,[]);assert.deepEqual(report.pageErrors,[]);check('The acceptance run made no server mutation and raised no browser exception');
+  report.status='passed';
+}catch(error){report.status='failed';report.error={name:error.name,message:error.message,stack:error.stack};report.pendingRequests=[...pendingRequests.values()];process.exitCode=1;if(page){report.failurePage=await page.evaluate(()=>({url:location.href,readyState:document.readyState,project:document.getElementById('platform-project-context')?.textContent,projectError:document.getElementById('platform-project-error')?.textContent,modelConnectionVisible:!!document.getElementById('project-model-connection')})).catch(()=>null);fs.mkdirSync(path.dirname(output),{recursive:true});await page.screenshot({path:output.replace(/\.json$/,'-failure.png'),fullPage:true}).catch(()=>{});}}
+finally{
+  report.finishedAt=new Date().toISOString();report.sourceHashes=Object.fromEntries(['scripts/validate-project-continuity.mjs','dist/project-shell.js','dist/project-shell.css','dist/core/project/browser-context.js','dist/engineering-ui.js','dist/design-production-ui.js','dist/agent-ui.js'].map(file=>[file,hash(fs.readFileSync(path.join(root,file)))]));
+  fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');await browser?.close();await new Promise(resolve=>server.close(resolve));console.log(JSON.stringify({status:report.status,checks:report.checks.length,output,error:report.error?.message}));
+}

@@ -1,0 +1,65 @@
+{
+  "format": "tensorarchitect-project-continuity-browser",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T05:30:42.218Z",
+  "scope": "Local HTTP server, real Chromium and IndexedDB, synthetic project and source text. API availability is stubbed as unconfigured; no backend acceptance claim.",
+  "engineeringApproved": false,
+  "productionWrites": false,
+  "checks": [
+    {
+      "name": "The shared shell creates one explicit project identity and exposes six work areas",
+      "status": "passed",
+      "projectId": "platform-cbdde6c3-5585-43ea-a712-6dd491309fdb"
+    },
+    {
+      "name": "A project without a model opens explicit connection choices and creates no substitute model",
+      "status": "passed"
+    },
+    {
+      "name": "An explicitly requested provisional template is linked to the same project",
+      "status": "passed",
+      "buildingDocumentId": "document-5d4408ee-537e-4b12-9750-95312753b40a"
+    },
+    {
+      "name": "BIM to engineering carries both canonical identity and the actual selected model",
+      "status": "passed"
+    },
+    {
+      "name": "The original engineering importer rejects unsupported fields explicitly and keeps the current model intact",
+      "status": "passed"
+    },
+    {
+      "name": "Navigation saves unfinished engineering input and the exact original uploaded text without parsing away the draft",
+      "status": "passed"
+    },
+    {
+      "name": "Confirmed migration retains dossier, numeric checks, original input and unfinished draft, with no imported pass state",
+      "status": "passed",
+      "mappedJobs": 3,
+      "sourceSHA256": "7a3ba181b50159cf4e92a5f03b1103d981fb075b8a11728a33baa2204ab4c0c6"
+    },
+    {
+      "name": "Repeating the same project snapshot migration adds no task and preserves the source history",
+      "status": "passed"
+    }
+  ],
+  "pageErrors": [],
+  "mutations": [],
+  "browser": "158.0.8127.0",
+  "status": "failed",
+  "error": {
+    "name": "TimeoutError",
+    "message": "page.waitForFunction: Timeout 20000ms exceeded.",
+    "stack": "page.waitForFunction: Timeout 20000ms exceeded.\n    at /workspace/scratch/4cf20b824f41/TensorArchitect/scripts/validate-project-continuity.mjs:97:59"
+  },
+  "finishedAt": "2026-12-09T05:31:11.031Z",
+  "sourceHashes": {
+    "scripts/validate-project-continuity.mjs": "680da50568d7201e104106210036f9286f519d45ad2a5190e363afdf9261ca83",
+    "dist/project-shell.js": "f1425baffe34fb64c97e6def66a413160dca6deda6a26c70491530b3eff8da5e",
+    "dist/project-shell.css": "43529c09f7cb6fdf765f2d2c1f4a787ca279995479e8b4ec73dcc12c753bc996",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/engineering-ui.js": "71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de",
+    "dist/design-production-ui.js": "3469c44331d3eb440327c9b1edfb6409da5ffd90f268fb2ba645ac8f6b93b2c3",
+    "dist/agent-ui.js": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "format": "tensorarchitect-project-continuity-browser",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T05:29:16.138Z",
+  "scope": "Local HTTP server, real Chromium and IndexedDB, synthetic project and source text. API availability is stubbed as unconfigured; no backend acceptance claim.",
+  "engineeringApproved": false,
+  "productionWrites": false,
+  "checks": [
+    {
+      "name": "The shared shell creates one explicit project identity and exposes six work areas",
+      "status": "passed",
+      "projectId": "platform-d94d009b-ecc0-495e-9512-2ad63b4ae8f7"
+    },
+    {
+      "name": "A project without a model opens explicit connection choices and creates no substitute model",
+      "status": "passed"
+    },
+    {
+      "name": "An explicitly requested provisional template is linked to the same project",
+      "status": "passed",
+      "buildingDocumentId": "document-576ce60e-2f29-4a33-a8d9-cf04d6293f99"
+    },
+    {
+      "name": "BIM to engineering carries both canonical identity and the actual selected model",
+      "status": "passed"
+    }
+  ],
+  "pageErrors": [],
+  "mutations": [],
+  "browser": "158.0.8127.0",
+  "status": "failed",
+  "error": {
+    "name": "TimeoutError",
+    "message": "page.waitForFunction: Timeout 30000ms exceeded.",
+    "stack": "page.waitForFunction: Timeout 30000ms exceeded.\n    at /workspace/scratch/4cf20b824f41/TensorArchitect/scripts/validate-project-continuity.mjs:74:14"
+  },
+  "finishedAt": "2026-12-09T05:29:52.146Z",
+  "sourceHashes": {
+    "scripts/validate-project-continuity.mjs": "a11ba0497cb626ac937293752a5e82ad3c535b9a26beb91d57c374f6c62b19f1",
+    "dist/project-shell.js": "f1425baffe34fb64c97e6def66a413160dca6deda6a26c70491530b3eff8da5e",
+    "dist/project-shell.css": "43529c09f7cb6fdf765f2d2c1f4a787ca279995479e8b4ec73dcc12c753bc996",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/engineering-ui.js": "71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de",
+    "dist/design-production-ui.js": "3469c44331d3eb440327c9b1edfb6409da5ffd90f268fb2ba645ac8f6b93b2c3",
+    "dist/agent-ui.js": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0"
+  }
+}

@@ -304,14 +304,30 @@ jobs:
           TENSORARCHITECT_REQUIRE_EZDXF: '1'
           TENSORARCHITECT_REQUIRE_IFC: '1'
         run: node scripts/release.mjs
-      - name: Record portable source archive size and governance files
+      - name: Install pinned project browser acceptance runtime
+        run: npm install --prefix "$RUNNER_TEMP/tensorarchitect-browser" --no-audit --no-fund playwright@1.62.1 @sparticuz/chromium@158.0.1
+      - name: Execute isolated project continuity, models and original-source acceptance
+        env:
+          ARCHITECT_PLAYWRIGHT_ENTRY: ${{ runner.temp }}/tensorarchitect-browser/node_modules/playwright/index.mjs
+          ARCHITECT_CHROMIUM_MODULE: ${{ runner.temp }}/tensorarchitect-browser/node_modules/@sparticuz/chromium/build/index.js
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/tensorarchitect-browser/node_modules/playwright/index.mjs
+          CHROMIUM_MODULE: ${{ runner.temp }}/tensorarchitect-browser/node_modules/@sparticuz/chromium/build/index.js
+          NATIVE_PLAYWRIGHT_ENTRY: ${{ runner.temp }}/tensorarchitect-browser/node_modules/playwright/index.mjs
+          NATIVE_CHROMIUM_MODULE: ${{ runner.temp }}/tensorarchitect-browser/node_modules/@sparticuz/chromium/build/index.js
+          PROJECT_MODELS_REPORT: artifacts/project-models-browser.json
+        run: |
+          node scripts/validate-project-continuity.mjs --output artifacts/project-continuity-browser.json
+          node scripts/validate-project-models.mjs
+          node scripts/validate-project-sources.mjs --output artifacts/project-sources-browser.json
+      - name: Reconstruct and verify complete portable source distribution
         run: |
           python - <<'PY'
-          import hashlib, json
+          import hashlib, json, subprocess
           from pathlib import Path
           from zipfile import ZipFile
           version = json.loads(Path('package.json').read_text())['version']
           source = Path(f'dist/downloads/TensorArchitect-v{version}-source.zip')
+          subprocess.run(['python', 'scripts/source-restore.py', '--archive', str(source), '--verify-only'], check=True)
           with ZipFile(source) as archive:
               manifest = json.loads(archive.read('TensorArchitect/SOURCE-MANIFEST.json'))
               planning = manifest['requiredPlanningFiles']
@@ -392,6 +408,8 @@ jobs:
         with:
           name: TensorArchitect-validation
           path: |
+            artifacts/project-*.json
+            artifacts/project-continuity-*.png
             docs/test-results.tap
             docs/release-validation.json
             docs/design-presets-validation.json

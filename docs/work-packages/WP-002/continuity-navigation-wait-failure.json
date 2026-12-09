@@ -1,0 +1,110 @@
+{
+  "format": "tensorarchitect-project-continuity-browser",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T05:34:32.775Z",
+  "scope": "Local HTTP server, real Chromium and IndexedDB, synthetic project and source text. API availability is stubbed as unconfigured; no backend acceptance claim.",
+  "engineeringApproved": false,
+  "productionWrites": false,
+  "checks": [
+    {
+      "name": "The shared shell creates one explicit project identity and exposes six work areas",
+      "status": "passed",
+      "projectId": "platform-f2b01c01-963e-4495-9d34-22dbd73c55d4"
+    },
+    {
+      "name": "A project without a model opens explicit connection choices and creates no substitute model",
+      "status": "passed"
+    },
+    {
+      "name": "An explicitly requested provisional template is linked to the same project",
+      "status": "passed",
+      "buildingDocumentId": "document-f883f6ad-f00e-44fe-8385-f74d9c90f114"
+    },
+    {
+      "name": "BIM to engineering carries both canonical identity and the actual selected model",
+      "status": "passed"
+    },
+    {
+      "name": "The original engineering importer rejects unsupported fields explicitly and keeps the current model intact",
+      "status": "passed"
+    },
+    {
+      "name": "Navigation saves unfinished engineering input and the exact original uploaded text without parsing away the draft",
+      "status": "passed"
+    },
+    {
+      "name": "Confirmed migration retains dossier, numeric checks, original input and unfinished draft, with no imported pass state",
+      "status": "passed",
+      "mappedJobs": 3,
+      "sourceSHA256": "216d7c7a5e5da65de0a8630ca23c18f1164b987d7b5b3531ab6d6e5723a272fb"
+    },
+    {
+      "name": "Repeating the same project snapshot migration adds no task and preserves the source history",
+      "status": "passed"
+    },
+    {
+      "name": "Reload restores the same project inputs and migration records without restoring a prior approval or result",
+      "status": "passed"
+    },
+    {
+      "name": "Rollback removes mapped inputs while retaining the complete migration source and history",
+      "status": "passed"
+    },
+    {
+      "name": "A second project with the same display name has separate identity and no inherited model, draft or migration",
+      "status": "passed",
+      "projectId": "platform-c6ac2060-6008-4e5c-ba20-7a53b905425c"
+    },
+    {
+      "name": "Switching projects and returning restores each project’s own unfinished draft",
+      "status": "passed"
+    },
+    {
+      "name": "An unrelated task URL is rejected before being displayed as part of the current project",
+      "status": "passed"
+    },
+    {
+      "name": "An explicit foreign model document is rejected without choosing a last active model",
+      "status": "passed"
+    },
+    {
+      "name": "The project overview and six navigation targets fit 1440px",
+      "status": "passed",
+      "viewport": 1440
+    },
+    {
+      "name": "The project overview and six navigation targets fit 768px",
+      "status": "passed",
+      "viewport": 768
+    },
+    {
+      "name": "The project overview and six navigation targets fit 390px",
+      "status": "passed",
+      "viewport": 390
+    },
+    {
+      "name": "The project overview and six navigation targets fit 320px",
+      "status": "passed",
+      "viewport": 320
+    }
+  ],
+  "pageErrors": [],
+  "mutations": [],
+  "browser": "158.0.8127.0",
+  "status": "failed",
+  "error": {
+    "name": "AssertionError",
+    "message": "The expression evaluated to a falsy value:\n\n  assert.ok(goalProject)\n",
+    "stack": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(goalProject)\n\n    at file:///workspace/scratch/4cf20b824f41/TensorArchitect/scripts/validate-project-continuity.mjs:135:65"
+  },
+  "finishedAt": "2026-12-09T05:35:11.422Z",
+  "sourceHashes": {
+    "scripts/validate-project-continuity.mjs": "386333bf007487e9d4d1febe7434b2705e2cec000f83cffe918845a021fb792f",
+    "dist/project-shell.js": "7e49f3b32b8c24e64d783745ad0d6cb7a5f1c70dcea2be6202525e8659e2e550",
+    "dist/project-shell.css": "43529c09f7cb6fdf765f2d2c1f4a787ca279995479e8b4ec73dcc12c753bc996",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/engineering-ui.js": "71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de",
+    "dist/design-production-ui.js": "21a0c04d203b851d253a0d55155397337183449d8097fcf7b4f4aeac63f6ab3f",
+    "dist/agent-ui.js": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0"
+  }
+}

@@ -7,7 +7,7 @@
   <meta name="description" content="为当前建筑方案组织真实工程计算、核对专业覆盖，并导出与输入版本对应的阶段成果。">
   <title>工程计算与交付 · TensorArchitect</title>
   <link rel="stylesheet" href="./engineering.css">
-</head>
+<link rel="stylesheet" href="./project-shell.css"><script type="module" src="./project-shell.js"></script></head>
 <body data-engineering-workspace>
   <a class="skip-link" href="#engineering-main">跳到工程工作台</a>
   <header class="platform-header">
@@ -18,7 +18,7 @@
   <main id="engineering-main" class="construction-main engineering-main">
     <header class="construction-heading">
       <div><p class="eyebrow">ENGINEERING · CALCULATE · COORDINATE</p><h1>让计算成为设计依据。</h1><p>关联项目，填写计算参数，逐项查看结果与专业缺项。每次修改输入后重新计算，再导出对应成果。</p></div>
-      <div class="heading-actions"><button id="engineering-save" class="button secondary" type="button">保存本机工作</button><button id="engineering-restore" class="button secondary" type="button">恢复本机工作</button></div>
+      <div class="heading-actions"><button id="engineering-save" class="button secondary" type="button">保存本机工作</button><button id="engineering-restore" class="button secondary" type="button">恢复本项目工作</button><button id="engineering-restore-legacy" class="button secondary">查看旧版本机工作</button></div>
     </header>
     <div id="engineering-error" class="error-banner" role="alert" hidden></div>
     <div id="engineering-notice" class="notice-banner" role="status" hidden></div>
