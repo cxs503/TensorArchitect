@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-09T03:28:01.972114+00:00",
+  "scope": "WP-001 portable source/governance follow-up; local evidence before final CI",
+  "parentCommit": "2a3216f593988d390e1ca63d946031c07c89cc98",
+  "retainedInitialLocalReceipt": "docs/planning/validation.json",
+  "retainedInitialCiFailure": "docs/planning/ci-initial-failure.json",
+  "change": "Standard ZIP DEFLATE level 9, including explicit ZipInfo writes; include AGENTS.md and require ten governance files; reread and hash every archived member.",
+  "localTests": {
+    "command": "python -m unittest discover -s tests -p test_source_archive.py -v",
+    "passed": 8,
+    "failed": 0,
+    "uses": "standard-library synthetic fixtures"
+  },
+  "localArchiveSnapshot": {
+    "bytes": 25099868,
+    "sha256": "cdf4bfcf5b0204fee91a3bf090b18f8994ad231657ea14942b6a88e5b8e2c19a",
+    "zipEntries": 1122,
+    "manifestFiles": 1121,
+    "requiredPlanningFiles": 10,
+    "crc": "passed",
+    "allArchivedLengthsHashesAndDiskBytes": "passed",
+    "measuredBefore": "this receipt and final plan/development-state metadata were written; not a final CI archive"
+  },
+  "sameEntriesCompressionComparison": {
+    "originalBytes": 25189553,
+    "deflate9Bytes": 25092993,
+    "savedBytes": 96560,
+    "allUncompressedBytesIdentical": true
+  },
+  "comparisonToOriginalLocalArchive": {
+    "removedMembers": 0,
+    "addedMembers": [
+      "TensorArchitect/AGENTS.md",
+      "TensorArchitect/tests/test_source_archive.py"
+    ],
+    "changedExistingMembers": [
+      "TensorArchitect/scripts/source-archive.py",
+      "TensorArchitect/.github/workflows/verify.yml",
+      "TensorArchitect/SOURCE-MANIFEST.json"
+    ],
+    "otherSourceEvidenceLicensesAndCorrespondingSource": "byte-identical"
+  },
+  "originalAssetGate": {
+    "limitBytes": 26214400,
+    "changed": false,
+    "localSnapshotCheck": "passed using existing collectCloudflareAssets",
+    "finalCiArchive": "must be measured and pass the original private/public target gates"
+  },
+  "ciAdditions": [
+    "Run eight archive regressions in release-staging-policy after all existing checks.",
+    "After release generation, print final source ZIP bytes/hash/file count and compare each required governance file to current source."
+  ],
+  "limits": [
+    "No complete release was generated locally; ifcopenshell, shapely and pytest were absent.",
+    "Initial CI failures remain failures; this local receipt does not replace final exact-commit CI.",
+    "No production deployment or data mutation occurred."
+  ],
+  "sourceHashes": {
+    "scripts/source-archive.py": "eb1bfd1da7cb36ac7b1b729688d75e33f3d6bc4c9b45062fedca2ac34db794bd",
+    "tests/test_source_archive.py": "18da16d18582830e131af07f86ebb53ac4a5cfa89b8889989b1c7697d3eab438",
+    ".github/workflows/verify.yml": "e7930f039cd3ab1c6db1bdbb30fb76a4eccb5c89183035747a1db0820db1ee6b"
+  }
+}

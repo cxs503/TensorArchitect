@@ -668,9 +668,9 @@
 
 **代码与验证入口**
 
-代码：[scripts/verify-platform-plan.mjs](../../scripts/verify-platform-plan.mjs) · [scripts/render-platform-plan.mjs](../../scripts/render-platform-plan.mjs)。
+代码：[scripts/verify-platform-plan.mjs](../../scripts/verify-platform-plan.mjs) · [scripts/render-platform-plan.mjs](../../scripts/render-platform-plan.mjs) · [scripts/source-archive.py](../../scripts/source-archive.py)。
 
-测试 / 留存证据：[tests/platform-plan.test.mjs](../../tests/platform-plan.test.mjs)。
+测试 / 留存证据：[tests/platform-plan.test.mjs](../../tests/platform-plan.test.mjs) · [tests/test_source_archive.py](../../tests/test_source_archive.py)。
 
 此项治理能力由本次规划改动新增；不是历史专业能力。
 
@@ -688,15 +688,17 @@
 
 - 工程主规划、单一追踪清单及可读台账
 - 开发Agent规则、PR模板、CI规划契约与回归
+- 便携源码包包含同一规划、开发规则与校验器，完整保留既有源码/证据/许可证并满足原有资源大小门槛
 
 **验收条件**
 
 - 完整工程需求均映射到工作包与验收场景，现有主要能力和全部顶层入口入账。
 - 真实运行正反向门禁回归；旧安全、发布和专业验收要求保持有效。
+- 源码归档回读核对完整文件与哈希；新增规划资料不能通过删除旧资料或提高25MiB静态资源上限来发布。
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
 
-本包验证记录：[tests/platform-plan.test.mjs](../../tests/platform-plan.test.mjs) · [docs/planning/validation.json](../../docs/planning/validation.json)。
+本包验证记录：[tests/platform-plan.test.mjs](../../tests/platform-plan.test.mjs) · [docs/planning/validation.json](../../docs/planning/validation.json) · [tests/test_source_archive.py](../../tests/test_source_archive.py) · [docs/planning/validation-source-archive.json](../../docs/planning/validation-source-archive.json)。
 
 ### WP-002
 
@@ -850,6 +852,7 @@
 
 - 长任务队列/检查点/资源和执行可用性
 - 统一持久项目/成果索引及运行发布验收
+- 随源码、模型与证据增长规划大文件分发和资源预算，保留版权/对应源码并在发布前验证服务尺寸限制
 
 **验收条件**
 

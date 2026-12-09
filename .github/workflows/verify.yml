@@ -47,6 +47,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p test_stage_cloudflare_publish.py -v
           node --test tests/release-relay.test.mjs
+          python -m unittest discover -s tests -p test_source_archive.py -v
 
   independent-engineering:
     runs-on: ubuntu-24.04
@@ -303,6 +304,23 @@ jobs:
           TENSORARCHITECT_REQUIRE_EZDXF: '1'
           TENSORARCHITECT_REQUIRE_IFC: '1'
         run: node scripts/release.mjs
+      - name: Record portable source archive size and governance files
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          from zipfile import ZipFile
+          version = json.loads(Path('package.json').read_text())['version']
+          source = Path(f'dist/downloads/TensorArchitect-v{version}-source.zip')
+          with ZipFile(source) as archive:
+              manifest = json.loads(archive.read('TensorArchitect/SOURCE-MANIFEST.json'))
+              planning = manifest['requiredPlanningFiles']
+              for name in planning:
+                  assert archive.read('TensorArchitect/' + name) == Path(name).read_bytes(), name
+              print(json.dumps({'sourceArchive': str(source), 'bytes': source.stat().st_size,
+                  'sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
+                  'files': len(manifest['files']), 'planningFilesVerified': len(planning)}))
+          PY
       - name: Verify stored Blender evidence (no render)
         run: node scripts/check-blender-evidence.mjs
       - name: Build and verify private Cloudflare target

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "scope": "Initial exact-source CI for WP-001 planning and governance",
+  "headCommit": "2a3216f593988d390e1ca63d946031c07c89cc98",
+  "baseCommit": "6ffcc31c35ef07768b667877e1d637bf377262e8",
+  "pullRequestMergeCommit": "ab7bf3297bced3ded1460c605c176949ed851c62",
+  "runs": [
+    {"event": "push", "id": 48219222942, "conclusion": "failure", "url": "https://github.com/cxs503/TensorArchitect/actions/runs/48219222942"},
+    {"event": "pull_request", "id": 48219235819, "conclusion": "failure", "url": "https://github.com/cxs503/TensorArchitect/actions/runs/48219235819"}
+  ],
+  "successfulJobs": ["platform-plan", "release-staging-policy", "independent-engineering", "blender-bridge"],
+  "successfulReleaseStep": {
+    "step": "Build and verify",
+    "status": "software-release-verified",
+    "nodeTests": {"passed": 1503, "failed": 0},
+    "workerChecks": {"passed": 14, "failed": 0},
+    "planningChecks": {"passed": 14, "failed": 0},
+    "pullRequestFilesChecked": 16
+  },
+  "failedStep": "Build and verify private Cloudflare target",
+  "error": "Static asset exceeds 25 MiB: downloads/TensorArchitect-v0.21.1-source.zip",
+  "errorLocation": "scripts/build-cloudflare.mjs:77",
+  "sizeLimitBytes": 26214400,
+  "actualArchiveBytes": null,
+  "limitations": "The logs do not report the ZIP's exact byte size or quantify the contribution of planning files. Passing earlier steps does not make the overall CI successful. Publication was skipped.",
+  "retention": "Preserve this failed execution record. Any correction and later successful execution must be recorded separately."
+}
