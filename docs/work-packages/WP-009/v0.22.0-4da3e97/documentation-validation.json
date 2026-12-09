@@ -1,0 +1,25 @@
+{
+  "format": "tensorarchitect-documentation-receipt-validation",
+  "schemaVersion": 1,
+  "status": "passed",
+  "recordedAt": "2026-12-09T07:43:35.011Z",
+  "baseSourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+  "scope": "Documentation and evidence preservation only; this check does not redeploy the application or rerun engineering acceptance.",
+  "commands": [
+    {
+      "command": "npm run plan:check && npm run plan:render -- --check && node --test tests/platform-plan.test.mjs",
+      "exitCode": 0,
+      "output": "npm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> tensorarchitect@0.22.0 plan:check\n> node scripts/verify-platform-plan.mjs\n\n{\n  \"planId\": \"TA-ENGINEERING-2026-12\",\n  \"baseline\": \"6ffcc31c35ef07768b667877e1d637bf377262e8\",\n  \"requirements\": 36,\n  \"capabilities\": 26,\n  \"scenarios\": 17,\n  \"workPackages\": 18,\n  \"routes\": 16,\n  \"prChecked\": false,\n  \"changedFilesChecked\": null,\n  \"boundary\": \"Planning contract verified; evidence contents, scientific correctness, engineering acceptance and deployment are not certified by this check.\"\n}\nnpm warn Unknown env config \"http-proxy\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.\n\n> tensorarchitect@0.22.0 plan:render\n> node scripts/render-platform-plan.mjs --check\n\nPlatform planning map matches its manifest.\n✔ a traced plan passes while explicitly limiting what the verifier proves (7.709071ms)\n✔ unknown references and duplicate identities cannot silently enter the plan (2.181539ms)\n✔ requirements require both implementation ownership and an acceptance journey (1.467606ms)\n✔ cyclic work-package prerequisites are rejected (2.37613ms)\n✔ a new standalone HTML entry cannot bypass route assignment (1.15435ms)\n✔ completion declarations require files but planned work can honestly lack evidence (1.924891ms)\n✔ capability evidence cannot point to directories or escape through symlinks (2.22627ms)\n✔ path rules preserve directory boundaries and reject traversal and absolute paths (1.588991ms)\n✔ a PR declares its work, engineering needs, scenario and existing evidence (5.183078ms)\n✔ PR declarations cannot name unrelated requirements or hide unsupported code changes (6.036623ms)\n✔ an additional work package cannot lend its scope without its own requirement and scenario (1.657304ms)\n✔ multiple work packages with explicitly associated needs and scenarios may share one PR (0.981878ms)\n✔ PR evidence and integration explanations cannot be empty placeholders (1.655857ms)\n✔ CLI checks the real Git diff and rejects malformed arguments (80.706826ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 259.855786\n"
+    },
+    {
+      "command": "git diff --check; verify copied evidence digests, unchanged scenario acceptance/work-package status, and relative Markdown targets",
+      "exitCode": 0,
+      "result": "21 copied evidence byte hashes verified; all work-package states and scenario criteria unchanged; Markdown links exist."
+    }
+  ],
+  "tests": {
+    "planningPassed": 14,
+    "planningFailed": 0
+  },
+  "remoteCI": "Required separately for the exact documentation commit before merge."
+}

@@ -1,0 +1,38 @@
+{
+  "observedAt": "2026-12-09T07:35:31.599Z",
+  "workers": [
+    {
+      "name": "tensorarchitect-missions",
+      "source": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+      "kernel": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7",
+      "versionId": "c2d36700-cda6-4d7c-9707-52032123dcd9",
+      "versionNumber": 20,
+      "deploymentId": "661f0e40-3996-42c0-a2c4-c7ca1044c11c",
+      "versions": [
+        {
+          "version_id": "c2d36700-cda6-4d7c-9707-52032123dcd9",
+          "percentage": 100
+        }
+      ],
+      "publicAccess": null,
+      "loaderConfigured": false
+    },
+    {
+      "name": "tensorarchitect",
+      "source": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+      "kernel": "a6213f08cde264c1dc5df7e4e7c2af7f28121d4832b16c07539f11e1d935cb1b",
+      "versionId": "7a1241ac-cd8d-468c-bc6f-3a77b186f74a",
+      "versionNumber": 18,
+      "deploymentId": "cdda7d61-711b-4f21-a6c2-0d469c601cb8",
+      "versions": [
+        {
+          "version_id": "7a1241ac-cd8d-468c-bc6f-3a77b186f74a",
+          "percentage": 100
+        }
+      ],
+      "publicAccess": "true",
+      "loaderConfigured": false
+    }
+  ],
+  "unchangedDuringAcceptance": true
+}

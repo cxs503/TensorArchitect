@@ -1,0 +1,64 @@
+{
+  "format": "tensorarchitect-current-release-ci-observation",
+  "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+  "runId": 48249460423,
+  "runURL": "https://github.com/cxs503/TensorArchitect/actions/runs/48249460423",
+  "conclusion": "success",
+  "tests": {
+    "passed": 1594,
+    "failed": 0
+  },
+  "projectBrowserChecks": {
+    "continuity": 21,
+    "models": 9,
+    "sources": 13,
+    "structureAndDelivery": 10,
+    "total": 53
+  },
+  "jobs": [
+    {
+      "id": 148120311317,
+      "name": "publish-cloudflare-bundle",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148120314328,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148120359525,
+      "name": "independent-engineering",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148120370450,
+      "name": "release-staging-policy",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148120379250,
+      "name": "platform-plan",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148120386533,
+      "name": "blender-bridge",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "executionLogRecords": [
+    "2026-12-09T07:13:31.9856187Z {\"status\":\"software-release-verified\",\"version\":\"0.22.0\",\"tests\":{\"passed\":1594,\"failed\":0},\"runtimeFiles\":226,\"workerValidation\":{\"status\":\"passed\",\"tests\":14,\"passed\":14,\"failed\":0,\"skipped\":0,\"workerSHA256\":\"e9161e3631555d1c34d450026316ff3e1e088bad4d8b71d8cbb0ffd50dc8adf6\",\"identity\":\"local-test-fixture\",\"productionAcceptanceVerified\":false,\"output\":\"/home/runner/work/TensorArchitect/TensorArchitect/docs/project-worker-validation.json\"},\"releaseReceipt\":{\"path\":\"build/release-receipt.json\",\"releaseId\":\"bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22\",\"outputs\":812},\"sourceRevision\":\"4da3e97079ff80b4c160a9967cfc2596da2c3c4d\",\"sourceDirty\":true,\"facadeWindows\":6,\"building\":{\"siteArea\":2640,\"footprintArea\":504,\"grossFloorArea\":1008,\"netSpaceArea\":908.2400000014688,\"circulationArea\":131.51999999999998,\"buildingHeight\":7.2,\"floorAreaRatio\":0.38181818181818183,\"coverage\":0.19090909090909092,\"spaceCount\":22,\"levelCount\":2,\"buildingCount\":1,\"doorCount\":22,\"windowCount\":10,\"errorCount\":0,\"warningCount\":0,\"pendingCount\":8,\"geometryValid\":true,\"readyForCoordination\":true,\"engineeringApproved\":false,\"designTargetFit\":\"pass\",\"stairGeometryReady\":true,\"stairCount\":2,\"stairOpeningCount\":2},\"buildingDelivery\":\"TensorArchitect-v0.22.0-building-delivery.zip\",\"bim\":{\"path\":\"downloads/TensorArchitect-v0.22.0-bim-delivery.zip\",\"sha256\":\"94bc208ce70ea5365b64c74b5a1ccf928cf852468282302680c5299349df5e95\",\"bytes\":7429276,\"objects\":130,\"nativeElements\":38,\"browserQA\":\"pending-source-match\",\"independentValidation\":\"passed\"},\"bimIntegrated\":{\"path\":\"downloads/TensorArchitect-v0.22.0-bim-integrated-delivery.zip\",\"memberCount\":27,\"independentValidation\":\"passed\",\"pdf\":\"pending-artifact-match\",\"workspaceBrowserQA\":\"pending-source-match\",\"cloudflareLive\":\"pending-source-match\",\"measurementComplete\":false},\"facadeCandidates\":3,\"delivery\":\"TensorArchitect-v0.22.0-delivery.zip\",\"designPresets\":{\"executed\":166,\"accepted\":166,\"typesWithProjectFailures\":0,\"researchWithProjectFailures\":21,\"presetsWithQualityFailure\":0,\"typesMaximumTargetAreaDeviationPercent\":1.5935560563425846e-9,\"researchMaximumTargetAreaDeviationPercent\":1.7116752459855888e-9,\"pendingProfessionalChecks\":1269},\"browserQA\":\"pending-source-match\",\"realProject\":\"pending-user-data\"}",
+    "2026-12-09T07:13:48.2781773Z {\"status\":\"passed\",\"checks\":21,\"output\":\"/home/runner/work/TensorArchitect/TensorArchitect/artifacts/project-continuity-browser.json\"}",
+    "2026-12-09T07:14:01.6964509Z {\"status\":\"passed\",\"checks\":9,\"report\":\"/home/runner/work/TensorArchitect/TensorArchitect/artifacts/project-models-browser.json\",\"initialFailurePreserved\":false}",
+    "2026-12-09T07:14:17.7119991Z {\"status\":\"passed\",\"passed\":13,\"failed\":0,\"browserVersion\":\"158.0.8127.0\",\"report\":\"artifacts/project-sources-browser.json\"}",
+    "2026-12-09T07:14:23.6038417Z {\"status\":\"passed\",\"checks\":10,\"output\":\"/home/runner/work/TensorArchitect/TensorArchitect/artifacts/project-structure-delivery-browser.json\"}",
+    "2026-12-09T07:14:24.4761100Z {\"sourceArchive\": \"dist/downloads/TensorArchitect-v0.22.0-source.zip\", \"bytes\": 13765663, \"sha256\": \"2342e130f033d699dc9bf8dbe0000262369c2038576720084669480c8b210a6a\", \"files\": 1192, \"planningFilesVerified\": 10}"
+  ]
+}

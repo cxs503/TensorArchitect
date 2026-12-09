@@ -1,0 +1,3876 @@
+{
+  "format": "tensorarchitect-project-production-smoke",
+  "schemaVersion": 1,
+  "workPackage": "WP-002",
+  "startedAt": "2026-12-09T07:32:33.467Z",
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "expectedVersion": "0.22.0",
+  "expectedSource": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+  "scope": "Deployed UI, local-only project continuity, and visible source-distribution links; public synthetic local inputs; no external model calls, cloud workspace saves, task submissions or professional verification",
+  "freshBrowserContext": true,
+  "modelInvoked": false,
+  "productionCloudWrites": 0,
+  "professionalVerification": false,
+  "checks": [
+    {
+      "name": "Exact deployed release and application bytes match the final reviewed artifact",
+      "status": "passed",
+      "durationMs": 803,
+      "assets": [
+        {
+          "name": "index.html",
+          "sha256": "b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6",
+          "bytes": 8403
+        },
+        {
+          "name": "project-shell.js",
+          "sha256": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+          "bytes": 24683
+        },
+        {
+          "name": "project-shell.css",
+          "sha256": "fa5c3bb506c7b01f42b3248f166e377dbe080cef808e1a78d4e436e8a76387df",
+          "bytes": 9577
+        },
+        {
+          "name": "core/project/browser-context.js",
+          "sha256": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+          "bytes": 6514
+        },
+        {
+          "name": "core/platform-project.js",
+          "sha256": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+          "bytes": 3493
+        },
+        {
+          "name": "core/project/platform-schema.js",
+          "sha256": "ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d",
+          "bytes": 1296
+        },
+        {
+          "name": "core/project/platform-storage.js",
+          "sha256": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+          "bytes": 24070
+        },
+        {
+          "name": "core/building-library.js",
+          "sha256": "44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d",
+          "bytes": 23257
+        },
+        {
+          "name": "engineering.html",
+          "sha256": "13a5c1069681c6c22b21081770606a28928785ef71a44bb1cb86a786dfcce551",
+          "bytes": 10224
+        },
+        {
+          "name": "engineering-ui.js",
+          "sha256": "71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de",
+          "bytes": 30959
+        },
+        {
+          "name": "core/engineering-delivery.js",
+          "sha256": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b",
+          "bytes": 33370
+        },
+        {
+          "name": "facade.html",
+          "sha256": "2ca871ea8db76812a0a995c171a625867e670abd9047b265741ebbb1f67e50a9",
+          "bytes": 14420
+        },
+        {
+          "name": "studio.js",
+          "sha256": "5cbb739fcadaba3ae8f4c06712f45e08e3073e2e1cd65e2bc70c00939b48d9b6",
+          "bytes": 38612
+        }
+      ]
+    },
+    {
+      "name": "A project created through the UI keeps its ID in all six work-area links",
+      "status": "passed",
+      "durationMs": 761,
+      "projectId": "platform-30e3a531-81bb-441d-8ea3-a4a7c2f9bad1",
+      "links": [
+        {
+          "area": "overview",
+          "path": "/index.html",
+          "hash": "",
+          "projectId": "platform-30e3a531-81bb-441d-8ea3-a4a7c2f9bad1"
+        },
+        {
+          "area": "sources",
+          "path": "/project-intake.html",
+          "hash": "",
+          "projectId": "platform-30e3a531-81bb-441d-8ea3-a4a7c2f9bad1"
+        },
+        {
+          "area": "model",
+          "path": "/bim.html",
+          "hash": "",
+          "projectId": "platform-30e3a531-81bb-441d-8ea3-a4a7c2f9bad1"
+        },
+        {
+          "area": "tasks",
+          "path": "/design-production.html",
+          "hash": "",
+          "projectId": "platform-30e3a531-81bb-441d-8ea3-a4a7c2f9bad1"
+        },
+        {
+          "area": "review",
+          "path": "/design-production.html",
+          "hash": "#production-review",
+          "projectId": "platform-30e3a531-81bb-441d-8ea3-a4a7c2f9bad1"
+        },
+        {
+          "area": "delivery",
+          "path": "/design-production.html",
+          "hash": "#production-delivery",
+          "projectId": "platform-30e3a531-81bb-441d-8ea3-a4a7c2f9bad1"
+        }
+      ]
+    },
+    {
+      "name": "Legacy engineering retains an unapplied invalid JSON draft across page navigation and refresh",
+      "status": "passed",
+      "durationMs": 7600,
+      "projectId": "platform-30e3a531-81bb-441d-8ea3-a4a7c2f9bad1",
+      "revision": 1,
+      "sha256": "39269a1bd4d336f2203cad25bd9c50c0056a20fd304fc2037954043fe7b2cfd4",
+      "invalidJSONPreserved": true,
+      "calculationExecuted": false
+    },
+    {
+      "name": "A second project with the same display name has independent drafts and restores the first by ID",
+      "status": "passed",
+      "durationMs": 7355,
+      "firstProjectId": "platform-30e3a531-81bb-441d-8ea3-a4a7c2f9bad1",
+      "secondProjectId": "platform-d48d8734-592b-4095-a26c-2db13aac2188",
+      "sameName": "公开合成 · WP-002 生产页面本机验证",
+      "firstRevision": 1,
+      "secondRevision": 1
+    },
+    {
+      "name": "Visible source download entry lists the main ZIP, every vendor package, and restoration README from the final distribution",
+      "status": "passed",
+      "durationMs": 2226,
+      "scenario": "SCN-015",
+      "entryRoute": "/facade.html → click .main-nav [data-page=\"methods\"] → visible #methods-page",
+      "pageURL": "https://tensorarchitect.cxs503.workers.dev/facade.html",
+      "artifactDistribution": {
+        "name": "TensorArchitect-v0.22.0-source-distribution.json",
+        "sha256": "3351f62e06929fe678a5dce20d6d4269a76340c1acfe3a225bcc5765a39a14b2",
+        "packages": [
+          {
+            "name": "TensorArchitect-v0.22.0-source.zip",
+            "bytes": 13765663,
+            "sha256": "2342e130f033d699dc9bf8dbe0000262369c2038576720084669480c8b210a6a",
+            "role": "source"
+          },
+          {
+            "name": "TensorArchitect-v0.22.0-source-vendor-001.zip",
+            "bytes": 17803098,
+            "sha256": "34a3df57c2da0cbe2b41cc549fc66db18ea64f47db7444c5776c264db8899f33",
+            "role": "vendor"
+          }
+        ],
+        "readme": "TensorArchitect-v0.22.0-source-README.txt"
+      },
+      "visibleEntries": [
+        {
+          "href": "https://tensorarchitect.cxs503.workers.dev/downloads/TensorArchitect-v0.22.0-source.zip",
+          "text": "下载应用源码",
+          "download": true,
+          "enhanced": "ready",
+          "note": "完整源码另需：配套包 001（17.0 MiB）校验与恢复说明",
+          "links": [
+            {
+              "href": "https://tensorarchitect.cxs503.workers.dev/downloads/TensorArchitect-v0.22.0-source-vendor-001.zip",
+              "text": "配套包 001（17.0 MiB）",
+              "download": true,
+              "visible": true
+            },
+            {
+              "href": "https://tensorarchitect.cxs503.workers.dev/downloads/TensorArchitect-v0.22.0-source-README.txt",
+              "text": "校验与恢复说明",
+              "download": false,
+              "visible": true
+            }
+          ]
+        }
+      ],
+      "smallFiles": [
+        {
+          "url": "https://tensorarchitect.cxs503.workers.dev/downloads/TensorArchitect-v0.22.0-source-distribution.json",
+          "bytes": 717,
+          "sha256": "3351f62e06929fe678a5dce20d6d4269a76340c1acfe3a225bcc5765a39a14b2"
+        },
+        {
+          "url": "https://tensorarchitect.cxs503.workers.dev/downloads/TensorArchitect-v0.22.0-source-README.txt",
+          "bytes": 2485,
+          "sha256": "1619f63ab23cd9f3fa02410d7d5b859795786bcaf4edbd39e8b36f3510d9246a"
+        }
+      ],
+      "sourceZIPsDownloaded": 0,
+      "archiveRestorationTested": false,
+      "localInitialization": "Facade initializes its built-in public validation sample and local numeric preview; no calculation button, model service, cloud write, or task submission is invoked."
+    },
+    {
+      "name": "No network mutations, model or task invocations, uncaught errors, or unsaved-input prompts occurred",
+      "status": "passed",
+      "durationMs": 0,
+      "productionCloudWrites": 0,
+      "modelInvoked": false,
+      "taskSubmitted": false,
+      "readRequests": 727
+    }
+  ],
+  "pageErrors": [],
+  "dialogs": [],
+  "blockedMutations": [],
+  "blockedExternalRequests": [],
+  "requests": [
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/build-info.json"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/index.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/facade.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/studio.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/index.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/assets/courtyard-blender-hero.jpg"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/agent-scene.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/building-viewer.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/agent/status"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/agent/tasks"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/agent/modules"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design-production.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design-production.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design-production-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-production.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-cloud.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-data.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-migration/engineering-production.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-migration/engineering-evidence.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-delivery/production-baseline.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-structural-workflow-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-structural-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-cad-batches.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-unit-conversion.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/mep-system-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/architectural-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/reinforcement-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-advanced-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-plane-stress-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/mep-advanced-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-thermal-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-frame3d.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/operational-energy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-advanced.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-plane-stress.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/production-workspaces/status"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/production-workspaces"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/index.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/assets/courtyard-blender-hero.jpg"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/agent-scene.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/building-viewer.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/agent/status"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/agent/tasks"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/agent/modules"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design-production.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design-production.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design-production-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-production.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-cloud.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-data.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-migration/engineering-production.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-migration/engineering-evidence.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-delivery/production-baseline.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-structural-workflow-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-structural-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-cad-batches.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-unit-conversion.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/mep-system-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/architectural-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/reinforcement-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-advanced-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-plane-stress-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/mep-advanced-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-thermal-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-frame3d.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/operational-energy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-advanced.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-plane-stress.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/production-workspaces/status"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/production-workspaces"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/index.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/assets/courtyard-blender-hero.jpg"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/agent-scene.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/building-viewer.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/agent/status"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/agent/tasks"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/agent/modules"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design-production.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design-production.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design-production-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-production.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-cloud.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-data.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-migration/engineering-production.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-migration/engineering-evidence.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-delivery/production-baseline.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-structural-workflow-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-structural-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-cad-batches.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-unit-conversion.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/mep-system-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/architectural-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/reinforcement-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-advanced-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-plane-stress-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/mep-advanced-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-thermal-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-frame3d.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/operational-energy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-advanced.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-plane-stress.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/production-workspaces/status"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/production-workspaces"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/index.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/assets/courtyard-blender-hero.jpg"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/agent-scene.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/building-viewer.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/agent/status"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/agent/tasks"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/agent/modules"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design-production.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design-production.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design-production-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-production.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-cloud.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-data.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-migration/engineering-production.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-migration/engineering-evidence.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-delivery/production-baseline.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-structural-workflow-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-structural-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-cad-batches.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/production-unit-conversion.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/mep-system-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/architectural-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/reinforcement-design.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-advanced-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-plane-stress-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/mep-advanced-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-thermal-tools.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-frame3d.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/operational-energy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-advanced.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/structural-plane-stress.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/production-workspaces/status"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/production-workspaces"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/engineering-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/construction.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/agent.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/engineering-delivery.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-model.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-exchange.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-workflow.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-calculations.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-measurement.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/construction-cost.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-mep.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-structural.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-lifecycle.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-math.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-rules-spatial.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/facade.html"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/studio.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.css"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/project-shell.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/studio.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/platform-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/browser-context.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/browser-ids.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/facade-scene.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/facade-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/facade-viewer.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/design-ui.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-library.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project/platform-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-intake-storage.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-io.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/design-agent.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/project-dossier.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/physics.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-types.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-stairs.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-authoring.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-drawings.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-spatial-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/building-area-policy.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/vendor/earcut.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-federation-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/bim-engineering-schema.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/api/design/status"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/build-info.json"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/facade-worker.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/validation.json"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/downloads/TensorArchitect-v0.22.0-source-distribution.json"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/facade-scene.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/facade-solver.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/facade-search.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/physics.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/core/geometry.js"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/downloads/TensorArchitect-v0.22.0-source-distribution.json"
+    },
+    {
+      "method": "GET",
+      "origin": "https://tensorarchitect.cxs503.workers.dev",
+      "path": "/downloads/TensorArchitect-v0.22.0-source-README.txt"
+    }
+  ],
+  "browserVersion": "158.0.8127.0",
+  "release": {
+    "version": "0.22.0",
+    "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+    "releaseId": "bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22",
+    "sourceContentSHA256": "32e121219ae32d0d1d2bd8ab8cc2867c902135caf6f216be483716fb976d11e6"
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-09T07:32:59.374Z"
+}

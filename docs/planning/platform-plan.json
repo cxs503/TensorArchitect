@@ -609,13 +609,15 @@
         "tests/project-model-context.test.mjs",
         "docs/work-packages/WP-002/ci-validation-corrections.json",
         "docs/work-packages/WP-002/browser-validation.ci-correction.json",
-        "docs/work-packages/WP-003/source-workspace-browser.ci-correction.json"
+        "docs/work-packages/WP-003/source-workspace-browser.ci-correction.json",
+        "docs/work-packages/WP-002/v0.22.0-4da3e97/project-continuity-live.json",
+        "docs/work-packages/WP-009/v0.22.0-4da3e97/acceptance.json"
       ]
     },
     {
       "id": "SCN-015",
       "title": "完整源码分包校验与离线恢复",
-      "status": "planned",
+      "status": "verified",
       "requirements": [
         "REQ-030",
         "REQ-031",
@@ -626,7 +628,17 @@
         "标准库恢复器在写目标前验证所有包和每个文件；缺包、篡改、重复路径、链接和路径逃逸拒绝恢复，目标已有内容不被静默覆盖。",
         "实际发布的整组源码能够离线完整重组，重复恢复幂等，网页下载入口列明配套包和恢复说明。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-009/v0.22.0-4da3e97/acceptance.json",
+        "docs/work-packages/WP-009/v0.22.0-4da3e97/source-ci-audit.json",
+        "docs/work-packages/WP-009/v0.22.0-4da3e97/source-download-observation.json",
+        "docs/work-packages/WP-009/v0.22.0-4da3e97/source-online-audit.json",
+        "docs/work-packages/WP-009/v0.22.0-4da3e97/source-online-idempotence.json",
+        "docs/work-packages/WP-002/v0.22.0-4da3e97/project-continuity-live.json",
+        "docs/work-packages/WP-009/v0.22.0-4da3e97/ci-execution-summary.json",
+        "docs/work-packages/WP-009/source-distribution-local.json",
+        "tests/test_source_archive.py"
+      ]
     },
     {
       "id": "SCN-016",

@@ -1,0 +1,3739 @@
+{
+  "format": "tensorarchitect-v022-live-readonly-http",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T07:28:51.406528+00:00",
+  "status": "passed",
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "expectedVersion": "0.22.0",
+  "expectedSource": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+  "validatorSHA256": "e5e813188f7b906dc86be626ca9b3f38a6c3b6615a45b2d9d18bce59d1485bc6",
+  "scope": "Actual remote HTTP against exact CI public assets; no browser, model inference, cloud project or history writes.",
+  "requestMethodsAllowed": [
+    "GET",
+    "HEAD"
+  ],
+  "redirectsFollowed": false,
+  "credentialHeadersSent": false,
+  "cookieValuesRecorded": false,
+  "tlsVerificationDisabled": false,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "modelInvoked": false,
+  "productionHistoryWritten": false,
+  "cloudProjectsWritten": false,
+  "sourceArchivesDownloaded": false,
+  "engineeringApproved": false,
+  "sourceArchiveVerification": "Owned by the separate complete-source download and restoration acceptance.",
+  "staticComparisonPolicy": "Ordinary GET bodies must equal exact CI ZIP bytes. Present ETags must match; omitted ETags are recorded. Conditional requests require 304 and the original CSP.",
+  "checks": [
+    {
+      "name": "Exact CI public publish package verified locally",
+      "startedAt": "2026-12-09T07:28:51.411964+00:00",
+      "status": "passed",
+      "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+      "applicationVersion": "0.22.0",
+      "releaseId": "bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22",
+      "sourceContentSHA256": "32e121219ae32d0d1d2bd8ab8cc2867c902135caf6f216be483716fb976d11e6",
+      "deploymentManifestSHA256": "df688cab75cb143e38101d7a8f81cb15c249323d240a7708a973406b68e7181b",
+      "assetManifestSHA256": "d2580b3d7d4e302168d111c773708528aa27519083e243f004b6e13834d1e0a7",
+      "receiptSHA256": "f775ccaa8d6507cf7f6c4af369fbec309ad6eeadf8db1e5a515162519b1cebf5",
+      "publishChecksumsSHA256": "323ef70e08c194c824dcd0b6b4e8ae926ed4384fb3ae40a478fa72248710eef5",
+      "assetZIP": {
+        "file": "cloudflare-assets.zip",
+        "bytes": 58095893,
+        "sha256": "e3afd5f648d36d542fd199cf6c17b2657f10bd9f5ffc52dbe7c4340ff49505b7"
+      },
+      "registeredAssets": 812,
+      "selectedAssets": 49,
+      "frontendWorkerSHA256": "a6213f08cde264c1dc5df7e4e7c2af7f28121d4832b16c07539f11e1d935cb1b",
+      "missionWorkerSHA256": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7",
+      "finishedAt": "2026-12-09T07:28:51.574515+00:00"
+    },
+    {
+      "name": "Fresh public homepage: exact bytes, no redirect, secure visitor cookie",
+      "startedAt": "2026-12-09T07:28:51.574890+00:00",
+      "status": "passed",
+      "path": "/",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/index.html",
+      "assetSHA256": "b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6",
+      "assetBytes": 8403,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6\"",
+      "finishedAt": "2026-12-09T07:28:58.280296+00:00"
+    },
+    {
+      "name": "Live release identity matches the exact CI build-info",
+      "startedAt": "2026-12-09T07:28:58.280690+00:00",
+      "status": "passed",
+      "path": "/build-info.json",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/build-info.json",
+      "assetSHA256": "5175d8adc943a7c65177a2d70a72b597b3087cab33f69e3b1e7d4f993ee2aa35",
+      "assetBytes": 41906,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"5175d8adc943a7c65177a2d70a72b597b3087cab33f69e3b1e7d4f993ee2aa35\"",
+      "expectedETag": "\"5175d8adc943a7c65177a2d70a72b597b3087cab33f69e3b1e7d4f993ee2aa35\"",
+      "finishedAt": "2026-12-09T07:29:03.132797+00:00"
+    },
+    {
+      "name": "Exact static asset /index.html",
+      "startedAt": "2026-12-09T07:29:03.133212+00:00",
+      "status": "passed",
+      "path": "/index.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/index.html",
+      "assetSHA256": "b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6",
+      "assetBytes": 8403,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6\"",
+      "finishedAt": "2026-12-09T07:29:08.240051+00:00"
+    },
+    {
+      "name": "Exact static asset /agent.html",
+      "startedAt": "2026-12-09T07:29:08.240540+00:00",
+      "status": "passed",
+      "path": "/agent.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/agent.html",
+      "assetSHA256": "0c471abf8f06a859e068dd15685b4e7f80f0cd517706a0cf6d8c74944e6b8914",
+      "assetBytes": 8436,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"0c471abf8f06a859e068dd15685b4e7f80f0cd517706a0cf6d8c74944e6b8914\"",
+      "finishedAt": "2026-12-09T07:29:13.228194+00:00"
+    },
+    {
+      "name": "Exact static asset /atlas.html",
+      "startedAt": "2026-12-09T07:29:13.228798+00:00",
+      "status": "passed",
+      "path": "/atlas.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/atlas.html",
+      "assetSHA256": "cac48bb3722e29ca9910c15a11fde671520a928ed90f4e26576b942c576575f5",
+      "assetBytes": 14851,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"cac48bb3722e29ca9910c15a11fde671520a928ed90f4e26576b942c576575f5\"",
+      "finishedAt": "2026-12-09T07:29:19.306417+00:00"
+    },
+    {
+      "name": "Exact static asset /bim.html",
+      "startedAt": "2026-12-09T07:29:19.306979+00:00",
+      "status": "passed",
+      "path": "/bim.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/bim.html",
+      "assetSHA256": "d1e473486b5474b112785eac83b666fde3b1f9c89b96710acebbb3ab1f772eb8",
+      "assetBytes": 16962,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"d1e473486b5474b112785eac83b666fde3b1f9c89b96710acebbb3ab1f772eb8\"",
+      "finishedAt": "2026-12-09T07:29:23.827695+00:00"
+    },
+    {
+      "name": "Exact static asset /building.html",
+      "startedAt": "2026-12-09T07:29:23.828245+00:00",
+      "status": "passed",
+      "path": "/building.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/building.html",
+      "assetSHA256": "453d903bcf89dc293d84b728c5a97e7512f5750eaf09a5f00db281d64c16ffe6",
+      "assetBytes": 22697,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"453d903bcf89dc293d84b728c5a97e7512f5750eaf09a5f00db281d64c16ffe6\"",
+      "finishedAt": "2026-12-09T07:29:28.919800+00:00"
+    },
+    {
+      "name": "Exact static asset /building-mission.html",
+      "startedAt": "2026-12-09T07:29:28.921373+00:00",
+      "status": "passed",
+      "path": "/building-mission.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/building-mission.html",
+      "assetSHA256": "a52e7aaa1f4fbe8e89131260d7e4ed1fc04a96df3b02f431350acd8e1017fbe8",
+      "assetBytes": 7355,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"a52e7aaa1f4fbe8e89131260d7e4ed1fc04a96df3b02f431350acd8e1017fbe8\"",
+      "finishedAt": "2026-12-09T07:29:33.768900+00:00"
+    },
+    {
+      "name": "Exact static asset /construction.html",
+      "startedAt": "2026-12-09T07:29:33.769517+00:00",
+      "status": "passed",
+      "path": "/construction.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/construction.html",
+      "assetSHA256": "b3010a0d97d2a7d0daff84301a98ca1ca3c89f2fd4ba109b2a78f13dcbdc352f",
+      "assetBytes": 17984,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"b3010a0d97d2a7d0daff84301a98ca1ca3c89f2fd4ba109b2a78f13dcbdc352f\"",
+      "finishedAt": "2026-12-09T07:29:39.491443+00:00"
+    },
+    {
+      "name": "Exact static asset /design-production.html",
+      "startedAt": "2026-12-09T07:29:39.493460+00:00",
+      "status": "passed",
+      "path": "/design-production.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/design-production.html",
+      "assetSHA256": "c5eeef96ac4667bf121533648b4d7b1a300175437bcf174d00abdc971314c6a0",
+      "assetBytes": 11150,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"c5eeef96ac4667bf121533648b4d7b1a300175437bcf174d00abdc971314c6a0\"",
+      "finishedAt": "2026-12-09T07:29:43.781984+00:00"
+    },
+    {
+      "name": "Exact static asset /engineering.html",
+      "startedAt": "2026-12-09T07:29:43.782888+00:00",
+      "status": "passed",
+      "path": "/engineering.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/engineering.html",
+      "assetSHA256": "13a5c1069681c6c22b21081770606a28928785ef71a44bb1cb86a786dfcce551",
+      "assetBytes": 10224,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"13a5c1069681c6c22b21081770606a28928785ef71a44bb1cb86a786dfcce551\"",
+      "finishedAt": "2026-12-09T07:29:48.048158+00:00"
+    },
+    {
+      "name": "Exact static asset /facade.html",
+      "startedAt": "2026-12-09T07:29:48.049041+00:00",
+      "status": "passed",
+      "path": "/facade.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/facade.html",
+      "assetSHA256": "2ca871ea8db76812a0a995c171a625867e670abd9047b265741ebbb1f67e50a9",
+      "assetBytes": 14420,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"2ca871ea8db76812a0a995c171a625867e670abd9047b265741ebbb1f67e50a9\"",
+      "finishedAt": "2026-12-09T07:29:53.209663+00:00"
+    },
+    {
+      "name": "Exact static asset /legacy.html",
+      "startedAt": "2026-12-09T07:29:53.210705+00:00",
+      "status": "passed",
+      "path": "/legacy.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/legacy.html",
+      "assetSHA256": "dbcfa56533597292637c09d0f1f489bdbf118b33bd20c23ed5918b17ccaa0831",
+      "assetBytes": 15007,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"dbcfa56533597292637c09d0f1f489bdbf118b33bd20c23ed5918b17ccaa0831\"",
+      "finishedAt": "2026-12-09T07:29:58.007228+00:00"
+    },
+    {
+      "name": "Exact static asset /mission.html",
+      "startedAt": "2026-12-09T07:29:58.008039+00:00",
+      "status": "passed",
+      "path": "/mission.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/mission.html",
+      "assetSHA256": "268e0576aa77073f0619da69d40d085dbefbb1c7e90f6c4d5d31c1cc35da8c30",
+      "assetBytes": 9045,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"268e0576aa77073f0619da69d40d085dbefbb1c7e90f6c4d5d31c1cc35da8c30\"",
+      "finishedAt": "2026-12-09T07:30:04.957512+00:00"
+    },
+    {
+      "name": "Exact static asset /native-dwg.html",
+      "startedAt": "2026-12-09T07:30:04.958386+00:00",
+      "status": "passed",
+      "path": "/native-dwg.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/native-dwg.html",
+      "assetSHA256": "3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f",
+      "assetBytes": 3472,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+      "expectedETag": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+      "finishedAt": "2026-12-09T07:30:09.727870+00:00"
+    },
+    {
+      "name": "Exact static asset /photo-reconstruction.html",
+      "startedAt": "2026-12-09T07:30:09.728771+00:00",
+      "status": "passed",
+      "path": "/photo-reconstruction.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/photo-reconstruction.html",
+      "assetSHA256": "7c6fbf574ed618ea1b05e366b72780b883181a71814fe2d192b58bb0bb250cbe",
+      "assetBytes": 14106,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"7c6fbf574ed618ea1b05e366b72780b883181a71814fe2d192b58bb0bb250cbe\"",
+      "finishedAt": "2026-12-09T07:30:15.188793+00:00"
+    },
+    {
+      "name": "Exact static asset /project-intake.html",
+      "startedAt": "2026-12-09T07:30:15.189579+00:00",
+      "status": "passed",
+      "path": "/project-intake.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/project-intake.html",
+      "assetSHA256": "345e7eeb1f2cc1eef561c4043727c8a63455b8a3c0007c37c05778a737474254",
+      "assetBytes": 14631,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"345e7eeb1f2cc1eef561c4043727c8a63455b8a3c0007c37c05778a737474254\"",
+      "finishedAt": "2026-12-09T07:30:20.469810+00:00"
+    },
+    {
+      "name": "Exact static asset /world.html",
+      "startedAt": "2026-12-09T07:30:20.470995+00:00",
+      "status": "passed",
+      "path": "/world.html",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/world.html",
+      "assetSHA256": "3f2bee12b908dc637bdbcb3182ff5564f2124701bfc7dc97fa457cecbf2885ce",
+      "assetBytes": 4270,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"3f2bee12b908dc637bdbcb3182ff5564f2124701bfc7dc97fa457cecbf2885ce\"",
+      "finishedAt": "2026-12-09T07:30:26.008582+00:00"
+    },
+    {
+      "name": "Exact static asset /agent-ui.js",
+      "startedAt": "2026-12-09T07:30:26.009564+00:00",
+      "status": "passed",
+      "path": "/agent-ui.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/agent-ui.js",
+      "assetSHA256": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0",
+      "assetBytes": 45653,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0\"",
+      "expectedETag": "\"c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0\"",
+      "finishedAt": "2026-12-09T07:30:31.112598+00:00"
+    },
+    {
+      "name": "Exact static asset /bim-ui.js",
+      "startedAt": "2026-12-09T07:30:31.113657+00:00",
+      "status": "passed",
+      "path": "/bim-ui.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/bim-ui.js",
+      "assetSHA256": "c2d5b1ddd945b86e08febd6995c1a35caa2356337f4910923a547124faa223e2",
+      "assetBytes": 73784,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"c2d5b1ddd945b86e08febd6995c1a35caa2356337f4910923a547124faa223e2\"",
+      "expectedETag": "\"c2d5b1ddd945b86e08febd6995c1a35caa2356337f4910923a547124faa223e2\"",
+      "finishedAt": "2026-12-09T07:30:35.843107+00:00"
+    },
+    {
+      "name": "Exact static asset /building-ui.js",
+      "startedAt": "2026-12-09T07:30:35.844357+00:00",
+      "status": "passed",
+      "path": "/building-ui.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/building-ui.js",
+      "assetSHA256": "1f7c0ca6cf594ab0b68588256c8972f8b101233eb8fa81b38a8d7e2a2613a2f8",
+      "assetBytes": 96646,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"1f7c0ca6cf594ab0b68588256c8972f8b101233eb8fa81b38a8d7e2a2613a2f8\"",
+      "expectedETag": "\"1f7c0ca6cf594ab0b68588256c8972f8b101233eb8fa81b38a8d7e2a2613a2f8\"",
+      "finishedAt": "2026-12-09T07:30:40.682598+00:00"
+    },
+    {
+      "name": "Exact static asset /construction-ui.js",
+      "startedAt": "2026-12-09T07:30:40.683799+00:00",
+      "status": "passed",
+      "path": "/construction-ui.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/construction-ui.js",
+      "assetSHA256": "2e1211f9ba2515eb76b49015d043f80d3b5281535c7ef254d9bf9b8b0de53a98",
+      "assetBytes": 81677,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"2e1211f9ba2515eb76b49015d043f80d3b5281535c7ef254d9bf9b8b0de53a98\"",
+      "expectedETag": "\"2e1211f9ba2515eb76b49015d043f80d3b5281535c7ef254d9bf9b8b0de53a98\"",
+      "finishedAt": "2026-12-09T07:30:46.768567+00:00"
+    },
+    {
+      "name": "Exact static asset /design-production-ui.js",
+      "startedAt": "2026-12-09T07:30:46.769912+00:00",
+      "status": "passed",
+      "path": "/design-production-ui.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/design-production-ui.js",
+      "assetSHA256": "ffae27da77aa35bd50131cb4b2f9ba6d0be17c198fe329eca5f28bfe15ba064d",
+      "assetBytes": 57561,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"ffae27da77aa35bd50131cb4b2f9ba6d0be17c198fe329eca5f28bfe15ba064d\"",
+      "expectedETag": "\"ffae27da77aa35bd50131cb4b2f9ba6d0be17c198fe329eca5f28bfe15ba064d\"",
+      "finishedAt": "2026-12-09T07:30:51.142992+00:00"
+    },
+    {
+      "name": "Exact static asset /engineering-ui.js",
+      "startedAt": "2026-12-09T07:30:51.144079+00:00",
+      "status": "passed",
+      "path": "/engineering-ui.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/engineering-ui.js",
+      "assetSHA256": "71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de",
+      "assetBytes": 30959,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de\"",
+      "expectedETag": "\"71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de\"",
+      "finishedAt": "2026-12-09T07:30:56.302024+00:00"
+    },
+    {
+      "name": "Exact static asset /photo-reconstruction-ui.js",
+      "startedAt": "2026-12-09T07:30:56.303167+00:00",
+      "status": "passed",
+      "path": "/photo-reconstruction-ui.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/photo-reconstruction-ui.js",
+      "assetSHA256": "ec62cca66cee36c7e9a2554b748fc1974659ed75cc93200762e048d7f46461ca",
+      "assetBytes": 52076,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"ec62cca66cee36c7e9a2554b748fc1974659ed75cc93200762e048d7f46461ca\"",
+      "expectedETag": "\"ec62cca66cee36c7e9a2554b748fc1974659ed75cc93200762e048d7f46461ca\"",
+      "finishedAt": "2026-12-09T07:31:01.343540+00:00"
+    },
+    {
+      "name": "Exact static asset /project-intake-ui.js",
+      "startedAt": "2026-12-09T07:31:01.344801+00:00",
+      "status": "passed",
+      "path": "/project-intake-ui.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/project-intake-ui.js",
+      "assetSHA256": "ea5a9820c9f2fe3e16844490cdcd683166ea713f3eaa9477360db0ef0a6fcfc7",
+      "assetBytes": 44462,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"ea5a9820c9f2fe3e16844490cdcd683166ea713f3eaa9477360db0ef0a6fcfc7\"",
+      "expectedETag": "\"ea5a9820c9f2fe3e16844490cdcd683166ea713f3eaa9477360db0ef0a6fcfc7\"",
+      "finishedAt": "2026-12-09T07:31:06.461163+00:00"
+    },
+    {
+      "name": "Exact static asset /native-dwg-ui.js",
+      "startedAt": "2026-12-09T07:31:06.462879+00:00",
+      "status": "passed",
+      "path": "/native-dwg-ui.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/native-dwg-ui.js",
+      "assetSHA256": "a0ebe5fa246dabb078c0edadf1010eaca45aa2c79bd582b00bf52f1641a7ffd4",
+      "assetBytes": 8133,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"a0ebe5fa246dabb078c0edadf1010eaca45aa2c79bd582b00bf52f1641a7ffd4\"",
+      "expectedETag": "\"a0ebe5fa246dabb078c0edadf1010eaca45aa2c79bd582b00bf52f1641a7ffd4\"",
+      "finishedAt": "2026-12-09T07:31:11.146810+00:00"
+    },
+    {
+      "name": "Exact static asset /project-shell.js",
+      "startedAt": "2026-12-09T07:31:11.148182+00:00",
+      "status": "passed",
+      "path": "/project-shell.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/project-shell.js",
+      "assetSHA256": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+      "assetBytes": 24683,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201\"",
+      "expectedETag": "\"381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201\"",
+      "finishedAt": "2026-12-09T07:31:16.813009+00:00"
+    },
+    {
+      "name": "Exact static asset /project-shell.css",
+      "startedAt": "2026-12-09T07:31:16.814495+00:00",
+      "status": "passed",
+      "path": "/project-shell.css",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/project-shell.css",
+      "assetSHA256": "fa5c3bb506c7b01f42b3248f166e377dbe080cef808e1a78d4e436e8a76387df",
+      "assetBytes": 9577,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"fa5c3bb506c7b01f42b3248f166e377dbe080cef808e1a78d4e436e8a76387df\"",
+      "expectedETag": "\"fa5c3bb506c7b01f42b3248f166e377dbe080cef808e1a78d4e436e8a76387df\"",
+      "finishedAt": "2026-12-09T07:31:21.918650+00:00"
+    },
+    {
+      "name": "Exact static asset /core/platform-project.js",
+      "startedAt": "2026-12-09T07:31:21.920179+00:00",
+      "status": "passed",
+      "path": "/core/platform-project.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/platform-project.js",
+      "assetSHA256": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+      "assetBytes": 3493,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465\"",
+      "expectedETag": "\"5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465\"",
+      "finishedAt": "2026-12-09T07:31:26.475161+00:00"
+    },
+    {
+      "name": "Exact static asset /core/project/platform-schema.js",
+      "startedAt": "2026-12-09T07:31:26.476375+00:00",
+      "status": "passed",
+      "path": "/core/project/platform-schema.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/project/platform-schema.js",
+      "assetSHA256": "ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d",
+      "assetBytes": 1296,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d\"",
+      "expectedETag": "\"ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d\"",
+      "finishedAt": "2026-12-09T07:31:31.701019+00:00"
+    },
+    {
+      "name": "Exact static asset /core/project/platform-storage.js",
+      "startedAt": "2026-12-09T07:31:31.702655+00:00",
+      "status": "passed",
+      "path": "/core/project/platform-storage.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/project/platform-storage.js",
+      "assetSHA256": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+      "assetBytes": 24070,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76\"",
+      "expectedETag": "\"008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76\"",
+      "finishedAt": "2026-12-09T07:31:36.801067+00:00"
+    },
+    {
+      "name": "Exact static asset /core/project/browser-context.js",
+      "startedAt": "2026-12-09T07:31:36.802480+00:00",
+      "status": "passed",
+      "path": "/core/project/browser-context.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/project/browser-context.js",
+      "assetSHA256": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+      "assetBytes": 6514,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb\"",
+      "expectedETag": "\"3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb\"",
+      "finishedAt": "2026-12-09T07:31:42.462896+00:00"
+    },
+    {
+      "name": "Exact static asset /core/project-migration/engineering-evidence.js",
+      "startedAt": "2026-12-09T07:31:42.464389+00:00",
+      "status": "passed",
+      "path": "/core/project-migration/engineering-evidence.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/project-migration/engineering-evidence.js",
+      "assetSHA256": "65cd765192f6ebc985d1c21d764635330ed6bfbe7ef86e1320896cdc2df6b877",
+      "assetBytes": 6330,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"65cd765192f6ebc985d1c21d764635330ed6bfbe7ef86e1320896cdc2df6b877\"",
+      "expectedETag": "\"65cd765192f6ebc985d1c21d764635330ed6bfbe7ef86e1320896cdc2df6b877\"",
+      "finishedAt": "2026-12-09T07:31:48.991579+00:00"
+    },
+    {
+      "name": "Exact static asset /core/project-migration/engineering-production.js",
+      "startedAt": "2026-12-09T07:31:48.993056+00:00",
+      "status": "passed",
+      "path": "/core/project-migration/engineering-production.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/project-migration/engineering-production.js",
+      "assetSHA256": "f8f5fa28601bc5fb3bb6601599d6f03948d0a4f5675cd874641307ded8705e30",
+      "assetBytes": 11922,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"f8f5fa28601bc5fb3bb6601599d6f03948d0a4f5675cd874641307ded8705e30\"",
+      "expectedETag": "\"f8f5fa28601bc5fb3bb6601599d6f03948d0a4f5675cd874641307ded8705e30\"",
+      "finishedAt": "2026-12-09T07:31:54.377213+00:00"
+    },
+    {
+      "name": "Exact static asset /core/building-library.js",
+      "startedAt": "2026-12-09T07:31:54.378643+00:00",
+      "status": "passed",
+      "path": "/core/building-library.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/building-library.js",
+      "assetSHA256": "44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d",
+      "assetBytes": 23257,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d\"",
+      "expectedETag": "\"44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d\"",
+      "finishedAt": "2026-12-09T07:32:00.956531+00:00"
+    },
+    {
+      "name": "Exact static asset /core/building-session.js",
+      "startedAt": "2026-12-09T07:32:00.958305+00:00",
+      "status": "passed",
+      "path": "/core/building-session.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/building-session.js",
+      "assetSHA256": "dd450de451e70105112a2c1d7927dd3f2246d2377474c34511be548a9f20738f",
+      "assetBytes": 7128,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"dd450de451e70105112a2c1d7927dd3f2246d2377474c34511be548a9f20738f\"",
+      "expectedETag": "\"dd450de451e70105112a2c1d7927dd3f2246d2377474c34511be548a9f20738f\"",
+      "finishedAt": "2026-12-09T07:32:07.461875+00:00"
+    },
+    {
+      "name": "Exact static asset /core/building-launch.js",
+      "startedAt": "2026-12-09T07:32:07.463685+00:00",
+      "status": "passed",
+      "path": "/core/building-launch.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/building-launch.js",
+      "assetSHA256": "c7cdda9b424226d254b05a734b8a1f0f76a5ac9650a3d7638295ae6b070365ec",
+      "assetBytes": 2903,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"c7cdda9b424226d254b05a734b8a1f0f76a5ac9650a3d7638295ae6b070365ec\"",
+      "expectedETag": "\"c7cdda9b424226d254b05a734b8a1f0f76a5ac9650a3d7638295ae6b070365ec\"",
+      "finishedAt": "2026-12-09T07:32:12.933049+00:00"
+    },
+    {
+      "name": "Exact static asset /core/design-production.js",
+      "startedAt": "2026-12-09T07:32:12.934763+00:00",
+      "status": "passed",
+      "path": "/core/design-production.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/design-production.js",
+      "assetSHA256": "6abfcdcfc5e69dd8117978bb61703cd42f8562e4e0631d8097554fd48930fa8e",
+      "assetBytes": 31074,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"6abfcdcfc5e69dd8117978bb61703cd42f8562e4e0631d8097554fd48930fa8e\"",
+      "expectedETag": "\"6abfcdcfc5e69dd8117978bb61703cd42f8562e4e0631d8097554fd48930fa8e\"",
+      "finishedAt": "2026-12-09T07:32:17.828613+00:00"
+    },
+    {
+      "name": "Exact static asset /core/engineering-delivery.js",
+      "startedAt": "2026-12-09T07:32:17.830112+00:00",
+      "status": "passed",
+      "path": "/core/engineering-delivery.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/engineering-delivery.js",
+      "assetSHA256": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b",
+      "assetBytes": 33370,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b\"",
+      "expectedETag": "\"d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b\"",
+      "finishedAt": "2026-12-09T07:32:24.975576+00:00"
+    },
+    {
+      "name": "Exact static asset /core/project-intake-storage.js",
+      "startedAt": "2026-12-09T07:32:24.977557+00:00",
+      "status": "passed",
+      "path": "/core/project-intake-storage.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/project-intake-storage.js",
+      "assetSHA256": "3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7",
+      "assetBytes": 4867,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7\"",
+      "expectedETag": "\"3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7\"",
+      "finishedAt": "2026-12-09T07:32:31.143431+00:00"
+    },
+    {
+      "name": "Exact static asset /core/photo-reconstruction.js",
+      "startedAt": "2026-12-09T07:32:31.145318+00:00",
+      "status": "passed",
+      "path": "/core/photo-reconstruction.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/photo-reconstruction.js",
+      "assetSHA256": "81219e6c0793b6d4e554fb690ec1b3fe860116a9ecf3c6b4a4d3486506a69137",
+      "assetBytes": 41383,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"81219e6c0793b6d4e554fb690ec1b3fe860116a9ecf3c6b4a4d3486506a69137\"",
+      "expectedETag": "\"81219e6c0793b6d4e554fb690ec1b3fe860116a9ecf3c6b4a4d3486506a69137\"",
+      "finishedAt": "2026-12-09T07:32:35.622768+00:00"
+    },
+    {
+      "name": "Exact static asset /core/construction-session.js",
+      "startedAt": "2026-12-09T07:32:35.624650+00:00",
+      "status": "passed",
+      "path": "/core/construction-session.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/construction-session.js",
+      "assetSHA256": "08463ef412d0995fd729bdd32ceb4519c716bc929be73c6d00873b5c16109cd3",
+      "assetBytes": 11875,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"08463ef412d0995fd729bdd32ceb4519c716bc929be73c6d00873b5c16109cd3\"",
+      "expectedETag": "\"08463ef412d0995fd729bdd32ceb4519c716bc929be73c6d00873b5c16109cd3\"",
+      "finishedAt": "2026-12-09T07:32:41.021947+00:00"
+    },
+    {
+      "name": "Exact static asset /agent.css",
+      "startedAt": "2026-12-09T07:32:41.024639+00:00",
+      "status": "passed",
+      "path": "/agent.css",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/agent.css",
+      "assetSHA256": "ef4341f0d982fb3ce319424839ad927d84fed697d369234faff8d1dd473cf0be",
+      "assetBytes": 27773,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"ef4341f0d982fb3ce319424839ad927d84fed697d369234faff8d1dd473cf0be\"",
+      "expectedETag": "\"ef4341f0d982fb3ce319424839ad927d84fed697d369234faff8d1dd473cf0be\"",
+      "finishedAt": "2026-12-09T07:32:46.145087+00:00"
+    },
+    {
+      "name": "Exact static asset /native-dwg-worker.js",
+      "startedAt": "2026-12-09T07:32:46.147803+00:00",
+      "status": "passed",
+      "path": "/native-dwg-worker.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/native-dwg-worker.js",
+      "assetSHA256": "37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04",
+      "assetBytes": 4956,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+      "expectedETag": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+      "finishedAt": "2026-12-09T07:32:51.951044+00:00"
+    },
+    {
+      "name": "Exact static asset /validation.json",
+      "startedAt": "2026-12-09T07:32:51.958505+00:00",
+      "status": "passed",
+      "path": "/validation.json",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/validation.json",
+      "assetSHA256": "62c0010cfaa858d746c403ecbb11c8b80789f627ab87118e8809dc11cd93cdfb",
+      "assetBytes": 1191473,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"62c0010cfaa858d746c403ecbb11c8b80789f627ab87118e8809dc11cd93cdfb\"",
+      "expectedETag": "\"62c0010cfaa858d746c403ecbb11c8b80789f627ab87118e8809dc11cd93cdfb\"",
+      "finishedAt": "2026-12-09T07:32:56.852306+00:00"
+    },
+    {
+      "name": "Exact static asset /core/project-delivery/production-baseline.js",
+      "startedAt": "2026-12-09T07:32:56.854735+00:00",
+      "status": "passed",
+      "path": "/core/project-delivery/production-baseline.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/project-delivery/production-baseline.js",
+      "assetSHA256": "943476a6059492b68d98a265dd21ecdb8b0eec4c79cf7709969bdf4bb6124c89",
+      "assetBytes": 15739,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"943476a6059492b68d98a265dd21ecdb8b0eec4c79cf7709969bdf4bb6124c89\"",
+      "expectedETag": "\"943476a6059492b68d98a265dd21ecdb8b0eec4c79cf7709969bdf4bb6124c89\"",
+      "finishedAt": "2026-12-09T07:33:01.499237+00:00"
+    },
+    {
+      "name": "Exact static asset /core/project-structural-workflow.js",
+      "startedAt": "2026-12-09T07:33:01.503404+00:00",
+      "status": "passed",
+      "path": "/core/project-structural-workflow.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/core/project-structural-workflow.js",
+      "assetSHA256": "230f6b01c8faf5f677d3763e92451f9f0ef326f109b961f6552a08f439e4d46d",
+      "assetBytes": 16178,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"230f6b01c8faf5f677d3763e92451f9f0ef326f109b961f6552a08f439e4d46d\"",
+      "expectedETag": "\"230f6b01c8faf5f677d3763e92451f9f0ef326f109b961f6552a08f439e4d46d\"",
+      "finishedAt": "2026-12-09T07:33:06.095570+00:00"
+    },
+    {
+      "name": "Exact static asset /project-structural-workflow-ui.js",
+      "startedAt": "2026-12-09T07:33:06.097541+00:00",
+      "status": "passed",
+      "path": "/project-structural-workflow-ui.js",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/project-structural-workflow-ui.js",
+      "assetSHA256": "8953f4a2d9787978c1ee6804b563c09d4dd6daec5c1a4557a78ffb5a74ed64a1",
+      "assetBytes": 17020,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"8953f4a2d9787978c1ee6804b563c09d4dd6daec5c1a4557a78ffb5a74ed64a1\"",
+      "expectedETag": "\"8953f4a2d9787978c1ee6804b563c09d4dd6daec5c1a4557a78ffb5a74ed64a1\"",
+      "finishedAt": "2026-12-09T07:33:11.267293+00:00"
+    },
+    {
+      "name": "Exact static asset /design-production.css",
+      "startedAt": "2026-12-09T07:33:11.269631+00:00",
+      "status": "passed",
+      "path": "/design-production.css",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/design-production.css",
+      "assetSHA256": "a63aad473a05c261b92245b4880bfbb1217af29548bd1a0f7d12185e3865cb1a",
+      "assetBytes": 6391,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"a63aad473a05c261b92245b4880bfbb1217af29548bd1a0f7d12185e3865cb1a\"",
+      "expectedETag": "\"a63aad473a05c261b92245b4880bfbb1217af29548bd1a0f7d12185e3865cb1a\"",
+      "finishedAt": "2026-12-09T07:33:15.932213+00:00"
+    },
+    {
+      "name": "Anonymous HEAD homepage retains public safety headers",
+      "startedAt": "2026-12-09T07:33:15.934528+00:00",
+      "status": "passed",
+      "path": "/",
+      "method": "HEAD",
+      "httpStatus": 200,
+      "manifestRoute": "/index.html",
+      "assetSHA256": "b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6",
+      "assetBytes": 8403,
+      "exactCIBytes": false,
+      "conditional": false,
+      "etagObserved": null,
+      "expectedETag": "\"b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6\"",
+      "finishedAt": "2026-12-09T07:33:21.241960+00:00"
+    },
+    {
+      "name": "Native CSP retained on HEAD /native-dwg.html",
+      "startedAt": "2026-12-09T07:33:21.244013+00:00",
+      "status": "passed",
+      "path": "/native-dwg.html",
+      "method": "HEAD",
+      "httpStatus": 200,
+      "manifestRoute": "/native-dwg.html",
+      "assetSHA256": "3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f",
+      "assetBytes": 3472,
+      "exactCIBytes": false,
+      "conditional": false,
+      "etagObserved": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+      "expectedETag": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+      "finishedAt": "2026-12-09T07:33:26.877510+00:00"
+    },
+    {
+      "name": "Native CSP retained on conditional GET /native-dwg.html",
+      "startedAt": "2026-12-09T07:33:26.883116+00:00",
+      "status": "passed",
+      "path": "/native-dwg.html",
+      "method": "GET",
+      "httpStatus": 304,
+      "manifestRoute": "/native-dwg.html",
+      "assetSHA256": "3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f",
+      "assetBytes": 3472,
+      "exactCIBytes": false,
+      "conditional": true,
+      "etagObserved": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+      "expectedETag": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+      "finishedAt": "2026-12-09T07:33:33.170652+00:00"
+    },
+    {
+      "name": "Native CSP retained on conditional HEAD /native-dwg.html",
+      "startedAt": "2026-12-09T07:33:33.173004+00:00",
+      "status": "passed",
+      "path": "/native-dwg.html",
+      "method": "HEAD",
+      "httpStatus": 304,
+      "manifestRoute": "/native-dwg.html",
+      "assetSHA256": "3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f",
+      "assetBytes": 3472,
+      "exactCIBytes": false,
+      "conditional": true,
+      "etagObserved": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+      "expectedETag": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+      "finishedAt": "2026-12-09T07:33:38.002870+00:00"
+    },
+    {
+      "name": "Native CSP retained on HEAD /native-dwg-worker.js",
+      "startedAt": "2026-12-09T07:33:38.005070+00:00",
+      "status": "passed",
+      "path": "/native-dwg-worker.js",
+      "method": "HEAD",
+      "httpStatus": 200,
+      "manifestRoute": "/native-dwg-worker.js",
+      "assetSHA256": "37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04",
+      "assetBytes": 4956,
+      "exactCIBytes": false,
+      "conditional": false,
+      "etagObserved": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+      "expectedETag": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+      "finishedAt": "2026-12-09T07:33:42.634512+00:00"
+    },
+    {
+      "name": "Native CSP retained on conditional GET /native-dwg-worker.js",
+      "startedAt": "2026-12-09T07:33:42.636585+00:00",
+      "status": "passed",
+      "path": "/native-dwg-worker.js",
+      "method": "GET",
+      "httpStatus": 304,
+      "manifestRoute": "/native-dwg-worker.js",
+      "assetSHA256": "37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04",
+      "assetBytes": 4956,
+      "exactCIBytes": false,
+      "conditional": true,
+      "etagObserved": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+      "expectedETag": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+      "finishedAt": "2026-12-09T07:33:47.612938+00:00"
+    },
+    {
+      "name": "Native CSP retained on conditional HEAD /native-dwg-worker.js",
+      "startedAt": "2026-12-09T07:33:47.615097+00:00",
+      "status": "passed",
+      "path": "/native-dwg-worker.js",
+      "method": "HEAD",
+      "httpStatus": 304,
+      "manifestRoute": "/native-dwg-worker.js",
+      "assetSHA256": "37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04",
+      "assetBytes": 4956,
+      "exactCIBytes": false,
+      "conditional": true,
+      "etagObserved": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+      "expectedETag": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+      "finishedAt": "2026-12-09T07:33:55.228838+00:00"
+    },
+    {
+      "name": "Read-only status /api/agent/status",
+      "startedAt": "2026-12-09T07:33:55.232574+00:00",
+      "status": "passed",
+      "path": "/api/agent/status",
+      "httpStatus": 200,
+      "bytes": 1518,
+      "sha256": "818cca07511abc797e1340ec9f9a67fc58e631c89b81e8d2c83030e5db35d685",
+      "reportedState": {
+        "apiVersion": 1,
+        "configured": false,
+        "publicAccess": true,
+        "release": {
+          "version": "0.22.0",
+          "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+          "kernelSHA256": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7"
+        },
+        "model": {
+          "configured": true,
+          "provider": "cloudflare",
+          "name": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+        },
+        "runtime": {
+          "configured": false,
+          "runtime": "cloudflare-dynamic-worker",
+          "version": "1.0.0",
+          "network": "denied",
+          "environment": "empty",
+          "dependencies": "explicit-source-only",
+          "limits": {
+            "sourceBytes": 131072,
+            "dependencyCount": 6,
+            "dependencyBytes": 131072,
+            "combinedSourceBytes": 524288,
+            "inputBytes": 1048576,
+            "outputBytes": 1500000,
+            "cpuMs": 1000,
+            "timeoutMs": 5000
+          },
+          "verification": {
+            "status": "not-run",
+            "cached": false
+          }
+        },
+        "storage": {
+          "configured": true,
+          "backend": "d1"
+        },
+        "capabilities": {
+          "goalTasks": true,
+          "toolDiscovery": true,
+          "onDemandModuleDevelopment": false,
+          "externalModuleSubmission": false,
+          "moduleReuse": true,
+          "sceneGeometry": true,
+          "versionedArtifacts": true,
+          "blenderScript": true,
+          "blenderRendering": false,
+          "engineeringApproved": false
+        },
+        "operations": {
+          "createGoal": {
+            "configured": false,
+            "reasons": [
+              "模块隔离执行尚未连接。"
+            ]
+          },
+          "submitModule": {
+            "configured": false,
+            "reasons": [
+              "模块隔离执行尚未连接。"
+            ]
+          },
+          "runModule": {
+            "configured": false,
+            "reasons": [
+              "模块隔离执行尚未连接。"
+            ]
+          },
+          "continueTask": {
+            "configured": false,
+            "reasons": [
+              "模块隔离执行尚未连接。"
+            ]
+          },
+          "executeBuiltinTool": {
+            "configured": true,
+            "reasons": []
+          }
+        }
+      },
+      "finishedAt": "2026-12-09T07:34:00.423261+00:00"
+    },
+    {
+      "name": "Read-only status /api/design/status",
+      "startedAt": "2026-12-09T07:34:00.426477+00:00",
+      "status": "passed",
+      "path": "/api/design/status",
+      "httpStatus": 200,
+      "bytes": 394,
+      "sha256": "ed8c22a355b8710c3df10513343c134fa3d6c2002fc6c8dcbb32acbfdf387e42",
+      "reportedState": {
+        "configured": true,
+        "status": "configured",
+        "provider": "cloudflare",
+        "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "capabilities": {
+          "generation": true,
+          "critique": true,
+          "scope": [
+            "retrofit",
+            "concept"
+          ],
+          "maxAlternatives": 3,
+          "maxRepairCalls": 1
+        }
+      },
+      "finishedAt": "2026-12-09T07:34:04.724851+00:00"
+    },
+    {
+      "name": "Read-only status /api/bim/status",
+      "startedAt": "2026-12-09T07:34:04.727572+00:00",
+      "status": "passed",
+      "path": "/api/bim/status",
+      "httpStatus": 200,
+      "bytes": 197,
+      "sha256": "70330aca7eb6c3be510bded1189a7c4b4528422087915b50da763ba0a1bb378f",
+      "reportedState": {
+        "configured": true,
+        "provider": "cloudflare",
+        "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "automaticEngineeringApproval": false
+      },
+      "finishedAt": "2026-12-09T07:34:09.310650+00:00"
+    },
+    {
+      "name": "Read-only status /api/production-workspaces/status",
+      "startedAt": "2026-12-09T07:34:09.313586+00:00",
+      "status": "passed",
+      "path": "/api/production-workspaces/status",
+      "httpStatus": 200,
+      "bytes": 266,
+      "sha256": "0f91c69cf3dbe4413113f693282e4612f8be12c15ec3b2e1d64b6fdc331e2200",
+      "reportedState": {
+        "configured": true,
+        "available": true,
+        "authenticated": true,
+        "storage": "d1",
+        "limits": {
+          "snapshotBytes": 1900000,
+          "requestBytes": 1965536,
+          "workspaces": 100,
+          "revisions": 500,
+          "ownerStorageBytes": 67108864
+        },
+        "identityScope": "browser-visitor-session",
+        "calculatedResultsStored": false
+      },
+      "finishedAt": "2026-12-09T07:34:14.589405+00:00"
+    },
+    {
+      "name": "Fixed runtime GET remains 503/unconfigured without execution",
+      "startedAt": "2026-12-09T07:34:14.592751+00:00",
+      "status": "passed",
+      "path": "/api/agent/runtime-check",
+      "httpStatus": 503,
+      "bytes": 863,
+      "sha256": "65d9f46fce6331b3633dae596c4a7c7be0acdbd6a59a4081b219cfe29a2d6432",
+      "reportedState": {
+        "format": "tensorarchitect-agent-runtime-check",
+        "schemaVersion": 1,
+        "status": "unconfigured",
+        "release": {
+          "version": "0.22.0",
+          "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+          "kernelSHA256": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7"
+        },
+        "bindingConfigured": false,
+        "runtime": "cloudflare-dynamic-worker",
+        "requiredBinding": {
+          "name": "AGENT_MODULE_LOADER",
+          "type": "worker_loader"
+        },
+        "executed": false,
+        "modelInvoked": false,
+        "persistenceAccessed": false,
+        "engineeringApproved": false,
+        "checks": [],
+        "cache": {
+          "hit": false,
+          "ttlMs": 60000
+        }
+      },
+      "finishedAt": "2026-12-09T07:34:19.928586+00:00"
+    },
+    {
+      "name": "Release identity and exact build-info remain unchanged at completion",
+      "startedAt": "2026-12-09T07:34:19.931291+00:00",
+      "status": "passed",
+      "path": "/build-info.json",
+      "method": "GET",
+      "httpStatus": 200,
+      "manifestRoute": "/build-info.json",
+      "assetSHA256": "5175d8adc943a7c65177a2d70a72b597b3087cab33f69e3b1e7d4f993ee2aa35",
+      "assetBytes": 41906,
+      "exactCIBytes": true,
+      "conditional": false,
+      "etagObserved": "\"5175d8adc943a7c65177a2d70a72b597b3087cab33f69e3b1e7d4f993ee2aa35\"",
+      "expectedETag": "\"5175d8adc943a7c65177a2d70a72b597b3087cab33f69e3b1e7d4f993ee2aa35\"",
+      "finishedAt": "2026-12-09T07:34:24.739867+00:00"
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/",
+      "startedAt": "2026-12-09T07:28:51.575239+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:28:58 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724bcbd81dfb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 8403,
+      "sha256": "b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6",
+      "bodyTruncated": false,
+      "elapsedMs": 6705,
+      "finishedAt": "2026-12-09T07:28:58.279865+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/build-info.json",
+      "startedAt": "2026-12-09T07:28:58.280844+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "41906",
+        "etag": "\"5175d8adc943a7c65177a2d70a72b597b3087cab33f69e3b1e7d4f993ee2aa35\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:29:03 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724bea2fbdfb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 41906,
+      "sha256": "5175d8adc943a7c65177a2d70a72b597b3087cab33f69e3b1e7d4f993ee2aa35",
+      "bodyTruncated": false,
+      "elapsedMs": 4851,
+      "finishedAt": "2026-12-09T07:29:03.131929+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/index.html",
+      "startedAt": "2026-12-09T07:29:03.133280+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:29:08 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724c0a1e09fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 8403,
+      "sha256": "b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6",
+      "bodyTruncated": false,
+      "elapsedMs": 5106,
+      "finishedAt": "2026-12-09T07:29:08.239574+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/agent.html",
+      "startedAt": "2026-12-09T07:29:08.240640+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:29:13 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724c286b78fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 8436,
+      "sha256": "0c471abf8f06a859e068dd15685b4e7f80f0cd517706a0cf6d8c74944e6b8914",
+      "bodyTruncated": false,
+      "elapsedMs": 4987,
+      "finishedAt": "2026-12-09T07:29:13.227478+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/atlas.html",
+      "startedAt": "2026-12-09T07:29:13.228882+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:29:19 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724c4e4b92fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 14851,
+      "sha256": "cac48bb3722e29ca9910c15a11fde671520a928ed90f4e26576b942c576575f5",
+      "bodyTruncated": false,
+      "elapsedMs": 6074,
+      "finishedAt": "2026-12-09T07:29:19.303491+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/bim.html",
+      "startedAt": "2026-12-09T07:29:19.307506+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:29:23 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724c6a8fbcfb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 16962,
+      "sha256": "d1e473486b5474b112785eac83b666fde3b1f9c89b96710acebbb3ab1f772eb8",
+      "bodyTruncated": false,
+      "elapsedMs": 4518,
+      "finishedAt": "2026-12-09T07:29:23.825539+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/building.html",
+      "startedAt": "2026-12-09T07:29:23.828704+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:29:28 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724c8a7e00fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 22697,
+      "sha256": "453d903bcf89dc293d84b728c5a97e7512f5750eaf09a5f00db281d64c16ffe6",
+      "bodyTruncated": false,
+      "elapsedMs": 5089,
+      "finishedAt": "2026-12-09T07:29:28.917619+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/building-mission.html",
+      "startedAt": "2026-12-09T07:29:28.921596+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:29:33 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724ca8ca1e5e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 7355,
+      "sha256": "a52e7aaa1f4fbe8e89131260d7e4ed1fc04a96df3b02f431350acd8e1017fbe8",
+      "bodyTruncated": false,
+      "elapsedMs": 4844,
+      "finishedAt": "2026-12-09T07:29:33.766112+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/construction.html",
+      "startedAt": "2026-12-09T07:29:33.769876+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:29:39 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724ccca8ec5e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 17984,
+      "sha256": "b3010a0d97d2a7d0daff84301a98ca1ca3c89f2fd4ba109b2a78f13dcbdc352f",
+      "bodyTruncated": false,
+      "elapsedMs": 5718,
+      "finishedAt": "2026-12-09T07:29:39.488230+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/design-production.html",
+      "startedAt": "2026-12-09T07:29:39.494013+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:29:43 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724ce80f8c5e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 11150,
+      "sha256": "c5eeef96ac4667bf121533648b4d7b1a300175437bcf174d00abdc971314c6a0",
+      "bodyTruncated": false,
+      "elapsedMs": 4282,
+      "finishedAt": "2026-12-09T07:29:43.776376+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/engineering.html",
+      "startedAt": "2026-12-09T07:29:43.784377+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:29:47 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724d02d8505e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 10224,
+      "sha256": "13a5c1069681c6c22b21081770606a28928785ef71a44bb1cb86a786dfcce551",
+      "bodyTruncated": false,
+      "elapsedMs": 4260,
+      "finishedAt": "2026-12-09T07:29:48.044043+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/facade.html",
+      "startedAt": "2026-12-09T07:29:48.049671+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:29:53 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724d23296d5e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 14420,
+      "sha256": "2ca871ea8db76812a0a995c171a625867e670abd9047b265741ebbb1f67e50a9",
+      "bodyTruncated": false,
+      "elapsedMs": 5158,
+      "finishedAt": "2026-12-09T07:29:53.207905+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/legacy.html",
+      "startedAt": "2026-12-09T07:29:53.211303+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:29:57 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724d402c195e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 15007,
+      "sha256": "dbcfa56533597292637c09d0f1f489bdbf118b33bd20c23ed5918b17ccaa0831",
+      "bodyTruncated": false,
+      "elapsedMs": 4793,
+      "finishedAt": "2026-12-09T07:29:58.004902+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/mission.html",
+      "startedAt": "2026-12-09T07:29:58.008572+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:30:04 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724d6ba9175e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 9045,
+      "sha256": "268e0576aa77073f0619da69d40d085dbefbb1c7e90f6c4d5d31c1cc35da8c30",
+      "bodyTruncated": false,
+      "elapsedMs": 6946,
+      "finishedAt": "2026-12-09T07:30:04.954480+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/native-dwg.html",
+      "startedAt": "2026-12-09T07:30:04.958721+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "3472",
+        "etag": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+        "date": "Wed, 09 Dec 2026 07:30:09 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724d8aaf1e5e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 3472,
+      "sha256": "3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f",
+      "bodyTruncated": false,
+      "elapsedMs": 4767,
+      "finishedAt": "2026-12-09T07:30:09.725940+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/photo-reconstruction.html",
+      "startedAt": "2026-12-09T07:30:09.728886+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:30:15 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724dab7a545e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 14106,
+      "sha256": "7c6fbf574ed618ea1b05e366b72780b883181a71814fe2d192b58bb0bb250cbe",
+      "bodyTruncated": false,
+      "elapsedMs": 5455,
+      "finishedAt": "2026-12-09T07:30:15.184537+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/project-intake.html",
+      "startedAt": "2026-12-09T07:30:15.190126+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:30:20 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724dcc9b165e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 14631,
+      "sha256": "345e7eeb1f2cc1eef561c4043727c8a63455b8a3c0007c37c05778a737474254",
+      "bodyTruncated": false,
+      "elapsedMs": 5277,
+      "finishedAt": "2026-12-09T07:30:20.467091+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/world.html",
+      "startedAt": "2026-12-09T07:30:20.471748+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:30:26 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724def5f105e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 4270,
+      "sha256": "3f2bee12b908dc637bdbcb3182ff5564f2124701bfc7dc97fa457cecbf2885ce",
+      "bodyTruncated": false,
+      "elapsedMs": 5535,
+      "finishedAt": "2026-12-09T07:30:26.007212+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/agent-ui.js",
+      "startedAt": "2026-12-09T07:30:26.009635+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "45653",
+        "etag": "\"c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:30:31 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724e0fee085e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 45653,
+      "sha256": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0",
+      "bodyTruncated": false,
+      "elapsedMs": 5100,
+      "finishedAt": "2026-12-09T07:30:31.109932+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/bim-ui.js",
+      "startedAt": "2026-12-09T07:30:31.113960+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "73784",
+        "etag": "\"c2d5b1ddd945b86e08febd6995c1a35caa2356337f4910923a547124faa223e2\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:30:35 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724e2c7fbd5e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 73784,
+      "sha256": "c2d5b1ddd945b86e08febd6995c1a35caa2356337f4910923a547124faa223e2",
+      "bodyTruncated": false,
+      "elapsedMs": 4726,
+      "finishedAt": "2026-12-09T07:30:35.840136+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/building-ui.js",
+      "startedAt": "2026-12-09T07:30:35.844695+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "96646",
+        "etag": "\"1f7c0ca6cf594ab0b68588256c8972f8b101233eb8fa81b38a8d7e2a2613a2f8\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:30:40 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724e4a8dd95e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 96646,
+      "sha256": "1f7c0ca6cf594ab0b68588256c8972f8b101233eb8fa81b38a8d7e2a2613a2f8",
+      "bodyTruncated": false,
+      "elapsedMs": 4832,
+      "finishedAt": "2026-12-09T07:30:40.676514+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/construction-ui.js",
+      "startedAt": "2026-12-09T07:30:40.684493+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "81677",
+        "etag": "\"2e1211f9ba2515eb76b49015d043f80d3b5281535c7ef254d9bf9b8b0de53a98\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:30:46 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724e7078565e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 81677,
+      "sha256": "2e1211f9ba2515eb76b49015d043f80d3b5281535c7ef254d9bf9b8b0de53a98",
+      "bodyTruncated": false,
+      "elapsedMs": 6076,
+      "finishedAt": "2026-12-09T07:30:46.760795+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/design-production-ui.js",
+      "startedAt": "2026-12-09T07:30:46.770765+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "57561",
+        "etag": "\"ffae27da77aa35bd50131cb4b2f9ba6d0be17c198fe329eca5f28bfe15ba064d\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:30:51 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724e8d1e635e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 57561,
+      "sha256": "ffae27da77aa35bd50131cb4b2f9ba6d0be17c198fe329eca5f28bfe15ba064d",
+      "bodyTruncated": false,
+      "elapsedMs": 4369,
+      "finishedAt": "2026-12-09T07:30:51.139838+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/engineering-ui.js",
+      "startedAt": "2026-12-09T07:30:51.144474+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "30959",
+        "etag": "\"71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:30:56 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724ead2a325e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 30959,
+      "sha256": "71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de",
+      "bodyTruncated": false,
+      "elapsedMs": 5155,
+      "finishedAt": "2026-12-09T07:30:56.299611+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/photo-reconstruction-ui.js",
+      "startedAt": "2026-12-09T07:30:56.303268+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "52076",
+        "etag": "\"ec62cca66cee36c7e9a2554b748fc1974659ed75cc93200762e048d7f46461ca\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:31:01 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724ecbffc45e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 52076,
+      "sha256": "ec62cca66cee36c7e9a2554b748fc1974659ed75cc93200762e048d7f46461ca",
+      "bodyTruncated": false,
+      "elapsedMs": 5037,
+      "finishedAt": "2026-12-09T07:31:01.340467+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/project-intake-ui.js",
+      "startedAt": "2026-12-09T07:31:01.345173+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "44462",
+        "etag": "\"ea5a9820c9f2fe3e16844490cdcd683166ea713f3eaa9477360db0ef0a6fcfc7\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:31:06 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724eec0a555e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 44462,
+      "sha256": "ea5a9820c9f2fe3e16844490cdcd683166ea713f3eaa9477360db0ef0a6fcfc7",
+      "bodyTruncated": false,
+      "elapsedMs": 5112,
+      "finishedAt": "2026-12-09T07:31:06.456982+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/native-dwg-ui.js",
+      "startedAt": "2026-12-09T07:31:06.463097+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "8133",
+        "etag": "\"a0ebe5fa246dabb078c0edadf1010eaca45aa2c79bd582b00bf52f1641a7ffd4\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:31:11 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724f0a3e9f5e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 8133,
+      "sha256": "a0ebe5fa246dabb078c0edadf1010eaca45aa2c79bd582b00bf52f1641a7ffd4",
+      "bodyTruncated": false,
+      "elapsedMs": 4677,
+      "finishedAt": "2026-12-09T07:31:11.140495+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/project-shell.js",
+      "startedAt": "2026-12-09T07:31:11.148837+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "24683",
+        "etag": "\"381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:31:16 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724f2d9b595e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 24683,
+      "sha256": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+      "bodyTruncated": false,
+      "elapsedMs": 5660,
+      "finishedAt": "2026-12-09T07:31:16.808888+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/project-shell.css",
+      "startedAt": "2026-12-09T07:31:16.814783+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/css; charset=utf-8",
+        "content-length": "9577",
+        "etag": "\"fa5c3bb506c7b01f42b3248f166e377dbe080cef808e1a78d4e436e8a76387df\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:31:21 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724f4d8bbd5e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 9577,
+      "sha256": "fa5c3bb506c7b01f42b3248f166e377dbe080cef808e1a78d4e436e8a76387df",
+      "bodyTruncated": false,
+      "elapsedMs": 5099,
+      "finishedAt": "2026-12-09T07:31:21.914300+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/platform-project.js",
+      "startedAt": "2026-12-09T07:31:21.920642+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "3493",
+        "etag": "\"5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:31:26 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724f6a5f9dfb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 3493,
+      "sha256": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+      "bodyTruncated": false,
+      "elapsedMs": 4553,
+      "finishedAt": "2026-12-09T07:31:26.473571+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/project/platform-schema.js",
+      "startedAt": "2026-12-09T07:31:26.476459+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "1296",
+        "etag": "\"ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:31:31 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724f8afebdfb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 1296,
+      "sha256": "ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d",
+      "bodyTruncated": false,
+      "elapsedMs": 5223,
+      "finishedAt": "2026-12-09T07:31:31.699565+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/project/platform-storage.js",
+      "startedAt": "2026-12-09T07:31:31.702731+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "24070",
+        "etag": "\"008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:31:36 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724faa7d11fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 24070,
+      "sha256": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+      "bodyTruncated": false,
+      "elapsedMs": 5096,
+      "finishedAt": "2026-12-09T07:31:36.799216+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/project/browser-context.js",
+      "startedAt": "2026-12-09T07:31:36.802555+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "6514",
+        "etag": "\"3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:31:42 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724fce3bb9fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 6514,
+      "sha256": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+      "bodyTruncated": false,
+      "elapsedMs": 5657,
+      "finishedAt": "2026-12-09T07:31:42.460085+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/project-migration/engineering-evidence.js",
+      "startedAt": "2026-12-09T07:31:42.464625+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "6330",
+        "etag": "\"65cd765192f6ebc985d1c21d764635330ed6bfbe7ef86e1320896cdc2df6b877\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:31:48 GMT",
+        "server": "envoy",
+        "cf-ray": "a6724ff6fc32fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 6330,
+      "sha256": "65cd765192f6ebc985d1c21d764635330ed6bfbe7ef86e1320896cdc2df6b877",
+      "bodyTruncated": false,
+      "elapsedMs": 6524,
+      "finishedAt": "2026-12-09T07:31:48.988220+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/project-migration/engineering-production.js",
+      "startedAt": "2026-12-09T07:31:48.993233+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "11922",
+        "etag": "\"f8f5fa28601bc5fb3bb6601599d6f03948d0a4f5675cd874641307ded8705e30\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:31:54 GMT",
+        "server": "envoy",
+        "cf-ray": "a672501869695e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 11922,
+      "sha256": "f8f5fa28601bc5fb3bb6601599d6f03948d0a4f5675cd874641307ded8705e30",
+      "bodyTruncated": false,
+      "elapsedMs": 5382,
+      "finishedAt": "2026-12-09T07:31:54.375201+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/building-library.js",
+      "startedAt": "2026-12-09T07:31:54.378727+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "23257",
+        "etag": "\"44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:32:00 GMT",
+        "server": "envoy",
+        "cf-ray": "a67250418c33fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 23257,
+      "sha256": "44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d",
+      "bodyTruncated": false,
+      "elapsedMs": 6574,
+      "finishedAt": "2026-12-09T07:32:00.952315+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/building-session.js",
+      "startedAt": "2026-12-09T07:32:00.958631+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "7128",
+        "etag": "\"dd450de451e70105112a2c1d7927dd3f2246d2377474c34511be548a9f20738f\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:32:07 GMT",
+        "server": "envoy",
+        "cf-ray": "a672506a2dda5e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 7128,
+      "sha256": "dd450de451e70105112a2c1d7927dd3f2246d2377474c34511be548a9f20738f",
+      "bodyTruncated": false,
+      "elapsedMs": 6499,
+      "finishedAt": "2026-12-09T07:32:07.457557+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/building-launch.js",
+      "startedAt": "2026-12-09T07:32:07.463946+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "2903",
+        "etag": "\"c7cdda9b424226d254b05a734b8a1f0f76a5ac9650a3d7638295ae6b070365ec\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:32:12 GMT",
+        "server": "envoy",
+        "cf-ray": "a672508b1de75e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 2903,
+      "sha256": "c7cdda9b424226d254b05a734b8a1f0f76a5ac9650a3d7638295ae6b070365ec",
+      "bodyTruncated": false,
+      "elapsedMs": 5466,
+      "finishedAt": "2026-12-09T07:32:12.929735+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/design-production.js",
+      "startedAt": "2026-12-09T07:32:12.935059+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "31074",
+        "etag": "\"6abfcdcfc5e69dd8117978bb61703cd42f8562e4e0631d8097554fd48930fa8e\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:32:17 GMT",
+        "server": "envoy",
+        "cf-ray": "a67250aaf88b5e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 31074,
+      "sha256": "6abfcdcfc5e69dd8117978bb61703cd42f8562e4e0631d8097554fd48930fa8e",
+      "bodyTruncated": false,
+      "elapsedMs": 4889,
+      "finishedAt": "2026-12-09T07:32:17.824442+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/engineering-delivery.js",
+      "startedAt": "2026-12-09T07:32:17.830425+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "33370",
+        "etag": "\"d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:32:24 GMT",
+        "server": "envoy",
+        "cf-ray": "a67250d7a9115e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 33370,
+      "sha256": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b",
+      "bodyTruncated": false,
+      "elapsedMs": 7141,
+      "finishedAt": "2026-12-09T07:32:24.971790+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/project-intake-storage.js",
+      "startedAt": "2026-12-09T07:32:24.977784+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "4867",
+        "etag": "\"3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:32:31 GMT",
+        "server": "envoy",
+        "cf-ray": "a67250fe7d855e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 4867,
+      "sha256": "3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7",
+      "bodyTruncated": false,
+      "elapsedMs": 6163,
+      "finishedAt": "2026-12-09T07:32:31.141086+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/photo-reconstruction.js",
+      "startedAt": "2026-12-09T07:32:31.145439+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "41383",
+        "etag": "\"81219e6c0793b6d4e554fb690ec1b3fe860116a9ecf3c6b4a4d3486506a69137\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:32:35 GMT",
+        "server": "envoy",
+        "cf-ray": "a672511a0b995e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 41383,
+      "sha256": "81219e6c0793b6d4e554fb690ec1b3fe860116a9ecf3c6b4a4d3486506a69137",
+      "bodyTruncated": false,
+      "elapsedMs": 4469,
+      "finishedAt": "2026-12-09T07:32:35.614429+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/construction-session.js",
+      "startedAt": "2026-12-09T07:32:35.625038+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "11875",
+        "etag": "\"08463ef412d0995fd729bdd32ceb4519c716bc929be73c6d00873b5c16109cd3\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:32:40 GMT",
+        "server": "envoy",
+        "cf-ray": "a672513beb0ffb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 11875,
+      "sha256": "08463ef412d0995fd729bdd32ceb4519c716bc929be73c6d00873b5c16109cd3",
+      "bodyTruncated": false,
+      "elapsedMs": 5394,
+      "finishedAt": "2026-12-09T07:32:41.019295+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/agent.css",
+      "startedAt": "2026-12-09T07:32:41.024736+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/css; charset=utf-8",
+        "content-length": "27773",
+        "etag": "\"ef4341f0d982fb3ce319424839ad927d84fed697d369234faff8d1dd473cf0be\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:32:46 GMT",
+        "server": "envoy",
+        "cf-ray": "a672515bf929fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 27773,
+      "sha256": "ef4341f0d982fb3ce319424839ad927d84fed697d369234faff8d1dd473cf0be",
+      "bodyTruncated": false,
+      "elapsedMs": 5118,
+      "finishedAt": "2026-12-09T07:32:46.143010+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/native-dwg-worker.js",
+      "startedAt": "2026-12-09T07:32:46.147893+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "4956",
+        "etag": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'",
+        "date": "Wed, 09 Dec 2026 07:32:51 GMT",
+        "server": "envoy",
+        "cf-ray": "a67251805917fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 4956,
+      "sha256": "37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04",
+      "bodyTruncated": false,
+      "elapsedMs": 5796,
+      "finishedAt": "2026-12-09T07:32:51.943722+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/validation.json",
+      "startedAt": "2026-12-09T07:32:51.958723+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "1191473",
+        "etag": "\"62c0010cfaa858d746c403ecbb11c8b80789f627ab87118e8809dc11cd93cdfb\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:32:56 GMT",
+        "server": "envoy",
+        "cf-ray": "a672519e9e3dfb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 1191473,
+      "sha256": "62c0010cfaa858d746c403ecbb11c8b80789f627ab87118e8809dc11cd93cdfb",
+      "bodyTruncated": false,
+      "elapsedMs": 4890,
+      "finishedAt": "2026-12-09T07:32:56.848576+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/project-delivery/production-baseline.js",
+      "startedAt": "2026-12-09T07:32:56.854813+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "15739",
+        "etag": "\"943476a6059492b68d98a265dd21ecdb8b0eec4c79cf7709969bdf4bb6124c89\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:33:01 GMT",
+        "server": "envoy",
+        "cf-ray": "a67251bbafb05e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 15739,
+      "sha256": "943476a6059492b68d98a265dd21ecdb8b0eec4c79cf7709969bdf4bb6124c89",
+      "bodyTruncated": false,
+      "elapsedMs": 4636,
+      "finishedAt": "2026-12-09T07:33:01.491186+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/core/project-structural-workflow.js",
+      "startedAt": "2026-12-09T07:33:01.504571+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "16178",
+        "etag": "\"230f6b01c8faf5f677d3763e92451f9f0ef326f109b961f6552a08f439e4d46d\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:33:06 GMT",
+        "server": "envoy",
+        "cf-ray": "a67251d89ada5e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 16178,
+      "sha256": "230f6b01c8faf5f677d3763e92451f9f0ef326f109b961f6552a08f439e4d46d",
+      "bodyTruncated": false,
+      "elapsedMs": 4585,
+      "finishedAt": "2026-12-09T07:33:06.090233+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/project-structural-workflow-ui.js",
+      "startedAt": "2026-12-09T07:33:06.098003+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "17020",
+        "etag": "\"8953f4a2d9787978c1ee6804b563c09d4dd6daec5c1a4557a78ffb5a74ed64a1\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:33:11 GMT",
+        "server": "envoy",
+        "cf-ray": "a67251f8f9795e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 17020,
+      "sha256": "8953f4a2d9787978c1ee6804b563c09d4dd6daec5c1a4557a78ffb5a74ed64a1",
+      "bodyTruncated": false,
+      "elapsedMs": 5164,
+      "finishedAt": "2026-12-09T07:33:11.262392+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/design-production.css",
+      "startedAt": "2026-12-09T07:33:11.269944+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/css; charset=utf-8",
+        "content-length": "6391",
+        "etag": "\"a63aad473a05c261b92245b4880bfbb1217af29548bd1a0f7d12185e3865cb1a\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:33:15 GMT",
+        "server": "envoy",
+        "cf-ray": "a67252165a455e16-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 6391,
+      "sha256": "a63aad473a05c261b92245b4880bfbb1217af29548bd1a0f7d12185e3865cb1a",
+      "bodyTruncated": false,
+      "elapsedMs": 4657,
+      "finishedAt": "2026-12-09T07:33:15.927045+00:00"
+    },
+    {
+      "method": "HEAD",
+      "path": "/",
+      "startedAt": "2026-12-09T07:33:15.934816+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:33:21 GMT",
+        "server": "envoy",
+        "cf-ray": "a672523799435e16-SJC",
+        "setCookieMetadata": []
+      },
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bodyTruncated": false,
+      "elapsedMs": 5302,
+      "finishedAt": "2026-12-09T07:33:21.237074+00:00"
+    },
+    {
+      "method": "HEAD",
+      "path": "/native-dwg.html",
+      "startedAt": "2026-12-09T07:33:21.244312+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "3472",
+        "etag": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+        "date": "Wed, 09 Dec 2026 07:33:26 GMT",
+        "server": "envoy",
+        "cf-ray": "a672525acc505e16-SJC",
+        "setCookieMetadata": []
+      },
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bodyTruncated": false,
+      "elapsedMs": 5623,
+      "finishedAt": "2026-12-09T07:33:26.867687+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/native-dwg.html",
+      "startedAt": "2026-12-09T07:33:26.884653+00:00",
+      "conditional": true,
+      "requestIfNoneMatch": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+      "httpStatus": 304,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "etag": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+        "date": "Wed, 09 Dec 2026 07:33:33 GMT",
+        "server": "envoy",
+        "cf-ray": "a6725282392bfb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bodyTruncated": false,
+      "elapsedMs": 6283,
+      "finishedAt": "2026-12-09T07:33:33.167802+00:00"
+    },
+    {
+      "method": "HEAD",
+      "path": "/native-dwg.html",
+      "startedAt": "2026-12-09T07:33:33.173147+00:00",
+      "conditional": true,
+      "requestIfNoneMatch": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+      "httpStatus": 304,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "etag": "\"3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+        "date": "Wed, 09 Dec 2026 07:33:37 GMT",
+        "server": "envoy",
+        "cf-ray": "a67252a06944fb2c-SJC",
+        "setCookieMetadata": []
+      },
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bodyTruncated": false,
+      "elapsedMs": 4827,
+      "finishedAt": "2026-12-09T07:33:37.999861+00:00"
+    },
+    {
+      "method": "HEAD",
+      "path": "/native-dwg-worker.js",
+      "startedAt": "2026-12-09T07:33:38.005163+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "content-length": "4956",
+        "etag": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'",
+        "date": "Wed, 09 Dec 2026 07:33:42 GMT",
+        "server": "envoy",
+        "cf-ray": "a67252bd5df5fb2c-SJC",
+        "setCookieMetadata": []
+      },
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bodyTruncated": false,
+      "elapsedMs": 4627,
+      "finishedAt": "2026-12-09T07:33:42.631787+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/native-dwg-worker.js",
+      "startedAt": "2026-12-09T07:33:42.636724+00:00",
+      "conditional": true,
+      "requestIfNoneMatch": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+      "httpStatus": 304,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "etag": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'",
+        "date": "Wed, 09 Dec 2026 07:33:47 GMT",
+        "server": "envoy",
+        "cf-ray": "a67252dc7ce3fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bodyTruncated": false,
+      "elapsedMs": 4974,
+      "finishedAt": "2026-12-09T07:33:47.610706+00:00"
+    },
+    {
+      "method": "HEAD",
+      "path": "/native-dwg-worker.js",
+      "startedAt": "2026-12-09T07:33:47.615160+00:00",
+      "conditional": true,
+      "requestIfNoneMatch": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+      "httpStatus": 304,
+      "headers": {
+        "content-type": "text/javascript; charset=utf-8",
+        "etag": "\"37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "content-security-policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'",
+        "date": "Wed, 09 Dec 2026 07:33:55 GMT",
+        "server": "envoy",
+        "cf-ray": "a672530c19eefb2c-SJC",
+        "setCookieMetadata": []
+      },
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bodyTruncated": false,
+      "elapsedMs": 7610,
+      "finishedAt": "2026-12-09T07:33:55.225417+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent/status",
+      "startedAt": "2026-12-09T07:33:55.232709+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "application/json",
+        "content-length": "1518",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:34:00 GMT",
+        "server": "envoy",
+        "cf-ray": "a672532c685bfb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 1518,
+      "sha256": "818cca07511abc797e1340ec9f9a67fc58e631c89b81e8d2c83030e5db35d685",
+      "bodyTruncated": false,
+      "elapsedMs": 5185,
+      "finishedAt": "2026-12-09T07:34:00.418305+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/api/design/status",
+      "startedAt": "2026-12-09T07:34:00.426833+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "394",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:34:04 GMT",
+        "server": "envoy",
+        "cf-ray": "a67253476cb2fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 394,
+      "sha256": "ed8c22a355b8710c3df10513343c134fa3d6c2002fc6c8dcbb32acbfdf387e42",
+      "bodyTruncated": false,
+      "elapsedMs": 4295,
+      "finishedAt": "2026-12-09T07:34:04.721665+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bim/status",
+      "startedAt": "2026-12-09T07:34:04.727642+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "197",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:34:09 GMT",
+        "server": "envoy",
+        "cf-ray": "a67253640850fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 197,
+      "sha256": "70330aca7eb6c3be510bded1189a7c4b4528422087915b50da763ba0a1bb378f",
+      "bodyTruncated": false,
+      "elapsedMs": 4578,
+      "finishedAt": "2026-12-09T07:34:09.306052+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/api/production-workspaces/status",
+      "startedAt": "2026-12-09T07:34:09.313740+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "application/json",
+        "content-length": "266",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:34:14 GMT",
+        "server": "envoy",
+        "cf-ray": "a67253827e6afb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 266,
+      "sha256": "0f91c69cf3dbe4413113f693282e4612f8be12c15ec3b2e1d64b6fdc331e2200",
+      "bodyTruncated": false,
+      "elapsedMs": 5269,
+      "finishedAt": "2026-12-09T07:34:14.582930+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent/runtime-check",
+      "startedAt": "2026-12-09T07:34:14.592971+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 503,
+      "headers": {
+        "content-type": "application/json",
+        "content-length": "863",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:34:19 GMT",
+        "server": "envoy",
+        "cf-ray": "a67253a64d16fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 863,
+      "sha256": "65d9f46fce6331b3633dae596c4a7c7be0acdbd6a59a4081b219cfe29a2d6432",
+      "bodyTruncated": false,
+      "elapsedMs": 5332,
+      "finishedAt": "2026-12-09T07:34:19.925397+00:00"
+    },
+    {
+      "method": "GET",
+      "path": "/build-info.json",
+      "startedAt": "2026-12-09T07:34:19.931418+00:00",
+      "conditional": false,
+      "requestIfNoneMatch": null,
+      "httpStatus": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "content-length": "41906",
+        "etag": "\"5175d8adc943a7c65177a2d70a72b597b3087cab33f69e3b1e7d4f993ee2aa35\"",
+        "cache-control": "private, no-store",
+        "cdn-cache-control": "no-store",
+        "cloudflare-cdn-cache-control": "no-store",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff",
+        "date": "Wed, 09 Dec 2026 07:34:24 GMT",
+        "server": "envoy",
+        "cf-ray": "a67253c43a60fb2c-SJC",
+        "setCookieMetadata": [
+          {
+            "name": "__Host-tensorarchitect-visitor",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domainPresent": false,
+            "maxAge": "2592000",
+            "valueRecorded": false
+          }
+        ]
+      },
+      "bytes": 41906,
+      "sha256": "5175d8adc943a7c65177a2d70a72b597b3087cab33f69e3b1e7d4f993ee2aa35",
+      "bodyTruncated": false,
+      "elapsedMs": 4804,
+      "finishedAt": "2026-12-09T07:34:24.735881+00:00"
+    }
+  ],
+  "package": {
+    "status": "passed",
+    "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+    "applicationVersion": "0.22.0",
+    "releaseId": "bd768ecd-a77d-4f2c-ac20-e45fe7fa9e22",
+    "sourceContentSHA256": "32e121219ae32d0d1d2bd8ab8cc2867c902135caf6f216be483716fb976d11e6",
+    "deploymentManifestSHA256": "df688cab75cb143e38101d7a8f81cb15c249323d240a7708a973406b68e7181b",
+    "assetManifestSHA256": "d2580b3d7d4e302168d111c773708528aa27519083e243f004b6e13834d1e0a7",
+    "receiptSHA256": "f775ccaa8d6507cf7f6c4af369fbec309ad6eeadf8db1e5a515162519b1cebf5",
+    "publishChecksumsSHA256": "323ef70e08c194c824dcd0b6b4e8ae926ed4384fb3ae40a478fa72248710eef5",
+    "assetZIP": {
+      "file": "cloudflare-assets.zip",
+      "bytes": 58095893,
+      "sha256": "e3afd5f648d36d542fd199cf6c17b2657f10bd9f5ffc52dbe7c4340ff49505b7"
+    },
+    "registeredAssets": 812,
+    "selectedAssets": 49,
+    "frontendWorkerSHA256": "a6213f08cde264c1dc5df7e4e7c2af7f28121d4832b16c07539f11e1d935cb1b",
+    "missionWorkerSHA256": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7"
+  },
+  "selectedRoutes": [
+    "/index.html",
+    "/agent.html",
+    "/atlas.html",
+    "/bim.html",
+    "/building.html",
+    "/building-mission.html",
+    "/construction.html",
+    "/design-production.html",
+    "/engineering.html",
+    "/facade.html",
+    "/legacy.html",
+    "/mission.html",
+    "/native-dwg.html",
+    "/photo-reconstruction.html",
+    "/project-intake.html",
+    "/world.html",
+    "/agent-ui.js",
+    "/bim-ui.js",
+    "/building-ui.js",
+    "/construction-ui.js",
+    "/design-production-ui.js",
+    "/engineering-ui.js",
+    "/photo-reconstruction-ui.js",
+    "/project-intake-ui.js",
+    "/native-dwg-ui.js",
+    "/project-shell.js",
+    "/project-shell.css",
+    "/core/platform-project.js",
+    "/core/project/platform-schema.js",
+    "/core/project/platform-storage.js",
+    "/core/project/browser-context.js",
+    "/core/project-migration/engineering-evidence.js",
+    "/core/project-migration/engineering-production.js",
+    "/core/building-library.js",
+    "/core/building-session.js",
+    "/core/building-launch.js",
+    "/core/design-production.js",
+    "/core/engineering-delivery.js",
+    "/core/project-intake-storage.js",
+    "/core/photo-reconstruction.js",
+    "/core/construction-session.js",
+    "/agent.css",
+    "/native-dwg-worker.js",
+    "/build-info.json",
+    "/validation.json",
+    "/core/project-delivery/production-baseline.js",
+    "/core/project-structural-workflow.js",
+    "/project-structural-workflow-ui.js",
+    "/design-production.css"
+  ],
+  "statusResponses": [
+    {
+      "path": "/api/agent/status",
+      "httpStatus": 200,
+      "bytes": 1518,
+      "sha256": "818cca07511abc797e1340ec9f9a67fc58e631c89b81e8d2c83030e5db35d685",
+      "reportedState": {
+        "apiVersion": 1,
+        "configured": false,
+        "publicAccess": true,
+        "release": {
+          "version": "0.22.0",
+          "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+          "kernelSHA256": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7"
+        },
+        "model": {
+          "configured": true,
+          "provider": "cloudflare",
+          "name": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+        },
+        "runtime": {
+          "configured": false,
+          "runtime": "cloudflare-dynamic-worker",
+          "version": "1.0.0",
+          "network": "denied",
+          "environment": "empty",
+          "dependencies": "explicit-source-only",
+          "limits": {
+            "sourceBytes": 131072,
+            "dependencyCount": 6,
+            "dependencyBytes": 131072,
+            "combinedSourceBytes": 524288,
+            "inputBytes": 1048576,
+            "outputBytes": 1500000,
+            "cpuMs": 1000,
+            "timeoutMs": 5000
+          },
+          "verification": {
+            "status": "not-run",
+            "cached": false
+          }
+        },
+        "storage": {
+          "configured": true,
+          "backend": "d1"
+        },
+        "capabilities": {
+          "goalTasks": true,
+          "toolDiscovery": true,
+          "onDemandModuleDevelopment": false,
+          "externalModuleSubmission": false,
+          "moduleReuse": true,
+          "sceneGeometry": true,
+          "versionedArtifacts": true,
+          "blenderScript": true,
+          "blenderRendering": false,
+          "engineeringApproved": false
+        },
+        "operations": {
+          "createGoal": {
+            "configured": false,
+            "reasons": [
+              "模块隔离执行尚未连接。"
+            ]
+          },
+          "submitModule": {
+            "configured": false,
+            "reasons": [
+              "模块隔离执行尚未连接。"
+            ]
+          },
+          "runModule": {
+            "configured": false,
+            "reasons": [
+              "模块隔离执行尚未连接。"
+            ]
+          },
+          "continueTask": {
+            "configured": false,
+            "reasons": [
+              "模块隔离执行尚未连接。"
+            ]
+          },
+          "executeBuiltinTool": {
+            "configured": true,
+            "reasons": []
+          }
+        }
+      }
+    },
+    {
+      "path": "/api/design/status",
+      "httpStatus": 200,
+      "bytes": 394,
+      "sha256": "ed8c22a355b8710c3df10513343c134fa3d6c2002fc6c8dcbb32acbfdf387e42",
+      "reportedState": {
+        "configured": true,
+        "status": "configured",
+        "provider": "cloudflare",
+        "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "capabilities": {
+          "generation": true,
+          "critique": true,
+          "scope": [
+            "retrofit",
+            "concept"
+          ],
+          "maxAlternatives": 3,
+          "maxRepairCalls": 1
+        }
+      }
+    },
+    {
+      "path": "/api/bim/status",
+      "httpStatus": 200,
+      "bytes": 197,
+      "sha256": "70330aca7eb6c3be510bded1189a7c4b4528422087915b50da763ba0a1bb378f",
+      "reportedState": {
+        "configured": true,
+        "provider": "cloudflare",
+        "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "automaticEngineeringApproval": false
+      }
+    },
+    {
+      "path": "/api/production-workspaces/status",
+      "httpStatus": 200,
+      "bytes": 266,
+      "sha256": "0f91c69cf3dbe4413113f693282e4612f8be12c15ec3b2e1d64b6fdc331e2200",
+      "reportedState": {
+        "configured": true,
+        "available": true,
+        "authenticated": true,
+        "storage": "d1",
+        "limits": {
+          "snapshotBytes": 1900000,
+          "requestBytes": 1965536,
+          "workspaces": 100,
+          "revisions": 500,
+          "ownerStorageBytes": 67108864
+        },
+        "identityScope": "browser-visitor-session",
+        "calculatedResultsStored": false
+      }
+    },
+    {
+      "path": "/api/agent/runtime-check",
+      "httpStatus": 503,
+      "bytes": 863,
+      "sha256": "65d9f46fce6331b3633dae596c4a7c7be0acdbd6a59a4081b219cfe29a2d6432",
+      "reportedState": {
+        "format": "tensorarchitect-agent-runtime-check",
+        "schemaVersion": 1,
+        "status": "unconfigured",
+        "release": {
+          "version": "0.22.0",
+          "sourceRevision": "4da3e97079ff80b4c160a9967cfc2596da2c3c4d",
+          "kernelSHA256": "053952f022217b35b25cfee25ebbae74de8c487a4cf79ebc516001d570b332e7"
+        },
+        "bindingConfigured": false,
+        "runtime": "cloudflare-dynamic-worker",
+        "requiredBinding": {
+          "name": "AGENT_MODULE_LOADER",
+          "type": "worker_loader"
+        },
+        "executed": false,
+        "modelInvoked": false,
+        "persistenceAccessed": false,
+        "engineeringApproved": false,
+        "checks": [],
+        "cache": {
+          "hit": false,
+          "ttlMs": 60000
+        }
+      }
+    }
+  ],
+  "summary": {
+    "passed": 64,
+    "failed": 0,
+    "requests": 63,
+    "requestMethods": [
+      "GET",
+      "HEAD"
+    ]
+  },
+  "finishedAt": "2026-12-09T07:34:24.742843+00:00"
+}
