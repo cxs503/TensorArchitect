@@ -1,0 +1,71 @@
+{
+  "scope": "Exact modified architectural-design source evaluated in V8; import declarations removed only for independent sourceFootprint mode. No native BIM model methods called. JSON clone supplied for metadata; no mock solver. Public synthetic polygons only.",
+  "base": "58c25e6dca81318532a6425c23fc5382836bf9f9",
+  "actual": [
+    {
+      "label": "concave polygon and hole: analytic 15 m², perimeter 24 m",
+      "passed": true,
+      "areaM2": 15,
+      "perimeterM": 24,
+      "status": "requires-review"
+    },
+    {
+      "label": "reversed rings",
+      "passed": true
+    },
+    {
+      "label": "translated rings",
+      "passed": true
+    },
+    {
+      "label": "area mismatch",
+      "passed": true
+    },
+    {
+      "label": "no area label",
+      "passed": true
+    },
+    {
+      "label": "pending review",
+      "passed": true
+    },
+    {
+      "label": "self-intersection",
+      "passed": true
+    },
+    {
+      "label": "hole outside",
+      "passed": true
+    },
+    {
+      "label": "hole touching",
+      "passed": true
+    },
+    {
+      "label": "missing handles",
+      "passed": true
+    },
+    {
+      "label": "bad digest",
+      "passed": true
+    },
+    {
+      "label": "same label and area handle",
+      "passed": true
+    },
+    {
+      "label": "wrong units",
+      "passed": true
+    },
+    {
+      "label": "mixed project",
+      "passed": true
+    }
+  ],
+  "fullNodeTestsExecuted": false,
+  "productionDagTestsExecuted": false,
+  "ciExecuted": false,
+  "deploymentExecuted": false,
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
