@@ -10,14 +10,11 @@ const diff=(a,b)=>a.map((v,i)=>v-b[i]);
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const norm=a=>Math.hypot(...a);
 
-export async function createBimRectangularPlateModel(raw){
-  checkJSON(raw);
-  plain(raw,['project','objectId','expectedProjectSHA256','geometrySource','material','mesh','loading','foundation','edgeRestraints'],'BIM板分析输入');
-  const project=normalizeBuildingProject(raw.project),objectId=id(raw.objectId,'板对象ID');
-  const projectSHA256=await hashJSON(project);
-  if(raw.expectedProjectSHA256!==projectSHA256)fail('当前BIM内容SHA-256不匹配；必须明确复核并重新绑定');
-  const geometrySource=text(raw.geometrySource,'几何及结构用途依据',3000);
-  const object=listBimObjects(project).find(o=>o.id===objectId);
+/** Geometry-only inspection of an object from listBimObjects(normalizedProject).
+ * Shared by the read-only preview and the actual solver adapter. No loads or
+ * materials are inferred, and the solver still checks model identity and source.
+ */
+export function inspectRectangularPlateObject(project,object){
   if(!object||!['slab','foundation'].includes(object.category)||object.phase==='demolished'||!['bim','authoring'].includes(object.source))
     fail('仅支持显式建模且未拆除的楼板或基础；不接受派生板、其他类别或参考占位');
   const type=project.bim.types.find(t=>t.id===object.typeId);
@@ -36,6 +33,18 @@ export async function createBimRectangularPlateModel(raw){
     corner=p0;u=e.map(x=>x/a);v=f.map(x=>x/b);t=g.height;z=g.z;
   }else fail('不支持此板几何；只接受显式长方体或无洞矩形拉伸');
   if(!near(object.quantities.netVolume,a*b*t)||!near(object.quantities.area,a*b))fail('实体几何和分析板量不一致');
+  return {g,level,building,corner,u,v,a,b,t,z};
+}
+
+export async function createBimRectangularPlateModel(raw){
+  checkJSON(raw);
+  plain(raw,['project','objectId','expectedProjectSHA256','geometrySource','material','mesh','loading','foundation','edgeRestraints'],'BIM板分析输入');
+  const project=normalizeBuildingProject(raw.project),objectId=id(raw.objectId,'板对象ID');
+  const projectSHA256=await hashJSON(project);
+  if(raw.expectedProjectSHA256!==projectSHA256)fail('当前BIM内容SHA-256不匹配；必须明确复核并重新绑定');
+  const geometrySource=text(raw.geometrySource,'几何及结构用途依据',3000);
+  const object=listBimObjects(project).find(o=>o.id===objectId);
+  const {g,level,building,corner,u,v,a,b,t,z}=inspectRectangularPlateObject(project,object);
   plain(raw.material,['EPa','nu','shearCorrection','source','shearCorrectionSource'],'显式均质材料');
   plain(raw.mesh,['subdivisionsX','subdivisionsY'],'板网格');
   plain(raw.loading,['pressurePa','source'],'显式总均布压力');

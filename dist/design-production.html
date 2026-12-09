@@ -17,6 +17,16 @@
   <div class="action-row"><button id="production-structure-download" class="button secondary" disabled>下载本模型条件模板</button><label class="button secondary" for="production-structure-conditions">载入工程条件 JSON<input id="production-structure-conditions" type="file" accept=".json,application/json" class="sr-only" disabled></label><button id="production-structure-apply" class="button primary" disabled>建立当前项目结构任务</button></div>
   <p class="field-help">模板包含实际几何参考，分析条件保持待补。填写节点连接与支座、材料、有效截面、荷载、组合和各项来源后载入。已有同版结构链会更新明确载入的参数，其他任务保持原样。</p>
   <div id="production-structure-preview-result" data-structure-state="empty"><p class="muted">尚未读取结构预览。</p></div>
+  <div class="production-structure-summary">
+    <h3>从当前 BIM 建立矩形板 / 基础分析</h3>
+    <p>复用同一工作区和板有限元工具。先核对显式矩形实体，再明确选择一个对象及其几何与结构用途依据。待补材料、压力、地基、网格与四边三自由度支承保留为 null；应用后在下方完整计算输入 JSON 中填写实际来源。无配筋或施工批准。</p>
+    <button id="production-plate-preview" class="button secondary">读取当前板候选</button>
+    <p id="production-plate-status" role="status">尚未预览</p>
+    <div id="production-plate-result"></div>
+    <label class="field"><span>本次分析对象</span><select id="production-plate-object" disabled><option value="">先预览模型</option></select></label>
+    <label class="field"><span>几何及结构用途实际依据</span><textarea id="production-plate-source" rows="2" maxlength="2500" placeholder="明确来源、图纸版本及构件用途；不是材料荷载依据" disabled></textarea></label>
+    <button id="production-plate-apply" class="button primary" disabled>建立待补板任务</button>
+  </div>
  </section>
  <section id="production-migration" class="paper-panel spaced-panel" hidden aria-labelledby="production-migration-heading"><h2 id="production-migration-heading">旧工程工作迁移预览</h2><p id="production-migration-summary"></p><pre id="production-migration-details" class="production-code"></pre><div class="action-row"><button id="production-migration-apply" class="button primary">确认迁移到当前工作区</button><button id="production-migration-cancel" class="button secondary">取消预览</button></div></section>
  <section class="paper-panel spaced-panel"><details><summary>工程工作迁移记录与原始输入</summary><div id="production-migration-history"><p>尚未迁移旧工程工作。</p></div></details></section>

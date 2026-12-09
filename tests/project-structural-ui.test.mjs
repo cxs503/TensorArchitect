@@ -7,16 +7,17 @@ import {openBuildingLibrary} from '../dist/core/building-library.js';
 import {openPlatformProjectLibrary} from '../dist/core/platform-project.js';
 import {createDesignProduction,createProductionTask} from '../dist/core/design-production.js';
 import {createProductionController,createProductionProjectStore,attachProductionProjectModel,rebindCurrentProductionModel} from '../dist/design-production-ui.js';
-import {createStructuralWorkflowController,assertCurrentStructuralModel,createStructuralConditionsDocument,readStructuralConditionsDocument,structuralWorkflowPreviewHTML} from '../dist/project-structural-workflow-ui.js';
+import {createStructuralWorkflowController,assertCurrentStructuralModel,createStructuralConditionsDocument,readStructuralConditionsDocument,structuralWorkflowPreviewHTML,createPlateWorkflowController,plateWorkflowPreviewHTML} from '../dist/project-structural-workflow-ui.js';
 
 const bytes=text=>new TextEncoder().encode(text).length;
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
 function sourceFile(value,name='explicit-structure-conditions.json'){const raw=JSON.stringify(value);return {name,size:bytes(raw),text:async()=>raw};}
-async function fixture(t){
+async function fixture(t,{plate=false}={}){
   const indexedDB=new IDBFactory(),building=await openBuildingLibrary({indexedDB,name:'structural-ui'}),platform=await openPlatformProjectLibrary({indexedDB,name:'structural-ui'});
   t.after(()=>{building.close();platform.close();});
   const p=createBimProject({id:'PUBLIC-STRUCTURAL-UI',name:'公开结构页面验证',floorCount:1,width:24,depth:20});
   p.bim.elements.push({id:'BEAM',name:'公开解析梁',category:'beam',levelId:p.levels[0].id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:'公开解析验证，非委托项目',classification:null,properties:[],geometry:{kind:'segment',start:[2,3,2],end:[6,3,2],section:'rectangle',width:.3,height:.5,wallThickness:0}});
+  if(plate)p.bim.elements.push({id:'PLATE',name:'公开验证板',category:'slab',levelId:p.levels[0].id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:'公开解析验证，非委托项目',classification:null,properties:[],geometry:{kind:'box',x:2,y:3,z:0,width:4,depth:3,height:.15,rotation:30}});
   const model=await building.create(p),project=await platform.ensureProjectForAlias({kind:'building',id:model.id,scope:'local'},{name:'公开工程'}),controller=createProductionController();
   controller.load(attachProductionProjectModel(createDesignProduction({name:project.name}),model,{projectId:project.id}));
   const readCurrent=async()=>({projectId:project.id,selectedBuildingId:model.id,platformProject:await platform.get(project.id),buildingRecord:await building.get(model.id)});
@@ -120,4 +121,34 @@ test('condition template scope is checked and rendered model/file names are esca
   const f=await fixture(t);await f.workflow.preview();const p=f.workflow.state().preview,doc=createStructuralConditionsDocument(p);doc.objectIds=['FOREIGN'];assert.throws(()=>readStructuralConditionsDocument(JSON.stringify(doc),p),/构件范围/);
   const s=f.workflow.state();s.preview.candidates[0].name='<img src=x onerror=alert(1)>';s.conditionFile={name:'<script>attack</script>',fieldCount:7};const html=structuralWorkflowPreviewHTML(s);
   assert.ok(html.includes('&lt;img'));assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('<script>'));assert.ok(html.includes('未纳入本次杆系'));
+});
+
+test('current BIM plate preview -> explicit source -> blocked task -> actual solve without duplicating tasks',async t=>{
+  const f=await fixture(t,{plate:true}),ui=createPlateWorkflowController(f.controller,{readCurrent:f.readCurrent}),before=f.controller.session();
+  const p=await ui.preview();assert.deepEqual(f.controller.session(),before);
+  const candidate=p.candidates.find(x=>x.objectId==='PLATE');assert.ok(candidate);assert.equal(candidate.lengthM,4);assert.equal(candidate.widthM,3);assert.equal(candidate.thicknessM,.15);
+  await assert.rejects(()=>ui.apply('BEAM','not a plate'),e=>e.code==='PLATE_SCOPE');
+  await assert.rejects(()=>ui.apply('PLATE',' '));assert.deepEqual(f.controller.session(),before);
+  const {taskId}=await ui.apply('PLATE','公开合成验证，明确均质矩形板；非委托工程'),task=f.controller.state().workspace.tasks.find(t=>t.id===taskId);
+  assert.equal(task.input.expectedProjectSHA256,p.source.modelSHA256);assert.deepEqual(task.objectIds,['PLATE']);assert.equal(task.input.material.EPa,null);
+  for(const e of Object.values(task.input.edgeRestraints))assert.deepEqual(e.fixed,[null,null,null]);
+  await f.controller.run();assert.equal(f.controller.state().report.tasks[0].status,'blocked');
+  f.controller.edit(w=>{const x=w.tasks.find(t=>t.id===taskId).input,source='公开解析给定条件';
+    x.material={EPa:30e9,nu:.2,shearCorrection:5/6,source,shearCorrectionSource:source};
+    x.mesh={subdivisionsX:4,subdivisionsY:4};x.loading={pressurePa:1000,source};x.foundation={modulusNPerM3:0,source};
+    x.edgeRestraints={left:{fixed:[true,false,true],source},right:{fixed:[true,false,true],source},bottom:{fixed:[true,true,false],source},top:{fixed:[true,true,false],source}};
+  });
+  await f.controller.run();const result=f.controller.state().report.tasks[0];assert.equal(result.status,'calculated',JSON.stringify(result.error));assert.equal(result.result.results.analysis.execution.appliedForceN,12000);assert.equal(result.result.readyForConstruction,false);
+  const again=await ui.preview();assert.ok(!again.candidates.some(x=>x.objectId==='PLATE'));assert.ok(again.excluded.some(x=>x.objectId==='PLATE'&&x.reason.includes('已有')));
+  assert.equal(f.controller.state().workspace.tasks.length,1);
+});
+test('plate preview rejects late edits and source-only model change without changing tasks',async t=>{
+  const f=await fixture(t,{plate:true}),gate=deferred(),started=deferred(),ui=createPlateWorkflowController(f.controller,{readCurrent:async()=>{started.resolve();await gate.promise;return f.readCurrent();}});
+  const pending=ui.preview();await started.promise;f.controller.edit(w=>w.name='用户新编辑');gate.resolve();await assert.rejects(()=>pending,e=>e.code==='PLATE_PREVIEW_STALE');assert.equal(f.controller.state().workspace.tasks.length,0);
+  await ui.preview();const changed=structuredClone(f.model.project);changed.provenance.note+=' source change';await f.building.save(f.model.id,changed,{expectedRevision:1});
+  const before=f.controller.session();await assert.rejects(()=>ui.apply('PLATE','旧版依据'),e=>e.code==='STRUCTURE_MODEL_STALE');assert.deepEqual(f.controller.session(),before);
+});
+test('plate candidate display escapes source object names',async t=>{
+  const f=await fixture(t,{plate:true}),ui=createPlateWorkflowController(f.controller,{readCurrent:f.readCurrent});await ui.preview();const s=ui.state();
+  s.candidates.find(x=>x.objectId==='PLATE').name='<script>attack</script>';const html=plateWorkflowPreviewHTML(s);assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('<script>'));
 });
