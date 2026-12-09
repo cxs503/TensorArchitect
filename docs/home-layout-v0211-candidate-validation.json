@@ -1,0 +1,985 @@
+{
+  "format": "tensorarchitect-home-mobile-candidate-validation",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T01:17:30.750Z",
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "candidateCSSInjected": true,
+  "candidateCSSSHA256": "ef4341f0d982fb3ce319424839ad927d84fed697d369234faff8d1dd473cf0be",
+  "scope": "Actual production HTML, JavaScript and read-only APIs with only agent.css replaced by the candidate file. This is not production deployment evidence.",
+  "productionHistoryWrites": false,
+  "modelInvoked": false,
+  "runtimeExecuted": false,
+  "checks": [
+    {
+      "name": "The original deployed HTML and JavaScript are unchanged; only candidate CSS is injected",
+      "status": "passed"
+    },
+    {
+      "name": "The real diagnostic remains unavailable and cannot submit a task",
+      "status": "passed"
+    },
+    {
+      "name": "All navigation, form inputs and diagnostic actions fit and remain focusable",
+      "status": "passed",
+      "width": 390
+    },
+    {
+      "name": "All navigation, form inputs and diagnostic actions fit and remain focusable",
+      "status": "passed",
+      "width": 320
+    },
+    {
+      "name": "All navigation, form inputs and diagnostic actions fit and remain focusable",
+      "status": "passed",
+      "width": 768
+    },
+    {
+      "name": "All navigation, form inputs and diagnostic actions fit and remain focusable",
+      "status": "passed",
+      "width": 1440
+    },
+    {
+      "name": "The mobile navigation reaches the module library and all filters remain usable",
+      "status": "passed"
+    },
+    {
+      "name": "Reload restores the local draft and does not reintroduce mobile overflow",
+      "status": "passed"
+    },
+    {
+      "name": "No browser exception or attempted production write occurred",
+      "status": "passed"
+    }
+  ],
+  "viewports": [
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "scrollX": 0,
+      "rootOverflowX": "visible",
+      "bodyOverflowX": "visible",
+      "header": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "platform-header",
+        "text": "TATensorArchitectAgent 设计工作台\n    任务与成果项目接收全专业设计DWG 转换工程计算与交付草图与出图照片重建工具模块世界案例\n    BIM 工作台",
+        "left": 0,
+        "right": 390,
+        "width": 390,
+        "height": 227.390625,
+        "display": "flex",
+        "overflowX": "visible",
+        "flexWrap": "wrap"
+      },
+      "nav": {
+        "tag": "NAV",
+        "id": "",
+        "classes": "platform-nav",
+        "text": "任务与成果项目接收全专业设计DWG 转换工程计算与交付草图与出图照片重建工具模块世界案例",
+        "left": 20,
+        "right": 370,
+        "width": 350,
+        "height": 140,
+        "display": "flex",
+        "overflowX": "visible",
+        "flexWrap": "wrap"
+      },
+      "navigation": [
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "任务与成果",
+          "left": 20,
+          "right": 90,
+          "width": 70,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "项目接收",
+          "left": 108,
+          "right": 164,
+          "width": 56,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "全专业设计",
+          "left": 182,
+          "right": 252,
+          "width": 70,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "DWG 转换",
+          "left": 270,
+          "right": 334.796875,
+          "width": 64.796875,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "工程计算与交付",
+          "left": 20,
+          "right": 118,
+          "width": 98,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "草图与出图",
+          "left": 136,
+          "right": 206,
+          "width": 70,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "照片重建",
+          "left": 224,
+          "right": 280,
+          "width": 56,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "工具模块",
+          "left": 298,
+          "right": 354,
+          "width": 56,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "世界案例",
+          "left": 20,
+          "right": 76,
+          "width": 56,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        }
+      ],
+      "toolbarActions": [
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button primary",
+          "text": "接收模型与任务书",
+          "left": 40,
+          "right": 198,
+          "width": 158,
+          "height": 46.5,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button",
+          "text": "草图与工程出图",
+          "left": 40,
+          "right": 183,
+          "width": 143,
+          "height": 46.5,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button",
+          "text": "楼梯照片重建",
+          "left": 193,
+          "right": 321,
+          "width": 128,
+          "height": 46.5,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "agent-runtime-check",
+          "classes": "button secondary small",
+          "text": "检查任务执行",
+          "left": 37,
+          "right": 149,
+          "width": 112,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button secondary small",
+          "text": "使用现有专业工具",
+          "left": 159,
+          "right": 299,
+          "width": 140,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        }
+      ],
+      "overflow": [],
+      "moduleCount": 84
+    },
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "scrollX": 0,
+      "rootOverflowX": "visible",
+      "bodyOverflowX": "visible",
+      "header": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "platform-header",
+        "text": "TATensorArchitectAgent 设计工作台\n    任务与成果项目接收全专业设计DWG 转换工程计算与交付草图与出图照片重建工具模块世界案例\n    BIM 工作台",
+        "left": 0,
+        "right": 320,
+        "width": 320,
+        "height": 227.390625,
+        "display": "flex",
+        "overflowX": "visible",
+        "flexWrap": "wrap"
+      },
+      "nav": {
+        "tag": "NAV",
+        "id": "",
+        "classes": "platform-nav",
+        "text": "任务与成果项目接收全专业设计DWG 转换工程计算与交付草图与出图照片重建工具模块世界案例",
+        "left": 20,
+        "right": 300,
+        "width": 280,
+        "height": 140,
+        "display": "flex",
+        "overflowX": "visible",
+        "flexWrap": "wrap"
+      },
+      "navigation": [
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "任务与成果",
+          "left": 20,
+          "right": 90,
+          "width": 70,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "项目接收",
+          "left": 108,
+          "right": 164,
+          "width": 56,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "全专业设计",
+          "left": 182,
+          "right": 252,
+          "width": 70,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "DWG 转换",
+          "left": 20,
+          "right": 84.796875,
+          "width": 64.796875,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "工程计算与交付",
+          "left": 102.796875,
+          "right": 200.796875,
+          "width": 98,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "草图与出图",
+          "left": 218.796875,
+          "right": 288.796875,
+          "width": 70,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "照片重建",
+          "left": 20,
+          "right": 76,
+          "width": 56,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "工具模块",
+          "left": 94,
+          "right": 150,
+          "width": 56,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "世界案例",
+          "left": 168,
+          "right": 224,
+          "width": 56,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        }
+      ],
+      "toolbarActions": [
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button primary",
+          "text": "接收模型与任务书",
+          "left": 40,
+          "right": 198,
+          "width": 158,
+          "height": 46.5,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button",
+          "text": "草图与工程出图",
+          "left": 40,
+          "right": 183,
+          "width": 143,
+          "height": 46.5,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button",
+          "text": "楼梯照片重建",
+          "left": 40,
+          "right": 168,
+          "width": 128,
+          "height": 46.5,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "agent-runtime-check",
+          "classes": "button secondary small",
+          "text": "检查任务执行",
+          "left": 37,
+          "right": 149,
+          "width": 112,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button secondary small",
+          "text": "使用现有专业工具",
+          "left": 37,
+          "right": 177,
+          "width": 140,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        }
+      ],
+      "overflow": [],
+      "moduleCount": 84
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "scrollX": 0,
+      "rootOverflowX": "visible",
+      "bodyOverflowX": "visible",
+      "header": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "platform-header",
+        "text": "TATensorArchitectAgent 设计工作台\n    任务与成果项目接收全专业设计DWG 转换工程计算与交付草图与出图照片重建工具模块世界案例\n    BIM 工作台",
+        "left": 0,
+        "right": 768,
+        "width": 768,
+        "height": 203.390625,
+        "display": "flex",
+        "overflowX": "visible",
+        "flexWrap": "wrap"
+      },
+      "nav": {
+        "tag": "NAV",
+        "id": "",
+        "classes": "platform-nav",
+        "text": "任务与成果项目接收全专业设计DWG 转换工程计算与交付草图与出图照片重建工具模块世界案例",
+        "left": 34.546875,
+        "right": 733.453125,
+        "width": 698.90625,
+        "height": 100,
+        "display": "flex",
+        "overflowX": "visible",
+        "flexWrap": "wrap"
+      },
+      "navigation": [
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "任务与成果",
+          "left": 34.546875,
+          "right": 109.546875,
+          "width": 75,
+          "height": 49,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "项目接收",
+          "left": 133.546875,
+          "right": 193.546875,
+          "width": 60,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "全专业设计",
+          "left": 217.546875,
+          "right": 292.546875,
+          "width": 75,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "DWG 转换",
+          "left": 316.546875,
+          "right": 385.96875,
+          "width": 69.421875,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "工程计算与交付",
+          "left": 409.96875,
+          "right": 514.96875,
+          "width": 105,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "草图与出图",
+          "left": 538.96875,
+          "right": 613.96875,
+          "width": 75,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "照片重建",
+          "left": 637.96875,
+          "right": 697.96875,
+          "width": 60,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "工具模块",
+          "left": 34.546875,
+          "right": 94.546875,
+          "width": 60,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "世界案例",
+          "left": 118.546875,
+          "right": 178.546875,
+          "width": 60,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        }
+      ],
+      "toolbarActions": [
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button primary",
+          "text": "接收模型与任务书",
+          "left": 56.546875,
+          "right": 214.546875,
+          "width": 158,
+          "height": 46.5,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button",
+          "text": "草图与工程出图",
+          "left": 224.546875,
+          "right": 367.546875,
+          "width": 143,
+          "height": 46.5,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button",
+          "text": "楼梯照片重建",
+          "left": 377.546875,
+          "right": 505.546875,
+          "width": 128,
+          "height": 46.5,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "agent-runtime-check",
+          "classes": "button secondary small",
+          "text": "检查任务执行",
+          "left": 59.546875,
+          "right": 171.546875,
+          "width": 112,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button secondary small",
+          "text": "使用现有专业工具",
+          "left": 181.546875,
+          "right": 321.546875,
+          "width": 140,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        }
+      ],
+      "overflow": [],
+      "moduleCount": 84
+    },
+    {
+      "width": 1440,
+      "scrollWidth": 1440,
+      "scrollX": 0,
+      "rootOverflowX": "visible",
+      "bodyOverflowX": "visible",
+      "header": {
+        "tag": "HEADER",
+        "id": "",
+        "classes": "platform-header",
+        "text": "TATensorArchitectAgent 设计工作台\n    任务与成果项目接收全专业设计DWG 转换工程计算与交付草图与出图照片重建工具模块世界案例\n    BIM 工作台",
+        "left": 0,
+        "right": 1440,
+        "width": 1440,
+        "height": 91.390625,
+        "display": "flex",
+        "overflowX": "visible",
+        "flexWrap": "nowrap"
+      },
+      "nav": {
+        "tag": "NAV",
+        "id": "",
+        "classes": "platform-nav",
+        "text": "任务与成果项目接收全专业设计DWG 转换工程计算与交付草图与出图照片重建工具模块世界案例",
+        "left": 283.859375,
+        "right": 1267.015625,
+        "width": 983.15625,
+        "height": 49,
+        "display": "flex",
+        "overflowX": "visible",
+        "flexWrap": "wrap"
+      },
+      "navigation": [
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "任务与成果",
+          "left": 327.71875,
+          "right": 402.71875,
+          "width": 75,
+          "height": 49,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "项目接收",
+          "left": 434.71875,
+          "right": 494.71875,
+          "width": 60,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "全专业设计",
+          "left": 526.71875,
+          "right": 601.71875,
+          "width": 75,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "DWG 转换",
+          "left": 633.71875,
+          "right": 703.140625,
+          "width": 69.421875,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "工程计算与交付",
+          "left": 735.140625,
+          "right": 840.140625,
+          "width": 105,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "草图与出图",
+          "left": 872.140625,
+          "right": 947.140625,
+          "width": 75,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "照片重建",
+          "left": 979.140625,
+          "right": 1039.140625,
+          "width": 60,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "工具模块",
+          "left": 1071.140625,
+          "right": 1131.140625,
+          "width": 60,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "",
+          "text": "世界案例",
+          "left": 1163.140625,
+          "right": 1223.140625,
+          "width": 60,
+          "height": 47,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        }
+      ],
+      "toolbarActions": [
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button primary",
+          "text": "接收模型与任务书",
+          "left": 89.796875,
+          "right": 247.796875,
+          "width": 158,
+          "height": 46.5,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button",
+          "text": "草图与工程出图",
+          "left": 257.796875,
+          "right": 400.796875,
+          "width": 143,
+          "height": 46.5,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button",
+          "text": "楼梯照片重建",
+          "left": 410.796875,
+          "right": 538.796875,
+          "width": 128,
+          "height": 46.5,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "agent-runtime-check",
+          "classes": "button secondary small",
+          "text": "检查任务执行",
+          "left": 89.796875,
+          "right": 201.796875,
+          "width": 112,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "classes": "button secondary small",
+          "text": "使用现有专业工具",
+          "left": 211.796875,
+          "right": 351.796875,
+          "width": 140,
+          "height": 44,
+          "display": "flex",
+          "overflowX": "visible",
+          "flexWrap": "nowrap"
+        }
+      ],
+      "overflow": [],
+      "moduleCount": 84
+    }
+  ],
+  "blockedMutations": [],
+  "pageErrors": [],
+  "screenshots": [
+    {
+      "file": "/workspace/scratch/507fd8a9dfc6/mobile-fix-v0211/candidate-390-top.png",
+      "sha256": "a50c0b74076ee05e519c548f165cb435cba23d152ffb45caa9dd2b56fb4b6588"
+    },
+    {
+      "file": "/workspace/scratch/507fd8a9dfc6/mobile-fix-v0211/candidate-390-form.png",
+      "sha256": "b1443dc5a39a1b4dae9f7ef9ecde65b2698c4c28b4a61f9bee710aad493d2f74"
+    },
+    {
+      "file": "/workspace/scratch/507fd8a9dfc6/mobile-fix-v0211/candidate-320-top.png",
+      "sha256": "fa12c3a55948423c369c382bd0990ce08fdedb2cd2171f516cdcef4a3835f564"
+    },
+    {
+      "file": "/workspace/scratch/507fd8a9dfc6/mobile-fix-v0211/candidate-320-form.png",
+      "sha256": "db469e3697943de999763f6185aec81014cd1a4104769b8f9a068a12e0bcd836"
+    },
+    {
+      "file": "/workspace/scratch/507fd8a9dfc6/mobile-fix-v0211/candidate-768-top.png",
+      "sha256": "8c9464f1ea7ce334dfad3ad436f8aa5a0966633a12f218ab60305e23a4509b9c"
+    },
+    {
+      "file": "/workspace/scratch/507fd8a9dfc6/mobile-fix-v0211/candidate-1440-top.png",
+      "sha256": "589cb3d379a14a9dbd2da4088a22b475c40b70cc0bd91abe3bc845ebac33561a"
+    },
+    {
+      "file": "/workspace/scratch/507fd8a9dfc6/mobile-fix-v0211/candidate-390-modules.png",
+      "sha256": "cf3e31a1c487aa11d2ef0f101409119c9ba5a44d0c1595ffbfe9cf04594cd94e"
+    }
+  ],
+  "release": {
+    "version": "0.21.0",
+    "sourceRevision": "8341f0fb71e13abec3392763c84c78027b0e36dc",
+    "releaseId": "1b0a998a-4d92-4472-8632-dd0b53a156ae"
+  },
+  "runtime": {
+    "httpStatus": 503,
+    "status": "unconfigured",
+    "executed": false,
+    "bindingConfigured": false
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-09T01:17:53.475Z"
+}

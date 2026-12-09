@@ -1,0 +1,316 @@
+{
+  "format": "tensorarchitect-cloudflare-live-deployment",
+  "schemaVersion": 2,
+  "applicationVersion": "0.21.0",
+  "sourceRevision": "8341f0fb71e13abec3392763c84c78027b0e36dc",
+  "sourceTree": "2463bb5625f4665f34ad4d3b6206191f3612400a",
+  "releaseId": "1b0a998a-4d92-4472-8632-dd0b53a156ae",
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "state": "deployed-with-known-homepage-layout-issue",
+  "artifact": {
+    "workflowRunId": 48200376468,
+    "workflowURL": "https://github.com/cxs503/TensorArchitect/actions/runs/48200376468",
+    "artifactId": 16236371314,
+    "artifactSHA256": "e8dc79b31d96ac7a3449e00fdabaca92968c0efc38cdc98ca43b63bc2c1f3bba",
+    "releaseURL": "https://github.com/cxs503/TensorArchitect/releases/tag/tensorarchitect-cloudflare-v0.21.0-8341f0f",
+    "receiptSHA256": "0108f902e37fdd57b5d8f2505faebdeb25ca2d115f95135dfda28b5fc172ad0d",
+    "deploymentManifestSHA256": "61ce5a37df4940e29fff978a25ac25d57a03eb77a2d292a42747914a5f8ef26b",
+    "relayManifestSHA256": "a0b64f78ba2511218fb1e3572054af1de287a3e6391ea5f91ebccf8b08f6ecac",
+    "assetManifestSHA256": "2b3c29283755b9ff00274323d156d5e43cb803901d83dbf1ed3105e71f4f1ed4",
+    "registeredAssets": 790,
+    "uploadedAssets": 57,
+    "tests": {
+      "passed": 1489,
+      "failed": 0
+    },
+    "publisherRerunJobId": 147954347423,
+    "finalWorkflowRunAttempt": 2,
+    "finalWorkflowConclusion": "success"
+  },
+  "deploymentOrder": [
+    "tensorarchitect-missions",
+    "tensorarchitect"
+  ],
+  "deployments": [
+    {
+      "worker": "tensorarchitect-missions",
+      "deploymentId": "27f0141f-62b0-4b5c-b70a-cf32404f5dfa",
+      "versionId": "edb757e7-b1a9-471f-b954-d888e9fdd116",
+      "versionNumber": 18,
+      "percentage": 100,
+      "deployedAt": "2026-12-09T01:06:16.569174Z",
+      "workerSHA256": "2621a8bf084a9982ea03b3c6ef7a1d71d8abfd88fee9295734be58f81226040c",
+      "sourceRevision": "8341f0fb71e13abec3392763c84c78027b0e36dc",
+      "bindings": [
+        {
+          "name": "AGENT_COORDINATOR",
+          "type": "durable_object_namespace"
+        },
+        {
+          "name": "AGENT_KERNEL_SHA256",
+          "type": "plain_text"
+        },
+        {
+          "name": "AGENT_PLATFORM_VERSION",
+          "type": "plain_text"
+        },
+        {
+          "name": "AI",
+          "type": "ai"
+        },
+        {
+          "name": "DESIGN_MODEL",
+          "type": "plain_text"
+        },
+        {
+          "name": "DESIGN_PROVIDER",
+          "type": "plain_text"
+        },
+        {
+          "name": "DESIGN_SOURCE_REVISION",
+          "type": "plain_text"
+        },
+        {
+          "name": "MISSION_COORDINATOR",
+          "type": "durable_object_namespace"
+        },
+        {
+          "name": "MISSION_DB",
+          "type": "d1"
+        },
+        {
+          "name": "MISSION_PUBLIC_SERVICE_TOKEN",
+          "type": "secret_text"
+        },
+        {
+          "name": "MISSION_SERVICE_TOKEN",
+          "type": "secret_text"
+        },
+        {
+          "name": "MISSION_WORKFLOW",
+          "type": "workflow"
+        }
+      ],
+      "existingResourceIdentifiersUnchanged": true,
+      "existingSecretBindingsInherited": true,
+      "observabilityUnchanged": true,
+      "compatibilityDate": "2026-12-07"
+    },
+    {
+      "worker": "tensorarchitect",
+      "deploymentId": "6897971b-eea4-4bc7-9f02-980df4b65605",
+      "versionId": "6c28806a-8b2e-4de7-8c8e-17a7d5eb1c1a",
+      "versionNumber": 16,
+      "percentage": 100,
+      "deployedAt": "2026-12-09T01:07:26.118874Z",
+      "workerSHA256": "fc83e7ad9d05770928d116927d8940a4df182cbae1ef0ace9a148042627ba44a",
+      "sourceRevision": "8341f0fb71e13abec3392763c84c78027b0e36dc",
+      "bindings": [
+        {
+          "name": "AI",
+          "type": "ai"
+        },
+        {
+          "name": "ASSETS",
+          "type": "assets"
+        },
+        {
+          "name": "BIM_JOBS",
+          "type": "queue"
+        },
+        {
+          "name": "DB",
+          "type": "d1"
+        },
+        {
+          "name": "DESIGN_KERNEL_SHA256",
+          "type": "plain_text"
+        },
+        {
+          "name": "DESIGN_MODEL",
+          "type": "plain_text"
+        },
+        {
+          "name": "DESIGN_PROVIDER",
+          "type": "plain_text"
+        },
+        {
+          "name": "DESIGN_SOURCE_REVISION",
+          "type": "plain_text"
+        },
+        {
+          "name": "MISSION_GATEWAY",
+          "type": "service"
+        },
+        {
+          "name": "MISSION_PUBLIC_GATEWAY_TOKEN",
+          "type": "secret_text"
+        },
+        {
+          "name": "PUBLIC_ACCESS_ENABLED",
+          "type": "plain_text"
+        },
+        {
+          "name": "PUBLIC_SESSION_SECRET",
+          "type": "secret_text"
+        },
+        {
+          "name": "SKETCH_VISION_MODEL",
+          "type": "plain_text"
+        }
+      ],
+      "existingResourceIdentifiersUnchanged": true,
+      "existingSecretBindingsInherited": true,
+      "observabilityUnchanged": true,
+      "compatibilityDate": "2026-12-06"
+    }
+  ],
+  "rollback": [
+    {
+      "worker": "tensorarchitect",
+      "deploymentId": "d7ab0138-a360-43f3-9a5f-a144a309d5e2",
+      "versionId": "830fb7c7-8cac-4b6b-b08d-10993bcb225c",
+      "sourceRevision": "13f213c194a120efd8578204e4cb938a749111bc"
+    },
+    {
+      "worker": "tensorarchitect-missions",
+      "deploymentId": "51722f63-cc12-4c00-8bf8-3018109752be",
+      "versionId": "3ff3b73f-9310-45d2-abca-455771e533fe",
+      "sourceRevision": "13f213c194a120efd8578204e4cb938a749111bc"
+    }
+  ],
+  "publicConfiguration": {
+    "publicAccessEnabled": true,
+    "runWorkerFirst": true,
+    "serveDirectly": false,
+    "htmlHandling": "none",
+    "notFoundHandling": "none",
+    "nativeDWGCSPPreserved": true
+  },
+  "initialUploadRejection": {
+    "httpStatus": 400,
+    "cloudflareCode": 10057,
+    "reason": "The script PUT API accepts only literal latest for inherited bindings; explicit version IDs were rejected.",
+    "stateUnchangedVerified": true,
+    "automaticApprovalRejected": false,
+    "resolution": "Verified exact latest/deployed v0.20 IDs and unchanged bindings, then used bindings_inherit=strict without explicit version_id."
+  },
+  "runtime": {
+    "moduleLoaderAdded": false,
+    "billingChanged": false,
+    "priorEntitlementBlockStillApplicable": true,
+    "paidBindingAttemptedInThisRelease": false,
+    "modelInvoked": false,
+    "productionHistoryWritten": false,
+    "registeredAgentTools": 84,
+    "configured": false,
+    "onDemandModuleDevelopment": false,
+    "blenderRendering": false,
+    "diagnosticHTTPStatus": 503,
+    "diagnosticStatus": "unconfigured",
+    "executed": false,
+    "bindingConfigured": false
+  },
+  "migrationsApplied": false,
+  "relay": {
+    "status": "release-window-closed",
+    "enabledUntil": "0",
+    "sourceRevision": "8341f0fb71e13abec3392763c84c78027b0e36dc",
+    "workflowRunId": 48200376468,
+    "temporaryTokenKeysDeleted": [
+      "session",
+      "completion",
+      "completion:sha"
+    ],
+    "compatibilityFlags": [
+      "fetch_redirect_error"
+    ],
+    "closedAt": "2026-12-09T01:08:20.285Z"
+  },
+  "completedAt": "2026-12-09T01:10:55.005605+00:00",
+  "acceptance": {
+    "productionBrowser": {
+      "status": "passed",
+      "checks": 23,
+      "browser": "158.0.8127.0",
+      "report": "production-live-browser/checks.json",
+      "reportSHA256": "f6a699cb5582196709ccf8da3e6b79561815a5e0d14b44013f63768e6b3a606a",
+      "sourceAssetsActuallyLoadedAndVerified": 56,
+      "httpRequests": 112,
+      "requestMethods": [
+        "GET"
+      ],
+      "releaseUnchangedThroughAcceptance": true,
+      "delivery": {
+        "fileCount": 500,
+        "productionDrawingCount": 123,
+        "dxfCount": 139,
+        "svgCount": 139,
+        "ifcCount": 2,
+        "calculationBookCount": 28,
+        "manifestHashCount": 499,
+        "zipBytes": 22888348,
+        "sha256": "ee333e64d44096975cea90b87ac995db1b39021ae56f9021102f0090ec86ee00"
+      },
+      "cadBatchDrawingCounts": [
+        100,
+        23
+      ],
+      "planeStressSourceHashes": {
+        "/core/structural-plane-stress.js": "f2227463027b13ec091a3a11547ea1ec515bb4f0d4aed3498aa72804b7d0c96f",
+        "/core/structural-plane-stress-tools.js": "5c0e10cf5baf60d457c005a6320abb5a82914c0f1845312f0be21648ad8c7687"
+      }
+    },
+    "additionalReadonlyHTTP": {
+      "status": "passed",
+      "checks": 26,
+      "exactStaticAssetHashes": 22,
+      "report": "live-readonly-validation.json",
+      "reportSHA256": "dccd0604c453f579894383d3ce41d639f9f9b4d408d91a757aaa2bd1320cf04e",
+      "statusEndpoints": [
+        "/api/agent/status",
+        "/api/design/status",
+        "/api/bim/status",
+        "/api/production-workspaces/status"
+      ]
+    },
+    "uniqueLiveAssetHashesVerified": 63,
+    "modelInvoked": false,
+    "productionHistoryWritten": false,
+    "tlsVerificationDisabled": false,
+    "runtimeDiagnosticIncluded": true,
+    "agentRuntimeBrowser": {
+      "status": "failed",
+      "checksReachedPassed": 5,
+      "report": "agent-runtime-live/checks.json",
+      "reportSHA256": "2b301fef6f454916c88efbc52ece847b476683fec04bc2802a99d53d03dc9c53",
+      "runtime": {
+        "status": "unconfigured",
+        "httpStatus": 503,
+        "executed": false,
+        "bindingConfigured": false,
+        "requiredBinding": {
+          "name": "AGENT_MODULE_LOADER",
+          "type": "worker_loader"
+        },
+        "checks": []
+      },
+      "failure": {
+        "name": "AssertionError",
+        "message": "{\"width\":390,\"scrollWidth\":833}"
+      },
+      "releaseIdentityAndDiagnosticStatePassed": true,
+      "remainingChecksNotClaimed": true
+    }
+  },
+  "knownIssues": [
+    {
+      "id": "homepage-mobile-horizontal-overflow",
+      "page": "/",
+      "viewportWidth": 390,
+      "scrollWidth": 833,
+      "fixStatus": "pending-v0.21.1",
+      "productionWorkbenchAcceptanceUnaffected": true
+    }
+  ]
+}

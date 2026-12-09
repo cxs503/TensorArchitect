@@ -1,0 +1,264 @@
+{
+  "format": "tensorarchitect-live-readonly-validation",
+  "schemaVersion": 1,
+  "sourceRevision": "8341f0fb71e13abec3392763c84c78027b0e36dc",
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "startedAt": "2026-12-09T01:10:18.906806+00:00",
+  "modelInvoked": false,
+  "productionHistoryWritten": false,
+  "tlsVerificationDisabled": false,
+  "checks": [
+    {
+      "path": "/index.html",
+      "httpStatus": 200,
+      "bytes": 8303,
+      "sha256": "a50c689b2da2ef46a04091c1025dd37f47a83990f72276471e84df116306e3b5",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/agent-ui.js",
+      "httpStatus": 200,
+      "bytes": 40331,
+      "sha256": "0bc6bc95241e9a9edfc40c7800113a34cc0376af20cbde4e1a8a7f97815bc6d8",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/build-info.json",
+      "httpStatus": 200,
+      "bytes": 40658,
+      "sha256": "afba276d276a3123e9d1bac74fbf38230fed6ff676f0a96018e3ef2e0f949077",
+      "exactCIAsset": true,
+      "release": {
+        "version": "0.21.0",
+        "sourceRevision": "8341f0fb71e13abec3392763c84c78027b0e36dc",
+        "releaseId": "1b0a998a-4d92-4472-8632-dd0b53a156ae",
+        "sourceContentSHA256": "47d1f9fd4a0d0484d93251c4dbf5134b577e9cec3f916756b07f826360f153b4"
+      }
+    },
+    {
+      "path": "/design-production.html",
+      "httpStatus": 200,
+      "bytes": 8333,
+      "sha256": "a1ac6caffa7b84a963fe9088de2804987e94660fc813512d0507c83f8ee7ce2e",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/design-production-ui.js",
+      "httpStatus": 200,
+      "bytes": 32395,
+      "sha256": "b40a23391cb54205c9a20a5252ff5bcb03b35970545d95ef6300547d73215300",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/core/structural-plane-stress.js",
+      "httpStatus": 200,
+      "bytes": 13309,
+      "sha256": "f2227463027b13ec091a3a11547ea1ec515bb4f0d4aed3498aa72804b7d0c96f",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/core/structural-plane-stress-tools.js",
+      "httpStatus": 200,
+      "bytes": 13722,
+      "sha256": "5c0e10cf5baf60d457c005a6320abb5a82914c0f1845312f0be21648ad8c7687",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/core/design-production.js",
+      "httpStatus": 200,
+      "bytes": 28475,
+      "sha256": "bcb18aa0bea69f20bdccf6d017dcaab85abfcec4a9407bc25bead2fce1e30279",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/core/production-tools.js",
+      "httpStatus": 200,
+      "bytes": 21414,
+      "sha256": "29ac835ca598605f85749c930a29d82f53c48e77dc649dafb86cb9401055cbbc",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/core/production-drawings.js",
+      "httpStatus": 200,
+      "bytes": 15476,
+      "sha256": "6fd2e48beff9a461a4a0c08363b3d39d064f9538163938c3b2b44dcea0509119",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/core/production-cad-batches.js",
+      "httpStatus": 200,
+      "bytes": 13588,
+      "sha256": "d83085a5d69c61f94c38ecbab726306b26d4f824c92513251812909ba0df3a98",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/core/production-cloud.js",
+      "httpStatus": 200,
+      "bytes": 12627,
+      "sha256": "2bae0302e5ae79dc397a72afcaa86a909dd6ded2bc1a91f8bf42d5256d5d5bb9",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/core/production-unit-conversion.js",
+      "httpStatus": 200,
+      "bytes": 1732,
+      "sha256": "d26b3d091211b2b4aadfcdbcfcd73a5a049cca3bc11a8a9fa1b319628319c7c7",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/core/reinforcement-design.js",
+      "httpStatus": 200,
+      "bytes": 11458,
+      "sha256": "b7eb0fc829718080f694ec6a584adb9d2d90af255e7196fe4381bad25d6fd370",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/core/structural-advanced-tools.js",
+      "httpStatus": 200,
+      "bytes": 12585,
+      "sha256": "0acecaf1604acead09cf5ab724a2125df3ba04a8f486abde3deda0ee527f054c",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/core/structural-frame3d.js",
+      "httpStatus": 200,
+      "bytes": 35189,
+      "sha256": "4c092a495fc7778173666ad1f733cda4a9d86c742543d597f0a27451f7270e76",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/core/building-thermal-tools.js",
+      "httpStatus": 200,
+      "bytes": 58261,
+      "sha256": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/examples/design-production-workspace.json",
+      "httpStatus": 200,
+      "bytes": 303803,
+      "sha256": "d0b42bc2126f2330a3c84da2596f6bee58dcac39ec6c28f81144776b0d0b135c",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/native-dwg.html",
+      "httpStatus": 200,
+      "bytes": 3366,
+      "sha256": "0a1e430887e6f5b47720ad151645258fbd3aee22410c99b9c4300e663595ef80",
+      "exactCIAsset": true,
+      "nativeCSPPresent": true
+    },
+    {
+      "path": "/native-dwg-ui.js",
+      "httpStatus": 200,
+      "bytes": 8133,
+      "sha256": "a0ebe5fa246dabb078c0edadf1010eaca45aa2c79bd582b00bf52f1641a7ffd4",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/native-dwg-worker.js",
+      "httpStatus": 200,
+      "bytes": 4956,
+      "sha256": "37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04",
+      "exactCIAsset": true,
+      "nativeCSPPresent": true
+    },
+    {
+      "path": "/vendor/native-dwg/native-dwg-engine.wasm",
+      "httpStatus": 200,
+      "bytes": 10556039,
+      "sha256": "a72c6be0e5973e0c2ae32320933b60c65cfb72a52eb6f98691b6b4274f1b12ef",
+      "exactCIAsset": true
+    },
+    {
+      "path": "/api/agent/status",
+      "httpStatus": 200,
+      "bytes": 1518,
+      "reportedState": {
+        "configured": false,
+        "storage": {
+          "configured": true,
+          "backend": "d1"
+        },
+        "model": {
+          "configured": true,
+          "provider": "cloudflare",
+          "name": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+        },
+        "release": {
+          "version": "0.21.0",
+          "sourceRevision": "8341f0fb71e13abec3392763c84c78027b0e36dc",
+          "kernelSHA256": "2621a8bf084a9982ea03b3c6ef7a1d71d8abfd88fee9295734be58f81226040c"
+        },
+        "capabilities": {
+          "goalTasks": true,
+          "toolDiscovery": true,
+          "onDemandModuleDevelopment": false,
+          "externalModuleSubmission": false,
+          "moduleReuse": true,
+          "sceneGeometry": true,
+          "versionedArtifacts": true,
+          "blenderScript": true,
+          "blenderRendering": false,
+          "engineeringApproved": false
+        },
+        "limits": {
+          "maxRequestBytes": 1048576
+        }
+      }
+    },
+    {
+      "path": "/api/design/status",
+      "httpStatus": 200,
+      "bytes": 394,
+      "reportedState": {
+        "configured": true,
+        "status": "configured",
+        "provider": "cloudflare",
+        "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "capabilities": {
+          "generation": true,
+          "critique": true,
+          "scope": [
+            "retrofit",
+            "concept"
+          ],
+          "maxAlternatives": 3,
+          "maxRepairCalls": 1
+        }
+      }
+    },
+    {
+      "path": "/api/bim/status",
+      "httpStatus": 200,
+      "bytes": 197,
+      "reportedState": {
+        "configured": true,
+        "provider": "cloudflare",
+        "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "automaticEngineeringApproval": false
+      }
+    },
+    {
+      "path": "/api/production-workspaces/status",
+      "httpStatus": 200,
+      "bytes": 266,
+      "reportedState": {
+        "configured": true,
+        "available": true,
+        "authenticated": true,
+        "storage": "d1",
+        "calculatedResultsStored": false,
+        "limits": {
+          "snapshotBytes": 1900000,
+          "requestBytes": 1965536,
+          "workspaces": 100,
+          "revisions": 500,
+          "ownerStorageBytes": 67108864
+        }
+      }
+    }
+  ],
+  "status": "passed",
+  "finishedAt": "2026-12-09T01:10:55.005605+00:00"
+}

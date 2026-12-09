@@ -1,0 +1,72 @@
+{
+  "format": "tensorarchitect-agent-runtime-live-validation",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-09T01:11:05.009Z",
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "expectedVersion": "0.21.0",
+  "expectedSource": "8341f0fb71e13abec3392763c84c78027b0e36dc",
+  "expectedRuntime": "unconfigured",
+  "scope": "Actual remote Chromium; public synthetic local draft; read-only HTTP and fixed runtime diagnostic only.",
+  "modelInvoked": false,
+  "productionHistoryWrites": false,
+  "runtimeExecuted": false,
+  "engineeringApproved": false,
+  "checks": [
+    {
+      "name": "The public application reports the expected deployed release",
+      "status": "passed"
+    },
+    {
+      "name": "The actual UI bytes match the reviewed local release",
+      "status": "passed",
+      "path": "/",
+      "sha256": "a50c689b2da2ef46a04091c1025dd37f47a83990f72276471e84df116306e3b5",
+      "bytes": 8303
+    },
+    {
+      "name": "The actual UI bytes match the reviewed local release",
+      "status": "passed",
+      "path": "/agent-ui.js",
+      "sha256": "0bc6bc95241e9a9edfc40c7800113a34cc0376af20cbde4e1a8a7f97815bc6d8",
+      "bytes": 40331
+    },
+    {
+      "name": "Missing execution remains unavailable and cannot enable task submission",
+      "status": "passed"
+    },
+    {
+      "name": "Professional tools remain accessible and the local input is preserved",
+      "status": "passed"
+    }
+  ],
+  "blockedMutations": [],
+  "pageErrors": [],
+  "release": {
+    "version": "0.21.0",
+    "sourceRevision": "8341f0fb71e13abec3392763c84c78027b0e36dc",
+    "releaseId": "1b0a998a-4d92-4472-8632-dd0b53a156ae",
+    "sourceContentSHA256": "47d1f9fd4a0d0484d93251c4dbf5134b577e9cec3f916756b07f826360f153b4"
+  },
+  "runtime": {
+    "status": "unconfigured",
+    "httpStatus": 503,
+    "executed": false,
+    "bindingConfigured": false,
+    "requiredBinding": {
+      "name": "AGENT_MODULE_LOADER",
+      "type": "worker_loader"
+    },
+    "checks": []
+  },
+  "status": "failed",
+  "error": {
+    "name": "AssertionError",
+    "message": "{\"width\":390,\"scrollWidth\":833}"
+  },
+  "finishedAt": "2026-12-09T01:11:21.420Z",
+  "sourceHashes": {
+    "scripts/validate-agent-runtime-live.mjs": "b88190748ac1bbdf579d2c28e9afe7688a414d188f08db162272a7b8152ffc1c",
+    "dist/index.html": "a50c689b2da2ef46a04091c1025dd37f47a83990f72276471e84df116306e3b5",
+    "dist/agent-ui.js": "0bc6bc95241e9a9edfc40c7800113a34cc0376af20cbde4e1a8a7f97815bc6d8"
+  }
+}
