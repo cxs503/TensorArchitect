@@ -4,6 +4,10 @@
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.
 
+## Original south-lintel load geometry and source-controlled gravity comparison (2026-12-10 UTC)
+
+WP-007 / WP-010 / WP-016, scoped SCN-003 / SCN-006 / SCN-008. The project download includes a dossier-bound reader for a specified 3D DXF polyline and separate load basis. It preserves the geometric and declared loaded lengths and every original vertex handle. The CTR December data match an independently parsed archive of 1,264 lines and 108 oriented faces. The archived horizontal load distributes 132.489 kN over 18 vertices. The earlier November beam and original XC internal-force CSV separately support a same-project gravity comparison. The occupancy-specific 40/100/150 psf sensitivity changed the governing gravity combination. Gravity source applicability, horizontal-load tributary length, field installation and recipient acceptance remain open. [Sources, limits and numerical checks](work-packages/WP-016/ctr-lintel-load-path-20261210/README.md).
+
 ## Issued HVAC service-door change and receiving PDF review citations (2026-12-10 UTC)
 
 WP-003 / WP-007 / WP-008 / WP-016, scoped SCN-003 / SCN-006. A project review can bind a quote and physical page to the original PDF and its SHA-256. The receiver reopened the same project in a separate browser. Seven citations were independently read back across three A700 schedules, the preliminary HVAC section, A405, REScheck and page 94 of the 172-page issued structural book. The 2019 project instruction and January 2020 model update correspond to 19 nominal U27 service panels on both later door schedules. Exterior louver free area and professional acceptance remain open. [Project record and independent checks](work-packages/WP-016/ctr-panel-citations-20261210/README.md).
