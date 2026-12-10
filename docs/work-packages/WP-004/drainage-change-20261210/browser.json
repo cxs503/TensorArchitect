@@ -1,0 +1,394 @@
+{
+  "format": "tensorarchitect-project-drainage-change-browser",
+  "startedAt": "2026-12-10T06:47:37.057Z",
+  "checks": [
+    "Current saved pipe selection prepares one task; missing conditions block calculation, all supplied values are editable in the task form",
+    "First stage ZIP matches the project and pipe, analytical half-full Manning capacity, actual CSV, book, plan and longitudinal CAD geometry",
+    "Editing only the downstream Z in a second live BIM editor saves the new model revision and blocks downloading the old result in the original tab",
+    "Explicit review updates the original task: fourfold slope doubles capacity, changes profile and calculation book, preserves XY location and original inputs",
+    "Reload restores exactly the saved task input and identity; a fresh run and independent package readback reproduce the revised result"
+  ],
+  "packages": [
+    {
+      "name": "before-change",
+      "zipSHA256": "0a0316c772a55f2f0d4325094a61ab0ec0f373e66218e081a5fdfd7e66f09773",
+      "projectId": "platform-daae8a9c-e33b-4919-baef-7a6cbe22b6ec",
+      "model": {
+        "documentId": "document-2cf4f5d1-eaa4-45f9-bd56-7571f376cddb",
+        "revision": 1,
+        "sha256": "dbbcab157fdb8435ea56f8f012381ff3cfc7d516e71c51cc0343cea0f6a69df8",
+        "modelId": "SYNTHETIC-DRAINAGE-CHANGE",
+        "modelRevision": 1,
+        "projectKey": "building-v1:8610:4b6493c3ce15a93c",
+        "included": true
+      },
+      "workspaceSHA256": "aefa7f49b7d0d995e039b5ea16ac9d875304dfdc897f65113574c7efb252ba86",
+      "taskId": "project-drainage-24784f1cdb4066d31dfc3077942ac50f",
+      "inputSHA256": "57cca1928bae88cf4f5ba1296d15b67f7b91ca487330fc136f5a25571da56934",
+      "resultSHA256": "4d8fcd840460ee0e8b57dfb4295088e5f0a13b0acee32ddf9e4c2b786da06a25",
+      "csvSHA256": "d732ccb0bf12f8adbd869889c8cb8492c96f377657410d37833ba0db552b9922",
+      "bookSHA256": "3ee7efe3c4235a6514f1e8fad82820c9067cf82430b22893c69f19b879dd64a3",
+      "fileCount": 64,
+      "association": {
+        "objectId": "TEST-DRAINAGE-01",
+        "systemId": "TEST-DRAIN",
+        "projectSHA256": "5085616209aba6eb437c96156300ca28c39360e0c7ae5237c1093641a95929a4",
+        "projectKey": "building-v1:8610:4b6493c3ce15a93c",
+        "sourceRevision": 1,
+        "objectSHA256": "c4bb4b4c5eebbae3accff04a6f8efa85dd935dbdf3d3ef3b3bbc378afdc23eaa",
+        "geometrySource": "Synthetic measured endpoints for QA",
+        "serviceSource": "Synthetic gravity service and flow direction",
+        "direction": "start-to-end",
+        "upstreamCenterM": [
+          14,
+          20,
+          2.7
+        ],
+        "downstreamCenterM": [
+          24,
+          20,
+          2.6
+        ],
+        "runM": 10,
+        "dropM": 0.10000000000000009,
+        "outerDiameterM": 0.22,
+        "wallThicknessM": 0.01,
+        "innerDiameterM": 0.2,
+        "slope": 0.010000000000000009,
+        "geometrySourceVerified": false,
+        "engineeringConditionsVerified": false
+      },
+      "capacity": 0.016399220082825548,
+      "operatingDepth": 0.052780700658331625,
+      "projections": {
+        "gravity-drainage-plan": {
+          "origin": [
+            14,
+            20
+          ],
+          "scale": 50,
+          "lines": [
+            [
+              110,
+              157.5,
+              310,
+              157.5
+            ]
+          ],
+          "dxfSHA256": "9fdb16e8ec5f2fb1890b31aaa9a0132cd38d70098b75bd4176e7b20348b7fc67",
+          "svgSHA256": "0a43a08199b8823e377e630ba4ef4db18fc7aeb16337ed8f86febda65d31a9ee"
+        },
+        "gravity-drainage-profile": {
+          "origin": [
+            0,
+            2.6
+          ],
+          "scale": 50,
+          "lines": [
+            [
+              110,
+              158.5,
+              310,
+              156.5
+            ]
+          ],
+          "dxfSHA256": "999b77633f92ac10a372b60685334895356bf5882750c3888dadfd1a168b20e3",
+          "svgSHA256": "6d659ef93aa3719c4bff7727d982cce97aed00d3a520f7939db5dd9ad6f43195"
+        }
+      }
+    },
+    {
+      "name": "after-change",
+      "zipSHA256": "ba7f3f93b6313628435e13bb852866873d917424823c9aa3d1b8693d112350cd",
+      "projectId": "platform-daae8a9c-e33b-4919-baef-7a6cbe22b6ec",
+      "model": {
+        "documentId": "document-2cf4f5d1-eaa4-45f9-bd56-7571f376cddb",
+        "revision": 2,
+        "sha256": "589e8a1d0b6695dd11202a39409ccdd5b2a0a5b12598bd641a14f4eda4adb82e",
+        "modelId": "SYNTHETIC-DRAINAGE-CHANGE",
+        "modelRevision": 2,
+        "projectKey": "building-v1:8610:aeb5e011abda6d98",
+        "included": true
+      },
+      "workspaceSHA256": "b70c64fe0f78fc8ec14a4b214e0e8c1f20404c1b91bdad8ac02729f261880080",
+      "taskId": "project-drainage-24784f1cdb4066d31dfc3077942ac50f",
+      "inputSHA256": "39dac60b2234938b141c55f85d3c4393cf8476297069e2ebbe35dcd50240edfb",
+      "resultSHA256": "0c1bb6612ffa2a8b2d900e7fb055aa8b20a32db373429d2fb7d66274eb9a0518",
+      "csvSHA256": "969ab76780130aba70aca9e0113492b216f66a5d7c20cb01b17da100b3453a85",
+      "bookSHA256": "cfd8f1f3000f1e22a5b986e604e75d64336d8a1c7142f88ee6cf6ca4e353700a",
+      "fileCount": 64,
+      "association": {
+        "objectId": "TEST-DRAINAGE-01",
+        "systemId": "TEST-DRAIN",
+        "projectSHA256": "32cefde579034c0b2e012079071b57bdfaef2c9741dfaf7c7c51d029e56c86b6",
+        "projectKey": "building-v1:8610:aeb5e011abda6d98",
+        "sourceRevision": 2,
+        "objectSHA256": "3a6026faf0c734b40dead6e75f173c158fa9f78ae6b1317a37b58f409cf001e4",
+        "geometrySource": "Synthetic measured endpoints for QA",
+        "serviceSource": "Synthetic gravity service and flow direction",
+        "direction": "start-to-end",
+        "upstreamCenterM": [
+          14,
+          20,
+          2.7
+        ],
+        "downstreamCenterM": [
+          24,
+          20,
+          2.3
+        ],
+        "runM": 10,
+        "dropM": 0.40000000000000036,
+        "outerDiameterM": 0.22,
+        "wallThicknessM": 0.01,
+        "innerDiameterM": 0.2,
+        "slope": 0.040000000000000036,
+        "geometrySourceVerified": false,
+        "engineeringConditionsVerified": false
+      },
+      "capacity": 0.032798440165651095,
+      "operatingDepth": 0.0373574914301571,
+      "projections": {
+        "gravity-drainage-plan": {
+          "origin": [
+            14,
+            20
+          ],
+          "scale": 50,
+          "lines": [
+            [
+              110,
+              157.5,
+              310,
+              157.5
+            ]
+          ],
+          "dxfSHA256": "1dce8decaef46af9d5e122c2a44145ae8a8f909f8c4015fcb629e984c59d5f9a",
+          "svgSHA256": "e41758fd82e4b4f94c02d1611de33a7e403ebdfc4bcc2583b27876b99a89172d"
+        },
+        "gravity-drainage-profile": {
+          "origin": [
+            0,
+            2.3
+          ],
+          "scale": 50,
+          "lines": [
+            [
+              110,
+              161.5,
+              310,
+              153.5
+            ]
+          ],
+          "dxfSHA256": "d8b6256be9a1c12ed8d69cf767991c5edb92ac42812515044b11daad7b5b4196",
+          "svgSHA256": "9b75439244fdd1407d35c1d1f217512450d9b7b8b1621a9ecd76a1c8627a1a16"
+        }
+      }
+    },
+    {
+      "name": "restored",
+      "zipSHA256": "def53d744b79170c9eff5607f233475d8917f50ff1bd95334c4b642643576fd9",
+      "projectId": "platform-daae8a9c-e33b-4919-baef-7a6cbe22b6ec",
+      "model": {
+        "documentId": "document-2cf4f5d1-eaa4-45f9-bd56-7571f376cddb",
+        "revision": 2,
+        "sha256": "589e8a1d0b6695dd11202a39409ccdd5b2a0a5b12598bd641a14f4eda4adb82e",
+        "modelId": "SYNTHETIC-DRAINAGE-CHANGE",
+        "modelRevision": 2,
+        "projectKey": "building-v1:8610:aeb5e011abda6d98",
+        "included": true
+      },
+      "workspaceSHA256": "b70c64fe0f78fc8ec14a4b214e0e8c1f20404c1b91bdad8ac02729f261880080",
+      "taskId": "project-drainage-24784f1cdb4066d31dfc3077942ac50f",
+      "inputSHA256": "39dac60b2234938b141c55f85d3c4393cf8476297069e2ebbe35dcd50240edfb",
+      "resultSHA256": "0c1bb6612ffa2a8b2d900e7fb055aa8b20a32db373429d2fb7d66274eb9a0518",
+      "csvSHA256": "969ab76780130aba70aca9e0113492b216f66a5d7c20cb01b17da100b3453a85",
+      "bookSHA256": "c031160934d34763b6329cf7984ec00b85b5a1816e4209a2a3c35e9e389b7496",
+      "fileCount": 64,
+      "association": {
+        "objectId": "TEST-DRAINAGE-01",
+        "systemId": "TEST-DRAIN",
+        "projectSHA256": "32cefde579034c0b2e012079071b57bdfaef2c9741dfaf7c7c51d029e56c86b6",
+        "projectKey": "building-v1:8610:aeb5e011abda6d98",
+        "sourceRevision": 2,
+        "objectSHA256": "3a6026faf0c734b40dead6e75f173c158fa9f78ae6b1317a37b58f409cf001e4",
+        "geometrySource": "Synthetic measured endpoints for QA",
+        "serviceSource": "Synthetic gravity service and flow direction",
+        "direction": "start-to-end",
+        "upstreamCenterM": [
+          14,
+          20,
+          2.7
+        ],
+        "downstreamCenterM": [
+          24,
+          20,
+          2.3
+        ],
+        "runM": 10,
+        "dropM": 0.40000000000000036,
+        "outerDiameterM": 0.22,
+        "wallThicknessM": 0.01,
+        "innerDiameterM": 0.2,
+        "slope": 0.040000000000000036,
+        "geometrySourceVerified": false,
+        "engineeringConditionsVerified": false
+      },
+      "capacity": 0.032798440165651095,
+      "operatingDepth": 0.0373574914301571,
+      "projections": {
+        "gravity-drainage-plan": {
+          "origin": [
+            14,
+            20
+          ],
+          "scale": 50,
+          "lines": [
+            [
+              110,
+              157.5,
+              310,
+              157.5
+            ]
+          ],
+          "dxfSHA256": "1dce8decaef46af9d5e122c2a44145ae8a8f909f8c4015fcb629e984c59d5f9a",
+          "svgSHA256": "e41758fd82e4b4f94c02d1611de33a7e403ebdfc4bcc2583b27876b99a89172d"
+        },
+        "gravity-drainage-profile": {
+          "origin": [
+            0,
+            2.3
+          ],
+          "scale": 50,
+          "lines": [
+            [
+              110,
+              161.5,
+              310,
+              153.5
+            ]
+          ],
+          "dxfSHA256": "d8b6256be9a1c12ed8d69cf767991c5edb92ac42812515044b11daad7b5b4196",
+          "svgSHA256": "9b75439244fdd1407d35c1d1f217512450d9b7b8b1621a9ecd76a1c8627a1a16"
+        }
+      }
+    }
+  ],
+  "sourceSHA256": {
+    "dist/design-production.html": "df543f432f336bcd69bba64070612f1dbea67b486b23687c4c2a26e71778e18b",
+    "dist/design-production.css": "a63aad473a05c261b92245b4880bfbb1217af29548bd1a0f7d12185e3865cb1a",
+    "dist/project-shell.css": "a9abe4413e81d7845d19e6637cb0ce70e743dc261f359a0a21ca60c9322cce12",
+    "dist/project-shell.js": "1998c78ad245de3dac9545119c4cd22bc0476091dd43156f1b04f0223c8108e5",
+    "dist/design-production-ui.js": "f52c4a46c71603f0327d608f4d02d442505d55d6ffd84a8584b0babb67c3d9ef",
+    "dist/engineering.css": "583d1cc4e6500699260e3bf86f76dc0c7ce3db96eff7c1ff6b834dd17a2a4307",
+    "dist/core/project/workspace-navigation.js": "4186627bd7e9356259fbe6a77d3083ae97b59b42608ee36684a589993f07ec3d",
+    "dist/core/platform-project.js": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/core/design-production.js": "d6384082a4a6dc0eca68a6596c2220bc8ec33b076e7a6281d097501758206a4d",
+    "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+    "dist/core/production-cloud.js": "2bae0302e5ae79dc397a72afcaa86a909dd6ded2bc1a91f8bf42d5256d5d5bb9",
+    "dist/core/engineering-delivery.js": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b",
+    "dist/construction.css": "bd4b80b6546ed581a390baad2b63694ace92e8566efab4df742f1cd8da30df00",
+    "dist/core/production-data.js": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9",
+    "dist/core/project-migration/engineering-production.js": "f8f5fa28601bc5fb3bb6601599d6f03948d0a4f5675cd874641307ded8705e30",
+    "dist/core/project-migration/engineering-evidence.js": "65cd765192f6ebc985d1c21d764635330ed6bfbe7ef86e1320896cdc2df6b877",
+    "dist/core/project-delivery/production-baseline.js": "943476a6059492b68d98a265dd21ecdb8b0eec4c79cf7709969bdf4bb6124c89",
+    "dist/project-structural-workflow-ui.js": "a1f44f92ac9f739298e625d19b35de655ffa5af3bf68859cd7317295489252e0",
+    "dist/project-drainage-workflow-ui.js": "580975a62c27a1a76fd98dc12b7266cd3e7e4bc4945a42aa8380d611f728fd57",
+    "dist/core/project-tasks/gravity-drainage-production.js": "74c863b51aff05f164b8094b6048c998ba9b1864a05f838e6b685e838901c94e",
+    "dist/core/building-library.js": "44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d",
+    "dist/core/browser-ids.js": "089b6fc3de713650deeba427dd617349ea5dd204ffeaf101b487f50ddd6f0140",
+    "dist/core/project/platform-storage.js": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+    "dist/core/project/platform-schema.js": "ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d",
+    "dist/core/project-intake-storage.js": "3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7",
+    "dist/core/bim-model.js": "5241194a48c373f774254394ffd5906eef013e3b803ec0a5ac3b31b3a15b3fe0",
+    "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+    "dist/core/building-io.js": "e353bfce13a1fbc9575b3e30f350a9f7d9b0a609595a50d0a683a28396a39085",
+    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d",
+    "dist/core/production-tools.js": "327b078f836419359a8188643ddf0252a987668aaef5ccabc151f0411cf59ed0",
+    "dist/core/production-drawings.js": "6fd2e48beff9a461a4a0c08363b3d39d064f9538163938c3b2b44dcea0509119",
+    "dist/agent.css": "ef4341f0d982fb3ce319424839ad927d84fed697d369234faff8d1dd473cf0be",
+    "dist/core/production-cad-batches.js": "d83085a5d69c61f94c38ecbab726306b26d4f824c92513251812909ba0df3a98",
+    "dist/core/production-unit-conversion.js": "d26b3d091211b2b4aadfcdbcfcd73a5a049cca3bc11a8a9fa1b319628319c7c7",
+    "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+    "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+    "dist/core/bim-schema.js": "53c6d1de485643f27c369c24972d93557d9f5e505c014ceb736c0a4d37a2966c",
+    "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+    "dist/core/project-dossier.js": "b0f62e963251d3be05a716cfc9f9a976629be5413919dc0c0bbd526435f5a444",
+    "dist/core/bim-drawings.js": "ae7425c0e4898f25f33f8a78390f0c5ad8649741fe3a9b6c0f2bc89057b91d2c",
+    "dist/core/construction-workflow.js": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93",
+    "dist/core/design-calculations.js": "174b9eb1167b2a1954e4c78264824583c6489e116f893e4407f9efc64a94659c",
+    "dist/core/structural/bim-rectangular-plate.js": "c1c682b16aa5ba9942f480c8b7c5b9332b45b3245f7adb582d6329f5cc7af385",
+    "dist/core/structural/geometric-torsion-reference.js": "e23691f447cb4d4a9316a8bc277c26b576a7bd4a3f64ba04b8dc82f887fedb15",
+    "dist/core/project-structural-workflow.js": "230f6b01c8faf5f677d3763e92451f9f0ef326f109b961f6552a08f439e4d46d",
+    "dist/core/plumbing/gravity-drainage.js": "24dc5ad2e5adeb912a2e42ec95c8c566a587cbe59bd5fc48df0d63f0ac05e0ed",
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+    "dist/core/structural-design.js": "4a305de3779e2ebc51239621cdd8cba9e131b9b5757033c70bd2a165757bf835",
+    "dist/core/mep-system-design.js": "c5737b8c950c45c3db189443038d535b99daf279689f8ff32023784b4d91ce4f",
+    "dist/core/architectural-design.js": "2d208d8769d46827f193d7dba44f072d43fdf8569b5979b85e34aec74c88284d",
+    "dist/core/reinforcement-design.js": "b7eb0fc829718080f694ec6a584adb9d2d90af255e7196fe4381bad25d6fd370",
+    "dist/core/structural-advanced-tools.js": "0acecaf1604acead09cf5ab724a2125df3ba04a8f486abde3deda0ee527f054c",
+    "dist/core/structural/plate-production-tools.js": "e9a9728ff5b0e3a798b3aff4819f55393bbd1ee12f5809d30a2a8ede85b173c3",
+    "dist/core/structural/coupled-production-tools.js": "9f6e31ee77182e7f0f02e317b473210102817198c51f3f27237468fce1369267",
+    "dist/core/structural-plane-stress-tools.js": "5c0e10cf5baf60d457c005a6320abb5a82914c0f1845312f0be21648ad8c7687",
+    "dist/core/mep-advanced-tools.js": "107589161d2d3cf8ffcd4883cfef3bb6ba43f687732a7f736eb3c090473d169b",
+    "dist/core/building-thermal-tools.js": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+    "dist/core/structural-frame3d.js": "4c092a495fc7778173666ad1f733cda4a9d86c742543d597f0a27451f7270e76",
+    "dist/core/operational-energy.js": "3489308bd8aa7a49aa988fec51d2d581c6d0007428398f80acc557c9e184998a",
+    "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+    "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+    "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+    "dist/core/bim-measurement.js": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5",
+    "dist/core/construction-cost.js": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1",
+    "dist/core/structural/rectangular-mindlin-plate.js": "b5ad2384781f6ba9051cdd25fdf0bafebcbf0b660b95f2292b7c64e3d6be92c5",
+    "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca",
+    "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+    "dist/core/structural-advanced.js": "5fe314f6d6e7888484741999b885db7eb78cd386075810f8a5de6db17ec818a7",
+    "dist/core/structural/mesh-mindlin-plate.js": "15c4352b6e3442a6d63f6e2e9adc403311e33531e8ccc2df5f09c6f5252fa958",
+    "dist/core/structural/bim-mesh-plate.js": "10765b8166ac00be774a98af48058286a6b45d9447b62e1925ce31bc4e5084b0",
+    "dist/core/structural/plate-frame-coupling.js": "a7dd78b08b56785170440a12a8a76725941a5239119777dbc4d9221c17f0b4bf",
+    "dist/core/structural-plane-stress.js": "f2227463027b13ec091a3a11547ea1ec515bb4f0d4aed3498aa72804b7d0c96f",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+    "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+    "dist/core/bim-rules.js": "a1a6bf2f2198db438ed6400bbec63526071c28c4a5f3a59e98e61bc1c984b24d",
+    "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+    "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
+    "dist/core/structural/rectangular-wall-membrane.js": "93a4019176d76b39b4ef175cb1c7ba427c0ef6f4a25ff735b73c959e5c5f81e8",
+    "dist/bim.html": "d1e473486b5474b112785eac83b666fde3b1f9c89b96710acebbb3ab1f772eb8",
+    "dist/bim.css": "90d189deea3ccc18d30687b99d774591e6652590a80c9a41e466d7a45ee48fab",
+    "dist/bim-workspace.css": "5baee0eee8232e1bf7b41116a163e15c091765d596a986df5f0c29f07385de21",
+    "dist/bim-ui.js": "c2d5b1ddd945b86e08febd6995c1a35caa2356337f4910923a547124faa223e2",
+    "dist/core/building-session.js": "dd450de451e70105112a2c1d7927dd3f2246d2377474c34511be548a9f20738f",
+    "dist/bim-viewer.js": "0fcb9b13d3c9d9682cccf37b8f4d7bf364c8021593edf3306ad3f413bc214513",
+    "dist/bim-workspace-ui.js": "0ceb37a862c0ec78b26f634fa93f43d5d084c431ba6765feb578e3950b9c71d4",
+    "dist/core/bim-federation.js": "302c313f58e83d624f5989cc33d5198608eb2a697b3aa6ab34a1d09bcc090f5b",
+    "dist/building-viewer.js": "41b1f7517e973172c994221a66dc3e70f3c1d34d7450c55c012fa63ed682b3d9",
+    "dist/bim-gpu-renderer.js": "8badcebc4a94bda24cab1218165a6ea0914657d8506785339ab59c1981210abe",
+    "dist/core/bim-integrated-example.js": "de290ae4cc2f7f25bacfe4e71521e5ab24fd808a48b619c2547079c870283c4d",
+    "dist/bim-cde-ui.js": "e427c37be0b6c4f0c0b66bc8be775ea8492f9a26fbc5f1a66b467a754009c750",
+    "dist/core/bim-federation-blender.js": "cdd750ee5f40c3be14cb3bbcda369b75601ecdccb6ce0ef7cb628f8a3de813c4",
+    "dist/bim-engineering-results.js": "6ad2004df4026b984e1b279e36ca8606fc735cd8bd53a567372d9b827956dd40",
+    "dist/core/bim-authoring-commands.js": "668c46bcc19752fc5130eb879b3f7a8f365d487a8b0247d7b9703cec51c7f8b4",
+    "dist/core/bim-agent.js": "58e498d8aa64a6f497d4a4d5177910b545f8d600445a4e74f21977fedbb1d27e"
+  },
+  "pageErrors": [],
+  "unexpectedRequests": [],
+  "scope": "Synthetic circular pipe, prescribed conditions, browser-local BIM edit and independent stage archive readback.",
+  "engineeringApproved": false,
+  "receivingCADVerified": false,
+  "browser": "156.0.8078.79",
+  "fixture": {
+    "documentId": "document-2cf4f5d1-eaa4-45f9-bd56-7571f376cddb",
+    "projectId": "platform-daae8a9c-e33b-4919-baef-7a6cbe22b6ec",
+    "docSHA256": "dbbcab157fdb8435ea56f8f012381ff3cfc7d516e71c51cc0343cea0f6a69df8",
+    "origin": [
+      12,
+      12,
+      0
+    ]
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-10T06:48:06.325Z"
+}

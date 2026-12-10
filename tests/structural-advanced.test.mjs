@@ -153,3 +153,4 @@ import './structural/bim-mesh-plate.test.mjs';
 
 // Run the independent rigid-footing contact regressions in the standard root test gate.
 import "./structural/rigid-footing-contact.test.mjs";
+import './structural/mesh-plate-modal.test.mjs';

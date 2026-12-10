@@ -96,3 +96,4 @@ test('explicit open-hole mesh uses the same Agent and production task, actual me
 import './plumbing/gravity-drainage.test.mjs';
 import './project-tasks/gravity-drainage-production.test.mjs';
 import './project-tasks/coupled-production.test.mjs';
+import './project-tasks/drainage-workflow.test.mjs';
