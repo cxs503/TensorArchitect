@@ -1,0 +1,15 @@
+✔ vertical pipe, full slab, exact flat-ended cylinder support (2.819406ms)
+✔ inclined pipe has larger aperture than diameter and centre shifts across slab (0.358111ms)
+✔ 100 deterministic independent 3D radial-basis references and sampled surfaces (41.194059ms)
+✔ world BIM host/pipe on distinct storeys, geometry candidate and actual aperture fit (13.886179ms)
+✔ no opening, bare conflict, bare contact, insulation conflict, installation conflict and tolerance review (8.766826ms)
+✔ actual save/edit/reopen rejects stale hash even if revision unchanged, picks current hole (3.747086ms)
+✔ reject partial, near-horizontal or boundary crossings, unsupported or invalid inputs (12.315125ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 240.115712

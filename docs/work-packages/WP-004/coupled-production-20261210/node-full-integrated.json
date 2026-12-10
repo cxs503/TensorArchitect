@@ -1,0 +1,11 @@
+{
+  "startedAt": "2026-12-10T05:57:43.544762+00:00",
+  "command": "npm test",
+  "node": "v24.22.3",
+  "python": "/tmp/tensorarchitect-qa-venv/bin/python",
+  "log": "/tmp/tensorarchitect-progress-20261210/node-full-integrated.log",
+  "baseCommit": "d8257b3e4707d373baed4b959900b79c8ec3fe53",
+  "source": "integration worktree, reviewed parallel source plus explicit coupled production and registration guard",
+  "exitCode": 0,
+  "finishedAt": "2026-12-10T05:59:02.859220+00:00"
+}

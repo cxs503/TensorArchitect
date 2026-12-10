@@ -4,7 +4,7 @@
 
 盘点基线：`6ffcc31c35ef07768b667877e1d637bf377262e8` / v0.21.1，日期 2026-12-09。
 
-清单包含 **36 项工程需求、26 组能力、18 个工作包、17 个验收场景、16 个现有页面入口**。
+清单包含 **36 项工程需求、26 组能力、18 个工作包、18 个验收场景、16 个现有页面入口**。
 
 ## 状态口径
 
@@ -25,13 +25,13 @@
 | WP-009 | P1 | 执行器、存储、协作和可恢复运行 | WP-002 | 进行中 |
 | WP-010 | P2 | 结构整体、板壳墙与基础分析深化 | WP-005 | 进行中 |
 | WP-011 | P2 | 构件设计、配筋连接与施工节点 | WP-010 | 待实施 / 待验收 |
-| WP-012 | P2 | 暖通热湿、系统设备与全年能碳 | WP-005 | 待实施 / 待验收 |
-| WP-013 | P2 | 给排水与消防水系统深度 | WP-005、WP-008 | 待实施 / 待验收 |
-| WP-014 | P2 | 强弱电、保护和消防联动深度 | WP-005、WP-008 | 待实施 / 待验收 |
-| WP-015 | P2 | 总图建筑精装节点与造价约束 | WP-005、WP-008 | 待实施 / 待验收 |
-| WP-016 | P1 | 真实委托分阶段验收、工程接收及反馈 | WP-002、WP-003 | 待实施 / 待验收 |
+| WP-012 | P2 | 暖通热湿、系统设备与全年能碳 | WP-005 | 进行中 |
+| WP-013 | P2 | 给排水与消防水系统深度 | WP-005、WP-008 | 进行中 |
+| WP-014 | P2 | 强弱电、保护和消防联动深度 | WP-005、WP-008 | 进行中 |
+| WP-015 | P2 | 总图建筑精装节点与造价约束 | WP-005、WP-008 | 进行中 |
+| WP-016 | P1 | 真实委托分阶段验收、工程接收及反馈 | WP-002、WP-003 | 进行中 |
 | WP-017 | P3 | 更多类型、美学策略、高阶优化与规模扩展 | WP-004、WP-005、WP-006 | 待实施 / 待验收 |
-| WP-018 | P2 | 机电空间布置与全专业综合深化 | WP-005、WP-012、WP-013、WP-014、WP-015 | 待实施 / 待验收 |
+| WP-018 | P2 | 机电空间布置与全专业综合深化 | WP-005、WP-012、WP-013、WP-014、WP-015 | 进行中 |
 
 ## 工程需求矩阵
 
@@ -698,7 +698,7 @@
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
 
-本包验证记录：[tests/platform-plan.test.mjs](../../tests/platform-plan.test.mjs) · [docs/planning/validation.json](../../docs/planning/validation.json) · [tests/test_source_archive.py](../../tests/test_source_archive.py) · [docs/planning/validation-source-archive.json](../../docs/planning/validation-source-archive.json)。
+本包验证记录：[tests/platform-plan.test.mjs](../../tests/platform-plan.test.mjs) · [docs/planning/validation.json](../../docs/planning/validation.json) · [tests/test_source_archive.py](../../tests/test_source_archive.py) · [docs/planning/validation-source-archive.json](../../docs/planning/validation-source-archive.json) · [tests/specialist-test-registration.test.mjs](../../tests/specialist-test-registration.test.mjs) · [docs/work-packages/WP-004/coupled-production-20261210/specialist-test-registration.tap](../../docs/work-packages/WP-004/coupled-production-20261210/specialist-test-registration.tap)。
 
 ### WP-002
 
@@ -746,7 +746,7 @@
 
 依赖：WP-002、WP-003。需求：REQ-007、REQ-008、REQ-009、REQ-031。
 
-复用能力：CAP-006、CAP-007、CAP-022。验收场景：SCN-003、SCN-005、SCN-007、SCN-016。
+复用能力：CAP-006、CAP-007、CAP-022。验收场景：SCN-003、SCN-005、SCN-007、SCN-016、SCN-018。
 
 **应交付**
 
@@ -759,6 +759,8 @@
 - 任务失败、重试及取消可追踪，场景执行和专业计算保留各自适用范围。
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
+
+本包验证记录：[docs/work-packages/WP-004/coupled-production-20261210/validation.json](../../docs/work-packages/WP-004/coupled-production-20261210/validation.json) · [docs/work-packages/WP-004/coupled-production-20261210/browser.json](../../docs/work-packages/WP-004/coupled-production-20261210/browser.json)。
 
 ### WP-005
 
@@ -786,7 +788,7 @@
 
 依赖：WP-003、WP-005。需求：REQ-027、REQ-028、REQ-029。
 
-复用能力：CAP-004、CAP-009、CAP-023。验收场景：SCN-002、SCN-003、SCN-006、SCN-017。
+复用能力：CAP-004、CAP-009、CAP-023。验收场景：SCN-002、SCN-003、SCN-006、SCN-017、SCN-018。
 
 **应交付**
 
@@ -799,6 +801,8 @@
 - 约定格式的实际读回、对象引用和信息损失进入交付记录；未支持施工细部保持待完成。
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
+
+本包验证记录：[docs/work-packages/WP-004/coupled-production-20261210/validation.json](../../docs/work-packages/WP-004/coupled-production-20261210/validation.json) · [docs/work-packages/WP-004/coupled-production-20261210/browser.json](../../docs/work-packages/WP-004/coupled-production-20261210/browser.json)。
 
 ### WP-007
 
@@ -869,7 +873,7 @@
 
 依赖：WP-005。需求：REQ-013、REQ-014、REQ-032。
 
-复用能力：CAP-012、CAP-013、CAP-014。验收场景：SCN-003、SCN-008、SCN-016。
+复用能力：CAP-012、CAP-013、CAP-014。验收场景：SCN-003、SCN-008、SCN-016、SCN-018。
 
 **应交付**
 
@@ -882,6 +886,8 @@
 - 分析对象、荷载、假设及结果能回溯真实BIM，不能把局部算例当整栋设计完成。
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
+
+本包验证记录：[docs/work-packages/WP-004/coupled-production-20261210/validation.json](../../docs/work-packages/WP-004/coupled-production-20261210/validation.json) · [docs/work-packages/WP-004/coupled-production-20261210/browser.json](../../docs/work-packages/WP-004/coupled-production-20261210/browser.json)。
 
 ### WP-011
 
@@ -905,7 +911,7 @@
 
 ### WP-012
 
-**暖通热湿、系统设备与全年能碳** · P2 · 待实施 / 待验收
+**暖通热湿、系统设备与全年能碳** · P2 · 进行中
 
 依赖：WP-005。需求：REQ-016、REQ-022、REQ-032、REQ-020。
 
@@ -925,9 +931,11 @@
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
 
+本包验证记录：[docs/work-packages/WP-012/psychrometrics-20261210.json](../../docs/work-packages/WP-012/psychrometrics-20261210.json) · [docs/work-packages/WP-012/psychrometrics-mixing-endpoint-20261210.json](../../docs/work-packages/WP-012/psychrometrics-mixing-endpoint-20261210.json) · [docs/work-packages/WP-012/cooling-performance-20261210.json](../../docs/work-packages/WP-012/cooling-performance-20261210.json) · [docs/work-packages/WP-012/smoke-airflow-20261210.json](../../docs/work-packages/WP-012/smoke-airflow-20261210.json)。
+
 ### WP-013
 
-**给排水与消防水系统深度** · P2 · 待实施 / 待验收
+**给排水与消防水系统深度** · P2 · 进行中
 
 依赖：WP-005、WP-008。需求：REQ-017、REQ-020、REQ-024、REQ-032。
 
@@ -945,9 +953,11 @@
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
 
+本包验证记录：[docs/work-packages/WP-013/gravity-drainage-20261210.json](../../docs/work-packages/WP-013/gravity-drainage-20261210.json) · [docs/work-packages/WP-004/gravity-drainage-integration-20261210.json](../../docs/work-packages/WP-004/gravity-drainage-integration-20261210.json) · [docs/work-packages/WP-013/fire-water-scenarios-20261210.json](../../docs/work-packages/WP-013/fire-water-scenarios-20261210.json)。
+
 ### WP-014
 
-**强弱电、保护和消防联动深度** · P2 · 待实施 / 待验收
+**强弱电、保护和消防联动深度** · P2 · 进行中
 
 依赖：WP-005、WP-008。需求：REQ-018、REQ-019、REQ-020、REQ-032。
 
@@ -965,9 +975,11 @@
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
 
+本包验证记录：[docs/work-packages/WP-014/asymmetric-faults-20261210.json](../../docs/work-packages/WP-014/asymmetric-faults-20261210.json) · [docs/work-packages/WP-014/conductor-thermal-duty-20261210.json](../../docs/work-packages/WP-014/conductor-thermal-duty-20261210.json)。
+
 ### WP-015
 
-**总图建筑精装节点与造价约束** · P2 · 待实施 / 待验收
+**总图建筑精装节点与造价约束** · P2 · 进行中
 
 依赖：WP-005、WP-008。需求：REQ-011、REQ-012、REQ-021、REQ-023、REQ-024、REQ-020、REQ-032。
 
@@ -987,9 +999,11 @@
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
 
+本包验证记录：[docs/work-packages/WP-015/wall-finish-detail-20261210.json](../../docs/work-packages/WP-015/wall-finish-detail-20261210.json)。
+
 ### WP-016
 
-**真实委托分阶段验收、工程接收及反馈** · P1 · 待实施 / 待验收
+**真实委托分阶段验收、工程接收及反馈** · P1 · 进行中
 
 依赖：WP-002、WP-003。需求：REQ-002、REQ-027、REQ-028、REQ-029、REQ-032、REQ-036。
 
@@ -1008,6 +1022,8 @@
 - 本包最终全专业接收必须满足本项目实际适用的WP-006至WP-015及WP-018交付和专业审阅条件；阶段成功不能将整个工作包标为verified。
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
+
+本包验证记录：[docs/work-packages/WP-016/dxf-instance-intake-20261210.json](../../docs/work-packages/WP-016/dxf-instance-intake-20261210.json) · [docs/work-packages/WP-016/dxf-unit-evidence-20261210.json](../../docs/work-packages/WP-016/dxf-unit-evidence-20261210.json) · [docs/work-packages/WP-016/dxf-spatial-candidates-20261210.json](../../docs/work-packages/WP-016/dxf-spatial-candidates-20261210.json)。
 
 ### WP-017
 
@@ -1032,7 +1048,7 @@
 
 ### WP-018
 
-**机电空间布置与全专业综合深化** · P2 · 待实施 / 待验收
+**机电空间布置与全专业综合深化** · P2 · 进行中
 
 依赖：WP-005、WP-012、WP-013、WP-014、WP-015。需求：REQ-012、REQ-016、REQ-017、REQ-018、REQ-019、REQ-020、REQ-021、REQ-024、REQ-027。
 
@@ -1049,6 +1065,8 @@
 - 全专业平面/系统/剖面/节点按适用范围生成并关联计算与BIM。
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
+
+本包验证记录：[docs/work-packages/WP-018/pipe-clearance-20261210.json](../../docs/work-packages/WP-018/pipe-clearance-20261210.json) · [docs/work-packages/WP-018/slab-penetration-20261210.json](../../docs/work-packages/WP-018/slab-penetration-20261210.json)。
 
 ## 贯穿验收场景
 
@@ -1245,6 +1263,18 @@
 - 无模型的独立计算及缺参/失败任务可生成如实标记的阶段成果；不能伪造完整设计、DWG转换或工程批准。
 
 本场景执行证据：[tests/project-delivery-baseline.test.mjs](../../tests/project-delivery-baseline.test.mjs) · [docs/work-packages/WP-004/project-structure-delivery-validation.json](../../docs/work-packages/WP-004/project-structure-delivery-validation.json)。
+
+### SCN-018
+
+**显式板框架及墙板框架耦合任务与同源阶段成果** · 已执行本场景验证
+
+关联需求：REQ-008、REQ-013、REQ-014、REQ-027、REQ-029、REQ-032。
+
+- 复用已验证显式共享自由度内核，通过既有专业生产与Agent任务实际求解；材料、荷载、约束和连接有明确来源，不推定完整BIM分析模型。
+- 计算输出完整保存节点、杆端内力、板结果、墙应力、界面残差、能量及符号约定；显式模型输入和上下游任务结果摘要保持一致，输入变化使受影响结果重新计算。
+- 同一实际执行生成计算书、全部CSV及几何投影CAD，逐文件摘要可核对；缺项、非法连接、数值失败和未支持范围明确保留，实际浏览器可在现有专业工作台选择、计算及下载。
+
+本场景执行证据：[docs/work-packages/WP-004/coupled-production-20261210/validation.json](../../docs/work-packages/WP-004/coupled-production-20261210/validation.json) · [docs/work-packages/WP-004/coupled-production-20261210/browser.json](../../docs/work-packages/WP-004/coupled-production-20261210/browser.json) · [tests/project-tasks/coupled-production.test.mjs](../../tests/project-tasks/coupled-production.test.mjs) · [scripts/validate-project-coupled-production.mjs](../../scripts/validate-project-coupled-production.mjs)。
 
 ## 当前页面的迁移归属
 

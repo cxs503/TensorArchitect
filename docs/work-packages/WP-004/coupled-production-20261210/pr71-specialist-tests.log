@@ -1,0 +1,43 @@
+max component normalized error 1.7053025658242404e-13
+synthetic currents A 1711.7113499244238 667.6797738341978 729.2744498711122 2152.7477684068995
+synthetic clearing s 0.11684212995890375
+✔ six independent phase-domain complex references and boundary/KCL residuals (4.774466ms)
+✔ fault impedance and zero sequence sensitivity; B-C independent of Z0 (0.714029ms)
+✔ independent inverse-current clearing time and explicit pass/fail/not-covered (1.32049ms)
+✔ reject unsupported, unsourced, singular, non-finite or malformed cases (2.048135ms)
+✔ independent bilinear analytic capacity, COP, electric and heat balance (14.81653ms)
+✔ capacity, uncovered part load and temperature block entire ledger, preserve failures (2.195967ms)
+✔ full normal and leap years, independent interval summation and original ledger (1851.06302ms)
+✔ invalid input is not silently normalized or accepted (2.264731ms)
+loop {"referenceQ":0.010954451150103323,"referenceP":294300.00000000006,"referenceVolume":19.71801207018598,"actualQ":0.010954451149856537,"actualP":294300.00000265206,"volume":19.718012070274824,"continuity":1.480716591006903e-13,"energy":1.7763568394002505e-15,"globalMass":-2.961433182013806e-13}
+alternative {"flow":0.005786780882041469,"volume":41.66482235323087,"continuity":4.380259176206547e-13,"energy":2.220446049250313e-16}
+pump {"referenceQ":0.007013498739246386,"referenceP":354750.85912266443,"referenceVolume":25.24859546128699,"actualQ":0.007013498739246386,"actualP":354750.8591226643,"volume":25.24859546128699,"continuity":8.673617379884035e-19,"energy":1.7763568394002505e-15,"globalMass":8.673617379884035e-19}
+retained pump failure {"flow":0.007013498739246386,"maximum":0.0065,"status":"fail"}
+under-delivery {"actualWithdrawal":19.718012069741754,"requiredVolume":36,"availableVolume":25}
+✔ symmetric loop: independent analytic Q, pressure and storage; alternative events not added (14.862269ms)
+✔ independent scalar bisection: background demand and admissible pump; retain original out-of-range fixture (3.320579ms)
+✔ insufficient pressure/flow cannot reduce storage floor; independent storage and supply failure (5.055974ms)
+✔ uncovered outlet, nonconverged and inadmissible pump never pass (4.77864ms)
+✔ reject invalid or unsupported input rather than invent fire design parameters (3.040937ms)
+✔ saturation pressure versus independent IAPWS-IF97 table (1.307134ms)
+✔ dew point inverse and dry or below-range status (1.438961ms)
+✔ adiabatic mixture analytic and independent constituent balance (1.108881ms)
+✔ cooling dry, wet, identity and condensate energy accounting (1.038735ms)
+✔ reject supersaturated mix, invalid inputs, missing sources and accessors (1.711491ms)
+✔ saturated endpoint and identical streams preserve the validated temperature hull (4.697561ms)
+✔ unequal dry-air flows use an independent sensible-energy weighted reference (0.976306ms)
+✔ hand-calculated one-sided finish: no skirting/face double count; returns and world polygons (17.51311ms)
+✔ reversed directed wall, right side and world offsets; fully explicit pricing (1.280552ms)
+✔ clipped band and jambs; partial-height skirting length deliberately unknown (2.428936ms)
+✔ actual JSON edit, save, reopen; stale revision fails; changed geometry and quantities (2.916593ms)
+✔ reject missing or duplicated reveal, impossible depth, door threshold, and boundary return (2.384837ms)
+✔ reject overlapping/touching openings, unhandled units and geometry, invalid quote or demolished host (2.265336ms)
+✔ independent inclusion formula for deterministic varied windows and face bands (10.190258ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2093.348277

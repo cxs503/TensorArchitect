@@ -1,0 +1,717 @@
+{
+  "schemaVersion": 2,
+  "application": "TensorArchitect",
+  "version": "0.22.0",
+  "generatedAt": "2026-12-10T01:08:24.418Z",
+  "releaseId": "2d17e0ee-a0ea-4735-a36a-ea342537992b",
+  "sourceRevision": "40f960e10b095a81988e903f42ad4155000c93b2",
+  "gitCommit": "40f960e10b095a81988e903f42ad4155000c93b2",
+  "sourceDirty": true,
+  "sourceContentSHA256": "ede896c75a0863d5a2606dbc461fbc6ad2d8196256c91b4b8b3ec0c1cbb04abb",
+  "runtime": "v24.22.3",
+  "engines": {
+    "building": "0.6.0",
+    "bim": "0.22.0",
+    "facade": "0.2.0",
+    "legacy": "0.1.0"
+  },
+  "sourceHashes": {
+    "dist/agent-ui.js": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0",
+    "dist/agent.css": "ef4341f0d982fb3ce319424839ad927d84fed697d369234faff8d1dd473cf0be",
+    "dist/agent.html": "0c471abf8f06a859e068dd15685b4e7f80f0cd517706a0cf6d8c74944e6b8914",
+    "dist/app.js": "0f1dc3efcfb594f56f0747d43c31d100d02f86b8f4c6e8d7655131dcb7e0cfd3",
+    "dist/atlas-ui.js": "278a84e947fb1e1f7c89a54933d4e766494390a2556ab5b9178da321d55edd32",
+    "dist/atlas-viewer.js": "54f76dbbce0fa5c0a531b0721196e5fa91e63e19d779fd112f5a2a9a6843d07d",
+    "dist/atlas.css": "0f3e51a3612c6159d1cfc5b312e064ae231587c5f629da08eddfd1d72d65d9c1",
+    "dist/atlas.html": "cac48bb3722e29ca9910c15a11fde671520a928ed90f4e26576b942c576575f5",
+    "dist/bim-analysis-worker.js": "e5447448d9b0f9097a547c81a615e3b387935653a23ea8e911b76e9e6ae04bf3",
+    "dist/bim-cde-ui.js": "e427c37be0b6c4f0c0b66bc8be775ea8492f9a26fbc5f1a66b467a754009c750",
+    "dist/bim-engineering-results.js": "6ad2004df4026b984e1b279e36ca8606fc735cd8bd53a567372d9b827956dd40",
+    "dist/bim-gpu-renderer.js": "8badcebc4a94bda24cab1218165a6ea0914657d8506785339ab59c1981210abe",
+    "dist/bim-ui.js": "c2d5b1ddd945b86e08febd6995c1a35caa2356337f4910923a547124faa223e2",
+    "dist/bim-viewer.js": "0fcb9b13d3c9d9682cccf37b8f4d7bf364c8021593edf3306ad3f413bc214513",
+    "dist/bim-workspace-ui.js": "0ceb37a862c0ec78b26f634fa93f43d5d084c431ba6765feb578e3950b9c71d4",
+    "dist/bim-workspace.css": "5baee0eee8232e1bf7b41116a163e15c091765d596a986df5f0c29f07385de21",
+    "dist/bim.css": "90d189deea3ccc18d30687b99d774591e6652590a80c9a41e466d7a45ee48fab",
+    "dist/bim.html": "d1e473486b5474b112785eac83b666fde3b1f9c89b96710acebbb3ab1f772eb8",
+    "dist/building-mission.html": "a52e7aaa1f4fbe8e89131260d7e4ed1fc04a96df3b02f431350acd8e1017fbe8",
+    "dist/building-ui.js": "1f7c0ca6cf594ab0b68588256c8972f8b101233eb8fa81b38a8d7e2a2613a2f8",
+    "dist/building-viewer.js": "41b1f7517e973172c994221a66dc3e70f3c1d34d7450c55c012fa63ed682b3d9",
+    "dist/building.css": "9ee298dcb239d343f9b75a04daa6c7c1dc58e31cb86c96bdd61ce0421a0221a1",
+    "dist/building.html": "453d903bcf89dc293d84b728c5a97e7512f5750eaf09a5f00db281d64c16ffe6",
+    "dist/construction-ui.js": "2e1211f9ba2515eb76b49015d043f80d3b5281535c7ef254d9bf9b8b0de53a98",
+    "dist/construction.css": "bd4b80b6546ed581a390baad2b63694ace92e8566efab4df742f1cd8da30df00",
+    "dist/construction.html": "b3010a0d97d2a7d0daff84301a98ca1ca3c89f2fd4ba109b2a78f13dcbdc352f",
+    "dist/core/agent-blender.js": "a4d8861bce8831df071beaefd9b96954e0d5a4621559b32f5b45dac1f1107c17",
+    "dist/core/agent-scene.js": "43bdd9a905eb1bdf2bb32d85a0eb34d39f64144184621477880ea23e9af439ae",
+    "dist/core/agent-tool-catalog.js": "c72da07f19a9d2c2f2ec34e8e7d67b0ef3222c84403bd5b7357df64dc1efff1e",
+    "dist/core/architectural-design.js": "2d208d8769d46827f193d7dba44f072d43fdf8569b5979b85e34aec74c88284d",
+    "dist/core/architecture-cases.js": "3274eab659073ec7517b9c381ed48a2a02e8bedc50a153e3cb41a171a8b6b639",
+    "dist/core/architecture-massing.js": "f7b2888fc81a1bc4ef7de940a321ece6f2c17ca150121b6099d8187b0f5c9271",
+    "dist/core/bim-agent.js": "58e498d8aa64a6f497d4a4d5177910b545f8d600445a4e74f21977fedbb1d27e",
+    "dist/core/bim-authoring-commands.js": "668c46bcc19752fc5130eb879b3f7a8f365d487a8b0247d7b9703cec51c7f8b4",
+    "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+    "dist/core/bim-drawings.js": "ae7425c0e4898f25f33f8a78390f0c5ad8649741fe3a9b6c0f2bc89057b91d2c",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+    "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+    "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d",
+    "dist/core/bim-federation-blender.js": "cdd750ee5f40c3be14cb3bbcda369b75601ecdccb6ce0ef7cb628f8a3de813c4",
+    "dist/core/bim-federation-import.js": "b5e270888d254a0d6e55e92d6db3992600c4f8a6a5ce9a635da029e360d18cdf",
+    "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+    "dist/core/bim-federation.js": "302c313f58e83d624f5989cc33d5198608eb2a697b3aa6ab34a1d09bcc090f5b",
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/core/bim-integrated-example.js": "de290ae4cc2f7f25bacfe4e71521e5ab24fd808a48b619c2547079c870283c4d",
+    "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+    "dist/core/bim-measurement.js": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5",
+    "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+    "dist/core/bim-model.js": "5241194a48c373f774254394ffd5906eef013e3b803ec0a5ac3b31b3a15b3fe0",
+    "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
+    "dist/core/bim-rules.js": "a1a6bf2f2198db438ed6400bbec63526071c28c4a5f3a59e98e61bc1c984b24d",
+    "dist/core/bim-schema.js": "53c6d1de485643f27c369c24972d93557d9f5e505c014ceb736c0a4d37a2966c",
+    "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+    "dist/core/browser-ids.js": "089b6fc3de713650deeba427dd617349ea5dd204ffeaf101b487f50ddd6f0140",
+    "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+    "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+    "dist/core/building-editing.js": "5279a58bb3b9030d23240fbfa380a2f8cab3576579ab8ea2219aedca5e83e5b3",
+    "dist/core/building-facade.js": "4d5b74b4d9e71b016bc2267e76b04c60446dc901702efb07d9236d38bdaa80b0",
+    "dist/core/building-io.js": "e353bfce13a1fbc9575b3e30f350a9f7d9b0a609595a50d0a683a28396a39085",
+    "dist/core/building-launch.js": "c7cdda9b424226d254b05a734b8a1f0f76a5ac9650a3d7638295ae6b070365ec",
+    "dist/core/building-library.js": "44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d",
+    "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+    "dist/core/building-quality.js": "ee94fe2b801eb8cf37f7ec1821ad9015e8960d0958afe4c2a6e00d99987926ba",
+    "dist/core/building-session.js": "dd450de451e70105112a2c1d7927dd3f2246d2377474c34511be548a9f20738f",
+    "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+    "dist/core/building-thermal-tools.js": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+    "dist/core/building-workflow.js": "4363f0eb6c8c9ed36b540e4fa85c44144b12393c7101507d32b113f1b614bf3b",
+    "dist/core/cad-delivery.js": "ef802c18b12dd82ca266727f05b9e7e64c47b9eeabde821fb20dc1fdf9e0e0db",
+    "dist/core/construction-cost.js": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1",
+    "dist/core/construction-session.js": "08463ef412d0995fd729bdd32ceb4519c716bc929be73c6d00873b5c16109cd3",
+    "dist/core/construction-workflow.js": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93",
+    "dist/core/design-agent.js": "0d3f164fb3f83accfcc6a5efd96b36c092cbb065a71841aee859d3a964c909b1",
+    "dist/core/design-calculations.js": "174b9eb1167b2a1954e4c78264824583c6489e116f893e4407f9efc64a94659c",
+    "dist/core/design-mission-geometry.js": "77058519c4eaf49ad7764c17ed1a6c221a22a32d3018adef3b66904d6b6e0135",
+    "dist/core/design-mission.js": "b2471bc830aa4b335ef3f076c5d1f0a1e037b1851e2fb9d0427f5af43efe6fa2",
+    "dist/core/design-production.js": "26c2440c838a4afa5bc7c79b09bea32fd2ae2fda1ab7124d215db37d703c3382",
+    "dist/core/engineering-delivery.js": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b",
+    "dist/core/facade-io.js": "c742d1aea6ccdfeef0b740c72cad54725ba24e0dbf9e571e5b9089f3505b76b1",
+    "dist/core/facade-scene.js": "3a404b8656f6f49e14c1c34a9e73d2fa596b0da2cb994e71e3c852027ef47701",
+    "dist/core/facade-search.js": "7d8970ea8ffbc639d2c7283b81c64aa95ae6671c5aad3819438bd1e5f494c6e3",
+    "dist/core/facade-solver.js": "f3893ed850160387d683f06b03d1ae3c497f63cffcf1e7b7f45003a0bd911320",
+    "dist/core/geometry.js": "29be6d83ebdbccb2d8b3f512c5c6c946a9df25bfd937d514969034e39b90e29b",
+    "dist/core/mep-advanced-tools.js": "107589161d2d3cf8ffcd4883cfef3bb6ba43f687732a7f736eb3c090473d169b",
+    "dist/core/mep-system-design.js": "c5737b8c950c45c3db189443038d535b99daf279689f8ff32023784b4d91ce4f",
+    "dist/core/native-dwg-archive.js": "3252404caee1a8ace0560c3ec2c04cc710d0118814c4398c0883f1ecd48250dd",
+    "dist/core/native-dwg-import.js": "347c0f1b708dceed28ba6ce2afaab119162cf195c2d8dcde0cc951ea41bd7b95",
+    "dist/core/native-dwg-normalize.js": "9dc4fd04cfefc0cb9f997eb1949ee21b9008d332d1b390e8dae85fc466a6e3f9",
+    "dist/core/native-dwg-template.js": "d272a0919462cf17dab7c9c98e61bf5abb640ed960de4d6b816a8ea19fefa945",
+    "dist/core/native-dwg.js": "8acdbd5ba5be24c46728cef5a63aa44ddaf23337662800fdf22536fdf509e224",
+    "dist/core/operational-energy.js": "3489308bd8aa7a49aa988fec51d2d581c6d0007428398f80acc557c9e184998a",
+    "dist/core/optimizer.js": "1a97da5830ff20db413239a0c9732268664e7ed60bafc6059558cdac495032b5",
+    "dist/core/photo-drawing-set.js": "b1530f3b94dc39fe97eab222fb6d189e56590aba3b4c63bd42a8f187eb9c9e1f",
+    "dist/core/photo-reconstruction.js": "81219e6c0793b6d4e554fb690ec1b3fe860116a9ecf3c6b4a4d3486506a69137",
+    "dist/core/physics.js": "9409e8b053a6c990749104fedefbcde02d576ff3e90796a6e35d07dfffb9a603",
+    "dist/core/platform-project.js": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+    "dist/core/production-cad-batches.js": "d83085a5d69c61f94c38ecbab726306b26d4f824c92513251812909ba0df3a98",
+    "dist/core/production-cloud.js": "2bae0302e5ae79dc397a72afcaa86a909dd6ded2bc1a91f8bf42d5256d5d5bb9",
+    "dist/core/production-data.js": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9",
+    "dist/core/production-drawings.js": "6fd2e48beff9a461a4a0c08363b3d39d064f9538163938c3b2b44dcea0509119",
+    "dist/core/production-tools.js": "764a1df1bb98bd48338ca48b1b4336d29f41a90d3b9a10099018ed8aad6dbeab",
+    "dist/core/production-unit-conversion.js": "d26b3d091211b2b4aadfcdbcfcd73a5a049cca3bc11a8a9fa1b319628319c7c7",
+    "dist/core/project-delivery/production-baseline.js": "943476a6059492b68d98a265dd21ecdb8b0eec4c79cf7709969bdf4bb6124c89",
+    "dist/core/project-documents.js": "28873113cd5f0012d3645c1b418be87489ae46a461d128c8d1f3e09b41cbd699",
+    "dist/core/project-dossier.js": "b0f62e963251d3be05a716cfc9f9a976629be5413919dc0c0bbd526435f5a444",
+    "dist/core/project-intake-archive.js": "6de76206589678e79319eddfff6518e49d95b5ce4c554aaacd8054059ea91aaa",
+    "dist/core/project-intake-flow.js": "4a5277e35083adf75a6e5ea56e1b10c07f3e5cc4a4e1eba1452450b07e33f65f",
+    "dist/core/project-intake-restore.js": "ce4742a734c697d51a2c2697c208a3722accb9b4fa8e3ac5c780f55ae32829cb",
+    "dist/core/project-intake-storage.js": "3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7",
+    "dist/core/project-migration/engineering-evidence.js": "65cd765192f6ebc985d1c21d764635330ed6bfbe7ef86e1320896cdc2df6b877",
+    "dist/core/project-migration/engineering-production.js": "f8f5fa28601bc5fb3bb6601599d6f03948d0a4f5675cd874641307ded8705e30",
+    "dist/core/project-pdf.js": "42bc108eba19674dc5db77d587fbf646b1082b445d0288e0a9e1b2981f4f4b51",
+    "dist/core/project-review-report.js": "89f0becf82b7ca83e3ac591cdba96affdb685c30074e206c6bbcaa68036427a8",
+    "dist/core/project-structural-workflow.js": "230f6b01c8faf5f677d3763e92451f9f0ef326f109b961f6552a08f439e4d46d",
+    "dist/core/project.js": "b9b895f8502735254c290743ebc9c912ee25e288c2673148f67f37bd3817d137",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/core/project/platform-schema.js": "ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d",
+    "dist/core/project/platform-storage.js": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+    "dist/core/reinforcement-design.js": "b7eb0fc829718080f694ec6a584adb9d2d90af255e7196fe4381bad25d6fd370",
+    "dist/core/session.js": "45efa2483c3aed87493cd3134a83ae626a58892d8ae65fb2beb7fcc9b79e21b2",
+    "dist/core/sketch-intake.js": "926d0bccf043abd6d91fcff303bcb1755a1ba48b122eeafa73545df221695684",
+    "dist/core/sketch-pdf.js": "f4c582d09a11b4423d94d5e28f8a2d6bc15d623852aabb43c68eb82a8a626358",
+    "dist/core/sketchup-exchange.js": "f27433aaa19d5ab644742bf87cdbfe786c9b2d6401e4f81d182af38d24396631",
+    "dist/core/structural-advanced-tools.js": "0acecaf1604acead09cf5ab724a2125df3ba04a8f486abde3deda0ee527f054c",
+    "dist/core/structural-advanced.js": "5fe314f6d6e7888484741999b885db7eb78cd386075810f8a5de6db17ec818a7",
+    "dist/core/structural-design.js": "4a305de3779e2ebc51239621cdd8cba9e131b9b5757033c70bd2a165757bf835",
+    "dist/core/structural-frame3d.js": "4c092a495fc7778173666ad1f733cda4a9d86c742543d597f0a27451f7270e76",
+    "dist/core/structural-plane-stress-tools.js": "5c0e10cf5baf60d457c005a6320abb5a82914c0f1845312f0be21648ad8c7687",
+    "dist/core/structural-plane-stress.js": "f2227463027b13ec091a3a11547ea1ec515bb4f0d4aed3498aa72804b7d0c96f",
+    "dist/core/structural/bim-rectangular-plate.js": "c1c682b16aa5ba9942f480c8b7c5b9332b45b3245f7adb582d6329f5cc7af385",
+    "dist/core/structural/geometric-torsion-reference.js": "e23691f447cb4d4a9316a8bc277c26b576a7bd4a3f64ba04b8dc82f887fedb15",
+    "dist/core/structural/plate-production-tools.js": "4a72d6348950df7c35060cc82357cc93dbb86998cc0238800d2f01322fec3c3c",
+    "dist/core/structural/rectangular-mindlin-plate.js": "b5ad2384781f6ba9051cdd25fdf0bafebcbf0b660b95f2292b7c64e3d6be92c5",
+    "dist/design-production-ui.js": "fd30517ed29ecd7a9529c3a7ebb41c0a6f96b6e4d4433809f88b7d25b88b2f49",
+    "dist/design-production.css": "a63aad473a05c261b92245b4880bfbb1217af29548bd1a0f7d12185e3865cb1a",
+    "dist/design-production.html": "24ae7d625aa8c9444e53dbfe76741351a75c4b5126ddfeae0e7a20df395863c3",
+    "dist/design-ui.js": "38c386c80d7f434538a91c94282ee99906a274a2054791f259d93fb1a90da0b6",
+    "dist/design-worker.js": "bb2152faa9c66eb2601e8c26272317837e7d21ef6306c67a52af94b408bf60ac",
+    "dist/design.css": "3d894bcb2baeff1789fd955ec44b60065de49943722a1e329d6af9996d591b61",
+    "dist/engineering-ui.js": "71f18bf5404ac28c76e7c1aaa698c78519bdcdbd7e30878ba1baa756d50ae4de",
+    "dist/engineering.css": "583d1cc4e6500699260e3bf86f76dc0c7ce3db96eff7c1ff6b834dd17a2a4307",
+    "dist/engineering.html": "13a5c1069681c6c22b21081770606a28928785ef71a44bb1cb86a786dfcce551",
+    "dist/facade-viewer.js": "bc14c0b813250a0a1506705a50a7b4eb75414c16093f60f5889f57a41fa6cb35",
+    "dist/facade-worker.js": "ad35986f0493d54b549f57d841e45a73c8df3ccb36dd73779aee21b3087cb6d4",
+    "dist/facade.html": "2ca871ea8db76812a0a995c171a625867e670abd9047b265741ebbb1f67e50a9",
+    "dist/ifc-import-worker.js": "bec9f1f681219820d5ed330d1352fa65dd41984b77f4929eb56a04fb1e967b57",
+    "dist/index.html": "b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6",
+    "dist/legacy.html": "dbcfa56533597292637c09d0f1f489bdbf118b33bd20c23ed5918b17ccaa0831",
+    "dist/mission-ui.js": "f980e8fc6c17a74421a2fd67df11d262c597a362a217e32fb104e522c56478af",
+    "dist/mission.css": "0115e88621c76d0ce05be432dcc477b89f6482d1f258ec395055c0ead40e65a0",
+    "dist/mission.html": "268e0576aa77073f0619da69d40d085dbefbb1c7e90f6c4d5d31c1cc35da8c30",
+    "dist/native-dwg-client.js": "635f3df2506bbfd3e83ecca2fb2ff00701887a44566752396a1f62886f1b0407",
+    "dist/native-dwg-ui.js": "a0ebe5fa246dabb078c0edadf1010eaca45aa2c79bd582b00bf52f1641a7ffd4",
+    "dist/native-dwg-worker.js": "37984d2d541505fde49af472ea27c1161659241f51feb1ff005a1f4c0b66ce04",
+    "dist/native-dwg.css": "c71e22e2c3989cf97a0aaa5480dffa1a19f7fbdc911b957ac6b49813b3cd62dc",
+    "dist/native-dwg.html": "3d1d939ee515d1746a2054386e96f09c978e6780307e33105ca4d1ff45ed708f",
+    "dist/photo-reconstruction-ui.js": "ec62cca66cee36c7e9a2554b748fc1974659ed75cc93200762e048d7f46461ca",
+    "dist/photo-reconstruction-viewer.js": "682807930a084b10d6c11478c6f98a30beb526a6ced56b7f52e86ef5067f359c",
+    "dist/photo-reconstruction.css": "2719779b05e5086541d1b7713e1d8b5eb76fa16a82c07326410974022259c6d3",
+    "dist/photo-reconstruction.html": "7c6fbf574ed618ea1b05e366b72780b883181a71814fe2d192b58bb0bb250cbe",
+    "dist/project-intake-ui.js": "ea5a9820c9f2fe3e16844490cdcd683166ea713f3eaa9477360db0ef0a6fcfc7",
+    "dist/project-intake.css": "1bc978e17dfe57b1f803f78903a46e5c5d1e1e2af3cbdbbe9a4f968140a980e1",
+    "dist/project-intake.html": "345e7eeb1f2cc1eef561c4043727c8a63455b8a3c0007c37c05778a737474254",
+    "dist/project-review-editors.js": "6318a89e152645dfaa6c6a53b7429d2a9d9662973a498f934d8d7a2344e43470",
+    "dist/project-shell.css": "fa5c3bb506c7b01f42b3248f166e377dbe080cef808e1a78d4e436e8a76387df",
+    "dist/project-shell.js": "381f7a7ce8b019ddd871580bdfb378cf9226154a50926a78cb8e032a76a36201",
+    "dist/project-structural-workflow-ui.js": "8a21f6134eaf6ed65d5c2ea56d6388c87728f6eb6567483ed2f16a0ca209adc2",
+    "dist/studio.css": "22f31893ad8cbe6b474aa36e40f97554525a9f14161d7830f56b7caec48fa3bf",
+    "dist/studio.js": "5cbb739fcadaba3ae8f4c06712f45e08e3073e2e1cd65e2bc70c00939b48d9b6",
+    "dist/styles.css": "077ce47c35b3fc52d1c684e1620bb7feed5a73b417dbad38f100e1e5fad2f074",
+    "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca",
+    "dist/vendor/native-dwg/native-dwg-engine.js": "776277ad0e9d5fc45c9ed15f1fbf80e9a3e22d1d8b2e602764f4c61503ae3cde",
+    "dist/vendor/native-dwg/native-dwg-engine.wasm": "a72c6be0e5973e0c2ae32320933b60c65cfb72a52eb6f98691b6b4274f1b12ef",
+    "dist/vendor/pdfjs/pdf.js": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440",
+    "dist/vendor/pdfjs/pdf.worker.js": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa",
+    "dist/vendor/pdfjs/wasm/jbig2.wasm": "466f45c2a61a698152fb5400c27e56ff2ceb73dcb71fde3fc366a502308eaab0",
+    "dist/vendor/pdfjs/wasm/jbig2_nowasm_fallback.js": "70150223396487e1ccfef7eac61fc780074ad7fcc9e843b702a8a3bc23107494",
+    "dist/vendor/pdfjs/wasm/openjpeg.wasm": "7ea4b2b04613370ad4e9c1162da750cc88b4b176eac0d0c164b3caff23fc0a46",
+    "dist/vendor/pdfjs/wasm/openjpeg_nowasm_fallback.js": "2855f1590e7fd7abbbf204cd13a5c09d30c92fe2c9313fb72b64aa763fe8b4f3",
+    "dist/vendor/pdfjs/wasm/qcms_bg.wasm": "663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e",
+    "dist/vendor/pdfjs/wasm/quickjs-eval.js": "fe7930418e869791ce892567dbd0bc4698152b7e550b5cefa553992c56ddc325",
+    "dist/vendor/pdfjs/wasm/quickjs-eval.wasm": "7bcacc9f22cacf7e9b23866d2a6d1639693d40c7f144e41b7c69ed37ba9cbe8f",
+    "dist/vendor/web-ifc/web-ifc-api.js": "1de7dbdc6d21addb5ed617ecc0c932830fba8713b290505dd84c0d0836cdb494",
+    "dist/vendor/web-ifc/web-ifc.wasm": "401f95450d584a8ccacfa7f59572c520e92c87cac3c5842479a7af2a9ecb7569",
+    "dist/viewer.js": "24eb14f1ef85763fe6709c97ae3188aeaa0f188a63be609410a601868424fe49",
+    "dist/worker.js": "2d2bc9906b49fb75ca3ab2d94aebc70cd0dc26743d5454cb97cede0375082767",
+    "dist/world-viewer-software.js": "2e355294d589cdb623f8b79555f7a20a4e6ecb66b0e1b6abc1d11983d80f78cc",
+    "dist/world-viewer.js": "6d545b60b5fe622739d8a8abf25c3845217578de33be98d09e951bbf88f60a22",
+    "dist/world.css": "9cfcefd766893d0ff6fffc9a6142aafc20c4daedfc57587a2990720247bf646d",
+    "dist/world.html": "3f2bee12b908dc637bdbcb3182ff5564f2124701bfc7dc97fa457cecbf2885ce",
+    "dist/world.js": "0900151d79e09e10c2b0abdbe9638df1f71704f75cb255eacc78e9b7fdad7be2",
+    "server/agent-contract.js": "102332563c7b33056290dee5f654de6aa9d4ea6815fdc676960cc661e955b616",
+    "server/agent-module-runtime.js": "9a0cb7bd73ef07313d95eb2952bd9fd376880f5a1df3a8811f69c9c896959b37",
+    "server/agent-runner.js": "87fbd740260d7b920edea20cb1929adc20b99ed1ecf6f46ed6bb2c6bd07a3b55",
+    "server/agent-runtime-check.js": "6616438f9183701a200f2ada01582b8434d40d9bfdb5ab92b4c6f76c147bf984",
+    "server/agent-service.js": "1cacdbe48b044aae3e5e820b84761911b9b2f30ad1694805f096356fe8c834a7",
+    "server/agent-store.js": "99f1ce18fae8a63455da5ee49ee2f53cb421389d78acc7b76fd9d5ab9412441e",
+    "server/agent-worker.js": "a2b5150a93686f0250563bd9e344f9c11e20f1e7d52f2bf537d2bd14da2a998e",
+    "server/asset-security-headers.js": "934478faa0a39e64acb2546c017ecb72ae070d7c46b4cd9351034d61993ee45e",
+    "server/bim-agent-service.js": "55ef5f7884759f1cba24724a520ee469ad0a2ef6a7f3c15a4cdcc354cb173791",
+    "server/building-service.js": "c5d8f178b3cad675de992eaad6f5e29f27e813e9104085eeefd6a9c5897dbb1f",
+    "server/cde-d1-storage.js": "84340dbebab1d5ab5bd4acdeaa8b3fed0c8541e35b99eb3df7d4d20fc5ca291d",
+    "server/cde-service.js": "fe388b9f1659b73b61ada8f3823c39ea1b59884e84a43ccb7e343ed7b99654fa",
+    "server/cloudflare-auth.js": "4059b4530ccaac5aa9ae8845bc960a65b59aa1c545e45383e03c81af463cf0bd",
+    "server/cloudflare-model.js": "9d1e883030097f91760d9d18e2237738a199e409c720472612024fa4969b1104",
+    "server/cloudflare-worker.js": "1419b3980ad93bc106aeaf5a65c22acea86f647e8026d0aee555e194823ed566",
+    "server/design-prompts.js": "5fdf3c996208debee4307fdacb2ccc55b39c0ffbe5c1ae3d350f2b0fcf72a0a0",
+    "server/design-service.js": "0788853a44d1bdd2731fc410714bdbbad1fc93af2c95f26b9c4c55a014f03ae0",
+    "server/gateway-worker.js": "405877cb916e096b0af3e2b72f431591094efea70712b4ee285e5bb806fc8d3f",
+    "server/mission-blob-store.js": "ea0a7c97bf1eeee81413134c81777f335744caa433c4f735c54ed74fe9de70d7",
+    "server/mission-executors.js": "ba536b6fdceebf862eb93c6cec336138a7f100f42fab7c2d4c96d470a41c33e3",
+    "server/mission-image-evidence.js": "33489eab4eba2102d0d33c5e926dd2999ccfff32adb346adb8a20cf648ea10db",
+    "server/mission-runner.js": "d1e063451f191102b9567e12f15a38bb9381c0cafa8a3d68756502211b2539d5",
+    "server/mission-service.js": "1f5b7f107ad58cfa65cb7771c7dfa68f61a92fb828e902cfbeb8fc88006d38bd",
+    "server/mission-site-proxy.js": "242c3744f3025abb76dd35973021f806862c04292a5c06766a6b2e47ea3ae42f",
+    "server/mission-store.js": "531a20d3410bcacdb8ced6d91ed54e2813ae29eac2da6c122b9395f512d572f1",
+    "server/mission-tensor-result.js": "dc3d6cc8d9321e75219fd4a703313e6b0cbb9d38974584bcb0e09e453d5424bd",
+    "server/mission-worker.js": "d21f8b6a5d8d4c31a6e08c5f3a30206bde43dca3bb6477157eb77e257302cc34",
+    "server/model-client.js": "21c56e058cfe1ef850dfa10a4bf3414a9a5a83fb9b07d262042c61c23a5a7676",
+    "server/photo-reconstruction-service.js": "a3fb99d83071222d48c7ebe629645bba626cde9142baac180b17d5671970ec8b",
+    "server/production-workspace-service.js": "be5aab51819f76fff984c50e4e373157bb99069e51f480b791b6e66fbaaad61f",
+    "server/project-service.js": "4cf7cae2467abd047e73135217f08a86dea7b9dc4bc97dd7f30e8e94dbda5eae",
+    "server/public-visitor-auth.js": "987f10c2ed04eb711a4f58a333c4da4111e082f499d9442f50dbb726a1092a49",
+    "server/public-visitor-budget.js": "44ddf8942d791cb569cd2a5082d7040294255ebbf5511423791a7788d506d2a2",
+    "server/release-relay-worker.js": "fd30499cefa99e1497cd0bc292f94be9713d3df0af162757bcfd4edceb1c9daf",
+    "server/site-worker.js": "4f6f5327b7f0d4be5edd7b323367bfbff3101b200a80c06dabc07b7d6e6f47f8",
+    "server/sketch-model.js": "a68aadc145118c9d1b770821cfb89d9193ba589a40b6b7a1a553e28a2671cd9e",
+    "server/sketch-service.js": "e560dee11224b8cd9693c7da819366e8a75d2b5ffda73bb2705ad49a34bb7976"
+  },
+  "atlas": {
+    "families": 20,
+    "types": 142,
+    "axes": 10,
+    "cases": 24,
+    "strategies": 12
+  },
+  "designPresetValidation": {
+    "status": "passed",
+    "execution": "this-release",
+    "source": "docs/design-presets-validation.json",
+    "sha256": "fdfdcce43625ab9bb4b5bb4a2c75695c32917c493d41991bca75c4a2d5c8d2db",
+    "generatedAt": "2026-12-10T01:08:24.418Z",
+    "sourceRevision": "40f960e10b095a81988e903f42ad4155000c93b2",
+    "counts": {
+      "families": 20,
+      "types": 142,
+      "axes": 10,
+      "cases": 24,
+      "strategies": 12
+    },
+    "summary": {
+      "executed": 166,
+      "accepted": 166,
+      "typesWithProjectFailures": 0,
+      "researchWithProjectFailures": 21,
+      "presetsWithQualityFailure": 0,
+      "typesMaximumTargetAreaDeviationPercent": 1.5935560563425846e-9,
+      "researchMaximumTargetAreaDeviationPercent": 1.7116752459855888e-9,
+      "pendingProfessionalChecks": 1269
+    },
+    "engineeringApproved": false
+  },
+  "projectCadValidation": {
+    "status": "passed",
+    "execution": "this-release",
+    "testCount": 13,
+    "source": "tests/test_cad_delivery.py",
+    "sourceSHA256": "1bd61ebe3104e64a79336d40460192483d93f0863c734b7348fdee529da330ad",
+    "nativeDWGConversion": "not-executed",
+    "engineeringApproved": false
+  },
+  "delivery": {
+    "path": "downloads/TensorArchitect-v0.22.0-delivery.zip",
+    "sha256": "6f13e76d13719edac083fb7b6070e904746745d9cc94166f07958746749cbe20",
+    "bytes": 239059,
+    "manifestSHA256": "4bf7884f63fd7871d8b57b83a3d27a300f7c0a4dcd185b8377d1fa331f05d490",
+    "manifestRunId": "run-4f38f444-a0e4-4e26-8d93-aced8957f4e2",
+    "files": [
+      "project.tensorarchitect.json",
+      "scene.json",
+      "design.json",
+      "design-elevation.svg",
+      "design-notes.html",
+      "result.json",
+      "facade.obj",
+      "facade.dxf",
+      "facade.svg",
+      "window-metrics.csv",
+      "baseline-aligned.scene.json",
+      "baseline-result.json",
+      "README.txt",
+      "report.html",
+      "manifest.json"
+    ]
+  },
+  "buildingDelivery": {
+    "path": "downloads/TensorArchitect-v0.22.0-building-delivery.zip",
+    "sha256": "404ad2f47dcc70920c10a9ef90b37c4ffa0c1e5ccc12016e6c57161e5d4e0f49",
+    "bytes": 1024791,
+    "files": [
+      "project.tensorarchitect-building.json",
+      "analysis.json",
+      "building.ifc",
+      "building.obj",
+      "space-schedule.csv",
+      "opening-schedule.csv",
+      "stair-geometry.json",
+      "site-plan.svg",
+      "site-plan.dxf",
+      "plan-L01.svg",
+      "plan-L01.dxf",
+      "plan-L02.svg",
+      "plan-L02.dxf",
+      "elevation-B01-south.svg",
+      "elevation-B01-south.dxf",
+      "elevation-B01-north.svg",
+      "elevation-B01-north.dxf",
+      "elevation-B01-east.svg",
+      "elevation-B01-east.dxf",
+      "elevation-B01-west.svg",
+      "elevation-B01-west.dxf",
+      "section-B01-x.svg",
+      "section-B01-x.dxf",
+      "section-B01-y.svg",
+      "section-B01-y.dxf",
+      "drawing-index.json",
+      "drawing-book.html",
+      "README.txt",
+      "manifest.json"
+    ]
+  },
+  "bimDelivery": {
+    "path": "downloads/TensorArchitect-v0.22.0-bim-delivery.zip",
+    "sha256": "0e6234e2d675c69df4c2bcfdf7639be6172d486044cf4ca0248f3947701db55d",
+    "bytes": 7429276,
+    "objects": 130,
+    "nativeElements": 38
+  },
+  "bimIntegratedDelivery": {
+    "path": "downloads/TensorArchitect-v0.22.0-bim-integrated-delivery.zip",
+    "source": "artifacts/bim-integrated/bim-integrated-delivery.zip",
+    "sha256": "0affa383bbba6678d5b9a731d1cede874815e2a97ae45932ccb7ef91dde561be",
+    "bytes": 10363883,
+    "project": {
+      "path": "downloads/TensorArchitect-v0.22.0-bim-integrated-project.tensorarchitect-building.json",
+      "sha256": "e7320369c71215ca92c667395029150c32f9752a2fa202cac0f4d07b215ccc78",
+      "bytes": 117256
+    },
+    "memberCount": 27,
+    "members": [
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/project.tensorarchitect-building.json",
+        "bytes": 117256,
+        "sha256": "e7320369c71215ca92c667395029150c32f9752a2fa202cac0f4d07b215ccc78"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/model.ifc",
+        "bytes": 579702,
+        "sha256": "9819daf8d7b33b9c7537570699835c87b149ba716aa5300fae1ac1497758bedd"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/issues.bcfzip",
+        "bytes": 537,
+        "sha256": "18cff3a1105e1b592f58e88a6c196a75268983e369b5980367ea883c619526c7"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/quantities.csv",
+        "bytes": 21958,
+        "sha256": "2fbabd2b2bea293984f8a91a76d73277c6b8682bc6fa74859dd59cb07c202765"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/schedule.csv",
+        "bytes": 17567,
+        "sha256": "9724558d7492ffb48200bdc4bc4ceb10701de5c5eab6865199fbf2eb53592a49"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/quantities.json",
+        "bytes": 101220,
+        "sha256": "6a5e1f89cf9e67632fc09c0a43f0c8f1e7f9029b9f09f2e79647bf97caa86f6e"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/ifc-guid-registry.json",
+        "bytes": 14522,
+        "sha256": "7c678d07aaba0d603ee4b61b6a9740760b70b3d33920349875b272818df3aaf4"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/stair-geometry.json",
+        "bytes": 23872,
+        "sha256": "e587becb59f67ccedca08a43056dff94f776a4234a2b02dd4082bba99ef9492a"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/model.obj",
+        "bytes": 341310,
+        "sha256": "98905395ff59562fb84f059143f836494d4ee1880a42c9e4bf6522f8a6e66e4a"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/README.txt",
+        "bytes": 1374,
+        "sha256": "03df30808a0a405058b19308f0dade5f014ed1f5c864e3f9270ea2c9b7561aec"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-plan-L01.svg",
+        "bytes": 321757,
+        "sha256": "6caab4b582100dfbacb215ab2747060ee36956d3610bffd8b98d3b8dd4dabf02"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-plan-L01.dxf",
+        "bytes": 548871,
+        "sha256": "6e4424f1cd3e0c57cc7013dff26cf0a8496023398bc6bb55d7f1562a3c6d2f5b"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-plan-L02.svg",
+        "bytes": 326220,
+        "sha256": "e3f11bb43a0631f6fda9661ccd582a44154a41e4415a4ee88c53ac0bb175dbe2"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-plan-L02.dxf",
+        "bytes": 556936,
+        "sha256": "f98d93d14fcaba286c9224a56c5c20c1fc6ababb05294a87461841fd80c7f2ee"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-plan-L03.svg",
+        "bytes": 306540,
+        "sha256": "8558fcef8a363ffb7e889bcc899d6bb2db63760c732c34ac02a51381d82f75fe"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-plan-L03.dxf",
+        "bytes": 526341,
+        "sha256": "2ca7632ae28f179e39d3d2db27b8951228ec11faac6b1ed3e76e714052628de3"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-section-L01-x.svg",
+        "bytes": 366614,
+        "sha256": "d39729ca235cb76a22c593d20399c1555afc5172ff3f459a0fb43498a7a6e9e7"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-section-L01-x.dxf",
+        "bytes": 670301,
+        "sha256": "215cb00e79c0e965598dbec45f2e6f0db31565b5b8c0ba574a19ceaf9d456cb8"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-section-L01-y.svg",
+        "bytes": 410604,
+        "sha256": "87527093998089380610bc9f4645f623577bf5b6143f09a77601ed960795e02e"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-section-L01-y.dxf",
+        "bytes": 724632,
+        "sha256": "ddd9378f8038fee517a937853b9ea271f7b014efcdc31791693a0a07e4d64ced"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-elevation-L01-x.svg",
+        "bytes": 336693,
+        "sha256": "c852c024050e97b015cf3ec82c47ba47c9b8579ecf0aef25b13bc4415a896025"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-elevation-L01-x.dxf",
+        "bytes": 610505,
+        "sha256": "4ab6bc316210e15acd1d3111514dad5dd6242471d61ca6b065c49168e62ae971"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-elevation-L01-y.svg",
+        "bytes": 359622,
+        "sha256": "05e9bffd105dcebeed1af2cb7dcaddae378f9fbe20eba87ce79e641946cf8818"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-elevation-L01-y.dxf",
+        "bytes": 627340,
+        "sha256": "11f040036e32351e1792e716c55bba4b44a7cb856f543926ef33c41b66923097"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-drawings-index.json",
+        "bytes": 15125,
+        "sha256": "ae16c55e92ce1e1b84693eddc4e910360237b651663d082be1ee857fbd1ffd57"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/BIM-drawing-book.html",
+        "bytes": 2428955,
+        "sha256": "41b6f9452d808e33cee4c473bdeef5c8a50879412d3627ee19b03a112007c789"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/manifest.json",
+        "bytes": 4457,
+        "sha256": "20cee9dbe80931baab2cc8036b54143534f7b04687b75647321501de207d5026"
+      }
+    ],
+    "engineering": {
+      "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/engineering-report.json",
+      "source": "artifacts/bim-integrated/engineering-report.json",
+      "sha256": "8c7eded440f573672df788db59a72c44d80d77e61ae4c7fe1173b78e2774099b",
+      "bytes": 108018
+    },
+    "coordination": {
+      "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/coordination-checks.json",
+      "source": "artifacts/bim-integrated/coordination-checks.json",
+      "sha256": "f050b6137e7445b377aa48f2a813348c7c89b3ede39aea1e44aa75efd3095d98",
+      "bytes": 129134
+    },
+    "supplemental": [
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/measurement.json",
+        "bytes": 78506,
+        "sha256": "63b1eb02f22e0f3bb5838d2820e1d24c8116054a82907915b27a4da23c894a31"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/measurement-pricing.json",
+        "bytes": 4692,
+        "sha256": "4a106d00171216a4ca2890a263f23f37f57b9c3677a8aeadc5ed4e6edb62516a"
+      },
+      {
+        "path": "downloads/TensorArchitect-v0.22.0-bim-integrated/information-requirements.ids",
+        "bytes": 1225,
+        "sha256": "43181046875a5bc9e1dea5bd6c18b687676bc0f5f0bf06af5a71a85a72207ed1"
+      }
+    ],
+    "blenderBridge": {
+      "path": "downloads/TensorArchitect-v0.22.0-blender-bim-bridge.py",
+      "source": "scripts/blender-bim-bridge.py",
+      "sha256": "cd5abddfff5ab9edf97d44473dc710daeba8bcb02d3f35aac2a585cd5dfb1666",
+      "bytes": 7064
+    },
+    "pdf": {
+      "status": "pending-artifact-match",
+      "source": "docs/bim-integrated-pdf-validation.json",
+      "sha256": "0926d10039e306106df8139d10883eef9c2f23ecd4b2559a0c62268409d19394",
+      "record": {
+        "status": "passed",
+        "pages": [
+          {
+            "page": 1,
+            "widthMillimetres": 419.9999996111111,
+            "heightMillimetres": 297.00000007777777,
+            "textCharacters": 392
+          },
+          {
+            "page": 2,
+            "widthMillimetres": 419.9999996111111,
+            "heightMillimetres": 297.00000007777777,
+            "textCharacters": 392
+          },
+          {
+            "page": 3,
+            "widthMillimetres": 419.9999996111111,
+            "heightMillimetres": 297.00000007777777,
+            "textCharacters": 392
+          },
+          {
+            "page": 4,
+            "widthMillimetres": 419.9999996111111,
+            "heightMillimetres": 297.00000007777777,
+            "textCharacters": 300
+          },
+          {
+            "page": 5,
+            "widthMillimetres": 419.9999996111111,
+            "heightMillimetres": 297.00000007777777,
+            "textCharacters": 300
+          },
+          {
+            "page": 6,
+            "widthMillimetres": 419.9999996111111,
+            "heightMillimetres": 297.00000007777777,
+            "textCharacters": 292
+          },
+          {
+            "page": 7,
+            "widthMillimetres": 419.9999996111111,
+            "heightMillimetres": 297.00000007777777,
+            "textCharacters": 292
+          }
+        ],
+        "pageCount": 7,
+        "cjkTextExtraction": "passed",
+        "method": "Chromium printed exact HTML / SVG book; pypdf canonical A3 media/crop box without rescaling content, page size and CJK extraction",
+        "browserVersion": "158.0.8127.0",
+        "sourceHTML": "artifacts/bim-integrated/BIM-drawing-book.html",
+        "sourceHTMLSHA256": "41b6f9452d808e33cee4c473bdeef5c8a50879412d3627ee19b03a112007c789",
+        "pdf": "artifacts/bim-integrated/output/pdf/BIM-drawing-book.pdf",
+        "pdfSHA256": "884bbe11b95351f4daf35f01134e12d53d02911bf04608cb8cb91074d70b16e1",
+        "bytes": 983107,
+        "visualReview": {
+          "status": "passed",
+          "reviewedAt": "2026-12-06T15:20:52.872869+00:00",
+          "method": "All seven final PDF pages rasterised with pdftoppm at 100 dpi and visually inspected.",
+          "pages": [
+            {
+              "page": 1,
+              "path": "artifacts/bim-integrated/tmp/pdfs/page-1.png",
+              "sha256": "bbae057a0eab2ea29205691a9ad234e17b2e549b1685c4dc8489d35e5e7dcbb2",
+              "pixels": [
+                1654,
+                1170
+              ]
+            },
+            {
+              "page": 2,
+              "path": "artifacts/bim-integrated/tmp/pdfs/page-2.png",
+              "sha256": "06a4b7c3a5d43cc5e34e8f9dc099886c100d931100fdbc583be236f406f6ffa0",
+              "pixels": [
+                1654,
+                1170
+              ]
+            },
+            {
+              "page": 3,
+              "path": "artifacts/bim-integrated/tmp/pdfs/page-3.png",
+              "sha256": "e7288ffb47c8fc09155abdd22902790201f145e375b1f728b71b99dd578ba15d",
+              "pixels": [
+                1654,
+                1170
+              ]
+            },
+            {
+              "page": 4,
+              "path": "artifacts/bim-integrated/tmp/pdfs/page-4.png",
+              "sha256": "84ad689363a538d1f8b7482135c99053ba4e6342b71c90eb05a0f526e0a8da4b",
+              "pixels": [
+                1654,
+                1170
+              ]
+            },
+            {
+              "page": 5,
+              "path": "artifacts/bim-integrated/tmp/pdfs/page-5.png",
+              "sha256": "30536eb37bdcf7d988e7a78dc5e3b01a8fd614310fdc5ea5e449913edde1b8da",
+              "pixels": [
+                1654,
+                1170
+              ]
+            },
+            {
+              "page": 6,
+              "path": "artifacts/bim-integrated/tmp/pdfs/page-6.png",
+              "sha256": "bae89e20d941f93dd974ac316d0a0a146b38a6fc6a2d2df9a29ae1587aad3693",
+              "pixels": [
+                1654,
+                1170
+              ]
+            },
+            {
+              "page": 7,
+              "path": "artifacts/bim-integrated/tmp/pdfs/page-7.png",
+              "sha256": "33cb2c3b33403db346b76bd4624e03a489f647c9a1cbc8b4092d69ded65c3674",
+              "pixels": [
+                1654,
+                1170
+              ]
+            }
+          ],
+          "observations": [
+            "CJK titles, page names and print notes are legible; sheet borders and model extents are not clipped.",
+            "Wall and opening dimensions use readable orientation and millimetre display, with text baselines clear of their dimension lines.",
+            "Second and third floor plans show incoming flights, intermediate landings and actual retained floor holes.",
+            "Section hatches and exposed model projections are visible; elevations remain explicitly labelled wireframes without hidden-line removal."
+          ]
+        },
+        "renderScriptSHA256": "c6c42507e2c68269825b82e521f227fdb73a79dc76bb154742f25c9389e56955",
+        "cjkExtractionNormalization": "NFKC: Chromium font extraction may use compatible CJK radical glyphs."
+      },
+      "execution": "not-executed",
+      "note": "The release did not print or visually review a PDF. No PDF was published; the retained record remains historical until its artifact and current HTML match.",
+      "available": false,
+      "issues": [
+        "reviewed PDF artifact is absent from this checkout"
+      ]
+    },
+    "measurement": {
+      "ruleConfirmed": false,
+      "totals": {
+        "rawVolume": 585.0950609084234,
+        "knownRawVolume": 585.0198511802965,
+        "knownDeductedVolume": 1.8625373265873384,
+        "knownMeasuredNetVolume": 583.1573138537093,
+        "unknownRawVolume": 0.07520972812693962,
+        "physicalCount": 98,
+        "measuredCount": 92,
+        "unknownCount": 6,
+        "excludedCount": 8,
+        "complete": false,
+        "measuredNetVolume": null,
+        "deductedVolume": null
+      },
+      "pricingStatus": "incomplete"
+    },
+    "engineeringApproved": false,
+    "note": "Software acceptance fixture. Recorded clashes, three travel-distance failures, unconfirmed example measurement rules and unknown costs remain explicit."
+  },
+  "scope": "Project-level architectural coordination: sites, buildings, storeys, clear spaces, walls and hosted openings; retained facade physics study. Shipped inputs are validation examples, not surveyed projects.",
+  "verificationStatus": "software-checks-passed",
+  "tests": {
+    "passed": 1612,
+    "failed": 0
+  },
+  "browserQA": "pending-source-match",
+  "bimBrowserQA": "pending-source-match",
+  "bimWorkspaceBrowserQA": "pending-source-match"
+}

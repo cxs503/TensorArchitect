@@ -1,0 +1,19 @@
+command: node --test tests/project-tasks/coupled-production.test.mjs
+✔ coupled tools are discoverable with distinct typed models; blank tasks retain unknown inputs (181.995679ms)
+✔ plate-frame Agent and production execution match independent signed axial references (111.819836ms)
+✔ wall-plate-frame execution preserves independent axial force, stress and signs in both wall orientations (279.837142ms)
+✔ original source records and complete model digest survive execution, including provenance-only edits (21.931465ms)
+✔ typed DAG executes producer first and recomputes downstream hashes, signs and energies after an input change (297.64871ms)
+✔ typed DAG rejects a forged model-unit declaration across the two coupling contracts (65.989362ms)
+✔ missing conditions, broken connections and unsupported wall inputs fail closed and block dependents (722.010249ms)
+✔ strict adapter inputs cannot inject a project association, approval or wrong model kind (81.489117ms)
+✔ actual delivery retains every declared CSV cell, original model, geometric CAD and file digest for both tools (344.408937ms)
+✔ asymmetric three-way results retain every vector component and interface contribution without rounding or double reactions (104.919521ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2552.480585
