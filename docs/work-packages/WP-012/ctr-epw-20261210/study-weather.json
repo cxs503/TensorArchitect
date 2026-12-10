@@ -1,0 +1,23 @@
+{
+  "format": "tensorarchitect-rescheck-weather-study",
+  "version": 1,
+  "projectId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+  "projectTitle": "Cannery Trail Residences",
+  "reportLocation": "Eau Claire, Wisconsin",
+  "assemblyLabel": "EXT WALL - FIBER CEMENT - SMALL: Wood Frame, 16\" o.c.",
+  "before": {
+    "name": "2020-05.pdf",
+    "sha256": "82cb93cdf60c2f6e4901c230a2a8650976e20f2a0342abf57d39cd84f3f4bc45"
+  },
+  "after": {
+    "name": "2020-07.pdf",
+    "sha256": "395a7a7a04ffe65a39750c6e06602ef4509b4f6e5462f6bc10bfab3ddf20a58a"
+  },
+  "weather": {
+    "name": "eau-claire-tmy3.epw",
+    "sha256": "47ef97545a2575fb7a23f57d988707c71d567ebbd436148e3c8928472e7386b7",
+    "station": "726435"
+  },
+  "referenceF": 65,
+  "referenceBasis": "两版共用 65 °F 的温度比较基准。此为本次度时研究条件；项目实际室温、暖通时段、效率、碳因子及限额尚未取得。"
+}

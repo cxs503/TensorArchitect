@@ -1171,7 +1171,7 @@
 - 相同气象、用途、时段和服务需求下完成全年能源与碳比较，完整逐时数据可追溯。
 - 同步核对专业造价、未计价项和限额，变更差额可定位；不能靠遗漏专业或降低服务改善指标。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-012/ctr-epw-20261210/README.md](../../docs/work-packages/WP-012/ctr-epw-20261210/README.md) · [docs/work-packages/WP-012/ctr-epw-20261210/independent.json](../../docs/work-packages/WP-012/ctr-epw-20261210/independent.json)。
 
 ### SCN-010
 

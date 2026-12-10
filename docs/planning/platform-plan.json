@@ -514,7 +514,10 @@
         "相同气象、用途、时段和服务需求下完成全年能源与碳比较，完整逐时数据可追溯。",
         "同步核对专业造价、未计价项和限额，变更差额可定位；不能靠遗漏专业或降低服务改善指标。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-012/ctr-epw-20261210/README.md",
+        "docs/work-packages/WP-012/ctr-epw-20261210/independent.json"
+      ]
     },
     {
       "id": "SCN-010",
@@ -2500,7 +2503,8 @@
         "tests/facade-radiance.test.mjs",
         "tests/hvac/",
         "tests/mep-system-design.test.mjs",
-        "tests/operational-energy.test.mjs"
+        "tests/operational-energy.test.mjs",
+        "scripts/package-project-tools.mjs"
       ],
       "evidencePaths": [
         "docs/work-packages/WP-012/psychrometrics-20261210.json",
