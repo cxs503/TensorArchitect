@@ -1,0 +1,139 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSource": "91c04ce47b3005d3c9ff037f946c7d991a113c00",
+  "branch": "agent/mep/psychrometrics-20261210",
+  "predeclared": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7574604960",
+  "scope": "Synthetic ideal moist-air states, adiabatic single-phase mixing and ideal full-contact cooling with condensate; SI.",
+  "methodReferences": [
+    "https://rmets.onlinelibrary.wiley.com/doi/10.1002/qj.4609",
+    "https://instrumentationandcontrol.net/steam-saturation-properties-table.php"
+  ],
+  "execution": {
+    "runtime": "isolated V8 JavaScript; same functions serialized into native ESM and Node test suite; not a Node execution or complete worktree",
+    "tests": [
+      {
+        "name": "saturation pressure versus independent IAPWS-IF97 table",
+        "passed": true
+      },
+      {
+        "name": "dew point inverse and dry or below-range status",
+        "passed": true
+      },
+      {
+        "name": "adiabatic mixture analytic and independent constituent balance",
+        "passed": true
+      },
+      {
+        "name": "cooling dry, wet, identity and condensate energy accounting",
+        "passed": true
+      },
+      {
+        "name": "reject supersaturated mix, invalid inputs, missing sources and accessors",
+        "passed": true
+      }
+    ],
+    "referenceValues": [
+      {
+        "temperatureC": 0,
+        "referencePa": 611.3,
+        "actualPa": 610.94,
+        "relativeError": 0.0005889088827088172
+      },
+      {
+        "temperatureC": 20,
+        "referencePa": 2338.8,
+        "actualPa": 2333.4406230993577,
+        "relativeError": 0.0022915071406885896
+      },
+      {
+        "temperatureC": 30,
+        "referencePa": 4245.5,
+        "actualPa": 4236.650251295475,
+        "relativeError": 0.0020845009314627615
+      },
+      {
+        "temperatureC": 40,
+        "referencePa": 7384.4,
+        "actualPa": 7374.716751520094,
+        "relativeError": 0.001311311478238729
+      },
+      {
+        "temperatureC": 60,
+        "referencePa": 19953,
+        "actualPa": 20023.003893628196,
+        "relativeError": 0.0035084395142683427
+      }
+    ],
+    "maxSaturationRelativeError": 0.0035084395142683427,
+    "example": {
+      "version": "1.0.0",
+      "method": "ideal-full-contact-cooling-with-liquid-condensate",
+      "inlet": {
+        "air": {
+          "temperatureC": 30,
+          "humidityRatio": 0.01600455449513334,
+          "pressurePa": 101325,
+          "vaporPressurePa": 2541.9901507772847,
+          "relativeHumidity": 0.6,
+          "dewPointC": 21.390006900020516,
+          "dewPointStatus": "solved",
+          "enthalpyJPerKgDryAir": 71100.44493315692,
+          "specificVolumeM3PerKgDryAir": 0.8809280399820166,
+          "sources": {
+            "temperatureC": "synthetic T",
+            "relativeHumidity": "synthetic RH",
+            "pressurePa": "common explicit process pressure"
+          }
+        },
+        "dryAirKgS": 2,
+        "sources": {
+          "temperatureC": "synthetic T",
+          "relativeHumidity": "synthetic RH",
+          "dryAirKgS": "synthetic mass"
+        }
+      },
+      "outlet": {
+        "temperatureC": 12,
+        "humidityRatio": 0.008714232933218507,
+        "pressurePa": 101325,
+        "vaporPressurePa": 1400.0740904904253,
+        "relativeHumidity": 0.9999999999999999,
+        "dewPointC": 11.999999999999995,
+        "dewPointStatus": "solved",
+        "enthalpyJPerKgDryAir": 34060.79824504892,
+        "specificVolumeM3PerKgDryAir": 0.8191523036416903
+      },
+      "dryAirKgS": 2,
+      "condensateKgS": 0.01458064312382967,
+      "condensateEnthalpyW": 731.3650590912962,
+      "sensibleCoolingW": 37287.66496899413,
+      "condensationCoolingW": 36060.26334813058,
+      "coolingW": 73347.92831712472,
+      "waterResidualKgS": 0,
+      "energyResidualW": -2.9103830456733704e-11,
+      "sources": {
+        "pressurePa": "synthetic pressure",
+        "outletTemperatureC": "synthetic leaving T"
+      },
+      "engineeringApproval": false,
+      "limitations": [
+        "Idealized leaving temperature, no coil bypass, frost, fan, compressor, equipment capacity or regulatory acceptance.",
+        "Constant heat capacities; liquid condensate leaves at outlet temperature."
+      ]
+    }
+  },
+  "limitations": [
+    "Magnus approximation and constant heat capacities; 0–60 C, 60–110 kPa, ideal gases, no enhancement factor, below-zero dew point explicitly unresolved.",
+    "No wet mixing with condensate, frost, bypass factor, equipment curves, zone moisture dynamics or compliance.",
+    "Git DNS blocks full local checkout; Node native suite and both planning gates pending exact CI/owner integration. Existing root glob does not discover nested tests; register before acceptance.",
+    "All boundary values explicitly supplied; no design or code defaults."
+  ]
+}
