@@ -15,6 +15,7 @@
     "WP-015"
   ],
   "requirements": [
+    "REQ-009",
     "REQ-021",
     "REQ-023",
     "REQ-029",

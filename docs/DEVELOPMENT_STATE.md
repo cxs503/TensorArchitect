@@ -12,9 +12,11 @@ The [six-case receipt](work-packages/WP-006/stage-review-20261210.json) records 
 
 ## Selected room floor and ceiling quantities in project delivery (2026-12-10 UTC)
 
-The local candidate builds on PR #95 at `ad67990` under WP-004, WP-006 and WP-015 (REQ-021 / REQ-023 / REQ-029 / REQ-032 and SCN-003 / SCN-004 / SCN-008 / SCN-017). In the existing production workbench the interiors tool binds a selected base room to the saved model. Each surface has its own exclusions, elevation, finish specification and price source. A complete task exports its two plans, an elevation diagram and a priced schedule. Unknown rates keep the selected total pending. A change requires explicit renewal of the model digest before recalculation.
+The local candidate builds on PR #95 at `ad67990` under WP-004, WP-006 and WP-015 (REQ-009 / REQ-021 / REQ-023 / REQ-029 / REQ-032 and SCN-003 / SCN-004 / SCN-008 / SCN-017). In the existing production workbench the interiors tool binds a selected base room to the saved model. Each surface has its own exclusions, elevation, finish specification and price source. A complete task exports its two plans, an elevation diagram and a priced schedule. Unknown rates keep the selected total pending. A change requires explicit renewal of the model digest before recalculation.
 
 The original PR rejects a shared edge where 1.1 m plus 2.2 m meets 3.3 m. The fix compares decimal coordinates at the rounding boundary and retains rejection of positive overlaps. The root regression now includes the nested specialist tests. The [browser and native readback receipt](work-packages/WP-015/room-finish-delivery/validation.json) traces three downloads of a synthetic 6 m room widened to 7 m and restored. The same IFC room GUID and project/model IDs were retained. IFC space extents, DXF floor and ceiling regions, diagram height, CSV rates and the calculation agree. The selected cost changed from CNY 4,060 to CNY 4,780. Physical soffits, installed services, other rooms and real procurement remain outside this measured scope. Public integration, deployment and real project acceptance are pending.
+
+The integrated release ran 1,800 Node regressions and 14 Worker checks. During the first build the existing release script refreshed two tracked v0.20.0 source-download links in the facade and legacy entries, which set the release's source-dirty flag. The local WP-017 release correction updates exactly those two links to the package version in source.
 
 ## From a source DXF to the current project's area schedule (2026-12-10 UTC)
 
