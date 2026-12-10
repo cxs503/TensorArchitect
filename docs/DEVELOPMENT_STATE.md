@@ -42,6 +42,10 @@ The audit uses the master plan's seven delivery exits; the bounded project and p
 
 **Next ready integration work:** connect the DXF source/units/candidate outputs to existing intake and review; prepare gravity-drainage tasks from selected current BIM pipes; migrate the remaining facade editor's single local draft into canonical project context. Professional workers may deepen separate claimed kernels concurrently, with shared task and artifact integration owned here. Real private original PDF/native-model/CAD files were already retrieved in the authorized private workflow; do not ask for duplicate uploads or expose their names, identities, geometry or hashes. Actual source interpretation, real project objects, cross-profession design, review and receiving evidence remain incomplete.
 
+## Project-specific facade drafts and legacy recovery (2026-12-10 UTC)
+
+Claim [#91](https://github.com/cxs503/TensorArchitect/issues/91) connects the existing facade editor to the selected local engineering project. Two projects with the same display name can save different facade drafts. An old standalone draft can be previewed, cancelled or explicitly migrated with its original text preserved. Optimistic revision checks prevent a stale tab from overwriting a newer save; a conflicted editor can download its own inputs. The standalone route retains its legacy data path. Seven Chromium checks covered normal project switching, revision conflicts, original-file backup, corrupt input and repeated migration. An early run found an untouched default AI brief caused an extra revision. The editor now writes the brief only after an edit. See the [browser record and reproduction](work-packages/WP-003/facade-draft-20261210/validation.json).
+
 ## Prior implementation checkpoints (historical, not current release or active claims)
 
 The paragraphs below preserve their original source and execution context. Pending-CI, next-task and deployed-version statements in them are superseded by the current snapshot above when the later evidence is explicit; failures and restrictions remain in force.

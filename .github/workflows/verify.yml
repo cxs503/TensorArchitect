@@ -322,6 +322,7 @@ jobs:
           node scripts/validate-project-continuity.mjs --output artifacts/project-continuity-browser.json
           node scripts/validate-project-models.mjs
           node scripts/validate-project-sources.mjs --output artifacts/project-sources-browser.json
+          node scripts/validate-project-facade.mjs --output artifacts/project-facade-browser.json
           node scripts/validate-project-structure-delivery.mjs --output artifacts/project-structure-delivery-browser.json
           node scripts/validate-project-coupled-production.mjs --output artifacts/project-coupled-production-browser.json
           node scripts/validate-project-drainage-change.mjs --output artifacts/project-drainage-change-browser.json

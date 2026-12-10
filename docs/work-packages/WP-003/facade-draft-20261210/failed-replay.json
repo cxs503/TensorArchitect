@@ -1,0 +1,18 @@
+{
+  "scope": "Browser-local facade project drafts, public synthetic data",
+  "checks": [
+    "Two same-name projects start empty without reading the old draft into either project."
+  ],
+  "failures": [],
+  "publicWrites": [],
+  "engineeringApproved": false,
+  "browser": "156.0.8078.79",
+  "status": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n2 !== 1\n\n    at file:///tmp/TensorArchitect-facade/scripts/validate-project-facade.mjs:58:10",
+  "hashes": {
+    "dist/facade.html": "7f337712e432c817fbfdcfe26a0ec4b228a4ae0c2c9580daf479283abc5ba315",
+    "dist/studio.js": "1673f72bed0537343b1e0f106cac608f7e24e2c60d25aca26df977c360690e7e",
+    "dist/core/project-migration/facade-draft.js": "8053d77127ebd5661fb971f01a9727bb58bae30ffedc0a29b2f1327dcdf841f7",
+    "scripts/validate-project-facade.mjs": "9dc6f47c2012569642f8515f21fbcad3987c563f661a419ed75c094d0779c9ef"
+  }
+}

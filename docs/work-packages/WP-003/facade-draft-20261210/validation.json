@@ -1,0 +1,44 @@
+{
+  "baseRevision": "8ee2a22722aeb432fee1318db05a1862b12a7828",
+  "claim": 91,
+  "workPackages": [
+    "WP-002",
+    "WP-003"
+  ],
+  "requirements": [
+    "REQ-001",
+    "REQ-002",
+    "REQ-003",
+    "REQ-004",
+    "REQ-005",
+    "REQ-010"
+  ],
+  "scenarios": [
+    "SCN-001",
+    "SCN-014"
+  ],
+  "local": {
+    "node": "v24.22.3",
+    "regressions": {
+      "command": "node --test --test-isolation=none tests/facade-core.test.mjs tests/facade-io.test.mjs tests/project-context-ui.test.mjs tests/platform-project.test.mjs",
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0
+    },
+    "planning": [
+      "npm run plan:check",
+      "npm run plan:render -- --check"
+    ],
+    "browser": "browser.json",
+    "reproduction": "node scripts/validate-project-facade.mjs --output artifacts/project-facade-browser.json",
+    "browserEnvironment": "Playwright, Chromium 156.0.8078.79, fresh local origin; optionally set NATIVE_PLAYWRIGHT_ENTRY and NATIVE_CHROMIUM_PATH.",
+    "earlierFailure": "failed-replay.json",
+    "correction": "An untouched example brief was committed when leaving the AI panel after restoring a draft. Scoped saves now flush the design form only after an actual input edit. Restoring the old file requires exactly one revision, including after viewing the preview again."
+  },
+  "limits": "Explicit browser-local facade workspace identity and conflict handling. The anonymous standalone route retains its old storage slot. No cloud, deployment, complete migration of other workspaces, or professional project acceptance.",
+  "integrationBrowser": {
+    "receipt": "browser-chromium-158.json",
+    "environment": "Local isolated origin using the workflow-pinned Playwright 1.62.1 and Chromium 158.0.1 npm packages.",
+    "checksPassed": 7
+  }
+}
