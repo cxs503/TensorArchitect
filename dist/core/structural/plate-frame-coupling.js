@@ -33,8 +33,9 @@ export function solvePlateFrameCoupling(input){
  let nd=f.ndof;
  const map=[],sign=[],fixed=Array.from({length:f.ndof},(_,i)=>f.model.nodes[Math.floor(i/6)].restraints[i%6]);
  for(let i=0;i<b.nodes.length;i++){
-  // Rigid rotation gives dw/dx=-ry and dw/dy=rx.
-  if(byPlate.has(i)){const j=6*byPlate.get(i);map.push(j+2,j+4,j+3);sign.push(1,-1,1);}
+  // Existing plate w is positive DOWN. For horizontal global XY, w=-uz, beta_x=ry, beta_y=-rx.
+  // Apply the same diagonal transformation to stiffness, loads and generalized residuals (virtual work).
+  if(byPlate.has(i)){const j=6*byPlate.get(i);map.push(j+2,j+4,j+3);sign.push(-1,1,-1);}
   else for(let d=0;d<3;d++){map.push(nd++);sign.push(1);fixed.push(b.nodes[i].fixed[d]);}
  }
  if(nd>650)fail('Coupled DOF limit exceeded');
@@ -60,18 +61,20 @@ export function solvePlateFrameCoupling(input){
  });
  const plates=b.nodes.map((n,i)=>{
   const j=3*i,linked=byPlate.has(i),reaction=[0,1,2].map(d=>!linked&&fixed[map[j+d]]?R[map[j+d]]:0);
-  accumulate([n.xM,n.yM,z],[0,0,b.F[j],0,0,0],[0,0,reaction[0],reaction[2],-reaction[1],0]);
-  return {id:n.id,position:[n.xM,n.yM,z],deflectionM:ub[j],slopeRotationRad:ub.slice(j+1,j+3),reaction};
+  const globalReactionInPlateDofs=[-reaction[0],reaction[1],-reaction[2]];
+  accumulate([n.xM,n.yM,z],[0,0,-b.F[j],0,0,0],[0,0,globalReactionInPlateDofs[0],globalReactionInPlateDofs[2],globalReactionInPlateDofs[1],0]);
+  return {id:n.id,position:[n.xM,n.yM,z],deflectionM:ub[j],slopeRotationRad:ub.slice(j+1,j+3),reaction,globalUzM:-ub[j],globalRotationXYRad:[-ub[j+2],ub[j+1]],globalReactionInPlateDofs};
  });
  const relative=(v,s)=>Math.max(...v.map(Math.abs))/Math.max(1e-30,...s);
  const forceResidual=relative(force,forceScale),momentResidual=relative(moment,momentScale);
  const frameEnergy=.5*dot(uf,f.K.map(row=>dot(row,uf))),plateEnergy=.5*dot(ub,b.K.map(row=>dot(row,ub))),work=dot(F,u);
  const energyResidual=Math.abs(2*(frameEnergy+plateEnergy)-work)/Math.max(1e-30,Math.abs(2*(frameEnergy+plateEnergy))+Math.abs(work));
  if(![...u,...R,...rf,...rb,frameEnergy,plateEnergy,backward,forceResidual,momentResidual,energyResidual].every(Number.isFinite)||Math.max(backward,forceResidual,momentResidual,energyResidual)>1e-8)fail('Coupled equilibrium or energy verification failed');
- return {format:'tensorarchitect-plate-frame-coupling-result',schemaVersion:1,elevationM:z,elevationSource,frameSourceModelHash:f.model.sourceModelHash,frameBasis:f.model.basis,plateSources:b.sources,frameNodes:frames,plateNodes:plates,
- connections:links.map(({i,j,...v})=>({...v,plateResidualInGlobalDofs:[rb[3*i],-rb[3*i+1],rb[3*i+2]],frameResidualInGlobalDofs:[rf[6*j+2],rf[6*j+4],rf[6*j+3]],globalDofOrder:['uz','ry','rx']})),
- frameMembers:f.prepared.map(e=>({id:e.member.id,objectId:e.member.objectId,localEndForces:e.k.map(row=>dot(row,e.T.map(t=>dot(t,e.dofs.map(i=>uf[i])))))})),
- plateElements:b.elements.map(e=>{const ue=e.dof.map(i=>ub[i]),{B,g,w}=b.matrix(e,0,0),cur=B.map(x=>dot(x,ue));return {id:e.id,nodeIds:e.ids.map(i=>b.nodes[i].id),source:e.source,areaM2:e.areaM2,pressurePa:e.pressurePa,centerDeflectionM:dot(w,ue),bendingMomentPerWidthNmPerM:b.Db.map(x=>dot(x,cur)),transverseShearPerWidthNPerM:g.map(x=>b.S*dot(x,ue))}}),
+ return {format:'tensorarchitect-plate-frame-coupling-result',schemaVersion:1,elevationM:z,elevationSource,frameSourceModelHash:f.model.sourceModelHash,frameBasis:f.model.basis,plateSources:b.sources,
+ signConvention:{global:'Right-handed XYZ, +Z up; frame displacement [ux,uy,uz], rotation [rx,ry,rz], reaction [Fx,Fy,Fz,Mx,My,Mz].',platePressure:'pressurePa > 0 acts in global -Z; pressurePa < 0 acts in +Z; same as independent mesh plate.',plateLocal:'deflectionM=w positive down; slopeRotationRad=[beta_x,beta_y] (positive with dw/dx,dw/dy in rigid limit). Shared local DOFs=[-uz,ry,-rx].',plateLocalReaction:'reaction=[Qw,Qbeta_x,Qbeta_y] conjugate to plate local DOFs; positive Qw acts downward. Shared support reactions are allocated once, to frameNodes.',plateGlobal:'globalUzM=-w; globalRotationXYRad=[-beta_y,beta_x]; globalReactionInPlateDofs=[Fz,My,Mx]=[-Qw,Qbeta_x,-Qbeta_y].',interfaceResidual:'Member residual K*u-F, transformed to [Fz,My,Mx] for each side; free shared components cancel; at shared restraints their sum is the support reaction.',plateResultants:'Local plate convention unchanged: [Mx,My,Mxy]=Db*[d(beta_x)/dx,d(beta_y)/dy,d(beta_x)/dy+d(beta_y)/dx]; [Qx,Qy]=S*MITC(grad(w)-beta). These are local generalized stress resultants, not global nodal moments.',frameMember:'Local right-handed axes (x from I to J); localEndForces=[FxI,FyI,FzI,MxI,MyI,MzI,FxJ,FyJ,FzJ,MxJ,MyJ,MzJ], nodal end actions k_local*u_local; axial tension has FxI<0,FxJ>0 without member loading.'},frameNodes:frames,plateNodes:plates,
+ connections:links.map(({i,j,...v})=>({...v,plateResidualInGlobalDofs:[-rb[3*i],rb[3*i+1],-rb[3*i+2]],frameResidualInGlobalDofs:[rf[6*j+2],rf[6*j+4],rf[6*j+3]],globalDofOrder:['uz','ry','rx']})),
+ frameMembers:f.prepared.map(e=>({id:e.member.id,objectId:e.member.objectId,localAxes:e.axes,localEndForces:e.k.map(row=>dot(row,e.T.map(t=>dot(t,e.dofs.map(i=>uf[i])))))})),
+ plateElements:b.elements.map(e=>{const ue=e.dof.map(i=>ub[i]),{B,g,w}=b.matrix(e,0,0),cur=B.map(x=>dot(x,ue));return {id:e.id,nodeIds:e.ids.map(i=>b.nodes[i].id),source:e.source,areaM2:e.areaM2,pressurePa:e.pressurePa,centerDeflectionM:dot(w,ue),centerGlobalUzM:-dot(w,ue),bendingMomentPerWidthNmPerM:b.Db.map(x=>dot(x,cur)),transverseShearPerWidthNPerM:g.map(x=>b.S*dot(x,ue))}}),
  execution:{freeDofs:free.length,maxFreeBackwardError:backward,forceResidual,momentResidual,energyResidual,frameEnergyJ:frameEnergy,plateEnergyJ:plateEnergy,externalWorkJ:work},engineeringApproved:false,readyForConstruction:false,
  limitations:['Horizontal plate bending only; no in-plane membrane, wall, drilling, offset or distributed frame loads. Frame must be stable before coupling.','Explicit coincident shared nodes and matching restraints; no automatic BIM inference, dynamic analysis, foundation, combinations or design approval.']};
 }
