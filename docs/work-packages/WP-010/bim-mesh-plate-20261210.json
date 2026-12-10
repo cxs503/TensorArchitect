@@ -1,0 +1,51 @@
+{
+  "format": "tensorarchitect-bim-mesh-plate-local-validation",
+  "baseSource": "90c505ec71cb119c45074aada7d0f43fb4e03e63",
+  "scope": "Public synthetic explicit extruded slab/foundation and supplied conforming Q4 mesh only",
+  "criteria": {
+    "boundaryAbsoluteM": 1e-08,
+    "areaVolumeRelative": 1e-08,
+    "foundationDisplacementAbsoluteM": 1e-12
+  },
+  "reference": {
+    "holedAreaM2": 8,
+    "volumeM3": 1.2,
+    "pressurePa": 1000,
+    "totalLoadN": 8000,
+    "foundationModulusNPerM3": 20000000.0,
+    "analyticDeflectionM": 5e-05,
+    "sourceBoundaryEdges": 8,
+    "meshBoundaryEdges": 16,
+    "concaveAreaM2": 8,
+    "concaveSourceEdges": 6,
+    "concaveMeshBoundaryEdges": 12
+  },
+  "executed": {
+    "targetedNodeTests": 71,
+    "failed": 0,
+    "newTests": 5,
+    "planningCheck": true,
+    "planningRenderCheck": true,
+    "agentExecutionMatches": true,
+    "deliveryHashMatch": true,
+    "negativeCases": "translated mesh; moved opening; filled opening; missing cell; stale project; mismatched thickness; missing pressure; derived object; demolished object; missing task object binding; model change invalidation"
+  },
+  "retainedFailure": {
+    "firstRunPassed": 3,
+    "firstRunFailed": 1,
+    "reason": "Expected blocked for changed project; actual valid invalidation status stale",
+    "correction": "Assert stale; no product or numerical threshold changes"
+  },
+  "sourceSHA256": {
+    "dist/core/structural/bim-mesh-plate.js": "10765b8166ac00be774a98af48058286a6b45d9447b62e1925ce31bc4e5084b0",
+    "dist/core/structural/plate-production-tools.js": "e9a9728ff5b0e3a798b3aff4819f55393bbd1ee12f5809d30a2a8ede85b173c3",
+    "dist/core/design-production.js": "71bcc485da3eeffaed462f7433703f346cd24cf4854103afa6df5641264f84cb",
+    "dist/core/agent-tool-catalog.js": "e5116ea48f685411189cd267a10bf7b42c9d18445ef902b25ace22471b064411",
+    "tests/structural/bim-mesh-plate.test.mjs": "bce0a7dda7ba53a187ba8ddd39e62347d14e7c0937c49962417f3d0dd27702c1",
+    "tests/structural-advanced.test.mjs": "7ff173418540641cd7dd518d965e02ca9723cfebf0bce342394296111afd28e9",
+    "tests/design-production.test.mjs": "70737341feab22045e7d604854769fe504375ba8b6b6c13a80650becdf352114"
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "limitations": "Not automatic mesh generation, native SKP extraction, material approval, overall shell/frame coupling, geotechnical contact, full CAD receiving or regulatory approval."
+}
