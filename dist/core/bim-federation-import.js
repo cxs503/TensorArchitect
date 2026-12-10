@@ -37,11 +37,13 @@ async function digest(data){return [...new Uint8Array(await crypto.subtle.digest
 export async function createBrowserIfcAPI(){const {IfcAPI}=await import('../vendor/web-ifc/web-ifc-api.js');const api=new IfcAPI();api.SetWasmPath(new URL('../vendor/web-ifc/',import.meta.url).href,true);await api.Init(undefined,true);return api;}
 
 /** Fully parses a source or rejects it. Missing/unsupported geometry remains an explicit element record. */
-export async function importIFCReference(input,{api:providedAPI,id,name,sourceName='reference.ifc',geometryGuids,inheritedGeometryGuids,now=()=>new Date().toISOString(),onProgress=()=>{}}={}){
+export async function importIFCReference(input,{api:providedAPI,id,name,sourceName='reference.ifc',geometryGuids,inheritedGeometryGuids,indexOnly=false,now=()=>new Date().toISOString(),onProgress=()=>{}}={}){
   if(geometryGuids!==undefined&&inheritedGeometryGuids!==undefined)throw new TypeError('请指定一种几何选择来源。');
+  if(typeof indexOnly!=='boolean')throw new TypeError('仅索引模式须为布尔值。');
+  if(indexOnly&&(geometryGuids!==undefined||inheritedGeometryGuids!==undefined))throw new TypeError('仅索引模式不能同时指定几何选择。');
   const inherited=inheritedGeometryGuids!==undefined;
   const requested=inherited?inheritedGeometryGuids:geometryGuids;
-  const selection=requested===undefined?null:inherited&&Array.isArray(requested)&&!requested.length?new Set():normalizeGeometryGuids(requested);
+  const selection=indexOnly?new Set():requested===undefined?null:inherited&&Array.isArray(requested)&&!requested.length?new Set():normalizeGeometryGuids(requested);
   const data=bytes(input);if(!data.length||data.length>FEDERATION_LIMITS.fileBytes)throw new RangeError('外部 IFC 文件须在 1 字节至 128 MiB 范围');
   const start=new TextDecoder().decode(data.subarray(0,1024));if(!/ISO-10303-21/i.test(start))throw new TypeError('仅支持 STEP IFC；请先解压 IFCZIP，或转换 IFCXML');
   const sha=await digest(data),api=providedAPI??await createBrowserIfcAPI();let modelID=-1;

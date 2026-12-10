@@ -30,7 +30,7 @@
 | WP-014 | P2 | 强弱电、保护和消防联动深度 | WP-005、WP-008 | 进行中 |
 | WP-015 | P2 | 总图建筑精装节点与造价约束 | WP-005、WP-008 | 进行中 |
 | WP-016 | P1 | 真实委托分阶段验收、工程接收及反馈 | WP-002、WP-003 | 进行中 |
-| WP-017 | P3 | 更多类型、美学策略、高阶优化与规模扩展 | WP-004、WP-005、WP-006 | 待实施 / 待验收 |
+| WP-017 | P3 | 更多类型、美学策略、高阶优化与规模扩展 | WP-004、WP-005、WP-006 | 进行中 |
 | WP-018 | P2 | 机电空间布置与全专业综合深化 | WP-005、WP-012、WP-013、WP-014、WP-015 | 进行中 |
 
 ## 工程需求矩阵
@@ -1031,7 +1031,7 @@
 
 ### WP-017
 
-**更多类型、美学策略、高阶优化与规模扩展** · P3 · 待实施 / 待验收
+**更多类型、美学策略、高阶优化与规模扩展** · P3 · 进行中
 
 依赖：WP-004、WP-005、WP-006。需求：REQ-007、REQ-033、REQ-034。
 
@@ -1199,14 +1199,14 @@
 
 ### SCN-012
 
-**新增类型、复杂几何和规模扩展** · 待实施 / 待执行验收
+**新增类型、复杂几何和规模扩展** · 已执行本场景验证
 
 关联需求：REQ-006、REQ-007、REQ-012、REQ-028、REQ-033、REQ-034。
 
 - 新增住宅/公共/工业/改造或景观类型复用同一项目合同，明确新增规则和专业需求。
 - 复杂模型与大规模数据按声明范围验证编辑、计算、查看、交付和恢复，性能退化与资源限额可见。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-017/clinic-scale-20261210/README.md](../../docs/work-packages/WP-017/clinic-scale-20261210/README.md) · [docs/work-packages/WP-017/clinic-scale-20261210/browser-receipt.json](../../docs/work-packages/WP-017/clinic-scale-20261210/browser-receipt.json) · [docs/work-packages/WP-017/clinic-scale-20261210/exchange-check.json](../../docs/work-packages/WP-017/clinic-scale-20261210/exchange-check.json) · [docs/work-packages/WP-017/clinic-scale-20261210/scale-check.json](../../docs/work-packages/WP-017/clinic-scale-20261210/scale-check.json) · [docs/work-packages/WP-017/clinic-scale-20261210/model-receipt.json](../../docs/work-packages/WP-017/clinic-scale-20261210/model-receipt.json)。
 
 ### SCN-013
 

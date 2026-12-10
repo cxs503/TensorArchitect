@@ -208,6 +208,15 @@ export function createBimDrawingView(input,options={}){
     const byId=new Map(objects.map(o=>[o.id,o])),sections=geometrySection(objects,{axis:view.kind==='plan'?'z':view.axis,position:view.position});
     for(const section of sections){const object=byId.get(section.id);for(const segment of section.segments)add(object,segment,'cut');if(['wall','slab','roof','column','beam','foundation','stair'].includes(object.category))for(const points of sectionHatches(section,projectPoint,Math.max(.05,view.preferredScale*.0015)))primitives.push({type:'line',objectId:object.id,levelId:object.levelId,category:object.category,layer:'TA_HATCH',role:'hatch',points});}
   }
+  // A selected native room is a deliverable plan in its own right, including interior rings.
+  if(view.kind==='plan'&&selected){
+    for(const room of all.filter(o=>selected.has(o.id)&&o.source==='authoring'&&o.category==='space'&&o.levelId===level.id&&o.phase!=='demolished')){
+      for(const ring of [room.profile,...room.holes]){
+        const world=ring.map(([x,y])=>[building.x+x,building.y+y,level.elevation]);
+        world.forEach((point,i)=>add(room,[point,world[(i+1)%world.length]],'space-boundary'));
+      }
+    }
+  }
   if(!primitives.length)throw new EmptyDrawingView(view);
   const geometryBounds=bounds(primitives.flatMap(p=>p.points));
   if(view.kind==='plan'){

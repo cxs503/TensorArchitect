@@ -183,3 +183,23 @@ test('inherited IFC geometry scope records deleted GUIDs without expanding to a 
     await assert.rejects(importIFCReference(data,{api,geometryGuids:[absent]}),/GUID/);
   }finally{api.Dispose();}
 });
+
+test('index-only IFC keeps the source records through restoration and can later gain selected geometry',async()=>{
+  const source=models[1],bytes=fs.readFileSync(new URL(reference.fixtures[1].filename,root)),api=new IfcAPI();await api.Init();
+  try{
+    const index=await importIFCReference(bytes,{api,indexOnly:true});
+    assert.deepEqual(index.geometryGuids,[]);
+    assert.deepEqual(index.elements.map(e=>[e.guid,e.properties,e.levelName]),source.elements.map(e=>[e.guid,e.properties,e.levelName]));
+    assert.ok(index.elements.every(e=>!e.mesh));
+    for(const options of [{indexOnly:'true'},{indexOnly:true,geometryGuids:[]},{indexOnly:true,inheritedGeometryGuids:[]}]){
+      await assert.rejects(importIFCReference(bytes,{api,...options}),TypeError);
+    }
+    const initial=parseBuildingProject(serializeBuildingProject(importFederationReference(createBimDemoProject(),index)));
+    const guid=source.elements.find(e=>e.mesh).guid;
+    const selected=await importIFCReference(bytes,{api,geometryGuids:[guid]});
+    const updated=importFederationReference(initial,selected);
+    assert.equal(updated.bim.federation.models.length,1);
+    assert.deepEqual(updated.bim.federation.models[0].geometryGuids,[guid]);
+    assert.equal(updated.bim.federation.models[0].elements.filter(e=>e.mesh).length,1);
+  }finally{api.Dispose();}
+});

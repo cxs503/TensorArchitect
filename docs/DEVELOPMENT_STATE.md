@@ -1,5 +1,10 @@
 # Ongoing architectural design platform work
 
+## 2026-12-10 · 综合门诊与口腔诊所的范围验收
+
+SCN-012 已按登记范围验证，主规划累计 8/18 个场景有范围验收。既有门诊档案沿用原项目身份，新增类型复用既有类型合同并带出三项专门校核任务。建筑 IFC 的三种浏览器导入方式均保留 3,298 条源记录，七间可编辑空间完成面积复算、平面图、IFC 和全新资料库恢复。两份 COBie 表共指向同一组七间房，表列净面积均为 81.612 m²，轮廓复算为 74.990952 m²。七条 BCF 议题待责任方核定。工程团队仍需完成其他场景真实验收、校审签收和受限部署。WP-017 保持进行中。[原件、逐房核对及浏览器实测](work-packages/WP-017/clinic-scale-20261210/README.md)
+
+
 ## Objective and authorization
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.

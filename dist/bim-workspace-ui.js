@@ -1,3 +1,4 @@
+import {FEDERATION_LIMITS} from './core/bim-federation-schema.js';
 import {wallStripInputTemplate,measureWallStripResistance} from './core/structural-detailing/wall-strip-resistance.js';
 import {serializeBuildingProject} from './core/building-io.js';
 import {normalizeBuildingProject} from './core/building-project.js';
@@ -67,7 +68,8 @@ export function installBimWorkspace(ctx){
     <section class="panel"><h2>分层材料量</h2><div id="construction-quantities"></div></section></div></div>`);
 
   addPage('federation','外部模型','OPENBIM FEDERATION','把各专业模型放到同一坐标下。','读取第三方 IFC 的真实几何、原始 GUID、层级与属性。参考模型保留来源，支持叠加、定位、问题引用及已验证类别的转换。',`
-    <label>加载几何的 IFC GUID（可选，空白加载整模）<textarea id="reference-geometry-guids" rows="2" placeholder="多个 GUID 可用空格、逗号或换行分隔"></textarea></label>
+    <label><input type="checkbox" id="reference-index-only"> 仅建立对象与属性索引，跳过几何加载</label>
+    <label>加载几何的 IFC GUID（首次留空加载整模，换版留空沿用原范围）<textarea id="reference-geometry-guids" rows="2" placeholder="多个 GUID 可用空格、逗号或换行分隔"></textarea></label>
     <div class="workspace-actions-bar"><button id="reference-import" class="button primary">导入外部 IFC</button><button id="reference-cancel" class="button" hidden>取消导入</button><button id="reference-model-view" class="button">查看合并模型</button><input id="reference-file" type="file" accept=".ifc" hidden><span id="reference-progress" role="status"></span></div><progress id="reference-progress-bar" class="workspace-progress" max="100" value="0" hidden></progress>
     <input id="reference-revision-file" type="file" accept=".ifc" hidden><div id="reference-revision-preview" class="panel" hidden><h2>参考模型换版核对</h2><p id="reference-revision-summary"></p><div class="workspace-button-row"><button class="button primary" id="reference-revision-apply">应用此修订</button><button class="button" id="reference-revision-dismiss">取消换版</button></div></div>
     <div id="federation-summary" class="status-strip"></div><div class="engineering-grid"><div class="engineering-stack"><section class="panel"><h2>参考模型</h2><div id="reference-models"></div></section><section class="panel"><h2>定位与显示</h2><form id="reference-placement">${select('id','参考模型','')}<div class="workspace-fields">${field('x','偏移 X / m',0,'number')}${field('y','偏移 Y / m',0,'number')}${field('z','偏移 Z / m',0,'number')}${field('rotationZ','绕 Z 旋转 / °',0,'number')}</div>${submit('应用坐标变换')}<button type="button" class="button" id="reference-centre">移动到项目中心</button></form><p class="workspace-note">显示变换保留源文件坐标和 SHA-256。多个专业应使用经过核对的共同坐标。</p></section></div><div class="engineering-stack"><section class="panel"><h2>源构件</h2>${field('search','搜索构件名称 / IFC GUID','')}<div id="reference-elements"></div></section><section class="panel"><h2>导入诊断</h2><div id="reference-diagnostics"></div></section><section class="panel"><h2>Blender 场景往返</h2><p class="workspace-note">导出包含真实几何、GUID、材质和版本摘要的场景。使用交付包中的 Blender 脚本生成 .blend 并导出回传文件。</p><div class="workspace-actions-bar"><button class="button" id="blender-export">导出 Blender 场景</button><button class="button" id="blender-return">导入回传变换</button><input id="blender-return-file" type="file" accept=".json" hidden></div><p id="blender-status" class="workspace-note">可回传未改网格的可编辑箱体变换及材质颜色；其它编辑保留在 Blender 场景。</p></section></div></div>`);
@@ -160,7 +162,8 @@ export function installBimWorkspace(ctx){
 
   on('reference-model-view','click',()=>page('model'));
   on('reference-import','click',()=>$('reference-file').click());
-  function finishIFC(worker){worker?.terminate();if(ifcWorker===worker)ifcWorker=null;importBusy=false;$('reference-geometry-guids').disabled=false;$('reference-cancel').hidden=true;$('reference-progress-bar').hidden=true;$('reference-import').disabled=false;}
+  on('reference-index-only','change',()=>{$('reference-geometry-guids').disabled=$('reference-index-only').checked;});
+  function finishIFC(worker){worker?.terminate();if(ifcWorker===worker)ifcWorker=null;importBusy=false;$('reference-index-only').disabled=false;$('reference-geometry-guids').disabled=$('reference-index-only').checked;$('reference-cancel').hidden=true;$('reference-progress-bar').hidden=true;$('reference-import').disabled=false;}
   on('reference-cancel','click',()=>{importEpoch++;finishIFC(ifcWorker);$('reference-progress').textContent='导入已取消，项目未改变。';});
   function dismissRevision(){pendingRevision=null;$('reference-revision-preview').hidden=true;}
   on('reference-revision-dismiss','click',dismissRevision);
@@ -183,9 +186,10 @@ export function installBimWorkspace(ctx){
     if(revisionId&&!previous)throw new Error('待换版的参考模型已变化。');
     const guidText=$('reference-geometry-guids').value.trim();
     const options={sourceName:file.name};
-    if(guidText)options.geometryGuids=guidText.split(/[\s,，]+/u);
+    if($('reference-index-only').checked)options.indexOnly=true;
+    else if(guidText)options.geometryGuids=guidText.split(/[\s,，]+/u);
     else if(previous?.geometryGuids)options.inheritedGeometryGuids=previous.geometryGuids;
-    const epoch=++importEpoch,originalId=getDocumentId();importBusy=true;$('reference-geometry-guids').disabled=true;$('reference-import').disabled=true;$('reference-cancel').hidden=false;$('reference-progress-bar').hidden=false;$('reference-progress').textContent='正在读取 '+file.name;
+    const epoch=++importEpoch,originalId=getDocumentId(),started=performance.now();importBusy=true;$('reference-index-only').disabled=true;$('reference-geometry-guids').disabled=true;$('reference-import').disabled=true;$('reference-cancel').hidden=false;$('reference-progress-bar').hidden=false;$('reference-progress').textContent='正在读取 '+file.name;
     let worker;
     try{
       const bytes=await file.arrayBuffer();if(epoch!==importEpoch)return;if(getDocumentId()!==originalId)throw new Error('读取文件期间已切换项目，源模型未加入。');
@@ -203,7 +207,7 @@ export function installBimWorkspace(ctx){
           $('reference-revision-summary').textContent=previous.sourceName+' → '+data.model.sourceName+'。共同 GUID '+c.commonGuids+' 个，新增 '+c.addedGuids+' 个，移除 '+c.removedGuids+' 个，类别变化 '+c.classChanges+' 个。'+r.issueIds.length+' 个议题、'+r.rebarIds.length+' 个钢筋宿主共关联 '+r.links.length+' 个源构件。其中 '+lost+' 个原有网格在新版无法出图。原版与新版分别有 '+c.previousWithoutGuid+'、'+c.incomingWithoutGuid+' 个对象缺少 GUID。';
           $('reference-revision-preview').hidden=false;$('reference-progress').textContent='已读取修订，等待核对。';return;
         }
-        commit(importFederationReference(state.project,data.model),'外部 IFC 模型已加入项目');selectedModelId=data.model.id;$('reference-geometry-guids').value='';renderFederation();$('reference-progress').textContent='已导入 '+data.model.name;
+        commit(importFederationReference(state.project,data.model),'外部 IFC 模型已加入项目');selectedModelId=data.model.id;$('reference-geometry-guids').value='';renderFederation();$('reference-progress').textContent='已导入 '+data.model.name+' · '+n((performance.now()-started)/1000,2)+' 秒';
       });
       worker.onerror=event=>{if(epoch!==importEpoch||ifcWorker!==worker)return;finishIFC(worker);attempt(()=>{throw new Error(event.message||'IFC 解析失败');});};
       worker.postMessage({requestId:uid('IFC'),bytes,options},[bytes]);
@@ -239,7 +243,16 @@ export function installBimWorkspace(ctx){
     const rows=m.elements.filter(e=>(e.name+' '+e.guid+' '+e.ifcClass).toLowerCase().includes(query));$('reference-elements').innerHTML=table(['名称 / 原始 GUID','类别 / 几何','操作'],rows.slice(0,300).map(e=>{const id='IFCREF:'+m.id+':'+e.expressId;return [esc(e.name)+'<small class="mono">'+esc(e.guid)+'</small>',esc(e.ifcClass)+'<small>'+esc(e.geometryStatus==='outside-selection'?'几何未选入':e.geometryStatus)+'</small>',`<button class="button" data-reference-object="${esc(id)}">定位</button> <button class="button" data-reference-object="${esc(id)}" data-convert="true" data-model-id="${esc(m.id)}" data-express-id="${e.expressId}">尝试受控转换</button>`];}))+`<p class="workspace-note">显示 ${Math.min(rows.length,300)} / ${rows.length} 项；搜索可缩小列表。转换目前仅接受已经核验的轴对齐箱体类别。</p>`;
     $('reference-diagnostics').innerHTML=(m.diagnostics??[]).map(d=>`<p class="workspace-note"><strong>${esc(d.severity)}</strong> ${esc(d.message??d.code)}</p>`).join('')||'<p class="workspace-note">本次导入无附加诊断。</p>';
   }
-  function renderFederation(){const s=federationSummary(state.project),models=state.project.bim?.federation?.models??[];$('federation-summary').innerHTML=`<span><strong>${s.models}</strong> 个源模型</span><span><strong>${s.elements}</strong> 个源构件</span><span><strong>${n(s.triangles,0)}</strong> 个实际三角面</span>`;$('reference-models').innerHTML=models.map(m=>`<article class="reference-card"><h3>${esc(m.name)}</h3><p>${esc(m.ifcSchema)} · ${m.elements.length} 个对象</p>${m.geometryGuids?'<p>按 GUID 加载几何 · 已选 '+m.geometryGuids.length+' 项 · '+m.elements.filter(e=>e.geometryStatus==='outside-selection').length+' 项几何未选入</p>':''}<p class="mono">${esc(m.sourceSHA256)}</p><div class="workspace-button-row">${[['select','查看'],['revise','换入新版 IFC'],...(m.revisionChange?[['receipt','下载换版记录']]:[]),['visibility',m.visible?'隐藏':'显示'],['remove','移除参考']].map(([action,label])=>`<button class="button" data-reference-action="${action}" data-model-id="${esc(m.id)}">${label}</button>`).join('')}</div></article>`).join('')||'<p class="workspace-note">当前未关联外部 IFC。</p>';populate('reference-placement','id',models);if(models.some(m=>m.id===selectedModelId))$('reference-placement').elements.id.value=selectedModelId;fillPlacement();renderReferenceElements();}
+  function referenceUsage(model){
+    let vertices=0,triangles=0;
+    for(const element of model.elements){
+      if(!element.mesh)continue;
+      vertices+=element.mesh.positions.length/3;
+      triangles+=element.mesh.indices.length/3;
+    }
+    return '<p>导入资源用量 · 顶点 '+n(vertices,0)+' / '+n(FEDERATION_LIMITS.vertices,0)+' · 三角面 '+n(triangles,0)+' / '+n(FEDERATION_LIMITS.triangles,0)+'</p>';
+  }
+  function renderFederation(){const s=federationSummary(state.project),models=state.project.bim?.federation?.models??[];$('federation-summary').innerHTML=`<span><strong>${s.models}</strong> 个源模型</span><span><strong>${s.elements}</strong> 个源构件</span><span><strong>${n(s.triangles,0)}</strong> 个实际三角面</span>`;$('reference-models').innerHTML=models.map(m=>`<article class="reference-card"><h3>${esc(m.name)}</h3><p>${esc(m.ifcSchema)} · ${m.elements.length} 个对象</p>${referenceUsage(m)}${m.geometryGuids?.length===0?'<p>仅索引 · 未加载几何</p>':m.geometryGuids?'<p>按 GUID 加载几何 · 已选 '+m.geometryGuids.length+' 项 · '+m.elements.filter(e=>e.geometryStatus==='outside-selection').length+' 项几何未选入</p>':''}<p class="mono">${esc(m.sourceSHA256)}</p><div class="workspace-button-row">${[['select','查看'],['revise','换入新版 IFC'],...(m.revisionChange?[['receipt','下载换版记录']]:[]),['visibility',m.visible?'隐藏':'显示'],['remove','移除参考']].map(([action,label])=>`<button class="button" data-reference-action="${action}" data-model-id="${esc(m.id)}">${label}</button>`).join('')}</div></article>`).join('')||'<p class="workspace-note">当前未关联外部 IFC。</p>';populate('reference-placement','id',models);if(models.some(m=>m.id===selectedModelId))$('reference-placement').elements.id.value=selectedModelId;fillPlacement();renderReferenceElements();}
 
   on('blender-export','click',async()=>{const source=state.project,scene=await createBimBlenderScene(source);download('TensorArchitect-blender-scene.json',JSON.stringify(scene),'application/json');$('blender-status').textContent='已导出 '+scene.objects.length+' 个真实构件；场景绑定模型修订 '+scene.revision+'。';});
   on('blender-return','click',()=>$('blender-return-file').click());

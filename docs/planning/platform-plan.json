@@ -564,7 +564,7 @@
     {
       "id": "SCN-012",
       "title": "新增类型、复杂几何和规模扩展",
-      "status": "planned",
+      "status": "verified",
       "requirements": [
         "REQ-006",
         "REQ-007",
@@ -577,7 +577,13 @@
         "新增住宅/公共/工业/改造或景观类型复用同一项目合同，明确新增规则和专业需求。",
         "复杂模型与大规模数据按声明范围验证编辑、计算、查看、交付和恢复，性能退化与资源限额可见。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-017/clinic-scale-20261210/README.md",
+        "docs/work-packages/WP-017/clinic-scale-20261210/browser-receipt.json",
+        "docs/work-packages/WP-017/clinic-scale-20261210/exchange-check.json",
+        "docs/work-packages/WP-017/clinic-scale-20261210/scale-check.json",
+        "docs/work-packages/WP-017/clinic-scale-20261210/model-receipt.json"
+      ]
     },
     {
       "id": "SCN-013",
@@ -2098,6 +2104,7 @@
         "server/cde-service.js",
         "server/photo-reconstruction-service.js",
         "server/project-delivery/",
+        "tests/bim-drawings.test.mjs",
         "tests/bim-exchange.test.mjs",
         "tests/bim-federation.test.mjs",
         "tests/cde-service.test.mjs",
@@ -2796,7 +2803,7 @@
       "id": "WP-017",
       "title": "更多类型、美学策略、高阶优化与规模扩展",
       "priority": "P3",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-004",
         "WP-005",

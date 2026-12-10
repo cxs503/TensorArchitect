@@ -1,0 +1,174 @@
+{
+  "projectId": "dossier-7410ec16-5b0a-4904-9190-a80394fcdedb",
+  "typeId": "healthcare.medical-dental-clinic",
+  "sourceToNativeTranslation": [
+    62,
+    -28,
+    -4.57
+  ],
+  "sources": {
+    "Clinic_Architectural.ifc": "2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880",
+    "2013-10-09-Clinic-Design-v14-WORKING-01.xlsx": "ceef8f581a5244fe4de66ab9f1c89e5706f6c57868eeccd4f942f92e429fe5f1",
+    "2013-10-09-Clinic-Handover-v14.xlsx": "cc539fe27e3a8df5c80bc6710c17f96f329c3d5d1b023b4246536333bcd77b7a"
+  },
+  "stages": [
+    {
+      "stage": "envelope",
+      "revision": 3,
+      "key": "building-v1:8204:6627a3a18c827f70",
+      "edgeCount": 28,
+      "totalAreaM2": 77.4008233046584,
+      "rows": [
+        {
+          "objectId": "CLINIC-2A08",
+          "number": "2A08",
+          "guid": "0uLn6BSvvEB8kgChiujNHX",
+          "nativeAreaM2": 11.128240398084984,
+          "sourceFootprintM2": 10.804620396329716,
+          "designCOBieNetM2": 11.746,
+          "handoverCOBieNetM2": 11.746,
+          "nativeMinusHandoverM2": -0.6177596019150169
+        },
+        {
+          "objectId": "CLINIC-2A09",
+          "number": "2A09",
+          "guid": "0uLn6BSvvEB8kgChiujNHk",
+          "nativeAreaM2": 11.013097314233704,
+          "sourceFootprintM2": 10.453985405346419,
+          "designCOBieNetM2": 11.306,
+          "handoverCOBieNetM2": 11.306,
+          "nativeMinusHandoverM2": -0.2929026857662951
+        },
+        {
+          "objectId": "CLINIC-2C02",
+          "number": "2C02",
+          "guid": "0ClPCUC7jCQRnj1dhupHsn",
+          "nativeAreaM2": 11.128240398085211,
+          "sourceFootprintM2": 10.981238398085168,
+          "designCOBieNetM2": 12.003,
+          "handoverCOBieNetM2": 12.003,
+          "nativeMinusHandoverM2": -0.8747596019147892
+        },
+        {
+          "objectId": "CLINIC-2C04",
+          "number": "2C04",
+          "guid": "0ClPCUC7jCQRnj1dhupHst",
+          "nativeAreaM2": 10.924508398084782,
+          "sourceFootprintM2": 10.322813883091928,
+          "designCOBieNetM2": 11.18,
+          "handoverCOBieNetM2": 11.18,
+          "nativeMinusHandoverM2": -0.25549160191521736
+        },
+        {
+          "objectId": "CLINIC-2C06",
+          "number": "2C06",
+          "guid": "0ClPCUC7jCQRnj1dhupHsj",
+          "nativeAreaM2": 10.924508398084967,
+          "sourceFootprintM2": 10.924508398084956,
+          "designCOBieNetM2": 12.003,
+          "handoverCOBieNetM2": 12.003,
+          "nativeMinusHandoverM2": -1.078491601915033
+        },
+        {
+          "objectId": "CLINIC-2C09",
+          "number": "2C09",
+          "guid": "0ClPCUC7jCQRnj1dhupHsa",
+          "nativeAreaM2": 10.924508398084967,
+          "sourceFootprintM2": 10.45981509573649,
+          "designCOBieNetM2": 11.364,
+          "handoverCOBieNetM2": 11.364,
+          "nativeMinusHandoverM2": -0.43949160191503367
+        },
+        {
+          "objectId": "CLINIC-2C14",
+          "number": "2C14",
+          "guid": "0ClPCUC7jCQRnj1dhupHsL",
+          "nativeAreaM2": 11.357719999999787,
+          "sourceFootprintM2": 11.043969999999762,
+          "designCOBieNetM2": 12.01,
+          "handoverCOBieNetM2": 12.01,
+          "nativeMinusHandoverM2": -0.6522800000002125
+        }
+      ]
+    },
+    {
+      "stage": "survey",
+      "revision": 4,
+      "key": "building-v1:9041:3aa5263ebd32fce6",
+      "edgeCount": 50,
+      "totalAreaM2": 74.99095157667423,
+      "rows": [
+        {
+          "objectId": "CLINIC-2A08",
+          "number": "2A08",
+          "guid": "0uLn6BSvvEB8kgChiujNHX",
+          "nativeAreaM2": 10.804620396329653,
+          "sourceFootprintM2": 10.804620396329716,
+          "designCOBieNetM2": 11.746,
+          "handoverCOBieNetM2": 11.746,
+          "nativeMinusHandoverM2": -0.941379603670347
+        },
+        {
+          "objectId": "CLINIC-2A09",
+          "number": "2A09",
+          "guid": "0uLn6BSvvEB8kgChiujNHk",
+          "nativeAreaM2": 10.453985405346373,
+          "sourceFootprintM2": 10.453985405346419,
+          "designCOBieNetM2": 11.306,
+          "handoverCOBieNetM2": 11.306,
+          "nativeMinusHandoverM2": -0.8520145946536264
+        },
+        {
+          "objectId": "CLINIC-2C02",
+          "number": "2C02",
+          "guid": "0ClPCUC7jCQRnj1dhupHsn",
+          "nativeAreaM2": 10.981238398085111,
+          "sourceFootprintM2": 10.981238398085168,
+          "designCOBieNetM2": 12.003,
+          "handoverCOBieNetM2": 12.003,
+          "nativeMinusHandoverM2": -1.0217616019148892
+        },
+        {
+          "objectId": "CLINIC-2C04",
+          "number": "2C04",
+          "guid": "0ClPCUC7jCQRnj1dhupHst",
+          "nativeAreaM2": 10.32281388309191,
+          "sourceFootprintM2": 10.322813883091928,
+          "designCOBieNetM2": 11.18,
+          "handoverCOBieNetM2": 11.18,
+          "nativeMinusHandoverM2": -0.857186116908089
+        },
+        {
+          "objectId": "CLINIC-2C06",
+          "number": "2C06",
+          "guid": "0ClPCUC7jCQRnj1dhupHsj",
+          "nativeAreaM2": 10.924508398084953,
+          "sourceFootprintM2": 10.924508398084956,
+          "designCOBieNetM2": 12.003,
+          "handoverCOBieNetM2": 12.003,
+          "nativeMinusHandoverM2": -1.0784916019150472
+        },
+        {
+          "objectId": "CLINIC-2C09",
+          "number": "2C09",
+          "guid": "0ClPCUC7jCQRnj1dhupHsa",
+          "nativeAreaM2": 10.459815095736488,
+          "sourceFootprintM2": 10.45981509573649,
+          "designCOBieNetM2": 11.364,
+          "handoverCOBieNetM2": 11.364,
+          "nativeMinusHandoverM2": -0.9041849042635128
+        },
+        {
+          "objectId": "CLINIC-2C14",
+          "number": "2C14",
+          "guid": "0ClPCUC7jCQRnj1dhupHsL",
+          "nativeAreaM2": 11.043969999999739,
+          "sourceFootprintM2": 11.043969999999762,
+          "designCOBieNetM2": 12.01,
+          "handoverCOBieNetM2": 12.01,
+          "nativeMinusHandoverM2": -0.9660300000002611
+        }
+      ]
+    }
+  ]
+}
