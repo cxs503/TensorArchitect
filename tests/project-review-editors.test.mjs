@@ -138,3 +138,54 @@ test('reinstalling delegated editors removes old listeners and wrong-container s
   await documentRoot.containers['decision-list'].submit(submitted);assert.equal(saves,1);
   second();assert.ok(Object.values(documentRoot.containers).every(container=>container.listeners.size===0));
 });
+
+test('superseded basis retains exact scope, original sources, conclusion and related reviews across round trips', async()=>{
+  const {addProjectDocument,updateProjectStandard,normalizeProjectDossier}=await import('../dist/core/project-dossier.js');
+  const {createProjectReviewReport}=await import('../dist/core/project-review-report.js');
+  let d=fresh();
+  for(const [id,digest] of [['may','a'],['july','b']])d=addProjectDocument(d,{id,originalName:id+'.pdf',role:'other',bytes:4,sha256:digest.repeat(64)});
+  d=addProjectStandard(d,{id:'wall',title:'Wall',edition:'May',region:'WI',effectiveDate:'2020-05-14',documentIds:['may'],disciplineIds:['hvac','energy'],source:'original',applicability:'applicable',confirmedBy:'historical assessor',rationale:'May only'});
+  const review=(name,taskId,documentIds)=>({id:name,taskId,documentIds,reviewer:'technical',outcome:'needs-information'});
+  d=addProjectReview(d,review('direct','hvac.loads',[]));
+  d=addProjectReview(d,review('cited','structure.analysis',['may']));
+  d=addProjectReview(d,review('unrelated','structure.drawings',[]));
+  assert.ok(!Object.hasOwn(d.standards[0],'history'));
+  assert.deepEqual(updateProjectStandard(d,'wall',{edition:' May ',disciplineIds:['energy','hvac']}),d);
+  const old=d.standards[0],rev=d.sourceRevision;
+  d=updateProjectStandard(d,'wall',{edition:'July',documentIds:['july'],disciplineIds:['energy']});
+  const {history,...current}=d.standards[0],event=history[0];
+  assert.equal(current.applicability,'unconfirmed');assert.equal(current.confirmedBy,'');assert.equal(current.rationale,'');
+  assert.equal(history.length,1);assert.deepEqual(event.basis,old);assert.equal(event.throughRevision,rev);
+  assert.deepEqual(event.reviewIds,['direct','cited']);assert.deepEqual(event.disciplineIds,['hvac','energy']);
+  assert.ok(event.dependentTaskIds.includes('review.acceptance'));assert.ok(event.taskIds.includes('energy.analysis'));
+  const report=createProjectReviewReport({dossier:d});
+  for(const html of [report.html,renderProjectReviewEditors(d).standardsHTML])
+    for(const value of ['依据修订与影响','May only','may.pdf','historical assessor','energy.analysis','cited'])assert.ok(html.includes(value),value);
+  assert.deepEqual(normalizeProjectDossier(JSON.parse(JSON.stringify(d))),d);
+  for(const patch of [{history:[]},{id:'x'}])assert.throws(()=>updateProjectStandard(d,'wall',patch));
+  assert.throws(()=>addProjectStandard(d,{...old,history}));
+  const next=updateProjectStandard(d,'wall',{edition:'May',documentIds:['may']});
+  assert.deepEqual(next.standards[0].history[0],event);assert.equal(next.standards[0].history[1].basis.edition,'July');
+  for(const patch of [{throughRevision:next.sourceRevision},{reviewIds:['unknown']},{basis:{...old,id:'foreign'}}]){
+    const corrupt=structuredClone(next);Object.assign(corrupt.standards[0].history[0],patch);
+    assert.throws(()=>normalizeProjectDossier(corrupt));
+  }
+});
+
+test('calculation receipt verifies the saved project record and reports missing or mismatched evidence',async()=>{
+  const {linkReviewCalculation,verifyReviewCalculation}=await import('../dist/core/project-review/calculation-link.js');
+  const {createProjectReviewReport}=await import('../dist/core/project-review-report.js');
+  const d=fresh(),record={id:'calc-wall',projectId:d.id,sourceRevision:d.sourceRevision,example:false,
+    report:{format:'tensorarchitect-design-calculation',status:'calculated',results:{watts:41}}};
+  const calculationRef=await linkReviewCalculation([record],d.id,d.sourceRevision,record.id);
+  const review={id:'technical',taskId:'energy.analysis',reviewer:'technical',outcome:'needs-information',calculationRef};
+  const withReview=addProjectReview(d,review);const saved=withReview.reviews[0];
+  assert.deepEqual(await verifyReviewCalculation([record],d.id,saved),calculationRef);
+  for(const change of [{projectId:'different'},{sourceRevision:2},{example:true},{report:{...record.report,results:{watts:42}}}])
+    await assert.rejects(verifyReviewCalculation([{...record,...change}],d.id,saved));
+  await assert.rejects(linkReviewCalculation([record,record],d.id,d.sourceRevision,record.id));
+  const missing=createProjectReviewReport({dossier:withReview});
+  assert.ok(missing.summary.unresolved.some(issue=>issue.kind==='review-calculation'&&issue.reviewId==='technical'&&issue.calculationId===record.id));
+  assert.ok(missing.html.includes(calculationRef.sha256));
+  assert.throws(()=>addProjectReview(d,{...review,calculationRef:{id:record.id,sha256:'short'}}));
+});

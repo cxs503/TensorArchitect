@@ -4,6 +4,10 @@
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.
 
+## CTR design-basis revision history and calculation review (2026-12-10 UTC)
+
+The CTR project pairs its May and July REScheck wall assemblies with separate same-revision calculations and page-2 technical review citations. The intake records the former basis, affected tasks and historical review. Each review can verify its calculation digest after receiving the archive. Both remain pending professional disposition. [Case and independent archive reader](work-packages/WP-008/ctr-basis-history-20261210/README.md).
+
 ## HABS stair survey sheets and independent scale controls (2026-12-10 UTC)
 
 WP-007 / WP-016, partial SCN-002 / SCN-006. The intake download reads a received single-view survey scan, verifies the project revision and original bytes, calibrates two axes, and evaluates a separate labelled dimension. Its optional DXF carries millimetres, original and selection digests, and the scale-check disposition on every line. The Emley–Wilde House archive gave independent discrepancies of −10.49 mm and −13.52 mm on two source sheets against a 6.35 mm tolerance. Both are preserved. The real stair turns through three directions, and the bounded half-turn editor explains that its measured evidence can remain in the intake. The receiver restored eleven records and three technical reviews. See [source selections and independent readback](work-packages/WP-007/habs-stair-readback-20261210/README.md). The full SCN-002 still needs a compatible all-stage project or further verified geometry support. The regulatory and contractual receiving dependencies remain open.

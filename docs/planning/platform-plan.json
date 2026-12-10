@@ -555,7 +555,9 @@
         "适用依据替换时标记受影响专业、任务和审阅，保留原设计依据，不无声更新历史结论。",
         "问题和复核绑定当前结果及责任角色，正式签发与待审阶段成果分别管理。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-008/ctr-basis-history-20261210/README.md"
+      ]
     },
     {
       "id": "SCN-012",
@@ -2202,7 +2204,7 @@
       "id": "WP-008",
       "title": "统一标准适用性、问题与专业校审",
       "priority": "P1",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-002",
         "WP-003"
@@ -2251,6 +2253,9 @@
         "tests/project-review-editors.test.mjs",
         "tests/project-review-report.test.mjs",
         "tests/project-review/"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-008/ctr-basis-history-20261210/README.md"
       ]
     },
     {

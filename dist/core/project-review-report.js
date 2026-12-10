@@ -3,6 +3,7 @@
  * No calculation is rerun, no attachment bytes are verified, and no approval
  * is inferred. Equal sourceRevision values do not authenticate project identity.
  */
+import {matchesReviewCalculation} from './project-review/calculation-link.js';
 import {
   normalizeProjectDossier, analyzeProjectDossier, PROJECT_DISCIPLINES,
   PROJECT_DOCUMENT_ROLES, PROJECT_CONDITION_DEFINITIONS, PROJECT_REFERENCE_ASPECTS,
@@ -389,8 +390,14 @@ export function createProjectReviewReport(input) {
   for (const issue of readiness.missingInputs) addIssue(issue.kind, issue.label, issue.message, {sourceId: issue.id});
   for (const task of plan.tasks) {
     taskIssueIds.set(task.id, task.blockers.map(issue => addIssue(issue.kind, issue.label, issue.message, {taskId: task.id, sourceId: issue.id})));
-    if (task.review?.outcome === 'fail') addIssue('failed-review', task.title, '当前修订有未通过的复核记录。', {taskId: task.id, reviewId: task.review.id});
-    if (task.review?.outcome === 'needs-information') addIssue('review-needs-information', task.title, '当前修订的复核要求补充资料。', {taskId: task.id, reviewId: task.review.id});
+    if (task.review?.outcome === 'fail') addIssue('failed-review', task.title, '当前修订有未通过的复核记录。', {taskId: task.id, reviewId: task.review.id, ...(task.review.calculationRef?{calculationId:task.review.calculationRef.id}:{})});
+    if (task.review?.outcome === 'needs-information') addIssue('review-needs-information', task.title, '当前修订的复核要求补充资料。', {taskId: task.id, reviewId: task.review.id, ...(task.review.calculationRef?{calculationId:task.review.calculationRef.id}:{})});
+  }
+  const calcById=new Map(calculations.map(record=>[record.id,record]));
+  for(const review of readiness.reviews){
+    const ref=review.calculationRef;
+    if(ref&&!matchesReviewCalculation(calcById.get(ref.id),dossier.id,review.sourceRevision))
+      addIssue('review-calculation', '复核关联计算待核对', '未找到同项目、同来源版本的关联计算。', {taskId:review.taskId,reviewId:review.id,calculationId:ref.id});
   }
   for (const review of readiness.reviews.filter(row => !row.current)) addIssue('stale-review', '历史复核：' + review.taskId,
     '复核绑定来源修订 ' + review.sourceRevision + '，当前为 ' + dossier.sourceRevision + '；历史结论未作为当前结论。', {reviewId: review.id});
@@ -536,6 +543,17 @@ export function createProjectReviewReport(input) {
       dossier.standards.map(row => [para(row.title) + para('编号：' + display(row.code)) + para('版本：' + display(row.edition))
         + para('地区：' + display(row.region)) + para('施行日期：' + display(row.effectiveDate)),
       para(scopeText(row.disciplineIds)) + statusText(row.applicability), para(row.rationale) + sourceHTML(row) + para('确认人：' + display(row.confirmedBy))]))
+    + (dossier.standards.some(row=>row.history?.length)?table('依据修订与影响',
+      ['变更 / 原依据', '原适用性与来源', '受影响范围与变更前同版复核'],
+      dossier.standards.flatMap(row=>(row.history??[]).map(entry=>{
+        const old=entry.basis;
+        return [para(row.id+' · r'+entry.throughRevision+' → r'+(entry.throughRevision+1))+
+          para([old.title,old.code,old.edition,old.region,old.effectiveDate].filter(Boolean).join(' · ')),
+        para(scopeText(old.disciplineIds))+statusText(old.applicability)+para(old.rationale)+para(old.confirmedBy)+sourceHTML(old),
+        para('变更涉及专业：'+scopeText(entry.disciplineIds))+para('直接任务：'+entry.taskIds.join('、'))+
+          para('下游待核对任务：'+(entry.dependentTaskIds.join('、')||'无'))+
+          para('变更前同版关联复核：'+(entry.reviewIds.join('、')||'无'))];
+      }))) :'')
     + pairs('案例比较维度的覆盖情况', [['状态', label(readiness.referenceCoverage.status)],
       ['所需维度', readiness.referenceCoverage.requiredAspects.map(id => aspectNames.get(id)).join('、')],
       ['已记录覆盖', readiness.referenceCoverage.coveredAspects.map(id => aspectNames.get(id)).join('、')],
@@ -609,6 +627,7 @@ export function createProjectReviewReport(input) {
       readiness.reviews.map(row => [para(row.taskId) + para(row.id) + statusText(row.kind),
         para('来源修订：' + row.sourceRevision) + para(row.current ? '当前修订记录，未独立验真' : '历史记录，已过期') + statusText(row.outcome),
         list(row.evidence) + para('关联资料：' + documentText(row.documentIds))
+        + (row.calculationRef?para('关联计算：'+row.calculationRef.id+' · 登记的 SHA-256：'+row.calculationRef.sha256+'。可在项目复核记录中重新核对摘要。'):'')
         + (row.pdfCitation ? para('PDF 页序 '+row.pdfCitation.page+' · '+documentText([row.pdfCitation.documentId])+' · 引文「'+row.pdfCitation.quote+'」') : '') + para(row.notes)
         + para(row.reviewer + ' · ' + row.reviewedAt)]))));
   append(section('unresolved', '十、未解决事项与后续工作清单',
