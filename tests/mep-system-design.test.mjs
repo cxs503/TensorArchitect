@@ -204,3 +204,6 @@ import './plumbing/hot-water-recirculation.test.mjs';
 
 // Register the specialist fixed-flow supply-duct regression in the root gate.
 import './hvac/supply-duct-balance.test.mjs';
+
+// Integration: execute the reviewed specialist suite in the existing root regression gate.
+import './hvac/pressure-driven-supply-tree.test.mjs';
