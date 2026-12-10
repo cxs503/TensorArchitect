@@ -1,0 +1,128 @@
+{
+  "scipy": "1.17.0",
+  "numpy": "2.3.5",
+  "tolerance": 1e-07,
+  "scope": "Independent generalized eigensolve and static solve on shared assembled K/M. Synthetic, three retained modes. Mesh assembly, component actions and project design not independently verified by this check.",
+  "checks": [
+    {
+      "axis": "+X",
+      "refined": false,
+      "direction": "X",
+      "freeDofs": 24,
+      "residualProjectedKg": 3295.3057070131304,
+      "excitationErrorRelativeToFull": 2.8946515377915976e-15,
+      "sharedCorrectionErrorRelativeToFullStatic": 1.8783734012555627e-14,
+      "massErrorRelativeToRepresented": 1.010549668636587e-16
+    },
+    {
+      "axis": "+X",
+      "refined": false,
+      "direction": "Y",
+      "freeDofs": 24,
+      "residualProjectedKg": 2246.714129126016,
+      "excitationErrorRelativeToFull": 7.655700745072713e-15,
+      "sharedCorrectionErrorRelativeToFullStatic": 2.436772317421612e-14,
+      "massErrorRelativeToRepresented": 1.5158245029548803e-16
+    },
+    {
+      "axis": "+X",
+      "refined": false,
+      "direction": "Z",
+      "freeDofs": 24,
+      "residualProjectedKg": 4238.683438185025,
+      "excitationErrorRelativeToFull": 2.5572995395413356e-16,
+      "sharedCorrectionErrorRelativeToFullStatic": 3.678861581518449e-14,
+      "massErrorRelativeToRepresented": 0.0
+    },
+    {
+      "axis": "+X",
+      "refined": true,
+      "direction": "X",
+      "freeDofs": 43,
+      "residualProjectedKg": 3529.1723645650577,
+      "excitationErrorRelativeToFull": 9.253692392266832e-11,
+      "sharedCorrectionErrorRelativeToFullStatic": 2.1220325920900574e-10,
+      "massErrorRelativeToRepresented": 3.93730361894187e-12
+    },
+    {
+      "axis": "+X",
+      "refined": true,
+      "direction": "Y",
+      "freeDofs": 43,
+      "residualProjectedKg": 2238.7266363713466,
+      "excitationErrorRelativeToFull": 4.6916078327549405e-11,
+      "sharedCorrectionErrorRelativeToFullStatic": 5.4384880992050294e-11,
+      "massErrorRelativeToRepresented": 4.02845519905289e-12
+    },
+    {
+      "axis": "+X",
+      "refined": true,
+      "direction": "Z",
+      "freeDofs": 43,
+      "residualProjectedKg": 4473.179504712987,
+      "excitationErrorRelativeToFull": 6.190563234806937e-12,
+      "sharedCorrectionErrorRelativeToFullStatic": 3.8150093376115335e-11,
+      "massErrorRelativeToRepresented": 6.614506921984932e-16
+    },
+    {
+      "axis": "+Y",
+      "refined": false,
+      "direction": "X",
+      "freeDofs": 24,
+      "residualProjectedKg": 2246.7141291260155,
+      "excitationErrorRelativeToFull": 4.689536333743331e-14,
+      "sharedCorrectionErrorRelativeToFullStatic": 1.5243248246884756e-13,
+      "massErrorRelativeToRepresented": 1.5158245029548803e-16
+    },
+    {
+      "axis": "+Y",
+      "refined": false,
+      "direction": "Y",
+      "freeDofs": 24,
+      "residualProjectedKg": 3295.305707013131,
+      "excitationErrorRelativeToFull": 3.485966989711032e-14,
+      "sharedCorrectionErrorRelativeToFullStatic": 2.2329119883987893e-13,
+      "massErrorRelativeToRepresented": 1.010549668636587e-16
+    },
+    {
+      "axis": "+Y",
+      "refined": false,
+      "direction": "Z",
+      "freeDofs": 24,
+      "residualProjectedKg": 4238.683438185025,
+      "excitationErrorRelativeToFull": 8.521098752655532e-16,
+      "sharedCorrectionErrorRelativeToFullStatic": 1.359693382349908e-13,
+      "massErrorRelativeToRepresented": 1.653626730496233e-16
+    },
+    {
+      "axis": "+Y",
+      "refined": true,
+      "direction": "X",
+      "freeDofs": 43,
+      "residualProjectedKg": 2238.7266363943518,
+      "excitationErrorRelativeToFull": 7.275834005879774e-11,
+      "sharedCorrectionErrorRelativeToFullStatic": 8.470724327414545e-11,
+      "massErrorRelativeToRepresented": 3.639494631594668e-12
+    },
+    {
+      "axis": "+Y",
+      "refined": true,
+      "direction": "Y",
+      "freeDofs": 43,
+      "residualProjectedKg": 3529.172364547546,
+      "excitationErrorRelativeToFull": 1.2303245618332172e-10,
+      "sharedCorrectionErrorRelativeToFullStatic": 2.8040269805923965e-10,
+      "massErrorRelativeToRepresented": 7.828829337894502e-12
+    },
+    {
+      "axis": "+Y",
+      "refined": true,
+      "direction": "Z",
+      "freeDofs": 43,
+      "residualProjectedKg": 4473.179504713143,
+      "excitationErrorRelativeToFull": 3.895420761781677e-12,
+      "sharedCorrectionErrorRelativeToFullStatic": 2.4286412986970278e-11,
+      "massErrorRelativeToRepresented": 2.893846778368408e-14
+    }
+  ]
+}
