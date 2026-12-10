@@ -1,0 +1,288 @@
+{
+  "issue": "https://github.com/cxs503/TensorArchitect/issues/94",
+  "parentRevision": "c63885140e788448c5145a3f2c6c278aba5c34cd",
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-019",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "classification": "Public synthetic optical device and route envelopes. Local kernel verification.",
+  "implementationBlob": "ff1e32f48cd26d28d3f0818bd82d3c71c5fcd591",
+  "regressionBlob": "a67053ae7ceaef7820b7483034f10ea086cbcdc8",
+  "referenceBlob": "2cd4ee6c3c2095141efa7abad83558c79f697f6e",
+  "units": {
+    "length": "m",
+    "attenuation": "dB/km",
+    "lossAndMargin": "dB",
+    "power": "dBm"
+  },
+  "comparisonSemantics": "Every finite accepted Number is interpreted using its canonical round-trippable decimal spelling. Integer coefficients and powers of ten preserve sums, differences and per-kilometre products. The unchanged inclusive limits apply to exact quantities. Report fields remain Numbers. Check.comparison reports below/equal/above even when displayed Numbers round to the same value.",
+  "bounds": "At most 300 fibers and 300 components in each of two passive directional paths. Fractional digits and exponents are bounded by finite Number representations. Input parsing limits the decimal information available to this numeric API.",
+  "independentReference": "Python fractions.Fraction on the synthetic inputs, 22 directed cases for both route orientations plus 256 fixed-seed asymmetric duplex cases. The reference compares all three decisions per direction exactly and five numeric readouts per direction with the existing absolute ceiling 1e-10. The engineering suite separately checks 200 pairs against linear optical power in mW with the existing relative ceiling 1e-10.",
+  "command": "python docs/work-packages/WP-014/verify-optical-decimal.py",
+  "parentReproduction": "Run the same command with the path to the optical-link-budget.js checked out at parentRevision as its sole argument.",
+  "parent": {
+    "duplexCases": 278,
+    "directions": 556,
+    "checks": 1668,
+    "maxAbsReadoutError": 1.8189894035458565e-12,
+    "verdictDifferences": [
+      {
+        "case": "aToB/length/1.3",
+        "path": "aToB",
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "case": "aToB/reserve/2.9999999999999996",
+        "path": "aToB",
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "case": "aToB/reserve/3",
+        "path": "aToB",
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "case": "aToB/overload/0.1",
+        "path": "aToB",
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "case": "aToB/overload/0.10000000000000002",
+        "path": "aToB",
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "case": "aToB/hidden-overload/0.09999999999999999",
+        "path": "aToB",
+        "expected": [
+          true,
+          true,
+          false
+        ],
+        "observed": [
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "case": "bToA/length/1.3",
+        "path": "bToA",
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          false,
+          true,
+          true
+        ]
+      },
+      {
+        "case": "bToA/reserve/2.9999999999999996",
+        "path": "bToA",
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "case": "bToA/reserve/3",
+        "path": "bToA",
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "case": "bToA/overload/0.1",
+        "path": "bToA",
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "case": "bToA/overload/0.10000000000000002",
+        "path": "bToA",
+        "expected": [
+          true,
+          true,
+          true
+        ],
+        "observed": [
+          true,
+          true,
+          false
+        ]
+      },
+      {
+        "case": "bToA/hidden-overload/0.09999999999999999",
+        "path": "bToA",
+        "expected": [
+          true,
+          true,
+          false
+        ],
+        "observed": [
+          true,
+          true,
+          true
+        ]
+      }
+    ]
+  },
+  "corrected": {
+    "duplexCases": 278,
+    "directions": 556,
+    "checks": 1668,
+    "maxAbsReadoutError": 0,
+    "verdictDifferences": []
+  },
+  "examples": [
+    {
+      "case": "length, inclusive",
+      "lengthsM": [
+        0.8,
+        0.4,
+        0.1
+      ],
+      "limitM": 1.3,
+      "expected": "equal, pass"
+    },
+    {
+      "case": "sensitivity, inclusive",
+      "txMinDbm": -4,
+      "fiber": [
+        100,
+        0.1
+      ],
+      "componentLossDb": 1.1,
+      "sensitivityDbm": -8.11,
+      "reserveDb": 3,
+      "expected": "equal, pass"
+    },
+    {
+      "case": "overload, inclusive",
+      "txMaxDbm": 0.4,
+      "minimumLossDb": 0.3,
+      "overloadDbm": 0.1,
+      "expected": "equal, pass"
+    },
+    {
+      "case": "true overload formerly accepted",
+      "txMaxDbm": 0.3,
+      "minimumLossDb": 0.2,
+      "overloadDbm": 0.09999999999999999,
+      "headroomDb": -1e-17,
+      "expected": "below, fail"
+    },
+    {
+      "case": "positive loss below report precision",
+      "txMinDbm": -4,
+      "sensitivityDbm": -4.1,
+      "lengthM": 0.001,
+      "fiberRateDbPerKm": 5e-324,
+      "lossDbExact": "5e-330",
+      "reserveDb": 0.1,
+      "expected": "below, fail"
+    }
+  ],
+  "localChecks": [
+    {
+      "command": "node --test --test-isolation=none tests/intelligent/optical-link-budget.test.mjs",
+      "passed": 11,
+      "failed": 0
+    },
+    {
+      "command": "node --test --test-isolation=none tests/mep-system-design.test.mjs",
+      "passed": 84,
+      "failed": 0
+    },
+    {
+      "command": "node --test --test-isolation=none tests/specialist-test-registration.test.mjs",
+      "passed": 3,
+      "failed": 0,
+      "nestedSuites": 21,
+      "unregistered": []
+    },
+    {
+      "command": "npm run plan:check",
+      "outcome": "pass"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "outcome": "pass"
+    }
+  ],
+  "scopeLimit": "Manufacturer performance, field measurements, project route bindings, installed link operation and professional sign-off require their own evidence."
+}
