@@ -61,3 +61,5 @@ test('rejects shifted, missing, duplicate, conflicting and unsupported inputs',(
   const p=fixture();change(p);assert.throws(()=>solvePlateFrameCoupling(p));
  }
 });
+
+import './wall-plate-frame.test.mjs';
