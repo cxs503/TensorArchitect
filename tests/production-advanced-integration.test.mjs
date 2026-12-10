@@ -91,3 +91,7 @@ test('explicit open-hole mesh uses the same Agent and production task, actual me
  const d=await createProductionDelivery(w,{createdAt:'2026-12-10T00:00:00Z'}),files=new Map(d.files.map(f=>[f.name,f.content])),index=JSON.parse(files.get('tasks/open-plate/tables-index.json'));assert.equal(index.find(t=>t.id==='plate-element-loads').rowCount,8);assert.ok(files.get('tasks/open-plate/tables/plate-element-loads.csv').includes('Synthetic'));assert.ok(d.sheets.some(s=>s.taskId==='open-plate'&&s.sourceReferences.some(r=>r.diagramId==='plate-analysis-mesh'&&r.sourceLineCount===24)));for(const f of d.manifest.files)assert.equal(createHash('sha256').update(files.get(f.name)).digest('hex'),f.sha256);assert.equal(d.report.readyForConstruction,false);
  a.input.model.elements[0].pressurePa=null;const rejected=await runDesignProduction(w);assert.equal(rejected.tasks[1].status,'blocked');assert.equal(rejected.tasks[0].status,'blocked');
 });
+
+// Register nested professional and project regressions in the normal test gate.
+import './plumbing/gravity-drainage.test.mjs';
+import './project-tasks/gravity-drainage-production.test.mjs';
