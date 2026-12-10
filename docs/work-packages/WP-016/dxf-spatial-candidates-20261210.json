@@ -1,0 +1,40 @@
+{
+  "workPackages": ["WP-007", "WP-016"],
+  "requirements": ["REQ-003", "REQ-004", "REQ-006", "REQ-027", "REQ-028"],
+  "scenarios": ["SCN-003", "SCN-006"],
+  "base": "654d33058fa9fec7c199a91967d2eadc19cb56a5",
+  "initialDependencyHead": "30fffdb69b3889c6ea0cb89147f5848445bc592b",
+  "branch": "agent/bim-cad/dxf-spatial-candidates-20261210",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7575392682",
+  "rebaseline": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7575484691",
+  "runtime": "Python 3.13.5; ezdxf 1.4.4",
+  "localExecution": "Exact detached no-checkout main HEAD reconstructed; unchanged planar module and two existing tests restored and matched main Git blob IDs. Full checkout unavailable (git ls-remote DNS failure).",
+  "verifiedDependencyBlobs": {
+    "scripts/project-acceptance/dxf-instance-intake.py": "24b80c65cd8e2f4145f99ca81b28b38b17ac7a11",
+    "tests/project-acceptance/test_dxf_instance_intake.py": "cd108a94a285507d8e01b7a7ac70eec9be0b1ff2",
+    "tests/project-acceptance/test_dxf_unit_evidence.py": "6ff5cbed82f90c2ec3b96b10ef6ef15afd7de800"
+  },
+  "testedNewBlobs": {
+    "scripts/project-acceptance/dxf-spatial-candidates.py": "09faeca07296446351c16bd213eed473f8448141",
+    "tests/project-acceptance/test_dxf_spatial_candidates.py": "d510fcb134afaa749c38700ce8c3769d1c219a8f"
+  },
+  "commands": [
+    {"command": "python -m py_compile scripts/project-acceptance/dxf-spatial-candidates.py", "exit": 0},
+    {"command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_spatial_candidates.py' -v", "exit": 0, "passed": 7, "failed": 0},
+    {"command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v", "exit": 0, "passed": 18, "failed": 0, "repeatOnExactMain": true},
+    {"command": "npm run plan:check", "exit": 254, "error": "ENOENT package.json, incomplete no-checkout worktree"},
+    {"command": "npm run plan:render -- --check", "exit": 254, "error": "ENOENT package.json, incomplete no-checkout worktree"}
+  ],
+  "reference": {
+    "scope": "public synthetic ASCII and binary DXF, independent hand-composed nested affine transforms, source metric coordinates and orthogonal projection",
+    "toleranceMetres": 1e-10,
+    "expectedNestedEndpointsMetres": [[0.1095, 0.196, 0.266], [0.1105, 0.184, 0.258]],
+    "expectedProjectionUVMetres": [[0.016, 0.0095], [0.008, 0.0105]],
+    "expectedSignedDistanceMetres": [-0.004, -0.016],
+    "expectedAttributeAnchorMetres": [0.1015, 0.194, 0.297],
+    "expectedEditedEndpointMetres": [0.1105, 0.184, 0.254]
+  },
+  "negativeCases": ["unit evidence absent or tampered", "projection absent pair, bad digest, source/unit mismatch, invalid axis, conflict, duplicate field", "unsupported circle or array insert with subtree skipped", "non-finite LINE and ATTRIB, valid siblings retained", "fatal entity/point budget and recursion or audit failure propagate", "planar adapter still rejects nonplanar source", "source bytes unchanged after editing a separate saved file"],
+  "limitations": ["candidate only, CLI exit 2 even if all bounded entities are supported", "modelspace only; default normal, straight geometry, baseline attribute anchors; no curves, wide polyline, arbitrary OCS or native DWG/SKP/BIM", "projection uses explicitly evidenced orthonormal basis in source-local metric world coordinates, not legacy planar XY mapping; no georeferencing or identity authentication", "strict parse/audit and fatal conditions remain mandatory; unsupported or rejected subtrees are explicitly not inspected", "nested regression registration, private source acceptance and actual project integration remain the integration owner's responsibility", "no private data, merge, deployment or engineering approval"],
+  "scenarioAcceptance": false
+}
