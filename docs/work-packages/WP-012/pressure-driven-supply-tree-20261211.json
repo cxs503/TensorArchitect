@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-11",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "98315ad24e32069989f853aaf910470e0d2eea02",
+  "branch": "agent/mep/pressure-driven-supply-tree-20261211",
+  "source": "public synthetic cases only",
+  "method": "Steady constant-density radial tree, common outlet total pressure reference, positive terminal quadratic resistance, nonnegative duct quadratic resistance. Series K addition and parallel conductance 1/sqrt(K) addition; distribute pressure and flow, check node mass, component pressure and mechanical power balance.",
+  "units": {
+    "lossK": "Pa/(m3/s)^2",
+    "flow": "m3/s",
+    "pressure": "Pa",
+    "power": "W"
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/hvac/pressure-driven-supply-tree.test.mjs",
+    "first": {
+      "tests": 4,
+      "pass": 3,
+      "fail": 1,
+      "exit": 1,
+      "failedTest": "zero pressure, zero duct loss, service and coefficient limits",
+      "error": "3.333333333333334 != 4.444444444444445",
+      "cause": "reference mistakenly retained duct resistance after setting all duct losses to zero; correct terminal-only equivalent (1/sqrt(30)+1/sqrt(7.5))^-2=10/3; source unchanged, same threshold"
+    },
+    "final": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "exit": 0,
+      "manufacturedCases": 250,
+      "invalidInputs": 20,
+      "maxNormalizedError": 3.637978807091713e-12,
+      "predeclaredTolerance": 1e-10,
+      "sourceBlob": "95b4d20f88e63563369faa98bfde84b2510d2254",
+      "testBlob": "a27933c3cdffa389cc3645e95acff6ab6132eee0"
+    }
+  },
+  "independentReference": "Seed 710238. Prescribe monotone node pressures and independent leaf flows, sum leaf flows into ancestor edges, derive each edge and terminal K from local pressure drop/Q^2; compare recovered flows, pressure, losses and power. Also analytic asymmetric branch, zero pressure, zero duct loss, extreme coefficient contrast, failed service and coefficient-domain limits.",
+  "example": {
+    "inletTotalPressurePa": 90,
+    "equivalentLossK": 9.444444444444445,
+    "totalFlowM3S": 3.086974532565159,
+    "terminalFlowM3S": [
+      1.0289915108550531,
+      2.0579830217101063
+    ],
+    "trunkOutletTotalPressurePa": 42.35294117647059,
+    "airPowerW": 277.82770793086434,
+    "powerResidualW": -5.684341886080802e-14,
+    "maxNodeMassResidualKgS": 5.329070518200751e-16,
+    "maxPressureResidualPa": 7.105427357601002e-15
+  },
+  "limitations": [
+    "Given inlet pressure, not coupled fan curve or validated actual fan point.",
+    "Out-of-coefficient-range outputs are provisional model diagnostics; no engineering pass.",
+    "No loops, leaks, reversal, differing outlet reference, static pressure conversion, dynamic control, geometry-derived coefficients or actual equipment data.",
+    "No regulatory compliance or professional approval. Shared registration, BIM binding and fan interface with PR127 require integration owner."
+  ],
+  "gates": {
+    "gitLsRemote": "exit 128 Could not resolve host: github.com; no complete local worktree",
+    "planCheck": "not executed locally",
+    "planRenderCheck": "not executed locally",
+    "fullCI": "not yet verified"
+  }
+}
