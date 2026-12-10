@@ -163,3 +163,53 @@ test('delivery index refuses nonexistent calculation books and escapes labels wi
  await assert.rejects(createProductionDeliveryIndex({baseline:packet.projectBaseline,report:packet.report,sheets:packet.sheets,files,cadBatches:packet.cadBatches}),error=>error.code==='MISSING_DELIVERY_FILE');
  const inline=productionDeliveryIndexHTML(packet.deliveryIndex,{links:false});assert.doesNotMatch(inline,/<img|<a\b/);assert.match(inline,/&lt;img/);
 });
+
+test('stage delivery preserves competing and historical opinions and requests action only for current changes', async t => {
+ const f = await fixture(t, {withModel: false});
+ const resultSHA256 = f.controller.state().report.tasks[0].resultSHA256;
+ const common = {taskId: 'pump', role: 'checker', reviewer: '复核人 <A>', date: options.createdAt, resultSHA256};
+ const reviews = [
+  {...common, id: 'old', resultSHA256: '0'.repeat(64), decision: 'changes-requested', note: '退回旧版'},
+  {...common, id: 'fix', decision: 'changes-requested', note: '检查 <管径>, "20"\n见图二'},
+  {...common, id: 'other', decision: 'accepted', note: '另一位的同版意见'},
+  {...common, id: 'fix-two', decision: 'changes-requested', note: '=仅作为文字'},
+ ];
+ f.controller.edit(w => { w.reviews = reviews; });
+ await f.controller.run(options);
+ const packet = await f.export(), archive = await readBCFArchive(packet.bytes);
+ const read = name => decode.decode(archive.get(name));
+ const index = JSON.parse(read('delivery-index.json')), report = JSON.parse(read('production-report.json'));
+ assert.deepEqual(index.reviews, report.reviews);
+ assert.deepEqual(index.reviews.map(r => r.status), ['stale-record', 'current-record', 'current-record', 'current-record']);
+ assert.deepEqual(index.issues.filter(i => i.kind === 'review-change-request').map(i => i.reviewId), ['fix', 'fix-two']);
+ assert.equal(new Set(index.issues.filter(i => i.reviewId).map(i => i.id)).size, 2);
+ assert.ok(index.reviews.every(r => r.professionalSignoff === false && r.identityVerified === false));
+ assert.equal(index.engineeringApproved, false);
+ assert.equal(index.readyForConstruction, false);
+ assert.equal(index.tasks[0].resultSHA256, resultSHA256);
+ for (const html of [read('delivery-index.html'), productionDeliveryIndexHTML(index, {links: false})]) {
+  assert.match(html, /本版校审意见/);
+  assert.match(html, /要求修改 2 条/);
+  assert.match(html, /另一位的同版意见/);
+  assert.match(html, /<details><summary>历史校审意见（1）<\/summary>[^]*退回旧版[^]*<\/details>/);
+  assert.match(html, /检查 &lt;管径&gt;, &quot;20&quot;/);
+  assert.doesNotMatch(html, /复核人 <A>/);
+ }
+ const csv = read('missing-and-review.csv');
+ assert.match(csv, /"类型","专业","任务","参数","内容"/);
+ assert.match(csv, /"review-change-request","plumbing","pump","","检查 <管径>, ""20""\n见图二","fix"/);
+ assert.match(csv, /"historical-review","plumbing","pump","","退回旧版","old"/);
+ assert.match(csv, /"current-review","plumbing","pump","","另一位的同版意见","other"/);
+ assert.match(csv, /"'=仅作为文字"/);
+ assert.equal(csv.split('"fix-two"').length - 1, 1);
+ assert.ok(csv.includes(resultSHA256));
+ const legacy = {...index}; delete legacy.reviews;
+ assert.match(productionDeliveryIndexHTML(legacy), /production-report\.json/);
+});
+
+test('empty current review list remains explicit in an exported stage index', async t => {
+ const f = await fixture(t, {withModel: false});
+ const packet = await f.export();
+ assert.deepEqual(packet.deliveryIndex.reviews, []);
+ assert.match(productionDeliveryIndexHTML(packet.deliveryIndex), /本版暂无校审记录/);
+});

@@ -1,5 +1,6 @@
 /** Project-bound stage deliveries. A source snapshot is evidence of content, never professional approval. */
 import {normalizeBuildingProject, buildingProjectKey} from '../building-project.js';
+import {REVIEW_CHANGE, productionReviewsHTML} from './production-reviews.js';
 import {buildingDrawingFileId} from '../building-drawings.js';
 import {checkJSON, plain, text, id, clone, hashJSON, sha256, utf8, escapeHTML, validateFileNames} from '../production-data.js';
 
@@ -135,7 +136,7 @@ export async function createProductionDeliveryIndex({baseline, report, sheets, f
     baselineFile: requiredFile('project-baseline.json'), baselineSHA256: fileIndex.find(file => file.name === 'project-baseline.json').sha256, project: clone(baseline.project), model: clone(baseline.model), production: clone(baseline.production),
     scope: 'stage-delivery', tasks: taskIndex, models: modelFiles, files: fileIndex,
     cad: {drawingCount: sheets.length, batchCount: cadBatches.batchCount, conversionPerformed: false, status: 'dxf-packaged-dwg-conversion-not-performed'},
-    issues: clone(report.issues), coverage: clone(report.coverage),
+    issues: clone(report.issues), reviews: clone(report.reviews), coverage: clone(report.coverage),
     engineeringApproved: false, regulatoryComplianceChecked: false, readyForConstruction: false};
 }
 
@@ -143,8 +144,9 @@ export async function createProductionDeliveryIndex({baseline, report, sheets, f
 export function productionDeliveryIndexHTML(index, {links = true} = {}) {
   const e = escapeHTML, file = (path, label) => path ? links ? '<a href="' + e(path) + '">' + e(label) + '</a>' : e(label) : '未生成';
   const rows = index.tasks.map(task => '<tr><td>' + e(task.discipline) + '</td><td>' + e(task.title) + '</td><td>' + e(task.status) + (task.resultUse !== 'stage-result' ? ' · 待处理 / 诊断' : '') + '</td><td>' + file(task.calculationBook, '计算书') + '</td><td>' + task.drawings.map(drawing => file(drawing.dxf, drawing.title + ' DXF') + ' / ' + file(drawing.svg, 'SVG')).join('<br>') + '</td></tr>').join('');
+  const executionIssues = index.issues.filter(issue => issue.kind !== REVIEW_CHANGE);
   const model = index.model?.included ? '模型文档 ' + index.model.documentId + ' · 保存版次 ' + index.model.revision : '本包未关联 BIM，仅包含当前独立任务成果';
-  return '<section class="production-delivery-index"><h3>本次项目交付基线</h3><p>' + e(index.project.name) + ' · 项目版次 ' + index.project.revision + ' · 生产输入保存版次 ' + index.production.revision + '</p><p>' + e(model) + '</p><p>所有文件来自本次冻结输入与实际重算。此为阶段成果，缺项和失败保留；未声明工程批准或完整施工图完成。</p><h3>实际计算书与图纸</h3><div class="production-table-scroll"><table><thead><tr><th>专业</th><th>任务</th><th>本次状态</th><th>计算书</th><th>实际图纸</th></tr></thead><tbody>' + rows + '</tbody></table></div><h3>实际模型文件</h3><ul>' + (index.models.length ? index.models.map(model => '<li>' + file(model.name, model.name) + ' · ' + (model.role === 'task-generated-separate-model' ? '独立任务生成模型，未自动回写原 BIM' : '来源模型协调成果') + '</li>').join('') : '<li>未生成 BIM 模型</li>') + '</ul><h3>待补与待修正</h3><ul>' + (index.issues.length ? index.issues.map(issue => '<li>' + e(issue.message) + '</li>').join('') : '<li>本次已配置任务无执行阻断；专业完整范围仍须按下列清单继续。</li>') + '</ul><details><summary>各专业尚未完成的设计范围</summary><ul>' + index.coverage.map(coverage => '<li>' + e(coverage.label) + '：' + e(coverage.remainingScope.join('；')) + '</li>').join('') + '</ul></details><p>本包 CAD 已包含 DXF；DWG 转换尚未执行。完整文件摘要见 manifest.json，模型生成任务和来源分别保留。</p></section>';
+  return '<section class="production-delivery-index"><h3>本次项目交付基线</h3><p>' + e(index.project.name) + ' · 项目版次 ' + index.project.revision + ' · 生产输入保存版次 ' + index.production.revision + '</p><p>' + e(model) + '</p><p>所有文件来自本次冻结输入与实际重算。此为阶段成果，缺项和失败保留；未声明工程批准或完整施工图完成。</p><h3>实际计算书与图纸</h3><div class="production-table-scroll"><table><thead><tr><th>专业</th><th>任务</th><th>本次状态</th><th>计算书</th><th>实际图纸</th></tr></thead><tbody>' + rows + '</tbody></table></div><h3>实际模型文件</h3><ul>' + (index.models.length ? index.models.map(model => '<li>' + file(model.name, model.name) + ' · ' + (model.role === 'task-generated-separate-model' ? '独立任务生成模型，未自动回写原 BIM' : '来源模型协调成果') + '</li>').join('') : '<li>未生成 BIM 模型</li>') + '</ul>' + productionReviewsHTML(index.reviews) + '<h3>待补与待修正</h3><ul>' + (executionIssues.length ? executionIssues.map(issue => '<li>' + e(issue.message) + '</li>').join('') : '<li>本次已配置任务无执行阻断；专业完整范围仍须按下列清单继续。</li>') + '</ul><details><summary>各专业尚未完成的设计范围</summary><ul>' + index.coverage.map(coverage => '<li>' + e(coverage.label) + '：' + e(coverage.remainingScope.join('；')) + '</li>').join('') + '</ul></details><p>本包 CAD 已包含 DXF；DWG 转换尚未执行。完整文件摘要见 manifest.json，模型生成任务和来源分别保留。</p></section>';
 }
 
 export function renderProductionDeliveryIndex(index) {
