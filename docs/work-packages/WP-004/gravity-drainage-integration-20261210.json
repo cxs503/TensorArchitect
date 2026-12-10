@@ -1,0 +1,26 @@
+{
+  "workPackage": "WP-004",
+  "relatedWorkPackage": "WP-013",
+  "requirements": ["REQ-008", "REQ-017", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-008"],
+  "baseSource": "ce0e1e3bff8095ab04dd0656468d8df1daf9b9dc",
+  "restoration": "Exact prior main 3d9c9d5c7bc424373bbe2e183d235c5199c090fd release source/vendor ZIP; PR55 only adds three files. Kernel and nested test restored with exact Git blob identities 58e058376490ca24073275783d01374c1889eec4 and 8da62c8bfae1681db9e168169215d6de415a008a. No Git checkout or production writes.",
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "commands": ["node --test tests/project-tasks/gravity-drainage-production.test.mjs", "node --test --test-concurrency=2 tests/design-production.test.mjs tests/production-advanced-integration.test.mjs"],
+    "standalone": {"passed": 5, "failed": 0},
+    "combined": {"passed": 40, "failed": 0},
+    "planningChecks": ["npm run plan:check passed", "npm run plan:render -- --check passed"],
+    "kernelRegression": "Nested kernel 5 tests included by root production-advanced-integration import.",
+    "scope": "Public synthetic current BIM pipe, actual solver, source and hash binding, project task, Agent catalog, stage CAD/CSV/HTML and manifest verification. Historical 28-task example retained; 36 discoverable tools. Full CI pending."
+  },
+  "independentReference": {
+    "geometry": "Douter=.22 m, wall=.01 m, horizontal run=10 m, centerline drop=.1 m, hence D=0.2 m and S=.01.",
+    "halfFullFormula": "pi*D^2/8*(D/4)^(2/3)*sqrt(S)/n",
+    "halfFullCapacityM3s": 0.016399220082825544,
+    "normalDepthReferenceM": 0.05278070065833162,
+    "normalDepthReferenceBasis": "Prior kernel benchmark independent strip integration/inverse; retained in WP-013 evidence. Relative half-full and geometry tolerance 1e-10; depth and discharge tolerance 1e-8."
+  },
+  "negativeChecks": ["Missing object reference", "Changed project and full digest stale", "Reversed flow direction", "Absent explicit gravity service", "Wrong plumbing system", "Absent roughness or allowable-fill source", "Capacity exceeded and dependent task blocked"],
+  "limitations": ["One explicit uniform straight hollow circular BIM pipe. Flow direction and service must be provided; source text is retained, not authenticated.", "Steady uniform free surface Manning branch only, no network, backwater, pressure, ventilation, fixture-demand derivation or code checking.", "Stage CAD is a centerline plan with source coordinates and schedules, not installation drawings or final receiving acceptance.", "No actual engineering approval or deployment claim. Broader work packages and scenarios remain open."]
+}

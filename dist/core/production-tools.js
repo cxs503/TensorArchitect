@@ -5,6 +5,7 @@ import {listArchitecturalDesignTools,runArchitecturalDesignTool} from './archite
 import {listReinforcementDesignTools,runReinforcementDesignTool} from './reinforcement-design.js';
 import {listStructuralAdvancedTools,runStructuralAdvancedTool} from './structural-advanced-tools.js';
 import {listPlateProductionTools,runPlateProductionTool} from './structural/plate-production-tools.js';
+import {listGravityDrainageProductionTools,runGravityDrainageProductionTool} from './project-tasks/gravity-drainage-production.js';
 import {listPlaneStressTools,runPlaneStressTool} from './structural-plane-stress-tools.js';
 import {listMepAdvancedTools,runMepAdvancedTool} from './mep-advanced-tools.js';
 import {listBuildingThermalTools,runBuildingThermalTool} from './building-thermal-tools.js';
@@ -21,7 +22,7 @@ const extras=[
  {id:'energy.operational.compare',name:'同服务边界能源方案比较',discipline:'energy',description:'核对同服务边界后比较供能、光伏和碳排差异。',inputExample:{baseline:baselineExample,design:energyExample},inputUnits:{energy:'kWh',carbon:'kgCO2e',reduction:'1'},limitations:['仅允许相同热服务、辅助用电需求、时段及碳因子；不替代全年建筑能耗模拟。'],sources:[]},
  ...listDesignCalculators().map(t=>({...t,discipline:t.id.startsWith('hvac.')?'hvac':t.id.startsWith('electrical.')?'electrical':'plumbing'})),
 ];
-export function listNewProfessionalTools(){return clone([...listArchitecturalDesignTools(),...listStructuralDesignTools(),...listMepSystemDesignTools(),...listReinforcementDesignTools(),...listStructuralAdvancedTools(),...listPlaneStressTools(),...listPlateProductionTools(),...listMepAdvancedTools(),...listBuildingThermalTools()]);}
+export function listNewProfessionalTools(){return clone([...listArchitecturalDesignTools(),...listStructuralDesignTools(),...listMepSystemDesignTools(),...listReinforcementDesignTools(),...listStructuralAdvancedTools(),...listPlaneStressTools(),...listPlateProductionTools(),...listMepAdvancedTools(),...listGravityDrainageProductionTools(),...listBuildingThermalTools()]);}
 export function listProductionTools(){return clone([...listNewProfessionalTools(),...extras]);}
 const extraOutputUnits={
  'hvac.ventilation-demand':{'results.results.outdoorAirLS':'L/s','results.results.outdoorAirM3S':'m³/s','results.results.outdoorAirM3H':'m³/h'},
@@ -67,6 +68,7 @@ export async function runProductionTool(toolId,input){
  else if(listStructuralAdvancedTools().some(t=>t.id===toolId))result=await runStructuralAdvancedTool(toolId,input);
  else if(listPlaneStressTools().some(t=>t.id===toolId))result=await runPlaneStressTool(toolId,input);
  else if(listPlateProductionTools().some(t=>t.id===toolId))result=await runPlateProductionTool(toolId,input);
+ else if(listGravityDrainageProductionTools().some(t=>t.id===toolId))result=await runGravityDrainageProductionTool(toolId,input);
  else if(listMepAdvancedTools().some(t=>t.id===toolId))result=await runMepAdvancedTool(toolId,input);
  else if(listBuildingThermalTools().some(t=>t.id===toolId))result=await runBuildingThermalTool(toolId,input);
  else if(listMepSystemDesignTools().some(t=>t.id===toolId))result=await runMepSystemDesignTool(toolId,input);
