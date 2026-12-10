@@ -1,0 +1,25 @@
+{
+  "startedAt": "2026-12-10T07:16:52.148Z",
+  "scope": "Browser-local facade project drafts, public synthetic data",
+  "checks": [
+    "Two same-name projects start empty without reading the old draft into either project.",
+    "Preview/cancel leaves storage intact; explicit restoration preserves exact original text and a saved facade version; replay does not overwrite edits.",
+    "Independent project draft names and revisions survive a real browser reload without cross-adoption.",
+    "A stale tab cannot overwrite the newer revision or leave through project navigation; its edited name and the unmodified legacy source remain available.",
+    "A changed legacy source invalidates its preview, and malformed source text remains downloadable without overwriting either project.",
+    "The project picker permits a clean switch to the chosen same-name project and leaves the previous project revision intact.",
+    "Conflicted edits can be backed up as JSON, the standalone legacy entrance remains usable, and an unknown project cannot open another draft."
+  ],
+  "failures": [],
+  "publicWrites": [],
+  "engineeringApproved": false,
+  "browser": "156.0.8078.79",
+  "status": "passed",
+  "finishedAt": "2026-12-10T07:17:11.648Z",
+  "hashes": {
+    "dist/facade.html": "398e6d4dd21b45fa9ae93b72ce9df6c7850ce1a5762bc7cc21b616af9def5688",
+    "dist/studio.js": "65744f2cc4a72529cbe52b4de924305825f73c8950befbed1ff94a8890d1d588",
+    "dist/core/project-migration/facade-draft.js": "7e7c8997c12f3323ca3b8ef073fd877d404292ec7326c2be09c1557d4c9fc433",
+    "scripts/validate-project-facade.mjs": "f50954984e0a73b9d28b654bc13f3b8794150249c33b6805e84ae869184849ed"
+  }
+}

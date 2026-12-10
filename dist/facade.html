@@ -3,7 +3,21 @@
 <body>
 <a class="skip-link" href="#main">跳到工作台</a>
 <header class="site-header"><a class="brand" href="./" aria-label="TensorArchitect 工作台"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 33V10l13-6 13 6v23M14 33V14l6-3 6 3v19M20 11v22M7 19l13-6 13 6M7 27l13-6 13 6"/></svg></span><span><strong>Tensor<span>Architect</span></strong><small>建筑设计 · Agent 工作台</small></span></a><nav class="main-nav" aria-label="主导航"><a href="./">建筑项目</a><a href="./bim.html">BIM 工作台</a><button data-page="ai" aria-current="page">AI 设计</button><button data-page="design">立面工作台</button><button data-page="compare">方案与版本 <span id="candidate-count" class="count">0</span></button><button data-page="methods">方法与验证</button></nav><div class="header-meta"><span class="version">v0.3</span><a href="https://github.com/cxs503/TensorArchitect" target="_blank" rel="noopener">GitHub</a><a href="./legacy.html">v0.1 研究模型</a></div></header>
-<main id="main">
+<section class="card" id="facade-project-drafts" hidden aria-label="项目立面草稿">
+  <p id="facade-context-status" role="status"></p>
+  <div class="button-row">
+    <button class="button" id="facade-example" hidden>从验证样例建立草稿</button>
+    <button class="button" id="facade-import" hidden>打开立面项目文件</button>
+    <button class="button" id="facade-preview-old" hidden>查看旧版本机立面草稿</button>
+    <button class="button" id="facade-export-old" hidden>下载旧槽原文</button>
+    <button class="button" id="facade-export-bound" hidden>下载本项目迁入的原文</button>
+  </div>
+  <dialog id="facade-restore-dialog"><h2>恢复旧立面草稿</h2><p id="facade-restore-preview"></p>
+    <div class="button-row"><button class="button" id="facade-cancel-old">取消</button>
+    <button class="button primary" id="facade-apply-old">确认恢复到当前项目</button></div>
+  </dialog>
+</section>
+<main id="main" hidden>
 <section class="project-bar" aria-label="项目管理"><div class="project-identity"><span class="eyebrow">FACADE DESIGN WORKSPACE</span><input id="project-name" aria-label="项目名称" maxlength="100"><div class="project-status"><span id="project-kind" class="tag">验证样例</span><span id="review-status" class="tag pending">几何待核对</span><span id="revision-label">版本 1</span><span id="save-status" role="status">正在载入</span></div></div><div class="project-actions"><button id="undo-btn" class="button icon" aria-label="撤销上一步" title="撤销上一步" disabled>↶</button><button id="open-btn" class="button">打开项目</button><button id="csv-dialog-btn" class="button">导入窗表</button><button id="save-version-btn" class="button">保存版本</button><button id="delivery-btn" class="button primary" disabled>导出草案包</button></div></section>
 <div id="error-banner" class="error-banner" role="alert" hidden></div>
 <section id="ai-page" class="page" aria-label="AI 建筑设计工作室"></section>
