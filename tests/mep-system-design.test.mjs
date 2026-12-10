@@ -189,3 +189,6 @@ test('input path unit contracts cover actual target values and distinguish energ
  for(const d of listMepSystemDesignTools()){assert.ok(Object.keys(d.inputPathUnits).length>0);for(const [path,unit] of Object.entries(d.inputPathUnits)){assert.ok(!path.startsWith('input.'));assert.equal(typeof unit,'string');const values=resolve(d.inputExample,path.split('.'));if(path!=='rules.*.condition.minActive')assert.ok(values.length>0,path);assert.ok(values.every(v=>typeof v==='number'&&Number.isFinite(v)),path);}}
  const byId=new Map(listMepSystemDesignTools().map(d=>[d.id,d]));assert.equal(byId.get(WATER).inputPathUnits['nodes.*.pipe.lengthM'],'m');assert.equal(byId.get(ELEC).inputPathUnits['circuits.*.protection.ratingA'],'A');assert.equal(byId.get(HVAC).outputUnits['results.rooms.*.coolingKWh'],'kWh');
 });
+
+// Run the independent moist-air kernel regressions in the standard root test gate.
+import "./hvac/psychrometrics.test.mjs";
