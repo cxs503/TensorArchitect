@@ -1,0 +1,51 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "04d483e422e431458ba6a2d1db458544a02da33d",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7593706627",
+  "publicSyntheticOnly": true,
+  "method": "Single fixed-speed fan, density fixed and common total-pressure reference. Piecewise-linear nonincreasing pressure and interpolated total efficiency; strict positive K in offset + K Q^2 system law. Bracketed binary64 bisection, no extrapolation, explicit zero flow and low efficiency states.",
+  "acceptance": {
+    "maximumNormalizedError": 1e-10,
+    "negativeInputsRejected": true
+  },
+  "actual": {
+    "node": "v22.16.0",
+    "command": "node --test tests/hvac/fan-system-operating-point.test.mjs",
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "independentCases": 250,
+    "reference": "Independent closed-form quadratic intersection on each segment, deterministic seed 42719; not measured validation.",
+    "invalidInputs": 18,
+    "maxNormalizedError": 6.565997044477698e-16,
+    "syntheticAnchor": {
+      "flowM3S": 2,
+      "pressurePa": 60,
+      "efficiency": 0.5,
+      "airPowerW": 120,
+      "shaftPowerW": 240
+    },
+    "sourceBlob": "8d9a08b0e3234fadada71597d7972eb0e39c18f4",
+    "testBlob": "1a71d0a1b06f36df789597fe48d452c8f2aa9b4e"
+  },
+  "limitations": [
+    "Equivalent system law is explicit input; not inferred from fixed-flow branch solver. No flow redistribution, multiple fans, variable speed, density conversion, stall, motor efficiency, installation effects or actual device selection.",
+    "No standards compliance or project acceptance."
+  ],
+  "blocked": {
+    "git": "git ls-remote exit 128: Could not resolve host github.com",
+    "fullLocalWorktree": false,
+    "localPlanningGates": "not run",
+    "rootRegistration": "integration owner",
+    "exactCI": "pending"
+  }
+}
