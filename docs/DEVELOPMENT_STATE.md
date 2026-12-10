@@ -4,6 +4,12 @@
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.
 
+## Project delivery of version-bound review opinions (2026-12-10 UTC)
+
+Local integration candidate based on `b1e56b5`, scoped to WP-006 / WP-008, REQ-026 / REQ-029 and SCN-017. The existing production workbench and stage export now show each current change request. The JSON index carries every original opinion and its reviewed result digest. The portable HTML and CSV distinguish current from historical records and retain separate opinions on the same result. The standalone CSV keeps its original first five columns.
+
+The [six-case receipt](work-packages/WP-006/stage-review-20261210.json) records the model change, change of calculation basis with equal flow, restore and parallel decisions. A Chromium render of each exported index verified the visible text and expansion of historical records. Each case preserved 24 technical output files byte for byte across this fix. The focused suite passed 68 tests, the full Node suite passed 1,761, and both planning checks passed. This local candidate uses synthetic inputs. Public integration, formal activation, private-project professional review and receiving are pending.
+
 ## From a source DXF to the current project's area schedule (2026-12-10 UTC)
 
 The existing project intake now accepts a saved DXF and its explicitly selected, pending floor-footprint packet. The downloadable project tools include an offline Python CLI, its CAD readers, requirements and a replayable public example. The CLI reads the original DXF, selection, projection and review sidecars. It distinguishes unselected geometry from omissions, including unsupported entities. The intake and production pages verify the two saved attachments and their digests. The resulting production task retains both project document references; delivery checks their actual bytes before and after generating the ZIP. Earlier production records without attached-document references still load. Claims [#85](https://github.com/cxs503/TensorArchitect/issues/85) and [#86](https://github.com/cxs503/TensorArchitect/issues/86).
