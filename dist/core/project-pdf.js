@@ -1,6 +1,7 @@
 /** Browser entry point for the existing text layer of a project brief.
  * Keep this module out of worker/server import graphs. PDF.js loads only on use.
  */
+import {normalizeProjectPDFRegion} from './project-documents.js';
 export const PROJECT_PDF_LIMITS=Object.freeze({bytes:20*1024*1024,pages:100,characters:120000,timeoutMs:30000});
 const PDFJS_VERSION='6.5.438';
 const CLEANUP_TIMEOUT_MS=500;
@@ -38,13 +39,17 @@ export function readProjectPDFText(bytes,options={}){
   return readPDF(bytes,options,null);
 }
 
-export async function verifyProjectPDFCitation(bytes,pageNumber,quote,{source='body',annotationId}={}){
+export async function verifyProjectPDFCitation(bytes,pageNumber,quote,{source='body',annotationId,region}={}){
   if(!Number.isSafeInteger(pageNumber)||pageNumber<1)throw failure('pdf_page','请输入从 1 开始的 PDF 页序。');
   if(typeof quote!=='string'||!quote.trim()||quote.length>1000)throw failure('pdf_quote','请填写 1000 字符以内的原文。');
   if(!['body','annotation'].includes(source)||(annotationId!==undefined&&
       (source!=='annotation'||typeof annotationId!=='string'||!/^[A-Za-z0-9_.:-]{1,160}$/.test(annotationId))))
     throw failure('pdf_quote','PDF 引文来源或批注编号无效。');
-  const result=await readPDF(bytes,{},pageNumber,source==='annotation');
+  if(region!==undefined){
+    if(source!=='body')throw failure('pdf_quote','页内区域仅适用于正文引文。');
+    region=normalizeProjectPDFRegion(region);
+  }
+  const result=await readPDF(bytes,{},pageNumber,source==='annotation',region);
   const normalize=s=>s.normalize('NFC').replace(/\s+/gu,' ').trim();
   const needle=normalize(quote);
   if(source==='annotation'){
@@ -54,13 +59,31 @@ export async function verifyProjectPDFCitation(bytes,pageNumber,quote,{source='b
     const a=hits[0];
     return {page:pageNumber,pageCount:result.pageCount,quote:quote.trim(),matches:normalize(a.text).split(needle).length-1,annotationId:a.id};
   }
-  const body=normalize(result.text);
-  const matches=body.split(needle).length-1;
+  const groups=region?result.regionGroups:[result.text];
+  function countMatches(part){
+    const text=normalize(part);
+    if(!region)return text.split(needle).length-1;
+    // Within a detail, an identifier such as type I must not match type II.
+    const identifierChar=char=>!!char&&/[\p{Script=Latin}\p{Number}_]/u.test(char);
+    let count=0,offset=0;
+    while(offset<text.length){
+      const index=text.indexOf(needle,offset);
+      if(index<0)break;
+      const end=index+needle.length;
+      const leftBoundary=!(identifierChar(needle[0])&&identifierChar(text[index-1]));
+      const rightBoundary=!(identifierChar(needle.at(-1))&&identifierChar(text[end]));
+      if(leftBoundary&&rightBoundary)count++;
+      offset=leftBoundary&&rightBoundary?end:index+1;
+    }
+    return count;
+  }
+  const matches=groups.reduce((total,part)=>total+countMatches(part),0);
+  if(region&&!matches)throw failure('pdf_quote','在所选页内区域的文字层中未找到这段原文。');
   if(!matches)throw failure('pdf_quote','在所选页的文字层中未找到这段原文，请核对页序和文字。');
-  return {page:pageNumber,pageCount:result.pageCount,quote:quote.trim(),matches};
+  return {page:pageNumber,pageCount:result.pageCount,quote:quote.trim(),matches,...(region?{region}:{})};
 }
 
-async function readPDF(bytes,{sourceName,timeoutMs=PROJECT_PDF_LIMITS.timeoutMs,signal},requestedPage,readAnnotations=false){
+async function readPDF(bytes,{sourceName,timeoutMs=PROJECT_PDF_LIMITS.timeoutMs,signal},requestedPage,readAnnotations=false,region){
   validateSizeAndHeader(bytes,requestedPage===null?PROJECT_PDF_LIMITS.bytes:32*1024*1024);
   if(!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>PROJECT_PDF_LIMITS.timeoutMs)throw failure('pdf_options','PDF 读取时限须在 1 至 30000 毫秒之间。');
   if(sourceName!==undefined&&(typeof sourceName!=='string'||!sourceName.trim()||sourceName.length>240||/[\u0000-\u001f\u007f]/.test(sourceName)))throw failure('pdf_options','PDF 来源文件名无效。');
@@ -128,7 +151,7 @@ async function readPDF(bytes,{sourceName,timeoutMs=PROJECT_PDF_LIMITS.timeoutMs,
       }
       return {annotations,pageCount:document.numPages};
     }
-    const pages=[],emptyPages=[];let characters=0,hasText=false;
+    const pages=[],emptyPages=[],regionGroups=[];let characters=0,hasText=false;
     const append=(parts,text)=>{
       if(characters+text.length>PROJECT_PDF_LIMITS.characters)throw failure('pdf_text_limit','PDF 文字超过 12 万字符（包含页码标记），请按专业或章节拆分。');
       characters+=text.length;parts.push(text);
@@ -136,6 +159,11 @@ async function readPDF(bytes,{sourceName,timeoutMs=PROJECT_PDF_LIMITS.timeoutMs,
     for(let number=requestedPage??1;number<=(requestedPage??document.numPages);number++){
       page=await bounded(document.getPage(number));
       const parts=[];if(requestedPage===null)append(parts,(number===1?'':'\n\n')+'【第 '+number+' 页】\n');
+      const viewport=region?page.getViewport({scale:1}):null;
+      let regionParts=[];
+      function finishRegionGroup(){
+        if(regionParts.length){regionGroups.push(regionParts.join(''));regionParts=[];}
+      }
       let pageHasText=false,streamDone=false;
       reader=page.streamTextContent({includeMarkedContent:false,disableNormalization:false}).getReader();
       try{
@@ -144,6 +172,14 @@ async function readPDF(bytes,{sourceName,timeoutMs=PROJECT_PDF_LIMITS.timeoutMs,
           if(done){streamDone=true;break;}
           for(const item of value.items){
             if(typeof item.str!=='string')continue;
+            if(region&&item.str){
+              const [x,y]=viewport.convertToViewportPoint(item.transform[4],item.transform[5]);
+              const left=100*x/viewport.width,top=100*y/viewport.height;
+              if(left>=region[0]&&left<=region[2]&&top>=region[1]&&top<=region[3]){
+                regionParts.push(item.str);
+                if(item.hasEOL)regionParts.push('\n');
+              }else if(item.str.trim())finishRegionGroup();
+            }else if(region&&item.hasEOL&&regionParts.length)regionParts.push('\n');
             append(parts,item.str);if(item.str.trim())pageHasText=true;
             if(item.hasEOL)append(parts,'\n');
           }
@@ -153,12 +189,13 @@ async function readPDF(bytes,{sourceName,timeoutMs=PROJECT_PDF_LIMITS.timeoutMs,
         try{page.cleanup();}catch{}page=null;
       }
       if(pageHasText)hasText=true;else emptyPages.push(number);
+      if(region)finishRegionGroup();
       pages.push(parts.join('').trimEnd());
     }
     const notes=[...limitations];
     if(emptyPages.length)notes.push('第 '+emptyPages.join('、')+' 页没有提取到可复制的正文；这些页可能为空白、扫描件或转曲内容，需要核对原件。');
     return {text:hasText?pages.join(''):'',method:'pdfjs-text-content',pageCount:document.numPages,
-      ...(sourceName===undefined?{}:{sourceName}),limitations:notes};
+      ...(sourceName===undefined?{}:{sourceName}),...(region?{regionGroups}:{}),limitations:notes};
   }catch(error){
     if(stopped)throw stopped;
     if(typeof error?.code==='string'&&error.code.startsWith('pdf_'))throw error;

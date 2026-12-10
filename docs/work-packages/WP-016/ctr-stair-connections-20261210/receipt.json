@@ -1,0 +1,21 @@
+{
+  "dossierId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+  "priorRevision": 107,
+  "sourceRevision": 117,
+  "sourceRevisions": [
+    108,
+    109,
+    117
+  ],
+  "documents": 114,
+  "reviews": 64,
+  "originalsRecovered": 10,
+  "pdfRegionsVerified": 18,
+  "fieldReportReviews": 1,
+  "wrongRegionRejected": true,
+  "priorReviewsPreserved": 45,
+  "browser": "156.0.8078.79",
+  "freshLibrary": true,
+  "newProfessionalAcceptance": false,
+  "siteRectificationVerified": false
+}

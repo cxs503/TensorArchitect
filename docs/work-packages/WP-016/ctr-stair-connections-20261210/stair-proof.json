@@ -1,0 +1,336 @@
+{
+  "scenarioId": "CTR-STAIR-LEDGER",
+  "editions": [
+    [
+      "design-review.pdf",
+      5
+    ],
+    [
+      "struct-review.pdf",
+      1
+    ],
+    [
+      "issued-A503.pdf",
+      1
+    ]
+  ],
+  "sourceCitations": [
+    {
+      "stage": 0,
+      "detail": "6D",
+      "file": "design-review.pdf",
+      "page": 5,
+      "quote": "(X) __\" x __\" SDWS STRUCTURAL",
+      "region": [
+        12.2434,
+        15.4776,
+        17.1854,
+        16.383
+      ],
+      "sha256": "8aafd0e4cca5078cd563a28729ef065286411665f3db9365b4d1b41597dc5de1"
+    },
+    {
+      "stage": 0,
+      "detail": "6C",
+      "file": "design-review.pdf",
+      "page": 5,
+      "quote": "(X) __\" x __\" SDWS STRUCTURAL",
+      "region": [
+        13.4101,
+        28.1213,
+        18.3521,
+        29.0276
+      ],
+      "sha256": "8aafd0e4cca5078cd563a28729ef065286411665f3db9365b4d1b41597dc5de1"
+    },
+    {
+      "stage": 0,
+      "detail": "5B",
+      "file": "design-review.pdf",
+      "page": 5,
+      "quote": "(X) __\" x __\" SDWS STRUCTURAL",
+      "region": [
+        31.0093,
+        65.1323,
+        35.9514,
+        66.0388
+      ],
+      "sha256": "8aafd0e4cca5078cd563a28729ef065286411665f3db9365b4d1b41597dc5de1"
+    },
+    {
+      "stage": 0,
+      "detail": "5A-upper",
+      "file": "design-review.pdf",
+      "page": 5,
+      "quote": "(X) __\" x __\" SDWS STRUCTURAL",
+      "region": [
+        33.418,
+        84.3214,
+        38.36,
+        85.2276
+      ],
+      "sha256": "8aafd0e4cca5078cd563a28729ef065286411665f3db9365b4d1b41597dc5de1"
+    },
+    {
+      "stage": 0,
+      "detail": "5A-lower",
+      "file": "design-review.pdf",
+      "page": 5,
+      "quote": "(X) __\" x __\" SDWS STRUCTURAL",
+      "region": [
+        33.418,
+        89.9103,
+        38.36,
+        90.8165
+      ],
+      "sha256": "8aafd0e4cca5078cd563a28729ef065286411665f3db9365b4d1b41597dc5de1"
+    },
+    {
+      "stage": 0,
+      "detail": "lower-right",
+      "file": "design-review.pdf",
+      "page": 5,
+      "quote": "(X) __\" x __\" SDWS STRUCTURAL",
+      "region": [
+        74.795,
+        87.3435,
+        79.7371,
+        88.2499
+      ],
+      "sha256": "8aafd0e4cca5078cd563a28729ef065286411665f3db9365b4d1b41597dc5de1"
+    },
+    {
+      "stage": 1,
+      "detail": "6D",
+      "file": "struct-review.pdf",
+      "page": 1,
+      "quote": "See ledger connection type I",
+      "region": [
+        14.9016,
+        16.4006,
+        20.9256,
+        17.5097
+      ],
+      "sha256": "fa306cbacaa807f3809e09e9cdaee3e0c60b0eec1fd843d42b06521fb4aa20d4"
+    },
+    {
+      "stage": 1,
+      "detail": "6C",
+      "file": "struct-review.pdf",
+      "page": 1,
+      "quote": "See ledger connection type II",
+      "region": [
+        16.1159,
+        28.9944,
+        22.2565,
+        30.1035
+      ],
+      "sha256": "fa306cbacaa807f3809e09e9cdaee3e0c60b0eec1fd843d42b06521fb4aa20d4"
+    },
+    {
+      "stage": 1,
+      "detail": "5B",
+      "file": "struct-review.pdf",
+      "page": 1,
+      "quote": "See ledger connection type II",
+      "region": [
+        33.7879,
+        65.9825,
+        39.9285,
+        67.0915
+      ],
+      "sha256": "fa306cbacaa807f3809e09e9cdaee3e0c60b0eec1fd843d42b06521fb4aa20d4"
+    },
+    {
+      "stage": 1,
+      "detail": "5A-upper",
+      "file": "struct-review.pdf",
+      "page": 1,
+      "quote": "See ledger connection type II",
+      "region": [
+        35.1395,
+        85.6192,
+        41.2801,
+        86.7282
+      ],
+      "sha256": "fa306cbacaa807f3809e09e9cdaee3e0c60b0eec1fd843d42b06521fb4aa20d4"
+    },
+    {
+      "stage": 1,
+      "detail": "5A-lower",
+      "file": "struct-review.pdf",
+      "page": 1,
+      "quote": "See ledger connection type I",
+      "region": [
+        36.1443,
+        90.7754,
+        42.1682,
+        91.8845
+      ],
+      "sha256": "fa306cbacaa807f3809e09e9cdaee3e0c60b0eec1fd843d42b06521fb4aa20d4"
+    },
+    {
+      "stage": 1,
+      "detail": "lower-right",
+      "file": "struct-review.pdf",
+      "page": 1,
+      "quote": "See ledger connection type II",
+      "region": [
+        77.4579,
+        88.168,
+        83.5985,
+        89.2771
+      ],
+      "sha256": "fa306cbacaa807f3809e09e9cdaee3e0c60b0eec1fd843d42b06521fb4aa20d4"
+    },
+    {
+      "stage": 2,
+      "detail": "6D",
+      "file": "issued-A503.pdf",
+      "page": 1,
+      "quote": "(3) SDWS22600DB - SDWS",
+      "region": [
+        12.2434,
+        15.5109,
+        16.3734,
+        16.4163
+      ],
+      "sha256": "b3f9e693021921bd0cbcd0999a87bbb9246465339f3e44ac6fbb71229cedb62f"
+    },
+    {
+      "stage": 2,
+      "detail": "6C",
+      "file": "issued-A503.pdf",
+      "page": 1,
+      "quote": "(2) SDWS22600DB - SDWS",
+      "region": [
+        13.4101,
+        28.8491,
+        17.5402,
+        29.7554
+      ],
+      "sha256": "b3f9e693021921bd0cbcd0999a87bbb9246465339f3e44ac6fbb71229cedb62f"
+    },
+    {
+      "stage": 2,
+      "detail": "5B",
+      "file": "issued-A503.pdf",
+      "page": 1,
+      "quote": "(2) SDWS22600DB - SDWS",
+      "region": [
+        31.0093,
+        65.1325,
+        35.1392,
+        66.0387
+      ],
+      "sha256": "b3f9e693021921bd0cbcd0999a87bbb9246465339f3e44ac6fbb71229cedb62f"
+    },
+    {
+      "stage": 2,
+      "detail": "5A-upper",
+      "file": "issued-A503.pdf",
+      "page": 1,
+      "quote": "(2) SDWS22600DB - SDWS",
+      "region": [
+        33.418,
+        83.9214,
+        37.548,
+        84.8276
+      ],
+      "sha256": "b3f9e693021921bd0cbcd0999a87bbb9246465339f3e44ac6fbb71229cedb62f"
+    },
+    {
+      "stage": 2,
+      "detail": "5A-lower",
+      "file": "issued-A503.pdf",
+      "page": 1,
+      "quote": "(3) SDWS22600DB - SDWS",
+      "region": [
+        33.418,
+        92.3491,
+        37.548,
+        93.2553
+      ],
+      "sha256": "b3f9e693021921bd0cbcd0999a87bbb9246465339f3e44ac6fbb71229cedb62f"
+    },
+    {
+      "stage": 2,
+      "detail": "lower-right",
+      "file": "issued-A503.pdf",
+      "page": 1,
+      "quote": "(2) SDWS22600DB - SDWS",
+      "region": [
+        74.795,
+        87.6048,
+        78.925,
+        88.5109
+      ],
+      "sha256": "b3f9e693021921bd0cbcd0999a87bbb9246465339f3e44ac6fbb71229cedb62f"
+    }
+  ],
+  "connectionChecks": [
+    {
+      "file": "A-connection_check.py",
+      "quantity": "capacity factor",
+      "sourceRatio": 0.40301956234164565,
+      "independentRatio": 0.4030188335681084
+    },
+    {
+      "file": "B-connection_check.py",
+      "quantity": "LSC",
+      "sourceRatio": 0.5002371169596762,
+      "independentRatio": 0.5002371184205479
+    },
+    {
+      "file": "B-connection_check.py",
+      "quantity": "HUCQ",
+      "sourceRatio": 0.7553580466091111,
+      "independentRatio": 0.7553580488150272
+    },
+    {
+      "file": "C-connection_check.py",
+      "quantity": "HUC46",
+      "sourceRatio": 0.7178772951967343,
+      "independentRatio": 0.7178772972931933
+    },
+    {
+      "file": "D-corridor_sheathing_connection_check.py",
+      "quantity": "corridor",
+      "sourceRatio": 0.42009087568335063,
+      "independentRatio": 0.42009132420091316
+    },
+    {
+      "file": "D-frontal_ledger_connection_check.py",
+      "quantity": "frontal shear",
+      "sourceRatio": 0.7019777100585388,
+      "independentRatio": 0.7019777121085652
+    },
+    {
+      "file": "D-frontal_ledger_connection_check.py",
+      "quantity": "frontal bracing",
+      "sourceRatio": 0.015138649322773593,
+      "independentRatio": 0.015138649366983873
+    },
+    {
+      "file": "D-frontal_ledger_connection_check.py",
+      "quantity": "frontal combined",
+      "sourceRatio": 0.7021409289610939,
+      "independentRatio": 0.7021409310115969
+    },
+    {
+      "file": "E-lateral_ledger_to_studs_connection.py",
+      "quantity": "lateral",
+      "sourceRatio": 0.31506815676251293,
+      "independentRatio": 0.3150684931506849
+    }
+  ],
+  "fieldReportDate": "2020-07-24",
+  "photoSize": [
+    4032,
+    3024
+  ],
+  "fieldCloseout": false,
+  "asBuiltStairDimensions": false,
+  "originalReviewOfPlatformOutputs": false,
+  "licensedSources": "OpeningDesign / CTR, CC BY-SA 4.0"
+}

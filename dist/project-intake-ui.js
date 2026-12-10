@@ -163,7 +163,7 @@ async function verifyCitation(intake,citation,source=citation.annotationId?'anno
   const {doc,bytes}=await readIntakeOriginal(intake,citation.documentId,'.pdf');
   if(citation.sha256!==doc.sha256)throw new Error('引文记录与所选原件的摘要不一致。');
   const {verifyProjectPDFCitation}=await import('./core/project-pdf.js');
-  return verifyProjectPDFCitation(bytes,citation.page,citation.quote,{source,annotationId:citation.annotationId});
+  return verifyProjectPDFCitation(bytes,citation.page,citation.quote,{source,annotationId:citation.annotationId,region:citation.region});
 }
 function renderReviewDocuments(){
   const form=$('review-form'),select=$('review-documents');
@@ -208,7 +208,7 @@ function renderPlan(plan,report){
         ? '<button type="button" class="small-button" data-review-download="'+esc(id)+'">'+esc(doc.originalName)+' · '+esc(doc.sha256.slice(0,12))+'</button>'
         : '<span>'+esc(doc.originalName)+'（原件待补）</span>';
     }).join(' ');
-    return '<article class="review-card"><strong>'+esc(plan.tasks.find(t=>t.id===review.taskId)?.title??review.taskId)+'</strong>'+badge(review.status)+badge(review.outcome)+'<p class="item-meta">来源版本 '+review.sourceRevision+' · '+esc(review.reviewer)+(review.scenarioId?' · 联审场景 '+esc(review.scenarioId):'')+' · '+esc(review.evidence.join('；'))+'</p>'+files+(review.calculationRef?'<p>计算记录 '+esc(review.calculationRef.id)+' · '+esc(review.calculationRef.sha256)+'</p><button type="button" class="small-button" data-verify-calculation="'+esc(review.id)+'">核对本条复核的计算记录</button>':'')+(review.pdfCitation?'<p>PDF 页序 '+review.pdfCitation.page+' · '+esc(documents.get(review.pdfCitation.documentId).originalName)+(review.pdfCitation.annotationId?' · 批注 '+esc(review.pdfCitation.annotationId):'')+' · 引文「'+esc(review.pdfCitation.quote)+'」</p><button type="button" class="small-button" data-verify-citation="'+esc(review.id)+'">从原件核对引文</button>':'')+'</article>';
+    return '<article class="review-card"><strong>'+esc(plan.tasks.find(t=>t.id===review.taskId)?.title??review.taskId)+'</strong>'+badge(review.status)+badge(review.outcome)+'<p class="item-meta">来源版本 '+review.sourceRevision+' · '+esc(review.reviewer)+(review.scenarioId?' · 联审场景 '+esc(review.scenarioId):'')+' · '+esc(review.evidence.join('；'))+'</p>'+files+(review.calculationRef?'<p>计算记录 '+esc(review.calculationRef.id)+' · '+esc(review.calculationRef.sha256)+'</p><button type="button" class="small-button" data-verify-calculation="'+esc(review.id)+'">核对本条复核的计算记录</button>':'')+(review.pdfCitation?'<p>PDF 页序 '+review.pdfCitation.page+' · '+esc(documents.get(review.pdfCitation.documentId).originalName)+(review.pdfCitation.region?' · 页内区域（左上右下 %）'+esc(review.pdfCitation.region.join(', ')):'')+(review.pdfCitation.annotationId?' · 批注 '+esc(review.pdfCitation.annotationId):'')+' · 引文「'+esc(review.pdfCitation.quote)+'」</p><button type="button" class="small-button" data-verify-citation="'+esc(review.id)+'">从原件核对引文</button>':'')+'</article>';
   }).join(''):blank('仅登记实际完成的检查。录入记录不会替代专业签审。');
 }
 function renderReferences(report){
@@ -343,7 +343,7 @@ function registerEvents(){
       const current=state,review=current.dossier.reviews.find(row=>row.id===id);
       const result=await verifyCitation(current,review.pdfCitation);
       if(state!==current)throw new Error('项目已变化，请重新核对引文。');
-      notice('已核对原件 SHA-256，PDF 第 '+result.page+' / '+result.pageCount+' 页的'+(result.annotationId?'批注 '+result.annotationId:'文字层')+'中找到 '+result.matches+' 处引文。');
+      notice('已核对原件 SHA-256，PDF 第 '+result.page+' / '+result.pageCount+' 页的'+(result.annotationId?'批注 '+result.annotationId:result.region?'指定区域文字层':'文字层')+'中找到 '+result.matches+' 处引文。');
     });
   });
   $('brief-form').addEventListener('submit',event=>{event.preventDefault();action(()=>{assertBoundForm($('brief-form'));return save({...state,dossier:updateProjectDossierInfo(state.dossier,{name:$('info-name').value,location:$('info-location').value,brief:$('info-brief').value})});});});
@@ -357,8 +357,10 @@ function registerEvents(){
   $('review-pdf-source').addEventListener('change',()=>{
     $('review-pdf-annotation-field').hidden=$('review-pdf-source').value!=='annotation';
     $('review-pdf-annotation').value='';
+    $('review-pdf-region-field').hidden=$('review-pdf-source').value==='annotation';
+    $('review-pdf-region').value='';
   });
-  $('review-form').addEventListener('reset',()=>{$('review-pdf-annotation-field').hidden=true;});
+  $('review-form').addEventListener('reset',()=>{$('review-pdf-annotation-field').hidden=true;$('review-pdf-region-field').hidden=false;});
   $('review-reset').addEventListener('click',resetReviewDraft);
   $('review-form').addEventListener('submit',event=>{
     event.preventDefault();
@@ -367,11 +369,13 @@ function registerEvents(){
       if(reviewDraftSource && reviewSourcesChanged())throw new Error('复核草稿所关联的原件已变化，请按当前资料重新复核。');
       const current=state,documentId=$('review-pdf-document').value,pageValue=$('review-pdf-page').value,quote=$('review-pdf-quote').value.trim();
       let pdfCitation;
-      if(documentId || pageValue || quote){
+      const regionText=$('review-pdf-region').value.trim();
+      if(documentId || pageValue || quote || regionText){
         const doc=current.dossier.documents.find(row=>row.id===documentId);
         if(!doc || !selectedReviewDocuments().some(option=>option.value===documentId))throw new Error('请选择与本意见关联的 PDF 原件。');
         pdfCitation={documentId,sha256:doc.sha256,page:Number(pageValue),quote};
         const source=$('review-pdf-source').value;
+        if(regionText)pdfCitation.region=regionText.split(/[,，、]/u).map(value=>value.trim()?Number(value):NaN);
         const explicitId=$('review-pdf-annotation').value.trim();
         if(source==='annotation'&&explicitId)pdfCitation.annotationId=explicitId;
         const verified=await verifyCitation(current,pdfCitation,source);

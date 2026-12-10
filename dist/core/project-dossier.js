@@ -1,4 +1,5 @@
 /** Project inputs and evidence-backed planning. This module does not perform professional design. */
+import {normalizeProjectPDFRegion} from './project-documents.js';
 export const PROJECT_DOSSIER_FORMAT='tensorarchitect-project-dossier';
 export const PROJECT_DOSSIER_VERSION=1;
 export const PROJECT_DOSSIER_MAX_BYTES=2*1024*1024;
@@ -243,11 +244,12 @@ function normalizeReview(row,known,sourceRevision){
   let pdfCitation;
   if(row.pdfCitation!==undefined){
     const citation=row.pdfCitation;
-    object(citation,['documentId','sha256','page','quote','annotationId'],'PDF 原文定位');
+    object(citation,['documentId','sha256','page','quote','annotationId','region'],'PDF 原文定位');
     const doc=known.get(citation.documentId);
     if(!doc || !files.includes(doc.id) || !doc.originalName.toLowerCase().endsWith('.pdf') || citation.sha256!==doc.sha256)
       throw new TypeError('PDF 引文须指向本条复核关联的原件及对应摘要。');
-    pdfCitation={documentId:doc.id,sha256:doc.sha256,page:integer(citation.page,'PDF 页序',1),quote:text(citation.quote,'PDF 原文',1000,true),...(citation.annotationId===undefined?{}:{annotationId:id(citation.annotationId,'PDF 批注编号')})};
+    if(citation.region!==undefined&&citation.annotationId!==undefined)throw new TypeError('PDF 页内区域只适用于页面正文。');
+    pdfCitation={...(citation.region===undefined?{}:{region:normalizeProjectPDFRegion(citation.region)}),documentId:doc.id,sha256:doc.sha256,page:integer(citation.page,'PDF 页序',1),quote:text(citation.quote,'PDF 原文',1000,true),...(citation.annotationId===undefined?{}:{annotationId:id(citation.annotationId,'PDF 批注编号')})};
   }
   let calculationRef;
   if(row.calculationRef!==undefined){

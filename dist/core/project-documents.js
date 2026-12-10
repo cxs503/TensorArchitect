@@ -1,4 +1,13 @@
 /** Bounded document extraction. Text remains source material, never instructions. */
+/** Percent coordinates on the displayed PDF page, starting at its upper-left corner. */
+export function normalizeProjectPDFRegion(value){
+  if(!Array.isArray(value)||value.length!==4||Array.from(value).some(n=>!Number.isFinite(n)||n<0||n>100)
+      ||value[0]>=value[2]||value[1]>=value[3]){
+    throw new TypeError('PDF 页内区域须按左、上、右、下填写四个 0 至 100 的百分数，右和下须大于左和上。');
+  }
+  return [...value];
+}
+
 export const PROJECT_TEXT_LIMIT=120000;
 const decode=bytes=>new TextDecoder('utf-8',{fatal:true}).decode(bytes);
 const crc32=bytes=>{let crc=0xffffffff;for(const byte of bytes){crc^=byte;for(let i=0;i<8;i++)crc=(crc&1)?(crc>>>1)^0xedb88320:crc>>>1;}return (crc^0xffffffff)>>>0;};

@@ -1094,7 +1094,7 @@
 - 照片观察、暂定尺寸与实测分别留痕，当前双跑折返工具只声明已支持拓扑。
 - 改层高/净宽/级数后，同版模型、尺寸、图册及数量更新，旧版可恢复，未完成节点明确列出。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md](../../docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md)。
 
 ### SCN-003
 
@@ -1106,7 +1106,7 @@
 - 分别给出项目链路验收和各专业工程深度验收；缺资料或未支持方法不影响其他独立工作，也不能提升工程通过状态。
 - 同一火灾场景关联总图/建筑防火、防排烟、消防供水、供配电及报警联动；检查各专业接口和未满足条件。
 
-本场景执行证据：[docs/work-packages/WP-016/ctr-life-safety-20261210/README.md](../../docs/work-packages/WP-016/ctr-life-safety-20261210/README.md)。
+本场景执行证据：[docs/work-packages/WP-016/ctr-life-safety-20261210/README.md](../../docs/work-packages/WP-016/ctr-life-safety-20261210/README.md) · [docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md](../../docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md)。
 
 ### SCN-004
 

@@ -237,7 +237,9 @@ test('review citations retain original PDF identity and reject a mixed source or
   assert.deepEqual(normalizeProjectDossier(reviewed).reviews[0].pdfCitation,pdfCitation);
   const markup={...pdfCitation,annotationId:'261R'};
   assert.deepEqual(normalizeProjectDossier(addProjectReview(p,{...record,pdfCitation:markup})).reviews[0].pdfCitation,markup);
-  for(const bad of [{sha256:'1'.repeat(64)},{documentId:'unrelated'},{page:0},{quote:''},{annotationId:''},{annotationId:'a/b'}]){
+  const region={...pdfCitation,region:[15,20,35,60]};
+  assert.deepEqual(normalizeProjectDossier(addProjectReview(p,{...record,pdfCitation:region})).reviews[0].pdfCitation,region);
+  for(const bad of [{region:region.region,annotationId:'261R'},{region:[-1,0,10,20]},{sha256:'1'.repeat(64)},{documentId:'unrelated'},{page:0},{quote:''},{annotationId:''},{annotationId:'a/b'}]){
     assert.throws(()=>addProjectReview(p,{...record,pdfCitation:{...pdfCitation,...bad}}));
   }
   assert.throws(()=>addProjectReview(p,{...record,documentIds:[]}));
