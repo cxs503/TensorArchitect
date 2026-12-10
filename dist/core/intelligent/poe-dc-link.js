@@ -1,10 +1,24 @@
 // Fixed-current, point-to-point DC power delivery screen. Integer engineering
 // units make inclusive limits exact; decimal outputs are reporting only.
 const L = 1000000n, V = 1000000000n, P = 1000000000000n;
+function dataField(x, key) {
+  const d = Object.getOwnPropertyDescriptor(x, key);
+  return !!d && d.enumerable && Object.hasOwn(d, 'value');
+}
 function record(x, keys, name) {
   if (!x || Object.getPrototypeOf(x) !== Object.prototype ||
-      Object.keys(x).length !== keys.length || keys.some(k => !Object.hasOwn(x, k)))
-    throw new TypeError(`${name}: required fields only`);
+      Reflect.ownKeys(x).length !== keys.length || keys.some(k => !dataField(x, k)))
+    throw new TypeError(`${name}: required enumerable data fields only`);
+}
+function denseSegments(x) {
+  if (!Array.isArray(x) || Object.getPrototypeOf(x) !== Array.prototype)
+    throw new TypeError('segments: ordinary array required');
+  if (!x.length || x.length > 1000) throw new RangeError('segments');
+  if (Reflect.ownKeys(x).length !== x.length + 1)
+    throw new TypeError('segments: dense data array required');
+  for (let i = 0; i < x.length; i++) {
+    if (!dataField(x, String(i))) throw new TypeError('segments: dense data array required');
+  }
 }
 function integer(x, name, min = 0, max = 1000000000) {
   if (!Number.isSafeInteger(x) || x < min || x > max) throw new RangeError(name);
@@ -33,7 +47,7 @@ export function calculatePoeDcLink(input) {
   const pp0 = integer(pd.minPowerMw, 'pd.minPowerMw', 1);
   const pp1 = integer(pd.maxPowerMw, 'pd.maxPowerMw', 1);
   if (vs0 > vs1 || vp0 > vp1 || pp0 > pp1) throw new RangeError('reversed bounds');
-  if (!Array.isArray(segments) || !segments.length || segments.length > 1000) throw new RangeError('segments');
+  denseSegments(segments);
   const ids = new Set();
   let length = 0n, r0 = 0n, r1 = 0n;
   const rows = [], checks = [];

@@ -52,3 +52,29 @@ test('reject missing, unknown, duplicate, noninteger, nonfinite and reversed inp
   const invalid=[x=>delete x.pse.source,x=>x.pd.source='',x=>x.pd.id=x.pse.id,x=>x.extra=1,x=>x.pse.minVoltageMv=NaN,x=>x.pse.maxVoltageMv=Infinity,x=>x.pse.minVoltageMv=53000,x=>x.pd.designCurrentMa=0,x=>x.pd.designCurrentMa=0.1,x=>x.pd.minVoltageMv=60000,x=>x.pd.minPowerMw=40000,x=>x.segments=[],x=>x.segments[1].id=x.segments[0].id,x=>x.segments[0].lengthMm=-1,x=>x.segments[0].minLoopMilliOhmPerKm=0,x=>x.segments[0].maxLoopMilliOhmPerKm=1,x=>x.segments[0].minContactMilliOhm=200,x=>x.segments[0].maxCurrentMa='600',x=>delete x.lengthLimitSource,x=>x.segments[0].unknown=true];
   for(const mutate of invalid){const x=fixture();mutate(x);assert.throws(()=>solve(x));}
 });
+
+// Non-JSON in-memory objects must not substitute different physical inputs or sources.
+for (const [name, mutate] of [
+  ['root accessor', (x, hit) => Object.defineProperty(x,'pse',{enumerable:true,get(){hit();return {id:'PSE'};}})],
+  ['endpoint accessor', (x, hit) => Object.defineProperty(x.pd,'source',{enumerable:true,get(){hit();return source;}})],
+  ['segment accessor', (x, hit) => Object.defineProperty(x.segments[0],'lengthMm',{enumerable:true,get(){hit();return 60000;}})],
+  ['hidden record field', x => Object.defineProperty(x.pse,'extra',{value:1})],
+  ['symbol record field', x => {x.pd[Symbol('extra')]=1;}],
+  ['hidden required field', x => Object.defineProperty(x.pd,'source',{enumerable:false})],
+  ['sparse array', x => {delete x.segments[0];}],
+  ['array index accessor', (x,hit) => {const row=x.segments[0];Object.defineProperty(x.segments,'0',{enumerable:true,get(){hit();return row;}});}],
+  ['custom iterator', (x,hit) => {x.segments[Symbol.iterator]=function*(){hit();yield this[0];};}],
+  ['extra array field', x => {x.segments.extra=true;}],
+  ['array subclass', x => {x.segments=Object.assign(new (class extends Array {})(),x.segments);}],
+]) test(`reject ${name} without calling accessor or iterator`,()=>{
+  const x=fixture();let calls=0;mutate(x,()=>calls++);
+  assert.throws(()=>solve(x),TypeError);
+  assert.equal(calls,0);
+});
+test('ordinary JSON and frozen data preserve the same physical outputs',()=>{
+  const x=fixture(), expected=solve(x);
+  assert.deepEqual(solve(JSON.parse(JSON.stringify(x))),expected);
+  for(const s of x.segments)Object.freeze(s);
+  Object.freeze(x.segments);Object.freeze(x.pse);Object.freeze(x.pd);Object.freeze(x);
+  assert.deepEqual(solve(x),expected);
+});
