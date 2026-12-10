@@ -149,3 +149,5 @@ test('new input during Agent saving or a pending task submission prevents leavin
  assert.equal((await library.getWorkspace(agent.project().id,'agent')).payload.draft.brief,'提交保存的旧文本');
  const busy=agentGuard(draft());busy.setBusy(true);await assert.rejects(busy.guard(),/正在提交/);assert.deepEqual(busy.counts(),{ensureCalls:0,saveCalls:0});
 });
+
+import "./project-platform/workspace-navigation.test.mjs";

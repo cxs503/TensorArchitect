@@ -61,6 +61,8 @@ try{
   await page.goto(origin+'/',{waitUntil:'networkidle'});
   await page.waitForSelector('#platform-project-overview .project-empty');
   assert.equal(await page.locator('.project-area-nav a').count(),6);
+  assert.equal(await page.locator('body>header:visible').count(),1);assert.equal(await page.locator('.home-hero').isVisible(),false);assert.equal(await page.locator('#modules').isVisible(),false);
+  check('The home view is a project overview, not stacked platform landing pages');
   await page.locator('#platform-project-new').click();await page.locator('#platform-project-name').fill('公开合成 · 同名工程');
   await page.locator('#platform-project-create button[type=submit]').click();await page.waitForURL(/platformProject=/);
   const projectA=contextId();assert.ok(projectA);await page.waitForSelector('#platform-project-settings');
@@ -72,7 +74,8 @@ try{
   await page.locator('#project-model-template').click();await page.waitForURL(/project=/);await page.waitForFunction(()=>document.getElementById('project-name')?.value.includes('待调整模板'));
   const modelA=new URL(page.url()).searchParams.get('project');assert.equal(contextId(),projectA);assert.ok(modelA);
   check('An explicitly requested provisional template is linked to the same project',{buildingDocumentId:modelA});
-  await Promise.all([page.waitForURL(url=>url.pathname==='/engineering.html',{waitUntil:'domcontentloaded'}),page.locator('.header-links a[href*="engineering.html"]').click()]);
+  await clickArea('tasks');await page.locator('.project-view-menu summary').click();
+  await Promise.all([page.waitForURL(url=>url.pathname==='/engineering.html',{waitUntil:'domcontentloaded'}),page.locator('.project-tools-nav a[href*="engineering.html"]').click()]);
   await page.waitForFunction(()=>document.getElementById('engineering-project-summary')?.textContent.includes('待调整模板'));
   assert.equal(contextId(),projectA);assert.equal(new URL(page.url()).searchParams.get('project'),modelA);
   check('BIM to engineering carries both canonical identity and the actual selected model');
@@ -145,7 +148,7 @@ try{
   }
   fs.mkdirSync(path.dirname(output),{recursive:true});await page.screenshot({path:output.replace(/\.json$/, '-mobile.png'),fullPage:true});
   await page.setViewportSize({width:1440,height:1000});await page.screenshot({path:output.replace(/\.json$/, '-desktop.png'),fullPage:true});
-  await page.goto(origin+'/',{waitUntil:'networkidle'});await page.locator('#agent-brief').fill('公开合成：先记录这个项目目标，再进入专业设计。');
+  await page.goto(origin+'/index.html#agent-commission',{waitUntil:'networkidle'});await page.locator('#agent-brief').fill('公开合成：先记录这个项目目标，再进入专业设计。');
   await clickArea('tasks');const goalProject=contextId();assert.ok(goalProject);assert.notEqual(goalProject,projectA);assert.notEqual(goalProject,projectB);
   const goal=await snapshot('agent');assert.equal(goal.payload.draft.brief,'公开合成：先记录这个项目目标，再进入专业设计。');
   check('A goal entered before project creation is saved into one project and follows navigation into professional work');

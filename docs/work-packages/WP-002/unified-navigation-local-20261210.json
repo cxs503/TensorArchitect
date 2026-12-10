@@ -1,0 +1,22 @@
+{
+  "baseSource": "eb28f84b79f90b4d16db1113314376f13914b8f5",
+  "scope": "Navigation and chrome contract; no storage migration, engineering acceptance or production activation.",
+  "local": {
+    "command": "node --test tests/project-platform/workspace-navigation.test.mjs",
+    "passed": 4,
+    "failed": 0,
+    "rootRoutesChecked": 16,
+    "nodeSyntaxCheck": true,
+    "planningCheck": true,
+    "planningRenderCheck": true
+  },
+  "browserAttempt": {
+    "status": "blocked",
+    "actualError": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR",
+    "passed": 0,
+    "blockedBeforeUIAssertions": true,
+    "productionWrites": false,
+    "policy": "Do not circumvent the local administrator restriction. Existing CI browser gate remains required."
+  },
+  "pending": ["exact PR and main CI", "real browser continuity and viewport acceptance", "production activation through approved procedure", "actual project engineering acceptance"]
+}
