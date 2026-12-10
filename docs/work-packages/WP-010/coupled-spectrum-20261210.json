@@ -1,0 +1,15 @@
+{
+  "workPackage":"WP-010",
+  "requirements":["REQ-013","REQ-014","REQ-032"],
+  "scenario":"SCN-008",
+  "githubBase":"7cc9adb3f16d6f943eaba852f7da513c51deaeaa",
+  "localSource":{"artifactId":16392665525,"sourceRevision":"d4078aacc87f879b7cd6277621fcf67646237fd5","restoredFiles":1380,"differenceFromBase":"PR100 optical registration and WP-014 receipt only; 13 baseline structural/plan/test blobs matched GitHub exactly. Git DNS failed; snapshot worktree, not the exact Git commit."},
+  "scope":"Public synthetic complete-basis single-axis elastic spectrum, 24 free DOFs maximum, same shared K/M. Explicit supplied SI spectrum; no regulatory approval or design spectrum selection.",
+  "commands":["node --test tests/structural-advanced.test.mjs: 70/70 passed (Node v22.16.0)","npm run plan:check: passed","npm run plan:render -- --check: passed","node --test tests/specialist-test-registration.test.mjs: failed to start, ERR_MODULE_NOT_FOUND esbuild"],
+  "gates":{"modalResidual":1e-7,"staticDisplacementForceAndRecoveryRelativeError":1e-7,"combinationRelativeError":1e-10},
+  "actual":{"sixDirectionsAndWallOrientations":{"maxSignedDisplacementRelativeError":5.0894747302489016e-15,"maxSignedInertialForceRelativeError":1.278153415004489e-12,"maxModalResidual":6.6518584916420324e-12,"maxMemberEndForceRelativeError":2.85141225639842e-15,"representedMassRatioRange":[0.732290157204496,0.7706697160611037]},"memberEndMomentComparison":{"SRSS":[274.8852161422554,274.8852161422554],"CQC":[53.31932204232051,53.31932204232003]},"negativeInputs":13,"zeroSpectrumAndInsufficientMass":"passed"},
+  "reference":"Independent direct static solution Kff^-1 (M R)_f * constant Sa; full signed modal sum (not peak combination), independent CQC quadratic formula and linear interpolation. Same FE stiffness and recovery operators; not independent continuum/mesh convergence or independent design-code check.",
+  "retainedFailure":{"previousPR98CI":48512719492,"mainCI":48515969739,"mainTapArtifact":16390815675,"failure":"Unregistered intelligent/optical-link-budget.test.mjs; other worker PR100 CI 48519131642 passed. Local new parser registration gate missing esbuild; no claim of complete CI."},
+  "engineeringApproved":false,
+  "readyForConstruction":false
+}
