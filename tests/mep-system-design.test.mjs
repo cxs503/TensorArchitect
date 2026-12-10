@@ -192,3 +192,7 @@ test('input path unit contracts cover actual target values and distinguish energ
 
 // Run the independent moist-air kernel regressions in the standard root test gate.
 import "./hvac/psychrometrics.test.mjs";
+
+// Integration: include merged specialist regressions in the existing root gate.
+import './electrical/asymmetric-faults.test.mjs';
+import './fire/fire-water-scenarios.test.mjs';

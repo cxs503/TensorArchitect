@@ -223,3 +223,6 @@ test('printable report recalculates inputs, escapes text and preserves all inter
   const combined = exportOperationalEnergyHTML({baseline: fixture('baseline'), design: fixture('design')}); assert.ok(combined.includes('固定需求方案比较'));
   assert.throws(() => exportOperationalEnergyHTML(calculateOperationalEnergy(p)), e => e.code === 'invalid_input');
 });
+
+// Integration: include merged specialist regressions in the existing root gate.
+import './energy/cooling-performance.test.mjs';

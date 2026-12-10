@@ -61,3 +61,30 @@ function suite(test,assert){
   return values;
 }
 suite(test,assert);
+
+test('saturated endpoint and identical streams preserve the validated temperature hull',()=>{
+  const stream=(temperatureC,relativeHumidity,dryAirKgS)=>({temperatureC,relativeHumidity,dryAirKgS,sources:{temperatureC:'synthetic',relativeHumidity:'synthetic',dryAirKgS:'synthetic'}});
+  for(const pressurePa of [60000,101325,110000])for(const temperatureC of [0,20,60])for(const relativeHumidity of [0,.5,1]){
+    const r=mixMoistAir({pressurePa,streams:[stream(temperatureC,relativeHumidity,1),stream(temperatureC,relativeHumidity,3)],sources:{pressurePa:'synthetic'}});
+    assert.equal(r.outlet.temperatureC,temperatureC);
+    assert.ok(Math.abs(r.outlet.relativeHumidity-relativeHumidity)<1e-10);
+    assert.ok(Math.abs(r.waterResidualKgS)<=1e-10*Math.max(1,r.dryAirKgS*r.outlet.humidityRatio));
+    assert.ok(Math.abs(r.energyResidualW)<=1e-10*Math.max(1,Math.abs(r.dryAirKgS*r.outlet.enthalpyJPerKgDryAir)));
+  }
+  for(const t of [-1e-10,60+1e-10])assert.throws(()=>mixMoistAir({pressurePa:101325,streams:[stream(t,.5,1),stream(20,.5,3)],sources:{pressurePa:'synthetic'}}),/temperatureC/);
+  assert.throws(()=>mixMoistAir({pressurePa:101325,streams:[stream(0,1,1),stream(60,1,1)],sources:{pressurePa:'synthetic'}}),/supersaturation/);
+});
+
+test('unequal dry-air flows use an independent sensible-energy weighted reference',()=>{
+  const stream=(temperatureC,relativeHumidity,dryAirKgS)=>({temperatureC,relativeHumidity,dryAirKgS,sources:{temperatureC:'synthetic',relativeHumidity:'synthetic',dryAirKgS:'synthetic'}});
+  for(const pressurePa of [60000,101325,110000]){
+    const streams=[stream(0,.1,1e-6),stream(20,.3,100),stream(59.999999,.2,1e4)];
+    const r=mixMoistAir({pressurePa,streams,sources:{pressurePa:'synthetic'}});
+    const c=r.inlet.map(x=>x.dryAirKgS*(1006+1860*x.air.humidityRatio));
+    const t=c.reduce((sum,x,i)=>sum+x*streams[i].temperatureC,0)/c.reduce((sum,x)=>sum+x,0);
+    assert.ok(Math.abs(r.outlet.temperatureC-t)<=1e-10);
+    assert.ok(r.outlet.temperatureC>=0&&r.outlet.temperatureC<=59.999999);
+    assert.ok(Math.abs(r.waterResidualKgS)<=1e-10*Math.max(1,r.dryAirKgS*r.outlet.humidityRatio));
+    assert.ok(Math.abs(r.energyResidualW)<=1e-10*Math.max(1,Math.abs(r.dryAirKgS*r.outlet.enthalpyJPerKgDryAir)));
+  }
+});
