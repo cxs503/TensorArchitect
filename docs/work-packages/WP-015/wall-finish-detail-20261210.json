@@ -1,0 +1,73 @@
+{
+  "workPackage": "WP-015",
+  "requirements": [
+    "REQ-021",
+    "REQ-023",
+    "REQ-024"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-009"
+  ],
+  "base": "91c04ce47b3005d3c9ff037f946c7d991a113c00",
+  "branch": "agent/bim-cad/wall-finish-detail-20261210",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7575271233",
+  "runtime": "Node v22.16.0",
+  "source": "Public synthetic fixture, not real project",
+  "commands": [
+    {
+      "command": "node --check dist/core/interiors/wall-finish-detail.js",
+      "exit": 0
+    },
+    {
+      "command": "node --test tests/interiors/wall-finish-detail.test.mjs",
+      "exit": 0,
+      "tests": 7,
+      "passed": 7,
+      "failed": 0,
+      "variedIndependentCases": 30,
+      "absoluteAreaToleranceM2": 1e-9
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 254,
+      "error": "ENOENT package.json, incomplete no-checkout worktree due to GitHub DNS failure"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 254,
+      "error": "ENOENT package.json, incomplete no-checkout worktree due to GitHub DNS failure"
+    }
+  ],
+  "localTestedBlobs": {
+    "dist/core/interiors/wall-finish-detail.js": "92b116ff93a83b832c1aed9dd904a5205573a659",
+    "tests/interiors/wall-finish-detail.test.mjs": "d8aa2ab099dd194907c56d03d4533ce3e9f4f0db"
+  },
+  "independentReference": {
+    "grossFaceM2": 16.8,
+    "openingDeductionM2": 4,
+    "mainFaceM2": 12.3,
+    "skirtingM2": 0.5,
+    "skirtingLengthM": 5,
+    "returnM2": 0.76,
+    "knownSubtotalCNY": 665,
+    "totalWithUnknownPrice": null,
+    "explicitRateTotalCNY": 817
+  },
+  "checks": [
+    "cross-product area of every world-space patch",
+    "reverse direction and translated building/level",
+    "JSON write/read and revision change",
+    "opening overlap/touch, missing depth, unsupported boundary, invalid price, stale revision"
+  ],
+  "limitations": [
+    "Fixture uses bounded project field subset, not full normalized project integration",
+    "No-checkout worktree HEAD verified exact, full checkout unavailable",
+    "Source project key is supplied by caller, not independently authenticated; integration owner must normalize and verify full current digest",
+    "One selected base wall side only; no freeform authoring, inter-wall occlusion, frame inference, opposite-side duplicate detection, installed thickness, regulatory measurement or CAD/BIM acceptance",
+    "Nested tests require integration owner registration; exact PR CI is separate",
+    "No merge or deployment"
+  ],
+  "scenarioAcceptance": false
+}
