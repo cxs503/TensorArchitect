@@ -1,0 +1,18 @@
+{
+  "baseline": "91c04ce47b3005d3c9ff037f946c7d991a113c00",
+  "branch": "agent/bim-cad/dxf-unit-evidence-20261210",
+  "issue": 54,
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7574608387",
+  "workPackages": ["WP-007", "WP-016"],
+  "requirements": ["REQ-003", "REQ-004", "REQ-006", "REQ-027"],
+  "scenarios": ["SCN-003", "SCN-006"],
+  "scope": "Public synthetic actual ASCII and binary DXF with explicit INSUNITS=0; SHA256-bound caller-supplied unit and planar rigid-coordinate review record, no original mutation. Existing explicit units cannot be overridden. Review identity and truth not authenticated by this tool; provisional output is candidate-only and both acceptance flags and CLI fail closed.",
+  "environment": {"ezdxf": "1.4.4", "checkout": "isolated detached no-checkout worktree at exact verified commit object; two original code/test Git blobs matched to fixed base"},
+  "execution": {"command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v", "originalTestsPassed": 4, "newTestsPassed": 7, "passed": 11, "failed": 0, "exitCode": 0, "sourceBlob": "24b80c65cd8e2f4145f99ca81b28b38b17ac7a11", "newTestBlob": "6ff5cbed82f90c2ec3b96b10ef6ef15afd7de800", "sourceSHA256": "c22897fd19b718af6314b9f65814b38d755da991dac491ff47581d1ea44e47c9", "newTestSHA256": "73bd333e5102cd6e6afa7df4ed814b5f50446f02860f83875670b2a91c95ea32"},
+  "independentOracle": {"method": "Hand-composed previous nested block affine mapping in mm followed by independent 90-degree rotation and 10,20 m translation", "localExpectedMetres": [[0.7, 2.4, 0], [0.5, 2.4, 0]], "localActualMetres": [[0.7000000000000001, 2.4, 0], [0.5, 2.4, 0]], "mappedExpectedMetres": [[7.6, 20.7, 0], [7.6, 20.5, 0]], "mappedActualMetres": [[7.6, 20.7, 0], [7.6, 20.5, 0]], "absoluteGateMetres": 1e-10, "maxMappedAbsoluteErrorMetres": 0.0, "recordCount": 10, "omissionCount": 0, "originalBytesUnchanged": true},
+  "negativeCases": ["Missing external review digest, tampered evidence bytes, stale edited source hash", "Explicit nonzero header cannot be overridden, missing or duplicate header rejected", "Provisional review emits only candidates with exit 2, conflicting review rejects", "Mixed block units retained as omissions; nonplanar line rejects", "Unsupported unit, boolean unit, empty source/reference, invalid review state, 3D coordinate mapping, duplicate JSON keys reject"],
+  "retainedFailures": ["Direct git ls-remote failed DNS resolution. Initial reconstruction of signed commit did not match; corrected gpgsig continuation line then recovered exact commit SHA and created detached worktree.", "npm run plan:check and npm run plan:render -- --check both exit 254 ENOENT package.json in partial no-checkout worktree; global gates not executed locally."],
+  "remaining": ["Exact-source CI and registration of nested Python tests by integration owner", "Validate separately retained review digest against authorized review record and coordinate control points in shared project intake; tool only validates binding, not reviewer identity or correctness", "Native DWG/SKP/IFC, 3D geometry, georeferencing, paper space, print and construction approval not in this scope; no private project input accessed"],
+  "engineeringApproved": false,
+  "fullScenarioVerified": false
+}

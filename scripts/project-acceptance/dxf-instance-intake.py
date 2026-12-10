@@ -13,7 +13,82 @@ MAX_BYTES = 32 * 1024 * 1024
 MAX_RECORDS = 100_000
 
 
-def inspect(path):
+def explicit_insunits(raw):
+    """Read actual header tags, not a library-synthesized default or duplicate."""
+    from ezdxf.lldxf.tagger import ascii_tags_loader, binary_tags_loader
+    from io import StringIO
+    tags = iter(binary_tags_loader(raw, errors='strict') if raw.startswith(b'AutoCAD Binary DXF\r\n\x1a\x00')
+                else ascii_tags_loader(StringIO(raw.decode('latin-1'), newline=None)))
+    units = []
+    for tag in tags:
+        if tag == (0, 'SECTION') and next(tags, None) == (2, 'HEADER'):
+            for item in tags:
+                if item == (0, 'ENDSEC'):
+                    break
+                if item == (9, '$INSUNITS'):
+                    value = next(tags, None)
+                    if value is None or value.code != 70:
+                        raise ValueError('Invalid explicit DXF INSUNITS tag')
+                    units.append(int(value.value))
+            break
+    if len(units) != 1:
+        raise ValueError('Missing or duplicate explicit DXF INSUNITS')
+    return units[0]
+
+
+def read_unit_evidence(path, expected_sha, source_sha):
+    """Expected digest must come from a separately retained review record."""
+    import re
+    def digest(value):
+        return isinstance(value, str) and re.fullmatch(r'[0-9a-f]{64}', value) is not None
+    def unique(pairs):
+        out = {}
+        for key, value in pairs:
+            if key in out:
+                raise ValueError('Duplicate evidence JSON field')
+            out[key] = value
+        return out
+    def exact(value, fields):
+        if not isinstance(value, dict) or set(value) != set(fields):
+            raise ValueError('Invalid evidence fields')
+    def text(value):
+        if not isinstance(value, str) or not value.strip() or len(value) > 2000:
+            raise ValueError('Missing or invalid evidence reference')
+    def number(value, bound):
+        if type(value) not in (int, float) or abs(value) > bound or not math.isfinite(value):
+            raise ValueError('Invalid coordinate evidence number')
+    if not digest(expected_sha):
+        raise ValueError('Independent expected evidence SHA256 required')
+    with Path(path).open('rb') as stream:
+        raw = stream.read(65537)
+    if not raw or len(raw) > 65536 or hashlib.sha256(raw).hexdigest() != expected_sha:
+        raise ValueError('Evidence SHA256 mismatch or size outside supported range')
+    evidence = json.loads(raw.decode('utf-8', errors='strict'), object_pairs_hook=unique)
+    exact(evidence, ('sourceSHA256', 'insunits', 'unitSource', 'reviewState', 'reviewReference', 'coordinateFrame'))
+    if evidence['sourceSHA256'] != source_sha:
+        raise ValueError('Evidence source SHA256 mismatch')
+    if type(evidence['insunits']) is not int or evidence['insunits'] not in UNITS:
+        raise ValueError('Unsupported evidence INSUNITS')
+    text(evidence['unitSource'])
+    text(evidence['reviewReference'])
+    if evidence['reviewState'] not in ('confirmed', 'provisional', 'conflict'):
+        raise ValueError('Invalid evidence review state')
+    if evidence['reviewState'] == 'conflict':
+        raise ValueError('Unit/coordinate evidence conflict')
+    frame = evidence['coordinateFrame']
+    exact(frame, ('frameId', 'source', 'offsetMetres', 'rotationDegrees'))
+    text(frame['frameId'])
+    text(frame['source'])
+    offset = frame['offsetMetres']
+    if not isinstance(offset, list) or len(offset) != 2:
+        raise ValueError('Coordinate evidence requires a planar XY offset')
+    for value in offset:
+        number(value, 1e6)
+    number(frame['rotationDegrees'], 360)
+    return evidence
+
+
+def inspect(path, unit_evidence=None, evidence_sha256=None):
     with Path(path).open('rb') as stream:
         raw = stream.read(MAX_BYTES + 1)
     if not raw or len(raw) > MAX_BYTES:
@@ -26,9 +101,22 @@ def inspect(path):
     audit = doc.audit()
     if audit.errors or audit.fixes:
         raise ValueError('DXF audit reported errors or repairs; source not accepted')
-    unit = doc.header.get('$INSUNITS', 0)
-    if unit not in UNITS:
-        raise ValueError('Missing or unsupported explicit DXF INSUNITS')
+    source_sha = hashlib.sha256(raw).hexdigest()
+    header_unit = explicit_insunits(raw)
+    if doc.header.get('$INSUNITS') != header_unit:
+        raise ValueError('Decoded DXF INSUNITS disagrees with source header')
+    evidence = None
+    if header_unit == 0:
+        if unit_evidence is None:
+            raise ValueError('Explicit unitless DXF INSUNITS requires external evidence')
+        evidence = read_unit_evidence(unit_evidence, evidence_sha256, source_sha)
+        unit = evidence['insunits']
+    else:
+        if header_unit not in UNITS:
+            raise ValueError('Unsupported explicit DXF INSUNITS')
+        if unit_evidence is not None or evidence_sha256 is not None:
+            raise ValueError('External unit evidence cannot override explicit nonzero DXF INSUNITS')
+        unit = header_unit
     factor = UNITS[unit]
     records, omissions = [], []
     visited = 0
@@ -104,20 +192,49 @@ def inspect(path):
                 omissions.append({**base, 'reason': 'unsupported entity'})
 
     walk(doc.modelspace())
-    return {'sourceSHA256': hashlib.sha256(raw).hexdigest(), 'sourceBytes': len(raw),
-            'dxfVersion': doc.dxfversion, 'insunits': unit, 'metresPerUnit': factor,
+    # Preserve original source-local metric positions. Only the explicitly
+    # supplied frame gets additional mapped positions, never georeferencing.
+    if evidence is not None:
+        frame = evidence['coordinateFrame']
+        theta = math.radians(frame['rotationDegrees'])
+        c, s = math.cos(theta), math.sin(theta)
+        tx, ty = frame['offsetMetres']
+        def mapped(p):
+            x, y, _ = p
+            q = [c*x - s*y + tx, s*x + c*y + ty, 0.0]
+            if any(not math.isfinite(v) or abs(v) > 1e6 for v in q):
+                raise ValueError('Mapped coordinates outside supported planar range')
+            return q
+        for record in records:
+            if 'pointsMetres' in record:
+                record['framePointsMetres'] = [mapped(p) for p in record['pointsMetres']]
+            for key in ('anchorMetres', 'insertMetres'):
+                if key in record:
+                    record['frame' + key[0].upper() + key[1:]] = mapped(record[key])
+    supported = bool(records) and not omissions
+    state = evidence['reviewState'] if evidence is not None else 'explicit-header'
+    ready = supported and state != 'provisional'
+    return {'sourceSHA256': source_sha, 'sourceBytes': len(raw),
+            'loadedDxfVersion': doc.loaded_dxfversion, 'dxfVersion': doc.dxfversion, 'insunits': header_unit, 'effectiveInsunits': unit, 'metresPerUnit': factor,
+            'unitEvidence': evidence, 'unitEvidenceSHA256': evidence_sha256,
+            'unitEvidenceState': state, 'intakeReady': ready,
+            'unitEvidenceTrust': 'caller-supplied review reference, not authenticated' if evidence is not None else None,
             'scope': 'modelspace planar source candidates; no paper space, style, text layout or BIM inference',
-            'records': records, 'omissions': omissions, 'allVisitedEntitiesSupported': bool(records) and not omissions,
+            'records': records, 'omissions': omissions, 'geometryEntitiesSupported': supported,
+            # Keep the original pass flag conservative for legacy consumers.
+            'allVisitedEntitiesSupported': ready,
             'engineeringApproved': False}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
+    parser.add_argument('--unit-evidence', type=Path)
+    parser.add_argument('--evidence-sha256')
     args = parser.parse_args()
-    result = inspect(args.source)
+    result = inspect(args.source, args.unit_evidence, args.evidence_sha256)
     print(json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2))
-    return 0 if result['allVisitedEntitiesSupported'] else 2
+    return 0 if result['intakeReady'] else 2
 
 
 if __name__ == '__main__':
