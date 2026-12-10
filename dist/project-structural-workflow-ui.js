@@ -5,6 +5,7 @@ import {createDesignProduction,normalizeDesignProduction,createProductionTask} f
 import {normalizeBuildingProject} from './core/building-project.js';
 import {listBimObjects} from './core/bim-model.js';
 import {inspectRectangularPlateObject} from './core/structural/bim-rectangular-plate.js';
+import {geometricTorsionReference} from './core/structural/geometric-torsion-reference.js';
 import {previewStructuralWorkflow,applyStructuralWorkflow} from './core/project-structural-workflow.js';
 import {checkJSON,plain,id,text,rows,unique,clone,hashJSON,sha256,utf8,escapeHTML} from './core/production-data.js';
 
@@ -31,11 +32,19 @@ export async function assertCurrentStructuralModel(workspace,records){
     documentRevision:buildingRecord.revision,documentSHA256:buildingRecord.sha256,modelSHA256:await hashJSON(saved)};
 }
 
+/** Presentation-only reference: does not change the preview hash or existing task identity. */
+export function candidateTorsionReference(candidate){
+  const g=candidate?.geometry;
+  if(!g||!['beam','column'].includes(candidate.category))return null;
+  if(g.kind==='segment')return geometricTorsionReference(g);
+  if(g.kind==='box'&&candidate.category==='column')return geometricTorsionReference({section:'rectangle',width:g.width,height:g.depth});
+  return null;
+}
 export function createStructuralConditionsDocument(preview,conditions=null){
   if(!preview?.canApply||!digest(preview.project?.sha256))throw new TypeError('请先取得当前模型的有效梁柱预览');
   return {format:STRUCTURAL_CONDITIONS_FORMAT,schemaVersion:1,projectSHA256:preview.project.sha256,objectIds:[...preview.selection.objectIds],
     conditions:conditions===null?Object.fromEntries(preview.conditions.map(field=>[field.key,{value:null,status:'missing',source:'',confirmedBy:''}])):clone(conditions),
-    geometryReference:{purpose:'仅为当前模型实际几何参考；未确认节点连接，未填支座、材料、荷载或 J。',...clone(preview.geometryDraft)}};
+    geometryReference:{purpose:'仅为当前模型实际几何参考；未确认节点连接，未填支座、材料、荷载或有效 J。几何 J 参考不得自动作为分析输入。',...clone(preview.geometryDraft),geometricTorsionReferences:preview.candidates.map(c=>({objectId:c.objectId,reference:candidateTorsionReference(c)}))}};
 }
 
 export function readStructuralConditionsDocument(raw,preview){
@@ -151,10 +160,14 @@ export function createStructuralWorkflowController(controller,{readCurrent,onCha
   return {state,preview:prepare,loadConditionsFile,apply,conditionsDocument};
 }
 
+function torsionReferenceHTML(candidate){
+  const ref=candidateTorsionReference(candidate);
+  return ref?'<br><small>未确认几何 J 参考：'+escapeHTML(display(ref.geometricJm4))+' m⁴（不进入求解）</small>':'<br><small>此截面无支持的闭式 J 参考</small>';
+}
 function display(value){return Array.isArray(value)?'['+value.map(v=>Number(v.toPrecision(9))).join(', ')+']':typeof value==='number'?String(Number(value.toPrecision(9))):String(value??'待补');}
 export function structuralWorkflowPreviewHTML(s){
   const e=escapeHTML,p=s.preview;if(!p)return '<p class="muted">读取当前项目已保存的 BIM，预览实际梁柱和需要补充的分析条件。</p>';
-  const candidates=p.candidates.map(c=>'<tr><td>'+e(c.name)+'<br><small>'+e(c.objectId)+'</small></td><td>'+e(c.category)+'<br>'+e(c.axis.method)+'</td><td>'+e(display(c.axis.start))+'<br>→ '+e(display(c.axis.end))+'</td><td>'+e(display(c.axis.lengthM))+'</td><td>A '+e(display(c.geometricSection.A))+' m²<br>Iy '+e(display(c.geometricSection.Iy))+' m⁴<br>Iz '+e(display(c.geometricSection.Iz))+' m⁴<br>J 待确定</td></tr>').join('');
+  const candidates=p.candidates.map(c=>'<tr><td>'+e(c.name)+'<br><small>'+e(c.objectId)+'</small></td><td>'+e(c.category)+'<br>'+e(c.axis.method)+'</td><td>'+e(display(c.axis.start))+'<br>→ '+e(display(c.axis.end))+'</td><td>'+e(display(c.axis.lengthM))+'</td><td>A '+e(display(c.geometricSection.A))+' m²<br>Iy '+e(display(c.geometricSection.Iy))+' m⁴<br>Iz '+e(display(c.geometricSection.Iz))+' m⁴<br>J 待确定'+torsionReferenceHTML(c)+'</td></tr>').join('');
   const excluded=p.unsupported.map(o=>'<li><strong>'+e(o.name)+'</strong> · '+e(o.category)+' · '+e(o.objectId)+'：'+e(o.reason)+'</li>').join('');
   const conditions=p.conditions.map(f=>{const v=s.conditions[f.key];return '<tr><td>'+e(f.label)+'</td><td>'+e(f.unit)+'</td><td>'+(!v||v.value===null?'待补':v.status==='confirmed'?'已有确认记录':'显式暂定')+'</td><td>'+e(v?.source??'')+'</td></tr>';}).join('');
   return '<div class="production-structure-summary"><strong>'+e(p.project.name)+'</strong> · 模型修订 '+p.project.revision+' · 支持梁柱 '+p.candidates.length+' 个 · 本次范围外 '+p.unsupported.length+' 个<p>仅建立所选梁柱的线性杆系阶段任务；墙板、基础、整体抗震和完整构件设计另行处理。</p></div>'+
@@ -164,7 +177,7 @@ export function structuralWorkflowPreviewHTML(s){
     '<h3>需要明确的工程条件</h3><p>几何候选没有自动转成分析输入。材料、支座、荷载、连接、有效截面和组合均须填写来源；缺项仍可建立任务并保持阻断。</p>'+
     '<div class="production-table-scroll"><table><thead><tr><th>条件</th><th>单位 / 数据</th><th>本次载入</th><th>来源</th></tr></thead><tbody>'+conditions+'</tbody></table></div>'+
     (s.conditionFile?'<p class="production-structure-file">已读取 '+e(s.conditionFile.name)+' · '+s.conditionFile.fieldCount+' 类条件；点击应用后进入当前工作区。</p>':'')+
-    '<details><summary>实际几何参考与来源摘要</summary><p>模型 SHA-256：'+e(p.project.sha256)+'</p><p>完全重合的端点组 '+p.geometryDraft.coincidentEndpointGroups.length+' 个，尚未合并。截面候选的 J、节点支承和材料均保持待补。</p><pre class="production-code">'+e(JSON.stringify(p.geometryDraft,null,2))+'</pre></details>';
+    '<details><summary>实际几何参考与来源摘要</summary><p>模型 SHA-256：'+e(p.project.sha256)+'</p><p>完全重合的端点组 '+p.geometryDraft.coincidentEndpointGroups.length+' 个，尚未合并。有效截面 J、节点支承和材料均保持待补。闭式几何 J 仅适用于实心矩形、圆及同心圆环，不能代替有效抗扭刚度。</p><pre class="production-code">'+e(JSON.stringify(p.geometryDraft,null,2))+'</pre></details>';
 }
 
 /** Stage one explicitly selected rectangular plate in the existing workbench.
