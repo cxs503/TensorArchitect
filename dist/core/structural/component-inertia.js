@@ -21,9 +21,25 @@ export function assembleWallMembraneInertia(input){
  const translations=[0,1].map(d=>Array.from({length:a.nd},(_,i)=>+(i%2===d)));
  return {...a,M,physicalMassKg:mass,massSource:source,densityKgPerM3:density,massChecks:verify(M,mass,translations),inertiaBasis:'CST in-plane translations only; no out-of-plane inertia or rotations'};
 }
+// A source object can span several finite elements. Node aliases can also refer
+// to the same position, so compare exact SI endpoints independently of direction.
+function checkFrameMassOwnership(prepared) {
+ const owners = new Map();
+ for (const {member, a, b} of prepared) {
+  if (member.objectId === null) continue;
+  const endpoints = [a.position.join(','), b.position.join(',')].sort();
+  const key = JSON.stringify([member.objectId, ...endpoints]);
+  if (owners.has(key)) {
+   fail(`Duplicate mass segment for objectId ${member.objectId} in members ${owners.get(key)} and ${member.id}`);
+  }
+  owners.set(key, member.id);
+ }
+}
+/** Requires a supported, unloaded frame with stable static stiffness on its free DOFs. */
 export function assembleFrameInertia(input){
  checkJSON(input);const a=assembleFrame3DSystem(input),M=zeros(a.ndof),members=[];let mass=0;
  if(a.prescribed.some(x=>x!==0)||a.model.combinations.length||a.model.loadCases.length!==1||a.model.loadCases.some(c=>c.gravity||c.nodalLoads.some(l=>[...l.forces,...l.moments].some(x=>x!==0))||c.memberLoads.some(l=>[...l.forcePerLength,l.torsionPerLength].some(x=>x!==0))))fail('Unloaded frame with zero prescribed displacements required; prestress not supported');
+ checkFrameMassOwnership(a.prepared);
  for(const e of a.prepared){
   const {L,section:s,material:m,T,dofs}=e,rho=finite(m.density,'frame density',1e-9,1e6),me=rho*s.A*L,ip=rho*(s.Iy+s.Iz)*L,B=zeros(12);mass+=me;
   for(const [i,j,v] of [[0,6,me],[3,9,ip]]){B[i][i]=B[j][j]=v/3;B[i][j]=B[j][i]=v/6;}
@@ -34,5 +50,7 @@ export function assembleFrameInertia(input){
   members.push({id:e.member.id,objectId:e.member.objectId,massKg:me,polarMassMomentKgM2:ip,densityKgPerM3:rho,materialSource:m.source,sectionSource:s.source,localMass:B});
  }
  const translations=[0,1,2].map(d=>Array.from({length:a.ndof},(_,i)=>+(i%6===d)));
- return {...a,M,physicalMassKg:mass,members,massChecks:verify(M,mass,translations),inertiaBasis:'Euler-Bernoulli consistent centerline translation, linear torsion with polar area moment Iy+Iz; no bending rotary inertia, eccentricity, added or nonstructural mass'};
+ return {...a,M,physicalMassKg:mass,members,massChecks:verify(M,mass,translations),inertiaBasis:'Euler-Bernoulli consistent centerline translation, linear torsion with polar area moment Iy+Iz; no bending rotary inertia, eccentricity, added or nonstructural mass',
+  massOwnershipBasis:'Exact endpoint pairs may occur once per declared objectId. Members without objectId are counted individually. Partial overlaps and near-coincident endpoints require source review.',
+  supportBasis:'Requires at least one support restraint and positive definite static stiffness on any free DOFs.'};
 }
