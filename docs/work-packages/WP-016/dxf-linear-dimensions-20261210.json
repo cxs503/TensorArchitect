@@ -1,0 +1,51 @@
+{
+  "scope": "Public synthetic modelspace XY linear/aligned dimension definition geometry; not displayed text verification, nested block/paperspace intake, BIM or engineering approval.",
+  "base": "b1e56b5ef37a1aad1899b9811b83801c646ffac9",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "sourceBlobs": {
+    "scripts/project-acceptance/dxf-linear-dimensions.py": "54a280e239a201ba23ae4860fa7728614d7ce27c",
+    "tests/project-acceptance/test_dxf_linear_dimensions.py": "fccf7805404072837c106d71f18984a79980cde6"
+  },
+  "execution": {
+    "runtime": "Python 3.13.5 / ezdxf 1.4.4",
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_linear_dimensions.py' -v",
+    "passed": 5,
+    "failed": 0,
+    "actualLog": "test_actual_save_reopen_and_stale ... ok\ntest_aligned_type_uses_endpoint_distance ... ok\ntest_hidden_nonplanar_and_nested ... ok\ntest_unit_rotation_and_override ... ok\ntest_units_fail_closed ... ok\nRan 5 tests in 0.120s\nOK",
+    "reference": "Independent projection 3*cos(30°)+4*sin(30°) in source units, scaled by 0.001/1/0.3048; six ASCII/binary cases. Endpoint 3-4-5 and changed 6-8-10 length in metres. Absolute tolerance 1e-8 m; wrong digest, unitless, hidden, nonplanar, degenerate and unexpanded block negatives.",
+    "planCheck": {
+      "command": "npm run plan:check",
+      "exit": 254,
+      "reason": "ENOENT package.json; Git clone unavailable"
+    },
+    "planRender": {
+      "command": "npm run plan:render -- --check",
+      "exit": 254,
+      "reason": "ENOENT package.json; Git clone unavailable"
+    }
+  },
+  "isolation": {
+    "gitDNS": "git ls-remote failed: Could not resolve host: github.com",
+    "exactDetachedHead": "b1e56b5ef37a1aad1899b9811b83801c646ffac9",
+    "initialReconstruction": "Initial attempts at reconstructing signed commit object yielded nonmatching SHA; no worktree used until exact reconstructed SHA matched b1e56b5...; full base tree not locally checked out.",
+    "dependency": "Existing ezdxf dependency; standalone raw header reading mirrors existing supported unit policy, no shared contract edits."
+  },
+  "displayValueVerified": false,
+  "intakeReady": false,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "deployed": false
+}
