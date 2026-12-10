@@ -61,7 +61,22 @@ export function mixMoistAir(raw){
   const m=inlet.reduce((v,x)=>v+x.dryAirKgS,0);
   const water=inlet.reduce((v,x)=>v+x.dryAirKgS*x.air.humidityRatio,0);
   const energy=inlet.reduce((v,x)=>v+x.dryAirKgS*x.air.enthalpyJPerKgDryAir,0);
-  const w=water/m,h=energy/m,t=(h-w*HFG)/(CPDA+w*CPV);
+  const w=water/m;
+  // Eliminate the latent enthalpy term analytically rather than subtracting
+  // two large nearly equal terms. Positive sensible-heat weights make the
+  // mixed temperature a convex combination of the validated inlet states.
+  const lo=Math.min(...inlet.map(x=>x.air.temperatureC)),hi=Math.max(...inlet.map(x=>x.air.temperatureC));
+  let weight=0,weightedFraction=0;
+  for(const x of inlet){
+    const c=x.dryAirKgS*(CPDA+CPV*x.air.humidityRatio);
+    weight+=c;
+    if(hi!==lo)weightedFraction+=c*((x.air.temperatureC-lo)/(hi-lo));
+  }
+  const fraction=weightedFraction/weight;
+  if(!Number.isFinite(fraction)||fraction<0||fraction>1)throw new RangeError('Invalid sensible mixing weights');
+  // Only constrain the final arithmetic to the already validated inlet hull.
+  // No raw temperature or relative-humidity bound is relaxed.
+  const t=hi===lo?lo:Math.min(hi,Math.max(lo,lo+(hi-lo)*fraction));
   const outlet=state(t,w,p);
   return {version:VERSION,method:'adiabatic-dry-air-mass-mixing',inlet,outlet,dryAirKgS:m,sources:s,waterResidualKgS:water-m*w,energyResidualW:energy-m*outlet.enthalpyJPerKgDryAir,engineeringApproval:false};
 }

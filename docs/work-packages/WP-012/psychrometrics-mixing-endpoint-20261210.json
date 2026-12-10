@@ -1,0 +1,99 @@
+{
+  "date": "2026-12-10",
+  "base": "b7f412e620f7bb8c53fdbf5bb7c9377356bae594",
+  "oldKernelBlob": "43d7c78251d59d984465aa8c29ab187a44ad9a67",
+  "method": "Actual isolated V8 execution of exact source, ESM export/import adaptation and minimal test/assert harness; no replacement solver. Native Node ESM and full repository plan/CI pending; local git DNS failure.",
+  "before": [
+    {
+      "name": "saturation pressure versus independent IAPWS-IF97 table",
+      "passed": true
+    },
+    {
+      "name": "dew point inverse and dry or below-range status",
+      "passed": true
+    },
+    {
+      "name": "adiabatic mixture analytic and independent constituent balance",
+      "passed": true
+    },
+    {
+      "name": "cooling dry, wet, identity and condensate energy accounting",
+      "passed": true
+    },
+    {
+      "name": "reject supersaturated mix, invalid inputs, missing sources and accessors",
+      "passed": true
+    },
+    {
+      "name": "saturated endpoint and identical streams preserve the validated temperature hull",
+      "passed": false,
+      "error": "Error: 19.999999999999996 != 20"
+    },
+    {
+      "name": "unequal dry-air flows use an independent sensible-energy weighted reference",
+      "passed": true
+    }
+  ],
+  "after": [
+    {
+      "name": "saturation pressure versus independent IAPWS-IF97 table",
+      "passed": true
+    },
+    {
+      "name": "dew point inverse and dry or below-range status",
+      "passed": true
+    },
+    {
+      "name": "adiabatic mixture analytic and independent constituent balance",
+      "passed": true
+    },
+    {
+      "name": "cooling dry, wet, identity and condensate energy accounting",
+      "passed": true
+    },
+    {
+      "name": "reject supersaturated mix, invalid inputs, missing sources and accessors",
+      "passed": true
+    },
+    {
+      "name": "saturated endpoint and identical streams preserve the validated temperature hull",
+      "passed": true
+    },
+    {
+      "name": "unequal dry-air flows use an independent sensible-energy weighted reference",
+      "passed": true
+    }
+  ],
+  "priorEndpointFailures": [
+    {
+      "pressurePa": 101325,
+      "temperatureC": 60,
+      "relativeHumidity": 1,
+      "error": "RangeError: temperatureC: range [0,60]"
+    },
+    {
+      "pressurePa": 110000,
+      "temperatureC": 60,
+      "relativeHumidity": 1,
+      "error": "RangeError: temperatureC: range [0,60]"
+    }
+  ],
+  "identicalStreamCases": 27,
+  "unequalFlowCases": 3,
+  "coolingCases": 120,
+  "maxWaterResidualKgS": 0,
+  "maxRelativeCoolingEnergyDifference": 5.288668173093533e-16,
+  "registeredRootImports": {
+    "tests/mep-system-design.test.mjs": [
+      "./electrical/asymmetric-faults.test.mjs",
+      "./fire/fire-water-scenarios.test.mjs"
+    ],
+    "tests/operational-energy.test.mjs": [
+      "./energy/cooling-performance.test.mjs"
+    ],
+    "tests/architectural-design.test.mjs": [
+      "./interiors/wall-finish-detail.test.mjs"
+    ]
+  },
+  "limits": "Raw input, pressure, RH, supersaturation, conservation gates retained. Not equipment selection or engineering approval."
+}

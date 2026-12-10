@@ -158,3 +158,6 @@ test('source footprint rejects invalid topology, sources, units and mixed model 
  const edits=[f=>f.sourceFootprint.profile=[[0,0],[4,4],[0,4],[4,0]],f=>f.sourceFootprint.holes=[[[5,3],[7,3],[7,3.5],[5,3.5]]],f=>f.sourceFootprint.holes=[[[0,0],[1,0],[1,1],[0,1]]],f=>f.sourceFootprint.boundaryHandles=[],f=>f.sourceFootprint.sourceSHA256='bad',f=>f.sourceFootprint.annotationHandle='20',f=>f.units='mm',f=>f.project={}];
  for(const edit of edits){const f=sourceFootprintFixture();edit(f);assert.throws(()=>run('architecture.schedules',f));}
 });
+
+// Integration: include merged specialist regressions in the existing root gate.
+import './interiors/wall-finish-detail.test.mjs';
