@@ -1,0 +1,22 @@
+{
+  "agency": "Seattle Parks and Recreation / Seattle City GIS",
+  "retrievedUTC": "2026-12-10",
+  "sources": [
+    {
+      "name": "lincoln-boundary.json",
+      "queryURL": "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/Park_Boundaries/FeatureServer/1/query?f=json&objectIds=209484&outFields=NAME%2COBJECTID%2CPMA&outSR=2926&returnGeometry=true",
+      "sha256": "ae82a6c57001b0eb42f2542e02a352d7215bbbb7dd0cab40f9dde7e75f7fbbfc"
+    },
+    {
+      "name": "lincoln-trails.json",
+      "queryURL": "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/SPR_Trails_1/FeatureServer/1/query?f=json&objectIds=60%2C1456&outFields=OBJECTID%2CTRAIL_ID%2CPARK_NAME%2CTRAIL_NAME%2CTRAIL_WIDTH%2CSURFACE_TYPE%2CACTIVE_STATUS&outSR=2926&returnGeometry=true",
+      "sha256": "b2fd6f11064b26414368c4e9fadf3830f91d1b41b1552f481b79ee06ceb45946"
+    },
+    {
+      "name": "trail-metadata.json",
+      "queryURL": "https://services.arcgis.com/ZOyb2t4B0UYuYNYH/arcgis/rest/services/SPR_Trails_1/FeatureServer/1?f=json",
+      "sha256": "f6058c503e0bc3f916d331a8a1d7ee986cb642c93e70901753dcc8a7e0c65400"
+    }
+  ],
+  "scope": "The selected city outline (209484) and trail centerlines (60, 1456) are real inventory records. The park improvement comparison and its 2.40 m design criterion were authored for this study. Both inventory widths are zero and current field widths are unknown."
+}

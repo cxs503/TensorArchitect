@@ -425,7 +425,10 @@
         "输入公园目标，任务、几何及评价保持该目标，不被庭院教学楼或其他样例替换。",
         "适用模块复用；缺失模块形成开发、独立验证和执行记录，结果归入原项目。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-017/lincoln-park-20261210/README.md",
+        "docs/work-packages/WP-017/lincoln-park-20261210/local-receipt.json"
+      ]
     },
     {
       "id": "SCN-006",
@@ -1934,7 +1937,9 @@
         "scripts/validate-project-coupled-production.mjs",
         "dist/project-drainage-workflow-ui.js",
         "scripts/validate-project-drainage-change.mjs",
-        "scripts/validate-project-footprint-intake.mjs"
+        "scripts/validate-project-footprint-intake.mjs",
+        "dist/core/agent-park-gis.js",
+        "tests/agent-park-gis.test.mjs"
       ],
       "evidencePaths": [
         "docs/work-packages/WP-004/coupled-production-20261210/validation.json",

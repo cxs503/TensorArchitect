@@ -199,7 +199,23 @@ async function installHome(doc) {
   const $=id=>doc.getElementById(id);let projectId=currentProjectId(),workspaceRevision=0,taskRefs=[],project=null,saveQueue=Promise.resolve(),lastSaved=null,projectCreation=null;
   if(projectId){project=await(await getPlatformLibrary()).get(projectId);if(!project)throw new Error('所选工程项目不存在，未读取其他项目的设计目标。');}
   const snapshot=projectId?await(await getPlatformLibrary()).getWorkspace(projectId,'agent'):null;
-  const draft=projectId?(snapshot?.payload?.draft??{}):(saved(DRAFT_KEY)||{});
+  let draft=projectId?(snapshot?.payload?.draft??{}):(saved(DRAFT_KEY)||{});
+  if (projectId && !snapshot?.payload?.draft) {
+    const intake=await (await getPlatformLibrary()).getWorkspace(projectId,'intake');
+    const dossier=intake?.payload?.dossier;
+    if (dossier?.id && dossier.id===intake.payload.intakeId && typeof dossier.brief==='string' && dossier.brief.trim()) {
+      const note=doc.createElement('p');
+      note.id='agent-intake-brief-source';
+      if (dossier.brief.length<=6000) {
+        draft={brief:dossier.brief,title:typeof dossier.name==='string'&&dossier.name.length<=120?dossier.name:''};
+        note.textContent='已从本项目资料 r'+dossier.sourceRevision+' 填入任务书，可在提交前编辑。';
+      } else {
+        note.textContent='项目任务书超过 6000 字，请从资料中选择此次任务的范围。';
+      }
+      const link=doc.createElement('a');link.href=projectHref('/project-intake.html',project);
+      link.textContent='查看项目资料';note.append(' ',link);$('agent-brief').after(note);
+    }
+  }
   workspaceRevision=snapshot?.revision??0;taskRefs=snapshot?.payload?.taskRefs??[];
   let configured=false,busy=false,modules=[],filter='all',pending=draft.pending||null;
   for(const [id,key] of [['agent-brief','brief'],['agent-title','title'],['agent-conditions','conditions']])if(typeof draft[key]==='string')$(id).value=draft[key];

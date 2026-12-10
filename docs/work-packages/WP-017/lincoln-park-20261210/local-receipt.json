@@ -1,0 +1,42 @@
+{
+  "projectId": "dossier-52f59350-3404-400e-9053-3b508bf835d4",
+  "sourceRevision": 7,
+  "finalRevision": 21,
+  "documents": 19,
+  "reviews": 1,
+  "sourceHashRestore": true,
+  "agentDraftFromDossier": true,
+  "editedDraftRetained": true,
+  "isolatedReplays": 4,
+  "scope": "local project receipt",
+  "engineeringApproved": false,
+  "archiveSHA256": "d2e74e9762d076b2b16e7127754d1fef977a2bb55f66ff4ce0f76f71bdad8b29",
+  "independent": {
+    "projectId": "dossier-52f59350-3404-400e-9053-3b508bf835d4",
+    "sourceRevision": 7,
+    "boundaryAreaM2": 514778.1248914875,
+    "pathLengthsM": {
+      "trail-60": 156.12772315748512,
+      "trail-1456": 125.74941034422557
+    },
+    "endpointsGapM": 0.005700876803759978,
+    "smallestCenterlineBoundaryDistanceM": 30.799946391002614,
+    "variants": [
+      {
+        "option": "A",
+        "widthM": 1.5,
+        "lengthTimesWidthM2": 422.81570025256605,
+        "minimumWidthCriterion": false
+      },
+      {
+        "option": "B",
+        "widthM": 2.4,
+        "lengthTimesWidthM2": 676.5051204041056,
+        "minimumWidthCriterion": true
+      }
+    ],
+    "originalGridVertices": 63,
+    "surveyedWidthsAvailable": false,
+    "engineeringApproved": false
+  }
+}

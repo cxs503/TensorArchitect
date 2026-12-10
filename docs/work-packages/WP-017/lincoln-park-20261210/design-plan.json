@@ -1,0 +1,33 @@
+{
+  "format": "tensorarchitect-park-trail-study",
+  "version": 1,
+  "goal": "保留林肯公园市政地块 209484 和混凝土步道 60、1456 的原始平面位置。对比 1.50 m 与 2.40 m 两套设计宽度，按 2.40 m 目标评价两段步道并比较面积。现状净宽、坡度、排水与施工影响待现场及专业核对。本任务由平台在真实市政资料上提出。",
+  "author": "TensorArchitect 本地设计研究",
+  "boundaryObjectId": 209484,
+  "trailObjectIds": [
+    60,
+    1456
+  ],
+  "initialDesignWidthM": 1.5,
+  "minimumDesignWidthM": 2.4,
+  "options": [
+    {
+      "id": "A",
+      "widthM": 1.5,
+      "selectedObjectIds": [
+        60,
+        1456
+      ]
+    },
+    {
+      "id": "B",
+      "widthM": 2.4,
+      "selectedObjectIds": [
+        60,
+        1456
+      ]
+    }
+  ],
+  "capabilityGap": "项目需要按选定的市政路段更改步道宽度，同时保留原地块、中心线和未选路段。",
+  "scope": "以市政公开清单作定位，本次设计目标由平台提出。"
+}
