@@ -31,3 +31,5 @@ test('closed form local geometric stiffness is symmetric and translations have z
 test('reject invalid limits, omitted source, unsupported load and missing connections',()=>{
  for(const change of [p=>p.maxLoadFactor=.5,p=>p.maxLoadFactor=1e10,p=>p.referenceSource='',p=>delete p.referenceSource,p=>p.format='wrong',p=>p.model.frame.loadCases[0].memberLoads=[{memberId:'C0',forcePerLength:[1,0,0]}],p=>p.model.wallConnections.pop(),p=>p.model.plate.foundationModulusNPerM3=1]){const p=fixture();change(p);assert.throws(()=>solveCoupledFrameStability(p));}
 });
+
+import './coupled-residual-mass.test.mjs';
