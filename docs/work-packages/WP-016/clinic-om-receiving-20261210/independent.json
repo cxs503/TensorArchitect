@@ -1,0 +1,61 @@
+{
+  "sourceProjectId": "dossier-7410ec16-5b0a-4904-9190-a80394fcdedb",
+  "designDocumentRows": 0,
+  "handoverDocumentRows": 675,
+  "fileMatches": {
+    "exact": 532,
+    "missing": 38,
+    "case-only": 105
+  },
+  "targetMatches": {
+    "multiple-rows": 54,
+    "unique": 618,
+    "missing-row": 3
+  },
+  "distinctMissingPaths": 32,
+  "uniqueReferencedMembers": 493,
+  "unreferencedMembers": 4,
+  "archiveMembers": 497,
+  "readablePDFs": 493,
+  "PDFPages": 4108,
+  "legacyWordFiles": 4,
+  "PDFSignatureIndicators": 0,
+  "digitalSignatureTest": "PDF SigFlags or literal ByteRange only",
+  "stageFieldsByUniqueWorkbookName": {
+    "Space": {
+      "pairedUniqueNames": 269,
+      "changedByField": {
+        "FloorName": 0,
+        "UsableHeight": 0,
+        "GrossArea": 0,
+        "NetArea": 0
+      }
+    },
+    "Type": {
+      "pairedUniqueNames": 366,
+      "changedByField": {
+        "ExtIdentifier": 0,
+        "Manufacturer": 366,
+        "ModelNumber": 366,
+        "ReplacementCost": 0
+      }
+    },
+    "Component": {
+      "pairedUniqueNames": 5071,
+      "changedByField": {
+        "TypeName": 0,
+        "Space": 0,
+        "SerialNumber": 2173,
+        "InstallationDate": 5071,
+        "WarrantyStartDate": 5071
+      }
+    }
+  },
+  "explicitIssueRows": [
+    0,
+    0
+  ],
+  "sourceProjectSHA256": "1e6447b4d90e317a91c4ef238c6f4cc0492f2b76aa107ad125b265f952dc839f",
+  "receivedProjectSHA256": "13ad5c95ef956e41749f70b077aabfd201198eea495edb185e41e66d78f4a3f7",
+  "professionalReceipt": false
+}
