@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-10",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-032"
+  ],
+  "scenario": "SCN-008",
+  "parent": "d8257b3e4707d373baed4b959900b79c8ec3fe53",
+  "localReplayBaseline": "654d33058fa9fec7c199a91967d2eadc19cb56a5",
+  "sourceArtifact": 16368216714,
+  "localReplay": "Recovered two source ZIPs from fixed-source CI artifact into isolated directory; exact direct dependency and existing static test blobs matched both baselines. Current complete main worktree not restored. Prior run summary reported 105 tests but original log unavailable here; only fresh replay numbers below are asserted. No change to original thresholds.",
+  "blobs": {
+    "dist/core/structural/mesh-plate-modal.js": "55c610315a7b6f0a909982a25ac46655080f1ae9",
+    "tests/structural/mesh-plate-modal.test.mjs": "7ae3416bae337a9a17eef6e715c297a423e17b51",
+    "scripts/structural/validate-mesh-plate-modal.py": "887510bc5470330875fef6b13b5b70568f22e6ff",
+    "dist/core/structural/mesh-mindlin-plate.js": "bd147a505a726d562b0bd572a0e79a6677c9bd43",
+    "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+    "tests/structural/mesh-mindlin-plate.test.mjs": "1cfe9d5db7a5294e9b13d650baac6b80d0eaa717"
+  },
+  "node": {
+    "version": "22.16.0",
+    "command": "node --test tests/structural/mesh-plate-modal.test.mjs tests/structural/mesh-mindlin-plate.test.mjs",
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "newTests": 4,
+    "negativeCases": 9
+  },
+  "plan": {
+    "check": "passed on restored baseline",
+    "renderCheck": "passed on restored baseline",
+    "exactHeadCI": "pending"
+  },
+  "mass": {
+    "holeAreaM2": 11.534965969778547,
+    "massKg": 3460.489790933564,
+    "rotaryInertiaKgM2": 4.1525877491202765,
+    "partitionResidual": 0
+  },
+  "uniformFoundation": {
+    "expectedHz": 41.093629604099995,
+    "actualHz": 41.09362960410012,
+    "effectiveMassRatio": 1.0000000000000002
+  },
+  "convergence": [
+    {
+      "foundation": 0,
+      "expectedHz": 33.26343326255252,
+      "n": [
+        3,
+        6,
+        9
+      ],
+      "actualHz": [
+        37.80464887912719,
+        34.31755730283377,
+        33.72575285473481
+      ],
+      "relativeErrors": [
+        0.13652275700858302,
+        0.031690175573907735,
+        0.013898733439003195
+      ]
+    },
+    {
+      "foundation": 20000000,
+      "expectedHz": 52.83672405941981,
+      "n": [
+        3,
+        6,
+        9
+      ],
+      "actualHz": [
+        55.80078004433128,
+        53.50511728474873,
+        53.128335112491925
+      ],
+      "relativeErrors": [
+        0.05609840575237251,
+        0.0126501640142801,
+        0.005519097905164848
+      ]
+    }
+  ],
+  "maxModalResidual": 5.028103643594277e-13,
+  "maxMassOrthogonalityError": 3.6540215297980097e-14,
+  "scipy": {
+    "version": "1.17.0",
+    "command": "python scripts/structural/validate-mesh-plate-modal.py",
+    "cases": [
+      {
+        "nodes": 36,
+        "elements": 25,
+        "freeDofs": 64,
+        "scipyHz": [
+          34.79756855642001,
+          80.0299130782068,
+          115.66617844746298,
+          157.97940188425568,
+          194.72850324267307,
+          264.8089004523771
+        ],
+        "jsHz": [
+          34.79756855650698,
+          80.02991307830803,
+          115.66617844751978,
+          157.97940188431625,
+          194.72850324268177,
+          264.8089004524159
+        ],
+        "maxFrequencyRelativeError": 2.4993340730361524e-12,
+        "massMatrixRelativeError": 4.857875271478278e-16
+      },
+      {
+        "nodes": 36,
+        "elements": 24,
+        "freeDofs": 64,
+        "scipyHz": [
+          34.884613235475925,
+          82.32369689978391,
+          117.67998360849695,
+          156.66391476052294,
+          192.83520943216212,
+          269.71352480181196
+        ],
+        "jsHz": [
+          34.88461323547091,
+          82.3236968997327,
+          117.67998360849194,
+          156.66391476052294,
+          192.83520943220708,
+          269.7135248018202
+        ],
+        "maxFrequencyRelativeError": 6.221689829999377e-13,
+        "massMatrixRelativeError": 4.445496606584589e-16
+      }
+    ],
+    "limits": "Independent generalized eigensolver using same assembled stiffness, separate 4x4 mass quadrature, not independent stiffness discretization."
+  },
+  "acceptance": {
+    "mass": 1e-10,
+    "foundationFrequency": 1e-8,
+    "finalContinuumRelativeError": 0.02,
+    "modalResidual": 1e-7,
+    "massOrthogonality": 1e-8,
+    "scipyRelativeFrequency": 1e-7
+  },
+  "limits": "Synthetic bounded unloaded linear plate, max 250 free DOFs and 24 modes. No complete coupled building mass assembly, prestress, seismic response spectrum or actual engineering approval. Shared registration by integration owner. No merge or deployment."
+}
