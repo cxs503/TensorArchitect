@@ -1,3 +1,4 @@
+import {createDimensionJob,readDimensionReport,dimensionSummary} from './core/project-tasks/dxf-dimension-review.js';
 import {readDxfFootprintReview, footprintReviewSummary} from './core/project-tasks/dxf-footprint-review.js';
 import {browserUUID,browserSHA256} from './core/browser-ids.js';
 import {PROJECT_DISCIPLINES,PROJECT_DOCUMENT_ROLES,createProjectDossier,normalizeProjectDossier,addProjectDocument,updateProjectDossierInfo,addProjectRequirement,updateProjectRequirement,setProjectCondition,addProjectStandard,addProjectReference,addProjectDecision,addProjectReview,analyzeProjectDossier,planProjectDisciplines,exportProjectDossier} from './core/project-dossier.js';
@@ -93,6 +94,7 @@ function synchronizeCalculationSource(){
 }
 let footprintReview=null;
 function clearFootprintReview(){
+  $('dimension-summary').textContent='';$('dimension-summary').hidden=true;
   footprintReview=null;$('footprint-summary').textContent='';$('footprint-continue').hidden=true;$('footprint-omissions').hidden=true;
 }
 function renderFootprintFiles(){
@@ -208,6 +210,26 @@ function registerEvents(){
   $('file-form').addEventListener('submit',event=>{event.preventDefault();action(()=>{assertBoundForm($('file-form'));return addFiles([...$('source-files').files],$('file-role').value,$('file-source').value);});});
   $('footprint-original').onchange=clearFootprintReview;
   $('footprint-packet').onchange=clearFootprintReview;
+  async function dimensionAction(operation) {
+    clearFootprintReview();assertIntakeCanLeave();
+    const current=state, owner=currentProjectId(), original=$('footprint-original').value;
+    if(!current || !original)throw new Error('请选择已保存的 DXF 原件。');
+    const present=await operation(current,original);
+    const latest=await storage.load(current.id);
+    if(current!==state || currentProjectId()!==owner || latest?.storageRevision!==current.storageRevision)
+      throw new Error('项目资料已变化，请重新打开并核对原件。');
+    present();
+  }
+  $('dimension-export').onclick=()=>action(()=>dimensionAction(async(current,original)=>{
+    const response=await fetch('./downloads/TensorArchitect-dxf-linear-dimensions.py');
+    if(!response.ok || response.headers.get('content-type')?.includes('text/html'))throw new Error('尺寸读取器下载失败，请稍后重试。');
+    const archive=await createDimensionJob(current,original,new Uint8Array(await response.arrayBuffer()));
+    return ()=>{download(safeName()+'-DXF尺寸复核.zip',archive,'application/zip');notice('解压后按 README 运行读取器。将结果 JSON 添加到项目资料即可核对。');};
+  }));
+  $('dimension-check').onclick=()=>action(()=>dimensionAction(async(current,original)=>{
+    const review=await readDimensionReport(current,original,$('footprint-packet').value);
+    return ()=>{const output=$('dimension-summary');output.textContent=dimensionSummary(review);output.hidden=false;};
+  }));
   $('footprint-check').onclick=()=>action(async()=>{
     clearFootprintReview();assertIntakeCanLeave();
     const projectId=currentProjectId(), current=state;

@@ -4,6 +4,12 @@
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.
 
+## Project-bound linear DXF dimension receiving (2026-12-10 UTC)
+
+WP-004 / WP-007 / WP-016, REQ-003 / REQ-004 / REQ-008 / REQ-027 / REQ-029, partial SCN-003 and SCN-006. From a saved DXF, project intake downloads the exact source, document identity, digest, version and Python reader. Returned candidate measurements can be reopened from the project archive. The native replay checks the entire returned measurement against a fresh reading of the drawing.
+
+Two QA drawings derive from the actual floor geometry of room 1C18 in the published redacted clinic. Both measure 11.476 × 8.276 m. A single text override changes the printed width from 11476 to 9999 mm. Chromium exercised both revisions, stale report rejection and independent browser restoration. LibreCAD printed both A3 sheets. FreeCAD's built-in DXF path preserved outline bounds on FCStd reopen and produced no editable dimension objects. The [source and receiving record](work-packages/WP-007/dxf-dimension-receiving-20261210/README.md) distinguishes this technical replay from the outstanding commissioned change, operator review and formal receipt.
+
 ## From a source DXF to the current project's area schedule (2026-12-10 UTC)
 
 The existing project intake now accepts a saved DXF and its explicitly selected, pending floor-footprint packet. The downloadable project tools include an offline Python CLI, its CAD readers, requirements and a replayable public example. The CLI reads the original DXF, selection, projection and review sidecars. It distinguishes unselected geometry from omissions, including unsupported entities. The intake and production pages verify the two saved attachments and their digests. The resulting production task retains both project document references; delivery checks their actual bytes before and after generating the ZIP. Earlier production records without attached-document references still load. Claims [#85](https://github.com/cxs503/TensorArchitect/issues/85) and [#86](https://github.com/cxs503/TensorArchitect/issues/86).
