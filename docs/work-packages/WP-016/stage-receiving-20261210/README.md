@@ -1,6 +1,6 @@
 # Receiving a frozen project stage delivery
 
-WP-006, WP-007 and WP-016. REQ-026, REQ-027, REQ-028 and REQ-029. Scoped software evidence for SCN-003, SCN-006 and SCN-017. Only explicitly generated project stage archives with a frozen baseline are eligible.
+WP-004, WP-006, WP-008 and WP-016. REQ-008, REQ-026, REQ-027, REQ-028 and REQ-029. Scoped software evidence for SCN-003, SCN-006 and SCN-017. Only explicitly generated project stage archives with a frozen baseline are eligible.
 
 The existing production export screen reports the SHA-256 of the ZIP it actually generated. With this change, a separate receiving browser can open an original project ZIP, supply that hash, and download a technical receipt. Without an independently supplied hash it reports internal consistency only. Receipt generation leaves the receiving library untouched. Selecting another file or editing the digest clears the previous result. The receiver compares the file inventories and bytes, recomputes the normalized production workspace, input and result digests, reads the actual calculation-book input mark, SVG metadata and DXF title-block input mark, and checks archived model and review links. File digests cover the entire DXF. The title block stores the first 20 hexadecimal characters of the task input digest. The validator does not execute received HTML, issue a professional signature or recalculate every engineering engine.
 
