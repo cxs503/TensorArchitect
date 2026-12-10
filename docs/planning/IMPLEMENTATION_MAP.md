@@ -1106,7 +1106,7 @@
 - 分别给出项目链路验收和各专业工程深度验收；缺资料或未支持方法不影响其他独立工作，也不能提升工程通过状态。
 - 同一火灾场景关联总图/建筑防火、防排烟、消防供水、供配电及报警联动；检查各专业接口和未满足条件。
 
-本场景执行证据：[docs/work-packages/WP-016/ctr-life-safety-20261210/README.md](../../docs/work-packages/WP-016/ctr-life-safety-20261210/README.md) · [docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md](../../docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md)。
+本场景执行证据：[docs/work-packages/WP-016/ctr-life-safety-20261210/README.md](../../docs/work-packages/WP-016/ctr-life-safety-20261210/README.md) · [docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md](../../docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md) · [docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md](../../docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md)。
 
 ### SCN-004
 
@@ -1162,7 +1162,7 @@
 - 预定义误差、平衡和收敛要求；保留失败、原始结果与不同方法范围，不能用图纸数量替代计算准确。
 - 总图地形/挖填、建筑空间/通行图、装修计量与扣减分别对独立几何、手算或外部方法复核，不因已有局部数值工具免除新增范围验证。
 
-本场景执行证据：[docs/work-packages/WP-011/ctr-biaxial-20261210/README.md](../../docs/work-packages/WP-011/ctr-biaxial-20261210/README.md) · [docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json](../../docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json)。
+本场景执行证据：[docs/work-packages/WP-011/ctr-biaxial-20261210/README.md](../../docs/work-packages/WP-011/ctr-biaxial-20261210/README.md) · [docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json](../../docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json) · [docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md](../../docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md)。
 
 ### SCN-009
 

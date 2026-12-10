@@ -106,3 +106,20 @@ test('horizontal finish room boundaries agree with signed integer millimetres on
     }
   }
 });
+
+test('authored rectangular room quantity follows its exact profile and refuses unsupported neighbouring envelopes',async()=>{
+  const {listHorizontalFinishRooms}=await import('../../dist/core/interiors/room-horizontal-finishes.js');
+  const p=fixture();
+  p.spaces=[];p.bim={authoring:{rooms:[{id:'S',levelId:p.levels[0].id,profile:[[1,1],[4,1],[4,3],[1,3]]}]}};
+  const entry=selection('S');entry.floor.exclusions=[];entry.ceiling.exclusions=[];
+  const execute=async()=>measure(p,await opts(p,[entry]));
+  assert.equal((await execute()).rooms[0].floor.netAreaM2,6);
+  const [room]=p.bim.authoring.rooms;
+  room.holes=[[[1.1,1.1],[1.2,1.1],[1.2,1.2]]];
+  assert.deepEqual(listHorizontalFinishRooms(p),[]);
+  await assert.rejects(execute(),/without holes/);
+  room.holes=[];const box=room.profile;room.profile=[box[0],box[2],box[1],box[3]];
+  await assert.rejects(execute(),/rectangular/);
+  room.profile=box;p.bim.authoring.rooms.push({id:'T',levelId:room.levelId,profile:[[2,1],[3,1],[2,2]]});
+  await assert.rejects(execute(),/boundary review/);
+});

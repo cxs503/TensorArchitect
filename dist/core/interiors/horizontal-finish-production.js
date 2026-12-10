@@ -1,10 +1,11 @@
 import {normalizeBuildingProject} from '../building-project.js';
+import {measureHorizontalFinishMaterialTakeoff} from '../cost/horizontal-finish-material-takeoff.js';
 import {plain} from '../production-data.js';
 import {measureRoomHorizontalFinishes} from './room-horizontal-finishes.js';
 
 export function emptyHorizontalFinishInput(project, digest, spaceId) {
   const face = () => ({offsetM:null, elevationSource:'', measurementSource:'', finishSource:'', exclusions:null, rate:null});
-  return {project:null, horizontalFinish:{expectedProjectSHA256:digest, expectedRevision:project.revision, currency:null,
+  return {project:null, materialLayers:null, horizontalFinish:{expectedProjectSHA256:digest, expectedRevision:project.revision, currency:null,
     selections:[{spaceId, floor:face(), ceiling:face(), requiredClearHeightM:null, clearHeightSource:''}]}};
 }
 
@@ -17,7 +18,7 @@ function floorPlan(room, side) {
 }
 
 export async function runHorizontalFinishProduction(input) {
-  plain(input,['project','horizontalFinish'],'当前房间完成面输入');
+  plain(input,['project','horizontalFinish','materialLayers'],'当前房间完成面输入');
   const project = normalizeBuildingProject(input.project);
   const options = input.horizontalFinish;
   if (options?.selections?.length !== 1) throw new RangeError('每项完成面任务须选定一个模型房间');
@@ -34,12 +35,30 @@ export async function runHorizontalFinishProduction(input) {
     {key:'spaceId',label:'空间'},{key:'surface',label:'完成面'},{key:'elevationM',label:'标高',unit:'m'},
     {key:'grossM2',label:'毛面积',unit:'m²'},{key:'deductionM2',label:'扣减',unit:'m²'},{key:'areaM2',label:'净面积',unit:'m²'},
     {key:'unitRate',label:'单价',unit:results.currency+'/m²'},{key:'amount',label:'金额',unit:results.currency}],rows:faceRows};
+  const tables=[table];
+  if(input.materialLayers!=null){
+    plain(input.materialLayers,['floor','ceiling'],'材料构造层');
+    const selection=options.selections[0];
+    function materialFace(side){
+      const {rate,...geometry}=selection[side];
+      return {...geometry,layers:input.materialLayers[side]};
+    }
+    const material=await measureHorizontalFinishMaterialTakeoff(project,{...options,
+      selections:[{...selection,floor:materialFace('floor'),ceiling:materialFace('ceiling')}]});
+    results.materialTakeoff=material;
+    tables.push({id:'horizontal-finish-materials',title:'完成面材料净量与采购量',columns:[
+      {key:'materialId',label:'材料'},{key:'surface',label:'构造面'},{key:'thicknessM',label:'厚度',unit:'m'},
+      {key:'installedVolumeM3',label:'模型净量',unit:'m³'},{key:'procurementVolumeM3',label:'采购量',unit:'m³'},
+      {key:'amount',label:'材料金额',unit:results.currency}],rows:material.lines});
+    if(material.missingAssemblies.length||material.unpriced.length)issues.push({id:'incomplete-material-basis',severity:'review',
+      message:'材料构造、采购损耗或单价有待补项，可用净量已单独列出。'});
+  }
   const originX = room.floor.outerVertices[0][0], endX = room.floor.outerVertices[1][0];
   const profile = {id:'finish-elevations',title:room.spaceId+' · 完成面标高示意',kind:'geometry',units:'m',
     lines:[room.floor,room.ceiling].map(face=>({a:[originX,face.elevationM],b:[endX,face.elevationM]})),
     dimensions:[{a:[originX,room.floor.elevationM],b:[originX,room.ceiling.elevationM],offset:0.2}],
     notes:['沿房间南边界投影，标注为两完成面间净高。','结构底面、材料厚度和设备安装净距需另行核验。']};
   return {toolId:'interiors.finishes',discipline:'interiors',status:issues.some(i=>i.severity==='error')?'requires-correction':'calculated',
-    results,tables:[table],diagrams:[floorPlan(room,'floor'),floorPlan(room,'ceiling'),profile],issues,
-    limitations:['适用于基础 BIM 中的矩形房间。每面使用单独的标高、扣减依据及单价。','造价仅含选定房间的两项完成面。']};
+    results,tables,diagrams:[floorPlan(room,'floor'),floorPlan(room,'ceiling'),profile],issues,
+    limitations:['适用于基础房间或直接绘制的无洞轴对齐矩形房间。每面使用单独的标高、扣减依据及单价。','造价仅含选定房间的两项完成面。']};
 }

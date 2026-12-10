@@ -9,6 +9,7 @@ import {readPlatformProjectContext} from './core/platform-project.js';
 import {captureProductionBaseline,assertProductionBaselineCurrent,productionDeliveryIndexHTML} from './core/project-delivery/production-baseline.js';
 import {createStructuralWorkflowController,structuralWorkflowPreviewHTML,createPlateWorkflowController,plateWorkflowPreviewHTML} from './project-structural-workflow-ui.js';
 import {createDrainageWorkflow, drainageCandidateText, drainageInputForm} from './project-drainage-workflow-ui.js';
+import {listHorizontalFinishRooms} from './core/interiors/room-horizontal-finishes.js';
 import {emptyHorizontalFinishInput} from './core/interiors/horizontal-finish-production.js';
 import {GRAVITY_DRAINAGE_TOOL} from './core/project-tasks/gravity-drainage-production.js';
 import {readDxfFootprintReview, footprintReviewSummary, stageFootprintReview, verifyCurrentIntakeSources} from './core/project-tasks/dxf-footprint-review.js';
@@ -201,10 +202,9 @@ function launch(){
  function horizontalRoomPicker(){
   const project=controller.state().workspace.project;
   if(!project)return '';
-  const demolished=new Set(project.bim?.assignments?.filter(a=>a.phase==='demolished').map(a=>a.objectId));
-  const choices=project.spaces.filter(room=>!demolished.has(room.id)).map(room=>
+  const choices=listHorizontalFinishRooms(project).map(room=>
    '<option value="'+e(room.id)+'">'+e(room.name)+' · '+e(room.levelId)+' · '+e(room.id)+'</option>');
-  if(!choices.length)return '<p>当前模型没有可选的基础房间。</p>';
+  if(!choices.length)return '<p>当前模型没有可选的矩形房间。</p>';
   return '<label class="field"><span>楼地面与吊顶算量房间</span><select id="finish-room-choice"><option value="">请选择房间</option>'+choices.join('')+
    '</select></label><button class="button secondary" data-room-finish>按当前模型建立或更新算量</button>';
  }
@@ -325,7 +325,7 @@ function launch(){
   const state=controller.state(), ticket=controller.beginReplacement();
   if(!spaceId||!state.workspace.project)throw new Error('请先选择当前模型的房间');
   if(state.invalidCount||state.busy||state.exporting||projectExportPending)throw new Error('请先完成当前编辑或等待交付结束');
-  const room=state.workspace.project.spaces.find(entry=>entry.id===spaceId);
+  const room=listHorizontalFinishRooms(state.workspace.project).find(entry=>entry.id===spaceId);
   if(!room)throw new Error('房间已改变，请刷新当前模型');
   const first=await readCurrentModel(), record=first.buildingRecord;
   if(!record)throw new Error('请先保存并选择项目模型');

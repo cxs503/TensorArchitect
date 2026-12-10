@@ -95,3 +95,4 @@ test('measurement has independent native OCC Boolean and Shapely volume agreemen
 
 // Keep the specialist regression in the normal root test gate.
 import './cost/wall-finish-budget.test.mjs';
+import './cost/horizontal-finish-material-takeoff.test.mjs';
