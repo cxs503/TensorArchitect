@@ -1,0 +1,55 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "270232b7ae55e6cd82b878771f1f805656e951f6",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7590181573",
+  "publicSyntheticOnly": true,
+  "method": "balanced floating ABC RMS series metallic second-fault loop; two distinct phases; explicit nonnegative complex series impedances; no shunts, loads or parallel paths",
+  "reference": "independent 18-real-variable modified nodal equations with pivoted Gaussian elimination; 250 deterministic cases",
+  "acceptance": {
+    "normalizedErrorMaximum": 1e-10,
+    "invalidInputsRejected": true
+  },
+  "actual": {
+    "node": "v22.16.0",
+    "command": "node --test tests/electrical/it-second-metallic-fault.test.mjs",
+    "tests": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "independentCases": 250,
+    "invalidCases": 16,
+    "maximumNormalizedError": 1.7053025658242404e-13,
+    "analytic": {
+      "phaseVoltageV": 230,
+      "phaseFrom": "B",
+      "phaseTo": "C",
+      "peResistanceOhm": 1,
+      "otherImpedancesZero": true,
+      "expectedCurrentA": 398.37168574084177,
+      "expectedEnclosureDifferenceV": 398.37168574084177,
+      "expectedSourceActiveW": 158700
+    },
+    "sourceBlob": "311483633f2abb110981602ab60420a52d502eaf",
+    "testBlob": "15ab57f42bce62e4bfc61aadee91204e4519119d"
+  },
+  "limitations": [
+    "No earth potential, touch voltage, protective device operation, parallel return, real source model or regulatory compliance established",
+    "Not a conservative actual fault-current envelope; no project approval"
+  ],
+  "blocked": {
+    "git": "git ls-remote exit 128: Could not resolve host github.com",
+    "fullLocalWorktree": false,
+    "localPlanCheck": "not executed",
+    "localPlanRenderCheck": "not executed",
+    "exactCI": "pending",
+    "rootRegistration": "integration owner"
+  }
+}

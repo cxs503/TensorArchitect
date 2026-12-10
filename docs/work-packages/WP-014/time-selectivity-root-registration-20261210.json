@@ -1,0 +1,30 @@
+{
+  "format": "tensorarchitect-specialist-integration-evidence-v1",
+  "date": "2026-12-10",
+  "workPackage": "WP-014",
+  "sourceRevision": "270232b7ae55e6cd82b878771f1f805656e951f6",
+  "mainFailure": {
+    "run": 48569209893,
+    "artifact": 16417210748,
+    "tests": 1839,
+    "passed": 1838,
+    "failed": 1,
+    "missingImport": "electrical/protection-time-selectivity.test.mjs"
+  },
+  "specialistExecution": {
+    "runtime": "isolated V8, minimal test/assert adapters; not native full suite",
+    "sourceBlob": "c7539888e34200db81a9e6d4875a1633b10e38e8",
+    "testBlob": "4093200db93957a868a01e8c58204c7e1594cd64",
+    "passed": 4,
+    "failed": 0,
+    "assertions": 529,
+    "referenceCases": 250
+  },
+  "firstPRFailure": {
+    "run": 48573142756,
+    "job": 149246355071,
+    "planningTestsPassed": 14,
+    "reason": "PR Evidence field contained run and artifact metadata interpreted as filenames; corrected declaration only."
+  },
+  "limits": "No engineering approval or production activation. Exact complete CI required before merge."
+}

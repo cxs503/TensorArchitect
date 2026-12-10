@@ -303,7 +303,7 @@
     {
       "id": "SCN-001",
       "title": "同一项目跨入口继续、保存与恢复",
-      "status": "planned",
+      "status": "verified",
       "requirements": [
         "REQ-001",
         "REQ-002",
@@ -318,7 +318,11 @@
         "在BIM已选择项目后进入专业设计、资料和成果区，身份和版本保持一致。",
         "关闭后恢复完整项目；旧工作区迁移保留资料、数值检查和历史，不依靠用户搬运文件。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-002/ctr-continuity-20261210/README.md",
+        "docs/work-packages/WP-002/ctr-continuity-20261210/browser.json",
+        "docs/work-packages/WP-002/ctr-continuity-20261210/replay.mjs"
+      ]
     },
     {
       "id": "SCN-002",

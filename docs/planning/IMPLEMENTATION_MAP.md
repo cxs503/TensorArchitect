@@ -1074,14 +1074,14 @@
 
 ### SCN-001
 
-**同一项目跨入口继续、保存与恢复** · 待实施 / 待执行验收
+**同一项目跨入口继续、保存与恢复** · 已执行本场景验证
 
 关联需求：REQ-001、REQ-002、REQ-003、REQ-005、REQ-006、REQ-010、REQ-030、REQ-034。
 
 - 在BIM已选择项目后进入专业设计、资料和成果区，身份和版本保持一致。
 - 关闭后恢复完整项目；旧工作区迁移保留资料、数值检查和历史，不依靠用户搬运文件。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-002/ctr-continuity-20261210/README.md](../../docs/work-packages/WP-002/ctr-continuity-20261210/README.md) · [docs/work-packages/WP-002/ctr-continuity-20261210/browser.json](../../docs/work-packages/WP-002/ctr-continuity-20261210/browser.json) · [docs/work-packages/WP-002/ctr-continuity-20261210/replay.mjs](../../docs/work-packages/WP-002/ctr-continuity-20261210/replay.mjs)。
 
 ### SCN-002
 

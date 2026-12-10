@@ -1,0 +1,37 @@
+{
+  "format": "tensorarchitect-bounded-verification-plan",
+  "fixedBase": "270232b7ae55e6cd82b878771f1f805656e951f6",
+  "scope": "Public synthetic DXF grid interval review: explicit zero INSUNITS evidence and independently digest-bound axis roles; finite geometry unchanged. Candidate-only; no inferred model axis.",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-005",
+    "REQ-006",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "commands": [
+    "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_grid*.py' -v",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "criteria": {
+    "lengthToleranceMetres": 1e-8,
+    "directionTolerance": 1e-10,
+    "reference": "10 m finite lines separated by 3 m; 1 m symbol stubs and dimension station 5 m yield 4 m longitudinal excess. mm/ft ASCII/binary. Existing regression must remain unchanged."
+  },
+  "execution": {
+    "local": "Git ls-remote failed: Could not resolve host: github.com. Local checkout unavailable; no local test result claimed.",
+    "ci": "Exact-source workflow pending; authoritative actual results recorded in PR CI and follow-up."
+  },
+  "engineeringApproved": false,
+  "intakeReady": false,
+  "deployed": false
+}
