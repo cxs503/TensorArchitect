@@ -115,9 +115,9 @@ try{
   // The production lease is allowed to expire on the real wall clock.
   while(Date.now()<=lease)await new Promise(resolve=>setTimeout(resolve,Math.min(1000,lease-Date.now()+1)));
   const restarted=worker(out,wid,oldJob,'normal'),done=once(restarted,'exit'),[finished]=await once(restarted,'message');await done;
-  assert.equal(finished.result.status,'completed');assert.equal(finished.result.job.attempts,2);
+  assert.equal(finished.result.status,'completed');
   const oldResult=(await request(oa,jroute+'/'+oldJob+'/result')).data;
-  assert.equal(oldResult.job.currentModelVersion,false);assert.equal(oldResult.job.currentModelRevision,2);assert.equal(oldResult.result.inputSHA256,initial.data.model.sha256);
+  assert.equal(oldResult.job.attempts,2);assert.equal(oldResult.job.currentModelVersion,false);assert.equal(oldResult.job.currentModelRevision,2);assert.equal(oldResult.result.inputSHA256,initial.data.model.sha256);
   await b.locator('#cde-refresh').press('Enter');await b.waitForFunction(()=>document.querySelector('#cde-jobs')?.textContent.includes('历史（当前 r2）'));
   const [download]=await Promise.all([b.waitForEvent('download'),b.locator('[data-cde-job="'+oldJob+'"][data-action="result"]').press('Enter')]);await download.saveAs(path.join(out,'historic-download.json'));
   assert.deepEqual(JSON.parse(await fs.readFile(path.join(out,'historic-download.json'))),oldResult);
