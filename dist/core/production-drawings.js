@@ -1,7 +1,7 @@
 /** A3 production schedules and system schematics. Geometry and schematic scales stay explicit. */
 import {checkJSON,rows,text,finite,escapeHTML,clone} from './production-data.js';
 const WIDTH=420,HEIGHT=297,LEFT=15,RIGHT=405,TOP=260,BOTTOM=45;
-const colors={FRAME:7,TEXT:7,TABLE:8,SYSTEM:4,GEOMETRY:3,NOTE:2};
+const plotLayers={FRAME:[7,25],TEXT:[7,18],TABLE:[8,18],SYSTEM:[4,25],GEOMETRY:[3,25],NOTE:[2,18]};
 const clean=v=>String(v??'').replace(/[\r\n\u0000-\u001f]/g,' ');
 // A CAD TEXT height is cap height, not CSS em. Reserve 1.5 heights per glyph
 // for wide Latin/CJK glyphs; the receiver still checks its installed fonts.
@@ -12,7 +12,8 @@ function wrap(value,width,size=2.7){
 }
 function fit(value,width,size){const source=clean(value);if(units(source)*size<=width)return source;let out='';for(const c of source){if(units(out+c+'…')*size>width)break;out+=c;}return out+'…';}
 const fmt=n=>{finite(n,'图纸坐标',-1e12,1e12);return String(Number(n.toFixed(8)));};
-const unicode=s=>clean(s).replace(/\\/g,'\\U+005C').split('').map(c=>c.charCodeAt(0)>126?'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'):c).join('');
+// Preserve literal DXF Unicode escape spellings while writing ordinary text as R2007 UTF-8.
+const dxfText = value => clean(value).replace(/\\(?=U\+[0-9a-f]{4})/gi, '\\U+005C');
 function line(sheet,a,b,layer='TABLE'){sheet.primitives.push({type:'line',a,b,layer});}
 function label(sheet,value,x,y,size=2.7,layer='TEXT'){sheet.primitives.push({type:'text',value:clean(value),at:[x,y],size,layer});}
 function box(sheet,x,y,w,h,layer='TABLE'){for(const [a,b] of [[[x,y],[x+w,y]],[[x+w,y],[x+w,y+h]],[[x+w,y+h],[x,y+h]],[[x,y+h],[x,y]]])line(sheet,a,b,layer);}
@@ -105,12 +106,16 @@ export function exportProductionSheetSVG(sheet){
   return '<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297"><title>'+escapeHTML(sheet.title)+'</title><metadata>'+escapeHTML(JSON.stringify({...sheet,primitives:undefined}))+'</metadata><rect width="420" height="297" fill="white"/><g font-family="Noto Sans CJK SC,Microsoft YaHei,sans-serif">'+items+'</g></svg>\n';
 }
 export function exportProductionSheetDXF(sheet){
-  const out=[],pair=(k,v)=>out.push(String(k),String(v));pair(0,'SECTION');pair(2,'HEADER');pair(9,'$ACADVER');pair(1,'AC1015');pair(9,'$INSUNITS');pair(70,4);pair(9,'$MEASUREMENT');pair(70,1);pair(0,'ENDSEC');
+  const out=[],pair=(k,v)=>out.push(String(k),String(v));pair(0,'SECTION');pair(2,'HEADER');pair(9,'$ACADVER');pair(1,'AC1021');pair(9,'$DWGCODEPAGE');pair(3,'ANSI_1252');pair(9,'$INSUNITS');pair(70,4);pair(9,'$MEASUREMENT');pair(70,1);pair(0,'ENDSEC');
   pair(0,'SECTION');pair(2,'TABLES');pair(0,'TABLE');pair(2,'LTYPE');pair(5,'A0');pair(70,1);pair(0,'LTYPE');pair(2,'CONTINUOUS');pair(70,0);pair(3,'Continuous');pair(72,65);pair(73,0);pair(40,0);pair(0,'ENDTAB');
-  pair(0,'TABLE');pair(2,'STYLE');pair(5,'A1');pair(70,1);pair(0,'STYLE');pair(2,'STANDARD');pair(70,0);pair(40,0);pair(41,1);pair(50,0);pair(71,0);pair(42,2.7);pair(3,'Arial.ttf');pair(4,'');pair(0,'ENDTAB');
-  pair(0,'TABLE');pair(2,'LAYER');pair(5,'A2');pair(70,Object.keys(colors).length);for(const [layer,color] of Object.entries(colors)){pair(0,'LAYER');pair(2,'TA_'+layer);pair(70,0);pair(62,color);pair(6,'CONTINUOUS');}pair(0,'ENDTAB');pair(0,'ENDSEC');
+  pair(0,'TABLE');pair(2,'STYLE');pair(5,'A1');pair(70,2);
+  for(const [name,font] of [['STANDARD','Arial.ttf'],['noto-sans-sc','NotoSansCJKsc-Regular.otf']]){
+    pair(0,'STYLE');pair(2,name);pair(70,0);pair(40,0);pair(41,1);pair(50,0);pair(71,0);pair(42,2.7);pair(3,font);pair(4,'');
+  }
+  pair(0,'ENDTAB');
+  pair(0,'TABLE');pair(2,'LAYER');pair(5,'A2');pair(70,Object.keys(plotLayers).length);for(const [layer,[color,lineweight]] of Object.entries(plotLayers)){pair(0,'LAYER');pair(2,'TA_'+layer);pair(70,0);pair(62,color);pair(6,'CONTINUOUS');pair(370,lineweight);}pair(0,'ENDTAB');pair(0,'ENDSEC');
   pair(0,'SECTION');pair(2,'ENTITIES');
-  for(const p of sheet.primitives){pair(0,p.type==='line'?'LINE':p.type==='circle'?'CIRCLE':'TEXT');pair(8,'TA_'+p.layer);if(p.type==='circle'){pair(10,fmt(p.center[0]));pair(20,fmt(p.center[1]));pair(30,0);pair(40,fmt(p.radius));}else if(p.type==='line'){pair(10,fmt(p.a[0]));pair(20,fmt(p.a[1]));pair(30,0);pair(11,fmt(p.b[0]));pair(21,fmt(p.b[1]));pair(31,0);}else{pair(10,fmt(p.at[0]));pair(20,fmt(p.at[1]));pair(30,0);pair(40,fmt(p.size));pair(1,unicode(p.value));pair(7,'STANDARD');}}
+  for(const p of sheet.primitives){pair(0,p.type==='line'?'LINE':p.type==='circle'?'CIRCLE':'TEXT');pair(8,'TA_'+p.layer);if(p.type==='circle'){pair(10,fmt(p.center[0]));pair(20,fmt(p.center[1]));pair(30,0);pair(40,fmt(p.radius));}else if(p.type==='line'){pair(10,fmt(p.a[0]));pair(20,fmt(p.a[1]));pair(30,0);pair(11,fmt(p.b[0]));pair(21,fmt(p.b[1]));pair(31,0);}else{pair(10,fmt(p.at[0]));pair(20,fmt(p.at[1]));pair(30,0);pair(40,fmt(p.size));pair(1,dxfText(p.value));pair(7,'noto-sans-sc');}}
   pair(0,'ENDSEC');pair(0,'EOF');return out.join('\n')+'\n';
 }
 export function productionSheetFiles(sheets,prefix='drawings'){
