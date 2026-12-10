@@ -1,0 +1,99 @@
+{
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSource": "eb28f84b79f90b4d16db1113314376f13914b8f5",
+  "branch": "agent/mep/gravity-drainage-20261210",
+  "scope": "Public synthetic single circular gravity pipe, steady uniform free-surface Manning flow; no project or regulatory acceptance.",
+  "predeclaredCriteria": {
+    "issueComment": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7573366862",
+    "halfFullRelative": 1e-10,
+    "independentStripRelative": 0.00001,
+    "inverseRelativeResidual": 1e-8
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/plumbing/gravity-drainage.test.mjs",
+    "passed": 5,
+    "failed": 0,
+    "localScope": "Isolated directory with exact new source and test bytes; package type module. No full git checkout: git ls-remote failed Could not resolve host: github.com. Remote branch created from exact base through authorized connector.",
+    "blobVerification": {
+      "dist/core/plumbing/gravity-drainage.js": "58e058376490ca24073275783d01374c1889eec4",
+      "tests/plumbing/gravity-drainage.test.mjs": "8da62c8bfae1681db9e168169215d6de415a008a"
+    },
+    "sourceSHA256": "24dc5ad2e5adeb912a2e42ec95c8c566a587cbe59bd5fc48df0d63f0ac05e0ed",
+    "testSHA256": "4272cabd2f7b1126251b434b8f27a2bbbefb8d9c0aebe5826e3cf2520e5acd97"
+  },
+  "independentReference": {
+    "method": "Half-full circular geometry analytic and independent Simpson integration of horizontal widths and wetted side arc derivatives with y=h*t^2, 8192 subdivisions; not an independent physical validation of Manning roughness.",
+    "diameterM": 0.2,
+    "slope": 0.01,
+    "manningN": 0.013,
+    "halfFullQ": 0.016399220082825544,
+    "fillRatios": [
+      0.0001,
+      0.01,
+      0.18,
+      0.5,
+      0.62,
+      0.8,
+      0.9
+    ],
+    "capacityM3s": [
+      2.3066834107079232e-10,
+      0.0000049395216973491065,
+      0.002318289922725908,
+      0.016399220082825544,
+      0.023154771835027853,
+      0.032059389071205015,
+      0.034956490417191496
+    ],
+    "independentCapacityM3s": [
+      2.3066834107079206e-10,
+      0.000004939521697349082,
+      0.002318289922725912,
+      0.016399220082825534,
+      0.023154771835027798,
+      0.0320593890712049,
+      0.034956490417190525
+    ],
+    "inverseDemand": "0.55 times independently integrated capacity for each case",
+    "maximumCapacityRelativeError": 2.779012237650966e-14,
+    "maximumInverseRelativeResidual": 8.327953432815605e-12,
+    "maximumIndependentInverseRelativeError": 8.329892331460087e-12,
+    "example": {
+      "maxFillRatio": 0.8,
+      "demandM3s": 0.005,
+      "depthM": 0.05278070065833162,
+      "velocityMs": 0.7543941159107913,
+      "computedFlowM3s": 0.004999999999981074,
+      "residualM3s": -1.8925833122906965e-14
+    }
+  },
+  "checks": [
+    "Dry flow and exact capacity endpoint",
+    "Above-capacity rejection without fictitious depth",
+    "90 monotonic capacity samples",
+    "Diameter, slope and roughness scaling",
+    "17 invalid input/accessor cases",
+    "Provenance echoed, engineeringApproval=false"
+  ],
+  "limitations": [
+    "Input source strings are recorded, not authenticated against actual project objects or codes.",
+    "Caller supplies allowable fill; 0.9 is a numerical monotonic-branch boundary, not a code limit. No normative clause or compliance claim.",
+    "No pressurized/backwater or transient network, ventilation, junction loss, minimum velocity, drainage fixture or rainfall demand derivation, pipe selection or spatial model."
+  ],
+  "pending": [
+    "Full git worktree unavailable due DNS failure; exact remote baseline branch and local blob identities verified.",
+    "npm run plan:check, npm run plan:render -- --check, exact PR CI and existing regressions not executed locally.",
+    "Root npm test only matches tests/*.test.mjs; integration owner must add nested regression import or existing CI explicit invocation in shared/root scope.",
+    "Integration owner to bind the same project's pipe IDs, source revision, geometry/invert, demand and selected design-rule provenance in existing tasks and outputs; no new workbench.",
+    "No merge, deployment, actual project design or complete WP/SCN acceptance."
+  ]
+}
