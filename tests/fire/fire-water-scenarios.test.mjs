@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {runFireWaterScenarios} from '../../dist/core/fire/fire-water-scenarios.js';
+const s='PUBLIC SYNTHETIC: independent mathematical reference, not a code limit';
+const j=(id,demandM3S=0)=>({id,name:id,kind:'junction',elevationM:2,demandM3S,minimumPressurePa:0,maximumPressurePa:1e6,limitSource:s,emitter:null,source:s});
+const link=(id,from,to,k)=>({id,name:id,kind:'resistance',from,to,coefficientHeadPerFlowPower:k,exponent:2,source:s});
+const outlet=(id,nodeId,minimumFlowM3S=.002,minimumPressurePa=100000)=>({id,nodeId,emitter:{coefficientM3SPerHeadPower:.001,exponent:.5,thresholdHeadM:0,source:s},minimumFlowM3S,minimumPressurePa,limitSource:s});
+const event=(id,activeOutletIds,durationS)=>({id,activeOutletIds,durationS,source:s});
+const fixture=()=>({network:{basis:{source:s},fluid:{densityKgM3:1000,dynamicViscosityPaS:.001,gravityMS2:9.81,source:s},solver:{maximumIterations:150,flowToleranceM3S:1e-12,headToleranceM:1e-8},nodes:[{id:'R',name:'R',kind:'reservoir',elevationM:0,headM:38,source:s},j('A'),j('B')],links:[link('RA','R','A',200000),link('RB','R','B',200000),link('AB','A','B',300000)]},supply:{nodeId:'R',availableUsableVolumeM3:200,maximumSupplyFlowM3S:.05,source:s},outlets:[outlet('O1','A'),outlet('O2','B')],scenarios:[event('both',['O1','O2'],1800),event('one',['O1'],7200)]});
+const close=(a,b,t)=>assert.ok(Math.abs(a-b)<=Math.min(t,1e-7*Math.max(1,Math.abs(b))),`${a} != ${b}`);
+function massEnergy(r){const h=r.hydraulic.results;assert.ok(h.converged);assert.ok(Math.abs(h.globalContinuityResidualM3S)<=h.nodes.length*h.tolerances.flowToleranceM3S);assert.ok(h.continuityResidualM3S<=h.tolerances.flowToleranceM3S);assert.ok(h.energyResidualM<=h.tolerances.headToleranceM);}
+function print(label,r,q,p,volume){const h=r.hydraulic.results;console.log(label,JSON.stringify({referenceQ:q,referenceP:p,referenceVolume:volume,actualQ:r.actualSupplyM3S,actualP:r.outletChecks[0].pressurePa,volume:r.requiredVolumeM3,continuity:h.continuityResidualM3S,energy:h.energyResidualM,globalMass:h.globalContinuityResidualM3S}));}
+test('symmetric loop: independent analytic Q, pressure and storage; alternative events not added',()=>{
+  const x=fixture(),original=JSON.stringify(x),got=runFireWaterScenarios(x),r=got.results[0];
+  // Symmetry forces zero cross-link flow. H_R-z = (k+1/C^2)Q^2.
+  const q=Math.sqrt(36/(200000+1e6)),p=1e6*q*q*9810;
+  close(r.outletChecks[0].flowM3S,q,1e-9);close(r.outletChecks[1].flowM3S,q,1e-9);close(r.outletChecks[0].pressurePa/9810,p/9810,1e-6);close(r.hydraulic.results.links.find(x=>x.id==='AB').flowM3S,0,1e-9);close(r.requiredVolumeM3,2*q*1800,1e-5);massEnergy(r);massEnergy(got.results[1]);
+  assert.equal(got.governingFlowScenarioId,'both');assert.equal(got.governingVolumeScenarioId,'one');assert.equal(got.maximumRequiredVolumeM3,got.results[1].requiredVolumeM3);assert.ok(got.maximumRequiredVolumeM3<r.requiredVolumeM3+got.results[1].requiredVolumeM3);assert.equal(got.status,'pass-given-inputs');assert.equal(JSON.stringify(x),original);
+  print('loop',r,2*q,p,2*q*1800);console.log('alternative',JSON.stringify({flow:got.results[1].actualSupplyM3S,volume:got.maximumRequiredVolumeM3,continuity:got.results[1].hydraulic.results.continuityResidualM3S,energy:got.results[1].hydraulic.results.energyResidualM}));
+});
+function single(){const x=fixture();x.network.nodes=x.network.nodes.slice(0,2);x.network.links=x.network.links.slice(0,1);x.outlets=x.outlets.slice(0,1);x.scenarios=[event('one',['O1'],3600)];return x;}
+const pump=max=>({id:'P',name:'P',kind:'pump',from:'R',to:'A',shutoffHeadM:10,coefficientMPerFlowSquared:200000,minimumFlowM3S:0,maximumFlowM3S:max,efficiency:.8,source:s});
+test('independent scalar bisection: background demand and admissible pump; retain original out-of-range fixture',()=>{
+  const x=single();x.network.nodes[1].demandM3S=.001;x.network.links=[pump(.00705)];
+  // Independent scalar energy equation: (q-0.001)^2/C^2 + k*q^2 = 46.
+  let lo=.001,hi=.02;for(let i=0;i<100;i++){const m=(lo+hi)/2;if(1e6*(m-.001)**2+200000*m*m>46)hi=m;else lo=m;}const q=(lo+hi)/2;
+  const r=runFireWaterScenarios(x).results[0],p=1e6*(q-.001)**2*9810;
+  close(r.actualSupplyM3S,q,1e-9);close(r.outletChecks[0].pressurePa/9810,p/9810,1e-6);close(r.requiredVolumeM3,q*3600,1e-5);massEnergy(r);assert.equal(r.status,'pass-given-inputs');assert.equal(r.hydraulic.results.links[0].pumpCurveAdmissible,true);
+  print('pump',r,q,p,q*3600);
+  // Original synthetic curve cut off at 6.5 L/s, below the mathematical point.
+  x.network.links=[pump(.0065)];const bad=runFireWaterScenarios(x).results[0];close(bad.actualSupplyM3S,q,1e-9);assert.equal(bad.hydraulic.results.links[0].pumpCurveAdmissible,false);assert.equal(bad.status,'fail');
+  console.log('retained pump failure',JSON.stringify({flow:bad.actualSupplyM3S,maximum:.0065,status:bad.status}));
+});
+test('insufficient pressure/flow cannot reduce storage floor; independent storage and supply failure',()=>{
+  const x=single();x.outlets[0].minimumFlowM3S=.01;x.outlets[0].minimumPressurePa=500000;x.supply.availableUsableVolumeM3=25;x.supply.maximumSupplyFlowM3S=.008;
+  const g=runFireWaterScenarios(x),r=g.results[0];massEnergy(r);assert.equal(g.status,'fail');assert.equal(r.outletChecks[0].flowCheck.status,'fail');assert.equal(r.outletChecks[0].pressureCheck.status,'fail');assert.ok(r.actualWithdrawalM3<r.minimumVolumeM3);close(r.minimumVolumeM3,36,1e-5);close(r.requiredVolumeM3,36,1e-5);assert.equal(r.storageCheck.status,'fail');assert.equal(r.supplyCheck.status,'fail');
+  const y=single();y.supply.availableUsableVolumeM3=1;const v=runFireWaterScenarios(y).results[0];assert.equal(v.outletChecks[0].flowCheck.status,'pass');assert.equal(v.storageCheck.status,'fail');assert.equal(v.status,'fail');
+  console.log('under-delivery',JSON.stringify({actualWithdrawal:r.actualWithdrawalM3,requiredVolume:r.requiredVolumeM3,availableVolume:x.supply.availableUsableVolumeM3}));
+});
+test('uncovered outlet, nonconverged and inadmissible pump never pass',()=>{
+  const x=fixture();x.scenarios=[event('one',['O1'],3600)];const g=runFireWaterScenarios(x);assert.equal(g.status,'requires-review');assert.equal(g.untestedOutletIds.join(','),'O2');
+  const y=single();y.network.solver.maximumIterations=1;const h=runFireWaterScenarios(y);assert.equal(h.status,'fail');assert.equal(h.results[0].hydraulic.results.converged,false);assert.equal(h.results[0].requiredVolumeM3,null);assert.equal(h.maximumRequiredVolumeM3,null);assert.equal(h.results[0].outletChecks[0].flowCheck,null);
+  const z=single();z.network.links=[pump(.003)];const p=runFireWaterScenarios(z).results[0];assert.equal(p.hydraulic.results.links[0].pumpCurveAdmissible,false);assert.equal(p.status,'fail');assert.equal(p.hydraulic.engineeringApproved,false);
+});
+test('reject invalid or unsupported input rather than invent fire design parameters',()=>{
+  const changes=[x=>x.scenarios=[],x=>x.scenarios[0].activeOutletIds=['unknown'],x=>x.scenarios[0].activeOutletIds=['O1','O1'],x=>x.scenarios[0].durationS=0,x=>x.scenarios[0].source='',x=>x.outlets[0].emitter.source='',x=>x.outlets[0].limitSource='',x=>x.outlets[0].minimumFlowM3S=NaN,x=>x.outlets[0].nodeId='R',x=>x.outlets[1].nodeId='A',x=>x.network.nodes[1].emitter=x.outlets[0].emitter,x=>x.network.nodes[2]={id:'B',name:'B',kind:'reservoir',elevationM:0,headM:38,source:s},x=>x.supply.nodeId='A',x=>x.supply.source='',x=>x.supply.availableUsableVolumeM3=-1,x=>x.scenarios.push({...x.scenarios[0]}),x=>x.outlets[0].emitter.exponent=0,x=>x.network.links[0].to='unknown'];
+  for(const change of changes){const x=fixture();change(x);assert.throws(()=>runFireWaterScenarios(x));}
+  const g=runFireWaterScenarios(fixture());assert.equal(g.regulatoryComplianceChecked,false);assert.equal(g.engineeringApproved,false);assert.equal(g.readyForConstruction,false);
+});

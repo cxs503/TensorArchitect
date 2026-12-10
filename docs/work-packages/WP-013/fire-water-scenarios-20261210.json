@@ -1,0 +1,149 @@
+{
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "eac5db0fa38af9d63a52319aa8fc45580a782641",
+  "branch": "agent/mep/fire-water-scenarios-20261210",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7575399333",
+  "implementationBlob": "e461014f85bc12db3e053440cdb0464ec21a8e69",
+  "testBlob": "217827114bbd59e733c753aa15c9cb12a672756d",
+  "dependencyBlobs": [
+    {
+      "path": "dist/core/building-stairs.js",
+      "sha": "16310d3c9f61904d7d732f952bba170b9f14f720"
+    },
+    {
+      "path": "dist/core/bim-engineering-schema.js",
+      "sha": "d54bf56eed4556437af7c95a8f18d87398b617cc"
+    },
+    {
+      "path": "dist/core/bim-engineering-math.js",
+      "sha": "532fb468de2ddf8c24d4939245764e65ccdc700b"
+    },
+    {
+      "path": "dist/core/bim-mep.js",
+      "sha": "d38ada6d9c1a4c76780ba543470f9bfec232d996"
+    },
+    {
+      "path": "dist/core/mep-advanced-tools.js",
+      "sha": "6533dbfb7eddb38b43e500826da02ec730410d99"
+    }
+  ],
+  "scope": "Source-bound explicit simultaneous outlets, one fixed-head water boundary, existing hydraulic engine, minimum discharge and residual pressure per outlet, flow and volume with no refill credit. Each alternative scenario independent.",
+  "thresholds": {
+    "relative": 1e-7,
+    "absoluteFlowM3S": 1e-9,
+    "absoluteHeadM": 0.000001,
+    "absoluteVolumeM3": 0.00001,
+    "continuityM3S": 1e-12,
+    "energyHeadM": 1e-8
+  },
+  "reference": "Independent symmetry and scalar resistance/emitter closed form; independent scalar bisection with fixed background load and quadratic pump. Exact remote engine sources loaded in dependency order, import/export-only transformation.",
+  "execution": {
+    "runtime": "isolated V8 JavaScript; not native Node",
+    "procedure": "Execute the serialized source and test bodies with exact baseline dependency sources, minimal Node test/assert harness, JSON-only structuredClone and UTF-8 TextEncoder compatibility shims. No mocked hydraulic numerical implementation.",
+    "tests": [
+      {
+        "name": "symmetric loop: independent analytic Q, pressure and storage; alternative events not added",
+        "status": "pass"
+      },
+      {
+        "name": "independent scalar bisection: background demand and admissible pump; retain original out-of-range fixture",
+        "status": "pass"
+      },
+      {
+        "name": "insufficient pressure/flow cannot reduce storage floor; independent storage and supply failure",
+        "status": "pass"
+      },
+      {
+        "name": "uncovered outlet, nonconverged and inadmissible pump never pass",
+        "status": "pass"
+      },
+      {
+        "name": "reject invalid or unsupported input rather than invent fire design parameters",
+        "status": "pass"
+      }
+    ],
+    "assertions": 77,
+    "invalidInputs": 18,
+    "logs": [
+      {
+        "label": "loop",
+        "referenceQ": 0.010954451150103323,
+        "referenceP": 294300.00000000006,
+        "referenceVolume": 19.71801207018598,
+        "actualQ": 0.010954451149856537,
+        "actualP": 294300.00000265206,
+        "volume": 19.718012070274824,
+        "continuity": 1.480716591006903e-13,
+        "energy": 1.7763568394002505e-15,
+        "globalMass": -2.961433182013806e-13
+      },
+      {
+        "label": "alternative",
+        "flow": 0.005786780882041469,
+        "volume": 41.66482235323087,
+        "continuity": 4.380259176206547e-13,
+        "energy": 2.220446049250313e-16
+      },
+      {
+        "label": "pump",
+        "referenceQ": 0.007013498739246386,
+        "referenceP": 354750.85912266443,
+        "referenceVolume": 25.24859546128699,
+        "actualQ": 0.007013498739246386,
+        "actualP": 354750.8591226643,
+        "volume": 25.24859546128699,
+        "continuity": 8.673617379884035e-19,
+        "energy": 1.7763568394002505e-15,
+        "globalMass": 8.673617379884035e-19
+      },
+      {
+        "label": "retained pump failure",
+        "flow": 0.007013498739246386,
+        "maximum": 0.0065,
+        "status": "fail"
+      },
+      {
+        "label": "under-delivery",
+        "actualWithdrawal": 19.718012069741754,
+        "requiredVolume": 36,
+        "availableVolume": 25
+      }
+    ]
+  },
+  "retainedFailures": [
+    {
+      "attempt": "first V8 run",
+      "passed": 4,
+      "failed": 1,
+      "error": "assert.equal: fail !== pass-given-inputs (pump scenario)",
+      "diagnosis": "Actual independent root ~0.007013498739246385 m3/s exceeds initial synthetic pump curve maximum 0.0065 m3/s. Solver correctly rejects the extrapolated operation. Retained as explicit negative case; separately created admissible synthetic curve maximum 0.00705 m3/s (below zero-head point 0.007071067811865475); no gate changed."
+    },
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git refs/heads/main",
+      "exitCode": 128,
+      "error": "Could not resolve host: github.com",
+      "impact": "No complete native Git worktree."
+    }
+  ],
+  "pending": [
+    "node --test tests/fire/fire-water-scenarios.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check",
+    "Exact PR CI and root test registration by integration owner",
+    "Project/model/fire scene/outlet/pipe/pump/source revision and drawing/result binding"
+  ],
+  "limitations": [
+    "Synthetic data, no normative assumptions or complete fire design.",
+    "Constant-head water source over each duration, no real dynamic storage/level, valves, replenishment, water hammer or cavitation; not a pump selection/acceptance certificate.",
+    "No automated fire area or demand inference, no actual project data or approval."
+  ]
+}

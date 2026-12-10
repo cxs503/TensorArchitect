@@ -1,0 +1,69 @@
+/** Explicit simultaneous fire-water scenarios; reuse the existing hydraulic engine.
+ * SI inputs; one constant-head supply, no refill credit or normative defaults.
+ */
+import {runMepAdvancedTool} from '../mep-advanced-tools.js';
+const num=(v,min,max,p)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<min||v>max)throw new RangeError(p+' outside supported range');return v;};
+const text=(v,p)=>{if(typeof v!=='string'||!v.trim()||v.length>2000)throw new TypeError(p+' source or text required');return v.trim();};
+const id=(v,p)=>{const s=text(v,p);if(!/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,119}$/.test(s)||['constructor','prototype','__proto__'].includes(s))throw new TypeError(p+' invalid id');return s;};
+const object=(v,keys,p)=>{if(!v||typeof v!=='object'||Array.isArray(v)||![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw new TypeError(p+' must be a plain object');for(const k of Reflect.ownKeys(v)){const d=Object.getOwnPropertyDescriptor(v,k);if(typeof k!=='string'||!keys.includes(k)||!d.enumerable||!Object.hasOwn(d,'value'))throw new TypeError(p+' unsupported property '+String(k));}return v;};
+const rows=(v,min,max,p)=>{if(!Array.isArray(v)||v.length<min||v.length>max)throw new RangeError(p+' invalid count');for(let i=0;i<v.length;i++)if(!Object.hasOwn(v,i))throw new TypeError(p+' sparse list');return v;};
+function unique(v,p){const m=new Map();for(const x of v){if(m.has(x.id))throw new TypeError(p+' duplicate '+x.id);m.set(x.id,x);}return m;}
+const sum=v=>v.reduce((a,b)=>a+b,0);
+const check=(actual,limit,operator,source)=>({actual,limit,operator,source,status:(operator==='gte'?actual>=limit:actual<=limit)?'pass':'fail'});
+export function runFireWaterScenarios(raw){
+  object(raw,['network','supply','outlets','scenarios'],'input');
+  const network=object(raw.network,['basis','fluid','solver','nodes','links'],'network');
+  const nodes=rows(network.nodes,2,120,'network.nodes');
+  const nodeById=unique(nodes,'network.nodes'),reservoirs=nodes.filter(n=>n.kind==='reservoir');
+  if(reservoirs.length!==1)throw new TypeError('exactly one fixed-head supply boundary is supported');
+  for(const n of nodes)if(n.kind==='junction'&&n.emitter!==null)throw new TypeError('base network emitters must be explicitly null; activate only through scenario');
+  const s=object(raw.supply,['nodeId','availableUsableVolumeM3','maximumSupplyFlowM3S','source'],'supply');
+  const supply={nodeId:id(s.nodeId,'supply.nodeId'),availableUsableVolumeM3:num(s.availableUsableVolumeM3,0,1e9,'usable volume'),maximumSupplyFlowM3S:num(s.maximumSupplyFlowM3S,1e-9,100,'supply flow limit'),source:text(s.source,'supply')};
+  if(supply.nodeId!==reservoirs[0].id)throw new TypeError('supply must identify sole reservoir');
+  const outlets=rows(raw.outlets,1,119,'outlets').map(v=>{
+    object(v,['id','nodeId','emitter','minimumFlowM3S','minimumPressurePa','limitSource'],'outlet');
+    const e=object(v.emitter,['coefficientM3SPerHeadPower','exponent','thresholdHeadM','source'],'emitter');
+    const o={id:id(v.id,'outlet.id'),nodeId:id(v.nodeId,'outlet.nodeId'),emitter:{coefficientM3SPerHeadPower:num(e.coefficientM3SPerHeadPower,1e-12,100,'emitter coefficient'),exponent:num(e.exponent,.1,2,'emitter exponent'),thresholdHeadM:num(e.thresholdHeadM,0,1e5,'emitter threshold'),source:text(e.source,'emitter')},minimumFlowM3S:num(v.minimumFlowM3S,1e-9,100,'outlet minimum flow'),minimumPressurePa:num(v.minimumPressurePa,0,1e9,'outlet minimum pressure'),limitSource:text(v.limitSource,'outlet limit')};
+    if(nodeById.get(o.nodeId)?.kind!=='junction')throw new TypeError('outlet must identify a known junction');
+    return o;
+  });
+  const outletById=unique(outlets,'outlets');
+  if(new Set(outlets.map(o=>o.nodeId)).size!==outlets.length)throw new TypeError('only one independently selected outlet per node');
+  const scenarios=rows(raw.scenarios,1,12,'scenarios').map(v=>{
+    object(v,['id','activeOutletIds','durationS','source'],'scenario');
+    const activeOutletIds=rows(v.activeOutletIds,1,119,'activeOutletIds').map(x=>id(x,'active outlet'));
+    if(new Set(activeOutletIds).size!==activeOutletIds.length||activeOutletIds.some(x=>!outletById.has(x)))throw new TypeError('unknown or duplicate active outlet');
+    return {id:id(v.id,'scenario.id'),activeOutletIds,durationS:num(v.durationS,1,604800,'duration'),source:text(v.source,'scenario selection and duration')};
+  });
+  unique(scenarios,'scenarios');
+  const covered=new Set(scenarios.flatMap(s=>s.activeOutletIds));
+  const untestedOutletIds=outlets.filter(o=>!covered.has(o.id)).map(o=>o.id);
+  const results=scenarios.map(scenario=>{
+    const active=scenario.activeOutletIds.map(x=>outletById.get(x));
+    const activeByNode=new Map(active.map(o=>[o.nodeId,o]));
+    const hydraulic=runMepAdvancedTool('plumbing.hydraulic-network',{...network,nodes:nodes.map(n=>n.kind==='junction'?{...n,emitter:activeByNode.get(n.id)?.emitter??null}:n)});
+    const h=hydraulic.results,byId=new Map(h.nodes.map(n=>[n.id,n]));
+    const minimumDemandM3S=h.totalPrescribedDemandM3S+sum(active.map(o=>o.minimumFlowM3S));
+    const minimumVolumeM3=minimumDemandM3S*scenario.durationS;
+    const outletChecks=active.map(o=>{
+      const n=byId.get(o.nodeId);
+      return {outletId:o.id,nodeId:o.nodeId,flowM3S:n.emitterFlowM3S,pressurePa:n.pressurePa,flowCheck:h.converged?check(n.emitterFlowM3S,o.minimumFlowM3S,'gte',o.limitSource):null,pressureCheck:h.converged?check(n.pressurePa,o.minimumPressurePa,'gte',o.limitSource):null};
+    });
+    // Do not credit reduced discharge from an under-delivering system.
+    // Nonconverged iterations are retained but cannot produce a required volume.
+    const actualSupplyM3S=h.converged?h.totalBoundarySupplyM3S:null;
+    const actualWithdrawalM3=h.converged?actualSupplyM3S*scenario.durationS:null;
+    const requiredSupplyM3S=h.converged?Math.max(actualSupplyM3S,h.totalPrescribedDemandM3S+h.totalEmitterFlowM3S,minimumDemandM3S):null;
+    const requiredVolumeM3=requiredSupplyM3S===null?null:requiredSupplyM3S*scenario.durationS;
+    const supplyCheck=requiredSupplyM3S===null?null:check(requiredSupplyM3S,supply.maximumSupplyFlowM3S,'lte',supply.source);
+    const storageCheck=requiredVolumeM3===null?null:check(requiredVolumeM3,supply.availableUsableVolumeM3,'lte',supply.source);
+    const minimumSupplyCheck=check(minimumDemandM3S,supply.maximumSupplyFlowM3S,'lte',supply.source);
+    const minimumStorageCheck=check(minimumVolumeM3,supply.availableUsableVolumeM3,'lte',supply.source);
+    const numericFailure=!h.converged||!h.hydraulicallyAdmissible||actualSupplyM3S<0||[minimumSupplyCheck,minimumStorageCheck,supplyCheck,storageCheck,...outletChecks.flatMap(o=>[o.flowCheck,o.pressureCheck])].some(c=>c?.status==='fail');
+    const status=numericFailure?'fail':hydraulic.status==='calculated'?'pass-given-inputs':'requires-review';
+    return {scenario,status,minimumDemandM3S,minimumVolumeM3,actualSupplyM3S,actualWithdrawalM3,requiredSupplyM3S,requiredVolumeM3,outletChecks,minimumSupplyCheck,minimumStorageCheck,supplyCheck,storageCheck,hydraulic};
+  });
+  function governing(key){if(results.some(r=>r[key]===null))return null;return results.reduce((a,b)=>b[key]>a[key]?b:a).scenario.id;}
+  const governingFlowScenarioId=governing('requiredSupplyM3S'),governingVolumeScenarioId=governing('requiredVolumeM3');
+  return {model:'explicit-simultaneous-fire-water-fixed-head-budget',supply,outlets,results,untestedOutletIds,governingFlowScenarioId,governingVolumeScenarioId,maximumRequiredSupplyM3S:governingFlowScenarioId===null?null:Math.max(...results.map(r=>r.requiredSupplyM3S)),maximumRequiredVolumeM3:governingVolumeScenarioId===null?null:Math.max(...results.map(r=>r.requiredVolumeM3)),status:results.some(r=>r.status==='fail')?'fail':untestedOutletIds.length||results.some(r=>r.status!=='pass-given-inputs')?'requires-review':'pass-given-inputs',sourceEvidenceVerified:false,regulatoryComplianceChecked:false,engineeringApproved:false,readyForConstruction:false,limitations:['Independent supplied scenarios only; not a simultaneous sum of alternative fire events or inferred design area.','One fixed-head boundary assumed throughout each duration, no refill credit, no dynamic tank level, valves, transient or cavitation.','Explicit per-outlet flow and pressure limits only; not automatic normative design demand or approval.']};
+}
