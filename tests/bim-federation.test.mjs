@@ -7,6 +7,7 @@ import {normalizeBimFederation,normalizeIfcReferenceModel} from '../dist/core/bi
 import {applyFederationCommands,importFederationReference,federationObjects,referenceBoxCandidate,referenceToBimElement,federationObjectId} from '../dist/core/bim-federation.js';
 import {createBimDemoProject,applyBimCommands,listBimObjects} from '../dist/core/bim-model.js';
 import {exportBIMBCF,importBIMBCF,readBCFArchive,createBimDelivery} from '../dist/core/bim-exchange.js';
+import {createBimDrawingView,createBimIssueDrawing} from '../dist/core/bim-drawings.js';
 import {serializeBuildingProject,parseBuildingProject} from '../dist/core/building-io.js';
 const root=new URL('./fixtures/ifc-external/',import.meta.url),reference=JSON.parse(fs.readFileSync(new URL('reference.json',root))),api=new IfcAPI();await api.Init();
 const models=[];for(const f of reference.fixtures)models.push(await importIFCReference(fs.readFileSync(new URL(f.filename,root)),{api,sourceName:f.filename,now:()=> '2026-12-06T00:00:00.000Z'}));
@@ -103,4 +104,32 @@ test('selected IFC geometry keeps every source product and extends the same plac
     const complete=importFederationReference(restored,source).bim.federation.models[0];
     assert.equal(complete.geometryGuids,undefined);assert.deepEqual(complete.elements,source.elements);
   } finally {api.Dispose();}
+});
+
+
+test('issue drawings project exactly the requested native and placed IFC objects and reject unavailable meshes',()=>{
+  const model=models[1],column=model.elements.find(e=>e.ifcClass==='IFCCOLUMN');
+  const other=model.elements.find(e=>!e.mesh),id=federationObjectId(model.id,column.expressId);
+  const demo=createBimDemoProject(),native=demo.bim.elements.find(e=>e.category==='beam');
+  const source=applyFederationCommands(demo,[{op:'add',model}]);
+  const issue={id:'DRAW-ISSUE',title:'Locator',elementIds:[id,native.id],status:'open',priority:'normal',
+    discipline:'coordination',createdAt:'2026-12-10T00:00:00Z',modifiedAt:'2026-12-10T00:00:00Z'};
+  const p=applyBimCommands(source,[{op:'add',collection:'issues',value:issue}]);
+  const original=createBimIssueDrawing(p,issue.id);
+  assert.deepEqual(original.index.objects.map(o=>o.objectId),issue.elementIds);
+  assert.match(original.svg,/data-register-number="1"/);
+  assert.ok(original.svg.includes(column.guid));assert.ok(original.dxf.includes('sourceSHA256='+model.sourceSHA256));
+  assert.doesNotMatch(original.svg,/data-cut-position/);
+  assert.equal(original.index.objects[1].source,'bim');
+  const shifted=applyFederationCommands(p,[{op:'transform',id:model.id,transform:{translation:[11,-7,4],rotationZ:90}},
+    {op:'visibility',id:model.id,visible:false}]);
+  const moved=createBimIssueDrawing(shifted,issue.id),bounds=original.index.objects[0].worldBounds;
+  assert.ok(Math.abs(moved.index.objects[0].worldBounds.min[0]-(11-bounds.max[1]))<1e-7);
+  assert.ok(Math.abs(moved.index.objects[0].worldBounds.max[1]-(bounds.max[0]-7))<1e-7);
+  assert.deepEqual(moved.index.objects[1],original.index.objects[1]);
+  assert.ok(createBimDrawingView(shifted,{kind:'elevation',objectIds:[id]}).objects.includes(id));
+  const partial=applyBimCommands(p,[{op:'update',collection:'issues',id:issue.id,
+    changes:{elementIds:[id,federationObjectId(model.id,other.expressId)]}}]);
+  assert.throws(()=>createBimIssueDrawing(partial,issue.id),/缺少可投影/);
+  assert.throws(()=>createBimIssueDrawing(p,'missing'),/没有关联构件/);
 });

@@ -4,6 +4,7 @@
  */
 import {normalizeBuildingProject} from './building-project.js';
 import {listBimObjects,BIM_CATEGORIES} from './bim-model.js';
+import {federationObjects} from './bim-federation.js';
 import {geometrySection} from './bim-geometry.js';
 import {buildingDrawingFileId} from './building-drawings.js';
 import {deriveStairGeometry} from './building-stairs.js';
@@ -80,16 +81,117 @@ function dimensionPrimitives(objectId,levelId,a,b,offset=.45){
   const rotation=readableAngle(Math.atan2(u[1],u[0])*180/Math.PI),radians=rotation*Math.PI/180,textNormal=[-Math.sin(radians),Math.cos(radians)];
   return [...lines,{...common,type:'text',role:'dimension-value',points:[A.map((v,i)=>(v+B[i])/2+textNormal[i]*.09)],text:dimensionText(length*1000),paperHeight:2.1,anchor:'middle',rotation}];
 }
+// Place register numbers in distinct paper-space cells. Leaders connect each displaced
+// number to its own bound, including when several storeys share the same XY location.
+function layoutIssueLabels(view) {
+  const {factor,origin}=view.layout;
+  const {X,Y}=paperCoordinates(view);
+  const world=([x,y])=>[view.bounds.min[0]+(x-origin[0])/factor,view.bounds.max[1]-(y-origin[1])/factor];
+  const occupied=new Set(),leaders=[];
+  const labels=view.primitives.filter(p=>p.role==='object-label');
+  if(labels.length>50*38)throw new RangeError('当前 A3 图幅无法排下所有构件编号，请按较小范围建立议题。');
+  for(const label of labels){
+    const anchor=label.points[0],x=X(anchor[0]),y=Y(anchor[1]);
+    const col=Math.min(49,Math.max(0,Math.floor((x-20)/7)));
+    const row=Math.min(37,Math.max(0,Math.floor((y-40)/5)));
+    let best=null;
+    for(let radius=0;radius<=50&&!best;radius++){
+      for(let dy=-radius;dy<=radius;dy++){
+        const step=Math.abs(dy)===radius?1:2*radius;
+        for(let dx=-radius;dx<=radius;dx+=step){
+          const c=col+dx,r=row+dy,key=c+':'+r;
+          if(c<0||c>49||r<0||r>37||occupied.has(key))continue;
+          const px=23.5+7*c,py=42.5+5*r,dist=Math.hypot(px-x,py-y);
+          if(!best||dist<best.dist)best={key,px,py,dist};
+        }
+      }
+    }
+    if(!best)throw new RangeError('当前 A3 图幅无法排下所有构件编号，请按较小范围建立议题。');
+    occupied.add(best.key);
+    label.points=[world([best.px,best.py+1])];label.anchor='middle';
+    if(best.dist>2.5){
+      const end=[best.px+(x-best.px)*1.5/best.dist,best.py+(y-best.py)*1.5/best.dist];
+      leaders.push({...label,type:'line',role:'label-leader',points:[anchor,world(end)]});
+    }
+  }
+  if(view.primitives.length+leaders.length>MAX_PRIMITIVES)throw new RangeError('含引线的定位图超过 50,000 个图元。');
+  view.primitives.push(...leaders);
+}
+
+/** A coordination issue may span storeys, reference models and host geometry. Its locator is
+ * an XY orthographic projection of exactly those objects in their current placement. */
+export function createBimIssueDrawing(input, issueId, {scale=100}={}) {
+  const project=normalizeBuildingProject(input);
+  const issue=project.bim?.issues.find(item=>item.id===issueId);
+  if(!issue?.elementIds.length)throw new RangeError('议题不存在或没有关联构件。');
+  const selected=new Set(issue.elementIds);
+  const references=federationObjects(project,{objectIds:selected,includeHidden:true,includeUnmeshed:true,includeVoids:true});
+  const objects=new Map(references.map(object=>[object.id,object]));
+  if(objects.size<selected.size)for(const object of listBimObjects(project)){
+    if(selected.has(object.id))objects.set(object.id,object);
+  }
+  const primitives=[],register=[];
+  for(const [i,id] of issue.elementIds.entries()){
+    const object=objects.get(id);
+    if(!object?.faces.length)throw new RangeError('议题构件缺少可投影的已加载几何：'+id+(object?.geometryStatus?' ('+object.geometryStatus+')':''));
+    const model=project.bim.federation?.models.find(m=>m.id===object.sourceModelId);
+    const identity=model?{ifcGuid:object.ifcGuid,expressId:object.expressId,ifcClass:object.ifcClass,sourceSHA256:model.sourceSHA256}:{};
+    const numberOnSheet=i+1, seen=new Set(), layer='TA_'+object.category.toUpperCase();
+    const attrs={objectId:id,levelId:object.levelId,category:object.category,numberOnSheet,...identity};
+    for(const edge of wireEdges(object,null)){
+      const points=edge.map(([x,y])=>[x,y]);
+      if(Math.hypot(...sub(points[0],points[1]))<EPS)continue;
+      const key=edgeKey(...points);
+      if(seen.has(key))continue;
+      seen.add(key);
+      primitives.push({...attrs,type:'line',role:'projection',points,layer:LAYERS[layer]?layer:'TA_REFERENCE'});
+      if(primitives.length>=MAX_PRIMITIVES)throw new RangeError('议题定位图超过 50,000 个图元。');
+    }
+    if(!seen.size)throw new RangeError('议题构件没有可读的水平投影：'+id);
+    const labelPoint=object.bounds.max.slice(0,2);
+    primitives.push({...attrs,type:'text',layer:'TA_TEXT',role:'object-label',points:[labelPoint],text:String(numberOnSheet),paperHeight:2.7,anchor:'middle'});
+    register.push({numberOnSheet,objectId:id,name:object.name,source:object.source,levelId:object.levelId,
+      sourceModelId:object.sourceModelId??null,...identity,worldBounds:object.bounds});
+  }
+  const sourceIds=new Set(references.map(o=>o.sourceModelId));
+  const sources=(project.bim.federation?.models??[]).filter(m=>sourceIds.has(m.id)).map(m=>({id:m.id,
+    filename:m.sourceName,sha256:m.sourceSHA256,transform:m.transform}));
+  const info={issueId:issue.id,issueModifiedAt:issue.modifiedAt,issueStatus:issue.status,projectRevision:project.revision};
+  const result={id:'BIM-issue-'+issue.id,projectId:project.id,projectName:project.name,revision:project.revision,
+    title:caption(issue.title,65)+' · 构件定位图',subtitle:'世界 XY 平面正投影 · 全部关联楼层 · '+selected.size+' 个构件 · 编号见图纸清单',
+    view:{kind:'issue-plan',preferredScale:finite(scale,'出图比例分母',1,1000000),projectId:project.id,...info},
+    bounds:bounds(primitives.flatMap(p=>p.points)),objects:[...selected],primitives};
+  result.heading=sources.length===1&&references.length===selected.size?sources[0].filename:project.name;
+  result.layout=paperLayout(result);
+  layoutIssueLabels(result);
+  const index={format:'tensorarchitect-bim-issue-drawing',schemaVersion:1,projectId:project.id,projectName:project.name,...info,
+    issueTitle:issue.title,projection:'world-xy-orthographic',modelUnits:'m',dxfUnits:'mm',paper:'A3',
+    scale:result.layout.scale,sources,objects:register,engineeringApproved:false};
+  const rows=register.map(o=>'<tr><td>'+o.numberOnSheet+'</td><td>'+xml(o.name)+'</td><td>'+xml(o.ifcClass??'')+'</td><td>'+xml(o.ifcGuid??o.objectId)+'</td><td>'+xml(o.expressId??'')+'</td><td>'+xml(o.levelId??'')+'</td></tr>').join('');
+  const registerHTML='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>'+xml(issue.title)+' · 构件清单</title>'+
+    '<style>body{font:15px/1.5 system-ui;margin:2em;color:#203c3a}table{border-collapse:collapse;font-size:13px}td,th{padding:.35em .6em;border:1px solid #b9c6bf;text-align:left}th{background:#eef3ef}@media print{thead{display:table-header-group}tr{break-inside:avoid}}</style>'+
+    '<h1>'+xml(issue.title)+'</h1><p>'+xml(project.name)+' · 模型修订 '+project.revision+' · '+register.length+' 个构件</p>'+
+    '<p><a href="issue-plan.svg">打开 A3 定位图</a></p><table><thead><tr><th>图上编号</th><th>名称</th><th>IFC 类别</th><th>构件 GUID 或本机 ID</th><th>STEP 编号</th><th>楼层 ID</th></tr></thead><tbody>'+rows+'</tbody></table></html>';
+  return {svg:svgFor(result),dxf:dxfFor(result),registerHTML,index};
+}
+
 /** Derived geometry and annotations, all 2D model coordinates still in metres. */
 export function createBimDrawingView(input,options={}){
   const project=normalizeBuildingProject(input),view=resolveOptions(project,options),level=view.level,building=view.building,all=listBimObjects(project);
-  const selected=view.objectIds===null?null:new Set(view.objectIds),known=new Set(all.map(o=>o.id));
+  const selected=view.objectIds===null?null:new Set(view.objectIds);
+  const references=selected&&[...selected].some(id=>id.startsWith('IFCREF:'))
+    ?federationObjects(project,{objectIds:selected,includeHidden:true,includeUnmeshed:true,includeVoids:true}):[];
+  for(const object of references){
+    if(!object.faces.length)throw new RangeError('所选 IFC 构件缺少可出图的几何：'+object.id);
+    all.push(object);
+  }
+  const known=new Set(all.map(o=>o.id));
   if(selected)for(const id of selected)if(!known.has(id))throw new RangeError('图纸引用不存在的模型对象 '+id);
   // A floor plan also shows the staircase arriving from below and the real
   // hole in its retained floor. These solids belong to the lower source level,
   // so a simple same-level / cut-height filter would omit the top-storey stair.
   const incoming=new Set(view.kind==='plan'?deriveStairGeometry(project).stairs.filter(s=>s.toLevelId===level.id).flatMap(s=>[...s.flights.map(f=>f.id),...s.landings.map(l=>l.id),s.opening.slabId]):[]);
-  const objects=all.filter(o=>(!selected||selected.has(o.id))&&o.buildingId===building.id&&o.phase!=='demolished'&&o.category!=='space'&&!o.assembly&&o.faces.length&&(view.kind!=='plan'||o.levelId===level.id||incoming.has(o.id)||(o.bounds&&o.bounds.min[2]<level.elevation+level.height-EPS&&o.bounds.max[2]>level.elevation+EPS)));
+  const objects=all.filter(o=>(!selected||selected.has(o.id))&&(o.buildingId===building.id||o.source==='ifc-reference')&&o.phase!=='demolished'&&o.category!=='space'&&!o.assembly&&o.faces.length&&(view.kind!=='plan'||o.levelId===level.id||incoming.has(o.id)||(o.bounds&&o.bounds.min[2]<level.elevation+level.height-EPS&&o.bounds.max[2]>level.elevation+EPS)));
   const projectPoint=point=>view.kind==='plan'?[point[0],point[1]]:view.axis==='x'?[point[1],point[2]]:[point[0],point[2]],primitives=[];
   const add=(object,points,role)=>{const projected=points.map(projectPoint);if(Math.hypot(...sub(projected[1],projected[0]))<EPS)return;primitives.push({type:'line',objectId:object.id,levelId:object.levelId,category:object.category,layer:'TA_'+object.category.toUpperCase(),role,points:projected});if(primitives.length>MAX_PRIMITIVES)throw new RangeError('图纸超过 50,000 条线，请减少选定建筑中的复杂构件后出图');};
   const cut=view.kind==='section'?{axis:view.axis==='x'?0:1,position:view.position,positive:view.axis==='y'}:null;
@@ -127,6 +229,15 @@ export function createBimDrawingView(input,options={}){
   const subtitle=view.kind==='plan'?'水平剖切 z='+number(view.position)+' m，相对楼面 '+number(view.cutHeight)+' m；上方构件虚线投影':view.kind==='section'?'世界剖切平面 '+view.axis+'='+number(view.position)+' m；'+direction+'，保留剖切后方真实投影':direction+'；完整模型正投影线框，未进行隐藏线消除';
   const visibleIds=[...new Set(primitives.filter(p=>p.category!=='level').map(p=>p.objectId))];
   const result={id:'BIM-'+view.kind+'-'+level.id+(view.kind==='plan'?'':'-'+view.axis),projectId:project.id,projectName:project.name,revision:project.revision,title,subtitle,view:{kind:view.kind,levelId:view.levelId,buildingId:view.buildingId,axis:view.axis,position:view.position,cutHeight:view.cutHeight,preferredScale:view.preferredScale},bounds:geometryBounds,objects:visibleIds,primitives};
+  if(references.length){
+    const selectedReferences=new Map(references.map(object=>[object.id,object]));
+    for(const primitive of primitives){
+      const object=selectedReferences.get(primitive.objectId);
+      if(!object)continue;
+      Object.assign(primitive,{ifcGuid:object.ifcGuid,sourceSHA256:object.sourceSHA256,expressId:object.expressId});
+      if(!LAYERS[primitive.layer])primitive.layer='TA_REFERENCE';
+    }
+  }
   result.layout=paperLayout(result);return result;
 }
 
@@ -135,22 +246,23 @@ function svgFor(view){
   const {X,Y}=paperCoordinates(view),{scale,preferredScale,scaleAdjusted,drawingSize,origin}=view.layout;
   let body='';
   for(const e of view.primitives){
-    const attrs=' data-object-id="'+xml(e.objectId)+'" data-level-id="'+xml(e.levelId)+'" data-layer="'+e.layer+'" data-role="'+e.role+'"'+(e.measurementMetres!==undefined?' data-measurement-metres="'+number(e.measurementMetres)+'"':'');
+    const referenceAttrs=(e.numberOnSheet?' data-register-number="'+e.numberOnSheet+'"':'')+(e.sourceSHA256?' data-source-sha256="'+xml(e.sourceSHA256)+'" data-ifc-guid="'+xml(e.ifcGuid)+'" data-express-id="'+e.expressId+'"':'');
+    const attrs=referenceAttrs+' data-object-id="'+xml(e.objectId)+'" data-level-id="'+xml(e.levelId)+'" data-layer="'+e.layer+'" data-role="'+e.role+'"'+(e.measurementMetres!==undefined?' data-measurement-metres="'+number(e.measurementMetres)+'"':'');
     if(e.type==='text'){
       const available=e.maxWidth?Math.max(3,e.maxWidth*1000/scale-2):100,{size,label}=fitLabel(e.text,available,e.paperHeight);
       body+='<text x="'+number(X(e.points[0][0]))+'" y="'+number(Y(e.points[0][1])+(e.paperOffsetY??0))+'" font-size="'+number(size)+'" text-anchor="'+(e.anchor??'middle')+'"'+(e.rotation?' transform="rotate('+number(-e.rotation)+' '+number(X(e.points[0][0]))+' '+number(Y(e.points[0][1])+(e.paperOffsetY??0))+')"':'')+attrs+'>'+xml(label)+'</text>';
     }else{
-      const cut=e.role==='cut',dash=['overhead','level-marker','grid'].includes(e.role),stroke=cut?'#203c3a':e.role==='hatch'?'#b6bdb7':e.role==='level-marker'||e.role==='grid'?'#879793':'#899894',width=cut?.42:e.role==='hatch'?.08:.14;
+      const locator=view.view.kind==='issue-plan'&&e.role==='projection',cut=e.role==='cut',dash=['overhead','level-marker','grid'].includes(e.role),stroke=cut||locator?'#203c3a':e.role==='hatch'?'#b6bdb7':e.role==='level-marker'||e.role==='grid'?'#879793':'#899894',width=cut?.42:locator?.28:e.role==='hatch'||e.role==='label-leader'?.08:.14;
       body+='<line x1="'+number(X(e.points[0][0]))+'" y1="'+number(Y(e.points[0][1]))+'" x2="'+number(X(e.points[1][0]))+'" y2="'+number(Y(e.points[1][1]))+'" stroke="'+stroke+'" stroke-width="'+width+'"'+(dash?' stroke-dasharray="1.4 .9"':'')+attrs+'/>';
     }
   }
   const x0=origin[0],x1=x0+drawingSize[0],y0=origin[1],y1=y0+drawingSize[1],dim=(view.bounds.max[0]-view.bounds.min[0])*1000,dimV=(view.bounds.max[1]-view.bounds.min[1])*1000;
   const dimensions='<g stroke="#526762" stroke-width=".18" fill="none" data-role="overall-dimensions"><path d="M'+number(x0)+' '+number(y1+2)+'v8M'+number(x1)+' '+number(y1+2)+'v8M'+number(x0)+' '+number(y1+7)+'H'+number(x1)+'M'+number(x1+2)+' '+number(y0)+'h8M'+number(x1+2)+' '+number(y1)+'h8M'+number(x1+7)+' '+number(y0)+'V'+number(y1)+'"/></g><text x="'+number((x0+x1)/2)+'" y="'+number(y1+6)+'" text-anchor="middle" font-size="2.4" data-role="horizontal-dimension" data-measurement-metres="'+number(dim/1000)+'">'+dimensionText(dim)+' mm</text><text x="'+number(x1+10)+'" y="'+number((y0+y1)/2)+'" font-size="2.4" transform="rotate(-90 '+number(x1+10)+' '+number((y0+y1)/2)+')" text-anchor="middle" data-role="vertical-dimension" data-measurement-metres="'+number(dimV/1000)+'">'+dimensionText(dimV)+' mm</text>';
   const scaleNote=scaleAdjusted?'首选 1:'+number(preferredScale)+'，按图幅调整为 1:'+number(scale):'出图比例 1:'+number(scale),metadata={format:'TensorArchitect BIM drawing',units:'mm',worldUnits:'m',dimensionDisplayPrecisionMm:1,...view.view,scale,scaleAdjusted,bounds:view.bounds,objectIds:view.objects,projection:'wireframe-no-hidden-line-removal'};
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" role="img" aria-label="'+xml(view.title)+'" data-kind="'+view.view.kind+'" data-scale="'+number(scale)+'" data-units="mm" data-cut-position="'+number(view.view.position)+'">'+
-    '<title>'+xml(view.projectName+' · '+view.title)+'</title><metadata>'+xml(JSON.stringify(metadata))+'</metadata><style>text{font-family:Arial,"Noto Sans SC",sans-serif;fill:#203c3a}line,path{stroke-linecap:round;stroke-linejoin:round}</style><rect width="420" height="297" fill="white"/><rect x="10" y="10" width="400" height="277" fill="none" stroke="#3a5650" stroke-width=".25"/>'+
-    '<text x="16" y="20" font-size="5">'+xml(caption(view.projectName,62))+'</text><text x="16" y="28" font-size="4">'+xml(view.title)+'</text><text x="16" y="35" font-size="2.4">'+xml(caption(view.subtitle,130))+'</text><g id="bim-model-geometry">'+body+'</g>'+dimensions+
-    '<path d="M16 253H404" stroke="#3a5650" stroke-width=".2"/><text x="16" y="260" font-size="2.5">尺寸 mm（显示取整）；标高 m · '+xml(scaleNote)+' · A3，实际大小 100% 打印</text><text x="16" y="267" font-size="2.3">粗线为实际剖切，细线为模型投影，虚线为切面上方/标高。剖立面未进行隐藏线消除。</text><text x="16" y="274" font-size="2.3">建筑、结构与机电同源模型 · 现状及新建 · 协调草案，非施工节点或专业签审图</text><text x="16" y="282" font-size="2.4">'+xml(view.id)+' · 项目修订 '+view.revision+'</text><text x="325" y="260" font-size="3.4">1:'+number(scale)+' · A3</text><path d="M350 272v-2h20v2M360 270v2" fill="none" stroke="#203c3a" stroke-width=".3"/><text x="350" y="277" font-size="2.2">0</text><text x="370" y="277" text-anchor="end" font-size="2.2">'+number(20*scale/1000)+' m</text></svg>\n';
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" role="img" aria-label="'+xml(view.title)+'" data-kind="'+view.view.kind+'" data-scale="'+number(scale)+'" data-units="mm" '+(view.view.position===undefined?'':'data-cut-position="'+number(view.view.position)+'"')+'>'+
+    '<title>'+xml((view.heading??view.projectName)+' · '+view.title)+'</title><metadata>'+xml(JSON.stringify(metadata))+'</metadata><style>text{font-family:Arial,"Noto Sans SC",sans-serif;fill:#203c3a}line,path{stroke-linecap:round;stroke-linejoin:round}</style><rect width="420" height="297" fill="white"/><rect x="10" y="10" width="400" height="277" fill="none" stroke="#3a5650" stroke-width=".25"/>'+
+    '<text x="16" y="20" font-size="5">'+xml(caption(view.heading??view.projectName,62))+'</text><text x="16" y="28" font-size="4">'+xml(view.title)+'</text><text x="16" y="35" font-size="2.4">'+xml(caption(view.subtitle,130))+'</text><g id="bim-model-geometry">'+body+'</g>'+dimensions+
+    '<path d="M16 253H404" stroke="#3a5650" stroke-width=".2"/><text x="16" y="260" font-size="2.5">尺寸 mm（显示取整）；标高 m · '+xml(scaleNote)+' · A3，实际大小 100% 打印</text><text x="16" y="267" font-size="2.3">'+(view.view.kind==='issue-plan'?'数字对应清单中的构件编号。叠放构件可在 CAD 中按对象编号或 GUID 定位。':'粗线为实际剖切，细线为模型投影，虚线为切面上方/标高。剖立面未进行隐藏线消除。')+'</text><text x="16" y="274" font-size="2.3">'+(view.view.kind==='issue-plan'?'本图采用当前模型版本与参考模型定位 · 协调复核草案':'建筑、结构与机电同源模型 · 现状及新建 · 协调草案，非施工节点或专业签审图')+'</text><text x="16" y="282" font-size="2.4">'+xml(view.id)+' · 项目修订 '+view.revision+'</text><text x="325" y="260" font-size="3.4">1:'+number(scale)+' · A3</text><path d="M350 272v-2h20v2M360 270v2" fill="none" stroke="#203c3a" stroke-width=".3"/><text x="350" y="277" font-size="2.2">0</text><text x="370" y="277" text-anchor="end" font-size="2.2">'+number(20*scale/1000)+' m</text></svg>\n';
 }
 
 function cadDimensions(view){
@@ -160,23 +272,24 @@ function cadDimensions(view){
 }
 function dxfFor(view){
   const rows=[],pair=(code,value)=>rows.push(String(code),String(value)),scale=view.layout.scale;let handle=0x30;const h=()=>((handle++).toString(16).toUpperCase());
+  const layers=view.primitives.some(p=>p.layer==='TA_REFERENCE')?{...LAYERS,TA_REFERENCE:{name:'外部参考',color:7}}:LAYERS;
   const table=(name,id,count)=>{pair(0,'TABLE');pair(2,name);pair(5,id);pair(330,'0');pair(100,'AcDbSymbolTable');pair(70,count);};
   pair(0,'SECTION');pair(2,'HEADER');pair(9,'$ACADVER');pair(1,'AC1021');pair(9,'$INSUNITS');pair(70,4);pair(9,'$MEASUREMENT');pair(70,1);pair(9,'$LUNITS');pair(70,2);pair(9,'$LUPREC');pair(70,3);pair(9,'$LTSCALE');pair(40,number(scale/100));pair(0,'ENDSEC');
   pair(0,'SECTION');pair(2,'TABLES');table('LTYPE','1',2);
   for(const [name,pattern] of [['CONTINUOUS',[]],['DASHED',[150,-75]]]){pair(0,'LTYPE');pair(5,h());pair(330,'1');pair(100,'AcDbSymbolTableRecord');pair(100,'AcDbLinetypeTableRecord');pair(2,name);pair(70,0);pair(3,name);pair(72,65);pair(73,pattern.length);pair(40,pattern.reduce((s,n)=>s+Math.abs(n),0));for(const p of pattern){pair(49,p);pair(74,0);}}pair(0,'ENDTAB');
-  table('LAYER','2',Object.keys(LAYERS).length+1);for(const [name,l] of [['0',{color:7}],...Object.entries(LAYERS)]){pair(0,'LAYER');pair(5,h());pair(330,'2');pair(100,'AcDbSymbolTableRecord');pair(100,'AcDbLayerTableRecord');pair(2,name);pair(70,0);pair(62,l.color);pair(6,'CONTINUOUS');}pair(0,'ENDTAB');
+  table('LAYER','2',Object.keys(layers).length+1);for(const [name,l] of [['0',{color:7}],...Object.entries(layers)]){pair(0,'LAYER');pair(5,h());pair(330,'2');pair(100,'AcDbSymbolTableRecord');pair(100,'AcDbLayerTableRecord');pair(2,name);pair(70,0);pair(62,l.color);pair(6,'CONTINUOUS');}pair(0,'ENDTAB');
   table('STYLE','3',1);pair(0,'STYLE');pair(5,h());pair(330,'3');pair(100,'AcDbSymbolTableRecord');pair(100,'AcDbTextStyleTableRecord');pair(2,'STANDARD');pair(70,0);pair(40,0);pair(41,1);pair(50,0);pair(71,0);pair(42,2.5);pair(3,'txt');pair(4,'');pair(0,'ENDTAB');
   table('APPID','4',1);pair(0,'APPID');pair(5,h());pair(330,'4');pair(100,'AcDbSymbolTableRecord');pair(100,'AcDbRegAppTableRecord');pair(2,'TA_BIM');pair(70,0);pair(0,'ENDTAB');
   table('BLOCK_RECORD','5',2);for(const [id,name] of [['10','*Model_Space'],['11','*Paper_Space']]){pair(0,'BLOCK_RECORD');pair(5,id);pair(330,'5');pair(100,'AcDbSymbolTableRecord');pair(100,'AcDbBlockTableRecord');pair(2,name);pair(70,0);}pair(0,'ENDTAB');pair(0,'ENDSEC');
   pair(0,'SECTION');pair(2,'BLOCKS');for(const [id,name] of [['10','*Model_Space'],['11','*Paper_Space']]){pair(0,'BLOCK');pair(5,h());pair(330,id);pair(100,'AcDbEntity');pair(8,'0');pair(100,'AcDbBlockBegin');pair(2,name);pair(70,0);pair(10,0);pair(20,0);pair(30,0);pair(3,name);pair(1,'');pair(0,'ENDBLK');pair(5,h());pair(330,id);pair(100,'AcDbEntity');pair(8,'0');pair(100,'AcDbBlockEnd');}pair(0,'ENDSEC');
   pair(0,'SECTION');pair(2,'ENTITIES');
-  const headers=[view.projectName+' · '+view.title,view.subtitle,'模型空间 1:1 mm；A3 建议比例 1:'+number(scale)+'；实际剖切 + 无隐藏线消除投影；协调草案'].map((value,i)=>({type:'text',objectId:view.projectId,levelId:view.view.levelId,layer:'TA_TEXT',role:'drawing-header',points:[[view.bounds.min[0],view.bounds.max[1]+(14-i*4)*scale/1000]],text:value,paperHeight:2.5,anchor:'start'}));
+  const headers=[(view.heading??view.projectName)+' · '+view.title,view.subtitle,'模型空间 1:1 mm；A3 建议比例 1:'+number(scale)+(view.view.kind==='issue-plan'?'；多标高 XY 正投影；编号见图纸清单':'；实际剖切 + 无隐藏线消除投影')+'；协调草案'].map((value,i)=>({type:'text',objectId:view.projectId,levelId:view.view.levelId,layer:'TA_TEXT',role:'drawing-header',points:[[view.bounds.min[0],view.bounds.max[1]+(14-i*4)*scale/1000]],text:value,paperHeight:2.5,anchor:'start'}));
   for(const e of [...view.primitives,...cadDimensions(view),...headers]){
     pair(0,e.type==='text'?'TEXT':'LINE');pair(5,h());pair(330,'10');pair(100,'AcDbEntity');pair(8,e.layer);if(['overhead','level-marker','grid'].includes(e.role))pair(6,'DASHED');if(e.role==='cut')pair(370,40);
     if(e.type==='text'){
       const [x,y]=e.points[0].map(v=>v*1000),label=e.maxWidth?fitLabel(e.text,Math.max(3,e.maxWidth*1000/scale-2),e.paperHeight):{size:e.paperHeight,label:e.text};const adjustedY=y-(e.paperOffsetY??0)*scale;pair(100,'AcDbText');pair(10,number(x));pair(20,number(adjustedY));pair(30,0);pair(40,number(label.size*scale));pair(1,text(label.label));pair(50,e.rotation??0);pair(7,'STANDARD');pair(72,e.anchor==='start'?0:1);pair(11,number(x));pair(21,number(adjustedY));pair(31,0);pair(100,'AcDbText');pair(73,0);
     }else{pair(100,'AcDbLine');pair(10,number(e.points[0][0]*1000));pair(20,number(e.points[0][1]*1000));pair(30,0);pair(11,number(e.points[1][0]*1000));pair(21,number(e.points[1][1]*1000));pair(31,0);}
-    pair(1001,'TA_BIM');for(const [key,value] of Object.entries({objectId:e.objectId,levelId:e.levelId??'',role:e.role,viewId:view.id,projectId:view.projectId,category:e.category??'',...(e.measurementMetres!==undefined?{measurementMetres:e.measurementMetres}:{}),scale:scale,projection:'wireframe-no-hidden-line-removal'})){const s=key+'='+value;if(s.length>255)throw new RangeError('CAD 原生对象关联标识超长');pair(1000,s);}
+    pair(1001,'TA_BIM');for(const [key,value] of Object.entries({...(view.view.issueId?{issueId:view.view.issueId,issueModifiedAt:view.view.issueModifiedAt,projectRevision:view.revision}:{}),...(e.numberOnSheet?{numberOnSheet:e.numberOnSheet}:{}),...(e.sourceSHA256?{ifcGuid:e.ifcGuid??'',expressId:e.expressId,sourceSHA256:e.sourceSHA256}:{}),objectId:e.objectId,levelId:e.levelId??'',role:e.role,viewId:view.id,projectId:view.projectId,category:e.category??'',...(e.measurementMetres!==undefined?{measurementMetres:e.measurementMetres}:{}),scale:scale,projection:'wireframe-no-hidden-line-removal'})){const s=key+'='+value;if(s.length>255)throw new RangeError('CAD 原生对象关联标识超长');pair(1000,s);}
   }
   pair(0,'ENDSEC');pair(0,'EOF');return rows.join('\n')+'\n';
 }

@@ -1,0 +1,28 @@
+{
+  "browser": "156.0.8078.79",
+  "versions": {
+    "A": {
+      "modelRevision": 3,
+      "project": "bim-582cc1b5-69cd-4fd5-b6c2-dfcfa5ad1c94",
+      "platformProject": "platform-8b986f45-736a-4470-9177-fbde7dd72217",
+      "issueId": "CLINIC-ELECTRICAL-CLASS",
+      "objects": 25,
+      "scale": 300,
+      "projectionLines": 100,
+      "printedLabels": 25,
+      "sourceSHA256": "70c436de1f1e8a860acfba61b68da1c9243d18dcbbddb98b88b550a642d95d32"
+    },
+    "B": {
+      "modelRevision": 8,
+      "project": "bim-582cc1b5-69cd-4fd5-b6c2-dfcfa5ad1c94",
+      "platformProject": "platform-1e764c0b-bc3b-4477-ba43-5fceccdfcecc",
+      "issueId": "CLINIC-ELECTRICAL-CLASS",
+      "objects": 24,
+      "scale": 300,
+      "projectionLines": 96,
+      "printedLabels": 24,
+      "sourceSHA256": "369b7d7f9e87c999c69bf2a65177b0ca7c9ace66e5b938a8cfbaba54328d9661"
+    }
+  },
+  "errors": []
+}

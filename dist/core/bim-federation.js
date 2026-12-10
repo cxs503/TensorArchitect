@@ -7,11 +7,11 @@ const CATEGORIES={IFCWALL:'wall',IFCWALLSTANDARDCASE:'wall',IFCDOOR:'door',IFCWI
 const discipline=c=>['beam','column','foundation','slab','rebar'].includes(c)?'structure':c==='pipe'?'plumbing':c==='cabletray'?'electrical':['equipment','duct'].includes(c)?'mechanical':'architecture';
 const hex=c=>'#'+c.slice(0,3).map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
 export function transformFederationPoint(p,t){const a=t.rotationZ*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [c*p[0]-s*p[1]+t.translation[0],s*p[0]+c*p[1]+t.translation[1],p[2]+t.translation[2]];}
-export function federationObjects(project,{includeHidden=false,includeUnmeshed=false,includeVoids=false}={}){
+export function federationObjects(project,{includeHidden=false,includeUnmeshed=false,includeVoids=false,objectIds=null}={}){
   const rows=[];
   for(const model of project.bim?.federation?.models??[]){if(!includeHidden&&!model.visible)continue;
-    for(const e of model.elements){if(!e.mesh&&!includeUnmeshed)continue;if(!includeVoids&&['IFCOPENINGELEMENT','IFCVOIDINGFEATURE','IFCFEATUREELEMENTSUBTRACTION'].includes(e.ifcClass))continue;
-      const category=CATEGORIES[e.ifcClass]??(e.ifcClass.includes('FLOW')||e.ifcClass.includes('UNIT')||e.ifcClass.includes('PUMP')?'equipment':'other'),id=federationObjectId(model.id,e.expressId),points=[],faces=[];
+    for(const e of model.elements){const id=federationObjectId(model.id,e.expressId);if(objectIds&&!objectIds.has(id))continue;if(!e.mesh&&!includeUnmeshed)continue;if(!includeVoids&&['IFCOPENINGELEMENT','IFCVOIDINGFEATURE','IFCFEATUREELEMENTSUBTRACTION'].includes(e.ifcClass))continue;
+      const category=CATEGORIES[e.ifcClass]??(e.ifcClass.includes('FLOW')||e.ifcClass.includes('UNIT')||e.ifcClass.includes('PUMP')?'equipment':'other'),points=[],faces=[];
       if(e.mesh){for(let i=0;i<e.mesh.positions.length;i+=3)points.push(transformFederationPoint(e.mesh.positions.slice(i,i+3),model.transform));let group=0;
         for(let i=0;i<e.mesh.indices.length;i+=3){while(group+1<e.mesh.groups.length&&i>=e.mesh.groups[group].start+e.mesh.groups[group].count)group++;const color=e.mesh.groups[group]?.color??[.65,.68,.7,1];faces.push({points:e.mesh.indices.slice(i,i+3).map(j=>points[j]),fill:hex(color),kind:'bim',id,meshKind:category,tone:1,alpha:color[3]});}
       }

@@ -4,6 +4,12 @@
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.
 
+## Project-bound issue locator drawings for federated IFC (2026-12-10 UTC)
+
+WP-006 and WP-016, REQ-027, REQ-028 and REQ-029, partial SCN-003, SCN-006 and SCN-017. Selecting an IFC coordination issue previously failed at the drawing boundary. The BIM coordination page now downloads a scaled A3 SVG, millimetre DXF, object register and digest-bound drawing index for the current document and issue. Storey drawings accept explicitly selected reference geometry in its actual world placement. The issue locator projects all its referenced storeys and identifies every object individually, including co-located objects. Missing geometry stops an incomplete issue sheet.
+
+On the clinic, the original and simulated revised issues printed 25 and 24 numbered objects at 1:300. Each projected line was checked in both directions against an independent OpenCASCADE reading. The 24 shared devices retained their coordinates. The [work-package record](work-packages/WP-006/clinic-issue-drawings-20261210/README.md) distinguishes the software revision, actual browser downloads, independent readback and pending professional review. Formal construction drawings and a commissioned change remain outstanding.
+
 ## Receiving revised BCF topics and preserving branch comments (2026-12-10 UTC)
 
 WP-006 / WP-008 / WP-016, REQ-026 / REQ-028 / REQ-029, partial SCN-003, SCN-006 and SCN-017. Reimporting the earlier clinic BCF originally erased a saved comment and regressed its status. The delivery page now reconciles topics and comments by their BCF UUIDs and exports the input digest, actual saved revision, applied fields and conflict diagnostics for each receipt.
