@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-10",
+  "workPackage": "WP-011",
+  "requirement": "REQ-015",
+  "scenario": "SCN-008",
+  "remoteBase": "270232b7ae55e6cd82b878771f1f805656e951f6",
+  "recoveredSource": {"artifactId": 16415796686, "releaseReceiptRevision": "b266b94f651ae733ce92f6a29982b83553f3ca1b", "verifiedFiles": 1404, "localSnapshot": "624511d44d5a26381f1b110c3aa0e3154cee0349", "matchingBaselineFiles": ["dist/core/production-data.js", "dist/core/reinforcement-design.js", "package.json", "scripts/verify-platform-plan.mjs", "scripts/render-platform-plan.mjs", "docs/planning/platform-plan.json"], "registrationBaseReconstructedSHA": "112cbcdab93018973e0dff3f484a77921026c25f"},
+  "execution": {"node": "v22.16.0", "command": "node --test tests/structural-detailing/rc-biaxial-strain.test.mjs tests/reinforcement-design.test.mjs", "passed": 15, "failed": 0, "newTests": 4, "negativeCases": 11, "planCheck": "passed", "planRenderCheck": "passed", "note": "Actual combined run used recovered snapshot reinforcement suite before reconstructing the exact current root registration. Prior uniaxial suite absent in that artifact; full current-main regression and root registration require exact PR CI."},
+  "method": "Strain-band clipping of rectangular concrete and equivalent rectangular steel patches, cubic-exact triangle quadrature, concrete displacement correction; explicit material strain limits.",
+  "gates": {"closedForm": 1e-10, "uniaxial": 1e-8, "independentMidpointGrid": 0.0002, "mirrorAndAxisSwap": 1e-10},
+  "observations": {"closedFormMaxScaledError": 1.3253646884644354e-15, "independent1200By1200GridMaxScaledError": 5.496147303361329e-7, "independentUniaxialSimpsonScaledError": 3.725290298461914e-15, "mirrorAndAxisSwap": "passed"},
+  "limitations": ["Only explicit strain-to-resultant evaluator; not biaxial resistance or demand verification, not circular reinforcement or regulatory compliance.", "Moments are signed first stress moments, not mapped global member right-hand moments.", "Direct Git DNS failed; connector materialization reported size limit but auto-mounted original ZIP was restored with source-restore.py. No new numerical failures observed. Exact remote CI remains required."],
+  "synthetic": true,
+  "engineeringApproved": false
+}
