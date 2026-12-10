@@ -163,3 +163,5 @@ test('both tools reject sparse arrays, accessors, prototype pollution and non-fi
 
 // Keep the specialist regression in the normal root test gate.
 import './intelligent/poe-dc-link.test.mjs';
+
+import './intelligent/optical-link-budget.test.mjs';
