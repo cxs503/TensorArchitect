@@ -256,6 +256,7 @@ jobs:
           python -m unittest discover -s tests -p test_cad_delivery.py -v
           python -m unittest discover -s tests -p test_production_dwg.py -v
           python -m unittest discover -s tests -p test_package_native_dwg_runtime.py -v
+          python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v
       - name: Export and independently inspect synthetic engineering delivery
         run: |
           mkdir -p artifacts
