@@ -1,0 +1,86 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "b7f412e620f7bb8c53fdbf5bb7c9377356bae594",
+  "branch": "agent/mep/conductor-thermal-duty-20261210",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7576218989",
+  "implementationBlob": "5883ef0f76245b4153b51e45ab5c4edc24d713a4",
+  "testBlob": "487cf9476e7151be382b77c58495f08f2569c803",
+  "scope": "Provided prospective fault-current interval at a conductor, independently provided installation-point fault current and matching non-current-limiting protection maximum-clearing-time envelope. Sourced conductor section, adiabatic k, material and initial/final temperature applicability, clearing duration and actual RMS upper-bound factor. Explicit synthetic inputs only.",
+  "method": "Allowable I²t = (k*S)^2. For each covered log-log segment t(I)=C*I^m, upper I²t = factor²*C*I^(m+2); the extrema over a closed subinterval occur at endpoints, including an internal curve knot and the constant exponent-zero case. No extrapolation. Time limit, applicable adiabatic duration and installation breaking capacity are separate checks; thermal verdict null outside applicable duration.",
+  "threshold": {
+    "normalizedReferenceError": 1e-10
+  },
+  "execution": {
+    "runtime": "Node.js v22.16.0",
+    "environment": "isolated ESM local directory",
+    "command": "node --test tests/electrical/conductor-thermal-duty.test.mjs",
+    "exitCode": 0,
+    "tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "invalidInputs": 21,
+    "denseReferenceCases": 4,
+    "denseGridPointsPerCase": 20001,
+    "exactReferenceKnotsPerCase": 4,
+    "maxRelativeError": 5.667195073975941e-16,
+    "criticalCase": {
+      "syntheticSectionMM2": 5,
+      "syntheticK": 100,
+      "allowableI2tA2S": 250000,
+      "candidates": [
+        {
+          "currentA": 100,
+          "timeS": 1,
+          "upperI2tA2S": 10000
+        },
+        {
+          "currentA": 1000,
+          "timeS": 0.5,
+          "upperI2tA2S": 500000
+        },
+        {
+          "currentA": 10000,
+          "timeS": 0.001,
+          "upperI2tA2S": 100000
+        }
+      ],
+      "governingCurrentA": 1000,
+      "requiredSectionMM2": 7.0710678118654755,
+      "thermalUtilization": 2,
+      "breakingCheck": "pass",
+      "clearingCheck": "pass",
+      "thermalCheck": "fail"
+    },
+    "additionalTests": [
+      "Constant curve, inverse-square curve, partial segments and a single current value; independent power-law interpolation and 80004 log-grid samples plus knots.",
+      "Device breaking failure despite thermal pass; clearing time exceeded; thermal verdict withheld for adiabatic applicability failure; below/above curve coverage and 21 malformed/unsupported inputs rejected; immutable caller input."
+    ]
+  },
+  "failures": [
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git refs/heads/main",
+      "exitCode": 128,
+      "error": "Could not resolve host: github.com",
+      "impact": "No full local repository or git worktree; exact remote isolated branch, matching local tested Git object IDs."
+    }
+  ],
+  "limitations": [
+    "The supplied RMS factor must conservatively bound integral heating over clearing time and the clearing-time curve must apply to the supplied prospective current convention; no derivation of asymmetry/DC, current waveform, actual k or device behavior.",
+    "No current-limiting manufacturer I²t data, peak withstand, Icw, parallel conductor current allocation, code default, cable ampacity, complete cable selection or real design approval.",
+    "10 s is an explicit software applicability ceiling, not a normative rule; the sourced conductor time limit may be smaller."
+  ],
+  "pending": [
+    "npm run plan:check",
+    "npm run plan:render -- --check",
+    "Native full repository regression and exact PR CI",
+    "Integration owner registers nested tests and binds current circuit/phase/fault-scenario/curve/source revisions and task/artifact contracts."
+  ]
+}
