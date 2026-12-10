@@ -108,6 +108,22 @@ class OpeningReview(unittest.TestCase):
                     hashes = (*hashes[:2], self.write(self.opening, data))
                 with self.assertRaises(ValueError): self.review(hashes)
 
+    def test_degenerate_jamb_on_very_thin_wall(self):
+        doc, pair, jambs, _ = self.fixture()
+        doc.entitydb[pair[1]].dxf.start = (16, 20+1.5e-8, 0)
+        doc.entitydb[pair[1]].dxf.end = (10, 20+1.5e-8, 0)
+        for handle, x in zip(jambs, (11, 12.2)):
+            d = doc.entitydb[handle].dxf
+            d.start, d.end = (x, 20, 0), (x, 20+1.5e-8, 0)
+        doc.saveas(self.src)
+        self.assertAlmostEqual(self.review(self.selections(self.digest(self.src), pair, jambs))['records'][0]['planWidthMetres'], 1.2)
+        for handle, x in zip(jambs, (11, 12.2)):
+            d = doc.entitydb[handle].dxf
+            d.start = d.end = (x, 20+7.5e-9, 0)
+        doc.saveas(self.src)
+        with self.assertRaises(ValueError):
+            self.review(self.selections(self.digest(self.src), pair, jambs))
+
     def test_multiple_intervals(self):
         for x, accepted in [(3, True), (2.2, False), (2, False)]:
             doc, pair, jambs, point = self.fixture()
