@@ -1160,7 +1160,7 @@
 - 预定义误差、平衡和收敛要求；保留失败、原始结果与不同方法范围，不能用图纸数量替代计算准确。
 - 总图地形/挖填、建筑空间/通行图、装修计量与扣减分别对独立几何、手算或外部方法复核，不因已有局部数值工具免除新增范围验证。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-011/ctr-biaxial-20261210/README.md](../../docs/work-packages/WP-011/ctr-biaxial-20261210/README.md) · [docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json](../../docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json)。
 
 ### SCN-009
 

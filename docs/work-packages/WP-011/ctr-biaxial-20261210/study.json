@@ -1,0 +1,11 @@
+{
+  "format": "tensorarchitect-ctr-biaxial-study",
+  "revision": 1,
+  "basis": "对 CTR 东侧地下室和一层墙截面施加相同假定应变进行敏感性比较。两截面属于不同楼层。两组场是数值研究条件，现场应变、设计作用效应及工程使用尚待结构责任人确认。",
+  "materials": {"peakStrain":0.002,"concreteUltimateStrain":0.0035,"steelUltimateStrain":0.02,"psiToMPa":0.006894757293168},
+  "barModel": "按项目源代码 #4 直径 12.7 mm 计算圆面积，换成等面积方钢区。四根按 8 英寸等距，以中线对称放置。截面报告提供各层根数及层重心。等面积替代与局部坐标是本研究的建模条件。",
+  "fields": [
+    {"id":"U","center":0.0006,"gradientXPerMm":0,"gradientYPerMm":0},
+    {"id":"B","center":0.0006,"gradientXPerMm":0.0000045,"gradientYPerMm":0.000005}
+  ]
+}
