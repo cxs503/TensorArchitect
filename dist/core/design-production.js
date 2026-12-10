@@ -128,6 +128,13 @@ export async function runDesignProduction(input,{createdAt=new Date().toISOStrin
   if(bindingError){fail('blocked',bindingError);continue;}
   if(['structure.plate.bim','structure.plate.bim-mesh'].includes(t.toolId)&&(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!t.objectIds.includes(resolved.objectId))){fail('blocked','BIM板分析必须关联当前项目、项目绑定和明确对象ID');continue;}
   if(t.toolId==='plumbing.gravity-drainage.bim'&&(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!t.objectIds.includes(resolved.objectId))){fail('blocked','BIM排水分析必须关联当前项目、项目绑定和明确对象ID');continue;}
+  if(t.toolId==='interiors.finishes'&&Object.hasOwn(resolved,'horizontalFinish')){
+   const selections=resolved.horizontalFinish?.selections;
+   if(!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||t.spaceIds.length!==1||
+      !Array.isArray(selections)||selections.length!==1||selections[0]?.spaceId!==t.spaceIds[0]){
+    fail('blocked','房间完成面必须绑定当前模型与选定的同一空间');continue;
+   }
+  }
   let footprintSource=null;
   if(t.toolId==='architecture.schedules'&&Object.hasOwn(resolved,'sourceFootprint')){
    const f=resolved.sourceFootprint;

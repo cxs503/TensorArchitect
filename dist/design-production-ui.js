@@ -2,13 +2,14 @@ import * as engine from './core/design-production.js';
 import {buildingProjectKey} from './core/building-project.js';
 import {createProductionCloudController} from './core/production-cloud.js';
 import {ENGINEERING_DISCIPLINES} from './core/engineering-delivery.js';
-import {clone,checkJSON,escapeHTML,readPath,writePath,sha256,utf8,json as prettyJSON} from './core/production-data.js';
+import {clone,checkJSON,escapeHTML,readPath,writePath,sha256,hashJSON,utf8,json as prettyJSON} from './core/production-data.js';
 import {previewEngineeringMigration,applyEngineeringMigration,rollbackEngineeringMigration,engineeringProjectSnapshotSource} from './core/project-migration/engineering-production.js';
 import {readEngineeringSource,verifyEngineeringImports} from './core/project-migration/engineering-evidence.js';
 import {readPlatformProjectContext} from './core/platform-project.js';
 import {captureProductionBaseline,assertProductionBaselineCurrent,productionDeliveryIndexHTML} from './core/project-delivery/production-baseline.js';
 import {createStructuralWorkflowController,structuralWorkflowPreviewHTML,createPlateWorkflowController,plateWorkflowPreviewHTML} from './project-structural-workflow-ui.js';
 import {createDrainageWorkflow, drainageCandidateText, drainageInputForm} from './project-drainage-workflow-ui.js';
+import {emptyHorizontalFinishInput} from './core/interiors/horizontal-finish-production.js';
 import {GRAVITY_DRAINAGE_TOOL} from './core/project-tasks/gravity-drainage-production.js';
 import {readDxfFootprintReview, footprintReviewSummary, stageFootprintReview, verifyCurrentIntakeSources} from './core/project-tasks/dxf-footprint-review.js';
 const SESSION_FORMAT='tensorarchitect-production-session';
@@ -197,8 +198,20 @@ function launch(){
   apply.textContent=selected?.mode==='update'?'绑定新版管段':selected?.mode==='current'?'查看已有排水任务':'建立排水任务';
   if(drainagePreview&&!current)$('production-drainage-status').textContent='工作区已改变，请重新读取当前管段。';
  }
- function renderTools(){const tools=engine.listProductionTools().filter(t=>toolFilter==='all'||t.discipline===toolFilter);$('production-tools').innerHTML=tools.map(t=>'<article class="production-tool"><h3>'+e(t.name)+'</h3><p>'+e(t.description)+'</p><div class="action-row"><button class="button secondary" data-add-tool="'+e(t.id)+'">添加任务</button><button class="button secondary" data-example-tool="'+e(t.id)+'">算例</button></div></article>').join('');}
- function inputForm(task){if(task.toolId===GRAVITY_DRAINAGE_TOOL)return drainageInputForm(task);const descriptor=engine.listProductionTools().find(t=>t.id===task.toolId);return '<div class="production-form">'+leaves(task.input).filter(v=>v.path[0]!=='project'&&v.path[0]!=='units'&&!['format','schemaVersion'].includes(v.path[0])).map(v=>{
+ function horizontalRoomPicker(){
+  const project=controller.state().workspace.project;
+  if(!project)return '';
+  const demolished=new Set(project.bim?.assignments?.filter(a=>a.phase==='demolished').map(a=>a.objectId));
+  const choices=project.spaces.filter(room=>!demolished.has(room.id)).map(room=>
+   '<option value="'+e(room.id)+'">'+e(room.name)+' · '+e(room.levelId)+' · '+e(room.id)+'</option>');
+  if(!choices.length)return '<p>当前模型没有可选的基础房间。</p>';
+  return '<label class="field"><span>楼地面与吊顶算量房间</span><select id="finish-room-choice"><option value="">请选择房间</option>'+choices.join('')+
+   '</select></label><button class="button secondary" data-room-finish>按当前模型建立或更新算量</button>';
+ }
+ function renderTools(){const tools=engine.listProductionTools().filter(t=>toolFilter==='all'||t.discipline===toolFilter);$('production-tools').innerHTML=tools.map(t=>'<article class="production-tool"><h3>'+e(t.name)+'</h3><p>'+e(t.description)+'</p><div class="action-row"><button class="button secondary" data-add-tool="'+e(t.id)+'">添加任务</button><button class="button secondary" data-example-tool="'+e(t.id)+'">算例</button></div>'+ (t.id==='interiors.finishes'?horizontalRoomPicker():'')+'</article>').join('');}
+ function inputForm(task){if(task.toolId==='interiors.finishes'&&Object.hasOwn(task.input,'horizontalFinish')){
+  return '<p>请在完整输入 JSON 填写币种、净高目标及来源，并分别填写楼地面和吊顶的标高偏移（m）、测量与做法来源。exclusions 使用房间局部米坐标，每项填写 id、x、y、width、depth、source，无扣除时填 []。单价 rate 填写 value、source、region、date（年-月-日），待询价时保留 null。</p>';
+ }if(task.toolId===GRAVITY_DRAINAGE_TOOL)return drainageInputForm(task);const descriptor=engine.listProductionTools().find(t=>t.id===task.toolId);return '<div class="production-form">'+leaves(task.input).filter(v=>v.path[0]!=='project'&&v.path[0]!=='units'&&!['format','schemaVersion'].includes(v.path[0])).map(v=>{
   const sample=readPath(descriptor.inputExample??{},v.path).value,kind=typeof(v.value??sample),path=v.path.join('.'),label=v.path.map(k=>names[k]??k).join(' / '),attrs=' data-input-task="'+e(task.id)+'" data-input-path="'+e(JSON.stringify(v.path))+'" data-input-kind="'+e(kind)+'"';
   if(kind==='boolean')return '<label>'+e(label)+'<select'+attrs+'><option value=""'+(v.value===null?' selected':'')+'>待填写</option><option value="true"'+(v.value===true?' selected':'')+'>是 / true</option><option value="false"'+(v.value===false?' selected':'')+'>否 / false</option></select></label>';
   if(v.value===null&&typeof sample==='object')return '';
@@ -308,7 +321,50 @@ function launch(){
  for(const d of ENGINEERING_DISCIPLINES){const o=document.createElement('option');o.value=d.id;o.textContent=d.label;$('production-filter').append(o);}
  $('production-filter').onchange=()=>{toolFilter=$('production-filter').value;renderTools();};
  $('production-results').onclick=guarded(event=>{const resultButton=event.target.closest('[data-download-task-result]');if(resultButton){const task=controller.state().report?.tasks.find(t=>t.id===resultButton.dataset.downloadTaskResult);if(!task?.result)throw new Error('当前成果已失效，请重新运行');download(task.id+'-complete-result.json',JSON.stringify({inputSHA256:task.inputSHA256,resultSHA256:task.resultSHA256,result:task.result})+'\n');return;}const button=event.target.closest('[data-download-generated-model]');if(!button)return;const task=controller.state().report?.tasks.find(t=>t.id===button.dataset.downloadGeneratedModel);if(task?.status!=='calculated'||!task.result?.results?.generatedProject)throw new Error('该任务没有当前可用的生成模型，请重新运行');download(task.id+'-generated-model.tensorarchitect-building.json',json(task.result.results.generatedProject));notice('已下载本次计算关联的钢筋 BIM。可在 BIM 工作台导入继续编辑；交付包同时包含该模型的 IFC。');});
- $('production-tools').onclick=guarded(event=>{const button=event.target.closest('button');if(!button)return;const toolId=button.dataset.addTool??button.dataset.exampleTool;if(!toolId)return;const s=controller.state(),existing=new Set(s.workspace.tasks.map(t=>t.id));let n=1;while(existing.has('task-'+n))n++;controller.edit(w=>w.tasks.push(engine.createProductionTask(toolId,{taskId:'task-'+n,project:w.project,example:!!button.dataset.exampleTool})));renderTasks();if(button.dataset.exampleTool)notice('该任务载入了明确标记的合成参数。用于实际设计前请替换输入来源与数值。');});
+ async function openHorizontalRoomTask(spaceId){
+  const state=controller.state(), ticket=controller.beginReplacement();
+  if(!spaceId||!state.workspace.project)throw new Error('请先选择当前模型的房间');
+  if(state.invalidCount||state.busy||state.exporting||projectExportPending)throw new Error('请先完成当前编辑或等待交付结束');
+  const room=state.workspace.project.spaces.find(entry=>entry.id===spaceId);
+  if(!room)throw new Error('房间已改变，请刷新当前模型');
+  const first=await readCurrentModel(), record=first.buildingRecord;
+  if(!record)throw new Error('请先保存并选择项目模型');
+  const digest=await hashJSON(record.project);
+  if(await hashJSON(state.workspace.project)!==digest)throw new Error('请先重新绑定当前模型，再核对房间');
+  const latest=await readCurrentModel();
+  if(!controller.canReplace(ticket)||first.projectId!==latest.projectId||record.id!==latest.buildingRecord?.id||
+     record.revision!==latest.buildingRecord?.revision||record.sha256!==latest.buildingRecord?.sha256)throw new Error('选择或模型已变化，请重新核对');
+  const matches=state.workspace.tasks.filter(task=>task.toolId==='interiors.finishes'&&task.input.horizontalFinish&&task.spaceIds.includes(spaceId));
+  if(matches.length>1)throw new Error('此房间有多个完成面任务，请在任务列表核对');
+  const existing=matches[0];
+  const taskId=existing?.id??nextTaskId(state.workspace.tasks);
+  if(!existing||existing.input.horizontalFinish.expectedProjectSHA256!==digest||existing.projectKey!==buildingProjectKey(record.project)){
+   controller.edit(w=>{
+    if(existing){
+     const task=w.tasks.find(entry=>entry.id===taskId);
+     task.input.horizontalFinish.expectedProjectSHA256=digest;
+     task.input.horizontalFinish.expectedRevision=record.project.revision;
+     task.projectKey=buildingProjectKey(record.project);task.basis.status='provisional';
+    }else{
+     const task=engine.createProductionTask('interiors.finishes',{taskId,project:w.project});
+     task.title=room.name+' · 楼地面与吊顶';task.spaceIds=[spaceId];task.input=emptyHorizontalFinishInput(w.project,digest,spaceId);
+     w.tasks.push(task);
+    }
+   });
+  }
+  renderTasks();
+  const article=$('production-tasks').querySelector('[data-task="'+CSS.escape(taskId)+'"]');
+  article.querySelector('details').open=true;
+  article.querySelector('[data-task-field="input"]').closest('details').open=true;
+  article.scrollIntoView({block:'nearest'});
+  notice('已打开房间完成面任务。请核对当前版的扣减、标高和价格来源后重算。');
+ }
+ function nextTaskId(tasks){
+  const ids=new Set(tasks.map(task=>task.id));let n=1;
+  while(ids.has('task-'+n))n++;
+  return 'task-'+n;
+ }
+ $('production-tools').onclick=guarded(event=>{const button=event.target.closest('button');if(!button)return;if(button.hasAttribute('data-room-finish'))return openHorizontalRoomTask($('finish-room-choice').value);const toolId=button.dataset.addTool??button.dataset.exampleTool;if(!toolId)return;controller.edit(w=>w.tasks.push(engine.createProductionTask(toolId,{taskId:nextTaskId(w.tasks),project:w.project,example:!!button.dataset.exampleTool})));renderTasks();if(button.dataset.exampleTool)notice('该任务载入了明确标记的合成参数。用于实际设计前请替换输入来源与数值。');});
  $('production-tasks').addEventListener('input',guarded(event=>{
   const el=event.target;if(el.dataset.taskJson){const id=el.dataset.taskJson,key=el.dataset.taskField;controller.setJSON('task:'+id+':'+key,el.value,(w,v)=>{w.tasks.find(t=>t.id===id)[key]=v;w.tasks.find(t=>t.id===id).basis.status='provisional';});return;}
   if(el.dataset.inputTask){const id=el.dataset.inputTask,path=JSON.parse(el.dataset.inputPath),kind=el.dataset.inputKind,value=el.value===''?null:kind==='number'?Number(el.value):kind==='boolean'?el.value==='true':el.value;controller.edit(w=>{const task=w.tasks.find(t=>t.id===id);writePath(task.input,path,value);task.basis.status='provisional';},{clearEditors:['task:'+id+':input']});const input=$('production-tasks').querySelector('[data-task-json="'+CSS.escape(id)+'"][data-task-field="input"]');input.value=json(controller.state().workspace.tasks.find(t=>t.id===id).input);return;}
