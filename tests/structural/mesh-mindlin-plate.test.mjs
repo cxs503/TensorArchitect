@@ -29,3 +29,5 @@ test('piecewise pressure, rotation and translation preserve force and deflection
 test('reject invalid topology, unrestrained system, unavailable conditions and nonconforming geometry',()=>{
  const cases=[p=>p.elements[0].nodeIds.reverse(),p=>p.elements.push({...p.elements[0],id:'duplicate'}),p=>p.nodes[1].xM=p.nodes[0].xM,p=>p.nodes[0].supportSource='',p=>p.elements[0].pressurePa=null,p=>p.nodes.forEach(n=>n.fixed=[false,false,false]),p=>p.elements[0].nodeIds[1]='unknown',p=>p.elements.splice(0,1),p=>p.nodes[6].xM=9,p=>p.nodes[2].fixed=[true,false,null],p=>p.sources.material=''];for(const change of cases){const p=mesh();change(p);assert.throws(()=>solveMeshMindlinPlate(p));}console.log('negative cases',cases.length);
 });
+
+import './plate-frame-coupling.test.mjs';
