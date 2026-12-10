@@ -21,7 +21,7 @@ const hashPattern=/^[a-f0-9]{64}$/;
 export const PRODUCTION_SCOPE_REQUIREMENTS=Object.freeze([
  {discipline:'site',tools:['site.grading'],remaining:['经确认的红线、地形、市政接口与场地消防设计','室外综合管线施工设计']},
  {discipline:'architecture',tools:['architecture.schedules','architecture.egress'],remaining:['项目防火与无障碍条文适用性','围护、防水、门窗及楼梯全套施工节点']},
- {discipline:'structure',tools:['structure.model.from-bim','structure.frame3d.combinations','structure.frame3d.modal','structure.frame3d.response-spectrum','structure.frame3d.buckling','structure.plane-stress.cst','structure.plane-stress.wall','structure.plate.rectangular','structure.plate.bim','structure.rc.rectangular-flexure','structure.rc.detailing.straight'],remaining:['板壳、剪力墙、非线性二阶及地基基础专项求解','项目抗震组合、完整构件验算、锚固箍筋节点与结构校审']},
+ {discipline:'structure',tools:['structure.model.from-bim','structure.frame3d.combinations','structure.frame3d.modal','structure.frame3d.response-spectrum','structure.frame3d.buckling','structure.plane-stress.cst','structure.plane-stress.wall','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.rc.rectangular-flexure','structure.rc.detailing.straight'],remaining:['板壳、剪力墙、非线性二阶及地基基础专项求解','项目抗震组合、完整构件验算、锚固箍筋节点与结构校审']},
  {discipline:'hvac',tools:['hvac.room-load-series','hvac.building-thermal.simulate'],remaining:['实际围护气象、湿负荷与完整空气系统及设备性能','系统水力、阻力、设备安装及防排烟专项']},
  {discipline:'plumbing',tools:['plumbing.pressure-tree','plumbing.hydraulic-network'],remaining:['项目生活与消防用水条件','排水通气、热水、提升及机房详图']},
  {discipline:'fire',tools:['fire.cause-effect'],remaining:['防火分区、疏散容量与消防系统设计条件','消防水、防排烟设计与联动专业会签']},
@@ -83,7 +83,7 @@ export function createProductionTask(toolId,{taskId='task-1',project=null,exampl
 export function createProductionExample(){
  const w=createDesignProduction({project:createBimDemoProject(),name:'全专业生产流程合成验证（非委托项目）'});
  // Plate tools have a separate explicit source-bound regression, not part of the historical all-profession sample.
- for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim'].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
+ for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh'].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
  return normalizeDesignProduction(w);
 }
 function issue(kind,message,extra={}){return {id:kind+'-'+(extra.taskId??extra.parameterId??'project'),kind,message,...extra};}

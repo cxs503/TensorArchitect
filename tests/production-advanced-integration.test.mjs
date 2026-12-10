@@ -82,3 +82,12 @@ test('plate calculation book, actual editable mesh drawing and complete CSVs are
  assert.ok(f.has('tasks/bim-plate/tables/plate-world-nodes.csv'));
  for(const m of manifest.files)assert.equal(createHash('sha256').update(f.get(m.name)).digest('hex'),m.sha256);
 });
+
+import {executeAgentTool,getAgentTool} from '../dist/core/agent-tool-catalog.js';
+const MESH_PLATE='structure.plate.mesh';
+test('explicit open-hole mesh uses the same Agent and production task, actual mesh CAD, full load data and hash-bound delivery',async()=>{
+ const w=createDesignProduction(),a=createProductionTask(MESH_PLATE,{taskId:'open-plate',example:true}),b=createProductionTask(MESH_PLATE,{taskId:'repeat-plate',example:true});w.tasks=[b,a];b.bindings=[{targetPath:['model'],source:{kind:'task',id:a.id,path:['results','model'],unit:'mesh-mindlin-plate-model'},targetUnit:'mesh-mindlin-plate-model'}];
+ const r=await runDesignProduction(w);assert.equal(r.tasks[1].status,'calculated',JSON.stringify(r.tasks[1].error));assert.equal(r.tasks[0].status,'calculated',JSON.stringify(r.tasks[0].error));assert.deepEqual(r.tasks[0].result.results.analysis,r.tasks[1].result.results.analysis);assert.equal(r.tasks[0].upstream[0].resultSHA256,r.tasks[1].resultSHA256);assert.ok(Math.abs(r.tasks[1].result.results.analysis.parameters.areaM2-8)<1e-10);assert.ok(Math.abs(r.tasks[1].result.results.analysis.execution.appliedForceN-8000)<1e-8);assert.equal(r.tasks[1].result.diagrams[0].lines.length,24);assert.equal(productionInputUnit(MESH_PLATE,['model']),'mesh-mindlin-plate-model');assert.ok(getAgentTool(MESH_PLATE));assert.deepEqual((await executeAgentTool(MESH_PLATE,a.input)).results.analysis,r.tasks[1].result.results.analysis);
+ const d=await createProductionDelivery(w,{createdAt:'2026-12-10T00:00:00Z'}),files=new Map(d.files.map(f=>[f.name,f.content])),index=JSON.parse(files.get('tasks/open-plate/tables-index.json'));assert.equal(index.find(t=>t.id==='plate-element-loads').rowCount,8);assert.ok(files.get('tasks/open-plate/tables/plate-element-loads.csv').includes('Synthetic'));assert.ok(d.sheets.some(s=>s.taskId==='open-plate'&&s.sourceReferences.some(r=>r.diagramId==='plate-analysis-mesh'&&r.sourceLineCount===24)));for(const f of d.manifest.files)assert.equal(createHash('sha256').update(files.get(f.name)).digest('hex'),f.sha256);assert.equal(d.report.readyForConstruction,false);
+ a.input.model.elements[0].pressurePa=null;const rejected=await runDesignProduction(w);assert.equal(rejected.tasks[1].status,'blocked');assert.equal(rejected.tasks[0].status,'blocked');
+});
