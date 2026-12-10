@@ -325,6 +325,7 @@ jobs:
           node scripts/validate-project-structure-delivery.mjs --output artifacts/project-structure-delivery-browser.json
           node scripts/validate-project-coupled-production.mjs --output artifacts/project-coupled-production-browser.json
           node scripts/validate-project-drainage-change.mjs --output artifacts/project-drainage-change-browser.json
+          node scripts/validate-project-footprint-intake.mjs --output artifacts/project-footprint-intake-browser.json
       - name: Reconstruct and verify complete portable source distribution
         run: |
           python - <<'PY'
