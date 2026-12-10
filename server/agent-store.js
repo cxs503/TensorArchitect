@@ -1,4 +1,4 @@
-import {AgentError,agentText,hashAgentValue,validateAgentInputSchema} from './agent-contract.js';
+import {AgentError,agentText,hashAgentValue,normalizeAgentProjectBasis,validateAgentInputSchema} from './agent-contract.js';
 import {prepareAgentModuleExecution} from './agent-module-runtime.js';
 import {isPublicMissionScope,PUBLIC_AGENT_STORAGE_LIMITS} from './public-visitor-budget.js';
 const clone=structuredClone;
@@ -38,13 +38,14 @@ export function createAgentStore(env,{db=env.MISSION_DB,now=()=>new Date().toISO
   }
   return {
     now,get,save,
-    async list(owner) {const result=await db.prepare('SELECT snapshot_json FROM agent_tasks WHERE owner_scope = ? ORDER BY updated_at DESC LIMIT 50').bind(owner).all();return (result.results||[]).map(row=>{const t=rowTask(row);return {id:t.id,title:t.title,brief:t.brief,status:t.status,stage:t.stage,revision:t.revision,iteration:t.iteration,createdAt:t.createdAt,updatedAt:t.updatedAt,objectCount:t.scene?.objects?.length??0,module:t.module?{id:t.module.id,name:t.module.name,reused:t.module.reused}:null};});},
+    async list(owner) {const result=await db.prepare('SELECT snapshot_json FROM agent_tasks WHERE owner_scope = ? ORDER BY updated_at DESC LIMIT 50').bind(owner).all();return (result.results||[]).map(row=>{const t=rowTask(row);return {id:t.id,title:t.title,brief:t.brief,...(t.projectBasis?{projectBasis:t.projectBasis}:{}),status:t.status,stage:t.stage,revision:t.revision,iteration:t.iteration,createdAt:t.createdAt,updatedAt:t.updatedAt,objectCount:t.scene?.objects?.length??0,module:t.module?{id:t.module.id,name:t.module.name,reused:t.module.reused}:null};});},
     async create(owner,input,{initialState}={}) {
       const brief=agentText(input.brief,'设计目标',6000),title=agentText(input.title,'任务名称',120,true)||brief.slice(0,60),key=agentText(input.idempotencyKey,'提交标识',160,true)||uuid();
-      const requestHash=await hashAgentValue({brief,title,...(input.requestIdentity?{identity:input.requestIdentity}:{})});
+      const basis=input.projectBasis===undefined?{}:{projectBasis:normalizeAgentProjectBasis(input.projectBasis)};
+      const requestHash=await hashAgentValue({brief,title,...basis,...(input.requestIdentity?{identity:input.requestIdentity}:{})});
       const existing=await db.prepare('SELECT snapshot_json FROM agent_tasks WHERE owner_scope = ? AND create_key = ?').bind(owner,key).first();
       if(existing){const task=rowTask(existing);if(task.requestHash!==requestHash)throw new AgentError('idempotency_conflict','提交标识已用于不同任务。',409);return {task,created:false};}
-      const instant=now(),task={format:'tensorarchitect-agent-task',version:1,id:'a_'+uuid(),ownerScope:owner,createKey:key,requestHash,title,brief,revision:1,iteration:1,status:'queued',stage:'planning',createdAt:instant,updatedAt:instant,requirements:null,plan:null,module:null,scene:null,analysis:null,artifacts:[],iterations:[],modelRuns:[],events:[{type:'task.created',message:'目标已保存。Agent 将检索可复用能力并补齐缺口。',createdAt:instant,data:{}}],budget:{maxModelCalls:isPublicMissionScope(owner)?6:12,modelCalls:0,maxRounds:isPublicMissionScope(owner)?3:6,moduleAttempts:0,maxModuleAttempts:3},execution:{step:'plan',feedback:null,lastError:null},error:null};
+      const instant=now(),task={format:'tensorarchitect-agent-task',version:1,id:'a_'+uuid(),ownerScope:owner,createKey:key,requestHash,title,brief,...basis,revision:1,iteration:1,status:'queued',stage:'planning',createdAt:instant,updatedAt:instant,requirements:null,plan:null,module:null,scene:null,analysis:null,artifacts:[],iterations:[],modelRuns:[],events:[{type:'task.created',message:'目标已保存。Agent 将检索可复用能力并补齐缺口。',createdAt:instant,data:{}}],budget:{maxModelCalls:isPublicMissionScope(owner)?6:12,modelCalls:0,maxRounds:isPublicMissionScope(owner)?3:6,moduleAttempts:0,maxModuleAttempts:3},execution:{step:'plan',feedback:null,lastError:null},error:null};
       if(initialState){for(const field of ['requirements','requirementsHash','plan','module'])task[field]=clone(initialState[field]);task.execution.step='execute';task.stage='executing';
         if(initialState.draftModule){task.execution.draftModule=clone(initialState.draftModule);task.execution.draftModule.createdBy={kind:'agent-supplied',taskId:task.id};task.budget.maxModelCalls=0;task.budget.maxModuleAttempts=1;task.events.push({type:'module.source_submitted',message:'Agent 提交的源码已保存，将直接执行、验证并在通过后入库。',createdAt:instant,data:{modelCallsRequired:false}});}
         else task.events.push({type:'module.direct_reuse',message:'已保存参数化复用任务，将重新检查本次成果。',createdAt:instant,data:{moduleId:task.module.id}});

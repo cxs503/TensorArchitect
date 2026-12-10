@@ -74,6 +74,19 @@ export function normalizeAgentRequirements(value) {
   if(JSON.stringify(criteria).length>16000)throw new AgentError('invalid_requirements','检查定义过大。');
   return {intent:agentText(value.intent,'任务理解',3000),assumptions:list(value.assumptions||[],'假设',20),criteria,manualChecks:list(value.manualChecks||[],'待评议要求',30)};
 }
+/** Caller-declared design brief provenance. This reference grants no access to a project. */
+export function normalizeAgentProjectBasis(raw){
+  agentKeys(raw,['projectId','dossierId','sourceRevision','briefSHA256'],'项目任务书来源');
+  const identifier=(value,label)=>{
+    if(typeof value!=='string'||!/^[A-Za-z0-9_.:-]{1,180}$/.test(value))throw new AgentError('invalid_project_basis',label+' 无效。');
+    return value;
+  };
+  if(!Number.isSafeInteger(raw.sourceRevision)||raw.sourceRevision<1||typeof raw.briefSHA256!=='string'||!/^[a-f0-9]{64}$/.test(raw.briefSHA256))
+    throw new AgentError('invalid_project_basis','请提供有效的资料版本和任务书 SHA-256。');
+  return {projectId:identifier(raw.projectId,'项目编号'),dossierId:identifier(raw.dossierId,'资料档案编号'),
+    sourceRevision:raw.sourceRevision,briefSHA256:raw.briefSHA256};
+}
+
 export function taskPublicView(task) {
   const result=structuredClone(task); delete result.ownerScope; delete result.requestHash; delete result.createKey; delete result.execution;
   if(result.module){delete result.module.dependencies;delete result.module.ownerScope;}

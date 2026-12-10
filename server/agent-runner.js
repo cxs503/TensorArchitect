@@ -19,7 +19,7 @@ const PLAN_PROMPT=`你是TensorArchitect的任务Agent。平台是你可以复�
 当前这条执行通路面向建筑、景观和空间设计，交付真实可编辑场景、平面与三维几何；没有实跑的专业计算/Blender渲染不得称完成。仅有简单委托时采用合理的概念设计假设并明确记录，不假装有真实测绘或现场资料。
 优先选择适用的已有模块，moduleStrategy='reuse'且moduleId必须来自提供的模块目录，其inputJSON必须符合该模块inputSchema。复用时允许不同输入，不能偷换用户要求。已有模块不能完成时选择'develop'，moduleId为空；给出可复用的模块名称、说明及参数schema（JSON文本）。inputSchema只支持type/properties/required/additionalProperties/items/enum/minimum/maximum/minItems/maxItems/minLength/maxLength/description/default；对象参数名用英文，additionalProperties=false，明确有限范围。参数需包含实际可改变的尺寸/数量等，源程序不能把本次尺寸写死。
 criteriaJSON是需要在本次模型上执行的检查数组，支持：object-count{type,kind,min,max?}、area{type,kind,min,max?}（平方米）、area-ratio{type,kind,min,max?}（0-1比率）、path-connected{type,kind?}、path-width{type,kind?,min}、within-site{type,kind?}；每项有id/description。kind与实际产出一致。只有可由这些检查证明的要求放criteriaJSON，其他要求逐项放manualChecks，不能遗漏美学、舒适性或专业待验要求，也不能把用户明确的数值改低。任务的原始文字会与输出一起保留。
-capabilities列出需要的能力；gaps说明本次具体新增能力；依赖已有模块时dependencyIds最多3项、必须来自目录。已有模块可以作为纯JS依赖组合，每项依赖提供默认函数(input)。只输出符合schema的JSON，不输出实际场景、不声称通过检查。
+capabilities列出需要的能力；gaps说明本次具体新增能力；依赖已有模块时dependencyIds最多3项、必须来自目录。已有模块可以作为纯JS依赖组合，每项依赖提供默认函数(input)。每条假设、人工核对或缺口只写一次；仅列与本任务有关的项目。只输出符合schema的JSON，不输出实际场景、不声称通过检查。
 ${SCENE_CONTRACT}`;
 const CODE_PROMPT=`你为TensorArchitect现场开发一个可复用的纯JavaScript工具模块。只输出JSON，其中source是一份可执行的ES module源码，export default function(input){...return scene}，不得输出Markdown围栏。使用参数化算法生成场景，始终读取输入尺寸与数量；不要写死本次场地、对象位置或单一成果。只允许普通同步JS/Math/数组对象，不使用Date、随机数、fetch、网络、计时器、eval、Function、文件、运行环境、外部库或模型自报检查。
 可import给定依赖的相对路径'./deps/<id>.js'；未给定依赖时source自包含。每个依赖都默认导出函数(input)并返回scene；可以组合其对象但需要稳定唯一id及合理坐标变换。不要把整个应用复制为模块。
@@ -38,6 +38,27 @@ function normalizePlan(raw) {
   return {title:agentText(raw.title,'名称',120),requirements,summary:agentText(raw.summary,'计划',3000),capabilities:listText(raw.capabilities,'能力'),gaps:listText(raw.gaps,'缺口'),moduleStrategy:raw.moduleStrategy,moduleId:agentText(raw.moduleId,'模块ID',100,true),input,moduleName:agentText(raw.moduleName,'工具名',120),moduleDescription:agentText(raw.moduleDescription,'工具说明',2000),inputSchema,dependencyIds:listText(raw.dependencyIds||[],'依赖',3)};
 }
 function reusable(module) {return module.validation?.status==='contract-verified'&&module.validation?.runtimeVersion===AGENT_MODULE_RUNTIME_VERSION&&module.validation?.kernelVersion===AGENT_SCENE_VALIDATION_VERSION;}
+// Keep the entire tool index discoverable while spending the project planning
+// context on descriptions relevant to this brief, including unsegmented Chinese.
+function projectToolContext(tools,brief) {
+  const terms=text=>{
+    const result=new Set((text.toLowerCase().match(/[a-z]{2,}[a-z0-9]*/g)||[]));
+    for(const word of text.match(/\p{Script=Han}+/gu)||[]){
+      const characters=[...word];
+      for(let i=1;i<characters.length;i++)result.add(characters[i-1]+characters[i]);
+    }
+    return result;
+  };
+  const query=terms(brief),frequency=new Map();
+  const matches=tools.map(tool=>{
+    const matching=[...terms([tool.id,tool.description,tool.scope].join(' '))].filter(term=>query.has(term));
+    for(const term of matching)frequency.set(term,(frequency.get(term)||0)+1);
+    return {tool,matching};
+  });
+  const score=entry=>entry.matching.reduce((total,term)=>total+Math.log1p(tools.length/frequency.get(term)),0);
+  return {availableToolIds:tools.map(tool=>tool.id),tools:matches.map(entry=>({tool:entry.tool,score:score(entry)}))
+    .filter(entry=>entry.score>0).sort((a,b)=>b.score-a.score).slice(0,8).map(entry=>entry.tool)};
+}
 function moduleDescriptor(m){return {id:m.id,name:m.name,description:m.description,inputSchema:m.inputSchema,version:m.version,validation:m.validation?.scope,reuseCount:m.reuseCount,dependencies:(m.dependencies||[]).map(d=>({id:d.id,specifier:d.specifier}))};}
 function knownFailures(analysis) {return (analysis?.checks||[]).filter(c=>c.status==='fail').map(c=>({code:c.code||c.id,message:c.message||c.description||c.title,objectIds:c.objectIds}));}
 function checkEvidence(scene,analysis,execution,name){return {name,inputHash:execution.inputHash,outputHash:execution.outputHash,executionFingerprint:execution.executionFingerprint,codeHash:execution.codeHash,dependencyHash:execution.dependencyHash,wrapperHash:execution.wrapperHash,objectCount:scene.objects.length,checks:analysis.checks.map(c=>({id:c.id||c.code,status:c.status,message:c.message||c.title})),runtime:execution.runtime,executed:true};}
@@ -130,9 +151,12 @@ async function requestRepair(task,store,error) {
   const reason=String(error.message||error).slice(0,8000);task.execution.lastError=reason;
   if(error.execution)task.execution.lastExecutionFailure=error.execution;
   const runtimeMissing=error.code==='module_runtime_unconfigured';
-  if(!runtimeMissing&&task.budget.moduleAttempts<task.budget.maxModuleAttempts&&task.budget.modelCalls<task.budget.maxModelCalls){task.plan.moduleStrategy='develop';task.plan.moduleId='';task.execution.step='develop';task.stage='developing';task.status='running';return await store.save(task,{type:'module.repair_requested',message:'实际执行或检查发现问题，Agent 将修正模块后重跑。',data:{reason}});}
+  // The caller selected a specific asset and input. A failing check belongs to
+  // that version. Only a new feedback round may request another implementation.
+  const fixedRun=task.iteration===1&&task.events.some(event=>event.type==='module.direct_reuse');
+  if(!fixedRun&&!runtimeMissing&&task.budget.moduleAttempts<task.budget.maxModuleAttempts&&task.budget.modelCalls<task.budget.maxModelCalls){task.plan.moduleStrategy='develop';task.plan.moduleId='';task.execution.step='develop';task.stage='developing';task.status='running';return await store.save(task,{type:'module.repair_requested',message:'实际执行或检查发现问题，Agent 将修正模块后重跑。',data:{reason}});}
   task.status=task.scene?'needs-review':'failed';task.stage='finished';task.error={code:error.code||'validation_failed',message:reason};task.execution.step='done';
-  task=await store.save(task,{type:'task.stopped',message:runtimeMissing?'模块隔离执行尚未连接，本轮已停止；源码与已有成果保留。':'本轮已达到修正额度，实际成果与未解决问题均已保留。',data:{reason}});await store.archive(task);return task;
+  task=await store.save(task,{type:'task.stopped',message:runtimeMissing?'模块隔离执行尚未连接，本轮已停止；源码与已有成果保留。':fixedRun?'指定模块与参数的实际检查已保留，可查看未通过项。':'本轮已达到修正额度，实际成果与未解决问题均已保留。',data:{reason}});await store.archive(task);return task;
 }
 export async function runAgentTaskStep(ref,env,options={}) {
   const store=options.store||createAgentStore(env),execute=options.executeModule||executeAgentModule;
@@ -152,8 +176,14 @@ export async function runAgentTaskStep(ref,env,options={}) {
     if(task.execution.step==='plan') {
       task.status='running';task.stage='planning';
       const library=(await store.listModules(task.ownerScope)).filter(reusable).slice(0,30);
-      const context={brief:task.brief,feedback:task.execution.feedback,feedbackHistory:task.execution.feedbackHistory||[],prior:task.iterations.at(-1)||null,currentModule:task.module?moduleDescriptor(task.module):null,storage:isPublicMissionScope(task.ownerScope)?{taskSnapshotBytes:PUBLIC_AGENT_STORAGE_LIMITS.taskSnapshotBytes,guidance:'公开成果包含场景、检查和执行记录；优先适量实体，省略重复对象说明，超大范围应拆分任务。'}:null,tools:listAgentTools().map(t=>({id:t.id,description:t.description,availability:t.availability,scope:t.verification?.scope})),modules:library.map(moduleDescriptor)};
-      const result=await modelStep(task,store,env,options,'plan',[{role:'system',content:PLAN_PROMPT},{role:'user',content:JSON.stringify(context)}],AGENT_PLAN_SCHEMA);task=result.task;
+      const tools=listAgentTools().map(t=>({id:t.id,description:t.description,availability:t.availability,scope:t.verification?.scope}));
+      const discovery=task.projectBasis?{projectBasis:task.projectBasis,...projectToolContext(tools,task.brief+' '+(task.execution.feedback||''))}:{tools};
+      const context={prior:task.iterations.at(-1)||null,currentModule:task.module?moduleDescriptor(task.module):null,storage:isPublicMissionScope(task.ownerScope)?{taskSnapshotBytes:PUBLIC_AGENT_STORAGE_LIMITS.taskSnapshotBytes,guidance:'公开成果包含场景、检查和执行记录；优先适量实体，省略重复对象说明，超大范围应拆分任务。'}:null,...discovery,modules:library.map(moduleDescriptor),brief:task.brief,feedback:task.execution.feedback,feedbackHistory:task.execution.feedbackHistory||[]};
+      // Only the listed assets have passed validation for this runtime and owner.
+      const schema={...AGENT_PLAN_SCHEMA,properties:{...AGENT_PLAN_SCHEMA.properties,
+        moduleStrategy:{type:'string',enum:library.length?['reuse','develop']:['develop']},
+        moduleId:{type:'string',enum:['',...library.map(module=>module.id)]}}};
+      const result=await modelStep(task,store,env,options,'plan',[{role:'system',content:PLAN_PROMPT},{role:'user',content:JSON.stringify(context)}],schema);task=result.task;
       delete task.execution.modelResponse;
       let plan;
       try{plan=normalizePlan(result.raw);}catch(error){task.execution.planErrors=(task.execution.planErrors||0)+1;if(task.execution.planErrors<2&&task.budget.modelCalls<task.budget.maxModelCalls){task.execution.feedback=(task.execution.feedback||'')+'\n规划接口错误，须修正：'+error.message;return await store.save(task,{type:'plan.rejected',message:'规划接口未通过，正在按原始目标修正。',data:{reason:error.message}});}throw error;}

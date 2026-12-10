@@ -436,7 +436,9 @@
       ],
       "evidencePaths": [
         "docs/work-packages/WP-017/lincoln-park-20261210/README.md",
-        "docs/work-packages/WP-017/lincoln-park-20261210/local-receipt.json"
+        "docs/work-packages/WP-017/lincoln-park-20261210/local-receipt.json",
+        "docs/work-packages/WP-017/lincoln-park-agent-20261210/README.md",
+        "docs/work-packages/WP-017/lincoln-park-agent-20261210/receipt.json"
       ]
     },
     {

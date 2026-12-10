@@ -233,6 +233,31 @@ test('direct module runs bind idempotency to input and requirements while avoidi
   const result=await drain(f,{id:created.id,ownerScope:owner});assert.equal(result.error,null);assert.equal(result.budget.modelCalls,0);assert.equal(f.calls.length,calls);assert.equal(result.module.reused,true);assert.equal(result.analysis.counts.fail,0);
 });
 
+test('a municipal project plan retains its evidence basis and uses the full tool index for discovery',async t=>{
+  const f=fixture(t);
+  const projectBasis={projectId:'platform-park',dossierId:'dossier-municipal',sourceRevision:21,briefSHA256:'f'.repeat(64)};
+  const task=await f.create(owner,{brief:'从市政资料读取场地边界与步道中心线，比较设计宽度。',projectBasis});
+  await f.step(task);
+  const context=f.calls[0].context;
+  assert.deepEqual(context.projectBasis,projectBasis);assert.ok(context.availableToolIds.includes('scene.import.park-gis'));
+  assert.ok(context.availableToolIds.length>context.tools.length);assert.ok(context.tools.some(tool=>tool.id==='scene.import.park-gis'));
+  assert.equal((await f.api('/tasks/'+task.id+'?projectId=platform-park')).status,200);
+  assert.equal((await f.api('/tasks/'+task.id+'?projectId=platform-unrelated')).status,404);
+});
+
+test('a direct run preserves the selected asset and failed design criteria for download',async t=>{
+  const f=fixture(t),base=await drain(f,await f.create()),calls=f.calls.length;
+  const {task}=await (await f.api('/modules/'+base.module.id+'/run',{input:baseInput,
+    requirements:{intent:'Check the chosen design',assumptions:[],criteria:[{id:'trees',type:'object-count',kind:'tree',min:99}],manualChecks:[]}})).json();
+  const before=await f.api('/tasks/'+task.id+'/artifacts/json');
+  assert.equal(before.status,409);assert.equal((await before.json()).error.code,'artifact_unavailable');
+  const result=await drain(f,{id:task.id,ownerScope:owner});
+  assert.equal(result.status,'needs-review');assert.equal(result.module.id,base.module.id);assert.deepEqual(result.plan.input,baseInput);
+  assert.equal(result.error.code,'scene_checks_failed');assert.equal(f.calls.length,calls);
+  const response=await f.api('/tasks/'+task.id+'/artifacts/json?iteration=1');
+  assert.equal(response.status,200);assert.equal((await response.json()).report.sceneHash,result.sceneHash);
+});
+
 test('an external agent can submit source, execute real verification and register without any platform model call',async t=>{
   const f=fixture(t),body={name:'External agent park tool',description:'Reviewed fixture submitted through the Agent tool API',source,inputSchema,input:baseInput,testCases:[{name:'larger-site',input:{...baseInput,width:100}}],requirements:{intent:'Validate the submitted park tool',assumptions:[],criteria,manualChecks:[]},dependencyIds:[],idempotencyKey:'external-agent-tool'};
   const response=await f.api('/modules',body);assert.equal(response.status,202);const pending=(await response.json()).task;
