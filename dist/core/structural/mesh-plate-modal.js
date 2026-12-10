@@ -37,7 +37,8 @@ function factor(K){
 }
 function lower(L,b){const x=new Float64Array(b.length);for(let i=0;i<x.length;i++){let v=b[i];for(let j=0;j<i;j++)v-=L[i][j]*x[j];x[i]=v/L[i][i];}return x;}
 function upper(L,b){const x=new Float64Array(b.length);for(let i=x.length-1;i>=0;i--){let v=b[i];for(let j=i+1;j<x.length;j++)v-=L[j][i]*x[j];x[i]=v/L[i][i];}return x;}
-function inverseEigen(K,M){
+// Internal professional interface: caller supplies validated, bounded reduced K and M.
+export function inverseEigen(K,M){
  const n=K.length,L=factor(K),left=zeros(n),V=zeros(n);
  for(let j=0;j<n;j++){const x=lower(L,M.map(row=>row[j]));for(let i=0;i<n;i++)left[i][j]=x[i];}
  const B=left.map(row=>lower(L,row));
