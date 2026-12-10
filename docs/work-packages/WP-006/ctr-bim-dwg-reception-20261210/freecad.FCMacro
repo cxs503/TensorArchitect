@@ -1,0 +1,64 @@
+"""Exercise FreeCAD's native DWG import and export entries with a separate LibreDWG installation."""
+import os, json, traceback, hashlib
+from pathlib import Path
+import FreeCAD as App, FreeCADGui as Gui, Part, Draft, importDWG
+from PySide import QtCore
+
+root=Path(os.environ['CTR_RECEIVING_ROOT'])
+output=root/'freecad'
+output.mkdir(exist_ok=True)
+prefs=App.ParamGet('User parameter:BaseApp/Preferences/Mod/Draft')
+for key in ['dxfShowDialog','dxfUseLegacyImporter','dxfUseLegacyExporter']:
+    prefs.SetBool(key,False)
+prefs.SetBool('dxftext',True)
+prefs.SetInt('DWGConversion',1)
+prefs.SetString('TeighaFileConverter',os.environ['CTR_DWG_READER'])
+result={'program':'FreeCAD','version':App.Version(),'guiUp':bool(App.GuiUp),'editions':[]}
+def inspect(doc):
+    edges=[];texts=[]
+    for obj in doc.Objects:
+        if hasattr(obj,'Text'):texts.extend(str(s) for s in obj.Text)
+        if not hasattr(obj,'Shape'):continue
+        for edge in obj.Shape.Edges:
+            if len(edge.Vertexes)!=2:continue
+            ends=[tuple(round(v,5) for v in (pt.Point.x,pt.Point.y,pt.Point.z)) for pt in edge.Vertexes]
+            edges.append(sorted(ends))
+    return sorted(edges),sorted(texts)
+
+try:
+    for edition in ['a','b','c','d']:
+        f=root/edition/'issued.dwg';folder=output/edition;folder.mkdir(exist_ok=True)
+        sourcehash=hashlib.sha256(f.read_bytes()).hexdigest()
+        importDWG.open(str(f));doc=App.ActiveDocument
+        initial,texts=inspect(doc)
+        assert len(initial)>50 and len(texts)==6
+        w=254 if edition=='a' else 304.8
+        start=(12000,550,0);end=(12000+w,550,0)
+        doc.openTransaction('Add receiver measurement to a separate layer')
+        marker=doc.addObject('Part::Feature','ReceiverWidth');marker.Label='W4 width check'
+        marker.Shape=Part.makeLine(App.Vector(*start),App.Vector(*end))
+        layer=Draft.make_layer(name='TA_REVIEW');layer.Proxy.addObject(layer,marker)
+        doc.commitTransaction();doc.recompute();Gui.activeDocument().activeView().viewTop();Gui.activeDocument().activeView().fitAll()
+        fcstd=folder/'receiver.FCStd';doc.saveAs(str(fcstd));App.closeDocument(doc.Name)
+        doc=App.openDocument(str(fcstd));doc.recompute();edited,newtexts=inspect(doc)
+        assert edited==sorted(initial+[sorted([start,end])]) and newtexts==texts
+        dest=folder/'freecad-edited.dwg'
+        objects=[ob for ob in doc.Objects if hasattr(ob,'Shape') or hasattr(ob,'Text')]
+        assert sum(len(ob.Text) for ob in objects if hasattr(ob,'Text'))==len(texts)
+        importDWG.export(objects,str(dest))
+        assert dest.read_bytes().startswith(b'AC');App.closeDocument(doc.Name)
+        importDWG.open(str(dest));doc=App.ActiveDocument;reopened,exportedtexts=inspect(doc)
+        def scaled_edges(factor):
+            return sorted(sorted(tuple(round(v*factor,4) for v in pt) for pt in edge) for edge in edited)
+        received_edges=sorted(sorted(tuple(round(v,4) for v in pt) for pt in edge) for edge in reopened)
+        factor=next((f for f in (1,25.4) if received_edges==scaled_edges(f)),None)
+        marker_found=any(sorted([tuple(v*f for v in start),tuple(round(v*f,4) for v in end)]) in received_edges for f in (1,25.4))
+        assert marker_found and len(reopened)==len(edited)
+        result['editions'].append({'edition':edition,'sourceDWG':sourcehash,'initialEdges':len(initial),'initialTexts':texts,'nativeSavedEdges':len(edited),'nativeSavedTexts':newtexts,'returnDWGEdges':len(reopened),'returnDWGTexts':exportedtexts,'returnScaleRelativeToMM':factor,'returnedTextCount':len(exportedtexts),'markerRetainedAtOriginalMM':sorted([start,end]) in reopened,'returnedCoordinatesAndTextsPreserved':reopened==edited and texts==exportedtexts,'markerWidthMM':w,'fcstdSHA256':hashlib.sha256(fcstd.read_bytes()).hexdigest(),'returnedDWGSHA256':hashlib.sha256(dest.read_bytes()).hexdigest()})
+        App.closeDocument(doc.Name)
+except BaseException:
+    result['error']=traceback.format_exc()
+finally:
+    (output/'receipt.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+    if App.ActiveDocument:App.closeDocument(App.ActiveDocument.Name)
+    QtCore.QTimer.singleShot(0,Gui.getMainWindow().close)

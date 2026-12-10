@@ -1,0 +1,529 @@
+{
+  "record": "CTR wall-section transfer and receiving on 2026-12-10",
+  "source": {
+    "projectId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+    "native": [
+      {
+        "edition": "a",
+        "modelRevision": 2,
+        "sourceRevision": 3,
+        "sourceSHA256": "b9a5671775df868977a669d61e9ead5c6b64b68b65a0bbca876318dc7db3d8fb",
+        "nativeDWG": "646b45a25f06e2636f4383df725419f66106ec109763e1b27900cf66131f0dfe",
+        "retainedEntities": 78,
+        "retainedTA_BIM": 78,
+        "widthsMM": [
+          254.0,
+          203.2
+        ],
+        "headerMin": [
+          11987.4999,
+          -100.0001,
+          0.0
+        ],
+        "headerMax": [
+          14327.2001,
+          1190.0001,
+          0.0
+        ],
+        "viewChecks": [
+          {
+            "name": "opensModelSpace",
+            "passed": true
+          },
+          {
+            "name": "headerExtentsCoverPreparedBounds",
+            "passed": true
+          },
+          {
+            "name": "modelLayoutExtentsCoverPreparedBounds",
+            "passed": true
+          },
+          {
+            "name": "savedActiveViewportCoversPreparedBounds",
+            "passed": true
+          }
+        ],
+        "nativeReviewDWG": "371b6b39a304f61b6bc0561c0ce481bc69e37c0dcff433589c8772a6243935b2",
+        "nativeWriterWarnings": [
+          "Warning: Object handle not found 31/0x1F in 51 objects of max 0x1069 handles",
+          "Warning: Object handle not found 31/0x1F in 51 objects of max 0x1069 handles"
+        ],
+        "issuedAndReturnedAuditErrors": 0,
+        "issuedAndReturnedAuditFixes": 0,
+        "preservedActiveView": [
+          [
+            13157.35,
+            545.0,
+            0.0
+          ],
+          1608.5438875,
+          1.6
+        ],
+        "reviewMarkerEntities": 2,
+        "paperMM": [
+          420.16,
+          297.04
+        ],
+        "printScale": "1:10",
+        "printStyle": {
+          "font": "noto-sans-sc",
+          "fontSHA256": "e49fedf6a198cb9a3803aeb91a476af316e2a5d644cb49e981e451a2db9d2909",
+          "textLineweightMM": 0.18
+        },
+        "vectorSegments": 13996,
+        "printedSHA256": "37ebffd3f482da1f03d8be23aa783438422450c0891e2680a1e6fb43a81677cf"
+      },
+      {
+        "edition": "b",
+        "modelRevision": 3,
+        "sourceRevision": 8,
+        "sourceSHA256": "dcc55872ddb3ab4f88beb789198b122da7db615e9f3e46906b455c4b8e363b71",
+        "nativeDWG": "08aabf29feb999a8d3208ad959b84dc1a7dae9f327af52bd61ddab7957410205",
+        "retainedEntities": 79,
+        "retainedTA_BIM": 79,
+        "widthsMM": [
+          304.8,
+          203.2
+        ],
+        "headerMin": [
+          11987.4999,
+          -100.0001,
+          0.0
+        ],
+        "headerMax": [
+          14327.2001,
+          1190.0001,
+          0.0
+        ],
+        "viewChecks": [
+          {
+            "name": "opensModelSpace",
+            "passed": true
+          },
+          {
+            "name": "headerExtentsCoverPreparedBounds",
+            "passed": true
+          },
+          {
+            "name": "modelLayoutExtentsCoverPreparedBounds",
+            "passed": true
+          },
+          {
+            "name": "savedActiveViewportCoversPreparedBounds",
+            "passed": true
+          }
+        ],
+        "nativeReviewDWG": "a6f8c3be3ae339690d136cd8c31cea2b73a66c51ca09691eb95f7d339ab914cc",
+        "nativeWriterWarnings": [
+          "Warning: Object handle not found 31/0x1F in 51 objects of max 0x106A handles",
+          "Warning: Object handle not found 31/0x1F in 51 objects of max 0x106A handles"
+        ],
+        "issuedAndReturnedAuditErrors": 0,
+        "issuedAndReturnedAuditFixes": 0,
+        "preservedActiveView": [
+          [
+            13157.35,
+            545.0,
+            0.0
+          ],
+          1608.5438875,
+          1.6
+        ],
+        "reviewMarkerEntities": 2,
+        "paperMM": [
+          420.16,
+          297.04
+        ],
+        "printScale": "1:10",
+        "printStyle": {
+          "font": "noto-sans-sc",
+          "fontSHA256": "e49fedf6a198cb9a3803aeb91a476af316e2a5d644cb49e981e451a2db9d2909",
+          "textLineweightMM": 0.18
+        },
+        "vectorSegments": 14283,
+        "printedSHA256": "8ff84d677f6c76a4f9a9d57cdb0971d3587b3ce29df07b40869b0938c73d9db1"
+      },
+      {
+        "edition": "c",
+        "modelRevision": 4,
+        "sourceRevision": 11,
+        "sourceSHA256": "af0d99da66d5ee7ea0569154aa86d15e17fdbbbe9d443f78142a83d0d2ade910",
+        "nativeDWG": "1204fab640bda671d6de0b580e9ba0b27e313996fed4bc920d76b2970f2482e1",
+        "retainedEntities": 79,
+        "retainedTA_BIM": 79,
+        "widthsMM": [
+          304.8,
+          203.2
+        ],
+        "headerMin": [
+          11987.4999,
+          -100.0001,
+          0.0
+        ],
+        "headerMax": [
+          14327.2001,
+          1190.0001,
+          0.0
+        ],
+        "viewChecks": [
+          {
+            "name": "opensModelSpace",
+            "passed": true
+          },
+          {
+            "name": "headerExtentsCoverPreparedBounds",
+            "passed": true
+          },
+          {
+            "name": "modelLayoutExtentsCoverPreparedBounds",
+            "passed": true
+          },
+          {
+            "name": "savedActiveViewportCoversPreparedBounds",
+            "passed": true
+          }
+        ],
+        "nativeReviewDWG": "b889d397d50106e6b5bca17e598b989e9275438727bed75dacabb10d2d52db84",
+        "nativeWriterWarnings": [
+          "Warning: Object handle not found 31/0x1F in 51 objects of max 0x106A handles",
+          "Warning: Object handle not found 31/0x1F in 51 objects of max 0x106A handles"
+        ],
+        "issuedAndReturnedAuditErrors": 0,
+        "issuedAndReturnedAuditFixes": 0,
+        "preservedActiveView": [
+          [
+            13157.35,
+            545.0,
+            0.0
+          ],
+          1608.5438875,
+          1.6
+        ],
+        "reviewMarkerEntities": 2,
+        "paperMM": [
+          420.16,
+          297.04
+        ],
+        "printScale": "1:10",
+        "printStyle": {
+          "font": "noto-sans-sc",
+          "fontSHA256": "e49fedf6a198cb9a3803aeb91a476af316e2a5d644cb49e981e451a2db9d2909",
+          "textLineweightMM": 0.18
+        },
+        "vectorSegments": 14310,
+        "printedSHA256": "bbf851bafa7602697e0bc0a00e25220062d423e45617c2c983edb8566c2c25ab"
+      },
+      {
+        "edition": "d",
+        "modelRevision": 5,
+        "sourceRevision": 15,
+        "sourceSHA256": "6a02b1cd76ad9a4d58694a9c4f52a469ebfb429cca93b7a31f84a3950cf50514",
+        "nativeDWG": "ae4798715ae31c5776b1ac24c91154ddd2fa036b393609d1a61d8fa752b0a4f7",
+        "retainedEntities": 79,
+        "retainedTA_BIM": 79,
+        "widthsMM": [
+          304.8,
+          203.2
+        ],
+        "headerMin": [
+          11987.4999,
+          -100.0001,
+          0.0
+        ],
+        "headerMax": [
+          14327.2001,
+          1190.0001,
+          0.0
+        ],
+        "viewChecks": [
+          {
+            "name": "opensModelSpace",
+            "passed": true
+          },
+          {
+            "name": "headerExtentsCoverPreparedBounds",
+            "passed": true
+          },
+          {
+            "name": "modelLayoutExtentsCoverPreparedBounds",
+            "passed": true
+          },
+          {
+            "name": "savedActiveViewportCoversPreparedBounds",
+            "passed": true
+          }
+        ],
+        "nativeReviewDWG": "656fc5748bde5d6f38623fd16731de213535606f73a3e4bba2c5e22cb9f7f279",
+        "nativeWriterWarnings": [
+          "Warning: Object handle not found 31/0x1F in 51 objects of max 0x106A handles",
+          "Warning: Object handle not found 31/0x1F in 51 objects of max 0x106A handles"
+        ],
+        "issuedAndReturnedAuditErrors": 0,
+        "issuedAndReturnedAuditFixes": 0,
+        "preservedActiveView": [
+          [
+            13157.35,
+            545.0,
+            0.0
+          ],
+          1608.5438875,
+          1.6
+        ],
+        "reviewMarkerEntities": 2,
+        "paperMM": [
+          420.16,
+          297.04
+        ],
+        "printScale": "1:10",
+        "printStyle": {
+          "font": "noto-sans-sc",
+          "fontSHA256": "e49fedf6a198cb9a3803aeb91a476af316e2a5d644cb49e981e451a2db9d2909",
+          "textLineweightMM": 0.18
+        },
+        "vectorSegments": 14336,
+        "printedSHA256": "ec0b00b80cd090b9061f0cb6adff64bd173d882648be86d17791aaf1e563f681"
+      }
+    ],
+    "freecad": {
+      "program": "FreeCAD",
+      "version": [
+        "1",
+        "0",
+        "0",
+        "",
+        "https://code.launchpad.net/~vcs-imports/freecad/trunk",
+        "2026/08/25 11:49:11"
+      ],
+      "guiUp": true,
+      "editions": [
+        {
+          "edition": "a",
+          "sourceDWG": "646b45a25f06e2636f4383df725419f66106ec109763e1b27900cf66131f0dfe",
+          "initialEdges": 72,
+          "initialTexts": [
+            "1000 mm",
+            "2203 mm",
+            "CTR 坡道墙｜单位墙面复核 · CTR 坡道墙取样剖面 · 2019-11-02",
+            "世界剖切平面 y=12.5 m；南侧看向 +Y，保留剖切后方真实投影",
+            "归一化取样截面 +0 m",
+            "模型空间 1:1 mm；A3 建议比例 1:10；实际剖切 + 无隐藏线消除投影；协调草案"
+          ],
+          "nativeSavedEdges": 73,
+          "nativeSavedTexts": [
+            "1000 mm",
+            "2203 mm",
+            "CTR 坡道墙｜单位墙面复核 · CTR 坡道墙取样剖面 · 2019-11-02",
+            "世界剖切平面 y=12.5 m；南侧看向 +Y，保留剖切后方真实投影",
+            "归一化取样截面 +0 m",
+            "模型空间 1:1 mm；A3 建议比例 1:10；实际剖切 + 无隐藏线消除投影；协调草案"
+          ],
+          "returnDWGEdges": 73,
+          "returnDWGTexts": [],
+          "returnScaleRelativeToMM": 25.4,
+          "returnedTextCount": 0,
+          "markerRetainedAtOriginalMM": false,
+          "returnedCoordinatesAndTextsPreserved": false,
+          "markerWidthMM": 254,
+          "fcstdSHA256": "e776f460403c22a34aa2a3446d7e41a20abbb7a6e7fe7b14d36344afb54b49fc",
+          "returnedDWGSHA256": "0e7ef9a70caf5b976b4cedc45a8b32af6b9eacc450545a49bf176302ce7f52f1",
+          "returnedDXF": {
+            "insertionUnits": 0,
+            "measurement": 0,
+            "texts": 0,
+            "retainedTA_BIM": 0
+          }
+        },
+        {
+          "edition": "b",
+          "sourceDWG": "08aabf29feb999a8d3208ad959b84dc1a7dae9f327af52bd61ddab7957410205",
+          "initialEdges": 73,
+          "initialTexts": [
+            "1000 mm",
+            "2203 mm",
+            "CTR 坡道墙｜单位墙面复核 · CTR 坡道墙取样剖面 · 2019-11-07",
+            "世界剖切平面 y=12.5 m；南侧看向 +Y，保留剖切后方真实投影",
+            "归一化取样截面 +0 m",
+            "模型空间 1:1 mm；A3 建议比例 1:10；实际剖切 + 无隐藏线消除投影；协调草案"
+          ],
+          "nativeSavedEdges": 74,
+          "nativeSavedTexts": [
+            "1000 mm",
+            "2203 mm",
+            "CTR 坡道墙｜单位墙面复核 · CTR 坡道墙取样剖面 · 2019-11-07",
+            "世界剖切平面 y=12.5 m；南侧看向 +Y，保留剖切后方真实投影",
+            "归一化取样截面 +0 m",
+            "模型空间 1:1 mm；A3 建议比例 1:10；实际剖切 + 无隐藏线消除投影；协调草案"
+          ],
+          "returnDWGEdges": 74,
+          "returnDWGTexts": [],
+          "returnScaleRelativeToMM": 25.4,
+          "returnedTextCount": 0,
+          "markerRetainedAtOriginalMM": false,
+          "returnedCoordinatesAndTextsPreserved": false,
+          "markerWidthMM": 304.8,
+          "fcstdSHA256": "8fba43a37e35e0a0223fe7b97b1f29990cb4f1eac39d3e96bbf4c61d17d172f7",
+          "returnedDWGSHA256": "6580ea80042b7f121ce450d64e7286e1863be64c8b4417c093a64c46bcfda8c7",
+          "returnedDXF": {
+            "insertionUnits": 0,
+            "measurement": 0,
+            "texts": 0,
+            "retainedTA_BIM": 0
+          }
+        },
+        {
+          "edition": "c",
+          "sourceDWG": "1204fab640bda671d6de0b580e9ba0b27e313996fed4bc920d76b2970f2482e1",
+          "initialEdges": 73,
+          "initialTexts": [
+            "1000 mm",
+            "2203 mm",
+            "CTR 坡道墙｜单位墙面复核 · CTR 坡道墙取样剖面 · 2019-11-22",
+            "世界剖切平面 y=12.5 m；南侧看向 +Y，保留剖切后方真实投影",
+            "归一化取样截面 +0 m",
+            "模型空间 1:1 mm；A3 建议比例 1:10；实际剖切 + 无隐藏线消除投影；协调草案"
+          ],
+          "nativeSavedEdges": 74,
+          "nativeSavedTexts": [
+            "1000 mm",
+            "2203 mm",
+            "CTR 坡道墙｜单位墙面复核 · CTR 坡道墙取样剖面 · 2019-11-22",
+            "世界剖切平面 y=12.5 m；南侧看向 +Y，保留剖切后方真实投影",
+            "归一化取样截面 +0 m",
+            "模型空间 1:1 mm；A3 建议比例 1:10；实际剖切 + 无隐藏线消除投影；协调草案"
+          ],
+          "returnDWGEdges": 74,
+          "returnDWGTexts": [],
+          "returnScaleRelativeToMM": 25.4,
+          "returnedTextCount": 0,
+          "markerRetainedAtOriginalMM": false,
+          "returnedCoordinatesAndTextsPreserved": false,
+          "markerWidthMM": 304.8,
+          "fcstdSHA256": "81c3b3b024ecac3c3938d8c0d2a2ab9755d8587f56671fd3d362a07a672e0830",
+          "returnedDWGSHA256": "bf75bfb3d99af511e9cda69f0cbcfc34d54148cf4e8f3b04d8a40f70d7ec9299",
+          "returnedDXF": {
+            "insertionUnits": 0,
+            "measurement": 0,
+            "texts": 0,
+            "retainedTA_BIM": 0
+          }
+        },
+        {
+          "edition": "d",
+          "sourceDWG": "ae4798715ae31c5776b1ac24c91154ddd2fa036b393609d1a61d8fa752b0a4f7",
+          "initialEdges": 73,
+          "initialTexts": [
+            "1000 mm",
+            "2203 mm",
+            "CTR 坡道墙｜单位墙面复核 · CTR 坡道墙取样剖面 · 2020-07-15",
+            "世界剖切平面 y=12.5 m；南侧看向 +Y，保留剖切后方真实投影",
+            "归一化取样截面 +0 m",
+            "模型空间 1:1 mm；A3 建议比例 1:10；实际剖切 + 无隐藏线消除投影；协调草案"
+          ],
+          "nativeSavedEdges": 74,
+          "nativeSavedTexts": [
+            "1000 mm",
+            "2203 mm",
+            "CTR 坡道墙｜单位墙面复核 · CTR 坡道墙取样剖面 · 2020-07-15",
+            "世界剖切平面 y=12.5 m；南侧看向 +Y，保留剖切后方真实投影",
+            "归一化取样截面 +0 m",
+            "模型空间 1:1 mm；A3 建议比例 1:10；实际剖切 + 无隐藏线消除投影；协调草案"
+          ],
+          "returnDWGEdges": 74,
+          "returnDWGTexts": [],
+          "returnScaleRelativeToMM": 25.4,
+          "returnedTextCount": 0,
+          "markerRetainedAtOriginalMM": false,
+          "returnedCoordinatesAndTextsPreserved": false,
+          "markerWidthMM": 304.8,
+          "fcstdSHA256": "cafb21a2da8abaf60b086bcfd829e157325f23c18f948f1a9cbf68c8d07b4ed6",
+          "returnedDWGSHA256": "113c584b21b8f4876ababcb5eaed717ca946f34dc87a05b8ebe161c7b531f70b",
+          "returnedDXF": {
+            "insertionUnits": 0,
+            "measurement": 0,
+            "texts": 0,
+            "retainedTA_BIM": 0
+          }
+        }
+      ]
+    },
+    "professionalSignoff": false
+  },
+  "archive": {
+    "projectId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+    "startingRevision": 117,
+    "finalRevision": 124,
+    "documents": 121,
+    "reviews": 65,
+    "technicalOutcome": "needs-information",
+    "reviewIds": [
+      "document-97a5c352-361a-482c-8da0-accc24097f85",
+      "document-4cff5bd5-6e25-4655-b2fe-933b217c27fe",
+      "document-d2650d2f-890c-4e6a-9697-5073f801bb22",
+      "document-49faa20e-054a-4e47-97c7-9fb772a05e34",
+      "document-2a23dfd4-ee58-48e9-930f-e246cae9750b",
+      "document-bf53f499-6882-4dcc-b48d-b0b280db7e25",
+      "document-d9fa3dd9-7965-4363-a547-f909dbdc657b",
+      "document-01dffd3b-a272-40d2-b619-2f10b61a42a2",
+      "document-9ccdd854-3876-42fe-9c46-e8e4eb5cc56e",
+      "document-e3f3ddb6-5935-4d83-8273-2dceb8d8795b"
+    ],
+    "received": [
+      {
+        "name": "nov02-schedule.pdf",
+        "downloadName": "nov02-schedule.pdf",
+        "sha256": "e0dc64ec11e0a8e465e556e15e7ed36d6823018766d58d8ac0621771979df63c"
+      },
+      {
+        "name": "nov07-S202.dwg",
+        "downloadName": "nov07-S202.dwg",
+        "sha256": "1f2121b36a4bce1446eb4052b71a9a70d5553b4f9314991f08ad6642b92d71aa"
+      },
+      {
+        "name": "aug04-S202.pdf",
+        "downloadName": "aug04-S202.pdf",
+        "sha256": "fee7af18df1331dc4d65a8722b49f5fd1f0fa818bff5c535b94909ada54607e5"
+      },
+      {
+        "name": "CTR-A-model-r2.dwg",
+        "downloadName": "CTR-A-model-r2.dwg",
+        "sha256": "646b45a25f06e2636f4383df725419f66106ec109763e1b27900cf66131f0dfe"
+      },
+      {
+        "name": "CTR-B-model-r3.dwg",
+        "downloadName": "CTR-B-model-r3.dwg",
+        "sha256": "08aabf29feb999a8d3208ad959b84dc1a7dae9f327af52bd61ddab7957410205"
+      },
+      {
+        "name": "CTR-C-model-r4.dwg",
+        "downloadName": "CTR-C-model-r4.dwg",
+        "sha256": "1204fab640bda671d6de0b580e9ba0b27e313996fed4bc920d76b2970f2482e1"
+      },
+      {
+        "name": "CTR-D-model-r5.dwg",
+        "downloadName": "CTR-D-model-r5.dwg",
+        "sha256": "ae4798715ae31c5776b1ac24c91154ddd2fa036b393609d1a61d8fa752b0a4f7"
+      },
+      {
+        "name": "CTR-wall-sections-A3.pdf",
+        "downloadName": "CTR-wall-sections-A3.pdf",
+        "sha256": "dead55ac76d5df4aa87fba159b3947a012a2082062eb91d1d181cd72195c042c"
+      },
+      {
+        "name": "CTR-cad-reception.json",
+        "downloadName": "CTR-cad-reception.json",
+        "sha256": "69f92ea928bfd3f43e858729ec4f0496bd5c7656446eddfd280605e48b653f76"
+      },
+      {
+        "name": "CTR-native-DWG.zip",
+        "downloadName": "CTR-native-DWG.zip",
+        "sha256": "121ae34bdfe6ecf70d875b827b3f1ac7db5bf08dc014e33f2bc846ea39fc4537"
+      }
+    ],
+    "sourceArchiveSHA256": "62d8e76330ff24321c3a04ac46a7dd2f647f6918cc4b1a3668036fd4c54eef1c",
+    "finalArchiveSHA256": "b79520c3bad4e411583ff3fe6b9aadcdc460bdf2c233b058387afd0b17032f8c",
+    "professionalSignoff": false
+  },
+  "upstream": "https://github.com/OpeningDesign/CTR/issues/79",
+  "scenario": "SCN-006",
+  "status": "planned"
+}

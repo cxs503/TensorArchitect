@@ -460,7 +460,9 @@
         "实际SKP/DWG/IFC输入按支持范围转换，单位、坐标、宿主和信息损失可核对。",
         "同版交付自动组织CAD分包任务并归档；按约定软件执行打开、编辑、回存和打印，反馈可追踪。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md"
+      ]
     },
     {
       "id": "SCN-007",
@@ -2110,6 +2112,7 @@
         "dist/core/bim-rules.js",
         "dist/core/design-production.js",
         "dist/core/engineering-delivery.js",
+        "dist/core/native-dwg-normalize.js",
         "dist/core/native-dwg.js",
         "dist/core/photo-drawing-set.js",
         "dist/core/photo-reconstruction.js",
@@ -2119,8 +2122,10 @@
         "dist/design-production-ui.js",
         "dist/engineering-ui.js",
         "dist/native-dwg-ui.js",
+        "dist/native-dwg.html",
         "dist/photo-reconstruction-ui.js",
         "docs/DEVELOPMENT_STATE.md",
+        "docs/NATIVE_DWG_WEB.md",
         "docs/planning/IMPLEMENTATION_MAP.md",
         "docs/planning/platform-plan.json",
         "docs/work-packages/WP-006/",
@@ -2132,6 +2137,7 @@
         "tests/bim-exchange.test.mjs",
         "tests/bim-federation.test.mjs",
         "tests/cde-service.test.mjs",
+        "tests/native-dwg-normalize.test.mjs",
         "tests/photo-drawing-workspace.test.mjs",
         "tests/photo-reconstruction-integration.test.mjs",
         "tests/photo-reconstruction.test.mjs",
@@ -2144,7 +2150,8 @@
       ],
       "evidencePaths": [
         "docs/work-packages/WP-004/coupled-production-20261210/validation.json",
-        "docs/work-packages/WP-004/coupled-production-20261210/browser.json"
+        "docs/work-packages/WP-004/coupled-production-20261210/browser.json",
+        "docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md"
       ]
     },
     {

@@ -52,13 +52,53 @@ export function nativeDwgGroupedRecords(p){
 function one(p,code,fallback){const values=p.filter(x=>x[0]===code);if(values.length>1)fail('DXF 单值属性重复：'+code);return values.length?values[0][1]:fallback;}
 const val=(p,c,d=0)=>rounded(one(p,c,d));
 const vector=(p,c,defaults=[0,0,0])=>[val(p,c,defaults[0]),val(p,c+10,defaults[1]),val(p,c+20,defaults[2])];
-function entity(item,{readback=false}={}){
+// BIM exports declare the two empty layout blocks and keep all geometry in ENTITIES.
+function modelSpaceOwner(sections) {
+ const table=nativeDwgGroupedRecords(sections.get('TABLES')??[]);
+ const spaces=table.filter(r=>r.type==='BLOCK_RECORD');
+ const controls=table.filter(r=>r.type==='TABLE'&&one(r.pairs,2,'')==='BLOCK_RECORD');
+ if(controls.length!==1||controls[0].pairs.some(([c])=>![2,5,70,100,330].includes(c))||val(controls[0].pairs,70)!==2)fail('布局块记录目录无效');
+ const tableOwner=one(controls[0].pairs,5,'');
+ const blocks=nativeDwgGroupedRecords(sections.get('BLOCKS'));
+ if(spaces.length!==2||blocks.length!==4)fail('只支持模型空间与图纸空间的空块定义');
+ const names=new Set(['*MODEL_SPACE','*PAPER_SPACE']),handles=new Set();
+ let modelOwner;
+ for(let i=0;i<blocks.length;i+=2){
+  const begin=blocks[i],end=blocks[i+1];
+  const name=one(begin.pairs,2,'').toUpperCase();
+  const record=spaces.find(r=>one(r.pairs,2,'').toUpperCase()===name);
+  const owner=one(record?.pairs??[],5,'');
+  if(!names.delete(name)||!record||!owner||begin.type!=='BLOCK'||end.type!=='ENDBLK')fail('布局块的名称或边界无效');
+  if(!tableOwner||one(record.pairs,330,'')!==tableOwner||record.pairs.some(([c])=>![2,5,70,100,330].includes(c))||val(record.pairs,70)!==0)fail('布局块记录含未支持的属性');
+  if(begin.pairs.some(([c])=>![1,2,3,5,8,10,20,30,70,100,330].includes(c))||end.pairs.some(([c])=>![5,8,100,330].includes(c)))fail('布局块含未支持的属性');
+  if(one(begin.pairs,3,'').toUpperCase()!==name||one(begin.pairs,1,'')!==''||val(begin.pairs,70)!==0||vector(begin.pairs,10).some(n=>n!==0))fail('布局块含外部引用或非默认原点');
+  if(![begin,end].every(r=>one(r.pairs,330,'')===owner&&one(r.pairs,8,'0')==='0'))fail('布局块所属空间不一致');
+  for(const handle of [owner,one(begin.pairs,5,''),one(end.pairs,5,'')]){
+   if(!/^[0-9A-F]+$/i.test(handle)||handles.has(handle.toUpperCase()))fail('布局块句柄无效或重复');
+   handles.add(handle.toUpperCase());
+  }
+  if(name==='*MODEL_SPACE')modelOwner=owner;
+ }
+ return modelOwner;
+}
+function bimProperties(p,readback) {
+ const i=p.findIndex(([code])=>code>=1000);
+ if(i<0)return null;
+ if(readback&&p[i][1]!=='TA_BIM'&&!p.some(([c,v])=>c===1001&&v==='TA_BIM'))return null;
+ const tail=p.slice(i);
+ if(tail[0][0]!==1001||tail[0][1]!=='TA_BIM'||tail.length<2||tail.slice(1).some(([c,v])=>c!==1000||!v.length||v.length>255))fail('只支持 TA_BIM 的字符串扩展数据');
+ return tail.slice(1).map(([,v])=>unicode(v));
+}
+function entity(item,{readback=false,modelOwner}={}){
  const p=item.pairs,t=item.type;if(!TYPES.has(t))fail('尚不支持图元 '+t);
- const common=[5,8,6,62,370,48,60,420,440,210,220,230,39,67,410,100,330];
+ const properties=bimProperties(p,readback);
+ if(modelOwner&&one(p,330,'')!==modelOwner)fail('图元未归属已声明的模型空间');
+ const common=[...(properties?[1000,1001]:[]),5,8,6,62,370,48,60,420,440,210,220,230,39,67,410,100,330];
  const specific={LINE:[10,20,30,11,21,31],CIRCLE:[10,20,30,40],TEXT:[10,20,30,11,21,31,1,40,50,41,51,7,72,73,71],LWPOLYLINE:[90,70,43,38,10,20,40,41,42]};
  if(!readback){const allowed=new Set([...common,...specific[t]]);for(const [code]of p)if(!allowed.has(code))fail('本版不支持图元属性组码 '+code);}
  if(val(p,67,0)!==0||one(p,410,'Model')!=='Model')fail('目前只支持模型空间图元');
  const rec={type:t,layer:unicode(one(p,8,'0')),linetype:String(one(p,6,'BYLAYER')).toUpperCase(),color:val(p,62,256),lineweight:val(p,370,-1),linetypeScale:val(p,48,1),invisible:val(p,60,0),trueColor:one(p,420,null)===null?null:val(p,420),transparency:one(p,440,null)===null?null:val(p,440),extrusion:vector(p,210,[0,0,1]),thickness:val(p,39,0)};
+ if(properties)rec.bimProperties=properties;
  if(t==='LINE'){rec.start=vector(p,10);rec.end=vector(p,11);}
  if(t==='CIRCLE'){rec.center=vector(p,10);rec.radius=val(p,40);if(rec.radius<=0)fail('圆半径必须大于零');}
  if(t==='TEXT'){
@@ -78,15 +118,17 @@ function entity(item,{readback=false}={}){
 export function inspectNativeDwgDXF(content,{readback=false}={}){
  const s=sections(pairs(content,readback));
  if(!s.has('HEADER')||!s.has('ENTITIES'))fail('DXF 缺少 HEADER 或 ENTITIES');
- if(!readback)for(const [name,data]of s){if(!['HEADER','TABLES','ENTITIES'].includes(name)&&data.length)fail('本版暂不支持含 '+name+' 扩展段的 DXF；请使用平台导出的独立图纸');}
+ const modelOwner=!readback&&s.get('BLOCKS')?.length?modelSpaceOwner(s):undefined;
+ if(!readback)for(const [name,data]of s){if(!['HEADER','TABLES','ENTITIES','BLOCKS'].includes(name)&&data.length)fail('本版暂不支持含 '+name+' 扩展段的 DXF；请使用平台导出的独立图纸');}
  const header=new Map();let key=null;
  for(const p of s.get('HEADER')){if(p[0]===9){key=p[1];if(header.has(key))fail('DXF 头变量重复');header.set(key,[]);}else if(key)header.get(key).push(p);}
  if(val(header.get('$INSUNITS')??[],70,0)!==4)fail('DXF 必须明确声明毫米单位（$INSUNITS=4）');
- const records=nativeDwgGroupedRecords(s.get('ENTITIES')).map(item=>entity(item,{readback}));
+ const records=nativeDwgGroupedRecords(s.get('ENTITIES')).map(item=>entity(item,{readback,modelOwner}));
  if(!records.length||records.length>NATIVE_DWG_LIMITS.entities)fail('图元为空或数量超过限制');
- const layers=new Map(),styles=new Map(),linetypes=new Map();
+ const layers=new Map(),styles=new Map(),linetypes=new Map(),appIds=new Set();
  for(const item of nativeDwgGroupedRecords(s.get('TABLES')??[])){
   const p=item.pairs;if(item.type==='LAYER'){const name=unicode(one(p,2,''));if(layers.has(name))fail('图层名称重复');layers.set(name,{name,color:val(p,62,7),linetype:String(one(p,6,'CONTINUOUS')).toUpperCase(),flags:val(p,70,0),lineweight:val(p,370,-3),plot:val(p,290,1),trueColor:one(p,420,null)===null?null:val(p,420)});}
+  if(item.type==='APPID')appIds.add(one(p,2,''));
   if(item.type==='LTYPE'){const name=String(one(p,2,'')).toUpperCase();if(linetypes.has(name))fail('线型名称重复');linetypes.set(name,{name,description:one(p,3,''),flags:val(p,70,0),pattern:p.filter(([code])=>[72,73,40,49,74].includes(code)).map(([code,value])=>[code,rounded(value)])});}
   if(item.type==='STYLE'){const name=String(one(p,2,'')).toUpperCase();if(styles.has(name))fail('文字样式重复');styles.set(name,{name,font:one(p,3,'txt'),bigfont:one(p,4,''),height:val(p,40,0),width:val(p,41,1),oblique:val(p,50,0),flags:val(p,70,0),generationFlag:val(p,71,0)});}
  }
@@ -94,13 +136,14 @@ export function inspectNativeDwgDXF(content,{readback=false}={}){
  if(!layers.has('Defpoints'))layers.set('Defpoints',{name:'Defpoints',color:7,linetype:'CONTINUOUS',flags:0,lineweight:-3,plot:0,trueColor:null});
  if(!styles.has('STANDARD'))styles.set('STANDARD',{name:'STANDARD',font:'txt',bigfont:'',height:0,width:1,oblique:0,flags:0,generationFlag:0});
  for(const name of ['BYBLOCK','BYLAYER','CONTINUOUS'])if(!linetypes.has(name))linetypes.set(name,{name,description:name==='CONTINUOUS'?'Solid line':'',flags:0,pattern:[[72,65],[73,0],[40,0]]});
- for(const record of records){if(!layers.has(record.layer))fail('图层定义缺失：'+record.layer);if(record.type==='TEXT'&&!styles.has(record.style))fail('文字样式定义缺失：'+record.style);}
+ for(const record of records){if(record.bimProperties&&!appIds.has('TA_BIM'))fail('缺少 TA_BIM 扩展数据注册表');if(!layers.has(record.layer))fail('图层定义缺失：'+record.layer);if(record.type==='TEXT'&&!styles.has(record.style))fail('文字样式定义缺失：'+record.style);}
  const layerRecords=[...layers.values()].sort((a,b)=>a.name.localeCompare(b.name)),styleRecords=[...styles.values()].sort((a,b)=>a.name.localeCompare(b.name)),linetypeRecords=[...linetypes.values()].sort((a,b)=>a.name.localeCompare(b.name));
  records.sort((a,b)=>stable(a).localeCompare(stable(b)));
- return {units:'mm',insunits:4,measurement:val(header.get('$MEASUREMENT')??[],70,1),globalLinetypeScale:val(header.get('$LTSCALE')??[],40,1),entityCount:records.length,entityCounts:records.reduce((o,r)=>(o[r.type]=(o[r.type]??0)+1,o),{}),records,layers:layerRecords,styles:styleRecords,linetypes:linetypeRecords,plotStyleMode:val(header.get('$PSTYLEMODE')??[],290,1),lineweightDisplay:val(header.get('$LWDISPLAY')??[],290,0),texts:records.filter(r=>r.type==='TEXT').map(r=>r.text).sort()};
+ return {lengthFormat:header.has('$LUNITS')?val(header.get('$LUNITS'),70):null,lengthPrecision:header.has('$LUPREC')?val(header.get('$LUPREC'),70):null,units:'mm',insunits:4,measurement:val(header.get('$MEASUREMENT')??[],70,1),globalLinetypeScale:val(header.get('$LTSCALE')??[],40,1),entityCount:records.length,entityCounts:records.reduce((o,r)=>(o[r.type]=(o[r.type]??0)+1,o),{}),records,layers:layerRecords,styles:styleRecords,linetypes:linetypeRecords,plotStyleMode:val(header.get('$PSTYLEMODE')??[],290,1),lineweightDisplay:val(header.get('$LWDISPLAY')??[],290,0),texts:records.filter(r=>r.type==='TEXT').map(r=>r.text).sort()};
 }
 export function compareNativeDwgDXF(source,readback){
  const checks=['units','insunits','measurement','globalLinetypeScale','entityCount','entityCounts','records','layers','styles','linetypes','plotStyleMode','lineweightDisplay','texts'].map(name=>({name,passed:stable(source[name])===stable(readback[name])}));
+ for(const name of ['lengthFormat','lengthPrecision'])if(source[name]!=null)checks.push({name,passed:source[name]===readback[name]});
  return {passed:checks.every(x=>x.passed),checks,comparisonResolutionMm:1e-7,scope:'supported modelspace entities, effective layers/styles/linetypes, units and display settings'};
 }
 export function createNativeDwgExample(){
