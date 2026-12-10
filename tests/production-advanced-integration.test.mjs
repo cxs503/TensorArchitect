@@ -95,3 +95,4 @@ test('explicit open-hole mesh uses the same Agent and production task, actual me
 // Register nested professional and project regressions in the normal test gate.
 import './plumbing/gravity-drainage.test.mjs';
 import './project-tasks/gravity-drainage-production.test.mjs';
+import './project-tasks/coupled-production.test.mjs';

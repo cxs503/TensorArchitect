@@ -1,0 +1,147 @@
+{
+  "format": "tensorarchitect-coupled-production-validation",
+  "schemaVersion": 1,
+  "status": "passed-bounded-scenario",
+  "recordedAt": "2026-12-10T05:45:40.715630+00:00",
+  "issue": 73,
+  "auditBase": "b7f412e620f7bb8c53fdbf5bb7c9377356bae594",
+  "integrationBase": "d8257b3e4707d373baed4b959900b79c8ec3fe53",
+  "workPackages": [
+    "WP-004",
+    "WP-006",
+    "WP-010"
+  ],
+  "scenario": "SCN-018",
+  "scope": "Public synthetic explicit shared-DOF model; real Agent/production tasks, typed dependencies, complete results and stage files. Not automatic BIM mapping, real-project approval or construction design.",
+  "sourceHashes": {
+    "dist/core/structural/coupled-production-tools.js": "9f6e31ee77182e7f0f02e317b473210102817198c51f3f27237468fce1369267",
+    "dist/core/structural/plate-frame-coupling.js": "a7dd78b08b56785170440a12a8a76725941a5239119777dbc4d9221c17f0b4bf",
+    "dist/core/production-tools.js": "327b078f836419359a8188643ddf0252a987668aaef5ccabc151f0411cf59ed0",
+    "dist/core/agent-tool-catalog.js": "4c7fbd687d92e07eecc32a6bf38a41c6f9dcb269d5da36c653fe07a4f8441986",
+    "dist/core/design-production.js": "d6384082a4a6dc0eca68a6596c2220bc8ec33b076e7a6281d097501758206a4d",
+    "tests/project-tasks/coupled-production.test.mjs": "709689f08c6e961fa3981f8c70ea7a0ab665ad7740210e8c7061116d9c550416",
+    "tests/production-advanced-integration.test.mjs": "e32e9fa9e98f23408074758c20346c0bdb98e6a2becec1aef4e23be51234b989",
+    "tests/design-production.test.mjs": "62cc773c778fbfec7940a636dede7eb78c2c98496b4d2c36a25dc6c73fb7edec",
+    "scripts/validate-project-coupled-production.mjs": "9bf0cfbd13c746a1c58ea45091b016d8f043174fda7e0a90ac4c6d2cc8ff6dbd",
+    "tests/specialist-test-registration.test.mjs": "5dc23e11264582c59d8c294806d670a17e176354fc2ab605ee05eceec8d7a1b9",
+    "tests/mep-system-design.test.mjs": "bda87d5e0858ba8e12a3fe1c7b736cb5e4295022d8e8d64fd8fe99e25dc8f7ce",
+    "tests/bim-engineering.test.mjs": "f438f22409635e371d5f0149f6e1c43efde0a97390a6582dc7b54c4375d2d809",
+    ".github/workflows/verify.yml": "029b0ee116d799fe4677fed512c252f49cd6a7f3ca603d55ce6afdf38bfb8142"
+  },
+  "targetedNode": {
+    "command": "node --test tests/project-tasks/coupled-production.test.mjs",
+    "runtime": "Node v24.22.3",
+    "passed": 10,
+    "failed": 0,
+    "log": "node-coupled-targeted.log"
+  },
+  "pending": [
+    "exact proposed-source CI"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "deployed": false,
+  "browser": {
+    "status": "passed",
+    "startedAt": "2026-12-10T05:46:29.391Z",
+    "finishedAt": "2026-12-10T05:47:35.142Z",
+    "browser": "158.0.8127.0",
+    "checksPassed": 11,
+    "report": "browser.json",
+    "sha256": "5b082fc123544678a1fd07776f0209e6f21621eeae8a56c1b3542bb64cd7b104",
+    "servedSourcesUnchanged": 85,
+    "sourceChanges": [],
+    "serverMutations": [],
+    "pageErrors": [],
+    "files": 63,
+    "csvTables": 25,
+    "calculationBooks": 2,
+    "geometryProjections": 6,
+    "command": "ARCHITECT_PLAYWRIGHT_ENTRY=/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs ARCHITECT_CHROMIUM_PATH=/tmp/chromium node scripts/validate-project-coupled-production.mjs --output /tmp/tensorarchitect-coupled-production-local/browser.json"
+  },
+  "integrationTargeted": {
+    "command": "node --test tests/design-production.test.mjs tests/production-advanced-integration.test.mjs",
+    "passed": 50,
+    "failed": 0,
+    "log": "integration-targeted-final.log"
+  },
+  "retainedFailures": [
+    {
+      "report": "node-full-first.json",
+      "log": "node-full-first.log",
+      "tests": 1689,
+      "passed": 1688,
+      "failed": 1,
+      "reason": "Exact discoverable-tool count remained 36 after two new tools were registered; updated to 38, retaining all 28 historical actual sample tasks and numerical assertions."
+    },
+    {
+      "report": "checker-corrections.json",
+      "details": "Original browser reports retain diagnostic-name and small-book-format checker failures; existing product contract was verified without relaxing numerical or file completeness criteria."
+    }
+  ],
+  "reviewedParallelHandoffs": [
+    {
+      "pr": 69,
+      "head": "355e6fbc22d6a443bd6882cf2f1d4088db7d9f65",
+      "testsPassed": 5,
+      "testsFailed": 0,
+      "log": "pr69-author-tests.log",
+      "exactHeadPRWorkflow": 48479623055,
+      "scope": "Unchanged bounded independent kernel; task/BIM integration not claimed."
+    },
+    {
+      "pr": 70,
+      "head": "7532c096bad2fa7d28fac218fee7dfcaaa5ab966",
+      "testsPassed": 7,
+      "testsFailed": 0,
+      "log": "pr70-author-tests.log",
+      "exactHeadPRWorkflow": 48479638571,
+      "scope": "Unchanged bounded independent kernel; task/BIM integration not claimed."
+    },
+    {
+      "pr": 72,
+      "head": "03597d93b366071917223ab2202c270fd62bd2b3",
+      "testsPassed": 5,
+      "testsFailed": 0,
+      "log": "pr72-author-tests.log",
+      "exactHeadPRWorkflow": 48480840358,
+      "scope": "Unchanged bounded independent kernel; task/BIM integration not claimed."
+    },
+    {
+      "pr": 74,
+      "head": "3b2d6ee765ba45f9d29bf38c58d753a1051d033b",
+      "testsPassed": 7,
+      "testsFailed": 0,
+      "log": "pr74-author-tests.log",
+      "exactHeadPRWorkflow": 48481099931,
+      "scope": "Unchanged bounded independent kernel; task/BIM integration not claimed."
+    }
+  ],
+  "currentLiveObservation": "live-observation.json",
+  "parallelIntegrationPolicy": "Preserve four reviewed head commits as additional parents; original twelve worker blobs unchanged; register their tests in shared root entries. Final exact integrated source CI is still required.",
+  "testRegistration": {
+    "command": "node --test --test-reporter=tap tests/specialist-test-registration.test.mjs",
+    "passed": 3,
+    "failed": 0,
+    "parser": "esbuild 0.28.2",
+    "rootSuites": 150,
+    "nestedSuites": 20,
+    "unregistered": [],
+    "log": "specialist-test-registration.tap",
+    "scope": "parse-only static test-to-test module reachability, not an execution or engineering acceptance claim"
+  },
+  "fullIntegratedNode": {
+    "startedAt": "2026-12-10T05:57:43.544762+00:00",
+    "command": "npm test",
+    "node": "v24.22.3",
+    "python": "/tmp/tensorarchitect-qa-venv/bin/python",
+    "log": "node-full-integrated.log",
+    "baseCommit": "d8257b3e4707d373baed4b959900b79c8ec3fe53",
+    "exitCode": 0,
+    "finishedAt": "2026-12-10T05:59:02.859220+00:00",
+    "passed": 1716,
+    "failed": 0,
+    "skipped": 0,
+    "cancelled": 0
+  }
+}

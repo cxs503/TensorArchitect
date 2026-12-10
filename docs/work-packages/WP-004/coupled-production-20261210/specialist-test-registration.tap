@@ -1,0 +1,29 @@
+TAP version 13
+# Subtest: every nested specialist suite is statically reachable from the actual root test entry points
+ok 1 - every nested specialist suite is statically reachable from the actual root test entry points
+  ---
+  duration_ms: 310.602154
+  type: 'test'
+  ...
+# {"parser":"esbuild 0.28.2","rootSuites":150,"nestedSuites":20,"parsedSuites":170,"unregistered":[],"scope":"parse-only static test-to-test registration; no specialist suite executed by this gate"}
+# Subtest: parser retains static side effects, unused bindings and re-exports through transitive cycles without executing fixtures
+ok 2 - parser retains static side effects, unused bindings and re-exports through transitive cycles without executing fixtures
+  ---
+  duration_ms: 7.940379
+  type: 'test'
+  ...
+# Subtest: comments, strings, templates, dynamic imports and unreachable cycles cannot register specialist suites
+ok 3 - comments, strings, templates, dynamic imports and unreachable cycles cannot register specialist suites
+  ---
+  duration_ms: 8.03343
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 507.05349

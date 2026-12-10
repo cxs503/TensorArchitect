@@ -1,0 +1,10 @@
+{
+  "source": "b7f412e620f7bb8c53fdbf5bb7c9377356bae594",
+  "case": "identical saturated 60C inlet streams at 101325 Pa",
+  "expected": "same admissible air state",
+  "status": "reproduced-existing-failure",
+  "error": {
+    "name": "RangeError",
+    "message": "temperatureC: range [0,60]"
+  }
+}

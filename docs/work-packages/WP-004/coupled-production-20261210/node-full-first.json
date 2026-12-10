@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-12-10T05:45:40.985022+00:00",
+  "command": "npm test",
+  "node": "v24.22.3",
+  "python": "/tmp/tensorarchitect-qa-venv/bin/python",
+  "log": "/tmp/tensorarchitect-progress-20261210/node-full-first.log",
+  "exitCode": 1,
+  "finishedAt": "2026-12-10T05:47:02.421534+00:00"
+}

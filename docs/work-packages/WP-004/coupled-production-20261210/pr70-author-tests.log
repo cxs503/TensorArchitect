@@ -1,0 +1,15 @@
+✔ box distance: diagonal AABB false positive, crossing, parallel, corner and endpoint (2.508587ms)
+✔ finite segment pair: skew, crossing, collinear, parallel and endpoint witnesses (1.078106ms)
+✔ 240 deterministic independent references, symmetry and witness geometry (71.514878ms)
+✔ current model world offsets, physical insulation, headroom and reserved space (12.130768ms)
+✔ contact, true envelope conflict, exact required clearance, positive margin (4.04536ms)
+✔ actual save/edit/reopen, same-revision content change still rejected by hash (5.262908ms)
+✔ fail closed on missing sources, invalid geometry or host, duplicate pairs and bounded domain (13.662177ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 295.554434

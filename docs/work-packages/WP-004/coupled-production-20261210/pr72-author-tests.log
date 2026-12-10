@@ -1,0 +1,15 @@
+critical {"current":1000,"energy":500000,"capacity":250000,"section":7.0710678118654755}
+dense reference max relative error 5.667195073975941e-16
+✔ critical interior knot fails while both outer endpoints pass (2.74143ms)
+✔ constant, inverse-square, partial segment and one-current analytic cases (0.689233ms)
+✔ independent dense log grid and exact knots across four curve cases (20.254258ms)
+✔ independent device/duration/coverage checks prevent false thermal pass (0.590847ms)
+✔ reject invalid sources, curves, ranges, unsupported devices and nonfinite values (1.258629ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173.639784

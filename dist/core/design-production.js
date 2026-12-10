@@ -82,8 +82,8 @@ export function createProductionTask(toolId,{taskId='task-1',project=null,exampl
 }
 export function createProductionExample(){
  const w=createDesignProduction({project:createBimDemoProject(),name:'全专业生产流程合成验证（非委托项目）'});
- // Plate tools have a separate explicit source-bound regression, not part of the historical all-profession sample.
- for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','plumbing.gravity-drainage.bim'].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
+ // Explicit plate, coupling and drainage inputs have separate regressions; retain the historical sample's declared scope.
+ for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim'].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
  return normalizeDesignProduction(w);
 }
 function issue(kind,message,extra={}){return {id:kind+'-'+(extra.taskId??extra.parameterId??'project'),kind,message,...extra};}

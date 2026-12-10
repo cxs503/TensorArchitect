@@ -1,0 +1,25 @@
+{
+  "observedAtUTC": "2026-12-10T05:54:36.598964+00:00",
+  "url": "https://tensorarchitect.cxs503.workers.dev/build-info.json",
+  "status": 200,
+  "sha256": "97bfa589ec85227c9d55f2220ea66c24aa0c0d89e76433164bd01ae637e06381",
+  "bytes": 42401,
+  "observedMethods": [
+    "GET"
+  ],
+  "runtimeMutation": false,
+  "buildInfoFile": "live-build-info.json",
+  "reportedBuild": {
+    "version": "0.22.0",
+    "generatedAt": "2026-12-10T01:08:24.418Z",
+    "sourceRevision": "40f960e10b095a81988e903f42ad4155000c93b2",
+    "releaseId": "2d17e0ee-a0ea-4735-a36a-ea342537992b",
+    "sourceDirty": true,
+    "sourceContentSHA256": "ede896c75a0863d5a2606dbc461fbc6ad2d8196256c91b4b8b3ec0c1cbb04abb",
+    "tests": {
+      "passed": 1612,
+      "failed": 0
+    },
+    "verificationStatus": "software-checks-passed"
+  }
+}

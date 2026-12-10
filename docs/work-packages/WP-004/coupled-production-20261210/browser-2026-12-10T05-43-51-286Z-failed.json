@@ -1,0 +1,196 @@
+{
+  "format": "tensorarchitect-project-coupled-production-browser",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-10T05:43:51.286Z",
+  "scope": "Local HTTP, actual Chromium and IndexedDB; existing project shell, production tool filter, complete JSON editors and actual two coupled solvers. Public four-column analytical fixtures, no BIM-derived analytical model. Independent Python ZIP/CSV/CAD inspection and byte hashing. No private input, remote model, cloud project write, engineering signoff or complete-building acceptance.",
+  "traceability": {
+    "issue": 73,
+    "workPackages": [
+      "WP-004",
+      "WP-006",
+      "WP-010"
+    ],
+    "scenario": "SCN-018"
+  },
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false,
+  "productionWrites": false,
+  "command": {
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "arguments": [
+      "/workspace/scratch/4cf20b824f41/TensorArchitect-progress/scripts/validate-project-coupled-production.mjs",
+      "--output",
+      "/tmp/tensorarchitect-coupled-production-local/browser.json"
+    ],
+    "runtimeEnvironment": {
+      "ARCHITECT_PLAYWRIGHT_ENTRY": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs",
+      "ARCHITECT_CHROMIUM_PATH": "/tmp/chromium",
+      "CODEX_PRIMARY_RUNTIME_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+    }
+  },
+  "checks": [
+    {
+      "name": "The existing project shell creates a local project and carries its identity to an empty production workspace",
+      "status": "passed",
+      "publicSynthetic": true,
+      "projectId": "platform-0fb23d1d-45c9-45e1-8c10-e8b447ca6f03",
+      "projectName": "公开合成耦合结构 · 浏览器阶段验收",
+      "BIMBinding": null,
+      "inputFactory": "dist/core/structural/coupled-production-tools.js#createCoupledProductionExample",
+      "solverResultsInjected": false
+    },
+    {
+      "name": "Both registered coupled tools are selectable through the existing structural filter and editable task form",
+      "status": "passed",
+      "toolIds": [
+        "structure.plate-frame.coupled",
+        "structure.wall-plate-frame.coupled"
+      ],
+      "taskIds": [
+        "task-1",
+        "task-2"
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "serverMutations": [],
+  "unavailableAPIReads": [
+    "/api/agent/status",
+    "/api/agent/tasks",
+    "/api/agent/modules",
+    "/api/agent/status",
+    "/api/agent/tasks",
+    "/api/agent/modules",
+    "/api/production-workspaces/status",
+    "/api/production-workspaces"
+  ],
+  "blockedExternalRequests": [],
+  "downloads": [
+    {
+      "name": "TensorArchitect-Design-Production.zip",
+      "path": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-43-51-286Z-downloads/missing-model-stage.zip",
+      "bytes": 40926,
+      "sha256": "44a044c5320b38e2eaa05c7e4678f92a7a6e24cc65a0579603061404a7a84ff0"
+    }
+  ],
+  "sourceChanges": [],
+  "sourceCommit": "b7f412e620f7bb8c53fdbf5bb7c9377356bae594",
+  "browser": "158.0.8127.0",
+  "fixture": {
+    "publicSynthetic": true,
+    "projectId": "platform-0fb23d1d-45c9-45e1-8c10-e8b447ca6f03",
+    "projectName": "公开合成耦合结构 · 浏览器阶段验收",
+    "BIMBinding": null,
+    "inputFactory": "dist/core/structural/coupled-production-tools.js#createCoupledProductionExample",
+    "solverResultsInjected": false
+  },
+  "status": "failed",
+  "error": {
+    "name": "AssertionError",
+    "message": "The input did not match the regular expression /model|模型/i. Input:\n\n'coupling 必须为普通对象'\n",
+    "stack": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /model|模型/i. Input:\n\n'coupling 必须为普通对象'\n\n    at file:///workspace/scratch/4cf20b824f41/TensorArchitect-progress/scripts/validate-project-coupled-production.mjs:254:84"
+  },
+  "failurePage": {
+    "url": "http://127.0.0.1:41659/design-production.html?platformProject=platform-0fb23d1d-45c9-45e1-8c10-e8b447ca6f03",
+    "readyState": "complete",
+    "project": "公开合成耦合结构 · 浏览器阶段验收 · S0 资料接收 · 本机项目",
+    "notice": "当前项目的输入和未完成编辑已保存；计算成果恢复后需重新生成。",
+    "error": "",
+    "taskStates": [
+      "待补输入 / 上游阻断",
+      "待补输入 / 上游阻断"
+    ]
+  },
+  "failureScreenshot": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-43-51-286Z-failure.png",
+  "finishedAt": "2026-12-10T05:43:57.228Z",
+  "sourceHashes": {
+    "scripts/validate-project-coupled-production.mjs": "e1d467e64194e671870a0451ea1b1a0babb2f2afaa313a53cfbcdb09bf44ab72",
+    "dist/agent-ui.js": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0",
+    "dist/agent.css": "ef4341f0d982fb3ce319424839ad927d84fed697d369234faff8d1dd473cf0be",
+    "dist/assets/courtyard-blender-hero.jpg": "6e65bedb8cbe499a4816961ed4703dbad2bbd4d4ae24f91cb1dcb939d634914a",
+    "dist/building-viewer.js": "41b1f7517e973172c994221a66dc3e70f3c1d34d7450c55c012fa63ed682b3d9",
+    "dist/construction.css": "bd4b80b6546ed581a390baad2b63694ace92e8566efab4df742f1cd8da30df00",
+    "dist/core/agent-scene.js": "43bdd9a905eb1bdf2bb32d85a0eb34d39f64144184621477880ea23e9af439ae",
+    "dist/core/architectural-design.js": "2d208d8769d46827f193d7dba44f072d43fdf8569b5979b85e34aec74c88284d",
+    "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+    "dist/core/bim-drawings.js": "ae7425c0e4898f25f33f8a78390f0c5ad8649741fe3a9b6c0f2bc89057b91d2c",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+    "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+    "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d",
+    "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+    "dist/core/bim-measurement.js": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5",
+    "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+    "dist/core/bim-model.js": "5241194a48c373f774254394ffd5906eef013e3b803ec0a5ac3b31b3a15b3fe0",
+    "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
+    "dist/core/bim-rules.js": "a1a6bf2f2198db438ed6400bbec63526071c28c4a5f3a59e98e61bc1c984b24d",
+    "dist/core/bim-schema.js": "53c6d1de485643f27c369c24972d93557d9f5e505c014ceb736c0a4d37a2966c",
+    "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+    "dist/core/browser-ids.js": "089b6fc3de713650deeba427dd617349ea5dd204ffeaf101b487f50ddd6f0140",
+    "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+    "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+    "dist/core/building-io.js": "e353bfce13a1fbc9575b3e30f350a9f7d9b0a609595a50d0a683a28396a39085",
+    "dist/core/building-library.js": "44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d",
+    "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+    "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+    "dist/core/building-thermal-tools.js": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+    "dist/core/construction-cost.js": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1",
+    "dist/core/construction-workflow.js": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93",
+    "dist/core/design-calculations.js": "174b9eb1167b2a1954e4c78264824583c6489e116f893e4407f9efc64a94659c",
+    "dist/core/design-production.js": "d6384082a4a6dc0eca68a6596c2220bc8ec33b076e7a6281d097501758206a4d",
+    "dist/core/engineering-delivery.js": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b",
+    "dist/core/mep-advanced-tools.js": "107589161d2d3cf8ffcd4883cfef3bb6ba43f687732a7f736eb3c090473d169b",
+    "dist/core/mep-system-design.js": "c5737b8c950c45c3db189443038d535b99daf279689f8ff32023784b4d91ce4f",
+    "dist/core/operational-energy.js": "3489308bd8aa7a49aa988fec51d2d581c6d0007428398f80acc557c9e184998a",
+    "dist/core/platform-project.js": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+    "dist/core/plumbing/gravity-drainage.js": "24dc5ad2e5adeb912a2e42ec95c8c566a587cbe59bd5fc48df0d63f0ac05e0ed",
+    "dist/core/production-cad-batches.js": "d83085a5d69c61f94c38ecbab726306b26d4f824c92513251812909ba0df3a98",
+    "dist/core/production-cloud.js": "2bae0302e5ae79dc397a72afcaa86a909dd6ded2bc1a91f8bf42d5256d5d5bb9",
+    "dist/core/production-data.js": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9",
+    "dist/core/production-drawings.js": "6fd2e48beff9a461a4a0c08363b3d39d064f9538163938c3b2b44dcea0509119",
+    "dist/core/production-tools.js": "327b078f836419359a8188643ddf0252a987668aaef5ccabc151f0411cf59ed0",
+    "dist/core/production-unit-conversion.js": "d26b3d091211b2b4aadfcdbcfcd73a5a049cca3bc11a8a9fa1b319628319c7c7",
+    "dist/core/project-delivery/production-baseline.js": "943476a6059492b68d98a265dd21ecdb8b0eec4c79cf7709969bdf4bb6124c89",
+    "dist/core/project-dossier.js": "b0f62e963251d3be05a716cfc9f9a976629be5413919dc0c0bbd526435f5a444",
+    "dist/core/project-intake-storage.js": "3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7",
+    "dist/core/project-migration/engineering-evidence.js": "65cd765192f6ebc985d1c21d764635330ed6bfbe7ef86e1320896cdc2df6b877",
+    "dist/core/project-migration/engineering-production.js": "f8f5fa28601bc5fb3bb6601599d6f03948d0a4f5675cd874641307ded8705e30",
+    "dist/core/project-structural-workflow.js": "230f6b01c8faf5f677d3763e92451f9f0ef326f109b961f6552a08f439e4d46d",
+    "dist/core/project-tasks/gravity-drainage-production.js": "962a9b8e9db63425239560fc15aae3859c046754da3eec3256a3752ca3c55cd6",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/core/project/platform-schema.js": "ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d",
+    "dist/core/project/platform-storage.js": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+    "dist/core/project/workspace-navigation.js": "4186627bd7e9356259fbe6a77d3083ae97b59b42608ee36684a589993f07ec3d",
+    "dist/core/reinforcement-design.js": "b7eb0fc829718080f694ec6a584adb9d2d90af255e7196fe4381bad25d6fd370",
+    "dist/core/structural-advanced-tools.js": "0acecaf1604acead09cf5ab724a2125df3ba04a8f486abde3deda0ee527f054c",
+    "dist/core/structural-advanced.js": "5fe314f6d6e7888484741999b885db7eb78cd386075810f8a5de6db17ec818a7",
+    "dist/core/structural-design.js": "4a305de3779e2ebc51239621cdd8cba9e131b9b5757033c70bd2a165757bf835",
+    "dist/core/structural-frame3d.js": "4c092a495fc7778173666ad1f733cda4a9d86c742543d597f0a27451f7270e76",
+    "dist/core/structural-plane-stress-tools.js": "5c0e10cf5baf60d457c005a6320abb5a82914c0f1845312f0be21648ad8c7687",
+    "dist/core/structural-plane-stress.js": "f2227463027b13ec091a3a11547ea1ec515bb4f0d4aed3498aa72804b7d0c96f",
+    "dist/core/structural/bim-mesh-plate.js": "10765b8166ac00be774a98af48058286a6b45d9447b62e1925ce31bc4e5084b0",
+    "dist/core/structural/bim-rectangular-plate.js": "c1c682b16aa5ba9942f480c8b7c5b9332b45b3245f7adb582d6329f5cc7af385",
+    "dist/core/structural/coupled-production-tools.js": "9f6e31ee77182e7f0f02e317b473210102817198c51f3f27237468fce1369267",
+    "dist/core/structural/geometric-torsion-reference.js": "e23691f447cb4d4a9316a8bc277c26b576a7bd4a3f64ba04b8dc82f887fedb15",
+    "dist/core/structural/mesh-mindlin-plate.js": "15c4352b6e3442a6d63f6e2e9adc403311e33531e8ccc2df5f09c6f5252fa958",
+    "dist/core/structural/plate-frame-coupling.js": "a7dd78b08b56785170440a12a8a76725941a5239119777dbc4d9221c17f0b4bf",
+    "dist/core/structural/plate-production-tools.js": "e9a9728ff5b0e3a798b3aff4819f55393bbd1ee12f5809d30a2a8ede85b173c3",
+    "dist/core/structural/rectangular-mindlin-plate.js": "b5ad2384781f6ba9051cdd25fdf0bafebcbf0b660b95f2292b7c64e3d6be92c5",
+    "dist/core/structural/rectangular-wall-membrane.js": "93a4019176d76b39b4ef175cb1c7ba427c0ef6f4a25ff735b73c959e5c5f81e8",
+    "dist/design-production-ui.js": "fd30517ed29ecd7a9529c3a7ebb41c0a6f96b6e4d4433809f88b7d25b88b2f49",
+    "dist/design-production.css": "a63aad473a05c261b92245b4880bfbb1217af29548bd1a0f7d12185e3865cb1a",
+    "dist/design-production.html": "24ae7d625aa8c9444e53dbfe76741351a75c4b5126ddfeae0e7a20df395863c3",
+    "dist/engineering.css": "583d1cc4e6500699260e3bf86f76dc0c7ce3db96eff7c1ff6b834dd17a2a4307",
+    "dist/index.html": "b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6",
+    "dist/project-shell.css": "a9abe4413e81d7845d19e6637cb0ce70e743dc261f359a0a21ca60c9322cce12",
+    "dist/project-shell.js": "1998c78ad245de3dac9545119c4cd22bc0476091dd43156f1b04f0223c8108e5",
+    "dist/project-structural-workflow-ui.js": "8a21f6134eaf6ed65d5c2ea56d6388c87728f6eb6567483ed2f16a0ca209adc2",
+    "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca"
+  },
+  "retainedFailureReport": "browser-2026-12-10T05-43-51-286Z-failed.json"
+}

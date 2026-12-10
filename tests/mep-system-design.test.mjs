@@ -196,3 +196,7 @@ import "./hvac/psychrometrics.test.mjs";
 // Integration: include merged specialist regressions in the existing root gate.
 import './electrical/asymmetric-faults.test.mjs';
 import './fire/fire-water-scenarios.test.mjs';
+
+// Reviewed specialist suites participate in the normal regression gate.
+import './hvac/smoke-airflow.test.mjs';
+import './electrical/conductor-thermal-duty.test.mjs';

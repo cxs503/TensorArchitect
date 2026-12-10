@@ -1,0 +1,1880 @@
+{
+  "format": "tensorarchitect-project-coupled-production-browser",
+  "schemaVersion": 1,
+  "startedAt": "2026-12-10T05:46:29.391Z",
+  "scope": "Local HTTP, actual Chromium and IndexedDB; existing project shell, production tool filter, complete JSON editors and actual two coupled solvers. Public four-column analytical fixtures, no BIM-derived analytical model. Independent Python ZIP/CSV/CAD inspection and byte hashing. No private input, remote model, cloud project write, engineering signoff or complete-building acceptance.",
+  "traceability": {
+    "issue": 73,
+    "workPackages": [
+      "WP-004",
+      "WP-006",
+      "WP-010"
+    ],
+    "scenario": "SCN-018"
+  },
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false,
+  "productionWrites": false,
+  "command": {
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "arguments": [
+      "/workspace/scratch/4cf20b824f41/TensorArchitect-progress/scripts/validate-project-coupled-production.mjs",
+      "--output",
+      "/tmp/tensorarchitect-coupled-production-local/browser.json"
+    ],
+    "runtimeEnvironment": {
+      "ARCHITECT_PLAYWRIGHT_ENTRY": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs",
+      "ARCHITECT_CHROMIUM_PATH": "/tmp/chromium",
+      "CODEX_PRIMARY_RUNTIME_PYTHON": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3"
+    }
+  },
+  "checks": [
+    {
+      "name": "The existing project shell creates a local project and carries its identity to an empty production workspace",
+      "status": "passed",
+      "publicSynthetic": true,
+      "projectId": "platform-f734e22d-432c-4804-999f-e726c04777fe",
+      "projectName": "公开合成耦合结构 · 浏览器阶段验收",
+      "BIMBinding": null,
+      "inputFactory": "dist/core/structural/coupled-production-tools.js#createCoupledProductionExample",
+      "solverResultsInjected": false
+    },
+    {
+      "name": "Both registered coupled tools are selectable through the existing structural filter and editable task form",
+      "status": "passed",
+      "toolIds": [
+        "structure.plate-frame.coupled",
+        "structure.wall-plate-frame.coupled"
+      ],
+      "taskIds": [
+        "task-1",
+        "task-2"
+      ]
+    },
+    {
+      "name": "Missing analytical models remain blocked and the real partial stage ZIP contains diagnostics without calculation books or geometry",
+      "status": "passed",
+      "executedCount": 0,
+      "zipSHA256": "74555a0568d2ccaecf9d40cc3d0092a2decd9766af871e398a7697101d63c265"
+    },
+    {
+      "name": "Both real browser solvers match independent signed axial-force, displacement, wall-stress and energy references",
+      "status": "passed",
+      "oracle": [
+        {
+          "taskId": "task-1",
+          "toolId": "structure.plate-frame.coupled",
+          "factor": 1,
+          "modelSHA256": "2d01cc3f6848302925a701dad759be649e6db9dc1351ea2d4993493ee1feb833",
+          "inputSHA256": "2aefba2beefb404f54e978cc4d864891634879449d10c12bb99b75fd0bdd4ba2",
+          "resultSHA256": "18504718b8a83f630d41dc9ff323bdaf4f58b089ceb04ae1518ca23ec699ad4b",
+          "reference": "Four explicit columns EA/H with a uniform 2 m x 2 m plate load; wall case adds an explicit nu=0 vertical membrane and two equal top-node forces.",
+          "expected": {
+            "topDisplacementZM": -0.000001,
+            "columnAxialForceN": 1000,
+            "frameEnergyJ": 0.002
+          },
+          "actual": {
+            "topDisplacementsZM": [
+              -9.999999999999997e-7,
+              -0.000001,
+              -0.000001,
+              -9.999999999999997e-7
+            ],
+            "baseReactionsZN": [
+              999.9999999999998,
+              1000,
+              1000,
+              999.9999999999998
+            ],
+            "frameEnergyJ": 0.0019999999999999996
+          },
+          "execution": {
+            "freeDofs": 24,
+            "maxFreeBackwardError": 1.7431026604104854e-16,
+            "forceResidual": 3.944304526105059e-34,
+            "momentResidual": 5.684341886080802e-17,
+            "energyResidual": 1.0842021724855044e-16,
+            "frameEnergyJ": 0.0019999999999999996,
+            "plateEnergyJ": -8.526512829121198e-20,
+            "externalWorkJ": 0.004
+          },
+          "analyticalRelativeTolerance": 0.000001,
+          "equilibriumTolerance": 1e-8
+        },
+        {
+          "taskId": "task-2",
+          "toolId": "structure.wall-plate-frame.coupled",
+          "factor": 1,
+          "modelSHA256": "b48f90d85fd6b6c41b87810ff5639993b43f68bef68bae0d96e7c302a717c5b1",
+          "inputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b",
+          "resultSHA256": "8091d3a916bfdebce6510644fe79afc9a3e1717768dcfbb4395c966877975de3",
+          "reference": "Four explicit columns EA/H with a uniform 2 m x 2 m plate load; wall case adds an explicit nu=0 vertical membrane and two equal top-node forces.",
+          "expected": {
+            "topDisplacementZM": -0.000001,
+            "columnAxialForceN": 1000,
+            "frameEnergyJ": 0.002,
+            "wallVerticalStressPa": -10000,
+            "wallEnergyJ": 0.001
+          },
+          "actual": {
+            "topDisplacementsZM": [
+              -0.0000010000000000000002,
+              -0.0000010000000000000004,
+              -0.000001,
+              -0.0000010000000000000002
+            ],
+            "baseReactionsZN": [
+              2000,
+              2000.000000000001,
+              1000,
+              1000.0000000000001
+            ],
+            "frameEnergyJ": 0.0020000000000000005,
+            "wallVerticalStressesPa": [
+              -10000.000000000004,
+              -10000
+            ],
+            "wallEnergyJ": 0.0010000000000000005
+          },
+          "execution": {
+            "freeDofs": 24,
+            "maxFreeBackwardError": 2.3362538739423683e-16,
+            "forceResidual": 7.579122514774402e-17,
+            "momentResidual": 1.51582450295488e-16,
+            "energyResidual": 0,
+            "frameEnergyJ": 0.0020000000000000005,
+            "plateEnergyJ": -1.4210854715202005e-19,
+            "externalWorkJ": 0.006000000000000002,
+            "wallEnergyJ": 0.0010000000000000005,
+            "iterativeRefinementSteps": 1
+          },
+          "analyticalRelativeTolerance": 0.000001,
+          "equilibriumTolerance": 1e-8
+        }
+      ]
+    },
+    {
+      "name": "Downloaded same-project delivery contains every actual CSV, hash-bound calculation book and six independently inspected geometry projections",
+      "status": "passed",
+      "csvTables": 25,
+      "calculationBooks": 2,
+      "geometryProjections": 6,
+      "zipSHA256": "cafd871c5468b23c6eac0784d663cde5d780b6c31def4b1910d1d18442c9568f"
+    },
+    {
+      "name": "Editing a real task input immediately revokes the preceding report, result badges and export permission",
+      "status": "passed",
+      "changedTask": "task-1",
+      "unchangedTask": "task-2"
+    },
+    {
+      "name": "Actual recomputation doubles only the edited task response and quadruples its strain energy while retaining the other task input digest",
+      "status": "passed",
+      "oracle": [
+        {
+          "taskId": "task-1",
+          "toolId": "structure.plate-frame.coupled",
+          "factor": 2,
+          "modelSHA256": "2debe95bf107eb1d01fdb41d26c4707d9735c3067b64208f6f05551a3e4cf483",
+          "inputSHA256": "fa718824fbc76338a1c16f8c625abb8f347f193eeaba8f3efd789144d8c7d287",
+          "resultSHA256": "ebc87873d93d383d469aaa3bd3a90d80ce0078639323bba4a81c4fe1800fd829",
+          "reference": "Four explicit columns EA/H with a uniform 2 m x 2 m plate load; wall case adds an explicit nu=0 vertical membrane and two equal top-node forces.",
+          "expected": {
+            "topDisplacementZM": -0.000002,
+            "columnAxialForceN": 2000,
+            "frameEnergyJ": 0.008
+          },
+          "actual": {
+            "topDisplacementsZM": [
+              -0.0000019999999999999995,
+              -0.000002,
+              -0.000002,
+              -0.0000019999999999999995
+            ],
+            "baseReactionsZN": [
+              1999.9999999999995,
+              2000,
+              2000,
+              1999.9999999999995
+            ],
+            "frameEnergyJ": 0.007999999999999998
+          },
+          "execution": {
+            "freeDofs": 24,
+            "maxFreeBackwardError": 1.7431026604104854e-16,
+            "forceResidual": 3.944304526105059e-34,
+            "momentResidual": 5.684341886080802e-17,
+            "energyResidual": 1.0842021724855044e-16,
+            "frameEnergyJ": 0.007999999999999998,
+            "plateEnergyJ": -3.410605131648479e-19,
+            "externalWorkJ": 0.016
+          },
+          "analyticalRelativeTolerance": 0.000001,
+          "equilibriumTolerance": 1e-8
+        },
+        {
+          "taskId": "task-2",
+          "toolId": "structure.wall-plate-frame.coupled",
+          "factor": 1,
+          "modelSHA256": "b48f90d85fd6b6c41b87810ff5639993b43f68bef68bae0d96e7c302a717c5b1",
+          "inputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b",
+          "resultSHA256": "8091d3a916bfdebce6510644fe79afc9a3e1717768dcfbb4395c966877975de3",
+          "reference": "Four explicit columns EA/H with a uniform 2 m x 2 m plate load; wall case adds an explicit nu=0 vertical membrane and two equal top-node forces.",
+          "expected": {
+            "topDisplacementZM": -0.000001,
+            "columnAxialForceN": 1000,
+            "frameEnergyJ": 0.002,
+            "wallVerticalStressPa": -10000,
+            "wallEnergyJ": 0.001
+          },
+          "actual": {
+            "topDisplacementsZM": [
+              -0.0000010000000000000002,
+              -0.0000010000000000000004,
+              -0.000001,
+              -0.0000010000000000000002
+            ],
+            "baseReactionsZN": [
+              2000,
+              2000.000000000001,
+              1000,
+              1000.0000000000001
+            ],
+            "frameEnergyJ": 0.0020000000000000005,
+            "wallVerticalStressesPa": [
+              -10000.000000000004,
+              -10000
+            ],
+            "wallEnergyJ": 0.0010000000000000005
+          },
+          "execution": {
+            "freeDofs": 24,
+            "maxFreeBackwardError": 2.3362538739423683e-16,
+            "forceResidual": 7.579122514774402e-17,
+            "momentResidual": 1.51582450295488e-16,
+            "energyResidual": 0,
+            "frameEnergyJ": 0.0020000000000000005,
+            "plateEnergyJ": -1.4210854715202005e-19,
+            "externalWorkJ": 0.006000000000000002,
+            "wallEnergyJ": 0.0010000000000000005,
+            "iterativeRefinementSteps": 1
+          },
+          "analyticalRelativeTolerance": 0.000001,
+          "equilibriumTolerance": 1e-8
+        }
+      ]
+    },
+    {
+      "name": "An invalid shared-node connection is actually rejected without suppressing the independent task; original input and report are retained",
+      "status": "passed",
+      "taskStates": [
+        "已计算",
+        "待补输入 / 上游阻断"
+      ],
+      "inputFile": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/rejected-connection-workspace.json",
+      "reportFile": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/rejected-connection-report.html"
+    },
+    {
+      "name": "Explicit recovery and a real page reload retain saved inputs and project identity while discarding all former pass states",
+      "status": "passed",
+      "projectId": "platform-f734e22d-432c-4804-999f-e726c04777fe",
+      "revision": 4,
+      "sha256": "1ccbdfa3cfe311f104e450aa9f3dc274cb112f1f29a41753843f78815b96a71e",
+      "workspaceSHA256": "596f7720fa966374565e207b0843bdf0b2d9bb60893d671709c44b2e8dc03d32",
+      "retainsInputOnly": true
+    },
+    {
+      "name": "Restored inputs generate a fresh actual solver execution and a verifiable stage package on the same saved input baseline",
+      "status": "passed",
+      "workspaceSHA256": "596f7720fa966374565e207b0843bdf0b2d9bb60893d671709c44b2e8dc03d32",
+      "zipSHA256": "33c492c8084dae8639966c65efdccfc207decd7a973c4f080370195da5d1382c"
+    },
+    {
+      "name": "The browser used unchanged source bytes, no server mutation and no uncaught browser exception",
+      "status": "passed",
+      "servedFileCount": 85,
+      "unavailableAPIReads": [
+        "/api/agent/status",
+        "/api/agent/tasks",
+        "/api/agent/modules",
+        "/api/production-workspaces/status",
+        "/api/production-workspaces"
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "serverMutations": [],
+  "unavailableAPIReads": [
+    "/api/agent/status",
+    "/api/agent/tasks",
+    "/api/agent/modules",
+    "/api/agent/status",
+    "/api/agent/tasks",
+    "/api/agent/modules",
+    "/api/production-workspaces/status",
+    "/api/production-workspaces",
+    "/api/production-workspaces/status",
+    "/api/production-workspaces"
+  ],
+  "blockedExternalRequests": [],
+  "downloads": [
+    {
+      "name": "TensorArchitect-Design-Production.zip",
+      "path": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/missing-model-stage.zip",
+      "bytes": 40926,
+      "sha256": "74555a0568d2ccaecf9d40cc3d0092a2decd9766af871e398a7697101d63c265"
+    },
+    {
+      "name": "TensorArchitect-Design-Production.zip",
+      "path": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/coupled-solved-stage.zip",
+      "bytes": 1186628,
+      "sha256": "cafd871c5468b23c6eac0784d663cde5d780b6c31def4b1910d1d18442c9568f"
+    },
+    {
+      "name": "TensorArchitect-Design-Production.zip",
+      "path": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/coupled-double-load-stage.zip",
+      "bytes": 1186912,
+      "sha256": "e1a6caef581682fddecdbf9bb8a0325c3311d291f3ef08db10bc5fa5ba1e423e"
+    },
+    {
+      "name": "design-production.json",
+      "path": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/rejected-connection-workspace.json",
+      "bytes": 30878,
+      "sha256": "d60212ca208f623baa680c409f777ab67a72b09d66f407fe3584ed0037bce812"
+    },
+    {
+      "name": "production-report.html",
+      "path": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/rejected-connection-report.html",
+      "bytes": 4614,
+      "sha256": "d0c49bab73bbc220632c3e5d1f783b2bff47cb04b67859040e909188778481b6"
+    },
+    {
+      "name": "TensorArchitect-Design-Production.zip",
+      "path": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/coupled-restored-recomputed-stage.zip",
+      "bytes": 1186912,
+      "sha256": "33c492c8084dae8639966c65efdccfc207decd7a973c4f080370195da5d1382c"
+    }
+  ],
+  "sourceChanges": [],
+  "sourceCommit": "d8257b3e4707d373baed4b959900b79c8ec3fe53",
+  "browser": "158.0.8127.0",
+  "fixture": {
+    "publicSynthetic": true,
+    "projectId": "platform-f734e22d-432c-4804-999f-e726c04777fe",
+    "projectName": "公开合成耦合结构 · 浏览器阶段验收",
+    "BIMBinding": null,
+    "inputFactory": "dist/core/structural/coupled-production-tools.js#createCoupledProductionExample",
+    "solverResultsInjected": false
+  },
+  "blockedDelivery": {
+    "path": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/missing-model-stage.zip",
+    "bytes": 40926,
+    "zipSHA256": "74555a0568d2ccaecf9d40cc3d0092a2decd9766af871e398a7697101d63c265",
+    "fileCount": 17,
+    "manifestSHA256": "fa07b3c221b7dd63e2c87fcc1cfc6f97c132088972b3ed571b2562b681842344",
+    "baselineFileSHA256": "6674dc604c97226c44adeb19bf81c25cbc0c204fd2558be62c08e41026e87185",
+    "baseline": {
+      "format": "tensorarchitect-project-production-baseline",
+      "schemaVersion": 1,
+      "scope": "project-stage-delivery",
+      "project": {
+        "id": "platform-f734e22d-432c-4804-999f-e726c04777fe",
+        "name": "公开合成耦合结构 · 浏览器阶段验收",
+        "revision": 1,
+        "sha256": "865ffe116df9fb08f932cde9cb59d94db79218fc26e767bc1aee5ed67cea6b21"
+      },
+      "model": null,
+      "production": {
+        "revision": 1,
+        "sha256": "6f3a145d35d292e0473369ba879ed9ab86eb1135346cbafc38928dccbedef023",
+        "workspaceSHA256": "c768514c9a28543a1cddd8120c9bdc802085b9702d2871fc73b4c8d434001126"
+      },
+      "engineeringApproved": false,
+      "regulatoryComplianceChecked": false,
+      "readyForConstruction": false
+    },
+    "allManifestHashesVerified": true,
+    "allIndexHashesVerified": true,
+    "allExecutionAndInputFilesVerified": true,
+    "tasks": [
+      {
+        "id": "task-1",
+        "title": "显式板框架共享自由度分析",
+        "discipline": "structure",
+        "toolId": "structure.plate-frame.coupled",
+        "status": "blocked",
+        "association": "independent",
+        "inputSHA256": "44c43046db207bf08d6c639ef687bb7fc59edc053bbfe7ffc83028278712821b",
+        "resultSHA256": null,
+        "execution": "tasks/task-1/execution.json",
+        "calculationBook": null,
+        "resultUse": "diagnostic-or-pending",
+        "drawings": [],
+        "issue": "coupling 必须为普通对象"
+      },
+      {
+        "id": "task-2",
+        "title": "显式墙板框架共享自由度分析",
+        "discipline": "structure",
+        "toolId": "structure.wall-plate-frame.coupled",
+        "status": "blocked",
+        "association": "independent",
+        "inputSHA256": "8ce461b5f53d875779acf50fc7a6d0d5e7f9da5c8a203bb070e750e92b04601d",
+        "resultSHA256": null,
+        "execution": "tasks/task-2/execution.json",
+        "calculationBook": null,
+        "resultUse": "diagnostic-or-pending",
+        "drawings": [],
+        "issue": "wall plate frame coupling 必须为普通对象"
+      }
+    ],
+    "csvChecks": [],
+    "bookChecks": [],
+    "geometryChecks": [],
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "nativeDWGConversionPerformed": false
+  },
+  "solvedDelivery": {
+    "path": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/coupled-solved-stage.zip",
+    "bytes": 1186628,
+    "zipSHA256": "cafd871c5468b23c6eac0784d663cde5d780b6c31def4b1910d1d18442c9568f",
+    "fileCount": 63,
+    "manifestSHA256": "04fdb9bed6f02ebe8f54d7dd8d891a39db1b8390308335c0ee8a92a30dea39cf",
+    "baselineFileSHA256": "2e57ede3cf1458706ddff5f0ab91ff08c200479a468939d4ddc4d477e6cf07ca",
+    "baseline": {
+      "format": "tensorarchitect-project-production-baseline",
+      "schemaVersion": 1,
+      "scope": "project-stage-delivery",
+      "project": {
+        "id": "platform-f734e22d-432c-4804-999f-e726c04777fe",
+        "name": "公开合成耦合结构 · 浏览器阶段验收",
+        "revision": 1,
+        "sha256": "865ffe116df9fb08f932cde9cb59d94db79218fc26e767bc1aee5ed67cea6b21"
+      },
+      "model": null,
+      "production": {
+        "revision": 2,
+        "sha256": "b239dd624c17cbe1e941296cd818cbe9a782be50b91ea02cd24282a16267929d",
+        "workspaceSHA256": "c3bcead126db510badd2ca8018234650eab4dde63b5646b2038f2e9b786337e5"
+      },
+      "engineeringApproved": false,
+      "regulatoryComplianceChecked": false,
+      "readyForConstruction": false
+    },
+    "allManifestHashesVerified": true,
+    "allIndexHashesVerified": true,
+    "allExecutionAndInputFilesVerified": true,
+    "tasks": [
+      {
+        "id": "task-1",
+        "title": "显式板框架共享自由度分析",
+        "discipline": "structure",
+        "toolId": "structure.plate-frame.coupled",
+        "status": "calculated",
+        "association": "independent",
+        "inputSHA256": "2aefba2beefb404f54e978cc4d864891634879449d10c12bb99b75fd0bdd4ba2",
+        "resultSHA256": "18504718b8a83f630d41dc9ff323bdaf4f58b089ceb04ae1518ca23ec699ad4b",
+        "execution": "tasks/task-1/execution.json",
+        "calculationBook": "tasks/task-1/calculation-book.html",
+        "resultUse": "stage-result",
+        "drawings": [
+          {
+            "id": "task-1-001",
+            "title": "显式耦合分析范围与本次模型摘要",
+            "dxf": "drawings/structure/task-1-001.dxf",
+            "svg": "drawings/structure/task-1-001.svg",
+            "scale": "示意 / 表格"
+          },
+          {
+            "id": "task-1-002",
+            "title": "耦合模型实际分析几何 XY 投影",
+            "dxf": "drawings/structure/task-1-002.dxf",
+            "svg": "drawings/structure/task-1-002.svg",
+            "scale": "1:20"
+          },
+          {
+            "id": "task-1-003",
+            "title": "耦合模型实际分析几何 XZ 投影",
+            "dxf": "drawings/structure/task-1-003.dxf",
+            "svg": "drawings/structure/task-1-003.svg",
+            "scale": "1:20"
+          },
+          {
+            "id": "task-1-004",
+            "title": "耦合模型实际分析几何 YZ 投影",
+            "dxf": "drawings/structure/task-1-004.dxf",
+            "svg": "drawings/structure/task-1-004.svg",
+            "scale": "1:20"
+          }
+        ],
+        "issue": null
+      },
+      {
+        "id": "task-2",
+        "title": "显式墙板框架共享自由度分析",
+        "discipline": "structure",
+        "toolId": "structure.wall-plate-frame.coupled",
+        "status": "calculated",
+        "association": "independent",
+        "inputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b",
+        "resultSHA256": "8091d3a916bfdebce6510644fe79afc9a3e1717768dcfbb4395c966877975de3",
+        "execution": "tasks/task-2/execution.json",
+        "calculationBook": "tasks/task-2/calculation-book.html",
+        "resultUse": "stage-result",
+        "drawings": [
+          {
+            "id": "task-2-001",
+            "title": "显式耦合分析范围与本次模型摘要",
+            "dxf": "drawings/structure/task-2-001.dxf",
+            "svg": "drawings/structure/task-2-001.svg",
+            "scale": "示意 / 表格"
+          },
+          {
+            "id": "task-2-002",
+            "title": "耦合模型实际分析几何 XY 投影",
+            "dxf": "drawings/structure/task-2-002.dxf",
+            "svg": "drawings/structure/task-2-002.svg",
+            "scale": "1:20"
+          },
+          {
+            "id": "task-2-003",
+            "title": "耦合模型实际分析几何 XZ 投影",
+            "dxf": "drawings/structure/task-2-003.dxf",
+            "svg": "drawings/structure/task-2-003.svg",
+            "scale": "1:20"
+          },
+          {
+            "id": "task-2-004",
+            "title": "耦合模型实际分析几何 YZ 投影",
+            "dxf": "drawings/structure/task-2-004.dxf",
+            "svg": "drawings/structure/task-2-004.svg",
+            "scale": "1:20"
+          }
+        ],
+        "issue": null
+      }
+    ],
+    "csvChecks": [
+      {
+        "taskId": "task-1",
+        "id": "coupled-summary",
+        "rows": 11,
+        "sha256": "507fceaf717758d39a26e721cfd7bec7cefa3fd676737bdbb1e2badd394d7ecd"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-input-records",
+        "rows": 53,
+        "sha256": "3bc398e87dd4180f4e76d65ca1f76f8d25d6f2fc4393b7efed35cb6c7e27ec23"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-frame-nodes",
+        "rows": 8,
+        "sha256": "eae5d6dda3f4853592dff4dd8dc2db4683d3aa24a4fab32bcf1b1617615597bf"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-frame-members",
+        "rows": 4,
+        "sha256": "a1bb542e8ae1e989aa3855e23a16eee0f8b051b9560365c326ab2d5666f99a7a"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-frame-loads",
+        "rows": 0,
+        "sha256": "48833b6b70a98634ec5c989dfbbf8a3adb6048307957b45c495803d90b6c8733"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-plate-nodes",
+        "rows": 4,
+        "sha256": "7198794b067428d473a3abca0e06be1dddf2cd3c6e178dfeede22210788533d8"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-plate-elements",
+        "rows": 1,
+        "sha256": "05b060392f1b2390c994fe47d6117dfb0edf6d255b37ac9ef28abda70d346ecd"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-plate-frame-interfaces",
+        "rows": 12,
+        "sha256": "f9c47a2c1533bedb63e48fb3a42b266082db8c55e4cf89a3520a89170966a367"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-execution",
+        "rows": 8,
+        "sha256": "ea33a2bc2c1975db975e5ec1fe2907f40dad524e7529a466f1af9140e9867897"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-sources",
+        "rows": 30,
+        "sha256": "f451ff8af9680066940bb4dfdd103261769333edcb472762bcd788b3663f6979"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-sign-conventions",
+        "rows": 8,
+        "sha256": "d7c7ad324245ea587c1a6f92b0b46e1d2c4e281d3f4d4675ef64922488526333"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-summary",
+        "rows": 14,
+        "sha256": "0194f0a52023bf4079292768464ea87f96db6691568beb3c7354fe040a468d3f"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-input-records",
+        "rows": 77,
+        "sha256": "82cc5812ec55e5e8bc40abf97cef686f9c3c161ce3ffbfeae5c4d3b352ac8ca6"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-frame-nodes",
+        "rows": 8,
+        "sha256": "57d7fdf128d049223f773dc94521b095bb8a89bd6b6c5bf6ecfdf46f5660f4d5"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-frame-members",
+        "rows": 4,
+        "sha256": "5c9836c21f5b00d6425951c0761ef43c010651e3ec794f1aae7ef48fbcac8382"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-frame-loads",
+        "rows": 2,
+        "sha256": "23b28c5e95a13fa089ce7870c7903478b03e1d21d661be7058d087ee22fc4c5f"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-plate-nodes",
+        "rows": 4,
+        "sha256": "956666183e468e09fd30a97b27c4e00c6d56e10a54f5aaf6d2a9da32fff12b55"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-plate-elements",
+        "rows": 1,
+        "sha256": "8b9bc89631ce46aa3c33421f04fc523d1145801f59aa7be0268246028d64da73"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-plate-frame-interfaces",
+        "rows": 12,
+        "sha256": "935cabe30b90ad8fa75c438f0ad1a3a97e5a66d1d379f4244582541c75e2e077"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-execution",
+        "rows": 10,
+        "sha256": "513c8fea0ed16947fc758aa102b4926f8cbf0f39f5206f528366607991db43e6"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-sources",
+        "rows": 48,
+        "sha256": "66a761c4567c8b0fa4a7371e731c48fd1cfebfe427f7fe65f36f5ca61661ded7"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-sign-conventions",
+        "rows": 12,
+        "sha256": "ef5fbf6ea0e063ef1acce65d2d524bcf40b04f6a47ba7f853de786fb6e8254fd"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-wall-nodes",
+        "rows": 4,
+        "sha256": "44a19c719338892253b83af822e4a65bf22a1b4d8361802e22bac53d8089648b"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-wall-elements",
+        "rows": 2,
+        "sha256": "bb5f761a428917c3c69cdf5fdfe52244732829ccaa57ce5f38ff17540fd02bb9"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-wall-frame-interfaces",
+        "rows": 8,
+        "sha256": "73eb74b83c479b7c67fb56b83a4a8ac98965e614d32c26e55fb33bdb71ac5e89"
+      }
+    ],
+    "bookChecks": [
+      {
+        "taskId": "task-1",
+        "path": "tasks/task-1/calculation-book.html",
+        "sha256": "53fd80f455ad87afd57e7d0a780495cc9b52b7a495eeef77c164d6e33e517823",
+        "inputDigestPresent": true,
+        "outputBinding": "complete-inline-input-and-output-verified"
+      },
+      {
+        "taskId": "task-2",
+        "path": "tasks/task-2/calculation-book.html",
+        "sha256": "939d136cde212d1cb1a8b7a6f845980ac4dacc5451fb9ca2489afa72e6614ca4",
+        "inputDigestPresent": true,
+        "outputBinding": "complete-inline-input-and-output-verified"
+      }
+    ],
+    "geometryChecks": [
+      {
+        "taskId": "task-1",
+        "diagramId": "coupled-geometry-xy",
+        "lineCount": 4,
+        "scale": 20,
+        "dxf": "drawings/structure/task-1-002.dxf",
+        "svg": "drawings/structure/task-1-002.svg",
+        "sourceInputSHA256": "2aefba2beefb404f54e978cc4d864891634879449d10c12bb99b75fd0bdd4ba2"
+      },
+      {
+        "taskId": "task-1",
+        "diagramId": "coupled-geometry-xz",
+        "lineCount": 3,
+        "scale": 20,
+        "dxf": "drawings/structure/task-1-003.dxf",
+        "svg": "drawings/structure/task-1-003.svg",
+        "sourceInputSHA256": "2aefba2beefb404f54e978cc4d864891634879449d10c12bb99b75fd0bdd4ba2"
+      },
+      {
+        "taskId": "task-1",
+        "diagramId": "coupled-geometry-yz",
+        "lineCount": 3,
+        "scale": 20,
+        "dxf": "drawings/structure/task-1-004.dxf",
+        "svg": "drawings/structure/task-1-004.svg",
+        "sourceInputSHA256": "2aefba2beefb404f54e978cc4d864891634879449d10c12bb99b75fd0bdd4ba2"
+      },
+      {
+        "taskId": "task-2",
+        "diagramId": "coupled-geometry-xy",
+        "lineCount": 4,
+        "scale": 20,
+        "dxf": "drawings/structure/task-2-002.dxf",
+        "svg": "drawings/structure/task-2-002.svg",
+        "sourceInputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b"
+      },
+      {
+        "taskId": "task-2",
+        "diagramId": "coupled-geometry-xz",
+        "lineCount": 5,
+        "scale": 20,
+        "dxf": "drawings/structure/task-2-003.dxf",
+        "svg": "drawings/structure/task-2-003.svg",
+        "sourceInputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b"
+      },
+      {
+        "taskId": "task-2",
+        "diagramId": "coupled-geometry-yz",
+        "lineCount": 3,
+        "scale": 20,
+        "dxf": "drawings/structure/task-2-004.dxf",
+        "svg": "drawings/structure/task-2-004.svg",
+        "sourceInputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b"
+      }
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "nativeDWGConversionPerformed": false,
+    "oracle": [
+      {
+        "taskId": "task-1",
+        "toolId": "structure.plate-frame.coupled",
+        "factor": 1,
+        "modelSHA256": "2d01cc3f6848302925a701dad759be649e6db9dc1351ea2d4993493ee1feb833",
+        "inputSHA256": "2aefba2beefb404f54e978cc4d864891634879449d10c12bb99b75fd0bdd4ba2",
+        "resultSHA256": "18504718b8a83f630d41dc9ff323bdaf4f58b089ceb04ae1518ca23ec699ad4b",
+        "reference": "Four explicit columns EA/H with a uniform 2 m x 2 m plate load; wall case adds an explicit nu=0 vertical membrane and two equal top-node forces.",
+        "expected": {
+          "topDisplacementZM": -0.000001,
+          "columnAxialForceN": 1000,
+          "frameEnergyJ": 0.002
+        },
+        "actual": {
+          "topDisplacementsZM": [
+            -9.999999999999997e-7,
+            -0.000001,
+            -0.000001,
+            -9.999999999999997e-7
+          ],
+          "baseReactionsZN": [
+            999.9999999999998,
+            1000,
+            1000,
+            999.9999999999998
+          ],
+          "frameEnergyJ": 0.0019999999999999996
+        },
+        "execution": {
+          "freeDofs": 24,
+          "maxFreeBackwardError": 1.7431026604104854e-16,
+          "forceResidual": 3.944304526105059e-34,
+          "momentResidual": 5.684341886080802e-17,
+          "energyResidual": 1.0842021724855044e-16,
+          "frameEnergyJ": 0.0019999999999999996,
+          "plateEnergyJ": -8.526512829121198e-20,
+          "externalWorkJ": 0.004
+        },
+        "analyticalRelativeTolerance": 0.000001,
+        "equilibriumTolerance": 1e-8
+      },
+      {
+        "taskId": "task-2",
+        "toolId": "structure.wall-plate-frame.coupled",
+        "factor": 1,
+        "modelSHA256": "b48f90d85fd6b6c41b87810ff5639993b43f68bef68bae0d96e7c302a717c5b1",
+        "inputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b",
+        "resultSHA256": "8091d3a916bfdebce6510644fe79afc9a3e1717768dcfbb4395c966877975de3",
+        "reference": "Four explicit columns EA/H with a uniform 2 m x 2 m plate load; wall case adds an explicit nu=0 vertical membrane and two equal top-node forces.",
+        "expected": {
+          "topDisplacementZM": -0.000001,
+          "columnAxialForceN": 1000,
+          "frameEnergyJ": 0.002,
+          "wallVerticalStressPa": -10000,
+          "wallEnergyJ": 0.001
+        },
+        "actual": {
+          "topDisplacementsZM": [
+            -0.0000010000000000000002,
+            -0.0000010000000000000004,
+            -0.000001,
+            -0.0000010000000000000002
+          ],
+          "baseReactionsZN": [
+            2000,
+            2000.000000000001,
+            1000,
+            1000.0000000000001
+          ],
+          "frameEnergyJ": 0.0020000000000000005,
+          "wallVerticalStressesPa": [
+            -10000.000000000004,
+            -10000
+          ],
+          "wallEnergyJ": 0.0010000000000000005
+        },
+        "execution": {
+          "freeDofs": 24,
+          "maxFreeBackwardError": 2.3362538739423683e-16,
+          "forceResidual": 7.579122514774402e-17,
+          "momentResidual": 1.51582450295488e-16,
+          "energyResidual": 0,
+          "frameEnergyJ": 0.0020000000000000005,
+          "plateEnergyJ": -1.4210854715202005e-19,
+          "externalWorkJ": 0.006000000000000002,
+          "wallEnergyJ": 0.0010000000000000005,
+          "iterativeRefinementSteps": 1
+        },
+        "analyticalRelativeTolerance": 0.000001,
+        "equilibriumTolerance": 1e-8
+      }
+    ]
+  },
+  "changedDelivery": {
+    "path": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/coupled-double-load-stage.zip",
+    "bytes": 1186912,
+    "zipSHA256": "e1a6caef581682fddecdbf9bb8a0325c3311d291f3ef08db10bc5fa5ba1e423e",
+    "fileCount": 63,
+    "manifestSHA256": "69373061aa3ec2e6ef56b99ad4b156782a2c2ad2be985dcd753a731faf69fd2b",
+    "baselineFileSHA256": "254fde020b846526243bf5d12a01fb257649bbe25a0afbfa1463a63428bf5987",
+    "baseline": {
+      "format": "tensorarchitect-project-production-baseline",
+      "schemaVersion": 1,
+      "scope": "project-stage-delivery",
+      "project": {
+        "id": "platform-f734e22d-432c-4804-999f-e726c04777fe",
+        "name": "公开合成耦合结构 · 浏览器阶段验收",
+        "revision": 1,
+        "sha256": "865ffe116df9fb08f932cde9cb59d94db79218fc26e767bc1aee5ed67cea6b21"
+      },
+      "model": null,
+      "production": {
+        "revision": 3,
+        "sha256": "ae078650689344ebd04b55dec57eb3839b08d85692e2b079f812df0b8e75967c",
+        "workspaceSHA256": "596f7720fa966374565e207b0843bdf0b2d9bb60893d671709c44b2e8dc03d32"
+      },
+      "engineeringApproved": false,
+      "regulatoryComplianceChecked": false,
+      "readyForConstruction": false
+    },
+    "allManifestHashesVerified": true,
+    "allIndexHashesVerified": true,
+    "allExecutionAndInputFilesVerified": true,
+    "tasks": [
+      {
+        "id": "task-1",
+        "title": "显式板框架共享自由度分析",
+        "discipline": "structure",
+        "toolId": "structure.plate-frame.coupled",
+        "status": "calculated",
+        "association": "independent",
+        "inputSHA256": "fa718824fbc76338a1c16f8c625abb8f347f193eeaba8f3efd789144d8c7d287",
+        "resultSHA256": "ebc87873d93d383d469aaa3bd3a90d80ce0078639323bba4a81c4fe1800fd829",
+        "execution": "tasks/task-1/execution.json",
+        "calculationBook": "tasks/task-1/calculation-book.html",
+        "resultUse": "stage-result",
+        "drawings": [
+          {
+            "id": "task-1-001",
+            "title": "显式耦合分析范围与本次模型摘要",
+            "dxf": "drawings/structure/task-1-001.dxf",
+            "svg": "drawings/structure/task-1-001.svg",
+            "scale": "示意 / 表格"
+          },
+          {
+            "id": "task-1-002",
+            "title": "耦合模型实际分析几何 XY 投影",
+            "dxf": "drawings/structure/task-1-002.dxf",
+            "svg": "drawings/structure/task-1-002.svg",
+            "scale": "1:20"
+          },
+          {
+            "id": "task-1-003",
+            "title": "耦合模型实际分析几何 XZ 投影",
+            "dxf": "drawings/structure/task-1-003.dxf",
+            "svg": "drawings/structure/task-1-003.svg",
+            "scale": "1:20"
+          },
+          {
+            "id": "task-1-004",
+            "title": "耦合模型实际分析几何 YZ 投影",
+            "dxf": "drawings/structure/task-1-004.dxf",
+            "svg": "drawings/structure/task-1-004.svg",
+            "scale": "1:20"
+          }
+        ],
+        "issue": null
+      },
+      {
+        "id": "task-2",
+        "title": "显式墙板框架共享自由度分析",
+        "discipline": "structure",
+        "toolId": "structure.wall-plate-frame.coupled",
+        "status": "calculated",
+        "association": "independent",
+        "inputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b",
+        "resultSHA256": "8091d3a916bfdebce6510644fe79afc9a3e1717768dcfbb4395c966877975de3",
+        "execution": "tasks/task-2/execution.json",
+        "calculationBook": "tasks/task-2/calculation-book.html",
+        "resultUse": "stage-result",
+        "drawings": [
+          {
+            "id": "task-2-001",
+            "title": "显式耦合分析范围与本次模型摘要",
+            "dxf": "drawings/structure/task-2-001.dxf",
+            "svg": "drawings/structure/task-2-001.svg",
+            "scale": "示意 / 表格"
+          },
+          {
+            "id": "task-2-002",
+            "title": "耦合模型实际分析几何 XY 投影",
+            "dxf": "drawings/structure/task-2-002.dxf",
+            "svg": "drawings/structure/task-2-002.svg",
+            "scale": "1:20"
+          },
+          {
+            "id": "task-2-003",
+            "title": "耦合模型实际分析几何 XZ 投影",
+            "dxf": "drawings/structure/task-2-003.dxf",
+            "svg": "drawings/structure/task-2-003.svg",
+            "scale": "1:20"
+          },
+          {
+            "id": "task-2-004",
+            "title": "耦合模型实际分析几何 YZ 投影",
+            "dxf": "drawings/structure/task-2-004.dxf",
+            "svg": "drawings/structure/task-2-004.svg",
+            "scale": "1:20"
+          }
+        ],
+        "issue": null
+      }
+    ],
+    "csvChecks": [
+      {
+        "taskId": "task-1",
+        "id": "coupled-summary",
+        "rows": 11,
+        "sha256": "bd781d04a740768f4033293dd5cd17363d703509ea0cab92ad90cdedbd4321bf"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-input-records",
+        "rows": 53,
+        "sha256": "15cf2ae616de67594bf3638a1a2eddc1abbc41323a37c67f10ca3970d67102cc"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-frame-nodes",
+        "rows": 8,
+        "sha256": "317ff4241f562c117de5af30a6cdafbe642b624d25d4b312a4600240d529c130"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-frame-members",
+        "rows": 4,
+        "sha256": "9c4d324429ace398090dcdc3b28632b30972140aa42c25731dc38470e8d83952"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-frame-loads",
+        "rows": 0,
+        "sha256": "48833b6b70a98634ec5c989dfbbf8a3adb6048307957b45c495803d90b6c8733"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-plate-nodes",
+        "rows": 4,
+        "sha256": "6fcc884081a5ffab97813857d8cbeb61cd0d567556a3be2dce77fa3f43aea21a"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-plate-elements",
+        "rows": 1,
+        "sha256": "8aafa9e213db44829b6985d45a988041486b387ed2639d2d63850580894ef28b"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-plate-frame-interfaces",
+        "rows": 12,
+        "sha256": "bfc2ea6199de2f163a43acd47d73602f813dac77be360084d373c30bba3b51af"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-execution",
+        "rows": 8,
+        "sha256": "432656980378e32a8ebf473e3d0069a6de75976a53c049ef91656315b40542c3"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-sources",
+        "rows": 30,
+        "sha256": "6843a6b4b75777e7c25f042773b00fa84d43d04b6272a53c12715c6ac8527226"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-sign-conventions",
+        "rows": 8,
+        "sha256": "d7c7ad324245ea587c1a6f92b0b46e1d2c4e281d3f4d4675ef64922488526333"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-summary",
+        "rows": 14,
+        "sha256": "0194f0a52023bf4079292768464ea87f96db6691568beb3c7354fe040a468d3f"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-input-records",
+        "rows": 77,
+        "sha256": "82cc5812ec55e5e8bc40abf97cef686f9c3c161ce3ffbfeae5c4d3b352ac8ca6"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-frame-nodes",
+        "rows": 8,
+        "sha256": "57d7fdf128d049223f773dc94521b095bb8a89bd6b6c5bf6ecfdf46f5660f4d5"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-frame-members",
+        "rows": 4,
+        "sha256": "5c9836c21f5b00d6425951c0761ef43c010651e3ec794f1aae7ef48fbcac8382"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-frame-loads",
+        "rows": 2,
+        "sha256": "23b28c5e95a13fa089ce7870c7903478b03e1d21d661be7058d087ee22fc4c5f"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-plate-nodes",
+        "rows": 4,
+        "sha256": "956666183e468e09fd30a97b27c4e00c6d56e10a54f5aaf6d2a9da32fff12b55"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-plate-elements",
+        "rows": 1,
+        "sha256": "8b9bc89631ce46aa3c33421f04fc523d1145801f59aa7be0268246028d64da73"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-plate-frame-interfaces",
+        "rows": 12,
+        "sha256": "935cabe30b90ad8fa75c438f0ad1a3a97e5a66d1d379f4244582541c75e2e077"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-execution",
+        "rows": 10,
+        "sha256": "513c8fea0ed16947fc758aa102b4926f8cbf0f39f5206f528366607991db43e6"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-sources",
+        "rows": 48,
+        "sha256": "66a761c4567c8b0fa4a7371e731c48fd1cfebfe427f7fe65f36f5ca61661ded7"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-sign-conventions",
+        "rows": 12,
+        "sha256": "ef5fbf6ea0e063ef1acce65d2d524bcf40b04f6a47ba7f853de786fb6e8254fd"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-wall-nodes",
+        "rows": 4,
+        "sha256": "44a19c719338892253b83af822e4a65bf22a1b4d8361802e22bac53d8089648b"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-wall-elements",
+        "rows": 2,
+        "sha256": "bb5f761a428917c3c69cdf5fdfe52244732829ccaa57ce5f38ff17540fd02bb9"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-wall-frame-interfaces",
+        "rows": 8,
+        "sha256": "73eb74b83c479b7c67fb56b83a4a8ac98965e614d32c26e55fb33bdb71ac5e89"
+      }
+    ],
+    "bookChecks": [
+      {
+        "taskId": "task-1",
+        "path": "tasks/task-1/calculation-book.html",
+        "sha256": "3cfb6c89831a0a5d68f452b2cb6ed4e9e8f4fef14c79db5ad6b9834481ce4a66",
+        "inputDigestPresent": true,
+        "outputBinding": "complete-inline-input-and-output-verified"
+      },
+      {
+        "taskId": "task-2",
+        "path": "tasks/task-2/calculation-book.html",
+        "sha256": "5ddec001f436de86c1fb195e3fb13e595c6399e303c22ee4b9975eb7977ba6f8",
+        "inputDigestPresent": true,
+        "outputBinding": "complete-inline-input-and-output-verified"
+      }
+    ],
+    "geometryChecks": [
+      {
+        "taskId": "task-1",
+        "diagramId": "coupled-geometry-xy",
+        "lineCount": 4,
+        "scale": 20,
+        "dxf": "drawings/structure/task-1-002.dxf",
+        "svg": "drawings/structure/task-1-002.svg",
+        "sourceInputSHA256": "fa718824fbc76338a1c16f8c625abb8f347f193eeaba8f3efd789144d8c7d287"
+      },
+      {
+        "taskId": "task-1",
+        "diagramId": "coupled-geometry-xz",
+        "lineCount": 3,
+        "scale": 20,
+        "dxf": "drawings/structure/task-1-003.dxf",
+        "svg": "drawings/structure/task-1-003.svg",
+        "sourceInputSHA256": "fa718824fbc76338a1c16f8c625abb8f347f193eeaba8f3efd789144d8c7d287"
+      },
+      {
+        "taskId": "task-1",
+        "diagramId": "coupled-geometry-yz",
+        "lineCount": 3,
+        "scale": 20,
+        "dxf": "drawings/structure/task-1-004.dxf",
+        "svg": "drawings/structure/task-1-004.svg",
+        "sourceInputSHA256": "fa718824fbc76338a1c16f8c625abb8f347f193eeaba8f3efd789144d8c7d287"
+      },
+      {
+        "taskId": "task-2",
+        "diagramId": "coupled-geometry-xy",
+        "lineCount": 4,
+        "scale": 20,
+        "dxf": "drawings/structure/task-2-002.dxf",
+        "svg": "drawings/structure/task-2-002.svg",
+        "sourceInputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b"
+      },
+      {
+        "taskId": "task-2",
+        "diagramId": "coupled-geometry-xz",
+        "lineCount": 5,
+        "scale": 20,
+        "dxf": "drawings/structure/task-2-003.dxf",
+        "svg": "drawings/structure/task-2-003.svg",
+        "sourceInputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b"
+      },
+      {
+        "taskId": "task-2",
+        "diagramId": "coupled-geometry-yz",
+        "lineCount": 3,
+        "scale": 20,
+        "dxf": "drawings/structure/task-2-004.dxf",
+        "svg": "drawings/structure/task-2-004.svg",
+        "sourceInputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b"
+      }
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "nativeDWGConversionPerformed": false,
+    "oracle": [
+      {
+        "taskId": "task-1",
+        "toolId": "structure.plate-frame.coupled",
+        "factor": 2,
+        "modelSHA256": "2debe95bf107eb1d01fdb41d26c4707d9735c3067b64208f6f05551a3e4cf483",
+        "inputSHA256": "fa718824fbc76338a1c16f8c625abb8f347f193eeaba8f3efd789144d8c7d287",
+        "resultSHA256": "ebc87873d93d383d469aaa3bd3a90d80ce0078639323bba4a81c4fe1800fd829",
+        "reference": "Four explicit columns EA/H with a uniform 2 m x 2 m plate load; wall case adds an explicit nu=0 vertical membrane and two equal top-node forces.",
+        "expected": {
+          "topDisplacementZM": -0.000002,
+          "columnAxialForceN": 2000,
+          "frameEnergyJ": 0.008
+        },
+        "actual": {
+          "topDisplacementsZM": [
+            -0.0000019999999999999995,
+            -0.000002,
+            -0.000002,
+            -0.0000019999999999999995
+          ],
+          "baseReactionsZN": [
+            1999.9999999999995,
+            2000,
+            2000,
+            1999.9999999999995
+          ],
+          "frameEnergyJ": 0.007999999999999998
+        },
+        "execution": {
+          "freeDofs": 24,
+          "maxFreeBackwardError": 1.7431026604104854e-16,
+          "forceResidual": 3.944304526105059e-34,
+          "momentResidual": 5.684341886080802e-17,
+          "energyResidual": 1.0842021724855044e-16,
+          "frameEnergyJ": 0.007999999999999998,
+          "plateEnergyJ": -3.410605131648479e-19,
+          "externalWorkJ": 0.016
+        },
+        "analyticalRelativeTolerance": 0.000001,
+        "equilibriumTolerance": 1e-8
+      },
+      {
+        "taskId": "task-2",
+        "toolId": "structure.wall-plate-frame.coupled",
+        "factor": 1,
+        "modelSHA256": "b48f90d85fd6b6c41b87810ff5639993b43f68bef68bae0d96e7c302a717c5b1",
+        "inputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b",
+        "resultSHA256": "8091d3a916bfdebce6510644fe79afc9a3e1717768dcfbb4395c966877975de3",
+        "reference": "Four explicit columns EA/H with a uniform 2 m x 2 m plate load; wall case adds an explicit nu=0 vertical membrane and two equal top-node forces.",
+        "expected": {
+          "topDisplacementZM": -0.000001,
+          "columnAxialForceN": 1000,
+          "frameEnergyJ": 0.002,
+          "wallVerticalStressPa": -10000,
+          "wallEnergyJ": 0.001
+        },
+        "actual": {
+          "topDisplacementsZM": [
+            -0.0000010000000000000002,
+            -0.0000010000000000000004,
+            -0.000001,
+            -0.0000010000000000000002
+          ],
+          "baseReactionsZN": [
+            2000,
+            2000.000000000001,
+            1000,
+            1000.0000000000001
+          ],
+          "frameEnergyJ": 0.0020000000000000005,
+          "wallVerticalStressesPa": [
+            -10000.000000000004,
+            -10000
+          ],
+          "wallEnergyJ": 0.0010000000000000005
+        },
+        "execution": {
+          "freeDofs": 24,
+          "maxFreeBackwardError": 2.3362538739423683e-16,
+          "forceResidual": 7.579122514774402e-17,
+          "momentResidual": 1.51582450295488e-16,
+          "energyResidual": 0,
+          "frameEnergyJ": 0.0020000000000000005,
+          "plateEnergyJ": -1.4210854715202005e-19,
+          "externalWorkJ": 0.006000000000000002,
+          "wallEnergyJ": 0.0010000000000000005,
+          "iterativeRefinementSteps": 1
+        },
+        "analyticalRelativeTolerance": 0.000001,
+        "equilibriumTolerance": 1e-8
+      }
+    ]
+  },
+  "savedSnapshot": {
+    "projectId": "platform-f734e22d-432c-4804-999f-e726c04777fe",
+    "revision": 4,
+    "sha256": "1ccbdfa3cfe311f104e450aa9f3dc274cb112f1f29a41753843f78815b96a71e",
+    "workspaceSHA256": "596f7720fa966374565e207b0843bdf0b2d9bb60893d671709c44b2e8dc03d32",
+    "retainsInputOnly": true
+  },
+  "invalidConnectionAttempt": {
+    "status": "expected-rejection",
+    "taskStates": [
+      "已计算",
+      "待补输入 / 上游阻断"
+    ],
+    "resultText": "显式板框架共享自由度分析 已计算输入依据：provisional · 项目关联：independent显式耦合分析范围与本次模型摘要 · 11 行字段值单位modelSHA2562debe95bf107eb1d01fdb41d26c4707d9735c3067b64208f6f05551a3e4cf483analysisFormattensorarchitect-plate-frame-coupling-resultelevationM3mframeNodes81frameMembers41plateNodes41plateElements11plateFrameConnections41freeDofs241engineeringApprovedfalsereadyForConstructionfalse完整显式模型输入记录（结构化字段按 JSON 保留） · 53 行模型路径完整原值model.formattensorarchitect-plate-frame-couplingmodel.schemaVersion1model.elevationM3model.elevationSourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.frame.formattensorarchitect-frame3dmodel.frame.schemaVersion1model.frame.idSYNTHETIC-COUPLED-FRAMEmodel.frame.name合成板框架四轴向柱解析算例model.frame.units.lengthmmodel.frame.units.forceNmodel.frame.units.stressPamodel.frame.units.masskgmodel.frame.units.rotationradmodel.frame.basis.sourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.frame.nodes[0]{\"id\":\"B0\",\"position\":[0,0,0],\"restraints\":[true,true,true,true,true,true],\"prescribed\":[0,0,0,0,0,0]}model.frame.nodes[1]{\"id\":\"T0\",\"position\":[0,0,3],\"restraints\":[false,false,false,false,false,false],\"prescribed\":[0,0,0,0,0,0]}model.frame.nodes[2]{\"id\":\"B1\",\"position\":[2,0,0],\"restraints\":[true,true,true,true,true,true],\"prescribed\":[0,0,0,0,0,0]}model.frame.nodes[3]{\"id\":\"T1\",\"position\":[2,0,3],\"restraints\":[false,false,false,false,false,false],\"prescribed\":[0,0,0,0,0,0]}model.frame.nodes[4]{\"id\":\"B2\",\"position\":[2,2,0],\"restraints\":[true,true,true,true,true,true],\"prescribed\":[0,0,0,0,0,0]}model.frame.nodes[5]{\"id\":\"T2\",\"position\":[2,2,3],\"restraints\":[false,false,false,false,false,false],\"prescribed\":[0,0,0,0,0,0]}model.frame.nodes[6]{\"id\":\"B3\",\"position\":[0,2,0],\"restraints\":[true,true,true,true,true,true],\"prescribed\":[0,0,0,0,0,0]}model.frame.nodes[7]{\"id\":\"T3\",\"position\":[0,2,3],\"restraints\":[false,false,false,false,false,false],\"prescribed\":[0,0,0,0,0,0]}model.frame.members[0]{\"id\":\"C0\",\"from\":\"B0\",\"to\":\"T0\",\"materialId\":\"M\",\"sectionId\":\"S\",\"localY\":[1,0,0],\"objectId\":null}model.frame.members[1]{\"id\":\"C1\",\"from\":\"B1\",\"to\":\"T1\",\"materialId\":\"M\",\"sectionId\":\"S\",\"localY\":[1,0,0],\"objectId\":null}model.frame.members[2]{\"id\":\"C2\",\"from\":\"B2\",\"to\":\"T2\",\"materialId\":\"M\",\"sectionId\":\"S\",\"localY\":[1,0,0],\"objectId\":null}model.frame.members[3]{\"id\":\"C3\",\"from\":\"B3\",\"to\":\"T3\",\"materialId\":\"M\",\"sectionId\":\"S\",\"localY\":[1,0,0],\"objectId\":null}model.frame.materials[0]{\"id\":\"M\",\"E\":30000000000,\"G\":12500000000,\"source\":\"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"}model.frame.sections[0]{\"id\":\"S\",\"A\":0.1,\"Iy\":0.002,\"Iz\":0.002,\"J\":0.004,\"source\":\"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"}model.frame.loadCases[0]{\"id\":\"SYNTHETIC-STATIC\",\"name\":\"显式合成单工况\",\"source\":\"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\"nodalLoads\":[],\"memberLoads\":[]}model.frame.combinations[]model.frame.assumptions[0]Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.frame.assumptions[1]四根 H=3 m、E=30 GPa、A=0.1 m² 的固定端柱；2×2 m 板承受 1000 Pa 向下压力。model.frame.assumptions[2]独立轴向参考 w=P×H/(E×A)=1e-6 m；框架全局 uz=-w。model.plate.formattensorarchitect-mesh-mindlin-platemodel.plate.schemaVersion1model.plate.thicknessM0.1model.plate.EPa30000000000model.plate.nu0.2model.plate.shearCorrection0.8333333333333334model.plate.foundationModulusNPerM30页面预览前 40 行，交付包包含全部 53 行。全部框架节点、位移、转角及总支座反力 · 8 行节点X / mY / mZ / mux / muy / muz / mrx / radry / radrz / radFx / NFy / NFz / NMx / N·mMy / N·mMz / N·m约束 [ux,uy,uz,rx,ry,rz]指定支座位移 [m,m,m,rad,rad,rad]B0000000000001999.99999999999958.242498819178499e-15-1.6667896753636638e-140[true,true,true,true,true,true][0,0,0,0,0,0]T00031.2500922565227484e-216.181874114383875e-22-0.0000019999999999999995-4.12124940958925e-228.333948376818323e-220000000[false,false,false,false,false,false][0,0,0,0,0,0]B1200000000002000-1.306423174188898e-141.2911480840614283e-140[true,true,true,true,true,true][0,0,0,0,0,0]T1203-9.683610630460714e-22-9.798173806416737e-22-0.0000026.532115870944492e-22-6.455740420307143e-220000000[false,false,false,false,false,false][0,0,0,0,0,0]B22200000000020002.9066701048113997e-16-1.2910387276724267e-130[true,true,true,true,true,true][0,0,0,0,0,0]T22239.682790457543201e-212.18000257860855e-23-0.000002-1.4533350524057002e-236.4551936383621344e-210000000[false,false,false,false,false,false][0,0,0,0,0,0]B30200000000-6.310887241768095e-301999.9999999999995-1.543088679990857e-141.1739455230329887e-130[true,true,true,true,true,true][0,0,0,0,0,0]T3023-8.804591422747415e-21-1.1573165099931434e-21-0.00000199999999999999957.715443399954291e-22-5.869727615164944e-210000000[false,false,false,false,false,false][0,0,0,0,0,0]全部框架杆件局部轴与十二分量杆端作用力 · 4 行杆件I 节点J 节点输入对象引用（未经 BIM 对应核验）材料截面输入局部 Y 提示局部 x 的全局分量局部 y 的全局分量局部 z 的全局分量FxI / NFyI / NFzI / NMxI / N·mMyI / N·mMzI / N·mFxJ / NFyJ / NFzJ / NMxJ / N·mMyJ / N·mMzJ / N·mC0B0T0nullMS[1,0,0][0,0,1][1,0,0][0,1,0]1999.99999999999950008.242498819178499e-15-1.6667896753636638e-14-1999.9999999999995000-8.242498819178502e-151.6667896753636657e-14C1B1T1nullMS[1,0,0][0,0,1][1,0,0][0,1,0]2000000-1.306423174188898e-141.2911480840614283e-14-20000001.3064231741888989e-14-1.2911480840614286e-14C2B2T2nullMS[1,0,0][0,0,1][1,0,0][0,1,0]20000002.9066701048113997e-16-1.2910387276724267e-13-2000000-2.9066701048114007e-161.2910387276724272e-13C3B3T3nullMS[1,0,0][0,0,1][1,0,0][0,1,0]1999.99999999999950-6.310887241768095e-300-1.543088679990857e-141.1739455230329887e-13-1999.999999999999506.310887241768095e-3001.5430886799908595e-14-1.1739455230329887e-13全部明确框架节点外力与工况来源 · 0 行单工况节点Fx / NFy / NFz / NMx / N·mMy / N·mMz / N·m荷载来源全部板节点局部与全局位移、转角、独立支座反力 · 4 行节点X / mY / mZ / m局部 w（向下） / mbeta_x / radbeta_y / radQw / NQbeta_x / N·mQbeta_y / N·m全局 uz / m全局 rx / rad全局 ry / rad全局 Fz / N全局 My / N·m全局 Mx / N·m板局部约束支承来源P00030.00000199999999999999958.333948376818323e-224.12124940958925e-22000-0.0000019999999999999995-4.12124940958925e-228.333948376818323e-22000[false,false,false]Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P12030.000002-6.455740420307143e-22-6.532115870944492e-22000-0.0000026.532115870944492e-22-6.455740420307143e-22000[false,false,false]Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P22230.0000026.4551936383621344e-211.4533350524057002e-23000-0.000002-1.4533350524057002e-236.4551936383621344e-21000[false,false,false]Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P30230.0000019999999999999995-5.869727615164944e-21-7.715443399954291e-22000-0.00000199999999999999957.715443399954291e-22-5.869727615164944e-21000[false,false,false]Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。全部板单元压力、中心位移及中心内力（非设计包络） · 1 行单元逆时针节点面积 / m²向下压力 / Pa中心局部 w / m中心全局 uz / m局部 Mx / N·m/m局部 My / N·m/m局部 Mxy / N·m/m局部 Qx / N/m局部 Qy / N/m几何与压力来源Q[\"P0\",\"P1\",\"P2\",\"P3\"]420000.0000019999999999999995-0.00000199999999999999956.993989261163649e-151.0763451376478248e-153.082978906567315e-179.479517135728944e-143.112137535475467e-13Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。全部板框架共享自由度残差与支座反力核对 · 12 行板节点框架节点全局自由度本行力/力矩单位板 K·u−F框架 K·u−F墙 K·u−F各侧残差之和框架记录的总支座反力残差和减支座反力该自由度是否约束明确连接依据P0T0uzN2000.0000000000002-1999.999999999999506.821210263296962e-1306.821210263296962e-13falsePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P0T0ryN·m6.036503869779655e-141.6667896753636657e-1407.703293545143321e-1407.703293545143321e-14falsePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P0T0rxN·m2.6659725814574703e-13-8.242498819178502e-1502.583547593265685e-1302.583547593265685e-13falsePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P1T1uzN2000.0000000000007-200006.821210263296962e-1306.821210263296962e-13falsePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P1T1ryN·m6.424031542534277e-14-1.2911480840614286e-1405.132883458472848e-1405.132883458472848e-14falsePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P1T1rxN·m3.6314638758551783e-131.3064231741888989e-1403.7621061932740683e-1303.7621061932740683e-13falsePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P2T2uzN1999.9999999999998-20000-2.2737367544323206e-130-2.2737367544323206e-13falsePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P2T2ryN·m1.2612671156934455e-131.2910387276724272e-1302.5523058433658724e-1302.5523058433658724e-13falsePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P2T2rxN·m3.621536073662877e-13-2.9066701048114007e-1603.6186294035580655e-1303.6186294035580655e-13falsePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P3T3uzN1999.9999999999998-1999.999999999999502.2737367544323206e-1302.2737367544323206e-13falsePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P3T3ryN·m1.151180853094798e-13-1.1739455230329887e-130-2.276466993819069e-150-2.276466993819069e-15falsePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。P3T3rxN·m2.6654211861748354e-131.5430886799908595e-1402.8197300541739215e-1302.8197300541739215e-13falsePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。全部数值平衡、能量与执行检查 · 8 行内核检查项原始数值单位freeDofs241maxFreeBackwardError1.7431026604104854e-161forceResidual3.944304526105059e-341momentResidual5.684341886080802e-171energyResidual1.0842021724855044e-161frameEnergyJ0.007999999999999998JplateEnergyJ-3.410605131648479e-19JexternalWorkJ0.016J全部输入来源、条件依据与模型摘要 · 30 行来源路径完整记录modelSHA2562debe95bf107eb1d01fdb41d26c4707d9735c3067b64208f6f05551a3e4cf483model.elevationSourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.frame.basis.sourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.frame.materials[0].sourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.frame.sections[0].sourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.frame.loadCases[0].sourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.frame.assumptions[0]Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.frame.assumptions[1]四根 H=3 m、E=30 GPa、A=0.1 m² 的固定端柱；2×2 m 板承受 1000 Pa 向下压力。model.frame.assumptions[2]独立轴向参考 w=P×H/(E×A)=1e-6 m；框架全局 uz=-w。model.plate.nodes[0].supportSourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.plate.nodes[1].supportSourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.plate.nodes[2].supportSourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.plate.nodes[3].supportSourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.plate.elements[0].sourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.plate.sources.geometryPublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.plate.sources.materialPublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.plate.sources.foundationPublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.plate.sources.shearCorrectionPublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.connections[0].sourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.connections[1].sourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.connections[2].sourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。model.connections[3].sourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。analysis.frameSourceModelHashnullanalysis.frameBasis.sourcePublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。analysis.frameBasis.sourceDocumentHashnullanalysis.frameBasis.confirmedBynullanalysis.plateSources.geometryPublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。analysis.plateSources.materialPublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。analysis.plateSources.foundationPublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。analysis.plateSources.shearCorrectionPublic synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。完整局部/全局符号、界面作用与未建模分量约定 · 8 行约定完整定义globalRight-handed XYZ, +Z up; frame displacement [ux,uy,uz], rotation [rx,ry,rz], reaction [Fx,Fy,Fz,Mx,My,Mz].platePressurepressurePa > 0 acts in global -Z; pressurePa < 0 acts in +Z; same as independent mesh plate.plateLocaldeflectionM=w positive down; slopeRotationRad=[beta_x,beta_y] (positive with dw/dx,dw/dy in rigid limit). Shared local DOFs=[-uz,ry,-rx].plateLocalReactionreaction=[Qw,Qbeta_x,Qbeta_y] conjugate to plate local DOFs; positive Qw acts downward. Shared support reactions are allocated once, to frameNodes.plateGlobalglobalUzM=-w; globalRotationXYRad=[-beta_y,beta_x]; globalReactionInPlateDofs=[Fz,My,Mx]=[-Qw,Qbeta_x,-Qbeta_y].interfaceResidualMember residual K*u-F, transformed to [Fz,My,Mx] for each side; free shared components cancel; at shared restraints their sum is the support reaction.plateResultantsLocal plate convention unchanged: [Mx,My,Mxy]=Db*[d(beta_x)/dx,d(beta_y)/dy,d(beta_x)/dy+d(beta_y)/dx]; [Qx,Qy]=S*MITC(grad(w)-beta). These are local generalized stress resultants, not global nodal moments.frameMemberLocal right-handed axes (x from I to J); localEndForces=[FxI,FyI,FzI,MxI,MyI,MzI,FxJ,FyJ,FzJ,MxJ,MyJ,MzJ], nodal end actions k_local*u_local; axial tension has FxI<0,FxJ>0 without member loading.完整结果与成果摘要{\n  \"inputSHA256\": \"fa718824fbc76338a1c16f8c625abb8f347f193eeaba8f3efd789144d8c7d287\",\n  \"resultSHA256\": \"ebc87873d93d383d469aaa3bd3a90d80ce0078639323bba4a81c4fe1800fd829\",\n  \"result\": {\n    \"format\": \"tensorarchitect-coupled-production-result\",\n    \"schemaVersion\": 1,\n    \"toolId\": \"structure.plate-frame.coupled\",\n    \"discipline\": \"structure\",\n    \"version\": \"1.0.0\",\n    \"status\": \"calculated\",\n    \"results\": {\n      \"model\": {\n        \"format\": \"tensorarchitect-plate-frame-coupling\",\n        \"schemaVersion\": 1,\n        \"elevationM\": 3,\n        \"elevationSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n        \"frame\": {\n          \"format\": \"tensorarchitect-frame3d\",\n          \"schemaVersion\": 1,\n          \"id\": \"SYNTHETIC-COUPLED-FRAME\",\n          \"name\": \"合成板框架四轴向柱解析算例\",\n          \"units\": {\n            \"length\": \"m\",\n            \"force\": \"N\",\n            \"stress\": \"Pa\",\n            \"mass\": \"kg\",\n            \"rotation\": \"rad\"\n          },\n          \"basis\": {\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          \"nodes\": [\n            {\n              \"id\": \"B0\",\n              \"position\": [\n                0,\n                0,\n                0\n              ],\n              \"restraints\": [\n                true,\n                true,\n                true,\n                true,\n                true,\n                true\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            },\n            {\n              \"id\": \"T0\",\n              \"position\": [\n                0,\n                0,\n                3\n              ],\n              \"restraints\": [\n                false,\n                false,\n                false,\n                false,\n                false,\n                false\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            },\n            {\n              \"id\": \"B1\",\n              \"position\": [\n                2,\n                0,\n                0\n              ],\n              \"restraints\": [\n                true,\n                true,\n                true,\n                true,\n                true,\n                true\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            },\n            {\n              \"id\": \"T1\",\n              \"position\": [\n                2,\n                0,\n                3\n              ],\n              \"restraints\": [\n                false,\n                false,\n                false,\n                false,\n                false,\n                false\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            },\n            {\n              \"id\": \"B2\",\n              \"position\": [\n                2,\n                2,\n                0\n              ],\n              \"restraints\": [\n                true,\n                true,\n                true,\n                true,\n                true,\n                true\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            },\n            {\n              \"id\": \"T2\",\n              \"position\": [\n                2,\n                2,\n                3\n              ],\n              \"restraints\": [\n                false,\n                false,\n                false,\n                false,\n                false,\n                false\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            },\n            {\n              \"id\": \"B3\",\n              \"position\": [\n                0,\n                2,\n                0\n              ],\n              \"restraints\": [\n                true,\n                true,\n                true,\n                true,\n                true,\n                true\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            },\n            {\n              \"id\": \"T3\",\n              \"position\": [\n                0,\n                2,\n                3\n              ],\n              \"restraints\": [\n                false,\n                false,\n                false,\n                false,\n                false,\n                false\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            }\n          ],\n          \"members\": [\n            {\n              \"id\": \"C0\",\n              \"from\": \"B0\",\n              \"to\": \"T0\",\n              \"materialId\": \"M\",\n              \"sectionId\": \"S\",\n              \"localY\": [\n                1,\n                0,\n                0\n              ],\n              \"objectId\": null\n            },\n            {\n              \"id\": \"C1\",\n              \"from\": \"B1\",\n              \"to\": \"T1\",\n              \"materialId\": \"M\",\n              \"sectionId\": \"S\",\n              \"localY\": [\n                1,\n                0,\n                0\n              ],\n              \"objectId\": null\n            },\n            {\n              \"id\": \"C2\",\n              \"from\": \"B2\",\n              \"to\": \"T2\",\n              \"materialId\": \"M\",\n              \"sectionId\": \"S\",\n              \"localY\": [\n                1,\n                0,\n                0\n              ],\n              \"objectId\": null\n            },\n            {\n              \"id\": \"C3\",\n              \"from\": \"B3\",\n              \"to\": \"T3\",\n              \"materialId\": \"M\",\n              \"sectionId\": \"S\",\n              \"localY\": [\n                1,\n                0,\n                0\n              ],\n              \"objectId\": null\n            }\n          ],\n          \"materials\": [\n            {\n              \"id\": \"M\",\n              \"E\": 30000000000,\n              \"G\": 12500000000,\n              \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          ],\n          \"sections\": [\n            {\n              \"id\": \"S\",\n              \"A\": 0.1,\n              \"Iy\": 0.002,\n              \"Iz\": 0.002,\n              \"J\": 0.004,\n              \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          ],\n          \"loadCases\": [\n            {\n              \"id\": \"SYNTHETIC-STATIC\",\n              \"name\": \"显式合成单工况\",\n              \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n              \"nodalLoads\": [],\n              \"memberLoads\": []\n            }\n          ],\n          \"combinations\": [],\n          \"assumptions\": [\n            \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n            \"四根 H=3 m、E=30 GPa、A=0.1 m² 的固定端柱；2×2 m 板承受 1000 Pa 向下压力。\",\n            \"独立轴向参考 w=P×H/(E×A)=1e-6 m；框架全局 uz=-w。\"\n          ]\n        },\n        \"plate\": {\n          \"format\": \"tensorarchitect-mesh-mindlin-plate\",\n          \"schemaVersion\": 1,\n          \"thicknessM\": 0.1,\n          \"EPa\": 30000000000,\n          \"nu\": 0.2,\n          \"shearCorrection\": 0.8333333333333334,\n          \"foundationModulusNPerM3\": 0,\n          \"nodes\": [\n            {\n              \"id\": \"P0\",\n              \"xM\": 0,\n              \"yM\": 0,\n              \"fixed\": [\n                false,\n                false,\n                false\n              ],\n              \"supportSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            },\n            {\n              \"id\": \"P1\",\n              \"xM\": 2,\n              \"yM\": 0,\n              \"fixed\": [\n                false,\n                false,\n                false\n              ],\n              \"supportSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            },\n            {\n              \"id\": \"P2\",\n              \"xM\": 2,\n              \"yM\": 2,\n              \"fixed\": [\n                false,\n                false,\n                false\n              ],\n              \"supportSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            },\n            {\n              \"id\": \"P3\",\n              \"xM\": 0,\n              \"yM\": 2,\n              \"fixed\": [\n                false,\n                false,\n                false\n              ],\n              \"supportSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          ],\n          \"elements\": [\n            {\n              \"id\": \"Q\",\n              \"nodeIds\": [\n                \"P0\",\n                \"P1\",\n                \"P2\",\n                \"P3\"\n              ],\n              \"pressurePa\": 2000,\n              \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          ],\n          \"sources\": {\n            \"geometry\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n            \"material\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n            \"foundation\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n            \"shearCorrection\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          }\n        },\n        \"connections\": [\n          {\n            \"plateNodeId\": \"P0\",\n            \"frameNodeId\": \"T0\",\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P1\",\n            \"frameNodeId\": \"T1\",\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P2\",\n            \"frameNodeId\": \"T2\",\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P3\",\n            \"frameNodeId\": \"T3\",\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          }\n        ]\n      },\n      \"modelSHA256\": \"2debe95bf107eb1d01fdb41d26c4707d9735c3067b64208f6f05551a3e4cf483\",\n      \"analysis\": {\n        \"format\": \"tensorarchitect-plate-frame-coupling-result\",\n        \"schemaVersion\": 1,\n        \"elevationM\": 3,\n        \"elevationSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n        \"frameSourceModelHash\": null,\n        \"frameBasis\": {\n          \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n          \"sourceDocumentHash\": null,\n          \"confirmedBy\": null\n        },\n        \"plateSources\": {\n          \"geometry\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n          \"material\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n          \"foundation\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n          \"shearCorrection\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n        },\n        \"signConvention\": {\n          \"global\": \"Right-handed XYZ, +Z up; frame displacement [ux,uy,uz], rotation [rx,ry,rz], reaction [Fx,Fy,Fz,Mx,My,Mz].\",\n          \"platePressure\": \"pressurePa > 0 acts in global -Z; pressurePa < 0 acts in +Z; same as independent mesh plate.\",\n          \"plateLocal\": \"deflectionM=w positive down; slopeRotationRad=[beta_x,beta_y] (positive with dw/dx,dw/dy in rigid limit). Shared local DOFs=[-uz,ry,-rx].\",\n          \"plateLocalReaction\": \"reaction=[Qw,Qbeta_x,Qbeta_y] conjugate to plate local DOFs; positive Qw acts downward. Shared support reactions are allocated once, to frameNodes.\",\n          \"plateGlobal\": \"globalUzM=-w; globalRotationXYRad=[-beta_y,beta_x]; globalReactionInPlateDofs=[Fz,My,Mx]=[-Qw,Qbeta_x,-Qbeta_y].\",\n          \"interfaceResidual\": \"Member residual K*u-F, transformed to [Fz,My,Mx] for each side; free shared components cancel; at shared restraints their sum is the support reaction.\",\n          \"plateResultants\": \"Local plate convention unchanged: [Mx,My,Mxy]=Db*[d(beta_x)/dx,d(beta_y)/dy,d(beta_x)/dy+d(beta_y)/dx]; [Qx,Qy]=S*MITC(grad(w)-beta). These are local generalized stress resultants, not global nodal moments.\",\n          \"frameMember\": \"Local right-handed axes (x from I to J); localEndForces=[FxI,FyI,FzI,MxI,MyI,MzI,FxJ,FyJ,FzJ,MxJ,MyJ,MzJ], nodal end actions k_local*u_local; axial tension has FxI<0,FxJ>0 without member loading.\"\n        },\n        \"frameNodes\": [\n          {\n            \"id\": \"B0\",\n            \"position\": [\n              0,\n              0,\n              0\n            ],\n            \"displacement\": [\n              0,\n              0,\n              0\n            ],\n            \"rotation\": [\n              0,\n              0,\n              0\n            ],\n            \"reaction\": [\n              0,\n              0,\n              1999.9999999999995,\n              8.242498819178499e-15,\n              -1.6667896753636638e-14,\n              0\n            ]\n          },\n          {\n            \"id\": \"T0\",\n            \"position\": [\n              0,\n              0,\n              3\n            ],\n            \"displacement\": [\n              1.2500922565227484e-21,\n              6.181874114383875e-22,\n              -0.0000019999999999999995\n            ],\n            \"rotation\": [\n              -4.12124940958925e-22,\n              8.333948376818323e-22,\n              0\n            ],\n            \"reaction\": [\n              0,\n              0,\n              0,\n              0,\n              0,\n              0\n            ]\n          },\n          {\n            \"id\": \"B1\",\n            \"position\": [\n              2,\n              0,\n              0\n            ],\n            \"displacement\": [\n              0,\n              0,\n              0\n            ],\n            \"rotation\": [\n              0,\n              0,\n              0\n            ],\n            \"reaction\": [\n              0,\n              0,\n              2000,\n              -1.306423174188898e-14,\n              1.2911480840614283e-14,\n              0\n            ]\n          },\n          {\n            \"id\": \"T1\",\n            \"position\": [\n              2,\n              0,\n              3\n            ],\n            \"displacement\": [\n              -9.683610630460714e-22,\n              -9.798173806416737e-22,\n              -0.000002\n            ],\n            \"rotation\": [\n              6.532115870944492e-22,\n              -6.455740420307143e-22,\n              0\n            ],\n            \"reaction\": [\n              0,\n              0,\n              0,\n              0,\n              0,\n              0\n            ]\n          },\n          {\n            \"id\": \"B2\",\n            \"position\": [\n              2,\n              2,\n              0\n            ],\n            \"displacement\": [\n              0,\n              0,\n              0\n            ],\n            \"rotation\": [\n              0,\n              0,\n              0\n            ],\n            \"reaction\": [\n              0,\n              0,\n              2000,\n              2.9066701048113997e-16,\n              -1.2910387276724267e-13,\n              0\n            ]\n          },\n          {\n            \"id\": \"T2\",\n            \"position\": [\n              2,\n              2,\n              3\n            ],\n            \"displacement\": [\n              9.682790457543201e-21,\n              2.18000257860855e-23,\n              -0.000002\n            ],\n            \"rotation\": [\n              -1.4533350524057002e-23,\n              6.4551936383621344e-21,\n              0\n            ],\n            \"reaction\": [\n              0,\n              0,\n              0,\n              0,\n              0,\n              0\n            ]\n          },\n          {\n            \"id\": \"B3\",\n            \"position\": [\n              0,\n              2,\n              0\n            ],\n            \"displacement\": [\n              0,\n              0,\n              0\n            ],\n            \"rotation\": [\n              0,\n              0,\n              0\n            ],\n            \"reaction\": [\n              0,\n              -6.310887241768095e-30,\n              1999.9999999999995,\n              -1.543088679990857e-14,\n              1.1739455230329887e-13,\n              0\n            ]\n          },\n          {\n            \"id\": \"T3\",\n            \"position\": [\n              0,\n              2,\n              3\n            ],\n            \"displacement\": [\n              -8.804591422747415e-21,\n              -1.1573165099931434e-21,\n              -0.0000019999999999999995\n            ],\n            \"rotation\": [\n              7.715443399954291e-22,\n              -5.869727615164944e-21,\n              0\n            ],\n            \"reaction\": [\n              0,\n              0,\n              0,\n              0,\n              0,\n              0\n            ]\n          }\n        ],\n        \"plateNodes\": [\n          {\n            \"id\": \"P0\",\n            \"position\": [\n              0,\n              0,\n              3\n            ],\n            \"deflectionM\": 0.0000019999999999999995,\n            \"slopeRotationRad\": [\n              8.333948376818323e-22,\n              4.12124940958925e-22\n            ],\n            \"reaction\": [\n              0,\n              0,\n              0\n            ],\n            \"globalUzM\": -0.0000019999999999999995,\n            \"globalRotationXYRad\": [\n              -4.12124940958925e-22,\n              8.333948376818323e-22\n            ],\n            \"globalReactionInPlateDofs\": [\n              0,\n              0,\n              0\n            ]\n          },\n          {\n            \"id\": \"P1\",\n            \"position\": [\n              2,\n              0,\n              3\n            ],\n            \"deflectionM\": 0.000002,\n            \"slopeRotationRad\": [\n              -6.455740420307143e-22,\n              -6.532115870944492e-22\n            ],\n            \"reaction\": [\n              0,\n              0,\n              0\n            ],\n            \"globalUzM\": -0.000002,\n            \"globalRotationXYRad\": [\n              6.532115870944492e-22,\n              -6.455740420307143e-22\n            ],\n            \"globalReactionInPlateDofs\": [\n              0,\n              0,\n              0\n            ]\n          },\n          {\n            \"id\": \"P2\",\n            \"position\": [\n              2,\n              2,\n              3\n            ],\n            \"deflectionM\": 0.000002,\n            \"slopeRotationRad\": [\n              6.4551936383621344e-21,\n              1.4533350524057002e-23\n            ],\n            \"reaction\": [\n              0,\n              0,\n              0\n            ],\n            \"globalUzM\": -0.000002,\n            \"globalRotationXYRad\": [\n              -1.4533350524057002e-23,\n              6.4551936383621344e-21\n            ],\n            \"globalReactionInPlateDofs\": [\n              0,\n              0,\n              0\n            ]\n          },\n          {\n            \"id\": \"P3\",\n            \"position\": [\n              0,\n              2,\n              3\n            ],\n            \"deflectionM\": 0.0000019999999999999995,\n            \"slopeRotationRad\": [\n              -5.869727615164944e-21,\n              -7.715443399954291e-22\n            ],\n            \"reaction\": [\n              0,\n              0,\n              0\n            ],\n            \"globalUzM\": -0.0000019999999999999995,\n            \"globalRotationXYRad\": [\n              7.715443399954291e-22,\n              -5.869727615164944e-21\n            ],\n            \"globalReactionInPlateDofs\": [\n              0,\n              0,\n              0\n            ]\n          }\n        ],\n        \"connections\": [\n          {\n            \"plateNodeId\": \"P0\",\n            \"frameNodeId\": \"T0\",\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n            \"plateResidualInGlobalDofs\": [\n              2000.0000000000002,\n              6.036503869779655e-14,\n              2.6659725814574703e-13\n            ],\n            \"frameResidualInGlobalDofs\": [\n              -1999.9999999999995,\n              1.6667896753636657e-14,\n              -8.242498819178502e-15\n            ],\n            \"globalDofOrder\": [\n              \"uz\",\n              \"ry\",\n              \"rx\"\n            ]\n          },\n          {\n            \"plateNodeId\": \"P1\",\n            \"frameNodeId\": \"T1\",\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n            \"plateResidualInGlobalDofs\": [\n              2000.0000000000007,\n              6.424031542534277e-14,\n              3.6314638758551783e-13\n            ],\n            \"frameResidualInGlobalDofs\": [\n              -2000,\n              -1.2911480840614286e-14,\n              1.3064231741888989e-14\n            ],\n            \"globalDofOrder\": [\n              \"uz\",\n              \"ry\",\n              \"rx\"\n            ]\n          },\n          {\n            \"plateNodeId\": \"P2\",\n            \"frameNodeId\": \"T2\",\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n            \"plateResidualInGlobalDofs\": [\n              1999.9999999999998,\n              1.2612671156934455e-13,\n              3.621536073662877e-13\n            ],\n            \"frameResidualInGlobalDofs\": [\n              -2000,\n              1.2910387276724272e-13,\n              -2.9066701048114007e-16\n            ],\n            \"globalDofOrder\": [\n              \"uz\",\n              \"ry\",\n              \"rx\"\n            ]\n          },\n          {\n            \"plateNodeId\": \"P3\",\n            \"frameNodeId\": \"T3\",\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n            \"plateResidualInGlobalDofs\": [\n              1999.9999999999998,\n              1.151180853094798e-13,\n              2.6654211861748354e-13\n            ],\n            \"frameResidualInGlobalDofs\": [\n              -1999.9999999999995,\n              -1.1739455230329887e-13,\n              1.5430886799908595e-14\n            ],\n            \"globalDofOrder\": [\n              \"uz\",\n              \"ry\",\n              \"rx\"\n            ]\n          }\n        ],\n        \"frameMembers\": [\n          {\n            \"id\": \"C0\",\n            \"objectId\": null,\n            \"localAxes\": [\n              [\n                0,\n                0,\n                1\n              ],\n              [\n                1,\n                0,\n                0\n              ],\n              [\n                0,\n                1,\n                0\n              ]\n            ],\n            \"localEndForces\": [\n              1999.9999999999995,\n              0,\n              0,\n              0,\n              8.242498819178499e-15,\n              -1.6667896753636638e-14,\n              -1999.9999999999995,\n              0,\n              0,\n              0,\n              -8.242498819178502e-15,\n              1.6667896753636657e-14\n            ]\n          },\n          {\n            \"id\": \"C1\",\n            \"objectId\": null,\n            \"localAxes\": [\n              [\n                0,\n                0,\n                1\n              ],\n              [\n                1,\n                0,\n                0\n              ],\n              [\n                0,\n                1,\n                0\n              ]\n            ],\n            \"localEndForces\": [\n              2000,\n              0,\n              0,\n              0,\n              -1.306423174188898e-14,\n              1.2911480840614283e-14,\n              -2000,\n              0,\n              0,\n              0,\n              1.3064231741888989e-14,\n              -1.2911480840614286e-14\n            ]\n          },\n          {\n            \"id\": \"C2\",\n            \"objectId\": null,\n            \"localAxes\": [\n              [\n                0,\n                0,\n                1\n              ],\n              [\n                1,\n                0,\n                0\n              ],\n              [\n                0,\n                1,\n                0\n              ]\n            ],\n            \"localEndForces\": [\n              2000,\n              0,\n              0,\n              0,\n              2.9066701048113997e-16,\n              -1.2910387276724267e-13,\n              -2000,\n              0,\n              0,\n              0,\n              -2.9066701048114007e-16,\n              1.2910387276724272e-13\n            ]\n          },\n          {\n            \"id\": \"C3\",\n            \"objectId\": null,\n            \"localAxes\": [\n              [\n                0,\n                0,\n                1\n              ],\n              [\n                1,\n                0,\n                0\n              ],\n              [\n                0,\n                1,\n                0\n              ]\n            ],\n            \"localEndForces\": [\n              1999.9999999999995,\n              0,\n              -6.310887241768095e-30,\n              0,\n              -1.543088679990857e-14,\n              1.1739455230329887e-13,\n              -1999.9999999999995,\n              0,\n              6.310887241768095e-30,\n              0,\n              1.5430886799908595e-14,\n              -1.1739455230329887e-13\n            ]\n          }\n        ],\n        \"plateElements\": [\n          {\n            \"id\": \"Q\",\n            \"nodeIds\": [\n              \"P0\",\n              \"P1\",\n              \"P2\",\n              \"P3\"\n            ],\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n            \"areaM2\": 4,\n            \"pressurePa\": 2000,\n            \"centerDeflectionM\": 0.0000019999999999999995,\n            \"centerGlobalUzM\": -0.0000019999999999999995,\n            \"bendingMomentPerWidthNmPerM\": [\n              6.993989261163649e-15,\n              1.0763451376478248e-15,\n              3.082978906567315e-17\n            ],\n            \"transverseShearPerWidthNPerM\": [\n              9.479517135728944e-14,\n              3.112137535475467e-13\n            ]\n          }\n        ],\n        \"execution\": {\n          \"freeDofs\": 24,\n          \"maxFreeBackwardError\": 1.7431026604104854e-16,\n          \"forceResidual\": 3.944304526105059e-34,\n          \"momentResidual\": 5.684341886080802e-17,\n          \"energyResidual\": 1.0842021724855044e-16,\n          \"frameEnergyJ\": 0.007999999999999998,\n          \"plateEnergyJ\": -3.410605131648479e-19,\n          \"externalWorkJ\": 0.016\n        },\n        \"engineeringApproved\": false,\n        \"readyForConstruction\": false,\n        \"limitations\": [\n          \"Horizontal plate bending only; no in-plane membrane, wall, drilling, offset or distributed frame loads. Frame must be stable before coupling.\",\n          \"Explicit coincident shared nodes and matching restraints; no automatic BIM inference, dynamic analysis, foundation, combinations or design approval.\"\n        ]\n      }\n    },\n    \"tables\": [\n      {\n        \"id\": \"coupled-summary\",\n        \"title\": \"显式耦合分析范围与本次模型摘要\",\n        \"columns\": [\n          {\n            \"key\": \"metric\",\n            \"label\": \"字段\"\n          },\n          {\n            \"key\": \"value\",\n            \"label\": \"值\"\n          },\n          {\n            \"key\": \"unit\",\n            \"label\": \"单位\"\n          }\n        ],\n        \"rows\": [\n          {\n            \"metric\": \"modelSHA256\",\n            \"value\": \"2debe95bf107eb1d01fdb41d26c4707d9735c3067b64208f6f05551a3e4cf483\",\n            \"unit\": \"\"\n          },\n          {\n            \"metric\": \"analysisFormat\",\n            \"value\": \"tensorarchitect-plate-frame-coupling-result\",\n            \"unit\": \"\"\n          },\n          {\n            \"metric\": \"elevationM\",\n            \"value\": 3,\n            \"unit\": \"m\"\n          },\n          {\n            \"metric\": \"frameNodes\",\n            \"value\": 8,\n            \"unit\": \"1\"\n          },\n          {\n            \"metric\": \"frameMembers\",\n            \"value\": 4,\n            \"unit\": \"1\"\n          },\n          {\n            \"metric\": \"plateNodes\",\n            \"value\": 4,\n            \"unit\": \"1\"\n          },\n          {\n            \"metric\": \"plateElements\",\n            \"value\": 1,\n            \"unit\": \"1\"\n          },\n          {\n            \"metric\": \"plateFrameConnections\",\n            \"value\": 4,\n            \"unit\": \"1\"\n          },\n          {\n            \"metric\": \"freeDofs\",\n            \"value\": 24,\n            \"unit\": \"1\"\n          },\n          {\n            \"metric\": \"engineeringApproved\",\n            \"value\": false,\n            \"unit\": \"\"\n          },\n          {\n            \"metric\": \"readyForConstruction\",\n            \"value\": false,\n            \"unit\": \"\"\n          }\n        ]\n      },\n      {\n        \"id\": \"coupled-input-records\",\n        \"title\": \"完整显式模型输入记录（结构化字段按 JSON 保留）\",\n        \"columns\": [\n          {\n            \"key\": \"path\",\n            \"label\": \"模型路径\"\n          },\n          {\n            \"key\": \"value\",\n            \"label\": \"完整原值\"\n          }\n        ],\n        \"rows\": [\n          {\n            \"path\": \"model.format\",\n            \"value\": \"tensorarchitect-plate-frame-coupling\"\n          },\n          {\n            \"path\": \"model.schemaVersion\",\n            \"value\": 1\n          },\n          {\n            \"path\": \"model.elevationM\",\n            \"value\": 3\n          },\n          {\n            \"path\": \"model.elevationSource\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.frame.format\",\n            \"value\": \"tensorarchitect-frame3d\"\n          },\n          {\n            \"path\": \"model.frame.schemaVersion\",\n            \"value\": 1\n          },\n          {\n            \"path\": \"model.frame.id\",\n            \"value\": \"SYNTHETIC-COUPLED-FRAME\"\n          },\n          {\n            \"path\": \"model.frame.name\",\n            \"value\": \"合成板框架四轴向柱解析算例\"\n          },\n          {\n            \"path\": \"model.frame.units.length\",\n            \"value\": \"m\"\n          },\n          {\n            \"path\": \"model.frame.units.force\",\n            \"value\": \"N\"\n          },\n          {\n            \"path\": \"model.frame.units.stress\",\n            \"value\": \"Pa\"\n          },\n          {\n            \"path\": \"model.frame.units.mass\",\n            \"value\": \"kg\"\n          },\n          {\n            \"path\": \"model.frame.units.rotation\",\n            \"value\": \"rad\"\n          },\n          {\n            \"path\": \"model.frame.basis.source\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.frame.nodes[0]\",\n            \"value\": {\n              \"id\": \"B0\",\n              \"position\": [\n                0,\n                0,\n                0\n              ],\n              \"restraints\": [\n                true,\n                true,\n                true,\n                true,\n                true,\n                true\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            }\n          },\n          {\n            \"path\": \"model.frame.nodes[1]\",\n            \"value\": {\n              \"id\": \"T0\",\n              \"position\": [\n                0,\n                0,\n                3\n              ],\n              \"restraints\": [\n                false,\n                false,\n                false,\n                false,\n                false,\n                false\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            }\n          },\n          {\n            \"path\": \"model.frame.nodes[2]\",\n            \"value\": {\n              \"id\": \"B1\",\n              \"position\": [\n                2,\n                0,\n                0\n              ],\n              \"restraints\": [\n                true,\n                true,\n                true,\n                true,\n                true,\n                true\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            }\n          },\n          {\n            \"path\": \"model.frame.nodes[3]\",\n            \"value\": {\n              \"id\": \"T1\",\n              \"position\": [\n                2,\n                0,\n                3\n              ],\n              \"restraints\": [\n                false,\n                false,\n                false,\n                false,\n                false,\n                false\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            }\n          },\n          {\n            \"path\": \"model.frame.nodes[4]\",\n            \"value\": {\n              \"id\": \"B2\",\n              \"position\": [\n                2,\n                2,\n                0\n              ],\n              \"restraints\": [\n                true,\n                true,\n                true,\n                true,\n                true,\n                true\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            }\n          },\n          {\n            \"path\": \"model.frame.nodes[5]\",\n            \"value\": {\n              \"id\": \"T2\",\n              \"position\": [\n                2,\n                2,\n                3\n              ],\n              \"restraints\": [\n                false,\n                false,\n                false,\n                false,\n                false,\n                false\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            }\n          },\n          {\n            \"path\": \"model.frame.nodes[6]\",\n            \"value\": {\n              \"id\": \"B3\",\n              \"position\": [\n                0,\n                2,\n                0\n              ],\n              \"restraints\": [\n                true,\n                true,\n                true,\n                true,\n                true,\n                true\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            }\n          },\n          {\n            \"path\": \"model.frame.nodes[7]\",\n            \"value\": {\n              \"id\": \"T3\",\n              \"position\": [\n                0,\n                2,\n                3\n              ],\n              \"restraints\": [\n                false,\n                false,\n                false,\n                false,\n                false,\n                false\n              ],\n              \"prescribed\": [\n                0,\n                0,\n                0,\n                0,\n                0,\n                0\n              ]\n            }\n          },\n          {\n            \"path\": \"model.frame.members[0]\",\n            \"value\": {\n              \"id\": \"C0\",\n              \"from\": \"B0\",\n              \"to\": \"T0\",\n              \"materialId\": \"M\",\n              \"sectionId\": \"S\",\n              \"localY\": [\n                1,\n                0,\n                0\n              ],\n              \"objectId\": null\n            }\n          },\n          {\n            \"path\": \"model.frame.members[1]\",\n            \"value\": {\n              \"id\": \"C1\",\n              \"from\": \"B1\",\n              \"to\": \"T1\",\n              \"materialId\": \"M\",\n              \"sectionId\": \"S\",\n              \"localY\": [\n                1,\n                0,\n                0\n              ],\n              \"objectId\": null\n            }\n          },\n          {\n            \"path\": \"model.frame.members[2]\",\n            \"value\": {\n              \"id\": \"C2\",\n              \"from\": \"B2\",\n              \"to\": \"T2\",\n              \"materialId\": \"M\",\n              \"sectionId\": \"S\",\n              \"localY\": [\n                1,\n                0,\n                0\n              ],\n              \"objectId\": null\n            }\n          },\n          {\n            \"path\": \"model.frame.members[3]\",\n            \"value\": {\n              \"id\": \"C3\",\n              \"from\": \"B3\",\n              \"to\": \"T3\",\n              \"materialId\": \"M\",\n              \"sectionId\": \"S\",\n              \"localY\": [\n                1,\n                0,\n                0\n              ],\n              \"objectId\": null\n            }\n          },\n          {\n            \"path\": \"model.frame.materials[0]\",\n            \"value\": {\n              \"id\": \"M\",\n              \"E\": 30000000000,\n              \"G\": 12500000000,\n              \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          },\n          {\n            \"path\": \"model.frame.sections[0]\",\n            \"value\": {\n              \"id\": \"S\",\n              \"A\": 0.1,\n              \"Iy\": 0.002,\n              \"Iz\": 0.002,\n              \"J\": 0.004,\n              \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          },\n          {\n            \"path\": \"model.frame.loadCases[0]\",\n            \"value\": {\n              \"id\": \"SYNTHETIC-STATIC\",\n              \"name\": \"显式合成单工况\",\n              \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\",\n              \"nodalLoads\": [],\n              \"memberLoads\": []\n            }\n          },\n          {\n            \"path\": \"model.frame.combinations\",\n            \"value\": []\n          },\n          {\n            \"path\": \"model.frame.assumptions[0]\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.frame.assumptions[1]\",\n            \"value\": \"四根 H=3 m、E=30 GPa、A=0.1 m² 的固定端柱；2×2 m 板承受 1000 Pa 向下压力。\"\n          },\n          {\n            \"path\": \"model.frame.assumptions[2]\",\n            \"value\": \"独立轴向参考 w=P×H/(E×A)=1e-6 m；框架全局 uz=-w。\"\n          },\n          {\n            \"path\": \"model.plate.format\",\n            \"value\": \"tensorarchitect-mesh-mindlin-plate\"\n          },\n          {\n            \"path\": \"model.plate.schemaVersion\",\n            \"value\": 1\n          },\n          {\n            \"path\": \"model.plate.thicknessM\",\n            \"value\": 0.1\n          },\n          {\n            \"path\": \"model.plate.EPa\",\n            \"value\": 30000000000\n          },\n          {\n            \"path\": \"model.plate.nu\",\n            \"value\": 0.2\n          },\n          {\n            \"path\": \"model.plate.shearCorrection\",\n            \"value\": 0.8333333333333334\n          },\n          {\n            \"path\": \"model.plate.foundationModulusNPerM3\",\n            \"value\": 0\n          },\n          {\n            \"path\": \"model.plate.nodes[0]\",\n            \"value\": {\n              \"id\": \"P0\",\n              \"xM\": 0,\n              \"yM\": 0,\n              \"fixed\": [\n                false,\n                false,\n                false\n              ],\n              \"supportSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          },\n          {\n            \"path\": \"model.plate.nodes[1]\",\n            \"value\": {\n              \"id\": \"P1\",\n              \"xM\": 2,\n              \"yM\": 0,\n              \"fixed\": [\n                false,\n                false,\n                false\n              ],\n              \"supportSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          },\n          {\n            \"path\": \"model.plate.nodes[2]\",\n            \"value\": {\n              \"id\": \"P2\",\n              \"xM\": 2,\n              \"yM\": 2,\n              \"fixed\": [\n                false,\n                false,\n                false\n              ],\n              \"supportSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          },\n          {\n            \"path\": \"model.plate.nodes[3]\",\n            \"value\": {\n              \"id\": \"P3\",\n              \"xM\": 0,\n              \"yM\": 2,\n              \"fixed\": [\n                false,\n                false,\n                false\n              ],\n              \"supportSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          },\n          {\n            \"path\": \"model.plate.elements[0]\",\n            \"value\": {\n              \"id\": \"Q\",\n              \"nodeIds\": [\n                \"P0\",\n                \"P1\",\n                \"P2\",\n                \"P3\"\n              ],\n              \"pressurePa\": 2000,\n              \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          },\n          {\n            \"path\": \"model.plate.sources.geometry\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.plate.sources.material\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.plate.sources.foundation\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.plate.sources.shearCorrection\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.connections[0]\",\n            \"value\": {\n              \"plateNodeId\": \"P0\",\n              \"frameNodeId\": \"T0\",\n              \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          },\n          {\n            \"path\": \"model.connections[1]\",\n            \"value\": {\n              \"plateNodeId\": \"P1\",\n              \"frameNodeId\": \"T1\",\n              \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          },\n          {\n            \"path\": \"model.connections[2]\",\n            \"value\": {\n              \"plateNodeId\": \"P2\",\n              \"frameNodeId\": \"T2\",\n              \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          },\n          {\n            \"path\": \"model.connections[3]\",\n            \"value\": {\n              \"plateNodeId\": \"P3\",\n              \"frameNodeId\": \"T3\",\n              \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n            }\n          }\n        ],\n        \"drawingPolicy\": \"report-only\",\n        \"drawingReason\": \"完整逐行数值、来源和符号约定保存在同任务 CSV 与计算书；图纸仅绘制实际分析几何与摘要，不将单工况结果或单元中心值冒充设计包络或施工图。\"\n      },\n      {\n        \"id\": \"coupled-frame-nodes\",\n        \"title\": \"全部框架节点、位移、转角及总支座反力\",\n        \"columns\": [\n          {\n            \"key\": \"id\",\n            \"label\": \"节点\"\n          },\n          {\n            \"key\": \"xM\",\n            \"label\": \"X\",\n            \"unit\": \"m\"\n          },\n          {\n            \"key\": \"yM\",\n            \"label\": \"Y\",\n            \"unit\": \"m\"\n          },\n          {\n            \"key\": \"zM\",\n            \"label\": \"Z\",\n            \"unit\": \"m\"\n          },\n          {\n            \"key\": \"uxM\",\n            \"label\": \"ux\",\n            \"unit\": \"m\"\n          },\n          {\n            \"key\": \"uyM\",\n            \"label\": \"uy\",\n            \"unit\": \"m\"\n          },\n          {\n            \"key\": \"uzM\",\n            \"label\": \"uz\",\n            \"unit\": \"m\"\n          },\n          {\n            \"key\": \"rxRad\",\n            \"label\": \"rx\",\n            \"unit\": \"rad\"\n          },\n          {\n            \"key\": \"ryRad\",\n            \"label\": \"ry\",\n            \"unit\": \"rad\"\n          },\n          {\n            \"key\": \"rzRad\",\n            \"label\": \"rz\",\n            \"unit\": \"rad\"\n          },\n          {\n            \"key\": \"FxN\",\n            \"label\": \"Fx\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"FyN\",\n            \"label\": \"Fy\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"FzN\",\n            \"label\": \"Fz\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"MxNm\",\n            \"label\": \"Mx\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"MyNm\",\n            \"label\": \"My\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"MzNm\",\n            \"label\": \"Mz\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"restraints\",\n            \"label\": \"约束 [ux,uy,uz,rx,ry,rz]\"\n          },\n          {\n            \"key\": \"prescribed\",\n            \"label\": \"指定支座位移 [m,m,m,rad,rad,rad]\"\n          }\n        ],\n        \"rows\": [\n          {\n            \"id\": \"B0\",\n            \"xM\": 0,\n            \"yM\": 0,\n            \"zM\": 0,\n            \"uxM\": 0,\n            \"uyM\": 0,\n            \"uzM\": 0,\n            \"rxRad\": 0,\n            \"ryRad\": 0,\n            \"rzRad\": 0,\n            \"FxN\": 0,\n            \"FyN\": 0,\n            \"FzN\": 1999.9999999999995,\n            \"MxNm\": 8.242498819178499e-15,\n            \"MyNm\": -1.6667896753636638e-14,\n            \"MzNm\": 0,\n            \"restraints\": [\n              true,\n              true,\n              true,\n              true,\n              true,\n              true\n            ],\n            \"prescribed\": [\n              0,\n              0,\n              0,\n              0,\n              0,\n              0\n            ]\n          },\n          {\n            \"id\": \"T0\",\n            \"xM\": 0,\n            \"yM\": 0,\n            \"zM\": 3,\n            \"uxM\": 1.2500922565227484e-21,\n            \"uyM\": 6.181874114383875e-22,\n            \"uzM\": -0.0000019999999999999995,\n            \"rxRad\": -4.12124940958925e-22,\n            \"ryRad\": 8.333948376818323e-22,\n            \"rzRad\": 0,\n            \"FxN\": 0,\n            \"FyN\": 0,\n            \"FzN\": 0,\n            \"MxNm\": 0,\n            \"MyNm\": 0,\n            \"MzNm\": 0,\n            \"restraints\": [\n              false,\n              false,\n              false,\n              false,\n              false,\n              false\n            ],\n            \"prescribed\": [\n              0,\n              0,\n              0,\n              0,\n              0,\n              0\n            ]\n          },\n          {\n            \"id\": \"B1\",\n            \"xM\": 2,\n            \"yM\": 0,\n            \"zM\": 0,\n            \"uxM\": 0,\n            \"uyM\": 0,\n            \"uzM\": 0,\n            \"rxRad\": 0,\n            \"ryRad\": 0,\n            \"rzRad\": 0,\n            \"FxN\": 0,\n            \"FyN\": 0,\n            \"FzN\": 2000,\n            \"MxNm\": -1.306423174188898e-14,\n            \"MyNm\": 1.2911480840614283e-14,\n            \"MzNm\": 0,\n            \"restraints\": [\n              true,\n              true,\n              true,\n              true,\n              true,\n              true\n            ],\n            \"prescribed\": [\n              0,\n              0,\n              0,\n              0,\n              0,\n              0\n            ]\n          },\n          {\n            \"id\": \"T1\",\n            \"xM\": 2,\n            \"yM\": 0,\n            \"zM\": 3,\n            \"uxM\": -9.683610630460714e-22,\n            \"uyM\": -9.798173806416737e-22,\n            \"uzM\": -0.000002,\n            \"rxRad\": 6.532115870944492e-22,\n            \"ryRad\": -6.455740420307143e-22,\n            \"rzRad\": 0,\n            \"FxN\": 0,\n            \"FyN\": 0,\n            \"FzN\": 0,\n            \"MxNm\": 0,\n            \"MyNm\": 0,\n            \"MzNm\": 0,\n            \"restraints\": [\n              false,\n              false,\n              false,\n              false,\n              false,\n              false\n            ],\n            \"prescribed\": [\n              0,\n              0,\n              0,\n              0,\n              0,\n              0\n            ]\n          },\n          {\n            \"id\": \"B2\",\n            \"xM\": 2,\n            \"yM\": 2,\n            \"zM\": 0,\n            \"uxM\": 0,\n            \"uyM\": 0,\n            \"uzM\": 0,\n            \"rxRad\": 0,\n            \"ryRad\": 0,\n            \"rzRad\": 0,\n            \"FxN\": 0,\n            \"FyN\": 0,\n            \"FzN\": 2000,\n            \"MxNm\": 2.9066701048113997e-16,\n            \"MyNm\": -1.2910387276724267e-13,\n            \"MzNm\": 0,\n            \"restraints\": [\n              true,\n              true,\n              true,\n              true,\n              true,\n              true\n            ],\n            \"prescribed\": [\n              0,\n              0,\n              0,\n              0,\n              0,\n              0\n            ]\n          },\n          {\n            \"id\": \"T2\",\n            \"xM\": 2,\n            \"yM\": 2,\n            \"zM\": 3,\n            \"uxM\": 9.682790457543201e-21,\n            \"uyM\": 2.18000257860855e-23,\n            \"uzM\": -0.000002,\n            \"rxRad\": -1.4533350524057002e-23,\n            \"ryRad\": 6.4551936383621344e-21,\n            \"rzRad\": 0,\n            \"FxN\": 0,\n            \"FyN\": 0,\n            \"FzN\": 0,\n            \"MxNm\": 0,\n            \"MyNm\": 0,\n            \"MzNm\": 0,\n            \"restraints\": [\n              false,\n              false,\n              false,\n              false,\n              false,\n              false\n            ],\n            \"prescribed\": [\n              0,\n              0,\n              0,\n              0,\n              0,\n              0\n            ]\n          },\n          {\n            \"id\": \"B3\",\n            \"xM\": 0,\n            \"yM\": 2,\n            \"zM\": 0,\n            \"uxM\": 0,\n            \"uyM\": 0,\n            \"uzM\": 0,\n            \"rxRad\": 0,\n            \"ryRad\": 0,\n            \"rzRad\": 0,\n            \"FxN\": 0,\n            \"FyN\": -6.310887241768095e-30,\n            \"FzN\": 1999.9999999999995,\n            \"MxNm\": -1.543088679990857e-14,\n            \"MyNm\": 1.1739455230329887e-13,\n            \"MzNm\": 0,\n            \"restraints\": [\n              true,\n              true,\n              true,\n              true,\n              true,\n              true\n            ],\n            \"prescribed\": [\n              0,\n              0,\n              0,\n              0,\n              0,\n              0\n            ]\n          },\n          {\n            \"id\": \"T3\",\n            \"xM\": 0,\n            \"yM\": 2,\n            \"zM\": 3,\n            \"uxM\": -8.804591422747415e-21,\n            \"uyM\": -1.1573165099931434e-21,\n            \"uzM\": -0.0000019999999999999995,\n            \"rxRad\": 7.715443399954291e-22,\n            \"ryRad\": -5.869727615164944e-21,\n            \"rzRad\": 0,\n            \"FxN\": 0,\n            \"FyN\": 0,\n            \"FzN\": 0,\n            \"MxNm\": 0,\n            \"MyNm\": 0,\n            \"MzNm\": 0,\n            \"restraints\": [\n              false,\n              false,\n              false,\n              false,\n              false,\n              false\n            ],\n            \"prescribed\": [\n              0,\n              0,\n              0,\n              0,\n              0,\n              0\n            ]\n          }\n        ],\n        \"drawingPolicy\": \"report-only\",\n        \"drawingReason\": \"完整逐行数值、来源和符号约定保存在同任务 CSV 与计算书；图纸仅绘制实际分析几何与摘要，不将单工况结果或单元中心值冒充设计包络或施工图。\"\n      },\n      {\n        \"id\": \"coupled-frame-members\",\n        \"title\": \"全部框架杆件局部轴与十二分量杆端作用力\",\n        \"columns\": [\n          {\n            \"key\": \"id\",\n            \"label\": \"杆件\"\n          },\n          {\n            \"key\": \"from\",\n            \"label\": \"I 节点\"\n          },\n          {\n            \"key\": \"to\",\n            \"label\": \"J 节点\"\n          },\n          {\n            \"key\": \"objectId\",\n            \"label\": \"输入对象引用（未经 BIM 对应核验）\"\n          },\n          {\n            \"key\": \"materialId\",\n            \"label\": \"材料\"\n          },\n          {\n            \"key\": \"sectionId\",\n            \"label\": \"截面\"\n          },\n          {\n            \"key\": \"localY\",\n            \"label\": \"输入局部 Y 提示\"\n          },\n          {\n            \"key\": \"axisX\",\n            \"label\": \"局部 x 的全局分量\"\n          },\n          {\n            \"key\": \"axisY\",\n            \"label\": \"局部 y 的全局分量\"\n          },\n          {\n            \"key\": \"axisZ\",\n            \"label\": \"局部 z 的全局分量\"\n          },\n          {\n            \"key\": \"FxI\",\n            \"label\": \"FxI\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"FyI\",\n            \"label\": \"FyI\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"FzI\",\n            \"label\": \"FzI\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"MxI\",\n            \"label\": \"MxI\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"MyI\",\n            \"label\": \"MyI\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"MzI\",\n            \"label\": \"MzI\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"FxJ\",\n            \"label\": \"FxJ\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"FyJ\",\n            \"label\": \"FyJ\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"FzJ\",\n            \"label\": \"FzJ\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"MxJ\",\n            \"label\": \"MxJ\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"MyJ\",\n            \"label\": \"MyJ\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"MzJ\",\n            \"label\": \"MzJ\",\n            \"unit\": \"N·m\"\n          }\n        ],\n        \"rows\": [\n          {\n            \"id\": \"C0\",\n            \"from\": \"B0\",\n            \"to\": \"T0\",\n            \"objectId\": null,\n            \"materialId\": \"M\",\n            \"sectionId\": \"S\",\n            \"localY\": [\n              1,\n              0,\n              0\n            ],\n            \"axisX\": [\n              0,\n              0,\n              1\n            ],\n            \"axisY\": [\n              1,\n              0,\n              0\n            ],\n            \"axisZ\": [\n              0,\n              1,\n              0\n            ],\n            \"FxI\": 1999.9999999999995,\n            \"FyI\": 0,\n            \"FzI\": 0,\n            \"MxI\": 0,\n            \"MyI\": 8.242498819178499e-15,\n            \"MzI\": -1.6667896753636638e-14,\n            \"FxJ\": -1999.9999999999995,\n            \"FyJ\": 0,\n            \"FzJ\": 0,\n            \"MxJ\": 0,\n            \"MyJ\": -8.242498819178502e-15,\n            \"MzJ\": 1.6667896753636657e-14\n          },\n          {\n            \"id\": \"C1\",\n            \"from\": \"B1\",\n            \"to\": \"T1\",\n            \"objectId\": null,\n            \"materialId\": \"M\",\n            \"sectionId\": \"S\",\n            \"localY\": [\n              1,\n              0,\n              0\n            ],\n            \"axisX\": [\n              0,\n              0,\n              1\n            ],\n            \"axisY\": [\n              1,\n              0,\n              0\n            ],\n            \"axisZ\": [\n              0,\n              1,\n              0\n            ],\n            \"FxI\": 2000,\n            \"FyI\": 0,\n            \"FzI\": 0,\n            \"MxI\": 0,\n            \"MyI\": -1.306423174188898e-14,\n            \"MzI\": 1.2911480840614283e-14,\n            \"FxJ\": -2000,\n            \"FyJ\": 0,\n            \"FzJ\": 0,\n            \"MxJ\": 0,\n            \"MyJ\": 1.3064231741888989e-14,\n            \"MzJ\": -1.2911480840614286e-14\n          },\n          {\n            \"id\": \"C2\",\n            \"from\": \"B2\",\n            \"to\": \"T2\",\n            \"objectId\": null,\n            \"materialId\": \"M\",\n            \"sectionId\": \"S\",\n            \"localY\": [\n              1,\n              0,\n              0\n            ],\n            \"axisX\": [\n              0,\n              0,\n              1\n            ],\n            \"axisY\": [\n              1,\n              0,\n              0\n            ],\n            \"axisZ\": [\n              0,\n              1,\n              0\n            ],\n            \"FxI\": 2000,\n            \"FyI\": 0,\n            \"FzI\": 0,\n            \"MxI\": 0,\n            \"MyI\": 2.9066701048113997e-16,\n            \"MzI\": -1.2910387276724267e-13,\n            \"FxJ\": -2000,\n            \"FyJ\": 0,\n            \"FzJ\": 0,\n            \"MxJ\": 0,\n            \"MyJ\": -2.9066701048114007e-16,\n            \"MzJ\": 1.2910387276724272e-13\n          },\n          {\n            \"id\": \"C3\",\n            \"from\": \"B3\",\n            \"to\": \"T3\",\n            \"objectId\": null,\n            \"materialId\": \"M\",\n            \"sectionId\": \"S\",\n            \"localY\": [\n              1,\n              0,\n              0\n            ],\n            \"axisX\": [\n              0,\n              0,\n              1\n            ],\n            \"axisY\": [\n              1,\n              0,\n              0\n            ],\n            \"axisZ\": [\n              0,\n              1,\n              0\n            ],\n            \"FxI\": 1999.9999999999995,\n            \"FyI\": 0,\n            \"FzI\": -6.310887241768095e-30,\n            \"MxI\": 0,\n            \"MyI\": -1.543088679990857e-14,\n            \"MzI\": 1.1739455230329887e-13,\n            \"FxJ\": -1999.9999999999995,\n            \"FyJ\": 0,\n            \"FzJ\": 6.310887241768095e-30,\n            \"MxJ\": 0,\n            \"MyJ\": 1.5430886799908595e-14,\n            \"MzJ\": -1.1739455230329887e-13\n          }\n        ],\n        \"drawingPolicy\": \"report-only\",\n        \"drawingReason\": \"完整逐行数值、来源和符号约定保存在同任务 CSV 与计算书；图纸仅绘制实际分析几何与摘要，不将单工况结果或单元中心值冒充设计包络或施工图。\"\n      },\n      {\n        \"id\": \"coupled-frame-loads\",\n        \"title\": \"全部明确框架节点外力与工况来源\",\n        \"columns\": [\n          {\n            \"key\": \"caseId\",\n            \"label\": \"单工况\"\n          },\n          {\n            \"key\": \"nodeId\",\n            \"label\": \"节点\"\n          },\n          {\n            \"key\": \"FxN\",\n            \"label\": \"Fx\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"FyN\",\n            \"label\": \"Fy\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"FzN\",\n            \"label\": \"Fz\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"MxNm\",\n            \"label\": \"Mx\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"MyNm\",\n            \"label\": \"My\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"MzNm\",\n            \"label\": \"Mz\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"source\",\n            \"label\": \"荷载来源\"\n          }\n        ],\n        \"rows\": [],\n        \"drawingPolicy\": \"report-only\",\n        \"drawingReason\": \"完整逐行数值、来源和符号约定保存在同任务 CSV 与计算书；图纸仅绘制实际分析几何与摘要，不将单工况结果或单元中心值冒充设计包络或施工图。\"\n      },\n      {\n        \"id\": \"coupled-plate-nodes\",\n        \"title\": \"全部板节点局部与全局位移、转角、独立支座反力\",\n        \"columns\": [\n          {\n            \"key\": \"id\",\n            \"label\": \"节点\"\n          },\n          {\n            \"key\": \"xM\",\n            \"label\": \"X\",\n            \"unit\": \"m\"\n          },\n          {\n            \"key\": \"yM\",\n            \"label\": \"Y\",\n            \"unit\": \"m\"\n          },\n          {\n            \"key\": \"zM\",\n            \"label\": \"Z\",\n            \"unit\": \"m\"\n          },\n          {\n            \"key\": \"wM\",\n            \"label\": \"局部 w（向下）\",\n            \"unit\": \"m\"\n          },\n          {\n            \"key\": \"betaXRad\",\n            \"label\": \"beta_x\",\n            \"unit\": \"rad\"\n          },\n          {\n            \"key\": \"betaYRad\",\n            \"label\": \"beta_y\",\n            \"unit\": \"rad\"\n          },\n          {\n            \"key\": \"QwN\",\n            \"label\": \"Qw\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"QbetaXNm\",\n            \"label\": \"Qbeta_x\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"QbetaYNm\",\n            \"label\": \"Qbeta_y\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"globalUzM\",\n            \"label\": \"全局 uz\",\n            \"unit\": \"m\"\n          },\n          {\n            \"key\": \"globalRxRad\",\n            \"label\": \"全局 rx\",\n            \"unit\": \"rad\"\n          },\n          {\n            \"key\": \"globalRyRad\",\n            \"label\": \"全局 ry\",\n            \"unit\": \"rad\"\n          },\n          {\n            \"key\": \"globalFzN\",\n            \"label\": \"全局 Fz\",\n            \"unit\": \"N\"\n          },\n          {\n            \"key\": \"globalMyNm\",\n            \"label\": \"全局 My\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"globalMxNm\",\n            \"label\": \"全局 Mx\",\n            \"unit\": \"N·m\"\n          },\n          {\n            \"key\": \"fixed\",\n            \"label\": \"板局部约束\"\n          },\n          {\n            \"key\": \"supportSource\",\n            \"label\": \"支承来源\"\n          }\n        ],\n        \"rows\": [\n          {\n            \"id\": \"P0\",\n            \"xM\": 0,\n            \"yM\": 0,\n            \"zM\": 3,\n            \"wM\": 0.0000019999999999999995,\n            \"betaXRad\": 8.333948376818323e-22,\n            \"betaYRad\": 4.12124940958925e-22,\n            \"QwN\": 0,\n            \"QbetaXNm\": 0,\n            \"QbetaYNm\": 0,\n            \"globalUzM\": -0.0000019999999999999995,\n            \"globalRxRad\": -4.12124940958925e-22,\n            \"globalRyRad\": 8.333948376818323e-22,\n            \"globalFzN\": 0,\n            \"globalMyNm\": 0,\n            \"globalMxNm\": 0,\n            \"fixed\": [\n              false,\n              false,\n              false\n            ],\n            \"supportSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"id\": \"P1\",\n            \"xM\": 2,\n            \"yM\": 0,\n            \"zM\": 3,\n            \"wM\": 0.000002,\n            \"betaXRad\": -6.455740420307143e-22,\n            \"betaYRad\": -6.532115870944492e-22,\n            \"QwN\": 0,\n            \"QbetaXNm\": 0,\n            \"QbetaYNm\": 0,\n            \"globalUzM\": -0.000002,\n            \"globalRxRad\": 6.532115870944492e-22,\n            \"globalRyRad\": -6.455740420307143e-22,\n            \"globalFzN\": 0,\n            \"globalMyNm\": 0,\n            \"globalMxNm\": 0,\n            \"fixed\": [\n              false,\n              false,\n              false\n            ],\n            \"supportSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"id\": \"P2\",\n            \"xM\": 2,\n            \"yM\": 2,\n            \"zM\": 3,\n            \"wM\": 0.000002,\n            \"betaXRad\": 6.4551936383621344e-21,\n            \"betaYRad\": 1.4533350524057002e-23,\n            \"QwN\": 0,\n            \"QbetaXNm\": 0,\n            \"QbetaYNm\": 0,\n            \"globalUzM\": -0.000002,\n            \"globalRxRad\": -1.4533350524057002e-23,\n            \"globalRyRad\": 6.4551936383621344e-21,\n            \"globalFzN\": 0,\n            \"globalMyNm\": 0,\n            \"globalMxNm\": 0,\n            \"fixed\": [\n              false,\n              false,\n              false\n            ],\n            \"supportSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"id\": \"P3\",\n            \"xM\": 0,\n            \"yM\": 2,\n            \"zM\": 3,\n            \"wM\": 0.0000019999999999999995,\n            \"betaXRad\": -5.869727615164944e-21,\n            \"betaYRad\": -7.715443399954291e-22,\n            \"QwN\": 0,\n            \"QbetaXNm\": 0,\n            \"QbetaYNm\": 0,\n            \"globalUzM\": -0.0000019999999999999995,\n            \"globalRxRad\": 7.715443399954291e-22,\n            \"globalRyRad\": -5.869727615164944e-21,\n            \"globalFzN\": 0,\n            \"globalMyNm\": 0,\n            \"globalMxNm\": 0,\n            \"fixed\": [\n              false,\n              false,\n              false\n            ],\n            \"supportSource\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          }\n        ],\n        \"drawingPolicy\": \"report-only\",\n        \"drawingReason\": \"完整逐行数值、来源和符号约定保存在同任务 CSV 与计算书；图纸仅绘制实际分析几何与摘要，不将单工况结果或单元中心值冒充设计包络或施工图。\"\n      },\n      {\n        \"id\": \"coupled-plate-elements\",\n        \"title\": \"全部板单元压力、中心位移及中心内力（非设计包络）\",\n        \"columns\": [\n          {\n            \"key\": \"id\",\n            \"label\": \"单元\"\n          },\n          {\n            \"key\": \"nodeIds\",\n            \"label\": \"逆时针节点\"\n          },\n          {\n            \"key\": \"areaM2\",\n            \"label\": \"面积\",\n            \"unit\": \"m²\"\n          },\n          {\n            \"key\": \"pressurePa\",\n            \"label\": \"向下压力\",\n            \"unit\": \"Pa\"\n          },\n          {\n            \"key\": \"centerDeflectionM\",\n            \"label\": \"中心局部 w\",\n            \"unit\": \"m\"\n          },\n          {\n            \"key\": \"centerGlobalUzM\",\n            \"label\": \"中心全局 uz\",\n            \"unit\": \"m\"\n          },\n          {\n            \"key\": \"Mx\",\n            \"label\": \"局部 Mx\",\n            \"unit\": \"N·m/m\"\n          },\n          {\n            \"key\": \"My\",\n            \"label\": \"局部 My\",\n            \"unit\": \"N·m/m\"\n          },\n          {\n            \"key\": \"Mxy\",\n            \"label\": \"局部 Mxy\",\n            \"unit\": \"N·m/m\"\n          },\n          {\n            \"key\": \"Qx\",\n            \"label\": \"局部 Qx\",\n            \"unit\": \"N/m\"\n          },\n          {\n            \"key\": \"Qy\",\n            \"label\": \"局部 Qy\",\n            \"unit\": \"N/m\"\n          },\n          {\n            \"key\": \"source\",\n            \"label\": \"几何与压力来源\"\n          }\n        ],\n        \"rows\": [\n          {\n            \"id\": \"Q\",\n            \"nodeIds\": [\n              \"P0\",\n              \"P1\",\n              \"P2\",\n              \"P3\"\n            ],\n            \"areaM2\": 4,\n            \"pressurePa\": 2000,\n            \"centerDeflectionM\": 0.0000019999999999999995,\n            \"centerGlobalUzM\": -0.0000019999999999999995,\n            \"Mx\": 6.993989261163649e-15,\n            \"My\": 1.0763451376478248e-15,\n            \"Mxy\": 3.082978906567315e-17,\n            \"Qx\": 9.479517135728944e-14,\n            \"Qy\": 3.112137535475467e-13,\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          }\n        ],\n        \"drawingPolicy\": \"report-only\",\n        \"drawingReason\": \"完整逐行数值、来源和符号约定保存在同任务 CSV 与计算书；图纸仅绘制实际分析几何与摘要，不将单工况结果或单元中心值冒充设计包络或施工图。\"\n      },\n      {\n        \"id\": \"coupled-plate-frame-interfaces\",\n        \"title\": \"全部板框架共享自由度残差与支座反力核对\",\n        \"columns\": [\n          {\n            \"key\": \"plateNodeId\",\n            \"label\": \"板节点\"\n          },\n          {\n            \"key\": \"frameNodeId\",\n            \"label\": \"框架节点\"\n          },\n          {\n            \"key\": \"component\",\n            \"label\": \"全局自由度\"\n          },\n          {\n            \"key\": \"unit\",\n            \"label\": \"本行力/力矩单位\"\n          },\n          {\n            \"key\": \"plateResidual\",\n            \"label\": \"板 K·u−F\"\n          },\n          {\n            \"key\": \"frameResidual\",\n            \"label\": \"框架 K·u−F\"\n          },\n          {\n            \"key\": \"wallResidual\",\n            \"label\": \"墙 K·u−F\"\n          },\n          {\n            \"key\": \"sumResidual\",\n            \"label\": \"各侧残差之和\"\n          },\n          {\n            \"key\": \"supportReaction\",\n            \"label\": \"框架记录的总支座反力\"\n          },\n          {\n            \"key\": \"balanceResidual\",\n            \"label\": \"残差和减支座反力\"\n          },\n          {\n            \"key\": \"restrained\",\n            \"label\": \"该自由度是否约束\"\n          },\n          {\n            \"key\": \"source\",\n            \"label\": \"明确连接依据\"\n          }\n        ],\n        \"rows\": [\n          {\n            \"plateNodeId\": \"P0\",\n            \"frameNodeId\": \"T0\",\n            \"component\": \"uz\",\n            \"unit\": \"N\",\n            \"plateResidual\": 2000.0000000000002,\n            \"frameResidual\": -1999.9999999999995,\n            \"wallResidual\": 0,\n            \"sumResidual\": 6.821210263296962e-13,\n            \"supportReaction\": 0,\n            \"balanceResidual\": 6.821210263296962e-13,\n            \"restrained\": false,\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P0\",\n            \"frameNodeId\": \"T0\",\n            \"component\": \"ry\",\n            \"unit\": \"N·m\",\n            \"plateResidual\": 6.036503869779655e-14,\n            \"frameResidual\": 1.6667896753636657e-14,\n            \"wallResidual\": 0,\n            \"sumResidual\": 7.703293545143321e-14,\n            \"supportReaction\": 0,\n            \"balanceResidual\": 7.703293545143321e-14,\n            \"restrained\": false,\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P0\",\n            \"frameNodeId\": \"T0\",\n            \"component\": \"rx\",\n            \"unit\": \"N·m\",\n            \"plateResidual\": 2.6659725814574703e-13,\n            \"frameResidual\": -8.242498819178502e-15,\n            \"wallResidual\": 0,\n            \"sumResidual\": 2.583547593265685e-13,\n            \"supportReaction\": 0,\n            \"balanceResidual\": 2.583547593265685e-13,\n            \"restrained\": false,\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P1\",\n            \"frameNodeId\": \"T1\",\n            \"component\": \"uz\",\n            \"unit\": \"N\",\n            \"plateResidual\": 2000.0000000000007,\n            \"frameResidual\": -2000,\n            \"wallResidual\": 0,\n            \"sumResidual\": 6.821210263296962e-13,\n            \"supportReaction\": 0,\n            \"balanceResidual\": 6.821210263296962e-13,\n            \"restrained\": false,\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P1\",\n            \"frameNodeId\": \"T1\",\n            \"component\": \"ry\",\n            \"unit\": \"N·m\",\n            \"plateResidual\": 6.424031542534277e-14,\n            \"frameResidual\": -1.2911480840614286e-14,\n            \"wallResidual\": 0,\n            \"sumResidual\": 5.132883458472848e-14,\n            \"supportReaction\": 0,\n            \"balanceResidual\": 5.132883458472848e-14,\n            \"restrained\": false,\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P1\",\n            \"frameNodeId\": \"T1\",\n            \"component\": \"rx\",\n            \"unit\": \"N·m\",\n            \"plateResidual\": 3.6314638758551783e-13,\n            \"frameResidual\": 1.3064231741888989e-14,\n            \"wallResidual\": 0,\n            \"sumResidual\": 3.7621061932740683e-13,\n            \"supportReaction\": 0,\n            \"balanceResidual\": 3.7621061932740683e-13,\n            \"restrained\": false,\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P2\",\n            \"frameNodeId\": \"T2\",\n            \"component\": \"uz\",\n            \"unit\": \"N\",\n            \"plateResidual\": 1999.9999999999998,\n            \"frameResidual\": -2000,\n            \"wallResidual\": 0,\n            \"sumResidual\": -2.2737367544323206e-13,\n            \"supportReaction\": 0,\n            \"balanceResidual\": -2.2737367544323206e-13,\n            \"restrained\": false,\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P2\",\n            \"frameNodeId\": \"T2\",\n            \"component\": \"ry\",\n            \"unit\": \"N·m\",\n            \"plateResidual\": 1.2612671156934455e-13,\n            \"frameResidual\": 1.2910387276724272e-13,\n            \"wallResidual\": 0,\n            \"sumResidual\": 2.5523058433658724e-13,\n            \"supportReaction\": 0,\n            \"balanceResidual\": 2.5523058433658724e-13,\n            \"restrained\": false,\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P2\",\n            \"frameNodeId\": \"T2\",\n            \"component\": \"rx\",\n            \"unit\": \"N·m\",\n            \"plateResidual\": 3.621536073662877e-13,\n            \"frameResidual\": -2.9066701048114007e-16,\n            \"wallResidual\": 0,\n            \"sumResidual\": 3.6186294035580655e-13,\n            \"supportReaction\": 0,\n            \"balanceResidual\": 3.6186294035580655e-13,\n            \"restrained\": false,\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P3\",\n            \"frameNodeId\": \"T3\",\n            \"component\": \"uz\",\n            \"unit\": \"N\",\n            \"plateResidual\": 1999.9999999999998,\n            \"frameResidual\": -1999.9999999999995,\n            \"wallResidual\": 0,\n            \"sumResidual\": 2.2737367544323206e-13,\n            \"supportReaction\": 0,\n            \"balanceResidual\": 2.2737367544323206e-13,\n            \"restrained\": false,\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P3\",\n            \"frameNodeId\": \"T3\",\n            \"component\": \"ry\",\n            \"unit\": \"N·m\",\n            \"plateResidual\": 1.151180853094798e-13,\n            \"frameResidual\": -1.1739455230329887e-13,\n            \"wallResidual\": 0,\n            \"sumResidual\": -2.276466993819069e-15,\n            \"supportReaction\": 0,\n            \"balanceResidual\": -2.276466993819069e-15,\n            \"restrained\": false,\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"plateNodeId\": \"P3\",\n            \"frameNodeId\": \"T3\",\n            \"component\": \"rx\",\n            \"unit\": \"N·m\",\n            \"plateResidual\": 2.6654211861748354e-13,\n            \"frameResidual\": 1.5430886799908595e-14,\n            \"wallResidual\": 0,\n            \"sumResidual\": 2.8197300541739215e-13,\n            \"supportReaction\": 0,\n            \"balanceResidual\": 2.8197300541739215e-13,\n            \"restrained\": false,\n            \"source\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          }\n        ],\n        \"drawingPolicy\": \"report-only\",\n        \"drawingReason\": \"完整逐行数值、来源和符号约定保存在同任务 CSV 与计算书；图纸仅绘制实际分析几何与摘要，不将单工况结果或单元中心值冒充设计包络或施工图。\"\n      },\n      {\n        \"id\": \"coupled-execution\",\n        \"title\": \"全部数值平衡、能量与执行检查\",\n        \"columns\": [\n          {\n            \"key\": \"metric\",\n            \"label\": \"内核检查项\"\n          },\n          {\n            \"key\": \"value\",\n            \"label\": \"原始数值\"\n          },\n          {\n            \"key\": \"unit\",\n            \"label\": \"单位\"\n          }\n        ],\n        \"rows\": [\n          {\n            \"metric\": \"freeDofs\",\n            \"value\": 24,\n            \"unit\": \"1\"\n          },\n          {\n            \"metric\": \"maxFreeBackwardError\",\n            \"value\": 1.7431026604104854e-16,\n            \"unit\": \"1\"\n          },\n          {\n            \"metric\": \"forceResidual\",\n            \"value\": 3.944304526105059e-34,\n            \"unit\": \"1\"\n          },\n          {\n            \"metric\": \"momentResidual\",\n            \"value\": 5.684341886080802e-17,\n            \"unit\": \"1\"\n          },\n          {\n            \"metric\": \"energyResidual\",\n            \"value\": 1.0842021724855044e-16,\n            \"unit\": \"1\"\n          },\n          {\n            \"metric\": \"frameEnergyJ\",\n            \"value\": 0.007999999999999998,\n            \"unit\": \"J\"\n          },\n          {\n            \"metric\": \"plateEnergyJ\",\n            \"value\": -3.410605131648479e-19,\n            \"unit\": \"J\"\n          },\n          {\n            \"metric\": \"externalWorkJ\",\n            \"value\": 0.016,\n            \"unit\": \"J\"\n          }\n        ],\n        \"drawingPolicy\": \"report-only\",\n        \"drawingReason\": \"完整逐行数值、来源和符号约定保存在同任务 CSV 与计算书；图纸仅绘制实际分析几何与摘要，不将单工况结果或单元中心值冒充设计包络或施工图。\"\n      },\n      {\n        \"id\": \"coupled-sources\",\n        \"title\": \"全部输入来源、条件依据与模型摘要\",\n        \"columns\": [\n          {\n            \"key\": \"path\",\n            \"label\": \"来源路径\"\n          },\n          {\n            \"key\": \"value\",\n            \"label\": \"完整记录\"\n          }\n        ],\n        \"rows\": [\n          {\n            \"path\": \"modelSHA256\",\n            \"value\": \"2debe95bf107eb1d01fdb41d26c4707d9735c3067b64208f6f05551a3e4cf483\"\n          },\n          {\n            \"path\": \"model.elevationSource\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.frame.basis.source\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.frame.materials[0].source\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.frame.sections[0].source\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.frame.loadCases[0].source\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.frame.assumptions[0]\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.frame.assumptions[1]\",\n            \"value\": \"四根 H=3 m、E=30 GPa、A=0.1 m² 的固定端柱；2×2 m 板承受 1000 Pa 向下压力。\"\n          },\n          {\n            \"path\": \"model.frame.assumptions[2]\",\n            \"value\": \"独立轴向参考 w=P×H/(E×A)=1e-6 m；框架全局 uz=-w。\"\n          },\n          {\n            \"path\": \"model.plate.nodes[0].supportSource\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.plate.nodes[1].supportSource\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.plate.nodes[2].supportSource\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.plate.nodes[3].supportSource\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.plate.elements[0].source\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.plate.sources.geometry\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.plate.sources.material\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.plate.sources.foundation\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.plate.sources.shearCorrection\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.connections[0].source\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.connections[1].source\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.connections[2].source\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"model.connections[3].source\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"analysis.frameSourceModelHash\",\n            \"value\": null\n          },\n          {\n            \"path\": \"analysis.frameBasis.source\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"analysis.frameBasis.sourceDocumentHash\",\n            \"value\": null\n          },\n          {\n            \"path\": \"analysis.frameBasis.confirmedBy\",\n            \"value\": null\n          },\n          {\n            \"path\": \"analysis.plateSources.geometry\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"analysis.plateSources.material\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"analysis.plateSources.foundation\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          },\n          {\n            \"path\": \"analysis.plateSources.shearCorrection\",\n            \"value\": \"Public synthetic axial reference; not a project design condition. 公开合成轴压解析算例，不是实际工程条件。\"\n          }\n        ],\n        \"drawingPolicy\": \"report-only\",\n        \"drawingReason\": \"完整逐行数值、来源和符号约定保存在同任务 CSV 与计算书；图纸仅绘制实际分析几何与摘要，不将单工况结果或单元中心值冒充设计包络或施工图。\"\n      },\n      {\n        \"id\": \"coupled-sign-conventions\",\n        \"title\": \"完整局部/全局符号、界面作用与未建模分量约定\",\n        \"columns\": [\n          {\n            \"key\": \"topic\",\n            \"label\": \"约定\"\n          },\n          {\n            \"key\": \"value\",\n            \"label\": \"完整定义\"\n          }\n        ],\n        \"rows\": [\n          {\n            \"topic\": \"global\",\n            \"value\": \"Right-handed XYZ, +Z up; frame displacement [ux,uy,uz], rotation [rx,ry,rz], reaction [Fx,Fy,Fz,Mx,My,Mz].\"\n          },\n          {\n            \"topic\": \"platePressure\",\n            \"value\": \"pressurePa > 0 acts in global -Z; pressurePa < 0 acts in +Z; same as independent mesh plate.\"\n          },\n          {\n            \"topic\": \"plateLocal\",\n            \"value\": \"deflectionM=w positive down; slopeRotationRad=[beta_x,beta_y] (positive with dw/dx,dw/dy in rigid limit). Shared local DOFs=[-uz,ry,-rx].\"\n          },\n          {\n            \"topic\": \"plateLocalReaction\",\n            \"value\": \"reaction=[Qw,Qbeta_x,Qbeta_y] conjugate to plate local DOFs; positive Qw acts downward. Shared support reactions are allocated once, to frameNodes.\"\n          },\n          {\n            \"topic\": \"plateGlobal\",\n            \"value\": \"globalUzM=-w; globalRotationXYRad=[-beta_y,beta_x]; globalReactionInPlateDofs=[Fz,My,Mx]=[-Qw,Qbeta_x,-Qbeta_y].\"\n          },\n          {\n            \"topic\": \"interfaceResidual\",\n            \"value\": \"Member residual K*u-F, transformed to [Fz,My,Mx] for each side; free shared components cancel; at shared restraints their sum is the support reaction.\"\n          },\n          {\n            \"topic\": \"plateResultants\",\n            \"value\": \"Local plate convention unchanged: [Mx,My,Mxy]=Db*[d(beta_x)/dx,d(beta_y)/dy,d(beta_x)/dy+d(beta_y)/dx]; [Qx,Qy]=S*MITC(grad(w)-beta). These are local generalized stress resultants, not global nodal moments.\"\n          },\n          {\n            \"topic\": \"frameMember\",\n            \"value\": \"Local right-handed axes (x from I to J); localEndForces=[FxI,FyI,FzI,MxI,MyI,MzI,FxJ,FyJ,FzJ,MxJ,MyJ,MzJ], nodal end actions k_local*u_local; axial tension has FxI<0,FxJ>0 without member loading.\"\n          }\n        ],\n        \"drawingPolicy\": \"report-only\",\n        \"drawingReason\": \"完整逐行数值、来源和符号约定保存在同任务 CSV 与计算书；图纸仅绘制实际分析几何与摘要，不将单工况结果或单元中心值冒充设计包络或施工图。\"\n      }\n    ],\n    \"diagrams\": [\n      {\n        \"id\": \"coupled-geometry-xy\",\n        \"title\": \"耦合模型实际分析几何 XY 投影\",\n        \"kind\": \"geometry\",\n        \"units\": \"m\",\n        \"lines\": [\n          {\n            \"a\": [\n              0,\n              0\n            ],\n            \"b\": [\n              2,\n              0\n            ]\n          },\n          {\n            \"a\": [\n              2,\n              0\n            ],\n            \"b\": [\n              2,\n              2\n            ]\n          },\n          {\n            \"a\": [\n              2,\n              2\n            ],\n            \"b\": [\n              0,\n              2\n            ]\n          },\n          {\n            \"a\": [\n              0,\n              2\n            ],\n            \"b\": [\n              0,\n              0\n            ]\n          }\n        ],\n        \"notes\": [\n          \"原始模型 XY 正交投影；重合线仅绘制一次，退化线不绘制；非变形、配筋或施工图。\",\n          \"框架杆、板网格来自本次显式模型；完整三维坐标、连接和来源见同任务 CSV 与计算书。\",\n          \"模型 SHA-256：2debe95bf107eb1d01fdb41d26c4707d9735c3067b64208f6f05551a3e4cf483\"\n        ]\n      },\n      {\n        \"id\": \"coupled-geometry-xz\",\n        \"title\": \"耦合模型实际分析几何 XZ 投影\",\n        \"kind\": \"geometry\",\n        \"units\": \"m\",\n        \"lines\": [\n          {\n            \"a\": [\n              0,\n              0\n            ],\n            \"b\": [\n              0,\n              3\n            ]\n          },\n          {\n            \"a\": [\n              2,\n              0\n            ],\n            \"b\": [\n              2,\n              3\n            ]\n          },\n          {\n            \"a\": [\n              0,\n              3\n            ],\n            \"b\": [\n              2,\n              3\n            ]\n          }\n        ],\n        \"notes\": [\n          \"原始模型 XZ 正交投影；重合线仅绘制一次，退化线不绘制；非变形、配筋或施工图。\",\n          \"框架杆、板网格来自本次显式模型；完整三维坐标、连接和来源见同任务 CSV 与计算书。\",\n          \"模型 SHA-256：2debe95bf107eb1d01fdb41d26c4707d9735c3067b64208f6f05551a3e4cf483\"\n        ]\n      },\n      {\n        \"id\": \"coupled-geometry-yz\",\n        \"title\": \"耦合模型实际分析几何 YZ 投影\",\n        \"kind\": \"geometry\",\n        \"units\": \"m\",\n        \"lines\": [\n          {\n            \"a\": [\n              0,\n              0\n            ],\n            \"b\": [\n              0,\n              3\n            ]\n          },\n          {\n            \"a\": [\n              2,\n              0\n            ],\n            \"b\": [\n              2,\n              3\n            ]\n          },\n          {\n            \"a\": [\n              0,\n              3\n            ],\n            \"b\": [\n              2,\n              3\n            ]\n          }\n        ],\n        \"notes\": [\n          \"原始模型 YZ 正交投影；重合线仅绘制一次，退化线不绘制；非变形、配筋或施工图。\",\n          \"框架杆、板网格来自本次显式模型；完整三维坐标、连接和来源见同任务 CSV 与计算书。\",\n          \"模型 SHA-256：2debe95bf107eb1d01fdb41d26c4707d9735c3067b64208f6f05551a3e4cf483\"\n        ]\n      }\n    ],\n    \"issues\": [],\n    \"limitations\": [\n      \"Horizontal plate bending only; no in-plane membrane, wall, drilling, offset or distributed frame loads. Frame must be stable before coupling.\",\n      \"Explicit coincident shared nodes and matching restraints; no automatic BIM inference, dynamic analysis, foundation, combinations or design approval.\",\n      \"仅显式共享自由度的小变形线弹性静力分析，总组装自由度不超过 650；框架必须在耦合前独立稳定。\",\n      \"仅一个明确的框架节点荷载工况及板单元均布压力；零指定支座位移、零板地基弹簧，不支持框架分布载、自重或荷载组合。\",\n      \"水平 Mindlin 板仅含弯曲自由度，不含板膜力；直线等截面三维框架沿用原内核范围。\",\n      \"连接节点须明确列出、坐标重合且共享约束相容；不自动连接不匹配边、杆中间点或刚域偏心，不自动从 BIM 建立整体分析模型。\",\n      \"仅交付真实节点、杆端力、单元中心结果、界面残差与分析几何；未完成配筋、截面承载力、稳定、抗震、规范校核或施工批准。\",\n      \"模型中的来源、构件 objectId 与源摘要只作追溯记录；本适配层不验证原件真实性或 BIM 对应关系。\"\n    ],\n    \"engineeringApproved\": false,\n    \"regulatoryComplianceChecked\": false,\n    \"readyForConstruction\": false\n  }\n}\n显式墙板框架共享自由度分析 待补输入 / 上游阻断Unknown connection node",
+    "inputFile": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/rejected-connection-workspace.json",
+    "reportFile": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/rejected-connection-report.html"
+  },
+  "restoredDelivery": {
+    "path": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-downloads/coupled-restored-recomputed-stage.zip",
+    "bytes": 1186912,
+    "zipSHA256": "33c492c8084dae8639966c65efdccfc207decd7a973c4f080370195da5d1382c",
+    "fileCount": 63,
+    "manifestSHA256": "d1229cfd7754d4eff3c46a6d82619e42b8bec5e726b012a1a4317ae8f9d3890a",
+    "baselineFileSHA256": "f92f2beaeb0544dd181007fa425a863373f62c40dfed8779571e35e2154f0ec2",
+    "baseline": {
+      "format": "tensorarchitect-project-production-baseline",
+      "schemaVersion": 1,
+      "scope": "project-stage-delivery",
+      "project": {
+        "id": "platform-f734e22d-432c-4804-999f-e726c04777fe",
+        "name": "公开合成耦合结构 · 浏览器阶段验收",
+        "revision": 1,
+        "sha256": "865ffe116df9fb08f932cde9cb59d94db79218fc26e767bc1aee5ed67cea6b21"
+      },
+      "model": null,
+      "production": {
+        "revision": 5,
+        "sha256": "177ec9b2c1764cfdee0e99c7f78f85b276d1bd20af4081c6c74d1e338c664e26",
+        "workspaceSHA256": "596f7720fa966374565e207b0843bdf0b2d9bb60893d671709c44b2e8dc03d32"
+      },
+      "engineeringApproved": false,
+      "regulatoryComplianceChecked": false,
+      "readyForConstruction": false
+    },
+    "allManifestHashesVerified": true,
+    "allIndexHashesVerified": true,
+    "allExecutionAndInputFilesVerified": true,
+    "tasks": [
+      {
+        "id": "task-1",
+        "title": "显式板框架共享自由度分析",
+        "discipline": "structure",
+        "toolId": "structure.plate-frame.coupled",
+        "status": "calculated",
+        "association": "independent",
+        "inputSHA256": "fa718824fbc76338a1c16f8c625abb8f347f193eeaba8f3efd789144d8c7d287",
+        "resultSHA256": "ebc87873d93d383d469aaa3bd3a90d80ce0078639323bba4a81c4fe1800fd829",
+        "execution": "tasks/task-1/execution.json",
+        "calculationBook": "tasks/task-1/calculation-book.html",
+        "resultUse": "stage-result",
+        "drawings": [
+          {
+            "id": "task-1-001",
+            "title": "显式耦合分析范围与本次模型摘要",
+            "dxf": "drawings/structure/task-1-001.dxf",
+            "svg": "drawings/structure/task-1-001.svg",
+            "scale": "示意 / 表格"
+          },
+          {
+            "id": "task-1-002",
+            "title": "耦合模型实际分析几何 XY 投影",
+            "dxf": "drawings/structure/task-1-002.dxf",
+            "svg": "drawings/structure/task-1-002.svg",
+            "scale": "1:20"
+          },
+          {
+            "id": "task-1-003",
+            "title": "耦合模型实际分析几何 XZ 投影",
+            "dxf": "drawings/structure/task-1-003.dxf",
+            "svg": "drawings/structure/task-1-003.svg",
+            "scale": "1:20"
+          },
+          {
+            "id": "task-1-004",
+            "title": "耦合模型实际分析几何 YZ 投影",
+            "dxf": "drawings/structure/task-1-004.dxf",
+            "svg": "drawings/structure/task-1-004.svg",
+            "scale": "1:20"
+          }
+        ],
+        "issue": null
+      },
+      {
+        "id": "task-2",
+        "title": "显式墙板框架共享自由度分析",
+        "discipline": "structure",
+        "toolId": "structure.wall-plate-frame.coupled",
+        "status": "calculated",
+        "association": "independent",
+        "inputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b",
+        "resultSHA256": "8091d3a916bfdebce6510644fe79afc9a3e1717768dcfbb4395c966877975de3",
+        "execution": "tasks/task-2/execution.json",
+        "calculationBook": "tasks/task-2/calculation-book.html",
+        "resultUse": "stage-result",
+        "drawings": [
+          {
+            "id": "task-2-001",
+            "title": "显式耦合分析范围与本次模型摘要",
+            "dxf": "drawings/structure/task-2-001.dxf",
+            "svg": "drawings/structure/task-2-001.svg",
+            "scale": "示意 / 表格"
+          },
+          {
+            "id": "task-2-002",
+            "title": "耦合模型实际分析几何 XY 投影",
+            "dxf": "drawings/structure/task-2-002.dxf",
+            "svg": "drawings/structure/task-2-002.svg",
+            "scale": "1:20"
+          },
+          {
+            "id": "task-2-003",
+            "title": "耦合模型实际分析几何 XZ 投影",
+            "dxf": "drawings/structure/task-2-003.dxf",
+            "svg": "drawings/structure/task-2-003.svg",
+            "scale": "1:20"
+          },
+          {
+            "id": "task-2-004",
+            "title": "耦合模型实际分析几何 YZ 投影",
+            "dxf": "drawings/structure/task-2-004.dxf",
+            "svg": "drawings/structure/task-2-004.svg",
+            "scale": "1:20"
+          }
+        ],
+        "issue": null
+      }
+    ],
+    "csvChecks": [
+      {
+        "taskId": "task-1",
+        "id": "coupled-summary",
+        "rows": 11,
+        "sha256": "bd781d04a740768f4033293dd5cd17363d703509ea0cab92ad90cdedbd4321bf"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-input-records",
+        "rows": 53,
+        "sha256": "15cf2ae616de67594bf3638a1a2eddc1abbc41323a37c67f10ca3970d67102cc"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-frame-nodes",
+        "rows": 8,
+        "sha256": "317ff4241f562c117de5af30a6cdafbe642b624d25d4b312a4600240d529c130"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-frame-members",
+        "rows": 4,
+        "sha256": "9c4d324429ace398090dcdc3b28632b30972140aa42c25731dc38470e8d83952"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-frame-loads",
+        "rows": 0,
+        "sha256": "48833b6b70a98634ec5c989dfbbf8a3adb6048307957b45c495803d90b6c8733"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-plate-nodes",
+        "rows": 4,
+        "sha256": "6fcc884081a5ffab97813857d8cbeb61cd0d567556a3be2dce77fa3f43aea21a"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-plate-elements",
+        "rows": 1,
+        "sha256": "8aafa9e213db44829b6985d45a988041486b387ed2639d2d63850580894ef28b"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-plate-frame-interfaces",
+        "rows": 12,
+        "sha256": "bfc2ea6199de2f163a43acd47d73602f813dac77be360084d373c30bba3b51af"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-execution",
+        "rows": 8,
+        "sha256": "432656980378e32a8ebf473e3d0069a6de75976a53c049ef91656315b40542c3"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-sources",
+        "rows": 30,
+        "sha256": "6843a6b4b75777e7c25f042773b00fa84d43d04b6272a53c12715c6ac8527226"
+      },
+      {
+        "taskId": "task-1",
+        "id": "coupled-sign-conventions",
+        "rows": 8,
+        "sha256": "d7c7ad324245ea587c1a6f92b0b46e1d2c4e281d3f4d4675ef64922488526333"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-summary",
+        "rows": 14,
+        "sha256": "0194f0a52023bf4079292768464ea87f96db6691568beb3c7354fe040a468d3f"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-input-records",
+        "rows": 77,
+        "sha256": "82cc5812ec55e5e8bc40abf97cef686f9c3c161ce3ffbfeae5c4d3b352ac8ca6"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-frame-nodes",
+        "rows": 8,
+        "sha256": "57d7fdf128d049223f773dc94521b095bb8a89bd6b6c5bf6ecfdf46f5660f4d5"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-frame-members",
+        "rows": 4,
+        "sha256": "5c9836c21f5b00d6425951c0761ef43c010651e3ec794f1aae7ef48fbcac8382"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-frame-loads",
+        "rows": 2,
+        "sha256": "23b28c5e95a13fa089ce7870c7903478b03e1d21d661be7058d087ee22fc4c5f"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-plate-nodes",
+        "rows": 4,
+        "sha256": "956666183e468e09fd30a97b27c4e00c6d56e10a54f5aaf6d2a9da32fff12b55"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-plate-elements",
+        "rows": 1,
+        "sha256": "8b9bc89631ce46aa3c33421f04fc523d1145801f59aa7be0268246028d64da73"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-plate-frame-interfaces",
+        "rows": 12,
+        "sha256": "935cabe30b90ad8fa75c438f0ad1a3a97e5a66d1d379f4244582541c75e2e077"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-execution",
+        "rows": 10,
+        "sha256": "513c8fea0ed16947fc758aa102b4926f8cbf0f39f5206f528366607991db43e6"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-sources",
+        "rows": 48,
+        "sha256": "66a761c4567c8b0fa4a7371e731c48fd1cfebfe427f7fe65f36f5ca61661ded7"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-sign-conventions",
+        "rows": 12,
+        "sha256": "ef5fbf6ea0e063ef1acce65d2d524bcf40b04f6a47ba7f853de786fb6e8254fd"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-wall-nodes",
+        "rows": 4,
+        "sha256": "44a19c719338892253b83af822e4a65bf22a1b4d8361802e22bac53d8089648b"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-wall-elements",
+        "rows": 2,
+        "sha256": "bb5f761a428917c3c69cdf5fdfe52244732829ccaa57ce5f38ff17540fd02bb9"
+      },
+      {
+        "taskId": "task-2",
+        "id": "coupled-wall-frame-interfaces",
+        "rows": 8,
+        "sha256": "73eb74b83c479b7c67fb56b83a4a8ac98965e614d32c26e55fb33bdb71ac5e89"
+      }
+    ],
+    "bookChecks": [
+      {
+        "taskId": "task-1",
+        "path": "tasks/task-1/calculation-book.html",
+        "sha256": "8938f5e116981c324a7e8be9a3a40b0db4c248855af06595c0d48cf8e482beca",
+        "inputDigestPresent": true,
+        "outputBinding": "complete-inline-input-and-output-verified"
+      },
+      {
+        "taskId": "task-2",
+        "path": "tasks/task-2/calculation-book.html",
+        "sha256": "5bbc47dce72832bbc6a442604ddb20c7798e8034be31028e46a4b6245c9d4bef",
+        "inputDigestPresent": true,
+        "outputBinding": "complete-inline-input-and-output-verified"
+      }
+    ],
+    "geometryChecks": [
+      {
+        "taskId": "task-1",
+        "diagramId": "coupled-geometry-xy",
+        "lineCount": 4,
+        "scale": 20,
+        "dxf": "drawings/structure/task-1-002.dxf",
+        "svg": "drawings/structure/task-1-002.svg",
+        "sourceInputSHA256": "fa718824fbc76338a1c16f8c625abb8f347f193eeaba8f3efd789144d8c7d287"
+      },
+      {
+        "taskId": "task-1",
+        "diagramId": "coupled-geometry-xz",
+        "lineCount": 3,
+        "scale": 20,
+        "dxf": "drawings/structure/task-1-003.dxf",
+        "svg": "drawings/structure/task-1-003.svg",
+        "sourceInputSHA256": "fa718824fbc76338a1c16f8c625abb8f347f193eeaba8f3efd789144d8c7d287"
+      },
+      {
+        "taskId": "task-1",
+        "diagramId": "coupled-geometry-yz",
+        "lineCount": 3,
+        "scale": 20,
+        "dxf": "drawings/structure/task-1-004.dxf",
+        "svg": "drawings/structure/task-1-004.svg",
+        "sourceInputSHA256": "fa718824fbc76338a1c16f8c625abb8f347f193eeaba8f3efd789144d8c7d287"
+      },
+      {
+        "taskId": "task-2",
+        "diagramId": "coupled-geometry-xy",
+        "lineCount": 4,
+        "scale": 20,
+        "dxf": "drawings/structure/task-2-002.dxf",
+        "svg": "drawings/structure/task-2-002.svg",
+        "sourceInputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b"
+      },
+      {
+        "taskId": "task-2",
+        "diagramId": "coupled-geometry-xz",
+        "lineCount": 5,
+        "scale": 20,
+        "dxf": "drawings/structure/task-2-003.dxf",
+        "svg": "drawings/structure/task-2-003.svg",
+        "sourceInputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b"
+      },
+      {
+        "taskId": "task-2",
+        "diagramId": "coupled-geometry-yz",
+        "lineCount": 3,
+        "scale": 20,
+        "dxf": "drawings/structure/task-2-004.dxf",
+        "svg": "drawings/structure/task-2-004.svg",
+        "sourceInputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b"
+      }
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "nativeDWGConversionPerformed": false,
+    "oracle": [
+      {
+        "taskId": "task-1",
+        "toolId": "structure.plate-frame.coupled",
+        "factor": 2,
+        "modelSHA256": "2debe95bf107eb1d01fdb41d26c4707d9735c3067b64208f6f05551a3e4cf483",
+        "inputSHA256": "fa718824fbc76338a1c16f8c625abb8f347f193eeaba8f3efd789144d8c7d287",
+        "resultSHA256": "ebc87873d93d383d469aaa3bd3a90d80ce0078639323bba4a81c4fe1800fd829",
+        "reference": "Four explicit columns EA/H with a uniform 2 m x 2 m plate load; wall case adds an explicit nu=0 vertical membrane and two equal top-node forces.",
+        "expected": {
+          "topDisplacementZM": -0.000002,
+          "columnAxialForceN": 2000,
+          "frameEnergyJ": 0.008
+        },
+        "actual": {
+          "topDisplacementsZM": [
+            -0.0000019999999999999995,
+            -0.000002,
+            -0.000002,
+            -0.0000019999999999999995
+          ],
+          "baseReactionsZN": [
+            1999.9999999999995,
+            2000,
+            2000,
+            1999.9999999999995
+          ],
+          "frameEnergyJ": 0.007999999999999998
+        },
+        "execution": {
+          "freeDofs": 24,
+          "maxFreeBackwardError": 1.7431026604104854e-16,
+          "forceResidual": 3.944304526105059e-34,
+          "momentResidual": 5.684341886080802e-17,
+          "energyResidual": 1.0842021724855044e-16,
+          "frameEnergyJ": 0.007999999999999998,
+          "plateEnergyJ": -3.410605131648479e-19,
+          "externalWorkJ": 0.016
+        },
+        "analyticalRelativeTolerance": 0.000001,
+        "equilibriumTolerance": 1e-8
+      },
+      {
+        "taskId": "task-2",
+        "toolId": "structure.wall-plate-frame.coupled",
+        "factor": 1,
+        "modelSHA256": "b48f90d85fd6b6c41b87810ff5639993b43f68bef68bae0d96e7c302a717c5b1",
+        "inputSHA256": "061537900abf653d7a7ab8bf677ef9d7309149782272df4cbca74d2d8f7eb13b",
+        "resultSHA256": "8091d3a916bfdebce6510644fe79afc9a3e1717768dcfbb4395c966877975de3",
+        "reference": "Four explicit columns EA/H with a uniform 2 m x 2 m plate load; wall case adds an explicit nu=0 vertical membrane and two equal top-node forces.",
+        "expected": {
+          "topDisplacementZM": -0.000001,
+          "columnAxialForceN": 1000,
+          "frameEnergyJ": 0.002,
+          "wallVerticalStressPa": -10000,
+          "wallEnergyJ": 0.001
+        },
+        "actual": {
+          "topDisplacementsZM": [
+            -0.0000010000000000000002,
+            -0.0000010000000000000004,
+            -0.000001,
+            -0.0000010000000000000002
+          ],
+          "baseReactionsZN": [
+            2000,
+            2000.000000000001,
+            1000,
+            1000.0000000000001
+          ],
+          "frameEnergyJ": 0.0020000000000000005,
+          "wallVerticalStressesPa": [
+            -10000.000000000004,
+            -10000
+          ],
+          "wallEnergyJ": 0.0010000000000000005
+        },
+        "execution": {
+          "freeDofs": 24,
+          "maxFreeBackwardError": 2.3362538739423683e-16,
+          "forceResidual": 7.579122514774402e-17,
+          "momentResidual": 1.51582450295488e-16,
+          "energyResidual": 0,
+          "frameEnergyJ": 0.0020000000000000005,
+          "plateEnergyJ": -1.4210854715202005e-19,
+          "externalWorkJ": 0.006000000000000002,
+          "wallEnergyJ": 0.0010000000000000005,
+          "iterativeRefinementSteps": 1
+        },
+        "analyticalRelativeTolerance": 0.000001,
+        "equilibriumTolerance": 1e-8
+      }
+    ]
+  },
+  "screenshots": [
+    {
+      "path": "/tmp/tensorarchitect-coupled-production-local/browser-2026-12-10T05-46-29-391Z-desktop.png",
+      "sha256": "3faafac527b32d8781e534efcb4b4a5af182286343fb27fbfd9805809aed4ac0"
+    }
+  ],
+  "status": "passed",
+  "finishedAt": "2026-12-10T05:47:35.142Z",
+  "sourceHashes": {
+    "scripts/validate-project-coupled-production.mjs": "9bf0cfbd13c746a1c58ea45091b016d8f043174fda7e0a90ac4c6d2cc8ff6dbd",
+    "dist/agent-ui.js": "c081afbd42d312036681ef07d83ad43cc2d0def58b3255aea4f119c1831d5dc0",
+    "dist/agent.css": "ef4341f0d982fb3ce319424839ad927d84fed697d369234faff8d1dd473cf0be",
+    "dist/assets/courtyard-blender-hero.jpg": "6e65bedb8cbe499a4816961ed4703dbad2bbd4d4ae24f91cb1dcb939d634914a",
+    "dist/building-viewer.js": "41b1f7517e973172c994221a66dc3e70f3c1d34d7450c55c012fa63ed682b3d9",
+    "dist/construction.css": "bd4b80b6546ed581a390baad2b63694ace92e8566efab4df742f1cd8da30df00",
+    "dist/core/agent-scene.js": "43bdd9a905eb1bdf2bb32d85a0eb34d39f64144184621477880ea23e9af439ae",
+    "dist/core/architectural-design.js": "2d208d8769d46827f193d7dba44f072d43fdf8569b5979b85e34aec74c88284d",
+    "dist/core/bim-authoring.js": "eeaa311b5a7aa0948816a11f36dd7ef2c0d769fb14fffae2e1e7932f417a6e1d",
+    "dist/core/bim-drawings.js": "ae7425c0e4898f25f33f8a78390f0c5ad8649741fe3a9b6c0f2bc89057b91d2c",
+    "dist/core/bim-engineering-math.js": "6ee325f806a7078b8c0975d8578e2952623686b0e2bd0b3b8b7ab2bda0e72e17",
+    "dist/core/bim-engineering-schema.js": "cad4e26a2b64270a27f1f65f54f892f41da389d9f2c97e36664c454cf7273177",
+    "dist/core/bim-engineering.js": "1ef89875e076c60c145fe4b92395ffafd9c0934412d38c4175304a5f5d88c2ac",
+    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d",
+    "dist/core/bim-federation-schema.js": "de1cfb46f981368c0f2949fe58583e57d6acd74efd8ad962ce6a7f0df1d4ca02",
+    "dist/core/bim-geometry.js": "bfbb297d8c9d143f39a2ef76377ac3518ae03d78bfdcce73b726e92f03a472c3",
+    "dist/core/bim-lifecycle.js": "29641e32b5d846b425651b406dec0122e206be52a185caec3e72422ef87998eb",
+    "dist/core/bim-measurement.js": "7807150485d8e26118520e84a4cafe92847df1962e7b68c5c9c9a11d72a811c5",
+    "dist/core/bim-mep.js": "7f15a2654d841d0aede75c376616e8429968a56d4e83a7ebb0bf44fc372b4799",
+    "dist/core/bim-model.js": "5241194a48c373f774254394ffd5906eef013e3b803ec0a5ac3b31b3a15b3fe0",
+    "dist/core/bim-rules-spatial.js": "a5e2a9891dea550434fa63ded176741bb4444e2dcb8ad7bf185968c76db2a204",
+    "dist/core/bim-rules.js": "a1a6bf2f2198db438ed6400bbec63526071c28c4a5f3a59e98e61bc1c984b24d",
+    "dist/core/bim-schema.js": "53c6d1de485643f27c369c24972d93557d9f5e505c014ceb736c0a4d37a2966c",
+    "dist/core/bim-structural.js": "b4e265548cee3d6e60ea5c806c3d13bd154fed477dca19079125f65b143677e0",
+    "dist/core/browser-ids.js": "089b6fc3de713650deeba427dd617349ea5dd204ffeaf101b487f50ddd6f0140",
+    "dist/core/building-area-policy.js": "9dd8f23e0610e781f0396f8016bcd620c6920c4201352c52e828e7caf4f2bf83",
+    "dist/core/building-drawings.js": "5b7b09824457fdf8ac8b94bc6b72a30b93dcdd72f83c4c6e1d062bb39af30f19",
+    "dist/core/building-io.js": "e353bfce13a1fbc9575b3e30f350a9f7d9b0a609595a50d0a683a28396a39085",
+    "dist/core/building-library.js": "44a94d51927e216343d643eca82bbcda9ff995e41da7063dfc0240d091d2ab8d",
+    "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+    "dist/core/building-spatial-solver.js": "f03fea07b99b0e958ceddce900f65b6d77ed5780c26cd8c07348665b327ddbff",
+    "dist/core/building-stairs.js": "e80af1f5aa10512f068d8f9c687c68a0dbc5fbc1455be7a5e99abb59dc490d08",
+    "dist/core/building-thermal-tools.js": "98f54542b063af4148fe5bacc4a0353bf900a0fe7cf334f59369945c9e6ab1b5",
+    "dist/core/building-types.js": "a106dff4da034872796a15aaca1ef5d55080dd92865082b44dbca71e55f8c20f",
+    "dist/core/construction-cost.js": "7e29cae752561e8288ed3a79d026499d92a4c4a9e1ec605c11dee6cf081c58d1",
+    "dist/core/construction-workflow.js": "94ea67f277ff1f80d26a8a0654de3b4c6e8970a129dd80488369151c29ca4a93",
+    "dist/core/design-calculations.js": "174b9eb1167b2a1954e4c78264824583c6489e116f893e4407f9efc64a94659c",
+    "dist/core/design-production.js": "d6384082a4a6dc0eca68a6596c2220bc8ec33b076e7a6281d097501758206a4d",
+    "dist/core/engineering-delivery.js": "d75b95be265268f2266dbed26b23e4d9b344a3483b88470d6301c7e8871aee0b",
+    "dist/core/mep-advanced-tools.js": "107589161d2d3cf8ffcd4883cfef3bb6ba43f687732a7f736eb3c090473d169b",
+    "dist/core/mep-system-design.js": "c5737b8c950c45c3db189443038d535b99daf279689f8ff32023784b4d91ce4f",
+    "dist/core/operational-energy.js": "3489308bd8aa7a49aa988fec51d2d581c6d0007428398f80acc557c9e184998a",
+    "dist/core/platform-project.js": "5775f38aa5012c835a7b5cd41d0b51a8517a0b84747317331cd6b713b925d465",
+    "dist/core/plumbing/gravity-drainage.js": "24dc5ad2e5adeb912a2e42ec95c8c566a587cbe59bd5fc48df0d63f0ac05e0ed",
+    "dist/core/production-cad-batches.js": "d83085a5d69c61f94c38ecbab726306b26d4f824c92513251812909ba0df3a98",
+    "dist/core/production-cloud.js": "2bae0302e5ae79dc397a72afcaa86a909dd6ded2bc1a91f8bf42d5256d5d5bb9",
+    "dist/core/production-data.js": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9",
+    "dist/core/production-drawings.js": "6fd2e48beff9a461a4a0c08363b3d39d064f9538163938c3b2b44dcea0509119",
+    "dist/core/production-tools.js": "327b078f836419359a8188643ddf0252a987668aaef5ccabc151f0411cf59ed0",
+    "dist/core/production-unit-conversion.js": "d26b3d091211b2b4aadfcdbcfcd73a5a049cca3bc11a8a9fa1b319628319c7c7",
+    "dist/core/project-delivery/production-baseline.js": "943476a6059492b68d98a265dd21ecdb8b0eec4c79cf7709969bdf4bb6124c89",
+    "dist/core/project-dossier.js": "b0f62e963251d3be05a716cfc9f9a976629be5413919dc0c0bbd526435f5a444",
+    "dist/core/project-intake-storage.js": "3e930ca7b1db963730ec7c22857375a11a5eae9e8dd7c5d0bc3b728f5e95b3b7",
+    "dist/core/project-migration/engineering-evidence.js": "65cd765192f6ebc985d1c21d764635330ed6bfbe7ef86e1320896cdc2df6b877",
+    "dist/core/project-migration/engineering-production.js": "f8f5fa28601bc5fb3bb6601599d6f03948d0a4f5675cd874641307ded8705e30",
+    "dist/core/project-structural-workflow.js": "230f6b01c8faf5f677d3763e92451f9f0ef326f109b961f6552a08f439e4d46d",
+    "dist/core/project-tasks/gravity-drainage-production.js": "962a9b8e9db63425239560fc15aae3859c046754da3eec3256a3752ca3c55cd6",
+    "dist/core/project/browser-context.js": "3f8f42325254496fd89de64a1605b562c67dfff1793ea8d132be2a0e450b8ddb",
+    "dist/core/project/platform-schema.js": "ca3db72d339586a2723b3bc69f6855d33726d0abd8960d4adcfac8f0c59a134d",
+    "dist/core/project/platform-storage.js": "008c0139b3f4b5fccc98db5b4f3b5a476089c7dfd903cf07da993a81421e3f76",
+    "dist/core/project/workspace-navigation.js": "4186627bd7e9356259fbe6a77d3083ae97b59b42608ee36684a589993f07ec3d",
+    "dist/core/reinforcement-design.js": "b7eb0fc829718080f694ec6a584adb9d2d90af255e7196fe4381bad25d6fd370",
+    "dist/core/structural-advanced-tools.js": "0acecaf1604acead09cf5ab724a2125df3ba04a8f486abde3deda0ee527f054c",
+    "dist/core/structural-advanced.js": "5fe314f6d6e7888484741999b885db7eb78cd386075810f8a5de6db17ec818a7",
+    "dist/core/structural-design.js": "4a305de3779e2ebc51239621cdd8cba9e131b9b5757033c70bd2a165757bf835",
+    "dist/core/structural-frame3d.js": "4c092a495fc7778173666ad1f733cda4a9d86c742543d597f0a27451f7270e76",
+    "dist/core/structural-plane-stress-tools.js": "5c0e10cf5baf60d457c005a6320abb5a82914c0f1845312f0be21648ad8c7687",
+    "dist/core/structural-plane-stress.js": "f2227463027b13ec091a3a11547ea1ec515bb4f0d4aed3498aa72804b7d0c96f",
+    "dist/core/structural/bim-mesh-plate.js": "10765b8166ac00be774a98af48058286a6b45d9447b62e1925ce31bc4e5084b0",
+    "dist/core/structural/bim-rectangular-plate.js": "c1c682b16aa5ba9942f480c8b7c5b9332b45b3245f7adb582d6329f5cc7af385",
+    "dist/core/structural/coupled-production-tools.js": "9f6e31ee77182e7f0f02e317b473210102817198c51f3f27237468fce1369267",
+    "dist/core/structural/geometric-torsion-reference.js": "e23691f447cb4d4a9316a8bc277c26b576a7bd4a3f64ba04b8dc82f887fedb15",
+    "dist/core/structural/mesh-mindlin-plate.js": "15c4352b6e3442a6d63f6e2e9adc403311e33531e8ccc2df5f09c6f5252fa958",
+    "dist/core/structural/plate-frame-coupling.js": "a7dd78b08b56785170440a12a8a76725941a5239119777dbc4d9221c17f0b4bf",
+    "dist/core/structural/plate-production-tools.js": "e9a9728ff5b0e3a798b3aff4819f55393bbd1ee12f5809d30a2a8ede85b173c3",
+    "dist/core/structural/rectangular-mindlin-plate.js": "b5ad2384781f6ba9051cdd25fdf0bafebcbf0b660b95f2292b7c64e3d6be92c5",
+    "dist/core/structural/rectangular-wall-membrane.js": "93a4019176d76b39b4ef175cb1c7ba427c0ef6f4a25ff735b73c959e5c5f81e8",
+    "dist/design-production-ui.js": "fd30517ed29ecd7a9529c3a7ebb41c0a6f96b6e4d4433809f88b7d25b88b2f49",
+    "dist/design-production.css": "a63aad473a05c261b92245b4880bfbb1217af29548bd1a0f7d12185e3865cb1a",
+    "dist/design-production.html": "24ae7d625aa8c9444e53dbfe76741351a75c4b5126ddfeae0e7a20df395863c3",
+    "dist/engineering.css": "583d1cc4e6500699260e3bf86f76dc0c7ce3db96eff7c1ff6b834dd17a2a4307",
+    "dist/index.html": "b4a38a11a94fd38636cecd6f6aea30de3f1903a1fb84dbece88269a4ed1dfce6",
+    "dist/project-shell.css": "a9abe4413e81d7845d19e6637cb0ce70e743dc261f359a0a21ca60c9322cce12",
+    "dist/project-shell.js": "1998c78ad245de3dac9545119c4cd22bc0476091dd43156f1b04f0223c8108e5",
+    "dist/project-structural-workflow-ui.js": "8a21f6134eaf6ed65d5c2ea56d6388c87728f6eb6567483ed2f16a0ca209adc2",
+    "dist/vendor/earcut.js": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca"
+  },
+  "priorFailureReports": [
+    "browser-2026-12-10T05-43-51-286Z-failed.json",
+    "browser-2026-12-10T05-44-32-838Z-failed.json"
+  ]
+}

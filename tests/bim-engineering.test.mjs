@@ -92,3 +92,7 @@ test('spatial stale state, forged exit nodes and courtyard shortcuts cannot crea
   const forged=structuredClone(spatial);for(const n of forged.nodes.filter(n=>n.kind==='start'))n.kind='exit';const checked=checkSpatialRequirements(p,{spatial:forged});assert.equal(checked.status,'failed');assert.ok(checked.diagnostics.some(d=>d.code==='invalid-exit-node'));
   p.bim.authoring.openings.find(o=>o.id==='A0-D0').offset=.4;p=normalizeBuildingProject(p);assert.equal(checkSpatialRequirements(p).status,'stale');
 });
+
+// Reviewed specialist suites participate in the normal regression gate.
+import './mep-layout/pipe-clearance.test.mjs';
+import './mep-layout/slab-penetration.test.mjs';

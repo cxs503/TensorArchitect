@@ -682,6 +682,30 @@
         "tests/project-delivery-baseline.test.mjs",
         "docs/work-packages/WP-004/project-structure-delivery-validation.json"
       ]
+    },
+    {
+      "id": "SCN-018",
+      "title": "显式板框架及墙板框架耦合任务与同源阶段成果",
+      "status": "verified",
+      "requirements": [
+        "REQ-008",
+        "REQ-013",
+        "REQ-014",
+        "REQ-027",
+        "REQ-029",
+        "REQ-032"
+      ],
+      "acceptance": [
+        "复用已验证显式共享自由度内核，通过既有专业生产与Agent任务实际求解；材料、荷载、约束和连接有明确来源，不推定完整BIM分析模型。",
+        "计算输出完整保存节点、杆端内力、板结果、墙应力、界面残差、能量及符号约定；显式模型输入和上下游任务结果摘要保持一致，输入变化使受影响结果重新计算。",
+        "同一实际执行生成计算书、全部CSV及几何投影CAD，逐文件摘要可核对；缺项、非法连接、数值失败和未支持范围明确保留，实际浏览器可在现有专业工作台选择、计算及下载。"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-004/coupled-production-20261210/validation.json",
+        "docs/work-packages/WP-004/coupled-production-20261210/browser.json",
+        "tests/project-tasks/coupled-production.test.mjs",
+        "scripts/validate-project-coupled-production.mjs"
+      ]
     }
   ],
   "capabilities": [
@@ -1611,13 +1635,16 @@
         "scripts/source-archive.py",
         "scripts/verify-platform-plan.mjs",
         "tests/platform-plan.test.mjs",
-        "tests/test_source_archive.py"
+        "tests/test_source_archive.py",
+        "tests/specialist-test-registration.test.mjs"
       ],
       "evidencePaths": [
         "tests/platform-plan.test.mjs",
         "docs/planning/validation.json",
         "tests/test_source_archive.py",
-        "docs/planning/validation-source-archive.json"
+        "docs/planning/validation-source-archive.json",
+        "tests/specialist-test-registration.test.mjs",
+        "docs/work-packages/WP-004/coupled-production-20261210/specialist-test-registration.tap"
       ]
     },
     {
@@ -1846,7 +1873,8 @@
         "SCN-003",
         "SCN-005",
         "SCN-007",
-        "SCN-016"
+        "SCN-016",
+        "SCN-018"
       ],
       "deliverables": [
         "项目级任务/运行索引及统一状态",
@@ -1896,7 +1924,12 @@
         "tests/production-independent.test.mjs",
         "tests/project-structural-ui.test.mjs",
         "tests/project-structural-workflow.test.mjs",
-        "tests/project-tasks/"
+        "tests/project-tasks/",
+        "scripts/validate-project-coupled-production.mjs"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-004/coupled-production-20261210/validation.json",
+        "docs/work-packages/WP-004/coupled-production-20261210/browser.json"
       ]
     },
     {
@@ -2002,7 +2035,8 @@
         "SCN-002",
         "SCN-003",
         "SCN-006",
-        "SCN-017"
+        "SCN-017",
+        "SCN-018"
       ],
       "deliverables": [
         "统一图册、计算书、预算和模型成果索引",
@@ -2049,6 +2083,10 @@
         "tests/project-delivery-baseline.test.mjs",
         "tests/project-delivery/",
         "tests/test_production_dwg.py"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-004/coupled-production-20261210/validation.json",
+        "docs/work-packages/WP-004/coupled-production-20261210/browser.json"
       ]
     },
     {
@@ -2284,7 +2322,8 @@
       "scenarios": [
         "SCN-003",
         "SCN-008",
-        "SCN-016"
+        "SCN-016",
+        "SCN-018"
       ],
       "deliverables": [
         "项目分析模型和荷载质量来源",
@@ -2320,6 +2359,10 @@
         "tests/structural-plane-stress-production.test.mjs",
         "tests/structural-plane-stress.test.mjs",
         "tests/structural/"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-004/coupled-production-20261210/validation.json",
+        "docs/work-packages/WP-004/coupled-production-20261210/browser.json"
       ]
     },
     {
@@ -2377,7 +2420,7 @@
       "id": "WP-012",
       "title": "暖通热湿、系统设备与全年能碳",
       "priority": "P2",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-005"
       ],
@@ -2428,13 +2471,19 @@
         "tests/hvac/",
         "tests/mep-system-design.test.mjs",
         "tests/operational-energy.test.mjs"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-012/psychrometrics-20261210.json",
+        "docs/work-packages/WP-012/psychrometrics-mixing-endpoint-20261210.json",
+        "docs/work-packages/WP-012/cooling-performance-20261210.json",
+        "docs/work-packages/WP-012/smoke-airflow-20261210.json"
       ]
     },
     {
       "id": "WP-013",
       "title": "给排水与消防水系统深度",
       "priority": "P2",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-005",
         "WP-008"
@@ -2478,13 +2527,18 @@
         "tests/mep-advanced-tools.test.mjs",
         "tests/mep-system-design.test.mjs",
         "tests/plumbing/"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-013/gravity-drainage-20261210.json",
+        "docs/work-packages/WP-004/gravity-drainage-integration-20261210.json",
+        "docs/work-packages/WP-013/fire-water-scenarios-20261210.json"
       ]
     },
     {
       "id": "WP-014",
       "title": "强弱电、保护和消防联动深度",
       "priority": "P2",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-005",
         "WP-008"
@@ -2527,13 +2581,17 @@
         "tests/intelligent/",
         "tests/mep-advanced-tools.test.mjs",
         "tests/mep-system-design.test.mjs"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-014/asymmetric-faults-20261210.json",
+        "docs/work-packages/WP-014/conductor-thermal-duty-20261210.json"
       ]
     },
     {
       "id": "WP-015",
       "title": "总图建筑精装节点与造价约束",
       "priority": "P2",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-005",
         "WP-008"
@@ -2596,13 +2654,16 @@
         "tests/interiors/",
         "tests/operational-energy.test.mjs",
         "tests/production-independent.test.mjs"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-015/wall-finish-detail-20261210.json"
       ]
     },
     {
       "id": "WP-016",
       "title": "真实委托分阶段验收、工程接收及反馈",
       "priority": "P1",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-002",
         "WP-003"
@@ -2681,6 +2742,11 @@
         "tests/release-deployment.test.mjs",
         "tests/sketchup-exchange.test.mjs",
         "tests/test_production_dwg.py"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-016/dxf-instance-intake-20261210.json",
+        "docs/work-packages/WP-016/dxf-unit-evidence-20261210.json",
+        "docs/work-packages/WP-016/dxf-spatial-candidates-20261210.json"
       ]
     },
     {
@@ -2773,7 +2839,7 @@
       "id": "WP-018",
       "title": "机电空间布置与全专业综合深化",
       "priority": "P2",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-005",
         "WP-012",
@@ -2864,6 +2930,10 @@
         "tests/production-drawings.test.mjs",
         "tests/production-independent.test.mjs",
         "tests/test_production_dwg.py"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-018/pipe-clearance-20261210.json",
+        "docs/work-packages/WP-018/slab-penetration-20261210.json"
       ]
     }
   ],

@@ -1,0 +1,46 @@
+{
+  "format": "tensorarchitect-coupled-browser-checker-corrections",
+  "scope": "Corrections to the new acceptance script only; no production or numerical thresholds changed.",
+  "browserAttempts": [
+    {
+      "report": "browser-2026-12-10T05-43-51-286Z-failed.json",
+      "cause": "The checker expected model or 模型 in the missing-input message; the actual kernel correctly rejected null model with coupling 必须为普通对象.",
+      "correction": "Assert resolved input.model is null, result is null, both tasks are blocked with zero executions, and recognize the actual coupling diagnostic."
+    },
+    {
+      "report": "browser-2026-12-10T05-44-32-838Z-failed.json",
+      "cause": "The checker assumed the large calculation-book linked-data format for small books. Existing small books contain complete inline input and output, while result SHA256 is bound through execution and delivery index.",
+      "correction": "Python HTMLParser now verifies complete inline JSON against actual input and results, or checks the complete linked files plus result digest for the large format. Manifest, index, task and model digests remain required."
+    }
+  ],
+  "retainedArchiveInspectorAttempt": {
+    "archive": "browser-2026-12-10T05-44-32-838Z-downloads/coupled-solved-stage.zip",
+    "observedFailure": "AssertionError: CAD geometry line count",
+    "cause": "Checker expected the internal layer name GEOMETRY; the actual existing DXF layer is TA_GEOMETRY.",
+    "correction": "Read the actual TA_GEOMETRY entities, retain exact count and independently transformed coordinates at 1e-8 mm tolerance.",
+    "recheck": "retained-zip-inspection.json",
+    "recheckCounts": {
+      "files": 63,
+      "tables": 25,
+      "books": 2,
+      "geometryProjections": 6
+    }
+  },
+  "finalBrowser": {
+    "report": "browser.json",
+    "status": "passed",
+    "checks": 11,
+    "sourceCommit": "d8257b3e4707d373baed4b959900b79c8ec3fe53",
+    "scriptSHA256": "9bf0cfbd13c746a1c58ea45091b016d8f043174fda7e0a90ac4c6d2cc8ff6dbd"
+  },
+  "planningChecks": [
+    {
+      "command": "npm run plan:check",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exitCode": 0
+    }
+  ]
+}
