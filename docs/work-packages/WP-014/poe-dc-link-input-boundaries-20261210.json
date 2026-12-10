@@ -1,0 +1,58 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-019",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7580639943",
+  "main": "b1e56b5ef37a1aad1899b9811b83801c646ffac9",
+  "baselinePrHead": "43497d2db95af7130878e200c6d364317ea84f73",
+  "priorEvidence": "docs/work-packages/WP-014/poe-dc-link-20261210.json",
+  "sample": "Public synthetic only",
+  "command": "node --test tests/intelligent/poe-dc-link.test.mjs",
+  "runtime": "Node v22.16.0",
+  "before": {
+    "sourceBlob": "1b1d6bcb554013259dba90f6367aaf41e8392dc6",
+    "tests": 17,
+    "pass": 8,
+    "fail": 9,
+    "failedCases": [
+      "root accessor",
+      "endpoint accessor",
+      "segment accessor",
+      "hidden record field",
+      "symbol record field",
+      "array index accessor",
+      "custom iterator",
+      "extra array field",
+      "array subclass"
+    ]
+  },
+  "after": {
+    "sourceBlob": "15486b8bd724a079a64754aa054417c08e79ed96",
+    "testBlob": "1c98f801b70cba1de37173fa665b11f110c15021",
+    "tests": 17,
+    "pass": 17,
+    "fail": 0,
+    "additionalInvalidCases": 11,
+    "originalInvalidCases": 20,
+    "independentReferenceCases": 250,
+    "maxNormalizedError": 1.4382435708159248e-13,
+    "threshold": 1e-10
+  },
+  "scope": "Own enumerable data properties only; ordinary dense segment arrays with no extra own keys. Reject tested getters/iterators without invocation. Ordinary JSON and frozen data outputs unchanged; numerical algorithm unchanged. Not a sandbox for hostile Proxy objects or modified built-in prototypes.",
+  "notExecuted": [
+    "Full local worktree: git ls-remote exit 128 DNS",
+    "npm run plan:check",
+    "npm run plan:render -- --check",
+    "New exact full CI pending"
+  ],
+  "limitations": [
+    "Previous model limitations remain; not protocol/field acceptance or code compliance.",
+    "Root static import separately committed by integration owner, preserved; no shared file changes in this correction."
+  ]
+}
