@@ -1,0 +1,128 @@
+{
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008"
+  ],
+  "baseSource": "ce0e1e3bff8095ab04dd0656468d8df1daf9b9dc",
+  "branch": "agent/structure/rigid-footing-contact-20261210",
+  "predeclaredAcceptance": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7574466558",
+  "scope": "Public synthetic rigid rectangle, uniform unilateral Winkler contact and prescribed vertical resultant; no geotechnical design.",
+  "execution": {
+    "runtime": "Isolated V8, exact new source and test bodies with minimal node:test/assert harness; Node ESM and plan gates pending",
+    "localGitFailure": "git ls-remote failed: Could not resolve host: github.com",
+    "tests": [
+      {
+        "name": "concentric and full biaxial analytical pressure and settlement",
+        "pass": true
+      },
+      {
+        "name": "uniaxial partial contact matches exact triangular pressure and settlement",
+        "pass": true
+      },
+      {
+        "name": "biaxial partial contact independent midpoint quadrature and refinement",
+        "pass": true
+      },
+      {
+        "name": "reflection and axis exchange preserve results",
+        "pass": true
+      },
+      {
+        "name": "reject absent provenance, unsupported resultants and invalid loads; elastic scaling",
+        "pass": true
+      }
+    ],
+    "logs": [
+      [
+        "full biaxial",
+        [
+          110000.00000000001,
+          170000.00000000003,
+          90000,
+          29999.999999999993
+        ],
+        {
+          "verticalForceN": 1199999.9999999998,
+          "firstMomentXNm": 240000,
+          "firstMomentYNm": -240000,
+          "normalizedResidual": 1.1102230246251565e-16
+        }
+      ],
+      [
+        "uniaxial partial",
+        7.200000000000872,
+        333333.3333333131,
+        {
+          "centerM": 0.0027777777777792936,
+          "slopeX": 0.006944444444443182,
+          "slopeY": -3.083144942904751e-19
+        }
+      ],
+      [
+        "biaxial midpoint errors N=200/400/800",
+        0.9,
+        0.6,
+        [
+          0.000009657485393277376,
+          0.0000024151263829375047,
+          6.03801724841091e-7
+        ],
+        "area",
+        0.6407785185761362,
+        "balance",
+        4.440892098500626e-16,
+        "maxPa",
+        452582.17322578875
+      ],
+      [
+        "biaxial midpoint errors N=200/400/800",
+        1.5,
+        1.1,
+        [
+          0.00004792529296804293,
+          0.000012168914795163133,
+          0.000003019620895772235
+        ],
+        "area",
+        0.13333333333333353,
+        "balance",
+        2.220446049250313e-16,
+        "maxPa",
+        2249999.999999998
+      ],
+      [
+        "biaxial midpoint errors N=200/400/800",
+        -1.2,
+        0.9,
+        [
+          0.00003906249999996447,
+          0.000009765624999991118,
+          0.0000024414062500532907
+        ],
+        "area",
+        0.31999999999999995,
+        "balance",
+        2.220446049250313e-16,
+        "maxPa",
+        937500
+      ]
+    ]
+  },
+  "thresholds": {
+    "analyticalRelative": 1e-8,
+    "midpointNormalizedForceMoment": 0.00005,
+    "normalizedEquilibrium": 1e-10
+  },
+  "pending": [
+    "Run node --test tests/structural/rigid-footing-contact.test.mjs on exact files; full regression and plan gates",
+    "Integration owner register nested regression and bind current BIM foundation geometry, explicit loads and soil evidence; no shared changes."
+  ],
+  "limitations": [
+    "No soil yield, settlement interaction, foundation bending, sliding, actual soil parameters, bearing capacity, regulatory compliance or construction approval."
+  ]
+}
