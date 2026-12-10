@@ -1,0 +1,120 @@
+{
+  "format": "tensorarchitect-local-mesh-mindlin-plate-validation",
+  "baseSource": "40f960e10b095a81988e903f42ad4155000c93b2",
+  "runtime": "Node v22.16.0",
+  "scope": "Public synthetic explicit conforming planar convex Q4 geometry, not project BIM or engineering approval",
+  "criteria": {
+    "rectangularComparisonRelative": 1e-08,
+    "regularFineCenterRelative": 0.025,
+    "distortedFineCenterRelative": 0.035,
+    "freeFoundationPatchRelative": 1e-08,
+    "areaRelative": 1e-12,
+    "freeBackwardError": 1e-09,
+    "forceAndEnergyRelative": 1e-06,
+    "negativeCases": 11
+  },
+  "reference": "Independent separated-variable Mindlin continuum sine series (201 odd modes per direction); independently integrated polygon shoelace area and exact free Winkler w=q/k. Retained rectangular solver for regression, not sole reference.",
+  "meshResults": [
+    {
+      "case": "regular",
+      "foundationNPerM3": 0.0,
+      "subdivisions": 4,
+      "relativeCenterError": 0.022645819487372015
+    },
+    {
+      "case": "regular",
+      "foundationNPerM3": 0.0,
+      "subdivisions": 8,
+      "relativeCenterError": 0.0054149375941814105
+    },
+    {
+      "case": "regular",
+      "foundationNPerM3": 0.0,
+      "subdivisions": 12,
+      "relativeCenterError": 0.0023944375548412833
+    },
+    {
+      "case": "regular",
+      "foundationNPerM3": 20000000.0,
+      "subdivisions": 4,
+      "relativeCenterError": 0.09250962153755922
+    },
+    {
+      "case": "regular",
+      "foundationNPerM3": 20000000.0,
+      "subdivisions": 8,
+      "relativeCenterError": 0.021382608519198935
+    },
+    {
+      "case": "regular",
+      "foundationNPerM3": 20000000.0,
+      "subdivisions": 12,
+      "relativeCenterError": 0.009338218663551731
+    },
+    {
+      "case": "distorted",
+      "subdivisions": 4,
+      "relativeCenterError": 0.08801160924329335
+    },
+    {
+      "case": "distorted",
+      "subdivisions": 8,
+      "relativeCenterError": 0.029721055431903332
+    },
+    {
+      "case": "distorted",
+      "subdivisions": 12,
+      "relativeCenterError": 0.011033230494992108
+    }
+  ],
+  "openHolePatch": {
+    "areaM2": 11.54064220567608,
+    "maximumRelativeDeflectionError": 6.454391058077769e-14
+  },
+  "localCommands": [
+    {
+      "command": "node --test tests/structural/mesh-mindlin-plate.test.mjs",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "command": "node --test tests/structural-advanced.test.mjs tests/production-advanced-integration.test.mjs tests/design-production.test.mjs",
+      "passed": 66,
+      "failed": 0
+    },
+    {
+      "command": "npm run plan:check && npm run plan:render -- --check",
+      "passed": true
+    }
+  ],
+  "retainedFailures": [
+    {
+      "stage": "first integration import",
+      "error": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js (source main archive lacked split vendor files)",
+      "resolution": "Restored 218 files from the same verified release vendor ZIP; no mock or source changes for dependency."
+    },
+    {
+      "stage": "second integration run",
+      "passed": 65,
+      "failed": 1,
+      "error": "strict comparison of integrated area 7.9999999999999964 vs 8",
+      "resolution": "Use 1e-10 m² absolute numerical area tolerance for 8 m²; original solver acceptance thresholds unchanged."
+    }
+  ],
+  "sourceSHA256": {
+    "dist/core/structural/mesh-mindlin-plate.js": "c3a6b8c0e27de84e3734696c8e39551c5d511024290aa1d3ba127af87133d006",
+    "dist/core/structural/plate-production-tools.js": "e72d3ee080038b6e8b701573ef19474f2c4332bd3a21f381e4d950735492ac4f",
+    "dist/core/design-production.js": "33efc4ca6711ede5b99a51327f416833482a16e5f3515f783af5b3688c56e0c9",
+    "dist/core/agent-tool-catalog.js": "12dfca02df41bcf2c3c59c49fafa9919e989dc81e0c4ebcc6f39231fa33edb98",
+    "tests/structural/mesh-mindlin-plate.test.mjs": "a78a3796a7f3feaf31478bcff183d4c7c1e5c400a92c7522f3a95836fd639e08",
+    "tests/structural-advanced.test.mjs": "fb5e8b0aa17a24c6ca8f14e18b59e0431c607e05ca827d5362b2cafb4cb22588",
+    "tests/production-advanced-integration.test.mjs": "b14f956aa8b618da0783a6a7ea39f5297a3f5a88701b20096276171bec60d280",
+    "tests/design-production.test.mjs": "74568c755b64f11ed1280067aada6ad95585018bf96c3fab6d94bb7e57e95383"
+  },
+  "limitations": [
+    "No automatic BIM/physical mesh, nonplanar shell or membrane/frame coupling; no contact/uplift or geotechnical approval.",
+    "Only local synthetic validation; exact PR and main CI, independent CAD receiving, actual deployment and project conditions remain distinct gates."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

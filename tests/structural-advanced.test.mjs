@@ -146,3 +146,5 @@ test('sparse arrays and accessor payloads are rejected before invoking getters',
 import './structural/rectangular-mindlin-plate.test.mjs';
 
 import './structural/bim-rectangular-plate.test.mjs';
+
+import './structural/mesh-mindlin-plate.test.mjs';
