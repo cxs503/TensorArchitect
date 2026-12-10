@@ -1,0 +1,27 @@
+{
+  "format": "tensorarchitect-specialist-validation",
+  "workPackage": "WP-015",
+  "requirements": ["REQ-021", "REQ-023", "REQ-024", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-004", "SCN-008", "SCN-009"],
+  "issue": 54,
+  "baseSHA": "b1e56b5ef37a1aad1899b9811b83801c646ffac9",
+  "scope": "Public synthetic base-space field subset. Source-bound selected rectangular floor and ceiling finish planes, explicit room-local rectangular deductions, world patches, quantity and selected-scope rates. No actual slab/soffit validation, authored-space support, installed thickness, service collision, regulation or project approval.",
+  "runtime": "Node v22.16.0",
+  "executed": {
+    "command": "node --test tests/interiors/room-horizontal-finishes.test.mjs",
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "referenceCases": 40,
+    "gridCells": 3072,
+    "criteria": "Absolute area <=1e-8 m2; cost <=1e-7 currency units; coordinates <=1e-8 m; exactly one patch per sampled retained cell, none in deduction, no positive-area overlap."
+  },
+  "example": {"grossM2": 24, "floorM2": 22, "ceilingM2": 23, "clearHeightM": 2.75, "targetHeightM": 2.7, "selectedCostCNY": 4060, "editedWidthM": 7, "editedFloorM2": 26, "editedCeilingM2": 27, "editedCostCNY": 4780},
+  "negativeTests": ["stale digest after actual JSON edit/save/reopen at same revision", "async mutation", "unknown and zero rate distinction", "same-level overlapping spaces and duplicate selection", "outside, touching, overlapping or duplicate holes", "invalid or missing explicit sources, height, rate, unit and phase", "exact height target remains boundary-review"],
+  "verifiedGitBlobs": {"dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e", "dist/core/interiors/room-horizontal-finishes.js": "1ddeec71f78c37905453a7e4cfcd5b42170e1726", "tests/interiors/room-horizontal-finishes.test.mjs": "fe63936c9d440fb40de00a8bcefa6c7bfc546dd0"},
+  "failuresAndLimitations": ["git ls-remote exit 128: Could not resolve host github.com. Exact signed base commit reconstructed and verified, isolated detached no-checkout worktree; dependency blob equals the pinned source. Full tree unavailable locally.", "npm run plan:check exit 254 ENOENT package.json", "npm run plan:render -- --check exit 254 ENOENT package.json", "Existing PR88 verify job failed; new nested test requires explicit registration in a root suite by integration owner. No shared registration or gate changes in this batch."],
+  "integrationPending": ["static root registration", "exact full CI", "normalize full current project and retain independent source digest", "connect editable project, professional review and same-version deliverables"],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "deployed": false
+}
