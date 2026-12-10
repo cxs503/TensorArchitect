@@ -1,0 +1,26 @@
+{
+  "scope": "WP-014 integration; public synthetic suite only",
+  "base": "7cc9adb3f16d6f943eaba852f7da513c51deaeaa",
+  "failedCI": {
+    "run": 48515969739,
+    "job": 149046532400,
+    "artifact": 16390815675,
+    "artifactSHA256": "920db5943b103c2b2f20e68689d43341b62553a7b3701272855a6de36e46b7fe",
+    "pass": 1795,
+    "fail": 1,
+    "reason": "Unregistered nested test suites: intelligent/optical-link-budget.test.mjs"
+  },
+  "kernelBlob": "3b97d04aa73c98462cbb5ce7d8486125550731ad",
+  "testBlob": "a1085abd81269efa37bedafd91e7cf9050a2ad4a",
+  "isolatedExecution": {
+    "method": "V8 executes exact fetched kernel and test bodies in separate lexical scopes, replaces ESM imports with direct dependency injection, minimal assert/JSON clone and log shims; not native Node or full repository",
+    "initialFailure": "single lexical scope adapter collision endpoint; corrected by separate scopes, no product changes",
+    "passed": 5,
+    "assertions": 1668,
+    "referenceCases": 200,
+    "invalidCases": 18,
+    "maxRelativeError": 2.4135283144025202e-15
+  },
+  "change": "single static import; retain existing PoE import and registration gate",
+  "remaining": "issue #94 decimal boundary and strict array validation review, exact native Node and full plan/CI pending; no engineering or deployment approval"
+}
