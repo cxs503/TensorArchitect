@@ -1,0 +1,53 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "date": "2026-12-10",
+  "baseline": "92020746f6789b95f1efe7eeca8ac43a31239e42",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7588349799",
+  "scope": "Two series non-current-limiting devices carrying the same prospective current. Sourced monotone downstream full-clearing upper and upstream earliest-operation lower envelopes. Integer mA and microsecond inputs; conservative bounds at endpoints and every open interval, no interpolation or extrapolation. Not a normative compliance, energy selectivity or installation safety check.",
+  "reference": "Independent exhaustive half-grid enumeration for integer anchors: every distinct open interval contains a half-grid sample; bounds computed by minimum eligible downstream and maximum eligible upstream time. 250 cases, exact integer equality required.",
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/electrical/protection-time-selectivity.test.mjs",
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "independentCases": 250,
+    "invalidInputs": 18,
+    "maximumAbsoluteGapErrorUS": 0,
+    "sourceBlob": "c7539888e34200db81a9e6d4875a1633b10e38e8",
+    "testBlob": "4093200db93957a868a01e8c58204c7e1594cd64",
+    "fixture": {
+      "currentsMA": [
+        100,
+        200,
+        300
+      ],
+      "downstreamUpperUS": [
+        100,
+        20,
+        10
+      ],
+      "upstreamLowerUS": [
+        150,
+        120,
+        60
+      ],
+      "marginUS": 20,
+      "minimumGapUS": 20,
+      "interiorCounterexampleGapUS": -70
+    }
+  },
+  "limitations": [
+    "Public synthetic arithmetic only; no actual device timing, current-limiting, dynamic operation, unequal currents, manufacturer tested selectivity or compliance.",
+    "Git ls-remote DNS exit 128; full local worktree and plan gates not executed. Local targeted files isolated; owner root registration and exact CI required.",
+    "Source strings are input traceability, not authentication. Input envelopes must be independently verified across the range. Conservative non-pass is not proof of nonselectivity."
+  ]
+}
