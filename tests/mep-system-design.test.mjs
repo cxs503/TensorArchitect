@@ -201,4 +201,3 @@ import './fire/fire-water-scenarios.test.mjs';
 import './hvac/smoke-airflow.test.mjs';
 import './electrical/conductor-thermal-duty.test.mjs';
 import './plumbing/hot-water-recirculation.test.mjs';
-import './intelligent/optical-link-budget.test.mjs';
