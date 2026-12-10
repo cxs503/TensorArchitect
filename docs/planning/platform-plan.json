@@ -514,7 +514,8 @@
       "evidencePaths": [
         "docs/work-packages/WP-011/ctr-biaxial-20261210/README.md",
         "docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json",
-        "docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md"
+        "docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md",
+        "docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md"
       ]
     },
     {
@@ -534,7 +535,8 @@
       ],
       "evidencePaths": [
         "docs/work-packages/WP-012/ctr-epw-20261210/README.md",
-        "docs/work-packages/WP-012/ctr-epw-20261210/independent.json"
+        "docs/work-packages/WP-012/ctr-epw-20261210/independent.json",
+        "docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md"
       ]
     },
     {
@@ -2551,7 +2553,9 @@
         "docs/work-packages/WP-012/psychrometrics-20261210.json",
         "docs/work-packages/WP-012/psychrometrics-mixing-endpoint-20261210.json",
         "docs/work-packages/WP-012/cooling-performance-20261210.json",
-        "docs/work-packages/WP-012/smoke-airflow-20261210.json"
+        "docs/work-packages/WP-012/smoke-airflow-20261210.json",
+        "docs/work-packages/WP-012/fan-supply-tree-20261211.json",
+        "docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md"
       ]
     },
     {

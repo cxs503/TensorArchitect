@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-11",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "mainBaseline": "736b2d1b6d7176785e9a6bb69896b0c5d12447d9",
+  "parent": "46ba3f6adf72e5fd152f2bdc637fed1e9416fd20",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7598692450",
+  "publicSyntheticOnly": true,
+  "method": "Extract equivalent K at zero pressure (ignore probe service flags), solve monotone fixed-speed fan and KQ² system; recover branch flows at system pressure, independently check pressure, total flow and power interfaces. Constant density, common total-pressure reference, no offset. Fan K domain 1e-9 to 1e6 Pa/(m3/s)^2.",
+  "acceptance": {
+    "maxNormalizedError": 1e-10,
+    "unknownAndFailedServiceNeverPass": true
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/hvac/pressure-driven-supply-tree.test.mjs",
+    "tests": 7,
+    "pass": 7,
+    "fail": 0,
+    "skip": 0,
+    "newManufacturedCases": 250,
+    "existingManufacturedCases": 250,
+    "newInvalidInputs": 10,
+    "newNonPassingCases": 4,
+    "maxNewNormalizedError": 5.684341886080802e-14,
+    "maxExistingNormalizedError": 3.637978807091713e-12,
+    "sourceBlob": "8f6346d204e62fc468c29eb772d3a74c7339348b",
+    "testBlob": "8bfb0c2067663e52b4c31c4f00717ba4d8c51eab",
+    "dependencyBlobs": [
+      "8d9a08b0e3234fadada71597d7972eb0e39c18f4",
+      "95b4d20f88e63563369faa98bfde84b2510d2254"
+    ]
+  },
+  "reference": "Independent analytic positive quadratic root, then seed 281120 manufacture four terminal flows, monotone node pressures, derive K from local pressure drops, construct fan segment through known total flow/pressure and compare all edge flows, node pressures, shaft power and interface residuals.",
+  "example": {
+    "flowM3S": 2.4891129131546115,
+    "pressurePa": 58.51478478075646,
+    "terminalFlowM3S": [
+      0.8297043043848707,
+      1.6594086087697415
+    ],
+    "airPowerW": 145.64990640824388,
+    "shaftPowerW": 585.1478478075646,
+    "interfaceResidualW": -5.684341886080802e-14
+  },
+  "limitations": [
+    "Single fan, zero offset, radial fixed quadratic losses, common outlet reference, no leakage/reversal/variable speed or motor power. Coupled service is only supplied terminal flow limits, not thermal comfort or code approval.",
+    "Full local repository worktree unavailable: DNS exit128. Actual isolated local git worktree contains exact dependency/test blob subset only. Full local planning gates not run; exact CI pending. BIM/actual curves, annual energy coupling and shared registration owned by integration lead."
+  ]
+}

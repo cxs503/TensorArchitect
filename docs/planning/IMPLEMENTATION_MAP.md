@@ -935,7 +935,7 @@
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
 
-本包验证记录：[docs/work-packages/WP-012/psychrometrics-20261210.json](../../docs/work-packages/WP-012/psychrometrics-20261210.json) · [docs/work-packages/WP-012/psychrometrics-mixing-endpoint-20261210.json](../../docs/work-packages/WP-012/psychrometrics-mixing-endpoint-20261210.json) · [docs/work-packages/WP-012/cooling-performance-20261210.json](../../docs/work-packages/WP-012/cooling-performance-20261210.json) · [docs/work-packages/WP-012/smoke-airflow-20261210.json](../../docs/work-packages/WP-012/smoke-airflow-20261210.json)。
+本包验证记录：[docs/work-packages/WP-012/psychrometrics-20261210.json](../../docs/work-packages/WP-012/psychrometrics-20261210.json) · [docs/work-packages/WP-012/psychrometrics-mixing-endpoint-20261210.json](../../docs/work-packages/WP-012/psychrometrics-mixing-endpoint-20261210.json) · [docs/work-packages/WP-012/cooling-performance-20261210.json](../../docs/work-packages/WP-012/cooling-performance-20261210.json) · [docs/work-packages/WP-012/smoke-airflow-20261210.json](../../docs/work-packages/WP-012/smoke-airflow-20261210.json) · [docs/work-packages/WP-012/fan-supply-tree-20261211.json](../../docs/work-packages/WP-012/fan-supply-tree-20261211.json) · [docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md](../../docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md)。
 
 ### WP-013
 
@@ -1162,7 +1162,7 @@
 - 预定义误差、平衡和收敛要求；保留失败、原始结果与不同方法范围，不能用图纸数量替代计算准确。
 - 总图地形/挖填、建筑空间/通行图、装修计量与扣减分别对独立几何、手算或外部方法复核，不因已有局部数值工具免除新增范围验证。
 
-本场景执行证据：[docs/work-packages/WP-011/ctr-biaxial-20261210/README.md](../../docs/work-packages/WP-011/ctr-biaxial-20261210/README.md) · [docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json](../../docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json) · [docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md](../../docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md)。
+本场景执行证据：[docs/work-packages/WP-011/ctr-biaxial-20261210/README.md](../../docs/work-packages/WP-011/ctr-biaxial-20261210/README.md) · [docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json](../../docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json) · [docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md](../../docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md) · [docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md](../../docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md)。
 
 ### SCN-009
 
@@ -1173,7 +1173,7 @@
 - 相同气象、用途、时段和服务需求下完成全年能源与碳比较，完整逐时数据可追溯。
 - 同步核对专业造价、未计价项和限额，变更差额可定位；不能靠遗漏专业或降低服务改善指标。
 
-本场景执行证据：[docs/work-packages/WP-012/ctr-epw-20261210/README.md](../../docs/work-packages/WP-012/ctr-epw-20261210/README.md) · [docs/work-packages/WP-012/ctr-epw-20261210/independent.json](../../docs/work-packages/WP-012/ctr-epw-20261210/independent.json)。
+本场景执行证据：[docs/work-packages/WP-012/ctr-epw-20261210/README.md](../../docs/work-packages/WP-012/ctr-epw-20261210/README.md) · [docs/work-packages/WP-012/ctr-epw-20261210/independent.json](../../docs/work-packages/WP-012/ctr-epw-20261210/independent.json) · [docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md](../../docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md)。
 
 ### SCN-010
 
