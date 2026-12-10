@@ -207,3 +207,6 @@ import './hvac/supply-duct-balance.test.mjs';
 
 // Register the specialist fixed-speed fan operating-point regression.
 import './hvac/fan-system-operating-point.test.mjs';
+
+// Integration: execute the reviewed specialist suite in the existing root regression gate.
+import './hvac/pressure-driven-supply-tree.test.mjs';
