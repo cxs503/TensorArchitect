@@ -1,6 +1,6 @@
 /** BIM extension: bounded data, explicit units and referential integrity. No IO/project cycle. */
 import {deriveStairGeometry} from './building-stairs.js';
-import {normalizeBimGeometry} from './bim-geometry.js';
+import {BIM_CIRCLE_SEGMENTS,normalizeBimGeometry} from './bim-geometry.js';
 import {normalizeAuthoringData,authoringObjectRefs,normalizeConstruction,normalizeOpeningParameters} from './bim-authoring.js';
 import {normalizeBimFederation,federationObjectRefs} from './bim-federation-schema.js';
 import {normalizeBimEngineering} from './bim-engineering-schema.js';
@@ -65,7 +65,8 @@ export function normalizeBimData(input,baseProject){
   const metadata=(v,category)=>{const typeId=ref(v.typeId,types,'构件类型'),materialId=ref(v.materialId,materials,'构件材料'),systemId=ref(v.systemId,systems,'构件系统');if(typeId&&types.get(typeId).category!==category)fail('构件类别与类型类别不符');if(systemId){const expected=BIM_CATEGORIES.find(c=>c.id===category).discipline;if(category!=='equipment'&&systems.get(systemId).discipline!==expected)fail('构件与系统专业不符');if(!['mechanical','electrical','plumbing'].includes(expected))fail('只有机电构件可加入系统');}return {typeId,materialId,systemId,phase:choice(v.phase??'new',PHASES,'构件阶段'),classification:classification(v.classification),properties:normalizeBimProperties(v.properties)};};
   out.elements=array(input.elements??[],'BIM 构件',1800).map(v=>{keys(v,['id','name','category','levelId','typeId','materialId','systemId','phase','locked','description','classification','properties','geometry'],'BIM 构件');const name=named(v,'BIM 构件'),category=choice(v.category,BIM_AUTHORED_CATEGORIES,'BIM 构件类别'),levelId=ref(v.levelId,levels,'BIM 构件楼层');if(levelId==null)fail('BIM 构件须指定楼层');return {...name,category,levelId,...metadata(v,category),locked:boolean(v.locked??false,'BIM 构件锁定'),description:text(v.description??'','构件说明',2000,true),geometry:normalizeBimGeometry(v.geometry)};});
   for(const e of out.elements)if(e.category==='rebar'&&(e.geometry.kind!=='segment'||e.geometry.section!=='circle'||e.geometry.wallThickness!==0))fail('当前钢筋实体仅支持实心圆截面直筋；弯折、空心及其他截面不得标记为已实现钢筋');
-  const complexity=out.elements.reduce((n,e)=>{const g=e.geometry;return n+(g.kind==='extrusion'?8*(g.profile.length+g.holes.reduce((s,r)=>s+r.length,0)):g.kind==='segment'?(g.section==='circle'?(g.wallThickness?384:64):(g.wallThickness?48:8)):8);},0);
+  for(const e of out.elements)if(e.geometry.transverseBores&&e.category!=='beam')fail('横向圆孔当前仅用于梁构件');
+  const complexity=out.elements.reduce((n,e)=>{const g=e.geometry;return n+(g.transverseBores?8*(4+BIM_CIRCLE_SEGMENTS*g.transverseBores.length):g.kind==='extrusion'?8*(g.profile.length+g.holes.reduce((s,r)=>s+r.length,0)):g.kind==='segment'?(g.section==='circle'?(g.wallThickness?384:64):(g.wallThickness?48:8)):8);},0);
   if(complexity>120000)fail('BIM 几何复杂度超过当前交互范围；请分拆模型，未生成截断几何');
   let wallCellBudget=0;for(const wall of baseProject.walls){const os=baseProject.openings.filter(o=>o.wallId===wall.id),us=new Set([0,Math.hypot(wall.x2-wall.x1,wall.y2-wall.y1)]),zs=new Set([0,wall.height]);for(const o of os){us.add(o.offset);us.add(o.offset+o.width);zs.add(o.sill);zs.add(o.sill+o.height);}const cells=(us.size-1)*(zs.size-1);if(cells>5000)fail('单墙洞口分解超过 5000 单元的交互范围；请分段建模');wallCellBudget+=cells;}
   if(wallCellBudget>20000)fail('墙洞分解几何过于复杂；请分段建模，未生成截断几何');

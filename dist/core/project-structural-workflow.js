@@ -92,7 +92,9 @@ export async function previewStructuralWorkflow(workspace,options={}){
   const candidates=[],unsupported=[],excludedIds=new Set(),issues=[];
   const exclude=(o,reason)=>{if(!excludedIds.has(o.id)){unsupported.push(exclusion(o,reason));excludedIds.add(o.id);}};
   for(const selectedId of selected){
-    const o=lookup.get(selectedId),g=candidateGeometry(o,p);
+    const o=lookup.get(selectedId);
+    if(o.geometry?.transverseBores){exclude(o,'横向开孔梁需要局部截面分析，未按等截面杆件提取。');continue;}
+    const g=candidateGeometry(o,p);
     if(g)candidates.push({objectId:o.id,name:o.name,category:o.category,levelId:o.levelId,...g});
     else exclude(o,o.phase==='demolished'?'已拆除对象不进入当前分析。':'只支持显式 segment 梁柱和竖直 box 柱轴线；未从其他形状猜测分析对象。');
   }

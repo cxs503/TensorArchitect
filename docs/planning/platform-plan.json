@@ -410,7 +410,8 @@
         "按新基线更新专业模型、图纸和造价；新增不支持洞口/体系准确阻断相关计算。"
       ],
       "evidencePaths": [
-        "docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md"
+        "docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md",
+        "docs/work-packages/WP-016/ctr-b4-geometry-20261210/README.md"
       ]
     },
     {
@@ -2007,9 +2008,11 @@
         "dist/core/bim-federation-blender.js",
         "dist/core/bim-federation-import.js",
         "dist/core/bim-federation.js",
+        "dist/core/bim-geometry.js",
         "dist/core/bim-model.js",
         "dist/core/bim-rules-spatial.js",
         "dist/core/bim-rules.js",
+        "dist/core/bim-schema.js",
         "dist/core/building-project.js",
         "dist/core/design-production.js",
         "dist/core/production-data.js",
@@ -2030,6 +2033,7 @@
         "tests/bim-authoring.test.mjs",
         "tests/bim-blender-bridge.test.mjs",
         "tests/bim-federation.test.mjs",
+        "tests/bim-geometry-integration.test.mjs",
         "tests/bim-gpu.test.mjs",
         "tests/bim-model.test.mjs",
         "tests/cde-service.test.mjs",
@@ -2377,6 +2381,8 @@
         "分析对象、荷载、假设及结果能回溯真实BIM，不能把局部算例当整栋设计完成。"
       ],
       "changeScopes": [
+        "dist/core/bim-engineering.js",
+        "dist/core/bim-structural.js",
         "dist/core/project-structural-workflow.js",
         "dist/core/structural-advanced-tools.js",
         "dist/core/structural-advanced.js",

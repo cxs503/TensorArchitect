@@ -1,0 +1,43 @@
+{
+  "dossierId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+  "sourceRevision": 102,
+  "stages": [
+    {
+      "revision": 94,
+      "documents": 91,
+      "reviews": 34
+    },
+    {
+      "revision": 102,
+      "documents": 99,
+      "reviews": 36
+    }
+  ],
+  "priorDocuments": 86,
+  "priorReviews": 33,
+  "previousReviewsPreserved": true,
+  "reverifiedAnnotation": "261R",
+  "newAttachmentsRecovered": 13,
+  "reviewTasks": [
+    {
+      "task": "structure.members",
+      "sourceRevision": 94,
+      "kind": "calculation-check",
+      "outcome": "needs-information"
+    },
+    {
+      "task": "cost.quantities",
+      "sourceRevision": 102,
+      "kind": "calculation-check",
+      "outcome": "needs-information"
+    },
+    {
+      "task": "structure.members",
+      "sourceRevision": 102,
+      "kind": "drawing-check",
+      "outcome": "needs-information"
+    }
+  ],
+  "freshBrowserLibrary": true,
+  "professionalSignoffForPlatformDeliverables": false
+}

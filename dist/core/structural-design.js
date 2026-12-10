@@ -89,6 +89,7 @@ function verifyAxes(project,model,toleranceM){
   const mapping=model.members.map(member=>{
     if(!member.objectId)fail('model.members.'+member.id,'必须明确关联 BIM objectId');
     const object=lookup.get(member.objectId);if(!object)fail('model.members.'+member.id,'引用的 BIM 构件不存在');
+    if(object.geometry?.transverseBores)fail('model.members.'+member.id,'横向开孔梁的局部截面不适用等截面杆件设计流程');
     const axis=axisFor(object,project);if(!axis)fail('model.members.'+member.id,'仅支持显式 segment 梁/柱及竖直 box 柱的轴线');
     const a=nodes.get(member.from).position,b=nodes.get(member.to).position;
     const forward=Math.max(distance(a,axis.start),distance(b,axis.end)),reverse=Math.max(distance(a,axis.end),distance(b,axis.start)),deviationM=Math.min(forward,reverse);

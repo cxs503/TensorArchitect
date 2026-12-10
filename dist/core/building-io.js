@@ -334,6 +334,15 @@ function appendBimIFC(w){
     if(element.category==='rebar')args.push('$',real(g.diameter),preciseReal(Math.PI*g.diameter*g.diameter/4),real(length),'.NOTDEFINED.','$');
     else args.push('.'+predef(element.category)+'.');
     const id=add(ifcClass,...args);objectRefs.set(element.id,id);contained.get(element.levelId).push(id);
+    for(const bore of g.transverseBores??[]){
+      // Parent coordinates: X across width, Y up, Z along the beam station.
+      const openingPlace=axesPlacement(place,[-g.width/2,bore.offsetZ,bore.station],[1,0,0],[0,1,0]);
+      const center=add('IfcAxis2Placement2D',ref(pt(0,0)),'$');
+      const circle=add('IfcCircleProfileDef','.AREA.','$',ref(center),real(bore.diameter/2));
+      const key=element.id+':'+bore.id;
+      const opening=add('IfcOpeningElement',guid('beam-bore:'+key),'$',stepText(bore.id),stepText('Transverse circular through-opening'),'$',ref(openingPlace),ref(productShape({id:circle,length:g.width})),stepText(bore.id),'.OPENING.');
+      add('IfcRelVoidsElement',guid('beam-voids:'+key),'$','$','$',ref(id),ref(opening));
+    }
     geomQuantities.set(element.id,{...elementGeometry(element,p).quantities,sweepLength:length});
   }
   // Native authored walls retain gross swept bodies plus hosted void/fill relations.
@@ -427,7 +436,7 @@ function appendBimIFC(w){
       else if(['slab','roof'].includes(object.category))quantitySet(id,object.id,'Qto_SlabBaseQuantities',[['Depth',object.dimensions.thickness,'Length'],['NetArea',q.area,'Area'],['NetVolume',q.netVolume,'Volume']]);
       else quantitySet(id,object.id,object.category==='door'?'Qto_DoorBaseQuantities':'Qto_WindowBaseQuantities',[['Width',object.dimensions.width,'Length'],['Height',object.dimensions.height,'Length'],['Area',q.area,'Area']]);
     }else if(geomQuantities.has(object.id)){
-      const q=geomQuantities.get(object.id),length=q.sweepLength,g=object.geometry,crossGross=q.grossVolume/length,crossNet=q.netVolume/length;
+      const q=geomQuantities.get(object.id),length=q.sweepLength,g=object.geometry,crossGross=q.grossVolume/length,crossNet=g.transverseBores?null:q.netVolume/length;
       quantitySet(id,object.id,'TA_GeometricQuantities',[['SweepLength',length,'Length'],['GrossCrossSectionArea',crossGross,'Area'],['NetCrossSectionArea',crossNet,'Area'],['GrossVolume',q.grossVolume,'Volume'],['NetVolume',q.netVolume,'Volume'],['SurfaceArea',q.surfaceArea,'Area']]);
       const table={column:['Qto_ColumnBaseQuantities',[['Length',length,'Length'],['CrossSectionArea',crossNet,'Area'],['GrossVolume',q.grossVolume,'Volume'],['NetVolume',q.netVolume,'Volume']]],beam:['Qto_BeamBaseQuantities',[['Length',length,'Length'],['CrossSectionArea',crossNet,'Area'],['GrossVolume',q.grossVolume,'Volume'],['NetVolume',q.netVolume,'Volume']]],foundation:['Qto_FootingBaseQuantities',[['GrossVolume',q.grossVolume,'Volume'],['NetVolume',q.netVolume,'Volume']]],pipe:['Qto_PipeSegmentBaseQuantities',[['Length',length,'Length'],['GrossCrossSectionArea',crossGross,'Area'],['NetCrossSectionArea',crossNet,'Area']]],duct:['Qto_DuctSegmentBaseQuantities',[['Length',length,'Length'],['GrossCrossSectionArea',crossGross,'Area'],['NetCrossSectionArea',crossNet,'Area']]],cabletray:['Qto_CableCarrierSegmentBaseQuantities',[['Length',length,'Length'],['CrossSectionArea',crossNet,'Area']]],railing:['Qto_RailingBaseQuantities',[['Length',length,'Length']]]};
       if(table[object.category])quantitySet(id,object.id,...table[object.category]);

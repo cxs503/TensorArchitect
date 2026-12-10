@@ -90,6 +90,13 @@ export function parseBimGeometryForm(values) {
     if (values.section === 'circle') result.diameter=get('diameter','外径');
     else if (values.section === 'rectangle') Object.assign(result,{width:get('segmentWidth','截面宽度'),height:get('segmentHeight','截面高度')});
     else throw new Error('请选择圆形或矩形截面。');
+    if(values.transverseBores?.trim()){
+      result.transverseBores=values.transverseBores.trim().split(/\r?\n/).map(line=>{
+        const fields=line.split(/[,，]/u).map(value=>value.trim());
+        if(fields.length!==4)throw new Error('每个横孔须填写编号、轴向里程、孔心高差和直径');
+        return {id:fields[0],station:numeric(fields[1],'轴向里程'),offsetZ:numeric(fields[2],'孔心高差'),diameter:numeric(fields[3],'孔径')};
+      });
+    }
     return result;
   }
   throw new Error('请选择支持的几何类型。');
@@ -302,13 +309,13 @@ export async function bootBimWorkbench(documentRoot = document) {
     renderInspector();
   }
 
-  function geometryFields(geometry) {
+  function geometryFields(geometry,category) {
     const box=geometry.kind==='box'?geometry:{x:2,y:2,z:0,width:1,depth:1,height:1,rotation:0};
     const segment=geometry.kind==='segment'?geometry:{start:[2,2,1],end:[7,2,1],section:'rectangle',width:.3,height:.3,diameter:.2,wallThickness:0};
     const extrusion=geometry.kind==='extrusion'?geometry:{profile:[[2,2],[6,2],[6,5],[2,5]],holes:[],z:0,height:.2};
     return selectField('geometryKind','几何形式',options([{id:'box',name:'矩形实体（可旋转）'},{id:'segment',name:'直线构件（可倾斜 / 中空）'},{id:'extrusion',name:'多边形拉伸（可含孔洞）'}],geometry.kind))+
       `<div data-geometry-fields="box"${geometry.kind==='box'?'':' hidden'}><div class="field-grid">${[['x','X / m'],['y','Y / m'],['z','底标高 Z / m'],['rotation','旋转 / °'],['width','宽度 / m'],['depth','进深 / m'],['height','高度 / m']].map(([key,label])=>field(key,label,box[key],{type:'number'})).join('')}</div></div>`+
-      `<div data-geometry-fields="segment"${geometry.kind==='segment'?'':' hidden'}><div class="field-grid">${['x','y','z'].flatMap((axis,index)=>[field('s'+axis,'起点 '+axis.toUpperCase()+' / m',segment.start[index],{type:'number'}),field('e'+axis,'终点 '+axis.toUpperCase()+' / m',segment.end[index],{type:'number'})]).join('')}</div>${selectField('section','截面',options([{id:'rectangle',name:'矩形'},{id:'circle',name:'圆形'}],segment.section))}<div class="field-grid">${field('segmentWidth','截面宽 / m',segment.width??.3,{type:'number'})}${field('segmentHeight','截面高 / m',segment.height??.3,{type:'number'})}${field('diameter','外径 / m',segment.diameter??.2,{type:'number'})}${field('wallThickness','壁厚 / m（0 为实心）',segment.wallThickness??0,{type:'number'})}</div></div>`+
+      `<div data-geometry-fields="segment"${geometry.kind==='segment'?'':' hidden'}><div class="field-grid">${['x','y','z'].flatMap((axis,index)=>[field('s'+axis,'起点 '+axis.toUpperCase()+' / m',segment.start[index],{type:'number'}),field('e'+axis,'终点 '+axis.toUpperCase()+' / m',segment.end[index],{type:'number'})]).join('')}</div>${selectField('section','截面',options([{id:'rectangle',name:'矩形'},{id:'circle',name:'圆形'}],segment.section))}<div class="field-grid">${field('segmentWidth','截面宽 / m',segment.width??.3,{type:'number'})}${field('segmentHeight','截面高 / m',segment.height??.3,{type:'number'})}${field('diameter','外径 / m',segment.diameter??.2,{type:'number'})}${field('wallThickness','壁厚 / m（0 为实心）',segment.wallThickness??0,{type:'number'})}</div>${category==='beam'?textField('transverseBores','水平实心矩形梁的横向圆孔（每行编号、距起点里程 m、相对梁轴高差 m、直径 m）',(segment.transverseBores??[]).map(b=>[b.id,b.station,b.offsetZ,b.diameter].join(', ')).join('\n'),3):''}</div>`+
       `<div data-geometry-fields="extrusion"${geometry.kind==='extrusion'?'':' hidden'}><div class="field-grid">${field('extrusionZ','底标高 / m',extrusion.z,{type:'number'})}${field('extrusionHeight','拉伸高度 / m',extrusion.height,{type:'number'})}</div>${textField('profile','外轮廓（每行 X, Y）',extrusion.profile.map(value=>value.join(', ')).join('\n'),5)}${textField('holes','孔洞轮廓（各孔以空行分开）',extrusion.holes.map(ring=>ring.map(value=>value.join(', ')).join('\n')).join('\n\n'),4)}<p class="field-help">轮廓首尾自动闭合；孔洞位于外轮廓内。坐标相对本建筑。</p></div>`;
   }
 
@@ -332,7 +339,7 @@ export async function bootBimWorkbench(documentRoot = document) {
     content+=field('name','构件名称',object.name,{required:true,disabled:!isEditable});
     if(isBim){
       content+='<div class="field-grid">'+selectField('category','类别',options(AUTHORED_CATEGORIES.map(id=>({id,name:CATEGORY[id]?.label||id})),object.category))+selectField('levelId','所属楼层',options(state.project.levels,object.levelId))+'</div>';
-      content+=geometryFields(metadata.geometry);
+      content+=geometryFields(metadata.geometry,object.category);
     }else if(base){
       const names={x:'X / m',y:'Y / m',width:'宽度 / m',depth:'进深 / m',x1:'起点 X / m',y1:'起点 Y / m',x2:'终点 X / m',y2:'终点 Y / m',thickness:'厚度 / m',height:'高度 / m',offset:'墙上偏移 / m',sill:'窗台高 / m'};
       content+='<div class="field-grid">'+Object.keys(names).filter(key=>key in base).map(key=>field(key,names[key],base[key],{type:'number'})).join('')+'</div>';

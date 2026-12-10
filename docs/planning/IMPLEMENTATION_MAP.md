@@ -1117,7 +1117,7 @@
 - 修改可定位影响对象和下游任务，相关计算/图纸/校审过期，旧异步结果不能覆盖新输入。
 - 按新基线更新专业模型、图纸和造价；新增不支持洞口/体系准确阻断相关计算。
 
-本场景执行证据：[docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md](../../docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md)。
+本场景执行证据：[docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md](../../docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md) · [docs/work-packages/WP-016/ctr-b4-geometry-20261210/README.md](../../docs/work-packages/WP-016/ctr-b4-geometry-20261210/README.md)。
 
 ### SCN-005
 
