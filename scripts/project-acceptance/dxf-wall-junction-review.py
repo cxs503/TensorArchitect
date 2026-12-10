@@ -97,8 +97,8 @@ def pair_review(a, b):
             'reviewRequired': True}
 
 
-def inspect(source, source_sha, selection, selection_sha):
-    result = _wall.inspect(source, source_sha, selection, selection_sha)
+def inspect(source, source_sha, selection, selection_sha, unit_evidence=None, evidence_sha256=None):
+    result = _wall.inspect(source, source_sha, selection, selection_sha, unit_evidence, evidence_sha256)
     rows = result['records']
     if not 2 <= len(rows) <= 128:
         raise ValueError('Junction review requires 2 to 128 selected strips')
@@ -113,6 +113,8 @@ if __name__ == '__main__':
     parser.add_argument('--source-sha256', required=True)
     parser.add_argument('--selection', type=Path, required=True)
     parser.add_argument('--selection-sha256', required=True)
+    parser.add_argument('--unit-evidence', type=Path)
+    parser.add_argument('--evidence-sha256')
     a = parser.parse_args()
-    print(json.dumps(inspect(a.source, a.source_sha256, a.selection, a.selection_sha256), allow_nan=False, indent=2))
+    print(json.dumps(inspect(a.source, a.source_sha256, a.selection, a.selection_sha256, a.unit_evidence, a.evidence_sha256), allow_nan=False, indent=2))
     raise SystemExit(2)

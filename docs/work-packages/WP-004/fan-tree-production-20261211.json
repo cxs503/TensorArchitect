@@ -1,0 +1,168 @@
+{
+  "date": "2026-12-11",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/132",
+  "mainBaseline": "644c53680142a9ca94a46aa941d4c1c215ceb648",
+  "recoveredSourceRevision": "f13b00c6d887a9373164f9de102a2c2cde0ee947",
+  "recoveredArtifactId": 16450004027,
+  "recoveredArtifactSHA256": "841edb6ae31bad2a6f8d430954a269b6a05343e7aa6293d5b1af65e2144b788a",
+  "publicSyntheticOnly": true,
+  "workPackages": [
+    "WP-004",
+    "WP-005",
+    "WP-006",
+    "WP-012"
+  ],
+  "requirements": [
+    "REQ-006",
+    "REQ-008",
+    "REQ-010",
+    "REQ-016",
+    "REQ-027",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "method": "Reuse merged single fan/radial quadratic-loss solver. Bind complete selected mechanical BIM system, explicit box surface ports, directed straight hollow duct centreline geometry and source-bound full project digest. Check endpoints within fixed 0.002 m; no inference of fittings or K. Retain calculation failures, block dependent tasks; actual geometry-derived area, mean velocity and CAD projections.",
+  "acceptance": {
+    "relativeOrAbsoluteNormalizedError": 1e-10,
+    "connectionToleranceM": 0.002,
+    "editableDxfReadbackErrorMm": 1e-08
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "targetTests": {
+      "command": "node --test tests/project-tasks/fan-tree-production.test.mjs",
+      "pass": 5,
+      "fail": 0
+    },
+    "combinedTests": {
+      "command": "node --test --test-concurrency=4 tests/production-advanced-integration.test.mjs tests/production-module-initialization.test.mjs tests/mep-system-design.test.mjs tests/agent-preparation-tools.test.mjs",
+      "pass": 146,
+      "fail": 0
+    },
+    "firstCombinedAttempt": {
+      "pass": 141,
+      "fail": 1,
+      "reason": "Source archive does not contain fake-indexeddb npm dependency; tests/design-production.test.mjs cannot import its existing footprint review suite. Original failure retained. New test registered in existing production-advanced-integration entry; unrelated complete root suite still pending remote CI."
+    },
+    "kernelTests": {
+      "command": "node --test tests/hvac/pressure-driven-supply-tree.test.mjs tests/hvac/fan-system-operating-point.test.mjs",
+      "pass": 11,
+      "fail": 0
+    },
+    "planCheck": "passed",
+    "planRenderCheck": "passed",
+    "historicalExample": {
+      "tools": 39,
+      "tasks": 28,
+      "calculated": 28,
+      "blocked": 0,
+      "correction": 0
+    },
+    "negativeMutations": 12,
+    "failedServiceStates": 3,
+    "fullRepositoryCI": "pending"
+  },
+  "reference": {
+    "equivalentLossK": 9.444444444444445,
+    "flowM3S": 2.4891129131546115,
+    "totalPressurePa": 58.51478478075646,
+    "terminalFlowM3S": [
+      0.8297043043848705,
+      1.659408608769741
+    ],
+    "shaftPowerW": 585.1478478075645,
+    "actual": {
+      "flowM3S": 2.489112913154612,
+      "fanTotalPressurePa": 58.51478478075647,
+      "systemTotalPressurePa": 58.51478478075648,
+      "totalEfficiency": 0.2489112913154612,
+      "airPowerW": 145.64990640824388,
+      "shaftPowerW": 585.1478478075646,
+      "pressureResidualPa": -7.105427357601002e-15,
+      "normalizedResidual": 1.2142960764913786e-16,
+      "bracketFlowM3S": [
+        0,
+        6
+      ]
+    },
+    "interfaceResiduals": {
+      "flowM3S": 0,
+      "pressurePa": -7.105427357601002e-15,
+      "powerW": -5.684341886080802e-14,
+      "maxNormalized": 3.9027432466369656e-16
+    }
+  },
+  "delivery": {
+    "files": 87,
+    "sheets": 7,
+    "manifestSHA256Matches": 86,
+    "dxfSheets": 7,
+    "totalPrimitives": 421,
+    "checks": [
+      {
+        "file": "drawings/hvac/fan-tree-001.dxf",
+        "primitives": 82,
+        "editable": true,
+        "unit": "mm",
+        "editReadbackErrorMm": 0.0
+      },
+      {
+        "file": "drawings/hvac/fan-tree-002.dxf",
+        "primitives": 107,
+        "editable": true,
+        "unit": "mm",
+        "editReadbackErrorMm": 0.0
+      },
+      {
+        "file": "drawings/hvac/fan-tree-003.dxf",
+        "primitives": 87,
+        "editable": true,
+        "unit": "mm",
+        "editReadbackErrorMm": 0.0
+      },
+      {
+        "file": "drawings/hvac/fan-tree-004.dxf",
+        "primitives": 76,
+        "editable": true,
+        "unit": "mm",
+        "editReadbackErrorMm": 0.0
+      },
+      {
+        "file": "drawings/hvac/fan-tree-005.dxf",
+        "primitives": 24,
+        "editable": true,
+        "unit": "mm",
+        "editReadbackErrorMm": 0.0
+      },
+      {
+        "file": "drawings/hvac/fan-tree-006.dxf",
+        "primitives": 23,
+        "editable": true,
+        "unit": "mm",
+        "editReadbackErrorMm": 0.0
+      },
+      {
+        "file": "drawings/hvac/fan-tree-007.dxf",
+        "primitives": 22,
+        "editable": true,
+        "unit": "mm",
+        "editReadbackErrorMm": 0.0
+      }
+    ],
+    "scope": "synthetic stage drawings, ezdxf read/edit/reopen; not native CAD receiver or construction approval"
+  },
+  "sourceBlobs": {
+    "dist/core/project-tasks/fan-tree-production.js": "fe64851c9d6ab8a485a6bf820a95c22a8a25243b",
+    "tests/project-tasks/fan-tree-production.test.mjs": "910c1db677dd274d89016d528eaf28618634c8aa",
+    "dist/core/hvac/fan-supply-tree.js": "8f6346d204e62fc468c29eb772d3a74c7339348b",
+    "dist/core/hvac/pressure-driven-supply-tree.js": "95b4d20f88e63563369faa98bfde84b2510d2254",
+    "dist/core/hvac/fan-system-operating-point.js": "8d9a08b0e3234fadada71597d7972eb0e39c18f4"
+  },
+  "limitations": [
+    "Recovered CI artifact source tree is a source snapshot, not a full Git checkout; all eight affected baseline/solver blobs matched exact merged main. No full local npm dependency restore; no browser or new live execution.",
+    "Explicit synthetic complete selected system only; no real project fan curve/terminal load/ports, physical connector verification, motor energy, device selection, full annual or code check. CAD tested with ezdxf not target native CAD receiver; no professional acceptance."
+  ]
+}

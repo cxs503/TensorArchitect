@@ -97,3 +97,6 @@ test('spatial stale state, forged exit nodes and courtyard shortcuts cannot crea
 import './mep-layout/pipe-clearance.test.mjs';
 import './mep-layout/slab-penetration.test.mjs';
 import './mep-layout/rectangular-penetration.test.mjs';
+
+// Integration: execute the reviewed specialist suite in the existing root regression gate.
+import './mep-layout/rectangular-zone-clearance.test.mjs';

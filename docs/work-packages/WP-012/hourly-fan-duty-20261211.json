@@ -1,0 +1,72 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7597236552",
+  "baseline": "93e86b9cdbb2555e201f6d998291d218e6913a43",
+  "baselineTree": "ccaa78fa97b78cbd2829eac95b61297be901296f",
+  "sourceBlobs": {
+    "newKernel": "ac45fbf635b043fc5e43707e84812b4a313b0356",
+    "newTest": "b8820f6752e17c60b96194bc5f39fdb4d1e21ba0",
+    "reusedKernel": "8d9a08b0e3234fadada71597d7972eb0e39c18f4",
+    "reusedTest": "1a71d0a1b06f36df789597fe48d452c8f2aa9b4e"
+  },
+  "environment": "native Node v22.16.0; isolated partial snapshot, not full repository checkout",
+  "runs": [
+    {
+      "command": "node --test tests/energy/hourly-fan-duty.test.mjs",
+      "passed": 4,
+      "failed": 0,
+      "durationMs": 331.394635
+    },
+    {
+      "command": "node --test tests/energy/hourly-fan-duty.test.mjs tests/hvac/fan-system-operating-point.test.mjs",
+      "passed": 8,
+      "failed": 0,
+      "durationMs": 334.30848
+    }
+  ],
+  "reference": "Independent stable positive quadratic root q=2(a-offset)/(b+sqrt(b²+4K(a-offset))) and explicit shaft and electric power and independent sum, 250 modes repeated across 8760 hours.",
+  "threshold": 1e-10,
+  "maxNormalizedError": 6.186139235421656e-15,
+  "invalidInputCases": 20,
+  "syntheticResults": {
+    "normalYear": {
+      "year": 2025,
+      "hours": 8760,
+      "annualKWh": 1357.8
+    },
+    "leapYear": {
+      "year": 2024,
+      "hours": 8784,
+      "annualKWh": 1361.52
+    },
+    "running": {
+      "flowM3S": 2,
+      "totalPressurePa": 60,
+      "airPowerW": 120,
+      "shaftPowerW": 240,
+      "electricPowerW": 300
+    },
+    "offElectricPowerW": 10,
+    "unmetAndUncovered": "service-complete annual total null; unknown energy null, known subtotal diagnostic only"
+  },
+  "blocked": [
+    "git ls-remote exit 128: Could not resolve host github.com",
+    "full local worktree, npm run plan:check and npm run plan:render -- --check not executed; exact CI required"
+  ],
+  "scope": [
+    "Single fan, supplied same-density common total-pressure curves and fixed quadratic system per mode, explicit combined shaft-to-electric efficiency per mode and off draw, no passive off airflow, full UTC calendar year ordered hours.",
+    "Minimum total fan flow service screening only; no branch delivery, comfort, humidity, cycling, variable density, speed interpolation or automatic control, carbon or building-wide energy/compliance.",
+    "Root test registration, BIM and full service boundary binding plus avoiding double count in energy ledger belong to integration owner."
+  ],
+  "publicSyntheticOnly": true
+}
