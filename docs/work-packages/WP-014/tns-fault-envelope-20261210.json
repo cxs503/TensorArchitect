@@ -1,0 +1,42 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "2a49a5ca0b6d32cc7bbdc7590538aec4ab74c0af",
+  "scope": "Synthetic explicit single-source TN-S, four series elements, independent nonnegative R/X and RMS voltage intervals. No regulatory or installation approval.",
+  "method": "Minimum current = minimum phase voltage / largest impedance magnitude; maximum current = maximum phase voltage / smallest impedance magnitude. Monotone supplied full-clearing upper bound at lower-current anchor, full range must be covered, no interpolation or extrapolation. Breaking-capacity check at maximum current.",
+  "source": "Explicit synthetic parameters, no normative values or actual equipment data",
+  "verification": {
+    "command": "node --test tests/electrical/tns-fault-envelope.test.mjs",
+    "runtime": "Node v22.16.0",
+    "passed": 4,
+    "failed": 0,
+    "negativeCases": 21,
+    "independentComplexReferenceCases": 250,
+    "interiorEnvelopeSamples": 250,
+    "normalizedTolerance": 1e-10,
+    "maximumNormalizedReferenceError": 1.1550759494510729e-13,
+    "syntheticCase": {
+      "minimumFaultCurrentA": 220,
+      "maximumFaultCurrentA": 480,
+      "clearingUpperBoundS": 0.3,
+      "anchorCurrentA": 200,
+      "breakingCapacityA": 500
+    },
+    "sourceBlob": "6b579b81d64ad95df1d5a720c5d88e68067549bd",
+    "testBlob": "e4b42800e1704e0b7a3204f0969e2f60420cd3b8"
+  },
+  "limitations": [
+    "Floating-point comparisons, not a guaranteed exact decimal threshold.",
+    "No parallel returns, TN-C/PEN, current-limiting devices, arc-flash, contact voltage, actual protection selection, equipment voltage suitability or PE continuity verification. Conservative upper-bound failure means compliance not demonstrated, not a measured clearing failure.",
+    "Ordinary JSON/JS input validation, not a sandbox for hostile proxies.",
+    "Git DNS failed (exit 128); isolated local module test only; full worktree and npm plan checks not run, exact CI pending."
+  ],
+  "handoff": "Integration owner to register specialist root test, bind actual BIM circuit and sourced impedances, equipment and project rules, and verify exact CI. No merge or deployment."
+}
