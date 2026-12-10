@@ -1,0 +1,17 @@
+{
+  "workPackage":"WP-010",
+  "requirements":["REQ-013","REQ-014","REQ-032"],
+  "scenario":"SCN-008",
+  "githubParent":"2a49a5ca0b6d32cc7bbdc7590538aec4ab74c0af",
+  "localSourceArtifact":16401310008,
+  "artifactSourceRevision":"509eb336b77c9c1638e200474fb27a34f0e61591",
+  "localSnapshot":"118a20dfa0be308e354a4f9cd9d26f74fced8910",
+  "sourceRecovery":"Direct git DNS failed. Offline distribution verified 1384 files. Thirteen relevant source/test/planning blobs matched the exact GitHub parent; snapshot does not contain PR103 spectrum files or later unrelated main changes. Not exact full-main CI.",
+  "node":"v22.16.0",
+  "commands":{"node --test tests/structural-advanced.test.mjs":"74/74 passed on recovered snapshot","node --test tests/structural/coupled-frame-stability.test.mjs":"14/14 passed on recovered snapshot","npm run plan:check":"passed on recovered snapshot","npm run plan:render -- --check":"passed on recovered snapshot"},
+  "method":"Three retained modes, zero-period acceleration 2.5 m/s2, two wall axes, three global directions, 24 and 43 free DOFs (12 synthetic cases). Compare retained signed constant-acceleration response plus static residual correction against independently implemented scaled partial-pivot Gaussian elimination using same assembled K/M, not independent continuum or ground-motion verification.",
+  "gates":{"independentDisplacementRelative":1e-7,"massClosureRelative":1e-8,"retainedOrthogonalityRelative":1e-7,"equilibriumRelative":1e-7},
+  "observedMax":{"independentDisplacementRelative":6.7539409903765344e-15,"massClosureRelative":3.0316490059097607e-16,"retainedOrthogonalityRelative":1.3782423697019026e-16,"equilibriumRelative":2.1246113109888432e-15,"constantAccelerationClosureRelative":2.7058070636249253e-15},
+  "additionalChecks":"Independent residual mass solve, complete 24-mode projected mass closure, restrained/nonprojected represented mass remains, zero acceleration, ten negative cases including split repeated modes and unavailable next-mode check. No thresholds relaxed. First execution 24/24; refined units and repeated-frequency negative test, final root 74/74 and targeted 14/14.",
+  "limitations":"Separate signed residual component, not a combined response spectrum peak; at most 23 retained modes when truncated, or complete basis of at most 24 modes; existing 250 free DOF cap. No recovery of unrepresented inertia, no directional or regulatory check, no real project acceptance. Exact full remote CI and integration pending."
+}
