@@ -1,0 +1,116 @@
+{
+  "format": "tensorarchitect-specialist-evidence-v1",
+  "date": "2026-12-10",
+  "workPackage": "WP-010",
+  "sourceRevision": "02208310bbe28c48cd71abe343e2a7385fca5dcd",
+  "scope": "Frozen signed frame axial prestress; (K-G)du=dF with elastic wall and plate; explicit incremental nodal loads; SI. Not nonlinear equilibrium or actual engineering approval.",
+  "baseline": {
+    "artifact": 16415796686,
+    "sha256": "1d94c0d61af2dc56782e9c4c355204ac1857516c792c4e4db1148143d30591b3",
+    "relevantSourceBlobsMatched": 9,
+    "planningBlobsMatched": 2,
+    "localScope": "Recovered snapshot in isolated git worktree; prior residual-mass suite absent from snapshot, complete exact-source remote CI required. Direct git DNS failure retained."
+  },
+  "gates": {
+    "relativeDisplacement": 1e-08,
+    "freeBackwardError": 1e-08,
+    "energyResidual": 1e-08
+  },
+  "execution": {
+    "runtime": "Node v22.16.0; SciPy independent linear solve on same assembled tangent",
+    "commands": [
+      "PRESTRESS_REFERENCE=1 node --test tests/structural/coupled-prestress-response.test.mjs",
+      "node --test tests/structural/wall-plate-frame.test.mjs",
+      "npm run plan:check",
+      "npm run plan:render -- --check"
+    ],
+    "targetPassed": 4,
+    "targetFailed": 0,
+    "snapshotRegressionPassed": 27,
+    "snapshotRegressionFailed": 0,
+    "rejectedNegativeCases": 11,
+    "zeroPrestressRelativeError": 0,
+    "planCheck": "passed",
+    "planRender": "passed"
+  },
+  "initialFailure": {
+    "targetPassed": 3,
+    "targetFailed": 1,
+    "snapshotRegressionPassed": 26,
+    "snapshotRegressionFailed": 1,
+    "reason": "Refined fixture introduced coincident wall/plate interior node without explicit shared frame connection; existing rejection correct. Changed plate interior mesh coordinates to noncoincident, preserving gate; only corner connections are represented."
+  },
+  "cases": [
+    {
+      "axis": "+X",
+      "scale": -20,
+      "err": 9.540088076319866e-16,
+      "work": 0.42418236502582335,
+      "backward": 1.7249190658371104e-16,
+      "energy": 6.543312005424646e-16,
+      "scipy": 2.3640058036915467e-15,
+      "dofs": 24
+    },
+    {
+      "axis": "+X",
+      "scale": 0,
+      "err": 2.640460224089893e-15,
+      "work": 0.45945191941098557,
+      "backward": 2.108181608665618e-16,
+      "energy": 1.1477935218401433e-15,
+      "scipy": 2.7913436654664584e-15,
+      "dofs": 24
+    },
+    {
+      "axis": "+X",
+      "scale": 20,
+      "err": 1.2476799599478245e-15,
+      "work": 0.5017037443014531,
+      "backward": 1.9511795402166208e-16,
+      "energy": 2.0253489489470454e-16,
+      "scipy": 1.5249421732695655e-15,
+      "dofs": 24
+    },
+    {
+      "axis": "+Y",
+      "scale": -20,
+      "err": 3.6945278840895577e-16,
+      "work": 0.4226910042024037,
+      "backward": 3.0033332117125875e-16,
+      "energy": 2.626559386377505e-16,
+      "scipy": 1.970414871514435e-15,
+      "dofs": 24
+    },
+    {
+      "axis": "+Y",
+      "scale": 0,
+      "err": 2.1581662680129714e-15,
+      "work": 0.45996836176009664,
+      "backward": 1.6418399977920977e-16,
+      "energy": 1.8102707440194713e-16,
+      "scipy": 1.1290679113310365e-15,
+      "dofs": 24
+    },
+    {
+      "axis": "+Y",
+      "scale": 20,
+      "err": 1.6384379770415454e-15,
+      "work": 0.5055283740160633,
+      "backward": 1.9780795910904324e-16,
+      "energy": 6.986287972705904e-16,
+      "scipy": 8.192189885207736e-16,
+      "dofs": 24
+    },
+    {
+      "axis": "+X refined",
+      "scale": 20,
+      "err": 2.3241838766239127e-15,
+      "work": 0.7553021476471964,
+      "backward": 1.3675469685796333e-15,
+      "energy": 3.2824715753536826e-16,
+      "scipy": 3.221641017102448e-15,
+      "dofs": 47
+    }
+  ],
+  "limits": "Same-discretization solve validation, not independent geometric stiffness assembly or mesh convergence. No updated axial forces/geometry, wall/plate geometric stiffness, code checking, actual project acceptance or merge/deploy."
+}

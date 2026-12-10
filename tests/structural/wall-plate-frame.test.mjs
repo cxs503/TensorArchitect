@@ -68,3 +68,5 @@ test('wall coupling rejects unsupported geometry, missing conditions, unconnecte
 });
 
 import './coupled-frame-stability.test.mjs';
+
+import './coupled-prestress-response.test.mjs';
