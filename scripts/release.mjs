@@ -43,6 +43,15 @@ for (const entry of fs.readdirSync(entryDirectory, {withFileTypes: true})) {
   const after = before.replace(downloadVersion, (_, prefix) => prefix + version);
   if (after !== before) fs.writeFileSync(filename, after);
 }
+// Capture source changes before replacing the generated directories. One shipped
+// evidence file in dist/docs is tracked and restored during packaging.
+function git(args) {
+  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+  return r.status === 0 ? r.stdout.trim() : null;
+}
+const gitCommit = git(['rev-parse', 'HEAD']);
+const gitState = git(['status', '--porcelain', '--untracked-files=normal']);
+const sourceDirty = gitState === null ? null : Boolean(gitState);
 const releaseSession = beginRelease(root, version);
 let releaseCompleted = false;
 process.on('exit', () => {
@@ -81,13 +90,6 @@ if (fs.existsSync(path.join(root, 'docs/blender-render-manifest.json'))) {
   blenderAssetIntegrity = {...JSON.parse(check.stdout), execution: 'this-release-saved-evidence-integrity-check-no-render'};
 }
 
-function git(args) {
-  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
-  return r.status === 0 ? r.stdout.trim() : null;
-}
-const gitCommit = git(['rev-parse', 'HEAD']);
-const gitState = git(['status', '--porcelain', '--untracked-files=normal']);
-const sourceDirty = gitState === null ? null : Boolean(gitState);
 const sourceRevision = process.env.SOURCE_REVISION || process.env.GITHUB_SHA ||
   (gitCommit ? `${gitCommit}${sourceDirty ? '+dirty' : ''}` : `source-${sourceContentSHA256}`);
 
