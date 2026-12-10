@@ -46,5 +46,14 @@
     "scripts/project-acceptance/dxf-opening-span-review.py": "5a7a8ebff9de95a1ce81e79123af13aebf10ded3",
     "tests/project-acceptance/test_dxf_opening_span_review.py": "42bfa247edc1b652a2340c56c1f3b2dd5cfcdb9f"
   },
-  "limits": "Explicit nonzero supported units, modelspace continuous finite rectangular wall strip, selected full-thickness LINE jambs only. No automatic classification, actual opening cut, vertical geometry, junction check, quantities or code approval; no private data, merge or deployment."
+  "limits": "Explicit nonzero supported units, modelspace continuous finite rectangular wall strip, selected full-thickness LINE jambs only. No automatic classification, actual opening cut, vertical geometry, junction check, quantities or code approval; no private data, merge or deployment.",
+  "followup": {
+    "initialFailure": "New true negative on a 1.5e-8m wall: zero-length jambs at centerline wrongly passed absolute residual alone; 4/5 passed, 1 failed (1.890s).",
+    "fix": "Require nondegenerate jamb length > existing TOL and opposite sides of centerline; retain original fit and interval thresholds.",
+    "retest": "5/5 passed in 1.379s; actual full-thickness jamb on same thin wall accepted, collapsed jamb rejected. All original tests passed.",
+    "blobs": {
+      "scripts/project-acceptance/dxf-opening-span-review.py": "e11fa5a8fa69ccbf15875ef9463665350139ec7a",
+      "tests/project-acceptance/test_dxf_opening_span_review.py": "fd527e1c2c438f9740afe2f009e8f054717d1301"
+    }
+  }
 }
