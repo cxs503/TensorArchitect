@@ -2053,6 +2053,7 @@
       ],
       "changeScopes": [
         "dist/core/bim-drawings.js",
+        "dist/core/bim-exchange.js",
         "dist/core/bim-federation-import.js",
         "dist/core/bim-federation.js",
         "dist/core/bim-rules-spatial.js",
@@ -2134,6 +2135,7 @@
         "dist/core/bim-federation.js",
         "dist/core/bim-rules-spatial.js",
         "dist/core/bim-rules.js",
+        "dist/core/building-io.js",
         "dist/core/construction-session.js",
         "dist/core/photo-drawing-set.js",
         "dist/core/photo-reconstruction.js",
@@ -2155,6 +2157,7 @@
         "server/sketch-service.js",
         "server/source-adapters/",
         "tests/bim-federation.test.mjs",
+        "tests/building-io.test.mjs",
         "tests/cde-service.test.mjs",
         "tests/construction-ui-state.test.mjs",
         "tests/photo-drawing-workspace.test.mjs",

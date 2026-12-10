@@ -1,0 +1,38 @@
+{
+  "design": {
+    "rowsWithoutValidIdentifier": [
+      {
+        "row": 155,
+        "name": "1F02",
+        "extIdentifier": "n/a"
+      },
+      {
+        "row": 270,
+        "name": "Site",
+        "extIdentifier": "n/a"
+      }
+    ],
+    "modelSpaceGUIDsWithoutSheetMatch": [
+      "0ClPCUC7jCQRnj1dhupMQD",
+      "0ClPCUC7jCQRnj1dhupMQE"
+    ]
+  },
+  "handover": {
+    "rowsWithoutValidIdentifier": [
+      {
+        "row": 155,
+        "name": "1F02",
+        "extIdentifier": "n/a"
+      },
+      {
+        "row": 270,
+        "name": "Site",
+        "extIdentifier": "n/a"
+      }
+    ],
+    "modelSpaceGUIDsWithoutSheetMatch": [
+      "0ClPCUC7jCQRnj1dhupMQD",
+      "0ClPCUC7jCQRnj1dhupMQE"
+    ]
+  }
+}

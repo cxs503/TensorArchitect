@@ -1,0 +1,81 @@
+{
+  "Floor": {
+    "design": {
+      "rows": 5,
+      "rowsWithValidGUID": 4,
+      "distinctGUIDs": 4,
+      "unambiguousMatchesInArchitecturalIFC": 4,
+      "matchingClassRows": 4,
+      "missingValidGUID": 1,
+      "validGUIDsOutsideArchitecture": 0,
+      "duplicateGUIDKeys": 0
+    },
+    "handover": {
+      "rows": 5,
+      "rowsWithValidGUID": 4,
+      "distinctGUIDs": 4,
+      "unambiguousMatchesInArchitecturalIFC": 4,
+      "matchingClassRows": 4,
+      "missingValidGUID": 1,
+      "validGUIDsOutsideArchitecture": 0,
+      "duplicateGUIDKeys": 0
+    },
+    "sameGUIDsInBothAndIFC": 4,
+    "changedRows": 0,
+    "changedColumns": {}
+  },
+  "Space": {
+    "design": {
+      "rows": 269,
+      "rowsWithValidGUID": 267,
+      "distinctGUIDs": 267,
+      "unambiguousMatchesInArchitecturalIFC": 267,
+      "matchingClassRows": 267,
+      "missingValidGUID": 2,
+      "validGUIDsOutsideArchitecture": 0,
+      "duplicateGUIDKeys": 0
+    },
+    "handover": {
+      "rows": 269,
+      "rowsWithValidGUID": 267,
+      "distinctGUIDs": 267,
+      "unambiguousMatchesInArchitecturalIFC": 267,
+      "matchingClassRows": 267,
+      "missingValidGUID": 2,
+      "validGUIDsOutsideArchitecture": 0,
+      "duplicateGUIDKeys": 0
+    },
+    "sameGUIDsInBothAndIFC": 267,
+    "changedRows": 0,
+    "changedColumns": {}
+  },
+  "Component": {
+    "design": {
+      "rows": 5071,
+      "rowsWithValidGUID": 3891,
+      "distinctGUIDs": 3891,
+      "unambiguousMatchesInArchitecturalIFC": 526,
+      "matchingClassRows": 526,
+      "missingValidGUID": 1180,
+      "validGUIDsOutsideArchitecture": 3365,
+      "duplicateGUIDKeys": 0
+    },
+    "handover": {
+      "rows": 5071,
+      "rowsWithValidGUID": 3891,
+      "distinctGUIDs": 3891,
+      "unambiguousMatchesInArchitecturalIFC": 526,
+      "matchingClassRows": 526,
+      "missingValidGUID": 1180,
+      "validGUIDsOutsideArchitecture": 3365,
+      "duplicateGUIDKeys": 0
+    },
+    "sameGUIDsInBothAndIFC": 526,
+    "changedRows": 526,
+    "changedColumns": {
+      "SerialNumber": 526,
+      "InstallationDate": 526,
+      "WarrantyStartDate": 526
+    }
+  }
+}
