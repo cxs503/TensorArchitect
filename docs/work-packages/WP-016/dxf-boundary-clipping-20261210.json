@@ -1,0 +1,34 @@
+{
+  "workPackages": ["WP-007", "WP-016"],
+  "requirements": ["REQ-003", "REQ-004", "REQ-006", "REQ-027"],
+  "scenarios": ["SCN-003", "SCN-006"],
+  "issue": 82,
+  "parent": "c29edd39df830e9529fe291a02de61430bca44a5",
+  "historicalRecord": "docs/work-packages/WP-016/dxf-boundary-candidates-20261210.json",
+  "reproduction": {
+    "file": "Synthetic R2013 DXF. A 5 m by 4 m closed polyline is the boundary in a block definition. The INSERT has an enabled XCLIP with a visible window from [1,1] to [2,2] in block coordinates. All four original boundary sides lie entirely outside the window.",
+    "beforeFix": "The file was saved and reopened. XClip reported an enabled clipping window with the expected corners. The spatial reader traversed the hidden child, and the boundary adapter reported a 20 m² candidate with zero source omissions.",
+    "afterFix": "Planar and spatial readers quarantine the affected INSERT with its full instance path; no child or attached annotation of that instance is emitted. A selected hidden instance is rejected. An unaffected sibling using the same block remains available. Disabling the same clip, saving in binary DXF and reopening restores the full boundary."
+  },
+  "evidence": {
+    "python": "3.12.14",
+    "ezdxf": "1.4.5",
+    "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v": {"passed": 28, "failed": 0},
+    "npm run plan:check": "passed",
+    "npm run plan:render -- --check": "passed",
+    "python -m py_compile": ["scripts/project-acceptance/dxf-instance-intake.py", "scripts/project-acceptance/dxf-spatial-candidates.py", "scripts/project-acceptance/dxf-boundary-candidates.py"],
+    "regressions": [
+      "Actual nested enabled clip, disabled clip after save/reopen, unaffected second instance, spatial sidecar selection and ordinary planar reader.",
+      "Ambiguous SPATIAL entry pointing to an XRECORD is withheld. An unrelated extension dictionary without ACAD_FILTER preserves the ordinary instance.",
+      "A supported but unselected closed polyline inside the outer ring is listed with its instance path. The area changes from 14 m² to 13 m² when selected as a hole; an unrelated unsupported circle stays in the separate parser-omission list in both runs.",
+      "Boundary report forwards raw INSUNITS, effective INSUNITS, metres per unit and the source-local basis used by the spatial projection."
+    ]
+  },
+  "integration": "The geometry is measured in the selected plane. The report retains the complete selection, unit and projection bindings and layer/path inventory. A closed shape in a tilted or vertical plane need not be a floor. A building level, room label or source area annotation must be established separately. Existing sourceFootprint production checks the registered source status and recorded digest, provisional basis and separate room-label and area-annotation evidence before an area can feed downstream work.",
+  "limitations": [
+    "Active or ambiguous INSERT clips are withheld. The program does not clip a source boundary or invent edges along a clipping rectangle.",
+    "The selection covers explicit paths in modelspace. Unselected supported geometry can be an intentional exclusion, a missed hole, or an unrelated object. No inference of room or whole-drawing completeness is made.",
+    "General CAD visibility, paper-space viewports, semantic BIM interpretation and professional acceptance remain outside this synthetic verification."
+  ],
+  "engineeringApproved": false
+}

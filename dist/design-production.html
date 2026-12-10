@@ -28,6 +28,14 @@
     <button id="production-plate-apply" class="button primary" disabled>建立待补板任务</button>
   </div>
  </section>
+ <section class="paper-panel spaced-panel" aria-labelledby="production-drainage-heading">
+  <div class="panel-heading"><h2 id="production-drainage-heading">当前 BIM 重力排水管段</h2><button id="production-drainage-preview" class="button secondary">读取当前管段</button></div>
+  <label class="field"><span>管段</span><select id="production-drainage-object" disabled><option value="">请选择管段</option></select></label>
+  <pre id="production-drainage-geometry"></pre>
+  <label id="production-drainage-confirm-label" hidden><input type="checkbox" id="production-drainage-confirm">已核对新版管段及所列工程条件，继续使用该任务</label>
+  <button id="production-drainage-apply" class="button primary" disabled>建立排水任务</button>
+  <p id="production-drainage-status" role="status">请选择已保存模型中的直线空心圆管，再填写流量、流向和设计依据。</p>
+ </section>
  <section id="production-migration" class="paper-panel spaced-panel" hidden aria-labelledby="production-migration-heading"><h2 id="production-migration-heading">旧工程工作迁移预览</h2><p id="production-migration-summary"></p><pre id="production-migration-details" class="production-code"></pre><div class="action-row"><button id="production-migration-apply" class="button primary">确认迁移到当前工作区</button><button id="production-migration-cancel" class="button secondary">取消预览</button></div></section>
  <section class="paper-panel spaced-panel"><details><summary>工程工作迁移记录与原始输入</summary><div id="production-migration-history"><p>尚未迁移旧工程工作。</p></div></details></section>
  <section class="paper-panel spaced-panel production-cloud" aria-labelledby="production-cloud-heading">

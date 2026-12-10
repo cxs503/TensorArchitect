@@ -96,3 +96,4 @@ test('spatial stale state, forged exit nodes and courtyard shortcuts cannot crea
 // Reviewed specialist suites participate in the normal regression gate.
 import './mep-layout/pipe-clearance.test.mjs';
 import './mep-layout/slab-penetration.test.mjs';
+import './mep-layout/rectangular-penetration.test.mjs';

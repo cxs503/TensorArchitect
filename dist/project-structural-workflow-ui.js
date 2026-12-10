@@ -17,7 +17,7 @@ const same=async(a,b)=>await hashJSON(a)===await hashJSON(b);
 /** Verify the real selected library record and the full current model bytes. */
 export async function assertCurrentStructuralModel(workspace,records){
   const w=normalizeDesignProduction(workspace),{projectId,selectedBuildingId=null,platformProject,buildingRecord}=records??{};
-  if(!projectId||!platformProject||platformProject.id!==projectId)fail('PROJECT_REQUIRED','请先进入当前工程项目，再从该项目建立结构任务。');
+  if(!projectId||!platformProject||platformProject.id!==projectId)fail('PROJECT_REQUIRED','请先进入当前工程项目，再从该项目建立专业任务。');
   checkJSON(platformProject);if(buildingRecord)checkJSON(buildingRecord);
   if(platformProject.format!=='tensorarchitect-platform-project'||platformProject.schemaVersion!==1||!Number.isSafeInteger(platformProject.revision)||platformProject.revision<1||!Array.isArray(platformProject.aliases))fail('PROJECT_SOURCE_INVALID','当前工程项目的保存来源不完整，请重新读取。');
   const aliases=platformProject.aliases.filter(a=>a.kind==='building'&&a.scope==='local');

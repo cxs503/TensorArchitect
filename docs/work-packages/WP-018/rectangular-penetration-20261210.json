@@ -1,0 +1,65 @@
+{
+  "format": "tensorarchitect-specialist-validation",
+  "date": "2026-12-10",
+  "base": "d8257b3e4707d373baed4b959900b79c8ec3fe53",
+  "workPackage": "WP-018",
+  "requirements": [
+    "REQ-016",
+    "REQ-018",
+    "REQ-024",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-006"
+  ],
+  "scope": "Explicit live rectangular duct/tray, full-depth crossings of axis-aligned rectangular horizontal slab extrusions, through rectangular openings. SI metres, original directed segment basis per bim-geometry.js. Four longitudinal edges intersect each slab face; swept extrema at slab faces. Explicit uniform rectangular wrapping and installation allowance, not a firestop or regulatory criterion.",
+  "syntheticOnly": true,
+  "local": {
+    "node": "v22.16.0",
+    "command": "node --test tests/mep-layout/rectangular-penetration.test.mjs",
+    "tests": 7,
+    "passed": 7,
+    "failed": 0,
+    "independentCases": 120,
+    "referencePlanesPerCase": 3,
+    "reference": "Independent closed-form section axes and 12 finite prism edge/plane intersections, exact vertical and oblique widths, reversed endpoints and both sides of basis switch.",
+    "toleranceM": 1e-8,
+    "example": {
+      "outerWidthM": 0.4,
+      "outerHeightM": 0.2,
+      "wrappingM": 0.025,
+      "allowanceM": 0.025,
+      "requiredOpeningWidthM": 0.5,
+      "requiredOpeningDepthM": 0.3
+    },
+    "negativeCases": "Endcaps, near-horizontal, plate edge, invalid dimensions, wrong system, missing sources, overlapping/nonrectangular holes, duplicate selection, demolished, negative allowance, stale digest; real temporary JSON edit/save/reopen.",
+    "sourceBlobs": {
+      "dist/core/mep-layout/rectangular-penetration.js": "9834c00ebc998c691afb19c8f2d22683d1bb6463",
+      "tests/mep-layout/rectangular-penetration.test.mjs": "8d3e05ce4d9d5a367dd34da03f073fb705d9cfbb",
+      "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e"
+    },
+    "checkout": "git ls-remote failed DNS. Exact signed base commit object reconstructed and hash-verified; detached no-checkout worktree, actual dependency blob matched remote. BIM section orientation inspected in exact base source; full BIM geometry mesh execution not performed.",
+    "planning": [
+      {
+        "command": "npm run plan:check",
+        "exit": 254,
+        "error": "ENOENT package.json in sparse worktree"
+      },
+      {
+        "command": "npm run plan:render -- --check",
+        "exit": 254,
+        "error": "ENOENT package.json in sparse worktree"
+      }
+    ]
+  },
+  "limitations": [
+    "Caller must normalize complete project and review sources; fixture is synthetic subset.",
+    "Only selected full-depth rectangular segment crossings; not arbitrary profiles, endcaps, near-horizontal or slab-edge cases, or full-model coordination.",
+    "Envelope sizing is geometry only; no automatic openings, reinforcement, firestopping, engineering approval, CAD receiver acceptance or deployment.",
+    "Root regression registration, project task integration, drawing and actual private project review belong to integration owner."
+  ],
+  "ci": "pending exact proposed source",
+  "engineeringApproved": false
+}

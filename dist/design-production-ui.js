@@ -8,6 +8,8 @@ import {readEngineeringSource,verifyEngineeringImports} from './core/project-mig
 import {readPlatformProjectContext} from './core/platform-project.js';
 import {captureProductionBaseline,assertProductionBaselineCurrent,productionDeliveryIndexHTML} from './core/project-delivery/production-baseline.js';
 import {createStructuralWorkflowController,structuralWorkflowPreviewHTML,createPlateWorkflowController,plateWorkflowPreviewHTML} from './project-structural-workflow-ui.js';
+import {createDrainageWorkflow, drainageCandidateText, drainageInputForm} from './project-drainage-workflow-ui.js';
+import {GRAVITY_DRAINAGE_TOOL} from './core/project-tasks/gravity-drainage-production.js';
 const SESSION_FORMAT='tensorarchitect-production-session';
 // Keep valid large workspaces and editors within the same raw-byte intake budget.
 const json=value=>{const compact=JSON.stringify(value);return compact.length>256*1024?compact+'\n':prettyJSON(value);};
@@ -132,6 +134,7 @@ function tableHTML(table,max=40){return '<div class="production-table-scroll"><t
 function download(name,content,mime='application/json'){const url=URL.createObjectURL(new Blob([content],{type:mime})),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
 function launch(){
  const $=id=>document.getElementById(id);let controller,cloud=null,structural=null,plate=null,storePromise=null,lastGeneration=-1,toolFilter='all',invalidWarning=false,projectStore=null,savedGeneration=0,latestModel=null,pendingMigration=null,saveOperation=null,projectExportPending=false;
+ let drainagePreview=null, drainageBusy=false;
  const contextPromise=import('./core/project/browser-context.js');
  const notice=message=>{$('production-notice').textContent=message;$('production-notice').hidden=!message;};
  const error=message=>{$('production-error').textContent=message;$('production-error').hidden=!message;};
@@ -146,7 +149,7 @@ function launch(){
   if(lastGeneration!==s.generation){$('production-files').replaceChildren();lastGeneration=s.generation;}
   if(s.invalidCount){error('有 '+s.invalidCount+' 处 JSON 编辑无效；修改后再运行，旧成果已撤销。');invalidWarning=true;}else if(invalidWarning){error('');invalidWarning=false;}
   for(const t of s.workspace.tasks){const label=document.querySelector('[data-task-status="'+CSS.escape(t.id)+'"]');if(label){const r=s.report?.tasks.find(x=>x.id===t.id);label.textContent=r?statusNames[r.status]??r.status:'尚未运行';}}
-  renderResults(s);renderCloud();renderStructural();renderPlate();
+  renderResults(s);renderCloud();renderStructural();renderPlate();renderDrainage(s);
  }
  function renderStructural(){
   if(!structural||!$('production-structure-preview-result'))return;
@@ -177,8 +180,22 @@ function launch(){
   select.disabled=disabled;source.disabled=disabled;
   $('production-plate-apply').disabled=disabled||!select.value||!source.value.trim();
  }
+ function renderDrainage(state) {
+  const select=$('production-drainage-object'), apply=$('production-drainage-apply');
+  const locked=drainageBusy||state.busy||state.exporting||projectExportPending||state.invalidCount>0;
+  const current=drainagePreview&&controller.canReplace(drainagePreview.ticket);
+  const selected=current&&drainagePreview.candidates.find(c=>c.objectId===select.value);
+  $('production-drainage-preview').disabled=locked;
+  select.disabled=locked||!current||!drainagePreview.candidates.length;
+  $('production-drainage-geometry').textContent=drainageCandidateText(selected);
+  $('production-drainage-confirm-label').hidden=selected?.mode!=='update';
+  $('production-drainage-confirm').disabled=locked||selected?.mode!=='update';
+  apply.disabled=locked||!selected||selected.mode==='conflict'||selected.mode==='update'&&!$('production-drainage-confirm').checked;
+  apply.textContent=selected?.mode==='update'?'绑定新版管段':selected?.mode==='current'?'查看已有排水任务':'建立排水任务';
+  if(drainagePreview&&!current)$('production-drainage-status').textContent='工作区已改变，请重新读取当前管段。';
+ }
  function renderTools(){const tools=engine.listProductionTools().filter(t=>toolFilter==='all'||t.discipline===toolFilter);$('production-tools').innerHTML=tools.map(t=>'<article class="production-tool"><h3>'+e(t.name)+'</h3><p>'+e(t.description)+'</p><div class="action-row"><button class="button secondary" data-add-tool="'+e(t.id)+'">添加任务</button><button class="button secondary" data-example-tool="'+e(t.id)+'">算例</button></div></article>').join('');}
- function inputForm(task){const descriptor=engine.listProductionTools().find(t=>t.id===task.toolId);return '<div class="production-form">'+leaves(task.input).filter(v=>v.path[0]!=='project'&&v.path[0]!=='units'&&!['format','schemaVersion'].includes(v.path[0])).map(v=>{
+ function inputForm(task){if(task.toolId===GRAVITY_DRAINAGE_TOOL)return drainageInputForm(task);const descriptor=engine.listProductionTools().find(t=>t.id===task.toolId);return '<div class="production-form">'+leaves(task.input).filter(v=>v.path[0]!=='project'&&v.path[0]!=='units'&&!['format','schemaVersion'].includes(v.path[0])).map(v=>{
   const sample=readPath(descriptor.inputExample??{},v.path).value,kind=typeof(v.value??sample),path=v.path.join('.'),label=v.path.map(k=>names[k]??k).join(' / '),attrs=' data-input-task="'+e(task.id)+'" data-input-path="'+e(JSON.stringify(v.path))+'" data-input-kind="'+e(kind)+'"';
   if(kind==='boolean')return '<label>'+e(label)+'<select'+attrs+'><option value=""'+(v.value===null?' selected':'')+'>待填写</option><option value="true"'+(v.value===true?' selected':'')+'>是 / true</option><option value="false"'+(v.value===false?' selected':'')+'>否 / false</option></select></label>';
   if(v.value===null&&typeof sample==='object')return '';
@@ -205,15 +222,39 @@ function launch(){
  }
  function renderAll(){const s=controller.state();$('production-sources').value=s.editTexts.sources?.raw??json(s.workspace.sources);$('production-reviews').value=s.editTexts.reviews?.raw??json(s.workspace.reviews);renderTools();renderTasks();renderParameters();renderMeta(s);renderMigrationHistory();}
  controller=createProductionController(engine,{onChange:renderMeta});
- const readCurrentStructural=async()=>{
+ const readCurrentModel=async()=>{
   const selected=readPlatformProjectContext(),context=await contextPromise;
   if(!selected.projectId)throw new Error('请先从项目列表进入当前工程，再读取该项目实际模型。');
   const library=await context.getPlatformLibrary(),platformProject=await library.get(selected.projectId),buildingRecord=await context.loadProjectModel(selected.projectId),after=readPlatformProjectContext();
   if(after.projectId!==selected.projectId||after.buildingDocumentId!==selected.buildingDocumentId)throw new Error('读取期间工程或模型选择已变化，当前输入保持不变。');
   latestModel=buildingRecord;return {projectId:selected.projectId,selectedBuildingId:selected.buildingDocumentId,platformProject,buildingRecord};
  };
- structural=createStructuralWorkflowController(controller,{onChange:renderStructural,readCurrent:readCurrentStructural});
- plate=createPlateWorkflowController(controller,{onChange:renderPlate,readCurrent:readCurrentStructural});
+ structural=createStructuralWorkflowController(controller,{onChange:renderStructural,readCurrent:readCurrentModel});
+ plate=createPlateWorkflowController(controller,{onChange:renderPlate,readCurrent:readCurrentModel});
+ const drainage=createDrainageWorkflow(controller,readCurrentModel);
+ const pipeSelect=$('production-drainage-object'),pipeConfirm=$('production-drainage-confirm');
+ pipeSelect.onchange=()=>{pipeConfirm.checked=false;renderDrainage(controller.state());};
+ pipeConfirm.onchange=()=>renderDrainage(controller.state());
+ $('production-drainage-preview').onclick=guarded(async()=>{
+  drainageBusy=true;drainagePreview=null;pipeConfirm.checked=false;
+  pipeSelect.replaceChildren(new Option('请选择管段',''));renderDrainage(controller.state());
+  try{
+   drainagePreview=await drainage.prepare();
+   for(const c of drainagePreview.candidates)pipeSelect.add(new Option(c.name+' · '+c.objectId,c.objectId));
+   $('production-drainage-status').textContent='可选管段 '+drainagePreview.candidates.length+' 个。'+drainagePreview.excluded.map(x=>x.objectId+'：'+x.reason).join('；');
+  }finally{drainageBusy=false;renderDrainage(controller.state());}
+ });
+ $('production-drainage-apply').onclick=guarded(async()=>{
+  drainageBusy=true;renderDrainage(controller.state());
+  try{
+   const {taskId,mode}=await drainage.apply(pipeSelect.value,pipeConfirm.checked);
+   drainagePreview=null;pipeConfirm.checked=false;pipeSelect.replaceChildren(new Option('请选择管段',''));renderAll();
+   const article=$('production-tasks').querySelector('[data-task="'+CSS.escape(taskId)+'"]');
+   article.querySelector('details').open=true;
+   article.scrollIntoView({block:'nearest'});
+   $('production-drainage-status').textContent=mode==='current'?'已打开同版任务。':'已绑定当前管段。请核对流向、流量和来源后运行。';
+  }finally{drainageBusy=false;renderDrainage(controller.state());}
+ });
  $('production-structure-preview').onclick=guarded(async()=>{await structural.preview();notice('已读取当前项目实际梁柱及完整模型来源。缺少的分析条件继续保持待补。');});
  $('production-structure-conditions').onchange=guarded(async()=>{
   const input=$('production-structure-conditions'),file=input.files[0];if(!file)return;

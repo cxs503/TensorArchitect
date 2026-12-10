@@ -200,3 +200,4 @@ import './fire/fire-water-scenarios.test.mjs';
 // Reviewed specialist suites participate in the normal regression gate.
 import './hvac/smoke-airflow.test.mjs';
 import './electrical/conductor-thermal-duty.test.mjs';
+import './plumbing/hot-water-recirculation.test.mjs';

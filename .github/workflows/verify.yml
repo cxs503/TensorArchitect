@@ -93,6 +93,8 @@ jobs:
           PY
       - name: Execute closed forms, PyNite, EPANET and official IDS schema checks
         run: python scripts/validate-bim-engineering-independent.py
+      - name: Check plate modal frequencies and mass against SciPy and quadrature
+        run: python scripts/structural/validate-mesh-plate-modal.py
       - name: Execute independent modal, spectrum and buckling references
         run: python scripts/validate-structural-advanced-independent.py --output artifacts/engineering-v020/structural-advanced-independent.json
       - name: Execute non-affine plane-stress convergence and independent discrete references
@@ -322,6 +324,7 @@ jobs:
           node scripts/validate-project-sources.mjs --output artifacts/project-sources-browser.json
           node scripts/validate-project-structure-delivery.mjs --output artifacts/project-structure-delivery-browser.json
           node scripts/validate-project-coupled-production.mjs --output artifacts/project-coupled-production-browser.json
+          node scripts/validate-project-drainage-change.mjs --output artifacts/project-drainage-change-browser.json
       - name: Reconstruct and verify complete portable source distribution
         run: |
           python - <<'PY'
@@ -416,6 +419,7 @@ jobs:
             artifacts/project-structure-*.png
             artifacts/project-coupled-production-*.png
             artifacts/project-coupled-production-*-downloads/
+            artifacts/project-drainage-change-browser-*/
             docs/test-results.tap
             docs/release-validation.json
             docs/design-presets-validation.json
