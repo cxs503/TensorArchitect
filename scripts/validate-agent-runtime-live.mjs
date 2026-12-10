@@ -38,7 +38,7 @@ try{
   });
   const page=await context.newPage();
   page.on('pageerror',error=>report.pageErrors.push(error.message));
-  await page.goto(origin+'/',{waitUntil:'networkidle'});
+  await page.goto(origin+'/index.html#agent-commission',{waitUntil:'networkidle'});
   const build=await page.evaluate(async()=>{const response=await fetch('/build-info.json',{cache:'no-store'});if(!response.ok)throw new Error('Build identity unavailable');return response.json();});
   assert.equal(build.version,expectedVersion);assert.equal(build.sourceRevision,expectedSource);
   report.release={version:build.version,sourceRevision:build.sourceRevision,releaseId:build.releaseId,sourceContentSHA256:build.sourceContentSHA256};

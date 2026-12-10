@@ -1,4 +1,5 @@
 /** One local project context around existing workbenches. Original stores keep original bytes. */
+import {WORKSPACE_VIEWS, workspaceArea, homePane, workspaceViewLabel, unifyLegacyHeaders} from './core/project/workspace-navigation.js';
 import {readPlatformProjectContext, withPlatformProjectContext} from './core/platform-project.js';
 import {getPlatformLibrary, projectBuildingId, setProjectContext, projectHref, prepareProjectNavigation} from './core/project/browser-context.js';
 
@@ -25,26 +26,28 @@ export function contextualWorkbenchLink(href, project, base) {
   if(!PROJECT_PAGES.has(basename) || url.pathname.split('/').filter(Boolean).length>1) return null;
   try{return projectHref(url,project);}catch(error){if(error.code!=='AMBIGUOUS_MODEL')throw error;return withPlatformProjectContext(url,{projectId:project.id,buildingDocumentId:null});}
 }
-export function currentProjectArea(url) {
-  const path = new URL(url,'https://tensorarchitect.invalid/');
-  if(path.hash==='#production-review')return 'review';
-  if(path.hash==='#production-delivery')return 'delivery';
-  const page=path.pathname.split('/').pop()||'index.html';
-  if(page==='project-intake.html')return 'sources';
-  if(['bim.html','building.html','construction.html','photo-reconstruction.html'].includes(page))return 'model';
-  if(['design-production.html','engineering.html','agent.html','mission.html','building-mission.html'].includes(page))return 'tasks';
-  return 'overview';
-}
+export const currentProjectArea = workspaceArea;
 
 export async function mountProjectShell(doc = document) {
+  if(doc.getElementById('project-shell'))return;
   const shell=doc.createElement('header');shell.id='project-shell';shell.className='project-shell';
-  shell.innerHTML='<div class="project-shell-top"><a class="project-brand" href="./index.html"><span class="project-brand-mark">TA</span><span><strong>TensorArchitect</strong><small>工程项目工作平台</small></span></a><label class="project-picker"><span>当前本机项目</span><select id="platform-project-picker" aria-label="当前本机项目"><option value="">项目列表</option></select></label><button type="button" id="platform-project-new">新建项目</button><a class="project-library-link" href="./index.html" data-project-list>全部项目</a></div><nav class="project-area-nav" aria-label="工程项目工作区">'+PROJECT_AREAS.map(area=>'<a data-project-area="'+area.id+'" href="'+area.href+'">'+area.label+'</a>').join('')+'</nav><p class="project-context-line" id="platform-project-context" role="status">正在读取本机项目…</p><p class="project-shell-error" id="platform-project-error" role="alert" hidden></p>';
-  doc.body.prepend(shell);doc.documentElement.classList.add('has-project-shell');
+  shell.innerHTML='<div class="project-shell-top"><a class="project-brand" href="./index.html"><span class="project-brand-mark">TA</span><span><strong>TensorArchitect</strong><small>统一工程工作空间</small></span></a><label class="project-picker"><span>当前本机项目</span><select id="platform-project-picker" aria-label="当前本机项目"><option value="">项目列表</option></select></label><button type="button" id="platform-project-new">新建项目</button><a class="project-library-link" href="./index.html" data-project-list>全部项目</a><a class="project-asset-link" href="./index.html#modules" data-project-utility="assets">工具与案例</a><a class="project-asset-link" href="./index.html#agent-runtime-check" data-project-utility="operations">运行诊断</a></div><div class="project-navigation-row"><nav class="project-area-nav" aria-label="工程项目工作区">'+PROJECT_AREAS.map(area=>'<a data-project-area="'+area.id+'" href="'+area.href+'">'+area.label+'</a>').join('')+'</nav><details class="project-view-menu"><summary id="project-view-label" aria-label="切换当前区域视图">当前视图</summary><nav class="project-tools-nav" aria-label="当前区域视图"></nav></details></div><p class="project-context-line" id="platform-project-context" role="status">正在读取本机项目…</p><p class="project-shell-error" id="platform-project-error" role="alert" hidden></p>';
+  doc.body.prepend(shell);doc.documentElement.classList.add('has-project-shell');unifyLegacyHeaders(doc,shell);
   const $=id=>doc.getElementById(id);
   const modelPicker=doc.createElement('label');modelPicker.className='project-picker';modelPicker.hidden=true;modelPicker.innerHTML='<span>当前模型</span><select id="platform-model-picker" aria-label="当前项目模型"><option value="">请明确选择模型</option></select>';shell.querySelector('.project-picker').after(modelPicker);
-  const secondary=doc.createElement('nav');secondary.className='project-tools-nav';secondary.setAttribute('aria-label','当前区域的工作台');
-  const area=currentProjectArea(location.href),tools=area==='sources'?[['project-intake.html','资料接收'],['native-dwg.html','DWG 转换']]:area==='model'?[['bim.html','BIM 模型'],['building.html','建筑方案'],['construction.html','草图与出图'],['photo-reconstruction.html','照片重建']]:['tasks','review','delivery'].includes(area)?[['design-production.html','专业设计生产'],['engineering.html','工程计算工作区'],['index.html#agent-commission','设计目标与 Agent']]:[['index.html#agent-commission','设计目标'],['index.html#modules','工具目录'],['atlas.html','建筑知识与案例'],['world.html','世界建筑模型']];
-  secondary.innerHTML=tools.map(([href,label])=>'<a href="./'+href+'">'+label+'</a>').join('');shell.querySelector('.project-area-nav').after(secondary);
+  const menu=shell.querySelector('.project-view-menu'),secondary=menu.querySelector('nav');
+  function syncNavigation(){
+    const area=currentProjectArea(location.href),label=workspaceViewLabel(location.href);
+    for(const a of shell.querySelectorAll('[data-project-area]')){if(a.dataset.projectArea===area)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
+    for(const a of shell.querySelectorAll('[data-project-utility]')){if(a.dataset.projectUtility===area)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
+    $('project-view-label').textContent=label;
+    if(menu.dataset.area!==area){menu.open=false;menu.dataset.area=area;secondary.innerHTML=WORKSPACE_VIEWS[area].map(([href,name])=>'<a href="./'+href+'">'+name+'</a>').join('');}
+    for(const a of secondary.querySelectorAll('a')){if(a.textContent===label)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
+    if(overview){const pane=homePane(location.href);overview.classList.toggle('project-pane-inactive',pane!=='overview');for(const [selector,name] of [['.home-hero','goal'],['#tasks','tasks'],['#modules','assets'],['.specialist-strip','compatibility']])doc.querySelector(selector)?.classList.toggle('project-pane-inactive',pane!==name);}
+  }
+  secondary.addEventListener('click',event=>{if(event.target.closest?.('a'))menu.open=false;});
+  menu.addEventListener('keydown',event=>{if(event.key==='Escape'){menu.open=false;menu.querySelector('summary').focus();}});
+  doc.addEventListener('click',event=>{if(menu.open&&!menu.contains(event.target))menu.open=false;});
   const dialog=doc.createElement('dialog');dialog.id='platform-project-dialog';dialog.className='project-dialog';
   dialog.innerHTML='<form id="platform-project-create"><h2>新建工程项目</h2><p>先建立项目，再接收资料、关联模型和安排专业任务。</p><label>项目名称<input id="platform-project-name" name="name" maxlength="200" required placeholder="填写实际工程名称" autocomplete="off"></label><label>当前阶段<select name="stage" id="platform-project-stage">'+stageOptions('S0')+'</select></label><p class="project-dialog-error" role="alert" hidden></p><div class="project-dialog-actions"><button type="button" id="platform-project-cancel">取消</button><button type="submit">创建项目</button></div></form>';
   doc.body.append(dialog);
@@ -64,6 +67,7 @@ export async function mountProjectShell(doc = document) {
     overview.setAttribute('aria-labelledby','platform-overview-title');
     (doc.querySelector('main')??doc.body).prepend(overview);
   }
+  syncNavigation();
   function rewriteLinks(root=doc) {
     for(const anchor of root.querySelectorAll('a[href]')){
       if(anchor.hasAttribute('download')||anchor.hasAttribute('data-project-explicit')||anchor.closest('#platform-project-overview')||anchor.getAttribute('href').startsWith('#'))continue;
@@ -81,12 +85,12 @@ export async function mountProjectShell(doc = document) {
     if(project&&overview.dataset.projectId===project.id&&settings?.contains(doc.activeElement)&&(settings.elements.name.value!==project.name||settings.elements.stage.value!==project.stage))return;
     overview.dataset.projectId=project?.id??'';
     if(!project){
-      overview.innerHTML='<div class="project-overview-heading"><div><p class="project-eyebrow">PROJECTS</p><h1 id="platform-overview-title">从工程项目继续工作</h1><p>资料、模型、专业任务和阶段成果围绕同一个项目组织。</p></div><button type="button" data-new-project>新建项目</button></div><p class="project-local-note">项目索引保存在当前浏览器。云端副本以各工作区的实际保存记录为准，请保留原件与下载备份。</p><div class="project-card-grid">'+(projects.length?projects.map(p=>'<article class="project-card"><p>'+esc(stages.find(s=>s[0]===p.stage)?.[1]??p.stage)+'</p><h2>'+esc(p.name)+'</h2><span>'+esc(time(p.updatedAt))+' · '+p.aliases.length+' 个已关联来源</span><a data-project-explicit href="'+esc(projectHref(new URL('./index.html',location.href),p,{buildingDocumentId:null}))+'">继续此项目 →</a></article>').join(''):'<div class="project-empty"><h2>尚未建立项目</h2><p>创建项目后接收资料，或从原有 BIM、资料接收等工作区恢复既有工作。旧文件仍保留在原处。</p></div>')+'</div>';
+      overview.innerHTML='<div class="project-overview-heading"><div><p class="project-eyebrow">PROJECTS</p><h1 id="platform-overview-title">从工程项目继续工作</h1><p>资料、模型、专业任务和阶段成果围绕同一个项目组织。</p></div><div class="project-overview-actions"><button type="button" data-new-project>新建项目</button><a href="./index.html#agent-commission" class="project-primary-link">发起 Agent 任务</a></div></div><p class="project-local-note">项目索引保存在当前浏览器。云端副本以各工作区的实际保存记录为准，请保留原件与下载备份。</p><div class="project-card-grid">'+(projects.length?projects.map(p=>'<article class="project-card"><p>'+esc(stages.find(s=>s[0]===p.stage)?.[1]??p.stage)+'</p><h2>'+esc(p.name)+'</h2><span>'+esc(time(p.updatedAt))+' · '+p.aliases.length+' 个已关联来源</span><a data-project-explicit href="'+esc(projectHref(new URL('./index.html',location.href),p,{buildingDocumentId:null}))+'">继续此项目 →</a></article>').join(''):'<div class="project-empty"><h2>尚未建立项目</h2><p>创建项目后接收资料，或从原有 BIM、资料接收等工作区恢复既有工作。旧文件仍保留在原处。</p></div>')+'</div>';
       overview.querySelector('[data-new-project]').addEventListener('click',openDialog);return;
     }
     const workspaces=await library.listWorkspaces(project.id),models=project.aliases.filter(a=>a.kind==='building'&&a.scope==='local'),selected=readPlatformProjectContext().buildingDocumentId,modelId=selected?projectBuildingId(project,selected):(models.length===1?models[0].id:null);
     const areaHref=href=>projectHref(new URL(href,location.href),project,{buildingDocumentId:modelId});
-    overview.innerHTML='<div class="project-overview-heading"><div><p class="project-eyebrow">CURRENT PROJECT</p><h1 id="platform-overview-title">'+esc(project.name)+'</h1><p>'+esc(stages.find(s=>s[0]===project.stage)?.[1])+' · '+(modelId?'已关联建筑 / BIM 模型':models.length?'已关联 '+models.length+' 个模型，请在顶部选择本次模型':'尚未关联模型，可先接收资料和填写独立专业输入')+'</p></div><a class="project-primary-link" data-project-explicit href="'+esc(areaHref('./design-production.html'))+'">继续专业任务 →</a></div><div class="project-area-grid">'+PROJECT_AREAS.filter(a=>a.id!=='overview').map(area=>'<a data-project-explicit href="'+esc(areaHref(area.href))+'"><strong>'+area.label+'</strong><span>'+({sources:'原始资料、版本与待补条件',model:'建筑 / BIM、草图与照片建模',tasks:'输入、依赖、计算与设计工作',review:'当前结果的问题和复核记录',delivery:'当前版本的计算书、CAD 与 BIM'}[area.id])+'</span></a>').join('')+'</div><div class="project-overview-columns"><section><h2>本项目已保存的工作</h2><ul class="project-workspace-list">'+(workspaces.length?workspaces.map(w=>'<li><strong>'+esc(kinds[w.kind]??w.kind)+'</strong><span>修订 '+w.revision+' · '+esc(time(w.updatedAt))+'</span></li>').join(''):'<li>尚未保存专业工作区。模型和原件的保存记录见各自工作区。</li>')+'</ul><p class="project-local-note">模型更新后，专业工作区会保留原输入，需明确重新绑定并重算。保存记录不代表工程校审通过。</p></section><section><h2>项目设置</h2><form id="platform-project-settings"><label>项目名称<input name="name" maxlength="200" required value="'+esc(project.name)+'"></label><label>当前阶段<select name="stage">'+stageOptions(project.stage)+'</select></label><button type="submit">保存项目设置</button></form><details class="project-identities"><summary>项目身份与关联来源</summary><p>项目 ID：<code>'+esc(project.id)+'</code></p><ul>'+project.aliases.map(a=>'<li>'+esc(kinds[a.kind]??a.kind)+' · <code>'+esc(a.id)+'</code></li>').join('')+'</ul></details></section></div>';
+    overview.innerHTML='<div class="project-overview-heading"><div><p class="project-eyebrow">CURRENT PROJECT</p><h1 id="platform-overview-title">'+esc(project.name)+'</h1><p>'+esc(stages.find(s=>s[0]===project.stage)?.[1])+' · '+(modelId?'已关联建筑 / BIM 模型':models.length?'已关联 '+models.length+' 个模型，请在顶部选择本次模型':'尚未关联模型，可先接收资料和填写独立专业输入')+'</p></div><div class="project-overview-actions"><a class="project-primary-link" data-project-explicit href="'+esc(areaHref('./design-production.html'))+'">继续专业任务 →</a><a data-project-explicit href="'+esc(areaHref('./index.html#agent-commission'))+'">发起 Agent 任务</a></div></div><div class="project-area-grid">'+PROJECT_AREAS.filter(a=>a.id!=='overview').map(area=>'<a data-project-explicit href="'+esc(areaHref(area.href))+'"><strong>'+area.label+'</strong><span>'+({sources:'原始资料、版本与待补条件',model:'建筑 / BIM、草图与照片建模',tasks:'输入、依赖、计算与设计工作',review:'当前结果的问题和复核记录',delivery:'当前版本的计算书、CAD 与 BIM'}[area.id])+'</span></a>').join('')+'</div><div class="project-overview-columns"><section><h2>本项目已保存的工作</h2><ul class="project-workspace-list">'+(workspaces.length?workspaces.map(w=>'<li><strong>'+esc(kinds[w.kind]??w.kind)+'</strong><span>修订 '+w.revision+' · '+esc(time(w.updatedAt))+'</span></li>').join(''):'<li>尚未保存专业工作区。模型和原件的保存记录见各自工作区。</li>')+'</ul><p class="project-local-note">模型更新后，专业工作区会保留原输入，需明确重新绑定并重算。保存记录不代表工程校审通过。</p></section><section><h2>项目设置</h2><form id="platform-project-settings"><label>项目名称<input name="name" maxlength="200" required value="'+esc(project.name)+'"></label><label>当前阶段<select name="stage">'+stageOptions(project.stage)+'</select></label><button type="submit">保存项目设置</button></form><details class="project-identities"><summary>项目身份与关联来源</summary><p>项目 ID：<code>'+esc(project.id)+'</code></p><ul>'+project.aliases.map(a=>'<li>'+esc(kinds[a.kind]??a.kind)+' · <code>'+esc(a.id)+'</code></li>').join('')+'</ul></details></section></div>';
     overview.querySelector('#platform-project-settings').addEventListener('submit',guarded(async event=>{
       event.preventDefault();const data=new FormData(event.currentTarget);
       const updated=await library.update(project.id,{name:String(data.get('name')).trim(),stage:String(data.get('stage'))},{expectedRevision:project.revision});
@@ -108,8 +112,7 @@ export async function mountProjectShell(doc = document) {
     }
     $('platform-project-picker').innerHTML='<option value="">全部本机项目</option>'+projects.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===current?.id?' selected':'')+'>'+esc(p.name)+'</option>').join('');
     $('platform-project-context').textContent=current?current.name+' · '+current.stage+' '+(stages.find(s=>s[0]===current.stage)?.[1]??'')+' · 本机项目':'尚未选择项目 · 选择项目后可在各工作区持续工作';
-    for(const a of shell.querySelectorAll('[data-project-area]'))a.setAttribute('aria-current',a.dataset.projectArea===currentProjectArea(location.href)?'page':'false');
-    rewriteLinks();await renderOverview(library,current);
+    syncNavigation();rewriteLinks();await renderOverview(library,current);
     if(current&&['bim.html','building.html'].includes(page)&&!models.length)await showModelConnection();
   }
   function openDialog(){dialog.querySelector('.project-dialog-error').hidden=true;dialog.showModal();$('platform-project-name').focus();}
@@ -145,7 +148,7 @@ export async function mountProjectShell(doc = document) {
   doc.addEventListener('tensorarchitect:project-context',()=>refresh().catch(showError));
   doc.addEventListener('tensorarchitect:project-workspace-saved',()=>refresh().catch(showError));
   doc.addEventListener('tensorarchitect:project-model-required',()=>showModelConnection().catch(showError));
-  addEventListener('hashchange',()=>{for(const a of shell.querySelectorAll('[data-project-area]'))a.setAttribute('aria-current',a.dataset.projectArea===currentProjectArea(location.href)?'page':'false');});
+  addEventListener('hashchange',()=>{menu.open=false;syncNavigation();rewriteLinks();});
   const observer=new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length))rewriteLinks();});observer.observe(doc.body,{childList:true,subtree:true});
 
   async function showModelConnection(){

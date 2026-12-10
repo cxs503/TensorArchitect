@@ -121,9 +121,9 @@ try{
     await enter('building',fixture.pa,fixture.a);
     await page.locator('[data-page="alternatives"]').click();await page.locator('#design-feedback').fill('WP-002 未应用方案意见，跨入口逐字保留。');await page.locator('[data-page="model"]').click();
     const width=await page.locator('#object-form [name="width"]').inputValue();await page.locator('#object-form [name="width"]').fill('');
-    await page.locator('.project-tools-nav a').filter({hasText:'BIM 模型'}).click();await page.waitForURL(/\/bim\.html/);await ready('bim');
+    await page.locator('.project-view-menu summary').click();await page.locator('.project-tools-nav a').filter({hasText:'BIM 模型'}).click();await page.waitForURL(/\/bim\.html/);await ready('bim');
     assert.deepEqual(contextFromURL(),{path:'/bim.html',projectId:fixture.pa,documentId:fixture.a});
-    await page.locator('#building-link').click();await page.waitForURL(/\/building\.html/);await ready('building');
+    await page.locator('.project-view-menu summary').click();await page.locator('.project-tools-nav a[href*="building.html"]').click();await page.waitForURL(/\/building\.html/);await ready('building');
     assert.equal(await page.locator('#object-form [name="width"]').inputValue(),'');assert.equal(await page.locator('#design-feedback').inputValue(),'WP-002 未应用方案意见，跨入口逐字保留。');
     await page.reload();await ready('building');assert.equal(await page.locator('#object-form [name="width"]').inputValue(),'');
     await page.locator('#object-form [name="width"]').fill(width);await page.locator('#object-form button[type="submit"]').click();
@@ -132,11 +132,11 @@ try{
   });
   await check('bim-unapplied-guard','BIM blocks cross-workspace navigation until the property form is explicitly applied',async()=>{
     await enter('bim',fixture.pa,fixture.a);const prior=page.url(),name='WP-002 待应用的 BIM 构件名称';
-    await page.locator('#object-form [name="name"]').fill(name);await page.locator('#building-link').click();
+    await page.locator('#object-form [name="name"]').fill(name);await page.locator('.project-view-menu summary').click();await page.locator('.project-tools-nav a[href*="building.html"]').click();
     await page.waitForFunction(()=>!document.getElementById('platform-project-error').hidden&&document.getElementById('platform-project-error').textContent.includes('未应用'));
     assert.equal(page.url(),prior);assert.equal(await page.locator('#object-form [name="name"]').inputValue(),name);
     await page.locator('#object-form button[type="submit"]').click();await page.waitForFunction(()=>document.getElementById('object-form').dataset.dirty!=='true'&&document.getElementById('save-status').textContent.includes('已保存到本机'));
-    await page.locator('#building-link').click();await page.waitForURL(/\/building\.html/);await ready('building');assert.equal(contextFromURL().documentId,fixture.a);
+    await page.locator('.project-view-menu summary').click();await page.locator('.project-tools-nav a[href*="building.html"]').click();await page.waitForURL(/\/building\.html/);await ready('building');assert.equal(contextFromURL().documentId,fixture.a);
     return {projectId:fixture.pa,documentId:fixture.a,blockedUntilApplied:true};
   });
   await check('construction-round-trip','Construction restores exact legacy model context, retains costs and drafts, and returns from BIM on the same document',async()=>{
@@ -147,7 +147,7 @@ try{
     await ready('construction');await page.reload();await ready('construction');await page.locator('[data-tab="engineering"]').click();assert.equal(await page.locator('#project-conditions').inputValue(),note);assert.equal(await page.locator('[data-cost-id="fixture-cost-B"] [name="unitRate"]').inputValue(),'789.5');
     const before=await counts();await page.locator('#continue-bim').click();await page.waitForURL(/\/bim\.html/);await ready('bim');assert.deepEqual(contextFromURL(),{path:'/bim.html',projectId:fixture.pb,documentId:fixture.b});assert.deepEqual(await counts(),before);
     const name='WP-002 BIM 回流后的合成模型';await page.locator('#project-name').fill(name);await page.locator('#project-name').press('Tab');await savedModelName(name);
-    await page.locator('#construction-link').click();await page.waitForURL(/\/construction\.html/);await ready('construction');await page.locator('[data-tab="engineering"]').click();
+    await page.locator('.project-view-menu summary').click();await page.locator('.project-tools-nav a[href*="construction.html"]').click();await page.waitForURL(/\/construction\.html/);await ready('construction');await page.locator('[data-tab="engineering"]').click();
     assert.deepEqual(contextFromURL(),{path:'/construction.html',projectId:fixture.pb,documentId:fixture.b});assert.equal(await page.locator('#project-conditions').inputValue(),note);assert.equal(await page.locator('[data-cost-id="fixture-cost-B"] [name="unitRate"]').inputValue(),'789.5');
     const snapshot=await workspaceRecord(fixture.pb),model=await modelRecord(fixture.b);assert.equal(snapshot.payload.project.name,name);assert.equal(snapshot.payload.context.budget.items[0].unitRate,789.5);assert.equal(snapshot.source.model.revision,model.revision);
     const original=await page.evaluate(async id=>{const {openConstructionWorkspaceStore}=await import('/core/construction-session.js');const store=await openConstructionWorkspaceStore();try{return await store.get(id);}finally{store.close();}},fixture.legacyB.id);assert.deepEqual(original,fixture.legacyB);
@@ -155,8 +155,8 @@ try{
   });
   await check('explicit-multiple-models','A project with multiple models retains the explicit selected document through building and construction',async()=>{
     await enter('bim',fixture.multi,fixture.d);assert.equal(await page.locator('#project-name').inputValue(),'WP-002 多模型 D');assert.equal(new URL(await page.locator('#building-link').getAttribute('href'),baseURL).searchParams.get('project'),fixture.d);
-    await page.locator('#building-link').click();await page.waitForURL(/\/building\.html/);await ready('building');assert.equal(contextFromURL().documentId,fixture.d);assert.equal(await page.locator('#building-project-name').inputValue(),'WP-002 多模型 D');
-    await page.locator('.project-tools-nav a').filter({hasText:'草图与出图'}).click();await page.waitForURL(/\/construction\.html/);await ready('construction');assert.equal(contextFromURL().documentId,fixture.d);
+    await page.locator('.project-view-menu summary').click();await page.locator('.project-tools-nav a[href*="building.html"]').click();await page.waitForURL(/\/building\.html/);await ready('building');assert.equal(contextFromURL().documentId,fixture.d);assert.equal(await page.locator('#building-project-name').inputValue(),'WP-002 多模型 D');
+    await page.locator('.project-view-menu summary').click();await page.locator('.project-tools-nav a').filter({hasText:'草图与出图'}).click();await page.waitForURL(/\/construction\.html/);await ready('construction');assert.equal(contextFromURL().documentId,fixture.d);
     await page.locator('[data-tab="engineering"]').click();await page.locator('#continue-bim').click();await page.waitForURL(/\/bim\.html/);await ready('bim');assert.equal(contextFromURL().documentId,fixture.d);
     return {projectId:fixture.multi,selectedDocumentId:fixture.d,otherDocumentId:fixture.c};
   });

@@ -21,6 +21,11 @@ The product serves a continuous engineering project: source intake, design/BIM, 
 - Changes invalidate affected calculations, drawings and reviews. Late results cannot overwrite newer inputs. Deliveries bind immutable source/model/task/tool/file versions.
 - Missing information blocks only tasks that need it. Preserve explicit provisional inputs and keep independent development, design and draft outputs moving.
 
+## One product, parallel development
+
+- The six project areas and platform asset/diagnostic entries are the only global navigation. A specialized editor is a view or tool inside this product, not a new product homepage, brand, nested shell, project picker or independent project system. Preserve editor commands and legacy deep links until their replacements pass actual browser and data-continuity tests.
+- Separate parallel workers by work package and owned paths. Before changing code, claim a narrowly scoped GitHub issue with the exact base SHA, branch, owner, acceptance and shared-interface dependencies. Do not duplicate an active claim or write outside its scope. Independent worker PRs may proceed concurrently; only the integration owner changes shared project/task/artifact contracts, the common shell, global catalogs, release policy or main, and merges/publishes after exact-source CI. Workers hand off runnable tests and evidence in their work-package directories; the integration owner updates DEVELOPMENT_STATE.md. Private inputs stay private; synthetic examples never constitute actual project approval.
+
 ## Engineering evidence and real capability
 
 - Record methods, units, boundary conditions, supported geometry, independent reference and acceptance criteria before claiming a new supported range. Reuse the existing numerical, geometry, exchange and release checks.
