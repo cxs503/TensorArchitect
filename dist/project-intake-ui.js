@@ -198,6 +198,9 @@ function renderPlan(plan,report){
   const selected=$('review-task').value;$('review-task').innerHTML=plan.tasks.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+'</option>').join('');if(plan.tasks.some(t=>t.id===selected))$('review-task').value=selected;
   const documents=new Map(state.dossier.documents.map(doc=>[doc.id,doc]));
   const originals=new Set(state.files.map(file=>file.documentId));
+  const scenarios=report.reviewScenarios??[];
+  $('review-scenario-options').innerHTML=scenarios.map(group=>'<option value="'+esc(group.id)+'"></option>').join('');
+  $('review-scenarios').innerHTML=scenarios.map(group=>'<details class="detail-card"><summary>联审场景 '+esc(group.id)+' · '+group.reviews.length+' 条记录</summary><ul>'+group.reviews.map(row=>'<li>'+esc(row.taskId)+' · 来源 r'+row.sourceRevision+' '+badge(row.status)+badge(row.outcome)+'</li>').join('')+'</ul></details>').join('');
   $('review-list').innerHTML=report.reviews.length?report.reviews.slice().reverse().map(review=>{
     const files=review.documentIds.map(id=>{
       const doc=documents.get(id);
@@ -205,7 +208,7 @@ function renderPlan(plan,report){
         ? '<button type="button" class="small-button" data-review-download="'+esc(id)+'">'+esc(doc.originalName)+' · '+esc(doc.sha256.slice(0,12))+'</button>'
         : '<span>'+esc(doc.originalName)+'（原件待补）</span>';
     }).join(' ');
-    return '<article class="review-card"><strong>'+esc(plan.tasks.find(t=>t.id===review.taskId)?.title??review.taskId)+'</strong>'+badge(review.status)+badge(review.outcome)+'<p class="item-meta">来源版本 '+review.sourceRevision+' · '+esc(review.reviewer)+' · '+esc(review.evidence.join('；'))+'</p>'+files+(review.calculationRef?'<p>计算记录 '+esc(review.calculationRef.id)+' · '+esc(review.calculationRef.sha256)+'</p><button type="button" class="small-button" data-verify-calculation="'+esc(review.id)+'">核对本条复核的计算记录</button>':'')+(review.pdfCitation?'<p>PDF 页序 '+review.pdfCitation.page+' · '+esc(documents.get(review.pdfCitation.documentId).originalName)+(review.pdfCitation.annotationId?' · 批注 '+esc(review.pdfCitation.annotationId):'')+' · 引文「'+esc(review.pdfCitation.quote)+'」</p><button type="button" class="small-button" data-verify-citation="'+esc(review.id)+'">从原件核对引文</button>':'')+'</article>';
+    return '<article class="review-card"><strong>'+esc(plan.tasks.find(t=>t.id===review.taskId)?.title??review.taskId)+'</strong>'+badge(review.status)+badge(review.outcome)+'<p class="item-meta">来源版本 '+review.sourceRevision+' · '+esc(review.reviewer)+(review.scenarioId?' · 联审场景 '+esc(review.scenarioId):'')+' · '+esc(review.evidence.join('；'))+'</p>'+files+(review.calculationRef?'<p>计算记录 '+esc(review.calculationRef.id)+' · '+esc(review.calculationRef.sha256)+'</p><button type="button" class="small-button" data-verify-calculation="'+esc(review.id)+'">核对本条复核的计算记录</button>':'')+(review.pdfCitation?'<p>PDF 页序 '+review.pdfCitation.page+' · '+esc(documents.get(review.pdfCitation.documentId).originalName)+(review.pdfCitation.annotationId?' · 批注 '+esc(review.pdfCitation.annotationId):'')+' · 引文「'+esc(review.pdfCitation.quote)+'」</p><button type="button" class="small-button" data-verify-citation="'+esc(review.id)+'">从原件核对引文</button>':'')+'</article>';
   }).join(''):blank('仅登记实际完成的检查。录入记录不会替代专业签审。');
 }
 function renderReferences(report){
@@ -382,6 +385,7 @@ function registerEvents(){
         ...(calculationRef?{calculationRef}:{}),
         ...(pdfCitation?{pdfCitation}:{}),
         taskId:$('review-task').value,kind:$('review-kind').value,outcome:$('review-outcome').value,
+        ...($('review-scenario').value.trim()?{scenarioId:$('review-scenario').value.trim()}:{}),
         reviewer:$('review-person').value,evidence:[$('review-evidence').value],
         documentIds:selectedReviewDocuments().map(option=>option.value)
       });

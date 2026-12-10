@@ -237,7 +237,7 @@ const TASKS=[
 ];
 const taskIds=new Set(TASKS.map(row=>row.id));
 function normalizeReview(row,known,sourceRevision){
-  object(row,['id','taskId','kind','outcome','sourceRevision','reviewer','reviewedAt','evidence','documentIds','notes','pdfCitation','calculationRef'],'复核记录');
+  object(row,['id','taskId','kind','outcome','sourceRevision','reviewer','reviewedAt','evidence','documentIds','notes','pdfCitation','calculationRef','scenarioId'],'复核记录');
   const taskId=id(row.taskId);if(!taskIds.has(taskId))throw new TypeError('复核记录引用未知任务');
   const outcome=choice(row.outcome,['pass','fail','needs-information'],'复核结论'),evidence=strings(row.evidence??[],'复核证据',20,4000),files=documentIds(row.documentIds,known,'复核文件');
   let pdfCitation;
@@ -256,7 +256,7 @@ function normalizeReview(row,known,sourceRevision){
     calculationRef={id:id(ref.id,'关联计算编号'),sha256:ref.sha256};
   }
   if(outcome==='pass'&&!evidence.length&&!files.length)throw new TypeError('通过的复核记录必须有证据');
-  return {id:id(row.id),taskId,kind:choice(row.kind??'input-check',['input-check','calculation-check','drawing-check','cad-roundtrip','professional-review'],'复核类型'),outcome,sourceRevision:integer(row.sourceRevision,'复核来源版本',1,sourceRevision),reviewer:text(row.reviewer,'复核人',200,true),reviewedAt:timestamp(row.reviewedAt,'复核时间'),evidence,documentIds:files,...(calculationRef?{calculationRef}:{}),...(pdfCitation?{pdfCitation}:{}),notes:text(row.notes??'','复核备注',6000)};
+  return {id:id(row.id),taskId,...(row.scenarioId===undefined?{}:{scenarioId:id(row.scenarioId,'联审场景编号')}),kind:choice(row.kind??'input-check',['input-check','calculation-check','drawing-check','cad-roundtrip','professional-review'],'复核类型'),outcome,sourceRevision:integer(row.sourceRevision,'复核来源版本',1,sourceRevision),reviewer:text(row.reviewer,'复核人',200,true),reviewedAt:timestamp(row.reviewedAt,'复核时间'),evidence,documentIds:files,...(calculationRef?{calculationRef}:{}),...(pdfCitation?{pdfCitation}:{}),notes:text(row.notes??'','复核备注',6000)};
 }
 
 /** Normalize a full versioned JSON document. Unknown fields and unresolved references are rejected. */
@@ -315,17 +315,21 @@ function updateRecord(input,collection,recordId,changes){
   return mutate(input,dossier=>{const index=dossier[collection].findIndex(row=>row.id===recordId);if(index<0)throw new RangeError('待更新记录不存在：'+recordId);dossier[collection][index]={...dossier[collection][index],...changes};});
 }
 export function updateProjectRequirement(input,recordId,changes){return updateRecord(input,'requirements',recordId,changes);}
-function standardImpact(dossier,before,after){
-  const disciplineIds=[...new Set([...before.disciplineIds,...after.disciplineIds])];
-  const selected=TASKS.filter(task=>task.discipline==='coordination'||dossier.requiredDisciplines.includes(task.discipline));
-  const direct=selected.filter(task=>task.id==='intake.standards'||(task.standards&&disciplineIds.includes(task.discipline))).map(task=>task.id);
-  // The shared intake task covers every standard. Only propagate discipline-specific dependencies.
-  const impacted=new Set(direct.filter(key=>key!=='intake.standards'));
+function downstreamTasks(selected,initial){
+  const impacted=new Set(initial);
   let previousSize;
   do {
     previousSize=impacted.size;
     for(const task of selected)if(task.dependencies.some(key=>impacted.has(key)))impacted.add(task.id);
   } while(impacted.size!==previousSize);
+  return impacted;
+}
+function standardImpact(dossier,before,after){
+  const disciplineIds=[...new Set([...before.disciplineIds,...after.disciplineIds])];
+  const selected=TASKS.filter(task=>task.discipline==='coordination'||dossier.requiredDisciplines.includes(task.discipline));
+  const direct=selected.filter(task=>task.id==='intake.standards'||(task.standards&&disciplineIds.includes(task.discipline))).map(task=>task.id);
+  // The shared intake task covers every standard. Only propagate discipline-specific dependencies.
+  const impacted=downstreamTasks(selected,direct.filter(key=>key!=='intake.standards'));
   const dependent=[...impacted].filter(key=>!direct.includes(key));
   const files=new Set([...before.documentIds,...after.documentIds]);
   const related=dossier.reviews.filter(review=>review.sourceRevision===dossier.sourceRevision&&
@@ -372,8 +376,22 @@ function context(input){
   const dossier=normalizeProjectDossier(input),conditions=new Map(dossier.conditions.map(row=>[row.id,row])),roles=new Map(PROJECT_DOCUMENT_ROLES.map(role=>[role.id,dossier.documents.filter(row=>row.role===role.id)]));
   const reviews=dossier.reviews.map(row=>({...row,current:row.sourceRevision===dossier.sourceRevision,status:row.sourceRevision===dossier.sourceRevision?'recorded':'stale',identityVerified:false,evidenceIndependentlyVerified:false}));
   // Insertion order is the immutable record order; timestamps supplied by callers never override it.
-  const latestReviews=new Map();for(const row of reviews)if(row.current)latestReviews.set(row.taskId,row);
-  return {dossier,conditions,roles,reviews,latestReviews};
+  const latestReviews=new Map(),scenarioTasks=new Map(),scenarios=new Map();
+  for(const row of reviews){
+    if(!row.scenarioId){if(row.current)latestReviews.set(row.taskId,row);continue;}
+    if(!scenarios.has(row.scenarioId))scenarios.set(row.scenarioId,{id:row.scenarioId,reviews:[]});
+    const {id,taskId,kind,outcome,sourceRevision,current,status}=row;
+    scenarios.get(row.scenarioId).reviews.push({id,taskId,kind,outcome,sourceRevision,current,status});
+    if(!row.current)continue;
+    if(!scenarioTasks.has(row.taskId))scenarioTasks.set(row.taskId,new Map());
+    scenarioTasks.get(row.taskId).set(row.scenarioId,row);
+  }
+  const openScenarioReviews=new Map();
+  for(const [taskId,records] of scenarioTasks){
+    const open=[...records.values()].filter(row=>row.outcome!=='pass');
+    if(open.length)openScenarioReviews.set(taskId,open);
+  }
+  return {dossier,conditions,roles,reviews,latestReviews,openScenarioReviews,scenarios:[...scenarios.values()]};
 }
 function conditionBlocker(key,state){
   const definition=definitions.get(key),row=state.conditions.get(key);
@@ -403,8 +421,9 @@ function referenceCoverage(dossier){
   return {status:eligible.length&&!missing.length?'recorded':'incomplete',requiredAspects:aspects,coveredAspects:covered,missingAspects:missing,eligibleReferenceIds:eligible.map(row=>row.id),engineeringTransferApproved:false};
 }
 function plan(state){
-  const {dossier,roles,latestReviews}=state,required=dossier.requiredDisciplines;
+  const {dossier,roles,latestReviews,openScenarioReviews}=state,required=dossier.requiredDisciplines;
   const selected=TASKS.filter(row=>row.discipline==='coordination'||required.includes(row.discipline)),selectedIds=new Set(selected.map(row=>row.id));
+  const scopedImpact=downstreamTasks(selected,[...openScenarioReviews.keys()].filter(key=>selectedIds.has(key)));
   const tasks=selected.map(definition=>{
     const blocks=[];
     for(const key of definition.conditions){const issue=conditionBlocker(key,state);if(issue)blocks.push(issue);}
@@ -414,16 +433,21 @@ function plan(state){
     if(definition.id==='intake.standards')blocks.push(...standardBlockers(dossier,required.filter(id=>!['cad','cost'].includes(id))));
     if(definition.standards&&definition.discipline!=='coordination')blocks.push(...standardBlockers(dossier,[definition.discipline]));
     const dependencies=definition.dependencies.filter(key=>selectedIds.has(key));
-    for(const dependency of dependencies)if(latestReviews.get(dependency)?.outcome!=='pass')blocks.push(blocker('dependency',dependency,TASKS.find(row=>row.id===dependency).title,'前置任务没有与当前项目来源修订一致的通过记录及证据。'));
+    for(const dependency of dependencies){
+      const open=scopedImpact.has(dependency);
+      if(open||latestReviews.get(dependency)?.outcome!=='pass')blocks.push(blocker('dependency',dependency,TASKS.find(row=>row.id===dependency).title,open?'前置任务仍有本版联审场景问题。':'前置任务没有与当前项目来源修订一致的通过记录及证据。'));
+    }
     const excludedDependencies=definition.dependencies.filter(key=>!selectedIds.has(key));
     for(const dependency of excludedDependencies)blocks.push(blocker('scope-dependency',dependency,TASKS.find(row=>row.id===dependency).title,'前置专业不在本次委托范围内；须补充其交付输入或调整专业范围，不能静默跳过。'));
     const capability={mode:definition.capability,available:definition.capability==='builtin',scope:definition.scope||'此步骤需要外部已验收专业工具与责任人；平台只登记计划和证据。',validatedForThisProject:false};
     if(!capability.available)blocks.push(blocker('capability','capability-'+definition.id,'专业能力与验证','需接入对应专业工具或责任人，并留存本项目的执行与复核证据。'));
     const review=latestReviews.get(definition.id)??null;
+    const scoped=openScenarioReviews.get(definition.id)??[];
+    for(const row of scoped)blocks.push(blocker('scenario-review',row.id,'联审场景 '+row.scenarioId,row.outcome==='fail'?'此场景的本版复核未通过。':'此场景的本版复核仍需补充资料。'));
     const inputBlockers=blocks.filter(row=>row.kind!=='capability');
     let status=inputBlockers.length?'blocked':capability.available?'ready':'needs-capability';
-    if(review?.outcome==='fail')status='needs-rework';
-    else if(review?.outcome==='pass')status='evidence-recorded';
+    if(review?.outcome==='fail'||scoped.some(row=>row.outcome==='fail'))status='needs-rework';
+    else if(review?.outcome==='pass'&&!scopedImpact.has(definition.id))status='evidence-recorded';
     return {id:definition.id,discipline:definition.discipline,title:definition.title,status,dependencies,excludedDependencies,blockers:blocks,deliverables:[...definition.deliverables],capability,execution:'not-executed-by-this-module',review,unresolvedBlockers:blocks.length,engineeringApproved:false};
   });
   const disciplinesOut=required.map(id=>({id,label:PROJECT_DISCIPLINES.find(row=>row.id===id).label,tasks:tasks.filter(row=>row.discipline===id).map(row=>row.id),deliverables:tasks.filter(row=>row.discipline===id).flatMap(row=>row.deliverables),readyTasks:tasks.filter(row=>row.discipline===id&&row.status==='ready').length,blockedTasks:tasks.filter(row=>row.discipline===id&&row.blockers.length).length}));
@@ -439,7 +463,7 @@ export function analyzeProjectDossier(input){
   for(const decision of dossier.decisions.filter(row=>row.status==='proposed'))missingInputs.push(blocker('decision',decision.id,decision.title,'此项仍为未经确认的假设或待决事项。'));
   const references=dossier.references.map(referenceReadiness),coverage=referenceCoverage(dossier);
   if(coverage.status!=='recorded')missingInputs.push(blocker('reference','reference-assessment','已建项目对标','一个或多个案例合计尚未形成有证据的比较维度覆盖；已知缺口继续保留。'));
-  return {format:'tensorarchitect-project-readiness',schemaVersion:1,dossierId:dossier.id,revision:dossier.revision,sourceRevision:dossier.sourceRevision,stage:'preparation',conditions,documentInventory,requirements:dossier.requirements,standards:dossier.standards,decisions:dossier.decisions,references,referenceCoverage:coverage,reviews:state.reviews,missingInputs,planning,
+  return {format:'tensorarchitect-project-readiness',schemaVersion:1,dossierId:dossier.id,revision:dossier.revision,sourceRevision:dossier.sourceRevision,stage:'preparation',conditions,documentInventory,requirements:dossier.requirements,standards:dossier.standards,decisions:dossier.decisions,references,referenceCoverage:coverage,reviews:state.reviews,...(state.scenarios.length?{reviewScenarios:state.scenarios}:{}),missingInputs,planning,
     summary:{documents:dossier.documents.length,requirements:dossier.requirements.length,requiredDisciplines:required.length,confirmedConditions:conditions.filter(row=>row.status==='confirmed').length,missingConditions:conditions.filter(row=>row.status!=='confirmed').length,missingInputs:missingInputs.length,staleReviews:state.reviews.filter(row=>!row.current).length,...planning.summary},
     inputRecordsComplete:missingInputs.length===0,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,
     limitations:['附件只登记原始名称、字节数和 SHA-256；本模块不读取或验证附件的工程内容。','已确认条件、依据适用性及复核记录来自录入者，不代表已认证身份、独立验真或专业签审。','复核记录仅绑定来源修订；修改模型元数据、任务书、条件、标准、假设或对标资料会使既有复核过期。','任务状态 ready 仅表示可启动该步骤；evidence-recorded 表示有录入证据，专业能力缺口与其他阻塞仍保留。','对标项目的高可信标签不替代本项目计算；未知信息不填为零，也不以案例参数补齐。','本模块不会生成结构或机电计算结果、完整施工图或原生 DWG；最终工程交付状态始终保留未批准。']};

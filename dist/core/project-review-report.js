@@ -623,6 +623,7 @@ export function createProjectReviewReport(input) {
     + para('资料清单、CAD 约定、DXF 文件或人工登记的通过结论，均不能替代本项目真实原生 DWG 转换与目标软件回读证据。')));
   append(section('reviews', '九、复核记录及来源版本时效',
     para('以下是录入者提交的证据与结论。按来源版本区分当前和历史；不认证复核人身份，不将历史通过记录移作当前通过。')
+    + (readiness.reviewScenarios??[]).map(group=>table('联审场景 '+group.id,['任务','来源版本','复核范围','录入结论'],group.reviews.map(row=>[para(row.taskId),para('r'+row.sourceRevision+(row.current?' · 当前':' · 历史')),statusText(row.kind),statusText(row.outcome)]))).join('')
     + table('复核完整记录', ['任务 / 记录 / 类型', '来源版本与录入结论', '证据 / 备注 / 复核人'],
       readiness.reviews.map(row => [para(row.taskId) + para(row.id) + statusText(row.kind),
         para('来源修订：' + row.sourceRevision) + para(row.current ? '当前修订记录，未独立验真' : '历史记录，已过期') + statusText(row.outcome),
