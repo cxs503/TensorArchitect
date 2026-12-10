@@ -1,0 +1,50 @@
+{
+  "workPackage": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "baseline": "02208310bbe28c48cd71abe343e2a7385fca5dcd",
+  "publicSyntheticOnly": true,
+  "acceptance": {
+    "lengthToleranceMetres": 1e-8,
+    "areaToleranceM2": 1e-8,
+    "reference": "Analytic 1.2-unit span, 0.3-unit thickness and rigid transform of centreline points; 48 unit/format/rotation/reversal cases."
+  },
+  "actual": [
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_opening_span_review.py' -v",
+      "result": "4/4 passed, 1.403 s",
+      "ezdxf": "1.4.4",
+      "cases": "48 independent geometry cases, edit/save/reopen 1.2m to 2m; ten invalid jamb cases, three multi-interval cases, stale digests rejected."
+    },
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git HEAD",
+      "result": "exit 128, Could not resolve host: github.com"
+    },
+    {
+      "command": "git worktree add --detach --no-checkout",
+      "result": "initial commit reconstruction SHA mismatch; corrected signature serialization, exact detached HEAD 02208310bbe28c48cd71abe343e2a7385fca5dcd. Only required dependencies restored, both Git blob hashes match baseline."
+    },
+    {
+      "command": "npm run plan:check; npm run plan:render -- --check",
+      "result": "Both ENOENT, package.json unavailable in partial worktree; no full local gate claimed. Await exact-head complete CI."
+    }
+  ],
+  "blobs": {
+    "scripts/project-acceptance/dxf-linear-dimensions.py": "19615ac1e82b2d674942c843cc8523af81ed0792",
+    "scripts/project-acceptance/dxf-wall-strip-candidates.py": "65dc2681100fa2e39b3acb8d23d5606819a140f9",
+    "scripts/project-acceptance/dxf-opening-span-review.py": "5a7a8ebff9de95a1ce81e79123af13aebf10ded3",
+    "tests/project-acceptance/test_dxf_opening_span_review.py": "42bfa247edc1b652a2340c56c1f3b2dd5cfcdb9f"
+  },
+  "limits": "Explicit nonzero supported units, modelspace continuous finite rectangular wall strip, selected full-thickness LINE jambs only. No automatic classification, actual opening cut, vertical geometry, junction check, quantities or code approval; no private data, merge or deployment."
+}
