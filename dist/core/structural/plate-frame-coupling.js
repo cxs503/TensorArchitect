@@ -7,15 +7,17 @@ import {checkJSON,plain,text,rows,finite,unique} from '../production-data.js';
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const fail=m=>{throw new RangeError(m)};
-export function solvePlateFrameCoupling(input){return solveCoupled(input);}
+export function solvePlateFrameCoupling(input){return solveAssembled(assembleCoupled(input));}
 /** Separate professional kernel contract; the existing two-part API is unchanged. */
-export function solveWallPlateFrameCoupling(input){
+export function solveWallPlateFrameCoupling(input){return solveAssembled(assembleWallPlateFrameSystem(input));}
+/** Professional in-memory stiffness and shared-coordinate map, also used by modal assembly. */
+export function assembleWallPlateFrameSystem(input){
  checkJSON(input);const p=plain(input,['format','schemaVersion','frame','plate','elevationM','elevationSource','connections','wall','wallConnections'],'wall plate frame coupling');
  if(p.format!=='tensorarchitect-wall-plate-frame-coupling'||p.schemaVersion!==1)fail('Unsupported wall plate frame coupling format');
  const {wall,wallConnections,...base}=p;
- return solveCoupled({...base,format:'tensorarchitect-plate-frame-coupling'},{wall,wallConnections});
+ return assembleCoupled({...base,format:'tensorarchitect-plate-frame-coupling'},{wall,wallConnections});
 }
-function solveCoupled(input,wallInput=null){
+function assembleCoupled(input,wallInput=null){
  checkJSON(input);
  const p=plain(input,['format','schemaVersion','frame','plate','elevationM','elevationSource','connections'],'coupling');
  if(p.format!=='tensorarchitect-plate-frame-coupling'||p.schemaVersion!==1)fail('Unsupported coupling format');
@@ -75,6 +77,9 @@ function solveCoupled(input,wallInput=null){
  if(wall)for(let i=0;i<wall.nd;i++){F[wm[i]]+=wall.F[i];for(let j=0;j<wall.nd;j++)K[wm[i]][wm[j]]+=wall.K[i][j];}
  const free=Array.from({length:nd},(_,i)=>i).filter(i=>!fixed[i]);
  if(!free.length)fail('No coupled free DOFs');
+ return {z,elevationSource,f,b,links,byPlate,map,sign,fixed,wall,wm,wl,wallByNode,wallByFrame,nd,K,F,Ff,free};
+}
+function solveAssembled({z,elevationSource,f,b,links,byPlate,map,sign,fixed,wall,wm,wl,wallByNode,wallByFrame,nd,K,F,Ff,free}){
  const Kff=free.map(i=>free.map(j=>K[i][j])),solution=solvePositiveDefinite(Kff,free.map(i=>F[i]));
  const u=new Float64Array(nd);free.forEach((v,i)=>u[v]=solution[i]);
  // Refine the actual residual, not the tolerance. Unloaded, almost zero-motion
