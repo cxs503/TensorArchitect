@@ -1,0 +1,25 @@
+{
+  "workPackage": "WP-018",
+  "requirements": ["REQ-017", "REQ-021", "REQ-024"],
+  "scenarios": ["SCN-003", "SCN-004"],
+  "base": "654d33058fa9fec7c199a91967d2eadc19cb56a5",
+  "branch": "agent/bim-cad/pipe-clearance-20261210",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7575996985",
+  "runtime": "Node v22.16.0",
+  "localExecution": "Exact detached no-checkout worktree HEAD reconstructed from GitHub signed commit data; full checkout unavailable because git ls-remote failed DNS resolution. Unchanged production-data.js restored and verified against the exact main blob.",
+  "dependencyBlob": {"dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e"},
+  "testedBlobs": {
+    "dist/core/mep-layout/pipe-clearance.js": "3f7b284508d6d4f3c664d7c1d3e6d794dcc150bc",
+    "tests/mep-layout/pipe-clearance.test.mjs": "1015fcd0d61f0479ec4465dd0849582cd2cb5756"
+  },
+  "commands": [
+    {"command": "node --check dist/core/mep-layout/pipe-clearance.js", "exit": 0},
+    {"command": "node --test tests/mep-layout/pipe-clearance.test.mjs", "exit": 0, "passed": 7, "failed": 0, "independentRandomReferences": 240, "absoluteToleranceM": 1e-8},
+    {"command": "npm run plan:check", "exit": 254, "error": "ENOENT package.json; incomplete no-checkout worktree"},
+    {"command": "npm run plan:render -- --check", "exit": 254, "error": "ENOENT package.json; incomplete no-checkout worktree"}
+  ],
+  "reference": {"method": "Independent analytical examples and seeded convex ternary-search distance reference, 120 segment-box and 120 segment-segment cases; witness geometry and symmetry checks.", "syntheticExample": {"diagonalPipeBoxCentrelineDistanceM": 1.4142135623730951, "capsuleRadiusM": 0.15, "headroomEnvelopeGapM": 0.05, "headroomRequiredGapM": 0.1, "headroomStatus": "insufficient-clearance", "parallelPipeEnvelopeGapM": 0.2}},
+  "negativeCases": ["contact and tolerance band not clear", "missing source or insulation", "invalid or demolished host or pipe", "unsupported geometry or unknown system", "duplicate/reversed or self pair", "out-of-level or out-of-room zone", "uncovered selected pipe", "resource and coordinate limits", "same-revision edited content rejected by SHA256"],
+  "limitations": ["Actual tests use only public synthetic canonical project field subsets; caller must normalize full canonical model before calling and verify source authority.", "Exact distance is for declared capsule envelope, not flat-ended physical cylinder; conservative rounded end caps can flag false positives; no actual collision approval.", "Only selected straight circular plumbing segments and axis-aligned explicitly sourced reserved boxes or supplied pairs; no fitting, terminal, duct, structural solid, hole, full room geometry or comprehensive coordination.", "Headroom zone and equipment maintenance box are caller-supplied, not regulatory or inferred requirements; all selected pipes checked against supplied zones, only explicit pipe pairs checked.", "Full project integration, nested regression registration, actual private acceptance and exact PR CI remain separate; no merge or deployment."],
+  "scenarioAcceptance": false
+}
