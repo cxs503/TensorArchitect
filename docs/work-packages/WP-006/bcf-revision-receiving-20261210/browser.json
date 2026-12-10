@@ -1,0 +1,21 @@
+{
+  "browser": "156.0.8078.79",
+  "checks": [
+    "Original and QA revision retained in one intake and both stage tables recomputed",
+    "25 historical source GUIDs resolved to the selected revised reference",
+    "24 revised references and two independent comments after unlabeled third-party-style BCF",
+    "Stale and repeat arrivals made zero changes to the saved revision",
+    "Earlier peer comment retained once; same-time topic and comment conflict left local record intact",
+    "Saved final document and re-exported BCF after a page reload"
+  ],
+  "errors": [],
+  "platformProject": "platform-dc647671-3f97-42ef-9fda-d9884013ab55",
+  "dossier": "dossier-7410ec16-5b0a-4904-9190-a80394fcdedb",
+  "sourceRevision": 9,
+  "originalRevision": 8,
+  "objectCount": 24,
+  "commentCount": 3,
+  "status": "in-progress",
+  "revisionBeforeRetry": 7,
+  "finalRevision": 8
+}

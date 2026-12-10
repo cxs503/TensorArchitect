@@ -4,6 +4,12 @@
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.
 
+## Receiving revised BCF topics and preserving branch comments (2026-12-10 UTC)
+
+WP-006 / WP-008 / WP-016, REQ-026 / REQ-028 / REQ-029, partial SCN-003, SCN-006 and SCN-017. Reimporting the earlier clinic BCF originally erased a saved comment and regressed its status. The delivery page now reconciles topics and comments by their BCF UUIDs and exports the input digest, actual saved revision, applied fields and conflict diagnostics for each receipt.
+
+A QA-only reclassification of one published electrical product left its exact world mesh and 15 incoming IFC references intact. Both unchanged 5,071-row schedules gained one exact-class match. A browser received six packages, reopened the project and exported one in-progress issue with 24 remaining references and all three independent comments. An independent reader checked every row against five source models per revision, 20 BCF XML members and all six receipts. See the [inputs, reproduction commands and scope](work-packages/WP-006/bcf-revision-receiving-20261210/README.md). The next external step is the responsible discipline's disposition against its issued project revision. All 25 original discrepancies remain open in the source review. Scenario and deployment status remain pending.
+
 ## Federated COBie component review and scoped IFC geometry (2026-12-10 UTC)
 
 WP-006 / WP-007 / WP-016, REQ-003 / REQ-004 / REQ-028 / REQ-029, partial SCN-003 and SCN-006. A project intake archive carried seven originals from the published clinic. Two COBie Component sheets each yielded 2,828 unique GUID and class matches across five IFC sources. The 25 differing equipment classes are linked to an open BCF issue. The bounded geometry selection in the existing BIM import preserves the full source product register and marks represented products outside the requested geometry scope. World-coordinate bounds on the 25 selected meshes agreed with OpenCASCADE within 1 mm.

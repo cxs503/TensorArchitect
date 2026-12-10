@@ -2052,6 +2052,7 @@
         "约定格式的实际读回、对象引用和信息损失进入交付记录；未支持施工细部保持待完成。"
       ],
       "changeScopes": [
+        "dist/bim-ui.js",
         "dist/core/bim-drawings.js",
         "dist/core/bim-exchange.js",
         "dist/core/bim-federation-import.js",
@@ -2078,6 +2079,7 @@
         "server/cde-service.js",
         "server/photo-reconstruction-service.js",
         "server/project-delivery/",
+        "tests/bim-exchange.test.mjs",
         "tests/bim-federation.test.mjs",
         "tests/cde-service.test.mjs",
         "tests/photo-drawing-workspace.test.mjs",

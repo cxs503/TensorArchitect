@@ -5,6 +5,7 @@ import {BuildingSession} from './core/building-session.js';
 import {BIM_CATEGORIES} from './core/bim-schema.js';
 import {enableBimProject, createBimProject, createBimDemoProject, applyBimCommands, listBimObjects, bimQuantities,
   runBimChecks, createBimIssueFromClash, compareBimProjects, exportBimQuantitiesCSV} from './core/bim-model.js';
+import {browserSHA256} from './core/browser-ids.js';
 import * as BIMExchange from './core/bim-exchange.js';
 import {BimViewer, BIM_DISCIPLINE_COLOURS, matchesBimFilters} from './bim-viewer.js';
 import {installBimWorkspace} from './bim-workspace-ui.js';
@@ -175,6 +176,7 @@ export async function bootBimWorkbench(documentRoot = document) {
     $('construction-link').href=projectHref('./construction.html',platformProject,{buildingDocumentId:record.id});
   }
   function createSession(record) {
+    $('import-report').replaceChildren();$('import-report').hidden=true;
     session=new BuildingSession(library,{onChange:persistenceChanged,onCommit:committed=>{
       channel?.postMessage({id:committed.id,revision:committed.revision});
       announceProjectSave('building',committed.revision);
@@ -536,13 +538,30 @@ export async function bootBimWorkbench(documentRoot = document) {
   $('export-drawing-dxf').onclick=()=>attempt(async()=>{const {exportBimDrawingDXF}=await import('./core/bim-drawings.js');download(filename('-'+drawingOptions().kind+'.dxf'),exportBimDrawingDXF(state.project,drawingOptions()),'application/dxf');});
   const chooseFile=()=>{$('file-input').value='';$('file-input').click();};
   $('import-project').onclick=chooseFile;$('delivery-import').onclick=chooseFile;
+  let fileReadSequence=0;
   $('file-input').onchange=event=>attempt(async()=>{
-    const file=event.target.files?.[0];if(!file)return;if(file.size>32*1024*1024)throw new Error('文件超过本地 32 MiB 导入上限。');
-    let diagnostics=[];
+    const file=event.target.files?.[0];event.target.value='';if(!file)return;if(file.size>32*1024*1024)throw new Error('文件超过本地 32 MiB 导入上限。');
+    const sequence=++fileReadSequence;
+    $('import-report').replaceChildren();$('import-report').hidden=true;
+    let diagnostics=[],receipt;
     if(/\.bcf(zip)?$/i.test(file.name)){
-      requireBim();const result=await BIMExchange.importBIMBCF(new Uint8Array(await file.arrayBuffer()),state.project);diagnostics=result.diagnostics||[];
-      const commands=result.issues.map(issue=>{const {id,...changes}=issue;return state.project.bim.issues.some(value=>value.id===id)?{op:'update',collection:'issues',id,changes}:{op:'add',collection:'issues',value:issue};});
-      if(commands.length)bimCommands(commands,'已导入 '+commands.length+' 个协调问题');else toast('文件中没有可导入的问题');
+      requireBim();
+      const source=state.project,documentId=activeDocumentId;
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      const [result,sha256]=await Promise.all([BIMExchange.prepareBIMBCFImport(bytes,source),browserSHA256(bytes)]);
+      if(sequence!==fileReadSequence)return;
+      if(state.project!==source || activeDocumentId!==documentId)throw new Error('读取 BCF 期间项目版本已变化，请重新导入。');
+      diagnostics=result.diagnostics;
+      if(result.commands.length)updateProject(result.project,'已接收 '+result.commands.length+' 个协调问题的变动');
+      else toast(result.topicCount?'本次收件未更改当前议题':'文件中没有可导入的问题');
+      const received=state.project,saved=session?await session.flush():null;
+      if(sequence!==fileReadSequence || activeDocumentId!==documentId)return;
+      if(state.project!==received || (saved && saved.project.revision!==received.revision))
+        throw new Error('收件保存期间出现新版本，请核对当前文档。');
+      receipt={format:'tensorarchitect-bcf-receiving',schemaVersion:1,receivedAt:new Date().toISOString(),
+        documentId,platformProjectId:platformProject?.id??null,savedDocumentRevision:saved?.revision??null,projectId:source.id,inputFile:file.name,inputBytes:bytes.length,inputSHA256:sha256,
+        beforeRevision:source.revision,afterRevision:state.project.revision,topics:result.outcomes,
+        diagnostics,engineeringApproved:false};
     }else{
       const raw=await file.text();let project;
       if(/\.ifc$/i.test(file.name)){const result=BIMExchange.importBIMIFC(raw);project=result.project;diagnostics=result.diagnostics||[];if(!project)throw new Error('IFC 未产生可编辑项目。'+diagnostics.map(value=>typeof value==='string'?value:value.message||value.code).join(' '));}
@@ -550,7 +569,14 @@ export async function bootBimWorkbench(documentRoot = document) {
       await documentOperation(async()=>{if(!library)throw new Error('项目库不可用，导入未替换当前项目。请先下载当前内容。');await openRecord(await library.create(project));});
       toast('导入项目已另存为独立文档');
     }
-    $('import-report').hidden=false;$('import-report').innerHTML='<strong>'+html(file.name)+' · 导入完成</strong>'+(diagnostics.length?'<ul>'+diagnostics.map(value=>'<li>'+html(typeof value==='string'?value:value.message||value.code||JSON.stringify(value))+'</li>').join('')+'</ul>':'<p>已通过本地数据契约校验。</p>');page('delivery');
+    $('import-report').hidden=false;$('import-report').innerHTML='<strong>'+html(file.name)+' · 导入完成</strong>'+(diagnostics.length?'<ul>'+diagnostics.map(value=>'<li>'+html(typeof value==='string'?value:value.message||value.code||JSON.stringify(value))+'</li>').join('')+'</ul>':'<p>已通过本地数据契约校验。</p>');
+    if(receipt){
+      const button=documentRoot.createElement('button');button.type='button';button.className='button';
+      button.id='download-bcf-receipt';button.textContent='下载本次 BCF 收件记录';
+      button.onclick=()=>download(file.name+'-收件记录.json',JSON.stringify(receipt,null,2)+'\n','application/json');
+      $('import-report').append(button);
+    }
+    page('delivery');
   });
   $('object-tree').onclick=event=>{const button=event.target.closest('[data-select-object]');if(button)attempt(()=>selectObject(button.dataset.selectObject));};
   for(const [id,key] of [['level-filter','levelId'],['discipline-filter','discipline'],['category-filter','category']])$(id).onchange=event=>{state.filters[key]=event.target.value;renderModel();};
