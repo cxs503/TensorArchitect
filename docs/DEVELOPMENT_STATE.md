@@ -4,6 +4,12 @@
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.
 
+## Redacted built clinic IFC and COBie receiving (2026-12-10 UTC)
+
+WP-006 / WP-007, REQ-003 / REQ-004 / REQ-028 / REQ-029, SCN-006 (partial). A public, source-attributed architectural IFC exposed a vertex-cap failure and a second failure saving an otherwise portable model. A real Chromium import, project download and reopen recovered all 3,298 source objects. All 691,107 indexed triangle corners matched the tessellator in order. Independent world bounds matched within 1 mm on all 3,258 represented objects. The two issued COBie workbooks identify 267 of the 269 spaces by GUID; an open BCF topic selects the two unmatched model spaces. BCF viewpoints enable space visibility when spaces are selected. The underlying sheet-to-object association remains open.
+
+The normal regression suite includes mesh indexing, BCF space visibility and the UTF-8 persistence limit. Run the two independent replay commands from the [work-package record](work-packages/WP-007/clinic-ifc-20261210/README.md) with the original source files and browser download. Private integration and public receiving evidence are separate from the commissioned design change, drawings, professional review, signed receipt and authorized deployment still required. SCN-006 remains planned.
+
 ## Project delivery of version-bound review opinions (2026-12-10 UTC)
 
 Local integration candidate based on `b1e56b5`, scoped to WP-006 / WP-008, REQ-026 / REQ-029 and SCN-017. The existing production workbench and stage export now show each current change request. The JSON index carries every original opinion and its reviewed result digest. The portable HTML and CSV distinguish current from historical records and retain separate opinions on the same result. The standalone CSV keeps its original first five columns.

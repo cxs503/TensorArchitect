@@ -28,11 +28,19 @@ export const BUILDING_EXCHANGE_LIMITATIONS = [
   'IFC4 导出范围为项目、场地、建筑、楼层、空间、墙、楼板、门窗、楼梯总成、梯段、平台及洞口关系；不代表任意 BIM 导入或目标专业软件接收验收。',
 ];
 
+function fitsProjectFile(text) {
+  return text.length <= BUILDING_PROJECT_MAX_BYTES && encoder.encode(text).byteLength <= BUILDING_PROJECT_MAX_BYTES;
+}
 function requireProjectSize(text) {
-  if (text.length > BUILDING_PROJECT_MAX_BYTES || encoder.encode(text).byteLength > BUILDING_PROJECT_MAX_BYTES) throw new RangeError('项目 JSON 超过 32 MiB UTF-8 上限；未导出不可重开的文件，请保留原始项目并减少另存副本中的历史记录。');
+  if (!fitsProjectFile(text)) throw new RangeError('项目 JSON 超过 32 MiB UTF-8 上限；未导出不可重开的文件，请保留原始项目并减少另存副本中的历史记录。');
   return text;
 }
-export function serializeBuildingProject(input) { return requireProjectSize(json(normalizeBuildingProject(input))); }
+export function serializeBuildingProject(input) {
+  const project = normalizeBuildingProject(input), formatted = json(project);
+  if (fitsProjectFile(formatted)) return formatted;
+  // A large reference model can fit in the portable file when indentation is omitted.
+  return requireProjectSize(JSON.stringify(project));
+}
 export function parseBuildingProject(text) {
   if (typeof text !== 'string') throw new TypeError('项目文件须为 JSON 文本。');
   requireProjectSize(text);

@@ -8,6 +8,30 @@ const rgba=c=>[c.x,c.y,c.z,c.w].map(v=>Math.min(1,Math.max(0,Number.isFinite(v)?
 const prefixes={EXA:1e18,PETA:1e15,TERA:1e12,GIGA:1e9,MEGA:1e6,KILO:1e3,HECTO:1e2,DECA:10,DECI:.1,CENTI:.01,MILLI:.001,MICRO:1e-6,NANO:1e-9,PICO:1e-12};
 const apply=(p,m)=>[m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12],m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13],m[2]*p[0]+m[6]*p[1]+m[10]*p[2]+m[14]];
 const safeValue=v=>{const s=scalar(v);if(s==null||['string','number','boolean'].includes(typeof s))return s;if(Array.isArray(s))return s.map(safeValue);return JSON.stringify(s);};
+// Reference meshes store positions, triangle indices and colour groups. The
+// tessellator may repeat a position for each face normal. Index only exact
+// coordinate matches within this placement, preserving triangle order/winding.
+function appendMeshPart(positions, indices, vertex, index, transform, previousVertices) {
+  if (vertex.length % 6 || index.length % 3) throw new Error('IFC 几何缓冲区长度无效');
+  const distinct = new Map(), remap = new Uint32Array(vertex.length / 6);
+  for (let k = 0; k < vertex.length; k += 6) {
+    const x = vertex[k], y = vertex[k+1], z = vertex[k+2];
+    const key = x + ',' + y + ',' + z;
+    let target = distinct.get(key);
+    if (target === undefined) {
+      target = positions.length / 3;
+      if (previousVertices + target >= FEDERATION_LIMITS.vertices) throw new RangeError('IFC 几何超过当前 400000 顶点上限，未截断导入');
+      const world = apply([x,y,z],transform);
+      positions.push(world[0],-world[2],world[1]);
+      distinct.set(key,target);
+    }
+    remap[k/6] = target;
+  }
+  for (const source of index) {
+    if (source >= remap.length) throw new Error('IFC 三角形索引越界');
+    indices.push(remap[source]);
+  }
+}
 function bytes(input){if(input instanceof Uint8Array)return input;if(input instanceof ArrayBuffer)return new Uint8Array(input);if(typeof input==='string')return new TextEncoder().encode(input);throw new TypeError('IFC 输入应为 UTF-8 文本或字节');}
 async function digest(data){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',data))].map(v=>v.toString(16).padStart(2,'0')).join('');}
 export async function createBrowserIfcAPI(){const {IfcAPI}=await import('../vendor/web-ifc/web-ifc-api.js');const api=new IfcAPI();api.SetWasmPath(new URL('../vendor/web-ifc/',import.meta.url).href,true);await api.Init(undefined,true);return api;}
@@ -74,13 +98,16 @@ export async function importIFCReference(input,{api:providedAPI,id,name,sourceNa
         try{flat=api.GetFlatMesh(modelID,n);const positions=[],indices=[],groups=[];
           for(let j=0;j<flat.geometries.size();j++){const placed=flat.geometries.get(j);if(placed.geomType&&placed.geomType!==0){diagnostic('WIRE_GEOMETRY','曲线或点表示已保留对象资料，当前参考视图仅绘制三角面。',n);continue;}
             const g=api.GetGeometry(modelID,placed.geometryExpressID);
-            try{const vertex=api.GetVertexArray(g.GetVertexData(),g.GetVertexDataSize()),index=api.GetIndexArray(g.GetIndexData(),g.GetIndexDataSize()),base=positions.length/3,begin=indices.length;
-              if(totalVertices+vertex.length/6>FEDERATION_LIMITS.vertices||totalTriangles+index.length/3>FEDERATION_LIMITS.triangles)throw new RangeError('IFC 几何超过当前 400000 顶点或三角形上限，未截断导入');
-              for(let k=0;k<vertex.length;k+=6){const p=apply([vertex[k],vertex[k+1],vertex[k+2]],placed.flatTransformation);positions.push(p[0],-p[2],p[1]);}
-              for(const v of index)indices.push(base+v);groups.push({start:begin,count:index.length,color:rgba(placed.color)});totalVertices+=vertex.length/6;totalTriangles+=index.length/3;
+            try{
+              const indexCount=g.GetIndexDataSize(),begin=indices.length;
+              if(totalTriangles+(begin+indexCount)/3>FEDERATION_LIMITS.triangles)throw new RangeError('IFC 几何超过当前 400000 三角形上限，未截断导入');
+              if(!indexCount)continue;
+              const vertex=api.GetVertexArray(g.GetVertexData(),g.GetVertexDataSize()),index=api.GetIndexArray(g.GetIndexData(),indexCount);
+              appendMeshPart(positions,indices,vertex,index,placed.flatTransformation,totalVertices);
+              groups.push({start:begin,count:index.length,color:rgba(placed.color)});
             }finally{g.delete?.();}
           }
-          if(indices.length){record.mesh={positions,indices,groups};record.geometryStatus='mesh';}
+          if(indices.length){totalVertices+=positions.length/3;totalTriangles+=indices.length/3;record.mesh={positions,indices,groups};record.geometryStatus='mesh';}
           else diagnostic('GEOMETRY_UNSUPPORTED','此对象有 IFC 表示但未产生三角网格；对象和属性仍保留。',n);
         }catch(error){if(error instanceof RangeError)throw error;record.geometryStatus='error';diagnostic('GEOMETRY_ERROR',error.message,n,'error');}finally{flat?.delete?.();}
       }

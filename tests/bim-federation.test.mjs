@@ -21,6 +21,18 @@ test('external IFC: three independently generated schemas/units/rotations match 
     }
   }
 });
+test('indexed box geometry shares exact positions within a placement and preserves its triangles',()=>{
+  const column=models[1].elements.find(e=>e.ifcClass==='IFCCOLUMN');
+  const {positions,indices,groups}=column.mesh;
+  assert.equal(positions.length/3,8);
+  assert.equal(indices.length/3,12);
+  assert.deepEqual(groups.map(({start,count})=>[start,count]),[[0,36]]);
+  assert.equal(new Set(indices).size,8);
+  const triangles=[];
+  for(let i=0;i<indices.length;i+=3)triangles.push(indices.slice(i,i+3));
+  assert.ok(triangles.every(face=>new Set(face).size===3));
+});
+
 test('external IFC retains properties, types, materials, spatial ancestry, missing-geometry objects',()=>{
   const m=models[0],column=m.elements.find(e=>e.ifcClass==='IFCCOLUMN'),voidObject=m.elements.find(e=>e.ifcClass==='IFCOPENINGELEMENT');assert.equal(column.type.name,'C-400x500');assert.equal(column.type.properties[0].value,30);assert.equal(column.materials[0].name,'Concrete C30 independent');assert.equal(column.properties.find(p=>p.name==='LoadBearing').value,true);assert.equal(column.levelName,'Source level 01');assert.equal(voidObject.levelName,column.levelName);assert.equal(m.elements.find(e=>e.name==='Metadata-only equipment').geometryStatus,'no-representation');assert.ok(m.diagnostics.some(d=>d.code==='NO_REPRESENTATION'));
 });
@@ -43,6 +55,14 @@ test('BCF preserves external source GUIDs/file identity and protected issue refs
   assert.throws(()=>applyFederationCommands(p,[{op:'remove',id:m.id}]),/不存在的构件/);
   const archive=exportBIMBCF(p),files=await readBCFArchive(archive),xml=[...files.values()].map(b=>new TextDecoder().decode(b)).join('\n');assert.ok(xml.includes(e.guid));assert.ok(xml.includes(m.sourceName));const imported=await importBIMBCF(archive,p);assert.deepEqual(imported.issues[0].elementIds,issue.elementIds);assert.equal(imported.diagnostics.length,0);
 });
+test('BCF viewpoints make a selected IFC space visible',async()=>{
+  const p=createBimDemoProject(), id=p.spaces[0].id;
+  const file=exportBIMBCF(p,{issues:[{id:'SPACE-QA',title:'Room audit',elementIds:[id]}]});
+  const entries=await readBCFArchive(file);
+  const viewpoint=[...entries].find(([name])=>name.endsWith('.bcfv'));
+  assert.match(new TextDecoder().decode(viewpoint[1]),/SpacesVisible="true"/);
+});
+
 test('BCF duplicate source GUIDs resolve with explicit namespaced authoring IDs',async()=>{
   const m=models[1],copy={...structuredClone(m),id:'SECOND-SOURCE'},e=m.elements.find(e=>e.ifcClass==='IFCCOLUMN');let p=applyFederationCommands(createBimDemoProject(),[{op:'add',model:m},{op:'add',model:copy}]);const ids=[federationObjectId(m.id,e.expressId),federationObjectId(copy.id,e.expressId)];p=applyBimCommands(p,[{op:'add',collection:'issues',value:{id:'DUPLICATE-GUID',title:'Repeated source placement',status:'open',priority:'normal',discipline:'coordination',assignedTo:'',description:'',elementIds:ids,createdAt:'2026-12-06T00:00:00Z',modifiedAt:'2026-12-06T00:00:00Z',comments:[],viewpoint:null}}]);assert.deepEqual((await importBIMBCF(exportBIMBCF(p),p)).issues[0].elementIds,ids);
 });
