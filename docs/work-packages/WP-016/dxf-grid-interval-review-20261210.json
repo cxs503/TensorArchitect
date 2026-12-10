@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-10",
+  "issue": 54,
+  "base": "2a49a5ca0b6d32cc7bbdc7590538aec4ab74c0af",
+  "branch": "agent/bim-cad/dxf-grid-interval-review-20261210",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "scope": "Explicit finite modelspace XY LINE pairs, one or two independently selected dimension definitions, nonzero explicit units. No inferred grid semantics or displayed value verification. Distinct longitudinal stations required for two dimensions; no assertion of opposite building sides.",
+  "publicSyntheticOnly": true,
+  "engineeringApproved": false,
+  "intakeReady": false,
+  "dependencyBlob": "54a280e239a201ba23ae4860fa7728614d7ce27c",
+  "implementationBlob": "ea7f152b98cbd2241d34766493cacd9ee2ad3300",
+  "testBlob": "37800c819a887c02d8a22c32e421aa8f54ac1da4",
+  "execution": {
+    "python": "3.13.5",
+    "ezdxf": "1.4.4",
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_grid_interval_review.py' -v",
+    "passed": 5,
+    "failed": 0,
+    "seconds": 0.778,
+    "tests": [
+      "test_edit_save_reopen",
+      "test_independent_rotated_intervals",
+      "test_invalid_inputs",
+      "test_single_dimension_and_unselected",
+      "test_wrong_station_and_same_span"
+    ],
+    "independentCases": 24,
+    "reference": {
+      "spanMetres": 3,
+      "stationGapMetres": 6,
+      "absoluteToleranceMetres": 1e-8,
+      "directionTolerance": 1e-10
+    },
+    "editReopen": "3 m to 4 m span; stale digest rejected; stale dimensions inconsistent; revised definitions consistent",
+    "invalidInputs": 9,
+    "inconsistentGeometryCases": 5
+  },
+  "failures": [
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git HEAD",
+      "exit": 128,
+      "error": "Could not resolve host: github.com"
+    },
+    {
+      "command": "exact signed commit reconstruction",
+      "initialHashes": [
+        "58e9deff26ca44a7bb0ccdde94fe69cd0ffc24e3",
+        "39e4eac61083c22a015b715b24767f93382bc3c1",
+        "311b6fd4b80132263fb99c1ec6560697b0d9da8c"
+      ],
+      "finalHead": "2a49a5ca0b6d32cc7bbdc7590538aec4ab74c0af",
+      "worktree": "detached no-checkout; only exact dependency and new implementation/tests materialized"
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 254,
+      "error": "ENOENT package.json; incomplete checkout"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 254,
+      "error": "ENOENT package.json; incomplete checkout"
+    }
+  ],
+  "pending": [
+    "full repository exact PR CI (including test_dxf*.py)",
+    "integration-owner review and source intake connection",
+    "unitless reviewed evidence, paper space, nested dimensions, displayed values, real project receiving"
+  ]
+}
