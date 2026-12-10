@@ -1,0 +1,96 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "91c04ce47b3005d3c9ff037f946c7d991a113c00",
+  "branch": "agent/mep/asymmetric-faults-20261210",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7575257534",
+  "scope": "One LV Thevenin node, A-ground and B-C fault, explicit source-bound RMS sequence impedances and physical fault impedance, optional sourced non-current-limiting phase or residual current clearing envelope. All cases public synthetic; no regulatory limits used.",
+  "implementationBlob": "7fd65f6448383a32e364ae2cdcded4d2378f6cb2",
+  "testBlob": "cc68dc14d7aa39b35da8d0e77e914a72bd161562",
+  "method": "Positive sequence ABC source with no prefault load. For A-ground, I0=I1=I2=E/(Z0+Z1+Z2+3Zf). For B-C, I0=0, I2=-I1, I1=E/(Z1+Z2+Zf). Transform to ABC and evaluate actual fault boundary and current balance. Clearing envelope is piecewise log-log interpolation without extrapolation.",
+  "independentReference": "Separate phase-domain circulant impedance matrix, direct A-ground or B-C loop voltage equation and E-Zabc*I; separate inverse-current analytic envelope. No shared solver helpers.",
+  "thresholds": {
+    "componentNormalizedError": 1e-10,
+    "boundaryAndKclNormalizedResidual": 1e-10,
+    "clearingTimeNormalizedError": 1e-10
+  },
+  "execution": {
+    "command": "node --test tests/electrical/asymmetric-faults.test.mjs",
+    "runtime": "Node.js v22.16.0",
+    "environment": "isolated local directory with ESM package type, no external dependencies",
+    "exitCode": 0,
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "referenceCases": 6,
+    "invalidInputCases": 14,
+    "maxComponentNormalizedError": 1.7053025658242404e-13,
+    "maxNormalizedBoundaryAndKclResidual": 4.973799150320702e-16,
+    "results": [
+      {
+        "case": "A-ground bolted",
+        "maxPhaseA": 1711.7113499244238,
+        "residualA": 1711.7113499244238
+      },
+      {
+        "case": "A-ground fault 0.25+j0.03 ohm",
+        "maxPhaseA": 667.6797738341978,
+        "residualA": 667.6797738341978
+      },
+      {
+        "case": "A-ground Z0=0.8+j0.2 ohm, voltageFactor 0.95",
+        "maxPhaseA": 692.8107273775566,
+        "residualA": 692.8107273775566
+      },
+      {
+        "case": "B-C fault 0.1+j0.05 ohm",
+        "maxPhaseA": 1422.9110075920883,
+        "residualA": 0
+      },
+      {
+        "case": "B-C bolted, voltageFactor 1.05, Z0 not supplied",
+        "maxPhaseA": 2260.385156827245,
+        "residualA": 0
+      },
+      {
+        "case": "A-ground asymmetric sequence impedances",
+        "maxPhaseA": 880.8037536976467,
+        "residualA": 880.8037536976467
+      }
+    ],
+    "syntheticClearingTimeS": 0.11684212995890375,
+    "additionalSensitivity": {
+      "increasedZeroSequenceAtNominalVoltageA": 729.2744498711122,
+      "boltedBCAtNominalVoltageA": 2152.7477684068995
+    },
+    "negativeResults": "Missing Z0 for ground, missing parameter sources, invalid numeric inputs, singular loop, unsupported fault/protection, invalid curve order/time rejected. Provided curve can fail its time limit or be not-covered below/above range; no extrapolation."
+  },
+  "failures": [
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git refs/heads/main",
+      "exitCode": 128,
+      "error": "Could not resolve host: github.com",
+      "impact": "No full local repository checkout or exact git worktree; remote branch is created at fixed baseline and source/test Git blob IDs match the actually tested local files."
+    }
+  ],
+  "pending": [
+    "npm run plan:check",
+    "npm run plan:render -- --check",
+    "Full existing regression and exact PR CI",
+    "Root test discovery registration by integration owner",
+    "Bind reviewed source/sequence/earthing/curve data to actual project model, fault nodes, source revisions and task/result contracts"
+  ],
+  "limitations": [
+    "Only one node and one balanced ABC prefault source with explicit impedance equivalent, 1–1000 V line RMS, voltage factor 0.5–1.5; nonnegative R/X, no capacitive networks.",
+    "No derivation of sequence impedances, transformer vector groups, neutral or protective conductor topology, arc/transient, multi-source, motor contributions, double-line-ground, peak, DC offset, thermal duty or current-limiting behavior.",
+    "No device pairing/selectivity certification, actual earthing scheme or normative compliance; explicit synthetic limits only.",
+    "WP-014 and integrated scenarios remain unverified; no private project input, merge or deployment."
+  ]
+}
