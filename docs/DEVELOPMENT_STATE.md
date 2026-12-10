@@ -4,6 +4,12 @@
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.
 
+## Stair stone finish quantities tied to an issued drawing revision (2026-12-10 UTC)
+
+WP-002 / WP-006 / WP-015 / WP-016, scoped SCN-001 / SCN-002 / SCN-008. The photo workbench now measures each modelled tread and the intermediate landing by its horizontal stone profile. The A3 cover, full-book DXF and itemized JSON use the same drawing snapshot. The JSON includes source parameter provenance, object IDs, the saved revision ID and a SHA-256 digest of its project and drawing settings. Unapplied edits and stale-tab writes block the issued JSON. Reopening a historical revision reproduces the issued quantity.
+
+The original stair index yields 16.50 m² using its provisional dimensions. A separate synthetic case yielded 16.50, 17.58 and 19.02 m² as the modelled width and step counts changed. Independent OBJ surface measurements, DXF and A3 readback verify the four outputs. See [quantity evidence and repeatable checks](work-packages/WP-016/stair-finish-quantities-20261210/README.md). Survey, professional review, pricing and the contractor's scope remain open.
+
 ## Receiving current and historical stair photographs with their drawings (2026-12-10 UTC)
 
 WP-002 / WP-003 / WP-006 / WP-016, scoped SCN-001 / SCN-002 / SCN-006. The photo workbench can now export an optional private ZIP containing the current case, retained drawing revisions and their available source photographs. A new receiving browser checks file contents and revision references before showing a restore preview. A missing original remains individually identifiable. The earlier parameter-only JSON still restores through the same control.

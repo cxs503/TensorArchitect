@@ -253,6 +253,25 @@ async function init(){
     finally{activeOperations--;button.disabled=false;void maybeNavigate();}
   });
   for(const button of document.querySelectorAll('[data-photo-export]'))button.addEventListener('click',()=>{if(!ensureApplied())return;try{const format=button.dataset.photoExport;if(format==='dxf'||format==='svg'){if(!saveDrawingVersion())return;}const sheet=currentSheet(),text=format==='obj'?exportPhotoStairOBJ(project):format==='dae'?exportPhotoStairDAE(project):format==='dxf'?exportPhotoDrawingDXF(project,drawingSettings):sheet?.svg;if(!text)throw new Error('当前图纸尚未生成');download(safeName(project.name)+'-'+safeName(drawingSettings.revision)+(format==='svg'?'-'+safeName(sheet.id):'')+'.'+format,text,format==='svg'?'image/svg+xml':format==='dae'?'model/vnd.collada+xml':format==='dxf'?'application/dxf':'text/plain');renderDrawing();notice(`已生成 ${drawingSettings.revision} ${format.toUpperCase()}，尺寸与当前模型一致。`);}catch(error){notice(error.message,true);}});
+  $('photo-download-takeoff').addEventListener('click',async()=>{
+    if(activeOperations)return;
+    const button=$('photo-download-takeoff');
+    button.disabled=true;activeOperations++;
+    try{
+      const saved=saveDrawingVersion();
+      if(!saved)return;
+      const takeoff=drawingSet.stoneTakeoff, record=saved.record;
+      const {hashJSON}=await import('./core/production-data.js');
+      const sourceSHA256=await hashJSON({project:record.project,drawingSettings:record.drawingSettings});
+      await flushSaves();
+      if(dirty||settingsDirty||snapshot(project,drawingSettings)!==snapshot(record.project,record.drawingSettings))
+        throw new Error('整理工程量期间图册已改变，请重新选择当前版本。');
+      const issued={...takeoff,sourceRevisionId:record.id,sourceSHA256};
+      download(safeName(record.project.name)+'-'+safeName(takeoff.revision)+'-stone-takeoff.json',JSON.stringify(issued,null,2),'application/json');
+      notice('已下载 '+takeoff.revision+' 踏面与中间平台面层工程量，含逐构件面积及尺寸依据。');
+    }catch(error){notice('面层工程量未导出：'+error.message,true);}
+    finally{button.disabled=false;activeOperations--;void maybeNavigate();}
+  });
   $('photo-print').addEventListener('click',()=>{if(!ensureApplied())return;try{if(!saveDrawingVersion())return;const pages=$('photo-print-pages');pages.replaceChildren();for(const sheet of drawingSet.sheets){const section=dom('section',{dataset:{sheetId:sheet.id,revision:drawingSettings.revision}});section.innerHTML=sheet.svg;pages.append(section);}renderDrawing();notice(`已准备 ${drawingSettings.revision} 共 ${drawingSet.sheets.length} 张 A3 图纸。打印请选择实际大小 / 100%，关闭页眉页脚。`);window.print();}catch(error){notice(error.message,true);}});
   $('photo-vision-cancel').addEventListener('click',()=>visionAbort?.abort());
   $('photo-vision-run').addEventListener('click',async()=>{if(!ensureApplied())return;const ids=[...selected].filter(id=>records.has(id));if(!ids.length||ids.length>6){notice('请选择 1–6 张已关联原图的照片。',true);return;}const snapshot=JSON.stringify(normalizePhotoStairProject(project));visionAbort=new AbortController();$('photo-vision-run').disabled=true;$('photo-vision-cancel').hidden=false;$('photo-vision-state').textContent='正在准备并分析所选照片；现有模型保持可编辑。';let timer;

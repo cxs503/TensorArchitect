@@ -135,3 +135,35 @@ test('photo transfer rejects mixed original bytes, misleading approvals, altered
     files.set(m.workspace.path,changed);m.workspace.bytes=changed.length;m.workspace.sha256=await sha256(changed);
   }),/审阅状态/);
 });
+
+import {buildPhotoDrawingSet,exportPhotoDrawingDXF} from '../dist/core/photo-drawing-set.js';
+test('issued stair finish areas follow actual treads and the middle landing across drawing revisions',()=>{
+  const p=createPhotoStairProject(), first=buildPhotoDrawingSet(p);
+  const base=first.stoneTakeoff;
+  assert.deepEqual(base.groups.map(g=>[g.objects.length,g.areaM2]),[[13,5.85],[13,5.85],[1,4.8]]);
+  assert.equal(base.totalAreaM2,16.5);assert.equal(base.groups[0].basis.flightWidth.status,'assumed');
+  const next=editPhotoParameters(p,{flightWidth:{value:1600},riserCount1:{value:15},riserCount2:{value:16}});
+  const revised=buildPhotoDrawingSet(next,{revision:'R02'});
+  assert.deepEqual(revised.stoneTakeoff.groups.map(g=>[g.objects.length,g.areaM2]),[[14,6.72],[15,7.2],[1,5.1]]);
+  assert.equal(revised.stoneTakeoff.totalAreaM2,19.02);
+  const ids=revised.stoneTakeoff.groups.flatMap(g=>g.objects.map(o=>o.id));
+  assert.equal(new Set(ids).size,30);assert.ok(!ids.some(id=>id.includes('upper')||id.includes('lower')));
+  assert.ok(revised.sheets[0].svg.includes('合计 19.02 m²'));
+  assert.ok(exportPhotoDrawingDXF(next,{revision:'R02'}).includes('19.02 m'));
+  assert.equal(revised.stoneTakeoff.drawingFingerprint,revised.drawingFingerprint);
+  assert.equal(buildPhotoDrawingSet(editPhotoParameters(p,{totalRise:{value:4480}})).stoneTakeoff.totalAreaM2,base.totalAreaM2);
+  assert.deepEqual(buildPhotoDrawingSet(p).stoneTakeoff,base);
+});
+test('same geometry keeps its area when the measurement basis changes and carries only relevant records',()=>{
+  const p=createPhotoStairProject();
+  p.evidence.push({id:'M01',kind:'measurement',fileName:'测试输入',description:'合成的宽度测量记录',locationVerified:true});
+  const initial=buildPhotoDrawingSet(p);
+  const next=editPhotoParameters(p,{flightWidth:{status:'measured',source:'M01',evidenceIds:['M01']}});
+  const revised=buildPhotoDrawingSet(next,{revision:'R02'}).stoneTakeoff;
+  assert.equal(revised.modelFingerprint,initial.modelFingerprint);
+  assert.notEqual(revised.drawingFingerprint,initial.drawingFingerprint);
+  assert.equal(revised.totalAreaM2,initial.stoneTakeoff.totalAreaM2);
+  assert.ok(revised.groups.every(g=>g.basis.flightWidth.status==='measured'));
+  assert.deepEqual(revised.evidence.map(e=>e.id),['M01']);
+  assert.equal(revised.engineeringApproved,false);
+});
