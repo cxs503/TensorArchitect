@@ -4,6 +4,10 @@
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.
 
+## CTR south-wall lintel quantities on two engineering revisions (2026-12-10 UTC)
+
+The 34 beam members and two original-referenced section sheets give 1.90500 and 1.69545 m³ between the support centres. The structural gravity model adds the corresponding volume to its overlying wall allowance. Both construction workspaces keep the same beam identity, report a missing default section and export the remaining sheets and revision-bound bill independently. The fee worksheet estimates design services for multiple basement lintels. Project construction rates and contractual receiving remain open. [Source rows and independent IFC, DXF and bill checks](work-packages/WP-015/ctr-lintel-quantity-20261210/README.md).
+
 ## CTR design-basis revision history and calculation review (2026-12-10 UTC)
 
 The CTR project pairs its May and July REScheck wall assemblies with separate same-revision calculations and page-2 technical review citations. The intake records the former basis, affected tasks and historical review. Each review can verify its calculation digest after receiving the archive. Both remain pending professional disposition. [Case and independent archive reader](work-packages/WP-008/ctr-basis-history-20261210/README.md).

@@ -176,6 +176,14 @@ export function createBimIssueDrawing(input, issueId, {scale=100}={}) {
 }
 
 /** Derived geometry and annotations, all 2D model coordinates still in metres. */
+class EmptyDrawingView extends RangeError {
+  constructor(view){
+    super('当前剖切位置或阶段范围没有可出图的实体，请调整视图范围');
+    const {kind,levelId,axis,position}=view;
+    this.request={kind,levelId,axis,position};
+  }
+}
+
 export function createBimDrawingView(input,options={}){
   const project=normalizeBuildingProject(input),view=resolveOptions(project,options),level=view.level,building=view.building,all=listBimObjects(project);
   const selected=view.objectIds===null?null:new Set(view.objectIds);
@@ -200,7 +208,7 @@ export function createBimDrawingView(input,options={}){
     const byId=new Map(objects.map(o=>[o.id,o])),sections=geometrySection(objects,{axis:view.kind==='plan'?'z':view.axis,position:view.position});
     for(const section of sections){const object=byId.get(section.id);for(const segment of section.segments)add(object,segment,'cut');if(['wall','slab','roof','column','beam','foundation','stair'].includes(object.category))for(const points of sectionHatches(section,projectPoint,Math.max(.05,view.preferredScale*.0015)))primitives.push({type:'line',objectId:object.id,levelId:object.levelId,category:object.category,layer:'TA_HATCH',role:'hatch',points});}
   }
-  if(!primitives.length)throw new RangeError('当前剖切位置或阶段范围没有可出图的实体，请调整视图范围');
+  if(!primitives.length)throw new EmptyDrawingView(view);
   const geometryBounds=bounds(primitives.flatMap(p=>p.points));
   if(view.kind==='plan'){
     for(const s of project.spaces.filter(s=>s.levelId===level.id&&(!selected||selected.has(s.id)))){const points=[[building.x+s.x+s.width/2,building.y+s.y+s.depth/2]];primitives.push({type:'text',objectId:s.id,levelId:s.levelId,category:'space',layer:'TA_TEXT',role:'space-label',points,text:s.name+' / '+number(Math.round(s.width*s.depth*100)/100)+' m²',paperHeight:2.1,anchor:'middle',maxWidth:s.width});}
@@ -298,11 +306,20 @@ export function exportBimDrawingSVG(project,options={}){return svgFor(createBimD
 export function exportBimDrawingDXF(project,options={}){return dxfFor(createBimDrawingView(project,options));}
 
 /** Common views for each building: every storey plan, two sections/elevations. */
-export function createBimDrawingSet(input,{scale=100,cutHeight=1.2}={}){
+export function createBimDrawingSet(input,{scale=100,cutHeight=1.2,allowEmptyViews=false}={}){
+  if(typeof allowEmptyViews!=='boolean')throw new TypeError('是否保留空视图缺项须为布尔值');
   const p=normalizeBuildingProject(input),requests=[];
   for(const level of p.levels)requests.push({kind:'plan',levelId:level.id,scale,cutHeight});
   for(const building of p.buildings){const level=p.levels.find(l=>l.buildingId===building.id);if(!level)continue;for(const kind of ['section','elevation'])for(const axis of ['x','y'])requests.push({kind,levelId:level.id,axis,scale});}
-  const files=[],sheets=[];
-  for(const request of requests){const view=createBimDrawingView(p,request),stem=buildingDrawingFileId(view.id),svg=stem+'.svg',dxf=stem+'.dxf';files.push({name:svg,content:svgFor(view)},{name:dxf,content:dxfFor(view)});sheets.push({id:view.id,title:view.title,view:view.view,scale:view.layout.scale,scaleAdjusted:view.layout.scaleAdjusted,paper:'A3',svg,dxf,objectIds:view.objects,primitiveCount:view.primitives.length,bounds:view.bounds});}
-  const index={format:'tensorarchitect-bim-drawings',schemaVersion:1,projectId:p.id,projectRevision:p.revision,units:'mm',worldUnits:'m',projection:'wireframe-no-hidden-line-removal',notes:['SVG 按所列实际比例在 A3 纸上以 100% 打印；DXF 是 1:1 毫米模型空间。','粗线对应真实剖切，投影保留可追溯的原生构件 ID，未执行隐藏线消除。','协调模型不包含完整施工节点或专业签审。'],sheets};files.push({name:'BIM-drawings-index.json',content:JSON.stringify(index,null,2)+'\n'});const html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>'+xml(p.name)+' · 图册</title><style>@page{size:A3 landscape;margin:0}body{margin:0;background:#e7ece8;font-family:Arial,sans-serif}.toolbar{padding:16px}.sheet{width:420mm;height:297mm;margin:12px auto;background:white;break-after:page}.sheet svg{display:block;width:420mm;height:297mm}@media print{body{background:white}.toolbar{display:none}.sheet{margin:0}}</style><div class="toolbar"><button onclick="window.print()">打印 / 保存 PDF</button> A3 横向，实际大小 100%，关闭页眉页脚。模型修订 '+p.revision+'；图册为协调交付，专业审签未完成。</div>'+sheets.map(sheet=>'<section class="sheet">'+files.find(f=>f.name===sheet.svg).content+'</section>').join('')+'</html>';files.push({name:'BIM-drawing-book.html',content:html});return {files,index,sheets,html};
+  const files=[],sheets=[],omittedViews=[];
+  for(const request of requests){
+    let view;
+    try { view=createBimDrawingView(p,request); }
+    catch(error){
+      if(!allowEmptyViews||!(error instanceof EmptyDrawingView))throw error;
+      omittedViews.push({...error.request,reason:'empty-view'});
+      continue;
+    }
+    const stem=buildingDrawingFileId(view.id),svg=stem+'.svg',dxf=stem+'.dxf';files.push({name:svg,content:svgFor(view)},{name:dxf,content:dxfFor(view)});sheets.push({id:view.id,title:view.title,view:view.view,scale:view.layout.scale,scaleAdjusted:view.layout.scaleAdjusted,paper:'A3',svg,dxf,objectIds:view.objects,primitiveCount:view.primitives.length,bounds:view.bounds});}
+  const index={format:'tensorarchitect-bim-drawings',schemaVersion:1,projectId:p.id,projectRevision:p.revision,units:'mm',worldUnits:'m',projection:'wireframe-no-hidden-line-removal',...(omittedViews.length?{omittedViews}:{}),notes:['SVG 按所列实际比例在 A3 纸上以 100% 打印；DXF 是 1:1 毫米模型空间。','粗线对应真实剖切，投影保留可追溯的原生构件 ID，未执行隐藏线消除。','协调模型不包含完整施工节点或专业签审。'],sheets};files.push({name:'BIM-drawings-index.json',content:JSON.stringify(index,null,2)+'\n'});const html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>'+xml(p.name)+' · 图册</title><style>@page{size:A3 landscape;margin:0}body{margin:0;background:#e7ece8;font-family:Arial,sans-serif}.toolbar{padding:16px}.sheet{width:420mm;height:297mm;margin:12px auto;background:white;break-after:page}.sheet svg{display:block;width:420mm;height:297mm}@media print{body{background:white}.toolbar{display:none}.sheet{margin:0}}</style><div class="toolbar"><button onclick="window.print()">打印 / 保存 PDF</button> A3 横向，实际大小 100%，关闭页眉页脚。模型修订 '+p.revision+'；图册为协调交付，专业审签未完成。'+(omittedViews.length?'预设视图中有 '+omittedViews.length+' 项未截取到实体，详见图纸索引。':'')+'</div>'+sheets.map(sheet=>'<section class="sheet">'+files.find(f=>f.name===sheet.svg).content+'</section>').join('')+'</html>';files.push({name:'BIM-drawing-book.html',content:html});return {files,index,sheets,html};
 }

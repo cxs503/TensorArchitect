@@ -409,7 +409,9 @@
         "修改可定位影响对象和下游任务，相关计算/图纸/校审过期，旧异步结果不能覆盖新输入。",
         "按新基线更新专业模型、图纸和造价；新增不支持洞口/体系准确阻断相关计算。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md"
+      ]
     },
     {
       "id": "SCN-005",
@@ -2672,6 +2674,7 @@
         "dist/core/building-thermal-tools.js",
         "dist/core/building-workflow.js",
         "dist/core/construction-cost.js",
+        "dist/core/construction-workflow.js",
         "dist/core/cost/",
         "dist/core/facade-search.js",
         "dist/core/facade-solver.js",
@@ -2695,7 +2698,8 @@
         "tests/production-independent.test.mjs"
       ],
       "evidencePaths": [
-        "docs/work-packages/WP-015/wall-finish-detail-20261210.json"
+        "docs/work-packages/WP-015/wall-finish-detail-20261210.json",
+        "docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md"
       ]
     },
     {

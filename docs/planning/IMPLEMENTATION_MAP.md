@@ -1003,7 +1003,7 @@
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
 
-本包验证记录：[docs/work-packages/WP-015/wall-finish-detail-20261210.json](../../docs/work-packages/WP-015/wall-finish-detail-20261210.json)。
+本包验证记录：[docs/work-packages/WP-015/wall-finish-detail-20261210.json](../../docs/work-packages/WP-015/wall-finish-detail-20261210.json) · [docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md](../../docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md)。
 
 ### WP-016
 
@@ -1117,7 +1117,7 @@
 - 修改可定位影响对象和下游任务，相关计算/图纸/校审过期，旧异步结果不能覆盖新输入。
 - 按新基线更新专业模型、图纸和造价；新增不支持洞口/体系准确阻断相关计算。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md](../../docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md)。
 
 ### SCN-005
 
