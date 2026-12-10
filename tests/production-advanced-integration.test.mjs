@@ -99,3 +99,4 @@ import './project-tasks/coupled-production.test.mjs';
 import './project-tasks/drainage-workflow.test.mjs';
 
 import './project-tasks/fan-tree-production.test.mjs';
+import './plumbing/rainwater-orifice-storage.test.mjs';
