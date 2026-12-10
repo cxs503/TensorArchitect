@@ -1,3 +1,4 @@
+import {wallStripInputTemplate,measureWallStripResistance} from './core/structural-detailing/wall-strip-resistance.js';
 import {serializeBuildingProject} from './core/building-io.js';
 import {normalizeBuildingProject} from './core/building-project.js';
 import {createIntegratedBimProject} from './core/bim-integrated-example.js';
@@ -265,7 +266,32 @@ export function installBimWorkspace(ctx){
   on('engineering-export','click',async()=>{if(!lastReport)lastReport=await runAnalysis('engineering',{date:new Date().toISOString().slice(0,10),atDay});if(!lastReport)throw new Error('请先建立专业分析输入');download('TensorArchitect-engineering-report.json',JSON.stringify({projectId:state.project.id,revision:state.project.revision,report:lastReport},null,2),'application/json');});
   for(const b of doc.querySelectorAll('[data-engineering-tab]'))b.onclick=()=>{activeEngineering=b.dataset.engineeringTab;renderEngineering();};
 
-  function renderEngineering(){captureDrafts($('engineering-content'));if(state.project.bim?.engineering)atDay=Math.min(atDay,analyzeConstructionSchedule(state.project.bim.engineering.lifecycle).durationDays);lifecycleViewer?.destroy();lifecycleViewer=null;buildEngineeringContent();for(const id of ['eng-support','eng-material','eng-mep-node']){const select=$(id)?.querySelector('select');if(select)fillEngineeringFields({target:select});}restoreDrafts($('engineering-content'));if($('lifecycle-canvas')){lifecycleViewer=new BimViewer($('lifecycle-canvas'));lifecycleViewer.setOptions({colourByDiscipline:false,showSpaces:false});update4D();}}
+  function renderEngineering(){captureDrafts($('engineering-content'));if(state.project.bim?.engineering)atDay=Math.min(atDay,analyzeConstructionSchedule(state.project.bim.engineering.lifecycle).durationDays);lifecycleViewer?.destroy();lifecycleViewer=null;buildEngineeringContent();renderWallStripPanel();for(const id of ['eng-support','eng-material','eng-mep-node']){const select=$(id)?.querySelector('select');if(select)fillEngineeringFields({target:select});}restoreDrafts($('engineering-content'));if($('lifecycle-canvas')){lifecycleViewer=new BimViewer($('lifecycle-canvas'));lifecycleViewer.setOptions({colourByDiscipline:false,showSpaces:false});update4D();}}
+  function renderWallStripPanel(){
+    if(activeEngineering!=='structure')return;
+    const walls=state.project.bim?.authoring?.walls.filter(w=>w.phase!=='demolished')??[];
+    if(!walls.length)return;
+    $('engineering-content').insertAdjacentHTML('beforeend',`<section class="panel"><h2>墙带截面抗弯复核</h2>
+      <label class="field">模型墙体<select id="eng-strip-wall">${walls.map(w=>opt(w.id,w.name)).join('')}</select></label>
+      <button class="button" data-eng-action="strip-template">下载本版输入模板</button>
+      <p class="workspace-note">填写材料、钢筋层和依据原件的 SHA-256。结果给出所选轴力下的正、负向弯矩边界。设计内力与规范校核另行提供。</p>
+      <label class="field">截面条件 JSON<input id="eng-strip-input" type="file" accept=".json,application/json"></label>
+      <label class="field">依据原件<input id="eng-strip-source" type="file"></label>
+      <button class="button" data-eng-action="strip-run">计算并下载截面记录</button></section>`);
+  }
+  async function exportWallStrip(){
+    const project=state.project,documentId=getDocumentId(),selector=$('eng-strip-wall'),wallId=selector.value;
+    const input=$('eng-strip-input').files[0],source=$('eng-strip-source').files[0];
+    if(!input || input.size>256*1024 || !source || source.size>64*1024*1024)
+      throw new Error('请选择 256 KiB 以内的截面条件和 64 MiB 以内的依据原件。');
+    const [spec,bytes]=await Promise.all([input.text(),source.arrayBuffer()]);
+    const result=await measureWallStripResistance(project,wallId,JSON.parse(spec),new Uint8Array(bytes));
+    if(project!==state.project || documentId!==getDocumentId() || selector!==$('eng-strip-wall') ||
+      selector.value!==wallId || $('eng-strip-input').files[0]!==input || $('eng-strip-source').files[0]!==source)
+      throw new Error('计算期间模型、墙体或输入已变化，请重算。');
+    download(wallId+'-r'+project.revision+'-截面复核.json',JSON.stringify(result,null,2),'application/json');
+    toast('已导出当前模型墙带的截面复核记录。');
+  }
   function buildEngineeringContent(){
     for(const b of doc.querySelectorAll('[data-engineering-tab]'))b.setAttribute('aria-pressed',String(b.dataset.engineeringTab===activeEngineering));
     const root=$('engineering-content'),eng=state.project.bim?.engineering;if(!eng){root.innerHTML='<section class="panel workspace-empty">先添加专业算例，或从当前模型提取结构与机电分析输入。<div class="workspace-actions-bar"><button class="button" data-eng-action="extract-structure">从梁柱提取结构</button><button class="button" data-eng-action="extract-mep">从管线提取网络</button></div></section>';return;}
@@ -309,6 +335,12 @@ export function installBimWorkspace(ctx){
     if(value)for(const [key,v]of Object.entries(value)){const field=form.elements.namedItem(key);if(field&&'value'in field&&key!=='id')field.value=v??'';}
   }
   function engineeringAction(action){
+    if(action==='strip-run')return exportWallStrip();
+    if(action==='strip-template'){
+      const template=wallStripInputTemplate(state.project,$('eng-strip-wall').value);
+      download(template.wallId+'-r'+template.revision+'-截面条件.json',JSON.stringify(template,null,2),'application/json');
+      return;
+    }
     if(action==='cost-csv'){const r=lastReport??getReport();if(!r)throw new Error('请先建立清单');download('TensorArchitect-cost-items.csv',exportLifecycleCSV(r.lifecycle),'text/csv;charset=utf-8');}
     if(action==='measurement-export'){if(!measurement)throw new Error('请先执行当前版本计量');download('TensorArchitect-measurement.json',JSON.stringify(measurement,null,2),'application/json');}
     if(action==='extract-mep'){const r=buildMepNetworkFromElements(state.project);replaceSection('mep',r.network??r,'已提取机电连接网络；请设置边界条件');}

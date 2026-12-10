@@ -2383,7 +2383,7 @@
       "id": "WP-011",
       "title": "构件设计、配筋连接与施工节点",
       "priority": "P2",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-010"
       ],
@@ -2428,6 +2428,10 @@
         "tests/reinforcement-design.test.mjs",
         "tests/structural-detailing/",
         "tests/test_production_dwg.py"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-011/ctr-wall-strip-20261210/README.md",
+        "docs/work-packages/WP-011/ctr-wall-strip-20261210/independent.json"
       ]
     },
     {
