@@ -1,0 +1,31 @@
+{
+  "workPackages": ["WP-007", "WP-016"],
+  "requirements": ["REQ-003", "REQ-004", "REQ-006", "REQ-027"],
+  "scenarios": ["SCN-003", "SCN-006"],
+  "base": "8c264f14b94be1108daeaf673bd8e6b90931e1c0",
+  "branch": "agent/bim-cad/dxf-boundary-candidates-20261210",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7577523756",
+  "runtime": "Python 3.13.5; ezdxf 1.4.4",
+  "execution": "Exact detached no-checkout HEAD reconstructed from signed Git commit. Git ls-remote failed DNS; existing adapter and three test blobs match exact main.",
+  "dependencyBlobs": {
+    "scripts/project-acceptance/dxf-instance-intake.py": "24b80c65cd8e2f4145f99ca81b28b38b17ac7a11",
+    "scripts/project-acceptance/dxf-spatial-candidates.py": "09faeca07296446351c16bd213eed473f8448141",
+    "tests/project-acceptance/test_dxf_instance_intake.py": "cd108a94a285507d8e01b7a7ac70eec9be0b1ff2",
+    "tests/project-acceptance/test_dxf_spatial_candidates.py": "d510fcb134afaa749c38700ce8c3769d1c219a8f",
+    "tests/project-acceptance/test_dxf_unit_evidence.py": "6ff5cbed82f90c2ec3b96b10ef6ef15afd7de800"
+  },
+  "testedBlobs": {
+    "scripts/project-acceptance/dxf-boundary-candidates.py": "7ce83262c35079c7b115f39b05e9b5914c2de11d",
+    "tests/project-acceptance/test_dxf_boundary_candidates.py": "b12a240d5bd43272166ce3845cdec6961ab72e2c"
+  },
+  "commands": [
+    {"command": "python -m py_compile scripts/project-acceptance/dxf-boundary-candidates.py", "exit": 0},
+    {"command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v", "exit": 0, "passed": 25, "failed": 0, "newTests": 7, "seconds": 3.639},
+    {"command": "npm run plan:check", "exit": 254, "error": "ENOENT package.json; incomplete no-checkout worktree"},
+    {"command": "npm run plan:render -- --check", "exit": 254, "error": "ENOENT package.json; incomplete no-checkout worktree"}
+  ],
+  "reference": {"scope": "Synthetic actual ASCII and binary DXF; nested block L-shaped outer boundary 5x2 plus 2x2, 1x1 interior hole; independent hand geometry; assertion places=8 in metres/metres squared", "grossAreaM2": 14, "holeAreaM2": 1, "netAreaM2": 13, "perimeterM": 22, "editedNetAreaM2": 12.75, "editedPerimeterM": 22.5, "weldToleranceM": 1e-8},
+  "checks": ["explicit outer and hole instance selections with source, unit, projection and selection SHA256 binding", "deterministic ordered ring and per-edge source instance, original world coordinates, projection and endpoint displacement", "unrelated unsupported entities retained in omissions", "actual edit/save/reopen and old digest rejection", "small weld recorded and larger gap refused", "crossing, backtracking, branched, disconnected, duplicate, nonplanar, touching/outside/nested holes and unsupported paths rejected", "provisional unitless input remains candidate; CLI exit 2"],
+  "limitations": ["Explicitly selected straight boundaries only; no automatic segmentation, room classification, wall/level assignment or source authority authentication", "Fixed 1e-8 m numerical weld and plane tolerance; not a survey or regulatory tolerance. Candidate vertex displacement is recorded; original bytes never modified", "No curves or general OCS, no native DWG/SKP or BIM creation. Unrelated omissions are not accepted", "Caller/integration owner must authorize and verify actual project semantics and source evidence, wire existing sourceFootprint review and perform private acceptance", "No full local planning check, deployment, merge, engineering approval or full scenario acceptance"],
+  "scenarioAcceptance": false
+}
