@@ -1143,14 +1143,14 @@
 
 ### SCN-007
 
-**多Agent并发、失败、断网与长任务恢复** · 待实施 / 待执行验收
+**多Agent并发、失败、断网与长任务恢复** · 已执行本场景验证
 
 关联需求：REQ-001、REQ-008、REQ-009、REQ-010、REQ-030、REQ-031、REQ-034。
 
 - 不同Agent及人工修改不静默覆盖，旧输入结果不成为当前成果，任务依赖和执行费用具备幂等边界。
 - 断网/刷新/执行器失败后恢复检查点；独立任务继续，取消和部分结果保留。
 
-本场景执行证据：[docs/work-packages/WP-009/ctr-cde-recovery-20261210/README.md](../../docs/work-packages/WP-009/ctr-cde-recovery-20261210/README.md)。
+本场景执行证据：[docs/work-packages/WP-009/ctr-cde-recovery-20261210/README.md](../../docs/work-packages/WP-009/ctr-cde-recovery-20261210/README.md) · [docs/work-packages/WP-009/lincoln-park-agent-recovery-20261210/README.md](../../docs/work-packages/WP-009/lincoln-park-agent-recovery-20261210/README.md) · [docs/work-packages/WP-009/lincoln-park-agent-recovery-20261210/receipt.json](../../docs/work-packages/WP-009/lincoln-park-agent-recovery-20261210/receipt.json)。
 
 ### SCN-008
 

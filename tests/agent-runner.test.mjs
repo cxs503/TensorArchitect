@@ -207,7 +207,7 @@ test('persisted model response survives a stage transition conflict without a se
 test('an expired model reservation is retained as unknown and is never silently reissued',async t=>{
   const f=fixture(t);let task=await f.create();
   task.budget.modelCalls=1;task.modelRuns=[{id:'fixture-interrupted-run',iteration:1,kind:'plan',status:'running',startedAt:'2000-01-01T00:00:00.000Z'}];task.status='running';task=await f.store.save(task);
-  const failed=await f.step(task);assert.equal(failed.status,'failed');assert.equal(failed.error.code,'model_outcome_unknown');assert.equal(failed.budget.modelCalls,1);assert.equal(f.calls.length,0);
+  const failed=await f.step(task);assert.equal(failed.status,'failed');assert.equal(failed.error.code,'model_outcome_unknown');assert.equal(failed.modelRuns[0].status,'interrupted');assert.equal(failed.modelRuns[0].outcome,'unknown');assert.equal(failed.budget.modelCalls,1);assert.equal(f.calls.length,0);
   assert.equal((await f.store.getVersion(owner,task.id,1)).modelRuns.length,1);
 });
 
@@ -221,6 +221,31 @@ test('overlapping reuse execution is reserved once and cannot increment reuse tw
   }finally{release.resolve();await pending.catch(()=>{});}
   const result=await pending;assert.equal(result.execution.step,'deliver');assert.equal((await f.store.getModule(owner,base.module.id)).reuseCount,1);
   const delivered=await drain(f,result);assert.equal(delivered.module.reused,true);assert.equal(f.executions.length,executions+1);assert.equal(countCalls(f,'develop'),1);
+});
+
+test('two independent reuses of one asset commit unique counts and their geometry together',async t=>{
+  const f=fixture(t),base=await drain(f,await f.create());
+  const jobs=await Promise.all([90,95].map(async width=>{
+    const result=await f.api('/modules/'+base.module.id+'/run',{input:{...baseInput,width}});
+    return {id:(await result.json()).task.id,ownerScope:owner};
+  }));
+  const saved=await Promise.all(jobs.map(job=>f.step(job)));
+  assert.deepEqual(saved.map(task=>task.module.reuseCount).sort(),[1,2]);
+  for(const task of saved){
+    assert.equal(task.execution.step,'deliver');assert.ok(task.sceneHash);
+    assert.equal(task.events.at(-1).data.reuseCount,task.module.reuseCount);
+  }
+  await Promise.all(jobs.map(job=>drain(f,job)));
+  assert.equal((await f.store.getModule(owner,base.module.id)).reuseCount,2);
+});
+
+test('a provider response with invalid JSON retains its metered usage and request identity',async t=>{
+  const f=fixture(t),body='invalid JSON response',usage={inputTokens:19,outputTokens:4,totalTokens:23};
+  f.callModel=async()=>({content:body,provider:'test-fixture',model:'invalid-response-fixture',requestId:'metered-invalid',usage});
+  const stopped=await f.step(await f.create()),run=stopped.modelRuns[0];
+  assert.equal(stopped.status,'failed');assert.equal(stopped.budget.modelCalls,1);assert.equal(run.status,'failed');
+  assert.equal(run.requestId,'metered-invalid');assert.deepEqual(run.usage,usage);assert.equal(run.responseHash,await hashAgentValue(body));
+  assert.equal((await f.store.getVersion(owner,stopped.id,1)).modelRuns[0].executed,true);
 });
 
 test('direct module runs bind idempotency to input and requirements while avoiding all model calls',async t=>{

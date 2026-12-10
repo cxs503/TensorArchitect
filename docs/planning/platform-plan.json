@@ -465,7 +465,7 @@
     {
       "id": "SCN-007",
       "title": "多Agent并发、失败、断网与长任务恢复",
-      "status": "planned",
+      "status": "verified",
       "requirements": [
         "REQ-001",
         "REQ-008",
@@ -480,7 +480,9 @@
         "断网/刷新/执行器失败后恢复检查点；独立任务继续，取消和部分结果保留。"
       ],
       "evidencePaths": [
-        "docs/work-packages/WP-009/ctr-cde-recovery-20261210/README.md"
+        "docs/work-packages/WP-009/ctr-cde-recovery-20261210/README.md",
+        "docs/work-packages/WP-009/lincoln-park-agent-recovery-20261210/README.md",
+        "docs/work-packages/WP-009/lincoln-park-agent-recovery-20261210/receipt.json"
       ]
     },
     {

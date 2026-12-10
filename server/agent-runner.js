@@ -144,7 +144,8 @@ async function modelStep(task,store,env,options,kind,messages,schema) {
   task=await reserveModel(task,store,kind,messages);
   try {
     const response=await(options.callModel||callStructuredModel)(env,{messages,schema,schemaName:kind==='select'?'agent_project_module_selection':kind==='plan'?'agent_task_plan':'agent_tool_source',maxTokens:11000,timeoutMs:65000},options.fetchImpl);
-    const raw=parseModelJSON(response.content),run=task.modelRuns.at(-1);Object.assign(run,{status:'completed',completedAt:store.now(),provider:response.provider,model:response.model,requestId:response.requestId||null,usage:response.usage||null,responseHash:await hashAgentValue(response.content),executed:true});
+    const run=task.modelRuns.at(-1);Object.assign(run,{provider:response.provider,model:response.model,requestId:response.requestId||null,usage:response.usage||null,responseHash:await hashAgentValue(response.content),executed:true});
+    const raw=parseModelJSON(response.content);run.status='completed';run.completedAt=store.now();
     task.execution.modelResponse={kind,iteration:task.iteration,runId:run.id,raw};
     task=await store.save(task,{type:'model.completed',message:kind!=='develop'?'任务规划已返回，正在核对可执行接口。':'模块源码已返回，接下来实际执行与验证。',data:{kind,runId:run.id}});
     return {task,raw};
@@ -310,7 +311,7 @@ export async function runAgentTaskStep(ref,env,options={}) {
           const validation={status:'contract-verified',codeHash:run.execution.codeHash,dependencyHash:run.execution.dependencyHash,wrapperHash:run.execution.wrapperHash,inputSchemaHash:await hashAgentValue(module.inputSchema),runtimeVersion:AGENT_MODULE_RUNTIME_VERSION,kernelVersion:AGENT_SCENE_VALIDATION_VERSION,deterministic:true,executed:true,validatedAt:store.now(),cases,repeat:checkEvidence(scene,analysis,second.execution,'deterministic-repeat'),scope:'已实际检查所列输入的场景格式、几何基础条件、确定性与参数响应；本任务可计算要求另按每次输出检查。未证明任意输入、美学或工程适用性。'};
           const {testCases,...persisted}=module;task.module={...await store.registerModule(task.ownerScope,{...persisted,validation}),reused:false};
           delete task.execution.draftModule;
-        }else task.module={...await store.recordReuse(task.ownerScope,module.id),reused:true};
+        }
         delete task.execution.operation;task.execution.step='deliver';task.stage='delivering';task.error=null;
         return await store.save(task,{type:fresh?'module.retained':'module.reused',message:fresh?'工具通过实际执行验证，已保存为可复用能力。':'已复用既有验证资产，并完成本次新成果检查。',data:{moduleId:task.module.id,codeHash:task.module.codeHash,reuseCount:task.module.reuseCount,sceneHash:task.sceneHash,checks:task.analysis.counts}});
       }catch(error){return await requestRepair(task,store,error);}
@@ -327,6 +328,13 @@ export async function runAgentTaskStep(ref,env,options={}) {
     if(error.code==='task_capacity')return await stopForCapacity(error.agentTask||task,store,error);
     task=error.agentTask||await store.get(ref.ownerScope,ref.id);
     if(!['queued','running'].includes(task.status))return task;
+    if(error.code==='model_outcome_unknown'){
+      const interrupted=task.modelRuns.find(run=>run.status==='running');
+      if(interrupted){interrupted.status='interrupted';interrupted.outcome='unknown';interrupted.detectedAt=store.now();}
+    }
+    if(error.code==='module_outcome_unknown'&&task.execution.operation){
+      task.execution.operation.status='interrupted';task.execution.operation.outcome='unknown';task.execution.operation.detectedAt=store.now();
+    }
     task.status=task.scene?'needs-review':'failed';task.stage='finished';task.execution.step='done';task.error={code:error.code||'agent_execution_failed',message:String(error.message||'执行失败').slice(0,1200)};
     task=await store.save(task,{type:'task.failed',message:'任务保留了已执行的记录和可用成果。',data:task.error});await store.archive(task);return task;
   }
