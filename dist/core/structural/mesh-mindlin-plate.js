@@ -1,6 +1,7 @@
 /** Explicit conforming planar Q4 Mindlin/MITC4 mesh. SI; no inferred geometry, loads or supports. */
 import {checkJSON,plain,text,id,finite,rows,unique} from '../production-data.js';
-export function solveMeshMindlinPlate(input){
+/** Internal in-memory assembly; slope DOFs [w,dw/dx,dw/dy] in the rigid limit. */
+export function assembleMeshMindlinPlate(input){
  checkJSON(input);const p=plain(input,['format','schemaVersion','thicknessM','EPa','nu','shearCorrection','foundationModulusNPerM3','nodes','elements','sources'],'plate mesh');
  const fail=m=>{throw new RangeError(m)}, n=(v,l,h,k)=>finite(v,k,l,h),src=(v,k)=>text(v,k,4000), vec=k=>new Float64Array(k), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
  if(p.format!=='tensorarchitect-mesh-mindlin-plate'||p.schemaVersion!==1)fail('Unsupported mesh plate format');
@@ -35,6 +36,10 @@ export function solveMeshMindlinPlate(input){
  let area=0,applied=0;for(const e of elements){for(const r of [-1,1])for(const s of [-1,1])shape(e,r,s);e.tie=[cov(e,0,-1,0),cov(e,0,1,0),cov(e,-1,0,1),cov(e,1,0,1)];e.dof=e.ids.flatMap(i=>[3*i,3*i+1,3*i+2]);e.areaM2=0;
   for(const r of gauss)for(const s of gauss){const {B,g,w,det}=matrix(e,r,s);e.areaM2+=det;applied+=det*e.pressurePa;for(let i=0;i<12;i++){F[e.dof[i]]+=det*e.pressurePa*w[i];for(let j=0;j<12;j++){let z=S*(g[0][i]*g[0][j]+g[1][i]*g[1][j])+k*w[i]*w[j];for(let a=0;a<3;a++)for(let b=0;b<3;b++)z+=B[a][i]*Db[a][b]*B[b][j];K[e.dof[i]][e.dof[j]]+=det*z}}}area+=e.areaM2;
  }
+ return {K,F,nodes,elements,fixed,nd,area,applied,sources,t,E,nu,kap,k,D,S,Db,gauss,matrix,vec,dot,fail};
+}
+export function solveMeshMindlinPlate(input){
+ const {K,F,nodes,elements,fixed,nd,area,applied,sources,t,E,nu,kap,k,D,S,Db,gauss,matrix,vec,dot,fail}=assembleMeshMindlinPlate(input);
  const free=Array.from({length:nd},(_,i)=>i).filter(i=>!fixed[i]),nf=free.length;if(!nf)fail('No free plate degrees of freedom');const scale=free.map(i=>Math.sqrt(K[i][i]));if(scale.some(x=>!(x>0)||!Number.isFinite(x)))fail('Invalid stiffness');const L=Array.from({length:nf},()=>vec(nf));let minPivot=Infinity;
  for(let i=0;i<nf;i++)for(let j=0;j<=i;j++){let z=K[free[i]][free[j]]/scale[i]/scale[j];for(let k=0;k<j;k++)z-=L[i][k]*L[j][k];if(i===j){minPivot=Math.min(minPivot,z);if(!(z>1e-12))fail('Singular, unstable or ill-conditioned mesh');L[i][j]=Math.sqrt(z)}else L[i][j]=z/L[j][j]}
  const v=vec(nf),u=vec(nd);for(let i=0;i<nf;i++){let z=F[free[i]]/scale[i];for(let j=0;j<i;j++)z-=L[i][j]*v[j];v[i]=z/L[i][i]}for(let i=nf-1;i>=0;i--){let z=v[i];for(let j=i+1;j<nf;j++)z-=L[j][i]*v[j];v[i]=z/L[i][i];u[free[i]]=v[i]/scale[i]}

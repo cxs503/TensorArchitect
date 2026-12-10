@@ -1,0 +1,182 @@
+{
+  "baseline": "eb28f84b79f90b4d16db1113314376f13914b8f5",
+  "branch": "agent/structure/plate-frame-shared-dof-20261210",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-016"
+  ],
+  "execution": "Isolated V8 module execution from fixed fetched sources. Imports adapted; test/assert/console, TextEncoder and structuredClone compatibility harness; unused stair dependency guarded. Not Node ESM or full CI.",
+  "localGitFailure": "git ls-remote: Could not resolve host: github.com; full physical worktree unavailable",
+  "retainedInitialFailure": [
+    "First V8 pass: new four tests passed, one old test passed; four old tests aborted due missing console/notEqual harness. Corrected harness; no existing test threshold relaxed."
+  ],
+  "tests": [
+    {
+      "name": "three rigid Mindlin modes are null before assembly",
+      "pass": true
+    },
+    {
+      "name": "shared slab and columns give independent four axial springs solution",
+      "pass": true
+    },
+    {
+      "name": "asymmetric load transfers through shared rotations and preserves balance",
+      "pass": true
+    },
+    {
+      "name": "rejects shifted, missing, duplicate, conflicting and unsupported inputs",
+      "pass": true
+    },
+    {
+      "name": "regular mesh reproduces retained rectangular solver and independent continuum at three levels",
+      "pass": true
+    },
+    {
+      "name": "distorted mesh on same rectangular boundary converges toward independent center reference",
+      "pass": true
+    },
+    {
+      "name": "openings and distorted cells: exact uniform free-foundation solution and independent polygon area",
+      "pass": true
+    },
+    {
+      "name": "piecewise pressure, rotation and translation preserve force and deflection for clamped perimeter",
+      "pass": true
+    },
+    {
+      "name": "reject invalid topology, unrestrained system, unavailable conditions and nonconforming geometry",
+      "pass": true
+    }
+  ],
+  "rawLogs": [
+    [
+      "rigid mode relative",
+      3.433227539062499e-17
+    ],
+    [
+      "rigid mode relative",
+      4.2915344238281244e-17
+    ],
+    [
+      "rigid mode relative",
+      3.004074096679687e-17
+    ],
+    [
+      "analytic displacement",
+      -0.000001,
+      "actual",
+      [
+        -9.999999999999997e-7,
+        -0.000001,
+        -0.000001,
+        -9.999999999999997e-7
+      ],
+      "execution",
+      {
+        "freeDofs": 24,
+        "maxFreeBackwardError": 1.7431026604104854e-16,
+        "forceResidual": 3.944304526105059e-34,
+        "momentResidual": 5.684341886080802e-17,
+        "energyResidual": 1.0842021724855044e-16,
+        "frameEnergyJ": 0.0019999999999999996,
+        "plateEnergyJ": -8.526512829121198e-20,
+        "externalWorkJ": 0.004
+      }
+    ],
+    [
+      "asymmetric execution",
+      {
+        "freeDofs": 24,
+        "maxFreeBackwardError": 2.447435645415873e-16,
+        "forceResidual": 9.094947017729283e-17,
+        "momentResidual": 1.0688036646781818e-16,
+        "energyResidual": 8.352535389455739e-16,
+        "frameEnergyJ": 0.006408985530528239,
+        "plateEnergyJ": 0.0003408826640344141,
+        "externalWorkJ": 0.013499736389125284
+      }
+    ],
+    [
+      "regular",
+      0,
+      4,
+      0.022645819487372015
+    ],
+    [
+      "regular",
+      0,
+      8,
+      0.0054149375941814105
+    ],
+    [
+      "regular",
+      0,
+      12,
+      0.0023944375548412833
+    ],
+    [
+      "regular",
+      20000000,
+      4,
+      0.09250962153755922
+    ],
+    [
+      "regular",
+      20000000,
+      8,
+      0.021382608519198935
+    ],
+    [
+      "regular",
+      20000000,
+      12,
+      0.009338218663551731
+    ],
+    [
+      "distorted",
+      4,
+      0.08801160924329335
+    ],
+    [
+      "distorted",
+      8,
+      0.029721055431903332
+    ],
+    [
+      "distorted",
+      12,
+      0.011033230495002272
+    ],
+    [
+      "open-hole free patch",
+      11.54064220567608,
+      6.454391058077769e-14
+    ],
+    [
+      "negative cases",
+      11
+    ]
+  ],
+  "thresholds": {
+    "analyticalRelative": 0.000001,
+    "rigidModeRelative": 1e-10,
+    "equilibriumRelative": 1e-8
+  },
+  "pending": [
+    "node --test tests/structural/mesh-mindlin-plate.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check",
+    "exact PR CI",
+    "integration owner registration",
+    "coupled mesh convergence, wall and arbitrary orientation coupling"
+  ],
+  "limitations": [
+    "Stable frame independently, horizontal bending only, no foundation or distributed frame loads, no private inputs, no compliance or construction approval"
+  ]
+}
