@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {IfcAPI} from 'web-ifc';
 import {importIFCReference} from '../dist/core/bim-federation-import.js';
 import {normalizeBimFederation,normalizeIfcReferenceModel} from '../dist/core/bim-federation-schema.js';
-import {applyFederationCommands,federationObjects,referenceBoxCandidate,referenceToBimElement,federationObjectId} from '../dist/core/bim-federation.js';
+import {applyFederationCommands,importFederationReference,federationObjects,referenceBoxCandidate,referenceToBimElement,federationObjectId} from '../dist/core/bim-federation.js';
 import {createBimDemoProject,applyBimCommands,listBimObjects} from '../dist/core/bim-model.js';
 import {exportBIMBCF,importBIMBCF,readBCFArchive,createBimDelivery} from '../dist/core/bim-exchange.js';
 import {serializeBuildingProject,parseBuildingProject} from '../dist/core/building-io.js';
@@ -68,4 +68,39 @@ test('BCF duplicate source GUIDs resolve with explicit namespaced authoring IDs'
 });
 test('delivery states the scope of external references without implying merged native IFC',async()=>{
   const p=applyFederationCommands(createBimDemoProject(),[{op:'add',model:models[1]}]),files=await readBCFArchive(await createBimDelivery(p)),index=JSON.parse(new TextDecoder().decode(files.get('references/index.json')));assert.equal(index.nativeIfcContainsReferences,false);assert.equal(index.originalSourceFilesIncluded,false);assert.equal(index.models[0].sourceSHA256,models[1].sourceSHA256);
+});
+
+test('selected IFC geometry keeps every source product and extends the same placed reference without changing issue IDs',async()=>{
+  const source=models[1], bytes=fs.readFileSync(new URL(reference.fixtures[1].filename,root));
+  const [first,second]=source.elements.filter(e=>e.mesh && e.guid);
+  const api=new IfcAPI();await api.Init();
+  try {
+    const read=geometryGuids=>importIFCReference(bytes,{api,geometryGuids});
+    await assert.rejects(read([]),/至少一个/);
+    await assert.rejects(read([first.guid,first.guid]),/重复/);
+    await assert.rejects(read(['0000000000000000000000']),/不在/);
+    const a=await read([first.guid]),b=await read([second.guid]);
+    assert.deepEqual(a.elements.map(e=>[e.expressId,e.guid,e.properties]),source.elements.map(e=>[e.expressId,e.guid,e.properties]));
+    assert.deepEqual(a.elements.find(e=>e.guid===first.guid).mesh,first.mesh);
+    assert.equal(a.elements.find(e=>e.guid===second.guid).geometryStatus,'outside-selection');
+    assert.throws(()=>normalizeIfcReferenceModel({...a,geometryGuids:undefined}),/选择范围/);
+    assert.throws(()=>normalizeIfcReferenceModel({...a,geometryGuids:[second.guid]}),/选择范围/);
+    let p=importFederationReference(createBimDemoProject(),a);
+    const transform={translation:[2,5,1],rotationZ:15};
+    p=applyFederationCommands(p,[{op:'transform',id:a.id,transform},{op:'visibility',id:a.id,visible:false}]);
+    const ref=federationObjectId(a.id,first.expressId);
+    p=applyBimCommands(p,[{op:'add',collection:'issues',value:{id:'SCOPE',title:'Geometry receiving',elementIds:[ref],createdAt:'2026-12-10T00:00:00Z',modifiedAt:'2026-12-10T00:00:00Z',status:'open',priority:'normal',discipline:'coordination'}}]);
+    p=importFederationReference(p,b);
+    const restored=parseBuildingProject(serializeBuildingProject(p)),[combined]=restored.bim.federation.models;
+    assert.deepEqual(combined.geometryGuids,[first.guid,second.guid]);
+    assert.deepEqual(combined.transform,transform);assert.equal(combined.visible,false);
+    assert.deepEqual(combined.elements.filter(e=>e.mesh).map(e=>e.guid).sort(),[first.guid,second.guid].sort());
+    assert.deepEqual(restored.bim.issues.find(i=>i.id==='SCOPE').elementIds,[ref]);
+    const files=await readBCFArchive(await createBimDelivery(restored));
+    const index=JSON.parse(new TextDecoder().decode(files.get('references/index.json'))).models[0];
+    assert.deepEqual(index.geometryGuids,combined.geometryGuids);
+    assert.equal(index.geometryOutsideSelection,combined.elements.filter(e=>e.geometryStatus==='outside-selection').length);
+    const complete=importFederationReference(restored,source).bim.federation.models[0];
+    assert.equal(complete.geometryGuids,undefined);assert.deepEqual(complete.elements,source.elements);
+  } finally {api.Dispose();}
 });

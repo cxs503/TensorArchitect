@@ -2171,7 +2171,9 @@
         "tests/sketchup-exchange.test.mjs",
         "tests/source-adapters/",
         "dist/project-intake.html",
-        "scripts/package-project-tools.mjs"
+        "scripts/package-project-tools.mjs",
+        "dist/core/bim-federation-schema.js",
+        "dist/bim-workspace-ui.js"
       ],
       "evidencePaths": [
         "docs/work-packages/WP-007/source-footprint-production-validation-20261209.json",

@@ -4,6 +4,12 @@
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.
 
+## Federated COBie component review and scoped IFC geometry (2026-12-10 UTC)
+
+WP-006 / WP-007 / WP-016, REQ-003 / REQ-004 / REQ-028 / REQ-029, partial SCN-003 and SCN-006. A project intake archive carried seven originals from the published clinic. Two COBie Component sheets each yielded 2,828 unique GUID and class matches across five IFC sources. The 25 differing equipment classes are linked to an open BCF issue. The bounded geometry selection in the existing BIM import preserves the full source product register and marks represented products outside the requested geometry scope. World-coordinate bounds on the 25 selected meshes agreed with OpenCASCADE within 1 mm.
+
+The [work-package record](work-packages/WP-007/clinic-federated-cobie-20261210/README.md) includes the unchanged full-import failure, recovery, source identity and receiver checks. Run the project tool `scripts/project-acceptance/cobie-component-readback.py` against the original downloaded intake archive. Exact-class conflicts, absent or invalid identifiers, commissioned design changes, responsible party resolution/signature and deployment remain open. No project acceptance status changed.
+
 ## Project-bound linear DXF dimension receiving (2026-12-10 UTC)
 
 WP-004 / WP-007 / WP-016, REQ-003 / REQ-004 / REQ-008 / REQ-027 / REQ-029, partial SCN-003 and SCN-006. From a saved DXF, project intake downloads the exact source, document identity, digest, version and Python reader. Returned candidate measurements can be reopened from the project archive. The native replay checks the entire returned measurement against a fresh reading of the drawing.

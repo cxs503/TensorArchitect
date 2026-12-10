@@ -1,5 +1,5 @@
 /** External IFC ingest using the pinned official web-ifc geometry engine. */
-import {FEDERATION_LIMITS,normalizeIfcReferenceModel} from './bim-federation-schema.js';
+import {FEDERATION_LIMITS,normalizeIfcReferenceModel,normalizeGeometryGuids} from './bim-federation-schema.js';
 const scalar=x=>x==null?null:typeof x==='object'&&'value'in x?x.value:x;
 const str=x=>String(scalar(x)??'');
 const ref=x=>x&&typeof x==='object'&&typeof x.value==='number'?x.value:null;
@@ -37,7 +37,8 @@ async function digest(data){return [...new Uint8Array(await crypto.subtle.digest
 export async function createBrowserIfcAPI(){const {IfcAPI}=await import('../vendor/web-ifc/web-ifc-api.js');const api=new IfcAPI();api.SetWasmPath(new URL('../vendor/web-ifc/',import.meta.url).href,true);await api.Init(undefined,true);return api;}
 
 /** Fully parses a source or rejects it. Missing/unsupported geometry remains an explicit element record. */
-export async function importIFCReference(input,{api:providedAPI,id,name,sourceName='reference.ifc',now=()=>new Date().toISOString(),onProgress=()=>{}}={}){
+export async function importIFCReference(input,{api:providedAPI,id,name,sourceName='reference.ifc',geometryGuids,now=()=>new Date().toISOString(),onProgress=()=>{}}={}){
+  const selection=geometryGuids===undefined?null:normalizeGeometryGuids(geometryGuids);
   const data=bytes(input);if(!data.length||data.length>FEDERATION_LIMITS.fileBytes)throw new RangeError('外部 IFC 文件须在 1 字节至 128 MiB 范围');
   const start=new TextDecoder().decode(data.subarray(0,1024));if(!/ISO-10303-21/i.test(start))throw new TypeError('仅支持 STEP IFC；请先解压 IFCZIP，或转换 IFCXML');
   const sha=await digest(data),api=providedAPI??await createBrowserIfcAPI();let modelID=-1;
@@ -93,7 +94,9 @@ export async function importIFCReference(input,{api:providedAPI,id,name,sourceNa
     const elements=[];let totalVertices=0,totalTriangles=0;
     for(let i=0;i<productIds.length;i++){
       const n=productIds[i],e=line(n),l=level(n),record={expressId:n,guid:scalar(e.GlobalId),ifcClass:type(e),name:str(e.Name)||type(e)+' #'+n,description:str(e.Description),tag:str(e.Tag),levelExpressId:l?.expressID??null,levelName:str(l?.Name),type:getType(n),materials:getMaterials(n),systems:systemFor.get(n)??[],properties:propertySets(related.get(n)??[],'instance'),geometryStatus:e.Representation?'unsupported':'no-representation',mesh:null};
-      if(e.Representation){
+      if(e.Representation && selection && !selection.has(record.guid)){
+        record.geometryStatus='outside-selection';
+      }else if(e.Representation){
         let flat;
         try{flat=api.GetFlatMesh(modelID,n);const positions=[],indices=[],groups=[];
           for(let j=0;j<flat.geometries.size();j++){const placed=flat.geometries.get(j);if(placed.geomType&&placed.geomType!==0){diagnostic('WIRE_GEOMETRY','曲线或点表示已保留对象资料，当前参考视图仅绘制三角面。',n);continue;}
@@ -116,6 +119,6 @@ export async function importIFCReference(input,{api:providedAPI,id,name,sourceNa
       elements.push(record);if(i%25===0||i===productIds.length-1)onProgress({stage:'geometry',completed:i+1,total:productIds.length,triangles:totalTriangles});
     }
     diagnostic('GEOMETRY_FRAME','网格以米和 Z 向上保存，已应用所有 IFC 放置矩阵；源属性和材料层厚度保留原始单位。',null,'info');
-    return normalizeIfcReferenceModel({id:id??'IFC-'+sha.slice(0,16),name:name??sourceName.replace(/\.ifc$/i,''),sourceName,sourceSHA256:sha,sourceBytes:data.length,ifcSchema:api.GetModelSchema(modelID),importedAt:now(),units,transform:{translation:[0,0,0],rotationZ:0},visible:true,hierarchy,georeference,elements,diagnostics,parser:'web-ifc 0.0.81 / single-thread WASM'});
+    return normalizeIfcReferenceModel({id:id??'IFC-'+sha.slice(0,16),name:name??sourceName.replace(/\.ifc$/i,''),sourceName,sourceSHA256:sha,sourceBytes:data.length,ifcSchema:api.GetModelSchema(modelID),importedAt:now(),units,transform:{translation:[0,0,0],rotationZ:0},visible:true,...(selection?{geometryGuids:[...selection]}:{}),hierarchy,georeference,elements,diagnostics,parser:'web-ifc 0.0.81 / single-thread WASM'});
   }finally{if(modelID>=0)api.CloseModel(modelID);if(!providedAPI)api.Dispose?.();}
 }

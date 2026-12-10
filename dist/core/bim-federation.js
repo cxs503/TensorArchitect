@@ -20,6 +20,29 @@ export function federationObjects(project,{includeHidden=false,includeUnmeshed=f
   }return rows;
 }
 export function federationSummary(project){const models=project.bim?.federation?.models??[];return {models:models.length,elements:models.reduce((n,m)=>n+m.elements.length,0),meshed:models.reduce((n,m)=>n+m.elements.filter(e=>e.mesh).length,0),triangles:models.reduce((n,m)=>n+m.elements.reduce((s,e)=>s+(e.mesh?.indices.length??0)/3,0),0),issues:models.reduce((n,m)=>n+m.diagnostics.filter(d=>d.severity!=='info').length,0),modelsSummary:models.map(m=>({id:m.id,name:m.name,sourceName:m.sourceName,schema:m.ifcSchema,unit:m.units.lengthName,visible:m.visible,transform:m.transform,elements:m.elements.length,meshed:m.elements.filter(e=>e.mesh).length,unmeshed:m.elements.filter(e=>e.geometryStatus==='unsupported'||e.geometryStatus==='error').length,sourceSHA256:m.sourceSHA256}))};}
+/** Add newly requested meshes from the identical IFC without dropping prior issue references or placement. */
+export function importFederationReference(project, incoming) {
+  const previous = project.bim?.federation?.models.find(model => model.id === incoming.id);
+  if (!previous?.geometryGuids || previous.sourceSHA256 !== incoming.sourceSHA256)
+    return applyFederationCommands(project,[{op:'add',model:incoming}]);
+  const replacement = {...incoming, name:previous.name, visible:previous.visible, transform:previous.transform};
+  if (incoming.geometryGuids) {
+    const selected = new Set(incoming.geometryGuids);
+    const retained = new Set(previous.geometryGuids.filter(guid => !selected.has(guid)));
+    const prior = new Map(previous.elements.filter(e => retained.has(e.guid)).map(e => [e.expressId,e]));
+    replacement.elements = incoming.elements.map(element => {
+      const earlier = prior.get(element.expressId);
+      if (!earlier) return element;
+      if (earlier.guid !== element.guid || earlier.ifcClass !== element.ifcClass)
+        throw new Error('同一来源的 IFC 对象标识不一致');
+      return {...element, geometryStatus:earlier.geometryStatus, mesh:earlier.mesh};
+    });
+    replacement.geometryGuids = [...new Set([...previous.geometryGuids,...selected])];
+    const geometryCodes = new Set(['WIRE_GEOMETRY','GEOMETRY_UNSUPPORTED','GEOMETRY_ERROR']);
+    replacement.diagnostics = [...incoming.diagnostics,...previous.diagnostics.filter(d => prior.has(d.expressId) && geometryCodes.has(d.code))];
+  }
+  return applyFederationCommands(project,[{op:'replace',id:previous.id,model:replacement}]);
+}
 export function applyFederationCommands(input,commands,{expectedRevision}={}){
   const p=normalizeBuildingProject(input);if(!p.bim)throw new Error('先启用 BIM 项目');if(expectedRevision!==undefined&&p.revision!==expectedRevision)throw new Error('参考模型修改起点已过期');
   if(!Array.isArray(commands)||!commands.length||commands.length>30)throw new RangeError('参考模型命令须为 1–30 项');const data=structuredClone(p.bim.federation??{schemaVersion:1,models:[]});
