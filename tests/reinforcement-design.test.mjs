@@ -77,3 +77,5 @@ test('production package includes generated editable model and actual reinforcin
  const p=await createProductionDelivery(w,{createdAt:'2026-12-08T00:00:00Z'}),model=p.files.find(f=>f.name==='tasks/rebar/generated-model.tensorarchitect-building.json'),ifc=p.files.find(f=>f.name==='tasks/rebar/generated-model.ifc');
  assert.ok(model&&ifc);assert.equal(JSON.parse(model.content).bim.elements.filter(e=>e.category==='rebar').length,4);assert.match(ifc.content,/IFCREINFORCINGBAR\(/);assert.equal(p.manifest.readyForConstruction,false);
 });
+
+import './structural-detailing/rc-uniaxial-interaction.test.mjs';
