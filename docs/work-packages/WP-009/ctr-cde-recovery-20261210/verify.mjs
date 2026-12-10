@@ -15,7 +15,7 @@ await fs.mkdir(out,{recursive:true});
 const filename=path.join(out,'team.sqlite');let db=openCdeD1(filename);
 const bucket=await openFileR2(path.join(out,'objects')),sent=[],events=[],errors=[],servers=[];
 const env=()=>({DB:db,BIM_BUCKET:bucket,BIM_JOBS:{async send(message){sent.push(message);}}});
-const service=createCdeService({log:()=>{}});let withholdAcknowledgements=true;
+const service=createCdeService({log:()=>{}});let withholdAcknowledgements=true,droppedConnection=false;
 async function portal(user){
   const server=http.createServer(async(req,res)=>{
     try{
@@ -30,7 +30,8 @@ async function portal(user){
         const data=Buffer.from(await response.arrayBuffer());const parsed=JSON.parse(data);
         events.push({user,method:req.method,route:url.pathname,status:response.status,jobId:parsed.job?.id,modelRevision:parsed.model?.revision,code:parsed.error?.code});
         if(withholdAcknowledgements&&user==='engineering-client-a'&&req.method==='POST'&&url.pathname.endsWith('/jobs')&&[200,202].includes(response.status)){
-          res.destroy();return;
+          if(!droppedConnection){droppedConnection=true;res.destroy();return;}
+          res.writeHead(503,{'content-type':'application/json'}).end(JSON.stringify({error:{message:'本机验收网关尚未恢复回执。'}}));return;
         }
         res.writeHead(response.status,Object.fromEntries(response.headers)).end(data);return;
       }
@@ -80,7 +81,9 @@ try{
   // A complete browser page reload discards in-memory request state.
   await a.context().setOffline(true);
   assert.equal(await a.evaluate(async()=>{try{await fetch('/api/cde/status',{cache:'no-store'});return false;}catch{return true;}}),true);
-  withholdAcknowledgements=false;await a.context().setOffline(false);await a.reload();await team(a);await a.waitForFunction(mid=>document.querySelector('#cde-current')?.textContent.includes(mid),mid);
+  await a.context().setOffline(false);await a.reload();await team(a);await a.waitForFunction(mid=>document.querySelector('#cde-current')?.textContent.includes(mid),mid);
+  assert.ok(await a.evaluate(()=>Object.keys(sessionStorage).some(k=>k.startsWith('tensorarchitect:cde:job:'))));
+  withholdAcknowledgements=false;
   const replayPromise=a.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/jobs'));
   await a.locator('#cde-job').press('Enter');const replay=await replayPromise;
   assert.equal(replay.status(),200);assert.equal((await replay.json()).job.id,oldJob);assert.equal(sent.length,1);
