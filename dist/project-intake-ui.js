@@ -159,11 +159,11 @@ function refreshCitationDocuments(){
   select.replaceChildren(new Option('请选择',''),...choices.map(option=>new Option(option.text,option.value)));
   if(choices.some(option=>option.value===previous))select.value=previous;
 }
-async function verifyCitation(intake,citation){
+async function verifyCitation(intake,citation,source=citation.annotationId?'annotation':'body'){
   const {doc,bytes}=await readIntakeOriginal(intake,citation.documentId,'.pdf');
   if(citation.sha256!==doc.sha256)throw new Error('引文记录与所选原件的摘要不一致。');
   const {verifyProjectPDFCitation}=await import('./core/project-pdf.js');
-  return verifyProjectPDFCitation(bytes,citation.page,citation.quote);
+  return verifyProjectPDFCitation(bytes,citation.page,citation.quote,{source,annotationId:citation.annotationId});
 }
 function renderReviewDocuments(){
   const form=$('review-form'),select=$('review-documents');
@@ -205,7 +205,7 @@ function renderPlan(plan,report){
         ? '<button type="button" class="small-button" data-review-download="'+esc(id)+'">'+esc(doc.originalName)+' · '+esc(doc.sha256.slice(0,12))+'</button>'
         : '<span>'+esc(doc.originalName)+'（原件待补）</span>';
     }).join(' ');
-    return '<article class="review-card"><strong>'+esc(plan.tasks.find(t=>t.id===review.taskId)?.title??review.taskId)+'</strong>'+badge(review.status)+badge(review.outcome)+'<p class="item-meta">来源版本 '+review.sourceRevision+' · '+esc(review.reviewer)+' · '+esc(review.evidence.join('；'))+'</p>'+files+(review.calculationRef?'<p>计算记录 '+esc(review.calculationRef.id)+' · '+esc(review.calculationRef.sha256)+'</p><button type="button" class="small-button" data-verify-calculation="'+esc(review.id)+'">核对本条复核的计算记录</button>':'')+(review.pdfCitation?'<p>PDF 页序 '+review.pdfCitation.page+' · '+esc(documents.get(review.pdfCitation.documentId).originalName)+' · 引文「'+esc(review.pdfCitation.quote)+'」</p><button type="button" class="small-button" data-verify-citation="'+esc(review.id)+'">从原件核对引文</button>':'')+'</article>';
+    return '<article class="review-card"><strong>'+esc(plan.tasks.find(t=>t.id===review.taskId)?.title??review.taskId)+'</strong>'+badge(review.status)+badge(review.outcome)+'<p class="item-meta">来源版本 '+review.sourceRevision+' · '+esc(review.reviewer)+' · '+esc(review.evidence.join('；'))+'</p>'+files+(review.calculationRef?'<p>计算记录 '+esc(review.calculationRef.id)+' · '+esc(review.calculationRef.sha256)+'</p><button type="button" class="small-button" data-verify-calculation="'+esc(review.id)+'">核对本条复核的计算记录</button>':'')+(review.pdfCitation?'<p>PDF 页序 '+review.pdfCitation.page+' · '+esc(documents.get(review.pdfCitation.documentId).originalName)+(review.pdfCitation.annotationId?' · 批注 '+esc(review.pdfCitation.annotationId):'')+' · 引文「'+esc(review.pdfCitation.quote)+'」</p><button type="button" class="small-button" data-verify-citation="'+esc(review.id)+'">从原件核对引文</button>':'')+'</article>';
   }).join(''):blank('仅登记实际完成的检查。录入记录不会替代专业签审。');
 }
 function renderReferences(report){
@@ -340,7 +340,7 @@ function registerEvents(){
       const current=state,review=current.dossier.reviews.find(row=>row.id===id);
       const result=await verifyCitation(current,review.pdfCitation);
       if(state!==current)throw new Error('项目已变化，请重新核对引文。');
-      notice('已核对原件 SHA-256，PDF 第 '+result.page+' / '+result.pageCount+' 页的文字层中找到 '+result.matches+' 处引文。');
+      notice('已核对原件 SHA-256，PDF 第 '+result.page+' / '+result.pageCount+' 页的'+(result.annotationId?'批注 '+result.annotationId:'文字层')+'中找到 '+result.matches+' 处引文。');
     });
   });
   $('brief-form').addEventListener('submit',event=>{event.preventDefault();action(()=>{assertBoundForm($('brief-form'));return save({...state,dossier:updateProjectDossierInfo(state.dossier,{name:$('info-name').value,location:$('info-location').value,brief:$('info-brief').value})});});});
@@ -351,6 +351,11 @@ function registerEvents(){
   $('standard-form').addEventListener('submit',event=>{event.preventDefault();action(async()=>{assertBoundForm($('standard-form'));const dossier=addProjectStandard(state.dossier,{title:$('standard-title').value,code:$('standard-code').value,edition:$('standard-edition').value,region:$('standard-region').value,effectiveDate:$('standard-date').value||null,source:$('standard-source').value,rationale:$('standard-rationale').value,disciplineIds:[...$('standard-disciplines').selectedOptions].map(option=>option.value),documentIds:[...$('standard-documents').selectedOptions].map(option=>option.value)});await save({...state,dossier},'依据已登记，适用性仍待专业确认。');$('standard-form').reset();});});
   $('reference-form').addEventListener('submit',event=>{event.preventDefault();action(async()=>{assertBoundForm($('reference-form'));const dossier=addProjectReference(state.dossier,{title:$('reference-title').value,source:$('reference-source').value,rationale:$('reference-rationale').value,gaps:$('reference-gaps').value.split('\n').map(x=>x.trim()).filter(Boolean)});await save({...state,dossier},'对标项目已登记，已建事实与适用性待核对。');$('reference-form').reset();});});
   $('decision-form').addEventListener('submit',event=>{event.preventDefault();action(async()=>{assertBoundForm($('decision-form'));const dossier=addProjectDecision(state.dossier,{title:$('decision-title').value,source:$('decision-source').value,value:$('decision-value').value});await save({...state,dossier});$('decision-form').reset();});});
+  $('review-pdf-source').addEventListener('change',()=>{
+    $('review-pdf-annotation-field').hidden=$('review-pdf-source').value!=='annotation';
+    $('review-pdf-annotation').value='';
+  });
+  $('review-form').addEventListener('reset',()=>{$('review-pdf-annotation-field').hidden=true;});
   $('review-reset').addEventListener('click',resetReviewDraft);
   $('review-form').addEventListener('submit',event=>{
     event.preventDefault();
@@ -363,7 +368,11 @@ function registerEvents(){
         const doc=current.dossier.documents.find(row=>row.id===documentId);
         if(!doc || !selectedReviewDocuments().some(option=>option.value===documentId))throw new Error('请选择与本意见关联的 PDF 原件。');
         pdfCitation={documentId,sha256:doc.sha256,page:Number(pageValue),quote};
-        await verifyCitation(current,pdfCitation);
+        const source=$('review-pdf-source').value;
+        const explicitId=$('review-pdf-annotation').value.trim();
+        if(source==='annotation'&&explicitId)pdfCitation.annotationId=explicitId;
+        const verified=await verifyCitation(current,pdfCitation,source);
+        if(verified.annotationId)pdfCitation.annotationId=verified.annotationId;
         if(state!==current)throw new Error('摘录核对期间项目已变化，请重新检查。');
       }
       const selectedCalculation=$('review-calculation').value;

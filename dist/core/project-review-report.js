@@ -628,7 +628,7 @@ export function createProjectReviewReport(input) {
         para('来源修订：' + row.sourceRevision) + para(row.current ? '当前修订记录，未独立验真' : '历史记录，已过期') + statusText(row.outcome),
         list(row.evidence) + para('关联资料：' + documentText(row.documentIds))
         + (row.calculationRef?para('关联计算：'+row.calculationRef.id+' · 登记的 SHA-256：'+row.calculationRef.sha256+'。可在项目复核记录中重新核对摘要。'):'')
-        + (row.pdfCitation ? para('PDF 页序 '+row.pdfCitation.page+' · '+documentText([row.pdfCitation.documentId])+' · 引文「'+row.pdfCitation.quote+'」') : '') + para(row.notes)
+        + (row.pdfCitation ? para('PDF 页序 '+row.pdfCitation.page+' · '+documentText([row.pdfCitation.documentId])+(row.pdfCitation.annotationId?' · 批注 '+row.pdfCitation.annotationId:'')+' · 引文「'+row.pdfCitation.quote+'」') : '') + para(row.notes)
         + para(row.reviewer + ' · ' + row.reviewedAt)]))));
   append(section('unresolved', '十、未解决事项与后续工作清单',
     para('完全相同的缺项说明合并为一个编号，保留所有受影响任务。含义或处理要求不同的条目分别保留，不以总分或通过标签隐藏剩余工作。')

@@ -38,18 +38,29 @@ export function readProjectPDFText(bytes,options={}){
   return readPDF(bytes,options,null);
 }
 
-export async function verifyProjectPDFCitation(bytes,pageNumber,quote){
+export async function verifyProjectPDFCitation(bytes,pageNumber,quote,{source='body',annotationId}={}){
   if(!Number.isSafeInteger(pageNumber)||pageNumber<1)throw failure('pdf_page','请输入从 1 开始的 PDF 页序。');
   if(typeof quote!=='string'||!quote.trim()||quote.length>1000)throw failure('pdf_quote','请填写 1000 字符以内的原文。');
-  const result=await readPDF(bytes,{},pageNumber);
+  if(!['body','annotation'].includes(source)||(annotationId!==undefined&&
+      (source!=='annotation'||typeof annotationId!=='string'||!/^[A-Za-z0-9_.:-]{1,160}$/.test(annotationId))))
+    throw failure('pdf_quote','PDF 引文来源或批注编号无效。');
+  const result=await readPDF(bytes,{},pageNumber,source==='annotation');
   const normalize=s=>s.normalize('NFC').replace(/\s+/gu,' ').trim();
-  const needle=normalize(quote),body=normalize(result.text);
+  const needle=normalize(quote);
+  if(source==='annotation'){
+    const hits=result.annotations.filter(a=>(annotationId===undefined||a.id===annotationId)&&normalize(a.text).includes(needle));
+    if(!hits.length)throw failure('pdf_quote','所选页的可见文本批注中未找到这段引文。');
+    if(hits.length>1)throw failure('pdf_quote','多条批注包含此引文，请填写原件批注编号：'+hits.slice(0,8).map(a=>a.id).join('、'));
+    const a=hits[0];
+    return {page:pageNumber,pageCount:result.pageCount,quote:quote.trim(),matches:normalize(a.text).split(needle).length-1,annotationId:a.id};
+  }
+  const body=normalize(result.text);
   const matches=body.split(needle).length-1;
   if(!matches)throw failure('pdf_quote','在所选页的文字层中未找到这段原文，请核对页序和文字。');
   return {page:pageNumber,pageCount:result.pageCount,quote:quote.trim(),matches};
 }
 
-async function readPDF(bytes,{sourceName,timeoutMs=PROJECT_PDF_LIMITS.timeoutMs,signal},requestedPage){
+async function readPDF(bytes,{sourceName,timeoutMs=PROJECT_PDF_LIMITS.timeoutMs,signal},requestedPage,readAnnotations=false){
   validateSizeAndHeader(bytes,requestedPage===null?PROJECT_PDF_LIMITS.bytes:32*1024*1024);
   if(!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>PROJECT_PDF_LIMITS.timeoutMs)throw failure('pdf_options','PDF 读取时限须在 1 至 30000 毫秒之间。');
   if(sourceName!==undefined&&(typeof sourceName!=='string'||!sourceName.trim()||sourceName.length>240||/[\u0000-\u001f\u007f]/.test(sourceName)))throw failure('pdf_options','PDF 来源文件名无效。');
@@ -104,6 +115,19 @@ async function readPDF(bytes,{sourceName,timeoutMs=PROJECT_PDF_LIMITS.timeoutMs,
     if(requestedPage!==null && requestedPage>document.numPages)throw failure('pdf_page','所选页序超过原件的 '+document.numPages+' 页。');
     if(requestedPage===null && document.numPages>PROJECT_PDF_LIMITS.pages)throw failure('pdf_pages','PDF 超过 100 页，请按专业或章节拆分后读取。');
     if(document.isPureXfa)throw failure('pdf_unsupported','此 PDF 使用不支持的 XFA 表单，请导出为普通 PDF 或 TXT / DOCX。');
+    if(readAnnotations){
+      page=await bounded(document.getPage(requestedPage));
+      const annotations=[],items=await bounded(page.getAnnotations({intent:'display'}));
+      let characters=0;
+      for(const item of items){
+        const text=item.contentsObj?.str;
+        if(!['Text','FreeText'].includes(item.subtype)||(item.annotationFlags & (1|2|32))||typeof text!=='string'||!text.trim())continue;
+        characters+=text.length;
+        if(characters>PROJECT_PDF_LIMITS.characters)throw failure('pdf_text_limit','本页可引用的批注文字超过 12 万字符。');
+        annotations.push({id:item.id,text});
+      }
+      return {annotations,pageCount:document.numPages};
+    }
     const pages=[],emptyPages=[];let characters=0,hasText=false;
     const append=(parts,text)=>{
       if(characters+text.length>PROJECT_PDF_LIMITS.characters)throw failure('pdf_text_limit','PDF 文字超过 12 万字符（包含页码标记），请按专业或章节拆分。');

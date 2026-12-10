@@ -1,0 +1,126 @@
+{
+  "sources": [
+    {
+      "file": "sprinkler.pdf",
+      "path": "Transfer/20200423 - from GC - RFI - drilling in LVL/FP.02.pdf",
+      "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200423%20-%20from%20GC%20-%20RFI%20-%20drilling%20in%20LVL/FP.02.pdf",
+      "gitBlob": "1580cbda74d1ab6625752bb83701485ebdd61a4b",
+      "bytes": 11305299,
+      "sha256": "e21debd0f50c1967ba6a91dbbe180d37ef7bc625ed189a25e23c36e155f346c6",
+      "pdf": true
+    },
+    {
+      "file": "rfi-response.pdf",
+      "path": "Transfer/20200423 - from GC - RFI - drilling in LVL/RFI #1 - LVL Penetrations-20200424 - OD response.pdf",
+      "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200423%20-%20from%20GC%20-%20RFI%20-%20drilling%20in%20LVL/RFI%20%231%20-%20LVL%20Penetrations-20200424%20-%20OD%20response.pdf",
+      "gitBlob": "d777b93515bb52299da43ebdd73aa3602f2e9d7e",
+      "bytes": 449493,
+      "sha256": "392db705375bfde629386fff70fee5dbd917b3691ea294bc93cbbeaddbbb9524",
+      "pdf": true
+    },
+    {
+      "file": "S211-before.pdf",
+      "path": "Transfer/20200127 - to GC - UPDATES TO PANELIZER/PDF/S211 - FRAMING PLAN - 2ND FLOOR.pdf",
+      "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200127%20-%20to%20GC%20-%20UPDATES%20TO%20PANELIZER/PDF/S211%20-%20FRAMING%20PLAN%20-%202ND%20FLOOR.pdf",
+      "gitBlob": "156cf009fc7d34c2348df856dc0426cc98040b8c",
+      "bytes": 1439067,
+      "sha256": "1d3e0904eaf096363366bd2b92cf339eb1e2caba8f508f6e6cbb58ca21175e0e",
+      "pdf": true
+    },
+    {
+      "file": "S211-after.pdf",
+      "path": "Transfer/20200515- to state - PERMIT REVISIONS 4/3305081 - 20200514 - ARCH Plans/S211 - FRAMING PLAN - 2ND FLOOR.pdf",
+      "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200515-%20to%20state%20-%20PERMIT%20REVISIONS%204/3305081%20-%2020200514%20-%20ARCH%20Plans/S211%20-%20FRAMING%20PLAN%20-%202ND%20FLOOR.pdf",
+      "gitBlob": "7b9f7f7e466902924e0f40bd238b29b64df40568",
+      "bytes": 1550587,
+      "sha256": "007173377bc0ffdb98344fb9d11bba9456aa2d1cebfb3320ce377075702f483f",
+      "pdf": true
+    }
+  ],
+  "requestDate": "2020-04-23",
+  "responseDate": "2020-04-24",
+  "annotations": [
+    {
+      "number": "243R",
+      "type": "Stamp",
+      "contents": "",
+      "modified": "D:20200424083045-05'00'",
+      "page": 1,
+      "rect": [
+        83.12650299072266,
+        546.19482421875,
+        391.0611877441406,
+        680.4716796875
+      ]
+    },
+    {
+      "number": "255R",
+      "type": "FreeText",
+      "contents": "Ryan Schultz and Luis C. Pérez Tato",
+      "modified": "D:20200424083017-05'00'",
+      "page": 1,
+      "rect": [
+        134.39019775390625,
+        685.8715209960938,
+        318.0047912597656,
+        713.60205078125
+      ]
+    },
+    {
+      "number": "258R",
+      "type": "FreeText",
+      "contents": "4/24/2020",
+      "modified": "D:20200424083032-05'00'",
+      "page": 1,
+      "rect": [
+        422.0061950683594,
+        687.6983032226562,
+        489.5849914550781,
+        715.402587890625
+      ]
+    },
+    {
+      "number": "261R",
+      "type": "FreeText",
+      "contents": "Holes can be cut at the following locations....",
+      "modified": "D:20200424083059-05'00'",
+      "page": 1,
+      "rect": [
+        83.87185668945312,
+        504.9454040527344,
+        267.48651123046875,
+        532.676025390625
+      ]
+    }
+  ],
+  "beamSources": [
+    {
+      "source": "S211-before.pdf",
+      "page": 1,
+      "quote": "B4 - LVL 5.25\" X 18\""
+    },
+    {
+      "source": "S211-after.pdf",
+      "page": 1,
+      "quote": "B4 - LVL 5.25\" X 18\""
+    }
+  ],
+  "sheetFP02": {
+    "pages": 1,
+    "imageObjects": 36,
+    "selectableBodyCharacters": 0
+  },
+  "originalScope": "First floor at the elevator, B4 laminated veneer lumber; Viking fire sprinkler RFI 1.",
+  "estimate": {
+    "basis": "Two circular through-hole reservations in the indicated B4 width only.",
+    "holeCount": 2,
+    "diameterM": 0.0762,
+    "hostWidthM": 0.13335,
+    "hostDepthM": 0.4572,
+    "projectedAreaM2": 0.00912073462375496,
+    "cutoutVolumeM3": 0.0012162499620777239
+  },
+  "engineeringApproved": false,
+  "fieldInstallationVerified": false,
+  "contractCostDelta": null
+}

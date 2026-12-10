@@ -26,7 +26,7 @@ after(()=>{pdfjs.PDFWorker.prototype.destroy=originalDestroy;});
 
 // A complete PDF writer for deliberately small, uncompressed fixture pages.
 // Correct object offsets and xref entries are parsed by the independent PDF.js engine.
-function makePDF(pages){
+function makePDF(pages,annotations=[]){
   const objects=[null,'<< /Type /Catalog /Pages 2 0 R >>','',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
   const kids=[];
@@ -34,8 +34,10 @@ function makePDF(pages){
     const pageID=objects.length,streamID=pageID+1;kids.push(pageID+' 0 R');
     const escape=text=>text.replace(/[\\()]/g,'\\$&');
     const stream='BT /F1 1 Tf 2 TL 20 500 Td\n'+lines.map((line,i)=>(i?'T*\n':'')+'('+escape(line)+') Tj').join('\n')+'\nET\n';
-    objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 3000 600] /Resources << /Font << /F1 3 0 R >> >> /Contents '+streamID+' 0 R >>',
+    const refs=annotations.map((_,i)=>(streamID+1+i)+' 0 R').join(' ');
+    objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 3000 600] /Resources << /Font << /F1 3 0 R >> >> /Contents '+streamID+' 0 R'+(refs?' /Annots ['+refs+']':'')+' >>',
       '<< /Length '+Buffer.byteLength(stream)+' >>\nstream\n'+stream+'endstream');
+    objects.push(...annotations);
   }
   objects[2]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
   let body='%PDF-1.7\n% TensorArchitect text fixture\n';const offsets=[0];
@@ -120,4 +122,23 @@ test('physical page citations match real page text only and keep whole-brief lim
   await assert.rejects(readProjectPDFText(bytes),e=>e.code==='pdf_pages');
   for(const [page,quote,code] of [[102,'Select layer','pdf_quote'],[103,'【第 103 页】','pdf_quote'],[104,'layer','pdf_page'],[0,'layer','pdf_page']])
     await assert.rejects(verifyProjectPDFCitation(bytes,page,quote),e=>e.code===code);
+});
+
+test('review quotations bind to one visible markup object and leave the project brief text unchanged',async()=>{
+  const note=(type,flags,contents)=>'<< /Type /Annot /Subtype /'+type+' /Rect [10 10 110 42] /F '+flags+' /Contents ('+contents+') >>';
+  const bytes=makePDF([['Received request']],[
+    note('FreeText',4,'Issued review from source'),note('Text',4,'Issued review from source'),
+    note('Text',2,'Hidden text'),note('Square',4,'Graphic caption')
+  ]);
+  assert.ok(!(await readProjectPDFText(bytes)).text.includes('Issued review'));
+  await assert.rejects(verifyProjectPDFCitation(bytes,1,'Issued review'),e=>e.code==='pdf_quote');
+  await assert.rejects(verifyProjectPDFCitation(bytes,1,'Issued review',{source:'annotation'}),/多条批注/);
+  for(const id of ['6R','7R']){
+    const result=await verifyProjectPDFCitation(bytes,1,'Issued review',{source:'annotation',annotationId:id});
+    assert.equal(result.annotationId,id);assert.equal(result.matches,1);
+  }
+  for(const quote of ['Hidden text','Graphic caption','Received request']){
+    await assert.rejects(verifyProjectPDFCitation(bytes,1,quote,{source:'annotation'}),e=>e.code==='pdf_quote');
+  }
+  await assert.rejects(verifyProjectPDFCitation(bytes,1,'Issued',{source:'annotation',annotationId:'150R'}),e=>e.code==='pdf_quote');
 });

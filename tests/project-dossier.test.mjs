@@ -235,7 +235,9 @@ test('review citations retain original PDF identity and reject a mixed source or
   const record={taskId:'energy.analysis',kind:'drawing-check',outcome:'needs-information',reviewer:'QA',documentIds:[original.id],evidence:['Scope review'],pdfCitation};
   const reviewed=addProjectReview(p,record);
   assert.deepEqual(normalizeProjectDossier(reviewed).reviews[0].pdfCitation,pdfCitation);
-  for(const bad of [{sha256:'1'.repeat(64)},{documentId:'unrelated'},{page:0},{quote:''}]){
+  const markup={...pdfCitation,annotationId:'261R'};
+  assert.deepEqual(normalizeProjectDossier(addProjectReview(p,{...record,pdfCitation:markup})).reviews[0].pdfCitation,markup);
+  for(const bad of [{sha256:'1'.repeat(64)},{documentId:'unrelated'},{page:0},{quote:''},{annotationId:''},{annotationId:'a/b'}]){
     assert.throws(()=>addProjectReview(p,{...record,pdfCitation:{...pdfCitation,...bad}}));
   }
   assert.throws(()=>addProjectReview(p,{...record,documentIds:[]}));
