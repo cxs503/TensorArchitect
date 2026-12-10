@@ -38,7 +38,7 @@ def span(wall, jambs):
         y0, y1 = sorted((coord(a, n), coord(b, n)))
         residual = max(abs(x1-x0), abs(y0+half), abs(y1-half))
         x = (x0+x1)/2
-        if residual > TOL or min(x0, x1) <= TOL or max(x0, x1) >= length-TOL:
+        if math.dist(a, b) <= TOL or not y0 < 0 < y1 or residual > TOL or min(x0, x1) <= TOL or max(x0, x1) >= length-TOL:
             raise ValueError('Jamb does not span both wall faces within the finite wall interior')
         stations.append(x)
         residuals.append(residual)
