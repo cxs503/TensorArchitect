@@ -4,6 +4,12 @@
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.
 
+## Project-bound linear DXF dimension receiving (2026-12-10 UTC)
+
+WP-004 / WP-007 / WP-016, REQ-003 / REQ-004 / REQ-008 / REQ-027 / REQ-029, partial SCN-003 and SCN-006. From a saved DXF, project intake downloads the exact source, document identity, digest, version and Python reader. Returned candidate measurements can be reopened from the project archive. The native replay checks the entire returned measurement against a fresh reading of the drawing.
+
+Two QA drawings derive from the actual floor geometry of room 1C18 in the published redacted clinic. Both measure 11.476 × 8.276 m. A single text override changes the printed width from 11476 to 9999 mm. Chromium exercised both revisions, stale report rejection and independent browser restoration. LibreCAD printed both A3 sheets. FreeCAD's built-in DXF path preserved outline bounds on FCStd reopen and produced no editable dimension objects. The [source and receiving record](work-packages/WP-007/dxf-dimension-receiving-20261210/README.md) distinguishes this technical replay from the outstanding commissioned change, operator review and formal receipt.
+
 ## Redacted built clinic IFC and COBie receiving (2026-12-10 UTC)
 
 WP-006 / WP-007, REQ-003 / REQ-004 / REQ-028 / REQ-029, SCN-006 (partial). A public, source-attributed architectural IFC exposed a vertex-cap failure and a second failure saving an otherwise portable model. A real Chromium import, project download and reopen recovered all 3,298 source objects. All 691,107 indexed triangle corners matched the tessellator in order. Independent world bounds matched within 1 mm on all 3,258 represented objects. The two issued COBie workbooks identify 267 of the 269 spaces by GUID; an open BCF topic selects the two unmatched model spaces. BCF viewpoints enable space visibility when spaces are selected. The underlying sheet-to-object association remains open.

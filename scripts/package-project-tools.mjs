@@ -14,6 +14,7 @@ export function packageProjectTools(root=path.resolve(import.meta.dirname,'..'),
     'scripts/project-acceptance/dxf-spatial-candidates.py',
     'scripts/project-acceptance/dxf-boundary-candidates.py',
     'scripts/project-acceptance/dxf-footprint-review.py',
+    'scripts/project-acceptance/dxf-linear-dimensions.py',
     ...['README.md','synthetic-floor.dxf','selection.json','projection.json','review.json','packet.json']
       .map(name => footprintExample + '/' + name)
   );
@@ -25,6 +26,8 @@ export function packageProjectTools(root=path.resolve(import.meta.dirname,'..'),
   const manifest={format:'tensorarchitect-project-tools',version:1,files:files.map(f=>{const bytes=typeof f.content==='string'?Buffer.from(f.content):f.content;return {name:f.name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};}),nativeExecutions:{sketchupDesktop:'not-run-in-build',dwgConversion:'requires-configured-executor'}};
   files.push({name:'manifest.json',content:JSON.stringify(manifest,null,2)+'\n'});
   fs.mkdirSync(path.dirname(output),{recursive:true});const bytes=intakeZip(files);fs.writeFileSync(output,bytes);
+  fs.copyFileSync(path.join(root,'scripts/project-acceptance/dxf-linear-dimensions.py'),
+    path.join(path.dirname(output),'TensorArchitect-dxf-linear-dimensions.py'));
   return {file:path.relative(root,output),bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),members:files.length};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))console.log(JSON.stringify(packageProjectTools()));
