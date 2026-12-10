@@ -167,3 +167,5 @@ import './intelligent/poe-dc-link.test.mjs';
 import './intelligent/optical-link-budget.test.mjs';
 import './electrical/direct-illuminance.test.mjs';
 import './electrical/tt-earth-loop.test.mjs';
+import './electrical/tns-fault-envelope.test.mjs';
+import './electrical/it-first-earth-fault.test.mjs';
