@@ -1,0 +1,68 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-019",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "8c264f14b94be1108daeaf673bd8e6b90931e1c0",
+  "branch": "agent/mep/optical-link-budget-20261210",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7577980156",
+  "implementationBlob": "3b97d04aa73c98462cbb5ce7d8486125550731ad",
+  "testBlob": "a1085abd81269efa37bedafd91e7cf9050a2ad4a",
+  "scope": "Explicit passive duplex point-to-point links; each directional path has source-bound fiber lengths, loss bounds at specified wavelength and component loss bounds. Synthetic only.",
+  "method": "Sum minimum and maximum dB losses independently, received minimum = minimum TX - maximum loss, received maximum = maximum TX - minimum loss. Compare receiver sensitivity plus reserve and overload independently; both directions and explicit equipment length/profile/rate/medium/wavelength checks must pass. Independent reference multiplies linear mW attenuation factors.",
+  "threshold": {
+    "normalizedReferenceError": 1e-10
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "environment": "isolated ESM directory",
+    "command": "node --test tests/intelligent/optical-link-budget.test.mjs",
+    "exitCode": 0,
+    "tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "invalidInputs": 18,
+    "deterministicAsymmetricCases": 200,
+    "maximumNormalizedError": 2.4424906541753444e-15,
+    "syntheticCase": {
+      "forward": {
+        "lengthM": 5000,
+        "receivedMinDbm": -9.5,
+        "receivedMaxDbm": -1.7999999999999998
+      },
+      "reverse": {
+        "lengthM": 7000,
+        "receivedMinDbm": -10.5,
+        "receivedMaxDbm": -2.2
+      },
+      "reserveDb": 3,
+      "receiverSensitivityDbm": -20,
+      "receiverOverloadDbm": -1
+    },
+    "negativeCases": [
+      "sensitivity failure, overload failure, length failure, incompatible profile/rate/medium/wavelength, missing/invalid fields, duplicate route ID and claimed approval rejected"
+    ]
+  },
+  "failures": [
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git refs/heads/main",
+      "exitCode": 128,
+      "error": "Could not resolve host: github.com",
+      "impact": "No complete local git worktree; exact remote isolated branch and tested local source/test blob verification."
+    }
+  ],
+  "limitations": [
+    "Sourced interface profile equality is only a declared compatibility screen; no protocol negotiation or interoperability guarantee. Loss envelopes must apply at the directional wavelength and operating conditions.",
+    "Not PON, WDM, single-fiber bidirectional, active regeneration, chromatic/modal dispersion, reflectance or actual installation/measurement acceptance. Does not infer manufacturer values or regulatory compliance.",
+    "Route geometry and endpoint/port identity completeness must be checked by project adapter; component list is caller-supplied; no routing or switch port allocation."
+  ],
+  "pending": [
+    "Full local plan:check and plan:render -- --check and native repository regressions unavailable due to DNS",
+    "Exact PR CI; integration owner must register nested test and bind actual BIM route, endpoint, equipment and capacity/version data to shared task/artifact contracts."
+  ]
+}
