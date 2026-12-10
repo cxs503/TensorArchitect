@@ -12,7 +12,7 @@ import {PRODUCTION_UNIT_CONVERSIONS,validateProductionConversion,convertProducti
 import {normalizeEngineeringImports,verifyEngineeringImports,readEngineeringSource} from './project-migration/engineering-evidence.js';
 import {currentReviewIssues, missingAndReviewCSV} from './project-delivery/production-reviews.js';
 import {validateProductionBaseline,createProductionDeliveryIndex,renderProductionDeliveryIndex} from './project-delivery/production-baseline.js';
-import {PRODUCTION_MAX_BYTES,checkJSON,plain,text,id,choice,rows,unique,finite,pathParts,readPath,writePath,clone,json,hashJSON,sha256,utf8,escapeHTML,csv,validateFileNames,validTime} from './production-data.js';
+import {PRODUCTION_MAX_BYTES,checkJSON,plain,text,id,choice,rows,unique,finite,pathParts,readPath,writePath,clone,json,hashJSON,taskInputSHA256,sha256,utf8,escapeHTML,csv,validateFileNames,validTime} from './production-data.js';
 export {listProductionTools,PRODUCTION_MAX_BYTES};
 export {PRODUCTION_UNIT_CONVERSIONS};
 export const PRODUCTION_FORMAT='tensorarchitect-design-production';
@@ -143,7 +143,7 @@ export async function runDesignProduction(input,{createdAt=new Date().toISOStrin
    if(!footprintSource||!['received','selected'].includes(footprintSource.status)||!footprintSource.sha256||footprintSource.sha256!==f?.sourceSHA256){fail('blocked','来源平面候选的登记资料、状态或 SHA-256 不匹配；请重新核对来源版本');continue;}
    if(t.basis.status!=='provisional'){fail('blocked','来源平面候选只能作为暂定面积，不能自动声明工程条件已确认');continue;}
   }
-  r.input=resolved;r.inputSHA256=await hashJSON({toolId:t.toolId,input:resolved,basis:t.basis,parameterRecords:r.usedParameters.map(p=>params.get(p.id)),upstream:r.upstream,projectKey:usesProject?projectKey:null,objectIds:t.objectIds,spaceIds:t.spaceIds,...(footprintSource?{footprintSource}: {})});
+  r.input=resolved;r.inputSHA256=await taskInputSHA256(t,r,r.usedParameters.map(p=>params.get(p.id)),usesProject?projectKey:null,footprintSource);
   try{
    const result=await runProductionTool(t.toolId,resolved);
    // Keep failed numerical output and its digest for inspection. Downstream tasks

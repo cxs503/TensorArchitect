@@ -429,6 +429,36 @@ function launch(){
   renderAll();notice('相关任务已显式接续当前项目模型版本，输入依据恢复为暂定；请重新计算。');
  });
  $('production-run').onclick=guarded(async()=>{const result=await controller.run();if(result.discarded)notice('运行期间输入已变更，旧结果已撤销。');else notice('已执行 '+result.report.summary.executedCount+' 项任务；待补或修正项见下方清单。');});
+ const receiveFile=$('stage-receive-file'), receiveHash=$('stage-receive-hash'), receiveCheck=$('stage-receive-check');
+ const receiveSave=$('stage-receive-save'), receiveStatus=$('stage-receive-status');
+ let receipt=null, receiveGeneration=0;
+ function resetReceipt(){
+  receiveGeneration++;receipt=null;receiveSave.disabled=true;receiveCheck.disabled=!receiveFile.files.length;receiveStatus.textContent='';
+ }
+ receiveFile.onchange=resetReceipt;
+ receiveHash.oninput=resetReceipt;
+ document.addEventListener('tensorarchitect:project-context',resetReceipt);
+ receiveCheck.onclick=async()=>{
+  resetReceipt();const generation=receiveGeneration,file=receiveFile.files[0],expectedSHA256=receiveHash.value;
+  if(!file)return;
+  receiveCheck.disabled=true;receiveStatus.textContent='正在核对冻结基线、文件和任务版本…';
+  try{
+   const {receiveStageDelivery,STAGE_ARCHIVE_MAX_BYTES}=await import('./core/project-delivery/stage-receipt.js');
+   if(file.size>STAGE_ARCHIVE_MAX_BYTES)throw new Error('阶段交付 ZIP 超过 128 MiB。');
+   const result=await receiveStageDelivery(new Uint8Array(await file.arrayBuffer()),{expectedSHA256});
+   if(generation!==receiveGeneration)return;
+   receipt=result;receiveSave.disabled=false;
+   const version=result.expectedSHA256?'与发布方提供的 ZIP 摘要一致。':'已核对包内一致性，发布方版本待核对。';
+   const model=result.model?.included?'，模型存档修订 '+result.model.revision:'';
+   const corrections=result.tasks.filter(task=>task.status==='requires-correction').length;
+   const requests=result.reviews.filter(row=>row.status==='current-record'&&row.decision==='changes-requested').length;
+   const reviewSource=result.indexedReviews?'':'旧版目录未列校审意见，已核对包内生产报告。';
+   receiveStatus.textContent=result.project.name+' · 生产修订 '+result.production.revision+model+'。'+version+
+    '已核对 '+result.memberCount+' 个文件、'+result.tasks.length+' 项任务和 '+result.drawingCount+' 张生产图。需修正的任务 '+corrections+' 项，本版要求修改的意见 '+requests+' 条。'+reviewSource+'专业签收待登记。';
+  }catch(err){if(generation===receiveGeneration)receiveStatus.textContent=err.message??String(err);}
+  finally{if(generation===receiveGeneration)receiveCheck.disabled=false;}
+ };
+ receiveSave.onclick=()=>{if(receipt)download('stage-receipt-'+receipt.archiveSHA256.slice(0,16)+'.json',json(receipt));};
  $('production-json').onclick=guarded(()=>download('design-production.json',controller.serialize()));
  $('production-report').onclick=guarded(()=>{const r=controller.state().report;if(r)download('production-report.html',r.html,'text/html');});
  $('production-export').onclick=guarded(async()=>{

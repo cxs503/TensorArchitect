@@ -61,6 +61,12 @@
  <section class="paper-panel spaced-panel"><h2>本次执行与成果</h2><div id="production-results"><p class="muted">运行后显示每项实际结果、错误与后续所需资料。</p></div></section>
  <section class="paper-panel spaced-panel"><h2>全专业设计范围</h2><div id="production-coverage" class="engineering-coverage-grid"></div></section>
  <section id="production-review" class="paper-panel spaced-panel"><h2>补录与复核清单</h2><div id="production-issues"><p class="muted">运行后集中列出缺项和设计问题。</p></div><details><summary>校审记录与成果版本</summary><p>记录与任务结果 SHA-256 关联。结果变化后旧记录自动显示过期；记录不构成实名签章。</p><textarea id="production-reviews" class="production-code" rows="6" aria-label="校审记录 JSON">[]</textarea></details></section>
- <section id="production-delivery" class="paper-panel spaced-panel production-delivery"><div><h2>导出同一版本的设计成果</h2><p>包括当前任务计算书、专业表格与系统图 DXF / SVG、实际 BIM 及参考平立剖、参数与缺项清单。完整施工节点及专业签审按实际范围保留状态。</p></div><div class="action-row"><button id="production-json" class="button secondary">下载工作区</button><button id="production-report" class="button secondary" disabled>打开计算报告</button><button id="production-export" class="button primary" disabled>生成 CAD / BIM 交付包</button></div><div id="production-files"></div></section>
+ <section id="production-delivery" class="paper-panel spaced-panel production-delivery"><div><h2>导出同一版本的设计成果</h2><p>包括当前任务计算书、专业表格与系统图 DXF / SVG、实际 BIM 及参考平立剖、参数与缺项清单。完整施工节点及专业签审按实际范围保留状态。</p></div><div class="action-row"><button id="production-json" class="button secondary">下载工作区</button><button id="production-report" class="button secondary" disabled>打开计算报告</button><button id="production-export" class="button primary" disabled>生成 CAD / BIM 交付包</button></div><div id="production-files"></div>
+ <details id="stage-receiving"><summary>核对收到的阶段交付包</summary>
+ <p>选择原始 ZIP。输入发布方另行提供的 SHA-256 可核对发出的具体版本。文件只在本机读取。</p>
+ <label>阶段交付 ZIP <input id="stage-receive-file" type="file" accept=".zip,application/zip"></label>
+ <label>发布方 SHA-256（可选） <input id="stage-receive-hash" type="text" size="64" maxlength="64" spellcheck="false" autocomplete="off"></label>
+ <div class="action-row"><button id="stage-receive-check" class="button secondary" disabled>核对交付包</button><button id="stage-receive-save" class="button secondary" disabled>下载技术收件记录</button></div>
+ <p id="stage-receive-status" role="status" aria-live="polite"></p></details></section>
 </main><footer class="platform-footer"><a href="./">TensorArchitect</a><span id="production-save-state">工作尚未保存</span><a href="./bim.html">继续编辑 BIM</a></footer>
 <script type="module" src="./design-production-ui.js"></script><noscript><p>请启用 JavaScript 以编辑参数、运行计算并导出成果。</p></noscript></body></html>

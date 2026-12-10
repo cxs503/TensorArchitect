@@ -4,6 +4,12 @@
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.
 
+## Technical receiving of frozen project stage ZIPs (2026-12-10 UTC)
+
+WP-006 / WP-007 / WP-016, REQ-026 through REQ-029, scoped SCN-003 / SCN-006 / SCN-017. The production delivery panel now reads an existing ZIP in a separate browser and returns a receipt binding its file bytes, frozen baseline, model, calculation tasks and drawings. The sender's displayed ZIP SHA-256 can pin a specific issue. Previous receipts clear on input changes, and the receiver distinguishes internal consistency from an independently matched issue. Current correction requests and older report-only reviews remain visible.
+
+Two fresh room packages crossed the 2.70 m clearance target following a 60 mm change to the floor-finish condition. Four drawings per issue, actual IFC room dimensions, DXF section lines and the two unchanged CNY 4,060 subtotals were independently checked. Twelve older project deliveries also reopened. A different version and mixed calculation books, SVGs and DXFs were rejected in the scoped checks. See the [receiving records and replay](work-packages/WP-016/stage-receiving-20261210/README.md). Issued client sources, same-version professional deliverables, the recipient's actual sign-off and production activation remain external. The local baseline incorporates public changes through 2a49a5c.
+
 ## Replace a reviewed source IFC inside the same BIM document (2026-12-10 UTC)
 
 WP-006, WP-007 and WP-016, partial SCN-003, SCN-006 and SCN-017. Previously the clinic's existing issue prevented removing its old model, direct replacement rejected the new model ID, and saving both complete reference registers exceeded the portable document limit. The reference-model card now previews a source revision, compares original GUIDs, preserves placement and links issue and reinforcement host references to the new STEP IDs. The persistent receipt and existing document library retain the old and new source identities. Missing issue or host references block the transaction. New editions have no automatic effect on the issue disposition.

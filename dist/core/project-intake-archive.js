@@ -10,8 +10,8 @@ const fail=(code,message,cause)=>Object.assign(new Error(message,cause?{cause}:u
 const encoder=new TextEncoder(),json=x=>JSON.stringify(x,null,2)+'\n';
 const crcTable=Uint32Array.from({length:256},(_,n)=>{let c=n;for(let i=0;i<8;i++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
 const crc32=bytes=>{let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;};
-function safePath(name){
-  if(typeof name!=='string'||!name||name.length>200||name.normalize('NFC')!==name||/[\\:\u0000-\u001f\u007f]/.test(name)||name.split('/').some(x=>!x||x==='.'||x==='..'||x!==x.trim()||/[. ]$/.test(x)))throw fail('path','档案文件路径无效。');
+function safePath(name,maxLength=200){
+  if(typeof name!=='string'||!name||name.length>maxLength||name.normalize('NFC')!==name||/[\\:\u0000-\u001f\u007f]/.test(name)||name.split('/').some(x=>!x||x==='.'||x==='..'||x!==x.trim()||/[. ]$/.test(x)))throw fail('path','档案文件路径无效。');
   return name;
 }
 const pathKey=name=>name.normalize('NFC').toLowerCase();
@@ -72,7 +72,7 @@ function sameJSON(a,b){
 }
 
 /** JSON.parse accepts duplicate keys. Reject them, escaped aliases and dangerous keys first. */
-function readJSON(bytes,name,maximum=jsonLimit(name)){
+function readJSON(bytes,name,maximum=jsonLimit(name),maxDepth=32){
   if(bytes.length>maximum)throw fail('size',name+' 超过 JSON 大小上限。');
   let source;try{source=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch(error){throw fail('json',name+' 不是有效 UTF-8。',error);}
   const stack=[];
@@ -87,7 +87,7 @@ function readJSON(bytes,name,maximum=jsonLimit(name)){
           if(typeof key!=='string'||key.length>1000||dangerous.has(key)||top.keys.has(key))throw fail('json',name+' 含重复、危险或超长 JSON 字段。');
           top.keys.add(key);top.expectKey=false;
         }
-      }else if(c==='{'||c==='['){stack.push(c==='{'?{keys:new Set(),expectKey:true}:{});if(stack.length>32)throw fail('json',name+' 的 JSON 嵌套超过上限。');}
+      }else if(c==='{'||c==='['){stack.push(c==='{'?{keys:new Set(),expectKey:true}:{});if(stack.length>maxDepth)throw fail('json',name+' 的 JSON 嵌套超过上限。');}
       else if(c==='}'||c===']')stack.pop();
       else if(c===','&&stack.at(-1)?.keys)stack.at(-1).expectKey=true;
     }
@@ -170,22 +170,23 @@ async function inflateMember(data,expected){
 /** Deliberately strict ZIP subset: STORE/DEFLATE, no descriptors, extras or directories.
  * Inspect every entry before inflating. Local records must exactly cover the data area.
  */
-async function readZip(bytes){
+async function readZip(bytes, limits=INTAKE_ARCHIVE_LIMITS){
   const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),u16=n=>view.getUint16(n,true),u32=n=>view.getUint32(n,true);
   const end=bytes.length-22;
   if(u32(end)!==0x06054b50||u16(end+20)!==0)throw fail('zip','ZIP 结束目录缺失；不支持附加评论或尾随数据。');
   const count=u16(end+10),centralBytes=u32(end+12),start=u32(end+16);
-  if(u16(end+4)||u16(end+6)||u16(end+8)!==count||!count||count>INTAKE_ARCHIVE_LIMITS.members||start+centralBytes!==end)throw fail('zip','ZIP 分卷、ZIP64、成员数量或中央目录范围无效。');
+  if(u16(end+4)||u16(end+6)||u16(end+8)!==count||!count||count>limits.members||start+centralBytes!==end)throw fail('zip','ZIP 分卷、ZIP64、成员数量或中央目录范围无效。');
   const entries=[],names=new Set(),ranges=[];let cursor=start,total=0;
   const decodeName=(start,length)=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(start,start+length));}catch(error){throw fail('path','ZIP 路径不是有效 UTF-8。',error);}};
   for(let i=0;i<count;i++){
     if(cursor+46>end||u32(cursor)!==0x02014b50)throw fail('zip','ZIP 中央目录记录损坏。');
     const required=u16(cursor+6),flags=u16(cursor+8),method=u16(cursor+10),time=u16(cursor+12),date=u16(cursor+14),crc=u32(cursor+16),compressed=u32(cursor+20),expanded=u32(cursor+24),nl=u16(cursor+28),el=u16(cursor+30),cl=u16(cursor+32),external=u32(cursor+38),offset=u32(cursor+42),type=(external>>>16)&0xf000;
     if(cursor+46+nl+el+cl>end||el||cl||u16(cursor+34)||![10,20].includes(required)||method===8&&required!==20||![0,8].includes(method)||(flags&~(0x800|(method===8?6:0)))||type!==0&&type!==0x8000||(external&0x10))throw fail('zip','ZIP 含不支持的加密、描述符、扩展、目录、链接或压缩方式。');
-    const name=safePath(decodeName(cursor+46,nl));
+    if(limits.storedOnly&&method!==0)throw fail('compression','请选择平台直接导出的阶段交付 ZIP。');
+    const name=safePath(decodeName(cursor+46,nl),limits.pathLength);
     if(!(flags&0x800)&&/[^\x00-\x7f]/.test(name))throw fail('path','非 ASCII ZIP 路径必须明确声明 UTF-8。');
     if(names.has(pathKey(name)))throw fail('path','ZIP 含重复或大小写冲突路径。');names.add(pathKey(name));
-    total+=expanded;if(compressed>INTAKE_ARCHIVE_LIMITS.memberBytes||expanded>INTAKE_ARCHIVE_LIMITS.memberBytes||total>INTAKE_ARCHIVE_LIMITS.expandedBytes||method===0&&compressed!==expanded)throw fail('size','ZIP 压缩或展开大小超过上限，或 STORE 大小不一致。');
+    total+=expanded;if(compressed>limits.memberBytes||expanded>limits.memberBytes||total>limits.expandedBytes||method===0&&compressed!==expanded)throw fail('size','ZIP 压缩或展开大小超过上限，或 STORE 大小不一致。');
     if(offset+30>start||u32(offset)!==0x04034b50||u16(offset+4)!==required||u16(offset+6)!==flags||u16(offset+8)!==method||u16(offset+10)!==time||u16(offset+12)!==date||u32(offset+14)!==crc||u32(offset+18)!==compressed||u32(offset+22)!==expanded)throw fail('zip','ZIP 本地文件头与中央目录不一致。');
     const localName=u16(offset+26),localExtra=u16(offset+28),body=offset+30+localName+localExtra;
     if(localExtra||localName!==nl||body+compressed>start||decodeName(offset+30,localName)!==name)throw fail('zip','ZIP 本地路径、扩展或文件范围不一致。');
@@ -203,6 +204,17 @@ async function readZip(bytes){
     members.set(entry.name,data);
   }
   return {members,expandedBytes:total,compressionMethods:[...new Set(entries.map(entry=>entry.method===0?'store':'deflate'))]};
+}
+
+/** Original stage deliveries use STORE and the design exporter's size and member limits. */
+export const STAGE_ARCHIVE_MAX_BYTES=128*MiB;
+export function readStageDeliveryJSON(bytes,name){
+  return readJSON(bytes,name,STAGE_ARCHIVE_MAX_BYTES,128);
+}
+export async function readStageDeliveryMembers(bytes){
+  if(!(bytes instanceof Uint8Array)||bytes.length<22||bytes.length>STAGE_ARCHIVE_MAX_BYTES)throw fail('size','原始阶段交付 ZIP 必须在 128 MiB 以内。');
+  const zip=await readZip(bytes,{members:8192,memberBytes:STAGE_ARCHIVE_MAX_BYTES,expandedBytes:STAGE_ARCHIVE_MAX_BYTES,pathLength:240,storedOnly:true});
+  return zip.members;
 }
 
 /** Fully inspect before returning a state. No IDs/revisions are reassigned and no storage is touched.

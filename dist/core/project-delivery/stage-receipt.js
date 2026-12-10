@@ -1,0 +1,161 @@
+/** Read a frozen delivery without executing any received file or changing a project. */
+import {readStageDeliveryMembers, readStageDeliveryJSON, STAGE_ARCHIVE_MAX_BYTES} from '../project-intake-archive.js';
+import {canonicalJSON, hashJSON, sha256, taskInputSHA256, utf8, validateFileNames} from '../production-data.js';
+import {buildingDrawingFileId} from '../building-drawings.js';
+import {validateProductionBaseline} from './production-baseline.js';
+
+export {STAGE_ARCHIVE_MAX_BYTES};
+const digestPattern = /^[0-9a-f]{64}$/;
+const catalogFiles = new Set(['delivery-index.json', 'delivery-index.html']);
+const same = (actual, expected) => canonicalJSON(actual) === canonicalJSON(expected);
+function requireMatch(condition, message) {
+  if (!condition) throw new Error(message);
+}
+function uniqueRows(rows, field, label) {
+  requireMatch(Array.isArray(rows), label + '缺失。');
+  const result = new Map();
+  for (const row of rows) {
+    const key = row?.[field];
+    requireMatch(typeof key === 'string' && key && !result.has(key), label + '标识缺失或重复。');
+    result.set(key, row);
+  }
+  return result;
+}
+
+async function checkFiles(members, manifest, index) {
+  const files = uniqueRows(manifest.files, 'name', '交付文件清单');
+  validateFileNames(manifest.files);
+  requireMatch(files.size === members.size - 1 && !files.has('manifest.json'), '清单没有覆盖实际文件。');
+  for (const [name, row] of files) {
+    const bytes = members.get(name);
+    requireMatch(bytes && bytes.length === row.bytes && await sha256(bytes) === row.sha256, '文件长度或 SHA-256 不符：' + name);
+  }
+  const indexed = uniqueRows(index.files, 'name', '阶段目录');
+  requireMatch([...catalogFiles].every(name => files.has(name)) && indexed.size === files.size - catalogFiles.size, '阶段目录文件数与清单不符。');
+  for (const [name, row] of files) {
+    if (!catalogFiles.has(name)) requireMatch(same(row, indexed.get(name)), '阶段目录与实际文件不符：' + name);
+  }
+  return files;
+}
+
+const decoder = new TextDecoder('utf-8', {fatal:true});
+const entities = {'&quot;':'"', '&#39;':"'", '&lt;':'<', '&gt;':'>', '&amp;':'&'};
+function checkSheetFiles(sheet, members) {
+  const svg = decoder.decode(members.get(sheet.svg));
+  const metadata = /<metadata>([^<]*)<\/metadata>/.exec(svg);
+  requireMatch(metadata, 'SVG 缺少图纸版本记录：' + sheet.id);
+  const rawMetadata = metadata[1].replace(/&(?:quot|#39|lt|gt|amp);/g, token => entities[token]);
+  const actual = readStageDeliveryJSON(utf8.encode(rawMetadata), sheet.svg);
+  const {dxf, svg:svgName, primitiveCount, ...sheetMetadata} = sheet;
+  requireMatch(same(actual, sheetMetadata), 'SVG 与图纸目录不符：' + svgName);
+  const dxfText = decoder.decode(members.get(dxf)).replaceAll('\r\n', '\n');
+  requireMatch(dxfText.includes('\n1\n输入 ' + sheet.sourceInputSHA256.slice(0,20) + '\n'), 'DXF 图签与输入版本不符：' + dxf);
+}
+
+async function checkTasks(workspace, report, index, sheets, files, members, read) {
+  const indexed = uniqueRows(index.tasks, 'id', '任务目录');
+  const requested = uniqueRows(workspace.tasks, 'id', '生产任务');
+  const executed = uniqueRows(report.tasks, 'id', '执行报告');
+  const remainingSheets = uniqueRows(sheets, 'id', '生产图目录');
+  requireMatch(requested.size === indexed.size && executed.size === indexed.size, '任务数量不一致。');
+  const parameters = uniqueRows(workspace.parameters, 'id', '参数表');
+  const tasks = [];
+  for (const [id, item] of indexed) {
+    const request = requested.get(id);
+    const stem = 'tasks/' + buildingDrawingFileId(id);
+    requireMatch(request && item.execution === stem + '/execution.json', '任务与执行文件不符：' + id);
+    const task = read(item.execution);
+    requireMatch(task.id === id && task.toolId === request.toolId && same(task, executed.get(id)), '执行文件与生产报告不符：' + id);
+    for (const key of ['toolId','discipline','status','inputSHA256','resultSHA256']) {
+      requireMatch(task[key] === item[key], '任务目录版本不符：' + id + ' / ' + key);
+    }
+    if (task.input !== null) {
+      const records = task.usedParameters.map(p => {
+        requireMatch(parameters.has(p.id), '输入引用的参数缺失：' + p.id);
+        return parameters.get(p.id);
+      });
+      const footprint = task.toolId === 'architecture.schedules' ? task.input.sourceFootprint : null;
+      const source = footprint && workspace.sources.find(s => s.id === footprint.sourceId);
+      requireMatch(!footprint || source?.sha256 === footprint.sourceSHA256, '平面来源不符：' + id);
+      const projectKey = request.projectKey !== null || request.objectIds.length || request.spaceIds.length ||
+        request.bindings.some(b => b.source.kind === 'project') ? report.projectKey : null;
+      requireMatch(same(task.basis, request.basis) && await taskInputSHA256(request, task, records, projectKey, source) === task.inputSHA256 &&
+        same(read(stem + '/resolved-input.json'), task.input), '任务输入记录不符：' + id);
+    } else requireMatch(task.inputSHA256 === null, '空输入仍登记摘要：' + id);
+    if (task.result === null) {
+      requireMatch(task.resultSHA256 === null && item.calculationBook === null && !item.drawings.length, '缺少结果的任务有计算书或图纸登记：' + id);
+    } else {
+      requireMatch(digestPattern.test(task.inputSHA256) && await hashJSON({inputSHA256:task.inputSHA256, result:task.result}) === task.resultSHA256, '计算结果与输入版本不符：' + id);
+      requireMatch(item.calculationBook === stem + '/calculation-book.html' && files.has(item.calculationBook), '计算书与任务不符：' + id);
+      requireMatch(decoder.decode(members.get(item.calculationBook)).includes('<p>输入 SHA-256：' + task.inputSHA256 + '</p>'), '计算书标注的输入不符：' + id);
+    }
+    const drawingFiles = [];
+    for (const drawing of item.drawings) {
+      const sheet = remainingSheets.get(drawing.id);
+      requireMatch(sheet && sheet.taskId === buildingDrawingFileId(id) && sheet.discipline === task.discipline &&
+        sheet.sourceInputSHA256 === task.inputSHA256 && sheet.dxf === drawing.dxf && sheet.svg === drawing.svg &&
+        files.has(sheet.dxf) && files.has(sheet.svg), '图纸与所算任务版本不符：' + drawing.id);
+      checkSheetFiles(sheet, members);
+      remainingSheets.delete(drawing.id);
+      drawingFiles.push({id:drawing.id, dxf:files.get(sheet.dxf), svg:files.get(sheet.svg)});
+    }
+    tasks.push({id, toolId:task.toolId, status:task.status, inputSHA256:task.inputSHA256, resultSHA256:task.resultSHA256,
+      calculationBook:item.calculationBook === null ? null : files.get(item.calculationBook), drawings:drawingFiles});
+  }
+  requireMatch(!remainingSheets.size, '有图纸未对应到实际任务。');
+  return tasks;
+}
+
+export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
+  requireMatch(input instanceof Uint8Array && input.length >= 22 && input.length <= STAGE_ARCHIVE_MAX_BYTES, '请选择不超过 128 MiB 的原始阶段交付 ZIP。');
+  const expected = expectedSHA256.trim().toLowerCase();
+  requireMatch(!expected || digestPattern.test(expected), '发布方 SHA-256 须为 64 位十六进制。');
+  const bytes = new Uint8Array(input);
+  const archiveSHA256 = await sha256(bytes);
+  requireMatch(!expected || archiveSHA256 === expected, '收到的 ZIP 与发布方提供的 SHA-256 不符。');
+  const members = await readStageDeliveryMembers(bytes);
+  const read = name => {
+    requireMatch(members.has(name), '交付包缺少 ' + name);
+    return readStageDeliveryJSON(members.get(name), name);
+  };
+  const manifest = read('manifest.json');
+  requireMatch(manifest.format === 'tensorarchitect-production-delivery' && manifest.schemaVersion === 1 &&
+    manifest.projectBaseline?.path === 'project-baseline.json' && manifest.deliveryIndex === 'delivery-index.json', '需要含冻结项目基线的原始阶段交付包。');
+  const index = read(manifest.deliveryIndex);
+  requireMatch(index.format === 'tensorarchitect-project-stage-delivery-index' && index.schemaVersion === 1 && index.scope === 'stage-delivery', '阶段目录格式无效。');
+  const files = await checkFiles(members, manifest, index);
+  const workspace = read('design-production.json'), baseline = read('project-baseline.json'), report = read('production-report.json');
+  await validateProductionBaseline(workspace, baseline);
+  const baselineSHA256 = files.get('project-baseline.json').sha256;
+  requireMatch(index.baselineFile === 'project-baseline.json' && index.baselineSHA256 === baselineSHA256 &&
+    manifest.projectBaseline.sha256 === baselineSHA256 && manifest.projectBaseline.projectId === baseline.project.id &&
+    manifest.projectBaseline.productionRevision === baseline.production.revision, '发布清单与实际冻结基线不符。');
+  for (const key of ['project','model','production']) requireMatch(same(index[key], baseline[key]), '阶段目录和冻结版本不符：' + key);
+  const projectKey = baseline.model?.included ? baseline.model.projectKey : null;
+  requireMatch(report.projectKey === projectKey && manifest.projectKey === projectKey, '冻结模型与执行报告的项目键不一致。');
+  requireMatch(report.format === 'tensorarchitect-design-production-report' && report.schemaVersion === 1 &&
+    report.workspaceSHA256 === baseline.production.workspaceSHA256 && manifest.workspaceSHA256 === report.workspaceSHA256, '报告、清单和生产输入版本不符。');
+  requireMatch([index,manifest,report].every(r => r.engineeringApproved === false && r.readyForConstruction === false) &&
+    index.regulatoryComplianceChecked === false && report.regulatoryComplianceChecked === false, '阶段资料中有不支持的签发声明。');
+  const sheets = read('drawing-index.json');
+  requireMatch(Array.isArray(sheets) && sheets.length === manifest.drawingCount && sheets.length === index.cad.drawingCount, '图纸目录数量不一致。');
+  const tasks = await checkTasks(workspace, report, index, sheets, files, members, read);
+  const modelFiles = [...files.values()].filter(row => /(?:\.ifc|\.tensorarchitect-building\.json)$/.test(row.name))
+    .map(row => ({...row, role:row.name.startsWith('tasks/') ? 'task-generated-separate-model' : 'source-model-coordination'}));
+  requireMatch(same(index.models, modelFiles), '模型文件目录与实际文件不符。');
+  if (baseline.model?.included) {
+    requireMatch(same(read('bim-and-coordination/model-and-coordination/project.tensorarchitect-building.json'), workspace.project), '交付的来源模型与冻结输入不符。');
+  }
+  const results = new Map(tasks.map(task => [task.id, task.resultSHA256]));
+  const expectedReviews = workspace.reviews.map(review => ({...review,
+    status:results.get(review.taskId) === review.resultSHA256 ? 'current-record' : 'stale-record',
+    identityVerified:false, professionalSignoff:false}));
+  requireMatch(same(report.reviews, expectedReviews), '校审记录与生产输入和任务结果不符。');
+  if (Object.hasOwn(index, 'reviews')) requireMatch(same(index.reviews, report.reviews), '交付目录与报告的校审记录不符。');
+  return {format:'tensorarchitect-stage-technical-receipt', schemaVersion:1, checkedAt:new Date().toISOString(),
+    archiveSHA256, expectedSHA256:expected || null, archiveBytes:bytes.length, memberCount:members.size, baselineSHA256,
+    verification:expected ? 'matched-issued-archive' : 'package-internally-consistent',
+    project:baseline.project, model:baseline.model, production:baseline.production, tasks, models:modelFiles,
+    drawingCount:sheets.length, reviews:report.reviews, indexedReviews:Object.hasOwn(index,'reviews'),
+    engineeringApproved:false, professionalReceipt:false, readyForConstruction:false};
+}

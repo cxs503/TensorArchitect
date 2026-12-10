@@ -6,9 +6,11 @@ import * as production from '../dist/core/design-production.js';
 import {createBuildingProject,buildingProjectKey} from '../dist/core/building-project.js';
 import {openBuildingLibrary} from '../dist/core/building-library.js';
 import {openPlatformProjectLibrary} from '../dist/core/platform-project.js';
-import {readBCFArchive} from '../dist/core/bim-exchange.js';
+import {createDesignArchive, readBCFArchive} from '../dist/core/bim-exchange.js';
 import {createProductionController,createProductionProjectStore,attachProductionProjectModel,exportCurrentProjectProduction} from '../dist/design-production-ui.js';
 import {captureProductionBaseline,validateProductionBaseline,assertProductionBaselineCurrent,createProductionDeliveryIndex,productionDeliveryIndexHTML} from '../dist/core/project-delivery/production-baseline.js';
+
+import {receiveStageDelivery} from '../dist/core/project-delivery/stage-receipt.js';
 
 const options={createdAt:'2026-12-09T08:00:00.000Z'},sha=value=>createHash('sha256').update(value).digest('hex'),decode=new TextDecoder();
 async function fixture(t,{withModel=true}={}){
@@ -212,4 +214,39 @@ test('empty current review list remains explicit in an exported stage index', as
  const packet = await f.export();
  assert.deepEqual(packet.deliveryIndex.reviews, []);
  assert.match(productionDeliveryIndexHTML(packet.deliveryIndex), /本版暂无校审记录/);
+});
+
+test('the stage receiver matches the issued bytes, preserves a no-model delivery, and distinguishes an unchecked sender',async t=>{
+ const f=await fixture(t,{withModel:false}),packet=await f.export();
+ const receipt=await receiveStageDelivery(packet.bytes,{expectedSHA256:packet.zipSHA256.toUpperCase()});
+ assert.equal(receipt.archiveSHA256,packet.zipSHA256);assert.equal(receipt.project.id,f.project.id);
+ assert.equal(receipt.model,null);assert.equal(receipt.verification,'matched-issued-archive');
+ assert.equal(receipt.tasks[0].resultSHA256,packet.report.tasks[0].resultSHA256);
+ assert.equal(receipt.tasks[0].drawings.length,packet.sheets.length);assert.equal(receipt.professionalReceipt,false);
+ assert.equal((await receiveStageDelivery(packet.bytes)).verification,'package-internally-consistent');
+ await assert.rejects(receiveStageDelivery(packet.bytes,{expectedSHA256:'0'.repeat(64)}),/发布方/);
+ f.controller.edit(w=>{w.tasks[0].enabled=false;});await f.controller.run(options);
+ const changed=await f.export(),inactive=await receiveStageDelivery(changed.bytes,{expectedSHA256:changed.zipSHA256});
+ assert.equal(inactive.tasks[0].status,'disabled');assert.equal(inactive.tasks[0].calculationBook,null);
+ await assert.rejects(receiveStageDelivery(changed.bytes,{expectedSHA256:packet.zipSHA256}),/发布方/);
+});
+
+test('the receiver reads sheet and calculation input marks even when file inventories describe mixed revisions',async t=>{
+ const f=await fixture(t),first=await f.export();
+ f.controller.edit(w=>{w.tasks[0].input.totalHeadM+=1;});await f.controller.run(options);
+ const second=await f.export(),actual=await receiveStageDelivery(second.bytes);
+ assert.notEqual(first.report.tasks[0].inputSHA256,actual.tasks[0].inputSHA256);
+ const sheet=actual.tasks[0].drawings[0],book=actual.tasks[0].calculationBook;
+ for(const [file,message] of [[sheet.svg,/SVG/],[sheet.dxf,/DXF/],[book,/计算书/]]){
+  const old=await readBCFArchive(first.bytes),mixed=await readBCFArchive(second.bytes);
+  mixed.set(file.name,old.get(file.name));
+  const index=JSON.parse(decode.decode(mixed.get('delivery-index.json')));
+  const manifest=JSON.parse(decode.decode(mixed.get('manifest.json')));
+  function update(rows,name){const entry=rows.find(f=>f.name===name);entry.bytes=mixed.get(name).length;entry.sha256=sha(mixed.get(name));}
+  function write(name,value){mixed.set(name,new TextEncoder().encode(JSON.stringify(value,null,2)+'\n'));}
+  update(index.files,file.name);write('delivery-index.json',index);
+  update(manifest.files,file.name);update(manifest.files,'delivery-index.json');write('manifest.json',manifest);
+  const zipped=createDesignArchive([...mixed].map(([name,content])=>({name,content})));
+  await assert.rejects(receiveStageDelivery(zipped),message);
+ }
 });
