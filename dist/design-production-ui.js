@@ -453,10 +453,13 @@ function launch(){
   }finally{projectExportPending=false;renderMeta(controller.state());}
  });
  const getLegacyStore=()=>storePromise??=openProductionStore();
- async function getProjectStore({create=false}={}){
+ async function getProjectStore({create=false,forRestore=false}={}){
   const context=await contextPromise;let projectId=context.currentProjectId();
   if(!projectId&&create)projectId=(await context.ensureProjectContext({name:controller.state().workspace.name,stage:'S0'})).id;
   if(!projectId)throw new Error('请先选择项目；旧版本机工作可从“查看旧版本机工作”预览');
+  // Loading sets the store's expected revision. Only adopt that revision once
+  // this read has actually won and its snapshot has been applied to the editor.
+  if(forRestore)return createProductionProjectStore(await context.getPlatformLibrary(),projectId);
   if(!projectStore||projectStore.projectId!==projectId)projectStore=createProductionProjectStore(await context.getPlatformLibrary(),projectId);
   return projectStore;
  }
@@ -473,9 +476,9 @@ function launch(){
  }
  $('production-save').onclick=guarded(saveProjectInput);
  $('production-restore').onclick=guarded(async()=>{
-  const replacement=controller.beginReplacement(),store=await getProjectStore(),value=await store.load();
-  if(!controller.canReplace(replacement)){projectStore=null;notice('本机恢复已被较新的输入操作取代，当前工作保留。');return;}
-  if(!value)throw new Error('当前项目尚无生产输入快照；旧单槽可从“查看旧版本机工作”预览');controller.restore(value);savedGeneration=controller.state().generation;clearMigration();cloud.detach();renderAll();
+  const replacement=controller.beginReplacement(),store=await getProjectStore({forRestore:true}),value=await store.load();
+  if(!controller.canReplace(replacement)||readPlatformProjectContext().projectId!==store.projectId)return;
+  if(!value)throw new Error('当前项目尚无生产输入快照；旧单槽可从“查看旧版本机工作”预览');controller.restore(value);projectStore=store;savedGeneration=controller.state().generation;clearMigration();cloud.detach();renderAll();
   $('production-save-state').textContent='已恢复本项目生产输入 · 修订 '+store.revision()+'；计算结果待重新生成';notice('已恢复当前项目输入，计算成果需重新生成。');
  });
  if($('production-restore-legacy'))$('production-restore-legacy').onclick=guarded(async()=>{
@@ -504,13 +507,13 @@ function launch(){
  renderAll();
  void guarded(async()=>{
   const replacement=controller.beginReplacement(),context=await contextPromise,projectId=context.currentProjectId();if(!projectId)return;
-  const library=await context.getPlatformLibrary(),project=await library.get(projectId),store=await getProjectStore(),value=await store.load(),model=await context.loadProjectModel(projectId);
-  if(!controller.canReplace(replacement)){projectStore=null;notice('项目读取期间已有新输入，未自动覆盖；可点击恢复本机工作。');return;}
+  const library=await context.getPlatformLibrary(),project=await library.get(projectId),store=createProductionProjectStore(library,projectId),value=await store.load(),model=await context.loadProjectModel(projectId);
+  if(!controller.canReplace(replacement)||context.currentProjectId()!==projectId)return;
   latestModel=model;
   if(value){controller.restore(value);savedGeneration=controller.state().generation;$('production-save-state').textContent='已恢复本项目生产输入 · 修订 '+store.revision()+'；计算结果待重新生成';notice('已载入当前项目保存的生产输入；旧计算结果需重新生成。');}
   else if(model){controller.load(attachProductionProjectModel(engine.createDesignProduction({name:project.name}),model,{projectId}));savedGeneration=controller.state().generation;notice('已接入当前项目 BIM 文档第 '+model.revision+' 版。新增任务后请保存当前项目。');}
   else{controller.load(engine.createDesignProduction({name:project.name}));savedGeneration=controller.state().generation;notice('已进入“'+project.name+'”。本项目尚未关联模型，可先安排独立专业任务。');}
-  renderAll();
+  projectStore=store;renderAll();
   const prefix='#dxf-review?';
   if(location.hash.startsWith(prefix)){
    const params=new URLSearchParams(location.hash.slice(prefix.length));

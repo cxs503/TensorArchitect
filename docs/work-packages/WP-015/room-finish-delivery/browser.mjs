@@ -2,6 +2,7 @@ const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+const overlapRestore=process.argv.includes('--overlap-restore');
 const root=path.resolve(import.meta.dirname,'../../../../dist');
 if (!process.argv[2]) throw new Error('Supply an empty output directory for the synthetic downloads');
 const dir=path.resolve(process.argv[2]);
@@ -20,7 +21,17 @@ try {
   const filename=path.resolve(root,'.'+decodeURIComponent(url.pathname));
   if(!filename.startsWith(root+'/'))return route.abort();
   const mime={'.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
-  try{await route.fulfill({body:await fs.readFile(filename),contentType:mime[path.extname(filename)]??'application/octet-stream'});}
+  try{
+    let body=await fs.readFile(filename);
+    // In the optional timing regression, pause only the first model read after
+    // the final reload. The underlying library, snapshot and CAS are unchanged.
+    if(overlapRestore&&url.pathname==='/core/project/browser-context.js'){
+      const module=body.toString();
+      assert.ok(module.includes('export async function loadProjectModel('));
+      body=module.replace('export async function loadProjectModel(','async function readSavedModel(')+
+        '\nexport async function loadProjectModel(...args){ const wait=globalThis.__holdModel; if(wait){globalThis.__holdModel=false;await new Promise(r=>globalThis.__releaseFirstModel=r);} const value=await readSavedModel(...args);if(wait)globalThis.__modelReturned=true;return value;}';
+    }
+    await route.fulfill({body,contentType:mime[path.extname(filename)]??'application/octet-stream'});}
   catch{await route.fulfill({status:404,body:''});}
  });
  const page=await context.newPage();
@@ -73,11 +84,17 @@ try {
  await run();
  assert.ok((await task.locator('[data-task-status]').textContent()).includes('阻断'));
  await choose();await run();await download('changed');
+ if(overlapRestore)await page.addInitScript(()=>{globalThis.__holdModel=true;});
  await page.goto(url);
+ if(overlapRestore)await page.waitForFunction(()=>typeof globalThis.__releaseFirstModel==='function');
  await page.locator('#production-restore').click();
  await page.waitForFunction(()=>document.querySelector('#production-save-state').textContent.includes('已恢复'));
+ if(overlapRestore){
+  await page.evaluate(()=>globalThis.__releaseFirstModel());
+  await page.waitForFunction(()=>globalThis.__modelReturned);
+ }
  await run();await download('restored');
  assert.deepEqual(errors,[]);
- const receipt={engine:browser.version(),downloads:['before','changed','restored'],project:ids[0],document:ids[1],initialMissingDataBlocked:true,duplicateTasks:0,staleDownloads:0,oldResultBlockedAfterGenericRebind:true,pageErrors:errors};
+ const receipt={overlapRestore,engine:browser.version(),downloads:['before','changed','restored'],project:ids[0],document:ids[1],initialMissingDataBlocked:true,duplicateTasks:0,staleDownloads:0,oldResultBlockedAfterGenericRebind:true,pageErrors:errors};
  await fs.writeFile(dir+'/browser.json',JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify(receipt));
 }catch(error){console.error(error);process.exitCode=1;}finally{await browser.close();}

@@ -93,5 +93,27 @@
     }
   ],
   "engineeringApproved": false,
-  "siteDeployment": "not performed"
+  "siteDeployment": "not performed",
+  "overlappingRestore": {
+    "originalError": "After a manual restore accepted production revision 3, an earlier automatic read discarded its store reference. Saving for export rejected the existing workspace as unread.",
+    "fixed": "A load uses a private candidate store. Only the successful restore publishes its expected revision.",
+    "timingControl": "Synthetic browser option --overlap-restore delays only the first real model read after reload. The manual restore finishes before the first read resumes.",
+    "browser": {
+      "overlapRestore": true,
+      "engine": "156.0.8078.79",
+      "downloads": [
+        "before",
+        "changed",
+        "restored"
+      ],
+      "project": "platform-11b6d6b7-dd91-4158-96d5-cda8dbed6092",
+      "document": "document-61c42c2d-992a-43a9-a1c0-e26611ceb6cb",
+      "initialMissingDataBlocked": true,
+      "duplicateTasks": 0,
+      "staleDownloads": 0,
+      "oldResultBlockedAfterGenericRebind": true,
+      "pageErrors": []
+    },
+    "resultSHA256AfterRestore": "ec0477e098af207a05a6d7c49892457e00e8f38faaeda7ad52a4b0dfb408a311"
+  }
 }
