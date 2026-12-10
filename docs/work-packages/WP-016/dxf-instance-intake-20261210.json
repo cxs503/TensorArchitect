@@ -1,0 +1,17 @@
+{
+  "baseline": "eb28f84b79f90b4d16db1113314376f13914b8f5",
+  "branch": "agent/bim-cad/dxf-instance-intake-20261210",
+  "issue": 54,
+  "workPackages": ["WP-007", "WP-016"],
+  "requirements": ["REQ-003", "REQ-004", "REQ-006", "REQ-027"],
+  "scenarios": ["SCN-003", "SCN-006"],
+  "scope": "Synthetic actual DXF file read and separate edit/save/reopen via ezdxf; bounded modelspace candidate geometry and attribute values, not full scenario acceptance.",
+  "environment": {"ezdxf": "1.4.4", "checkout": "isolated detached no-checkout worktree at exact SHA; new scoped files only"},
+  "execution": {"command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_instance_intake.py' -v", "passed": 4, "failed": 0, "exitCode": 0},
+  "independentOracle": "Hand-composed two 90-degree block rotations, nonzero base points and anisotropic scales; first line endpoints (0.7,2.4,0) and (0.5,2.4,0) m; edited end (0.4,2.4,0) m; distinct instance handle paths and inherited layer; Chinese attribute A to B; original file bytes unchanged.",
+  "negativeCases": ["unitless INSUNITS rejected", "nonplanar line rejected", "circle, bulge, mixed-unit block and array explicitly omitted; no success claim"],
+  "retainedFailures": ["Direct git ls-remote: DNS could not resolve github.com. First commit reconstruction did not match; corrected signature continuation recovered exact commit hash and created isolated worktree.", "npm run plan:check and npm run plan:render -- --check each exit 254 (ENOENT package.json in no-checkout worktree); full repository gates not executed locally."],
+  "remaining": ["Exact PR CI and full repository planning checks", "Integrate candidate report into existing project source flow and register test discovery via integration owner", "Native DWG/SKP/IFC, paper space, styling, print, GUI receiving software, broader entity geometry and source units", "Private actual project acceptance by integration owner"],
+  "engineeringApproved": false,
+  "fullScenarioVerified": false
+}
