@@ -10,7 +10,23 @@ const ref=(v,n)=>text(v,n,500);
 const area=r=>r.width*r.depth;
 const endX=r=>r.x+r.width,endY=r=>r.y+r.depth;
 const touches=(a,b)=>Math.min(endX(a),endX(b))-Math.max(a.x,b.x)>=-EPS&&Math.min(endY(a),endY(b))-Math.max(a.y,b.y)>=-EPS;
-const overlaps=(a,b)=>Math.min(endX(a),endX(b))>Math.max(a.x,b.x)&&Math.min(endY(a),endY(b))>Math.max(a.y,b.y);
+// Compare coordinates as the decimal values in the model JSON. Binary addition
+// alone can put a shared edge inside its neighbour, or erase a small real overlap.
+function decimalParts(value) {
+  const [mantissa, exponent = '0'] = String(value).split('e');
+  const [whole, fraction = ''] = mantissa.split('.');
+  return {coefficient: BigInt(whole + fraction), power: Number(exponent) - fraction.length};
+}
+function endPast(start, length, boundary) {
+  const sum = start + length;
+  if (Math.abs(sum - boundary) > 2 * Number.EPSILON * Math.max(sum, boundary)) return sum > boundary;
+  const values = [start, length, boundary].map(decimalParts);
+  const power = Math.min(...values.map(value => value.power));
+  const [origin, extent, edge] = values.map(value => value.coefficient * 10n ** BigInt(value.power - power));
+  return origin + extent > edge;
+}
+const overlaps = (a, b) => endPast(a.x, a.width, b.x) && endPast(b.x, b.width, a.x) &&
+  endPast(a.y, a.depth, b.y) && endPast(b.y, b.depth, a.y);
 function indexed(value,label,max){const m=new Map();for(const v of rows(value,label,max)){const key=ref(v.id,label+' id');if(m.has(key))fail('duplicate '+label+' id: '+key);m.set(key,v);}return m;}
 function pick(m,key,label){if(!m.has(key))fail(label+' not found: '+key);return m.get(key);}
 function rect(v,label){return {x:finite(v.x,label+' x',0,1000),y:finite(v.y,label+' y',0,1000),width:finite(v.width,label+' width',.000001,1000),depth:finite(v.depth,label+' depth',.000001,1000)};}
@@ -53,7 +69,7 @@ export async function measureRoomHorizontalFinishes(project,options){
     if(selected.has(space.id))fail('duplicate selected space');if(phase(space.id)==='demolished')fail('demolished space unsupported');selected.add(space.id);
     const level=pick(levels,space.levelId,'level'),building=pick(buildings,level.buildingId,'building'),room=rect(space,'space');
     finite(level.elevation,'level elevation',-100,500);finite(level.height,'level height',2,20);
-    if(endX(room)>finite(building.width,'building width',.2,1000)||endY(room)>finite(building.depth,'building depth',.2,1000))fail('space outside building');
+    if(endPast(room.x,room.width,finite(building.width,'building width',.2,1000))||endPast(room.y,room.depth,finite(building.depth,'building depth',.2,1000)))fail('space outside building');
     for(const other of spaces.values())if(other.id!==space.id&&other.levelId===level.id&&phase(other.id)!=='demolished'&&overlaps(room,rect(other,'other space')))fail('same-level base space overlap: '+space.id+' '+other.id);
     const origin=[finite(building.x,'building x',0,10000)+room.x,finite(building.y,'building y',0,10000)+room.y];
     const floor=surface(s.floor,room,origin,level,'floor'),ceiling=surface(s.ceiling,room,origin,level,'ceiling');

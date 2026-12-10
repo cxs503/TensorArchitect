@@ -1,6 +1,7 @@
 /** Actual professional calculators, with one discoverable production interface. */
 import {listStructuralDesignTools,runStructuralDesignTool} from './structural-design.js';
 import {listMepSystemDesignTools,runMepSystemDesignTool} from './mep-system-design.js';
+import {runHorizontalFinishProduction} from './interiors/horizontal-finish-production.js';
 import {listArchitecturalDesignTools,runArchitecturalDesignTool} from './architectural-design.js';
 import {listReinforcementDesignTools,runReinforcementDesignTool} from './reinforcement-design.js';
 import {listStructuralAdvancedTools,runStructuralAdvancedTool} from './structural-advanced-tools.js';
@@ -74,6 +75,7 @@ export async function runProductionTool(toolId,input){
  else if(listMepAdvancedTools().some(t=>t.id===toolId))result=await runMepAdvancedTool(toolId,input);
  else if(listBuildingThermalTools().some(t=>t.id===toolId))result=await runBuildingThermalTool(toolId,input);
  else if(listMepSystemDesignTools().some(t=>t.id===toolId))result=await runMepSystemDesignTool(toolId,input);
+ else if(toolId==='interiors.finishes'&&Object.hasOwn(input,'horizontalFinish'))result=await runHorizontalFinishProduction(input);
  else if(listArchitecturalDesignTools().some(t=>t.id===toolId))result=await runArchitecturalDesignTool(toolId,input);
  else if(toolId==='structure.frame3d.combinations'){
   if(Object.hasOwn(input,'model'))plain(input,['model','options'],'杆系模型包装');
