@@ -1,0 +1,50 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "date": "2026-12-10",
+  "base": "bbf0716e435a761f9f0fa97821708496d53c542e",
+  "scope": "Public synthetic ideal floating balanced three-phase source with unequal lumped phase-to-earth conductance/capacitance; single resistive earth fault",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7586976322",
+  "command": "node --test tests/electrical/it-first-earth-fault.test.mjs",
+  "runtime": "Node v22.16.0",
+  "acceptance": {
+    "normalizedErrorMax": 1e-10,
+    "reference": "Independent rectangular nodal equations; hand-calculated symmetrical bolted resistive and capacitive faults",
+    "invalidInputs": "reject"
+  },
+  "execution": {
+    "firstRun": {
+      "passed": 3,
+      "failed": 0,
+      "independentCases": 250,
+      "invalidCases": 17,
+      "maxNormalizedError": 3.410605131648481e-13
+    },
+    "manual": {
+      "phaseVoltageV": 230,
+      "frequencyHz": 50,
+      "conductancePerPhaseS": 0.00001,
+      "resistiveFaultCurrentA": 0.0069,
+      "healthyPhaseVoltageV": 398.37168574084177,
+      "capacitancePerPhaseF": 0.000001,
+      "capacitiveFaultCurrentA": 0.21676989309769576
+    }
+  },
+  "localBlobs": {
+    "source": "487a641d483711ab1da130b32f00c5ad35494f3e",
+    "test": "2de039ad4565c51121c79b05b69731945aa877e2"
+  },
+  "limitations": [
+    "Ideal source, common earth reference, steady state only; no source/line impedance, electrode potential, touch voltage, insulation-monitor dynamics, second fault or regulatory certification.",
+    "Input screening limits are synthetic and explicitly supplied; no official standard values assumed. Binary64 comparisons, plain data only.",
+    "Git ls-remote DNS exit 128; full local worktree and plan gates not executed. Exact CI and root registration needed."
+  ],
+  "integration": "Owner binds BIM circuits, verified phase-earth admittances, equipment and project limits; root test registration and task/output integration remain required."
+}
