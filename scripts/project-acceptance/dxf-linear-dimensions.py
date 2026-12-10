@@ -1,6 +1,7 @@
 """Inspect explicit modelspace XY linear DIMENSION geometry, never displayed values."""
 import argparse
 import hashlib
+import importlib.util
 import json
 import math
 from io import StringIO
@@ -36,20 +37,33 @@ def header_unit(raw):
     return units[0]
 
 
-def inspect(path, expected_sha):
+def inspect(path, expected_sha, unit_evidence=None, evidence_sha256=None):
     with Path(path).open('rb') as stream:
         raw = stream.read(MAX_BYTES + 1)
     digest = hashlib.sha256(raw).hexdigest()
     if not raw or len(raw) > MAX_BYTES or digest != expected_sha:
         raise ValueError('Source SHA256 mismatch or size outside scope')
-    unit = header_unit(raw)
+    if (unit_evidence is None) != (evidence_sha256 is None):
+        raise ValueError('Unit evidence path and independent SHA256 required together')
+    evidence = None
+    if unit_evidence is None:
+        declared_unit = unit = header_unit(raw)
+    else:
+        spec = importlib.util.spec_from_file_location('dxf_planar_intake', Path(__file__).with_name('dxf-instance-intake.py'))
+        planar = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(planar)
+        declared_unit = planar.explicit_insunits(raw)
+        if declared_unit != 0:
+            raise ValueError('External unit evidence cannot override nonzero INSUNITS')
+        evidence = planar.read_unit_evidence(unit_evidence, evidence_sha256, digest)
+        unit = evidence['insunits']
     factor = UNITS[unit]
     with tempfile.TemporaryDirectory() as tmp:
         frozen = Path(tmp) / 'source.dxf'
         frozen.write_bytes(raw)
         doc = ezdxf.readfile(frozen, errors='strict')
     audit = doc.audit()
-    if audit.errors or audit.fixes or doc.header.get('$INSUNITS') != unit:
+    if audit.errors or audit.fixes or doc.header.get('$INSUNITS') != declared_unit:
         raise ValueError('DXF audit or unit mismatch')
     records, omissions = [], []
     for count, e in enumerate(doc.modelspace(), 1):
@@ -102,7 +116,11 @@ def inspect(path, expected_sha):
                             'reviewRequired': True})
         except (ValueError, TypeError, KeyError, ezdxf.DXFError) as exc:
             omissions.append({**base, 'reason': str(exc)})
-    return {'sourceSHA256': digest, 'sourceBytes': len(raw), 'insunits': unit,
+    return {'sourceSHA256': digest, 'sourceBytes': len(raw), 'insunits': declared_unit, 'effectiveInsunits': unit,
+            'unitEvidence': evidence, 'unitEvidenceSHA256': evidence_sha256,
+            'unitEvidenceState': evidence['reviewState'] if evidence is not None else 'explicit-header',
+            'unitEvidenceTrust': 'caller-supplied review reference, not authenticated' if evidence is not None else None,
+            'coordinateBasis': 'source-local metric XY; evidence frame not applied',
             'metresPerUnit': factor, 'records': records, 'omissions': omissions,
             'scope': 'modelspace XY definition geometry only; paper space, nested dimensions and rendering not evaluated',
             'candidateOnly': True, 'intakeReady': False, 'engineeringApproved': False}
@@ -112,6 +130,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('--source-sha256', required=True)
+    parser.add_argument('--unit-evidence', type=Path)
+    parser.add_argument('--evidence-sha256')
     args = parser.parse_args()
-    print(json.dumps(inspect(args.source, args.source_sha256), ensure_ascii=True, allow_nan=False, indent=2))
+    print(json.dumps(inspect(args.source, args.source_sha256, args.unit_evidence, args.evidence_sha256), ensure_ascii=True, allow_nan=False, indent=2))
     raise SystemExit(2)

@@ -1,0 +1,95 @@
+{
+  "format": "tensorarchitect-specialist-validation",
+  "schemaVersion": 1,
+  "baseline": "bbf0716e435a761f9f0fa97821708496d53c542e",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-005",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "scope": "Modelspace XY dimension definition geometry for explicit zero INSUNITS only with separately supplied source-bound unit evidence; no display rendering, semantic confirmation, coordinate mapping or private project acceptance.",
+  "runtime": "Python 3.13.5 / ezdxf 1.4.4",
+  "sourceBlobs": {
+    "scripts/project-acceptance/dxf-linear-dimensions.py": "19615ac1e82b2d674942c843cc8523af81ed0792",
+    "tests/project-acceptance/test_dxf_dimension_unit_evidence.py": "cd3b8a4dea5c4d060d8222e7511d4dda1380c77d",
+    "scripts/project-acceptance/dxf-instance-intake.py": "2523e7cb006c60962d7bb4a067ca2fae764041b0",
+    "tests/project-acceptance/test_dxf_linear_dimensions.py": "fccf7805404072837c106d71f18984a79980cde6"
+  },
+  "runs": [
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*dimension*.py' -v",
+      "passed": 4,
+      "failed": 0,
+      "seconds": 0.154,
+      "scope": "new suite only; prior suite not yet materialized"
+    },
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*dimension*.py' -v",
+      "passed": 9,
+      "failed": 0,
+      "seconds": 0.344,
+      "scope": "new four and prior five tests, exact baseline blobs"
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 254,
+      "error": "ENOENT package.json (incomplete checkout)"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 254,
+      "error": "ENOENT package.json (incomplete checkout)"
+    }
+  ],
+  "independentReference": {
+    "cases": 4,
+    "formats": [
+      "ASCII",
+      "binary"
+    ],
+    "units": [
+      "millimetres",
+      "feet"
+    ],
+    "lengthDrawingUnits": 5000,
+    "toleranceMetres": 1e-8,
+    "editMetres": [
+      5,
+      10
+    ]
+  },
+  "negativeCases": [
+    "missing sidecar or digest",
+    "wrong digest",
+    "conflicting review",
+    "unsupported unit",
+    "invalid coordinate frame",
+    "nonzero header override",
+    "stale source and stale evidence after actual edit/save/reopen"
+  ],
+  "retainedFailures": [
+    "git ls-remote: Could not resolve host github.com",
+    "first two reconstructed signed commit object hashes did not match; third matched exactly"
+  ],
+  "worktree": "exact detached no-checkout HEAD; dependency and existing test blob equality verified; no full checkout",
+  "engineeringApproved": false,
+  "intakeReady": false,
+  "readyForConstruction": false,
+  "deployed": false,
+  "privateInputs": false,
+  "remaining": [
+    "full exact CI",
+    "integration owner review",
+    "other associations remain nonzero-unit only",
+    "real project receiving acceptance"
+  ]
+}
