@@ -1,0 +1,132 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "initialDevelopmentBaseline": "654d33058fa9fec7c199a91967d2eadc19cb56a5",
+  "baseline": "b7f412e620f7bb8c53fdbf5bb7c9377356bae594",
+  "branch": "agent/mep/smoke-airflow-20261210",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7576002779",
+  "baselineRefresh": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7576071994",
+  "implementationBlob": "93850a6561c67bde92dfdcc4d4867d47ce2e1db8",
+  "testBlob": "344e7ec0906ce638c2989ad645b62f032ba5ba22",
+  "scope": "One unknown zone pressure, fixed sourced gauge pressure boundaries and constant air density; explicitly running supply/exhaust quadratic fan and duct curves plus signed effective opening flow. No normative defaults. All fixtures public synthetic.",
+  "method": {
+    "fan": "Pzone = Pboundary + s*(H0 - (fanK + ductK)*Q^2), s=+1 supply/-1 exhaust; bracket is intersection of pressure domains from provided Qmin/Qmax, no extrapolation",
+    "opening": "Qin = Cd*A*sign(Pboundary-Pzone)*sqrt(2*abs(Pboundary-Pzone)/rho)",
+    "mass": "Find zero of sum of signed flows by monotone scalar bisection",
+    "energy": "Boundary pressure work + fan air power - duct dissipation - opening dissipation = Pzone*volume balance. Air power is static pressure rise times volumetric flow; not electrical motor demand."
+  },
+  "thresholds": {
+    "referenceNormalizedError": 1e-8,
+    "volumeContinuityM3S": 1e-8,
+    "branchPressureResidualPa": 1e-7,
+    "normalizedEnergyResidual": 1e-8
+  },
+  "reference": [
+    "Four independent closed-form single-fan/one-opening cases with zero and shifted boundary pressures; eliminate Q^2.",
+    "Mixed supply/exhaust with two distinct opening boundaries: direct raw constitutive equations, independent finite-difference Newton in native test.",
+    "Independent SciPy 1.17.0 scipy.optimize.root on three simultaneous unknowns (Qs,Qe,P), equations 360-32*Qs^2-P=0, P+267-40*Qe^2=0, Qs-Qe+0.24*sign(25-P)*sqrt(2*abs(25-P)/1.2)+0.455*sign(-20-P)*sqrt(2*abs(-20-P)/1.2)=0. Start [3.3,2.5,-3], tol=1e-12.",
+    "Exact fan curve endpoint, explicit opening/pressure/flow failure, no common pressure domain and no feasible balanced point."
+  ],
+  "execution": {
+    "runtime": "Native Node v22.16.0",
+    "command": "node --test tests/hvac/smoke-airflow.test.mjs",
+    "exitCode": 0,
+    "tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "invalidInputs": 21,
+    "maxReferenceNormalizedError": 7.793702534937731e-16,
+    "maxVolumeContinuityResidualM3S": 4.440892098500626e-16,
+    "maxBranchPressureResidualPa": 9.947598300641403e-14,
+    "maxNormalizedEnergyResidual": 1.9594124865113986e-16,
+    "results": [
+      {
+        "case": "supply-zero",
+        "pressurePa": 57.14285714285715,
+        "fanFlowM3S": 2.9277002188455996,
+        "openingInwardFlowM3S": -2.9277002188455996,
+        "referencePressurePa": 57.142857142857146,
+        "referenceFlowM3S": 2.9277002188455996
+      },
+      {
+        "case": "supply-shifted",
+        "pressurePa": 52.71428571428571,
+        "fanFlowM3S": 3.0178043106110866,
+        "referencePressurePa": 52.714285714285715,
+        "referenceFlowM3S": 3.017804310611087
+      },
+      {
+        "case": "exhaust-zero",
+        "pressurePa": -57.14285714285715,
+        "fanFlowM3S": 2.9277002188455996,
+        "openingInwardFlowM3S": 2.9277002188455996
+      },
+      {
+        "case": "exhaust-shifted",
+        "pressurePa": -61.57142857142857,
+        "fanFlowM3S": 2.834733547569204
+      },
+      {
+        "case": "mixed",
+        "pressurePa": -2.849025914572004,
+        "supplyM3S": 3.367347926756363,
+        "exhaustM3S": 2.5697809930295032,
+        "openingInwardFlowsM3S": [
+          1.6350860796297277,
+          -2.4326530133565876
+        ],
+        "scipyReference": [
+          3.367347926756363,
+          2.5697809930295032,
+          -2.849025914572002
+        ],
+        "scipyResidual": [
+          5.773159728050814e-15,
+          0,
+          -4.440892098500626e-16
+        ],
+        "scipyConverged": true
+      },
+      {
+        "case": "larger opening 1.5m2 vs 0.5m2",
+        "pressurePa": 7.272727272727274,
+        "fanFlowM3S": 3.1333978072025612,
+        "status": "fail with explicit minimum 30 Pa, fan 4 m3/s and nonnegative opening inflow",
+        "converged": true
+      },
+      {
+        "case": "curve endpoint",
+        "pressurePa": 100,
+        "fanFlowM3S": 2,
+        "status": "pass-given-inputs"
+      }
+    ]
+  },
+  "retainedFailures": [
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git refs/heads/main",
+      "exitCode": 128,
+      "error": "Could not resolve host: github.com",
+      "impact": "Full local git checkout/worktree and full local planning/CI gates unavailable. Fixed remote branch with verified exact source/test blobs and native isolated local ESM tests."
+    }
+  ],
+  "limitations": [
+    "One isothermal well-mixed pressure node, constant density and fixed boundary pressures. Not a multi-zone pressure network, stack effect, buoyancy, smoke transport/tenability, stratified doorway exchange or transient fire model.",
+    "No fan startup/speed control, fan reverse flow, valve state selection, motor efficiency or actual equipment rating verification. Explicit active device/opening state only.",
+    "No building code limits inferred or regulatory acceptance, no project data or engineering approval."
+  ],
+  "pending": [
+    "npm run plan:check",
+    "npm run plan:render -- --check",
+    "Exact PR CI and native full repository regression",
+    "Integration owner registers nested test, connects real zone/door/fan/duct and common scenario/interlock/pressure reference source revisions, task and drawing results"
+  ]
+}
