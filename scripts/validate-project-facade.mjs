@@ -27,7 +27,13 @@ try{
   const origin='http://127.0.0.1:'+server.address().port;
   const entry=process.env.NATIVE_PLAYWRIGHT_ENTRY;
   const {chromium}=await import(entry?pathToFileURL(entry).href:'playwright');
-  browser=await chromium.launch({headless:true,executablePath:process.env.NATIVE_CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']});
+  const launch={headless:true,executablePath:process.env.NATIVE_CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-dev-shm-usage']};
+  if(process.env.NATIVE_CHROMIUM_MODULE){
+    const {default:installed}=await import(pathToFileURL(process.env.NATIVE_CHROMIUM_MODULE).href);
+    launch.executablePath=await installed.executablePath();
+    launch.args=installed.args;
+  }
+  browser=await chromium.launch(launch);
   report.browser=browser.version();
   const context=await browser.newContext({acceptDownloads:true,serviceWorkers:'block'});
   await context.route('**/*',r=>r.request().url().startsWith(origin+'/')||r.request().url().startsWith('blob:')?r.continue():r.abort());

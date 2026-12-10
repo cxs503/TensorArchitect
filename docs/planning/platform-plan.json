@@ -1846,7 +1846,9 @@
         "tests/project-pdf.test.mjs",
         "tests/sketch-intake.test.mjs",
         "tests/sketch-service.test.mjs",
-        "tests/sketchup-exchange.test.mjs"
+        "tests/sketchup-exchange.test.mjs",
+        "dist/studio.js",
+        "scripts/validate-project-facade.mjs"
       ]
     },
     {
