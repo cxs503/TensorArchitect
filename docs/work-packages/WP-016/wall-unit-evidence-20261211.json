@@ -1,0 +1,42 @@
+{
+  "baseline": "04d483e422e431458ba6a2d1db458544a02da33d",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "scope": "Public synthetic DXF finite selected wall strips; independent unit evidence for explicit zero INSUNITS only. Coordinate frame recorded, not applied. Candidate only.",
+  "criteria": {
+    "lengthMetres": 1e-8,
+    "areaM2": 1e-8,
+    "geometry": "16 independent mm/ft ASCII/binary rotation cases; 4 m x 0.25 m = 1 m², source-local centreline, save/reopen edit to 0.4 m thickness; stale and conflicting evidence, override, hidden/slanted/nonplanar rejection."
+  },
+  "commands": [
+    "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_wall*.py' -v",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "execution": {
+    "gitLsRemote": {
+      "exit": 128,
+      "error": "Could not resolve host: github.com"
+    },
+    "localFullCheckout": "blocked",
+    "specialistTests": "not yet executed",
+    "planning": "not yet executed",
+    "ci": "pending exact head"
+  },
+  "limitations": [
+    "No real project, no model write, no actual CAD/BIM receiving or approval.",
+    "Existing downstream opening/junction review still requires separate integration of optional unit evidence."
+  ]
+}
