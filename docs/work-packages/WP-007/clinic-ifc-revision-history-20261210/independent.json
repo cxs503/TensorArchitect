@@ -1,0 +1,42 @@
+{
+  "projectId": "bim-582cc1b5-69cd-4fd5-b6c2-dfcfa5ad1c94",
+  "documentId": "document-3a7af7f9-5d4e-4b75-8c4b-9e7d7b411fa7",
+  "modelRevisions": [
+    4,
+    5,
+    6
+  ],
+  "persistedDocumentRevisions": [
+    2,
+    3,
+    4
+  ],
+  "restoredAs": [
+    7,
+    8
+  ],
+  "electricalProductGuids": 2389,
+  "changedClassGuids": [
+    "3mlsJvN5541AmnAA2SD4t5"
+  ],
+  "unchangedHistoricalContent": true,
+  "cobieRowsPerStage": 5071,
+  "exactClassMatchesPerStage": [
+    2828,
+    2829
+  ],
+  "classConflictsPerStage": [
+    25,
+    24
+  ],
+  "drawnObjects": [
+    25,
+    25,
+    24
+  ],
+  "sourceVsDxfMaxMetres": 8.1352027336834e-09,
+  "finalComments": 2,
+  "bcfXmlValidated": 12,
+  "finalIssueStatus": "in-progress",
+  "engineeringApproved": false
+}

@@ -25,15 +25,42 @@ export function normalizeGeometryGuids(input) {
   }
   return guids;
 }
+function normalizeRevisionChange(record,model){
+  const fields=['previousModelId','previousName','previousSHA256','previousBytes','projectGuid','beforeRevision','commonGuids','removedGuids','addedGuids','classChanges','stepChanges','previousWithoutGuid','incomingWithoutGuid','links','issueIds','rebarIds'];
+  keys(record,fields,'IFC 换版记录');
+  const digest=text(record.previousSHA256,'旧文件 SHA-256',64);
+  if(!/^[a-f0-9]{64}$/.test(digest)||digest===model.sourceSHA256)bad('IFC 换版的源摘要无效');
+  const projectGuid=guid(record.projectGuid,'换版来源项目');
+  if(!projectGuid||!model.hierarchy.some(h=>h.ifcClass==='IFCPROJECT'&&h.guid===projectGuid))bad('IFC 换版来源项目不一致');
+  const out={previousModelId:id(record.previousModelId,'旧模型'),previousName:text(record.previousName,'旧 IFC 文件名',240),
+    previousSHA256:digest,previousBytes:integer(record.previousBytes,'原件字节数',1,FEDERATION_LIMITS.fileBytes),
+    projectGuid,beforeRevision:integer(record.beforeRevision,'换版起点',0)};
+  for(const key of ['commonGuids','removedGuids','addedGuids','classChanges','stepChanges','previousWithoutGuid','incomingWithoutGuid']){
+    out[key]=integer(record[key],'换版构件数',0,FEDERATION_LIMITS.elements);
+  }
+  if(out.commonGuids+out.addedGuids+out.incomingWithoutGuid!==model.elements.length||out.classChanges>out.commonGuids||out.stepChanges>out.commonGuids)bad('IFC 换版构件统计无效');
+  const objects=new Map(model.elements.map(e=>[e.expressId,e])),seen=new Set(),oldSteps=new Set();
+  out.links=array(record.links,'受影响的引用',FEDERATION_LIMITS.elements).map(link=>{
+    keys(link,['guid','previousExpressId','expressId','previousClass','previousGeometry','geometry'],'换版引用');
+    const expressId=integer(link.expressId,'当前 STEP 编号'),g=guid(link.guid,'换版构件');
+    const previousExpressId=integer(link.previousExpressId,'原 STEP 编号');
+    if(!g||objects.get(expressId)?.guid!==g||seen.has(g)||oldSteps.has(previousExpressId))bad('换版记录中的 GUID 或 STEP 编号不一致');
+    seen.add(g);oldSteps.add(previousExpressId);
+    return {guid:g,previousExpressId,expressId,previousClass:text(link.previousClass,'原 IFC 类别',100),previousGeometry:text(link.previousGeometry,'原几何状态',40),geometry:text(link.geometry,'接收几何状态',40)};
+  });
+  for(const [k,limit] of [['issueIds',500],['rebarIds',3600]])out[k]=array(record[k],'换版关联记录',limit).map(x=>id(x,'关联记录'));
+  return out;
+}
+
 export function normalizeIfcReferenceModel(input){
-  keys(input,['id','name','sourceName','sourceSHA256','sourceBytes','ifcSchema','importedAt','units','transform','visible','hierarchy','georeference','elements','diagnostics','parser','geometryGuids'],'IFC 参考模型');
+  keys(input,['id','name','sourceName','sourceSHA256','sourceBytes','ifcSchema','importedAt','units','transform','visible','hierarchy','georeference','elements','diagnostics','parser','geometryGuids','revisionChange'],'IFC 参考模型');
   const out={id:id(input.id,'参考模型'),name:text(input.name,'参考模型名称',200),sourceName:text(input.sourceName,'IFC 文件名',240),sourceSHA256:text(input.sourceSHA256,'源文件 SHA-256',64),sourceBytes:integer(input.sourceBytes,'IFC 文件大小',1,FEDERATION_LIMITS.fileBytes),ifcSchema:text(input.ifcSchema,'IFC 模式',80),importedAt:text(input.importedAt,'导入时间',40),units:{},transform:normalizeFederationTransform(input.transform),visible:input.visible!==false};
   if(!/^[a-f0-9]{64}$/.test(out.sourceSHA256))bad('IFC 源文件 SHA-256 无效');if(!Number.isFinite(Date.parse(out.importedAt)))bad('IFC 导入时间无效');
   keys(input.units,['lengthName','lengthScaleToMetres','propertyValues'],'IFC 单位');out.units={lengthName:text(input.units.lengthName,'源长度单位',100),lengthScaleToMetres:num(input.units.lengthScaleToMetres,'长度换算',1e-12,1e12),propertyValues:text(input.units.propertyValues,'属性单位说明',200)};
   out.parser=text(input.parser,'IFC 解析器',100);
   const hierarchyIds=new Set();out.hierarchy=array(input.hierarchy??[],'空间层级',FEDERATION_LIMITS.elements).map(h=>{keys(h,['expressId','guid','ifcClass','name','parentExpressId','elevation'],'空间层级');const expressId=integer(h.expressId,'层级 STEP ID');if(hierarchyIds.has(expressId))bad('空间层级 ID 重复');hierarchyIds.add(expressId);return {expressId,guid:guid(h.guid,'层级'),ifcClass:text(h.ifcClass,'层级类别',100),name:text(h.name,'层级名称',500),parentExpressId:h.parentExpressId==null?null:integer(h.parentExpressId,'父级 STEP ID'),elevation:h.elevation==null?null:num(h.elevation,'原始标高')};});
   out.georeference=array(input.georeference??[],'地理定位',30).map(g=>{keys(g,['ifcClass','expressId','attributes'],'地理定位');const attributes=plain(g.attributes,'地理定位属性');if(Object.keys(attributes).length>40)bad('地理定位属性过多');return {ifcClass:text(g.ifcClass,'定位类别',100),expressId:integer(g.expressId,'定位 STEP ID'),attributes:Object.fromEntries(Object.entries(attributes).map(([k,v])=>[text(k,'定位属性名',100),value(v)]))};});
-  const selection=input.geometryGuids===undefined?null:normalizeGeometryGuids(input.geometryGuids);
+  const selection=input.geometryGuids===undefined?null:Array.isArray(input.geometryGuids)&&!input.geometryGuids.length?new Set():normalizeGeometryGuids(input.geometryGuids);
   if(selection)out.geometryGuids=[...selection];
   const ids=new Set(),guids=new Set();let vertices=0,triangles=0;
   out.elements=array(input.elements,'IFC 构件',FEDERATION_LIMITS.elements).map(e=>{
@@ -56,7 +83,9 @@ export function normalizeIfcReferenceModel(input){
   });
   if(selection)for(const g of selection)if(!guids.has(g))bad('选择的 GUID 不在此 IFC 构件清单中：'+g);
   if(vertices>FEDERATION_LIMITS.vertices||triangles>FEDERATION_LIMITS.triangles)bad('IFC 参考模型总几何超过当前上限；未截断导入');
-  out.diagnostics=array(input.diagnostics??[],'IFC 导入诊断',FEDERATION_LIMITS.elements+100).map(d=>{keys(d,['severity','code','message','expressId'],'IFC 诊断');return {severity:['info','warning','error'].includes(d.severity)?d.severity:bad('诊断级别无效'),code:text(d.code,'诊断代码',100),message:text(d.message,'诊断说明',2000),expressId:d.expressId==null?null:integer(d.expressId,'诊断 STEP ID')};});return out;
+  out.diagnostics=array(input.diagnostics??[],'IFC 导入诊断',FEDERATION_LIMITS.elements+100).map(d=>{keys(d,['severity','code','message','expressId'],'IFC 诊断');return {severity:['info','warning','error'].includes(d.severity)?d.severity:bad('诊断级别无效'),code:text(d.code,'诊断代码',100),message:text(d.message,'诊断说明',2000),expressId:d.expressId==null?null:integer(d.expressId,'诊断 STEP ID')};});
+  if(input.revisionChange!==undefined)out.revisionChange=normalizeRevisionChange(input.revisionChange,out);
+  return out;
 }
 export function normalizeBimFederation(input,_project){keys(input,['schemaVersion','models'],'BIM 联邦模型');if(input.schemaVersion!==1)bad('BIM 联邦模型版本不受支持');const models=array(input.models,'IFC 模型',FEDERATION_LIMITS.models).map(normalizeIfcReferenceModel),ids=new Set();let v=0,t=0,e=0;for(const m of models){if(ids.has(m.id))bad('参考模型 ID 重复');ids.add(m.id);e+=m.elements.length;for(const x of m.elements){v+=(x.mesh?.positions.length??0)/3;t+=(x.mesh?.indices.length??0)/3;}}if(e>FEDERATION_LIMITS.elements||v>FEDERATION_LIMITS.vertices||t>FEDERATION_LIMITS.triangles)bad('联邦模型总规模超过当前范围；请拆分工作集');return {schemaVersion:1,models};}
 export const federationObjectId=(modelId,expressId)=>'IFCREF:'+modelId+':'+expressId;

@@ -37,8 +37,11 @@ async function digest(data){return [...new Uint8Array(await crypto.subtle.digest
 export async function createBrowserIfcAPI(){const {IfcAPI}=await import('../vendor/web-ifc/web-ifc-api.js');const api=new IfcAPI();api.SetWasmPath(new URL('../vendor/web-ifc/',import.meta.url).href,true);await api.Init(undefined,true);return api;}
 
 /** Fully parses a source or rejects it. Missing/unsupported geometry remains an explicit element record. */
-export async function importIFCReference(input,{api:providedAPI,id,name,sourceName='reference.ifc',geometryGuids,now=()=>new Date().toISOString(),onProgress=()=>{}}={}){
-  const selection=geometryGuids===undefined?null:normalizeGeometryGuids(geometryGuids);
+export async function importIFCReference(input,{api:providedAPI,id,name,sourceName='reference.ifc',geometryGuids,inheritedGeometryGuids,now=()=>new Date().toISOString(),onProgress=()=>{}}={}){
+  if(geometryGuids!==undefined&&inheritedGeometryGuids!==undefined)throw new TypeError('请指定一种几何选择来源。');
+  const inherited=inheritedGeometryGuids!==undefined;
+  const requested=inherited?inheritedGeometryGuids:geometryGuids;
+  const selection=requested===undefined?null:inherited&&Array.isArray(requested)&&!requested.length?new Set():normalizeGeometryGuids(requested);
   const data=bytes(input);if(!data.length||data.length>FEDERATION_LIMITS.fileBytes)throw new RangeError('外部 IFC 文件须在 1 字节至 128 MiB 范围');
   const start=new TextDecoder().decode(data.subarray(0,1024));if(!/ISO-10303-21/i.test(start))throw new TypeError('仅支持 STEP IFC；请先解压 IFCZIP，或转换 IFCXML');
   const sha=await digest(data),api=providedAPI??await createBrowserIfcAPI();let modelID=-1;
@@ -117,6 +120,10 @@ export async function importIFCReference(input,{api:providedAPI,id,name,sourceNa
       if(!record.guid)diagnostic('GUID_MISSING','对象缺少 IFC GUID；仍保留 STEP ID，不能用于跨文件 GUID 协调。',n);
       if(!e.Representation&&!spatialIds.has(n))diagnostic('NO_REPRESENTATION','对象未提供 IFC 几何表示；已保留资料，视图不会补造实体。',n,'info');
       elements.push(record);if(i%25===0||i===productIds.length-1)onProgress({stage:'geometry',completed:i+1,total:productIds.length,triangles:totalTriangles});
+    }
+    if(inherited){
+      const present=new Set(elements.map(e=>e.guid));
+      for(const guid of selection)if(!present.has(guid))selection.delete(guid);
     }
     diagnostic('GEOMETRY_FRAME','网格以米和 Z 向上保存，已应用所有 IFC 放置矩阵；源属性和材料层厚度保留原始单位。',null,'info');
     return normalizeIfcReferenceModel({id:id??'IFC-'+sha.slice(0,16),name:name??sourceName.replace(/\.ifc$/i,''),sourceName,sourceSHA256:sha,sourceBytes:data.length,ifcSchema:api.GetModelSchema(modelID),importedAt:now(),units,transform:{translation:[0,0,0],rotationZ:0},visible:true,...(selection?{geometryGuids:[...selection]}:{}),hierarchy,georeference,elements,diagnostics,parser:'web-ifc 0.0.81 / single-thread WASM'});

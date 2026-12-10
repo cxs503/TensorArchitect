@@ -542,7 +542,27 @@ export async function bootBimWorkbench(documentRoot = document) {
     state.project=state.history[direction]();state.checks=null;state.dirtyForms=false;state.formDrafts.clear();for(const form of documentRoot.querySelectorAll('form[data-draft-key]'))form.dataset.dirty='false';session?.enqueue(state.project);render();toast(direction==='undo'?'已撤销修改':'已重做修改');
   }
   $('undo').onclick=()=>attempt(()=>travel('undo'));$('redo').onclick=()=>attempt(()=>travel('redo'));
-  workspace=installBimWorkspace({documentRoot,state,updateProject,page,download,toast,attempt,selectObject,clearFormDraft,captureForm,restoreForm,viewer,getDocumentId:()=>session?.record?.id||state.project?.id,
+  async function revisionStorage(receipt){
+    const active=session,saved=active?await active.flush():null;
+    const storage={platformProjectId:platformProject?.id??null,documentId:saved?.id??null,
+      observedDocumentRevision:saved?.revision??null,beforeDocumentRevision:null,afterDocumentRevision:null};
+    if(!saved||!library)return storage;
+    const records=await library.revisions(saved.id),byRevision=new Map(records.map(r=>[r.revision,r]));
+    for(const next of records){
+      const prior=byRevision.get(next.revision-1);
+      if(next.projectRevision!==receipt.afterRevision||prior?.projectRevision!==receipt.beforeRevision)continue;
+      const [a,b]=await Promise.all([library.getRevision(saved.id,prior.revision),library.getRevision(saved.id,next.revision)]);
+      if(a?.project.id!==receipt.projectId||b?.project.id!==receipt.projectId)continue;
+      const previous=a.project.bim?.federation?.models.find(m=>m.id===receipt.previous.id);
+      const current=b.project.bim?.federation?.models.find(m=>m.id===receipt.current.id);
+      if(previous?.sourceSHA256===receipt.previous.sha256&&current?.sourceSHA256===receipt.current.sha256&&current.revisionChange?.previousSHA256===previous.sourceSHA256){
+        Object.assign(storage,{beforeDocumentRevision:prior.revision,afterDocumentRevision:next.revision,
+          beforeDocumentSHA256:a.sha256,afterDocumentSHA256:b.sha256});break;
+      }
+    }
+    return storage;
+  }
+  workspace=installBimWorkspace({documentRoot,state,updateProject,page,download,toast,attempt,selectObject,clearFormDraft,captureForm,restoreForm,viewer,revisionStorage,flushSavedDocument:()=>session?.flush(),getDocumentId:()=>session?.record?.id||state.project?.id,
     openExample:(project,{guard=()=>true}={})=>documentOperation(async()=>{const verify=()=>{if(!guard())throw new Error('打开请求的目标已变化，较早返回的项目未替换当前文档。');};verify();if(library){const record=await library.create(project);verify();await openRecord(record);}else{verify();state.project=normalizeBuildingProject(project);state.history=createBimHistory(state.project);state.selection=null;render();}page('model');toast('项目已打开，原项目记录已保留');})});
   for(const button of documentRoot.querySelectorAll('[data-page]'))button.onclick=()=>page(button.dataset.page);
   $('open-library').onclick=()=>page('library');$('open-checks').onclick=()=>page('coordination');$('top-export').onclick=()=>page('delivery');

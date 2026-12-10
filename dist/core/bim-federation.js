@@ -26,6 +26,7 @@ export function importFederationReference(project, incoming) {
   if (!previous?.geometryGuids || previous.sourceSHA256 !== incoming.sourceSHA256)
     return applyFederationCommands(project,[{op:'add',model:incoming}]);
   const replacement = {...incoming, name:previous.name, visible:previous.visible, transform:previous.transform};
+  if(previous.revisionChange)replacement.revisionChange=previous.revisionChange;
   if (incoming.geometryGuids) {
     const selected = new Set(incoming.geometryGuids);
     const retained = new Set(previous.geometryGuids.filter(guid => !selected.has(guid)));
@@ -42,6 +43,81 @@ export function importFederationReference(project, incoming) {
     replacement.diagnostics = [...incoming.diagnostics,...previous.diagnostics.filter(d => prior.has(d.expressId) && geometryCodes.has(d.code))];
   }
   return applyFederationCommands(project,[{op:'replace',id:previous.id,model:replacement}]);
+}
+/** Prepare a single revision of one source model and its active cross-file references.
+ * Historical document snapshots and conversion provenance keep their original IDs. */
+export function prepareFederationRevision(project,modelId,candidate){
+  const previous=project.bim?.federation?.models.find(m=>m.id===modelId);
+  if(!previous)throw new RangeError('找不到待换版参考模型。');
+  const incoming=normalizeIfcReferenceModel(candidate);
+  if(previous.sourceSHA256===incoming.sourceSHA256)return {project,unchanged:true};
+  if(project.bim.federation.models.some(m=>m!==previous&&(m.id===incoming.id||m.sourceSHA256===incoming.sourceSHA256)))
+    throw new RangeError('该修订已作为另一个参考模型载入。');
+  const projectGuid=m=>{
+    const projects=m.hierarchy.filter(h=>h.ifcClass==='IFCPROJECT');
+    return projects.length===1?projects[0].guid:null;
+  };
+  const guid=projectGuid(previous);
+  if(!guid||guid!==projectGuid(incoming))throw new RangeError('两版必须具有同一个可核对的 IfcProject GUID。');
+  const before=new Map(previous.elements.filter(e=>e.guid).map(e=>[e.guid,e]));
+  const after=new Map(incoming.elements.filter(e=>e.guid).map(e=>[e.guid,e]));
+  const byId=new Map(previous.elements.map(e=>[federationObjectId(previous.id,e.expressId),e]));
+  const record={previousModelId:previous.id,previousName:previous.sourceName,previousSHA256:previous.sourceSHA256,
+    previousBytes:previous.sourceBytes,projectGuid:guid,beforeRevision:project.revision,
+    commonGuids:0,addedGuids:0,removedGuids:0,classChanges:0,stepChanges:0,
+    previousWithoutGuid:previous.elements.length-before.size,incomingWithoutGuid:incoming.elements.length-after.size,
+    links:[],issueIds:[],rebarIds:[]};
+  for(const [key,old] of before){
+    const next=after.get(key);
+    if(!next)continue;
+    record.commonGuids++;
+    if(next.expressId!==old.expressId)record.stepChanges++;
+    if(next.ifcClass!==old.ifcClass)record.classChanges++;
+  }
+  record.addedGuids=after.size-record.commonGuids;record.removedGuids=before.size-record.commonGuids;
+  const rebound=new Map(),missing=new Set();
+  function bind(id){
+    const old=byId.get(id);if(!old)return id;
+    if(rebound.has(id))return rebound.get(id);
+    const next=after.get(old.guid);
+    if(!next){missing.add(old.guid??id);return id;}
+    const destination=federationObjectId(incoming.id,next.expressId);
+    rebound.set(id,destination);
+    record.links.push({guid:old.guid,previousExpressId:old.expressId,expressId:next.expressId,previousClass:old.ifcClass,previousGeometry:old.geometryStatus,geometry:next.geometryStatus});
+    return destination;
+  }
+  const issues=project.bim.issues.map(issue=>{
+    if(!issue.elementIds.some(id=>byId.has(id)))return issue;
+    record.issueIds.push(issue.id);
+    return {...issue,elementIds:issue.elementIds.map(bind)};
+  });
+  const elements=project.bim.elements.map(element=>{
+    if(element.category!=='rebar')return element;
+    const host=element.properties.find(p=>p.set==='TA_Reinforcement'&&p.name==='HostId');
+    if(!host||!byId.has(host.value))return element;
+    record.rebarIds.push(element.id);
+    return {...element,properties:element.properties.map(p=>p===host?{...p,value:bind(p.value)}:p)};
+  });
+  if(missing.size)throw new RangeError('换版中有 '+missing.size+' 个已关联构件缺少可对应的 GUID，请先核对相关议题或宿主：'+[...missing].slice(0,10).join('、'));
+  const model={...incoming,visible:previous.visible,transform:previous.transform,revisionChange:record};
+  const models=project.bim.federation.models.map(m=>m.id===previous.id?model:m);
+  const result=normalizeBuildingProject({...project,revision:project.revision+1,provenance:{...project.provenance,geometryReviewed:false},
+    bim:{...project.bim,issues,elements,federation:{...project.bim.federation,models}}});
+  return {project:result,modelId:model.id,unchanged:false};
+}
+
+export function federationRevisionReceipt(project,modelId){
+  const m=project.bim?.federation?.models.find(item=>item.id===modelId),record=m?.revisionChange;
+  if(!record)throw new RangeError('此模型没有已登记的换版记录。');
+  const byId=new Map(m.elements.map(e=>[e.expressId,e]));
+  return {format:'tensorarchitect-ifc-revision-receipt',schemaVersion:1,projectId:project.id,
+    previous:{id:record.previousModelId,filename:record.previousName,sha256:record.previousSHA256,bytes:record.previousBytes},
+    current:{id:m.id,filename:m.sourceName,sha256:m.sourceSHA256,bytes:m.sourceBytes},ifcProjectGuid:record.projectGuid,
+    beforeRevision:record.beforeRevision,afterRevision:record.beforeRevision+1,
+    counts:Object.fromEntries(['commonGuids','addedGuids','removedGuids','classChanges','stepChanges','previousWithoutGuid','incomingWithoutGuid'].map(k=>[k,record[k]])),
+    issueIds:record.issueIds,rebarIds:record.rebarIds,links:record.links.map(link=>({...link,ifcClass:byId.get(link.expressId).ifcClass,
+      previousObjectId:federationObjectId(record.previousModelId,link.previousExpressId),objectId:federationObjectId(m.id,link.expressId)})),
+    engineeringApproved:false};
 }
 export function applyFederationCommands(input,commands,{expectedRevision}={}){
   const p=normalizeBuildingProject(input);if(!p.bim)throw new Error('先启用 BIM 项目');if(expectedRevision!==undefined&&p.revision!==expectedRevision)throw new Error('参考模型修改起点已过期');

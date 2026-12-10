@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {IfcAPI} from 'web-ifc';
 import {importIFCReference} from '../dist/core/bim-federation-import.js';
 import {normalizeBimFederation,normalizeIfcReferenceModel} from '../dist/core/bim-federation-schema.js';
-import {applyFederationCommands,importFederationReference,federationObjects,referenceBoxCandidate,referenceToBimElement,federationObjectId} from '../dist/core/bim-federation.js';
+import {applyFederationCommands,importFederationReference,prepareFederationRevision,federationRevisionReceipt,federationObjects,referenceBoxCandidate,referenceToBimElement,federationObjectId} from '../dist/core/bim-federation.js';
 import {createBimDemoProject,applyBimCommands,listBimObjects} from '../dist/core/bim-model.js';
 import {exportBIMBCF,importBIMBCF,readBCFArchive,createBimDelivery} from '../dist/core/bim-exchange.js';
 import {createBimDrawingView,createBimIssueDrawing} from '../dist/core/bim-drawings.js';
@@ -132,4 +132,54 @@ test('issue drawings project exactly the requested native and placed IFC objects
     changes:{elementIds:[id,federationObjectId(model.id,other.expressId)]}}]);
   assert.throws(()=>createBimIssueDrawing(partial,issue.id),/缺少可投影/);
   assert.throws(()=>createBimIssueDrawing(p,'missing'),/没有关联构件/);
+});
+
+
+test('IFC revision updates issue and reinforcement links by source GUID and preserves earlier document content',()=>{
+  const prior=models[1],column=prior.elements.find(e=>e.ifcClass==='IFCCOLUMN');
+  const originalId=federationObjectId(prior.id,column.expressId),newStep=1000001;
+  const p=applyFederationCommands(createBimDemoProject(),[{op:'add',model:prior},
+    {op:'transform',id:prior.id,transform:{translation:[2,4,6],rotationZ:30}},{op:'visibility',id:prior.id,visible:false}]);
+  const bar={id:'TEST-BAR',name:'Test reinforcement',category:'rebar',levelId:p.levels[0].id,
+    geometry:{kind:'segment',section:'circle',start:[0,0,0],end:[0,0,2],diameter:.016,wallThickness:0},
+    properties:[{set:'TA_Reinforcement',name:'HostId',type:'text',value:originalId,unit:''}]};
+  const stamp='2026-12-10T01:02:03.000Z',note={id:'REVIEW',author:'Coordinator',text:'Keep earlier finding',createdAt:stamp};
+  const issue={id:'REVISED-SOURCE',title:'Electrical review',status:'in-progress',priority:'high',discipline:'coordination',
+    createdAt:stamp,modifiedAt:stamp,comments:[note],elementIds:[originalId,bar.id]};
+  const a=applyBimCommands(p,[{op:'add',collection:'elements',value:bar},{op:'add',collection:'issues',value:issue}]);
+  const incoming=structuredClone(prior);incoming.id='IFC-QA-B';incoming.sourceSHA256='a'.repeat(64);incoming.sourceName='revision-B.ifc';
+  const newColumn=incoming.elements.find(e=>e.guid===column.guid);
+  newColumn.expressId=newStep;
+  for(let i=0;i<newColumn.mesh.positions.length;i+=3)newColumn.mesh.positions[i]+=.5;
+  const initial=serializeBuildingProject(a),result=prepareFederationRevision(a,prior.id,incoming),next=result.project;
+  const id=federationObjectId(incoming.id,newStep),after=next.bim.issues.find(i=>i.id===issue.id);
+  assert.deepEqual(after,{...a.bim.issues.find(i=>i.id===issue.id),elementIds:[id,bar.id]});
+  assert.equal(next.bim.elements.find(e=>e.id===bar.id).properties.find(v=>v.name==='HostId').value,id);
+  assert.equal(next.bim.federation.models[0].visible,false);assert.deepEqual(next.bim.federation.models[0].transform,a.bim.federation.models[0].transform);
+  const oldMesh=federationObjects(a,{includeHidden:true,objectIds:new Set([originalId])})[0];
+  const newMesh=federationObjects(next,{includeHidden:true,objectIds:new Set([id])})[0];
+  assert.ok(Math.abs(newMesh.bounds.min[0]-oldMesh.bounds.min[0]-.5*Math.cos(Math.PI/6))<1e-8);
+  assert.ok(Math.abs(newMesh.bounds.min[1]-oldMesh.bounds.min[1]-.25)<1e-8);
+  assert.equal(next.revision,a.revision+1);assert.equal(next.bim.federation.models.length,1);assert.equal(serializeBuildingProject(a),initial);
+  const restored=parseBuildingProject(serializeBuildingProject(next)),r=federationRevisionReceipt(restored,incoming.id);
+  assert.equal(r.counts.stepChanges,1);assert.deepEqual(r.issueIds,[issue.id]);assert.deepEqual(r.rebarIds,[bar.id]);
+  assert.equal(r.links.length,1);assert.equal(r.links[0].previousObjectId,originalId);assert.equal(r.links[0].objectId,id);
+  assert.equal(prepareFederationRevision(restored,incoming.id,incoming).project,restored);
+  const absent=structuredClone(incoming);absent.elements.find(e=>e.guid===column.guid).guid='0000000000000000000001';
+  assert.throws(()=>prepareFederationRevision(a,prior.id,absent),/已关联构件/);
+  const unrelated=structuredClone(incoming);unrelated.hierarchy.find(h=>h.ifcClass==='IFCPROJECT').guid='0000000000000000000002';
+  assert.throws(()=>prepareFederationRevision(a,prior.id,unrelated),/IfcProject GUID/);
+  assert.equal(serializeBuildingProject(a),initial);
+});
+
+test('inherited IFC geometry scope records deleted GUIDs without expanding to a full model',async()=>{
+  const source=models[1],data=fs.readFileSync(new URL(reference.fixtures[1].filename,root)),api=new IfcAPI();await api.Init();
+  try{
+    const present=source.elements.find(e=>e.mesh).guid,absent='0000000000000000000000';
+    const subset=await importIFCReference(data,{api,inheritedGeometryGuids:[absent,present]});
+    assert.deepEqual(subset.geometryGuids,[present]);assert.equal(subset.elements.filter(e=>e.mesh).length,1);
+    const empty=await importIFCReference(data,{api,inheritedGeometryGuids:[absent]});
+    assert.deepEqual(empty.geometryGuids,[]);assert.ok(empty.elements.every(e=>!e.mesh));assert.equal(empty.elements.length,source.elements.length);
+    await assert.rejects(importIFCReference(data,{api,geometryGuids:[absent]}),/GUID/);
+  }finally{api.Dispose();}
 });
