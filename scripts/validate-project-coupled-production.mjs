@@ -135,7 +135,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
             xml=ET.fromstring(z.read(drawing['svg']))
             meta=json.loads(xml.find('{http://www.w3.org/2000/svg}metadata').text)
             assert meta['id']==sheet['id'] and meta['sourceInputSHA256']==task['inputSHA256']
-            raw=z.read(drawing['dxf']).decode('ascii').splitlines()
+            raw=z.read(drawing['dxf']).decode('utf-8').splitlines()
             assert len(raw)%2==0 and raw[-2:]==['0','EOF']
             pairs=list(zip(raw[::2],raw[1::2])); entities=[]; current=None
             for code,value in pairs:

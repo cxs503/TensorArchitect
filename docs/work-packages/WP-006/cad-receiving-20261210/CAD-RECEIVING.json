@@ -1,0 +1,210 @@
+{
+  "versions": [
+    {
+      "version": "before-change",
+      "source": {
+        "sha256": "7a23c7393a9ae7f502a9531440d9b401f491770d749c3f0f9913c276e2e110c6",
+        "version": "AC1021",
+        "insertionUnits": 4,
+        "layers": [
+          "TA_FRAME",
+          "TA_TEXT",
+          "TA_TABLE",
+          "TA_SYSTEM",
+          "TA_GEOMETRY",
+          "TA_NOTE",
+          "0",
+          "Defpoints"
+        ],
+        "lineCount": 11,
+        "textCount": 12
+      },
+      "libreEdited": {
+        "sha256": "e0cf86fb62478f98c28b16d35d6d17e38a079ea7d994d327c4c1d41a38491a6d",
+        "version": "AC1021",
+        "insertionUnits": 4,
+        "layers": [
+          "0",
+          "TA_FRAME",
+          "TA_GEOMETRY",
+          "TA_NOTE",
+          "TA_SYSTEM",
+          "TA_TABLE",
+          "TA_TEXT",
+          "Defpoints"
+        ],
+        "lineCount": 12,
+        "textCount": 12
+      },
+      "layerTextPositionHeightRotationExact": true,
+      "retainedOriginalEdgesAndLayer": true,
+      "addedGeometry": [
+        [
+          [
+            380.0,
+            16.0,
+            0.0
+          ],
+          [
+            385.0,
+            18.0,
+            0.0
+          ],
+          "0"
+        ]
+      ],
+      "slope": 0.01,
+      "freecadFCStdTextCount": 12,
+      "freecadReexportDXFTextCount": 0,
+      "archiveUnchanged": true,
+      "sourceArchiveSHA256": "63fa8c0d58b0fa5d3ec22b3e66fbf450f5e7585b96e09133735e397ee1e7d3ca",
+      "member": "drawings/plumbing/project-drainage-a752514b451d82ad2731dc4f6ecc8dd2-003.dxf",
+      "referencePlotXYmm": [
+        110,
+        158.5,
+        310,
+        156.5
+      ],
+      "plots": {
+        "source": {
+          "pages": 1,
+          "pageMM": [
+            420.158,
+            297.039
+          ],
+          "runMM": 200.04616580539277,
+          "slope": 0.010051867935618705,
+          "pdfSHA256": "888c9c91fdf2ef8c819dd12996008bf7b18feccb09f8f1a669b924235bf292bc",
+          "darkPixelsBelow128": 13316
+        },
+        "edited": {
+          "pages": 1,
+          "pageMM": [
+            420.158,
+            297.039
+          ],
+          "runMM": 200.04616580539277,
+          "slope": 0.010051867935618705,
+          "pdfSHA256": "92c66ebe293c9634d8c86d9b2a0efc5ac64e17d7a086b22b2c1beecf51332f24",
+          "darkPixelsBelow128": 13328
+        }
+      },
+      "sourcePrintImageSHA256": "775b9198dbb5a1bbd887bc800712106c9ee2c8c90608b861993a17254dd22665"
+    },
+    {
+      "version": "after-change",
+      "source": {
+        "sha256": "c2f3c99449d8c9f6af120c2a8298aab859b2c462d165c0877f62ef9cf6e25574",
+        "version": "AC1021",
+        "insertionUnits": 4,
+        "layers": [
+          "TA_FRAME",
+          "TA_TEXT",
+          "TA_TABLE",
+          "TA_SYSTEM",
+          "TA_GEOMETRY",
+          "TA_NOTE",
+          "0",
+          "Defpoints"
+        ],
+        "lineCount": 11,
+        "textCount": 12
+      },
+      "libreEdited": {
+        "sha256": "8778d7ae7b73cb79e23a705cbaf6321308353ff54d748aab04c27f0be36f08e1",
+        "version": "AC1021",
+        "insertionUnits": 4,
+        "layers": [
+          "0",
+          "TA_FRAME",
+          "TA_GEOMETRY",
+          "TA_NOTE",
+          "TA_SYSTEM",
+          "TA_TABLE",
+          "TA_TEXT",
+          "Defpoints"
+        ],
+        "lineCount": 12,
+        "textCount": 12
+      },
+      "layerTextPositionHeightRotationExact": true,
+      "retainedOriginalEdgesAndLayer": true,
+      "addedGeometry": [
+        [
+          [
+            380.0,
+            16.0,
+            0.0
+          ],
+          [
+            385.0,
+            18.0,
+            0.0
+          ],
+          "0"
+        ]
+      ],
+      "slope": 0.04,
+      "freecadFCStdTextCount": 12,
+      "freecadReexportDXFTextCount": 0,
+      "archiveUnchanged": true,
+      "sourceArchiveSHA256": "e31b9be6c382228510230ab4b254c2df710396f77800e0c2ab4c2c4b4cd543f2",
+      "member": "drawings/plumbing/project-drainage-a752514b451d82ad2731dc4f6ecc8dd2-003.dxf",
+      "referencePlotXYmm": [
+        110,
+        161.5,
+        310,
+        153.5
+      ],
+      "plots": {
+        "source": {
+          "pages": 1,
+          "pageMM": [
+            420.158,
+            297.039
+          ],
+          "runMM": 200.04616580539277,
+          "slope": 0.039995754899705735,
+          "pdfSHA256": "30daff9c4ce6f2e5bfcd3ff191611a3011cd4ac7dd3a1a47466aa86e7ba14093",
+          "darkPixelsBelow128": 13408
+        },
+        "edited": {
+          "pages": 1,
+          "pageMM": [
+            420.158,
+            297.039
+          ],
+          "runMM": 200.04616580539277,
+          "slope": 0.039995754899705735,
+          "pdfSHA256": "9d89b2620d05281b6ce1814c69c80819eaf678a957d95d93b895d8c89ec124c1",
+          "darkPixelsBelow128": 13420
+        }
+      },
+      "sourcePrintImageSHA256": "26b67ea56d4adbf4788f0478ffedde34b29d9a16f9c2b8a35e30643bfabf4fa5"
+    }
+  ],
+  "LibreCADVersion": "2.2.1.6",
+  "LibreCADAppImageSHA256": "f2d86e6a40ec684b758c821eff3496a7d36e69f17519cde0b508a66d72c5754c",
+  "FreeCADVersion": "1.0.0",
+  "scope": "Two public synthetic longitudinal profiles, native CAD app operations and independent entity comparison.",
+  "printedOrSignedByNamedEngineeringRecipient": false,
+  "reproducedAtUTC": "2026-12-10",
+  "softwareSources": {
+    "libreCAD": "https://github.com/LibreCAD/LibreCAD/releases/tag/v2.2.1.6",
+    "freeCAD": "Debian 13 packaged FreeCAD 1.0.0+dfsg-8+deb13u3"
+  },
+  "method": [
+    "Use the two actual browser downloads in the WP-004 drainage evidence. Match the profile DXF to the gravity-drainage-profile SHA-256 and verify the archive SHA-256.",
+    "For each untouched DXF use LibreCAD File > Open and File > Save Drawing As to a new DXF. Use line command and coordinates 380,16 and 385,18 in mm. Save, File > Close, reopen saved DXF. Independently compare all original LINE endpoints, TEXT content, layer, insertion, height and rotation and verify the one additional line.",
+    "Use LibreCAD dxf2pdf -m -s 1 -c -p 420x297 -o output.pdf input.dxf on both original and reopened DXF. Rasterize each page and inspect the CJK title and levels, plot scale, revision and profile. Measure the unique long inclined path in the vector PDF in points and convert to mm using 25.4/72.",
+    "FreeCAD Draft importDXF.open with text import enabled and built-in DXF reader. Add a removable Part line to new TA_REVIEW layer. Save as FCStd, close, reopen and compare line/labels. Re-export the doc via default C++ DXF writer, reopen, retain its omitted text and layer result as a failure."
+  ],
+  "observedFailures": [
+    "Initial AC1015 + escaped Unicode loaded literal character escapes as FreeCAD text.",
+    "UTF-8 AC1021 corrected native text; prior plain STANDARD style had missing CJK glyphs in LibreCAD. Missing explicit DWGCODEPAGE correlated in repeated A/B with LibreCAD re-saving INSUNITS as unitless. Without explicit layer lineweights printed strokes were extremely faint.",
+    "FreeCAD native document retained all 12 text entities. The FreeCAD 1.0.0 default C++ DXF exporter dropped all 12 when re-exporting the imported Draft text objects and did not preserve all layer names. That exchange path failed."
+  ],
+  "limitations": [
+    "Public synthetic before/after profiles only, two CAD tools and their reported versions, A3 PDF not physical paper. Neither named project recipient approval nor full building or discipline acceptance. Fonts and receiving behavior can vary by installation."
+  ]
+}

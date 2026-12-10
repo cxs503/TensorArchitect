@@ -1,0 +1,97 @@
+{
+  "status": "passed",
+  "scope": "public synthetic gravity drainage variant; actual model and task stage outputs, no receiving sign-off",
+  "engine": "LibreDWG 0.15 WASM",
+  "enginePackageSHA256": "0dec9dc63b63f375d0208bc657a7875290f24e0631be1c40cf67e0ec1609d262",
+  "engineSourceCommit": "7e8ca3f6ac3eba20d012a291a812ec2bfb353156",
+  "packages": [
+    {
+      "stage": "before-change",
+      "sourceZipSHA256": "63fa8c0d58b0fa5d3ec22b3e66fbf450f5e7585b96e09133735e397ee1e7d3ca",
+      "sourceBatchSHA256": "8dd4d952ba93cd95e79d870ac5b63e7a48cb35a2e53cc66d4adb045a1dc504c0",
+      "drawings": [
+        {
+          "sheet": 1,
+          "sourceSHA256": "dfbf360498c8ca9ac07ae63803284042d3a689e23deddc6a10a3f2af35b6574f",
+          "dwgSHA256": "d2ecefc79f0ad7edffa6b436b45d4d56d321cf47ced3692f88c352d795f673d1",
+          "readbackSHA256": "fd073ac2347cf54b9b3810c1b59626219b5205ba9b996a8108f1bf25c8e08f83",
+          "entities": 181,
+          "texts": 63
+        },
+        {
+          "sheet": 2,
+          "sourceSHA256": "8a97208a5d4bdd03d8667beb19bd6031004a5920c675075c47f3b5260509b9ec",
+          "dwgSHA256": "9dfeef75e6a8e0f7f5da7d0b84e62817eb13173261f338c8ddf1d51378882cee",
+          "readbackSHA256": "8c102470cb99c5c34919f5ec7e72a7ec382001a727a47eb0feef7105aff1f03c",
+          "entities": 23,
+          "texts": 12
+        },
+        {
+          "sheet": 3,
+          "sourceSHA256": "7a23c7393a9ae7f502a9531440d9b401f491770d749c3f0f9913c276e2e110c6",
+          "dwgSHA256": "ec4d44fa4e8d2d5a8d2429b02671192f7bfc281f7972db15164abafd272e84cc",
+          "readbackSHA256": "f9b441eb5688ed1491e318bcf292f7adb00f3f85ba1e84a1b41790386c421fd6",
+          "entities": 23,
+          "texts": 12
+        }
+      ]
+    },
+    {
+      "stage": "after-change",
+      "sourceZipSHA256": "e31b9be6c382228510230ab4b254c2df710396f77800e0c2ab4c2c4b4cd543f2",
+      "sourceBatchSHA256": "a8b2ca30423bf550877ab4fa8228526177dad3432feb6942c5068a22831a9a7c",
+      "drawings": [
+        {
+          "sheet": 1,
+          "sourceSHA256": "1621838239b8aeb0db2441d7bc727b9d6b99c378582ffbd2f6247faff130183e",
+          "dwgSHA256": "464d849dc93c3c8f6b49e83e2679d008b88622d4258acf28a421ed43a0e22bc8",
+          "readbackSHA256": "ceb465650bc83b656a454355fd5df666944f9b3c9ca1cb37a6d3115f8e649449",
+          "entities": 181,
+          "texts": 63
+        },
+        {
+          "sheet": 2,
+          "sourceSHA256": "3c8c8dea35432824a9fdb37d91a1a503c0022ff259937c90a3d22f889e2e574a",
+          "dwgSHA256": "21ee97e697dee2cc3e8182dd37bc7e9598e2a8744026adce08f11729a9171f58",
+          "readbackSHA256": "13bc64020454f8b4ec2333358247d4932b4e2250c13d1d4ff73fc42cc95d943f",
+          "entities": 23,
+          "texts": 12
+        },
+        {
+          "sheet": 3,
+          "sourceSHA256": "c2f3c99449d8c9f6af120c2a8298aab859b2c462d165c0877f62ef9cf6e25574",
+          "dwgSHA256": "ea52b6b13789fb3b4a133e93cb2915304457b31885532e4e811eaedf8f9f2f3f",
+          "readbackSHA256": "ffd958bdc9264603a07e45fcebadfc79a715c203a53e1d5dcdb63ae2285e674d",
+          "entities": 23,
+          "texts": 12
+        }
+      ]
+    }
+  ],
+  "independent": {
+    "library": "ezdxf 1.4.5",
+    "sourceAndReadback": "AC1021 / UTF-8, INSUNITS=4 (mm), MEASUREMENT=1, DWGCODEPAGE=ANSI_1252",
+    "nativeDWG": "AC1032 (R2018), all converter and readback exit codes zero",
+    "fontReference": "noto-sans-sc / NotoSansCJKsc-Regular.otf (all TEXT entities)",
+    "layerWeightsHundredthMm": {
+      "TA_FRAME": 25,
+      "TA_TEXT": 18,
+      "TA_TABLE": 18,
+      "TA_SYSTEM": 25,
+      "TA_GEOMETRY": 25,
+      "TA_NOTE": 18
+    },
+    "profileSheetDropMmBeforeAfter": [
+      2,
+      8
+    ],
+    "drawingAuditErrorsAndFixes": [
+      0,
+      0
+    ],
+    "entities": 454,
+    "textEntities": 174,
+    "chineseTextEntities": 88
+  },
+  "boundary": "DWG read using the pinned LibreDWG engine. Ezdxf independently checks its DXF readback. Receiver font availability, plotting and signing are separate; supplementary-plane Unicode and literal DXF Unicode escape spellings are outside validated DWG text scope."
+}
