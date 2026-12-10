@@ -170,3 +170,4 @@ import './electrical/tt-earth-loop.test.mjs';
 import './electrical/tns-fault-envelope.test.mjs';
 import './electrical/it-first-earth-fault.test.mjs';
 import './electrical/protection-time-selectivity.test.mjs';
+import './electrical/it-second-metallic-fault.test.mjs';
