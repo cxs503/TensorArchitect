@@ -1,0 +1,86 @@
+{
+  "workPackage": "WP-018",
+  "requirements": [
+    "REQ-017",
+    "REQ-024",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-006"
+  ],
+  "base": "b7f412e620f7bb8c53fdbf5bb7c9377356bae594",
+  "branch": "agent/bim-cad/slab-penetration-20261210",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7576199506",
+  "runtime": "v22.16.0",
+  "localExecution": "git ls-remote DNS resolution failed; reconstructed exact signed commit object and detached no-checkout worktree HEAD. Restored actual unchanged production-data.js and verified its blob. Full checkout unavailable.",
+  "dependencyBlob": {
+    "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e"
+  },
+  "testedBlobs": {
+    "dist/core/mep-layout/slab-penetration.js": "7861d6b1d332c5ab4cf2135032857d03f4566781",
+    "tests/mep-layout/slab-penetration.test.mjs": "f5efad0dedab49bcd58b65d4e71b350a86a0ce58"
+  },
+  "commands": [
+    {
+      "command": "node --check dist/core/mep-layout/slab-penetration.js",
+      "exit": 0
+    },
+    {
+      "command": "node --test tests/mep-layout/slab-penetration.test.mjs - initial run",
+      "exit": 1,
+      "passed": 6,
+      "failed": 1,
+      "failure": "Negative fixture start changed to [0,0,1] but actual centreline still crossed slab interior; Missing expected rejection. Replaced that fixture with a vertical crossing at x=0.05 m whose radius extends outside the slab. No algorithm or tolerance relaxation.",
+      "output": "\nnot ok 7 - reject partial, near-horizontal or boundary crossings, unsupported or invalid inputs\n  ---\n  duration_ms: 1.347449\n  type: 'test'\n  location: 'tests/mep-layout/slab-penetration.test.mjs:44:1'\n  failureType: 'testCodeFailure'\n  error: 'Missing expected rejection.'\n  code: 'ERR_ASSERTION'\n  name: 'AssertionError'\n  operator: 'rejects'\n"
+    },
+    {
+      "command": "node --test tests/mep-layout/slab-penetration.test.mjs",
+      "exit": 0,
+      "passed": 7,
+      "failed": 0,
+      "independentReferences": 100,
+      "surfaceSamples": 38400,
+      "absoluteToleranceM": 1e-08
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 254,
+      "error": "ENOENT package.json; incomplete no-checkout worktree"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 254,
+      "error": "ENOENT package.json; incomplete no-checkout worktree"
+    }
+  ],
+  "reference": {
+    "method": "Analytic vertical/inclined pipe examples plus independent perpendicular radial basis, axial generator intersection with horizontal planes and deterministic surface sampling. Absolute extent error gate 1e-8 m.",
+    "syntheticExample": {
+      "outerDiameterM": 0.2,
+      "slabThicknessM": 0.3,
+      "dxOverDz": 0.5,
+      "insulationM": 0.025,
+      "radialAllowanceM": 0.025,
+      "requiredWidthM": 0.4854101966249684,
+      "requiredDepthM": 0.3,
+      "status": "clear-for-declared-crossing"
+    }
+  },
+  "negativeCases": [
+    "No opening, bare/insulation/installation non-containment and tolerance-band contact",
+    "Partial/endcap/near-horizontal/outer-edge crossings rejected",
+    "Nonrectangular or overlapping holes and unsupported object types rejected",
+    "Missing sources, unsupported phase/system, duplicate crossings and invalid dimensions rejected",
+    "Same-revision edited hole content rejected by expected SHA256"
+  ],
+  "limitations": [
+    "Public synthetic canonical project field subset only; caller must normalize actual complete project and verify authority.",
+    "Only full straight circular pipe crossings through explicit axis-aligned rectangular horizontal extrusions and rectangular through holes. Envelope based on exact horizontal extents of full flat-ended cylinder; allowance is explicit radial geometric expansion, not a regulatory clearance.",
+    "Candidate opening rectangle and plane corners are geometry-only; no reinforcement, structural capacity, firestop, installed sleeve, actual drilling or regulatory/engineering approval.",
+    "No automatic edits, no all-building coverage, no CAD/BIM receiver acceptance; shared integration and test registration by integration owner.",
+    "No private inputs or results, no merge or deployment."
+  ],
+  "scenarioAcceptance": false
+}
