@@ -207,11 +207,22 @@ def inspect(source, selection, selection_sha256, projection, projection_sha256, 
     perimeter=math.fsum(h['perimeterM'] for h in rings)
     if net<=TOL*perimeter:
         raise ValueError('Degenerate net area')
+    selected = {tuple(path) for ring in [s['outer'], *s['holes']] for path in ring}
+    unselected = [
+        {'handlePath': e['handlePath'], 'type': e['type'], 'effectiveLayer': e['effectiveLayer'],
+         'closedPolyline': e.get('closed', False)}
+        for path, e in records.items()
+        if e['type'] in ('LINE', 'LWPOLYLINE', 'POLYLINE') and path not in selected
+    ]
     return {'sourceSHA256':r['sourceSHA256'],'unitEvidenceSHA256':r['unitEvidenceSHA256'],
             'projectionEvidenceSHA256':r['projectionEvidenceSHA256'],'selectionSHA256':selection_sha256,
             'selectionSource':s['selectionSource'],'projectionEvidence':r['projectionEvidence'],
+            'insunits':r['insunits'],'effectiveInsunits':r['effectiveInsunits'],'metresPerUnit':r['metresPerUnit'],
+            'projectionCoordinateBasis':r['projectionCoordinateBasis'],
             'unitEvidence':r['unitEvidence'],'profile':rings[0]['profile'],'holes':[h['profile'] for h in rings[1:]],
             'rings':rings,'netAreaM2':net,'perimeterM':perimeter,'weldToleranceM':TOL,
+            'selectionScope':{'selectedGeometryCount':len(selected),'unselectedGeometry':unselected,
+                              'completeRoomBoundaryReviewed':False},
             'sourceOmissions':r['omissions'],'candidateOnly':True,'reviewStatus':'pending',
             'intakeReady':False,'engineeringApproved':False}
 

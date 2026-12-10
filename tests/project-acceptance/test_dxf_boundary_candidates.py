@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 import ezdxf
+from ezdxf.xclip import XClip
 
 SCRIPT=Path(__file__).resolve().parents[2]/'scripts/project-acceptance/dxf-boundary-candidates.py'
 spec=importlib.util.spec_from_file_location('boundary',SCRIPT)
@@ -149,6 +150,94 @@ class BoundaryCandidates(unittest.TestCase):
         self.assertAlmostEqual(r['netAreaM2'],13,places=8);self.assertFalse(r['intakeReady'])
         cli=subprocess.run([sys.executable,str(SCRIPT),str(path),'--selection',str(args[1]),'--selection-sha256',args[2], '--projection',str(args[3]),'--projection-sha256',args[4],'--unit-evidence',str(unit),'--evidence-sha256',unit_sha],capture_output=True,text=True)
         self.assertEqual(cli.returncode,2,cli.stderr);self.assertFalse(json.loads(cli.stdout)['engineeringApproved'])
+
+    def test_clipped_subtree_is_quarantined_in_both_intakes_and_disabled_clip_remains_available(self):
+        doc = self.doc()
+        room = doc.blocks.new('ROOM')
+        outline = room.add_lwpolyline([(0,0),(5,0),(5,4),(0,4)], close=True)
+        group = doc.blocks.new('GROUP')
+        inner = group.add_blockref('ROOM', (0,0,0))
+        clip = XClip(inner)
+        clip.set_block_clipping_path([(1,1),(2,2)])
+        top = doc.modelspace().add_blockref('GROUP', (10,20,0))
+        plain = doc.modelspace().add_blockref('ROOM', (30,20,0))
+        path = self.save(doc)
+        reopened = ezdxf.readfile(path)
+        read_clip = XClip(reopened.blocks['GROUP'].query('INSERT').first)
+        self.assertTrue(read_clip.is_clipping_enabled)
+        self.assertEqual({tuple(v) for v in read_clip.get_block_clipping_path().vertices},
+                         {(1.,1.),(2.,1.),(2.,2.),(1.,2.)})
+        subtree = [top.dxf.handle, inner.dxf.handle]
+        hidden_path = subtree + [outline.dxf.handle]
+        plain_path = [plain.dxf.handle, outline.dxf.handle]
+        planar, spatial = boundary._spatial._planar.inspect, boundary._spatial.inspect
+        for inspect in (planar, spatial):
+            with self.subTest(inspect=inspect.__module__):
+                r = inspect(path)
+                self.assertFalse(r['intakeReady'])
+                self.assertEqual([(row['handlePath'], row['subtreeNotInspected']) for row in r['omissions']],
+                                 [(subtree, True)])
+                self.assertIn('enabled', r['omissions'][0]['reason'])
+                self.assertEqual([row['handlePath'] for row in r['records'] if row['type']=='LWPOLYLINE'],
+                                 [plain_path])
+
+        def args_for(source, outer):
+            plane = self.plane(source)
+            plane['originMetres'] = [0,0,0]
+            p, p_sha = self.sidecar('xy-plane.json',plane)
+            s = {'sourceSHA256':sha(source),'unitEvidenceSHA256':None,'projectionEvidenceSHA256':p_sha,
+                 'selectionSource':'synthetic outer boundary selection','outer':[outer],'holes':[]}
+            sidecar, digest = self.sidecar('rings.json',s)
+            return source, sidecar, digest, p, p_sha
+
+        with self.assertRaisesRegex(ValueError, 'absent or unsupported'):
+            boundary.inspect(*args_for(path, hidden_path))
+        self.assertEqual(boundary.inspect(*args_for(path, plain_path))['netAreaM2'],20)
+        read_clip.disable_clipping()
+        disabled = self.save(reopened,'disabled.dxf',fmt='bin')
+        self.assertFalse(XClip(ezdxf.readfile(disabled).blocks['GROUP'].query('INSERT').first).is_clipping_enabled)
+        for inspect in (planar, spatial):
+            r = inspect(disabled)
+            self.assertEqual(r['omissions'],[])
+            self.assertIn(hidden_path,[row['handlePath'] for row in r['records']])
+        self.assertEqual(boundary.inspect(*args_for(disabled, hidden_path))['netAreaM2'],20)
+
+    def test_unresolved_filter_is_quarantined_and_unrelated_extension_dictionary_is_preserved(self):
+        doc = self.doc()
+        block = doc.blocks.new('PART')
+        line = block.add_line((0,0),(1,0))
+        m = doc.modelspace()
+        malformed = m.add_blockref('PART',(0,0))
+        malformed.new_extension_dict().add_dictionary('ACAD_FILTER').add_xrecord('SPATIAL')
+        good = m.add_blockref('PART',(3,0))
+        good.new_extension_dict().add_xrecord('USER_NOTE')
+        source = self.save(doc)
+        for inspect in (boundary._spatial._planar.inspect, boundary._spatial.inspect):
+            report = inspect(source)
+            self.assertEqual(len(report['omissions']),1)
+            omitted = report['omissions'][0]
+            self.assertIn('unresolved',omitted['reason'])
+            self.assertTrue(omitted['subtreeNotInspected'])
+            self.assertEqual(omitted['handlePath'],[malformed.dxf.handle])
+            self.assertEqual([row['handlePath'] for row in report['records'] if row['type']=='LINE'],
+                             [[good.dxf.handle,line.dxf.handle]])
+
+    def test_unselected_supported_hole_is_visible_separately_from_source_omissions(self):
+        doc, outer, hole = self.fixture()
+        path = self.save(doc)
+        partial = boundary.inspect(*self.args(path,outer))
+        complete_selection = boundary.inspect(*self.args(path,outer,[[hole]]))
+        self.assertEqual(partial['netAreaM2'],14)
+        self.assertEqual(complete_selection['netAreaM2'],13)
+        self.assertEqual(partial['selectionScope']['unselectedGeometry'],
+                         [{'handlePath':hole,'type':'LWPOLYLINE','effectiveLayer':'0','closedPolyline':True}])
+        self.assertEqual(partial['selectionScope']['selectedGeometryCount'],len(outer))
+        self.assertEqual(complete_selection['selectionScope']['unselectedGeometry'],[])
+        self.assertFalse(complete_selection['selectionScope']['completeRoomBoundaryReviewed'])
+        self.assertEqual([e['type'] for e in partial['sourceOmissions']],['CIRCLE'])
+        self.assertEqual(partial['sourceOmissions'],complete_selection['sourceOmissions'])
+        self.assertEqual((partial['insunits'],partial['effectiveInsunits'],partial['metresPerUnit']),(6,6,1.0))
+        self.assertIn('source-local',partial['projectionCoordinateBasis'])
 
 
 if __name__=='__main__':
