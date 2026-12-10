@@ -170,7 +170,7 @@ def inspect(path, unit_evidence=None, evidence_sha256=None, projection=None, pro
             data['projection'] = projection_data
         records.append({**base, **data})
 
-    def walk(entities, transforms=(), parent=(), inherited='0', definitions=()):
+    def walk(entities, transforms=(), parent=(), inherited='0', definitions=(), parent_hidden=False):
         if len(parent) > MAX_DEPTH:
             raise ValueError('Block nesting limit exceeded')
         for e in entities:
@@ -178,6 +178,11 @@ def inspect(path, unit_evidence=None, evidence_sha256=None, projection=None, pro
             d, kind = e.dxf, e.dxftype()
             layer = inherited if d.layer == '0' else d.layer
             base = {'handlePath': list(key), 'sourceLayer': d.layer, 'effectiveLayer': layer, 'type': kind}
+            layer_entry = doc.layers.get(layer) if layer in doc.layers else None
+            hidden = (parent_hidden or bool(d.get('invisible', 0)) or layer_entry is None
+                      or layer_entry.is_off() or layer_entry.is_frozen())
+            if hidden:
+                base['hiddenOrUnresolvedDisplay'] = True
             # INSERT children are traversed only after validating the entire parent
             # placement; recursive/budget/identity errors must propagate globally.
             if kind == 'INSERT' and d.name.casefold() in definitions:
@@ -242,6 +247,15 @@ def inspect(path, unit_evidence=None, evidence_sha256=None, projection=None, pro
                             raise Rejected('unsupported 3D polyline vertex')
                         vertices.append(point(vertex.dxf.location, transforms))
                     emit(base, {'closed': bool(e.is_closed), 'vertexHandles': handles, 'pointsMetres': vertices})
+                elif kind == 'TEXT':
+                    if not ((d.halign in (0,1,2) and d.valign in (0,1,2,3)) or
+                            (d.halign == 4 and d.valign == 0)):
+                        raise Rejected('unsupported text alignment')
+                    alignment, anchor, end = e.get_placement()
+                    if end is not None or (alignment.name != 'LEFT' and not d.hasattr('align_point')):
+                        raise Rejected('text placement requires an explicit single alignment point')
+                    emit(base, {'text': d.text, 'alignment': alignment.name,
+                                'anchorMetres': point(anchor, transforms)})
                 elif kind in ('ATTRIB', 'ATTDEF'):
                     if e.has_embedded_mtext_entity or d.halign != 0 or d.valign != 0:
                         raise Rejected('multiline or non-baseline attribute')
@@ -259,8 +273,8 @@ def inspect(path, unit_evidence=None, evidence_sha256=None, projection=None, pro
             if children is not None:
                 block, matrix = children
                 # Attributes belong to the parent frame of INSERT, not its definition.
-                walk(e.attribs, transforms, key, layer, definitions)
-                walk(block, (*transforms, matrix), key, layer, (*definitions, d.name.casefold()))
+                walk(e.attribs, transforms, key, layer, definitions, hidden)
+                walk(block, (*transforms, matrix), key, layer, (*definitions, d.name.casefold()), hidden)
 
     walk(doc.modelspace())
     return {'sourceSHA256': source_sha, 'sourceBytes': len(raw),
@@ -269,7 +283,7 @@ def inspect(path, unit_evidence=None, evidence_sha256=None, projection=None, pro
             'unitEvidence': evidence, 'unitEvidenceSHA256': evidence_sha256,
             'projectionEvidence': plane, 'projectionEvidenceSHA256': projection_sha256,
             'projectionCoordinateBasis': 'source-local metric world coordinates, not the planar unit-evidence frame',
-            'scope': 'modelspace finite 3D straight geometry and baseline attribute anchors; no full semantic or intake acceptance',
+            'scope': 'modelspace finite 3D straight geometry, single-point TEXT and baseline attribute anchors; no full semantic or intake acceptance',
             'records': records, 'omissions': omissions, 'visitedEntities': visited, 'examinedPoints': points,
             'geometryEntitiesSupported': bool(records) and not omissions,
             'candidateOnly': True, 'intakeReady': False, 'allVisitedEntitiesSupported': False,

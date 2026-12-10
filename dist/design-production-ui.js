@@ -10,6 +10,7 @@ import {captureProductionBaseline,assertProductionBaselineCurrent,productionDeli
 import {createStructuralWorkflowController,structuralWorkflowPreviewHTML,createPlateWorkflowController,plateWorkflowPreviewHTML} from './project-structural-workflow-ui.js';
 import {createDrainageWorkflow, drainageCandidateText, drainageInputForm} from './project-drainage-workflow-ui.js';
 import {GRAVITY_DRAINAGE_TOOL} from './core/project-tasks/gravity-drainage-production.js';
+import {readDxfFootprintReview, footprintReviewSummary, stageFootprintReview, verifyCurrentIntakeSources} from './core/project-tasks/dxf-footprint-review.js';
 const SESSION_FORMAT='tensorarchitect-production-session';
 // Keep valid large workspaces and editors within the same raw-byte intake budget.
 const json=value=>{const compact=JSON.stringify(value);return compact.length>256*1024?compact+'\n':prettyJSON(value);};
@@ -115,9 +116,11 @@ export async function exportCurrentProjectProduction(controller,{saveCurrent,rea
  const unchanged=()=>{if(controller.state().generation!==start.generation)throw new Error('准备或核验交付期间输入已变化，旧包未下载；请重新运行当前输入');};
  await saveCurrent();unchanged();
  const initial=await readCurrent();unchanged();
+ await verifyCurrentIntakeSources(start.workspace.sources,initial.platformProject.id,initial.intake);unchanged();
  const baseline=await captureProductionBaseline({...initial,workspace:start.workspace});unchanged();
  const result=await controller.delivery({...options,projectBaseline:baseline});unchanged();
  const current=await readCurrent();unchanged();
+ await verifyCurrentIntakeSources(start.workspace.sources,current.platformProject.id,current.intake);unchanged();
  await assertProductionBaselineCurrent(baseline,{...current,workspace:controller.state().workspace});unchanged();
  return result;
 }
@@ -381,9 +384,10 @@ function launch(){
    const selection=readPlatformProjectContext();
    if(selection.projectId!==projectId)throw new Error('当前工程项目已切换，旧成果未下载');
    const library=await context.getPlatformLibrary(),platformProject=await library.get(projectId),buildingRecord=await context.loadProjectModel(projectId),productionRecord=await library.getWorkspace(projectId,'production');
+   const intake=controller.state().workspace.sources.some(s=>s.intakeRef)?await context.loadProjectIntake(projectId):null;
    const after=readPlatformProjectContext();
    if(after.projectId!==projectId||after.buildingDocumentId!==selection.buildingDocumentId)throw new Error('读取期间项目或模型选择已变化，旧成果未下载');
-   return {platformProject,selectedBuildingId:selection.buildingDocumentId,buildingRecord,productionRecord};
+   return {platformProject,selectedBuildingId:selection.buildingDocumentId,buildingRecord,productionRecord,intake};
   };
   const d=projectId?await exportCurrentProjectProduction(controller,{saveCurrent:saveProjectInput,readCurrent}):await controller.delivery();
   download('TensorArchitect-Design-Production.zip',d.bytes,'application/zip');
@@ -451,6 +455,30 @@ function launch(){
   else if(model){controller.load(attachProductionProjectModel(engine.createDesignProduction({name:project.name}),model,{projectId}));savedGeneration=controller.state().generation;notice('已接入当前项目 BIM 文档第 '+model.revision+' 版。新增任务后请保存当前项目。');}
   else{controller.load(engine.createDesignProduction({name:project.name}));savedGeneration=controller.state().generation;notice('已进入“'+project.name+'”。本项目尚未关联模型，可先安排独立专业任务。');}
   renderAll();
+  const prefix='#dxf-review?';
+  if(location.hash.startsWith(prefix)){
+   const params=new URLSearchParams(location.hash.slice(prefix.length));
+   const intakeId=params.get('intake'),revision=Number(params.get('revision')),sourceId=params.get('source'),packetId=params.get('packet');
+   const panel=$('production-footprint-review'),summary=$('production-footprint-summary'),add=$('production-footprint-add');
+   panel.hidden=false;
+   const readCurrent=async()=>{
+    if(context.currentProjectId()!==projectId)throw new Error('工程已切换，请返回资料页重新核对。');
+    const intake=await context.loadProjectIntake(projectId);
+    if(context.currentProjectId()!==projectId||intake?.id!==intakeId||intake?.storageRevision!==revision)throw new Error('资料修订已变化，请返回资料页重新核对。');
+    return {projectId,intake};
+   };
+   const {intake}=await readCurrent();
+   const review=await readDxfFootprintReview(intake,sourceId,packetId);
+   summary.textContent=footprintReviewSummary(review);add.disabled=!review.input;
+   add.onclick=guarded(async()=>{
+    add.disabled=true;
+    try{
+     const result=await stageFootprintReview(controller,{projectId,sourceId,packetId,intakeId,revision,readCurrent});
+     renderAll();notice(result.added?'已添加待审面积任务。运行后可查看平面复算与待核对项。':'已有同一来源任务，已保留原编辑。');
+     $('production-tasks').querySelector('[data-task="'+CSS.escape(result.taskId)+'"]')?.scrollIntoView({block:'nearest'});
+    }finally{add.disabled=false;}
+   });
+  }
  })();
  void cloud.refresh().catch(()=>renderCloud());
 }

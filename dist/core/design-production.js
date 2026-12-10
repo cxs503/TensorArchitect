@@ -40,7 +40,16 @@ export function normalizeDesignProduction(input){
  checkJSON(input);plain(input,['format','schemaVersion','name','revision','project','sources','parameters','tasks','reviews','requiredDisciplines','engineeringImports'],'设计生产工作区');
  if(input.format!==PRODUCTION_FORMAT||input.schemaVersion!==1)throw new TypeError('设计生产文件格式或版本不支持');if(!Number.isSafeInteger(input.revision)||input.revision<1)throw new TypeError('工作区修订须为正整数');
  const project=input.project===null?null:normalizeBuildingProject(input.project),requiredDisciplines=unique(rows(input.requiredDisciplines,'专业范围',10).map(v=>choice(v,disciplineIds,'专业')),'专业');if(!requiredDisciplines.length)throw new TypeError('至少选择一个专业');
- const sources=rows(input.sources,'资料来源',1000).map(s=>{plain(s,['id','name','format','version','sha256','status','note'],'资料');return {id:id(s.id),name:text(s.name,'资料名称',500),format:text(s.format,'资料格式',100),version:text(s.version,'资料版本',200,true),sha256:hash(s.sha256,'资料摘要',true),status:choice(s.status,['pending','received','selected','superseded'],'资料状态'),note:text(s.note??'','资料说明',4000,true)};});unique(sources.map(s=>s.id),'资料ID');
+ const sources=rows(input.sources,'资料来源',1000).map(s=>{
+  plain(s,['id','name','format','version','sha256','status','note','intakeRef'],'资料');
+  const source={id:id(s.id),name:text(s.name,'资料名称',500),format:text(s.format,'资料格式',100),version:text(s.version,'资料版本',200,true),sha256:hash(s.sha256,'资料摘要',true),status:choice(s.status,['pending','received','selected','superseded'],'资料状态'),note:text(s.note??'','资料说明',4000,true)};
+  if(s.intakeRef!==undefined){
+   const r=s.intakeRef;plain(r,['projectId','intakeId','documentId'],'项目资料引用');
+   source.intakeRef={projectId:id(r.projectId),intakeId:id(r.intakeId),documentId:id(r.documentId)};
+   hash(source.sha256,'项目资料原件摘要');
+  }
+  return source;
+ });unique(sources.map(s=>s.id),'资料ID');
  const parameters=rows(input.parameters,'参数登记',3000).map(p=>{
   plain(p,['id','label','discipline','kind','unit','value','status','source','confirmedBy','note'],'参数');const kind=choice(p.kind,['number','string','boolean','json'],'参数类型'),status=choice(p.status,['missing','provisional','confirmed'],'参数状态');
   if(status==='missing'&&p.value!==null)throw new TypeError('缺失参数必须为空值');if(status!=='missing'&&(p.value===null||kind!=='json'&&typeof p.value!==kind))throw new TypeError('参数值与类型不匹配');
@@ -48,7 +57,7 @@ export function normalizeDesignProduction(input){
   return {id:id(p.id),label:text(p.label,'参数名称',500),discipline:choice(p.discipline,disciplineIds,'参数专业'),kind,unit:text(p.unit,'参数单位',80),value:clone(p.value),status,source,confirmedBy,note:text(p.note??'','参数说明',4000,true)};
  });unique(parameters.map(p=>p.id),'参数ID');const parameterMap=new Map(parameters.map(p=>[p.id,p])),tools=new Map(listProductionTools().map(t=>[t.id,t]));
  const tasks=rows(input.tasks,'专业任务',64).map(t=>{
-  plain(t,['id','title','toolId','enabled','input','basis','projectKey','objectIds','spaceIds','dependsOn','bindings'],'任务');const toolId=text(t.toolId,'工具ID',160);if(!tools.has(toolId))throw new TypeError('尚未实现的任务工具 '+toolId);if(typeof t.enabled!=='boolean')throw new TypeError('任务启用状态须为布尔值');
+  plain(t,['id','title','toolId','enabled','input','basis','projectKey','objectIds','spaceIds','dependsOn','bindings','intakeSourceIds'],'任务');const toolId=text(t.toolId,'工具ID',160);if(!tools.has(toolId))throw new TypeError('尚未实现的任务工具 '+toolId);if(typeof t.enabled!=='boolean')throw new TypeError('任务启用状态须为布尔值');
   if(!t.input||typeof t.input!=='object'||Array.isArray(t.input))throw new TypeError('任务输入须为对象');
   const bindings=rows(t.bindings??[],'输入绑定',500).map(b=>{
    plain(b,['targetPath','source','targetUnit','conversion'],'输入绑定');const targetPath=pathParts(b.targetPath,'输入路径');plain(b.source,['kind','id','path','unit'],'输入来源');const kind=choice(b.source.kind,['parameter','task','project'],'绑定来源');
@@ -60,7 +69,10 @@ export function normalizeDesignProduction(input){
    return {targetPath,source,targetUnit,...(b.conversion!==undefined?{conversion:b.conversion}:{})};
   });
   for(let a=0;a<bindings.length;a++)for(let b=0;b<a;b++){const x=bindings[a].targetPath,y=bindings[b].targetPath;if(x.slice(0,Math.min(x.length,y.length)).every((p,i)=>p===y[i]))throw new TypeError('任务绑定路径重复或相互覆盖');}
-  return {id:id(t.id),title:text(t.title,'任务名称',500),toolId,enabled:t.enabled,input:clone(t.input),basis:inputBasis(t.basis),projectKey:t.projectKey===null?null:text(t.projectKey,'绑定模型版本',500),objectIds:refs(t.objectIds,'对象引用'),spaceIds:refs(t.spaceIds,'空间引用'),dependsOn:refs(t.dependsOn,'前置任务'),bindings};
+  const intakeSourceIds=t.intakeSourceIds===undefined?null:refs(t.intakeSourceIds,'项目资料来源引用');
+  if(intakeSourceIds&&(!intakeSourceIds.length||intakeSourceIds.some(key=>!sources.find(s=>s.id===key)?.intakeRef)))
+   throw new TypeError('任务引用的项目资料已缺失，请重新核对。');
+  return {...(intakeSourceIds?{intakeSourceIds}:{}),id:id(t.id),title:text(t.title,'任务名称',500),toolId,enabled:t.enabled,input:clone(t.input),basis:inputBasis(t.basis),projectKey:t.projectKey===null?null:text(t.projectKey,'绑定模型版本',500),objectIds:refs(t.objectIds,'对象引用'),spaceIds:refs(t.spaceIds,'空间引用'),dependsOn:refs(t.dependsOn,'前置任务'),bindings};
  });unique(tasks.map(t=>t.id),'任务ID');const taskIds=new Set(tasks.map(t=>t.id));
  for(const t of tasks){const deps=unique([...new Set([...t.dependsOn,...t.bindings.filter(b=>b.source.kind==='task').map(b=>b.source.id)])],'前置任务');for(const dep of deps)if(dep===t.id||!taskIds.has(dep))throw new TypeError('任务依赖无效 '+t.id+' → '+dep);}
  topological(tasks);

@@ -1,0 +1,698 @@
+{
+  "format": "tensorarchitect-dxf-footprint-review",
+  "schemaVersion": 1,
+  "sourceId": "DXF-01",
+  "sourceSHA256": "60d17638e23e22f0e8f56d5d11f8ee7a7aa78bb208d98cdf46e583e1d5ae4d82",
+  "selectionSHA256": "dc75b58b6a097959357cc1146e6eb3d2d3c76cad9b38085331827481ee024682",
+  "projectionEvidenceSHA256": "9b7e5540d86363b84ff23831020f0658223176094c3a6516edde116d0f149abb",
+  "unitEvidenceSHA256": null,
+  "reviewEvidenceSHA256": "39b07f3acf2194f0be6d8f7a1eae0edc1d096fc0961c9efc04522c792605dcf9",
+  "boundary": {
+    "sourceSHA256": "60d17638e23e22f0e8f56d5d11f8ee7a7aa78bb208d98cdf46e583e1d5ae4d82",
+    "unitEvidenceSHA256": null,
+    "projectionEvidenceSHA256": "9b7e5540d86363b84ff23831020f0658223176094c3a6516edde116d0f149abb",
+    "selectionSHA256": "dc75b58b6a097959357cc1146e6eb3d2d3c76cad9b38085331827481ee024682",
+    "selectionSource": "Explicit synthetic perimeter and floor opening.",
+    "projectionEvidence": {
+      "sourceSHA256": "60d17638e23e22f0e8f56d5d11f8ee7a7aa78bb208d98cdf46e583e1d5ae4d82",
+      "unitEvidenceSHA256": null,
+      "frameId": "synthetic-workplane",
+      "source": "Synthetic survey frame, +U north and +V west.",
+      "reviewState": "confirmed",
+      "reviewReference": "Synthetic fixture floor datum",
+      "originMetres": [
+        10,
+        20,
+        3
+      ],
+      "uAxis": [
+        0,
+        1,
+        0
+      ],
+      "vAxis": [
+        -1,
+        0,
+        0
+      ]
+    },
+    "insunits": 4,
+    "effectiveInsunits": 4,
+    "metresPerUnit": 0.001,
+    "projectionCoordinateBasis": "source-local metric world coordinates, not the planar unit-evidence frame",
+    "unitEvidence": null,
+    "profile": [
+      [
+        0.0,
+        0.0
+      ],
+      [
+        6.0,
+        0.0
+      ],
+      [
+        6.0,
+        3.0
+      ],
+      [
+        0.0,
+        3.0
+      ]
+    ],
+    "holes": [
+      [
+        [
+          4.0,
+          0.5
+        ],
+        [
+          4.0,
+          2.5
+        ],
+        [
+          5.5,
+          2.5
+        ],
+        [
+          5.5,
+          0.5
+        ]
+      ]
+    ],
+    "rings": [
+      {
+        "profile": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            6.0,
+            0.0
+          ],
+          [
+            6.0,
+            3.0
+          ],
+          [
+            0.0,
+            3.0
+          ]
+        ],
+        "edges": [
+          {
+            "handlePath": [
+              "36",
+              "33"
+            ],
+            "segmentIndex": 0,
+            "sourceProjection": [
+              {
+                "uvMetres": [
+                  0.0,
+                  0.0
+                ],
+                "signedDistanceMetres": 0.0
+              },
+              {
+                "uvMetres": [
+                  6.0,
+                  0.0
+                ],
+                "signedDistanceMetres": 0.0
+              }
+            ],
+            "sourceWorldMetres": [
+              [
+                10.0,
+                20.0,
+                3.0
+              ],
+              [
+                10.0,
+                26.0,
+                3.0
+              ]
+            ],
+            "candidateEndpoints": [
+              [
+                0.0,
+                0.0
+              ],
+              [
+                6.0,
+                0.0
+              ]
+            ],
+            "endpointDisplacementM": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "handlePath": [
+              "36",
+              "33"
+            ],
+            "segmentIndex": 1,
+            "sourceProjection": [
+              {
+                "uvMetres": [
+                  6.0,
+                  0.0
+                ],
+                "signedDistanceMetres": 0.0
+              },
+              {
+                "uvMetres": [
+                  6.0,
+                  3.0
+                ],
+                "signedDistanceMetres": 0.0
+              }
+            ],
+            "sourceWorldMetres": [
+              [
+                10.0,
+                26.0,
+                3.0
+              ],
+              [
+                7.0,
+                26.0,
+                3.0
+              ]
+            ],
+            "candidateEndpoints": [
+              [
+                6.0,
+                0.0
+              ],
+              [
+                6.0,
+                3.0
+              ]
+            ],
+            "endpointDisplacementM": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "handlePath": [
+              "36",
+              "33"
+            ],
+            "segmentIndex": 2,
+            "sourceProjection": [
+              {
+                "uvMetres": [
+                  6.0,
+                  3.0
+                ],
+                "signedDistanceMetres": 0.0
+              },
+              {
+                "uvMetres": [
+                  0.0,
+                  3.0
+                ],
+                "signedDistanceMetres": 0.0
+              }
+            ],
+            "sourceWorldMetres": [
+              [
+                7.0,
+                26.0,
+                3.0
+              ],
+              [
+                7.0,
+                20.0,
+                3.0
+              ]
+            ],
+            "candidateEndpoints": [
+              [
+                6.0,
+                3.0
+              ],
+              [
+                0.0,
+                3.0
+              ]
+            ],
+            "endpointDisplacementM": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "handlePath": [
+              "36",
+              "33"
+            ],
+            "segmentIndex": 3,
+            "sourceProjection": [
+              {
+                "uvMetres": [
+                  0.0,
+                  3.0
+                ],
+                "signedDistanceMetres": 0.0
+              },
+              {
+                "uvMetres": [
+                  0.0,
+                  0.0
+                ],
+                "signedDistanceMetres": 0.0
+              }
+            ],
+            "sourceWorldMetres": [
+              [
+                7.0,
+                20.0,
+                3.0
+              ],
+              [
+                10.0,
+                20.0,
+                3.0
+              ]
+            ],
+            "candidateEndpoints": [
+              [
+                0.0,
+                3.0
+              ],
+              [
+                0.0,
+                0.0
+              ]
+            ],
+            "endpointDisplacementM": [
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "areaM2": 18.0,
+        "perimeterM": 18.0
+      },
+      {
+        "profile": [
+          [
+            4.0,
+            0.5
+          ],
+          [
+            4.0,
+            2.5
+          ],
+          [
+            5.5,
+            2.5
+          ],
+          [
+            5.5,
+            0.5
+          ]
+        ],
+        "edges": [
+          {
+            "handlePath": [
+              "36",
+              "34"
+            ],
+            "segmentIndex": 3,
+            "sourceProjection": [
+              {
+                "uvMetres": [
+                  4.0,
+                  0.5
+                ],
+                "signedDistanceMetres": 0.0
+              },
+              {
+                "uvMetres": [
+                  4.0,
+                  2.5
+                ],
+                "signedDistanceMetres": 0.0
+              }
+            ],
+            "sourceWorldMetres": [
+              [
+                9.5,
+                24.0,
+                3.0
+              ],
+              [
+                7.5,
+                24.0,
+                3.0
+              ]
+            ],
+            "candidateEndpoints": [
+              [
+                4.0,
+                0.5
+              ],
+              [
+                4.0,
+                2.5
+              ]
+            ],
+            "endpointDisplacementM": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "handlePath": [
+              "36",
+              "34"
+            ],
+            "segmentIndex": 2,
+            "sourceProjection": [
+              {
+                "uvMetres": [
+                  4.0,
+                  2.5
+                ],
+                "signedDistanceMetres": 0.0
+              },
+              {
+                "uvMetres": [
+                  5.5,
+                  2.5
+                ],
+                "signedDistanceMetres": 0.0
+              }
+            ],
+            "sourceWorldMetres": [
+              [
+                7.5,
+                24.0,
+                3.0
+              ],
+              [
+                7.5,
+                25.5,
+                3.0
+              ]
+            ],
+            "candidateEndpoints": [
+              [
+                4.0,
+                2.5
+              ],
+              [
+                5.5,
+                2.5
+              ]
+            ],
+            "endpointDisplacementM": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "handlePath": [
+              "36",
+              "34"
+            ],
+            "segmentIndex": 1,
+            "sourceProjection": [
+              {
+                "uvMetres": [
+                  5.5,
+                  2.5
+                ],
+                "signedDistanceMetres": 0.0
+              },
+              {
+                "uvMetres": [
+                  5.5,
+                  0.5
+                ],
+                "signedDistanceMetres": 0.0
+              }
+            ],
+            "sourceWorldMetres": [
+              [
+                7.5,
+                25.5,
+                3.0
+              ],
+              [
+                9.5,
+                25.5,
+                3.0
+              ]
+            ],
+            "candidateEndpoints": [
+              [
+                5.5,
+                2.5
+              ],
+              [
+                5.5,
+                0.5
+              ]
+            ],
+            "endpointDisplacementM": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "handlePath": [
+              "36",
+              "34"
+            ],
+            "segmentIndex": 0,
+            "sourceProjection": [
+              {
+                "uvMetres": [
+                  5.5,
+                  0.5
+                ],
+                "signedDistanceMetres": 0.0
+              },
+              {
+                "uvMetres": [
+                  4.0,
+                  0.5
+                ],
+                "signedDistanceMetres": 0.0
+              }
+            ],
+            "sourceWorldMetres": [
+              [
+                9.5,
+                25.5,
+                3.0
+              ],
+              [
+                9.5,
+                24.0,
+                3.0
+              ]
+            ],
+            "candidateEndpoints": [
+              [
+                5.5,
+                0.5
+              ],
+              [
+                4.0,
+                0.5
+              ]
+            ],
+            "endpointDisplacementM": [
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "areaM2": 3.0,
+        "perimeterM": 7.0
+      }
+    ],
+    "netAreaM2": 15.0,
+    "perimeterM": 25.0,
+    "weldToleranceM": 1e-08,
+    "selectionScope": {
+      "selectedGeometryCount": 2,
+      "unselectedGeometry": [
+        {
+          "handlePath": [
+            "39"
+          ],
+          "type": "LINE",
+          "effectiveLayer": "0",
+          "closedPolyline": false
+        }
+      ],
+      "completeRoomBoundaryReviewed": false
+    },
+    "sourceOmissions": [
+      {
+        "handlePath": [
+          "3A"
+        ],
+        "sourceLayer": "0",
+        "effectiveLayer": "0",
+        "type": "CIRCLE",
+        "reason": "unsupported entity",
+        "subtreeNotInspected": false
+      }
+    ],
+    "candidateOnly": true,
+    "reviewStatus": "pending",
+    "intakeReady": false,
+    "engineeringApproved": false
+  },
+  "reviewEvidence": {
+    "sourceSHA256": "60d17638e23e22f0e8f56d5d11f8ee7a7aa78bb208d98cdf46e583e1d5ae4d82",
+    "selectionSHA256": "dc75b58b6a097959357cc1146e6eb3d2d3c76cad9b38085331827481ee024682",
+    "candidateId": "ROOM-01",
+    "sourceId": "DXF-01",
+    "levelId": "L02",
+    "levelElevationM": 3,
+    "levelSource": "Synthetic floor register L02 at source-world z=3.0 m.",
+    "labelPath": [
+      "36",
+      "35"
+    ],
+    "areaPath": [
+      "36",
+      "38"
+    ],
+    "areaUnit": null,
+    "areaUnitSource": null
+  },
+  "annotations": {
+    "roomLabel": {
+      "handlePath": [
+        "36",
+        "35"
+      ],
+      "sourceLayer": "ROOM_LABEL",
+      "effectiveLayer": "ROOM_LABEL",
+      "type": "TEXT",
+      "text": "合成研究室",
+      "alignment": "MIDDLE_CENTER",
+      "anchorMetres": [
+        8.5,
+        21.0,
+        3.0
+      ],
+      "projection": {
+        "anchorMetres": {
+          "uvMetres": [
+            1.0,
+            1.5
+          ],
+          "signedDistanceMetres": 0.0
+        }
+      }
+    },
+    "areaLabel": {
+      "handlePath": [
+        "36",
+        "38"
+      ],
+      "sourceLayer": "0",
+      "effectiveLayer": "0",
+      "type": "ATTRIB",
+      "tag": "AREA",
+      "anchorMetres": [
+        8.5,
+        22.5,
+        3.0
+      ],
+      "flags": 0,
+      "text": "Area=150000 cm²",
+      "invisible": false,
+      "projection": {
+        "anchorMetres": {
+          "uvMetres": [
+            2.5,
+            1.5
+          ],
+          "signedDistanceMetres": 0.0
+        }
+      }
+    }
+  },
+  "issues": [],
+  "taskInput": {
+    "basis": {
+      "source": "Synthetic floor register L02 at source-world z=3.0 m."
+    },
+    "units": "m",
+    "project": null,
+    "roomData": [],
+    "openingData": [],
+    "sourceFootprint": {
+      "id": "ROOM-01",
+      "name": "合成研究室",
+      "levelId": "L02",
+      "sourceId": "DXF-01",
+      "sourceSHA256": "60d17638e23e22f0e8f56d5d11f8ee7a7aa78bb208d98cdf46e583e1d5ae4d82",
+      "profile": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          6.0,
+          0.0
+        ],
+        [
+          6.0,
+          3.0
+        ],
+        [
+          0.0,
+          3.0
+        ]
+      ],
+      "holes": [
+        [
+          [
+            4.0,
+            0.5
+          ],
+          [
+            4.0,
+            2.5
+          ],
+          [
+            5.5,
+            2.5
+          ],
+          [
+            5.5,
+            0.5
+          ]
+        ]
+      ],
+      "boundaryHandles": [
+        "36/33",
+        "36/34"
+      ],
+      "labelHandles": [
+        "36/35"
+      ],
+      "annotationHandle": "36/38",
+      "annotationAreaM2": 15.0,
+      "reviewStatus": "pending"
+    }
+  },
+  "reviewStatus": "pending",
+  "engineeringApproved": false
+}

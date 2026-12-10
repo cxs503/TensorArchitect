@@ -10,6 +10,10 @@
  <div id="production-synthetic" class="production-warning" hidden>当前为公共合成验证项目。参数用于验证软件功能，不能作为实际楼栋的设计依据。</div>
  <div class="work-summary"><div><span>当前项目</span><strong id="production-name">空白工作区</strong></div><div><span>专业任务</span><strong id="production-count">0 项</strong></div><div><span>待补参数</span><strong id="production-missing">0 项</strong></div><div><span>当前成果</span><strong id="production-state">尚未运行</strong></div></div>
  <section class="paper-panel production-intake"><div><h2>方案与设计工作</h2><p id="production-model">尚未关联 BIM，可先运行独立专业计算。</p></div><div class="action-row"><label class="button secondary" for="production-import">导入项目 / 工作区<input id="production-import" type="file" accept=".json,application/json" class="sr-only"></label><button id="production-migrate-project-engineering" class="button secondary">查看本项目旧工程工作</button><button id="production-new" class="button secondary">空白工作区</button><button id="production-example" class="button secondary">载入全专业合成算例</button><button id="production-rebind" class="button secondary" disabled>重新绑定当前模型</button></div><details><summary>资料来源与版本登记</summary><p>登记原文件、版本和摘要。原件是否可读取仍以实际接收结果为准。</p><textarea id="production-sources" class="production-code" rows="5" aria-label="资料来源 JSON">[]</textarea></details></section>
+ <section id="production-footprint-review" class="paper-panel spaced-panel" hidden>
+  <h2>来自项目资料的 DXF 平面轮廓</h2><pre id="production-footprint-summary"></pre>
+  <button type="button" id="production-footprint-add" class="button primary" disabled>添加待审面积任务</button>
+ </section>
  <section id="production-structure" class="paper-panel spaced-panel production-structure" aria-labelledby="production-structure-heading">
   <div class="panel-heading"><div><h2 id="production-structure-heading">从当前模型建立结构计算</h2><p>读取本项目已保存 BIM 的实际梁柱，核对轴线与分析条件，接续建模、求解、计算书及图纸。</p></div><button id="production-structure-preview" class="button primary">预览当前项目梁柱</button></div>
   <p class="field-help">此流程覆盖明确的直线梁柱阶段分析。墙板、基础、整体抗震及完整配筋节点继续按项目体系设计；范围外对象会逐项保留。</p>

@@ -6,16 +6,25 @@ import {intakeZip} from '../dist/core/project-intake-archive.js';
 import {listDesignCalculators} from '../dist/core/design-calculations.js';
 import {createProjectDossier} from '../dist/core/project-dossier.js';
 
-export function packageProjectTools(root=path.resolve(import.meta.dirname,'..')){
+export function packageProjectTools(root=path.resolve(import.meta.dirname,'..'), output=path.join(root,'dist/downloads/TensorArchitect-project-tools.zip')){
   const files=[],sources=['scripts/sketchup/tensorarchitect_export.rb','scripts/cad-delivery.py','docs/SKETCHUP_EXCHANGE.md','docs/PROJECT_DOSSIER.md','docs/PROJECT_INTAKE_TRANSFER.md','docs/PROJECT_PDF.md','docs/DESIGN_CALCULATIONS.md','docs/CAD_DELIVERY.md','examples/project-intake/architect-brief.example.json'];
+  const footprintExample = 'docs/work-packages/WP-007/footprint-review-20261210';
+  sources.push(
+    'scripts/project-acceptance/dxf-instance-intake.py',
+    'scripts/project-acceptance/dxf-spatial-candidates.py',
+    'scripts/project-acceptance/dxf-boundary-candidates.py',
+    'scripts/project-acceptance/dxf-footprint-review.py',
+    ...['README.md','synthetic-floor.dxf','selection.json','projection.json','review.json','packet.json']
+      .map(name => footprintExample + '/' + name)
+  );
   for(const file of sources){const filename=path.join(root,file);if(!fs.existsSync(filename))throw new Error('项目工具包缺少 '+file);files.push({name:file,content:new Uint8Array(fs.readFileSync(filename))});}
   files.push({name:'examples/project-dossier.json',content:JSON.stringify(createProjectDossier({id:'new-project-intake',name:'待填写的真实项目',createdAt:'2026-12-07T00:00:00.000Z'}),null,2)+'\n'});
   for(const calculator of listDesignCalculators())files.push({name:'examples/calculations/'+calculator.id+'.json',content:JSON.stringify({demonstration:true,calculatorId:calculator.id,input:calculator.inputExample},null,2)+'\n'});
   files.push({name:'requirements-cad.txt',content:'ezdxf==1.4.5\n'},
-    {name:'README.txt',content:'TensorArchitect 项目接收工具包\n\n1. 先解压此 ZIP。在 SketchUp Desktop 的 Ruby 控制台加载 scripts/sketchup/tensorarchitect_export.rb，按文档导出当前模型；浏览器不原生解析 SKP。\n2. 在项目接收工作区保存原 SKP、任务书和交换 JSON，核对来源、单位、范围及缺项。\n3. Python CAD 工具需安装 requirements-cad.txt，status 检查真实 ODA 执行器；未配置时不产生 DWG。\n4. CAD convert 必须指定新输出文件，实际转换后回读比对，不覆盖原图。\n5. examples 为教学/空白数据，不是客户工程输入。源版本和验收范围见各说明。\n\n此包不包含商业 CAD 运行时、客户资料或工程批准。\n'});
+    {name:'README.txt',content:'TensorArchitect 项目接收工具包\n\n1. 先解压此 ZIP。在 SketchUp Desktop 的 Ruby 控制台加载 scripts/sketchup/tensorarchitect_export.rb，按文档导出当前模型；浏览器不原生解析 SKP。\n2. 在项目接收工作区保存原 SKP、任务书和交换 JSON，核对来源、单位、范围及缺项。\n3. Python CAD 工具需安装 requirements-cad.txt，status 检查真实 ODA 执行器；未配置时不产生 DWG。\n4. CAD convert 必须指定新输出文件，实际转换后回读比对，不覆盖原图。\n5. examples 为教学/空白数据，不是客户工程输入。源版本和验收范围见各说明。\n6. DXF 楼层轮廓审阅：在解压目录用 Python 3.12 运行 python -m pip install -r requirements-cad.txt，然后按 '+footprintExample+'/README.md 的命令读取所附 DXF、投影、轮廓选择和标注依据。生成的 JSON 供项目接收页导入。\n\n此包不包含商业 CAD 运行时、客户资料或工程批准。\n'});
   const manifest={format:'tensorarchitect-project-tools',version:1,files:files.map(f=>{const bytes=typeof f.content==='string'?Buffer.from(f.content):f.content;return {name:f.name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};}),nativeExecutions:{sketchupDesktop:'not-run-in-build',dwgConversion:'requires-configured-executor'}};
   files.push({name:'manifest.json',content:JSON.stringify(manifest,null,2)+'\n'});
-  const output=path.join(root,'dist/downloads/TensorArchitect-project-tools.zip');fs.mkdirSync(path.dirname(output),{recursive:true});const bytes=intakeZip(files);fs.writeFileSync(output,bytes);
+  fs.mkdirSync(path.dirname(output),{recursive:true});const bytes=intakeZip(files);fs.writeFileSync(output,bytes);
   return {file:path.relative(root,output),bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),members:files.length};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))console.log(JSON.stringify(packageProjectTools()));

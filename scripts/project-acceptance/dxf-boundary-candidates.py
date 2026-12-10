@@ -14,23 +14,27 @@ TOL = 1e-8
 MAX_EDGES = 512
 
 
-def read_selection(path, digest):
+def read_sidecar(path, digest, label):
     if not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest):
-        raise ValueError('Independent selection SHA256 required')
+        raise ValueError('Independent ' + label.lower() + ' SHA256 required')
     with Path(path).open('rb') as stream:
         raw = stream.read(65537)
     if not raw or len(raw) > 65536 or hashlib.sha256(raw).hexdigest() != digest:
-        raise ValueError('Selection SHA256 mismatch or size exceeded')
+        raise ValueError(label + ' SHA256 mismatch or size exceeded')
 
     def unique(pairs):
         out = {}
         for k, v in pairs:
             if k in out:
-                raise ValueError('Duplicate selection field')
+                raise ValueError('Duplicate ' + label.lower() + ' field')
             out[k] = v
         return out
 
-    s = json.loads(raw.decode('utf-8', errors='strict'), object_pairs_hook=unique)
+    return json.loads(raw.decode('utf-8', errors='strict'), object_pairs_hook=unique)
+
+
+def read_selection(path, digest):
+    s = read_sidecar(path, digest, 'Selection')
     fields = {'sourceSHA256', 'unitEvidenceSHA256', 'projectionEvidenceSHA256', 'selectionSource', 'outer', 'holes'}
     if not isinstance(s, dict) or set(s) != fields:
         raise ValueError('Invalid selection fields')
@@ -167,6 +171,13 @@ def ring_candidate(edges, clockwise):
 
 
 def inspect(source, selection, selection_sha256, projection, projection_sha256, unit_evidence=None, evidence_sha256=None):
+    report, _ = inspect_with_spatial(source, selection, selection_sha256, projection, projection_sha256,
+                                     unit_evidence, evidence_sha256)
+    return report
+
+
+def inspect_with_spatial(source, selection, selection_sha256, projection, projection_sha256,
+                         unit_evidence=None, evidence_sha256=None):
     s=read_selection(selection, selection_sha256)
     if projection is None or projection_sha256 is None:
         raise ValueError('Explicit projection evidence required')
@@ -224,7 +235,7 @@ def inspect(source, selection, selection_sha256, projection, projection_sha256, 
             'selectionScope':{'selectedGeometryCount':len(selected),'unselectedGeometry':unselected,
                               'completeRoomBoundaryReviewed':False},
             'sourceOmissions':r['omissions'],'candidateOnly':True,'reviewStatus':'pending',
-            'intakeReady':False,'engineeringApproved':False}
+            'intakeReady':False,'engineeringApproved':False}, r
 
 
 def main():

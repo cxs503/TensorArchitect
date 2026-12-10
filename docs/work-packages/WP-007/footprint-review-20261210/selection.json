@@ -1,0 +1,20 @@
+{
+  "sourceSHA256": "60d17638e23e22f0e8f56d5d11f8ee7a7aa78bb208d98cdf46e583e1d5ae4d82",
+  "unitEvidenceSHA256": null,
+  "projectionEvidenceSHA256": "9b7e5540d86363b84ff23831020f0658223176094c3a6516edde116d0f149abb",
+  "selectionSource": "Explicit synthetic perimeter and floor opening.",
+  "outer": [
+    [
+      "36",
+      "33"
+    ]
+  ],
+  "holes": [
+    [
+      [
+        "36",
+        "34"
+      ]
+    ]
+  ]
+}

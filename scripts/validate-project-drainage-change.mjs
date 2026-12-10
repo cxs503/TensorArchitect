@@ -94,7 +94,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
         svg=ET.fromstring(z.read(files['svg']))
         meta=json.loads(svg.find('{http://www.w3.org/2000/svg}metadata').text)
         assert meta['sourceInputSHA256']==task['inputSHA256'] and meta['sourceReferences']==sheet['sourceReferences']
-        raw=z.read(files['dxf']).decode('ascii').splitlines(); assert raw[-2:]==['0','EOF'] and len(raw)%2==0
+        raw=z.read(files['dxf']).decode('utf-8').splitlines(); assert raw[-2:]==['0','EOF'] and len(raw)%2==0
         entities=[]; entity={}
         for code,value in zip(raw[::2],raw[1::2]):
             code=code.strip()

@@ -1,0 +1,19 @@
+{
+  "sourceSHA256": "60d17638e23e22f0e8f56d5d11f8ee7a7aa78bb208d98cdf46e583e1d5ae4d82",
+  "selectionSHA256": "dc75b58b6a097959357cc1146e6eb3d2d3c76cad9b38085331827481ee024682",
+  "candidateId": "ROOM-01",
+  "sourceId": "DXF-01",
+  "levelId": "L02",
+  "levelElevationM": 3,
+  "levelSource": "Synthetic floor register L02 at source-world z=3.0 m.",
+  "labelPath": [
+    "36",
+    "35"
+  ],
+  "areaPath": [
+    "36",
+    "38"
+  ],
+  "areaUnit": null,
+  "areaUnitSource": null
+}
