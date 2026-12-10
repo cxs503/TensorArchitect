@@ -161,3 +161,4 @@ test('source footprint rejects invalid topology, sources, units and mixed model 
 
 // Integration: include merged specialist regressions in the existing root gate.
 import './interiors/wall-finish-detail.test.mjs';
+import './cost/wall-finish-budget.test.mjs';
