@@ -1,0 +1,62 @@
+{
+  "workPackage": "WP-018",
+  "requirements": [
+    "REQ-021",
+    "REQ-024"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004"
+  ],
+  "baseline": "98315ad24e32069989f853aaf910470e0d2eea02",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7595594962",
+  "scope": "Public synthetic normalized metric project fields, explicit same-building duct/tray and reserved headroom or equipment maintenance boxes. Finite rectangular outer prism, section axes from local endpoints; wrapping expands transverse section only. Cube expansion of zone is a conservative sufficient clearance check, not an exact Euclidean distance; no regulatory limits inferred.",
+  "method": "15 separating axes, normalized projection intervals, 1e-8 m signed-gap tolerance; redundant axes with norm <=1e-14 skipped conservatively. Reference: independent explicit vertex projections with closed-form axes, same mathematical model; no physical measurement.",
+  "command": "node --test tests/mep-layout/rectangular-zone-clearance.test.mjs",
+  "nodeVersion": "v22.16.0",
+  "firstRun": {
+    "passed": 3,
+    "failed": 2,
+    "failures": [
+      "Analytic containment oracle incorrectly expected -0.5 rather than -1.5 for the signed projection gap.",
+      "Reference test incorrectly called Math.min/Math.max with array rather than spread; returned NaN."
+    ]
+  },
+  "correction": "Corrected both test-oracle errors; implementation blob unchanged, tolerances unchanged.",
+  "finalRun": {
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "referenceCases": 240,
+    "maxAbsoluteGapErrorM": 6.439293542825908e-15,
+    "negativeInputs": 13,
+    "durationMs": 142.647887
+  },
+  "syntheticExample": {
+    "zoneTopLocalM": 3,
+    "segmentCentreLocalM": 3.3,
+    "initialHeightM": 0.4,
+    "wrappingM": 0.05,
+    "wrappedGapM": 0.05,
+    "requiredClearanceM": 0.02,
+    "editedHeightM": 0.8,
+    "editedStatus": "bare-envelope-conflict",
+    "actualJSONEditSaveReopen": true,
+    "staleDigestRejected": true
+  },
+  "local": {
+    "gitFetch": "git ls-remote failed exit 128: Could not resolve host: github.com",
+    "worktree": "Initial reconstructed signed commit object did not match; corrected trailing signature continuation and reconstructed exact 98315ad24e32069989f853aaf910470e0d2eea02; detached --no-checkout partial worktree. Not a full checkout.",
+    "dependencyBlob": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+    "sourceBlob": "b7694fe2ce02f095204abb5ca263f0347221d878",
+    "testBlob": "fac5a7666e7d385a416b0398397725fa14605cb3",
+    "planningCommands": [
+      "npm run plan:check: ENOENT exit 254 (package.json not recovered)",
+      "npm run plan:render -- --check: ENOENT exit 254"
+    ],
+    "rootRegistration": "Integration owner must register new nested test in root suite; not edited."
+  },
+  "engineeringApproved": false,
+  "integratedScenarioVerified": false,
+  "privateData": false
+}
