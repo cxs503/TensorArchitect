@@ -1,0 +1,14 @@
+{
+  "workPackage": "WP-016",
+  "requirements": ["REQ-003", "REQ-004", "REQ-006", "REQ-027"],
+  "scenarios": ["SCN-003", "SCN-006"],
+  "base": "92020746f6789b95f1efe7eeca8ac43a31239e42",
+  "scope": "Synthetic selected nominal planar rectangles; pairwise geometric review only. Not wall union, approved deduction, project intake, engineering approval or construction design.",
+  "dependencyBlobs": {"dxf-linear-dimensions.py": "54a280e239a201ba23ae4860fa7728614d7ce27c", "dxf-wall-strip-candidates.py": "65dc2681100fa2e39b3acb8d23d5606819a140f9"},
+  "sourceBlob": "165b4da28b721cd878a496eff8ed17ea13eb6697",
+  "testBlob": "44be61951c5896c792545a986ffb01961fe2c0db",
+  "test": {"command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_wall*.py' -v", "runtime": "Python 3.13.5 / ezdxf 1.4.4", "passed": 5, "failed": 0, "seconds": 0.392, "scope": "Only the new suite present in partial checkout; full existing suite not run locally", "independentCases": "24 units/formats/rotations, 4 relative crossing angles using width product / sin(angle), 5 contact/separation/containment cases", "areaToleranceM2": 1e-8, "lengthToleranceMetres": 1e-8, "editReadback": "0.05 m2 intersection then separated after actual DXF edit/save/reopen; stale source or selection rejected"},
+  "retainedLimitations": ["git ls-remote failed: Could not resolve host github.com (128)", "First reconstructed signed commit hash db28b02b5632f3a44bd1937c1395d2130849f6f0 did not match; second matched exact base and detached no-checkout worktree HEAD verified", "npm run plan:check and npm run plan:render -- --check both ENOENT 254: package.json unavailable in partial checkout", "Full repository CI and integration review pending; no shared contract or deployment change"],
+  "engineeringApproved": false,
+  "intakeReady": false
+}
