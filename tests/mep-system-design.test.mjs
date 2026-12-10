@@ -201,3 +201,9 @@ import './fire/fire-water-scenarios.test.mjs';
 import './hvac/smoke-airflow.test.mjs';
 import './electrical/conductor-thermal-duty.test.mjs';
 import './plumbing/hot-water-recirculation.test.mjs';
+
+// Register the specialist fixed-flow supply-duct regression in the root gate.
+import './hvac/supply-duct-balance.test.mjs';
+
+// Register the specialist fixed-speed fan operating-point regression.
+import './hvac/fan-system-operating-point.test.mjs';

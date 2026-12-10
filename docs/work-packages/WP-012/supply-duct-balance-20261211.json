@@ -1,0 +1,54 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "02208310bbe28c48cd71abe343e2a7385fca5dcd",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7592170869",
+  "scope": "Synthetic fixed-flow, constant-density, single-fan radial supply tree; one terminal per leaf, common terminal discharge total-pressure reference, fan inlet referenced to same boundary. Explicit Darcy friction factor and local K referenced to segment velocity, no separate static-pressure inference. Fan input must represent jointly guaranteed total pressure/flow envelope, not independent nameplate maxima; shaft power uses explicit assumed fan total efficiency at design duty. No actual operating point, leakage, noise, compressibility, heating/cooling coupling, dynamic control, certified device selection or code approval.",
+  "method": "Postorder continuity, Darcy-Weisbach using 4A/P, local loss, maximum terminal path total-pressure requirement, hypothetical terminal throttling for balancing, mechanical power balance. No external standards claimed.",
+  "command": "node --test tests/hvac/supply-duct-balance.test.mjs",
+  "nodeVersion": "v22.16.0",
+  "firstRun": {
+    "passed": 4,
+    "failed": 0,
+    "negativeInputs": 18,
+    "referenceCases": 250,
+    "maxNormalizedError": 1.1368683772161603e-13
+  },
+  "revision": "Before publication require explicit joint fan envelope basis and retain section dimensions; reject independent maxima. Final rerun retained all existing checks.",
+  "finalRun": {
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "negativeInputs": 19,
+    "referenceCases": 250,
+    "criterion": 1e-10,
+    "maxNormalizedError": 1.1368683772161603e-13,
+    "reference": "Separate terminal-to-root path enumeration, independent wetted perimeter formula, fixed seed 28471; same physical model, not external measurement."
+  },
+  "syntheticCase": {
+    "totalFlowM3S": 3,
+    "requiredTotalPressurePa": 39.36,
+    "balancingLossTerminalAPa": 12.16,
+    "airPowerW": 118.08,
+    "shaftPowerW": 236.16
+  },
+  "localBlobHashes": {
+    "source": "33afbce8b222aa70da674b47beb2d7973c0a089a",
+    "test": "c6c580b151903e1bfe62bf0131c8cd5509302e15"
+  },
+  "limitations": {
+    "fullWorktree": "git ls-remote exit 128: Could not resolve host: github.com; isolated local files only",
+    "planningChecks": "not run locally",
+    "rootRegistration": "integration owner only",
+    "integratedScenarioVerified": false,
+    "privateData": false,
+    "engineeringApproved": false
+  }
+}
