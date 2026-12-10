@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-10",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "baseline": "654d33058fa9fec7c199a91967d2eadc19cb56a5",
+  "branch": "agent/mep/cooling-performance-20261210",
+  "scope": "public synthetic equipment interpolation and existing operational energy ledger; not engineering approval",
+  "predeclaredAcceptanceIssue": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7575706028",
+  "execution": {
+    "runtime": "isolated V8, ESM import/export syntax adapted to in-memory bindings; minimal test/assert and structuredClone compatibility as needed; not native Node or full checkout",
+    "assertions": 91,
+    "tests": [
+      {
+        "name": "independent bilinear analytic capacity, COP, electric and heat balance",
+        "status": "pass"
+      },
+      {
+        "name": "capacity, uncovered part load and temperature block entire ledger, preserve failures",
+        "status": "pass"
+      },
+      {
+        "name": "full normal and leap years, independent interval summation and original ledger",
+        "status": "pass"
+      },
+      {
+        "name": "invalid input is not silently normalized or accepted",
+        "status": "pass"
+      }
+    ],
+    "dependencies": [
+      {
+        "path": "dist/core/building-stairs.js",
+        "blob": "16310d3c9f61904d7d732f952bba170b9f14f720"
+      },
+      {
+        "path": "dist/core/bim-engineering-math.js",
+        "blob": "532fb468de2ddf8c24d4939245764e65ccdc700b"
+      },
+      {
+        "path": "dist/core/operational-energy.js",
+        "blob": "cf1dba0342ff333790efbe9e3aa7dc2f8e736765"
+      }
+    ],
+    "nativeCommand": "node --test tests/energy/cooling-performance.test.mjs",
+    "nativeExecuted": false,
+    "planningGatesExecuted": false,
+    "gitCheckout": "git ls-remote failed DNS"
+  },
+  "independentReference": "analytic capacity 20-0.2(T-20), COP=4-0.03(T-20)+0.8p+0.01(T-20)p; direct summation 8760/8784 intervals; 1e-10 relative or absolute floor",
+  "sample": {
+    "steps": [
+      {
+        "id": "s0",
+        "start": "2026-01-01T00:00:00.000Z",
+        "end": "2026-01-01T01:00:00.000Z",
+        "ambientC": 25,
+        "weatherSource": "public synthetic analytic fixture",
+        "demandSource": "public synthetic analytic fixture",
+        "requestedCoolingKW": 10,
+        "status": "served",
+        "capacityKW": 19,
+        "partLoadFraction": 0.5263157894736842,
+        "effectiveCOP": 4.2973684210526315,
+        "deliveredCoolingKW": 10,
+        "unmetCoolingKW": 0,
+        "electricInputKW": 2.3270055113288426,
+        "rejectedHeatKW": 12.327005511328842,
+        "accountingRatio": 4.2973684210526315
+      },
+      {
+        "id": "s1",
+        "start": "2026-01-01T01:00:00.000Z",
+        "end": "2026-01-01T02:00:00.000Z",
+        "ambientC": 35,
+        "weatherSource": "public synthetic analytic fixture",
+        "demandSource": "public synthetic analytic fixture",
+        "requestedCoolingKW": 14,
+        "status": "served",
+        "capacityKW": 17,
+        "partLoadFraction": 0.8235294117647058,
+        "effectiveCOP": 4.33235294117647,
+        "deliveredCoolingKW": 14,
+        "unmetCoolingKW": 0,
+        "electricInputKW": 3.231500339443313,
+        "rejectedHeatKW": 17.231500339443315,
+        "accountingRatio": 4.33235294117647
+      }
+    ],
+    "totals": {
+      "deliveredHeatingKWh": 0,
+      "deliveredCoolingKWh": 24,
+      "heatingElectricityKWh": 0,
+      "coolingElectricityKWh": 5.558505850772155,
+      "fansElectricityKWh": 2,
+      "pumpsElectricityKWh": 0,
+      "lightingElectricityKWh": 0,
+      "equipmentElectricityKWh": 0,
+      "otherElectricityKWh": 0,
+      "electricDemandKWh": 7.558505850772155,
+      "districtHeatImportKWh": 0,
+      "districtHeatLossKWh": 0,
+      "pvAvailableKWh": 0,
+      "pvSelfUseKWh": 0,
+      "pvExportKWh": 0,
+      "pvCurtailedKWh": 0,
+      "gridImportKWh": 7.558505850772155,
+      "grossPurchasedFinalEnergyKWh": 7.558505850772155,
+      "gridElectricityKgCO2e": 3.7792529253860776,
+      "districtHeatKgCO2e": 0,
+      "operationalKgCO2e": 3.7792529253860776
+    }
+  },
+  "limitations": [
+    "Explicit temperature and part-load effective COP table, linear/bilinear interpolation only; no extrapolation or cycling inference.",
+    "Only running unit electric input is included. Standby and separately metered auxiliaries must be explicitly included in other ledger loads without double counting.",
+    "Interval means, not substep control, humidity/comfort, equipment sizing, startup, defrost or actual manufacturer acceptance.",
+    "Unserved or uncovered steps block the entire equal-service ledger; partial time coverage remains governed by the existing ledger."
+  ],
+  "remaining": "integration owner must register root test and bind real load, weather, equipment curve, auxiliary loads, model/task/revision and outputs; no compliance, no deploy"
+}
