@@ -6,6 +6,7 @@ import {createAgentStore} from '../server/agent-store.js';
 import {runAgentTaskStep, AGENT_SCENE_VALIDATION_VERSION} from '../server/agent-runner.js';
 import {handleAgentRequest} from '../server/agent-service.js';
 import {hashAgentValue} from '../server/agent-contract.js';
+import {missionSHA256} from '../server/mission-store.js';
 import {executeAgentModule, AGENT_MODULE_RUNTIME_VERSION} from '../server/agent-module-runtime.js';
 import {createLocalAgentModuleExecutor} from '../scripts/agent-module-local-worker.mjs';
 
@@ -233,11 +234,54 @@ test('direct module runs bind idempotency to input and requirements while avoidi
   const result=await drain(f,{id:created.id,ownerScope:owner});assert.equal(result.error,null);assert.equal(result.budget.modelCalls,0);assert.equal(f.calls.length,calls);assert.equal(result.module.reused,true);assert.equal(result.analysis.counts.fail,0);
 });
 
+test('project parameter selection preserves the registered checks and falls back for different work',async t=>{
+  const f=fixture(t);
+  const originalBrief='Compare 2 m and 3 m against a minimum of 3 m.';
+  const projectBasis={projectId:'platform-scalar',dossierId:'dossier-survey',sourceRevision:6,briefSHA256:await missionSHA256(originalBrief)};
+  const schema={type:'object',additionalProperties:false,required:['pathWidth'],properties:{pathWidth:{type:'number',minimum:2,maximum:8}}};
+  const scalar=source.replace('export default function(input)','function design(input)')+
+    '\nexport default function(input){return design({...'+JSON.stringify(baseInput)+',pathWidth:input.pathWidth});}';
+  const requirements={intent:originalBrief,assumptions:[],criteria,manualChecks:['Check existing conditions.']};
+  const parent=await f.create(owner,{brief:originalBrief+' Run the 2 m option.',projectBasis});
+  await f.step(parent);
+  const submission={name:'A scoped width module',description:'Change just path width',source:scalar,
+    inputSchema:schema,input:{pathWidth:3},testCases:[{name:'wider path',input:{pathWidth:4}}],projectBasis,requirements,goalTaskId:parent.id};
+  assert.equal((await f.api('/modules',{...submission,projectBasis:{...projectBasis,sourceRevision:7}})).status,409);
+  const init=await (await f.api('/modules',submission)).json();
+  const base=await drain(f,{id:init.task.id,ownerScope:owner});assert.ok(base.module?.id);
+  const original=f.callModel,choices=[];
+  let value=2,choice=base.module.id;
+  f.callModel=async(env,args)=>{
+    if(args.schemaName!=='agent_project_module_selection')return original(env,args);
+    choices.push(args);
+    return {content:JSON.stringify({selectedModule:choice,value,reason:'Explicit test choice'}),provider:'test-fixture',model:'selection-fixture',usage:null};
+  };
+  const fixed=await drain(f,parent);assert.equal(base.module.createdBy.goalTaskId,fixed.id);
+  assert.equal(choices.length,1);assert.equal(fixed.status,'needs-review');assert.equal(fixed.error.code,'scene_checks_failed');
+  assert.equal(fixed.budget.modelCalls,1);assert.equal(fixed.plan.input.pathWidth,2);assert.deepEqual(fixed.requirements.criteria,criteria);
+  assert.deepEqual(fixed.plan.criteriaSource,{taskId:base.id,revision:base.revision,requirementsHash:base.requirementsHash});
+  assert.ok(fixed.requirements.manualChecks.includes(requirements.manualChecks[0]));
+  const unrelated=await f.create(owner,{brief:'Another site',projectBasis:{...projectBasis,dossierId:'dossier-other'}});
+  await f.step(unrelated);assert.equal(choices.length,1);
+  value=100;
+  const outOfRange=await f.step(await f.create(owner,{brief:'Change the path width to 100 metres',projectBasis}));
+  assert.equal(outOfRange.execution.step,'plan');assert.equal(outOfRange.module,null);
+  assert.ok(outOfRange.events.some(e=>e.type==='module.project_selection_deferred'));
+  value=3;
+  const mismatch=await f.step(await f.create(owner,{brief:originalBrief+' Check the 2 m option again.',projectBasis}));
+  assert.equal(mismatch.execution.step,'plan');assert.equal(mismatch.module,null,'a threshold from the original brief must not replace the requested input');
+  choice='none';
+  const requiresNewDesign=await f.step(await f.create(owner,{brief:'Provide a different type of geometry at 2 metres with new requirements',projectBasis}));
+  assert.equal(requiresNewDesign.execution.step,'plan');assert.equal(requiresNewDesign.budget.modelCalls,1);
+  await f.step(requiresNewDesign);assert.equal(choices.length,4,'fallback retains its planning step across a restart');
+});
+
 test('a municipal project plan retains its evidence basis and uses the full tool index for discovery',async t=>{
   const f=fixture(t);
   const projectBasis={projectId:'platform-park',dossierId:'dossier-municipal',sourceRevision:21,briefSHA256:'f'.repeat(64)};
   const task=await f.create(owner,{brief:'从市政资料读取场地边界与步道中心线，比较设计宽度。',projectBasis});
-  await f.step(task);
+  const gap=await f.step(task);assert.ok(gap.events.some(event=>event.type==='capability.inventory_empty'));
+  await f.step(gap);
   const context=f.calls[0].context;
   assert.deepEqual(context.projectBasis,projectBasis);assert.ok(context.availableToolIds.includes('scene.import.park-gis'));
   assert.ok(context.availableToolIds.length>context.tools.length);assert.ok(context.tools.some(tool=>tool.id==='scene.import.park-gis'));

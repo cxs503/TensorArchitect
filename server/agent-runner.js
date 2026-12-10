@@ -2,6 +2,7 @@
 import {callStructuredModel,parseModelJSON} from './model-client.js';
 import {AgentError,agentObject,agentText,hashAgentValue,parseAgentJSON,normalizeAgentRequirements,validateAgentInputSchema,validateAgentModuleInput} from './agent-contract.js';
 import {createAgentStore} from './agent-store.js';
+import {missionSHA256} from './mission-store.js';
 import {executeAgentModule,AGENT_MODULE_RUNTIME_VERSION,AGENT_MODULE_LIMITS,agentModuleRuntimeConfiguration} from './agent-module-runtime.js';
 import {isPublicMissionScope,PUBLIC_AGENT_STORAGE_LIMITS} from './public-visitor-budget.js';
 import {normalizeAgentScene,analyzeAgentScene} from '../dist/core/agent-scene.js';
@@ -59,6 +60,67 @@ function projectToolContext(tools,brief) {
   return {availableToolIds:tools.map(tool=>tool.id),tools:matches.map(entry=>({tool:entry.tool,score:score(entry)}))
     .filter(entry=>entry.score>0).sort((a,b)=>b.score-a.score).slice(0,8).map(entry=>entry.tool)};
 }
+// A project module's own registration proves the scope of its geometry and
+// checks. One numeric parameter can be selected without re-encoding those
+// checks or the source coordinates as model-generated JSON strings.
+async function projectParameterCandidates(task,library,store) {
+  if(!task.projectBasis||task.brief.length>3000||task.iteration!==1||task.execution.projectSelectionChecked||
+     task.execution.modelResponse?.kind==='plan'||(task.execution.modelResponse?.kind!=='select'&&task.budget.maxModelCalls-task.budget.modelCalls<2))return [];
+  const candidates=[];
+  for(const module of library.filter(item=>item.createdBy?.kind==='agent-supplied').slice(0,5)){
+    const schema=module.inputSchema,keys=Object.keys(schema?.properties||{});
+    if(keys.length!==1||schema.required?.length!==1||schema.required[0]!==keys[0]||
+       !['number','integer'].includes(schema.properties[keys[0]].type)||!module.createdBy.taskId)continue;
+    let origin;
+    try{origin=await store.get(task.ownerScope,module.createdBy.taskId);}catch(error){if(error.code==='task_not_found')continue;throw error;}
+    const basis=origin.projectBasis;
+    if(!basis||['projectId','dossierId','sourceRevision','briefSHA256'].some(key=>basis[key]!==task.projectBasis[key])||
+       origin.module?.id!==module.id||!origin.requirements||!origin.sceneHash||origin.analysis?.counts?.fail!==0)continue;
+    let instruction=task.brief;
+    const original=origin.requirements.intent;
+    if(task.brief.startsWith(original)&&await missionSHA256(original)===basis.briefSHA256)
+      instruction=task.brief.slice(original.length).trim();
+    const literals=instruction.normalize('NFKC').match(/[-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][-+]?\d+)?/g)||[];
+    const values=[...new Set(literals.map(Number))];
+    if(values.length!==1||!Number.isFinite(values[0]))continue;
+    candidates.push({module,parameter:keys[0],origin,instruction,explicitValue:values[0]});
+  }
+  return candidates;
+}
+
+async function selectProjectParameter(task,candidates,store,env,options) {
+  const ids=candidates.map(item=>item.module.id);
+  const schema={type:'object',additionalProperties:false,required:['selectedModule','value','reason'],
+    properties:{selectedModule:{type:'string',enum:['none',...ids]},value:{type:'number'},reason:{type:'string'}}};
+  const descriptions=candidates.map(({module,origin,instruction})=>({id:module.id,name:module.name,description:module.description,
+    inputSchema:module.inputSchema,registeredChecks:origin.requirements.criteria,manualChecks:origin.requirements.manualChecks,currentInstruction:instruction}));
+  const messages=[{role:'system',content:'Choose a listed module only if this round asks for one explicit numeric parameter on the same project and the registered checks and geometry still apply. Return none for ambiguity, multiple requested outputs, new checks or changes outside that scope. Use the number in currentInstruction for the input. The acceptance threshold is separate and may exceed the requested value. A deliberately failing design is valid. Give one brief reason.'},
+    {role:'user',content:JSON.stringify({verifiedModules:descriptions})}];
+  const result=await modelStep(task,store,env,options,'select',messages,schema);
+  task=result.task;delete task.execution.modelResponse;task.execution.projectSelectionChecked=true;
+  const raw=result.raw,selected=candidates.find(item=>item.module.id===raw.selectedModule);
+  let input;
+  if(selected&&raw.value===selected.explicitValue){
+    input={[selected.parameter]:raw.value};
+    try{validateAgentModuleInput(input,selected.module.inputSchema);}catch{input=null;}
+  }
+  if(!input)return store.save(task,{type:'module.project_selection_deferred',message:'原项目资产或参数不足以直接执行，继续按委托进行完整规划。',data:{candidateIds:ids}});
+  const {module,origin}=selected;
+  const manual='核对本轮委托与沿用的项目检查条件一致。';
+  // Keep every original manual review. If the source is at the contract limit,
+  // defer to the full planner, which can explicitly reconcile all requirements.
+  const manualChecks=[...new Set([...origin.requirements.manualChecks,manual])];
+  if(manualChecks.length>30)return store.save(task,{type:'module.project_selection_deferred',message:'需完整核对此次人工检查范围。',data:{candidateIds:ids}});
+  const requirements=normalizeAgentRequirements({...origin.requirements,intent:task.brief,manualChecks});
+  task.requirements=requirements;task.requirementsHash=await hashAgentValue({brief:task.brief,requirements});
+  task.plan={title:task.title,summary:'按本轮委托复用同一任务书版本的验证资产，并重新运行原检查。',requirements,
+    moduleStrategy:'reuse',moduleId:module.id,moduleName:module.name,moduleDescription:module.description,inputSchema:module.inputSchema,
+    input,capabilities:module.capabilities||[],gaps:[],dependencyIds:[],criteriaSource:{taskId:origin.id,revision:origin.revision,requirementsHash:origin.requirementsHash}};
+  task.module={...module,reused:true};task.execution.step='execute';task.stage='executing';
+  return store.save(task,{type:'module.selected',message:'已按本轮参数选中原项目模块，沿用的原检查条件和本轮执行将分别留存。',
+    data:{moduleId:module.id,codeHash:module.codeHash,sourceTask:origin.id,parameter:selected.parameter,instruction:selected.instruction}});
+}
+
 function moduleDescriptor(m){return {id:m.id,name:m.name,description:m.description,inputSchema:m.inputSchema,version:m.version,validation:m.validation?.scope,reuseCount:m.reuseCount,dependencies:(m.dependencies||[]).map(d=>({id:d.id,specifier:d.specifier}))};}
 function knownFailures(analysis) {return (analysis?.checks||[]).filter(c=>c.status==='fail').map(c=>({code:c.code||c.id,message:c.message||c.description||c.title,objectIds:c.objectIds}));}
 function checkEvidence(scene,analysis,execution,name){return {name,inputHash:execution.inputHash,outputHash:execution.outputHash,executionFingerprint:execution.executionFingerprint,codeHash:execution.codeHash,dependencyHash:execution.dependencyHash,wrapperHash:execution.wrapperHash,objectCount:scene.objects.length,checks:analysis.checks.map(c=>({id:c.id||c.code,status:c.status,message:c.message||c.title})),runtime:execution.runtime,executed:true};}
@@ -74,17 +136,17 @@ async function reserveModel(task,store,kind,prompt) {
   task=structuredClone(task);
   task.budget.modelCalls++;if(kind==='develop')task.budget.moduleAttempts++;
   task.modelRuns.push({id:'run_'+crypto.randomUUID(),iteration:task.iteration,kind,status:'running',startedAt:store.now(),promptHash:await hashAgentValue(prompt)});
-  return await store.save(task,{type:'model.started',message:kind==='plan'?'正在理解目标并检索已有工具。':'正在为具体能力缺口编写或修正工具模块。',data:{kind,modelCalls:task.budget.modelCalls}});
+  return await store.save(task,{type:'model.started',message:kind!=='develop'?'正在理解目标并检索已有工具。':'正在为具体能力缺口编写或修正工具模块。',data:{kind,modelCalls:task.budget.modelCalls}});
 }
 async function modelStep(task,store,env,options,kind,messages,schema) {
   const saved=task.execution.modelResponse;
   if(saved?.iteration===task.iteration&&saved.kind===kind)return {task,raw:saved.raw};
   task=await reserveModel(task,store,kind,messages);
   try {
-    const response=await(options.callModel||callStructuredModel)(env,{messages,schema,schemaName:kind==='plan'?'agent_task_plan':'agent_tool_source',maxTokens:11000,timeoutMs:65000},options.fetchImpl);
+    const response=await(options.callModel||callStructuredModel)(env,{messages,schema,schemaName:kind==='select'?'agent_project_module_selection':kind==='plan'?'agent_task_plan':'agent_tool_source',maxTokens:11000,timeoutMs:65000},options.fetchImpl);
     const raw=parseModelJSON(response.content),run=task.modelRuns.at(-1);Object.assign(run,{status:'completed',completedAt:store.now(),provider:response.provider,model:response.model,requestId:response.requestId||null,usage:response.usage||null,responseHash:await hashAgentValue(response.content),executed:true});
     task.execution.modelResponse={kind,iteration:task.iteration,runId:run.id,raw};
-    task=await store.save(task,{type:'model.completed',message:kind==='plan'?'任务规划已返回，正在核对可执行接口。':'模块源码已返回，接下来实际执行与验证。',data:{kind,runId:run.id}});
+    task=await store.save(task,{type:'model.completed',message:kind!=='develop'?'任务规划已返回，正在核对可执行接口。':'模块源码已返回，接下来实际执行与验证。',data:{kind,runId:run.id}});
     return {task,raw};
   } catch(error) {
     if(error.code==='revision_conflict')throw error;
@@ -153,7 +215,7 @@ async function requestRepair(task,store,error) {
   const runtimeMissing=error.code==='module_runtime_unconfigured';
   // The caller selected a specific asset and input. A failing check belongs to
   // that version. Only a new feedback round may request another implementation.
-  const fixedRun=task.iteration===1&&task.events.some(event=>event.type==='module.direct_reuse');
+  const fixedRun=task.iteration===1&&(task.plan?.criteriaSource||task.events.some(event=>event.type==='module.direct_reuse'));
   if(!fixedRun&&!runtimeMissing&&task.budget.moduleAttempts<task.budget.maxModuleAttempts&&task.budget.modelCalls<task.budget.maxModelCalls){task.plan.moduleStrategy='develop';task.plan.moduleId='';task.execution.step='develop';task.stage='developing';task.status='running';return await store.save(task,{type:'module.repair_requested',message:'实际执行或检查发现问题，Agent 将修正模块后重跑。',data:{reason}});}
   task.status=task.scene?'needs-review':'failed';task.stage='finished';task.error={code:error.code||'validation_failed',message:reason};task.execution.step='done';
   task=await store.save(task,{type:'task.stopped',message:runtimeMissing?'模块隔离执行尚未连接，本轮已停止；源码与已有成果保留。':fixedRun?'指定模块与参数的实际检查已保留，可查看未通过项。':'本轮已达到修正额度，实际成果与未解决问题均已保留。',data:{reason}});await store.archive(task);return task;
@@ -176,6 +238,13 @@ export async function runAgentTaskStep(ref,env,options={}) {
     if(task.execution.step==='plan') {
       task.status='running';task.stage='planning';
       const library=(await store.listModules(task.ownerScope)).filter(reusable).slice(0,30);
+      if(task.projectBasis&&!library.length&&!task.execution.inventoryGapRecorded){
+        task.execution.inventoryGapRecorded=true;
+        return store.save(task,{type:'capability.inventory_empty',message:'已检查当前任务空间，没有可执行的已验证模块。原始委托保留，可继续规划开发或接收外部模块。',
+          data:{verifiedModuleCount:0,projectBasis:task.projectBasis}});
+      }
+      const candidates=await projectParameterCandidates(task,library,store);
+      if(candidates.length)return await selectProjectParameter(task,candidates,store,env,options);
       const tools=listAgentTools().map(t=>({id:t.id,description:t.description,availability:t.availability,scope:t.verification?.scope}));
       const discovery=task.projectBasis?{projectBasis:task.projectBasis,...projectToolContext(tools,task.brief+' '+(task.execution.feedback||''))}:{tools};
       const context={prior:task.iterations.at(-1)||null,currentModule:task.module?moduleDescriptor(task.module):null,storage:isPublicMissionScope(task.ownerScope)?{taskSnapshotBytes:PUBLIC_AGENT_STORAGE_LIMITS.taskSnapshotBytes,guidance:'公开成果包含场景、检查和执行记录；优先适量实体，省略重复对象说明，超大范围应拆分任务。'}:null,...discovery,modules:library.map(moduleDescriptor),brief:task.brief,feedback:task.execution.feedback,feedbackHistory:task.execution.feedbackHistory||[]};

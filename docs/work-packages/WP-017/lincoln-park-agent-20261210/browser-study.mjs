@@ -8,6 +8,7 @@ import http from 'node:http';
 import path from 'node:path';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const [root,original,out]=process.argv.slice(2).map(p=>path.resolve(p));
+const withOpenGoals=process.argv[5]==='open-goal';
 const hash=buffer=>createHash('sha256').update(buffer).digest('hex');
 const token=randomBytes(32).toString('hex');
 let taskStore,ownerScope;
@@ -84,7 +85,7 @@ try {
   await agent.locator('[data-prompt]').first().click();
   await agent.waitForFunction(async id=>{const m=await import('/core/project/browser-context.js');return !(await(await m.getPlatformLibrary()).getWorkspace(id,'agent')).payload.draft.projectBasis;},platform);
   await agent.locator('#agent-brief').fill(edited);await agent.close();
-  execFileSync(process.execPath,[fileURLToPath(new URL('./service-study.mjs',import.meta.url)),original,out],{stdio:'inherit',timeout:360000});
+  execFileSync(process.execPath,[fileURLToPath(new URL('./service-study.mjs',import.meta.url)),original,out,...(withOpenGoals?['open-goal']:[])],{stdio:'inherit',timeout:360000});
   taskStore=openCdeD1(path.join(out,'tasks.sqlite'),{migrate:false});ownerScope='site:'+hash(platform);
   const history=await p.context().newPage();await history.goto(origin+'/index.html?platformProject='+encodeURIComponent(platform)+'#agent-commission');
   const taskIds=JSON.parse(await fs.readFile(path.join(out,'service-task-history.json'))).map(t=>t.id).sort();
@@ -98,6 +99,22 @@ try {
   await history.close();
   const names=['service-receipt.json','service-task-history.json','verified-module.json','project-basis.json','empty-library-response.json','verified-library-response.json','A-report.json','B-report.json','A.json','B.json','A.svg','B.svg','A.obj','B.obj'];
   if(await fs.stat(path.join(out,'model-selected-B-report.json')).then(()=>true,()=>false))names.push('model-selected-B-report.json');
+  if(withOpenGoals){
+    names.push('original-goal-gap.json','empty-library-request.json','verified-library-request.json');
+    const shared=[];
+    for(const label of ['A','B']){
+      for(const suffix of ['-report.json','.json','-request.json','-response.json'])names.push('open-goal-'+label+suffix);
+      const task=serviceReceipt.openGoals.find(task=>task.label===label);
+      for(const extension of ['svg','obj']){
+        const original=label+'.'+extension,generated='open-goal-'+original;
+        const digest=hash(await fs.readFile(path.join(out,generated)));
+        assert.equal(digest,hash(await fs.readFile(path.join(out,original))));
+        shared.push({taskId:task.id,format:extension,download:generated,archivedFile:'agent-'+original,sha256:digest});
+      }
+    }
+    await fs.writeFile(path.join(out,'shared-drawings.json'),JSON.stringify(shared,null,2));
+    names.push('shared-drawings.json');
+  }
   await fs.mkdir(path.join(out,'attachments'),{recursive:true});
   for(const name of names)await fs.copyFile(path.join(out,name),path.join(out,'attachments','agent-'+name));
   await add(p,names.map(name=>path.join(out,'attachments','agent-'+name)),'林肯公园同一任务书的模块执行与校验，保留不达标的 A 和达到方案宽度的 B。');

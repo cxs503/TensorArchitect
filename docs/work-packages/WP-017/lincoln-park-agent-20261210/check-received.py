@@ -52,6 +52,15 @@ for label, width in [('A', 1.5), ('B', 2.4)]:
     assert report['analysis']['counts']['unknown'] == 2
     variants.append(dict(option=label, designWidthM=width, widthCheck=check['status'],
                          centerlineLengthTimesWidthM2=length * width))
+for item in variants:
+    label = item['option']
+    model_scene = received / f'open-goal-{label}.json'
+    if model_scene.exists():
+        result = load(model_scene)
+        fixed = load(received / f'{label}.json')
+        assert result['scene'] == fixed['scene'] and result['report']['sceneHash'] == fixed['report']['sceneHash']
+        assert result['report']['requirements']['criteria'] == fixed['report']['requirements']['criteria']
+        assert result['report']['projectBasis'] == basis and result['report']['modelRuns'][0]['provider'] == 'llama.cpp-local'
 model_file = received / 'model-selected-B-report.json'
 if model_file.exists():
     assert load(model_file)['sceneHash'] == load(received / 'B-report.json')['sceneHash']

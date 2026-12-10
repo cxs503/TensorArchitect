@@ -3,7 +3,7 @@ import {authorizedMissionScope} from './mission-service.js';
 import {modelConfiguration} from './model-client.js';
 import {agentModuleRuntimeConfiguration,prepareAgentModuleExecution,executeAgentModule} from './agent-module-runtime.js';
 import {agentRuntimeCheck} from './agent-runtime-check.js';
-import {AgentError,AGENT_MAX_BODY,agentKeys,agentText,normalizeAgentRequirements,validateAgentInputSchema,validateAgentModuleInput,taskPublicView,modulePublicView,hashAgentValue} from './agent-contract.js';
+import {AgentError,AGENT_MAX_BODY,agentKeys,agentText,normalizeAgentProjectBasis,normalizeAgentRequirements,validateAgentInputSchema,validateAgentModuleInput,taskPublicView,modulePublicView,hashAgentValue} from './agent-contract.js';
 import {createAgentStore,requireAgentTaskId} from './agent-store.js';
 import {AGENT_SCENE_VALIDATION_VERSION} from './agent-runner.js';
 import {AGENT_MODULE_RUNTIME_VERSION} from './agent-module-runtime.js';
@@ -84,7 +84,7 @@ export async function handleAgentRequest(request,env={},ctx={},options={}) {
     if(path==='/api/agent/modules'&&method==='GET')return json({modules:(await store.listModules(owner)).map(m=>modulePublicView(m)),tools:listAgentTools()});
     if(path==='/api/agent/modules'&&method==='POST'){
       requireModuleRuntime(env,options);
-      const input=await bodyJSON(request);agentKeys(input,['name','description','source','inputSchema','input','testCases','requirements','dependencyIds','idempotencyKey','projectBasis'],'Agent 模块提交');
+      const input=await bodyJSON(request);agentKeys(input,['name','description','source','inputSchema','input','testCases','requirements','dependencyIds','idempotencyKey','projectBasis','goalTaskId'],'Agent 模块提交');
       const name=agentText(input.name,'模块名称',120),description=agentText(input.description,'模块说明',2000),source=agentText(input.source,'模块源码',70000);
       validateAgentInputSchema(input.inputSchema);if(input.inputSchema.type!=='object')throw new AgentError('invalid_schema','模块参数接口必须是对象。');validateAgentModuleInput(input.input,input.inputSchema);
       if(!Array.isArray(input.testCases)||input.testCases.length<1||input.testCases.length>3)throw new AgentError('module_coverage','请提交 1–3 份不同合法输入，用于平台实际执行验证。');
@@ -93,10 +93,18 @@ export async function handleAgentRequest(request,env={},ctx={},options={}) {
       const dependencies=[];
       for(const id of dependencyIds){const dependency=await store.getModule(owner,id);if(dependency.validation.kernelVersion!==AGENT_SCENE_VALIDATION_VERSION||dependency.validation.runtimeVersion!==AGENT_MODULE_RUNTIME_VERSION)throw new AgentError('module_revalidation_required','依赖需要在当前版本重新验证。',422);if(dependency.dependencies?.length)throw new AgentError('dependency_depth','当前可组合无嵌套依赖的基础模块。',422);dependencies.push({id,specifier:`deps/${id}.js`,source:dependency.source,codeHash:dependency.codeHash,description:dependency.description,inputSchema:dependency.inputSchema});}
       const requirements=normalizeAgentRequirements(input.requirements||{intent:description,assumptions:[],criteria:[],manualChecks:['由调用 Agent 或项目人员核对设计目标及专业适用性。']});
-      const draftModule={name,description,source,inputSchema:input.inputSchema,usage:description,limitations:['由外部 Agent 提交；入库只覆盖平台实际执行与所列验证输入。'],dependencies,testCases,capabilities:['scene.geometry'],createdBy:{kind:'agent-supplied'}};
+      let goalLink={};
+      if(input.goalTaskId!==undefined){
+        const parent=await store.get(owner,requireAgentTaskId(input.goalTaskId));
+        const basis=normalizeAgentProjectBasis(input.projectBasis);
+        if(!parent.projectBasis||await hashAgentValue(parent.projectBasis)!==await hashAgentValue(basis))
+          throw new AgentError('project_basis_mismatch','开发模块须与原委托使用同一项目资料版本。',409);
+        goalLink={goalTaskId:parent.id};
+      }
+      const draftModule={name,description,source,inputSchema:input.inputSchema,usage:description,limitations:['由外部 Agent 提交；入库只覆盖平台实际执行与所列验证输入。'],dependencies,testCases,capabilities:['scene.geometry'],createdBy:{kind:'agent-supplied',...goalLink}};
       const prepared=await prepareAgentModuleExecution(draftModule,{input:input.input});
       const initialState={requirements,requirementsHash:await hashAgentValue(requirements),module:null,draftModule,plan:{summary:'直接执行调用 Agent 提交的模块，独立检查后保存可复用版本。',capabilities:draftModule.capabilities,gaps:[],moduleStrategy:'develop',moduleId:'',input:input.input,inputSchema:input.inputSchema,moduleName:name,moduleDescription:description,dependencyIds}};
-      const creation=await store.create(owner,{brief:requirements.intent,title:name,idempotencyKey:input.idempotencyKey,projectBasis:input.projectBasis,requestIdentity:{type:'agent-module-submission',name,description,codeHash:prepared.receipt.codeHash,dependencyHash:prepared.receipt.dependencyHash,inputSchema:input.inputSchema,input:input.input,testCases,requirements}},{initialState});
+      const creation=await store.create(owner,{brief:requirements.intent,title:name,idempotencyKey:input.idempotencyKey,projectBasis:input.projectBasis,requestIdentity:{type:'agent-module-submission',...goalLink,name,description,codeHash:prepared.receipt.codeHash,dependencyHash:prepared.receipt.dependencyHash,inputSchema:input.inputSchema,input:input.input,testCases,requirements}},{initialState});
       await dispatch(creation.task,env,options);return json({task:taskPublicView(creation.task)},creation.created?202:200);
     }
     const moduleMatch=/^\/api\/agent\/modules\/(mod_[a-f0-9]{32})(?:\/(run))?$/.exec(path);

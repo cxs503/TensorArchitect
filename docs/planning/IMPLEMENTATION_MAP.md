@@ -1121,14 +1121,14 @@
 
 ### SCN-005
 
-**开放公园目标与能力复用开发** · 待实施 / 待执行验收
+**开放公园目标与能力复用开发** · 已执行本场景验证
 
 关联需求：REQ-007、REQ-008、REQ-009、REQ-033。
 
 - 输入公园目标，任务、几何及评价保持该目标，不被庭院教学楼或其他样例替换。
 - 适用模块复用；缺失模块形成开发、独立验证和执行记录，结果归入原项目。
 
-本场景执行证据：[docs/work-packages/WP-017/lincoln-park-20261210/README.md](../../docs/work-packages/WP-017/lincoln-park-20261210/README.md) · [docs/work-packages/WP-017/lincoln-park-20261210/local-receipt.json](../../docs/work-packages/WP-017/lincoln-park-20261210/local-receipt.json) · [docs/work-packages/WP-017/lincoln-park-agent-20261210/README.md](../../docs/work-packages/WP-017/lincoln-park-agent-20261210/README.md) · [docs/work-packages/WP-017/lincoln-park-agent-20261210/receipt.json](../../docs/work-packages/WP-017/lincoln-park-agent-20261210/receipt.json)。
+本场景执行证据：[docs/work-packages/WP-017/lincoln-park-20261210/README.md](../../docs/work-packages/WP-017/lincoln-park-20261210/README.md) · [docs/work-packages/WP-017/lincoln-park-20261210/local-receipt.json](../../docs/work-packages/WP-017/lincoln-park-20261210/local-receipt.json) · [docs/work-packages/WP-017/lincoln-park-agent-20261210/README.md](../../docs/work-packages/WP-017/lincoln-park-agent-20261210/README.md) · [docs/work-packages/WP-017/lincoln-park-agent-20261210/receipt.json](../../docs/work-packages/WP-017/lincoln-park-agent-20261210/receipt.json) · [docs/work-packages/WP-017/lincoln-park-open-goals-20261210/README.md](../../docs/work-packages/WP-017/lincoln-park-open-goals-20261210/README.md) · [docs/work-packages/WP-017/lincoln-park-open-goals-20261210/receipt.json](../../docs/work-packages/WP-017/lincoln-park-open-goals-20261210/receipt.json)。
 
 ### SCN-006
 

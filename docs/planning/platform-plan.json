@@ -423,7 +423,7 @@
     {
       "id": "SCN-005",
       "title": "开放公园目标与能力复用开发",
-      "status": "planned",
+      "status": "verified",
       "requirements": [
         "REQ-007",
         "REQ-008",
@@ -438,7 +438,9 @@
         "docs/work-packages/WP-017/lincoln-park-20261210/README.md",
         "docs/work-packages/WP-017/lincoln-park-20261210/local-receipt.json",
         "docs/work-packages/WP-017/lincoln-park-agent-20261210/README.md",
-        "docs/work-packages/WP-017/lincoln-park-agent-20261210/receipt.json"
+        "docs/work-packages/WP-017/lincoln-park-agent-20261210/receipt.json",
+        "docs/work-packages/WP-017/lincoln-park-open-goals-20261210/README.md",
+        "docs/work-packages/WP-017/lincoln-park-open-goals-20261210/receipt.json"
       ]
     },
     {

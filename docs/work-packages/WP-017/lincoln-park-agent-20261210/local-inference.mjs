@@ -5,7 +5,7 @@ import path from 'node:path';
 export function localPlanningModel(folder){
   let sequence=0;
   return async (_env,args)=>{
-    if(args.schemaName!=='agent_task_plan')throw Error('Only the planning step is evaluated with this model.');
+    if(!['agent_task_plan','agent_project_module_selection'].includes(args.schemaName))throw Error('Only the planning step is evaluated with this model.');
     const n=++sequence;
     const request={model:'qwen2.5-1.5b-instruct-q4_k_m.gguf',messages:args.messages,temperature:0.2,repeat_penalty:1.15,presence_penalty:0.45,seed:781,
       max_tokens:1800,stream:false,response_format:{type:'json_schema',json_schema:{name:args.schemaName,strict:true,schema:args.schema}}};
