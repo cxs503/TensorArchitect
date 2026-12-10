@@ -228,3 +228,17 @@ test('all required conditions have stable distinct IDs, declared professional sc
   assert.equal(report.conditions.length,PROJECT_CONDITION_DEFINITIONS.length);
   assert.ok(report.conditions.every(row=>row.status==='missing'));
 });
+
+test('review citations retain original PDF identity and reject a mixed source or invalid physical page',()=>{
+  const original=document('source-pdf','other','drawing.pdf','test-pdf-identity'),p=addProjectDocument(fresh(),original);
+  const pdfCitation={documentId:original.id,sha256:original.sha256,page:2,quote:'Louver area'};
+  const record={taskId:'energy.analysis',kind:'drawing-check',outcome:'needs-information',reviewer:'QA',documentIds:[original.id],evidence:['Scope review'],pdfCitation};
+  const reviewed=addProjectReview(p,record);
+  assert.deepEqual(normalizeProjectDossier(reviewed).reviews[0].pdfCitation,pdfCitation);
+  for(const bad of [{sha256:'1'.repeat(64)},{documentId:'unrelated'},{page:0},{quote:''}]){
+    assert.throws(()=>addProjectReview(p,{...record,pdfCitation:{...pdfCitation,...bad}}));
+  }
+  assert.throws(()=>addProjectReview(p,{...record,documentIds:[]}));
+  const {pdfCitation:unused,...legacy}=record;
+  assert.equal(Object.hasOwn(addProjectReview(p,legacy).reviews[0],'pdfCitation'),false);
+});

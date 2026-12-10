@@ -11,8 +11,9 @@ const limitations=[
 ];
 function failure(code,message,cause){const error=new Error(message,cause?{cause}:undefined);error.code=code;return error;}
 
-export function validateProjectPDFBytes(bytes){
-  if(!(bytes instanceof Uint8Array)||bytes.byteLength<16||bytes.byteLength>PROJECT_PDF_LIMITS.bytes)throw failure('pdf_size','请选择不超过 20 MiB 的 PDF 文件实际字节。');
+export function validateProjectPDFBytes(bytes){return validateSizeAndHeader(bytes,PROJECT_PDF_LIMITS.bytes);}
+function validateSizeAndHeader(bytes,limit){
+  if(!(bytes instanceof Uint8Array)||bytes.byteLength<16||bytes.byteLength>limit)throw failure('pdf_size','请选择不超过 '+(limit/1024/1024)+' MiB 的 PDF 文件实际字节。');
   const header=new TextDecoder('latin1').decode(bytes.subarray(0,Math.min(1024,bytes.length)));
   if(!/%PDF-(?:1\.[0-7]|2\.0)[\r\n\s]/.test(header))throw failure('pdf_format','文件内容不是支持的 PDF，修改文件扩展名不会转换内容。');
   const tail=new TextDecoder('latin1').decode(bytes.subarray(Math.max(0,bytes.length-1024)));
@@ -33,8 +34,23 @@ async function pdfLibrary(){
  * The source Uint8Array is copied before PDF.js can transfer its buffer to a worker.
  * `signal` is optional AbortSignal; no passwords or OCR services are accepted.
  */
-export async function readProjectPDFText(bytes,{sourceName,timeoutMs=PROJECT_PDF_LIMITS.timeoutMs,signal}={}){
-  validateProjectPDFBytes(bytes);
+export function readProjectPDFText(bytes,options={}){
+  return readPDF(bytes,options,null);
+}
+
+export async function verifyProjectPDFCitation(bytes,pageNumber,quote){
+  if(!Number.isSafeInteger(pageNumber)||pageNumber<1)throw failure('pdf_page','请输入从 1 开始的 PDF 页序。');
+  if(typeof quote!=='string'||!quote.trim()||quote.length>1000)throw failure('pdf_quote','请填写 1000 字符以内的原文。');
+  const result=await readPDF(bytes,{},pageNumber);
+  const normalize=s=>s.normalize('NFC').replace(/\s+/gu,' ').trim();
+  const needle=normalize(quote),body=normalize(result.text);
+  const matches=body.split(needle).length-1;
+  if(!matches)throw failure('pdf_quote','在所选页的文字层中未找到这段原文，请核对页序和文字。');
+  return {page:pageNumber,pageCount:result.pageCount,quote:quote.trim(),matches};
+}
+
+async function readPDF(bytes,{sourceName,timeoutMs=PROJECT_PDF_LIMITS.timeoutMs,signal},requestedPage){
+  validateSizeAndHeader(bytes,requestedPage===null?PROJECT_PDF_LIMITS.bytes:32*1024*1024);
   if(!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>PROJECT_PDF_LIMITS.timeoutMs)throw failure('pdf_options','PDF 读取时限须在 1 至 30000 毫秒之间。');
   if(sourceName!==undefined&&(typeof sourceName!=='string'||!sourceName.trim()||sourceName.length>240||/[\u0000-\u001f\u007f]/.test(sourceName)))throw failure('pdf_options','PDF 来源文件名无效。');
   if(signal!==undefined&&(!signal||typeof signal.aborted!=='boolean'||typeof signal.addEventListener!=='function'||typeof signal.removeEventListener!=='function'))throw failure('pdf_options','PDF 取消信号无效。');
@@ -85,16 +101,17 @@ export async function readProjectPDFText(bytes,{sourceName,timeoutMs=PROJECT_PDF
     });
     const document=await bounded(loading.promise);
     if(!Number.isSafeInteger(document.numPages)||document.numPages<1)throw failure('pdf_invalid','PDF 没有可读取的有效页面。');
-    if(document.numPages>PROJECT_PDF_LIMITS.pages)throw failure('pdf_pages','PDF 超过 100 页，请按专业或章节拆分后读取。');
+    if(requestedPage!==null && requestedPage>document.numPages)throw failure('pdf_page','所选页序超过原件的 '+document.numPages+' 页。');
+    if(requestedPage===null && document.numPages>PROJECT_PDF_LIMITS.pages)throw failure('pdf_pages','PDF 超过 100 页，请按专业或章节拆分后读取。');
     if(document.isPureXfa)throw failure('pdf_unsupported','此 PDF 使用不支持的 XFA 表单，请导出为普通 PDF 或 TXT / DOCX。');
     const pages=[],emptyPages=[];let characters=0,hasText=false;
     const append=(parts,text)=>{
       if(characters+text.length>PROJECT_PDF_LIMITS.characters)throw failure('pdf_text_limit','PDF 文字超过 12 万字符（包含页码标记），请按专业或章节拆分。');
       characters+=text.length;parts.push(text);
     };
-    for(let number=1;number<=document.numPages;number++){
+    for(let number=requestedPage??1;number<=(requestedPage??document.numPages);number++){
       page=await bounded(document.getPage(number));
-      const parts=[];append(parts,(number===1?'':'\n\n')+'【第 '+number+' 页】\n');
+      const parts=[];if(requestedPage===null)append(parts,(number===1?'':'\n\n')+'【第 '+number+' 页】\n');
       let pageHasText=false,streamDone=false;
       reader=page.streamTextContent({includeMarkedContent:false,disableNormalization:false}).getReader();
       try{

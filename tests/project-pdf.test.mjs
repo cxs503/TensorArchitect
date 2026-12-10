@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {registerHooks} from 'node:module';
 import {createHash} from 'node:crypto';
 import {DOMMatrix} from '@napi-rs/canvas';
-import {readProjectPDFText,validateProjectPDFBytes,PROJECT_PDF_LIMITS} from '../dist/core/project-pdf.js';
+import {verifyProjectPDFCitation,readProjectPDFText,validateProjectPDFBytes,PROJECT_PDF_LIMITS} from '../dist/core/project-pdf.js';
 
 // Resolve only the two browser vendor modules to the pinned Node-compatible build.
 // The real PDF.js engine parses every fixture; no text/parsing result is mocked.
@@ -110,4 +110,14 @@ test('bounded deadline and caller cancellation destroy the read and allow a late
   await assert.rejects(readProjectPDFText(brief(),{timeoutMs:PROJECT_PDF_LIMITS.timeoutMs+1}),error=>error.code==='pdf_options');
   const result=await readProjectPDFText(brief());assert.ok(result.text.includes('Project brief'));
   assert.ok(destroyed.every(worker=>worker.destroyed));
+});
+
+test('physical page citations match real page text only and keep whole-brief limits intact',async()=>{
+  const pages=Array.from({length:103},()=>['Typical unrelated page']);
+  pages[102]=['Select layer','Select layer'];const bytes=makePDF(pages);
+  const result=await verifyProjectPDFCitation(bytes,103,'Select   layer');
+  assert.equal(result.matches,2);assert.equal(result.pageCount,103);
+  await assert.rejects(readProjectPDFText(bytes),e=>e.code==='pdf_pages');
+  for(const [page,quote,code] of [[102,'Select layer','pdf_quote'],[103,'【第 103 页】','pdf_quote'],[104,'layer','pdf_page'],[0,'layer','pdf_page']])
+    await assert.rejects(verifyProjectPDFCitation(bytes,page,quote),e=>e.code===code);
 });

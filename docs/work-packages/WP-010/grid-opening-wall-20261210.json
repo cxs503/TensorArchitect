@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-10",
+  "workPackage": "WP-010",
+  "scenario": "SCN-008",
+  "remoteBase": "92020746f6789b95f1efe7eeca8ac43a31239e42",
+  "recoveredSource": {"artifactId": 16409801024, "sourceRevision": "8be939a8a28211994c07d4648cb323c46fb60628", "verifiedFiles": 1402, "localSnapshot": "8dac4f6caa188ee533de7555863100a858d48458", "matchingRelevantBlobs": 9},
+  "execution": {"node": "v22.16.0", "targetedPassed": 32, "targetedFailed": 0, "structuralDirectoryPassed": 135, "structuralDirectoryFailed": 0, "note": "Counts include repeated imported suites. Restored snapshot is not full current main; exact remote CI required."},
+  "synthetic": true,
+  "method": "Axis-aligned CST wall, strictly interior disjoint non-touching rectangular grid openings; only active nodes assembled, no fictitious restraints. Existing shared coordinate map and mass assembly retained.",
+  "gates": {"areaMassRelative": 1e-10, "rigidModes": 1e-10, "affinePatch": 1e-8, "retainedCSTRelative": 1e-8, "coupledBalance": 1e-8},
+  "observations": {"areaM2": 5.333333333333333, "massKg": 1333.333333333333, "rigidResidual": 7.253297617737676e-17, "affinePatchRelative": 8.673617379884035e-16, "retainedCSTMaxRelative": 5.583761733012934e-14, "coupledMaxResidual": 2.8195921509398084e-15, "meshN": [3,6,9], "meanTipDisplacementM": [0.000004786484218346396,0.000006440200641414213,0.000007141951064852463], "relativeToFinest": [0.3298071948571557,0.09825752333865179], "invalidCases": 12},
+  "limitations": ["Same-discretization retained CST cross-check, not independent continuum truth; mesh sequence relative to finite reference only.", "No edge opening, doors, arbitrary wall shape, shell bending, automatic BIM mapping or engineering approval.", "Direct Git DNS failure; initial source restore failed for missing distribution manifest, corrected by extracting manifest from same artifact; no numerical test failures observed."],
+  "engineeringApproved": false
+}

@@ -216,11 +216,20 @@ const TASKS=[
 ];
 const taskIds=new Set(TASKS.map(row=>row.id));
 function normalizeReview(row,known,sourceRevision){
-  object(row,['id','taskId','kind','outcome','sourceRevision','reviewer','reviewedAt','evidence','documentIds','notes'],'复核记录');
+  object(row,['id','taskId','kind','outcome','sourceRevision','reviewer','reviewedAt','evidence','documentIds','notes','pdfCitation'],'复核记录');
   const taskId=id(row.taskId);if(!taskIds.has(taskId))throw new TypeError('复核记录引用未知任务');
   const outcome=choice(row.outcome,['pass','fail','needs-information'],'复核结论'),evidence=strings(row.evidence??[],'复核证据',20,4000),files=documentIds(row.documentIds,known,'复核文件');
+  let pdfCitation;
+  if(row.pdfCitation!==undefined){
+    const citation=row.pdfCitation;
+    object(citation,['documentId','sha256','page','quote'],'PDF 原文定位');
+    const doc=known.get(citation.documentId);
+    if(!doc || !files.includes(doc.id) || !doc.originalName.toLowerCase().endsWith('.pdf') || citation.sha256!==doc.sha256)
+      throw new TypeError('PDF 引文须指向本条复核关联的原件及对应摘要。');
+    pdfCitation={documentId:doc.id,sha256:doc.sha256,page:integer(citation.page,'PDF 页序',1),quote:text(citation.quote,'PDF 原文',1000,true)};
+  }
   if(outcome==='pass'&&!evidence.length&&!files.length)throw new TypeError('通过的复核记录必须有证据');
-  return {id:id(row.id),taskId,kind:choice(row.kind??'input-check',['input-check','calculation-check','drawing-check','cad-roundtrip','professional-review'],'复核类型'),outcome,sourceRevision:integer(row.sourceRevision,'复核来源版本',1,sourceRevision),reviewer:text(row.reviewer,'复核人',200,true),reviewedAt:timestamp(row.reviewedAt,'复核时间'),evidence,documentIds:files,notes:text(row.notes??'','复核备注',6000)};
+  return {id:id(row.id),taskId,kind:choice(row.kind??'input-check',['input-check','calculation-check','drawing-check','cad-roundtrip','professional-review'],'复核类型'),outcome,sourceRevision:integer(row.sourceRevision,'复核来源版本',1,sourceRevision),reviewer:text(row.reviewer,'复核人',200,true),reviewedAt:timestamp(row.reviewedAt,'复核时间'),evidence,documentIds:files,...(pdfCitation?{pdfCitation}:{}),notes:text(row.notes??'','复核备注',6000)};
 }
 
 /** Normalize a full versioned JSON document. Unknown fields and unresolved references are rejected. */
@@ -228,7 +237,7 @@ export function normalizeProjectDossier(input){
   preflight(input);object(input,['format','schemaVersion','id','name','brief','location','revision','sourceRevision','createdAt','updatedAt','requiredDisciplines','activeModelDocumentId','documents','conditions','requirements','standards','decisions','references','reviews'],'项目资料包');
   if(input.format!==PROJECT_DOSSIER_FORMAT||input.schemaVersion!==PROJECT_DOSSIER_VERSION)throw new RangeError('项目资料格式或版本不支持');
   const revision=integer(input.revision,'项目修订',1),sourceRevision=integer(input.sourceRevision,'项目来源修订',1,revision),createdAt=timestamp(input.createdAt,'建立时间'),updatedAt=timestamp(input.updatedAt,'更新时间');if(updatedAt<createdAt)throw new TypeError('更新时间不能早于建立时间');
-  const documents=unique(array(input.documents??[],'文件清单',200).map(normalizeDocument),'文件'),known=new Set(documents.map(row=>row.id)),hashSizes=new Map();
+  const documents=unique(array(input.documents??[],'文件清单',200).map(normalizeDocument),'文件'),known=new Map(documents.map(row=>[row.id,row])),hashSizes=new Map();
   for(const row of documents){if(hashSizes.has(row.sha256)&&hashSizes.get(row.sha256)!==row.bytes)throw new TypeError('相同文件摘要对应的字节数冲突');hashSizes.set(row.sha256,row.bytes);}
   if(documents.reduce((sum,row)=>sum+row.bytes,0)>4*1024*1024*1024)throw new RangeError('项目附件元数据累计超过 4 GiB');
   const activeModelDocumentId=input.activeModelDocumentId==null?null:id(input.activeModelDocumentId,'当前模型来源文件');if(activeModelDocumentId!==null&&!known.has(activeModelDocumentId))throw new TypeError('当前模型引用不存在的来源文件');
