@@ -153,7 +153,68 @@ def project_snapshot(path):
             yield archive, digest.hexdigest()
 
 
-def inspect(archive_path, design, handover, models):
+def occurrence_marks(model, document_id, wanted_names, wanted_guids):
+    """Read Identity Data.Mark only from properties assigned to an occurrence."""
+    result = {}
+    for relation in model.by_type('IfcRelDefinesByProperties'):
+        definition = relation.RelatingPropertyDefinition
+        definitions = definition if isinstance(definition, tuple) else (definition,)
+        for pset in definitions:
+            if not pset or not pset.is_a('IfcPropertySet') or pset.Name != 'Identity Data':
+                continue
+            marks = {prop.NominalValue.wrappedValue for prop in pset.HasProperties
+                     if prop.is_a('IfcPropertySingleValue') and prop.Name == 'Mark' and prop.NominalValue
+                     and isinstance(prop.NominalValue.wrappedValue, str) and prop.NominalValue.wrappedValue.strip()}
+            if not marks:
+                continue
+            for obj in relation.RelatedObjects:
+                if not obj.is_a('IfcProduct'):
+                    continue
+                record = result.setdefault(obj.id(), {'documentId':document_id, 'expressId':obj.id(),
+                                           'ifcClass':obj.is_a(), 'identifier':obj.GlobalId, 'properties':set()})
+                record['properties'].update((pset.id(), v) for v in marks)
+    for record in result.values():
+        if record['identifier'] in wanted_guids or any(mark in wanted_names for _,mark in record['properties']):
+            yield {**record, 'properties':[{'propertySetId':pid, 'value':mark}
+                                          for pid,mark in sorted(record['properties'])]}
+
+
+def review_marks(records, requested, marks):
+    by_id = {(m['documentId'],m['expressId']):m for m in marks}
+    by_name = defaultdict(list)
+    for obj in marks:
+        for mark in {p['value'] for p in obj['properties']} & requested:
+            by_name[mark].append(obj)
+    checked = []
+    for row in records:
+        name = row['name']
+        if name not in requested:
+            continue
+        sources = [by_id.get((m['documentId'],m['expressId'])) for m in row['modelMatches']]
+        properties = [p for obj in sources if obj for p in obj['properties']]
+        values = {p['value'] for p in properties}
+        if row['status'] != 'unique-class-match':
+            status = 'unresolved-identifier-or-class'
+        elif not values:
+            status = 'no-text-occurrence-mark'
+        elif len(values) > 1:
+            status = 'multiple-occurrence-marks'
+        elif name not in values:
+            status = 'conflicting-mark'
+        elif len(by_name[name]) > 1:
+            status = 'matching-mark-not-unique'
+        else:
+            status = 'matching-mark'
+        checked.append({**row, 'occurrenceMarkStatus':status,
+                        'identifierLinkedOccurrences':[m for m in sources if m],
+                        'sameNameCandidates':by_name.get(name,[])})
+    return {'rows':checked, 'missingNames':sorted(requested-{r['name'] for r in checked})}
+
+
+def inspect(archive_path, design, handover, models, occurrence_names=()):
+    requested = set(occurrence_names)
+    require(len(requested) <= 100 and all(isinstance(n,str) and n.strip() and len(n)<=500 for n in requested),
+            'Select up to 100 nonempty exact component names for occurrence mark checks')
     with project_snapshot(archive_path) as (archive, archive_digest), tempfile.TemporaryDirectory() as tmp:
         dossier, documents = read_documents(archive)
         stages = [choose(documents, selector, '.xlsx') for selector in (design, handover)]
@@ -161,7 +222,10 @@ def inspect(archive_path, design, handover, models):
         require(model_docs and len({d['documentId'] for d in stages+model_docs}) == len(stages+model_docs),
                 'Choose two distinct workbook documents and each IFC document once')
         require(len({d['sha256'] for d in model_docs}) == len(model_docs), 'Repeated identical IFC source bytes')
-        index, product_counts = defaultdict(list), {}
+        stage_rows = [components(verified_bytes(archive, doc)) for doc in stages] if requested else []
+        wanted_guids = {fields.get('ExtIdentifier') for rows in stage_rows for _,fields in rows
+                        if fields.get('Name') in requested}
+        index, product_counts, marks = defaultdict(list), {}, []
         for doc in model_docs:
             frozen = Path(tmp)/'source.ifc'
             frozen.write_bytes(verified_bytes(archive, doc))
@@ -171,12 +235,17 @@ def inspect(archive_path, design, handover, models):
             for obj in products:
                 if obj.GlobalId:
                     index[obj.GlobalId].append({'documentId':doc['documentId'],'expressId':obj.id(),'ifcClass':obj.is_a()})
+            if requested:
+                marks.extend(occurrence_marks(model, doc['documentId'], requested, wanted_guids))
             del products, model
         stages_out, matched = {}, []
-        for label, doc in zip(('design','handover'), stages):
-            records, unique = classify(components(verified_bytes(archive, doc)),index)
+        for i, (label, doc) in enumerate(zip(('design','handover'), stages)):
+            rows = stage_rows[i] if requested else components(verified_bytes(archive, doc))
+            records, unique = classify(rows,index)
             stages_out[label] = {'documentId':doc['documentId'],'rows':records,
                                  'counts':dict(Counter(row['status'] for row in records))}
+            if requested:
+                stages_out[label]['occurrenceMarkReview'] = review_marks(records, requested, marks)
             matched.append(unique)
     differences = []
     common = sorted(matched[0].keys() & matched[1].keys())
@@ -198,10 +267,13 @@ def main():
     parser.add_argument('--design', required=True, help='Design XLSX document ID or unique original filename')
     parser.add_argument('--handover', required=True, help='Handover XLSX document ID or unique original filename')
     parser.add_argument('--ifc', action='append', required=True, help='IFC document ID or filename; repeat per model')
+    parser.add_argument('--occurrence-mark', action='append', default=[], metavar='NAME',
+                        help='Check exact COBie Component.Name against occurrence Identity Data.Mark; repeat per name. '
+                             'Same-name candidates are for review and do not replace GUIDs.')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     require(args.output.resolve() != args.archive.resolve(), 'Output would replace project input')
-    result = inspect(args.archive, args.design, args.handover, args.ifc)
+    result = inspect(args.archive, args.design, args.handover, args.ifc, args.occurrence_mark)
     with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',dir=args.output.parent,delete=False) as stream:
         temp = Path(stream.name)
         try:

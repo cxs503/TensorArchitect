@@ -1,0 +1,24 @@
+{
+  "projectId": "dossier-7410ec16-5b0a-4904-9190-a80394fcdedb",
+  "sourceRevision": 18,
+  "previousDocumentsUnchanged": 14,
+  "sources": 17,
+  "reviews": 3,
+  "attachedFilesPerReview": [
+    8,
+    4,
+    2
+  ],
+  "distinctOriginalDownloads": 10,
+  "archiveSHA256": "89ee7cb82622e4b0965f8cf17067037559c406011b2dea5fbaf77261336ac85e",
+  "manifestMembers": 24,
+  "A3Scale": 100,
+  "coordinateEnvelopeErrorsPDFPoints": {
+    "E1": 9.726614962346503e-06,
+    "E2": 1.64283486583372e-05,
+    "H1": 3.614286720221571e-05,
+    "H2": 1.1224464003589674e-05
+  },
+  "publishedChangeInstruction": false,
+  "professionalReceipt": false
+}
