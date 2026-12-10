@@ -1,0 +1,52 @@
+{
+  "synthetic": true,
+  "engineeringApproved": false,
+  "packetSHA256": "4dbe6349f501e6513cfe51611669e9056c23d35919b084be1dda530395432a73",
+  "members": 4,
+  "originals": {
+    "e76fbde5bb9ec362b3169565eaf3665ff40a2f9707003732fe191b69c55430e2": 7552,
+    "81501222e4861a762d5db12564797e78923c881e3de53a68990cd452784c43bf": 7409
+  },
+  "checkedReferences": 3,
+  "identicalReexport": true,
+  "drawings": [
+    {
+      "revision": "R01",
+      "sheets": [
+        "A-001",
+        "A-101",
+        "A-201",
+        "A-301",
+        "A-501",
+        "A-502"
+      ],
+      "pdfPages": 6,
+      "a3ToleranceMm": 0.5,
+      "geometryFingerprint": "geometry-v1-decee9ac",
+      "DXFFlightWidthMm": 1500,
+      "DXFTotalRiseMm": 4200,
+      "DXFLandingRiseMm": 2100.0,
+      "measuredParameters": 0,
+      "sourcePhotoSHA256": "81501222e4861a762d5db12564797e78923c881e3de53a68990cd452784c43bf"
+    },
+    {
+      "revision": "R02",
+      "sheets": [
+        "A-001",
+        "A-101",
+        "A-201",
+        "A-301",
+        "A-501",
+        "A-502"
+      ],
+      "pdfPages": 6,
+      "a3ToleranceMm": 0.5,
+      "geometryFingerprint": "geometry-v1-35932991",
+      "DXFFlightWidthMm": 1600,
+      "DXFTotalRiseMm": 4480,
+      "DXFLandingRiseMm": 2240.0,
+      "measuredParameters": 0,
+      "sourcePhotoSHA256": "e76fbde5bb9ec362b3169565eaf3665ff40a2f9707003732fe191b69c55430e2"
+    }
+  ]
+}

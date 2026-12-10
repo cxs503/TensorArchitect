@@ -4,6 +4,12 @@
 
 Continue implementation and deployment until the real workflow covers plan/source intake, site, architecture, structure, HVAC, plumbing/fire, electrical, low voltage, interiors, energy/carbon, complete CAD drawings and professional BIM. The user authorized autonomous development, routine fixes, isolated verification, merges and deployment. Missing project data must remain explicit and must not stop unrelated platform development.
 
+## Receiving current and historical stair photographs with their drawings (2026-12-10 UTC)
+
+WP-002 / WP-003 / WP-006 / WP-016, scoped SCN-001 / SCN-002 / SCN-006. The photo workbench can now export an optional private ZIP containing the current case, retained drawing revisions and their available source photographs. A new receiving browser checks file contents and revision references before showing a restore preview. A missing original remains individually identifiable. The earlier parameter-only JSON still restores through the same control.
+
+Two synthetic images with the same file name were recovered against their respective revisions in an independent browser. The receiver regenerated twelve A3 pages. Model-space DXF dimensions reproduced the two assumed stair heights (4,200 and 4,480 mm) and flight widths (1,500 and 1,600 mm). The historical real stair case has eight observations, including two unlocated ruler photos. The original site files, verified dimensions, professional review and delivery receipt were unavailable in this verification. [Browser replay and independent drawing readback](work-packages/WP-016/photo-case-evidence-20261210/README.md).
+
 ## Technical receiving of frozen project stage ZIPs (2026-12-10 UTC)
 
 WP-004 / WP-006 / WP-008 / WP-016, REQ-008 and REQ-026 through REQ-029, scoped SCN-003 / SCN-006 / SCN-017. The production delivery panel now reads an existing ZIP in a separate browser and returns a receipt binding its file bytes, frozen baseline, model, calculation tasks and drawings. The sender's displayed ZIP SHA-256 can pin a specific issue. Previous receipts clear on input changes, and the receiver distinguishes internal consistency from an independently matched issue. Current correction requests and older report-only reviews remain visible.

@@ -206,6 +206,13 @@ async function readZip(bytes, limits=INTAKE_ARCHIVE_LIMITS){
   return {members,expandedBytes:total,compressionMethods:[...new Set(entries.map(entry=>entry.method===0?'store':'deflate'))]};
 }
 
+/** Read bounded project ZIP members for format-specific validators. */
+export async function readIntakeMembers(input){
+  if(!(input instanceof Uint8Array)||input.byteLength<22||input.byteLength>INTAKE_ARCHIVE_LIMITS.archiveBytes)throw fail('size','请选择不超过 196 MiB 的项目 ZIP。');
+  return (await readZip(new Uint8Array(input))).members;
+}
+export {readJSON as readArchiveJSON};
+
 /** Original stage deliveries use STORE and the design exporter's size and member limits. */
 export const STAGE_ARCHIVE_MAX_BYTES=128*MiB;
 export function readStageDeliveryJSON(bytes,name){

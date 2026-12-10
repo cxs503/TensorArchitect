@@ -79,3 +79,59 @@ test('workspace files bound their size and history count before restoring anythi
   const p=createPhotoStairProject(),first=saved(p,{});
   assert.throws(()=>normalizePhotoDrawingWorkspace(workspace(p,{},Array.from({length:21},()=>first.record))),/20/);
 });
+
+import {createPhotoEvidenceArchive,readPhotoEvidenceArchive} from '../dist/core/project-migration/photo-evidence-archive.js';
+import {intakeZip,readIntakeMembers} from '../dist/core/project-intake-archive.js';
+import {sha256} from '../dist/core/production-data.js';
+
+async function original(value) {
+  const bytes=Uint8Array.of(137,80,78,71,13,10,26,10,value);
+  return {sha256:await sha256(bytes),mime:'image/png',blob:new Blob([bytes],{type:'image/png'})};
+}
+async function evidenceFixture() {
+  const [a,b,missing]=await Promise.all([1,2,3].map(original));
+  const project=createPhotoStairProject();
+  const ref=(id,digest)=>({id,kind:'photo',fileName:'same.png',description:'Synthetic fixture',locationVerified:false,...(digest?{sha256:digest}:{})});
+  project.evidence=[ref('historical',a.sha256),ref('index-only'),ref('unavailable',missing.sha256)];
+  const first=saved(project,{});
+  const next=structuredClone(project);
+  next.evidence=[ref('current',b.sha256),ref('same-content',b.sha256)];
+  const second=saved(next,{},first.revisions,2);
+  const records=new Map([a,b].map(item=>[item.sha256,item]));
+  const value=workspace(next,second.drawingSettings,second.revisions);
+  return {a,b,missing,records,value};
+}
+test('photo transfer binds current and historical references and only reads referenced originals once',async()=>{
+  const {a,b,missing,records,value}=await evidenceFixture(),loads=[];
+  const packet=await createPhotoEvidenceArchive(value,key=>{loads.push(key);return records.get(key);});
+  assert.deepEqual(loads,[b.sha256,a.sha256,missing.sha256]);
+  const {workspace:received,photos,manifest}=await readPhotoEvidenceArchive(packet.bytes);
+  assert.deepEqual(received,normalizePhotoDrawingWorkspace(value));
+  assert.deepEqual(photos.map(p=>p.sha256),[b.sha256,a.sha256]);
+  assert.equal(manifest.references.filter(r=>r.status==='included').length,5);
+  assert.deepEqual(manifest.references.filter(r=>r.status!=='included').map(r=>[r.revisionId,r.evidenceId,r.status]),
+    [['REV-1','index-only','registered-only'],['REV-1','unavailable','original-unavailable']]);
+  assert.equal(manifest.engineeringApproved,false);
+});
+test('photo transfer rejects mixed original bytes, misleading approvals, altered history and extra files',async()=>{
+  const {a,b,records,value}=await evidenceFixture();
+  await assert.rejects(createPhotoEvidenceArchive(value,key=>key===a.sha256?{...a,blob:b.blob}:records.get(key)),/摘要/);
+  const packet=await createPhotoEvidenceArchive(value,key=>records.get(key));
+  const members=await readIntakeMembers(packet.bytes);
+  const encode=v=>new TextEncoder().encode(JSON.stringify(v));
+  async function forged(change){
+    const files=new Map(members),manifest=structuredClone(packet.manifest);
+    await change(files,manifest);files.set('manifest.json',encode(manifest));
+    return readPhotoEvidenceArchive(intakeZip([...files].map(([name,content])=>({name,content}))));
+  }
+  await assert.rejects(forged((files,m)=>{files.set(m.originals[0].path,new Uint8Array([137,80,78,71,13,10,26,10,0]));}),/摘要/);
+  await assert.rejects(forged((files,m)=>{m.engineeringApproved=true;}),/清单/);
+  await assert.rejects(forged((files,m)=>{m.references[0].revisionId='wrong';}),/清单/);
+  await assert.rejects(forged((files,m)=>{files.set('unrelated.png',files.get(m.originals[0].path));}),/覆盖/);
+  await assert.rejects(forged(async(files,m)=>{
+    const source=JSON.parse(new TextDecoder().decode(files.get(m.workspace.path)));
+    source.revisions[0].project.review.constructionReady=true;
+    const changed=encode(source);
+    files.set(m.workspace.path,changed);m.workspace.bytes=changed.length;m.workspace.sha256=await sha256(changed);
+  }),/审阅状态/);
+});
