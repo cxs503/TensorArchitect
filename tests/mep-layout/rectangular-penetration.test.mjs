@@ -4,6 +4,8 @@ import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {hashJSON} from '../../dist/core/production-data.js';
+import {createBimProject,applyBimCommands} from '../../dist/core/bim-model.js';
+import {elementGeometry} from '../../dist/core/bim-geometry.js';
 import {fullRectangularSlabSweep as sweep,checkRectangularPenetrations as check} from '../../dist/core/mep-layout/rectangular-penetration.js';
 const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-8,`${a} != ${b}`);
 const ring=(x,y,X,Y)=>[[x,y],[X,y],[X,Y],[x,Y]];
@@ -23,3 +25,78 @@ test('actual opening states, distinct holes and explicit tray system',async()=>{
 test('finite endcaps, nearly horizontal, invalid dimensions and actual edge reject',async()=>{assert.throws(()=>sweep([0,0,-.05],[1,0,1],0,.3,.4,.5),/endcaps/);assert.throws(()=>sweep([0,0,0],[10,0,.001],0,.3,.4,.2),/near-horizontal/);assert.throws(()=>sweep([0,0,-1],[0,0,1],0,.3,0,.2));const f=fixture();f.project.bim.elements[0].geometry.start[0]=.1;f.project.bim.elements[0].geometry.end[0]=.1;await assert.rejects(run(f),/outer-edge/);});
 test('invalid system, missing sources, nonrectangular or overlapping holes reject',async()=>{for(const mutate of [f=>f.project.bim.elements[0].systemId='POWER',f=>delete f.crossings[0].wrappingSource,f=>f.project.bim.elements[1].geometry.holes=[[[1,1],[2,1],[2.3,2],[1,2]]],f=>f.project.bim.elements[1].geometry.holes.push(ring(2,2,3,3)),f=>f.crossings.push(structuredClone(f.crossings[0])),f=>f.crossings[0].allowanceM=-1,f=>f.project.bim.elements[0].phase='demolished']){const f=fixture();mutate(f);await assert.rejects(run(f));}});
 test('actual JSON edit/save/reopen rejects old digest, then recalculates changed geometry',async()=>{const f=fixture(),old=await hashJSON(f.project),dir=await mkdtemp(join(tmpdir(),'rect-penetration-'));try{const file=join(dir,'project.json');await writeFile(file,JSON.stringify(f.project));const p=JSON.parse(await readFile(file,'utf8'));p.bim.elements[0].geometry.width=.8;await writeFile(file,JSON.stringify(p));f.project=JSON.parse(await readFile(file,'utf8'));await assert.rejects(check({...f,expectedProjectSHA256:old}),/stale/);const r=await run(f);assert.equal(r.checks[0].status,'bare-boundary-review');assert.notEqual(r.projectSHA256,old);}finally{await rm(dir,{recursive:true,force:true});}});
+
+// Cut the original four longitudinal edges of the actual hollow BIM mesh.
+// The outer vertices precede the inner ring on each end face.
+function meshSection(mesh, z) {
+  const endOffset = mesh.vertices.length / 2;
+  return mesh.vertices.slice(0, 4).map((a, i) => {
+    const b = mesh.vertices[endOffset + i];
+    const t = (z - a[2]) / (b[2] - a[2]);
+    assert.ok(t > 0 && t < 1);
+    return a.map((value, k) => value + t * (b[k] - value));
+  });
+}
+
+function locatedCrossing(x, elevation, endX, reverse) {
+  const raw = createBimProject({id:'P', floorCount:2});
+  raw.buildings[0].x = x;
+  raw.buildings[0].y = 12;
+  raw.site.width = x + raw.buildings[0].width + 10;
+  for (const level of raw.levels) level.elevation += elevation;
+  const [ductLevel, slabLevel] = raw.levels;
+  const endpoints = [[2,2,-1], [endX,2,2]];
+  if (reverse) endpoints.reverse();
+  const project = applyBimCommands(raw, [
+    {op:'add', collection:'systems', value:{id:'AIR', name:'Air', discipline:'mechanical'}},
+    {op:'add', collection:'elements', value:{
+      id:'D', name:'Duct', category:'duct', levelId:ductLevel.id, systemId:'AIR',
+      geometry:{kind:'segment', section:'rectangle', start:endpoints[0], end:endpoints[1],
+        width:0.8, height:0.2, wallThickness:0.01}
+    }},
+    {op:'add', collection:'elements', value:{
+      id:'S', name:'Slab', category:'slab', levelId:slabLevel.id,
+      geometry:{kind:'extrusion', profile:ring(0,0,5,5), holes:[ring(1.7,1.86,2.63,2.14)],
+        z:ductLevel.elevation - slabLevel.elevation, height:0.3}
+    }}
+  ]);
+  return {project, crossings:[{
+    segmentId:'D', slabId:'S', geometrySource:'synthetic modeled objects',
+    wrappingM:0, wrappingSource:'no wrapping in fixture',
+    allowanceM:0, allowanceSource:'bare fit only'
+  }]};
+}
+
+test('actual BIM mesh and opening status stay aligned at the section-axis threshold under building translation', async () => {
+  const boundaryX = 2.4274768478686624;
+  for (const [endX, expected] of [
+    [boundaryX, 'bare-not-contained'],
+    [boundaryX - 1e-10, 'clear-for-declared-crossing'],
+    [boundaryX + 1e-10, 'bare-not-contained']
+  ]) {
+    for (const [x, elevation] of [[0,0], [22,0], [100,4.1]]) {
+      for (const reverse of [false, true]) {
+        const input = locatedCrossing(x, elevation, endX, reverse);
+        const {project} = input;
+        const mesh = elementGeometry(project.bim.elements.find(e => e.id === 'D'), project);
+        const slab = project.bim.elements.find(e => e.id === 'S');
+        const slabMesh = elementGeometry(slab, project);
+        const [check] = (await run(input)).checks;
+        const all = [];
+        for (const [z, section] of [[slabMesh.bounds.min[2], check.bare.bottomCornersM],
+                                    [slabMesh.bounds.max[2], check.bare.topCornersM]]) {
+          const cut = meshSection(mesh, z);
+          all.push(...cut);
+          for (const p of cut)
+            assert.ok(section.some(q => Math.hypot(...q.map((v, k) => p[k] - v)) <= 1e-8),
+              'section corner differs from the actual BIM mesh for x=' + x + ', endX=' + endX);
+        }
+        for (const k of [0, 1]) {
+          near(check.candidateOpening.minM[k], Math.min(...all.map(p => p[k])));
+          near(check.candidateOpening.maxM[k], Math.max(...all.map(p => p[k])));
+        }
+        assert.equal(check.status, expected);
+      }
+    }
+  }
+});

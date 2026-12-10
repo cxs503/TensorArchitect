@@ -21,14 +21,20 @@ function rectangle(r,origin,label){
  * both endcaps are completely outside the slab. Intersect its four longitudinal
  * edges with each slab face; extrema over the full thickness occur at faces. */
 export function fullRectangularSlabSweep(start,end,z0,z1,width,height){
+  return locatedSlabSweep(start,end,[0,0,0],z0,z1,width,height);
+}
+function locatedSlabSweep(start,end,origin,z0,z1,width,height){
   const a=vec(start,3,'start'),b=vec(end,3,'end');z0=finite(z0,'bottom',-LIMIT,LIMIT);z1=finite(z1,'top',-LIMIT,LIMIT);
   width=finite(width,'width',1e-6,100);height=finite(height,'height',1e-6,100);
+  // BIM builds its section axes from the original local endpoints. Subtracting
+  // translated endpoints can change the >0.99 branch for a nonsquare duct.
   const d=sub(b,a),length=Math.hypot(...d);if(z1-z0<=EPS||length<=EPS||Math.abs(d[2])/length<1e-3)throw new RangeError('invalid slab or near-horizontal segment');
   const u=unit(d),x=unit(cross(Math.abs(u[2])>0.99?[0,1,0]:[0,0,1],u)),y=cross(u,x);
   const inset=width/2*Math.abs(x[2])+height/2*Math.abs(y[2]);
-  if(z0-Math.min(a[2],b[2])<=inset+EPS||Math.max(a[2],b[2])-z1<=inset+EPS)throw new RangeError('full-depth crossing with endcaps clear required');
+  const bottomLocal=z0-origin[2],topLocal=z1-origin[2];
+  if(bottomLocal-Math.min(a[2],b[2])<=inset+EPS||Math.max(a[2],b[2])-topLocal<=inset+EPS)throw new RangeError('full-depth crossing with endcaps clear required');
   const offsets=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>add(mul(x,i*width/2),mul(y,j*height/2)));
-  const section=z=>offsets.map(v=>{const p=add(a,v),t=(z-p[2])/d[2];return [p[0]+t*d[0],p[1]+t*d[1],z];});
+  const section=z=>offsets.map(v=>{const p=add(a,v),t=(z-origin[2]-p[2])/d[2];return [origin[0]+(p[0]+t*d[0]),origin[1]+(p[1]+t*d[1]),z];});
   const bottom=section(z0),top=section(z1);
   return {widthM:width,heightM:height,sectionAxes:{width:x,height:y,longitudinal:u},endInsetM:inset,bottomCornersM:bottom,topCornersM:top,bottomXY:bounds(bottom),topXY:bounds(top),sweptXY:bounds([...bottom,...top])};
 }
@@ -56,8 +62,8 @@ export async function checkRectangularPenetrations(raw){
     const wrappingM=finite(s.wrappingM,'wrapping',0,10),allowanceM=finite(s.allowanceM,'allowance',0,10);
     const outer=rectangle(k.profile,hc.origin,'slab'),holes=rows(k.holes,'holes',32).map((r,i)=>rectangle(r,hc.origin,'hole '+i));
     for(let i=0;i<holes.length;i++){if(margin(outer,holes[i])<=EPS)throw new RangeError('hole touches slab edge');for(let j=0;j<i;j++)if(holes[i].min.every((x,t)=>x<=holes[j].max[t]+EPS&&holes[i].max[t]>=holes[j].min[t]-EPS))throw new RangeError('touching or overlapping holes');}
-    const z0=hc.origin[2]+finite(k.z,'slab bottom',-LIMIT,LIMIT),z1=z0+finite(k.height,'slab thickness',1e-6,100),a=add(vec(g.start,3,'start'),ec.origin),b=add(vec(g.end,3,'end'),ec.origin);
-    const sweep=t=>fullRectangularSlabSweep(a,b,z0,z1,w+2*t,v+2*t),bare=sweep(0),wrapped=sweep(wrappingM),required=sweep(wrappingM+allowanceM);
+    const z0=hc.origin[2]+finite(k.z,'slab bottom',-LIMIT,LIMIT),z1=z0+finite(k.height,'slab thickness',1e-6,100);
+    const sweep=t=>locatedSlabSweep(g.start,g.end,ec.origin,z0,z1,w+2*t,v+2*t),bare=sweep(0),wrapped=sweep(wrappingM),required=sweep(wrappingM+allowanceM);
     if(margin(outer,required.sweptXY)<=EPS)throw new RangeError('outer-edge crossing unsupported');
     const options=holes.map((hole,i)=>({holeIndex:i,actualHoleXY:hole,bareMarginM:margin(hole,bare.sweptXY),wrappedMarginM:margin(hole,wrapped.sweptXY),requiredMarginM:margin(hole,required.sweptXY)}));
     const best=[...options].sort((a,b)=>b.requiredMarginM-a.requiredMarginM||a.holeIndex-b.holeIndex)[0]??null;
