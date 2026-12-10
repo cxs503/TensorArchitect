@@ -1,0 +1,50 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "7cc9adb3f16d6f943eaba852f7da513c51deaeaa",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7582370066",
+  "sampleType": "public synthetic only",
+  "method": "Point source illuminance = maintained candela * positive incidence cosine / squared distance. Axisymmetric angular intensity linear interpolation within explicit coverage. Sample-weighted mean, sampled minimum and uniformity.",
+  "units": {
+    "position": "m",
+    "intensity": "cd",
+    "illuminance": "lx",
+    "sampleWeight": "m2"
+  },
+  "acceptance": {
+    "normalizedReferenceErrorMax": 1e-10,
+    "unsupported": "null aggregate, no pass",
+    "zeroMean": "undefined uniformity, no pass"
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "command": "node --test tests/electrical/direct-illuminance.test.mjs",
+    "pass": 7,
+    "fail": 0,
+    "invalidCases": 16,
+    "independentReferences": 250,
+    "maximumNormalizedError": 9.778391953691726e-16,
+    "sourceBlob": "d50d9869bb135b933950755353ba794b46919849",
+    "testBlob": "e13e10e92dd0f93eafde601840b5beee58f8d4e4",
+    "syntheticOnAxisLux": 200,
+    "syntheticTwoLuminairesLux": 250,
+    "syntheticUniformity": 1,
+    "fullWorktree": "git ls-remote exit 128: could not resolve host github.com; isolated local files only",
+    "planCheck": "not run",
+    "planRender": "not run",
+    "exactCI": "pending"
+  },
+  "limitations": [
+    "Unobstructed axisymmetric point sources; no reflection, non-axisymmetric IES/LDT, finite emitter near field, glare, emergency duration, full spatial sampling guarantee, actual equipment or code approval.",
+    "Explicit source text is not independent source verification.",
+    "Binary64 limit comparisons; no guarantee at arbitrary floating-point equality."
+  ],
+  "handoff": "Integration owner registers nested suite and binds BIM fixture and workplane, sourced photometry and limits, actual coverage and shared task/artifact contracts."
+}

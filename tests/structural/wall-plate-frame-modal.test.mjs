@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './wall-plate-frame-spectrum.test.mjs';
 import './component-inertia.test.mjs';
 import {assembleWallPlateFrameDynamics,solveWallPlateFrameModal} from '../../dist/core/structural/wall-plate-frame-modal.js';
 const src='Public synthetic coupled modal benchmark',E=30e9,rho=2500,H=3,A=.1;
