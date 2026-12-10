@@ -160,3 +160,6 @@ test('both tools reject sparse arrays, accessors, prototype pollution and non-fi
     x=example(tool);x.extra=Infinity;invalid(tool,x);
   }
 });
+
+// Keep the specialist regression in the normal root test gate.
+import './intelligent/poe-dc-link.test.mjs';

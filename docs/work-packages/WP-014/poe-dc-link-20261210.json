@@ -1,0 +1,68 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-019",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7579447306",
+  "base": "b1e56b5ef37a1aad1899b9811b83801c646ffac9",
+  "sample": "SYNTHETIC-TEST; not manufacturer or project values",
+  "model": "Point-to-point fixed DC current, independent bounds on source voltage and equivalent loop resistance at operating temperature; exact integer rational threshold comparisons; decimal output for reporting. R = sum(length_mm * R_milliohm_per_km / 1e6 + contact_milliohm). Vpd = Vs - I R; Psource = Vs I; Ppd = Vpd I; loss = I²R.",
+  "units": "mm, mΩ/km, mΩ, mA, mV, mW; caller supplies conservative resistance and current limits, no inferred device standard.",
+  "executed": {
+    "command": "node --test tests/intelligent/poe-dc-link.test.mjs",
+    "runtime": "Node v22.16.0",
+    "passed": 5,
+    "failed": 0,
+    "invalidInputs": 20,
+    "referenceCases": 250,
+    "reference": "independent SI sequential voltage drop and power difference, both envelope corners",
+    "maxNormalizedError": 1.4382435708159248e-13,
+    "threshold": 1e-10,
+    "sourceBlob": "1b1d6bcb554013259dba90f6367aaf41e8392dc6",
+    "testBlob": "884ca7054f154a3684de3795e5a2d9185038a24d",
+    "exactInclusiveAndStrictLimitCases": 9
+  },
+  "fixture": {
+    "currentMa": 600,
+    "lengthMm": 100000,
+    "sourceVoltageMv": [
+      48000,
+      52000
+    ],
+    "loopMilliOhm": [
+      1100,
+      1400
+    ],
+    "pdVoltageMv": [
+      47160,
+      51340
+    ],
+    "pdPowerMw": [
+      28296,
+      30804
+    ],
+    "maximumLineLossMw": 504,
+    "requiredSourceAllocationMw": 31200,
+    "balanceResidualMw": [
+      0,
+      0
+    ]
+  },
+  "notExecuted": [
+    "Full local worktree unavailable: git ls-remote exit 128 DNS",
+    "npm run plan:check",
+    "npm run plan:render -- --check",
+    "full repository CI pending"
+  ],
+  "limitations": [
+    "fixed current only; not a constant-power or startup model",
+    "no negotiation, protocol compatibility, per-pair imbalance or cable-bundle thermal model",
+    "source labels unverified, no regulatory compliance or professional approval",
+    "integration owner must register root test and bind model/route/port/device sources and network-capacity allocations; do not use failing results as approved capacity"
+  ]
+}
