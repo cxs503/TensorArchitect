@@ -92,3 +92,6 @@ test('measurement has independent native OCC Boolean and Shapely volume agreemen
     const result=spawnSync('python',['scripts/validate-bim-measurement.py',directory],{cwd:path.resolve(import.meta.dirname,'..'),encoding:'utf8',maxBuffer:4*1024*1024});assert.equal(result.status,0,result.stderr||result.stdout);const report=JSON.parse(result.stdout);assert.equal(report.status,'passed');assert.equal(report.cases,14);assert.equal(report.objectChecks,51);assert.equal(report.occChecks,51);assert.equal(report.shapelyChecks,45);
   }finally{fs.rmSync(directory,{recursive:true,force:true});}
 });
+
+// Keep the specialist regression in the normal root test gate.
+import './cost/wall-finish-budget.test.mjs';
