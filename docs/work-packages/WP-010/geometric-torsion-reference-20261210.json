@@ -1,0 +1,62 @@
+{
+  "method": "Synthetic geometry-only Saint-Venant torsion reference",
+  "fixedParent": "e4f8db81f5de783b1f5c0c1ac612d2e09437def2",
+  "independentActualExecution": {
+    "environment": "Python scipy 1.17.0, shapely 2.1.2, numpy; sparse P1 triangles",
+    "formulations": [
+      "Dirichlet stress potential -Laplace(psi)=2, lower variational objective 4*int(psi)-int(grad(psi)^2)",
+      "Free-boundary kinematic warping, gauge pinned at one node, minimize int((w_x-y)^2+(w_y+x)^2); direct three-point triangle quadrature"
+    ],
+    "thresholds": {
+      "relativeBracketMax": 0.02,
+      "rectangleRelativeBoundErrorMax": 0.01,
+      "relativeResidualMax": 1e-8,
+      "maxUniformRefinement": 6
+    },
+    "syntheticCases": [
+      {
+        "rectangle": [
+          1,
+          1
+        ],
+        "lower": 0.14013207816869633,
+        "upper": 0.14078040908333023,
+        "series": 0.14057701497085368,
+        "nodes": 1089,
+        "triangles": 2048
+      },
+      {
+        "rectangle": [
+          2,
+          1
+        ],
+        "lower": 0.45576175318271817,
+        "upper": 0.4585526524235175,
+        "series": 0.4573633542548414,
+        "nodes": 1089,
+        "triangles": 2048
+      },
+      {
+        "rectangle": [
+          12,
+          1
+        ],
+        "lower": 3.7736050748270666,
+        "upper": 3.8048168267226257,
+        "series": 3.789917041254411,
+        "nodes": 3281,
+        "triangles": 6144,
+        "mesh": "aspect-balanced initial rectangular grid"
+      }
+    ],
+    "limits": "Floating-point variational estimates, not certified interval arithmetic. Numerical reference generated in local Python; standalone public Python reproduction not yet committed."
+  },
+  "isolatedV8": {
+    "assertionsPassed": 25,
+    "scope": "Actual geometricTorsionReference function, independent synthetic bounds, scale, axis interchange, circular/annular closed forms, no polar substitution and invalid geometry. Not full ESM or DOM."
+  },
+  "integration": "Presentation-only, candidate from actual existing geometry; no change to preview SHA, scope hash, persisted task bindings or effective J. Explicit conditions remain mandatory.",
+  "fullCI": "pending",
+  "engineeringApproved": false,
+  "privateProjectDataIncluded": false
+}

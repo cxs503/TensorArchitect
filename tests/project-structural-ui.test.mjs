@@ -7,7 +7,7 @@ import {openBuildingLibrary} from '../dist/core/building-library.js';
 import {openPlatformProjectLibrary} from '../dist/core/platform-project.js';
 import {createDesignProduction,createProductionTask} from '../dist/core/design-production.js';
 import {createProductionController,createProductionProjectStore,attachProductionProjectModel,rebindCurrentProductionModel} from '../dist/design-production-ui.js';
-import {createStructuralWorkflowController,assertCurrentStructuralModel,createStructuralConditionsDocument,readStructuralConditionsDocument,structuralWorkflowPreviewHTML,createPlateWorkflowController,plateWorkflowPreviewHTML} from '../dist/project-structural-workflow-ui.js';
+import {createStructuralWorkflowController,assertCurrentStructuralModel,createStructuralConditionsDocument,readStructuralConditionsDocument,structuralWorkflowPreviewHTML,candidateTorsionReference,createStructuralConditionsDocument as createTorsionConditionsDocument,createPlateWorkflowController,plateWorkflowPreviewHTML} from '../dist/project-structural-workflow-ui.js';
 
 const bytes=text=>new TextEncoder().encode(text).length;
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
@@ -151,4 +151,35 @@ test('plate preview rejects late edits and source-only model change without chan
 test('plate candidate display escapes source object names',async t=>{
   const f=await fixture(t,{plate:true}),ui=createPlateWorkflowController(f.controller,{readCurrent:f.readCurrent});await ui.preview();const s=ui.state();
   s.candidates.find(x=>x.objectId==='PLATE').name='<script>attack</script>';const html=plateWorkflowPreviewHTML(s);assert.ok(html.includes('&lt;script&gt;'));assert.ok(!html.includes('<script>'));
+});
+
+import {geometricTorsionReference} from '../dist/core/structural/geometric-torsion-reference.js';
+
+test('geometric Saint-Venant references match independent synthetic stress/warping FEM brackets',()=>{
+  for(const [width,height,lower,upper] of [[1,1,.14013207816869633,.14078040908333023],[2,1,.45576175318271817,.4585526524235175],[12,1,3.7736050748270666,3.8048168267226257]]){
+    const ref=geometricTorsionReference({section:'rectangle',width,height});
+    assert.ok(ref.geometricJm4>lower&&ref.geometricJm4<upper);
+    assert.ok(ref.seriesTailBoundM4/ref.geometricJm4<1e-7);
+    assert.equal(ref.solverEligible,false);assert.equal(ref.effectivePropertiesVerified,false);
+    assert.ok(Math.abs(geometricTorsionReference({section:'rectangle',width:height,height:width}).geometricJm4-ref.geometricJm4)<1e-12);
+    assert.ok(Math.abs(geometricTorsionReference({section:'rectangle',width:3*width,height:3*height}).geometricJm4/ref.geometricJm4-81)<1e-10);
+    assert.ok(ref.geometricJm4<width*height*(width*width+height*height)/12);
+  }
+  assert.ok(Math.abs(geometricTorsionReference({section:'circle',diameter:1}).geometricJm4-Math.PI/32)<1e-12);
+  assert.ok(Math.abs(geometricTorsionReference({section:'circle',diameter:1,wallThickness:.1}).geometricJm4-Math.PI/32*(1-.8**4))<1e-12);
+  for(const p of [null,{}, {section:'rectangle',width:1,height:1,wallThickness:.1},{section:'rectangle',width:1,height:0},{section:'rectangle',width:Infinity,height:1},{section:'circle',diameter:1,wallThickness:.5},{section:'circle',diameter:1,wallThickness:-1},{section:'circle',diameter:'1'}])assert.equal(geometricTorsionReference(p),null);
+});
+
+test('torsion references remain presentation-only and cannot fill structural task conditions',()=>{
+  const candidate={objectId:'PUBLIC-TEST',category:'column',geometry:{kind:'box',width:1,depth:2}};
+  assert.equal(candidateTorsionReference(candidate).solverEligible,false);
+  assert.equal(candidateTorsionReference({...candidate,category:'slab'}),null);
+  assert.equal(candidateTorsionReference({...candidate,geometry:{kind:'segment',section:'rectangle',width:1,height:1,wallThickness:.1}}),null);
+  const preview={canApply:true,project:{sha256:'a'.repeat(64)},selection:{objectIds:['PUBLIC-TEST']},conditions:[{key:'sections'}],candidates:[candidate],geometryDraft:{sections:[{id:'SEC',J:null}]}};
+  const before=JSON.stringify(preview),doc=createTorsionConditionsDocument(preview);
+  assert.equal(JSON.stringify(preview),before);
+  assert.equal(doc.geometryReference.geometricTorsionReferences[0].reference.solverEligible,false);
+  assert.equal(doc.geometryReference.sections[0].J,null);
+  assert.equal(doc.conditions.sections.value,null);
+  assert.equal(readStructuralConditionsDocument(JSON.stringify(doc),preview).sections.value,null);
 });
