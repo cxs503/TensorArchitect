@@ -1,0 +1,91 @@
+{
+  "workPackage": "WP-015",
+  "requirements": [
+    "REQ-021",
+    "REQ-023",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7597057707",
+  "baseline": "93e86b9cdbb2555e201f6d998291d218e6913a43",
+  "branch": "agent/bim-cad/horizontal-finish-material-takeoff-20261211",
+  "syntheticOnly": true,
+  "method": "Use existing reviewed rectangular net finish footprint and internal exclusions. Uniform layers ordered inward; installed volume is net area times thickness, procurement volume adds explicit fractional waste, material amount uses explicit price per m3. Null price prevents selected total. No addition of area rates.",
+  "acceptance": {
+    "absoluteTolerance": 1e-8,
+    "relativeTolerance": 1e-12,
+    "criterion": "absolute error <= max(1e-8, abs(reference)*1e-12); all regressions and negative cases must pass"
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "command": "node --test tests/cost/horizontal-finish-material-takeoff.test.mjs",
+    "exitCode": 0,
+    "tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "independentCases": 100,
+    "maxProcurementVolumeAbsoluteErrorM3": 4.440892098500626e-16,
+    "negativeCases": 13,
+    "durationMs": 161.001632,
+    "sourceBlob": "bfeb4eae89142a7d872b8bc3ff3999e8eb599e49",
+    "testBlob": "066f239970f655673354d82720339232f236dd45",
+    "dependencyBlobs": {
+      "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+      "dist/core/interiors/room-horizontal-finishes.js": "1ddeec71f78c37905453a7e4cfcd5b42170e1726"
+    },
+    "syntheticEdit": {
+      "roomWidthM": [
+        6,
+        7
+      ],
+      "floorNetAreaM2": [
+        22,
+        26
+      ],
+      "firstLayerProcurementM3": [
+        0.484,
+        0.572
+      ],
+      "selectedMaterialTotalCNY": [
+        1280,
+        1504
+      ],
+      "staleRejected": true
+    },
+    "missingPrice": {
+      "knownSubtotalCNY": 1060,
+      "selectedMaterialTotal": null
+    }
+  },
+  "failures": [
+    {
+      "command": "git ls-remote",
+      "exitCode": 128,
+      "error": "Could not resolve host: github.com"
+    },
+    {
+      "command": "initial reconstruction of signed commit",
+      "exitCode": 1,
+      "error": "no exact commit; corrected signature continuation and subsequently matched original SHA"
+    },
+    {
+      "command": "npm run plan:check",
+      "exitCode": 254,
+      "error": "ENOENT package.json in partial worktree"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exitCode": 254,
+      "error": "ENOENT package.json in partial worktree"
+    }
+  ],
+  "limitations": [
+    "Exact detached no-checkout worktree reconstructed from signed commit and two independently verified dependency blobs; not full checkout.",
+    "Root test registration and full planning/CI belong to integration owner.",
+    "All geometry and price sources are synthetic. Uniform layers share a footprint, no installed intersection verification, structural slab/soffit, labour, tax, full budget or regulatory approval. SCN status not promoted."
+  ]
+}
