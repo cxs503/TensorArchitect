@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import './wall-plate-frame-modal.test.mjs';
 import {assembleRectangularWallMembrane} from '../../dist/core/structural/rectangular-wall-membrane.js';
 import {solveWallPlateFrameCoupling} from '../../dist/core/structural/plate-frame-coupling.js';
 import {solvePlaneStressCST} from '../../dist/core/structural-plane-stress.js';
