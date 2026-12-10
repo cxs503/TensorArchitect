@@ -91,17 +91,30 @@ def strip(a, b):
             'rectangularResidualMetres': residual, 'reviewRequired': True}
 
 
-def inspect(source, source_sha, selection, selection_sha):
+def inspect(source, source_sha, selection, selection_sha, unit_evidence=None, evidence_sha256=None):
     raw = checked_bytes(source, source_sha, _units.MAX_BYTES)
     chosen, seen = selection_data(selection, selection_sha, source_sha)
-    unit = _units.header_unit(raw)
+    if (unit_evidence is None) != (evidence_sha256 is None):
+        raise ValueError('Unit evidence path and independent SHA256 required together')
+    evidence = None
+    if unit_evidence is None:
+        declared_unit = unit = _units.header_unit(raw)
+    else:
+        spec = importlib.util.spec_from_file_location('dxf_planar_intake', Path(__file__).with_name('dxf-instance-intake.py'))
+        planar = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(planar)
+        declared_unit = planar.explicit_insunits(raw)
+        if declared_unit != 0:
+            raise ValueError('External unit evidence cannot override nonzero INSUNITS')
+        evidence = planar.read_unit_evidence(unit_evidence, evidence_sha256, source_sha)
+        unit = evidence['insunits']
     factor = _units.UNITS[unit]
     with tempfile.TemporaryDirectory() as tmp:
         frozen = Path(tmp) / 'source.dxf'
         frozen.write_bytes(raw)
         doc = ezdxf.readfile(frozen, errors='strict')
     audit = doc.audit()
-    if audit.errors or audit.fixes or doc.header.get('$INSUNITS') != unit:
+    if audit.errors or audit.fixes or doc.header.get('$INSUNITS') != declared_unit:
         raise ValueError('DXF audit or unit mismatch')
     lines, omitted = {}, []
     for i, entity in enumerate(doc.modelspace(), 1):
@@ -116,7 +129,11 @@ def inspect(source, source_sha, selection, selection_sha):
         sides = [endpoints(doc, lines.get(h), factor) for h in pair]
         rows.append({'lineHandles': pair, 'lineLayers': [lines[h].dxf.layer for h in pair], **strip(*sides)})
     return {'sourceSHA256': source_sha, 'sourceBytes': len(raw), 'selectionSHA256': selection_sha,
-            'selectionSource': chosen['selectionSource'], 'insunits': unit, 'metresPerUnit': factor,
+            'selectionSource': chosen['selectionSource'], 'insunits': declared_unit, 'effectiveInsunits': unit,
+            'unitEvidence': evidence, 'unitEvidenceSHA256': evidence_sha256,
+            'unitEvidenceState': evidence['reviewState'] if evidence is not None else 'explicit-header',
+            'unitEvidenceTrust': 'caller-supplied review reference, not authenticated' if evidence is not None else None,
+            'coordinateBasis': 'source-local metric XY; evidence frame not applied', 'metresPerUnit': factor,
             'toleranceMetres': TOL, 'records': rows, 'unselectedLineHandles': sorted(set(lines)-seen),
             'omissions': omitted, 'candidateOnly': True, 'intakeReady': False, 'engineeringApproved': False,
             'scope': 'individual selected modelspace LINE pairs; no wall identity, joins, overlaps, height, material, openings or paper/block contents verified'}
@@ -128,8 +145,10 @@ def main():
     p.add_argument('--source-sha256', required=True)
     p.add_argument('--selection', type=Path, required=True)
     p.add_argument('--selection-sha256', required=True)
+    p.add_argument('--unit-evidence', type=Path)
+    p.add_argument('--evidence-sha256')
     a = p.parse_args()
-    print(json.dumps(inspect(a.source, a.source_sha256, a.selection, a.selection_sha256), allow_nan=False, indent=2))
+    print(json.dumps(inspect(a.source, a.source_sha256, a.selection, a.selection_sha256, a.unit_evidence, a.evidence_sha256), allow_nan=False, indent=2))
     return 2
 
 
