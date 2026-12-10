@@ -1,0 +1,52 @@
+{
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "d8257b3e4707d373baed4b959900b79c8ec3fe53",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7576848657",
+  "method": "Steady constant-cp serial loop, supplied return flow and draw flows, explicit UA and ambient. T_out = T_amb + (T_in - T_amb) exp(-UA/(m cp)); independent enthalpy at draw and heater.",
+  "domain": "Single sequential supply with withdrawals, sequential return without withdrawals; 0–100 Celsius temperature inputs, prescribed flows; source label for common parameters and each segment. Heater only, signed distribution heat exchange. No general network hydraulics or automatic device selection.",
+  "acceptance": {
+    "relativeReferenceTolerance": 1e-10,
+    "massEnergyNormalizedTolerance": 1e-10
+  },
+  "execution": {
+    "command": "node --test tests/plumbing/hot-water-recirculation.test.mjs",
+    "node": "v22.16.0",
+    "passed": 5,
+    "failed": 0,
+    "invalidInputsRejected": 17,
+    "sourceBlob": "1757f5fc55c634d200dbd9e2de7d2ddd3a60e801",
+    "testBlob": "4d13da1f12bbe4286fb6995e2d6282c86ae20655",
+    "reference": "Independent direct exponential closed form, pure loop combined UA, zero-UA, multi-segment direct series with fixed flows; temperature/capacity failures and signed gain checked.",
+    "sample": {
+      "supplyC": 60,
+      "deliveryC": 56.80177658517293,
+      "returnC": 51.67558265347127,
+      "makeupKgS": 0.2,
+      "heaterW": 43329.766938611494,
+      "distributionHeatLossW": 5888.345670473149,
+      "drawHeatW": 37441.42126813834,
+      "massResidualKgS": 2.7755575615628914e-17,
+      "energyResidualW": 0
+    },
+    "retainedFailures": [
+      "Temperature and heater capacity failed in same converged case; heater-only cannot maintain requested supply when net heating duty is negative."
+    ]
+  },
+  "localFullRepository": {
+    "status": "not-run",
+    "reason": "git ls-remote exit 128: Could not resolve host github.com; isolated native Node directory only, not a complete git worktree."
+  },
+  "integration": "Bind explicit real project topology, flows from independent hydraulic design, UA, fluid, ambient and service evidence, device capacity, current task and results; register regression in root suite. Unknown fields require validation by integration adapter; source label is not verified provenance.",
+  "limitations": [
+    "Synthetic only, no hygiene or anti-scald compliance, water quality, pressure, pump balance, storage, control or transient model; not engineering approved.",
+    "No private data. No new shared registrations, no merge or deployment. Exact PR CI pending."
+  ]
+}
