@@ -65,3 +65,5 @@ test('wall coupling rejects unsupported geometry, missing conditions, unconnecte
   const p=fixture();change(p);assert.throws(()=>solveWallPlateFrameCoupling(p));
  }
 });
+
+import './coupled-frame-stability.test.mjs';

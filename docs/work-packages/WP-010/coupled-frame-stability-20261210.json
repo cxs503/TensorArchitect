@@ -1,0 +1,13 @@
+{
+  "baseline": "49c4f386ac6b592a46c74af86b818fc6502d61e9",
+  "workPackage": "WP-010",
+  "requirements": ["REQ-013", "REQ-014", "REQ-032"],
+  "scenario": "SCN-008",
+  "scope": "Synthetic shared wall-plate-frame elastic stiffness with frame-only constant axial initial-stress geometric stiffness; not whole-building stability or regulatory compliance.",
+  "sourceRestore": {"artifact": 16392665525, "sourceRevision": "d4078aacc87f879b7cd6277621fcf67646237fd5", "files": 1380, "verifiedRelevantBaselineBlobs": 13, "directGit": "DNS resolution failed; isolated restored snapshot worktree, not original remote Git history"},
+  "acceptance": {"eigenFactorRelativeError": 1e-7, "bracketRelativeWidth": 1e-8, "matrixAndAxialRelativeError": 1e-10, "scaledPivotTolerance": 1e-12},
+  "execution": {"node": "v22.16.0", "scipy": "1.17.0", "command": "node --test tests/structural-advanced.test.mjs", "passed": 71, "failed": 0, "newTests": 4, "negativeInputs": 8, "planCheck": "passed", "planRenderCheck": "passed", "independentCommand": "python scripts/structural/validate-coupled-frame-stability.py"},
+  "retainedFailure": {"command": "node --test tests/structural/coupled-frame-stability.test.mjs", "passed": 1, "failed": 3, "cause": "Synthetic fixture incorrectly named wall nodes W0 instead of W0:0; Missing wall node W0:0", "correction": "Correct fixture IDs and matching connections to existing grid contract; no solver or acceptance change", "replayPassed": 4},
+  "independentResults": {"maxRelativeEigenFactorError": 2.549187194667013e-9, "maxGeometricMatrixRelativeError": 9.4080267085581e-16, "maxAxialRelativeError": 1.023582735175271e-15, "maxRelativeBracketWidth": 8.100852765429423e-9, "allFourSciPyRootsInsideBrackets": true, "cases": [{"axis":"+X","mixed":false,"scipy":179.06842611184393,"js":179.068425655365},{"axis":"+X","mixed":true,"scipy":235.45035132787876,"js":235.45035076141357},{"axis":"+Y","mixed":false,"scipy":179.06842611184285,"js":179.068425655365},{"axis":"+Y","mixed":true,"scipy":235.4503513278792,"js":235.45035076141357}], "method": "NumPy direct static solve, independent member axial recovery and four-point quadrature, SciPy eigh(G,K); K from existing validated elastic discretization, not independent stiffness model"},
+  "limitations": ["No wall or plate geometric stiffness, initial geometry update, nonlinear equilibrium, imperfections, material failure, actual project loads or approval.", "Positive-definiteness loss is numerical and can reflect conditioning; finite search with no root is not infinite capacity.", "Full exact remote CI and integration owner review pending; no merge or deployment by worker."]
+}

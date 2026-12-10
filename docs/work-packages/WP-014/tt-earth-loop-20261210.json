@@ -1,0 +1,58 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "date": "2026-12-10",
+  "base": "49c4f386ac6b592a46c74af86b818fc6502d61e9",
+  "scope": "Public synthetic TT steady-state single series loop; explicit parameters and curve, not standards approval",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7583685493",
+  "command": "node --test tests/electrical/tt-earth-loop.test.mjs",
+  "runtime": "Node v22.16.0",
+  "acceptance": {
+    "normalizedErrorMax": 1e-10,
+    "reference": "independent rectangular complex KVL, direct power-law time curve and manual resistive case",
+    "outOfCoverage": "null time and nonpass",
+    "invalidInputs": "reject"
+  },
+  "execution": {
+    "firstRun": {
+      "passed": 3,
+      "failed": 1,
+      "error": "null != 0.02447611861293833",
+      "reason": "reference incorrectly extrapolated time beyond 3 A; retained solver no-extrapolation behavior; corrected reference to assert unknown and reject null numeric comparisons"
+    },
+    "finalRun": {
+      "passed": 4,
+      "failed": 0,
+      "invalidCases": 21,
+      "independentCases": 250,
+      "curveCovered": 244,
+      "curveUncovered": 6,
+      "maxNormalizedError": 8.559869918940979e-14
+    },
+    "manualCase": {
+      "voltageV": 230,
+      "totalResistanceOhm": 115,
+      "currentA": 2,
+      "remoteEarthPotentialV": 202,
+      "resistanceProductV": 3.03
+    }
+  },
+  "localBlobs": {
+    "source": "343d90a069170f1aba87d764433cc97b81f02a83",
+    "test": "5c9c2420904618d8908f2be129113a3bb4adc652"
+  },
+  "limitations": [
+    "Single explicit series TT earth return; no parallel paths, mutual earth impedance, local touch/step field, TN/IT, current-limiting or RCD coordination; residual current equals series fault current by assumption.",
+    "Log-log time interpolation only when user-supplied upper envelope supports it; no extrapolation, regulatory or manufacturer certification. Binary64 thresholds; plain JSON inputs, no malicious JS object isolation.",
+    "All values and limits are synthetic, not verified official code or device settings.",
+    "Git ls-remote DNS exit 128; full local worktree and plan checks not executed; exact CI and shared registration required."
+  ],
+  "integration": "Owner registers nested suite, binds BIM circuits and reviewed impedance/earthing measurements, RCD full-clearing envelope and applicable project rules; no shared edits."
+}

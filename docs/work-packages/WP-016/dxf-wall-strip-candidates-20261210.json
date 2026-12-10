@@ -1,0 +1,118 @@
+{
+  "format": "tensorarchitect-dxf-wall-strip-candidate-validation",
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-10T10:58:52Z",
+  "base": "49c4f386ac6b592a46c74af86b818fc6502d61e9",
+  "issue": 54,
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "status": "passed-bounded-synthetic-tests",
+  "sourceBlobs": {
+    "scripts/project-acceptance/dxf-wall-strip-candidates.py": "65dc2681100fa2e39b3acb8d23d5606819a140f9",
+    "tests/project-acceptance/test_dxf_wall_strip_candidates.py": "16c81c6a87abf33a33e4191d38edc6c0394fb8b6"
+  },
+  "dependency": {
+    "path": "scripts/project-acceptance/dxf-linear-dimensions.py",
+    "blob": "54a280e239a201ba23ae4860fa7728614d7ce27c",
+    "verifiedLocal": true
+  },
+  "test": {
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_wall_strip_candidates.py' -v",
+    "python": "3.13.5",
+    "ezdxf": "1.4.4",
+    "passed": 4,
+    "failed": 0,
+    "elapsedSeconds": 0.353,
+    "tests": [
+      "test_edit_save_reopen_and_stale",
+      "test_invalid_edges",
+      "test_selection_reuse_missing_and_omissions",
+      "test_units_formats_rotations_and_independent_geometry"
+    ],
+    "independentCases": 24,
+    "units": [
+      "mm",
+      "m",
+      "ft"
+    ],
+    "encodings": [
+      "ASCII",
+      "binary"
+    ],
+    "rotationsDegrees": [
+      0,
+      37,
+      137,
+      271
+    ],
+    "lengthAndCenterlineToleranceM": 1e-8,
+    "areaToleranceM2": 1e-8,
+    "fixture": {
+      "lengthM": 4,
+      "beforeThicknessM": 0.25,
+      "afterThicknessM": 0.4,
+      "beforeNominalAreaM2": 1,
+      "afterNominalAreaM2": 1.6,
+      "staleSourceRejected": true,
+      "staleSelectionRejected": true
+    },
+    "negativeCases": [
+      "nonparallel",
+      "offset ends",
+      "coincident",
+      "hidden",
+      "nonplanar",
+      "zero length",
+      "unitless",
+      "reused handle",
+      "absent handle"
+    ],
+    "omissionsPreserved": true
+  },
+  "retainedFailures": [
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git refs/heads/main",
+      "exit": 128,
+      "diagnostic": "Could not resolve host: github.com"
+    },
+    {
+      "operation": "initial local signed commit reconstruction",
+      "diagnostic": "hash mismatch; corrected final signature continuation, exact base recovered"
+    },
+    {
+      "operation": "first worktree creation",
+      "diagnostic": "target directory already exists; fresh isolated detached no-checkout worktree verified HEAD exact base"
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 254,
+      "diagnostic": "ENOENT package.json; complete base tree not locally available"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 254,
+      "diagnostic": "ENOENT package.json; complete base tree not locally available"
+    }
+  ],
+  "pending": [
+    "exact proposed-source CI",
+    "unified source review integration",
+    "actual project semantic and professional acceptance"
+  ],
+  "limitations": "Individual explicit modelspace LINE pairs only; nominal rectangle at numerical tolerance, no wall junctions/overlap detection, wall semantic assignment, height, materials, openings, nested or paper-space geometry, no model changes. Public synthetic inputs only.",
+  "engineeringApproved": false,
+  "intakeReady": false,
+  "deployed": false
+}
