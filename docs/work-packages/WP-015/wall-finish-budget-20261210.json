@@ -1,0 +1,72 @@
+{
+  "workPackage": "WP-015",
+  "requirements": [
+    "REQ-021",
+    "REQ-023",
+    "REQ-024",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-009",
+    "SCN-008"
+  ],
+  "base": "8c264f14b94be1108daeaf673bd8e6b90931e1c0",
+  "branch": "agent/bim-cad/finish-budget-20261210",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7578019513",
+  "source": "Public synthetic project field subset, not a real commission.",
+  "runtime": "Node v22.16.0",
+  "commands": [
+    {
+      "command": "node --test tests/cost/wall-finish-budget.test.mjs tests/interiors/wall-finish-detail.test.mjs",
+      "exit": 0,
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "newTests": 6,
+      "existingTests": 7,
+      "independentVariedCases": 40,
+      "absoluteAreaToleranceM2": 1e-9,
+      "absoluteCostTolerance": 1e-8
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 254,
+      "error": "ENOENT package.json; GitHub direct DNS resolution failed, exact no-checkout worktree only"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 254,
+      "error": "ENOENT package.json; incomplete checkout"
+    }
+  ],
+  "localTestedBlobs": {
+    "dist/core/cost/wall-finish-budget.js": "9e5ce7fb5b1366a053e496e68310ff1119458533",
+    "tests/cost/wall-finish-budget.test.mjs": "1350dd0cb05a51ccf3e688e6157a66315bcc9078",
+    "dist/core/interiors/wall-finish-detail.js": "92b116ff93a83b832c1aed9dd904a5205573a659",
+    "tests/interiors/wall-finish-detail.test.mjs": "d8aa2ab099dd194907c56d03d4533ce3e9f4f0db",
+    "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e"
+  },
+  "independentReference": {
+    "wallAreaM2": 31,
+    "skirtingM2": 1,
+    "revealM2": 1,
+    "selectedScopeTotalCNY": 1850,
+    "missingRateKnownSubtotalCNY": 955,
+    "missingRateTotal": null,
+    "wholeProjectBudget": null,
+    "changedDoorWidthM": 1.5,
+    "changedSelectedScopeTotalCNY": 1765,
+    "unselectedWallSides": 2
+  },
+  "limitations": [
+    "Full project digest must be independently retained by normalized project caller. No normalization or real project integration claimed.",
+    "Exact detached no-checkout worktree with verified dependency blobs; full checkout unavailable.",
+    "Conservative opposing reveal screen can refuse disjoint height bands; no adjacent-wall junction correction, tax, other trade or regulatory measurement.",
+    "Explicitly selected base wall sides only; unselected wall sides and missing prices remain visible. No complete project estimate.",
+    "Nested root test registration and engineering integration remain with integration owner.",
+    "No merge, deployment or private project data."
+  ],
+  "scenarioAcceptance": false
+}
