@@ -191,12 +191,13 @@ export async function bootBimWorkbench(documentRoot = document) {
     }});
     session.attach(record);remember(record);
   }
-  async function openRecord(record) {
+  async function openRecord(record,beforeNavigate) {
     if (!record) throw new Error('项目记录不存在。');
     if (record.id !== activeDocumentId) {
       navigatingRecord=true;
       try{await prepareProjectNavigation('./bim.html');}finally{navigatingRecord=false;}
       const project=await adoptLocalWorkspace('building',record.id,{name:record.project.name,preferCurrent:false,activate:false});
+      beforeNavigate?.(record.id);
       location.assign(projectHref('./bim.html',project,{buildingDocumentId:record.id}));
       return;
     }
@@ -570,7 +571,7 @@ export async function bootBimWorkbench(documentRoot = document) {
     return storage;
   }
   workspace=installBimWorkspace({documentRoot,state,updateProject,page,download,toast,attempt,selectObject,clearFormDraft,captureForm,restoreForm,viewer,revisionStorage,flushSavedDocument:()=>session?.flush(),getDocumentId:()=>session?.record?.id||state.project?.id,
-    openExample:(project,{guard=()=>true}={})=>documentOperation(async()=>{const verify=()=>{if(!guard())throw new Error('打开请求的目标已变化，较早返回的项目未替换当前文档。');};verify();if(library){const record=await library.create(project);verify();await openRecord(record);}else{verify();state.project=normalizeBuildingProject(project);state.history=createBimHistory(state.project);state.selection=null;render();}page('model');toast('项目已打开，原项目记录已保留');})});
+    openExample:(project,{guard=()=>true,beforeNavigate}={})=>documentOperation(async()=>{const verify=()=>{if(!guard())throw new Error('打开请求的目标已变化，较早返回的项目未替换当前文档。');};verify();if(library){const record=await library.create(project);verify();await openRecord(record,id=>{verify();beforeNavigate?.(id);});}else{verify();state.project=normalizeBuildingProject(project);state.history=createBimHistory(state.project);state.selection=null;render();}page('model');toast('项目已打开，原项目记录已保留');})});
   for(const button of documentRoot.querySelectorAll('[data-page]'))button.onclick=()=>page(button.dataset.page);
   $('open-library').onclick=()=>page('library');$('open-checks').onclick=()=>page('coordination');$('top-export').onclick=()=>page('delivery');
   $('save-project').onclick=saveJson;$('export-json').onclick=saveJson;

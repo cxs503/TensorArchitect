@@ -1150,7 +1150,7 @@
 - 不同Agent及人工修改不静默覆盖，旧输入结果不成为当前成果，任务依赖和执行费用具备幂等边界。
 - 断网/刷新/执行器失败后恢复检查点；独立任务继续，取消和部分结果保留。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-009/ctr-cde-recovery-20261210/README.md](../../docs/work-packages/WP-009/ctr-cde-recovery-20261210/README.md)。
 
 ### SCN-008
 

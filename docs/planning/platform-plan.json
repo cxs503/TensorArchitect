@@ -471,7 +471,9 @@
         "不同Agent及人工修改不静默覆盖，旧输入结果不成为当前成果，任务依赖和执行费用具备幂等边界。",
         "断网/刷新/执行器失败后恢复检查点；独立任务继续，取消和部分结果保留。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-009/ctr-cde-recovery-20261210/README.md"
+      ]
     },
     {
       "id": "SCN-008",
@@ -2307,10 +2309,13 @@
       ],
       "changeScopes": [
         ".github/workflows/verify.yml",
+        "dist/bim-cde-ui.js",
         "dist/bim-gpu-renderer.js",
+        "dist/bim-ui.js",
         "dist/core/agent-tool-catalog.js",
         "dist/core/bim-federation-blender.js",
         "dist/core/production-cloud.js",
+        "docs/BIM_CDE.md",
         "docs/DEVELOPMENT_STATE.md",
         "docs/planning/IMPLEMENTATION_MAP.md",
         "docs/planning/platform-plan.json",
