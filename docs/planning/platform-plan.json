@@ -1927,7 +1927,8 @@
         "tests/project-tasks/",
         "scripts/validate-project-coupled-production.mjs",
         "dist/project-drainage-workflow-ui.js",
-        "scripts/validate-project-drainage-change.mjs"
+        "scripts/validate-project-drainage-change.mjs",
+        "scripts/validate-project-footprint-intake.mjs"
       ],
       "evidencePaths": [
         "docs/work-packages/WP-004/coupled-production-20261210/validation.json",
@@ -2163,7 +2164,9 @@
         "tests/sketch-intake.test.mjs",
         "tests/sketch-service.test.mjs",
         "tests/sketchup-exchange.test.mjs",
-        "tests/source-adapters/"
+        "tests/source-adapters/",
+        "dist/project-intake.html",
+        "scripts/package-project-tools.mjs"
       ],
       "evidencePaths": [
         "docs/work-packages/WP-007/source-footprint-production-validation-20261209.json",

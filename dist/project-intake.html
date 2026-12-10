@@ -21,6 +21,14 @@
       <div class="panel-heading"><div><h2>接收项目资料</h2><p>文件原件与摘要一同保存；未解析的文件会明确标注。</p></div></div>
       <form id="file-form" class="intake-card upload-grid"><label>资料类别<select id="file-role" aria-label="资料类别"></select></label><label>资料来源<input id="file-source" aria-label="资料来源" value="建筑师提交" maxlength="1000"></label><label class="span-2">选择文件<input id="source-files" aria-label="选择文件" type="file" multiple required></label><button class="button primary" type="submit">添加并检查资料</button><span class="muted">单份 ≤64 MiB，项目原件合计 ≤128 MiB。</span></form>
       <div id="document-list" class="table-scroll"></div>
+      <section class="intake-card"><h3>DXF 平面轮廓审阅</h3>
+        <label>原始 DXF<select id="footprint-original"></select></label>
+        <label>轮廓审阅 JSON<select id="footprint-packet"></select></label>
+        <button type="button" class="button" id="footprint-check">核对资料</button>
+        <pre id="footprint-summary" aria-live="polite"></pre>
+        <details id="footprint-omissions" hidden><summary>查看未选图元及解析遗漏</summary><pre></pre></details>
+        <button type="button" class="button primary" id="footprint-continue" hidden>在专业任务中继续</button>
+      </section>
       <section class="intake-card model-card"><div class="panel-heading"><div><h3>SketchUp 参考模型</h3><p>原生 SKP 保存为资料原件；在 SketchUp 中运行导出脚本，再添加生成的 JSON 交换文件。</p></div><a class="button" href="./downloads/TensorArchitect-project-tools.zip">下载导出工具</a></div><div id="model-preview" class="model-preview"><p class="muted">还没有导入交换模型。不会用预设建筑替代你的方案。</p></div><div id="model-details"></div><button class="button" id="export-model-obj" hidden>下载同源 OBJ 模型</button></section>
     </section>
     <section data-panel="brief" class="intake-panel" hidden>

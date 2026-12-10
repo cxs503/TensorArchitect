@@ -2,14 +2,16 @@
 
 公开合成原图以毫米绘制。旋转块中，外轮廓为 6 m × 3 m，洞口为 1.5 m × 2 m。独立几何预期为净面积 15 m²、含洞边周长 25 m。房间名称来自块内居中对齐的 TEXT，面积来自附着于本次 INSERT 的 ATTRIB 原文 `Area=150000 cm²`。轮廓和标注均有完整实例路径。同一原图还有一条未选直线和一个未解析圆，审阅包分别记录这两项。
 
-从仓库根目录运行以下命令即可重建与 `packet.json` 相同的数据。环境需要 Python 和 ezdxf。命令在标准输出给出待审 JSON，返回码为 2。调用方须同时检查 JSON 的格式和复核状态；参数错误也可能返回 2。
+在包含此功能的项目接收页下载项目工具包并完整解压，进入含有 `README.txt` 和 `requirements-cad.txt` 的目录。用 Python 3.12 运行 `python -m pip install -r requirements-cad.txt` 安装锁定版本的 ezdxf。安装依赖后，原件处理可以在本机离线完成。源码用户也可在仓库根目录运行 `node scripts/package-project-tools.mjs`，生成同一个 `dist/downloads/TensorArchitect-project-tools.zip`。
+
+在解压目录或仓库根目录运行下面的命令。输出文件 `floor-review.json` 可用于项目接收；应与所附 `packet.json` 的 JSON 内容相同。成功生成待审包时返回码为 2。调用程序需要核对 JSON 格式及内容；参数错误也可能返回 2。
 
 ```sh
 fixture=docs/work-packages/WP-007/footprint-review-20261210
 python scripts/project-acceptance/dxf-footprint-review.py "$fixture/synthetic-floor.dxf" \
   --selection "$fixture/selection.json" --selection-sha256 dc75b58b6a097959357cc1146e6eb3d2d3c76cad9b38085331827481ee024682 \
   --projection "$fixture/projection.json" --projection-sha256 9b7e5540d86363b84ff23831020f0658223176094c3a6516edde116d0f149abb \
-  --review "$fixture/review.json" --review-sha256 39b07f3acf2194f0be6d8f7a1eae0edc1d096fc0961c9efc04522c792605dcf9
+  --review "$fixture/review.json" --review-sha256 39b07f3acf2194f0be6d8f7a1eae0edc1d096fc0961c9efc04522c792605dcf9 > floor-review.json
 ```
 
 `review.json` 绑定原始图纸和轮廓选择的 SHA-256，记录候选 ID、登记资料 ID、明确楼层及其源坐标标高与依据、房间名称与面积的两个标注实例路径。面积数字可携带 m²、cm²、mm²、ft² 或等价的受支持写法。无单位数字仅在侧车给出面积单位和明确出处时可换算。图纸的长度单位独立于面积标注的单位。没有可核对的标注时将对应路径置为 null，原件与轮廓仍可进入待审记录；已有原件和侧车的摘要不符时拒绝生成本包。
