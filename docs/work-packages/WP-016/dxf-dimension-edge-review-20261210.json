@@ -1,0 +1,93 @@
+{
+  "format": "tensorarchitect-specialist-validation",
+  "date": "2026-12-10",
+  "issue": 54,
+  "base": "7cc9adb3f16d6f943eaba852f7da513c51deaeaa",
+  "branch": "agent/bim-cad/dxf-dimension-edge-review-20261210",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "scope": "Public synthetic DXF modelspace explicitly selected LINE/DIMENSION definition geometry; pending only, not full source intake, display verification, association, BIM semantics or engineering acceptance.",
+  "sourceBlobs": {
+    "scripts/project-acceptance/dxf-linear-dimensions.py": "54a280e239a201ba23ae4860fa7728614d7ce27c",
+    "scripts/project-acceptance/dxf-dimension-edge-review.py": "55fa41248d374f215d31679a850103eaca453768",
+    "tests/project-acceptance/test_dxf_dimension_edge_review.py": "e86bf1dce3a219dafa7ccfbb0cd490f8a72ed554"
+  },
+  "method": {
+    "toleranceMetres": 1e-8,
+    "independentReference": "3-4-5 Euclidean length, closed form 3*cos(30 degrees)+4*sin(30 degrees)=3*sqrt(3)/2+2, 3 supported source units by 2 file encodings, aligned and horizontal dimensions",
+    "negativeCases": "8 invalid selection/geometry subcases; same projected length with translated endpoints, stale source/selection, changed geometry; nested block omitted; raw override and scale retained without trusting them"
+  },
+  "execution": {
+    "runtime": "Python 3.13.5 / ezdxf 1.4.4",
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*dimension*.py' -v",
+    "passed": 5,
+    "failed": 0,
+    "elapsedSeconds": 0.304,
+    "localScope": "Only new test file materialized; existing dimension reader materialized and blob verified; existing test suite and other repository tests not materialized or rerun locally.",
+    "log": [
+      "test_aligned_dimension_and_nested_omission ... ok",
+      "test_edit_save_reopen_and_stale ... ok",
+      "test_equal_length_but_wrong_location_and_unselected ... ok",
+      "test_invalid_geometry_and_selection ... ok",
+      "test_real_units_formats_and_independent_projection ... ok",
+      "Ran 5 tests in 0.304s",
+      "OK"
+    ]
+  },
+  "observations": {
+    "originalLineLengthMetres": 5,
+    "originalHorizontalMeasurementMetres": 3,
+    "editLineOnlyMeasurementDifferenceMetres": 3,
+    "updatedLineLengthMetres": 10,
+    "updatedHorizontalMeasurementMetres": 6,
+    "translatedEdgeEndpointErrorsMetres": [
+      1,
+      1
+    ],
+    "translatedEdgeMeasurementDifferenceMetres": 0,
+    "translatedEdgeConsistent": false
+  },
+  "retainedFailures": [
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git refs/heads/main",
+      "exitCode": 128,
+      "error": "Could not resolve host: github.com"
+    },
+    {
+      "command": "local signed commit reconstruction first two attempts",
+      "result": "nonmatching SHA; rejected; exact commit reproduced with signature trailing continuation line; detached no-checkout worktree verified HEAD 7cc9adb3f16d6f943eaba852f7da513c51deaeaa"
+    },
+    {
+      "command": "npm run plan:check",
+      "exitCode": 254,
+      "error": "ENOENT: package.json absent in no-checkout worktree"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exitCode": 254,
+      "error": "ENOENT: package.json absent in no-checkout worktree"
+    }
+  ],
+  "baselineKnownFailure": "Main workflow 48515969739 specialist optical registration failure, handled by integration PR100; not changed in this specialist slice.",
+  "pending": [
+    "exact proposed CI",
+    "integration owner review and current project source review hookup",
+    "real project receiving and professional review"
+  ],
+  "candidateOnly": true,
+  "intakeReady": false,
+  "engineeringApproved": false,
+  "deployed": false
+}
