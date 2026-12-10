@@ -1,0 +1,23 @@
+{
+  "sourceSHA256": "60d17638e23e22f0e8f56d5d11f8ee7a7aa78bb208d98cdf46e583e1d5ae4d82",
+  "unitEvidenceSHA256": null,
+  "frameId": "synthetic-workplane",
+  "source": "Synthetic survey frame, +U north and +V west.",
+  "reviewState": "confirmed",
+  "reviewReference": "Synthetic fixture floor datum",
+  "originMetres": [
+    10,
+    20,
+    3
+  ],
+  "uAxis": [
+    0,
+    1,
+    0
+  ],
+  "vAxis": [
+    -1,
+    0,
+    0
+  ]
+}
