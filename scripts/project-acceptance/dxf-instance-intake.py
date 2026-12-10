@@ -7,10 +7,35 @@ from pathlib import Path
 import tempfile
 
 import ezdxf
+from ezdxf.entities import Dictionary, SpatialFilter
 
 UNITS = {1: .0254, 2: .3048, 4: .001, 5: .01, 6: 1.0}
 MAX_BYTES = 32 * 1024 * 1024
 MAX_RECORDS = 100_000
+
+
+def unsupported_insert_clip(insert):
+    """Return the reason to withhold this INSERT's entire subtree, if any."""
+    if not insert.has_extension_dict:
+        return None
+
+    def entries(dictionary, name):
+        return [dictionary.get(key) for key in dictionary.keys() if key.upper() == name]
+
+    filters = entries(insert.get_extension_dict(), 'ACAD_FILTER')
+    if not filters:
+        return None
+    if len(filters) != 1 or not isinstance(filters[0], Dictionary):
+        return 'unresolved INSERT clipping filter dictionary'
+    spatial = entries(filters[0], 'SPATIAL')
+    if len(spatial) != 1 or not isinstance(spatial[0], SpatialFilter):
+        return 'unresolved INSERT spatial clipping filter'
+    enabled = spatial[0].dxf.get('is_clipping_enabled', 1)
+    if enabled == 0:
+        return None
+    if enabled == 1:
+        return 'enabled INSERT spatial clipping is not evaluated'
+    return 'unknown INSERT spatial clipping state'
 
 
 def explicit_insunits(raw):
@@ -150,6 +175,10 @@ def inspect(path, unit_evidence=None, evidence_sha256=None):
                 omissions.append({**base, 'reason': 'non-default extrusion or thickness'})
                 continue
             if kind == 'INSERT':
+                clip_reason = unsupported_insert_clip(e)
+                if clip_reason:
+                    omissions.append({**base, 'reason': clip_reason, 'subtreeNotInspected': True})
+                    continue
                 block = e.block()
                 if (block is None or block.block.dxf.flags & 28 or e.mcount != 1
                         or block.block_record.dxf.units not in (0, unit)):

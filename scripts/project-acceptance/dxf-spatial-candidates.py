@@ -189,6 +189,9 @@ def inspect(path, unit_evidence=None, evidence_sha256=None, projection=None, pro
                         (d.is_supported('thickness') and d.thickness != 0)):
                     raise Rejected('non-default extrusion or thickness')
                 if kind == 'INSERT':
+                    clip_reason = _planar.unsupported_insert_clip(e)
+                    if clip_reason:
+                        raise Rejected(clip_reason)
                     block = e.block()
                     if (block is None or block.block.dxf.flags & 28 or e.mcount != 1 or
                             block.block_record.dxf.units not in (0, unit)):
