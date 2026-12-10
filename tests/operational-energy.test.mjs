@@ -226,3 +226,6 @@ test('printable report recalculates inputs, escapes text and preserves all inter
 
 // Integration: include merged specialist regressions in the existing root gate.
 import './energy/cooling-performance.test.mjs';
+
+// Integration: include specialist suite in the existing root regression gate.
+import './energy/hourly-fan-duty.test.mjs';
