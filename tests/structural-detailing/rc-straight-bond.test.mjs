@@ -24,3 +24,4 @@ test('independent perimeter and axial midpoint quadrature, and invalid data reje
  const mutations=[p=>p.forceKN=-1,p=>p.forceKN=NaN,p=>p.basis='',p=>p.bar.source='',p=>p.bar.rangeMm=[1,0],p=>p.bar.diameterMm=0,p=>p.bar.axisMm=[],p=>p.limits.bondMPa=0,p=>p.limits.source='',p=>p.loadedStationMm=99,p=>p.direction=0];for(const mutate of mutations){const p=anchor();mutate(p);assert.throws(()=>check(p));}
  for(const mutate of [p=>p.otherBar.id='A',p=>p.otherBar.axisMm=[1,0],p=>p.spacingSource='',p=>p.minimumClearSpacingMm=70]){const p=lap();mutate(p);assert.throws(()=>check(p));}
 });
+import "./rc-u-link-geometry.test.mjs";
