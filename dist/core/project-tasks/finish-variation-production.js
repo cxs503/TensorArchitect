@@ -1,0 +1,27 @@
+/** Current project adapter for a selected, source-bound historical finish material comparison. */
+import {normalizeBuildingProject,buildingProjectKey} from '../building-project.js';
+import {checkJSON,plain,id,hashJSON,sha256} from '../production-data.js';
+import {measureFinishMaterialVariation} from '../cost/finish-material-variation.js';
+export const FINISH_VARIATION_TOOL='interiors.finish-material-variation.bim';
+const example={project:null,history:{sourceId:null,sha256:null,text:null},afterOptions:null,expectedAfterOptionsSHA256:null};
+const limitations=['仅同一项目、同一已选矩形房间地面与吊顶材料分层量价差额，不是全项目预算。','历史输入为明确提供的JSON字节；摘要及项目关联不验证原始图纸、报价真实性或专业批准。','报价缺失时完整差额为空，仅保留可计价子集及待补项；不计人工、安装、税、指数调整或施工节点。'];
+const col=(key,label,unit)=>({key,label,...(unit?{unit}:{})});
+export function listFinishVariationProductionTools(){return [{id:FINISH_VARIATION_TOOL,name:'当前 BIM 装修材料变更与造价差额',discipline:'interiors',description:'复用已验证的分层材料计量，核对历史原文摘要、当前模型与空间范围，保留量价来源，输出同版差额表及计算书。',inputExample:example,inputUnits:{length:'m',volume:'m³'},limitations,sources:[]}];}
+export function finishVariationSpaceIds(raw){return Array.isArray(raw.afterOptions?.selections)?raw.afterOptions.selections.map(s=>s?.spaceId):[];}
+export async function runFinishVariationProductionTool(toolId,raw){
+ if(toolId!==FINISH_VARIATION_TOOL)throw new RangeError('未知装修变更工具');
+ checkJSON(raw);plain(raw,Object.keys(example),'装修变更输入');
+ if(Object.keys(example).some(k=>!Object.hasOwn(raw,k)))throw new TypeError('缺少装修变更输入字段');
+ plain(raw.history,['sourceId','sha256','text'],'历史来源');id(raw.history.sourceId,'历史来源ID');
+ if(typeof raw.history.text!=='string'||typeof raw.history.sha256!=='string'||!/^[a-f0-9]{64}$/.test(raw.history.sha256)||await sha256(raw.history.text)!==raw.history.sha256)throw new RangeError('历史原文SHA-256不符');
+ const before=JSON.parse(raw.history.text);checkJSON(before);plain(before,['project','options','expectedOptionsSHA256'],'历史快照');
+ const project=normalizeBuildingProject(raw.project),old=normalizeBuildingProject(before.project);
+ if(project.schemaVersion!==2||old.schemaVersion!==2||await hashJSON(old)!==await hashJSON(before.project))throw new RangeError('历史与当前须为完整规范化BIM模型');
+ const analysis=await measureFinishMaterialVariation({before,after:{project,options:raw.afterOptions,expectedOptionsSHA256:raw.expectedAfterOptionsSHA256}});
+ const spaceIds=finishVariationSpaceIds(raw),spaceHashes=await Promise.all(spaceIds.map(async objectId=>{const space=project.spaces.find(s=>s.id===objectId),level=project.levels.find(l=>l.id===space.levelId);return {objectId,sha256:await hashJSON({space,level,building:project.buildings.find(b=>b.id===level.buildingId),assignment:project.bim.assignments.find(a=>a.objectId===objectId)??null})};}));
+ const association={projectSHA256:await hashJSON(project),projectKey:buildingProjectKey(project),sourceRevision:project.revision,spaceIds,spaceHashes,historySourceId:raw.history.sourceId,historySourceSHA256:raw.history.sha256,historyProjectSHA256:analysis.before.projectSHA256,historyRevision:analysis.before.projectRevision,historyFile:'historical-snapshot.json',sourceEvidenceVerified:false,engineeringConditionsVerified:false};
+ const c=analysis.currency,detail=analysis.lines.map(l=>({...l,beforeMaterial:l.before?.materialId??null,afterMaterial:l.after?.materialId??null,beforeVolume:l.before?.procurementVolumeM3??null,afterVolume:l.after?.procurementVolumeM3??null,beforeRate:l.before?.rate?.valuePerM3??null,afterRate:l.after?.rate?.valuePerM3??null,beforeQuote:l.before?.rate??null,afterQuote:l.after?.rate??null}));
+ const tables=[{id:'finish-variation-summary',title:'已选装修材料变更汇总（非全项目预算）',columns:[col('metric','项目'),col('value','金额',c)],rows:[{metric:'历史完整材料费',value:analysis.before.selectedMaterialTotal},{metric:'当前完整材料费',value:analysis.after.selectedMaterialTotal},{metric:'完整差额',value:analysis.completeDelta},{metric:'可比计价子集差额',value:analysis.comparablePricedDelta},{metric:'数量影响',value:analysis.pricedEffects.quantityEffect},{metric:'单价影响',value:analysis.pricedEffects.rateEffect},{metric:'增删替换影响',value:analysis.pricedEffects.scopeChangeEffect}]},{id:'finish-variation-lines',title:'逐层材料差额及原报价',drawingPolicy:'report-only',drawingReason:'全量变更行保留在CSV及计算书，不生成虚构施工节点。',columns:[col('spaceId','房间'),col('surface','面'),col('layerId','层ID'),col('kind','变更类别'),col('beforeMaterial','原材料'),col('afterMaterial','新材料'),col('beforeVolume','原订货量','m³'),col('afterVolume','新订货量','m³'),col('beforeRate','原单价',c+'/m³'),col('afterRate','新单价',c+'/m³'),col('beforeQuote','原报价来源'),col('afterQuote','新报价来源'),col('quantityEffect','数量影响',c),col('rateEffect','单价影响',c),col('scopeChangeEffect','增删替换影响',c),col('delta','差额',c)],rows:detail},{id:'finish-variation-materials',title:'材料净量及订货量变化',drawingPolicy:'report-only',drawingReason:'按材料ID保留全部计量记录。',columns:[col('materialId','材料'),col('beforeInstalled','原净量','m³'),col('afterInstalled','新净量','m³'),col('installedDeltaM3','净量差','m³'),col('beforeProcurement','原订货量','m³'),col('afterProcurement','新订货量','m³'),col('procurementDeltaM3','订货量差','m³')],rows:analysis.materialQuantities}];
+ const issues=analysis.unknown.map((l,i)=>({id:'finish-missing-rate-'+(i+1),severity:'error',message:'房间 '+l.spaceId+' '+l.surface+' '+l.layerId+' 存在未知报价，完整差额不可用。'}));
+ return {toolId,discipline:'interiors',version:'1.0.0',status:analysis.completeDelta===null?'requires-correction':'calculated',results:{analysis,association},tables,diagrams:[],issues,limitations,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
+}
