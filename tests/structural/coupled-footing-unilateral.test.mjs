@@ -51,3 +51,5 @@ test('independent midpoint grid converges for oblique contact including dominant
   const error=r=>Math.max(...r.map((v,i)=>Math.abs(v-s.internal[i])/Math.max(1,Math.abs(s.internal[i])))),coarse=error(integrate(100)),fine=error(integrate(800));assert.ok(fine<coarse/20);assert.ok(fine<1e-5);max=Math.max(max,fine);console.log('grid convergence',coarse,fine);
  }console.log('fine grid max normalized force error',max);
 });
+
+import "./coupled-footing-actions.test.mjs";
