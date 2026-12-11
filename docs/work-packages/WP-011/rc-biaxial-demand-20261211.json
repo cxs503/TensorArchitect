@@ -1,0 +1,14 @@
+{
+  "baseline": "077049f6e3f2876c14f85caa06c8fd2f6b66d63b",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7608330617",
+  "workPackage": "WP-011",
+  "requirement": "REQ-015",
+  "scenario": "SCN-008",
+  "environment": "Node v22.16.0; isolated detached worktree from PR145 successful CI artifact 16479227471, SHA256 68ae320d7e634f7562b2212008b4218fa99c26cc8bfad6fc37227a2c2ab86dc2 verified. Local snapshot 4c1d7fba0206566d8850bd81dd93732b1541a00a is not the remote commit; direct git DNS failed (128). Nine original dependency/planning/root-test blobs and restored earcut match remote baseline.",
+  "method": "Bounded scaled Newton with admissible finite-difference trials, residual-decreasing line search and multiple fixed starts; existing exact piecewise-polynomial biaxial section evaluator unchanged. Simultaneous centroid N/Mx/My; input hash and caller-supplied source result hash retained.",
+  "acceptance": {"componentScaledResidualMax": 1e-8, "scale": "max(1,abs(demand)) separately per kN or kN*m component", "strainRecoveryCenterAbs": 1e-9, "strainRecoveryGradientAbs": 1e-11, "failedSearch": "equilibrium-not-demonstrated; no witness or safety conclusion"},
+  "actual": {"newTestsPassed": 6, "detailSuitePassed": 34, "rootReinforcementPassed": 33, "countNote": "suite executions overlap via imports, not distinct tests", "elasticClosedFormResidual": 1.2833948066630615e-13, "nonlinearRoundTripMaxResidual": 1.2517075727364036e-9, "independentNonlinearPolynomialResidual": 2.5890889643720354e-10, "asymmetricReflectionAndExchange": "passed", "impossibleDemandsNotDemonstrated": 4, "invalidInputsRejected": 8, "planCheck": "passed", "planRenderCheck": "passed"},
+  "retainedFailures": ["Initial new suite 4/5: infeasible demand Newton trial exceeded evaluator's finite center-strain range; now reject nonfinite/out-of-range trial before calling evaluator, without changing strain limits or residual tolerance.", "First combined run 34 passed, 1 failed: source archive alone lacked dist/vendor/earcut.js. Restored same release runtime from workbench, then root reinforcement 33/33 and detailing 34/34 passed separately."],
+  "commands": ["node --test tests/structural-detailing/rc-biaxial-demand.test.mjs", "node --test tests/structural-detailing/*.test.mjs", "node --test tests/reinforcement-design.test.mjs", "npm run plan:check", "npm run plan:render -- --check", "git diff --check"],
+  "limitations": ["Public synthetic rectangular sections with explicit equivalent steel rectangles only. A successful bounded equilibrium witness is not a full biaxial ultimate capacity surface or regulatory approval; unsuccessful search is not proof of infeasibility.", "No frame/BIM replay or shared task registration, shear/torsion, stability, detailing or actual project approval. Exact proposed-source CI and owner integration required."]
+}

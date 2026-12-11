@@ -38,3 +38,5 @@ test('uniaxial section cross-check and biaxial coordinate transformations',()=>{
 test('reject overlapping, oversized, outside patches and invalid strain/provenance',()=>{
  for(const mutate of [p=>p.section.patches.push({...p.section.patches[0],id:'dup'}),p=>p.section.patches[0].widthMm=300,p=>p.section.patches=[],p=>p.section.patches[0].source='',p=>p.section.patches[0].id=p.section.patches[1].id,p=>p.strain.center=.004,p=>p.strain.center=-.03,p=>p.strain.source='',p=>p.section.concrete.source='',p=>p.section.steel.ultimateStrain=.0001,p=>p.strain.gradientXPerMm=NaN]){const p=fixture();mutate(p);assert.throws(()=>solve(p));}const r=solve(fixture());assert.equal(r.readyForConstruction,false);
 });
+
+import "./rc-biaxial-demand.test.mjs";
