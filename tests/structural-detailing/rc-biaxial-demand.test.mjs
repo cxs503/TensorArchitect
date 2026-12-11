@@ -42,3 +42,5 @@ test('independent nonlinear all-compression polynomial integrals with asymmetric
  Object.assign(p.demand,{axialKN:v[0]/1000,momentXKNm:v[1]/1e6,momentYKNm:v[2]/1e6});
  const r=await solve(p),z=witness(r);close(z.center,e);close(z.gradientXPerMm,gx,1e-11);close(z.gradientYPerMm,gy,1e-11);console.log('independent nonlinear polynomial residual',r.maxScaledResidual);
 });
+
+import './rc-link-bar-clearance.test.mjs';
