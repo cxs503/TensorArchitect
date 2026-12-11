@@ -30,7 +30,17 @@ export function solveCoupledPrestressResponse(input){
  if(![...du,...res,e,g,w,err,be].every(Number.isFinite)||w<=0||Math.max(be,err)>1e-8)fail('Incremental equilibrium or tangent energy verification failed');
  return {format:'tensorarchitect-coupled-prestress-response-result',schemaVersion:1,status:'calculated',scope:'frozen-frame-axial-prestress-increment',incrementSource,nodalLoads:loads,referenceAxialForces:a.axial,referenceStaticExecution:a.reference.execution,frameBasis:f.model.basis,frameSourceModelHash:f.model.sourceModelHash,plateSources:b.sources,wallSources:wall.sources,connections:p.model.connections,wallConnections:p.model.wallConnections,
   frameNodes:f.model.nodes.map((n,i)=>({id:n.id,position:n.position,incrementalDisplacementM:Array.from(du.slice(6*i,6*i+3)),incrementalRotationRad:Array.from(du.slice(6*i+3,6*i+6)),incrementalTangentReaction:Array.from({length:6},(_,d)=>fixed[6*i+d]?res[6*i+d]:0)})),
-  plateNodes:b.nodes.map((n,i)=>({id:n.id,incrementalLocalDofs:[0,1,2].map(d=>sign[3*i+d]*du[map[3*i+d]])})),wallNodes:wall.nodes.map((n,i)=>({id:n.id,incrementalLocalDisplacementM:[du[wm[2*i]],du[wm[2*i+1]]]})),
+  // Local reactions are conjugate to the local DOFs; shared support reactions belong to frameNodes only.
+  // Global generalized reactions use [Fx,Fy,Fz,Mx,My,Mz] in N and N*m, with +Z upward.
+  plateNodes:b.nodes.map((n,i)=>{
+   const reaction=[0,1,2].map(d=>!a.byPlate.has(i)&&fixed[map[3*i+d]]?sign[3*i+d]*res[map[3*i+d]]:0);
+   return {id:n.id,position:[n.xM,n.yM,a.z],incrementalLocalDofs:[0,1,2].map(d=>sign[3*i+d]*du[map[3*i+d]]),incrementalLocalTangentReaction:reaction,incrementalGlobalTangentReaction:[0,0,-reaction[0],-reaction[2],reaction[1],0].map(v=>v===0?0:v)};
+  }),
+  wallNodes:wall.nodes.map((n,i)=>{
+   const reaction=[0,1].map(d=>!a.wallByNode.has(i)&&fixed[wm[2*i+d]]?res[wm[2*i+d]]:0),global=[0,0,0,0,0,0];
+   global[wall.axis]=reaction[0];global[2]=reaction[1];
+   return {id:n.id,position:n.position,incrementalLocalDisplacementM:[du[wm[2*i]],du[wm[2*i+1]]],incrementalLocalTangentReaction:reaction,incrementalGlobalTangentReaction:global};
+  }),
   execution:{freeDofs:free.length,maxFreeBackwardError:be,tangentEnergyResidual:err,elasticQuadraticJ:e,geometricQuadraticJ:g,incrementalWorkJ:w,scaledPivotTolerance:1e-12},engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,
   limitations:['Frozen signed frame axial forces from coupled reference static solve; incremental loads do not update axial forces or geometry. No nonlinear equilibrium, initial imperfections, wall/plate geometric stiffness, material nonlinearity or seismic/code acceptance.','Only explicit frame nodal increments; tangent reactions are generalized incremental residuals, not physical deformed-geometry member end forces. No displacement amplitude validity criterion supplied; small-increment applicability requires review.']};
 }

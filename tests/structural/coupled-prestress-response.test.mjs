@@ -31,3 +31,57 @@ test('interior wall and plate coordinates participate in the tangent solve',()=>
  const r=solveCoupledPrestressResponse(p),a=assembleCoupledFrameInitialStress(m),u=Array(a.nd).fill(0),v=flat(r);u.splice(0,v.length,...v);for(let i=0;i<a.map.length;i++)u[a.map[i]]=a.sign[i]*r.plateNodes[Math.floor(i/3)].incrementalLocalDofs[i%3];for(let i=0;i<a.wm.length;i++)u[a.wm[i]]=r.wallNodes[Math.floor(i/2)].incrementalLocalDisplacementM[i%2];
  const F=Array(a.nd).fill(0),i=a.f.model.nodes.findIndex(n=>n.id==='T2');F.splice(6*i,6,...p.nodalLoads[0].forcesN,...p.nodalLoads[0].momentsNm);const {free}=a,T=free.map(i=>free.map(j=>a.K[i][j]-a.G[i][j])),rhs=free.map(i=>F[i]),solution=free.map(i=>u[i]),err=relative(solution,gauss(T,rhs));assert.ok(a.nd>a.f.ndof&&free.length>24);assert.ok(err<=1e-8);console.log('prestress-case',JSON.stringify({axis:'+X refined',scale:20,err,work:r.execution.incrementalWorkJ,backward:r.execution.maxFreeBackwardError,energy:r.execution.tangentEnergyResidual,...(process.env.PRESTRESS_REFERENCE==='1'?{T,rhs,solution}:{})}));
 });
+
+test('complete independent support reactions and frozen-stress moment balance',()=>{
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ const norm=a=>Math.max(...a.map(Math.abs));
+ const add=(a,b)=>a.forEach((_,i)=>a[i]+=b[i]);
+ for(const axis of ['+X','+Y'])for(const scale of [-20,0,20])for(const support of [null,[true,false,false],[false,true,false],[false,false,true],[true,true,true]]){
+  const p=input(scale,axis),m=p.model,other=axis==='+X'?1:3;
+  p.nodalLoads[0].forcesN=[1000,2000,-3000];
+  if(support){
+   Object.assign(m.wall,{subdivisionsU:2,subdivisionsV:2,nodes:Array.from({length:9},(_,i)=>({id:'W'+i%3+':'+Math.floor(i/3),fixed:[i<3,i<3],force:[0,0],supportSource:src,loadSource:src}))});
+   m.wallConnections=[['W0:0','B0'],['W2:0','B'+other],['W0:2','T0'],['W2:2','T'+other]].map(([wallNodeId,frameNodeId])=>({wallNodeId,frameNodeId,source:src}));
+   m.plate.nodes=Array.from({length:9},(_,i)=>({id:'P'+i,xM:[0,.8,2][i%3],yM:[0,.8,2][Math.floor(i/3)],fixed:i===4?support:[false,false,false],supportSource:src}));
+   m.plate.elements=[[0,1,4,3],[1,2,5,4],[4,5,8,7],[3,4,7,6]].map((ids,i)=>({id:'Q'+i,nodeIds:ids.map(j=>'P'+j),pressurePa:0,source:src}));
+   m.connections=[0,2,8,6].map((j,i)=>({plateNodeId:'P'+j,frameNodeId:'T'+i,source:src}));
+  }
+  const before=JSON.stringify(p),r=solveCoupledPrestressResponse(p),F=[0,0,0],M=[0,0,0],C=[0,0,0],nodes=new Map(r.frameNodes.map(n=>[n.id,n]));
+  let fs=0,ms=0;
+  function accumulate(position,reaction){
+   assert.equal(reaction.length,6);assert.ok(reaction.every(Number.isFinite));
+   const force=reaction.slice(0,3),moment=cross(position,force).map((v,i)=>v+reaction[i+3]);add(F,force);add(M,moment);fs+=norm(force);ms+=norm(moment);
+  }
+  for(const load of p.nodalLoads)accumulate(nodes.get(load.nodeId).position,[...load.forcesN,...load.momentsNm]);
+  for(const n of r.frameNodes)accumulate(n.position,n.incrementalTangentReaction);
+  for(const n of r.plateNodes){
+   const q=n.incrementalLocalTangentReaction,source=m.plate.nodes.find(v=>v.id===n.id),shared=m.connections.some(v=>v.plateNodeId===n.id);
+   assert.ok(Array.isArray(q)&&q.length===3&&q.every(Number.isFinite));
+   q.forEach((v,i)=>{if(shared||!source.fixed[i])assert.ok(v===0);});
+   const expected=[0,0,-q[0],-q[2],q[1],0];assert.ok(n.incrementalGlobalTangentReaction.every((v,i)=>v===expected[i]));
+   assert.deepEqual(n.position,[source.xM,source.yM,m.elevationM]);accumulate(n.position,n.incrementalGlobalTangentReaction);
+  }
+  for(const n of r.wallNodes){
+   const q=n.incrementalLocalTangentReaction,source=m.wall.nodes.find(v=>v.id===n.id),shared=m.wallConnections.some(v=>v.wallNodeId===n.id);
+   assert.ok(Array.isArray(q)&&q.length===2&&q.every(Number.isFinite));
+   q.forEach((v,i)=>{if(shared||!source.fixed[i])assert.ok(v===0);});
+   const expected=[0,0,q[1],0,0,0];expected[axis==='+X'?0:1]=q[0];assert.ok(n.incrementalGlobalTangentReaction.every((v,i)=>v===expected[i]));
+   accumulate(n.position,n.incrementalGlobalTangentReaction);
+  }
+  if(support){
+   const q=r.plateNodes.find(n=>n.id==='P4').incrementalLocalTangentReaction;
+   support.forEach((v,i)=>{if(v)assert.ok(Math.abs(q[i])>1e-6);});
+   assert.ok(norm(r.wallNodes.find(n=>n.id==='W1:0').incrementalLocalTangentReaction)>1e-6);
+  }
+  // Independent geometric moment from member ends, not from the assembled G matrix.
+  for(const a of r.referenceAxialForces){
+   const e=m.frame.members.find(e=>e.id===a.id),x=nodes.get(e.from),y=nodes.get(e.to);
+   const t=y.position.map((v,i)=>(v-x.position[i])/a.lengthM),du=y.incrementalDisplacementM.map((v,i)=>v-x.incrementalDisplacementM[i]);
+   add(C,cross(t,du).map(v=>a.compressionN*v));
+  }
+  add(M,C);const forceError=norm(F)/Math.max(1,fs),momentError=norm(M)/Math.max(1,ms,norm(C));
+  assert.ok(forceError<=1e-8,'complete force balance '+forceError);assert.ok(momentError<=1e-8,'frozen-stress moment balance '+momentError);
+  assert.equal(JSON.stringify(p),before);assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+  console.log('support-reaction-case',JSON.stringify({axis,scale,support,forceError,momentError}));
+ }
+});
