@@ -14,3 +14,5 @@ test('reject unsupported uplift, mappings, overlap and stale identity',async()=>
 test('independent axial series compliance for uniform settlement and compatible roof',async()=>{const p=fixture();p.footings.slice(0,2).forEach(f=>f.subgradeModulusNPerM3*=2);const r=await run(p);check(r);let max=0;for(let i=0;i<4;i++){const base=r.frameNodes.find(n=>n.id==='B'+i),top=r.frameNodes.find(n=>n.id==='T'+i),P=i<2?2000:1000;near(r.footings[i].centerReaction[0],P);for(const [actual,expected] of [[base.displacement[2],-50e-6],[top.displacement[2],-51e-6]]){max=Math.max(max,Math.abs(actual-expected)/Math.abs(expected));assert.ok(Math.abs(actual-expected)/Math.abs(expected)<1e-8);}}console.log('series compliance max relative error',max);});
 
 import "./coupled-footing-unilateral.test.mjs";
+
+import "./coupled-footing-member-recovery.test.mjs";
