@@ -232,3 +232,6 @@ import './energy/hourly-fan-duty.test.mjs';
 
 // Integration: exercise per-terminal annual fan service in the normal root gate.
 import './energy/hourly-terminal-fan-duty.test.mjs';
+
+// Integration: register the terminal fan mode optimization regression.
+import './energy/terminal-fan-mode-optimization.test.mjs';
