@@ -44,3 +44,5 @@ test('capacity boundaries and pure axial endpoints match independently solved st
  console.log('independent capacity-root maximum relative error',error);
  p.cases[2].momentKNm=1;const q=await checkRcUniaxialInteraction(p);assert.equal(q.controllingCaseId,'T');assert.equal(q.cases[2].passed,false);
 });
+
+import './rc-frame-member-check.test.mjs';
