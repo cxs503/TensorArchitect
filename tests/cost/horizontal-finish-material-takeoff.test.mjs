@@ -55,3 +55,6 @@ test('actual edit/save/reopen and stale digest/revision rejection',async()=>{
     const after=await takeoff(f.project,JSON.parse(await readFile(opts)));near(after.lines[0].areaM2,26);near(after.lines[0].procurementVolumeM3,.572);near(after.selectedMaterialTotal,1504);assert.notEqual(after.projectSHA256,before.projectSHA256);assert.notEqual(after.optionsSHA256,before.optionsSHA256);
   }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+// Same-scope material variation regression.
+import "./finish-material-variation.test.mjs";
