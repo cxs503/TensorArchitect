@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import './energy/fan-minimum-run-dispatch.test.mjs';
 import {MAX_OPERATIONAL_ENERGY_STEPS, normalizeOperationalEnergyInput, calculateOperationalEnergy, compareOperationalEnergy, exportOperationalEnergyHTML} from '../dist/core/operational-energy.js';
 
 const fixture = name => JSON.parse(fs.readFileSync(new URL('../examples/engineering/energy-' + name + '.json', import.meta.url), 'utf8'));
