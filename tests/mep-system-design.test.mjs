@@ -233,3 +233,12 @@ import "./energy/reheat-recovery-duty.test.mjs";
 
 // Integration: closed-loop hydronic pump duty and standby energy regression.
 import "./energy/hydronic-pump-duty.test.mjs";
+
+// Integration: restore all seven suites identified by main CI 48897792646.
+import './energy/heating-performance.test.mjs';
+import './hvac/closed-expansion-vessel.test.mjs';
+import './hvac/closed-loop-pressure-envelope.test.mjs';
+import './hvac/cooling-coil-bypass.test.mjs';
+import './hvac/hydronic-heating-coil.test.mjs';
+import './hvac/sensible-heat-recovery.test.mjs';
+import './hvac/supply-air-dehumidification-reheat.test.mjs';
