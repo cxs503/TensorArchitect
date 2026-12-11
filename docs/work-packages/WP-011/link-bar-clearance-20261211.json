@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-11",
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015"
+  ],
+  "scenario": "SCN-008",
+  "baseline": "427a3a8a6e3eb58f95ad0051927c8cbb2d23df13",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7619848616",
+  "scope": "public synthetic nominal planar centerline envelope gap conditional on explicitly supplied symmetric Hausdorff bound; not complete solid collision, contact design, host binding, link-link, end-cap, or construction approval",
+  "method": "project bar section point onto every finite polyline segment; min distance minus radii; +/- supplied chord bound and 1e-7 mm floating-point guard, not certified interval arithmetic; only stations with whole nominal link cross-section within straight bar axial interior",
+  "commands": [
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git HEAD",
+      "exitCode": 128,
+      "output": "Could not resolve host: github.com"
+    },
+    {
+      "command": "node --test tests/structural-detailing/rc-link-bar-clearance.test.mjs",
+      "runtime": "v22.16.0",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "analyticArcCases": 500,
+      "denseSamplingIntervals": 2000000,
+      "maximumSampleDistanceExcessMm": 0.000022672219229136203,
+      "negativeCases": 19
+    }
+  ],
+  "priorRun": "Initial dense test sampled points aligned with sampling grid and gave zero excess; deliberately offset coordinates and reran all four tests; both runs passed. No threshold changed.",
+  "synthetic": {
+    "barDiameterMm": 20,
+    "linkDiameterMm": 10,
+    "minimumGapMm": 2,
+    "clearNominalGapMm": 5,
+    "belowNominalGapMm": 1,
+    "thresholdNominalGapMm": 2,
+    "unsupportedEndLowerGapMm": null
+  },
+  "testedGitBlobs": {
+    "dist/core/structural-detailing/rc-link-bar-clearance.js": "6d78bf9735019a1f4da454c62025cd051837e201",
+    "tests/structural-detailing/rc-link-bar-clearance.test.mjs": "752b319775523a86115056501a93ba723f30a9b2"
+  },
+  "environment": "Isolated local empty Git worktree harness, not complete upstream checkout; exact upstream branch parent set via GitHub API. Full local plan and root regressions not executed; exact PR CI required.",
+  "integration": "Future adapter must bind common host, axes, revisions and source-certified shape from #169, station units from #172 and bars from #176; none merged when selecting slice. Shared registration remains with integration owner."
+}
