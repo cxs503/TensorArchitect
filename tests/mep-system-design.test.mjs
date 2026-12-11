@@ -220,4 +220,10 @@ import './plumbing/parallel-pump-duty.test.mjs';
 
 // Integration: register bounded identical parallel tank drawdown in the existing root gate.
 import './fire/parallel-tank-drawdown.test.mjs';
-import './fire/parallel-tank-npsh.test.mjs';
+
+// Integration: register staged pump switching in the existing root gate.
+import './fire/staged-pump-switch.test.mjs';
+import './fire/tank-pump-electric-duty.test.mjs';
+
+// Integration: continuous parallel pump NPSH in the existing root gate.
+import "./fire/parallel-tank-npsh.test.mjs";
