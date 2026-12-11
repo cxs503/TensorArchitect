@@ -40,3 +40,5 @@ test('reject overlapping, oversized, outside patches and invalid strain/provenan
 });
 
 import "./rc-biaxial-demand.test.mjs";
+
+import "./rc-frame-biaxial-replay.test.mjs";
