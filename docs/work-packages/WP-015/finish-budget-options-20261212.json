@@ -1,0 +1,15 @@
+{
+  "workPackages": ["WP-015"],
+  "requirements": ["REQ-021", "REQ-023", "REQ-024"],
+  "scenarios": ["SCN-003", "SCN-004", "SCN-008"],
+  "baseline": "a74ce0be64fd6299bcf5a0d9f3035e8cc5cce1c3",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7636220599",
+  "syntheticOnly": true,
+  "scope": "Same current project, same selected horizontal finish geometry and ordered layer IDs/thicknesses, explicit material alternatives, budget and common quote currency/region/date. Material procurement only, declared comparison basis not verified functional equivalence. Missing price never counts as zero saving; near-cap values are review-only, no whole-project or engineering approval.",
+  "baselineRecovery": {"gitDnsExit": 128, "workbenchArtifact": 16569856937, "workbenchSHA256": "55e463b0a4618a5890a1cc650232ad264f05d625e756f22123e7f1141aa40eed", "outerInnerZipCRC": "passed", "ciMergeRevision": "148c5a62f840bb987694ded2282558de158fe287", "identicalRemoteTree": "147ccfccc95be69d3dfb8ba23601c274bc5a12e1", "localTreeAnchor": "cea037ff50c1c58369a296bdf58e2b3c201d7dc4", "exactHeadWorktree": false, "fullCheckout": false, "signedCommitReconstructionFailure": "Reconstructed commit hash c68935990a140d9ff12a96808d00fda71d0ce82c differs from remote SHA; not used as remote commit. Local isolated no-checkout worktree anchored at exact remote root tree, archive verified by subtree hashes; remote parent remains pinned SHA.", "verifiedSubtrees": {"dist/core": "a34cd9c1d34c226378550f88e6f9fa43ed951cc3", "tests": "93272f5f568a0fac0e2a44b58e212a2814c695ec", "tests/cost": "683cdf9a92df85dd65485e2e78ae67fe4501bad4", "docs/planning": "3fbaf1bc462fe879fee26c117d9a70e02bc40c28", "docs/work-packages": "8a7c32d30fac71a53de4519b8f37a57e2dda5d0f"}},
+  "verification": {"node": "22.16.0", "firstRun": {"passed": 32, "total": 33, "duplicateCombinedSuite": true, "failure": "Exact decimal cap 1280 was classified over-cap by floating-point summation; preserve failure. Introduce conservative review-only numerical band, not pass tolerance."}, "command": "node --test tests/cost/horizontal-finish-material-takeoff.test.mjs tests/cost/room-wall-finish-budget.test.mjs tests/cost/wall-finish-budget.test.mjs", "passed": 29, "total": 29, "newTests": 5, "independentCases": 60, "maxCostErrorCNY": 4.547473508864641e-13, "costToleranceCNY": 1e-8, "invalidMutations": 15, "sample": {"referenceCNY": 1280, "alternativeCNY": 1159, "capCNY": 1200, "savingCNY": 121, "remainingCNY": 41, "editedQuoteAlternativeCNY": 1231.6}, "planCheckExit": 0, "planRenderCheckExit": 0, "registrationGateExit": 1, "registrationGateFailure": "Local esbuild unavailable; existing root-to-specialist static import chain extended in owned suite only. Full exact remote CI required."},
+  "localTestedBlobs": {"dist/core/cost/finish-budget-options.js": "93d664d11d9d64a67bdfe5f36480c0a64efbe455", "tests/cost/finish-budget-options.test.mjs": "588e9bacffb0b65973ad2689abe00c592d6b75b9", "tests/cost/finish-material-variation.test.mjs": "28b5c5a35bf1b3240c5a69647e0c8e93d81372e2"},
+  "engineeringApproved": false,
+  "merged": false,
+  "deployed": false
+}
