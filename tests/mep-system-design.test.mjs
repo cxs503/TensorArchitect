@@ -230,3 +230,6 @@ import "./fire/parallel-tank-npsh.test.mjs";
 
 // Integration: equal-service condenser heat recovery regression.
 import "./energy/reheat-recovery-duty.test.mjs";
+
+// Integration: equal-service reheat grid and carbon accounting regression.
+import "./energy/reheat-grid-carbon.test.mjs";
