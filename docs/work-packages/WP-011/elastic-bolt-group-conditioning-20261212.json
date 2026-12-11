@@ -1,0 +1,61 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7631572803",
+  "main": "34f34801e7b8adbbd0c57c8a0934c903b6582408",
+  "previousHead": "c24795cf711a664d27bd0e4277e2158a3185f9ee",
+  "previousCi": 48798836865,
+  "method": "Compensated weighted sum of pairwise relative coordinates; no threshold change.",
+  "sample": "public synthetic two-bolt pure couples, L in [1,100,10000,1000000,100000000] mm, ratios 1e3 to 1e18, both permutations. Independent force M/L.",
+  "previousFailure": {
+    "forward": 0,
+    "reverse": 20
+  },
+  "execution": "Synchronous test callbacks executed from exact original and patched source in isolated V8 with minimal assert shim, not native Node test runner. Full clone unavailable: git ls-remote DNS exit 128.",
+  "passes": [
+    "closed-form direct shear, pure moment, combined and supplied capacity",
+    "300 independent fixed-origin stiffness matrices with heterogeneous bolts and eccentric loads",
+    "rotation translation, eccentric force/free couple equivalence, stiffness scaling",
+    "invalid explicit inputs rejected",
+    "two-bolt pure couple is independent of stiffness ratio and bolt input order"
+  ],
+  "failures": [],
+  "logs": [
+    [
+      "rectangle max N",
+      4472.13595499958,
+      "utilization",
+      0.7453559924999299
+    ],
+    [
+      "300 matrices max scaled error",
+      5.531084716304069e-12,
+      "force residual",
+      3.044823189898092e-16,
+      "moment residual",
+      3.5007727965478067e-16
+    ],
+    [
+      "negative cases",
+      18
+    ],
+    [
+      "conditioned two-bolt cases",
+      60,
+      "max relative error",
+      4.3368086899420177e-16,
+      "max equilibrium residual",
+      2.2737367544323206e-16
+    ]
+  ],
+  "limitations": [
+    "Linear rigid planar plate with explicit supplied capacities only.",
+    "No code approval or production integration.",
+    "Full native test, plan checks and exact PR CI pending."
+  ]
+}
