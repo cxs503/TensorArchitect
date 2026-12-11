@@ -1,0 +1,30 @@
+{
+  "workPackages": ["WP-013", "WP-014"],
+  "requirements": ["REQ-017", "REQ-018", "REQ-020", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-008"],
+  "baseline": "427a3a8a6e3eb58f95ad0051927c8cbb2d23df13",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7619991429",
+  "data": "public synthetic only",
+  "method": "Reuse exact quasi-steady drawdown; Q linear in time, H=H0-Rp*Q^2. Integrate hydraulic energy analytically, propagate specified constant pump and motor efficiencies and running auxiliary power. Include interior stationary point of Q*H for continuous power maximum. Independent reference: separated level trajectory, physical head-root bisection, composite Simpson with 64 panels, 90 ternary peak iterations. No power-limited feedback to the hydraulic trajectory.",
+  "acceptance": {"mixedNormalizedErrorMax": 1e-10, "energyBalanceRelativeOrAbsoluteMax": 1e-10, "capacityBoundary": "over limit fails; numerical equality requires review; unsupported hydraulic curve blocks downstream energy"},
+  "execution": {
+    "command": "node --test tests/fire/tank-pump-electric-duty.test.mjs",
+    "node": "v22.16.0",
+    "runs": [
+      {"passed": 4, "failed": 1, "failure": "RangeError: invalid nonnegative pump curve domain at tank-pump-drawdown.js:17:41, randomized reference subtest. Randomized Rp=450+i retained qmax=.16; some declared pump domains extended beyond positive head. Corrected randomized fixture to qmax=.15; no source or threshold change.", "tapSha256": "06f2a5a1727ec07a3e51f6fd62b56a5f40fb1e6cc4bc1c6675eaa5b9d11565aa"},
+      {"passed": 5, "failed": 0, "tapSha256": "5650014c1f157c2644231db41fb8277eb394b2c3d8cb9e873086a3883cfa334a"},
+      {"passed": 6, "failed": 0, "change": "Added endpoint-only false-pass counterexample", "tapSha256": "e71b50e272550b856c06f7ede37f7254912fb572fd7f034cbf39b9bf6e8fc0c6"}
+    ],
+    "independentCases": 128,
+    "invalidInputsRejected": 15,
+    "maxMixedNormalizedError": 9.947598300641403e-14,
+    "example": {"durationS": 300, "deliveredM3": 32.05999867689427, "hydraulicWh": 718.2234896719957, "shaftWh": 897.7793620899946, "motorInputWh": 997.5326245444385, "auxiliaryWh": 4.166666666666667, "totalRunningWh": 1001.6992912111051, "residualWh": -3.8191672047105385e-14, "peakTimeS": 281.2957945393233, "peakRunningW": 12335.467174825046},
+    "endpointFalsePass": {"maximumEndpointW": 12331.272391208799, "limitW": 12333.369783016922, "continuousPeakW": 12335.467174825046, "status": "fail"},
+    "sourceBlob": "d0800eeb6566f4c1e35ab47ae7790d023f3309d7",
+    "testBlob": "af33b11c849a9365ab4d73008bcff4d3371000cf",
+    "dependencyBlob": "0ae44c2f93f36835a48f522e47c04b4c9b138b62",
+    "localScope": "Reconstructed GitHub signed commit object; exact SHA verified by git hash-object, actual detached git worktree --no-checkout, dependency blob verified. Sparse manually restored files only; Git DNS exit 128; full local checkout, root regression and planning gates not executed.",
+    "ci": "Full exact-source CI and shared root registration required; not yet executed for proposed commit."
+  },
+  "limitations": ["Single atmospheric prismatic tank, one fixed-speed pump, one terminal, no refill, steady running only. No variable efficiencies, apparent power, inrush, standby, stop loads, actual backup switching, NPSH, transient hydraulics or electrical network protection. Electrical availability must be independently sourced and established; hydraulic duty is conditional on power availability.", "Not a fire-code or construction approval. Shared registration and current BIM/task/output bindings remain the integration owner's scope."]
+}
