@@ -224,3 +224,9 @@ import './fire/parallel-tank-drawdown.test.mjs';
 // Integration: register staged pump switching in the existing root gate.
 import './fire/staged-pump-switch.test.mjs';
 import './fire/tank-pump-electric-duty.test.mjs';
+
+// Integration: continuous parallel pump NPSH in the existing root gate.
+import "./fire/parallel-tank-npsh.test.mjs";
+
+// Integration: equal-service condenser heat recovery regression.
+import "./energy/reheat-recovery-duty.test.mjs";
