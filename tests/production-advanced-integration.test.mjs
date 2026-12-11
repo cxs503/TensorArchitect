@@ -102,3 +102,5 @@ import './project-tasks/fan-tree-production.test.mjs';
 import './plumbing/rainwater-orifice-storage.test.mjs';
 
 import './plumbing/rainwater-detention.test.mjs';
+
+import './project-tasks/tank-pump-production.test.mjs';
