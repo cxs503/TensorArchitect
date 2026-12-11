@@ -57,3 +57,5 @@ test('reject absent provenance, unsupported resultants and invalid loads; elasti
   const r=run({eccentricityXM:.9,eccentricityYM:.6}),s=run({eccentricityXM:.9,eccentricityYM:.6,subgradeModulusNPerM3:40e6});
   near(r.pressure.maxPa,s.pressure.maxPa);near(s.settlement.centerM,r.settlement.centerM/2);near(s.settlement.slopeX,r.settlement.slopeX/2);check(s);
 });
+
+import './coupled-footing-replay.test.mjs';
