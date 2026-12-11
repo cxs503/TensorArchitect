@@ -1,0 +1,32 @@
+{
+  "workPackage": "WP-012",
+  "requirements": ["REQ-016", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-008"],
+  "baseline": "a74ce0be64fd6299bcf5a0d9f3035e8cc5cce1c3",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7637726576",
+  "data": "public synthetic only",
+  "model": "Single directed closed series loop, constant density and equal velocity head at selected nodes; prescribed flow and one ideal pump offsetting supplied quadratic head losses. Per-case absolute reference pressure, limits and vapor margin are explicit, not inferred from expansion vessel size. Available head is conditional at specified flow, not a pump operating-point proof.",
+  "acceptance": {"mixedTolerance": 1e-10, "nearLimit": "requires-review, never pass; arithmetic scale includes cancelling datum and head terms", "independentReference": "pivoted linear solve for all pressures and pump rise plus direct interval intersection"},
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/hvac/closed-loop-pressure-envelope.test.mjs",
+    "firstRun": {"passed": 6, "failed": 0, "tapSHA256": "a1c8ecb5eefcd91c0596afce33ce31ebfa5ff75935962cfd4cfbcfe489c60e00"},
+    "retainedFailure": {"passed": 6, "failed": 1, "exit": 1, "oldSourceBlob": "a5d951b93610a02c9461a211c6c8062fb0fe0cee", "tapSHA256": "87bb830e79ac3c0ba742cb6538d23e579dab45dfd0e467b9d8159f55f65c1ba9", "failure": "cancellation near a low absolute-pressure limit must require review: actual pass-given-inputs, expected requires-review", "correction": "Use arithmetic-scale roundoff guard to block uncertain near-limit pass; unchanged physical limits and numerical tolerance."},
+    "final": {"passed": 7, "failed": 0, "tapSHA256": "6e17aeeb771aa26837d7e6def05c685fa0697160d413228ccda4b0c8d187893c"},
+    "hvac": {"command": "node --test tests/hvac/*.test.mjs", "passed": 34, "failed": 0, "tapSHA256": "9c6161ad05ef9a33a3de40fe23c3c3e6db2c3cd4b9c99ffd055263dc2229efd0"},
+    "existingMepRoot": {"command": "node --test tests/mep-system-design.test.mjs", "passed": 150, "failed": 0, "newSuiteRegistered": false, "tapSHA256": "7b08741dea391cf68d003008015d3c02e28e3528e1f89c6dbc1fccb479828bea"},
+    "planning": {"npm run plan:check": 0, "npm run plan:render -- --check": 0, "prChangedFilesGateExecutedLocally": false},
+    "independentCases": 128,
+    "invalidInputsRejected": 20,
+    "maxAbsolutePressureErrorPa": 2.3283064365386963e-10,
+    "maxAbsolutePumpHeadErrorM": 1.4210854715202004e-14,
+    "maxAbsoluteReferenceIntervalErrorPa": 2.3283064365386963e-10,
+    "maxAbsoluteEnergyResidualM": 1.6431300764452317e-14,
+    "sourceBlob": "5ccc2187ed84209915643f4d6ff156b3be1beaaa",
+    "testBlob": "fa5d21900b567ccb7dea4ed25b9a7b4fecb9d18e"
+  },
+  "syntheticExample": {"densityKgM3": 1000, "gravityMS2": 10, "elevationsM": [0, 0, 20, 0], "runningFlowKgS": 10, "referencePressurePa": 250000, "requiredPumpHeadM": 20, "requiredPumpDifferentialPa": 200000, "runningNodePressuresPa": [250000, 450000, 200000, 300000], "offNodePressuresPa": [250000, 250000, 50000, 250000], "nodeMinimumPressurePa": 60000, "runningReferenceRangePa": [110000, 300000], "offReferenceRangePa": [260000, 500000], "runningStatus": "pass-given-inputs", "offStatus": "fail", "combinedServiceComplete": false},
+  "sourceRecovery": {"gitLsRemoteExit": 128, "artifactId": 16574110797, "artifactSHA256": "56c6ee566495e4d862541c2b3abc578dbc38e296b7a4505289973d5ca901ff01", "outerAndInnerZipCRC": "pass", "exactSignedCommitReconstructed": true, "localWorktree": "detached --no-checkout with recovered source, not full Git checkout", "matchedBaseTrees": {"dist/core": "a34cd9c1d34c226378550f88e6f9fa43ed951cc3", "tests/hvac": "d73f617182edffab7aff752ba44d09cf26c8e454", "docs/planning": "3fbaf1bc462fe879fee26c117d9a70e02bc40c28", "scripts": "f0173e22e373ecd087bed6365eafd8939fd45a33", "docs/work-packages": "8a7c32d30fac71a53de4519b8f37a57e2dda5d0f"}},
+  "priorBlockedPR": {"pr": 203, "run": 48886381991, "artifactId": 16574787477, "artifactSHA256": "02d7160a5e638f736a66fc3141842a1b2d7b1c7552e62d9c32cd7aafca508aa3", "passed": 2069, "failed": 1, "failure": "Unregistered nested test suite hvac/closed-expansion-vessel.test.mjs; shared registration belongs to integration owner"},
+  "limitations": ["Specified flow only; no coupled pump curve or variable velocity head, branch networks, thermal transients, actual suction NPSHr, continuous intermediate elevation or pressure extrema between nodes.", "Per-case reference intervals are conditional; no assumed common cold/hot pressure, actual vessel sizing or safety-valve approval.", "No full local repository regression, no shared root registration change, no actual manufacturer or project data, regulatory compliance or construction acceptance. Full exact-source CI and integration owner review required."]
+}
