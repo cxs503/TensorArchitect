@@ -14,3 +14,20 @@ function suite(test,assert,solve,log){
  test('invalid explicit inputs rejected',()=>{const changes=[p=>p.format='other',p=>p.schemaVersion=2,p=>p.source='',p=>p.bolts=[],p=>p.bolts.length=1,p=>p.bolts[0].id=p.bolts[1].id,p=>p.bolts[0].positionMm=p.bolts[1].positionMm,p=>p.bolts[0].stiffnessNPerMm=0,p=>p.bolts[0].capacityN=0,p=>p.bolts[0].source='',p=>p.bolts[0].positionMm=[NaN,0],p=>p.bolts[0].capacityN='100',p=>p.load.source='',p=>p.load.forceN=[Infinity,0],p=>delete p.load.coupleNmm,p=>p.load.pointMm=[0],p=>p.load.id='',p=>p.bolts=Array(257).fill(p.bolts[0])];for(const change of changes){const p=fixture();change(p);assert.throws(()=>solve(p))}const p=fixture();p.load.forceN=[0,0];p.load.coupleNmm=0;assert.equal(solve(p).maxUtilization,0);log('negative cases',changes.length)});
 }
 suite(test,assert,solve,console.log);
+
+test('two-bolt pure couple is independent of stiffness ratio and bolt input order',()=>{
+ const src='Public synthetic numerical conditioning; not a code design';
+ let maxRelativeError=0,maxResidual=0,count=0;
+ for(const L of [1,100,10000,1000000,100000000])for(const ratio of [1e3,1e6,1e9,1e12,1e15,1e18]){
+  const p={format:'tensorarchitect-elastic-bolt-group',schemaVersion:1,source:src,
+   bolts:[{id:'A',positionMm:[0,0],stiffnessNPerMm:1e12,capacityN:1e12,source:src},{id:'B',positionMm:[L,0],stiffnessNPerMm:1e12/ratio,capacityN:1e12,source:src}],
+   load:{id:'couple',source:src,pointMm:[0,0],forceN:[0,0],coupleNmm:1000}};
+  for(const bolts of [p.bolts,[...p.bolts].reverse()]){
+   const result=solve({...p,bolts}),reference=1000/L;
+   for(const b of result.demands){const expected=b.id==='A'?-reference:reference;assert.equal(b.forceN[0],0);const error=Math.abs(b.forceN[1]-expected)/reference;assert.ok(error<=1e-9,`ratio=${ratio}, L=${L}, bolt=${b.id}, error=${error}`);maxRelativeError=Math.max(maxRelativeError,error);}
+   assert.ok(result.normalizedForceResidual<=1e-9&&result.normalizedMomentResidual<=1e-9);
+   maxResidual=Math.max(maxResidual,result.normalizedForceResidual,result.normalizedMomentResidual);count++;
+  }
+ }
+ console.log('conditioned two-bolt cases',count,'max relative error',maxRelativeError,'max equilibrium residual',maxResidual);
+});
