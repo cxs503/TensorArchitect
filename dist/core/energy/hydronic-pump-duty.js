@@ -22,9 +22,11 @@ export function accountHydronicPumpDuty(raw){
   const rows=intervals.map(s=>{
     const q=s.massFlowKgS/rho,base={...s,flowM3S:q,endS:s.startS+s.durationS};
     const missing=status=>({...base,status,requiredDifferentialPa:null,availableDifferentialPa:null,hydraulicW:null,electricW:null,hydraulicWh:null,electricWh:null,lossWh:null});
-    if(q===0){const w=e.offStandbyW,wh=w*s.durationS/3600;return {...base,status:w>e.availableElectricW?'electric-capacity-limited':w>0&&near(w,e.availableElectricW)?'requires-review':'served',requiredDifferentialPa:0,availableDifferentialPa:null,hydraulicW:0,electricW:w,hydraulicWh:0,electricWh:wh,lossWh:wh};}
+    if(s.massFlowKgS===0){const w=e.offStandbyW,wh=w*s.durationS/3600;return {...base,status:w>e.availableElectricW?'electric-capacity-limited':w>0&&near(w,e.availableElectricW)?'requires-review':'served',requiredDifferentialPa:0,availableDifferentialPa:null,hydraulicW:0,electricW:w,hydraulicWh:0,electricWh:wh,lossWh:wh};}
     if(q<curve[0].flowM3S||q>curve.at(-1).flowM3S)return missing('flow-not-covered');
-    const j=curve.findIndex(p=>p.flowM3S>=q),a=curve[Math.max(0,j-1)],b=curve[j],f=j===0?0:(q-a.flowM3S)/(b.flowM3S-a.flowM3S),lerp=(x,y)=>x+f*(y-x);
+    const j=curve.findIndex(p=>p.flowM3S>=q),a=curve[Math.max(0,j-1)],b=curve[j];
+    // Keep exact tabulated endpoints; interpolate positive values without subtracting unlike magnitudes.
+    const lerp=(x,y)=>q===b.flowM3S?y:q===a.flowM3S||x===y?x:x*((b.flowM3S-q)/(b.flowM3S-a.flowM3S))+y*((q-a.flowM3S)/(b.flowM3S-a.flowM3S));
     const availableDifferentialPa=lerp(a.maximumDifferentialPa,b.maximumDifferentialPa),eff=lerp(a.wireToWaterEfficiencyAtRequiredDuty,b.wireToWaterEfficiencyAtRequiredDuty),requiredDifferentialPa=l.terminalDifferentialPa+l.quadraticPaPerFlowSquared*q*q;
     if(requiredDifferentialPa===0)return missing('zero-required-head-not-characterized');
     if(requiredDifferentialPa>availableDifferentialPa)return {...missing('pressure-capacity-limited'),requiredDifferentialPa,availableDifferentialPa};
