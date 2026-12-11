@@ -46,3 +46,5 @@ test('capacity boundaries and pure axial endpoints match independently solved st
 });
 
 import './rc-frame-member-check.test.mjs';
+
+import './rc-longitudinal-bar-solids.test.mjs';
