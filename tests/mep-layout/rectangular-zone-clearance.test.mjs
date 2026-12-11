@@ -35,3 +35,5 @@ test('invalid bounds, duplicate checks, stale or conflicting zone and wrong host
 test('actual edit/save/reopen changes headroom result and rejects stale SHA',async()=>{const f=fixture(),old=await hashJSON(f.project),dir=await mkdtemp(join(tmpdir(),'rect-zone-'));try{const file=join(dir,'project.json');await writeFile(file,JSON.stringify(f.project));const before=await run(f);assert.equal(before.scopeClear,true);const p=JSON.parse(await readFile(file,'utf8'));p.bim.elements[0].geometry.height=.8;p.revision++;await writeFile(file,JSON.stringify(p));f.project=JSON.parse(await readFile(file,'utf8'));await assert.rejects(check({...f,expectedProjectSHA256:old}),/stale/);const after=await run(f);assert.equal(after.checks[0].status,'bare-envelope-conflict');assert.equal(after.scopeClear,false);assert.notEqual(after.projectSHA256,old);}finally{await rm(dir,{recursive:true,force:true});}});
 
 import './finished-room-rectangular-clearance.test.mjs';
+
+import './ceiling-opening-equipment.test.mjs';

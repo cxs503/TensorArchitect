@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-11",
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7615663704",
+  "baseMain": "adae9f261c4c8efaca142d634753d8e7747e8997",
+  "priorHead": "23db62b9d6c61badb8c0fdd8563bd410bdf937e9",
+  "originalEvidence": "parallel-pump-duty-20261211.json",
+  "publicSyntheticOnly": true,
+  "command": "node --test tests/plumbing/parallel-pump-duty.test.mjs",
+  "node": "v22.16.0",
+  "before": {
+    "sourceBlob": "38cc17bf388c9f73baddfb0e2e7ca486f5013a36",
+    "originalTestBlob": "1da64655adbcb97677d8443dc2aad170e84e61e3",
+    "tests": 7,
+    "passed": 5,
+    "failed": 2,
+    "case": {
+      "shutoffHeadM": 30,
+      "staticHeadM": 29.999999999999996,
+      "pumpCoefficient": 1000,
+      "branchCoefficient": 0,
+      "systemCoefficient": 1000,
+      "minimumFlowM3S": 1.6e-9,
+      "analyticalFlowM3S": 1.3328003749250112e-9,
+      "computedFlowM3S": 1.8848643661548967e-9,
+      "status": "pass-given-inputs",
+      "normalizedResidual": 1.1842378929335003e-16
+    }
+  },
+  "after": {
+    "sourceBlob": "443c56c6a1540ab518f107eee92b3593aedd76c3",
+    "testBlob": "2c5415c5e9e70a2fabae23144931161febeb625e",
+    "tests": 7,
+    "passed": 7,
+    "failed": 0,
+    "nearShutoffCases": 108,
+    "nearShutoffMaxRelativeError": 2.220446049250313e-16,
+    "heterogeneousCases": 160,
+    "heterogeneousMaxMixedError": 4.2381769062057515e-16,
+    "maxNormalizedResidual": 3.006142343600424e-15,
+    "originalTolerance": 1e-10,
+    "caseStatus": "fail",
+    "lowerDemandStatus": "pass-given-inputs"
+  },
+  "method": "Solve d=highest-header; d+K*sum(q)^2=highest-staticHead; calculate residual on available head rather than rounded absolute head. Compare identical pumps with Q=n*sqrt((H-Hs)/(a+b+K*n*n)); independently solve ordinary heterogeneous cases in total-flow domain.",
+  "limitations": [
+    "Git DNS exit 128; isolated specialist snapshot, not a full local worktree; no full local planning or root tests.",
+    "Fixed-speed quadratic curves, common header, ideal check valves; no physical pump validation, NPSH, transient control, general network or professional approval.",
+    "Floating-point equality remains subject to rounding; absolute head fields are rounded reporting values."
+  ],
+  "engineeringApproved": false
+}
