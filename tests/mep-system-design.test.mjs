@@ -217,3 +217,6 @@ import './fire/tank-pump-npsh.test.mjs';
 
 // Integration: run the bounded parallel pump duty regression in the existing root gate.
 import './plumbing/parallel-pump-duty.test.mjs';
+
+// Integration: register bounded identical parallel tank drawdown in the existing root gate.
+import './fire/parallel-tank-drawdown.test.mjs';
