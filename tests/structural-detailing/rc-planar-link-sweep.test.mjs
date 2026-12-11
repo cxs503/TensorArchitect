@@ -45,3 +45,18 @@ function testCases(solve) {
  return cases;
 }
 for(const [name,run] of testCases(createRcPlanarLinkSweep))test(name,run);
+
+test('open sweep rejects coincident end caps, preserves separated open arcs',()=>{
+ let rejected=0,accepted=0,maxLengthError=0;
+ for(const radiusMm of [6,50,1000])for(const sign of [-1,1])for(const center of [[0,0],[900000,-900000]])for(const angle of [0,.73]){
+  const arc=(startAngleRad,sweepRad)=>({kind:'arc',center,radiusMm,startAngleRad,sweepRad});
+  const p={geometrySource:'public synthetic open boundary',diameterMm:10,stationMm:100,surfaceChordToleranceMm:.05,radialSides:32,segments:[arc(angle,sign*Math.PI),arc(angle+sign*Math.PI,sign*Math.PI)]};
+  let failed=false;try{createRcPlanarLinkSweep(p);}catch(e){failed=e instanceof RangeError&&/open centerline/.test(e.message);}if(!failed)throw Error('coincident end caps accepted');rejected++;
+  // Independent exact length and positive endpoint separation of 270-degree arc.
+  p.segments[1]=arc(angle+sign*Math.PI,sign*Math.PI/2);
+  const r=createRcPlanarLinkSweep(p),expected=radiusMm*1.5*Math.PI;
+  const error=Math.abs(r.nominalLengthMm-expected)/expected;if(error>1e-12)throw Error('open arc length');maxLengthError=Math.max(maxLengthError,error);
+  const a=r.verticesMm.at(-2),b=r.verticesMm.at(-1),distance=Math.hypot(...a.map((x,i)=>x-b[i]));if(Math.abs(distance-radiusMm*Math.SQRT2)>1e-7)throw Error('open endpoint separation');accepted++;
+ }
+ console.log(JSON.stringify({rejected,accepted,maxLengthError}));
+});

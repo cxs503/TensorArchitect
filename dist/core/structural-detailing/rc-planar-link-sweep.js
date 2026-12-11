@@ -45,6 +45,9 @@ export function createRcPlanarLinkSweep(input) {
   for(let j=1;j<=n;j++){const {p,t}=at(j/n);append(p,t);}
   prev={p:end,t:t1};length+=L;spans.push({kind:seg.kind,lengthMm:L,intervals:n});
  }
+ // The capped open-sweep contract cannot represent a closed centerline.
+ // Reuse the existing join-position tolerance; coincident ends would emit duplicate caps.
+ if(distance(rings[0].p,rings.at(-1).p)<=1e-7)fail('open centerline required: coincident ends');
  const vertices=[],triangles=[];
  for(const {p,t} of rings)for(let j=0;j<sides;j++){
   const q=2*Math.PI*j/sides,n=a*Math.cos(q);
