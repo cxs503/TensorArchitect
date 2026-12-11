@@ -227,3 +227,9 @@ import './fire/tank-pump-electric-duty.test.mjs';
 
 // Integration: continuous parallel pump NPSH in the existing root gate.
 import "./fire/parallel-tank-npsh.test.mjs";
+
+// Integration: equal-service condenser heat recovery regression.
+import "./energy/reheat-recovery-duty.test.mjs";
+
+// Integration: closed-loop hydronic pump duty and standby energy regression.
+import "./energy/hydronic-pump-duty.test.mjs";
