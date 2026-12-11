@@ -59,3 +59,5 @@ test('reject absent provenance, unsupported resultants and invalid loads; elasti
 });
 
 import './coupled-footing-replay.test.mjs';
+
+import "./coupled-footing-feedback.test.mjs";
