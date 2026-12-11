@@ -223,3 +223,4 @@ import './fire/parallel-tank-drawdown.test.mjs';
 
 // Integration: register staged pump switching in the existing root gate.
 import './fire/staged-pump-switch.test.mjs';
+import './fire/tank-pump-electric-duty.test.mjs';
