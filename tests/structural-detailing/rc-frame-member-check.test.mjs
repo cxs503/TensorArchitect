@@ -40,3 +40,4 @@ test('asymmetric reinforcement reflection preserves physical signed section resi
 test('shear and torsion remain in the paired actions and cannot become a full approval',async()=>{
  const p=fixture('+z');p.frameModel.loadCases[0].nodalLoads[0].moments=[1250,0,0];const r=await checkRcFrameMember(await bind(p));const a=r.actions.find(v=>v.selection.id==='C1'&&v.station==='end-i');near(Math.abs(a.frameActionsSI.Vz),20000);near(a.frameActionsSI.T,1250);assert.equal(r.status,'partial-uniaxial-check');assert.equal(r.readyForConstruction,false);assert.equal(r.regulatoryComplianceChecked,false);
 });
+import './elastic-bolt-group.test.mjs';
