@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-11",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "base": "26c16e2042be8a0d688c9971238af5f289cc5bb0",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7604840039",
+  "publicSyntheticOnly": true,
+  "method": "Reuse accountHourlyTerminalFanDuty with fixed tree and unchanged demands. Sort valid supplied modes by electric power and deterministic ID tie-break; per-hour select first meeting every terminal minimum. Since there are no inter-hour constraints or costs, exhaustive feasible per-hour minima minimize annual electric energy over known modes. Unknown modes prevent all-mode optimality; missing feasible hours prevent full annual energy, unmet baseline prevents savings claim.",
+  "acceptance": {
+    "maxNormalizedError": 1e-10,
+    "fullYears": [
+      8760,
+      8784
+    ],
+    "unmetOrUnknownHourNeverPass": true,
+    "unchangedDemand": true
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/energy/terminal-fan-mode-optimization.test.mjs tests/energy/hourly-terminal-fan-duty.test.mjs",
+    "pass": 8,
+    "fail": 0,
+    "skip": 0,
+    "newTests": 4,
+    "existingTests": 4,
+    "independentAnalyticModes": 250,
+    "bruteForceHours": 8760,
+    "invalidInputsRejected": 8,
+    "maxNormalizedError": 2.1113201170331148e-13,
+    "sourceBlob": "2c02a62d574eda26d86b1cad4ac94d6cfa6d3368",
+    "testBlob": "897c27769128f99847be307fb5696c13bb11876b",
+    "dependencyBlobs": {
+      "hourly-terminal-fan-duty.js": "c41dd5a96a017501c845f5afaeced412da7b6f08",
+      "hourly-terminal-fan-duty.test.mjs": "573a427233907e321d2a390621ae6fa93ade4554",
+      "fan-supply-tree.js": "8f6346d204e62fc468c29eb772d3a74c7339348b",
+      "fan-system-operating-point.js": "8d9a08b0e3234fadada71597d7972eb0e39c18f4",
+      "pressure-driven-supply-tree.js": "95b4d20f88e63563369faa98bfde84b2510d2254"
+    }
+  },
+  "initialFailure": {
+    "pass": 0,
+    "fail": 4,
+    "error": "ReferenceError: systemTotalPressurePa is not defined",
+    "cause": "Local manual reconstruction of fan-system-operating-point.js had wrong blob d43a1d0b67a5f011e5ff60fe8157f299d96aa5bc, not repository failure. Restored exact remote blob 8d9a08b0e3234fadada71597d7972eb0e39c18f4 before successful execution. No solver or test changes, thresholds unchanged."
+  },
+  "reference": "Analytic Q=2P0/(m+sqrt(m^2+4KP0)), K=85/9, terminal Q/3 and 2Q/3, electrical power=KQ^3/(fan efficiency*drive efficiency). Seed 6491, 250 modes plus off; independent exhaustive candidate comparison for 8760 hours. Checks baseline failure, unknown alternative, no feasible mode, deterministic ties and zero denominator.",
+  "examples": {
+    "commonYear": {
+      "baselineKWh": 3189.7329503412116,
+      "optimizedKWh": 1342.8325755324379,
+      "savingsKWh": 1846.9003748078849,
+      "savingsFraction": 0.5790141066857395
+    },
+    "leapYear": {
+      "baselineKWh": 3198.471944725709,
+      "optimizedKWh": 1346.5115688900617,
+      "savingsKWh": 1851.9603758347548
+    }
+  },
+  "limitations": [
+    "Synthetic minimum airflow service and steady independent hours only; no switching costs, minimum on/off times, speed interpolation, thermal/air-quality equivalence, carbon or full-building energy. Unknown modes excluded, not asserted infeasible.",
+    "git ls-remote DNS exit128, local independent snapshot worktree verified five dependency blobs but not full remote checkout; no local whole-repository planning gates. Integration owner owns shared root test registration, BIM binding and CI/merge."
+  ]
+}
