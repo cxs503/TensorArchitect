@@ -1,0 +1,66 @@
+{
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "077049f6e3f2876c14f85caa06c8fd2f6b66d63b",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7608352582",
+  "data": "public synthetic only",
+  "method": "Ideal single usable storage, prescribed piecewise constant demand, independently guaranteed concurrent refill, delivery rate cap. Exact integer mL ledger; first depletion time is reported as Number. No implicit rounding or refill credit.",
+  "acceptance": {
+    "minimumIndependentCases": 250,
+    "exactVolumeAndMassResidualMl": 0,
+    "maxNormalizedTimeError": 1e-10
+  },
+  "execution": {
+    "command": "node --test tests/fire/staged-water-storage.test.mjs",
+    "runtime": "Node v22.16.0",
+    "runs": [
+      {
+        "passed": 5,
+        "failed": 0
+      },
+      {
+        "passed": 5,
+        "failed": 0
+      }
+    ],
+    "independentOneSecondReferenceCases": 300,
+    "completeCases": 26,
+    "overflowCases": 261,
+    "flowLimitedCases": 269,
+    "storageLimitedCases": 112,
+    "maxNormalizedTimeError": 2.197554852866289e-16,
+    "invalidInputsRejected": 25,
+    "maximumSequenceStages": 10000,
+    "retainedOneMlShortfall": true,
+    "example": {
+      "initialMl": 20000000,
+      "capacityMl": 25000000,
+      "demandMl": 35000000,
+      "refillMl": 7500000,
+      "deliveredMl": 27500000,
+      "flowShortfallMl": 2500000,
+      "storageShortfallMl": 5000000,
+      "firstFlowShortfallS": 1000,
+      "firstStorageShortfallS": 1250,
+      "residualMl": 0
+    },
+    "sourceBlob": "82a069f65cb22348f07146abe76e762ce3779565",
+    "testBlob": "147c31723ed5ff4865ca5223549851eb35cc2b43",
+    "localScope": "isolated Git worktree with new standalone files; not a full remote checkout",
+    "fullPlanningGate": "not run locally; git ls-remote failed DNS exit 128",
+    "ci": "not yet executed for proposed commit"
+  },
+  "limitations": [
+    "Integer mL, mL/s and whole seconds; capacity <= 1e12 mL, flow <= 1e6 mL/s, 1–10000 stages with each <=86400 s. Inputs must be represented exactly at stated resolution; no implicit conversion.",
+    "Single ideal tank; guaranteed inlet can directly support discharge at empty tank; zero capacity is an ideal pass-through, not evidence of physical reservoir performance. No dynamic head, pump curve, inlet or outlet hydraulic constraints, simultaneous network recalculation, reserve sizing or reliability assessment.",
+    "Demand and guaranteed refill are externally verified inputs; no automatic normative defaults or compliance claims. Project fire scenario, independent hydraulic service checks, actual equipment and BIM bindings and root static suite registration remain integration-owner work."
+  ]
+}
