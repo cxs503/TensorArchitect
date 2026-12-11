@@ -1,5 +1,6 @@
 import {CEILING_OPENING_TOOL,ceilingOpeningRefs} from './project-tasks/ceiling-opening-production.js';
 import {parallelPumpObjectIds} from './project-tasks/parallel-pump-production.js';
+import {TANK_PUMP_ELECTRIC_TOOL} from './project-tasks/tank-pump-production.js';
 /** Versioned design production: missing inputs, executable dependencies, drawings, review and delivery. */
 import {normalizeBuildingProject,buildingProjectKey} from './building-project.js';
 import {createBimDemoProject,listBimObjects} from './bim-model.js';
@@ -26,7 +27,7 @@ export const PRODUCTION_SCOPE_REQUIREMENTS=Object.freeze([
  {discipline:'structure',tools:['structure.model.from-bim','structure.frame3d.combinations','structure.frame3d.modal','structure.frame3d.response-spectrum','structure.frame3d.buckling','structure.plane-stress.cst','structure.plane-stress.wall','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.rc.rectangular-flexure','structure.rc.detailing.straight'],remaining:['板壳、剪力墙、非线性二阶及地基基础专项求解','项目抗震组合、完整构件验算、锚固箍筋节点与结构校审']},
  {discipline:'hvac',tools:['hvac.room-load-series','hvac.building-thermal.simulate','hvac.fan-supply-tree.bim'],remaining:['实际围护气象、湿负荷与完整空气系统及设备性能','系统水力、阻力、设备安装及防排烟专项']},
  {discipline:'plumbing',tools:['plumbing.pressure-tree','plumbing.hydraulic-network','plumbing.gravity-drainage.bim','plumbing.parallel-pump-duty.bim'],remaining:['项目生活与消防用水条件','排水通气、热水、提升及机房详图']},
- {discipline:'fire',tools:['fire.cause-effect','fire.tank-pump-npsh.bim'],remaining:['防火分区、疏散容量与消防系统设计条件','消防水、防排烟设计与联动专业会签']},
+ {discipline:'fire',tools:['fire.cause-effect','fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL],remaining:['防火分区、疏散容量与消防系统设计条件','消防水、防排烟设计与联动专业会签']},
  {discipline:'electrical',tools:['electrical.distribution-tree','electrical.short-circuit-coordination'],remaining:['接地故障、短时耐受、厂家选择性及接地专项','照明、防雷、应急系统及安装节点']},
  {discipline:'intelligent',tools:['intelligent.network-capacity'],remaining:['项目点位与设备接口协议','空间布点、机柜配线与安装节点']},
  {discipline:'interiors',tools:['interiors.finishes',CEILING_OPENING_TOOL],remaining:['材料性能及房间实际构造做法','施工细部、检修与末端综合协调']},
@@ -97,7 +98,7 @@ export function createProductionTask(toolId,{taskId='task-1',project=null,exampl
 export function createProductionExample(){
  const w=createDesignProduction({project:createBimDemoProject(),name:'全专业生产流程合成验证（非委托项目）'});
  // Explicit plate, coupling and drainage inputs have separate regressions; retain the historical sample's declared scope.
- for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim','hvac.fan-supply-tree.bim','fire.tank-pump-npsh.bim','plumbing.parallel-pump-duty.bim',CEILING_OPENING_TOOL].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
+ for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim','hvac.fan-supply-tree.bim','fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL,'plumbing.parallel-pump-duty.bim',CEILING_OPENING_TOOL].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
  return normalizeDesignProduction(w);
 }
 function issue(kind,message,extra={}){return {id:kind+'-'+(extra.taskId??extra.parameterId??'project'),kind,message,...extra};}
@@ -132,7 +133,7 @@ export async function runDesignProduction(input,{createdAt=new Date().toISOStrin
   if(t.toolId==='hvac.fan-supply-tree.bim'){const refs=[resolved.fan?.objectId,...(Array.isArray(resolved.ducts)?resolved.ducts.map(d=>d?.id):[]),...(Array.isArray(resolved.terminals)?resolved.terminals.map(d=>d?.id):[])];if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','BIM送风分析必须关联当前项目和全部所选对象ID');continue;}}
   if(t.toolId===CEILING_OPENING_TOOL){const refs=ceilingOpeningRefs(resolved),same=(a,b)=>a.length===b.length&&new Set(a).size===a.length&&a.every(x=>b.includes(x));if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!same(refs.spaceIds,t.spaceIds)||!same(refs.objectIds,t.objectIds)){fail('blocked','吊顶协调必须关联当前项目、全部所选房间与设备');continue;}}
   if(t.toolId==='plumbing.parallel-pump-duty.bim'){const refs=parallelPumpObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','并联泵任务必须关联当前项目和全部所选对象');continue;}}
-  if(t.toolId==='fire.tank-pump-npsh.bim'){const refs=[resolved.tank?.objectId,resolved.pump?.objectId,resolved.outlet?.objectId,resolved.suctionPipeId,resolved.deliveryPipeId];if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==5||t.objectIds.length!==5||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','供水任务必须关联当前项目和全部五个对象');continue;}}
+  if(['fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL].includes(t.toolId)){const refs=[resolved.tank?.objectId,resolved.pump?.objectId,resolved.outlet?.objectId,resolved.suctionPipeId,resolved.deliveryPipeId];if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==5||t.objectIds.length!==5||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','供水任务必须关联当前项目和全部五个对象');continue;}}
   let footprintSource=null;
   if(t.toolId==='architecture.schedules'&&Object.hasOwn(resolved,'sourceFootprint')){
    const f=resolved.sourceFootprint;
