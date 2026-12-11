@@ -36,3 +36,5 @@ test('stale calculation, model, member, orientation, section and failed frame in
  for(const change of changes){const p=await bind(fixture());change(p);await assert.rejects(()=>replay(p));}
  for(const change of [p=>p.frameModel.combinations=[],p=>p.frameModel.loadCases[0].nodalLoads[0].forces[2]=1e8]){const p=fixture();change(p);await bind(p);await assert.rejects(()=>replay(p));}
 });
+
+import "./rc-frame-shear-torsion.test.mjs";
