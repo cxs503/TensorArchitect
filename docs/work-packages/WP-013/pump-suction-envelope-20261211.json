@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-11",
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "285b66278873703e7fa7ee9439f5d7e5508892a0",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7610379861",
+  "syntheticOnly": true,
+  "method": "Bernoulli total head from reservoir free surface with negligible surface velocity to pump suction datum; NPSHa=(p_surface_absolute-p_vapour)/(rho*g)+z_surface-z_pump-h_loss. Piecewise linear supplied required NPSH curve; additive allowance explicit. No extrapolation. 64 epsilon decision guard yields unknown, never passes uncertain equality.",
+  "sourceBlob": "395da62c9c2f624a4df97101c69824c451a9992d",
+  "testBlob": "4ae06c2c56ef8305d47180313660e3034a9a9916",
+  "node": "v22.16.0",
+  "command": "node --test tests/plumbing/pump-suction-envelope.test.mjs",
+  "firstRun": {
+    "passed": 4,
+    "failed": 2,
+    "reason": "Two test fixtures used liquid elevations one metre too low for the claimed exact margin. Corrected fixture elevations -2 to -1 and 99990 to 99991; lower negative case -3 to -2. Solver unchanged; replaced brittle exact floating interpolation assertion with relative 1e-10 check."
+  },
+  "finalRuns": [
+    {
+      "passed": 6,
+      "failed": 0
+    },
+    {
+      "passed": 6,
+      "failed": 0
+    }
+  ],
+  "independent": {
+    "method": "300 seeded integer pressure-domain calculations: p-v+10*z_mm-10*loss_mm, divided by 10000; analytical linear required curve H=q_Ls/10+1, plus 1 m allowance.",
+    "cases": 300,
+    "positive": 156,
+    "negative": 144,
+    "maxNormalizedError": 2.275957200481571e-15,
+    "threshold": 1e-10,
+    "invalidRejected": 24
+  },
+  "handCase": {
+    "flowM3S": 0.02,
+    "densityKgM3": 1000,
+    "gravityMS2": 10,
+    "surfaceAbsolutePressurePa": 102000,
+    "vapourPressurePa": 2000,
+    "pumpDatumM": 3,
+    "suctionLossM": 2,
+    "requiredNpshM": 3,
+    "extraMarginM": 1,
+    "liquidLevelsM": [
+      2,
+      -1,
+      -2
+    ],
+    "availableNpshM": [
+      7,
+      4,
+      3
+    ],
+    "remainingMarginM": [
+      3,
+      0,
+      -1
+    ],
+    "statuses": [
+      "pass-given-inputs",
+      "indeterminate-numerical-boundary",
+      "fail-margin"
+    ]
+  },
+  "limitations": [
+    "No actual pump data, normative rule or real project signoff. Explicit supplied losses, no suction pipe design, intake submergence/vortex, dynamic cavitation, transient, multi-pump or coupled tank depletion. Input sources retained but not verified; existing network and tank ledger bindings and root suite registration owned by integration lead.",
+    "git ls-remote exit 128: Could not resolve host github.com; isolated new-file local worktree, not full repository checkout. Local plan checks and full CI not run."
+  ],
+  "regulatoryComplianceChecked": false,
+  "engineeringApproved": false
+}
