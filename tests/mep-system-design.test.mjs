@@ -212,3 +212,5 @@ import './hvac/fan-system-operating-point.test.mjs';
 // Integration: execute the reviewed specialist suite in the existing root regression gate.
 import './hvac/pressure-driven-supply-tree.test.mjs';
 import './plumbing/pump-suction-envelope.test.mjs';
+import './fire/tank-pump-drawdown.test.mjs';
+import './fire/tank-pump-npsh.test.mjs';
