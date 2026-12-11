@@ -229,3 +229,6 @@ import './energy/cooling-performance.test.mjs';
 
 // Integration: include specialist suite in the existing root regression gate.
 import './energy/hourly-fan-duty.test.mjs';
+
+// Integration: exercise per-terminal annual fan service in the normal root gate.
+import './energy/hourly-terminal-fan-duty.test.mjs';
