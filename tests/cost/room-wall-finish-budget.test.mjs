@@ -34,3 +34,5 @@ test('split room edge and nonzero vertical band do not double-count or price ext
  const r=await measure(p,o);assert.equal(r.details.length,5);close(r.grossFaceM2,40);close(r.openingDeductionM2,1.5+.9);close(r.netFaceM2,37.6);close(r.quantities[1].areaM2,0);close(r.quantities[2].areaM2,.4+.28);close(r.selectedRoomWallScopeTotal,37.6*10+.68*30);
  const n=r.details.filter(d=>d.edge==='north');close(n[0].grossFaceM2+n[1].grossFaceM2,12);
 });
+
+import './combined-room-finish-budget.test.mjs';
