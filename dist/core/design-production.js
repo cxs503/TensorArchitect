@@ -1,4 +1,4 @@
-import {CEILING_OPENING_TOOL,ceilingOpeningRefs} from './project-tasks/ceiling-opening-production.js';
+import {CEILING_OPENING_TOOL,ceilingOpeningRefs,ceilingModelspaceDelivery} from './project-tasks/ceiling-opening-production.js';
 import {parallelPumpObjectIds} from './project-tasks/parallel-pump-production.js';
 import {TANK_PUMP_ELECTRIC_TOOL} from './project-tasks/tank-pump-production.js';
 /** Versioned design production: missing inputs, executable dependencies, drawings, review and delivery. */
@@ -163,7 +163,7 @@ export function renderProductionReport(r){
  return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+e(r.name)+'</title><style>body{font:14px/1.65 system-ui;max-width:1200px;margin:32px auto;padding:20px;color:#203b31}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border:1px solid #c7d5cd;padding:7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eff4f0}code{overflow-wrap:anywhere}@media print{body{font-size:9pt}tr{break-inside:avoid}}</style><h1>'+e(r.name)+'</h1><p>版次 '+r.revision+' · '+e(r.createdAt)+' · 当前计算 '+r.summary.calculatedCount+'/'+r.summary.taskCount+'</p><p>输入摘要 <code>'+r.workspaceSHA256+'</code></p><h2>专业任务及实际结果</h2>'+table(['任务','工具','执行','项目关联','问题'],r.tasks.map(t=>[t.title,t.toolId,t.status,t.association,t.error?.message??t.issues.map(i=>i.message??'待复核').join('；')]))+'<h2>参数与补录清单</h2>'+table(['参数','专业','值','单位','状态','来源'],r.parameters.map(p=>[p.label,p.discipline,JSON.stringify(p.value),p.unit,p.status,p.source]))+'<h2>需要补齐的资料或处理项</h2>'+table(['类型','任务 / 参数','说明'],r.issues.map(i=>[i.kind,i.taskId??i.parameterId??i.sourceId??'',i.message]))+'<h2>专业设计范围</h2>'+table(['专业','当前计算','未执行的配置任务','尚需完整专业设计'],r.coverage.map(c=>[c.label,c.calculatedCount+'/'+c.taskCount,c.missingConfiguredTools.join('、'),c.remainingScope.join('；')]))+'<h2>校审记录</h2>'+table(['任务','角色','记录人','决定','版本状态'],r.reviews.map(v=>[v.taskId,v.role,v.reviewer,v.decision,v.status]))+'<p>工作区允许暂定参数先行计算并保留来源，缺项只阻断依赖任务。任务、表格与系统图绑定同一输入，后续补录后重新计算。输入和校审记录不等于实名签章；完整工程合规及施工签发仍需相应专业能力、实际项目条件和审查。</p></html>';
 }
 export async function createProductionDelivery(input,options={}){
- const w=normalizeDesignProduction(input),baseline=options.projectBaseline===undefined?null:await validateProductionBaseline(w,options.projectBaseline),r=await runDesignProduction(w,options),files=[],sheetIndex=[];let total=0;
+ const w=normalizeDesignProduction(input),baseline=options.projectBaseline===undefined?null:await validateProductionBaseline(w,options.projectBaseline),r=await runDesignProduction(w,options),files=[],sheetIndex=[];let total=0,modelspaceCount=0;
  const add=(name,content,mime='application/json')=>{const size=typeof content==='string'?utf8.encode(content).length:content.length;total+=size;if(total>128*1024*1024)throw new RangeError('生产交付包超过128 MiB，请拆分任务');files.push({name,content,mime});};
  add('design-production.json',deliveryJSON(w));const {html,...report}=r;add('production-report.json',deliveryJSON(report));add('production-report.html',html,'text/html');
  for(const record of w.engineeringImports??[]){
@@ -190,8 +190,14 @@ export async function createProductionDelivery(input,options={}){
    add(stem+'/generated-model.tensorarchitect-building.json',json(generated));
    add(stem+'/generated-model.ifc',exportBuildingIFC(generated,{createdAt:r.createdAt}),'application/x-step');
   }
+  if(task.toolId===CEILING_OPENING_TOOL){
+   const plan=await ceilingModelspaceDelivery(task);
+   modelspaceCount+=plan.files.length;
+   add(stem+'/ceiling-modelspace/manifest.json',json(plan.manifest));
+   for(const f of plan.files)add(stem+'/ceiling-modelspace/'+f.name,f.content,f.mime);
+  }
   const sheets=createProductionSheets(task.result,{projectName:w.name,discipline:task.discipline,taskId:buildingDrawingFileId(task.id),revision:w.revision,inputSHA256:task.inputSHA256});
-  if(sheetIndex.length+sheets.length>600)throw new RangeError('本次交付超过600张生产图，请拆分任务');
+  if(sheetIndex.length+sheets.length+modelspaceCount>600)throw new RangeError('本次交付超过600张生产图，请拆分任务');
   for(const f of productionSheetFiles(sheets,'drawings/'+task.discipline))add(f.name,f.content,f.mime);
   for(const s of sheets){const {primitives,...info}=s;sheetIndex.push({...info,dxf:'drawings/'+task.discipline+'/'+s.id+'.dxf',svg:'drawings/'+task.discipline+'/'+s.id+'.svg',primitiveCount:primitives.length});}
  }
@@ -200,13 +206,13 @@ export async function createProductionDelivery(input,options={}){
  const cad=await createProductionCadBatches({files,drawingIndex:sheetIndex,workspaceSHA256:r.workspaceSHA256,projectKey:r.projectKey,createdAt:r.createdAt});
  for(const file of cad.files)add(file.name,file.content,file.mime);
  add('cad-batches/index.json',json(cad.index));add('cad-batches/issues.json',json(cad.issues));
- add('README.txt','TensorArchitect 全专业设计生产阶段成果\n\n从 design-production.json 本次重算。production-report.html 汇总执行与补录清单，tasks 包含实际输入、结果和计算书，drawings 包含同源 A3 明细表、系统图及明确比例的已提供几何图。bim-and-coordination 保留当前实际 BIM 及平立剖/专业参考投影，不从计算表伪造未建模构件。\n\n输入暂定、计算完成、设计范围、专业校审分别记录；整包并不等于完整施工签发。cad-batches/index.json 记录逐批图纸数量、摘要和不可转换项；每个 CAD 分包可在原生 DWG 工作台导入、实际转换并回读。DWG 需经真实 CAD 执行器转换与回读，不能修改扩展名。原生 SKP/RVT 需要相应软件接入。manifest.json 逐文件绑定 SHA-256，清单自身不参与自己的哈希。\n','text/plain');
+ add('README.txt','TensorArchitect 全专业设计生产阶段成果\n\n从 design-production.json 本次重算。production-report.html 汇总执行与补录清单，tasks 包含实际输入、结果和计算书，drawings 包含同源 A3 明细表、系统图及明确比例的已提供几何图。bim-and-coordination 保留当前实际 BIM 及平立剖/专业参考投影，不从计算表伪造未建模构件。\n\n输入暂定、计算完成、设计范围、专业校审分别记录；整包并不等于完整施工签发。cad-batches/index.json 记录逐批图纸数量、摘要和不可转换项；每个 CAD 分包可在原生 DWG 工作台导入、实际转换并回读。DWG 需经真实 CAD 执行器转换与回读，不能修改扩展名。原生 SKP/RVT 需要相应软件接入。manifest.json 逐文件绑定 SHA-256，清单自身不参与自己的哈希。\n'+(modelspaceCount?'\n吊顶模型空间图：'+modelspaceCount+' 张，位于对应 tasks/*/ceiling-modelspace/，1:1 毫米制，包含待审来源清单。不纳入原有 A3 图纸计数和自动 DWG 分包，未验收原生 DWG 或打印。\n':''),'text/plain');
  let deliveryIndex=null;
  if(baseline){
   add('project-baseline.json',json(baseline));
   deliveryIndex=await createProductionDeliveryIndex({baseline,report:r,sheets:sheetIndex,files,cadBatches:cad.index});
   add('delivery-index.json',deliveryJSON(deliveryIndex));add('delivery-index.html',renderProductionDeliveryIndex(deliveryIndex),'text/html');
  }
- validateFileNames(files);const manifest={format:'tensorarchitect-production-delivery',schemaVersion:1,createdAt:r.createdAt,workspaceSHA256:r.workspaceSHA256,projectKey:r.projectKey,summary:r.summary,drawingCount:sheetIndex.length,cadBatchCount:cad.index.batchCount,unconvertibleDrawingCount:cad.index.unconvertibleDrawingCount,engineeringApproved:false,readyForConstruction:false,...(baseline?{projectBaseline:{path:'project-baseline.json',sha256:await sha256(json(baseline)),projectId:baseline.project.id,productionRevision:baseline.production.revision},deliveryIndex:'delivery-index.json'}:{}),files:[]};
+ validateFileNames(files);const manifest={format:'tensorarchitect-production-delivery',schemaVersion:1,createdAt:r.createdAt,workspaceSHA256:r.workspaceSHA256,projectKey:r.projectKey,summary:r.summary,drawingCount:sheetIndex.length,...(modelspaceCount?{modelspacePlanCount:modelspaceCount}:{}),cadBatchCount:cad.index.batchCount,unconvertibleDrawingCount:cad.index.unconvertibleDrawingCount,engineeringApproved:false,readyForConstruction:false,...(baseline?{projectBaseline:{path:'project-baseline.json',sha256:await sha256(json(baseline)),projectId:baseline.project.id,productionRevision:baseline.production.revision},deliveryIndex:'delivery-index.json'}:{}),files:[]};
  for(const f of files){const bytes=typeof f.content==='string'?utf8.encode(f.content):f.content;manifest.files.push({name:f.name,mime:f.mime,bytes:bytes.length,sha256:await sha256(bytes)});}add('manifest.json',json(manifest));const bytes=createDesignArchive(files);return {files,bytes,manifest,report:r,sheets:sheetIndex,cadBatches:cad.index,cadBatchIssues:cad.issues,zipSHA256:await sha256(bytes),...(baseline?{projectBaseline:baseline,deliveryIndex}:{})};
 }
