@@ -51,8 +51,9 @@ def span(wall, jambs):
             'jambEndpointsMetres': jambs, 'maximumFitResidualMetres': max(residuals)}
 
 
-def inspect(source, source_sha, wall_selection, wall_sha, opening_selection, opening_sha):
-    report = walls.inspect(source, source_sha, wall_selection, wall_sha)
+def inspect(source, source_sha, wall_selection, wall_sha, opening_selection, opening_sha,
+            unit_evidence=None, evidence_sha256=None):
+    report = walls.inspect(source, source_sha, wall_selection, wall_sha, unit_evidence, evidence_sha256)
     chosen = json.loads(walls.checked_bytes(opening_selection, opening_sha, 65536), object_pairs_hook=walls.unique)
     if not isinstance(chosen, dict) or set(chosen) != {'sourceSHA256', 'wallSelectionSHA256', 'selectionSource', 'openings'} or chosen['sourceSHA256'] != source_sha or chosen['wallSelectionSHA256'] != wall_sha:
         raise ValueError('Stale source or wall selection')
@@ -95,7 +96,10 @@ def inspect(source, source_sha, wall_selection, wall_sha, opening_selection, ope
                         'declaredKind': entry['declaredKind'], 'kindVerified': False, **geom, 'reviewRequired': True})
     return {'sourceSHA256': source_sha, 'sourceBytes': len(raw), 'wallSelectionSHA256': wall_sha,
             'openingSelectionSHA256': opening_sha, 'selectionSource': chosen['selectionSource'],
-            'insunits': report['insunits'], 'metresPerUnit': report['metresPerUnit'], 'toleranceMetres': TOL,
+            'insunits': report['insunits'], 'effectiveInsunits': report['effectiveInsunits'],
+            'unitEvidence': report['unitEvidence'], 'unitEvidenceSHA256': report['unitEvidenceSHA256'],
+            'unitEvidenceState': report['unitEvidenceState'], 'unitEvidenceTrust': report['unitEvidenceTrust'],
+            'coordinateBasis': report['coordinateBasis'], 'metresPerUnit': report['metresPerUnit'], 'toleranceMetres': TOL,
             'records': records, 'unselectedLineHandles': sorted(set(lines)-used), 'omissions': report['omissions'],
             'candidateOnly': True, 'intakeReady': False, 'engineeringApproved': False,
             'scope': 'explicit full-thickness jamb pairs on continuous rectangular wall candidates; no actual opening cut, height, material, junction, quantity deduction or code approval'}
@@ -109,9 +113,11 @@ def main():
     p.add_argument('--wall-selection-sha256', required=True)
     p.add_argument('--opening-selection', type=Path, required=True)
     p.add_argument('--opening-selection-sha256', required=True)
+    p.add_argument('--unit-evidence', type=Path)
+    p.add_argument('--evidence-sha256')
     a = p.parse_args()
     print(json.dumps(inspect(a.source, a.source_sha256, a.wall_selection, a.wall_selection_sha256,
-                             a.opening_selection, a.opening_selection_sha256), allow_nan=False, indent=2))
+                             a.opening_selection, a.opening_selection_sha256, a.unit_evidence, a.evidence_sha256), allow_nan=False, indent=2))
     return 2
 
 
