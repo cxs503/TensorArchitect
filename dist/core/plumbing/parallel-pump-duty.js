@@ -24,24 +24,30 @@ export function solveParallelPumpDuty(raw){
   const active=pumps.filter(p=>p.enabled),base={model:raw.basis,input:structuredClone(raw),sourceEvidenceVerified:false,npshChecked:false,regulatoryComplianceChecked:false,engineeringApproved:false,readyForConstruction:false};
   const unresolved=status=>({...base,status,operatingPoint:null});
   if(!active.length)return unresolved('no-enabled-pumps');
-  const lo0=Math.max(0,...active.map(p=>p.lowerHead)),hi0=Math.max(...active.map(p=>p.H));
-  if(Hs>=hi0)return unresolved('no-positive-flow');
-  // At or above lo0 all enabled, conducting branches are within their upper curve limits.
-  const flow=(p,h)=>!p.enabled||h>=p.H?0:Math.min(p.max,Math.sqrt((p.H-h)/(p.a+p.b)));
-  const total=h=>pumps.reduce((q,p)=>q+flow(p,h),0),load=q=>Hs+K*q*q,residual=h=>h-load(total(h));
-  if(residual(lo0)>0)return unresolved('outside-upper-flow-coverage');
-  let lo=lo0,hi=hi0;
+  const highest=Math.max(...active.map(p=>p.H));
+  if(Hs>=highest)return unresolved('no-positive-flow');
+  // Solve in the available head difference d=highest-header, not the absolute
+  // head. Near shutoff, a physically significant flow can correspond to less
+  // than one floating-point increment of absolute head.
+  const available=highest-Hs;
+  const gap=p=>highest-p.H;
+  const upper=Math.min(available,...active.map(p=>gap(p)+(p.a+p.b)*p.max*p.max));
+  const flow=(p,d)=>!p.enabled||d<=gap(p)?0:Math.min(p.max,Math.sqrt((d-gap(p))/(p.a+p.b)));
+  const total=d=>pumps.reduce((q,p)=>q+flow(p,d),0),load=q=>Hs+K*q*q;
+  const residual=d=>d+K*total(d)**2-available;
+  if(residual(upper)<0)return unresolved('outside-upper-flow-coverage');
+  let lo=0,hi=upper;
   for(let i=0;i<128;i++){const mid=lo+(hi-lo)/2;if(mid===lo||mid===hi)break;if(residual(mid)>0)hi=mid;else lo=mid;}
-  const h=Math.abs(residual(lo))<=Math.abs(residual(hi))?lo:hi;
+  const d=Math.abs(residual(lo))<=Math.abs(residual(hi))?lo:hi,h=highest-d;
   const rows=pumps.map(p=>{
-    const q=flow(p,h),conducting=q>0,pumpHeadM=conducting?p.H-p.a*q*q:null,branchLossM=conducting?p.b*q*q:null;
-    const energyResidualM=conducting?pumpHeadM-branchLossM-h:null;
+    const q=flow(p,d),conducting=q>0,pumpHeadM=conducting?p.H-p.a*q*q:null,branchLossM=conducting?p.b*q*q:null;
+    const energyResidualM=conducting?(d-gap(p))-(p.a+p.b)*q*q:null;
     const normalizedResidual=conducting?Math.abs(energyResidualM)/Math.max(1,p.H,Math.abs(h),branchLossM):0;
     const state=!p.enabled?'disabled':!conducting?'check-valve-closed':q<p.min?'below-minimum-flow':'conducting';
     return {id:p.id,enabled:p.enabled,state,flowM3S:q,pumpHeadM,branchLossM,energyResidualM,normalizedResidual};
   });
-  const Q=rows.reduce((q,p)=>q+p.flowM3S,0),systemHeadM=load(Q),systemResidualM=h-systemHeadM;
-  const normalizedResidual=Math.max(Math.abs(systemResidualM)/Math.max(1,h,systemHeadM),...rows.map(p=>p.normalizedResidual));
-  const checks={positiveFlow:Q>0,minimumFlow:Q>=demand,minimumHeaderHead:h>=requiredHead,allEnabledPumpsConduct:rows.every(p=>!p.enabled||p.state==='conducting'),balanced:normalizedResidual<=1e-10};
+  const Q=rows.reduce((q,p)=>q+p.flowM3S,0),systemHeadM=load(Q),systemResidualM=available-d-K*Q*Q;
+  const normalizedResidual=Math.max(Math.abs(systemResidualM)/available,...rows.map(p=>p.normalizedResidual));
+  const checks={positiveFlow:Q>0,minimumFlow:Q>=demand,minimumHeaderHead:d<=highest-requiredHead,allEnabledPumpsConduct:rows.every(p=>!p.enabled||p.state==='conducting'),balanced:normalizedResidual<=1e-10};
   return {...base,status:!checks.balanced?'numerical-failure':Object.values(checks).every(Boolean)?'pass-given-inputs':'fail',operatingPoint:{totalFlowM3S:Q,headerHeadM:h,systemHeadM,systemResidualM,normalizedResidual,pumps:rows,checks}};
 }

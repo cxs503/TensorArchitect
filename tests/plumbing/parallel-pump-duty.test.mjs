@@ -40,3 +40,24 @@ test('invalid fields, curve limits, provenance and identities reject',()=>{
   const invalid=[{basis:'unknown'},{pumps:[]},{pumps:[pump('a'),pump('a')]},{pumps:[pump('a',{enabled:1})]},{pumps:[pump('a',{maximumFlowM3S:.3})]},{pumps:[pump('a',{minimumFlowM3S:.15})]},{pumps:[pump('a',{curveSource:''})]},{pumps:[pump('a',{branchCoefficient:-1})]},{pumps:[pump('a',{pumpCoefficient:NaN})]},{pumps:[pump('a',{extra:0})]},{minimumFlowM3S:0},{dutySource:''},{system:{staticHeadM:5,coefficient:0,source:src}},{minimumHeaderHeadM:Infinity}];
   for(const x of invalid)assert.throws(()=>solve(input([pump('p')],x)));assert.throws(()=>solve(input(Array(2))));
 });
+test('near shutoff: resolve available head instead of rounded absolute head',()=>{
+  let maxRelativeError=0,cases=0;
+  for(const H of [1,30,1000])for(const n of [1,2,8])for(const K of [1,1000,1e8])for(const steps of [1,2,8,1024]){
+    const Hs=H-steps*Number.EPSILON*H,a=1000,b=0;
+    const q=n*Math.sqrt((H-Hs)/(a+b+K*n*n));
+    if(q*.9<1e-12)continue;
+    const ps=Array.from({length:n},(_,i)=>pump('p'+i,{shutoffHeadM:H,pumpCoefficient:a,branchCoefficient:b,maximumFlowM3S:Math.min(.15,Math.sqrt(H/a)/2)}));
+    const x=input(ps,{system:{staticHeadM:Hs,coefficient:K,source:src},minimumFlowM3S:q*1.1});
+    const r=solve(x);assert.equal(r.status,'fail');
+    const relativeError=Math.abs(r.operatingPoint.totalFlowM3S/q-1);maxRelativeError=Math.max(maxRelativeError,relativeError);
+    assert.ok(relativeError<=1e-10,`H=${H}, n=${n}, K=${K}, steps=${steps}: ${relativeError}`);
+    assert.equal(solve({...x,minimumFlowM3S:q*.9}).status,'pass-given-inputs');cases++;
+  }
+  console.log(JSON.stringify({nearShutoffCases:cases,maxRelativeError}));
+});
+test('reproduced false pass near 30 m shutoff; both sides of actual service demand',()=>{
+  const x=input([pump('p',{branchCoefficient:0})],{system:{staticHeadM:29.999999999999996,coefficient:1000,source:src},minimumFlowM3S:1.6e-9});
+  const r=solve(x),ref=Math.sqrt((30-x.system.staticHeadM)/2000);
+  assert.equal(r.status,'fail');assert.ok(Math.abs(r.operatingPoint.totalFlowM3S/ref-1)<=1e-10);
+  assert.equal(solve({...x,minimumFlowM3S:1.2e-9}).status,'pass-given-inputs');
+});
