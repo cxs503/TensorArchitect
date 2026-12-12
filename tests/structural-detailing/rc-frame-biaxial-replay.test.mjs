@@ -40,3 +40,5 @@ test('stale calculation, model, member, orientation, section and failed frame in
 import "./rc-frame-shear-torsion.test.mjs";
 
 import "./rc-straight-bond.test.mjs";
+
+import "./rc-footing-biaxial-replay.test.mjs";
