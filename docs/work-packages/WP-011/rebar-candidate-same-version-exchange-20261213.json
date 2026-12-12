@@ -1,0 +1,85 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-008"
+  ],
+  "mainBase": "d14885a872f908dbfbf46820b7ebcee0bd74169b",
+  "previousHead": "9672dedd3fdf8f892c94993a7c02e62e7e2a05f3",
+  "previousHeadCi": 49020557581,
+  "mainCi": 49024717082,
+  "sourceSHA256": "0f23c460acda589d3121dbeea2c7d150d3cfb696383edc0f1f12e1389b5baf34",
+  "sourceRevision": 3,
+  "source": "fixed public synthetic junction candidate from preceding WP-011 evidence",
+  "scope": "reference-only DXF centerlines/orthographic projections and per-bar CSV from independently read actual IFC geometry; no production adoption, normative design, construction drawing or approval",
+  "command": "python scripts/structural-detailing/rebar_candidate_exchange.py candidate.ifc output_dir",
+  "ezdxfVersion": "1.4.4",
+  "scriptSHA256": "55303483898574cf7d42624c081f90ce7426ad611f80549ec268fde63d852b59",
+  "scriptGitBlob": "9b3804a4464ca492fef3540cf5bd3e34a5d2587a",
+  "checks": {
+    "axes3d": {
+      "bars": 98,
+      "points": 0,
+      "lines": 98,
+      "maxEndpointErrorMm": 0,
+      "auditErrors": 0
+    },
+    "xy": {
+      "bars": 98,
+      "points": 22,
+      "lines": 76,
+      "maxEndpointErrorMm": 0,
+      "auditErrors": 0
+    },
+    "xz": {
+      "bars": 98,
+      "points": 22,
+      "lines": 76,
+      "maxEndpointErrorMm": 0,
+      "auditErrors": 0
+    },
+    "yz": {
+      "bars": 98,
+      "points": 54,
+      "lines": 44,
+      "maxEndpointErrorMm": 0,
+      "auditErrors": 0
+    },
+    "schedule": {
+      "bars": 98,
+      "lengthM": 215.05999999999992,
+      "massKg": 132.59256728090008
+    },
+    "previousTrial13ChangedBarsMaxEndpointErrorM": 1.7763568394002505e-15,
+    "previousIndependentOccMassDifferenceKg": 5.002220859751105e-12
+  },
+  "negativeCases": {
+    "oldIFC": "rejected",
+    "modifiedIFC": "rejected",
+    "changedAxis": "rejected",
+    "missingBar": "rejected",
+    "staleDXF": "rejected",
+    "staleCSV": "rejected",
+    "missingCSVBar": "rejected"
+  },
+  "filesSHA256": {
+    "axes3d.dxf": "41ddb0c6db56383ad5dd6db259f2a4d25ceeb422bbadaa9907434e4a683c653a",
+    "xy.dxf": "d05f8ec9509733db01a68472778398db4c1fd5ad2f024da6229c16aa33b89108",
+    "xz.dxf": "e6b1416d365779acd8be5e7b2b3d0da526b0d4f26ef357f8fae90f9ac37f34de",
+    "yz.dxf": "1d40935af971fcf209df569b2150fc581b32e2be9a15302f21c2dd3dcf1c739f",
+    "bar_schedule.csv": "d8cb1daca6588f0284f7ade9f3925831a90dc535c44826c8f20fe6de1de070a3"
+  },
+  "localZipSHA256": "583a6bdc094df18c0065aca738a19d98af1d4cc340651041881780fcde3c97f5",
+  "limitations": [
+    "fixed SHA fixture only; uses bounded independent STEP parser, not a general IFC/CAD exporter",
+    "DXF readback uses ezdxf; not third-party CAD receiving/plot/annotation or DWG acceptance",
+    "no calculation book, anchorage/connection detail, model adoption or approved engineering design",
+    "local Git DNS exit 128; no full checkout or current plan commands; new exact CI required",
+    "negative cases executed via local harness, not registered root CI"
+  ],
+  "next": "integration owner consumes adopted model revision and reruns calculations, produces same-version formal drawings/schedule and model, including other structural objects and engineering review; no shared changes by worker"
+}
