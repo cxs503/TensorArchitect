@@ -109,3 +109,5 @@ import './project-tasks/parallel-pump-production.test.mjs';
 import './project-tasks/ceiling-opening-production.test.mjs';
 
 import './project-tasks/finish-variation-production.test.mjs';
+
+import './project-tasks/finish-budget-production.test.mjs';
