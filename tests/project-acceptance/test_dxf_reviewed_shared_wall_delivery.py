@@ -1,0 +1,129 @@
+"""Public synthetic two-room shared wall/door actual DXF -> native BIM and receiving."""
+import copy
+import hashlib
+import importlib.util
+import json
+import math
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+import ezdxf
+
+ROOT = Path(__file__).resolve().parents[2]
+CLI = ROOT/'scripts/project-acceptance/reviewed-floor-delivery.mjs'
+spec = importlib.util.spec_from_file_location('review', CLI.with_name('dxf-room-wall-opening-review.py'))
+review = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(review)
+
+
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+class SharedWallDelivery(unittest.TestCase):
+    def test_actual_shared_wall_door_and_roundtrip(self):
+        checks = 0
+        max_error = 0.
+        negatives = 0
+        def close(actual, expected):
+            nonlocal checks,max_error
+            checks+=1; max_error=max(max_error,abs(actual-expected))
+            self.assertLessEqual(abs(actual-expected),1e-8)
+        for unit,angle,fmt,reverse_rooms in ((6,0,'asc',False),(4,37,'bin',True)):
+            with self.subTest(unit=unit,angle=angle), tempfile.TemporaryDirectory() as directory:
+                root=Path(directory)
+                def write(name,data):
+                    p=root/name;p.write_text(json.dumps(data),encoding='utf-8');return p
+                def node(code,*args):
+                    r=subprocess.run(['node','--input-type=module','-e',code,*map(str,args)],cwd=ROOT,capture_output=True,text=True)
+                    self.assertEqual(r.returncode,0,r.stderr);return r.stdout
+                project=root/'project.json'
+                node("""import fs from 'node:fs';import {createBimProject} from './dist/core/bim-model.js';import {normalizeBuildingProject} from './dist/core/building-project.js';
+const p=createBimProject({id:'PUBLIC-SHARED-WALL',floorCount:1});p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);p.bim.types=[{id:'DOOR',name:'Explicit synthetic door',category:'door',materialId:null,parameters:{width:1.2,height:2.1,frameWidth:.05,frameDepth:.08,panelThickness:.04,operation:'fixed'}}];fs.writeFileSync(process.argv[1],JSON.stringify(normalizeBuildingProject(p)));""",project)
+                base=json.loads(project.read_text());level=base['levels'][0];factor=.001 if unit==4 else 1.
+                doc=ezdxf.new('R2013',units=unit);b=doc.blocks.new('ROOMS')
+                corners=[[(0,0),(4,0),(4,4),(0,4)],[(4.2,0),(8.2,0),(8.2,4),(4.2,4)]]
+                def line(a,c):return b.add_line(tuple(v/factor for v in a),tuple(v/factor for v in c))
+                polys=[b.add_lwpolyline([(x/factor,y/factor) for x,y in c],close=True) for c in corners]
+                faces=(line((4,0),(4,4)),line((4.2,4),(4.2,0)))
+                pairs=[]
+                for i,c in enumerate(corners):
+                    room_pairs=[]
+                    for j,(a,z) in enumerate(zip(c,c[1:]+c[:1])):
+                        if (i,j)==(0,1):room_pairs.append(faces);continue
+                        if (i,j)==(1,3):room_pairs.append(faces[::-1]);continue
+                        dx,dy=z[0]-a[0],z[1]-a[1];length=math.hypot(dx,dy);n=(dy/length*.2,-dx/length*.2)
+                        room_pairs.append((line(a,z),line((a[0]+n[0],a[1]+n[1]),(z[0]+n[0],z[1]+n[1]))))
+                    pairs.append(room_pairs)
+                jambs=[line((4,.8),(4.2,.8)),line((4.2,2),(4,2))]
+                g=doc.blocks.new('GROUP');nested=g.add_blockref('ROOMS',(0,0,0),dxfattribs={'rotation':angle})
+                top=doc.modelspace().add_blockref('GROUP',(10/factor,20/factor,3/factor))
+                def handle(e):return [top.dxf.handle,nested.dxf.handle,e.dxf.handle]
+                source=root/'source.dxf';doc.saveas(source,fmt=fmt);source_hash=sha(source)
+                bind={'sourceSHA256':source_hash,'unitEvidenceSHA256':None}
+                plane=write('plane.json',{**bind,'frameId':'synthetic','source':'synthetic','reviewState':'confirmed','reviewReference':'synthetic','originMetres':[10,20,3],'uAxis':[1,0,0],'vAxis':[0,1,0]});bind['projectionEvidenceSHA256']=sha(plane)
+                floors=[];inputs=[];reports=[]
+                for i in ((1,0) if reverse_rooms else (0,1)):
+                    wp=[[handle(a),handle(z)] for a,z in pairs[i]];jp=list(map(handle,jambs if i==0 else jambs[::-1]));shared_j=1 if i==0 else 3
+                    room=write(f'room-{i}.json',{**bind,'selectionSource':'explicit synthetic room','outer':[handle(polys[i])],'holes':[]})
+                    wb={**bind,'boundarySelectionSHA256':sha(room)};wall=write(f'wall-{i}.json',{**wb,'selectionSource':'explicit synthetic wall pairs','pairs':wp})
+                    op=write(f'op-{i}.json',{**wb,'wallSelectionSHA256':sha(wall),'selectionSource':'same physical synthetic door','openings':[{'wallLinePaths':wp[shared_j],'jambLinePaths':jp,'declaredKind':'door'}]})
+                    report=review.inspect(source,room,sha(room),plane,sha(plane),wall,sha(wall),op,sha(op));reports.append(report)
+                    rp=write(f'report-{i}.json',report);inputs.extend([source,rp]);prefix=f'R{i}'
+                    floors.append({'sourceSHA256':source_hash,'reportSHA256':sha(rp),'levelId':level['id'],'elevation':level['elevation'],'translation':[7,5],'reference':'Explicit common frame/level','room':{'id':prefix,'name':prefix,'kind':'office','reference':'Explicit synthetic room use'},'walls':[{'id':'SHARED' if j==shared_j else f'{prefix}-W{j}','name':'Shared wall' if j==shared_j else f'{prefix}-W{j}','linePaths':p,'kind':'internal' if j==shared_j else 'external','height':3.1,'reference':'Explicit wall from '+prefix} for j,p in enumerate(wp)],'openings':[{'id':'SHARED-D','name':'Shared door','jambLinePaths':jp,'kind':'door','typeId':'DOOR','height':2.1,'sill':0,'reference':'Explicit door from '+prefix}]})
+                admission={'projectSHA256':sha(project),'projectId':base['id'],'projectRevision':base['revision'],'reference':'Public synthetic shared wall admission','sharedWallMode':'opposite-source-pairs-v1','floors':floors}
+                ap=write('admission.json',admission);out=root/'out'
+                def run(output,admit=ap,paths=inputs):
+                    return subprocess.run(['node',str(CLI),str(project),str(admit),sha(admit),str(output),*map(str,paths)],cwd=ROOT,capture_output=True,text=True)
+                result=run(out);self.assertEqual(result.returncode,0,result.stderr)
+                model=json.loads((out/'model.json').read_text());manifest=json.loads((out/'source-map.json').read_text());q=json.loads((out/'admitted-quantities.json').read_text());rows={r['id']:r for r in q['rows']};auth=model['bim']['authoring']
+                self.assertEqual((len(auth['rooms']),len(auth['walls']),len(auth['openings'])),(2,7,1));self.assertEqual(len(rows),10);self.assertEqual(len(manifest['mapping']),10);self.assertEqual(model['revision'],base['revision']+1);self.assertFalse(manifest['engineeringApproved'])
+                mapping={m['objectId']:m for m in manifest['mapping']}
+                for obj in ('SHARED','SHARED-D'):
+                    witnesses=mapping[obj]['reviewBindings'];self.assertEqual({w['roomId'] for w in witnesses},{'R0','R1'});self.assertEqual(len({w['reportSHA256'] for w in witnesses}),2)
+                self.assertEqual(auth['openings'][0]['wallId'],'SHARED');close(auth['openings'][0]['offset'],2 if reverse_rooms else .8)
+                close(rows['R0']['area'],16);close(rows['R1']['area'],16);close(rows['SHARED']['length'],4);close(rows['SHARED']['netVolume'],4*.2*3.1-1.2*2.1*.2);close(rows['SHARED-D']['area'],1.2*2.1)
+                close(sum(r['netVolume'] for r in rows.values() if r['category']=='wall'),7*4*.2*3.1-1.2*2.1*.2)
+                self.assertEqual(q['totals']['unpricedCount'],8)
+                a=math.radians(angle);nodes={n['id']:n for n in auth['nodes']};n=nodes['SHARED-N0'];y=4 if reverse_rooms else 0
+                close(n['x'],7+4.1*math.cos(a)-y*math.sin(a));close(n['y'],5+4.1*math.sin(a)+y*math.cos(a))
+                for f in manifest['files']:self.assertEqual(sha(out/f['name']),f['sha256'])
+                index=json.loads((out/'BIM-drawings-index.json').read_text());self.assertEqual(len(index['sheets']),5);all_ids=set();edited=False
+                for sheet in index['sheets']:
+                    d=ezdxf.readfile(out/sheet['dxf']);self.assertEqual(d.header['$INSUNITS'],4);self.assertFalse(d.audit().errors)
+                    for e in d.modelspace():
+                        if not e.has_xdata('TA_BIM'):continue
+                        tags=dict(t.value.split('=',1) for t in e.get_xdata('TA_BIM') if t.code==1000);all_ids.add(tags['objectId'])
+                        if not edited and tags['objectId']=='SHARED' and e.dxftype()=='LINE':
+                            old=e.dxf.start.x;e.dxf.start=(old+10,e.dxf.start.y,e.dxf.start.z);p=root/'cad-edited.dxf';h=e.dxf.handle;d.saveas(p);close(ezdxf.readfile(p).entitydb[h].dxf.start.x,old+10);edited=True
+                self.assertTrue(set(rows)<=all_ids);self.assertTrue(edited)
+                edit=root/'edited.json';newdxf=root/'edited.dxf'
+                info=json.loads(node("""import fs from 'node:fs';import {importBIMIFC,exportBIMIFC} from './dist/core/bim-exchange.js';import {applyAuthoringCommands} from './dist/core/bim-authoring-commands.js';import {bimQuantities} from './dist/core/bim-model.js';import {exportBimDrawingDXF} from './dist/core/bim-drawings.js';import {normalizeBuildingProject} from './dist/core/building-project.js';
+const [m,i,e,d]=process.argv.slice(1);const p=normalizeBuildingProject(JSON.parse(fs.readFileSync(m,'utf8')));const imported=importBIMIFC(fs.readFileSync(i,'utf8'));if(imported.validation.status!=='passed'||JSON.stringify(imported.project)!==JSON.stringify(p))throw Error('IFC mismatch');const next=applyAuthoringCommands(p,[{op:'update',collection:'walls',id:'SHARED',changes:{height:3.2}}],{expectedRevision:p.revision});fs.writeFileSync(e,JSON.stringify(next));const reopened=normalizeBuildingProject(JSON.parse(fs.readFileSync(e,'utf8')));const r=importBIMIFC(exportBIMIFC(reopened));if(r.validation.status!=='passed'||JSON.stringify(r.project)!==JSON.stringify(reopened))throw Error('Edited IFC mismatch');fs.writeFileSync(d,exportBimDrawingDXF(reopened,{kind:'plan',levelId:'L01'}));console.log(JSON.stringify({volume:bimQuantities(reopened).rows.find(x=>x.id==='SHARED').netVolume,rooms:reopened.bim.authoring.rooms.length,openings:reopened.bim.authoring.openings.length}));""",out/'model.json',out/'model.ifc',edit,newdxf))
+                close(info['volume'],4*.2*3.2-1.2*2.1*.2);self.assertEqual((info['rooms'],info['openings']),(2,1));self.assertFalse(ezdxf.readfile(newdxf).audit().errors);self.assertEqual(sha(source),source_hash);self.assertEqual(sha(out/'model.json'),manifest['modelSHA256'])
+                for defect in ('no-mode','different-frame','different-wall-id','different-height','external-shared','different-door-id','different-sill','overlapping-room','stale-report','different-geometry','same-side'):
+                    bad=copy.deepcopy(admission);paths=list(inputs);f=bad['floors'][1];w=next(w for w in f['walls'] if w['id']=='SHARED')
+                    if defect=='no-mode':del bad['sharedWallMode']
+                    elif defect=='different-frame':f['translation'][0]+=.1
+                    elif defect=='different-wall-id':w['id']='SHARED-DUP'
+                    elif defect=='different-height':w['height']+=.1
+                    elif defect=='external-shared':w['kind']='external'
+                    elif defect=='different-door-id':f['openings'][0]['id']='SHARED-D-DUP'
+                    elif defect=='different-sill':f['openings'][0]['sill']=.1
+                    elif defect=='overlapping-room':
+                        r=copy.deepcopy(reports[1]);r['roomWallReview']['roomBoundary']['profile']=copy.deepcopy(reports[0]['roomWallReview']['roomBoundary']['profile']);rp=write('bad-report.json',r);f['reportSHA256']=sha(rp);paths[3]=rp
+                    elif defect=='stale-report':f['reportSHA256']='0'*64
+                    elif defect=='different-geometry':
+                        r=copy.deepcopy(reports[1]);row=next(x for x in r['roomWallReview']['wallRecords'] if x['linePaths']==w['linePaths']);
+                        for rec in row['sourceLines']:
+                            for p in rec['projection']['pointsMetres']:p['uvMetres'][0]+=.02
+                        rp=write('bad-report.json',r);f['reportSHA256']=sha(rp);paths[3]=rp
+                    else:
+                        r=copy.deepcopy(reports[1]);row=next(x for x in r['roomWallReview']['wallRecords'] if x['linePaths']==w['linePaths']);w['linePaths'].reverse();row['linePaths'].reverse();rp=write('bad-report.json',r);f['reportSHA256']=sha(rp);paths[3]=rp
+                    bp=write('bad.json',bad);target=root/defect;rejected=run(target,bp,paths);self.assertNotEqual(rejected.returncode,0,defect);self.assertFalse(target.exists(),defect);negatives+=1
+        print(f'2 real shared-room DXF deliveries, 2 rooms/7 walls/1 door each, 10 actual CAD sheets, {checks} independent scalars, max error {max_error:.17g}, {negatives} rejected mutations')
+
+
+if __name__=='__main__':unittest.main()
