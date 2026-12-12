@@ -77,6 +77,10 @@ export function createProductionProjectStore(library,projectId){
    const record=await library.saveWorkspace(projectId,'production',payload,{expectedRevision:revision,source:{page:'design-production',format:SESSION_FORMAT,engineeringImports:(payload.workspace.engineeringImports??[]).map(row=>({id:row.id,sourceSHA256:row.sourceSHA256,status:row.status}))}});
    revision=record.revision;return record;
   },
+  async saveReviewedFloorPair(change,assertCurrent){
+   if(revision===null||revision!==change.expected.productionRevision)throw new Error('当前生产保存版本已变化，请恢复本项目工作后重新审核。');
+   const saved=await library.saveReviewedFloorPair(projectId,change,{assertCurrent});revision=saved.productionRecord.revision;return saved;
+  },
   revision:()=>revision,
  };
 }
@@ -236,12 +240,21 @@ function launch(){
  structural=createStructuralWorkflowController(controller,{onChange:renderStructural,readCurrent:readCurrentModel});
  plate=createPlateWorkflowController(controller,{onChange:renderPlate,readCurrent:readCurrentModel});
  const drainage=createDrainageWorkflow(controller,readCurrentModel);
- const floorWorkbench=createReviewedFloorWorkbench(controller,{readSelection:readPlatformProjectContext,readCurrent:async projectId=>{const context=await contextPromise;return {intake:await context.loadProjectIntake(projectId),buildingRecord:await context.loadProjectModel(projectId)};}});
+ const floorWorkbench=createReviewedFloorWorkbench(controller,{readSelection:readPlatformProjectContext,readCurrent:async projectId=>{
+  const context=await contextPromise,library=await context.getPlatformLibrary(),store=await getProjectStore();
+  if(store.projectId!==projectId)throw new Error('当前工程已变化。');
+  const [platform,intake,buildingRecord,production]=await Promise.all([library.get(projectId),context.loadProjectIntake(projectId),context.loadProjectModel(projectId),library.getWorkspace(projectId,'production')]);
+  if(!platform||!buildingRecord||store.revision()!==(production?.revision??0))throw new Error('请先恢复本项目最新生产输入和 BIM 后重新审核。');
+  return {intake,buildingRecord,expected:{projectRevision:platform.revision,buildingId:buildingRecord.id,buildingRevision:buildingRecord.revision,buildingSHA256:buildingRecord.sha256,buildingBytes:buildingRecord.bytes,productionRevision:production?.revision??0,productionSHA256:production?.sha256??null}};
+ },persist:async(projectId,change,assertCurrent)=>{
+  const store=await getProjectStore();if(store.projectId!==projectId)throw new Error('当前工程已变化。');assertCurrent();
+  return store.saveReviewedFloorPair(change,assertCurrent);
+ }});
  const floorProject=$('production-floor-project'),floorBindings=$('production-floor-bindings'),floorSummary=$('production-floor-summary'),floorApply=$('production-floor-apply');let floorPreview=null;
  const clearFloor=()=>{floorWorkbench.cancel();floorPreview=null;floorApply.disabled=true;floorSummary.textContent='尚未预览';};
  floorProject.onchange=clearFloor;floorBindings.onchange=clearFloor;
  $('production-floor-preview').onclick=guarded(async()=>{clearFloor();const a=floorProject.files[0],b=floorBindings.files[0];if(!a||!b||a.size>engine.PRODUCTION_MAX_BYTES||b.size>engine.PRODUCTION_MAX_BYTES)throw new Error('请选择准入绑定中的原始模型和绑定 JSON（每份不超过16 MiB）。');const ticket=controller.beginReplacement(),selected=readPlatformProjectContext();const [projectText,bindingsText]=await Promise.all([a.text(),b.text()]);const now=readPlatformProjectContext();if(!controller.canReplace(ticket)||now.projectId!==selected.projectId||now.buildingDocumentId!==selected.buildingDocumentId)throw new Error('读取期间工程或输入变化，请重新选择。');const p=await floorWorkbench.preview(projectText,bindingsText);floorPreview=p;floorSummary.textContent=json(p);floorApply.disabled=false;});
- floorApply.onclick=guarded(async()=>{const p=floorPreview;floorPreview=null;floorApply.disabled=true;if(!p)throw new Error('请先预览。');const result=await floorWorkbench.apply(p.previewSHA256);cloud.detach();renderAll();download('reviewed-floor-stage.zip',result.archive,'application/zip');floorSummary.textContent='已接入当前生产输入并下载阶段交付。原专业任务与审阅记录保留，旧模型绑定待重新核对。请保存生产输入；全局 BIM 文档尚未替换。';notice('请将阶段包中的 model.json 在 BIM 工作台核对并保存到同一项目后，再接续模型绑定及完整交付。');});
+ floorApply.onclick=guarded(async()=>{const p=floorPreview;floorPreview=null;floorApply.disabled=true;if(!p)throw new Error('请先预览。');const result=await floorWorkbench.apply(p.previewSHA256);if(result.discarded){floorSummary.textContent='原工程同版输入已保存，但期间当前编辑或工程已变化；保留当前工作，请恢复原工程核对。';notice(floorSummary.textContent);return;}latestModel=result.saved.buildingRecord;savedGeneration=controller.state().generation;cloud.detach();renderAll();download('reviewed-floor-stage.zip',result.archive,'application/zip');$('production-save-state').textContent='已保存同版 BIM '+latestModel.revision+' / 生产输入 '+result.saved.productionRecord.revision;floorSummary.textContent='已在同一事务保存当前 BIM 与生产输入，并下载阶段交付。历史版本保留，旧模型绑定待重新核对。';(await contextPromise).announceProjectSave('production',result.saved.productionRecord.revision);notice('同版 BIM 已保存。请核对旧专业任务、重新绑定并按实际条件计算；未批准施工。');});
  $('production-floor-cancel').onclick=clearFloor;
 
  const pipeSelect=$('production-drainage-object'),pipeConfirm=$('production-drainage-confirm');

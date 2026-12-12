@@ -16,10 +16,10 @@
  </section>
  <section class="paper-panel spaced-panel" aria-labelledby="production-floor-heading">
   <h2 id="production-floor-heading">已审核 CAD 楼层接入当前生产模型</h2>
-  <p>仅使用当前项目资料档案中已登记的 DXF、审核报告和准入文件。选择准入绑定所使用的原始模型 JSON 与来源绑定 JSON；核对新增对象、失效任务和完整摘要后确认。不会自动上传、批准施工或替换全局 BIM 文档。</p>
+  <p>仅使用当前项目资料档案中已登记的 DXF、审核报告和准入文件。选择准入绑定所使用的原始模型 JSON 与来源绑定 JSON；核对新增对象、失效任务和完整摘要后确认。确认后在当前工程的本机库原子保存同版 BIM 和生产输入；保留历史，冲突时不覆盖。不会自动上传或批准施工。</p>
   <label class="field">原始模型 JSON<input id="production-floor-project" type="file" accept=".json,application/json"></label>
   <label class="field">来源绑定 JSON<input id="production-floor-bindings" type="file" accept=".json,application/json"></label>
-  <div class="action-row"><button id="production-floor-preview" class="button secondary">预览审核入库</button><button id="production-floor-apply" class="button primary" disabled>确认接入并下载阶段包</button><button id="production-floor-cancel" class="button secondary">取消预览</button></div>
+  <div class="action-row"><button id="production-floor-preview" class="button secondary">预览审核入库</button><button id="production-floor-apply" class="button primary" disabled>确认保存同版 BIM 并下载阶段包</button><button id="production-floor-cancel" class="button secondary">取消预览</button></div>
   <pre id="production-floor-summary" class="production-code" role="status">尚未预览</pre>
  </section>
  <section id="production-structure" class="paper-panel spaced-panel production-structure" aria-labelledby="production-structure-heading">
