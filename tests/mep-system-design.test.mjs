@@ -247,3 +247,5 @@ import './hvac/vessel-loop-coupling.test.mjs';
 import './electrical/balanced-feeder-exact.test.mjs';
 import './energy/hydronic-heating-system-duty.test.mjs';
 import './electrical/radial-pq-network.test.mjs';
+import './electrical/unbalanced-four-wire.test.mjs';
+import './electrical/radial-tns-protection.test.mjs';

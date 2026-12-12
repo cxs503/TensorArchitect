@@ -1,4 +1,4 @@
-import {FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL,footingRcObjectIds} from './project-tasks/footing-rc-production.js';
+import {FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL,FOOTING_OPEN_CAGE_TOOL,footingRcObjectIds} from './project-tasks/footing-rc-production.js';
 import {FINISH_BUDGET_TOOL,finishBudgetSpaceIds} from './project-tasks/finish-budget-production.js';
 import {FINISH_VARIATION_TOOL,finishVariationSpaceIds} from './project-tasks/finish-variation-production.js';
 import {CEILING_OPENING_TOOL,ceilingOpeningRefs,ceilingModelspaceDelivery} from './project-tasks/ceiling-opening-production.js';
@@ -101,7 +101,7 @@ export function createProductionTask(toolId,{taskId='task-1',project=null,exampl
 export function createProductionExample(){
  const w=createDesignProduction({project:createBimDemoProject(),name:'全专业生产流程合成验证（非委托项目）'});
  // Explicit plate, coupling and drainage inputs have separate regressions; retain the historical sample's declared scope.
- for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim','hvac.fan-supply-tree.bim','fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL,PARALLEL_TANK_TOOL,'plumbing.parallel-pump-duty.bim',CEILING_OPENING_TOOL,FINISH_VARIATION_TOOL,FINISH_BUDGET_TOOL,FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
+ for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim','hvac.fan-supply-tree.bim','fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL,PARALLEL_TANK_TOOL,'plumbing.parallel-pump-duty.bim',CEILING_OPENING_TOOL,FINISH_VARIATION_TOOL,FINISH_BUDGET_TOOL,FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL,FOOTING_OPEN_CAGE_TOOL].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
  return normalizeDesignProduction(w);
 }
 function issue(kind,message,extra={}){return {id:kind+'-'+(extra.taskId??extra.parameterId??'project'),kind,message,...extra};}
@@ -139,7 +139,7 @@ export async function runDesignProduction(input,{createdAt=new Date().toISOStrin
   if(t.toolId===PARALLEL_TANK_TOOL){const refs=parallelTankObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','并联供水任务必须关联当前项目和全部所选对象');continue;}}
   if(['fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL].includes(t.toolId)){const refs=[resolved.tank?.objectId,resolved.pump?.objectId,resolved.outlet?.objectId,resolved.suctionPipeId,resolved.deliveryPipeId];if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==5||t.objectIds.length!==5||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','供水任务必须关联当前项目和全部五个对象');continue;}}
   if(t.toolId===FINISH_BUDGET_TOOL){const refs=finishBudgetSpaceIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!refs.length||refs.length!==t.spaceIds.length||new Set(refs).size!==refs.length||refs.some(x=>!t.spaceIds.includes(x))||t.objectIds.length){fail('blocked','装修预算须绑定当前项目及全部所选房间');continue;}}
-  if([FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL].includes(t.toolId)){const refs=footingRcObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!refs.length||refs.length!==t.objectIds.length||new Set(refs).size!==refs.length||refs.some(x=>!t.objectIds.includes(x))||t.spaceIds.length){fail('blocked','地基截面见证须绑定当前模型及全部声明杆件和基础对象');continue;}}
+  if([FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL,FOOTING_OPEN_CAGE_TOOL].includes(t.toolId)){const refs=footingRcObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!refs.length||refs.length!==t.objectIds.length||new Set(refs).size!==refs.length||refs.some(x=>!t.objectIds.includes(x))||t.spaceIds.length){fail('blocked','地基截面见证须绑定当前模型及全部声明杆件和基础对象');continue;}}
   let historySource=null;
   if(t.toolId===FINISH_VARIATION_TOOL){
    const refs=finishVariationSpaceIds(resolved),h=resolved.history;
@@ -207,6 +207,11 @@ export async function createProductionDelivery(input,options={}){
    const solids=task.result.results.analysis.selectedSolids,lines=['# Units: mm; reference straight bar meshes, not construction-ready reinforcement.'];let offset=1;
    for(const b of solids.solids){lines.push('o '+b.id);for(const v of b.mesh.verticesMm)lines.push('v '+v.join(' '));for(const f of b.mesh.triangles)lines.push('f '+f.map(i=>i+offset).join(' '));offset+=b.mesh.verticesMm.length;}
    add(stem+'/reference-longitudinal-bars.obj',lines.join('\n')+'\n','text/plain');
+  }
+  if(task.toolId===FOOTING_OPEN_CAGE_TOOL&&task.status==='calculated'){
+   const g=task.result.results.analysis.geometry,lines=['# Units: mm; nominal straight bars and open U-links; not construction-ready reinforcement.'];let offset=1;
+   for(const [prefix,bars] of [['longitudinal',g.longitudinal],['open-link',g.transverse]])for(const b of bars){lines.push('o '+prefix+'-'+b.id);for(const v of b.mesh.verticesMm)lines.push('v '+v.join(' '));for(const f of b.mesh.triangles)lines.push('f '+f.map(i=>i+offset).join(' '));offset+=b.mesh.verticesMm.length;}
+   add(stem+'/reference-open-cage.obj',lines.join('\n')+'\n','text/plain');
   }
   if(task.toolId===FINISH_VARIATION_TOOL){
    if(await sha256(task.input.history.text)!==task.result.results.association.historySourceSHA256)throw new RangeError('交付历史原文摘要不符');
