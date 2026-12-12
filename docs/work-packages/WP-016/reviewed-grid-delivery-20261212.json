@@ -1,0 +1,32 @@
+{
+  "workPackages": ["WP-007", "WP-016"],
+  "requirements": ["REQ-003", "REQ-004", "REQ-006", "REQ-027", "REQ-028", "REQ-029"],
+  "scenarios": ["SCN-003", "SCN-004", "SCN-006"],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7646896908",
+  "initialBaseline": "7baacbda74978f720e23b5439843a0a779cffff1",
+  "baseline": "6d0b4c1c3adf1c8b545d33b4052d5ee87e4547da",
+  "publicSyntheticOnly": true,
+  "method": "Explicit source/report/decision/current model hashes; finite modelspace LINE axes with reviewed roles and two distinct geometrically consistent dimensions; translation only to building-local XY, all existing building level IDs and elevations independently confirmed by operator; no existing-grid overwrite. Reuse native authoring, BIM exchange, quantities and drawing set; source endpoints retained, grid plan extension distinguished from finite source witness.",
+  "acceptance": {
+    "environment": "Python 3.13, ezdxf 1.4.4, Node 22.16.0",
+    "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_reviewed_grid_delivery.py -v",
+    "specialistResult": "1 test with 2 actual synthetic DXF cases passed",
+    "cases": "m ASCII and mm binary, reversed axis direction, source offset 100/200 m, explicit translation, deliberately inaccurate displayed dimension text not used",
+    "outputs": "4 native grids on 2 existing levels per case; 12 CAD sheets total, source map, native JSON/IFC, schedules, quantities, HTML/SVG drawings and file hashes",
+    "independentScalarChecks": 62,
+    "maximumAbsoluteError": 0,
+    "tolerance": 1e-8,
+    "receiving": "Actual ezdxf reopen and audit; grid XDATA IDs and coordinates in each plan, level-marker elevations in four sections/elevations per case; native IFC project roundtrip before/after axis 4.0 to 4.1 m edit; regenerated CAD; separate 10 mm DXF entity edit saved and reopened. Source and prior output model hashes unchanged.",
+    "negativeCases": "22 rejected across two cases: stale revision, coordinate/axis mismatch, absent level, wrong elevation, duplicate grid ID, rotated report witness, stub, single or duplicate dimension, wrong report source; no output directory",
+    "broad": "121/122 passed in recovered archive including existing #252 and #257; sole failure ezdxf 1.4.4 versus pinned 1.4.5 retained; #261 code/test not in recovered archive, full current CI not run",
+    "planning": "npm run plan:check and npm run plan:render -- --check passed on recovered source; explicit four-path PR declaration check passed"
+  },
+  "provenance": {
+    "archiveArtifactId": 16602335086,
+    "archiveSource": "e55ba510903b4a18493381cdd2e79c78649917ba",
+    "archiveSHA256": "27c4b13beaf80860d07697a9b660369563c1c0afb8427aa87b0e87dc0adb1104",
+    "archiveCRC": "outer, source and source-vendor ZIP clean",
+    "recovery": "Git DNS exit 128. Isolated recovered source directory, not a full exact checkout/worktree. Compared archive source to main: 27 paths differ, unrelated to this adapter or its dependencies; eleven direct source/plan dependency blobs matched exact initial baseline. Latest main #263 changes only three shared test/status paths. First run lacked generated vendor earcut; restored existing verified source-vendor ZIP, then test passed without changing product threshold. Existing full main CI failure and newer pending runs retained."
+  },
+  "limits": "No automatic grid or elevation recognition, no level creation or inferred heights, no rotated/nested grid support, no independent IfcGrid or third-party IFC receiving, no DWG or CAD print receiving, no physical quantity for grids, no project approval. Explicit existing level references are operator decisions, not source elevation extraction. Integration owner must bind actual project revision and tasks; no private inputs, merge, production deployment or shared contract changes."
+}
