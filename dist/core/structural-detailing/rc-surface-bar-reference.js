@@ -45,3 +45,29 @@ export async function buildRcSurfaceBarReference(binding,expectedBindingSHA256,s
  const geometry={units:'mm',objectId,solids},projections=[['xy',0,1],['xz',0,2],['yz',1,2]].map(([plane,i,j])=>({plane,units:'mm',rows:schedule.map(b=>{const a=[b.startMm[i],b.startMm[j]],c=[b.endMm[i],b.endMm[j]];return {id:b.id,objectId,layer:b.layer,diameterMm:b.diameterMm,kind:a.every((x,k)=>x===c[k])?'point':'line',a,b:c};})}));
  const out={...common,status:'nominal-reference-calculated',selectedCandidateId:candidate,geometry,schedule,quantity,projections,geometrySHA256:await hashJSON(geometry),scheduleRowsSHA256:await hashJSON(schedule),projectionsSHA256:await hashJSON(projections)};checkJSON(out);return out;
 }
+
+/** One explicitly selected wall/slab scope of one freshly replayed coupled schedule.
+ * Completeness is relative to the supplied scope, never the entire building.
+ */
+export async function buildRcSurfaceBarBatch(scope,bindings,sides=64){
+ checkJSON(scope);checkJSON(bindings);scope=structuredClone(scope);bindings=structuredClone(bindings);
+ const projectKey=text(scope.projectKey,'project key',4000),projectSHA256=digest(scope.projectSHA256,'project SHA-256'),sourceRevision=finite(scope.sourceRevision,'source revision',0,Number.MAX_SAFE_INTEGER),scheduleSHA256=digest(scope.scheduleSHA256,'schedule SHA-256');
+ if(!Number.isSafeInteger(sourceRevision)||!Number.isInteger(sides)||sides<64||sides>128||!Array.isArray(scope.objects)||!scope.objects.length||scope.objects.length>128||!Array.isArray(bindings)||bindings.length!==scope.objects.length)fail('Invalid selected scope or mesh sides');
+ const expected=new Map(),actual=new Map();
+ for(const o of scope.objects){const k=id(o.objectId);if(expected.has(k)||!['slab','wall'].includes(o.kind))fail('Duplicate or invalid selected object');expected.set(k,{objectId:k,kind:o.kind,bindingSHA256:digest(o.bindingSHA256,'binding SHA-256')});}
+ let barCount=0;
+ for(const b of bindings){const a=b.association,r=b.analysis,k=id(a?.objectId),e=expected.get(k);
+  if(!e||actual.has(k)||b.format!==`tensorarchitect-rc-bim-${e.kind}-bars-result`||a.projectKey!==projectKey||a.projectSHA256!==projectSHA256||a.sourceRevision!==sourceRevision||r?.scheduleSHA256!==scheduleSHA256)fail('Missing, duplicate or mixed-source object');
+  if(await hashJSON(b)!==e.bindingSHA256)fail('Stale selected binding');
+  actual.set(k,b);barCount+=Array.isArray(r.bars)?r.bars.length:0;
+ }
+ if(barCount*2*sides>40000||barCount*(4*sides-4)>80000)fail('Batch reference mesh budget');
+ const objects=[...expected.values()].sort((a,b)=>a.objectId<b.objectId?-1:a.objectId>b.objectId?1:0),results=[];
+ for(const e of objects)results.push(await buildRcSurfaceBarReference(actual.get(e.objectId),e.bindingSHA256,sides));
+ const scopeSHA256=await hashJSON({projectKey,projectSHA256,sourceRevision,scheduleSHA256,objects}),statusRows=results.map(r=>({objectId:r.objectId,kind:r.kind,objectSHA256:r.objectSHA256,bindingSHA256:r.bindingSHA256,analysisSHA256:r.analysisSHA256,status:r.status}));
+ const common={format:'tensorarchitect-rc-surface-bar-batch',schemaVersion:1,projectKey,projectSHA256,sourceRevision,scheduleSHA256,scopeSHA256,radialSides:sides,statusRows,selectedScopeOnly:true,wholeBuildingVerified:false,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,physicalBIMWriteback:false,crossBarCollisionChecked:false};
+ if(results.some(r=>r.status!=='nominal-reference-calculated'))return {...common,status:'requires-correction',objects:null,quantity:null,objectsSHA256:null};
+ const ids=new Set();for(const r of results)for(const b of r.schedule){if(ids.has(b.id))fail('Duplicate cross-object bar ID');ids.add(b.id);}
+ const quantity={count:results.reduce((s,r)=>s+r.quantity.count,0),lengthMm:results.reduce((s,r)=>s+r.quantity.lengthMm,0),massKg:results.reduce((s,r)=>s+r.quantity.massKg,0),nominal:true};
+ const out={...common,status:'nominal-reference-calculated',objects:results,quantity,objectsSHA256:await hashJSON(results)};checkJSON(out);return out;
+}
