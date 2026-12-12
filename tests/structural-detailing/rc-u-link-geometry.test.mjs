@@ -24,3 +24,4 @@ test('sampling refinement changes only approximation; cut length and mass scale 
 test('rejects missing sources, impossible hooks and invalid dimensional or numerical inputs',()=>{
  for(const patch of [{geometrySource:''},{densitySource:''},{diameterMm:0},{innerRadiusMm:4},{outerWidthMm:100},{outerHeightMm:70},{tailLengthMm:200},{tailLengthMm:5},{densityKgM3:0},{chordToleranceMm:0},{outerWidthMm:NaN},{outerHeightMm:Infinity},{outerWidthMm:'300'}])assert.throws(()=>make({...p(),...patch}),RangeError);
 });
+import './rc-closed-hoop-geometry.test.mjs';
