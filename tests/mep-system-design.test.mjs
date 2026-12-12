@@ -255,3 +255,6 @@ import './electrical/radial-thermal-duty.test.mjs';
 
 // Integration: execute merged radial backup protection in the existing full root gate.
 import './electrical/radial-backup-protection.test.mjs';
+
+// Integration: register source-bound radial electrical route delivery in the existing MEP gate.
+import './electrical/radial-route-delivery.test.mjs';

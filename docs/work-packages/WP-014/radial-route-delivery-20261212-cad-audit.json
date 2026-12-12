@@ -1,0 +1,32 @@
+{
+  "workPackage": "WP-014",
+  "artifact": "docs/work-packages/WP-014/radial-route-delivery-20261212-xz.dxf",
+  "testedCommit": "94eafc8501ad4140ba284a419670613fcefcf462",
+  "gitBlob": "b74b0dec34c635905ce0922d3c6efffbb9d947fd",
+  "sha256": "9f62810e18f30bb5010322e938ca407f328aa95cc161ddadccabaa5da470779b",
+  "bytes": 2539,
+  "actualExecution": {
+    "reader": "ezdxf 1.4.4 (native Python)",
+    "dxfVersion": "AC1021",
+    "insunits": 4,
+    "originalAuditErrors": 0,
+    "originalAuditFixes": 0,
+    "geometryLayer": "TA_GEOMETRY",
+    "geometryLineCount": 3,
+    "scaleDenominator": 25,
+    "recoveredSourceLengthsM": [
+      4,
+      3.6,
+      2
+    ],
+    "edit": "extend first geometry LINE end by +10 mm along X in temporary copy, save and reopen",
+    "reopenedGeometryLengthsMM": [
+      170,
+      144,
+      80
+    ],
+    "reopenedAuditErrors": 0,
+    "originalSHA256Unchanged": true
+  },
+  "limits": "Independent library read/edit/save/reopen of one reference XZ sheet only. Not receiving-party CAD application, font, print, DWG, full sheet set, installed cable route or construction approval. Earlier execution evidence retained."
+}
