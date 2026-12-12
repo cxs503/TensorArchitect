@@ -1,0 +1,4 @@
+﻿"settingId","targetFanPressurePa","shaftPowerW","status","reasons","curveSource"
+"high","2","0.8600000000000001","pass-given-inputs","","Public synthetic adjustable terminal and same fan settings"
+"low","1","0.43000000000000005","pass-given-inputs","","Public synthetic adjustable terminal and same fan settings"
+"insufficient","0.1","","not-demonstrated","insufficient-fan-pressure; terminal-adjustment-or-range:t0; terminal-adjustment-or-range:t1","Public synthetic adjustable terminal and same fan settings"
