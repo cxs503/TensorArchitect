@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "scope": "public synthetic software acceptance only",
+  "workPackages": [
+    "WP-004",
+    "WP-006",
+    "WP-012"
+  ],
+  "requirements": [
+    "REQ-008",
+    "REQ-016",
+    "REQ-029",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006",
+    "SCN-008"
+  ],
+  "baseSHA": "01187a63a068995427b8c731032ca71d2d348727",
+  "recoveredSourceSHA": "9298186594087d5e32b8520384f6a6309bf474ab",
+  "archive": {
+    "id": 16608552143,
+    "sha256": "d85ec555347714791d344a299cbd7334af0e7b4c3bf18dc72ca144d2630e2408",
+    "outerAndNestedCRC": true
+  },
+  "currentKernelBlob": "a3083bdd3e301d898850d7f53457e7a51ee09252",
+  "testedBlobs": {
+    "dist/core/project-tasks/room-fan-production.js": "4b083344b16454a7303a4557a6511d595132e54c",
+    "tests/project-tasks/fan-tree-production.test.mjs": "d6e5671f39ba6cb951e3ff75fd52cbd2a1341a2d"
+  },
+  "execution": {
+    "node": "22.16.0",
+    "command": "node --test tests/project-tasks/fan-tree-production.test.mjs",
+    "passed": 10,
+    "failed": 0,
+    "newTests": 2,
+    "tapSHA256": "9f78b43a2f079b73de2373530cefe0fb04935bfca9f57ba0694b6882dd1547fa",
+    "localPlanCheck": true,
+    "localPlanRenderCheck": true,
+    "fullCurrentCheckout": false,
+    "fullCurrentCI": false
+  },
+  "result": {
+    "nativeRoomFlowM3S": 0.8297043043848707,
+    "uncoveredNativeRooms": 1,
+    "uncoveredRectangularRooms": 20,
+    "sourceObjectBinding": true,
+    "agentEquality": true,
+    "staleAndInvalidRejected": true,
+    "overloadBlocksDependent": true
+  },
+  "delivery": {
+    "sha256": "2aa00c2b2646ff93f7299ef99467c55df367dfe2d2b05b6848d2638b3cdbb7cb",
+    "actualFiles": 86,
+    "taskSheets": 10,
+    "manifestHashes": 85,
+    "crc": true,
+    "ezdxfReadAuditCount": 21,
+    "errors": 0,
+    "fixes": 0,
+    "editSaveReopen": true
+  },
+  "limitations": [
+    "Recovered previous public source/vendor tree plus exact merged native room kernel; not full current main checkout or full current CI.",
+    "Selected synthetic room/terminal center binding only; not whole-building airflow balance, outdoor ventilation, equipment installation, comfort or engineering approval.",
+    "Shared state update deferred while #279 owns DEVELOPMENT_STATE.md."
+  ]
+}
