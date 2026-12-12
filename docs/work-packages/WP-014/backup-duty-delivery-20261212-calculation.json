@@ -1,0 +1,1464 @@
+{
+  "fixtureSource": "https://github.com/cxs503/TensorArchitect/blob/3ec1b303421ce7a20d8fea3b5301aa620ad7079c/docs/work-packages/WP-014/radial-route-delivery-20261212-fixture.json",
+  "fixtureProjectSHA256": "1d42d275ff69a7c22285b5083268750fcd1dfc755d1889e862880c1f1caae223",
+  "bindings": [
+    {
+      "nodeId": "s",
+      "objectId": "panel",
+      "deviceId": "main",
+      "source": "public synthetic assumptions"
+    },
+    {
+      "nodeId": "a",
+      "objectId": "eq-a",
+      "deviceId": "d1",
+      "source": "public synthetic assumptions"
+    },
+    {
+      "nodeId": "b",
+      "objectId": "eq-b",
+      "deviceId": "d2",
+      "source": "public synthetic assumptions"
+    }
+  ],
+  "routeBindings": [
+    {
+      "branchId": "1",
+      "fromPortM": [
+        13,
+        12.5,
+        1.5
+      ],
+      "toPortM": [
+        17,
+        12.5,
+        1.5
+      ],
+      "portSource": "public synthetic assumptions",
+      "segments": [
+        {
+          "objectId": "tray-a",
+          "direction": "start-to-end"
+        }
+      ],
+      "phaseLengthM": 4.5,
+      "peLengthM": 4.5,
+      "lengthSource": "public synthetic assumptions",
+      "impedanceBindingSource": "public synthetic assumptions"
+    },
+    {
+      "branchId": "2",
+      "fromPortM": [
+        18,
+        12.5,
+        1.5
+      ],
+      "toPortM": [
+        20,
+        12.5,
+        5.1
+      ],
+      "portSource": "public synthetic assumptions",
+      "segments": [
+        {
+          "objectId": "tray-b1",
+          "direction": "start-to-end"
+        },
+        {
+          "objectId": "tray-b2",
+          "direction": "end-to-start"
+        }
+      ],
+      "phaseLengthM": 6,
+      "peLengthM": 6,
+      "lengthSource": "public synthetic assumptions",
+      "impedanceBindingSource": "public synthetic assumptions"
+    }
+  ],
+  "report": {
+    "model": "radial-backup-rectangular-adiabatic-duty",
+    "normal": {
+      "model": "radial-tns-monotone-adiabatic-duty",
+      "input": {
+        "network": {
+          "basis": "radial-tns-a-pe-unloaded",
+          "sending": {
+            "id": "s",
+            "voltageMV": {
+              "min": 220000,
+              "max": 240000
+            },
+            "loop": {
+              "resistanceMOhm": {
+                "min": 20,
+                "max": 30
+              },
+              "reactanceMOhm": {
+                "min": 10,
+                "max": 15
+              },
+              "source": "public synthetic assumptions"
+            },
+            "source": "public synthetic assumptions"
+          },
+          "branches": [
+            {
+              "id": "1",
+              "from": "s",
+              "to": "a",
+              "phaseLoop": {
+                "resistanceMOhm": {
+                  "min": 20,
+                  "max": 25
+                },
+                "reactanceMOhm": {
+                  "min": 2,
+                  "max": 3
+                },
+                "source": "public synthetic assumptions"
+              },
+              "peLoop": {
+                "resistanceMOhm": {
+                  "min": 20,
+                  "max": 25
+                },
+                "reactanceMOhm": {
+                  "min": 1,
+                  "max": 2
+                },
+                "source": "public synthetic assumptions"
+              },
+              "device": {
+                "id": "d1",
+                "basis": "non-current-limiting-monotone-time-bounds",
+                "source": "public synthetic assumptions",
+                "breakingCapacityMA": 10000000,
+                "points": [
+                  {
+                    "currentMA": 100000,
+                    "minimumOperationUS": 300000,
+                    "maximumClearingUS": 310000
+                  },
+                  {
+                    "currentMA": 10000000,
+                    "minimumOperationUS": 290000,
+                    "maximumClearingUS": 300000
+                  }
+                ]
+              }
+            },
+            {
+              "id": "2",
+              "from": "a",
+              "to": "b",
+              "phaseLoop": {
+                "resistanceMOhm": {
+                  "min": 40,
+                  "max": 45
+                },
+                "reactanceMOhm": {
+                  "min": 2,
+                  "max": 3
+                },
+                "source": "public synthetic assumptions"
+              },
+              "peLoop": {
+                "resistanceMOhm": {
+                  "min": 40,
+                  "max": 45
+                },
+                "reactanceMOhm": {
+                  "min": 1,
+                  "max": 2
+                },
+                "source": "public synthetic assumptions"
+              },
+              "device": {
+                "id": "d2",
+                "basis": "non-current-limiting-monotone-time-bounds",
+                "source": "public synthetic assumptions",
+                "breakingCapacityMA": 10000000,
+                "points": [
+                  {
+                    "currentMA": 100000,
+                    "minimumOperationUS": 180000,
+                    "maximumClearingUS": 190000
+                  },
+                  {
+                    "currentMA": 10000000,
+                    "minimumOperationUS": 170000,
+                    "maximumClearingUS": 180000
+                  }
+                ]
+              }
+            }
+          ],
+          "scenarios": [
+            {
+              "nodeId": "a",
+              "faultLoop": {
+                "resistanceMOhm": {
+                  "min": 0,
+                  "max": 10
+                },
+                "reactanceMOhm": {
+                  "min": 0,
+                  "max": 0
+                },
+                "source": "public synthetic assumptions"
+              },
+              "maximumClearingUS": 500000,
+              "source": "public synthetic assumptions"
+            },
+            {
+              "nodeId": "b",
+              "faultLoop": {
+                "resistanceMOhm": {
+                  "min": 0,
+                  "max": 10
+                },
+                "reactanceMOhm": {
+                  "min": 0,
+                  "max": 0
+                },
+                "source": "public synthetic assumptions"
+              },
+              "maximumClearingUS": 500000,
+              "source": "public synthetic assumptions"
+            }
+          ],
+          "marginUS": 30000,
+          "marginSource": "public synthetic assumptions"
+        },
+        "conductors": [
+          {
+            "branchId": "1",
+            "phase": {
+              "sectionMilliMM2": 25000,
+              "kMilli": 100000,
+              "maximumAdiabaticUS": 1000000,
+              "source": "public synthetic assumptions"
+            },
+            "pe": {
+              "sectionMilliMM2": 25000,
+              "kMilli": 100000,
+              "maximumAdiabaticUS": 1000000,
+              "source": "public synthetic assumptions"
+            }
+          },
+          {
+            "branchId": "2",
+            "phase": {
+              "sectionMilliMM2": 25000,
+              "kMilli": 100000,
+              "maximumAdiabaticUS": 1000000,
+              "source": "public synthetic assumptions"
+            },
+            "pe": {
+              "sectionMilliMM2": 25000,
+              "kMilli": 100000,
+              "maximumAdiabaticUS": 1000000,
+              "source": "public synthetic assumptions"
+            }
+          }
+        ],
+        "rmsFactorPermille": 1000,
+        "rmsFactorSource": "public synthetic assumptions"
+      },
+      "protection": {
+        "model": "radial-tns-a-pe-unloaded",
+        "input": {
+          "basis": "radial-tns-a-pe-unloaded",
+          "sending": {
+            "id": "s",
+            "voltageMV": {
+              "min": 220000,
+              "max": 240000
+            },
+            "loop": {
+              "resistanceMOhm": {
+                "min": 20,
+                "max": 30
+              },
+              "reactanceMOhm": {
+                "min": 10,
+                "max": 15
+              },
+              "source": "public synthetic assumptions"
+            },
+            "source": "public synthetic assumptions"
+          },
+          "branches": [
+            {
+              "id": "1",
+              "from": "s",
+              "to": "a",
+              "phaseLoop": {
+                "resistanceMOhm": {
+                  "min": 20,
+                  "max": 25
+                },
+                "reactanceMOhm": {
+                  "min": 2,
+                  "max": 3
+                },
+                "source": "public synthetic assumptions"
+              },
+              "peLoop": {
+                "resistanceMOhm": {
+                  "min": 20,
+                  "max": 25
+                },
+                "reactanceMOhm": {
+                  "min": 1,
+                  "max": 2
+                },
+                "source": "public synthetic assumptions"
+              },
+              "device": {
+                "id": "d1",
+                "basis": "non-current-limiting-monotone-time-bounds",
+                "source": "public synthetic assumptions",
+                "breakingCapacityMA": 10000000,
+                "points": [
+                  {
+                    "currentMA": 100000,
+                    "minimumOperationUS": 300000,
+                    "maximumClearingUS": 310000
+                  },
+                  {
+                    "currentMA": 10000000,
+                    "minimumOperationUS": 290000,
+                    "maximumClearingUS": 300000
+                  }
+                ]
+              }
+            },
+            {
+              "id": "2",
+              "from": "a",
+              "to": "b",
+              "phaseLoop": {
+                "resistanceMOhm": {
+                  "min": 40,
+                  "max": 45
+                },
+                "reactanceMOhm": {
+                  "min": 2,
+                  "max": 3
+                },
+                "source": "public synthetic assumptions"
+              },
+              "peLoop": {
+                "resistanceMOhm": {
+                  "min": 40,
+                  "max": 45
+                },
+                "reactanceMOhm": {
+                  "min": 1,
+                  "max": 2
+                },
+                "source": "public synthetic assumptions"
+              },
+              "device": {
+                "id": "d2",
+                "basis": "non-current-limiting-monotone-time-bounds",
+                "source": "public synthetic assumptions",
+                "breakingCapacityMA": 10000000,
+                "points": [
+                  {
+                    "currentMA": 100000,
+                    "minimumOperationUS": 180000,
+                    "maximumClearingUS": 190000
+                  },
+                  {
+                    "currentMA": 10000000,
+                    "minimumOperationUS": 170000,
+                    "maximumClearingUS": 180000
+                  }
+                ]
+              }
+            }
+          ],
+          "scenarios": [
+            {
+              "nodeId": "a",
+              "faultLoop": {
+                "resistanceMOhm": {
+                  "min": 0,
+                  "max": 10
+                },
+                "reactanceMOhm": {
+                  "min": 0,
+                  "max": 0
+                },
+                "source": "public synthetic assumptions"
+              },
+              "maximumClearingUS": 500000,
+              "source": "public synthetic assumptions"
+            },
+            {
+              "nodeId": "b",
+              "faultLoop": {
+                "resistanceMOhm": {
+                  "min": 0,
+                  "max": 10
+                },
+                "reactanceMOhm": {
+                  "min": 0,
+                  "max": 0
+                },
+                "source": "public synthetic assumptions"
+              },
+              "maximumClearingUS": 500000,
+              "source": "public synthetic assumptions"
+            }
+          ],
+          "marginUS": 30000,
+          "marginSource": "public synthetic assumptions"
+        },
+        "status": "pass-given-bounds",
+        "allDeclaredNodeScenariosPassed": true,
+        "missingNodes": [],
+        "results": [
+          {
+            "nodeId": "a",
+            "pathIds": [
+              "1"
+            ],
+            "faultRange": {
+              "minMA": 2386235,
+              "maxMA": 3909293,
+              "source": "outward-rounded supplied voltage and series loop ranges for a"
+            },
+            "loopMOhm": {
+              "minR": 60,
+              "maxR": 90,
+              "minX": 13,
+              "maxX": 20
+            },
+            "status": "pass-given-bounds",
+            "breaking": [
+              {
+                "deviceId": "d1",
+                "capacityMA": 10000000,
+                "status": "pass"
+              }
+            ],
+            "clearing": {
+              "deviceId": "d1",
+              "maximumClearingUS": 310000,
+              "anchorMA": 100000,
+              "limitUS": 500000,
+              "status": "pass"
+            },
+            "coordination": []
+          },
+          {
+            "nodeId": "b",
+            "pathIds": [
+              "1",
+              "2"
+            ],
+            "faultRange": {
+              "minMA": 1210601,
+              "maxMA": 1703199,
+              "source": "outward-rounded supplied voltage and series loop ranges for b"
+            },
+            "loopMOhm": {
+              "minR": 140,
+              "maxR": 180,
+              "minX": 16,
+              "maxX": 25
+            },
+            "status": "pass-given-bounds",
+            "breaking": [
+              {
+                "deviceId": "d1",
+                "capacityMA": 10000000,
+                "status": "pass"
+              },
+              {
+                "deviceId": "d2",
+                "capacityMA": 10000000,
+                "status": "pass"
+              }
+            ],
+            "clearing": {
+              "deviceId": "d2",
+              "maximumClearingUS": 190000,
+              "anchorMA": 100000,
+              "limitUS": 500000,
+              "status": "pass"
+            },
+            "coordination": [
+              {
+                "upstreamDeviceId": "d1",
+                "downstreamDeviceId": "d2",
+                "status": "pass-given-bounds",
+                "governing": {
+                  "loMA": 1210601,
+                  "hiMA": 1210601,
+                  "kind": "point",
+                  "downstreamAnchorMA": 100000,
+                  "upstreamAnchorMA": 10000000,
+                  "maximumDownstreamClearingUS": 190000,
+                  "minimumUpstreamOperationUS": 290000,
+                  "gapUS": 100000,
+                  "passes": true
+                },
+                "intervalChecks": 3
+              }
+            ]
+          }
+        ],
+        "backupProtectionChecked": false,
+        "regulatoryComplianceEstablished": false,
+        "installationSafetyEstablished": false,
+        "readyForConstruction": false
+      },
+      "scenarios": [
+        {
+          "nodeId": "a",
+          "status": "bounded",
+          "governing": {
+            "loMA": 2386235,
+            "hiMA": 3909293,
+            "anchorMA": 100000,
+            "upperUS": 310000,
+            "upperI2tA2S": 4737597.24555319,
+            "exactNumerator": "4737597245553190000000000",
+            "denominator": "1000000000000000000"
+          },
+          "maximumClearingUS": 310000
+        },
+        {
+          "nodeId": "b",
+          "status": "bounded",
+          "governing": {
+            "loMA": 1210601,
+            "hiMA": 1703199,
+            "anchorMA": 100000,
+            "upperUS": 190000,
+            "upperI2tA2S": 551168.49838419,
+            "exactNumerator": "551168498384190000000000",
+            "denominator": "1000000000000000000"
+          },
+          "maximumClearingUS": 190000
+        }
+      ],
+      "branches": [
+        {
+          "branchId": "1",
+          "events": [
+            {
+              "nodeId": "a",
+              "status": "pass-given-bounds",
+              "governing": {
+                "loMA": 2386235,
+                "hiMA": 3909293,
+                "anchorMA": 100000,
+                "upperUS": 310000,
+                "upperI2tA2S": 4737597.24555319,
+                "exactNumerator": "4737597245553190000000000",
+                "denominator": "1000000000000000000"
+              },
+              "checks": {
+                "phase": {
+                  "status": "pass-given-bounds",
+                  "allowableI2tA2S": 6250000,
+                  "requiredSectionMM2": 21.766022249260864,
+                  "utilization": 0.7580155592885104
+                },
+                "pe": {
+                  "status": "pass-given-bounds",
+                  "allowableI2tA2S": 6250000,
+                  "requiredSectionMM2": 21.766022249260864,
+                  "utilization": 0.7580155592885104
+                }
+              }
+            },
+            {
+              "nodeId": "b",
+              "status": "pass-given-bounds",
+              "governing": {
+                "loMA": 1210601,
+                "hiMA": 1703199,
+                "anchorMA": 100000,
+                "upperUS": 190000,
+                "upperI2tA2S": 551168.49838419,
+                "exactNumerator": "551168498384190000000000",
+                "denominator": "1000000000000000000"
+              },
+              "checks": {
+                "phase": {
+                  "status": "pass-given-bounds",
+                  "allowableI2tA2S": 6250000,
+                  "requiredSectionMM2": 7.424072321739532,
+                  "utilization": 0.0881869597414704
+                },
+                "pe": {
+                  "status": "pass-given-bounds",
+                  "allowableI2tA2S": 6250000,
+                  "requiredSectionMM2": 7.424072321739532,
+                  "utilization": 0.0881869597414704
+                }
+              }
+            }
+          ],
+          "governingNodeByConductor": {
+            "phase": "a",
+            "pe": "a"
+          },
+          "status": "pass-given-bounds"
+        },
+        {
+          "branchId": "2",
+          "events": [
+            {
+              "nodeId": "b",
+              "status": "pass-given-bounds",
+              "governing": {
+                "loMA": 1210601,
+                "hiMA": 1703199,
+                "anchorMA": 100000,
+                "upperUS": 190000,
+                "upperI2tA2S": 551168.49838419,
+                "exactNumerator": "551168498384190000000000",
+                "denominator": "1000000000000000000"
+              },
+              "checks": {
+                "phase": {
+                  "status": "pass-given-bounds",
+                  "allowableI2tA2S": 6250000,
+                  "requiredSectionMM2": 7.424072321739532,
+                  "utilization": 0.0881869597414704
+                },
+                "pe": {
+                  "status": "pass-given-bounds",
+                  "allowableI2tA2S": 6250000,
+                  "requiredSectionMM2": 7.424072321739532,
+                  "utilization": 0.0881869597414704
+                }
+              }
+            }
+          ],
+          "governingNodeByConductor": {
+            "phase": "b",
+            "pe": "b"
+          },
+          "status": "pass-given-bounds"
+        }
+      ],
+      "status": "pass-given-bounds",
+      "allDeclaredChecksPassed": true,
+      "backupProtectionChecked": false,
+      "regulatoryComplianceEstablished": false,
+      "readyForConstruction": false
+    },
+    "backup": {
+      "model": "single-primary-stuck-closed-independent-upstream",
+      "input": {
+        "basis": "single-primary-stuck-closed-independent-upstream",
+        "network": {
+          "basis": "radial-tns-a-pe-unloaded",
+          "sending": {
+            "id": "s",
+            "voltageMV": {
+              "min": 220000,
+              "max": 240000
+            },
+            "loop": {
+              "resistanceMOhm": {
+                "min": 20,
+                "max": 30
+              },
+              "reactanceMOhm": {
+                "min": 10,
+                "max": 15
+              },
+              "source": "public synthetic assumptions"
+            },
+            "source": "public synthetic assumptions"
+          },
+          "branches": [
+            {
+              "id": "1",
+              "from": "s",
+              "to": "a",
+              "phaseLoop": {
+                "resistanceMOhm": {
+                  "min": 20,
+                  "max": 25
+                },
+                "reactanceMOhm": {
+                  "min": 2,
+                  "max": 3
+                },
+                "source": "public synthetic assumptions"
+              },
+              "peLoop": {
+                "resistanceMOhm": {
+                  "min": 20,
+                  "max": 25
+                },
+                "reactanceMOhm": {
+                  "min": 1,
+                  "max": 2
+                },
+                "source": "public synthetic assumptions"
+              },
+              "device": {
+                "id": "d1",
+                "basis": "non-current-limiting-monotone-time-bounds",
+                "source": "public synthetic assumptions",
+                "breakingCapacityMA": 10000000,
+                "points": [
+                  {
+                    "currentMA": 100000,
+                    "minimumOperationUS": 300000,
+                    "maximumClearingUS": 310000
+                  },
+                  {
+                    "currentMA": 10000000,
+                    "minimumOperationUS": 290000,
+                    "maximumClearingUS": 300000
+                  }
+                ]
+              }
+            },
+            {
+              "id": "2",
+              "from": "a",
+              "to": "b",
+              "phaseLoop": {
+                "resistanceMOhm": {
+                  "min": 40,
+                  "max": 45
+                },
+                "reactanceMOhm": {
+                  "min": 2,
+                  "max": 3
+                },
+                "source": "public synthetic assumptions"
+              },
+              "peLoop": {
+                "resistanceMOhm": {
+                  "min": 40,
+                  "max": 45
+                },
+                "reactanceMOhm": {
+                  "min": 1,
+                  "max": 2
+                },
+                "source": "public synthetic assumptions"
+              },
+              "device": {
+                "id": "d2",
+                "basis": "non-current-limiting-monotone-time-bounds",
+                "source": "public synthetic assumptions",
+                "breakingCapacityMA": 10000000,
+                "points": [
+                  {
+                    "currentMA": 100000,
+                    "minimumOperationUS": 180000,
+                    "maximumClearingUS": 190000
+                  },
+                  {
+                    "currentMA": 10000000,
+                    "minimumOperationUS": 170000,
+                    "maximumClearingUS": 180000
+                  }
+                ]
+              }
+            }
+          ],
+          "scenarios": [
+            {
+              "nodeId": "a",
+              "faultLoop": {
+                "resistanceMOhm": {
+                  "min": 0,
+                  "max": 10
+                },
+                "reactanceMOhm": {
+                  "min": 0,
+                  "max": 0
+                },
+                "source": "public synthetic assumptions"
+              },
+              "maximumClearingUS": 500000,
+              "source": "public synthetic assumptions"
+            },
+            {
+              "nodeId": "b",
+              "faultLoop": {
+                "resistanceMOhm": {
+                  "min": 0,
+                  "max": 10
+                },
+                "reactanceMOhm": {
+                  "min": 0,
+                  "max": 0
+                },
+                "source": "public synthetic assumptions"
+              },
+              "maximumClearingUS": 500000,
+              "source": "public synthetic assumptions"
+            }
+          ],
+          "marginUS": 30000,
+          "marginSource": "public synthetic assumptions"
+        },
+        "sourceDevice": {
+          "id": "main",
+          "basis": "non-current-limiting-monotone-time-bounds",
+          "source": "public synthetic assumptions",
+          "breakingCapacityMA": 10000000,
+          "points": [
+            {
+              "currentMA": 100000,
+              "minimumOperationUS": 600000,
+              "maximumClearingUS": 610000
+            },
+            {
+              "currentMA": 10000000,
+              "minimumOperationUS": 590000,
+              "maximumClearingUS": 600000
+            }
+          ]
+        },
+        "backupScenarios": [
+          {
+            "nodeId": "a",
+            "maximumClearingUS": 700000,
+            "source": "public synthetic assumptions"
+          },
+          {
+            "nodeId": "b",
+            "maximumClearingUS": 700000,
+            "source": "public synthetic assumptions"
+          }
+        ]
+      },
+      "normal": {
+        "model": "radial-tns-a-pe-unloaded",
+        "input": {
+          "basis": "radial-tns-a-pe-unloaded",
+          "sending": {
+            "id": "s",
+            "voltageMV": {
+              "min": 220000,
+              "max": 240000
+            },
+            "loop": {
+              "resistanceMOhm": {
+                "min": 20,
+                "max": 30
+              },
+              "reactanceMOhm": {
+                "min": 10,
+                "max": 15
+              },
+              "source": "public synthetic assumptions"
+            },
+            "source": "public synthetic assumptions"
+          },
+          "branches": [
+            {
+              "id": "1",
+              "from": "s",
+              "to": "a",
+              "phaseLoop": {
+                "resistanceMOhm": {
+                  "min": 20,
+                  "max": 25
+                },
+                "reactanceMOhm": {
+                  "min": 2,
+                  "max": 3
+                },
+                "source": "public synthetic assumptions"
+              },
+              "peLoop": {
+                "resistanceMOhm": {
+                  "min": 20,
+                  "max": 25
+                },
+                "reactanceMOhm": {
+                  "min": 1,
+                  "max": 2
+                },
+                "source": "public synthetic assumptions"
+              },
+              "device": {
+                "id": "d1",
+                "basis": "non-current-limiting-monotone-time-bounds",
+                "source": "public synthetic assumptions",
+                "breakingCapacityMA": 10000000,
+                "points": [
+                  {
+                    "currentMA": 100000,
+                    "minimumOperationUS": 300000,
+                    "maximumClearingUS": 310000
+                  },
+                  {
+                    "currentMA": 10000000,
+                    "minimumOperationUS": 290000,
+                    "maximumClearingUS": 300000
+                  }
+                ]
+              }
+            },
+            {
+              "id": "2",
+              "from": "a",
+              "to": "b",
+              "phaseLoop": {
+                "resistanceMOhm": {
+                  "min": 40,
+                  "max": 45
+                },
+                "reactanceMOhm": {
+                  "min": 2,
+                  "max": 3
+                },
+                "source": "public synthetic assumptions"
+              },
+              "peLoop": {
+                "resistanceMOhm": {
+                  "min": 40,
+                  "max": 45
+                },
+                "reactanceMOhm": {
+                  "min": 1,
+                  "max": 2
+                },
+                "source": "public synthetic assumptions"
+              },
+              "device": {
+                "id": "d2",
+                "basis": "non-current-limiting-monotone-time-bounds",
+                "source": "public synthetic assumptions",
+                "breakingCapacityMA": 10000000,
+                "points": [
+                  {
+                    "currentMA": 100000,
+                    "minimumOperationUS": 180000,
+                    "maximumClearingUS": 190000
+                  },
+                  {
+                    "currentMA": 10000000,
+                    "minimumOperationUS": 170000,
+                    "maximumClearingUS": 180000
+                  }
+                ]
+              }
+            }
+          ],
+          "scenarios": [
+            {
+              "nodeId": "a",
+              "faultLoop": {
+                "resistanceMOhm": {
+                  "min": 0,
+                  "max": 10
+                },
+                "reactanceMOhm": {
+                  "min": 0,
+                  "max": 0
+                },
+                "source": "public synthetic assumptions"
+              },
+              "maximumClearingUS": 500000,
+              "source": "public synthetic assumptions"
+            },
+            {
+              "nodeId": "b",
+              "faultLoop": {
+                "resistanceMOhm": {
+                  "min": 0,
+                  "max": 10
+                },
+                "reactanceMOhm": {
+                  "min": 0,
+                  "max": 0
+                },
+                "source": "public synthetic assumptions"
+              },
+              "maximumClearingUS": 500000,
+              "source": "public synthetic assumptions"
+            }
+          ],
+          "marginUS": 30000,
+          "marginSource": "public synthetic assumptions"
+        },
+        "status": "pass-given-bounds",
+        "allDeclaredNodeScenariosPassed": true,
+        "missingNodes": [],
+        "results": [
+          {
+            "nodeId": "a",
+            "pathIds": [
+              "1"
+            ],
+            "faultRange": {
+              "minMA": 2386235,
+              "maxMA": 3909293,
+              "source": "outward-rounded supplied voltage and series loop ranges for a"
+            },
+            "loopMOhm": {
+              "minR": 60,
+              "maxR": 90,
+              "minX": 13,
+              "maxX": 20
+            },
+            "status": "pass-given-bounds",
+            "breaking": [
+              {
+                "deviceId": "d1",
+                "capacityMA": 10000000,
+                "status": "pass"
+              }
+            ],
+            "clearing": {
+              "deviceId": "d1",
+              "maximumClearingUS": 310000,
+              "anchorMA": 100000,
+              "limitUS": 500000,
+              "status": "pass"
+            },
+            "coordination": []
+          },
+          {
+            "nodeId": "b",
+            "pathIds": [
+              "1",
+              "2"
+            ],
+            "faultRange": {
+              "minMA": 1210601,
+              "maxMA": 1703199,
+              "source": "outward-rounded supplied voltage and series loop ranges for b"
+            },
+            "loopMOhm": {
+              "minR": 140,
+              "maxR": 180,
+              "minX": 16,
+              "maxX": 25
+            },
+            "status": "pass-given-bounds",
+            "breaking": [
+              {
+                "deviceId": "d1",
+                "capacityMA": 10000000,
+                "status": "pass"
+              },
+              {
+                "deviceId": "d2",
+                "capacityMA": 10000000,
+                "status": "pass"
+              }
+            ],
+            "clearing": {
+              "deviceId": "d2",
+              "maximumClearingUS": 190000,
+              "anchorMA": 100000,
+              "limitUS": 500000,
+              "status": "pass"
+            },
+            "coordination": [
+              {
+                "upstreamDeviceId": "d1",
+                "downstreamDeviceId": "d2",
+                "status": "pass-given-bounds",
+                "governing": {
+                  "loMA": 1210601,
+                  "hiMA": 1210601,
+                  "kind": "point",
+                  "downstreamAnchorMA": 100000,
+                  "upstreamAnchorMA": 10000000,
+                  "maximumDownstreamClearingUS": 190000,
+                  "minimumUpstreamOperationUS": 290000,
+                  "gapUS": 100000,
+                  "passes": true
+                },
+                "intervalChecks": 3
+              }
+            ]
+          }
+        ],
+        "backupProtectionChecked": false,
+        "regulatoryComplianceEstablished": false,
+        "installationSafetyEstablished": false,
+        "readyForConstruction": false
+      },
+      "results": [
+        {
+          "nodeId": "a",
+          "faultPathIds": [
+            "1"
+          ],
+          "failedPrimaryDeviceId": "d1",
+          "backupDeviceId": "main",
+          "backupEdgeId": null,
+          "normalPathStatus": "pass-given-bounds",
+          "faultRange": {
+            "minMA": 2386235,
+            "maxMA": 3909293,
+            "source": "outward-rounded supplied voltage and series loop ranges for a"
+          },
+          "sourceBreaking": {
+            "deviceId": "main",
+            "capacityMA": 10000000,
+            "status": "pass"
+          },
+          "normalSourceCoordination": {
+            "downstreamDeviceId": "d1",
+            "upstreamDeviceId": "main",
+            "status": "pass-given-bounds",
+            "governing": {
+              "loMA": 2386235,
+              "hiMA": 2386235,
+              "kind": "point",
+              "downstreamAnchorMA": 100000,
+              "upstreamAnchorMA": 10000000,
+              "maximumDownstreamClearingUS": 310000,
+              "minimumUpstreamOperationUS": 590000,
+              "gapUS": 280000,
+              "passes": true
+            }
+          },
+          "backupBreaking": {
+            "deviceId": "main",
+            "capacityMA": 10000000,
+            "status": "pass"
+          },
+          "backupClearing": {
+            "deviceId": "main",
+            "maximumClearingUS": 610000,
+            "anchorMA": 100000,
+            "limitUS": 700000,
+            "limitSource": "public synthetic assumptions",
+            "status": "pass"
+          },
+          "backupCoordination": [],
+          "status": "pass-given-bounds"
+        },
+        {
+          "nodeId": "b",
+          "faultPathIds": [
+            "1",
+            "2"
+          ],
+          "failedPrimaryDeviceId": "d2",
+          "backupDeviceId": "d1",
+          "backupEdgeId": "1",
+          "normalPathStatus": "pass-given-bounds",
+          "faultRange": {
+            "minMA": 1210601,
+            "maxMA": 1703199,
+            "source": "outward-rounded supplied voltage and series loop ranges for b"
+          },
+          "sourceBreaking": {
+            "deviceId": "main",
+            "capacityMA": 10000000,
+            "status": "pass"
+          },
+          "normalSourceCoordination": {
+            "downstreamDeviceId": "d2",
+            "upstreamDeviceId": "main",
+            "status": "pass-given-bounds",
+            "governing": {
+              "loMA": 1210601,
+              "hiMA": 1210601,
+              "kind": "point",
+              "downstreamAnchorMA": 100000,
+              "upstreamAnchorMA": 10000000,
+              "maximumDownstreamClearingUS": 190000,
+              "minimumUpstreamOperationUS": 590000,
+              "gapUS": 400000,
+              "passes": true
+            }
+          },
+          "backupBreaking": {
+            "deviceId": "d1",
+            "capacityMA": 10000000,
+            "status": "pass"
+          },
+          "backupClearing": {
+            "deviceId": "d1",
+            "maximumClearingUS": 310000,
+            "anchorMA": 100000,
+            "limitUS": 700000,
+            "limitSource": "public synthetic assumptions",
+            "status": "pass"
+          },
+          "backupCoordination": [
+            {
+              "downstreamDeviceId": "d1",
+              "upstreamDeviceId": "main",
+              "status": "pass-given-bounds",
+              "governing": {
+                "loMA": 1210601,
+                "hiMA": 1210601,
+                "kind": "point",
+                "downstreamAnchorMA": 100000,
+                "upstreamAnchorMA": 10000000,
+                "maximumDownstreamClearingUS": 310000,
+                "minimumUpstreamOperationUS": 590000,
+                "gapUS": 280000,
+                "passes": true
+              }
+            }
+          ],
+          "status": "pass-given-bounds"
+        }
+      ],
+      "missingBackupNodes": [],
+      "status": "pass-given-bounds",
+      "allDeclaredPrimaryAndBackupTimeChecksPassed": true,
+      "backupThermalDutyChecked": false,
+      "breakerFailureLogicChecked": false,
+      "protectionReliabilityEstablished": false,
+      "regulatoryComplianceEstablished": false,
+      "readyForConstruction": false
+    },
+    "rows": [
+      {
+        "nodeId": "a",
+        "branchId": "1",
+        "role": "phase",
+        "status": "not-demonstrated-by-rectangle",
+        "backupDeviceId": "main",
+        "maximumClearingUS": 610000,
+        "maximumCurrentMA": 3909293,
+        "upperI2tA2S": 9322368.77350789,
+        "allowableI2tA2S": 6250000,
+        "requiredSectionMM2": 30.53255438627415,
+        "utilization": 1.4915790037612624,
+        "exactDutyNumerator": "9322368773507890000000000",
+        "exactCapacityNumerator": "6250000000000000000000000",
+        "denominator": "1000000000000000000",
+        "conductorSource": "public synthetic assumptions"
+      },
+      {
+        "nodeId": "a",
+        "branchId": "1",
+        "role": "pe",
+        "status": "not-demonstrated-by-rectangle",
+        "backupDeviceId": "main",
+        "maximumClearingUS": 610000,
+        "maximumCurrentMA": 3909293,
+        "upperI2tA2S": 9322368.77350789,
+        "allowableI2tA2S": 6250000,
+        "requiredSectionMM2": 30.53255438627415,
+        "utilization": 1.4915790037612624,
+        "exactDutyNumerator": "9322368773507890000000000",
+        "exactCapacityNumerator": "6250000000000000000000000",
+        "denominator": "1000000000000000000",
+        "conductorSource": "public synthetic assumptions"
+      },
+      {
+        "nodeId": "b",
+        "branchId": "1",
+        "role": "phase",
+        "status": "pass-given-bounds",
+        "backupDeviceId": "d1",
+        "maximumClearingUS": 310000,
+        "maximumCurrentMA": 1703199,
+        "upperI2tA2S": 899274.91841631,
+        "allowableI2tA2S": 6250000,
+        "requiredSectionMM2": 9.48301069500773,
+        "utilization": 0.1438839869466096,
+        "exactDutyNumerator": "899274918416310000000000",
+        "exactCapacityNumerator": "6250000000000000000000000",
+        "denominator": "1000000000000000000",
+        "conductorSource": "public synthetic assumptions"
+      },
+      {
+        "nodeId": "b",
+        "branchId": "1",
+        "role": "pe",
+        "status": "pass-given-bounds",
+        "backupDeviceId": "d1",
+        "maximumClearingUS": 310000,
+        "maximumCurrentMA": 1703199,
+        "upperI2tA2S": 899274.91841631,
+        "allowableI2tA2S": 6250000,
+        "requiredSectionMM2": 9.48301069500773,
+        "utilization": 0.1438839869466096,
+        "exactDutyNumerator": "899274918416310000000000",
+        "exactCapacityNumerator": "6250000000000000000000000",
+        "denominator": "1000000000000000000",
+        "conductorSource": "public synthetic assumptions"
+      },
+      {
+        "nodeId": "b",
+        "branchId": "2",
+        "role": "phase",
+        "status": "pass-given-bounds",
+        "backupDeviceId": "d1",
+        "maximumClearingUS": 310000,
+        "maximumCurrentMA": 1703199,
+        "upperI2tA2S": 899274.91841631,
+        "allowableI2tA2S": 6250000,
+        "requiredSectionMM2": 9.48301069500773,
+        "utilization": 0.1438839869466096,
+        "exactDutyNumerator": "899274918416310000000000",
+        "exactCapacityNumerator": "6250000000000000000000000",
+        "denominator": "1000000000000000000",
+        "conductorSource": "public synthetic assumptions"
+      },
+      {
+        "nodeId": "b",
+        "branchId": "2",
+        "role": "pe",
+        "status": "pass-given-bounds",
+        "backupDeviceId": "d1",
+        "maximumClearingUS": 310000,
+        "maximumCurrentMA": 1703199,
+        "upperI2tA2S": 899274.91841631,
+        "allowableI2tA2S": 6250000,
+        "requiredSectionMM2": 9.48301069500773,
+        "utilization": 0.1438839869466096,
+        "exactDutyNumerator": "899274918416310000000000",
+        "exactCapacityNumerator": "6250000000000000000000000",
+        "denominator": "1000000000000000000",
+        "conductorSource": "public synthetic assumptions"
+      }
+    ],
+    "tables": [
+      {
+        "id": "radial-backup-duty",
+        "title": "Backup clearing conductor thermal screening",
+        "columns": [
+          {
+            "key": "nodeId",
+            "label": "Fault node"
+          },
+          {
+            "key": "branchId",
+            "label": "Circuit"
+          },
+          {
+            "key": "role",
+            "label": "Conductor"
+          },
+          {
+            "key": "backupDeviceId",
+            "label": "Backup device"
+          },
+          {
+            "key": "maximumClearingUS",
+            "label": "Clearing upper time",
+            "unit": "us"
+          },
+          {
+            "key": "upperI2tA2S",
+            "label": "Backup duty upper bound",
+            "unit": "A2s"
+          },
+          {
+            "key": "allowableI2tA2S",
+            "label": "Allowable duty",
+            "unit": "A2s"
+          },
+          {
+            "key": "requiredSectionMM2",
+            "label": "Thermal section",
+            "unit": "mm2"
+          },
+          {
+            "key": "utilization",
+            "label": "Upper utilization"
+          },
+          {
+            "key": "status",
+            "label": "Screening status"
+          }
+        ],
+        "rows": [
+          {
+            "nodeId": "a",
+            "branchId": "1",
+            "role": "phase",
+            "backupDeviceId": "main",
+            "maximumClearingUS": 610000,
+            "upperI2tA2S": 9322368.77350789,
+            "allowableI2tA2S": 6250000,
+            "requiredSectionMM2": 30.53255438627415,
+            "utilization": 1.4915790037612624,
+            "status": "not-demonstrated-by-rectangle"
+          },
+          {
+            "nodeId": "a",
+            "branchId": "1",
+            "role": "pe",
+            "backupDeviceId": "main",
+            "maximumClearingUS": 610000,
+            "upperI2tA2S": 9322368.77350789,
+            "allowableI2tA2S": 6250000,
+            "requiredSectionMM2": 30.53255438627415,
+            "utilization": 1.4915790037612624,
+            "status": "not-demonstrated-by-rectangle"
+          },
+          {
+            "nodeId": "b",
+            "branchId": "1",
+            "role": "phase",
+            "backupDeviceId": "d1",
+            "maximumClearingUS": 310000,
+            "upperI2tA2S": 899274.91841631,
+            "allowableI2tA2S": 6250000,
+            "requiredSectionMM2": 9.48301069500773,
+            "utilization": 0.1438839869466096,
+            "status": "pass-given-bounds"
+          },
+          {
+            "nodeId": "b",
+            "branchId": "1",
+            "role": "pe",
+            "backupDeviceId": "d1",
+            "maximumClearingUS": 310000,
+            "upperI2tA2S": 899274.91841631,
+            "allowableI2tA2S": 6250000,
+            "requiredSectionMM2": 9.48301069500773,
+            "utilization": 0.1438839869466096,
+            "status": "pass-given-bounds"
+          },
+          {
+            "nodeId": "b",
+            "branchId": "2",
+            "role": "phase",
+            "backupDeviceId": "d1",
+            "maximumClearingUS": 310000,
+            "upperI2tA2S": 899274.91841631,
+            "allowableI2tA2S": 6250000,
+            "requiredSectionMM2": 9.48301069500773,
+            "utilization": 0.1438839869466096,
+            "status": "pass-given-bounds"
+          },
+          {
+            "nodeId": "b",
+            "branchId": "2",
+            "role": "pe",
+            "backupDeviceId": "d1",
+            "maximumClearingUS": 310000,
+            "upperI2tA2S": 899274.91841631,
+            "allowableI2tA2S": 6250000,
+            "requiredSectionMM2": 9.48301069500773,
+            "utilization": 0.1438839869466096,
+            "status": "pass-given-bounds"
+          }
+        ],
+        "drawingPolicy": "report-only",
+        "drawingReason": "Complete fault-path event schedule belongs in calculation report."
+      }
+    ],
+    "status": "incomplete-or-not-demonstrated",
+    "allDeclaredChecksPassed": false,
+    "regulatoryComplianceEstablished": false,
+    "readyForConstruction": false
+  }
+}
