@@ -272,3 +272,6 @@ import './hvac/room-air-return-route.test.mjs';
 
 // Integration: execute merged outdoor/exhaust route specialist in the existing full root gate.
 import './hvac/outdoor-exhaust-route.test.mjs';
+
+// Integration: execute the reviewed room return pressure specialist in the full root gate.
+import './hvac/room-return-pressure.test.mjs';
