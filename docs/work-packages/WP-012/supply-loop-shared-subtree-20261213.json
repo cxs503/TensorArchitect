@@ -1,0 +1,68 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claimComment": 7658779649,
+  "previousEvidence": "docs/work-packages/WP-012/supply-loop-adapter-20261213.json",
+  "previousHead": "5be1e6fd03806022fcfa73fd58b6a9c9d9964e26",
+  "observedMain": "1507830ac446ce918573665d965fdc5debaa1943",
+  "executedBase": "f8a252ca6b46ec800fe039055c61b20a7faefc6b",
+  "baseCI": 49012496935,
+  "artifact": 16633845505,
+  "artifactSHA256": "2a58f37c48d31afb97e0eae77af05beab14f1bfe858288eef1dcf1541ce6f13c",
+  "testBlob": "7d434c90d5dd467f1480bf280358f1a9780b43af",
+  "unchangedKernelBlob": "a18f87107fdc8bc5cc66c91b3add6ff332317f3a",
+  "closedSlice": "Independent exercise of supported and unsupported supply tree topology; no expanded solver range.",
+  "input": "Three public synthetic offices, explicit port positions, K and fan conditions; no private project or manufacturer data.",
+  "negative": {
+    "upstreamStatus": "calculated",
+    "connections": 8,
+    "maxGapM": 0,
+    "terminalFlowsM3S": [
+      0.2545492664751541,
+      0.5090985329503082,
+      0.8518847841733274
+    ],
+    "adapterError": "partially shared supply subtrees unsupported"
+  },
+  "positive": {
+    "status": "calculated",
+    "flowM3S": 0.9479091342290712,
+    "pressurePa": 24.31254519462557,
+    "roomFlowsM3S": [
+      0.2490313067788814,
+      0.3494389137250949,
+      0.3494389137250949
+    ],
+    "outdoorFraction": 0.4,
+    "coefficientCount": 7,
+    "analyticTolerance": 1e-9,
+    "allThreeServicePassed": true
+  },
+  "verification": {
+    "node": "22.16.0",
+    "first": "node --test tests/hvac/supply-loop-adapter.test.mjs: 3 pass, 1 fail; test incorrectly expected minimumSupplyM3S on output row. Corrected assertion to compare actual flow to independently returned upstream effective demand and service flag, no production change.",
+    "firstLogSHA256": "e8bf7c762e192c75541b0659892d32e97e3486c4eea87459503d417688dba7cf",
+    "command": "node --test tests/hvac/supply-loop-adapter.test.mjs tests/hvac/single-fan-air-loop.test.mjs",
+    "pass": 16,
+    "fail": 0,
+    "finalLogSHA256": "7cd5484d1fc3ca8fd0ad2ed4566d9bfbf90875eba3a448cfa69352356e680b17",
+    "planning": [
+      "npm run plan:check: passed in recovered original base",
+      "npm run plan:render -- --check: passed in recovered original base"
+    ],
+    "limitations": "Git DNS exit 128. Restored original public base package and previous PR files; both blobs verified before tests, updated test blob identical to remote. Main comparison has four changes outside these suites (reinforcement and state). Not a native exact-current worktree or full root run."
+  },
+  "remaining": [
+    "Root registration and current-base refresh by integration owner; previous CI49014203757 verify failed",
+    "General partially shared tree not supported; combined source adapter, internal device ports, thermal recalculation, full CAD and engineering review still missing"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
