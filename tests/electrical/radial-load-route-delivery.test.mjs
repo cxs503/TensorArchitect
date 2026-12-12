@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {createProductionSheets,exportProductionSheetDXF} from '../../dist/core/production-drawings.js';
+import {buildRadialLoadRouteDelivery as solve} from '../../dist/core/electrical/radial-load-route-delivery.js';
+const S='public synthetic assumptions',rng=(min,max=min)=>({min,max}),loop=(r,R=r,x=0,X=x)=>({resistanceMOhm:rng(r,R),reactanceMOhm:rng(x,X),source:S});
+const dev=(id,t)=>({id,basis:'non-current-limiting-monotone-time-bounds',source:S,breakingCapacityMA:10000000,points:[{currentMA:100000,minimumOperationUS:t,maximumClearingUS:t+10000},{currentMA:10000000,minimumOperationUS:t-10000,maximumClearingUS:t}]});
+const edge=(id,from,to,r,t)=>({id,from,to,phaseLoop:loop(r,r+5,2,3),peLoop:loop(r,r+5,1,2),device:dev('d'+id,t)});
+const fault=nodeId=>({nodeId,faultLoop:loop(0,10),maximumClearingUS:500000,source:S});
+const equipment=(id,levelId,x,y,z)=>({id,name:id,category:'equipment',systemId:'EL',levelId,geometry:{kind:'box',x,y,z,width:1,depth:1,height:1,rotation:0}});
+const tray=(id,levelId,start,end)=>({id,name:id,category:'cabletray',systemId:'EL',levelId,geometry:{kind:'segment',section:'rectangle',width:.2,height:.1,start,end,wallThickness:.002}});
+async function sample(){
+ const p=createBuildingProject({floorCount:2});p.schemaVersion=2;p.bim=emptyBimData();p.bim.systems.push({id:'EL',name:'Synthetic radial',discipline:'electrical',description:S});
+ // Building origin (12,12), L02 elevation 3.6. First carrier horizontal 4 m; second branch riser 3.6 m and horizontal 2 m.
+ p.bim.elements.push(equipment('panel','L01',0,0,1),equipment('eq-a','L01',5,0,1),equipment('eq-b','L02',8,0,1),tray('tray-a','L01',[1,.5,1.5],[5,.5,1.5]),tray('tray-b1','L01',[6,.5,1.5],[6,.5,5.1]),tray('tray-b2','L02',[8,.5,1.5],[6,.5,1.5]));
+ const network={basis:'radial-tns-a-pe-unloaded',sending:{id:'s',voltageMV:rng(220000,240000),loop:loop(20,30,10,15),source:S},branches:[edge('1','s','a',20,300000),edge('2','a','b',40,180000)],scenarios:['a','b'].map(fault),marginUS:30000,marginSource:S};
+ const conductor={sectionMilliMM2:25000,kMilli:100000,maximumAdiabaticUS:1000000,source:S};
+ return {project:p,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(p)),systemId:'EL',geometrySource:S,topologySource:S,protectionInput:{basis:'single-primary-stuck-closed-independent-upstream',network,sourceDevice:dev('main',600000),backupScenarios:['a','b'].map(nodeId=>({nodeId,maximumClearingUS:700000,source:S}))},thermalInput:{conductors:network.branches.map(b=>({branchId:b.id,phase:{...conductor},pe:{...conductor}})),rmsFactorPermille:1000,rmsFactorSource:S},nodes:[{nodeId:'s',objectId:'panel',deviceId:'main',source:S},{nodeId:'a',objectId:'eq-a',deviceId:'d1',source:S},{nodeId:'b',objectId:'eq-b',deviceId:'d2',source:S}],routes:[{branchId:'1',fromPortM:[13,12.5,1.5],toPortM:[17,12.5,1.5],portSource:S,segments:[{objectId:'tray-a',direction:'start-to-end'}],phaseLengthM:4.5,peLengthM:4.5,lengthSource:S,impedanceBindingSource:S},{branchId:'2',fromPortM:[18,12.5,1.5],toPortM:[20,12.5,5.1],portSource:S,segments:[{objectId:'tray-b1',direction:'start-to-end'},{objectId:'tray-b2',direction:'end-to-start'}],phaseLengthM:6,peLengthM:6,lengthSource:S,impedanceBindingSource:S}]};
+}
+
+async function input(){
+ const routeInput=await sample();
+ const normalInput={basis:'balanced-three-phase-radial-constant-pq',sending:{id:'s',lineVoltageV:400,maximumApparentVA:30000,source:S},nodes:[{id:'a',realPowerW:5000,reactivePowerVar:0,minimumLineVoltageV:380,maximumLineVoltageV:420,source:S},{id:'b',realPowerW:7000,reactivePowerVar:0,minimumLineVoltageV:380,maximumLineVoltageV:420,source:S}],branches:routeInput.protectionInput.network.branches.map(b=>({id:b.id,from:b.from,to:b.to,resistanceOhmPerPhase:b.phaseLoop.resistanceMOhm.min/1000,reactanceOhmPerPhase:b.phaseLoop.reactanceMOhm.min/1000,maximumLineCurrentA:40,source:S}))};
+ const ratings={source:{deviceId:'main',maximumContinuousA:50,source:S},branches:routeInput.routes.map(r=>({branchId:r.branchId,deviceId:'d'+r.branchId,phaseSectionMM2:25,ampacityA:45,ampacitySource:S,deviceContinuousA:40,deviceSource:S}))};
+ return {routeInput,normalInput,ratings};
+}
+test('same-object normal load, backup duty, schedules and reference DXF',async()=>{
+ const x=await input(),y=await solve(x),r=y.results;
+ assert.equal(r.normal.status,'pass-given-inputs');assert.equal(r.duty.allDeclaredChecksPassed,false);assert.equal(r.allDeclaredChecksPassed,false);assert.equal(y.status,'requires-correction');
+ assert.equal(r.branchRows[1].toObjectId,'eq-b');assert.equal(r.branchRows[1].phaseLengthM,6);assert.equal(r.loadRows[0].objectId,'eq-a');assert.equal(r.sourceRow.objectId,'panel');
+ assert.ok(r.normal.solution.maxNormalizedResidual<1e-9);assert.ok(Math.abs(r.sourceRow.realPowerW-12000-r.sourceRow.realLossW)<1e-7);
+ assert.equal(y.tables.find(t=>t.id==='radial-backup-duty').rows.length,6);assert.equal(r.association.inputSHA256,await hashJSON(x));assert.equal(r.association.routeInputSHA256,await hashJSON(x.routeInput));
+ const sheets=createProductionSheets(y,{projectName:x.routeInput.project.name,discipline:'electrical',taskId:'synthetic-load-route',revision:1,inputSHA256:r.association.inputSHA256});
+ const geo=sheets.find(s=>s.sourceReferences.some(v=>v.diagramId==='radial-route-xz'));assert.ok(geo);const dxf=exportProductionSheetDXF(geo);assert.ok(dxf.includes('TA_GEOMETRY'));assert.equal(y.readyForConstruction,false);
+ console.log('nominal',JSON.stringify({source:r.sourceRow,loads:r.loadRows,branches:r.branchRows,backup:r.duty.rows.map(a=>({node:a.nodeId,branch:a.branchId,role:a.role,status:a.status,utilization:a.utilization})),sheets:sheets.length}));
+});
+test('32 independent real resistive single feeder quadratic solutions',async()=>{
+ let maxV=0,maxA=0,maxLoss=0;
+ for(let i=0;i<32;i++){
+ const x=await input(),p=1000+i*250;x.normalInput.nodes[0].realPowerW=p;x.normalInput.nodes[1].realPowerW=0;
+ x.normalInput.branches[0].reactanceOhmPerPhase=0;x.routeInput.protectionInput.network.branches[0].phaseLoop.reactanceMOhm=rng(0,3);
+ const y=await solve(x),V=(400+Math.sqrt(400**2-4*.02*p))/2,I=p/(Math.sqrt(3)*V);
+ const v=y.results.loadRows[0].lineVoltageV,b=y.results.branchRows[0];maxV=Math.max(maxV,Math.abs(v-V));maxA=Math.max(maxA,Math.abs(b.lineCurrentA-I));maxLoss=Math.max(maxLoss,Math.abs(b.realLossW-3*I*I*.02));assert.ok(Math.abs(v-V)<1e-8);assert.ok(Math.abs(b.lineCurrentA-I)<1e-8);assert.ok(Math.abs(b.realLossW-3*I*I*.02)<1e-8);
+ }console.log('reference',JSON.stringify({cases:32,maxV,maxA,maxLoss}));
+});
+test('inconsistent topology, voltage, impedance and rating bindings reject',async()=>{
+ const bad=[x=>x.normalInput.sending.id='z',x=>x.normalInput.sending.lineVoltageV=500,x=>x.normalInput.nodes[1].id='z',x=>{x.normalInput.branches[1].to='z';x.normalInput.nodes[1].id='z';},x=>x.normalInput.branches[1].from='s',x=>x.normalInput.branches[0].resistanceOhmPerPhase=.2,x=>x.normalInput.branches[0].maximumLineCurrentA=41,x=>x.ratings.branches[0].phaseSectionMM2=35,x=>x.ratings.branches[0].deviceId='d2',x=>x.ratings.branches.pop(),x=>x.ratings.source.deviceId='d1',x=>x.ratings.branches[0].ampacitySource='',x=>x.ratings.branches.push({...x.ratings.branches[0]})];
+ for(const m of bad){const x=await input();m(x);await assert.rejects(()=>solve(x));}console.log('invalid',bad.length);
+});
+test('rating, voltage and capacity failures and candidate thermal change retained',async()=>{
+ const x=await input();x.ratings.branches[0].ampacityA=1;x.normalInput.branches[0].maximumLineCurrentA=1;const a=await solve(x);assert.equal(a.results.branchRows[0].currentStatus,'fail');assert.equal(a.results.allDeclaredChecksPassed,false);
+ const y=await input();y.ratings.source.maximumContinuousA=1;y.normalInput.sending.maximumApparentVA=100;const b=await solve(y);assert.equal(b.results.sourceRow.sourceStatus,'fail');assert.equal(b.results.normal.solution.capacity.status,'fail');
+ const z=await input();z.normalInput.nodes[0].minimumLineVoltageV=400;const c=await solve(z);assert.equal(c.results.loadRows[0].voltageStatus,'fail');assert.equal(c.readyForConstruction,false);
+ const w=await input();for(const d of w.routeInput.thermalInput.conductors)for(const role of ['phase','pe'])d[role].sectionMilliMM2=35000;for(const d of w.ratings.branches)d.phaseSectionMM2=35;const q=await solve(w);assert.equal(q.results.allDeclaredChecksPassed,true);assert.equal(q.status,'requires-correction');
+});
