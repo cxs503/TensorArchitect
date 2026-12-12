@@ -45,7 +45,7 @@ def read_selection(path, digest, report):
         raise ValueError('Stale room/wall/opening selection binding')
     if not isinstance(s['selectionSource'], str) or not 0 < len(s['selectionSource'].strip()) <= 2000:
         raise ValueError('Explicit opening selection source required')
-    if not isinstance(s['openings'], list) or not 1 <= len(s['openings']) <= 128:
+    if not isinstance(s['openings'], list) or len(s['openings']) > 128:
         raise ValueError('Invalid opening count')
     return s
 

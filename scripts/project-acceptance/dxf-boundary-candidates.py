@@ -42,21 +42,63 @@ def read_selection(path, digest):
         raise ValueError('Explicit selection source required')
     if not isinstance(s['holes'], list) or len(s['holes']) > 20:
         raise ValueError('Invalid hole selection')
-    keys = set()
+    whole, partial = set(), {}
+    count = 0
     for ring in [s['outer'], *s['holes']]:
         if not isinstance(ring, list) or not ring:
-            raise ValueError('Each ring requires explicit instance paths')
-        for path in ring:
-            if not isinstance(path, list) or not 1 <= len(path) <= 33 or any(
-                    not isinstance(k, str) or not re.fullmatch('[0-9A-F]{1,32}', k) for k in path):
-                raise ValueError('Invalid canonical instance path')
+            raise ValueError('Each ring requires explicit instance paths or finite subsegments')
+        for item in ring:
+            path, segment, interval, _ = selection_item(item)
             key = tuple(path)
-            if key in keys:
-                raise ValueError('Repeated selected instance path')
-            keys.add(key)
-            if len(keys) > MAX_EDGES:
+            if segment is None:
+                if key in whole or key in partial:
+                    raise ValueError('Repeated selected instance path')
+                whole.add(key)
+            else:
+                if key in whole:
+                    raise ValueError('Whole instance and subsegment selection overlap')
+                intervals = partial.setdefault(key, {}).setdefault(segment, [])
+                if any(max(a, interval[0]) < min(b, interval[1]) for a,b in intervals):
+                    raise ValueError('Overlapping selected source intervals')
+                intervals.append(interval)
+            count += 1
+            if count > MAX_EDGES:
                 raise ValueError('Selection budget exceeded')
     return s
+
+
+def selection_item(item):
+    """Legacy whole path or explicit, independently witnessed native segment interval."""
+    if isinstance(item, dict):
+        if set(item) != {'handlePath','segmentIndex','interval','expectedEndpointsMetres'}:
+            raise ValueError('Unsupported boundary selection item; reviewed gap links are not native segments')
+        path, segment, interval, expected = (item[k] for k in ('handlePath','segmentIndex','interval','expectedEndpointsMetres'))
+        def finite(v):
+            return type(v) in (int,float) and math.isfinite(v)
+        if type(segment) is not int or segment < 0:
+            raise ValueError('Invalid native segment index')
+        if not isinstance(interval,list) or len(interval)!=2 or not all(finite(t) for t in interval) or not 0 <= interval[0] < interval[1] <= 1:
+            raise ValueError('Invalid bounded source interval')
+        if not isinstance(expected,list) or len(expected)!=2 or any(not isinstance(p,list) or len(p)!=2 or not all(finite(x) for x in p) for p in expected):
+            raise ValueError('Independent ordered UV endpoint witness required')
+    else:
+        path, segment, interval, expected = item, None, None, None
+    if not isinstance(path,list) or not 1 <= len(path) <= 33 or any(not isinstance(k,str) or not re.fullmatch('[0-9A-F]{1,32}',k) for k in path):
+        raise ValueError('Invalid canonical instance path')
+    return path, segment, interval, expected
+
+
+def finite_edge(edge, interval, expected):
+    a,b = edge['projection']; w,z = edge['world']
+    def lerp(a,b,t):
+        return [x+t*(y-x) for x,y in zip(a,b)]
+    uv = [lerp(a['uvMetres'],b['uvMetres'],t) for t in interval]
+    if math.dist(*uv) <= TOL or any(math.dist(p,q)>TOL for p,q in zip(uv,expected)):
+        raise ValueError('Degenerate subsegment or independent endpoint mismatch')
+    return {**edge, 'projection':[{'uvMetres':p,'signedDistanceMetres':a['signedDistanceMetres']+t*(b['signedDistanceMetres']-a['signedDistanceMetres'])} for p,t in zip(uv,interval)],
+            'world':[lerp(w,z,t) for t in interval], 'nativeSegmentInterval':interval,
+            'nativeSegmentProjection':edge['projection'], 'nativeSegmentWorldMetres':edge['world'],
+            'expectedEndpointsMetres':expected}
 
 
 def cross(a, b, c):
@@ -142,7 +184,8 @@ def ring_candidate(edges, clockwise):
             ordered.append({'handlePath':e['handlePath'],'segmentIndex':e['segmentIndex'],
                             'sourceProjection':source,'sourceWorldMetres':world,
                             'candidateEndpoints':[p,q],
-                            'endpointDisplacementM':[math.dist(source[0]['uvMetres'],p),math.dist(source[1]['uvMetres'],q)]})
+                            'endpointDisplacementM':[math.dist(source[0]['uvMetres'],p),math.dist(source[1]['uvMetres'],q)],
+                            **({k:e[k] for k in ('nativeSegmentInterval','nativeSegmentProjection','nativeSegmentWorldMetres','expectedEndpointsMetres')} | {'reversedFromNativeDirection':flip} if 'nativeSegmentInterval' in e else {})})
             p=q
             if p==start:
                 break
@@ -190,7 +233,8 @@ def inspect_with_spatial(source, selection, selection_sha256, projection, projec
     rings=[]
     for i,paths in enumerate([s['outer'],*s['holes']]):
         edges=[]
-        for path in paths:
+        for item in paths:
+            path, segment, interval, expected = selection_item(item)
             e=records.get(tuple(path))
             if e is None or e['type'] not in ('LINE','LWPOLYLINE','POLYLINE'):
                 raise ValueError('Selected instance absent or unsupported: '+str(path))
@@ -198,12 +242,16 @@ def inspect_with_spatial(source, selection, selection_sha256, projection, projec
             if any(abs(p['signedDistanceMetres'])>TOL for p in uv):
                 raise ValueError('Selected boundary outside evidenced plane')
             n=len(uv) if e.get('closed',False) else len(uv)-1
-            total+=n
+            if segment is not None and (segment>=n or e.get('hiddenOrUnresolvedDisplay')):
+                raise ValueError('Selected finite segment absent or hidden')
+            indices=range(n) if segment is None else [segment]
+            total+=len(indices)
             if total>MAX_EDGES:
                 raise ValueError('Expanded boundary edge budget exceeded')
-            for j in range(n):
+            for j in indices:
                 k=(j+1)%len(uv)
-                edges.append({'handlePath':path,'segmentIndex':j,'projection':[uv[j],uv[k]],'world':[world[j],world[k]]})
+                edge={'handlePath':path,'segmentIndex':j,'projection':[uv[j],uv[k]],'world':[world[j],world[k]]}
+                edges.append(edge if segment is None else finite_edge(edge,interval,expected))
         rings.append(ring_candidate(edges,i>0))
     for i,h in enumerate(rings[1:],1):
         for j,k in enumerate(rings[:i]):
@@ -218,13 +266,35 @@ def inspect_with_spatial(source, selection, selection_sha256, projection, projec
     perimeter=math.fsum(h['perimeterM'] for h in rings)
     if net<=TOL*perimeter:
         raise ValueError('Degenerate net area')
-    selected = {tuple(path) for ring in [s['outer'], *s['holes']] for path in ring}
+    selected = {tuple(selection_item(item)[0]) for ring in [s['outer'], *s['holes']] for item in ring}
     unselected = [
         {'handlePath': e['handlePath'], 'type': e['type'], 'effectiveLayer': e['effectiveLayer'],
          'closedPolyline': e.get('closed', False)}
         for path, e in records.items()
         if e['type'] in ('LINE', 'LWPOLYLINE', 'POLYLINE') and path not in selected
     ]
+    # Report every unselected part of partially selected instances, including untouched segments.
+    partial = {}
+    for ring in [s['outer'], *s['holes']]:
+        for item in ring:
+            path, segment, interval, _ = selection_item(item)
+            if segment is not None:
+                partial.setdefault(tuple(path),{}).setdefault(segment,[]).append(interval)
+    for path,segments in partial.items():
+        e=records[path]
+        n=len(e['pointsMetres']) if e.get('closed',False) else len(e['pointsMetres'])-1
+        gaps=[]
+        for j in range(n):
+            end=0.
+            for lo,hi in sorted(segments.get(j,[])):
+                if lo>end:
+                    gaps.append({'segmentIndex':j,'interval':[end,lo]})
+                end=hi
+            if end<1:
+                gaps.append({'segmentIndex':j,'interval':[end,1.]})
+        if gaps:
+            unselected.append({'handlePath':list(path),'type':e['type'],'effectiveLayer':e['effectiveLayer'],
+                               'closedPolyline':e.get('closed',False),'unselectedSegments':gaps})
     return {'sourceSHA256':r['sourceSHA256'],'unitEvidenceSHA256':r['unitEvidenceSHA256'],
             'projectionEvidenceSHA256':r['projectionEvidenceSHA256'],'selectionSHA256':selection_sha256,
             'selectionSource':s['selectionSource'],'projectionEvidence':r['projectionEvidence'],
