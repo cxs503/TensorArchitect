@@ -1,0 +1,3 @@
+﻿"branchId","fromObjectId","toObjectId","deviceId","phaseSectionMM2","phaseLengthM","lineCurrentA","ampacityA","deviceContinuousA","currentStatus","voltageDropV","realLossW","ampacitySource","deviceSource"
+"1","panel","eq-a","d1","25","4.5","17.36441827280791","45","40","pass","0.6015286984646195","18.091381317181515","public synthetic assumptions","public synthetic assumptions"
+"2","eq-a","eq-b","d2","25","6","10.136670680214298","45","40","pass","0.7022906891115781","12.330251097493944","public synthetic assumptions","public synthetic assumptions"
