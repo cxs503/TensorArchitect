@@ -244,3 +244,5 @@ import './hvac/sensible-heat-recovery.test.mjs';
 import './hvac/supply-air-dehumidification-reheat.test.mjs';
 import './energy/reheat-grid-carbon.test.mjs';
 import './hvac/vessel-loop-coupling.test.mjs';
+import './electrical/balanced-feeder-exact.test.mjs';
+import './energy/hydronic-heating-system-duty.test.mjs';
