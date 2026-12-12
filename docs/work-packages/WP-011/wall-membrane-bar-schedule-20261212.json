@@ -1,0 +1,75 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenario": "SCN-008",
+  "baseline": "884f723d5b8be8501524ac348a6a60429a4f3414",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7644967074",
+  "scope": "Source-replayed static rectangular wall membrane action samples to explicit double-face straight-bar tie layout, world coordinates and nominal quantities; not code capacity or full structural design.",
+  "source": {
+    "archiveArtifact": 16594378015,
+    "archiveSHA256": "f73ee2a1aa9bc1bff3ee9fbe8b768a4eb13f043053f8b6baac91df2748e8712b",
+    "archiveSource": "fe22f10962db18b864befa4f3fecfcb2d2f4a069",
+    "zipCRC": "outer, assets, source and vendor all passed",
+    "overlayBlob": "b5b8f80e9df665302037860811b2b3be6e830392",
+    "baselineExistingDependencyPlanningTestBlobsMatched": 23,
+    "baselineExistingDependencyPlanningTestBlobsChecked": 23,
+    "newSolverBlob": "fd2acfe9e1c4240211bc5a80de7e9d85a632e6c6",
+    "newTestBlob": "3c40e1e5f8eb5bc35eeda166d263dbee676f550b",
+    "localCheckout": "isolated restored archive, not exact whole main or Git worktree; direct Git DNS exit 128"
+  },
+  "execution": {
+    "node": "22.16.0",
+    "commands": [
+      "node --test tests/structural-detailing/rc-wall-membrane-bar-schedule.test.mjs tests/structural/coupled-footing-actions.test.mjs tests/structural/coupled-footing-feedback.test.mjs tests/structural/coupled-footing-unilateral.test.mjs",
+      "npm run plan:check",
+      "npm run plan:render -- --check"
+    ],
+    "passes": 40,
+    "failures": 0,
+    "newTests": 3,
+    "relatedCountIncludesNestedImports": true,
+    "negativeMutations": 12,
+    "planningChecks": "both passed; PR-specific path and full CI not local",
+    "initialFailure": {
+      "passes": 2,
+      "failures": 1,
+      "reason": "10,000 N horizontal force per top node violated existing full-contact soil gate: tensile corner pressure; nonlinear contact required. Explicit synthetic horizontal force reduced to 300 N per node; no change to solver/gate. Final changed shear case uses intentionally low synthetic effective stress 0.3 MPa to force candidate transition, not engineering material."
+    }
+  },
+  "synthetic": {
+    "wallLengthMm": 2000,
+    "wallHeightMm": 3000,
+    "wallThicknessMm": 100,
+    "soilModes": [
+      "full-contact linear feedback",
+      "unilateral contact"
+    ],
+    "caseMembraneNvNPerM": [
+      -1000,
+      -2000
+    ],
+    "diameterMm": 10,
+    "coverMm": 15,
+    "minimumGapMm": 2,
+    "minimumAreaMm2PerM": 600,
+    "baselineSelectedMaximumPitchMm": 200,
+    "barCount": 54,
+    "barLengthMm": 128380,
+    "nominalMassKg": 79.15109173031703,
+    "changedCaseMaxAbsShearNPerM": 352.364169260517,
+    "changedCaseRequiredUAreaMm2PerM": 1174.54723086839,
+    "changedCaseRequiredVAreaMm2PerM": 600,
+    "changedCaseSelectedMaximumPitchMm": 100,
+    "existingIndependentAxialCSTMaxRelativeError": 2.3101165425032376e-14,
+    "existingIndependentContactTangentNormalizedError": 3.950130194425583e-11
+  },
+  "limitations": [
+    "Caller-supplied 45 degree field, effective steel stress, minimum area, cover, pitch and gap, geometry midplane, density, provenance; no inferred actual conditions. Only whole solid rectangular wall; no openings, wall bending, boundary confinement, required-case coverage or full spatial envelope.",
+    "Retains signed sampled actions and individual compressive demand; does not verify concrete compression/strut or actual anchorage, laps, joints or installation. Geometry is editable straight bar endpoints plus diameter, not physical BIM insertion or CAD file.",
+    "Exact root registration and full current CI required before formal integration; draft only; no actual project, production, private data, merge or deployment."
+  ]
+}
