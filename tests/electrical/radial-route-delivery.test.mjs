@@ -12,7 +12,7 @@ const fault=nodeId=>({nodeId,faultLoop:loop(0,10),maximumClearingUS:500000,sourc
 const equipment=(id,levelId,x,y,z)=>({id,name:id,category:'equipment',systemId:'EL',levelId,geometry:{kind:'box',x,y,z,width:1,depth:1,height:1,rotation:0}});
 const tray=(id,levelId,start,end)=>({id,name:id,category:'cabletray',systemId:'EL',levelId,geometry:{kind:'segment',section:'rectangle',width:.2,height:.1,start,end,wallThickness:.002}});
 async function sample(){
- const p=createBuildingProject({floorCount:2});p.bim=emptyBimData();p.bim.systems.push({id:'EL',name:'Synthetic radial',discipline:'electrical',description:S});
+ const p=createBuildingProject({floorCount:2});p.schemaVersion=2;p.bim=emptyBimData();p.bim.systems.push({id:'EL',name:'Synthetic radial',discipline:'electrical',description:S});
  // Building origin (12,12), L02 elevation 3.6. First carrier horizontal 4 m; second branch riser 3.6 m and horizontal 2 m.
  p.bim.elements.push(equipment('panel','L01',0,0,1),equipment('eq-a','L01',5,0,1),equipment('eq-b','L02',8,0,1),tray('tray-a','L01',[1,.5,1.5],[5,.5,1.5]),tray('tray-b1','L01',[6,.5,1.5],[6,.5,5.1]),tray('tray-b2','L02',[8,.5,1.5],[6,.5,1.5]));
  const network={basis:'radial-tns-a-pe-unloaded',sending:{id:'s',voltageMV:rng(220000,240000),loop:loop(20,30,10,15),source:S},branches:[edge('1','s','a',20,300000),edge('2','a','b',40,180000)],scenarios:['a','b'].map(fault),marginUS:30000,marginSource:S};
