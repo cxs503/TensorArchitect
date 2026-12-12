@@ -269,3 +269,6 @@ import './hvac/room-fan-balance-delivery.test.mjs';
 // Integration: register merged room coil service and return-air route suites in the existing full root gate.
 import './hvac/room-fan-coil-delivery.test.mjs';
 import './hvac/room-air-return-route.test.mjs';
+
+// Integration: execute merged outdoor/exhaust route specialist in the existing full root gate.
+import './hvac/outdoor-exhaust-route.test.mjs';
