@@ -22,3 +22,35 @@ test('one solid slab on four Q4 cells: full sampled cases, load balance and cont
  for(const k of ['topX','topY','bottomX','bottomY'])near(r.controls[k].requiredAreaMm2PerM[k],Math.max(...r.demandRows.map(x=>x.requiredAreaMm2PerM[k])));console.log('mesh cells',r.elementIds.length,'rows',r.demandRows.length,'bars',r.quantity.count,'mass',r.quantity.massKg);}});
 test('incomplete mapping or nonrectangular assigned cells fail; load revision changes receipt',async()=>{const p=await meshFixture(true),r=await build(p);const q=structuredClone(p);q.scheduleInput.bindings.find(b=>b.elementId==='Q-1-1').objectId='OTHER';await bind(q);await assert.rejects(()=>build(q),/tile one solid rectangle/);const missing=structuredClone(p);missing.scheduleInput.bindings.shift();await assert.rejects(()=>bind(missing),/Exact element binding coverage/);const next=await meshFixture(true,2,3000);next.expectedScheduleSHA256=r.scheduleSHA256;await assert.rejects(()=>build(next),/Stale action schedule/);await bind(next);const b=await build(next);assert.notEqual(b.scheduleSHA256,r.scheduleSHA256);assert.ok(b.demandRows.some((v,i)=>Math.abs(v.Mx-r.demandRows[i].Mx)>1e-4));});
 test('nine-cell mesh refinement preserves object quantities and rejects an internal unmapped opening',async()=>{const p=await meshFixture(true,3),r=await build(p);assert.equal(r.elementIds.length,9);assert.equal(r.demandRows.length,72);assert.equal(r.quantity.count,44);near(r.quantity.lengthMm,44*1970);near(r.quantity.massKg,44*1970*Math.PI*25*7850/1e9);for(const c of p.scheduleInput.cases)near(r.demandRows.filter(x=>x.caseId===c.caseId).reduce((s,x)=>s+x.areaWeightM2,0),4);const q=structuredClone(p);q.scheduleInput.bindings.find(b=>b.elementId==='Q-1-1').objectId='OPENING-EXCLUDED';await bind(q);await assert.rejects(()=>build(q),/tile one solid rectangle/);console.log('9-cell refinement: 72 samples and unchanged 44 bars; interior omission rejected');});
+
+import {createBimDemoProject} from '../../dist/core/bim-model.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {bindRcBimSlabBars} from '../../dist/core/structural-detailing/rc-bim-slab-bars.js';
+async function nativeSlab(mode,n=2,kind='box'){
+ const project=createBimDemoProject({id:'SYNTHETIC-SLAB-BARS'}),b=project.buildings[0],l=project.levels[0],x=b.x+3,y=b.y+4,z=l.elevation;
+ const g=kind==='box'?{kind:'box',x:5,y:4,width:2,depth:2,z:2.95,height:.1,rotation:90}:{kind:'extrusion',profile:[[3,4],[5,4],[5,6],[3,6]],holes:[],z:2.95,height:.1};
+ project.bim.elements.push({id:'SLAB',name:'Synthetic slab',category:'slab',levelId:l.id,typeId:'TYPE-SLAB',materialId:'MAT-CONCRETE',phase:'new',geometry:g});
+ const normalized=normalizeBuildingProject(project),digest=await hashJSON(normalized),replay=await meshFixture(mode,n),s=replay.scheduleInput;
+ s.expectedSourceModelSHA256=digest;s.expectedSourceRevision=normalized.revision;
+ const point=([u,v,w])=>[u+x,v+y,w+z];
+ for(const c of s.cases){const q=c.recoveryInput.feedbackInput,m=q.model;q.expectedSourceModelSHA256=digest;q.expectedSourceRevision=normalized.revision;m.frame.sourceModelHash=digest;m.frame.sourceRevision=normalized.revision;
+  m.elevationM+=z;for(const v of m.frame.nodes)v.position=point(v.position);for(const v of m.plate.nodes){v.xM+=x;v.yM+=y;}m.wall.originM=point(m.wall.originM);for(const f of q.footings)f.centerM=point(f.centerM);
+  q.expectedModelSHA256=await hashJSON(m);c.recoveryInput.expectedFeedbackSHA256=await hashJSON(await (mode?solveCoupledFootingUnilateral:solveCoupledFootingFeedback)(q));c.expectedRecoverySHA256=await hashJSON(await recoverCoupledFootingActions(c.recoveryInput));
+ }
+ await bind(replay);return {project:normalized,expectedProjectSHA256:digest,geometrySource:src,replay};
+}
+test('current native slab matches four/nine Q4 cells, world bars, independent quantity in both soil modes',async()=>{
+ for(const [mode,n,kind] of [[true,2,'box'],[false,3,'extrusion']]){const p=await nativeSlab(mode,n,kind),before=JSON.stringify(p),r=await bindRcBimSlabBars(p),a=r.association,s=r.analysis;
+  assert.equal(JSON.stringify(p),before);assert.equal(r.status,'nominal-slab-reference-calculated');assert.equal(a.selectedSlabGeometryVerified,true);assert.equal(a.otherAnalysisObjectsVerified,false);assert.equal(s.physicalBIMMappingVerified,false);assert.equal(a.projectSHA256,p.expectedProjectSHA256);assert.equal(a.elementIds.length,n*n);assert.equal(s.demandRows.length,8*n*n);near(a.areaM2,4);near(a.netVolumeM3,.4);assert.equal(s.quantity.count,44);near(s.quantity.lengthMm,86680);near(s.quantity.massKg,44*1970*Math.PI*25*7850/1e9);assert.equal(r.analysisSHA256,await hashJSON(s));
+  const {x0,x1,y0,y1,mid}=a.boundsM;for(const b of s.bars)for(const [x,y,z] of [b.startMm,b.endMm]){assert.ok(x>=1000*x0+15-1e-7&&x<=1000*x1-15+1e-7);assert.ok(y>=1000*y0+15-1e-7&&y<=1000*y1-15+1e-7);assert.ok(Math.abs(z-mid*1000)+5<=40+1e-7);}console.log('native slab',kind,'soil mode',mode,'cells',n*n,'mass',s.quantity.massKg,'bounds',a.boundsM);
+ }
+});
+test('stale source, changed native shape, opening, demolished/derived and no candidate remain blocked',async()=>{
+ const p=await nativeSlab(false,2,'extrusion'),stale=structuredClone(p);stale.project.revision++;await assert.rejects(()=>bindRcBimSlabBars(stale),/SHA-256/);
+ for(const [mutate,pattern] of [[g=>g.geometry.profile.forEach(v=>v[0]+=.1),/bounds/],[g=>g.geometry.z+=.1,/midplane/],[g=>g.geometry.height=.12,/thickness/],[g=>g.geometry.holes=[[[3.5,4.5],[3.5,5],[4,5],[4,4.5]]],/无洞/],[g=>g.phase='demolished',/未拆除/]]){
+  const q=structuredClone(p);mutate(q.project.bim.elements.find(v=>v.id==='SLAB'));q.project=normalizeBuildingProject(q.project);q.expectedProjectSHA256=await hashJSON(q.project);const s=q.replay.scheduleInput;s.expectedSourceModelSHA256=q.expectedProjectSHA256;
+  // Rebind the actual analysis hashes to the edited project without changing the analysis geometry.
+  for(const c of s.cases){const f=c.recoveryInput.feedbackInput;f.expectedSourceModelSHA256=q.expectedProjectSHA256;f.model.frame.sourceModelHash=q.expectedProjectSHA256;f.expectedModelSHA256=await hashJSON(f.model);c.recoveryInput.expectedFeedbackSHA256=await hashJSON(await solveCoupledFootingFeedback(f));c.expectedRecoverySHA256=await hashJSON(await recoverCoupledFootingActions(c.recoveryInput));}await bind(q.replay);await assert.rejects(()=>bindRcBimSlabBars(q),pattern);
+ }
+ const derived=structuredClone(p);derived.replay.objectId='slab-L01';await assert.rejects(()=>bindRcBimSlabBars(derived),/派生板|显式/);const no=structuredClone(p);no.replay.design.minimumAreaMm2PerM=1e5;const r=await bindRcBimSlabBars(no);assert.equal(r.status,'requires-correction');assert.equal(r.analysis.bars,null);assert.equal(r.analysis.quantity,null);assert.equal(r.readyForConstruction,false);
+});
