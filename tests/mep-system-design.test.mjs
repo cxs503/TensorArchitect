@@ -265,3 +265,7 @@ import './hvac/room-fan-service-delivery.test.mjs';
 
 // Integration: execute the merged room airflow balancing regression in the full root gate.
 import './hvac/room-fan-balance-delivery.test.mjs';
+
+// Integration: register merged room coil service and return-air route suites in the existing full root gate.
+import './hvac/room-fan-coil-delivery.test.mjs';
+import './hvac/room-air-return-route.test.mjs';
