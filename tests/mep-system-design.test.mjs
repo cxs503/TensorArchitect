@@ -291,3 +291,6 @@ import './hvac/supply-loop-adapter.test.mjs';
 
 // Integration: register solved air-loop thermal-duty specialist in the full MEP gate.
 import './hvac/air-loop-thermal-duty.test.mjs';
+
+// Integration: register the same-source combined air-loop regression in the full MEP gate.
+import './hvac/combined-air-loop.test.mjs';
