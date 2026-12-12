@@ -1,0 +1,35 @@
+{
+  "base": "024a6b34c324c411d86f152ecec75b89788799ae",
+  "claim": 271,
+  "scope": "Local existing IndexedDB paired model/production commit; public synthetic validation only",
+  "executed": {
+    "command": "python tests/project-acceptance/test_dxf_reviewed_floor_production_handoff.py",
+    "environment": "Node 22.16.0, Python 3.13.5, ezdxf 1.4.4",
+    "passed": 1,
+    "nativeObjects": 10,
+    "files": 20,
+    "identicalArchiveMembers": 20,
+    "receiptHashes": 19,
+    "dxfReadbacks": 5,
+    "workbenchNegatives": 8,
+    "cliNegatives": 7,
+    "persistenceBoundary": {
+      "actualReplayBoundary": 1,
+      "rejectedCommitPreservedWorkspace": true,
+      "changedSavedRevisionRejected": true
+    }
+  },
+  "storageRegression": {
+    "command": "node --test tests/platform-project.test.mjs",
+    "status": "not-executed",
+    "failure": "ERR_MODULE_NOT_FOUND fake-indexeddb; npm registry DNS EAI_AGAIN",
+    "testsAdded": 4,
+    "required": "exact PR CI; existing browser gate; dedicated new UI interaction acceptance pending"
+  },
+  "limitations": [
+    "No real project mutation or professional approval",
+    "No production cloud or database write",
+    "Intake is separate storage: source bytes rechecked before paired transaction, not an atomic transaction with intake store",
+    "Full current CI and actual UI interaction not yet verified"
+  ]
+}
