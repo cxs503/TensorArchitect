@@ -1,0 +1,74 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7655104151",
+  "baseSha": "18d8fdced98a92f14559ca9b4ececb3241fe9f39",
+  "closedGap": "One pressure-driven dry-air mass solution for explicitly connected paired room branches, common supply and return trunks, passive outdoor and exhaust bypass, recirculation and internal component losses; same source-bound BIM object references, not actual geometric port verification.",
+  "sample": "Public synthetic two-room fixture, 14 passive components and one fan, four added synthetic equipment objects, 20 uncovered spaces. Coefficients, fixed air states, service limits and fan curve constructed for numerical verification; not equipment selection or actual project.",
+  "execution": {
+    "node": "22.16.0",
+    "command": "TA_AIR_LOOP_OUTPUT=/tmp/mep-loop/output node --test tests/hvac/single-fan-air-loop.test.mjs",
+    "passed": 12,
+    "failed": 0,
+    "newTests": 3,
+    "independentCases": 12,
+    "maxScaledError": 1.7763568394002505e-14,
+    "scaledErrorDefinition": "abs(actual-expected)/max(1,abs(expected)), compared with independent closed form; acceptance <=1e-9",
+    "invalidRejected": 9,
+    "correctionCases": 2,
+    "planCheck": 0,
+    "planRenderCheck": 0,
+    "planScope": "Recovered source archive from successful artifact 16622925429; not exact current main or full PR verification.",
+    "sourceGitBlob": "a3a5a5d9a48013fe63fc96ce50da0e27dcb50b0b",
+    "testGitBlob": "a60bcc545f7eed93aa640368f74cfa3faa083be6",
+    "directDependencyGitBlobs": {
+      "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+      "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "dist/core/hvac/fan-system-operating-point.js": "8d9a08b0e3234fadada71597d7972eb0e39c18f4"
+    },
+    "failures": [
+      "git ls-remote exit 128 DNS, no exact native git worktree; recovered public source and vendor archive in isolated directory.",
+      "Current main CI 48994356155 verify failed; not repaired by this specialist. Shared root registry is integration owner scope."
+    ]
+  },
+  "nominal": {
+    "supplyFlowM3S": 0.21499999999999997,
+    "roomSupplyFlowM3S": [
+      0.10499999999999997,
+      0.10999999999999997
+    ],
+    "returnFlowM3S": [
+      0.11140243902439022,
+      0.11670731707317071
+    ],
+    "outdoorFraction": 0.4,
+    "totalDryAirKgS": 0.26219512195121947,
+    "outdoorDryAirKgS": 0.10487804878048779,
+    "fanPressurePa": 1.080281082688876,
+    "shaftPowerW": 0.46452086555621663,
+    "collectorPressurePa": 0.2309875074360499,
+    "mixerPressurePa": -0.16499107674003566,
+    "maxPressureResidualPa": 7.216449660063518e-16,
+    "massResidualKgS": 2.7755575615628914e-17,
+    "inputSHA256": "bd0a9c06bafc032dc0ce280364fd0a28bd9f2a0404585682902e333465388dda"
+  },
+  "actualLocalArtifacts": {
+    "calculation.json": "e2ff3a18eaadcfc57d32bb3ca94f35a113fcb3834e9416c65d8c16f0aa682a2b",
+    "input.json": "43c1547e29145325f583f4ee68438ed78f41395855510ab6827eb5e260ee81e8",
+    "loop-components.csv": "56b5b5492a20ab3382a1f59d96938fa0795f56a7aeab02cf8f23295150dbb54e",
+    "loop-rooms.csv": "436d13b64ad7322419fd005f7416d87008f9985747ea9fafbd32cf7c521c150e"
+  },
+  "limitations": [
+    "No direct upstream pressure budget adapter: same BIM fixture identity is validated but resistance coefficients and air states independently supplied.",
+    "No port geometry, collision, buoyancy, wind, multiple fan operation, energy or thermal state recomputation, device manufacturer data, drawing/export acceptance, code compliance or professional approval.",
+    "Exact full CI and static root test registration and production task integration pending; do not merge or publish from worker."
+  ],
+  "next": "Integrate pressure coefficients and actual source-linked upstream routes, device port geometry, recompute thermal states and verify shared root test registration with integration owner."
+}

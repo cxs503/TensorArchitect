@@ -275,3 +275,7 @@ import './hvac/outdoor-exhaust-route.test.mjs';
 
 // Integration: execute the reviewed room return pressure specialist in the full root gate.
 import './hvac/room-return-pressure.test.mjs';
+
+// Integration: restore merged outdoor/exhaust pressure and register the single-fan air-loop specialist in the full root gate.
+import './hvac/outdoor-exhaust-pressure.test.mjs';
+import './hvac/single-fan-air-loop.test.mjs';
