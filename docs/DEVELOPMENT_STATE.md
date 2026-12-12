@@ -1,5 +1,10 @@
 # Ongoing architectural design platform work
 
+## Restore room fan balance full regression (2026-12-12 CST)
+
+Ordinary integration continuation #264, fixed base 01187a63a068995427b8c731032ca71d2d348727. Main run 48959682609 verify failed; actual downloaded artifact 16611230777 SHA256 3e1c7cda307ba2afd2dc8110f6e05e49bd5b4fbe1bd0de919a98d4c9285b41a4, CRC passed, TAP 2369 pass / 1 fail, test 2118 sole missing static import hvac/room-fan-balance-delivery.test.mjs after #267 merge. Two later same-source runs cancelled, no verified main publication. Append existing specialist suite to standard MEP root, retain original failure, no solver, test threshold or gate changes. #277/#278 remain separate drafts; do not merge before exact current-base full CI. Fresh full execution pending; no local full CI or engineering acceptance claim. No private input, Exchange lease, production activation or policy change.
+
+
 ## Paired reviewed-floor local model and production save (2026-12-12 CST)
 
 Integration #271 continuation, exact parent 024a6b34c324c411d86f152ecec75b89788799ae. #275 exact PR CI 48956756297 five required jobs success and squash merged; new main CI 48958443251 last observed running. New explicit local confirmation saves existing BIM document and production input together in the same existing IndexedDB transaction. Current canonical project and alias, document revision and actual bytes, immutable history, production snapshot revision/SHA, preview receipt and before/after workspace/model hashes bound; retain tasks, parameters and reviews. Concurrent writes, partial history writes and late controller edits handled; no implicit task rebinding, cloud writes or engineering approval. Intake bytes rechecked immediately before commit but intake uses separate storage and is not part of the paired transaction.
