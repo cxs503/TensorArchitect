@@ -1,7 +1,7 @@
 /** Project-bound stage deliveries. A source snapshot is evidence of content, never professional approval. */
 import {normalizeBuildingProject, buildingProjectKey} from '../building-project.js';
 import {buildingDrawingFileId} from '../building-drawings.js';
-import {checkJSON, plain, text, id, clone, hashJSON, sha256, utf8, escapeHTML, validateFileNames} from '../production-data.js';
+import {checkJSON, plain, text, id, clone, hashJSON, sha256, utf8, escapeHTML, validateFileNames, csv, json} from '../production-data.js';
 
 export const PRODUCTION_BASELINE_FORMAT = 'tensorarchitect-project-production-baseline';
 const failure = (code, message) => Object.assign(new Error(message), {code});
@@ -120,10 +120,31 @@ export async function createProductionDeliveryIndex({baseline, report, sheets, f
     const bytes = typeof file.content === 'string' ? utf8.encode(file.content) : file.content;
     fileIndex.push({name: file.name, bytes: bytes.length, sha256: await sha256(bytes), mime: file.mime ?? 'application/octet-stream'});
   }
-  const paths = new Set(fileIndex.map(file => file.name));
-  const requiredFile = name => { if (!paths.has(name)) fail('MISSING_DELIVERY_FILE', '实际交付缺少已登记文件：' + name); return name; };
+  const entries = new Map(fileIndex.map(file => [file.name, file])), actual = new Map(files.map(file => [file.name, file.content]));
+  const requiredFile = name => { if (!entries.has(name)) fail('MISSING_DELIVERY_FILE', '实际交付缺少已登记文件：' + name); return name; };
+  const requireText = (name, expected) => {
+    requiredFile(name);
+    const content = actual.get(name);
+    if (typeof content !== 'string' || content !== expected) fail('DELIVERY_FILE_MISMATCH', '任务结果与实际交付文件不符：' + name);
+  };
   const taskIndex = report.tasks.map(task => {
     const stem = 'tasks/' + buildingDrawingFileId(task.id), calculationBook = task.result === null ? null : requiredFile(stem + '/calculation-book.html');
+    const resultUse = ['calculated','prepared','imported'].includes(task.status) ? 'stage-result' : 'diagnostic-or-pending';
+    // Derive table paths from the actual result, never from an untrusted index entry.
+    const declaredTables = (task.result?.tables ?? []).map(table => {
+      const filename = 'tables/' + buildingDrawingFileId(table.id) + '.csv', name = stem + '/' + filename;
+      requireText(name, csv([table.columns.map(c => c.label + (c.unit ? ' / ' + c.unit : '')), ...table.rows.map(row => table.columns.map(c => typeof row[c.key] === 'object' && row[c.key] !== null ? JSON.stringify(row[c.key]) : row[c.key]))]));
+      return {id: table.id, title: table.title, file: filename, rowCount: table.rows.length, columns: clone(table.columns), drawingPolicy: table.drawingPolicy ?? 'sheet', drawingReason: table.drawingReason ?? null};
+    });
+    const tablesManifest = task.result === null ? null : stem + '/tables-index.json';
+    if (tablesManifest) requireText(tablesManifest, json(declaredTables));
+    const tables = declaredTables.map(table => ({id: table.id, title: table.title, rowCount: table.rowCount, ...entries.get(stem + '/' + table.file), resultUse}));
+    const expectedTablePaths = new Set(tables.map(table => table.name));
+    for (const entry of fileIndex) if (entry.name.startsWith(stem + '/tables/') && !expectedTablePaths.has(entry.name)) fail('DELIVERY_FILE_MISMATCH', '存在未关联任务结果的量表：' + entry.name);
+    const meshName = task.status === 'calculated' ? ({'structure.rc.footing-longitudinal.bim': 'reference-longitudinal-bars.obj', 'structure.rc.footing-open-cage.bim': 'reference-open-cage.obj', 'structure.rc.footing-u-link-shear-pitch.bim': 'reference-open-cage.obj'}[task.toolId] ?? null) : null;
+    const meshPath = meshName ? requiredFile(stem + '/' + meshName) : null;
+    const referenceMeshes = meshPath ? [{...entries.get(meshPath), role: 'task-reference-mesh-not-physical-bim'}] : [];
+    for (const entry of fileIndex) if (entry.name.startsWith(stem + '/') && /\.obj$/i.test(entry.name) && entry.name !== meshPath) fail('DELIVERY_FILE_MISMATCH', '存在未关联当前通过任务的参考实体：' + entry.name);
     const plan = task.toolId === 'interiors.ceiling-opening-equipment.bim' ? task.result?.results?.ceilingPlan : null;
     const modelspaceManifest = plan ? requiredFile(stem + '/ceiling-modelspace/manifest.json') : null;
     if (plan && files.find(f => f.name === modelspaceManifest).content !== JSON.stringify(plan, null, 2) + '\n') fail('DELIVERY_FILE_MISMATCH', '吊顶模型空间图清单与任务结果不符');
@@ -134,7 +155,7 @@ export async function createProductionDeliveryIndex({baseline, report, sheets, f
     }) : [];
     return {id: task.id, title: task.title, discipline: task.discipline, toolId: task.toolId, status: task.status, association: task.association,
       inputSHA256: task.inputSHA256, resultSHA256: task.resultSHA256, execution: requiredFile(stem + '/execution.json'), calculationBook,
-      resultUse: ['calculated','prepared','imported'].includes(task.status) ? 'stage-result' : 'diagnostic-or-pending',
+      resultUse, tablesManifest, tables, referenceMeshes,
       drawings: sheets.filter(sheet => sheet.taskId === buildingDrawingFileId(task.id)).map(sheet => ({id: sheet.id, title: sheet.title, dxf: requiredFile(sheet.dxf), svg: requiredFile(sheet.svg), scale: sheet.scaleLabel})),
       ...(plan ? {modelspacePlans, modelspaceManifest} : {}),
       issue: task.error?.message ?? null};
@@ -152,9 +173,9 @@ export async function createProductionDeliveryIndex({baseline, report, sheets, f
 /** Reused in the current results panel and the portable HTML index; no new workbench. */
 export function productionDeliveryIndexHTML(index, {links = true} = {}) {
   const e = escapeHTML, file = (path, label) => path ? links ? '<a href="' + e(path) + '">' + e(label) + '</a>' : e(label) : '未生成';
-  const rows = index.tasks.map(task => '<tr><td>' + e(task.discipline) + '</td><td>' + e(task.title) + '</td><td>' + e(task.status) + (task.resultUse !== 'stage-result' ? ' · 待处理 / 诊断' : '') + '</td><td>' + file(task.calculationBook, '计算书') + '</td><td>' + [...task.drawings.map(drawing => file(drawing.dxf, drawing.title + ' DXF') + ' / ' + file(drawing.svg, 'SVG')), ...(task.modelspacePlans ?? []).map(plan => file(plan.dxf, '1:1 mm 吊顶协调 DXF · ' + plan.levelId)), ...(task.modelspaceManifest ? [file(task.modelspaceManifest, '模型空间图来源清单（待审）')] : [])].join('<br>') + '</td></tr>').join('');
+  const rows = index.tasks.map(task => '<tr><td>' + e(task.discipline) + '</td><td>' + e(task.title) + '</td><td>' + e(task.status) + (task.resultUse !== 'stage-result' ? ' · 待处理 / 诊断' : '') + '</td><td>' + file(task.calculationBook, '计算书') + '</td><td>' + [...(task.tables ?? []).map(table => file(table.name, table.title + ' CSV（' + table.rowCount + ' 行）')), ...(task.tablesManifest ? [file(task.tablesManifest, '量表清单')] : []), ...(task.referenceMeshes ?? []).map(mesh => file(mesh.name, '参考几何 OBJ（非实体BIM） · ' + mesh.name.split('/').at(-1)))].join('<br>') + '</td><td>' + [...task.drawings.map(drawing => file(drawing.dxf, drawing.title + ' DXF') + ' / ' + file(drawing.svg, 'SVG')), ...(task.modelspacePlans ?? []).map(plan => file(plan.dxf, '1:1 mm 吊顶协调 DXF · ' + plan.levelId)), ...(task.modelspaceManifest ? [file(task.modelspaceManifest, '模型空间图来源清单（待审）')] : [])].join('<br>') + '</td></tr>').join('');
   const model = index.model?.included ? '模型文档 ' + index.model.documentId + ' · 保存版次 ' + index.model.revision : '本包未关联 BIM，仅包含当前独立任务成果';
-  return '<section class="production-delivery-index"><h3>本次项目交付基线</h3><p>' + e(index.project.name) + ' · 项目版次 ' + index.project.revision + ' · 生产输入保存版次 ' + index.production.revision + '</p><p>' + e(model) + '</p><p>所有文件来自本次冻结输入与实际重算。此为阶段成果，缺项和失败保留；未声明工程批准或完整施工图完成。</p><h3>实际计算书与图纸</h3><div class="production-table-scroll"><table><thead><tr><th>专业</th><th>任务</th><th>本次状态</th><th>计算书</th><th>实际图纸</th></tr></thead><tbody>' + rows + '</tbody></table></div><h3>实际模型文件</h3><ul>' + (index.models.length ? index.models.map(model => '<li>' + file(model.name, model.name) + ' · ' + (model.role === 'task-generated-separate-model' ? '独立任务生成模型，未自动回写原 BIM' : '来源模型协调成果') + '</li>').join('') : '<li>未生成 BIM 模型</li>') + '</ul><h3>待补与待修正</h3><ul>' + (index.issues.length ? index.issues.map(issue => '<li>' + e(issue.message) + '</li>').join('') : '<li>本次已配置任务无执行阻断；专业完整范围仍须按下列清单继续。</li>') + '</ul><details><summary>各专业尚未完成的设计范围</summary><ul>' + index.coverage.map(coverage => '<li>' + e(coverage.label) + '：' + e(coverage.remainingScope.join('；')) + '</li>').join('') + '</ul></details><p>本包 CAD 已包含 DXF；DWG 转换尚未执行。'+(index.cad?.modelspacePlanCount ? '另有 '+e(index.cad.modelspacePlanCount)+' 张 1:1 mm 待审模型空间图，不计入原 A3 图纸数及自动 DWG 分包。' : '')+'完整文件摘要见 manifest.json，模型生成任务和来源分别保留。</p></section>';
+  return '<section class="production-delivery-index"><h3>本次项目交付基线</h3><p>' + e(index.project.name) + ' · 项目版次 ' + index.project.revision + ' · 生产输入保存版次 ' + index.production.revision + '</p><p>' + e(model) + '</p><p>所有文件来自本次冻结输入与实际重算。此为阶段成果，缺项和失败保留；未声明工程批准或完整施工图完成。</p><h3>实际计算书与图纸</h3><div class="production-table-scroll"><table><thead><tr><th>专业</th><th>任务</th><th>本次状态</th><th>计算书</th><th>实际量表与参考几何</th><th>实际图纸</th></tr></thead><tbody>' + rows + '</tbody></table></div><h3>实际模型文件</h3><ul>' + (index.models.length ? index.models.map(model => '<li>' + file(model.name, model.name) + ' · ' + (model.role === 'task-generated-separate-model' ? '独立任务生成模型，未自动回写原 BIM' : '来源模型协调成果') + '</li>').join('') : '<li>未生成 BIM 模型</li>') + '</ul><h3>待补与待修正</h3><ul>' + (index.issues.length ? index.issues.map(issue => '<li>' + e(issue.message) + '</li>').join('') : '<li>本次已配置任务无执行阻断；专业完整范围仍须按下列清单继续。</li>') + '</ul><details><summary>各专业尚未完成的设计范围</summary><ul>' + index.coverage.map(coverage => '<li>' + e(coverage.label) + '：' + e(coverage.remainingScope.join('；')) + '</li>').join('') + '</ul></details><p>本包 CAD 已包含 DXF；DWG 转换尚未执行。'+(index.cad?.modelspacePlanCount ? '另有 '+e(index.cad.modelspacePlanCount)+' 张 1:1 mm 待审模型空间图，不计入原 A3 图纸数及自动 DWG 分包。' : '')+'完整文件摘要见 manifest.json，模型生成任务和来源分别保留。</p></section>';
 }
 
 export function renderProductionDeliveryIndex(index) {

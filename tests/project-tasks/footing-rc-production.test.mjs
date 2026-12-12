@@ -62,3 +62,44 @@ test('shear pitch current BIM selection, independent steel term and actual cage 
 test('shear pitch unsupported actions and insufficient candidates block downstream and withhold geometry',async()=>{for(const [params,reason] of [[{shear:-500,orthogonal:1000},'orthogonal-shear-not-covered'],[{shear:-500,torsion:100},'torsion-not-covered']]){const {w}=await pitchFixture(false,params),r=await run(w);assert.equal(r.status,'requires-correction',JSON.stringify(r.error));assert.ok(r.result.results.analysis.reasons.includes(reason));assert.equal(r.result.results.analysis.selectedCage,null);assert.equal(r.result.diagrams.length,0);}const {w}=await pitchFixture();w.tasks[0].input.replay.candidates=w.tasks[0].input.replay.candidates.slice(0,1);const dep=structuredClone(w.tasks[0]);dep.id='dependent';dep.dependsOn=['shear-pitch'];w.tasks.push(dep);const r=await runDesignProduction(w);assert.equal(r.tasks[0].status,'requires-correction');assert.equal(r.tasks[0].result.results.analysis.selectedCage,null);assert.equal(r.tasks[1].status,'blocked');});
 test('shear pitch rejects stale selection, omitted object and changed current BIM',async()=>{for(const change of [w=>w.tasks[0].input.replay.expectedSelectionSHA256='0'.repeat(64),w=>w.tasks[0].objectIds.pop(),w=>w.tasks[0].bindings=[],w=>w.tasks[0].input.replay.selectionInput.section.widthMm=301]){const {w}=await pitchFixture();change(w);assert.equal((await run(w)).status,'blocked');}const {w}=await pitchFixture();w.project.revision++;assert.equal((await run(w)).status,'stale');});
 test('shear pitch actual delivery binds OBJ, tables and reference projections',async()=>{const {w}=await pitchFixture(),d=await createProductionDelivery(w,{createdAt:'2026-12-12T00:00:00Z'}),f=new Map(d.files.map(x=>[x.name,x.content])),stem='tasks/shear-pitch/';assert.equal(d.report.tasks[0].status,'calculated');const a=d.report.tasks[0].result.results.analysis,g=a.selectedCage.geometry,obj=f.get(stem+'reference-open-cage.obj');assert.equal(obj.split('\n').filter(l=>l.startsWith('o ')).length,20);assert.equal(obj.split('\n').filter(l=>l.startsWith('v ')).length,g.vertices);assert.match(f.get(stem+'tables/shear-pitch-candidates.csv'),/medium/);assert.match(f.get(stem+'calculation-book.html'),/理想钢筋项/);assert.ok(d.sheets.some(s=>s.sourceReferences.some(r=>r.diagramId==='open-cage-section'&&r.sourceCircleCount===4)));for(const m of d.manifest.files)assert.equal(createHash('sha256').update(f.get(m.name)).digest('hex'),m.sha256);assert.equal(listProductionTools().filter(t=>t.id===PITCH).length,1);assert.equal(listProductionTools().length,50);assert.equal(createProductionExample().tasks.length,28);});
+
+import {normalizeDesignProduction} from '../../dist/core/design-production.js';
+import {captureProductionBaseline,createProductionDeliveryIndex,productionDeliveryIndexHTML} from '../../dist/core/project-delivery/production-baseline.js';
+// Actual synthetic source bytes and workspace, without requiring a browser storage engine in this specialist test.
+async function frozenStage(raw){
+ const workspace=normalizeDesignProduction(raw),time='2026-12-12T00:00:00.000Z',projectId='synthetic-index-project',documentId='synthetic-index-model';
+ const platformProject={format:'tensorarchitect-platform-project',schemaVersion:1,id:projectId,name:workspace.name,stage:'design',revision:1,createdAt:time,updatedAt:time,aliases:workspace.project?[{kind:'building',id:documentId,scope:'local'}]:[]};
+ const snapshot={format:'tensorarchitect-platform-workspace',schemaVersion:1,projectId,kind:'production',revision:1,createdAt:time,updatedAt:time,source:null,migrationKey:null,payload:{format:'tensorarchitect-production-session',schemaVersion:1,workspace,editTexts:{},synthetic:true}};
+ const sha=v=>createHash('sha256').update(v).digest('hex'),serialized=JSON.stringify(snapshot),model=JSON.stringify(workspace.project);
+ const baseline=await captureProductionBaseline({workspace,platformProject,selectedBuildingId:workspace.project?documentId:null,buildingRecord:workspace.project?{id:documentId,revision:1,project:workspace.project,bytes:Buffer.byteLength(model),sha256:sha(model)}:null,productionRecord:{...snapshot,bytes:Buffer.byteLength(serialized),sha256:sha(serialized)}});
+ return {workspace,baseline,options:{createdAt:time,projectBaseline:baseline}};
+}
+
+test('same-baseline index exposes actual shear-pitch schedules and reference cage, not physical BIM',async()=>{
+ const {w}=await pitchFixture(),{workspace,options}=await frozenStage(w),packet=await createProductionDelivery(workspace,options),index=packet.deliveryIndex,task=index.tasks[0],files=new Map(packet.files.map(f=>[f.name,f.content]));
+ assert.equal(task.status,'calculated');assert.equal(task.tables.length,packet.report.tasks[0].result.tables.length);assert.ok(task.tables.some(t=>t.id==='shear-pitch-candidates'));assert.equal(task.referenceMeshes.length,1);assert.equal(task.referenceMeshes[0].role,'task-reference-mesh-not-physical-bim');
+ for(const entry of [...task.tables,...task.referenceMeshes]){assert.equal(entry.sha256,createHash('sha256').update(files.get(entry.name)).digest('hex'));assert.equal(entry.bytes,Buffer.byteLength(files.get(entry.name)));assert.ok(files.get('delivery-index.html').includes('href="'+entry.name+'"'));}
+ assert.ok(task.tables.every(t=>t.resultUse==='stage-result'));assert.equal(index.models.some(f=>f.name.endsWith('.obj')),false);assert.equal(index.readyForConstruction,false);assert.equal(index.cad.drawingCount,packet.sheets.length);assert.equal(index.cad.conversionPerformed,false);
+ const actualFiles=packet.files.filter(f=>!['delivery-index.json','delivery-index.html','manifest.json'].includes(f.name)),mesh=task.referenceMeshes[0].name;
+ const verify=files=>createProductionDeliveryIndex({baseline:packet.projectBaseline,report:packet.report,sheets:packet.sheets,files,cadBatches:packet.cadBatches});
+ await assert.rejects(verify(actualFiles.filter(f=>f.name!==mesh)),{code:'MISSING_DELIVERY_FILE'});
+ await assert.rejects(verify([...actualFiles,{name:'tasks/shear-pitch/unlinked.obj',content:'v 0 0 0\n'}]),{code:'DELIVERY_FILE_MISMATCH'});
+ const html=productionDeliveryIndexHTML(index,{links:false});assert.ok(!html.includes('href='));assert.match(html,/非实体BIM/);
+ console.log('indexed cage',JSON.stringify({tables:task.tables.length,rows:task.tables.reduce((n,t)=>n+t.rowCount,0),referenceMeshes:task.referenceMeshes.length,meshBytes:task.referenceMeshes[0].bytes,drawingCount:packet.sheets.length,files:packet.files.length}));
+});
+
+test('actual pump and blocked tasks: table index rejects missing, altered, cross-task and unlinked files',async()=>{
+ const w=createDesignProduction({name:'Synthetic delivery-index pump'});w.tasks=[createProductionTask('plumbing.pump-input-power',{taskId:'pump',example:true}),createProductionTask('plumbing.pump-input-power',{taskId:'pump-blocked'})];
+ const {workspace,baseline,options}=await frozenStage(w),packet=await createProductionDelivery(workspace,options),index=packet.deliveryIndex,good=index.tasks[0],blocked=index.tasks[1];
+ assert.equal(good.status,'calculated');assert.ok(good.tables.length>0);assert.equal(blocked.status,'blocked');assert.deepEqual(blocked.tables,[]);assert.deepEqual(blocked.referenceMeshes,[]);assert.equal(blocked.tablesManifest,null);
+ const files=packet.files.filter(f=>!['delivery-index.json','delivery-index.html','manifest.json'].includes(f.name)),name=good.tables[0].name;
+ const verify=files=>createProductionDeliveryIndex({baseline,report:packet.report,sheets:packet.sheets,files,cadBatches:packet.cadBatches});
+ assert.deepEqual(await verify(files),index);
+ await assert.rejects(verify(files.filter(f=>f.name!==name)),{code:'MISSING_DELIVERY_FILE'});
+ await assert.rejects(verify(files.map(f=>f.name===name?{...f,content:f.content+'tampered'}:f)),{code:'DELIVERY_FILE_MISMATCH'});
+ await assert.rejects(verify(files.map(f=>f.name===good.tablesManifest?{...f,content:'[]\n'}:f)),{code:'DELIVERY_FILE_MISMATCH'});
+ await assert.rejects(verify([...files,{name:'tasks/pump/tables/unlinked.csv',content:'unlinked'}]),{code:'DELIVERY_FILE_MISMATCH'});
+ await assert.rejects(verify([...files,{name:'tasks/pump-blocked/reference.obj',content:'v 0 0 0\n'}]),{code:'DELIVERY_FILE_MISMATCH'});
+ await assert.rejects(verify(files.map(f=>f.name===name?{...f,name:'tasks/pump-blocked/tables/'+f.name.split('/').at(-1)}:f)),{code:'MISSING_DELIVERY_FILE'});
+ console.log('indexed pump',JSON.stringify({tables:good.tables.length,rows:good.tables.reduce((n,t)=>n+t.rowCount,0),blocked:blocked.status,negativeCases:6}));
+});
