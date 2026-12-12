@@ -17,3 +17,5 @@ test('combined failure despite all separate checks passing; no synthetic combina
 test('missing, invalid and stale capacities, geometry, identity and rule reject',async()=>{for(const change of [p=>p.expectedSourceModelSHA256='b'.repeat(64),p=>p.expectedSourceRevision=8,p=>p.expectedCalculationSHA256='c'.repeat(64),p=>p.memberId='M2',p=>p.objectId='BIM2',p=>p.sectionId='S2',p=>p.resistance.source='',p=>p.resistance.Vy.source='',p=>p.resistance.T.positive=0,p=>p.resistance.Vy.negative=-1,p=>p.resistance.Vz.positive='10',p=>delete p.resistance.T,p=>p.resistance.rule='code-compliant',p=>p.frameModel.loadCases[0].memberLoads[0].forcePerLength[1]++]){const p=await bind(fixture());change(p);await assert.rejects(()=>check(p));}});
 
 import './rc-link-stations.test.mjs';
+
+import './rc-footing-shear-torsion-envelope.test.mjs';
