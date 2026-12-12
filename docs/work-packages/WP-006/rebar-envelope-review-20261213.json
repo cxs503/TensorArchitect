@@ -1,0 +1,58 @@
+{
+  "format": "tensorarchitect-wp-006-execution-evidence",
+  "date": "2026-12-13",
+  "workPackage": "WP-006",
+  "baseSHA": "f8a252ca6b46ec800fe039055c61b20a7faefc6b",
+  "claim": "#264 comment 7657853855",
+  "sourceBase": "7c93a131e99ff22967a870099988efc2ec51bf97",
+  "sourceArtifact": 16630388586,
+  "sourceArtifactSHA256": "2a69d66c2607498b64e8971619ec4fce4dcd73ace8ce63b51b1aac3a7b06f5e2",
+  "sourceAndVendorCRC": "passed",
+  "assetDigests": 967,
+  "publishChecksums": 10,
+  "sourceBlobBefore": "a72f3baf6d5e6594138a30421ddae7efcb59be83",
+  "testBlobBefore": "e126ff09f91acb51a9517d233626b499b91b43bf",
+  "sourceBlobAfter": "f73385d13785c8c7fc4d91c9e1e272b0f0c4bb87",
+  "testBlobAfter": "1d04470aa18d95a6ed34f20c1fd95b69f9294172",
+  "commands": [
+    "node --test --test-name-pattern='straight rebar envelope review|current explicit straight bars|no implicit host selection|tampered additive result|distinct hosts compose' tests/production-advanced-integration.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "actual": {
+    "node": "22.16.0",
+    "targeted": {
+      "passed": 5,
+      "failed": 0
+    },
+    "initial": {
+      "passed": 1,
+      "failed": 1,
+      "reason": "synthetic host IDs not present; corrected fixture to actual existing host IDs, original rejection retained"
+    },
+    "planCheck": "passed recovered source",
+    "planRenderCheck": "passed recovered source",
+    "crossingCylinderIndependent": {
+      "method": "cadquery OCCT solid Boolean, orthogonal 20mm diameter cylinders 2m long; 30mm offset control",
+      "volumeM3": 0.000005333341249841852,
+      "analyticM3": 0.000005333333333333334,
+      "offsetVolumeM3": 0
+    },
+    "candidate": {
+      "bars": 4,
+      "checkedPairs": 6,
+      "clearForDeclaredEnvelope": true
+    },
+    "crossHostAndCrossLevel": {
+      "candidateExistingPairs": 2,
+      "potentialContacts": 1,
+      "axisDistanceM": 0
+    }
+  },
+  "limitations": [
+    "Conservative finite capsule, not flat-ended cylinder Boolean for every product pair; contact is an open issue, not net quantity deduction.",
+    "Only selected native straight bars against live native straight bars; no host containment, bent bars, federated references, cover/anchorage, regulatory or professional approval; no automatic model adoption.",
+    "Pair budget 100000, retained issues at most 1000 with explicit truncation; unresolved never treated as clear.",
+    "Recovered exact prior source; current base changed only HVAC paths, exact two original blobs matched; full exact PR CI pending."
+  ]
+}
