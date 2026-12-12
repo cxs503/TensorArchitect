@@ -1,0 +1,78 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7657153176",
+  "baseSha": "7c93a131e99ff22967a870099988efc2ec51bf97",
+  "closedGap": "Recompute current directed outdoor/exhaust BIM route resistance, bind source conditions, transfer four ducts and two passive components to the existing single-fan loop; preserve actual velocity/range and source room service floors. No manual external groups.",
+  "sample": "Public synthetic two-room model; same exterior pressure, passive path declaration, explicit other path coefficients and constructed fan curves. No manufacturer or project approval.",
+  "execution": {
+    "node": "22.16.0",
+    "command": "TA_EXTERNAL_LOOP_OUTPUT=/tmp/mep-current/output node --test tests/hvac/external-loop-adapter.test.mjs",
+    "passed": 19,
+    "failed": 0,
+    "newTests": 3,
+    "independentCases": 12,
+    "independentCoefficientComparisons": 72,
+    "maxScaledError": 1.7763568394002505e-14,
+    "criterion": "abs(actual-expected)/max(1,abs(expected)) <= 1e-9",
+    "invalidRejected": 9,
+    "correctionCases": 2,
+    "sourceGitBlob": "f873f338d7dc22e814bf64ecb1828230b8140cef",
+    "testGitBlob": "e1706bd80585ace49861c1a5b62446a0429f376d",
+    "directDependencies": {
+      "dist/core/hvac/outdoor-exhaust-pressure.js": "64b00286ba6961e2fe30cf4c09ad6b92600e9dc7",
+      "dist/core/hvac/outdoor-exhaust-route.js": "152f814e0b4ae9c65a150a693fe851ec3c3cfbc6",
+      "dist/core/hvac/single-fan-air-loop.js": "a3a5a5d9a48013fe63fc96ce50da0e27dcb50b0b",
+      "tests/hvac/outdoor-exhaust-route.test.mjs": "e5bc62ccb43d51f229b096f609200c755159d1cc"
+    },
+    "sourceArchive": {
+      "artifactId": 16630388586,
+      "sha256": "2a69d66c2607498b64e8971619ec4fce4dcd73ace8ce63b51b1aac3a7b06f5e2",
+      "mainCI": 49006266516
+    },
+    "planning": "npm run plan:check and npm run plan:render -- --check both exit 0 in recovered public source tree; PR changed-file scope not checked locally.",
+    "failures": [
+      "git ls-remote exit 128 DNS; isolated recovered archive, not native git worktree",
+      "Nominal independent pressure trial status requires-correction; trial fans are deliberately not part of the passive single-fan loop, and that status is retained. Their actual installed suitability is not established.",
+      "No full exact local regression or CAD acceptance; root registration pending integration owner."
+    ]
+  },
+  "nominal": {
+    "supplyFlowM3S": 0.3636275001795663,
+    "fanPressurePa": 28.909117499461303,
+    "shaftPowerW": 21.024300257452936,
+    "outdoorFraction": 0.6180216360146601,
+    "referenceOutdoorFraction": 0.35,
+    "outdoorDryAirKgS": 0.27342297394218923,
+    "totalDryAirKgS": 0.44241650778663577,
+    "massResidualKgS": 2.7755575615628914e-17,
+    "maxPressureResidualPa": 1.7763568394002505e-15,
+    "roomSupplyFlowM3S": [
+      0.19741061742571017,
+      0.16621688275385615
+    ],
+    "uncoveredSpaces": 20,
+    "inputSHA256": "7266e96f9b02876774de4c259a09a7b71d1e4b6e7cc0e4ff96fe170d56af567c",
+    "trialFansNotUsed": true
+  },
+  "actualLocalArtifacts": {
+    "loop-rooms.csv": "499402d389c637c9eeb5a2ca1855f88890e52c693aecb0461c81821008fb5bb2",
+    "input.json": "a9e41035bb34ecfcd0d37f364d324e571cd251bb3a603cf0ac302ac9517afea2",
+    "external-loop-source-coefficients.csv": "67c23e73cf36d4c3b33431c61f573e26b72e0e5b3ad0054db246b5df44b53878",
+    "loop-components.csv": "0cb0f65bcf2d3daa5e2653b625f5e041e9e786d7d409e0bf7b969d0ce99599d0",
+    "calculation.json": "3b42f62ada86f195a8417d5e6630992ae7679e9cb33e6ed83ef6fc32df059778"
+  },
+  "limitations": [
+    "Only equal exterior pressure and explicit passive component assumptions; nonzero offset rejected, not erased. Actual wind, stack, exterior intake location, installed fans and internal AHU port geometry not validated.",
+    "Return, supply and internal resistance remain explicit in this adapter; independent of pending return adapter #292. No thermal recomputation at new flow/fraction, annual energy, full building, CAD acceptance or construction approval.",
+    "Only integration owner may register root tests, combine adapters, merge and publish after exact full CI."
+  ],
+  "next": "Combine source-bound return and external path adapters without duplicating their calculation contracts; transfer supply parameters and verify AHU ports and thermal recalculation."
+}
