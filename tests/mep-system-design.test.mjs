@@ -282,3 +282,9 @@ import './hvac/single-fan-air-loop.test.mjs';
 
 // Integration: register the source-bound return-loop adapter in the full MEP gate.
 import './hvac/return-loop-adapter.test.mjs';
+
+// Integration: register source-bound external-loop adapter in the full MEP gate.
+import './hvac/external-loop-adapter.test.mjs';
+
+// Integration: register source-bound supply-loop adapter in the full MEP gate.
+import './hvac/supply-loop-adapter.test.mjs';

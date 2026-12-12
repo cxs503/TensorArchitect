@@ -3,6 +3,7 @@
 import {normalizeBuildingProject,buildingProjectKey} from '../building-project.js';
 import {applyBimCommands,listBimObjects} from '../bim-model.js';
 import {hashJSON,clone} from '../production-data.js';
+import {segmentSegmentDistance} from '../mep-layout/pipe-clearance.js';
 
 const TOOL='structure.rc.detailing.straight';
 const property=(bar,name)=>bar.properties.find(p=>p.set==='TA_Reinforcement'&&p.name===name)?.value;
@@ -42,5 +43,29 @@ export async function assembleStraightRebarCandidate(workspace,report){
  const project=applyBimCommands(base,additions.map(value=>({op:'add',collection:'elements',value})),{expectedRevision:base.revision});
  receipt.status='reference-candidate-generated';receipt.candidateProjectSHA256=await hashJSON(project);receipt.candidateProjectKey=buildingProjectKey(project);receipt.candidateRevision=project.revision;
  receipt.accepted=eligible.map(c=>({taskId:c.task.id,hostId:c.hostId,inputSHA256:c.task.inputSHA256,resultSHA256:c.task.resultSHA256,calculationSHA256:c.calculationSHA256,barIds:c.bars.map(b=>b.id)}));
+ receipt.envelopeReview=screenStraightRebarCandidate(project,additions.map(b=>b.id));
  return {project:clone(project),receipt};
+}
+
+/** Conservative finite capsule screen for selected native straight reinforcement.
+ * A flat-ended cylinder is contained by its capsule. Contact is a review issue,
+ * not a proven solid collision or a quantity deduction. No model adoption. */
+export function screenStraightRebarCandidate(input,selectedIds){
+ const p=normalizeBuildingProject(input),selected=new Set(selectedIds);
+ if(!selected.size||selected.size!==selectedIds.length||!p.bim)reject('Explicit unique reinforcement candidate IDs required');
+ const bars=p.bim.elements.filter(e=>e.category==='rebar'&&e.phase!=='demolished');
+ if([...selected].some(id=>!bars.some(b=>b.id===id)))reject('Selected live reinforcement candidate missing');
+ const levels=new Map(p.levels.map(l=>[l.id,l])),buildings=new Map(p.buildings.map(b=>[b.id,b]));
+ const out={scope:'selected-candidate-to-live-native-straight-bars-only',method:'finite-axis-capsule-conservative',toleranceM:1e-8,selectedCount:selected.size,liveBarCount:bars.length,pairCount:selected.size*(bars.length-selected.size)+selected.size*(selected.size-1)/2,checkedPairs:0,issueCount:0,issues:[],scopeClear:false,status:'requires-review',engineeringApproved:false,readyForConstruction:false};
+ if(out.pairCount>100000){out.status='pair-budget-exceeded';return out;}
+ const world=bars.map(b=>{const l=levels.get(b.levelId),building=buildings.get(l.buildingId),g=b.geometry,o=[building.x,building.y,l.elevation],start=g.start.map((v,i)=>v+o[i]),end=g.end.map((v,i)=>v+o[i]);return {id:b.id,hostId:property(b,'HostId')??null,start,end,radius:g.diameter/2};});
+ if(world.some(b=>[...b.start,...b.end].some(v=>!Number.isFinite(v)||Math.abs(v)>100000)||Math.hypot(...b.start.map((v,i)=>v-b.end[i]))<1e-6)){out.status='unsupported-world-axis';return out;}
+ for(let i=0;i<world.length;i++)for(let j=i+1;j<world.length;j++){
+  const a=world[i],b=world[j];if(!selected.has(a.id)&&!selected.has(b.id))continue;
+  const d=segmentSegmentDistance(a.start,a.end,b.start,b.end),gap=d.distanceM-a.radius-b.radius;out.checkedPairs++;
+  if(gap<=out.toleranceM){out.issueCount++;if(out.issues.length<1000)out.issues.push({objectIds:[a.id,b.id],hostIds:[a.hostId,b.hostId],axisDistanceM:d.distanceM,envelopeGapM:gap,witnessPointsM:[d.aPointM,d.bPointM]});}
+ }
+ out.issuesTruncated=out.issueCount>out.issues.length;
+ out.scopeClear=out.checkedPairs===out.pairCount&&out.issueCount===0;
+ out.status=out.scopeClear?'clear-for-declared-envelope':'potential-envelope-contact';return out;
 }
