@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-12",
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7652845296",
+  "base": "faf9572c22f70377e2e6365c94716f2e306d203d",
+  "scope": "Public synthetic same native BIM and shared coupled plate-wall-frame-footing action schedule; selected slab and wall only. No real engineering approval.",
+  "input": "Existing native slab fixture extended with an authored solid wall on the same level; actual bilateral footing, two load cases, four Q4 plate cells and wall membrane replay through the existing binders; explicit synthetic design parameters.",
+  "sourceArchive": {
+    "run": 48976951401,
+    "artifact": 16618690359,
+    "sha256": "f5451472b2d5131641c98a5419a0df6c481aae1683b9ddaed927ebb084c3de21",
+    "source": "659e0be84a6d82dfc5806a668be018eda8c5f0d3",
+    "tree": "d5003d9d1f4bf7c817f6d6da88cd3c6f7f09bf4c",
+    "merged284SameTree": "c058db079c6fdd8f6d2c0fa327a3182b1ffb024d",
+    "baseDiff": "three added HVAC files only; not recovered in local archive"
+  },
+  "actual": {
+    "node": "22.16.0",
+    "command": "node --test tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs tests/structural-detailing/rc-wall-membrane-bar-schedule.test.mjs",
+    "pass": 20,
+    "fail": 0,
+    "newActualReplayTest": 1,
+    "logSHA256": "7862af7238d13a3e4803f3eb8c9dced7badd94abfa8c9a6d4549de38286b91f0",
+    "nominalQuantity": {
+      "count": 98,
+      "lengthMm": 215060,
+      "massKg": 132.59256728090034
+    },
+    "independentReference": "215060 * pi * 25 * 7850 / 1e9 kg",
+    "scopeSHA256": "49f6a50690fae3bd1f99806c77f7782e42319cdb5a28c7a905f7dcc586158d30",
+    "objectsSHA256": "e358385025c0da1b656214f0a98f2b5421aa6e97adef857e7ac7a111be2f88fb",
+    "rejectedMutations": 9,
+    "actualNoCandidateWithholdsWholeBatch": true,
+    "orderInvariant": true,
+    "planCheck": "pass",
+    "planRenderCheck": "pass"
+  },
+  "testedBlobs": {
+    "dist/core/structural-detailing/rc-surface-bar-reference.js": "edeb02e2fff739c471602a4a7c0c1924f808ffe2",
+    "tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs": "4d77cf3217cb5f43c4f5db97b1e7811e8a646d24"
+  },
+  "limitations": [
+    "Git direct DNS failed exit128; isolated recovered source and vendor archive, not complete latest worktree or full current CI.",
+    "Batch budget implemented; no new dedicated oversized-budget or cross-object ID test this round. Completeness limited to caller's explicit selected scope. Digest consistency does not authenticate external receipts. No cross-bar clash, native BIM writeback, CAD file readback, code compliance or whole-building verification.",
+    "Current main verify failure 48978418297; integration owner handles shared registration. No shared changes or publication."
+  ],
+  "handoff": "Integration owner calls buildRcSurfaceBarBatch with freshly replayed wall/slab bindings and explicit current scope and schedule digest; use per-object same-source meshes/tables/projections and quantity only if entire selected batch succeeds; preserve diagnostics and remaining whole-building coverage."
+}

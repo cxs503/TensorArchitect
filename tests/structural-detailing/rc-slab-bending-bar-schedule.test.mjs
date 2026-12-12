@@ -26,10 +26,11 @@ test('nine-cell mesh refinement preserves object quantities and rejects an inter
 import {createBimDemoProject} from '../../dist/core/bim-model.js';
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {bindRcBimSlabBars} from '../../dist/core/structural-detailing/rc-bim-slab-bars.js';
-async function nativeSlab(mode,n=2,kind='box'){
+async function nativeSlab(mode,n=2,kind='box',withWall=false){
  const project=createBimDemoProject({id:'SYNTHETIC-SLAB-BARS'}),b=project.buildings[0],l=project.levels[0],x=b.x+3,y=b.y+4,z=l.elevation;
  const g=kind==='box'?{kind:'box',x:5,y:4,width:2,depth:2,z:2.95,height:.1,rotation:90}:{kind:'extrusion',profile:[[3,4],[5,4],[5,6],[3,6]],holes:[],z:2.95,height:.1};
  project.bim.elements.push({id:'SLAB',name:'Synthetic slab',category:'slab',levelId:l.id,typeId:'TYPE-SLAB',materialId:'MAT-CONCRETE',phase:'new',geometry:g});
+ if(withWall){const a=project.bim.authoring=emptyAuthoringData();a.nodes=[{id:'wall-a',buildingId:b.id,x:3,y:4},{id:'wall-b',buildingId:b.id,x:5,y:4}];a.walls=[{id:'WALL',levelId:l.id,startNodeId:'wall-a',endNodeId:'wall-b',heightMode:'fixed',height:3,thickness:.1,materialId:'MAT-CONCRETE',kind:'internal'}];}
  const normalized=normalizeBuildingProject(project),digest=await hashJSON(normalized),replay=await meshFixture(mode,n),s=replay.scheduleInput;
  s.expectedSourceModelSHA256=digest;s.expectedSourceRevision=normalized.revision;
  const point=([u,v,w])=>[u+x,v+y,w+z];
@@ -66,4 +67,33 @@ test('current replayed native slab to same-source reference solids, schedule and
   assert.ok(r.projections.every(x=>x.rows.length===44));assert.equal(r.readyForConstruction,false);
  }
  const p=await nativeSlab(false,2,'extrusion');p.replay.design.minimumAreaMm2PerM=1e5;const b=await bindRcBimSlabBars(p),r=await buildRcSurfaceBarReference(b,await hashJSON(b));assert.equal(r.status,'requires-correction');assert.equal(r.geometry,null);assert.equal(r.quantity,null);assert.equal(r.projections,null);
+});
+
+import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
+import {bindRcBimWallBars} from '../../dist/core/structural-detailing/rc-bim-wall-bars.js';
+import {buildRcSurfaceBarBatch} from '../../dist/core/structural-detailing/rc-surface-bar-reference.js';
+test('one current BIM and coupled schedule: selected slab/wall batch, independent quantities and fail-closed scope',async()=>{
+ const p=await nativeSlab(false,2,'extrusion',true),w={...p,replay:{format:'tensorarchitect-rc-wall-membrane-bars',schemaVersion:1,objectId:'WALL',scheduleInput:p.replay.scheduleInput,expectedScheduleSHA256:p.replay.expectedScheduleSHA256,design:{effectiveStressMPa:100,yieldMPa:400,minimumUAreaMm2PerM:600,minimumVAreaMm2PerM:600,coverMm:15,minimumGapMm:2,maximumPitchMm:300,densityKgM3:7850,steelSource:src,detailSource:src,modelSource:src,midplaneSource:src,densitySource:src},candidates:[300,200,100,20].map(s=>({id:'P'+s,diameterMm:10,maximumPitchMm:s,source:src}))}};
+ const bindings=[await bindRcBimSlabBars(p),await bindRcBimWallBars(w)],a=bindings[0].association;
+ const scope={projectKey:a.projectKey,projectSHA256:a.projectSHA256,sourceRevision:a.sourceRevision,scheduleSHA256:bindings[0].analysis.scheduleSHA256,objects:await Promise.all(bindings.map(async(b,i)=>({objectId:b.association.objectId,kind:i?'wall':'slab',bindingSHA256:await hashJSON(b)})))};
+ const r=await buildRcSurfaceBarBatch(scope,bindings);assert.equal(r.status,'nominal-reference-calculated');assert.equal(r.quantity.count,98);near(r.quantity.lengthMm,215060);near(r.quantity.massKg,215060*Math.PI*25*7850/1e9);assert.equal(r.objectsSHA256,await hashJSON(r.objects));assert.equal(r.objects.length,2);assert.equal(r.wholeBuildingVerified,false);assert.equal(r.physicalBIMWriteback,false);assert.equal(r.readyForConstruction,false);
+ const reversed=await buildRcSurfaceBarBatch({...scope,objects:scope.objects.slice().reverse()},bindings.slice().reverse());assert.deepEqual(reversed,r);
+ for(const mutate of [s=>s.objects.pop(),s=>s.objects[1]=s.objects[0],s=>s.projectSHA256='b'.repeat(64),s=>s.projectKey='OTHER',s=>s.sourceRevision++,s=>s.scheduleSHA256='b'.repeat(64),s=>s.objects[0].bindingSHA256='b'.repeat(64),s=>s.objects[0].kind='wall']){const q=structuredClone(scope);mutate(q);await assert.rejects(()=>buildRcSurfaceBarBatch(q,bindings));}
+ await assert.rejects(()=>buildRcSurfaceBarBatch(scope,[bindings[0],bindings[0]]));
+ const blocked=structuredClone(w);blocked.replay.design.minimumUAreaMm2PerM=1e5;const bw=await bindRcBimWallBars(blocked),q=structuredClone(scope);q.objects[1].bindingSHA256=await hashJSON(bw);const br=await buildRcSurfaceBarBatch(q,[bindings[0],bw]);assert.equal(br.status,'requires-correction');assert.equal(br.objects,null);assert.equal(br.quantity,null);assert.equal(br.objectsSHA256,null);assert.equal(br.statusRows[1].status,'requires-correction');
+ // Real dense replay: individually admissible 128-side meshes, aggregate over budget.
+ const dp=structuredClone(p),dw=structuredClone(w);dp.replay.design.minimumAreaMm2PerM=700;dw.replay.design.minimumUAreaMm2PerM=1000;dw.replay.design.minimumVAreaMm2PerM=1000;
+ const dense=[await bindRcBimSlabBars(dp),await bindRcBimWallBars(dw)],ds=structuredClone(scope);
+ for(let i=0;i<2;i++)ds.objects[i].bindingSHA256=await hashJSON(dense[i]);
+ const counts=dense.map(b=>b.analysis.bars.length);assert.ok(counts.every(n=>n*256<=40000&&n*508<=80000));assert.ok(counts.reduce((s,n)=>s+n,0)*256>40000);
+ for(let i=0;i<2;i++)assert.equal((await buildRcSurfaceBarReference(dense[i],ds.objects[i].bindingSHA256,128)).status,'nominal-reference-calculated');
+ await assert.rejects(()=>buildRcSurfaceBarBatch(ds,dense,128),/Batch reference mesh budget/);
+ const coarse=await buildRcSurfaceBarBatch(ds,dense,64);assert.equal(coarse.quantity.count,counts.reduce((s,n)=>s+n,0));
+ // Deliberate corrupt receipt, with hashes refreshed: local IDs remain unique but global ID must fail.
+ const duplicate=structuredClone(bindings);duplicate[1].analysis.bars[0].id=duplicate[0].analysis.bars[0].id;duplicate[1].analysisSHA256=await hashJSON(duplicate[1].analysis);
+ const cs=structuredClone(scope);cs.objects[1].bindingSHA256=await hashJSON(duplicate[1]);
+ assert.equal((await buildRcSurfaceBarReference(duplicate[1],cs.objects[1].bindingSHA256)).status,'nominal-reference-calculated');
+ await assert.rejects(()=>buildRcSurfaceBarBatch(cs,duplicate),/Duplicate cross-object bar ID/);
+ console.log('batch budget dense counts',counts,'64-side total',coarse.quantity.count,'128-side rejected; cross-object duplicate rejected');
+ console.log('same-schedule batch',r.quantity,'scope',r.scopeSHA256,'objects',r.objectsSHA256);
 });
