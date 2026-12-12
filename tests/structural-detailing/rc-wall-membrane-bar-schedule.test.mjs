@@ -47,3 +47,15 @@ test('stale and rehashed native geometry, opening and demolished host fail befor
  }
  const no=structuredClone(p);no.replay.design.minimumUAreaMm2PerM=1e5;const r=await bindRcBimWallBars(no);assert.equal(r.status,'requires-correction');assert.equal(r.analysis.bars,null);assert.equal(r.analysis.quantities,null);assert.equal(r.readyForConstruction,false);
 });
+
+import {buildRcSurfaceBarReference} from '../../dist/core/structural-detailing/rc-surface-bar-reference.js';
+test('current replayed native wall to same-source reference solids, schedule and orthogonal projections',async()=>{
+ for(const [mode,axis] of [[true,'+X'],[false,'+Y']]){
+  const p=await nativeFixture(mode,axis),binding=await bindRcBimWallBars(p),r=await buildRcSurfaceBarReference(binding,await hashJSON(binding));
+  assert.equal(r.status,'nominal-reference-calculated');assert.equal(r.projectSHA256,p.expectedProjectSHA256);assert.equal(r.objectId,'WALL');assert.equal(r.analysisSHA256,binding.analysisSHA256);assert.equal(r.geometry.solids.length,54);assert.equal(r.quantity.count,54);near(r.quantity.massKg,Math.PI*25*128380*7850/1e9);
+  assert.equal(r.geometrySHA256,await hashJSON(r.geometry));assert.equal(r.scheduleRowsSHA256,await hashJSON(r.schedule));assert.equal(r.projectionsSHA256,await hashJSON(r.projections));
+  for(let i=0;i<54;i++){const b=binding.analysis.bars[i],s=r.geometry.solids[i];assert.equal(s.id,b.id);assert.deepEqual(s.startMm,b.startMm);assert.deepEqual(s.endMm,b.endMm);assert.equal(s.mesh.verticesMm.length,128);assert.equal(s.mesh.triangles.length,252);}
+  assert.ok(r.projections.every(x=>x.rows.length===54));assert.equal(r.readyForConstruction,false);
+ }
+ const p=await nativeFixture(false);p.replay.design.minimumUAreaMm2PerM=1e5;const b=await bindRcBimWallBars(p),r=await buildRcSurfaceBarReference(b,await hashJSON(b));assert.equal(r.status,'requires-correction');assert.equal(r.geometry,null);assert.equal(r.quantity,null);assert.equal(r.projections,null);
+});
