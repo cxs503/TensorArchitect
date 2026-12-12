@@ -1,0 +1,110 @@
+{
+  "workPackage": "WP-011",
+  "requirement": "REQ-015",
+  "scenario": "SCN-008",
+  "date": "2026-12-12",
+  "baseline": "fe22f10962db18b864befa4f3fecfcb2d2f4a069",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7642904835",
+  "scope": "Source-replayed soil-coupled member with selected longitudinal solids, ideal closed transverse steel demand, admitted station layout, same-object reference geometry, editable schedule data and nominal quantities.",
+  "inputPolicy": "Public synthetic fixture only. All conditions explicitly supplied; no project inputs or normative assumptions.",
+  "verification": {
+    "runtime": "Node v22.16.0",
+    "specialistCommand": "node --test tests/structural-detailing/rc-footing-closed-cage.test.mjs",
+    "specialist": {
+      "pass": 6,
+      "fail": 0
+    },
+    "relatedCommand": "node --test tests/structural-detailing/rc-footing-closed-cage.test.mjs tests/structural-detailing/rc-footing-u-link-shear-pitch.test.mjs tests/structural-detailing/rc-footing-shear-torsion-envelope.test.mjs tests/structural-detailing/rc-footing-longitudinal-selection.test.mjs tests/structural-detailing/rc-u-link-geometry.test.mjs",
+    "related": {
+      "pass": 35,
+      "fail": 0
+    },
+    "planning": {
+      "check": "passed on restored source",
+      "renderCheck": "passed on restored source"
+    },
+    "sourceRecovery": "Git direct DNS failed exit 128; recovered public source/vendor from 830547c CI artifact and overlaid exact newer runtime blobs. 36/37 inspected existing dependency/planning/test blobs matched fixed main; rc-u-link-geometry.test.mjs wrapper is older (8ec4df0fa91ad3be970a2643ad9eb1a3ebaaa660 versus 3bc6439a2c161643d7c64a633c59a447d9de6d33). This is not a complete exact-main worktree or full root CI.",
+    "testedBlobs": {
+      "solver": "d3f3ab4b7a47dbc7d8d7cbb0ecbf8bb2ba568641",
+      "test": "ef91d05c740fac6b963029a1242a22272ed30b85"
+    },
+    "retainedFailure": {
+      "firstRun": {
+        "pass": 0,
+        "fail": 5,
+        "causes": [
+          "Full contact not demonstrated: tensile corner pressure; nonlinear contact required",
+          "Coupled footing equilibrium or energy verification failed"
+        ],
+        "disposition": "Original synthetic load combination outside upstream solver acceptance; changed the explicit public fixture, not solver or tolerances. Initial case is not demonstrated."
+      },
+      "secondRun": {
+        "pass": 5,
+        "fail": 0
+      },
+      "thirdRun": {
+        "pass": 6,
+        "fail": 0,
+        "meshVolumeRelativeError": 0.025987482714122767
+      },
+      "fourthRun": {
+        "pass": 6,
+        "fail": 0,
+        "meshVolumeRelativeError": 0.002100289531449695
+      }
+    },
+    "priorMergedPR240": {
+      "ci": "https://github.com/cxs503/TensorArchitect/actions/runs/48917981815",
+      "pass": 2301,
+      "fail": 1,
+      "reportedFailure": "missing electrical/radial-thermal-duty.test.mjs registration",
+      "ownerAction": "Shared integration scope; do not alter it here."
+    }
+  },
+  "results": {
+    "bothFootingModes": {
+      "VxN": -599.9999999999756,
+      "VyN": 200.0000000000005,
+      "torqueNmm": 100000.00000000001,
+      "referencePitchLimitMm": 152.83423720166564,
+      "selectedPitchMm": 100,
+      "hoopCount": 30,
+      "hoopMassKg": 23.77979886414804,
+      "totalMassKg": 34.43356787100174,
+      "vertices": 77056,
+      "triangles": 154096,
+      "meshVolumeRelativeError": 0.002100289531449695,
+      "minimumInnerMarginMm": 33
+    },
+    "sharedColumn": {
+      "before": {
+        "N": -982.1863732880845,
+        "Vy": 2.326024638837462e-12,
+        "Vz": -1.3552527156068805e-13,
+        "T": 0,
+        "My": 35.627253423777994,
+        "Mz": -1.8048545072445152e-12
+      },
+      "after": {
+        "N": -1477.820825376391,
+        "Vy": -9.527691763367324,
+        "Vz": -1.3552527156068805e-13,
+        "T": 0,
+        "My": 30.10190360723224,
+        "Mz": 17.074597696887135
+      },
+      "change": "Plate element pressure 2000 Pa; wall node load [200,-100]; old recovery rejected; same-object schedule digest changes."
+    },
+    "negative": "12 invalid mutations, non-demonstrated pitch, end offset, cover, inner envelope, absent longitudinal candidate, zero force spacing; no deliverable on failed admissibility."
+  },
+  "handoff": {
+    "draft": true,
+    "registration": "Integration owner must register the new specialist test in existing test hierarchy, rerun exact full CI, and connect the same production task to object/schedule/BIM/CAD/quantity artifacts.",
+    "limitations": [
+      "No regulatory or full-building approval.",
+      "No longitudinal torsion, concrete strut, force transfer, bond, anchorage, fabrication lap or end-joint verification.",
+      "No physical BIM write-back or CAD drawing generation; returned schedule is reference geometry data.",
+      "No private real project data, merge or deployment."
+    ]
+  }
+}
