@@ -156,3 +156,17 @@ test('distinct hosts compose once while colliding bar IDs reject all affected al
  let r=await runDesignProduction(w),c=await assembleStraightRebarCandidate(w,r);assert.equal(c.receipt.accepted.length,2);assert.equal(c.project.revision,w.project.revision+1);assert.equal(c.project.bim.elements.filter(x=>x.category==='rebar').length,8);
  t.input.layout.idPrefix=w.tasks[0].input.layout.idPrefix;r=await runDesignProduction(w);c=await assembleStraightRebarCandidate(w,r);assert.equal(c.project,null);assert.equal(c.receipt.excluded.filter(x=>x.reason==='duplicate-generated-bar-id').length,2);
 });
+
+import {screenStraightRebarCandidate} from '../dist/core/project-delivery/reinforcement-candidate.js';
+test('straight rebar envelope review covers cross-host and cross-level axes without adopting a model',async()=>{
+ const w=rebarCandidateWorkspace(),r=await runDesignProduction(w),c=await assembleStraightRebarCandidate(w,r),p=structuredClone(c.project),seed=p.bim.elements.find(e=>e.category==='rebar');
+ assert.equal(c.receipt.envelopeReview.selectedCount,4);assert.equal(c.receipt.envelopeReview.checkedPairs,6);assert.equal(c.receipt.envelopeReview.scopeClear,true);
+ const l=p.levels.find(x=>x.id===seed.levelId),other=p.levels.find(x=>x.id!==l.id&&x.buildingId===l.buildingId);assert.ok(other);
+ const bar=(id,levelId,start,end,hostId)=>{const b=structuredClone(seed);b.id=b.name=id;b.levelId=levelId;b.geometry.start=start;b.geometry.end=end;b.properties.find(x=>x.set==='TA_Reinforcement'&&x.name==='HostId').value=hostId;return b;};
+ const hostA=seed.properties.find(x=>x.set==='TA_Reinforcement'&&x.name==='HostId').value,hostB=p.bim.elements.find(e=>e.category==='beam'&&e.id!==hostA).id;
+ const A=bar('REVIEW-A',l.id,[0,0,0],[2,0,0],hostA),B=bar('REVIEW-B',other.id,[1,-1,l.elevation-other.elevation],[1,1,l.elevation-other.elevation],hostB),C=bar('REVIEW-C',l.id,[0,1,0],[2,1,0],hostA);
+ p.bim.elements=p.bim.elements.filter(e=>e.category!=='rebar').concat(A,B,C);const before=structuredClone(p),screen=screenStraightRebarCandidate(p,[A.id]);
+ assert.deepEqual(p,before);assert.equal(screen.pairCount,2);assert.equal(screen.checkedPairs,2);assert.equal(screen.issueCount,1);assert.equal(screen.scopeClear,false);assert.deepEqual(screen.issues[0].hostIds,[hostA,hostB]);assert.ok(screen.issues[0].axisDistanceM<1e-10);assert.ok(Math.abs(screen.issues[0].envelopeGapM+seed.geometry.diameter)<1e-10);assert.equal(screen.engineeringApproved,false);
+ B.phase='demolished';assert.equal(screenStraightRebarCandidate(p,[A.id]).scopeClear,true);assert.throws(()=>screenStraightRebarCandidate(p,[B.id]),/missing/);assert.throws(()=>screenStraightRebarCandidate(p,[A.id,A.id]),/unique/);
+ B.phase='existing';B.geometry.start[2]+=.03;B.geometry.end[2]+=.03;assert.equal(screenStraightRebarCandidate(p,[A.id]).scopeClear,true);
+});
