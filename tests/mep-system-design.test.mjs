@@ -285,3 +285,6 @@ import './hvac/return-loop-adapter.test.mjs';
 
 // Integration: register source-bound external-loop adapter in the full MEP gate.
 import './hvac/external-loop-adapter.test.mjs';
+
+// Integration: register source-bound supply-loop adapter in the full MEP gate.
+import './hvac/supply-loop-adapter.test.mjs';
