@@ -1,0 +1,101 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSha": "bd3061e62525bb2da1f06331f76085841627a977",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7645982150",
+  "scope": "Two selected rectangular rooms in public synthetic two-floor project; same current BIM, sourced sensible and moisture loads, minimum total supply, terminal position, fixed-speed fan, uniform terminal supply state. Existing fan-tree production and psychrometric state reused. Not outdoor-air flow, room equilibrium, thermal comfort, controller or equipment sizing approval. Does not cover all rooms.",
+  "method": "Dry air mass flow max(sensible demand / ((1006+1860*w_supply)*(T_room-T_supply)), moisture generation/(w_room-w_supply), minimum total supply / specific volume, previous required supply / specific volume). Both positive cooling and drying potential required. Compare derived required flow to existing solved terminal flow and applicable coefficients; retain original floor source; no lower previous required flow. Require model digest, one room per terminal, same level and center in room and level bounds, supply density consistency. Existing physical fan and duct objects not rewritten.",
+  "acceptance": "16 independent analytic reference networks, 32 room cases; relative error <=1e-10; malformed/stale/missing/wrong bindings, insufficient service; actual drawing export and CSV generation in test.",
+  "execution": {
+    "environment": "Isolated V8 with exact 19 fetched Git source/test blobs; import/export wrappers, plain JSON clone, UTF8/SHA256 adapter (abc known vector verified), minimal assertion adapter. Not native Node.",
+    "registered": 3,
+    "passed": 3,
+    "assertions": 244,
+    "referenceNetworks": 16,
+    "roomCases": 32,
+    "maxRelativeError": 3.101604376754243e-16,
+    "invalidInputsRejected": 12,
+    "initialFailure": "First V8 loader failed before tests due to unsupported ESM re-export in building-project.js. Re-export support added to adapter; actual test bodies then all passed. No production solver or threshold changed.",
+    "followupFailure": "After successful test output, attempt to publish additional calculation JSON/CSV/DXF blobs exceeded tool-call limit. No standalone CAD file publication claimed; current evidence records actual console output and reproducible export test.",
+    "git": "git ls-remote exit 128 DNS resolution failure",
+    "planning": "not run; no full checkout",
+    "fullCI": "not verified"
+  },
+  "nominal": {
+    "supply": {
+      "temperatureC": 14,
+      "relativeHumidity": 0.65,
+      "pressurePa": 101325
+    },
+    "roomRows": [
+      {
+        "spaceId": "L01-P-OFFICE-1",
+        "terminalId": "t0",
+        "levelId": "L01",
+        "sensibleW": 1000,
+        "moistureKgS": 0.0003,
+        "minimumSupplyM3S": 0.08,
+        "sensibleFlowM3S": 0.06728406112250947,
+        "moistureFlowM3S": 0.0482946516232426,
+        "requiredFlowM3S": 0.08,
+        "loadSource": "Public synthetic design condition; not manufacturer or statutory data",
+        "minimumSupplySource": "Public synthetic design condition; not manufacturer or statutory data",
+        "priorTerminalFlowM3S": 0.1,
+        "priorTerminalLimitSource": "Public synthetic design condition; not manufacturer or statutory data",
+        "effectiveRequiredFlowM3S": 0.1,
+        "actualFlowM3S": 0.8297043043848707,
+        "availableSensibleW": 12331.364821665,
+        "availableMoistureRemovalKgS": 0.005154013600869802,
+        "status": "pass-given-inputs"
+      },
+      {
+        "spaceId": "L01-P-OFFICE-5",
+        "terminalId": "t1",
+        "levelId": "L01",
+        "sensibleW": 1500,
+        "moistureKgS": 0.0005,
+        "minimumSupplyM3S": 0.08,
+        "sensibleFlowM3S": 0.1009260916837642,
+        "moistureFlowM3S": 0.08049108603873768,
+        "requiredFlowM3S": 0.1009260916837642,
+        "loadSource": "Public synthetic design condition; not manufacturer or statutory data",
+        "minimumSupplySource": "Public synthetic design condition; not manufacturer or statutory data",
+        "priorTerminalFlowM3S": 0.1,
+        "priorTerminalLimitSource": "Public synthetic design condition; not manufacturer or statutory data",
+        "effectiveRequiredFlowM3S": 0.1009260916837642,
+        "actualFlowM3S": 1.6594086087697415,
+        "availableSensibleW": 24662.72964333,
+        "availableMoistureRemovalKgS": 0.010308027201739603,
+        "status": "pass-given-inputs"
+      }
+    ],
+    "totalFlowM3S": 2.489112913154612,
+    "fanPressurePa": 58.51478478075647,
+    "uncoveredRectangularSpaces": 20,
+    "referenceSheetsGenerated": 10,
+    "dxfAndSvgFilesGeneratedInMemory": 20,
+    "standaloneCADFilePublication": "not completed",
+    "capacityOnly": "Both terminal demands met, substantial oversupply; do not interpret as a balanced or comfortable system."
+  },
+  "sourceBlob": "303e2d136f1b658caa5b9a0fcde5f872954bda0a",
+  "testBlob": "a79f82d553ef7a51ea4331a3e2a69213032dd954",
+  "dependencies": {
+    "building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+    "bim-schema.js": "7b75b6d120f232c3a12383b80e9ded17fafe32de",
+    "production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+    "production-drawings.js": "71564b24e20b175722cf1f28e37e7f09c21e6c15",
+    "psychrometrics.js": "91c6fe4135c8f13f495a8184526c2d496bf22c80",
+    "fan-tree-production.js": "fe64851c9d6ab8a485a6bf820a95c22a8a25243b",
+    "fan-supply-tree.js": "8f6346d204e62fc468c29eb772d3a74c7339348b",
+    "fan-system-operating-point.js": "8d9a08b0e3234fadada71597d7972eb0e39c18f4",
+    "pressure-driven-supply-tree.js": "95b4d20f88e63563369faa98bfde84b2510d2254"
+  },
+  "integration": "Owner registers suite, binds current room heat/moisture load source and room/fan/duct object, task/result and actual delivery. Close outdoor-air, balancing/controls, coil selection, equipment performance, energy and coordination separately. No shared edits, merge, deployment or private project data."
+}
