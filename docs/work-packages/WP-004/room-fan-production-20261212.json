@@ -1,0 +1,91 @@
+{
+  "format": "tensorarchitect-integration-evidence",
+  "date": "2026-12-12",
+  "claim": 264,
+  "scope": "public synthetic selected rectangular rooms; no real project or approval",
+  "workPackages": [
+    "WP-004",
+    "WP-006",
+    "WP-012"
+  ],
+  "requirements": [
+    "REQ-008",
+    "REQ-016",
+    "REQ-029",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006",
+    "SCN-008"
+  ],
+  "proposedBase": "6d0b4c1c3adf1c8b545d33b4052d5ee87e4547da",
+  "recoveredSource": "8ffd9f93e00f3c8ad57cff39ca57875984871b8f",
+  "artifact": {
+    "id": 16601639461,
+    "sha256": "20a44c73b2b43c2e8e2684fc9cfc1e5e8cffdc9218a21eb522a42f52a75653f6",
+    "checksums": 10,
+    "crcPassed": true
+  },
+  "specialistKernelBlob": "303e2d136f1b658caa5b9a0fcde5f872954bda0a",
+  "testedBlobs": {
+    "dist/core/project-tasks/room-fan-production.js": "d80c23c4ba7253faf15ef56d098f8d98154f96b3",
+    "dist/core/design-production.js": "2e3dd9eb3c30f6a0d534d234ac254d75016ef09d",
+    "dist/core/production-tools.js": "0a162a7c72b6b60a447f16da6d39a9425fa6423b",
+    "dist/core/agent-tool-catalog.js": "407145f9a72a7eb37c311cd57b45e9a45a4539a5",
+    "tests/project-tasks/fan-tree-production.test.mjs": "42ff163734e0a70c41ada8dafd15757504779f89",
+    "tests/project-tasks/footing-rc-production.test.mjs": "dab6fe048476796781b86dd412a6f0257f093848",
+    "tests/project-tasks/ceiling-opening-production.test.mjs": "faa204f641c0a55b34609d52ff14304608eb73bc",
+    "tests/design-production.test.mjs": "02fec57213f782b7b7ce7f2ae4b0c4337ad3bd9a"
+  },
+  "execution": {
+    "runtime": "Node 22.16.0",
+    "command": "node --test tests/project-tasks/fan-tree-production.test.mjs",
+    "pass": 8,
+    "fail": 0,
+    "newTests": 3,
+    "planCheck": true,
+    "planRenderCheck": true,
+    "historicalTasksCalculated": 28,
+    "catalog": 52,
+    "fullLatestLocalCI": false
+  },
+  "results": {
+    "selectedRooms": 2,
+    "uncoveredRectangularSpaces": 20,
+    "totalSolvedFlowM3S": 2.4891129131546115,
+    "totalRequiredFlowM3S": 0.20092609168376419,
+    "rooms": [
+      {
+        "requiredM3S": 0.1,
+        "actualM3S": 0.8297043043848707,
+        "availableSensibleW": 12331.364821665,
+        "availableMoistureKgS": 0.0051540136008698025
+      },
+      {
+        "requiredM3S": 0.1009260916837642,
+        "actualM3S": 1.6594086087697415,
+        "availableSensibleW": 24662.72964333,
+        "availableMoistureKgS": 0.010308027201739605
+      }
+    ],
+    "actualDeliveryFiles": 86,
+    "referenceSheets": 10,
+    "manifestHashesVerified": 85,
+    "zipBytes": 8616544
+  },
+  "negativeCases": [
+    "missing room/object/project binding",
+    "stale project SHA",
+    "duplicate room",
+    "missing load source",
+    "changed revision",
+    "insufficient capacity blocks dependent task"
+  ],
+  "limitations": [
+    "Git DNS failed, exit128; restored public archive plus exact specialist blob, not full current native checkout",
+    "reference CAD only, no external CAD receiver in this run",
+    "rectangular selected room capacity, not room equilibrium, actual HVAC design, fresh air, full-building coverage, coil/control/energy selection or construction approval",
+    "complete current-source CI and authorized activation remain separate"
+  ]
+}
