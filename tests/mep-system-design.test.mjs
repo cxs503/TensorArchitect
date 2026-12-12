@@ -260,3 +260,5 @@ import './electrical/radial-backup-protection.test.mjs';
 import './electrical/radial-route-delivery.test.mjs';
 import './electrical/radial-backup-duty-delivery.test.mjs';
 import './electrical/radial-load-route-delivery.test.mjs';
+
+import './hvac/room-fan-service-delivery.test.mjs';
