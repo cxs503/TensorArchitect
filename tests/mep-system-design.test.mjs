@@ -252,3 +252,6 @@ import './electrical/radial-tns-protection.test.mjs';
 
 // Integration: execute the merged radial fault-path thermal duty suite in the existing root gate.
 import './electrical/radial-thermal-duty.test.mjs';
+
+// Integration: execute merged radial backup protection in the existing full root gate.
+import './electrical/radial-backup-protection.test.mjs';
