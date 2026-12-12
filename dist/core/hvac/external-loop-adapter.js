@@ -5,7 +5,7 @@ import {buildOutdoorExhaustRoute} from './outdoor-exhaust-route.js';
 import {buildOutdoorExhaustPressure} from './outdoor-exhaust-pressure.js';
 import {buildSingleFanAirLoop} from './single-fan-air-loop.js';
 const close=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a),Math.abs(b));
-export async function buildExternalLoopAdapter(raw){
+export async function prepareExternalLoopAdapter(raw){
  checkJSON(raw);plain(raw,['externalPressureInput','loopInput','passivePathSource'],'external loop adapter');
  const passivePathSource=text(raw.passivePathSource,'equal exterior pressure and passive device declaration');
  const pi=raw.externalPressureInput,ri=pi.routeInput,source=ri.returnInput.roomServiceInput;
@@ -37,7 +37,10 @@ export async function buildExternalLoopAdapter(raw){
   loop[kind]=kind==='outdoor'?[...ds,device]:[device,...ds];
  }
  loop.project=project;
- const solved=await buildSingleFanAirLoop(loop),inputSHA256=await hashJSON(raw);
+ const inputSHA256=await hashJSON(raw);
  const table={id:'external-loop-source-coefficients',title:'BIM external path coefficients (passive loop)',columns:[{key:'kind',label:'Path'},{key:'objectId',label:'Object'},{key:'lossK',label:'Resistance',unit:'Pa/(m3/s)^2'},{key:'maxFlowM3S',label:'Maximum',unit:'m3/s'},{key:'contextSHA256',label:'Object context SHA256'},{key:'conditionSHA256',label:'Condition SHA256'}],rows:receipt};
- return {...solved,toolId:'hvac.external-loop-adapter.bim',tables:[...solved.tables,table],results:{...solved.results,association:{...solved.results.association,loopInputSHA256:solved.results.association.inputSHA256,inputSHA256},externalAdapter:{externalPressureInputSHA256:r.association.inputSHA256,projectSHA256:digest,passivePathSource,coefficientReceipt:receipt,referenceOutdoorFraction:ri.coilInput.outdoorFraction,referenceFanTrialsUsed:false,referenceOutdoorFractionUsedAsOperatingConstraint:false,referencePressureTrialStatus:prior.status}},limitations:[...solved.limitations,'Outdoor/exhaust directed duct routes and sourced quadratic losses recomputed; passive device resistance only. Independent fan trials and prescribed fraction are reference conditions, not coupled constraints. Equal external pressure declared, not verified; other path coefficients and physical AHU connections remain explicit. Thermal duty not recalculated.']};
+ return {loopInput:loop,attach:solved=>({...solved,toolId:'hvac.external-loop-adapter.bim',tables:[...solved.tables,table],results:{...solved.results,association:{...solved.results.association,loopInputSHA256:solved.results.association.inputSHA256,inputSHA256},externalAdapter:{externalPressureInputSHA256:r.association.inputSHA256,projectSHA256:digest,passivePathSource,coefficientReceipt:receipt,referenceOutdoorFraction:ri.coilInput.outdoorFraction,referenceFanTrialsUsed:false,referenceOutdoorFractionUsedAsOperatingConstraint:false,referencePressureTrialStatus:prior.status}},limitations:[...solved.limitations,'Outdoor/exhaust directed duct routes and sourced quadratic losses recomputed; passive device resistance only. Independent fan trials and prescribed fraction are reference conditions, not coupled constraints. Equal external pressure declared, not verified; other path coefficients and physical AHU connections remain explicit. Thermal duty not recalculated.']})};
+}
+export async function buildExternalLoopAdapter(raw){
+ const prepared=await prepareExternalLoopAdapter(raw);return prepared.attach(await buildSingleFanAirLoop(prepared.loopInput));
 }

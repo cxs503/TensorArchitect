@@ -1,0 +1,66 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7661096445",
+  "base": "d6a29ec58cb1d5cd03d0dfb973ae868a67ea93b3",
+  "scope": "One same-source supply, return, outdoor and exhaust resistance preparation chain with a single final operating-point solve. Public synthetic two-room fixture only.",
+  "recovery": {
+    "gitExit": 128,
+    "artifactId": 16641421546,
+    "artifactSource": "31de015b7ae81295ec0035e6125662ef58ffea37",
+    "artifactSHA256": "ba45672d01d5f4b35c12cb1ea41ab65a36da5abf6fe9630afc794e8a507659a3",
+    "verifiedPublishFiles": 10,
+    "verifiedCoreSourceHashes": 262,
+    "baseDiff": "12 structural-only paths",
+    "fixtureLimitation": "room-air-return-route, room-fan-service-delivery and room-fan-coil-delivery fixture logic recovered without full original test modules; six other regression files matched current base Git blobs. No full worktree or local plan/root CI."
+  },
+  "executed": {
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/{supply-loop-adapter,return-loop-adapter,external-loop-adapter,single-fan-air-loop,combined-air-loop}.test.mjs",
+    "passed": 24,
+    "failed": 0,
+    "independentCases": 12,
+    "scaledTolerance": 1e-9,
+    "maxScaledError": 3.885780586188048e-16,
+    "rejectedMutations": 6,
+    "lowDemandCase": "calculated; both rooms servicePassed",
+    "nominalCase": "requires-correction; both rooms service insufficient",
+    "nominal": {
+      "supplyM3S": 0.06550153906336033,
+      "roomSupplyM3S": [
+        0.03480881980592669,
+        0.030692719257433623
+      ],
+      "fanPa": 1,
+      "shaftPowerW": 0.13100307812672066,
+      "outdoorFraction": 0.6180216360146601,
+      "massResidualKgS": 1.3877787807814457e-17,
+      "maxPressureResidualPa": 7.632783294297951e-17,
+      "uncoveredSpaces": 20
+    },
+    "referenceSuction20to40Pa": "same solved mass flow",
+    "exported": "two synthetic inputs/results, five CSV tables per case"
+  },
+  "blobs": {
+    "dist/core/hvac/supply-loop-adapter.js": "f08c3eadce18adcca4320a5fe67e544c74f98d49",
+    "dist/core/hvac/return-loop-adapter.js": "9d5e2cdccfc214d7ac39824e614bc8c54929a2fb",
+    "dist/core/hvac/external-loop-adapter.js": "281aa15ab859ee53dc86f5528f845ee58a6c98bb",
+    "dist/core/hvac/combined-air-loop.js": "ba0082012b5f23c02124edc39cce658f6c9a90ad",
+    "tests/hvac/combined-air-loop.test.mjs": "0720e35285a9fef328b93629c8b05e34a9136141"
+  },
+  "limitations": [
+    "One fixed-state single-fan topology, no partial shared branch or nonzero exterior pressure",
+    "Explicit internal and recirculation resistance; no physical AHU port verification",
+    "No thermal coupling, production registration, CAD export, actual manufacturer data or actual building acceptance",
+    "Root suite registration and exact full CI reserved for integration owner"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
