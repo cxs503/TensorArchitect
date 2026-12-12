@@ -1,3 +1,4 @@
+import {FINISH_VARIATION_TOOL,finishVariationSpaceIds} from './project-tasks/finish-variation-production.js';
 import {CEILING_OPENING_TOOL,ceilingOpeningRefs,ceilingModelspaceDelivery} from './project-tasks/ceiling-opening-production.js';
 import {parallelPumpObjectIds} from './project-tasks/parallel-pump-production.js';
 import {TANK_PUMP_ELECTRIC_TOOL,PARALLEL_TANK_TOOL,parallelTankObjectIds} from './project-tasks/tank-pump-production.js';
@@ -98,7 +99,7 @@ export function createProductionTask(toolId,{taskId='task-1',project=null,exampl
 export function createProductionExample(){
  const w=createDesignProduction({project:createBimDemoProject(),name:'全专业生产流程合成验证（非委托项目）'});
  // Explicit plate, coupling and drainage inputs have separate regressions; retain the historical sample's declared scope.
- for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim','hvac.fan-supply-tree.bim','fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL,PARALLEL_TANK_TOOL,'plumbing.parallel-pump-duty.bim',CEILING_OPENING_TOOL].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
+ for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim','hvac.fan-supply-tree.bim','fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL,PARALLEL_TANK_TOOL,'plumbing.parallel-pump-duty.bim',CEILING_OPENING_TOOL,FINISH_VARIATION_TOOL].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
  return normalizeDesignProduction(w);
 }
 function issue(kind,message,extra={}){return {id:kind+'-'+(extra.taskId??extra.parameterId??'project'),kind,message,...extra};}
@@ -135,6 +136,13 @@ export async function runDesignProduction(input,{createdAt=new Date().toISOStrin
   if(t.toolId==='plumbing.parallel-pump-duty.bim'){const refs=parallelPumpObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','并联泵任务必须关联当前项目和全部所选对象');continue;}}
   if(t.toolId===PARALLEL_TANK_TOOL){const refs=parallelTankObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','并联供水任务必须关联当前项目和全部所选对象');continue;}}
   if(['fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL].includes(t.toolId)){const refs=[resolved.tank?.objectId,resolved.pump?.objectId,resolved.outlet?.objectId,resolved.suctionPipeId,resolved.deliveryPipeId];if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==5||t.objectIds.length!==5||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','供水任务必须关联当前项目和全部五个对象');continue;}}
+  let historySource=null;
+  if(t.toolId===FINISH_VARIATION_TOOL){
+   const refs=finishVariationSpaceIds(resolved),h=resolved.history;
+   if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!refs.length||refs.length!==t.spaceIds.length||new Set(refs).size!==refs.length||refs.some(x=>!t.spaceIds.includes(x))||t.objectIds.length){fail('blocked','装修变更须绑定当前项目与全部已选房间');continue;}
+   historySource=w.sources.find(s=>s.id===h?.sourceId)??null;
+   if(!historySource||!['received','selected','superseded'].includes(historySource.status)||!historySource.sha256||historySource.sha256!==h?.sha256){fail('blocked','历史快照来源记录、状态或SHA-256不符');continue;}
+  }
   let footprintSource=null;
   if(t.toolId==='architecture.schedules'&&Object.hasOwn(resolved,'sourceFootprint')){
    const f=resolved.sourceFootprint;
@@ -143,7 +151,7 @@ export async function runDesignProduction(input,{createdAt=new Date().toISOStrin
    if(!footprintSource||!['received','selected'].includes(footprintSource.status)||!footprintSource.sha256||footprintSource.sha256!==f?.sourceSHA256){fail('blocked','来源平面候选的登记资料、状态或 SHA-256 不匹配；请重新核对来源版本');continue;}
    if(t.basis.status!=='provisional'){fail('blocked','来源平面候选只能作为暂定面积，不能自动声明工程条件已确认');continue;}
   }
-  r.input=resolved;r.inputSHA256=await hashJSON({toolId:t.toolId,input:resolved,basis:t.basis,parameterRecords:r.usedParameters.map(p=>params.get(p.id)),upstream:r.upstream,projectKey:usesProject?projectKey:null,objectIds:t.objectIds,spaceIds:t.spaceIds,...(footprintSource?{footprintSource}: {})});
+  r.input=resolved;r.inputSHA256=await hashJSON({toolId:t.toolId,input:resolved,basis:t.basis,parameterRecords:r.usedParameters.map(p=>params.get(p.id)),upstream:r.upstream,projectKey:usesProject?projectKey:null,objectIds:t.objectIds,spaceIds:t.spaceIds,...(footprintSource?{footprintSource}: {}),...(historySource?{historySource}:{})});
   try{
    const result=await runProductionTool(t.toolId,resolved);
    // Keep failed numerical output and its digest for inspection. Downstream tasks
@@ -190,6 +198,10 @@ export async function createProductionDelivery(input,options={}){
    const generated=normalizeBuildingProject(task.result.results.generatedProject);
    add(stem+'/generated-model.tensorarchitect-building.json',json(generated));
    add(stem+'/generated-model.ifc',exportBuildingIFC(generated,{createdAt:r.createdAt}),'application/x-step');
+  }
+  if(task.toolId===FINISH_VARIATION_TOOL){
+   if(await sha256(task.input.history.text)!==task.result.results.association.historySourceSHA256)throw new RangeError('交付历史原文摘要不符');
+   add(stem+'/historical-snapshot.json',task.input.history.text);
   }
   if(task.toolId===CEILING_OPENING_TOOL){
    const plan=await ceilingModelspaceDelivery(task);

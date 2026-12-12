@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-11",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-009"
+  ],
+  "baseline": "e67ee7a4b76dca028b7464db86aaadc8f344233b",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7624663228",
+  "fixture": "public synthetic only",
+  "scope": "Ideal full-contact cooling and dry-air mass bypass; adiabatic downstream mixing with condensate leaving at contact temperature. Not fitted coil performance.",
+  "dependency": {
+    "path": "dist/core/hvac/psychrometrics.js",
+    "blob": "91c6fe4135c8f13f495a8184526c2d496bf22c80",
+    "recoveredFromArtifact": 16535430320,
+    "run": 48807073445,
+    "outerAndInnerCRC": "passed"
+  },
+  "testedBlobs": {
+    "source": "83cc6d5d64ea9f7f633140ed8f91b81f2557fd58",
+    "test": "7a9f4595b5f349f2a4453032a3eb803795251464"
+  },
+  "verification": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/hvac/cooling-coil-bypass.test.mjs",
+    "runs": [
+      {
+        "pass": 5,
+        "fail": 0,
+        "tapSHA256": "f1014d42a0e8080f4f266608bc0d439741c0b8b5e6606985cd5fad87101d971e"
+      },
+      {
+        "pass": 6,
+        "fail": 0,
+        "tapSHA256": "536389fd0a2e271e40a54ed51776c72291eac3af8d131ee0dcb30747f6065c22"
+      }
+    ],
+    "reference": "128 cases, independent direct two-stream humidity and enthalpy balance plus 64-step temperature bisection; same constitutive assumptions, not independent experimental validation",
+    "mixedTolerance": 1e-10,
+    "maxTemperatureDifferenceC": 1.7763568394002505e-14,
+    "maxCoolingDifferenceW": 2.9103830456733704e-11,
+    "maxCondensateDifferenceKgS": 5.204170427930421e-18,
+    "maxEnergyResidualW": 4.001776687800884e-11,
+    "invalidInputsRejected": 13,
+    "stress": {
+      "count": 1000,
+      "calculated": 847,
+      "blocked": 153,
+      "criterion": "Actual output state closes water and energy balance or output is explicitly null; blocked cases are not accepted as supported."
+    },
+    "sample": {
+      "inletC": 30,
+      "inletRH": 0.5,
+      "pressurePa": 101325,
+      "dryAirKgS": 1.2,
+      "contactC": 10,
+      "bypassFraction": 0.25,
+      "outletC": 15.038615692131406,
+      "outletRH": 0.8501845885414842,
+      "coolingW": 31180.193137406033,
+      "condensateKgS": 0.005096284193231588
+    },
+    "fogNegative": "Saturated 30 C inlet, 5 C contact, 25% bypass: unsupported-fog, primary outlet and cooling null."
+  },
+  "checkout": {
+    "headVerified": "e67ee7a4b76dca028b7464db86aaadc8f344233b",
+    "method": "Reconstructed signed Git commit object; git hash-object exact SHA; actual detached worktree --no-checkout; selected dependency blob verified",
+    "network": "git ls-remote exit 128 Could not resolve host github.com",
+    "fullCheckout": false,
+    "localRootRegression": "not run",
+    "localPlanCheck": "not run"
+  },
+  "limitations": [
+    "0–60 C liquid-water model, no fog separation, frosting, actual equipment fit, reheat, fan power or annual savings",
+    "No regulatory or engineering approval",
+    "Shared root registration and BIM/task integration by integration owner; exact PR full CI required before merge."
+  ]
+}

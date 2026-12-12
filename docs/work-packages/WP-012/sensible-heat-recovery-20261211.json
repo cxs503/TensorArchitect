@@ -1,0 +1,70 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-009"
+  ],
+  "baseline": "8cfbe51dd98bec1add644e94608897d8e792e926",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7622934249",
+  "dependencyBlob": "91c6fe4135c8f13f495a8184526c2d496bf22c80",
+  "sourceBlob": "d94f7c8118fa6acdff1b12cd115d8b9dec60e983",
+  "testBlob": "dc8959fdedebd9ff6218994eb77bdd70c99cf779",
+  "environment": "Node 22.16.0; reconstructed verified signed baseline object hash; actual detached git worktree --no-checkout at baseline; psychrometrics recovered from previous main 1d7999da release artifact 16528815886, outer/inner CRC passed and exact baseline blob matched. Git DNS exit 128; full local checkout, root suite and planning gates not executed.",
+  "command": "node --test tests/hvac/sensible-heat-recovery.test.mjs",
+  "criteria": {
+    "mixedTemperatureAndHeatError": 1e-9,
+    "heatBalanceMixed": 1e-10,
+    "waterBalance": 1e-10,
+    "unsupportedBlocked": true
+  },
+  "firstRun": {
+    "pass": 5,
+    "fail": 0,
+    "tapSHA256": "8f2dc6734a459cb6e928860f97aeb514a3464a07287e0bf039b683e744052195"
+  },
+  "extremeBeforeFix": {
+    "pass": 5,
+    "fail": 1,
+    "tapSHA256": "97a8374a340c4429fd047f14f43eb67af4cd3d34b515591ad626aaea426705c8",
+    "sourceBlob": "f7cfd9c9a15b44dc8f6cde9daf654bdec1510932",
+    "failure": "Extreme capacity-ratio stress initially threw for 110 of 1000 synthetic points due to roundoff outside the inlet hull; subsequent six-test run failed energy balance assertion. Fix confines endpoint roundoff to validated inlet hull and requires each side and combined energy balance relative to exchanged heat. No relaxed thresholds."
+  },
+  "finalRun": {
+    "pass": 6,
+    "fail": 0,
+    "tapSHA256": "892127e90787e894b087612bf3a139a13e0849597f51249551ed50f85c6b684a",
+    "independentCases": 128,
+    "reference": "Counterflow two-energy-equation boundary-value shooting and 1024-step RK4; independent moist-air capacity calculation using the same physical property assumptions.",
+    "maxTemperatureDifferenceC": 1.8758328224066645e-12,
+    "maxEnergyResidualW": 5.4569682106375694e-12,
+    "extremeCases": 1000,
+    "extremePass": 830,
+    "extremeNumericalBlocked": 170,
+    "invalidInputsRejected": 13
+  },
+  "syntheticExample": {
+    "supplyInletC": 10,
+    "exhaustInletC": 30,
+    "supplyRH": 0.2,
+    "exhaustRH": 0.2,
+    "uaWK": 1500,
+    "supplyDryAirKgS": 1,
+    "exhaustDryAirKgS": 1.4,
+    "pressurePa": 101325,
+    "heatToSupplyW": 13121.244610097317,
+    "supplyOutletC": 23.006704154731715,
+    "exhaustOutletC": 20.773057196437627,
+    "effectiveness": 0.6503352077365856,
+    "energyResidualW": 1.8189894035458565e-12
+  },
+  "limitations": [
+    "Constant UA, constant sensible heat capacities, no mass transfer; no bulk condensation in accepted domain, no certification of wall dryness.",
+    "No freezing, condensate, latent recovery, leakage, fan electrical demand, equipment or annual energy savings validation.",
+    "No actual project inputs or normative approval; current BIM/source binding and shared root registration require integration owner. No worker merge or deployment."
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-12",
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015"
+  ],
+  "scenario": "SCN-008",
+  "baseCommit": "cf37592827156c6ff7c4943ce1197635a6c89bfb",
+  "branch": "agent/structure/footing-biaxial-replay-20261212",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7639388926",
+  "scope": "Public synthetic single static wall/plate/frame with rigid Winkler footing feedback; discrete rectangular RC section equilibrium witness; no regulatory or engineering approval",
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/structural-detailing/rc-footing-biaxial-replay.test.mjs",
+    "tests": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "independentCantilever": {
+      "reference": "N compression = 100 kN; signed RC Mx = -1.6+0.5*x, My = 2.8-1*x kN m at x=0,1.5,3 m; Vy=-1000 N, Vz=500 N,T=300 N m; both footing modes",
+      "maxScaledActionError": 2.609024107869118e-14,
+      "maxWitnessResidual": 1.3877787807814421e-15,
+      "acceptance": 1e-8
+    },
+    "soilStiffnessSensitivity": {
+      "reference": "uniform axial compression case with first two soil stiffnesses doubled; then C0 footing stiffness multiplied by 5",
+      "initialCompressionKN": 0.9999999999999837,
+      "changedCompressionKN": 1.0488046561091546,
+      "oldDigestRejected": true
+    },
+    "eightSignedAxisMappings": "passed with asymmetric reinforcement patch arrangement",
+    "validUnderstrengthSection": "unproven witness retained; no approval",
+    "negativeInputs": 12,
+    "initialFailures": [
+      {
+        "run": 1,
+        "passed": 2,
+        "failed": 3,
+        "details": "Expected Mz-to-RC moment sign incorrectly reversed in reference; homogeneous settlement reference used unequal total column/soil stiffness; invalid steel yield value outside evaluator domain."
+      },
+      {
+        "run": 2,
+        "passed": 4,
+        "failed": 1,
+        "details": "Understrength test width 30 mm outside existing >=50 mm evaluator domain. Changed synthetic test inputs to valid 50x50 mm section. No production code or acceptance tolerance relaxed."
+      }
+    ],
+    "finalRun": {
+      "passed": 5,
+      "failed": 0
+    },
+    "sourceRecovery": {
+      "directGit": "git ls-remote exit 128: DNS resolution failure",
+      "historicalArtifactId": 16574110797,
+      "artifactSHA256": "56c6ee566495e4d862541c2b3abc578dbc38e296b7a4505289973d5ca901ff01",
+      "method": "Independent local git harness worktree, historical artifact and manually recovered exact current action source; 14 transitive execution source Git blob hashes match fixed upstream tree; not a complete upstream checkout.",
+      "matchedBlobs": {
+        "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+        "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+        "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+        "dist/core/structural-detailing/rc-biaxial-demand.js": "32b3c0194f77da1fca361baeac976bb5842bbc51",
+        "dist/core/structural-detailing/rc-biaxial-strain.js": "71a0a967b1f67cd4a28600947cad2b2f89d5ac92",
+        "dist/core/structural-frame3d.js": "670ec8cdaa6a49ad365e124f0a5617725cf82275",
+        "dist/core/structural-plane-stress.js": "6e626cb4b0770068fe5d9904729a7a9562455045",
+        "dist/core/structural/coupled-footing-actions.js": "dd1074fb225a8c74f4570a3986bbde172126b497",
+        "dist/core/structural/coupled-footing-feedback.js": "ac6bc94c5faa939db4df8076657cd3e16e035254",
+        "dist/core/structural/coupled-production-tools.js": "d217c61b4031b4fd5ca7a63b56c7db1e8fd9e6d4",
+        "dist/core/structural/footing-unilateral-tangent.js": "bff136ec9412ecd1bec9f3216f98e2633bea43b4",
+        "dist/core/structural/mesh-mindlin-plate.js": "bd147a505a726d562b0bd572a0e79a6677c9bd43",
+        "dist/core/structural/plate-frame-coupling.js": "226c872804b046ed1685f32a983a8aebbb9ee7fb",
+        "dist/core/structural/rectangular-wall-membrane.js": "87eb4e9258281dffe967d8b0ae7109f18bf96b02"
+      }
+    },
+    "localTestedBlobs": {
+      "dist/core/structural-detailing/rc-footing-biaxial-replay.js": "5e153fccc54929098b33eb1859c97a5eca14ad5f",
+      "tests/structural-detailing/rc-footing-biaxial-replay.test.mjs": "269c36a8312de393e402d1a1bcdb99b17d2abbbb"
+    },
+    "registration": {
+      "original": "54af3a16f777685215d0fc9050e80952c0e98042",
+      "updated": "c0e8934fa88af572256927180fda3668ca5e87b9",
+      "method": "Original text retained; appended static import; not full local root suite"
+    },
+    "fullRegression": "not executed locally; exact proposed CI required",
+    "planningCommands": "not executed locally: restored artifact lacks full upstream tests/scripts; required CI pending",
+    "mainKnownFailure": "48897792646 verify static registration gate; integration PR208 owns repair, no shared scope modified."
+  },
+  "limitations": [
+    "Explicit section mapping and centroid/material review required; section witness does not establish section or member capacity.",
+    "Shear and torsion retained, not checked; discrete endpoints and midpoint only, no full length verification, no construction acceptance.",
+    "No private inputs, no standards claim, no shared registration or release changes."
+  ]
+}

@@ -37,3 +37,5 @@ test('actual edit/save/reopen changes headroom result and rejects stale SHA',asy
 import './finished-room-rectangular-clearance.test.mjs';
 
 import './ceiling-opening-equipment.test.mjs';
+
+import "./equipment-service-envelope.test.mjs";
