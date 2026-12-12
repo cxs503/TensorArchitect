@@ -1,3 +1,4 @@
+import {receiveStageDelivery} from '../dist/core/project-delivery/stage-receipt.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createDesignProduction,createProductionTask,normalizeDesignProduction,runDesignProduction,createProductionDelivery} from '../dist/core/design-production.js';
@@ -127,6 +128,9 @@ function rebarCandidateWorkspace(){
 test('current explicit straight bars enter an unadopted full-model IFC candidate with exact source/result provenance',async()=>{
  const w=rebarCandidateWorkspace(),before=structuredClone(w),model=normalizeBuildingProject(w.project),normalized=normalizeDesignProduction(w),baseline={format:'tensorarchitect-project-production-baseline',schemaVersion:1,scope:'project-stage-delivery',project:{id:'SYNTHETIC-PLATFORM',name:'Synthetic candidate index fixture',revision:1,sha256:await hashJSON({synthetic:true})},model:{documentId:'SYNTHETIC-DOCUMENT',revision:1,sha256:createHash('sha256').update(JSON.stringify(model)).digest('hex'),modelId:model.id,modelRevision:model.revision,projectKey:buildingProjectKey(model),included:true},production:{revision:1,sha256:await hashJSON({synthetic:true,normalized}),workspaceSHA256:await hashJSON(normalized)},engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
  const d=await createProductionDelivery(w,{createdAt:'2026-12-13T00:00:00+08:00',projectBaseline:baseline}),files=new Map(d.files.map(f=>[f.name,f.content])),stem='bim-and-coordination/reinforcement-candidate/',receipt=JSON.parse(files.get(stem+'source-receipt.json'));
+ const stageReceipt=await receiveStageDelivery(d.bytes,{expectedSHA256:d.zipSHA256});
+ assert.ok(stageReceipt.models.some(f=>f.role==='unadopted-reinforcement-coordination-candidate'&&f.sourceReceipt));
+
  assert.equal(d.deliveryIndex.models.find(f=>f.name===stem+'model.ifc').role,'unadopted-reinforcement-coordination-candidate');assert.equal(d.deliveryIndex.models.find(f=>f.name===stem+'model.ifc').sourceReceipt,stem+'source-receipt.json');assert.match(files.get('delivery-index.html'),/直筋整模协调候选，未采纳或回写原 BIM/);assert.equal(d.deliveryIndex.models.find(f=>f.name==='bim-and-coordination/model-and-coordination/model.ifc').role,'source-model-coordination');
  assert.deepEqual(w,before);assert.equal(d.report.tasks[0].status,'calculated');assert.equal(receipt.status,'reference-candidate-generated');assert.equal(receipt.modelAdopted,false);assert.equal(receipt.engineeringApproved,false);assert.equal(receipt.sourceProjectSHA256,await hashJSON(normalizeBuildingProject(w.project)));assert.equal(receipt.accepted[0].resultSHA256,d.report.tasks[0].resultSHA256);assert.equal(receipt.accepted[0].barIds.length,4);
  const base=importBIMIFC(files.get('bim-and-coordination/model-and-coordination/model.ifc')),candidate=importBIMIFC(files.get(stem+'model.ifc'));
