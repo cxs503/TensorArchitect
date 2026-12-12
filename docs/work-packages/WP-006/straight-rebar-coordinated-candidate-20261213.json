@@ -1,0 +1,118 @@
+{
+  "format": "tensorarchitect-integration-validation",
+  "schemaVersion": 1,
+  "scope": "public synthetic straight-bar full-model coordination candidate; no adoption or construction approval",
+  "baseSHA": "b9b36a85b30cdebbed762fc3751411af67bc13a2",
+  "baseCI": 48996243099,
+  "localCommands": [
+    {
+      "command": "node --test --test-name-pattern='current explicit straight bars|no implicit host selection|tampered additive result|distinct hosts compose' tests/production-advanced-integration.test.mjs",
+      "passed": 4,
+      "failed": 0,
+      "logSHA256": "8d5363e6e358a0bafff979f6db9233e4f0af4ed35952bd1ea400d51a83ce3144"
+    },
+    {
+      "command": "npm run plan:check; npm run plan:render -- --check",
+      "status": "passed"
+    },
+    {
+      "command": "node --test tests/production-advanced-integration.test.mjs tests/reinforcement-design.test.mjs",
+      "status": "interrupted-at-200s",
+      "completedPassLines": 86,
+      "logSHA256": "f0097ead70f9b3d0f8a957f141f88c73ae34abae04fe897094f592d75747f904"
+    }
+  ],
+  "retainedInitialFailure": "createBimDelivery returns ZIP bytes, not files; replaced with existing createConstructionPackage and reran four focused cases",
+  "nativeReadback": {
+    "sourceObjects": 130,
+    "candidateObjects": 134,
+    "ifcEntities": 4659,
+    "status": "passed"
+  },
+  "independentReceiving": {
+    "scope": "public synthetic actual delivery receiving; independent STEP subset parser, OCC analytic cylinder reconstruction from IFC occurrence/profile/extrusion and world placement; not general third-party IFC certification",
+    "sha256": "a8ad13d1e0a9448faf2f633c0feb43e7285b3a487e5456cf09baa323bdc4592c",
+    "manifestFilesVerified": 119,
+    "sourceIfcBars": 0,
+    "candidateIfcBars": 4,
+    "maxEndpointErrorM": 0.0,
+    "totalLengthM": 85.48,
+    "totalVolumeM3": 0.026854334002885553,
+    "totalMassKg": 210.8065219226516,
+    "rows": [
+      {
+        "id": "SYNTHETIC-STRAIGHT-REBAR-001",
+        "diameterM": 0.02,
+        "lengthM": 21.37,
+        "volumeM3": 0.006713583500721388,
+        "massKg": 52.7016304806629,
+        "endpointMaxAbsErrorM": 0.0
+      },
+      {
+        "id": "SYNTHETIC-STRAIGHT-REBAR-002",
+        "diameterM": 0.02,
+        "lengthM": 21.37,
+        "volumeM3": 0.006713583500721388,
+        "massKg": 52.7016304806629,
+        "endpointMaxAbsErrorM": 0.0
+      },
+      {
+        "id": "SYNTHETIC-STRAIGHT-REBAR-003",
+        "diameterM": 0.02,
+        "lengthM": 21.37,
+        "volumeM3": 0.006713583500721388,
+        "massKg": 52.7016304806629,
+        "endpointMaxAbsErrorM": 0.0
+      },
+      {
+        "id": "SYNTHETIC-STRAIGHT-REBAR-004",
+        "diameterM": 0.02,
+        "lengthM": 21.37,
+        "volumeM3": 0.006713583500721388,
+        "massKg": 52.7016304806629,
+        "endpointMaxAbsErrorM": 0.0
+      }
+    ],
+    "DXFReadback": [
+      {
+        "file": "reference-bars-001.dxf",
+        "entities": 437,
+        "circles": 0
+      },
+      {
+        "file": "reference-bars-002.dxf",
+        "entities": 142,
+        "circles": 0
+      },
+      {
+        "file": "reference-bars-003.dxf",
+        "entities": 59,
+        "circles": 0
+      },
+      {
+        "file": "reference-bars-004.dxf",
+        "entities": 138,
+        "circles": 0
+      },
+      {
+        "file": "reference-bars-005.dxf",
+        "entities": 43,
+        "circles": 4
+      },
+      {
+        "file": "reference-bars-006.dxf",
+        "entities": 42,
+        "circles": 0
+      }
+    ],
+    "readyForConstruction": false,
+    "thirdPartyIfcApplicationAcceptance": "not-run",
+    "ifcopenshell": "unavailable"
+  },
+  "limitations": [
+    "No complete local regression, current exact PR CI required.",
+    "No wall/slab/footing/cage admission, reinforcement detailing or automatic source model writeback.",
+    "Independent STEP subset and OCC cylinder reconstruction, not a general IFC receiving application.",
+    "No private engineering inputs or deployment."
+  ]
+}

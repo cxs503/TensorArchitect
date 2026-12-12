@@ -20,6 +20,9 @@ import {createProductionCadBatches} from './production-cad-batches.js';
 import {PRODUCTION_UNIT_CONVERSIONS,validateProductionConversion,convertProductionBinding} from './production-unit-conversion.js';
 import {normalizeEngineeringImports,verifyEngineeringImports,readEngineeringSource} from './project-migration/engineering-evidence.js';
 import {validateProductionBaseline,createProductionDeliveryIndex,renderProductionDeliveryIndex} from './project-delivery/production-baseline.js';
+import {assembleStraightRebarCandidate} from './project-delivery/reinforcement-candidate.js';
+import {importBIMIFC} from './bim-exchange.js';
+import {createConstructionPackage} from './construction-workflow.js';
 import {PRODUCTION_MAX_BYTES,checkJSON,plain,text,id,choice,rows,unique,finite,pathParts,readPath,writePath,clone,json,hashJSON,sha256,utf8,escapeHTML,csv,validateFileNames,validTime} from './production-data.js';
 export {listProductionTools,PRODUCTION_MAX_BYTES};
 export {PRODUCTION_UNIT_CONVERSIONS};
@@ -239,11 +242,24 @@ export async function createProductionDelivery(input,options={}){
   for(const s of sheets){const {primitives,...info}=s;sheetIndex.push({...info,dxf:'drawings/'+task.discipline+'/'+s.id+'.dxf',svg:'drawings/'+task.discipline+'/'+s.id+'.svg',primitiveCount:primitives.length});}
  }
  if(w.project){const engineering=createEngineeringWorkspace({project:w.project,name:w.name});engineering.design.requiredDisciplines=[...w.requiredDisciplines];const base=await createEngineeringDelivery(engineering,{createdAt:r.createdAt});for(const f of base.files)add('bim-and-coordination/'+f.name,f.content,f.mime);}
+ const rebarCandidate=await assembleStraightRebarCandidate(w,r);
+ if(rebarCandidate){
+  const stem='bim-and-coordination/reinforcement-candidate/';
+  if(rebarCandidate.project){
+   const candidate=await createConstructionPackage(rebarCandidate.project,{}, {createdAt:r.createdAt});
+   const native=importBIMIFC(candidate.files.find(f=>f.name==='model.ifc').content);
+   if(native.validation.status!=='passed'||await hashJSON(native.project)!==rebarCandidate.receipt.candidateProjectSHA256)throw new RangeError('钢筋协调候选 IFC 实际实体回读与候选模型不符');
+   for(const f of candidate.files)add(stem+f.name,f.content,f.mime);
+   rebarCandidate.receipt.nativeIFCReadback=native.validation;
+   rebarCandidate.receipt.coordinationManifestSHA256=await sha256(candidate.files.find(f=>f.name==='manifest.json').content);
+  }
+  add(stem+'source-receipt.json',json(rebarCandidate.receipt));
+ }
  add('drawing-index.json',json(sheetIndex));
  const cad=await createProductionCadBatches({files,drawingIndex:sheetIndex,workspaceSHA256:r.workspaceSHA256,projectKey:r.projectKey,createdAt:r.createdAt});
  for(const file of cad.files)add(file.name,file.content,file.mime);
  add('cad-batches/index.json',json(cad.index));add('cad-batches/issues.json',json(cad.issues));
- add('README.txt','TensorArchitect 全专业设计生产阶段成果\n\n从 design-production.json 本次重算。production-report.html 汇总执行与补录清单，tasks 包含实际输入、结果和计算书，drawings 包含同源 A3 明细表、系统图及明确比例的已提供几何图。bim-and-coordination 保留当前实际 BIM 及平立剖/专业参考投影，不从计算表伪造未建模构件。\n\n输入暂定、计算完成、设计范围、专业校审分别记录；整包并不等于完整施工签发。cad-batches/index.json 记录逐批图纸数量、摘要和不可转换项；每个 CAD 分包可在原生 DWG 工作台导入、实际转换并回读。DWG 需经真实 CAD 执行器转换与回读，不能修改扩展名。原生 SKP/RVT 需要相应软件接入。manifest.json 逐文件绑定 SHA-256，清单自身不参与自己的哈希。\n'+(modelspaceCount?'\n吊顶模型空间图：'+modelspaceCount+' 张，位于对应 tasks/*/ceiling-modelspace/，1:1 毫米制，包含待审来源清单。不纳入原有 A3 图纸计数和自动 DWG 分包，未验收原生 DWG 或打印。\n':''),'text/plain');
+ add('README.txt','TensorArchitect 全专业设计生产阶段成果\n\n从 design-production.json 本次重算。production-report.html 汇总执行与补录清单，tasks 包含实际输入、结果和计算书，drawings 包含同源 A3 明细表、系统图及明确比例的已提供几何图。bim-and-coordination 保留当前实际 BIM 及平立剖/专业参考投影，不从计算表伪造未建模构件。reinforcement-candidate（若存在）为本次明确宿主、输入与结果摘要绑定的直筋整模协调候选，独立源回执；未替换已保存当前模型或签发工程量。\n\n输入暂定、计算完成、设计范围、专业校审分别记录；整包并不等于完整施工签发。cad-batches/index.json 记录逐批图纸数量、摘要和不可转换项；每个 CAD 分包可在原生 DWG 工作台导入、实际转换并回读。DWG 需经真实 CAD 执行器转换与回读，不能修改扩展名。原生 SKP/RVT 需要相应软件接入。manifest.json 逐文件绑定 SHA-256，清单自身不参与自己的哈希。\n'+(modelspaceCount?'\n吊顶模型空间图：'+modelspaceCount+' 张，位于对应 tasks/*/ceiling-modelspace/，1:1 毫米制，包含待审来源清单。不纳入原有 A3 图纸计数和自动 DWG 分包，未验收原生 DWG 或打印。\n':''),'text/plain');
  let deliveryIndex=null;
  if(baseline){
   add('project-baseline.json',json(baseline));
