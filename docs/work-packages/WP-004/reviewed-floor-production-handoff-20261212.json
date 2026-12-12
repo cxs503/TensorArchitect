@@ -1,0 +1,105 @@
+{
+  "format": "tensorarchitect-integration-evidence",
+  "date": "2026-12-12",
+  "claim": 271,
+  "scope": "public synthetic only; local pure handoff, no production writes or professional approval",
+  "workPackages": [
+    "WP-004",
+    "WP-005",
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-008",
+    "REQ-006",
+    "REQ-010",
+    "REQ-003",
+    "REQ-004",
+    "REQ-027",
+    "REQ-028",
+    "REQ-029",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-006",
+    "SCN-008"
+  ],
+  "base": "304a0749d41d79a501002b372d7700ce8b955e11",
+  "baseTree": "76792157fd1cd27863bd402d0834cf9ee504da61",
+  "recoveredArtifact": {
+    "id": 16605213608,
+    "sha256": "afa074483e36df2c33500dd2c8c9f72f9f5fb3729c4d98dc7b1e7471ac484114",
+    "source": "f30bacf82dba2897775a5ab51471a370067f58e3",
+    "sourceTreeMatchesBase": true,
+    "publishChecksums": 10,
+    "outerInnerSourceVendorCRC": true
+  },
+  "testedBlobs": {
+    "dist/core/project-tasks/reviewed-floor-handoff.js": "06bfa7a9b66694010a8af7c9f51d00d0bcc22ef3",
+    "scripts/project-acceptance/reviewed-floor-production-handoff.mjs": "33bc79dbd3f8b8614645d5a9905c4d8c0dee0e79",
+    "tests/project-acceptance/test_dxf_reviewed_floor_production_handoff.py": "220092554ef048413baba26c09e58c9aa9691a4e"
+  },
+  "execution": {
+    "node": "22.16.0",
+    "python": "3.13.5",
+    "ezdxf": "1.4.4",
+    "newTestCommand": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed_floor_production_handoff.py' -v",
+    "newTestPassed": 1,
+    "newTestFailed": 0,
+    "relatedTestCommand": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed*delivery.py' -v",
+    "relatedPassed": 4,
+    "relatedFailed": 0,
+    "planCheckPassed": true,
+    "planRenderCheckPassed": true,
+    "fullCurrentLocalCI": false
+  },
+  "actual": {
+    "nativeObjects": 10,
+    "rooms": 2,
+    "walls": 7,
+    "sharedDoors": 1,
+    "files": 20,
+    "receiptFileHashes": 19,
+    "dxfReadback": 5,
+    "nativeIFCExactProjectReimport": true,
+    "negativeCases": 7,
+    "initialRunStatuses": [
+      "calculated",
+      "calculated",
+      "calculated"
+    ],
+    "afterAdmissionStatuses": [
+      "stale",
+      "blocked",
+      "calculated"
+    ],
+    "afterExplicitRebindingStatuses": [
+      "calculated",
+      "calculated",
+      "calculated"
+    ],
+    "newScheduleResultStatus": "requires-review",
+    "newScheduleRoomAreaM2": 31.99999999999997,
+    "expectedAreaM2": 32,
+    "areaToleranceM2": 1e-8,
+    "unprovidedOccupants": 2,
+    "reviewStatus": "stale-record",
+    "unchangedOriginalWorkspace": true,
+    "engineeringApproved": false
+  },
+  "retainedFailures": [
+    "First preview/apply mismatch from wall-clock IFC export; re-export same model with explicit timestamp and rehash actual bytes.",
+    "Fixture review timestamp was not canonical; use existing normalizer ISO representation.",
+    "Expected requires-review as production task state; actual task state calculated, inner result requires-review and no approval; corrected assertion to existing contract.",
+    "32 m2 exact float equality was inappropriate; use existing geometry 1e-8 tolerance.",
+    "IFC import assertion initially compared result wrapper, corrected to compare returned project; exact native model equality passed."
+  ],
+  "limitations": [
+    "Only local reusable module and CLI, not production UI or persistent server transaction.",
+    "Existing project model and explicit source-bound admission decisions required; no automatic seed model or physical approval.",
+    "External IFC receiver and actual commissioned project not certified.",
+    "Private project materials and review results remain outside repository."
+  ]
+}
