@@ -249,3 +249,6 @@ import './energy/hydronic-heating-system-duty.test.mjs';
 import './electrical/radial-pq-network.test.mjs';
 import './electrical/unbalanced-four-wire.test.mjs';
 import './electrical/radial-tns-protection.test.mjs';
+
+// Integration: execute the merged radial fault-path thermal duty suite in the existing root gate.
+import './electrical/radial-thermal-duty.test.mjs';
