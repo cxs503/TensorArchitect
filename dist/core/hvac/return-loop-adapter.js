@@ -6,7 +6,7 @@ import {buildRoomReturnPressure} from './room-return-pressure.js';
 import {buildSingleFanAirLoop} from './single-fan-air-loop.js';
 const close=(a,b)=>Math.abs(a-b)<=1e-10*Math.max(1,Math.abs(a),Math.abs(b));
 const equal=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
-export async function buildReturnLoopAdapter(raw){
+export async function prepareReturnLoopAdapter(raw){
  checkJSON(raw);plain(raw,['returnPressureInput','loopInput'],'return loop adapter');
  const prior=await buildRoomReturnPressure(raw.returnPressureInput),r=prior.results;
  if(prior.status!=='calculated')throw new RangeError('upstream return reference is not demonstrated');
@@ -41,8 +41,11 @@ export async function buildReturnLoopAdapter(raw){
   room.minimumSupplyM3S=Math.max(finite(room.minimumSupplyM3S,'minimum supply',0,1000),s.effectiveRequiredFlowM3S);
   room.return=[await component(t.objectId,t.terminalResistancePaPerM6S2,terminals.get(t.objectId),terminals.get(t.objectId).maxFlowM3S,t.objectSHA256),...await Promise.all(branches[i].map(duct))];
  }
- const solved=await buildSingleFanAirLoop(template),inputSHA256=await hashJSON(raw);
+ const inputSHA256=await hashJSON(raw);
  const coefficientReceipt=receipt.sort((a,b)=>a.objectId.localeCompare(b.objectId));
  const table={id:'return-loop-source-coefficients',title:'Source-bound return coefficients used in coupled loop',columns:[{key:'objectId',label:'Object'},{key:'lossK',label:'Quadratic resistance',unit:'Pa/(m3/s)^2'},{key:'minFlowM3S',label:'Minimum',unit:'m3/s'},{key:'maxFlowM3S',label:'Maximum',unit:'m3/s'},{key:'contextSHA256',label:'Source object context SHA256'},{key:'conditionSHA256',label:'Source condition SHA256'}],rows:coefficientReceipt};
- return {...solved,toolId:'hvac.return-loop-adapter.bim',tables:[...solved.tables,table],results:{...solved.results,association:{...solved.results.association,loopInputSHA256:solved.results.association.inputSHA256,inputSHA256},returnAdapter:{adapterInputSHA256:inputSHA256,returnPressureInputSHA256:r.association.inputSHA256,projectSHA256:digest,collectorObjectId:raw.returnPressureInput.returnInput.collector.objectId,commonReturnIds:common,roomReturnPaths:r.pressurePaths.map(t=>({spaceId:t.spaceId,ids:[t.objectId,...t.pathIds]})),coefficientReceipt,referenceAvailablePressurePa:r.pressureBudget.availablePressurePa,referencePressureUsedAsFanOffset:false}},limitations:[...solved.limitations,'Return route, source-bound net duct losses and terminal losses are recomputed. Reference collector suction and balancing pressure are not applied to the new loop. Supply, outdoor/exhaust, recirculation and internal coefficients still explicit; no equipment internal port connection proven.']};
+ return {loopInput:template,attach:solved=>({...solved,toolId:'hvac.return-loop-adapter.bim',tables:[...solved.tables,table],results:{...solved.results,association:{...solved.results.association,loopInputSHA256:solved.results.association.inputSHA256,inputSHA256},returnAdapter:{adapterInputSHA256:inputSHA256,returnPressureInputSHA256:r.association.inputSHA256,projectSHA256:digest,collectorObjectId:raw.returnPressureInput.returnInput.collector.objectId,commonReturnIds:common,roomReturnPaths:r.pressurePaths.map(t=>({spaceId:t.spaceId,ids:[t.objectId,...t.pathIds]})),coefficientReceipt,referenceAvailablePressurePa:r.pressureBudget.availablePressurePa,referencePressureUsedAsFanOffset:false}},limitations:[...solved.limitations,'Return route, source-bound net duct losses and terminal losses are recomputed. Reference collector suction and balancing pressure are not applied to the new loop. Supply, outdoor/exhaust, recirculation and internal coefficients still explicit; no equipment internal port connection proven.']})};
+}
+export async function buildReturnLoopAdapter(raw){
+ const prepared=await prepareReturnLoopAdapter(raw);return prepared.attach(await buildSingleFanAirLoop(prepared.loopInput));
 }
