@@ -11,6 +11,7 @@ import {createStructuralWorkflowController,structuralWorkflowPreviewHTML,createP
 import {createDrainageWorkflow, drainageCandidateText, drainageInputForm} from './project-drainage-workflow-ui.js';
 import {GRAVITY_DRAINAGE_TOOL} from './core/project-tasks/gravity-drainage-production.js';
 import {readDxfFootprintReview, footprintReviewSummary, stageFootprintReview, verifyCurrentIntakeSources} from './core/project-tasks/dxf-footprint-review.js';
+import {createReviewedFloorWorkbench} from './core/project-tasks/reviewed-floor-workbench.js';
 const SESSION_FORMAT='tensorarchitect-production-session';
 // Keep valid large workspaces and editors within the same raw-byte intake budget.
 const json=value=>{const compact=JSON.stringify(value);return compact.length>256*1024?compact+'\n':prettyJSON(value);};
@@ -235,6 +236,14 @@ function launch(){
  structural=createStructuralWorkflowController(controller,{onChange:renderStructural,readCurrent:readCurrentModel});
  plate=createPlateWorkflowController(controller,{onChange:renderPlate,readCurrent:readCurrentModel});
  const drainage=createDrainageWorkflow(controller,readCurrentModel);
+ const floorWorkbench=createReviewedFloorWorkbench(controller,{readSelection:readPlatformProjectContext,readCurrent:async projectId=>{const context=await contextPromise;return {intake:await context.loadProjectIntake(projectId),buildingRecord:await context.loadProjectModel(projectId)};}});
+ const floorProject=$('production-floor-project'),floorBindings=$('production-floor-bindings'),floorSummary=$('production-floor-summary'),floorApply=$('production-floor-apply');let floorPreview=null;
+ const clearFloor=()=>{floorWorkbench.cancel();floorPreview=null;floorApply.disabled=true;floorSummary.textContent='尚未预览';};
+ floorProject.onchange=clearFloor;floorBindings.onchange=clearFloor;
+ $('production-floor-preview').onclick=guarded(async()=>{clearFloor();const a=floorProject.files[0],b=floorBindings.files[0];if(!a||!b||a.size>engine.PRODUCTION_MAX_BYTES||b.size>engine.PRODUCTION_MAX_BYTES)throw new Error('请选择准入绑定中的原始模型和绑定 JSON（每份不超过16 MiB）。');const ticket=controller.beginReplacement(),selected=readPlatformProjectContext();const [projectText,bindingsText]=await Promise.all([a.text(),b.text()]);const now=readPlatformProjectContext();if(!controller.canReplace(ticket)||now.projectId!==selected.projectId||now.buildingDocumentId!==selected.buildingDocumentId)throw new Error('读取期间工程或输入变化，请重新选择。');const p=await floorWorkbench.preview(projectText,bindingsText);floorPreview=p;floorSummary.textContent=json(p);floorApply.disabled=false;});
+ floorApply.onclick=guarded(async()=>{const p=floorPreview;floorPreview=null;floorApply.disabled=true;if(!p)throw new Error('请先预览。');const result=await floorWorkbench.apply(p.previewSHA256);cloud.detach();renderAll();download('reviewed-floor-stage.zip',result.archive,'application/zip');floorSummary.textContent='已接入当前生产输入并下载阶段交付。原专业任务与审阅记录保留，旧模型绑定待重新核对。请保存生产输入；全局 BIM 文档尚未替换。';notice('请将阶段包中的 model.json 在 BIM 工作台核对并保存到同一项目后，再接续模型绑定及完整交付。');});
+ $('production-floor-cancel').onclick=clearFloor;
+
  const pipeSelect=$('production-drainage-object'),pipeConfirm=$('production-drainage-confirm');
  pipeSelect.onchange=()=>{pipeConfirm.checked=false;renderDrainage(controller.state());};
  pipeConfirm.onchange=()=>renderDrainage(controller.state());
