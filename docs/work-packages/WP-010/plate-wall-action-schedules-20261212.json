@@ -1,0 +1,65 @@
+{
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-018"
+  ],
+  "baseline": "570c6d40ccedaf98a37cb39524cb2ae24a99f2af",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7643919438",
+  "deliveryGap": "No same-object, source-replayed multi-case sampled plate and wall actions table from the existing coupled analysis for subsequent detailing. This supplies machine-readable signed rows and controlling row references, not actual CAD/BIM or complete design.",
+  "nodeVersion": "22.16.0",
+  "commands": [
+    "node --test tests/structural/coupled-plate-wall-action-schedules.test.mjs",
+    "node --test tests/structural/coupled-plate-wall-action-schedules.test.mjs tests/structural/coupled-footing-actions.test.mjs tests/structural/coupled-footing-feedback.test.mjs tests/structural/coupled-footing-unilateral.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "results": {
+    "initialSpecialist": {
+      "passed": 3,
+      "failed": 0
+    },
+    "finalRelated": {
+      "passed": 41,
+      "failed": 0,
+      "newSpecialist": 4
+    },
+    "planningChecks": "passed",
+    "rejectionCases": 11,
+    "wallNvNPerM": [
+      -999.9999999999769,
+      -1999.9999999999538
+    ],
+    "analyticalNvNPerM": [
+      -1000,
+      -2000
+    ],
+    "maxRelativeMembraneError": 2.3078428057488056e-14,
+    "rigidTiltMaxAbsPlateComponent": 3.9764607427897913e-10,
+    "rigidTiltMaxAbsWallResultantNPerM": 1.3010426069826053e-9,
+    "rowsPerTwoCases": {
+      "plate": 8,
+      "wall": 4
+    }
+  },
+  "source": {
+    "artifactId": 16594378015,
+    "archiveSHA256": "f73ee2a1aa9bc1bff3ee9fbe8b768a4eb13f043053f8b6baac91df2748e8712b",
+    "archiveSource": "fe22f10962db18b864befa4f3fecfcb2d2f4a069",
+    "checkedDependencyAndTestBlobs": 20,
+    "blobMismatches": 0,
+    "newSolverBlob": "b5b8f80e9df665302037860811b2b3be6e830392",
+    "newTestBlob": "276cee343d2e2a45ca8b341c706cbb566bc2664e",
+    "archiveCRC": "outer, assets, source and vendor clean",
+    "gitDirect": "DNS exit 128; isolated recovered directory, not a full exact latest Git worktree."
+  },
+  "limitations": [
+    "Both explicit linear full-contact and unilateral soil modes are tested, with separate cases and unchanged non-load basis. No superposition, automatic combinations, complete spatial envelope or regulatory design.",
+    "Explicit finite-element object mapping is not verified against current physical BIM. Scope remains the existing supported one plate and wall-frame shared boundary. Full building, reinforcement and actual project approval not demonstrated.",
+    "Root test registration and shared task/BIM/delivery interfaces require integration-owner coordination. Draft pending root registration and exact full CI; no merge, deployment, private inputs or changes to shared files."
+  ]
+}
