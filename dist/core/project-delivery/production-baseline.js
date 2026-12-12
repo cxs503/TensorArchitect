@@ -141,7 +141,7 @@ export async function createProductionDeliveryIndex({baseline, report, sheets, f
     const tables = declaredTables.map(table => ({id: table.id, title: table.title, rowCount: table.rowCount, ...entries.get(stem + '/' + table.file), resultUse}));
     const expectedTablePaths = new Set(tables.map(table => table.name));
     for (const entry of fileIndex) if (entry.name.startsWith(stem + '/tables/') && !expectedTablePaths.has(entry.name)) fail('DELIVERY_FILE_MISMATCH', '存在未关联任务结果的量表：' + entry.name);
-    const meshName = task.status === 'calculated' ? ({'structure.rc.footing-longitudinal.bim': 'reference-longitudinal-bars.obj', 'structure.rc.footing-open-cage.bim': 'reference-open-cage.obj', 'structure.rc.footing-u-link-shear-pitch.bim': 'reference-open-cage.obj'}[task.toolId] ?? null) : null;
+    const meshName = task.status === 'calculated' ? ({'structure.rc.footing-longitudinal.bim': 'reference-longitudinal-bars.obj', 'structure.rc.footing-open-cage.bim': 'reference-open-cage.obj', 'structure.rc.footing-u-link-shear-pitch.bim': 'reference-open-cage.obj', 'structure.rc.footing-closed-cage.bim': 'reference-closed-cage.obj'}[task.toolId] ?? null) : null;
     const meshPath = meshName ? requiredFile(stem + '/' + meshName) : null;
     const referenceMeshes = meshPath ? [{...entries.get(meshPath), role: 'task-reference-mesh-not-physical-bim'}] : [];
     for (const entry of fileIndex) if (entry.name.startsWith(stem + '/') && /\.obj$/i.test(entry.name) && entry.name !== meshPath) fail('DELIVERY_FILE_MISMATCH', '存在未关联当前通过任务的参考实体：' + entry.name);

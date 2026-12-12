@@ -259,3 +259,4 @@ import './electrical/radial-backup-protection.test.mjs';
 // Integration: register source-bound radial electrical route delivery in the existing MEP gate.
 import './electrical/radial-route-delivery.test.mjs';
 import './electrical/radial-backup-duty-delivery.test.mjs';
+import './electrical/radial-load-route-delivery.test.mjs';
