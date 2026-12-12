@@ -1,0 +1,34 @@
+{
+  "workPackages": ["WP-007", "WP-016"],
+  "requirements": ["REQ-003", "REQ-004", "REQ-006", "REQ-029"],
+  "scenarios": ["SCN-003", "SCN-006"],
+  "baseline": "830547c8425a0ad0a2022535900cf767c165ccd9",
+  "baselineTree": "12271285a99995f639114219c2c6690ed413d377",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7641992753",
+  "publicSyntheticOnly": true,
+  "method": "Recompute source-bound room-wall review, validate ordered host and full-thickness jamb instances in evidenced projection, map finite nominal jamb stations to each wall face, intersect with selected oriented room edges; preserve partial, multiple, absent and wrong-side matches. Declared opening kind is not verified.",
+  "acceptance": {
+    "environment": "Python 3.13.5, ezdxf 1.4.4, Node 22.16.0",
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_wall_opening_review.py' -v",
+    "newPassed": 4,
+    "realDXFCases": 32,
+    "independentScalarChecks": 416,
+    "maxAbsErrorM": 4.440892098500626e-15,
+    "toleranceM": 1e-8,
+    "editSaveReopen": "1.2 to 1.5 m width, original file unchanged, stale selection rejected",
+    "negativeCases": "12 invalid inputs including hidden/off-plane/short/slanted jamb, missing/reused instance, wrong/reversed host, overlapping/touching opening, stale selection, invalid kind; separate multi-edge span remains pending",
+    "broadDXFFirst": "115/117 passed; missing generated earcut.js and pinned ezdxf version mismatch",
+    "broadDXFSecond": "117/118 passed including all four new tests and prior room/wall/label/opening tests; generated earcut restored, only pinned ezdxf 1.4.5 vs 1.4.4 failed",
+    "planning": ["npm run plan:check passed", "npm run plan:render -- --check passed"]
+  },
+  "provenance": {
+    "archiveArtifactId": 16590850465,
+    "archiveSHA256": "88acc3dfe89b847b133d96f272fc7fcf1984fff93ca9cb3943e3dc3dd04fad4b",
+    "archiveCRC": "outer and inner passed",
+    "localRecovery": "Git DNS exit 128; exact signed commit and root tree reconstructed, isolated detached no-checkout worktree at exact main SHA populated from public source archive. Entire tests tree and project-acceptance scripts subtree and planning subtree match exact main Git SHAs. Not a complete checkout; full exact CI required.",
+    "generatedEarcutSHA256": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca",
+    "implementationBlob": "54a5097161d697abec9ca07b1717c3f10889b922",
+    "testBlob": "676fda4d0734c37f08cd2d4bbf083821480ecd0a"
+  },
+  "limits": "Explicit continuous rectangular wall/jamb geometry in the reviewed plane only; no actual wall opening cut, split-host gap, quantity deduction, semantic confirmation, room-to-room connectivity, story association, professional approval or BIM mutation. No private inputs or shared registry edits."
+}
