@@ -31,3 +31,5 @@ test('unproven witness retained without engineering approval',async()=>{
 test('stale model or action digest, invalid object or orientation and missing source fail closed',async()=>{
  const p=await bind(fixture());for(const change of [q=>q.expectedRecoverySHA256='b'.repeat(64),q=>q.expectedSourceModelSHA256='c'.repeat(64),q=>q.expectedSourceRevision++,q=>q.memberId='C5',q=>q.objectId='BIM-C3',q=>q.sectionId='S2',q=>q.sectionAxes={x:'+y',y:'-y'},q=>q.sectionAxes.x='auto',q=>q.basis='',q=>q.section.patches=[],q=>q.extra=true,q=>q.recoveryInput.feedbackInput.model.frame.loadCases[0].nodalLoads[2].forces[0]++]){const q=structuredClone(p);change(q);await assert.rejects(()=>replay(q));}
 });
+
+import './rc-footing-longitudinal-selection.test.mjs';

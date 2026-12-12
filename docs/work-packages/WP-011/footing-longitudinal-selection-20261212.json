@@ -1,0 +1,108 @@
+{
+  "workPackage": "WP-011",
+  "requirement": "REQ-015",
+  "scenario": "SCN-008",
+  "baselineSHA": "459336975264a6dc415dbd029b110e59900ee54f",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7640720871",
+  "runtime": "Node 22.16.0",
+  "sourceRecovery": {
+    "gitDNSExit": 128,
+    "sourceArtifact": 16588285044,
+    "artifactSourceRevision": "ad0debd9be399740002cef7679a83718da1e3344",
+    "artifactSHA256": "0a26359ea6382e7a2a7c8be3287f70d6d8f30574eaec68118f2c9c6f34ead5e1",
+    "boundary": "Independent local Git worktree reconstructed from prior CI source, supplemented with existing CI vendor archive. Not a full current upstream checkout. 16 actual existing transitive execution modules plus 5 package/planning files verified against the fixed baseline Git tree (21/21); previous nested wrapper matches fixed base. Nine intervening changed files are unrelated to these dependencies. Full root CI not executed locally."
+  },
+  "testedBlobs": {
+    "kernel": "a9a7d875727099bfb6b4ae8e7cf2f12996755026",
+    "test": "642349fffe900855878a83eb5cf351196c066332",
+    "nestedRegistration": "6d03566599907fe9ef4f00291f6e75d42b0da38c"
+  },
+  "commands": [
+    {
+      "command": "node --test tests/structural-detailing/rc-footing-longitudinal-selection.test.mjs",
+      "pass": 5,
+      "fail": 0,
+      "rawTAPSHA256": "d1e4c9fb7722d5c99993b171fc5d7bc456d825bfb49e4dc0db3be5341293a5b9"
+    },
+    {
+      "command": "node --test tests/structural/*.test.mjs tests/structural-detailing/*.test.mjs",
+      "pass": 439,
+      "fail": 0,
+      "note": "Includes nested suite duplicates. Does not include other unmerged specialist PRs.",
+      "rawTAPSHA256": "92e5be64d92957cac4ae5dd26cbdef39461e1b0cb7119731057eda69426b7972"
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 0,
+      "note": "Restored source; PR metadata check deferred to exact CI."
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 0
+    }
+  ],
+  "independentPureTension": {
+    "model": "3 m isolated cantilever within public synthetic wall/plate/frame example, explicit 250000 N tensile tip force and -500000 N base force to maintain compression-only full-contact support. Fixed reviewed analysis section/stiffness mapping; 300 x 500 mm rectangular section, supplied steel fy 400 MPa, Es 200000 MPa, density 7850 kg/m3, concrete no tension law.",
+    "tolerance": 1e-8,
+    "analyticSteelYieldForcesN": {
+      "four-12": 180955.73684677208,
+      "four-16": 321699.08772759483
+    },
+    "selected": "four-16",
+    "selectedAreaMm2": 804.247719318987,
+    "selectedAnalyticMassKg": 18.940033789962143,
+    "selectedSolidMassMatchesAnalytic": true,
+    "analyticCenterStrain": -0.0015542474911317905,
+    "maxScaledResidual": 3.331340849399567e-11,
+    "physicalBarCount": 4,
+    "physicalBarLengthMm": 3000,
+    "sideCoverMm": 40,
+    "minimumActualGapMm": 188,
+    "trialStatuses": {
+      "four-12": "equilibrium-not-demonstrated",
+      "four-16": "discrete-equilibrium-witnesses",
+      "six-16": "discrete-equilibrium-witnesses",
+      "crowded-32": "layout-rejected"
+    }
+  },
+  "biaxialReference": {
+    "tipLoadsN": [
+      1000,
+      -500,
+      -100000
+    ],
+    "tipMomentsNm": [
+      100,
+      -200,
+      300
+    ],
+    "bothSoilModes": true,
+    "expectedAxialKN": 100,
+    "expectedMxKNm": "-1.6 + 0.5*xM",
+    "expectedMyKNm": "2.8 - xM",
+    "selected": "four-12",
+    "maxScaledResidual": 7.216449660063499e-15,
+    "physicalCoordinatesPreservedByRightHanded90DegreeSectionRotation": true
+  },
+  "negatives": {
+    "malformedOrStaleInputs": 19,
+    "staleRecoveryWithOnlyRejectedCandidate": 1,
+    "additionalCases": "No demonstrated candidate yields null geometry; crowding and supplied ratio/cover rejections retained; deterministic equal-mass tie."
+  },
+  "retainedFailures": [
+    {
+      "command": "node --test tests/structural-detailing/rc-footing-longitudinal-selection.test.mjs",
+      "pass": 3,
+      "fail": 2,
+      "rawTAPSHA256": "1bd1ac0ec00fddaed1e0a6752b67b20b57bb7bcaef9fd794d6764502ed3b9121",
+      "error": "Full contact not demonstrated: tensile corner pressure; nonlinear contact required",
+      "resolution": "Initial synthetic tension fixture would uplift the isolated footing. Added explicitly declared downward base force -2*N, maintaining compressive footing contact without altering member tensile force. No algorithmic or acceptance tolerance relaxed."
+    }
+  ],
+  "limitations": [
+    "Finite explicit candidate catalog only. Fixed analysis geometry/stiffness and one static load case. Three discrete simultaneous section equilibrium witnesses; no whole-span or full case completeness claim. Failure to find witness is not proof of infeasibility.",
+    "Equal-area square patches are sectional approximations of circular bars. Actual geometry and mass refer to nominal circular straight bars. No verified circular-section ultimate interaction surface, normative reinforcement limits or code approval.",
+    "Straight segments run through the modeled host with zero end setback; no end cover, anchorage, lap, closed hoop, shear/torsion, seismic, stability, cracking or construction acceptance established.",
+    "Public synthetic inputs only. Shared registration and current BIM independent retrieval, integration with PR219 cage, exact CI and engineering review remain distinct gates. No merge or deployment by worker."
+  ]
+}
