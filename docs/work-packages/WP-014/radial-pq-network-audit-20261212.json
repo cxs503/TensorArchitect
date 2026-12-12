@@ -1,0 +1,128 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "bb17384fa17a2797caae982e644ca82044ff2bf2",
+  "originalPR": 223,
+  "originalHead": "8b6e369ea5f258b9228b179bbc7e80958a1d54a1",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7641151039",
+  "data": "public synthetic only",
+  "method": "Retain merged radial PQ solver; validate dense ordinary data arrays without getters or custom iterators; reject positive P/Q below the existing two-bus solver domain of 1e-9 W/var, including subnormal values which normalize to zero. No change to the contraction solver, existing tolerances or engineering limits. Independent forward phasors on deeper trees and 500-node chain, plus exact existing two-bus kernel.",
+  "acceptance": {
+    "originalTolerance": 1e-09,
+    "additionalMixedTolerance": 1e-10,
+    "originalIterationBound": 1e-12,
+    "falsePassesForbidden": true
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "original": {
+      "passed": 7,
+      "failed": 0,
+      "sourceBlob": "ded0ddf13f686a3cff38acd6a3bbdf71aab24b41",
+      "testBlob": "05c83241625e22c1d28fee6f0bf92e69d5659afd",
+      "tapSHA256": "9ac9ede6ad45288c8285c91ff46cc94d747227d957f2777e5960002174ff1287"
+    },
+    "retainedFailure": {
+      "passed": 9,
+      "failed": 2,
+      "tapSHA256": "449e02220d0b219bace4e68d6c15a83dbea37a1811dd4636335afe0f0b745c07",
+      "failures": [
+        {
+          "test": "positive subnormal demand must not underflow into a passed zero-capacity state",
+          "error": "Missing expected exception.",
+          "witness": {
+            "sendingVoltageV": 400,
+            "declaredLoadW": 5e-324,
+            "availableVA": 0,
+            "maximumCurrentA": 0,
+            "oldStatus": "pass-given-inputs",
+            "oldSendingW": 0,
+            "oldCurrentA": 0
+          }
+        },
+        {
+          "test": "reject ambiguous arrays, including a custom iterator which hides actual load",
+          "error": "Missing expected exception.",
+          "witness": {
+            "declaredLoadW": 10000,
+            "iteratorYieldedLoadW": 0,
+            "availableVA": 0,
+            "maximumCurrentA": 0,
+            "oldStatus": "pass-given-inputs",
+            "oldSendingW": 0,
+            "oldCurrentA": 0
+          }
+        }
+      ]
+    },
+    "final": {
+      "passed": 12,
+      "failed": 0,
+      "tapSHA256": "209b01a1c2285a063b7b59dff1d9a77fe73b546f1d7dcca76ab5f5ed809d19fa"
+    },
+    "latestMainCombined": {
+      "command": "node --test tests/electrical/radial-pq-network.test.mjs tests/electrical/balanced-feeder-exact.test.mjs",
+      "passed": 20,
+      "failed": 0,
+      "tapSHA256": "bbdc6e8f3e972dbc292db9c460f60db75a11e2542ecad1f170189c342365b94c"
+    },
+    "additionalManufactured": {
+      "cases": 128,
+      "maxVoltageErrorV": 3.410605131648481e-12,
+      "maxCurrentErrorA": 1.1013412404281553e-13,
+      "maxSendingRealPowerErrorW": 6.548361852765083e-11,
+      "maxSendingReactivePowerErrorVar": 6.366462912410498e-11,
+      "maxNormalizedResidual": 1.9468185713044973e-14
+    },
+    "additionalTwoBus": {
+      "cases": 64,
+      "maxVoltageErrorV": 3.694822225952521e-12,
+      "maxCurrentErrorA": 1.8118839761882555e-13
+    },
+    "chain500": {
+      "nodes": 500,
+      "branches": 500,
+      "minVoltageV": 392.62699836767865,
+      "realLossW": 120.86174099999769,
+      "iterations": 7,
+      "maxVoltageErrorV": 1.9326762412674725e-12,
+      "maxCurrentErrorA": 9.237055564881302e-14,
+      "maxNormalizedResidual": 9.695150539704522e-15,
+      "observedElapsedMs": 11.71678,
+      "performanceAcceptance": false
+    },
+    "newSourceBlob": "dfe546df11767692334697210ec85665adda7be5",
+    "newTestBlob": "5134c3ccc32b898f1a4d993503d449ec1d3d7b36"
+  },
+  "localScope": {
+    "gitLsRemoteExit": 128,
+    "mainCommitReconstructed": true,
+    "localWorktree": "detached no-checkout; exact source/test/package blobs checked, incomplete tree; git status reports bad tree object HEAD",
+    "planCheckExit": 1,
+    "planRenderCheckExit": 1,
+    "planningFailure": "MODULE_NOT_FOUND: missing planning scripts",
+    "fullRootRegression": false
+  },
+  "priorMainCI": {
+    "run": 48911090578,
+    "artifactId": 16589100607,
+    "artifactSHA256": "c5a05371089626b6fd377d0fb610f3d357dfc4609a8df173b550151e80193df8",
+    "crc": "pass",
+    "passed": 2222,
+    "failed": 1,
+    "failure": "two nested suites unregistered; latest main includes both imports but radial suite still needs registration"
+  },
+  "limits": [
+    "Balanced radial single-source nonnegative PQ only; no unbalanced, meshed, shunts, transformer, dynamic stability or protection assessment.",
+    "Positive power below 1e-9 rejected, not rounded to zero. Ordinary data arrays only; no claim of isolation from arbitrary malicious JS proxies.",
+    "500-node case is a synthetic accuracy witness, not general performance acceptance. No full local plan/root or actual project, source qualification, code compliance or construction approval.",
+    "No duplicate prototype published, no shared files modified; integration owner registers radial suite and binds current BIM/circuits/loads, exact CI required; no merge or deployment by worker."
+  ]
+}
