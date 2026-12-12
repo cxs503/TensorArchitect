@@ -41,3 +41,39 @@ test('same input hash, room table, reference sheet exports and changed load',asy
  const x=await fixture(),y=await solve(x);assert.equal(y.results.association.inputSHA256,await hashJSON(x));const sheets=createProductionSheets(y,{projectName:'Synthetic room fan',discipline:'hvac',taskId:'room-fan',revision:1,inputSHA256:y.results.association.inputSHA256});const files=productionSheetFiles(sheets);assert.ok(files.some(f=>f.name.endsWith('.dxf')&&f.content.includes('LINE')));assert.ok(y.tables.some(t=>t.id==='room-fan-service'));assert.ok(y.diagrams.length>0);
  const table=y.tables.at(-1),tableCSV=csv([table.columns.map(c=>c.key),...table.rows.map(r=>table.columns.map(c=>r[c.key]))]);assert.ok(tableCSV.includes('availableSensibleW'));x.rooms[0].sensibleW+=100;const z=await solve(x);assert.notEqual(z.results.association.inputSHA256,y.results.association.inputSHA256);console.log('nominal',JSON.stringify({rows:y.results.roomRows,sheets:sheets.length,files:files.length,uncovered:y.results.uncoveredSpaceIds.length,flow:y.results.fan.analysis.fan.operatingPoint.flowM3S,pressure:y.results.fan.analysis.fan.operatingPoint.fanTotalPressurePa}));
 });
+
+// Replace a legacy room rather than adding a second physical room representation.
+async function authoredFixture(){
+ const x=await fixture(),p=x.fanInput.project,r=p.spaces.find(s=>s.id===x.rooms[0].spaceId),g=p.bim.elements.find(e=>e.id===x.rooms[0].terminalId).geometry;
+ const cx=g.x+g.width/2,cy=g.y+g.depth/2,a=r.width/2,b=r.depth/2;
+ const pt=(u,v)=>[cx+u*a,cy+v*b];
+ const room={id:'native-room',name:'Synthetic L room',levelId:r.levelId,kind:'office',profile:[pt(-1,-1),pt(1,-1),pt(1,.3),pt(.3,.3),pt(.3,1),pt(-1,1)],holes:[[pt(-.8,-.8),pt(-.8,-.4),pt(-.4,-.4),pt(-.4,-.8)]],typeId:null,materialId:null,locked:false,phase:'new'};
+ p.spaces=p.spaces.filter(s=>s.id!==r.id);p.bim.authoring={schemaVersion:1,grids:[],nodes:[],walls:[],openings:[],rooms:[room],slabs:[],constraints:[]};x.rooms[0].spaceId=room.id;
+ const refresh=async()=>{x.fanInput.project=normalizeBuildingProject(p);x.fanInput.expectedProjectSHA256=await hashJSON(x.fanInput.project);};
+ const move=async(u,v)=>{const [X,Y]=pt(u,v);g.x=X-g.width/2;g.y=Y-g.depth/2;const d=p.bim.elements.find(e=>e.id==='d0').geometry;d.end=[g.x,Y,g.z+g.height/2];const l=p.levels.find(l=>l.id===r.levelId),building=p.buildings.find(b=>b.id===l.buildingId);x.fanInput.terminals[0].portM=[g.x+building.x,Y+building.y,g.z+g.height/2+l.elevation];await refresh();};
+ await refresh();return {x,p,room,g,refresh,move};
+}
+test('native L profile with hole: exact object binding, no bounding-box substitute',async()=>{
+ let n=await authoredFixture(),y=await solve(n.x),legacy=await solve(await fixture());assert.equal(y.status,'calculated');assert.equal(y.results.association.bindings[0].roomGeometryKind,'authored-profile');assert.equal(y.results.roomRows[0].spaceId,'native-room');near(y.results.roomRows[0].actualFlowM3S,legacy.results.roomRows[0].actualFlowM3S);near(y.results.roomRows[0].requiredFlowM3S,legacy.results.roomRows[0].requiredFlowM3S);assert.deepEqual(y.results.uncoveredAuthoredRoomIds,[]);assert.equal(y.results.allProjectRoomObjectsMapped,false);
+ // Independent orthogonal inequalities, deliberately away from the edges.
+ let cases=0;for(const u of [-.9,-.6,-.2,0,.5,.9])for(const v of [-.9,-.6,-.2,0,.5,.9]){n=await authoredFixture();await n.move(u,v);const expected=!(u>.3&&v>.3)&&!(u>-.8&&u<-.4&&v>-.8&&v<-.4);if(expected)assert.equal((await solve(n.x)).status,'calculated');else await assert.rejects(()=>solve(n.x),/outside declared room/);cases++;}
+ console.log('native profile independent points',cases);
+});
+test('native room boundary, hole, height, level, ambiguity and stale identity gates',async()=>{
+ for(const [u,v] of [[1,0],[.3,.7],[-.8,-.6],[-.6,-.4]]){const n=await authoredFixture();await n.move(u,v);await assert.rejects(()=>solve(n.x),/outside declared room/);}
+ let n=await authoredFixture();n.room.levelId=n.p.levels[1].id;await n.refresh();await assert.rejects(()=>solve(n.x),/level\/geometry mismatch/);
+ n=await authoredFixture();n.room.phase='demolished';await n.refresh();await assert.rejects(()=>solve(n.x),/level\/geometry mismatch/);
+ n=await authoredFixture();n.p.bim.authoring.rooms.push({...structuredClone(n.room),id:'duplicate-room'});await n.refresh();await assert.rejects(()=>solve(n.x),/ambiguous room identity/);
+ n=await authoredFixture();n.g.z=n.p.levels[0].height-n.g.height/2;await n.refresh();await assert.rejects(()=>solve(n.x),/outside room level/);
+ n=await authoredFixture();n.x.fanInput.expectedProjectSHA256='0'.repeat(64);await assert.rejects(()=>solve(n.x),/stale project digest/);
+});
+test('wall-derived native profile, additional uncovered room and geometry changes',async()=>{
+ const n=await authoredFixture(),{p,room,x}=n,b=p.buildings[0],a=p.bim.authoring,g=n.g;
+ const cx=g.x+g.width/2,cy=g.y+g.depth/2;const corners=[[cx-1,cy-1],[cx+1,cy-1],[cx+1,cy+1],[cx-1,cy+1]];
+ a.nodes=corners.map(([x,y],i)=>({id:'node'+i,name:'Node '+i,buildingId:b.id,x,y,gridXId:null,gridYId:null,locked:false}));
+ a.walls=corners.map((_,i)=>({id:'wall'+i,name:'Wall '+i,levelId:room.levelId,startNodeId:'node'+i,endNodeId:'node'+((i+1)%4),thickness:.2,heightMode:'level',height:3,kind:'internal',typeId:null,materialId:null,locked:false,phase:'new'}));
+ room.boundary=a.walls.map(w=>({wallId:w.id,reverse:false}));room.holes=[];room.profile=[];
+ a.rooms.push({id:'unserved-native',name:'Unserved upper room',levelId:p.levels[1].id,kind:'office',profile:[[1,1],[2,1],[2,2],[1,2]],holes:[],typeId:null,materialId:null,locked:false,phase:'new'});
+ await n.refresh();const y=await solve(x);assert.deepEqual(y.results.uncoveredAuthoredRoomIds,['unserved-native']);assert.equal(y.results.association.bindings[0].roomGeometryKind,'authored-profile');const prof=x.fanInput.project.bim.authoring.rooms[0].profile;near(Math.min(...prof.map(q=>q[0])),cx-.9);near(Math.max(...prof.map(q=>q[1])),cy+.9);
+ a.walls[0].thickness=.4;await n.refresh();const z=await solve(x);assert.notEqual(z.results.association.bindings[0].roomSHA256,y.results.association.bindings[0].roomSHA256);assert.notEqual(z.results.association.inputSHA256,y.results.association.inputSHA256);
+});
