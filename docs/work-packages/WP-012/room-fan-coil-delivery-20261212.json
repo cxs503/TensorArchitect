@@ -1,0 +1,128 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSha": "01187a63a068995427b8c731032ca71d2d348727",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7649540765",
+  "scope": "Close missing outdoor-air mass, return mixing and ideal coil/reheat/condensate duty connection to same-model solved room fan service. One synthetic design condition; balanced fixture independently constructed using constant 1 Pa curve and branch resistances, not a production balance-task result. Supplied room conditions, uniform outdoor dry-air fraction and equal dry-air exhaust, no infiltration, transfer, fan heat, return geometry or equilibrium, no physical coil/duct additions, manufacturer certification, actual energy, compliance or construction approval. Use explicit supplied capacity envelopes bound to same fan object; missing/stale/invalid inputs rejected. More than 100 positive return streams or below supported mix-flow domain is not demonstrated.",
+  "execution": {
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/room-fan-coil-delivery.test.mjs tests/hvac/supply-air-dehumidification-reheat.test.mjs",
+    "passed": 17,
+    "failed": 0,
+    "newTests": 4,
+    "previousRoomServiceTests": 6,
+    "previousCoilTests": 7,
+    "independentCases": 16,
+    "maximumRelativeError": 3.463057932061914e-10,
+    "acceptanceRelativeError": 1e-7,
+    "invalidMutationsRejected": 14,
+    "negativeScenarios": [
+      "insufficient outdoor air",
+      "no sufficient capacity",
+      "minimum coil temperature",
+      "humidification required",
+      "contact temperature beyond inlet"
+    ],
+    "previousNativeRoomStandalone": "6/6",
+    "planCheck": "exit 0 on restored source directory, not exact full main",
+    "planRenderCheck": "exit 0 on restored source directory, not exact full main",
+    "gitLsRemote": "exit 128: Could not resolve host: github.com",
+    "exactFullCI": "not executed locally; pending PR"
+  },
+  "restoredArtifacts": [
+    {
+      "id": 16609668894,
+      "sha256": "93d7c042870ebbe26dd11775beda3199da272b470d278353bcfa99cd7fa60290",
+      "verification": "outer, inner, source/vendor CRC and 10 publish checksums; older source not exact current tree"
+    },
+    {
+      "id": 16608184793,
+      "sha256": "d81bcd5f18e311a099a0c84c7099c9899842b886144d61718e5bc2a27f89f2e3",
+      "verification": "outer, inner, source CRC and 10 checksums; overlaid 2 exact current room service blobs"
+    }
+  ],
+  "blobs": {
+    "newSource": "3388e8cba3f0af542a0025d10a95b2798900fa01",
+    "newTest": "c8324057a38cedbfe4f6512c8a80468ccf5ce464",
+    "roomService": "a3083bdd3e301d898850d7f53457e7a51ee09252",
+    "roomServiceTest": "512be4f6cc0f744ea69dcaa6fa0b542bd4c303b6",
+    "psychrometrics": "91c6fe4135c8f13f495a8184526c2d496bf22c80",
+    "coil": "faa794819afd708f648b15cfc92a83e9ab6a8360"
+  },
+  "nominal": {
+    "outdoorC": 32,
+    "outdoorRH": 0.65,
+    "returnC": 26,
+    "returnRH": 0.55,
+    "supplyC": 14,
+    "supplyRH": 0.65,
+    "outdoorDryMassFraction": 0.35,
+    "roomSupplyM3S": [
+      0.105,
+      0.11
+    ],
+    "roomOutdoorDryAirKgS": [
+      0.04471280817080652,
+      0.046841989512273495
+    ],
+    "roomOutdoorMinimumKgS": [
+      0.025,
+      0.025
+    ],
+    "totalDryAirKgS": 0.26158513623737145,
+    "outdoorDryAirKgS": 0.09155479768308,
+    "recirculatedDryAirKgS": 0.17003033855429145,
+    "mixedC": 28.119678302629872,
+    "mixedHumidityRatio": 0.01433865872756945,
+    "coilContactC": 7.523067671550075,
+    "coolingW": 10700.629098299698,
+    "reheatW": 1724.7032300906153,
+    "condensateKgS": 0.00206835027720323,
+    "massResidualKgS": 0,
+    "waterMixResidualKgS": 0,
+    "energyMixResidualW": 0,
+    "coilEnergyResidualW": -4.547473508864641e-13,
+    "coilWaterResidualKgS": 0,
+    "demonstratedCandidates": [
+      "ample"
+    ],
+    "failedCandidates": [
+      "small"
+    ],
+    "uncoveredRectangularRooms": 20,
+    "uncoveredAuthoredRooms": 0
+  },
+  "delivery": {
+    "referenceDXF": 14,
+    "referenceSVG": 14,
+    "csvTables": 6,
+    "ezdxf": "1.4.4",
+    "auditErrors": 0,
+    "auditFixes": 0,
+    "editReadback": "drawings/room-coil-001.dxf first LINE start +10 drawing units, copy saved/reopened; original unchanged",
+    "archiveFiles": 38,
+    "verifiedFileDigests": 37,
+    "bytes": 61411,
+    "sha256": "65e39f8ecd10fbf468d01de22d1c5fb37679f8ba20124d35a06ea39d2fa94628",
+    "archiveStatus": "local stage delivery, not committed ZIP nor actual engineering approval"
+  },
+  "priorMainFailure": {
+    "run": 48959682609,
+    "artifact": 16611230777,
+    "sha256": "3e1c7cda307ba2afd2dc8110f6e05e49bd5b4fbe1bd0de919a98d4c9285b41a4",
+    "crcPassed": true,
+    "tapPassed": 2369,
+    "tapFailed": 1,
+    "reason": "missing static root registration hvac/room-fan-balance-delivery.test.mjs",
+    "handoff": "https://github.com/cxs503/TensorArchitect/issues/264#issuecomment-7649585191"
+  },
+  "integration": "Only integration owner registers both missing balance and new coil specialist suites; binds exact current BIM/room source and effective balanced-service input, outdoor conditions and AHU capacity candidate sources to production task, diagram/table artifacts and dependency invalidation. Room/return topology and manufacturer coil/fan/condensate/controls are still absent. Keep draft until exact necessary CI. No merge, deployment, real project data or gate changes."
+}
