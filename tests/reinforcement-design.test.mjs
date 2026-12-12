@@ -81,3 +81,5 @@ test('production package includes generated editable model and actual reinforcin
 import './structural-detailing/rc-uniaxial-interaction.test.mjs';
 import './structural-detailing/rc-biaxial-strain.test.mjs';
 import './structural-detailing/rc-wall-membrane-bar-schedule.test.mjs';
+
+import './structural-detailing/rc-slab-bending-bar-schedule.test.mjs';
