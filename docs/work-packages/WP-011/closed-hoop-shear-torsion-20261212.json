@@ -1,0 +1,48 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015"
+  ],
+  "scenario": "SCN-008",
+  "baseline": "830547c8425a0ad0a2022535900cf767c165ccd9",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7642071076",
+  "scope": "Synthetic conditional transverse steel shear-torsion demand; not verified code resistance or physical closed force transfer.",
+  "nodeVersion": "22.16.0",
+  "command": "node --test tests/structural-detailing/rc-closed-hoop-shear-torsion.test.mjs",
+  "execution": {
+    "passes": 5,
+    "failures": 0,
+    "firstRunPasses": 5,
+    "independentCases": 256,
+    "invalidInputs": 18,
+    "maxScaledEquilibriumError": 2.4696633828012172e-15
+  },
+  "synthetic": {
+    "VxN": 18000,
+    "VyN": 0,
+    "torqueNmm": 6000000,
+    "effectiveAreaMm2": 100000,
+    "barDiameterMm": 10,
+    "effectiveSteelStressMPa": 100,
+    "leverArmXmm": 300,
+    "leverArmYmm": 400,
+    "cotTheta": 1,
+    "pitchLimitMm": 130.89969389957471,
+    "trial200EffectivePitchMm": 193.334,
+    "trial200Utilization": 1.476962964850968,
+    "selectedPitchMm": 100,
+    "selectedUtilization": 0.7639437268410976,
+    "selectedRings": 30
+  },
+  "sourceBlobs": {
+    "solver": "22641f53929df87ae7ed3dd5f09640cbd547a093",
+    "test": "a7b84523f9f9314d7c072eac885f9af4ef9a8d3a",
+    "dependency": "de1d18d682193f4c15262560ff68457e48b751df",
+    "originalAnchor": "b08bcc482374ee72bc2f12733ee34c87a3dc889f"
+  },
+  "limitations": [
+    "Direct Git DNS failed (exit 128); local isolated recovered three executable/test files, not an exact full checkout or full worktree. Dependency Git blob verified. Native Node standalone suite only, no local full specialist or plan run. Static nested registration proposed, exact full PR CI pending.",
+    "Same-case signed four-leg demand and integer micrometre stations, explicit effective area/lever arms/stress and applicability. No source replay, closed geometric assembly, torsional longitudinal steel, concrete strut, anchorage, regulatory or engineering approval.",
+    "No private inputs, shared files, merge or deployment."
+  ]
+}
