@@ -1,0 +1,53 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSHA": "f8a252ca6b46ec800fe039055c61b20a7faefc6b",
+  "baseCI": 49012496935,
+  "recoveredPublicArtifact": 16633845505,
+  "claimComment": 7657989503,
+  "closedSlice": "Source-supplied K, flow limits, fan and ordered common/room supply paths transferred from current room service BIM input to existing single-fan loop; no friction derivation.",
+  "input": "Public synthetic two-room supply fixture, other path coefficients explicitly synthetic.",
+  "inputSHA256": "3ffdd5040672fab7d5fa65386902d09bf3da8f0f32e126a11589cad4475790de",
+  "sourceBlobs": {
+    "dist/core/hvac/supply-loop-adapter.js": "a18f87107fdc8bc5cc66c91b3add6ff332317f3a",
+    "tests/hvac/supply-loop-adapter.test.mjs": "1940ad96986bd519ca28494d93504a61355116bf"
+  },
+  "verification": {
+    "command": "node --test tests/hvac/supply-loop-adapter.test.mjs tests/hvac/single-fan-air-loop.test.mjs",
+    "pass": 5,
+    "fail": 0,
+    "newTests": 2,
+    "independentCases": 12,
+    "coefficientComparisons": 60,
+    "maxScaledError": 1.5987211554602254e-14,
+    "invalidRejected": 7,
+    "inadequateServiceRetained": 1,
+    "threshold": 1e-9,
+    "note": "Existing loop test used retained synthetic fixture helper reconstructions; new tests are self-contained. Six direct source files matched artifact receipt hashes. Git DNS exit 128; full native worktree, planning and root regressions not executed locally."
+  },
+  "nominal": {
+    "flowM3S": 0.881018333389274,
+    "pressurePa": 24.713889999664357,
+    "shaftPowerW": 43.546780358140275,
+    "outdoorFraction": 0.4,
+    "massResidualKgS": 1.1102230246251565e-16,
+    "pressureResidualPa": 2.6645352591003757e-15,
+    "uncoveredSpaceCount": 20
+  },
+  "remaining": [
+    "Root registration by integration owner",
+    "Exact proposed CI",
+    "Joint composition with return and outdoor/exhaust adapters",
+    "Actual manufacturer/source pressure loss conditions, coil and energy recalculation, internal ports, CAD and real project approval",
+    "Partial shared subtree rejection not independently exercised"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

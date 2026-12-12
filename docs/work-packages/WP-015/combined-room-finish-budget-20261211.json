@@ -1,0 +1,85 @@
+{
+  "workPackage": "WP-015",
+  "requirements": [
+    "REQ-012",
+    "REQ-021",
+    "REQ-023"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004"
+  ],
+  "date": "2026-12-11",
+  "baseSHA": "fc989f82ab432a9a40eec42f8e525003096d90f0",
+  "syntheticOnly": true,
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7611684234",
+  "claimAmendment": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7611723140",
+  "commands": [
+    {
+      "command": "node --test tests/cost/combined-room-finish-budget.test.mjs",
+      "node": "v22.16.0",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "command": "node --test tests/cost/room-wall-finish-budget.test.mjs",
+      "passed": 8,
+      "failed": 0
+    }
+  ],
+  "references": {
+    "newTwoRoomCases": 48,
+    "existingWallCases": 40,
+    "areaToleranceM2": 1e-8,
+    "priceToleranceCNY": 1e-8,
+    "maxAreaErrorM2": 6.124878382252064e-12,
+    "maxPriceErrorCNY": 6.45741238258779e-11,
+    "maxWallPatchAreaErrorM2": 3.4994229736184934e-12,
+    "negativeCases": 12,
+    "negativeCasesNote": "2 overlapping reveals, 9 malformed/unsupported selections and 1 stale digest; existing 11 negative cases also rerun.",
+    "sample": {
+      "unexcludedTotalCNY": 4524,
+      "excludedFloorAreaM2": 1,
+      "unknownCeilingAreaM2": 24,
+      "knownSubtotalCNY": 3284,
+      "doorWidthChangeM": [
+        1,
+        1.5
+      ],
+      "roomAWallDeductionIncreaseM2": 1,
+      "roomACeilingChangeM": [
+        2.5,
+        2.3
+      ],
+      "roomAGrossWallDecreaseM2": 4
+    }
+  },
+  "localRecovery": {
+    "gitDirectExit": 128,
+    "gitFailure": "Could not resolve host: github.com",
+    "artifactID": 16489205168,
+    "artifactSHA256": "6275ae0873e83839e6657654faad8f1972e494375cced9064e1f9c5aedf95c51",
+    "zipCRCVerified": true,
+    "exactDependencyBlobs": {
+      "dist/core/interiors/room-horizontal-finishes.js": "1ddeec71f78c37905453a7e4cfcd5b42170e1726",
+      "dist/core/interiors/room-wall-boundary.js": "4595661de403afcc9fe9f08957efcaa62b1b14b3",
+      "dist/core/interiors/wall-finish-detail.js": "92b116ff93a83b832c1aed9dd904a5205573a659",
+      "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+      "dist/core/cost/room-wall-finish-budget.js": "6b8d6570df3fc720c12d3efbedaeea94037f667f",
+      "tests/cost/room-wall-finish-budget.test.mjs": "d1556b9a5741ea1f5a0b6803d770325f6672c66e"
+    },
+    "localExactFullCheckout": false,
+    "planningGates": "Not executed in recovered specialist-only worktree; exact remote CI required",
+    "previousMainFailure": "48719320035, root registration missing; integration PR159 owns repair."
+  },
+  "testedBlobSHA": {
+    "dist/core/cost/combined-room-finish-budget.js": "abb58e992e80ac2c9a071aca078a5ff393658818",
+    "tests/cost/combined-room-finish-budget.test.mjs": "2cc99dce2ec63dcc9fe9e3a60a183312b2ad483e",
+    "tests/cost/room-wall-finish-budget.test.mjs": "ad16c8b0485d8445afe3ce706a5a039f52f07262"
+  },
+  "limitations": [
+    "Single level, rectangular base spaces, axis-aligned hosts; geometric tolerance 1e-8 m; no cross-host clash checks, installed finishes, material prices, joint details, regulatory measurement or real project acceptance.",
+    "Shared root registration via integration PR159; no shared modifications by specialist.",
+    "No whole-project budget or approval; no CAD/BIM receiver or deployment tested."
+  ]
+}

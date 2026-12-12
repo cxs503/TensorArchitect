@@ -1,0 +1,127 @@
+{
+  "workPackage": "WP-011",
+  "requirement": "REQ-015",
+  "scenario": "SCN-008",
+  "baselineSHA": "bb17384fa17a2797caae982e644ca82044ff2bf2",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7641170118",
+  "runtime": "Node 22.16.0",
+  "sourceRecovery": {
+    "gitDNSExit": 128,
+    "boundary": "Independent local Git verification directory reconstructed from retained CI source/vendor and previously tested merged structure files. Not a complete upstream checkout. All 29 existing recursive static dependencies of the new targeted test, package/planning files and previous registration blob match the fixed remote tree. Broader specialist glob uses restored source; some shared production modules predate current main. No full root CI claim."
+  },
+  "testedBlobs": {
+    "kernel": "27fbe2dbf6e93454c83c95dd490c5362712f4864",
+    "test": "590d673b2d5886d28b7b3b3f5f1d46ab7006b0da",
+    "nestedRegistration": "c180d240f09dd8ba6acf0d4842be1b7b0abba422"
+  },
+  "commands": [
+    {
+      "command": "node --test tests/structural-detailing/rc-footing-u-link-shear-pitch.test.mjs",
+      "pass": 5,
+      "fail": 0,
+      "tapSHA256": "c34432b5b9f3476dbe35ec14912c8085f95088192a1dbc41b7034df09f94f277"
+    },
+    {
+      "command": "node --test tests/structural/*.test.mjs tests/structural-detailing/*.test.mjs",
+      "pass": 534,
+      "fail": 0,
+      "note": "Nested duplicate executions on restored specialist source, not complete exact current root.",
+      "tapSHA256": "5e0fd5e14f7c1bcbf3b96393b80d6dbe604afb2130c35dcd5b22d08d8eef17b3"
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 0,
+      "prChecked": false,
+      "logSHA256": "d1670aa2e9dcfde53336ff2e86c3be8d27483e9da5534b03209732d35532f8b0"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 0,
+      "logSHA256": "71dfb958c3f616600d8bc23295a93db712649063d216f577ecac19db65730681"
+    }
+  ],
+  "independentReference": {
+    "syntheticOnly": true,
+    "bothFootingModes": true,
+    "hostLengthMm": 3000,
+    "axialCompressionN": 100000,
+    "sectionYShearN": 5000,
+    "computedShearN": 5000.000000000005,
+    "frameMomentMyNm": "5000*(3-xM)",
+    "linkDiameterMm": 10,
+    "activeLegCount": 2,
+    "leverArmMm": 350,
+    "effectiveSteelStressMPa": 20,
+    "steelYieldMPa": 400,
+    "cotTheta": 1,
+    "pitchUpperBoundMm": 219.91148575128534,
+    "relativeScaleTolerance": 1e-8,
+    "trials": [
+      {
+        "id": "coarse",
+        "candidatePitchMm": 300,
+        "actualEffectivePitchMm": 290,
+        "steelShearTermN": 3791.577340539406,
+        "utilization": 1.3187123856185623,
+        "count": 11,
+        "status": "requires-correction"
+      },
+      {
+        "id": "medium",
+        "candidatePitchMm": 200,
+        "actualEffectivePitchMm": 193.334,
+        "steelShearTermN": 5687.346399269801,
+        "utilization": 0.8791446219351006,
+        "count": 16,
+        "status": "nominal-shear-pitch-candidate"
+      },
+      {
+        "id": "fine",
+        "candidatePitchMm": 100,
+        "actualEffectivePitchMm": 100,
+        "steelShearTermN": 10995.574287564277,
+        "utilization": 0.4547284088339871,
+        "count": 30,
+        "status": "nominal-shear-pitch-candidate"
+      }
+    ],
+    "selected": "medium",
+    "selectedLinkMassKg": 11.512774832565702,
+    "totalCageMassKg": 22.16654383941941,
+    "meshVertices": 18208,
+    "reversedShearAnd180DegreeAxes": true
+  },
+  "negativeResults": {
+    "invalidOrStaleMutations": 15,
+    "orthogonalShearBlocked": true,
+    "torsionBlocked": true,
+    "edgePitchBlocked": true,
+    "sideCoverBlocked": true,
+    "noPitchCandidateWithholdsGeometry": true,
+    "noLongitudinalCandidateWithholdsGeometry": true
+  },
+  "retainedFailures": [
+    {
+      "command": "node --test tests/structural-detailing/rc-footing-u-link-shear-pitch.test.mjs",
+      "pass": 4,
+      "fail": 1,
+      "tapSHA256": "aa97ece2d388b78d4f843a839e763d1e85275ebb30d034b634efb004a10a62b1",
+      "reason": "Negative torsion/orthogonal shear fixture triggered upstream coupled footing equilibrium or energy gate before target operation. Replaced unsupported negative fixture loading with lower single shear and bilateral contact to exercise target refusal. No solver or acceptance tolerance relaxed."
+    },
+    {
+      "workflow": 48912191740,
+      "baselineSHA": "bb17384fa17a2797caae982e644ca82044ff2bf2",
+      "pass": 2250,
+      "fail": 1,
+      "artifact": 16589550755,
+      "artifactSHA256": "fb05ccbd62562daf496bdfcfa21e0ca99f6c591b9ce9e124446c646e561406d6",
+      "zipCRC": "pass",
+      "reason": "Existing root static registration misses electrical/radial-pq-network.test.mjs. Shared scope belongs to integration owner; no structural-worker change."
+    }
+  ],
+  "limitations": [
+    "Explicit fixed diameter, one supplied static case, constant shear, only section-y direction; idealized steel equilibrium term, not regulatory RC resistance. Effective stress, angle and lever arm are supplied, not inferred or verified material values.",
+    "Conservative effective pitch includes double end distances; not a verified support zone or anchorage model. Reject orthogonal shear or torsion beyond fixed 1e-6 SI numerical roundoff.",
+    "No concrete strut, anchorage, full load combinations, closed hoop, torsion, seismic, global clearance, full length resistance or construction approval. Public synthetic specimens only. No shared registry edit, merge or deployment."
+  ]
+}

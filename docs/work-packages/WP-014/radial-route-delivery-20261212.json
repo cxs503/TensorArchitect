@@ -1,0 +1,111 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7643019880",
+  "base": "fe22f10962db18b864befa4f3fecfcb2d2f4a069",
+  "testedHead": "bceeaa6787ed2fc8dff047c0202d472631111442",
+  "closure": "same-model radial equipment/declared carrier routes to existing primary thermal and backup protection calculations, object-bound quantities and reference system/projection drawings, not a complete design",
+  "scope": "one building, two floors tested, explicit equipment/device/port/segment/length and impedance binding; exclusive carrier segments; no installed conductor geometry, no backup thermal duty, ampacity, manufacturer or normative approval",
+  "execution": {
+    "runtime": "isolated V8 exact fetched ES modules with import/export wrapping, ordinary JSON clone, UTF-8 and SHA-256 compatibility layer (abc known answer passed), basic assertion adapter; not native Node, no full worktree",
+    "results": [
+      {
+        "name": "current normalized two-floor model, same-object route, protection, quantities and reference drawings",
+        "passed": true
+      },
+      {
+        "name": "source geometry and electrical binding mutation rejections",
+        "passed": true
+      },
+      {
+        "name": "failed protective or thermal inputs retained without construction pass",
+        "passed": true
+      }
+    ],
+    "assertions": 40,
+    "logs": [
+      "nominal {\"lengths\":[4,5.6],\"faults\":[{\"nodeId\":\"a\",\"objectId\":\"eq-a\",\"minA\":2386.235,\"maxA\":3909.293,\"primaryMS\":310,\"backupMS\":610,\"primaryI2tA2S\":4737597.24555319,\"backupDeviceId\":\"main\",\"backupStatus\":\"pass-given-bounds\",\"primaryStatus\":\"pass-given-bounds\"},{\"nodeId\":\"b\",\"objectId\":\"eq-b\",\"minA\":1210.601,\"maxA\":1703.199,\"primaryMS\":190,\"backupMS\":310,\"primaryI2tA2S\":551168.49838419,\"backupDeviceId\":\"d1\",\"backupStatus\":\"pass-given-bounds\",\"primaryStatus\":\"pass-given-bounds\"}],\"objects\":6,\"projectSHA256\":\"1d42d275ff69a7c22285b5083268750fcd1dfc755d1889e862880c1f1caae223\",\"inputSHA256\":\"9cbd917d4752773c9f90051f6c6d4d48b63421ded3c2bc67ee32da198d80af32\",\"sheets\":10,\"geometryLengths\":[4,3.6,2],\"scale\":25}",
+      "invalid 16"
+    ],
+    "fetched": [
+      "tests/electrical/radial-route-delivery.test.mjs",
+      "dist/core/building-project.js",
+      "dist/core/building-spatial-solver.js",
+      "dist/core/building-stairs.js",
+      "dist/core/building-area-policy.js",
+      "dist/core/bim-schema.js",
+      "dist/core/bim-geometry.js",
+      "dist/vendor/earcut.js",
+      "dist/core/bim-authoring.js",
+      "dist/core/bim-federation-schema.js",
+      "dist/core/bim-engineering-schema.js",
+      "dist/core/production-data.js",
+      "dist/core/production-drawings.js",
+      "dist/core/electrical/radial-route-delivery.js",
+      "dist/core/electrical/radial-thermal-duty.js",
+      "dist/core/electrical/radial-tns-protection.js",
+      "dist/core/electrical/protection-time-selectivity.js",
+      "dist/core/electrical/radial-backup-protection.js"
+    ],
+    "failuresBeforeFinal": [
+      {
+        "head": "cf6365e56ed9d8d6c637329f3444af65e8f5b4aa",
+        "passed": 0,
+        "failed": 3,
+        "error": "fixture missing BIM data"
+      },
+      {
+        "head": "617ed33ef9413b6a407cebab3a2299447e27f9be",
+        "passed": 0,
+        "failed": 3,
+        "error": "fixture schemaVersion 1 cannot include BIM"
+      }
+    ],
+    "sourceBlobs": {
+      "module": "fc03375bd60430901182dfaa49819337a70e96c5",
+      "test": "ed53157774b418f21f22128eb211312748206f83"
+    },
+    "gitDirectExit": 128,
+    "gitDirectError": "Could not resolve host: github.com",
+    "nativeNodeTest": "not executed",
+    "planCheck": "not executed (full checkout unavailable)",
+    "planRenderCheck": "not executed (full checkout unavailable)",
+    "fullCI": "required",
+    "referenceCAD": "existing production sheet generator produced 10 sheets; 2 DXF files retained; independent LINE group-code readback on XZ projection recovered 4,3.6,2 m at 1:25 scale. No external CAD open/edit/print acceptance."
+  },
+  "artifacts": [
+    {
+      "path": "docs/work-packages/WP-014/radial-route-delivery-20261212-fixture.json",
+      "sha256": "2f1db3afd43d9b2f04b1725bde2e2551ee05ab09dfdebb2659d83dac14980007",
+      "bytes": 36702
+    },
+    {
+      "path": "docs/work-packages/WP-014/radial-route-delivery-20261212-calculation.json",
+      "sha256": "3d064b4897c895548c71f075b5a2b8920bee6b1cb49d3708f12c82b027f0606e",
+      "bytes": 48501
+    },
+    {
+      "path": "docs/work-packages/WP-014/radial-route-delivery-20261212-quantity.csv",
+      "sha256": "81e4751073ea64dd6c29adb621a983c1a7df41612770c9ed2e92fc36229370f0",
+      "bytes": 244
+    },
+    {
+      "path": "docs/work-packages/WP-014/radial-route-delivery-20261212-system.dxf",
+      "sha256": "8b429b8641aba9e05312b61241fd76c3e1a9f4c7f97943450f03d05385b85630",
+      "bytes": 3670
+    },
+    {
+      "path": "docs/work-packages/WP-014/radial-route-delivery-20261212-xz.dxf",
+      "sha256": "9f62810e18f30bb5010322e938ca407f328aa95cc161ddadccabaa5da470779b",
+      "bytes": 2539
+    }
+  ],
+  "integration": "Owner registers specialist test in root, maps result to current task contract, retains error status and unresolved engineering conditions, exact CI before merge, no production write or private project use."
+}

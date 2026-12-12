@@ -1,0 +1,46 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenario": "SCN-008",
+  "baseline": "f8a252ca6b46ec800fe039055c61b20a7faefc6b",
+  "previousHead": "adb5be80fd11db6b097f11f8ea9f63089f7bd46f",
+  "input": {
+    "publicSyntheticOnly": true,
+    "sha256": "290c11a5925a858b5225f17d3a2116a5e4a96e14dce4eb68e8f9199ed1a05bad"
+  },
+  "scriptSHA256": "0959674b36d947e180f02c93c493c037dee151a3e1721ddfbf34900a26ccff3c",
+  "reportSHA256": "4308e3c244cce97c12fa1098b97580325fd9eb708539d892076908fc5192b8d1",
+  "command": "python scripts/structural-detailing/surface-bar-junction-trial.py <exact-synthetic.ifc> > report.json",
+  "exitCode": 0,
+  "geometry": {
+    "kernel": "cadquery 2.8.0 / OCP 7.9.3.1",
+    "bars": 98,
+    "pairs": 4753,
+    "changedBars": 13,
+    "collisionPairsBefore": 32,
+    "collisionPairsAfter": 0,
+    "clearanceViolationsBefore": 33,
+    "clearanceViolationsAfter": 0,
+    "outsideHostAfter": 0,
+    "invalidAfter": 0,
+    "lengthM": 215.05999999999992,
+    "massKg": 132.59256728089332,
+    "slabMinimumCoverMm": 10,
+    "wallMinimumCoverMm": 15,
+    "minimumGapSlabMm": 5,
+    "minimumGapWallMm": 2,
+    "crossHostTrialGapMm": 5,
+    "maximumEffectivePitchNotIncreased": true,
+    "diameterLengthLayerDepthAndHostUnchanged": true
+  },
+  "limitations": [
+    "Hardcoded station shifts are a bounded trial for the exact input SHA, not a general optimizer or native model writeback.",
+    "No new IFC export or receiving application, no code or anchorage or installation approval; no approval of asymmetric wall station layouts.",
+    "Local native Git DNS failed; no full current-base checkout or full local CI.",
+    "Preserve historical 32 collision findings; the original IFC remains unchanged."
+  ]
+}

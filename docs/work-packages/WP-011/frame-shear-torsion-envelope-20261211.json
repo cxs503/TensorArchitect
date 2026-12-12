@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-11",
+  "workPackage": "WP-011",
+  "requirements": ["REQ-015"],
+  "scenarios": ["SCN-008"],
+  "base": "fc989f82ab432a9a40eec42f8e525003096d90f0",
+  "claimComment": 7611733474,
+  "execution": "Native Node 22.16.0 on isolated recovered PR155 source artifact 16489606392, not a full main checkout; direct git DNS failure (128). Artifact SHA256 63d4c9194f50878673688c0244e98c7c3738a93231594f1d1d5b6602b4dac9ae. Relevant fixed main blobs compared against recovered files.",
+  "verifiedBlobs": {
+    "dist/core/structural-frame3d.js": "670ec8cdaa6a49ad365e124f0a5617725cf82275",
+    "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "tests/structural-detailing/rc-frame-biaxial-replay.test.mjs": "fb833febbb4f1e2421449a9965c3e4a98a3114e2",
+    "docs/planning/platform-plan.json": "b1a4244523ebaa2e5b4ef6cd61078baab7b3482d",
+    "docs/planning/IMPLEMENTATION_MAP.md": "ea1649f184df8abc1b220281d421d3bd4b1c3bc6",
+    "scripts/verify-platform-plan.mjs": "081f85f0c9d7ab6bd3687be56b1918bce028b901",
+    "scripts/render-platform-plan.mjs": "80ff31e7a62942e3e7c925394ce84d401f67c990"
+  },
+  "testedBlobs": {
+    "dist/core/structural-detailing/rc-frame-shear-torsion.js": "757a0e15d557e28d49801e277ce4968362ae2c2c",
+    "tests/structural-detailing/rc-frame-shear-torsion.test.mjs": "ee2f5e3625a7b0f8c42b24127250b42d9daeb55e",
+    "tests/structural-detailing/rc-frame-biaxial-replay.test.mjs": "b200c00ceddaa3aa12e352c4f85af2f23d6492a8"
+  },
+  "method": "For a constant supplied directional resistance and uniform distributed loads, each signed shear/torsion component is affine over the span; each normalized absolute signed term is convex. The sum attains its maximum at an endpoint. Replay each actual case or combination; retain simultaneous six section forces and source digests. Do not infer resistance or certify regulations.",
+  "acceptance": "Analytical actions and dense independent reference within 1e-8 scaled tolerance; strict utilization <=1 for the explicit rule; no relaxation of 1e-8 frame residual. Missing/stale inputs reject.",
+  "commands": ["node --test tests/structural-detailing/rc-frame-shear-torsion.test.mjs", "node --test tests/structural-detailing/*.test.mjs", "npm run plan:check", "npm run plan:render -- --check", "git diff --check"],
+  "retainedFailure": {"firstTargetedRun": {"passed": 3, "failed": 1}, "error": "frame3d.loadCases[0].nodalLoads[0].moments: 须含 3 个数值", "correction": "Explicit zero nodal moments added to two independent noncoincident load-case fixtures. No threshold or production code change."},
+  "results": {"targetedPassed": 4, "targetedFailed": 0, "detailRegressionExecutionsPassed": 56, "detailRegressionFailed": 0, "repeatedStaticImportsIncluded": true, "cantileverMax": 1.45, "cantileverDenseReferenceMax": 1.45, "cantileverControl": "C2 end-i", "simplySupportedMax": 0.5, "simplySupportedDenseReferenceMax": 0.5, "denseSamplesPerModel": 20002, "separateChecksAllBelowOneCombined": 1.8, "noncoincidentCaseMax": 0.9, "negativeCases": 14, "planCheck": "passed", "planRenderCheck": "passed", "diffCheck": "passed"},
+  "otherOpenBlocker": "PR157 exact CI 48720782700: 1961 passed, 1 failed, missing cost/room-wall-finish-budget and plumbing/pump-suction-envelope root registration; verified artifact 16490631996 SHA256 91eefc9acbec371809cbbc778ce63b91ea4c0e06f80213fa88102991282c0fcb. Integration PR159 owns the fix.",
+  "limitations": "Public synthetic only. Resistance and rule sources supplied, not derived or independently authenticated. No actual RC shear/torsion resistance formula, reinforcement sizing, combined axial/bending verification, real BIM mapping, construction or regulatory approval. Exact remote CI, integration, browser and deployment not claimed."
+}

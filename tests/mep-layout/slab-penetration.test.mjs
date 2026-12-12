@@ -46,3 +46,6 @@ test('reject partial, near-horizontal or boundary crossings, unsupported or inva
  for(const mutate of [p=>{p.bim.elements[0].geometry.start=[.05,5,1];p.bim.elements[0].geometry.end=[.05,5,5];},p=>p.bim.elements[0].geometry.end=[6,5,3.1],p=>p.bim.elements[1].geometry.profile=[[0,0],[10,0],[9,9],[0,10]],p=>p.bim.elements[1].geometry.holes=[ring(0,1,2,2)],p=>p.bim.elements[1].geometry.holes=[ring(1,1,2,2),ring(2,1,3,2)],p=>p.bim.elements[0].phase='demolished',p=>p.bim.elements[0].geometry.section='rectangle',p=>p.bim.elements[1].geometry.kind='box',p=>p.bim.elements[0].geometry.wallThickness=.2,p=>p.bim.elements[0].systemId='unknown',p=>p.units='mm']){const p=fixture();mutate(p);await assert.rejects(check(p));}
  for(const mutate of [o=>delete o.crossings[0].allowanceSource,o=>delete o.crossings[0].insulationM,o=>o.crossings[0].radialAllowanceM=-.1,o=>o.crossings.push({...o.crossings[0]}),o=>o.crossings=[],o=>o.crossings[0].pipeId='unknown']){const o=await input();mutate(o);await assert.rejects(checkSlabPenetrations(o));}
 });
+
+// Equipment suspension geometry, same registered slab-specialist chain.
+import "./equipment-suspension-geometry.test.mjs";

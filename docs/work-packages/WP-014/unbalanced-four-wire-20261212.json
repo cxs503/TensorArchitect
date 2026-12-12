@@ -1,0 +1,141 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSha": "bb17384fa17a2797caae982e644ca82044ff2bf2",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7641160399",
+  "sample": "public synthetic only",
+  "method": "Balanced ideal three-phase source, radial four-conductor network; loads independently connected phase to neutral, diagonal passive series impedance, single source-neutral reference and no parallel earth return. Normalized current backward sweep and voltage forward sweep. Bound alpha by maximum over node-phase of path sums of |Z_phase| times downstream phase apparent power plus |Z_neutral| times all downstream phase apparent powers, divided by source phase voltage squared. For alpha < 0.25 (with 1e-12 guard), invariant disk radius rho=2*alpha/(1+sqrt(1-4*alpha)), contraction Lipschitz bound alpha/(1-rho)^2. Outside certificate is not proof of no solution or instability.",
+  "scope": "RMS fundamental-frequency phasors; 1–500 nodes (500-node scale not independently benchmarked), nonnegative constant P/Q per phase, explicit phase/neutral impedance and current limits, source labels and phase voltage/negative-sequence ratio limits. Source limit is sum of phase apparent VA, not an equipment rating or regulatory determination. No mutual impedance, line-line loads, delta, meshed topology, ground return, multiple neutral bonds, open-neutral faults, harmonics, generator/leading load, transformer model, protection or dynamic stability. No source verification or construction approval.",
+  "acceptance": {
+    "relativeReferenceTolerance": 1e-9,
+    "maximumNormalizedResidual": 1e-9,
+    "fixedPointErrorBound": 1e-12,
+    "independentReference": "128 manufactured absolute four-conductor phasor networks with unequal phase impedances; analytic single-phase resistive loop and negative sequence, balanced reduction against #223, P/Q balances, zero load, ideal conductors, five separate supplied-limit failures, boundary review, outside certificate and malformed inputs."
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "specialist": {
+      "command": "node --test tests/electrical/unbalanced-four-wire.test.mjs",
+      "exitCode": 0,
+      "passed": 8,
+      "failed": 0
+    },
+    "combined": {
+      "command": "node --test tests/electrical/{unbalanced-four-wire,radial-pq-network}.test.mjs",
+      "exitCode": 0,
+      "passed": 15,
+      "failed": 0
+    },
+    "reference": {
+      "cases": 128,
+      "maxV": 7.702283255639486e-12,
+      "maxI": 5.897504706808832e-13,
+      "maxNeutral": 1.1612932837579137e-13,
+      "maxResidual": 2.4813814652997507e-14
+    },
+    "invalidCasesRejected": 20,
+    "nominal": {
+      "iterations": 10,
+      "alpha": 0.09707613803584486,
+      "voltages": [
+        {
+          "id": "a",
+          "phaseV": [
+            220.27905047338038,
+            226.71879764912205,
+            232.4857862905755
+          ],
+          "neutralV": 4.574459735937545,
+          "vuf": 0.005778837945364252
+        },
+        {
+          "id": "b",
+          "phaseV": [
+            217.46944091739795,
+            226.99946800567707,
+            233.16543863691777
+          ],
+          "neutralV": 5.914148410770638,
+          "vuf": 0.007480915075267655
+        },
+        {
+          "id": "c",
+          "phaseV": [
+            220.73544792314772,
+            224.4506008670688,
+            232.53992932292076
+          ],
+          "neutralV": 4.542555975310578,
+          "vuf": 0.005620252784651956
+        }
+      ],
+      "currents": [
+        {
+          "id": "sa",
+          "A": [
+            44.40270849050372,
+            27.307334558867367,
+            10.95881972266389,
+            27.736736281478773
+          ]
+        },
+        {
+          "id": "ab",
+          "A": [
+            18.75764978134858,
+            4.49253873446546,
+            2.1868676350155445,
+            15.39572711219934
+          ]
+        },
+        {
+          "id": "ac",
+          "A": [
+            2.3100138929059026,
+            13.630668380200113,
+            4.385500183507788,
+            10.498417373495773
+          ]
+        }
+      ],
+      "neutralLossW": 155.44648026073784,
+      "lossW": 539.1390349653267,
+      "sendingW": 18539.13903496506,
+      "scalarVA": 19013.838437568047,
+      "vectorVA": 19009.026999386835,
+      "residual": 3.545073391605363e-14
+    }
+  },
+  "blobs": {
+    "source": "f25dedbefe3f24163c6740d545626b1c801be346",
+    "test": "db8ec5191c6d3e5525106603cae9c95a557b22c7",
+    "priorSource": "ded0ddf13f686a3cff38acd6a3bbdf71aab24b41",
+    "priorTest": "05c83241625e22c1d28fee6f0bf92e69d5659afd"
+  },
+  "localLimitations": {
+    "gitLsRemote": {
+      "exitCode": 128,
+      "error": "Could not resolve host: github.com"
+    },
+    "isolatedLocalDirectory": true,
+    "fullGitWorktree": false,
+    "planCheck": {
+      "exitCode": 1,
+      "error": "Missing script: plan:check"
+    },
+    "planRenderCheck": {
+      "exitCode": 1,
+      "error": "Missing script: plan:render"
+    },
+    "rootRegression": "not executed",
+    "exactCi": "not yet verified"
+  },
+  "integration": "Integration owner to register specialist root tests, bind source-qualified phase loads and conductor limits, BIM circuit IDs, model revision, task and output provenance. No changes to shared scope, merge or deployment."
+}

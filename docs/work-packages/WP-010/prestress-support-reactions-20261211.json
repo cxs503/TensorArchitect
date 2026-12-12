@@ -1,0 +1,400 @@
+{
+  "baseline": "a07aefb7ee1ffdd4b8ea8ac76f37db17fae415f2",
+  "sourceBlob": "563f6db545b9c1b8135799fa3e10266514f67e5e",
+  "testBlob": "ac9137e2216d93e66d33b07dbfb9e0236d59391c",
+  "sourceDependencies": {
+    "dist/core/structural/coupled-prestress-response.js": "563f6db545b9c1b8135799fa3e10266514f67e5e",
+    "dist/core/structural/coupled-frame-stability.js": "d73fc02dae138654af559ba9e3ae00ee9fee225c",
+    "dist/core/structural/plate-frame-coupling.js": "226c872804b046ed1685f32a983a8aebbb9ee7fb",
+    "dist/core/structural/mesh-mindlin-plate.js": "bd147a505a726d562b0bd572a0e79a6677c9bd43",
+    "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+    "dist/core/structural/rectangular-wall-membrane.js": "87eb4e9258281dffe967d8b0ae7109f18bf96b02",
+    "dist/core/structural-plane-stress.js": "6e626cb4b0770068fe5d9904729a7a9562455045",
+    "dist/core/structural-frame3d.js": "670ec8cdaa6a49ad365e124f0a5617725cf82275",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720"
+  },
+  "scope": "WP-010 REQ-014 REQ-032 SCN-008; public synthetic, frozen tangent reaction output only",
+  "acceptance": {
+    "forceAndMomentRelativeTolerance": 1e-8,
+    "sharedAndFreeReaction": "exact zero",
+    "tests": "retain all existing tests plus 30 support configurations"
+  },
+  "results": [
+    {
+      "label": "original",
+      "name": "frozen tangent solves independently, signed compliance ordering and shared coordinates",
+      "pass": true
+    },
+    {
+      "label": "original",
+      "name": "zero preload equals original coupled elastic static solver",
+      "pass": true
+    },
+    {
+      "label": "original",
+      "name": "unstable tangent and invalid increments fail closed",
+      "pass": true
+    },
+    {
+      "label": "original",
+      "name": "interior wall and plate coordinates participate in the tangent solve",
+      "pass": true
+    },
+    {
+      "label": "original",
+      "name": "complete independent support reactions and frozen-stress moment balance",
+      "pass": false
+    },
+    {
+      "label": "candidate",
+      "name": "frozen tangent solves independently, signed compliance ordering and shared coordinates",
+      "pass": true
+    },
+    {
+      "label": "candidate",
+      "name": "zero preload equals original coupled elastic static solver",
+      "pass": true
+    },
+    {
+      "label": "candidate",
+      "name": "unstable tangent and invalid increments fail closed",
+      "pass": true
+    },
+    {
+      "label": "candidate",
+      "name": "interior wall and plate coordinates participate in the tangent solve",
+      "pass": true
+    },
+    {
+      "label": "candidate",
+      "name": "complete independent support reactions and frozen-stress moment balance",
+      "pass": true
+    }
+  ],
+  "failures": [
+    {
+      "label": "original",
+      "name": "complete independent support reactions and frozen-stress moment balance",
+      "error": "Error: assert.ok failed"
+    }
+  ],
+  "cases": [
+    {
+      "axis": "+X",
+      "scale": -20,
+      "support": null,
+      "forceError": 5.069107246897913e-16,
+      "momentError": 5.090216935431305e-16
+    },
+    {
+      "axis": "+X",
+      "scale": -20,
+      "support": [
+        true,
+        false,
+        false
+      ],
+      "forceError": 6.788388742402825e-16,
+      "momentError": 5.8077316026828705e-16
+    },
+    {
+      "axis": "+X",
+      "scale": -20,
+      "support": [
+        false,
+        true,
+        false
+      ],
+      "forceError": 2.90302573812509e-15,
+      "momentError": 1.0121955813139285e-15
+    },
+    {
+      "axis": "+X",
+      "scale": -20,
+      "support": [
+        false,
+        false,
+        true
+      ],
+      "forceError": 1.34740269489772e-16,
+      "momentError": 1.576385822666864e-16
+    },
+    {
+      "axis": "+X",
+      "scale": -20,
+      "support": [
+        true,
+        true,
+        true
+      ],
+      "forceError": 1.816432800569192e-15,
+      "momentError": 1.491614074438161e-15
+    },
+    {
+      "axis": "+X",
+      "scale": 0,
+      "support": null,
+      "forceError": 1.1716350259672462e-15,
+      "momentError": 7.699112105471674e-16
+    },
+    {
+      "axis": "+X",
+      "scale": 0,
+      "support": [
+        true,
+        false,
+        false
+      ],
+      "forceError": 4.566595145461273e-16,
+      "momentError": 1.5287049898347346e-16
+    },
+    {
+      "axis": "+X",
+      "scale": 0,
+      "support": [
+        false,
+        true,
+        false
+      ],
+      "forceError": 1.3591960866419726e-15,
+      "momentError": 8.020966277439813e-16
+    },
+    {
+      "axis": "+X",
+      "scale": 0,
+      "support": [
+        false,
+        false,
+        true
+      ],
+      "forceError": 9.957919678867645e-16,
+      "momentError": 5.384600536159414e-16
+    },
+    {
+      "axis": "+X",
+      "scale": 0,
+      "support": [
+        true,
+        true,
+        true
+      ],
+      "forceError": 9.649715498516272e-16,
+      "momentError": 6.097018829567024e-16
+    },
+    {
+      "axis": "+X",
+      "scale": 20,
+      "support": null,
+      "forceError": 2.5974547852229614e-16,
+      "momentError": 3.3153686002904673e-16
+    },
+    {
+      "axis": "+X",
+      "scale": 20,
+      "support": [
+        true,
+        false,
+        false
+      ],
+      "forceError": 2.1453035033364215e-15,
+      "momentError": 9.160018186984558e-16
+    },
+    {
+      "axis": "+X",
+      "scale": 20,
+      "support": [
+        false,
+        true,
+        false
+      ],
+      "forceError": 3.85730836314513e-15,
+      "momentError": 1.7010209969599803e-15
+    },
+    {
+      "axis": "+X",
+      "scale": 20,
+      "support": [
+        false,
+        false,
+        true
+      ],
+      "forceError": 1.2376727137820222e-15,
+      "momentError": 4.987500520184715e-16
+    },
+    {
+      "axis": "+X",
+      "scale": 20,
+      "support": [
+        true,
+        true,
+        true
+      ],
+      "forceError": 9.202964640974455e-16,
+      "momentError": 5.121235855033436e-16
+    },
+    {
+      "axis": "+Y",
+      "scale": -20,
+      "support": null,
+      "forceError": 5.760996376496936e-16,
+      "momentError": 2.6633956797540326e-16
+    },
+    {
+      "axis": "+Y",
+      "scale": -20,
+      "support": [
+        true,
+        false,
+        false
+      ],
+      "forceError": 2.633815068140013e-15,
+      "momentError": 1.571654226989092e-15
+    },
+    {
+      "axis": "+Y",
+      "scale": -20,
+      "support": [
+        false,
+        true,
+        false
+      ],
+      "forceError": 2.1374838131341553e-15,
+      "momentError": 7.170604843283828e-16
+    },
+    {
+      "axis": "+Y",
+      "scale": -20,
+      "support": [
+        false,
+        false,
+        true
+      ],
+      "forceError": 4.196148483643427e-15,
+      "momentError": 1.3113025220739908e-15
+    },
+    {
+      "axis": "+Y",
+      "scale": -20,
+      "support": [
+        true,
+        true,
+        true
+      ],
+      "forceError": 1.5209216512231842e-15,
+      "momentError": 1.090572886343114e-15
+    },
+    {
+      "axis": "+Y",
+      "scale": 0,
+      "support": null,
+      "forceError": 5.221808682457736e-16,
+      "momentError": 3.0357660052693815e-16
+    },
+    {
+      "axis": "+Y",
+      "scale": 0,
+      "support": [
+        true,
+        false,
+        false
+      ],
+      "forceError": 1.6766007086732761e-15,
+      "momentError": 7.147615980997573e-16
+    },
+    {
+      "axis": "+Y",
+      "scale": 0,
+      "support": [
+        false,
+        true,
+        false
+      ],
+      "forceError": 7.285163717544129e-16,
+      "momentError": 5.590979451806123e-16
+    },
+    {
+      "axis": "+Y",
+      "scale": 0,
+      "support": [
+        false,
+        false,
+        true
+      ],
+      "forceError": 5.305478138423447e-16,
+      "momentError": 3.5495910591908253e-16
+    },
+    {
+      "axis": "+Y",
+      "scale": 0,
+      "support": [
+        true,
+        true,
+        true
+      ],
+      "forceError": 2.8253922547586643e-16,
+      "momentError": 1.884691763429712e-16
+    },
+    {
+      "axis": "+Y",
+      "scale": 20,
+      "support": null,
+      "forceError": 3.7507130286825435e-17,
+      "momentError": 3.1017671779049363e-16
+    },
+    {
+      "axis": "+Y",
+      "scale": 20,
+      "support": [
+        true,
+        false,
+        false
+      ],
+      "forceError": 2.2900755377484738e-15,
+      "momentError": 1.0593084437972774e-15
+    },
+    {
+      "axis": "+Y",
+      "scale": 20,
+      "support": [
+        false,
+        true,
+        false
+      ],
+      "forceError": 3.3768935491432202e-15,
+      "momentError": 1.4009265248621794e-15
+    },
+    {
+      "axis": "+Y",
+      "scale": 20,
+      "support": [
+        false,
+        false,
+        true
+      ],
+      "forceError": 2.868502526996818e-15,
+      "momentError": 1.2557949682040504e-15
+    },
+    {
+      "axis": "+Y",
+      "scale": 20,
+      "support": [
+        true,
+        true,
+        true
+      ],
+      "forceError": 4.892847254786056e-15,
+      "momentError": 2.9283325977348194e-15
+    }
+  ],
+  "maximumForceError": 4.892847254786056e-15,
+  "maximumMomentError": 2.9283325977348194e-15,
+  "environment": "Independent V8 review using named ESM binding transform, strict ASCII TextEncoder, JSON-safe clone and small test/assert adapters; not native Node, worktree or CI. Git DNS blocked. Plan checks not run.",
+  "status": "submitted candidate; exact PR CI pending; engineering acceptance false",
+  "integrationBase": "67392a0dd5dd28f371655ec70ac72f44c586b013",
+  "nativeWorkerHandoff": {
+    "url": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7606476776",
+    "verifiedByWorker": "Node v22.16.0, original 4/5; corrected 36/36 targeted, structural suite 190/190, root advanced+production 96/96; plan and git apply check passed",
+    "note": "Counts from worker recorded execution, not independently rerun by integration owner."
+  }
+}

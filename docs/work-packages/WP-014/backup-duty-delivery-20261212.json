@@ -1,0 +1,69 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7643939956",
+  "base": "570c6d40ccedaf98a37cb39524cb2ae24a99f2af",
+  "closure": "Adds backup-failure conductor thermal event calculation and report-only schedule using same network and conductors as #247 public two-floor route fixture; owner still must integrate actual task and model binding.",
+  "method": "Rectangular prospective RMS upper bound Imax² * backup maximum clearing time * explicit RMS factor², integer mA/us/permille, exact BigInt capacity comparisons. Conservative envelope may exceed actual duty; not-demonstrated-by-rectangle is not proof of physical failure. Valid only single stuck-closed primary with independent backup and stated adiabatic duration, no current limitation, no actual manufacturer qualification.",
+  "execution": {
+    "runtime": "Isolated V8 exact source module import/export wrapping, JSON clone and basic assertions; not native Node",
+    "initial": {
+      "passed": 4,
+      "assertions": 787,
+      "issueFoundByReview": "Thermal input spread allowed a network property to replace the source-bound network; strict exact own-field validation added and tested."
+    },
+    "final": {
+      "passed": 24,
+      "failed": 0,
+      "specialist": 5,
+      "existingRadialTNS": 7,
+      "existingBackup": 6,
+      "existingThermal": 6,
+      "assertions": 4620,
+      "independentReferenceCases": 128,
+      "referenceRows": 768,
+      "maxRelativeError": 5.2769319120535e-16
+    },
+    "gitDirectExit": 128,
+    "gitError": "Could not resolve host: github.com",
+    "nativeNode": "not executed",
+    "planningChecks": "not executed, full worktree unavailable",
+    "fullCI": "required",
+    "rootRegistration": "integration owner required"
+  },
+  "sample": {
+    "source": "https://github.com/cxs503/TensorArchitect/blob/3ec1b303421ce7a20d8fea3b5301aa620ad7079c/docs/work-packages/WP-014/radial-route-delivery-20261212-fixture.json",
+    "projectSHA256": "1d42d275ff69a7c22285b5083268750fcd1dfc755d1889e862880c1f1caae223",
+    "normalThermal": "pass-given-bounds",
+    "backupTime": "pass-given-bounds",
+    "backupDuty": "incomplete-or-not-demonstrated",
+    "A": {
+      "ImaxA": 3909.293,
+      "primaryUpperI2tA2S": 4737597.24555319,
+      "backupClearingMS": 610,
+      "backupUpperI2tA2S": 9322368.77350789,
+      "capacityA2S": 6250000,
+      "utilization": 1.4915790037612624,
+      "requiredSectionMM2": 30.53255438627415
+    },
+    "B": {
+      "backupUpperI2tA2S": 899274.91841631,
+      "utilization": 0.1438839869466096
+    },
+    "eventRows": 6
+  },
+  "blobs": {
+    "dist/core/electrical/radial-backup-duty-delivery.js": "4ab3b90625d315969727aec64d7c50ee24dac26f",
+    "tests/electrical/radial-backup-duty-delivery.test.mjs": "9b5f455d25f4ea4b1e5af8cb4b37b75b26483e7c",
+    "docs/work-packages/WP-014/backup-duty-delivery-20261212-calculation.json": "2d8c3afaf79e7545e0c364e250ce536d873c245c",
+    "docs/work-packages/WP-014/backup-duty-delivery-20261212.csv": "3ef01856258ad6b33e12f73eca3f48b237f65f0d"
+  },
+  "limitations": "Only public synthetic data. No actual conductor sizing recommendation: normal-load ampacity, voltage drop, materials, installation, equipment qualification, device curves, rule sources, actual cable geometry, fire coordination and professional acceptance remain unresolved. No new drawings/physical geometry, no shared edits or deployment. Report and CSV tied to public fixture references, actual project version binding to be done by integration owner."
+}

@@ -1,0 +1,76 @@
+{
+  "base": "65c5fa4a7ba6b485e855da5d34343bf1c60d9e07",
+  "localFocusedBase": "71fb67f63b9e7519e95e6bca3025be9cca8b5ece",
+  "claim": 264,
+  "claimComments": [
+    7651110300,
+    7651243229
+  ],
+  "scope": "Public synthetic one-condition supply, return route and ideal AHU duty integration; current model, all selected object and room IDs; one outdoor dry-air fraction; no actual project or physical system approval.",
+  "dependencies": {
+    "returnRoute": "7fe38651ab6daf7a29ac02a50eaa3f0adbbae72e",
+    "coil": "3388e8cba3f0af542a0025d10a95b2798900fa01",
+    "roomService": "a3083bdd3e301d898850d7f53457e7a51ee09252",
+    "roomProduction": "4b083344b16454a7303a4557a6511d595132e54c"
+  },
+  "sourceRecovery": {
+    "artifact": 16608552143,
+    "archiveSHA256": "d85ec555347714791d344a299cbd7334af0e7b4c3bf18dc72ca144d2630e2408",
+    "crc": "outer/assets/source/vendor passed",
+    "recoveredSource": "9298186594087d5e32b8520384f6a6309bf474ab",
+    "scope": "restored source/vendor plus exact current four specialist blobs and #280 exact test base; checked original four shared file blob SHAs against current main. Not a complete current native checkout or full current CI.",
+    "gitDirect": "DNS resolution failure exit 128",
+    "baseRefresh": "#282 merged; comparison 71fb67f..65c5fa4 changed only tests/mep-system-design.test.mjs and docs/DEVELOPMENT_STATE.md; no overlap with this patch."
+  },
+  "execution": {
+    "node": "22.16.0",
+    "command": "node --test tests/project-tasks/fan-tree-production.test.mjs",
+    "firstPass": 11,
+    "finalPass": 13,
+    "fail": 0,
+    "addedTests": 3,
+    "planCheck": "passed on recovered tree",
+    "planRenderCheck": "passed on recovered tree",
+    "catalog": 54,
+    "historicalSampleTasksCalculated": 28,
+    "historicalSampleBlocked": 0
+  },
+  "synthetic": {
+    "supplyFlowM3S": 0.215,
+    "returnDryAirKgS": 0.26158513623737145,
+    "outdoorDryAirKgS": 0.09155479768308,
+    "outdoorFraction": 0.35,
+    "coolingW": 10700.629098299698,
+    "reheatW": 1724.7032300906153,
+    "condensateKgS": 0.00206835027720323,
+    "boundaryChecks": 10,
+    "maximumBoundaryDifference": 0,
+    "uncoveredRectangularRooms": 20
+  },
+  "delivery": {
+    "files": 115,
+    "referenceSheets": 21,
+    "manifestHashesVerified": 114,
+    "zipBytes": 9526205,
+    "zipSHA256": "0d665182e6686a90c5ba4e70ee0ac4243e8f802996056c1ac56c4bf1aa515481",
+    "zipCRC": "passed",
+    "ezdxf": "1.4.4",
+    "dxfReadbacks": 33,
+    "auditErrors": 0,
+    "auditFixes": 0,
+    "editSaveReopen": "drawings/hvac/air-system-001.dxf, one LINE endpoint +10 mm; original bytes retained"
+  },
+  "limits": [
+    "Full refreshed main and new PR CI must pass independently. #282 root registration is now merged, not evidence of this integration's full CI.",
+    "No real project geometry or private data; not full building coverage, return pressure, actual outdoor/exhaust route, equipment connection, physical coil selection, energy, regulatory or construction approval.",
+    "No production writes, activation, new schedule or Exchange claim."
+  ],
+  "testedBlobs": {
+    "dist/core/project-tasks/room-air-system-production.js": "540b7b92cedeb8b2a2453d547e03fb16b84ff947",
+    "dist/core/production-tools.js": "5924f11f5bbf1aa42a8367eb8a68757ad756f703",
+    "dist/core/design-production.js": "3ae82829660a968d0420f1e2dbb2c748fdc20480",
+    "dist/core/agent-tool-catalog.js": "d02bc8542bed7c75ba72d686dbb67893c2756312",
+    "tests/project-tasks/fan-tree-production.test.mjs": "70ba9e8d8e2a77391fb814caff8003bea3ba4fe7",
+    "tests/design-production.test.mjs": "e23920163cac0cb4b8135d3117385aa5c46e5055"
+  }
+}

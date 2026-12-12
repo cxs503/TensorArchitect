@@ -1,0 +1,67 @@
+{
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "644c53680142a9ca94a46aa941d4c1c215ceb648",
+  "claim": 7600209323,
+  "publicSyntheticOnly": true,
+  "method": "Piecewise constant inflow, ideal fixed-capacity controlled outlet, empty/full event balance; SI",
+  "acceptance": {
+    "predeclaredMaxNormalizedError": 1e-10
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/plumbing/rainwater-detention.test.mjs",
+    "passed": 4,
+    "failed": 0,
+    "independentIntegerOneSecondReferences": 250,
+    "maxNormalizedReferenceError": 0,
+    "invalidInputsRejected": 18,
+    "sourceBlob": "93eebdd9ca66cfd0ec9f9b693212ed78ff82aaef",
+    "testBlob": "dcfbb0a7214839d74e35a71a706e75e0a5846897",
+    "localWorktree": "isolated new-file-only snapshot, not exact remote full checkout",
+    "fullLocalCheckout": "git ls-remote exit 128: Could not resolve host github.com",
+    "planCheck": "not executed",
+    "planRenderCheck": "not executed",
+    "rootRegistration": "integration owner required",
+    "fullCI": "pending"
+  },
+  "example": {
+    "capacityM3": 10,
+    "initialM3": 2,
+    "outletLimitM3s": 1,
+    "intervals": [
+      [
+        5,
+        3
+      ],
+      [
+        12,
+        0
+      ],
+      [
+        4,
+        0.5
+      ]
+    ],
+    "totalInflowM3": 17,
+    "totalOutflowM3": 17,
+    "totalSpillM3": 2,
+    "peakStorageM3": 10,
+    "finalStorageM3": 0,
+    "firstSpillDurationS": 1,
+    "firstPeakSpillM3s": 2,
+    "residualM3": 0,
+    "status": "overflow"
+  },
+  "limitations": [
+    "No real storm or runoff generation, head-dependent outlet, tailwater, pipe coupling, overflow route or approval; sources explicitly supplied.",
+    "Integer reference compares volume ledger, fractional event duration separately checked."
+  ]
+}

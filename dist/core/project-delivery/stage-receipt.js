@@ -2,7 +2,7 @@
 import {readStageDeliveryMembers, readStageDeliveryJSON, STAGE_ARCHIVE_MAX_BYTES} from '../project-intake-archive.js';
 import {canonicalJSON, hashJSON, sha256, taskInputSHA256, utf8, validateFileNames} from '../production-data.js';
 import {buildingDrawingFileId} from '../building-drawings.js';
-import {validateProductionBaseline} from './production-baseline.js';
+import {productionDeliveryModels, validateProductionBaseline} from './production-baseline.js';
 
 export {STAGE_ARCHIVE_MAX_BYTES};
 const digestPattern = /^[0-9a-f]{64}$/;
@@ -75,11 +75,13 @@ async function checkTasks(workspace, report, index, sheets, files, members, read
         return parameters.get(p.id);
       });
       const footprint = task.toolId === 'architecture.schedules' ? task.input.sourceFootprint : null;
+      const history = task.toolId === 'interiors.finish-material-variation.bim' ? task.input.history : null;
+      const historySource = history && workspace.sources.find(s => s.id === history.sourceId);
       const source = footprint && workspace.sources.find(s => s.id === footprint.sourceId);
       requireMatch(!footprint || source?.sha256 === footprint.sourceSHA256, '平面来源不符：' + id);
       const projectKey = request.projectKey !== null || request.objectIds.length || request.spaceIds.length ||
         request.bindings.some(b => b.source.kind === 'project') ? report.projectKey : null;
-      requireMatch(same(task.basis, request.basis) && await taskInputSHA256(request, task, records, projectKey, source) === task.inputSHA256 &&
+      requireMatch(same(task.basis, request.basis) && await taskInputSHA256(request, task, records, projectKey, source, historySource) === task.inputSHA256 &&
         same(read(stem + '/resolved-input.json'), task.input), '任务输入记录不符：' + id);
     } else requireMatch(task.inputSHA256 === null, '空输入仍登记摘要：' + id);
     if (task.result === null) {
@@ -140,8 +142,10 @@ export async function receiveStageDelivery(input, {expectedSHA256 = ''} = {}) {
   const sheets = read('drawing-index.json');
   requireMatch(Array.isArray(sheets) && sheets.length === manifest.drawingCount && sheets.length === index.cad.drawingCount, '图纸目录数量不一致。');
   const tasks = await checkTasks(workspace, report, index, sheets, files, members, read);
-  const modelFiles = [...files.values()].filter(row => /(?:\.ifc|\.tensorarchitect-building\.json)$/.test(row.name))
-    .map(row => ({...row, role:row.name.startsWith('tasks/') ? 'task-generated-separate-model' : 'source-model-coordination'}));
+  const modelFiles = productionDeliveryModels([...files.values()], name => {
+    requireMatch(files.has(name), '候选模型缺少来源回执：' + name);
+    return name;
+  });
   requireMatch(same(index.models, modelFiles), '模型文件目录与实际文件不符。');
   if (baseline.model?.included) {
     requireMatch(same(read('bim-and-coordination/model-and-coordination/project.tensorarchitect-building.json'), workspace.project), '交付的来源模型与冻结输入不符。');

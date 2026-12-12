@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-11",
+  "baseline": "26c16e2042be8a0d688c9971238af5f289cc5bb0",
+  "workPackages": ["WP-007", "WP-016"],
+  "requirements": ["REQ-003", "REQ-004", "REQ-006", "REQ-027"],
+  "scenarios": ["SCN-003", "SCN-006"],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7604976538",
+  "publicSyntheticOnly": true,
+  "method": "Reuse the current wall-strip unit evidence validator for explicit opening jamb pairs. Preserve declared and effective units, evidence digest, review state and source-local coordinates. No frame transformation or geometry threshold change.",
+  "acceptance": {"lengthToleranceMetres": 1e-8, "areaToleranceM2": 1e-8, "candidateCLIExit": 2},
+  "reference": "Independent 6 m by 0.3 m strip, 1.2 m opening, 0.36 m2 nominal plan area and analytic rigid-transform centreline endpoints. Millimetre and foot units, ASCII/binary, four rotations and two LINE orientations give 32 cases.",
+  "runtime": {"ezdxf": "1.4.4"},
+  "actual": [
+    {"command": "git ls-remote https://github.com/cxs503/TensorArchitect.git refs/heads/main", "result": "exit 128 Could not resolve host: github.com"},
+    {"command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_opening*.py' -v", "result": "initial 8 tests, 34 errors; 1.335 s; unsupported unit evidence arguments on old opening API; zero error summary before any successful new sample is invalid and not counted"},
+    {"command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_opening*.py' -v", "result": "final 8/8 passed, 3.411 s; added guard requires 32 verified samples before printing metrics"},
+    {"command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_wall*.py' -v", "result": "16/16 passed, 3.877 s"},
+    {"command": "npm run plan:check", "result": "passed manifest validation; git-based PR path gate not executed"},
+    {"command": "npm run plan:render -- --check", "result": "passed"}
+  ],
+  "maxErrors": {"widthMetres": 1.9984014443252818e-15, "areaM2": 4.9404924595819466e-15, "positionMetres": 3.972054645195637e-15},
+  "editSaveReopen": {"oldWidthMetres": 1.2, "newWidthMetres": 2, "oldAreaM2": 0.36, "newAreaM2": 0.6, "staleEvidenceRejected": true, "staleOpeningSelectionRejected": true},
+  "negativeCases": "Missing/partial evidence, stale evidence, conflicting state, unsupported/boolean units and override of explicit INSUNITS rejected. Existing explicit-unit tests unchanged. Candidate CLI exit 2; no approval.",
+  "sourceRecovery": "Git DNS failure; recovered exact signed baseline commit object and independent detached no-checkout worktree. Previous successful main source package artifact 16465159907 SHA256 937fe0651d64205734120daa29002c13cc72fbad4092d1d759736df4524ccd5a; PR123 source package artifact 16426557789 SHA256 fc305691ae9fc06fc8880f17746ff27f0dab5c834e90f770cfff9481e273fbb3. Both archive hashes checked. Compare from fdf038c0d9fdcf09ae58c12efbf6032b5cffe047 confirms no other changed CAD or planning files. Relevant five Python and five plan/package blobs matched exact baseline. Partial source snapshot, not complete Git object database or full repository checkout.",
+  "blobs": {"oldOpening": "e11fa5a8fa69ccbf15875ef9463665350139ec7a", "oldOpeningTests": "fd527e1c2c438f9740afe2f009e8f054717d1301", "wallReader": "eec58f175f336e6030ae2f8d62b5127ac0df59e7", "linearDimensions": "19615ac1e82b2d674942c843cc8523af81ed0792", "instanceIntake": "2523e7cb006c60962d7bb4a067ca2fae764041b0", "newOpening": "3abafa4ac666924e59147e6c6158a880a8fd9457", "newTests": "cd3a15c70955adba36236200c2bc1a2490f5be98"},
+  "limitations": "Explicit selected full-thickness LINE jambs on finite rectangular strips only. Unit evidence is caller-supplied, not authenticated. No automatic semantics, vertical model, physical cut, quantity deduction or engineering acceptance. Current baseline full CI verify failed on run 48671173983; exact new PR CI and integration-owned shared registration/actual project receipt remain necessary. No merge or deployment by this worker."
+}

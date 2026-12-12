@@ -1,0 +1,81 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSha": "da7bd8968912f126dff781af442043604b81b641",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7640986924",
+  "sample": "public synthetic assumptions only",
+  "method": "Balanced radial three-phase fixed PQ, normalized phase voltage, backward-forward current sweep with conservative Banach contraction sufficient condition. Alpha is maximum path sum of impedance magnitude times downstream apparent power normalized by sending line voltage squared. For alpha < 1/4, rho solves alpha/(1-rho)=rho; contraction bound alpha/(1-rho)^2. Numerical guard 1e-12; non-certified domain is not proof of no solution.",
+  "scope": "One fixed-voltage source; 1–500 connected radial load nodes, passive nonnegative per-phase R/X, nonnegative lagging constant P/Q; explicit source labels and voltage/current/sending apparent-power limits. No shunts, transformers, meshes, unbalanced phases, capacitive generation, motor starting, dynamic stability, protection, regulatory or construction approval. Source labels are not independently verified. Manufactured references use three load nodes; 500-node scale not separately benchmarked.",
+  "acceptance": {
+    "referenceRelativeTolerance": 1e-9,
+    "maxNormalizedResidual": 1e-9,
+    "iterationErrorBound": 1e-12,
+    "independentReference": "128 independently manufactured complex current/voltage networks, exact two-bus quadratic, nominal P/Q conservation, no-load and ideal line, provided limit violations, non-certified domain, invalid topology and inputs."
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "command": "node --test tests/electrical/radial-pq-network.test.mjs",
+    "exitCode": 0,
+    "passed": 7,
+    "failed": 0,
+    "manufactured": {
+      "cases": 128,
+      "maxVoltageErrorV": 3.808509063674137e-12,
+      "maxCurrentErrorA": 1.2967404927621828e-13,
+      "maxNormalizedResidual": 2.068135317695832e-14
+    },
+    "invalidCasesRejected": 18,
+    "nominal": {
+      "sourceV": 400,
+      "loadW": 30000,
+      "loadVar": 11000,
+      "alpha": 0.03219956091966699,
+      "rho": 0.033309053997902155,
+      "lipschitz": 0.03445677663130805,
+      "voltagesV": {
+        "a": 389.0084456422764,
+        "b": 387.1484744980138,
+        "c": 386.8368639646789
+      },
+      "currentsA": {
+        "sa": 47.58908962422712,
+        "ab": 12.297484296866731,
+        "ac": 18.878675001535093
+      },
+      "sendingW": 30915.747257828592,
+      "lossW": 915.7472578286294,
+      "maxNormalizedResidual": 1.1951262879524613e-15,
+      "iterations": 9
+    }
+  },
+  "blobs": {
+    "source": "ded0ddf13f686a3cff38acd6a3bbdf71aab24b41",
+    "test": "05c83241625e22c1d28fee6f0bf92e69d5659afd"
+  },
+  "localLimitations": {
+    "gitLsRemote": {
+      "exitCode": 128,
+      "error": "Could not resolve host: github.com"
+    },
+    "isolatedLocalDirectory": true,
+    "fullGitWorktree": false,
+    "planCheck": {
+      "exitCode": 1,
+      "error": "Missing script: plan:check (isolated test directory, not full repo)"
+    },
+    "planRenderCheck": {
+      "exitCode": 1,
+      "error": "Missing script: plan:render (isolated test directory, not full repo)"
+    },
+    "rootRegression": "not executed",
+    "exactCi": "pending verification; not bypassed"
+  },
+  "integration": "Integration owner to register nested specialist test in shared root suite and bind BIM circuit IDs, load/impedance/limit sources, project revision and calculation outputs. No shared contract modifications. No merge or deployment by worker."
+}

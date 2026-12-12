@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-12",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-014"
+  ],
+  "scenarios": [
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7637835725",
+  "base": "c14550c01e6b12bc16e807f4e4390a1de6806fb2",
+  "branch": "agent/structure/footing-member-recovery-20261212",
+  "fixture": "Public synthetic 2x2 m plate, 3 m columns, explicit 1x1 m Winkler footings and membrane wall; no actual project input.",
+  "method": "Replay exact digest of bilateral or compression-only feedback; recover local member elastic end actions and center plate/CST membrane results. Reassemble shared DOFs and check K*u-F against all support reactions, structural energy against original solve.",
+  "acceptance": {
+    "equilibriumBackwardError": 1e-8,
+    "energyResidual": 1e-8,
+    "exactSharedDisplacement": true,
+    "axialRelativeError": 1e-8,
+    "wallStressRelativeError": 1e-8
+  },
+  "sourceRecovery": {
+    "artifactId": 16574110797,
+    "artifactSHA256": "56c6ee566495e4d862541c2b3abc578dbc38e296b7a4505289973d5ca901ff01",
+    "artifactBase": "a74ce0be64fd6299bcf5a0d9f3035e8cc5cce1c3",
+    "sourceZipSHA256": "30537cda5f5d31c81f76d22ae078c0ced4422d72ee421d49452e08f3d809fa70",
+    "baseDelta": "9 paths outside the specialist dependency closure; 13 existing source/test blob identities compared against base tree, all equal.",
+    "limitation": "DNS git ls-remote exit 128; isolated local worktree of recovered source, not a complete exact upstream checkout. PR exact-source CI required."
+  },
+  "execution": {
+    "node": "22.16.0",
+    "newTests": {
+      "command": "node --test tests/structural/coupled-footing-member-recovery.test.mjs",
+      "passed": 4,
+      "failed": 0
+    },
+    "combined": {
+      "command": "node --test tests/structural/coupled-footing-feedback.test.mjs tests/structural/coupled-footing-replay.test.mjs tests/structural/plate-frame-coupling.test.mjs tests/structural/wall-plate-frame.test.mjs tests/structural/wall-opening-membrane.test.mjs tests/structural/bim-mesh-plate.test.mjs",
+      "passed": 95,
+      "failed": 0
+    },
+    "planningCheck": "npm run plan:check and npm run plan:render -- --check passed in recovered source; PR scope and full CI not executed locally.",
+    "registrationFailure": "node --test tests/specialist-test-registration.test.mjs failed ERR_MODULE_NOT_FOUND esbuild, not a verified registration pass. Nested static import added within owned specialist suite; exact CI required."
+  },
+  "metrics": {
+    "axialReferenceN": 1000,
+    "wallReferencePa": -10000,
+    "plateReferenceDeflectionM": 0.000051,
+    "maxAxialRelativeError": 2.1827872842550278e-14,
+    "maxWallRelativeError": 2.3101165425032376e-14,
+    "maxZeroPlateResultantNumericMagnitude": 2.8031440596433205e-12,
+    "rigidTilt": {
+      "partialContactFootings": 2,
+      "maxAbsoluteNumericMagnitudeAcrossNativeUnits": 3.252606517456513e-8
+    },
+    "asymmetricSettlement": {
+      "soilModulusMultiplier": 5,
+      "axialForceMaxAbsDifferenceN": 5.7980287238024175e-12,
+      "plateCenterMomentNmPerM": [
+        -0.20875033994076053,
+        4.595068556275319,
+        -29.72559237159696
+      ],
+      "equilibriumBackwardError": 2.0572169414051894e-16,
+      "structuralEnergyJ": 0.005299229096415736,
+      "energyResidual": 0,
+      "sharedDisplacementDifference": 0
+    },
+    "invalidInputMutationsRejected": 6
+  },
+  "verifiedBlobs": [
+    {
+      "path": "dist/core/structural/coupled-footing-member-recovery.js",
+      "sha": "e4677fd3bc22b56666c72e98f6677ca866b5233f"
+    },
+    {
+      "path": "tests/structural/coupled-footing-member-recovery.test.mjs",
+      "sha": "23ea7f7095b39af3703628da97823019dbb295e1"
+    },
+    {
+      "path": "tests/structural/coupled-footing-feedback.test.mjs",
+      "sha": "32fb86f6c50786fbea9ff07a73017b930a30ef65"
+    }
+  ],
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false,
+  "limitations": [
+    "One explicitly specified static case. No code checks or actual source mapping. Center samples are not moment envelopes. No new mesh convergence study for existing element formulation; inherited solver tests rerun. No independent external solver for asymmetric plate moments; axial comparison and balance only.",
+    "Integration owner must bind results to current BIM/tasks and construction outputs; no merge or deploy by specialist."
+  ]
+}

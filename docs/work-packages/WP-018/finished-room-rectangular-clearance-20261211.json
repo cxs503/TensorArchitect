@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-11",
+  "workPackage": "WP-018",
+  "requirements": [
+    "REQ-012",
+    "REQ-021",
+    "REQ-024"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-006"
+  ],
+  "baseline": "78097b199c59085bd89762dab4d29f0ed319e873",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7612767223",
+  "sample": "public synthetic only",
+  "local": {
+    "node": "22.16.0",
+    "command": "node --test tests/mep-layout/finished-room-rectangular-clearance.test.mjs",
+    "tests": 4,
+    "pass": 4,
+    "fail": 0,
+    "analyticCases": 80,
+    "gapComparisons": 480,
+    "maxGapErrorM": 2.220446049250313e-16,
+    "negativeCases": 10,
+    "saveReopen": true,
+    "staleSameRevisionRejected": true,
+    "dependencyBlobs": {
+      "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+      "dist/core/mep-layout/rectangular-zone-clearance.js": "b7694fe2ce02f095204abb5ca263f0347221d878",
+      "dist/core/interiors/room-horizontal-finishes.js": "1ddeec71f78c37905453a7e4cfcd5b42170e1726"
+    },
+    "testedBlobs": {
+      "source": "4276c99282e5accd41c66d49a3656a6822b8f971",
+      "test": "8fb74c8d21e16069904ecd84bd8b2ecbd3680277"
+    },
+    "limitations": "Git DNS exit 128; isolated recovered dependency worktree, not full baseline checkout. Full registration and planning gates not executed locally."
+  },
+  "baselineCI": {
+    "run": 48726561581,
+    "pass": 1979,
+    "fail": 1,
+    "reason": "unregistered fire/tank-pump-drawdown.test.mjs; integration owner must resolve"
+  },
+  "scope": "Full rectangular finished rooms, explicit selected finite rectangular duct/tray pairs; distinct target headroom and finish envelopes; no openings, installed thickness, fittings, terminals, whole-model coverage or approval."
+}

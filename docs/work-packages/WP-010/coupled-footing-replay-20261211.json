@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-11",
+  "baseline": "a9625c99216b3677ce1de46650cd76e9ac322552",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7609486725",
+  "workPackage": "WP-010",
+  "requirements": ["REQ-014"],
+  "scenarios": ["SCN-008"],
+  "environment": "Node v22.16.0, isolated detached worktree from current-main successful CI workbench artifact 16485279127, SHA256 6e44c1c47f19116fc21deef9e4812d1e6f2e88a1279ba04e3d426cdeb3b31a66 verified. Local recovered snapshot 63a3bbc662f343cb1e75151f64d68e49137b8285 is not the remote Git commit; direct Git DNS failed (128). Twelve baseline blobs and restored earcut match remote main.",
+  "method": "Replay explicit coupled static input; check caller's source model SHA256 and integer revision plus exact coupled input and result hashes. Allocate shared reactions once on frame nodes; include independent wall/plate supports in explicit disjoint groups. Move each force and moment to the footing center, P=Rz, ex=-My/P, ey=Mx/P; reuse exact clipped unilateral Winkler contact. Retain unselected reactions. No shared contract change.",
+  "acceptance": {"coupledResidual": 1e-8, "footingResidual": 1e-10, "transferResultantResidual": 1e-10, "analyticRelative": 1e-8, "horizontalTorsionScaledRoundoff": 1e-8, "footprintPlaneToleranceM": 1e-8, "digestAndIdentity": "exact"},
+  "actual": {"newTestsPassed": 4, "structuralSuitePassed": 198, "advancedRootPassed": 90, "countNote": "test executions overlap via static imports; not distinct cases", "wholeModelTransferMaxResidual": 1.51582450295488e-16, "plateOnlyTotalN": 4000, "wallPlateFrameTotalN": 6000, "wallPlateFrameMomentXNm": -2000, "triangularContactAreaM2": 13.200000000000001, "triangularPeakPa": 606.060606060606, "independentPlateAndWallSupportAndTranslation": "passed", "unselectedReactionCoverage": "passed", "invalidInputsRejected": 15, "planCheck": "passed", "planRenderCheck": "passed"},
+  "retainedFailures": ["First new suite 3/4: shifted footing width did not contain B1. Corrected synthetic footprint length from 4.0 to 4.4 m, retaining the strict footprint gate; analytical wrench and partial-contact checks unchanged.", "Initial structural suite 189 passed / 2 failed: restored source ZIP lacked earcut runtime. Restored earcut from same main CI workbench; Git blob e71508d867332e0f6a2ccb9658f71f45f07d161d matches remote. Rerun 198/198."],
+  "priorPr150CI": {"run": 48703639400, "artifact": 16482543399, "artifactSHA256": "381ad3e8d5994ec8cdca5161a0db26dbe6768a76674d5ff9d5ae8c1d7b6a679b", "passed": 1931, "failed": 1, "soleFailure": "specialist-test-registration: interiors/room-wall-boundary.test.mjs unregistered", "fixedOnMainByPR": 148, "mainCI": 48708866956, "combinedPRCI": "owner refresh required; no waiver or structural change for unrelated failure"},
+  "commands": ["node --test tests/structural/coupled-footing-replay.test.mjs", "node --test tests/structural/*.test.mjs", "node --test tests/structural-advanced.test.mjs", "npm run plan:check", "npm run plan:render -- --check", "git diff --check"],
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false,
+  "limitations": ["Public synthetic only. Fixed-base reaction transfer is one-way and not a coupled soil-structure analysis. Explicit coplanar support groups inside rectangular footprints only; no implicit extra loads or footing identification.", "No bearing capacity, horizontal load, torsion, sliding, soil yield, geotechnical compliance, foundation reinforcement or actual engineering approval. Shared BIM/task registration and exact PR CI by integration owner required."]
+}

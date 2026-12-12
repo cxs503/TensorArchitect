@@ -1,0 +1,17 @@
+{
+  "workPackage": "WP-013",
+  "requirements": ["REQ-017", "REQ-020", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-008"],
+  "baseline": "427a3a8a6e3eb58f95ad0051927c8cbb2d23df13",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7619637989",
+  "dependencyBlob": "0ae44c2f93f36835a48f522e47c04b4c9b138b62",
+  "sourceBlob": "fd72bf22c48fd0d3d6ae0b00915b140d13375ee1",
+  "testBlob": "7db9519a5c520ceb5af5ff6b029d5ba0b77b5b3b",
+  "environment": "Node v22.16.0; signed baseline commit reconstructed and hash verified; isolated detached git worktree --no-checkout with dependency blob recovered and checked. git ls-remote exit 128: Could not resolve host github.com. No full checkout, root regression or local planning gate.",
+  "command": "node --test tests/fire/staged-pump-switch.test.mjs",
+  "criteria": {"mixedFlowError": 1e-10, "mixedVolumeError": 1e-8, "massResidualMixed": 1e-8, "invalidInputsRejected": true, "outOfCurveBlocked": true},
+  "firstRun": {"passed": 3, "failed": 2, "tapSha256": "92a787665ae84dcdf4751884e77a4d453cdc61a409fad260652943698145eecd", "failures": ["128 independent switched integration references: RangeError invalid nonnegative pump curve domain; first sweep used qmax 0.16 with a=500+2*i; corrected synthetic qmax to 0.13 to keep H-a*qmax^2 nonnegative.", "partial service threshold crossing: assertion expected>0&&expected<200 failed with qreq 0.10 and T=200; corrected synthetic qreq to 0.102 so crossing is within the interval."], "sourceChanged": false, "thresholdsRelaxed": false},
+  "finalRun": {"passed": 6, "failed": 0, "tapSha256": "9a7924605038900b1c396aa6cc166217145d3bd7250faf1540b388d7dff39771", "independentCases": 128, "stagesPerCase": 4, "rk4StepsPerStage": 64, "reference": "individual pump flow bisection in physical energy equation then independent RK4 tank level integration", "maxAbsoluteFlowDifferenceM3S": 8.326672684688674e-17, "maxAbsoluteStageVolumeDifferenceM3": 4.268807529683727e-13, "maxAbsoluteMassResidualM3": 2.842170943040401e-14, "invalidCases": 15, "negatives": ["explicit isolated outage", "partial flow and pressure shortage", "depletion", "out-of-curve downstream blocked", "exact threshold review", "invalid schedule, source and curve"]},
+  "publicSyntheticExample": {"initialUsableM3": 40, "durationS": 60, "deliveredM3": 6.67851988381735, "finalUsableM3": 33.32148011618265, "shortageDurationS": 5, "massResidualM3": 0, "status": "fail", "stages": [{"startS": 0, "endS": 20, "activeIds": ["A"], "deliveredM3": 2.1699168083998623, "finalLevelM": 3.7830083191600137}, {"startS": 20, "endS": 25, "activeIds": [], "deliveredM3": 0, "finalLevelM": 3.7830083191600137}, {"startS": 25, "endS": 60, "activeIds": ["B", "C"], "deliveredM3": 4.508603075417487, "finalLevelM": 3.332148011618265}]},
+  "limits": ["Identical fixed-speed pumps and branches, prismatic tank, one terminal, no refill; imposed instantaneous switching only; zero-active interval explicitly hydraulically isolated.", "No transient pressure/water hammer, automatic switching logic, heterogeneous pumps, NPSH, real device data, regulatory check, professional approval or construction readiness.", "Exact-boundary review and inherited floating-point model limits; independent random reference covers nondepleted interior cases only; separate depletion test.", "Shared test registration, BIM/Agent binding and exact PR CI are integration-owner responsibilities. No merge or deployment by specialist."]
+}

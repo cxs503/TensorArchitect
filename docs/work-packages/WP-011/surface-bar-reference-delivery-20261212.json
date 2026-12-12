@@ -1,0 +1,48 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenario": "SCN-008",
+  "baseline": "71fb67f63b9e7519e95e6bca3025be9cca8b5ece",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7651151915",
+  "scope": "Reference geometry/schedule/projection handoff from fresh existing BIM wall/slab binder results. No new solver, code checks, shared task registrations, production or physical BIM writeback.",
+  "local": {
+    "node": "22.16.0",
+    "command": "node --test scripts/structural-detailing/validate-surface-bar-reference.mjs",
+    "pass": 3,
+    "fail": 0,
+    "logSHA256": "da10afa008a03ce8e8c5fa4ccc72f92fccf81e62b4bc7ed77480ac2eba21866c",
+    "fixture": "Public synthetic receipt shapes with arbitrary translated straight axes; NOT actual binder replay or current BIM analysis.",
+    "slab": {
+      "count": 44,
+      "lengthMm": 86680,
+      "massKg": 53.4414755505833,
+      "meshRelativeVolumeError64": 0.001605606964427464,
+      "meshRelativeVolumeError128": 0.000401546850412271
+    },
+    "wall": {
+      "count": 54,
+      "lengthMm": 128380,
+      "massKg": 79.15109173031703,
+      "meshRelativeVolumeError64": 0.001605606964382389,
+      "meshRelativeVolumeError128": 0.0004015468503290043
+    },
+    "independentChecks": "98 bars at both resolutions; oriented watertight edges, Euler characteristic 2, signed mesh volume, analytic mass, same axes, three views, source hashes and stale/invalid/blocked receipt checks.",
+    "negativeRejections": 14
+  },
+  "testedBlobs": {
+    "adapter": "af8cdd9dc80c1d44cf431df5e1d5aa90b43c9de2",
+    "script": "0f4b5634da9417f0e268b68caf086c1cacc95e51",
+    "productionData": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+    "sweep": "3c49d2b4817fa5b8901c1c6a280c60c8175d5d6b"
+  },
+  "recoveredSource": "Git direct DNS exit 128. Two dependencies individually recovered and exact git blob hashes matched. Initial transcription of production-data failed hash check; corrected line formatting and message expression, final byte hash matched. No full checkout.",
+  "pending": [
+    "Actual two added binder integration tests appended to the existing registered slab and wall suites; not executed locally. Full plan checks and exact current PR CI pending.",
+    "Use freshly replayed bound input only; no authenticating an externally supplied digest or confirming other analysis objects. Mesh count budget and straight-bar reference only. Integrator owns actual production task, CAD/BIM serialization/readback, clash/clearance coordination, engineering and release gates.",
+    "Main 48970535934 verify failed; #282 integration owner handling missing MEP registrations. No bypass. #278 merged despite its exact failing CI, no complete engineering acceptance inferred."
+  ]
+}

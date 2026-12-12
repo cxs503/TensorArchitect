@@ -1,0 +1,60 @@
+{
+  "workPackages": ["WP-007", "WP-016"],
+  "requirements": ["REQ-003", "REQ-004", "REQ-006", "REQ-029"],
+  "scenarios": ["SCN-003", "SCN-006"],
+  "baseline": "459336975264a6dc415dbd029b110e59900ee54f",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7640834067",
+  "syntheticOnly": true,
+  "scope": "Explicit source-bound room boundary and selected TEXT/ATTRIB anchors; retain raw value, instance path, role/reference, source/world/projection/selection digests, all unselected supported labels and source omissions. Check strict interior, holes, boundary distance, plane, visibility, missing and duplicate roles. Never infer text meaning, glyph extent, room use or whole-plan coverage; candidate only, no BIM intake or engineering approval.",
+  "recovery": {
+    "gitDnsExit": 128,
+    "priorVerifiedWorkbenchArtifact": 16586660582,
+    "archiveSHA256": "6c9118fca9549c8edbbd6b0e6f848a80105476878e4af6b03a07c2644c8d9325",
+    "exactRemoteHeadReconstructed": true,
+    "rootTree": "80cc4486ea843255e8174382da4d8f38ae55fc2f",
+    "fullCheckout": false,
+    "verifiedRelevantSubtrees": {
+      "scripts/project-acceptance": "9a3c17d49d908334a93f459ad573b94b0a12bae9",
+      "tests/project-acceptance": "c9f07288e7a53d5697ad2a685203b54e5f09113b",
+      "docs/planning": "3fbaf1bc462fe879fee26c117d9a70e02bc40c28"
+    },
+    "latestMainAtSubmissionCheck": "c48970974b8df405dd7034f98ca098db559727dc",
+    "latestMainChangedPathsOverlap": false
+  },
+  "verification": {
+    "python": "3.13.5",
+    "ezdxf": "1.4.4",
+    "node": "22.16.0",
+    "toleranceM": 1e-8,
+    "targetCommand": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_label_review.py' -v",
+    "targetPassed": 6,
+    "targetTotal": 6,
+    "independentNestedRealDXFCases": 32,
+    "formats": ["ASCII DXF", "binary DXF"],
+    "explicitUnits": ["mm", "m"],
+    "rotationsDegrees": [0, 37, 90, 183],
+    "uniformScales": [0.5, 2],
+    "worldCoordinateComparisons": 192,
+    "maxWorldCoordinateErrorM": 3.552713678800501e-15,
+    "editSaveReopen": {"oldText": "Office", "newText": "Meeting", "newAnchorStatus": "outside", "oldBindingsRejected": true, "originalBytesUnchanged": true},
+    "negativeCases": ["hole", "boundary contact", "outside", "off plane", "hidden label", "empty label", "missing instance", "unsupported instance", "duplicate role", "hidden boundary", "duplicate instance", "wrong label digest", "wrong source binding", "wrong unit binding", "wrong projection binding", "wrong boundary binding"],
+    "attributeTagAndRawTextPreserved": true,
+    "cliDiagnosticExit": 2,
+    "boundaryRegression": {"passed": 10, "total": 10},
+    "spatialRegression": {"passed": 7, "total": 7},
+    "firstBroadDXF": {"passed": 108, "total": 110, "failures": ["Missing generated dist/vendor/earcut.js in recovered source, unrelated footprint JS schedule", "Archive pins ezdxf 1.4.5 but local version is 1.4.4"]},
+    "localGeneratedDependencyRestored": {"name": "earcut.js", "SHA256": "04f5b4ddfad1b4133f1a633a4b66f8df8023e7a7d163a50cde46ec719fbfe5ca", "committed": false},
+    "finalBroadDXF": {"passed": 109, "total": 110, "failure": "Pinned ezdxf version mismatch remains; no requirement changed."},
+    "planCheckExit": 0,
+    "planRenderCheckExit": 0,
+    "explicitScopeCheck": "three claimed paths",
+    "ciDiscovery": "Existing verify.yml test_dxf*.py discovery; no shared registry or CI change. Exact combined remote CI required."
+  },
+  "localTestedBlobs": {
+    "scripts/project-acceptance/dxf-room-label-review.py": "82ff3e817161276a66ecac8f4c5223c613fb8b7e",
+    "tests/project-acceptance/test_dxf_room_label_review.py": "d8c1ccfaf8b6c1c5e03e5b6716014b5ce6b37262"
+  },
+  "engineeringApproved": false,
+  "merged": false,
+  "deployed": false
+}

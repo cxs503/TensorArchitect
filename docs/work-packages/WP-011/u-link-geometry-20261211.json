@@ -1,0 +1,55 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023"
+  ],
+  "scenario": "SCN-008",
+  "claim": 7614032784,
+  "baseline": "b6b3df23a43c7538c20d54148a4dbe8dd8065b40",
+  "branch": "agent/structure/u-link-bend-schedule-20261211",
+  "syntheticOnly": true,
+  "local": {
+    "node": "v22.16.0",
+    "command": "node --test tests/structural-detailing/rc-u-link-geometry.test.mjs",
+    "passed": 4,
+    "failed": 0,
+    "rejectionCases": 13,
+    "scaledCases": 100,
+    "chordIntegrationCells": 1638400,
+    "tangentContinuityTolerance": 1e-10,
+    "referenceRelativeTolerance": 2e-8,
+    "gitDiffCachedCheck": "passed for two new code/test paths",
+    "gitClone": "DNS failure, exit 128",
+    "worktree": "isolated empty local harness, not full upstream checkout",
+    "fullPlanAndRegression": "not executed locally",
+    "registeredExistingTest": "static import appended to exact baseline blob; full suite not executed locally",
+    "testedBlobs": {
+      "dist/core/structural-detailing/rc-u-link-geometry.js": "74f13629a9e3be200332e6204f5bbcabfd45e2bb",
+      "tests/structural-detailing/rc-u-link-geometry.test.mjs": "8ec4df0fa91ad3be970a2643ad9eb1a3ebaaa660"
+    }
+  },
+  "example": {
+    "diameterMm": 10,
+    "outerWidthMm": 300,
+    "outerHeightMm": 400,
+    "innerRadiusMm": 20,
+    "tailLengthMm": 60,
+    "densityKgM3": 7850,
+    "chordToleranceMm": 0.05,
+    "cutLengthMm": 1236.349540849362,
+    "volumeM3": 0.00009710266587003674,
+    "massKg": 0.7622559270797884,
+    "minimumOppositeHookClearanceMm": 109.79184719828692,
+    "maxChordErrorMm": 0.04804253835329692,
+    "points": 70
+  },
+  "limitations": [
+    "Open U-link, not a closed hoop or seismic detail; no code-derived bend radius/tail or resistance.",
+    "Nominal geometric centreline length/volume, not a fabrication allowance, exported solid or CAD/BIM receiving test.",
+    "Shared catalogue, host binding, CAD/BIM and delivery registration reserved for integration owner.",
+    "Exact-source full CI and professional review pending."
+  ],
+  "engineeringApproved": false,
+  "deployed": false
+}

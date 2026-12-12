@@ -1,0 +1,65 @@
+{
+  "base": "65c5fa4a7ba6b485e855da5d34343bf1c60d9e07",
+  "failedHead": "4ad724e0282a23af4213cb4f24280107e9a681e2",
+  "claim": 264,
+  "claimComment": 7651448311,
+  "scope": "Retain all six cardinality checks, correct expected count to 54 and require one new air-system ID. No runtime, solver, geometry or numerical/acceptance threshold change.",
+  "main": {
+    "run": 48971965733,
+    "artifact": 16615353638,
+    "sha256": "9d069012e8626c51f472545be94563998cb8f22c513d955ff7ab0abebc752bf4",
+    "passed": 2385,
+    "failed": 0,
+    "checksums": 10,
+    "assets": 960,
+    "crc": "outer/assets/source/vendor pass",
+    "deployed": "not established by artifact"
+  },
+  "failedPR": {
+    "run": 48972121222,
+    "artifact": 16616406197,
+    "sha256": "0f05637d244a5e95ec28eedd0ac548003e3f16c9b04c94b1e95ba6bae359570c",
+    "crc": "pass",
+    "passed": 2382,
+    "failed": 6,
+    "testNumbers": [
+      1558,
+      1578,
+      1581,
+      1585,
+      1590,
+      1594
+    ],
+    "expected": 53,
+    "actual": 54
+  },
+  "localExecution": {
+    "node": "22.16.0",
+    "source": "verified main source/vendor archives with all six original PR runtime/test blobs verified and replayed",
+    "interruptedBeforeFix": "combined test command exceeded 20s; not a completed local run",
+    "runs": [
+      {
+        "command": "node --test tests/project-tasks/ceiling-opening-production.test.mjs tests/project-tasks/radial-load-production.test.mjs tests/project-tasks/fan-tree-production.test.mjs",
+        "passed": 23,
+        "failed": 0
+      },
+      {
+        "command": "node --test --test-name-pattern='actual OBJ, CSV and CAD projection|same-task open cage OBJ|shear pitch actual delivery|actual same-baseline closed cage CAD' tests/project-tasks/footing-rc-production.test.mjs",
+        "passed": 4,
+        "failed": 0,
+        "scope": "four exact previously failed footing tests only"
+      }
+    ],
+    "planCheck": "passed",
+    "planRenderCheck": "passed"
+  },
+  "changedBlobs": {
+    "tests/project-tasks/ceiling-opening-production.test.mjs": "ea799d39ab669d9e19391dac0245801423876e8d",
+    "tests/project-tasks/footing-rc-production.test.mjs": "64d10eb6f70a37d9d4b41eef515ea7d474a19883",
+    "tests/project-tasks/radial-load-production.test.mjs": "7a19d354fdb5a9316b1f2f516c0fd66cb98acc68"
+  },
+  "limits": [
+    "Exact new PR CI pending; not a full local current CI.",
+    "No real project, no professional approval, no production write or activation, no Exchange lease."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "baseSha": "884f723d5b8be8501524ac348a6a60429a4f3414",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7644882341",
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "scope": "Reuse same BIM route, normal balanced PQ, primary/backup thermal; explicitly supplied conductor and continuous device ratings and exact topology/source/phase impedance bindings. Synthetic only. No approval.",
+  "execution": {
+    "status": "not-executed",
+    "git": "git ls-remote exit128 DNS",
+    "firstHarness": "SHA256 adapter lexical shadowing failure before tests",
+    "secondHarness": "Code Mode exceeded maximum number of tool calls while loading exact dependency graph; no test result returned",
+    "nativeNode": "not executed",
+    "plan": "not executed",
+    "rootCI": "not verified"
+  },
+  "acceptance": "Run node --test tests/electrical/radial-load-route-delivery.test.mjs; 32 independent quadratic cases; binding negatives; two-floor schedules/DXF and retained backup duty failure. Full exact CI/registration required.",
+  "integration": "Owner registers root specialist test and current BIM task/Agent/report; no shared edits, no merge or deploy. Do not claim quantitative output until execution."
+}

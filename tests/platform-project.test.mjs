@@ -219,3 +219,61 @@ test('URL project identity is explicit, rejects ambiguity and preserves the old 
   for (const url of ['/?platformProject=', '/?platformProject=../a', '/?project=a%20b', '/?platformProject=a&platformProject=b', '/?project=a&project=b', 'javascript:alert(1)']) assert.throws(() => readPlatformProjectContext(url), e => ['INVALID_ID', 'AMBIGUOUS_CONTEXT', 'INVALID_URL'].includes(e.code));
   assert.throws(() => withPlatformProjectContext('/', {projectId: '../a'}), e => e.code === 'INVALID_ID');
 });
+
+// Storage-only fixtures exercise the real IndexedDB transaction in an isolated test database.
+// The separate binary DXF acceptance test exercises the replayed admission and its CAD bytes.
+async function reviewedPair(t, {saved = true} = {}) {
+  const f = await fixture(t), building = await f.openBuilding(), other = await f.open();
+  const {createDesignProduction, normalizeDesignProduction} = await import('../dist/core/design-production.js');
+  const {hashJSON} = await import('../dist/core/production-data.js');
+  const doc = await building.create(createBuildingProject()), owner = await f.library.ensureProjectForAlias({kind:'building',id:doc.id},{name:'Synthetic admission storage'});
+  const before = createDesignProduction({project:doc.project});
+  const session = {format:'tensorarchitect-production-session',schemaVersion:1,workspace:before,editTexts:{},synthetic:true};
+  const initial = saved ? await f.library.saveWorkspace(owner.id,'production',session,{expectedRevision:0}) : null;
+  const after = normalizeDesignProduction({...before,revision:before.revision+1,project:{...before.project,revision:before.project.revision+1,name:'Reviewed synthetic model'}});
+  const receipt = {format:'tensorarchitect-reviewed-floor-production-handoff',schemaVersion:1,projectId:before.project.id,baseWorkspaceSHA256:await hashJSON(before),newWorkspaceSHA256:await hashJSON(after),baseModelSHA256:await hashJSON(before.project),newModelSHA256:await hashJSON(after.project),sourceMapSHA256:'1'.repeat(64),engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
+  const change={expected:{projectRevision:owner.revision,buildingId:doc.id,buildingRevision:doc.revision,buildingSHA256:doc.sha256,buildingBytes:doc.bytes,productionRevision:initial?.revision??0,productionSHA256:initial?.sha256??null},before,after,receipt,previewSHA256:await hashJSON(receipt),synthetic:true};
+  return {...f,building,other,owner,doc,initial,session,change,commit:()=>f.library.saveReviewedFloorPair(owner.id,change)};
+}
+
+test('reviewed admission saves both exact snapshots together and retains original histories', async t => {
+  for (const saved of [false,true]) {
+    const f=await reviewedPair(t,{saved}), result=await f.commit();
+    assert.equal(result.buildingRecord.revision,2); assert.equal(result.productionRecord.revision,saved?2:1);
+    const model=await f.building.get(f.doc.id), production=await f.other.getWorkspace(f.owner.id,'production');
+    assert.deepEqual(model.project,f.change.after.project); assert.deepEqual(production.payload.workspace,f.change.after);
+    assert.equal(production.source.previewSHA256,f.change.previewSHA256); assert.equal(production.source.modelSHA256,model.sha256);
+    assert.deepEqual((await f.building.getRevision(f.doc.id,1)).project,f.doc.project);
+    if(saved)assert.deepEqual((await f.other.getWorkspaceRevision(f.owner.id,'production',1)).payload,f.session);
+    await assert.rejects(f.commit(),e=>e.code==='REVISION_CONFLICT');
+    assert.equal((await f.building.get(f.doc.id)).revision,2);
+  }
+});
+
+test('reviewed admission rejects changed model, production, project or preview without partial save', async t => {
+  for(const changed of ['model','production','project','preview','guard']){
+    const f=await reviewedPair(t);
+    if(changed==='model')await f.building.save(f.doc.id,{...f.doc.project,name:'Concurrent BIM'},{expectedRevision:1});
+    if(changed==='production')await f.other.saveWorkspace(f.owner.id,'production',{...f.session,workspace:{...f.session.workspace,name:'Concurrent production'}},{expectedRevision:1});
+    if(changed==='project')await f.other.update(f.owner.id,{name:'Concurrent project'},{expectedRevision:f.owner.revision});
+    if(changed==='preview')f.change.previewSHA256='0'.repeat(64);
+    const model=await f.building.get(f.doc.id), production=await f.other.getWorkspace(f.owner.id,'production');
+    await assert.rejects(()=>f.library.saveReviewedFloorPair(f.owner.id,f.change,{assertCurrent:()=>{if(changed==='guard')throw new Error('selection changed');}}));
+    assert.deepEqual(await f.building.get(f.doc.id),model);assert.deepEqual(await f.other.getWorkspace(f.owner.id,'production'),production);
+  }
+});
+
+test('concurrent reviewed admission writers only advance the paired snapshots once',async t=>{
+  const f=await reviewedPair(t), settled=await Promise.allSettled([f.commit(),f.other.saveReviewedFloorPair(f.owner.id,f.change)]);
+  assert.equal(settled.filter(x=>x.status==='fulfilled').length,1);
+  assert.equal((await f.building.get(f.doc.id)).revision,2); assert.equal((await f.library.getWorkspace(f.owner.id,'production')).revision,2);
+});
+
+test('late production history write failure rolls back preceding BIM writes',async t=>{
+  const f=await reviewedPair(t);
+  await raw(f.indexedDB,f.name,[S.workspaceRevisions],tx=>req(tx.objectStore(S.workspaceRevisions).add({projectId:f.owner.id,kind:'production',revision:2,collision:true})),'readwrite');
+  const beforeModel=await f.building.get(f.doc.id),beforeProduction=await f.library.getWorkspace(f.owner.id,'production');
+  await assert.rejects(f.commit());
+  assert.deepEqual(await f.building.get(f.doc.id),beforeModel); assert.deepEqual(await f.library.getWorkspace(f.owner.id,'production'),beforeProduction);
+  assert.equal(await f.building.getRevision(f.doc.id,2),null);
+});

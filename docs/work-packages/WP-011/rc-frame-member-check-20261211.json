@@ -1,0 +1,97 @@
+{
+  "date": "2026-12-11",
+  "baseline": "67392a0dd5dd28f371655ec70ac72f44c586b013",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7607276411",
+  "branch": "agent/structure/rc-frame-member-check-20261211",
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-008"
+  ],
+  "localSnapshotCommit": "04b7e24e200bfcc6cc27d430e62e2c1124ba267b",
+  "snapshotArtifact": 16474616961,
+  "snapshotSourceRevision": "a07aefb7ee1ffdd4b8ea8ac76f37db17fae415f2",
+  "matchedCurrentBaselineBlobs": {
+    "dist/core/structural-frame3d.js": "670ec8cdaa6a49ad365e124f0a5617725cf82275",
+    "dist/core/structural-detailing/rc-uniaxial-interaction.js": "1597398713052bdaef5738ecc171327f59a7df06",
+    "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "tests/structural-detailing/rc-uniaxial-interaction.test.mjs": "745d23489f3aa2e854826f269be936369464beb1",
+    "tests/structural-detailing/rc-biaxial-strain.test.mjs": "79f00b233b9f59fded4b845c67e2095bd237cd58",
+    "docs/planning/platform-plan.json": "b1a4244523ebaa2e5b4ef6cd61078baab7b3482d"
+  },
+  "testedBlobs": {
+    "dist/core/structural-detailing/rc-frame-member-check.js": "4fcca125432f479fb938bb05f51e42cf0fecb052",
+    "tests/structural-detailing/rc-frame-member-check.test.mjs": "0bf4efa426771cc9f57ba9293950b4a6f89d6077",
+    "tests/structural-detailing/rc-uniaxial-interaction.test.mjs": "622b252283cdb7c585d56d6e886a190dab62ab53"
+  },
+  "environment": "Node v22.16.0 in detached worktree from restored older public CI artifact; eight relevant exact current-main baseline blobs verified. Direct Git remote DNS failed, not a full exact current-main checkout.",
+  "method": "Reexecute existing static frame solver, verify current model revision/hash metadata and complete calculation SHA-256, bind member/object/section, transform tension-positive N and signed local My/Mz to compression-positive N and top-compression-positive M. Constant N and uniform transverse load: evaluate simultaneous actions at endpoints and exact moment extrema; all selected load-case or combination family. Reuse existing RC uniaxial resistance.",
+  "acceptance": {
+    "independentAnalyticRelative": 1e-08,
+    "reflectionRelative": 1e-08,
+    "frameResidualTolerance": 1e-08,
+    "orthogonalMomentNumericalRoundoffNm": 1e-06,
+    "identityAndDigest": "exact",
+    "allInvalidInputsRejected": true
+  },
+  "results": {
+    "newTestsPassed": 6,
+    "combinedRegressionPassed": 46,
+    "combinedRegressionFailed": 0,
+    "invalidInputsRejected": 16,
+    "signedCantileverAnalyticMaxRelative": 5.45696821063757e-16,
+    "simplySupportedUniformInteriorMaxRelative": 0,
+    "asymmetricReflectionMaxRelative": 1.85093802051106e-15,
+    "directExistingRcCheck": "deep-equal",
+    "interiorStationM": 2,
+    "interiorMomentMagnitudeKNm": 40,
+    "overloadControllingMomentKNm": 400,
+    "overloadControllingAxialKN": 300,
+    "overloadStationM": 0,
+    "overloadCase": "P"
+  },
+  "retainedFailures": [
+    {
+      "run": "first native new suite",
+      "pass": 1,
+      "fail": 3,
+      "errors": [
+        "80.00000000000001 != -80",
+        "-40 != 40",
+        "399.99999999999994 != -400"
+      ],
+      "cause": "Independent reference signs reversed: positive transverse tip force puts positive-side fibers in compression at root; positive simply supported uniform force puts those fibers in tension at midspan. Corrected independent oracle using cut equilibrium and stress moment relations, no implementation sign or tolerance change."
+    },
+    {
+      "run": "second native new suite",
+      "pass": 3,
+      "fail": 1,
+      "error": "strict equality -0 vs 0 for unloaded torsion",
+      "cause": "Use mathematical equality for signed floating-point zero, no numeric gate relaxation."
+    }
+  ],
+  "commands": [
+    "node --test tests/structural-detailing/rc-frame-member-check.test.mjs",
+    "node --test tests/reinforcement-design.test.mjs tests/structural-frame3d.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check",
+    "git diff --check"
+  ],
+  "planCheck": "passed",
+  "planRenderCheck": "passed",
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false,
+  "limitations": [
+    "Only explicit constant-axial uniaxial static frame members, not wall/plate coupled demands or variable axial force. Shear and torsion retained but unchecked.",
+    "Current source model digest is supplied by caller; not independently read from BIM. Reviewed section mapping and actual code-design conditions remain required.",
+    "No project data; no automatic combinations, full member design, code compliance, BIM writeback, drawings, merge or deployment. Exact CI and shared integration pending."
+  ],
+  "remoteParent": "9065fd659cbb845e8d786b0452e283a20c5a2d05",
+  "parentRecheck": "All eight relevant baseline blobs unchanged after PR142 merged; no overlapping paths. Claim #52 comment 7607337380.",
+  "planScopeCheck": "passed, four changed paths in detached local snapshot"
+}

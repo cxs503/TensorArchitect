@@ -1,0 +1,43 @@
+{
+  "workPackages": ["WP-007", "WP-016"],
+  "requirements": ["REQ-003", "REQ-004", "REQ-006", "REQ-027", "REQ-028", "REQ-029"],
+  "scenarios": ["SCN-003", "SCN-004", "SCN-006"],
+  "baseline": "884f723d5b8be8501524ac348a6a60429a4f3414",
+  "baselineTree": "74817cdadea976dcd203731a2e45e955d8f8e79d",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7645032495",
+  "feedback": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7644873765",
+  "publicSyntheticOnly": true,
+  "method": "Explicit native segment index, bounded interval and independent projected endpoint witness; retain native full endpoints and interval direction, unselected interval receipts and existing topology checks. Explicit empty opening selection still requires source/room/wall digests and reference. Reuse the existing reviewed-floor delivery adapter unchanged.",
+  "acceptance": {
+    "tolerance": 1e-8,
+    "environment": "Python 3.13.5, ezdxf 1.4.4, Node 22.16.0",
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed_subsegment_delivery.py' -v",
+    "newPassed": 2,
+    "actualSourceDXFs": 2,
+    "actualReceivedDXFs": 10,
+    "independentScalarChecks": 22,
+    "maxAbsError": 4.1300296516055823e-14,
+    "nativeObjectsPerCase": "1 room, 4 walls, 0 openings",
+    "independentGeometry": "8 m native segment, explicit 6 m subset, 24 m2 room, 20 m perimeter, 0.2 m thick walls; W0 net volume 3.72 to 3.84 m3 after height 3.1 to 3.2 m edit",
+    "editSaveReopen": "Actual DXF 10 mm edit and reopen; native JSON and native IFC import/export comparison before/after wall height edit; quantities recalculated, original source and original delivery digests unchanged",
+    "negativeCases": "12: outside interval, zero interval, bool, bad index, endpoint mismatch, geometric gap, overlap, whole/partial mix, unsupported gap link, stale source, stale empty-opening binding, source edited and saved under new name",
+    "firstSpecialistFailure": "Expected 3 drawing sheets incorrectly; existing drawing contract emits 1 plan, 2 sections, 2 elevations for one building and one floor. Corrected independent test expectation to assert exact 5 sheets and all view kinds; no drawing logic or tolerance change.",
+    "priorBoundaryOpeningTests": "14/14 passed",
+    "broadDXFFirst": "120/121, missing examples directory in local partial restoration",
+    "broadDXFSecond": "120/121, examples restored; remaining ezdxf pinned 1.4.5 vs installed 1.4.4 failure retained",
+    "planningFirst": "plan:check failed because server directory was not copied into isolated worktree; render check passed",
+    "planningFinal": "Both plan:check and plan:render -- --check passed after restoring read-only archive server directory"
+  },
+  "provenance": {
+    "archiveArtifactId": 16598767213,
+    "archiveSHA256": "c9f129dc6c217da84fb107553a8ffc4da0cdeb9dfbbe1d7f8c352146ec6d5c58",
+    "archiveCRC": "outer and inner passed",
+    "archiveSource": "5b80c039c2c0ea7f2f32edc73e8355438a4212cb",
+    "localAnchor": "fefe3f1b6585424d40db3c42a5c262bbb6612353",
+    "localRecovery": "Git DNS exit 128. Archive source differs from exact main only by DEVELOPMENT_STATE and two other-line root test registrations. Verified exact main dist/core, scripts/project-acceptance, tests/project-acceptance, docs/planning tree hashes, package and planning entrypoint blobs. Reconstructed exact remote root tree and used isolated no-checkout local anchor; not a full exact main checkout. Restored generated earcut.js from same verified workbench.",
+    "boundaryBlob": "5c25e105382eacee851aacc1385404e5bdf56742",
+    "openingBlob": "6d1e360693801b1416d1af847e1b6fd44f70161d",
+    "testBlob": "013b4f85d3e3adb29cc657d60317f91e47a439c2"
+  },
+  "limits": "No reviewed doorway gap links yet; unsupported link objects reject rather than masquerade as native LINE. Still one room per previously unmodeled floor in existing delivery adapter. Empty selection is not proof of no physical openings. No multi-room shared wall identity, external IFC receiving, native DWG or real project/engineering approval. Exact combined CI required. No private inputs, shared edits, merge or deployment."
+}

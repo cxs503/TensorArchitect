@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-11",
+  "baseline": "06343975e74d62f6bfa7828fa261d1bb3e5b0904",
+  "claim": 7621196314,
+  "scope": "WP-011 REQ-015/023 SCN-008, public synthetic, local swept mesh not global solid validation",
+  "executed": "V8 isolated JS execution of the same test functions as committed Node tests; native Node/full planning not executed; direct git ls-remote failed DNS exit 128",
+  "results": [
+    {
+      "name": "straight analytic polygon volume and station translation",
+      "pass": true,
+      "metrics": null
+    },
+    {
+      "name": "positive and negative arcs converge independently",
+      "pass": true,
+      "metrics": {
+        "cases": 40,
+        "maxFineRelativeError": 0.001130111386461123,
+        "minCoarseRelativeError": 0.10896505645885765
+      }
+    },
+    {
+      "name": "explicit nine-segment U-link compatible shape",
+      "pass": true,
+      "metrics": {
+        "nominalLengthMm": 1236.349540849362,
+        "nominalVolumeMm3": 97102.66587003674,
+        "meshVolumeMm3": 96933.67876159164,
+        "vertices": 7426,
+        "triangles": 14848,
+        "rings": 116,
+        "maxAxialSurfaceSagittaMm": 0.019115230290249266,
+        "radialSagittaMm": 0.0060227189741380366
+      }
+    },
+    {
+      "name": "invalid and unsupported geometry rejected",
+      "pass": true,
+      "metrics": {
+        "negativeCases": 16
+      }
+    }
+  ],
+  "limitations": [
+    "No full upstream worktree in this run",
+    "No global self-intersection proof, link-link/longitudinal-bar/host checks or BIM binding",
+    "No regulatory compliance or approval",
+    "Exact-source CI mandatory"
+  ]
+}

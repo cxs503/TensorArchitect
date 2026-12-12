@@ -1,0 +1,54 @@
+{
+  "workPackage": "WP-012",
+  "requirements": ["REQ-016", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-008"],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7656016592",
+  "baseSha": "b9b36a85b30cdebbed762fc3751411af67bc13a2",
+  "closedGap": "Recompute source-bound return pressure and geometry, bind supply path identity, feed common return trunk and room branches into existing single-fan solver without manually duplicating return coefficients or adding reference suction as a fan pressure offset.",
+  "sample": "Public synthetic two-room, two-level example, 5 automatically transferred return resistance objects. Explicit non-return coefficients and fan curve are constructed, not manufacturer data. 20 spaces uncovered.",
+  "execution": {
+    "node": "22.16.0",
+    "command": "TA_RETURN_ADAPTER_OUTPUT=/tmp/mep13/output node --test tests/hvac/return-loop-adapter.test.mjs",
+    "passed": 6,
+    "failed": 0,
+    "newTests": 3,
+    "independentCases": 12,
+    "independentCoefficientComparisons": 60,
+    "maxScaledError": 1.9539925233402755e-14,
+    "scaledErrorDefinition": "abs(actual-expected)/max(1,abs(expected)); acceptance <=1e-9",
+    "invalidRejected": 9,
+    "correctionCases": 2,
+    "sourceGitBlob": "911b766e70ebe695a37a334ef948ae00d6045a15",
+    "testGitBlob": "0113b28b4aae2d7f1801a2b91e4016a5128d6a41",
+    "directDependencies": {
+      "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+      "dist/core/hvac/room-return-pressure.js": "c6720bce150a75c90293fd86af98a939f1bca025",
+      "dist/core/hvac/single-fan-air-loop.js": "a3a5a5d9a48013fe63fc96ce50da0e27dcb50b0b"
+    },
+    "sourceArchive": {"artifactId":16626601708,"sha256":"d143aa49fc1d272aa0c8bb088cda134ae8d9ff34ec91e26956837672a0d009a6","mainCI":48996243099},
+    "localScope": "Recovered current-main public publish bundle. Exact new source/test and imported return-pressure test; two older fixture helper functions reconstructed from current-main source, not full older test modules. First run using archived synthetic input yielded identical output hashes. Full repository planning gates not executable in this recovered tree; exact CI required.",
+    "failures": ["git ls-remote exit 128 DNS; no exact native worktree", "Initial local fixture helper transcription had syntax error, corrected and rerun; retained failed log", "Full planning/CI not demonstrated by local run"]
+  },
+  "nominal": {
+    "supplyFlowM3S": 0.6578953853761195,
+    "fanPressurePa": 28.02631384387164,
+    "shaftPowerW": 36.87676509397201,
+    "outdoorFraction": 0.3957328338244008,
+    "roomSupplyFlowM3S": [0.3595645270478573, 0.298330858328262],
+    "returnFlowM3S": [0.3776343095666103, 0.3133233654392516],
+    "massResidualKgS": 1.1102230246251565e-16,
+    "maxPressureResidualPa": 3.552713678800501e-15,
+    "referenceSuctionNotDoubleCounted": true,
+    "uncoveredSpaces": 20
+  },
+  "actualLocalArtifacts": {
+    "calculation.json": "aedfcf227fab3382ab949917e6102bdfca5dca296c7f4952b00e944136d52984",
+    "input.json": "276f67407ae730974a65036e4e21dea743f29d24c0b05808f648a8c98ff24de4",
+    "loop-components.csv": "09f62dd361a57349f0f310b17fe5b0faa97dc198b25d896ec1776611afb25892",
+    "loop-rooms.csv": "446946151e62b5aee91ea9efbacd5528bb9e52b562e85d60e0e08e1933fd4e46",
+    "return-loop-source-coefficients.csv": "eea96fec702f5a4495e06c3887095373acbd63524993549b3c951ddee7e2cb63"
+  },
+  "limitations": ["Uniform return state, common trunk and disjoint paired branches only; reference design must pass prior pressure screen. Non-return coefficients remain explicit; supply path identity checked but supply coefficient provenance not automatically transferred.", "No actual AHU connection, manufacturer data, mixed-air/coil recomputation, CAD export, annual energy, full-building acceptance or engineering approval.", "Root test registration and production task integration belong to integration owner. Keep draft pending exact complete CI."],
+  "next": "Transfer source-bound supply and outdoor/exhaust pressure coefficients and verify equipment ports, then recompute thermal states and same-source drawings. Coordinate root registration with integration owner."
+}

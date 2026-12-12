@@ -1,0 +1,12 @@
+{
+  "baseline":"3bcbd6c474b787a52e8bbae454fe7b17552a4b97",
+  "workPackage":"WP-012","requirements":["REQ-016","REQ-022","REQ-032"],"scenarios":["SCN-003","SCN-009"],
+  "sample":"Public synthetic assumptions only; fixed-UA single-phase sensible counterflow; water bulk outlet below 1 C blocked, not freeze protection verification.",
+  "command":"node --test tests/hvac/hydronic-heating-coil.test.mjs","node":"22.16.0",
+  "sourceBlob":"b7f1d3c9a990a5349327100956fe210d7d3401c0","testBlob":"c040345dd0f93f988036d6c31d4dfbf06a7f6d28",
+  "reference":"Independent Q=UA*LMTD bisection at prescribed mass flow, inverse flow and capacity comparison, 128 cases; mixed tolerance 1e-10*max(1,abs(a),abs(b)).",
+  "runs":[{"pass":6,"fail":0,"tapSha256":"11edcdc0ea02132d013f9d2ebd8c479c931cf9b903839565c86b9d3dc9a71c85"},{"pass":6,"fail":1,"exit":1,"tapSha256":"6b78151f30870bed5f581075756b020016ab24bf660a5e0a94df6c31267e8d5f","failure":"Prior kernel incorrectly passed below-liquid-water-temperature-domain case. Added explicit block, no tolerance change."},{"pass":7,"fail":0,"tapSha256":"9b8cb0c54165266f95fe1591e6d668c7d18fd54c667fee618ad2e6890b4d11ab"}],
+  "results":{"maxHeatErrorW":1.8189894035458565e-11,"maxFlowErrorKgS":1.609823385706477e-15,"maxResidualW":1.0913936421275139e-11,"invalidInputsRejected":12,"nominal":{"airInletC":15,"airOutletC":35,"airMassFlowKgS":1,"waterInletC":60,"waterOutletC":21.023168638491754,"waterMassFlowKgS":0.12217270094991363,"uaWK":1500,"heatW":20000}},
+  "execution":"Reconstructed verified signed exact commit object; detached no-checkout worktree. Standalone ES module, no imported dependencies. Git DNS exit 128; full checkout, local root regression and planning commands not run; registration and current-source full CI required.",
+  "limitations":"No variable UA, actual equipment, water circuit, pump duty, frost/condensation, regulatory verification, actual project, BIM binding, annual energy or construction approval."
+}

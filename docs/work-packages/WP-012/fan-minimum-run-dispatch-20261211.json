@@ -1,0 +1,73 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "baseline": "a07aefb7ee1ffdd4b8ea8ac76f37db17fae415f2",
+  "claim": 7606048965,
+  "syntheticOnly": true,
+  "environment": "Node v22.16.0; isolated new-file snapshot worktree, not complete upstream checkout; git ls-remote DNS exit 128; whole-repo planning gates not run locally",
+  "command": "node --test tests/energy/fan-minimum-run-dispatch.test.mjs",
+  "runs": [
+    {
+      "passed": 5,
+      "failed": 0,
+      "durationMs": 316.128622
+    },
+    {
+      "passed": 5,
+      "failed": 0,
+      "durationMs": 279.617836
+    }
+  ],
+  "sourceBlob": "7f2fcaa9375958e67cbd8e5dacc109eb489e31ae",
+  "testBlob": "92c4ce4e74582d440558691fc7732d8040245717",
+  "acceptance": {
+    "maxNormalizedError": 1e-10,
+    "independentEnumerationCases": 250,
+    "feasible": 137,
+    "infeasible": 113,
+    "shortCaseMaxError": 8.881784197001252e-16,
+    "maxObservedNormalizedError": 1.1256122546694656e-13,
+    "rejectedInvalidInputs": 18
+  },
+  "fullHorizonFixture": {
+    "onPowerW": 1000,
+    "offPowerW": 10,
+    "startupKWh": 0.2,
+    "shutdownKWh": 0.1,
+    "minOnHours": 2,
+    "minOffHours": 2,
+    "demand": "on required at hour 0 modulo 4; both states feasible otherwise",
+    "initial": "off, unlocked",
+    "referenceKWhPerCycle": 2.32,
+    "results": [
+      {
+        "hours": 8760,
+        "energyKWh": 5080.800000000532,
+        "starts": 2190,
+        "stops": 2190
+      },
+      {
+        "hours": 8784,
+        "energyKWh": 5094.720000000535,
+        "starts": 2196,
+        "stops": 2196
+      }
+    ]
+  },
+  "limitations": [
+    "External per-state service evidence required; no automatic thermal or BIM binding",
+    "Fixed speed, hourly binary states, no within-hour dynamics, no complete building carbon or code approval",
+    "Final lock explicitly carried to next horizon; not cyclic year-boundary optimization",
+    "Unknown candidate feasibility prevents all-candidate optimum claim",
+    "Root registration and full CI by integration owner"
+  ]
+}

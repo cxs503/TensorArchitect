@@ -1,0 +1,31 @@
+{
+  "workPackage": "WP-014",
+  "requirements": ["REQ-018", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-008"],
+  "baseline": "ad0debd9be399740002cef7679a83718da1e3344",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7640626397",
+  "data": "public synthetic only",
+  "method": "Balanced three-phase steady two-bus constant nonnegative total P and Q, one nonnegative series R and X per phase, given sending RMS line-to-line voltage. Exact relation Vs^2 = Vr^2 + 2(RP+XQ) + (R^2+X^2)(P^2+Q^2)/Vr^2. Normalize and solve high voltage root only. Negative discriminant blocks, near fold requires review. Reconstruct current and sending phase phasors, calculate sending complex power and line losses, check KVL, active/reactive balance and source apparent power. Compare user-sourced voltage, current and apparent-power limits; equality conservatively requires review except zero load versus zero capacity.",
+  "acceptance": {"mixedTolerance": 1e-10, "reference": "Independent forward phase-phasor construction with given receiving voltage/current/lagging angle, compute source voltage and total powers, then invert to recover reference state. Separate closed form purely resistive and reactive cases and fold limits.", "gate": "No solution or acceptance for unsupported or near-fold cases; supplied limit failures retained. No stability or code approval from upper root existence."},
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/electrical/balanced-feeder-exact.test.mjs",
+    "first": {"passed": 7, "failed": 0, "exit": 0, "tapSHA256": "ba67096307d04586aaa769b74f53fbd13545fef4a989e24aca9745b3b33caa23"},
+    "final": {"passed": 8, "failed": 0, "exit": 0, "tapSHA256": "b62ddef6e3180389341b28acb35854e14552cc9ff0ff6e38402a4ca2478af618"},
+    "independentCases": 128,
+    "invalidInputsRejected": 18,
+    "maxAbsoluteReceivingVoltageErrorV": 1.1368683772161603e-13,
+    "maxAbsoluteLineCurrentErrorA": 2.1316282072803006e-14,
+    "maxAbsoluteSendingRealPowerErrorW": 7.275957614183426e-12,
+    "maxAbsoluteSendingReactivePowerErrorVar": 7.275957614183426e-12,
+    "maxAbsoluteRealLossErrorW": 1.1368683772161603e-12,
+    "maxAbsoluteVoltageResidualV": 1.1368683772161603e-13,
+    "planning": {"npm run plan:check": 1, "npm run plan:render -- --check": 1, "reason": "MODULE_NOT_FOUND; recovered-file worktree lacks planning scripts; no full local root suite or planning acceptance claimed"},
+    "sourceBlob": "9a02570b2c80c10e88d279a5c53958cc57c2b8f1",
+    "testBlob": "02448753370aed68f0d8e21ef65c86d8e6ccf4e8"
+  },
+  "nominal": {"sendingLineVoltageV": 400, "resistanceOhmPerPhase": 0.2, "reactanceOhmPerPhase": 0.1, "loadW": 30000, "loadVar": 10000, "linearReceivingVoltageV": 382.5, "exactReceivingVoltageV": 381.65000609062076, "exactLineCurrentA": 47.838119460609704, "realLossW": 1373.0914041165393, "sendingRealPowerW": 31373.091404116534, "sendingApparentVA": 33143.22137773018, "voltageResidualV": 0, "realResidualW": -5.002220859751105e-12, "reactiveResidualVar": -6.821210263296962e-13},
+  "stress": {"sendingLineVoltageV": 400, "resistanceOhmPerPhase": 0, "reactanceOhmPerPhase": 2, "loadW": 38000, "loadVar": 0, "linearReceivingVoltageV": 400, "exactReceivingVoltageV": 324.0061604253746, "exactLineCurrentA": 67.71263299562744, "sourceVA": 46912.688265076606, "syntheticMinimumVoltageV": 350, "status": "fail", "at40000W": "voltage-root-requires-review", "at40001W": "no-real-voltage-solution"},
+  "localRecovery": {"gitLsRemoteExit": 128, "exactBaseCommitPresent": true, "worktree": "separate detached --no-checkout from retained exact signed main commit object, no full checkout", "verifiedPackageBlob": "149027d6e60e861a7d3d9bf0ab823a074526189a"},
+  "limitations": ["Single balanced three-phase two-bus feeder, fixed sending RMS voltage, constant nonnegative receiving P/Q, no shunt, no generation or leading power factor, no multiple buses or neutral/unbalanced/harmonic analysis.", "High-voltage solution is not a dynamic stability proof, no short circuit, cable sizing, thermal rating determination or protection coordination. All limits are explicit source-tagged inputs; no regulation asserted.", "Existing shared distribution-tree solver is unchanged. Integration owner must register this suite and bind current BIM/loads/feeder identity and qualified inputs; exact full CI required. No merge, deployment, actual building or construction approval. No real project data."]
+}

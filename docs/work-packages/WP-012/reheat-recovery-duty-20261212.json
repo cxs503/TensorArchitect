@@ -1,0 +1,14 @@
+{
+  "workPackage":"WP-012","requirements":["REQ-016","REQ-022","REQ-032"],"scenarios":["SCN-003","SCN-009"],
+  "base":"304196b3f40d0860da199192181e9c374f3bdd95","claim":7628166046,"fixture":"public synthetic only",
+  "method":"Same served cooling and explicit reheat, condenser rejection = delivered cooling + running electricity; recovered heat capped by reheat, declared fraction and capacity. Supplemental resistive heat and marginal recovery electric input counted separately. No extra cooling generated for recovery.",
+  "units":"kW, kWh, elapsed integer seconds; continuous sequence up to 366 days",
+  "acceptance":"128 direct heat-split and joule-accounting comparisons, mixed tolerance 1e-10, both heat balances, invalid and blocked service cases, negative saving retained",
+  "command":"node --test tests/energy/reheat-recovery-duty.test.mjs","node":"v22.16.0",
+  "runs":[{"passed":6,"failed":0,"tapSha256":"46917da84916567566d02247bd157e89678aa6fc3d6e395e387eb5541c6a38eb"},{"passed":6,"failed":0,"tapSha256":"118f4376b6e5e0a63f769055d3b09d1e4afd6e519338f385de8bc88108ba0080"}],
+  "referenceCases":128,"maximumAbsoluteEnergyDifferenceKWh":7.105427357601002e-15,"maximumThermalResidualKW":0,"invalidInputsRejected":14,
+  "example":{"durationS":5400,"baselineKWh":33.684210526315795,"recoveryKWh":19.394736842105264,"savedKWh":14.289473684210527,"recoveredHeatKWh":15,"highMarginalPowerRecoveryKWh":47.89473684210526,"highMarginalPowerSavedKWh":-14.210526315789473},
+  "sourceBlob":"79786c2398f845f867c79f5fa90a2c4ed8f328ec","testBlob":"d59f46aa5e812d980050fecd7d96d3cc334a59a7",
+  "executionScope":"GitHub verified signed commit reconstructed and Git hash matched; actual isolated detached no-checkout worktree. Git ls-remote exit 128 DNS failure; no full checkout, local plan checks or root regression. Standalone module has no imports; cooling-performance row quantities inspected at exact main, no dependency on open HVAC PRs.",
+  "limitations":["Cooling input and capture fraction are supplied, not independently established; condenser temperature compatibility and change to compressor performance not verified.","Electric reheat capacity must serve baseline; no annual coverage inference, carbon factor, auxiliary standby, controls, defrost, distribution losses, manufacturer, regulatory or construction approval.","Shared suite registration, exact full CI, actual BIM bindings and complete project energy boundary remain integration tasks."]
+}

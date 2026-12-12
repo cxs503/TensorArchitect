@@ -1,0 +1,46 @@
+{
+  "baseline": "78097b199c59085bd89762dab4d29f0ed319e873",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7612899902",
+  "wp": "WP-011",
+  "requirements": [
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-008"
+  ],
+  "scope": "Public synthetic constant effective bond stress; not code design or engineering approval",
+  "executed": {
+    "command": "node --test tests/structural-detailing/rc-straight-bond.test.mjs",
+    "passed": 4,
+    "failed": 0,
+    "negativeCases": 15,
+    "quadratureCases": 100,
+    "quadratureCellsPerCase": 5120,
+    "relativeTolerance": 1e-10,
+    "anchor": {
+      "forceKN": 50,
+      "lengthMm": 600,
+      "bondCapacityKN": 75.39822368615503,
+      "requiredLengthMm": 397.88735772973837,
+      "reverseLengthMm": 200,
+      "reversePass": false
+    },
+    "lap": {
+      "lengthMm": 400,
+      "clearSpacingMm": 40,
+      "weakBondCapacityKN": 25.132741228718345,
+      "passAt50KN": false,
+      "passAt20KN": true
+    }
+  },
+  "blobs": {
+    "implementation": "137cca805b38a9599541bc85e10256183c7be649",
+    "test": "66e3e60ce98f722bae59daf591f6e8c92b4697a9"
+  },
+  "limitations": [
+    "Direct git DNS exit 128: isolated new-file snapshot, not complete worktree.",
+    "Full root tests and planning checks not locally run; exact remote CI required.",
+    "No normative bond stress or minimum length derivation, splitting, transverse confinement, bent anchorage, load reversal, automatic BIM mapping, drawing or approval.",
+    "Prior PR162 CI failure 1965 passed/1 failed, artifact 16493135164 SHA256 and CRC verified, unregistered cost and plumbing suites; shared fix belongs to integrator."
+  ]
+}

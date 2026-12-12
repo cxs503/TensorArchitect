@@ -1,0 +1,150 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7646922699",
+  "baseSha": "6d0b4c1c3adf1c8b545d33b4052d5ee87e4547da",
+  "baseTree": "a3b6522e059996b4842a100fe70dc08053c3ff6f",
+  "closedGap": "Same current BIM room/terminal demand and fan network can now be evaluated at explicit target/maximum room airflow with sourced terminal adjustment and finite same-fan setting curves, rather than minimum-service-only screen with excessive airflow.",
+  "method": "Sum target leaf flows along each duct path; for supplied K and Q, path loss = sum K Q^2. Interpolate supplied monotone fan pressure at total target Q only within curve. Added terminal K = (fan pressure - unadjusted path loss)/target Q^2; require nonnegative and within explicit adjustment/range, retain every failure. Replay original room-fan solver, check all demand floors, coefficient validity, target error <=1e-9, explicit maximum; choose minimum shaft power among demonstrated settings only.",
+  "scope": "Single design condition, same BIM fan object and envelope, fixed-speed alternative supplied synthetic curves; no different equipment geometry, installation, motor electricity, control, thermal equilibrium, outside air, manufacturer qualification, normative limits, whole building or annual energy. The original room and geometry associations are preserved; 20 project spaces unmapped. No actual project information.",
+  "acceptance": {
+    "analyticalNetworks": 16,
+    "roomCases": 32,
+    "relativeTolerance": 1e-9,
+    "failedTrials": "pressure, curve coverage, terminal adjustment/range, duct range, invalid source and stale model; no candidate blocks downstream"
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "command": "node --test tests/hvac/room-fan-balance-delivery.test.mjs",
+    "exitCode": 0,
+    "tests": 7,
+    "passed": 7,
+    "failed": 0,
+    "newTests": 4,
+    "existingTests": 3,
+    "maxRelativeError": 5.797104393399184e-16,
+    "previousRoomServiceMaxRelativeError": 3.101604376754243e-16,
+    "invalidNew": 13,
+    "invalidPrevious": 12,
+    "source": "Recovered public source/vendor from exact #259 workflow workbench artifact 16602611236; outer and nested ZIP CRC passed, SHA256 70ad22dde1e448c79e239fc52b8e2d6eb4d744b0783345c2d2cd93e630e0c9cc. Overlaid current room-service and new files. All 19 transitive imported existing files verified Git blob-identical against recursive fixed current main tree, two new files match stored blobs. Not full current checkout or full CI.",
+    "planCheck": "exit 0 on recovered older snapshot, not current exact plan/diff",
+    "planRender": "exit 0 on recovered older snapshot, not current exact plan/diff",
+    "failures": [
+      "git ls-remote exit128 DNS resolution",
+      "initial V8 dependency-loading attempt exceeded tool-call budget; no V8 result claimed",
+      "initial CAD edit selection failed because numbered filenames did not contain fan-tree; selected real XY sheet geometry layer and repeated; no file audit error"
+    ],
+    "fullExactCI": "not yet accepted"
+  },
+  "nominal": {
+    "sample": "public synthetic two-room single-condition fixture, supply 14 C",
+    "inputSHA256": "e4cc6bdd9d7a852eedc49917ebc7c11f65f6a26e78b6478573003e5c05acfe52",
+    "projectSHA256": "fe962d35cc72dbb010d4b429f5a0d14f82e6c372b899a58fa13649844afc0a16",
+    "original": {
+      "flowM3S": 2.489112913154612,
+      "pressurePa": 58.51478478075647,
+      "shaftPowerW": 585.1478478075646
+    },
+    "selected": {
+      "settingId": "low",
+      "flowM3S": 0.21500000000000002,
+      "pressurePa": 1,
+      "shaftPowerW": 0.43000000000000005
+    },
+    "targetRows": [
+      {
+        "terminalId": "t0",
+        "required": 0.1,
+        "target": 0.105,
+        "maximum": 0.11025,
+        "actual": 0.105,
+        "addedLossPa": 0.327875,
+        "addedLossK": 29.739229024943317
+      },
+      {
+        "terminalId": "t1",
+        "required": 0.1009260916837642,
+        "target": 0.11,
+        "maximum": 0.1155,
+        "actual": 0.11,
+        "addedLossPa": 0.647875,
+        "addedLossK": 53.54338842975206
+      }
+    ],
+    "trials": [
+      {
+        "setting": "high",
+        "pressurePa": 2,
+        "shaftPowerW": 0.8600000000000001,
+        "status": "pass-given-inputs"
+      },
+      {
+        "setting": "low",
+        "pressurePa": 1,
+        "shaftPowerW": 0.43000000000000005,
+        "status": "pass-given-inputs"
+      },
+      {
+        "setting": "insufficient",
+        "pressurePa": 0.1,
+        "shaftPowerW": null,
+        "status": "not-demonstrated"
+      }
+    ],
+    "uncoveredSpaces": 20
+  },
+  "delivery": {
+    "sheetCount": 13,
+    "dxf": 13,
+    "svg": 13,
+    "csv": 6,
+    "other": 5,
+    "zipFiles": 37,
+    "zipBytes": 67017,
+    "zipSHA256": "db565eb6ae86d51ece8a79b3e061595c3d71716e20daaa87a45ce68fe0b35f7f",
+    "manifestEntries": 36,
+    "zipCRC": "pass",
+    "cadAudit": {
+      "version": "ezdxf1.4.4",
+      "opened": 13,
+      "errors": 0,
+      "fixes": 0,
+      "insunits": 4,
+      "referenceSheetEdit": "room-balance-011.dxf, TA_GEOMETRY LINE start X +10 drawing mm, save and reopen separate copy; original sha256 0f0b692b51604b8d0ffa7e82e9259539338db23d83d7132e47e210d915f70958 unchanged. Sheet coordinates at stated scale, not 10mm physical model edit."
+    },
+    "note": "Reference outputs exported to separate user package; two actual CSV tables also committed below. Not native DWG, physical installation, or construction sheets."
+  },
+  "blobs": {
+    "source": "fd21f802e906fd6e648dcbf802cdb34ddc3324ef",
+    "test": "6325bdbfe099450c198f5cf14f396cead7887ed4",
+    "dependencies": {
+      "dist/core/production-drawings.js": "71564b24e20b175722cf1f28e37e7f09c21e6c15",
+      "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+      "dist/core/hvac/fan-system-operating-point.js": "8d9a08b0e3234fadada71597d7972eb0e39c18f4",
+      "dist/core/hvac/room-fan-service-delivery.js": "303e2d136f1b658caa5b9a0fcde5f872954bda0a",
+      "dist/core/project-tasks/fan-tree-production.js": "fe64851c9d6ab8a485a6bf820a95c22a8a25243b",
+      "dist/core/hvac/fan-supply-tree.js": "8f6346d204e62fc468c29eb772d3a74c7339348b",
+      "dist/core/hvac/pressure-driven-supply-tree.js": "95b4d20f88e63563369faa98bfde84b2510d2254",
+      "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+      "dist/core/bim-authoring.js": "5901c60710e8a559b8a87a6f8a39beb547315f39",
+      "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+      "dist/core/bim-geometry.js": "bbd196a06ed5add1426519c52e919e9f4c4c1be9",
+      "dist/vendor/earcut.js": "e71508d867332e0f6a2ccb9658f71f45f07d161d",
+      "dist/core/bim-schema.js": "7b75b6d120f232c3a12383b80e9ded17fafe32de",
+      "dist/core/bim-engineering-schema.js": "d54bf56eed4556437af7c95a8f18d87398b617cc",
+      "dist/core/bim-federation-schema.js": "68bc2672994d98df02c44f8f7a365bdcdc2fe290",
+      "dist/core/building-area-policy.js": "af2436b261aad6502dbd64503d1eff7f4850817f",
+      "dist/core/building-spatial-solver.js": "14613920d3998b0391a0c1d621ed97f1f7d91eef",
+      "dist/core/hvac/psychrometrics.js": "91c6fe4135c8f13f495a8184526c2d496bf22c80",
+      "tests/hvac/room-fan-service-delivery.test.mjs": "a79f82d553ef7a51ea4331a3e2a69213032dd954"
+    }
+  },
+  "handoff": "Integration owner #264 owns shared room service registration and same-task artifact path. This worker supplies independent balance layer and evidence only; coordinate registering new test and source-bound task in existing workflow. Subsequent actual fan/damper curves, external static pressure and flow range, room design criteria, electricity/motor inputs and actual engineering review needed. No private input, shared edits, merge or deployment."
+}

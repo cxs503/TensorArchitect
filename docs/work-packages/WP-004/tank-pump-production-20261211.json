@@ -1,0 +1,52 @@
+{
+  "format": "tensorarchitect-engineering-validation",
+  "date": "2026-12-11",
+  "base": "b6b3df23a43c7538c20d54148a4dbe8dd8065b40",
+  "claim": 167,
+  "scope": "public synthetic current BIM atmosphere tank single pump two series circular pipes and single outlet; not design approval",
+  "priorPR": 166,
+  "priorPRCI": 48735508741,
+  "priorPRTests": 1999,
+  "nativeNode": "22.16.0",
+  "execution": {
+    "newTests": 5,
+    "newPassed": 5,
+    "registeredRootAndKernelTests": 63,
+    "registeredRootAndKernelPassed": 63,
+    "failedCombinedAttempt": {
+      "passed": 63,
+      "failed": 1,
+      "reason": "fake-indexeddb missing from recovered source, prevented tests/design-production.test.mjs import"
+    },
+    "sample": {
+      "tools": 40,
+      "tasks": 28,
+      "calculated": 28,
+      "blocked": 0,
+      "correction": 0
+    },
+    "planCheck": "passed",
+    "planRenderCheck": "passed"
+  },
+  "independentExpected": {
+    "deliveredM3": 19.5,
+    "endFlowM3S": 0.095,
+    "positiveMinimumNpshM": 0.090625,
+    "negativeMinimumNpshM": -0.009375,
+    "controllingTimeS": 100,
+    "suctionLengthM": "sqrt(5)",
+    "deliveryLengthM": "sqrt(10)",
+    "innerDiameterM": 0.18
+  },
+  "exactBaselineBlobMatches": 9,
+  "privateProjectDataIncluded": false,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "remaining": [
+    "exact new PR CI",
+    "real project/model source evidence",
+    "explicit hydraulic and pressure sources",
+    "full fire demand and network",
+    "native receiving and live deployment"
+  ]
+}

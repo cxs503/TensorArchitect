@@ -1,0 +1,51 @@
+{
+  "baseline": "adae9f261c4c8efaca142d634753d8e7747e8997",
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023"
+  ],
+  "scenario": "SCN-008",
+  "claim": 7615312190,
+  "scope": "Explicit local axial transverse-link station placement, uniform supplied diameter and clearance; integer micrometres. No cross-sectional geometry, code design, BIM binding or approval.",
+  "method": "n=ceil(span/maxPitch); any feasible arrangement requires at least n intervals; balanced integer gaps floor(span/n) or ceil(span/n). More intervals cannot rescue a failed minimum pitch. Shared boundaries emitted once.",
+  "acceptance": "Exact end cover and integer bounds, minimum count agrees with independent dynamic programming, failed rules yield no usable stations.",
+  "execution": {
+    "command": "node --test tests/structural-detailing/rc-link-stations.test.mjs",
+    "node": "v22.16.0",
+    "passed": 4,
+    "failed": 0,
+    "durationMs": 122.463301,
+    "independentCases": 3456,
+    "invalidCases": 15,
+    "initialFailures": [],
+    "fixture": {
+      "hostLengthMm": 6000,
+      "diameterMm": 10,
+      "minimumClearGapMm": 20,
+      "endCoverMm": 30,
+      "firstCenterMm": 40,
+      "lastCenterMm": 5960,
+      "stations": 41,
+      "intervalCounts": [
+        10,
+        20,
+        10
+      ],
+      "actualMaxPitchesMm": [
+        100,
+        196,
+        100
+      ]
+    },
+    "testedBlobSHA1": [
+      "de1d18d682193f4c15262560ff68457e48b751df",
+      "792cd06bde3e540e5b09d14b17d817553dd36c4f"
+    ]
+  },
+  "limitations": [
+    "Direct git ls-remote failed DNS exit 128. Isolated local git test harness, not full upstream checkout.",
+    "Full planning, root regression and registered wrapper not executed locally; exact PR CI required.",
+    "No actual engineering inputs, normative spacing derivation, end anchorage or geometry exchange. Station range supplied, not inferred."
+  ]
+}

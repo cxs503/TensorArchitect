@@ -1,0 +1,107 @@
+{
+  "workPackage": "WP-011",
+  "requirement": "REQ-015",
+  "scenario": "SCN-008",
+  "baselineSHA": "da7bd8968912f126dff781af442043604b81b641",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7641005155",
+  "runtime": "Node 22.16.0",
+  "sourceRecovery": {
+    "gitDNSExit": 128,
+    "boundary": "Isolated local Git repository reconstructed from retained CI source/vendor archive and three previously tested specialist changes merged on the fixed baseline; not a complete current upstream checkout. 28 existing transitive execution, package/planning and previous registration blobs compared to the non-truncated fixed remote tree, no mismatches. Full root CI not run locally."
+  },
+  "testedBlobs": {
+    "kernel": "6698aad99307f032d53ef80e099aca87386287b9",
+    "test": "f35f12a68023f87f61352faf5869a61038592ebb",
+    "nestedRegistration": "bbe1366007b94375159aa472a6543943579d348a"
+  },
+  "commands": [
+    {
+      "command": "node --test tests/structural-detailing/rc-footing-selected-open-cage.test.mjs",
+      "pass": 5,
+      "fail": 0,
+      "tapSHA256": "2bc7630951f0ac25931399339d2b92edb0b1710e0be0fbd2a11a7eb06cf64287"
+    },
+    {
+      "command": "node --test tests/structural/*.test.mjs tests/structural-detailing/*.test.mjs",
+      "pass": 504,
+      "fail": 0,
+      "note": "Includes nested duplicate executions; restored specialist source, not full root CI.",
+      "tapSHA256": "773541f664e2243518e060b9d49911b567b9364a5aaf3528a5761de0440b354e"
+    },
+    {
+      "command": "npm run plan:check",
+      "exit": 0,
+      "prChecked": false
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "exit": 0
+    }
+  ],
+  "independentReference": {
+    "syntheticOnly": true,
+    "hostLengthMm": 3000,
+    "widthMm": 300,
+    "heightMm": 500,
+    "selectedCandidate": "four-12",
+    "longitudinalCount": 4,
+    "longitudinalDiameterMm": 12,
+    "longitudinalLengthMm": 12000,
+    "linkCount": 15,
+    "linkDiameterMm": 10,
+    "stationPitchMm": 200,
+    "firstStationMm": 100,
+    "lastStationMm": 2900,
+    "linkCutLengthMm": 1167.0796326794896,
+    "analyticMassKg": 21.446995412384048,
+    "computedMassKg": 21.446995412384055,
+    "meshVertices": 17086,
+    "minimumInnerPlacementMarginMm": 33,
+    "steelDensityKgM3": 7850,
+    "relativeScaleTolerance": 1e-8,
+    "bilateralAndUnilateralModes": true,
+    "exactLongitudinalGeometrySHA256Equality": true
+  },
+  "negativeResults": {
+    "outsideInnerEnvelopeDespiteChordClearancePass": {
+      "marginMm": -55.625873247404705,
+      "geometry": null,
+      "quantities": null
+    },
+    "stationSpacingBlocked": true,
+    "hookBarCollisionBlocked": true,
+    "noDemonstratedCandidateWithholdsGeometry": true,
+    "staleOrInvalidMutationsRejected": 12,
+    "linkPitchChange": {
+      "fromMm": 200,
+      "toMm": 100,
+      "fromCount": 15,
+      "toCount": 29,
+      "unchangedLongitudinalGeometryDigest": true
+    }
+  },
+  "retainedFailures": [
+    {
+      "command": "node --test tests/structural-detailing/rc-footing-selected-open-cage.test.mjs",
+      "pass": 3,
+      "fail": 2,
+      "tapSHA256": "bb55cbb16ee161cdbe6c3095370e2fd1def2b6de4a251fc9cd4e4b6c6ada3f5c",
+      "reason": "Original outside fixture also failed existing chord clearance; original long hook did not collide. Changed outside fixture link envelope to 180 x 360 mm and collision fixture link height to 400 mm. No implementation or thresholds relaxed."
+    },
+    {
+      "workflow": 48911090578,
+      "baselineSHA": "da7bd8968912f126dff781af442043604b81b641",
+      "pass": 2222,
+      "fail": 1,
+      "artifact": 16589100607,
+      "artifactSHA256": "c5a05371089626b6fd377d0fb610f3d357dfc4609a8df173b550151e80193df8",
+      "zipCRC": "pass",
+      "reason": "Root static registration misses electrical/balanced-feeder-exact.test.mjs and energy/hydronic-heating-system-duty.test.mjs. Shared registration repair belongs to integration owner; not changed by structural worker."
+    }
+  ],
+  "limitations": [
+    "One explicit static case and discrete longitudinal equilibrium witnesses, not a full load-case or normative resistance proof.",
+    "Open U-link geometry explicitly provided, not sized from shear/torsion. The virtual rounded inner envelope is only a conservative placement filter, not a closed hoop or restraint design.",
+    "No end cover, anchorage, lap, global interference certification, seismic approval or real BIM independent retrieval. No merge/deployment by worker."
+  ]
+}

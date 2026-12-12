@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-11",
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023"
+  ],
+  "scenario": "SCN-008",
+  "base": "427a3a8a6e3eb58f95ad0051927c8cbb2d23df13",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7618200200",
+  "scope": "public synthetic straight bars only; actual closed inscribed triangle mesh, analytic nominal quantities, no code compliance",
+  "command": "node --test tests/structural-detailing/rc-longitudinal-bar-solids.test.mjs",
+  "runtime": "Node v22.16.0",
+  "results": {
+    "passed": 4,
+    "failed": 0,
+    "negativeCases": 16,
+    "independentRefinementCases": 100,
+    "meshVariants": 500,
+    "maxRelativeIndependentMeshVolumeDifference": 3.774758283725532e-15,
+    "totalNominalKg": 47.7249393103317,
+    "totalLengthMm": 23600,
+    "minGapMm": 180,
+    "verticesPerBar": 64,
+    "trianglesPerBar": 124
+  },
+  "tolerances": {
+    "meshVolumeScaledMm3": 1e-9,
+    "nominalMass": 1e-10,
+    "final128SideRelativeVolumeDeficitUpper": 0.0005
+  },
+  "testedBlobs": {
+    "dist/core/structural-detailing/rc-longitudinal-bar-solids.js": "3c49d2b4817fa5b8901c1c6a280c60c8175d5d6b",
+    "tests/structural-detailing/rc-longitudinal-bar-solids.test.mjs": "1b305e092c1e7f050f167641623e0899abc3d350"
+  },
+  "failures": [
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git refs/heads/main",
+      "exit": 128,
+      "error": "Could not resolve host: github.com"
+    }
+  ],
+  "limitations": [
+    "isolated local new-file harness, not full upstream worktree",
+    "full local planning and root regression not run; exact PR CI required",
+    "host identity explicitly supplied, not verified current BIM",
+    "no link intersection, bends, anchorage, exchange or approval"
+  ]
+}

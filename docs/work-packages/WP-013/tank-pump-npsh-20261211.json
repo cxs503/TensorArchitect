@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-11",
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "78097b199c59085bd89762dab4d29f0ed319e873",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7612906440",
+  "fixture": "public synthetic only",
+  "method": "Exact continuous stationary point + endpoints + knots on piecewise linear NPSHr and quadratic available head; reuse both existing kernels unchanged.",
+  "dependencies": {
+    "dist/core/fire/tank-pump-drawdown.js": "0ae44c2f93f36835a48f522e47c04b4c9b138b62",
+    "dist/core/plumbing/pump-suction-envelope.js": "395da62c9c2f624a4df97101c69824c451a9992d"
+  },
+  "testedGitBlobs": {
+    "dist/core/fire/tank-pump-npsh.js": "b2e14e4c6a152c9cf1659ceb4318edecd4bd0675",
+    "tests/fire/tank-pump-npsh.test.mjs": "b4b062a62dfc7140f4bea9178bafdbeebcf15e1d"
+  },
+  "command": "node --test tests/fire/tank-pump-npsh.test.mjs",
+  "runtime": "Node v22.16.0",
+  "predeclaredNormalizedErrorLimit": 1e-8,
+  "firstRun": {
+    "pass": 2,
+    "fail": 3,
+    "failures": [
+      "fixture predicted -0.036875 but actual +0.015625; datum corrected from 1.9 to 1.925 and expected minimum to -0.009375",
+      "boundary fixture used incorrect pump datum 1.863125; corrected to 1.915625",
+      "stall fixture duration 1000 s did not reach zero flow; extended to 2000 s"
+    ],
+    "algorithmChanged": false,
+    "thresholdRelaxed": false
+  },
+  "finalRuns": [
+    {
+      "pass": 5,
+      "fail": 0
+    },
+    {
+      "pass": 5,
+      "fail": 0
+    }
+  ],
+  "interiorFixture": {
+    "initialMarginM": 0.0024999999999995026,
+    "finalMarginM": 0.0024999999999995026,
+    "minimumMarginM": -0.009375000000000355,
+    "timeS": 100.00000000000564,
+    "combinedStatus": "fail"
+  },
+  "independent": {
+    "method": "RK4 in level space plus 52-iteration bisection at 1025 scan instants, independent pressure domain replay",
+    "cases": 128,
+    "passGivenInputs": 93,
+    "physicalOrReviewNonpass": 35,
+    "maxNormalizedError": 7.105427357601002e-15,
+    "maxScanGapM": 0.0003453612856125221,
+    "scanGapLimitM": 0.01,
+    "invalidCases": 15
+  },
+  "limitations": [
+    "single atmospheric constant-area tank, no refill, fixed speed, quadratic resistance and one pressure-dependent terminal",
+    "constant density/absolute pressure/vapour pressure, declared curve for same pump operating basis",
+    "no cavitation dynamics, submergence, full networks, actual source verification or regulatory approval",
+    "git ls-remote DNS exit128; isolated local snapshot with exact dependency blob identity, not full checkout; plan and full CI not executed locally",
+    "integration owner must register root test and bind actual project source/BIM/tasks; SCN acceptance incomplete"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

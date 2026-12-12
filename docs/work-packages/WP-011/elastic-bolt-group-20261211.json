@@ -1,0 +1,71 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-008"
+  ],
+  "base": "8cfbe51dd98bec1add644e94608897d8e792e926",
+  "branch": "agent/structure/elastic-bolt-group-20261211",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7622925904",
+  "method": "Rigid planar plate, isotropic point springs, infinitesimal displacement elastic equilibrium and explicitly supplied shear capacities only",
+  "units": {
+    "length": "mm",
+    "force": "N",
+    "moment": "Nmm",
+    "stiffness": "N/mm"
+  },
+  "verification": {
+    "actual": "Isolated V8 execution of identical four synchronous callbacks with minimal strict assertion harness, not native node:test",
+    "results": [
+      {
+        "name": "closed-form direct shear, pure moment, combined and supplied capacity",
+        "passed": true
+      },
+      {
+        "name": "300 independent fixed-origin stiffness matrices with heterogeneous bolts and eccentric loads",
+        "passed": true
+      },
+      {
+        "name": "rotation translation, eccentric force/free couple equivalence, stiffness scaling",
+        "passed": true
+      },
+      {
+        "name": "invalid explicit inputs rejected",
+        "passed": true
+      }
+    ],
+    "logs": [
+      [
+        "rectangle max N",
+        4472.13595499958,
+        "utilization",
+        0.7453559924999299
+      ],
+      [
+        "300 matrices max scaled error",
+        5.518791465624873e-12,
+        "force residual",
+        5.424946444381343e-16,
+        "moment residual",
+        4.920862123421396e-16
+      ],
+      [
+        "negative cases",
+        18
+      ]
+    ],
+    "reference": "Independent fixed-origin three-degree-of-freedom stiffness matrix solved with Gaussian elimination, 300 cases",
+    "criteria": "component error scaled by max(1 N, reference magnitude) <=1e-9; force and moment normalized residual <=1e-9; closed-form and rigid transforms; reject invalid inputs",
+    "negativeCases": 18,
+    "gitFailure": "git ls-remote exit 128, could not resolve host github.com",
+    "initialHarnessFailure": "Before any test ran, lexical console temporal dead zone ReferenceError; corrected harness, not numerical threshold",
+    "nativeNodeAndFullPlan": "Not executed locally; exact PR CI required"
+  },
+  "limitations": [
+    "No full upstream worktree",
+    "No bolt tension, slip, bearing, prying, plate bending, welds, actual BIM identity, code resistance or construction acceptance",
+    "Public synthetic examples only"
+  ]
+}

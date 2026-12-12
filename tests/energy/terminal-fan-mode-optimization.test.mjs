@@ -1,0 +1,36 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {optimizeHourlyTerminalFanModes as solve} from '../../dist/core/energy/terminal-fan-mode-optimization.js';
+const duct=(id,parentId,lossK)=>({id,parentId,lossK,minFlowM3S:0,maxFlowM3S:1000,source:'synthetic duct'});
+const terminal=(id,ductId,lossK)=>({id,ductId,lossK,minFlowM3S:0,maxFlowM3S:1000,source:'synthetic terminal'});
+const mode=(id,p,q=6,e=.5,d=.8)=>({id,curve:[{flowM3S:0,totalPressurePa:p,totalEfficiency:e},{flowM3S:q,totalPressurePa:0,totalEfficiency:e}],curveSource:'synthetic fan',driveEfficiency:d,driveSource:'synthetic drive'});
+function fixture(yearUTC=2025){return {basis:'single-fan-fixed-tree-hourly-no-passive-off-flow',yearUTC,fanId:'fan',densityKgM3:1.2,densitySource:'synthetic density',rootId:'root',ducts:[duct('trunk','root',5),duct('a','trunk',10),duct('b','trunk',2.5)],terminals:[terminal('ta','a',30),terminal('tb','b',7.5)],off:{electricPowerW:10,source:'synthetic off'},modes:[mode('high',100),mode('low',30)],hours:Array.from({length:yearUTC===2024?8784:8760},(_,hourIndex)=>({hourIndex,modeId:'high',requiredFlowsM3S:[[0,0],[.35,.7],[.8,1.6]][hourIndex%3],demandSource:'synthetic schedule'}))};}
+const ref=m=>{const p=m.curve[0].totalPressurePa,s=p/m.curve[1].flowM3S,k=85/9,q=2*p/(s+Math.sqrt(s*s+4*k*p));return {id:m.id,q,w:k*q**3/m.curve[0].totalEfficiency/m.driveEfficiency};};
+let maxError=0;function near(a,b){const e=Math.abs(a-b)/Math.max(1,Math.abs(b));maxError=Math.max(e,maxError);assert.ok(e<=1e-10,`${a} != ${b}`);}
+test('full common/leap years select off, low, high and compare same service',()=>{
+  for(const y of [2025,2024]){const x=fixture(y),r=solve(x),high=ref(x.modes[0]),low=ref(x.modes[1]),n=x.hours.length;
+    assert.ok(r.serviceComplete&&r.optimalAmongAllSuppliedModes&&r.comparable);assert.equal(r.readyForConstruction,false);
+    assert.deepEqual(r.rows.slice(0,3).map(h=>h.modeId),['off','low','high']);near(r.baselineAnnualEnergyKWh,n*high.w/1000);near(r.annualEnergyKWh,n/3*(10+low.w+high.w)/1000);near(r.savingsKWh,n/3*(2*high.w-10-low.w)/1000);
+    console.log('year',y,'baseline',r.baselineAnnualEnergyKWh,'candidate',r.annualEnergyKWh,'savings',r.savingsKWh,'fraction',r.savingsFraction);
+  }
+});
+test('250 independent analytic modes, brute force each of 8760 hours',()=>{
+  const x=fixture();let seed=6491;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
+  x.modes=[mode('high',500,12,.5,.8),...Array.from({length:249},(_,i)=>mode('m'+i,20+300*rand(),2+8*rand(),.2+.7*rand(),.2+.7*rand()))];
+  const refs=[{id:'off',q:0,w:10},...x.modes.map(ref)],hi=refs[1];
+  for(const h of x.hours){const f=rand()*.9;h.requiredFlowsM3S=[hi.q*f/3,hi.q*rand()*.6];}
+  const r=solve(x);assert.ok(r.optimalAmongAllSuppliedModes&&r.comparable);let sum=0;
+  for(const [i,h] of r.rows.entries()){const req=x.hours[i].requiredFlowsM3S;let best=null;for(const m of refs){if(m.q/3>=req[0]&&m.q*2/3>=req[1]&&(!best||m.w<best.w))best=m;}
+    assert.ok(best);assert.equal(h.modeId,best.id);near(h.electricPowerW,best.w);near(h.deliveredFlowsM3S[0],best.q/3);near(h.deliveredFlowsM3S[1],best.q*2/3);assert.deepEqual(h.requiredFlowsM3S,req);sum+=best.w/1000;}
+  near(r.annualEnergyKWh,sum);near(r.savingsKWh,hi.w*x.hours.length/1000-sum);console.log('250 analytic modes; 8760 hourly brute force; maximum normalized error',maxError);
+});
+test('unmet baseline blocks comparison; unknown modes prevent full optimum; no feasible mode never passes',()=>{
+  const x=fixture();x.hours[2].modeId='low';let r=solve(x);assert.ok(r.serviceComplete);assert.equal(r.baselineServiceComplete,false);assert.equal(r.savingsKWh,null);
+  x.hours[2].modeId='high';x.modes.push({...mode('unknown',100),curve:[{flowM3S:0,totalPressurePa:100,totalEfficiency:.5},{flowM3S:.1,totalPressurePa:99,totalEfficiency:.5}]});r=solve(x);assert.ok(r.serviceComplete&&r.optimalAmongKnownModes&&r.comparable);assert.equal(r.optimalAmongAllSuppliedModes,false);assert.equal(r.unknownModes[0].modeId,'unknown');
+  x.hours[0].requiredFlowsM3S=[100,100];r=solve(x);assert.equal(r.unknownHours,1);assert.equal(r.annualEnergyKWh,null);assert.equal(r.savingsKWh,null);assert.equal(r.rows[0].modeId,null);
+  x.modes.pop();r=solve(x);assert.equal(r.infeasibleHours,1);assert.equal(r.unknownHours,0);assert.equal(r.optimalAmongKnownModes,false);
+});
+test('deterministic tie and zero baseline; invalid input stays rejected',()=>{
+  const x=fixture();x.modes.push(mode('aaa',30));assert.equal(solve(x).rows[1].modeId,'aaa');x.off.electricPowerW=0;for(const h of x.hours){h.modeId='off';h.requiredFlowsM3S=[0,0];}let r=solve(x);assert.equal(r.annualEnergyKWh,0);assert.equal(r.savingsKWh,0);assert.equal(r.savingsFraction,null);
+  for(const mutate of [x=>x.hours.pop(),x=>x.hours[0].demandSource='',x=>x.hours[0].requiredFlowsM3S[0]=-1,x=>x.hours[0].modeId='missing',x=>x.modes[0].driveEfficiency=0,x=>x.modes.push(x.modes[0]),x=>x.densitySource='',x=>x.terminals[0].source='']){const y=fixture();mutate(y);assert.throws(()=>solve(y));}
+});

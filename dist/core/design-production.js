@@ -1,3 +1,12 @@
+import {ROOM_AIR_SYSTEM_TOOL,roomAirSystemRefs} from './project-tasks/room-air-system-production.js';
+import {FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL,FOOTING_OPEN_CAGE_TOOL,FOOTING_SHEAR_PITCH_TOOL,FOOTING_CLOSED_CAGE_TOOL,footingRcObjectIds} from './project-tasks/footing-rc-production.js';
+import {FINISH_BUDGET_TOOL,finishBudgetSpaceIds} from './project-tasks/finish-budget-production.js';
+import {FINISH_VARIATION_TOOL,finishVariationSpaceIds} from './project-tasks/finish-variation-production.js';
+import {CEILING_OPENING_TOOL,ceilingOpeningRefs,ceilingModelspaceDelivery} from './project-tasks/ceiling-opening-production.js';
+import {parallelPumpObjectIds} from './project-tasks/parallel-pump-production.js';
+import {ROOM_FAN_TOOL,roomFanRefs} from './project-tasks/room-fan-production.js';
+import {RADIAL_LOAD_TOOL,radialLoadObjectIds} from './project-tasks/radial-load-production.js';
+import {TANK_PUMP_ELECTRIC_TOOL,PARALLEL_TANK_TOOL,parallelTankObjectIds} from './project-tasks/tank-pump-production.js';
 /** Versioned design production: missing inputs, executable dependencies, drawings, review and delivery. */
 import {normalizeBuildingProject,buildingProjectKey} from './building-project.js';
 import {createBimDemoProject,listBimObjects} from './bim-model.js';
@@ -12,6 +21,9 @@ import {PRODUCTION_UNIT_CONVERSIONS,validateProductionConversion,convertProducti
 import {normalizeEngineeringImports,verifyEngineeringImports,readEngineeringSource} from './project-migration/engineering-evidence.js';
 import {currentReviewIssues, missingAndReviewCSV} from './project-delivery/production-reviews.js';
 import {validateProductionBaseline,createProductionDeliveryIndex,renderProductionDeliveryIndex} from './project-delivery/production-baseline.js';
+import {assembleStraightRebarCandidate} from './project-delivery/reinforcement-candidate.js';
+import {importBIMIFC} from './bim-exchange.js';
+import {createConstructionPackage} from './construction-workflow.js';
 import {PRODUCTION_MAX_BYTES,checkJSON,plain,text,id,choice,rows,unique,finite,pathParts,readPath,writePath,clone,json,hashJSON,taskInputSHA256,sha256,utf8,escapeHTML,csv,validateFileNames,validTime} from './production-data.js';
 export {listProductionTools,PRODUCTION_MAX_BYTES};
 export {PRODUCTION_UNIT_CONVERSIONS};
@@ -23,12 +35,12 @@ export const PRODUCTION_SCOPE_REQUIREMENTS=Object.freeze([
  {discipline:'site',tools:['site.grading'],remaining:['经确认的红线、地形、市政接口与场地消防设计','室外综合管线施工设计']},
  {discipline:'architecture',tools:['architecture.schedules','architecture.egress'],remaining:['项目防火与无障碍条文适用性','围护、防水、门窗及楼梯全套施工节点']},
  {discipline:'structure',tools:['structure.model.from-bim','structure.frame3d.combinations','structure.frame3d.modal','structure.frame3d.response-spectrum','structure.frame3d.buckling','structure.plane-stress.cst','structure.plane-stress.wall','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.rc.rectangular-flexure','structure.rc.detailing.straight'],remaining:['板壳、剪力墙、非线性二阶及地基基础专项求解','项目抗震组合、完整构件验算、锚固箍筋节点与结构校审']},
- {discipline:'hvac',tools:['hvac.room-load-series','hvac.building-thermal.simulate'],remaining:['实际围护气象、湿负荷与完整空气系统及设备性能','系统水力、阻力、设备安装及防排烟专项']},
- {discipline:'plumbing',tools:['plumbing.pressure-tree','plumbing.hydraulic-network','plumbing.gravity-drainage.bim'],remaining:['项目生活与消防用水条件','排水通气、热水、提升及机房详图']},
- {discipline:'fire',tools:['fire.cause-effect'],remaining:['防火分区、疏散容量与消防系统设计条件','消防水、防排烟设计与联动专业会签']},
- {discipline:'electrical',tools:['electrical.distribution-tree','electrical.short-circuit-coordination'],remaining:['接地故障、短时耐受、厂家选择性及接地专项','照明、防雷、应急系统及安装节点']},
+ {discipline:'hvac',tools:['hvac.room-load-series','hvac.building-thermal.simulate','hvac.fan-supply-tree.bim',ROOM_FAN_TOOL,ROOM_AIR_SYSTEM_TOOL],remaining:['实际围护气象、湿负荷与完整空气系统及设备性能','系统水力、阻力、设备安装及防排烟专项']},
+ {discipline:'plumbing',tools:['plumbing.pressure-tree','plumbing.hydraulic-network','plumbing.gravity-drainage.bim','plumbing.parallel-pump-duty.bim'],remaining:['项目生活与消防用水条件','排水通气、热水、提升及机房详图']},
+ {discipline:'fire',tools:['fire.cause-effect','fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL,PARALLEL_TANK_TOOL],remaining:['防火分区、疏散容量与消防系统设计条件','消防水、防排烟设计与联动专业会签']},
+ {discipline:'electrical',tools:['electrical.distribution-tree','electrical.short-circuit-coordination',RADIAL_LOAD_TOOL],remaining:['接地故障、短时耐受、厂家选择性及接地专项','照明、防雷、应急系统及安装节点']},
  {discipline:'intelligent',tools:['intelligent.network-capacity'],remaining:['项目点位与设备接口协议','空间布点、机柜配线与安装节点']},
- {discipline:'interiors',tools:['interiors.finishes'],remaining:['材料性能及房间实际构造做法','施工细部、检修与末端综合协调']},
+ {discipline:'interiors',tools:['interiors.finishes',CEILING_OPENING_TOOL],remaining:['材料性能及房间实际构造做法','施工细部、检修与末端综合协调']},
  {discipline:'energy',tools:['energy.operational.calculate','energy.building-thermal.account'],remaining:['项目全年气象、需求与设备曲线','当地节能判定、隐含碳及生命周期边界']},
 ]);
 function hash(value,label,nullable=false){if(nullable&&value===null)return null;if(typeof value!=='string'||!hashPattern.test(value))throw new TypeError(label+' 必须为 SHA-256');return value;}
@@ -95,8 +107,8 @@ export function createProductionTask(toolId,{taskId='task-1',project=null,exampl
 }
 export function createProductionExample(){
  const w=createDesignProduction({project:createBimDemoProject(),name:'全专业生产流程合成验证（非委托项目）'});
- // Explicit section-strain, plate, coupling and drainage inputs have separate regressions; retain the historical sample's declared scope.
- for(const tool of listProductionTools().filter(t=>!['structure.rc.biaxial-strain','structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim'].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
+ // Explicit plate, coupling and drainage inputs have separate regressions; retain the historical sample's declared scope.
+ for(const tool of listProductionTools().filter(t=>!['structure.rc.biaxial-strain','structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim','hvac.fan-supply-tree.bim',ROOM_FAN_TOOL,ROOM_AIR_SYSTEM_TOOL,RADIAL_LOAD_TOOL,'fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL,PARALLEL_TANK_TOOL,'plumbing.parallel-pump-duty.bim',CEILING_OPENING_TOOL,FINISH_VARIATION_TOOL,FINISH_BUDGET_TOOL,FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL,FOOTING_OPEN_CAGE_TOOL,FOOTING_SHEAR_PITCH_TOOL,FOOTING_CLOSED_CAGE_TOOL].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
  return normalizeDesignProduction(w);
 }
 function issue(kind,message,extra={}){return {id:kind+'-'+(extra.taskId??extra.parameterId??'project'),kind,message,...extra};}
@@ -135,6 +147,22 @@ export async function runDesignProduction(input,{createdAt=new Date().toISOStrin
     fail('blocked','房间完成面必须绑定当前模型与选定的同一空间');continue;
    }
   }
+  if(t.toolId==='hvac.fan-supply-tree.bim'){const refs=[resolved.fan?.objectId,...(Array.isArray(resolved.ducts)?resolved.ducts.map(d=>d?.id):[]),...(Array.isArray(resolved.terminals)?resolved.terminals.map(d=>d?.id):[])];if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','BIM送风分析必须关联当前项目和全部所选对象ID');continue;}}
+  if(t.toolId===RADIAL_LOAD_TOOL){const refs=radialLoadObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!refs.length||new Set(refs).size!==refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))||t.spaceIds.length){fail('blocked','电气线路须关联当前项目及全部声明设备与桥架对象');continue;}}
+  if([ROOM_FAN_TOOL,ROOM_AIR_SYSTEM_TOOL].includes(t.toolId)){const refs=t.toolId===ROOM_AIR_SYSTEM_TOOL?roomAirSystemRefs(resolved):roomFanRefs(resolved),same=(a,b)=>a.length>0&&a.length===b.length&&new Set(a).size===a.length&&a.every(x=>b.includes(x));if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!same(refs.objectIds,t.objectIds)||!same(refs.spaceIds,t.spaceIds)){fail('blocked','房间送风服务须绑定当前项目、全部设备管段及房间');continue;}}
+  if(t.toolId===CEILING_OPENING_TOOL){const refs=ceilingOpeningRefs(resolved),same=(a,b)=>a.length===b.length&&new Set(a).size===a.length&&a.every(x=>b.includes(x));if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!same(refs.spaceIds,t.spaceIds)||!same(refs.objectIds,t.objectIds)){fail('blocked','吊顶协调必须关联当前项目、全部所选房间与设备');continue;}}
+  if(t.toolId==='plumbing.parallel-pump-duty.bim'){const refs=parallelPumpObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','并联泵任务必须关联当前项目和全部所选对象');continue;}}
+  if(t.toolId===PARALLEL_TANK_TOOL){const refs=parallelTankObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==refs.length||refs.length!==t.objectIds.length||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','并联供水任务必须关联当前项目和全部所选对象');continue;}}
+  if(['fire.tank-pump-npsh.bim',TANK_PUMP_ELECTRIC_TOOL].includes(t.toolId)){const refs=[resolved.tank?.objectId,resolved.pump?.objectId,resolved.outlet?.objectId,resolved.suctionPipeId,resolved.deliveryPipeId];if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||new Set(refs).size!==5||t.objectIds.length!==5||refs.some(x=>!t.objectIds.includes(x))){fail('blocked','供水任务必须关联当前项目和全部五个对象');continue;}}
+  if(t.toolId===FINISH_BUDGET_TOOL){const refs=finishBudgetSpaceIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!refs.length||refs.length!==t.spaceIds.length||new Set(refs).size!==refs.length||refs.some(x=>!t.spaceIds.includes(x))||t.objectIds.length){fail('blocked','装修预算须绑定当前项目及全部所选房间');continue;}}
+  if([FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL,FOOTING_OPEN_CAGE_TOOL,FOOTING_SHEAR_PITCH_TOOL,FOOTING_CLOSED_CAGE_TOOL].includes(t.toolId)){const refs=footingRcObjectIds(resolved);if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!refs.length||refs.length!==t.objectIds.length||new Set(refs).size!==refs.length||refs.some(x=>!t.objectIds.includes(x))||t.spaceIds.length){fail('blocked','地基截面见证须绑定当前模型及全部声明杆件和基础对象');continue;}}
+  let historySource=null;
+  if(t.toolId===FINISH_VARIATION_TOOL){
+   const refs=finishVariationSpaceIds(resolved),h=resolved.history;
+   if(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!refs.length||refs.length!==t.spaceIds.length||new Set(refs).size!==refs.length||refs.some(x=>!t.spaceIds.includes(x))||t.objectIds.length){fail('blocked','装修变更须绑定当前项目与全部已选房间');continue;}
+   historySource=w.sources.find(s=>s.id===h?.sourceId)??null;
+   if(!historySource||!['received','selected','superseded'].includes(historySource.status)||!historySource.sha256||historySource.sha256!==h?.sha256){fail('blocked','历史快照来源记录、状态或SHA-256不符');continue;}
+  }
   let footprintSource=null;
   if(t.toolId==='architecture.schedules'&&Object.hasOwn(resolved,'sourceFootprint')){
    const f=resolved.sourceFootprint;
@@ -143,7 +171,7 @@ export async function runDesignProduction(input,{createdAt=new Date().toISOStrin
    if(!footprintSource||!['received','selected'].includes(footprintSource.status)||!footprintSource.sha256||footprintSource.sha256!==f?.sourceSHA256){fail('blocked','来源平面候选的登记资料、状态或 SHA-256 不匹配；请重新核对来源版本');continue;}
    if(t.basis.status!=='provisional'){fail('blocked','来源平面候选只能作为暂定面积，不能自动声明工程条件已确认');continue;}
   }
-  r.input=resolved;r.inputSHA256=await taskInputSHA256(t,r,r.usedParameters.map(p=>params.get(p.id)),usesProject?projectKey:null,footprintSource);
+  r.input=resolved;r.inputSHA256=await taskInputSHA256(t,r,r.usedParameters.map(p=>params.get(p.id)),usesProject?projectKey:null,footprintSource,historySource);
   try{
    const result=await runProductionTool(t.toolId,resolved);
    // Keep failed numerical output and its digest for inspection. Downstream tasks
@@ -165,7 +193,7 @@ export function renderProductionReport(r){
  return '<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+e(r.name)+'</title><style>body{font:14px/1.65 system-ui;max-width:1200px;margin:32px auto;padding:20px;color:#203b31}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border:1px solid #c7d5cd;padding:7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#eff4f0}code{overflow-wrap:anywhere}@media print{body{font-size:9pt}tr{break-inside:avoid}}</style><h1>'+e(r.name)+'</h1><p>版次 '+r.revision+' · '+e(r.createdAt)+' · 当前计算 '+r.summary.calculatedCount+'/'+r.summary.taskCount+'</p><p>输入摘要 <code>'+r.workspaceSHA256+'</code></p><h2>专业任务及实际结果</h2>'+table(['任务','工具','执行','项目关联','问题'],r.tasks.map(t=>[t.title,t.toolId,t.status,t.association,t.error?.message??t.issues.map(i=>i.message??'待复核').join('；')]))+'<h2>参数与补录清单</h2>'+table(['参数','专业','值','单位','状态','来源'],r.parameters.map(p=>[p.label,p.discipline,JSON.stringify(p.value),p.unit,p.status,p.source]))+'<h2>需要补齐的资料或处理项</h2>'+table(['类型','任务 / 参数','说明'],r.issues.map(i=>[i.kind,i.taskId??i.parameterId??i.sourceId??'',i.message]))+'<h2>专业设计范围</h2>'+table(['专业','当前计算','未执行的配置任务','尚需完整专业设计'],r.coverage.map(c=>[c.label,c.calculatedCount+'/'+c.taskCount,c.missingConfiguredTools.join('、'),c.remainingScope.join('；')]))+'<h2>校审记录</h2>'+table(['任务','角色','记录人','决定','版本状态','说明','记录时间','所审成果 SHA-256'],r.reviews.map(v=>[v.taskId,v.role,v.reviewer,v.decision,v.status,v.note,v.date,v.resultSHA256]))+'<p>工作区允许暂定参数先行计算并保留来源，缺项只阻断依赖任务。任务、表格与系统图绑定同一输入，后续补录后重新计算。输入和校审记录不等于实名签章；完整工程合规及施工签发仍需相应专业能力、实际项目条件和审查。</p></html>';
 }
 export async function createProductionDelivery(input,options={}){
- const w=normalizeDesignProduction(input),baseline=options.projectBaseline===undefined?null:await validateProductionBaseline(w,options.projectBaseline),r=await runDesignProduction(w,options),files=[],sheetIndex=[];let total=0;
+ const w=normalizeDesignProduction(input),baseline=options.projectBaseline===undefined?null:await validateProductionBaseline(w,options.projectBaseline),r=await runDesignProduction(w,options),files=[],sheetIndex=[];let total=0,modelspaceCount=0;
  const add=(name,content,mime='application/json')=>{const size=typeof content==='string'?utf8.encode(content).length:content.length;total+=size;if(total>128*1024*1024)throw new RangeError('生产交付包超过128 MiB，请拆分任务');files.push({name,content,mime});};
  add('design-production.json',deliveryJSON(w));const {html,...report}=r;add('production-report.json',deliveryJSON(report));add('production-report.html',html,'text/html');
  for(const record of w.engineeringImports??[]){
@@ -192,23 +220,61 @@ export async function createProductionDelivery(input,options={}){
    add(stem+'/generated-model.tensorarchitect-building.json',json(generated));
    add(stem+'/generated-model.ifc',exportBuildingIFC(generated,{createdAt:r.createdAt}),'application/x-step');
   }
+  if(task.toolId===FOOTING_LONGITUDINAL_TOOL&&task.status==='calculated'){
+   const solids=task.result.results.analysis.selectedSolids,lines=['# Units: mm; reference straight bar meshes, not construction-ready reinforcement.'];let offset=1;
+   for(const b of solids.solids){lines.push('o '+b.id);for(const v of b.mesh.verticesMm)lines.push('v '+v.join(' '));for(const f of b.mesh.triangles)lines.push('f '+f.map(i=>i+offset).join(' '));offset+=b.mesh.verticesMm.length;}
+   add(stem+'/reference-longitudinal-bars.obj',lines.join('\n')+'\n','text/plain');
+  }
+  if([FOOTING_OPEN_CAGE_TOOL,FOOTING_SHEAR_PITCH_TOOL].includes(task.toolId)&&task.status==='calculated'){
+   const g=(task.toolId===FOOTING_SHEAR_PITCH_TOOL?task.result.results.analysis.selectedCage:task.result.results.analysis).geometry,lines=['# Units: mm; nominal straight bars and open U-links; not construction-ready reinforcement.'];let offset=1;
+   for(const [prefix,bars] of [['longitudinal',g.longitudinal],['open-link',g.transverse]])for(const b of bars){lines.push('o '+prefix+'-'+b.id);for(const v of b.mesh.verticesMm)lines.push('v '+v.join(' '));for(const f of b.mesh.triangles)lines.push('f '+f.map(i=>i+offset).join(' '));offset+=b.mesh.verticesMm.length;}
+   add(stem+'/reference-open-cage.obj',lines.join('\n')+'\n','text/plain');
+  }
+  if(task.toolId===FOOTING_CLOSED_CAGE_TOOL&&task.status==='calculated'){
+   const g=task.result.results.analysis.geometry,lines=['# Units: mm; nominal closed hoop reference meshes; no force transfer or construction approval.'];let offset=1;
+   for(const [prefix,bars] of [['longitudinal',g.longitudinal],['hoop',g.transverse]])for(const b of bars){lines.push('o '+prefix+'-'+b.id);for(const v of b.mesh.verticesMm)lines.push('v '+v.join(' '));for(const f of b.mesh.triangles)lines.push('f '+f.map(i=>i+offset).join(' '));offset+=b.mesh.verticesMm.length;}
+   add(stem+'/reference-closed-cage.obj',lines.join('\n')+'\n','text/plain');
+  }
+  if(task.toolId===FINISH_VARIATION_TOOL){
+   if(await sha256(task.input.history.text)!==task.result.results.association.historySourceSHA256)throw new RangeError('交付历史原文摘要不符');
+   add(stem+'/historical-snapshot.json',task.input.history.text);
+  }
+  if(task.toolId===CEILING_OPENING_TOOL){
+   const plan=await ceilingModelspaceDelivery(task);
+   modelspaceCount+=plan.files.length;
+   add(stem+'/ceiling-modelspace/manifest.json',json(plan.manifest));
+   for(const f of plan.files)add(stem+'/ceiling-modelspace/'+f.name,f.content,f.mime);
+  }
   const sheets=createProductionSheets(task.result,{projectName:w.name,discipline:task.discipline,taskId:buildingDrawingFileId(task.id),revision:w.revision,inputSHA256:task.inputSHA256});
-  if(sheetIndex.length+sheets.length>600)throw new RangeError('本次交付超过600张生产图，请拆分任务');
+  if(sheetIndex.length+sheets.length+modelspaceCount>600)throw new RangeError('本次交付超过600张生产图，请拆分任务');
   for(const f of productionSheetFiles(sheets,'drawings/'+task.discipline))add(f.name,f.content,f.mime);
   for(const s of sheets){const {primitives,...info}=s;sheetIndex.push({...info,dxf:'drawings/'+task.discipline+'/'+s.id+'.dxf',svg:'drawings/'+task.discipline+'/'+s.id+'.svg',primitiveCount:primitives.length});}
  }
  if(w.project){const engineering=createEngineeringWorkspace({project:w.project,name:w.name});engineering.design.requiredDisciplines=[...w.requiredDisciplines];const base=await createEngineeringDelivery(engineering,{createdAt:r.createdAt});for(const f of base.files)add('bim-and-coordination/'+f.name,f.content,f.mime);}
+ const rebarCandidate=await assembleStraightRebarCandidate(w,r);
+ if(rebarCandidate){
+  const stem='bim-and-coordination/reinforcement-candidate/';
+  if(rebarCandidate.project){
+   const candidate=await createConstructionPackage(rebarCandidate.project,{}, {createdAt:r.createdAt});
+   const native=importBIMIFC(candidate.files.find(f=>f.name==='model.ifc').content);
+   if(native.validation.status!=='passed'||await hashJSON(native.project)!==rebarCandidate.receipt.candidateProjectSHA256)throw new RangeError('钢筋协调候选 IFC 实际实体回读与候选模型不符');
+   for(const f of candidate.files)add(stem+f.name,f.content,f.mime);
+   rebarCandidate.receipt.nativeIFCReadback=native.validation;
+   rebarCandidate.receipt.coordinationManifestSHA256=await sha256(candidate.files.find(f=>f.name==='manifest.json').content);
+  }
+  add(stem+'source-receipt.json',json(rebarCandidate.receipt));
+ }
  add('drawing-index.json',json(sheetIndex));
  const cad=await createProductionCadBatches({files,drawingIndex:sheetIndex,workspaceSHA256:r.workspaceSHA256,projectKey:r.projectKey,createdAt:r.createdAt});
  for(const file of cad.files)add(file.name,file.content,file.mime);
  add('cad-batches/index.json',json(cad.index));add('cad-batches/issues.json',json(cad.issues));
- add('README.txt','TensorArchitect 全专业设计生产阶段成果\n\n从 design-production.json 本次重算。production-report.html 汇总执行与补录清单，tasks 包含实际输入、结果和计算书，drawings 包含同源 A3 明细表、系统图及明确比例的已提供几何图。bim-and-coordination 保留当前实际 BIM 及平立剖/专业参考投影，不从计算表伪造未建模构件。\n\n输入暂定、计算完成、设计范围、专业校审分别记录；整包并不等于完整施工签发。cad-batches/index.json 记录逐批图纸数量、摘要和不可转换项；每个 CAD 分包可在原生 DWG 工作台导入、实际转换并回读。DWG 需经真实 CAD 执行器转换与回读，不能修改扩展名。原生 SKP/RVT 需要相应软件接入。manifest.json 逐文件绑定 SHA-256，清单自身不参与自己的哈希。\n','text/plain');
+ add('README.txt','TensorArchitect 全专业设计生产阶段成果\n\n从 design-production.json 本次重算。production-report.html 汇总执行与补录清单，tasks 包含实际输入、结果和计算书，drawings 包含同源 A3 明细表、系统图及明确比例的已提供几何图。bim-and-coordination 保留当前实际 BIM 及平立剖/专业参考投影，不从计算表伪造未建模构件。reinforcement-candidate（若存在）为本次明确宿主、输入与结果摘要绑定的直筋整模协调候选，独立源回执；未替换已保存当前模型或签发工程量。\n\n输入暂定、计算完成、设计范围、专业校审分别记录；整包并不等于完整施工签发。cad-batches/index.json 记录逐批图纸数量、摘要和不可转换项；每个 CAD 分包可在原生 DWG 工作台导入、实际转换并回读。DWG 需经真实 CAD 执行器转换与回读，不能修改扩展名。原生 SKP/RVT 需要相应软件接入。manifest.json 逐文件绑定 SHA-256，清单自身不参与自己的哈希。\n'+(modelspaceCount?'\n吊顶模型空间图：'+modelspaceCount+' 张，位于对应 tasks/*/ceiling-modelspace/，1:1 毫米制，包含待审来源清单。不纳入原有 A3 图纸计数和自动 DWG 分包，未验收原生 DWG 或打印。\n':''),'text/plain');
  let deliveryIndex=null;
  if(baseline){
   add('project-baseline.json',json(baseline));
   deliveryIndex=await createProductionDeliveryIndex({baseline,report:r,sheets:sheetIndex,files,cadBatches:cad.index});
   add('delivery-index.json',deliveryJSON(deliveryIndex));add('delivery-index.html',renderProductionDeliveryIndex(deliveryIndex),'text/html');
  }
- validateFileNames(files);const manifest={format:'tensorarchitect-production-delivery',schemaVersion:1,createdAt:r.createdAt,workspaceSHA256:r.workspaceSHA256,projectKey:r.projectKey,summary:r.summary,drawingCount:sheetIndex.length,cadBatchCount:cad.index.batchCount,unconvertibleDrawingCount:cad.index.unconvertibleDrawingCount,engineeringApproved:false,readyForConstruction:false,...(baseline?{projectBaseline:{path:'project-baseline.json',sha256:await sha256(json(baseline)),projectId:baseline.project.id,productionRevision:baseline.production.revision},deliveryIndex:'delivery-index.json'}:{}),files:[]};
+ validateFileNames(files);const manifest={format:'tensorarchitect-production-delivery',schemaVersion:1,createdAt:r.createdAt,workspaceSHA256:r.workspaceSHA256,projectKey:r.projectKey,summary:r.summary,drawingCount:sheetIndex.length,...(modelspaceCount?{modelspacePlanCount:modelspaceCount}:{}),cadBatchCount:cad.index.batchCount,unconvertibleDrawingCount:cad.index.unconvertibleDrawingCount,engineeringApproved:false,readyForConstruction:false,...(baseline?{projectBaseline:{path:'project-baseline.json',sha256:await sha256(json(baseline)),projectId:baseline.project.id,productionRevision:baseline.production.revision},deliveryIndex:'delivery-index.json'}:{}),files:[]};
  for(const f of files){const bytes=typeof f.content==='string'?utf8.encode(f.content):f.content;manifest.files.push({name:f.name,mime:f.mime,bytes:bytes.length,sha256:await sha256(bytes)});}add('manifest.json',json(manifest));const bytes=createDesignArchive(files);return {files,bytes,manifest,report:r,sheets:sheetIndex,cadBatches:cad.index,cadBatchIssues:cad.issues,zipSHA256:await sha256(bytes),...(baseline?{projectBaseline:baseline,deliveryIndex}:{})};
 }

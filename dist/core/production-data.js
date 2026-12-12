@@ -50,11 +50,11 @@ export async function sha256(value){const bytes=typeof value==='string'?utf8.enc
 export function canonicalJSON(value){if(value===null||typeof value!=='object')return JSON.stringify(value);if(Array.isArray(value))return '['+value.map(canonicalJSON).join(',')+']';return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonicalJSON(value[k])).join(',')+'}';}
 export const hashJSON=value=>sha256(canonicalJSON(value));
 /** Shared by the producer and offline receiver, including the inputs that affect review validity. */
-export function taskInputSHA256(task, execution, parameterRecords, projectKey, footprintSource) {
+export function taskInputSHA256(task, execution, parameterRecords, projectKey, footprintSource, historySource) {
   return hashJSON({
     toolId:task.toolId, input:execution.input, basis:task.basis, parameterRecords,
     upstream:execution.upstream, projectKey, objectIds:task.objectIds, spaceIds:task.spaceIds,
-    ...(footprintSource ? {footprintSource} : {})
+    ...(footprintSource ? {footprintSource} : {}), ...(historySource ? {historySource} : {})
   });
 }
 export function portablePath(value){

@@ -71,3 +71,6 @@ test('known installed ceiling volume survives missing floor construction and pro
   near(priced.knownSubtotal,480);assert.equal(priced.unpriced.length,0);
   assert.equal(priced.selectedMaterialTotal,null);
 });
+
+// Same-scope material variation regression.
+import "./finish-material-variation.test.mjs";

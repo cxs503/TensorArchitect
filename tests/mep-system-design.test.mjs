@@ -196,6 +196,7 @@ import "./hvac/psychrometrics.test.mjs";
 // Integration: include merged specialist regressions in the existing root gate.
 import './electrical/asymmetric-faults.test.mjs';
 import './fire/fire-water-scenarios.test.mjs';
+import './fire/staged-water-storage.test.mjs';
 
 // Reviewed specialist suites participate in the normal regression gate.
 import './hvac/smoke-airflow.test.mjs';
@@ -210,3 +211,86 @@ import './hvac/fan-system-operating-point.test.mjs';
 
 // Integration: execute the reviewed specialist suite in the existing root regression gate.
 import './hvac/pressure-driven-supply-tree.test.mjs';
+import './plumbing/pump-suction-envelope.test.mjs';
+import './fire/tank-pump-drawdown.test.mjs';
+import './fire/tank-pump-npsh.test.mjs';
+
+// Integration: run the bounded parallel pump duty regression in the existing root gate.
+import './plumbing/parallel-pump-duty.test.mjs';
+
+// Integration: register bounded identical parallel tank drawdown in the existing root gate.
+import './fire/parallel-tank-drawdown.test.mjs';
+
+// Integration: register staged pump switching in the existing root gate.
+import './fire/staged-pump-switch.test.mjs';
+import './fire/tank-pump-electric-duty.test.mjs';
+
+// Integration: continuous parallel pump NPSH in the existing root gate.
+import "./fire/parallel-tank-npsh.test.mjs";
+
+// Integration: equal-service condenser heat recovery regression.
+import "./energy/reheat-recovery-duty.test.mjs";
+
+// Integration: closed-loop hydronic pump duty and standby energy regression.
+import "./energy/hydronic-pump-duty.test.mjs";
+
+// Integration: restore all seven suites identified by main CI 48897792646.
+import './energy/heating-performance.test.mjs';
+import './hvac/closed-expansion-vessel.test.mjs';
+import './hvac/closed-loop-pressure-envelope.test.mjs';
+import './hvac/cooling-coil-bypass.test.mjs';
+import './hvac/hydronic-heating-coil.test.mjs';
+import './hvac/sensible-heat-recovery.test.mjs';
+import './hvac/supply-air-dehumidification-reheat.test.mjs';
+import './energy/reheat-grid-carbon.test.mjs';
+import './hvac/vessel-loop-coupling.test.mjs';
+import './electrical/balanced-feeder-exact.test.mjs';
+import './energy/hydronic-heating-system-duty.test.mjs';
+import './electrical/radial-pq-network.test.mjs';
+import './electrical/unbalanced-four-wire.test.mjs';
+import './electrical/radial-tns-protection.test.mjs';
+
+// Integration: execute the merged radial fault-path thermal duty suite in the existing root gate.
+import './electrical/radial-thermal-duty.test.mjs';
+
+// Integration: execute merged radial backup protection in the existing full root gate.
+import './electrical/radial-backup-protection.test.mjs';
+
+// Integration: register source-bound radial electrical route delivery in the existing MEP gate.
+import './electrical/radial-route-delivery.test.mjs';
+import './electrical/radial-backup-duty-delivery.test.mjs';
+import './electrical/radial-load-route-delivery.test.mjs';
+
+import './hvac/room-fan-service-delivery.test.mjs';
+
+// Integration: execute the merged room airflow balancing regression in the full root gate.
+import './hvac/room-fan-balance-delivery.test.mjs';
+
+// Integration: register merged room coil service and return-air route suites in the existing full root gate.
+import './hvac/room-fan-coil-delivery.test.mjs';
+import './hvac/room-air-return-route.test.mjs';
+
+// Integration: execute merged outdoor/exhaust route specialist in the existing full root gate.
+import './hvac/outdoor-exhaust-route.test.mjs';
+
+// Integration: execute the reviewed room return pressure specialist in the full root gate.
+import './hvac/room-return-pressure.test.mjs';
+
+// Integration: restore merged outdoor/exhaust pressure and register the single-fan air-loop specialist in the full root gate.
+import './hvac/outdoor-exhaust-pressure.test.mjs';
+import './hvac/single-fan-air-loop.test.mjs';
+
+// Integration: register the source-bound return-loop adapter in the full MEP gate.
+import './hvac/return-loop-adapter.test.mjs';
+
+// Integration: register source-bound external-loop adapter in the full MEP gate.
+import './hvac/external-loop-adapter.test.mjs';
+
+// Integration: register source-bound supply-loop adapter in the full MEP gate.
+import './hvac/supply-loop-adapter.test.mjs';
+
+// Integration: register solved air-loop thermal-duty specialist in the full MEP gate.
+import './hvac/air-loop-thermal-duty.test.mjs';
+
+// Integration: register the same-source combined air-loop regression in the full MEP gate.
+import './hvac/combined-air-loop.test.mjs';

@@ -1,0 +1,89 @@
+{
+  "scope": "WP-012 / REQ-016,032 / SCN-003,008; public synthetic prescribed-flow return tree only",
+  "claim": 7653737475,
+  "baseSha": "61e7c5ff9d48ec2aa52f89499b52c80289335434",
+  "sourceArchive": {
+    "run": 48982110798,
+    "artifact": 16619714534,
+    "sha256": "ecbdd802802efbeaf346bdcecb03dcb73d74092f49e0a1ae610ec88b7e45f352",
+    "outerAssetsSourceVendorCRC": "clean",
+    "mainBlobMatches": {
+      "dist/core/hvac/room-air-return-route.js": "7fe38651ab6daf7a29ac02a50eaa3f0adbbae72e",
+      "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+      "tests/hvac/room-air-return-route.test.mjs": "2855a2e24d87639a8a6791535a6299645b532285",
+      "dist/core/production-drawings.js": "71564b24e20b175722cf1f28e37e7f09c21e6c15"
+    }
+  },
+  "testedBlobs": {
+    "source": "c6720bce150a75c90293fd86af98a939f1bca025",
+    "test": "0dcf133df26448e310db718f0095e0f969d428b4"
+  },
+  "native": {
+    "version": "22.16.0",
+    "command": "node --test tests/hvac/room-return-pressure.test.mjs",
+    "pass": 12,
+    "fail": 0,
+    "independentCases": 12,
+    "ductComparisons": 36,
+    "pathComparisons": 24,
+    "relativeTolerance": 1e-9,
+    "maxRelativeError": 9.042350401046254e-16,
+    "rejectedInputs": 11,
+    "blockedConditions": 2
+  },
+  "nominal": {
+    "availablePa": 20,
+    "criticalRequiredPa": 2.6171687451849444,
+    "paths": [
+      {
+        "space": "L01-P-OFFICE-1",
+        "requiredPa": 1.7480069365939461,
+        "balancePa": 18.251993063406054
+      },
+      {
+        "space": "L01-P-OFFICE-5",
+        "requiredPa": 2.6171687451849444,
+        "balancePa": 17.382831254815056
+      }
+    ],
+    "ductLossPa": [
+      0.40526552834809154,
+      0.12664555304063568,
+      0.209895074254112
+    ],
+    "sheets": 20,
+    "dxf": 20,
+    "svg": 20,
+    "csv": 8,
+    "independentCAD": {
+      "errors": 0,
+      "fixes": 0,
+      "editSavedAndReopened": true,
+      "deltaDrawingUnits": [
+        10,
+        0,
+        0
+      ]
+    }
+  },
+  "planning": {
+    "check": "passed recovered tree",
+    "render": "passed recovered tree",
+    "exactWholeRepoCI": "pending"
+  },
+  "previousFailure": {
+    "pr": 288,
+    "run": 48983050563,
+    "artifact": 16620204252,
+    "sha256": "9c7e3a093a9d2d065ac47033393710120f41836a0d811e87890f6a23b5069225",
+    "crc": "clean",
+    "passed": 2392,
+    "failed": 1,
+    "reason": "unregistered hvac/outdoor-exhaust-pressure.test.mjs and hvac/outdoor-exhaust-route.test.mjs; route registered in merged #286, pressure registration remains integration-owned"
+  },
+  "limits": [
+    "Git DNS exit 128; recovered successful PR source archive, no exact local worktree or full repository regression",
+    "Supplied loss coefficients and suction are synthetic; no actual pressure-driven flow solution, fan/terminal selection, buoyancy, junction recovery, AHU, coordination or actual building approval; rectangle cases independently tested; 20 uncovered spaces in fixture",
+    "Root registration and unified task binding are integration-owned; draft only; no merge or deployment"
+  ]
+}

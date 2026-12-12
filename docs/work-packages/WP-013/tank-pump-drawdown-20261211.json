@@ -1,0 +1,82 @@
+{
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "fc989f82ab432a9a40eec42f8e525003096d90f0",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7611578444",
+  "fixture": "public synthetic only",
+  "method": "H_p=H_0-R_p Q^2; H_loss=(R_s+R_d)Q^2; terminal pressure head=h_threshold+R_o Q^2; A dz/dt=-Q. For positive driving head and constant area, Q decreases linearly with slope -1/(2 A R_total), until usable floor or zero driving head. Integrate the trapezoid exactly over active interval. Limits are explicit, not normative.",
+  "units": {
+    "flow": "m3/s",
+    "head": "m",
+    "area": "m2",
+    "volume": "m3",
+    "time": "s",
+    "quadraticCoefficient": "m/(m3/s)^2"
+  },
+  "commands": [
+    "node --test tests/fire/tank-pump-drawdown.test.mjs (twice)",
+    "git ls-remote https://github.com/cxs503/TensorArchitect.git refs/heads/main (failed DNS, exit 128)"
+  ],
+  "runtime": "Node v22.16.0",
+  "results": {
+    "runs": [
+      {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0
+      },
+      {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0
+      }
+    ],
+    "independentCases": 128,
+    "reference": "256-step RK4 in tank level, 60-iteration bisection head balance at each evaluation",
+    "rejectedInvalidInputs": 15,
+    "maxNormalizedError": 1.4210854715202004e-14,
+    "predeclaredTolerance": 1e-8,
+    "fixture200s": {
+      "initialLevelM": 4,
+      "initialUsableM3": 40,
+      "initialFlowM3S": 0.1,
+      "finalLevelM": 2.05,
+      "finalUsableM3": 20.5,
+      "finalFlowM3S": 0.095,
+      "deliveredM3": 19.5,
+      "initialPumpHeadM": 6,
+      "finalPumpHeadM": 6.975,
+      "initialOutletHeadM": 5,
+      "finalOutletHeadM": 4.5125,
+      "massResidualM3": 0,
+      "finalEnergyResidualM": -8.881784197001252e-16,
+      "status": "pass-given-inputs"
+    },
+    "fixture1000s": {
+      "stopTimeS": 422.2912360003364,
+      "deliveredM3": 40,
+      "finalLevelM": 0,
+      "status": "fail"
+    }
+  },
+  "blobs": {
+    "source": "0ae44c2f93f36835a48f522e47c04b4c9b138b62",
+    "test": "41de0c0325774f8b4a42ea160854fc37781ed4fd"
+  },
+  "limitations": [
+    "Local isolated Git worktree contains only new specialist files plus an ESM test scaffold, not a full upstream checkout; plan gates and full CI not executed locally.",
+    "One atmospheric constant-area tank, no refill, one fixed-speed quadratic pump and equivalent series quadratic losses, one square-root terminal; no arbitrary networks, reverse flow, water hammer, control, real pump curve validation or NPSH coupling.",
+    "Mathematical operating points outside the provided pump domain remain failures; minimum service demand is not reduced by poor discharge.",
+    "Source strings retained but not verified; no regulatory, construction or project approval. Root test registration and BIM/task binding by integration owner."
+  ],
+  "failedLocalTests": 0,
+  "engineeringApproved": false
+}

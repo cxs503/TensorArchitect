@@ -1,0 +1,78 @@
+{
+  "workPackage": "WP-018",
+  "requirements": [
+    "REQ-012",
+    "REQ-021",
+    "REQ-024"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-006"
+  ],
+  "baseline": "b6b3df23a43c7538c20d54148a4dbe8dd8065b40",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7613992808",
+  "fixture": "public synthetic only",
+  "runtime": "Node 22.16.0",
+  "commands": [
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git refs/heads/main",
+      "exit": 128,
+      "error": "Could not resolve host: github.com"
+    },
+    {
+      "command": "node --test tests/mep-layout/ceiling-opening-equipment.test.mjs",
+      "exit": 0,
+      "passed": 4,
+      "failed": 0
+    }
+  ],
+  "independentCases": 72,
+  "edgeComparisons": 288,
+  "maxEdgeErrorM": 6.661338147750939e-16,
+  "toleranceM": 1e-8,
+  "invalidInputsRejected": 14,
+  "saveReopen": {
+    "equipmentWidthM": [
+      1,
+      1.6
+    ],
+    "rightGapM": -0.1,
+    "staleProjectRejected": true,
+    "openingWidthM": [
+      2,
+      2.3
+    ],
+    "revisedFit": true
+  },
+  "localRecovery": {
+    "artifact": 16489205168,
+    "archiveSHA256": "6275ae0873e83839e6657654faad8f1972e494375cced9064e1f9c5aedf95c51",
+    "outerAndInnerZipCRC": "passed",
+    "fullCheckout": false,
+    "anchor": "local empty commit, not main",
+    "baselineBlobs": {
+      "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+      "dist/core/interiors/room-horizontal-finishes.js": "1ddeec71f78c37905453a7e4cfcd5b42170e1726",
+      "dist/core/bim-geometry.js": "bbd196a06ed5add1426519c52e919e9f4c4c1be9"
+    }
+  },
+  "testedBlobs": {
+    "dist/core/mep-layout/ceiling-opening-equipment.js": "29f34da1dad48889d19301e9f73e48bc842cbc6d",
+    "tests/mep-layout/ceiling-opening-equipment.test.mjs": "440d9ff42a4947053ed1a551cae1377da76af1b1"
+  },
+  "fullRegistrationAndPlanning": "not run locally; exact-source CI required",
+  "previousMain": {
+    "sha": "3183b8a8b16ae666f64bd2835e021f39fd28d50c",
+    "run": 48734344387,
+    "passed": 1987,
+    "failed": 1,
+    "artifact": 16495734107,
+    "sha256": "5010b412bd9430c4c0f6dcd6ffd9faeeed2c3ef8f7691ae725a846f65ae684fc",
+    "failure": "fire/tank-pump-drawdown.test.mjs and fire/tank-pump-npsh.test.mjs missing root registration; integration PR166 merged; current exact CI pending"
+  },
+  "limitations": [
+    "Zero thickness finish plane, selected mechanical box only, no inferred terminal identity, supports, fire rating, installation clearance in depth, full CAD sheet or approval",
+    "No private data, merge, deployment or shared contracts modified"
+  ]
+}

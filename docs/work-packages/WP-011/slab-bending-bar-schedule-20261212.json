@@ -1,0 +1,87 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-008"
+  ],
+  "baseline": "1b54bdfbd9dce0aff1fbb23ed4680c1139d9679a",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7645850414",
+  "scope": "Source replayed rectangular single Q4 slab sampled flexural demand, four editable straight bar layers and nominal quantities; not code design or physical BIM.",
+  "inputs": "Public synthetic coupled wall/plate/frame plus two explicit soil modes and two independently solved cases; supplied material/design parameters and geometry/mapping source; no actual project inputs.",
+  "execution": {
+    "node": "22.16.0",
+    "firstRun": {
+      "passes": 3,
+      "failures": 0
+    },
+    "final": {
+      "passes": 4,
+      "failures": 0
+    },
+    "related": {
+      "passes": 41,
+      "failures": 0,
+      "includesNewSuite": true
+    },
+    "negativePaths": 14,
+    "commands": [
+      "node --test tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs",
+      "node --test tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs tests/structural/coupled-footing-actions.test.mjs tests/structural/coupled-footing-feedback.test.mjs tests/structural/coupled-footing-unilateral.test.mjs",
+      "npm run plan:check",
+      "npm run plan:render -- --check"
+    ],
+    "planningChecks": "both passed on restored source; no PR changed-file check"
+  },
+  "reference": {
+    "relativeTolerance": 1e-8,
+    "method": "Same-point signed diagonal moment tensor dominance, explicit steel couple, independent bar length/mass and world-coordinate layer bounds; original source replay equilibrium/energy unchanged",
+    "rectangleMm": [
+      2000,
+      2000,
+      100
+    ],
+    "diameterMm": 10,
+    "selectedPitchMm": 200,
+    "count": 44,
+    "lengthMm": 86680,
+    "massKg": 53.4414755505833,
+    "maxSampledAbsMxNmPerM": 0.13855463499567297,
+    "pressureChange": {
+      "fromPa": 2200,
+      "toPa": 3000,
+      "constantSyntheticEffectiveStressMPa": 0.2,
+      "minArea": 0,
+      "topYRequiredAreaBefore": 142.8672296633041,
+      "topYRequiredAreaAfter": 714.3361483179934,
+      "pitchBeforeMm": 300,
+      "pitchAfterMm": 100,
+      "note": "Deliberately low synthetic effective stress only tests sensitivity, not a steel material recommendation."
+    }
+  },
+  "recovery": {
+    "gitExit": 128,
+    "reason": "Could not resolve github.com",
+    "artifactId": 16594378015,
+    "artifactSHA256": "f73ee2a1aa9bc1bff3ee9fbe8b768a4eb13f043053f8b6baac91df2748e8712b",
+    "zipCRC": "outer/assets/source/vendor clean",
+    "matchedExistingBlobs": 21,
+    "solverBlob": "a7ca2ea22ce70bc6b69015b5b19b23331b49115d",
+    "testBlob": "c9866f5a6baeb42db81c54dd6f4f264bf57776e6",
+    "boundary": "Isolated recovered subset, not complete exact checkout or full root regression."
+  },
+  "priorFailure": {
+    "pr": 256,
+    "run": 48934440857,
+    "artifact": 16599832219,
+    "sha256": "aec16689338c8a1d0a2738a43adafe7b001dc3f13221a391e79c0ebde3fd43ad",
+    "crc": "clean",
+    "passed": 2324,
+    "failed": 1,
+    "cause": "Missing static registration of wall membrane schedule and two earlier suites; #254 merged for the earlier two; owner coordination requested in issue #52 comment 7645836577."
+  },
+  "remaining": "Owner root registration and exact current full CI; integrate existing current project task and editable geometry/CSV/calculation book; no multi-element or openings, spatial envelope, compression, transverse shear, punching, crack, deflection, anchorage, regulatory, construction, real project, merge or deployment."
+}

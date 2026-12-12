@@ -802,7 +802,7 @@
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
 
-本包验证记录：[docs/work-packages/WP-004/coupled-production-20261210/validation.json](../../docs/work-packages/WP-004/coupled-production-20261210/validation.json) · [docs/work-packages/WP-004/coupled-production-20261210/browser.json](../../docs/work-packages/WP-004/coupled-production-20261210/browser.json) · [docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md](../../docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md)。
+本包验证记录：[docs/work-packages/WP-004/coupled-production-20261210/validation.json](../../docs/work-packages/WP-004/coupled-production-20261210/validation.json) · [docs/work-packages/WP-004/coupled-production-20261210/browser.json](../../docs/work-packages/WP-004/coupled-production-20261210/browser.json) · [docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md](../../docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md) · [docs/work-packages/WP-006/clinic-cad-batches-20261210/README.md](../../docs/work-packages/WP-006/clinic-cad-batches-20261210/README.md)。
 
 ### WP-007
 
@@ -1139,7 +1139,7 @@
 - 实际SKP/DWG/IFC输入按支持范围转换，单位、坐标、宿主和信息损失可核对。
 - 同版交付自动组织CAD分包任务并归档；按约定软件执行打开、编辑、回存和打印，反馈可追踪。
 
-本场景执行证据：[docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md](../../docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md)。
+本场景执行证据：[docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md](../../docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md) · [docs/work-packages/WP-006/clinic-cad-batches-20261210/README.md](../../docs/work-packages/WP-006/clinic-cad-batches-20261210/README.md)。
 
 ### SCN-007
 

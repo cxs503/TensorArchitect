@@ -163,3 +163,7 @@ test('source footprint rejects invalid topology, sources, units and mixed model 
 import './interiors/wall-finish-detail.test.mjs';
 
 import './interiors/room-horizontal-finishes.test.mjs';
+
+// Register room-wall substrate review in the normal root regression chain.
+import "./interiors/room-wall-boundary.test.mjs";
+import './cost/room-wall-finish-budget.test.mjs';

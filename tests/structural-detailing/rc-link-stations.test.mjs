@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {layoutRcLinkStations as layout} from '../../dist/core/structural-detailing/rc-link-stations.js';
+const source='Public synthetic explicit geometry and spacing rules, not a code';
+const fixture=()=>({hostId:'SYNTHETIC-BEAM',basis:source,spacingSource:source,lengthUm:6000000,diameterUm:10000,minimumClearGapUm:20000,endCoverUm:30000,firstCenterUm:40000,lastCenterUm:5960000,zones:[{id:'A',startUm:40000,endUm:1040000,maxPitchUm:100000,source},{id:'B',startUm:1040000,endUm:4960000,maxPitchUm:200000,source},{id:'C',startUm:4960000,endUm:5960000,maxPitchUm:100000,source}]});
+test('three zones share boundary links exactly once and respect all supplied limits',()=>{
+ const p=fixture(),before=JSON.stringify(p),r=layout(p);assert.equal(JSON.stringify(p),before);assert.equal(r.pass,true);assert.equal(r.count,41);assert.equal(new Set(r.stationsUm).size,41);assert.equal(r.stationsUm[0],40000);assert.equal(r.stationsUm.at(-1),5960000);assert.deepEqual(r.zones.map(z=>z.intervalCount),[10,20,10]);assert.deepEqual(r.zones.map(z=>z.maxPitchUm),[100000,196000,100000]);for(const z of r.zones){const a=r.stationsUm.filter(x=>x>=z.startUm&&x<=z.endUm);assert.equal(a.length,z.intervalCount+1);for(let i=1;i<a.length;i++){const gap=a[i]-a[i-1];assert.ok(gap<=z.maxAllowedPitchUm&&gap-p.diameterUm>=p.minimumClearGapUm);}}assert.equal(r.engineeringApproved,false);console.log('station count',r.count,'max pitches',r.zones.map(z=>z.maxPitchUm));
+});
+test('impossible supplied constraints return diagnostics but no usable stations',()=>{const p=fixture();p.minimumClearGapUm=100000;const r=layout(p);assert.equal(r.pass,false);assert.equal(r.count,null);assert.deepEqual(r.stationsUm,[]);assert.equal(r.zones[0].pass,false);assert.equal(r.zones[1].pass,true);});
+test('independent exhaustive integer partition existence and minimum interval count',()=>{
+ let cases=0;for(let span=1;span<=24;span++)for(let max=1;max<=12;max++)for(let min=1;min<=12;min++){
+  const dp=Array(span+1).fill(Infinity);dp[0]=0;for(let x=1;x<=span;x++)for(let step=min;step<=max;step++)if(step<=x)dp[x]=Math.min(dp[x],dp[x-step]+1);
+  const p={...fixture(),lengthUm:span+4,diameterUm:1,minimumClearGapUm:min-1,endCoverUm:1,firstCenterUm:2,lastCenterUm:span+2,zones:[{id:'Z',startUm:2,endUm:span+2,maxPitchUm:max,source}]};const r=layout(p);assert.equal(r.pass,Number.isFinite(dp[span]));if(r.pass){assert.equal(r.count,dp[span]+1);for(let i=1;i<r.count;i++){const gap=r.stationsUm[i]-r.stationsUm[i-1];assert.ok(gap>=min&&gap<=max);}}else assert.deepEqual(r.stationsUm,[]);cases++;
+ }console.log('independent DP cases',cases);
+});
+test('invalid geometry, source, overlapping/gapped zones, and resource overflow reject',()=>{const changes=[p=>p.hostId='',p=>p.basis='',p=>p.spacingSource='',p=>p.lengthUm=NaN,p=>p.diameterUm=0,p=>p.minimumClearGapUm=-1,p=>p.firstCenterUm=34999,p=>p.lastCenterUm=5965001,p=>p.zones[1].startUm++,p=>p.zones[1].startUm--,p=>p.zones[1].id='A',p=>p.zones[1].source='',p=>p.zones[2].endUm--,p=>p.zones[1].maxPitchUm=1.1,p=>{p.diameterUm=1;p.minimumClearGapUm=0;p.zones[1].maxPitchUm=1;}];for(const mutate of changes){const p=fixture();mutate(p);assert.throws(()=>layout(p));}});

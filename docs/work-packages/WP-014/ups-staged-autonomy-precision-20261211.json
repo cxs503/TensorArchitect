@@ -1,0 +1,49 @@
+{
+  "workPackage": "WP-014",
+  "requirements": ["REQ-018", "REQ-019", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-008"],
+  "mainAtClaim": "9065fd659cbb845e8d786b0452e283a20c5a2d05",
+  "parent": "9eba38cf8fe5fa5aabd2b81d0f5e0e2042bc734a",
+  "publicationParent": "f232fbaaf77cd705d7719e518a7c85c9c4dd8fc8",
+  "publicationParentChange": "integration owner registered tests/mep-advanced-tools.test.mjs only; original source and test blobs unchanged; retained without edits",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7607285482",
+  "previousEvidence": "docs/work-packages/WP-014/ups-staged-autonomy-20261211.json",
+  "data": "public synthetic only",
+  "method": "Exact rational arithmetic on shortest round-trip decimal representations of validated finite input Numbers; stage DC power P/eta + auxiliary, exact debit, exact capacity comparison. Numeric output is rounded for reporting, and never used to infer service completeness.",
+  "acceptance": {"maxNormalizedError": 1e-10, "capacityGate": "strict exact comparison, no tolerance added", "existingInputAndRatingGate": "unchanged"},
+  "execution": {
+    "command": "node --test tests/intelligent/ups-staged-autonomy.test.mjs",
+    "runtime": "Node v22.16.0",
+    "baselineOriginalTests": {"passed": 5, "failed": 0},
+    "baselineThreeNewTests": {"passed": 5, "failed": 3, "exitCode": 1},
+    "finalTestsAgainstUnmodifiedParent": {"passed": 5, "failed": 4, "exitCode": 1},
+    "fixedTests": {"passed": 9, "failed": 0},
+    "fixedRepeat": {"passed": 9, "failed": 0},
+    "originalIndependentCases": 250,
+    "newIndependentIntegerTickCases": 250,
+    "newOracleTicksPerWh": 25200,
+    "newCompleteCases": 178,
+    "newIncompleteCases": 72,
+    "invalidInputsRejected": 20,
+    "maxNormalizedError": 2.4803373020963547e-16,
+    "sourceBlob": "b72ad49038f7d622393cd17a0ceb4fc13b469f95",
+    "testBlob": "e2dac13987bd9ae79592add283f0e02d0bd5e356",
+    "originalSourceBlob": "80c75aae2f61d8e7f49d95fc8d491bd0a9c973f0",
+    "originalTestBlob": "bcbe395493be3955a93febf67f719841b964f1f9",
+    "localScope": "separate Git worktree of exact recovered source/test blobs, not a full remote checkout",
+    "fullPlanningGate": "not run locally: git ls-remote failed DNS exit 128",
+    "stressObservation": {"stages": 10000, "efficiency": "distinct seeded synthetic values in [0.5,1)", "elapsedMs": 11408.433508, "serviceComplete": true, "energyBalanceResidualWh": 0, "notPerformanceAcceptance": true}
+  },
+  "retainedCounterexamples": [
+    {"case": "10000 stages of 0.1 Wh, capacity 1000 Wh", "expectedComplete": true, "before": {"complete": false, "lastShortfallWh": 1.588713327560498e-10, "requiredWh": 1000.0000000001588, "residualWh": 1.1368683772161603e-13}, "after": {"complete": true, "lastShortfallWh": 0, "requiredWh": 1000, "remainingWh": 0, "residualWh": 0}},
+    {"case": "capacity 1e12 Wh, 0.00001 Wh followed by 1e12 Wh", "expectedComplete": false, "before": {"complete": true, "lastShortfallWh": 0, "firstShortfallH": null}, "after": {"complete": false, "lastShortfallWh": 0.00001, "firstShortfallH": 1001, "residualWh": 0}},
+    {"case": "three 0.1 W 1 h stages, efficiency 0.3, capacity 1 Wh", "expectedComplete": true, "before": {"complete": false, "lastShortfallWh": 1.1102230246251565e-16}, "after": {"complete": true, "lastShortfallWh": 0, "remainingWh": 0}},
+    {"case": "positive subnormal input power times 1e-6 h, zero capacity", "expectedComplete": false, "before": {"complete": true, "lastShortfallWh": 0}, "after": {"complete": false, "lastShortfallWh": 0, "firstShortfallH": 0}, "note": "reported Number underflows; exact gate correctly refuses"}
+  ],
+  "retainedCiFailure": {"runId": 48694551402, "artifactId": 16477069505, "tests": 1897, "passed": 1896, "failed": 1, "subtest": 1674, "reason": "Unregistered nested test suites: intelligent/ups-staged-autonomy.test.mjs", "owner": "integration owner for root static registration and shared conflict; untouched"},
+  "limitations": [
+    "Decimal interpretation is of supplied JS Number values, not of original source strings, uncertain measured data or unrounded physical quantities. Output numeric time and energy can round to a boundary or underflow; use energyPass and serviceComplete for exact input-model gates.",
+    "Exact denominators can grow with heterogeneous efficiencies; worst-case performance has not been accepted for synchronous browser use. No threshold reduced.",
+    "No battery chemistry, overload response, normative approval or actual project acceptance. Source binding and root registration remain integration work. No merge, deployment or shared changes."
+  ]
+}

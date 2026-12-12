@@ -1,0 +1,104 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7650343018",
+  "baseSha": "01187a63a068995427b8c731032ca71d2d348727",
+  "closedGap": "Bind existing supply service room identities to a distinct complete return BIM system, actual hollow duct segments, room terminal and collector equipment geometry, directed connectivity and source-bound velocity limits. Generate same-input return route tables and plan/elevation reference pages.",
+  "method": "Equal supply and return dry-air mass per served room, prescribed room temperature and humidity, adiabatic mixing using existing psychrometric kernel. Return volumetric flow computed from mixed specific volume, not assumed equal to supply volume. Aggregate by radial path to collector; explicit outdoor/exhaust mass fraction boundary only. World coordinates incorporate building origin and level elevation; check declared port on rotated equipment envelope, joins within 2 mm, center in room and active object completeness. One design condition; no pressure balance, fittings, route clash, outdoor or exhaust ducts, physical collector-to-supply connection or manufacturer certification.",
+  "sample": "Public synthetic two-room, two-level route with three hollow duct segments, two room return terminals and one collector. Other 20 rooms unmapped; no actual project input.",
+  "execution": {
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/room-air-return-route.test.mjs",
+    "passed": 9,
+    "failed": 0,
+    "existingTests": 6,
+    "newTests": 3,
+    "independentCases": 16,
+    "maxRelativeError": 4.3326255254382763e-16,
+    "invalidRejected": 16,
+    "lowVelocityLimitBlocks": true,
+    "nominal": {
+      "supplyM3S": 0.215,
+      "returnDryAirKgS": 0.26158513623737145,
+      "returnFlowM3S": 0.2258047455999874,
+      "outdoorDryAirKgS": 0.09155479768308,
+      "exhaustDryAirKgS": 0.09155479768308,
+      "recirculatedDryAirKgS": 0.17003033855429145,
+      "ducts": [
+        {
+          "id": "r-trunk",
+          "lengthM": 3.6496575181789317,
+          "velocityMS": 1.0245224392013947
+        },
+        {
+          "id": "r-d0",
+          "lengthM": 6.047287825265674,
+          "velocityMS": 0.5003481679820766
+        },
+        {
+          "id": "r-d1",
+          "lengthM": 13.862791260871136,
+          "velocityMS": 0.5241742712193184
+        }
+      ],
+      "netAreaM2": 0.22039999999999998
+    },
+    "sourceBlob": "7fe38651ab6daf7a29ac02a50eaa3f0adbbae72e",
+    "testBlob": "2855a2e24d87639a8a6791535a6299645b532285",
+    "sourceRecovery": {
+      "artifact": 16608184793,
+      "sha256": "d81bcd5f18e311a099a0c84c7099c9899842b886144d61718e5bc2a27f89f2e3",
+      "outerAssetsSourceVendorCRC": "passed",
+      "reference": "b1345e143208c495da41c02c432b705bd1471f21",
+      "compare": "18 commits ahead, 24 changed paths; changes disjoint from selected room-return imports and tests",
+      "roomServiceBlob": "a3083bdd3e301d898850d7f53457e7a51ee09252",
+      "roomServiceTestBlob": "512be4f6cc0f744ea69dcaa6fa0b542bd4c303b6"
+    },
+    "planning": {
+      "check": 0,
+      "renderCheck": 0,
+      "scope": "recovered previous public source, not current full worktree; no PR comparison"
+    },
+    "delivery": {
+      "dxf": 16,
+      "svg": 16,
+      "csv": 6,
+      "archiveFiles": 46,
+      "manifestDigestsVerified": 45,
+      "archiveSHA256": "23d4ef826bd451e8c23a57a60a0408d04a665f9854c3e53288426566677dbc96",
+      "ezdxf": "1.4.4",
+      "auditErrors": 0,
+      "auditFixes": 0,
+      "copyEdit": "room-return-015.dxf line start +10 drawing units, save/reopen, original unchanged"
+    },
+    "retainedFailures": [
+      "git ls-remote exit 128 DNS",
+      "initial restored-source baseline missing earcut.js, restored published vendor archive then 6/6 passed",
+      "initial CAD filename selection StopIteration; corrected by sheet title",
+      "first test blob transcription differed by one character, corrected before commit; tested local blob equals final"
+    ]
+  },
+  "priorCI": {
+    "pr": 277,
+    "run": 48961060366,
+    "artifact": 16611686752,
+    "sha256": "aefb4cab3cca71cd2862aa267deb1cbdaf524a27dd22be4b429da2f2bfb994bc",
+    "crc": "passed",
+    "passed": 2369,
+    "failed": 1,
+    "missingSuites": [
+      "hvac/room-fan-balance-delivery.test.mjs",
+      "hvac/room-fan-coil-delivery.test.mjs"
+    ],
+    "handoff": "https://github.com/cxs503/TensorArchitect/issues/264#issuecomment-7650334733"
+  },
+  "limits": "No full exact local checkout, current full CI or actual project approval. Native return profiles, obstruction/interference, flange/fittings, pressure loss and fan selection not independently verified by this new slice. No site release.",
+  "integration": "Owner registers nested test, current-model selected return refs and artifact invalidation. Bind same effective supply/coil condition and outdoor fraction (not an independent second input); add physical fresh air/exhaust ductwork and pressure/geometry/coordination before any complete-system claim. No shared edits."
+}

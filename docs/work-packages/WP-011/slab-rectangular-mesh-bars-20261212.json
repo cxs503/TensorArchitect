@@ -1,0 +1,94 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenario": "SCN-008",
+  "baseline": "6d0b4c1c3adf1c8b545d33b4052d5ee87e4547da",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7646925240",
+  "deliveryGap": "Same solid rectangular slab object with conforming Q4 subdivision must produce continuous object-level editable bars without counting each cell separately.",
+  "source": {
+    "archive": 16601639461,
+    "archiveSHA256": "20a44c73b2b43c2e8e2684fc9cfc1e5e8cffdc9218a21eb522a42f52a75653f6",
+    "archiveSourceRevision": "8ffd9f93e00f3c8ad57cff39ca57875984871b8f",
+    "outerAssetSourceVendorZipCRC": "pass",
+    "originalSolverBlob": "a7ca2ea22ce70bc6b69015b5b19b23331b49115d",
+    "originalTestBlob": "c9866f5a6baeb42db81c54dd6f4f264bf57776e6",
+    "actualSolverBlob": "568ee17c6d91b7b6e31500ed1391f524cb9a1681",
+    "actualTestBlob": "d67b5fd311a0eef7b7fb15c3ec5c7e6477813bba",
+    "recovery": "Git ls-remote exit 128 DNS failure; isolated archive directory plus exact original #258 files, not a complete current Git worktree."
+  },
+  "verification": {
+    "node": "22.16.0",
+    "command": "node --test tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs",
+    "original": {
+      "pass": 4,
+      "fail": 0
+    },
+    "initial": {
+      "pass": 5,
+      "fail": 1,
+      "error": "Full contact not demonstrated: tensile corner pressure; nonlinear contact required",
+      "disposition": "Retained failure; added explicit synthetic compression preload of 20kN to each of two wall-side columns and 10kN to each other column, no solver/gate changes."
+    },
+    "final": {
+      "pass": 7,
+      "fail": 0
+    },
+    "related": {
+      "pass": 128,
+      "fail": 0,
+      "command": "node --test tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs tests/structural-detailing/rc-wall-membrane-bar-schedule.test.mjs tests/structural/coupled-plate-wall-action-schedules.test.mjs tests/structural/coupled-footing-actions.test.mjs tests/structural/coupled-footing-feedback.test.mjs tests/structural/coupled-footing-unilateral.test.mjs tests/structural/mesh-mindlin-plate.test.mjs tests/structural/plate-frame-coupling.test.mjs"
+    },
+    "planning": [
+      "npm run plan:check pass",
+      "npm run plan:render -- --check pass"
+    ],
+    "fullExactCI": "Pending; no full local current checkout or root CI."
+  },
+  "results": {
+    "syntheticOnly": true,
+    "slabMm": [
+      2000,
+      2000,
+      100
+    ],
+    "diameterMm": 10,
+    "pitchCandidateMm": 200,
+    "barCount": 44,
+    "totalLengthMm": 86680,
+    "massKg": 53.4414755505833,
+    "meshCells": [
+      4,
+      9
+    ],
+    "sampleRowsAcrossTwoCases": [
+      32,
+      72
+    ],
+    "areaM2": 4,
+    "linearAndUnilateralReactionN": [
+      65999.99999999888,
+      72799.99999999869
+    ],
+    "independentReactionN": [
+      66000,
+      72800
+    ],
+    "maxScaledRecoveryResidual": 1.0239275915306604e-14,
+    "negativeCases": [
+      "incomplete binding",
+      "L-shaped assignment",
+      "interior cell mapped to excluded object",
+      "stale replay digest"
+    ],
+    "oldSingleQ4Cases": "all four preserved"
+  },
+  "limits": [
+    "Only the explicitly mapped rectangular union, exact-coordinate sweep, no opening, concave/nonrectangular or general mesh reinforcement. The opening test removes an element from the object mapping, not a physical hole simulation.",
+    "Uniform full-object four-layer ideal flexural steel based on maximum sampled demand; quantity invariance is not proof of converged bending stresses. No physical BIM authentication, full required case coverage, concrete resistance, punching/shear, serviceability, laps, anchorage, regulation, real project or construction approval.",
+    "Specialist result gains elementIds, elementId remains for a single cell and null otherwise; integration owner must consume explicit list and perform same-project BIM/CAD/report registration. Existing root suite reused; no shared files modified."
+  ]
+}

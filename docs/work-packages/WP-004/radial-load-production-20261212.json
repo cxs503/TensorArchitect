@@ -1,0 +1,112 @@
+{
+  "format": "tensorarchitect-integration-evidence",
+  "date": "2026-12-12",
+  "claim": 269,
+  "scope": "public synthetic two-floor radial electrical diagnostic, not construction approval",
+  "workPackages": [
+    "WP-004",
+    "WP-006",
+    "WP-014"
+  ],
+  "requirements": [
+    "REQ-008",
+    "REQ-018",
+    "REQ-029",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006",
+    "SCN-008"
+  ],
+  "base": "cff24d4eb32a7436d30c90e94d27a0d35dd1a709",
+  "verifiedMergeSource": "2ea20f9198579ebc927a7b171bb239378f7fb0a2",
+  "baseTree": "fd1d74bef01f66e7c119cdd7d72e5f82786c2c02",
+  "sourceArtifact": {
+    "id": 16604464951,
+    "sha256": "9fa1d88132a9508f36a06208378dbe855f307a361b193f323b49bf7aaa389908",
+    "checksums": 10,
+    "assets": 951,
+    "crcPassed": true
+  },
+  "patchedBlobs": {
+    "dist/core/project-tasks/radial-load-production.js": "a09b46c71c0c1efa9af6d7a5f7557875615e9279",
+    "dist/core/production-tools.js": "fe84eea7fad75a028e87d6281217308fc1e155e7",
+    "dist/core/design-production.js": "01c2b7905f23293a70dcdf2fef5610187a5a223a",
+    "dist/core/agent-tool-catalog.js": "4008e2b08a29bb48041c5d5c4ea6a86557bc68be",
+    "tests/project-tasks/radial-load-production.test.mjs": "e97893f1dc268edd976d5bd19fb9c6dc691c2778",
+    "tests/production-advanced-integration.test.mjs": "c92b2e739adfe8fa430f835db2b2c3494f87dac2",
+    "tests/project-tasks/footing-rc-production.test.mjs": "b219fdb5de501e2336ca81a424f4f528e1deb5d9",
+    "tests/project-tasks/ceiling-opening-production.test.mjs": "143376c6d3456e7138325364e8c0cb929e3fb6f0",
+    "tests/design-production.test.mjs": "5da102263037778ca1f27a6870bde3da6e612e9b"
+  },
+  "execution": {
+    "runtime": "Node22.16.0",
+    "newTests": 4,
+    "newPassed": 4,
+    "relatedTests": 24,
+    "relatedPassed": 24,
+    "failed": 0,
+    "planCheck": true,
+    "planRenderCheck": true,
+    "oldTasksCalculated": 28,
+    "catalog": 53,
+    "fullLocalCurrentCI": false
+  },
+  "actualSynthetic": {
+    "equipmentObjects": 3,
+    "carrierSegments": 3,
+    "normalLoadW": 12000,
+    "lineCurrentA": 17.36441827280791,
+    "sourceRealPowerW": 12030.42163241467,
+    "realLossW": 30.421632414675457,
+    "loadLineVoltageV": [
+      399.3984713015354,
+      398.6961806124238
+    ],
+    "carrierRouteLengthM": [
+      4,
+      5.6
+    ],
+    "independentSingleFeederVoltageV": 399.74984355438175,
+    "backupUpperDutyA2S": 9322368.77350789,
+    "declaredAllowableDutyA2S": 6250000,
+    "upperUtilization": 1.4915790037612624,
+    "normalStatus": "pass-given-inputs",
+    "declaredAllChecksPassed": false,
+    "productionStatus": "requires-correction",
+    "approved": false
+  },
+  "delivery": {
+    "files": 103,
+    "manifestHashes": 102,
+    "taskReferenceSheets": 16,
+    "taskTables": 7,
+    "bytes": 8998373,
+    "sha256": "5312089f0a0b9d7c24b6d69a0f3c3e07ba3c013a9b832fae13650a73ad0b092f",
+    "crcPassed": true,
+    "allDXFReadback": 28,
+    "ezdxf": "1.4.4",
+    "auditErrors": 0,
+    "auditFixes": 0,
+    "copyEditReopenDeltaMm": 10,
+    "editedReferenceSheet": "drawings/electrical/radial-load-015.dxf",
+    "originalUnchanged": true
+  },
+  "negativeCases": [
+    "missing exact project binding/object reference",
+    "stale revision or digest",
+    "duplicate equipment/carrier ID",
+    "missing source",
+    "disconnected declared port",
+    "inconsistent conductor rating",
+    "insufficient backup rectangle",
+    "all supplied checks passing remains diagnostic; downstream blocked"
+  ],
+  "retainedFailure": "Independent DXF audit first script assumed all source references had diagramId and raised KeyError after all 28 initial DXF audits; corrected selection to use get('diagramId'), reran successfully without any product/gate change.",
+  "limitations": [
+    "Git direct DNS failed; source archive and generated vendor restored, not native full checkout or local full root CI",
+    "reference diagnostic only; actual cable geometry, material and manufacturer qualification, fire coordination, pricing, unbalanced loads and regulatory approval remain incomplete",
+    "No private project data, Exchange pilot, formal activation or publication-policy change"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "workPackage": "WP-012",
+  "requirements": ["REQ-016", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-008"],
+  "baseline": "cf37592827156c6ff7c4943ce1197635a6c89bfb",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7639367744",
+  "data": "public synthetic only",
+  "model": "Fixed selected vessel with a rigid uniform-liquid inventory and ideal polytropic bladder; same-elevation lossless connection at one loop reference node with zero branch flow in each steady state. Reuse the two merged specialist solvers unchanged; cold/hot density and reference pressure derived from the same vessel input/result, four mandatory cold/hot specified-flow/pump-off cases, same vapour pressure within each thermal state. Joint selection usable only when vessel and all four pressure envelopes pass. No hot-state pressure invented when gas space is exhausted or pressure is outside the supported domain.",
+  "acceptance": {"mixedTolerance": 1e-10, "reference": "direct gas law and conserved liquid mass plus independently accumulated edge pressure differences", "nearLimit": "retain requires-review; no change to existing pressure/volume gates"},
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/hvac/vessel-loop-coupling.test.mjs",
+    "firstRun": {"passed": 5, "failed": 0, "tapSHA256": "c98bad24f527b3368f9094fb005cefd4663dfef279af9f0fb742ae803be09e6a"},
+    "retainedFailures": [
+      {"passed": 5, "failed": 1, "exit": 1, "localSourceBlob": "948e84e1b1fa8f5b379032fcbe071c77805544fd", "tapSHA256": "95986986042e8199987138d7d74ad4a8a2772815e03f5f79bd85a7fcfbb54c56", "test": "one thermal state must not have conflicting vapour pressures, and squared-flow underflow cannot pass", "failure": "Missing expected exception at first assertion (same thermal state with 3000/4000 Pa vapour pressures)", "correction": "Require matching vapour pressures within a thermal state."},
+      {"passed": 5, "failed": 1, "exit": 1, "localSourceBlob": "72c8fa3588109b8c36974ce312da03061972df0f", "tapSHA256": "c147e6cc9c97738675eda9a5d8f0d7250d39e6b6ddc6640529fdc46d30ed3866", "test": "one thermal state must not have conflicting vapour pressures, and squared-flow underflow cannot pass", "failure": "Missing expected exception at second assertion (positive 1e-200 kg/s flow with unrepresentable squared volumetric flow)", "correction": "Require positive representable squared volumetric flow for specified-flow cases; no thresholds relaxed."}
+    ],
+    "final": {"passed": 6, "failed": 0, "tapSHA256": "951586dcd0539ef1784428eb125d6a53965a0d832f91b3ac7864516e7f0b4ebd"},
+    "independentSamples": 128,
+    "steadyCasesCompared": 512,
+    "invalidMutationsRejected": 20,
+    "additionalRegressionRejections": 2,
+    "maxAbsolutePressureErrorPa": 3.4924596548080444e-10,
+    "maxHotReferencePressureErrorPa": 3.4924596548080444e-10,
+    "maxPumpDifferentialErrorPa": 5.820766091346741e-11,
+    "maxLiquidMassErrorKg": 4.547473508864641e-13,
+    "maxEnergyResidualM": 9.769962616701378e-15,
+    "sourceBlob": "e277023a51516aeb8423206d336300dbbc76efe3",
+    "testBlob": "c8f0dc31563f046f275c13f57d1f631bb8a05822",
+    "planning": {"npm run plan:check": 254, "npm run plan:render -- --check": 254, "reason": "ENOENT package.json in partial checkout; not passed", "fullRootRegressionExecuted": false}
+  },
+  "syntheticExample": {"circuitVolumeM3": 2, "selectedVesselVolumeM3": 0.3, "minimumVesselVolumeM3": 0.2022280304772909, "coldDensityKgM3": 998, "hotDensityKgM3": 972, "coldReferenceAbsPa": 250000, "hotReferenceAbsPa": 336964.96951813117, "highestNodeElevationM": 20, "nodeMinimumAbsPa": 60000, "caseOrder": ["cold:specified-flow", "cold:pump-off", "hot:specified-flow", "hot:pump-off"], "highestNodeAbsPa": [200700.6012024048, 50400, 296885.9571724522, 142564.96951813117], "maximumNodeAbsPa": [450400.80160320643, 250000, 542726.2863905592, 336964.96951813117], "vesselStatus": "pass-given-inputs", "jointStatus": "fail", "reason": "Cold pump-off pressure below the explicit 60 kPa node limit. Vessel-alone pass must not be treated as system pass."},
+  "sourceRecovery": {"gitLsRemoteExit": 128, "exactSignedCommitReconstructed": true, "worktree": "detached no-checkout at exact HEAD, fetched dependency bytes verified against main blobs", "dependencyBlobs": {"dist/core/hvac/closed-expansion-vessel.js": "cf4331f44b8d9c7a50317d8fca72146b98ac0b98", "dist/core/hvac/closed-loop-pressure-envelope.js": "5ccc2187ed84209915643f4d6ff156b3be1beaaa"}},
+  "limitations": ["Partial source recovery, not complete repository checkout; exact-source CI and shared root registration by integration owner still required.", "Uniform density in each thermal state and fixed vessel connection datum, fixed vessel selection, prescribed flow, no branch network or dynamic pump/pressure solution.", "No actual manufacturer, pressure relief, NPSHr, transient, physical model/BIM connection qualification, real project data, regulatory or construction approval. Source labels are declarations, not verification."]
+}

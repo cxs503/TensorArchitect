@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-11",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "base": "fdf038c0d9fdcf09ae58c12efbf6032b5cffe047",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7603360163",
+  "publicSyntheticOnly": true,
+  "method": "Fixed radial supply tree and specified fan/drive mode curves; cache each steady mode with merged solveFanSupplyTree, evaluate independent terminal demand in each contiguous UTC hour, with explicit no-passive-flow off state. Unknown modes and insufficient individual terminal service cannot yield service-complete annual electricity. Known partial energy is separately labeled.",
+  "acceptance": {
+    "maxNormalizedError": 1e-10,
+    "fullYears": [
+      8760,
+      8784
+    ],
+    "unknownAndUnmetNeverPass": true
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/energy/hourly-terminal-fan-duty.test.mjs",
+    "tests": 4,
+    "pass": 4,
+    "fail": 0,
+    "skip": 0,
+    "independentAnalyticCases": 250,
+    "invalidInputsRejected": 20,
+    "maxNormalizedError": 9.146666658301758e-14,
+    "sourceBlob": "c41dd5a96a017501c845f5afaeced412da7b6f08",
+    "testBlob": "573a427233907e321d2a390621ae6fa93ade4554",
+    "dependencyBlobs": {
+      "fan-supply-tree.js": "8f6346d204e62fc468c29eb772d3a74c7339348b",
+      "fan-system-operating-point.js": "8d9a08b0e3234fadada71597d7972eb0e39c18f4",
+      "pressure-driven-supply-tree.js": "95b4d20f88e63563369faa98bfde84b2510d2254"
+    }
+  },
+  "reference": "Independent analytic positive quadratic root Q=2P0/(m+sqrt(m^2+4KP0)), K=85/9, branch Q/3 and 2Q/3, electric power=KQ^3/(fan efficiency*drive efficiency). Seed 7241 varies pressure, flow and two efficiencies for 250 cases. Complete annual energy ledger, off and demand-independent failure checked.",
+  "examples": {
+    "commonYearKWh": 1638.6664751704186,
+    "leapYearKWh": 1643.1559723626672,
+    "knownOffKWh": 43.8,
+    "unknownHoursInCoverageFailure": 4380,
+    "terminalDeficitM3DuringOffDemand": 720
+  },
+  "limitations": [
+    "Single constant-density fixed radial tree and explicitly supplied steady-mode curves only. No automatic control, speed extrapolation, passive off flow, thermal comfort, full building energy/carbon or code approval.",
+    "DNS git ls-remote exit128; exact baseline dependency blobs verified in independent local snapshot worktree, not full repository. Full plan checks and CI not executed locally; shared registration and BIM/energy ledger binding owned by integration lead."
+  ]
+}

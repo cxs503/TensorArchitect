@@ -1,0 +1,11 @@
+{
+  "base": "9298186594087d5e32b8520384f6a6309bf474ab",
+  "sourceArtifact": 16608552143,
+  "artifactSHA256": "d85ec555347714791d344a299cbd7334af0e7b4c3bf18dc72ca144d2630e2408",
+  "claim": 271,
+  "scope": "public synthetic actual binary DXF to local production controller and ZIP; no real project or production mutation",
+  "environment": "Node 22.16.0, Python with ezdxf 1.4.4",
+  "command": "python tests/project-acceptance/test_dxf_reviewed_floor_production_handoff.py",
+  "result": {"testsPassed": 1, "workbenchRejected": 8, "cliRejected": 7, "nativeObjects": 10, "files": 20, "identicalArchiveMembers": 20, "receiptHashes": 19, "dxfReadbacks": 5, "beforeRebind": ["stale", "blocked", "calculated"], "afterExplicitRebind": ["calculated", "calculated", "calculated"]},
+  "limits": "Actual Node controller and archive, not DOM/browser acceptance. No global BIM replacement, automatic project save, cloud write, professional approval, or live deployment. Full exact PR CI required."
+}

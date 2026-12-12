@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-11",
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "b6b3df23a43c7538c20d54148a4dbe8dd8065b40",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7614102056",
+  "scope": "Public synthetic fixed-speed quadratic parallel pump branches, ideal nonreturn valves, common datum, quadratic downstream demand. No dynamic tank, arbitrary hydraulic network, NPSH, equipment selection certification, or regulation approval.",
+  "method": "Bracket common header by pump maximum-flow curve coverage and maximum shutoff head. Bisect monotone header-system residual; calculate each active branch flow, head and loss. Independent total-flow bisection and identical-pump closed form.",
+  "units": "flow m3/s, head m, coefficients m/(m3/s)^2",
+  "command": "node --test tests/plumbing/parallel-pump-duty.test.mjs",
+  "node": "v22.16.0",
+  "localExecution": "Isolated specialist source snapshot; git ls-remote DNS failed exit 128. No full checkout, root registration or local planning checks executed.",
+  "sourceBlob": "38cc17bf388c9f73baddfb0e2e7ca486f5013a36",
+  "testBlob": "1da64655adbcb97677d8443dc2aad170e84e61e3",
+  "runs": [
+    {
+      "passed": 5,
+      "failed": 0,
+      "durationMs": 154.312783
+    },
+    {
+      "passed": 5,
+      "failed": 0,
+      "durationMs": 106.875956
+    }
+  ],
+  "acceptance": {
+    "normalizedEnergyResidualMax": 1e-10,
+    "referenceComparisonTolerance": 1e-10
+  },
+  "results": {
+    "identicalPumpCases": 8,
+    "heterogeneousCases": 160,
+    "invalidInputsRejected": 15,
+    "maxReferenceErrorMixedAbsoluteFlowNormalizedHead": 6.439293542825908e-15,
+    "maxNormalizedHeadResidual": 5.700494435084366e-14,
+    "example": {
+      "pump": {
+        "shutoffHeadM": 30,
+        "pumpCoefficient": 1000,
+        "branchCoefficient": 100,
+        "maximumFlowM3S": 0.15,
+        "minimumFlowM3S": 0
+      },
+      "system": {
+        "staticHeadM": 5,
+        "coefficient": 200
+      },
+      "requiredFlowM3S": 0.2,
+      "requiredHeaderHeadM": 10,
+      "combinations": [
+        {
+          "enabled": 1,
+          "flowM3S": 0.1386750490563073,
+          "headM": 8.846153846153847,
+          "status": "fail"
+        },
+        {
+          "enabled": 2,
+          "flowM3S": 0.22941573387056177,
+          "headM": 15.526315789473685,
+          "status": "pass-given-inputs"
+        },
+        {
+          "enabled": 3,
+          "flowM3S": 0.2785430072655778,
+          "headM": 20.517241379310345,
+          "status": "pass-given-inputs"
+        }
+      ]
+    }
+  },
+  "integration": "Keep draft; integration owner must register tests in shared root wrapper in proposed source and verify exact CI before merge. No deployment."
+}

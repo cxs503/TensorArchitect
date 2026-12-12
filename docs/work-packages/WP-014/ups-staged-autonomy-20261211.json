@@ -1,0 +1,56 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-019",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "67392a0dd5dd28f371655ec70ac72f44c586b013",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7607079901",
+  "data": "public synthetic only",
+  "method": "Piecewise constant specified AC active/apparent loads; DC draw P/eta+auxiliary; usable energy explicitly supplied for applicable duty, no recharge. Independent prefix-integral intersection.",
+  "acceptance": {
+    "maxNormalizedError": 1e-10,
+    "completeService": "all W/VA ratings and energy demand met, no overload-response prediction"
+  },
+  "execution": {
+    "command": "node --test tests/intelligent/ups-staged-autonomy.test.mjs",
+    "runtime": "Node v22.16.0",
+    "runs": [
+      {
+        "passed": 5,
+        "failed": 0
+      },
+      {
+        "passed": 5,
+        "failed": 0
+      }
+    ],
+    "independentCases": 250,
+    "completeCases": 61,
+    "noncompleteCases": 189,
+    "invalidInputsRejected": 20,
+    "maxNormalizedError": 3.7205059531445326e-16,
+    "example": {
+      "usableBatteryWh": 1000,
+      "requiredDcWh": 1040,
+      "firstEnergyShortfallH": 2.8461538461538463,
+      "energyOnlyUncoveredAcWh": 30.76923076923077,
+      "energyBalanceResidualWh": 0
+    },
+    "sourceBlob": "80c75aae2f61d8e7f49d95fc8d491bd0a9c973f0",
+    "testBlob": "bcbe395493be3955a93febf67f719841b964f1f9",
+    "localScope": "isolated new-file synthetic Git worktree; not full remote checkout",
+    "fullPlanningGate": "not run locally: git ls-remote failed DNS exit 128",
+    "ci": "not yet executed for proposed commit"
+  },
+  "limitations": [
+    "No battery chemistry, temperature/aging/discharge curves, AC waveform, transient/overload response, charger or redundancy model. Usable DC energy must be independently justified; energy-only shortfall is conditional on rating compliance.",
+    "No normative or construction approval; actual UPS selection and binding to network/loads and BIM remain integration work.",
+    "Shared root registration owned by integration owner; prior PR141 actual TAP had 1896 pass and one registration failure (run 48687477995 artifact 16475837010)."
+  ]
+}

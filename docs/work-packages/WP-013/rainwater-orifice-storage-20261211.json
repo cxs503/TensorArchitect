@@ -1,0 +1,27 @@
+{
+  "workPackage": "WP-013",
+  "requirements": ["REQ-017", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-008"],
+  "scope": "Synthetic constant-area tank with ideal point-orifice square-root discharge, atmospheric free outlet and ideal instantaneous overflow at crest. Orifice centre is the storage datum; finite opening partial submergence, tailwater, dead storage, actual spillway hydraulics, rainfall-runoff and design approval are excluded.",
+  "baseline": "644c53680142a9ca94a46aa941d4c1c215ceb648",
+  "branch": "agent/mep/rainwater-orifice-storage-20261211",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7601838071",
+  "sourceBlob": "2acaf7bb35faebcf841c728a284225eb9e3f24d9",
+  "testBlob": "c3b0a50cf4eb4d436d17925388a6d715d330a4a9",
+  "method": "x=sqrt(h/H), u=Qin/Qcap, tau=Qcap*t/(2*Vmax). Monotone implicit integrated state equation; explicit emptying/equilibrium/crest events. Independent analytic outlet integral avoids cancellation; stable transport balance and stock balance are checked separately. Inputs include explicit geometry, outlet, gravity and interval sources. Numerical support bounds are not engineering or regulatory limits.",
+  "verification": {
+    "command": "node --test tests/plumbing/rainwater-orifice-storage.test.mjs",
+    "node": "v22.16.0",
+    "thresholdMaxNormalizedError": 1e-10,
+    "testsPassed": 5,
+    "testsFailed": 0,
+    "independentCases": 250,
+    "independentMethod": "4096-panel composite Simpson integration of dt/dx and Qout*dt/dx over manufactured filling/draining endpoints; closed-form drain, steady and crest examples; subdivision invariance.",
+    "maxNormalizedError": 6.8260494146639814e-15,
+    "invalidCasesRejected": 20,
+    "crestExample": {"timeToFullS": 6.218604324326587, "spillM3": 3.0000000000000124, "finalStorageM3": 2.5, "massResidualM3": -1.7763568394002505e-15},
+    "shortIntervalExample": {"outletM3": 0.0015657785603212264, "independentM3": 0.0015657785603212264},
+    "retainedFailure": {"testsPassed": 4, "testsFailed": 1, "calculatedM3": 0.0015657693147659302, "referenceM3": 0.0015657785603212264, "normalizedError": 9.24555529618204e-9, "cause": "Subtracting nearly equal large storage volumes to compute small discharge", "correction": "Independent stable analytic outlet integral; unchanged 1e-10 threshold; regression retained and passed."}
+  },
+  "limits": "Public synthetic only. No real-project or regulatory acceptance. Git DNS exit 128 prevented complete remote checkout; local isolated worktree contains only new files, not a complete baseline. Full planning gates and root registration require integration owner and exact CI. PR #133 shared root registration planning failure separately escalated, not changed here."
+}

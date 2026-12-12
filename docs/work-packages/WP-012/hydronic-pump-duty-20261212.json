@@ -1,0 +1,10 @@
+{
+  "baseline": "34f34801e7b8adbbd0c57c8a0934c903b6582408",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7631585224",
+  "workPackage": "WP-012", "requirements": ["REQ-016", "REQ-022", "REQ-032"], "scenarios": ["SCN-003", "SCN-009"],
+  "method": "Specified closed-loop regulated interval duty: Q=massFlow/density, differential=terminal differential+K*Q^2, hydraulic power=Q*differential; duty-qualified interpolated wire-to-water efficiency and explicit auxiliaries. No static building elevation credit or penalty.",
+  "execution": {"node": "v22.16.0", "command": "node --test tests/energy/hydronic-pump-duty.test.mjs", "runs": ["6/6", "6/6"], "referenceCases": 128, "invalidInputsRejected": 14, "mixedTolerance": 1e-10, "maxAbsoluteElectricWhDifference": 8.526512829121202e-14, "maxAbsoluteEnergyResidualWh": 4.263256414560601e-14},
+  "synthetic": {"durationS": 5400, "runningFlowKgS": 5, "runningDifferentialPa": 30000, "runningHydraulicW": 150, "hydraulicWh": 150, "electricWh": 297.75, "lossWh": 147.75, "peakElectricW": 296.25},
+  "negativeCases": ["out-of-domain flow", "pressure capacity", "electric capacity", "exact limit review", "zero head without characterization", "off standby capacity", "time gap", "static lift rejected"],
+  "limitations": ["Public synthetic only; no verified manufacturer performance, network/control solution, actual head/flow selection, inrush, annual coverage, code or construction approval.", "Git DNS exit 128; exact signed baseline object reconstructed and hash matched, detached no-checkout worktree created. No full checkout, local plan gates or root regression. Integration owner registers nested suite and runs exact full CI."]
+}

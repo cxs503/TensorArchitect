@@ -1,0 +1,113 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSha": "bb17384fa17a2797caae982e644ca82044ff2bf2",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7641322427",
+  "sample": "public synthetic only",
+  "method": "Single-source unloaded radial TN-S A-PE RMS prospective fault; one metallic return. Path sums of explicit nonnegative resistance/reactance intervals of supply, phase, PE and fault; minimum current uses lower voltage and upper loop impedance, maximum uses upper voltage and lower loop impedance. Integer mV/mOhm input, exact BigInt square comparison for floor/ceil in mA. Existing monotone conservative time selectivity kernel reused without interpolation/extrapolation. Per scenario check every series device breaking capacity, nearest device full-clearing upper bound and all ancestor minimum-operation versus nearest full-clearing bounds. Missing node scenario, missing coverage, outside current domain or failed provided bound prevents overall pass.",
+  "scope": "1–100 radial edges, one declared fault scenario per non-source node, independent nonnegative R/X ranges, supplied source labels and monotone non-current-limiting time envelopes, explicit capacities and limits. No parallel return, multiple sources, preload, current-limiting equipment, backup clearing or arc-flash assessment; no manufacturer's coordinated-combination certification, normative compliance or construction approval. Input bounds must be qualified by project engineer. No 100-node scale benchmark.",
+  "acceptance": {
+    "independentCornerCases": 128,
+    "roundingSlackMA": "strictly less than 1 mA on each outward bound",
+    "tests": "independent direct corner formula, exact integer boundary, branch order and lateral isolation, nonadjacent ancestor failure, curve coverage, capacity, clearing, missing scenario, unsupported domain, invalid topology and input."
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "command": "node --test tests/electrical/radial-tns-protection.test.mjs",
+    "exitCode": 0,
+    "passed": 7,
+    "failed": 0,
+    "corner": {
+      "cases": 128,
+      "maxSlackMA": 0.9990957413101569
+    },
+    "invalidCasesRejected": 20,
+    "nominal": {
+      "voltageMV": [
+        220000,
+        240000
+      ],
+      "marginUS": 30000,
+      "results": [
+        {
+          "node": "a",
+          "minMA": 2386235,
+          "maxMA": 3909293,
+          "clearingUS": 310000,
+          "gapsUS": []
+        },
+        {
+          "node": "b",
+          "minMA": 1210601,
+          "maxMA": 1703199,
+          "clearingUS": 190000,
+          "gapsUS": [
+            [
+              "d1",
+              100000
+            ]
+          ]
+        },
+        {
+          "node": "c",
+          "minMA": 706377,
+          "maxMA": 920623,
+          "clearingUS": 70000,
+          "gapsUS": [
+            [
+              "d1",
+              220000
+            ],
+            [
+              "d2",
+              100000
+            ]
+          ]
+        },
+        {
+          "node": "d",
+          "minMA": 1091505,
+          "maxMA": 1492556,
+          "clearingUS": 130000,
+          "gapsUS": [
+            [
+              "d1",
+              160000
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  "blobs": {
+    "source": "513eb8f0f5556cf489a76a389fecfa46a5f2fcb5",
+    "test": "31d885c85d86c61b20ca7a7ac0947e8fa65e9606",
+    "reusedProtection": "c7539888e34200db81a9e6d4875a1633b10e38e8"
+  },
+  "localLimitations": {
+    "gitLsRemote": {
+      "exitCode": 128,
+      "error": "Could not resolve host: github.com"
+    },
+    "isolatedLocalDirectory": true,
+    "fullGitWorktree": false,
+    "planCheck": {
+      "exitCode": 1,
+      "error": "Missing script: plan:check"
+    },
+    "planRenderCheck": {
+      "exitCode": 1,
+      "error": "Missing script: plan:render"
+    },
+    "rootRegression": "not executed",
+    "exactCi": "not yet verified"
+  },
+  "integration": "Integration owner to register nested test and bind current model/circuit, qualified device/impedance/fault source, project revision and task/output artifacts. No shared changes, no worker merge/deployment."
+}

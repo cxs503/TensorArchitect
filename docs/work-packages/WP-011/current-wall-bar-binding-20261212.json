@@ -1,0 +1,69 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenario": "SCN-008",
+  "baseline": "9298186594087d5e32b8520384f6a6309bf474ab",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7648745845",
+  "closedGap": "Current native authored wall geometry to replayed wall bar schedule and editable axes/quantities; no shared production registration.",
+  "source": "Public synthetic native authored wall, explicitly sourced synthetic structural cases and candidate inputs; no private materials.",
+  "execution": {
+    "node": "22.16.0",
+    "firstRun": {
+      "command": "node --test tests/structural-detailing/rc-wall-membrane-bar-schedule.test.mjs",
+      "pass": 5,
+      "fail": 0
+    },
+    "related": {
+      "command": "node --test tests/structural/coupled-plate-wall-action-schedules.test.mjs tests/structural-detailing/rc-wall-membrane-bar-schedule.test.mjs tests/structural/bim-rectangular-plate.test.mjs",
+      "pass": 13,
+      "fail": 0
+    },
+    "planning": [
+      "npm run plan:check passed (local manifest, no PR diff check)",
+      "npm run plan:render -- --check passed"
+    ],
+    "newTests": 2,
+    "positiveConfigurations": 4,
+    "negativeOrBlockedCases": 8,
+    "dimensionsM": [
+      2,
+      3,
+      0.1
+    ],
+    "netVolumeM3": 0.6000000000000001,
+    "areaM2": 6,
+    "barCount": 54,
+    "lengthMm": 128380,
+    "massKg": 79.15109173031703,
+    "independentMassFormula": "pi*25*128380*7850/1e9",
+    "maxRelatedRelativeMembraneError": 2.3078428057488056e-14,
+    "originsM": [
+      15,
+      16,
+      0
+    ],
+    "testedBlobHashes": {
+      "solver": "4437c74f16cdfa97ad5cc07af0dac1a35d207f9f",
+      "test": "b13e531b32dcbeaef21f1f7c9cddd58ac122a088"
+    },
+    "matchedExistingDependencyBlobs": 27,
+    "rootRegistrationBlob": "7cc681c86fa32a51690081118bf003b77a19eecc"
+  },
+  "recovery": {
+    "artifactId": 16605213608,
+    "sha256": "afa074483e36df2c33500dd2c8c9f72f9f5fb3729c4d98dc7b1e7471ac484114",
+    "checksumCount": 10,
+    "crc": "outer/assets/source/vendor clean",
+    "gitDirectExit": 128,
+    "localTree": "isolated archive recovery, not complete fixed-main worktree"
+  },
+  "limits": [
+    "Selected wall geometry only, not other analysis objects or actual engineering conditions.",
+    "Only native authored axis-aligned solid wall, no layers/openings; no code capacity, wall bending, compression resistance, anchorage, full load case or physical BIM insertion.",
+    "No formal drawing, integration or whole-building acceptance. Owner must register unified project task and same-baseline CAD/BIM/report/quantity outputs after exact current CI. No merge/deploy/private input."
+  ]
+}

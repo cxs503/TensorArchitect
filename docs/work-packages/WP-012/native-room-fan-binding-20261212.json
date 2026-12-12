@@ -1,0 +1,96 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSha": "9298186594087d5e32b8520384f6a6309bf474ab",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7648729313",
+  "integrationFeedback": "https://github.com/cxs503/TensorArchitect/issues/271",
+  "closedGap": "Existing selected room service accepts only project.spaces; allow native authored room IDs and normalized net profiles/holes without creating duplicate rectangular proxies. Preserve existing room load, airflow and fan calculation.",
+  "method": "Active legacy and authored rooms from the normalized same project. Use current authored profile and holes (including wall-derived normalized profile), same building-local terminal center and level; use shared pointInWalkableSpace and refuse centers within 1e-7 m of profile/hole edges, reject ambiguous same-level center in another active room. Use authored clear height. Bind room geometry kind and hash, retain existing rectangular coverage fields for active rooms, separately list uncovered native rooms and total object coverage. No full-envelope or overlap certification, no new demand or equipment defaults.",
+  "sourceRecovery": {
+    "artifact": 16606197718,
+    "archiveSHA256": "9c731dd5ee860c710e06ebfa295a086d868c3d6a649cbd80b116548a5c1c04dd",
+    "crc": "outer/assets/source/vendor passed",
+    "recoveredRevision": "304a0749d41d79a501002b372d7700ce8b955e11",
+    "comparison": "Fixed main ahead by 1 commit, five changed paths: reviewed-floor-handoff.js, DEVELOPMENT_STATE.md, WP-004 handoff evidence, handoff CLI and Python acceptance; none imported by the specialist or focused regression. Old source/test git hashes equal fixed-main blobs.",
+    "gitDns": "exit 128 Could not resolve host github.com",
+    "localWorktree": "isolated extracted public source and vendor, not exact complete Git checkout"
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "specialist": {
+      "command": "node --test tests/hvac/room-fan-service-delivery.test.mjs",
+      "passed": 6,
+      "failed": 0,
+      "tapSHA256": "34692e626d318d5f1aac1560a3ee53c8b6ece1a2dff12256dde61fe4569bf136"
+    },
+    "focused": {
+      "command": "node --test tests/hvac/room-fan-service-delivery.test.mjs tests/project-tasks/fan-tree-production.test.mjs",
+      "passed": 14,
+      "failed": 0,
+      "tapSHA256": "0d6f26dfdfaa7e389ce769d8b108734f3168c3d658e7b1217d4d55122faa6998"
+    },
+    "broader": {
+      "command": "node --test tests/hvac/room-fan-service-delivery.test.mjs tests/project-tasks/fan-tree-production.test.mjs tests/bim-authoring.test.mjs",
+      "passed": 24,
+      "failed": 2,
+      "failures": [
+        "independent GEOS and native OCC verify changed slanted walls, voids, clear-space offsets, layer quantities and IFC",
+        "native OCC measures stair slabs and verifies hosted IFC void/flight relations after polygon replacement"
+      ],
+      "error": "ModuleNotFoundError: No module named 'ifcopenshell'",
+      "tapSHA256": "496cd066a1726859a6ad6ea62835f7fb4b925467832fb5bf14ae4c38567d4dea"
+    },
+    "planning": {
+      "commands": [
+        "npm run plan:check",
+        "npm run plan:render -- --check"
+      ],
+      "result": "both passed on recovered older tree; not full precise current base or PR check"
+    },
+    "independent": {
+      "legacyNetworks": 16,
+      "legacyRoomCases": 32,
+      "maxRelativeError": 3.101604376754243e-16,
+      "nativeLProfileAndHolePoints": 36,
+      "explicitNativeGateCases": 9,
+      "wallDerivedProfile": "independent +/-0.9 m net offsets, wall thickness edit changes source hash",
+      "uncoveredNative": "additional upper room retained as uncovered",
+      "status": "specialist and focused passed; broader failed as recorded"
+    }
+  },
+  "blobs": {
+    "previousSource": "303e2d136f1b658caa5b9a0fcde5f872954bda0a",
+    "previousTest": "a79f82d553ef7a51ea4331a3e2a69213032dd954",
+    "source": "a3083bdd3e301d898850d7f53457e7a51ee09252",
+    "test": "512be4f6cc0f744ea69dcaa6fa0b542bd4c303b6"
+  },
+  "actualReferenceExport": {
+    "sample": "public synthetic L profile with hole replacing one legacy rectangular room, second legacy room remains",
+    "roomId": "native-room",
+    "terminalId": "t0",
+    "roomSHA256": "c7d91a98f9881a227e265aeeccf48c2eeaf13b49fc2bd27d9a992a2d04a813cf",
+    "requiredFlowM3S": 0.1,
+    "actualFlowM3S": 0.8297043043848707,
+    "otherRoomRequiredFlowM3S": 0.1009260916837642,
+    "otherRoomActualFlowM3S": 1.6594086087697415,
+    "uncoveredRectangular": 20,
+    "uncoveredAuthored": 0,
+    "referenceDXF": 10,
+    "referenceSVG": 10,
+    "tables": 4,
+    "archiveFiles": 28,
+    "manifestEntries": 27,
+    "archiveBytes": 46049,
+    "archiveSHA256": "8c0a2e417a8771c4012210a60f62985bfb4823acd058bd0946910ac96b6d7937",
+    "cadAudit": "all ten read and audited without errors or fixes; first LINE of one reference drawing edited +10 drawing units on copy, saved and reopened; all 27 manifest SHA256 and ZIP CRC passed",
+    "limitation": "export from specialist directly, not native project task production. No new balancing, outdoor air, coil sizing or room equilibrium; overdelivery intentionally retained."
+  },
+  "handoff": "Integration owner must extend production task room references/scope metadata, validate native room identity through workspace/task/catalog, source-digest invalidation and same-task deliverables; current integration declares selected-rectangular-rooms-only. #267 exact runs 48949681651/48949676195 failure; do not merge early. Existing specialist suite already registered; full exact CI still required. No shared changes or private data, merge or deployment; no real project or engineering approval."
+}

@@ -1,0 +1,106 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSha": "830547c8425a0ad0a2022535900cf767c165ccd9",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7641893513",
+  "sample": "public synthetic only",
+  "method": "Recompute existing radial TN-S A-PE protection screen from complete network input. All fault-path phase and PE conductor bindings must be explicit. For each current interval split at the terminal device curve knots, use the left monotone full-clearing upper-time anchor and right current bound; check point values too. Do not interpolate log-log time curves or infer equipment data. Supplied RMS upper-bound factor, section (milli-mm2), k (milli A sqrt(s)/mm2), prospective current (mA) and clearing time (us); exact BigInt numerator I_mA^2 * t_us * factor_permille^2 over 10^18, compare with (section_milli*k_milli)^2*10^6 using integer arithmetic. Reports approximate display values and exact numerator; fail-closed on missing fault scenario along all affected paths, unproven protection, missing curve coverage, capacity or duration. A conservative failed upper bound is not proof of physical failure.",
+  "scope": "Single source radial unloaded TN-S A-PE with one metallic PE return, terminal device non-current-limiting monotone clearing bounds, explicit material/temperature-applicable k and duration qualified by caller. No backup failure clearing, parallel return, current-limiting let-through, installed equipment certification, phase-phase/three-phase faults, normal load ampacity or voltage-drop section optimization. No statutory compliance or construction approval. 100-edge inherited cap not independently scale-tested.",
+  "acceptance": {
+    "independentConstantRectangles": 128,
+    "relativeError": 1e-12,
+    "exactIntegerBoundary": true,
+    "tests": "Interior time-curve knot governing, downstream fault governing shared trunk, lateral isolation, complete binding, missing scenarios block affected paths, curve coverage and protection failures, adiabatic duration, exact equal and just-below allowable capacity."
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "initialSpecialist": {
+      "command": "node --test tests/electrical/radial-thermal-duty.test.mjs",
+      "passed": 5,
+      "failed": 0,
+      "note": "Initial run before adding missing-descendant-path propagation and downstream governing case."
+    },
+    "finalCombined": {
+      "command": "node --test tests/electrical/{radial-thermal-duty,radial-tns-protection}.test.mjs",
+      "exitCode": 0,
+      "passed": 13,
+      "failed": 0,
+      "specialist": 6,
+      "priorRegression": 7
+    },
+    "independent": {
+      "cases": 128,
+      "maxAbsoluteErrorA2S": 1.7462298274040222e-10,
+      "invalidNewCasesRejected": 10,
+      "priorInvalidCasesRejected": 20,
+      "priorCornerCases": 128,
+      "priorMaximumOutwardRoundingSlackMA": 0.9990957413101569
+    },
+    "nominal": {
+      "sectionMM2": 25,
+      "kASqrtSPerMM2": 100,
+      "factor": 1,
+      "allowableI2tA2S": 6250000,
+      "scenarios": [
+        {
+          "node": "a",
+          "lowerMA": 1571428,
+          "upperMA": 2000000,
+          "upperUS": 800000,
+          "exactNumerator": "3200000000000000000000000",
+          "upperI2tA2S": 3200000
+        },
+        {
+          "node": "b",
+          "lowerMA": 916666,
+          "upperMA": 1333334,
+          "upperUS": 100000,
+          "exactNumerator": "177777955555600000000000",
+          "upperI2tA2S": 177777.9555556
+        },
+        {
+          "node": "c",
+          "lowerMA": 916666,
+          "upperMA": 1333334,
+          "upperUS": 80000,
+          "exactNumerator": "142222364444480000000000",
+          "upperI2tA2S": 142222.36444448
+        }
+      ],
+      "governingRequiredSectionMM2": 17.88854381999832,
+      "governingUtilization": 0.512
+    }
+  },
+  "blobs": {
+    "source": "577ccfb2e0c5f60700032d7a4d014d61d07e3383",
+    "test": "c047b513de58b4c7f6a6732076c7239eea563ed4",
+    "reusedProtection": "513eb8f0f5556cf489a76a389fecfa46a5f2fcb5",
+    "reusedSelectivity": "c7539888e34200db81a9e6d4875a1633b10e38e8"
+  },
+  "localLimitations": {
+    "gitLsRemote": {
+      "exitCode": 128,
+      "error": "Could not resolve host: github.com"
+    },
+    "isolatedLocalDirectory": true,
+    "fullGitWorktree": false,
+    "planCheck": {
+      "exitCode": 1,
+      "error": "Missing script: plan:check"
+    },
+    "planRenderCheck": {
+      "exitCode": 1,
+      "error": "Missing script: plan:render"
+    },
+    "rootRegression": "not executed",
+    "exactCi": "not yet verified"
+  },
+  "integration": "Integration owner to register specialist test and bind current model/circuit, sourced conductor k, section, duration and RMS upper-bound assumptions, terminal protection and output artifacts. No shared edits or worker merge/deployment."
+}

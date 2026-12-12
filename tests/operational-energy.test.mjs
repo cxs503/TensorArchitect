@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import './energy/fan-minimum-run-dispatch.test.mjs';
 import {MAX_OPERATIONAL_ENERGY_STEPS, normalizeOperationalEnergyInput, calculateOperationalEnergy, compareOperationalEnergy, exportOperationalEnergyHTML} from '../dist/core/operational-energy.js';
 
 const fixture = name => JSON.parse(fs.readFileSync(new URL('../examples/engineering/energy-' + name + '.json', import.meta.url), 'utf8'));
@@ -226,4 +227,12 @@ test('printable report recalculates inputs, escapes text and preserves all inter
 
 // Integration: include merged specialist regressions in the existing root gate.
 import './energy/cooling-performance.test.mjs';
+
+// Integration: include specialist suite in the existing root regression gate.
 import './energy/hourly-fan-duty.test.mjs';
+
+// Integration: exercise per-terminal annual fan service in the normal root gate.
+import './energy/hourly-terminal-fan-duty.test.mjs';
+
+// Integration: register the terminal fan mode optimization regression.
+import './energy/terminal-fan-mode-optimization.test.mjs';

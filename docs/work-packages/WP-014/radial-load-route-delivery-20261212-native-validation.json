@@ -1,0 +1,114 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSha": "884f723d5b8be8501524ac348a6a60429a4f3414",
+  "sourceAndTestCommit": "c4cd3d1eac741306e4742eeeb3baf82b1da30c78",
+  "previousAttemptRecord": "docs/work-packages/WP-014/radial-load-route-delivery-20261212.json",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7644882341",
+  "scope": "Public synthetic two-floor existing #247 fixture only; normal balanced three-phase constant PQ and separate A-PE fault. Explicit supplied current ratings, voltage and topology/phase impedance binding. Not automatic cable selection, qualified installed ampacity, neutral/harmonics, cable physical solids, fire coordination, pricing, statutory or engineering approval.",
+  "sourceRecovery": {
+    "artifact": 16596567217,
+    "run": 48927553137,
+    "workbenchSHA256": "a5827cdfcc84f486a10e7fc96036642616a676c57652356bb2153c7c5a57f3cf",
+    "sourceZipSHA256": "1208df990d6c75f49648a8e5677e362fe703c0408b124de2d1c7414bc5ee4d8e",
+    "sourceRevision": "bd97cafff36ad6a947c324b44d9a7665e48fc1be",
+    "method": "Recovered prior public source; overlaid exact backup-duty and new source/test, recovered earcut vendor. All 24 existing direct/transitive runtime and prior test Git blob hashes checked against fixed main recursive tree; two new files checked against PR source/test commit. Not full current main checkout.",
+    "newSourceBlob": "408f6b8e76d7fb8aa3d357f33a5fac327f1cd81c",
+    "newTestBlob": "c1c2c9c22189c0c53cdb3e28d646e7de46815803"
+  },
+  "execution": {
+    "nativeNode": "v22.16.0",
+    "command": "node --test tests/electrical/radial-load-route-delivery.test.mjs",
+    "passed": 4,
+    "failed": 0,
+    "tapSHA256": "8c23833c02986b83715dd3674b72f0be0bbbc718dfdbedfee5a13a429ae9ab64",
+    "combinedCommand": "node --test tests/electrical/{radial-route-delivery,radial-load-route-delivery,radial-tns-protection,radial-backup-protection,radial-thermal-duty,radial-pq-network}.test.mjs",
+    "combinedPassed": 38,
+    "combinedFailed": 0,
+    "combinedTapSHA256": "3456d7420b49c6949009382b0bce1951941e99b2312b15a134b79b285593f56f",
+    "independent": {
+      "cases": 32,
+      "maxVoltageErrorV": 3.410605131648481e-13,
+      "maxCurrentErrorA": 1.0658141036401503e-14,
+      "maxLossErrorW": 1.5987211554602254e-14
+    },
+    "invalidBindingsRejected": 13,
+    "earlierHarnessFailures": "Retained in previous attempt record; resolved through artifact recovery and native Node run. No threshold changes."
+  },
+  "synthetic": {
+    "inputSHA256": "f73cf6a0f55ebdd5c9d0ec75c24b3a8368dc28734d38c04ce122c9b7b4d54d1b",
+    "projectSHA256": "1d42d275ff69a7c22285b5083268750fcd1dfc755d1889e862880c1f1caae223",
+    "lineVoltageV": 400,
+    "loadW": 12000,
+    "sourceCurrentA": 17.36441827280791,
+    "sourceRealPowerW": 12030.42163241467,
+    "sourceApparentVA": 12030.421876952283,
+    "totalLossW": 30.421632414675457,
+    "branches": [
+      {
+        "id": "1",
+        "to": "eq-a",
+        "lineCurrentA": 17.36441827280791,
+        "receivingV": 399.3984713015354,
+        "dropV": 0.6015286984646195,
+        "lossW": 18.091381317181515
+      },
+      {
+        "id": "2",
+        "to": "eq-b",
+        "lineCurrentA": 10.136670680214298,
+        "receivingV": 398.6961806124238,
+        "dropV": 0.7022906891115781,
+        "lossW": 12.330251097493944
+      }
+    ],
+    "backupThermalUtilizationA": 1.4915790037612624,
+    "backupThermalUtilizationB": 0.1438839869466096,
+    "disposition": "requires-correction; normal ratings pass but backup rectangle not demonstrated for A. Candidate 35 mm2 changes supplied thermal/rating inputs only, not physically qualified electrical impedance or cable choice."
+  },
+  "exports": {
+    "sevenTables": 21,
+    "referenceDXFCount": 16,
+    "ezdxf": "1.4.4",
+    "units": "mm",
+    "auditErrors": 0,
+    "auditFixes": 0,
+    "editReopen": {
+      "sheet": "synthetic-load-route-015.dxf",
+      "handle": "1B",
+      "deltaMM": 10,
+      "originalUnchanged": true,
+      "copyAuditErrors": 0
+    },
+    "calculationSHA256": "4cd0dc170ee241583d7326ee29c7c010ef1b959968a8a40eb33cbbfa9b844a01",
+    "branchCSV_SHA256": "5829ba7f2a93e13da1681ccea9c18d4d5035e365704cff8c94cae8096e3dcc3b",
+    "cadAuditSHA256": "b477e6ef2f679fbdc0f7bd690f40c963f3ccb183571a6a774f41c938466dcd13",
+    "manifestSHA256": "a1a72277c451da45c0f9114ca15ace5343a6b5daae05e26912c2d15e02a96996",
+    "localExportZipSHA256": "56ed3fb628ffb3c396a2893ef54b62ffc3f9e9b3df9e30845ddf4aae605d8a38",
+    "note": "Local actual export archive contains 27 files including manifest. Repository retains normal branch CSV and execution record, not entire local archive."
+  },
+  "mainFailure": {
+    "run": 48931421057,
+    "artifact": 16598297754,
+    "artifactSHA256": "909f446aeb0201708b4aeff2dd949fe98bc08265d4a7488b8fb9620340505f33",
+    "crcPassed": true,
+    "passed": 2324,
+    "failed": 1,
+    "cause": "unregistered radial-backup-duty-delivery and coupled-plate-wall-action-schedules",
+    "integrationRepair": 254
+  },
+  "limitations": {
+    "git": "DNS exit128",
+    "exactRootCI": "not verified",
+    "planning": "not executed on full current checkout",
+    "sharedIntegration": "owner must register nested suite and bind unified BIM task, Agent, schedules and delivery index. Draft until exact full CI.",
+    "release": "not merged or deployed, no production mutation"
+  }
+}
