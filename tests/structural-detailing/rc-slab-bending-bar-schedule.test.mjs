@@ -54,3 +54,16 @@ test('stale source, changed native shape, opening, demolished/derived and no can
  }
  const derived=structuredClone(p);derived.replay.objectId='slab-L01';await assert.rejects(()=>bindRcBimSlabBars(derived),/派生板|显式/);const no=structuredClone(p);no.replay.design.minimumAreaMm2PerM=1e5;const r=await bindRcBimSlabBars(no);assert.equal(r.status,'requires-correction');assert.equal(r.analysis.bars,null);assert.equal(r.analysis.quantity,null);assert.equal(r.readyForConstruction,false);
 });
+
+import {buildRcSurfaceBarReference} from '../../dist/core/structural-detailing/rc-surface-bar-reference.js';
+import '../../scripts/structural-detailing/validate-surface-bar-reference.mjs';
+test('current replayed native slab to same-source reference solids, schedule and orthogonal projections',async()=>{
+ for(const [mode,n,kind] of [[true,2,'box'],[false,3,'extrusion']]){
+  const p=await nativeSlab(mode,n,kind),binding=await bindRcBimSlabBars(p),r=await buildRcSurfaceBarReference(binding,await hashJSON(binding));
+  assert.equal(r.status,'nominal-reference-calculated');assert.equal(r.projectSHA256,p.expectedProjectSHA256);assert.equal(r.objectId,'SLAB');assert.equal(r.analysisSHA256,binding.analysisSHA256);assert.equal(r.geometry.solids.length,44);assert.equal(r.quantity.count,44);near(r.quantity.massKg,44*1970*Math.PI*25*7850/1e9);
+  assert.equal(r.geometrySHA256,await hashJSON(r.geometry));assert.equal(r.scheduleRowsSHA256,await hashJSON(r.schedule));assert.equal(r.projectionsSHA256,await hashJSON(r.projections));
+  for(let i=0;i<44;i++){const b=binding.analysis.bars[i],s=r.geometry.solids[i];assert.equal(s.id,b.id);assert.deepEqual(s.startMm,b.startMm);assert.deepEqual(s.endMm,b.endMm);assert.equal(s.mesh.verticesMm.length,128);assert.equal(s.mesh.triangles.length,252);}
+  assert.ok(r.projections.every(x=>x.rows.length===44));assert.equal(r.readyForConstruction,false);
+ }
+ const p=await nativeSlab(false,2,'extrusion');p.replay.design.minimumAreaMm2PerM=1e5;const b=await bindRcBimSlabBars(p),r=await buildRcSurfaceBarReference(b,await hashJSON(b));assert.equal(r.status,'requires-correction');assert.equal(r.geometry,null);assert.equal(r.quantity,null);assert.equal(r.projections,null);
+});
