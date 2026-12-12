@@ -115,3 +115,44 @@ import './project-tasks/finish-budget-production.test.mjs';
 import './project-tasks/footing-rc-production.test.mjs';
 
 import './project-tasks/radial-load-production.test.mjs';
+
+import {assembleStraightRebarCandidate} from '../dist/core/project-delivery/reinforcement-candidate.js';
+import {importBIMIFC} from '../dist/core/bim-exchange.js';
+import {listBimObjects} from '../dist/core/bim-model.js';
+const REBAR_TOOL='structure.rc.detailing.straight';
+function rebarCandidateWorkspace(){
+ const project=createBimDemoProject({id:'SYNTHETIC-COORDINATED-REBAR'}),w=createDesignProduction({project}),t=createProductionTask(REBAR_TOOL,{taskId:'reference-bars',project:w.project,example:true});
+ t.objectIds=[t.input.hostId];w.tasks=[t];return w;
+}
+test('current explicit straight bars enter an unadopted full-model IFC candidate with exact source/result provenance',async()=>{
+ const w=rebarCandidateWorkspace(),before=structuredClone(w),model=normalizeBuildingProject(w.project),normalized=normalizeDesignProduction(w),baseline={format:'tensorarchitect-project-production-baseline',schemaVersion:1,scope:'project-stage-delivery',project:{id:'SYNTHETIC-PLATFORM',name:'Synthetic candidate index fixture',revision:1,sha256:await hashJSON({synthetic:true})},model:{documentId:'SYNTHETIC-DOCUMENT',revision:1,sha256:createHash('sha256').update(JSON.stringify(model)).digest('hex'),modelId:model.id,modelRevision:model.revision,projectKey:buildingProjectKey(model),included:true},production:{revision:1,sha256:await hashJSON({synthetic:true,normalized}),workspaceSHA256:await hashJSON(normalized)},engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
+ const d=await createProductionDelivery(w,{createdAt:'2026-12-13T00:00:00+08:00',projectBaseline:baseline}),files=new Map(d.files.map(f=>[f.name,f.content])),stem='bim-and-coordination/reinforcement-candidate/',receipt=JSON.parse(files.get(stem+'source-receipt.json'));
+ assert.equal(d.deliveryIndex.models.find(f=>f.name===stem+'model.ifc').role,'unadopted-reinforcement-coordination-candidate');assert.equal(d.deliveryIndex.models.find(f=>f.name===stem+'model.ifc').sourceReceipt,stem+'source-receipt.json');assert.match(files.get('delivery-index.html'),/直筋整模协调候选，未采纳或回写原 BIM/);assert.equal(d.deliveryIndex.models.find(f=>f.name==='bim-and-coordination/model-and-coordination/model.ifc').role,'source-model-coordination');
+ assert.deepEqual(w,before);assert.equal(d.report.tasks[0].status,'calculated');assert.equal(receipt.status,'reference-candidate-generated');assert.equal(receipt.modelAdopted,false);assert.equal(receipt.engineeringApproved,false);assert.equal(receipt.sourceProjectSHA256,await hashJSON(normalizeBuildingProject(w.project)));assert.equal(receipt.accepted[0].resultSHA256,d.report.tasks[0].resultSHA256);assert.equal(receipt.accepted[0].barIds.length,4);
+ const base=importBIMIFC(files.get('bim-and-coordination/model-and-coordination/model.ifc')),candidate=importBIMIFC(files.get(stem+'model.ifc'));
+ assert.equal(base.validation.status,'passed');assert.equal(candidate.validation.status,'passed');assert.equal(receipt.nativeIFCReadback.status,'passed');assert.equal(await hashJSON(candidate.project),receipt.candidateProjectSHA256);assert.equal(candidate.project.revision,w.project.revision+1);assert.deepEqual(base.project,normalizeBuildingProject(w.project));
+ const bars=listBimObjects(candidate.project).filter(x=>x.category==='rebar');assert.equal(bars.length,4);assert.deepEqual(bars.map(x=>x.id).sort(),receipt.accepted[0].barIds.slice().sort());assert.equal((files.get(stem+'model.ifc').match(/=IFCREINFORCINGBAR\(/g)??[]).length,4);assert.equal((files.get('bim-and-coordination/model-and-coordination/model.ifc').match(/=IFCREINFORCINGBAR\(/g)??[]).length,0);
+ assert.equal(listBimObjects(candidate.project).length,listBimObjects(w.project).length+4);for(const b of bars)assert.ok(Math.abs(b.quantities.netVolume-Math.PI*.01**2*21.37)<1e-10);
+ const r=d.report.tasks[0].result.results;assert.ok(Math.abs(r.totalMassKg-4*Math.PI*.01**2*21.37*7850)<1e-9);assert.ok(files.get(stem+'quantities.csv').includes(bars[0].id));assert.ok(files.get('tasks/reference-bars/tables/straight-bars.csv').includes(bars[0].id));assert.ok(d.sheets.some(s=>s.taskId==='reference-bars'&&s.sourceReferences.some(x=>x.diagramId==='reinforcement-section')));
+ for(const f of d.manifest.files)assert.equal(createHash('sha256').update(files.get(f.name)).digest('hex'),f.sha256);
+});
+test('no implicit host selection, stale model, failed task or duplicate host alternatives enter the coordination candidate',async()=>{
+ const w=rebarCandidateWorkspace();let r=await runDesignProduction(w),c=await assembleStraightRebarCandidate(w,r);assert.equal(c.receipt.accepted.length,1);
+ const old=structuredClone(w);old.tasks[0].objectIds=[];r=await runDesignProduction(old);c=await assembleStraightRebarCandidate(old,r);assert.equal(c.project,null);assert.equal(c.receipt.excluded[0].reason,'explicit-current-host-binding-required');
+ const stale=structuredClone(w);stale.project.revision++;r=await runDesignProduction(stale);c=await assembleStraightRebarCandidate(stale,r);assert.equal(c.project,null);assert.equal(c.receipt.excluded[0].status,'stale');
+ const failed=structuredClone(w);failed.tasks[0].input.calculation.momentDesignKNm=10000;r=await runDesignProduction(failed);c=await assembleStraightRebarCandidate(failed,r);assert.equal(c.project,null);assert.equal(c.receipt.excluded[0].status,'requires-correction');
+ const alt=structuredClone(w.tasks[0]);alt.id='alternative';alt.input.layout.idPrefix='OTHER-BAR';w.tasks.push(alt);r=await runDesignProduction(w);c=await assembleStraightRebarCandidate(w,r);assert.equal(c.project,null);assert.equal(c.receipt.excluded.filter(x=>x.reason==='ambiguous-host-alternatives').length,2);
+});
+test('tampered additive result or wrong source cannot become a full-model reinforcement candidate',async()=>{
+ const w=rebarCandidateWorkspace(),r=await runDesignProduction(w);r.tasks[0].result.results.generatedProject.name='tampered model';r.tasks[0].resultSHA256=await hashJSON({inputSHA256:r.tasks[0].inputSHA256,result:r.tasks[0].result});
+ const c=await assembleStraightRebarCandidate(w,r);assert.equal(c.project,null);assert.equal(c.receipt.excluded[0].reason,'generated-model-not-exact-additive-replay');
+ const original=await runDesignProduction(w);original.tasks[0].resultSHA256='0'.repeat(64);assert.equal((await assembleStraightRebarCandidate(w,original)).receipt.excluded[0].reason,'source-or-result-digest-mismatch');
+ const changed=structuredClone(w);changed.name='new workspace';await assert.rejects(()=>assembleStraightRebarCandidate(changed,original),/来源已变化/);
+});
+
+test('distinct hosts compose once while colliding bar IDs reject all affected alternatives',async()=>{
+ const w=rebarCandidateWorkspace(),t=structuredClone(w.tasks[0]),host=w.project.bim.elements.find(e=>e.category==='beam'&&e.id!==t.input.hostId);
+ t.id='second-host';t.input.hostId=host.id;t.input.calculation.objectId=host.id;t.input.layout.idPrefix='SECOND-HOST-BAR';t.objectIds=[host.id];w.tasks.push(t);
+ let r=await runDesignProduction(w),c=await assembleStraightRebarCandidate(w,r);assert.equal(c.receipt.accepted.length,2);assert.equal(c.project.revision,w.project.revision+1);assert.equal(c.project.bim.elements.filter(x=>x.category==='rebar').length,8);
+ t.input.layout.idPrefix=w.tasks[0].input.layout.idPrefix;r=await runDesignProduction(w);c=await assembleStraightRebarCandidate(w,r);assert.equal(c.project,null);assert.equal(c.receipt.excluded.filter(x=>x.reason==='duplicate-generated-bar-id').length,2);
+});
