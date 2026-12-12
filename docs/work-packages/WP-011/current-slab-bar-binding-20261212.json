@@ -1,0 +1,87 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenario": "SCN-008",
+  "baseline": "01187a63a068995427b8c731032ca71d2d348727",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7649628766",
+  "closedGap": "Bind selected explicit native rectangular slab solid to replayed continuous Q4 bar schedule; same object identity, world bounds, elevation, thickness and quantity.",
+  "scope": "Synthetic only; existing sampled ideal moment couple and uniform straight axes.",
+  "localExecution": {
+    "node": "22.16.0",
+    "commands": [
+      {
+        "command": "node --test tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs",
+        "pass": 9,
+        "fail": 0
+      },
+      {
+        "command": "node --test tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs tests/structural/bim-rectangular-plate.test.mjs tests/structural/bim-mesh-plate.test.mjs",
+        "pass": 18,
+        "fail": 0
+      },
+      {
+        "command": "npm run plan:check",
+        "status": "pass",
+        "prChecked": false
+      },
+      {
+        "command": "npm run plan:render -- --check",
+        "status": "pass"
+      }
+    ],
+    "firstSpecialistRun": "9/9",
+    "recovery": "Git DNS exit128. Isolated public source/vendor recovery from artifacts 16608552143 and 16606377917. ZIP CRC verified for outer/assets/source archives and first vendor. Not full latest worktree or full local CI.",
+    "artifact16608552143SHA256": "d85ec555347714791d344a299cbd7334af0e7b4c3bf18dc72ca144d2630e2408",
+    "inheritedSpecialistAndPlanningBlobMatches": 32,
+    "newSolverBlob": "f77dbef2716f6a6461a6c70f2c3bf8023e689b57",
+    "extendedTestBlob": "14ca83f0974547c730b701748ef5b376bb0330f7"
+  },
+  "synthetic": {
+    "forms": [
+      {
+        "kind": "box",
+        "rotationDeg": 90,
+        "unilateral": true,
+        "cells": 4,
+        "samples": 32
+      },
+      {
+        "kind": "extrusion",
+        "unilateral": false,
+        "cells": 9,
+        "samples": 72
+      }
+    ],
+    "boundsM": {
+      "x0": 15,
+      "x1": 17,
+      "y0": 16,
+      "y1": 18,
+      "mid": 3,
+      "t": 0.1
+    },
+    "areaM2": 4,
+    "volumeM3": 0.4,
+    "barCount": 44,
+    "lengthMm": 86680,
+    "nominalMassKg": 53.4414755505833,
+    "negativePaths": [
+      "stale revision",
+      "rehashed shifted profile",
+      "rehashed elevation",
+      "rehashed thickness",
+      "opening",
+      "demolished",
+      "derived slab",
+      "no demonstrated candidate"
+    ]
+  },
+  "limits": [
+    "Selected slab geometry only. Remaining frame/wall/footing mapping, actual material/load conditions, complete cases, punching/shear/serviceability, anchorage, normative design, physical BIM writeback and CAD delivery not verified.",
+    "No shared files or private data; exact PR CI and integration owner acceptance required."
+  ]
+}
