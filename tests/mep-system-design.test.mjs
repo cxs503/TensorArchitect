@@ -294,3 +294,6 @@ import './hvac/air-loop-thermal-duty.test.mjs';
 
 // Integration: register the same-source combined air-loop regression in the full MEP gate.
 import './hvac/combined-air-loop.test.mjs';
+
+// Integration: register source-derived combined pressure and thermal duty.
+import './hvac/combined-air-thermal.test.mjs';
