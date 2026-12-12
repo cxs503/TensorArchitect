@@ -1,0 +1,104 @@
+{
+  "workPackage": "WP-014",
+  "requirements": [
+    "REQ-018",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseSha": "830547c8425a0ad0a2022535900cf767c165ccd9",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7642070596",
+  "sample": "public synthetic only",
+  "method": "Reuse fixed radial TN-S prospective A-PE current bounds and conservative monotone time selectivity. Add a distinct source-end device in series with all radial feeders; under a single stuck-closed primary failure, assign its immediate upstream independently operating device as backup (source device for first-level feeder). Check source breaking capacity and primary-source coordination even in normal scenario. Compare backup full-clearing upper bound from fault inception, at lower current anchor, with explicitly supplied per-node backup clearing limit. Check backup breaking capacity and backup selectivity against all remaining upstream devices using the entire fault current interval. No interpolation/extrapolation. Missing primary or backup scenario and unknown coverage block aggregate pass.",
+  "scope": "Same current, single source, no prefault load, one metallic PE return, non-current-limiting monotone time bounds, independent upstream devices. No delayed breaker failure detection, communications, common-mode or multiple failures, protection reliability, backup thermal duty, manufacturer combinations, equipment certification or regulatory/engineering approval. Existing 100-branch limit; scale not separately benchmarked. All sources and time limits explicitly supplied, not verified manufacturer or regulatory data.",
+  "acceptance": {
+    "independentConstantEnvelopes": 128,
+    "nodeScenarios": 512,
+    "timeErrorUS": 0,
+    "negativeCases": "source capacity, normal/backup coordination, nonadjacent failure, slow backup clearing, coverage, missing scenarios, out-of-domain currents, malformed source/device/limit binding"
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "combinedCommand": "node --test tests/electrical/{radial-backup-protection,radial-tns-protection}.test.mjs",
+    "passed": 13,
+    "failed": 0,
+    "specialistPassed": 6,
+    "independent": {
+      "cases": 128,
+      "scenarios": 512,
+      "maxErrorUS": 0
+    },
+    "invalidCasesRejected": 15,
+    "nominal": [
+      {
+        "node": "a",
+        "primaryClearingUS": 310000,
+        "backup": "main",
+        "backupClearingUS": 610000,
+        "backupGapsUS": []
+      },
+      {
+        "node": "b",
+        "primaryClearingUS": 190000,
+        "backup": "d1",
+        "backupClearingUS": 310000,
+        "backupGapsUS": [
+          280000
+        ]
+      },
+      {
+        "node": "c",
+        "primaryClearingUS": 70000,
+        "backup": "d2",
+        "backupClearingUS": 190000,
+        "backupGapsUS": [
+          400000,
+          100000
+        ]
+      },
+      {
+        "node": "d",
+        "primaryClearingUS": 130000,
+        "backup": "d1",
+        "backupClearingUS": 310000,
+        "backupGapsUS": [
+          280000
+        ]
+      }
+    ],
+    "priorThermalPR236Rerun": {
+      "command": "node --test tests/electrical/{radial-thermal-duty,radial-tns-protection}.test.mjs",
+      "passed": 13,
+      "failed": 0,
+      "scope": "separate exact PR236 source/test plus fixed existing fault and time-selectivity source"
+    }
+  },
+  "blobs": {
+    "source": "4e81cc4d9cdd119bbfabff5883b4809dbdb980bc",
+    "test": "46430b807153d209d00eaeb35f4ad1c74da809e8",
+    "radialFaultSource": "513eb8f0f5556cf489a76a389fecfa46a5f2fcb5",
+    "selectivitySource": "c7539888e34200db81a9e6d4875a1633b10e38e8",
+    "radialFaultTest": "31d885c85d86c61b20ca7a7ac0947e8fa65e9606"
+  },
+  "localLimitations": {
+    "gitLsRemote": {
+      "exitCode": 128,
+      "error": "Could not resolve host: github.com"
+    },
+    "isolatedLocalDirectory": true,
+    "fullGitWorktree": false,
+    "planCheck": {
+      "exitCode": 1,
+      "error": "Missing script: plan:check"
+    },
+    "planRenderCheck": {
+      "exitCode": 1,
+      "error": "Missing script: plan:render"
+    },
+    "rootRegression": "not executed",
+    "exactCi": "not verified"
+  },
+  "integration": "Integration owner registers nested test and binds current BIM/qualified source device, fault path, individual backup limits and independent device assumption, task and artifacts. Future combined backup thermal checks should consume the same fault range and backup clearing envelope, not the primary time. No shared edits, worker merge or deployment."
+}
