@@ -1,0 +1,56 @@
+{
+  "baseline": "830547c8425a0ad0a2022535900cf767c165ccd9",
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-008"
+  ],
+  "sample": "Public synthetic 300 x 400 mm external dimensions, diameter 10 mm, inner bend radius 20 mm, density 7850 kg/m3; no actual project or standard.",
+  "scope": "Nominal continuous geometrical closed ring, not a joined or structurally approved hoop.",
+  "reference": {
+    "centerlineLengthMm": 1317.0796326794896,
+    "enclosedCenterlineAreaMm2": 112563.49540849362,
+    "nominalMassKg": 0.8120290607754058,
+    "mesh": {
+      "vertices": 8192,
+      "triangles": 16384,
+      "coarseRelativeVolumeError": 0.10242224339186601,
+      "fineRelativeVolumeError": 0.0016565540491556563,
+      "allEdgesTwoOppositeIncidences": true,
+      "eulerCharacteristic": 0
+    },
+    "scaledRectangles": 20,
+    "invalidCases": 14
+  },
+  "execution": {
+    "node": "22.16.0",
+    "targeted": {
+      "command": "node --test tests/structural-detailing/rc-closed-hoop-geometry.test.mjs",
+      "passed": 4,
+      "failed": 0
+    },
+    "specialist": {
+      "command": "node --test tests/structural-detailing/*.test.mjs",
+      "passed": 295,
+      "failed": 0,
+      "note": "Recovered source directory; nested test imports count repeated executions. Not full upstream checkout or full CI."
+    },
+    "planning": [
+      "npm run plan:check passed",
+      "npm run plan:render -- --check passed"
+    ],
+    "testedBlobSHA1": {
+      "dist/core/structural-detailing/rc-closed-hoop-geometry.js": "3e45805d5274c9e2f78e42d4a2c7f0b7b40fcf6c",
+      "tests/structural-detailing/rc-closed-hoop-geometry.test.mjs": "93d09cdab2412c5cb6d7a8b58806fe3d45e3c495",
+      "tests/structural-detailing/rc-u-link-geometry.test.mjs": "3bc6439a2c161643d7c64a633c59a447d9de6d33"
+    },
+    "baseVerifiedBlobs": 7,
+    "gitDirect": "DNS failure exit 128"
+  },
+  "limitations": [
+    "No force-transmitting closure, anchorage, weld/hook/lap design, host clearance, shear/torsion resistance, construction approval or real project validation.",
+    "Full exact PR CI required."
+  ]
+}
