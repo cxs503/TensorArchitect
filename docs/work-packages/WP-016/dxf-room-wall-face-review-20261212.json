@@ -1,0 +1,36 @@
+{
+  "workPackages": ["WP-007", "WP-016"],
+  "requirements": ["REQ-003", "REQ-004", "REQ-006", "REQ-029"],
+  "scenarios": ["SCN-003", "SCN-006"],
+  "baseline": "bb17384fa17a2797caae982e644ca82044ff2bf2",
+  "baselineTree": "b993fa8494f5d3f1595cf61aedce68158a313e9e",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7641203282",
+  "publicSyntheticOnly": true,
+  "method": "Explicit room-facing and opposite LINE paths, rectangular strip check in evidenced plane, oriented outer/hole edge projection and finite overlap, local-side diagnostics, interval union and duplicate coverage. Common boundary selection SHA links to prior room-label review; no semantic approval or model write.",
+  "acceptance": {
+    "toleranceM": 1e-8,
+    "environment": "Python 3.13.5, ezdxf 1.4.4, Node 22.16.0",
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_wall_face_review.py' -v",
+    "newPassed": 4,
+    "realDXFCases": 32,
+    "independentScalarChecks": 384,
+    "maxAbsErrorM": 3.552713678800501e-15,
+    "editSaveReopen": "wall nominal thickness 0.2 to 0.6 m, original bytes unchanged; old source bindings rejected",
+    "negativeCases": "hidden/nonplanar/slanted/missing/reused LINE, stale selection, point-only contact, off-line face; inside-side excluded from coverage",
+    "existingBoundarySpatialWallTestsPassed": 21,
+    "broadDXFFirst": "106/108 passed; missing generated earcut.js and pinned ezdxf version mismatch",
+    "broadDXFSecond": "107/108 passed after restoring earcut.js from verified archive; remaining pin 1.4.5 vs installed 1.4.4; #222's six added tests not in recovered archive and not rerun locally",
+    "planning": ["npm run plan:check passed", "npm run plan:render -- --check passed"]
+  },
+  "provenance": {
+    "archiveArtifactId": 16589155136,
+    "archiveSHA256": "28629a6debd2432454f529117f424a4d79cd5285a8a6989fc6b965b4b497d226",
+    "archiveCRC": "outer and inner passed",
+    "archiveSource": "c4400b7e31630892fa5eed260104b9cebf507e94",
+    "localAnchor": "2669e533fb0bff0a0ed79b917d9d46eb4e3e922a",
+    "localRecovery": "Git DNS exit 128; isolated no-checkout worktree with exact reconstructed root tree and archive files. Remote compare reports 23 commits and no modifications to existing project-acceptance scripts/tests except #222 additions. Five direct/transitive Python modules independently matched exact main blobs; planning entry points and package matched. Not full exact main checkout; exact combined CI required.",
+    "implementationBlob": "20fc26dbd29247ae6db9c71eb1bba4b790536eba",
+    "testBlob": "5993d51c43089b79401daa849d2e8d615636a548"
+  },
+  "limits": "Local collinear face/side only, not global wall-volume collision, full room coverage, wall identity, height, doors/windows, story or professional approval. No private input, shared registration change, deployment or merge."
+}
