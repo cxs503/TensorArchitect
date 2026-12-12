@@ -2,6 +2,7 @@
 import {normalizeBuildingProject,buildingProjectKey} from '../building-project.js';
 import {listBimObjects} from '../bim-model.js';
 import {buildStructuralModelFromBim} from '../structural-design.js';
+import {selectRcFootingULinkShearPitch} from '../structural-detailing/rc-footing-u-link-shear-pitch.js';
 import {assembleRcFootingSelectedOpenCage} from '../structural-detailing/rc-footing-selected-open-cage.js';
 import {createRcULinkGeometry} from '../structural-detailing/rc-u-link-geometry.js';
 import {selectRcFootingLongitudinal} from '../structural-detailing/rc-footing-longitudinal-selection.js';
@@ -11,18 +12,21 @@ import {checkJSON,plain,hashJSON,unique} from '../production-data.js';
 export const FOOTING_RC_TOOL='structure.rc.footing-biaxial.bim';
 export const FOOTING_LONGITUDINAL_TOOL='structure.rc.footing-longitudinal.bim';
 export const FOOTING_OPEN_CAGE_TOOL='structure.rc.footing-open-cage.bim';
+export const FOOTING_SHEAR_PITCH_TOOL='structure.rc.footing-u-link-shear-pitch.bim';
 const example={project:null,replay:null},TOL=1e-8;
 const limits=['仅一个明确静态工况，所有声明杆件轴线和轴对齐矩形基础顶面参考位置与当前 BIM 核对；板墙实体对应尚未验证。','仅已选竖直矩形柱的截面几何尺寸与方向、两端及中点同时轴力双轴弯矩平衡见证；剪扭保留但未验算。','有效刚度、钢筋布置、材料本构、荷载和土体参数均由显式来源输入，未验证真实材料/地勘；基础顶面不是实际土体接触面。','不是完整结构体系、连续长度、承载力、配筋施工设计或规范批准。'];
 const longLimits=[...limits,'有限目录内最小名义直筋质量；等面积方形补丁近似，仅三处平衡见证。','圆筋网格为贯通直筋参考实体，零端退距；未设计锚固、搭接、箍筋或实际端部构造。'];
 const cageLimits=[...longLimits,'仅显式开口U筋与已选纵筋参考组合，保留未证实状态；不等同闭合抗震箍筋。','局部截面、名义站位与净距，不验证剪扭承载力、锚固、搭接、实际安装或规范。'];
+const pitchLimits=[...cageLimits,'只检查单工况单向剪力的给定理想化两腿钢筋项；端部双倍偏距计入有效间距，不计混凝土贡献。','正交剪力或扭矩超出内核舍入范围、候选不足或笼几何未证实，禁止输出选中参考实体。'];
 const col=(key,label,unit)=>({key,label,...(unit?{unit}:{})});
 const fail=m=>{throw new RangeError(m);};
 const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-export function listFootingRcProductionTools(){return [{id:FOOTING_RC_TOOL,name:'当前 BIM 地基耦合柱截面平衡见证',discipline:'structure',description:'重放明确静态地基耦合计算，核对当前框架轴线、基础几何和选定柱截面，保留同时六分量作用与三处截面见证。',inputExample:example,inputUnits:{length:'m'},limitations:limits,sources:[]},{id:FOOTING_LONGITUDINAL_TOOL,name:'当前 BIM 地基耦合纵筋候选与参考实体',discipline:'structure',description:'复用同一当前模型及内力回放，筛查显式纵筋候选，输出名义直筋几何及量表。',inputExample:example,inputUnits:{length:'m'},limitations:longLimits,sources:[]},{id:FOOTING_OPEN_CAGE_TOOL,name:'当前 BIM 纵筋与开口U筋笼参考交付',discipline:'structure',description:'绑定同一当前BIM及已选纵筋摘要，复用开口U筋间距、净距和内包络核验，输出名义钢筋笼。',inputExample:example,inputUnits:{length:'m'},limitations:cageLimits,sources:[]}];}
-export function footingRcObjectIds(raw){const q=(raw.replay?.format==='tensorarchitect-rc-footing-selected-open-cage'?raw.replay.selectionInput:raw.replay)?.recoveryInput?.feedbackInput;return [...(Array.isArray(q?.model?.frame?.members)?q.model.frame.members.map(m=>m?.objectId):[]),...(Array.isArray(q?.footings)?q.footings.map(f=>f?.objectId):[])];}
+export function listFootingRcProductionTools(){return [{id:FOOTING_RC_TOOL,name:'当前 BIM 地基耦合柱截面平衡见证',discipline:'structure',description:'重放明确静态地基耦合计算，核对当前框架轴线、基础几何和选定柱截面，保留同时六分量作用与三处截面见证。',inputExample:example,inputUnits:{length:'m'},limitations:limits,sources:[]},{id:FOOTING_LONGITUDINAL_TOOL,name:'当前 BIM 地基耦合纵筋候选与参考实体',discipline:'structure',description:'复用同一当前模型及内力回放，筛查显式纵筋候选，输出名义直筋几何及量表。',inputExample:example,inputUnits:{length:'m'},limitations:longLimits,sources:[]},{id:FOOTING_OPEN_CAGE_TOOL,name:'当前 BIM 纵筋与开口U筋笼参考交付',discipline:'structure',description:'绑定同一当前BIM及已选纵筋摘要，复用开口U筋间距、净距和内包络核验，输出名义钢筋笼。',inputExample:example,inputUnits:{length:'m'},limitations:cageLimits,sources:[]},{id:FOOTING_SHEAR_PITCH_TOOL,name:'当前 BIM 单向剪力与开口U筋间距候选',discipline:'structure',description:'按明确提供的理想化钢筋项、实际站距和当前模型筛查间距候选，输出名义钢筋笼及计算依据。',inputExample:example,inputUnits:{length:'m'},limitations:pitchLimits,sources:[]}];}
+export function footingRcObjectIds(raw){const q=(['tensorarchitect-rc-footing-selected-open-cage','tensorarchitect-rc-footing-u-link-shear-pitch'].includes(raw.replay?.format)?raw.replay.selectionInput:raw.replay)?.recoveryInput?.feedbackInput;return [...(Array.isArray(q?.model?.frame?.members)?q.model.frame.members.map(m=>m?.objectId):[]),...(Array.isArray(q?.footings)?q.footings.map(f=>f?.objectId):[])];}
 export async function runFootingRcProductionTool(toolId,raw){
  if(toolId===FOOTING_OPEN_CAGE_TOOL)return runOpenCage(raw);
+ if(toolId===FOOTING_SHEAR_PITCH_TOOL)return runShearPitch(raw);
  if(![FOOTING_RC_TOOL,FOOTING_LONGITUDINAL_TOOL].includes(toolId))fail('未知地基截面工具');checkJSON(raw);plain(raw,Object.keys(example),'地基截面输入');
  const project=normalizeBuildingProject(raw.project),projectSHA256=await hashJSON(project),p=raw.replay,q=p?.recoveryInput?.feedbackInput,frame=q?.model?.frame;
  if(project.schemaVersion!==2||p?.expectedSourceModelSHA256!==projectSHA256||p?.expectedSourceRevision!==project.revision||q?.expectedSourceModelSHA256!==projectSHA256||q?.expectedSourceRevision!==project.revision||frame?.sourceModelHash!==projectSHA256||frame?.sourceRevision!==project.revision)fail('当前完整BIM摘要或修订不符');
@@ -61,7 +65,11 @@ async function runOpenCage(raw){
  const upstream=await runFootingRcProductionTool(FOOTING_LONGITUDINAL_TOOL,{project:raw.project,replay:p.selectionInput});
  const selected=upstream.results.analysis;
  if(await hashJSON(selected)!==p.expectedSelectionSHA256)fail('纵筋选择结果摘要不符');
- const analysis=await assembleRcFootingSelectedOpenCage(p),passed=analysis.status==='nominal-open-cage-demonstrated';
+ const analysis=await assembleRcFootingSelectedOpenCage(p);
+ return presentOpenCage(p,upstream,selected,analysis);
+}
+async function presentOpenCage(p,upstream,selected,analysis){
+ const passed=analysis.status==='nominal-open-cage-demonstrated';
  const association={...upstream.results.association,selectionSHA256:analysis.selectionSHA256,selectedCandidateId:analysis.selectedCandidateId,cageSHA256:analysis.cageSHA256};
  const g=analysis.geometry,q=analysis.quantities,diag=analysis.diagnostics;
  const tables=[{id:'open-cage-quantities',title:'参考钢筋笼名义数量（非施工计量）',columns:[col('kind','类别'),col('count','根/件数'),col('lengthMm','名义长度','mm'),col('massKg','名义质量','kg')],rows:q?[{kind:'纵筋',count:q.longitudinalCount,lengthMm:q.longitudinalLengthMm,massKg:g.longitudinal.reduce((s,b)=>s+b.massKg,0)},{kind:'开口U筋',count:q.linkCount,lengthMm:q.linkLengthMm,massKg:g.transverse.reduce((s,b)=>s+b.massKg,0)},{kind:'合计',count:q.longitudinalCount+q.linkCount,lengthMm:q.longitudinalLengthMm+q.linkLengthMm,massKg:q.totalMassKg}]:[]},{id:'open-cage-stations',title:'显式U筋站位',columns:[col('stationMm','轴向位置','mm'),col('status','检查状态')],rows:(diag?.layout?.stationsUm??[]).map(v=>({stationMm:v/1000,status:passed?'nominal':'待修正'}))},{id:'open-cage-placement',title:'纵筋相对名义内包络',columns:[col('barId','钢筋'),col('marginMm','余量','mm'),col('pass','给定条件')],rows:diag?.innerPlacement??[]}];
@@ -76,4 +84,27 @@ async function runOpenCage(raw){
    diagrams.push({id:'open-cage-'+key,title:'纵筋及U筋中心线投影 '+key,kind:'geometry',units:'m',lines,notes:['局部轴向坐标及名义站位；不代表配筋施工图。']});}
  }
  return {toolId:FOOTING_OPEN_CAGE_TOOL,discipline:'structure',version:'1.0.0',status:passed?'calculated':'requires-correction',results:{analysis,association,frameMapping:upstream.results.frameMapping,coverage:upstream.results.coverage,footings:upstream.results.footings},tables,diagrams,issues:passed?[]:[{id:'open-cage-unproven',severity:'error',message:'钢筋笼名义布置未证实：'+analysis.reasons.join(', ')}],limitations:cageLimits,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
+}
+
+/** Only a demonstrated pitch candidate may supply geometry to the existing presentation. */
+async function runShearPitch(raw){
+ checkJSON(raw);plain(raw,Object.keys(example),'U筋间距输入');
+ const p=raw.replay;plain(p,['format','schemaVersion','selectionInput','expectedSelectionSHA256','link','shearModel','candidates'],'剪力间距候选');
+ const upstream=await runFootingRcProductionTool(FOOTING_LONGITUDINAL_TOOL,{project:raw.project,replay:p.selectionInput}),selected=upstream.results.analysis;
+ if(await hashJSON(selected)!==p.expectedSelectionSHA256)fail('纵筋选择结果摘要不符');
+ const analysis=await selectRcFootingULinkShearPitch(p),passed=analysis.status==='nominal-shear-pitch-selected';
+ if(analysis.selectionSHA256!==p.expectedSelectionSHA256)fail('间距结果纵筋摘要不符');
+ const association={...upstream.results.association,selectionSHA256:analysis.selectionSHA256,selectedCandidateId:analysis.selectedLongitudinalCandidateId,selectedPitchCandidateId:analysis.selectedPitchCandidateId,selectedCageResultSHA256:null};
+ const d=analysis.demand,model=analysis.shearModel;
+ const tables=[{id:'shear-pitch-basis',title:'给定单向钢筋剪力项及来源（非规范承载力）',columns:[col('metric','项目'),col('value','值'),col('unit','单位')],rows:[{metric:'截面y向剪力',value:d?.sectionYShearN??null,unit:'N'},{metric:'截面x向剪力',value:d?.sectionXShearN??null,unit:'N'},{metric:'扭矩',value:d?.torsionNm??null,unit:'N·m'},{metric:'理论间距上限',value:d?.requiredPitchUpperBoundMm??null,unit:'mm'},{metric:'有效力臂',value:model.leverArmMm,unit:'mm'},{metric:'给定有效钢筋应力',value:model.effectiveSteelStressMPa,unit:'MPa'},{metric:'cotθ',value:model.cotTheta},{metric:'理想化模型',value:model.formula},{metric:'适用性来源',value:model.source},{metric:'钢筋来源',value:model.steelSource}]},{id:'shear-pitch-candidates',title:'U筋间距候选及实际有效间距',columns:[col('id','候选'),col('maximumPitchUm','名义间距上限','μm'),col('effectivePitchMm','有效间距','mm'),col('steelShearTermN','理想钢筋项','N'),col('utilization','利用率'),col('nominalLinkMassKg','U筋名义质量','kg'),col('status','状态'),col('reasons','原因')],rows:analysis.trials.map(({id,maximumPitchUm,effectivePitchMm,steelShearTermN,utilization,nominalLinkMassKg,status,reasons})=>({id,maximumPitchUm,effectivePitchMm,steelShearTermN,utilization,nominalLinkMassKg,status,reasons}))}];
+ let diagrams=[];
+ if(passed){
+  const cage=analysis.selectedCage,trial=analysis.trials.find(t=>t.id===analysis.selectedPitchCandidateId);
+  const digest=await hashJSON(cage);
+  if(!trial||trial.cageSHA256!==digest||cage.selectionSHA256!==analysis.selectionSHA256||await hashJSON(cage.geometry.longitudinal)!==await hashJSON(selected.selectedSolids.solids))fail('选中钢筋笼摘要或纵筋身份不符');
+  association.selectedCageResultSHA256=digest;
+  const presentation=await presentOpenCage(p,upstream,selected,cage);
+  tables.push(...presentation.tables);diagrams=presentation.diagrams;
+ }else if(analysis.selectedCage!==null)fail('未证实候选不得提供钢筋笼');
+ return {toolId:FOOTING_SHEAR_PITCH_TOOL,discipline:'structure',version:'1.0.0',status:passed?'calculated':'requires-correction',results:{analysis,association,frameMapping:upstream.results.frameMapping,coverage:upstream.results.coverage,footings:upstream.results.footings},tables,diagrams,issues:passed?[]:[{id:'shear-pitch-unproven',severity:'error',message:'U筋间距未证实：'+analysis.reasons.join(', ')}],limitations:pitchLimits,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
 }
