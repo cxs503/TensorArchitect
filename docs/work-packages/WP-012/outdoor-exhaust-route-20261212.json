@@ -1,0 +1,68 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7651269099",
+  "baseSha": "65c5fa4a7ba6b485e855da5d34343bf1c60d9e07",
+  "observedMain": "2a12587edc1c8f1277bf02fedc898bf9237af0c5",
+  "closedGap": "Bind same room service, return and coil states to separate outdoor and exhaust BIM hollow duct chains, explicit ports and velocity/quantity reference drawings.",
+  "sample": "Public synthetic only, two rooms, four ducts, eight route objects; 20 other rooms unmapped.",
+  "execution": {
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/outdoor-exhaust-route.test.mjs",
+    "passed": 16,
+    "failed": 0,
+    "newTests": 3,
+    "independentCases": 16,
+    "independentSegments": 64,
+    "maxRelativeError": 5.551115123125783e-16,
+    "invalidRejected": 12,
+    "correctionCases": 2,
+    "planCheck": 0,
+    "planRenderCheck": 0,
+    "planScope": "Recovered fixed-base source, not current main or exact PR CI",
+    "sourceGitBlob": "152f814e0b4ae9c65a150a693fe851ec3c3cfbc6",
+    "testGitBlob": "e5bc62ccb43d51f229b096f609200c755159d1cc",
+    "artifactId": 16615353638,
+    "artifactSHA256": "9d069012e8626c51f472545be94563998cb8f22c513d955ff7ab0abebc752bf4",
+    "dependencyGitBlobs": [
+      "7fe38651ab6daf7a29ac02a50eaa3f0adbbae72e",
+      "3388e8cba3f0af542a0025d10a95b2798900fa01",
+      "a3083bdd3e301d898850d7f53457e7a51ee09252"
+    ],
+    "failures": [
+      "git ls-remote DNS exit 128, no native exact worktree",
+      "Previous unpushed implementation not present in new container; rebuilt within existing claim",
+      "Initial export failed ENOENT missing drawings directory; created directory and reran successfully"
+    ]
+  },
+  "nominal": {
+    "outdoorFraction": 0.35,
+    "dryAirKgS": 0.09155479768308,
+    "outdoorFlowM3S": 0.08163536400516239,
+    "exhaustFlowM3S": 0.07903166095999559,
+    "outdoorLengthM": 2.6,
+    "exhaustLengthM": 2.6,
+    "maxOutdoorVelocityMS": 1.3257828278089576,
+    "maxExhaustVelocityMS": 1.2834979084230682
+  },
+  "delivery": {
+    "referenceSheets": 24,
+    "dxf": 24,
+    "svg": 24,
+    "csv": 9,
+    "independentCAD": "24 files opened, 0 audit errors, 0 fixes; edited LINE in a copy by 10 drawing units, saved/reopened"
+  },
+  "limitations": [
+    "Declared boundary is not independently verified outdoors; collector association is not a physical AHU connection",
+    "No pressure loss, air intake separation, fire/smoke, clash, real manufacturer data or actual project approval",
+    "No shared registry change; full CI and root test registration required"
+  ],
+  "integration": "Owner #264 coordinates root suite and same-current-model task, scope and artifact binding. Draft only; do not merge or deploy."
+}

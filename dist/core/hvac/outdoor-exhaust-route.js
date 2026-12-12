@@ -1,0 +1,39 @@
+/** Declared outdoor/exhaust mass boundary, bound to complete BIM duct chains. */
+import {normalizeBuildingProject} from '../building-project.js';
+import {checkJSON,plain,id,text,rows,finite,hashJSON} from '../production-data.js';
+import {buildRoomAirReturnRoute} from './room-air-return-route.js';
+import {buildRoomFanCoilDelivery} from './room-fan-coil-delivery.js';
+const exact=(o,k,l)=>{plain(o,k,l);if(k.some(x=>!Object.hasOwn(o,x)))throw new TypeError(l+' missing fields');};
+const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+const col=(key,label,unit)=>({key,label,...(unit?{unit}:{})});
+const tol=.002;
+export async function buildOutdoorExhaustRoute(raw){
+ checkJSON(raw);exact(raw,['returnInput','coilInput','outdoorRoute','exhaustRoute'],'outdoor/exhaust route');
+ const ri=raw.returnInput,ci=raw.coilInput;
+ if(await hashJSON(ri.roomServiceInput)!==await hashJSON(ci.roomServiceInput)||ri.outdoorFraction!==ci.outdoorFraction)throw new RangeError('different room service or outdoor fraction');
+ const ret=await buildRoomAirReturnRoute(ri),coil=await buildRoomFanCoilDelivery(ci),r=ret.results,c=coil.results,p=normalizeBuildingProject(ri.roomServiceInput.fanInput.project),buildingId=r.association.bindings[0].buildingId;
+ const usedSystems=new Set([ri.returnSystemId,ri.roomServiceInput.fanInput.systemId]),issues=[...ret.issues,...coil.issues];
+ const duty=c.duty,boundary=r.boundary;
+ const agrees=!!(duty&&boundary&&Math.abs(duty.m-boundary.returnDryAirKgS)<=1e-10*Math.max(1,duty.m)&&Math.abs(duty.outdoorDryAirKgS-boundary.outdoorDryAirKgS)<=1e-10*Math.max(1,duty.m)&&Math.abs(duty.returnAir.humidityRatio-boundary.returnAir.humidityRatio)<=1e-10&&Math.abs(duty.returnAir.enthalpyJPerKgDryAir-boundary.returnAir.enthalpyJPerKgDryAir)<=1e-5);
+ if(!agrees)issues.push({id:'air-boundary',severity:'error',message:'Return and coil dry-air or state agreement not demonstrated.'});
+ const segments=[],ports=[],hashes=[];
+ for(const [kind,route] of [['outdoor',raw.outdoorRoute],['exhaust',raw.exhaustRoute]]){
+  exact(route,['systemId','boundary','device','ducts','collectorObjectId','associationSource'],'route');
+  const systemId=id(route.systemId),system=p.bim.systems.find(s=>s.id===systemId),used=new Set();
+  if(usedSystems.has(systemId)||system?.discipline!=='mechanical'||route.collectorObjectId!==ri.collector.objectId)throw new RangeError('distinct system and current collector association required');usedSystems.add(systemId);
+  const associationSource=text(route.associationSource,'collector association source');
+  function ref(k,category,geometry){const e=p.bim.elements.find(x=>x.id===id(k)),l=p.levels.find(x=>x.id===e?.levelId),b=p.buildings.find(x=>x.id===l?.buildingId);if(!e||e.category!==category||e.geometry.kind!==geometry||e.systemId!==systemId||e.phase==='demolished'||b?.id!==buildingId||used.has(k))throw new RangeError('invalid or duplicate route member '+k);used.add(k);return {e,l,b,origin:[b.x,b.y,l.elevation]};}
+  function port(v){exact(v,['objectId','portM','source'],'route port');const a=ref(v.objectId,'equipment','box'),g=a.e.geometry,q=rows(v.portM,'port',3).map(x=>finite(x,'port coordinate',-1e5,1e5));if(q.length!==3)throw new RangeError('3D port required');const [x,y,z]=q.map((n,i)=>n-a.origin[i]-[g.x,g.y,g.z][i]),t=g.rotation*Math.PI/180,k=[Math.cos(t)*x+Math.sin(t)*y,-Math.sin(t)*x+Math.cos(t)*y,z],size=[g.width,g.depth,g.height];if(k.some((n,i)=>n< -tol||n>size[i]+tol)||Math.min(...k.flatMap((n,i)=>[Math.abs(n),Math.abs(n-size[i])]))>tol)throw new RangeError('port not on equipment surface');return {objectId:a.e.id,portM:q,source:text(v.source,'port source')};}
+  const b=port(route.boundary),d=port(route.device);ports.push({kind,systemId,boundary:b,device:d,collectorObjectId:route.collectorObjectId,associationSource});
+  const mass=agrees?(kind==='outdoor'?duty.outdoorDryAirKgS:boundary.exhaustDryAirKgS):null,air=agrees?(kind==='outdoor'?duty.outside:boundary.returnAir):null,flow=mass===null?null:mass*air.specificVolumeM3PerKgDryAir;
+  let end=kind==='outdoor'?b.portM:d.portM;
+  const ds=rows(route.ducts,'route ducts',300);if(!ds.length)throw new RangeError('nonempty duct chain required');
+  for(const v of ds){exact(v,['id','direction','maximumVelocityMS','source'],'route duct');const a=ref(v.id,'duct','segment'),g=a.e.geometry;if(!['start-to-end','end-to-start'].includes(v.direction)||!(g.wallThickness>0))throw new RangeError('directed hollow duct required');const e=[g.start,g.end].map(q=>q.map((n,i)=>n+a.origin[i]));if(v.direction==='end-to-start')e.reverse();if(dist(end,e[0])>tol)throw new RangeError('disconnected route');end=e[1];const w=g.wallThickness,area=g.section==='circle'?Math.PI*(g.diameter-2*w)**2/4:(g.width-2*w)*(g.height-2*w),lengthM=dist(...e);if(!(area>0&&lengthM>0))throw new RangeError('invalid duct area/length');const maximumVelocityMS=finite(v.maximumVelocityMS,'velocity limit',1e-6,1000),velocityMS=flow===null?null:flow/area,status=velocityMS!==null&&velocityMS<=maximumVelocityMS?'pass-given-inputs':'not-demonstrated';if(status!=='pass-given-inputs')issues.push({id:kind+'-'+v.id,severity:'error',message:'Route velocity limit not demonstrated.'});segments.push({kind,systemId,id:v.id,levelId:a.l.id,up:e[0],down:e[1],lengthM,innerAreaM2:area,dryAirKgS:mass,flowM3S:flow,velocityMS,maximumVelocityMS,status,source:text(v.source,'velocity source')});}
+  if(dist(end,kind==='outdoor'?d.portM:b.portM)>tol)throw new RangeError('disconnected route endpoint');
+  const members=p.bim.elements.filter(e=>e.systemId===systemId&&e.phase!=='demolished');if(members.length!==used.size||members.some(e=>!used.has(e.id))||p.bim.assignments.some(a=>a.systemId===systemId&&a.phase!=='demolished'))throw new RangeError('unmapped route system members');
+  for(const object of members){const level=p.levels.find(l=>l.id===object.levelId),building=p.buildings.find(b=>b.id===level.buildingId);hashes.push({objectId:object.id,sha256:await hashJSON({object,level,building,system})});}
+ }
+ const table={id:'outdoor-exhaust-ducts',title:'Outdoor and exhaust duct geometry and prescribed airflow',columns:[col('kind','Service'),col('id','Duct'),col('levelId','Level'),col('lengthM','Length','m'),col('innerAreaM2','Net area','m2'),col('dryAirKgS','Dry air','kg/s'),col('flowM3S','Flow','m3/s'),col('velocityMS','Velocity','m/s'),col('maximumVelocityMS','Limit','m/s'),col('status','Status'),col('source','Source')],rows:segments};
+ const diagrams=[[0,1,'plan'],[0,2,'xz'],[1,2,'yz']].flatMap(([i,j,k])=>{const lines=segments.map(d=>({a:[d.up[i],d.up[j]],b:[d.down[i],d.down[j]]})).filter(l=>dist(l.a,l.b)>1e-9);return lines.length?[{id:'outdoor-exhaust-'+k,title:'Outdoor and exhaust duct '+k,kind:'geometry',units:'m',lines,notes:['Reference centerlines; boundary and device association declared, not installation approval.']}]:[];});
+ return {toolId:'hvac.outdoor-exhaust-route.bim',discipline:'hvac',version:'1.0.0',status:issues.length?'requires-correction':'calculated',results:{association:{...r.association,inputSHA256:await hashJSON(raw),returnInputSHA256:r.association.inputSHA256,coilInputSHA256:c.association.inputSHA256,routeObjectHashes:hashes},segments,ports,agrees,returnBoundary:boundary,coilDuty:duty,uncoveredSpaceIds:r.uncoveredSpaceIds,uncoveredAuthoredRoomIds:r.uncoveredAuthoredRoomIds,allProjectRoomObjectsMapped:r.allProjectRoomObjectsMapped},tables:[...ret.tables,...coil.tables.slice(-2),table],diagrams:[...ret.diagrams,...diagrams],issues,limitations:[...ret.limitations,...coil.limitations,'Outdoor/exhaust straight duct chain at prescribed mass boundary. Declared boundary equipment is not verified outdoors; collector association is not physical AHU connection. No pressure loss, weather intake separation, fire/smoke, clash, energy or installation approval.'],engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
+}
