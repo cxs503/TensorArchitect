@@ -1,0 +1,101 @@
+{
+  "format": "tensorarchitect-wp-011-execution-evidence",
+  "schemaVersion": 1,
+  "date": "2026-12-13",
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-008"
+  ],
+  "baseSHA": "b9b36a85b30cdebbed762fc3751411af67bc13a2",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7656146503",
+  "deliveryGap": "Current wall/slab reference axes were not native rebar elements. Prepare explicit native candidates for integration owner, with current host/material/analysis identity and world-mm to level-local-m conversion; no shared production/model write.",
+  "source": {
+    "scope": "public synthetic existing shared two-case coupled wall/slab replay fixture",
+    "material": "Explicit MAT-STEEL synthetic 7850 kg/m3; no real project material assumption",
+    "baseRun": 48996243099,
+    "baseJobs": "six success, package not deployment",
+    "artifact": 16626601708,
+    "artifactSHA256": "d143aa49fc1d272aa0c8bb088cda134ae8d9ff34ec91e26956837672a0d009a6",
+    "sourceAndVendorCRC": "passed",
+    "gitDNS": "git ls-remote exit 128, could not resolve host github.com; isolated archive recovery, not complete Git checkout"
+  },
+  "implementation": {
+    "path": "dist/core/structural-detailing/rc-surface-bar-native-candidates.js",
+    "gitBlob": "c7c9208e86d65b76585465401f435fc57f0e6f88",
+    "sha256": "9b55ec3d1bf8e55cc831eb574aecd82d9081ac768286a08ffc156bb4721e76b9",
+    "testPath": "tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs",
+    "testBlob": "e69f996630d606f48087119d0ddea1caa6f77432",
+    "testSHA256": "cf14ab3ba8a44fea321a1a45e6a64fbb9c94671f794a008f3ef72b9d8508f2d8"
+  },
+  "actual": {
+    "node": "22.16.0",
+    "commands": [
+      "SURFACE_BAR_IFC_TEST_OUTPUT=/tmp/struct11/surface-bars.ifc node --test --test-name-pattern='one current BIM' tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs",
+      "node --test tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs tests/structural-detailing/rc-wall-membrane-bar-schedule.test.mjs",
+      "npm run plan:check",
+      "npm run plan:render -- --check"
+    ],
+    "targeted": {
+      "passed": 1,
+      "failed": 0,
+      "logSHA256": "4d2e710297857cf353a91a00040dd6fdc3e077ab9dcb5cb545c40dbd40314b0c"
+    },
+    "regression": {
+      "passed": 20,
+      "failed": 0,
+      "logSHA256": "6568b199e20b81d3614112aa31db51ce54effc03f8beee2812b1762eb3eb522f"
+    },
+    "planCheck": "passed",
+    "planRenderCheck": "passed",
+    "ifc": {
+      "bytes": 1855593,
+      "sha256": "290c11a5925a858b5225f17d3a2116a5e4a96e14dce4eb68e8f9199ed1a05bad",
+      "nativeRoundtripEntities": 9083,
+      "reinforcingProducts": 98,
+      "hostRelationships": 98,
+      "slabBars": 44,
+      "wallBars": 54,
+      "lengthM": 215.06,
+      "nominalMassKg": 132.5925672809001,
+      "independentBoundedRawSTEP": "Separate Python line/entity reference traversal confirmed each occurrence circle profile radius and sweep length, correct host relation, 44/54 counts and analytic mass; maximum profile dimension/depth error 0 m. This is not an EXPRESS, OCC or general IFC parser."
+    },
+    "negatives": [
+      "missing material selection",
+      "duplicate material selection",
+      "wrong material density",
+      "missing material source",
+      "stale project revision",
+      "tampered IFC entity type rejected"
+    ],
+    "invariants": [
+      "source project digest unchanged",
+      "fresh binders rerun",
+      "candidate model schema checked",
+      "selected native coordinates independently restored against world axes",
+      "native IFC import exact project equality"
+    ]
+  },
+  "failures": [
+    {
+      "stage": "external IFC geometry",
+      "result": "Vendored web-ifc browser WASM initialization rejected Node environment (not compiled for this environment). IfcOpenShell unavailable. No external geometry parser acceptance."
+    },
+    {
+      "stage": "bounded independent STEP check initial",
+      "result": "Initial raw tag regex assumed hyphen separators; WALL tags use colon. Corrected parser pattern only; subsequent 98/98 check passed."
+    }
+  ],
+  "remaining": [
+    "Owner must integrate into current unified task and same-version IFC/CAD/calculation/quantity production, explicit reviewed apply/reconciliation and stale handling. No actual persistence or production task registration by specialist.",
+    "No independent OCC/third-party IFC geometry acceptance, physical clash, anchorage, shear/punching, actual project or engineering approval. Existing hosted-bar reconciliation branch and whole-model budget guard not separately exercised; candidate blocked path relies on existing batch regression."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "physicalBIMWriteback": false,
+  "fullCurrentPRCI": "pending"
+}
