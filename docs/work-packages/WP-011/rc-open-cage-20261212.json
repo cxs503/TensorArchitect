@@ -1,0 +1,17 @@
+{
+  "workPackage": "WP-011",
+  "requirements": ["REQ-015"],
+  "scenarios": ["SCN-008"],
+  "base": "459336975264a6dc415dbd029b110e59900ee54f",
+  "scope": "Explicit straight circular longitudinal bars and repeated open U-links; nominal spacing and world meshes only. Synthetic fixtures, no actual building input.",
+  "execution": {"node":"22.16.0","target":"node --test tests/structural-detailing/rc-open-cage.test.mjs","targetPass":5,"targetFail":0,"specialist":"node --test tests/structural/*.test.mjs tests/structural-detailing/*.test.mjs","specialistPass":439,"specialistFail":0,"specialistIncludesNestedDuplicates":true,"planCheck":"passed","planRenderCheck":"passed","fullRootCI":"not run locally; exact PR CI required"},
+  "reference": {"hostLengthMm":1000,"linkCount":7,"longitudinalCount":2,"linkCutLengthMm":1247.0796326794896,"massReferenceKg":10.117108469367546,"massComputedKg":10.117108469367547,"meshVertices":7918,"relativeTolerance":1e-8,"checks":"independent line/arc length, circular area times length and density, inclined host local/world projection, explicit zone stations; five rejected layout/cover/clearance conditions, fourteen invalid inputs, separate aggregate mesh budget rejection"},
+  "preservedFailures": ["Initial restored specialist run 426 pass / 2 fail: missing dist/vendor/earcut.js; initial plan check missing server files. Restored actual files from previous verified source and validation assets; repeated specialist 435/0, then 439/0 after explicit aggregate-budget test; both planning checks pass. No tolerance relaxed."],
+  "sourceBoundary": "Direct Git DNS failed (exit 128). Isolated local worktree from earlier CI source artifact 16588285044 at ad0debd9; latest main advanced one commit through nine unrelated paths. All six new-kernel dependencies and the modified nested test baseline were individually verified by Git blob SHA against exact current base. Local specialist regression is a restored-source run, not an exact full current checkout.",
+  "dependencyBlobs": {"rc-longitudinal-bar-solids.js":"3c49d2b4817fa5b8901c1c6a280c60c8175d5d6b","rc-link-bar-clearance.js":"6d78bf9735019a1f4da454c62025cd051837e201","rc-link-stations.js":"de1d18d682193f4c15262560ff68457e48b751df","rc-planar-link-sweep.js":"094875baca95d038ad499cf85a2c61c30c7455a6","rc-u-link-geometry.js":"74f13629a9e3be200332e6204f5bbcabfd45e2bb","production-data.js":"5f88d705faed12b7321c15f6a4743bce2cc2094e","rc-link-bar-clearance.test.mjs":"752b319775523a86115056501a93ba723f30a9b2"},
+  "testedBlobs": {"rc-open-cage.js":"a0334a42aca7965631659e9278ac280b77665a7d","rc-open-cage.test.mjs":"221d8d7c16ae8ccfa6aebeedf1b9444d690e63a1","rc-link-bar-clearance.test.mjs":"79504c60f4a0fb0e115b7ab2467c2f4047997de9"},
+  "limitations": ["No automatic reinforcement selection, capacity, closed hoops, seismic detailing, anchorage or code approval.","Caller-supplied result digest is not authenticated against current BIM; shared task/Agent/CAD/calculation book registration belongs to integration owner.","No global nonlocal self-intersection or installation certification; mesh output represents the explicit nominal geometry only."],
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false
+}
