@@ -19,3 +19,5 @@ test('missing, invalid and stale capacities, geometry, identity and rule reject'
 import './rc-link-stations.test.mjs';
 
 import './rc-footing-shear-torsion-envelope.test.mjs';
+
+import './rc-closed-hoop-shear-torsion.test.mjs';
