@@ -1,0 +1,41 @@
+{
+  "workPackages": ["WP-007", "WP-016"],
+  "requirements": ["REQ-003", "REQ-004", "REQ-005", "REQ-006", "REQ-027", "REQ-028", "REQ-029"],
+  "scenarios": ["SCN-003", "SCN-004", "SCN-006"],
+  "baseline": "570c6d40ccedaf98a37cb39524cb2ae24a99f2af",
+  "baselineTree": "df5f5973eb592e4961c2ab581ed08de1b5f33560",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7643911604",
+  "publicSyntheticOnly": true,
+  "gap": "Reviewed planar candidates previously stopped before native editable floor objects. Explicit admission now creates native wall, room profile and hosted opening objects in the existing project and exports actual same-model IFC, drawings and quantities.",
+  "inputs": "Existing two levels, explicit source/selection/report/current-project SHA256, building-local planar translation, explicit wall kind/height, room use and opening type/height/sill references. No inferred material or price.",
+  "acceptance": {
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed_floor_delivery.py' -v",
+    "environment": "Node 22.16.0, Python 3.13.5, ezdxf 1.4.4",
+    "specialistPassed": 1,
+    "sourceFloors": 2,
+    "admittedObjects": {"walls": 8, "doors": 2, "rooms": 2},
+    "sourceFormats": "Actual nested ASCII metre and binary millimetre DXF; second floor rotated 37 degrees",
+    "filesWithSHA256": 19,
+    "sourceMapFiles": 1,
+    "drawings": {"plans": 2, "sections": 2, "elevations": 2},
+    "independentScalarChecks": 42,
+    "maxAbsoluteError": 6.734977747424754e-11,
+    "tolerance": 1e-8,
+    "comparisonUnits": "m for positions, m2 for area, m3 for volume; maximum absolute error across these independently compared scalars",
+    "unpricedPhysicalObjects": 10,
+    "negativeCasesRejectedWithoutOutput": 8,
+    "receiving": "All six generated 1:1 mm DXFs actually opened with ezdxf, zero audit errors, object XDATA retained. Independent jamb and wall cut endpoints on both floors; 10 mm DXF line edit/save/reopen. Native IFC importer matched model exactly; native wall height 3.1 to 3.2 m, save/reopen, IFC roundtrip and regenerated DXF, net volume 3.216 to 3.336 m3. Original delivery hash unchanged. Independent external IFC application not executed (ifcopenshell absent).",
+    "broadDXF": "118/119 passed twice; sole retained failure project-tool archive pins ezdxf 1.4.5, local version 1.4.4. Final 42-scalar version passed the specialist test. Both planning commands passed.",
+    "engineeringApproved": false
+  },
+  "provenance": {
+    "archiveArtifactId": 16595643506,
+    "archiveSHA256": "a75373a91f0867eec67f37d677c550bbfe6973bda4f7085a57824a07612f6217",
+    "archiveCRC": "outer and inner passed",
+    "localRecovery": "Git DNS exit 128; reconstructed exact signed commit and root tree, independent detached no-checkout worktree at real parent. Full dist/core, scripts/project-acceptance, tests/project-acceptance and docs/planning tree hashes matched exact main; planning scripts/package blob hashes matched. Generated earcut.js restored from verified workbench. Not full checkout or full CI.",
+    "implementationBlob": "311528568ae185fc1d664e507674874f1646ca03",
+    "cliBlob": "2ac0d869097972c9cbeeffbb2bca095f778e33ce",
+    "testBlob": "753a0d655bfa9b228b39bcdfe557deabc3ffd195"
+  },
+  "limits": "One explicitly selected room per unmodeled architectural floor, full outside-face wall matches and full hosted opening matches only. Room profiles not wall-associative. Native project and separate source-map are not shared production task registration; no inferred grids, slabs, wall joints, columns, material, rates, code or whole-building completion. External IFC receiver, native DWG, professional acceptance and integration owner review still needed. No private input, shared edit, merge or deployment."
+}
