@@ -288,3 +288,6 @@ import './hvac/external-loop-adapter.test.mjs';
 
 // Integration: register source-bound supply-loop adapter in the full MEP gate.
 import './hvac/supply-loop-adapter.test.mjs';
+
+// Integration: register solved air-loop thermal-duty specialist in the full MEP gate.
+import './hvac/air-loop-thermal-duty.test.mjs';

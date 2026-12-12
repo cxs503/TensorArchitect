@@ -1,0 +1,69 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "d14885a872f908dbfbf46820b7ebcee0bd74169b",
+  "claim": 7659760207,
+  "scope": "Recomputed operating point to ideal thermal duty, one lumped internal coil, public synthetic only",
+  "recovery": {
+    "nativeGitExit": 128,
+    "artifact": 16635853017,
+    "artifactSource": "1507830ac446ce918573665d965fdc5debaa1943",
+    "sha256": "9a67d1c9d93e6aa7926edf5f992f7414a3f1e8122ea3031fd0133d665ba78e02",
+    "zipCRC": true,
+    "checksumsPassed": 10,
+    "directSourceHashesMatched": 7,
+    "currentBaseDiff": "Only new external adapter, its test/evidence and root registration; no dependency changed",
+    "fullWorktree": false
+  },
+  "validation": {
+    "node": "22.16.0",
+    "command": "TA_THERMAL_OUTPUT=out node --test tests/hvac/air-loop-thermal-duty.test.mjs",
+    "testsPassed": 2,
+    "testsFailed": 0,
+    "analyticCases": 12,
+    "comparisonToleranceScaled": 1e-9,
+    "comparisonsPerCase": 7,
+    "invalidRejected": 4,
+    "correctionPreserved": 4,
+    "failuresRetained": [
+      "Initial fixture lacks BIM, changed to createBimProject",
+      "Mixed outlet has no sources object; explicit calculated state provenance added"
+    ],
+    "fullLocalCI": false,
+    "localPlanningCommandsExecuted": false
+  },
+  "sourceBlobs": {
+    "source": "c928055fdfdd504b40e7776c0eee944e60468a19",
+    "test": "39ceefc931ee0bc7a276da3b95d7e54b46b52b02"
+  },
+  "sample": {
+    "inputSHA256": "58660c44a0db0b741e535d1e62425d83301530585e4e34987129159d5602c915",
+    "loopInputSHA256": "92ec1566f71d7655655f9827948364184e3a548b311b49939cdc353451dfb4c0",
+    "dryAirKgS": 1.5892541314189745,
+    "supplyM3S": 1.3178076135765404,
+    "fanPa": 27.78301563655507,
+    "outdoorFraction": 0.35,
+    "mixedTemperatureC": 27.477831371046843,
+    "coolingW": 50794.218287528696,
+    "reheatW": 9727.844872761,
+    "condensateKgS": 0.008946022842612889,
+    "energyResidualW": 1.2732925824820995e-11,
+    "waterResidualKgS": 0,
+    "uncoveredSpaceIdsCount": 20
+  },
+  "limitations": [
+    "No integrated adapter composition or production registration",
+    "Fixed-state pressure solve and one lumped coil; no thermal feedback or fan heat",
+    "No physical geometry/ports, manufacturer data, code compliance, CAD, whole-building approval"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "next": "Integration owner coordinates root registration, combined source adapter and production task. Exact full CI required."
+}
