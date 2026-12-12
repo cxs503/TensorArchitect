@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-13",
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenario": "SCN-008",
+  "base": "1507830ac446ce918573665d965fdc5debaa1943",
+  "previousHead": "0d809dba9b5427f59054911bf8b410a5976ce12f",
+  "mainRun": 49018618090,
+  "previousPrRun": 49014520319,
+  "claim": 7658938510,
+  "scope": "public synthetic fixed-IFC geometry-only candidate replay; not automatic layout, construction or engineering approval",
+  "sourceArchive": {
+    "artifact": 16635853017,
+    "sha256": "9a67d1c9d93e6aa7926edf5f992f7414a3f1e8122ea3031fd0133d665ba78e02",
+    "publishChecksums": 10,
+    "assetsCRC": "passed",
+    "sourceModules": {
+      "dist/core/bim-model.js": "e287ed11e8edab1f0cf70faaea0451d49fcb6978",
+      "dist/core/bim-exchange.js": "54c1083cc525c1e5ce41d4cbcb255604ee5ce0f8"
+    }
+  },
+  "sourceIFC": "290c11a5925a858b5225f17d3a2116a5e4a96e14dce4eb68e8f9199ed1a05bad",
+  "trialReportSHA256": "4308e3c244cce97c12fa1098b97580325fd9eb708539d892076908fc5192b8d1",
+  "candidateIFC": "0f23c460acda589d3121dbeea2c7d150d3cfb696383edc0f1f12e1389b5baf34",
+  "scriptBlob": "0ef36dbbcb46d84f25d108d64e62eeaffb78200b",
+  "scriptSHA256": "f9a380a1df41a31683b532808b9780c2c8c495dbdb9240a0eab078583f372ee5",
+  "commands": [
+    "node scripts/structural-detailing/replay-surface-bar-junction.mjs original.ifc trial.json candidate.ifc",
+    "python scripts/structural-detailing/validate-surface-bar-ifc-occ.py candidate.ifc",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "native": {
+    "node": "22.16.0",
+    "revision": [
+      2,
+      3
+    ],
+    "geometryReviewed": false,
+    "modified": 13,
+    "added": 0,
+    "removed": 0,
+    "bars": 98,
+    "parsedEntities": 9083,
+    "roundtrip": "passed and equal to candidate project",
+    "lengthM": 215.0599999999999,
+    "volumeM3": 0.016890772902025543,
+    "massKg": 132.5925672809001,
+    "negativeCases": [
+      "changed source bytes",
+      "stale old endpoint",
+      "wrong station axis",
+      "wrong host"
+    ],
+    "planningChecks": "both passed; not full CI"
+  },
+  "independent": {
+    "cadquery": "2.8.0",
+    "method": "existing bounded STEP/OCC script on actual regenerated IFC; supplementary clearance recheck using prior trial script with only accepted source digest replaced by candidate digest, audit(trial=False), no coordinate moves",
+    "pairs": 4753,
+    "bars": 98,
+    "collisions": 0,
+    "clearanceViolations": 0,
+    "invalid": 0,
+    "outside": 0,
+    "lengthM": 215.05999999999992,
+    "volumeM3": 0.016890772902024852,
+    "massKg": 132.59256728089508,
+    "minimumCoverMm": {
+      "slab": 9.999999999999787,
+      "wall": 14.999999999998792
+    },
+    "maximumEffectivePitchMm": 197.33334000000013,
+    "clearanceTestMm": {
+      "slabOrCrossHost": 5,
+      "wall": 2
+    },
+    "allLayerEffectivePitchNoIncrease": true
+  },
+  "failures": [
+    "native Git DNS exit128; source archive recovery, not full git checkout",
+    "initial Node module resolution failed missing vendor/earcut.js; restored vendor from verified assets archive, rerun passed"
+  ],
+  "limitations": [
+    "Fixed public synthetic source; explicit prior trial movements only, no automatic optimization",
+    "Independent geometry is bounded straight cylinders and unvoided hosts, not full IFC schema or third-party native application acceptance",
+    "No new structural design calculation, anchorage, joints or approved spacing/cover; experimental constraints only",
+    "Original analysis provenance retained as source, not re-approved after revision change; no same-version calculation book or CAD acceptance",
+    "No persistent production model write, shared contract modification, merge, deployment or private input"
+  ],
+  "next": "Integration owner must review explicit geometry change, revalidate detailing and reissue same-version task/drawing/quantity artifacts; exact new PR CI required."
+}

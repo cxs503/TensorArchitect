@@ -72,11 +72,29 @@ test('current replayed native slab to same-source reference solids, schedule and
 import {emptyAuthoringData} from '../../dist/core/bim-authoring.js';
 import {bindRcBimWallBars} from '../../dist/core/structural-detailing/rc-bim-wall-bars.js';
 import {buildRcSurfaceBarBatch} from '../../dist/core/structural-detailing/rc-surface-bar-reference.js';
+import {prepareRcSurfaceBarNativeCandidates} from '../../dist/core/structural-detailing/rc-surface-bar-native-candidates.js';
+import {applyBimCommands,bimQuantities,listBimObjects} from '../../dist/core/bim-model.js';
+import {exportBIMIFC,importBIMIFC} from '../../dist/core/bim-exchange.js';
+import fs from 'node:fs';
 test('one current BIM and coupled schedule: selected slab/wall batch, independent quantities and fail-closed scope',async()=>{
  const p=await nativeSlab(false,2,'extrusion',true),w={...p,replay:{format:'tensorarchitect-rc-wall-membrane-bars',schemaVersion:1,objectId:'WALL',scheduleInput:p.replay.scheduleInput,expectedScheduleSHA256:p.replay.expectedScheduleSHA256,design:{effectiveStressMPa:100,yieldMPa:400,minimumUAreaMm2PerM:600,minimumVAreaMm2PerM:600,coverMm:15,minimumGapMm:2,maximumPitchMm:300,densityKgM3:7850,steelSource:src,detailSource:src,modelSource:src,midplaneSource:src,densitySource:src},candidates:[300,200,100,20].map(s=>({id:'P'+s,diameterMm:10,maximumPitchMm:s,source:src}))}};
  const bindings=[await bindRcBimSlabBars(p),await bindRcBimWallBars(w)],a=bindings[0].association;
  const scope={projectKey:a.projectKey,projectSHA256:a.projectSHA256,sourceRevision:a.sourceRevision,scheduleSHA256:bindings[0].analysis.scheduleSHA256,objects:await Promise.all(bindings.map(async(b,i)=>({objectId:b.association.objectId,kind:i?'wall':'slab',bindingSHA256:await hashJSON(b)})))};
  const r=await buildRcSurfaceBarBatch(scope,bindings);assert.equal(r.status,'nominal-reference-calculated');assert.equal(r.quantity.count,98);near(r.quantity.lengthMm,215060);near(r.quantity.massKg,215060*Math.PI*25*7850/1e9);assert.equal(r.objectsSHA256,await hashJSON(r.objects));assert.equal(r.objects.length,2);assert.equal(r.wholeBuildingVerified,false);assert.equal(r.physicalBIMWriteback,false);assert.equal(r.readyForConstruction,false);
+ const requests=[{geometrySource:p.geometrySource,replay:p.replay},{geometrySource:w.geometrySource,replay:w.replay}],materials=scope.objects.map(o=>({objectId:o.objectId,materialId:'MAT-STEEL',source:src}));
+ const prior=await hashJSON(p.project),prepared=await prepareRcSurfaceBarNativeCandidates(p.project,scope,requests,materials);
+ assert.equal(await hashJSON(p.project),prior);assert.equal(prepared.status,'native-candidates-prepared');assert.equal(prepared.elements.length,98);assert.equal(prepared.elementsSHA256,await hashJSON(prepared.elements));assert.equal(prepared.physicalBIMWriteback,false);
+ // Only the test applies the candidates on a throwaway synthetic clone via the existing BIM command API.
+ const candidateModel=applyBimCommands(p.project,prepared.elements.map(value=>({op:'add',collection:'elements',value})),{expectedRevision:p.project.revision});
+ const ids=prepared.elements.map(e=>e.id),quantities=bimQuantities(candidateModel,{objectIds:ids}),mapped=listBimObjects(candidateModel).filter(o=>ids.includes(o.id));
+ assert.equal(mapped.length,98);near(quantities.rows.reduce((s,v)=>s+v.mass,0),215060*Math.PI*25*7850/1e9);
+ for(const o of mapped){const e=prepared.elements.find(e=>e.id===o.id),b=r.objects.flatMap(x=>x.schedule).find(x=>x.id===o.id),level=p.project.levels.find(l=>l.id===e.levelId),building=p.project.buildings.find(k=>k.id===level.buildingId);for(const [key,v] of [['start',b.startMm],['end',b.endMm]])e.geometry[key].forEach((x,i)=>near((x+[building.x,building.y,level.elevation][i])*1000,v[i]));near(o.quantities.length,b.lengthMm/1000);}
+ const ifc=exportBIMIFC(candidateModel,{createdAt:'2026-12-13T00:00:00Z'}),read=importBIMIFC(ifc);assert.equal(read.validation.status,'passed',JSON.stringify(read.diagnostics));assert.deepEqual(read.project,candidateModel);assert.equal((ifc.match(/=IFCREINFORCINGBAR\(/g)||[]).length,98);assert.equal((ifc.match(/=IFCRELASSIGNSTOPRODUCT\(/g)||[]).length,98);
+ assert.equal(importBIMIFC(ifc.replace(/=IFCREINFORCINGBAR\(/,'=IFCBEAM(')).validation.status,'rejected');
+ if(process.env.SURFACE_BAR_IFC_TEST_OUTPUT)fs.writeFileSync(process.env.SURFACE_BAR_IFC_TEST_OUTPUT,ifc);
+ for(const alter of [m=>m.pop(),m=>m[1]=m[0],m=>m[0].materialId='MAT-CONCRETE',m=>m[0].source='']){const q=structuredClone(materials);alter(q);await assert.rejects(()=>prepareRcSurfaceBarNativeCandidates(p.project,scope,requests,q));}
+ const stale=structuredClone(p.project);stale.revision++;await assert.rejects(()=>prepareRcSurfaceBarNativeCandidates(stale,scope,requests,materials),/Current project identity mismatch/);
+ console.log('native candidate IFC',ids.length,'entities',read.validation.entities,'bytes',Buffer.byteLength(ifc),'mass',quantities.rows.reduce((s,v)=>s+v.mass,0));
  const reversed=await buildRcSurfaceBarBatch({...scope,objects:scope.objects.slice().reverse()},bindings.slice().reverse());assert.deepEqual(reversed,r);
  for(const mutate of [s=>s.objects.pop(),s=>s.objects[1]=s.objects[0],s=>s.projectSHA256='b'.repeat(64),s=>s.projectKey='OTHER',s=>s.sourceRevision++,s=>s.scheduleSHA256='b'.repeat(64),s=>s.objects[0].bindingSHA256='b'.repeat(64),s=>s.objects[0].kind='wall']){const q=structuredClone(scope);mutate(q);await assert.rejects(()=>buildRcSurfaceBarBatch(q,bindings));}
  await assert.rejects(()=>buildRcSurfaceBarBatch(scope,[bindings[0],bindings[0]]));

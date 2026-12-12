@@ -1,0 +1,59 @@
+{
+  "scope": "Fixed public synthetic coordinated IFC; quantity calculation audit, not current structural calculation or approval",
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenario": "SCN-008",
+  "base": "31de015b7ae81295ec0035e6125662ef58ffea37",
+  "previousHead": "e957250b700c5e53dea8d14a6af7e33761719e75",
+  "inputIFCsha256": "0f23c460acda589d3121dbeea2c7d150d3cfb696383edc0f1f12e1389b5baf34",
+  "scriptBlob": "b01cdceb8408a54446070cc4aac6d8990f8ac7f3",
+  "scriptSHA256": "252a4190d4398ecd3b5b76e064e416525726c82bb0545ac648109f816b32b70d",
+  "dependencyBlob": "9b3804a4464ca492fef3540cf5bd3e34a5d2587a",
+  "command": "python rebar_candidate_calculation_audit.py candidate.ifc result",
+  "actual": {
+    "bars": 98,
+    "wall": 54,
+    "slab": 44,
+    "groups": 8,
+    "diameterMm": 10,
+    "lengthM": 215.0599999999999,
+    "massKg": 132.59256728090028,
+    "geometryReviewed": false,
+    "modelRevision": 3,
+    "sourceRevision": 1,
+    "designRunCount": 0,
+    "formalCalculationBookAllowed": false,
+    "sourceRevisionMatches": false,
+    "engineeringApproved": false,
+    "tableSHA256": "f71505053740759bcfff972b273770ee30e7aaf655605d1f228e8696f3d72357",
+    "reportSHA256": "1c6daa8b144eb370342cfe85d7bf696f46d78f456648bffa8b42ad4872dad695",
+    "negativeReportSHA256": "89f3ac39b90fd61b3b608fa75fd9889b6695adc3d1acfc5c63d955f410723f93"
+  },
+  "negativeTests": [
+    "wrong_IFC",
+    "IFC_native_property_mismatch",
+    "missing_digest",
+    "mixed_host_analysis",
+    "mixed_schedule",
+    "future_revision",
+    "wrong_length",
+    "wrong_density",
+    "missing_bar",
+    "wrong_table_source",
+    "missing_table_group",
+    "wrong_table_count"
+  ],
+  "negativeRejected": 12,
+  "initialFailure": "Incorrect assumption of common per-host analysis SHA rejected actual sample. Existing rc-surface-bar-native-candidates.js establishes per-host analysisSHA256 and common batch scheduleSHA256. Corrected audit to require shared source and schedule, separate consistent analysis/binding/host digest per host. Rerun passed. No acceptance threshold lowered.",
+  "limitations": [
+    "Fixed input hash, limited STEP reader, no independent current analysis result bytes or current design approval. Report only reads retained digest values, not a fresh calculation.",
+    "Not full structural calculation book, reinforcement detailing, CAD or IFC certification.",
+    "Git DNS failure 128; no full local checkout or root CI. Previous PR CI 49026270104 five required jobs passed; new main CI 49030750810 running when checked.",
+    "No shared contracts, production write, deployment, private data or merge."
+  ],
+  "handoff": "Integration owner must explicitly adopt reviewed model and rerun required analysis, bind current revision and complete detailing before formal calculation book."
+}
