@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-12",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7652842887",
+  "base": "faf9572c22f70377e2e6365c94716f2e306d203d",
+  "sourceArtifact": {
+    "id": 16618176305,
+    "head": "2a12587edc1c8f1277bf02fedc898bf9237af0c5",
+    "sha256": "180d3202ddd3fb2543fbbbed7cd65cc1cb2126cc471e8f717215022cb24b228f",
+    "note": "Compared main; restored two #285 blobs matching current source, other changed paths structural only. earcut restored from same assets. No exact complete worktree."
+  },
+  "sourceBlob": "64b00286ba6961e2fe30cf4c09ad6b92600e9dc7",
+  "testBlob": "ad43683158646d267312a6538c22b674bf318790",
+  "upstreamBlobs": [
+    "152f814e0b4ae9c65a150a693fe851ec3c3cfbc6",
+    "e5bc62ccb43d51f229b096f609200c755159d1cc"
+  ],
+  "scope": "Two prescribed independent outdoor/exhaust paths; Darcy friction, minor losses, supplied component quadratic resistance and adverse offset; current BIM input and element hashes; moist air density; existing monotone fixed-speed fan solver. No pressure addition across unverified AHU topology.",
+  "input": "Public synthetic two-room #285 geometry, 35% dry mass fraction, Darcy f=.02, minor K=.5, component K=200, offset 5 Pa, analytical curves constructed at target flow; not vendor data.",
+  "commands": [
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git HEAD",
+      "exit": 128,
+      "reason": "DNS resolution failed"
+    },
+    {
+      "command": "node --test tests/hvac/outdoor-exhaust-route.test.mjs",
+      "exit": 1,
+      "reason": "missing vendor/earcut.js",
+      "resolution": "restore vendor from same public assets"
+    },
+    {
+      "command": "node --test tests/hvac/outdoor-exhaust-route.test.mjs",
+      "exit": 0,
+      "passed": 16,
+      "failed": 0
+    },
+    {
+      "command": "node --test tests/hvac/outdoor-exhaust-pressure.test.mjs",
+      "runtime": "Node 22.16.0",
+      "exit": 0,
+      "passed": 19,
+      "failed": 0
+    },
+    {
+      "command": "npm run plan:check; npm run plan:render -- --check",
+      "exit": 0,
+      "scope": "recovered source directory, not exact full current checkout or PR gate"
+    }
+  ],
+  "independent": {
+    "cases": 12,
+    "paths": 24,
+    "ducts": 48,
+    "maxRelativeError": 1.0412331880762887e-15,
+    "acceptance": "1e-9",
+    "reference": "independent ideal moist-air density, hydraulic diameter, Darcy formula and manufactured analytical linear fan/quadratic system intersection",
+    "negativeCases": 14
+  },
+  "nominal": {
+    "outdoor": {
+      "flowM3S": 0.08163536400516239,
+      "moistDensityKgM3": 1.1434246781363302,
+      "designPressurePa": 7.159674236299324,
+      "shaftPowerW": 0.9741376873977974
+    },
+    "exhaust": {
+      "flowM3S": 0.07903166095999559,
+      "moistDensityKgM3": 1.1718226597458565,
+      "designPressurePa": 7.043354082619697,
+      "shaftPowerW": 0.9277466197980011
+    },
+    "uncoveredSpaces": 20
+  },
+  "outputs": {
+    "newTables": 2,
+    "referenceSheetsGeneratedInMemory": 28,
+    "zipFiles": 10,
+    "zipSha256": "7b17938a0fbb3d213a96d09d1ae2f4be5f2bea188e0154c7ac74e5adb8266ccc",
+    "note": "ZIP contains actual nominal JSON, two CSV, source, test and logs; no physical CAD export/readback in this slice."
+  },
+  "limits": [
+    "No installed fan or coupled system approval; no actual return pressure or internal AHU geometry, manufacturer data, annual energy, coordination, real engineering approval.",
+    "No native git worktree, no current full local CI; main 48978418297 failed root registration, integration #286 owns repair.",
+    "Root registration and production integration pending sole integration owner."
+  ],
+  "engineeringApproved": false,
+  "regulatoryComplianceChecked": false,
+  "readyForConstruction": false
+}
