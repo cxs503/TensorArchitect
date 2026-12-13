@@ -1,0 +1,76 @@
+{
+  "baseline": "e50aaca2b1113e899776eb73987ddd3fd0f832b5",
+  "baselineCI": 49100559387,
+  "sourceArtifact": 16671250776,
+  "sourceArtifactSHA256": "2c052c2ec7c1e7511a3084c903cd2bc2cd1636a29a8286163422bf70604fb282",
+  "runtime": "Node v22.16.0; recovered exact checked 13 original blobs; not git worktree",
+  "projectSHA256": "7118ff5bec6801f915259b4e197202cda03497a765bd06d360eb9afcbb043b39",
+  "modelSHA256": "cf3fed70468e445c4cc568fb2e75106dbca71d01eb47eab7f87c725fa3920065",
+  "inputSHA256": "50d899eb403bcf4c68acf4948636e85b017e9e3a7f2e00e97773d33cd830e2e1",
+  "coverage": {
+    "analysisPlates": 2,
+    "matchedAnalysisPlates": 2,
+    "explicitLiveBimSlabs": 2,
+    "unrepresentedSlabIds": []
+  },
+  "plates": [
+    {
+      "id": "P0",
+      "objectId": "SLAB0",
+      "netAreaM2": 4.0,
+      "pressureForceN": 4000.0,
+      "elementCount": 1,
+      "nodeCount": 4
+    },
+    {
+      "id": "P1",
+      "objectId": "SLAB1",
+      "netAreaM2": 3.0,
+      "pressureForceN": 3000.0,
+      "elementCount": 8,
+      "nodeCount": 16
+    }
+  ],
+  "footingsN": [
+    3743.564965405613,
+    3743.5681118597363,
+    1756.4331817877815,
+    1756.4337409468603
+  ],
+  "frameNodalLoadN": 4000,
+  "plateLoadN": 7000.0,
+  "totalLoadN": 11000.0,
+  "totalSoilReactionN": 10999.99999999999,
+  "independentVerticalBalanceErrorN": 9.094947017729282e-12,
+  "execution": {
+    "freeDofs": 96,
+    "freeBackwardError": 2.214957043408384e-14,
+    "forceResidual": 1.0007348485239416e-15,
+    "momentResidual": 1.1296987836197125e-15,
+    "energyResidual": 1.0178525737119595e-16,
+    "structuralEnergyJ": 0.04073174346309634,
+    "soilEnergyJ": 0.5046434185686386,
+    "externalWorkJ": 1.0907503240634697,
+    "globalForceErrorN": [
+      -2.2016166667526704e-11,
+      5.073275133327115e-12,
+      -6.110667527536862e-12
+    ],
+    "globalMomentErrorNm": [
+      2.7284841053187847e-12,
+      -8.640199666842818e-12,
+      5.129413907511982e-10
+    ]
+  },
+  "negativeCases": 8,
+  "nativeFocusedRegression": {
+    "passed": 47,
+    "failed": 0
+  },
+  "planCheck": "passed (no PR changed-files mode)",
+  "planRenderCheck": "passed",
+  "engineeringApproved": false,
+  "limitations": [
+    "Synthetic project, one static case; selected slab geometry only. Frame, wall, footing BIM geometry and support completeness not proven. No whole-building or construction approval. No CAD/IFC new export."
+  ]
+}

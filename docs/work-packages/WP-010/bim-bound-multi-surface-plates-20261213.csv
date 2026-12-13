@@ -1,0 +1,3 @@
+﻿"plateId","objectId","sourceRevision","projectSHA256","modelSHA256","objectSHA256","areaM2","volumeM3","openingCount","midplaneZM","geometrySource"
+"P0","SLAB0","1","7118ff5bec6801f915259b4e197202cda03497a765bd06d360eb9afcbb043b39","cf3fed70468e445c4cc568fb2e75106dbca71d01eb47eab7f87c725fa3920065","3465e634736b198f7c9a64e4d7dfa26b0e7bdbcc0a84ebc8233979c2034b4aff","4","0.4","0","3","Public synthetic numerical test, not a project condition"
+"P1","SLAB1","1","7118ff5bec6801f915259b4e197202cda03497a765bd06d360eb9afcbb043b39","cf3fed70468e445c4cc568fb2e75106dbca71d01eb47eab7f87c725fa3920065","91ae7517479a6d9bd7ecee29ae5080ad4bedc0a6b287a0e4b45535e7298407dd","3","0.30000000000000004","1","6","Public synthetic numerical test, not a project condition"
