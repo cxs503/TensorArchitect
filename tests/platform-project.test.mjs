@@ -277,3 +277,64 @@ test('late production history write failure rolls back preceding BIM writes',asy
   assert.deepEqual(await f.building.get(f.doc.id),beforeModel); assert.deepEqual(await f.library.getWorkspace(f.owner.id,'production'),beforeProduction);
   assert.equal(await f.building.getRevision(f.doc.id,2),null);
 });
+
+async function initialReviewedPair(t) {
+  const f = await fixture(t), building = await f.openBuilding(), other = await f.open();
+  const {createDesignProduction, normalizeDesignProduction, createProductionTask} = await import('../dist/core/design-production.js');
+  const {hashJSON} = await import('../dist/core/production-data.js');
+  const owner = await f.library.ensureProjectForAlias({kind:'intake',id:'review-intake'},{name:'Synthetic first reviewed model'});
+  const sourceBindings = ['original','review','decision'].map((role,i)=>({sourceId:'source-'+role,role,sha256:String(i+1).repeat(64),intakeRef:{projectId:owner.id,intakeId:'review-intake',documentId:'doc-'+role}}));
+  const sources = sourceBindings.map(s=>({id:s.sourceId,name:s.sourceId,format:'json',version:'1',sha256:s.sha256,status:'received',note:'Synthetic storage fixture; no engineering approval',intakeRef:s.intakeRef}));
+  const independent = createProductionTask('architecture.schedules',{taskId:'review-task'});
+  const before = normalizeDesignProduction({...createDesignProduction(),sources,tasks:[independent]});
+  const session = {format:'tensorarchitect-production-session',schemaVersion:1,workspace:before,editTexts:{},synthetic:true};
+  const initial = await f.library.saveWorkspace(owner.id,'production',session,{expectedRevision:0});
+  const candidate = createBuildingProject({floorCount:2}); // Storage-only synthetic geometry, not source-admission acceptance.
+  const after = normalizeDesignProduction({...before,revision:before.revision+1,project:candidate});
+  const receipt = {format:'tensorarchitect-initial-reviewed-model-production-handoff',schemaVersion:1,platformProjectId:owner.id,intakeId:'review-intake',intakeStorageRevision:7,expectedPriorModel:null,persisted:false,constructionControlsPersisted:false,baseWorkspaceSHA256:await hashJSON(before),newWorkspaceSHA256:await hashJSON(after),newModelSHA256:await hashJSON(after.project),modelId:after.project.id,reviewDecisionSHA256:sourceBindings[2].sha256,sourceMapSHA256:'4'.repeat(64),sourceBindings,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
+  const change = {expected:{projectRevision:owner.revision,buildingId:null,productionRevision:initial.revision,productionSHA256:initial.sha256},before,after,receipt,previewSHA256:await hashJSON(receipt),synthetic:true};
+  return {...f,building,other,owner,initial,session,change,hashJSON,commit:()=>f.library.saveInitialReviewedModelPair(owner.id,change)};
+}
+
+test('first reviewed model atomically creates one BIM, links the same project and preserves production history',async t=>{
+  const f=await initialReviewedPair(t),result=await f.commit();
+  assert.equal(result.buildingRecord.revision,1); assert.equal(result.productionRecord.revision,2); assert.equal(result.projectRecord.revision,f.owner.revision+1);
+  assert.deepEqual((await f.building.get(result.buildingRecord.id)).project,f.change.after.project);
+  assert.deepEqual((await f.other.getWorkspace(f.owner.id,'production')).payload.workspace,f.change.after);
+  assert.deepEqual((await f.other.getWorkspaceRevision(f.owner.id,'production',1)).payload,f.session);
+  assert.equal((await f.other.findByAlias({kind:'building',id:result.buildingRecord.id})).id,f.owner.id);
+  assert.equal((await f.other.getWorkspace(f.owner.id,'production')).source.reviewDecisionSHA256,f.change.receipt.reviewDecisionSHA256);
+  assert.equal((await f.building.list()).length,1);
+  await assert.rejects(f.commit());
+  assert.equal((await f.building.list()).length,1);
+});
+
+test('first reviewed model rejects wrong/stale handoff, existing model and altered tasks without partial writes',async t=>{
+  for(const changed of ['project','production','model-alias','source','decision','preview','task','guard']){
+    const f=await initialReviewedPair(t);
+    if(changed==='project')await f.other.update(f.owner.id,{name:'Changed'},{expectedRevision:f.owner.revision});
+    if(changed==='production')await f.other.saveWorkspace(f.owner.id,'production',{...f.session,workspace:{...f.session.workspace,name:'Changed'}},{expectedRevision:1});
+    if(changed==='model-alias'){
+      const model=await f.building.create(createBuildingProject());
+      const updated=await f.other.linkAlias(f.owner.id,{kind:'building',id:model.id},{expectedRevision:f.owner.revision});
+      f.change.expected.projectRevision=updated.revision;
+    }
+    if(changed==='source')f.change.receipt.sourceBindings[0].sha256='9'.repeat(64);
+    if(changed==='decision')f.change.receipt.reviewDecisionSHA256='9'.repeat(64);
+    if(changed==='task'){f.change.after.tasks=[];f.change.receipt.newWorkspaceSHA256=await f.hashJSON(f.change.after);}
+    f.change.previewSHA256=changed==='preview'?'0'.repeat(64):await f.hashJSON(f.change.receipt);
+    const model=await f.building.list(), production=await f.other.getWorkspace(f.owner.id,'production'), project=await f.other.get(f.owner.id);
+    await assert.rejects(()=>f.library.saveInitialReviewedModelPair(f.owner.id,f.change,{assertCurrent:()=>{if(changed==='guard')throw new Error('selection changed');}}));
+    assert.deepEqual(await f.building.list(),model);assert.deepEqual(await f.other.getWorkspace(f.owner.id,'production'),production);assert.deepEqual(await f.other.get(f.owner.id),project);
+  }
+});
+
+test('concurrent first reviewed model commits have one winner; late history failure rolls back all model and alias writes',async t=>{
+  const f=await initialReviewedPair(t), settled=await Promise.allSettled([f.commit(),f.other.saveInitialReviewedModelPair(f.owner.id,f.change)]);
+  assert.equal(settled.filter(x=>x.status==='fulfilled').length,1);
+  assert.equal((await f.building.list()).length,1);assert.equal((await f.other.get(f.owner.id)).aliases.filter(x=>x.kind==='building').length,1);
+  const g=await initialReviewedPair(t);
+  await raw(g.indexedDB,g.name,[S.workspaceRevisions],tx=>req(tx.objectStore(S.workspaceRevisions).add({projectId:g.owner.id,kind:'production',revision:2,collision:true})),'readwrite');
+  await assert.rejects(g.commit());
+  assert.deepEqual(await g.building.list(),[]);assert.deepEqual(await g.other.get(g.owner.id),g.owner);assert.deepEqual((await g.other.getWorkspace(g.owner.id,'production')).payload,g.session);assert.equal((await g.other.getWorkspace(g.owner.id,'production')).sha256,g.initial.sha256);
+});

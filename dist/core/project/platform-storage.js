@@ -133,6 +133,41 @@ function storageFailure(error) {
 const request = operation => new Promise((resolve, reject) => { operation.onsuccess = () => resolve(operation.result); operation.onerror = () => reject(operation.error); });
 const transactionResult = tx => new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onabort = () => reject(tx.error || fail('TRANSACTION_ABORTED', '事务已中止，原有记录没有改变。')); tx.onerror = () => {}; });
 
+/** Internal handoff preflight. Source geometry/explicit review must be replayed by
+ * the caller against actual intake bytes; this verifies the handoff identity and
+ * never treats a digest as professional approval. No persistence here. */
+export async function prepareInitialReviewedModelPair(projectId, change) {
+  requirePlatformId(projectId);
+  keys(change, ['expected','before','after','receipt','previewSHA256','synthetic'], '首次模型保存');
+  const {expected, before, after, receipt, previewSHA256, synthetic} = checkedJSON(change).value;
+  const {normalizeDesignProduction} = await import('../design-production.js');
+  const {hashJSON} = await import('../production-data.js');
+  const reject = message => { throw fail('INVALID_ADMISSION', message); };
+  const digest = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+  if (!expected || !receipt || typeof synthetic !== 'boolean' || !digest(previewSHA256)) reject('缺少首次模型保存的完整基线。');
+  keys(expected, ['projectRevision','buildingId','productionRevision','productionSHA256'], '首次模型保存基线');
+  revision(expected.projectRevision); revision(expected.productionRevision);
+  if (expected.buildingId !== null || !digest(expected.productionSHA256)) reject('首次模型必须基于已经保存的无模型生产工作区。');
+  const old = normalizeDesignProduction(before), next = normalizeDesignProduction(after);
+  if (old.project !== null || !next.project || !Number.isSafeInteger(old.revision+1) || next.revision !== old.revision+1) reject('只允许首次模型写入及生产输入一个版本。');
+  const oldHash = await hashJSON(old), nextHash = await hashJSON(next), modelHash = await hashJSON(next.project);
+  if (nextHash !== await hashJSON({...old,project:next.project,revision:old.revision+1})) reject('不得隐式替换原生产任务、来源、参数、校审或专业范围。');
+  keys(receipt, ['format','schemaVersion','platformProjectId','intakeId','intakeStorageRevision','expectedPriorModel','persisted','constructionControlsPersisted','baseWorkspaceSHA256','newWorkspaceSHA256','newModelSHA256','modelId','reviewDecisionSHA256','sourceMapSHA256','sourceBindings','engineeringApproved','regulatoryComplianceChecked','readyForConstruction'], '首次模型重放回执');
+  if (receipt.format !== 'tensorarchitect-initial-reviewed-model-production-handoff' || receipt.schemaVersion !== 1 || receipt.platformProjectId !== projectId || receipt.expectedPriorModel !== null || receipt.persisted !== false || receipt.constructionControlsPersisted !== false || receipt.engineeringApproved !== false || receipt.regulatoryComplianceChecked !== false || receipt.readyForConstruction !== false || receipt.baseWorkspaceSHA256 !== oldHash || receipt.newWorkspaceSHA256 !== nextHash || receipt.newModelSHA256 !== modelHash || receipt.modelId !== next.project.id || !digest(receipt.reviewDecisionSHA256) || !digest(receipt.sourceMapSHA256) || previewSHA256 !== await hashJSON(receipt)) reject('首次模型重放摘要、范围或批准状态不一致。');
+  const intakeId = requirePlatformId(receipt.intakeId); revision(receipt.intakeStorageRevision);
+  if (!Array.isArray(receipt.sourceBindings) || receipt.sourceBindings.length < 3 || receipt.sourceBindings.length > 1000) reject('必须绑定原件、审核及明确决定来源。');
+  const sources = new Map(old.sources.map(s => [s.id,s])), seen = new Set(), documents = new Set(), roles = new Set();
+  for (const binding of receipt.sourceBindings) {
+    keys(binding, ['sourceId','role','sha256','intakeRef'], '首次模型来源绑定');
+    const s = sources.get(binding.sourceId);
+    if (seen.has(binding.sourceId) || documents.has(s?.intakeRef?.documentId) || !['original','review','decision'].includes(binding.role) || !s?.intakeRef || !['received','selected'].includes(s.status) || !digest(binding.sha256) || s.sha256 !== binding.sha256 || s.intakeRef.projectId !== projectId || s.intakeRef.intakeId !== intakeId || await hashJSON(s.intakeRef) !== await hashJSON(binding.intakeRef)) reject('首次模型来源缺失、重复、过期或属于其他项目。');
+    if (binding.role === 'decision' && binding.sha256 !== receipt.reviewDecisionSHA256) reject('明确决定文件与回执摘要不符。');
+    seen.add(binding.sourceId); documents.add(s.intakeRef.documentId); roles.add(binding.role);
+  }
+  if (roles.size !== 3) reject('原件、审核及明确决定来源缺项。');
+  return {expected,old,next,receipt,previewSHA256,synthetic,oldHash,nextHash,modelHash};
+}
+
 export function createPlatformProjectStore(db, {now, uuid}) {
   for (const store of Object.values(S)) if (!db.objectStoreNames.contains(store)) throw fail('SCHEMA_UNAVAILABLE', '现有建筑项目库缺少统一索引，请重新打开或恢复数据库。');
   let closed = false;
@@ -284,6 +319,52 @@ export function createPlatformProjectStore(db, {now, uuid}) {
       const rows = await transact([S.workspaceRevisions], 'readonly', tx => request(tx.objectStore(S.workspaceRevisions).index('workspaceKey').getAll([projectId, workspaceKind])));
       const verified = await Promise.all(rows.map(row => verify(row, 'workspace')));
       return verified.map(({payload, ...rest}) => rest).sort((a, b) => b.revision - a.revision);
+    },
+    /** First reviewed model: the caller replays explicit source admission, then
+     * commits only the final candidate. Absence is checked against real storage,
+     * never inferred from an external receipt or an invented internal seed. */
+    async saveInitialReviewedModelPair(projectId, change, {assertCurrent = () => {}} = {}) {
+      const {expected,old,next,receipt,previewSHA256,synthetic,oldHash,nextHash} = await prepareInitialReviewedModelPair(projectId, change);
+      const {serializeBuildingProject,BUILDING_PROJECT_MAX_BYTES} = await import('../building-io.js');
+      const {hashJSON} = await import('../production-data.js');
+      const reject = message => { throw fail('INVALID_ADMISSION', message); };
+      const owner = await requireProject(projectId);
+      assertExpected(owner.row,owner.row,expected.projectRevision);
+      if (owner.record.aliases.some(a => a.kind === 'building')) reject('工程已经关联 BIM，不能创建首次模型。');
+      if (!owner.record.aliases.some(a => a.kind === 'intake' && a.scope === 'local' && a.id === receipt.intakeId)) reject('首次模型的资料档案不属于当前工程。');
+      const previous = await rawWorkspace(projectId,'production'), existing = await verify(previous,'workspace');
+      assertExpected(previous?metadata(previous):null,previous?metadata(previous):null,expected.productionRevision,'production');
+      if (!existing || existing.sha256 !== expected.productionSHA256 || existing.payload?.format !== 'tensorarchitect-production-session' || existing.payload?.schemaVersion !== 1 || existing.payload?.synthetic !== synthetic || !existing.payload.workspace || await hashJSON(existing.payload.workspace) !== oldHash) reject('当前保存的无模型生产输入与重放基线不同。');
+      // The legacy intake database is separate. The caller must reread actual
+      // source bytes and guard selection immediately before this transaction.
+      // All linked model/project/production records below share one database.
+      serializeBuildingProject(next.project);
+      const bid = requirePlatformId('document-' + uuid()), updatedAt = time(now()), payload = JSON.stringify(next.project), bytes = encoder.encode(payload).length;
+      if (bytes > BUILDING_PROJECT_MAX_BYTES || !Number.isSafeInteger(owner.record.revision+1) || !Number.isSafeInteger(existing.revision+1)) reject('首次模型或修订超出保存范围。');
+      const modelSHA = await sha256(payload), newModel = {id:bid,revision:1,name:next.project.name,projectRevision:next.project.revision,createdAt:updatedAt,updatedAt,bytes,sha256:modelSHA,payload};
+      const history = {...newModel,documentCreatedAt:updatedAt,reason:'initial-reviewed-model-admission'};
+      const linked = {kind:'building',scope:'local',id:bid};
+      const ownerNext = {...owner.record,revision:owner.record.revision+1,updatedAt,aliases:sortedAliases([...owner.record.aliases,linked])};
+      const ownerRow = await encode(ownerNext,'project');
+      const source = {page:'design-production',format:'tensorarchitect-production-session',operation:'initial-reviewed-model-admission',previewSHA256,baseWorkspaceSHA256:oldHash,newWorkspaceSHA256:nextHash,sourceMapSHA256:receipt.sourceMapSHA256,reviewDecisionSHA256:receipt.reviewDecisionSHA256,intakeId:receipt.intakeId,intakeStorageRevision:receipt.intakeStorageRevision,sourceBindingsSHA256:await hashJSON(receipt.sourceBindings),modelDocumentId:bid,modelRevision:1,modelSHA256:modelSHA};
+      const row = await encode({format:'tensorarchitect-platform-workspace',schemaVersion:1,projectId,kind:'production',revision:existing.revision+1,createdAt:existing.createdAt,updatedAt,source,migrationKey:null,payload:{...existing.payload,workspace:next}},'workspace');
+      const production = await verify(row,'workspace');
+      assertCurrent();
+      await transact([S.projects,S.projectRevisions,S.aliases,S.workspaces,S.workspaceRevisions,'documents','revisions','revisionIndex'],'readwrite',async tx => {
+        assertExpected(await request(tx.objectStore(S.projects).get(projectId)),owner.row,expected.projectRevision);
+        if (JSON.stringify(await request(tx.objectStore(S.projectRevisions).get([projectId,expected.projectRevision]))) !== JSON.stringify(owner.row)) throw corruption('项目历史在保存前变化。');
+        const aliases=tx.objectStore(S.aliases), currentAliases=await request(aliases.index('projectId').getAll(projectId));
+        if (currentAliases.some(a=>a.kind==='building') || JSON.stringify(currentAliases) !== JSON.stringify(owner.aliases)) reject('首次模型所属工程或关联已变化。');
+        const documents=tx.objectStore('documents'), revisions=tx.objectStore('revisions'), indices=tx.objectStore('revisionIndex');
+        if (await request(documents.get(bid)) || await request(aliases.get(aliasKey(linked)))) reject('首次模型文档身份冲突。');
+        const workspaces=tx.objectStore(S.workspaces), workspaceHistory=tx.objectStore(S.workspaceRevisions);
+        assertExpected(await request(workspaces.get([projectId,'production'])),metadata(previous),expected.productionRevision,'production');
+        if (JSON.stringify(await request(workspaceHistory.get([projectId,'production',previous.revision]))) !== JSON.stringify(previous)) throw corruption('生产历史在保存前变化。');
+        await request(documents.add(metadata(newModel))); await request(revisions.add(history)); await request(indices.add(metadata(history)));
+        await request(aliases.add({...linked,projectId})); await appendProject(tx,ownerRow);
+        await request(workspaceHistory.add(row)); await request(workspaces.put(metadata(row)));
+      });
+      return {projectRecord:project(ownerNext),buildingRecord:{...metadata(newModel),project:next.project},productionRecord:production,previewSHA256};
     },
     /** Explicit local admission: one transaction advances the existing BIM and production snapshots. */
     async saveReviewedFloorPair(projectId, change, {assertCurrent = () => {}} = {}) {

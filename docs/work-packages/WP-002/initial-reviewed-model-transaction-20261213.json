@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-13",
+  "workPackage": "WP-002",
+  "relatedWorkPackage": "WP-004",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/264#issuecomment-7667789062",
+  "base": "3edd01e89660608fb1eaa29f7dc0527f6adc3c1d",
+  "sourceArchive": {
+    "sha256": "a3240eee7ebda3b60c984353e4516121b6bef1b876a2e282630d79d981916328",
+    "revision": "662e287240bcf2e659b41ea5ee68c9d44a4179bb",
+    "run": 49074189069
+  },
+  "scope": "First reviewed candidate paired local BIM/project/production transaction only; no UI exposure or source admission authorization.",
+  "exactLocalBlob": {
+    "dist/core/project/platform-storage.js": "85843aacfe10971eefade4acb15af43b07591e75",
+    "tests/platform-project.test.mjs": "74ef2caa0d2386f48fbd5fae6c3063d6b4603eea"
+  },
+  "actualLocal": {
+    "node": "22.16.0",
+    "syntax": "passed",
+    "purePreflight": {
+      "positive": 1,
+      "negativeRejected": 14
+    },
+    "planCheck": "passed",
+    "planRender": "passed",
+    "transactionSuite": "not executed: ERR_MODULE_NOT_FOUND fake-indexeddb; npm registry EAI_AGAIN",
+    "fullCI": "pending"
+  },
+  "invariants": [
+    "require actual local project/intake alias and saved no-model production revision and SHA",
+    "three distinct original/review/decision source roles; decision SHA bound",
+    "exact one-step production update and no implicit task replacement",
+    "one transaction creates model/current and historical revisions/alias and production current and history",
+    "replay/late write/concurrency/rollback tests registered in existing suite"
+  ],
+  "limitations": [
+    "synthetic candidate is not source review or engineering approval",
+    "separate intake storage actual-byte replay and explicit human decision must be integrated before UI use",
+    "no actual private model saved; no professional review or release"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
