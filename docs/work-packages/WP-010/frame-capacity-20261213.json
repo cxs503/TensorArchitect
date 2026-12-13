@@ -1,0 +1,117 @@
+{
+  "format": "tensorarchitect-public-structural-capacity-evidence",
+  "base": "76b79db7b5bbb98ff2a071dd832228d03c2ebc6a",
+  "syntheticOnly": true,
+  "sourceArchive": {
+    "artifact": 16676897010,
+    "sha256": "8fc01785ae31024e06a7a1c3e8b87138940ca57ad86ad1a358800573e9d0bd31",
+    "crc": "passed",
+    "matchedOriginalBlobs": 10,
+    "gitWorktree": "Git DNS error 128; exact source archive"
+  },
+  "commands": [
+    "node scripts/structural/frame-capacity-replay.mjs /tmp/frame-capacity-output",
+    "OPENBLAS_NUM_THREADS=1 python scripts/structural/validate-frame-capacity-independent.py /tmp/frame-capacity-output",
+    "node --test --test-reporter=spec tests/project-structural-workflow.test.mjs tests/structural-frame3d.test.mjs tests/structural-frame3d-independent.test.mjs tests/structural-design.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "results": {
+    "nativeNode": "v22.16.0",
+    "regressionPassed": 57,
+    "regressionFailed": 0,
+    "planningChecks": "pass; non-PR range",
+    "fourStorey": {
+      "nodes": 80,
+      "members": 160,
+      "freeDofs": 384,
+      "previewEndpoints": 320,
+      "unmergedGroups": 64,
+      "unsupportedObjects": 83,
+      "cases": 2,
+      "combinations": 1,
+      "taskStatuses": [
+        "prepared",
+        "calculated"
+      ],
+      "sourceModelSHA256": "7234e0a39ce6b34b7a28b832c21ad142676df026bfe7eaf92c09487ede5db812",
+      "conditionSHA256": "d65f2dd3776d01a31781cf961079e4c2ffd2745ab12c698b26b2ca29e18b9473",
+      "inputSHA256": "828e30e9f17c41afc56e9708eb9cf0937d16347fc1102edc235ec1cb2ea5b788",
+      "resultSHA256": "20824420a9d986df97f72fb4a980a5d3850e53638820db00903ab52d4cb4522e",
+      "verticalReactionN": 639999.9999999998,
+      "horizontalReactionN": -15999.9999999989,
+      "topVerticalDisplacementM": -0.0000749999999999999,
+      "topHorizontalDisplacementM": 0.0005528269267777117,
+      "independentMaxDofDifference": 2.437286483747414e-16,
+      "analyticalMaxVerticalErrorM": 2.846030702774449e-19,
+      "maxRelativeResidual": 3.0516750155423074e-12,
+      "resultBytes": 4743042,
+      "productionInputBudgetBytes": 16777216,
+      "samples": 6240,
+      "executionMs": 646.681802,
+      "deliveryMs": 6846.479462,
+      "deliveryFileCount": 495,
+      "extractedFileCount": 228,
+      "extractedDXFCount": 223,
+      "extractedIFCCount": 1,
+      "manifestSHA256": "bfac5bb42017a904951ed6038c53574f0f12893e8370bc6ca94ccfc04dbac3f9",
+      "structuralDxfEditReopenEntityCounts": [
+        [
+          351,
+          352
+        ],
+        [
+          483,
+          484
+        ],
+        [
+          483,
+          484
+        ],
+        [
+          483,
+          484
+        ],
+        [
+          143,
+          144
+        ]
+      ],
+      "ifcSHA256": "fddab61b6b10154856df7c7d8864c230c5dfebc85dd2eafc65a240476705c182"
+    },
+    "fiveStorey": {
+      "nodes": 96,
+      "members": 200,
+      "freeDofs": 480,
+      "previewEndpoints": 400,
+      "unmergedGroups": 80,
+      "unsupportedObjects": 100,
+      "conditionSHA256": "458161f99e89f20441d34c92eb3ba266f77a6eba5ca1864e92baa7a546da46eb",
+      "platformStatus": "rejected before task creation",
+      "applicationFailure": "结构条件 nodes 数组无效或超限",
+      "kernelFailure": "frame3d.nodes: 数组数量须为 2–80",
+      "independentOnly": {
+        "verticalReactionN": 799999.9999999995,
+        "horizontalReactionN": -16000.000000003158,
+        "topVerticalDisplacementM": -0.00011249999999999983,
+        "topHorizontalDisplacementM": 0.0007204486029796885,
+        "maxFreeRelativeResidual": 4.853153524645099e-13,
+        "denseMatrixBytes": 2654208
+      }
+    },
+    "processPeakRSSBytes": 722014208,
+    "negativeCases": [
+      "missing member coverage",
+      "incorrect coincident geometry",
+      "missing explicit nodes",
+      "result sampling budget"
+    ],
+    "ifcReceiver": "Browser build is not compiled for Node; local Chromium navigation ERR_BLOCKED_BY_ADMINISTRATOR; no retry or workaround; IFC edit/reopen NOT verified"
+  },
+  "limitations": [
+    "Only explicit linear elastic frame; wall/plate/soil/RC design, stability/seismic and actual project scope not accepted.",
+    "96-node independent FE reference is not a successful platform run; shared capacity change and output resource contract require integration owner.",
+    "DXF edit/reopen proves file-level operation only; generated drawings are stage projections, not construction drawings; no formal IFC receiving proof.",
+    "Measured RSS is a single process peak, not an upper bound. No root regression, exact PR CI pending, no merge/deploy/approval/private project data."
+  ]
+}
