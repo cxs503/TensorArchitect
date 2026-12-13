@@ -49,3 +49,24 @@ test('missing, stale, duplicate, unconnected and impossible ranges fail closed; 
  for(const mutate of bad){const x=await input();mutate(x);x.interfaceInputSHA256=await hashJSON(x.interfaceInput);await assert.rejects(()=>solve(x));}
  const x=await input();x.ductConditions[0].maximumVelocityMS=.001;const y=await solve(x);assert.equal(y.results.connectorPressure.allRangesCovered,false);assert.equal(y.status,'requires-correction');assert.ok(y.issues.some(q=>q.id==='range-interface-duct-0'));
 });
+
+
+// Same fixture and independently checked pressure point, with a separate moist-air energy balance.
+test('connector-inclusive thermal delivery uses the same operating point and source receipts',async()=>{
+ const {buildAirLoopConnectorThermal}=await import('../../dist/core/hvac/air-loop-connector-pressure.js');
+ const coil={objectId:'coil',minimumTemperatureC:0,maximumCoolingW:1e6,maximumReheatW:1e6,maximumCondensateKgS:1,source:S};
+ const h=(t,w)=>1006*t+w*(2501000+1860*t);let max=0;
+ const near=(a,b)=>{const e=Math.abs(a-b)/Math.max(1,Math.abs(b));max=Math.max(max,e);assert.ok(e<=1e-9,`${a} != ${b}`);};
+ for(let i=0;i<6;i++){
+  const connectorPressureInput=await input(i),x={connectorPressureInput,coil},base=await solve(connectorPressureInput),y=await buildAirLoopConnectorThermal(x),r=y.results,d=r.thermalDuty;
+  assert.ok(d,JSON.stringify(y.issues));assert.equal(d.capacityPassed,true);assert.equal(y.status,'requires-correction');assert.equal(y.readyForConstruction,false);
+  assert.deepEqual(r.components,base.results.components);assert.deepEqual(r.roomRows,base.results.roomRows);assert.equal(r.association.loopInputSHA256,base.results.association.loopInputSHA256);assert.equal(r.association.connectorPressureInputSHA256,await hashJSON(connectorPressureInput));assert.equal(r.association.inputSHA256,await hashJSON(x));
+  const m=base.results.totalDryAirKgS,f=base.results.outdoorFraction,ret=air(26,.55),oa=air(32,.65),sup=air(14,.65),wm=f*oa.w+(1-f)*ret.w,hm=f*h(oa.t,oa.w)+(1-f)*h(ret.t,ret.w),pv=101325*sup.w/(.621945+sup.w),l=Math.log(pv/610.94),tc=243.04*l/(17.625-l);
+  near(d.totalDryAirKgS,m);near(d.outdoorFraction,f);near(d.mixed.outlet.humidityRatio,wm);near(d.thermal.coilTemperatureC,tc);near(d.thermal.coolingW,m*(hm-h(tc,sup.w)-(wm-sup.w)*4180*tc));near(d.thermal.reheatW,m*(1006+1860*sup.w)*(14-tc));near(d.thermal.condensateKgS,m*(wm-sup.w));
+  assert.equal(r.connectorPressure.pressureBudgetCalculated,true);assert.equal(r.connectorPressure.rows.length,6);assert.ok(y.issues.some(a=>a.id==='connector-installation-unverified'));
+  if(i===0&&process.env.TA_CONNECTOR_THERMAL_OUTPUT){const dir=process.env.TA_CONNECTOR_THERMAL_OUTPUT;mkdirSync(dir,{recursive:true});writeFileSync(dir+'/input.json',JSON.stringify(x,null,2)+'\n');writeFileSync(dir+'/calculation.json',JSON.stringify(y,null,2)+'\n');for(const t of y.tables)writeFileSync(dir+'/'+t.id+'.csv',csv([t.columns.map(c=>c.key),...t.rows.map(r=>t.columns.map(c=>r[c.key]))]));const sheets=createProductionSheets(y,{projectName:'Synthetic connector thermal reference',discipline:'hvac',taskId:'connector-thermal-reference',revision:1,inputSHA256:r.association.inputSHA256});for(const f of productionSheetFiles(sheets))writeFileSync(dir+'/'+f.name.split('/').at(-1),f.content);console.log('connector thermal reference',JSON.stringify({flow:r.fan.operatingPoint.flowM3S,fraction:f,cooling:d.thermal.coolingW,reheat:d.thermal.reheatW,condensate:d.thermal.condensateKgS,uncovered:r.uncoveredSpaceIds.length,sheets:sheets.length,inputSHA256:r.association.inputSHA256}));}
+ }
+ console.log('independent connector thermal cases',JSON.stringify({cases:6,checks:42,maxScaledError:max}));
+ const connectorPressureInput=await input(),x={connectorPressureInput,coil:{...coil,maximumCoolingW:0}},y=await buildAirLoopConnectorThermal(x);assert.equal(y.results.thermalDuty.capacityPassed,false);assert.ok(y.issues.some(a=>a.id==='thermal-duty'));
+ await assert.rejects(()=>buildAirLoopConnectorThermal({...x,coil:{...coil,objectId:'fan'}}));await assert.rejects(()=>buildAirLoopConnectorThermal({...x,coil:null}));await assert.rejects(()=>buildAirLoopConnectorThermal({...x,connectorPressureInput:{...connectorPressureInput,interfaceInputSHA256:'stale'}}));
+});
