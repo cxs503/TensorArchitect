@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-13",
+  "scope": "Public synthetic software regression only; no private project data or engineering acceptance.",
+  "baseCommit": "e50aaca2b1113e899776eb73987ddd3fd0f832b5",
+  "recoveredSource": "db273c83a6d027991eb4ca96f5b2a83621a3d82c",
+  "publicArtifact": 16667894465,
+  "artifactSHA256": "2b96cf58e7c0c5d0b803c221b52e1b8077c0187522719ad72ad9725ad630e83d",
+  "verifiedPublishChecksums": 10,
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/264#issuecomment-7670878991",
+  "testedBlobs": {
+    "dist/core/design-production.js": "72f10a8c5e6e4cf203c60456b601c45c0d749f5f",
+    "tests/design-production.test.mjs": "8c9503fdb6335dae62a4574e8cc2e6516b166d83"
+  },
+  "node": "22.16.0",
+  "executed": {
+    "focusedTests": 7,
+    "passed": 7,
+    "failed": 0,
+    "planCheck": true,
+    "generatedMapCheck": true,
+    "syntheticCatalogTasks": 65,
+    "selectionClosure": 2,
+    "legacyResultDigestsIdentical": true,
+    "oldReviewCurrent": true,
+    "disabledDependencyBlocked": true,
+    "unselectedChangeRejected": true,
+    "selectionChangeRejected": true,
+    "invalidUnselectedTaskRejected": true,
+    "cycleRejected": true,
+    "missingDependencyRejected": true,
+    "duplicateRejected": true,
+    "closure64Accepted": true,
+    "closure65Rejected": true,
+    "catalog513Rejected": true
+  },
+  "failureRetained": "Initial root test import failed ERR_MODULE_NOT_FOUND fake-indexeddb. Focused tests used a temporary identical test file excluding only the unrelated static dxf-footprint-review import. Root test registration unchanged; full current CI required.",
+  "boundaries": [
+    "The normal persisted workspace and existing executor retain their 64-task limit; only the explicit planning catalog allows up to 512 tasks under existing JSON bounds.",
+    "Fresh complete dependency closures only. No cached or external upstream result import. Closure over 64 fails closed.",
+    "Selection, entire normalized catalog, model, batch workspace and actual report hashes bound; no change to approval, storage, security or deployment.",
+    "Not yet UI, persistent project catalog, cross-batch full delivery or actual engineering acceptance."
+  ]
+}
