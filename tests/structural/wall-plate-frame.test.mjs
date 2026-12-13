@@ -151,3 +151,39 @@ test('two-storey coupled modal: explicit mass, normalized modes and mass scaling
  const missing=structuredClone(q);missing.surfaceMass.pop();await assert.rejects(()=>solveMultiSurfaceModal(missing));
  const stale=structuredClone(q);stale.staticRequest.model.plates[0].model.thicknessM*=2;await assert.rejects(()=>solveMultiSurfaceModal(stale));
 });
+
+import {replayRcMultiSurfaceFrame,rcMultiSurfaceActionsCSV} from '../../dist/core/structural-detailing/rc-multi-surface-frame-replay.js';
+async function rcMultiFixture(){
+ const q=await combinationFixture();
+ for(const c of q.cases){const p=c.request,s=p.model.frame.sections[0];s.A=.1;s.Iy=.4*.25**3/12;s.Iz=.25*.4**3/12;
+  if(c.id==='B')p.model.frame.loadCases[0].nodalLoads.find(l=>l.nodeId==='R0').forces=[100,80,-1000];
+  p.expectedModelSHA256=await hashJSON(p.model);
+ }
+ const section={widthMm:400,depthMm:250,source:src,concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:src},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.05,source:src},patches:[[-160,-90],[-160,90],[160,-90],[160,90]].map(([xMm,yMm],i)=>({id:'bar'+i,xMm,yMm,widthMm:12,depthMm:12,source:src}))};
+ const combination=await solveMultiSurfaceLoadCombinations(q),members=q.cases[0].request.model.frame.members.map(m=>({memberId:m.id,objectId:m.objectId,sectionId:m.sectionId,materialId:m.materialId,sectionAxes:{x:'+y',y:'+z'},basis:src,section:structuredClone(section)}));
+ return {format:'tensorarchitect-rc-multi-surface-frame-replay',schemaVersion:1,combinationRequest:q,expectedCombinationInputSHA256:await hashJSON(q),expectedCombinationResultSHA256:await hashJSON(combination),members};
+}
+// Independent composite midpoint integration, not the section engine's polygon clipping/triangle rule.
+function rcIndependent(section,strain,n=96){
+ const v=[0,0,0],e=(x,y)=>strain.center+strain.gradientXPerMm*x+strain.gradientYPerMm*y;
+ const concrete=t=>t<=0?0:t>=section.concrete.peakStrain?section.concrete.strengthMPa:section.concrete.strengthMPa*(2*t/section.concrete.peakStrain-(t/section.concrete.peakStrain)**2);
+ const steel=t=>Math.max(-section.steel.yieldMPa,Math.min(section.steel.yieldMPa,t*section.steel.modulusMPa));
+ const add=(cx,cy,b,h,stress,k)=>{const dx=b/k,dy=h/k;for(let i=0;i<k;i++)for(let j=0;j<k;j++){const x=cx-b/2+(i+.5)*dx,y=cy-h/2+(j+.5)*dy,F=stress(e(x,y))*dx*dy;v[0]+=F;v[1]+=F*y;v[2]+=F*x;}};
+ add(0,0,section.widthMm,section.depthMm,concrete,n);
+ for(const p of section.patches)add(p.xMm,p.yMm,p.widthMm,p.depthMm,t=>steel(t)-concrete(t),16);
+ return [v[0]/1000,v[1]/1e6,v[2]/1e6];
+}
+test('multi-storey coupled RC: all simultaneous end vectors, rectangular mapping, independent sectional integration',async()=>{
+ const p=await rcMultiFixture(),r=await replayRcMultiSurfaceFrame(p);assert.equal(r.engineeringApproved,false);assert.equal(r.fullLengthVerified,false);assert.equal(r.omittedMemberIds.length,0);assert.equal(r.members.length,16);assert.equal(r.unproven.length,0);
+ let maxResidual=0,maxIndependent=0,nonzeroBiaxial=0;
+ for(const m of r.members){assert.equal(m.actions.length,8);for(const a of m.actions){const w=a.sectionalCheck.witness;assert.ok(w);const demand=[a.demand.axialKN,a.demand.momentXKNm,a.demand.momentYKNm],ind=rcIndependent(p.members.find(v=>v.memberId===m.memberId).section,w.strain);
+  maxResidual=Math.max(maxResidual,a.sectionalCheck.maxScaledResidual);maxIndependent=Math.max(maxIndependent,...ind.map((v,i)=>Math.abs(v-demand[i])/Math.max(1,Math.abs(demand[i]))));
+  if(Math.abs(demand[1])>1e-4&&Math.abs(demand[2])>1e-4)nonzeroBiaxial++;
+  near(a.demand.axialKN,-a.frameActionsSI.N/1000,1e-8);near(a.demand.momentXKNm,-a.frameActionsSI.My/1000,1e-8);near(a.demand.momentYKNm,a.frameActionsSI.Mz/1000,1e-8);
+ }}
+ assert.ok(maxResidual<=1e-8);assert.ok(maxIndependent<.002);assert.ok(nonzeroBiaxial>0);assert.equal(rcMultiSurfaceActionsCSV(r).split('\r\n').length,130);
+ console.log('multi-surface RC witnesses',{maxResidual,maxIndependent,nonzeroBiaxial});
+});
+test('multi-surface RC rejects stale input/result, wrong object/section/material, geometry and axes',async()=>{
+ const p=await rcMultiFixture();for(const mutate of [q=>q.expectedCombinationInputSHA256='0'.repeat(64),q=>q.expectedCombinationResultSHA256='0'.repeat(64),q=>q.members[0].objectId='other',q=>q.members[0].sectionId='other',q=>q.members[0].materialId='other',q=>q.members[0].section.widthMm+=1,q=>q.members[0].sectionAxes.y='-y',q=>q.members.push(q.members[0]),q=>q.members=[]]){const q=structuredClone(p);mutate(q);await assert.rejects(()=>replayRcMultiSurfaceFrame(q));}
+});
