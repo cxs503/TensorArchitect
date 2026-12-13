@@ -50,7 +50,6 @@ test('missing, stale, duplicate, unconnected and impossible ranges fail closed; 
  const x=await input();x.ductConditions[0].maximumVelocityMS=.001;const y=await solve(x);assert.equal(y.results.connectorPressure.allRangesCovered,false);assert.equal(y.status,'requires-correction');assert.ok(y.issues.some(q=>q.id==='range-interface-duct-0'));
 });
 
-
 // Same fixture and independently checked pressure point, with a separate moist-air energy balance.
 test('connector-inclusive thermal delivery uses the same operating point and source receipts',async()=>{
  const {buildAirLoopConnectorThermal}=await import('../../dist/core/hvac/air-loop-connector-pressure.js');
