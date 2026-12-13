@@ -9,7 +9,7 @@ const fail=m=>{throw new RangeError(m);},tol=1e-8,dot=(a,b)=>a.reduce((s,x,i)=>s
 const coincident=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]))<=tol;
 const mul=(K,u)=>K.map(r=>dot(r,u));
 /** No automatic BIM admission: caller supplies object identities, explicit coincident links and revision. */
-export async function solveMultiSurfaceFrame(raw){
+export async function assembleMultiSurfaceFrameSystem(raw){
  checkJSON(raw);const p=plain(structuredClone(raw),['format','schemaVersion','model','expectedModelSHA256','expectedSourceModelSHA256','expectedSourceRevision'],'multi surface request');
  if(p.format!=='tensorarchitect-multi-surface-frame'||p.schemaVersion!==1)fail('Unsupported multi surface request');
  const m=plain(p.model,['frame','plates','walls','footings'],'model'),sha=await hashJSON(m);
@@ -63,6 +63,10 @@ export async function solveMultiSurfaceFrame(raw){
  for(let i=0;i<feet.length;i++)for(let j=0;j<i;j++){const a=feet[i],b=feet[j];if(Math.abs(a.c[0]-b.c[0])<(a.L+b.L)/2&&Math.abs(a.c[1]-b.c[1])<(a.B+b.B)/2)fail('Overlapping footings');}
  for(const v of feet)for(let i=0;i<3;i++){fixed[v.d[i]]=false;for(let j=0;j<3;j++)S[v.d[i]][v.d[j]]+=v.D.reduce((s,d,h)=>s+v.H[h][i]*d*v.H[h][j],0);}
  const free=fixed.flatMap((v,i)=>v?[]:[i]),A=free.map(i=>free.map(j=>S[i][j])),u=new Float64Array(nd);if(!free.length)fail('No free DOFs');
+ return {p,m,sha,f,fn,parts,plates,walls,feet,nd,dofs,fixed,K,F,S,free,A,u};
+}
+export async function solveMultiSurfaceFrame(raw){
+ const {p,m,sha,f,fn,parts,plates,walls,feet,nd,dofs,fixed,K,F,S,free,A,u}=await assembleMultiSurfaceFrameSystem(raw);
  const update=rhs=>solvePositiveDefinite(A,rhs).forEach((v,i)=>u[free[i]]+=v);update(free.map(i=>F[i]));
  const residual=()=>S.map((r,i)=>dot(r,u)-F[i]),backward=R=>Math.max(...free.map(i=>Math.abs(R[i])/Math.max(1e-30,S[i].reduce((s,x,j)=>s+Math.abs(x*u[j]),Math.abs(F[i])))));
  let R=residual();for(let i=0;i<4&&backward(R)>tol;i++){update(free.map(j=>-R[j]));R=residual();}
