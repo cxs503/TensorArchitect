@@ -1,0 +1,96 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "calculation": {
+    "base": "e7198b11eb9734bc6df41fb95e2804e170ccecde",
+    "claim": 7676511380,
+    "source": {
+      "receipt": "4933558aeb421d940fb30fdf9fefb81dc99b5dc4a880fc15c5efdaf32aed10f3",
+      "calculation": "f930b159cab115239e2014e70da02d9152c33d0a7a59dc5d9d8be748ec82f8c3",
+      "actions": "e943f00d47dcfb253bf49b79868621321e7083f2f74d1111e4c5d72dbcd88425",
+      "manifest": "bfac5bb42017a904951ed6038c53574f0f12893e8370bc6ca94ccfc04dbac3f9"
+    },
+    "sourceModelSHA256": "7234e0a39ce6b34b7a28b832c21ad142676df026bfe7eaf92c09487ede5db812",
+    "trialHash": "cdca5a61e5185c29b66df1e45fd002c7fc8ad6f8ab3c0f9b5dcfdd966bc24780",
+    "stations": 6240,
+    "members": 160,
+    "failedStations": 0,
+    "blockedMembers": 0,
+    "candidateMembers": 160,
+    "longitudinalBars": 640,
+    "hoops": 3232,
+    "totalNominalMassKg": 8559.554364452999,
+    "maxResidual": 9.930747002506735e-9,
+    "maxIndependent": 9.930746891484432e-9,
+    "maxIdealSteelUtilization": 0.017432762093183833,
+    "minimumWithinHostGapMm": 4.823893861834899,
+    "weakSteelBlockedMembers": 112,
+    "negative": {
+      "stale-receipt": "stale or modified receipt",
+      "changed-calculation": "stale or modified calculation",
+      "missing-station": "stale or modified actions",
+      "overload": "equilibrium-not-demonstrated"
+    },
+    "files": {
+      "section-trial.csv": "440cc2aecb3e8d0e72220fb606b4bf789f8eeed1bfd3ac98c8dac68bc40a4884",
+      "candidate-quantity.csv": "7b4d46883cacf98b7ef440e4a2ae2b2a5012a9228680a5a87966cdf7d9412b08",
+      "candidate-geometry.json": "0371f5edce908052632253a7f24c6323965308e2a04fcf36f1419969fb693d69"
+    },
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "limitations": [
+      "Public fixed nodal-only frame; explicit new trial materials not actual or approved. Equivalent steel squares vs circular geometry; no stiffness feedback, continuous capacity, concrete strut, joint, anchorage, cross-host clearance, wall/slab/foundation, stability or seismic verification.",
+      "Ideal ring centerlines and straight cylinders are candidates, not fabrication or adoption. No actual-project denominator; source digest is retained file bytes, not task result hash."
+    ]
+  },
+  "cad": {
+    "entities": 3872,
+    "maxCoordinateErrorMm": 0,
+    "maxBarMassErrorKg": 0,
+    "totalNominalMassKg": 8559.554364452999,
+    "originalSHA256": "00cd08b93dcc9d26784199a6049f9396932c7e991250a21b626bff96ea3444cc",
+    "reviewSHA256": "74f4412abec91b83989db42ca4c82b84bcf8a0a60c39b1a261d8a7ca973fc414",
+    "negativeSHA256": "33ee9e7133c6d610508d3d4179928683bf084ac508b5f42e27c1244ba5c3a531",
+    "missingBarRejected": "CAD coverage or position",
+    "limitations": "Editable native 3D centerlines only; not solid IFC, coordinated cages, fabricated bars, detailed CAD sheets or engineering acceptance."
+  },
+  "sourceBlobs": {
+    "scripts/structural-detailing/frame-rc-trial.mjs": "c5992ad34c5b8d41dddae3bab9667287a0eb201a",
+    "scripts/structural-detailing/frame-rc-trial-cad.py": "ccea4af18278c003076db144dcbb6e499a48201a"
+  },
+  "execution": {
+    "mainArtifact": 16684195166,
+    "mainArtifactSHA256": "4bc1044f9e83404902b758947cffe02e9f879c8278791d6b9d60402eafcaa7dc",
+    "releaseSource": "e7198b11eb9734bc6df41fb95e2804e170ccecde",
+    "publishChecksumFiles": 10,
+    "archiveCRC": "passed",
+    "node": "22.16.0",
+    "python": "3.13.5",
+    "targetedTestsPassed": 24,
+    "planCheck": "passed; no PR/diff gate locally",
+    "planRenderCheck": "passed",
+    "commands": [
+      "node scripts/structural-detailing/frame-rc-trial.mjs <fixed #320 results> <fixed #322 receipt directory> <new output>",
+      "python scripts/structural-detailing/frame-rc-trial-cad.py <trial output>",
+      "npm run plan:check",
+      "npm run plan:render -- --check",
+      "node --test tests/structural-detailing/rc-biaxial-demand.test.mjs tests/structural-detailing/rc-closed-hoop-shear-torsion.test.mjs tests/structural-detailing/rc-longitudinal-bar-solids.test.mjs"
+    ]
+  },
+  "retainedFailures": [
+    "Git DNS exit 128; source archive used, not native exact worktree; full root/precise PR CI not run locally.",
+    "First aggregate used length column instead of mass; incorrect summary 6587265.098255661 retained in original receipt. Corrected and reran all 6240 stations; output bytes for geometry and schedules unchanged. Independent CAD reader recalculated every row and total.",
+    "First CAD execution timed out writing missing-bar negative. Kept incomplete file separate; rerun reread original and edited copies in full and used a complete, valid partial-bar CAD negative. No incomplete file accepted.",
+    "Weak effective stress blocks 112 of 160 members; remaining 48 had effectively zero or sufficiently small shear demand; no claim all blocked."
+  ],
+  "handoff": "Do not adopt candidate, use this scope only; cross-host joints, material/stiffness feedback and actual reanalysis require owner; no IFC solid or professional acceptance; private denominator unknown."
+}
