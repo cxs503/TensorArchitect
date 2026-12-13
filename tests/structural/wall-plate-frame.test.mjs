@@ -70,3 +70,73 @@ test('wall coupling rejects unsupported geometry, missing conditions, unconnecte
 import './coupled-frame-stability.test.mjs';
 
 import './coupled-prestress-response.test.mjs';
+
+import {solveMultiSurfaceFrame} from '../../dist/core/structural/multi-surface-frame.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+function multiFixture(){
+ const p=fixture(),q=structuredClone(p),f=p.frame,sha='a'.repeat(64);
+ f.sourceModelHash=sha;f.sourceRevision=3;f.nodes.push(...q.frame.nodes.filter(n=>n.id.startsWith('T')).map(n=>({...n,id:n.id.replace('T','R'),position:[n.position[0],n.position[1],2*H]})));
+ f.members.push(...q.frame.members.map(m=>({...m,id:m.id+'R',from:m.from.replace('B','T'),to:m.to.replace('T','R')})));
+ f.loadCases[0].nodalLoads.push(...q.frame.loadCases[0].nodalLoads.map(l=>({...l,nodeId:l.nodeId.replace('T','R')})));
+ for(const level of ['T','R'])for(let i=0;i<4;i++)f.members.push({id:'BEAM'+level+i,from:level+i,to:level+((i+1)%4),materialId:'M',sectionId:'S',localY:[0,0,1]});
+ f.members.forEach(m=>{m.objectId='OBJ'+m.id;});
+ const plates=[p,q].map((v,i)=>({id:'P'+i,objectId:'SLAB'+i,model:v.plate,elevationM:(i+1)*H,elevationSource:src,connections:v.connections.map(l=>({surfaceNodeId:l.plateNodeId,frameNodeId:i?l.frameNodeId.replace('T','R'):l.frameNodeId,source:src}))}));
+ q.wall.originM[2]=H;q.wall.nodes.forEach(n=>{n.fixed=[false,false];});
+ const walls=[p,q].map((v,i)=>({id:'W'+i,objectId:'WALL'+i,model:v.wall,connections:v.wallConnections.map(l=>({surfaceNodeId:l.wallNodeId,frameNodeId:i?l.frameNodeId.replace('T','R').replace('B','T'):l.frameNodeId,source:src}))}));
+ const footings=f.nodes.filter(n=>n.id.startsWith('B')).map((n,i)=>({id:'F'+i,objectId:'BASE'+i,nodeId:n.id,centerM:n.position.slice(),lengthM:1,widthM:1,subgradeModulusNPerM3:i<2?40e6:20e6,source:src}));
+ return {format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model:{frame:f,plates,walls,footings},expectedSourceModelSHA256:sha,expectedSourceRevision:3,expectedModelSHA256:''};
+}
+const multiRun=async p=>{p.expectedModelSHA256=await hashJSON(p.model);return solveMultiSurfaceFrame(p);};
+test('multi-surface two-storey frame/wall/plate with soil: independent axial series patch',async()=>{
+ const p=multiFixture(),r=await multiRun(p);const expected=[-.0001,-.000102,-.000103];let err=0;
+ for(const n of r.frameNodes){const j='BTR'.indexOf(n.id[0]),z=n.displacement[2];err=Math.max(err,Math.abs(z-expected[j]));near(z,expected[j],1e-8);}
+ for(const foot of r.footings)near(foot.centerReaction[0],Number(foot.nodeId.slice(1))<2?4000:2000,1e-8);
+ for(const w of r.surfaces.filter(x=>x.type==='wall'))for(const e of w.elements)near(e.stress[1],w.id==='W0'?-20000:-10000,1e-8);
+ for(const m of r.frameMembers)if(m.id.startsWith('C'))near(m.localEndForces[0],m.id.endsWith('R')?1000:2000,1e-8);else assert.ok(Math.max(...m.localEndForces.map(Math.abs))<1e-6);
+ assert.ok(Math.max(r.execution.freeBackwardError,r.execution.forceResidual,r.execution.momentResidual,r.execution.energyResidual)<=1e-8);assert.equal(r.engineeringApproved,false);
+ console.log('Multi surface patch',r.scope,r.execution,'max analytical absolute displacement error',err);
+ if(process.env.TA_MULTI_SURFACE_CAPTURE==='1')console.log('MULTI_SURFACE_RESULT '+JSON.stringify({input:p,result:r,maxAnalyticErrorM:err}));
+});
+test('multi-surface candidate rejects stale model, missing ties, duplicate surfaces and invalid support',async()=>{
+ const p=multiFixture();await assert.rejects(()=>solveMultiSurfaceFrame(p),/binding/);
+ for(const mutate of [q=>q.model.plates[1].connections.pop(),q=>q.model.walls[1].model.originM[2]+=.001,q=>q.model.plates[1].objectId=q.model.plates[0].objectId,q=>q.model.plates.push({...structuredClone(q.model.plates[0]),id:'P2',objectId:'S2'}),q=>q.model.footings[0].nodeId='T0',q=>q.model.footings[0].subgradeModulusNPerM3=0,q=>q.expectedSourceRevision++,q=>q.model.frame.members[0].objectId=null,q=>{q.model.frame.loadCases[0].nodalLoads=[];q.model.plates.forEach(p=>p.model.elements.forEach(e=>e.pressurePa=-1000));}]){const q=multiFixture();mutate(q);await assert.rejects(()=>multiRun(q));}
+});
+test('multi-surface upper-level pressure changes lower-level reactions and invalidates prior digest',async()=>{
+ const p=multiFixture(),old=await multiRun(p);p.model.plates[1].model.elements[0].pressurePa+=500;
+ await assert.rejects(()=>solveMultiSurfaceFrame(p),/binding/);const r=await multiRun(p);
+ near(r.footings.reduce((s,f)=>s+f.centerReaction[0],0),14000,1e-8);assert.notEqual(r.modelSHA256,old.modelSHA256);
+ assert.ok(r.frameMembers.filter(m=>m.id.startsWith('C')&&!m.id.endsWith('R')).some(m=>Math.abs(m.localEndForces[0]-old.frameMembers.find(x=>x.id===m.id).localEndForces[0])>100));
+ assert.ok(Math.max(r.execution.freeBackwardError,r.execution.forceResidual,r.execution.momentResidual,r.execution.energyResidual)<=1e-8);
+ console.log('Upper-level load delta',r.footings.map(f=>f.centerReaction[0]),r.execution);
+ if(process.env.TA_MULTI_SURFACE_CAPTURE==='1')console.log('MULTI_SURFACE_DELTA '+JSON.stringify({input:p,result:r}));
+});
+
+import {solveMultiSurfaceLoadCombinations} from '../../dist/core/structural/multi-surface-load-combinations.js';
+async function combinationFixture(){
+ const a=multiFixture();a.expectedModelSHA256=await hashJSON(a.model);
+ const b=structuredClone(a);b.model.plates[1].model.elements[0].pressurePa+=500;b.expectedModelSHA256=await hashJSON(b.model);
+ return {format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'A',source:'public synthetic 12 kN',request:a},{id:'B',source:'public synthetic 14 kN',request:b}],combinations:[{id:'A-only',source:'synthetic identity',factors:[{caseId:'A',factor:1},{caseId:'B',factor:0}]},{id:'Blend',source:'synthetic interpolation',factors:[{caseId:'A',factor:.5},{caseId:'B',factor:.5}]},{id:'B-only',source:'synthetic identity',factors:[{caseId:'A',factor:0},{caseId:'B',factor:1}]},{id:'Scale',source:'synthetic proportional load',factors:[{caseId:'A',factor:1.5},{caseId:'B',factor:0}]}]};
+}
+test('multi-surface explicit combinations are freshly solved and control values retain case identity',async()=>{
+ const p=await combinationFixture(),r=await solveMultiSurfaceLoadCombinations(p),expected=[12000,13000,14000,18000];
+ assert.equal(r.sourceRevision,3);assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+ assert.equal(r.inputSHA256,await hashJSON(p));assert.equal(r.results.length,4);
+ for(let i=0;i<r.results.length;i++){
+  const {request,result}=r.results[i];near(result.footings.reduce((s,f)=>s+f.centerReaction[0],0),expected[i],1e-8);
+  assert.equal(result.modelSHA256,await hashJSON(request.model));assert.equal(result.sourceRevision,3);
+  assert.ok(Math.max(result.execution.freeBackwardError,result.execution.forceResidual,result.execution.momentResidual,result.execution.energyResidual)<=1e-8);
+ }
+ for(let i=0;i<r.results[0].result.frameNodes.length;i++)for(let j=0;j<6;j++){
+  const [a,b,c,d]=r.results.map(x=>x.result.frameNodes[i].displacement[j]);
+  assert.ok(Math.abs(b-.5*(a+c))<1e-9);assert.ok(Math.abs(d-1.5*a)<1e-9);
+ }
+ for(const [id,minimum,maximum] of [['C0',2000,3000],['C0R',1000,1500]]){
+  const x=r.frameMemberControls.find(m=>m.id===id).localEndForces[0];assert.equal(x.min.caseId,'A-only');assert.equal(x.max.caseId,'Scale');near(x.min.value,minimum,1e-8);near(x.max.value,maximum,1e-8);
+ }
+ if(process.env.TA_MULTI_SURFACE_COMBO_CAPTURE==='1')console.log('MULTI_SURFACE_COMBINATION_RESULT '+JSON.stringify({input:p,result:r}));
+});
+test('multi-surface combinations reject stale, incomplete, duplicate, uplift and inconsistent models',async()=>{
+ for(const mutate of [p=>p.cases[0].request.model.plates[0].model.elements[0].pressurePa++,p=>p.combinations[0].factors.pop(),p=>p.combinations[0].factors[1].caseId='A',p=>p.combinations[0].factors[1].caseId='C',p=>p.combinations[0].factors[0].factor=0,p=>p.combinations[0].factors[0].factor=-1,async p=>{p.cases[1].request.model.plates[0].model.thicknessM*=2;p.cases[1].request.expectedModelSHA256=await hashJSON(p.cases[1].request.model);},p=>p.cases[1].request.expectedSourceRevision++,async p=>{const q=p.cases[1].request;q.model.frame.loadCases[0].nodalLoads.push(structuredClone(q.model.frame.loadCases[0].nodalLoads[0]));q.expectedModelSHA256=await hashJSON(q.model);}]){
+  const p=await combinationFixture();await mutate(p);await assert.rejects(()=>solveMultiSurfaceLoadCombinations(p));
+ }
+});

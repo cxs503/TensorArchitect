@@ -1,0 +1,109 @@
+{
+  "format": "tensorarchitect-wp010-multi-surface-static-candidate-evidence",
+  "date": "2026-12-13",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-018"
+  ],
+  "claimComment": 7665549238,
+  "base": "6f591a108826b1256bbd5c614c428903ea4472d5",
+  "baseCI": 49059039116,
+  "scope": "Public synthetic 2-storey 8 columns, 8 beams, 2 Q4 plates, 2 CST walls (4 triangles), 4 rigid footings, 12 frame nodes, 60 free DOFs; not actual BIM or approved design.",
+  "sourceBlobs": {
+    "kernel": "d8d2cb4f91f5ec8943a7253e5f48bcd81fc9b4e9",
+    "registeredSuite": "5597193d0beb6986ae6a00fbedb2638384d5f097"
+  },
+  "execution": {
+    "node": "22.16.0",
+    "archiveArtifact": 16653078052,
+    "verifiedChecksums": 10,
+    "zipCRC": "outer/assets/source/vendor passed",
+    "sixDependencyBlobsMatched": true,
+    "targeted": "3/3",
+    "related": "39/39",
+    "planning": "manifest/map pass; local PR scope check not executed",
+    "negatives": "10 stale/invalid geometry/support/identity/uplift cases and stale prior digest after load edit rejected"
+  },
+  "baseline": {
+    "modelSHA256": "2d82d14eddd190d5a195a90368695d047ede2e5389823f84ed91c99014a7b2c8",
+    "appliedVerticalN": 12000,
+    "baseReactionN": [
+      4000.0000000001055,
+      3999.9999999999677,
+      1999.9999999999852,
+      2000.000000000052
+    ],
+    "maxAnalyticDisplacementErrorM": 2.7376104855258987e-18,
+    "analyticUzM": [
+      -0.0001,
+      -0.000102,
+      -0.000103
+    ],
+    "freeBackwardError": 1.4500034652864505e-14,
+    "forceResidual": 4.5853691214384926e-15,
+    "momentResidual": 4.6232647340124e-15,
+    "energyResidual": 3.249433242805317e-15,
+    "independentForceErrorN": [
+      -1.8223232255732936e-12,
+      4.317959537915664e-24,
+      1.1004885891452432e-10
+    ],
+    "independentMomentErrorNm": [
+      7.457856554538012e-11,
+      1.1004885891452432e-10,
+      2.527828409045107e-23
+    ],
+    "resultFileSHA256": "3cd47464b93343bde86d2022e3cb937437c982cbbacea3fb62be954eb7c7a858"
+  },
+  "upperPressureChange": {
+    "modelSHA256": "c5f899a089eb9b5209a49096c952d8b68aa691e6d15307315835c17cae803d54",
+    "deltaPressurePa": 500,
+    "appliedVerticalN": 14000,
+    "baseReactionN": [
+      4512.999498449271,
+      4512.999498638461,
+      2487.000501355274,
+      2487.000501556919
+    ],
+    "freeBackwardError": 1.1596951659070647e-9,
+    "forceResidual": 2.6553997096406097e-15,
+    "momentResidual": 6.837451202259732e-15,
+    "energyResidual": 1.3211693696546143e-15,
+    "independentForceErrorN": [
+      -6.929908253142103e-12,
+      -2.1685764295398258e-11,
+      -7.435119186993688e-11
+    ],
+    "independentMomentErrorNm": [
+      1.914486347232014e-10,
+      9.549694368615746e-11,
+      -7.959781965494184e-11
+    ],
+    "resultFileSHA256": "7d0db22c57c95ab64ab321533af8a855a0e092e15bb3604b70db189de37a441c"
+  },
+  "independentAuditFileSHA256": "a83960cf03450027b3fec4331a0e06feac8565de9b56a52189bcf259ef39b161",
+  "commands": [
+    "TA_MULTI_SURFACE_CAPTURE=1 node --test --test-name-pattern=multi-surface tests/structural/wall-plate-frame.test.mjs",
+    "node --test tests/structural/plate-frame-coupling.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check",
+    "python audit.py (fixture-only output audit)"
+  ],
+  "failures": [
+    "Git DNS128, no native worktree/full local root CI.",
+    "Initial inspection wrong test filename corrected.",
+    "Initial remote blob mismatch corrected before branch creation."
+  ],
+  "limitations": [
+    "One explicit nodal/pressure case per solve; two separate load executions, not combinations.",
+    "All surface nodes tied in tested fixture; nonmatching intersections and complete geometry audit not covered.",
+    "Plate bending and wall membrane only; full-contact linear soil, no geotechnical capacity.",
+    "Mass, dynamics, stability, seismic, BIM admission, shared task/drawing registration and construction approval absent; real project denominator unknown."
+  ]
+}
