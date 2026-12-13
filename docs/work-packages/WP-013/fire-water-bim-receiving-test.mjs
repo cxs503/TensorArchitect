@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {createBuildingProject,normalizeBuildingProject} from '../../../dist/core/building-project.js';
 import {emptyBimData} from '../../../dist/core/bim-schema.js';
 import {hashJSON} from '../../../dist/core/production-data.js';
-import {buildFireWaterReceiving,writeFireWaterReceiving} from '../../../scripts/thermal/fire-water-bim-receiving.mjs';
+import {buildFireWaterReceiving,writeFireWaterReceiving} from './fire-water-bim-receiving.mjs';
 const S='PUBLIC SYNTHETIC, not code or manufacturer data';
 async function fixture(){
  const p=createBuildingProject({floorCount:2});p.schemaVersion=2;p.bim=emptyBimData();p.bim.systems.push({id:'FW',name:'Synthetic fire water',discipline:'plumbing',description:S});
