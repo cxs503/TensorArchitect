@@ -297,3 +297,7 @@ import './hvac/combined-air-loop.test.mjs';
 
 // Integration: register source-derived combined pressure and thermal duty.
 import './hvac/combined-air-thermal.test.mjs';
+
+// WP-012: register the actual equipment interfaces and source-bound connector pressure budget.
+import './hvac/air-loop-equipment-interface.test.mjs';
+import './hvac/air-loop-connector-pressure.test.mjs';
