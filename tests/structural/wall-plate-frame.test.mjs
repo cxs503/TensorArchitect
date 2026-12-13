@@ -110,3 +110,33 @@ test('multi-surface upper-level pressure changes lower-level reactions and inval
  console.log('Upper-level load delta',r.footings.map(f=>f.centerReaction[0]),r.execution);
  if(process.env.TA_MULTI_SURFACE_CAPTURE==='1')console.log('MULTI_SURFACE_DELTA '+JSON.stringify({input:p,result:r}));
 });
+
+import {solveMultiSurfaceLoadCombinations} from '../../dist/core/structural/multi-surface-load-combinations.js';
+async function combinationFixture(){
+ const a=multiFixture();a.expectedModelSHA256=await hashJSON(a.model);
+ const b=structuredClone(a);b.model.plates[1].model.elements[0].pressurePa+=500;b.expectedModelSHA256=await hashJSON(b.model);
+ return {format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'A',source:'public synthetic 12 kN',request:a},{id:'B',source:'public synthetic 14 kN',request:b}],combinations:[{id:'A-only',source:'synthetic identity',factors:[{caseId:'A',factor:1},{caseId:'B',factor:0}]},{id:'Blend',source:'synthetic interpolation',factors:[{caseId:'A',factor:.5},{caseId:'B',factor:.5}]},{id:'B-only',source:'synthetic identity',factors:[{caseId:'A',factor:0},{caseId:'B',factor:1}]},{id:'Scale',source:'synthetic proportional load',factors:[{caseId:'A',factor:1.5},{caseId:'B',factor:0}]}]};
+}
+test('multi-surface explicit combinations are freshly solved and control values retain case identity',async()=>{
+ const p=await combinationFixture(),r=await solveMultiSurfaceLoadCombinations(p),expected=[12000,13000,14000,18000];
+ assert.equal(r.sourceRevision,3);assert.equal(r.engineeringApproved,false);assert.equal(r.readyForConstruction,false);
+ assert.equal(r.inputSHA256,await hashJSON(p));assert.equal(r.results.length,4);
+ for(let i=0;i<r.results.length;i++){
+  const {request,result}=r.results[i];near(result.footings.reduce((s,f)=>s+f.centerReaction[0],0),expected[i],1e-8);
+  assert.equal(result.modelSHA256,await hashJSON(request.model));assert.equal(result.sourceRevision,3);
+  assert.ok(Math.max(result.execution.freeBackwardError,result.execution.forceResidual,result.execution.momentResidual,result.execution.energyResidual)<=1e-8);
+ }
+ for(let i=0;i<r.results[0].result.frameNodes.length;i++)for(let j=0;j<6;j++){
+  const [a,b,c,d]=r.results.map(x=>x.result.frameNodes[i].displacement[j]);
+  assert.ok(Math.abs(b-.5*(a+c))<1e-9);assert.ok(Math.abs(d-1.5*a)<1e-9);
+ }
+ for(const [id,minimum,maximum] of [['C0',2000,3000],['C0R',1000,1500]]){
+  const x=r.frameMemberControls.find(m=>m.id===id).localEndForces[0];assert.equal(x.min.caseId,'A-only');assert.equal(x.max.caseId,'Scale');near(x.min.value,minimum,1e-8);near(x.max.value,maximum,1e-8);
+ }
+ if(process.env.TA_MULTI_SURFACE_COMBO_CAPTURE==='1')console.log('MULTI_SURFACE_COMBINATION_RESULT '+JSON.stringify({input:p,result:r}));
+});
+test('multi-surface combinations reject stale, incomplete, duplicate, uplift and inconsistent models',async()=>{
+ for(const mutate of [p=>p.cases[0].request.model.plates[0].model.elements[0].pressurePa++,p=>p.combinations[0].factors.pop(),p=>p.combinations[0].factors[1].caseId='A',p=>p.combinations[0].factors[1].caseId='C',p=>p.combinations[0].factors[0].factor=0,p=>p.combinations[0].factors[0].factor=-1,async p=>{p.cases[1].request.model.plates[0].model.thicknessM*=2;p.cases[1].request.expectedModelSHA256=await hashJSON(p.cases[1].request.model);},p=>p.cases[1].request.expectedSourceRevision++,async p=>{const q=p.cases[1].request;q.model.frame.loadCases[0].nodalLoads.push(structuredClone(q.model.frame.loadCases[0].nodalLoads[0]));q.expectedModelSHA256=await hashJSON(q.model);}]){
+  const p=await combinationFixture();await mutate(p);await assert.rejects(()=>solveMultiSurfaceLoadCombinations(p));
+ }
+});

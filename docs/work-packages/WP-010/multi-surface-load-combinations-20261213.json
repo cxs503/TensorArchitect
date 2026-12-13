@@ -1,0 +1,26 @@
+{
+  "workPackage": "WP-010",
+  "requirements": ["REQ-013", "REQ-014", "REQ-032"],
+  "scenarios": ["SCN-008", "SCN-018"],
+  "baselineMain": "6f591a108826b1256bbd5c614c428903ea4472d5",
+  "parentCandidate": "5c7fb0baa693d3a6e2cc10b19ed59368e08b356e",
+  "sourceBlob": "53b1bd94b95f1c6d23e182f90c334f46e324c6d8",
+  "testBlob": "78f9af61c8abae43791d15502a06c0669f9866b2",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7666430646",
+  "execution": "Actual fixed-revision solver modules executed in an isolated V8 module loader with JSON clone, UTF8 and SHA256 adapters; SHA256 abc checked; baseline primitive hash matches retained native Node output. Not native ESM or full CI. Initial loader failed due to a duplicate lexical identifier; corrected loader succeeded. Both candidate source and appended test syntax passed Node 22.16.0 --check; native test execution pending exact PR CI. Git DNS failed exit 128; no native worktree. No planning or root regression executed locally.",
+  "scope": "Public synthetic two storeys, 16 frame members, 2 plates, 2 walls, 4 footings, 12 frame nodes, 60 free DOFs. Two alternative complete load patterns, not code-prescribed independent design actions. Four explicit combinations reassembled and solved, with per-component frame-end envelopes; not simultaneous governing section force vectors.",
+  "structuralSHA256": "415036e99e483269bbda552d18de72e46371bfa1e900d767d55238b2f51dd97d",
+  "inputSHA256": "1bfa837d74e6f4650952b018f5d007637e624acf9e98f7a9726a5ccb8adf08b9",
+  "primitiveModelSHA256": ["2d82d14eddd190d5a195a90368695d047ede2e5389823f84ed91c99014a7b2c8", "c5f899a089eb9b5209a49096c952d8b68aa691e6d15307315835c17cae803d54"],
+  "results": [
+    {"id":"A-only","factors":[1,0],"expectedVerticalN":12000,"footingReactionsN":[4000.0000000001055,3999.9999999999677,1999.9999999999852,2000.000000000052],"topUzM":-0.00010300000000000267,"backwardError":1.4500034652864505e-14,"globalForceErrorN":[-1.8223232255732936e-12,4.317959537915664e-24,1.1004885891452432e-10],"globalMomentErrorNm":[7.457856554538012e-11,1.1095835361629725e-10,2.5278385064646938e-23],"energyRelativeError":3.249433242805317e-15,"modelSHA256":"bd2d50340e4da6f62254f139fb1d66b79786ab5f334542e7b7e05c528a6f1160"},
+    {"id":"Blend","factors":[0.5,0.5],"expectedVerticalN":13000,"footingReactionsN":[4256.499749224612,4256.499749319205,2243.50025067764,2243.500250778466],"topUzM":-0.00010966639091336699,"backwardError":3.030642817218419e-9,"globalForceErrorN":[-2.2947058858115155e-11,-1.0729195309977513e-11,-7.639755494892597e-11],"globalMomentErrorNm":[1.1823431123048067e-10,9.185896487906575e-11,-4.2118123151125266e-11],"energyRelativeError":8.601219753193417e-15,"modelSHA256":"5267b52a095f74a83b45ce741a3d3e4d0a229e9cf66c1038d30d83d05469bfe4"},
+    {"id":"B-only","factors":[0,1],"expectedVerticalN":14000,"footingReactionsN":[4512.999498449271,4512.999498638461,2487.000501355274,2487.000501556919],"topUzM":-0.00011633278182673512,"backwardError":1.1596951659070647e-9,"globalForceErrorN":[-6.929908253142103e-12,-2.1685764295398258e-11,-7.435119186993688e-11],"globalMomentErrorNm":[1.914486347232014e-10,9.549694368615746e-11,-7.959776523662193e-11],"energyRelativeError":1.3211693696546143e-15,"modelSHA256":"faa15fe897976af94fe16348089f98502642626b6266326598e83d70f3c44dec"},
+    {"id":"Scale","factors":[1.5,0],"expectedVerticalN":18000,"footingReactionsN":[6000.000000000122,6000.000000000228,3000.0000000000373,2999.999999999991],"topUzM":-0.00015450000000000316,"backwardError":3.8859615905537303e-16,"globalForceErrorN":[3.944485634134919e-12,1.5845678609218936e-23,3.767581802094355e-10],"globalMomentErrorNm":[4.0472514228895307e-11,-5.420588422566652e-10,3.6719670224286954e-23],"energyRelativeError":7.702360279242055e-15,"modelSHA256":"89c7bd819f27f0cea7fd9adbc5930b1caa798365e36a9cf18438859ceac5ece8"}
+  ],
+  "frameNodeInterpolationMaxAbs": 5.1021073094648865e-18,
+  "frameNodeScaleMaxAbs": 2.3648726545645106e-17,
+  "axialControlsN": [{"id":"C0","min":2000.000000000029,"minCase":"A-only","max":3000.000000000058,"maxCase":"Scale"},{"id":"C0R","min":1000,"minCase":"A-only","max":1500.0000000000582,"maxCase":"Scale"}],
+  "negativeCasesRejected": ["stale model", "missing factor", "duplicate factor", "unknown case", "all-zero factors", "uplift / no full contact", "changed stiffness with fresh hash", "changed revision", "duplicate nodal load with fresh hash"],
+  "limitations": "Explicit synthetic coefficients only; no actual load combinations, mass, stability, seismic, code compliance, CAD/IFC, section interaction checks or engineering approval. The existing soil full-contact gate is retained. No private project input, no model adoption, no merge, no deployment or shared registration."
+}
