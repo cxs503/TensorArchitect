@@ -1,5 +1,5 @@
 """Fixed public WP-011 candidate: editable layer station drawings, not construction drawings."""
-import csv, json, math, sys
+import csv, json, math, re, sys
 from collections import defaultdict
 from pathlib import Path
 import ezdxf
@@ -59,20 +59,40 @@ def write_sheet(path,g):
     doc.saveas(path)
 
 
+def verify_rendered_gap(doc,e,a,b,base,seen):
+    # Fixed R2013 linear dimension format emitted by write_sheet; not a general CAD renderer.
+    name=e.dxf.geometry
+    need(name.startswith('*D') and name not in seen and name in doc.blocks,'invalid or reused dimension block')
+    seen.add(name)
+    texts=[x for x in doc.blocks[name] if x.dxftype() in ('TEXT','MTEXT','ATTRIB','ATTDEF')]
+    need(len(texts)==1 and texts[0].dxftype()=='MTEXT','missing or duplicate rendered dimension text')
+    t=texts[0]
+    need(re.fullmatch(r'[0-9]+(?:[.,][0-9]{1,3})?',t.text) is not None,'invalid rendered dimension text')
+    actual=float(t.text.replace(',','.')); expected=b['station_mm']-a['station_mm']
+    error=abs(actual-expected)
+    need(error<=0.000500001,'rendered dimension value mismatch')  # 3 decimal mm display rounding
+    midpoint=e.dxf.text_midpoint; x=(a['station_mm']+b['station_mm'])/2
+    # ezdxf can raise crowded text slightly above the dimension line.
+    need(abs(midpoint.x-x)<=TOL and base-TOL<=midpoint.y<=base+25+TOL and abs(midpoint.z)<=TOL and math.dist(t.dxf.insert,midpoint)<=TOL,'rendered dimension position mismatch')
+    need(t.dxf.layer=='SPACING' and abs(t.dxf.char_height-25)<=TOL,'rendered dimension style mismatch')
+    return error
+
+
 def verify_sheet(path,g):
     doc=ezdxf.readfile(path); need(doc.units==units.MM,'wrong units'); report=doc.audit();need(not report.errors and not report.fixes,'DXF audit')
     bars=g['bars']; expected={('bar',r['guid']):r for r in bars}; expected.update({('gap',a['guid'],b['guid']):(a,b) for a,b in zip(bars,bars[1:])}); expected[('title',)]=None
-    err=0.
+    err=0.; render_err=0.; seen=set(); base=min(r['low_mm'] for r in bars)-120
     for e in doc.modelspace():
         x=[t.value for t in e.get_xdata(APP)];key=tuple(x[1:]);need(x[0]==SOURCE and key in expected,'invalid source or identity');r=expected.pop(key)
         if key[0]=='bar':
             need(e.dxftype()=='LINE' and e.dxf.layer=='BARS','invalid bar entity'); delta=max(math.dist(e.dxf.start,point(r,'low')),math.dist(e.dxf.end,point(r,'high')))
         elif key[0]=='gap':
             a,b=r;need(e.dxftype()=='DIMENSION' and e.dxf.layer=='SPACING' and e.dxf.text in ('','<>'),'invalid dimension');delta=max(math.dist(e.dxf.defpoint2,point(a,'low')),math.dist(e.dxf.defpoint3,point(b,'low')),abs(e.get_measurement()-(b['station_mm']-a['station_mm'])))
+            render_err=max(render_err,verify_rendered_gap(doc,e,a,b,base,seen))
         else:
             need(e.dxftype()=='TEXT' and e.dxf.layer=='NOTES' and e.dxf.text==title(g),'missing reference status');delta=0.
         err=max(err,delta);need(delta<=TOL,'coordinate or measurement mismatch')
-    need(not expected,'missing entity');return dict(bars=len(bars),dimensions=len(bars)-1,max_error_mm=err)
+    need(not expected,'missing entity');return dict(bars=len(bars),dimensions=len(bars)-1,max_error_mm=err,rendered_dimensions=len(seen),max_rendered_rounding_error_mm=render_err)
 
 
 def run(source,out):
