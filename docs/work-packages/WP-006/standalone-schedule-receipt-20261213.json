@@ -1,0 +1,58 @@
+{
+  "format": "tensorarchitect-work-package-evidence",
+  "workPackages": [
+    "WP-006",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-027",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "baseSHA": "6f591a108826b1256bbd5c614c428903ea4472d5",
+  "claim": "#264 comment 7666193459",
+  "scope": "Public synthetic standalone CAD schedule receiving; not engineering approval, physical model, or professional DWG acceptance.",
+  "executed": {
+    "node": "22.16.0",
+    "focusedRegression": {
+      "passed": 49,
+      "failed": 0
+    },
+    "additionalDrawingRegression": {
+      "passed": 17,
+      "failed": 0
+    },
+    "planCheck": true,
+    "planRenderCheck": true,
+    "independentCAD": {
+      "software": "ezdxf 1.4.4",
+      "files": 14,
+      "tablePages": 11,
+      "uniqueCells": 361,
+      "includingRepeatedColumns": 367,
+      "rowMarkers": 56,
+      "continuationRows": 1,
+      "svgUsed": false,
+      "editSaveReopenPassed": true,
+      "negativeRejected": [
+        "missing-sheet",
+        "missing-marker",
+        "wrong-row-marker",
+        "wrong-input-sha"
+      ]
+    }
+  },
+  "blobs": {
+    "dist/core/production-drawings.js": "b2d9d1cfff66fa6a1dfb6be30550d92d5f18e255",
+    "tests/production-drawings.test.mjs": "ff8b20a0d1d45307fc2ccd10e704a3c12b867653"
+  },
+  "limitations": [
+    "Recovered source archive rather than native repository checkout; full exact-source CI pending.",
+    "Native DWG and installed fonts/printed legibility require professional receiving.",
+    "No deployment or private inputs."
+  ]
+}
