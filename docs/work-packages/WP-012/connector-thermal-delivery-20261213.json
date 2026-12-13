@@ -1,0 +1,88 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "baseline": "b6bbad160236fd5d0e3c4fa865c11b7d875840c0",
+  "baselineCI": 49052668701,
+  "claimIssue": 53,
+  "claimComments": [
+    7664009195,
+    7664013470
+  ],
+  "scope": "Public synthetic only; connector-inclusive pressure and ideal thermal duty at the same operating point. Reference DXF/SVG and CSV, not construction drawings or a registered production task.",
+  "recovery": {
+    "artifactId": 16650765860,
+    "sha256": "58bd813d0d3ac94a15758dc535328bdf537c320f625973c467ca17593d0955cd",
+    "publishChecksums": 10,
+    "coreHashes": 268,
+    "nativeGit": "DNS failure exit 128; recovered exact published source/vendor archives, not native remote worktree"
+  },
+  "executed": [
+    {
+      "command": "TA_CONNECTOR_THERMAL_OUTPUT=/tmp/mep11/out node --test tests/hvac/air-loop-connector-pressure.test.mjs tests/hvac/combined-air-thermal.test.mjs",
+      "node": "22.16.0",
+      "passed": 42,
+      "failed": 0
+    },
+    {
+      "command": "npm run plan:check",
+      "status": "pass; recovered source, not PR scope"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "status": "pass"
+    }
+  ],
+  "independent": {
+    "cases": 6,
+    "thermalComparisons": 42,
+    "maxScaledError": 3.463057980091546e-10,
+    "tolerance": 1e-9,
+    "pressureReference": "existing six-case 102-comparison analytic quadratic reference retained and executed",
+    "negative": "zero capacity retained; wrong coil, missing capacity, stale interface rejected"
+  },
+  "results": {
+    "flowM3S": 0.037986768371521554,
+    "outdoorDryMassFraction": 0.5737573086802927,
+    "coolingW": 2163.7069039085736,
+    "reheatW": 304.7251260979872,
+    "condensateKgS": 0.00044821441298246035,
+    "massResidualKgS": 3.469446951953614e-18,
+    "pressureResidualPa": 2.220446049250313e-16,
+    "energyResidualW": -2.2737367544323206e-13,
+    "uncoveredSyntheticSpaces": 20,
+    "servedSyntheticSpaces": 2,
+    "connectorCount": 6,
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  },
+  "files": {
+    "dxf": 14,
+    "svg": 14,
+    "csv": 7,
+    "independentDXFAuditErrors": 0,
+    "independentDXFAuditFixes": 0,
+    "editedCopiesReopened": 2,
+    "inputSHA256": "f2d6f8c7abbdcfd328418e72e0a1954ab348261d95497e0ff8977dee1a4a5566",
+    "inputFileSHA256": "280fd4feee3ab1ddafa5b4e89e1a537c959c4dafd9ae5c2a7838bc75eef9a28d",
+    "calculationFileSHA256": "7f87139fe150b380a0674129ba3ecc9a34739d1543d7145be2ac199f2c64dad3",
+    "sourceBlobs": {
+      "dist/core/hvac/air-loop-thermal-duty.js": "432194e05c1b4ac6d9d9e1f7657303a98b0c2dab",
+      "dist/core/hvac/air-loop-connector-pressure.js": "16e92ebd2a32fffa7b2c93c6558f84aacc9ecdef",
+      "tests/hvac/air-loop-connector-pressure.test.mjs": "15b3185546c521854657e19a0a817dffe3c55ae1"
+    }
+  },
+  "remaining": [
+    "Shared production task registration and actual model writeback by integration owner; root test already registered",
+    "Reference centerline views only, no independently approved full installation or cross-floor coordination",
+    "Explicit synthetic capacity and pressure conditions, no manufacturer curves, fan heat or thermal feedback",
+    "Actual project and full system coverage unknown, no professional approval or deployment"
+  ],
+  "gate": "Keep draft until precise current-base required CI and integration owner review."
+}
