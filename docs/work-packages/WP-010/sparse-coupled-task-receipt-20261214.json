@@ -1,0 +1,80 @@
+{
+  "baseline": "e7198b11eb9734bc6df41fb95e2804e170ccecde",
+  "priorHead": "8f9722ffc712b3beae9b16f74a11b727b2de0572",
+  "priorCI": 49145681763,
+  "contractBlob": "6b4471343db0ec68b7234fb4ad30ff258332114c",
+  "receiverBlob": "bae6d8aad3e46fd5194587c27c8f47e402d13e30",
+  "sourceArchiveSHA256": "5b877da36630f7ca3774c01bf71a6a35b76c3df4054c3c5a19b7d01d2ff13662",
+  "receipt": {
+    "format": "TA-offline-coupled-receipt/1",
+    "taskId": "SYNTHETIC-84-RECEIPT",
+    "taskSHA256": "3cced5470a9f6b571acf6f1ff8d6ee01b47f6f0f397319a74e0e657273ea969d",
+    "responseSHA256": "ce37d405d09ca05a629d51c5ebdf023fdf36f56d26708cc2e7b04184f3b45cda",
+    "cases": [
+      {
+        "caseId": "G",
+        "nodes": 84,
+        "stations": 1768,
+        "footings": 28,
+        "surfaces": 28,
+        "backward": 9.609445017531247e-15,
+        "denseRelative": 5.044745446558985e-13
+      },
+      {
+        "caseId": "GX",
+        "nodes": 84,
+        "stations": 1768,
+        "footings": 28,
+        "surfaces": 28,
+        "backward": 6.089295487230502e-15,
+        "denseRelative": 2.4043709997584705e-13
+      }
+    ],
+    "engineeringApproved": false,
+    "platformImportAccepted": false,
+    "assemblyReplayedByReceiver": false
+  },
+  "negativeTests": [
+    {
+      "negative": "wrong-current-version",
+      "rejected": "current task/source mismatch"
+    },
+    {
+      "negative": "wrong-current-sha",
+      "rejected": "current task/source mismatch"
+    },
+    {
+      "negative": "wrong-task-pin",
+      "rejected": "current task/source mismatch"
+    },
+    {
+      "negative": "wrong-response-task",
+      "rejected": "response binding, file digest or case coverage mismatch"
+    },
+    {
+      "negative": "missing-case",
+      "rejected": "response binding, file digest or case coverage mismatch"
+    },
+    {
+      "negative": "tampered-file",
+      "rejected": "response binding, file digest or case coverage mismatch"
+    },
+    {
+      "negative": "rehashed-wrong-action",
+      "rejected": "concurrent-actions.csv numeric replay"
+    }
+  ],
+  "initialFailure": "test harness used the same path for a malformed input and expected output; corrected output path; original failure preserved in negative-first-failed.log",
+  "runtime": {
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "OPENBLAS_NUM_THREADS": 1
+  },
+  "limitations": [
+    "v1 structure.external.prepare/import accepts a frame model and <=80 nodes; non-static-frame scopes are report-only. No platform import performed.",
+    "Source model digest in fixture is synthetic label, not real BIM hash. Issuer pins prior independently replay-verified assembly; no new assembly replay performed here.",
+    "Receiver repeats same solver and dense algebraic reference, not independent FE discretization.",
+    "No actual project approval, IFC/CAD, shared task registration, plan checks, full root CI or native git worktree."
+  ]
+}
