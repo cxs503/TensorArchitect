@@ -140,3 +140,14 @@ test('multi-surface combinations reject stale, incomplete, duplicate, uplift and
   const p=await combinationFixture();await mutate(p);await assert.rejects(()=>solveMultiSurfaceLoadCombinations(p));
  }
 });
+
+import {solveMultiSurfaceModal} from '../../dist/core/structural/multi-surface-modal.js';
+test('two-storey coupled modal: explicit mass, normalized modes and mass scaling',async()=>{
+ const p=multiFixture();p.model.frame.materials[0].density=2500;p.expectedModelSHA256=await hashJSON(p.model);
+ const q={format:'tensorarchitect-multi-surface-modal',schemaVersion:1,staticRequest:p,surfaceMass:[...p.model.plates,...p.model.walls].map(v=>({id:v.id,densityKgPerM3:2500,source:'public synthetic density'})),modeCount:12};
+ const r=await solveMultiSurfaceModal(q);assert.equal(r.inputSHA256,await hashJSON(q));assert.equal(r.modelSHA256,p.expectedModelSHA256);assert.equal(r.engineeringApproved,false);assert.deepEqual(r.mass.representedKg,[13000,10000,15000]);assert.ok(r.execution.maxRelativeResidual<=1e-7);assert.ok(r.execution.maxMassOrthogonalityError<=1e-8);assert.ok(r.execution.massClosureRelativeError<=1e-10);
+ const expected=[3.8389506008599446,3.88506965856418,14.03410548128903,14.089718776030102,23.36163898713394,42.513084913374286,59.067384829402535,59.55195494570921,70.75762104267046,88.24510777307492,113.3421664420081,113.60443432485359];r.modes.forEach((m,i)=>near(m.frequencyHz,expected[i],1e-7));
+ const d=structuredClone(q);d.staticRequest.model.frame.materials[0].density*=2;d.staticRequest.expectedModelSHA256=await hashJSON(d.staticRequest.model);d.surfaceMass.forEach(v=>v.densityKgPerM3*=2);const s=await solveMultiSurfaceModal(d);s.modes.forEach((m,i)=>near(m.frequencyHz,r.modes[i].frequencyHz/Math.sqrt(2),1e-7));
+ const missing=structuredClone(q);missing.surfaceMass.pop();await assert.rejects(()=>solveMultiSurfaceModal(missing));
+ const stale=structuredClone(q);stale.staticRequest.model.plates[0].model.thicknessM*=2;await assert.rejects(()=>solveMultiSurfaceModal(stale));
+});
