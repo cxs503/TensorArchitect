@@ -1,0 +1,35 @@
+{
+  "scope": "#320 retained public synthetic frame only",
+  "base": "b142b7fa5dc3e3ce41f90e22f198fc15a7f5f199",
+  "inputSHA256": "828e30e9f17c41afc56e9708eb9cf0937d16347fc1102edc235ec1cb2ea5b788",
+  "sourceRevision": 1,
+  "sourceModelSHA256": "7234e0a39ce6b34b7a28b832c21ad142676df026bfe7eaf92c09487ede5db812",
+  "resolvedInputFileSHA256": "963e63551fe711ba5ada426052dc636b0c415d5d8f105ecd7d4a4392d67b460d",
+  "calculationFileSHA256": "f930b159cab115239e2014e70da02d9152c33d0a7a59dc5d9d8be748ec82f8c3",
+  "manifestFileSHA256": "bfac5bb42017a904951ed6038c53574f0f12893e8370bc6ca94ccfc04dbac3f9",
+  "pages": {
+    "frame-displacement": 13,
+    "frame-extrema": 165
+  },
+  "rows": {
+    "frame-displacement": 240,
+    "frame-extrema": 2880
+  },
+  "cells": 18480,
+  "maxNumericError": 0.0,
+  "continuationFragments": 87,
+  "editedReopened": 178,
+  "negative": {
+    "missing-page": "missing/extra rows",
+    "duplicate-fragment": "duplicate row fragment",
+    "wrong-input": "input digest mismatch",
+    "changed-value": "numeric mismatch ('frame-displacement', 1): 123.0 != 0"
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "limitations": [
+    "Retained artifact subset, not full delivery manifest verification",
+    "No full building, IFC application, DWG, font/print or professional acceptance",
+    "DXF extrema do not preserve simultaneous internal force vectors"
+  ]
+}
