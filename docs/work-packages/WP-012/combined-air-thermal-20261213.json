@@ -1,0 +1,64 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7661697120",
+  "main": "ffc0f9d36ca6b1be71b5a62b4956836f5f0f3b4a",
+  "dependency": {
+    "pr": 298,
+    "head": "d9c915ddcdbc6f33faa8d8ff316a7597684c3b3f",
+    "ci": 49036818032,
+    "artifact": 16644270234,
+    "sourceRevision": "bbece997c65af8bbd528058a4120e578839dcd7d"
+  },
+  "input": "Public synthetic two-room BIM from combined-air-loop test; source supply, uniform room return, outdoor state; explicit coil capacity and K, no manufacturer data",
+  "closedGap": "Derive mixed specific volume from passive dry-mass split and evaluate pressure and thermal duty together, preserve three adapter receipts, reject mismatched result attachment.",
+  "commands": [
+    "TA_COMBINED_THERMAL_OUTPUT=/tmp/wp012/out node --test tests/hvac/combined-air-thermal.test.mjs tests/hvac/air-loop-thermal-duty.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "results": {
+    "node": "22.16.0",
+    "passed": 23,
+    "failed": 0,
+    "independentCases": 12,
+    "independentChecks": 120,
+    "maxScaledError": 3.463061281898823e-10,
+    "tolerance": 1e-9,
+    "negativeRejections": 5,
+    "correctionCases": 2,
+    "planning": "both passed in recovered source, not PR-scope verification",
+    "nominal": {
+      "totalDryAirKgS": 0.07964017845091377,
+      "outdoorFraction": 0.6180216360146602,
+      "mixedVolumeM3PerKgDryAir": 0.88080030388162,
+      "coolingW": 3821.50184250025,
+      "reheatW": 525.089747051387,
+      "condensateKgS": 0.0008005601813375146,
+      "supplyM3S": 0.06545722976938866,
+      "uncoveredSpaces": 20
+    }
+  },
+  "failures": [
+    "git clone/ls-remote DNS exit128",
+    "first test lacked dist/vendor/earcut.js; restored source-vendor archive, reran successfully"
+  ],
+  "blobs": {
+    "combined": "1d368d5f4b6105d80e79ecd1f6b0ddb2fda3438d",
+    "thermal": "2c05dcfbdcc1964def72367b3b7ae4c54ffd7f87",
+    "test": "be201f23a4ef00c9f0e7307ae1d13629b3540ce3"
+  },
+  "limits": [
+    "10 publish digests plus source/assets CRC checked; no native worktree or local full CI",
+    "fixed quadratic single fan, equal exterior pressures, uniform return, one lumped coil, no thermal feedback or physical ports",
+    "no root registration, production task, CAD, manufacturer qualification or actual project approval; 20 synthetic rooms uncovered"
+  ],
+  "next": "Integration owner merges #298 only after exact CI, refreshes this dependent draft onto main and coordinates root test/production registry; no worker merge/deploy."
+}
