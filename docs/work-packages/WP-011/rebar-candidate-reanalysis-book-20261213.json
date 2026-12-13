@@ -1,0 +1,102 @@
+{
+  "format": "tensorarchitect-professional-evidence",
+  "date": "2026-12-13",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-013",
+    "REQ-015",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-004",
+    "SCN-008"
+  ],
+  "claim": 7664855730,
+  "base": "6f591a108826b1256bbd5c614c428903ea4472d5",
+  "priorHead": "f1af352fc8392cb7e10ea23eeb7dcb0f65dc4df2",
+  "scope": "Public synthetic fixed one-level candidate calculation appendix. Independent arithmetic and exchange readback of previously executed rev3 cases; not a new finite-element solve, current production adoption, whole-building verification or approval.",
+  "execution": {
+    "commands": [
+      "python rebar_candidate_reanalysis_book.py candidate.ifc WP011_candidate_rev3_reanalysis.json verified result_book",
+      "python test_reanalysis_book.py"
+    ],
+    "scriptBlob": "b9a2c81d3fd6b152d4ad1f30e4670239a5da311b",
+    "scriptSHA256": "f40c511ce046a67b440114f3b6d742af1dee99b76a92505adb035e0178a8f729",
+    "dependencyBlobs": [
+      "b01cdceb8408a54446070cc4aac6d8990f8ac7f3",
+      "9b3804a4464ca492fef3540cf5bd3e34a5d2587a",
+      "c4d24a2fddb5a6599e100d00ae51f62c75d3b777"
+    ],
+    "node": "22.16.0",
+    "caseResults": [
+      {
+        "case": "CASE-1",
+        "loadN": 66000,
+        "forceErrorN": 2.1677531984579447e-10,
+        "momentErrorNm": 3.7785489779644126e-10,
+        "pressureResultantComponentError": 3.126388037344441e-13,
+        "workJ": 37.10959576596512,
+        "energyErrorJ": 7.815970093361102e-14
+      },
+      {
+        "case": "CASE-2",
+        "loadN": 72800,
+        "forceErrorN": 2.1293298878056035e-10,
+        "momentErrorNm": 4.864566131057561e-10,
+        "pressureResultantComponentError": 3.637978807091713e-12,
+        "workJ": 45.452969113484855,
+        "energyErrorJ": 3.552713678800501e-14
+      }
+    ],
+    "criteria": {
+      "forceN": 0.000001,
+      "momentNm": 0.000001,
+      "pressureResultantComponentInOwnUnits": 0.000001,
+      "energyJ": 1e-8
+    },
+    "readback": {
+      "bars": 98,
+      "drawings": 8,
+      "dimensions": 90,
+      "dimensionErrorMm": 0,
+      "maximumDisplayRoundingMm": 0.00034000000013634235,
+      "editableTables": 3,
+      "footingCaseRows": 8,
+      "layerRows": 8
+    },
+    "negativeTests": [
+      "stale_revision",
+      "wrong_reaction",
+      "wrong_corner_pressure",
+      "wrong_displacement",
+      "false_approval",
+      "tampered_rendered_dxf"
+    ],
+    "negativeTestsRejected": 6,
+    "mutatedNumericCasesRehashed": true,
+    "negativeCADOutputDirectoryCreated": false
+  },
+  "files": {
+    "candidateIFCSHA256": "0f23c460acda589d3121dbeea2c7d150d3cfb696383edc0f1f12e1389b5baf34",
+    "candidateModelSHA256": "688283e76bdb582eb6eea930eaabb6f075e2103b1f855d0b84536e75d94c0556",
+    "retainedAnalysisSHA256": "d6add902529890914f41651b223d14223babafd5f95e8247fc65095950a66e92",
+    "receiptSHA256": "6b5bc070897cd07325db18a28d7f4fd105b60b2c8805e73e83d696aaff5266c5",
+    "negativeResultSHA256": "975d79e7355cd7c65ffbd81b12b89298f24faefa4e16ffc38d335cd629afa6ad",
+    "archiveSHA256": "2a265272bbf6c73d0c81c56d0f42da2e14c283e87e81f724407e6c1a5b185e98",
+    "archiveBytes": 261300,
+    "archiveMembers": 24,
+    "archiveCRC": "pass"
+  },
+  "limitations": [
+    "Historical DXF title and individual bar metadata explicitly retain rev1; manifest binds separate rev3 analysis, not a new drawing or approval.",
+    "One plate and one membrane, four frame members, four footing objects; two synthetic static cases. Actual project denominator unknown.",
+    "Pressure integration and force/moment checks use retained results; structural strain energy is summed from retained element results. No independent new finite element solution, complete code compliance, rebar stiffness/mass, actual geology or full engineering acceptance.",
+    "Local git DNS failure 128. No complete worktree or local root CI/plan checks. Initial prior PR run 49054536771 five necessary jobs passed; current main 49059039116 verify still in progress at last check. No shared change, adoption, merge or deploy. Candidate commit only pending review."
+  ],
+  "engineeringApproved": false,
+  "wholeBuildingVerified": false,
+  "formalCalculationBookAllowed": false
+}
