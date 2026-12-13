@@ -1,0 +1,91 @@
+{
+  "workPackages": [
+    "WP-012",
+    "WP-013"
+  ],
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-024",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "662e287240bcf2e659b41ea5ee68c9d44a4179bb",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7667164721",
+  "ownerHandoff": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7667073642",
+  "prior": {
+    "pr": 309,
+    "head": "c67609f6b8bcb63da62e29b93c7ff5e51a7eda3f",
+    "run": 49070116715,
+    "platformPlan": "failure",
+    "verify": "skipped",
+    "reason": "scripts/thermal/fire-water-bim-receiving.mjs outside WP-013 changeScopes",
+    "mergedByOtherFlow": true,
+    "historicalEvidence": "docs/work-packages/WP-013/fire-water-bim-receiving-20261213.json"
+  },
+  "scope": "Remove misplaced receiving aid from HVAC WP-012 path and relocate it to WP-013 specialist evidence path; no change to manifest, gate, shared production or numeric algorithm.",
+  "sourceRecovery": {
+    "nativeGitDNSFailed": true,
+    "nativeWorktree": false,
+    "archiveId": 16653078052,
+    "archiveBase": "6f591a108826b1256bbd5c614c428903ea4472d5",
+    "publishChecksumsVerified": 10,
+    "compareAheadCommits": 16,
+    "compareBehindCommits": 0,
+    "onlyChangedExistingCoreFile": "dist/core/production-drawings.js",
+    "currentDrawingBlob": "b2d9d1cfff66fa6a1dfb6be30550d92d5f18e255",
+    "originalReceivingArchiveChecksumsVerified": true
+  },
+  "executedBlobs": {
+    "docs/work-packages/WP-013/fire-water-bim-receiving.mjs": "d919cd7d742b5fdedb9a7b25b2c6f871cdeaa5e7",
+    "docs/work-packages/WP-013/fire-water-bim-receiving-test.mjs": "a79e2ec03f94deaefed764a15f3bddd8b34a4bac",
+    "docs/work-packages/WP-013/fire-water-cad-marker-audit.py": "cdd8eaa9dc4487d7f608320b61ab3c24fff71409",
+    "docs/work-packages/WP-013/fire-water-bim-receiving-audit.py": "8d600c4942c540fca9f41701181dee7ea83c042d"
+  },
+  "actual": {
+    "node": "22.16.0",
+    "targetedPassed": 3,
+    "targetedFailed": 0,
+    "independentChecks": 180,
+    "maxScaledError": 1.4224732503009818e-16,
+    "inputBytesIdenticalToPrior": true,
+    "calculationBytesIdenticalToPrior": true,
+    "resultSHA256": "f61d0870f9f59affe40a663c8e092ca74862d0b27ba7913694f252312e180751",
+    "dxf": 12,
+    "svg": 12,
+    "csv": 4,
+    "editedCopies": 2,
+    "cadScheduleTables": 8,
+    "cadRowMarkers": 21,
+    "markerNegativeCasesRejected": 3,
+    "markerCellValuesChecked": false,
+    "manualExistingPathScopeCheckPassed": true,
+    "fullPlanCheckLocal": false,
+    "fullPlanRenderLocal": false,
+    "fullLocalCI": false
+  },
+  "coverage": {
+    "levels": 2,
+    "objects": 5,
+    "pipes": 2,
+    "outlets": 2,
+    "scenarios": 2,
+    "realProjectDenominator": null
+  },
+  "reproduce": [
+    "TA_FIRE_OUTPUT=NEW_OUTPUT_DIR node --test docs/work-packages/WP-013/fire-water-bim-receiving-test.mjs",
+    "python docs/work-packages/WP-013/fire-water-bim-receiving-audit.py NEW_OUTPUT_DIR",
+    "python docs/work-packages/WP-013/fire-water-cad-marker-audit.py NEW_OUTPUT_DIR"
+  ],
+  "limitations": [
+    "Independent reference-only fixed-head two-level synthetic model. No dynamic pump/tank selection, electrical linkage or verified manufacturer parameters.",
+    "Marker audit covers current one-column-group synthetic schedule rows only; no full cell content, native DWG, font or print acceptance.",
+    "Exact current-base full CI, shared task/model writeback and professional acceptance remain owner scope."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "deployed": false
+}
