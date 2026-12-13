@@ -199,3 +199,42 @@ test('coupled RC hoop candidate replays simultaneous actions, conditional local 
  for(const mutate of [x=>x.expectedReplaySHA256='0'.repeat(64),x=>x.members.pop(),x=>x.members[0].sectionSHA256='0'.repeat(64),x=>x.members[0].truss.leverArmXmm=999]){const x=structuredClone(q);mutate(x);await assert.rejects(()=>selectRcMultiSurfaceHoops(x));}
  const weak=structuredClone(q);weak.members.forEach(m=>m.steel.effectiveStressMPa=.000001);const bad=await selectRcMultiSurfaceHoops(weak);assert.equal(bad.status,'blocked-members-present');assert.ok(bad.members.some(m=>m.status==='blocked'&&m.rings.length===0));
 });
+
+import {createBimDemoProject} from '../../dist/core/bim-model.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {runBimBoundMultiSurfacePlates,bimBoundMultiSurfacePlateCSV} from '../../dist/core/structural/bim-multi-surface-plates.js';
+async function boundPlateFixture(){
+ const staticRequest=multiFixture(),p=createBimDemoProject({id:'SYNTHETIC-COUPLED-PLATES'}),m=staticRequest.model;
+ const b=p.buildings[0],dx=b.x=10,dy=b.y=20;
+ for(const n of m.frame.nodes){n.position[0]+=dx;n.position[1]+=dy;}
+ for(const f of m.footings){f.centerM[0]+=dx;f.centerM[1]+=dy;}
+ for(const w of m.walls){w.model.originM[0]+=dx;w.model.originM[1]+=dy;}
+ for(const n of m.plates[0].model.nodes){n.xM+=dx;n.yM+=dy;}
+ const upper=m.plates[1],g=upper.model,xy=[0,.5,1.5,2];
+ g.nodes=xy.flatMap((y,j)=>xy.map((x,i)=>({id:`N${i}:${j}`,xM:x+dx,yM:y+dy,fixed:[false,false,false],supportSource:src})));
+ g.elements=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++)if(i!==1||j!==1)g.elements.push({id:`E${i}:${j}`,nodeIds:[`N${i}:${j}`,`N${i+1}:${j}`,`N${i+1}:${j+1}`,`N${i}:${j+1}`],pressurePa:1000,source:src});
+ upper.connections=['N0:0','N3:0','N3:3','N0:3'].map((surfaceNodeId,i)=>({surfaceNodeId,frameNodeId:'R'+i,source:src}));
+ const template=p.bim.elements.find(o=>o.category==='foundation');
+ for(let i=0;i<2;i++){
+  const plate=m.plates[i],l=p.levels[i];
+  p.bim.elements.push({...structuredClone(template),id:plate.objectId,name:'Synthetic structural slab '+i,category:'slab',typeId:'TYPE-SLAB',levelId:l.id,geometry:{kind:'extrusion',profile:[[0,0],[2,0],[2,2],[0,2]],holes:i?[[[.5,.5],[.5,1.5],[1.5,1.5],[1.5,.5]]]:[],height:.1,z:plate.elevationM-l.elevation-.05}});
+ }
+ const project=normalizeBuildingProject(p),q={project,staticRequest,plateSources:m.plates.map(v=>({plateId:v.id,source:src}))};
+ await rebindPlateFixture(q);return q;
+}
+async function rebindPlateFixture(q){const p=q.staticRequest;p.expectedSourceRevision=p.model.frame.sourceRevision=q.project.revision;p.expectedSourceModelSHA256=p.model.frame.sourceModelHash=await hashJSON(normalizeBuildingProject(q.project));p.expectedModelSHA256=await hashJSON(p.model);}
+test('current explicit BIM slabs and holed upper slab bind to one actual two-storey coupled solve',async()=>{
+ const q=await boundPlateFixture(),before=structuredClone(q),r=await runBimBoundMultiSurfacePlates(q);assert.deepEqual(q,before);
+ assert.equal(r.coverage.analysisPlates,2);assert.equal(r.coverage.matchedAnalysisPlates,2);assert.equal(r.coverage.explicitLiveBimSlabs,2);assert.deepEqual(r.coverage.unrepresentedSlabIds,[]);
+ assert.deepEqual(r.bindings.map(b=>b.boundary.openingCount),[0,1]);assert.deepEqual(r.bindings.map(b=>b.areaM2),[4,3]);assert.equal(r.bindings[1].boundary.meshBoundaryEdgeCount,16);
+ assert.deepEqual(r.bindings[1].frame.origin,[10,20,6]);assert.deepEqual(r.bindings[1].nodes[0].position,[10,20,6]);
+ const f=r.result.footings.reduce((s,x)=>s+x.centerReaction[0],0);near(f,11000,1e-8);
+ for(const b of r.bindings){const s=r.result.surfaces.find(x=>x.id===b.plateId);assert.deepEqual(s.nodes.map(n=>n.position),b.nodes.map(n=>n.position));near(s.nodes.reduce((a,n)=>a+n.localAppliedLoad[0],0),1000*b.areaM2,1e-8);}
+ assert.equal(r.modelSHA256,q.staticRequest.expectedModelSHA256);assert.equal(r.inputSHA256,await hashJSON(q));assert.equal(r.engineeringApproved,false);assert.ok(bimBoundMultiSurfacePlateCSV(r).includes(r.modelSHA256));
+ const receipt=bimBoundMultiSurfacePlateCSV(r);if(process.env.TA_BIM_BOUND_PLATE_CAPTURE==='1')console.log('BIM_BOUND_PLATE_RESULT '+JSON.stringify({input:q,result:r,csv:receipt}));
+});
+test('bound coupled plates reject wrong revision, source gap, derived slab, hole or elevation mismatch and missing ties',async()=>{
+ for(const [mutate,rebind] of [[q=>q.project.name+=' stale',false],[q=>q.plateSources.pop(),false],[q=>q.staticRequest.model.plates[0].objectId='slab-L01',true],[q=>q.project.bim.elements.find(o=>o.id==='SLAB1').geometry.holes[0].forEach(v=>v[0]+=.1),true],[q=>q.staticRequest.model.plates[1].elevationM+=.01,true],[q=>q.staticRequest.model.plates[1].connections.pop(),true],[q=>q.staticRequest.model.plates[1].model.nodes.forEach(n=>n.xM+=.01),true],[q=>q.staticRequest.model.plates[1].model.thicknessM=.12,true]]){
+  const q=await boundPlateFixture();mutate(q);if(rebind)await rebindPlateFixture(q);await assert.rejects(()=>runBimBoundMultiSurfacePlates(q));
+ }
+});
