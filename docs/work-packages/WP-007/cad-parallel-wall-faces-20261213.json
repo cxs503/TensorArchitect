@@ -1,0 +1,30 @@
+{
+  "workPackage": "WP-007",
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "base": "572d9a9bd5c3cb9a92cdbb9a7dd1d677d4075cd1",
+  "scope": "Synthetic source-bound full-length straight wall face reconstruction. No source identity or private project data.",
+  "executed": {
+    "nodeVersion": "22.16.0",
+    "command": "node --test tests/sketch-intake.test.mjs",
+    "passed": 12,
+    "failed": 0,
+    "planning": [
+      "npm run plan:check",
+      "npm run plan:render -- --check"
+    ]
+  },
+  "sourceBlob": "f1095ab59cb5b03e8bb2ae410d3fd2735dcd1eea",
+  "testBlob": "404dc8f35814b5166b39984db7e8bd605a7e60c0",
+  "limits": [
+    "No partial face pairing, curves, doors, height, materials, structural classification, production adoption or approval. Explicit unknowns and ambiguous matches remain excluded.",
+    "Local targeted execution against recovered source; 15 direct native geometry/dossier modules compared to current main; full exact current PR CI pending."
+  ]
+}

@@ -85,3 +85,15 @@ test('closed DXF polylines retain slants while unsupported bulges and OCS stay e
 test('duplicate selected centre lines are rejected instead of double-counted geometry',()=>{
   const c=candidate();c.walls.push(wall('duplicate',c.walls[0].end,c.walls[0].start));assert.throws(()=>createBuildingFromSketch(c,options),/墙线重复/);
 });
+import {pairCADWallFaces} from '../dist/core/source-adapters/cad-parallel-wall-faces.js';
+const h='a'.repeat(64),f=(id,start,end,levelId='L1',frameId='local')=>({id,start,end,levelId,frameId});
+test('strict source-bound CAD face pair creates candidate, not approved physical wall',()=>{
+ const r=pairCADWallFaces([f('a',[0,0],[4,0]),f('b',[4,.2],[0,.2])],{sourceSHA256:h});assert.equal(r.candidates.length,1);const w=r.candidates[0];assert.deepEqual(w.centerlineM,[[0,.1],[4,.1]]);assert.equal(w.thicknessM,.2);assert.deepEqual(w.sourceFaceIds,['a','b']);assert.equal(w.physicalHeightM,null);assert.equal(w.approval,null);assert.equal(w.solverEligible,false);assert.equal(w.quantityEligible,false);assert.equal(r.coverageDenominator,null);
+});
+test('ambiguous or mismatched floor/frame/length faces never silently pair',()=>{
+ const a=f('a',[0,0],[4,0]),b=f('b',[0,.2],[4,.2]),c=f('c',[0,.4],[4,.4]);assert.equal(pairCADWallFaces([a,b,c],{sourceSHA256:h}).candidates.length,0);
+ for(const x of [f('x',[0,.2],[4,.2],'L2'),f('x',[0,.2],[4,.2],'L1','different'),f('x',[.01,.2],[4,.2]),f('x',[0,.2],[4,.21])])assert.equal(pairCADWallFaces([a,x],{sourceSHA256:h}).candidates.length,0);
+});
+test('reject duplicate, missing source digest, invalid coordinate and relaxed tolerance',()=>{
+ const a=f('a',[0,0],[4,0]);assert.throws(()=>pairCADWallFaces([a,a],{sourceSHA256:h}));assert.throws(()=>pairCADWallFaces([a],{}));assert.throws(()=>pairCADWallFaces([f('x',[NaN,0],[1,0])],{sourceSHA256:h}));assert.throws(()=>pairCADWallFaces([a],{sourceSHA256:h,toleranceM:.003}));
+});
