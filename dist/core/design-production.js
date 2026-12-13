@@ -48,7 +48,11 @@ function inputBasis(value){plain(value,['status','source'],'输入依据');const
 export function createDesignProduction({project=null,name='全专业设计生产工作区'}={}){
  return normalizeDesignProduction({format:PRODUCTION_FORMAT,schemaVersion:1,name,revision:1,project,sources:[],parameters:[],tasks:[],reviews:[],requiredDisciplines:[...disciplineIds]});
 }
-export function normalizeDesignProduction(input){
+export const PRODUCTION_TASK_BATCH_LIMIT=64;
+// A larger catalog is a planning input only; existing workspace, storage, execution and byte limits remain unchanged.
+export const PRODUCTION_TASK_CATALOG_LIMIT=512;
+export function normalizeDesignProduction(input){return normalizeProductionCatalog(input,PRODUCTION_TASK_BATCH_LIMIT);}
+function normalizeProductionCatalog(input,taskLimit){
  checkJSON(input);plain(input,['format','schemaVersion','name','revision','project','sources','parameters','tasks','reviews','requiredDisciplines','engineeringImports'],'设计生产工作区');
  if(input.format!==PRODUCTION_FORMAT||input.schemaVersion!==1)throw new TypeError('设计生产文件格式或版本不支持');if(!Number.isSafeInteger(input.revision)||input.revision<1)throw new TypeError('工作区修订须为正整数');
  const project=input.project===null?null:normalizeBuildingProject(input.project),requiredDisciplines=unique(rows(input.requiredDisciplines,'专业范围',10).map(v=>choice(v,disciplineIds,'专业')),'专业');if(!requiredDisciplines.length)throw new TypeError('至少选择一个专业');
@@ -68,7 +72,7 @@ export function normalizeDesignProduction(input){
   const source=text(p.source??'','参数来源',4000,true),confirmedBy=text(p.confirmedBy??'','确认记录人',200,true);if(status==='confirmed'&&(!source||!confirmedBy))throw new TypeError('确认参数须有来源与记录人');
   return {id:id(p.id),label:text(p.label,'参数名称',500),discipline:choice(p.discipline,disciplineIds,'参数专业'),kind,unit:text(p.unit,'参数单位',80),value:clone(p.value),status,source,confirmedBy,note:text(p.note??'','参数说明',4000,true)};
  });unique(parameters.map(p=>p.id),'参数ID');const parameterMap=new Map(parameters.map(p=>[p.id,p])),tools=new Map(listProductionTools().map(t=>[t.id,t]));
- const tasks=rows(input.tasks,'专业任务',64).map(t=>{
+ const tasks=rows(input.tasks,'专业任务',taskLimit).map(t=>{
   plain(t,['id','title','toolId','enabled','input','basis','projectKey','objectIds','spaceIds','dependsOn','bindings','intakeSourceIds'],'任务');const toolId=text(t.toolId,'工具ID',160);if(!tools.has(toolId))throw new TypeError('尚未实现的任务工具 '+toolId);if(typeof t.enabled!=='boolean')throw new TypeError('任务启用状态须为布尔值');
   if(!t.input||typeof t.input!=='object'||Array.isArray(t.input))throw new TypeError('任务输入须为对象');
   const bindings=rows(t.bindings??[],'输入绑定',500).map(b=>{
@@ -94,6 +98,38 @@ export function normalizeDesignProduction(input){
 }
 function dependencies(t){return [...new Set([...t.dependsOn,...t.bindings.filter(b=>b.source.kind==='task').map(b=>b.source.id)])];}
 function topological(tasks){const visited=new Set(),active=new Set(),out=[],map=new Map(tasks.map(t=>[t.id,t]));function visit(t){if(active.has(t.id))throw new TypeError('专业任务依赖存在环');if(visited.has(t.id))return;active.add(t.id);for(const dep of dependencies(t))visit(map.get(dep));active.delete(t.id);visited.add(t.id);out.push(t);}tasks.forEach(visit);return out;}
+/** Select an explicit dependency-closed batch from one versioned catalog. No prior result is imported. */
+export async function prepareProductionTaskBatch(input,selectedIds){
+ const catalog=normalizeProductionCatalog(input,PRODUCTION_TASK_CATALOG_LIMIT);
+ const selected=unique(rows(selectedIds,'选择的任务',PRODUCTION_TASK_BATCH_LIMIT).map(v=>id(v,'任务ID')),'选择的任务');
+ if(!selected.length)throw new TypeError('至少选择一个生产任务');
+ const map=new Map(catalog.tasks.map(t=>[t.id,t])),included=new Set();
+ function include(taskId){
+  if(included.has(taskId))return;
+  const task=map.get(taskId);if(!task)throw new TypeError('选择的任务不存在 '+taskId);
+  if(included.size>=PRODUCTION_TASK_BATCH_LIMIT)throw new RangeError('任务依赖闭包超过单批64项；不能截断或复用未经核验的旧结果');
+  included.add(taskId);for(const dep of dependencies(task))include(dep);
+ }
+ selected.forEach(include);
+ const workspace=normalizeDesignProduction({...catalog,tasks:catalog.tasks.filter(t=>included.has(t.id)),reviews:catalog.reviews.filter(r=>included.has(r.taskId))});
+ const selectedSet=new Set(selected),catalogSHA256=await hashJSON(catalog);
+ const receipt={format:'tensorarchitect-production-task-batch',schemaVersion:1,catalogSHA256,catalogRevision:catalog.revision,catalogTaskCount:catalog.tasks.length,
+  projectKey:catalog.project?buildingProjectKey(catalog.project):null,projectSHA256:catalog.project?await hashJSON(catalog.project):null,
+  workspaceSHA256:await hashJSON(workspace),selectedTaskIds:workspace.tasks.filter(t=>selectedSet.has(t.id)).map(t=>t.id),dependencyOnlyTaskIds:workspace.tasks.filter(t=>!selectedSet.has(t.id)).map(t=>t.id),excludedTaskIds:catalog.tasks.filter(t=>!included.has(t.id)).map(t=>t.id),
+  completeCatalogScope:included.size===catalog.tasks.length,engineeringApproved:false,readyForConstruction:false};
+ return {workspace,receipt:{...receipt,selectionSHA256:await hashJSON(receipt)}};
+}
+/** Revalidate the entire catalog and execute a fresh closed batch against the explicitly previewed version. */
+export async function runProductionTaskBatch(input,selectedIds,{expectedCatalogSHA256,expectedSelectionSHA256,createdAt=new Date().toISOString()}={}){
+ hash(expectedSelectionSHA256,'生产批次预览摘要');
+ hash(expectedCatalogSHA256,'生产目录预览摘要');
+ const batch=await prepareProductionTaskBatch(input,selectedIds);
+ if(batch.receipt.catalogSHA256!==expectedCatalogSHA256)throw new TypeError('生产目录已变更；请重新预览任务和依赖');
+ if(batch.receipt.selectionSHA256!==expectedSelectionSHA256)throw new TypeError('生产批次选择已变更；请重新预览任务和依赖');
+ const report=await runDesignProduction(batch.workspace,{createdAt});
+ if(report.workspaceSHA256!==batch.receipt.workspaceSHA256||report.projectKey!==batch.receipt.projectKey)throw new Error('生产批次执行版本不一致');
+ return {...batch,report,receipt:{...batch.receipt,reportSHA256:await hashJSON(report),executedAt:report.createdAt}};
+}
 function blank(value,key=''){
  if(value===null)return null;if(typeof value!=='object')return key==='format'||key==='schemaVersion'?value:null;
  if(Array.isArray(value))return value.length?[blank(value[0])]:[];return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,k==='units'?clone(v):blank(v,k)]));
