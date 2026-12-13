@@ -1,0 +1,64 @@
+{
+  "base": "e7198b11eb9734bc6df41fb95e2804e170ccecde",
+  "previousHead": "af626281ff5b99e3649f7779d15d5d024036347a",
+  "claim": 7681288854,
+  "actualCommand": "python frame-rc-continuous-candidate.py . continuous",
+  "sourceBlob": "eea697fb8d3c72957f8b1ce69f02748fb31fd06b",
+  "dependencyBlob": "a2e9d54d8ce4e321494b26341ebb6939717d3037",
+  "sourceTopologySHA256": "7f8e9c8555935236e50a6440ff47d50641d5092fba899a2353809ec5bad0d871",
+  "sourceModelSHA256": "7234e0a39ce6b34b7a28b832c21ad142676df026bfe7eaf92c09487ede5db812",
+  "parentTrialSHA256": "cdca5a61e5185c29b66df1e45fd002c7fc8ad6f8ab3c0f9b5dcfdd966bc24780",
+  "candidateSHA256": "4f6ef4a65ae924c58f6b1e5ee86d7fd6b714d8257bb117e1f54aeef91a219937",
+  "sourceBars": 640,
+  "chains": 192,
+  "sourceHostMappings": 640,
+  "geometricallyClosedGaps": 448,
+  "unresolvedTerminalEnds": 384,
+  "addedLengthMm": 17920,
+  "addedNominalMassKg": 44.193412176578335,
+  "longestChainMm": 14360,
+  "maxIntervalClosureErrorMm": 0,
+  "unchangedHoops": 3232,
+  "remainingEnvelopePairs": 1440,
+  "overlapTypes": {
+    "chain-chain": 960,
+    "hoop-hoop": 480
+  },
+  "independentAxisAlignedPairCheck": 960,
+  "independentAxisAlignedPairsTested": 18336,
+  "cadLinesReadBack": 192,
+  "editedReopened": true,
+  "negative": {
+    "stale": {
+      "returncode": 1,
+      "outputExists": false,
+      "message": "ValueError: topology pin"
+    },
+    "duplicate": {
+      "returncode": 1,
+      "outputExists": false,
+      "message": "ValueError: topology file collinear-discontinuities.csv"
+    },
+    "missing": {
+      "returncode": 1,
+      "outputExists": false,
+      "message": "FileNotFoundError: negative-missing/trial/candidate-geometry.json"
+    }
+  },
+  "files": {
+    "review-edited.dxf": "dcdac09c273f5c633f6218cb8311bf82e7efeb5a7b3c81aace479b393020ee0e",
+    "chain-quantity.csv": "3efc99c53d958bb70ed8495dac54e63fbcef3d2d2243a0073f7f3812d7e3d1c9",
+    "continuous-candidate.json": "4f6ef4a65ae924c58f6b1e5ee86d7fd6b714d8257bb117e1f54aeef91a219937",
+    "continuous-candidate.dxf": "2b5e2d3de17f0d8441228f817d3639e8ab70272f9a410c2261ff60e3f2ec6b82",
+    "chain-host-map.csv": "76bfa8a1b709805f938c791950c87c7021e9458fc2129b68b68e67c2932b0794",
+    "remaining-overlaps.csv": "3d0eca613068eb825537806d14d970bc4fad0cd34306131bf1dcdb828c3636b2"
+  },
+  "engineeringApproved": false,
+  "adoptionAllowed": false,
+  "readyForConstruction": false,
+  "localFullCI": false,
+  "localPlanCheck": false,
+  "nativeWorktree": false,
+  "realProjectCoverageDenominator": null,
+  "limitations": "Synthetic fixed axial straight-chain geometry trial only. Full pair check reuses prior finite-segment routine; independent interval check only for the 192 axis-aligned chains, not hoops. Nominal density 7850 kg/m3. Candidate is not a fabrication schedule; stock length, splice, anchorage, positive clearance, joint design and reanalysis unresolved. DXF longitudinal centerlines only. No change to original model or shared interfaces. Git DNS128."
+}
