@@ -1,0 +1,29 @@
+{
+  "workPackage": "WP-006",
+  "requirements": [
+    "REQ-027",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "base": "7c55530825ac1d93aaad16de299f28615dcb1f79",
+  "scope": "Public synthetic standalone geometry and schematic receiving marks. No private data.",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/264#issuecomment-7669340969",
+  "writerBlob": "9c5fe18ef18f1bddd875b49d781c80e2d3adbabf",
+  "testBlob": "d4b24f0edec8fed9524513ac2d96a4274747d654",
+  "execution": {
+    "nodeVersion": "22.16.0",
+    "localTargetedTestBodies": 2,
+    "passed": 2,
+    "failed": 0,
+    "independentNativeDXF": "ezdxf read four synthetic drawings, all native audit and units/full digest checks passed; measured control source endpoint error 0 m; schematic view ID and page verified."
+  },
+  "limitations": [
+    "Local isolated exact writer and production-data blobs; appended test bodies executed in isolation, not full native Node root or planning CI.",
+    "Source control refers to declared input projection, not independent site survey; not content completeness, professional acceptance or construction approval.",
+    "No formal deployment. Exact current-base full CI required."
+  ]
+}
