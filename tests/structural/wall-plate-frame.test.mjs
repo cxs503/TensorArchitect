@@ -265,3 +265,27 @@ test('BIM frame/footing binding rejects stale, shifted axes, shifted/rotated/dee
  const mutations=[[q=>q.project.name+=' stale',false],[q=>q.project.bim.elements.find(o=>o.id==='OBJC0').geometry.start[0]+=.01,true],[q=>q.project.bim.elements.find(o=>o.id==='BASE0').geometry.x+=.01,true],[q=>q.project.bim.elements.find(o=>o.id==='BASE0').geometry.rotation=15,true],[q=>q.project.bim.elements.find(o=>o.id==='BASE0').geometry.z-=.01,true],[q=>q.footingSources.pop(),false],[q=>q.footingSources[0].referencePlane='bottom',false],[q=>q.staticRequest.model.footings[0].lengthM+=.1,true]];
  for(const [mutate,rebind] of mutations){const q=await boundFrameFootingFixture();mutate(q);if(rebind)await rebindPlateFixture(q);await assert.rejects(()=>runBimBoundFrameFootings(q));}
 });
+
+import {runBimBoundMultiSurfaceWalls,bimBoundMultiSurfaceWallCSV} from '../../dist/core/structural/bim-bound-multi-surface-walls.js';
+async function boundWallsFixture(){
+ const q=await boundFrameFootingFixture(),p=q.project,m=q.staticRequest.model,l=p.levels[1];
+ // Align the second synthetic authoring level while preserving all explicit solids' world positions.
+ const shift=l.elevation-3;l.elevation=3;for(const e of p.bim.elements.filter(e=>e.levelId===l.id)){const g=e.geometry;if(g.kind==='segment'){g.start[2]+=shift;g.end[2]+=shift;}else if('z' in g)g.z+=shift;}
+ p.bim.assignments=p.bim.assignments.filter(a=>!a.objectId.startsWith("stair-")); // synthetic level shift invalidates old derived stair references
+ p.bim.authoring={schemaVersion:1,grids:[],nodes:[{id:'AW-A',name:'A',buildingId:p.buildings[0].id,x:0,y:0},{id:'AW-B',name:'B',buildingId:p.buildings[0].id,x:2,y:0}],walls:m.walls.map((w,i)=>({id:w.objectId,name:w.objectId,levelId:p.levels[i].id,startNodeId:'AW-A',endNodeId:'AW-B',thickness:.1,heightMode:'fixed',height:3,materialId:'MAT-CONCRETE',kind:'internal'})),openings:[{id:'AW-OPEN',name:'Synthetic window void',wallId:'WALL0',kind:'window',anchor:'start',offset:.5,width:1,height:1,sill:1}],rooms:[],slabs:[],constraints:[]};
+ const w=m.walls[0],v=w.model,old=v.nodes;v.format='tensorarchitect-grid-opening-wall-membrane';v.subdivisionsU=4;v.subdivisionsV=3;v.openings=[{i0:1,i1:3,j0:1,j1:2,source:src}];
+ v.nodes=[];for(let j=0;j<=3;j++)for(let i=0;i<=4;i++){if((i===0||i===4)&&(j===0||j===3)){const n=old.find(n=>n.id===`W${i/4}:${j/3}`);v.nodes.push({...n,id:`W${i}:${j}`});}else v.nodes.push({id:`W${i}:${j}`,fixed:[false,false],force:[0,0],supportSource:src,loadSource:src});}
+ for(const c of w.connections){const [i,j]=c.surfaceNodeId.slice(1).split(':').map(Number);c.surfaceNodeId=`W${i*4}:${j*3}`;}
+ q.project=normalizeBuildingProject(p);q.wallSources=m.walls.map(w=>({wallId:w.id,source:src}));await rebindPlateFixture(q);return q;
+}
+test('authored walls with hosted window bind exact membrane geometry in the coupled two-storey solve',async()=>{
+ const q=await boundWallsFixture(),before=structuredClone(q),r=await runBimBoundMultiSurfaceWalls(q);assert.deepEqual(q,before);
+ assert.deepEqual(r.wallBindings.map(b=>b.areaM2),[5,6]);assert.deepEqual(r.wallBindings.map(b=>b.openings.length),[1,0]);assert.equal(r.wallBindings[0].meshTriangles,20);assert.equal(r.coverage.walls,2);assert.deepEqual(r.coverage.wallAnalysisObjectsNotGeometryVerified,[]);assert.equal(r.engineeringApproved,false);
+ assert.ok(r.wallBindings.flatMap(b=>b.interfaces).every(i=>!i.physicalConnectionVerified&&Math.abs(i.wallNodeToSlabUndersideM-.05)<1e-8));
+ near(r.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),11000,1e-8);assert.equal(r.inputSHA256,await hashJSON(q));const table=bimBoundMultiSurfaceWallCSV(r);assert.equal(table.split('\r\n').length,4);
+ if(process.env.TA_WALL_BIND_CAPTURE)writeFileSync(process.env.TA_WALL_BIND_CAPTURE,JSON.stringify({input:q,result:r,csv:table}));
+});
+test('authored wall binding rejects stale geometry, relocated/missing opening, shifted midplane, missing source and unsupported rotation',async()=>{
+ const changes=[[q=>q.project.name+=' stale',false],[q=>q.project.bim.authoring.openings[0].offset+=.1,true],[q=>q.project.bim.authoring.openings=[],true],[q=>q.project.bim.authoring.walls[0].height-=.05,true],[q=>q.project.bim.authoring.walls[0].thickness+=.01,true],[q=>q.wallSources.pop(),false],[q=>q.project.bim.authoring.nodes[1].y=.1,true],[q=>q.staticRequest.model.walls[0].model.originM[1]+=.01,true]];
+ for(const [change,rebind] of changes){const q=await boundWallsFixture();change(q);if(rebind)await rebindPlateFixture(q);await assert.rejects(()=>runBimBoundMultiSurfaceWalls(q));}
+});
