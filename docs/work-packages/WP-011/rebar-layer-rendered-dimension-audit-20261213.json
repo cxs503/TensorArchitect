@@ -1,0 +1,38 @@
+{
+  "baseline_main": "5e01031fe8c32b5a77dc13eb5403f68b68e335cb",
+  "original_pr_head": "d119bfd646e3dd0b7f78a77add1641ebd9bd50c5",
+  "source_ifc_sha256": "0f23c460acda589d3121dbeea2c7d150d3cfb696383edc0f1f12e1389b5baf34",
+  "tested_script_blob": "c4d24a2fddb5a6599e100d00ae51f62c75d3b777",
+  "ezdxf_version": "1.4.4",
+  "original_failure": {
+    "native_measurement_mm": 179,
+    "rendered_text": "999",
+    "old_verifier_accepted": true,
+    "old_max_error_mm": 0
+  },
+  "initial_repair_failure": "WALL-minus-U 167.333 mm label raised 13.125 mm by ezdxf; constrained native midpoint x to center, y to base..base+25 mm and cached text to native midpoint; retained original failure.",
+  "actual_results": {
+    "sheets": 8,
+    "bars": 98,
+    "native_dimensions": 90,
+    "rendered_dimensions": 90,
+    "max_native_error_mm": 0,
+    "max_rendered_rounding_error_mm": 0.00034000000013634235
+  },
+  "negative_results": {
+    "wrong_value": "rendered dimension value mismatch",
+    "missing_text": "missing or duplicate rendered dimension text",
+    "moved_text": "rendered dimension position mismatch",
+    "duplicate_text": "missing or duplicate rendered dimension text",
+    "invalid_format": "invalid rendered dimension text",
+    "reused_block": "invalid or reused dimension block",
+    "native_override": "invalid dimension"
+  },
+  "model_revision": 3,
+  "analysis_revision": 1,
+  "engineering_approved": false,
+  "formal_calculation_book_allowed": false,
+  "scope": "Fixed synthetic numeric cached DXF dimension text/placement; no full visual CAD application or print acceptance, no actual project or shared production changes.",
+  "local_full_ci": "not executed; git DNS failure",
+  "local_evidence_sha256": "b82ef0955f4c25ea8c962a04712f2b543c02bc63107b564f852c15e58397ec8e"
+}

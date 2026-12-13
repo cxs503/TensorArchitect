@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-13",
+  "work_package": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-008"
+  ],
+  "baseline": "ffc0f9d36ca6b1be71b5a62b4956836f5f0f3b4a",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7661682886",
+  "scope": "Fixed public synthetic coordinated IFC; editable straight bar layer station and spacing reference sheets. Not construction drawings, host boundary/anchorage details, approval or production adoption.",
+  "source_ifc_sha256": "0f23c460acda589d3121dbeea2c7d150d3cfb696383edc0f1f12e1389b5baf34",
+  "source_revision": 3,
+  "analysis_revision": 1,
+  "engineering_approved": false,
+  "formal_calculation_book_allowed": false,
+  "source_blobs": {
+    "exchange": "9b3804a4464ca492fef3540cf5bd3e34a5d2587a",
+    "audit": "b01cdceb8408a54446070cc4aac6d8990f8ac7f3",
+    "new_script": "dd945571010073ff85ff8f615147ad6588c7c32b"
+  },
+  "command": "python scripts/structural-detailing/rebar_candidate_layer_dimensions.py candidate.ifc output_dir",
+  "results": {
+    "sheets": 8,
+    "bars": 98,
+    "native_dimensions": 90,
+    "station_csv_rows": 98,
+    "max_readback_error_mm": 0,
+    "dxf_audit_errors": 0,
+    "dxf_audit_fixes": 0,
+    "groups": [
+      [
+        "SLAB",
+        "bottomX",
+        11,
+        179,
+        197
+      ],
+      [
+        "SLAB",
+        "bottomY",
+        11,
+        197,
+        197
+      ],
+      [
+        "SLAB",
+        "topX",
+        11,
+        197,
+        197
+      ],
+      [
+        "SLAB",
+        "topY",
+        11,
+        197,
+        197
+      ],
+      [
+        "WALL",
+        "minus-U",
+        16,
+        167.33333,
+        197.33334
+      ],
+      [
+        "WALL",
+        "minus-V",
+        11,
+        166,
+        196
+      ],
+      [
+        "WALL",
+        "plus-U",
+        16,
+        197.33333,
+        197.33334
+      ],
+      [
+        "WALL",
+        "plus-V",
+        11,
+        196,
+        196
+      ]
+    ],
+    "group_columns": [
+      "host",
+      "layer",
+      "bar_count",
+      "min_gap_mm",
+      "max_gap_mm"
+    ],
+    "station_csv_sha256": "783f5ba991874ceef898a094d759882b43d586698b2c7f2c3def04a36854054b",
+    "local_exchange_zip_sha256": "ba1e13dd2ebb4ee0150f26ea2be2eb97f603254200f8b289adf31aa36cf88497",
+    "negative_results": {
+      "old_ifc": "wrong source SHA256",
+      "moved_bar": "coordinate or measurement mismatch",
+      "moved_dimension": "coordinate or measurement mismatch",
+      "dimension_text_override": "invalid dimension",
+      "missing_dimension": "missing entity",
+      "missing_bar": "missing entity",
+      "false_approval_title": "missing reference status",
+      "wrong_source": "invalid source or identity"
+    }
+  },
+  "validation": "Actual local Python generation, ezdxf re-read, native DIMENSION measurement and definition points compared against IFC-derived world station differences, GUID completeness, CSV exact row readback, ZIP CRC. Negative harness executed locally, not root-registered. Existing two imported source blobs and new script match repository blob SHA.",
+  "limitations": [
+    "git ls-remote failed: Could not resolve host github.com; no complete local checkout/worktree or full root regression/planning commands",
+    "Fixed IFC only; not general IFC parser or production drawing integration",
+    "No host outline, title block, anchors, connections, plotted receiving or code compliance",
+    "Current model not approved; stale analysis source remains; no production model write, merge or deployment"
+  ],
+  "integration_next": "Integration owner to adopt reviewed current model with version-bound analysis and complete shared drawing/production contract. Preserve missing items and exact CI."
+}
