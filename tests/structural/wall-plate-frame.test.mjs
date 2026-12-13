@@ -238,3 +238,30 @@ test('bound coupled plates reject wrong revision, source gap, derived slab, hole
   const q=await boundPlateFixture();mutate(q);if(rebind)await rebindPlateFixture(q);await assert.rejects(()=>runBimBoundMultiSurfacePlates(q));
  }
 });
+
+import {runBimBoundFrameFootings,bimBoundFrameFootingsCSV} from '../../dist/core/structural/bim-bound-frame-footings.js';
+import {writeFileSync} from 'node:fs';
+async function boundFrameFootingFixture(){
+ const q=await boundPlateFixture(),p=q.project,m=q.staticRequest.model,b=p.buildings[0],l=p.levels[0];
+ const template=p.bim.elements.find(o=>o.category==='foundation');
+ p.bim.elements=p.bim.elements.filter(o=>!['beam','column','foundation'].includes(o.category));
+ m.frame.materials.forEach(v=>v.density=2500); // explicit synthetic density; no gravity in this solve
+ for(const v of m.frame.members){const a=m.frame.nodes.find(n=>n.id===v.from).position,z=m.frame.nodes.find(n=>n.id===v.to).position,category=Math.abs(a[2]-z[2])>1e-8?'column':'beam',level=p.levels[a[2]>=3?1:0],local=x=>[x[0]-b.x,x[1]-b.y,x[2]-level.elevation];
+  p.bim.elements.push({...structuredClone(template),id:v.objectId,name:'Synthetic '+v.id,category,typeId:category==='column'?'TYPE-COLUMN':'TYPE-BEAM',levelId:level.id,geometry:{kind:'segment',start:local(a),end:local(z),section:'rectangle',width:.4,height:.25,wallThickness:0}});
+ }
+ for(const v of m.footings){const [x,y,z]=v.centerM;p.bim.elements.push({...structuredClone(template),id:v.objectId,name:'Synthetic '+v.id,category:'foundation',levelId:l.id,geometry:{kind:'box',x:x-b.x-v.lengthM/2,y:y-b.y-v.widthM/2,z:z-l.elevation-.5,width:v.lengthM,depth:v.widthM,height:.5,rotation:0}});}
+ q.project=normalizeBuildingProject(p);q.footingSources=m.footings.map(v=>({footingId:v.id,referencePlane:'top',source:src}));await rebindPlateFixture(q);return q;
+}
+test('current BIM axes and rectangular footing plans bind together with holed slabs to the actual coupled solve',async()=>{
+ const q=await boundFrameFootingFixture(),before=structuredClone(q),r=await runBimBoundFrameFootings(q);assert.deepEqual(q,before);
+ assert.equal(r.memberBindings.length,16);assert.equal(r.footingBindings.length,4);assert.equal(r.plateBindings.length,2);assert.equal(r.coverage.wallAnalysisObjectsNotGeometryVerified.length,2);
+ for(const v of r.memberBindings){assert.equal(v.axisDeviationM,0);assert.equal(v.objectSHA256.length,64);}
+ for(const v of r.footingBindings){near(v.volumeM3,.5);assert.equal(v.topZM,0);assert.equal(v.bottomZM,-.5);assert.equal(v.soilContactPlaneVerified,false);}
+ near(r.result.footings.reduce((a,v)=>a+v.centerReaction[0],0),11000,1e-8);assert.equal(r.modelSHA256,q.staticRequest.expectedModelSHA256);assert.equal(r.inputSHA256,await hashJSON(q));assert.equal(r.engineeringApproved,false);
+ const table=bimBoundFrameFootingsCSV(r);assert.equal(table.split('\r\n').length,24);
+ if(process.env.TA_FRAME_FOOTING_CAPTURE)writeFileSync(process.env.TA_FRAME_FOOTING_CAPTURE,JSON.stringify({input:q,result:r,csv:table}));
+});
+test('BIM frame/footing binding rejects stale, shifted axes, shifted/rotated/deep reference, missing or false sources',async()=>{
+ const mutations=[[q=>q.project.name+=' stale',false],[q=>q.project.bim.elements.find(o=>o.id==='OBJC0').geometry.start[0]+=.01,true],[q=>q.project.bim.elements.find(o=>o.id==='BASE0').geometry.x+=.01,true],[q=>q.project.bim.elements.find(o=>o.id==='BASE0').geometry.rotation=15,true],[q=>q.project.bim.elements.find(o=>o.id==='BASE0').geometry.z-=.01,true],[q=>q.footingSources.pop(),false],[q=>q.footingSources[0].referencePlane='bottom',false],[q=>q.staticRequest.model.footings[0].lengthM+=.1,true]];
+ for(const [mutate,rebind] of mutations){const q=await boundFrameFootingFixture();mutate(q);if(rebind)await rebindPlateFixture(q);await assert.rejects(()=>runBimBoundFrameFootings(q));}
+});
