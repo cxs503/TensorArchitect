@@ -1,0 +1,70 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7662527191",
+  "base": "5e01031fe8c32b5a77dc13eb5403f68b68e335cb",
+  "mainCI": 49040859569,
+  "sourceArtifact": {
+    "id": 16645990043,
+    "sha256": "c1e6d76ed8b74fb763cc5fb9bf22279add288bc123db01e2078c41424483820f",
+    "checksums": 10
+  },
+  "input": "Public synthetic two-room combined loop, explicit mixer and six source-bound hollow connector ducts; includes rotated recirculation equipment and cross-level collector. No real project, manufacturer or statutory conditions.",
+  "closedGap": "Check six internal equipment centerline interfaces, bind object/level/building/system context and flag missing/unmodeled pressure losses; same-source existing pressure result retained only as provisional.",
+  "commands": [
+    "TA_INTERFACE_OUTPUT=/tmp/mep11/out node --test tests/hvac/air-loop-equipment-interface.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check",
+    "Python ezdxf 1.4.4 readfile/audit/edit copy/save/readfile"
+  ],
+  "results": {
+    "node": "22.16.0",
+    "pass": 20,
+    "fail": 0,
+    "independentLengthsM": [
+      6.351377803280165,
+      4.042276586281547,
+      1.2165525060596434,
+      1.4142135623730938,
+      0.5999999999999996,
+      2.5495097567963927
+    ],
+    "maxAbsoluteError": 1.7763568394002505e-15,
+    "referenceTolerance": 1e-9,
+    "endpointToleranceM": 0.002,
+    "geometryConnected": 6,
+    "pressureDemonstrated": 0,
+    "negativeRejections": 6,
+    "missingAndDisconnectedCases": 2,
+    "provisionalFlowM3S": 0.06550153906336033,
+    "uncoveredSpaces": 20,
+    "referenceDXF": 11,
+    "referenceSVG": 11,
+    "dxfAuditErrors": 0,
+    "dxfAuditFixes": 0,
+    "editedCopyReadback": true,
+    "planning": "Both passed in recovered source; not full PR-scope gate"
+  },
+  "failures": [
+    "Native git ls-remote DNS exit128; recovered exact main CI artifact, not native worktree.",
+    "First targeted run 19/20, off-surface negative moved 0.2m onto valid box edge; corrected to 0.5m outside surface, retained original log."
+  ],
+  "blobs": {
+    "source": "bd19e5781305a2a6260c7d86781871f81c60a6b7",
+    "test": "56b565323f29433270b0b10955a5b934eda9ba40",
+    "combinedDependency": "ba0082012b5f23c02124edc39cce658f6c9a90ad"
+  },
+  "limits": [
+    "Centerline connections only; no section fit, face orientation, fitting, clash, actual pressure losses, manufacturer selection, thermal coupling, engineering approval or complete CAD acceptance.",
+    "All six interfaces remain not-demonstrated for pressure; never assumed zero. No whole-building claim.",
+    "No native exact worktree or full local CI; integration owner registers root test and controls shared production workflow."
+  ],
+  "next": "Bind physical connector pressure resistance and verified equipment interfaces into existing combined pressure/thermal workflow via integration owner; preserve failure states; no specialist merge/deploy."
+}
