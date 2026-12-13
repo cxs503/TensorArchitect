@@ -1,10 +1,10 @@
 // WP-013 independent receiving aid; reuses existing hydraulic and drawing engines.
 import {mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
-import {normalizeBuildingProject} from '../../dist/core/building-project.js';
-import {checkJSON,hashJSON,sha256,csv} from '../../dist/core/production-data.js';
-import {runFireWaterScenarios} from '../../dist/core/fire/fire-water-scenarios.js';
-import {createProductionSheets,productionSheetFiles} from '../../dist/core/production-drawings.js';
+import {normalizeBuildingProject} from '../../../dist/core/building-project.js';
+import {checkJSON,hashJSON,sha256,csv} from '../../../dist/core/production-data.js';
+import {runFireWaterScenarios} from '../../../dist/core/fire/fire-water-scenarios.js';
+import {createProductionSheets,productionSheetFiles} from '../../../dist/core/production-drawings.js';
 const need=(ok,msg)=>{if(!ok)throw new Error(msg);};
 const map=(a)=>{const m=new Map(a.map(v=>[v.id,v]));need(m.size===a.length,'duplicate id');return m;};
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
