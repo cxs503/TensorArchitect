@@ -6,12 +6,20 @@ import {prepareSupplyLoopAdapter} from './supply-loop-adapter.js';
 import {prepareReturnLoopAdapter} from './return-loop-adapter.js';
 import {prepareExternalLoopAdapter} from './external-loop-adapter.js';
 import {buildSingleFanAirLoop} from './single-fan-air-loop.js';
+import {buildAirLoopThermalDutyWithConnectors} from './air-loop-thermal-duty.js';
 import {psychrometricState,mixMoistAir} from './psychrometrics.js';
 const exact=(o,k,l)=>{plain(o,k,l);if(k.some(x=>!Object.hasOwn(o,x)))throw new TypeError(l+' missing fields');};
 const withoutProject=({project,...rest})=>rest;
 const massK=a=>a.reduce((s,x)=>s+x.lossK*x.specificVolumeM3PerKgDryAir**2,0);
 const col=(key,label,unit)=>({key,label,...(unit?{unit}:{})});
-export async function buildAirLoopConnectorPressure(raw){
+export async function buildAirLoopConnectorPressure(raw){return solveConnector(raw,null);}
+/** Same operating point for connector losses and thermal duty, no separate ideal solve for duty. */
+export async function buildAirLoopConnectorThermal(raw){
+ checkJSON(raw);exact(raw,['connectorPressureInput','coil'],'connector thermal');
+ if(!raw.coil||typeof raw.coil!=='object'||Array.isArray(raw.coil))throw new TypeError('explicit coil capacity required');
+ return solveConnector(raw.connectorPressureInput,raw);
+}
+async function solveConnector(raw,thermalInput){
  checkJSON(raw);exact(raw,['interfaceInput','interfaceInputSHA256','ductConditions'],'connector pressure');
  const input=raw.interfaceInput;
  if(await hashJSON(input)!==raw.interfaceInputSHA256)throw new RangeError('stale interface input');
@@ -52,10 +60,11 @@ export async function buildAirLoopConnectorPressure(raw){
  x.internal[0].specificVolumeM3PerKgDryAir=mixed.specificVolumeM3PerKgDryAir;
  x.internal=[...await group('mixer-coil',mixed),...x.internal,...await group('coil-fan',supplyAir)];
  if(conditions.size)throw new RangeError('unmapped connector condition');
- const solved=await buildSingleFanAirLoop(x),r=solved.results;
+ const stateInput=(a,source)=>({temperatureC:a.temperatureC,relativeHumidity:a.relativeHumidity,source});
+ const solved=thermalInput?await buildAirLoopThermalDutyWithConnectors({loopInput:x,pressurePa,pressureSource,supply:stateInput(service.supply,[text(service.supply.sources.temperatureC,'supply temperature source'),text(service.supply.sources.relativeHumidity,'supply RH source')].join(' / ')),returnAir:stateInput(room,room.stateSource),outdoor:stateInput(outdoorRaw,outdoorRaw.source),coil:thermalInput.coil}):await buildSingleFanAirLoop(x),r=solved.results;
  if(r.conserved&&Math.abs(r.outdoorFraction-fraction)>1e-10)throw new RangeError('passive split mismatch');
  const s=supply.attach(solved),t=ret.attach(solved),e=ext.attach(solved),byId=new Map((r.components??[]).map(c=>[c.objectId,c]));
  const connectorRows=receipt.map(c=>({...c,flowM3S:byId.get(c.objectId)?.flowM3S??null,lossPa:byId.get(c.objectId)?.lossPa??null,withinRange:byId.get(c.objectId)?.withinRange??false}));
  const pressureBudgetCalculated=!!r.conserved&&connectorRows.every(q=>q.lossPa!==null),allRangesCovered=pressureBudgetCalculated&&connectorRows.every(q=>q.withinRange);
- return {...solved,toolId:'hvac.air-loop-connector-pressure.bim',status:'requires-correction',results:{...r,association:{...r.association,loopInputSHA256:r.association.inputSHA256,interfaceInputSHA256:raw.interfaceInputSHA256,inputSHA256:await hashJSON(raw)},supplyAdapter:s.results.supplyAdapter,returnAdapter:t.results.returnAdapter,externalAdapter:e.results.externalAdapter,equipmentInterfaces:geometry,connectorPressure:{pressureBudgetCalculated,allRangesCovered,rows:connectorRows,outdoorFraction:fraction,mixedSpecificVolumeM3PerKgDryAir:mixed.specificVolumeM3PerKgDryAir,idealReferenceFlowM3S:diagnostic.results.fan.operatingPoint?.flowM3S??null}},tables:[...solved.tables,s.tables.at(-1),t.tables.at(-1),e.tables.at(-1),{id:'air-loop-connector-pressure',title:'Internal connector pressure losses',columns:[col('interfaceId','Interface'),col('objectId','Object'),col('lengthM','Length','m'),col('hydraulicDiameterM','Hydraulic diameter','m'),col('lossK','K','Pa/(m3/s)^2'),col('flowM3S','Flow','m3/s'),col('lossPa','Loss','Pa'),col('withinRange','Range covered'),col('source','Source')],rows:connectorRows}],diagrams:diagnostic.diagrams,issues:[...solved.issues,{id:'connector-installation-unverified',severity:'error',message:'Connector pressure budget does not qualify actual equipment port fit, junction/fitting losses, thermal process, leakage or installation.'}],limitations:[...solved.limitations,'All six source-bound centerline connections included as explicit serial quadratic resistance using fixed supplied Darcy/local factors and air states. No implicit zero connector loss; no independent manufacturer/fitting qualification, actual port orientation, thermal duty recalculation or installation acceptance.'],readyForConstruction:false};
+ return {...solved,toolId:thermalInput?'hvac.air-loop-connector-thermal.bim':'hvac.air-loop-connector-pressure.bim',status:'requires-correction',results:{...r,association:{...r.association,loopInputSHA256:r.association.loopInputSHA256??r.association.inputSHA256,interfaceInputSHA256:raw.interfaceInputSHA256,...(thermalInput?{thermalInputSHA256:r.association.inputSHA256,connectorPressureInputSHA256:await hashJSON(raw)}:{}),inputSHA256:await hashJSON(thermalInput??raw)},supplyAdapter:s.results.supplyAdapter,returnAdapter:t.results.returnAdapter,externalAdapter:e.results.externalAdapter,equipmentInterfaces:geometry,connectorPressure:{pressureBudgetCalculated,allRangesCovered,rows:connectorRows,outdoorFraction:fraction,mixedSpecificVolumeM3PerKgDryAir:mixed.specificVolumeM3PerKgDryAir,idealReferenceFlowM3S:diagnostic.results.fan.operatingPoint?.flowM3S??null}},tables:[...solved.tables,s.tables.at(-1),t.tables.at(-1),e.tables.at(-1),{id:'air-loop-connector-pressure',title:'Internal connector pressure losses',columns:[col('interfaceId','Interface'),col('objectId','Object'),col('lengthM','Length','m'),col('hydraulicDiameterM','Hydraulic diameter','m'),col('lossK','K','Pa/(m3/s)^2'),col('flowM3S','Flow','m3/s'),col('lossPa','Loss','Pa'),col('withinRange','Range covered'),col('source','Source')],rows:connectorRows}],diagrams:diagnostic.diagrams,issues:[...solved.issues,{id:'connector-installation-unverified',severity:'error',message:'Connector pressure budget does not qualify actual equipment port fit, junction/fitting losses, '+(thermalInput?'':'thermal process, ')+'leakage or installation.'}],limitations:[...solved.limitations,'All six source-bound centerline connections included as explicit serial quadratic resistance using fixed supplied Darcy/local factors and air states. No implicit zero connector loss; no independent manufacturer/fitting qualification, actual port orientation or installation acceptance.'+(thermalInput?' Thermal duty uses the same conserved operating point, not iterative thermal feedback.':' Thermal duty not recalculated.')],readyForConstruction:false};
 }
