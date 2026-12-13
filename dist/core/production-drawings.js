@@ -33,7 +33,13 @@ function tableSheets(table,meta){
   const output=[];
   for(let gi=0;gi<groups.length;gi++){
     const group=groups[gi],width=(RIGHT-LEFT)/group.length;let sheet,y;
-    function begin(){if(output.length>=400)throw new RangeError('单表出图超过400页，请拆分任务');sheet=newSheet(meta,table.title+(groups.length>1?' · 列组 '+(gi+1):''),'schedule');output.push(sheet);y=TOP;const headers=group.map(c=>wrap(c.label+(c.unit?' / '+c.unit:''),width-4,2.7)),h=Math.max(14,Math.max(...headers.map(r=>r.length))*3.6+5);if(h>180)throw new RangeError('列标题过长，需缩短标题并将完整说明列入表内');box(sheet,LEFT,y-h,RIGHT-LEFT,h);group.forEach((c,i)=>{if(i)line(sheet,[LEFT+i*width,y],[LEFT+i*width,y-h]);headers[i].forEach((s,k)=>label(sheet,s,LEFT+i*width+2,y-4-k*3.6));});y-=h;}
+    function begin(){if(output.length>=400)throw new RangeError('单表出图超过400页，请拆分任务');sheet=newSheet(meta,table.title+(groups.length>1?' · 列组 '+(gi+1):''),'schedule');output.push(sheet);y=TOP;
+      // Visible native text on every schedule sheet, including standalone DXF.
+      // The metadata remains the machine contract; these are additive receiving marks.
+      const tableIdLines=wrap(table.id,320,2);
+      tableIdLines.forEach((part,i)=>label(sheet,'TABLE-ID '+(i+1)+'/'+tableIdLines.length+' '+part,LEFT,266-i*4,2,'NOTE'));
+      label(sheet,'INPUT SHA256 '+meta.inputSHA256,LEFT,39,2.2,'NOTE');
+      const headers=group.map(c=>wrap(c.label+(c.unit?' / '+c.unit:''),width-4,2.7)),h=Math.max(14,Math.max(...headers.map(r=>r.length))*3.6+5);if(h>180)throw new RangeError('列标题过长，需缩短标题并将完整说明列入表内');box(sheet,LEFT,y-h,RIGHT-LEFT,h);group.forEach((c,i)=>{if(i)line(sheet,[LEFT+i*width,y],[LEFT+i*width,y-h]);headers[i].forEach((s,k)=>label(sheet,s,LEFT+i*width+2,y-4-k*3.6));});y-=h;}
     begin();
     if(!table.rows.length){label(sheet,'当前输入没有明细行。',LEFT+3,y-8);sheet.sourceReferences.push({tableId:table.id,emptyTable:true,rowCount:0,columnKeys:group.map(c=>c.key)});continue;}
     for(let ri=0;ri<table.rows.length;ri++){
@@ -43,6 +49,9 @@ function tableSheets(table,meta){
         let capacity=Math.floor((y-BOTTOM-5)/3.6);if(capacity<1){begin();capacity=Math.floor((y-BOTTOM-5)/3.6);}
         const count=Math.min(length-start,capacity,12),h=count*3.6+4;box(sheet,LEFT,y-h,RIGHT-LEFT,h);
         group.forEach((c,i)=>{if(i)line(sheet,[LEFT+i*width,y],[LEFT+i*width,y-h]);for(let k=0;k<count;k++)if(cells[i][start+k]!==undefined)label(sheet,cells[i][start+k],LEFT+i*width+2,y-3.5-k*3.6);});
+        // Existing 4 mm bottom padding leaves a dedicated 2 mm receiving mark
+        // below the last data baseline, without changing any cell or pagination.
+        label(sheet,'ROW '+(ri+1)+' | LINES '+(start+1)+'-'+(start+count)+'/'+length+' | GROUP '+(gi+1)+'/'+groups.length+(start>0?' | CONT-IN':'')+(start+count<length?' | CONT-OUT':''),LEFT+2,y-h+0.6,2,'NOTE');
         sheet.sourceReferences.push({tableId:table.id,rowIndex:ri,lineStart:start,lineCount:count,columnKeys:group.map(c=>c.key)});y-=h;start+=count;
       }
     }
