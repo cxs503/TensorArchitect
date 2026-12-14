@@ -1,0 +1,97 @@
+{
+  "workPackages": [
+    "WP-016",
+    "WP-018"
+  ],
+  "requirements": [
+    "REQ-024",
+    "REQ-027",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "baseline": "a1f5b91c3a94b8e4c1a8f7d5af6208bf7d8545a3",
+  "exactBaselineCI": 49200735266,
+  "claim": 7688079590,
+  "integrationFeedback": [
+    7688039770,
+    7688054976
+  ],
+  "latestObservedMain": "48c6f73ef6d7978fcff3072c5076d869695e22d7",
+  "latestCI": {
+    "id": 49216313669,
+    "status": "in_progress"
+  },
+  "sourceFixture": "previous public synthetic native covering candidate, retained whole model, seven new explicit trimmed circular pipe segments; no private data",
+  "sourceFixtureSHA256": "dd8983b86214c1968095ade2eb920e58f9ec0cec8e1743d41f8eaa59a6d980b0",
+  "method": "Exact quarter torus shell, equal-radius perpendicular cylinder union difference, coaxial concentric frustum shell; analytic independent volume, native port plane/normal/annular face and OCC symmetric difference; independent ezdxf OCS->WCS checks; geometry mm, source m. No automatic port proximity merging.",
+  "execution": {
+    "command": "python -m unittest discover -s scripts/project-acceptance -p test_circular_fitting_receipt.py",
+    "success": true,
+    "positiveRuns": 3,
+    "negativeCases": 11,
+    "fittingsPerVersion": 3,
+    "straightPipesPerVersion": 7,
+    "explicitConnectionsPerVersion": 7,
+    "portsPerVersion": 21,
+    "floors": 2,
+    "rooms": 3,
+    "solidReadbacks": 30,
+    "portFaceReadbacks": 63,
+    "maximumAnalyticVolumeError_mm3": 4.298635758459568e-06,
+    "maximumSymmetricDifference_mm3": 0.0,
+    "roundtripCAD": 3,
+    "candidateVersion2Translation_mm": 50,
+    "overlapPairs": 4,
+    "negativeResults": {
+      "crossRoom": {
+        "G-TEE": "solid or room envelope outside supported scope"
+      },
+      "crossSystem": {
+        "G-TEE": "pipe system/level mismatch"
+      },
+      "missingObject": {
+        "G-TEE": "FileNotFoundError: [Errno 2] No such file or directory: '/tmp/ta-fitting-evidence/missing-object/G-TEE/TEE.step'"
+      },
+      "oldRevisionRejected": "manifest identity/state mismatch",
+      "overlap": {
+        "G-DUP": "positive material overlap",
+        "G-TEE": "positive material overlap"
+      },
+      "sameRevisionWrongRequestRejected": "manifest identity/state mismatch",
+      "translatedSTEP": {
+        "G-TEE": "ValueError: STEP port face mismatch"
+      },
+      "unknownDimensions": {
+        "G-TEE": "missing/nonpositive dimensions"
+      },
+      "untrimmedPipe": {
+        "G-TEE": "port plane/normal/bore mismatch"
+      },
+      "wrongCADPort": {
+        "G-TEE": "ValueError: DXF port mismatch"
+      },
+      "wrongEndpoint": {
+        "G-TEE": "port plane/normal/bore mismatch"
+      }
+    },
+    "fileResultsSHA256": "0e77223062bb55640fc4b2733fb5228e6b3409f0534c9e00e017980f5b98b2b5"
+  },
+  "failureRetained": "Initial generic sweep produced OCC boolean false mismatch after STEP readback (one-sided cut equal to full solid despite matching volume); replaced by exact analytic torus construction, kept original failure log and STEP; no tolerance changed.",
+  "sourceRevision": 7,
+  "engineeringApproved": false,
+  "quantityEligible": false,
+  "material": null,
+  "minorLoss": null,
+  "completeBudget": null,
+  "realProjectCoverageDenominator": null,
+  "limits": [
+    "Selected fittings only, not manufacturer installation geometry, not equipment physical ports, full room or all-building clash checking, pressure/hydraulics, or actual installed material.",
+    "STEP B-rep and native DXF reference centerline/port circles, no IFC category or shared production atomic adoption. No full native Git worktree (DNS128), full proposed CI, or planning checks. No merge/deploy.",
+    "Need shared candidate category, source-request CAS, controlled fitting/pipe admission and IFC export registration from integration owner; #53 retains system topology and hydraulic selection."
+  ]
+}
