@@ -1,0 +1,85 @@
+{
+  "base": "a1f5b91c3a94b8e4c1a8f7d5af6208bf7d8545a3",
+  "claims": [
+    7686063946,
+    7686073444
+  ],
+  "scope": "Fixed public four-storey frame from prior #323. Not continuous wall/slab/footing model. Uncracked fully bonded circular-steel replacement sensitivity; hold original J, E, G and nodal loads; no gravity, cracking, joint transfer, anchorage, dynamics, stability, seismic or regulatory design.",
+  "artifact": {
+    "id": 16712218023,
+    "sha256": "17b9bb40691d2425cfceccc84ac744f3ced5333503731dbd89d6b1e150ffe6af",
+    "exactMainCI": 49200735266,
+    "publishChecksums": 10,
+    "outerInnerSourceVendorCRC": "pass"
+  },
+  "scripts": {
+    "scripts/structural-detailing/frame-rc-stiffness-feedback.mjs": "e68b5e9ed8de49079d1753a7d8eb968b673eb7f2",
+    "scripts/structural-detailing/frame-rc-stiffness-independent.py": "269936c1940876e86a282c11bc7ed2c6ab407869"
+  },
+  "commands": [
+    "node scripts/structural-detailing/frame-rc-stiffness-feedback.mjs <extracted WP011_hoop_coordination_receipt.zip> <new-draft-dir>",
+    "OPENBLAS_NUM_THREADS=1 python scripts/structural-detailing/frame-rc-stiffness-independent.py <input-dir> <draft-dir> <new-receive-dir>",
+    "npm run plan:check",
+    "npm run plan:render -- --check",
+    "node --test tests/structural-frame3d.test.mjs tests/structural-frame3d-independent.test.mjs tests/structural-detailing/rc-biaxial*.test.mjs tests/structural-detailing/rc-closed-hoop*.test.mjs"
+  ],
+  "results": {
+    "nodes": 80,
+    "members": 160,
+    "variants": 3,
+    "selectionsPerVariant": 3,
+    "stations": 6240,
+    "oldWitnessInvalid": 2880,
+    "maxOldScaledResidual": 0.005185090717380658,
+    "maxFreshResidual": 9.664900102457352e-9,
+    "maxIndependentSectionResidual": 9.664899158767781e-9,
+    "maxReferenceSectionPropertyError": 2.7755575615628914e-17,
+    "maxIndependentNodeDofDifference": 2.437286483747414e-16,
+    "maxIndependentEndActionDifferenceSI": 1.6270860214717686e-9,
+    "maxIndependentGlobalResidual": 4.757330902094733e-13,
+    "maxIndependentGlobalMomentRelative": 1.6870731599652462e-13,
+    "oldGrossReplayActionDifference": 0,
+    "maxIdealSteelUtilization": 0.020241858078905533,
+    "independentMaximumNodalDisplacementM": {
+      "gross": [
+        0.00007500000000000013,
+        0.0005528764346987624,
+        0.0005589339497801205
+      ],
+      "originalTransformed": [
+        0.00007180428592365176,
+        0.0005168588966943448,
+        0.00052279594566914
+      ],
+      "offsetTransformed": [
+        0.00007180428592365165,
+        0.000519114452950749,
+        0.0005250261051522668
+      ],
+      "selectionOrder": [
+        "G",
+        "X",
+        "GX"
+      ]
+    },
+    "cadLines": 160,
+    "cadEditedReopened": true,
+    "staleCandidateRejectedWithoutOutput": true,
+    "tamperedTableRejectedWithoutReceipt": true,
+    "focusedTestsPassed": 131,
+    "planChecksPassed": 2
+  },
+  "candidateSHA256": "bc71781e684c5ad454bddda6865d650d2332253051f926957b1468d79711e943",
+  "analysisSHA256": "89bb45289ea955e20a1cf226fe9fd139e0b6b1feaa23fd12d990a23f7773472b",
+  "retainedAnalysisSHA256": "f930b159cab115239e2014e70da02d9152c33d0a7a59dc5d9d8be748ec82f8c3",
+  "failuresRetained": [
+    "Initial local stale CSV witness column indices produced strain limit rejection; corrected indices and reran.",
+    "Broad detailing suite interrupted at 20s; targeted focused suite finished 131/131. No local full root regression.",
+    "Native git DNS128; exact source recovered from main CI artifact, seven core blobs and two submitted scripts matched remote."
+  ],
+  "engineeringApproved": false,
+  "adoptionAllowed": false,
+  "readyForConstruction": false,
+  "realProjectCoverageDenominator": null,
+  "independentAcceptanceScope": "Three model variants, all nine cases, all 6240 N/M equilibrium witnesses. Ideal shear screening executed with existing kernel, not independent full shear design. CAD line geometry, not steel solid IFC or construction detail."
+}
