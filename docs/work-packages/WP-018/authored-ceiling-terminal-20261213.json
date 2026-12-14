@@ -1,0 +1,18 @@
+{
+  "workPackages": ["WP-015", "WP-018"],
+  "requirements": ["REQ-006", "REQ-010", "REQ-021", "REQ-023", "REQ-024", "REQ-027"],
+  "scenarios": ["SCN-003", "SCN-004", "SCN-008"],
+  "sourceRevision": "76b79db7b5bbb98ff2a071dd832228d03c2ebc6a",
+  "mainWorkflowRun": 49115186453,
+  "mainWorkflowConclusion": "success (six jobs); not candidate CI",
+  "readOnlyArtifact": {"id":16676368318,"sha256":"0e23939cc64e8a9bf663c69a7c44178b7bca4184d717528a1656edbe0e51623e","verifiedPublishChecksums":10,"verifiedAvailableDistSourceHashes":363},
+  "inputs": "Public synthetic two-level nested CAD replay of prior authored finish duct candidate; 4 selected rooms, 14 native walls, 2 doors, 2 ducts, 2 native mechanical boxes, 2 explicit ceiling finish exclusions. No project-specific standards or manufacturer conditions.",
+  "entryPoint": "coordinateAuthoredCeilingTerminals({project,finishOptions,routes,terminals}) -> {manifest,files}; no persistence; independent caller must retain actual source bytes and model revision, replay current production inputs, enforce approval and task invalidation.",
+  "actualExecution": {"node":"AUTHORED_FINISH_INPUT=<public source directory> AUTHORED_TERMINAL_OUT=<out> node --test tests/mep-layout/authored-ceiling-terminal.test.mjs","receiver":"python scripts/project-acceptance/receive_authored_ceiling_terminals.py <out>","sourceReplay":"passed (source DXF and existing review reports reused)","cases":["clear","opening conflict","missing binding","terminal-to-duct overlap diagnostic"],"grossSelectedCeilingM2":64,"deductionM2":0.72,"netSelectedCeilingM2":63.28,"normalSelectedFinishCostCNY":7379.2,"firstLevelCostCNY":3673.6,"secondLevelCostCNY":3705.6,"blockedCasesSelectedFinishCost":null,"ifcPhysicalProxyBoxes":6,"ifcMaxCornerErrorM":4.644711282253411e-9,"cadOriginalAndSaved":12,"cadMaxCornerErrorM":4.778000648572771e-9,"cadTamperRejected":2,"quantityRowsIndependentlyChecked":12,"positiveGapM":0.1,"requiredGapM":0.05,"conflictGapM":-0.15},
+  "failuresRetained": ["First local run lacked recovered dist/vendor/earcut.js; copied the exact artifact vendor directory and reran.","Nested node test inherited NODE_TEST_CONTEXT and emitted no fixture; removed that environment marker for child process, reran with actual retained source inputs."],
+  "limitations": ["Public synthetic source reports reused, not raw SKP/DWG or private project.","One explicit terminal box per selected rectangular room; IFC export uses IFCBUILDINGELEMENTPROXY, not a typed terminal connector. Ceiling opening is a measured finish-plane exclusion, not a physical ceiling solid void.","Terminal/duct overlap check uses conservative AABB and existing prism kernel; extra overlap case is Node diagnostic only, not independent IFC/DXF receiver case.","No access route, installed assembly, equipment connectors, hanger, firestop, construction detail, complete scope or whole project budget; synthetic unit prices exclude equipment and ducts.","No exact native Git worktree (DNS exit 128), no production PR, no candidate complete CI, no plan check/render in recovered runtime package, no production registration, persistence, third-party BIM acceptance or deployment."],
+  "coverageDenominator": null,
+  "wholeProjectBudget": null,
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/mep11/source/docs/work-packages/WP-012/supply-tee-port-audit.py", line 50, in <module>
+    d=ezdxf.readfile(O/'tee-node-plan.dxf');ck(not d.audit().errors,'plan audit');m=d.modelspace();ck({e.dxf.text for e in m.query('TEXT') if e.dxf.layer=='PORTS'}=={p['portId'] for p in r['ports']},'plan port identities');ck({tuple(round(v,9) for v in e.dxf.center[:2]) for e in m.query('CIRCLE')}=={tuple(round(v,9) for v in p['positionM'][:2]) for p in r['ports']},'plan port centers')
+                                                                                                                                                                                                                                                             ~~~~~~~~~~~~^^^^
+  File "src/ezdxf/acc/vector.pyx", line 507, in ezdxf.acc.vector.Vec3.__getitem__
+TypeError: an integer is required
