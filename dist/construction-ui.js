@@ -326,9 +326,10 @@ export async function initConstructionUI(){
     const drawings=hasReport()?state.report.drawings:null;
     if(!drawings){$('drawing-list').innerHTML='<p class="muted">生成当前图册后可预览。</p>';$('drawing-preview').hidden=true;$('drawing-preview').removeAttribute('srcdoc');$('drawing-empty').hidden=false;return;}
     if(selectedSheet>=drawings.sheets.length)selectedSheet=0;
-    $('drawing-description').textContent=drawings.sheets.length+' 张图纸，均来自当前确认模型。完整结构配筋、机电系统图与构造节点仍须专业深化。';
+    const missing=drawings.index.omittedViews?.length??0;
+    $('drawing-description').textContent=drawings.sheets.length+' 张图纸来自当前模型。'+(missing?'有 '+missing+' 个预设视图未截取到实体，详见检查事项。':'')+'完整结构配筋、机电系统图与构造节点仍须专业深化。';
     $('drawing-list').innerHTML=drawings.sheets.map((sheet,index)=>'<button type="button" data-sheet-index="'+index+'" class="'+(index===selectedSheet?'is-active':'')+'">'+escapeHTML(sheet.title??sheet.id)+'<small>'+escapeHTML(sheet.id)+' · '+escapeHTML(sheet.paper??'A3')+' · 1:'+sheet.scale+'</small></button>').join('');
-    const sheet=drawings.sheets[selectedSheet];if(sheet){$('drawing-preview').hidden=false;$('drawing-empty').hidden=true;$('drawing-preview').srcdoc='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:"><style>html,body{margin:0;background:white;}svg{display:block;width:100%;height:auto;}</style><body>'+sheet.svg+'</body></html>';}
+    const sheet=drawings.sheets[selectedSheet];if(sheet){$('drawing-preview').hidden=false;$('drawing-empty').hidden=true;$('drawing-preview').srcdoc='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:"><style>html,body{margin:0;background:white;}svg{display:block;width:100%;height:auto;}</style><body>'+sheet.svg+'</body></html>';}else{$('drawing-preview').hidden=true;$('drawing-preview').removeAttribute('srcdoc');$('drawing-empty').hidden=false;}
     $('package-note').textContent='交付包保留 '+state.report.summary.pendingCount+' 项待补、'+state.report.summary.blockingCount+' 项需处理事项，包含当前图纸、模型、有限范围计算与费用。原图和编辑输入另存于工作档案。';
   }
   function renderAll(){renderGeometry();renderSketch();renderWallList();renderCandidates();renderContext();renderCosts();renderReview();renderDrawings();renderSummary();}

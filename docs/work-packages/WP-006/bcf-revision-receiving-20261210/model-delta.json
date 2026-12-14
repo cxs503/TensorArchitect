@@ -1,0 +1,31 @@
+{
+  "purpose": "simulated IFC classification revision for receiver tests",
+  "guid": "3mlsJvN5541AmnAA2SD4t5",
+  "oldClass": "IfcBuildingElementProxy",
+  "newClass": "IfcFlowTerminal",
+  "oldExpressId": 1246,
+  "newExpressId": 103578,
+  "representation": 44454,
+  "placement": 47231,
+  "sameIncomingRelationIds": [
+    102663,
+    102664,
+    102665,
+    102666,
+    102667,
+    102668,
+    102669,
+    102670,
+    102671,
+    103274,
+    103477,
+    103478,
+    103479,
+    103480,
+    103481
+  ],
+  "otherProductIdentitiesUnchanged": 2388,
+  "originalSHA256": "70c436de1f1e8a860acfba61b68da1c9243d18dcbbddb98b88b550a642d95d32",
+  "revisedSHA256": "369b7d7f9e87c999c69bf2a65177b0ca7c9ace66e5b938a8cfbaba54328d9661",
+  "revisedBytes": 6799351
+}

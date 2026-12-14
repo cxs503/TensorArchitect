@@ -1,0 +1,38 @@
+{
+  "revisions": {
+    "A": {
+      "objects": 25,
+      "projectionLines": 100,
+      "sourceSHA256": "70c436de1f1e8a860acfba61b68da1c9243d18dcbbddb98b88b550a642d95d32",
+      "maxDxfVsSourceMetres": 8.1352027336834e-09,
+      "maxSvgVsDxfMetres": 1.4366868583692849e-08,
+      "labels": 25,
+      "dxfAuditErrors": 0,
+      "dxfAuditFixes": 0,
+      "paperMillimetres": [
+        420.2006649441189,
+        297.01066063774954
+      ],
+      "scale": 300
+    },
+    "B": {
+      "objects": 24,
+      "projectionLines": 96,
+      "sourceSHA256": "369b7d7f9e87c999c69bf2a65177b0ca7c9ace66e5b938a8cfbaba54328d9661",
+      "maxDxfVsSourceMetres": 8.1352027336834e-09,
+      "maxSvgVsDxfMetres": 1.4165571826652013e-08,
+      "labels": 24,
+      "dxfAuditErrors": 0,
+      "dxfAuditFixes": 0,
+      "paperMillimetres": [
+        420.2006649441189,
+        297.01066063774954
+      ],
+      "scale": 300
+    }
+  },
+  "sharedObjects": 24,
+  "maxSharedProjectionChangeMetres": 0.0,
+  "removedFromQASelection": "3mlsJvN5541AmnAA2SD4t5",
+  "engineeringApproved": false
+}

@@ -21,16 +21,16 @@
 | WP-005 | P1 | 模型回写、版本差异与变更影响 | WP-003、WP-004 | 进行中 |
 | WP-006 | P1 | 统一成果目录与CAD/BIM交付任务 | WP-003、WP-005 | 进行中 |
 | WP-007 | P1 | 真实方案文件到可编辑语义模型 | WP-002、WP-003 | 进行中 |
-| WP-008 | P1 | 统一标准适用性、问题与专业校审 | WP-002、WP-003 | 待实施 / 待验收 |
+| WP-008 | P1 | 统一标准适用性、问题与专业校审 | WP-002、WP-003 | 进行中 |
 | WP-009 | P1 | 执行器、存储、协作和可恢复运行 | WP-002 | 进行中 |
 | WP-010 | P2 | 结构整体、板壳墙与基础分析深化 | WP-005 | 进行中 |
-| WP-011 | P2 | 构件设计、配筋连接与施工节点 | WP-010 | 待实施 / 待验收 |
+| WP-011 | P2 | 构件设计、配筋连接与施工节点 | WP-010 | 进行中 |
 | WP-012 | P2 | 暖通热湿、系统设备与全年能碳 | WP-005 | 进行中 |
 | WP-013 | P2 | 给排水与消防水系统深度 | WP-005、WP-008 | 进行中 |
 | WP-014 | P2 | 强弱电、保护和消防联动深度 | WP-005、WP-008 | 进行中 |
 | WP-015 | P2 | 总图建筑精装节点与造价约束 | WP-005、WP-008 | 进行中 |
 | WP-016 | P1 | 真实委托分阶段验收、工程接收及反馈 | WP-002、WP-003 | 进行中 |
-| WP-017 | P3 | 更多类型、美学策略、高阶优化与规模扩展 | WP-004、WP-005、WP-006 | 待实施 / 待验收 |
+| WP-017 | P3 | 更多类型、美学策略、高阶优化与规模扩展 | WP-004、WP-005、WP-006 | 进行中 |
 | WP-018 | P2 | 机电空间布置与全专业综合深化 | WP-005、WP-012、WP-013、WP-014、WP-015 | 进行中 |
 
 ## 工程需求矩阵
@@ -802,7 +802,7 @@
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
 
-本包验证记录：[docs/work-packages/WP-004/coupled-production-20261210/validation.json](../../docs/work-packages/WP-004/coupled-production-20261210/validation.json) · [docs/work-packages/WP-004/coupled-production-20261210/browser.json](../../docs/work-packages/WP-004/coupled-production-20261210/browser.json)。
+本包验证记录：[docs/work-packages/WP-004/coupled-production-20261210/validation.json](../../docs/work-packages/WP-004/coupled-production-20261210/validation.json) · [docs/work-packages/WP-004/coupled-production-20261210/browser.json](../../docs/work-packages/WP-004/coupled-production-20261210/browser.json) · [docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md](../../docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md) · [docs/work-packages/WP-006/clinic-cad-batches-20261210/README.md](../../docs/work-packages/WP-006/clinic-cad-batches-20261210/README.md)。
 
 ### WP-007
 
@@ -828,7 +828,7 @@
 
 ### WP-008
 
-**统一标准适用性、问题与专业校审** · P1 · 待实施 / 待验收
+**统一标准适用性、问题与专业校审** · P1 · 进行中
 
 依赖：WP-002、WP-003。需求：REQ-024、REQ-025、REQ-026。
 
@@ -845,6 +845,8 @@
 - 依据/模型变化使旧复核过期；未覆盖项可定位且不会被勾选为工程批准。
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
+
+本包验证记录：[docs/work-packages/WP-008/ctr-basis-history-20261210/README.md](../../docs/work-packages/WP-008/ctr-basis-history-20261210/README.md)。
 
 ### WP-009
 
@@ -891,7 +893,7 @@
 
 ### WP-011
 
-**构件设计、配筋连接与施工节点** · P2 · 待实施 / 待验收
+**构件设计、配筋连接与施工节点** · P2 · 进行中
 
 依赖：WP-010。需求：REQ-015、REQ-023、REQ-027。
 
@@ -908,6 +910,8 @@
 - 修改后构件、表图和用量同步，独立验算与CAD/BIM回读均有记录。
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
+
+本包验证记录：[docs/work-packages/WP-011/ctr-wall-strip-20261210/README.md](../../docs/work-packages/WP-011/ctr-wall-strip-20261210/README.md) · [docs/work-packages/WP-011/ctr-wall-strip-20261210/independent.json](../../docs/work-packages/WP-011/ctr-wall-strip-20261210/independent.json)。
 
 ### WP-012
 
@@ -931,7 +935,7 @@
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
 
-本包验证记录：[docs/work-packages/WP-012/psychrometrics-20261210.json](../../docs/work-packages/WP-012/psychrometrics-20261210.json) · [docs/work-packages/WP-012/psychrometrics-mixing-endpoint-20261210.json](../../docs/work-packages/WP-012/psychrometrics-mixing-endpoint-20261210.json) · [docs/work-packages/WP-012/cooling-performance-20261210.json](../../docs/work-packages/WP-012/cooling-performance-20261210.json) · [docs/work-packages/WP-012/smoke-airflow-20261210.json](../../docs/work-packages/WP-012/smoke-airflow-20261210.json)。
+本包验证记录：[docs/work-packages/WP-012/psychrometrics-20261210.json](../../docs/work-packages/WP-012/psychrometrics-20261210.json) · [docs/work-packages/WP-012/psychrometrics-mixing-endpoint-20261210.json](../../docs/work-packages/WP-012/psychrometrics-mixing-endpoint-20261210.json) · [docs/work-packages/WP-012/cooling-performance-20261210.json](../../docs/work-packages/WP-012/cooling-performance-20261210.json) · [docs/work-packages/WP-012/smoke-airflow-20261210.json](../../docs/work-packages/WP-012/smoke-airflow-20261210.json) · [docs/work-packages/WP-012/fan-supply-tree-20261211.json](../../docs/work-packages/WP-012/fan-supply-tree-20261211.json) · [docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md](../../docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md)。
 
 ### WP-013
 
@@ -999,7 +1003,7 @@
 
 可修改文件范围由机器清单中本工作包的 `changeScopes` 定义；新增范围先更新规划并说明工程目的。
 
-本包验证记录：[docs/work-packages/WP-015/wall-finish-detail-20261210.json](../../docs/work-packages/WP-015/wall-finish-detail-20261210.json)。
+本包验证记录：[docs/work-packages/WP-015/wall-finish-detail-20261210.json](../../docs/work-packages/WP-015/wall-finish-detail-20261210.json) · [docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md](../../docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md)。
 
 ### WP-016
 
@@ -1027,7 +1031,7 @@
 
 ### WP-017
 
-**更多类型、美学策略、高阶优化与规模扩展** · P3 · 待实施 / 待验收
+**更多类型、美学策略、高阶优化与规模扩展** · P3 · 进行中
 
 依赖：WP-004、WP-005、WP-006。需求：REQ-007、REQ-033、REQ-034。
 
@@ -1072,14 +1076,14 @@
 
 ### SCN-001
 
-**同一项目跨入口继续、保存与恢复** · 待实施 / 待执行验收
+**同一项目跨入口继续、保存与恢复** · 已执行本场景验证
 
 关联需求：REQ-001、REQ-002、REQ-003、REQ-005、REQ-006、REQ-010、REQ-030、REQ-034。
 
 - 在BIM已选择项目后进入专业设计、资料和成果区，身份和版本保持一致。
 - 关闭后恢复完整项目；旧工作区迁移保留资料、数值检查和历史，不依靠用户搬运文件。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-002/ctr-continuity-20261210/README.md](../../docs/work-packages/WP-002/ctr-continuity-20261210/README.md) · [docs/work-packages/WP-002/ctr-continuity-20261210/browser.json](../../docs/work-packages/WP-002/ctr-continuity-20261210/browser.json) · [docs/work-packages/WP-002/ctr-continuity-20261210/replay.mjs](../../docs/work-packages/WP-002/ctr-continuity-20261210/replay.mjs)。
 
 ### SCN-002
 
@@ -1090,7 +1094,7 @@
 - 照片观察、暂定尺寸与实测分别留痕，当前双跑折返工具只声明已支持拓扑。
 - 改层高/净宽/级数后，同版模型、尺寸、图册及数量更新，旧版可恢复，未完成节点明确列出。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md](../../docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md)。
 
 ### SCN-003
 
@@ -1102,7 +1106,7 @@
 - 分别给出项目链路验收和各专业工程深度验收；缺资料或未支持方法不影响其他独立工作，也不能提升工程通过状态。
 - 同一火灾场景关联总图/建筑防火、防排烟、消防供水、供配电及报警联动；检查各专业接口和未满足条件。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-016/ctr-life-safety-20261210/README.md](../../docs/work-packages/WP-016/ctr-life-safety-20261210/README.md) · [docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md](../../docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md) · [docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md](../../docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md)。
 
 ### SCN-004
 
@@ -1113,18 +1117,18 @@
 - 修改可定位影响对象和下游任务，相关计算/图纸/校审过期，旧异步结果不能覆盖新输入。
 - 按新基线更新专业模型、图纸和造价；新增不支持洞口/体系准确阻断相关计算。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md](../../docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md) · [docs/work-packages/WP-016/ctr-b4-geometry-20261210/README.md](../../docs/work-packages/WP-016/ctr-b4-geometry-20261210/README.md)。
 
 ### SCN-005
 
-**开放公园目标与能力复用开发** · 待实施 / 待执行验收
+**开放公园目标与能力复用开发** · 已执行本场景验证
 
 关联需求：REQ-007、REQ-008、REQ-009、REQ-033。
 
 - 输入公园目标，任务、几何及评价保持该目标，不被庭院教学楼或其他样例替换。
 - 适用模块复用；缺失模块形成开发、独立验证和执行记录，结果归入原项目。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-017/lincoln-park-20261210/README.md](../../docs/work-packages/WP-017/lincoln-park-20261210/README.md) · [docs/work-packages/WP-017/lincoln-park-20261210/local-receipt.json](../../docs/work-packages/WP-017/lincoln-park-20261210/local-receipt.json) · [docs/work-packages/WP-017/lincoln-park-agent-20261210/README.md](../../docs/work-packages/WP-017/lincoln-park-agent-20261210/README.md) · [docs/work-packages/WP-017/lincoln-park-agent-20261210/receipt.json](../../docs/work-packages/WP-017/lincoln-park-agent-20261210/receipt.json) · [docs/work-packages/WP-017/lincoln-park-open-goals-20261210/README.md](../../docs/work-packages/WP-017/lincoln-park-open-goals-20261210/README.md) · [docs/work-packages/WP-017/lincoln-park-open-goals-20261210/receipt.json](../../docs/work-packages/WP-017/lincoln-park-open-goals-20261210/receipt.json)。
 
 ### SCN-006
 
@@ -1135,18 +1139,18 @@
 - 实际SKP/DWG/IFC输入按支持范围转换，单位、坐标、宿主和信息损失可核对。
 - 同版交付自动组织CAD分包任务并归档；按约定软件执行打开、编辑、回存和打印，反馈可追踪。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md](../../docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md) · [docs/work-packages/WP-006/clinic-cad-batches-20261210/README.md](../../docs/work-packages/WP-006/clinic-cad-batches-20261210/README.md)。
 
 ### SCN-007
 
-**多Agent并发、失败、断网与长任务恢复** · 待实施 / 待执行验收
+**多Agent并发、失败、断网与长任务恢复** · 已执行本场景验证
 
 关联需求：REQ-001、REQ-008、REQ-009、REQ-010、REQ-030、REQ-031、REQ-034。
 
 - 不同Agent及人工修改不静默覆盖，旧输入结果不成为当前成果，任务依赖和执行费用具备幂等边界。
 - 断网/刷新/执行器失败后恢复检查点；独立任务继续，取消和部分结果保留。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-009/ctr-cde-recovery-20261210/README.md](../../docs/work-packages/WP-009/ctr-cde-recovery-20261210/README.md) · [docs/work-packages/WP-009/lincoln-park-agent-recovery-20261210/README.md](../../docs/work-packages/WP-009/lincoln-park-agent-recovery-20261210/README.md) · [docs/work-packages/WP-009/lincoln-park-agent-recovery-20261210/receipt.json](../../docs/work-packages/WP-009/lincoln-park-agent-recovery-20261210/receipt.json)。
 
 ### SCN-008
 
@@ -1158,7 +1162,7 @@
 - 预定义误差、平衡和收敛要求；保留失败、原始结果与不同方法范围，不能用图纸数量替代计算准确。
 - 总图地形/挖填、建筑空间/通行图、装修计量与扣减分别对独立几何、手算或外部方法复核，不因已有局部数值工具免除新增范围验证。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-011/ctr-biaxial-20261210/README.md](../../docs/work-packages/WP-011/ctr-biaxial-20261210/README.md) · [docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json](../../docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json) · [docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md](../../docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md) · [docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md](../../docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md)。
 
 ### SCN-009
 
@@ -1169,7 +1173,7 @@
 - 相同气象、用途、时段和服务需求下完成全年能源与碳比较，完整逐时数据可追溯。
 - 同步核对专业造价、未计价项和限额，变更差额可定位；不能靠遗漏专业或降低服务改善指标。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-012/ctr-epw-20261210/README.md](../../docs/work-packages/WP-012/ctr-epw-20261210/README.md) · [docs/work-packages/WP-012/ctr-epw-20261210/independent.json](../../docs/work-packages/WP-012/ctr-epw-20261210/independent.json) · [docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md](../../docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md)。
 
 ### SCN-010
 
@@ -1191,18 +1195,18 @@
 - 适用依据替换时标记受影响专业、任务和审阅，保留原设计依据，不无声更新历史结论。
 - 问题和复核绑定当前结果及责任角色，正式签发与待审阶段成果分别管理。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-008/ctr-basis-history-20261210/README.md](../../docs/work-packages/WP-008/ctr-basis-history-20261210/README.md)。
 
 ### SCN-012
 
-**新增类型、复杂几何和规模扩展** · 待实施 / 待执行验收
+**新增类型、复杂几何和规模扩展** · 已执行本场景验证
 
 关联需求：REQ-006、REQ-007、REQ-012、REQ-028、REQ-033、REQ-034。
 
 - 新增住宅/公共/工业/改造或景观类型复用同一项目合同，明确新增规则和专业需求。
 - 复杂模型与大规模数据按声明范围验证编辑、计算、查看、交付和恢复，性能退化与资源限额可见。
 
-本场景执行证据：尚未登记；现有专项记录不能代替本场景实际执行。
+本场景执行证据：[docs/work-packages/WP-017/clinic-scale-20261210/README.md](../../docs/work-packages/WP-017/clinic-scale-20261210/README.md) · [docs/work-packages/WP-017/clinic-scale-20261210/browser-receipt.json](../../docs/work-packages/WP-017/clinic-scale-20261210/browser-receipt.json) · [docs/work-packages/WP-017/clinic-scale-20261210/exchange-check.json](../../docs/work-packages/WP-017/clinic-scale-20261210/exchange-check.json) · [docs/work-packages/WP-017/clinic-scale-20261210/scale-check.json](../../docs/work-packages/WP-017/clinic-scale-20261210/scale-check.json) · [docs/work-packages/WP-017/clinic-scale-20261210/model-receipt.json](../../docs/work-packages/WP-017/clinic-scale-20261210/model-receipt.json)。
 
 ### SCN-013
 

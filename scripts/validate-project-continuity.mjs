@@ -134,7 +134,20 @@ try{
   check('Switching projects and returning restores each project’s own unfinished draft');
   await go('agent.html?id=TASK-NOT-IN-THIS-PROJECT',projectA);
   assert.match(await page.locator('#task-loading').textContent(),/任务与当前项目不匹配/);
+  assert.equal(await page.locator('#task-workspace').isVisible(),false);
   check('An unrelated task URL is rejected before being displayed as part of the current project');
+  const foreignTaskId='TASK-FROM-PROJECT-B';
+  let requestedProject;
+  await page.route('**/api/agent/tasks/'+foreignTaskId+'*',route=>{
+    requestedProject=new URL(route.request().url()).searchParams.get('projectId');
+    return route.fulfill({json:{task:{id:foreignTaskId,projectBasis:{projectId:projectB},title:'Foreign task title'}}});
+  });
+  await go('agent.html?id='+foreignTaskId,projectA);
+  assert.equal(requestedProject,projectA);
+  assert.match(await page.locator('#task-loading').textContent(),/任务与当前项目不匹配/);
+  assert.equal(await page.locator('#task-workspace').isVisible(),false);
+  assert.doesNotMatch(await page.locator('body').textContent(),/Foreign task title/);
+  check('A task from another project stays hidden even when its ID matches the requested URL');
   await go('bim.html?project=FOREIGN-MODEL',projectB);
   await page.waitForFunction(()=>document.getElementById('platform-project-error')?.textContent.includes('不属于')||document.getElementById('error-banner')?.textContent.includes('不属于'));
   check('An explicit foreign model document is rejected without choosing a last active model');

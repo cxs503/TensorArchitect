@@ -126,7 +126,7 @@ export function calculateConstructionBudget(project,input={},options={}){
 
 export function exportConstructionBudgetCSV(report){
   const escape=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
-  const rows=[['清单ID','名称','专业','数量来源','计量方式','数量','单位','单价','币种','已计算金额','状态','单价来源','单价日期','计量依据','关联构件','待补事项']];
-  for(const row of report.rows)rows.push([row.id,row.name,row.discipline,row.quantitySource,row.quantityMethod,row.calculatedQuantity,row.unit,row.unitRate,row.currency,row.cost,row.status,row.priceSource,row.priceDate,row.measurementBasis,row.objectIds.join(';'),row.reasons.map(reason=>reason.message).join(';')]);
+  const rows=[['清单ID','名称','专业','数量来源','计量方式','数量','单位','单价','币种','已计算金额','状态','单价来源','单价日期','计量依据','关联构件','待补事项','项目编号','模型修订','模型版本键']];
+  for(const row of report.rows)rows.push([row.id,row.name,row.discipline,row.quantitySource,row.quantityMethod,row.calculatedQuantity,row.unit,row.unitRate,row.currency,row.cost,row.status,row.priceSource,row.priceDate,row.measurementBasis,row.objectIds.join(';'),row.reasons.map(reason=>reason.message).join(';'),report.projectId,report.projectRevision,report.projectKey]);
   return '\ufeff'+rows.map(row=>row.map(escape).join(',')).join('\r\n')+'\r\n';
 }

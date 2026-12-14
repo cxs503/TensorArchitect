@@ -1,5 +1,6 @@
 import hashlib
 import importlib.util
+import json
 import math
 from pathlib import Path
 import tempfile
@@ -52,6 +53,35 @@ class TestLinearDimensions(unittest.TestCase):
         with self.assertRaises(ValueError):
             mod.inspect(self.path, old)
         self.assertAlmostEqual(mod.inspect(self.path, new)['records'][0]['geometricLengthMetres'], 10, delta=1e-8)
+
+    def test_project_readback_binds_digest_size_and_actual_reader(self):
+        digest = self.save(ezdxf.new('R2013', units=4))
+        job = {'format': 'tensorarchitect-dxf-dimension-request', 'schemaVersion': 1,
+               'dossierId': 'project', 'documentId': 'draw', 'sourceRevision': 3,
+               'sourceName': 'original.dxf', 'sourceSHA256': digest, 'sourceBytes': self.path.stat().st_size,
+               'toolSHA256': hashlib.sha256(Path(mod.__file__).read_bytes()).hexdigest()}
+        path = self.path.with_name('request.json')
+        path.write_text(json.dumps(job))
+        result = mod.read_project_dimensions(self.path, path)
+        self.assertEqual(result['request'], job)
+        self.assertEqual(result['measurement']['sourceSHA256'], digest)
+        self.assertFalse(result['measurement']['engineeringApproved'])
+        returned = path.with_name('dimensions.json')
+        with self.assertRaisesRegex(ValueError, 'must not replace'):
+            mod.write_project_output(self.path, '{}', (self.path, path))
+        self.assertEqual(hashlib.sha256(self.path.read_bytes()).hexdigest(), digest)
+        mod.write_project_output(returned, json.dumps(result), (self.path, path))
+        self.assertEqual(mod.verify_readback(result, returned)['status'], 'source-readback-matched')
+        other = {**result, 'reader': 'different reader'}
+        returned.write_text(json.dumps(other))
+        with self.assertRaisesRegex(ValueError, 'fresh source'):
+            mod.verify_readback(result, returned)
+        for field, bad in [('sourceSHA256', '0'*64), ('sourceBytes', 1),
+                           ('toolSHA256', '0'*64), ('sourceRevision', 0)]:
+            with self.subTest(field=field):
+                path.write_text(json.dumps({**job, field: bad}))
+                with self.assertRaises(ValueError):
+                    mod.read_project_dimensions(self.path, path)
 
     def test_hidden_nonplanar_and_nested(self):
         doc = ezdxf.new('R2013', units=6)

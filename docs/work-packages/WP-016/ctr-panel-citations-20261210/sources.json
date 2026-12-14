@@ -1,0 +1,58 @@
+[
+  {
+    "file": "proposed-section.pdf",
+    "path": "Transfer/20190711 - to HVAC eng - Perforated Panel at HVAC units/20190711 - CTR - Proposed Section.pdf",
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20190711%20-%20to%20HVAC%20eng%20-%20Perforated%20Panel%20at%20HVAC%20units/20190711%20-%20CTR%20-%20Proposed%20Section.pdf",
+    "gitBlob": "ec6a40d9d720c4134de113944a90bab05049c0d0",
+    "sha256": "919ec82eba0355426fcce4bb12a2fbe3648d616ace2b9b9dcc684d27e6e41ec5",
+    "bytes": 1155656
+  },
+  {
+    "file": "A700-20190821.pdf",
+    "path": "Transfer/20190821_2300 - FOR PERMIT/Sheets/A700 - DOOR & FINISH SCHEDULE.pdf",
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20190821_2300%20-%20FOR%20PERMIT/Sheets/A700%20-%20DOOR%20%26%20FINISH%20SCHEDULE.pdf",
+    "gitBlob": "bde6a62ee9ba342a6509560af844484f9eeddbc5",
+    "sha256": "223fa1a230fe0bc02f8e3e4f20c2e7e07322a46f844d664f5458c9bb76b07938",
+    "bytes": 343024
+  },
+  {
+    "file": "A700-20200127.pdf",
+    "path": "Transfer/20200127 - to GC - UPDATES TO PANELIZER/PDF/A700 - SCHEDULES.pdf",
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200127%20-%20to%20GC%20-%20UPDATES%20TO%20PANELIZER/PDF/A700%20-%20SCHEDULES.pdf",
+    "gitBlob": "d6c1c649ca84054bbf76140b67eb9ab1ada3f02b",
+    "sha256": "faa5e60cd498d390f8460e1d47dd6887f88c17f3f0f0c057d234ca65ecf372d7",
+    "bytes": 950325
+  },
+  {
+    "file": "A405.pdf",
+    "path": "Transfer/20200715 - to State - PERMIT REVISIONS 6/A405 - SECTIONS - WALL.pdf",
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200715%20-%20to%20State%20-%20PERMIT%20REVISIONS%206/A405%20-%20SECTIONS%20-%20WALL.pdf",
+    "gitBlob": "a4e46145d253463bb50113adc89e23d3b088e218",
+    "sha256": "8d04a65f670bd88ac31c6f228b2a2af2e2d4b6f52389c021822c112d358545f2",
+    "bytes": 1223746
+  },
+  {
+    "file": "A700.pdf",
+    "path": "Transfer/20200715 - to State - PERMIT REVISIONS 6/A700 - SCHEDULES.pdf",
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200715%20-%20to%20State%20-%20PERMIT%20REVISIONS%206/A700%20-%20SCHEDULES.pdf",
+    "gitBlob": "ff7efa6da47e5f191a249f1bcaf0706f3033500d",
+    "sha256": "7844425d1ce81869d94f71f325d4ae2211d6f91e74563e3f251db3d19de90cee",
+    "bytes": 642795
+  },
+  {
+    "file": "A478.pdf",
+    "path": "Transfer/20200715 - to State - PERMIT REVISIONS 6/A478 - 2ND FLOOR 2BD UNITS.pdf",
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200715%20-%20to%20State%20-%20PERMIT%20REVISIONS%206/A478%20-%202ND%20FLOOR%202BD%20UNITS.pdf",
+    "gitBlob": "cfaf9e2d6cf2acf7dcfa94ef9c25381ff5f91e5d",
+    "sha256": "eff6cdc88e9d5a7d9bf6ce119940d8ee1b0dd2bca51b36ed390b15a95d6793ab",
+    "bytes": 1039982
+  },
+  {
+    "file": "A479.pdf",
+    "path": "Transfer/20200715 - to State - PERMIT REVISIONS 6/A479 - 2ND FLOOR 2BD UNITS.pdf",
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200715%20-%20to%20State%20-%20PERMIT%20REVISIONS%206/A479%20-%202ND%20FLOOR%202BD%20UNITS.pdf",
+    "gitBlob": "f3cdaf2c485a556226cd56f39570a3f6af9621b3",
+    "sha256": "02c4acc5bed72165b36233de7c5ab9658bccbad809b9a59384ef3f1ea3d77412",
+    "bytes": 1492214
+  }
+]

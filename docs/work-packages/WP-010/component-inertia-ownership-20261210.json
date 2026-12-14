@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-10",
+  "workPackage": "WP-010",
+  "requirements": ["REQ-013", "REQ-014", "REQ-032"],
+  "scenario": "SCN-008",
+  "reviewedRevision": "63e26e48fa9885979c614ec2722fc091cb271ecc",
+  "previousEvidence": "component-inertia-20261210.json",
+  "inputs": "Public synthetic, SI, unloaded, zero prescribed displacement.",
+  "finding": "The reviewed frame counted an explicitly identified physical segment twice under different member IDs. Static stiffness and mass both summed the repeated segment. The mass partition check also used that same sum.",
+  "ownership": {
+    "key": "Non-null objectId plus the unordered pair of exact endpoint coordinates in metres.",
+    "rejected": ["same direction", "reversed direction", "coordinate-identical node aliases", "conflicting section declarations on the repeated segment"],
+    "retained": ["adjacent segments of one identified object", "coincident segments belonging to different identified objects", "individual member contributions when physical identity is absent"],
+    "limits": "Source review is required for partial overlaps, near coincidences and missing object IDs."
+  },
+  "checks": {
+    "componentCommand": "node --test --test-isolation=none --test-reporter=tap tests/structural/component-inertia.test.mjs",
+    "componentPassed": 7,
+    "rootCommand": "node --test --test-isolation=none --test-reporter=tap tests/structural-advanced.test.mjs tests/specialist-test-registration.test.mjs",
+    "rootPassed": 66,
+    "rootSuites": 150,
+    "nestedSuites": 21,
+    "unregisteredSuites": 0,
+    "planCommands": ["npm run plan:check", "npm run plan:render -- --check"],
+    "planResults": ["passed", "passed"]
+  },
+  "independentIntegration": {
+    "engine": "Python 3.12.14, NumPy 2.3.5 and SciPy 1.17.0 against Node v24.22.3",
+    "wall": {
+      "geometry": "Rectangle 7.5 x 2.9 m, thickness 0.22 m, origin [30,-10,9], density 2210 kg/m3. Three by two rectangular cells split lower-left to upper-right.",
+      "method": "For each CST independently assemble the scalar affine shape products at the three barycentric permutations of (2/3,1/6,1/6), with area/3 weights, in each in-plane translation.",
+      "massKg": 10574.85,
+      "matrixMaxAbsoluteDifferenceOverMaxReferenceEntry": 3.870245117404198e-16,
+      "centroidRigidRotationEnergyRelativeError": 2.220446049250313e-16,
+      "localMatrixDifferenceBetweenSupportedAxes": 0.0
+    },
+    "frame": {
+      "nodesM": [[1.2,-4.0,2.3],[3.2,0.1,4.5],[8.2,1.0,7.5]],
+      "sections": [
+        {"areaM2":0.11,"IyM4":0.022,"IzM4":0.013,"JM4":0.002,"densityKgPerM3":7850,"localY":[1.1,1,-2.0]},
+        {"areaM2":0.16,"IyM4":0.001,"IzM4":0.003,"JM4":0.003,"densityKgPerM3":2100,"localY":[0.3,0.8,0.4]}
+      ],
+      "boundary": "First node fully restrained, remaining two nodes free. Canonical translation/rotation ordering. Duplicate test repeats the first segment with the same objectId.",
+      "method": "For each unit nodal velocity vector, interpolate global centerline velocity with axial linear and transverse cubic Hermite polynomials, endpoint tangent equal to nodal angular velocity crossed with the unit chord. Interpolate twist linearly about the chord. Integrate products with six Gauss-Legendre points. The reference uses no implementation transformation matrix or local mass coefficients.",
+      "massKg": 6355.6673383295465,
+      "massKgWithDuplicatedFirstSegmentBeforeCorrection": 10728.934676659093,
+      "duplicateAfterCorrection": "rejected in both orientations",
+      "matrixMaxAbsoluteDifferenceOverMaxReferenceEntry": 2.9532699072918082e-16,
+      "rotatedTranslatedMatrixRelativeError": 6.759644640775826e-16,
+      "reversedEndpointsMatrixRelativeError": 0.0,
+      "rigidMotionEnergyRelativeError": 2.220446049250313e-16,
+      "staticPrerequisite": "The retained frame assembler rejects free-free models and mechanisms. A fully restrained model has zero free DOFs and retains its full mass matrix."
+    }
+  },
+  "engineeringApproved": false,
+  "deployed": false
+}

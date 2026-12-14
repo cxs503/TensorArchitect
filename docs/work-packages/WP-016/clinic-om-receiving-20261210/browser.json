@@ -1,0 +1,14 @@
+{
+  "browser": "156.0.8078.79",
+  "baselineSourceFiles": 7,
+  "receivedSourceFiles": 10,
+  "secondLibraryRestored": true,
+  "reloaded": true,
+  "received": [
+    "document-review.json",
+    "V2-SD-05-1stFloorHotWaterRiserDiagram.pdf",
+    "V2-SD-05-2ndFloorHotWaterRiserDiagram.pdf"
+  ],
+  "pageErrors": [],
+  "professionalReceipt": false
+}

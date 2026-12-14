@@ -23,6 +23,17 @@ test('building project roundtrip preserves editable geometry, programme and desi
   assert.throws(()=>parseBuildingProject(JSON.stringify({...p,format:'facade'})),/格式/);
 });
 
+test('large projects omit indentation only when needed to fit the portable UTF-8 limit', () => {
+  const p=project(), limit=32*1024*1024;
+  assert.equal(serializeBuildingProject(p),JSON.stringify(normalizeBuildingProject(p),null,2)+'\n');
+  const notes=Array(1000).fill('界'.repeat(370));
+  p.designRuns=Array.from({length:30},()=>({notes}));
+  assert.ok(Buffer.byteLength(JSON.stringify(p,null,2))>limit);
+  const saved=serializeBuildingProject(p);
+  assert.ok(Buffer.byteLength(saved)<=limit);
+  assert.deepEqual(parseBuildingProject(saved).designRuns,p.designRuns);
+});
+
 test('plan and elevation drawings retain actual opening and space dimensions and escape narrative', () => {
   const p=project();p.name='<script>alert(1)</script>';p.spaces[0].name='A < B & C';
   const before=clone(p),plan=exportBuildingPlanSVG(p,p.levels[0].id);

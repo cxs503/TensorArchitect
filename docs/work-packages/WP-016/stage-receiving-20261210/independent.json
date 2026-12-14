@@ -1,0 +1,152 @@
+{
+  "packages": [
+    {
+      "file": "issued-A.zip",
+      "archiveSHA256": "a4f661acd76e03225d7edcf7f5f8aabc6fffc2bff409721835ff6f42428d90f7",
+      "members": 70,
+      "drawings": 4,
+      "frozenRevision": 1,
+      "indexedReviews": true,
+      "room": {
+        "spaceGUID": "32u8YVai3Ez$qyVJOiU1zk",
+        "widthM": 6.0,
+        "depthM": 4.0,
+        "floorOffsetM": 0.05,
+        "ceilingOffsetM": 2.8,
+        "requiredHeightM": 2.7,
+        "clearHeightM": 2.75,
+        "marginM": 0.05,
+        "targetStatus": "above-target",
+        "selectedSubtotalCNY": 4060.0
+      },
+      "taskStatus": "calculated",
+      "sourceModel": "53e74fc5f24e0c82f5368eb1f721706b2ab551c3c6d762cf6e22c1c68bbe0584",
+      "resultSHA256": "ee09331129a0ffcf4644772eafc80ccb718bf05cc9ef1c6191bf703d7aa66d95",
+      "spaceModelRevision": 1
+    },
+    {
+      "file": "issued-B.zip",
+      "archiveSHA256": "ad8e46736f65a06bf3c0cf8c8270b56a24b6bde084ba7ac3865bede37d078e89",
+      "members": 70,
+      "drawings": 4,
+      "frozenRevision": 2,
+      "indexedReviews": true,
+      "room": {
+        "spaceGUID": "32u8YVai3Ez$qyVJOiU1zk",
+        "widthM": 6.0,
+        "depthM": 4.0,
+        "floorOffsetM": 0.11,
+        "ceilingOffsetM": 2.8,
+        "requiredHeightM": 2.7,
+        "clearHeightM": 2.69,
+        "marginM": -0.01,
+        "targetStatus": "below-target",
+        "selectedSubtotalCNY": 4060.0
+      },
+      "taskStatus": "requires-correction",
+      "sourceModel": "53e74fc5f24e0c82f5368eb1f721706b2ab551c3c6d762cf6e22c1c68bbe0584",
+      "resultSHA256": "d19b2a92b98d9eb4cae2c7398c22296bb033477215493a2c3a68dce9d9bc7a60",
+      "spaceModelRevision": 1
+    },
+    {
+      "file": "review-before-stage.zip",
+      "archiveSHA256": "5255b866ae6044fc6c3063ca82581666a2cb023a45120c2379aaaf698714d7e1",
+      "members": 64,
+      "drawings": 3,
+      "frozenRevision": 1,
+      "indexedReviews": false
+    },
+    {
+      "file": "review-changed-stage.zip",
+      "archiveSHA256": "d1f579c0963cda3b9101350ae0d25a08728bfa289e79cdeebc886e6e26069d85",
+      "members": 64,
+      "drawings": 3,
+      "frozenRevision": 2,
+      "indexedReviews": false
+    },
+    {
+      "file": "review-rechecked-stage.zip",
+      "archiveSHA256": "67eb75ecb0bc3c252bb82fcb2c39bdf0f40af18ec3f697b0597ec58e865e2fcf",
+      "members": 64,
+      "drawings": 3,
+      "frozenRevision": 3,
+      "indexedReviews": false
+    },
+    {
+      "file": "review-basis-change-stage.zip",
+      "archiveSHA256": "5fb0c97aaf313f33b02c2771ecf5211167e9a8a88aa6cea0dfb3fe28547ae280",
+      "members": 64,
+      "drawings": 3,
+      "frozenRevision": 4,
+      "indexedReviews": false
+    },
+    {
+      "file": "review-restored-stage.zip",
+      "archiveSHA256": "a5f3bd375575ade65556663c44b55852255667c0f1a9426ed5fd107cce0ab273",
+      "members": 64,
+      "drawings": 3,
+      "frozenRevision": 6,
+      "indexedReviews": false
+    },
+    {
+      "file": "review-parallel-opinions-stage.zip",
+      "archiveSHA256": "9bc5bb3e09c7060a9838ece85a4c831c8b615c9015168e989badc76eb1e974ad",
+      "members": 64,
+      "drawings": 3,
+      "frozenRevision": 7,
+      "indexedReviews": false
+    },
+    {
+      "file": "room-before.zip",
+      "archiveSHA256": "e95ef38f6a66a95f7c995fc13128c629b11f0a897c7a16128da8a957ddc10d4d",
+      "members": 70,
+      "drawings": 4,
+      "frozenRevision": 1,
+      "indexedReviews": true
+    },
+    {
+      "file": "room-changed.zip",
+      "archiveSHA256": "944c850399b10b97eec8b681ac8243b0e5e3c08c1edc479df20fea05d8b79f4e",
+      "members": 70,
+      "drawings": 4,
+      "frozenRevision": 3,
+      "indexedReviews": true
+    },
+    {
+      "file": "room-restored.zip",
+      "archiveSHA256": "bbabcf642dc4bb119afa27d28619a0d456d7d08a338df032999fbe1bd0177597",
+      "members": 70,
+      "drawings": 4,
+      "frozenRevision": 4,
+      "indexedReviews": true
+    },
+    {
+      "file": "drainage-before-change.zip",
+      "archiveSHA256": "cca7f0c2354c461cc7f2b31bb53b8d23c0506d1a6765db83940ac6459511ce9e",
+      "members": 64,
+      "drawings": 3,
+      "frozenRevision": 1,
+      "indexedReviews": false
+    },
+    {
+      "file": "drainage-after-change.zip",
+      "archiveSHA256": "8b65752060a5ede964a1f5b4a13d8ce1cb4153f917161ab979eaf09426b66ae0",
+      "members": 64,
+      "drawings": 3,
+      "frozenRevision": 3,
+      "indexedReviews": false
+    },
+    {
+      "file": "drainage-restored.zip",
+      "archiveSHA256": "5ee1da55d40a3023ac3015f891c6d8d694bef726c131803133fe9c593e1c8784",
+      "members": 64,
+      "drawings": 3,
+      "frozenRevision": 5,
+      "indexedReviews": false
+    }
+  ],
+  "totalMembers": 926,
+  "totalDrawings": 47,
+  "legacyWithoutIndexedReviews": 9,
+  "professionalReceipt": false
+}

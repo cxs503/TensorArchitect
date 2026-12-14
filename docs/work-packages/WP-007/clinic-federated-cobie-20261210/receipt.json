@@ -1,0 +1,47 @@
+{
+  "receive-browser": {
+    "browser": "156.0.8078.79",
+    "phase": "receive",
+    "project": "platform-88ca47ca-2793-4cfa-bc5a-78a007a62ff3",
+    "products": 2389,
+    "meshes": 25,
+    "deferred": 2359,
+    "issueObjects": 25,
+    "issueStatus": "open",
+    "errors": []
+  },
+  "independent-index": {
+    "engine": "web-ifc 0.0.81",
+    "products": {
+      "Clinic_Architectural.ifc": 3298,
+      "Clinic_Electrical.ifc": 2389,
+      "Clinic_HVAC.ifc": 11363,
+      "Clinic_Plumbing.ifc": 19650,
+      "Clinic_Structural.ifc": 1100
+    },
+    "checkedRows": 10142,
+    "checkedElectricalProducts": 2389
+  },
+  "independent-geometry": {
+    "archiveDocuments": 8,
+    "worksheetXmlRows": 10142,
+    "matchedChangedRows": 2828,
+    "matchedChangedFields": {
+      "InstallationDate": 2828,
+      "SerialNumber": 1471,
+      "WarrantyStartDate": 2828
+    },
+    "occBoundsCompared": 25,
+    "maxWorldBoundsErrorMetres": 2.2125244303339286e-08,
+    "verifiedBcfGuids": 25
+  },
+  "unfilteredElectricalImport": {
+    "status": "rejected-by-unchanged-limit",
+    "lastProgress": {
+      "completed": 701,
+      "total": 2389,
+      "triangles": 392750
+    },
+    "error": "IFC 几何超过当前 400000 三角形上限，未截断导入"
+  }
+}

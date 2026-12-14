@@ -85,7 +85,7 @@ export function normalizeConstructionContext(input={},project){
 export function createConstructionContext(project,input={}){return normalizeConstructionContext(input,project);}
 
 function drawingSet(project,options={}){
-  if(project.bim){const result=createBimDrawingSet(project,options);return {...result,sheets:result.sheets.map(sheet=>({...sheet,filename:sheet.svg,dxfFilename:sheet.dxf,svg:result.files.find(file=>file.name===sheet.svg).content,dxf:result.files.find(file=>file.name===sheet.dxf).content}))};}
+  if(project.bim){const result=createBimDrawingSet(project,{...options,allowEmptyViews:true});return {...result,sheets:result.sheets.map(sheet=>({...sheet,filename:sheet.svg,dxfFilename:sheet.dxf,svg:result.files.find(file=>file.name===sheet.svg).content,dxf:result.files.find(file=>file.name===sheet.dxf).content}))};}
   const result=createBuildingDrawingSet(project,options),files=[];
   for(const sheet of result.sheets)files.push({name:sheet.filename,content:sheet.svg},{name:sheet.dxfFilename,content:sheet.dxf});
   files.push({name:'drawing-index.json',content:json(result.index)},{name:'drawing-book.html',content:result.html});
@@ -104,6 +104,11 @@ export function analyzeConstructionWorkflow(project,input={},options={}){
   const budget=calculateConstructionBudget(p,context.budget,{objects,requiredDisciplines:context.requiredDisciplines,sourceProjectKey:context.sourceProjectKey,measurement});
   const drawings=drawingSet(p,options.drawingOptions??{}),checks=[];
   const add=(identifier,owner,title,status,message,ids=[],source='construction-workflow')=>checks.push({id:identifier,discipline:owner,title,status,message,objectIds:ids,source});
+  for(const [index,view] of (drawings.index.omittedViews??[]).entries()){
+    const type={plan:'平面',section:'剖面',elevation:'立面'}[view.kind];
+    add('empty-drawing-'+index,'general','核对'+type+'出图范围','pending',
+      view.levelId+' '+(view.axis??'')+' '+view.position+' m 的预设视图未截取到实体，需调整视图范围。',[],'bim-drawings');
+  }
   if(binding!=='current')add('context-association','general','工程条件版本绑定',binding==='stale'?'stale':'pending',binding==='stale'?'工程项目已变化，原条件确认和已解决事项需重新核对。':'工程条件尚未绑定项目版本。');
   for(const [index,check] of geometry.checks.entries())add('geometry-'+index,'architecture',check.title,check.status,check.message,check.objectIds,check.source);
   if(coordination.status==='failed')add('coordination-failed','general','几何协调检查','fail',coordination.diagnostics.join('；'));

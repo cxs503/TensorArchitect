@@ -28,3 +28,98 @@ test('invalid exclusions, coordinates, missing sources, phase, units and elevati
   for(const mutate of [s=>s.ceiling.offsetM=3.6,s=>s.ceiling.offsetM=.01,s=>s.floor.finishSource='',s=>s.floor.rate.date='2026-02-30',s=>delete s.floor.rate,s=>s.spaceId='unknown',s=>s.clearHeightSource='']){const s=selection();mutate(s);await assert.rejects(measure(p,await opts(p,[s])));}
   p.bim.assignments=[{objectId:'R',phase:'demolished'}];await assert.rejects(measure(p,await opts(p)),/demolished/);p.bim.assignments=[];p.units='mm';await assert.rejects(measure(p,await opts(p)),/metric/);});
 test('boundary and below-target are never labelled above-target; async mutation cannot alter hashed geometry',async()=>{const p=fixture(),s=selection();s.requiredClearHeightM=2.75;let r=await measure(p,await opts(p,[s]));assert.equal(r.rooms[0].heightStatus,'boundary-review');s.requiredClearHeightM=2.76;r=await measure(p,await opts(p,[s]));assert.equal(r.rooms[0].heightStatus,'below-target');const o=await opts(p),pending=measure(p,o);p.spaces[0].width=7;o.selections[0].floor.rate.value=0;close((await pending).selectedScopeTotal,4060,1e-7);});
+
+test('adjacent decimal rooms and a room flush with the building edge preserve their stated areas', async () => {
+  const p = fixture(), s = selection();
+  s.floor.exclusions = []; s.ceiling.exclusions = [];
+  p.spaces[0] = {...p.spaces[0], x: 1.1, y: 0.1, width: 2.2, depth: 3.2};
+  p.spaces[1] = {...p.spaces[1], x: 3.3, y: 0.1, width: 2, depth: 3.2};
+  let result = await measure(p, await opts(p, [s]));
+  close(result.rooms[0].floor.netAreaM2, 7.04);
+  p.spaces[1].x = 3.2999999999999994;
+  await assert.rejects(measure(p, await opts(p, [s])), /overlap/);
+  p.spaces = [p.spaces[0]]; p.buildings[0].width = 3.3;
+  result = await measure(p, await opts(p, [s]));
+  close(result.selectedScopeTotal, 7.04 * 180);
+  p.buildings[0].width = 3.2999999999999994;
+  await assert.rejects(measure(p, await opts(p, [s])), /outside/);
+});
+
+test('current model room quantities, independent floor/ceiling boundaries and height enter normal project delivery', async () => {
+  const {createBuildingProject, normalizeBuildingProject, buildingProjectKey} = await import('../../dist/core/building-project.js');
+  const {createDesignProduction, createProductionTask, runDesignProduction, createProductionDelivery} = await import('../../dist/core/design-production.js');
+  const {emptyHorizontalFinishInput} = await import('../../dist/core/interiors/horizontal-finish-production.js');
+  const {readBCFArchive} = await import('../../dist/core/bim-exchange.js');
+  const input = createBuildingProject({floorCount:1});
+  input.spaces = [{...input.spaces[0], id:'R', x:2, y:3, width:6, depth:4}];
+  const p = normalizeBuildingProject(input), w = createDesignProduction({project:p});
+  const task = createProductionTask('interiors.finishes',{taskId:'finish-room',project:p});
+  task.spaceIds = ['R']; task.input = emptyHorizontalFinishInput(p, await hashJSON(p), 'R');
+  w.tasks.push(task);
+  assert.equal((await runDesignProduction(w)).tasks[0].status,'blocked');
+  task.input.horizontalFinish.currency = 'CNY'; task.input.horizontalFinish.selections = [selection()];
+  const packet = await createProductionDelivery(w), execution = packet.report.tasks[0];
+  assert.equal(execution.status,'calculated'); assert.equal(execution.association,'current-reference');
+  const result = execution.result;
+  close(result.results.selectedScopeTotal,4060);
+  assert.deepEqual(result.tables[0].rows.map(r=>[r.areaM2,r.amount]),[[22,1760],[23,2300]]);
+  assert.deepEqual(result.diagrams.slice(0,2).map(d=>d.lines.length),[8,8]);
+  close(result.diagrams[2].dimensions[0].b[1]-result.diagrams[2].dimensions[0].a[1],2.75);
+  const files = await readBCFArchive(packet.bytes);
+  assert.ok(files.has('tasks/finish-room/calculation-book.html'));
+  assert.ok(files.has('tasks/finish-room/tables/horizontal-finish-quantities.csv'));
+  for(const sheet of packet.sheets.filter(s=>s.taskId==='finish-room')){
+    assert.ok(files.has(sheet.dxf)); assert.ok(files.has(sheet.svg));
+  }
+  assert.equal(result.engineeringApproved,false);
+  const forged=structuredClone(w); forged.tasks[0].bindings=[]; forged.tasks[0].input.project=p;
+  assert.equal((await runDesignProduction(forged)).tasks[0].status,'blocked');
+  const mismatch=structuredClone(w); mismatch.tasks[0].input.horizontalFinish.selections[0].spaceId='S';
+  assert.equal((await runDesignProduction(mismatch)).tasks[0].status,'blocked');
+  w.project.spaces[0].width=7;task.projectKey=buildingProjectKey(w.project);
+  assert.match((await runDesignProduction(w)).tasks[0].error.message,/stale/);
+  task.input.horizontalFinish.expectedProjectSHA256=await hashJSON(w.project);
+  const next=(await runDesignProduction(w)).tasks[0];
+  assert.notEqual(next.resultSHA256,execution.resultSHA256);close(next.result.results.selectedScopeTotal,4780);
+  const face=task.input.horizontalFinish.selections[0];face.floor.rate=null;face.requiredClearHeightM=2.9;
+  const pending=(await runDesignProduction(w)).tasks[0];
+  assert.equal(pending.status,'requires-correction');assert.equal(pending.result.results.selectedScopeTotal,null);
+  assert.equal(pending.result.results.knownSubtotal,2700);
+});
+
+test('horizontal finish room boundaries agree with signed integer millimetres on both axes', async () => {
+  const s = selection(); s.floor.exclusions=[]; s.ceiling.exclusions=[];
+  for (const [axis, extent] of [['x','width'],['y','depth']]) {
+    for (let i=1; i<=12; i++) {
+      const startMM=1100+i*7, lengthMM=2200+i*11, edgeMM=startMM+lengthMM;
+      for (const deltaMM of [-1,0,1]) {
+        const p=fixture(); p.spaces[0][axis]=startMM/1000; p.spaces[0][extent]=lengthMM/1000;
+        p.spaces[1]={...p.spaces[0],id:'S',[axis]:(edgeMM+deltaMM)/1000};
+        const adjoining=measure(p,await opts(p,[s]));
+        if(deltaMM<0) await assert.rejects(adjoining,/overlap/);
+        else assert.equal((await adjoining).rooms.length,1);
+        p.spaces.pop(); p.buildings[0][extent]=(edgeMM+deltaMM)/1000;
+        const bounded=measure(p,await opts(p,[s]));
+        if(deltaMM<0) await assert.rejects(bounded,/outside/);
+        else assert.equal((await bounded).rooms.length,1);
+      }
+    }
+  }
+});
+
+test('authored rectangular room quantity follows its exact profile and refuses unsupported neighbouring envelopes',async()=>{
+  const {listHorizontalFinishRooms}=await import('../../dist/core/interiors/room-horizontal-finishes.js');
+  const p=fixture();
+  p.spaces=[];p.bim={authoring:{rooms:[{id:'S',levelId:p.levels[0].id,profile:[[1,1],[4,1],[4,3],[1,3]]}]}};
+  const entry=selection('S');entry.floor.exclusions=[];entry.ceiling.exclusions=[];
+  const execute=async()=>measure(p,await opts(p,[entry]));
+  assert.equal((await execute()).rooms[0].floor.netAreaM2,6);
+  const [room]=p.bim.authoring.rooms;
+  room.holes=[[[1.1,1.1],[1.2,1.1],[1.2,1.2]]];
+  assert.deepEqual(listHorizontalFinishRooms(p),[]);
+  await assert.rejects(execute(),/without holes/);
+  room.holes=[];const box=room.profile;room.profile=[box[0],box[2],box[1],box[3]];
+  await assert.rejects(execute(),/rectangular/);
+  room.profile=box;p.bim.authoring.rooms.push({id:'T',levelId:room.levelId,profile:[[2,1],[3,1],[2,2]]});
+  await assert.rejects(execute(),/boundary review/);
+});

@@ -1,0 +1,57 @@
+{
+  "projectId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+  "sourceRevision": 18,
+  "sources": 17,
+  "currentReviews": 1,
+  "historicalReviews": 8,
+  "receivedOriginals": 5,
+  "historicalReportSHA256": "a36050c842db4b7e034f65e9e618845f5bb93437a1d1e4a46781269edfceb7f7",
+  "reportPageCount": 172,
+  "historicalTable28DepthMm": 250,
+  "historicalTable32DepthMm": 200,
+  "referenceMethod": "SciPy adaptive quadrature of equivalent strips and independent Brent strain-equilibrium root",
+  "cases": [
+    {
+      "stage": "a",
+      "wall": "W4",
+      "depthMm": 254,
+      "absoluteMomentErrorKNm": 1.5717205315013416e-11,
+      "minKNm": -49.79316831427165,
+      "maxKNm": 49.79316831427151,
+      "residualKN": 1.4231409295462072e-10,
+      "control": "steel"
+    },
+    {
+      "stage": "a",
+      "wall": "W5",
+      "depthMm": 203.2,
+      "absoluteMomentErrorKNm": 1.2079226507921703e-13,
+      "minKNm": -39.26304999704067,
+      "maxKNm": 39.263049997040696,
+      "residualKN": 6.22094376012683e-13,
+      "control": "concrete"
+    },
+    {
+      "stage": "d",
+      "wall": "W4",
+      "depthMm": 304.8,
+      "absoluteMomentErrorKNm": 1.3500311979441904e-13,
+      "minKNm": -59.934125449289056,
+      "maxKNm": 59.93412544928932,
+      "residualKN": 7.803464541211724e-13,
+      "control": "steel"
+    },
+    {
+      "stage": "d",
+      "wall": "W5",
+      "depthMm": 203.2,
+      "absoluteMomentErrorKNm": 1.2079226507921703e-13,
+      "minKNm": -39.26304999704067,
+      "maxKNm": 39.263049997040696,
+      "residualKN": 6.22094376012683e-13,
+      "control": "concrete"
+    }
+  ],
+  "designDemandChecked": false,
+  "professionalReceipt": false
+}

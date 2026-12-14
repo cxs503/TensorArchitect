@@ -1,0 +1,133 @@
+{
+  "projectCommit": "8bd6f2a27715c863ff729457a2dc433de75b5005",
+  "scenarioId": "CTR-FIRE-01",
+  "sources": [
+    {
+      "file": "jun18-A020.pdf",
+      "path": "Transfer/20200618 - to State - PERMIT REVISIONS 5/A020 - LIFE SAFETY.pdf",
+      "source": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200618%20-%20to%20State%20-%20PERMIT%20REVISIONS%205/A020%20-%20LIFE%20SAFETY.pdf",
+      "gitBlob": "36fdfd5162f63b573c2ff108188e61cf6f47dac0",
+      "sha256": "8f42e8be270e28405c47589f9800825c4bbfbf529dfd7b2648b5ceae17365aa3",
+      "bytes": 2034351
+    },
+    {
+      "file": "jun18-A021.pdf",
+      "path": "Transfer/20200618 - to State - PERMIT REVISIONS 5/A021 - LIFE SAFETY.pdf",
+      "source": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200618%20-%20to%20State%20-%20PERMIT%20REVISIONS%205/A021%20-%20LIFE%20SAFETY.pdf",
+      "gitBlob": "4c3dc3487a98cfe5d1bf418eddc9636036370047",
+      "sha256": "fb8477712309374fad7378e5a726d0b7012fb8fd23b0ceb944185dcc4863a193",
+      "bytes": 1015203
+    },
+    {
+      "file": "jul15-A020.pdf",
+      "path": "Transfer/20200715 - to State - PERMIT REVISIONS 6/A020 - LIFE SAFETY.pdf",
+      "source": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200715%20-%20to%20State%20-%20PERMIT%20REVISIONS%206/A020%20-%20LIFE%20SAFETY.pdf",
+      "gitBlob": "7a6a8477faca2074d822dd147b7965fe0473a3f7",
+      "sha256": "5190dd4cdf7f92d4c12eea5b6e38dbec5857cebc75bd1f7db329be640a67d91e",
+      "bytes": 1550865
+    },
+    {
+      "file": "jul15-A021.pdf",
+      "path": "Transfer/20200715 - to State - PERMIT REVISIONS 6/A021 - LIFE SAFETY.pdf",
+      "source": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200715%20-%20to%20State%20-%20PERMIT%20REVISIONS%206/A021%20-%20LIFE%20SAFETY.pdf",
+      "gitBlob": "813d3bccb6e1978ef43ae0403debfc9d197d5fa8",
+      "sha256": "5473dca383c76dda000c7fb423ce1e9ec63b1330f23070323d68fc9b156fc2ee",
+      "bytes": 1043384
+    },
+    {
+      "file": "aug04-A020.pdf",
+      "path": "Transfer/20200804 - to GC - approved plans and signed cover sheet/A020 - LIFE SAFETY.pdf",
+      "source": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200804%20-%20to%20GC%20-%20approved%20plans%20and%20signed%20cover%20sheet/A020%20-%20LIFE%20SAFETY.pdf",
+      "gitBlob": "7a6a8477faca2074d822dd147b7965fe0473a3f7",
+      "sha256": "5190dd4cdf7f92d4c12eea5b6e38dbec5857cebc75bd1f7db329be640a67d91e",
+      "bytes": 1550865
+    },
+    {
+      "file": "aug04-A021.pdf",
+      "path": "Transfer/20200804 - to GC - approved plans and signed cover sheet/A021 - LIFE SAFETY.pdf",
+      "source": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200804%20-%20to%20GC%20-%20approved%20plans%20and%20signed%20cover%20sheet/A021%20-%20LIFE%20SAFETY.pdf",
+      "gitBlob": "813d3bccb6e1978ef43ae0403debfc9d197d5fa8",
+      "sha256": "5473dca383c76dda000c7fb423ce1e9ec63b1330f23070323d68fc9b156fc2ee",
+      "bytes": 1043384
+    }
+  ],
+  "sourceCitations": [
+    {
+      "task": "architecture.drawings",
+      "file": "jun18-A020.pdf",
+      "page": 1,
+      "quote": "LIFE SAFETY LEGEND",
+      "sha256": "8f42e8be270e28405c47589f9800825c4bbfbf529dfd7b2648b5ceae17365aa3",
+      "meaning": "六月送审生命安全图登记作早期版本；需随后续设计版本复核。"
+    },
+    {
+      "task": "architecture.details",
+      "file": "jul15-A020.pdf",
+      "page": 1,
+      "quote": "LIFE SAFETY LEGEND",
+      "sha256": "5190dd4cdf7f92d4c12eea5b6e38dbec5857cebc75bd1f7db329be640a67d91e",
+      "meaning": "核对七月生命安全图及图例，A020 与 A021 在八月致总包目录中沿用同一文件。从图纸送审转到本项目专业会签仍需责任人。"
+    },
+    {
+      "task": "site.design",
+      "file": "aug04-conditional.pdf",
+      "page": 3,
+      "quote": "fire lanes and fire protection",
+      "sha256": "443fa4a2679cbf01776944bde84b399d9d2c77cfab71f8706cc7be555bab70e6",
+      "meaning": "审查函将消防车道及消防供水列为另向当地消防部门核对的事项。该函无法证明现场消防供水能力。"
+    },
+    {
+      "task": "hvac.systems",
+      "file": "aug04-conditional.pdf",
+      "page": 1,
+      "quote": "HVAC ICC",
+      "sha256": "443fa4a2679cbf01776944bde84b399d9d2c77cfab71f8706cc7be555bab70e6",
+      "meaning": "审查函列有 HVAC ICC。烟控适用性、具体通风工况及调试证据待暖通专业核实。"
+    },
+    {
+      "task": "plumbing.systems",
+      "file": "aug04-conditional.pdf",
+      "page": 2,
+      "quote": "properly signed and sealed fire suppression plans",
+      "sha256": "443fa4a2679cbf01776944bde84b399d9d2c77cfab71f8706cc7be555bab70e6",
+      "meaning": "审查函说明在所列条件下需要专项送审。待核对本次消防给水计算与所对应的专项核定。"
+    },
+    {
+      "task": "fire.systems",
+      "file": "aug04-conditional.pdf",
+      "page": 1,
+      "quote": "NFPA-13 Sprinkler",
+      "sha256": "443fa4a2679cbf01776944bde84b399d9d2c77cfab71f8706cc7be555bab70e6",
+      "meaning": "原函登记总体喷淋设计类型。消防专业计算、系统专项核定和本次成果签发待取得。"
+    },
+    {
+      "task": "electrical.systems",
+      "file": "aug04-conditional.pdf",
+      "page": 2,
+      "quote": "Emergency Egress (IBC)",
+      "sha256": "443fa4a2679cbf01776944bde84b399d9d2c77cfab71f8706cc7be555bab70e6",
+      "meaning": "函件区分应急疏散照明送审和规范责任；相关签章图、计算及现场记录待责任专业对照。"
+    },
+    {
+      "task": "intelligent.systems",
+      "file": "aug04-conditional.pdf",
+      "page": 4,
+      "quote": "Fire Protection/Fire Alarm",
+      "sha256": "443fa4a2679cbf01776944bde84b399d9d2c77cfab71f8706cc7be555bab70e6",
+      "meaning": "原函这一处为提交流程类别，项目的报警联动逻辑、设备及调试结果仍需专项资料。"
+    },
+    {
+      "task": "structure.members",
+      "file": "rfi-response.pdf",
+      "page": 1,
+      "quote": "Holes can be cut at the following locations....",
+      "sha256": "392db705375bfde629386fff70fee5dbd917b3691ea294bc93cbbeaddbbb9524",
+      "meaning": "既有消防 RFI 的原工程答复已回读。两孔局部几何和计量可复核，整梁承载力与当前平台成果专业签认待取得。",
+      "annotationId": "261R"
+    }
+  ],
+  "distinctEditionsPerSheet": 2,
+  "julyMatchesAugustForBothSheets": true,
+  "professionalApprovalForNewDeliverables": false,
+  "fieldTestPerformed": false
+}

@@ -1,0 +1,40 @@
+{
+  "scope": "local integration of exact public PR heads, no public merge or production activation",
+  "publicBase": "2a49a5ca0b6d32cc7bbdc7590538aec4ab74c0af",
+  "priorLocal": "6ace193029b33d7b3d78e4253f646ab7fa4a1bef",
+  "pullRequests": [
+    {
+      "number": 108,
+      "head": "93346b1f4bfdd97edd9d37b0df5e245c7d632cfb",
+      "run": 48539776038,
+      "remoteConclusion": "success",
+      "note": "Identical TT registration to the prior private integration."
+    },
+    {
+      "number": 109,
+      "head": "3b08558909b02af9da19b76da7b87816cdd9cc17",
+      "run": 48541030614,
+      "remoteConclusion": "failure",
+      "reproducedUnregistered": [
+        "electrical/tns-fault-envelope.test.mjs",
+        "electrical/tt-earth-loop.test.mjs"
+      ],
+      "focusedNativeTestsPassed": 4
+    },
+    {
+      "number": 110,
+      "head": "cd724f853c87d50d5f8b1770370a463058966ce7",
+      "run": 48541365727,
+      "remoteConclusion": "failure",
+      "reproducedUnregistered": [
+        "electrical/tt-earth-loop.test.mjs"
+      ],
+      "focusedNativeTestsPassed": 5
+    }
+  ],
+  "combinedBeforeFixMissing": [
+    "electrical/tns-fault-envelope.test.mjs"
+  ],
+  "combinedAfterFixMissing": [],
+  "engineeringApproved": false
+}

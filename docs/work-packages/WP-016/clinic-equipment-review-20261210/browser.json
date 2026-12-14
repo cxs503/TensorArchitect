@@ -1,0 +1,134 @@
+{
+  "browser": "156.0.8078.79",
+  "projectId": "dossier-7410ec16-5b0a-4904-9190-a80394fcdedb",
+  "sourceRevision": 18,
+  "sourceFiles": 17,
+  "staleSubmissionRejected": true,
+  "staleDraftRetained": true,
+  "reopenedAfterRefresh": true,
+  "reviews": [
+    {
+      "id": "review-6c3a61e9-b38b-45f5-ba47-f1f17dead34f",
+      "taskId": "hvac.systems",
+      "kind": "input-check",
+      "outcome": "needs-information",
+      "sourceRevision": 18,
+      "reviewer": "TensorArchitect 原件技术核对",
+      "reviewedAt": "2026-12-10T13:02:43.773Z",
+      "evidence": [
+        "设备编号待核。两阶段 AHU-1 的构件 GUID 指向电气 IFC #1248，其出现对象的 Mark 为 AHU-2。电气 #1247 与暖通 #850 均标 AHU-1。检测报告第 1 页使用 AHU-1，不能据此确定实物与模型的对应。"
+      ],
+      "documentIds": [
+        "document-186af9c6-cae9-46f0-9463-057acc239724",
+        "document-bdfd94aa-08d7-4285-acec-1dd3b7929689",
+        "document-0d6e8456-92d7-461e-ab43-bc4d189f583a",
+        "document-b15b35cd-fda9-4cfd-be18-aa8a7ccfcb30",
+        "document-ced88f19-f067-4ce6-bde3-a2dddf17cfd7",
+        "document-df917464-2c51-45c3-9349-5ef40e9b11ca",
+        "document-7ec2389f-f563-43cc-be12-17f4e25b98da",
+        "document-d6f17d82-2b10-43d1-9ea4-a23419de6ef1"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "review-6c2cd559-c14f-4dc9-85b4-d2ab34bbea4a",
+      "taskId": "hvac.loads",
+      "kind": "calculation-check",
+      "outcome": "needs-information",
+      "sourceRevision": 18,
+      "reviewer": "TensorArchitect 原件技术核对",
+      "reviewedAt": "2026-12-10T13:02:45.557Z",
+      "evidence": [
+        "设计参数待核。两阶段 AHU-1 外静压均为 900 kPa，总风量列为 12385/8850 L/s。按原单位配对计算的风量乘压差为 11.1465 或 7.965 MW。请提供工况及单位依据。保留检测表原值。"
+      ],
+      "documentIds": [
+        "document-0d6e8456-92d7-461e-ab43-bc4d189f583a",
+        "document-b15b35cd-fda9-4cfd-be18-aa8a7ccfcb30",
+        "document-ced88f19-f067-4ce6-bde3-a2dddf17cfd7",
+        "document-df917464-2c51-45c3-9349-5ef40e9b11ca"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "review-d1b418a9-168c-447d-a607-0b729797cddc",
+      "taskId": "energy.analysis",
+      "kind": "calculation-check",
+      "outcome": "needs-information",
+      "sourceRevision": 18,
+      "reviewer": "TensorArchitect 原件技术核对",
+      "reviewedAt": "2026-12-10T13:02:47.524Z",
+      "evidence": [
+        "能耗比较口径待核。设计依据第 16–17 页的目标为 35,800 Btu/(ft²·年)，所选方案为 39,409，高出 10.08%。需核对建模边界、面积口径及逐时输入。"
+      ],
+      "documentIds": [
+        "document-cbb225fe-763b-428e-a01d-9cf098aa7dfe",
+        "document-38dfe120-94d4-4f2b-ae0d-cf69be2dadee"
+      ],
+      "notes": ""
+    }
+  ],
+  "receivedOriginals": [
+    {
+      "id": "document-0d6e8456-92d7-461e-ab43-bc4d189f583a",
+      "name": "2013-10-09-Clinic-Design-v14-WORKING-01.xlsx",
+      "sha256": "ceef8f581a5244fe4de66ab9f1c89e5706f6c57868eeccd4f942f92e429fe5f1",
+      "bytes": 1418464
+    },
+    {
+      "id": "document-b15b35cd-fda9-4cfd-be18-aa8a7ccfcb30",
+      "name": "2013-10-09-Clinic-Handover-v14.xlsx",
+      "sha256": "cc539fe27e3a8df5c80bc6710c17f96f329c3d5d1b023b4246536333bcd77b7a",
+      "bytes": 1547559
+    },
+    {
+      "id": "document-186af9c6-cae9-46f0-9463-057acc239724",
+      "name": "Clinic_Electrical.ifc",
+      "sha256": "70c436de1f1e8a860acfba61b68da1c9243d18dcbbddb98b88b550a642d95d32",
+      "bytes": 6800204
+    },
+    {
+      "id": "document-bdfd94aa-08d7-4285-acec-1dd3b7929689",
+      "name": "Clinic_HVAC.ifc",
+      "sha256": "39c88a79f48fbe56da86afb0fb3ebd188f8930df3df7dbfbd9ecaa535aaeab9b",
+      "bytes": 26914597
+    },
+    {
+      "id": "document-ced88f19-f067-4ce6-bde3-a2dddf17cfd7",
+      "name": "V2-SD-09-FieldTestReport-AHU1.pdf",
+      "sha256": "3fb1994dbf0ae7f1b797af3482a466a1e51483f5148c93d221f1377fb1dbbbea",
+      "bytes": 919108
+    },
+    {
+      "id": "document-df917464-2c51-45c3-9349-5ef40e9b11ca",
+      "name": "equipment-review.json",
+      "sha256": "a40299e58bcd23e400cba1269e6b3ae72108701b1689c7ac7bde3ee18a85d355",
+      "bytes": 35126
+    },
+    {
+      "id": "document-7ec2389f-f563-43cc-be12-17f4e25b98da",
+      "name": "equipment-plan.pdf",
+      "sha256": "392d722a323735b98e2ee2af3b9d357d6e8d017849ff3c57c305b492532ba965",
+      "bytes": 75180
+    },
+    {
+      "id": "document-d6f17d82-2b10-43d1-9ea4-a23419de6ef1",
+      "name": "equipment-plan.dxf",
+      "sha256": "6af3f630280e7673fdcf6eb6b44f55ae7fde3dee8ea8c1da850355cf188a4e02",
+      "bytes": 22638
+    },
+    {
+      "id": "document-38dfe120-94d4-4f2b-ae0d-cf69be2dadee",
+      "name": "V1-SD-05-BasisOfDesign-OCR.pdf",
+      "sha256": "1ef2998123bbd9babb197c36323d8adb92e6de3536ce75669ebc4719e423c2f5",
+      "bytes": 724568
+    },
+    {
+      "id": "document-cbb225fe-763b-428e-a01d-9cf098aa7dfe",
+      "name": "clinic-design-basis-review.json",
+      "sha256": "487a0e950d0c047f57f105da0c6b91c85aff715d9b9319d0d7fa3e0dd05f9613",
+      "bytes": 4516
+    }
+  ],
+  "errors": [],
+  "professionalReceipt": false
+}

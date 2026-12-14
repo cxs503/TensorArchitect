@@ -1,4 +1,4 @@
-import {browserUUID} from './core/browser-ids.js';
+import {browserUUID,browserSHA256} from './core/browser-ids.js';
 import {getPlatformLibrary,currentProjectId,ensureProjectContext,projectHref,registerProjectNavigationGuard,announceProjectSave} from './core/project/browser-context.js';
 /** Agent workbench. The UI reads persisted tasks; polling never starts work. */
 import {normalizeAgentScene, agentSceneMesh} from './core/agent-scene.js';
@@ -68,6 +68,9 @@ export function agentCheckCounts(analysis) {
   const result = {pass:0,fail:0,unknown:0};
   for (const check of list(analysis?.checks)) result[check.status === 'pass' ? 'pass' : check.status === 'fail' ? 'fail' : 'unknown']++;
   return result;
+}
+function matchesProject(task,projectId,hasLocalReference) {
+  return !projectId||(task.projectBasis?task.projectBasis.projectId===projectId:hasLocalReference);
 }
 export function agentTaskURL(id,iteration) {
   if (!TASK_ID.test(id||'')) return null;
@@ -199,12 +202,29 @@ async function installHome(doc) {
   const $=id=>doc.getElementById(id);let projectId=currentProjectId(),workspaceRevision=0,taskRefs=[],project=null,saveQueue=Promise.resolve(),lastSaved=null,projectCreation=null;
   if(projectId){project=await(await getPlatformLibrary()).get(projectId);if(!project)throw new Error('所选工程项目不存在，未读取其他项目的设计目标。');}
   const snapshot=projectId?await(await getPlatformLibrary()).getWorkspace(projectId,'agent'):null;
-  const draft=projectId?(snapshot?.payload?.draft??{}):(saved(DRAFT_KEY)||{});
+  let draft=projectId?(snapshot?.payload?.draft??{}):(saved(DRAFT_KEY)||{});
+  if (projectId && !snapshot?.payload?.draft) {
+    const intake=await (await getPlatformLibrary()).getWorkspace(projectId,'intake');
+    const dossier=intake?.payload?.dossier;
+    if (dossier?.id && dossier.id===intake.payload.intakeId && typeof dossier.brief==='string' && dossier.brief.trim()) {
+      const note=doc.createElement('p');
+      note.id='agent-intake-brief-source';
+      if (dossier.brief.length<=6000) {
+        draft={brief:dossier.brief,title:typeof dossier.name==='string'&&dossier.name.length<=120?dossier.name:'',
+          projectBasis:{projectId,dossierId:dossier.id,sourceRevision:dossier.sourceRevision,briefSHA256:await browserSHA256(dossier.brief)}};
+        note.textContent='已从本项目资料 r'+dossier.sourceRevision+' 填入任务书，可在提交前编辑。';
+      } else {
+        note.textContent='项目任务书超过 6000 字，请从资料中选择此次任务的范围。';
+      }
+      const link=doc.createElement('a');link.href=projectHref('/project-intake.html',project);
+      link.textContent='查看项目资料';note.append(' ',link);$('agent-brief').after(note);
+    }
+  }
   workspaceRevision=snapshot?.revision??0;taskRefs=snapshot?.payload?.taskRefs??[];
   let configured=false,busy=false,modules=[],filter='all',pending=draft.pending||null;
   for(const [id,key] of [['agent-brief','brief'],['agent-title','title'],['agent-conditions','conditions']])if(typeof draft[key]==='string')$(id).value=draft[key];
   for(const {element,disabled} of loadingControls)element.disabled=disabled;
-  const payload=()=>({draft:{brief:$('agent-brief').value,title:$('agent-title').value,conditions:$('agent-conditions').value,pending},taskRefs:[...taskRefs]});
+  const payload=()=>({draft:{brief:$('agent-brief').value,title:$('agent-title').value,conditions:$('agent-conditions').value,pending,...(draft.projectBasis?{projectBasis:draft.projectBasis}:{})},taskRefs:[...taskRefs]});
   lastSaved=JSON.stringify(payload());
   const ensureHomeProject=()=>{
     if(projectId)return Promise.resolve(project);
@@ -218,7 +238,7 @@ async function installHome(doc) {
   };
   const keepDraft=()=>store().catch(error=>errorInto($('agent-form-error'),error));
   $('agent-commission').addEventListener('input',keepDraft);
-  for(const button of doc.querySelectorAll('[data-prompt]'))button.addEventListener('click',()=>{$('agent-brief').value=AGENT_PROMPTS[button.dataset.prompt];pending=null;keepDraft();$('agent-brief').focus();});
+  for(const button of doc.querySelectorAll('[data-prompt]'))button.addEventListener('click',()=>{$('agent-brief').value=AGENT_PROMPTS[button.dataset.prompt];pending=null;delete draft.projectBasis;$('agent-intake-brief-source')?.remove();keepDraft();$('agent-brief').focus();});
   registerProjectNavigationGuard(createAgentHomeNavigationGuard({isBusy:()=>busy,readPayload:payload,hasProject:()=>!!projectId,ensureProject:ensureHomeProject,persist:store,flush:()=>saveQueue,readSavedFingerprint:()=>lastSaved}));
   async function service() {
     try {
@@ -233,7 +253,7 @@ async function installHome(doc) {
   async function tasks() {
     $('refresh-agent-tasks').disabled=true;
     try {
-      const result=await agentRequest('/api/agent/tasks'),items=list(result.tasks).filter(task=>TASK_ID.test(task.id||'')&&(!projectId||taskRefs.some(ref=>ref.id===task.id)));
+      const result=await agentRequest('/api/agent/tasks'),items=list(result.tasks).filter(task=>TASK_ID.test(task.id||'')&&matchesProject(task,projectId,taskRefs.some(ref=>ref.id===task.id)));
       $('tasks-title').textContent=projectId?'本项目的设计任务与成果':'当前访客会话的设计任务';
       $('agent-tasks').innerHTML=items.length?items.slice(0,18).map(task=>{const status=agentTaskPresentation(task.status),module=agentModulePresentation(task.module),href=project?projectHref(agentTaskURL(task.id),project):agentTaskURL(task.id);return '<a class="task-card" data-project-explicit href="'+esc(href)+'"><div class="task-card-head">'+badge(status.label,status.tone)+'<time>'+esc(date(task.updatedAt||task.createdAt))+'</time></div><h3>'+esc(task.title||'设计任务')+'</h3><p>'+esc(task.brief||task.summary||STAGE[task.stage]||'打开任务查看实际记录。')+'</p><div class="task-card-bottom"><span>'+esc(task.scene||task.hasScene||task.objectCount>0?'已保存模型'+(task.objectCount?' · '+num(task.objectCount,0)+' 个对象':''):STAGE[task.stage]||status.label)+'</span><span>'+esc(task.module?module.label:'查看任务')+'</span></div></a>';}).join(''):empty(projectId?'本项目尚无可读取的设计任务':'从一个新目标开始','任务访问以当前访客会话实际权限为准。创建后的任务会关联当前项目；旧任务不会按名称自动并入。');
     } catch(error) { $('agent-tasks').innerHTML=empty('暂时无法读取任务',error.message); }
@@ -275,6 +295,7 @@ async function installHome(doc) {
     try {
       await ensureHomeProject();
       const payload=agentTaskPayload({brief:$('agent-brief').value,title:$('agent-title').value,conditions:$('agent-conditions').value});
+      if(draft.projectBasis?.projectId===projectId)payload.projectBasis=draft.projectBasis;
       pending=agentSubmissionIdentity(payload,pending,()=>'create-'+browserUUID());payload.idempotencyKey=pending.key;await store();
       const result=await agentRequest('/api/agent/tasks',{method:'POST',body:payload});
       if(!TASK_ID.test(result.task?.id||''))throw new Error('服务未返回任务编号，请刷新任务列表确认实际状态。');
@@ -290,14 +311,18 @@ async function installHome(doc) {
 async function installTask(doc) {
   const $=id=>doc.getElementById(id),query=new URLSearchParams(location.search),id=query.get('id'),iteration=query.has('iteration')?Number(query.get('iteration')):undefined,historical=iteration!==undefined;
   if(!TASK_ID.test(id||'')){ $('task-loading').innerHTML=empty('还没有选择任务','从首页打开一个已保存任务，或提出新的设计目标。')+'<p><a class="button primary" href="./">返回任务工作台</a></p>';return; }
-  const projectId=currentProjectId();let project=null;
+  const projectId=currentProjectId();let project=null,hasLocalReference=false;
+  function showProjectMismatch() {
+    $('task-loading').innerHTML=empty('任务与当前项目不匹配','请从所属项目的任务列表打开此任务。')+
+      '<p><a class="button primary" href="./index.html">返回项目总览</a></p>';
+  }
   if(projectId){
     const library=await getPlatformLibrary();project=await library.get(projectId);
-    const workspace=project?await library.getWorkspace(projectId,'agent'):null;
-    if(!project||!workspace?.payload?.taskRefs?.some(ref=>ref.id===id)){
-      $('task-loading').innerHTML=empty('任务与当前项目不匹配','此任务尚未登记在当前工程项目中。请从所属项目的任务列表打开；项目名称和访客访问权限不能替代任务关联。')+'<p><a class="button primary" href="./index.html">返回项目总览</a></p>';return;
-    }
+    if(!project)return showProjectMismatch();
+    const workspace=await library.getWorkspace(projectId,'agent');
+    hasLocalReference=workspace?.payload?.taskRefs?.some(ref=>ref.id===id)??false;
   }
+  const isCurrentTask=task=>task?.id===id&&matchesProject(task,projectId,hasLocalReference);
   const taskLink=round=>{const href=agentTaskURL(id,round);return href&&project?projectHref(href,project):href;};
   if(!taskLink(iteration)){ $('task-loading').innerHTML=empty('版本编号无效','请从任务的版本列表重新打开已保存成果。')+'<p><a class="button primary" data-project-explicit href="'+esc(taskLink())+'">打开当前任务</a></p>';return; }
   if(historical){$('task-latest').hidden=false;$('task-latest').href=taskLink();$('task-latest').setAttribute('data-project-explicit','');}
@@ -333,7 +358,8 @@ async function installTask(doc) {
     $('task-checks').innerHTML=checks.length?checks.map(check=>'<article class="check-row">'+badge(check.status==='pass'?'通过':check.status==='fail'?'未通过':'尚未验证',check.status==='pass'?'complete':check.status==='fail'?'error':'review')+'<div><h3>'+esc(check.title||check.code||'检查项')+'</h3><p>'+esc(check.message||'详细记录请查看任务报告。')+'</p>'+(list(check.objectIds).length?'<small>关联对象：'+esc(check.objectIds.join('、'))+'</small>':'')+(check.evidence?rawDetails(check.evidence,'查看检查依据'):'')+'</div></article>').join(''):empty('尚无本次成果的检查结果','模块已有的验证记录不会替代本次模型的检查。');
   }
   function renderRequirements(task) {
-    $('task-brief').textContent=task.brief||'';
+    $('task-brief').textContent=(task.brief||'')+(task.projectBasis?
+      '\n\n任务书来源：'+task.projectBasis.dossierId+' · r'+task.projectBasis.sourceRevision+' · SHA-256 '+task.projectBasis.briefSHA256:'');
     const requirement=task.requirements,plan=task.plan;
     $('task-requirements').innerHTML=requirement?'<p class="preserve-lines">'+esc(requirement.intent||'已保存结构化任务要求。')+'</p>'+bulletList(requirement.criteria)+((requirement.manualChecks||[]).length?'<h3>需继续确认</h3>'+bulletList(requirement.manualChecks):'')+rawDetails(requirement,'查看结构化要求'):'<p class="muted">等待 Agent 理解委托。</p>';
     $('task-plan').innerHTML=plan?'<p class="preserve-lines">'+esc(plan.summary||plan.intent||'执行计划已保留。')+'</p>'+((plan.capabilities||[]).length?'<h3>需要的能力</h3>'+bulletList(plan.capabilities):'')+((plan.gaps||[]).length?'<h3>待补齐的能力</h3>'+bulletList(plan.gaps):'')+rawDetails(plan,'查看实际计划'):'<p class="muted">尚未形成执行计划。</p>';
@@ -378,8 +404,24 @@ async function installTask(doc) {
   function poll(delay=4500) { clearTimeout(state.poll);if(!state.disposed&&!historical&&agentTaskIsActive(state.task))state.poll=setTimeout(()=>refresh(false),delay); }
   async function refresh(manual=true) {
     if(state.fetching||state.disposed)return;state.fetching=true;$('refresh-agent-task').disabled=true;
-    try { const result=await agentRequest('/api/agent/tasks/'+encodeURIComponent(id)+(historical?'?iteration='+iteration:''));if(!result.task||result.task.id!==id)throw new Error('未读取到当前任务，请从首页重新打开。');clearError($('task-error'));state.readAt=Date.now();render({...result.task,readOnly:historical});poll(); }
-    catch(error){errorInto($('task-error'),error);if(!state.task){$('task-loading').innerHTML=empty('暂时无法打开任务',error.message)+'<p><a class="button secondary" href="./">返回任务列表</a></p>';}else $('task-live-note').textContent='连接暂时中断，当前显示上次保存的结果。';poll(10000);}
+    try {
+      const params=new URLSearchParams();
+      if(historical)params.set('iteration',String(iteration));
+      if(projectId&&!hasLocalReference)params.set('projectId',projectId);
+      const result=await agentRequest('/api/agent/tasks/'+encodeURIComponent(id)+(params.size?'?'+params:''));
+      if(!isCurrentTask(result.task)){
+        if(projectId&&!state.task)return showProjectMismatch();
+        throw new Error('未读取到当前任务，请从任务列表重新打开。');
+      }
+      clearError($('task-error'));state.readAt=Date.now();render({...result.task,readOnly:historical});poll(); }
+    catch(error){
+      if(projectId&&!state.task&&error.status===404)return showProjectMismatch();
+      errorInto($('task-error'),error);
+      if(!state.task){
+        $('task-loading').innerHTML=empty('暂时无法打开任务',error.message)+'<p><a class="button secondary" href="./">返回任务列表</a></p>';
+      }else $('task-live-note').textContent='连接暂时中断，当前显示上次保存的结果。';
+      poll(10000);
+    }
     finally{state.fetching=false;$('refresh-agent-task').disabled=false;}
   }
   $('refresh-agent-task').addEventListener('click',()=>refresh());
@@ -390,9 +432,9 @@ async function installTask(doc) {
     try {
       const payload=agentFeedbackPayload(state.task,$('agent-feedback').value);state.pending=agentSubmissionIdentity(payload,state.pending,()=>'continue-'+browserUUID());payload.idempotencyKey=state.pending.key;store();
       const result=await agentRequest('/api/agent/tasks/'+encodeURIComponent(id)+'/continue',{method:'POST',body:payload});
-      if(!result.task||result.task.id!==id)throw new Error('服务未返回本轮任务，请刷新确认。');
+      if(!isCurrentTask(result.task))throw new Error('服务未返回本轮任务，请刷新确认。');
       state.pending=null;$('agent-feedback').value='';store();render(result.task);poll();
-    } catch(error){errorInto($('feedback-error'),error);if(error.task?.id===id)render(error.task);}
+    } catch(error){errorInto($('feedback-error'),error);if(isCurrentTask(error.task))render(error.task);}
     finally{state.busy=false;$('agent-continue').disabled=!agentCanContinue(state.task);$('agent-continue').textContent='继续设计';}
   });
   window.addEventListener('pagehide',()=>{state.disposed=true;clearTimeout(state.poll);state.viewer?.destroy();store();});

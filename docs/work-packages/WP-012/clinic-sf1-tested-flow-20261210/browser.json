@@ -1,0 +1,45 @@
+{
+  "projectId": "dossier-7410ec16-5b0a-4904-9190-a80394fcdedb",
+  "startingRevision": 22,
+  "finalRevision": 25,
+  "documents": 24,
+  "reviews": 10,
+  "technicalOutcome": "needs-information",
+  "reviewIds": [
+    "document-0d6e8456-92d7-461e-ab43-bc4d189f583a",
+    "document-b15b35cd-fda9-4cfd-be18-aa8a7ccfcb30",
+    "document-c15c338f-6e34-4bee-8c23-e8852da6e0c6",
+    "document-beccce59-63ed-49f0-8763-3cd55107636f",
+    "document-a08097f4-7c30-4be7-861c-bdb43c70eae2"
+  ],
+  "received": [
+    {
+      "name": "2013-10-09-Clinic-Design-v14-WORKING-01.xlsx",
+      "downloadName": "2013-10-09-Clinic-Design-v14-WORKING-01.xlsx",
+      "sha256": "ceef8f581a5244fe4de66ab9f1c89e5706f6c57868eeccd4f942f92e429fe5f1"
+    },
+    {
+      "name": "2013-10-09-Clinic-Handover-v14.xlsx",
+      "downloadName": "2013-10-09-Clinic-Handover-v14.xlsx",
+      "sha256": "cc539fe27e3a8df5c80bc6710c17f96f329c3d5d1b023b4246536333bcd77b7a"
+    },
+    {
+      "name": "V2-SD-09-ExhaustFans-SF1.pdf",
+      "downloadName": "V2-SD-09-ExhaustFans-SF1.pdf",
+      "sha256": "d2927786023bb9899b6fa9c7c677c64d23e53a144682de27d5d731fb0be94744"
+    },
+    {
+      "name": "Fan-Sidewall-ProductData.pdf",
+      "downloadName": "Fan-Sidewall-ProductData.pdf",
+      "sha256": "78e75397c8d2c979979589da1fedc2756f5b2dd47d7e9b2cc57f21c92f997b50"
+    },
+    {
+      "name": "SF1-flow.json",
+      "downloadName": "SF1-flow.json",
+      "sha256": "74db3cbaee5e4549d79088306fc35422690b9c771a03ec806bba5fc58499e05a"
+    }
+  ],
+  "sourceArchiveSHA256": "b7730936072f3b2c9674a3b91f806d6b599609a1cd0403d8fee5cccf9d1ee473",
+  "finalArchiveSHA256": "bb418a1d142a1a208fb945f8cc4329f55aba7dbdf2b169368ad78fa71e10fb84",
+  "professionalSignoff": false
+}

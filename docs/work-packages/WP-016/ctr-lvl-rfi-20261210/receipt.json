@@ -1,0 +1,40 @@
+{
+  "dossierId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+  "sourceRevision": 89,
+  "documents": 86,
+  "reviews": 33,
+  "addedDocuments": 5,
+  "recoveredSourceHashes": 5,
+  "citations": [
+    {
+      "task": "structure.members",
+      "outcome": "needs-information",
+      "documentId": "document-10bf9fb0-52cb-4c40-a9a9-54c3e75302a7",
+      "sha256": "392db705375bfde629386fff70fee5dbd917b3691ea294bc93cbbeaddbbb9524",
+      "page": 1,
+      "quote": "Holes can be cut at the following locations....",
+      "annotationId": "261R"
+    },
+    {
+      "task": "fire.systems",
+      "outcome": "needs-information",
+      "documentId": "document-10bf9fb0-52cb-4c40-a9a9-54c3e75302a7",
+      "sha256": "392db705375bfde629386fff70fee5dbd917b3691ea294bc93cbbeaddbbb9524",
+      "page": 1,
+      "quote": "4/24/2020",
+      "annotationId": "258R"
+    },
+    {
+      "task": "coordination.model",
+      "outcome": "needs-information",
+      "documentId": "document-10bf9fb0-52cb-4c40-a9a9-54c3e75302a7",
+      "sha256": "392db705375bfde629386fff70fee5dbd917b3691ea294bc93cbbeaddbbb9524",
+      "page": 1,
+      "quote": "Ryan Schultz and Luis C. Pérez Tato",
+      "annotationId": "255R"
+    }
+  ],
+  "rejectedWrongAnnotation": true,
+  "freshBrowserLibrary": true,
+  "professionalSignoffForPlatformDeliverables": false
+}

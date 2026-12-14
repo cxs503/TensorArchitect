@@ -6,6 +6,8 @@
 import {normalizePhotoStairProject, buildPhotoStairModel, photoStairDrawing,
   PHOTO_STAIR_PARAMETER_DEFS} from './photo-reconstruction.js';
 
+import {stairStoneTakeoff} from './interiors/stair-stone-takeoff.js';
+
 export const PHOTO_DRAWING_MAIN_SCALES = Object.freeze([20,25,50,75,100,150,200,250,500]);
 export const PHOTO_DRAWING_DETAIL_SCALES = Object.freeze([2,5,10,20,25,50,100,200]);
 export const PHOTO_DRAWING_FORMAT = 'tensorarchitect-photo-drawing-set';
@@ -255,7 +257,16 @@ ${pageLines(195,263,'项目编号：'+s.projectNumber,68,2.8,4.2,2)}${pageText(1
 ${pageText(275,264,'出图日期：',2.6)}${pageText(275,269,s.issueDate,3)}${pageText(275,282,'版次：'+s.revision,3)}
 ${pageText(345,264,'比例：'+sheet.scaleLabel,3)}${pageText(345,282,'状态：初稿 · 待核定',3)}`;
 }
-function cover(p,settings,sheets) {
+function quantityLines(takeoff) {
+  const summaries = takeoff.groups.map(group => group.label+' '+num(group.areaM2)+' m²');
+  const statuses = new Set(takeoff.groups.flatMap(group => Object.values(group.basis).map(p => p.status)));
+  const basis = statuses.has('assumed') ? '计量尺寸含暂定值。' : statuses.has('photo-estimated') ? '计量尺寸含照片估读。' : '计量尺寸均有实测记录。';
+  return [
+    '石材水平面层 · 模型计量    '+summaries.join('    ')+'    合计 '+num(takeoff.totalAreaM2)+' m²',
+    basis+'计量范围为两跑踏面及中间平台。上下层平台、踢面、收边、切割损耗及价格另计。',
+  ];
+}
+function cover(p,settings,sheets,takeoff) {
   const out=[],cols=[20,121,155,189,263],y=87,row=7;
   out.push(pageText(20,47,'参数一改，模型、标注与整套图纸同步更新',4.2));
   out.push(pageLines(20,56,'本版修订：'+settings.revisionNote,241,3.1,4.6,3));
@@ -288,12 +299,14 @@ function cover(p,settings,sheets) {
   ]) {
     const lines=wrapText(note,121,2.85,5);out.push(...lines.map((line,i)=>pageText(280,n(ny+i*4.8),line,2.85)));ny+=lines.length*4.8+4;
   }
-  out.push(pageText(20,225,'参数快照：'+p.review.geometryFingerprint+'；共 '+p.review.counts.total+' 项。完整来源与可编辑参数随项目 JSON 保存。',2.7));
+  const [quantity, scope] = quantityLines(takeoff);
+  out.push(pageText(20,219,quantity,2.8), pageText(20,225,scope,2.6));
+  out.push(pageText(20,232,'参数快照：'+p.review.geometryFingerprint+'；共 '+p.review.counts.total+' 项。完整来源与可编辑参数随项目 JSON 保存。',2.7));
   return out.join('');
 }
-function svgPage(p,s,sheet,index,sheets) {
+function svgPage(p,s,sheet,index,sheets,takeoff) {
   const defs='<defs><pattern id="concrete-hatch" patternUnits="userSpaceOnUse" width="2.2" height="2.2"><rect width="2.2" height="2.2" fill="#f2f3ef"/><path d="M-1 1L1 -1M0 2.2L2.2 0M1.2 3.2L3.2 1.2" stroke="#a2aaa5" stroke-width=".12"/></pattern></defs>';
-  const content=sheet.view==='notes'?cover(p,s,sheets):`<g transform="translate(${sheet.layout.translate.map(n).join(' ')})" data-scale-denominator="${sheet.scale}" data-model-fingerprint="${XML(p.review.geometryFingerprint)}">${sheet.primitives.map(renderPrimitive).join('')}</g>`;
+  const content=sheet.view==='notes'?cover(p,s,sheets,takeoff):`<g transform="translate(${sheet.layout.translate.map(n).join(' ')})" data-scale-denominator="${sheet.scale}" data-model-fingerprint="${XML(p.review.geometryFingerprint)}">${sheet.primitives.map(renderPrimitive).join('')}</g>`;
   const secondNote=sheet.notes?.[1]?pageLines(20,237,sheet.notes[1],379,2.3,3.2,1):'';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" role="img" aria-label="${XML(sheet.id+' '+sheet.title)}" data-drawing-revision="${XML(s.revision)}" data-scale-denominator="${sheet.scale??''}"><title>${XML(p.name+' / '+sheet.id+' / '+sheet.title+' / '+s.revision)}</title>${defs}<g font-family="Noto Sans CJK SC,Microsoft YaHei,Arial,sans-serif">${frame(p,s,sheet,index,sheets.length)}${content}${sheet.scaleBar?.primitives.map(renderPrimitive).join('')??''}${secondNote}</g></svg>`;
 }
@@ -311,10 +324,12 @@ export function buildPhotoDrawingSet(input,rawSettings={}) {
     }
     return sheet;
   });
-  for(let i=0;i<sheets.length;i++)sheets[i].svg=svgPage(project,settings,sheets[i],i,sheets);
+  const drawingFingerprint = fingerprint({project,settings});
+  const stoneTakeoff = stairStoneTakeoff(project,model,settings,drawingFingerprint);
+  for(let i=0;i<sheets.length;i++)sheets[i].svg=svgPage(project,settings,sheets[i],i,sheets,stoneTakeoff);
   return {format:PHOTO_DRAWING_FORMAT,version:1,status:'construction-draft',units:'mm',paperSizeMm:[PAPER.width,PAPER.height],settings,
     projectId:project.id,projectName:project.name,modelFingerprint:project.review.geometryFingerprint,
-    drawingFingerprint:fingerprint({project,settings}),parameterSnapshot:JSON.stringify(project.parameters),
+    drawingFingerprint,stoneTakeoff,parameterSnapshot:JSON.stringify(project.parameters),
     parameters:structuredClone(project.parameters),metrics:structuredClone(model.metrics),review:structuredClone(project.review),sheets,
     constructionReady:false,engineeringApproved:false};
 }
@@ -368,6 +383,9 @@ export function exportPhotoDrawingDXF(input,rawSettings={}) {
         text(atPaper([275,yy]),param.evidenceIds.join(', ')||'PROVISIONAL',2.5*scale);
         yy+=8;
       }
+      const [quantity, scope] = quantityLines(set.stoneTakeoff);
+      text(atPaper([20,218]),quantity,2.8*scale,0,'NOTES');
+      text(atPaper([20,226]),scope,2.6*scale,0,'NOTES');
     } else {
       const translate=sheet.layout.translate,at=p=>atPaper(p.map((x,i)=>x+translate[i]));
       for(const primitive of sheet.primitives) {

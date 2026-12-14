@@ -1,0 +1,100 @@
+[
+  {
+    "file": "nov07-S202.pdf",
+    "path": "Transfer/20191107 - to GC -Updated Foundation/S202 - STRUCTURAL DETAILS.pdf",
+    "sha256": "6bc8649d3e55e17abc8f48145a9a3849d944d26cf3612095cd45c25ebcefd5c1",
+    "history": [
+      {
+        "commit": "6b44a73cf33ac9f990bc266913c05fec277c680c",
+        "date": "2019-11-07T09:19:14Z",
+        "message": "20191107 - to GC -Updated Foundation",
+        "gitBlob": "2a22b99d9cb9e21b93bd3072e468b24dc8e2d953",
+        "bytes": 535095
+      }
+    ]
+  },
+  {
+    "file": "nov07-S202.dwg",
+    "path": "Transfer/20191107 - to GC -Updated Foundation/CTR - 1st Phase - Structure-Sheet - S202 - STRUCTURAL DETAILS.dwg",
+    "sha256": "1f2121b36a4bce1446eb4052b71a9a70d5553b4f9314991f08ad6642b92d71aa",
+    "history": [
+      {
+        "commit": "6b44a73cf33ac9f990bc266913c05fec277c680c",
+        "date": "2019-11-07T09:19:14Z",
+        "message": "20191107 - to GC -Updated Foundation",
+        "gitBlob": "c0da734c51eb13e734b6f7818f861e275e8d007a",
+        "bytes": 475699
+      }
+    ]
+  },
+  {
+    "file": "nov22-S202.pdf",
+    "path": "Transfer/20191122 - to GC - UPDATED FOUNDATION/S202 - STRUCTURAL DETAILS.pdf",
+    "sha256": "862a70fb869cb1e07fc88ad5ae7d419adbac58823a9b6f38ba091761c1e73b59",
+    "history": [
+      {
+        "commit": "0cc954f53adca7920baa578d268432b084147576",
+        "date": "2019-11-22T21:54:36Z",
+        "message": "20191122 - to GC - UPDATED FOUNDATION",
+        "gitBlob": "2f53fb9ce672298b4266ec1d917e17c9b9a092d3",
+        "bytes": 893524
+      }
+    ]
+  },
+  {
+    "file": "aug04-S202.pdf",
+    "path": "Transfer/20200804 - to GC - approved plans and signed cover sheet/S202 - STRUCTURAL DETAILS.pdf",
+    "sha256": "fee7af18df1331dc4d65a8722b49f5fd1f0fa818bff5c535b94909ada54607e5",
+    "history": [
+      {
+        "commit": "c014df97b893bcd2907867dcdbf14e2d65f7a95a",
+        "date": "2020-08-10T15:27:05Z",
+        "message": "Updated Door Locations",
+        "gitBlob": "121cc943c857a7e96537fdaa8181a9b9b97a361d",
+        "bytes": 1250425
+      }
+    ]
+  },
+  {
+    "file": "aug04-stamped-covers.pdf",
+    "path": "Transfer/20200804 - to GC - approved plans and signed cover sheet/3311643 - Cannery - Covers - StampCert.pdf",
+    "sha256": "71bc7a59a20ec8a6e4cec5afc597b88db8f40177cb3efa292c559938c23efb18",
+    "history": [
+      {
+        "commit": "c014df97b893bcd2907867dcdbf14e2d65f7a95a",
+        "date": "2020-08-10T15:27:05Z",
+        "message": "Updated Door Locations",
+        "gitBlob": "001bcf2fb25335edee807197a70b155a531b1acf",
+        "bytes": 18648036
+      }
+    ]
+  },
+  {
+    "file": "aug04-conditional.pdf",
+    "path": "Transfer/20200804 - to GC - approved plans and signed cover sheet/3311643 - Cannery - CondApprLttr.pdf",
+    "sha256": "443fa4a2679cbf01776944bde84b399d9d2c77cfab71f8706cc7be555bab70e6",
+    "history": [
+      {
+        "commit": "c014df97b893bcd2907867dcdbf14e2d65f7a95a",
+        "date": "2020-08-10T15:27:05Z",
+        "message": "Updated Door Locations",
+        "gitBlob": "a3d94b979e1eb6c8002100add3cb217bada1fb21",
+        "bytes": 68193
+      }
+    ]
+  },
+  {
+    "file": "rev1-geometry.py",
+    "path": "XC_struct/xc_models/concrete_structure/ramp_RCwalls_rev1/data.py",
+    "sha256": "0b3093a586525011829d4a6f552b9ba37a3ae8fcfcc9e4422b994783e28f9025",
+    "history": [
+      {
+        "commit": "a8d3599607a619be97afb3af1287b4b4aab6403c",
+        "date": "2020-07-19T15:52:06Z",
+        "message": "Update structural models",
+        "gitBlob": "ef7b5a68115678240ba1b1a17880336b647ba89e",
+        "bytes": 2163
+      }
+    ]
+  }
+]

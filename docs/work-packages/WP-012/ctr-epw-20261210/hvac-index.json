@@ -1,0 +1,23 @@
+[
+  {
+    "path": "_closed/Transfer/20190816 - from hvac eng - permit set/HVAC Full Set 8.16.19.pdf",
+    "sha256": "abe7ec678464dbe35cf615ea9a952e67c99d2c6cda2bd3ad7b0ac131a1a5a95a",
+    "gitBlob": "858126e1d6aa6c9e0a16ef54cd12138479f09049",
+    "readablePDF": false,
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/_closed/Transfer/20190816%20-%20from%20hvac%20eng%20-%20permit%20set/HVAC%20Full%20Set%208.16.19.pdf"
+  },
+  {
+    "path": "_closed/Transfer/20190919 - from HVAC - permit revisions/HVAC Revised Set 9.19.19.pdf",
+    "sha256": "c781b1dd571a32365307a3932fad488fe4be62017f173f3835359fb76333ba91",
+    "gitBlob": "b8a637b02c5240282ec138ffe2d25c462b7027b8",
+    "readablePDF": false,
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/_closed/Transfer/20190919%20-%20from%20HVAC%20-%20permit%20revisions/HVAC%20Revised%20Set%209.19.19.pdf"
+  },
+  {
+    "path": "_closed/Transfer/20191031 - from MECH eng - latest backgrounds/HVAC - from Procore.pdf",
+    "sha256": "c2ffc650844f42ffde964caa2cab2da3096e4fd6b307f333a5a16e33cca81177",
+    "gitBlob": "c049b61d4b18bf098476e5c37620c6932d896091",
+    "readablePDF": false,
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/_closed/Transfer/20191031%20-%20from%20MECH%20eng%20-%20latest%20backgrounds/HVAC%20-%20from%20Procore.pdf"
+  }
+]

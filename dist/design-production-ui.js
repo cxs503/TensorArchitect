@@ -2,13 +2,15 @@ import * as engine from './core/design-production.js';
 import {buildingProjectKey} from './core/building-project.js';
 import {createProductionCloudController} from './core/production-cloud.js';
 import {ENGINEERING_DISCIPLINES} from './core/engineering-delivery.js';
-import {clone,checkJSON,escapeHTML,readPath,writePath,sha256,utf8,json as prettyJSON} from './core/production-data.js';
+import {clone,checkJSON,escapeHTML,readPath,writePath,sha256,hashJSON,utf8,json as prettyJSON} from './core/production-data.js';
 import {previewEngineeringMigration,applyEngineeringMigration,rollbackEngineeringMigration,engineeringProjectSnapshotSource} from './core/project-migration/engineering-production.js';
 import {readEngineeringSource,verifyEngineeringImports} from './core/project-migration/engineering-evidence.js';
 import {readPlatformProjectContext} from './core/platform-project.js';
 import {captureProductionBaseline,assertProductionBaselineCurrent,productionDeliveryIndexHTML} from './core/project-delivery/production-baseline.js';
 import {createStructuralWorkflowController,structuralWorkflowPreviewHTML,createPlateWorkflowController,plateWorkflowPreviewHTML} from './project-structural-workflow-ui.js';
 import {createDrainageWorkflow, drainageCandidateText, drainageInputForm} from './project-drainage-workflow-ui.js';
+import {listHorizontalFinishRooms} from './core/interiors/room-horizontal-finishes.js';
+import {emptyHorizontalFinishInput} from './core/interiors/horizontal-finish-production.js';
 import {GRAVITY_DRAINAGE_TOOL} from './core/project-tasks/gravity-drainage-production.js';
 import {readDxfFootprintReview, footprintReviewSummary, stageFootprintReview, verifyCurrentIntakeSources} from './core/project-tasks/dxf-footprint-review.js';
 import {createReviewedFloorWorkbench} from './core/project-tasks/reviewed-floor-workbench.js';
@@ -202,8 +204,19 @@ function launch(){
   apply.textContent=selected?.mode==='update'?'绑定新版管段':selected?.mode==='current'?'查看已有排水任务':'建立排水任务';
   if(drainagePreview&&!current)$('production-drainage-status').textContent='工作区已改变，请重新读取当前管段。';
  }
- function renderTools(){const tools=engine.listProductionTools().filter(t=>toolFilter==='all'||t.discipline===toolFilter);$('production-tools').innerHTML=tools.map(t=>'<article class="production-tool"><h3>'+e(t.name)+'</h3><p>'+e(t.description)+'</p><div class="action-row"><button class="button secondary" data-add-tool="'+e(t.id)+'">添加任务</button><button class="button secondary" data-example-tool="'+e(t.id)+'">算例</button></div></article>').join('');}
- function inputForm(task){if(task.toolId===GRAVITY_DRAINAGE_TOOL)return drainageInputForm(task);const descriptor=engine.listProductionTools().find(t=>t.id===task.toolId);return '<div class="production-form">'+leaves(task.input).filter(v=>v.path[0]!=='project'&&v.path[0]!=='units'&&!['format','schemaVersion'].includes(v.path[0])).map(v=>{
+ function horizontalRoomPicker(){
+  const project=controller.state().workspace.project;
+  if(!project)return '';
+  const choices=listHorizontalFinishRooms(project).map(room=>
+   '<option value="'+e(room.id)+'">'+e(room.name)+' · '+e(room.levelId)+' · '+e(room.id)+'</option>');
+  if(!choices.length)return '<p>当前模型没有可选的矩形房间。</p>';
+  return '<label class="field"><span>楼地面与吊顶算量房间</span><select id="finish-room-choice"><option value="">请选择房间</option>'+choices.join('')+
+   '</select></label><button class="button secondary" data-room-finish>按当前模型建立或更新算量</button>';
+ }
+ function renderTools(){const tools=engine.listProductionTools().filter(t=>toolFilter==='all'||t.discipline===toolFilter);$('production-tools').innerHTML=tools.map(t=>'<article class="production-tool"><h3>'+e(t.name)+'</h3><p>'+e(t.description)+'</p><div class="action-row"><button class="button secondary" data-add-tool="'+e(t.id)+'">添加任务</button><button class="button secondary" data-example-tool="'+e(t.id)+'">算例</button></div>'+ (t.id==='interiors.finishes'?horizontalRoomPicker():'')+'</article>').join('');}
+ function inputForm(task){if(task.toolId==='interiors.finishes'&&Object.hasOwn(task.input,'horizontalFinish')){
+  return '<p>请在完整输入 JSON 填写币种、净高目标及来源，并分别填写楼地面和吊顶的标高偏移（m）、测量与做法来源。exclusions 使用房间局部米坐标，每项填写 id、x、y、width、depth、source，无扣除时填 []。单价 rate 填写 value、source、region、date（年-月-日），待询价时保留 null。</p>';
+ }if(task.toolId===GRAVITY_DRAINAGE_TOOL)return drainageInputForm(task);const descriptor=engine.listProductionTools().find(t=>t.id===task.toolId);return '<div class="production-form">'+leaves(task.input).filter(v=>v.path[0]!=='project'&&v.path[0]!=='units'&&!['format','schemaVersion'].includes(v.path[0])).map(v=>{
   const sample=readPath(descriptor.inputExample??{},v.path).value,kind=typeof(v.value??sample),path=v.path.join('.'),label=v.path.map(k=>names[k]??k).join(' / '),attrs=' data-input-task="'+e(task.id)+'" data-input-path="'+e(JSON.stringify(v.path))+'" data-input-kind="'+e(kind)+'"';
   if(kind==='boolean')return '<label>'+e(label)+'<select'+attrs+'><option value=""'+(v.value===null?' selected':'')+'>待填写</option><option value="true"'+(v.value===true?' selected':'')+'>是 / true</option><option value="false"'+(v.value===false?' selected':'')+'>否 / false</option></select></label>';
   if(v.value===null&&typeof sample==='object')return '';
@@ -330,7 +343,50 @@ function launch(){
  for(const d of ENGINEERING_DISCIPLINES){const o=document.createElement('option');o.value=d.id;o.textContent=d.label;$('production-filter').append(o);}
  $('production-filter').onchange=()=>{toolFilter=$('production-filter').value;renderTools();};
  $('production-results').onclick=guarded(event=>{const resultButton=event.target.closest('[data-download-task-result]');if(resultButton){const task=controller.state().report?.tasks.find(t=>t.id===resultButton.dataset.downloadTaskResult);if(!task?.result)throw new Error('当前成果已失效，请重新运行');download(task.id+'-complete-result.json',JSON.stringify({inputSHA256:task.inputSHA256,resultSHA256:task.resultSHA256,result:task.result})+'\n');return;}const button=event.target.closest('[data-download-generated-model]');if(!button)return;const task=controller.state().report?.tasks.find(t=>t.id===button.dataset.downloadGeneratedModel);if(task?.status!=='calculated'||!task.result?.results?.generatedProject)throw new Error('该任务没有当前可用的生成模型，请重新运行');download(task.id+'-generated-model.tensorarchitect-building.json',json(task.result.results.generatedProject));notice('已下载本次计算关联的钢筋 BIM。可在 BIM 工作台导入继续编辑；交付包同时包含该模型的 IFC。');});
- $('production-tools').onclick=guarded(event=>{const button=event.target.closest('button');if(!button)return;const toolId=button.dataset.addTool??button.dataset.exampleTool;if(!toolId)return;const s=controller.state(),existing=new Set(s.workspace.tasks.map(t=>t.id));let n=1;while(existing.has('task-'+n))n++;controller.edit(w=>w.tasks.push(engine.createProductionTask(toolId,{taskId:'task-'+n,project:w.project,example:!!button.dataset.exampleTool})));renderTasks();if(button.dataset.exampleTool)notice('该任务载入了明确标记的合成参数。用于实际设计前请替换输入来源与数值。');});
+ async function openHorizontalRoomTask(spaceId){
+  const state=controller.state(), ticket=controller.beginReplacement();
+  if(!spaceId||!state.workspace.project)throw new Error('请先选择当前模型的房间');
+  if(state.invalidCount||state.busy||state.exporting||projectExportPending)throw new Error('请先完成当前编辑或等待交付结束');
+  const room=listHorizontalFinishRooms(state.workspace.project).find(entry=>entry.id===spaceId);
+  if(!room)throw new Error('房间已改变，请刷新当前模型');
+  const first=await readCurrentModel(), record=first.buildingRecord;
+  if(!record)throw new Error('请先保存并选择项目模型');
+  const digest=await hashJSON(record.project);
+  if(await hashJSON(state.workspace.project)!==digest)throw new Error('请先重新绑定当前模型，再核对房间');
+  const latest=await readCurrentModel();
+  if(!controller.canReplace(ticket)||first.projectId!==latest.projectId||record.id!==latest.buildingRecord?.id||
+     record.revision!==latest.buildingRecord?.revision||record.sha256!==latest.buildingRecord?.sha256)throw new Error('选择或模型已变化，请重新核对');
+  const matches=state.workspace.tasks.filter(task=>task.toolId==='interiors.finishes'&&task.input.horizontalFinish&&task.spaceIds.includes(spaceId));
+  if(matches.length>1)throw new Error('此房间有多个完成面任务，请在任务列表核对');
+  const existing=matches[0];
+  const taskId=existing?.id??nextTaskId(state.workspace.tasks);
+  if(!existing||existing.input.horizontalFinish.expectedProjectSHA256!==digest||existing.projectKey!==buildingProjectKey(record.project)){
+   controller.edit(w=>{
+    if(existing){
+     const task=w.tasks.find(entry=>entry.id===taskId);
+     task.input.horizontalFinish.expectedProjectSHA256=digest;
+     task.input.horizontalFinish.expectedRevision=record.project.revision;
+     task.projectKey=buildingProjectKey(record.project);task.basis.status='provisional';
+    }else{
+     const task=engine.createProductionTask('interiors.finishes',{taskId,project:w.project});
+     task.title=room.name+' · 楼地面与吊顶';task.spaceIds=[spaceId];task.input=emptyHorizontalFinishInput(w.project,digest,spaceId);
+     w.tasks.push(task);
+    }
+   });
+  }
+  renderTasks();
+  const article=$('production-tasks').querySelector('[data-task="'+CSS.escape(taskId)+'"]');
+  article.querySelector('details').open=true;
+  article.querySelector('[data-task-field="input"]').closest('details').open=true;
+  article.scrollIntoView({block:'nearest'});
+  notice('已打开房间完成面任务。请核对当前版的扣减、标高和价格来源后重算。');
+ }
+ function nextTaskId(tasks){
+  const ids=new Set(tasks.map(task=>task.id));let n=1;
+  while(ids.has('task-'+n))n++;
+  return 'task-'+n;
+ }
+ $('production-tools').onclick=guarded(event=>{const button=event.target.closest('button');if(!button)return;if(button.hasAttribute('data-room-finish'))return openHorizontalRoomTask($('finish-room-choice').value);const toolId=button.dataset.addTool??button.dataset.exampleTool;if(!toolId)return;controller.edit(w=>w.tasks.push(engine.createProductionTask(toolId,{taskId:nextTaskId(w.tasks),project:w.project,example:!!button.dataset.exampleTool})));renderTasks();if(button.dataset.exampleTool)notice('该任务载入了明确标记的合成参数。用于实际设计前请替换输入来源与数值。');});
  $('production-tasks').addEventListener('input',guarded(event=>{
   const el=event.target;if(el.dataset.taskJson){const id=el.dataset.taskJson,key=el.dataset.taskField;controller.setJSON('task:'+id+':'+key,el.value,(w,v)=>{w.tasks.find(t=>t.id===id)[key]=v;w.tasks.find(t=>t.id===id).basis.status='provisional';});return;}
   if(el.dataset.inputTask){const id=el.dataset.inputTask,path=JSON.parse(el.dataset.inputPath),kind=el.dataset.inputKind,value=el.value===''?null:kind==='number'?Number(el.value):kind==='boolean'?el.value==='true':el.value;controller.edit(w=>{const task=w.tasks.find(t=>t.id===id);writePath(task.input,path,value);task.basis.status='provisional';},{clearEditors:['task:'+id+':input']});const input=$('production-tasks').querySelector('[data-task-json="'+CSS.escape(id)+'"][data-task-field="input"]');input.value=json(controller.state().workspace.tasks.find(t=>t.id===id).input);return;}
@@ -395,6 +451,36 @@ function launch(){
   renderAll();notice('相关任务已显式接续当前项目模型版本，输入依据恢复为暂定；请重新计算。');
  });
  $('production-run').onclick=guarded(async()=>{const result=await controller.run();if(result.discarded)notice('运行期间输入已变更，旧结果已撤销。');else notice('已执行 '+result.report.summary.executedCount+' 项任务；待补或修正项见下方清单。');});
+ const receiveFile=$('stage-receive-file'), receiveHash=$('stage-receive-hash'), receiveCheck=$('stage-receive-check');
+ const receiveSave=$('stage-receive-save'), receiveStatus=$('stage-receive-status');
+ let receipt=null, receiveGeneration=0;
+ function resetReceipt(){
+  receiveGeneration++;receipt=null;receiveSave.disabled=true;receiveCheck.disabled=!receiveFile.files.length;receiveStatus.textContent='';
+ }
+ receiveFile.onchange=resetReceipt;
+ receiveHash.oninput=resetReceipt;
+ document.addEventListener('tensorarchitect:project-context',resetReceipt);
+ receiveCheck.onclick=async()=>{
+  resetReceipt();const generation=receiveGeneration,file=receiveFile.files[0],expectedSHA256=receiveHash.value;
+  if(!file)return;
+  receiveCheck.disabled=true;receiveStatus.textContent='正在核对冻结基线、文件和任务版本…';
+  try{
+   const {receiveStageDelivery,STAGE_ARCHIVE_MAX_BYTES}=await import('./core/project-delivery/stage-receipt.js');
+   if(file.size>STAGE_ARCHIVE_MAX_BYTES)throw new Error('阶段交付 ZIP 超过 128 MiB。');
+   const result=await receiveStageDelivery(new Uint8Array(await file.arrayBuffer()),{expectedSHA256});
+   if(generation!==receiveGeneration)return;
+   receipt=result;receiveSave.disabled=false;
+   const version=result.expectedSHA256?'与发布方提供的 ZIP 摘要一致。':'已核对包内一致性，发布方版本待核对。';
+   const model=result.model?.included?'，模型存档修订 '+result.model.revision:'';
+   const corrections=result.tasks.filter(task=>task.status==='requires-correction').length;
+   const requests=result.reviews.filter(row=>row.status==='current-record'&&row.decision==='changes-requested').length;
+   const reviewSource=result.indexedReviews?'':'旧版目录未列校审意见，已核对包内生产报告。';
+   receiveStatus.textContent=result.project.name+' · 生产修订 '+result.production.revision+model+'。'+version+
+    '已核对 '+result.memberCount+' 个文件、'+result.tasks.length+' 项任务和 '+result.drawingCount+' 张生产图。需修正的任务 '+corrections+' 项，本版要求修改的意见 '+requests+' 条。'+reviewSource+'专业签收待登记。';
+  }catch(err){if(generation===receiveGeneration)receiveStatus.textContent=err.message??String(err);}
+  finally{if(generation===receiveGeneration)receiveCheck.disabled=false;}
+ };
+ receiveSave.onclick=()=>{if(receipt)download('stage-receipt-'+receipt.archiveSHA256.slice(0,16)+'.json',json(receipt));};
  $('production-json').onclick=guarded(()=>download('design-production.json',controller.serialize()));
  $('production-report').onclick=guarded(()=>{const r=controller.state().report;if(r)download('production-report.html',r.html,'text/html');});
  $('production-export').onclick=guarded(async()=>{
@@ -419,10 +505,13 @@ function launch(){
   }finally{projectExportPending=false;renderMeta(controller.state());}
  });
  const getLegacyStore=()=>storePromise??=openProductionStore();
- async function getProjectStore({create=false}={}){
+ async function getProjectStore({create=false,forRestore=false}={}){
   const context=await contextPromise;let projectId=context.currentProjectId();
   if(!projectId&&create)projectId=(await context.ensureProjectContext({name:controller.state().workspace.name,stage:'S0'})).id;
   if(!projectId)throw new Error('请先选择项目；旧版本机工作可从“查看旧版本机工作”预览');
+  // Loading sets the store's expected revision. Only adopt that revision once
+  // this read has actually won and its snapshot has been applied to the editor.
+  if(forRestore)return createProductionProjectStore(await context.getPlatformLibrary(),projectId);
   if(!projectStore||projectStore.projectId!==projectId)projectStore=createProductionProjectStore(await context.getPlatformLibrary(),projectId);
   return projectStore;
  }
@@ -439,9 +528,9 @@ function launch(){
  }
  $('production-save').onclick=guarded(saveProjectInput);
  $('production-restore').onclick=guarded(async()=>{
-  const replacement=controller.beginReplacement(),store=await getProjectStore(),value=await store.load();
-  if(!controller.canReplace(replacement)){projectStore=null;notice('本机恢复已被较新的输入操作取代，当前工作保留。');return;}
-  if(!value)throw new Error('当前项目尚无生产输入快照；旧单槽可从“查看旧版本机工作”预览');controller.restore(value);savedGeneration=controller.state().generation;clearMigration();cloud.detach();renderAll();
+  const replacement=controller.beginReplacement(),store=await getProjectStore({forRestore:true}),value=await store.load();
+  if(!controller.canReplace(replacement)||readPlatformProjectContext().projectId!==store.projectId)return;
+  if(!value)throw new Error('当前项目尚无生产输入快照；旧单槽可从“查看旧版本机工作”预览');controller.restore(value);projectStore=store;savedGeneration=controller.state().generation;clearMigration();cloud.detach();renderAll();
   $('production-save-state').textContent='已恢复本项目生产输入 · 修订 '+store.revision()+'；计算结果待重新生成';notice('已恢复当前项目输入，计算成果需重新生成。');
  });
  if($('production-restore-legacy'))$('production-restore-legacy').onclick=guarded(async()=>{
@@ -470,13 +559,13 @@ function launch(){
  renderAll();
  void guarded(async()=>{
   const replacement=controller.beginReplacement(),context=await contextPromise,projectId=context.currentProjectId();if(!projectId)return;
-  const library=await context.getPlatformLibrary(),project=await library.get(projectId),store=await getProjectStore(),value=await store.load(),model=await context.loadProjectModel(projectId);
-  if(!controller.canReplace(replacement)){projectStore=null;notice('项目读取期间已有新输入，未自动覆盖；可点击恢复本机工作。');return;}
+  const library=await context.getPlatformLibrary(),project=await library.get(projectId),store=createProductionProjectStore(library,projectId),value=await store.load(),model=await context.loadProjectModel(projectId);
+  if(!controller.canReplace(replacement)||context.currentProjectId()!==projectId)return;
   latestModel=model;
   if(value){controller.restore(value);savedGeneration=controller.state().generation;$('production-save-state').textContent='已恢复本项目生产输入 · 修订 '+store.revision()+'；计算结果待重新生成';notice('已载入当前项目保存的生产输入；旧计算结果需重新生成。');}
   else if(model){controller.load(attachProductionProjectModel(engine.createDesignProduction({name:project.name}),model,{projectId}));savedGeneration=controller.state().generation;notice('已接入当前项目 BIM 文档第 '+model.revision+' 版。新增任务后请保存当前项目。');}
   else{controller.load(engine.createDesignProduction({name:project.name}));savedGeneration=controller.state().generation;notice('已进入“'+project.name+'”。本项目尚未关联模型，可先安排独立专业任务。');}
-  renderAll();
+  projectStore=store;renderAll();
   const prefix='#dxf-review?';
   if(location.hash.startsWith(prefix)){
    const params=new URLSearchParams(location.hash.slice(prefix.length));

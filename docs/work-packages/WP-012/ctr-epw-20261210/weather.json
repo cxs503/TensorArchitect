@@ -1,0 +1,6 @@
+{
+  "source": "https://energyplus-weather.s3.amazonaws.com/north_and_central_america_wmo_region_4/USA/WI/USA_WI_Eau.Claire.County.AP.726435_TMY3/USA_WI_Eau.Claire.County.AP.726435_TMY3.epw",
+  "dataset": "EnergyPlus Weather / NREL TMY3",
+  "sha256": "47ef97545a2575fb7a23f57d988707c71d567ebbd436148e3c8928472e7386b7",
+  "bytes": 1643934
+}

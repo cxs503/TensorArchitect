@@ -1,0 +1,111 @@
+{
+  "source": "Conditional gravity sensitivity for the revised 0.89 m member. D and S unchanged in all runs. Assumed E=30 GPa and gross section for relative deflection.",
+  "values": [
+    {
+      "livePSF": 40,
+      "liveLineKNPerM": 5.83989501312336,
+      "modelHash": "fnv1a64:675d0f9ed2ea1cfe",
+      "rows": [
+        {
+          "id": "ELU01",
+          "uniformLoadKNPerM": 50.68808161905393,
+          "momentKNm": 367.89663079137165,
+          "shearKN": 193.12159096546262,
+          "deflectionMM": 5.050268671129245
+        },
+        {
+          "id": "ELU02",
+          "uniformLoadKNPerM": 55.85670400493337,
+          "momentKNm": 405.4107504987872,
+          "shearKN": 212.81404225531892,
+          "deflectionMM": 5.565240452947319
+        },
+        {
+          "id": "ELU03",
+          "uniformLoadKNPerM": 59.09784573721683,
+          "momentKNm": 428.9351192486449,
+          "shearKN": 225.16279225511457,
+          "deflectionMM": 5.888169157810512
+        }
+      ],
+      "governing": {
+        "id": "ELU03",
+        "uniformLoadKNPerM": 59.09784573721683,
+        "momentKNm": 428.9351192486449,
+        "shearKN": 225.16279225511457,
+        "deflectionMM": 5.888169157810512
+      }
+    },
+    {
+      "livePSF": 100,
+      "liveLineKNPerM": 14.599737532808398,
+      "modelHash": "fnv1a64:707b4c0f77423285",
+      "rows": [
+        {
+          "id": "ELU01",
+          "uniformLoadKNPerM": 50.68808161905393,
+          "momentKNm": 367.89663079137165,
+          "shearKN": 193.12159096546262,
+          "deflectionMM": 5.050268671129245
+        },
+        {
+          "id": "ELU02",
+          "uniformLoadKNPerM": 69.87245203642944,
+          "momentKNm": 507.13775049773324,
+          "shearKN": 266.21404225452704,
+          "deflectionMM": 6.9616889064097665
+        },
+        {
+          "id": "ELU03",
+          "uniformLoadKNPerM": 67.85768825690187,
+          "momentKNm": 492.5144942479023,
+          "shearKN": 258.53779225452274,
+          "deflectionMM": 6.760949441224535
+        }
+      ],
+      "governing": {
+        "id": "ELU02",
+        "uniformLoadKNPerM": 69.87245203642944,
+        "momentKNm": 507.13775049773324,
+        "shearKN": 266.21404225452704,
+        "deflectionMM": 6.9616889064097665
+      }
+    },
+    {
+      "livePSF": 150,
+      "liveLineKNPerM": 21.899606299212596,
+      "modelHash": "fnv1a64:c7c1e3084860005a",
+      "rows": [
+        {
+          "id": "ELU01",
+          "uniformLoadKNPerM": 50.68808161905393,
+          "momentKNm": 367.89663079137165,
+          "shearKN": 193.12159096546262,
+          "deflectionMM": 5.050268671129245
+        },
+        {
+          "id": "ELU02",
+          "uniformLoadKNPerM": 81.55224206267614,
+          "momentKNm": 591.9102504968635,
+          "shearKN": 310.71404225371805,
+          "deflectionMM": 8.125395950961801
+        },
+        {
+          "id": "ELU03",
+          "uniformLoadKNPerM": 75.15755702330605,
+          "momentKNm": 545.4973067473154,
+          "shearKN": 286.3502922541439,
+          "deflectionMM": 7.4882663440695625
+        }
+      ],
+      "governing": {
+        "id": "ELU02",
+        "uniformLoadKNPerM": 81.55224206267614,
+        "momentKNm": 591.9102504968635,
+        "shearKN": 310.71404225371805,
+        "deflectionMM": 8.125395950961801
+      }
+    }
+  ],
+  "professionalApproval": false
+}

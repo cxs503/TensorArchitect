@@ -1,0 +1,39 @@
+{
+  "modeMetadataSHA256": {
+    "index": "cf176ee639eb22fecf295e4b723360df368f0154272e37717bdeef292f6a283f",
+    "selected": "cf176ee639eb22fecf295e4b723360df368f0154272e37717bdeef292f6a283f",
+    "full": "cf176ee639eb22fecf295e4b723360df368f0154272e37717bdeef292f6a283f"
+  },
+  "identicalSourceRecords": 3298,
+  "identicalSelectedMeshes": 7,
+  "checks": [
+    {
+      "number": "2C14",
+      "referenceVsNativeDifferenceM2": 3.5041804019020603e-07
+    },
+    {
+      "number": "2C04",
+      "referenceVsNativeDifferenceM2": 2.0521078193204167e-07
+    },
+    {
+      "number": "2C02",
+      "referenceVsNativeDifferenceM2": 3.033227006231357e-07
+    },
+    {
+      "number": "2A09",
+      "referenceVsNativeDifferenceM2": 5.113835330986955e-07
+    },
+    {
+      "number": "2A08",
+      "referenceVsNativeDifferenceM2": 2.9560393497436323e-07
+    },
+    {
+      "number": "2C09",
+      "referenceVsNativeDifferenceM2": 2.178416511095733e-07
+    },
+    {
+      "number": "2C06",
+      "referenceVsNativeDifferenceM2": 2.670417096339861e-07
+    }
+  ]
+}

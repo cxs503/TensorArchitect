@@ -1,0 +1,171 @@
+{
+  "basis": {
+    "projectId": "platform-0bdd63a6-7329-4cbb-acbc-3705a16d2cd7",
+    "dossierId": "dossier-155ef2df-4f47-440c-b2a1-0797acbaf428",
+    "sourceRevision": 21,
+    "briefSHA256": "4e16890a0c6979fbf7cf3ff1366376f402d20106ad9d8bcd69f2c2a88ba989d2"
+  },
+  "openedWithEmptyLibrary": "a_55a09b90-e84c-4384-9d3b-04d68f1df67d",
+  "registeredBy": "a_0ef40422-290b-4e0c-bfd4-711ced57a4b1",
+  "verifiedModule": "mod_acc566f909282d2bb721e5baea5aa5d3",
+  "moduleSHA256": "e561badf7da4d33e1dac1aadac0a4559675a54bc1f2becbdbefd0eeaf82c77ee",
+  "registrationCases": 4,
+  "openGoals": [
+    {
+      "label": "A",
+      "id": "a_e0396eb2-ec42-44d0-a2ca-d33460001636",
+      "modelRun": {
+        "id": "run_f1ad7931-967b-4bcf-b1bb-6124a1e491b0",
+        "iteration": 1,
+        "kind": "select",
+        "status": "completed",
+        "startedAt": "2026-12-10T20:23:01.241Z",
+        "promptHash": "ee44bbaa91718c797e525977c1c06262b9018af4c1e55f93897b648eddcdd0b3",
+        "completedAt": "2026-12-10T20:23:03.654Z",
+        "provider": "llama.cpp-local",
+        "model": "/dev/shm/ta-park-model/qwen.gguf",
+        "requestId": "chatcmpl-XIOvyrt4V3eM6rB8acnR0U9SFRQ4TVM3",
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 327,
+          "total_tokens": 391,
+          "prompt_tokens_details": {
+            "cached_tokens": 305
+          }
+        },
+        "responseHash": "88c6740722f6813e5d6ddbab3776ed47de568e0568dd459befac044b7c3d364b",
+        "executed": true
+      },
+      "input": {
+        "widthM": 1.5
+      },
+      "sceneHash": "58671d2492c80df335b799dd8705aaa42a7667d473e34e0a77a444251e02c88a",
+      "status": "needs-review",
+      "counts": {
+        "pass": 5,
+        "fail": 1,
+        "unknown": 3
+      },
+      "criteriaSource": {
+        "taskId": "a_0ef40422-290b-4e0c-bfd4-711ced57a4b1",
+        "revision": 4,
+        "requirementsHash": "0b5f6cf055d6a1253649a185e5d52cdd9157951ec32fa98971c06d3f1f0810a0"
+      }
+    },
+    {
+      "label": "B",
+      "id": "a_55a09b90-e84c-4384-9d3b-04d68f1df67d",
+      "modelRun": {
+        "id": "run_17a45d42-d070-4a64-a165-0fece95c6b77",
+        "iteration": 1,
+        "kind": "select",
+        "status": "completed",
+        "startedAt": "2026-12-10T20:23:03.726Z",
+        "promptHash": "626e91f2e7362232d3364170d547e7133eee5a882882b927ae329b9cb982c182",
+        "completedAt": "2026-12-10T20:23:06.126Z",
+        "provider": "llama.cpp-local",
+        "model": "/dev/shm/ta-park-model/qwen.gguf",
+        "requestId": "chatcmpl-nKeEgLVT8xmy6GRkyBESmKISOknkNQyY",
+        "usage": {
+          "completion_tokens": 61,
+          "prompt_tokens": 327,
+          "total_tokens": 388,
+          "prompt_tokens_details": {
+            "cached_tokens": 305
+          }
+        },
+        "responseHash": "bb881761a66e1f7a6730289bd99fbb4ce28b814ec5c6243dee4003bea8c41c91",
+        "executed": true
+      },
+      "input": {
+        "widthM": 2.4
+      },
+      "sceneHash": "9a4eb2fcc945e914d75289f4571ab17d7219bc4b246e8167ebd7af73618f892d",
+      "status": "needs-review",
+      "counts": {
+        "pass": 6,
+        "fail": 0,
+        "unknown": 3
+      },
+      "criteriaSource": {
+        "taskId": "a_0ef40422-290b-4e0c-bfd4-711ced57a4b1",
+        "revision": 4,
+        "requirementsHash": "0b5f6cf055d6a1253649a185e5d52cdd9157951ec32fa98971c06d3f1f0810a0"
+      }
+    }
+  ],
+  "geometry": {
+    "boundaryVertices": 63,
+    "centerlineVertices": 49,
+    "centerlineLengthM": 281.87713350171066,
+    "sourceRevision": 21,
+    "restoredRevision": 48,
+    "variants": [
+      {
+        "option": "A",
+        "designWidthM": 1.5,
+        "widthCheck": "fail",
+        "centerlineLengthTimesWidthM2": 422.815700252566
+      },
+      {
+        "option": "B",
+        "designWidthM": 2.4,
+        "widthCheck": "pass",
+        "centerlineLengthTimesWidthM2": 676.5051204041056
+      }
+    ],
+    "originalWidthsAvailable": false,
+    "professionalAcceptance": false
+  },
+  "browser": {
+    "originalDossier": "dossier-155ef2df-4f47-440c-b2a1-0797acbaf428",
+    "sourceRevision": 21,
+    "finalRevision": 48,
+    "documents": 46,
+    "reviews": 1,
+    "originalFiles": 19,
+    "visibleProjectTasks": 6,
+    "detailSourceVerified": true,
+    "downloadedAndHashVerified": 27,
+    "linkedDraftAfterReload": true,
+    "independentSampleClearedSource": true,
+    "archiveSHA256": "3a7dbd8b648c6e058acba75e18aea3edb7afad7c044d55080c90f395f94a0b4e",
+    "professionalAcceptance": false
+  },
+  "sharedDrawingHashes": [
+    {
+      "taskId": "a_e0396eb2-ec42-44d0-a2ca-d33460001636",
+      "format": "svg",
+      "download": "open-goal-A.svg",
+      "archivedFile": "agent-A.svg",
+      "sha256": "ab7dcc3083f8cb916faa883ddffcb3f02d46281d81ac3caad9b5353453b0ef3c"
+    },
+    {
+      "taskId": "a_e0396eb2-ec42-44d0-a2ca-d33460001636",
+      "format": "obj",
+      "download": "open-goal-A.obj",
+      "archivedFile": "agent-A.obj",
+      "sha256": "3f88977a6d168bc30843b5c299dc0cb3c5d54268d4c498e7d223fb0d87236f84"
+    },
+    {
+      "taskId": "a_55a09b90-e84c-4384-9d3b-04d68f1df67d",
+      "format": "svg",
+      "download": "open-goal-B.svg",
+      "archivedFile": "agent-B.svg",
+      "sha256": "d18e48e9f2a81efa30a28eeb60f66a068e80bcddc7eb5079aee151fdeb65c81d"
+    },
+    {
+      "taskId": "a_55a09b90-e84c-4384-9d3b-04d68f1df67d",
+      "format": "obj",
+      "download": "open-goal-B.obj",
+      "archivedFile": "agent-B.obj",
+      "sha256": "04c476db66e41488005262c0998eb751ff7459c25373082c58fcdf8c05c0c752"
+    }
+  ],
+  "initialThresholdConfusion": {
+    "requestedWidthM": 1.5,
+    "modelSelectedWidthM": 2.4,
+    "taskId": "a_fcac8fca-bb17-406c-88d4-7afd9fb3c68d"
+  },
+  "engineeringApproved": false
+}

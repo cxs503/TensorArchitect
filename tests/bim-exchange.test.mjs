@@ -8,7 +8,7 @@ import {createHash} from 'node:crypto';
 import {createBuildingProject,normalizeBuildingProject} from '../dist/core/building-project.js';
 import {createBimProject,applyBimCommands} from '../dist/core/bim-model.js';
 import {exportBuildingIFC,exportBuildingOBJ,createBuildingDelivery,buildingIFCGuid} from '../dist/core/building-io.js';
-import {exportBIMIFC,importBIMIFC,exportBIMBCF,importBIMBCF,buildingIFCRegistry,createBCFArchive,readBCFArchive,createBimDelivery} from '../dist/core/bim-exchange.js';
+import {exportBIMIFC,importBIMIFC,exportBIMBCF,importBIMBCF,prepareBIMBCFImport,buildingIFCRegistry,createBCFArchive,readBCFArchive,createBimDelivery} from '../dist/core/bim-exchange.js';
 
 const root=path.resolve(import.meta.dirname,'..'),date='2026-12-06T00:00:00.000Z',options={createdAt:date},decoder=new TextDecoder();
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -113,4 +113,58 @@ test('independent IFC reader rejects changed solids and material metadata even w
     const mutation=python(['-c','import ifcopenshell,sys\nm=ifcopenshell.open(sys.argv[1]);e=m.by_type("IfcPipeSegment")[0];e.Representation.Representations[0].Items[0].SweptArea.WallThickness=0.03;m.write(sys.argv[2])\nm=ifcopenshell.open(sys.argv[1]);p=next(p for p in m.by_type("IfcPropertySingleValue") if p.Name=="MassDensity");p.NominalValue=m.createIfcMassDensityMeasure(999);m.write(sys.argv[3])\n',source,geometric,semantic]);assert.equal(mutation.status,0,mutation.stderr);
     for(const input of [geometric,semantic]){const result=python(['scripts/validate-bim-files.py','--ifc',input,'--project',native]);assert.notEqual(result.status,0);assert.match(result.stderr,/failed/);}
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('receiving concurrent BCF packages preserves newer topic fields, independent comments and edit conflicts',async()=>{
+  const project=fixture(),issue=project.bim.issues[0];
+  const base=exportBIMBCF(project,options), stamp=Date.parse(issue.modifiedAt);
+  const later=new Date(stamp+60000).toISOString();
+  const note={id:'SITE-QA',author:'Receiving',text:'local finding',createdAt:later};
+  const local=applyBimCommands(project,[{op:'update',collection:'issues',id:issue.id,
+    changes:{status:'in-progress',modifiedAt:later,comments:[...issue.comments,note]}}]);
+  const stale=await prepareBIMBCFImport(base,local);
+  assert.deepEqual(stale.commands,[]);assert.equal(stale.diagnostics[0].code,'stale-topic');
+  const remote={id:'REMOTE',author:'Peer',text:'independent note',createdAt:issue.modifiedAt};
+  const branches=exportBIMBCF(project,{...options,issues:[{...issue,comments:[remote]}]});
+  const partial=await prepareBIMBCFImport(branches,local);assert.equal(partial.commands.length,1);
+  assert.deepEqual(Object.keys(partial.commands[0].changes),['comments']);
+  const merged=applyBimCommands(local,partial.commands);
+  assert.equal(merged.bim.issues[0].status,'in-progress');assert.equal(merged.bim.issues[0].comments.length,issue.comments.length+2);
+  assert.deepEqual((await prepareBIMBCFImport(branches,merged)).commands,[]);
+  const concurrent=exportBIMBCF(local,{...options,issues:[{...local.bim.issues[0],title:'parallel title',
+    comments:[{...note,text:'incompatible edit'}]}]});
+  const conflict=await prepareBIMBCFImport(concurrent,local);
+  assert.deepEqual(conflict.commands,[]);
+  assert.deepEqual(conflict.diagnostics.map(d=>d.code),['concurrent-topic','conflicting-comment']);
+  assert.deepEqual(conflict.diagnostics[0].fields,['title']);
+});
+
+test('receiving a later BCF revision resolves the topic UUID without native labels and keeps all local comments',async()=>{
+  const p=fixture(),issue=p.bim.issues[0];
+  const stamp=new Date(Date.parse(issue.modifiedAt)+60000).toISOString();
+  const next={...issue,status:'in-progress',modifiedAt:stamp,elementIds:issue.elementIds.slice(1),comments:[]};
+  const files=await readBCFArchive(exportBIMBCF(p,{...options,issues:[next]}));
+  const mark=[...files.keys()].find(n=>n.endsWith('markup.bcf'));
+  files.set(mark,decoder.decode(files.get(mark)).replace(/<Labels>TensorArchitectId:[^<]+<\/Labels>/,''));
+  const bytes=createBCFArchive(asFiles(files)),received=await prepareBIMBCFImport(bytes,p);
+  assert.equal(received.commands[0].op,'update');assert.equal(received.commands[0].id,issue.id);
+  const saved=applyBimCommands(p,received.commands);
+  assert.deepEqual(saved.bim.issues[0].comments,issue.comments);
+  assert.equal(saved.bim.issues[0].status,'in-progress');assert.deepEqual(saved.bim.issues[0].elementIds,next.elementIds);
+  assert.deepEqual((await prepareBIMBCFImport(bytes,saved)).commands,[]);
+  const view=[...files.keys()].find(n=>n.endsWith('.bcfv'));
+  files.set(view,decoder.decode(files.get(view)).replace(/IfcGuid="[^"]+"/,'IfcGuid="0000000000000000000001"'));
+  const incomplete=await prepareBIMBCFImport(createBCFArchive(asFiles(files)),p);
+  assert.deepEqual(incomplete.commands,[]);assert.ok(incomplete.diagnostics.some(d=>d.code==='topic-references-incomplete'));
+});
+
+test('BCF receiving validates more than one command batch before publishing to the document',async()=>{
+  const project=fixture(),base=project.bim.issues[0];
+  const make=count=>exportBIMBCF(project,{...options,issues:Array.from({length:count},(_,i)=>({...base,id:'BULK-'+i,comments:[],elementIds:[]}))});
+  const original=structuredClone(project);
+  const large=await prepareBIMBCFImport(make(301),project);
+  assert.equal(large.project.bim.issues.length,project.bim.issues.length+301);
+  assert.equal(large.outcomes.filter(o=>o.topicAction==='added').length,301);
+  await assert.rejects(()=>prepareBIMBCFImport(make(500),project),/500/);
+  assert.deepEqual(project,original);
 });

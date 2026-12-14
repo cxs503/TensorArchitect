@@ -5,6 +5,7 @@ import {BuildingSession} from './core/building-session.js';
 import {BIM_CATEGORIES} from './core/bim-schema.js';
 import {enableBimProject, createBimProject, createBimDemoProject, applyBimCommands, listBimObjects, bimQuantities,
   runBimChecks, createBimIssueFromClash, compareBimProjects, exportBimQuantitiesCSV} from './core/bim-model.js';
+import {browserSHA256} from './core/browser-ids.js';
 import * as BIMExchange from './core/bim-exchange.js';
 import {BimViewer, BIM_DISCIPLINE_COLOURS, matchesBimFilters} from './bim-viewer.js';
 import {installBimWorkspace} from './bim-workspace-ui.js';
@@ -89,6 +90,13 @@ export function parseBimGeometryForm(values) {
     if (values.section === 'circle') result.diameter=get('diameter','外径');
     else if (values.section === 'rectangle') Object.assign(result,{width:get('segmentWidth','截面宽度'),height:get('segmentHeight','截面高度')});
     else throw new Error('请选择圆形或矩形截面。');
+    if(values.transverseBores?.trim()){
+      result.transverseBores=values.transverseBores.trim().split(/\r?\n/).map(line=>{
+        const fields=line.split(/[,，]/u).map(value=>value.trim());
+        if(fields.length!==4)throw new Error('每个横孔须填写编号、轴向里程、孔心高差和直径');
+        return {id:fields[0],station:numeric(fields[1],'轴向里程'),offsetZ:numeric(fields[2],'孔心高差'),diameter:numeric(fields[3],'孔径')};
+      });
+    }
     return result;
   }
   throw new Error('请选择支持的几何类型。');
@@ -175,6 +183,7 @@ export async function bootBimWorkbench(documentRoot = document) {
     $('construction-link').href=projectHref('./construction.html',platformProject,{buildingDocumentId:record.id});
   }
   function createSession(record) {
+    $('import-report').replaceChildren();$('import-report').hidden=true;
     session=new BuildingSession(library,{onChange:persistenceChanged,onCommit:committed=>{
       channel?.postMessage({id:committed.id,revision:committed.revision});
       announceProjectSave('building',committed.revision);
@@ -182,12 +191,13 @@ export async function bootBimWorkbench(documentRoot = document) {
     }});
     session.attach(record);remember(record);
   }
-  async function openRecord(record) {
+  async function openRecord(record,beforeNavigate) {
     if (!record) throw new Error('项目记录不存在。');
     if (record.id !== activeDocumentId) {
       navigatingRecord=true;
       try{await prepareProjectNavigation('./bim.html');}finally{navigatingRecord=false;}
       const project=await adoptLocalWorkspace('building',record.id,{name:record.project.name,preferCurrent:false,activate:false});
+      beforeNavigate?.(record.id);
       location.assign(projectHref('./bim.html',project,{buildingDocumentId:record.id}));
       return;
     }
@@ -300,13 +310,13 @@ export async function bootBimWorkbench(documentRoot = document) {
     renderInspector();
   }
 
-  function geometryFields(geometry) {
+  function geometryFields(geometry,category) {
     const box=geometry.kind==='box'?geometry:{x:2,y:2,z:0,width:1,depth:1,height:1,rotation:0};
     const segment=geometry.kind==='segment'?geometry:{start:[2,2,1],end:[7,2,1],section:'rectangle',width:.3,height:.3,diameter:.2,wallThickness:0};
     const extrusion=geometry.kind==='extrusion'?geometry:{profile:[[2,2],[6,2],[6,5],[2,5]],holes:[],z:0,height:.2};
     return selectField('geometryKind','几何形式',options([{id:'box',name:'矩形实体（可旋转）'},{id:'segment',name:'直线构件（可倾斜 / 中空）'},{id:'extrusion',name:'多边形拉伸（可含孔洞）'}],geometry.kind))+
       `<div data-geometry-fields="box"${geometry.kind==='box'?'':' hidden'}><div class="field-grid">${[['x','X / m'],['y','Y / m'],['z','底标高 Z / m'],['rotation','旋转 / °'],['width','宽度 / m'],['depth','进深 / m'],['height','高度 / m']].map(([key,label])=>field(key,label,box[key],{type:'number'})).join('')}</div></div>`+
-      `<div data-geometry-fields="segment"${geometry.kind==='segment'?'':' hidden'}><div class="field-grid">${['x','y','z'].flatMap((axis,index)=>[field('s'+axis,'起点 '+axis.toUpperCase()+' / m',segment.start[index],{type:'number'}),field('e'+axis,'终点 '+axis.toUpperCase()+' / m',segment.end[index],{type:'number'})]).join('')}</div>${selectField('section','截面',options([{id:'rectangle',name:'矩形'},{id:'circle',name:'圆形'}],segment.section))}<div class="field-grid">${field('segmentWidth','截面宽 / m',segment.width??.3,{type:'number'})}${field('segmentHeight','截面高 / m',segment.height??.3,{type:'number'})}${field('diameter','外径 / m',segment.diameter??.2,{type:'number'})}${field('wallThickness','壁厚 / m（0 为实心）',segment.wallThickness??0,{type:'number'})}</div></div>`+
+      `<div data-geometry-fields="segment"${geometry.kind==='segment'?'':' hidden'}><div class="field-grid">${['x','y','z'].flatMap((axis,index)=>[field('s'+axis,'起点 '+axis.toUpperCase()+' / m',segment.start[index],{type:'number'}),field('e'+axis,'终点 '+axis.toUpperCase()+' / m',segment.end[index],{type:'number'})]).join('')}</div>${selectField('section','截面',options([{id:'rectangle',name:'矩形'},{id:'circle',name:'圆形'}],segment.section))}<div class="field-grid">${field('segmentWidth','截面宽 / m',segment.width??.3,{type:'number'})}${field('segmentHeight','截面高 / m',segment.height??.3,{type:'number'})}${field('diameter','外径 / m',segment.diameter??.2,{type:'number'})}${field('wallThickness','壁厚 / m（0 为实心）',segment.wallThickness??0,{type:'number'})}</div>${category==='beam'?textField('transverseBores','水平实心矩形梁的横向圆孔（每行编号、距起点里程 m、相对梁轴高差 m、直径 m）',(segment.transverseBores??[]).map(b=>[b.id,b.station,b.offsetZ,b.diameter].join(', ')).join('\n'),3):''}</div>`+
       `<div data-geometry-fields="extrusion"${geometry.kind==='extrusion'?'':' hidden'}><div class="field-grid">${field('extrusionZ','底标高 / m',extrusion.z,{type:'number'})}${field('extrusionHeight','拉伸高度 / m',extrusion.height,{type:'number'})}</div>${textField('profile','外轮廓（每行 X, Y）',extrusion.profile.map(value=>value.join(', ')).join('\n'),5)}${textField('holes','孔洞轮廓（各孔以空行分开）',extrusion.holes.map(ring=>ring.map(value=>value.join(', ')).join('\n')).join('\n\n'),4)}<p class="field-help">轮廓首尾自动闭合；孔洞位于外轮廓内。坐标相对本建筑。</p></div>`;
   }
 
@@ -330,7 +340,7 @@ export async function bootBimWorkbench(documentRoot = document) {
     content+=field('name','构件名称',object.name,{required:true,disabled:!isEditable});
     if(isBim){
       content+='<div class="field-grid">'+selectField('category','类别',options(AUTHORED_CATEGORIES.map(id=>({id,name:CATEGORY[id]?.label||id})),object.category))+selectField('levelId','所属楼层',options(state.project.levels,object.levelId))+'</div>';
-      content+=geometryFields(metadata.geometry);
+      content+=geometryFields(metadata.geometry,object.category);
     }else if(base){
       const names={x:'X / m',y:'Y / m',width:'宽度 / m',depth:'进深 / m',x1:'起点 X / m',y1:'起点 Y / m',x2:'终点 X / m',y2:'终点 Y / m',thickness:'厚度 / m',height:'高度 / m',offset:'墙上偏移 / m',sill:'窗台高 / m'};
       content+='<div class="field-grid">'+Object.keys(names).filter(key=>key in base).map(key=>field(key,names[key],base[key],{type:'number'})).join('')+'</div>';
@@ -455,13 +465,35 @@ export async function bootBimWorkbench(documentRoot = document) {
     if(filter!=='clash')content+=(result.checks||[]).filter(check=>!['pass','ok'].includes(check.status)&&!['bim-hard','bim-clearance'].includes(check.code)).map(check=>`<article class="check-card"><div class="card-title"><i class="status-dot ${html(check.status)}"></i><h3>${html(check.title)}</h3></div><p>${html(check.message)}</p><div class="card-actions">${check.objectIds?.[0]?`<button class="button" data-locate-object="${html(check.objectIds[0])}">定位对象</button>`:''}</div></article>`).join('');
     $('check-list').innerHTML=(summary.truncated?'<p class="warning-banner">检查达到计算上限，结果不代表完整通过。请缩小模型或分批协调。</p>':'')+(content||'<div class="empty-state">当前检查未发现所选类别的问题。</div>');
     const status=$('issue-filter').value;
-    $('issue-list').innerHTML=issues.filter(issue=>!status||issue.status===status).map(issue=>`<article class="issue-card"><div class="card-title"><i class="status-dot ${html(issue.status)}"></i><h3>${html(issue.title)}</h3></div><p>${html(issue.description)}</p><div class="issue-object-links">${issue.elementIds.map(id=>`<button data-locate-object="${html(id)}">${html(state.objects.find(value=>value.id===id)?.name||id)}</button>`).join('')}</div><div class="card-actions"><select data-issue-status="${html(issue.id)}" aria-label="${html(issue.title)} 的状态">${options(Object.entries(ISSUE_STATUSES).map(([id,name])=>({id,name})),issue.status)}</select><select data-issue-field="priority" data-issue-id="${html(issue.id)}" aria-label="问题优先级">${options([{id:'low',name:'低'},{id:'normal',name:'普通'},{id:'high',name:'高'},{id:'critical',name:'紧急'}],issue.priority)}</select><input data-issue-field="assignedTo" data-issue-id="${html(issue.id)}" value="${html(issue.assignedTo)}" aria-label="问题负责人" placeholder="负责人" maxlength="200" style="width:110px;font-size:10px;padding:5px;border:1px solid #dce4d4;border-radius:4px"><span class="muted">${html(issue.assignedTo||'未指派')} · ${html(date(issue.modifiedAt))}</span></div>${issue.comments.length?`<details class="issue-comments"><summary>${issue.comments.length} 条处理记录</summary>${issue.comments.map(comment=>`<p><strong>${html(comment.author||'操作者')}</strong> · ${html(comment.text)}</p>`).join('')}</details>`:''}<form data-comment-issue="${html(issue.id)}" class="inline-form"><input name="text" aria-label="${html(issue.title)} 的处理记录" placeholder="补充处理记录" maxlength="4000" required><button class="button" type="submit">添加</button></form></article>`).join('')||'<div class="empty-state">暂无此状态的问题。可从碰撞创建，或手动记录。</div>';
+    $('issue-list').innerHTML=issues.filter(issue=>!status||issue.status===status).map(issue=>`<article class="issue-card"><div class="card-title"><i class="status-dot ${html(issue.status)}"></i><h3>${html(issue.title)}</h3></div><p>${html(issue.description)}</p><div class="issue-object-links">${issue.elementIds.map(id=>`<button data-locate-object="${html(id)}">${html(state.objects.find(value=>value.id===id)?.name||id)}</button>`).join('')}</div><div class="card-actions">${issue.elementIds.length?'<button class="button" data-issue-drawing="'+html(issue.id)+'">下载构件定位图</button>':''}<select data-issue-status="${html(issue.id)}" aria-label="${html(issue.title)} 的状态">${options(Object.entries(ISSUE_STATUSES).map(([id,name])=>({id,name})),issue.status)}</select><select data-issue-field="priority" data-issue-id="${html(issue.id)}" aria-label="问题优先级">${options([{id:'low',name:'低'},{id:'normal',name:'普通'},{id:'high',name:'高'},{id:'critical',name:'紧急'}],issue.priority)}</select><input data-issue-field="assignedTo" data-issue-id="${html(issue.id)}" value="${html(issue.assignedTo)}" aria-label="问题负责人" placeholder="负责人" maxlength="200" style="width:110px;font-size:10px;padding:5px;border:1px solid #dce4d4;border-radius:4px"><span class="muted">${html(issue.assignedTo||'未指派')} · ${html(date(issue.modifiedAt))}</span></div>${issue.comments.length?`<details class="issue-comments"><summary>${issue.comments.length} 条处理记录</summary>${issue.comments.map(comment=>`<p><strong>${html(comment.author||'操作者')}</strong> · ${html(comment.text)}</p>`).join('')}</details>`:''}<form data-comment-issue="${html(issue.id)}" class="inline-form"><input name="text" aria-label="${html(issue.title)} 的处理记录" placeholder="补充处理记录" maxlength="4000" required><button class="button" type="submit">添加</button></form></article>`).join('')||'<div class="empty-state">暂无此状态的问题。可从碰撞创建，或手动记录。</div>';
   }
   $('run-checks').onclick=()=>attempt(()=>{requireBim();state.checks=runBimChecks(state.project);renderChecks();toast('已按当前模型重新执行协调检查');});
   $('coordination-settings').onsubmit=event=>{event.preventDefault();const form=event.currentTarget;attempt(()=>bimCommands([{op:'settings',changes:{clashTolerance:numeric(form.elements.clashTolerance.value,'穿透容差'),clearance:numeric(form.elements.clearance.value,'净距阈值')}}],'检查阈值已保存并重新计算'));};
   $('check-filter').onchange=renderChecks;$('issue-filter').onchange=renderChecks;
   $('check-list').onclick=event=>{const locate=event.target.closest('[data-locate-object]'),issue=event.target.closest('[data-clash-issue]');if(locate)attempt(()=>selectObject(locate.dataset.locateObject,true));if(issue)attempt(()=>updateProject(createBimIssueFromClash(state.project,state.checks.clashes.find(value=>value.id===issue.dataset.clashIssue)),'碰撞已关联到问题单'));};
-  $('issue-list').onclick=event=>{const button=event.target.closest('[data-locate-object]');if(button)attempt(()=>selectObject(button.dataset.locateObject,true));};
+  $('issue-list').onclick=event=>{
+    const locate=event.target.closest('[data-locate-object]');
+    if(locate)attempt(()=>selectObject(locate.dataset.locateObject,true));
+    const button=event.target.closest('[data-issue-drawing]');
+    if(button)attempt(async()=>{
+      const project=state.project,id=button.dataset.issueDrawing,documentId=activeDocumentId;
+      const {createBimIssueDrawing}=await import('./core/bim-drawings.js');
+      if(project!==state.project)throw new Error('出图期间项目版本已变化，请重新选择议题。');
+      const {svg,dxf,registerHTML,index}=createBimIssueDrawing(project,id);
+      const files=[{name:'issue-plan.svg',content:svg},{name:'issue-plan.dxf',content:dxf},{name:'object-register.html',content:registerHTML}];
+      index.files=await Promise.all(files.map(async file=>{
+        const bytes=new TextEncoder().encode(file.content);
+        return {name:file.name,bytes:bytes.length,sha256:await browserSHA256(bytes)};
+      }));
+      const saved=session?await session.flush():null;
+      if(project!==state.project || documentId!==activeDocumentId || (saved && saved.project.revision!==project.revision))throw new Error('出图期间项目版本已变化，请重新选择议题。');
+      index.platformProjectId=platformProject?.id??null;
+      index.documentId=documentId;
+      index.savedDocumentRevision=saved?.revision??null;
+      files.push({name:'drawing-index.json',content:JSON.stringify(index,null,2)});
+      download(filename('-'+id+'-r'+project.revision+'-issue-plan.zip'),BIMExchange.createBCFArchive(files),'application/zip');
+    });
+  };
   $('issue-list').onchange=event=>{if(event.target.dataset.issueStatus)attempt(()=>bimCommands([{op:'update',collection:'issues',id:event.target.dataset.issueStatus,changes:{status:event.target.value,modifiedAt:new Date().toISOString()}}],'问题状态已更新'));if(event.target.dataset.issueField)attempt(()=>bimCommands([{op:'update',collection:'issues',id:event.target.dataset.issueId,changes:{[event.target.dataset.issueField]:event.target.value,modifiedAt:new Date().toISOString()}}],'问题属性已更新'));};
   $('issue-list').onsubmit=event=>{event.preventDefault();attempt(()=>{const form=event.target,issue=state.project.bim.issues.find(value=>value.id===form.dataset.commentIssue),now=new Date().toISOString();bimCommands([{op:'update',collection:'issues',id:issue.id,changes:{modifiedAt:now,comments:[...issue.comments,{id:uid('COMMENT'),author:'项目操作者',text:new FormData(form).get('text'),createdAt:now}]}}],'处理记录已保存');});};
   $('issue-form').onsubmit=event=>{event.preventDefault();const form=event.currentTarget;attempt(()=>{const values=Object.fromEntries(new FormData(form)),now=new Date().toISOString();bimCommands([{op:'add',collection:'issues',value:{id:uid('ISSUE'),title:values.title,status:'open',priority:values.priority||'normal',discipline:values.discipline,assignedTo:values.assignedTo||'',description:values.note||'',elementIds:values.objectIds.split(/[,，\s]+/).filter(Boolean),createdAt:now,modifiedAt:now,comments:[],viewpoint:null}}],'问题单已建立');form.reset();});};
@@ -518,8 +550,28 @@ export async function bootBimWorkbench(documentRoot = document) {
     state.project=state.history[direction]();state.checks=null;state.dirtyForms=false;state.formDrafts.clear();for(const form of documentRoot.querySelectorAll('form[data-draft-key]'))form.dataset.dirty='false';session?.enqueue(state.project);render();toast(direction==='undo'?'已撤销修改':'已重做修改');
   }
   $('undo').onclick=()=>attempt(()=>travel('undo'));$('redo').onclick=()=>attempt(()=>travel('redo'));
-  workspace=installBimWorkspace({documentRoot,state,updateProject,page,download,toast,attempt,selectObject,clearFormDraft,captureForm,restoreForm,viewer,getDocumentId:()=>session?.record?.id||state.project?.id,
-    openExample:(project,{guard=()=>true}={})=>documentOperation(async()=>{const verify=()=>{if(!guard())throw new Error('打开请求的目标已变化，较早返回的项目未替换当前文档。');};verify();if(library){const record=await library.create(project);verify();await openRecord(record);}else{verify();state.project=normalizeBuildingProject(project);state.history=createBimHistory(state.project);state.selection=null;render();}page('model');toast('项目已打开，原项目记录已保留');})});
+  async function revisionStorage(receipt){
+    const active=session,saved=active?await active.flush():null;
+    const storage={platformProjectId:platformProject?.id??null,documentId:saved?.id??null,
+      observedDocumentRevision:saved?.revision??null,beforeDocumentRevision:null,afterDocumentRevision:null};
+    if(!saved||!library)return storage;
+    const records=await library.revisions(saved.id),byRevision=new Map(records.map(r=>[r.revision,r]));
+    for(const next of records){
+      const prior=byRevision.get(next.revision-1);
+      if(next.projectRevision!==receipt.afterRevision||prior?.projectRevision!==receipt.beforeRevision)continue;
+      const [a,b]=await Promise.all([library.getRevision(saved.id,prior.revision),library.getRevision(saved.id,next.revision)]);
+      if(a?.project.id!==receipt.projectId||b?.project.id!==receipt.projectId)continue;
+      const previous=a.project.bim?.federation?.models.find(m=>m.id===receipt.previous.id);
+      const current=b.project.bim?.federation?.models.find(m=>m.id===receipt.current.id);
+      if(previous?.sourceSHA256===receipt.previous.sha256&&current?.sourceSHA256===receipt.current.sha256&&current.revisionChange?.previousSHA256===previous.sourceSHA256){
+        Object.assign(storage,{beforeDocumentRevision:prior.revision,afterDocumentRevision:next.revision,
+          beforeDocumentSHA256:a.sha256,afterDocumentSHA256:b.sha256});break;
+      }
+    }
+    return storage;
+  }
+  workspace=installBimWorkspace({documentRoot,state,updateProject,page,download,toast,attempt,selectObject,clearFormDraft,captureForm,restoreForm,viewer,revisionStorage,flushSavedDocument:()=>session?.flush(),getDocumentId:()=>session?.record?.id||state.project?.id,
+    openExample:(project,{guard=()=>true,beforeNavigate}={})=>documentOperation(async()=>{const verify=()=>{if(!guard())throw new Error('打开请求的目标已变化，较早返回的项目未替换当前文档。');};verify();if(library){const record=await library.create(project);verify();await openRecord(record,id=>{verify();beforeNavigate?.(id);});}else{verify();state.project=normalizeBuildingProject(project);state.history=createBimHistory(state.project);state.selection=null;render();}page('model');toast('项目已打开，原项目记录已保留');})});
   for(const button of documentRoot.querySelectorAll('[data-page]'))button.onclick=()=>page(button.dataset.page);
   $('open-library').onclick=()=>page('library');$('open-checks').onclick=()=>page('coordination');$('top-export').onclick=()=>page('delivery');
   $('save-project').onclick=saveJson;$('export-json').onclick=saveJson;
@@ -536,13 +588,30 @@ export async function bootBimWorkbench(documentRoot = document) {
   $('export-drawing-dxf').onclick=()=>attempt(async()=>{const {exportBimDrawingDXF}=await import('./core/bim-drawings.js');download(filename('-'+drawingOptions().kind+'.dxf'),exportBimDrawingDXF(state.project,drawingOptions()),'application/dxf');});
   const chooseFile=()=>{$('file-input').value='';$('file-input').click();};
   $('import-project').onclick=chooseFile;$('delivery-import').onclick=chooseFile;
+  let fileReadSequence=0;
   $('file-input').onchange=event=>attempt(async()=>{
-    const file=event.target.files?.[0];if(!file)return;if(file.size>32*1024*1024)throw new Error('文件超过本地 32 MiB 导入上限。');
-    let diagnostics=[];
+    const file=event.target.files?.[0];event.target.value='';if(!file)return;if(file.size>32*1024*1024)throw new Error('文件超过本地 32 MiB 导入上限。');
+    const sequence=++fileReadSequence;
+    $('import-report').replaceChildren();$('import-report').hidden=true;
+    let diagnostics=[],receipt;
     if(/\.bcf(zip)?$/i.test(file.name)){
-      requireBim();const result=await BIMExchange.importBIMBCF(new Uint8Array(await file.arrayBuffer()),state.project);diagnostics=result.diagnostics||[];
-      const commands=result.issues.map(issue=>{const {id,...changes}=issue;return state.project.bim.issues.some(value=>value.id===id)?{op:'update',collection:'issues',id,changes}:{op:'add',collection:'issues',value:issue};});
-      if(commands.length)bimCommands(commands,'已导入 '+commands.length+' 个协调问题');else toast('文件中没有可导入的问题');
+      requireBim();
+      const source=state.project,documentId=activeDocumentId;
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      const [result,sha256]=await Promise.all([BIMExchange.prepareBIMBCFImport(bytes,source),browserSHA256(bytes)]);
+      if(sequence!==fileReadSequence)return;
+      if(state.project!==source || activeDocumentId!==documentId)throw new Error('读取 BCF 期间项目版本已变化，请重新导入。');
+      diagnostics=result.diagnostics;
+      if(result.commands.length)updateProject(result.project,'已接收 '+result.commands.length+' 个协调问题的变动');
+      else toast(result.topicCount?'本次收件未更改当前议题':'文件中没有可导入的问题');
+      const received=state.project,saved=session?await session.flush():null;
+      if(sequence!==fileReadSequence || activeDocumentId!==documentId)return;
+      if(state.project!==received || (saved && saved.project.revision!==received.revision))
+        throw new Error('收件保存期间出现新版本，请核对当前文档。');
+      receipt={format:'tensorarchitect-bcf-receiving',schemaVersion:1,receivedAt:new Date().toISOString(),
+        documentId,platformProjectId:platformProject?.id??null,savedDocumentRevision:saved?.revision??null,projectId:source.id,inputFile:file.name,inputBytes:bytes.length,inputSHA256:sha256,
+        beforeRevision:source.revision,afterRevision:state.project.revision,topics:result.outcomes,
+        diagnostics,engineeringApproved:false};
     }else{
       const raw=await file.text();let project;
       if(/\.ifc$/i.test(file.name)){const result=BIMExchange.importBIMIFC(raw);project=result.project;diagnostics=result.diagnostics||[];if(!project)throw new Error('IFC 未产生可编辑项目。'+diagnostics.map(value=>typeof value==='string'?value:value.message||value.code).join(' '));}
@@ -550,7 +619,14 @@ export async function bootBimWorkbench(documentRoot = document) {
       await documentOperation(async()=>{if(!library)throw new Error('项目库不可用，导入未替换当前项目。请先下载当前内容。');await openRecord(await library.create(project));});
       toast('导入项目已另存为独立文档');
     }
-    $('import-report').hidden=false;$('import-report').innerHTML='<strong>'+html(file.name)+' · 导入完成</strong>'+(diagnostics.length?'<ul>'+diagnostics.map(value=>'<li>'+html(typeof value==='string'?value:value.message||value.code||JSON.stringify(value))+'</li>').join('')+'</ul>':'<p>已通过本地数据契约校验。</p>');page('delivery');
+    $('import-report').hidden=false;$('import-report').innerHTML='<strong>'+html(file.name)+' · 导入完成</strong>'+(diagnostics.length?'<ul>'+diagnostics.map(value=>'<li>'+html(typeof value==='string'?value:value.message||value.code||JSON.stringify(value))+'</li>').join('')+'</ul>':'<p>已通过本地数据契约校验。</p>');
+    if(receipt){
+      const button=documentRoot.createElement('button');button.type='button';button.className='button';
+      button.id='download-bcf-receipt';button.textContent='下载本次 BCF 收件记录';
+      button.onclick=()=>download(file.name+'-收件记录.json',JSON.stringify(receipt,null,2)+'\n','application/json');
+      $('import-report').append(button);
+    }
+    page('delivery');
   });
   $('object-tree').onclick=event=>{const button=event.target.closest('[data-select-object]');if(button)attempt(()=>selectObject(button.dataset.selectObject));};
   for(const [id,key] of [['level-filter','levelId'],['discipline-filter','discipline'],['category-filter','category']])$(id).onchange=event=>{state.filters[key]=event.target.value;renderModel();};

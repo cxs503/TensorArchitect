@@ -1,0 +1,50 @@
+[
+  {
+    "name": "r3.zip",
+    "sourceRevision": 3,
+    "digest": "e55bc7e8e1c5d759e01d80c02e3d61364995d0624e715f4b2b6c67e93450d49d",
+    "dxfAreaM2": 10.924508397297002,
+    "csvNetVolumesM3": [
+      0.1747921343693593,
+      0.3932823023310583
+    ],
+    "sheets": 5,
+    "estimatedPurchaseCost": null
+  },
+  {
+    "name": "r4.zip",
+    "sourceRevision": 4,
+    "digest": "22cc1281e395e2b6620653ae850b7a5d78cf56e496ad3ccee562d04c438e4834",
+    "dxfAreaM2": 10.924508397297002,
+    "csvNetVolumesM3": [
+      0.1747921343693593,
+      0.3932823023310583
+    ],
+    "sheets": 5,
+    "estimatedPurchaseCost": null
+  },
+  {
+    "name": "received.zip",
+    "sourceRevision": 4,
+    "digest": "22cc1281e395e2b6620653ae850b7a5d78cf56e496ad3ccee562d04c438e4834",
+    "dxfAreaM2": 10.924508397297002,
+    "csvNetVolumesM3": [
+      0.1747921343693593,
+      0.3932823023310583
+    ],
+    "sheets": 5,
+    "estimatedPurchaseCost": null
+  },
+  {
+    "name": "reopened.zip",
+    "sourceRevision": 4,
+    "digest": "22cc1281e395e2b6620653ae850b7a5d78cf56e496ad3ccee562d04c438e4834",
+    "dxfAreaM2": 10.924508397297002,
+    "csvNetVolumesM3": [
+      0.1747921343693593,
+      0.3932823023310583
+    ],
+    "sheets": 5,
+    "estimatedPurchaseCost": null
+  }
+]

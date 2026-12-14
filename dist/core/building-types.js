@@ -44,7 +44,7 @@ const commonInputs = (geometry) => [
   text('location','真实场地与资料来源','',false,'未填写时使用合成矩形场地，不能进行真实场地结论判断。')
 ];
 const definition = (id,name,description,geometry,types,inputs,program,tasks,limitations=[],strategy='horizontal') => ({
-  id,name,description,types:types.map(([slug,name,summary,defaults={}])=>({id:id+'.'+slug,name,summary,tags:[id,slug],defaults})),
+  id,name,description,types:types.map(([slug,name,summary,defaults={},specialistTasks])=>({id:id+'.'+slug,name,summary,tags:[id,slug],defaults,...(specialistTasks?{specialistTasks}:{})})),
   inputs:[...commonInputs(geometry),...inputs],tasks,program,strategy,
   capability:{level:'concept',geometry:'rectangular-space-draft',engineeringApproved:false,limitations:[...limitations,...defaultLimits]}
 });
@@ -102,6 +102,11 @@ export const BUILDING_FAMILIES = [
 
   definition('healthcare','医疗与公共卫生','患者、医护、物品与设备流程决定功能和专业协同。',[2,50,28,4],[
     ['hospital','综合医院','多科室与诊疗支持。',{careMode:'inpatient'}],['clinic','门诊诊所','诊室、等候与基础诊疗。'],['emergency','急救中心','急救、转运与处置协同。',{careMode:'emergency'}],
+    ['medical-dental-clinic','综合门诊与口腔诊所','普通门诊与口腔诊疗共用公共服务空间。',{careMode:'outpatient'},[
+      task('shared-triage','共用等候、分诊与无障碍路线核对','建筑与医疗工艺'),
+      task('dental-services','牙椅给排水、气源及吸引接口与设备表核对','给排水与医疗设备'),
+      task('instrument-route','器械回收、清洗与洁净物品路线核对','医疗工艺')
+    ]],
     ['rehabilitation','康复医疗','康复训练与治疗。'],['dental','口腔诊疗','诊疗单元与器械处理。'],['public-health','公共卫生机构','健康服务与检测支持。'],['infectious','传染病医疗','感染控制与隔离系统。',{isolationRequired:true}]
   ],[number('clinicalRooms','诊疗空间数',6,1,80,'间'),number('roomArea','诊疗空间目标净面积',42,15,300,'㎡',false),number('supportRooms','医护与物品支持空间数',3,1,24,'间'),select('careMode','诊疗模式','outpatient',[['outpatient','门诊'],['inpatient','住院'],['emergency','急救']]),boolean('isolationRequired','需要感染隔离',false,'只记录需求；不生成感染隔离、压差或洁污验证结论。')],
   [room('clinical','诊疗空间','other','clinicalRooms','roomArea'),room('support','临床支持','service','supportRooms',45),room('waiting','患者等候','lobby',1,72),room('staff','医护工作','office',1,48)],
@@ -209,7 +214,7 @@ function getEntry(typeId){const entry=TYPE_INDEX.get(typeId);if(!entry)throw new
 /** Returned copies prevent one project's form from changing global type defaults. */
 export function getBuildingType(typeId){
   const {family,type}=getEntry(typeId);
-  return clone({...type,familyId:family.id,familyName:family.name,description:type.summary,inputs:family.inputs.map(field=>({...field,defaultValue:type.defaults[field.key]??field.defaultValue})),tasks:family.tasks,capability:family.capability,strategy:family.strategy});
+  return clone({...type,familyId:family.id,familyName:family.name,description:type.summary,inputs:family.inputs.map(field=>({...field,defaultValue:type.defaults[field.key]??field.defaultValue})),tasks:[...family.tasks,...(type.specialistTasks??[])],capability:family.capability,strategy:family.strategy});
 }
 
 function validateInputs(typeId,input={}){

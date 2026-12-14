@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 from io import StringIO
 from pathlib import Path
 import tempfile
@@ -126,12 +127,90 @@ def inspect(path, expected_sha, unit_evidence=None, evidence_sha256=None):
             'candidateOnly': True, 'intakeReady': False, 'engineeringApproved': False}
 
 
+def read_project_dimensions(source, request_file):
+    with Path(request_file).open('rb') as stream:
+        data = stream.read(8193)
+    if len(data) > 8192:
+        raise ValueError('Project request is too large')
+    request = json.loads(data)
+    fields = {'format', 'schemaVersion', 'dossierId', 'documentId', 'sourceName',
+              'sourceSHA256', 'sourceBytes', 'sourceRevision', 'toolSHA256'}
+    if (not isinstance(request, dict) or set(request) != fields
+            or request['format'] != 'tensorarchitect-dxf-dimension-request'
+            or type(request['schemaVersion']) is not int or request['schemaVersion'] != 1):
+        raise ValueError('Invalid project request')
+    for key in ('dossierId', 'documentId', 'sourceName'):
+        if not isinstance(request[key], str) or not request[key].strip() or len(request[key]) > 500:
+            raise ValueError('Invalid project identity: ' + key)
+    if (type(request['sourceRevision']) is not int or request['sourceRevision'] < 1
+            or type(request['sourceBytes']) is not int or not 0 < request['sourceBytes'] <= MAX_BYTES):
+        raise ValueError('Invalid project revision or declared file size')
+    if hashlib.sha256(Path(__file__).read_bytes()).hexdigest() != request['toolSHA256']:
+        raise ValueError('Reader differs from the project request')
+    measurement = inspect(source, request['sourceSHA256'])
+    if measurement['sourceBytes'] != request['sourceBytes']:
+        raise ValueError('DXF size differs from the project request')
+    return {'format': 'tensorarchitect-dxf-dimension-readback', 'schemaVersion': 1,
+            'request': request, 'reader': 'ezdxf ' + ezdxf.__version__, 'measurement': measurement}
+
+
+def verify_readback(actual, reported_path):
+    with Path(reported_path).open('rb') as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise ValueError('Readback exceeds project document limit')
+    claimed = json.loads(raw)
+    def canonical(value):
+        return json.dumps(value, sort_keys=True, allow_nan=False, separators=(',', ':'))
+    if canonical(claimed) != canonical(actual):
+        raise ValueError('Readback differs from the fresh source measurement')
+    return {'status': 'source-readback-matched', 'sourceSHA256': actual['request']['sourceSHA256'],
+            'readbackSHA256': hashlib.sha256(raw).hexdigest(), 'engineeringApproved': False}
+
+
+def write_project_output(path, content, inputs):
+    destination = path.resolve()
+    if any(destination == source.resolve() for source in inputs if source):
+        raise ValueError('Result must not replace a source or request file')
+    temporary = tempfile.NamedTemporaryFile(dir=destination.parent, delete=False)
+    temp_path = Path(temporary.name)
+    try:
+        with temporary:
+            temporary.write((content + '\n').encode('utf-8'))
+        os.replace(temp_path, destination)
+    finally:
+        temp_path.unlink(missing_ok=True)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
-    parser.add_argument('--source-sha256', required=True)
-    parser.add_argument('--unit-evidence', type=Path)
-    parser.add_argument('--evidence-sha256')
+    binding = parser.add_mutually_exclusive_group(required=True)
+    binding.add_argument('--source-sha256')
+    binding.add_argument('--project-request', type=Path)
+    parser.add_argument('--verify-readback', type=Path,
+                        help='Compare a returned project JSON to a fresh reading of the original DXF')
+    parser.add_argument('--output', type=Path, help='Write the project result as UTF-8 JSON')
+    parser.add_argument('--unit-evidence', type=Path, help='Source-bound unit evidence for raw zero-INSUNITS measurement')
+    parser.add_argument('--evidence-sha256', help='Expected SHA-256 of the external unit evidence')
     args = parser.parse_args()
-    print(json.dumps(inspect(args.source, args.source_sha256, args.unit_evidence, args.evidence_sha256), ensure_ascii=True, allow_nan=False, indent=2))
-    raise SystemExit(2)
+    if args.project_request and (args.unit_evidence is not None or args.evidence_sha256 is not None):
+        parser.error('Project request v1 supports explicit header units only')
+    if args.output and not args.project_request:
+        parser.error('--output requires --project-request')
+    if args.verify_readback and not args.project_request:
+        parser.error('--verify-readback requires --project-request')
+    if args.project_request:
+        result = read_project_dimensions(args.source, args.project_request)
+        if args.verify_readback:
+            result = verify_readback(result, args.verify_readback)
+        output = json.dumps(result, ensure_ascii=True, allow_nan=False, separators=(',', ':'))
+        if len(output) + 1 > MAX_BYTES:
+            raise ValueError('Readback is too large for a project document')
+        if args.output:
+            write_project_output(args.output, output, (args.source, args.project_request, args.verify_readback))
+        else:
+            print(output)
+    else:
+        print(json.dumps(inspect(args.source, args.source_sha256, args.unit_evidence, args.evidence_sha256), ensure_ascii=True, allow_nan=False, indent=2))
+        raise SystemExit(2)

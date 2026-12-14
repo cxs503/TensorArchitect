@@ -1,5 +1,11 @@
 # Ongoing architectural design platform work
 
+## 工程验收分支与主线同步（2026-12-14 UTC）
+
+PR [#329](https://github.com/cxs503/TensorArchitect/pull/329) 将本机工程验收分支 `b404fde` 与 `0c717e1` 合入 `eee7079`，随后同步 `7d50d44` 新增的三层结构刚度反馈脚本和证据。WP-005/006 的重复路径已去重。仅供校审的装修候选先排除正式计量，横向开孔梁沿用解析计量。WP-002/004 使用当前项目依据或旧任务的本地关联校验返回内容，统一处理找不到项目任务、任务不符和项目内 404。测试额外模拟返回同 ID、异项目的任务，确认工作区不会显示该任务。
+
+此前 [分支 CI](https://github.com/cxs503/TensorArchitect/actions/runs/49043236201) 在跨项目任务断言失败。合并 #327 后本机执行 `npm test` 通过 2,532 项，`python -m unittest discover -s tests/project-acceptance -p 'test_*.py'` 通过 144 项，`node scripts/validate-project-continuity.mjs` 通过 23 项。结构惯性、装修预算、光链路、DWG、装修候选与 BIM 几何六套专项共 52 项通过。首次规划检查发现两个重复路径，去重后 `npm run plan:check` 和 `npm run plan:render -- --check` 通过。下一步按最新 PR 的全量 CI 复核同版打包与交付，专业签认及生产发布另行处理。
+
 ## Review-only covering receiving (2026-12-14 CST)
 
 Integration #264 claim 7685355849, fixed base ace3c947094116c8739df2f11354f7892dff5ae2. Native candidate-only extrusions retain source-reference fields and same-level space identity, IFC4 covering class and editable geometry; no approved material, quantity or complete budget. Long STEP X2 decode uses bounded nonrecursive validation, rejects overlapping delimiters. Atomic edit cannot recategorize a retained candidate ID. Formal measurement/cost blocked; independent valid line items retained. Public synthetic focused Node regression and construction workflow passed; combined local measurement/UI regression 49/51, missing IfcOpenShell and fake-indexeddb. Full exact PR CI and receiving acceptance remain required. No private data or publication.
@@ -7,6 +13,12 @@ Integration #264 claim 7685355849, fixed base ace3c947094116c8739df2f11354f7892d
 ## Standalone schedule receiving (2026-12-13 CST)
 
 Integration #264 claim 7666193459, fixed base 6f591a108826b1256bbd5c614c428903ea4472d5, exact push CI 49059039116 six jobs successful. Shared production drawing writer emits visible full input digest, table ID and row/column-group/continuation identity without changing cell strings or pagination. Actual local Node22.16.0 49/49 focused regression and 17/17 additional drawing regression, plan check/render check passed. Independent ezdxf 1.4.4 reads 14 synthetic DXF (11 table pages), 361 unique cells / 367 including repeated columns from native CAD text and grid, 56 row markers including one continuation, no SVG used; edit/save/reopen and four negative checks (missing sheet, missing marker, wrong row marker, wrong input SHA) passed. Prior cross-page evidence and failure preserved. Evidence docs/work-packages/WP-006/standalone-schedule-receipt-20261213.json. Full precise PR CI and professional native DWG/font/print acceptance still required. No private data, Exchange lease, model approval or deployment.
+
+## 本机工程成果与 GitHub 主线集成
+
+以 GitHub 主线 `5e01031` 和本机已验证提交 `01a8a3f` 为两条来源。保留主线的送回风耦合、新增生产工具、量表、钢筋协调候选和模型空间图，以及本机的实测工程资料、任务校审、CAD 收件和缺项计量。对于有历史来源的装修任务，交付和接收按同一来源摘要核对；钢筋候选在接收端沿用发布时的角色与来源回执。
+
+门诊 r3、r4 和工作台实收的 r4 三份生产交付各含五张图，同版完整包与自动 CAD 分包生成的 15 对 DWG 逐字节相同。独立项目库从 r25 接续到 r37 并重取十三份引用。专业接收仍待取得。[门诊复核记录](work-packages/WP-006/clinic-cad-batches-20261210/README.md)
 
 ## Current reinforcement candidate finite-envelope review (2026-12-13 CST)
 
@@ -88,6 +100,51 @@ During this work #255/#256/#257 were merged on disjoint paths. #255/256 exact pr
 Integration claim [#253](https://github.com/cxs503/TensorArchitect/issues/253), exact main `884f723d5b8be8501524ac348a6a60429a4f3414`. Main CI [48931421057](https://github.com/cxs503/TensorArchitect/actions/runs/48931421057) completed with four supporting jobs successful, verify failed and publisher skipped. Actual downloaded validation artifact 16598297754, 10036088 bytes, SHA256 909f446aeb0201708b4aeff2dd949fe98bc08265d4a7488b8fb9620340505f33; ZIP CRC clean. Actual TAP 2324 passed / 1 failed: sole failure in specialist-test-registration.test.mjs lists structural/coupled-plate-wall-action-schedules.test.mjs and electrical/radial-backup-duty-delivery.test.mjs as unregistered. Actual CI log also confirms all 119 DXF intake Python tests passed, including #252 reviewed-floor delivery. Add exactly two static imports to existing root suites; no solver or threshold changes. Preserve all earlier test entries and failure records. #250 and #251 were merged before integration registration; do not treat specialist merges as full acceptance. The new suites require exact full CI execution on this proposed tree; no claim of native local full test execution, verified new main or release.
 
 Coordination: #247 radial route specialist delivery and #251 backup event table share the declared two-floor public fixture; #251 reports backup thermal screening non-demonstration at A (149.16% of supplied capacity), to preserve correction status on same current-BIM production integration. #250 multi-case plate/wall schedules are specialist outputs pending shared task/object/drawing binding; #252 provides admitted reviewed DXF to native editable model, not the private actual project. #249 remains the separate integration claim for closed hoop production; avoid shared path overlap. Factory Exchange remains unverified: no exchange labels/eligible issue or github_exchange implementation found on checked public TensorPlatform main 8d1549097fe3f17124909393ee5c1f6bf8c92120; no fabricated lease/replay/pilot issue. No private inputs, release-policy changes or deployment attempts. Full current-source gates and existing activation restrictions remain.
+
+## 2026-12-10 · CTR 坡道墙四版原生 DWG
+
+原生出图入口现可接收平台 BIM 剖面的空布局块及 TA_BIM 数据。在 CTR 四个模型修订上重建并逐字节核对历史图纸，四张原生 DWG 保留 315 个图元及其构件关联。独立原生回存与打印实测 W4 从 254 到 304.8 mm，W5 为 203.2 mm。FreeCAD 自身文件保留边线和六条文字，常规返存 DWG 后文字和毫米声明丢失。CTR r124 由独立项目库重取十份引用。SCN-006 仍待实际 SKP、自动分包和责任方接收，累计按范围验证 10/18。[复核记录与命令](work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md)
+
+## 2026-12-10 · 门诊 SF-1 测试页与送风管网联算
+
+已核对并同步公开主线 644c536 的 #128 风机与树状送风管网实现及测试。专项 7 项和根机电回归 93 项通过。SF-1 原始测试页给出 3100 / 3000 L/s，设计与实测相差 −3.23%；实测压力未填，全压曲线与支路阻力待补。原 r22 项目追加两份 PDF 与技术记录，r25 收件重新下载并核对两份工作簿及三个新增文件，登记需补资料。SCN-008、009 仍待验收，累计 10/18。后续核对 CTR 原生 BIM 剖面通过 DWG 接收时的对象关联和显示范围。[复核命令与证据](work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md)
+
+## 2026-12-10 · 林肯公园中断恢复、用量和部分出图
+
+SCN-007 已按两条登记条件在本机验证，主规划累计 10/18。实际消费者中断后保留同一模型回执，几何提交与模块复用同步持久化；回执写入前中断的调用在真实租期过后记录未知用量。两版共四张原生 DWG 已独立解码，部分交付保留首张，r61 原项目的 12 份新增附件逐项读回。与此前 CTR 两客户端恢复的持久数据库和对象逐项交叉核对。专项 Node 回归 49 项通过。复验命令见下列记录。后续先核对真实 CTR 原图的 DXF 转换范围，四张带 BLOCKS 段的剖面目前被拒。生产执行器、对账与责任专业签认仍须另取证。[运行与边界](work-packages/WP-009/lincoln-park-agent-recovery-20261210/README.md)
+
+## 2026-12-10 · 门诊吊顶分层计量与风机工况
+
+公开 #130 和 #131 的专业回归已接入根测试入口。门诊 2C06 原生房间在装修工作台按实际 IFC 吊顶结构计量，16 mm 面板和 36 mm 未具名构造层合计 0.568074437 m³。四份交付包已独立读回，采购损耗和价格缺项分别留空。RAF-1 的移交数据尚缺全年电耗所需曲线及逐时工况。累计 8/18 个场景按原范围验证。[材料来源、复算及风机依据](work-packages/WP-015/clinic-ceiling-material-20261210/README.md)
+
+## 2026-12-10 · CTR 楼梯六处连接的页内校审
+
+A503 的送审版、结构校审版和致总包版共 18 处引文可定位到各自的节点。已在同一 CTR 项目 r117 的独立资料库重新核对六份计算源码对应的九个比值、现场报告所附原照、114 份附件与 64 条复核。现场吊件补装、楼梯成品尺寸和新成果专业签收仍待查证。主规划场景按原范围仍有 8/18 已验证。[原图、数量及现场证据](work-packages/WP-016/ctr-stair-connections-20261210/README.md)
+
+## 2026-12-10 · CTR 模型的团队作业重提与恢复
+
+团队页面在本机文档跳转后可恢复此前读取的云端版本；作业提交带有可在刷新后沿用的请求编号。修复同一次断线提交重复建单，以及打开团队模型后丢失版本关联。用 CTR 两版真实模型核对版本冲突、后台租约和独立结果，按各自 SHA-256 区分历史和现行结果。SCN-007 的通用 Agent 依赖、计费及生产环境仍待验收。[运行方法与边界](work-packages/WP-009/ctr-cde-recovery-20261210/README.md)
+
+## 2026-12-10 · CTR 同一消防场景的跨专业资料复核
+
+两版 A020、A021、历史审查函与消防 RFI 已按单一场景关联到八个专业任务。r107 的 104 份附件和 45 条复核可在新资料库恢复；九条场景引文均可回到原件。场景通过只适用于相应任务的该场景，未解决记录在依赖任务中保留。SCN-003 已登记资料链路证据，系统性能、专项签发、联动试验与正式接收仍待工程责任方核定。累计 8/18 个场景按登记范围验证。[原件、限制和收件依据](work-packages/WP-016/ctr-life-safety-20261210/README.md)
+
+## 2026-12-10 · 送风树状支路及矩形净空计算
+
+公开 #128 和 #129 的两个专项测试已登记在根回归入口。三组送风工况对独立节点方程的最大流量差为 1.78e-15 m³/s；101 组有限矩形包围体对独立线性规划的分类一致。主规划工程验收仍为 8/18，实际项目工况、专业签收及正式部署分别核验。[范围及独立对照](work-packages/WP-018/pressure-clearance-integration-20261210/README.md)
+
+## 2026-12-10 · CTR 消防开孔的同版模型、剖面和计量
+
+CTR 原档案已收到 B4 局部梁段两版原生模型及核对记录，r102 有 99 份附件和 36 条复核。按 45 in 技术截取范围，两孔减少净木材 0.001216249962 m³。IFC 精确实体、DXF 剖面、施工工作台重算和独立资料库回读对得上同一构件及版次。开孔梁排除于等截面杆件法，实际费用、整梁结构及新成果专业签收待证。SCN-004 补入部分验收证据，主规划仍有 8/18 个场景通过范围验收。[模型、独立复算与资料收件](work-packages/WP-016/ctr-b4-geometry-20261210/README.md)
+
+## 2026-12-10 · CTR 消防喷淋穿梁历史答复
+
+已在同一 CTR 档案恢复两版 S211、FP.02 和 RFI 1。四份原件的 SHA-256 与出处可查。原工程的 2020-04-24 答复、答复人及日期分别位于第一页的文字批注；平面截图在一条图章批注中。项目复核现在可按原件、页序、批注编号及引文重新验证可见文本批注。r89 的 86 份附件、33 条复核及所有新增引文均在第二个 Chromium 资料库恢复。41 项 PDF、资料和报告专项检查通过。历史专业意见留在其原适用范围，平台本次成果仍待签发与接收。继续核对真实几何变更、结构适用性及各专业接口。主规划范围验收仍为 8/18。[RFI 与独立收件](work-packages/WP-016/ctr-lvl-rfi-20261210/README.md)
+
+
+## 2026-12-10 · 综合门诊与口腔诊所的范围验收
+
+SCN-012 已按登记范围验证，主规划累计 8/18 个场景有范围验收。既有门诊档案沿用原项目身份，新增类型复用既有类型合同并带出三项专门校核任务。建筑 IFC 的三种浏览器导入方式均保留 3,298 条源记录，七间可编辑空间完成面积复算、平面图、IFC 和全新资料库恢复。两份 COBie 表共指向同一组七间房，表列净面积均为 81.612 m²，轮廓复算为 74.990952 m²。七条 BCF 议题待责任方核定。工程团队仍需完成其他场景真实验收、校审签收和受限部署。WP-017 保持进行中。[原件、逐房核对及浏览器实测](work-packages/WP-017/clinic-scale-20261210/README.md)
 
 
 ## Objective and authorization
@@ -209,6 +266,132 @@ Integration claim [#158](https://github.com/cxs503/TensorArchitect/issues/158), 
 ## Current BIM supply fan and radial network production slice (2026-12-11 CST)
 
 PR #128 was merged at `644c53680142a9ca94a46aa941d4c1c215ceb648`; the existing fixed-speed fan and pressure-driven tree solvers are reused unchanged. Claim [#132](https://github.com/cxs503/TensorArchitect/issues/132) adds an explicit current-model mechanical-system task with full project SHA, exact selected object identities, box-face port evidence, directed straight hollow duct geometry and supplied loss/flow/curve provenance. A failed service or model revision cannot supply a usable downstream result. The public synthetic asymmetric network yields 2.489112913154612 m³/s and 58.51478478075647 Pa. Local exact relevant baseline blobs matched; 5 new tests and 146 combined regressions passed, 11 existing solver tests passed, all 86 package manifest hashes and 7 DXF edit/reopen checks passed. The first combined run could not import the pre-existing footprint test because `fake-indexeddb` is absent in the recovered source snapshot; complete CI remains required. See [evidence](work-packages/WP-004/fan-tree-production-20261211.json). This does not establish actual ports/fittings, full network or annual motor energy, code approval, native receiving or live deployment. Physical source, load and professional-review conditions remain outstanding.
+
+## CTR south-wall lintel quantities on two engineering revisions (2026-12-10 UTC)
+
+The 34 beam members and two original-referenced section sheets give 1.90500 and 1.69545 m³ between the support centres. The structural gravity model adds the corresponding volume to its overlying wall allowance. Both construction workspaces keep the same beam identity, report a missing default section and export the remaining sheets and revision-bound bill independently. The fee worksheet estimates design services for multiple basement lintels. Project construction rates and contractual receiving remain open. [Source rows and independent IFC, DXF and bill checks](work-packages/WP-015/ctr-lintel-quantity-20261210/README.md).
+
+## CTR design-basis revision history and calculation review (2026-12-10 UTC)
+
+The CTR project pairs its May and July REScheck wall assemblies with separate same-revision calculations and page-2 technical review citations. The intake records the former basis, affected tasks and historical review. Each review can verify its calculation digest after receiving the archive. Both remain pending professional disposition. [Case and independent archive reader](work-packages/WP-008/ctr-basis-history-20261210/README.md).
+
+## HABS stair survey sheets and independent scale controls (2026-12-10 UTC)
+
+WP-007 / WP-016, partial SCN-002 / SCN-006. The intake download reads a received single-view survey scan, verifies the project revision and original bytes, calibrates two axes, and evaluates a separate labelled dimension. Its optional DXF carries millimetres, original and selection digests, and the scale-check disposition on every line. The Emley–Wilde House archive gave independent discrepancies of −10.49 mm and −13.52 mm on two source sheets against a 6.35 mm tolerance. Both are preserved. The real stair turns through three directions, and the bounded half-turn editor explains that its measured evidence can remain in the intake. The receiver restored eleven records and three technical reviews. See [source selections and independent readback](work-packages/WP-007/habs-stair-readback-20261210/README.md). The full SCN-002 still needs a compatible all-stage project or further verified geometry support. The regulatory and contractual receiving dependencies remain open.
+
+## CTR persistent project and compatibility migration (2026-12-10 UTC)
+
+WP-002, SCN-001. The CTR r54 dossier and r5 ramp-wall BIM passed cross-area navigation and full Chromium process restart on the same browser profile. The replay retained all 53 originals, 22 reviews, 2 intake calculations, two saved engineering revisions, an unapplied draft, two numeric comparisons and the production migration snapshot. Both legacy and production views recomputed the south lintel. Production input and result hashes matched across the restart. The original compatibility-format file was assembled from the real project inputs for this test. The independent lintel has no host in the ramp-wall BIM. See [execution and boundaries](work-packages/WP-002/ctr-continuity-20261210/README.md). Seven of eighteen scenarios have scoped evidence. Contractual receiving, professional sign-off and production deployment remain external.
+
+WP-007, WP-014 and WP-016. The local integration includes the time-selectivity regression registration from PR 119, explicit DXF grid-unit and symbol-basis checks from PR 120, and the bounded IT metallic second-fault solver from PR 121. The root electrical suite includes the new solver tests. All 81 root electrical and 81 project-acceptance Python cases passed. The grid and electrical checks do not establish project compliance. The next open cross-discipline work includes change impacts, refreshed outputs and pricing in SCN-004.
+
+## Original south-lintel load geometry and source-controlled gravity comparison (2026-12-10 UTC)
+
+WP-007 / WP-010 / WP-016, scoped SCN-003 / SCN-006 / SCN-008. The project download includes a dossier-bound reader for a specified 3D DXF polyline and separate load basis. It preserves the geometric and declared loaded lengths and every original vertex handle. The CTR December data match an independently parsed archive of 1,264 lines and 108 oriented faces. The archived horizontal load distributes 132.489 kN over 18 vertices. The earlier November beam and original XC internal-force CSV separately support a same-project gravity comparison. The occupancy-specific 40/100/150 psf sensitivity changed the governing gravity combination. Gravity source applicability, horizontal-load tributary length, field installation and recipient acceptance remain open. [Sources, limits and numerical checks](work-packages/WP-016/ctr-lintel-load-path-20261210/README.md).
+
+## Issued HVAC service-door change and receiving PDF review citations (2026-12-10 UTC)
+
+WP-003 / WP-007 / WP-008 / WP-016, scoped SCN-003 / SCN-006. A project review can bind a quote and physical page to the original PDF and its SHA-256. The receiver reopened the same project in a separate browser. Seven citations were independently read back across three A700 schedules, the preliminary HVAC section, A405, REScheck and page 94 of the 172-page issued structural book. The 2019 project instruction and January 2020 model update correspond to 19 nominal U27 service panels on both later door schedules. Exterior louver free area and professional acceptance remain open. [Project record and independent checks](work-packages/WP-016/ctr-panel-citations-20261210/README.md).
+
+The local integration also carries upstream #116 (nominal DXF wall-strip footprint intersections) and #117 (explicit internal grid-aligned rectangular openings in the wall membrane). The project tool download includes both DXF readers and their dependency. These numerical and geometry checks have separate scopes from the CTR architectural evidence.
+
+## CTR issued structural calculation book and native wall-strip resistance (2026-12-10 UTC)
+
+WP-011 has entered implementation. The structure tab accepts an explicit strip specification and its original source, checks current project/wall/revision/geometry, and exports signed moment bounds at supplied reference axial forces. The recovered 172-page June 30 report gives 250/200 mm in east wall tables 28 and 32. Drawing-normalized CTR revisions 2 and 5 produced ±49.7932 → ±59.9341 kN·m for the lower one-metre strip at zero axial force and ±39.2630 kN·m in both upper strips. Constitutive limits and unchanged reinforcement are comparison assumptions. The independent integration, four actual browser runs, five linked original downloads and remaining engineering conditions are [recorded here](work-packages/WP-011/ctr-wall-strip-20261210/README.md). The source-revision 18 project keeps all eight older technical opinions. The real load pairing, wall extent/detailing and responsible professional/recipient signatures remain open.
+
+Local integration incorporates the published changes for unitless DXF linear measurements (#112), uniaxial section resistance (#113) and first IT earth fault (#114), based on bbf0716. The published IT tests now run through the common MEP regression. Raw DXF measurement with a hashed unit record is available in the offline tool bundle. The original project request v1 still requires explicit units in its DXF header. No CTR electrical earthing scheme was inferred. The scope of the 18 acceptance scenarios is unchanged.
+
+The integration also includes #115 at 78053a1, based on published main 9202074 after #109 merged. The original TN-S solver and its test/evidence files match that public merge byte for byte. The MEP wrapper runs the new four-case time-selectivity regression including 250 independent envelope comparisons. The two-series-device, same-fault-current calculation needs manufacturer curves, a project fault-current interval and a coordination margin. No CTR equipment suitability is claimed.
+
+## CTR issued ramp-wall change and conditional approval (2026-12-10 UTC)
+
+WP-007 / WP-015 / WP-016. OpeningDesign / CTR issue 79 documents a real GC preference and structural response changing the lower ramp wall from the 10-inch schedule to 12 inches, with 8 inches above. Recovered public S202 CAD/PDF sources, both November issues and the July 2020 sheet listed on the digitally signed conditional approval index. Four native project/source snapshots preserve the original files and technical review history. From the same stable BIM wall identities, model revisions 2–5 reproduce 0.2540 → 0.3048 m³ per square metre of lower wall and an unchanged upper-wall quantity. Independent IFC solid and DXF checks and the standard source-bound CAD dimension reader were executed. The historical approval applies to the indexed project set. The archived revision-1 structural input still calls for 10 inches. Version-matched structural strength checks and actual receiving-party acceptance of the platform outputs remain open. See [the scoped evidence](work-packages/WP-016/ctr-ramp-change-20261210/README.md).
+
+## Clinic equipment identity and project-bound review originals (2026-12-10 UTC)
+
+WP-003 / WP-007 / WP-016, bounded SCN-003 / SCN-006 / SCN-008 / SCN-011. The project tools now compare explicitly selected COBie component names with direct IFC occurrence marks and keep alternate candidates separate from the GUID linkage. In both original clinic workbooks AHU-1 points to an electrical occurrence marked AHU-2. Two discipline models contain distinct occurrences marked AHU-1. A technical A3 overlay and metre-based DXF preserve their real coordinates. The existing intake review form now binds selected original document IDs, preserves stale drafts for inspection, and lets a receiver download the linked bytes from the review itself. The earlier browser replay attempted to refresh during restore navigation. A later burst of ten immediate native downloads delayed the report download. The final replay waits for restoration and paces the read-only downloads. [Project inputs, review procedure and scope](work-packages/WP-016/clinic-equipment-review-20261210/README.md). Formal design change, engineering signatures, client receipt and production release remain separate external dependencies.
+
+## Current source distribution and independent residual-mass check (2026-12-10 UTC)
+
+WP-009 / SCN-010 and SCN-015. The public build and the two published source ZIPs were read from the official origin for release 2d17e0ee-a0ea-4735-a36a-ea342537992b, revision 40f960e. The offline restorer matches that Git revision. All 1,226 manifest entries match their lengths and hashes. A second restore preserved all bytes, inodes and modification times. All 230 runtime hashes match the archive. Comparison to Git found 987 byte-identical tracked members, 14 differing tracked members (two source download links and twelve validation reports), and 225 archive-only members. The live bytes of both pages match the archive. The public Agent status reports a configured model and storage and an unconfigured module runtime. Goal creation and continuation are unavailable on this release. [Offline comparison](work-packages/WP-009/source-40f960e-20261210/verification.json) and [public read-only observations](work-packages/WP-009/source-40f960e-20261210/online.json).
+
+WP-010 / SCN-008. Public PR 111 integrates a signed residual-mass correction for explicit wall, plate and frame models. A separate SciPy generalized eigensolve on the same assembled matrices checked 12 synthetic combinations across two wall axes, two meshes and three global excitation directions. The largest correction-vector difference relative to the full static response was 2.81e-10. On the PR's own source the root registration check rejected the missing TT regression. The combined tree carries the earlier TT registration and reaches every specialist suite. All 16 tests of the structural entry and its dependencies passed. The park-runner, module runtime and cloud snapshot regressions passed 78/78 on the local workerd executor after enabling loopback sockets. Actual cloud execution, a project design change, professional checking and receipt remain open. [Numerical methods, inputs and results](work-packages/WP-010/residual-mass-independent-20261210/scipy.json).
+
+## Issued O&M documents in the clinic's two original COBie stages (2026-12-10 UTC)
+
+WP-007 / WP-016, scoped SCN-003 / SCN-006 / SCN-011. The project intake tool bundle now checks each Document row and its source workbook target against the published O&M ZIP with an explicit SHA-256. The clinic archive contains 497 files. Of 675 handover references, 532 have exact paths, 105 require a case-insensitive lookup and 38 have no matching file. Four members are unreferenced. Both original riser drawings and the technical review joined the same project and could be restored in a second browser. Direct OOXML, PDF and ZIP checks covered 4,108 PDF pages and all project sources. The archived stage labels and changed equipment fields do not establish a commissioned design modification or professional receipt. [Original sources, independent findings and replay](work-packages/WP-016/clinic-om-receiving-20261210/README.md).
+
+The private integration also includes the published PR heads for #108 (TT suite registration), #109 (explicit TN-S fault envelope) and #110 (selected finite DXF grid intervals). The first head has the same registration as the previous local fix. Targeted native suites passed on the latter two changes. Their separate public-head registration gates were reproduced, and the combined local MEP wrapper now includes the existing TN-S regression. The finite-grid reader and its dimension helper ship together in the offline project tool bundle. [Recorded upstream hashes and checks](work-packages/WP-014/tns-registration-20261210.json).
+
+## Stair stone finish quantities tied to an issued drawing revision (2026-12-10 UTC)
+
+WP-002 / WP-006 / WP-015 / WP-016, scoped SCN-001 / SCN-002 / SCN-008. The photo workbench now measures each modelled tread and the intermediate landing by its horizontal stone profile. The A3 cover, full-book DXF and itemized JSON use the same drawing snapshot. The JSON includes source parameter provenance, object IDs, the saved revision ID and a SHA-256 digest of its project and drawing settings. Unapplied edits and stale-tab writes block the issued JSON. Reopening a historical revision reproduces the issued quantity.
+
+The original stair index yields 16.50 m² using its provisional dimensions. A separate synthetic case yielded 16.50, 17.58 and 19.02 m² as the modelled width and step counts changed. Independent OBJ surface measurements, DXF and A3 readback verify the four outputs. See [quantity evidence and repeatable checks](work-packages/WP-016/stair-finish-quantities-20261210/README.md). Survey, professional review, pricing and the contractor's scope remain open.
+
+## Receiving current and historical stair photographs with their drawings (2026-12-10 UTC)
+
+WP-002 / WP-003 / WP-006 / WP-016, scoped SCN-001 / SCN-002 / SCN-006. The photo workbench can now export an optional private ZIP containing the current case, retained drawing revisions and their available source photographs. A new receiving browser checks file contents and revision references before showing a restore preview. A missing original remains individually identifiable. The earlier parameter-only JSON still restores through the same control.
+
+Two synthetic images with the same file name were recovered against their respective revisions in an independent browser. The receiver regenerated twelve A3 pages. Model-space DXF dimensions reproduced the two assumed stair heights (4,200 and 4,480 mm) and flight widths (1,500 and 1,600 mm). The historical real stair case has eight observations, including two unlocated ruler photos. The original site files, verified dimensions, professional review and delivery receipt were unavailable in this verification. [Browser replay and independent drawing readback](work-packages/WP-016/photo-case-evidence-20261210/README.md).
+
+## Technical receiving of frozen project stage ZIPs (2026-12-10 UTC)
+
+WP-004 / WP-006 / WP-008 / WP-016, REQ-008 and REQ-026 through REQ-029, scoped SCN-003 / SCN-006 / SCN-017. The production delivery panel now reads an existing ZIP in a separate browser and returns a receipt binding its file bytes, frozen baseline, model, calculation tasks and drawings. The sender's displayed ZIP SHA-256 can pin a specific issue. Previous receipts clear on input changes, and the receiver distinguishes internal consistency from an independently matched issue. Current correction requests and older report-only reviews remain visible.
+
+Two fresh room packages crossed the 2.70 m clearance target following a 60 mm change to the floor-finish condition. Four drawings per issue, actual IFC room dimensions, DXF section lines and the two unchanged CNY 4,060 subtotals were independently checked. Twelve older project deliveries also reopened. A different version and mixed calculation books, SVGs and DXFs were rejected in the scoped checks. See the [receiving records and replay](work-packages/WP-016/stage-receiving-20261210/README.md). Issued client sources, same-version professional deliverables, the recipient's actual sign-off and production activation remain external. The local baseline incorporates public changes through 2a49a5c. Its TT earth-loop suite initially failed the root registration gate (1,847 passed, one failed). The standard MEP wrapper now runs the existing TT suite. See the [preserved failure](work-packages/WP-014/tt-suite-registration-20261210.json).
+
+## Replace a reviewed source IFC inside the same BIM document (2026-12-10 UTC)
+
+WP-006, WP-007 and WP-016, partial SCN-003, SCN-006 and SCN-017. Previously the clinic's existing issue prevented removing its old model, direct replacement rejected the new model ID, and saving both complete reference registers exceeded the portable document limit. The reference-model card now previews a source revision, compares original GUIDs, preserves placement and links issue and reinforcement host references to the new STEP IDs. The persistent receipt and existing document library retain the old and new source identities. Missing issue or host references block the transaction. New editions have no automatic effect on the issue disposition.
+
+One Chromium document retained its project and document IDs through model revisions 4, 5 and 6. The 25 equipment references and the existing QA comment survived the IFC change. An explicit subsequent BCF update selected 24 objects. Three actual A3 sheets, two COBie stages, saved-revision hashes and both restored historical contents were independently checked. See the [source, scope and reproduction record](work-packages/WP-007/clinic-ifc-revision-history-20261210/README.md). The original building and its consultant simulation still require a real commissioning party's change, professional drawings and receipt. The current integration includes the public optical test registration at `49c4f38` and removed the earlier local duplicate registration.
+
+## Project-bound issue locator drawings for federated IFC (2026-12-10 UTC)
+
+WP-006 and WP-016, REQ-027, REQ-028 and REQ-029, partial SCN-003, SCN-006 and SCN-017. Selecting an IFC coordination issue previously failed at the drawing boundary. The BIM coordination page now downloads a scaled A3 SVG, millimetre DXF, object register and digest-bound drawing index for the current document and issue. Storey drawings accept explicitly selected reference geometry in its actual world placement. The issue locator projects all its referenced storeys and identifies every object individually, including co-located objects. Missing geometry stops an incomplete issue sheet.
+
+On the clinic, the original and simulated revised issues printed 25 and 24 numbered objects at 1:300. Each projected line was checked in both directions against an independent OpenCASCADE reading. The 24 shared devices retained their coordinates. The [work-package record](work-packages/WP-006/clinic-issue-drawings-20261210/README.md) distinguishes the software revision, actual browser downloads, independent readback and pending professional review. Formal construction drawings and a commissioned change remain outstanding.
+
+## Receiving revised BCF topics and preserving branch comments (2026-12-10 UTC)
+
+WP-006 / WP-008 / WP-016, REQ-026 / REQ-028 / REQ-029, partial SCN-003, SCN-006 and SCN-017. Reimporting the earlier clinic BCF originally erased a saved comment and regressed its status. The delivery page now reconciles topics and comments by their BCF UUIDs and exports the input digest, actual saved revision, applied fields and conflict diagnostics for each receipt.
+
+A QA-only reclassification of one published electrical product left its exact world mesh and 15 incoming IFC references intact. Both unchanged 5,071-row schedules gained one exact-class match. A browser received six packages, reopened the project and exported one in-progress issue with 24 remaining references and all three independent comments. An independent reader checked every row against five source models per revision, 20 BCF XML members and all six receipts. See the [inputs, reproduction commands and scope](work-packages/WP-006/bcf-revision-receiving-20261210/README.md). The next external step is the responsible discipline's disposition against its issued project revision. All 25 original discrepancies remain open in the source review. Scenario and deployment status remain pending.
+
+## Federated COBie component review and scoped IFC geometry (2026-12-10 UTC)
+
+WP-006 / WP-007 / WP-016, REQ-003 / REQ-004 / REQ-028 / REQ-029, partial SCN-003 and SCN-006. A project intake archive carried seven originals from the published clinic. Two COBie Component sheets each yielded 2,828 unique GUID and class matches across five IFC sources. The 25 differing equipment classes are linked to an open BCF issue. The bounded geometry selection in the existing BIM import preserves the full source product register and marks represented products outside the requested geometry scope. World-coordinate bounds on the 25 selected meshes agreed with OpenCASCADE within 1 mm.
+
+The [work-package record](work-packages/WP-007/clinic-federated-cobie-20261210/README.md) includes the unchanged full-import failure, recovery, source identity and receiver checks. Run the project tool `scripts/project-acceptance/cobie-component-readback.py` against the original downloaded intake archive. Exact-class conflicts, absent or invalid identifiers, commissioned design changes, responsible party resolution/signature and deployment remain open. No project acceptance status changed.
+
+## Project-bound linear DXF dimension receiving (2026-12-10 UTC)
+
+WP-004 / WP-007 / WP-016, REQ-003 / REQ-004 / REQ-008 / REQ-027 / REQ-029, partial SCN-003 and SCN-006. From a saved DXF, project intake downloads the exact source, document identity, digest, version and Python reader. Returned candidate measurements can be reopened from the project archive. The native replay checks the entire returned measurement against a fresh reading of the drawing.
+
+Two QA drawings derive from the actual floor geometry of room 1C18 in the published redacted clinic. Both measure 11.476 × 8.276 m. A single text override changes the printed width from 11476 to 9999 mm. Chromium exercised both revisions, stale report rejection and independent browser restoration. LibreCAD printed both A3 sheets. FreeCAD's built-in DXF path preserved outline bounds on FCStd reopen and produced no editable dimension objects. The [source and receiving record](work-packages/WP-007/dxf-dimension-receiving-20261210/README.md) distinguishes this technical replay from the outstanding commissioned change, operator review and formal receipt.
+
+## Redacted built clinic IFC and COBie receiving (2026-12-10 UTC)
+
+WP-006 / WP-007, REQ-003 / REQ-004 / REQ-028 / REQ-029, SCN-006 (partial). A public, source-attributed architectural IFC exposed a vertex-cap failure and a second failure saving an otherwise portable model. A real Chromium import, project download and reopen recovered all 3,298 source objects. All 691,107 indexed triangle corners matched the tessellator in order. Independent world bounds matched within 1 mm on all 3,258 represented objects. The two issued COBie workbooks identify 267 of the 269 spaces by GUID; an open BCF topic selects the two unmatched model spaces. BCF viewpoints enable space visibility when spaces are selected. The underlying sheet-to-object association remains open.
+
+The normal regression suite includes mesh indexing, BCF space visibility and the UTF-8 persistence limit. Run the two independent replay commands from the [work-package record](work-packages/WP-007/clinic-ifc-20261210/README.md) with the original source files and browser download. Private integration and public receiving evidence are separate from the commissioned design change, drawings, professional review, signed receipt and authorized deployment still required. SCN-006 remains planned.
+
+## Project delivery of version-bound review opinions (2026-12-10 UTC)
+
+Local integration candidate based on `b1e56b5`, scoped to WP-006 / WP-008, REQ-026 / REQ-029 and SCN-017. The existing production workbench and stage export now show each current change request. The JSON index carries every original opinion and its reviewed result digest. The portable HTML and CSV distinguish current from historical records and retain separate opinions on the same result. The standalone CSV keeps its original first five columns.
+
+The [six-case receipt](work-packages/WP-006/stage-review-20261210.json) records the model change, change of calculation basis with equal flow, restore and parallel decisions. A Chromium render of each exported index verified the visible text and expansion of historical records. Each case preserved 24 technical output files byte for byte across this fix. The focused suite passed 68 tests, the full Node suite passed 1,761, and both planning checks passed. This local candidate uses synthetic inputs. Public integration, formal activation, private-project professional review and receiving are pending.
+
+## Selected room floor and ceiling quantities in project delivery (2026-12-10 UTC)
+
+The local candidate builds on PR #95 at `ad67990` under WP-004, WP-006 and WP-015 (REQ-009 / REQ-021 / REQ-023 / REQ-029 / REQ-032 and SCN-003 / SCN-004 / SCN-008 / SCN-017). In the existing production workbench the interiors tool binds a selected base room to the saved model. Each surface has its own exclusions, elevation, finish specification and price source. A complete task exports its two plans, an elevation diagram and a priced schedule. Unknown rates keep the selected total pending. A change requires explicit renewal of the model digest before recalculation.
+
+The original PR rejects a shared edge where 1.1 m plus 2.2 m meets 3.3 m. The fix compares decimal coordinates at the rounding boundary and retains rejection of positive overlaps. The root regression now includes the nested specialist tests. The [browser and native readback receipt](work-packages/WP-015/room-finish-delivery/validation.json) traces three downloads of a synthetic 6 m room widened to 7 m and restored. The same IFC room GUID and project/model IDs were retained. IFC space extents, DXF floor and ceiling regions, diagram height, CSV rates and the calculation agree. The selected cost changed from CNY 4,060 to CNY 4,780. Physical soffits, installed services, other rooms and real procurement remain outside this measured scope. Public integration, deployment and real project acceptance are pending.
+
+The integrated release ran 1,800 Node regressions and 14 Worker checks. The release script updated old download URLs in two tracked entries and temporarily removed the tracked dist/docs/homepage-blender-render.json while recreating generated directories. Checking Git status in that interval marked a clean checkout as changed. The local WP-017 change updates the URLs. The WP-009 release correction captures Git status after static link normalization and before the generated directories are replaced. Later checks still verify the final runtime content and output hashes.
+
+A repeated browser restore exposed a separate project persistence race. An older automatic load discarded the version handle of a newer manual restore, preventing the next stage export. Loads now adopt a private candidate store only when their snapshot wins. Holding the first real model read across a manual restore reproduced the original failure and verified the fix. The restored stage ZIP again matched the calculated revision and prices.
 
 ## From a source DXF to the current project's area schedule (2026-12-10 UTC)
 
@@ -395,3 +578,29 @@ Continue until actual scope is complete. An hourly continuation task may inspect
 - Fixed base: `16ee3ad3419803dea4a4c770e9d660ca175249cd`; current push run [49049378563](https://github.com/cxs503/TensorArchitect/actions/runs/49049378563) failed verify, publisher skipped. Downloaded validation artifact 16649490557 (10,056,490 bytes, SHA256 `858b51e2c39974a6f2d7827745be25bd535363444a39bdf9701edc61880099a8`); ZIP CRC passed. Its actual TAP has 2,427 pass / 1 fail: specialist registration omitted `hvac/air-loop-equipment-interface.test.mjs`.
 - Although PR #302 is marked merged, its reported merge commit `fb5c87693e02f0df47a0cda697843f828da5f660` diverges from this main, and all three added paths are absent. Preserve the current tree, including #299/#300/#301, and restore the three exact original #302 blobs from `5b55011f9f0d3d2cd42172db396685b8ade20fee` without changing the kernel, historical evidence, or thresholds. The existing root wrapper explicitly imports the two specialist tests. No force push or history rewrite.
 - Claim: [#264 comment 7663693533](https://github.com/cxs503/TensorArchitect/issues/264#issuecomment-7663693533). Acceptance: plan check/render check, actual equipment and connector specialist tests, exact-source full CI. Prior specialist local results are historical; current verification is pending. Scope remains synthetic pressure/geometry diagnostics, not installed equipment approval, integrated thermal recomputation, full production task registration or real building acceptance. No private data or deployment change.
+
+### Lincoln Park municipal site and trail study
+
+WP-004 / WP-017, SCN-005. The Agent goal form now loads a first brief from the selected project's intake dossier and preserves an existing edited draft. The discoverable scene.import.park-gis tool binds polygon and polyline query originals to their dossier revision, file hashes, object IDs and projected metre conversion. Single-ring polygons and single-part planar paths are supported in EPSG:2926 and 26910. The new reviewed trail-width module processed two actual Seattle trail records on one municipal parcel in workerd, retained a failed 1.50 m option and passed the explicit 2.40 m width condition on the second run. The original inventory widths are unknown. GEOS checked the coordinates, lengths, area and containment, and an independent Chromium library restored 19 entries and a technical review, then re-executed both designs. The project task and study are recorded in docs/work-packages/WP-017/lincoln-park-20261210. The supported numerical pipeline is exercised using a local authored design plan. Full open-goal service dispatch, field confirmation, production deployment and professional receipt remain separate.
+
+### Biaxial concrete section professional task and CTR source readback
+
+WP-011 / SCN-008. The implementation commit from public PR #122 was incorporated on the local integration candidate. The reinforcement root suite retains both previous registrations. The production tool structure.rc.biaxial-strain accepts admissible explicit plane strains, generates a signed resultant schedule and scaled drawings of the actual modelled steel patches. A Chromium project workspace restored the CTR dossier and bound two genuine XC section reports, the material and layout originals and the study assumptions. Four provisional cases were saved, reopened, calculated and delivered. Independent nested quadrature and ezdxf readback checked the four schedules and all 144 section lines. See docs/work-packages/WP-011/ctr-biaxial-20261210. No project demand inversion, biaxial capacity surface, measured strain or professional acceptance has been established.
+
+### CTR envelope revisions and a shared 8,760-hour typical year
+
+WP-012 / WP-016, SCN-009. Project intake now distributes a Python/Poppler reader that binds original REScheck certificates and a complete hourly EPW to a fixed project source revision, selected assembly and reference temperature. The May and July CTR 5,618 ft² siding rows and station 726435 TMY3 yield an extra 2,989.59 kWh below the study reference and 266.70 kWh above it. Decimal monthly histograms and a separate PDF word-coordinate reader checked 87,600 per-hour comparison fields. The project retains the full CSV and source years. These transmission indicators do not establish site consumption, GHG emissions, construction prices or official acceptance. Source limitations and the actual project procedure are recorded in docs/work-packages/WP-012/ctr-epw-20261210.
+
+### Lincoln Park authenticated project task history and fixed-input checks
+
+WP-004 / WP-017, SCN-005. Tasks, reports and the project workbench carry the original dossier ID, revision and brief digest. Existing unbound task references remain readable. Retrying a different source revision produces a distinct request identity. Project-backed planning retains the entire tool identifier index and expands relevant descriptions. An explicit verified-asset execution retains a failing input and scene without asking the planner to replace its code. A requested missing scene returns the documented HTTP error.
+
+Lincoln Park used the previously received r21 brief and two municipal routes. Four real authenticated service tasks were executed and recovered from SQLite. The browser showed the four tasks under their original project, opened the failed A detail, then restored 34 documents and independently downloaded all 15 additions. GEOS checked 63 boundary and 49 centerline vertices. The two design widths yield 422.815700 and 676.505120 m². A local model selected the correct registered asset and 2.40 m through the external Agent API. On the full planner, the first output drifted off goal, a second run timed out, and the latest structured responses contained invalid nested check JSON. The full scenario remains planned. Complete the structured selection/check contract and repeat an open goal through the project service. Both municipal width fields are zero; site measurements, professional acceptance and the deployed module executor remain outstanding.
+
+The targeted runner, storage, preparation and workbench suite passed 64 tests. The project-acceptance Python suite passed 99. At 20:01 UTC, public main was 736b2d1 after #126; all three published file blob IDs match local bytes. The public Worker still reported 40f960e and an unconfigured module runtime. See the authenticated project, real-model transcripts and archived geometry in `docs/work-packages/WP-017/lincoln-park-agent-20261210/`.
+
+### Lincoln Park open natural-language tasks and linked module development
+
+WP-004 / WP-017, SCN-005. On an empty library, the real design service retained the initial B goal and recorded the missing verified module. The development task references that same goal and dossier revision. After independent execution on four inputs, the original B task resumed and selected the new module. A separate A goal requested a deliberately below-threshold width. A first real model run selected the 2.40 m acceptance threshold instead of the requested 1.50 m. A project scalar plan now checks its returned number against the current instruction, after separating any digest-verified original brief, and keeps every original criterion. Unsupported or ambiguous instructions return to full planning.
+
+Both final open goals used the ordinary creation API and one actual llama.cpp inference each. Six persisted tasks were visible in their project workbench. Widths 1.50 and 2.40 m respectively failed and passed the same 2.40 m criterion. Source geometry and output hashes agree with the explicit module runs and the independent GEOS calculation. The r48 project archive restores 46 files including the 27 additions; four identical drawing downloads are referenced by digest. This verifies the two narrowly defined SCN-005 acceptance statements on a real municipal project. The full unrestricted planner's unsuccessful attempts remain recorded. The human site and professional checks and the public module runtime are open. The next independent development packages retain their own scenario gates.

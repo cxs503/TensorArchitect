@@ -1,0 +1,94 @@
+{
+  "synthetic": true,
+  "engineeringApproved": false,
+  "browser": "156.0.8078.79",
+  "sourceProject": "platform-616931da-5691-476f-8f42-8eb3826be9fd",
+  "receivingProject": "platform-aa0314fd-ff78-43fb-8594-2203e51ec847",
+  "sourceCase": "photo-stair-2f74a4a8-32a1-4c46-890c-28e78ee34b08",
+  "sourceOriginals": 3,
+  "legacyJSONOriginals": 0,
+  "cancelledPreviewOriginals": 0,
+  "corruptOriginalRejectedBeforeStorage": true,
+  "receivedOriginals": 2,
+  "excludedSHA256": "09611f175169193a67823280ef1b60f86d1d271cf01c69a7c82a76aee50cff2e",
+  "reopenedAfterReload": true,
+  "archiveSHA256": "4dbe6349f501e6513cfe51611669e9056c23d35919b084be1dda530395432a73",
+  "identicalReexport": true,
+  "revisions": [
+    {
+      "label": "R01",
+      "sourceRevision": "DRAWING-34b4f9b9-d008-4133-b068-490292020c10",
+      "photo": {
+        "width": 448,
+        "height": 240,
+        "sha256": "81501222e4861a762d5db12564797e78923c881e3de53a68990cd452784c43bf"
+      },
+      "totalRiseMm": 4200,
+      "flightWidthMm": 1500,
+      "sheets": [
+        {
+          "sheet": "A-001",
+          "revision": "R01"
+        },
+        {
+          "sheet": "A-101",
+          "revision": "R01"
+        },
+        {
+          "sheet": "A-201",
+          "revision": "R01"
+        },
+        {
+          "sheet": "A-301",
+          "revision": "R01"
+        },
+        {
+          "sheet": "A-501",
+          "revision": "R01"
+        },
+        {
+          "sheet": "A-502",
+          "revision": "R01"
+        }
+      ]
+    },
+    {
+      "label": "R02",
+      "sourceRevision": "DRAWING-33d37e3b-3d1f-4e9a-bb7a-f8c6bb7c6da7",
+      "photo": {
+        "width": 448,
+        "height": 240,
+        "sha256": "e76fbde5bb9ec362b3169565eaf3665ff40a2f9707003732fe191b69c55430e2"
+      },
+      "totalRiseMm": 4480,
+      "flightWidthMm": 1600,
+      "sheets": [
+        {
+          "sheet": "A-001",
+          "revision": "R02"
+        },
+        {
+          "sheet": "A-101",
+          "revision": "R02"
+        },
+        {
+          "sheet": "A-201",
+          "revision": "R02"
+        },
+        {
+          "sheet": "A-301",
+          "revision": "R02"
+        },
+        {
+          "sheet": "A-501",
+          "revision": "R02"
+        },
+        {
+          "sheet": "A-502",
+          "revision": "R02"
+        }
+      ]
+    }
+  ],
+  "pageErrors": []
+}

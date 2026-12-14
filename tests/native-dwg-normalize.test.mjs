@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createNativeDwgExample,inspectNativeDwgDXF,nativeDwgDXFSections,nativeDwgGroupedRecords} from '../dist/core/native-dwg.js';
+import {compareNativeDwgDXF,createNativeDwgExample,inspectNativeDwgDXF,nativeDwgDXFSections,nativeDwgGroupedRecords} from '../dist/core/native-dwg.js';
 import {normalizeNativeDwgDXF,checkNativeDwgPreparedView} from '../dist/core/native-dwg-normalize.js';
+import {createBimDemoProject} from '../dist/core/bim-model.js';
+import {exportBimDrawingDXF} from '../dist/core/bim-drawings.js';
 const decoder=new TextDecoder();
 test('normalization preserves all four entity semantics and creates finite saved views',()=>{
  const source=createNativeDwgExample(),before=source.bytes.slice(),r=normalizeNativeDwgDXF(source.bytes);
@@ -56,4 +58,28 @@ test('paper-space opening and stale HEADER object handles are rejected',()=>{
 test('saved-view inspection rejects a prepared file that opens empty paper space',()=>{
  const r=normalizeNativeDwgDXF(createNativeDwgExample().bytes),changed=decoder.decode(r.bytes).replace('$TILEMODE\n70\n1','$TILEMODE\n70\n0');
  assert.equal(checkNativeDwgPreparedView(changed,r.preparation).find(c=>c.name==='opensModelSpace').passed,false);
+});
+
+test('the normal BIM drawing export retains per-entity references, linetype and decimal precision',()=>{
+ const project=createBimDemoProject();
+ const drawing=exportBimDrawingDXF(project,{kind:'section',levelId:project.levels[0].id,axis:'x'});
+ const original=inspectNativeDwgDXF(drawing),normalized=normalizeNativeDwgDXF(drawing);
+ assert.ok(original.records.length>10&&original.records.every(r=>r.bimProperties.some(v=>v.startsWith('objectId='))));
+ assert.ok(original.linetypes.find(l=>l.name==='DASHED').pattern.some(([code,v])=>code===49&&v<0));
+ assert.equal(original.lengthPrecision,3);assert.ok(normalized.comparison.passed);
+ assert.ok(checkNativeDwgPreparedView(normalized.bytes,normalized.preparation).every(c=>c.passed));
+ const modified=decoder.decode(normalized.bytes).replace(/1000\nobjectId=[^\n]+/,'1000\nobjectId=different-object');
+ assert.equal(compareNativeDwgDXF(original,inspectNativeDwgDXF(modified,{readback:true})).passed,false);
+});
+test('BIM layout templates only remap empty spaces and reject unknown extension data',()=>{
+ const project=createBimDemoProject(),drawing=exportBimDrawingDXF(project,{kind:'plan',levelId:project.levels[0].id});
+ const variants=[
+  drawing.replace('0\nENDBLK\n','0\nLINE\n8\n0\n0\nENDBLK\n'),
+  drawing.replace('2\n*Model_Space\n70\n0\n10','2\n*Model_Space\n70\n4\n10'),
+  drawing.replace('330\n10\n100\nAcDbEntity\n8\nTA_','330\n11\n100\nAcDbEntity\n8\nTA_'),
+  drawing.replace('1001\nTA_BIM\n','1001\nOTHER_APP\n'),
+  drawing.replace('1000\nobjectId=','1040\n4\n1000\nobjectId='),
+  drawing.replace('49\n150\n74\n0','49\n150\n74\n2'),
+ ];
+ for(const v of variants){assert.notEqual(v,drawing);assert.throws(()=>normalizeNativeDwgDXF(v));}
 });

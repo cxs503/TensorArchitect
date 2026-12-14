@@ -1,0 +1,67 @@
+{
+  "source": {
+    "ifcSHA256": "2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880",
+    "ifcGUID": "0ztdC3L1HAzhbhMHypqc04",
+    "space": "1C18",
+    "longName": "PHYSICAL EXAM",
+    "sourceFloorElevationM": 0.0,
+    "floorBoundsXYMetres": [
+      -52.01300000000064,
+      44.86399999999929,
+      -40.537000000000624,
+      53.13999999999926
+    ],
+    "envelopeWidthM": 11.476000000000013,
+    "envelopeDepthM": 8.275999999999975,
+    "widthHandle": "33",
+    "depthHandle": "34",
+    "files": {
+      "room-A.dxf": "be8a9889d80f4109bb76b983a9724292379b1fe7878b038b95f1138e0a829e42",
+      "room-B.dxf": "5e24a5d0f9ec901188c20e0726ceaf48323cbec1e6d9fcdcfa28bcdef2efa4a7"
+    },
+    "drawingBasis": "Source-world XY floor outline projected to z=0; modelspace dimensions measure its axis-aligned extent."
+  },
+  "nativeReceivers": {
+    "LibreCAD": "2.2.1.6, dxf2pdf",
+    "FreeCAD": [
+      "1",
+      "0",
+      "0"
+    ]
+  },
+  "stages": {
+    "A": {
+      "dxfSHA256": "be8a9889d80f4109bb76b983a9724292379b1fe7878b038b95f1138e0a829e42",
+      "pdfSHA256": "5843596a4eddf974ae7e598171db2301fcf20663be8e4adae1ad5c806a6a0ea1",
+      "fcstdSHA256": "f684e41cf193a83e61d503d8c3e1b118430331dc6b423249de541598f261783a",
+      "freecadObjectsAfterReopen": 6,
+      "freecadWorldBoundsMM": [
+        -52013.00000000064,
+        44863.99999999929,
+        -40537.000000000626,
+        53139.999999999265
+      ],
+      "editableDimensionObjectsFound": 0,
+      "pdfSheet": "A3",
+      "paperScale": "1:40",
+      "pdfHorizontalText": "11476"
+    },
+    "B": {
+      "dxfSHA256": "5e24a5d0f9ec901188c20e0726ceaf48323cbec1e6d9fcdcfa28bcdef2efa4a7",
+      "pdfSHA256": "c9982a95d244a5b363379eb4c921c8a16c2a6d2624b6a3b407668ebd1b8a4973",
+      "fcstdSHA256": "68c98955e6ce7fc68b9f73c92505f6e3758ae740bf21d1dde3190c0c0e9c628e",
+      "freecadObjectsAfterReopen": 6,
+      "freecadWorldBoundsMM": [
+        -52013.00000000064,
+        44863.99999999929,
+        -40537.000000000626,
+        53139.999999999265
+      ],
+      "editableDimensionObjectsFound": 0,
+      "pdfSheet": "A3",
+      "paperScale": "1:40",
+      "pdfHorizontalText": "9999"
+    }
+  },
+  "engineeringApproved": false
+}

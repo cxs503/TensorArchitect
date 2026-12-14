@@ -1,0 +1,63 @@
+{
+  "projectId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+  "sourceRevision": 89,
+  "rfiSHA256": "392db705375bfde629386fff70fee5dbd917b3691ea294bc93cbbeaddbbb9524",
+  "graphicAnnotation": "243R",
+  "localExtentM": 1.143,
+  "bores": [
+    {
+      "id": "FP-01",
+      "station": 0.5969,
+      "offsetZ": 0,
+      "diameter": 0.07619999999999999
+    },
+    {
+      "id": "FP-02",
+      "station": 1.0287,
+      "offsetZ": 0,
+      "diameter": 0.07619999999999999
+    }
+  ],
+  "rows": [
+    {
+      "phase": "baseline",
+      "revision": 2,
+      "key": "building-v1:2126:a1b31010123db739",
+      "objectId": "B4-RFI1-DETAIL",
+      "grossM3": 0.06968598966,
+      "netM3": 0.06968598966,
+      "quantityMethod": "polyhedral-convex-difference",
+      "cutLines": 4,
+      "structuralCandidates": 1,
+      "structuralExclusions": [],
+      "rate": null,
+      "amount": null
+    },
+    {
+      "phase": "response",
+      "revision": 3,
+      "key": "building-v1:2292:5cc042046c235eb2",
+      "objectId": "B4-RFI1-DETAIL",
+      "grossM3": 0.06968598966,
+      "netM3": 0.06846973969792228,
+      "quantityMethod": "analytic-transverse-bores",
+      "cutLines": 68,
+      "structuralCandidates": 0,
+      "structuralExclusions": [
+        {
+          "objectId": "B4-RFI1-DETAIL",
+          "name": "B4 · 两处消防管预留",
+          "category": "beam",
+          "levelId": "L01",
+          "reason": "横向开孔梁需要局部截面分析，未按等截面杆件提取。"
+        }
+      ],
+      "rate": null,
+      "amount": null
+    }
+  ],
+  "removedVolumeM3": 0.0012162499620777256,
+  "olderMeasurementRejected": true,
+  "olderStructuralPreviewRejected": true,
+  "professionalApproval": false
+}

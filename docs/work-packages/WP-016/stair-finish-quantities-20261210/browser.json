@@ -1,0 +1,35 @@
+{
+  "browser": "156.0.8078.79",
+  "historicalModel": {
+    "caseId": "photo-stair-001",
+    "observationRecords": 8,
+    "sourceImages": 0,
+    "measuredParameters": 0,
+    "modelAreaM2": 16.5
+  },
+  "syntheticRevisions": [
+    {
+      "revision": "R01",
+      "id": "DRAWING-cef60eb1-2781-44f4-9767-aa2b28bc004c",
+      "sha256": "626e381c8edb1ecd0e4484517e4b104cc85f057010085dd044369a6a964ec922",
+      "totalAreaM2": 16.5
+    },
+    {
+      "revision": "R02",
+      "id": "DRAWING-661b3b77-114c-4af9-9692-54e83c465e4a",
+      "sha256": "5eedc183844e6f890259617f78c7698025644a0f8483a993e9404d46abb2fe73",
+      "totalAreaM2": 17.58
+    },
+    {
+      "revision": "R03",
+      "id": "DRAWING-fae4ad62-0c24-4f4a-b61f-b3e216058231",
+      "sha256": "ecf97894febb27c459421023cd620c2ffa205f19123eef974dd820af1aac105a",
+      "totalAreaM2": 19.02
+    }
+  ],
+  "sameIssueRestoredAfterReload": true,
+  "unappliedParametersBlocked": true,
+  "staleTabExportBlocked": true,
+  "pageErrors": [],
+  "engineeringApproved": false
+}

@@ -1,0 +1,97 @@
+{
+  "browser": "156.0.8078.79",
+  "sourceProject": "platform-617176d5-3d30-47a5-b907-2f4f9358a8f2",
+  "sourceDocument": "document-70350564-c277-4bdc-b2e6-1fb82bb06421",
+  "freshReceivingContext": true,
+  "received": [
+    {
+      "file": "issued-A.zip",
+      "memberCount": 70,
+      "drawings": 4,
+      "productionRevision": 1
+    },
+    {
+      "file": "issued-B.zip",
+      "memberCount": 70,
+      "drawings": 4,
+      "productionRevision": 2
+    },
+    {
+      "file": "review-before-stage.zip",
+      "memberCount": 64,
+      "drawings": 3,
+      "productionRevision": 1
+    },
+    {
+      "file": "review-changed-stage.zip",
+      "memberCount": 64,
+      "drawings": 3,
+      "productionRevision": 2
+    },
+    {
+      "file": "review-rechecked-stage.zip",
+      "memberCount": 64,
+      "drawings": 3,
+      "productionRevision": 3
+    },
+    {
+      "file": "review-basis-change-stage.zip",
+      "memberCount": 64,
+      "drawings": 3,
+      "productionRevision": 4
+    },
+    {
+      "file": "review-restored-stage.zip",
+      "memberCount": 64,
+      "drawings": 3,
+      "productionRevision": 6
+    },
+    {
+      "file": "review-parallel-opinions-stage.zip",
+      "memberCount": 64,
+      "drawings": 3,
+      "productionRevision": 7
+    },
+    {
+      "file": "room-before.zip",
+      "memberCount": 70,
+      "drawings": 4,
+      "productionRevision": 1
+    },
+    {
+      "file": "room-changed.zip",
+      "memberCount": 70,
+      "drawings": 4,
+      "productionRevision": 3
+    },
+    {
+      "file": "room-restored.zip",
+      "memberCount": 70,
+      "drawings": 4,
+      "productionRevision": 4
+    },
+    {
+      "file": "drainage-before-change.zip",
+      "memberCount": 64,
+      "drawings": 3,
+      "productionRevision": 1
+    },
+    {
+      "file": "drainage-after-change.zip",
+      "memberCount": 64,
+      "drawings": 3,
+      "productionRevision": 3
+    },
+    {
+      "file": "drainage-restored.zip",
+      "memberCount": 64,
+      "drawings": 3,
+      "productionRevision": 5
+    }
+  ],
+  "wrongVersionRejected": true,
+  "missingSenderDigestDistinguished": true,
+  "previousReceiptInvalidated": true,
+  "pageErrors": [],
+  "professionalReceipt": false
+}

@@ -1,0 +1,12 @@
+{
+  "before": {
+    "status": "in-progress",
+    "comments": 1
+  },
+  "after": {
+    "status": "open",
+    "comments": 0
+  },
+  "referenceCount": 25,
+  "diagnostics": []
+}

@@ -54,6 +54,24 @@ function normalizeRing(value,label,clockwise=false){
 }
 function ringsTouch(a,b){return a.some((p,i)=>b.some((q,j)=>segmentsIntersect(p,a[(i+1)%a.length],q,b[(j+1)%b.length])));}
 
+function transverseBores(input,segment){
+  if(!Array.isArray(input)||input.length>32)throw new RangeError('横向圆孔最多 32 处');
+  if(!input.length)return [];
+  if(segment.section!=='rectangle'||segment.wallThickness||segment.start[2]!==segment.end[2])
+    throw new RangeError('横向圆孔仅适用于水平、实心的矩形梁');
+  const length=distance(segment.start,segment.end),out=[],ids=new Set();
+  for(const value of input){
+    allowed(value,['id','station','offsetZ','diameter'],'横向圆孔');
+    if(typeof value.id!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/.test(value.id)||ids.has(value.id))throw new RangeError('圆孔须有唯一的有效编号');
+    const bore={id:value.id,station:finite(value.station,'圆孔沿轴里程'),offsetZ:finite(value.offsetZ,'相对梁轴的孔心高差'),diameter:positive(value.diameter,'孔径')};
+    const r=bore.diameter/2;
+    if(bore.station-r<=EPS||bore.station+r>=length-EPS||Math.abs(bore.offsetZ)+r>=segment.height/2-EPS)throw new RangeError('圆孔须完全位于梁侧面轮廓内部');
+    if(out.some(b=>Math.hypot(bore.station-b.station,bore.offsetZ-b.offsetZ)<=r+b.diameter/2+EPS))throw new RangeError('梁内圆孔不得相交或相切');
+    ids.add(bore.id);out.push(bore);
+  }
+  return out;
+}
+
 /** Strict, canonical geometry validation, shared with the schema normalizer. */
 export function normalizeBimGeometry(input){
   plain(input,'构件几何');
@@ -76,7 +94,7 @@ export function normalizeBimGeometry(input){
   }
   if(input.kind==='segment'){
     if(!['rectangle','circle'].includes(input.section))throw new RangeError('截面仅支持 rectangle 或 circle');
-    allowed(input,['kind','start','end','section',...(input.section==='circle'?['diameter']:['width','height']),'wallThickness'],'线性构件几何');
+    allowed(input,['kind','start','end','section',...(input.section==='circle'?['diameter']:['width','height']),'wallThickness','transverseBores'],'线性构件几何');
     const start=point(input.start,3,'起点'),end=point(input.end,3,'终点');
     if(distance(start,end)<1e-6)throw new RangeError('线性构件起终点不能重合');
     const g={kind:'segment',start,end,section:input.section};
@@ -85,6 +103,10 @@ export function normalizeBimGeometry(input){
     g.wallThickness=finite(input.wallThickness??0,'壁厚',0,10000);
     const min=g.section==='circle'?g.diameter:Math.min(g.width,g.height);
     if(g.wallThickness>0&&2*g.wallThickness>=min-1e-9)throw new RangeError('壁厚必须小于最小截面尺寸的一半；实心使用零壁厚');
+    if(input.transverseBores!==undefined){
+      const bores=transverseBores(input.transverseBores,g);
+      if(bores.length)g.transverseBores=bores;
+    }
     return g;
   }
   throw new RangeError('不支持的构件几何 kind');
@@ -156,9 +178,19 @@ export function elementGeometry(element,project){
       if(g.wallThickness){const iw=g.width-2*g.wallThickness,ih=g.height-2*g.wallThickness;holes=[rectangularRing(iw,ih).reverse()];innerArea=iw*ih;perimeterTotal+=2*(iw+ih);}
     }
     area=outerArea-innerArea;grossVolume=outerArea*length;netVolume=area*length;surfaceArea=2*area+perimeterTotal*length;
-    mesh=profileMesh(profile,holes,length,toWorld);
+    if(g.transverseBores){
+      const half=g.height/2,side=[[0,-half],[length,-half],[length,half],[0,half]];
+      const rings=g.transverseBores.map(b=>circleRing(b.diameter/2,true).map(([x,y])=>[b.station+x,b.offsetZ+y]));
+      // The longitudinal side and vertical axis have their outward normal toward -xAxis.
+      mesh=profileMesh(side,rings,g.width,(station,z,depth)=>toWorld(g.width/2-depth,z,station));
+      for(const bore of g.transverseBores){
+        const disk=Math.PI*(bore.diameter/2)**2;
+        netVolume-=disk*g.width;
+        surfaceArea+=Math.PI*bore.diameter*g.width-2*disk;
+      }
+    }else mesh=profileMesh(profile,holes,length,toWorld);
   }
-  return {...mesh,quantities:{length,area,grossVolume,netVolume,surfaceArea},tessellation:g.kind==='segment'&&g.section==='circle'?{method:'inscribed-regular-polygon',segments:BIM_CIRCLE_SEGMENTS,quantities:'analytic-circle'}:null};
+  return {...mesh,quantities:{length,area,grossVolume,netVolume,surfaceArea},tessellation:g.kind==='segment'&&(g.section==='circle'||g.transverseBores)?{method:'inscribed-regular-polygon',segments:BIM_CIRCLE_SEGMENTS,quantities:'analytic-circle'}:null};
 }
 
 const boundsGap = (a,b) => Math.hypot(...a.min.map((v,i)=>Math.max(0,b.min[i]-a.max[i],v-b.max[i])));

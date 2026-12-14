@@ -1,0 +1,27 @@
+{
+  "sourceRevision": 67,
+  "station": "726435",
+  "hours": 8760,
+  "sourceYears": [
+    1978,
+    1981,
+    1982,
+    1986,
+    1988,
+    1989,
+    1995,
+    1996,
+    2003,
+    2004
+  ],
+  "belowDegreeHours": 113343.43333333333,
+  "aboveDegreeHours": 10111.333333333334,
+  "wallBeforeBelowKWh": 13453.160928117539,
+  "wallAfterBelowKWh": 16442.752245476993,
+  "wallDeltaBelowKWh": 2989.5913173594545,
+  "wallDeltaAboveKWh": 266.7005352781258,
+  "buildingIndexDeltaBelowKWh": 12137.740748479293,
+  "hourlyColumnComparisons": 87600,
+  "siteEnergyEstablished": false,
+  "engineeringApproved": false
+}
