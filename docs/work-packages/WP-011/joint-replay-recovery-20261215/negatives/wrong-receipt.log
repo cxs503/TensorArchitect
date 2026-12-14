@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/mnt/data/joint_replay_20261215/scripts/structural-detailing/frame-rc-joint-receipt.py", line 102, in <module>
+    if __name__=='__main__': run(*sys.argv[1:])
+                             ~~~^^^^^^^^^^^^^^^
+  File "/mnt/data/joint_replay_20261215/scripts/structural-detailing/frame-rc-joint-receipt.py", line 67, in run
+    out=Path(output); need(not out.exists(),'output exists'); g,bars=load(folder)
+                                                                     ~~~~^^^^^^^^
+  File "/mnt/data/joint_replay_20261215/scripts/structural-detailing/frame-rc-joint-receipt.py", line 43, in load
+    p=Path(folder); need(sha(p/'receipt.json')==PIN,'untrusted trial receipt')
+                    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/joint_replay_20261215/scripts/structural-detailing/frame-rc-joint-receipt.py", line 14, in need
+    raise ValueError(msg)
+ValueError: untrusted trial receipt
