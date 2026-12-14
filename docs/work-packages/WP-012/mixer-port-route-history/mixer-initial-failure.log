@@ -1,0 +1,15 @@
+file:///mnt/data/mep11work/source/dist/core/hvac/return-loop-adapter.js:12
+ if(prior.status!=='calculated')throw new RangeError('upstream return reference is not demonstrated');
+                                      ^
+
+RangeError: upstream return reference is not demonstrated
+    at prepareReturnLoopAdapter (file:///mnt/data/mep11work/source/dist/core/hvac/return-loop-adapter.js:12:39)
+    at async prepareCombinedAirLoop (file:///mnt/data/mep11work/source/dist/core/hvac/combined-air-loop.js:17:12)
+    at async buildCombinedAirLoop (file:///mnt/data/mep11work/source/dist/core/hvac/combined-air-loop.js:28:17)
+    at async buildAirLoopEquipmentInterface (file:///mnt/data/mep11work/source/dist/core/hvac/air-loop-equipment-interface.js:13:15)
+    at async solveConnector (file:///mnt/data/mep11work/source/dist/core/hvac/air-loop-connector-pressure.js:26:19)
+    at async receive (file:///mnt/data/mep11work/source/docs/work-packages/WP-012/mixer-port-route-receipt.mjs:72:10)
+    at async make (file:///mnt/data/mep11work/source/docs/work-packages/WP-012/mixer-port-route-receipt.mjs:90:228)
+    at async file:///mnt/data/mep11work/source/docs/work-packages/WP-012/mixer-port-route-receipt.mjs:92:27
+
+Node.js v22.16.0
