@@ -1,0 +1,61 @@
+{
+  "workPackages": [
+    "WP-004",
+    "WP-006",
+    "WP-010"
+  ],
+  "baseline": "5a6ed13c5f68c00a3d601253058071f9deac094b",
+  "localRecoveredBaseline": "831c76be7d80b0f1a0e16ab511b24556c642dc6f",
+  "historicalSource": "V21 generic integration recovery",
+  "scope": "Public synthetic only; no actual project approval",
+  "sourceBlobs": {
+    "dist/core/production-tools.js": "abf836ac5609223e9dbdafd8367ec29cbb30565c",
+    "dist/core/design-production.js": "56ef2fd49e123514473936951f4b1e1365b325ac",
+    "tests/design-production.test.mjs": "6ed1fceb2505b3b030854f6b30a45540738a68fe",
+    "tests/project-tasks/ceiling-opening-production.test.mjs": "118cffee0c7a4c716727388ae750a5c8ba31f292",
+    "tests/project-tasks/footing-rc-production.test.mjs": "91e20e31c1589cb840e9e471aa8383f74c870c78",
+    "tests/project-tasks/radial-load-production.test.mjs": "f142abc3fc2ff53d4c80a01c857f6f790bbb5162",
+    "dist/core/project-tasks/multi-surface-bim-production.js": "7200f8d5eec4563afab30d601c07f60dda16dcb9",
+    "tests/structural/wall-plate-frame.test.mjs": "1c380e1e263222d1c6f5b9879747a3e5c5384713"
+  },
+  "results": {
+    "wallPlateFrameTests": 51,
+    "wallPlateFrameFailures": 0,
+    "repeatFocusedPass": 1,
+    "objectCount": 24,
+    "unrepresentedOrUnverifiedObjects": 30,
+    "frameNodes": 12,
+    "frameMembers": 16,
+    "plateComponents": 2,
+    "wallComponents": 2,
+    "footings": 4,
+    "loadCases": 1,
+    "freeDofs": 128,
+    "verticalReactionN": 11000,
+    "forceResidual": 1.59045302180777e-14,
+    "momentResidual": 1.6467014423932786e-14,
+    "energyResidual": 2.939164984190931e-15,
+    "deliveryFiles": 87,
+    "taskSheets": 4,
+    "dxfReadback": 20,
+    "dxfAuditErrors": 0,
+    "dxfAuditFixes": 0,
+    "editSaveReopen": 1,
+    "negativeInputs": 4,
+    "staleRevisionRejected": true,
+    "engineeringApproved": false
+  },
+  "commands": [
+    "node --test tests/structural/wall-plate-frame.test.mjs",
+    "node --test --test-name-pattern='current BIM multi-surface production task' tests/structural/wall-plate-frame.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "limitations": [
+    "Current full exact-source CI pending.",
+    "Root design-production suite failed to load fake-indexeddb in restored local snapshot; not a product acceptance pass.",
+    "Combined ceiling/footing/radial suite exceeded execution window after 19 passing tests; full rerun required.",
+    "No global sparse execution, load combinations, soil separation or complete structure design, no construction approval."
+  ],
+  "archiveSHA256": "f873e7a2d5cba086abec44ec2a03d1365d617bdda4bc1306f9cfb6140d016230"
+}

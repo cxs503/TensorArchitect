@@ -307,3 +307,25 @@ test('continuous three-storey shared-node plate opening and rectangular footing 
   }
  }
 });
+
+// Reuse the existing actual public synthetic BIM fixture, not a second geometry model.
+test('current BIM multi-surface production task delivers calculations, coverage and editable projections; stale or incomplete scope blocks',async()=>{
+ const {createDesignProduction,createProductionTask,runDesignProduction,createProductionDelivery,createProductionExample,listProductionTools}=await import('../../dist/core/design-production.js');
+ const {multiSurfaceBimRefs,MULTI_SURFACE_BIM_TOOL}=await import('../../dist/core/project-tasks/multi-surface-bim-production.js');
+ const {executeAgentTool}=await import('../../dist/core/agent-tool-catalog.js');
+ const {createHash}=await import('node:crypto');
+ const q=await boundWallsFixture(),w=createDesignProduction({project:q.project}),t=createProductionTask(MULTI_SURFACE_BIM_TOOL,{taskId:'bound-coupled',project:w.project});
+ t.input={...q,project:null};t.objectIds=multiSurfaceBimRefs(q);w.tasks=[t];
+ const when={createdAt:'2026-12-14T00:00:00Z'},report=await runDesignProduction(w,when),a=report.tasks[0];
+ assert.equal(a.status,'calculated',JSON.stringify(a.error));assert.equal(a.association,'current-reference');assert.equal(a.result.results.objectIds.length,24);assert.equal(a.result.results.coverage.unrepresentedOrUnverifiedObjects.length,30);assert.equal(a.result.readyForConstruction,false);
+ assert.equal(a.result.results.analysisResultSHA256,await hashJSON(a.result.results.result));
+ near(a.result.results.result.footings.reduce((s,f)=>s+f.centerReaction[0],0),11000,1e-8);
+ assert.deepEqual((await executeAgentTool(MULTI_SURFACE_BIM_TOOL,q)).results,a.result.results);
+ assert.equal(listProductionTools().filter(t=>t.id===MULTI_SURFACE_BIM_TOOL).length,1);assert.equal(createProductionExample().tasks.length,28);
+ const d=await createProductionDelivery(w,when),files=new Map(d.files.map(f=>[f.name,f.content]));assert.equal(d.sheets.length,4);
+ for(const f of d.manifest.files)assert.equal(createHash('sha256').update(files.get(f.name)).digest('hex'),f.sha256);
+ assert.ok(files.has('tasks/bound-coupled/tables/multi-surface-member-ends.csv'));assert.ok(files.has('tasks/bound-coupled/calculation-book.html'));
+ for(const change of [x=>x.tasks[0].objectIds.pop(),x=>x.tasks[0].bindings=[],x=>x.tasks[0].input.wallSources.pop(),x=>x.tasks[0].input.staticRequest.expectedSourceModelSHA256='0'.repeat(64)]){const bad=structuredClone(w);change(bad);const dep=structuredClone(bad.tasks[0]);dep.id='dependent';dep.dependsOn=['bound-coupled'];bad.tasks.push(dep);const rr=await runDesignProduction(bad,when);assert.equal(rr.tasks[0].status,'blocked');assert.equal(rr.tasks[0].result,null);assert.equal(rr.tasks[1].status,'blocked');}
+ const revised=structuredClone(w);revised.project.revision++;assert.equal((await runDesignProduction(revised,when)).tasks[0].status,'stale');
+ if(process.env.TA_BOUND_COUPLED_CAPTURE){const {mkdirSync,writeFileSync}=await import('node:fs'),{dirname,join}=await import('node:path');const out=process.env.TA_BOUND_COUPLED_CAPTURE;for(const [name,content] of files){const dest=join(out,name);mkdirSync(dirname(dest),{recursive:true});writeFileSync(dest,content);}writeFileSync(join(out,'delivery.zip'),d.bytes);writeFileSync(join(out,'local-test-receipt.json'),JSON.stringify({scope:a.result.results.result.scope,files:d.files.length,sheets:d.sheets.length,execution:a.result.results.result.execution,objectCount:a.result.results.objectIds.length,omitted:a.result.results.coverage.unrepresentedOrUnverifiedObjects.length,archiveSHA256:d.zipSHA256,negativeInputs:4,staleRevision:true,engineeringApproved:false},null,2));}
+});
