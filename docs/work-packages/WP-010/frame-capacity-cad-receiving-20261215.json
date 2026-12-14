@@ -1,0 +1,56 @@
+{
+  "workPackage": "WP-010",
+  "scope": "Public synthetic historical #320 independent CAD receiving; compact receipt of actual rerun, not original full report",
+  "baseSha": "342137a3e0dd540a2d69019f2b1a2c14c9e2d2fd",
+  "originalPR": 320,
+  "originalBase": "76b79db7b5bbb98ff2a071dd832228d03c2ebc6a",
+  "originalHead": "1bd1e2d623024bd5204cd7e52bc4882e552d9476",
+  "originalSourceArtifact": 16676897010,
+  "claim": 7713666492,
+  "source": {
+    "path": "scripts/structural/audit-frame-capacity-cad.py",
+    "blob": "0bc379795bac77abf0539062e0ac52a37b64be84",
+    "sha256": "9b54d842bbfae332f21b76fa2eecf590fe1be3e916eb93a108565248457eb236",
+    "bytes": 3233,
+    "originalArchive": "WP010_PR320_full_CAD_receiving_audit.zip"
+  },
+  "input": {
+    "archive": "WP010_PR320_recovered_delivery.zip",
+    "sha256": "05e9e39cb0dfe1b37ccf9315058429994bb5039a9267b1bc3dbf74b357a3d007",
+    "manifestSha256": "bfac5bb42017a904951ed6038c53574f0f12893e8370bc6ca94ccfc04dbac3f9",
+    "manifestEntries": 494,
+    "verifiedEntries": 228,
+    "missingEntries": 266
+  },
+  "execution": {
+    "command": "python audit.py WP010_PR320_recovered_delivery.zip cad_receiving_rerun",
+    "exitCode": 0,
+    "python": "3.13.5",
+    "ezdxf": "1.4.4",
+    "dxfCount": 223,
+    "editReopenPass": 223,
+    "entityCount": 108088,
+    "entityTypes": {
+      "LINE": 70237,
+      "TEXT": 37851
+    },
+    "insunits": {
+      "4": 223
+    },
+    "auditErrors": 0,
+    "auditFixes": 0,
+    "failures": [],
+    "fullReportSha256": "964b75472bd6ee54d9179a32666347db536d32e93155b02796c24f64ff01ee5e",
+    "originalFullReportSha256": "964b75472bd6ee54d9179a32666347db536d32e93155b02796c24f64ff01ee5e",
+    "fullReportBytes": 167833
+  },
+  "limitations": [
+    "Original full report and input archive are not included in this PR; original source can be replayed from historical #320 source artifact and frame-capacity-replay.mjs, preserving fixed manifest.",
+    "Diagnostic script catches per-file exceptions and reports counts; process exit 0 alone is not an acceptance gate. Unit counts are reported, not individually asserted by this script. No new negative tests run.",
+    "Temporary edited copies not retained; annotation edit only, no geometry design change, print/font or DWG receiving.",
+    "No local exact worktree, root test or planning commands executed in this run. Exact CI and integration review required.",
+    "Prior private shared-library AccessDeny not retried; no actual engineering closure or deployment."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
