@@ -41,7 +41,7 @@
     "maxPressureResidual": 2.1002069032013613e-16,
     "maxStripResidual": 4.841875272268675e-16,
     "maxSectionResidual": 9.689498256193474e-09,
-    "gate": 1e-8,
+    "gate": 1e-08,
     "maxFaceMomentNm": 9818.829740948504,
     "maxFaceForceN": 24518.450851641897,
     "lengthM": 664.5759999999998,
