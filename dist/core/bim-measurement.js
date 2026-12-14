@@ -103,6 +103,7 @@ function subtractConvex(first,second,context){
 function prepareObject(object,index,context){
   const row={id:object.id,name:object.name,category:object.category,levelId:object.levelId,materialId:object.materialId,phase:object.phase,priorityIndex:index,physical:object.category!=='space'&&!object.assembly&&object.phase!=='demolished',rawVolume:object.quantities.netVolume,grossVolume:object.quantities.grossVolume,deductedVolume:null,measuredNetVolume:null,status:'measured',method:'polyhedral-convex-difference',diagnostics:[]};
   if(!row.physical){row.status='excluded';row.method=null;row.diagnostics.push({code:object.category==='space'?'non-physical-space':object.assembly?'assembly-container':'demolished-phase'});return {object,row,parts:[],index};}
+  if(object.category==='covering'){row.status='unsupported';row.method=null;row.diagnostics.push({code:'review-only-covering',message:'装修候选不可正式计量'});return {object,row,parts:[],index};}
   if(object.geometry?.kind==='segment'&&object.geometry.section==='circle'){row.status='unsupported';row.method=null;row.diagnostics.push({code:'analytic-circle-not-supported',message:'圆形截面的规范原始体积为解析值；未使用显示分面冒充精确布尔扣减。'});return {object,row,parts:[],index};}
   let parts=[];
   try{parts=(object.parts??[]).map(p=>polyhedron(p.faces.map(f=>f.map(i=>p.vertices[i])),context,{validate:true}));

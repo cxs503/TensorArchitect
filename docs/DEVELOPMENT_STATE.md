@@ -1,5 +1,9 @@
 # Ongoing architectural design platform work
 
+## Review-only covering receiving (2026-12-14 CST)
+
+Integration #264 claim 7685355849, fixed base ace3c947094116c8739df2f11354f7892dff5ae2. Native candidate-only extrusions retain source-reference fields and same-level space identity, IFC4 covering class and editable geometry; no approved material, quantity or complete budget. Long STEP X2 decode uses bounded nonrecursive validation, rejects overlapping delimiters. Atomic edit cannot recategorize a retained candidate ID. Formal measurement/cost blocked; independent valid line items retained. Public synthetic focused Node regression and construction workflow passed; combined local measurement/UI regression 49/51, missing IfcOpenShell and fake-indexeddb. Full exact PR CI and receiving acceptance remain required. No private data or publication.
+
 ## Standalone schedule receiving (2026-12-13 CST)
 
 Integration #264 claim 7666193459, fixed base 6f591a108826b1256bbd5c614c428903ea4472d5, exact push CI 49059039116 six jobs successful. Shared production drawing writer emits visible full input digest, table ID and row/column-group/continuation identity without changing cell strings or pagination. Actual local Node22.16.0 49/49 focused regression and 17/17 additional drawing regression, plan check/render check passed. Independent ezdxf 1.4.4 reads 14 synthetic DXF (11 table pages), 361 unique cells / 367 including repeated columns from native CAD text and grid, 56 row markers including one continuation, no SVG used; edit/save/reopen and four negative checks (missing sheet, missing marker, wrong row marker, wrong input SHA) passed. Prior cross-page evidence and failure preserved. Evidence docs/work-packages/WP-006/standalone-schedule-receipt-20261213.json. Full precise PR CI and professional native DWG/font/print acceptance still required. No private data, Exchange lease, model approval or deployment.
