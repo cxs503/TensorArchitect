@@ -173,3 +173,8 @@ import './interiors/authored-multilevel-finish.test.mjs';
 import './interiors/authored-room-finish-snapshot.test.mjs';
 import './interiors/authored-shared-door-finish.test.mjs';
 import './interiors/reviewed-floor-finish-handoff.test.mjs';
+
+// Integration: recovered same-revision authored finish/duct coordination in the normal root gate.
+import './mep-layout/authored-finish-duct-coordination.test.mjs';
+
+import './mep-layout/authored-ceiling-terminal.test.mjs';
