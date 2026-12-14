@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/mep/junction/source/docs/work-packages/WP-012/return-junction-orthogonal-audit.py", line 25, in <module>
+    id=cond['id'];g=E[id]['geometry'];length=math.dist(g['start'],g['end']);w,h=[g[k]-2*g['wallThickness'] for k in ['width','height']];area=w*h;dh=4*area/(2*(w+h));c=C[id];rho=c['densityKgM3'] if 'densityKgM3' in c else (1+r['thermalDuty']['thermal']['returnAir']['humidityRatio'])/c['specificVolumeM3PerKgDryAir'];near((cond['darcyFactor']*length/dh+cond['localK'])*rho/(2*area**2),c['lossK'],id+' return coefficient')
+                                                                                                                                                                                                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+KeyError: 'returnAir'
