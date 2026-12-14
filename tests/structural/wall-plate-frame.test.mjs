@@ -289,3 +289,21 @@ test('authored wall binding rejects stale geometry, relocated/missing opening, s
  const changes=[[q=>q.project.name+=' stale',false],[q=>q.project.bim.authoring.openings[0].offset+=.1,true],[q=>q.project.bim.authoring.openings=[],true],[q=>q.project.bim.authoring.walls[0].height-=.05,true],[q=>q.project.bim.authoring.walls[0].thickness+=.01,true],[q=>q.wallSources.pop(),false],[q=>q.project.bim.authoring.nodes[1].y=.1,true],[q=>q.staticRequest.model.walls[0].model.originM[1]+=.01,true]];
  for(const [change,rebind] of changes){const q=await boundWallsFixture();change(q);if(rebind)await rebindPlateFixture(q);await assert.rejects(()=>runBimBoundMultiSurfaceWalls(q));}
 });
+
+// Non-unit footing width exposed a missing width factor in the Rx soil tangent.
+test('continuous three-storey shared-node plate opening and rectangular footing pressure integration',async()=>{
+ const {fixture:continuous,admit}=await import('../../scripts/structural/continuous-coupled-fixture.mjs');
+ const {assembleMultiSurfaceFrameSystem,solveMultiSurfaceFrame}=await import('../../dist/core/structural/multi-surface-frame.js');
+ for(const caseId of ['G','GX']){
+  const bundle=await continuous(caseId),q=(await admit(bundle)).model.blocks[0].request,a=await assembleMultiSurfaceFrameSystem(q),r=await solveMultiSurfaceFrame(q);
+  assert.equal(a.nd,384);assert.equal(a.free.length,336);assert.equal(a.f.prepared.length,120);assert.equal(a.parts.length,5);assert.equal(a.feet.length,16);
+  assert.equal(a.parts.filter(p=>p.type==='plate').reduce((n,p)=>n+p.a.elements.length,0),24);
+  assert.ok(a.parts.every(p=>p.links.size===p.pos.length));
+  for(const p of a.parts)for(const [i,j] of p.links){const axes=p.type==='plate'?[2,4,3]:[p.a.axis,2];assert.deepEqual(p.map.slice(i*p.dim,(i+1)*p.dim),axes.map(k=>6*j+k));}
+  for(const f of a.feet){assert.equal(f.D[1],f.k*f.L*f.B**3/12);assert.equal(f.D[2],f.k*f.B*f.L**3/12);}
+  near(r.footings.reduce((s,f)=>s+f.centerReaction[0],0),912000,1e-8);assert.ok(r.footings.every(f=>f.pressurePa.every(p=>p>0)));assert.equal(r.engineeringApproved,false);
+  for(const mutate of [b=>b.request.model.blocks[0].request.model.frame.members.pop(),b=>b.request.model.blocks[0].request.model.plates[0].connections[0].frameNodeId='N0_0_2',b=>b.request.model.blocks[0].request.model.footings.pop(),b=>b.request.model.blocks[0].request.model.frame.materials[0].source='',b=>b.request.model.sourceRevision++,b=>b.manifest.projectionCandidates[0].connection=true]){
+   const b=structuredClone(bundle);mutate(b);const inner=b.request.model.blocks[0].request;inner.expectedModelSHA256=await hashJSON(inner.model);b.request.expectedSHA256=await hashJSON(b.request.model);await assert.rejects(()=>admit(b));
+  }
+ }
+});
