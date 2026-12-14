@@ -28,11 +28,19 @@ export const BUILDING_EXCHANGE_LIMITATIONS = [
   'IFC4 导出范围为项目、场地、建筑、楼层、空间、墙、楼板、门窗、楼梯总成、梯段、平台及洞口关系；不代表任意 BIM 导入或目标专业软件接收验收。',
 ];
 
+function fitsProjectFile(text) {
+  return text.length <= BUILDING_PROJECT_MAX_BYTES && encoder.encode(text).byteLength <= BUILDING_PROJECT_MAX_BYTES;
+}
 function requireProjectSize(text) {
-  if (text.length > BUILDING_PROJECT_MAX_BYTES || encoder.encode(text).byteLength > BUILDING_PROJECT_MAX_BYTES) throw new RangeError('项目 JSON 超过 32 MiB UTF-8 上限；未导出不可重开的文件，请保留原始项目并减少另存副本中的历史记录。');
+  if (!fitsProjectFile(text)) throw new RangeError('项目 JSON 超过 32 MiB UTF-8 上限；未导出不可重开的文件，请保留原始项目并减少另存副本中的历史记录。');
   return text;
 }
-export function serializeBuildingProject(input) { return requireProjectSize(json(normalizeBuildingProject(input))); }
+export function serializeBuildingProject(input) {
+  const project = normalizeBuildingProject(input), formatted = json(project);
+  if (fitsProjectFile(formatted)) return formatted;
+  // A large reference model can fit in the portable file when indentation is omitted.
+  return requireProjectSize(JSON.stringify(project));
+}
 export function parseBuildingProject(text) {
   if (typeof text !== 'string') throw new TypeError('项目文件须为 JSON 文本。');
   requireProjectSize(text);
@@ -327,6 +335,15 @@ function appendBimIFC(w){
     else if(element.category==='covering'){const side=element.properties.find(v=>v.set==='TA_CoveringTrial'&&v.name==='Side')?.value; if(!['floor','ceiling'].includes(side))throw new RangeError('Covering side must be explicit');args.push(side==='floor'?'.FLOORING.':'.CEILING.');}
     else args.push('.'+predef(element.category)+'.');
     const id=add(ifcClass,...args);objectRefs.set(element.id,id);contained.get(element.levelId).push(id);
+    for(const bore of g.transverseBores??[]){
+      // Parent coordinates: X across width, Y up, Z along the beam station.
+      const openingPlace=axesPlacement(place,[-g.width/2,bore.offsetZ,bore.station],[1,0,0],[0,1,0]);
+      const center=add('IfcAxis2Placement2D',ref(pt(0,0)),'$');
+      const circle=add('IfcCircleProfileDef','.AREA.','$',ref(center),real(bore.diameter/2));
+      const key=element.id+':'+bore.id;
+      const opening=add('IfcOpeningElement',guid('beam-bore:'+key),'$',stepText(bore.id),stepText('Transverse circular through-opening'),'$',ref(openingPlace),ref(productShape({id:circle,length:g.width})),stepText(bore.id),'.OPENING.');
+      add('IfcRelVoidsElement',guid('beam-voids:'+key),'$','$','$',ref(id),ref(opening));
+    }
     geomQuantities.set(element.id,{...elementGeometry(element,p).quantities,sweepLength:length});
   }
   // Native authored walls retain gross swept bodies plus hosted void/fill relations.
@@ -349,7 +366,7 @@ function appendBimIFC(w){
       add('IfcRelVoidsElement',guid('authoring-void-rel:'+object.id),'$','$','$',ref(host.id),ref(opening));add('IfcRelFillsElement',guid('authoring-fill-rel:'+object.id),'$','$','$',ref(opening),ref(id));
     }else{
       const height=object.category==='space'?object.mesh.quantities.length:object.dimensions.thickness,z=object.category==='space'?0:object.dimensions.z,profile=object.category==='space'?object.profile:object.geometry.profile,holes=object.category==='space'?object.holes:object.baseHoles??object.geometry.holes,outer=ringCurve(profile,true),inner=holes.map(r=>ringCurve(r,false)),profileId=inner.length?add('IfcArbitraryProfileDefWithVoids','.AREA.','$',ref(outer),tuple(inner)):add('IfcArbitraryClosedProfileDef','.AREA.','$',ref(outer));place=placement(level.place,0,0,z);representation=productShape({id:profileId,length:height});
-      if(object.category==='space'){id=add('IfcSpace',guid('authoring:'+object.id),'$',stepText(object.name),stepText('Polygon clear-space boundary derived from host wall faces; not statutory area.'),stepText(object.kind),ref(place),ref(representation),stepText(object.name),'.ELEMENT.','.NOTDEFINED.',real(ctx.levels.get(object.levelId).elevation));if(!authSpaceGroups.has(object.levelId))authSpaceGroups.set(object.levelId,[]);authSpaceGroups.get(object.levelId).push(id);}
+      if(object.category==='space'){id=add('IfcSpace',guid('authoring:'+object.id),'$',stepText(object.name),stepText(object.boundary.length?'Polygon clear-space boundary derived from host wall faces; not statutory area.':'Authored polygon space boundary; not statutory area.'),stepText(object.kind),ref(place),ref(representation),stepText(object.name),'.ELEMENT.','.NOTDEFINED.',real(ctx.levels.get(object.levelId).elevation));if(!authSpaceGroups.has(object.levelId))authSpaceGroups.set(object.levelId,[]);authSpaceGroups.get(object.levelId).push(id);}
       else{id=add('IfcSlab',guid('authoring:'+object.id),'$',stepText(object.name),stepText('Node-linked polygon profile with explicit voids and layered construction.'),'$',ref(place),ref(representation),stepText(object.id),object.category==='roof'?'.ROOF.':'.FLOOR.');contained.get(object.levelId).push(id);slabRefs.set(object.id,{id,place});}
     }
     objectRefs.set(object.id,id);
@@ -422,7 +439,7 @@ function appendBimIFC(w){
     }else if(object.category==='covering'){
       // Candidate geometry is in the body and review properties; no quantity set.
     }else if(geomQuantities.has(object.id)){
-      const q=geomQuantities.get(object.id),length=q.sweepLength,g=object.geometry,crossGross=q.grossVolume/length,crossNet=q.netVolume/length;
+      const q=geomQuantities.get(object.id),length=q.sweepLength,g=object.geometry,crossGross=q.grossVolume/length,crossNet=g.transverseBores?null:q.netVolume/length;
       quantitySet(id,object.id,'TA_GeometricQuantities',[['SweepLength',length,'Length'],['GrossCrossSectionArea',crossGross,'Area'],['NetCrossSectionArea',crossNet,'Area'],['GrossVolume',q.grossVolume,'Volume'],['NetVolume',q.netVolume,'Volume'],['SurfaceArea',q.surfaceArea,'Area']]);
       const table={column:['Qto_ColumnBaseQuantities',[['Length',length,'Length'],['CrossSectionArea',crossNet,'Area'],['GrossVolume',q.grossVolume,'Volume'],['NetVolume',q.netVolume,'Volume']]],beam:['Qto_BeamBaseQuantities',[['Length',length,'Length'],['CrossSectionArea',crossNet,'Area'],['GrossVolume',q.grossVolume,'Volume'],['NetVolume',q.netVolume,'Volume']]],foundation:['Qto_FootingBaseQuantities',[['GrossVolume',q.grossVolume,'Volume'],['NetVolume',q.netVolume,'Volume']]],pipe:['Qto_PipeSegmentBaseQuantities',[['Length',length,'Length'],['GrossCrossSectionArea',crossGross,'Area'],['NetCrossSectionArea',crossNet,'Area']]],duct:['Qto_DuctSegmentBaseQuantities',[['Length',length,'Length'],['GrossCrossSectionArea',crossGross,'Area'],['NetCrossSectionArea',crossNet,'Area']]],cabletray:['Qto_CableCarrierSegmentBaseQuantities',[['Length',length,'Length'],['CrossSectionArea',crossNet,'Area']]],railing:['Qto_RailingBaseQuantities',[['Length',length,'Length']]]};
       if(table[object.category])quantitySet(id,object.id,...table[object.category]);

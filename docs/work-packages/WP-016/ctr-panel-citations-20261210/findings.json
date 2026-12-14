@@ -1,0 +1,80 @@
+{
+  "originals": 29,
+  "sourceRevision": 30,
+  "reviews": 17,
+  "schedules": {
+    "A700-20190821.pdf": [
+      "40 U09 SWING - SINGLE - FLUSH 30\" x 80\" - MAGIC PAK DOOR - ACOUSTICAL SEAL 2' - 6\" 6' - 8\" A1 WD A WD 3",
+      "41 U10 SWING - SINGLE - FLUSH 30\" x 80\" - OFFSET PIVOT DOOR AT MAGIC PAK 2' - 10\" 6' - 8\" A1 WD - GYP. 3"
+    ],
+    "A700-20200127.pdf": [
+      "19 U27 ACCESS PANEL - 2-6 X 6-0 2' - 6\" 6' - 0\""
+    ],
+    "A700.pdf": [
+      "19 U27 ACCESS PANEL - 2-6 X 6-0 2' - 6\" 6' - 0\""
+    ]
+  },
+  "unitTypePlanTagOccurrences": {
+    "A478.pdf": 1,
+    "A479.pdf": 2
+  },
+  "citations": [
+    {
+      "file": "A700-20190821.pdf",
+      "page": 1,
+      "pages": 1,
+      "quote": "MAGIC PAK DOOR - ACOUSTICAL SEAL",
+      "matches": 1,
+      "sha256": "223fa1a230fe0bc02f8e3e4f20c2e7e07322a46f844d664f5458c9bb76b07938"
+    },
+    {
+      "file": "A700-20200127.pdf",
+      "page": 1,
+      "pages": 1,
+      "quote": "ACCESS PANEL - 2-6 X 6-0",
+      "matches": 1,
+      "sha256": "faa5e60cd498d390f8460e1d47dd6887f88c17f3f0f0c057d234ca65ecf372d7"
+    },
+    {
+      "file": "A700.pdf",
+      "page": 1,
+      "pages": 1,
+      "quote": "ACCESS PANEL - 2-6 X 6-0",
+      "matches": 1,
+      "sha256": "7844425d1ce81869d94f71f325d4ae2211d6f91e74563e3f251db3d19de90cee"
+    },
+    {
+      "file": "proposed-section.pdf",
+      "page": 1,
+      "pages": 1,
+      "quote": "PERCENTAGE OPEN T.B.D.",
+      "matches": 3,
+      "sha256": "919ec82eba0355426fcce4bb12a2fbe3648d616ace2b9b9dcc684d27e6e41ec5"
+    },
+    {
+      "file": "A405.pdf",
+      "page": 1,
+      "pages": 1,
+      "quote": "MAGIC PAK - GRILLE",
+      "matches": 1,
+      "sha256": "8d04a65f670bd88ac31c6f228b2a2af2e2d4b6f52389c021822c112d358545f2"
+    },
+    {
+      "file": "2020-07.pdf",
+      "page": 2,
+      "pages": 10,
+      "quote": "660 sqf of panels x 26.4% = 17 sqf",
+      "matches": 1,
+      "sha256": "395a7a7a04ffe65a39750c6e06602ef4509b4f6e5462f6bc10bfab3ddf20a58a"
+    },
+    {
+      "file": "issued.pdf",
+      "page": 94,
+      "pages": 172,
+      "quote": "East basement wall. 2 direction.",
+      "matches": 2,
+      "sha256": "a36050c842db4b7e034f65e9e618845f5bb93437a1d1e4a46781269edfceb7f7"
+    }
+  ],
+  "professionalReceipt": false
+}

@@ -59,6 +59,7 @@ export function createStructuralAnalysisFromElements(project,{plane='XZ',planeCo
   const nodes=[],members=[],sections=[],diagnostics=[],levels=new Map(project.levels.map(l=>[l.id,l])),buildings=new Map(project.buildings.map(b=>[b.id,b]));
   const nodeAt=p=>{const x=p[axes[0]],y=p[axes[1]];let n=nodes.find(n=>Math.hypot(n.x-x,n.y-y)<=tolerance);if(!n){n={id:'SN'+(nodes.length+1),name:'分析节点 '+(nodes.length+1),x,y,restraints:[false,false,false],prescribed:[0,0,0]};nodes.push(n);}return n.id;};
   for(const e of project.bim?.elements??[]){if(!['beam','column'].includes(e.category)||objectIds&&!objectIds.includes(e.id))continue;const g=e.geometry,l=levels.get(e.levelId),b=buildings.get(l?.buildingId);if(!l||!b)continue;const origin=[b.x,b.y,l.elevation];let a,z,A,I,depth;
+    if(g.transverseBores){diagnostics.push({objectId:e.id,reason:'横向开孔改变局部截面；未用等截面直梁代算。'});continue;}
     if(g.kind==='segment'&&g.section==='rectangle'&&!g.wallThickness){a=g.start.map((x,i)=>x+origin[i]);z=g.end.map((x,i)=>x+origin[i]);const axis=z.map((x,i)=>x-a[i]),L=Math.hypot(...axis),u=axis.map(x=>x/L);const normal=[0,0,0];normal[axes[2]]=1;
       // Existing segment roll convention must be reviewed for arbitrary axes; choose only horizontal rectangular beams here.
       if(Math.abs(u[2])>1e-8||plane==='XY'){diagnostics.push({objectId:e.id,reason:'倾斜矩形扫掠的截面主轴需要显式指定；未自动投影。'});continue;}A=g.width*g.height;I=g.width*g.height**3/12;depth=g.height;

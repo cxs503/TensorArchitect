@@ -1,0 +1,19 @@
+{
+  "roomSymmetricDifferenceSqM": 7.201883533980403e-14,
+  "sameMarkCenterDistanceM": {
+    "1": 0.32693036249897284,
+    "2": 0.945552931265074
+  },
+  "sameElectricalModelCenterDistanceM": 7.889938722121579,
+  "dxfReadbackLayers": [
+    "E2",
+    "E1",
+    "H1",
+    "H2",
+    "ROOM_E",
+    "ROOM_H"
+  ],
+  "printScale": 100,
+  "geometryUnit": "metre",
+  "issuedDesignChange": false
+}

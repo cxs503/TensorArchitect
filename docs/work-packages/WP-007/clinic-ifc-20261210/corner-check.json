@@ -1,0 +1,10 @@
+{
+  "sourceSHA256": "2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880",
+  "objects": 3298,
+  "rawVertices": 542133,
+  "retained": 126975,
+  "triangles": 230369,
+  "orderedCornersMatchedExactly": 691107,
+  "groupBoundariesAndColorsMatched": 5035,
+  "portableBytes": 32360457
+}

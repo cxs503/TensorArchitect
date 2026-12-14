@@ -104,6 +104,7 @@ function prepareObject(object,index,context){
   const row={id:object.id,name:object.name,category:object.category,levelId:object.levelId,materialId:object.materialId,phase:object.phase,priorityIndex:index,physical:object.category!=='space'&&!object.assembly&&object.phase!=='demolished',rawVolume:object.quantities.netVolume,grossVolume:object.quantities.grossVolume,deductedVolume:null,measuredNetVolume:null,status:'measured',method:'polyhedral-convex-difference',diagnostics:[]};
   if(!row.physical){row.status='excluded';row.method=null;row.diagnostics.push({code:object.category==='space'?'non-physical-space':object.assembly?'assembly-container':'demolished-phase'});return {object,row,parts:[],index};}
   if(object.category==='covering'){row.status='unsupported';row.method=null;row.diagnostics.push({code:'review-only-covering',message:'装修候选不可正式计量'});return {object,row,parts:[],index};}
+  if(object.geometry?.transverseBores){row.method='analytic-transverse-bores';return {object,row,parts:[],index};}
   if(object.geometry?.kind==='segment'&&object.geometry.section==='circle'){row.status='unsupported';row.method=null;row.diagnostics.push({code:'analytic-circle-not-supported',message:'圆形截面的规范原始体积为解析值；未使用显示分面冒充精确布尔扣减。'});return {object,row,parts:[],index};}
   let parts=[];
   try{parts=(object.parts??[]).map(p=>polyhedron(p.faces.map(f=>f.map(i=>p.vertices[i])),context,{validate:true}));
@@ -137,7 +138,17 @@ export function measureBimQuantities(input,options={}){
   objects.sort((a,b)=>rank(config.objectPriority,a.id)-rank(config.objectPriority,b.id)||rank(config.priority,a.category)-rank(config.priority,b.category)||compare(a.category,b.category)||compare(a.id,b.id));
   const items=objects.map((object,index)=>prepareObject(object,index,context)),blockers=candidateBlockers(items,context),deductions=[];
   for(const item of items){const {row,parts}=item;if(!row.physical)continue;stats.physicalObjects++;if(row.status==='unsupported')continue;
-    const higher=blockers.get(item.index),unknown=higher.filter(v=>v.row.status==='unsupported');
+    const higher=blockers.get(item.index);
+    if(row.method==='analytic-transverse-bores'){
+      if(higher.length){
+        row.status='blocked';
+        row.diagnostics=higher.map(v=>({code:'analytic-bore-overlap',objectId:v.row.id,message:'圆孔梁与优先实体的包围盒相交，尚无精确交叠扣减。'}));
+      }else{
+        row.deductedVolume=0;row.measuredNetVolume=row.rawVolume;
+      }
+      continue;
+    }
+    const unknown=higher.filter(v=>v.row.status==='unsupported'||v.row.method==='analytic-transverse-bores');
     if(unknown.length){row.status='blocked';row.diagnostics=unknown.map(v=>({code:'unsupported-higher-priority-solid',objectId:v.row.id,message:'更高优先级构件的包围盒相交，但其实体不支持精确扣减；本构件计量净体积保留未知。'}));continue;}
     let remaining=parts;stats.peakRemainingPieces=Math.max(stats.peakRemainingPieces,remaining.length);
     for(const owner of higher){if(!remaining.length)break;const before=volumeOf(remaining);
@@ -155,6 +166,7 @@ export function measureBimQuantities(input,options={}){
   const sum=(values,key)=>values.reduce((n,r)=>n+r[key],0),totals={rawVolume:sum(physical,'rawVolume'),knownRawVolume:sum(known,'rawVolume'),knownDeductedVolume:sum(known,'deductedVolume'),knownMeasuredNetVolume:sum(known,'measuredNetVolume'),unknownRawVolume:sum(unknown,'rawVolume'),physicalCount:physical.length,measuredCount:known.length,unknownCount:unknown.length,excludedCount:rows.length-physical.length,complete:unknown.length===0};
   totals.measuredNetVolume=totals.complete?totals.knownMeasuredNetVolume:null;totals.deductedVolume=totals.complete?totals.knownDeductedVolume:null;
   const report={schemaVersion:1,projectId:p.id,projectRevision:p.revision,projectKey:buildingProjectKey(p),units:{length:'m',volume:'m³'},rule:config.rule,priority:config.priority,objectPriority:config.objectPriority,tolerance:config.tolerance,limits:Object.fromEntries(Object.keys(HARD_LIMITS).map(key=>[key,config[key]])),method:'sequential-convex-polyhedron-subtraction',scope:{nativePhysicalObjects:true,externalReferenceModelsIncluded:false,externalReferenceModelCount:p.bim?.federation?.models.length??0,materialLayerDeductions:false,statutoryMeasurementRules:false},rows,deductions,totals,stats,engineeringReviewed:false,assumptions:['原始净体积已包含自身明确孔洞及空心截面；本报告只增加项目优先级规则下的构件交叠扣减。','所有保留体积采用逐次凸单元差集；三构件及以上的重叠不会重复扣减。','保留优先级为项目约定，未自动套用法定清单、构造连接、钢筋或材料分层扣减规则。','数值容差只控制浮点几何，不代表合同中不计微小孔洞或微小体积的阈值。圆形、未知实体和外部参考模型没有被计入精确扣减。','原始 BIM 工程量保持不变；材料分层体积不可按整体净体积比例自动折算。']};
+  if(items.some(item=>item.row.method==='analytic-transverse-bores'))report.assumptions.push('横向圆孔按解析体积扣除；与优先实体包围盒相交时保留交叠扣减未知。');
   // Change detection for saved/imported reports, not an authenticity signature.
   report.reportKey=stableEngineeringHash(report);return report;
 }

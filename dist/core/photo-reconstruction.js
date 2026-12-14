@@ -51,7 +51,8 @@ export function createPhotoStairProject(){return normalizePhotoStairProject({for
 
 export function normalizePhotoStairProject(input){
   keys(input,['format','version','id','name','units','topology','parameters','evidence','review'],'照片楼梯项目');
-  if(input.format!==PHOTO_STAIR_FORMAT||input.version!==1||input.units!=='mm'||input.topology!=='half-turn')throw new TypeError('项目必须采用版本1、mm单位及half-turn拓扑');
+  if(input.format!==PHOTO_STAIR_FORMAT||input.version!==1||input.units!=='mm')throw new TypeError('楼梯项目需要版本 1 和毫米单位。');
+  if(input.topology!=='half-turn')throw new TypeError('当前模型仅支持双跑折返楼梯（half-turn）。其他楼梯的照片、测绘图和核查记录可在本项目资料区保存。');
   if(!Array.isArray(input.evidence)||input.evidence.length>80)throw new RangeError('证据记录最多80项');
   const evidenceIds=new Set();
   const evidence=input.evidence.map(e=>{keys(e,['id','fileName','kind','description','locationVerified','sha256'],'证据');const eid=id(e.id,'证据ID');if(evidenceIds.has(eid))throw new TypeError('证据ID重复');evidenceIds.add(eid);if(!['photo','measurement'].includes(e.kind)||typeof e.locationVerified!=='boolean')throw new TypeError('证据类型或部位核实状态无效');const fileName=cleanText(e.fileName,'证据文件名',240);if(/[\\/]/.test(fileName))throw new TypeError('证据文件名不能含路径');if(e.sha256!==undefined&&!/^[a-f0-9]{64}$/i.test(e.sha256))throw new TypeError('证据摘要必须是SHA-256');return {id:eid,fileName,kind:e.kind,description:cleanText(e.description,'证据说明',1600),locationVerified:e.locationVerified,...(e.sha256?{sha256:e.sha256.toLowerCase()}:{})};});

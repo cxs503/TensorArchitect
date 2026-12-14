@@ -17,6 +17,7 @@ const sceneEvidence=['tests/agent-scene.test.mjs'];
 const sceneScope='有限坐标下的场景格式、几何拓扑、边界、显式数量/面积/路径检查；不证明美学、完整功能、法规或工程合格。';
 const built=(id,name,description,outputs)=>({id,version:'1.0.0',name,description,availability:'builtin',inputFormat:'tensorarchitect-agent-scene',outputFormats:outputs,source:'dist/core/agent-scene.js',verification:{scope:sceneScope,evidenceFiles:sceneEvidence}});
 const catalog=[
+  {id:'scene.import.park-gis',version:'1.0.0',name:'项目公园边界与步道导入',description:'按资料版本和原件摘要读取选定的 Esri 投影场地边界与步道，将设计宽度和中心线带入米制场景。',availability:'builtin',inputFormat:'{dossier,projectId,sourceRevision,boundary:{documentId,text,objectIds},trails:{documentId,text,objectIds},widthM}',outputFormats:['tensorarchitect-park-gis-intake'],source:'dist/core/agent-park-gis.js',verification:{scope:'EPSG:2926/26910 二维单环边界和单段折线，宽度为显式方案条件。',evidenceFiles:['tests/agent-park-gis.test.mjs']}},
   built('scene.validate','场景几何校验','规范化通用多边形、路径、体块、圆柱与球体；自由语义类别，无预设项目类型。',['tensorarchitect-agent-scene']),
   built('scene.analyze','场景指标与要求检查','计算真实几何、场地范围与有明确输入的要求；未计算项目保持 unknown。',['application/json']),
   built('scene.mesh','实际场景网格','把同一场景转成三角面与可定位对象，供查看和渲染使用。',['indexed-triangle-mesh']),
@@ -192,6 +193,7 @@ export async function executeAgentTool(id,input) {
     else {const encoded=input.base64;if(typeof encoded!=='string'||encoded.length>2796204||!encoded.length||encoded.length%4!==0||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded))throw new TypeError('CAD base64 须为标准、含正确填充的 Base64 字符串。');const decoded=atob(encoded);if(btoa(decoded)!==encoded||decoded.length>2*1024*1024)throw new RangeError('CAD base64 内容无效或超过 2 MiB。');bytes=Uint8Array.from(decoded,c=>c.charCodeAt(0));}
     return inspectCadBytes({name:input.name,bytes});
   }
+  if(id==='scene.import.park-gis'){const {importParkGIS}=await import('./agent-park-gis.js');return importParkGIS(input);}
   const scene=input?.scene??input;
   if(id==='scene.validate')return normalizeAgentScene(scene);
   if(id==='scene.analyze')return analyzeAgentScene(scene,input?.requirements??{});

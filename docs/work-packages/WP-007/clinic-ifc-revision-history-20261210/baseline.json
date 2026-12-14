@@ -1,0 +1,14 @@
+{
+  "before": {
+    "id": "bim-582cc1b5-69cd-4fd5-b6c2-dfcfa5ad1c94",
+    "revision": 3,
+    "issue": "CLINIC-ELECTRICAL-CLASS",
+    "sourceSHA256": "70c436de1f1e8a860acfba61b68da1c9243d18dcbbddb98b88b550a642d95d32",
+    "refs": 25
+  },
+  "results": {
+    "remove": "BIM 问题引用了不存在的构件 IFCREF:IFC-70c436de1f1e8a86:1246",
+    "replace": "替换须保持模型 ID",
+    "addAndSave": "项目 JSON 超过 32 MiB UTF-8 上限；未导出不可重开的文件，请保留原始项目并减少另存副本中的历史记录。"
+  }
+}

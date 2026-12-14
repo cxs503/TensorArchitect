@@ -162,7 +162,6 @@ test('source footprint rejects invalid topology, sources, units and mixed model 
 // Integration: include merged specialist regressions in the existing root gate.
 import './interiors/wall-finish-detail.test.mjs';
 
-// Keep the specialist regression in the normal root test gate.
 import './interiors/room-horizontal-finishes.test.mjs';
 
 // Register room-wall substrate review in the normal root regression chain.

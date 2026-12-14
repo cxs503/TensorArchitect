@@ -49,6 +49,14 @@ export function writePath(value,path,replacement){
 export async function sha256(value){const bytes=typeof value==='string'?utf8.encode(value):value;return [...new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');}
 export function canonicalJSON(value){if(value===null||typeof value!=='object')return JSON.stringify(value);if(Array.isArray(value))return '['+value.map(canonicalJSON).join(',')+']';return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonicalJSON(value[k])).join(',')+'}';}
 export const hashJSON=value=>sha256(canonicalJSON(value));
+/** Shared by the producer and offline receiver, including the inputs that affect review validity. */
+export function taskInputSHA256(task, execution, parameterRecords, projectKey, footprintSource, historySource) {
+  return hashJSON({
+    toolId:task.toolId, input:execution.input, basis:task.basis, parameterRecords,
+    upstream:execution.upstream, projectKey, objectIds:task.objectIds, spaceIds:task.spaceIds,
+    ...(footprintSource ? {footprintSource} : {}), ...(historySource ? {historySource} : {})
+  });
+}
 export function portablePath(value){
   const s=text(value,'交付文件路径',500);if(s!==value||s.startsWith('/')||/[\\\u0000-\u001f\u007f:*?"<>|]/.test(s))throw new TypeError('交付路径无效');
   if(s.split('/').some(p=>!p||p==='.'||p==='..'||/[. ]$/.test(p)||/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(p)))throw new TypeError('交付路径不能在 CAD 工作站安全使用');return s;

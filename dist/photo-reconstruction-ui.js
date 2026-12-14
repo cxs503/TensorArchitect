@@ -1,3 +1,5 @@
+import {PHOTO_DRAWING_WORKSPACE_FORMAT, PHOTO_DRAWING_REVISION_LIMIT, parsePhotoProjectFile, photoDrawingParameterChanges, normalizePhotoDrawingWorkspace, parsePhotoDrawingWorkspaceFile, nextPhotoDrawingSettings, capturePhotoDrawingRevision, LABELS, snapshot, WORKSPACE_BYTES, normalizedRevisions} from './core/project-migration/photo-workspace.js';
+export {PHOTO_DRAWING_WORKSPACE_FORMAT, PHOTO_DRAWING_REVISION_LIMIT, parsePhotoProjectFile, photoDrawingParameterChanges, normalizePhotoDrawingWorkspace, parsePhotoDrawingWorkspaceFile, nextPhotoDrawingSettings, capturePhotoDrawingRevision};
 import {createPhotoStairProject,normalizePhotoStairProject,buildPhotoStairModel,exportPhotoStairSVG,exportPhotoStairDXF,exportPhotoStairOBJ,exportPhotoStairDAE,photoStairReview} from './core/photo-reconstruction.js';
 import {PhotoStairViewer} from './photo-reconstruction-viewer.js';
 import {normalizePhotoDrawingSettings,buildPhotoDrawingSet,exportPhotoDrawingDXF} from './core/photo-drawing-set.js';
@@ -5,12 +7,10 @@ import {getPlatformLibrary,currentProjectId,adoptLocalWorkspace,setProjectContex
 
 const STORAGE_KEY='tensorarchitect-photo-stair-workspace-v1',DB_NAME='tensorarchitect-photo-evidence-v1';
 export const PHOTO_UPLOAD_LIMITS=Object.freeze({fileBytes:20*1024*1024,files:40,visionFiles:6,visionBytes:512*1024,projectBytes:1024*1024});
-const LABELS={totalRise:'上下楼面总高',riserCount1:'第一跑级数',riserCount2:'第二跑级数',treadDepth:'踏步深度',flightWidth:'梯段几何宽（非净宽）',landingDepth:'中间平台深度',centralWallThickness:'中央墙厚',wallHeight:'中央墙顶标高',waistThickness:'梯板斜底竖向偏置',landingThickness:'平台总厚（含面层）',guardHeight:'栏杆顶扁条中心高',handrailHeight:'独立扶手中心高',railTopWidth:'栏杆顶扁钢宽',railThickness:'栏杆顶扁钢厚',barThickness:'竖杆可见窄边',barDepth:'竖杆另一边',barSpacing:'竖杆轴距上限',stoneThickness:'石材面层厚度'};
 const STATUSES={'assumed':'暂定 / 待核定','photo-estimated':'照片估读','measured':'现场实测'};
 const CATEGORIES=['未分类','整体空间','梯段与平台','栏杆与扶手','尺量细节','连接节点','现场测量'];
 const VIEW_LABELS={model:'三维模型',plan:'平面',elevation:'立面',section:'剖面',railing:'栏杆详图'};
 const safeName=name=>(name||'photo-stair').replace(/[^\p{L}\p{N}_.-]+/gu,'_').slice(0,100);
-export function parsePhotoProjectFile(raw){if(typeof raw!=='string'||new TextEncoder().encode(raw).length>PHOTO_UPLOAD_LIMITS.projectBytes)throw new RangeError('项目 JSON 超过 1 MB 限制');return normalizePhotoStairProject(JSON.parse(raw));}
 export function editPhotoParameters(input,updates){
   const project=normalizePhotoStairProject(input),next=structuredClone(project);
   if(!updates||typeof updates!=='object'||Array.isArray(updates))throw new TypeError('尺寸更新必须为字段对象');
@@ -27,58 +27,26 @@ export function encodePhotoDescription(category,note){if(!CATEGORIES.includes(ca
 export async function photoSHA256(bytes){if(!(bytes instanceof Uint8Array)&&!(bytes instanceof ArrayBuffer))throw new TypeError('摘要输入必须为文件字节');const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');}
 export function photoVisionIsStale(project,snapshot){return JSON.stringify(normalizePhotoStairProject(project))!==snapshot;}
 
-export const PHOTO_DRAWING_WORKSPACE_FORMAT='tensorarchitect-photo-drawing-workspace';
-export const PHOTO_DRAWING_REVISION_LIMIT=20;
-const WORKSPACE_BYTES=4*1024*1024;
-const snapshot=(project,drawingSettings)=>JSON.stringify({project:normalizePhotoStairProject(project),drawingSettings:normalizePhotoDrawingSettings(drawingSettings)});
-export function photoDrawingParameterChanges(previous,current){
-  const next=normalizePhotoStairProject(current),before=previous?normalizePhotoStairProject(previous):null;
-  if(!before)return [];
-  return Object.entries(next.parameters).filter(([key,p])=>JSON.stringify(p)!==JSON.stringify(before.parameters[key])).map(([key,p])=>({key,label:LABELS[key]??key,from:before.parameters[key].value,to:p.value,fromStatus:before.parameters[key].status,toStatus:p.status,sourceChanged:p.source!==before.parameters[key].source||JSON.stringify(p.evidenceIds)!==JSON.stringify(before.parameters[key].evidenceIds)}));
-}
-function normalizedRevisions(revisions,projectId){
-  if(!Array.isArray(revisions)||revisions.length>PHOTO_DRAWING_REVISION_LIMIT)throw new RangeError('图册最多保留20个版本');
-  const ids=new Set(),labels=new Set();let previous=null;
-  return revisions.map(record=>{
-    if(!record||typeof record!=='object'||Array.isArray(record))throw new TypeError('图册版本记录无效');
-    const project=normalizePhotoStairProject(record.project),drawingSettings=normalizePhotoDrawingSettings(record.drawingSettings);
-    if(project.id!==projectId)throw new TypeError('图册历史包含其他案例，不能混合恢复');
-    if(typeof record.id!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,100}$/.test(record.id)||ids.has(record.id))throw new TypeError('图册版本ID无效或重复');
-    if(typeof record.createdAt!=='string'||record.createdAt.length>40||!/^\d{4}-\d{2}-\d{2}T/.test(record.createdAt)||!Number.isFinite(Date.parse(record.createdAt)))throw new TypeError('图册版本时间无效');
-    if(labels.has(drawingSettings.revision))throw new TypeError('图册版次重复，不能覆盖已有版本');
-    ids.add(record.id);labels.add(drawingSettings.revision);
-    const result={id:record.id,createdAt:record.createdAt,project,drawingSettings,changedParameters:photoDrawingParameterChanges(previous,project)};previous=project;return result;
-  });
-}
-export function normalizePhotoDrawingWorkspace(input){
-  if(!input||input.format!==PHOTO_DRAWING_WORKSPACE_FORMAT||input.version!==1)throw new TypeError('图册项目格式无效');
-  const project=normalizePhotoStairProject(input.project),drawingSettings=normalizePhotoDrawingSettings(input.drawingSettings);
-  return {format:PHOTO_DRAWING_WORKSPACE_FORMAT,version:1,project,drawingSettings,revisions:normalizedRevisions(input.revisions??[],project.id)};
-}
-export function parsePhotoDrawingWorkspaceFile(raw){
-  if(typeof raw!=='string'||new TextEncoder().encode(raw).length>WORKSPACE_BYTES)throw new RangeError('图册项目 JSON 超过4 MB限制');
-  const value=JSON.parse(raw);
-  if(value?.format===PHOTO_DRAWING_WORKSPACE_FORMAT)return normalizePhotoDrawingWorkspace(value);
-  return normalizePhotoDrawingWorkspace({format:PHOTO_DRAWING_WORKSPACE_FORMAT,version:1,project:parsePhotoProjectFile(raw),drawingSettings:{},revisions:[]});
-}
-export function nextPhotoDrawingSettings(project,settings,revisions){
-  const normalized=normalizePhotoDrawingSettings(settings),existing=revisions.find(r=>r.drawingSettings.revision===normalized.revision);
-  if(!existing||snapshot(project,normalized)===snapshot(existing.project,existing.drawingSettings))return normalized;
-  const used=new Set(revisions.map(r=>r.drawingSettings.revision)),match=/^(.*?)(\d+)$/.exec(normalized.revision),prefix=match?.[1]??'R',width=Math.max(2,match?.[2].length??2);let number=match?Number(match[2])+1:1,label;
-  do{label=prefix+String(number++).padStart(width,'0');}while(used.has(label));
-  return normalizePhotoDrawingSettings({...normalized,revision:label});
-}
-export function capturePhotoDrawingRevision(project,settings,revisions=[],options={}){
-  const p=normalizePhotoStairProject(project),history=normalizedRevisions(revisions,p.id),drawingSettings=nextPhotoDrawingSettings(p,settings,history);
-  const existing=history.find(r=>snapshot(r.project,r.drawingSettings)===snapshot(p,drawingSettings));
-  if(existing)return {project:p,drawingSettings,revisions:history,record:existing,created:false};
-  const record={id:options.id??'DRAWING-'+crypto.randomUUID(),createdAt:options.createdAt??new Date().toISOString(),project:p,drawingSettings};
-  const next=normalizedRevisions([...history,record].slice(-PHOTO_DRAWING_REVISION_LIMIT),p.id);
-  return {project:p,drawingSettings,revisions:next,record:next.at(-1),created:true};
-}
 
 function database(){return new Promise((resolve,reject)=>{if(!globalThis.indexedDB){reject(new Error('浏览器未提供本机照片存储；可继续编辑参数并下载项目。'));return;}const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('files'))request.result.createObjectStore('files',{keyPath:'sha256'});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
 async function fileStore(method,value){const db=await database();try{return await new Promise((resolve,reject)=>{const transaction=db.transaction('files',method==='get'?'readonly':'readwrite'),store=transaction.objectStore('files'),request=store[method](value);let result;request.onsuccess=()=>{result=request.result;};request.onerror=()=>reject(request.error);transaction.oncomplete=()=>resolve(result);transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error??new Error('本机照片保存中断'));});}finally{db.close();}}
+// Store all verified, content-addressed originals before publishing references to them.
+async function storeArchiveOriginals(photos){
+  if(!photos.length)return;
+  const db=await database();
+  try{
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('files','readwrite'), store=tx.objectStore('files');
+      tx.oncomplete=resolve;
+      tx.onabort=()=>reject(tx.error??new Error('照片原件未写入。'));
+      for(const photo of photos){
+        const get=store.get(photo.sha256);
+        get.onsuccess=()=>store.put({...photo,fileName:get.result?.fileName??photo.fileName});
+      }
+    });
+  }finally{db.close();}
+}
+
 function dom(tag,attributes={},text){const e=document.createElement(tag);for(const [key,value]of Object.entries(attributes)){if(key==='class')e.className=value;else if(key==='dataset')Object.assign(e.dataset,value);else if(key in e)e[key]=value;else e.setAttribute(key,value);}if(text!==undefined)e.textContent=text;return e;}
 const $=id=>document.getElementById(id);
 function download(name,content,type){const url=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type})),a=dom('a',{href:url,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
@@ -95,6 +63,7 @@ async function init(){
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   let project={...createPhotoStairProject(),name:'既有楼梯 · 建筑施工图初稿'},model,viewer,view='model',dirty=false,restoring=null,vision=null,visionConfigured=false,visionAbort=null,storageFailed=false;
   let drawingSettings=normalizePhotoDrawingSettings({issueDate:today}),revisions=[],drawingSet=null,drawingError=null,activeSheetId=null,settingsDirty=false;
+  let previewEpoch=0,restoringPhotos=[],applyingRestore=false;
   let workspaceBinding=null,restoringBinding=null,pendingSaves=0,saveTail=Promise.resolve(),saveFailure=null,activeOperations=0,navigationAfterSave=null,lastNotice=null;
   const records=new Map(),urls=new Map(),selected=new Set();let evidenceEpoch=0;
   const notice=(message,error=false)=>{lastNotice={message,error};const box=$('photo-notice');box.textContent=message+(!error&&saveFailure?' 项目快照未保存：'+saveFailure.message+'；当前内存和原件仍保留，请下载图册项目备份。':!error&&pendingSaves?'（正在保存到当前工程项目。）':'');box.classList.toggle('error',error||Boolean(saveFailure));};
@@ -119,7 +88,7 @@ async function init(){
   }
   async function flushSaves(){let tail;do{tail=saveTail;await tail;}while(tail!==saveTail);if(saveFailure)throw new Error('项目快照未保存：'+saveFailure.message+'。当前修改仍在内存，请下载图册项目后重新打开。');}
   async function maybeNavigate(){if(!navigationAfterSave||pendingSaves||activeOperations||saveFailure)return;const href=navigationAfterSave;navigationAfterSave=null;try{await prepareProjectNavigation(href);location.assign(href);}catch(error){notice(error.message,true);}}
-  function queuePhotoSave(payload,{restoreTarget=null}={}){
+  function queuePhotoSave(payload,{restoreTarget=null,photos=[]}={}){
     const value=structuredClone(payload);pendingSaves++;
     const operation=saveTail.then(async()=>{
       if(saveFailure)throw saveFailure;
@@ -129,10 +98,12 @@ async function init(){
       let expectedRevision;
       if(restoreTarget){
         if(restoreTarget.photoId!==value.project.id||(knownOwner?.id??null)!==restoreTarget.projectId)throw new Error('恢复预览后照片案例的项目归属已变化，请重新预览，未覆盖已有工作区。');
+        if((known?.revision??0)!==restoreTarget.revision)throw new Error('预览后图册已有新版本，请重新读取文件。');
         expectedRevision=restoreTarget.revision;
       }else if(workspaceBinding?.photoId===value.project.id&&(!knownOwner||workspaceBinding.projectId===knownOwner.id))expectedRevision=workspaceBinding.revision;
       else if(known)throw new Error('此照片原身份已有平台快照，请从所属项目打开最新版本，或通过恢复预览明确导入。');
       else expectedRevision=0;
+      if(photos.length)await storeArchiveOriginals(photos);
       const previousProject=currentProjectId(),owner=await adoptLocalWorkspace('photo',value.project.id,{name:value.project.name,stage:'S1',activate:false});
       if(knownOwner&&knownOwner.id!==owner.id)throw new Error('照片案例的项目归属发生变化，未保存当前修改。');
       const saved=await library.saveWorkspace(owner.id,'photo',value,{expectedRevision,source:{kind:'photo',scope:'local',id:value.project.id,originalFiles:'tensorarchitect-photo-evidence-v1/files-by-sha256'}});
@@ -140,7 +111,7 @@ async function init(){
       if(previousProject!==owner.id)navigationAfterSave=projectHref(location.href,owner);
       return saved;
     });
-    saveTail=operation.then(()=>{},error=>{saveFailure=error;storageFailed=true;notice('项目快照保存失败：'+error.message+'。当前参数、历史和原图仍保留，请下载图册项目备份。',true);}).finally(()=>{pendingSaves--;if(!pendingSaves&&lastNotice)notice(lastNotice.message,lastNotice.error);void maybeNavigate();});
+    saveTail=operation.then(()=>{},error=>{if(restoreTarget){notice('恢复未保存：'+error.message,true);return;}saveFailure=error;storageFailed=true;notice('项目快照保存失败：'+error.message+'。当前参数、历史和原图仍保留，请下载图册项目备份。',true);}).finally(()=>{pendingSaves--;if(!pendingSaves&&lastNotice)notice(lastNotice.message,lastNotice.error);void maybeNavigate();});
     return operation;
   }
   function persist(){return queuePhotoSave({project,vision,drawingSettings,revisions});}
@@ -206,10 +177,58 @@ async function init(){
   $('photo-measurement-form').addEventListener('submit',e=>{e.preventDefault();try{if(!$('photo-measurement-location').checked)throw new Error('请核实实测记录对应部位');const next=structuredClone(project),id='MEASURE-'+crypto.randomUUID().slice(0,12);next.evidence.push({id,fileName:$('photo-measurement-name').value.trim(),kind:'measurement',description:encodePhotoDescription('现场测量',$('photo-measurement-description').value.trim()),locationVerified:true});commit(next,{form:false,evidence:true});renderParameters(true);e.target.reset();notice('实测记录已登记。请在对应尺寸中录入数值，并选择这项证据。');}catch(error){notice(error.message,true);}});
   $('photo-clear-files').textContent='清空本案例证据登记';
   $('photo-clear-files').addEventListener('click',async()=>{if(!window.confirm('清空本案例证据登记？相关尺寸会恢复为推定；原图仍保留，供其他项目和历史版本恢复。'))return;try{let next=project;for(const e of [...project.evidence])next=removePhotoEvidence(next,e.id);vision=null;selected.clear();await commit(next,{form:false,evidence:true});renderParameters(true);notice('本案例证据登记已清空，原图和历史仍保留；当前几何参数已标为推定。');}catch(error){notice('当前登记保留在内存，项目快照未保存：'+error.message,true);}});
-  $('photo-save-project').addEventListener('click',()=>{if(!ensureApplied())return;download(safeName(project.name)+'.photo-stair.json',JSON.stringify(project,null,2),'application/json');notice('已下载模型参数与证据登记。若需保留出图设置和历史，请使用“下载图册项目”；原图请另行保留。');});
-  $('photo-restore-project').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;activeOperations++;try{if(file.size>WORKSPACE_BYTES)throw new RangeError('图册项目 JSON 超过4 MB');const candidate=parsePhotoDrawingWorkspaceFile(await file.text()),library=await getPlatformLibrary(),owner=await library.findByAlias({kind:'photo',scope:'local',id:candidate.project.id}),saved=owner?await library.getWorkspace(owner.id,'photo'):null;restoring=candidate;restoringBinding={projectId:owner?.id??null,photoId:candidate.project.id,revision:saved?.revision??0};$('photo-restore-description').textContent=`将恢复“${restoring.project.name}”，含 ${Object.keys(restoring.project.parameters).length} 项参数、${restoring.project.evidence.length} 项证据及 ${restoring.revisions.length} 个出图版本。${owner?'按原身份恢复到工程项目“'+owner.name+'”。':'此来源尚未关联项目，将建立明确的项目关联。'}恢复后以此文件历史为当前工作区；平台原快照和旧版存储仍保留。`;$('photo-restore-preview').hidden=false;$('photo-restore-preview').scrollIntoView({behavior:'smooth',block:'center'});}catch(error){restoring=null;restoringBinding=null;notice('项目未替换：'+error.message,true);}finally{activeOperations--;void maybeNavigate();}});
-  $('photo-restore-cancel').addEventListener('click',()=>{restoring=null;restoringBinding=null;$('photo-restore-preview').hidden=true;});
-  $('photo-restore-commit').addEventListener('click',async()=>{if(!restoring)return;try{await requireSavedBeforeReplacement();activeOperations++;const value={project:restoring.project,vision:null,drawingSettings:restoring.drawingSettings,revisions:restoring.revisions};try{await queuePhotoSave(value,{restoreTarget:restoringBinding});await installWorkspace(value);restoring=null;restoringBinding=null;$('photo-restore-preview').hidden=true;notice('项目已按原身份恢复并保存。缺少原图的登记仍保留，可重新上传同一原图关联。');}finally{activeOperations--;void maybeNavigate();}}catch(error){notice('恢复未完成，原工作区与待恢复文件仍保留：'+error.message,true);}});
+  $('photo-save-project').addEventListener('click',()=>{if(!ensureApplied())return;download(safeName(project.name)+'.photo-stair.json',JSON.stringify(project,null,2),'application/json');notice('已下载模型参数与证据登记。图册 JSON 可保留出图设置和历史；图册 ZIP 还可携带引用的原图。');});
+  function clearRestorePreview(){
+    restoring=null;restoringBinding=null;restoringPhotos=[];$('photo-restore-preview').hidden=true;
+  }
+  $('photo-restore-project').addEventListener('change',async e=>{
+    const file=e.target.files[0];e.target.value='';
+    if(!file||applyingRestore)return;
+    const epoch=++previewEpoch;clearRestorePreview();activeOperations++;
+    try{
+      let candidate,photos=[],summary='该 JSON 只携带证据登记。';
+      const first=new Uint8Array(await file.slice(0,4).arrayBuffer());
+      if(first[0]===80&&first[1]===75||/\.zip$/i.test(file.name)){
+        const {INTAKE_ARCHIVE_LIMITS}=await import('./core/project-intake-archive.js');
+        if(file.size>INTAKE_ARCHIVE_LIMITS.archiveBytes)throw new RangeError('图册 ZIP 超过 196 MiB。');
+        const {readPhotoEvidenceArchive}=await import('./core/project-migration/photo-evidence-archive.js');
+        const packet=await readPhotoEvidenceArchive(new Uint8Array(await file.arrayBuffer()));
+        candidate=packet.workspace;photos=packet.photos;
+        for(const photo of photos){if(epoch!==previewEpoch)return;await imageFromBlob(photo.blob);}
+        const missing=packet.manifest.references.filter(ref=>ref.status!=='included').length;
+        summary='已核对 '+photos.length+' 份不同的原图，当前与历史版本累计 '+missing+' 处照片引用缺少包内原件。';
+      }else{
+        if(file.size>WORKSPACE_BYTES)throw new RangeError('图册项目 JSON 超过4 MB');
+        candidate=parsePhotoDrawingWorkspaceFile(await file.text());
+      }
+      const library=await getPlatformLibrary();
+      const owner=await library.findByAlias({kind:'photo',scope:'local',id:candidate.project.id});
+      const saved=owner?await library.getWorkspace(owner.id,'photo'):null;
+      if(epoch!==previewEpoch)return;
+      restoring=candidate;restoringPhotos=photos;
+      restoringBinding={projectId:owner?.id??null,photoId:candidate.project.id,revision:saved?.revision??0};
+      $('photo-restore-description').textContent='将恢复“'+candidate.project.name+'”，含 '+Object.keys(candidate.project.parameters).length+' 项参数、'+candidate.project.evidence.length+' 项证据及 '+candidate.revisions.length+' 个出图版本。'+summary+(owner?'按原身份恢复到工程项目“'+owner.name+'”。':'此来源将在本机建立项目关联。');
+      $('photo-restore-preview').hidden=false;$('photo-restore-preview').scrollIntoView({behavior:'smooth',block:'center'});
+    }catch(error){if(epoch===previewEpoch){clearRestorePreview();notice('项目未替换：'+error.message,true);}}
+    finally{activeOperations--;void maybeNavigate();}
+  });
+  $('photo-restore-cancel').addEventListener('click',()=>{if(!applyingRestore){previewEpoch++;clearRestorePreview();}});
+  $('photo-restore-commit').addEventListener('click',async()=>{
+    if(!restoring||applyingRestore)return;
+    applyingRestore=true;const candidate=restoring,photos=restoringPhotos,binding=restoringBinding;
+    $('photo-main').inert=true;
+    try{
+      await requireSavedBeforeReplacement();
+      if(candidate!==restoring)throw new Error('所选图册已改变，请重新预览。');
+      activeOperations++;
+      try{
+        const value={project:candidate.project,vision:null,drawingSettings:candidate.drawingSettings,revisions:candidate.revisions};
+        await queuePhotoSave(value,{restoreTarget:binding,photos});await installWorkspace(value);clearRestorePreview();
+        notice('项目已按原身份恢复并保存。已接收 '+photos.length+' 份包内原图。');
+      }finally{activeOperations--;void maybeNavigate();}
+    }catch(error){notice('恢复未完成：'+error.message,true);}
+    finally{applyingRestore=false;$('photo-main').inert=false;}
+  });
   $('photo-new-case').addEventListener('click',async()=>{try{await requireSavedBeforeReplacement();if(!window.confirm('新建独立楼梯案例？已保存的项目、旧版数据和原图仍保留。新案例尺寸均为暂定，不会带入旧证据。'))return;activeOperations++;try{const value={project:freshProject('双跑折返楼梯 · 建筑施工图初稿'),vision:null,drawingSettings:normalizePhotoDrawingSettings({issueDate:today}),revisions:[]};await queuePhotoSave(value);await installWorkspace(value);notice('独立照片案例已建立并保存，旧案例和图册历史仍在原项目中。');}finally{activeOperations--;void maybeNavigate();}}catch(error){notice('新案例未替换当前工作区：'+error.message,true);}});
   $('photo-drawing-settings-form').addEventListener('input',()=>{settingsDirty=true;renderDrawingState();});
   $('photo-drawing-settings-form').addEventListener('change',()=>{settingsDirty=true;renderDrawingState();});
@@ -219,7 +238,40 @@ async function init(){
   $('photo-restore-revision').addEventListener('click',()=>{const record=selectedRevision();if(!record)return;if((dirty||settingsDirty)&&!window.confirm('放弃尚未应用的修改，恢复选中的出图版本？'))return;try{vision=null;dirty=false;settingsDirty=false;drawingSettings=normalizePhotoDrawingSettings(record.drawingSettings);renderDrawingForm();commit(record.project,{evidence:true});$('photo-parameter-dirty').textContent='';renderRevisions(record.id);view='drawings';renderDrawing();notice(`已恢复 ${record.drawingSettings.revision} 的尺寸和图纸设置。同案例其他版本仍保留。`);}catch(error){notice(error.message,true);}});
   $('photo-download-revision').addEventListener('click',()=>{const record=selectedRevision();if(!record)return;const workspace=drawingWorkspace(record.project,record.drawingSettings,[record]);download(safeName(record.project.name)+'-'+safeName(record.drawingSettings.revision)+'.photo-drawings.json',JSON.stringify(workspace,null,2),'application/json');notice(`已下载 ${record.drawingSettings.revision} 的独立参数与图纸设置。`);});
   $('photo-download-workspace').addEventListener('click',()=>{try{if(!ensureApplied())return;applyDrawingSettings();download(safeName(project.name)+'.photo-drawings.json',JSON.stringify(drawingWorkspace(),null,2),'application/json');notice(`已下载当前图册项目及 ${revisions.length} 个历史版本，原照片请另行保留。`);}catch(error){notice(error.message,true);}});
+  $('photo-download-archive').addEventListener('click',async()=>{
+    if(!ensureApplied()||activeOperations)return;
+    const button=$('photo-download-archive');button.disabled=true;activeOperations++;
+    try{
+      applyDrawingSettings();const frozen=drawingWorkspace(), stamp=JSON.stringify(frozen);
+      const {createPhotoEvidenceArchive}=await import('./core/project-migration/photo-evidence-archive.js');
+      const packet=await createPhotoEvidenceArchive(frozen,hash=>fileStore('get',hash));
+      if(dirty||settingsDirty||stamp!==JSON.stringify(drawingWorkspace()))throw new Error('整理原图期间图册已改变，请重新下载当前版本。');
+      download(safeName(frozen.project.name)+'.photo-drawings.zip',packet.bytes,'application/zip');
+      const missing=packet.manifest.references.filter(ref=>ref.status!=='included').length;
+      notice('已下载 '+frozen.revisions.length+' 个历史版本及 '+packet.manifest.originals.length+' 份不同的原图。当前与历史累计 '+missing+' 处引用缺少包内原件。');
+    }catch(error){notice('图册 ZIP 未下载：'+error.message,true);}
+    finally{activeOperations--;button.disabled=false;void maybeNavigate();}
+  });
   for(const button of document.querySelectorAll('[data-photo-export]'))button.addEventListener('click',()=>{if(!ensureApplied())return;try{const format=button.dataset.photoExport;if(format==='dxf'||format==='svg'){if(!saveDrawingVersion())return;}const sheet=currentSheet(),text=format==='obj'?exportPhotoStairOBJ(project):format==='dae'?exportPhotoStairDAE(project):format==='dxf'?exportPhotoDrawingDXF(project,drawingSettings):sheet?.svg;if(!text)throw new Error('当前图纸尚未生成');download(safeName(project.name)+'-'+safeName(drawingSettings.revision)+(format==='svg'?'-'+safeName(sheet.id):'')+'.'+format,text,format==='svg'?'image/svg+xml':format==='dae'?'model/vnd.collada+xml':format==='dxf'?'application/dxf':'text/plain');renderDrawing();notice(`已生成 ${drawingSettings.revision} ${format.toUpperCase()}，尺寸与当前模型一致。`);}catch(error){notice(error.message,true);}});
+  $('photo-download-takeoff').addEventListener('click',async()=>{
+    if(activeOperations)return;
+    const button=$('photo-download-takeoff');
+    button.disabled=true;activeOperations++;
+    try{
+      const saved=saveDrawingVersion();
+      if(!saved)return;
+      const takeoff=drawingSet.stoneTakeoff, record=saved.record;
+      const {hashJSON}=await import('./core/production-data.js');
+      const sourceSHA256=await hashJSON({project:record.project,drawingSettings:record.drawingSettings});
+      await flushSaves();
+      if(dirty||settingsDirty||snapshot(project,drawingSettings)!==snapshot(record.project,record.drawingSettings))
+        throw new Error('整理工程量期间图册已改变，请重新选择当前版本。');
+      const issued={...takeoff,sourceRevisionId:record.id,sourceSHA256};
+      download(safeName(record.project.name)+'-'+safeName(takeoff.revision)+'-stone-takeoff.json',JSON.stringify(issued,null,2),'application/json');
+      notice('已下载 '+takeoff.revision+' 踏面与中间平台面层工程量，含逐构件面积及尺寸依据。');
+    }catch(error){notice('面层工程量未导出：'+error.message,true);}
+    finally{button.disabled=false;activeOperations--;void maybeNavigate();}
+  });
   $('photo-print').addEventListener('click',()=>{if(!ensureApplied())return;try{if(!saveDrawingVersion())return;const pages=$('photo-print-pages');pages.replaceChildren();for(const sheet of drawingSet.sheets){const section=dom('section',{dataset:{sheetId:sheet.id,revision:drawingSettings.revision}});section.innerHTML=sheet.svg;pages.append(section);}renderDrawing();notice(`已准备 ${drawingSettings.revision} 共 ${drawingSet.sheets.length} 张 A3 图纸。打印请选择实际大小 / 100%，关闭页眉页脚。`);window.print();}catch(error){notice(error.message,true);}});
   $('photo-vision-cancel').addEventListener('click',()=>visionAbort?.abort());
   $('photo-vision-run').addEventListener('click',async()=>{if(!ensureApplied())return;const ids=[...selected].filter(id=>records.has(id));if(!ids.length||ids.length>6){notice('请选择 1–6 张已关联原图的照片。',true);return;}const snapshot=JSON.stringify(normalizePhotoStairProject(project));visionAbort=new AbortController();$('photo-vision-run').disabled=true;$('photo-vision-cancel').hidden=false;$('photo-vision-state').textContent='正在准备并分析所选照片；现有模型保持可编辑。';let timer;

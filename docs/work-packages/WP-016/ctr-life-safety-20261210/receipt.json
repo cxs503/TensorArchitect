@@ -1,0 +1,31 @@
+{
+  "dossierId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+  "scenario": "CTR-FIRE-01",
+  "priorRevision": 102,
+  "priorDocuments": 99,
+  "priorReviews": 36,
+  "revisions": [
+    104,
+    107
+  ],
+  "sourceRevision": 107,
+  "documents": 104,
+  "reviews": 45,
+  "historicScenarioReviews": 1,
+  "currentScenarioReviews": 8,
+  "currentTaskIds": [
+    "architecture.details",
+    "site.design",
+    "hvac.systems",
+    "plumbing.systems",
+    "fire.systems",
+    "electrical.systems",
+    "intelligent.systems",
+    "structure.members"
+  ],
+  "newAttachmentsRecovered": 5,
+  "pdfCitationsReverified": 9,
+  "reportGroupsRestored": true,
+  "freshBrowserLibrary": true,
+  "newProfessionalSignoff": false
+}

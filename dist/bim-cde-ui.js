@@ -9,6 +9,27 @@ const pureIssue=issue=>Object.fromEntries(['id','title','status','priority','dis
 export function installBimCdeUI({documentRoot:doc,state,download,toast,attempt,clean,openExample,getDocumentId,restoreDrafts,captureDrafts}){
   const $=id=>doc.getElementById(id);
   let active=null,memberRows=[],issueRows=[],jobRows=[],requestEpoch=0,currentUser='',editor=null,busy=false,memberObserved=null;
+  const bindingKey=documentId=>'tensorarchitect:cde:binding:'+documentId;
+  function savedBinding(documentId){
+    try{
+      const record=JSON.parse(sessionStorage.getItem(bindingKey(documentId)));
+      if(record?.documentId===documentId&&typeof record.userId==='string'&&typeof record.workspaceId==='string'&&typeof record.modelId==='string'&&Number.isSafeInteger(record.revision)&&record.revision>0)return record;
+    }catch{}
+    return null;
+  }
+  function rememberBinding({workspaceId,modelId,revision,documentId}){
+    if(!currentUser||!documentId||!modelId)return;
+    try{sessionStorage.setItem(bindingKey(documentId),JSON.stringify({userId:currentUser,workspaceId,modelId,revision,documentId}));}catch{}
+  }
+  const pendingJobRequests=new Map();
+  function jobRequestId(key){
+    let pending=pendingJobRequests.get(key);
+    if(!pending){try{pending=sessionStorage.getItem(key);}catch{}}
+    if(!pending)pending=browserUUID();
+    pendingJobRequests.set(key,pending);
+    try{sessionStorage.setItem(key,pending);}catch{}
+    return pending;
+  }
   const on=(id,event,fn)=>$(id).addEventListener(event,e=>{if(event==='submit')e.preventDefault();attempt(()=>fn(e));});
   const formValues=form=>Object.fromEntries(new FormData(form));
   async function submitting(form,task){
@@ -52,7 +73,7 @@ export function installBimCdeUI({documentRoot:doc,state,download,toast,attempt,c
     }
   }
   function renderJobs(){
-    $('cde-jobs').innerHTML=table(['任务','状态','模型版本','操作'],jobRows.map(job=>[esc(job.kind)+'<small>'+esc(job.id)+'</small>',esc(statuses[job.status]??job.status)+(job.cancellationRequested?' · 已请求取消':'')+`<small>投递：${esc(job.dispatchState)}</small>`,job.modelRevision,`${job.status==='queued'?`<button class="button" data-cde-job="${esc(job.id)}" data-action="dispatch">重新投递</button>`:''}${['queued','running'].includes(job.status)?`<button class="button" data-cde-job="${esc(job.id)}" data-action="cancel">取消</button>`:''}${job.resultAvailable?`<button class="button" data-cde-job="${esc(job.id)}" data-action="result">下载结果</button>`:''}${job.errorCode?'<small>'+esc(job.errorCode)+'</small>':''}`]));
+    $('cde-jobs').innerHTML=table(['任务','状态','模型版本','操作'],jobRows.map(job=>[esc(job.kind)+'<small>'+esc(job.id)+'</small>',esc(statuses[job.status]??job.status)+(job.cancellationRequested?' · 已请求取消':'')+`<small>投递：${esc(job.dispatchState)}</small>`,esc(job.modelId)+' / r'+job.modelRevision+(job.currentModelVersion===false?' · 历史（当前 r'+job.currentModelRevision+'）':''),`${job.status==='queued'?`<button class="button" data-cde-job="${esc(job.id)}" data-action="dispatch">重新投递</button>`:''}${['queued','running'].includes(job.status)?`<button class="button" data-cde-job="${esc(job.id)}" data-action="cancel">取消</button>`:''}${job.resultAvailable?`<button class="button" data-cde-job="${esc(job.id)}" data-action="result">下载结果</button>`:''}${job.errorCode?'<small>'+esc(job.errorCode)+'</small>':''}`]));
   }
   async function loadWorkspace(id,name){
     const epoch=++requestEpoch,previous=active?.workspaceId===id?active:null;
@@ -73,14 +94,29 @@ export function installBimCdeUI({documentRoot:doc,state,download,toast,attempt,c
     renderIssues();currentLabel();
   }
   async function refresh({reloadActive=true}={}){
-    const status=await api('/status');currentUser=status.userId;
+    const epoch=requestEpoch,documentId=getDocumentId(),status=await api('/status');
+    if(epoch!==requestEpoch||documentId!==getDocumentId())return;
+    if(currentUser&&currentUser!==status.userId){
+      active=null;editor=null;memberRows=[];jobRows=[];issueRows=[];
+      for(const id of ['cde-models','cde-members','cde-issues','cde-jobs','cde-audit','cde-workspaces'])$(id).textContent='';
+      currentLabel();
+    }
+    currentUser=status.userId;
     $('cde-status').textContent=status.available?`已连接 · ${status.storage==='d1-chunked'?'小模型云端存储':'云端对象存储'} · 单版本 ${Math.round(status.maxSnapshotBytes/1048576)} MiB · ${status.queueConfigured?'后台任务已连接':'后台队列待配置'} · 当前身份 ${status.userId}`:`团队存储待配置：${status.missing.join('、')}`;
     if(!status.available)return;
     const spaces=await all('/workspaces','workspaces');
+    if(epoch!==requestEpoch||documentId!==getDocumentId()||currentUser!==status.userId)return;
     $('cde-workspaces').innerHTML=spaces.map(w=>`<button class="button full" data-cde-space="${esc(w.id)}" data-name="${esc(w.name)}">${esc(w.name)} · ${roles[w.role]}</button>`).join('')||'<p class="workspace-note">可以创建工作空间，当前没有可访问的团队记录。</p>';
-    if(active&&reloadActive)await loadWorkspace(active.workspaceId,active.name);
+    if(active&&reloadActive){await loadWorkspace(active.workspaceId,active.name);return;}
+    const saved=savedBinding(documentId);
+    const memberSpace=spaces.find(space=>space.id===saved?.workspaceId);
+    if(!active&&reloadActive&&saved?.userId===currentUser&&memberSpace){
+      active={workspaceId:memberSpace.id,name:memberSpace.name,modelId:saved.modelId,revision:saved.revision,documentId};
+      await loadWorkspace(memberSpace.id,memberSpace.name);
+    }
   }
   on('cde-refresh','click',refresh);
+  doc.querySelector('[data-page="cloud"]')?.addEventListener('click',()=>{if(!active&&savedBinding(getDocumentId()))attempt(()=>refresh());});
   on('cde-workspace-create','submit',async e=>{const epoch=requestEpoch,documentId=getDocumentId(),name=formValues(e.target).name,data=await api('/workspaces',{method:'POST',body:{name}});if(formValues(e.target).name===name)clean(e.target);await refresh({reloadActive:false});if(epoch===requestEpoch&&documentId===getDocumentId())await loadWorkspace(data.workspace.id,data.workspace.name);else toast('新工作空间已创建，当前选择保持不变。');});
   on('cde-workspaces','click',e=>{const b=e.target.closest('[data-cde-space]');if(b)return loadWorkspace(b.dataset.cdeSpace,b.dataset.name);});
   on('cde-model-save','submit',async e=>{
@@ -89,7 +125,7 @@ export function installBimCdeUI({documentRoot:doc,state,download,toast,attempt,c
     const documentId=getDocumentId(),target=captureTarget(),project=structuredClone(state.project),base='/workspaces/'+target.workspaceId+'/models',name=formValues(e.target).name||project.name;
     return submitting(e.target,async()=>{busy=true;try{
       const data=await api(base+(target.modelId?'/'+target.modelId:''),{method:target.modelId?'PUT':'POST',body:{name,project,...(target.modelId?{expectedRevision:target.revision}:{})}});
-      if(isCurrent(target)){active.modelId=data.model.id;active.revision=data.model.revision;active.documentId=documentId;clean(e.target);await loadWorkspace(target.workspaceId,target.name);}
+      if(isCurrent(target)){active.modelId=data.model.id;active.revision=data.model.revision;active.documentId=documentId;rememberBinding(active);clean(e.target);await loadWorkspace(target.workspaceId,target.name);}
       toast('已保存请求时的模型修订 '+project.revision+' 为云端版本 '+data.model.revision+'；历史记录已保留。');
     }finally{busy=false;}});
   });
@@ -101,8 +137,11 @@ export function installBimCdeUI({documentRoot:doc,state,download,toast,attempt,c
       $('cde-models').insertAdjacentHTML('beforeend','<div data-version-list><h3>不可变历史版本</h3>'+table(['版本','时间','SHA-256','操作'],versions.map(v=>[v.revision,esc(v.createdAt),`<small class="mono">${esc(v.sha256)}</small>`,`<button class="button" data-cde-version="${esc(id)}" data-revision="${v.revision}">恢复为本机副本</button>`]))+'</div>');return;
     }
     const historical=!!b.dataset.cdeVersion,data=await api(base+(historical?'/versions/'+b.dataset.revision:''));
-    if(!isCurrent(target))return;await openExample(data.project,{guard:()=>isCurrent(target)});
-    if(active?.workspaceId!==wid)return;active={workspaceId:wid,name,modelId:historical?null:id,revision:historical?null:data.model.revision,documentId:historical?null:getDocumentId()};editor=null;
+    if(!isCurrent(target))return;
+    await openExample(data.project,{guard:()=>isCurrent(target),beforeNavigate:documentId=>{
+      if(!historical)rememberBinding({workspaceId:wid,modelId:id,revision:data.model.revision,documentId});
+    }});
+    if(active?.workspaceId!==wid)return;active={workspaceId:wid,name,modelId:historical?null:id,revision:historical?null:data.model.revision,documentId:historical?null:getDocumentId()};if(!historical)rememberBinding(active);editor=null;
     await loadWorkspace(wid,name);toast(historical?'历史版本已恢复为独立本机副本；云端头版本保持原记录。':'已打开云端模型版本 '+data.model.revision);
   });
   function observeMember(){const userId=$('cde-member').elements.userId.value;memberObserved={workspaceId:active?.workspaceId,userId,revision:memberRows.find(m=>m.userId===userId)?.revision??null};}
@@ -127,7 +166,16 @@ export function installBimCdeUI({documentRoot:doc,state,download,toast,attempt,c
     return submitting(e.target,async()=>{const saved=await api(base+'/issues',{method:'POST',body:{issue,modelRevision:source.modelRevision,expectedIssueRevision:source.revision}});
     if(isCurrent(target)&&editor?.id===source.id&&editor?.revision===source.revision&&$('cde-issue-edit')===e.target){clean(e.target);editor=saved.issue;await loadWorkspace(target.workspaceId,target.name);}toast('议题修订和讨论已保存到原模型版本。');});
   });
-  on('cde-job','click',async()=>{modelBase();const target=captureTarget();await api('/workspaces/'+target.workspaceId+'/jobs',{method:'POST',body:{kind:'bim-checks',modelId:target.modelId,modelRevision:target.revision}});if(isCurrent(target))await loadWorkspace(target.workspaceId,target.name);toast('任务已登记。状态变为“已完成”后可下载真实执行结果。');});
+  on('cde-job','click',async()=>{
+    modelBase();const target=captureTarget();
+    const key='tensorarchitect:cde:job:'+JSON.stringify([currentUser,target.workspaceId,target.modelId,target.revision,'bim-checks']);
+    const requestId=jobRequestId(key);
+    const result=await api('/workspaces/'+target.workspaceId+'/jobs',{method:'POST',body:{kind:'bim-checks',modelId:target.modelId,modelRevision:target.revision,requestId}});
+    if(pendingJobRequests.get(key)===requestId)pendingJobRequests.delete(key);
+    try{if(sessionStorage.getItem(key)===requestId)sessionStorage.removeItem(key);}catch{}
+    if(isCurrent(target))await loadWorkspace(target.workspaceId,target.name);
+    toast(result.replayed?'已找回这次提交的原作业。':'任务已登记。状态变为“已完成”后可下载执行结果。');
+  });
   on('cde-jobs','click',async e=>{
     const b=e.target.closest('[data-cde-job]');if(!b||!active)return;const target=captureTarget(),job=jobRows.find(j=>j.id===b.dataset.cdeJob),base='/workspaces/'+target.workspaceId+'/jobs/'+job.id;
     if(b.dataset.action==='result'){const result=await api(base+'/result');download('TensorArchitect-'+job.id+'-result.json',JSON.stringify(result,null,2),'application/json');return;}

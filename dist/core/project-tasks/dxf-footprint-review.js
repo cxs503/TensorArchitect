@@ -1,3 +1,4 @@
+import {readIntakeOriginal} from './intake-original.js';
 /** Reconcile a local intake record and a candidate packet. File identity is
  * checked here; the original CAD semantics remain subject to engineering review. */
 import {browserSHA256} from '../browser-ids.js';
@@ -7,15 +8,6 @@ import {checkJSON, clone, hashJSON} from '../production-data.js';
 
 const digest = value => typeof value === 'string' && /^[0-9a-f]{64}$/.test(value);
 const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
-async function intakeFile(intake, documentId, extension) {
- const doc = intake?.dossier?.documents.find(row=>row.id===documentId);
- const file = intake?.files.find(row=>row.documentId===documentId);
- if (!doc || !file || !doc.originalName.toLowerCase().endsWith(extension)) throw new Error('请选择本项目资料中已保存的 '+extension+' 原件。');
- const bytes = file.bytes;
- if (!(bytes instanceof Uint8Array) || bytes.byteLength!==doc.bytes || await browserSHA256(bytes)!==doc.sha256)
-  throw new Error('原件字节与本项目登记资料不一致。');
- return {doc,bytes};
-}
 
 const unitMetres=new Map([[1,0.0254],[2,0.3048],[4,0.001],[5,0.01],[6,1]]);
 const areaFactors=new Map([['m2',1],['cm2',0.0001],['mm2',0.000001],['ft2',0.09290304]]);
@@ -57,8 +49,8 @@ function validateTaskEvidence(packet) {
 
 export async function readDxfFootprintReview(intake, sourceId, packetId) {
  if (!intake || !Number.isSafeInteger(intake.storageRevision)) throw new Error('请先保存本项目资料。');
- const source = await intakeFile(intake, sourceId, '.dxf');
- const report = await intakeFile(intake, packetId, '.json');
+ const source = await readIntakeOriginal(intake, sourceId, '.dxf');
+ const report = await readIntakeOriginal(intake, packetId, '.json');
  if (report.bytes.length>16*1024*1024) throw new Error('审阅包超过当前专业工作区的 16 MiB 上限。原件仍在资料档案中。');
  const packet=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(report.bytes));
  checkJSON(packet);

@@ -1,0 +1,43 @@
+{
+  "checks": [
+    {
+      "stage": "baseline",
+      "modelKey": "building-v1:2126:a1b31010123db739",
+      "modelRevision": 2,
+      "beamGUID": "191UXEZyMIT$n6QVb0P6gn",
+      "volumeM3": 0.06968598966000003,
+      "surfaceM2": 1.4719325399999998,
+      "drawingCutLines": 4,
+      "drawingHatchLines": 32,
+      "drawingMaxArcDeviationM": 0,
+      "openings": []
+    },
+    {
+      "stage": "response",
+      "modelKey": "building-v1:2292:5cc042046c235eb2",
+      "modelRevision": 3,
+      "beamGUID": "191UXEZyMIT$n6QVb0P6gn",
+      "volumeM3": 0.06846973969792229,
+      "surfaceM2": 1.5175362131187746,
+      "drawingCutLines": 68,
+      "drawingHatchLines": 37,
+      "drawingMaxArcDeviationM": 0.00018346190995379672,
+      "openings": [
+        {
+          "name": "FP-01",
+          "guid": "29u0qAp69NhpMBxA02Rna5",
+          "stationM": 0.5969,
+          "volumeM3": 0.0006081249810388606
+        },
+        {
+          "name": "FP-02",
+          "guid": "29u0qAoM9NhpMBxA02RnLK",
+          "stationM": 1.0287,
+          "volumeM3": 0.0006081249810388606
+        }
+      ]
+    }
+  ],
+  "passed": true,
+  "engine": "IfcOpenShell / OpenCascade native BRep and ezdxf"
+}

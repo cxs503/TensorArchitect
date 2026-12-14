@@ -1,0 +1,119 @@
+{
+  "publicSynthetic": true,
+  "projectReview": "not performed",
+  "sourcePR": 95,
+  "sourceHead": "ad679908186068acc9b18600fc5deae11f265a32",
+  "remoteSourceCI": {
+    "run": 48501141812,
+    "conclusion": "failure",
+    "failedJob": "verify",
+    "failedStep": "Build and verify"
+  },
+  "workPackages": [
+    "WP-004",
+    "WP-006",
+    "WP-015"
+  ],
+  "requirements": [
+    "REQ-009",
+    "REQ-021",
+    "REQ-023",
+    "REQ-029",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008",
+    "SCN-017"
+  ],
+  "boundaryCheck": "Original rejected two rooms sharing a decimal edge (1.1 + 2.2 at 3.3 m). 144 millimetre-reference classifications exercise both axes, adjacent and flush boundaries, and plus/minus 1 mm. A separate regression rejects the nearest distinct decimal below 3.3 m.",
+  "browser": {
+    "engine": "156.0.8078.79",
+    "downloads": [
+      "before",
+      "changed",
+      "restored"
+    ],
+    "project": "platform-a40d30eb-7b52-46d9-82ab-54e3ab8f69cb",
+    "document": "document-3de5bf32-0654-48ff-bf9a-b7385ab42c6a",
+    "initialMissingDataBlocked": true,
+    "duplicateTasks": 0,
+    "staleDownloads": 0,
+    "oldResultBlockedAfterGenericRebind": true,
+    "pageErrors": []
+  },
+  "nativeReaders": [
+    "IfcOpenShell (world-space geometry)",
+    "ezdxf",
+    "Shapely (polygonization and symmetric difference)"
+  ],
+  "nativeReadback": [
+    {
+      "projectId": "platform-a40d30eb-7b52-46d9-82ab-54e3ab8f69cb",
+      "documentId": "document-3de5bf32-0654-48ff-bf9a-b7385ab42c6a",
+      "documentRevision": 1,
+      "spaceGUID": "32u8YVai3Ez$qyVJOiU1zk",
+      "widthM": 6,
+      "floorM2": 22.0,
+      "ceilingM2": 23.0,
+      "heightM": 2.75,
+      "selectedCNY": 4060.0,
+      "inputSHA256": "fceaab2b6f57cb4676478072d540a6a0672d1d75aae5024577927dcf978446b7",
+      "resultSHA256": "ee09331129a0ffcf4644772eafc80ccb718bf05cc9ef1c6191bf703d7aa66d95",
+      "manifestFileCount": 69
+    },
+    {
+      "projectId": "platform-a40d30eb-7b52-46d9-82ab-54e3ab8f69cb",
+      "documentId": "document-3de5bf32-0654-48ff-bf9a-b7385ab42c6a",
+      "documentRevision": 2,
+      "spaceGUID": "32u8YVai3Ez$qyVJOiU1zk",
+      "widthM": 7,
+      "floorM2": 26.0,
+      "ceilingM2": 27.0,
+      "heightM": 2.75,
+      "selectedCNY": 4780.0,
+      "inputSHA256": "05b199864690ca9a99a4870119a2cb0b5418b9af43d2c2b91c1dbb8759feef32",
+      "resultSHA256": "ec0477e098af207a05a6d7c49892457e00e8f38faaeda7ad52a4b0dfb408a311",
+      "manifestFileCount": 69
+    },
+    {
+      "projectId": "platform-a40d30eb-7b52-46d9-82ab-54e3ab8f69cb",
+      "documentId": "document-3de5bf32-0654-48ff-bf9a-b7385ab42c6a",
+      "documentRevision": 2,
+      "spaceGUID": "32u8YVai3Ez$qyVJOiU1zk",
+      "widthM": 7,
+      "floorM2": 26.0,
+      "ceilingM2": 27.0,
+      "heightM": 2.75,
+      "selectedCNY": 4780.0,
+      "inputSHA256": "05b199864690ca9a99a4870119a2cb0b5418b9af43d2c2b91c1dbb8759feef32",
+      "resultSHA256": "ec0477e098af207a05a6d7c49892457e00e8f38faaeda7ad52a4b0dfb408a311",
+      "manifestFileCount": 69
+    }
+  ],
+  "engineeringApproved": false,
+  "siteDeployment": "not performed",
+  "overlappingRestore": {
+    "originalError": "After a manual restore accepted production revision 3, an earlier automatic read discarded its store reference. Saving for export rejected the existing workspace as unread.",
+    "fixed": "A load uses a private candidate store. Only the successful restore publishes its expected revision.",
+    "timingControl": "Synthetic browser option --overlap-restore delays only the first real model read after reload. The manual restore finishes before the first read resumes.",
+    "browser": {
+      "overlapRestore": true,
+      "engine": "156.0.8078.79",
+      "downloads": [
+        "before",
+        "changed",
+        "restored"
+      ],
+      "project": "platform-11b6d6b7-dd91-4158-96d5-cda8dbed6092",
+      "document": "document-61c42c2d-992a-43a9-a1c0-e26611ceb6cb",
+      "initialMissingDataBlocked": true,
+      "duplicateTasks": 0,
+      "staleDownloads": 0,
+      "oldResultBlockedAfterGenericRebind": true,
+      "pageErrors": []
+    },
+    "resultSHA256AfterRestore": "ec0477e098af207a05a6d7c49892457e00e8f38faaeda7ad52a4b0dfb408a311"
+  }
+}

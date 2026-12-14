@@ -228,3 +228,53 @@ test('all required conditions have stable distinct IDs, declared professional sc
   assert.equal(report.conditions.length,PROJECT_CONDITION_DEFINITIONS.length);
   assert.ok(report.conditions.every(row=>row.status==='missing'));
 });
+
+test('review citations retain original PDF identity and reject a mixed source or invalid physical page',()=>{
+  const original=document('source-pdf','other','drawing.pdf','test-pdf-identity'),p=addProjectDocument(fresh(),original);
+  const pdfCitation={documentId:original.id,sha256:original.sha256,page:2,quote:'Louver area'};
+  const record={taskId:'energy.analysis',kind:'drawing-check',outcome:'needs-information',reviewer:'QA',documentIds:[original.id],evidence:['Scope review'],pdfCitation};
+  const reviewed=addProjectReview(p,record);
+  assert.deepEqual(normalizeProjectDossier(reviewed).reviews[0].pdfCitation,pdfCitation);
+  const markup={...pdfCitation,annotationId:'261R'};
+  assert.deepEqual(normalizeProjectDossier(addProjectReview(p,{...record,pdfCitation:markup})).reviews[0].pdfCitation,markup);
+  const region={...pdfCitation,region:[15,20,35,60]};
+  assert.deepEqual(normalizeProjectDossier(addProjectReview(p,{...record,pdfCitation:region})).reviews[0].pdfCitation,region);
+  for(const bad of [{region:region.region,annotationId:'261R'},{region:[-1,0,10,20]},{sha256:'1'.repeat(64)},{documentId:'unrelated'},{page:0},{quote:''},{annotationId:''},{annotationId:'a/b'}]){
+    assert.throws(()=>addProjectReview(p,{...record,pdfCitation:{...pdfCitation,...bad}}));
+  }
+  assert.throws(()=>addProjectReview(p,{...record,documentIds:[]}));
+  const {pdfCitation:unused,...legacy}=record;
+  assert.equal(Object.hasOwn(addProjectReview(p,legacy).reviews[0],'pdfCitation'),false);
+});
+
+test('scenario evidence stays local to its task, scope and source revision across receiving',()=>{
+  const task='intake.inventory',dependent='intake.requirements';
+  const find=(dossier,taskId)=>planProjectDisciplines(dossier).tasks.find(row=>row.id===taskId);
+  let dossier=addProjectReview(sources(),review(task,{id:'a-ok',scenarioId:'CASE-A'}));
+  assert.equal(find(dossier,task).review,null);
+  assert.ok(find(dossier,dependent).blockers.some(b=>b.id===task));
+  dossier=addProjectReview(dossier,review(task,{id:'whole'}));
+  dossier=addProjectReview(dossier,review(task,{id:'a-open',scenarioId:'CASE-A',outcome:'fail'}));
+  dossier=addProjectReview(dossier,review(task,{id:'b-open',scenarioId:'CASE-B',outcome:'needs-information'}));
+  dossier=addProjectReview(dossier,review(task,{id:'whole-repeat'}));
+  dossier=addProjectReview(dossier,review(dependent,{id:'dependent-whole'}));
+  assert.equal(find(dossier,dependent).status,'blocked');
+  assert.ok(find(dossier,'intake.reference').blockers.some(b=>b.id===dependent));
+  assert.equal(find(dossier,task).status,'needs-rework');
+  assert.deepEqual(find(dossier,task).blockers.filter(b=>b.kind==='scenario-review').map(b=>b.id),['a-open','b-open']);
+  assert.ok(find(dossier,dependent).blockers.some(b=>b.id===task));
+  dossier=addProjectReview(dossier,review(task,{id:'a-closed',scenarioId:'CASE-A'}));
+  assert.equal(find(dossier,task).status,'blocked');
+  dossier=addProjectReview(dossier,review(task,{id:'b-closed',scenarioId:'CASE-B'}));
+  assert.equal(find(dossier,task).status,'evidence-recorded');
+  assert.equal(find(dossier,task).review.id,'whole-repeat');
+  assert.ok(!find(dossier,dependent).blockers.some(b=>b.id===task));
+  dossier=updateProjectDossierInfo(dossier,{brief:'新的任务书'});
+  const restored=normalizeProjectDossier(JSON.parse(exportProjectDossier(dossier)));
+  const groups=analyzeProjectDossier(restored).reviewScenarios;
+  assert.deepEqual(groups.map(g=>[g.id,g.reviews.map(r=>r.id)]),[['CASE-A',['a-ok','a-open','a-closed']],['CASE-B',['b-open','b-closed']]]);
+  assert.ok(groups.every(g=>g.reviews.every(r=>!r.current)));
+  assert.equal(find(restored,task).review,null);
+  assert.throws(()=>addProjectReview(restored,review(task,{scenarioId:'../../bad'})),/场景编号/);
+  assert.equal(analyzeProjectDossier(sources()).reviewScenarios,undefined);
+});

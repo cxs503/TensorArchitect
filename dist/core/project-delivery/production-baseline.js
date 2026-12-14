@@ -1,5 +1,6 @@
 /** Project-bound stage deliveries. A source snapshot is evidence of content, never professional approval. */
 import {normalizeBuildingProject, buildingProjectKey} from '../building-project.js';
+import {REVIEW_CHANGE, productionReviewsHTML} from './production-reviews.js';
 import {buildingDrawingFileId} from '../building-drawings.js';
 import {checkJSON, plain, text, id, clone, hashJSON, sha256, utf8, escapeHTML, validateFileNames, csv, json} from '../production-data.js';
 
@@ -111,6 +112,11 @@ export async function assertProductionBaselineCurrent(baseline, freshRecords) {
   return current;
 }
 
+export function productionDeliveryModels(fileIndex, requiredFile) {
+  const candidateStem = 'bim-and-coordination/reinforcement-candidate/';
+  return fileIndex.filter(file => /(?:\.ifc|\.tensorarchitect-building\.json)$/.test(file.name)).map(file => ({...file, role: file.name.startsWith('tasks/') ? 'task-generated-separate-model' : file.name.startsWith(candidateStem) ? 'unadopted-reinforcement-coordination-candidate' : 'source-model-coordination', ...(file.name.startsWith(candidateStem) ? {sourceReceipt:requiredFile(candidateStem+'source-receipt.json')} : {})}));
+}
+
 /** Build the index from this export's real execution and file bytes, including diagnostic/partial results. */
 export async function createProductionDeliveryIndex({baseline, report, sheets, files, cadBatches}) {
   validateFileNames(files);
@@ -161,13 +167,12 @@ export async function createProductionDeliveryIndex({baseline, report, sheets, f
       issue: task.error?.message ?? null};
   });
   const modelspacePlanCount = taskIndex.reduce((n, task) => n + (task.modelspacePlans?.length ?? 0), 0);
-  const candidateStem = 'bim-and-coordination/reinforcement-candidate/';
-  const modelFiles = fileIndex.filter(file => /(?:\.ifc|\.tensorarchitect-building\.json)$/.test(file.name)).map(file => ({...file, role: file.name.startsWith('tasks/') ? 'task-generated-separate-model' : file.name.startsWith(candidateStem) ? 'unadopted-reinforcement-coordination-candidate' : 'source-model-coordination', ...(file.name.startsWith(candidateStem) ? {sourceReceipt:requiredFile(candidateStem+'source-receipt.json')} : {})}));
+  const modelFiles = productionDeliveryModels(fileIndex, requiredFile);
   return {format: 'tensorarchitect-project-stage-delivery-index', schemaVersion: 1, createdAt: report.createdAt,
     baselineFile: requiredFile('project-baseline.json'), baselineSHA256: fileIndex.find(file => file.name === 'project-baseline.json').sha256, project: clone(baseline.project), model: clone(baseline.model), production: clone(baseline.production),
     scope: 'stage-delivery', tasks: taskIndex, models: modelFiles, files: fileIndex,
     cad: {drawingCount: sheets.length, ...(modelspacePlanCount ? {modelspacePlanCount} : {}), batchCount: cadBatches.batchCount, conversionPerformed: false, status: 'dxf-packaged-dwg-conversion-not-performed'},
-    issues: clone(report.issues), coverage: clone(report.coverage),
+    issues: clone(report.issues), reviews: clone(report.reviews), coverage: clone(report.coverage),
     engineeringApproved: false, regulatoryComplianceChecked: false, readyForConstruction: false};
 }
 
@@ -175,8 +180,9 @@ export async function createProductionDeliveryIndex({baseline, report, sheets, f
 export function productionDeliveryIndexHTML(index, {links = true} = {}) {
   const e = escapeHTML, file = (path, label) => path ? links ? '<a href="' + e(path) + '">' + e(label) + '</a>' : e(label) : '未生成';
   const rows = index.tasks.map(task => '<tr><td>' + e(task.discipline) + '</td><td>' + e(task.title) + '</td><td>' + e(task.status) + (task.resultUse !== 'stage-result' ? ' · 待处理 / 诊断' : '') + '</td><td>' + file(task.calculationBook, '计算书') + '</td><td>' + [...(task.tables ?? []).map(table => file(table.name, table.title + ' CSV（' + table.rowCount + ' 行）')), ...(task.tablesManifest ? [file(task.tablesManifest, '量表清单')] : []), ...(task.referenceMeshes ?? []).map(mesh => file(mesh.name, '参考几何 OBJ（非实体BIM） · ' + mesh.name.split('/').at(-1)))].join('<br>') + '</td><td>' + [...task.drawings.map(drawing => file(drawing.dxf, drawing.title + ' DXF') + ' / ' + file(drawing.svg, 'SVG')), ...(task.modelspacePlans ?? []).map(plan => file(plan.dxf, '1:1 mm 吊顶协调 DXF · ' + plan.levelId)), ...(task.modelspaceManifest ? [file(task.modelspaceManifest, '模型空间图来源清单（待审）')] : [])].join('<br>') + '</td></tr>').join('');
+  const executionIssues = index.issues.filter(issue => issue.kind !== REVIEW_CHANGE);
   const model = index.model?.included ? '模型文档 ' + index.model.documentId + ' · 保存版次 ' + index.model.revision : '本包未关联 BIM，仅包含当前独立任务成果';
-  return '<section class="production-delivery-index"><h3>本次项目交付基线</h3><p>' + e(index.project.name) + ' · 项目版次 ' + index.project.revision + ' · 生产输入保存版次 ' + index.production.revision + '</p><p>' + e(model) + '</p><p>所有文件来自本次冻结输入与实际重算。此为阶段成果，缺项和失败保留；未声明工程批准或完整施工图完成。</p><h3>实际计算书与图纸</h3><div class="production-table-scroll"><table><thead><tr><th>专业</th><th>任务</th><th>本次状态</th><th>计算书</th><th>实际量表与参考几何</th><th>实际图纸</th></tr></thead><tbody>' + rows + '</tbody></table></div><h3>实际模型文件</h3><ul>' + (index.models.length ? index.models.map(model => '<li>' + file(model.name, model.name) + ' · ' + (model.role === 'task-generated-separate-model' ? '独立任务生成模型，未自动回写原 BIM' : model.role === 'unadopted-reinforcement-coordination-candidate' ? '直筋整模协调候选，未采纳或回写原 BIM · '+file(model.sourceReceipt,'来源回执') : '来源模型协调成果') + '</li>').join('') : '<li>未生成 BIM 模型</li>') + '</ul><h3>待补与待修正</h3><ul>' + (index.issues.length ? index.issues.map(issue => '<li>' + e(issue.message) + '</li>').join('') : '<li>本次已配置任务无执行阻断；专业完整范围仍须按下列清单继续。</li>') + '</ul><details><summary>各专业尚未完成的设计范围</summary><ul>' + index.coverage.map(coverage => '<li>' + e(coverage.label) + '：' + e(coverage.remainingScope.join('；')) + '</li>').join('') + '</ul></details><p>本包 CAD 已包含 DXF；DWG 转换尚未执行。'+(index.cad?.modelspacePlanCount ? '另有 '+e(index.cad.modelspacePlanCount)+' 张 1:1 mm 待审模型空间图，不计入原 A3 图纸数及自动 DWG 分包。' : '')+'完整文件摘要见 manifest.json，模型生成任务和来源分别保留。</p></section>';
+  return '<section class="production-delivery-index"><h3>本次项目交付基线</h3><p>' + e(index.project.name) + ' · 项目版次 ' + index.project.revision + ' · 生产输入保存版次 ' + index.production.revision + '</p><p>' + e(model) + '</p><p>所有文件来自本次冻结输入与实际重算。此为阶段成果，缺项和失败保留；未声明工程批准或完整施工图完成。</p><h3>实际计算书与图纸</h3><div class="production-table-scroll"><table><thead><tr><th>专业</th><th>任务</th><th>本次状态</th><th>计算书</th><th>实际量表与参考几何</th><th>实际图纸</th></tr></thead><tbody>' + rows + '</tbody></table></div><h3>实际模型文件</h3><ul>' + (index.models.length ? index.models.map(model => '<li>' + file(model.name, model.name) + ' · ' + (model.role === 'task-generated-separate-model' ? '独立任务生成模型，未自动回写原 BIM' : model.role === 'unadopted-reinforcement-coordination-candidate' ? '直筋整模协调候选，未采纳或回写原 BIM · '+file(model.sourceReceipt,'来源回执') : '来源模型协调成果') + '</li>').join('') : '<li>未生成 BIM 模型</li>') + '</ul>' + productionReviewsHTML(index.reviews) + '<h3>待补与待修正</h3><ul>' + (executionIssues.length ? executionIssues.map(issue => '<li>' + e(issue.message) + '</li>').join('') : '<li>本次已配置任务无执行阻断；专业完整范围仍须按下列清单继续。</li>') + '</ul><details><summary>各专业尚未完成的设计范围</summary><ul>' + index.coverage.map(coverage => '<li>' + e(coverage.label) + '：' + e(coverage.remainingScope.join('；')) + '</li>').join('') + '</ul></details><p>本包 CAD 已包含 DXF；DWG 转换尚未执行。'+(index.cad?.modelspacePlanCount ? '另有 '+e(index.cad.modelspacePlanCount)+' 张 1:1 mm 待审模型空间图，不计入原 A3 图纸数及自动 DWG 分包。' : '')+'完整文件摘要见 manifest.json，模型生成任务和来源分别保留。</p></section>';
 }
 
 export function renderProductionDeliveryIndex(index) {

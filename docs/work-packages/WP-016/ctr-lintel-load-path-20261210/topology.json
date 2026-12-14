@@ -1,0 +1,107 @@
+{
+  "sourceSHA256": "830ffbb54023dc40ff744b4ea72934ac2479cefc6039c8c0f1828667da061788",
+  "units": "m",
+  "xcPoints": 589,
+  "dxfToXCNearestPointMaxDistanceM": 0.0,
+  "xcLineCount": 1264,
+  "xcFaceCount": 108,
+  "layers": [
+    {
+      "layer": "rebars_06",
+      "xc": 250,
+      "dxf": 250,
+      "matched": 250,
+      "onlyXC": 0,
+      "onlyDrawing": 0
+    },
+    {
+      "layer": "rebar_segments_22",
+      "xc": 142,
+      "dxf": 142,
+      "matched": 142,
+      "onlyXC": 0,
+      "onlyDrawing": 0
+    },
+    {
+      "layer": "rebar_segments_16",
+      "xc": 108,
+      "dxf": 108,
+      "matched": 108,
+      "onlyXC": 0,
+      "onlyDrawing": 0
+    },
+    {
+      "layer": "rebar_segments_13",
+      "xc": 144,
+      "dxf": 144,
+      "matched": 144,
+      "onlyXC": 0,
+      "onlyDrawing": 0
+    },
+    {
+      "layer": "horiz_loads",
+      "xc": 17,
+      "dxf": 17,
+      "matched": 17,
+      "onlyXC": 0,
+      "onlyDrawing": 0
+    },
+    {
+      "layer": "000FFF_constraints",
+      "xc": 6,
+      "dxf": 6,
+      "matched": 6,
+      "onlyXC": 0,
+      "onlyDrawing": 0
+    },
+    {
+      "layer": "00FFFF_constraints",
+      "xc": 34,
+      "dxf": 34,
+      "matched": 34,
+      "onlyXC": 0,
+      "onlyDrawing": 0
+    },
+    {
+      "layer": "000000_constraints",
+      "xc": 20,
+      "dxf": 20,
+      "matched": 20,
+      "onlyXC": 0,
+      "onlyDrawing": 0
+    },
+    {
+      "layer": "rebars_10",
+      "xc": 100,
+      "dxf": 100,
+      "matched": 100,
+      "onlyXC": 0,
+      "onlyDrawing": 0
+    },
+    {
+      "layer": "link_lines",
+      "xc": 443,
+      "dxf": 443,
+      "matched": 443,
+      "onlyXC": 0,
+      "onlyDrawing": 0
+    },
+    {
+      "layer": "concrete_cells",
+      "xc": 108,
+      "dxf": 108,
+      "matched": 108,
+      "onlyXC": 0,
+      "onlyDrawing": 0
+    }
+  ],
+  "polylineHandle": "A0B",
+  "loadPoints": 18,
+  "polylineLengthM": 6.9088,
+  "prescribedLengthM": 8.8326,
+  "loadKNperM": 15.0,
+  "prescribedTotalKN": 132.489,
+  "prescribedPerPointKN": 7.3605,
+  "orientation": "Faces are compared preserving winding, accepting cyclic changes of start vertex. Lines are compared as unordered endpoint pairs with multiplicity.",
+  "professionalApproval": false
+}

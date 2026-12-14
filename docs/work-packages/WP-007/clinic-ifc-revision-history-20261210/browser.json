@@ -1,0 +1,27 @@
+{
+  "browser": "156.0.8078.79",
+  "platformProject": "platform-afae58c2-ea22-48b2-b028-dbd5a22fe6e6",
+  "documentId": "document-3a7af7f9-5d4e-4b75-8c4b-9e7d7b411fa7",
+  "projectId": "bim-582cc1b5-69cd-4fd5-b6c2-dfcfa5ad1c94",
+  "preview": "Clinic_Electrical.ifc → Clinic_Electrical-QA-B.ifc。共同 GUID 2389 个，新增 0 个，移除 0 个，类别变化 1 个。1 个议题、0 个钢筋宿主共关联 25 个源构件。其中 0 个原有网格在新版无法出图。原版与新版分别有 0、0 个对象缺少 GUID。",
+  "dossierArchive": "revised-intake.zip",
+  "oldModelRevision": 4,
+  "newModelRevision": 5,
+  "reviewedModelRevision": 6,
+  "restoredOldAsRevision": 7,
+  "restoredFinalAsRevision": 8,
+  "beforeStoreRevision": 2,
+  "afterStoreRevision": 3,
+  "reviewedStoreRevision": 4,
+  "checked": [
+    "stale-preview-invalidated",
+    "preserved-existing-issue-and-note",
+    "unchanged-source-noop",
+    "persisted-revision-receipt",
+    "new-BCF-then-stale-BCF",
+    "three-issue-drawings",
+    "restored-historical-A-and-reviewed-B-in-the-same-document"
+  ],
+  "errors": [],
+  "engineeringApproved": false
+}

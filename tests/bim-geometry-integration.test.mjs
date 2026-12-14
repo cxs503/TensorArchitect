@@ -40,3 +40,40 @@ test('BIM demo produces actual cross-discipline beam/duct intersections and boun
   assert.equal(r.clashes.length,1);assert.equal(r.clashes[0].kind,'hard');assert.equal(r.truncated,false);assert.ok(r.partPairs>0);
   const all=geometryClashes(objects.filter(o=>o.parts.length),{tolerance:.001,clearance:0,maxPairs:250000,maxResults:2000});assert.equal(all.truncated,false);assert.ok(all.clashes.some(c=>[c.aId,c.bId].includes(beam.id)&&[c.aId,c.bId].includes(duct.id)));assert.ok(all.testedPairs<5000);
 });
+
+test('horizontal beam bores retain local axes, exact analytic subtraction and stable void relationships',async()=>{
+  const {createBimProject,applyBimCommands,listBimObjects}=await import('../dist/core/bim-model.js');
+  const {elementGeometry,normalizeBimGeometry}=await import('../dist/core/bim-geometry.js');
+  const {parseBimGeometryForm}=await import('../dist/bim-ui.js');
+  const {exportBIMIFC}=await import('../dist/core/bim-exchange.js');
+  const {measureBimQuantities}=await import('../dist/core/bim-measurement.js');
+  const {createStructuralAnalysisFromElements}=await import('../dist/core/bim-structural.js');
+  const p=createBimProject();p.spaces=[];p.walls=[];p.openings=[];p.levels=p.levels.slice(0,1);p.bim.suppressedDerivedIds=['slab-L01'];
+  const form={geometryKind:'segment',sx:3,sy:5,sz:2,ex:3,ey:1,ez:2,section:'rectangle',segmentWidth:0.2,segmentHeight:0.6,wallThickness:0,transverseBores:'R1, 1.3, 0.04, 0.15\nR2, 3, -0.1, 0.12'};
+  const g=normalizeBimGeometry(parseBimGeometryForm(form)),bore=g.transverseBores[0];
+  const make=(id,geometry,category='beam')=>({op:'add',collection:'elements',value:{id,name:id,category,levelId:p.levels[0].id,geometry}});
+  const m=applyBimCommands(p,[make('PERFORATED',g)]),[member]=listBimObjects(m);
+  const gross=4*.2*.6,area=Math.PI*(.075**2+.06**2);
+  assert.ok(Math.abs(member.quantities.netVolume-(gross-area*.2))<1e-10);
+  assert.ok(Math.abs(member.quantities.surfaceArea-(2*(4*.2+4*.6+.2*.6)-2*area+Math.PI*(.15+.12)*.2))<1e-9);
+  const mesh=elementGeometry(m.bim.elements[0],m);
+  for(const b of g.transverseBores){
+    const cx=m.buildings[0].x+3,cy=m.buildings[0].y+5-b.station,cz=2+b.offsetZ;
+    for(const sign of [-1,1])assert.ok(mesh.vertices.some(([x,y,z])=>Math.abs(x-cx-sign*.1)<1e-9&&Math.abs(y-cy)<1e-9&&Math.abs(z-cz-b.diameter/2)<1e-9));
+  }
+  const measured=measureBimQuantities(m).rows[0];assert.equal(measured.status,'measured');assert.equal(measured.measuredNetVolume,member.quantities.netVolume);
+  assert.equal((exportBIMIFC(m).match(/=IFCRELVOIDSELEMENT\(/gi)||[]).length,2);
+  const unsupported=createStructuralAnalysisFromElements(m,{plane:'YZ',planeCoordinate:m.buildings[0].x+3,objectIds:['PERFORATED']});
+  assert.equal(unsupported.model.members.length,0);assert.match(unsupported.diagnostics[0].reason,/横向开孔/);
+  const {transverseBores:omitted,...intact}=g;
+  const mixed=applyBimCommands(m,[make('INTACT',{...intact,start:[3,1,2],end:[3,-3,2]})]);
+  const frame=createStructuralAnalysisFromElements(mixed,{plane:'YZ',planeCoordinate:m.buildings[0].x+3});
+  assert.equal(frame.model.members.length,1);assert.deepEqual(frame.diagnostics.map(row=>row.objectId),['PERFORATED']);
+  for(const changed of [{start:[3,5,3]},{wallThickness:.01},{transverseBores:[bore,bore]},{transverseBores:[{...bore,station:.01}]},{transverseBores:[bore,{...bore,id:'R3',station:bore.station+.14}]}])assert.throws(()=>normalizeBimGeometry({...g,...changed}));
+  assert.throws(()=>applyBimCommands(p,[make('BAD',g,'column')]),/仅用于梁/);
+  const later=applyBimCommands(m,[make('OVERLAP',{kind:'box',x:2.95,y:2,z:1.8,width:.1,depth:.5,height:.25})]);
+  const overlap=measureBimQuantities(later,{objectPriority:['PERFORATED']});
+  assert.equal(overlap.rows.find(r=>r.id==='OVERLAP').status,'blocked');
+  const reversed=measureBimQuantities(later,{objectPriority:['OVERLAP']});
+  assert.equal(reversed.rows.find(r=>r.id==='PERFORATED').measuredNetVolume,null);
+});

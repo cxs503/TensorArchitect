@@ -1,0 +1,50 @@
+{
+  "workPackage": "WP-015",
+  "requirements": ["REQ-021", "REQ-023", "REQ-024", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-004", "SCN-008", "SCN-009"],
+  "base": "225cf966a6d2491807c41821ad851023c5c8969a",
+  "branch": "fix/coincident-wall-finish-budget",
+  "parentPullRequest": 88,
+  "parentIssue": 54,
+  "source": "Public synthetic native building projects constructed in tests/cost/wall-finish-budget.test.mjs.",
+  "correctionTo": "wall-finish-budget-20261210.json",
+  "originalFinding": {
+    "fixture": "Two 6 m by 3 m base walls, 0.25 m thick, with reversed endpoints and distinct object IDs. Select the left face of the first and right face of the second at 2 CNY/m² for each finish role.",
+    "existingCoordinationFinding": "wall-overlap",
+    "actualPhysicalFaceAreaM2": 18,
+    "originalSingleSideCNY": 36,
+    "originalBothSidesCNY": 72,
+    "correctedBothSidesCNY": null,
+    "correctedKnownSubtotalCNY": 0
+  },
+  "method": {
+    "inputs": "Project revision and retained full SHA-256, selected directed base-wall sides, finish bands, opening edges and depths, sourced prices.",
+    "coordinates": "Use the native butt-ended wallBounds and building/level offsets for the initial pair check. Intersect the finish detail engine's world-space rectangular patches on coincident planes. Both projected intervals must have positive length beyond tolerance.",
+    "lengthToleranceM": 1e-9,
+    "output": "Return one positive-area witness per affected pair, including both side/role and opening/edge references. The witness reports one local intersection. Keep raw per-side details and mark held lines. Exclude both selections from knownSubtotal, return null for selectedScopeTotal and for aggregate roles containing a positive quantity on a held selection. Zero quantities and other independently priced selections remain available."
+  },
+  "independentReferences": [
+    {"case":"Two coincident full faces", "commonM2":18, "eachRawCNY":36, "thirdIndependentWallM2":15, "knownSubtotalWithThirdWallCNY":30, "selectedScopeTotalCNY":null},
+    {"case":"Three metres common length over three metres of finish height", "commonM2":9, "selectedScopeTotalCNY":null},
+    {"case":"Opposite sides of distinct hosts with a two-metre jamb and 0.125 / 0.130 m reveals across 0.25 m thickness", "commonM2":0.01, "selectedScopeTotalCNY":null},
+    {"case":"Jamb depths of 0.125 / 0.125 m meet exactly", "commonM2":0, "selectedScopeTotalCNY":65},
+    {"case":"All common length within a window void in both selected height bands, with explicitly zero returns", "commonM2":0, "selectedScopeTotalCNY":17.6},
+    {"case":"Reconciled building origins and elevations yield six metres by 2.5 metres of shared surface", "commonM2":15, "selectedScopeTotalCNY":null},
+    {"case":"Separate storeys, parallel 0.5 m offset, opposite exterior faces, shifted building origin or endpoint-only contact", "commonM2":0, "selectedScopeTotalCNY":72},
+    {"case":"One duplicate substrate unselected and a separate 5 m wall selected", "knownSubtotalCNY":66, "selectedScopeTotalCNY":66}
+  ],
+  "runtime": "Node v24.22.3",
+  "commands": [
+    {"command":"node tests/cost/wall-finish-budget.test.mjs", "exit":0, "passed":11, "failed":0},
+    {"command":"node tests/interiors/wall-finish-detail.test.mjs", "exit":0, "passed":7, "failed":0},
+    {"command":"node tests/building-project.test.mjs", "exit":0, "passed":25, "failed":0},
+    {"command":"npm run plan:check", "exit":0},
+    {"command":"npm run plan:render -- --check", "exit":0}
+  ],
+  "limits": [
+    "Supports measured axis-aligned parallel base-wall finishes. Perpendicular junction deductions, finishes in separate assemblies or phases, and installed finish thickness require further modelling.",
+    "Geometry alone cannot identify which selection owns the shared area or price. Held selections require explicit measurement or model correction before an aggregate quote.",
+    "Evidence concerns local engine regressions on synthetic data. Project task integration, rollout and professional approval require separate evidence."
+  ],
+  "scenarioAcceptance": false
+}

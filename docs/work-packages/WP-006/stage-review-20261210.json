@@ -1,0 +1,161 @@
+{
+  "scope": "Current project stage export of review records for synthetic drainage model revisions",
+  "workPackages": [
+    "WP-006",
+    "WP-008"
+  ],
+  "requirements": [
+    "REQ-026",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-017"
+  ],
+  "sourceBase": "b1e56b5ef37a1aad1899b9811b83801c646ffac9",
+  "source": "Existing synthetic WP-004/WP-006 drainage change example, with synthetic reviewer records. No private drawings or signatures.",
+  "reproduction": "node --test --test-isolation=none tests/project-delivery-baseline.test.mjs tests/design-production.test.mjs tests/production-ui.test.mjs",
+  "targetedTestsPassed": 68,
+  "fullNodeTestsPassed": 1761,
+  "priorIndexAndCsv": "No current correction in the prior index HTML or CSV in all four cases with a current request. No dedicated reviews field in the six prior JSON indexes.",
+  "checks": [
+    "Every opinion, status, date, author, task, note, and reviewed result digest checked in the actual stage ZIP against production-report.json.",
+    "Current changes only are listed as open review issues. Current accepted opinions and stale records retain their separate CSV categories.",
+    "All files enumerated by manifest and delivery index matched their byte digests. Calculations, IFC, DXF and SVG matched the previous output byte for byte for each case.",
+    "Chromium 156.0.8078.79 rendered six archived HTML byte streams and checked the visible current notes, pending counts, and expansion of historical notes. No page errors."
+  ],
+  "cases": [
+    {
+      "case": "before",
+      "modelRevision": 1,
+      "resultSHA256": "4d8fcd840460ee0e8b57dfb4295088e5f0a13b0acee32ddf9e4c2b786da06a25",
+      "flowM3s": 0.016399220082825548,
+      "reviewStates": [
+        {
+          "id": "OLD",
+          "decision": "changes-requested",
+          "status": "current-record"
+        }
+      ],
+      "currentChangeRequests": [
+        "OLD"
+      ],
+      "csvReviewCount": 1,
+      "manifestEntriesVerified": 63,
+      "unchangedCalculationAndDrawingFiles": 24,
+      "engineeringApproved": false
+    },
+    {
+      "case": "changed",
+      "modelRevision": 2,
+      "resultSHA256": "0c1bb6612ffa2a8b2d900e7fb055aa8b20a32db373429d2fb7d66274eb9a0518",
+      "flowM3s": 0.032798440165651095,
+      "reviewStates": [
+        {
+          "id": "OLD",
+          "decision": "changes-requested",
+          "status": "stale-record"
+        }
+      ],
+      "currentChangeRequests": [],
+      "csvReviewCount": 1,
+      "manifestEntriesVerified": 63,
+      "unchangedCalculationAndDrawingFiles": 24,
+      "engineeringApproved": false
+    },
+    {
+      "case": "rechecked",
+      "modelRevision": 2,
+      "resultSHA256": "0c1bb6612ffa2a8b2d900e7fb055aa8b20a32db373429d2fb7d66274eb9a0518",
+      "flowM3s": 0.032798440165651095,
+      "reviewStates": [
+        {
+          "id": "OLD",
+          "decision": "changes-requested",
+          "status": "stale-record"
+        },
+        {
+          "id": "NEW",
+          "decision": "changes-requested",
+          "status": "current-record"
+        }
+      ],
+      "currentChangeRequests": [
+        "NEW"
+      ],
+      "csvReviewCount": 2,
+      "manifestEntriesVerified": 63,
+      "unchangedCalculationAndDrawingFiles": 24,
+      "engineeringApproved": false
+    },
+    {
+      "case": "basis-change",
+      "modelRevision": 2,
+      "resultSHA256": "8c2195337a82f3c9640ce81673e316301256bc9d413667551be26fd37b7e650e",
+      "flowM3s": 0.032798440165651095,
+      "reviewStates": [
+        {
+          "id": "NEW",
+          "decision": "changes-requested",
+          "status": "stale-record"
+        }
+      ],
+      "currentChangeRequests": [],
+      "csvReviewCount": 1,
+      "manifestEntriesVerified": 63,
+      "unchangedCalculationAndDrawingFiles": 24,
+      "engineeringApproved": false
+    },
+    {
+      "case": "restored",
+      "modelRevision": 2,
+      "resultSHA256": "0c1bb6612ffa2a8b2d900e7fb055aa8b20a32db373429d2fb7d66274eb9a0518",
+      "flowM3s": 0.032798440165651095,
+      "reviewStates": [
+        {
+          "id": "OLD",
+          "decision": "changes-requested",
+          "status": "stale-record"
+        },
+        {
+          "id": "NEW",
+          "decision": "changes-requested",
+          "status": "current-record"
+        }
+      ],
+      "currentChangeRequests": [
+        "NEW"
+      ],
+      "csvReviewCount": 2,
+      "manifestEntriesVerified": 63,
+      "unchangedCalculationAndDrawingFiles": 24,
+      "engineeringApproved": false
+    },
+    {
+      "case": "parallel-opinions",
+      "modelRevision": 2,
+      "resultSHA256": "0c1bb6612ffa2a8b2d900e7fb055aa8b20a32db373429d2fb7d66274eb9a0518",
+      "flowM3s": 0.032798440165651095,
+      "reviewStates": [
+        {
+          "id": "NEW",
+          "decision": "changes-requested",
+          "status": "current-record"
+        },
+        {
+          "id": "PARALLEL",
+          "decision": "accepted",
+          "status": "current-record"
+        }
+      ],
+      "currentChangeRequests": [
+        "NEW"
+      ],
+      "csvReviewCount": 2,
+      "manifestEntriesVerified": 63,
+      "unchangedCalculationAndDrawingFiles": 24,
+      "engineeringApproved": false
+    }
+  ],
+  "actualProjectAcceptance": "pending project-personnel review and receiving",
+  "deployment": "not deployed"
+}

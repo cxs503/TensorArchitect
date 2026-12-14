@@ -1,0 +1,70 @@
+{
+  "records": [
+    {
+      "source": "historical-index",
+      "revision": "R01",
+      "modelFingerprint": "geometry-v1-decee9ac",
+      "sourceSHA256": "7683b6181ca2d209ecc6d8897c3079729695b8179dcef04ef493b46741e9b93d",
+      "treadObjects": 26,
+      "landingObjects": 1,
+      "checkedHorizontalTriangles": 54,
+      "modelAreaM2": 16.5,
+      "groupsM2": [
+        5.85,
+        5.85,
+        4.8
+      ],
+      "printedSheets": 6
+    },
+    {
+      "source": "R01",
+      "revision": "R01",
+      "modelFingerprint": "geometry-v1-decee9ac",
+      "sourceSHA256": "626e381c8edb1ecd0e4484517e4b104cc85f057010085dd044369a6a964ec922",
+      "treadObjects": 26,
+      "landingObjects": 1,
+      "checkedHorizontalTriangles": 54,
+      "modelAreaM2": 16.5,
+      "groupsM2": [
+        5.85,
+        5.85,
+        4.8
+      ],
+      "printedSheets": 6
+    },
+    {
+      "source": "R02",
+      "revision": "R02",
+      "modelFingerprint": "geometry-v1-35932991",
+      "sourceSHA256": "5eedc183844e6f890259617f78c7698025644a0f8483a993e9404d46abb2fe73",
+      "treadObjects": 26,
+      "landingObjects": 1,
+      "checkedHorizontalTriangles": 54,
+      "modelAreaM2": 17.58,
+      "groupsM2": [
+        6.24,
+        6.24,
+        5.1
+      ],
+      "printedSheets": 6
+    },
+    {
+      "source": "R03",
+      "revision": "R03",
+      "modelFingerprint": "geometry-v1-617e723c",
+      "sourceSHA256": "ecf97894febb27c459421023cd620c2ffa205f19123eef974dd820af1aac105a",
+      "treadObjects": 29,
+      "landingObjects": 1,
+      "checkedHorizontalTriangles": 60,
+      "modelAreaM2": 19.02,
+      "groupsM2": [
+        6.72,
+        7.2,
+        5.1
+      ],
+      "printedSheets": 6
+    }
+  ],
+  "historicalSiteMeasurements": 0,
+  "professionalReceipt": false
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "originalName": "emley03.tif",
+    "holdingInstitution": "Library of Congress, Prints and Photographs Division",
+    "title": "File:Emley-Wilde House, Arneytown, Monmouth County, NJ HABS NJ,3-ARNTO,2- (sheet 3 of 32).tif",
+    "stablePage": "https://commons.wikimedia.org/?curid=34295638",
+    "catalog": "https://www.loc.gov/pictures/item/nj0299.sheet.00003a",
+    "license": "Public domain",
+    "sha1": "4cfac55036c56a0f0eeffe3db9bb85f86856dc52",
+    "sha256": "a309dbeca9b4d7a0ee833c36f7ecb37e94f0ea156ac6f5885988cd4884b7547d",
+    "pixels": [
+      9316,
+      7584
+    ]
+  },
+  {
+    "originalName": "emley16.tif",
+    "holdingInstitution": "Library of Congress, Prints and Photographs Division",
+    "title": "File:Emley-Wilde House, Arneytown, Monmouth County, NJ HABS NJ,3-ARNTO,2- (sheet 16 of 32).tif",
+    "stablePage": "https://commons.wikimedia.org/?curid=34295672",
+    "catalog": "https://www.loc.gov/pictures/item/nj0299.sheet.00016a",
+    "license": "Public domain",
+    "sha1": "9545d18f5dfa096d29fd9c9cff3c8b0961712848",
+    "sha256": "34b8e3e719294c31205e37fc732cabd5a614c129c310c40003b5601587ee4387",
+    "pixels": [
+      9304,
+      7584
+    ]
+  },
+  {
+    "originalName": "emley.tif",
+    "holdingInstitution": "Library of Congress, Prints and Photographs Division",
+    "title": "File:Emley-Wilde House, Arneytown, Monmouth County, NJ HABS NJ,3-ARNTO,2- (sheet 17 of 32).tif",
+    "stablePage": "https://commons.wikimedia.org/?curid=34295676",
+    "catalog": "https://www.loc.gov/pictures/item/nj0299.sheet.00017a",
+    "license": "Public domain",
+    "sha1": "62b4051e3ac29de0d14aba724842b7795c36863d",
+    "sha256": "503f594b9701cba8a488c3e4026a5fb3a12d3f790364a55e305c9364b0fe4004",
+    "pixels": [
+      9316,
+      7584
+    ]
+  },
+  {
+    "originalName": "emleyPhoto.tif",
+    "holdingInstitution": "Library of Congress, Prints and Photographs Division",
+    "title": "File:Historic American Buildings Survey Nathaniel R. Ewan, Photographer July 1, 1936 INTERIOR - STAIRWAY AND HALL DETAIL - Emley-Wilde House, Arneytown, Monmouth County, NJ HABS NJ,3-ARNTO,2-3.tif",
+    "stablePage": "https://commons.wikimedia.org/?curid=34295633",
+    "catalog": "https://www.loc.gov/pictures/item/nj0299.photos.111015p",
+    "license": "Public domain",
+    "sha1": "30627b2df10953eb0980b9b37c74899e6497cd4f",
+    "sha256": "6a16a3566e233ee28d92ac30181e7cba3b8ad19b92f1673551c178d8e5cb1bdb",
+    "pixels": [
+      5000,
+      3614
+    ]
+  }
+]

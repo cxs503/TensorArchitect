@@ -7,11 +7,11 @@ const CATEGORIES={IFCWALL:'wall',IFCWALLSTANDARDCASE:'wall',IFCDOOR:'door',IFCWI
 const discipline=c=>['beam','column','foundation','slab','rebar'].includes(c)?'structure':c==='pipe'?'plumbing':c==='cabletray'?'electrical':['equipment','duct'].includes(c)?'mechanical':'architecture';
 const hex=c=>'#'+c.slice(0,3).map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('');
 export function transformFederationPoint(p,t){const a=t.rotationZ*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [c*p[0]-s*p[1]+t.translation[0],s*p[0]+c*p[1]+t.translation[1],p[2]+t.translation[2]];}
-export function federationObjects(project,{includeHidden=false,includeUnmeshed=false,includeVoids=false}={}){
+export function federationObjects(project,{includeHidden=false,includeUnmeshed=false,includeVoids=false,objectIds=null}={}){
   const rows=[];
   for(const model of project.bim?.federation?.models??[]){if(!includeHidden&&!model.visible)continue;
-    for(const e of model.elements){if(!e.mesh&&!includeUnmeshed)continue;if(!includeVoids&&['IFCOPENINGELEMENT','IFCVOIDINGFEATURE','IFCFEATUREELEMENTSUBTRACTION'].includes(e.ifcClass))continue;
-      const category=CATEGORIES[e.ifcClass]??(e.ifcClass.includes('FLOW')||e.ifcClass.includes('UNIT')||e.ifcClass.includes('PUMP')?'equipment':'other'),id=federationObjectId(model.id,e.expressId),points=[],faces=[];
+    for(const e of model.elements){const id=federationObjectId(model.id,e.expressId);if(objectIds&&!objectIds.has(id))continue;if(!e.mesh&&!includeUnmeshed)continue;if(!includeVoids&&['IFCOPENINGELEMENT','IFCVOIDINGFEATURE','IFCFEATUREELEMENTSUBTRACTION'].includes(e.ifcClass))continue;
+      const category=CATEGORIES[e.ifcClass]??(e.ifcClass.includes('FLOW')||e.ifcClass.includes('UNIT')||e.ifcClass.includes('PUMP')?'equipment':'other'),points=[],faces=[];
       if(e.mesh){for(let i=0;i<e.mesh.positions.length;i+=3)points.push(transformFederationPoint(e.mesh.positions.slice(i,i+3),model.transform));let group=0;
         for(let i=0;i<e.mesh.indices.length;i+=3){while(group+1<e.mesh.groups.length&&i>=e.mesh.groups[group].start+e.mesh.groups[group].count)group++;const color=e.mesh.groups[group]?.color??[.65,.68,.7,1];faces.push({points:e.mesh.indices.slice(i,i+3).map(j=>points[j]),fill:hex(color),kind:'bim',id,meshKind:category,tone:1,alpha:color[3]});}
       }
@@ -20,6 +20,105 @@ export function federationObjects(project,{includeHidden=false,includeUnmeshed=f
   }return rows;
 }
 export function federationSummary(project){const models=project.bim?.federation?.models??[];return {models:models.length,elements:models.reduce((n,m)=>n+m.elements.length,0),meshed:models.reduce((n,m)=>n+m.elements.filter(e=>e.mesh).length,0),triangles:models.reduce((n,m)=>n+m.elements.reduce((s,e)=>s+(e.mesh?.indices.length??0)/3,0),0),issues:models.reduce((n,m)=>n+m.diagnostics.filter(d=>d.severity!=='info').length,0),modelsSummary:models.map(m=>({id:m.id,name:m.name,sourceName:m.sourceName,schema:m.ifcSchema,unit:m.units.lengthName,visible:m.visible,transform:m.transform,elements:m.elements.length,meshed:m.elements.filter(e=>e.mesh).length,unmeshed:m.elements.filter(e=>e.geometryStatus==='unsupported'||e.geometryStatus==='error').length,sourceSHA256:m.sourceSHA256}))};}
+/** Add newly requested meshes from the identical IFC without dropping prior issue references or placement. */
+export function importFederationReference(project, incoming) {
+  const previous = project.bim?.federation?.models.find(model => model.id === incoming.id);
+  if (!previous?.geometryGuids || previous.sourceSHA256 !== incoming.sourceSHA256)
+    return applyFederationCommands(project,[{op:'add',model:incoming}]);
+  const replacement = {...incoming, name:previous.name, visible:previous.visible, transform:previous.transform};
+  if(previous.revisionChange)replacement.revisionChange=previous.revisionChange;
+  if (incoming.geometryGuids) {
+    const selected = new Set(incoming.geometryGuids);
+    const retained = new Set(previous.geometryGuids.filter(guid => !selected.has(guid)));
+    const prior = new Map(previous.elements.filter(e => retained.has(e.guid)).map(e => [e.expressId,e]));
+    replacement.elements = incoming.elements.map(element => {
+      const earlier = prior.get(element.expressId);
+      if (!earlier) return element;
+      if (earlier.guid !== element.guid || earlier.ifcClass !== element.ifcClass)
+        throw new Error('同一来源的 IFC 对象标识不一致');
+      return {...element, geometryStatus:earlier.geometryStatus, mesh:earlier.mesh};
+    });
+    replacement.geometryGuids = [...new Set([...previous.geometryGuids,...selected])];
+    const geometryCodes = new Set(['WIRE_GEOMETRY','GEOMETRY_UNSUPPORTED','GEOMETRY_ERROR']);
+    replacement.diagnostics = [...incoming.diagnostics,...previous.diagnostics.filter(d => prior.has(d.expressId) && geometryCodes.has(d.code))];
+  }
+  return applyFederationCommands(project,[{op:'replace',id:previous.id,model:replacement}]);
+}
+/** Prepare a single revision of one source model and its active cross-file references.
+ * Historical document snapshots and conversion provenance keep their original IDs. */
+export function prepareFederationRevision(project,modelId,candidate){
+  const previous=project.bim?.federation?.models.find(m=>m.id===modelId);
+  if(!previous)throw new RangeError('找不到待换版参考模型。');
+  const incoming=normalizeIfcReferenceModel(candidate);
+  if(previous.sourceSHA256===incoming.sourceSHA256)return {project,unchanged:true};
+  if(project.bim.federation.models.some(m=>m!==previous&&(m.id===incoming.id||m.sourceSHA256===incoming.sourceSHA256)))
+    throw new RangeError('该修订已作为另一个参考模型载入。');
+  const projectGuid=m=>{
+    const projects=m.hierarchy.filter(h=>h.ifcClass==='IFCPROJECT');
+    return projects.length===1?projects[0].guid:null;
+  };
+  const guid=projectGuid(previous);
+  if(!guid||guid!==projectGuid(incoming))throw new RangeError('两版必须具有同一个可核对的 IfcProject GUID。');
+  const before=new Map(previous.elements.filter(e=>e.guid).map(e=>[e.guid,e]));
+  const after=new Map(incoming.elements.filter(e=>e.guid).map(e=>[e.guid,e]));
+  const byId=new Map(previous.elements.map(e=>[federationObjectId(previous.id,e.expressId),e]));
+  const record={previousModelId:previous.id,previousName:previous.sourceName,previousSHA256:previous.sourceSHA256,
+    previousBytes:previous.sourceBytes,projectGuid:guid,beforeRevision:project.revision,
+    commonGuids:0,addedGuids:0,removedGuids:0,classChanges:0,stepChanges:0,
+    previousWithoutGuid:previous.elements.length-before.size,incomingWithoutGuid:incoming.elements.length-after.size,
+    links:[],issueIds:[],rebarIds:[]};
+  for(const [key,old] of before){
+    const next=after.get(key);
+    if(!next)continue;
+    record.commonGuids++;
+    if(next.expressId!==old.expressId)record.stepChanges++;
+    if(next.ifcClass!==old.ifcClass)record.classChanges++;
+  }
+  record.addedGuids=after.size-record.commonGuids;record.removedGuids=before.size-record.commonGuids;
+  const rebound=new Map(),missing=new Set();
+  function bind(id){
+    const old=byId.get(id);if(!old)return id;
+    if(rebound.has(id))return rebound.get(id);
+    const next=after.get(old.guid);
+    if(!next){missing.add(old.guid??id);return id;}
+    const destination=federationObjectId(incoming.id,next.expressId);
+    rebound.set(id,destination);
+    record.links.push({guid:old.guid,previousExpressId:old.expressId,expressId:next.expressId,previousClass:old.ifcClass,previousGeometry:old.geometryStatus,geometry:next.geometryStatus});
+    return destination;
+  }
+  const issues=project.bim.issues.map(issue=>{
+    if(!issue.elementIds.some(id=>byId.has(id)))return issue;
+    record.issueIds.push(issue.id);
+    return {...issue,elementIds:issue.elementIds.map(bind)};
+  });
+  const elements=project.bim.elements.map(element=>{
+    if(element.category!=='rebar')return element;
+    const host=element.properties.find(p=>p.set==='TA_Reinforcement'&&p.name==='HostId');
+    if(!host||!byId.has(host.value))return element;
+    record.rebarIds.push(element.id);
+    return {...element,properties:element.properties.map(p=>p===host?{...p,value:bind(p.value)}:p)};
+  });
+  if(missing.size)throw new RangeError('换版中有 '+missing.size+' 个已关联构件缺少可对应的 GUID，请先核对相关议题或宿主：'+[...missing].slice(0,10).join('、'));
+  const model={...incoming,visible:previous.visible,transform:previous.transform,revisionChange:record};
+  const models=project.bim.federation.models.map(m=>m.id===previous.id?model:m);
+  const result=normalizeBuildingProject({...project,revision:project.revision+1,provenance:{...project.provenance,geometryReviewed:false},
+    bim:{...project.bim,issues,elements,federation:{...project.bim.federation,models}}});
+  return {project:result,modelId:model.id,unchanged:false};
+}
+
+export function federationRevisionReceipt(project,modelId){
+  const m=project.bim?.federation?.models.find(item=>item.id===modelId),record=m?.revisionChange;
+  if(!record)throw new RangeError('此模型没有已登记的换版记录。');
+  const byId=new Map(m.elements.map(e=>[e.expressId,e]));
+  return {format:'tensorarchitect-ifc-revision-receipt',schemaVersion:1,projectId:project.id,
+    previous:{id:record.previousModelId,filename:record.previousName,sha256:record.previousSHA256,bytes:record.previousBytes},
+    current:{id:m.id,filename:m.sourceName,sha256:m.sourceSHA256,bytes:m.sourceBytes},ifcProjectGuid:record.projectGuid,
+    beforeRevision:record.beforeRevision,afterRevision:record.beforeRevision+1,
+    counts:Object.fromEntries(['commonGuids','addedGuids','removedGuids','classChanges','stepChanges','previousWithoutGuid','incomingWithoutGuid'].map(k=>[k,record[k]])),
+    issueIds:record.issueIds,rebarIds:record.rebarIds,links:record.links.map(link=>({...link,ifcClass:byId.get(link.expressId).ifcClass,
+      previousObjectId:federationObjectId(record.previousModelId,link.previousExpressId),objectId:federationObjectId(m.id,link.expressId)})),
+    engineeringApproved:false};
+}
 export function applyFederationCommands(input,commands,{expectedRevision}={}){
   const p=normalizeBuildingProject(input);if(!p.bim)throw new Error('先启用 BIM 项目');if(expectedRevision!==undefined&&p.revision!==expectedRevision)throw new Error('参考模型修改起点已过期');
   if(!Array.isArray(commands)||!commands.length||commands.length>30)throw new RangeError('参考模型命令须为 1–30 项');const data=structuredClone(p.bim.federation??{schemaVersion:1,models:[]});

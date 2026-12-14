@@ -1,0 +1,303 @@
+{
+  "sourceBase": "2b674c24bdd93cedbd38b211b02c109ed2119cd6",
+  "legacy": {
+    "source": "2b674c24bdd93cedbd38b211b02c109ed2119cd6",
+    "taskId": "a_6d21574c-b55f-4165-9b72-e82a2e3b44db",
+    "step": "execute",
+    "geometryPersisted": false,
+    "beforeCount": 3,
+    "afterCount": 4,
+    "moduleId": "mod_acc566f909282d2bb721e5baea5aa5d3",
+    "operation": {
+      "id": "exec_a5c6b7af-e4a0-47c8-88c0-4b501878e3d2",
+      "kind": "execute",
+      "status": "running",
+      "startedAt": "2026-12-10T20:31:45.749Z"
+    },
+    "childExit": 73
+  },
+  "service": {
+    "projectBasis": {
+      "projectId": "platform-f48ca2bc-3b28-446c-b739-4dc2faa9deff",
+      "dossierId": "dossier-155ef2df-4f47-440c-b2a1-0797acbaf428",
+      "sourceRevision": 21,
+      "briefSHA256": "4e16890a0c6979fbf7cf3ff1366376f402d20106ad9d8bcd69f2c2a88ba989d2"
+    },
+    "sourceTask": "a_a4dbb1d7-04bc-49be-86de-ee42a75c14c3",
+    "originalRegistration": "a_aecd9a10-85c0-4a50-bba5-5fccc9874705",
+    "taskId": "a_eab323d5-350a-4141-9ada-81e24f22e4d0",
+    "unknownTask": "a_d1001cbf-69f7-40b9-beb2-76a2ccb9b77a",
+    "dependencyRegistration": "a_6a747e6a-f20b-4524-8733-8a14e0283cdf",
+    "negativeTask": "a_348f421f-62a2-481f-b974-8fb4dd642082",
+    "assetId": "mod_acc566f909282d2bb721e5baea5aa5d3",
+    "moduleId": "mod_77c5adf8e5cabbd10fef2ed944cf7f33",
+    "dependencySHA256": "e561badf7da4d33e1dac1aadac0a4559675a54bc1f2becbdbefd0eeaf82c77ee",
+    "dependencyHash": "6c3fc9f3797ef611c33e486d8e3b0766e25793400cdd8bbf18580a65c90e6d39",
+    "dependencyValidationInputs": 3,
+    "missingDependencyHTTP": 404,
+    "independentCompletedBeforeResume": true,
+    "counts": {
+      "initial": 3,
+      "after": 4
+    },
+    "projectTasks": 10,
+    "newTasks": 4,
+    "processes": {
+      "modelPid": 416066,
+      "depPid": 416078,
+      "resultPid": 416132,
+      "deliveryPid": 416161,
+      "competitorPid": 416143
+    },
+    "reservation": {
+      "revision": 5,
+      "operation": "exec_19cf3d5c-6072-4221-b8b0-dedfaa462341"
+    },
+    "calls": {
+      "unknown-provider": {
+        "model": 1,
+        "module": 0
+      },
+      "model-checkpoint": {
+        "model": 1,
+        "module": 0
+      },
+      "dependency-registration": {
+        "model": 0,
+        "module": 4
+      },
+      "dependency-negative": {
+        "model": 0,
+        "module": 1
+      },
+      "geometry-checkpoint": {
+        "model": 0,
+        "module": 1
+      },
+      "delivery": {
+        "model": 0,
+        "module": 0
+      },
+      "terminal-retry": {
+        "model": 0,
+        "module": 0
+      },
+      "unknown-recovery": {
+        "model": 0,
+        "module": 0
+      },
+      "concurrent-redelivery": {
+        "model": 0,
+        "module": 0
+      }
+    },
+    "modelUsage": {
+      "completion_tokens": 60,
+      "prompt_tokens": 326,
+      "total_tokens": 386,
+      "prompt_tokens_details": {
+        "cached_tokens": 325
+      }
+    },
+    "modelRequestId": "chatcmpl-dtKRReVVwoU3hJSvBReQttSplDMG58E2",
+    "unknown": {
+      "minimumLeaseMs": 90000,
+      "observedMs": 90431,
+      "serviceUsage": null,
+      "providerUsage": {
+        "completion_tokens": 60,
+        "prompt_tokens": 326,
+        "total_tokens": 386,
+        "prompt_tokens_details": {
+          "cached_tokens": 325
+        }
+      },
+      "providerRequestId": "chatcmpl-kAF35usFz3wJgPgzR8BIFd4l0R71rT5e",
+      "serviceOutcome": "unknown"
+    },
+    "providerInvoice": null,
+    "host": "local SQLite and workerd",
+    "results": {
+      "A": "58671d2492c80df335b799dd8705aaa42a7667d473e34e0a77a444251e02c88a",
+      "B": "9a4eb2fcc945e914d75289f4571ab17d7219bc4b246e8167ebd7af73618f892d",
+      "orderedDependency": "9a4eb2fcc945e914d75289f4571ab17d7219bc4b246e8167ebd7af73618f892d"
+    },
+    "caseChecks": {
+      "A": {
+        "pass": 5,
+        "fail": 1,
+        "unknown": 2
+      },
+      "B": {
+        "pass": 6,
+        "fail": 0,
+        "unknown": 3
+      }
+    },
+    "artifacts": {
+      "recovered-B.json": "c718a5af253eaed960ab8d3acb3de2d3d7a2260213226488903b570adbaf3200",
+      "recovered-B.svg": "d18e48e9f2a81efa30a28eeb60f66a068e80bcddc7eb5079aee151fdeb65c81d",
+      "recovered-B.obj": "04c476db66e41488005262c0998eb751ff7459c25373082c58fcdf8c05c0c752",
+      "dependent-A.json": "5ca118f00fdfdfa7d4cbda3481f2c35f24694c843be4f394b9fbf74ef234c2a8",
+      "dependent-A.svg": "ab7dcc3083f8cb916faa883ddffcb3f02d46281d81ac3caad9b5353453b0ef3c",
+      "dependent-A.obj": "3f88977a6d168bc30843b5c299dc0cb3c5d54268d4c498e7d223fb0d87236f84"
+    }
+  },
+  "independent": {
+    "databaseIntegrity": "ok",
+    "verifiedProjectVariants": [
+      "A",
+      "B"
+    ],
+    "identicalDrawingFiles": 4,
+    "kernelRestartsAfterCommittedGeometry": 0,
+    "modelCallsForFinishedGoal": 1,
+    "reportedUsage": {
+      "completion_tokens": 60,
+      "prompt_tokens": 326,
+      "total_tokens": 386,
+      "prompt_tokens_details": {
+        "cached_tokens": 325
+      }
+    },
+    "callsWithUnstoredServiceResponse": 1,
+    "unconfirmedServiceUsage": null,
+    "providerInvoice": null,
+    "unknownProviderUsage": {
+      "completion_tokens": 60,
+      "prompt_tokens": 326,
+      "total_tokens": 386,
+      "prompt_tokens_details": {
+        "cached_tokens": 325
+      }
+    },
+    "registeredDependencySHA256": "e561badf7da4d33e1dac1aadac0a4559675a54bc1f2becbdbefd0eeaf82c77ee",
+    "knownModuleReuseCount": 4
+  },
+  "projectArchive": {
+    "dossierId": "dossier-155ef2df-4f47-440c-b2a1-0797acbaf428",
+    "originalSource": 21,
+    "startingArchive": 48,
+    "finalArchive": 61,
+    "documents": 58,
+    "persistedReviews": 1,
+    "receivedFiles": 12,
+    "oldBriefSHA256": "4e16890a0c6979fbf7cf3ff1366376f402d20106ad9d8bcd69f2c2a88ba989d2",
+    "currentBriefSHA256": "f430eba5e0ad4c34c7d29640178169545e3648c8cf0dcc93e0dbc4f53362d25d",
+    "staleClientConflict": "资料未保存，当前输入仍保留：此项目已在另一个页面修改。请先下载当前档案备份，再重新打开最新项目。",
+    "reloadedCurrentText": true,
+    "archiveSHA256": "5fdcb24506249d2311ac3f2c56355b952dcd1d136517d3c13df1a91ee0d37cf7",
+    "engineeringApproved": false
+  },
+  "partialAndCompleteDWG": [
+    {
+      "archive": "cancelled-drawings.zip",
+      "published": [
+        {
+          "name": "Lincoln-A-trail-60.dxf",
+          "entityCount": 28,
+          "widthMM": 1500.0,
+          "originalDXF": "e76c2d79f651918253e5caa88a2b324e6f907bc75d4c2fdfef849cb33d0f263f",
+          "decodedDWG": "a60149a1dfcb208e4a14860288d1c8e9da2afaf854d2ca6dc485a817c6a0058d"
+        }
+      ],
+      "unpublished": [
+        {
+          "name": "Lincoln-A-trail-1456.dxf",
+          "originalPath": null,
+          "status": "cancelled",
+          "sourceBytes": 3437,
+          "sourceSHA256": "ddcd6eb07f443f047d124d01547a48acbc65c50112f7b438dd15567c8063476b",
+          "message": "已取消，未交付"
+        },
+        {
+          "name": "Lincoln-B-trail-60.dxf",
+          "originalPath": null,
+          "status": "not-executed",
+          "sourceBytes": 3672,
+          "sourceSHA256": "08c68e05e59fd402248dcb05d49c3ba6921d4562fc2c4cd146adeee3d2abafde",
+          "message": "已取消，未执行"
+        },
+        {
+          "name": "Lincoln-B-trail-1456.dxf",
+          "originalPath": null,
+          "status": "not-executed",
+          "sourceBytes": 3436,
+          "sourceSHA256": "ac6d87ac2d01643b44f821a7395ab4d0b65451a5ab699a5d229061469c375b38",
+          "message": "已取消，未执行"
+        }
+      ],
+      "sha256": "a73a254b287d52fcb9ce4dbb20d18e58c70e82641206a6a0fc10cfe550fe8610"
+    },
+    {
+      "archive": "complete-drawings.zip",
+      "published": [
+        {
+          "name": "Lincoln-A-trail-60.dxf",
+          "entityCount": 28,
+          "widthMM": 1500.0,
+          "originalDXF": "e76c2d79f651918253e5caa88a2b324e6f907bc75d4c2fdfef849cb33d0f263f",
+          "decodedDWG": "a60149a1dfcb208e4a14860288d1c8e9da2afaf854d2ca6dc485a817c6a0058d"
+        },
+        {
+          "name": "Lincoln-A-trail-1456.dxf",
+          "entityCount": 25,
+          "widthMM": 1500.0,
+          "originalDXF": "ddcd6eb07f443f047d124d01547a48acbc65c50112f7b438dd15567c8063476b",
+          "decodedDWG": "7faee13427af17d103c76f1dd8eebf8f7159031bb571be563214ce1e8f5fe09e"
+        },
+        {
+          "name": "Lincoln-B-trail-60.dxf",
+          "entityCount": 28,
+          "widthMM": 2400.0,
+          "originalDXF": "08c68e05e59fd402248dcb05d49c3ba6921d4562fc2c4cd146adeee3d2abafde",
+          "decodedDWG": "fa9f4f4a62a723e26080cadcf2448da0e3b97806bb82ecc42af1ef69775cb5f6"
+        },
+        {
+          "name": "Lincoln-B-trail-1456.dxf",
+          "entityCount": 25,
+          "widthMM": 2400.0,
+          "originalDXF": "ac6d87ac2d01643b44f821a7395ab4d0b65451a5ab699a5d229061469c375b38",
+          "decodedDWG": "fe4867958e91b415e45f9155e726cefa0c1d543633216d2d620b08e20352bb07"
+        }
+      ],
+      "unpublished": [],
+      "sha256": "133792216887f3718bbf59f15ba19316bcebadfde83cc541996e1fce4ba41336"
+    }
+  ],
+  "teamArchive": {
+    "verifiedArchive": "TensorArchitect-CTR双客户端断线与作业恢复.zip",
+    "verifiedEvidenceMembers": 16,
+    "modelRevisions": [
+      1,
+      2
+    ],
+    "jobs": [
+      [
+        1,
+        "completed",
+        2
+      ],
+      [
+        2,
+        "completed",
+        1
+      ],
+      [
+        2,
+        "cancelled",
+        0
+      ]
+    ],
+    "recoveredAfterMs": 300238,
+    "lostAcknowledgementRecovered": true,
+    "historicDownloadRevision": 1,
+    "currentRevision": 2,
+    "independentJobCompletedDuringLease": true,
+    "staleSaveHTTP": 409,
+    "verifiedStoredObjects": 4
+  },
+  "hostedDeployment": false,
+  "externalInvoice": null,
+  "professionalSignoff": false
+}

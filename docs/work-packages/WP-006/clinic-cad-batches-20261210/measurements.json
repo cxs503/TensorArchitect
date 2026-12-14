@@ -1,0 +1,176 @@
+[
+  {
+    "edition": "r3",
+    "modelRevision": 3,
+    "projectId": "dossier-7410ec16-5b0a-4904-9190-a80394fcdedb",
+    "currentModelDigest": "e55bc7e8e1c5d759e01d80c02e3d61364995d0624e715f4b2b6c67e93450d49d",
+    "workspaceSHA256": "5a9bfa96e0e619ec548e094e2d0b0448bdbe3b84f001d0a675fb26819936f314",
+    "drawingIndexSHA256": "b92373475e1ca14c89ba5655b3ff7224d579e0822d1cbbd5f755dbdae0637f98",
+    "sourceInputSHA256": "6dd56e6d125cb6f37c01dcb9e3cea7056ddc712f51b78ec6492de3b833883095",
+    "automaticCADBatchSHA256": "959246472d7e79e506c9fcc4213c8700c48878738153c7ce5a9f0ad92df1d12d",
+    "sheets": 5,
+    "pairedDWG": [
+      {
+        "sourcePath": "drawings/interiors/clinic-ceiling-001.dxf",
+        "nativeSHA256": "f020e09008600afc7116ff0114dfb46fae7b203375604127de21a87749e45d10",
+        "entities": 81
+      },
+      {
+        "sourcePath": "drawings/interiors/clinic-ceiling-002.dxf",
+        "nativeSHA256": "bd5148030d42432a719f0b00b9dd86d2f05356064ccafe9aafe49492eb4b019f",
+        "entities": 67
+      },
+      {
+        "sourcePath": "drawings/interiors/clinic-ceiling-003.dxf",
+        "nativeSHA256": "fa248ea31a3841533c4abf2a6d24a382ff847f87784db749e64b23145b7afa38",
+        "entities": 26
+      },
+      {
+        "sourcePath": "drawings/interiors/clinic-ceiling-004.dxf",
+        "nativeSHA256": "edd2339155c5caa57fc73f8935a34cfe3f84fa8cf8939e0794129e08f0ac985c",
+        "entities": 26
+      },
+      {
+        "sourcePath": "drawings/interiors/clinic-ceiling-005.dxf",
+        "nativeSHA256": "1689a8dc332ae12d648e6c34490db41dd61481701caf69bd3d4c125238e15877",
+        "entities": 30
+      }
+    ],
+    "sheet": "CLINIC-2C06 · 吊顶完成面平面",
+    "modelScale": 25,
+    "sheetWidthsMM": [
+      131.44000000000003,
+      132.98245157999997
+    ],
+    "actualRoomDimensionsM": [
+      3.2860000000000005,
+      3.3245612894999996
+    ],
+    "ceilingAreaM2": 10.924508397297002,
+    "referenceIFCAreaM2": 10.92450839808495,
+    "retainedEntities": 26,
+    "markupCount": 2,
+    "printPDF": "5210160ddd04c53fb4244aff57cda6061e091ec5e64bfeaeddea459ed0d7d9ad",
+    "writerWarnings": [
+      "Warning: Object handle not found 31/0x1F in 34 objects of max 0x1024 handles",
+      "Warning: Object handle not found 31/0x1F in 34 objects of max 0x1024 handles"
+    ],
+    "professionalSignoff": false
+  },
+  {
+    "edition": "r4",
+    "modelRevision": 4,
+    "projectId": "dossier-7410ec16-5b0a-4904-9190-a80394fcdedb",
+    "currentModelDigest": "22cc1281e395e2b6620653ae850b7a5d78cf56e496ad3ccee562d04c438e4834",
+    "workspaceSHA256": "54ab64ea69d85f7588e5c4cf1169da4edbd09282ac358abb425f1b1c40202243",
+    "drawingIndexSHA256": "162d5778769449e089bba2157bd871b21f8b74afac4b16bb61272b166da5d136",
+    "sourceInputSHA256": "af00592f7f7a19d541384a5dbd9a0528e3f3d5d90e91552656c69bc824d5c4dc",
+    "automaticCADBatchSHA256": "e6141108767fec02a122ed13a3447a847a49a0bd71a45cf5d57cf51ddf549b8c",
+    "sheets": 5,
+    "pairedDWG": [
+      {
+        "sourcePath": "drawings/interiors/clinic-ceiling-001.dxf",
+        "nativeSHA256": "63d6cd458165da025c793bda8255a41bb8c4e7f1e81eb5eb9f679beb120df71e",
+        "entities": 81
+      },
+      {
+        "sourcePath": "drawings/interiors/clinic-ceiling-002.dxf",
+        "nativeSHA256": "47cbf6a23d3fc0b1553da601bdafe7792824751c03b58d1eb4ff133d3ddf1330",
+        "entities": 67
+      },
+      {
+        "sourcePath": "drawings/interiors/clinic-ceiling-003.dxf",
+        "nativeSHA256": "79301c79a87974dd6c8f09da65e16eeaa71a1d1cea16666eb8761095191d92e2",
+        "entities": 26
+      },
+      {
+        "sourcePath": "drawings/interiors/clinic-ceiling-004.dxf",
+        "nativeSHA256": "c13715c00b338ecfec868a0b456737d2d6bd4db4b85baf39ae23a3010fb265f7",
+        "entities": 26
+      },
+      {
+        "sourcePath": "drawings/interiors/clinic-ceiling-005.dxf",
+        "nativeSHA256": "dda83f08dcc76dc02732f602cdbc3b6d7af41faabc7be9c557e6c669ddb56f0d",
+        "entities": 30
+      }
+    ],
+    "sheet": "CLINIC-2C06 · 吊顶完成面平面",
+    "modelScale": 25,
+    "sheetWidthsMM": [
+      131.44000000000003,
+      132.98245157999997
+    ],
+    "actualRoomDimensionsM": [
+      3.2860000000000005,
+      3.3245612894999996
+    ],
+    "ceilingAreaM2": 10.924508397297002,
+    "referenceIFCAreaM2": 10.92450839808495,
+    "retainedEntities": 26,
+    "markupCount": 2,
+    "printPDF": "33d5130c392f6351c1c7b11eb1a6649081c5aac0364818401ec432ebf2421f8a",
+    "writerWarnings": [
+      "Warning: Object handle not found 31/0x1F in 34 objects of max 0x1024 handles",
+      "Warning: Object handle not found 31/0x1F in 34 objects of max 0x1024 handles"
+    ],
+    "professionalSignoff": false
+  },
+  {
+    "edition": "received",
+    "modelRevision": 4,
+    "projectId": "dossier-7410ec16-5b0a-4904-9190-a80394fcdedb",
+    "currentModelDigest": "22cc1281e395e2b6620653ae850b7a5d78cf56e496ad3ccee562d04c438e4834",
+    "workspaceSHA256": "c43e1319348770ee80bde6889d489c661e0b37eefda6df07cba2a8024dea897f",
+    "drawingIndexSHA256": "d8b1728619da61ccda158af724791c2ac1eb3e7b9d3945a806c4e55f87fc6141",
+    "sourceInputSHA256": "af00592f7f7a19d541384a5dbd9a0528e3f3d5d90e91552656c69bc824d5c4dc",
+    "automaticCADBatchSHA256": "b03b0a2ac3493a8f73fcb6637ea00a3bb875920bb988e53edb5bf1e4d5c04702",
+    "sheets": 5,
+    "pairedDWG": [
+      {
+        "sourcePath": "drawings/interiors/task-1-001.dxf",
+        "nativeSHA256": "e0445049c2c60ead10bbcb7828214fbc3cf63ab2794cecd05d4a89b092f454b7",
+        "entities": 81
+      },
+      {
+        "sourcePath": "drawings/interiors/task-1-002.dxf",
+        "nativeSHA256": "9d4f95d667a285fdfb18edc8c912ce662d92073fd84b621a155217b8fafe926f",
+        "entities": 67
+      },
+      {
+        "sourcePath": "drawings/interiors/task-1-003.dxf",
+        "nativeSHA256": "879a5a95a47247bc3d50c01439dde41a370987530b6c9b362873c38a0b0d6238",
+        "entities": 26
+      },
+      {
+        "sourcePath": "drawings/interiors/task-1-004.dxf",
+        "nativeSHA256": "18a141aece05f8813426b2428764e9ad8df33ad07d50a44af49c4abdd4439253",
+        "entities": 26
+      },
+      {
+        "sourcePath": "drawings/interiors/task-1-005.dxf",
+        "nativeSHA256": "03059f486bbdc46897e2e3f9a3350b7f4bab767a0e38ab46c7cf6dd693509cf8",
+        "entities": 30
+      }
+    ],
+    "sheet": "CLINIC-2C06 · 吊顶完成面平面",
+    "modelScale": 25,
+    "sheetWidthsMM": [
+      131.44000000000003,
+      132.98245157999997
+    ],
+    "actualRoomDimensionsM": [
+      3.2860000000000005,
+      3.3245612894999996
+    ],
+    "ceilingAreaM2": 10.924508397297002,
+    "referenceIFCAreaM2": 10.92450839808495,
+    "retainedEntities": 26,
+    "markupCount": 2,
+    "printPDF": "b08967d77d081b4c57e093b633f74cf8574e5b0bfc105a124cfce621a6c2163d",
+    "writerWarnings": [
+      "Warning: Object handle not found 31/0x1F in 34 objects of max 0x1024 handles",
+      "Warning: Object handle not found 31/0x1F in 34 objects of max 0x1024 handles"
+    ],
+    "professionalSignoff": false
+  }
+]
