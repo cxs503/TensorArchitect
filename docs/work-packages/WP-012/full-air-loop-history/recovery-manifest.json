@@ -29,12 +29,6 @@
       "bytes": 391385,
       "blob": "b571dee1064d5779cf10121f70e702f0fa6dc5ef",
       "sha256": "f4952844764ae8648e74ac313969aecec1e16c79e8d18f565754a01622979eee"
-    },
-    {
-      "path": "input/model.json",
-      "bytes": 61023,
-      "blob": "5b5df949376b0e0fb8317d5faf2f389171ee9736",
-      "sha256": "fe167f6f790a13b9c710f8da0545c27ca2cb12cf258f9fb961a531d0062bc539"
     }
   ],
   "recoveredInputs": [
@@ -49,6 +43,18 @@
       "bytes": 1194,
       "blob": "760f6a860553ba1b66bce062c1914be76c59d829",
       "sha256": "f4d0aaa479333451a8a6f56c430847bc1a18aca57813a34137188918e00bc177"
+    },
+    {
+      "path": "input/model.json",
+      "bytes": 61023,
+      "blob": "5b5df949376b0e0fb8317d5faf2f389171ee9736",
+      "sha256": "fe167f6f790a13b9c710f8da0545c27ca2cb12cf258f9fb961a531d0062bc539",
+      "storage": {
+        "path": "model.json.xz",
+        "encoding": "xz",
+        "bytes": 3572,
+        "blob": "6fc2ba163913d2a43f32c6fe3b782339954bcae8"
+      }
     }
   ],
   "localReplay": {
