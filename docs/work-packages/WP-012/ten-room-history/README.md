@@ -1,0 +1,17 @@
+# WP-012 frozen ten-room synthetic recovery — 2026-12-14
+
+Work-Package: WP-012; Requirements: REQ-016, REQ-022, REQ-032; Scenarios: SCN-003, SCN-008. Claim #53 comments 7693288792, 7696336413, 7696696389. Historical receipt ZIP SHA256 6fb55eae4c39fb43d6ac2d525e8fe5be7a3176abc6ee0f9809016d6f764fd43b. Original scripts retained byte for byte; both paths absent from inspected main and no overlapping open PR. Recovered input/model.json and output/receipt.json preserved byte for byte within fixtures.tar.xz, verified by replay.py. This PR preserves a historical reproducible diagnostic, not a current production adapter or engineering approval.
+
+## Isolated replay
+
+Use a full Git clone with the historical commits 7d50d448d369e0fc0d77d7fcaa360d6ab476894a and 29f95dd4417023807dab460df604aa178fed8b8e reachable, Node 22.16.0, Python 3.13.5, NumPy 2.3.5, SciPy 1.17.0, ezdxf 1.4.4. Dependencies must be installed in an appropriate isolated environment. Run from repo root:
+
+    python docs/work-packages/WP-012/ten-room-history/replay.py --repo . --out /tmp/ta-wp012-replay-new
+
+The destination must not exist. Git object identities are verified before copying into isolated source/dist. 35 runtime entries: 34 match the inspected historical main 7d50d448; the archived bim-schema.js matches 29f95dd4. The latter is a genuine historical version mismatch, not a change to main. All are already present in repository history; no shared runtime files are included or overwritten. On current inspected main 6eb60eed, four archived dependencies differ: bim-schema.js, bim-federation-schema.js, bim-geometry.js, production-data.js. Current source validation and root regression registration remain integration-owner work. A shallow clone may not contain the required historical blobs; use full authorized repository history, not substitutions.
+
+Actual local replay on 2026-12-14 against a local Git object store populated from the original archived runtime bytes: both original programs exit 0; nine data SHA256 identities match historical output; native DXF readback reexecuted; CAD file-wide byte identity not asserted. See audit.json, replay.json, node-replay-20261214.log and original failure logs. Native Git remote DNS failed; no local full main checkout, full CI, or plan gate claim. Inspected exact base push 49271394449 in progress when base refreshed.
+
+## Engineering rejection retained
+
+Two declared synthetic conditions, 10 conditioned spaces and 12 unresolved. Inverse-designed fan and balancing, 1% trial margin; assumed friction/turn losses, constant air states, ideal trial coil, no manufacturer selection or statutory approval. Paired home-run topology, 87 candidate ducts and ten vertical legs, not shared floor manifolds. 544 gross duct-envelope intersections, 25 cross-system-label pairs (including connected nodes); geometryAccepted=false. No full equipment-port qualification, stack/wind or room pressure boundary, support/insulation, wall/slab/fire approval, coordinated IFC or construction drawings. Quantities gross only, no budget prices. Candidate CAD is editable route/logic, not installation-ready solids. No real-project data, no real coverage denominator, no private geometry or project approval. The original return order, nonorthogonal envelope failure and independent curve trial logs remain. Do not use this recovery as an installation or real-project acceptance. No auto-adoption, merge or deployment authorized by this receipt.
