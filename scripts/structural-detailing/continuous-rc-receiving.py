@@ -33,7 +33,7 @@ def rect(bounds,bands,stress,e,gx,gy):
         for t,w in RULE:
             x=cx+dx*t; ys=cuts(y0,y1,[(v-e-gx*x)/gy for v in bands] if gy else [])
             for lo2,hi2 in zip(ys,ys[1:]):
-                dy=(hi2-lo2)/2; cy=(lo2+hi2)/2
+                dy=(hi2-lo2)/2; cy=(hi2+lo2)/2
                 for q,z in RULE:
                     y=cy+dy*q; f=dx*dy*w*z*stress(e+gx*x+gy*y); total+=f*np.array([1,y,x])
     return total
