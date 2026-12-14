@@ -1,0 +1,105 @@
+{
+  "base": "e7198b11eb9734bc6df41fb95e2804e170ccecde",
+  "parent": "d6be50fa6645927208cff68da9b7a49fe680e95a",
+  "claims": [
+    7684045583,
+    7684067730
+  ],
+  "wp": "WP-011",
+  "req": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scn": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "syntheticOnly": true,
+  "sourceBlobs": {
+    "scripts/structural-detailing/frame-rc-hoop-coordination.py": "164e2d89c179708b171146edef41efebc31317cb",
+    "scripts/structural-detailing/frame-rc-hoop-screen.mjs": "19c64717cfe5e2307f7ed4942251bf7e5f9ecce8",
+    "scripts/structural-detailing/frame-rc-joint-receipt.py": "a2e9d54d8ce4e321494b26341ebb6939717d3037",
+    "dist/core/structural-detailing/rc-closed-hoop-shear-torsion.js": "22641f53929df87ae7ed3dd5f09640cbd547a093",
+    "dist/core/structural-detailing/rc-closed-hoop-geometry.js": "3e45805d5274c9e2f78e42d4a2c7f0b7b40fcf6c",
+    "dist/core/structural-detailing/rc-link-stations.js": "de1d18d682193f4c15262560ff68457e48b751df"
+  },
+  "receipt": {
+    "candidateSHA256": "bc71781e684c5ad454bddda6865d650d2332253051f926957b1468d79711e943",
+    "parentOffsetSHA256": "4c9a1f21c17b821bb0c392b95686180319ef6109c0253fb1966e33f434fb049f",
+    "sourceModelSHA256": "7234e0a39ce6b34b7a28b832c21ad142676df026bfe7eaf92c09487ede5db812",
+    "analysisSHA256": "f930b159cab115239e2014e70da02d9152c33d0a7a59dc5d9d8be748ec82f8c3",
+    "priorSectionReceiptSHA256": "79b0b36394e81d5d26b8da45bbd58cdf53dcfe527642bc08f4995b4f99ca44e4",
+    "members": 160,
+    "retainedActions": 6240,
+    "hoops": 3232,
+    "changedShapeHoops": 2016,
+    "chains": 192,
+    "hoopsByAxis": {
+      "2": 1216,
+      "0": 1008,
+      "1": 1008
+    },
+    "maximumActualPitchMm": 195.0,
+    "endStationsMm": 50,
+    "minNominalWrapGapMm": 10.0,
+    "globalPairs": 5860176,
+    "nearPairs": 13408,
+    "minimumGlobalConservativeGapMm": 9.899999900000001,
+    "gapThresholdMm": 5.0,
+    "violations": 0,
+    "independentDistanceChecks": 93,
+    "independentDistanceErrorMm": 0.0,
+    "maxIdealSteelUtilization": 0.020249263402251607,
+    "maxIndependentIdealSteelDifference": 3.469446951953614e-18,
+    "originalHoopMassKg": 2561.8769976308818,
+    "newHoopMassKg": 2263.571465438978,
+    "totalNominalMassKg": 8305.442244436903,
+    "cadReadback": 3424,
+    "editedReopened": true,
+    "engineeringApproved": false,
+    "adoptionAllowed": false,
+    "readyForConstruction": false,
+    "realProjectCoverageDenominator": null,
+    "limitations": "Fixed public four-storey straight frame only. 5 mm diagnostic gap, conditional ideal steel shear/torsion model with explicit trial effective arms, not code design, concrete strut, longitudinal torsion, joint force transfer, confinement, end anchorage, stock, global stiffness feedback or IFC. CAD centerlines, not construction sheets. Prior axial/bending section receipt refers to parent offset only and is not reissued as new approval.",
+    "files": {
+      "review.dxf": "2cbd5f4907d5512dee6afa3439b4512a63258c0770dabfb4e7bbda30e26e8251",
+      "candidate.dxf": "9c8dd3df9f98f0efa4b56eb040e1d2bbb6aac030272e0b7098a0bd8c25587039",
+      "quantity.csv": "38fed5860ce05f618bb7d67a17fcacbd8fcf05d270aa3b7a0f6db07ffcf372e9",
+      "ideal-screen.json": "dbf9afbb5fe4d1a35a3f70f555de7c79a9208beb75029d106d75b708c25ec97f",
+      "candidate.json": "bc71781e684c5ad454bddda6865d650d2332253051f926957b1468d79711e943"
+    }
+  },
+  "firstFailure": "First execution timed out after writing review DXF, before atomic receipt. Preserve failure; switch to native OCS planar lightweight polylines with full WCS coordinate readback.",
+  "negatives": {
+    "original": [
+      "ValueError: 480 clearance violations; no candidate",
+      "exit=1 output_exists=no"
+    ],
+    "weak": [
+      "ValueError: ideal steel screening failed for 112 hosts",
+      "exit=1 output_exists=no"
+    ],
+    "tampered": [
+      "ValueError: offset pin",
+      "exit=1 output_exists=no"
+    ]
+  },
+  "commands": [
+    "OPENBLAS_NUM_THREADS=1 python scripts/structural-detailing/frame-rc-hoop-coordination.py . result",
+    "OPENBLAS_NUM_THREADS=1 python scripts/structural-detailing/frame-rc-hoop-coordination.py . negatives/original original",
+    "OPENBLAS_NUM_THREADS=1 python scripts/structural-detailing/frame-rc-hoop-coordination.py . negatives/weak weak",
+    "OPENBLAS_NUM_THREADS=1 python scripts/structural-detailing/frame-rc-hoop-coordination.py negatives/tampered negatives/tampered-out"
+  ],
+  "notExecuted": [
+    "native Git worktree (DNS128)",
+    "full root regression",
+    "plan check/render",
+    "global stiffness-feedback reanalysis",
+    "third-party IFC receiving"
+  ],
+  "engineeringApproved": false,
+  "adoptionAllowed": false,
+  "realProjectCoverageDenominator": null
+}

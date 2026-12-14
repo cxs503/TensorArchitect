@@ -1,0 +1,112 @@
+{
+  "base": "e7198b11eb9734bc6df41fb95e2804e170ccecde",
+  "parent": "3ee772241d86fb1e61b86579042e5d82e01c6af5",
+  "claims": [
+    7682216516,
+    7682248765
+  ],
+  "wp": "WP-011",
+  "req": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scn": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "syntheticOnly": true,
+  "geometrySourceBlob": "97b02208f16d8312c9ea1201885a5576e98ce13c",
+  "recheckSourceBlob": "a9634bf1003bfb69ac5a582d34d7dc20034d243e",
+  "kernelBlobs": {
+    "rc-biaxial-demand.js": "32b3c0194f77da1fca361baeac976bb5842bbc51",
+    "rc-biaxial-strain.js": "71a0a967b1f67cd4a28600947cad2b2f89d5ac92",
+    "production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e"
+  },
+  "firstTrial": {
+    "candidateSHA256": "78a3b7387a84e0407855505a5df3a5a555cc3b8740c5480017a4012d3e478457",
+    "clearanceViolations": {
+      "chain-hoop": 8896,
+      "hoop-hoop": 480
+    },
+    "overlaps": {
+      "hoop-hoop": 480
+    }
+  },
+  "geometry": {
+    "parentSHA256": "4f6ef4a65ae924c58f6b1e5ee86d7fd6b714d8257bb117e1f54aeef91a219937",
+    "candidateSHA256": "4c9a1f21c17b821bb0c392b95686180319ef6109c0253fb1966e33f434fb049f",
+    "sourceModelSHA256": "7234e0a39ce6b34b7a28b832c21ad142676df026bfe7eaf92c09487ede5db812",
+    "analysisSHA256": "f930b159cab115239e2014e70da02d9152c33d0a7a59dc5d9d8be748ec82f8c3",
+    "chains": 192,
+    "translatedChains": 192,
+    "mappedBars": 640,
+    "members": 160,
+    "unchangedHoops": 3232,
+    "checkedPairs": 13408,
+    "syntheticGapMm": 5.0,
+    "independentMinimumChainGapMm": 20.0,
+    "clearanceViolations": {
+      "hoop-hoop": 480
+    },
+    "envelopeOverlaps": {
+      "hoop-hoop": 480
+    },
+    "cadReadback": 192,
+    "editedReopened": true,
+    "adoptionAllowed": false,
+    "engineeringApproved": false,
+    "limitations": "Geometry only; 5 mm synthetic diagnostic not a code requirement. Hoop redesign, ends, stock/splices, section equilibrium and whole-model reanalysis remain open. Actual project denominator unknown.",
+    "files": {
+      "review.dxf": "e8ed1d522bf9d153489d284cfad573d48331b709ad281d3c2dd53dbde60cc3ad",
+      "offset.dxf": "10f2ce1703ee9183a71f6f245513b022c892f4712b2f97083490505851e05bdd",
+      "section-map.csv": "7812372b03521cd127cd8740300ef7300adee95a7edde6f53fd0d428d08f2eec",
+      "remaining-clearance.csv": "ceb56f5c9a53f54e82d9df087476ab7f985bc3ebbf759731bd389e50b4852935",
+      "offset-candidate.json": "4c9a1f21c17b821bb0c392b95686180319ef6109c0253fb1966e33f434fb049f"
+    }
+  },
+  "sectionRecheck": {
+    "candidateSHA256": "4c9a1f21c17b821bb0c392b95686180319ef6109c0253fb1966e33f434fb049f",
+    "analysisSHA256": "f930b159cab115239e2014e70da02d9152c33d0a7a59dc5d9d8be748ec82f8c3",
+    "sourceModelSHA256": "7234e0a39ce6b34b7a28b832c21ad142676df026bfe7eaf92c09487ede5db812",
+    "members": 160,
+    "stations": 6240,
+    "counts": {
+      "G": 2080,
+      "X": 2080,
+      "GX": 2080
+    },
+    "failed": 0,
+    "maxResidual": 9.675065582026576e-09,
+    "maxIndependent": 9.675064915892762e-09,
+    "oldInvalid": 2880,
+    "maxOld": 0.050229789689865134,
+    "oldWitnessReused": false,
+    "adoptionAllowed": false,
+    "engineeringApproved": false,
+    "limitations": "Section equilibrium against retained actions only, not a capacity surface, new stiffness model, whole-building reanalysis or compliance. Remaining joint hoops/anchors unresolved.",
+    "files": {
+      "section-recheck.csv": "b8d44a76fbce6f2421fb87a92cf81d2142a6da09205c126ad60680dd4e72ac65"
+    }
+  },
+  "nominalChainLengthMassUnchanged": true,
+  "negative": {
+    "geometryModifiedCandidate": "exit 1, no output",
+    "recheckModifiedCandidate": "exit 1, no output"
+  },
+  "commands": [
+    "OPENBLAS_NUM_THREADS=1 python frame-rc-offset-candidate.py . offset-v2",
+    "node scripts/structural-detailing/frame-rc-offset-recheck.mjs . offset-v2 recheck"
+  ],
+  "notExecuted": [
+    "native git worktree (DNS failure)",
+    "full root regression",
+    "plan check/render",
+    "whole-building stiffness-feedback reanalysis",
+    "solid IFC receiving"
+  ],
+  "engineeringApproved": false,
+  "adoptionAllowed": false,
+  "realProjectCoverageDenominator": null
+}
