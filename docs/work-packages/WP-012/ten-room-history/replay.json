@@ -1,0 +1,16 @@
+{
+  "byte_identical_data_files": 9,
+  "sha256": {
+    "audit.json": "d2033753046a7b3d21e88be9661cea2e219871f2473ab3a2768ae6e3afbfee96",
+    "candidate-quantity.csv": "1bcb9d9ff385d2e3a0d1425201417a2a9028c339cdd06bb7cac1d594a20884cf",
+    "component-pressure.csv": "27d4161eab3a5e5972562bb6d4140dfb00add72bd883f21478c61be0aca9fcff",
+    "equipment-duty.csv": "f552c07c2e47a866e8e5923f9540a143834da7c164be7d74b3cc4cbea97f1728",
+    "gross-overlap.csv": "7400f2fbe6031454d8f03602af92d5021529dbeb6f1cbe2b9ebcf2374eccc2fa",
+    "model.json": "2a97f575eb76e05719d491efe11cc2791473f7382f4f62b8e9e56e0aed5b0344",
+    "receipt.json": "0269cbfb9f1dd07fb111ec71f396e6308360f9f3438b8ab163d1ead34e1b8c32",
+    "room-service.csv": "c7ed87d79741174a998de0319b1f1f4f50da05b924983f36f5e83eca3e95840e",
+    "system-duty.csv": "2ecfa6f93e12b4fbe90f808ebe2704f78ea91ee41ec3af0cdf910a896553c32e"
+  },
+  "CAD_native_readback_reexecuted": true,
+  "CAD_whole_file_byte_identity_claimed": false
+}

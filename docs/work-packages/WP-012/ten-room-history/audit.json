@@ -1,0 +1,43 @@
+{
+  "numericChecks": 1869,
+  "scenarios": [
+    {
+      "scenario": "SYN-CONCURRENT-BASE",
+      "flow_L_s": 1003.0438695911658,
+      "pressure_Pa": 102.92746856599612,
+      "speed_ratio": 1,
+      "shaft_W": 172.06794392943306,
+      "OA_fraction": 0.5737573086802972,
+      "cooling_W": 57132.865958259106,
+      "reheat_W": 8046.293031658018,
+      "condensate_kg_h": 42.60650375169644,
+      "independent_residual": 7.593925488436071e-13,
+      "room_service_screens": 10,
+      "unknown_rooms": 12
+    },
+    {
+      "scenario": "SYN-MEETING-PEAK",
+      "flow_L_s": 1336.0811841856466,
+      "pressure_Pa": 179.13893067904385,
+      "speed_ratio": 1.3249390690376028,
+      "shaft_W": 399.61949628307804,
+      "OA_fraction": 0.5737573086802837,
+      "cooling_W": 76102.50111647055,
+      "reheat_W": 10717.876902457112,
+      "condensate_kg_h": 56.75299925792811,
+      "independent_residual": 7.229772336359019e-13,
+      "room_service_screens": 10,
+      "unknown_rooms": 12
+    }
+  ],
+  "editableCADFiles": 5,
+  "nativeIdentityEntities": 214,
+  "CADStaleNegativesRejected": 5,
+  "routeCount": 87,
+  "verticalRoutes": 10,
+  "grossDuctOverlapPairs": 544,
+  "crossSystemGrossOverlapPairs": 25,
+  "geometryAccepted": false,
+  "sourceReceiptFileSHA256": "0269cbfb9f1dd07fb111ec71f396e6308360f9f3438b8ab163d1ead34e1b8c32",
+  "realCoverageDenominator": null
+}

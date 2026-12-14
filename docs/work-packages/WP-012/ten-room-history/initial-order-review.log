@@ -1,0 +1,23 @@
+SYN-CONCURRENT-BASE calculated [] {
+  flowM3S: 1.0030438695911659,
+  fanTotalPressurePa: 101.53916999283625,
+  systemTotalPressurePa: 101.53916999283625,
+  totalEfficiency: 0.6,
+  airPowerW: 101.84824198468966,
+  shaftPowerW: 169.74706997448277,
+  pressureResidualPa: 0,
+  normalizedResidual: 0,
+  bracketFlowM3S: [ 1.0030438695911659, 1.0030438695911659 ]
+} 57132.865958259106
+SYN-MEETING-PEAK calculated [] {
+  flowM3S: 1.3360811841856466,
+  fanTotalPressurePa: 176.66966126824556,
+  systemTotalPressurePa: 176.6696612682455,
+  totalEfficiency: 0.6,
+  airPowerW: 236.0450102369546,
+  shaftPowerW: 393.40835039492435,
+  pressureResidualPa: 5.684341886080802e-14,
+  normalizedResidual: 3.217497472556993e-16,
+  bracketFlowM3S: [ 1.3360811841856466, 2.00412177627847 ]
+} 76102.50111647055
+Review found return terminal at end of pressure walk, corrected terminal-first order; prior numerical aggregate unchanged but node pressure association invalid.

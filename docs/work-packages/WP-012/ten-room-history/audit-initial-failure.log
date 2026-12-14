@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/mep11/source/docs/work-packages/WP-012/ten-room-paired-loop-receive.py", line 48, in <module>
+    lo,hi=envelope(a);ll,hh=envelope(b);delta=np.minimum(hi,hh)-np.maximum(lo,ll)
+                            ~~~~~~~~^^^
+  File "/tmp/mep11/source/docs/work-packages/WP-012/ten-room-paired-loop-receive.py", line 42, in envelope
+    p=np.array(a['a']);q=np.array(a['b']);i=int(np.argmax(abs(q-p)));assert sum(abs(q-p)>1e-9)==1
+                                                                            ^^^^^^^^^^^^^^^^^^^^^
+AssertionError
