@@ -2014,7 +2014,9 @@
         "tests/production-ui.test.mjs",
         "tests/project-changes/",
         "tests/project-delivery-baseline.test.mjs",
-        "tests/reinforcement-design.test.mjs"
+        "tests/reinforcement-design.test.mjs",
+        "dist/core/bim-schema.js",
+        "tests/bim-covering-review.test.mjs"
       ]
     },
     {
@@ -2087,7 +2089,9 @@
         "tests/production-ui.test.mjs",
         "tests/project-delivery-baseline.test.mjs",
         "tests/project-delivery/",
-        "tests/test_production_dwg.py"
+        "tests/test_production_dwg.py",
+        "dist/core/bim-exchange.js",
+        "dist/core/building-io.js"
       ],
       "evidencePaths": [
         "docs/work-packages/WP-004/coupled-production-20261210/validation.json",
@@ -2660,7 +2664,8 @@
         "tests/facade-radiance.test.mjs",
         "tests/interiors/",
         "tests/operational-energy.test.mjs",
-        "tests/production-independent.test.mjs"
+        "tests/production-independent.test.mjs",
+        "dist/core/bim-lifecycle.js"
       ],
       "evidencePaths": [
         "docs/work-packages/WP-015/wall-finish-detail-20261210.json"

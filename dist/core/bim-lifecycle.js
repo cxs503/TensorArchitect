@@ -28,6 +28,7 @@ export function calculateCostItems(input,objects=[]){
       else if(item.quantitySource==='count')quantity=selected.length;
       else {const values=selected.map(o=>{if(item.quantitySource==='mass'){if(typeof o.mass==='number')return o.mass;const density=o.material?.density,volume=o.quantities?.netVolume;return typeof density==='number'&&typeof volume==='number'?density*volume:null;}return o.quantities?.[item.quantitySource]??null;});quantity=values.some(v=>typeof v!=='number'||!Number.isFinite(v))?null:values.reduce((sum,x)=>sum+x,0);}
     }
+    if(selected.some(o=>o?.category==='covering'))quantity=null;
     const adjustedQuantity=quantity===null?null:quantity*item.factor,cost=adjustedQuantity===null||item.unitRate===null?null:adjustedQuantity*item.unitRate;
     return {...item,baseQuantity:quantity,calculatedQuantity:adjustedQuantity,cost,missingObjectIds:missing,status:cost===null?'incomplete':'priced'};
   });
