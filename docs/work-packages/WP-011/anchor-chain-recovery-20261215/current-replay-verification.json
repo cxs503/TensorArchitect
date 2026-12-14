@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-15",
+  "baseCommit": "00614a7fde699e6ae6c6ed79d01491d8b375ac13",
+  "claimIssue": 52,
+  "claimComment": 7718030666,
+  "workPackage": "WP-011",
+  "sourceArchive": "WP011_PR327_anchor_chain_recovery.zip",
+  "sourceBlob": "ee8c2f2e5be7587505fcb1ab46db272dda57d5f6",
+  "sourceBytes": 7805,
+  "environment": {
+    "python": "3.13.5",
+    "ezdxf": "1.4.4"
+  },
+  "command": "python original/scripts/structural-detailing/frame-rc-anchor-combined.py original NEW_OUTPUT",
+  "positive": {
+    "exit": 0,
+    "elapsed_s": 4.643,
+    "exactOriginalBytes": [
+      "combined.json",
+      "quantity.csv"
+    ],
+    "differentByteHashes": [
+      "combined.dxf",
+      "review.dxf"
+    ],
+    "receipt": "current-replay-receipt.json"
+  },
+  "negativeMutation": "append one ASCII space to each pinned input independently; restore original bytes after each run",
+  "negativeResults": [
+    {
+      "target": "anchor-result/receipt.json",
+      "elapsed_s": 0.972,
+      "exit": 1,
+      "outputExists": false,
+      "error": "ValueError: stale anchor-result/receipt.json"
+    },
+    {
+      "target": "anchor-result/anchors.json",
+      "elapsed_s": 0.99,
+      "exit": 1,
+      "outputExists": false,
+      "error": "ValueError: stale anchor-result/anchors.json"
+    },
+    {
+      "target": "result/candidate.json",
+      "elapsed_s": 0.883,
+      "exit": 1,
+      "outputExists": false,
+      "error": "ValueError: stale result/candidate.json"
+    },
+    {
+      "target": "feedback/offset-transformed.json",
+      "elapsed_s": 1.091,
+      "exit": 1,
+      "outputExists": false,
+      "error": "ValueError: stale feedback/offset-transformed.json"
+    }
+  ],
+  "limitations": "Fixed public synthetic trial only. Original four negative logs retained; current tests independently rerun. No independent IFC, code approval, global stiffness reanalysis, or real engineering approval. Full root/plan not executed locally; large inputs and generated CAD/JSON/CSV not transferred. Native git DNS128. No shared registration.",
+  "engineeringApproved": false,
+  "adoptionAllowed": false,
+  "readyForConstruction": false,
+  "realProjectCoverageDenominator": null
+}
