@@ -1,0 +1,10 @@
+{
+  "cad_entities": 3424,
+  "max_independent_chord_error_mm": 2.2737367544323206e-13,
+  "cad_chord_mass_kg": 8396.273455832741,
+  "cad_chord_length_mm": 6157789.799207763,
+  "endpoint_counts": {
+    "BLOCKED_NO_HOST": 76,
+    "TRIAL_GEOMETRY_ONLY": 308
+  }
+}
