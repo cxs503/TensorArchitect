@@ -58,7 +58,7 @@ export async function assembleMultiSurfaceFrameSystem(raw){
   if(!Array.isArray(v.centerM)||v.centerM.length!==3)fail('Footing XYZ required');
   const c=v.centerM.map(x=>finite(x,'center',-1e5,1e5)),L=finite(v.lengthM,'length',.01,100),B=finite(v.widthM,'width',.01,100),k=finite(v.subgradeModulusNPerM3,'soil modulus',1e3,1e12),[dx,dy,dz]=c.map((x,i)=>x-fn[j].position[i]);
   if(Math.abs(dz)>tol||Math.abs(dx)>L/2||Math.abs(dy)>B/2)fail('Footing node outside footprint');
-  return {...v,c,L,B,k,d:[6*j+2,6*j+3,6*j+4],H:[[1,dy,-dx],[0,1,0],[0,0,1]],D:[k*L*B,k*L*B**2/12,k*L*B*L**2/12]};
+  return {...v,c,L,B,k,d:[6*j+2,6*j+3,6*j+4],H:[[1,dy,-dx],[0,1,0],[0,0,1]],D:[k*L*B,k*L*B**3/12,k*L*B*L**2/12]};
  });unique(ids,'component IDs');unique(objects,'component object IDs');unique(feet.map(v=>v.nodeId),'footing support');
  for(let i=0;i<feet.length;i++)for(let j=0;j<i;j++){const a=feet[i],b=feet[j];if(Math.abs(a.c[0]-b.c[0])<(a.L+b.L)/2&&Math.abs(a.c[1]-b.c[1])<(a.B+b.B)/2)fail('Overlapping footings');}
  for(const v of feet)for(let i=0;i<3;i++){fixed[v.d[i]]=false;for(let j=0;j<3;j++)S[v.d[i]][v.d[j]]+=v.D.reduce((s,d,h)=>s+v.H[h][i]*d*v.H[h][j],0);}

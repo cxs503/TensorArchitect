@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-14",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-008",
+    "SCN-018"
+  ],
+  "base": "e7198b11eb9734bc6df41fb95e2804e170ccecde",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7677344360",
+  "feedback": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7677289418",
+  "mainSuccessfulCI": 49131284557,
+  "mainCancelledRuns": [
+    49144163310,
+    49138496699,
+    49131819225
+  ],
+  "sourceArchive": {
+    "artifact": 16684195166,
+    "sha256": "4bc1044f9e83404902b758947cffe02e9f879c8278791d6b9d60402eafcaa7dc",
+    "publishChecksums": 10,
+    "sourceRevisionVerified": true,
+    "sourceBlob": "04ae62ade08b5b8915b29c8bef858e55057dce0b"
+  },
+  "executedGitBlobs": {
+    "assembler": "85223275d7811b8cfe26ca11c9fc1994b27a8cf6",
+    "executor": "195958432d66b6c0a3a69b76cb67a0df7e2665cf",
+    "independent": "9990c1e780d32924e4520da48d680d547debb4d9",
+    "fixture": "8b17cd07041f88a1e204ac1e6999893133c39b89"
+  },
+  "environment": {
+    "node": "22.16.0",
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  },
+  "scope": {
+    "syntheticOnly": true,
+    "storeys": 2,
+    "modules": 7,
+    "bridgeMembers": 24,
+    "frameNodes": 84,
+    "frameMembers": 136,
+    "plates": 14,
+    "walls": 14,
+    "footings": 28,
+    "globalDofs": 980,
+    "freeDofs": 896,
+    "sparseNonzeros": 12452,
+    "matrixDensity": 0.012965431070387338,
+    "stationsPerMember": 13,
+    "stationRows": 3536,
+    "caseIds": [
+      "G",
+      "GX"
+    ],
+    "realProjectDenominator": null,
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  },
+  "cases": [
+    {
+      "id": "G",
+      "inputSHA256": "6cbb95a3282295668a2655021296266f25c5c24a55812b0f7fcb422e2991eef9",
+      "requestByteSHA256": "b905f3cbc48aeade989b4160988acf39db06c1872eb5b9a60e8f93d52ab2843b",
+      "assemblyByteSHA256": "9ef62dc2424f0f3c302bbd05da2d773906aeb9bf4b634c4fe09db57113ced96c",
+      "actionsSHA256": "a75fe8ce355d0f2c2e1f8d5f2a8c53d3642e5774f23aeb681279cae1af7ebb70",
+      "backward": 9.609445017531247e-15,
+      "denseRelative": 5.044745446558985e-13,
+      "forceRelative": 4.596196439316784e-15,
+      "momentRelative": 5.4906111626913955e-15,
+      "energyRelative": 6.0241040738184736e-15,
+      "minPressurePa": 1724.9745358896175,
+      "maxPressurePa": 3800.607906639222,
+      "maxBridgeActionMixedSI": 50.54596189315998,
+      "independentStiffnessRelative": 1.5894571940104164e-16,
+      "independentTransformError": 0,
+      "independentActionErrorMixedSI": 5.4569682106375694e-12,
+      "smallDofDifferenceMixedSI": 2.191104827957424e-17,
+      "smallReactionDifferenceMixedSI": 2.0372681319713593e-10
+    },
+    {
+      "id": "GX",
+      "inputSHA256": "76d458e4aa55ec7e6f72f7129168054b700c266fddff3e7968a678f5a4ddab2f",
+      "requestByteSHA256": "8b6d40db6c9bd44b3b64b5932b4738011ba1fbd343defb052dde2bb149521242",
+      "assemblyByteSHA256": "b955177db2f95e9a952bda0549478368408d876643c0c954876a455f3c6ac688",
+      "actionsSHA256": "84c1f8a7e2e7b27763154ca93de0dc781367c4f38b78b66dd493c0c5ead45c52",
+      "backward": 6.089295487230502e-15,
+      "denseRelative": 2.4043709997584705e-13,
+      "forceRelative": 4.1646055779570235e-15,
+      "momentRelative": 4.928961786242006e-15,
+      "energyRelative": 1.0293665184217132e-15,
+      "minPressurePa": 1712.8056076480298,
+      "maxPressurePa": 3961.7377909275497,
+      "maxBridgeActionMixedSI": 104.9790928393486,
+      "independentStiffnessRelative": 1.5894571940104164e-16,
+      "independentTransformError": 0,
+      "independentActionErrorMixedSI": 7.275957614183426e-12,
+      "smallDofDifferenceMixedSI": 2.7586169026178053e-17,
+      "smallReactionDifferenceMixedSI": 2.332853910047561e-10
+    }
+  ],
+  "incrementResponseMaxTranslationMByModule": [
+    0.0000071779139047851165,
+    0.000005124942264304908,
+    0.0000037032255616930862,
+    0.000002710970734842816,
+    0.000001904553166699284,
+    0.000001315153944664952,
+    0.0000011194049714620719
+  ],
+  "negativeCases": {
+    "stale": "stale input",
+    "disconnected": "disconnected module graph",
+    "wrongEndpoint": "invalid inter-block connection",
+    "duplicateBridge": "duplicate bridge ID",
+    "wrongSource": "block source or case mismatch",
+    "uplift": "full footing contact failed",
+    "tamperedAssembly": "assembly replay mismatch"
+  },
+  "commands": [
+    "node scripts/structural/sparse-coupled-fixture.mjs 7 G request.json",
+    "node scripts/structural/sparse-coupled-assembly.mjs request.json assembly.json",
+    "OPENBLAS_NUM_THREADS=1 python scripts/structural/sparse-coupled-execute.py request.json assembly.json NEW_result",
+    "python scripts/structural/sparse-coupled-verify.py request.json assembly.json NEW_result",
+    "Repeat with GX, distinct files and result directory.",
+    "node --test tests/structural/wall-plate-frame.test.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "verification": {
+    "fixtureRegenerationExactRequestAndAssemblyDigests": true,
+    "threeCSVReadback": true,
+    "wholeAssemblyReplayByteExact": true,
+    "negativeUpliftAndTamperNoOutput": true,
+    "focusedNodePass": 46,
+    "focusedNodeFail": 0,
+    "planningCheck": true,
+    "renderCheck": true,
+    "initialRegressionFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js; restored matching vendor source archive and reran, 46/46 passed.",
+    "gitWorktree": "DNS failure exit 128; recovered exact CI source archive; full root/PR scope gates not executed locally."
+  },
+  "limitations": [
+    "One global sparse solve across seven physically separate modules connected by 24 explicit beams; no local displacement solves. Bounded assembler factors each local frame to validate stability, and bridge extraction uses temporary constraints not copied to the global boundary.",
+    "Full-contact linear soil, explicit coincident wall membrane and horizontal bending plates, no continuous slab/wall across modules or general nonmatching interfaces. Existing per-block gates unchanged. Dense validation budget 1800 free DOFs; 896 tested. No general capacity guarantee.",
+    "Dense Cholesky compares the same equations; independent three-point beam stiffness/action integration and footing pressure quadrature, bounded single-module native solver reference. No independent full wall/plate formulation or new mesh convergence.",
+    "G and GX are explicit synthetic static load selections, not regulatory combinations; no dynamics, geometric stability, seismic, approved materials, soil, BIM adoption, production integration, CAD or IFC. Real engineering denominator unknown. No merge/deployment/private inputs."
+  ]
+}
