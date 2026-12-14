@@ -70,6 +70,12 @@ const issue=(id,severity,message,objectIds=[])=>({id,severity,message,objectIds}
 function table(id,title,columns,rows){return {id,title,columns:columns.map(c=>typeof c==='string'?{key:c,label:c}:c),rows};}
 function report(toolId,status,inputs,results,tables=[],diagrams=[],issues=[],limitations=[]){return {format:'tensorarchitect-structural-design-result',schemaVersion:1,toolId,version:VERSION,discipline:'structure',status,inputs:clone(inputs),results,quantities:[],tables,diagrams,issues,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:[...limitations,...COMMON_LIMITATIONS],sources:clone(SOURCES)};}
 
+/** An explicit source-candidate exclusion is not a solver input, even with complete analysis parameters.
+ * Missing legacy markers keep the existing contract; true does not imply professional approval. */
+export function isSolverExcludedSourceCandidate(object){
+  return object.properties?.some(p=>p.set==='TA_SourceCandidate'&&p.name==='SolverEligible'&&p.value!==true)??false;
+}
+
 /** Only explicit axis primitives; no mesh fitting or box-axis guessing for beams. */
 function axisFor(object,project){
   if(!['beam','column'].includes(object.category)||object.phase==='demolished')return null;
@@ -89,6 +95,7 @@ function verifyAxes(project,model,toleranceM){
   const mapping=model.members.map(member=>{
     if(!member.objectId)fail('model.members.'+member.id,'必须明确关联 BIM objectId');
     const object=lookup.get(member.objectId);if(!object)fail('model.members.'+member.id,'引用的 BIM 构件不存在');
+    if(isSolverExcludedSourceCandidate(object))fail('model.members.'+member.id,'来源候选明确不允许进入分析模型 (SolverEligible)','source_candidate_excluded');
     if(object.geometry?.transverseBores)fail('model.members.'+member.id,'横向开孔梁的局部截面不适用等截面杆件设计流程');
     const axis=axisFor(object,project);if(!axis)fail('model.members.'+member.id,'仅支持显式 segment 梁/柱及竖直 box 柱的轴线');
     const a=nodes.get(member.from).position,b=nodes.get(member.to).position;

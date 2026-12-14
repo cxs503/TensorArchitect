@@ -4,7 +4,7 @@ import {normalizeProjectDossier, planProjectDisciplines} from './project-dossier
 import {listBimObjects} from './bim-model.js';
 import {createBimDrawingView, exportBimDrawingDXF, exportBimDrawingSVG} from './bim-drawings.js';
 import {buildingDrawingFileId} from './building-drawings.js';
-import {exportBimArchive} from './bim-exchange.js';
+import {createDesignArchive} from './bim-exchange.js';
 import {createConstructionPackage} from './construction-workflow.js';
 import {listDesignCalculators, runDesignCalculation} from './design-calculations.js';
 
@@ -278,6 +278,6 @@ export async function createEngineeringDelivery(input,options={}){
   for(const file of files)if(file.name.split('/').some(part=>!part||part==='.'||part==='..'||/[\\\u0000-\u001f:*?"<>|]/.test(part)||/[. ]$/.test(part)||/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part)))throw new RangeError('交付文件名无法在CAD工作站安全解压：'+file.name);
   let total=0;const manifest={format:'tensorarchitect-engineering-delivery',schemaVersion:1,createdAt:report.createdAt,workspaceSHA256:report.workspaceSHA256,projectKey:report.projectKey,stage:report.stage,summary:report.summary,readyForConstruction:false,engineeringApproved:false,files:[]};
   for(const file of files){const bytes=encode.encode(file.content);total+=bytes.length;if(total>128*1024*1024)throw new RangeError('工程交付包超过128 MiB，须拆分交付范围');manifest.files.push({name:file.name,mime:file.mime,bytes:bytes.length,sha256:await digest(bytes)});}
-  add('manifest.json',json(manifest));const bytes=exportBimArchive(files);
+  add('manifest.json',json(manifest));const bytes=createDesignArchive(files);
   return {files,bytes,manifest,report,zipSHA256:await digest(bytes)};
 }

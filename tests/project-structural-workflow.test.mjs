@@ -132,3 +132,25 @@ test('changing a real span leaves old tasks stale and new preview explicitly pro
   const z1=first.tasks[1].result.results.loadCases[0].nodes.find(n=>n.id==='TIP').displacement[2],z2=after.tasks[3].result.results.loadCases[0].nodes.find(n=>n.id==='TIP').displacement[2];near(z2/z1,(5/4)**3);
   assert.notEqual(p.project.sha256,p2.project.sha256);assert.notEqual(p.taskIds.build,p2.taskIds.build);assert.equal(after.readyForConstruction,false);
 });
+
+
+test('explicit source-candidate solver exclusion is enforced in preview and actual axis admission',async()=>{
+  const {buildStructuralModelFromBim,prepareExternalStructuralTask}=await import('../dist/core/structural-design.js');
+  const w=fixture(),conditions=explicitConditions(w),data=Object.fromEntries(Object.entries(conditions).map(([k,r])=>[k,r.value]));
+  const input={project:w.project,modelId:'PUBLIC-ANALYSIS',basis:{source:'public synthetic exclusion control'},...data};
+  const control=await buildStructuralModelFromBim(input);assert.ok(control.results.model);assert.equal(control.engineeringApproved,false);
+  const preview=await previewStructuralWorkflow(w);
+  for(const property of [{type:'boolean',value:false},{type:'text',value:'false'}]){
+    const rejected=structuredClone(w);rejected.project.bim.elements[0].properties.push({set:'TA_SourceCandidate',name:'SolverEligible',unit:'',...property});
+    const excluded=await previewStructuralWorkflow(rejected,{objectIds:['TEST-BEAM']});
+    assert.equal(excluded.candidates.length,0);assert.equal(excluded.canApply,false);assert.ok(excluded.unsupported.some(o=>o.objectId==='TEST-BEAM'&&o.reason.includes('SolverEligible')));
+    await assert.rejects(()=>applyStructuralWorkflow(rejected,preview),/已过期/);
+    await assert.rejects(()=>buildStructuralModelFromBim({...input,project:rejected.project}),e=>e.code==='source_candidate_excluded');
+    const unbound=structuredClone(control.results.model);unbound.sourceRevision=null;unbound.sourceModelHash=null;
+    await assert.rejects(()=>prepareExternalStructuralTask({project:rejected.project,model:unbound,requestedScopes:['static-frame'],solver:{name:'public synthetic',version:'1'},taskId:'PUBLIC-EXTERNAL',toleranceM:1e-9,equilibriumRelativeTolerance:1e-8}),e=>e.code==='source_candidate_excluded');
+  }
+  const mixed=fixture();mixed.project.bim.elements.push({...structuredClone(mixed.project.bim.elements[0]),id:'REVIEW-BEAM',properties:[{set:'TA_SourceCandidate',name:'SolverEligible',type:'boolean',value:false,unit:''}]});
+  const partial=await previewStructuralWorkflow(mixed);assert.deepEqual(partial.candidates.map(o=>o.objectId),['TEST-BEAM']);assert.equal(partial.canApply,true);
+  const declared=fixture();declared.project.bim.elements[0].properties.push({set:'TA_SourceCandidate',name:'SolverEligible',type:'boolean',value:true,unit:''});
+  const allowed=await previewStructuralWorkflow(declared);assert.equal(allowed.candidates.length,1);assert.equal(allowed.engineeringApproved,false);assert.ok(allowed.conditions.every(c=>c.value===null));
+});
