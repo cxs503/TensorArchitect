@@ -1,0 +1,46 @@
+{
+  "oldSupplyTeeRejected": "stale candidate source",
+  "currentThermalInputSHA256": "d0b0b43966693bc2b3ef92fd73399c450f46c40bd8b2ec2a510815731c5868cb",
+  "currentCandidatePortCount": 6,
+  "candidateSystems": [
+    "SYS-AIR",
+    "SYS-RETURN"
+  ],
+  "oldShaftRequest": {
+    "requestId": "PEN-003",
+    "objectId": "r-trunk",
+    "levelId": "L02",
+    "slabBottomM": 3.35,
+    "slabTopM": 3.6,
+    "xMinM": 15.149999999999999,
+    "xMaxM": 15.850000000000001,
+    "yMinM": 17.55,
+    "yMaxM": 18.05,
+    "widthM": 0.7000000000000014,
+    "depthM": 0.49999999999999856,
+    "priorRequestId": null,
+    "approval": null,
+    "firestop": null,
+    "source": "Gross envelope + synthetic 50mm/side; no structural authorization"
+  },
+  "currentShaftRequest": {
+    "requestId": "PEN-003",
+    "objectId": "r-trunk",
+    "levelId": "L02",
+    "slabBottomM": 3.35,
+    "slabTopM": 3.6,
+    "xMinM": 19.65,
+    "xMaxM": 20.35,
+    "yMinM": 16.55,
+    "yMaxM": 17.05,
+    "widthM": 0.7000000000000014,
+    "depthM": 0.49999999999999856,
+    "priorRequestId": null,
+    "approval": null,
+    "firestop": null,
+    "source": "Gross envelope + synthetic 50mm/side; no structural authorization"
+  },
+  "oldShaftRequestSupersededNotApproved": true,
+  "installationApproved": false,
+  "sharedExtractionNamespaceFix": false
+}
