@@ -1,5 +1,9 @@
 # Ongoing architectural design platform work
 
+## Recovered circular fitting continuous verification (2026-12-14)
+
+Integration #264 claim 7695569199, fixed main 831c76be7d80b0f1a0e16ab511b24556c642dc6f, push CI 49262862278 six jobs successful. The historical #332 files (three scripts/fixture paths plus WP-018 evidence) were restored from artifact 16738932606, SHA256 33e75e22d32b3cada9c4d439931e4bc44178300b82e2f576212243a2a032fec3; all four exact Git blobs and nested ZIP CRCs verified. The existing verify command discovers tests/project-acceptance/test_dxf*.py, not scripts/project-acceptance/test_circular_fitting_receipt.py; the existing geometry dependency list does not contain CadQuery. Add an explicit regression step to the existing verify job, with an isolated virtual environment and pinned direct geometry dependencies, pip check and resolved versions printed. No changes to the recovered code, its acceptance thresholds, existing jobs, source or release permissions. Actual original unittest rerun in local Python 3.13.5 with CadQuery 2.8.0/OCP 7.9.3.1.1, NumPy 2.3.5, SciPy 1.17.0, Shapely 2.1.2 and ezdxf 1.4.4: 1/1 passed in 22.712s, after the initial 60s tool window timed out. Original test includes real STEP/DXF write/read/edit and rejection cases. Clean Python 3.12 environment installation, complete exact-source CI and receiving review remain to be verified; direct dependencies are pinned, not every transitive wheel. Public synthetic evidence only; no actual project approval or deployment.
+
 ## 工程验收分支与主线同步（2026-12-14 UTC）
 
 PR [#329](https://github.com/cxs503/TensorArchitect/pull/329) 将本机工程验收分支 `b404fde` 与 `0c717e1` 合入 `eee7079`，随后同步 `7d50d44` 新增的三层结构刚度反馈脚本和证据。WP-005/006 的重复路径已去重。仅供校审的装修候选先排除正式计量，横向开孔梁沿用解析计量。WP-002/004 使用当前项目依据或旧任务的本地关联校验返回内容，统一处理找不到项目任务、任务不符和项目内 404。测试额外模拟返回同 ID、异项目的任务，确认工作区不会显示该任务。
