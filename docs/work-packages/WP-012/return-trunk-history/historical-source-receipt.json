@@ -1,0 +1,59 @@
+{
+  "baseSHA": "29f95dd4417023807dab460df604aa178fed8b8e",
+  "runtimeGitBlobSHA1": {
+    "dist/core/bim-authoring.js": "5901c60710e8a559b8a87a6f8a39beb547315f39",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/bim-engineering-schema.js": "d54bf56eed4556437af7c95a8f18d87398b617cc",
+    "dist/core/bim-federation-schema.js": "68bc2672994d98df02c44f8f7a365bdcdc2fe290",
+    "dist/core/bim-geometry.js": "bbd196a06ed5add1426519c52e919e9f4c4c1be9",
+    "dist/core/bim-rules-spatial.js": "fe60b945e22d51221defdc1fac7f983358ce6b65",
+    "dist/core/bim-schema.js": "7b75b6d120f232c3a12383b80e9ded17fafe32de",
+    "dist/core/building-area-policy.js": "af2436b261aad6502dbd64503d1eff7f4850817f",
+    "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+    "dist/core/building-spatial-solver.js": "14613920d3998b0391a0c1d621ed97f1f7d91eef",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "dist/core/hvac/air-loop-connector-pressure.js": "16e92ebd2a32fffa7b2c93c6558f84aacc9ecdef",
+    "dist/core/hvac/air-loop-equipment-interface.js": "bd19e5781305a2a6260c7d86781871f81c60a6b7",
+    "dist/core/hvac/air-loop-thermal-duty.js": "432194e05c1b4ac6d9d9e1f7657303a98b0c2dab",
+    "dist/core/hvac/combined-air-loop.js": "1d368d5f4b6105d80e79ecd1f6b0ddb2fda3438d",
+    "dist/core/hvac/external-loop-adapter.js": "281aa15ab859ee53dc86f5528f845ee58a6c98bb",
+    "dist/core/hvac/fan-supply-tree.js": "8f6346d204e62fc468c29eb772d3a74c7339348b",
+    "dist/core/hvac/fan-system-operating-point.js": "8d9a08b0e3234fadada71597d7972eb0e39c18f4",
+    "dist/core/hvac/outdoor-exhaust-pressure.js": "64b00286ba6961e2fe30cf4c09ad6b92600e9dc7",
+    "dist/core/hvac/outdoor-exhaust-route.js": "152f814e0b4ae9c65a150a693fe851ec3c3cfbc6",
+    "dist/core/hvac/pressure-driven-supply-tree.js": "95b4d20f88e63563369faa98bfde84b2510d2254",
+    "dist/core/hvac/psychrometrics.js": "91c6fe4135c8f13f495a8184526c2d496bf22c80",
+    "dist/core/hvac/return-loop-adapter.js": "9d5e2cdccfc214d7ac39824e614bc8c54929a2fb",
+    "dist/core/hvac/room-air-return-route.js": "7fe38651ab6daf7a29ac02a50eaa3f0adbbae72e",
+    "dist/core/hvac/room-fan-coil-delivery.js": "3388e8cba3f0af542a0025d10a95b2798900fa01",
+    "dist/core/hvac/room-fan-service-delivery.js": "a3083bdd3e301d898850d7f53457e7a51ee09252",
+    "dist/core/hvac/room-return-pressure.js": "c6720bce150a75c90293fd86af98a939f1bca025",
+    "dist/core/hvac/single-fan-air-loop.js": "a3a5a5d9a48013fe63fc96ce50da0e27dcb50b0b",
+    "dist/core/hvac/supply-air-dehumidification-reheat.js": "faa794819afd708f648b15cfc92a83e9ab6a8360",
+    "dist/core/hvac/supply-loop-adapter.js": "f08c3eadce18adcca4320a5fe67e544c74f98d49",
+    "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+    "dist/core/production-drawings.js": "9c5fe18ef18f1bddd875b49d781c80e2d3adbabf",
+    "dist/core/project-tasks/fan-tree-production.js": "fe64851c9d6ab8a485a6bf820a95c22a8a25243b",
+    "dist/vendor/earcut.js": "e71508d867332e0f6a2ccb9658f71f45f07d161d"
+  },
+  "verification": "All 34 local bytes match retained exact-base Git blob manifest from prior run; 4 critical paths freshly fetched at same base and match manifest.",
+  "ci": {
+    "run": 49188389926,
+    "status": "completed",
+    "conclusion": "success",
+    "success": [
+      "platform-plan",
+      "blender-bridge",
+      "independent-engineering",
+      "release-staging-policy",
+      "verify",
+      "publish-cloudflare-bundle"
+    ]
+  },
+  "freshlyFetchedPaths": [
+    "dist/core/hvac/air-loop-connector-pressure.js",
+    "dist/core/hvac/air-loop-equipment-interface.js",
+    "dist/core/hvac/single-fan-air-loop.js",
+    "dist/core/production-drawings.js"
+  ]
+}

@@ -1,0 +1,4 @@
+input mass 0.04621755299239769 return ducts 3
+candidate-input mass 0.04618227116594105 return ducts 3
+vertical-input mass 0.045668764494231115 return ducts 6
+independent return loss rows: 12 historical runtime blob hashes: 34 vertical opening verified; all installation approvals null
