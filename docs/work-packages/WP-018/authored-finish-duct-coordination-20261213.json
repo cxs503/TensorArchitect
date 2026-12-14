@@ -1,0 +1,89 @@
+{
+  "baseSHA": "cf87a7a1517d8deb3ff05be5a6e7f6f38e38a422",
+  "baseCI": 49105408930,
+  "releaseArtifact": 16672363395,
+  "releaseArtifactSHA256": "cd237e35c877e08eb00844bef3462ee93e4d69bda6b2588c33cad249b715d68d",
+  "directMainSourceHashes": {
+    "dist/core/production-data.js": "f6ffed6f29a90e130a45385632efe4e20122479eaefbf6a36681fdfb2170dfe9",
+    "dist/core/building-project.js": "d803c4964daf91fd46929b54218de2017609b4ca594ea8c31fd200b221fa2998",
+    "dist/core/mep-layout/rectangular-zone-clearance.js": "cdfa436540fb23fc0f8a78423c4daca2adbd433e2c7b6f3738c2823ca91fe4f6",
+    "dist/core/source-adapters/reviewed-floor-delivery.js": "57ee382d6b4254289527f67c330d8079d83dc267a3435b30f82d2a4b4a5312da",
+    "dist/core/bim-exchange.js": "79076acf9d459a8ec05582164c8834b5c02db2ad82e29064918f564ec8fd983d",
+    "dist/core/bim-drawings.js": "ae7425c0e4898f25f33f8a78390f0c5ad8649741fe3a9b6c0f2bc89057b91d2c"
+  },
+  "previousCandidateSHA256": "9f7531dbf7fc0d13a6fd278f6ff087b1ad1a60561bca9c461424eb5bf2e91e0e",
+  "WP": [
+    "WP-015",
+    "WP-018"
+  ],
+  "REQ": [
+    "REQ-006",
+    "REQ-010",
+    "REQ-021",
+    "REQ-023",
+    "REQ-024",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "SCN": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "scope": "public synthetic two floors, 4 rooms, 14 walls, 2 doors and 2 horizontal rectangular native ducts; finish substrate only, no duct pricing or full-system calculation.",
+  "cases": {
+    "cases": [
+      {
+        "mode": "clear",
+        "ifcDucts": 2,
+        "ifcEndpointMaxErrorM": 8.518558303194368e-09,
+        "cadPlanMaxErrorM": 8.75856478001382e-09,
+        "independentIntervalChecks": 8,
+        "selectedFinishTotal": 7415.2
+      },
+      {
+        "mode": "conflict",
+        "ifcDucts": 2,
+        "ifcEndpointMaxErrorM": 8.518558303194368e-09,
+        "cadPlanMaxErrorM": 8.75856478001382e-09,
+        "independentIntervalChecks": 8,
+        "selectedFinishTotal": null
+      },
+      {
+        "mode": "missing",
+        "ifcDucts": 2,
+        "ifcEndpointMaxErrorM": 8.518558303194368e-09,
+        "cadPlanMaxErrorM": 8.75856478001382e-09,
+        "independentIntervalChecks": 4,
+        "selectedFinishTotal": null
+      }
+    ],
+    "cadTamperRejected": 2,
+    "scope": "synthetic same-level axis-aligned horizontal duct independent STEP subset and editable plan DXF; not a general IFC validator"
+  },
+  "versionAndIsolation": {
+    "clear": 3,
+    "conflict": 4,
+    "missing": 3,
+    "oldFinishDigestRejected": true,
+    "duplicateRouteRejected": true,
+    "level1KnownAndSelectedFinishTotal": 3691.6,
+    "level2ClearFinishTotal": 3723.6,
+    "level2BlockedWhenConflictOrMissing": true
+  },
+  "knownSubtotal": 7415.2,
+  "coverageDenominator": null,
+  "wholeProjectBudget": null,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "limitations": [
+    "Native git DNS exit 128; no exact Git worktree, PR, complete candidate CI or candidate plan checks.",
+    "Read-only exact release runtime; 361/398 release source hashes present and matched, 37 server source files not present.",
+    "Current test executed with retained exact synthetic source files, default generator path not run this round.",
+    "Independent physical STEP parser narrowly checks hollow rectangular ducts; no third-party IFC editing or professional acceptance.",
+    "CAD check covers 6 floor plans with edits and reread, not all drawing types or professional construction depth.",
+    "No terminal/ceiling opening/pipe/tray/equipment/fitting/service access or cross-floor route coverage.",
+    "No private project, actual project acceptance, production transaction or publication."
+  ],
+  "firstReceiverFailure": "Integer room profile in NumPy produced UFuncOutputCastingError; fixed explicit float conversion, reproduced original failure and retained log."
+}
