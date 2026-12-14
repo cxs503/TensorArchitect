@@ -169,3 +169,36 @@ test('browser ZIP export rejects case collisions and reserved workstation paths 
   w.design.jobs=[{...input,id:'CON'}];
   await assert.rejects(createEngineeringDelivery(w,time),/安全解压/);
 });
+
+// Exercise both real producers with a bounded, public synthetic BIM. Verify the
+// bytes in the ZIP, not just the manifest returned by the producer.
+test('large construction and engineering deliveries use the design archive budget, not the BCF budget',async()=>{
+  const {createConstructionPackage}=await import('../dist/core/construction-workflow.js');
+  const {BIM_EXCHANGE_MAX_BYTES,createBCFArchive,readBCFArchive}=await import('../dist/core/bim-exchange.js');
+  const p=createBimDemoProject({id:'PUBLIC-LARGE-ARCHIVE'});
+  for(const e of p.bim.elements)for(let i=0;i<38;i++)e.properties.push({set:'TA_PublicArchiveStress',name:`record-${i}`,type:'text',value:`synthetic:${e.id}:${i}:`+'x'.repeat(3700),unit:''});
+  const verify=async packet=>{
+    const b=Buffer.from(packet.bytes.buffer,packet.bytes.byteOffset,packet.bytes.byteLength),end=b.length-22;
+    assert.ok(b.length>BIM_EXCHANGE_MAX_BYTES&&b.length<=128*1024*1024);
+    assert.equal(sha(b),packet.zipSHA256);assert.equal(packet.manifest.readyForConstruction,false);assert.equal(packet.manifest.engineeringApproved,false);
+    assert.equal(b.readUInt32LE(end),0x06054b50);
+    const count=b.readUInt16LE(end+10),start=b.readUInt32LE(end+16);let at=start;
+    assert.equal(count,packet.files.length);assert.equal(start+b.readUInt32LE(end+12),end);
+    const found=new Map();
+    for(let i=0;i<count;i++){
+      assert.equal(b.readUInt32LE(at),0x02014b50);assert.equal(b.readUInt16LE(at+10),0);
+      const size=b.readUInt32LE(at+24),nl=b.readUInt16LE(at+28),el=b.readUInt16LE(at+30),cl=b.readUInt16LE(at+32),offset=b.readUInt32LE(at+42),name=b.toString('utf8',at+46,at+46+nl);
+      assert.ok(!found.has(name));assert.equal(b.readUInt32LE(offset),0x04034b50);assert.equal(b.readUInt32LE(offset+22),size);
+      const localName=b.readUInt16LE(offset+26),body=offset+30+localName+b.readUInt16LE(offset+28);
+      assert.equal(b.toString('utf8',offset+30,offset+30+localName),name);assert.ok(body+size<=start);
+      found.set(name,b.subarray(body,body+size));at+=46+nl+el+cl;
+    }
+    assert.equal(at,end);
+    assert.deepEqual(JSON.parse(found.get('manifest.json').toString('utf8')),packet.manifest);
+    for(const row of packet.manifest.files){const bytes=found.get(row.name);assert.ok(bytes,row.name);assert.equal(bytes.length,row.sizeBytes??row.bytes,row.name);assert.equal(sha(bytes),row.sha256,row.name);}
+    await assert.rejects(()=>readBCFArchive(packet.bytes),/BCF ZIP 大小无效/);
+  };
+  await verify(await createConstructionPackage(p,{},time));
+  await verify(await createEngineeringDelivery(createEngineeringWorkspace({project:p}),time));
+  assert.throws(()=>createBCFArchive([{name:'oversize.txt',content:new Uint8Array(BIM_EXCHANGE_MAX_BYTES+1)}]),/BCF 内容超过 32 MiB/);
+});
