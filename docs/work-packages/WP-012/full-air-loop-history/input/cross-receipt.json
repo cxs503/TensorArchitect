@@ -1,0 +1,19 @@
+{
+  "name": "CROSS-350",
+  "size": 0.35,
+  "extra": 952.6556904083355,
+  "appliedExtraK": 952.6556904083355,
+  "maximumExtraK": 1000,
+  "requiredPressure": 1.1705739269766446,
+  "modelSHA256": "55b6a5c0ce1a82c2d67d378a7260865470198e24e27dc12160385853a6e78d53",
+  "thermalInputSHA256": "cbf32c90d31486e526668b7894d44f71d20a9a48401ef1863da6b24587bad937",
+  "targetFlowM3S": 0.037986768041547006,
+  "targetOutdoorFraction": 0.5737573086802928,
+  "flowM3S": 0.037986768041547006,
+  "outdoorFraction": 0.573757308680293,
+  "shaftPowerW": 0.08893264047908916,
+  "coolingW": 2163.7068851133927,
+  "equivalent": true,
+  "installedServiceM3S": null,
+  "installationStatus": "BLOCKED-OPENINGS-AND-INSTALLATION"
+}
