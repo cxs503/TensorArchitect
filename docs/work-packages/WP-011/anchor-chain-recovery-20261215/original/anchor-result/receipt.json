@@ -1,0 +1,29 @@
+{
+  "anchorSHA256": "1cd2985ef12f1169a5989ad7674c8141954e5d7f310a1e07be0f2c3e2b0c8192",
+  "sourceReceiptSHA256": "37ea6ed2481e0d0d8229c6e6963def3a0ded2e1f94b9ecf89099ca098423ed2e",
+  "counts": {
+    "BLOCKED_NO_HOST": 76,
+    "TRIAL_GEOMETRY_ONLY": 308
+  },
+  "independentAABBPairs": 1101562,
+  "minimumIndependentGapLowerBoundMm": 14.899999900000001,
+  "nearChecks": 0,
+  "minimumTestedGapMm": null,
+  "maxIndependentDistanceErrorMm": 0.0,
+  "maxIndependentBondErrorKN": 0.0,
+  "addedNominalMassKg": 91.14891261419281,
+  "addedLengthMm": 36960.0,
+  "cadLines": 308,
+  "editedReopened": true,
+  "engineeringApproved": false,
+  "adoptionAllowed": false,
+  "readyForConstruction": false,
+  "realProjectCoverageDenominator": null,
+  "limitations": "Hypothetical constant bond, known rectangular frame prisms only; terminal section demand not verified anchorage transfer; no foundation, joint stress, bends, splices, confinement, code, IFC or approval.",
+  "files": {
+    "extensions.dxf": "d2f56f26eef19a48fff9a92c9f027d0d2705ff9b16dab76149cc8eb3c6c6cbd3",
+    "anchors.json": "1cd2985ef12f1169a5989ad7674c8141954e5d7f310a1e07be0f2c3e2b0c8192",
+    "anchor-schedule.csv": "15201b597dbcfcd7d3f3b20d0ec8ce460d1d7896712e446a8ace2f6cba739c0c",
+    "review.dxf": "58614a83756c9b1757613fe7b060ad62f056247009bfae7e77ec7991acb569e1"
+  }
+}
