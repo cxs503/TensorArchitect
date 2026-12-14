@@ -279,6 +279,13 @@ jobs:
           trap 'rm -rf -- "$port_fixture"' EXIT
           TA_IFC_PORT_OUTPUT="$port_fixture" "$fitter" -m unittest discover -s scripts/project-acceptance -p test_ifc_port_reference_receipt.py -v
           TA_IFC_INSTANCE_FIXTURE="$port_fixture/v1" "$fitter" -m unittest discover -s scripts/project-acceptance -p test_ifc_reference_instance_ports.py -v
+      - name: Execute recovered authored finish duct delivery and independent receiving
+        run: |
+          output="$(mktemp -d "$RUNNER_TEMP/ta-authored-duct.XXXXXX")"
+          trap 'rm -rf -- "$output"' EXIT
+          unset AUTHORED_FINISH_INPUT
+          AUTHORED_DUCT_OUT="$output" node --test tests/mep-layout/authored-finish-duct-coordination.test.mjs
+          python scripts/project-acceptance/receive_authored_finish_ducts.py "$output"
       - name: Export and independently inspect synthetic engineering delivery
         run: |
           mkdir -p artifacts
