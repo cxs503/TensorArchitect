@@ -17,20 +17,7 @@
       "sha256": "06ff451cf0c22950faf1d61a2fae6f7aa3ae94ea9731c4d8dfb4a104ef2d8d17"
     }
   ],
-  "missingInputs": [
-    {
-      "path": "input/calculation.json",
-      "bytes": 234273,
-      "blob": "f04c7efdd7a8e2df68282cce20d53182ab152974",
-      "sha256": "4e89fc90328d3ea86f0285fde268c72d3d17eebe3a5a03464dee10e3c658fe27"
-    },
-    {
-      "path": "input/input.json",
-      "bytes": 391385,
-      "blob": "b571dee1064d5779cf10121f70e702f0fa6dc5ef",
-      "sha256": "f4952844764ae8648e74ac313969aecec1e16c79e8d18f565754a01622979eee"
-    }
-  ],
+  "missingInputs": [],
   "recoveredInputs": [
     {
       "path": "input/cross-receipt.json",
@@ -55,6 +42,34 @@
         "bytes": 3572,
         "blob": "6fc2ba163913d2a43f32c6fe3b782339954bcae8"
       }
+    },
+    {
+      "path": "input/calculation.json",
+      "bytes": 234273,
+      "blob": "f04c7efdd7a8e2df68282cce20d53182ab152974",
+      "sha256": "4e89fc90328d3ea86f0285fde268c72d3d17eebe3a5a03464dee10e3c658fe27",
+      "storage": {
+        "path": "calculation-extension.json.xz",
+        "encoding": "xz",
+        "bytes": 2384,
+        "blob": "2a1846171bdfc0ba132f7b9b395bc589d6201013",
+        "sha256": "07245f1fc11993c9622910b4cac9c76fb585da91bf8ecaecf75d1a70f684726d",
+        "representation": "original extension of historical kernel output, not standalone raw file"
+      }
+    },
+    {
+      "path": "input/input.json",
+      "bytes": 391385,
+      "blob": "b571dee1064d5779cf10121f70e702f0fa6dc5ef",
+      "sha256": "f4952844764ae8648e74ac313969aecec1e16c79e8d18f565754a01622979eee",
+      "storage": {
+        "path": "input-recipe.json.xz",
+        "encoding": "xz",
+        "bytes": 4036,
+        "blob": "cda9e4fe6578c0c48dea5bf0567f4b398fc19c08",
+        "sha256": "682780058f2175215e294ddfb598b5c996f9d020f567ba5f87d5653cf6fbaa82",
+        "representation": "lossless structural recipe referencing archived model, not standalone raw file"
+      }
     }
   ],
   "localReplay": {
@@ -71,5 +86,37 @@
     "installationApproved": false,
     "realCoverageDenominator": null
   },
-  "remoteReplayClosed": false
+  "remoteReplayClosed": false,
+  "fixtureRestoration": {
+    "historicalBase": "29f95dd4417023807dab460df604aa178fed8b8e",
+    "recoveryParent": "05aca938d11c957ff8e70731079b495cef623678",
+    "restoreScript": {
+      "path": "restore-fixtures.mjs",
+      "blob": "4b8f6c6ab416d4f5602287eb9d4becdd89d8291d",
+      "sha256": "65177497d8c61dc437191f40dc90537b3ce49b5862b5a03cbb280847f8adad7a"
+    },
+    "runtimeInventoryEntries": 35,
+    "allHistoricalTreeBlobIdentitiesMatch": true,
+    "locallyReconstructedOriginalInputBytes": 625658,
+    "allFiveOriginalFixturesByteIdentical": true,
+    "historicalNodeReplayExit": 0,
+    "historicalPythonReplayExit": 0,
+    "fiveStructuredOutputsByteIdentical": true,
+    "negativeCases": [
+      {
+        "case": "initial local runtime inventory accidentally omitted vendor license",
+        "exit": 1,
+        "outputCreated": false,
+        "corrected": "included original license identity, same as remote inventory"
+      },
+      {
+        "case": "one byte modified in compressed input recipe",
+        "exit": 1,
+        "outputCreated": false
+      }
+    ],
+    "remoteReconstructionExecuted": false,
+    "installationApproved": false,
+    "realCoverageDenominator": null
+  }
 }
