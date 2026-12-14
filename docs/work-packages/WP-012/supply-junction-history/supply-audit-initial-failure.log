@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/mep11/supply-junction-audit.py", line 29, in <module>
+    report={'checks':checks,'maxAbsError':max(x['absError'] for x in checks),'maxDirectLoopResidual':max(abs(v) for v in eq(s.x)),'sourceBlobsVerified':len(rd('historical-source-receipt.json')['runtimeGitBlobSHA1']),'installationApproved':False};(R/'supply-independent-audit.json').write_text(json.dumps(report,indent=2)+'\n');print('independent checks',len(checks),'max direct loop residual',report['maxDirectLoopResidual'],'source blobs',report['sourceBlobsVerified']);
+                                                                                                                         ~~^^^^^
+  File "/tmp/mep11/supply-junction-audit.py", line 17, in eq
+    m0,m1,mo,mr=x;m=m0+m1;return [m-mo-mr,b[0]*m0*m0-b[1]*m1*m1,ke*mo*mo-kr*mr*mr,common*m*m+b[0]*m0*m0+ke*mo*mo-h]
+                                          ~~~~^~~
+TypeError: can't multiply sequence by non-int of type 'numpy.float64'
