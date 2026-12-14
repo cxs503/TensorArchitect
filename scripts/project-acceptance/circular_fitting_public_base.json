@@ -1,0 +1,1966 @@
+{
+  "format": "tensorarchitect-building",
+  "schemaVersion": 2,
+  "units": "m",
+  "id": "PUBLIC-REVIEWED-FINISH",
+  "name": "新建 BIM 项目",
+  "revision": 6,
+  "brief": {
+    "use": "office",
+    "intent": "围绕明确的空间任务书，比较交通组织、房间比例、面积满足度和立面表达。",
+    "location": "合成场地；请在实际项目中填写源资料和地点。"
+  },
+  "site": {
+    "id": "SITE01",
+    "name": "矩形场地 · 验证用",
+    "width": 60,
+    "depth": 44,
+    "northDegrees": 0,
+    "setbacks": {
+      "north": 6,
+      "south": 6,
+      "east": 6,
+      "west": 6
+    }
+  },
+  "buildings": [
+    {
+      "id": "B01",
+      "name": "办公楼",
+      "x": 12,
+      "y": 12,
+      "width": 28,
+      "depth": 18,
+      "locked": false
+    }
+  ],
+  "levels": [
+    {
+      "id": "L01",
+      "name": "1层",
+      "buildingId": "B01",
+      "elevation": 0,
+      "height": 3.6,
+      "slabThickness": 0.25,
+      "locked": false
+    },
+    {
+      "id": "L02",
+      "name": "2层",
+      "buildingId": "B01",
+      "elevation": 3.6,
+      "height": 3.6,
+      "slabThickness": 0.25,
+      "locked": false
+    }
+  ],
+  "program": [],
+  "spaces": [],
+  "walls": [],
+  "openings": [],
+  "constraints": {
+    "maxHeight": 45,
+    "maxFloorAreaRatio": 2,
+    "maxCoverage": 0.45,
+    "minCorridorWidth": 1.8
+  },
+  "appearance": {
+    "wall": "#e8e1d5",
+    "roof": "#5f706b",
+    "glazing": "#9fb8bc",
+    "accent": "#b56e4b"
+  },
+  "provenance": {
+    "kind": "validation-example",
+    "reference": "明确尺寸的两层矩形办公楼软件验证样例",
+    "note": "不对应客户项目、规划批准或专业签审；楼梯由预留空间和明确的内置几何假设派生，仍需专业复核。",
+    "geometryReviewed": false
+  },
+  "issues": [],
+  "designRuns": [],
+  "bim": {
+    "schemaVersion": 1,
+    "materials": [],
+    "types": [
+      {
+        "id": "DOOR",
+        "name": "Explicit synthetic door",
+        "category": "door",
+        "materialId": null,
+        "description": "",
+        "classification": null,
+        "properties": [],
+        "parameters": {
+          "width": 1.2,
+          "height": 2.1,
+          "frameWidth": 0.05,
+          "frameDepth": 0.08,
+          "panelThickness": 0.04,
+          "operation": "fixed"
+        }
+      }
+    ],
+    "systems": [
+      {
+        "id": "AIR-TEST",
+        "name": "Synthetic air route",
+        "discipline": "mechanical",
+        "description": "public synthetic explicit duct geometry"
+      }
+    ],
+    "elements": [
+      {
+        "id": "DUCT-0",
+        "name": "Synthetic duct 0",
+        "category": "duct",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": "AIR-TEST",
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "public synthetic explicit duct geometry",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            7.5,
+            7,
+            3.05
+          ],
+          "end": [
+            10.5,
+            7,
+            3.05
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.2,
+          "wallThickness": 0.005
+        }
+      },
+      {
+        "id": "DUCT-1",
+        "name": "Synthetic duct 1",
+        "category": "duct",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": "AIR-TEST",
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "public synthetic explicit duct geometry",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6.4909184390624155,
+            8.998854331469627,
+            3.05
+          ],
+          "end": [
+            8.29636350851856,
+            6.602947801327747,
+            3.05
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.2,
+          "wallThickness": 0.005
+        }
+      },
+      {
+        "id": "TERMINAL-0",
+        "name": "Synthetic terminal 0",
+        "category": "equipment",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": "AIR-TEST",
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "explicit synthetic terminal and opening",
+        "geometry": {
+          "kind": "box",
+          "x": 8,
+          "y": 5.7,
+          "z": 2.47,
+          "width": 0.4,
+          "depth": 0.4,
+          "height": 0.3,
+          "rotation": 0
+        }
+      },
+      {
+        "id": "TERMINAL-1",
+        "name": "Synthetic terminal 1",
+        "category": "equipment",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": "AIR-TEST",
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "explicit synthetic terminal and opening",
+        "geometry": {
+          "kind": "box",
+          "x": 5.7535997875769604,
+          "y": 7.817177046348314,
+          "z": 2.5700000000000003,
+          "width": 0.4,
+          "depth": 0.4,
+          "height": 0.3,
+          "rotation": -53.00000000000002
+        }
+      },
+      {
+        "id": "ACCESS-EQ-0",
+        "name": "ACCESS-EQ-0",
+        "category": "equipment",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": "AIR-TEST",
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "explicit public synthetic service geometry and edge gap, not manufacturer approval",
+        "geometry": {
+          "kind": "box",
+          "x": 9.5,
+          "y": 5.7,
+          "z": 2.85,
+          "width": 0.4,
+          "depth": 0.4,
+          "height": 0.3,
+          "rotation": 0
+        }
+      },
+      {
+        "id": "ACCESS-EQ-1",
+        "name": "ACCESS-EQ-1",
+        "category": "equipment",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": "AIR-TEST",
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "explicit public synthetic service geometry and edge gap, not manufacturer approval",
+        "geometry": {
+          "kind": "box",
+          "x": 6.656322322305033,
+          "y": 6.619223781277374,
+          "z": 2.95,
+          "width": 0.4,
+          "depth": 0.4,
+          "height": 0.3,
+          "rotation": -53.00000000000002
+        }
+      },
+      {
+        "id": "CEILING-L01-F0-R0-LINING",
+        "name": "CEILING-L01-F0-R0-LINING",
+        "category": "covering",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Side",
+            "type": "text",
+            "value": "ceiling",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "RoomId",
+            "type": "text",
+            "value": "F0-R0",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "SourceProjectSHA256",
+            "type": "text",
+            "value": "09c886e7e406cc3727fc86ad03f8aeb36692b93add7eaa40ea230755fc52a22f",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "DecisionSHA256",
+            "type": "text",
+            "value": "4e96a7642cf4af77a7627abbd7ab7afa127ec1f164bab671958770f71215212c",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Status",
+            "type": "text",
+            "value": "candidate-only",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "EngineeringApproved",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "QuantityEligible",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "ActualMaterial",
+            "type": "text",
+            "value": "unknown",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "AssemblySHA256",
+            "type": "text",
+            "value": "94824ce2cb0ddab29b27fe39e36c096944f02765131f230945977f19fe3e0e71",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "LayerId",
+            "type": "text",
+            "value": "LINING",
+            "unit": ""
+          }
+        ],
+        "locked": false,
+        "description": "",
+        "geometry": {
+          "kind": "extrusion",
+          "profile": [
+            [
+              7,
+              5
+            ],
+            [
+              11,
+              5
+            ],
+            [
+              11,
+              9
+            ],
+            [
+              7,
+              9
+            ]
+          ],
+          "holes": [
+            [
+              [
+                7.900000000000002,
+                6.200000000000003
+              ],
+              [
+                8.5,
+                6.200000000000003
+              ],
+              [
+                8.5,
+                5.600000000000001
+              ],
+              [
+                7.900000000000002,
+                5.600000000000001
+              ]
+            ],
+            [
+              [
+                9.3,
+                6.300000000000001
+              ],
+              [
+                10.100000000000001,
+                6.300000000000001
+              ],
+              [
+                10.100000000000001,
+                5.5
+              ],
+              [
+                9.3,
+                5.5
+              ]
+            ]
+          ],
+          "z": 2.5,
+          "height": 0.012
+        }
+      },
+      {
+        "id": "CEILING-L01-F0-R0-BACKING",
+        "name": "CEILING-L01-F0-R0-BACKING",
+        "category": "covering",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Side",
+            "type": "text",
+            "value": "ceiling",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "RoomId",
+            "type": "text",
+            "value": "F0-R0",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "SourceProjectSHA256",
+            "type": "text",
+            "value": "09c886e7e406cc3727fc86ad03f8aeb36692b93add7eaa40ea230755fc52a22f",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "DecisionSHA256",
+            "type": "text",
+            "value": "4e96a7642cf4af77a7627abbd7ab7afa127ec1f164bab671958770f71215212c",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Status",
+            "type": "text",
+            "value": "candidate-only",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "EngineeringApproved",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "QuantityEligible",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "ActualMaterial",
+            "type": "text",
+            "value": "unknown",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "AssemblySHA256",
+            "type": "text",
+            "value": "94824ce2cb0ddab29b27fe39e36c096944f02765131f230945977f19fe3e0e71",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "LayerId",
+            "type": "text",
+            "value": "BACKING",
+            "unit": ""
+          }
+        ],
+        "locked": false,
+        "description": "",
+        "geometry": {
+          "kind": "extrusion",
+          "profile": [
+            [
+              7,
+              5
+            ],
+            [
+              11,
+              5
+            ],
+            [
+              11,
+              9
+            ],
+            [
+              7,
+              9
+            ]
+          ],
+          "holes": [
+            [
+              [
+                7.900000000000002,
+                6.200000000000003
+              ],
+              [
+                8.5,
+                6.200000000000003
+              ],
+              [
+                8.5,
+                5.600000000000001
+              ],
+              [
+                7.900000000000002,
+                5.600000000000001
+              ]
+            ],
+            [
+              [
+                9.3,
+                6.300000000000001
+              ],
+              [
+                10.100000000000001,
+                6.300000000000001
+              ],
+              [
+                10.100000000000001,
+                5.5
+              ],
+              [
+                9.3,
+                5.5
+              ]
+            ]
+          ],
+          "z": 2.512,
+          "height": 0.018
+        }
+      },
+      {
+        "id": "CEILING-L01-F0-R1-LINING",
+        "name": "CEILING-L01-F0-R1-LINING",
+        "category": "covering",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Side",
+            "type": "text",
+            "value": "ceiling",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "RoomId",
+            "type": "text",
+            "value": "F0-R1",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "SourceProjectSHA256",
+            "type": "text",
+            "value": "09c886e7e406cc3727fc86ad03f8aeb36692b93add7eaa40ea230755fc52a22f",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "DecisionSHA256",
+            "type": "text",
+            "value": "4e96a7642cf4af77a7627abbd7ab7afa127ec1f164bab671958770f71215212c",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Status",
+            "type": "text",
+            "value": "candidate-only",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "EngineeringApproved",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "QuantityEligible",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "ActualMaterial",
+            "type": "text",
+            "value": "unknown",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "AssemblySHA256",
+            "type": "text",
+            "value": "94824ce2cb0ddab29b27fe39e36c096944f02765131f230945977f19fe3e0e71",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "LayerId",
+            "type": "text",
+            "value": "LINING",
+            "unit": ""
+          }
+        ],
+        "locked": false,
+        "description": "",
+        "geometry": {
+          "kind": "extrusion",
+          "profile": [
+            [
+              11.200000000000003,
+              5
+            ],
+            [
+              15.200000000000003,
+              5
+            ],
+            [
+              15.200000000000003,
+              9
+            ],
+            [
+              11.200000000000003,
+              9
+            ]
+          ],
+          "holes": [],
+          "z": 2.5,
+          "height": 0.012
+        }
+      },
+      {
+        "id": "CEILING-L01-F0-R1-BACKING",
+        "name": "CEILING-L01-F0-R1-BACKING",
+        "category": "covering",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Side",
+            "type": "text",
+            "value": "ceiling",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "RoomId",
+            "type": "text",
+            "value": "F0-R1",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "SourceProjectSHA256",
+            "type": "text",
+            "value": "09c886e7e406cc3727fc86ad03f8aeb36692b93add7eaa40ea230755fc52a22f",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "DecisionSHA256",
+            "type": "text",
+            "value": "4e96a7642cf4af77a7627abbd7ab7afa127ec1f164bab671958770f71215212c",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Status",
+            "type": "text",
+            "value": "candidate-only",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "EngineeringApproved",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "QuantityEligible",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "ActualMaterial",
+            "type": "text",
+            "value": "unknown",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "AssemblySHA256",
+            "type": "text",
+            "value": "94824ce2cb0ddab29b27fe39e36c096944f02765131f230945977f19fe3e0e71",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "LayerId",
+            "type": "text",
+            "value": "BACKING",
+            "unit": ""
+          }
+        ],
+        "locked": false,
+        "description": "",
+        "geometry": {
+          "kind": "extrusion",
+          "profile": [
+            [
+              11.200000000000003,
+              5
+            ],
+            [
+              15.200000000000003,
+              5
+            ],
+            [
+              15.200000000000003,
+              9
+            ],
+            [
+              11.200000000000003,
+              9
+            ]
+          ],
+          "holes": [],
+          "z": 2.512,
+          "height": 0.018
+        }
+      },
+      {
+        "id": "CEILING-L02-F1-R0-LINING",
+        "name": "CEILING-L02-F1-R0-LINING",
+        "category": "covering",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Side",
+            "type": "text",
+            "value": "ceiling",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "RoomId",
+            "type": "text",
+            "value": "F1-R0",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "SourceProjectSHA256",
+            "type": "text",
+            "value": "09c886e7e406cc3727fc86ad03f8aeb36692b93add7eaa40ea230755fc52a22f",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "DecisionSHA256",
+            "type": "text",
+            "value": "4e96a7642cf4af77a7627abbd7ab7afa127ec1f164bab671958770f71215212c",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Status",
+            "type": "text",
+            "value": "candidate-only",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "EngineeringApproved",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "QuantityEligible",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "ActualMaterial",
+            "type": "text",
+            "value": "unknown",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "AssemblySHA256",
+            "type": "text",
+            "value": "94824ce2cb0ddab29b27fe39e36c096944f02765131f230945977f19fe3e0e71",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "LayerId",
+            "type": "text",
+            "value": "LINING",
+            "unit": ""
+          }
+        ],
+        "locked": false,
+        "description": "",
+        "geometry": {
+          "kind": "extrusion",
+          "profile": [
+            [
+              4.592739907391806,
+              8.194542040189177
+            ],
+            [
+              6.9999999999999964,
+              5.0000000000000036
+            ],
+            [
+              10.19454204018917,
+              7.4072600926081975
+            ],
+            [
+              7.787281947580979,
+              10.60180213279737
+            ]
+          ],
+          "holes": [
+            [
+              [
+                6.092736040285402,
+                8.197948108929069
+              ],
+              [
+                6.4538250541766295,
+                7.718766802900696
+              ],
+              [
+                5.974643748148253,
+                7.357677789009465
+              ],
+              [
+                5.613554734257026,
+                7.836859095037838
+              ]
+            ],
+            [
+              [
+                7.015140623702997,
+                7.140039897178063
+              ],
+              [
+                7.496592642224634,
+                6.501131489140228
+              ],
+              [
+                6.857684234186799,
+                6.019679470618591
+              ],
+              [
+                6.376232215665162,
+                6.6585878786564265
+              ]
+            ]
+          ],
+          "z": 2.6,
+          "height": 0.012
+        }
+      },
+      {
+        "id": "CEILING-L02-F1-R0-BACKING",
+        "name": "CEILING-L02-F1-R0-BACKING",
+        "category": "covering",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Side",
+            "type": "text",
+            "value": "ceiling",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "RoomId",
+            "type": "text",
+            "value": "F1-R0",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "SourceProjectSHA256",
+            "type": "text",
+            "value": "09c886e7e406cc3727fc86ad03f8aeb36692b93add7eaa40ea230755fc52a22f",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "DecisionSHA256",
+            "type": "text",
+            "value": "4e96a7642cf4af77a7627abbd7ab7afa127ec1f164bab671958770f71215212c",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Status",
+            "type": "text",
+            "value": "candidate-only",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "EngineeringApproved",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "QuantityEligible",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "ActualMaterial",
+            "type": "text",
+            "value": "unknown",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "AssemblySHA256",
+            "type": "text",
+            "value": "94824ce2cb0ddab29b27fe39e36c096944f02765131f230945977f19fe3e0e71",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "LayerId",
+            "type": "text",
+            "value": "BACKING",
+            "unit": ""
+          }
+        ],
+        "locked": false,
+        "description": "",
+        "geometry": {
+          "kind": "extrusion",
+          "profile": [
+            [
+              4.592739907391806,
+              8.194542040189177
+            ],
+            [
+              6.9999999999999964,
+              5.0000000000000036
+            ],
+            [
+              10.19454204018917,
+              7.4072600926081975
+            ],
+            [
+              7.787281947580979,
+              10.60180213279737
+            ]
+          ],
+          "holes": [
+            [
+              [
+                6.092736040285402,
+                8.197948108929069
+              ],
+              [
+                6.4538250541766295,
+                7.718766802900696
+              ],
+              [
+                5.974643748148253,
+                7.357677789009465
+              ],
+              [
+                5.613554734257026,
+                7.836859095037838
+              ]
+            ],
+            [
+              [
+                7.015140623702997,
+                7.140039897178063
+              ],
+              [
+                7.496592642224634,
+                6.501131489140228
+              ],
+              [
+                6.857684234186799,
+                6.019679470618591
+              ],
+              [
+                6.376232215665162,
+                6.6585878786564265
+              ]
+            ]
+          ],
+          "z": 2.6119999999999997,
+          "height": 0.018
+        }
+      },
+      {
+        "id": "CEILING-L02-F1-R1-LINING",
+        "name": "CEILING-L02-F1-R1-LINING",
+        "category": "covering",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Side",
+            "type": "text",
+            "value": "ceiling",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "RoomId",
+            "type": "text",
+            "value": "F1-R1",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "SourceProjectSHA256",
+            "type": "text",
+            "value": "09c886e7e406cc3727fc86ad03f8aeb36692b93add7eaa40ea230755fc52a22f",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "DecisionSHA256",
+            "type": "text",
+            "value": "4e96a7642cf4af77a7627abbd7ab7afa127ec1f164bab671958770f71215212c",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Status",
+            "type": "text",
+            "value": "candidate-only",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "EngineeringApproved",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "QuantityEligible",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "ActualMaterial",
+            "type": "text",
+            "value": "unknown",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "AssemblySHA256",
+            "type": "text",
+            "value": "94824ce2cb0ddab29b27fe39e36c096944f02765131f230945977f19fe3e0e71",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "LayerId",
+            "type": "text",
+            "value": "LINING",
+            "unit": ""
+          }
+        ],
+        "locked": false,
+        "description": "",
+        "geometry": {
+          "kind": "extrusion",
+          "profile": [
+            [
+              7.947009049590434,
+              10.722165137427776
+            ],
+            [
+              10.354269142198628,
+              7.527623097238607
+            ],
+            [
+              13.548811182387801,
+              9.934883189846797
+            ],
+            [
+              11.141551089779608,
+              13.129425230035967
+            ]
+          ],
+          "holes": [],
+          "z": 2.6,
+          "height": 0.012
+        }
+      },
+      {
+        "id": "CEILING-L02-F1-R1-BACKING",
+        "name": "CEILING-L02-F1-R1-BACKING",
+        "category": "covering",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Side",
+            "type": "text",
+            "value": "ceiling",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "RoomId",
+            "type": "text",
+            "value": "F1-R1",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "SourceProjectSHA256",
+            "type": "text",
+            "value": "09c886e7e406cc3727fc86ad03f8aeb36692b93add7eaa40ea230755fc52a22f",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "DecisionSHA256",
+            "type": "text",
+            "value": "4e96a7642cf4af77a7627abbd7ab7afa127ec1f164bab671958770f71215212c",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "Status",
+            "type": "text",
+            "value": "candidate-only",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "EngineeringApproved",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "QuantityEligible",
+            "type": "boolean",
+            "value": false,
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "ActualMaterial",
+            "type": "text",
+            "value": "unknown",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "AssemblySHA256",
+            "type": "text",
+            "value": "94824ce2cb0ddab29b27fe39e36c096944f02765131f230945977f19fe3e0e71",
+            "unit": ""
+          },
+          {
+            "set": "TA_CoveringTrial",
+            "name": "LayerId",
+            "type": "text",
+            "value": "BACKING",
+            "unit": ""
+          }
+        ],
+        "locked": false,
+        "description": "",
+        "geometry": {
+          "kind": "extrusion",
+          "profile": [
+            [
+              7.947009049590434,
+              10.722165137427776
+            ],
+            [
+              10.354269142198628,
+              7.527623097238607
+            ],
+            [
+              13.548811182387801,
+              9.934883189846797
+            ],
+            [
+              11.141551089779608,
+              13.129425230035967
+            ]
+          ],
+          "holes": [],
+          "z": 2.6119999999999997,
+          "height": 0.018
+        }
+      }
+    ],
+    "authoring": {
+      "schemaVersion": 1,
+      "grids": [],
+      "nodes": [
+        {
+          "id": "F0-R0-W0-N0",
+          "name": "F0-R0-W0-N0",
+          "buildingId": "B01",
+          "x": 7,
+          "y": 4.9,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F0-R0-W0-N1",
+          "name": "F0-R0-W0-N1",
+          "buildingId": "B01",
+          "x": 11,
+          "y": 4.9,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F0-SHARED-N0",
+          "name": "F0-SHARED-N0",
+          "buildingId": "B01",
+          "x": 11.1,
+          "y": 5,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F0-SHARED-N1",
+          "name": "F0-SHARED-N1",
+          "buildingId": "B01",
+          "x": 11.1,
+          "y": 9,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F0-R0-W2-N0",
+          "name": "F0-R0-W2-N0",
+          "buildingId": "B01",
+          "x": 11,
+          "y": 9.1,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F0-R0-W2-N1",
+          "name": "F0-R0-W2-N1",
+          "buildingId": "B01",
+          "x": 7,
+          "y": 9.1,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F0-R0-W3-N0",
+          "name": "F0-R0-W3-N0",
+          "buildingId": "B01",
+          "x": 6.9,
+          "y": 9,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F0-R0-W3-N1",
+          "name": "F0-R0-W3-N1",
+          "buildingId": "B01",
+          "x": 6.9,
+          "y": 5,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F0-R1-W0-N0",
+          "name": "F0-R1-W0-N0",
+          "buildingId": "B01",
+          "x": 11.2,
+          "y": 4.9,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F0-R1-W0-N1",
+          "name": "F0-R1-W0-N1",
+          "buildingId": "B01",
+          "x": 15.2,
+          "y": 4.9,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F0-R1-W1-N0",
+          "name": "F0-R1-W1-N0",
+          "buildingId": "B01",
+          "x": 15.299999999999999,
+          "y": 5,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F0-R1-W1-N1",
+          "name": "F0-R1-W1-N1",
+          "buildingId": "B01",
+          "x": 15.299999999999999,
+          "y": 9,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F0-R1-W2-N0",
+          "name": "F0-R1-W2-N0",
+          "buildingId": "B01",
+          "x": 15.2,
+          "y": 9.1,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F0-R1-W2-N1",
+          "name": "F0-R1-W2-N1",
+          "buildingId": "B01",
+          "x": 11.2,
+          "y": 9.1,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-R0-W0-N0",
+          "name": "F1-R0-W0-N0",
+          "buildingId": "B01",
+          "x": 7.060181502315205,
+          "y": 4.920136448995271,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-R0-W0-N1",
+          "name": "F1-R0-W0-N1",
+          "buildingId": "B01",
+          "x": 10.254723542504376,
+          "y": 7.3273965416034645,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-SHARED-N0",
+          "name": "F1-SHARED-N0",
+          "buildingId": "B01",
+          "x": 10.2744055911939,
+          "y": 7.4674415949233985,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-SHARED-N1",
+          "name": "F1-SHARED-N1",
+          "buildingId": "B01",
+          "x": 7.867145498585708,
+          "y": 10.661983635112572,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-R0-W2-N0",
+          "name": "F1-R0-W2-N0",
+          "buildingId": "B01",
+          "x": 7.727100445265773,
+          "y": 10.681665683802096,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-R0-W2-N1",
+          "name": "F1-R0-W2-N1",
+          "buildingId": "B01",
+          "x": 4.5325584050766015,
+          "y": 8.274405591193903,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-R0-W3-N0",
+          "name": "F1-R0-W3-N0",
+          "buildingId": "B01",
+          "x": 4.5128763563870775,
+          "y": 8.134360537873969,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-R0-W3-N1",
+          "name": "F1-R0-W3-N1",
+          "buildingId": "B01",
+          "x": 6.920136448995271,
+          "y": 4.939818497684795,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-R1-W0-N0",
+          "name": "F1-R1-W0-N0",
+          "buildingId": "B01",
+          "x": 10.414450644513837,
+          "y": 7.447759546233874,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-R1-W0-N1",
+          "name": "F1-R1-W0-N1",
+          "buildingId": "B01",
+          "x": 13.608992684703008,
+          "y": 9.855019638842068,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-R1-W1-N0",
+          "name": "F1-R1-W1-N0",
+          "buildingId": "B01",
+          "x": 13.62867473339253,
+          "y": 9.995064692162002,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-R1-W1-N1",
+          "name": "F1-R1-W1-N1",
+          "buildingId": "B01",
+          "x": 11.221414640784337,
+          "y": 13.189606732351171,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-R1-W2-N0",
+          "name": "F1-R1-W2-N0",
+          "buildingId": "B01",
+          "x": 11.081369587464405,
+          "y": 13.209288781040696,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "F1-R1-W2-N1",
+          "name": "F1-R1-W2-N1",
+          "buildingId": "B01",
+          "x": 7.8868275472752325,
+          "y": 10.802028688432506,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        }
+      ],
+      "walls": [
+        {
+          "id": "F0-R0-W0",
+          "name": "F0-R0-W0",
+          "levelId": "L01",
+          "startNodeId": "F0-R0-W0-N0",
+          "endNodeId": "F0-R0-W0-N1",
+          "thickness": 0.1999999999999993,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F0-SHARED",
+          "name": "F0-SHARED",
+          "levelId": "L01",
+          "startNodeId": "F0-SHARED-N0",
+          "endNodeId": "F0-SHARED-N1",
+          "thickness": 0.1999999999999993,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "internal",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F0-R0-W2",
+          "name": "F0-R0-W2",
+          "levelId": "L01",
+          "startNodeId": "F0-R0-W2-N0",
+          "endNodeId": "F0-R0-W2-N1",
+          "thickness": 0.1999999999999993,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F0-R0-W3",
+          "name": "F0-R0-W3",
+          "levelId": "L01",
+          "startNodeId": "F0-R0-W3-N0",
+          "endNodeId": "F0-R0-W3-N1",
+          "thickness": 0.1999999999999993,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F0-R1-W0",
+          "name": "F0-R1-W0",
+          "levelId": "L01",
+          "startNodeId": "F0-R1-W0-N0",
+          "endNodeId": "F0-R1-W0-N1",
+          "thickness": 0.1999999999999993,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F0-R1-W1",
+          "name": "F0-R1-W1",
+          "levelId": "L01",
+          "startNodeId": "F0-R1-W1-N0",
+          "endNodeId": "F0-R1-W1-N1",
+          "thickness": 0.1999999999999993,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F0-R1-W2",
+          "name": "F0-R1-W2",
+          "levelId": "L01",
+          "startNodeId": "F0-R1-W2-N0",
+          "endNodeId": "F0-R1-W2-N1",
+          "thickness": 0.1999999999999993,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F1-R0-W0",
+          "name": "F1-R0-W0",
+          "levelId": "L02",
+          "startNodeId": "F1-R0-W0-N0",
+          "endNodeId": "F1-R0-W0-N1",
+          "thickness": 0.20000000000000048,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F1-SHARED",
+          "name": "F1-SHARED",
+          "levelId": "L02",
+          "startNodeId": "F1-SHARED-N0",
+          "endNodeId": "F1-SHARED-N1",
+          "thickness": 0.20000000000000143,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "internal",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F1-R0-W2",
+          "name": "F1-R0-W2",
+          "levelId": "L02",
+          "startNodeId": "F1-R0-W2-N0",
+          "endNodeId": "F1-R0-W2-N1",
+          "thickness": 0.2000000000000003,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F1-R0-W3",
+          "name": "F1-R0-W3",
+          "levelId": "L02",
+          "startNodeId": "F1-R0-W3-N0",
+          "endNodeId": "F1-R0-W3-N1",
+          "thickness": 0.19999999999999993,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F1-R1-W0",
+          "name": "F1-R1-W0",
+          "levelId": "L02",
+          "startNodeId": "F1-R1-W0-N0",
+          "endNodeId": "F1-R1-W0-N1",
+          "thickness": 0.20000000000000093,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F1-R1-W1",
+          "name": "F1-R1-W1",
+          "levelId": "L02",
+          "startNodeId": "F1-R1-W1-N0",
+          "endNodeId": "F1-R1-W1-N1",
+          "thickness": 0.19999999999999848,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F1-R1-W2",
+          "name": "F1-R1-W2",
+          "levelId": "L02",
+          "startNodeId": "F1-R1-W2-N0",
+          "endNodeId": "F1-R1-W2-N1",
+          "thickness": 0.2000000000000009,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        }
+      ],
+      "openings": [
+        {
+          "id": "F0-SHARED-D",
+          "name": "F0-SHARED-D",
+          "wallId": "F0-SHARED",
+          "kind": "door",
+          "anchor": "start",
+          "offset": 0.8000000000000007,
+          "width": 1.1999999999999993,
+          "height": 2.1,
+          "sill": 0,
+          "typeId": "DOOR",
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F1-SHARED-D",
+          "name": "F1-SHARED-D",
+          "wallId": "F1-SHARED",
+          "kind": "door",
+          "anchor": "start",
+          "offset": 0.8000000000000014,
+          "width": 1.1999999999999982,
+          "height": 2.1,
+          "sill": 0,
+          "typeId": "DOOR",
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        }
+      ],
+      "rooms": [
+        {
+          "id": "F0-R0",
+          "name": "F0-R0",
+          "levelId": "L01",
+          "kind": "office",
+          "boundary": [],
+          "holeBoundaries": [],
+          "profile": [
+            [
+              7,
+              5
+            ],
+            [
+              11,
+              5
+            ],
+            [
+              11,
+              9
+            ],
+            [
+              7,
+              9
+            ]
+          ],
+          "holes": [],
+          "extraHoles": [],
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F0-R1",
+          "name": "F0-R1",
+          "levelId": "L01",
+          "kind": "office",
+          "boundary": [],
+          "holeBoundaries": [],
+          "profile": [
+            [
+              11.2,
+              5
+            ],
+            [
+              15.2,
+              5
+            ],
+            [
+              15.2,
+              9
+            ],
+            [
+              11.2,
+              9
+            ]
+          ],
+          "holes": [],
+          "extraHoles": [],
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F1-R0",
+          "name": "F1-R0",
+          "levelId": "L02",
+          "kind": "office",
+          "boundary": [],
+          "holeBoundaries": [],
+          "profile": [
+            [
+              4.592739907391807,
+              8.194542040189173
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              10.194542040189171,
+              7.407260092608194
+            ],
+            [
+              7.787281947580977,
+              10.601802132797367
+            ]
+          ],
+          "holes": [],
+          "extraHoles": [],
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "F1-R1",
+          "name": "F1-R1",
+          "levelId": "L02",
+          "kind": "office",
+          "boundary": [],
+          "holeBoundaries": [],
+          "profile": [
+            [
+              7.947009049590438,
+              10.722165137427776
+            ],
+            [
+              10.354269142198632,
+              7.527623097238603
+            ],
+            [
+              13.548811182387801,
+              9.934883189846797
+            ],
+            [
+              11.14155108977961,
+              13.129425230035967
+            ]
+          ],
+          "holes": [],
+          "extraHoles": [],
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        }
+      ],
+      "slabs": [],
+      "constraints": []
+    },
+    "assignments": [],
+    "suppressedDerivedIds": [
+      "slab-L01",
+      "slab-L02"
+    ],
+    "issues": [],
+    "settings": {
+      "clashTolerance": 0.001,
+      "clearance": 0.05,
+      "currency": "CNY"
+    }
+  },
+  "versions": []
+}
