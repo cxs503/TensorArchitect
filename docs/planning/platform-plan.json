@@ -2035,7 +2035,6 @@
         "dist/core/bim-model.js",
         "dist/core/bim-rules-spatial.js",
         "dist/core/bim-rules.js",
-        "dist/core/bim-schema.js",
         "dist/core/building-project.js",
         "dist/core/design-production.js",
         "dist/core/production-data.js",
@@ -2066,7 +2065,9 @@
         "tests/production-ui.test.mjs",
         "tests/project-changes/",
         "tests/project-delivery-baseline.test.mjs",
-        "tests/reinforcement-design.test.mjs"
+        "tests/reinforcement-design.test.mjs",
+        "dist/core/bim-schema.js",
+        "tests/bim-covering-review.test.mjs"
       ]
     },
     {
@@ -2106,7 +2107,6 @@
       "changeScopes": [
         "dist/bim-ui.js",
         "dist/core/bim-drawings.js",
-        "dist/core/bim-exchange.js",
         "dist/core/bim-federation-import.js",
         "dist/core/bim-federation.js",
         "dist/core/bim-rules-spatial.js",
@@ -2147,7 +2147,9 @@
         "tests/production-ui.test.mjs",
         "tests/project-delivery-baseline.test.mjs",
         "tests/project-delivery/",
-        "tests/test_production_dwg.py"
+        "tests/test_production_dwg.py",
+        "dist/core/bim-exchange.js",
+        "dist/core/building-io.js"
       ],
       "evidencePaths": [
         "docs/work-packages/WP-004/coupled-production-20261210/validation.json",
@@ -2742,7 +2744,8 @@
         "tests/facade-radiance.test.mjs",
         "tests/interiors/",
         "tests/operational-energy.test.mjs",
-        "tests/production-independent.test.mjs"
+        "tests/production-independent.test.mjs",
+        "dist/core/bim-lifecycle.js"
       ],
       "evidencePaths": [
         "docs/work-packages/WP-015/wall-finish-detail-20261210.json",

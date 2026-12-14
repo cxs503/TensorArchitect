@@ -332,6 +332,7 @@ function appendBimIFC(w){
     // IFC4 reinforcing bars inherit SteelGrade before their five attributes.
     // Diameter/length also remain on the occurrence for receivers that use them.
     if(element.category==='rebar')args.push('$',real(g.diameter),preciseReal(Math.PI*g.diameter*g.diameter/4),real(length),'.NOTDEFINED.','$');
+    else if(element.category==='covering'){const side=element.properties.find(v=>v.set==='TA_CoveringTrial'&&v.name==='Side')?.value; if(!['floor','ceiling'].includes(side))throw new RangeError('Covering side must be explicit');args.push(side==='floor'?'.FLOORING.':'.CEILING.');}
     else args.push('.'+predef(element.category)+'.');
     const id=add(ifcClass,...args);objectRefs.set(element.id,id);contained.get(element.levelId).push(id);
     for(const bore of g.transverseBores??[]){
@@ -435,6 +436,8 @@ function appendBimIFC(w){
       else if(object.category==='space')quantitySet(id,object.id,'Qto_SpaceBaseQuantities',[['NetFloorArea',q.area,'Area'],['NetVolume',q.netVolume,'Volume']]);
       else if(['slab','roof'].includes(object.category))quantitySet(id,object.id,'Qto_SlabBaseQuantities',[['Depth',object.dimensions.thickness,'Length'],['NetArea',q.area,'Area'],['NetVolume',q.netVolume,'Volume']]);
       else quantitySet(id,object.id,object.category==='door'?'Qto_DoorBaseQuantities':'Qto_WindowBaseQuantities',[['Width',object.dimensions.width,'Length'],['Height',object.dimensions.height,'Length'],['Area',q.area,'Area']]);
+    }else if(object.category==='covering'){
+      // Candidate geometry is in the body and review properties; no quantity set.
     }else if(geomQuantities.has(object.id)){
       const q=geomQuantities.get(object.id),length=q.sweepLength,g=object.geometry,crossGross=q.grossVolume/length,crossNet=g.transverseBores?null:q.netVolume/length;
       quantitySet(id,object.id,'TA_GeometricQuantities',[['SweepLength',length,'Length'],['GrossCrossSectionArea',crossGross,'Area'],['NetCrossSectionArea',crossNet,'Area'],['GrossVolume',q.grossVolume,'Volume'],['NetVolume',q.netVolume,'Volume'],['SurfaceArea',q.surfaceArea,'Area']]);

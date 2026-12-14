@@ -1,0 +1,72 @@
+{
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "claim": 7679419508,
+  "base": "e7198b11eb9734bc6df41fb95e2804e170ccecde",
+  "parent": "eb749418d02f0760aad7afee028ea6bf90e110b8",
+  "sourceBlob": "a2e9d54d8ce4e321494b26341ebb6939717d3037",
+  "sourceReceiptSHA256": "6737ce8860815564f67b9f8c0f01ddbb9c130cccba69f7cfd7de542867ae352c",
+  "sourceModelSHA256": "7234e0a39ce6b34b7a28b832c21ad142676df026bfe7eaf92c09487ede5db812",
+  "trialSHA256": "cdca5a61e5185c29b66df1e45fd002c7fc8ad6f8ab3c0f9b5dcfdd966bc24780",
+  "execution": {
+    "command": "OPENBLAS_NUM_THREADS=1 python scripts/structural-detailing/frame-rc-joint-receipt.py <fixed #323 trial directory> <new output>",
+    "hosts": 160,
+    "bars": 3872,
+    "crossHostPairs": 7449264,
+    "aabbCandidates": 1440,
+    "robustNominalEnvelopeOverlap": 1440,
+    "longitudinalPairs": 960,
+    "hoopPairs": 480,
+    "affectedHostPairs": 480,
+    "affectedHosts": 160,
+    "indeterminate": 0,
+    "independentSegmentChecks": 44,
+    "maxReferenceErrorMm": 4.549693413077341e-13,
+    "minLowerGapMm": -20.0000001,
+    "cadPointsReadBack": 1440,
+    "editSaveReopen": true,
+    "negative": [
+      {
+        "case": "wrong-receipt",
+        "exit": 1,
+        "outputExists": false
+      },
+      {
+        "case": "tampered-geometry",
+        "exit": 1,
+        "outputExists": false
+      },
+      {
+        "case": "missing-quantity",
+        "exit": 1,
+        "outputExists": false
+      },
+      {
+        "case": "changed-analysis",
+        "exit": 1,
+        "outputExists": false
+      }
+    ],
+    "files": {
+      "joint-review.dxf": "72aebe3fb278099bfb44cfebe4fe73717eb63265d1e423683adccbdbd54d0e72",
+      "joint-review-edited.dxf": "587ab9c6e7afe1934c2b4be3182db22eb902e359e076b06818f3e4cc34f8b900",
+      "joint-issues.csv": "edfac01a308cf1096886142f1a004ffb33e09117e84a16c77c8842fbbf7f2cd3"
+    }
+  },
+  "adoptionAllowed": false,
+  "engineeringApproved": false,
+  "limitations": [
+    "Fixed public nominal capsule envelope only; no solid intersection volumes, joint design, cover, anchorage, stiffness feedback or actual project approval. Independent reference sampled selected segment pairs only, not independent global minimization.",
+    "AABB screen for zero gap only; not a positive required-clearance check. CAD markers only, not construction sheets. Fixed ring chord bound 0.1 mm.",
+    "Git DNS exit128; no native worktree, full root, plan or PR scope verification in this run. Exact CI and owner approval required. Real project denominator unknown."
+  ]
+}

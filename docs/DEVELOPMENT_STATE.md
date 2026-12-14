@@ -1,5 +1,13 @@
 # Ongoing architectural design platform work
 
+## Review-only covering receiving (2026-12-14 CST)
+
+Integration #264 claim 7685355849, fixed base ace3c947094116c8739df2f11354f7892dff5ae2. Native candidate-only extrusions retain source-reference fields and same-level space identity, IFC4 covering class and editable geometry; no approved material, quantity or complete budget. Long STEP X2 decode uses bounded nonrecursive validation, rejects overlapping delimiters. Atomic edit cannot recategorize a retained candidate ID. Formal measurement/cost blocked; independent valid line items retained. Public synthetic focused Node regression and construction workflow passed; combined local measurement/UI regression 49/51, missing IfcOpenShell and fake-indexeddb. Full exact PR CI and receiving acceptance remain required. No private data or publication.
+
+## Standalone schedule receiving (2026-12-13 CST)
+
+Integration #264 claim 7666193459, fixed base 6f591a108826b1256bbd5c614c428903ea4472d5, exact push CI 49059039116 six jobs successful. Shared production drawing writer emits visible full input digest, table ID and row/column-group/continuation identity without changing cell strings or pagination. Actual local Node22.16.0 49/49 focused regression and 17/17 additional drawing regression, plan check/render check passed. Independent ezdxf 1.4.4 reads 14 synthetic DXF (11 table pages), 361 unique cells / 367 including repeated columns from native CAD text and grid, 56 row markers including one continuation, no SVG used; edit/save/reopen and four negative checks (missing sheet, missing marker, wrong row marker, wrong input SHA) passed. Prior cross-page evidence and failure preserved. Evidence docs/work-packages/WP-006/standalone-schedule-receipt-20261213.json. Full precise PR CI and professional native DWG/font/print acceptance still required. No private data, Exchange lease, model approval or deployment.
+
 ## 本机工程成果与 GitHub 主线集成
 
 以 GitHub 主线 `5e01031` 和本机已验证提交 `01a8a3f` 为两条来源。保留主线的送回风耦合、新增生产工具、量表、钢筋协调候选和模型空间图，以及本机的实测工程资料、任务校审、CAD 收件和缺项计量。对于有历史来源的装修任务，交付和接收按同一来源摘要核对；钢筋候选在接收端沿用发布时的角色与来源回执。
@@ -558,6 +566,12 @@ Preserve existing Cloudflare service/database/queue/DO/secret bindings, public v
 A prior automatic approval review rejected synthetic writes into production cloud-workspace immutable history. Do not retry the same writes via a different tool, CI or agent. Use read-only production browser acceptance; where cloud mutation behavior changes, create an isolated disposable Worker/database and clean up afterward. The earlier isolated cloud acceptance is historical evidence and must not be called a new production write test.
 
 Continue until actual scope is complete. An hourly continuation task may inspect this state; coordinate with any active work and update this document/release receipt after publishing.
+
+### 2026-12-13 — Current-main verification repair (WP-012)
+
+- Fixed base: `16ee3ad3419803dea4a4c770e9d660ca175249cd`; current push run [49049378563](https://github.com/cxs503/TensorArchitect/actions/runs/49049378563) failed verify, publisher skipped. Downloaded validation artifact 16649490557 (10,056,490 bytes, SHA256 `858b51e2c39974a6f2d7827745be25bd535363444a39bdf9701edc61880099a8`); ZIP CRC passed. Its actual TAP has 2,427 pass / 1 fail: specialist registration omitted `hvac/air-loop-equipment-interface.test.mjs`.
+- Although PR #302 is marked merged, its reported merge commit `fb5c87693e02f0df47a0cda697843f828da5f660` diverges from this main, and all three added paths are absent. Preserve the current tree, including #299/#300/#301, and restore the three exact original #302 blobs from `5b55011f9f0d3d2cd42172db396685b8ade20fee` without changing the kernel, historical evidence, or thresholds. The existing root wrapper explicitly imports the two specialist tests. No force push or history rewrite.
+- Claim: [#264 comment 7663693533](https://github.com/cxs503/TensorArchitect/issues/264#issuecomment-7663693533). Acceptance: plan check/render check, actual equipment and connector specialist tests, exact-source full CI. Prior specialist local results are historical; current verification is pending. Scope remains synthetic pressure/geometry diagnostics, not installed equipment approval, integrated thermal recomputation, full production task registration or real building acceptance. No private data or deployment change.
 
 ### Lincoln Park municipal site and trail study
 

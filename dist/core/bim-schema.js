@@ -11,9 +11,9 @@ export const BIM_CATEGORIES=Object.freeze([
   ['stair','楼梯','architecture','IfcStair'],['column','柱','structure','IfcColumn'],['beam','梁','structure','IfcBeam'],
   ['foundation','基础','structure','IfcFooting'],['rebar','钢筋','structure','IfcReinforcingBar'],['pipe','管道','plumbing','IfcPipeSegment'],['duct','风管','mechanical','IfcDuctSegment'],
   ['cabletray','桥架','electrical','IfcCableCarrierSegment'],['equipment','设备','mechanical','IfcBuildingElementProxy'],
-  ['railing','栏杆','architecture','IfcRailing'],['furniture','家具','architecture','IfcFurniture'],
+  ['railing','栏杆','architecture','IfcRailing'],['furniture','家具','architecture','IfcFurniture'],['covering','装修饰面（待审）','architecture','IfcCovering'],
 ].map(([id,label,discipline,ifcClass])=>Object.freeze({id,label,discipline,ifcClass})));
-export const BIM_AUTHORED_CATEGORIES=Object.freeze(['column','beam','foundation','rebar','pipe','duct','cabletray','equipment','railing','furniture','slab','roof']);
+export const BIM_AUTHORED_CATEGORIES=Object.freeze(['column','beam','foundation','rebar','pipe','duct','cabletray','equipment','railing','furniture','slab','roof','covering']);
 const CATEGORIES=BIM_CATEGORIES.map(c=>c.id),PHASES=['new','existing','demolished'];
 const fail=message=>{throw new RangeError(message);};
 const plain=(v,label)=>{if(!v||typeof v!=='object'||Array.isArray(v)||![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw new TypeError(label+' 必须是普通对象');return v;};
@@ -72,6 +72,11 @@ export function normalizeBimData(input,baseProject){
   if(wallCellBudget>20000)fail('墙洞分解几何过于复杂；请分段建模，未生成截断几何');
   if(out.elements.length+baseProject.spaces.length+baseProject.walls.length+baseProject.openings.length>3600)fail('项目构件总数超过 3600 的可编辑范围');
   if(input.authoring!==undefined){out.authoring=normalizeAuthoringData(input.authoring,baseProject,out,ids);for(const collection of ['grids','nodes','walls','openings','rooms','slabs','constraints'])for(const item of out.authoring[collection])unique(item.id,'创作对象');for(const item of authoringObjectRefs({...baseProject,bim:out}))baseMap.set(item.id,item);}
+  for(const e of out.elements.filter(e=>e.category==='covering')){
+    const props=new Map(e.properties.filter(p=>p.set==='TA_CoveringTrial').map(p=>[p.name,p.value]));
+    const room=baseMap.get(props.get('RoomId'));
+    if(e.geometry.kind!=='extrusion'||e.typeId!==null||e.materialId!==null||e.systemId!==null||e.phase!=='new'||!['floor','ceiling'].includes(props.get('Side'))||props.get('Status')!=='candidate-only'||props.get('EngineeringApproved')!==false||props.get('QuantityEligible')!==false||props.get('ActualMaterial')!=='unknown'||!room||room.category!=='space'||room.levelId!==e.levelId||!['SourceProjectSHA256','DecisionSHA256'].every(k=>typeof props.get(k)==='string'&&/^[a-f0-9]{64}$/.test(props.get(k))))fail('装修饰面仅接收明确来源、同层空间、未审批及不可正式计量的挤出候选');
+  }
   const assigned=new Set();out.assignments=array(input.assignments??[],'BIM 属性分配',3000).map(v=>{keys(v,['objectId','typeId','materialId','systemId','phase','classification','properties'],'BIM 属性分配');const objectId=objectRefId(v.objectId,'分配对象 ID'),object=baseMap.get(objectId);if(!object)fail('BIM 分配引用了不存在的原生构件 '+objectId);if(assigned.has(objectId))fail('一个构件只能有一份属性分配 '+objectId);assigned.add(objectId);return {objectId,...metadata(v,object.category)};});
   if(out.authoring)out.authoring=normalizeAuthoringData(out.authoring,baseProject,out);
   if(input.federation!==undefined){out.federation=normalizeBimFederation(input.federation,{...baseProject,bim:out});for(const item of federationObjectRefs({...baseProject,bim:out}))unique(item.id,'参考模型构件');}

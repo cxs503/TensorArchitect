@@ -312,14 +312,17 @@ async function installTask(doc) {
   const $=id=>doc.getElementById(id),query=new URLSearchParams(location.search),id=query.get('id'),iteration=query.has('iteration')?Number(query.get('iteration')):undefined,historical=iteration!==undefined;
   if(!TASK_ID.test(id||'')){ $('task-loading').innerHTML=empty('还没有选择任务','从首页打开一个已保存任务，或提出新的设计目标。')+'<p><a class="button primary" href="./">返回任务工作台</a></p>';return; }
   const projectId=currentProjectId();let project=null,hasLocalReference=false;
+  function showProjectMismatch() {
+    $('task-loading').innerHTML=empty('任务与当前项目不匹配','请从所属项目的任务列表打开此任务。')+
+      '<p><a class="button primary" href="./index.html">返回项目总览</a></p>';
+  }
   if(projectId){
     const library=await getPlatformLibrary();project=await library.get(projectId);
-    const workspace=project?await library.getWorkspace(projectId,'agent'):null;
+    if(!project)return showProjectMismatch();
+    const workspace=await library.getWorkspace(projectId,'agent');
     hasLocalReference=workspace?.payload?.taskRefs?.some(ref=>ref.id===id)??false;
-    if(!project){
-      $('task-loading').innerHTML=empty('任务与当前项目不匹配','此任务尚未登记在当前工程项目中。请从所属项目的任务列表打开；项目名称和访客访问权限不能替代任务关联。')+'<p><a class="button primary" href="./index.html">返回项目总览</a></p>';return;
-    }
   }
+  const isCurrentTask=task=>task?.id===id&&matchesProject(task,projectId,hasLocalReference);
   const taskLink=round=>{const href=agentTaskURL(id,round);return href&&project?projectHref(href,project):href;};
   if(!taskLink(iteration)){ $('task-loading').innerHTML=empty('版本编号无效','请从任务的版本列表重新打开已保存成果。')+'<p><a class="button primary" data-project-explicit href="'+esc(taskLink())+'">打开当前任务</a></p>';return; }
   if(historical){$('task-latest').hidden=false;$('task-latest').href=taskLink();$('task-latest').setAttribute('data-project-explicit','');}
@@ -406,9 +409,19 @@ async function installTask(doc) {
       if(historical)params.set('iteration',String(iteration));
       if(projectId&&!hasLocalReference)params.set('projectId',projectId);
       const result=await agentRequest('/api/agent/tasks/'+encodeURIComponent(id)+(params.size?'?'+params:''));
-      if(!result.task||result.task.id!==id||!matchesProject(result.task,projectId,hasLocalReference))throw new Error('未读取到属于当前项目的任务，请从项目任务列表重新打开。');
+      if(!isCurrentTask(result.task)){
+        if(projectId&&!state.task)return showProjectMismatch();
+        throw new Error('未读取到当前任务，请从任务列表重新打开。');
+      }
       clearError($('task-error'));state.readAt=Date.now();render({...result.task,readOnly:historical});poll(); }
-    catch(error){errorInto($('task-error'),error);if(!state.task){$('task-loading').innerHTML=empty('暂时无法打开任务',error.message)+'<p><a class="button secondary" href="./">返回任务列表</a></p>';}else $('task-live-note').textContent='连接暂时中断，当前显示上次保存的结果。';poll(10000);}
+    catch(error){
+      if(projectId&&!state.task&&error.status===404)return showProjectMismatch();
+      errorInto($('task-error'),error);
+      if(!state.task){
+        $('task-loading').innerHTML=empty('暂时无法打开任务',error.message)+'<p><a class="button secondary" href="./">返回任务列表</a></p>';
+      }else $('task-live-note').textContent='连接暂时中断，当前显示上次保存的结果。';
+      poll(10000);
+    }
     finally{state.fetching=false;$('refresh-agent-task').disabled=false;}
   }
   $('refresh-agent-task').addEventListener('click',()=>refresh());
@@ -419,9 +432,9 @@ async function installTask(doc) {
     try {
       const payload=agentFeedbackPayload(state.task,$('agent-feedback').value);state.pending=agentSubmissionIdentity(payload,state.pending,()=>'continue-'+browserUUID());payload.idempotencyKey=state.pending.key;store();
       const result=await agentRequest('/api/agent/tasks/'+encodeURIComponent(id)+'/continue',{method:'POST',body:payload});
-      if(!result.task||result.task.id!==id)throw new Error('服务未返回本轮任务，请刷新确认。');
+      if(!isCurrentTask(result.task))throw new Error('服务未返回本轮任务，请刷新确认。');
       state.pending=null;$('agent-feedback').value='';store();render(result.task);poll();
-    } catch(error){errorInto($('feedback-error'),error);if(error.task?.id===id)render(error.task);}
+    } catch(error){errorInto($('feedback-error'),error);if(isCurrentTask(error.task))render(error.task);}
     finally{state.busy=false;$('agent-continue').disabled=!agentCanContinue(state.task);$('agent-continue').textContent='继续设计';}
   });
   window.addEventListener('pagehide',()=>{state.disposed=true;clearTimeout(state.poll);state.viewer?.destroy();store();});

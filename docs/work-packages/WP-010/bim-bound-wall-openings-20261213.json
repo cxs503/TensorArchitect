@@ -1,0 +1,66 @@
+{
+  "baseline": "cf87a7a1517d8deb3ff05be5a6e7f6f38e38a422",
+  "parent": "0b6e6a32658a0c2cd2cd69e81795d1d7445688d6",
+  "fixture": "public synthetic; candidate only",
+  "inputSHA256": "951dc62f4c0be13685422f60aed2a36ee006caa3e852c59adae651a7227a01b6",
+  "modelSHA256": "14e1ce1889e7744abd8edd1071a2e0cae2dd87de8bf4b9a7222e21388a8e222a",
+  "projectSHA256": "763fc22b99dbdbba8d310bdc91718c6ab8062941f43309597809cfebc24058a1",
+  "geometry": [
+    {
+      "wall": "WALL0",
+      "areaM2": 5,
+      "triangleAreaM2": 5,
+      "volumeM3": 0.5
+    },
+    {
+      "wall": "WALL1",
+      "areaM2": 6,
+      "triangleAreaM2": 6,
+      "volumeM3": 0.6000000000000001
+    }
+  ],
+  "verticalLoadN": 11000,
+  "independentPressureReactionN": 10999.999999999647,
+  "verticalErrorN": 3.5288394428789616e-10,
+  "execution": {
+    "freeDofs": 128,
+    "freeBackwardError": 1.2061272317990924e-14,
+    "forceResidual": 1.59045302180777e-14,
+    "momentResidual": 1.6467014423932786e-14,
+    "energyResidual": 2.939164984190931e-15,
+    "structuralEnergyJ": 0.043071543383402605,
+    "soilEnergyJ": 0.5046429926720208,
+    "externalWorkJ": 1.0954290721108404,
+    "globalForceErrorN": [
+      9.50137746258406e-11,
+      1.6470380614919122e-11,
+      -3.4989966479770374e-10
+    ],
+    "globalMomentErrorNm": [
+      -7.476955943275243e-9,
+      3.542027116054669e-9,
+      -1.6997406260266246e-9
+    ]
+  },
+  "unrepresentedOrUnverifiedObjects": 30,
+  "interfaceCount": 6,
+  "physicalConnectionsVerified": 0,
+  "focusedRegressionPassed": 51,
+  "negativeCases": 8,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "commands": [
+    "TA_WALL_BIND_CAPTURE=/tmp/wall-capture.json node --test tests/structural/wall-plate-frame.test.mjs tests/structural/bim-mesh-plate.test.mjs",
+    "npm run plan:check (non-PR mode)",
+    "npm run plan:render -- --check"
+  ],
+  "sourceArtifact": 16673428206,
+  "sourceArtifactSHA256": "4dbd6a85dae34075b10b4e41cdb10ffd8144e2c93a97c5dedffb06721a54e26f",
+  "limitations": [
+    "Git DNS128; isolated recovered source, not native worktree; full root regression not run",
+    "Initial synthetic fixture failed stale derived stair assignment after level shift; corrected fixture only, both focused tests passed, full selected suite 51/51",
+    "Independent Python triangle area and footing corner pressure integration; no independent full stiffness solve",
+    "Wall interfaces idealized; 50 mm offsets to slab underside/top recorded, not eccentric transfer verification",
+    "Real scope denominator unknown; no actual engineering acceptance"
+  ]
+}

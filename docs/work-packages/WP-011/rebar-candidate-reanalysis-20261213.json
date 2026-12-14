@@ -1,0 +1,127 @@
+{
+  "format": "tensorarchitect-wp-011-execution-evidence",
+  "schemaVersion": 1,
+  "date": "2026-12-13",
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015"
+  ],
+  "scenarios": [
+    "SCN-004",
+    "SCN-008"
+  ],
+  "relatedStructuralScope": [
+    "WP-010",
+    "REQ-013",
+    "REQ-032"
+  ],
+  "baseSHA": "b6bbad160236fd5d0e3c4fa865c11b7d875840c0",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7664034506",
+  "scopeSupplement": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7664078576",
+  "deliveryGap": "Existing wall/slab candidate revision 3 had only source revision 1 analysis. Replay actual explicit homogeneous coupled cases, compare unchanged non-bar project content, retain old per-bar provenance, and screen actual translated stations rather than merely issue fresh digests. Separate candidate analysis, not saved model adoption or full building.",
+  "source": {
+    "baseRun": 49052668701,
+    "baseJobs": "six success",
+    "artifact": 16650765860,
+    "artifactSHA256": "58bd813d0d3ac94a15758dc535328bdf537c320f625973c467ca17593d0955cd",
+    "tenPublishChecksumsAndOuterAssetsSourceVendorCRC": "passed",
+    "gitDNS": "exit 128 could not resolve github.com; isolated source archive not native Git worktree",
+    "fixture": "Existing registered synthetic 2m x 2m wall/slab/column/footing explicit two-load example; no real material, geotechnical or regulatory input",
+    "candidateIFCSHA256": "0f23c460acda589d3121dbeea2c7d150d3cfb696383edc0f1f12e1389b5baf34",
+    "sourceRevision": 1,
+    "sourceModelSHA256": "3e7e817a66623218ef820b9b5f1d8419bc23592453e43f4ad0068816692bc6a9",
+    "candidateRevision": 3,
+    "candidateModelSHA256": "688283e76bdb582eb6eea930eaabb6f075e2103b1f855d0b84536e75d94c0556"
+  },
+  "implementation": {
+    "path": "dist/core/structural-detailing/rc-surface-candidate-reanalysis.js",
+    "gitBlob": "884e07b6791721a71155c28bd314bf00434ef3b1",
+    "sha256": "91c04586dad47fe4f6b3b95e4a86fbf65dd52060150469c2e0116e9fcdd168f6",
+    "testPath": "tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs",
+    "testBlob": "49d30ea6225e87296e377e5bac028dfc66697251",
+    "testSHA256": "85972b02e9e6cbfaa4fdca35ea0b6a49dfd216887441bdb86b7d5c6504ddf575",
+    "rootRegistration": "Reuse existing registered test suite; no shared edits"
+  },
+  "actual": {
+    "node": "22.16.0",
+    "commands": [
+      "SURFACE_REANALYSIS_IFC=<retained public candidate.ifc> SURFACE_REANALYSIS_REPORT=<output.json> node --test --test-name-pattern='coordinated candidate revision' tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs",
+      "node --test tests/structural-detailing/rc-slab-bending-bar-schedule.test.mjs tests/structural-detailing/rc-wall-membrane-bar-schedule.test.mjs",
+      "npm run plan:check",
+      "npm run plan:render -- --check"
+    ],
+    "targeted": {
+      "pass": 1,
+      "fail": 0,
+      "logSHA256": "64856efa1af5ca8dbc9fb222813e0accf1e036cfabe7123d8f53466d56c001a3"
+    },
+    "regression": {
+      "pass": 21,
+      "fail": 0,
+      "logSHA256": "cae16e27ad53e4f71a9c6cf4d50a8ba6407a45013d838eaa3d203f4466c6b813"
+    },
+    "planCheck": "passed; no PR-scope check in archive",
+    "planRenderCheck": "passed",
+    "reportBytes": 612661,
+    "reportSHA256": "d6add902529890914f41651b223d14223babafd5f95e8247fc65095950a66e92",
+    "scheduleSHA256": "346ddd8105bbfbe6c90172380f03e9dd44113789f07b1506e54ebe1f8d0d17c4",
+    "candidateBarsSHA256": "76adf08ff7ddc410b4e029b5a329dda22d9e6defd10ed5259419c2c97b8c9e75",
+    "cases": [
+      {
+        "id": "CASE-1",
+        "members": 4,
+        "plateElements": 4,
+        "wallElements": 2,
+        "footings": 4,
+        "verticalLoadN": 66000,
+        "verticalReactionN": 66000.00000000022,
+        "nodalBalanceResidual": 2.1036769065574832e-16,
+        "energyRecoveryResidual": 6.7779279714261844e-15,
+        "maxPlateVerticalDisplacementM": 0.0006017778345255229
+      },
+      {
+        "id": "CASE-2",
+        "members": 4,
+        "plateElements": 4,
+        "wallElements": 2,
+        "footings": 4,
+        "verticalLoadN": 72800,
+        "verticalReactionN": 72800.00000000019,
+        "nodalBalanceResidual": 2.687122360992328e-16,
+        "energyRecoveryResidual": 2.564050046634807e-14,
+        "maxPlateVerticalDisplacementM": 0.0007092505796811387
+      }
+    ],
+    "layers": {
+      "count": 8,
+      "passed": 8,
+      "bars": 98,
+      "moved": 13,
+      "providedAreaMinMm2PerM": 398.00582607289596,
+      "providedAreaMaxMm2PerM": 400.7133487130525,
+      "requiredEachMm2PerM": 300,
+      "maxUtilization": 0.7537578104322877,
+      "method": "Independent analytical station/area and integrated vertical load checks; conservative half wall demand per face. Non-regulatory synthetic conditions."
+    },
+    "oldVsNew": "Exact equal recovered frame member/plate/wall actions and soil response for unchanged explicitly declared homogeneous analysis physics. Fresh solver execution and distinct receipt digests, not a mere rehash. Steel stiffness/mass or additional self-weight not included.",
+    "negativeCases": [
+      "Direct old analysis against candidate rev3 rejected",
+      "Material change",
+      "Slab thickness change",
+      "Out-of-layer translation",
+      "Missing bar",
+      "False geometry review",
+      "Wrong digest",
+      "Within allowed displacement but deficient edge cover returns requires-correction"
+    ]
+  },
+  "limitations": [
+    "Four frame members, four plate elements, two wall elements, four footings and two static cases; not whole-building or multistory analysis, other source BIM objects unmapped.",
+    "Only existing source-bound straight-bar candidate, no new rebar effects in analysis; no real project loads, materials, geotechnical or code review.",
+    "Candidate IFC already existed and was actually read; no new construction drawings or production adoption; fresh nominal design layout separated from actual moved bar coordinates.",
+    "Complete current-base PR CI pending; git DNS prevents native worktree. No shared production edits, no merge/deploy."
+  ],
+  "engineeringApproved": false,
+  "wholeBuildingVerified": false,
+  "physicalBIMWriteback": false
+}

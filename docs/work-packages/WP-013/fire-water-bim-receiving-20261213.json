@@ -1,0 +1,96 @@
+{
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-024",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "6f591a108826b1256bbd5c614c428903ea4472d5",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7666415043",
+  "scope": "Public synthetic two-level declared fixed-head system only; not approval or shared task integration",
+  "mainCI": {
+    "successfulRun": 49059039116,
+    "successfulJobs": 6,
+    "laterDuplicatePushRunsCancelled": [
+      49065000186,
+      49068760136
+    ]
+  },
+  "recoveredArtifact": {
+    "id": 16653078052,
+    "sha256": "72fb7a0a7449d327b0aac91a6ebea862896447b43a8c8660d12b4fb535029144",
+    "verifiedPublishFiles": 10,
+    "verifiedCoreFiles": 268,
+    "nativeGitDNSFailed": true,
+    "actualGitWorktree": false
+  },
+  "executedBlobs": {
+    "scripts/thermal/fire-water-bim-receiving.mjs": "aacedfbf3b1579db29862df9590a2ee9def943d0",
+    "docs/work-packages/WP-013/fire-water-bim-receiving-test.mjs": "e2c1b7f6e56c05e696b0dd6a3904312ae411ca89",
+    "docs/work-packages/WP-013/fire-water-bim-receiving-audit.py": "8d600c4942c540fca9f41701181dee7ea83c042d"
+  },
+  "source": {
+    "modelSHA256": "48867289dd2878ddc5d8205df2d1c32344bee9ad01981c8416aa89789e333203",
+    "inputSHA256": "fd6d22beaafbb35c06cfa8c08e0e8fd8bbaf4da6e99647893aec4b4a5628c68a",
+    "resultSHA256": "f61d0870f9f59affe40a663c8e092ca74862d0b27ba7913694f252312e180751",
+    "receiptFileSHA256": "5d7ae82e8391a8bd0da1d51460ca744f21201f5d6272c436d6824376ec9254f6"
+  },
+  "coverage": {
+    "levels": 2,
+    "mappedObjects": 5,
+    "declaredActiveObjects": 5,
+    "pipes": 2,
+    "outlets": 2,
+    "declaredScenarios": 2,
+    "pipeLengthM": 7.6,
+    "realProjectDenominator": null
+  },
+  "actual": {
+    "nodeVersion": "22.16.0",
+    "initialFailure": "scripts/thermal missing in restored archive, source write and import failed; directory created then rerun; no numeric threshold change",
+    "nodePassed": 8,
+    "nodeFailed": 0,
+    "independentPythonChecks": 180,
+    "maxScaledError": 1.4224732503009818e-16,
+    "originalDXF": 12,
+    "originalSVG": 12,
+    "csv": 4,
+    "dxfAuditErrors": 0,
+    "editedCopiesReopened": 2,
+    "planCheckPassed": true,
+    "planRenderCheckPassed": true,
+    "fullLocalCI": false,
+    "both": {
+      "flowM3S": 0.011821461734401888,
+      "requiredVolumeM3": 21.2786311219234,
+      "pressuresPa": [
+        360866.2214867218,
+        325060.20118846535
+      ]
+    },
+    "upper": {
+      "flowM3S": 0.005770364266132092,
+      "requiredVolumeM3": 41.54662271615106,
+      "pressurePa": 326644.58792340144
+    }
+  },
+  "reproduce": [
+    "TA_FIRE_OUTPUT=NEW_OUTPUT_DIR node --test docs/work-packages/WP-013/fire-water-bim-receiving-test.mjs",
+    "node --test tests/fire/fire-water-scenarios.test.mjs docs/work-packages/WP-013/fire-water-bim-receiving-test.mjs",
+    "python docs/work-packages/WP-013/fire-water-bim-receiving-audit.py NEW_OUTPUT_DIR"
+  ],
+  "limitations": [
+    "Fixed-head supplied two-outlet scenario; no dynamic tank or pump selection, protection or fire linkage, no real manufacturer or code limits.",
+    "Box-bound points and straight pipes only; candidate centerline plan/elevation not installed ports, fittings, clearances, penetrations or full system drawings.",
+    "DXF independent native file structure, unit and abbreviated version marker; not exhaustive cell readback or print/font acceptance. CSV version fields and physical residuals checked; shared production registration and full acceptance owner scope.",
+    "No approved quantity rules, costs, real building coverage or deployment."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "deployed": false
+}

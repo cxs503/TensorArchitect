@@ -1,0 +1,22 @@
+{
+  "workPackage": "WP-012",
+  "requirements": ["REQ-016", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-008"],
+  "scope": "public synthetic receiving evidence, not a shared task or writeback contract",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7665603984",
+  "base": "6f591a108826b1256bbd5c614c428903ea4472d5",
+  "mainCI": {"runId": 49059039116, "successfulJobs": 6},
+  "recoveredArtifact": {"id": 16653078052, "sha256": "72fb7a0a7449d327b0aac91a6ebea862896447b43a8c8660d12b4fb535029144", "verifiedPublishFiles": 10, "verifiedCoreFiles": 268, "vendorEarcutVerified": true, "assetZipCRCVerified": true},
+  "sourceHashes": {"modelCanonicalSHA256": "f3bd59bea25f4730a9083e0cb8af9caf8459a639605a5186f7faa7592ce49e31", "inputCanonicalSHA256": "f2d6f8c7abbdcfd328418e72e0a1954ab348261d95497e0ff8977dee1a4a5566", "resultCanonicalSHA256": "5d3b82069e692f33eb49a7a0f675ea3c5a9d67cbb4cfacc5833a4497a7b50dbe"},
+  "conditionId": "summer-01",
+  "executedSourceGitBlobs": {"scripts/thermal/air-loop-object-receipt.mjs": "02bdf81f01a74b8ab45868e49d3dd475721e1330", "docs/work-packages/WP-012/air-loop-object-receipt-test.mjs": "d01baa1d18f617661945dcc3fb90f9a8662b7ae5", "docs/work-packages/WP-012/air-loop-object-receipt-audit.py": "5ca5fe0ac53314c36f782beea3fa700ba1f1b6ef"},
+  "coverage": {"mappedRooms": 2, "totalActiveModelRooms": 22, "roomsMetGivenInputs": 2, "pressureComponents": 24, "fanOperatingPoint": 1, "equipmentInterfaceObjects": 7, "connectorSegments": 6, "liveMechanicalDuctEquipmentObjects": 29, "geometryReferenceOnlyObjects": 4, "centerlinePlaneCrossings": 3, "realProjectDenominator": null},
+  "crossings": [{"objectId": "r-trunk", "levelId": "L02", "pointM": [13.266666666666667, 12.7, 3.6]}, {"objectId": "interface-duct-0", "levelId": "L02", "pointM": [14.96111111111111, 14.761111111111111, 3.6]}, {"objectId": "interface-duct-1", "levelId": "L02", "pointM": [13.294444444444444, 13.494444444444444, 3.6]}],
+  "outputs": [{"file": "receipt.json", "sha256": "591f2a1e5be69443f706ae53e5b349c6d90f31393dd73e8cac1c5fdc955b51a0"}, {"file": "rooms.csv", "rows": 22, "sha256": "2d09d1152991019772c3f8ee497f31ce4fbdf15daa0d43cd9a44b86a781755df"}, {"file": "objects.csv", "rows": 29, "sha256": "5b2e660991ce69318e6a25824c8b0c2cb8b2f0396ae283935205aa47f484deae"}, {"file": "level-crossings.csv", "rows": 3, "sha256": "97cb5c913cbcb5daa5591e78a9be8ec5830d3e153f36d84ad29dfb8ef36cbd6c"}],
+  "actualVerification": {"node": "22.16.0", "nodeTestPassed": 3, "nodeTestFailed": 0, "independentPythonChecks": 1415, "maximumScaledError": 2.6020852139652106e-17, "staleModelAndResultRejected": true, "capacityAndRangeFailureRetained": true, "existingOutputRejectedExit": 1, "initialTeeFailedBecauseOutputDirectoryNotYetCreated": true, "initialTeeFailureAffectsCalculation": false, "fullLocalCIExecuted": false, "planCommandsExecuted": false, "nativeGitDNSFailed": true},
+  "reproduction": ["Use the earlier public synthetic #304 connector thermal delivery fixture: source-bim.json, input.json, calculation.json. Alternatively regenerate input and calculation with TA_CONNECTOR_THERMAL_OUTPUT on the existing connector-pressure test, then extract the model from input.connectorPressureInput.interfaceInput.combinedInput.returnPressureInput.returnInput.roomServiceInput.fanInput.project.", "node scripts/thermal/air-loop-object-receipt.mjs FIXTURE/source-bim.json FIXTURE/input.json FIXTURE/calculation.json NEW_OUTPUT_DIR", "TA_RECEIPT_FIXTURE=FIXTURE node --test docs/work-packages/WP-012/air-loop-object-receipt-test.mjs", "python docs/work-packages/WP-012/air-loop-object-receipt-audit.py FIXTURE NEW_OUTPUT_DIR"],
+  "limitations": ["Three level-plane crossings are candidates, not verified openings, clash or installation clearance.", "Twenty synthetic rooms remain unmapped; the four geometry-only objects do not have individual pressure loss results.", "No manufacturer or project approval, full system coverage, annual energy or construction acceptance.", "Shared task registration and actual model writeback, root and current-head exact CI, publication and receiving gates remain with integration owner.", "Prior CAD continuation finding corrected by owner in #53 comment 7665504652: content survives across pages, but standalone DXF continuation identity remains unresolved."],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "deployed": false
+}

@@ -1,0 +1,21 @@
+{
+  "workPackage": "WP-011",
+  "requirements": ["REQ-015", "REQ-023", "REQ-027"],
+  "scenarios": ["SCN-003", "SCN-004", "SCN-008"],
+  "baseline": "a1f5b91c3a94b8e4c1a8f7d5af6208bf7d8545a3",
+  "parentHead": "78aa33e95b478f4949a938b3ccc826066552ee7b",
+  "sourceGitBlob": "e948d6f948996284183b4611b9322378ad30bf74",
+  "sourceSHA256": "293683555f7ea00d1e12f858b534929a4085bed4ada57f494a6e885eaa768283",
+  "inputReceiptSHA256": "3972253dd0b92ce4d6f3826fbe1886665209ee77c49c04ed53bcac8fff031ea4",
+  "candidateSHA256": "bc71781e684c5ad454bddda6865d650d2332253051f926957b1468d79711e943",
+  "analysisSHA256": "89bb45289ea955e20a1cf226fe9fd139e0b6b1feaa23fd12d990a23f7773472b",
+  "command": "python scripts/structural-detailing/frame-rc-endpoint-receiving.py . endpoint-result 3972253dd0b92ce4d6f3826fbe1886665209ee77c49c04ed53bcac8fff031ea4",
+  "environment": "Python 3.13.5, NumPy 2.3.5, ezdxf 1.4.4; input directory from prior public synthetic feedback archive",
+  "coverage": {"members": 160, "mappedSourceBars": 640, "chains": 192, "endpoints": 384, "nodesWithEndpoints": 68, "analysisNodes": 80, "caseIds": ["G", "X", "GX"], "sectionRowsReplayed": 6240, "endpointForceRows": 1152, "levelsMm": [0, 3600, 7200, 10800, 14400], "endpointsByLevel": [64, 64, 64, 64, 128], "tensionEndpoints": 128, "compressionEndpoints": 192, "realProjectDenominator": null},
+  "results": {"maximumTerminalSectionTensionN": 4417.623084682976, "maximumTerminalSectionCompressionN": 977.4002428760896, "maximumIndependentGaussDifferenceN": 2.7284841053187847e-12, "allTipToSectionMm": 20, "CADLinesReadBack": 384, "CADFiles": 5, "editedReopenedFiles": 5, "CADMethod": "ezdxf native line coordinates and XDATA candidate/analysis digest, add review text then reopen", "negativeCases": {"staleReceipt": "exit 1/no output", "modifiedSectionTable": "exit 1/no output", "missingCandidate": "exit 1/no output"}},
+  "artifacts": {"receiptSHA256": "37ea6ed2481e0d0d8229c6e6963def3a0ded2e1f94b9ecf89099ca098423ed2e", "endpointTableSHA256": "1014b20700166dd284dffb7031fb18d75056e43fa196cb38a1c11eb1cf6af870", "sectionForceTableSHA256": "c185e3a23306d99dcee2922d91d3b0e0d5000d696ca0701d92abfb5dedee6f7d"},
+  "limits": ["Elastic equivalent rectangular patch resultant at terminal analysis section, not actual bar tip force, bond capacity or required anchorage length.", "All 384 anchorage dispositions remain unresolved; no splice or joint-transfer capacity, material approval, stock length, seismic, wall/slab/foundation or code design.", "CAD is native review geometry only; no construction drawing, IFC or model adoption.", "Git direct DNS exit 128; no native worktree, no full local root or plan rerun. Exact new PR CI required; retain original successful run for parent only."],
+  "engineeringApproved": false,
+  "adoptionAllowed": false,
+  "readyForConstruction": false
+}

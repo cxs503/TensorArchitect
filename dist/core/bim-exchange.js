@@ -264,8 +264,9 @@ export function exportBIMIFC(input,options={}){
 
 function stepString(text){
   if(text.includes('\\')){
-    if(!/^\\X2\\(?:[0-9A-Fa-f]{4})*\\X0\\$/.test(text))throw new TypeError('不支持此 IFC STEP 字符编码；只接受本平台 UTF-16 X2 导出。');
-    const hex=text.slice(4,-4);let result='';for(let i=0;i<hex.length;i+=4)result+=String.fromCharCode(parseInt(hex.slice(i,i+4),16));return result;
+    const hex=text.slice(4,-4);
+    if(text.length<8||!text.startsWith('\\X2\\')||!text.endsWith('\\X0\\')||hex.length%4!==0||/[^0-9A-Fa-f]/.test(hex))throw new TypeError('不支持此 IFC STEP 字符编码；只接受本平台 UTF-16 X2 导出。');
+    let result='';for(let i=0;i<hex.length;i+=4)result+=String.fromCharCode(parseInt(hex.slice(i,i+4),16));return result;
   }
   return text;
 }

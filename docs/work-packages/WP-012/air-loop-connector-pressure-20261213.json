@@ -1,0 +1,88 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7663257316",
+  "base": "aac502407720fb0f26bac94ee36105e510d701ba",
+  "mainAtClaim": "5e01031fe8c32b5a77dc13eb5403f68b68e335cb",
+  "scope": "Six geometry-bound internal duct links with explicit Darcy and local coefficients, net area, hydraulic diameter and directed air states integrated into existing single-fan pressure network. Public synthetic two-room case only.",
+  "recovery": {
+    "gitExit": 128,
+    "artifactId": 16645990043,
+    "verifiedPublishFiles": 10,
+    "verifiedCoreAndTestBlobs": 5,
+    "limitation": "Recovered release source and vendor and verified dependency blobs; not native isolated worktree/full local CI."
+  },
+  "executed": {
+    "node": "22.16.0",
+    "command": "TA_CONNECTOR_OUTPUT=... node --test tests/hvac/air-loop-connector-pressure.test.mjs",
+    "passed": 20,
+    "failed": 0,
+    "independentCases": 6,
+    "independentChecks": 102,
+    "scaledTolerance": 1e-9,
+    "maxScaledError": 4.371411977525619e-16,
+    "rejectedMutations": 7,
+    "rangeFailureRetained": true,
+    "planCheck": "passed; recovered tree only",
+    "planRenderCheck": "passed; recovered tree only",
+    "reference": {
+      "idealFlowM3S": 0.06550153906336033,
+      "withConnectorFlowM3S": 0.037986768371521554,
+      "outdoorFraction": 0.5737573086802927,
+      "fanPa": 1,
+      "massResidualKgS": 3.469446951953614e-18,
+      "maxPressureResidualPa": 2.220446049250313e-16,
+      "uncoveredSpaces": 20,
+      "lossesPa": [
+        [
+          "collector-exhaust",
+          0.08818995817587001
+        ],
+        [
+          "collector-recirc",
+          0.041284376314170874
+        ],
+        [
+          "recirc-mixer",
+          0.03075191020370554
+        ],
+        [
+          "outdoor-mixer",
+          0.07286452890118433
+        ],
+        [
+          "mixer-coil",
+          0.22725467466066154
+        ],
+        [
+          "coil-fan",
+          0.30700283225476127
+        ]
+      ]
+    }
+  },
+  "blobs": {
+    "dist/core/hvac/air-loop-connector-pressure.js": "3d12e2928f6d3dce1e2f3ea53906ff7de5b3c946",
+    "tests/hvac/air-loop-connector-pressure.test.mjs": "7d2dc1732c8367b1617d78cfc7afdb99c9da9d3b"
+  },
+  "artifactSHA256": {
+    "input.json": "37409ceadb781979c73615fa0e544434a9a272ce1eda606ed48b00d88c1d3bdf",
+    "calculation.json": "2d4da761f3e08db66eaf6ac500f55d8a59cc45723791c37a9ceee6f1529c6d0f",
+    "air-loop-connector-pressure.csv": "223654167975babfef54317201dc8091de20d202c7f7d718bf24649ae5ef6577",
+    "test.log": "786fed693de5b8a548ef2744ad723549262d63b5f7dda3fc446088a601e7012e"
+  },
+  "limitations": [
+    "Independent incremental analytic reference uses already tested upstream resistance coefficients; not independent whole-system experiment.",
+    "Explicit synthetic fixed friction and local factors, not manufacturer data; no fitting/port installation qualification, clash or leakage acceptance.",
+    "Mixed air recomputed, thermal load not recalculated after new loss; coil reheat/fan placement and #300 thermal integration require owner coordination.",
+    "All results remain requires-correction; 20 spaces uncovered; no actual project, construction approval, full current-baseline CI or deployment."
+  ],
+  "handoff": "Dependent draft on #301 exact head. #301 root registration failure diagnosed from actual artifact 16646926520; integration owner to register both suites and refresh/retarget after prerequisite merges, preserve #300. No specialist merge or deploy."
+}

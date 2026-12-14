@@ -3,7 +3,7 @@
 import {normalizeBuildingProject,buildingProjectKey} from '../building-project.js';
 import {listBimObjects} from '../bim-model.js';
 import {checkJSON,plain,id,text,hashJSON,clone} from '../production-data.js';
-import {solveMeshMindlinPlate} from './mesh-mindlin-plate.js';
+import {assembleMeshMindlinPlate,solveMeshMindlinPlate} from './mesh-mindlin-plate.js';
 
 const fail=m=>{throw new RangeError(m)}, sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],cross=(a,b)=>a[0]*b[1]-a[1]*b[0];
 const area=r=>r.reduce((s,p,i)=>s+cross(p,r[(i+1)%r.length]),0)/2;
@@ -27,7 +27,7 @@ function verifyBoundary(analysis,rings){
  for(const s of source){let cursor=0;for(const [a,b] of s.intervals.sort((x,y)=>x[0]-y[0])){if(Math.abs(a-cursor)*s.len>EPS)fail('原实体边界网格覆盖缺口或重叠');cursor=b;}if(Math.abs(cursor-1)*s.len>EPS)fail('原实体边界未完整覆盖');}
  return {sourceBoundaryEdgeCount:source.length,meshBoundaryEdgeCount:count,openingCount:rings.length-1,maxBoundaryDistanceM:maxDistanceM,absoluteToleranceM:EPS};
 }
-export async function runBimMeshPlateAnalysis(raw){
+async function prepareBimMeshPlate(raw){
  checkJSON(raw);plain(raw,['project','objectId','expectedProjectSHA256','geometrySource','model'],'BIM网格板分析输入');
  const project=normalizeBuildingProject(raw.project),objectId=id(raw.objectId,'板对象ID'),projectSHA256=await hashJSON(project);
  if(raw.expectedProjectSHA256!==projectSHA256)fail('当前BIM内容SHA-256不匹配；必须明确复核并重新绑定');
@@ -39,9 +39,33 @@ export async function runBimMeshPlateAnalysis(raw){
  const corner=g.profile[0],rings=[g.profile,...g.holes].map(r=>r.map(p=>sub(p,corner))),netArea=rings.reduce((s,r)=>s+area(r),0);
  if(!(netArea>0)||!close(object.quantities.area,netArea)||!close(object.quantities.netVolume,netArea*g.height))fail('实体几何和板量不一致');
  const model=clone(raw.model);if(!model||!close(model.thicknessM,g.height)||typeof model.thicknessM!=='number')fail('网格板厚与当前BIM实体不一致');
- const analysis=solveMeshMindlinPlate(model);if(!close(analysis.parameters.areaM2,netArea))fail('网格净面积与含洞实体不一致');
- const boundary=verifyBoundary(analysis,rings),origin=[building.x+corner[0],building.y+corner[1],level.elevation+g.z+g.height/2];
- const association={kind:'explicit-extruded-solid-conforming-mesh-mid-surface',objectId,objectCategory:object.category,sourceProjectKey:buildingProjectKey(project),sourceRevision:project.revision,projectSHA256,objectSHA256:await hashJSON({id:objectId,category:object.category,geometry:g,phase:object.phase,level,building}),geometrySource,frame:{origin,u:[1,0,0],v:[0,1,0],positivePressureDirection:[0,0,-1]},areaM2:netArea,volumeM3:netArea*g.height,boundary,geometrySourceVerified:false,engineeringConditionsVerified:false,completeStructureDesign:false,
- nodes:analysis.nodes.map(n=>({id:n.id,objectId,position:[origin[0]+n.xM,origin[1]+n.yM,origin[2]],deflectedPosition:[origin[0]+n.xM,origin[1]+n.yM,origin[2]-n.deflectionM]})),elements:analysis.elements.map(e=>({id:e.id,objectId,nodeIds:e.nodeIds}))};
+ const origin=[building.x+corner[0],building.y+corner[1],level.elevation+g.z+g.height/2];
+ const association={kind:'explicit-extruded-solid-conforming-mesh-mid-surface',objectId,objectCategory:object.category,sourceProjectKey:buildingProjectKey(project),sourceRevision:project.revision,projectSHA256,objectSHA256:await hashJSON({id:objectId,category:object.category,geometry:g,phase:object.phase,level,building}),geometrySource,frame:{origin,u:[1,0,0],v:[0,1,0],positivePressureDirection:[0,0,-1]},areaM2:netArea,volumeM3:netArea*g.height,geometrySourceVerified:false,engineeringConditionsVerified:false,completeStructureDesign:false};
+ return {model,association,rings};
+}
+function verifyMesh(analysis,netArea,rings){
+ if(!close(analysis.parameters.areaM2,netArea))fail('网格净面积与含洞实体不一致');
+ return verifyBoundary(analysis,rings);
+}
+/** Verify geometry without solving an isolated (possibly unsupported) plate.
+ * With explicit world elevation, check the midplane and translate world XY to
+ * the existing local boundary convention. The original mesh is never changed. */
+export async function inspectBimMeshPlateGeometry(raw,{worldElevationM}={}){
+ const {model,association,rings}=await prepareBimMeshPlate(raw),origin=association.frame.origin;
+ if(worldElevationM!==undefined){
+  if(typeof worldElevationM!=='number'||!Number.isFinite(worldElevationM)||Math.abs(worldElevationM-origin[2])>EPS)fail('分析板标高与当前BIM中面不一致');
+  // Validate the supplied model before coordinate arithmetic (no coercion).
+  assembleMeshMindlinPlate(model);
+  for(const n of model.nodes){n.xM-=origin[0];n.yM-=origin[1];}
+ }
+ const a=assembleMeshMindlinPlate(model),mesh={parameters:{areaM2:a.area},nodes:a.nodes,elements:a.elements.map(e=>({id:e.id,nodeIds:e.ids.map(i=>a.nodes[i].id)}))};
+ return {...association,boundary:verifyMesh(mesh,association.areaM2,rings),nodes:mesh.nodes.map(n=>({id:n.id,objectId:association.objectId,position:[origin[0]+n.xM,origin[1]+n.yM,origin[2]]})),elements:mesh.elements.map(e=>({...e,objectId:association.objectId})),geometryMatched:true,modelSHA256:await hashJSON(raw.model)};
+}
+export async function runBimMeshPlateAnalysis(raw){
+ const {model,association,rings}=await prepareBimMeshPlate(raw),origin=association.frame.origin,objectId=association.objectId;
+ const analysis=solveMeshMindlinPlate(model);
+ association.boundary=verifyMesh(analysis,association.areaM2,rings);
+ association.nodes=analysis.nodes.map(n=>({id:n.id,objectId,position:[origin[0]+n.xM,origin[1]+n.yM,origin[2]],deflectedPosition:[origin[0]+n.xM,origin[1]+n.yM,origin[2]-n.deflectionM]}));
+ association.elements=analysis.elements.map(e=>({id:e.id,objectId,nodeIds:e.nodeIds}));
  return {model,analysis,association,modelSHA256:await hashJSON(model),engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
 }

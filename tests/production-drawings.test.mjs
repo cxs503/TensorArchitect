@@ -26,3 +26,29 @@ test('R2007 DXF TEXT retains UTF-8, including supplementary characters and ordin
  assert.ok(inspected.styles.some(s=>s.name==='NOTO-SANS-SC'&&s.font==='NotoSansCJKsc-Regular.otf'));
  assert.ok(inspected.records.filter(r=>r.type==='TEXT').every(r=>r.style==='NOTO-SANS-SC'));
 });
+
+
+test('standalone schedule DXF exposes full input, table identity and every continued row segment',()=>{
+ const columns=Array.from({length:10},(_,i)=>({key:'c'+i,label:'C'+i})),tableId='source-table-'+'x'.repeat(140),value='Z'.repeat(1500);
+ const sheets=createProductionSheets({tables:[{id:tableId,title:'Source receiving',columns,rows:[{c0:value,c9:'end'},{c0:'second'}]}]},meta);
+ assert.ok(sheets.length>2);let continued=0;
+ for(const sheet of sheets){const text=inspectNativeDwgDXF(new TextEncoder().encode(exportProductionSheetDXF(sheet))).texts;
+  assert.ok(text.includes('INPUT SHA256 '+meta.inputSHA256));
+  const ids=text.filter(s=>s.startsWith('TABLE-ID '));assert.equal(ids.length,2);assert.equal(ids.map(s=>s.replace(/^TABLE-ID \d+\/\d+ /,'')).join(''),tableId);
+  const marks=text.filter(s=>s.startsWith('ROW '));assert.equal(marks.length,sheet.sourceReferences.length);
+  for(const [i,r] of sheet.sourceReferences.entries()){assert.ok(marks[i].startsWith('ROW '+(r.rowIndex+1)+' | LINES '+(r.lineStart+1)+'-'+(r.lineStart+r.lineCount)+'/'));assert.equal(marks[i].includes('CONT-IN'),r.lineStart>0);if(r.lineStart>0)continued++;}
+ }
+ assert.ok(continued>0);
+});
+
+const viewMeta={projectName:'Synthetic receiving',discipline:'coordination',taskId:'view-receiving',revision:2,inputSHA256:'a'.repeat(64)};
+const viewId='view-'+ 'x'.repeat(145)+'\n"\\';
+const viewResult={diagrams:[{id:viewId,title:'Measured',kind:'geometry',units:'m',lines:[{a:[-12.12345678,4.5],b:[-8.12345678,4.5]},{a:[-8.12345678,4.5],b:[-8.12345678,8.1]}]},{id:'network',title:'System',nodes:Array.from({length:18},(_,i)=>({id:'n'+i,label:'node '+i})),edges:[{from:'n0',to:'n1'},{from:'n0',to:'n17'}]}]};
+function viewTexts(s){const p=exportProductionSheetDXF(s).trimEnd().split('\n'),out=[];for(let i=0;i<p.length;i+=2)if(p[i]==='1')out.push(p[i+1]);return out;}
+test('every sheet binds full digest; non-table views bind reversible ID and page',()=>{
+ const sheets=createProductionSheets(viewResult,viewMeta);assert.equal(sheets.filter(s=>s.kind==='measured-geometry').length,1);assert.equal(sheets.filter(s=>s.kind==='system-schematic').length,2);
+ for(const s of sheets){const t=viewTexts(s);assert.equal(t.filter(x=>x==='INPUT SHA256 '+viewMeta.inputSHA256).length,1);if(s.kind==='schedule')continue;const id=JSON.parse(t.filter(x=>x.startsWith('VIEW-ID ')).map(x=>x.replace(/^VIEW-ID \d+\/\d+ /,'')).join(''));assert.equal(id,s.kind==='measured-geometry'?viewId:'network');assert.ok(t.includes('VIEW '+s.kind+' PAGE '+(s.kind==='measured-geometry'?1:s.title.endsWith('2')?2:1)));}
+});
+test('measured geometry control reconstructs source metres from native CAD coordinates',()=>{
+ const s=createProductionSheets(viewResult,viewMeta)[0], t=viewTexts(s),mark=t.find(x=>x.startsWith('SOURCE CONTROL M '));assert.ok(mark);const m=mark.match(/^SOURCE CONTROL M ([^ ]+) PAPER MM ([^ ]+) SCALE 1:(\d+)$/),origin=m[1].split(',').map(Number),paper=m[2].split(',').map(Number),scale=Number(m[3]);assert.deepEqual(origin,s.sourceReferences[0].sourceOrigin);assert.deepEqual(paper,s.sourceReferences[0].paperOriginMm.map(x=>Number(x.toFixed(8))));const p=s.primitives.filter(p=>p.type==='line'&&p.layer==='GEOMETRY');for(const [i,l] of p.entries())for(const k of ['a','b'])for(let j=0;j<2;j++)assert.ok(Math.abs(origin[j]+(l[k][j]-paper[j])*scale/1000-viewResult.diagrams[0].lines[i][k][j])<1e-7);assert.equal(s.engineeringApproved,false);
+});

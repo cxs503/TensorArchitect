@@ -1,0 +1,73 @@
+{
+  "sourcePins": {
+    "analysis/calculation-4.json": "f930b159cab115239e2014e70da02d9152c33d0a7a59dc5d9d8be748ec82f8c3",
+    "trial/receipt.json": "6737ce8860815564f67b9f8c0f01ddbb9c130cccba69f7cfd7de542867ae352c",
+    "joint/receipt.json": "dc8ab981fb05b9c047d332f17d7e3dfef4748b07e9df5f42dd780f604b0ab993"
+  },
+  "sourceModelSHA256": "7234e0a39ce6b34b7a28b832c21ad142676df026bfe7eaf92c09487ede5db812",
+  "trialSHA256": "cdca5a61e5185c29b66df1e45fd002c7fc8ad6f8ab3c0f9b5dcfdd966bc24780",
+  "nodes": 80,
+  "members": 160,
+  "longitudinalEnds": 1280,
+  "collinearBarPairs": 448,
+  "unmatchedEnds": 384,
+  "nodesWithOverlaps": 64,
+  "overlapsMapped": 1440,
+  "minEndGapMm": 40,
+  "maxEndGapMm": 40,
+  "maxIndependentSetbackErrorMm": 0,
+  "cadReadback": {
+    "nodes": 80,
+    "gapWitnesses": 448,
+    "editedReopened": true
+  },
+  "engineeringApproved": false,
+  "adoptionAllowed": false,
+  "limitations": "Diagnostic fixed axis-aligned public frame only; gap is not anchorage length, matching is not continuity or approved splice; no rebar modification, design or solid IFC; actual project denominator unknown.",
+  "files": {
+    "nodes.csv": "95e7c4d478e0f3d90c820c1cd993d3c5526ef76d49adcc7061c1835322c938f2",
+    "node-review-edited.dxf": "1948c90b833936b82b7386fc97b2fe5b3c0e7d9d2482c753549cdd2fc8af8660",
+    "terminations.csv": "186c327aff434063f210dcf810a7f904d8fdc4de0a2f43144f29012b2f046f8b",
+    "node-review.dxf": "8f312dcb41dd13cfdffc73e3b905b71f1e17adf0e0fa43c7dc3bf89c0224944b",
+    "collinear-discontinuities.csv": "8bcceb81b5905184cd913a4dfe39ab6444ef1c717feddba23a53590dede994bf",
+    "issues-by-node.csv": "848f1488e44048eb3e26899c854a20f4238e1f0340b3461ec11c4a170b3defdc"
+  },
+  "base": "e7198b11eb9734bc6df41fb95e2804e170ccecde",
+  "priorHead": "e387256c947635744d57378ea7318a18afd84fde",
+  "sourceCommit": "7def6b41b4384778b2181b46bdc8aa9e851042ee",
+  "sourceBlob": "a09cfae63f3083e5df4f188ffd200a98f47f3759",
+  "claim": 7680301280,
+  "negative": {
+    "stale-analysis": {
+      "exit": 1,
+      "outputExists": false,
+      "lastError": "ValueError: wrong pin analysis/calculation-4.json"
+    },
+    "altered-trial": {
+      "exit": 1,
+      "outputExists": false,
+      "lastError": "ValueError: wrong trial file candidate-geometry.json"
+    },
+    "missing-joint": {
+      "exit": 1,
+      "outputExists": false,
+      "lastError": "FileNotFoundError: missing joint-issues.csv"
+    },
+    "wrong-receipt": {
+      "exit": 1,
+      "outputExists": false,
+      "lastError": "ValueError: wrong pin joint/receipt.json"
+    }
+  },
+  "environment": {
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "ezdxf": "1.4.4"
+  },
+  "localFullRootRun": false,
+  "localPlanChecksRun": false,
+  "nativeWorktree": false,
+  "sourceScope": "Public retained four-storey frame only; no actual engineering inputs. Native git DNS failed; exact remote source blob matches local script.",
+  "command": "python frame-rc-joint-topology.py <fixture-root> <new-output>"
+}

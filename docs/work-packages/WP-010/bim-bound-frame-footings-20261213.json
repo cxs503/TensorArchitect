@@ -1,0 +1,54 @@
+{
+  "frameEndpointAndFootingCenterMaxErrorM": 0,
+  "footingSolidVolumeM3": 2,
+  "plateLoadN": 7000,
+  "appliedVerticalLoadN": 11000,
+  "footingReactionN": 10999.99999999999,
+  "balanceErrorN": 9.094947017729282e-12,
+  "resultExecution": {
+    "freeDofs": 96,
+    "freeBackwardError": 2.214957043408384e-14,
+    "forceResidual": 1.0007348485239416e-15,
+    "momentResidual": 1.1296987836197125e-15,
+    "energyResidual": 1.0178525737119595e-16,
+    "structuralEnergyJ": 0.04073174346309634,
+    "soilEnergyJ": 0.5046434185686386,
+    "externalWorkJ": 1.0907503240634697,
+    "globalForceErrorN": [
+      -2.2016166667526704e-11,
+      5.073275133327115e-12,
+      -6.110667527536862e-12
+    ],
+    "globalMomentErrorNm": [
+      2.7284841053187847e-12,
+      -8.640199666842818e-12,
+      5.129413907511982e-10
+    ]
+  },
+  "projectSHA256": "0484e8cc2020b6e82b57249512edffbd3562ac0602b3469687a5086b5036f086",
+  "inputSHA256": "83b4a939502e9cd195f76ea324b1de4733d457ce067ff8d6efd2238c15a84d3b",
+  "modelSHA256": "e30a8286005763de70dad095537e09b12b17ad5103452965aab000cd1793da29",
+  "coverage": {
+    "members": 16,
+    "footings": 4,
+    "plates": 2,
+    "wallsNotBound": 2,
+    "unrepresentedOrUnverifiedObjects": 32
+  },
+  "tests": {
+    "focused": 2,
+    "regression": 49,
+    "negative": 8,
+    "planCheck": "passed (non-PR scope)",
+    "planRender": "passed"
+  },
+  "base": "cf87a7a1517d8deb3ff05be5a6e7f6f38e38a422",
+  "sourceArtifact": 16672363395,
+  "sourceArtifactSHA256": "cd237e35c877e08eb00844bef3462ee93e4d69bda6b2588c33cad249b715d68d",
+  "engineeringApproved": false,
+  "limitations": [
+    "BIM frame axis endpoints only; effective stiffness, section orientation, materials and loads not independently verified.",
+    "Footing plan and top reference plane verified; the existing rigid Winkler model does not represent footing depth, top-to-soil offsets, bearing layer or soil/contact-plane geometry.",
+    "Wall geometry remains unverified. Explicit connections only; no inference or approval of whole building scope."
+  ]
+}

@@ -22,7 +22,7 @@ function newSheet(meta,title,kind,scaleLabel='示意 / 表格'){
   box(sheet,10,10,400,277,'FRAME');box(sheet,10,10,400,25,'FRAME');
   for(const x of [230,330])line(sheet,[x,10],[x,35],'FRAME');
   label(sheet,fit(meta.projectName??'设计生产工作区',210,3.3),15,27,3.3);label(sheet,fit('专业：'+meta.discipline+'  任务：'+meta.taskId,210,2.7),15,19,2.7);
-  label(sheet,'输入 '+meta.inputSHA256?.slice(0,20),15,12.5,2.2);label(sheet,fit('版次 '+meta.revision+' · '+scaleLabel,90,2.7),235,27,2.7);
+  label(sheet,'输入 '+meta.inputSHA256?.slice(0,20),15,12.5,2.2);label(sheet,'INPUT SHA256 '+meta.inputSHA256,LEFT,39,2.2,'NOTE');label(sheet,fit('版次 '+meta.revision+' · '+scaleLabel,90,2.7),235,27,2.7);
   label(sheet,'设计阶段成果 / 待专业校审',235,18,2.6,'NOTE');label(sheet,'TensorArchitect',335,27,3);
   label(sheet,fit(title,390,4.3),LEFT,273,4.3);sheet.fullTextLocation='完整项目名、图名和任务编号见 drawing-index.json；节点全称见节点表。';return sheet;
 }
@@ -33,7 +33,12 @@ function tableSheets(table,meta){
   const output=[];
   for(let gi=0;gi<groups.length;gi++){
     const group=groups[gi],width=(RIGHT-LEFT)/group.length;let sheet,y;
-    function begin(){if(output.length>=400)throw new RangeError('单表出图超过400页，请拆分任务');sheet=newSheet(meta,table.title+(groups.length>1?' · 列组 '+(gi+1):''),'schedule');output.push(sheet);y=TOP;const headers=group.map(c=>wrap(c.label+(c.unit?' / '+c.unit:''),width-4,2.7)),h=Math.max(14,Math.max(...headers.map(r=>r.length))*3.6+5);if(h>180)throw new RangeError('列标题过长，需缩短标题并将完整说明列入表内');box(sheet,LEFT,y-h,RIGHT-LEFT,h);group.forEach((c,i)=>{if(i)line(sheet,[LEFT+i*width,y],[LEFT+i*width,y-h]);headers[i].forEach((s,k)=>label(sheet,s,LEFT+i*width+2,y-4-k*3.6));});y-=h;}
+    function begin(){if(output.length>=400)throw new RangeError('单表出图超过400页，请拆分任务');sheet=newSheet(meta,table.title+(groups.length>1?' · 列组 '+(gi+1):''),'schedule');output.push(sheet);y=TOP;
+      // Visible native text on every schedule sheet, including standalone DXF.
+      // The metadata remains the machine contract; these are additive receiving marks.
+      const tableIdLines=wrap(table.id,320,2);
+      tableIdLines.forEach((part,i)=>label(sheet,'TABLE-ID '+(i+1)+'/'+tableIdLines.length+' '+part,LEFT,266-i*4,2,'NOTE'));
+      const headers=group.map(c=>wrap(c.label+(c.unit?' / '+c.unit:''),width-4,2.7)),h=Math.max(14,Math.max(...headers.map(r=>r.length))*3.6+5);if(h>180)throw new RangeError('列标题过长，需缩短标题并将完整说明列入表内');box(sheet,LEFT,y-h,RIGHT-LEFT,h);group.forEach((c,i)=>{if(i)line(sheet,[LEFT+i*width,y],[LEFT+i*width,y-h]);headers[i].forEach((s,k)=>label(sheet,s,LEFT+i*width+2,y-4-k*3.6));});y-=h;}
     begin();
     if(!table.rows.length){label(sheet,'当前输入没有明细行。',LEFT+3,y-8);sheet.sourceReferences.push({tableId:table.id,emptyTable:true,rowCount:0,columnKeys:group.map(c=>c.key)});continue;}
     for(let ri=0;ri<table.rows.length;ri++){
@@ -43,11 +48,20 @@ function tableSheets(table,meta){
         let capacity=Math.floor((y-BOTTOM-5)/3.6);if(capacity<1){begin();capacity=Math.floor((y-BOTTOM-5)/3.6);}
         const count=Math.min(length-start,capacity,12),h=count*3.6+4;box(sheet,LEFT,y-h,RIGHT-LEFT,h);
         group.forEach((c,i)=>{if(i)line(sheet,[LEFT+i*width,y],[LEFT+i*width,y-h]);for(let k=0;k<count;k++)if(cells[i][start+k]!==undefined)label(sheet,cells[i][start+k],LEFT+i*width+2,y-3.5-k*3.6);});
+        // Existing 4 mm bottom padding leaves a dedicated 2 mm receiving mark
+        // below the last data baseline, without changing any cell or pagination.
+        label(sheet,'ROW '+(ri+1)+' | LINES '+(start+1)+'-'+(start+count)+'/'+length+' | GROUP '+(gi+1)+'/'+groups.length+(start>0?' | CONT-IN':'')+(start+count<length?' | CONT-OUT':''),LEFT+2,y-h+0.6,2,'NOTE');
         sheet.sourceReferences.push({tableId:table.id,rowIndex:ri,lineStart:start,lineCount:count,columnKeys:group.map(c=>c.key)});y-=h;start+=count;
       }
     }
   }
   return output;
+}
+// Encode the complete view ID reversibly; no reliance on shortened title or sidecar.
+function viewIdentity(sheet,diagram,page){
+  const parts=wrap(JSON.stringify(diagram.id),320,2);
+  parts.forEach((part,i)=>label(sheet,'VIEW-ID '+(i+1)+'/'+parts.length+' '+part,LEFT,266-i*4,2,'NOTE'));
+  label(sheet,'VIEW '+sheet.kind+' PAGE '+page,LEFT,249,2,'NOTE');
 }
 function geometrySheets(diagram,meta){
   if(diagram.units!=='m')throw new TypeError('几何图须明确输入单位 m');
@@ -61,10 +75,12 @@ function geometrySheets(diagram,meta){
   const view={x:30,y:75,width:360,height:165},required=Math.max((max[0]-min[0])*1000/view.width,(max[1]-min[1])*1000/view.height,1),scale=[1,2,5,10,20,25,50,75,100,150,200,250,500,1000,2000,5000,10000,50000,100000,500000,1000000].find(x=>x>=required);
   if(!scale)throw new RangeError('几何图范围过大');const s=newSheet(meta,diagram.title,'measured-geometry','1:'+scale),factor=1000/scale;
   const offset=[view.x+(view.width-(max[0]-min[0])*factor)/2,view.y+(view.height-(max[1]-min[1])*factor)/2],map=p=>p.map((v,i)=>(v-min[i])*factor+offset[i]);
+  viewIdentity(s,diagram,1);
+  label(s,'SOURCE CONTROL M '+min.map(fmt).join(',')+' PAPER MM '+offset.map(fmt).join(',')+' SCALE 1:'+scale,LEFT,67,2.2,'NOTE');
   input.forEach(l=>line(s,map(l.a),map(l.b),'GEOMETRY'));
   circles.forEach(c=>s.primitives.push({type:'circle',center:map(c.center),radius:c.radius*factor,layer:'GEOMETRY'}));
   for(const d of dimensions){const a=map(d.a),b=map(d.b),da=map(d.da),db=map(d.db);line(s,a,da);line(s,b,db);line(s,da,db);for(const p of [da,db])line(s,[p[0]-1.1,p[1]-1.1],[p[0]+1.1,p[1]+1.1]);const value=fmt(d.length*1000),x=(da[0]+db[0])/2,y=(da[1]+db[1])/2;label(s,value,Math.min(390-units(value)*2.5,Math.max(LEFT,x-units(value)*1.25)),y+3,2.5);}
-  s.sourceReferences.push({diagramId:diagram.id,sourceUnit:'m',sourceOrigin:min,scale,sourceLineCount:input.length,sourceCircleCount:circles.length,dimensions:dimensions.map(d=>({a:d.a,b:d.b,lengthMm:d.length*1000})),notes});
+  s.sourceReferences.push({diagramId:diagram.id,sourceUnit:'m',sourceOrigin:min,paperOriginMm:offset,scale,sourceLineCount:input.length,sourceCircleCount:circles.length,dimensions:dimensions.map(d=>({a:d.a,b:d.b,lengthMm:d.length*1000})),notes});
   notes.slice(0,3).forEach((v,i)=>label(s,fit(v,390,2.5),LEFT,61-i*4,2.5,'NOTE'));
   label(s,'坐标原点 m：'+min.map(x=>fmt(x)).join(', ')+'；尺寸标注 mm；原始坐标见任务结果。',LEFT,42,2.5);return [s];
 }
@@ -76,6 +92,7 @@ function graphSheets(diagram,meta){
   const output=[],perPage=16,pageFor=new Map(nodes.map((n,i)=>[n.id,Math.floor(i/perPage)+1]));
   for(let start=0;start<nodes.length;start+=perPage){
     const page=start/perPage+1,s=newSheet(meta,diagram.title+' · 系统 '+page,'system-schematic','不按比例'),local=nodes.slice(start,start+perPage),positions=new Map();
+    viewIdentity(s,diagram,page);
     local.forEach((n,i)=>{const col=i%4,row=Math.floor(i/4),x=22+col*97,y=220-row*48;positions.set(n.id,[x+41,y+12]);});
     for(const e of edges){const a=positions.get(e.from),b=positions.get(e.to);if(!a||!b)continue;const d=[b[0]-a[0],b[1]-a[1]],length=Math.hypot(...d);if(length===0)continue;
       const unit=d.map(v=>v/length),end=b.map((v,i)=>v-unit[i]*15);line(s,a,end,'SYSTEM');const normal=[-unit[1],unit[0]];for(const sign of [-1,1])line(s,end,end.map((v,i)=>v-unit[i]*3+normal[i]*sign*1.5),'SYSTEM');

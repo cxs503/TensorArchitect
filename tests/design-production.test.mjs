@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
-import {createDesignProduction,normalizeDesignProduction,createProductionTask,createProductionExample,runDesignProduction,createProductionDelivery,listProductionTools} from '../dist/core/design-production.js';
+import {createDesignProduction,normalizeDesignProduction,createProductionTask,createProductionExample,runDesignProduction,createProductionDelivery,listProductionTools,prepareProductionTaskBatch,runProductionTaskBatch,PRODUCTION_TASK_BATCH_LIMIT} from '../dist/core/design-production.js';
 import {createStructuralDesignExample} from '../dist/core/structural-design.js';
 import {productionOutputUnit,productionInputUnit,runProductionTool} from '../dist/core/production-tools.js';
 import {readBCFArchive} from '../dist/core/bim-exchange.js';
@@ -174,4 +174,35 @@ test('source footprint production DAG blocks mismatched, absent, pending or supe
  }
  const w=sourceFootprintWorkspace();w.tasks[0].input.sourceFootprint.annotationAreaM2=18;const r=await runDesignProduction(w,time);
  assert.deepEqual(r.tasks.map(t=>t.status),['requires-correction','blocked']);near(r.tasks[0].result.results.rooms[0].measuredAreaM2,15);assert.equal(r.tasks[0].result.results.rooms[0].areaM2,null);
+});
+
+
+test('bounded production batch executes a cross-catalog dependency with unchanged legacy digests and exact scope',async()=>{
+ const w=createDesignProduction(),producer=rcTask('producer'),consumer=rcTask('consumer');
+ consumer.bindings=[fromTask(['momentDesignKNm'],'producer',['results','selected','capacityKNm'],'kN·m')];
+ const original={...w,tasks:[consumer,producer]},legacy=await runDesignProduction(original,time);reviewed(original,legacy,'consumer');
+ const fillers=Array.from({length:63},(_,i)=>({...rcTask('unselected-'+i),enabled:false}));
+ const catalog={...original,tasks:[consumer,...fillers,producer]},before=structuredClone(catalog);
+ assert.throws(()=>normalizeDesignProduction(catalog),/超限/);
+ const preview=await prepareProductionTaskBatch(catalog,['consumer']);assert.equal(preview.receipt.catalogTaskCount,65);assert.deepEqual(preview.receipt.selectedTaskIds,['consumer']);assert.deepEqual(preview.receipt.dependencyOnlyTaskIds,['producer']);assert.equal(preview.receipt.excludedTaskIds.length,63);assert.equal(preview.receipt.completeCatalogScope,false);
+ const execution=await runProductionTaskBatch(catalog,['consumer'],{...time,expectedCatalogSHA256:preview.receipt.catalogSHA256,expectedSelectionSHA256:preview.receipt.selectionSHA256});
+ assert.deepEqual(catalog,before);assert.deepEqual(execution.report.tasks,legacy.tasks);assert.equal(execution.report.reviews[0].status,'current-record');assert.equal(execution.receipt.workspaceSHA256,execution.report.workspaceSHA256);assert.match(execution.receipt.reportSHA256,/^[a-f0-9]{64}$/);assert.equal(execution.report.readyForConstruction,false);
+ const changed=structuredClone(catalog);changed.tasks[1].title='Changed unselected task';await assert.rejects(runProductionTaskBatch(changed,['consumer'],{...time,expectedCatalogSHA256:preview.receipt.catalogSHA256,expectedSelectionSHA256:preview.receipt.selectionSHA256}),/已变更/);
+ await assert.rejects(runProductionTaskBatch(catalog,['producer'],{...time,expectedCatalogSHA256:preview.receipt.catalogSHA256,expectedSelectionSHA256:preview.receipt.selectionSHA256}),/选择已变更/);
+ const failed=structuredClone(catalog);failed.tasks.at(-1).enabled=false;const p=await prepareProductionTaskBatch(failed,['consumer']);const f=await runProductionTaskBatch(failed,['consumer'],{...time,expectedCatalogSHA256:p.receipt.catalogSHA256,expectedSelectionSHA256:p.receipt.selectionSHA256});assert.equal(taskBy(f.report,'consumer').status,'blocked');assert.equal(taskBy(f.report,'consumer').result,null);
+});
+
+test('bounded production batch refuses invalid unselected tasks, cycles, missing dependencies and oversize closures',async()=>{
+ const w=createDesignProduction();w.tasks=Array.from({length:65},(_,i)=>rcTask('t-'+i));
+ for(let i=1;i<w.tasks.length;i++)w.tasks[i].dependsOn=['t-'+(i-1)];
+ assert.equal((await prepareProductionTaskBatch(w,['t-63'])).workspace.tasks.length,PRODUCTION_TASK_BATCH_LIMIT);
+ await assert.rejects(prepareProductionTaskBatch(w,['t-64']),/闭包超过/);
+ await assert.rejects(prepareProductionTaskBatch(w,['missing']),/不存在/);
+ await assert.rejects(prepareProductionTaskBatch(w,['t-0','t-0']),/重复/);
+ await assert.rejects(prepareProductionTaskBatch(w,[]),/至少/);
+ const cycle=structuredClone(w);cycle.tasks[0].dependsOn=['t-64'];await assert.rejects(prepareProductionTaskBatch(cycle,['t-0']),/环/);
+ const bad=structuredClone(w);bad.tasks[64].dependsOn=['missing'];await assert.rejects(prepareProductionTaskBatch(bad,['t-0']),/依赖无效/);
+ const invalid=structuredClone(w);invalid.tasks[64].toolId='unknown-tool';await assert.rejects(prepareProductionTaskBatch(invalid,['t-0']),/尚未实现/);
+ const dup=structuredClone(w);dup.tasks[64].id='t-0';await assert.rejects(prepareProductionTaskBatch(dup,['t-0']),/重复/);
+ const over=structuredClone(w);over.tasks=Array.from({length:513},(_,i)=>rcTask('t-'+i));await assert.rejects(prepareProductionTaskBatch(over,['t-0']),/超限/);
 });
