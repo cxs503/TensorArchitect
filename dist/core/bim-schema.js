@@ -30,6 +30,13 @@ const color=(v,label)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v.toLowerC
 const ref=(v,map,label)=>{if(v==null)return null;const key=id(v,label);if(!map.has(key))fail(label+' 引用了不存在的对象 '+key);return key;};
 const iso=(v,label)=>{const s=text(v,label,40);if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(s)||!Number.isFinite(Date.parse(s)))fail(label+' 必须为 UTC ISO 时间');const canonical=new Date(s).toISOString();if(canonical.slice(0,19)!==s.slice(0,19))fail(label+' 不是有效日历时间');return canonical;};
 
+/** Explicit review-only markers constrain costing, not geometry or approval.
+ * A legacy object without a marker keeps the existing treatment; any non-true
+ * QuantityEligible declaration (including a conflicting set) is restrictive. */
+export function isQuantityReviewOnly(object){
+  return !!object&&(object.category==='covering'||object.quantityEligible===false||(Array.isArray(object.properties)&&object.properties.some(p=>p?.name==='QuantityEligible'&&(p.type!=='boolean'||p.value!==true))));
+}
+
 export function normalizeBimProperties(input=[]){
   const seen=new Set();return array(input,'属性',200).map(v=>{keys(v,['set','name','type','value','unit'],'属性');const set=text(v.set,'属性集',120),name=text(v.name,'属性名',120),key=JSON.stringify([set,name]);if(seen.has(key))fail('属性集内属性重名 '+set+'.'+name);seen.add(key);const type=choice(v.type,['text','number','boolean'],'属性值类型');const value=type==='text'?text(v.value,'属性值',4000,true):type==='boolean'?boolean(v.value,'属性值'):num(v.value,'属性值',-1e15,1e15);return {set,name,type,value,unit:text(v.unit??'','属性单位',80,true)};});
 }

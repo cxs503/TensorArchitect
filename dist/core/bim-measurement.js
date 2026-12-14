@@ -7,6 +7,7 @@
  */
 import {normalizeBuildingProject,buildingProjectKey} from './building-project.js';
 import {listBimObjects,BIM_CATEGORIES} from './bim-model.js';
+import {isQuantityReviewOnly} from './bim-schema.js';
 import {stableEngineeringHash} from './bim-engineering-math.js';
 
 export const BIM_MEASUREMENT_DEFAULT_PRIORITY = Object.freeze(['foundation','column','beam','slab','wall']);
@@ -103,7 +104,7 @@ function subtractConvex(first,second,context){
 function prepareObject(object,index,context){
   const row={id:object.id,name:object.name,category:object.category,levelId:object.levelId,materialId:object.materialId,phase:object.phase,priorityIndex:index,physical:object.category!=='space'&&!object.assembly&&object.phase!=='demolished',rawVolume:object.quantities.netVolume,grossVolume:object.quantities.grossVolume,deductedVolume:null,measuredNetVolume:null,status:'measured',method:'polyhedral-convex-difference',diagnostics:[]};
   if(!row.physical){row.status='excluded';row.method=null;row.diagnostics.push({code:object.category==='space'?'non-physical-space':object.assembly?'assembly-container':'demolished-phase'});return {object,row,parts:[],index};}
-  if(object.category==='covering'){row.status='unsupported';row.method=null;row.diagnostics.push({code:'review-only-covering',message:'装修候选不可正式计量'});return {object,row,parts:[],index};}
+  if(isQuantityReviewOnly(object)){row.status='unsupported';row.method=null;row.diagnostics.push({code:object.category==='covering'?'review-only-covering':'review-only-object',message:'待审构件不可正式计量'});return {object,row,parts:[],index};}
   if(object.geometry?.transverseBores){row.method='analytic-transverse-bores';return {object,row,parts:[],index};}
   if(object.geometry?.kind==='segment'&&object.geometry.section==='circle'){row.status='unsupported';row.method=null;row.diagnostics.push({code:'analytic-circle-not-supported',message:'圆形截面的规范原始体积为解析值；未使用显示分面冒充精确布尔扣减。'});return {object,row,parts:[],index};}
   let parts=[];
@@ -184,6 +185,7 @@ export function priceBimMeasurement(input,report){
   if(!Array.isArray(report.rows)||report.rows.length!==objects.length)throw new RangeError('计量报告未完整对应当前原生构件');
   for(const row of report.rows){const object=byId.get(row.id);if(!object||measured.has(row.id)||!['measured','unsupported','blocked','excluded'].includes(row.status))throw new RangeError('计量报告构件不匹配');
     if(typeof row.rawVolume!=='number'||!Number.isFinite(row.rawVolume)||Math.abs(row.rawVolume-object.quantities.netVolume)>Math.max(1e-10,object.quantities.netVolume*1e-8))throw new RangeError('计量报告原始体积不匹配');
+    if(row.status==='measured'&&isQuantityReviewOnly(object))throw new RangeError('待审构件不可使用标记为已计量的旧报告或修改报告');
     if(row.status==='measured'&&(!Number.isFinite(row.measuredNetVolume)||!Number.isFinite(row.deductedVolume)||row.measuredNetVolume<0||row.deductedVolume<0||Math.abs(row.measuredNetVolume+row.deductedVolume-row.rawVolume)>Math.max(1e-10,row.rawVolume*1e-8)))throw new RangeError('计量报告扣减体积无效');measured.set(row.id,row);
   }
   const rows=(project.bim?.engineering?.lifecycle.costItems??[]).map(item=>{
@@ -194,6 +196,7 @@ export function priceBimMeasurement(input,report){
     if(!selected.length)diagnose('no-object-selection','此清单行未关联构件。');
     const missing=selected.filter(v=>!v.object||!v.measurement).map(v=>v.id);if(missing.length)diagnose('outside-measurement-scope','此清单行含外部参考或本报告未计量的构件。',missing);
     const unknown=selected.filter(v=>v.measurement&&v.measurement.status!=='measured').map(v=>v.id);if(unknown.length)diagnose('unknown-measured-quantity','此清单行包含不支持、待复核或非实体计量对象；未用已知子集替代完整清单数量。',unknown);
+    const reviewOnly=selected.filter(v=>isQuantityReviewOnly(v.object)).map(v=>v.id);if(reviewOnly.length)diagnose('review-only-objects','待审构件不可正式套价。',reviewOnly);
     const layered=selected.filter(v=>v.object?.materialLayers?.length>1).map(v=>v.id);if(layered.length)diagnose('layer-volume-basis-unsupported','此清单行包含复合材料分层实体，当前扣减只计算整体实体，无法确定每层应扣体积。',layered);
     const materials=new Set(selected.filter(v=>v.object).map(v=>v.object.materialLayers?.length===1?v.object.materialLayers[0].materialId:v.object.materialId??null));
     if(materials.size>1)diagnose('mixed-material-basis','此清单行混合不同或未明确的材料口径，未以同一体积单价自动合并套价。',item.objectIds);

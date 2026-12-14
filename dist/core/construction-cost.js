@@ -1,6 +1,7 @@
 /** Explicit, revision-bound project costing. Amounts are not code-compliance results. */
 import {normalizeBuildingProject,buildingProjectKey} from './building-project.js';
 import {listBimObjects} from './bim-model.js';
+import {isQuantityReviewOnly} from './bim-schema.js';
 import {calculateCostItems} from './bim-lifecycle.js';
 import {normalizeLifecycle} from './bim-engineering-schema.js';
 import {stableEngineeringHash} from './bim-engineering-math.js';
@@ -74,9 +75,9 @@ function allocatedVolume(project,item,objects,measurement){
 
 /** knownCost is a subtotal; totalCost and remaining are null until the declared scope is complete. */
 export function calculateConstructionBudget(project,input={},options={}){
-  const p=normalizeBuildingProject(project),projectKey=buildingProjectKey(p),budget=normalizeConstructionBudget(input,p,{sourceProjectKey:options.sourceProjectKey}),objects=options.objects??listBimObjects(p);
+  const p=normalizeBuildingProject(project),projectKey=buildingProjectKey(p),budget=normalizeConstructionBudget(input,p,{sourceProjectKey:options.sourceProjectKey}),nativeObjects=listBimObjects(p),objects=options.objects??nativeObjects;
   const raw=calculateCostItems(lifecycle(budget.items.map(core)),objects),byId=new Map(raw.rows.map(row=>[row.id,row]));
-  const reviewOnlyIds=new Set((p.bim?.elements??[]).filter(o=>o.category==='covering').map(o=>o.id));
+  const reviewOnlyIds=new Set([...nativeObjects,...objects].filter(isQuantityReviewOnly).map(o=>o.id));
   const rows=budget.items.map(item=>{
     const result=byId.get(item.id),reasons=[],add=(code,message)=>reasons.push({code,message});
     let quantity=result.baseQuantity;
@@ -88,7 +89,7 @@ export function calculateConstructionBudget(project,input={},options={}){
       const allocated=allocatedVolume(p,item,objects,options.measurement);quantity=allocated.quantity;reasons.push(...allocated.reasons);
     }
     const reviewOnlyRefs=item.objectIds.filter(id=>reviewOnlyIds.has(id));
-    if(reviewOnlyRefs.length){quantity=null;add('review-only-objects','清单含待审装修饰面，未计入正式预算。');}
+    if(reviewOnlyRefs.length){quantity=null;add('review-only-objects','清单含不可正式计量的待审构件，未计入正式预算。');}
     if(!compatibleUnit(item.quantitySource,item.unit)){add('quantity-unit-mismatch','自动数量来源与单位不一致；未进行隐式换算。');quantity=null;}
     if(result.missingObjectIds.length)add('missing-objects','清单关联的构件不存在：'+result.missingObjectIds.join(', '));
     if(quantity===null)add('quantity-unknown','本清单的完整数量未知。');
@@ -114,7 +115,7 @@ export function calculateConstructionBudget(project,input={},options={}){
   if(!rows.length)missing.push({code:'no-cost-items',message:'尚无工程预算清单。'});
   if(!budget.scope)missing.push({code:'scope-missing',message:'尚未说明预算包含与排除的费用范围。'});
   if(!budget.scopeDeclaredComplete)missing.push({code:'scope-unconfirmed',message:'预算范围尚未声明完整。'});
-  if(budget.scopeDeclaredComplete&&reviewOnlyIds.size)missing.push({code:'review-only-scope-unresolved',message:'当前模型含待审装修饰面，未确认适用计价范围，不得声明完整预算；已计算独立清单小计仍保留。',objectIds:[...reviewOnlyIds]});
+  if(budget.scopeDeclaredComplete&&reviewOnlyIds.size)missing.push({code:'review-only-scope-unresolved',message:'当前模型含不可正式计量的待审构件，未确认适用计价范围，不得声明完整预算；已计算独立清单小计仍保留。',objectIds:[...reviewOnlyIds]});
   if(budget.scopeDeclaredComplete&&budget.sourceProjectKey!==projectKey)missing.push({code:'budget-scope-stale',message:'预算范围完整声明未绑定当前项目，需核对新增、删除及变更对象后重新确认。'});
   for(const discipline of byDiscipline.filter(row=>row.required&&!row.rowCount))missing.push({code:'discipline-cost-missing',discipline:discipline.id,message:'所要求专业尚未提供清单；不能视为零成本。'});
   if(rows.some(row=>row.currency!==budget.currency))missing.push({code:'currency-mismatch',message:'清单存在其他币种，未换汇或合并为预算总价。'});
