@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/mnt/data/joint_replay_20261215/scripts/structural-detailing/frame-rc-joint-receipt.py", line 102, in <module>
+    if __name__=='__main__': run(*sys.argv[1:])
+                             ~~~^^^^^^^^^^^^^^^
+  File "/mnt/data/joint_replay_20261215/scripts/structural-detailing/frame-rc-joint-receipt.py", line 67, in run
+    out=Path(output); need(not out.exists(),'output exists'); g,bars=load(folder)
+                                                                     ~~~~^^^^^^^^
+  File "/mnt/data/joint_replay_20261215/scripts/structural-detailing/frame-rc-joint-receipt.py", line 45, in load
+    for n,h in r['files'].items(): need(sha(p/n)==h,'modified '+n)
+                                   ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/joint_replay_20261215/scripts/structural-detailing/frame-rc-joint-receipt.py", line 14, in need
+    raise ValueError(msg)
+ValueError: modified candidate-geometry.json
