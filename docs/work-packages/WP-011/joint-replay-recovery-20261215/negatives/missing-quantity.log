@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/mnt/data/joint_replay_20261215/scripts/structural-detailing/frame-rc-joint-receipt.py", line 102, in <module>
+    if __name__=='__main__': run(*sys.argv[1:])
+                             ~~~^^^^^^^^^^^^^^^
+  File "/mnt/data/joint_replay_20261215/scripts/structural-detailing/frame-rc-joint-receipt.py", line 67, in run
+    out=Path(output); need(not out.exists(),'output exists'); g,bars=load(folder)
+                                                                     ~~~~^^^^^^^^
+  File "/mnt/data/joint_replay_20261215/scripts/structural-detailing/frame-rc-joint-receipt.py", line 45, in load
+    for n,h in r['files'].items(): need(sha(p/n)==h,'modified '+n)
+                                        ~~~^^^^^
+  File "/mnt/data/joint_replay_20261215/scripts/structural-detailing/frame-rc-joint-receipt.py", line 18, in sha
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+                          ~~~~~~~~~~~~^^
+  File "/usr/lib/python3.13/pathlib/_abc.py", line 625, in read_bytes
+    with self.open(mode='rb') as f:
+         ~~~~~~~~~^^^^^^^^^^^
+  File "/usr/lib/python3.13/pathlib/_local.py", line 539, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/data/joint_replay_20261215/negatives/missing-quantity/candidate-quantity.csv'
