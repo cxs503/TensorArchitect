@@ -259,6 +259,21 @@ jobs:
           python -m unittest discover -s tests -p test_production_dwg.py -v
           python -m unittest discover -s tests -p test_package_native_dwg_runtime.py -v
           python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v
+      - name: Execute recovered circular fitting STEP and DXF regression
+        env:
+          TA_FITTING_BASE: ${{ github.workspace }}/scripts/project-acceptance/circular_fitting_public_base.json
+          PYTHONNOUSERSITE: '1'
+        run: |
+          # Keep the recovered geometry stack separate from the existing IFC validators.
+          python -m venv "$RUNNER_TEMP/ta-recovered-geometry"
+          fitter="$RUNNER_TEMP/ta-recovered-geometry/bin/python"
+          "$fitter" -m pip install --disable-pip-version-check --only-binary=:all: \
+            cadquery==2.8.0 cadquery-ocp==7.9.3.1.1 numpy==2.3.5 scipy==1.17.0 \
+            shapely==2.1.2 ezdxf==1.4.4
+          "$fitter" -m pip check
+          "$fitter" -m pip freeze
+          unset TA_FITTING_OUTPUT
+          "$fitter" -m unittest discover -s scripts/project-acceptance -p test_circular_fitting_receipt.py -v
       - name: Export and independently inspect synthetic engineering delivery
         run: |
           mkdir -p artifacts
