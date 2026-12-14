@@ -1,0 +1,31 @@
+{
+  "members": 160,
+  "nodes": 80,
+  "cases": 3,
+  "stations": 6240,
+  "maxEndActionError": 1.6270860214717686e-09,
+  "maxCutActionError": 1.6270860214717686e-09,
+  "maxDofError": 2.437286483747414e-16,
+  "maxReactionError": 1.6270860214717686e-09,
+  "maxFreeRelativeResidual": 4.022965976096734e-13,
+  "extremaWitnessRows": 5760,
+  "extremaWitnessSHA256": "fd48208c7627ff27555cd8e0626fa1741435c37a081a534592ddbf1fd5a46d77",
+  "base": "e7198b11eb9734bc6df41fb95e2804e170ccecde",
+  "syntheticOnly": true,
+  "manifestSHA256": "bfac5bb42017a904951ed6038c53574f0f12893e8370bc6ca94ccfc04dbac3f9",
+  "retainedCalculationSHA256": "f930b159cab115239e2014e70da02d9152c33d0a7a59dc5d9d8be748ec82f8c3",
+  "outputSHA256": "e943f00d47dcfb253bf49b79868621321e7083f2f74d1111e4c5d72dbcd88425",
+  "negativeCases": {
+    "wrong_revision": "analysis identity/status mismatch",
+    "missing_member": "member/node coverage mismatch",
+    "changed_vector": "independent simultaneous cut mismatch",
+    "wrong_axes": "member axes"
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "limitations": [
+    "Retained four-storey nodal-only linear elastic frame; no wall/plate/foundation, no stability/seismic, no capacity or reinforcement design.",
+    "Raw retained calculation byte digest identifies the local copy, not the original task result hash.",
+    "All station rows, not continuous resistance or fabricated componentwise maxima. No private project denominator."
+  ]
+}
