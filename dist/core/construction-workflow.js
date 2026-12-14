@@ -5,7 +5,7 @@ import {engineeringReport,emptyBimEngineering} from './bim-engineering.js';
 import {measureBimQuantities} from './bim-measurement.js';
 import {createBuildingDrawingSet,serializeBuildingProject,exportBuildingIFC} from './building-io.js';
 import {createBimDrawingSet} from './bim-drawings.js';
-import {exportBIMIFC,exportBimArchive} from './bim-exchange.js';
+import {exportBIMIFC,createDesignArchive} from './bim-exchange.js';
 import {normalizeConstructionBudget,calculateConstructionBudget,exportConstructionBudgetCSV,CONSTRUCTION_DISCIPLINE_IDS} from './construction-cost.js';
 export {normalizeConstructionBudget,calculateConstructionBudget,exportConstructionBudgetCSV};
 
@@ -184,6 +184,6 @@ export async function createConstructionPackage(project,input={},options={}){
   const encoder=new TextEncoder(),manifest={kind:'tensorarchitect-construction-coordination-package',schemaVersion:1,stage:'coordination-draft',createdAt:report.createdAt,projectId:p.id,projectRevision:p.revision,projectKey:report.projectKey,projectSHA256:await sha256(projectText),contextSHA256:await sha256(contextText),engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,budgetStatus:report.budget.status,summary:report.summary,files:[]};
   for(const file of files)manifest.files.push({name:file.name,mime:file.mime,sizeBytes:encoder.encode(file.content).byteLength,sha256:await sha256(file.content),projectRevision:p.revision});
   files.push({name:'manifest.json',mime:'application/json',content:json(manifest)});
-  const bytes=exportBimArchive(files);
+  const bytes=createDesignArchive(files);
   return {bytes,zip:bytes,files,manifest,report,zipSHA256:await sha256(bytes)};
 }
