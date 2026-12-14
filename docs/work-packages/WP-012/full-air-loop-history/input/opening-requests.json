@@ -1,0 +1,42 @@
+[
+  {
+    "id": "OPEN-collector-exhaust",
+    "connector": "collector-exhaust",
+    "duct": "interface-duct-0-r3",
+    "floor": "L02",
+    "slabBottomM": 3.35,
+    "slabTopM": 3.6,
+    "xM": 16.8,
+    "yM": 12.7,
+    "ductWidthM": 0.35,
+    "ductDepthM": 0.35,
+    "clearancePerSideM": 0.05,
+    "requestWidthM": 0.44999999999999996,
+    "requestDepthM": 0.44999999999999996,
+    "requestAreaM2": 0.20249999999999996,
+    "approval": null,
+    "firestop": null,
+    "source": "synthetic geometry and assumed 50 mm clearance; NOT approved opening",
+    "footprintMarginM": 0.47499999999999964
+  },
+  {
+    "id": "OPEN-collector-recirc",
+    "connector": "collector-recirc",
+    "duct": "interface-duct-1-r3",
+    "floor": "L02",
+    "slabBottomM": 3.35,
+    "slabTopM": 3.6,
+    "xM": 12.25,
+    "yM": 13.55,
+    "ductWidthM": 0.35,
+    "ductDepthM": 0.35,
+    "clearancePerSideM": 0.05,
+    "requestWidthM": 0.44999999999999996,
+    "requestDepthM": 0.44999999999999996,
+    "requestAreaM2": 0.20249999999999996,
+    "approval": null,
+    "firestop": null,
+    "source": "synthetic geometry and assumed 50 mm clearance; NOT approved opening",
+    "footprintMarginM": 0.025000000000000355
+  }
+]

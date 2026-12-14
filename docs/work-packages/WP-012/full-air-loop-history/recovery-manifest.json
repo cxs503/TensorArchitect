@@ -1,0 +1,69 @@
+{
+  "historicalBase": "29f95dd4417023807dab460df604aa178fed8b8e",
+  "recoveryParent": "82c68e5f532cc2447fa64bbf20d0050fd54c3dd0",
+  "archive": "TensorArchitect-WP012-full-air-loop-coordination-receipt.zip",
+  "archiveSHA256": "cc01f96b2b95611ed7bb232811024920783cee8dbd18c45baa25143bf558a427",
+  "source": [
+    {
+      "path": "full-air-loop-coordination-receipt.py",
+      "bytes": 13832,
+      "blob": "35d27cf3c80af8341c14294d84b96fde4a764ebd",
+      "sha256": "3108e902209df6e8b9549b734ee6a801dc741b3a08fee3e8392ddedde1bd9de4"
+    },
+    {
+      "path": "full-air-loop-coordination-replay.mjs",
+      "bytes": 869,
+      "blob": "197540e73cd6d70a9bcc0ba6849e6ec2f5cec599",
+      "sha256": "06ff451cf0c22950faf1d61a2fae6f7aa3ae94ea9731c4d8dfb4a104ef2d8d17"
+    }
+  ],
+  "missingInputs": [
+    {
+      "path": "input/calculation.json",
+      "bytes": 234273,
+      "blob": "f04c7efdd7a8e2df68282cce20d53182ab152974",
+      "sha256": "4e89fc90328d3ea86f0285fde268c72d3d17eebe3a5a03464dee10e3c658fe27"
+    },
+    {
+      "path": "input/input.json",
+      "bytes": 391385,
+      "blob": "b571dee1064d5779cf10121f70e702f0fa6dc5ef",
+      "sha256": "f4952844764ae8648e74ac313969aecec1e16c79e8d18f565754a01622979eee"
+    },
+    {
+      "path": "input/model.json",
+      "bytes": 61023,
+      "blob": "5b5df949376b0e0fb8317d5faf2f389171ee9736",
+      "sha256": "fe167f6f790a13b9c710f8da0545c27ca2cb12cf258f9fb961a531d0062bc539"
+    }
+  ],
+  "recoveredInputs": [
+    {
+      "path": "input/cross-receipt.json",
+      "bytes": 703,
+      "blob": "81528b2e0e75d27ff596e37c0c9a9ecb2b33bc66",
+      "sha256": "940759038c5c1b00542f646c34d37bcd6561157da51a3828dc3203455832ac96"
+    },
+    {
+      "path": "input/opening-requests.json",
+      "bytes": 1194,
+      "blob": "760f6a860553ba1b66bce062c1914be76c59d829",
+      "sha256": "f4d0aaa479333451a8a6f56c430847bc1a18aca57813a34137188918e00bc177"
+    }
+  ],
+  "localReplay": {
+    "nodeExit": 0,
+    "pythonExit": 0,
+    "structuredOutputsSHA256": {
+      "coordination-receipt.json": "c4e42f5448a04e0a5dc4cf896fcc8f1f2bf82a46cd2c7902234976ef36824051",
+      "object-schedule.csv": "c4e265581fa3d87e7c4061404ba61170ec5812d9e0ca2e56b5684bf0002ea8c3",
+      "penetration-requests.csv": "cbb995a6ce606093ad9fd5556d1820cdc1035846ae89c306ebab6cd948161f80",
+      "coordination-issues.csv": "2b73aff2af1594c258b589a65d114a351fd1a287ed5262d91d51bab1ada09e82",
+      "room-coverage.csv": "6e67513c761f960d131a1bd2ca5d95c47497d59e162a82be0f6e7e1d575782d5"
+    },
+    "allFiveCmpIdentical": true,
+    "installationApproved": false,
+    "realCoverageDenominator": null
+  },
+  "remoteReplayClosed": false
+}

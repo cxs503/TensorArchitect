@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/mep11/deliver/source/docs/work-packages/WP-012/full-air-loop-coordination-receipt.py", line 16, in <module>
+    assert raw['thermalInput']['connectorPressureInput']['interfaceInput']['combinedInput']['returnPressureInput']['returnInput']['roomServiceInput']['fanInput']['project']==p
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Stale model negative rejected with exit 1
