@@ -1,0 +1,186 @@
+{
+  "workPackages": [
+    "WP-016",
+    "WP-018"
+  ],
+  "requirements": [
+    "REQ-024",
+    "REQ-027",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "baseSHA": "48c6f73ef6d7978fcff3072c5076d869695e22d7",
+  "claim": 7689181072,
+  "input": "existing public synthetic circular fitting receipt, two floors three rooms",
+  "candidateOnly": true,
+  "coveragePerAcceptedVersion": {
+    "pipeFittings": 3,
+    "pipeSegments": 7,
+    "ports": 21,
+    "explicitConnections": 7,
+    "owners": 10
+  },
+  "engineeringApproved": false,
+  "actualProjectDenominator": null,
+  "quantityEligible": false,
+  "completeBudget": null,
+  "execution": {
+    "command": "python -m unittest discover -s scripts/project-acceptance -p test_ifc_port_reference_receipt.py -v",
+    "result": "1 unittest pass, 14 evaluated cases (3 accepted, 11 rejected)",
+    "log": "evidence/test.log",
+    "priorFullRegression": "interrupted at 200 s; no claim of pass; previous exact STEP/CAD receipt re-executed for v1/v2 in current test",
+    "initialFailures": [
+      "GUID quote whitelist omitted dollar character; corrected",
+      "first full test timed out at 200 s; cached exact input bytes, rerun passed"
+    ]
+  },
+  "cases": {
+    "cross-group-connection": {
+      "accepted": false,
+      "groupStates": {
+        "G-EL": false,
+        "G-RED": true,
+        "G-TEE": false
+      },
+      "ifcSHA256": "2abdd6f670eced298eba8fd083700cd77f78937c2c0a6739aa180796efbe2640",
+      "revision": 8
+    },
+    "direct-edit": {
+      "accepted": true,
+      "groupStates": {
+        "G-EL": true,
+        "G-RED": true,
+        "G-TEE": true
+      },
+      "ifcSHA256": "8a5298366c5afa85eedd555977bd6163f683ffa7360abfc45c9c5063b71cb26b",
+      "revision": 8
+    },
+    "duplicate-connection": {
+      "accepted": false,
+      "groupStates": {
+        "G-EL": true,
+        "G-RED": true,
+        "G-TEE": false
+      },
+      "ifcSHA256": "f11b1fbc67b3e32ef42e971067fa947d8f5534739cd9cbf59a09716d2d4a9e6a",
+      "revision": 8
+    },
+    "fake-approval": {
+      "accepted": false,
+      "groupStates": {
+        "G-EL": true,
+        "G-RED": true,
+        "G-TEE": false
+      },
+      "ifcSHA256": "70943cdd6537d555c9d369655592ddf12ac12e99d499c9b32e837eb26f0516c9",
+      "revision": 8
+    },
+    "missing-port": {
+      "accepted": false,
+      "groupStates": {
+        "G-EL": true,
+        "G-RED": true,
+        "G-TEE": false
+      },
+      "ifcSHA256": "5175380c54aad6a8abd0e4e4fee3d03665a5b1ae592922c24abcb6a54bae46a1",
+      "revision": 8
+    },
+    "reversed-normal": {
+      "accepted": false,
+      "groupStates": {
+        "G-EL": true,
+        "G-RED": true,
+        "G-TEE": false
+      },
+      "ifcSHA256": "17a28403f429191a4d5d94edfa2df6c63a8973fe7634a5895687dac6f7c1aad1",
+      "revision": 8
+    },
+    "shifted-port": {
+      "accepted": false,
+      "groupStates": {
+        "G-EL": true,
+        "G-RED": true,
+        "G-TEE": false
+      },
+      "ifcSHA256": "6dd464066dfa46768d53175a53c5095804838e1146861975c271b7b97cc6b4fe",
+      "revision": 8
+    },
+    "stale-v1": {
+      "accepted": false,
+      "groupStates": {
+        "G-EL": true,
+        "G-RED": true,
+        "G-TEE": false
+      },
+      "ifcSHA256": "00c0357859e0e65b729e01a091a3c5c88026724d381d467ba6e7eec7b7d67658",
+      "revision": 8
+    },
+    "v1": {
+      "accepted": true,
+      "groupStates": {
+        "G-EL": true,
+        "G-RED": true,
+        "G-TEE": true
+      },
+      "ifcSHA256": "00c0357859e0e65b729e01a091a3c5c88026724d381d467ba6e7eec7b7d67658",
+      "revision": 7
+    },
+    "v2": {
+      "accepted": true,
+      "groupStates": {
+        "G-EL": true,
+        "G-RED": true,
+        "G-TEE": true
+      },
+      "ifcSHA256": "8a5298366c5afa85eedd555977bd6163f683ffa7360abfc45c9c5063b71cb26b",
+      "revision": 8
+    },
+    "wrong-authoritative-ifc-hash": {
+      "accepted": false,
+      "groupStates": {},
+      "ifcSHA256": null,
+      "revision": null
+    },
+    "wrong-owner": {
+      "accepted": false,
+      "groupStates": {
+        "G-EL": true,
+        "G-RED": true,
+        "G-TEE": false
+      },
+      "ifcSHA256": "0650dda5f6a2c228b5cf2181f90055c3b75a85ccaa2776a73df169615ea4979b",
+      "revision": 8
+    },
+    "wrong-system": {
+      "accepted": false,
+      "groupStates": {
+        "G-EL": true,
+        "G-RED": true,
+        "G-TEE": false
+      },
+      "ifcSHA256": "62b594e1dd553a67049a49d150cc071e1f4bfc3377fa34912d408a5c6f0f2914",
+      "revision": 8
+    },
+    "wrong-units": {
+      "accepted": false,
+      "groupStates": {},
+      "ifcSHA256": null,
+      "revision": null
+    }
+  },
+  "maxCrossReferencePositionError_mm": 3.749942721349417e-12,
+  "maxNormalError": 0.0,
+  "limitations": [
+    "Restricted synthetic IFC4 producer/parser subset, not arbitrary external IFC validation or third-party IFC software acceptance",
+    "Reference tessellation approximate; exact STEP separately retained",
+    "Port radii and dimensions source from bound authoritative request, not independently extracted from IFC attributes",
+    "No native shared federation import/save or schema modification",
+    "Git DNS128; reconstructed changed-path baseline only; no production PR/full CI/planning checks",
+    "Reference version SHA separately bound; integration must namespace by reference model instance and supply immutable authoritative hashes, not trust self-computed payload hashes"
+  ]
+}
