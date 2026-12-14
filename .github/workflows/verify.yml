@@ -274,6 +274,8 @@ jobs:
           "$fitter" -m pip freeze
           unset TA_FITTING_OUTPUT
           "$fitter" -m unittest discover -s scripts/project-acceptance -p test_circular_fitting_receipt.py -v
+          unset TA_IFC_PORT_OUTPUT
+          "$fitter" -m unittest discover -s scripts/project-acceptance -p test_ifc_port_reference_receipt.py -v
       - name: Export and independently inspect synthetic engineering delivery
         run: |
           mkdir -p artifacts
