@@ -1,0 +1,11 @@
+{
+  "workPackage": "WP-014",
+  "base": "dd55f5395e80a569f990d55be9a207ffc8ff4d41",
+  "scope": "Existing TT electrical solver suite registration in the normal root test command",
+  "failedRun": {
+    "nodePassed": 1847,
+    "nodeFailed": 1,
+    "missingSuite": "electrical/tt-earth-loop.test.mjs"
+  },
+  "engineeringApproved": false
+}

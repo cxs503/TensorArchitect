@@ -1,0 +1,26 @@
+{
+  "pressureChecks": [
+    {
+      "inletPa": 10.0,
+      "maxAbsFlowErrM3s": 1.1102230246251565e-16,
+      "maxAbsPressureErrPa": 7.771561172376096e-16
+    },
+    {
+      "inletPa": 80.0,
+      "maxAbsFlowErrM3s": 2.220446049250313e-16,
+      "maxAbsPressureErrPa": 6.661338147750939e-15
+    },
+    {
+      "inletPa": 900.0,
+      "maxAbsFlowErrM3s": 1.7763568394002505e-15,
+      "maxAbsPressureErrPa": 7.105427357601002e-14
+    }
+  ],
+  "clearanceCases": {
+    "separated": 50,
+    "overlap": 50,
+    "boundary-review": 1
+  },
+  "seed": 128129,
+  "engineeringSignoff": false
+}

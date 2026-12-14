@@ -1,0 +1,25 @@
+{
+  "model": {
+    "repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "filename": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "size": 1117320736,
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+  },
+  "llamaCpp": {
+    "tag": "b13146",
+    "sourceCommit": "ade310008",
+    "name": "llama-b13146-bin-ubuntu-x64.tar.gz",
+    "sha256": "sha256:804a500dba2cd0096970128fa826a8ba9b60c614ec190407d6ca520183aa9dda",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13146/llama-b13146-bin-ubuntu-x64.tar.gz"
+  },
+  "publicMain": {
+    "sha": "736b2d1b6d7176785e9a6bb69896b0c5d12447d9",
+    "pr": 126,
+    "identicalLocalGitBlobs": {
+      "docs/work-packages/WP-016/wall-unit-evidence-20261211.json": "43a36adf33c12eb0e6354b5ca47c46ebe7b566d3",
+      "scripts/project-acceptance/dxf-wall-strip-candidates.py": "eec58f175f336e6030ae2f8d62b5127ac0df59e7",
+      "tests/project-acceptance/test_dxf_wall_unit_evidence.py": "c44121cbf35d5e887aa3e6aee725f3fea1b7d4cc"
+    }
+  }
+}

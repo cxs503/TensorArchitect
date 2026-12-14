@@ -209,3 +209,14 @@ test('large case-study envelopes retain their actual dimensions without relaxing
   assert.throws(()=>createProjectForType({typeId:'workplace.tower',inputs:{floorCount:40,floorHeight:20}}),/500 m/);
   assert.throws(()=>createProjectForType({typeId:'housing.apartment',inputs:{units:100},mixedUses:[{typeId:'hospitality.hotel',share:.25,inputs:{guestRooms:120}},{typeId:'retail.shop',share:.25,inputs:{tenants:100}},{typeId:'education.primary',share:.25,inputs:{classrooms:80}}]}),/350/);
 });
+
+test('medical-dental subtype receives its specialist tasks through the existing project contract',()=>{
+  const typeId='healthcare.medical-dental-clinic';
+  const p=createProjectForType(resolveBuildingProfile({typeId,inputs:{clinicalRooms:7}}));
+  const checks=evaluateTypeRequirements(normalizeBuildingProject(p).designProfile,p).checks;
+  for(const id of ['shared-triage','dental-services','instrument-route']){
+    assert.equal(checks.find(c=>c.id===typeId+'.task.'+id)?.status,'pending');
+    assert.ok(!getBuildingType('healthcare.clinic').tasks.some(t=>t.id===id));
+  }
+  assert.ok(buildTypeBrief(p.designProfile).includes('牙椅给排水'));
+});

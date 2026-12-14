@@ -13,3 +13,48 @@ test('frame: closed form local coefficients and arbitrary orientation rigid moti
 function fundamental(a){const M=a.free.map(i=>a.free.map(j=>a.M[i][j]));let v=a.free.map((_,i)=>1+Math.sin(i+1));for(let k=0;k<150;k++){v=a.solve(mul(M,v));const norm=Math.sqrt(energy(M,v));v=v.map(x=>x/norm);}const K=a.free.map(i=>a.free.map(j=>a.K[i][j])),lambda=energy(K,v)/energy(M,v),kv=mul(K,v),mv=mul(M,v);assert.ok(Math.hypot(...kv.map((x,i)=>x-lambda*mv[i]))/(Math.hypot(...kv)+lambda*Math.hypot(...mv))<1e-7);return Math.sqrt(lambda)/(2*Math.PI);}
 test('axial, torsional and both bending cantilever fundamental frequencies converge to continuum',()=>{for(const [name,branch,exact] of [['axial',[0],Math.sqrt(E/rho)/(4*L)],['torsion',[3],Math.sqrt(G*J/(rho*(Iy+Iz)))/(4*L)],['bending-y',[1,5],1.875104068711961**2*Math.sqrt(E*Iz/(rho*A))/(2*Math.PI*L**2)],['bending-z',[2,4],1.875104068711961**2*Math.sqrt(E*Iy/(rho*A))/(2*Math.PI*L**2)]]){let prev=Infinity;for(const n of [1,2,4,8]){const a=assembleFrameInertia(frame(n,[1,0,0],branch)),f=fundamental(a),err=Math.abs(f/exact-1);assert.ok(err<prev);prev=err;console.log('frequency',name,n,f,exact,err);}assert.ok(prev<.01);}});
 test('missing/zero density or source, nonzero load and prescribed displacement reject',()=>{for(const change of [p=>delete p.mass.densityKgPerM3,p=>p.mass.densityKgPerM3=0,p=>p.mass.source='',p=>p.model.nodes[0].force=[1,0]]){const p=wall();change(p);assert.throws(()=>assembleWallMembraneInertia(p));}for(const change of [p=>delete p.materials[0].density,p=>p.materials[0].density=0,p=>p.materials[0].source='',p=>p.nodes[0].prescribed=[.01,0,0,0,0,0],p=>p.loadCases[0].nodalLoads=[{nodeId:'N1',forces:[1,0,0],moments:[0,0,0]}],p=>p.loadCases[0].gravity={source:src,acceleration:[0,0,-9.81]}]){const p=frame();change(p);assert.throws(()=>assembleFrameInertia(p));}});
+
+test('one physical object cannot own the same mass segment twice, including reversed and aliased endpoints', () => {
+  const model = frame();
+  const original = model.members[0];
+  original.objectId = 'column-1';
+  model.members.push({...original, id: 'duplicate'});
+  const duplicate = model.members[1];
+  const check = () => assert.throws(() => assembleFrameInertia(model), /Duplicate mass segment.*column-1.*B1.*duplicate/);
+  check();
+  [duplicate.from, duplicate.to] = [duplicate.to, duplicate.from];
+  check();
+  model.nodes.push({...model.nodes[0], id: 'base-alias'});
+  duplicate.to = 'base-alias';
+  model.sections.push({...model.sections[0], id: 'other-section', A: 2*A});
+  duplicate.sectionId = 'other-section';
+  check();
+});
+
+test('adjacent analysis segments of the same object and coincident independent objects retain each member mass', () => {
+  const subdivided = frame(3);
+  for (const member of subdivided.members) member.objectId = 'column-1';
+  near(assembleFrameInertia(subdivided).physicalMassKg, rho*A*L);
+  for (const [first, second] of [['column-1', 'column-2'], ['column-1', null], [null, null]]) {
+    const model = frame();
+    model.members[0].objectId = first;
+    const one = assembleFrameInertia(model);
+    model.members.push({...model.members[0], id: 'B2', objectId: second});
+    const two = assembleFrameInertia(model);
+    near(two.physicalMassKg, 2*one.physicalMassKg);
+    one.M.forEach((row, i) => row.forEach((value, j) => near(two.M[i][j], 2*value)));
+    assert.match(two.massOwnershipBasis, /without objectId are counted individually/);
+  }
+});
+
+test('frame inertia inherits the support and reduced static stiffness requirements', () => {
+  const model = frame();
+  model.nodes[0].restraints.fill(false);
+  assert.throws(() => assembleFrameInertia(model), /restraints/);
+  model.nodes[0].restraints = [true, true, true, false, false, false];
+  assert.throws(() => assembleFrameInertia(model), /stiffness/);
+  model.nodes.forEach(node => node.restraints.fill(true));
+  const fixed = assembleFrameInertia(model);
+  assert.equal(fixed.free.length, 0);
+  near(fixed.physicalMassKg, rho*A*L);
+});

@@ -213,3 +213,17 @@ test('parameter schemas enforce supported bounds and reject undeclared or unsafe
   assert.throws(()=>validateAgentInputSchema({type:'number',minimum:5,maximum:4}),{code:'invalid_schema'});
   assert.throws(()=>validateAgentInputSchema({type:'object',properties:{constructor:{type:'string'}}}),{code:'invalid_schema'});
 });
+
+test('the original dossier version follows the goal and changes its retry identity', async t=>{
+  const db=openCdeD1(':memory:',{migrate:false});
+  db.sqlite.exec(fs.readFileSync(new URL('../server/agent-migrations.sql',import.meta.url),'utf8'));t.after(()=>db.close());
+  const store=createAgentStore({MISSION_DB:db});
+  const basis={projectId:'park-project',dossierId:'park-dossier',sourceRevision:7,briefSHA256:await hashAgentValue('Original park brief')};
+  const input={brief:'Edited park goal',idempotencyKey:'park-run',projectBasis:basis};
+  const {task}=await store.create('private-team',input);
+  assert.deepEqual(taskPublicView(task).projectBasis,basis);
+  assert.deepEqual((await store.list('private-team'))[0].projectBasis,basis);
+  assert.equal((await store.create('private-team',input)).created,false);
+  await assert.rejects(store.create('private-team',{...input,projectBasis:{...basis,sourceRevision:8}}),{code:'idempotency_conflict'});
+  await assert.rejects(store.create('private-team',{...input,projectBasis:{...basis,briefSHA256:'invalid'}}),{code:'invalid_project_basis'});
+});

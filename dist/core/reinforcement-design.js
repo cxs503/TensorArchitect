@@ -4,6 +4,8 @@ import {applyBimCommands,createBimDemoProject} from './bim-model.js';
 import {designRectangularConcreteFlexure,listStructuralDesignTools} from './structural-design.js';
 import {checkJSON,plain,text,id,finite,clone,hashJSON} from './production-data.js';
 
+import {biaxialToolId,biaxialDescriptor,runBiaxialProduction} from './structural-detailing/rc-biaxial-production.js';
+
 const TOOL='structure.rc.detailing.straight';
 const LIMITATIONS=[
  '仅把本次重算且满足显式要求的单层受拉纵筋布置为实心圆截面直筋；不是整根构件的完整配筋设计。',
@@ -77,5 +79,5 @@ const EXAMPLE_PROJECT=createBimDemoProject({id:'SYNTHETIC-REINFORCEMENT-PRODUCTI
 const EXAMPLE_CALCULATION=clone(listStructuralDesignTools().find(t=>t.id==='structure.rc.rectangular-flexure').inputExample);
 EXAMPLE_CALCULATION.objectId=EXAMPLE_HOST.id;EXAMPLE_CALCULATION.section.widthMm=EXAMPLE_HOST.geometry.width*1000;EXAMPLE_CALCULATION.section.heightMm=EXAMPLE_HOST.geometry.height*1000;
 const EXAMPLE={project:EXAMPLE_PROJECT,hostId:EXAMPLE_HOST.id,calculation:EXAMPLE_CALCULATION,layout:{idPrefix:'SYNTHETIC-STRAIGHT-REBAR',materialId:'MAT-STEEL',source:'合成直筋实体及导出校核；直线退距不是项目锚固设计',startOffsetM:.04,endOffsetM:.04,geometryToleranceM:1e-8}};
-export function listReinforcementDesignTools(){return [{id:TOOL,name:'截面计算关联直筋 BIM 与定位图',discipline:'structure',description:'重新核对矩形受弯截面、宿主尺寸及明确端距，生成可编辑直筋实体、钢筋表、截面和纵向定位图。',inputExample:clone(EXAMPLE),inputUnits:{length:'m',sectionLength:'mm',moment:'kN·m'},inputPathUnits:{project:'project','calculation.momentDesignKNm':'kN·m','layout.startOffsetM':'m','layout.endOffsetM':'m','layout.geometryToleranceM':'m'},outputUnits:{'results.generatedProject':'project','results.bars.*.lengthM':'m','results.bars.*.diameterMm':'mm','results.totalLengthM':'m','results.totalVolumeM3':'m³','results.totalMassKg':'kg'},limitations:clone(LIMITATIONS),sources:clone(SOURCES)}];}
-export async function runReinforcementDesignTool(toolId,input){if(toolId!==TOOL)throw new RangeError('未知钢筋实体工具 '+toolId);return detailStraightReinforcement(input);}
+export function listReinforcementDesignTools(){return [{id:TOOL,name:'截面计算关联直筋 BIM 与定位图',discipline:'structure',description:'重新核对矩形受弯截面、宿主尺寸及明确端距，生成可编辑直筋实体、钢筋表、截面和纵向定位图。',inputExample:clone(EXAMPLE),inputUnits:{length:'m',sectionLength:'mm',moment:'kN·m'},inputPathUnits:{project:'project','calculation.momentDesignKNm':'kN·m','layout.startOffsetM':'m','layout.endOffsetM':'m','layout.geometryToleranceM':'m'},outputUnits:{'results.generatedProject':'project','results.bars.*.lengthM':'m','results.bars.*.diameterMm':'mm','results.totalLengthM':'m','results.totalVolumeM3':'m³','results.totalMassKg':'kg'},limitations:clone(LIMITATIONS),sources:clone(SOURCES)},biaxialDescriptor()];}
+export async function runReinforcementDesignTool(toolId,input){if(toolId===biaxialToolId)return runBiaxialProduction(input);if(toolId!==TOOL)throw new RangeError('未知钢筋实体工具 '+toolId);return detailStraightReinforcement(input);}

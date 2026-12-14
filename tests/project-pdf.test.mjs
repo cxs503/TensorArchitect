@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {registerHooks} from 'node:module';
 import {createHash} from 'node:crypto';
 import {DOMMatrix} from '@napi-rs/canvas';
-import {readProjectPDFText,validateProjectPDFBytes,PROJECT_PDF_LIMITS} from '../dist/core/project-pdf.js';
+import {verifyProjectPDFCitation,readProjectPDFText,validateProjectPDFBytes,PROJECT_PDF_LIMITS} from '../dist/core/project-pdf.js';
 
 // Resolve only the two browser vendor modules to the pinned Node-compatible build.
 // The real PDF.js engine parses every fixture; no text/parsing result is mocked.
@@ -26,7 +26,7 @@ after(()=>{pdfjs.PDFWorker.prototype.destroy=originalDestroy;});
 
 // A complete PDF writer for deliberately small, uncompressed fixture pages.
 // Correct object offsets and xref entries are parsed by the independent PDF.js engine.
-function makePDF(pages){
+function makePDF(pages,annotations=[],rotation=0){
   const objects=[null,'<< /Type /Catalog /Pages 2 0 R >>','',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
   const kids=[];
@@ -34,8 +34,10 @@ function makePDF(pages){
     const pageID=objects.length,streamID=pageID+1;kids.push(pageID+' 0 R');
     const escape=text=>text.replace(/[\\()]/g,'\\$&');
     const stream='BT /F1 1 Tf 2 TL 20 500 Td\n'+lines.map((line,i)=>(i?'T*\n':'')+'('+escape(line)+') Tj').join('\n')+'\nET\n';
-    objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 3000 600] /Resources << /Font << /F1 3 0 R >> >> /Contents '+streamID+' 0 R >>',
+    const refs=annotations.map((_,i)=>(streamID+1+i)+' 0 R').join(' ');
+    objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 3000 600] /Rotate '+rotation+' /Resources << /Font << /F1 3 0 R >> >> /Contents '+streamID+' 0 R'+(refs?' /Annots ['+refs+']':'')+' >>',
       '<< /Length '+Buffer.byteLength(stream)+' >>\nstream\n'+stream+'endstream');
+    objects.push(...annotations);
   }
   objects[2]='<< /Type /Pages /Count '+kids.length+' /Kids ['+kids.join(' ')+'] >>';
   let body='%PDF-1.7\n% TensorArchitect text fixture\n';const offsets=[0];
@@ -110,4 +112,54 @@ test('bounded deadline and caller cancellation destroy the read and allow a late
   await assert.rejects(readProjectPDFText(brief(),{timeoutMs:PROJECT_PDF_LIMITS.timeoutMs+1}),error=>error.code==='pdf_options');
   const result=await readProjectPDFText(brief());assert.ok(result.text.includes('Project brief'));
   assert.ok(destroyed.every(worker=>worker.destroyed));
+});
+
+test('physical page citations match real page text only and keep whole-brief limits intact',async()=>{
+  const pages=Array.from({length:103},()=>['Typical unrelated page']);
+  pages[102]=['Select layer','Select layer'];const bytes=makePDF(pages);
+  const result=await verifyProjectPDFCitation(bytes,103,'Select   layer');
+  assert.equal(result.matches,2);assert.equal(result.pageCount,103);
+  await assert.rejects(readProjectPDFText(bytes),e=>e.code==='pdf_pages');
+  for(const [page,quote,code] of [[102,'Select layer','pdf_quote'],[103,'【第 103 页】','pdf_quote'],[104,'layer','pdf_page'],[0,'layer','pdf_page']])
+    await assert.rejects(verifyProjectPDFCitation(bytes,page,quote),e=>e.code===code);
+});
+
+test('review quotations bind to one visible markup object and leave the project brief text unchanged',async()=>{
+  const note=(type,flags,contents)=>'<< /Type /Annot /Subtype /'+type+' /Rect [10 10 110 42] /F '+flags+' /Contents ('+contents+') >>';
+  const bytes=makePDF([['Received request']],[
+    note('FreeText',4,'Issued review from source'),note('Text',4,'Issued review from source'),
+    note('Text',2,'Hidden text'),note('Square',4,'Graphic caption')
+  ]);
+  assert.ok(!(await readProjectPDFText(bytes)).text.includes('Issued review'));
+  await assert.rejects(verifyProjectPDFCitation(bytes,1,'Issued review'),e=>e.code==='pdf_quote');
+  await assert.rejects(verifyProjectPDFCitation(bytes,1,'Issued review',{source:'annotation'}),/多条批注/);
+  for(const id of ['6R','7R']){
+    const result=await verifyProjectPDFCitation(bytes,1,'Issued review',{source:'annotation',annotationId:id});
+    assert.equal(result.annotationId,id);assert.equal(result.matches,1);
+  }
+  for(const quote of ['Hidden text','Graphic caption','Received request']){
+    await assert.rejects(verifyProjectPDFCitation(bytes,1,quote,{source:'annotation'}),e=>e.code==='pdf_quote');
+  }
+  await assert.rejects(verifyProjectPDFCitation(bytes,1,'Issued',{source:'annotation',annotationId:'150R'}),e=>e.code==='pdf_quote');
+});
+
+test('a displayed page region distinguishes nearby connection identifiers on the same source page',async()=>{
+  const bytes=makePDF([['Ledger type II','Ledger type I','Ledger type II']]);
+  const firstLine=[0,16.60,20,16.78],secondLine=[0,16.90,20,17.10];
+  assert.equal((await verifyProjectPDFCitation(bytes,1,'Ledger type II',{region:firstLine})).matches,1);
+  const selected=await verifyProjectPDFCitation(bytes,1,'Ledger type I',{region:secondLine});
+  assert.deepEqual(selected.region,secondLine);
+  assert.equal(selected.matches,1);
+  await assert.rejects(verifyProjectPDFCitation(bytes,1,'Ledger type I',{region:firstLine}),/未找到/);
+  await assert.rejects(verifyProjectPDFCitation(bytes,1,'Ledger type II',{region:secondLine}),/未找到/);
+  await assert.rejects(verifyProjectPDFCitation(bytes,1,'Ledger',{source:'annotation',region:firstLine}),/正文/);
+  for(const region of [[0,0,101,100],[30,50,20,60],[0,0,1,NaN],[0,0,2]]){
+    await assert.rejects(verifyProjectPDFCitation(bytes,1,'Ledger',{region}),/区域/);
+  }
+});
+
+test('displayed page rotation is applied before checking percentage coordinates',async()=>{
+  const bytes=makePDF([['Rotated detail']],[],90);
+  assert.equal((await verifyProjectPDFCitation(bytes,1,'Rotated detail',{region:[83,0,84,2]})).matches,1);
+  await assert.rejects(verifyProjectPDFCitation(bytes,1,'Rotated detail',{region:[0,16,1,18]}),/未找到/);
 });

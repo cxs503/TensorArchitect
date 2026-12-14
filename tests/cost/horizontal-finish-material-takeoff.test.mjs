@@ -56,5 +56,21 @@ test('actual edit/save/reopen and stale digest/revision rejection',async()=>{
   }finally{await rm(dir,{recursive:true,force:true});}
 });
 
+test('known installed ceiling volume survives missing floor construction and procurement basis',async()=>{
+  const f=fixture(), room=f.options.selections[0];
+  room.floor.layers=null;room.ceiling.layers[0].wasteFraction=null;
+  const partial=await run(f);
+  assert.deepEqual(partial.missingAssemblies,[{spaceId:'R',levelId:'L',surface:'floor'}]);
+  assert.equal(partial.lines.length,1);
+  const [ceiling]=partial.lines;
+  near(ceiling.installedVolumeM3,.6);assert.equal(ceiling.procurementVolumeM3,null);
+  assert.equal(ceiling.amount,null);assert.equal(partial.selectedMaterialTotal,null);
+  assert.equal(partial.unpriced.length,1);
+  room.ceiling.layers[0].wasteFraction=0;
+  const priced=await run(f);
+  near(priced.knownSubtotal,480);assert.equal(priced.unpriced.length,0);
+  assert.equal(priced.selectedMaterialTotal,null);
+});
+
 // Same-scope material variation regression.
 import "./finish-material-variation.test.mjs";

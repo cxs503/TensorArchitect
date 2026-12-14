@@ -69,3 +69,18 @@ test('BIM DXF is independently parsed/audited with ezdxf and geometry/XDATA are 
   const program=`import io,json,sys,xml.etree.ElementTree as ET\nimport ezdxf\nd=json.load(sys.stdin);doc=ezdxf.read(io.StringIO(d['dxf']));audit=doc.audit();assert not audit.errors and not audit.fixes;assert doc.header['$INSUNITS']==4\nroot=ET.fromstring(d['svg']);assert root.attrib['width']=='420mm' and root.attrib['height']=='297mm'\nlinked=list(doc.modelspace());assert all(e.has_xdata('TA_BIM') for e in linked)\nmatch=[]\nfor e in linked:\n data=dict(str(t.value).split('=',1) for t in e.get_xdata('TA_BIM') if t.code==1000)\n if e.dxftype()=='LINE' and data.get('objectId')==d['line']['objectId'] and data.get('role')=='cut':\n  a=list(e.dxf.start)[:2];b=list(e.dxf.end)[:2];expected=d['line']['points'];\n  if all(abs(a[i]-expected[0][i]*1000)<1e-4 and abs(b[i]-expected[1][i]*1000)<1e-4 for i in [0,1]):match.append(e)\nassert match,'No exact native-ID linked millimetre cut line'\nprint(json.dumps({'entities':len(linked),'errors':len(audit.errors),'fixes':len(audit.fixes),'exactLines':len(match)}))\n`;
   const run=spawnSync(process.env.PYTHON||'python',['-c',program],{input:JSON.stringify({dxf,svg,line}),encoding:'utf8',maxBuffer:4*1024*1024});assert.equal(run.status,0,run.stderr);const report=JSON.parse(run.stdout);assert.ok(report.entities>300);assert.ok(report.exactLines>0);
 });
+
+test('selected authored space plan preserves separate outer and hole boundaries with an area label',async()=>{
+  const {applyAuthoringCommands}=await import('../dist/core/bim-authoring-commands.js');
+  const {exportBIMIFC}=await import('../dist/core/bim-exchange.js');
+  const p=createBimProject(),level=p.levels[0],building=p.buildings[0];
+  const room={id:'SPACE-HOLE',name:'Measured room',levelId:level.id,profile:[[0,0],[6,0],[6,4],[0,4]],holes:[[[1,1],[2,1],[2,2],[1,2]]]};
+  const edited=applyAuthoringCommands(p,[{op:'add',collection:'rooms',value:room}]);
+  const view=createBimDrawingView(edited,{kind:'plan',objectIds:[room.id],levelId:level.id});
+  const lines=view.primitives.filter(e=>e.role==='space-boundary');
+  assert.equal(lines.length,8);
+  assert.ok(lines.every(e=>e.objectId===room.id));
+  assert.deepEqual([...new Set(lines.flatMap(e=>e.points.map(q=>q[0]-building.x)))].sort((a,b)=>a-b),[0,1,2,6]);
+  assert.match(view.primitives.find(e=>e.role==='space-label').text,/23 m²/);
+  assert.match(exportBIMIFC(edited),/Authored polygon space boundary/);
+});

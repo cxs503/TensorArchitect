@@ -1,0 +1,118 @@
+{
+  "stages": [
+    {
+      "stage": "a",
+      "projectId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+      "dossierSourceRevision": 3,
+      "modelRevision": 2,
+      "nativeSources": 2,
+      "manifestMembers": 9,
+      "currentReviews": 2,
+      "historicReviews": 0,
+      "distinctOriginalDownloads": 2,
+      "geometry": {
+        "W4": {
+          "ifcGUID": "2zFq1LQGiGv5Kabos4UEx6",
+          "ifcVolumeM3": 0.25400000000001854,
+          "nativeMeasuredVolumeM3": 0.254,
+          "dxfThicknessM": 0.254
+        },
+        "W5": {
+          "ifcGUID": "2zFq1LQWiGv5Kabos4UF01",
+          "ifcVolumeM3": 0.20319999999998178,
+          "nativeMeasuredVolumeM3": 0.2032,
+          "dxfThicknessM": 0.20320000000000074
+        }
+      }
+    },
+    {
+      "stage": "b",
+      "projectId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+      "dossierSourceRevision": 8,
+      "modelRevision": 3,
+      "nativeSources": 7,
+      "manifestMembers": 14,
+      "currentReviews": 2,
+      "historicReviews": 2,
+      "distinctOriginalDownloads": 6,
+      "geometry": {
+        "W4": {
+          "ifcGUID": "2zFq1LQGiGv5Kabos4UEx6",
+          "ifcVolumeM3": 0.3047999999999994,
+          "nativeMeasuredVolumeM3": 0.30479999999999996,
+          "dxfThicknessM": 0.3047999999999993
+        },
+        "W5": {
+          "ifcGUID": "2zFq1LQWiGv5Kabos4UF01",
+          "ifcVolumeM3": 0.20319999999998178,
+          "nativeMeasuredVolumeM3": 0.2032,
+          "dxfThicknessM": 0.20320000000000074
+        }
+      }
+    },
+    {
+      "stage": "c",
+      "projectId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+      "dossierSourceRevision": 11,
+      "modelRevision": 4,
+      "nativeSources": 10,
+      "manifestMembers": 17,
+      "currentReviews": 2,
+      "historicReviews": 4,
+      "distinctOriginalDownloads": 7,
+      "geometry": {
+        "W4": {
+          "ifcGUID": "2zFq1LQGiGv5Kabos4UEx6",
+          "ifcVolumeM3": 0.3047999999999994,
+          "nativeMeasuredVolumeM3": 0.30479999999999996,
+          "dxfThicknessM": 0.3047999999999993
+        },
+        "W5": {
+          "ifcGUID": "2zFq1LQWiGv5Kabos4UF01",
+          "ifcVolumeM3": 0.20319999999998178,
+          "nativeMeasuredVolumeM3": 0.2032,
+          "dxfThicknessM": 0.20320000000000074
+        }
+      }
+    },
+    {
+      "stage": "d",
+      "projectId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+      "dossierSourceRevision": 15,
+      "modelRevision": 5,
+      "nativeSources": 14,
+      "manifestMembers": 21,
+      "currentReviews": 2,
+      "historicReviews": 6,
+      "distinctOriginalDownloads": 8,
+      "geometry": {
+        "W4": {
+          "ifcGUID": "2zFq1LQGiGv5Kabos4UEx6",
+          "ifcVolumeM3": 0.3047999999999994,
+          "nativeMeasuredVolumeM3": 0.30479999999999996,
+          "dxfThicknessM": 0.3047999999999993
+        },
+        "W5": {
+          "ifcGUID": "2zFq1LQWiGv5Kabos4UF01",
+          "ifcVolumeM3": 0.20319999999998178,
+          "nativeMeasuredVolumeM3": 0.2032,
+          "dxfThicknessM": 0.20320000000000074
+        }
+      }
+    }
+  ],
+  "coverSignature": {
+    "sha256": "71bc7a59a20ec8a6e4cec5afc597b88db8f40177cb3efa292c559938c23efb18",
+    "cryptographicIntegrity": "valid",
+    "covered": "entire two-page index PDF",
+    "certificateAtCheck": "Certificate has Expired",
+    "historicalCertificateTrustVerified": false,
+    "revocationChecked": false,
+    "individualS202ContentHashInIndexVerified": false
+  },
+  "actualCurrentBrowserDownloadsRehashed": true,
+  "normalizedW4DeltaM3": 0.0508,
+  "projectWideQTO": false,
+  "sameVersionStructuralCapacityRecalculation": false,
+  "professionalAcceptanceOfThisReplay": false
+}

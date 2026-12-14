@@ -22,7 +22,7 @@ function tableRecords(pairs){
  if(table)throw new Error('DXF 表未结束');return tables;
 }
 function validateInputHeader(pairs){
- const allowed=new Set(['$ACADVER','$ACADMAINTVER','$DWGCODEPAGE','$HANDSEED','$INSUNITS','$MEASUREMENT','$LTSCALE','$PSTYLEMODE','$LWDISPLAY','$TILEMODE','$EXTMIN','$EXTMAX']);
+ const allowed=new Set(['$ACADVER','$ACADMAINTVER','$DWGCODEPAGE','$HANDSEED','$INSUNITS','$MEASUREMENT','$LTSCALE','$PSTYLEMODE','$LWDISPLAY','$TILEMODE','$EXTMIN','$EXTMAX','$LUNITS','$LUPREC']);
  for(const [name,value]of headers(pairs)){
   if(!allowed.has(name))throw new Error('当前规范化不支持 HEADER 变量 '+name+'，请使用平台独立图纸');
   if(name==='$EXTMIN'||name==='$EXTMAX'){if(value.length!==3||[10,20,30].some(code=>value.filter(([c])=>c===code).length!==1)||value.some(([,v])=>!Number.isFinite(Number(v))))throw new Error('DXF 范围变量无效');continue;}
@@ -35,6 +35,7 @@ function validateInputHeader(pairs){
   if(name==='$LTSCALE'){if(code!==40||!Number.isFinite(number)||number<=0||number>1000000)throw new Error('DXF 全局线型比例无效');continue;}
   if(name==='$PSTYLEMODE'||name==='$LWDISPLAY'){if(code!==290||!integer||![0,1].includes(number))throw new Error('DXF 显示设置无效');continue;}
   if(code!==70||!integer||name==='$INSUNITS'&&number!==4||name==='$MEASUREMENT'&&![0,1].includes(number))throw new Error('DXF 单位或测量设置无效');
+  if(name==='$LUNITS'&&number!==2||name==='$LUPREC'&&(number<0||number>8))throw new Error('只支持十进制坐标及 0 至 8 位小数');
   if(name==='$TILEMODE'&&number!==1)throw new Error('当前规范化要求 TILEMODE=1，打开模型空间');
  }
 }
@@ -87,22 +88,28 @@ export function normalizeNativeDwgDXF(content){
  validateInputHeader(input.get('HEADER'));
  const inputTables=tableRecords(input.get('TABLES')??[]),tables=tableRecords(prepared.get('TABLES'));
  let nextHandle=0x1000;const handle=()=>String((nextHandle++).toString(16).toUpperCase());
- const allowed={LTYPE:new Set([2,70,3,72,73,40]),LAYER:new Set([2,70,62,6,370,290,420]),STYLE:new Set([2,70,40,41,50,71,42,3,4])};
- const subclasses={LTYPE:'AcDbLinetypeTableRecord',LAYER:'AcDbLayerTableRecord',STYLE:'AcDbTextStyleTableRecord'};
+ const allowed={APPID:new Set([2,70]),LTYPE:new Set([2,70,3,72,73,40,49,74]),LAYER:new Set([2,70,62,6,370,290,420]),STYLE:new Set([2,70,40,41,50,71,42,3,4])};
+ const subclasses={APPID:'AcDbRegAppTableRecord',LTYPE:'AcDbLinetypeTableRecord',LAYER:'AcDbLayerTableRecord',STYLE:'AcDbTextStyleTableRecord'};
  for(const [name,table]of inputTables){
-  if(!allowed[name])throw new Error('本版输入仅支持 LTYPE、LAYER、STYLE 符号表');
   if(Number(first(table.control.pairs,70,table.records.length))!==table.records.length)throw new Error('DXF 表记录数量不符');
+  if(name==='BLOCK_RECORD'&&input.get('BLOCKS')?.length)continue; // Empty layout definitions were checked by the inspector.
+  if(!Object.hasOwn(allowed,name))throw new Error('当前图纸的符号表未受支持：'+name);
+  if(name==='APPID'&&(table.records.length!==1||first(table.records[0].pairs,2)!=='TA_BIM'||Number(first(table.records[0].pairs,70,0))!==0))throw new Error('只支持 TA_BIM 扩展数据注册表');
   const target=tables.get(name),owner=first(target.control.pairs,5),byName=new Map(target.records.map(r=>[unicode(first(r.pairs,2)).toUpperCase(),r]));
   for(const record of table.records){
    const data=record.pairs.filter(([code])=>![5,330,100].includes(code));
    if(data.some(([code])=>!allowed[name].has(code)))throw new Error('当前规范化不支持 '+name+' 表的扩展属性');
-   if(name==='LTYPE'&&(Number(first(data,73,0))!==0||Number(first(data,40,0))!==0))throw new Error('本版原生转换仅支持连续线型');
+   if(name==='LTYPE'){
+    const elements=data.filter(([c])=>c===49),shapes=data.filter(([c])=>c===74);
+    const length=elements.reduce((sum,[,v])=>sum+Math.abs(Number(v)),0);
+    if(Number(first(data,72,65))!==65||shapes.length>elements.length||elements.length!==Number(first(data,73,0))||elements.length>255||shapes.some(([,v])=>Number(v)!==0)||Math.abs(length-Number(first(data,40,0)))>1e-7)throw new Error('只支持连续线型及简单线段和间隔');
+   }
    const key=unicode(first(data,2)).toUpperCase(),existing=byName.get(key),recordHandle=existing?first(existing.pairs,5):handle();
    const normalized={type:name,pairs:[[5,recordHandle],[330,owner],[100,'AcDbSymbolTableRecord'],[100,subclasses[name]],...data.map(([code,value])=>[code,[2,3,4,6].includes(code)?unicode(value):value])]};
    // Explicit effective defaults prevent a minimal DXF's omitted lineweight
    // from becoming a zero-width DWG layer during native import.
    const effective=name==='LAYER'?source.layers.find(s=>s.name.toUpperCase()===key):name==='STYLE'?source.styles.find(s=>s.name===key):source.linetypes.find(s=>s.name===key);
-   const defaults=name==='LAYER'?[[70,effective.flags],[62,effective.color],[6,effective.linetype],[370,effective.lineweight],[290,effective.plot]]:name==='STYLE'?[[70,effective.flags],[40,effective.height],[41,effective.width],[50,effective.oblique],[71,effective.generationFlag],[3,effective.font],[4,effective.bigfont],[42,2.5]]:[[70,effective.flags],[3,effective.description],[72,65],[73,0],[40,0]];
+   const defaults=name==='APPID'?[]:name==='LAYER'?[[70,effective.flags],[62,effective.color],[6,effective.linetype],[370,effective.lineweight],[290,effective.plot]]:name==='STYLE'?[[70,effective.flags],[40,effective.height],[41,effective.width],[50,effective.oblique],[71,effective.generationFlag],[3,effective.font],[4,effective.bigfont],[42,2.5]]:[[70,effective.flags],[3,effective.description],[72,65],[73,0],[40,0]];
    for(const [code,value]of defaults)if(first(normalized.pairs,code)===null)replace(normalized.pairs,code,value);
    if(existing)target.records[target.records.indexOf(existing)]=normalized;else target.records.push(normalized);
    byName.set(key,normalized);
@@ -114,8 +121,9 @@ export function normalizeNativeDwgDXF(content){
  const entitySubclasses={LINE:'AcDbLine',CIRCLE:'AcDbCircle',TEXT:'AcDbText',LWPOLYLINE:'AcDbPolyline'};
  const entities=nativeDwgGroupedRecords(input.get('ENTITIES')).map(r=>{
   const data=r.pairs.filter(([code])=>![5,330,100].includes(code)).map(([code,value])=>[code,[1,6,7,8].includes(code)?unicode(value):value]);
-  const base=data.filter(([code])=>baseCodes.has(code)),specific=data.filter(([code])=>!baseCodes.has(code)&&!(r.type==='TEXT'&&code===73));
-  return {type:r.type,pairs:[[5,handle()],[330,modelHandle],[100,'AcDbEntity'],...base,[100,entitySubclasses[r.type]],...specific,...r.type==='TEXT'?[[100,'AcDbText'],[73,first(data,73,0)]]:[]]};
+  const xdata=data.filter(([code])=>code>=1000);
+  const base=data.filter(([code])=>baseCodes.has(code)),specific=data.filter(([code])=>code<1000&&!baseCodes.has(code)&&!(r.type==='TEXT'&&code===73));
+  return {type:r.type,pairs:[[5,handle()],[330,modelHandle],[100,'AcDbEntity'],...base,[100,entitySubclasses[r.type]],...specific,...r.type==='TEXT'?[[100,'AcDbText'],[73,first(data,73,0)]]:[],...xdata]};
  });
  const bounds=drawingBounds(source),cx=(bounds.min[0]+bounds.max[0])/2,cy=(bounds.min[1]+bounds.max[1])/2,height=Math.max((bounds.max[0]-bounds.min[0])/1.6,bounds.max[1]-bounds.min[1],1)*1.10;
  const h=headers(prepared.get('HEADER')),originalHeader=headers(input.get('HEADER'));

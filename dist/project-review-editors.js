@@ -24,8 +24,28 @@ function documents(row,dossier){
 function formStart(kind,row,dossier){return '<form data-project-editor="'+kind+'" data-record-id="'+esc(row.id)+'" data-project-id="'+esc(dossier.id)+'" data-source-revision="'+dossier.sourceRevision+'" class="form-grid">';}
 const end=message=>note('保存会保留记录编号。工程输入发生变化后，旧版复核记录会标为过期。')+'<button class="button" type="submit">'+message+'</button></form></details>';
 
+function standardHistory(row,dossier){
+  if(!row.history?.length)return '';
+  const files=new Map(dossier.documents.map(doc=>[doc.id,doc.originalName+' · '+doc.sha256]));
+  const reviews=new Map(dossier.reviews.map(review=>[review.id,review]));
+  const names=ids=>ids.map(id=>PROJECT_DISCIPLINES.find(d=>d.id===id)?.label??id).join('、');
+  return '<section><h4>依据修订与影响</h4>'+row.history.map(entry=>{
+    const old=entry.basis;
+    const people=entry.reviewIds.map(id=>{
+      const review=reviews.get(id);
+      return review.reviewer+' · '+review.taskId+' · '+review.outcome+' · '+id;
+    });
+    return '<details><summary>'+esc('r'+entry.throughRevision+' → r'+(entry.throughRevision+1)+' · '+(old.edition||'未注明版本'))+'</summary>'
+      +note([old.title,old.code,old.region,old.effectiveDate,statuses[old.applicability],old.confirmedBy,old.rationale].filter(Boolean).join(' · '))
+      +note('原来源：'+old.source)+note('原来源文件：'+(old.documentIds.map(id=>files.get(id)).join('；')||'未关联'))
+      +note('原适用专业：'+names(old.disciplineIds))+note('变更涉及专业：'+names(entry.disciplineIds))
+      +note('直接任务：'+entry.taskIds.join('、'))+note('下游待核对任务：'+(entry.dependentTaskIds.join('、')||'无'))
+      +note('变更前同版关联复核：'+(people.join('；')||'无'))+'</details>';
+  }).join('')+'</section>';
+}
+
 function standardEditor(row,dossier){
-  return '<details class="detail-card"><summary>'+esc(row.title)+badge(row.applicability)+'</summary>'+formStart('standard',row,dossier)
+  return '<details class="detail-card"><summary>'+esc(row.title)+badge(row.applicability)+'</summary>'+standardHistory(row,dossier)+formStart('standard',row,dossier)
     +label('依据名称',input('title',row.title,{max:500,required:true}),true)
     +label('编号',input('code',row.code,{max:160}))+label('版本',input('edition',row.edition,{max:160}))
     +label('适用地区',input('region',row.region,{max:300}))+label('施行日期',input('effectiveDate',row.effectiveDate,{type:'date'}))
@@ -34,7 +54,7 @@ function standardEditor(row,dossier){
     +label('适用性',select('applicability',row.applicability,[['unconfirmed','待确认'],['applicable','本项目适用'],['not-applicable','本项目不适用']]))
     +label('适用性确认人',input('confirmedBy',row.confirmedBy,{max:200}))
     +label('适用或不适用的理由',area('rationale',row.rationale,{rows:3,max:4000}),true)
-    +note('确认适用性需要版本、地区、施行日期、来源、理由和确认人。登记依据不会自动完成条文校核。')+end('保存依据与适用性');
+    +note('确认适用性需要版本、地区、施行日期、来源、理由和确认人。已确认依据换版后须重新确认；历次依据和当时的复核可在修订记录中查看。')+end('保存依据与适用性');
 }
 function decisionEditor(row,dossier){
   const type=row.value===null?'empty':typeof row.value==='number'?'number':typeof row.value==='boolean'?'boolean':'text';

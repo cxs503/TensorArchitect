@@ -1,0 +1,59 @@
+{
+  "browser": "156.0.8078.79",
+  "modes": [
+    {
+      "mode": "index",
+      "freshFileRoundTrip": true,
+      "importMs": 4785,
+      "viewMs": 74,
+      "caption": "建筑 · 结构 · 机电 / 7 个视图对象",
+      "usage": "Clinic_Architectural\n\nIFC2X3 · 3298 个对象\n\n导入资源用量 · 顶点 0 / 400,000 · 三角面 0 / 400,000\n\n仅索引 · 未加载几何\n\n2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880\n\n查看\n换入新版 IFC\n隐藏\n移除参考",
+      "status": "已导入 Clinic_Architectural · 4.67 秒",
+      "documentId": "document-4d45dfad-52ca-4e4f-977e-2db93ebc1b76",
+      "restored": true,
+      "revision": 6,
+      "products": 3298,
+      "meshes": 0,
+      "triangles": 0,
+      "vertices": 0,
+      "downloadBytes": 22451273,
+      "errors": []
+    },
+    {
+      "mode": "selected",
+      "freshFileRoundTrip": true,
+      "importMs": 3785,
+      "viewMs": 75,
+      "caption": "建筑 · 结构 · 机电 / 14 个视图对象",
+      "usage": "Clinic_Architectural\n\nIFC2X3 · 3298 个对象\n\n导入资源用量 · 顶点 112 / 400,000 · 三角面 196 / 400,000\n\n按 GUID 加载几何 · 已选 7 项 · 3251 项几何未选入\n\n2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880\n\n查看\n换入新版 IFC\n隐藏\n移除参考",
+      "status": "已导入 Clinic_Architectural · 3.59 秒",
+      "documentId": "document-31937bb8-7ad5-42a0-a3ad-9131bfea5006",
+      "restored": true,
+      "revision": 6,
+      "products": 3298,
+      "meshes": 7,
+      "triangles": 196,
+      "vertices": 112,
+      "downloadBytes": 22459858,
+      "errors": []
+    },
+    {
+      "mode": "full",
+      "freshFileRoundTrip": true,
+      "importMs": 7315,
+      "viewMs": 323,
+      "caption": "建筑 · 结构 · 机电 / 2862 个视图对象",
+      "usage": "Clinic_Architectural\n\nIFC2X3 · 3298 个对象\n\n导入资源用量 · 顶点 126,975 / 400,000 · 三角面 230,369 / 400,000\n\n2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880\n\n查看\n换入新版 IFC\n隐藏\n移除参考",
+      "status": "已导入 Clinic_Architectural · 6.6 秒",
+      "documentId": "document-61e1fea5-741a-4c6d-bd72-7d19e69a5cb3",
+      "restored": true,
+      "revision": 6,
+      "products": 3298,
+      "meshes": 3258,
+      "triangles": 230369,
+      "vertices": 126975,
+      "downloadBytes": 32320360,
+      "errors": []
+    }
+  ]
+}

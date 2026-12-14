@@ -1,9 +1,12 @@
+import {readIntakeOriginal} from './core/project-tasks/intake-original.js';
+import {createDimensionJob,readDimensionReport,dimensionSummary} from './core/project-tasks/dxf-dimension-review.js';
 import {readDxfFootprintReview, footprintReviewSummary} from './core/project-tasks/dxf-footprint-review.js';
 import {browserUUID,browserSHA256} from './core/browser-ids.js';
 import {PROJECT_DISCIPLINES,PROJECT_DOCUMENT_ROLES,createProjectDossier,normalizeProjectDossier,addProjectDocument,updateProjectDossierInfo,addProjectRequirement,updateProjectRequirement,setProjectCondition,addProjectStandard,addProjectReference,addProjectDecision,addProjectReview,analyzeProjectDossier,planProjectDisciplines,exportProjectDossier} from './core/project-dossier.js';
 import {openProjectIntakeStorage} from './core/project-intake-storage.js';
 import {createProjectIntakeArchive,INTAKE_ARCHIVE_LIMITS} from './core/project-intake-archive.js';
 import {createProjectIntakeRestoreController} from './core/project-intake-restore.js';
+import {matchesReviewCalculation,linkReviewCalculation,verifyReviewCalculation} from './core/project-review/calculation-link.js';
 import {createProjectReviewReport} from './core/project-review-report.js';
 import {extractBriefRequirements} from './core/project-documents.js';
 import {analyzeSketchUpExchange,exportSketchUpSVG,exportSketchUpOBJ} from './core/sketchup-exchange.js';
@@ -25,13 +28,14 @@ const download=(name,content,mime='application/json')=>{const url=URL.createObje
 const safeName=()=>state?.dossier?.name?.replace(/[^\p{L}\p{N}_.-]/gu,'-').slice(0,80)||'project';
 let storage,restoreController,restorePreview=null,state=null,busy=false,previewURL=null,previewKey=null,calcInput=null,calcExample=false,calcBinding=null,renderedProjectId=undefined,activeTab='files';
 let pendingAction=null,intakeSaveError=null,draftDirty=false,initializing=true,initializationError=null,workspaceBinding=null,navigationAfterSave=null;
+let reviewDraftSource=null;
 const calculators=listDesignCalculators();
 function notice(message,error=false){$('intake-notice').textContent=message;$('intake-notice').classList.toggle('error',error);}
 function assertIntakeCanLeave(){
   if(initializing)throw new Error('资料工作区正在读取，请稍后切换项目。');
   if(initializationError)throw initializationError;
   if(intakeSaveError)throw new Error('项目关联或快照尚未保存：'+intakeSaveError.message+' 当前资料仍保留，请先下载备份并重新打开项目。');
-  if(draftDirty)throw new Error('资料表单有未提交的修改，请先保存当前输入再切换项目。');
+  if(draftDirty||reviewDraftSource)throw new Error('资料表单有未提交的修改，请先保存当前输入再切换项目。');
   if(restorePreview)throw new Error('完整资料包仍在恢复预览中，请先确认恢复或取消预览。');
 }
 async function action(operation){
@@ -93,6 +97,7 @@ function synchronizeCalculationSource(){
 }
 let footprintReview=null;
 function clearFootprintReview(){
+  $('dimension-summary').textContent='';$('dimension-summary').hidden=true;
   footprintReview=null;$('footprint-summary').textContent='';$('footprint-continue').hidden=true;$('footprint-omissions').hidden=true;
 }
 function renderFootprintFiles(){
@@ -107,12 +112,12 @@ function renderFootprintFiles(){
 }
 function render(){
   const projectId=state?.dossier?.id??null;
-  if(projectId!==renderedProjectId){for(const id of ['file-form','requirement-form','standard-form','reference-form','decision-form','review-form'])$(id).reset();renderedProjectId=projectId;previewKey=null;}
+  if(projectId!==renderedProjectId){reviewDraftSource=null;for(const id of ['file-form','requirement-form','standard-form','reference-form','decision-form','review-form'])$(id).reset();renderedProjectId=projectId;previewKey=null;}
   synchronizeCalculationSource();
   $('project-workspace').hidden=!state;$('intake-empty').hidden=!!state;if(!state)return;
   const dossier=state.dossier,report=analyzeProjectDossier(dossier),plan=report.planning;
   renderFootprintFiles();
-  for(const id of ['file-form','brief-form','requirement-form','standard-form','reference-form','decision-form','review-form','cad-form']){$(id).dataset.projectId=dossier.id;$(id).dataset.sourceRevision=String(dossier.sourceRevision);}
+  for(const id of ['file-form','brief-form','requirement-form','standard-form','reference-form','decision-form','cad-form']){$(id).dataset.projectId=dossier.id;$(id).dataset.sourceRevision=String(dossier.sourceRevision);}
   $('project-title').textContent=dossier.name;$('project-version').textContent='资料版本 '+dossier.sourceRevision+' · '+new Date(state.savedAt).toLocaleString('zh-CN')+' · 当前阶段：设计准备';
   $('project-summary').innerHTML=[[report.summary.documents,'已接收文件'],[report.summary.requirements,'需求条目'],[report.summary.confirmedConditions,'已确认条件'],[report.summary.tasks,'专业任务'],[report.summary.missingInputs,'待补与待确认']].map(([n,l])=>'<div class="summary-item"><strong>'+n+'</strong><span>'+l+'</span></div>').join('');
   $('info-name').value=dossier.name;$('info-location').value=dossier.location;$('info-brief').value=dossier.brief;
@@ -140,13 +145,78 @@ function renderRequirements(dossier){
 function renderConditions(report){
   $('condition-list').innerHTML=report.conditions.map(row=>{const c=row.entry??{},value=c.value;const input=row.type==='boolean'?'<select name="value"><option value="">待补</option><option value="true"'+(value===true?' selected':'')+'>是</option><option value="false"'+(value===false?' selected':'')+'>否</option></select>':'<input name="value" '+(row.type==='number'?'type="number" min="0" step="any"':'maxlength="4000"')+' value="'+esc(value??'')+'">';return '<details class="detail-card"><summary>'+esc(row.label)+badge(row.status)+'</summary><form data-condition="'+esc(row.id)+'" data-value-type="'+row.type+'"'+formBinding(state.dossier)+' class="form-grid"><label class="span-2">条件值'+input+'</label><label>单位<input name="unit" value="'+esc(c.unit??row.unit)+'" maxlength="80"></label><label>来源<input name="source" value="'+esc(c.source??'')+'" maxlength="4000"></label><label>确认人<input name="confirmedBy" value="'+esc(c.confirmedBy??'')+'" maxlength="200"></label><label class="check-label"><input type="checkbox" name="confirmed"'+(c.status==='confirmed'?' checked':'')+'> 已核对本项条件</label><button class="button" type="submit">保存条件</button></form></details>';}).join('');
 }
+function selectedReviewDocuments(){
+  return Array.from($('review-documents').selectedOptions);
+}
+function reviewSourcesChanged(){
+  if(!sameProjectSource(reviewDraftSource,state.dossier))return true;
+  return selectedReviewDocuments().some(option=>!state.dossier.documents.some(doc=>
+    doc.id===option.value && doc.sha256===option.dataset.sha256 && doc.bytes===Number(option.dataset.bytes)));
+}
+function refreshCitationDocuments(){
+  const select=$('review-pdf-document'),previous=select.value;
+  const choices=selectedReviewDocuments().filter(option=>state.dossier.documents.some(doc=>doc.id===option.value && /\.pdf$/i.test(doc.originalName)));
+  select.replaceChildren(new Option('请选择',''),...choices.map(option=>new Option(option.text,option.value)));
+  if(choices.some(option=>option.value===previous))select.value=previous;
+}
+async function verifyCitation(intake,citation,source=citation.annotationId?'annotation':'body'){
+  const {doc,bytes}=await readIntakeOriginal(intake,citation.documentId,'.pdf');
+  if(citation.sha256!==doc.sha256)throw new Error('引文记录与所选原件的摘要不一致。');
+  const {verifyProjectPDFCitation}=await import('./core/project-pdf.js');
+  return verifyProjectPDFCitation(bytes,citation.page,citation.quote,{source,annotationId:citation.annotationId,region:citation.region});
+}
+function renderReviewDocuments(){
+  const form=$('review-form'),select=$('review-documents');
+  if(!reviewDraftSource){
+    form.dataset.projectId=state.dossier.id;
+    form.dataset.sourceRevision=String(state.dossier.sourceRevision);
+    const calculations=state.calculations.filter(record=>matchesReviewCalculation(record,state.dossier.id,state.dossier.sourceRevision));
+    $('review-calculation').replaceChildren(new Option('未关联具体计算',''),...calculations.map(record=>new Option(record.report.calculatorId+' · '+record.id,record.id)));
+    const stored=new Set(state.files.map(file=>file.documentId));
+    select.replaceChildren(...state.dossier.documents.filter(doc=>stored.has(doc.id)).map(doc=>{
+      const option=new Option(doc.originalName+' · '+doc.sha256.slice(0,12),doc.id);
+      option.dataset.sha256=doc.sha256;
+      option.dataset.bytes=String(doc.bytes);
+      return option;
+    }));
+  }
+  refreshCitationDocuments();
+  const stale=Boolean(reviewDraftSource && reviewSourcesChanged());
+  $('review-source-status').hidden=!stale;
+  $('review-source-status').textContent=stale?'此草稿对应先前的资料。请保留所需文字，清空草稿后按当前原件重新复核。':'';
+  $('review-reset').hidden=!reviewDraftSource;
+}
+function resetReviewDraft(){
+  reviewDraftSource=null;
+  $('review-form').reset();
+  renderReviewDocuments();
+}
 function renderPlan(plan,report){
   const groups=[...PROJECT_DISCIPLINES.filter(d=>state.dossier.requiredDisciplines.includes(d.id)),{id:'coordination',label:'专业协调与交付'}];
   $('discipline-plan').innerHTML=groups.map(d=>{const tasks=plan.tasks.filter(t=>t.discipline===d.id);if(!tasks.length)return '';return '<section class="intake-card"><h3>'+esc(d.label)+' · '+tasks.length+' 项任务</h3>'+tasks.map(t=>'<details class="detail-card"><summary>'+esc(t.title)+badge(t.status)+'</summary><p class="item-meta">适用能力：'+esc(t.capability.scope)+'</p>'+(t.dependencies.length?'<p class="muted">前置任务：'+t.dependencies.map(x=>esc(plan.tasks.find(t=>t.id===x)?.title??x)).join('、')+'</p>':'')+(t.blockers.length?'<ul class="blocked-list">'+t.blockers.map(b=>'<li><strong>'+esc(b.label)+'</strong>：'+esc(b.message)+'</li>').join('')+'</ul>':'<p class="muted">输入条件已登记，实际执行与结果仍需记录。</p>')+'<p class="muted">预期成果：'+t.deliverables.map(esc).join('；')+'</p></details>').join('')+'</section>';}).join('');
+  renderReviewDocuments();
   const selected=$('review-task').value;$('review-task').innerHTML=plan.tasks.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+'</option>').join('');if(plan.tasks.some(t=>t.id===selected))$('review-task').value=selected;
-  $('review-list').innerHTML=report.reviews.length?report.reviews.slice().reverse().map(r=>'<article class="review-card"><strong>'+esc(plan.tasks.find(t=>t.id===r.taskId)?.title??r.taskId)+'</strong>'+badge(r.status)+badge(r.outcome)+'<p class="item-meta">来源版本 '+r.sourceRevision+' · '+esc(r.reviewer)+' · '+esc(r.evidence.join('；'))+'</p></article>').join(''):blank('仅登记实际完成的检查。录入记录不会替代专业签审。');
+  const documents=new Map(state.dossier.documents.map(doc=>[doc.id,doc]));
+  const originals=new Set(state.files.map(file=>file.documentId));
+  const scenarios=report.reviewScenarios??[];
+  $('review-scenario-options').innerHTML=scenarios.map(group=>'<option value="'+esc(group.id)+'"></option>').join('');
+  $('review-scenarios').innerHTML=scenarios.map(group=>'<details class="detail-card"><summary>联审场景 '+esc(group.id)+' · '+group.reviews.length+' 条记录</summary><ul>'+group.reviews.map(row=>'<li>'+esc(row.taskId)+' · 来源 r'+row.sourceRevision+' '+badge(row.status)+badge(row.outcome)+'</li>').join('')+'</ul></details>').join('');
+  $('review-list').innerHTML=report.reviews.length?report.reviews.slice().reverse().map(review=>{
+    const files=review.documentIds.map(id=>{
+      const doc=documents.get(id);
+      return originals.has(id)
+        ? '<button type="button" class="small-button" data-review-download="'+esc(id)+'">'+esc(doc.originalName)+' · '+esc(doc.sha256.slice(0,12))+'</button>'
+        : '<span>'+esc(doc.originalName)+'（原件待补）</span>';
+    }).join(' ');
+    return '<article class="review-card"><strong>'+esc(plan.tasks.find(t=>t.id===review.taskId)?.title??review.taskId)+'</strong>'+badge(review.status)+badge(review.outcome)+'<p class="item-meta">来源版本 '+review.sourceRevision+' · '+esc(review.reviewer)+(review.scenarioId?' · 联审场景 '+esc(review.scenarioId):'')+' · '+esc(review.evidence.join('；'))+'</p>'+files+(review.calculationRef?'<p>计算记录 '+esc(review.calculationRef.id)+' · '+esc(review.calculationRef.sha256)+'</p><button type="button" class="small-button" data-verify-calculation="'+esc(review.id)+'">核对本条复核的计算记录</button>':'')+(review.pdfCitation?'<p>PDF 页序 '+review.pdfCitation.page+' · '+esc(documents.get(review.pdfCitation.documentId).originalName)+(review.pdfCitation.region?' · 页内区域（左上右下 %）'+esc(review.pdfCitation.region.join(', ')):'')+(review.pdfCitation.annotationId?' · 批注 '+esc(review.pdfCitation.annotationId):'')+' · 引文「'+esc(review.pdfCitation.quote)+'」</p><button type="button" class="small-button" data-verify-citation="'+esc(review.id)+'">从原件核对引文</button>':'')+'</article>';
+  }).join(''):blank('仅登记实际完成的检查。录入记录不会替代专业签审。');
 }
 function renderReferences(report){
+  const scope=$('standard-disciplines'),files=$('standard-documents');
+  if(!scope.options.length)for(const item of PROJECT_DISCIPLINES)scope.add(new Option(item.label,item.id,true,true));
+  const chosen=new Set([...files.selectedOptions].map(option=>option.value));
+  files.replaceChildren(...state.dossier.documents.map(doc=>new Option(doc.originalName+' · '+doc.sha256.slice(0,12),doc.id,false,chosen.has(doc.id))));
+
   const rendered=renderProjectReviewEditors(state.dossier,report);
   $('standard-list').innerHTML=rendered.standardsHTML;
   $('reference-list').innerHTML=rendered.referencesHTML;
@@ -179,7 +249,12 @@ async function addFiles(files,role,source){
   if(result.modelChanged){previewKey=null;renderModel();}$('source-files').value='';
 }
 function registerEvents(){
-  const markDraft=event=>{const field=event.target;if(!field.closest?.('.intake-main form')||['project-picker','restore-replace','archive-file','dossier-file','cad-inspect-file'].includes(field.id))return;draftDirty=true;};
+  const markDraft=event=>{const field=event.target;if(!field.closest?.('.intake-main form')||['project-picker','restore-replace','archive-file','dossier-file','cad-inspect-file'].includes(field.id))return;
+    if(field.closest('#review-form')){
+      if(!reviewDraftSource)reviewDraftSource=projectSourceBinding(state.dossier);
+      $('review-reset').hidden=false;
+    }else draftDirty=true;
+  };
   document.addEventListener('input',markDraft);document.addEventListener('change',markDraft);
   document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>selectTab(b.dataset.tab)));
   $('project-create').addEventListener('submit',event=>{event.preventDefault();action(async()=>{const dossier=createProjectDossier({name:$('new-project-name').value.trim()});await save({dossier,files:[],calculations:[],exchange:null,cad:null,storageRevision:0},'项目档案已建立。请添加实际资料。');$('new-project-name').value='';});});
@@ -208,6 +283,26 @@ function registerEvents(){
   $('file-form').addEventListener('submit',event=>{event.preventDefault();action(()=>{assertBoundForm($('file-form'));return addFiles([...$('source-files').files],$('file-role').value,$('file-source').value);});});
   $('footprint-original').onchange=clearFootprintReview;
   $('footprint-packet').onchange=clearFootprintReview;
+  async function dimensionAction(operation) {
+    clearFootprintReview();assertIntakeCanLeave();
+    const current=state, owner=currentProjectId(), original=$('footprint-original').value;
+    if(!current || !original)throw new Error('请选择已保存的 DXF 原件。');
+    const present=await operation(current,original);
+    const latest=await storage.load(current.id);
+    if(current!==state || currentProjectId()!==owner || latest?.storageRevision!==current.storageRevision)
+      throw new Error('项目资料已变化，请重新打开并核对原件。');
+    present();
+  }
+  $('dimension-export').onclick=()=>action(()=>dimensionAction(async(current,original)=>{
+    const response=await fetch('./downloads/TensorArchitect-dxf-linear-dimensions.py');
+    if(!response.ok || response.headers.get('content-type')?.includes('text/html'))throw new Error('尺寸读取器下载失败，请稍后重试。');
+    const archive=await createDimensionJob(current,original,new Uint8Array(await response.arrayBuffer()));
+    return ()=>{download(safeName()+'-DXF尺寸复核.zip',archive,'application/zip');notice('解压后按 README 运行读取器。将结果 JSON 添加到项目资料即可核对。');};
+  }));
+  $('dimension-check').onclick=()=>action(()=>dimensionAction(async(current,original)=>{
+    const review=await readDimensionReport(current,original,$('footprint-packet').value);
+    return ()=>{const output=$('dimension-summary');output.textContent=dimensionSummary(review);output.hidden=false;};
+  }));
   $('footprint-check').onclick=()=>action(async()=>{
     clearFootprintReview();assertIntakeCanLeave();
     const projectId=currentProjectId(), current=state;
@@ -227,16 +322,81 @@ function registerEvents(){
     const fragment=new URLSearchParams({intake:state.id,revision:String(state.storageRevision),source:footprintReview.source.id,packet:footprintReview.report.id});
     navigationAfterSave=projectHref('./design-production.html#dxf-review?'+fragment,project);
   });
-  $('document-list').addEventListener('click',event=>{const b=event.target.closest('[data-download-source]');if(!b)return;const doc=state.dossier.documents.find(d=>d.id===b.dataset.downloadSource),row=state.files.find(f=>f.documentId===doc.id);if(row)download(doc.originalName,row.bytes,doc.mime);});
+  function downloadOriginal(id){
+    if(!id)return;
+    const doc=state.dossier.documents.find(item=>item.id===id);
+    const file=state.files.find(item=>item.documentId===id);
+    if(doc&&file)download(doc.originalName,file.bytes,doc.mime);
+  }
+  $('document-list').addEventListener('click',event=>downloadOriginal(event.target.closest('[data-download-source]')?.dataset.downloadSource));
+  $('review-documents').addEventListener('change',refreshCitationDocuments);
+  $('review-list').addEventListener('click',event=>{
+    const linked=event.target.closest('[data-verify-calculation]')?.dataset.verifyCalculation;
+    if(linked)return action(async()=>{
+      const current=state,review=current.dossier.reviews.find(row=>row.id===linked);
+      await verifyReviewCalculation(current.calculations,current.dossier.id,review);
+      if(state===current)notice('计算记录摘要已核对 · r'+review.sourceRevision+' · '+review.calculationRef.id);
+    });
+    const id=event.target.closest('[data-verify-citation]')?.dataset.verifyCitation;
+    if(!id){downloadOriginal(event.target.closest('[data-review-download]')?.dataset.reviewDownload);return;}
+    action(async()=>{
+      const current=state,review=current.dossier.reviews.find(row=>row.id===id);
+      const result=await verifyCitation(current,review.pdfCitation);
+      if(state!==current)throw new Error('项目已变化，请重新核对引文。');
+      notice('已核对原件 SHA-256，PDF 第 '+result.page+' / '+result.pageCount+' 页的'+(result.annotationId?'批注 '+result.annotationId:result.region?'指定区域文字层':'文字层')+'中找到 '+result.matches+' 处引文。');
+    });
+  });
   $('brief-form').addEventListener('submit',event=>{event.preventDefault();action(()=>{assertBoundForm($('brief-form'));return save({...state,dossier:updateProjectDossierInfo(state.dossier,{name:$('info-name').value,location:$('info-location').value,brief:$('info-brief').value})});});});
   $('extract-requirements').addEventListener('click',()=>action(async()=>{assertBoundForm($('brief-form'));let dossier=updateProjectDossierInfo(state.dossier,{brief:$('info-brief').value}),added=0;for(const row of extractBriefRequirements(dossier.brief,{source:'项目任务书原文'})){if(dossier.requirements.some(r=>r.text===row.text))continue;dossier=addProjectRequirement(dossier,{...row,status:'captured'});added++;}await save({...state,dossier},'已提取 '+added+' 条原文需求，等待确认验收口径。');}));
   $('requirement-form').addEventListener('submit',event=>{event.preventDefault();action(async()=>{assertBoundForm($('requirement-form'));const discipline=$('requirement-discipline').value,dossier=addProjectRequirement(state.dossier,{text:$('requirement-text').value,source:$('requirement-source').value,disciplineIds:discipline==='all'?PROJECT_DISCIPLINES.map(x=>x.id):discipline?[discipline]:[]});await save({...state,dossier});$('requirement-form').reset();});});
   $('requirement-list').addEventListener('submit',event=>{const form=event.target.closest('[data-confirm-requirement]');if(!form)return;event.preventDefault();action(()=>{assertBoundForm(form);return save({...state,dossier:updateProjectRequirementInput(state.dossier,form.dataset.confirmRequirement,{text:form.elements.text.value,source:form.elements.source.value,disciplineIds:[...form.querySelectorAll('[name="disciplineIds"]:checked')].map(control=>control.value),status:form.elements.status.value,acceptance:form.elements.acceptance.value,confirmedBy:form.elements.confirmedBy.value})},'需求及实际验收口径已保存，旧复核按来源版本保留。');});});
   $('condition-list').addEventListener('submit',event=>{const form=event.target.closest('[data-condition]');if(!form)return;event.preventDefault();action(()=>{assertBoundForm(form);return save({...state,dossier:updateProjectConditionInput(state.dossier,form.dataset.condition,{value:form.elements.value.value,unit:form.elements.unit.value,source:form.elements.source.value,confirmedBy:form.elements.confirmedBy.value,confirmed:form.elements.confirmed.checked})});});});
-  $('standard-form').addEventListener('submit',event=>{event.preventDefault();action(async()=>{assertBoundForm($('standard-form'));const dossier=addProjectStandard(state.dossier,{title:$('standard-title').value,code:$('standard-code').value,edition:$('standard-edition').value,region:$('standard-region').value,effectiveDate:$('standard-date').value||null,source:$('standard-source').value,rationale:$('standard-rationale').value});await save({...state,dossier},'依据已登记，适用性仍待专业确认。');$('standard-form').reset();});});
+  $('standard-form').addEventListener('submit',event=>{event.preventDefault();action(async()=>{assertBoundForm($('standard-form'));const dossier=addProjectStandard(state.dossier,{title:$('standard-title').value,code:$('standard-code').value,edition:$('standard-edition').value,region:$('standard-region').value,effectiveDate:$('standard-date').value||null,source:$('standard-source').value,rationale:$('standard-rationale').value,disciplineIds:[...$('standard-disciplines').selectedOptions].map(option=>option.value),documentIds:[...$('standard-documents').selectedOptions].map(option=>option.value)});await save({...state,dossier},'依据已登记，适用性仍待专业确认。');$('standard-form').reset();});});
   $('reference-form').addEventListener('submit',event=>{event.preventDefault();action(async()=>{assertBoundForm($('reference-form'));const dossier=addProjectReference(state.dossier,{title:$('reference-title').value,source:$('reference-source').value,rationale:$('reference-rationale').value,gaps:$('reference-gaps').value.split('\n').map(x=>x.trim()).filter(Boolean)});await save({...state,dossier},'对标项目已登记，已建事实与适用性待核对。');$('reference-form').reset();});});
   $('decision-form').addEventListener('submit',event=>{event.preventDefault();action(async()=>{assertBoundForm($('decision-form'));const dossier=addProjectDecision(state.dossier,{title:$('decision-title').value,source:$('decision-source').value,value:$('decision-value').value});await save({...state,dossier});$('decision-form').reset();});});
-  $('review-form').addEventListener('submit',event=>{event.preventDefault();action(async()=>{assertBoundForm($('review-form'));const dossier=addProjectReview(state.dossier,{taskId:$('review-task').value,kind:$('review-kind').value,outcome:$('review-outcome').value,reviewer:$('review-person').value,evidence:[$('review-evidence').value]});await save({...state,dossier},'实际复核记录已保存，保留本次来源版本与录入身份。');});});
+  $('review-pdf-source').addEventListener('change',()=>{
+    $('review-pdf-annotation-field').hidden=$('review-pdf-source').value!=='annotation';
+    $('review-pdf-annotation').value='';
+    $('review-pdf-region-field').hidden=$('review-pdf-source').value==='annotation';
+    $('review-pdf-region').value='';
+  });
+  $('review-form').addEventListener('reset',()=>{$('review-pdf-annotation-field').hidden=true;$('review-pdf-region-field').hidden=false;});
+  $('review-reset').addEventListener('click',resetReviewDraft);
+  $('review-form').addEventListener('submit',event=>{
+    event.preventDefault();
+    action(async()=>{
+      assertBoundForm($('review-form'));
+      if(reviewDraftSource && reviewSourcesChanged())throw new Error('复核草稿所关联的原件已变化，请按当前资料重新复核。');
+      const current=state,documentId=$('review-pdf-document').value,pageValue=$('review-pdf-page').value,quote=$('review-pdf-quote').value.trim();
+      let pdfCitation;
+      const regionText=$('review-pdf-region').value.trim();
+      if(documentId || pageValue || quote || regionText){
+        const doc=current.dossier.documents.find(row=>row.id===documentId);
+        if(!doc || !selectedReviewDocuments().some(option=>option.value===documentId))throw new Error('请选择与本意见关联的 PDF 原件。');
+        pdfCitation={documentId,sha256:doc.sha256,page:Number(pageValue),quote};
+        const source=$('review-pdf-source').value;
+        if(regionText)pdfCitation.region=regionText.split(/[,，、]/u).map(value=>value.trim()?Number(value):NaN);
+        const explicitId=$('review-pdf-annotation').value.trim();
+        if(source==='annotation'&&explicitId)pdfCitation.annotationId=explicitId;
+        const verified=await verifyCitation(current,pdfCitation,source);
+        if(verified.annotationId)pdfCitation.annotationId=verified.annotationId;
+        if(state!==current)throw new Error('摘录核对期间项目已变化，请重新检查。');
+      }
+      const selectedCalculation=$('review-calculation').value;
+      const calculationRef=selectedCalculation?await linkReviewCalculation(current.calculations,current.dossier.id,current.dossier.sourceRevision,selectedCalculation):null;
+      if(state!==current)throw new Error('核对期间项目已变化，请重新检查。');
+      const dossier=addProjectReview(current.dossier,{
+        ...(calculationRef?{calculationRef}:{}),
+        ...(pdfCitation?{pdfCitation}:{}),
+        taskId:$('review-task').value,kind:$('review-kind').value,outcome:$('review-outcome').value,
+        ...($('review-scenario').value.trim()?{scenarioId:$('review-scenario').value.trim()}:{}),
+        reviewer:$('review-person').value,evidence:[$('review-evidence').value],
+        documentIds:selectedReviewDocuments().map(option=>option.value)
+      });
+      await save({...state,dossier},'已保存此版复核记录与关联原件。');
+      resetReviewDraft();
+    });
+  });
   $('calculator-picker').addEventListener('change',()=>{calcInput=emptyInputs(calculators.find(c=>c.id===$('calculator-picker').value).inputExample);calcExample=false;calcBinding=projectSourceBinding(state?.dossier);renderCalculatorFields();$('calculator-result').hidden=true;$('calculator-result').textContent='';});
   $('calculator-example').addEventListener('click',()=>{calcInput=clone(calculators.find(c=>c.id===$('calculator-picker').value).inputExample);calcExample=true;calcBinding=projectSourceBinding(state?.dossier);renderCalculatorFields();$('calculator-result').hidden=true;$('calculator-result').textContent='';});
   $('calculator-fields').addEventListener('input',event=>{const input=event.target.closest('[data-calc-path]');if(!input)return;$('calculator-result').hidden=true;$('calculator-result').textContent='';pathSet(calcInput,input.dataset.calcPath,input.dataset.numeric==='true'?(input.value===''?null:Number(input.value)):input.value);});
@@ -252,7 +412,7 @@ function registerEvents(){
 }
 async function start(){
   registerProjectNavigationGuard(async()=>{if(pendingAction)await pendingAction;assertIntakeCanLeave();});
-  window.addEventListener('beforeunload',event=>{if(pendingAction||draftDirty||intakeSaveError||restorePreview){event.preventDefault();event.returnValue='';}});
+  window.addEventListener('beforeunload',event=>{if(pendingAction||draftDirty||reviewDraftSource||intakeSaveError||restorePreview){event.preventDefault();event.returnValue='';}});
   $('file-role').innerHTML=PROJECT_DOCUMENT_ROLES.map(x=>'<option value="'+x.id+'">'+esc(x.label)+'</option>').join('');
   $('requirement-discipline').innerHTML='<option value="">稍后确认适用专业</option><option value="all">明确适用于全部专业</option>'+PROJECT_DISCIPLINES.map(x=>'<option value="'+x.id+'">'+esc(x.label)+'</option>').join('');
   $('calculator-picker').innerHTML=calculators.map(x=>'<option value="'+x.id+'">'+esc(x.name)+'</option>').join('');calcInput=emptyInputs(calculators[0].inputExample);renderCalculatorFields();registerEvents();installProjectReviewEditors({documentRoot:document,getState:()=>state,save,action});

@@ -1,0 +1,77 @@
+{
+  "projectId": "dossier-7410ec16-5b0a-4904-9190-a80394fcdedb",
+  "startingRevision": 25,
+  "finalRevision": 37,
+  "documents": 36,
+  "reviews": 11,
+  "technicalOutcome": "needs-information",
+  "received": [
+    {
+      "name": "Clinic_Architectural.ifc",
+      "downloadName": "Clinic_Architectural.ifc",
+      "sha256": "2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880"
+    },
+    {
+      "name": "2C06-r3-production.zip",
+      "downloadName": "2C06-r3-production.zip",
+      "sha256": "1f75ad45b91add0de57139189f440a2be5c3c859d3a4169f178a34747c2b3a03"
+    },
+    {
+      "name": "2C06-r3-cad-batch.zip",
+      "downloadName": "2C06-r3-cad-batch.zip",
+      "sha256": "959246472d7e79e506c9fcc4213c8700c48878738153c7ce5a9f0ad92df1d12d"
+    },
+    {
+      "name": "2C06-r3-native-dwg.zip",
+      "downloadName": "2C06-r3-native-dwg.zip",
+      "sha256": "f9dbc042e003f495cd637fff1b37b973d170ec010548ea8fdbc316c22b381911"
+    },
+    {
+      "name": "2C06-r4-production.zip",
+      "downloadName": "2C06-r4-production.zip",
+      "sha256": "1be556a5e1dd3158d262d3ee7010491a857fe1d93776825b51c15584b0b698b9"
+    },
+    {
+      "name": "2C06-r4-cad-batch.zip",
+      "downloadName": "2C06-r4-cad-batch.zip",
+      "sha256": "e6141108767fec02a122ed13a3447a847a49a0bd71a45cf5d57cf51ddf549b8c"
+    },
+    {
+      "name": "2C06-r4-native-dwg.zip",
+      "downloadName": "2C06-r4-native-dwg.zip",
+      "sha256": "c6ade2ed0a8a1fdd9dd245068ed83ea9337d495531b3657dfe7fa658a29b717d"
+    },
+    {
+      "name": "2C06-received-production.zip",
+      "downloadName": "2C06-received-production.zip",
+      "sha256": "4f83021505006255db35efd5074f0a24ccbe4ca7f1d4aea93e9ee0d044093722"
+    },
+    {
+      "name": "2C06-received-cad-batch.zip",
+      "downloadName": "2C06-received-cad-batch.zip",
+      "sha256": "b03b0a2ac3493a8f73fcb6637ea00a3bb875920bb988e53edb5bf1e4d5c04702"
+    },
+    {
+      "name": "2C06-received-native-dwg.zip",
+      "downloadName": "2C06-received-native-dwg.zip",
+      "sha256": "28437e54d042bb058e3f708aa12d9ba8c2c3279df86f48d587a838edd5633431"
+    },
+    {
+      "name": "2C06-CAD-review.pdf",
+      "downloadName": "2C06-CAD-review.pdf",
+      "sha256": "f4e6e86ab763d8f88ee24a520e5e15afcd065c36aedd6fa71ba50291503707c4"
+    },
+    {
+      "name": "2C06-CAD-readback.json",
+      "downloadName": "2C06-CAD-readback.json",
+      "sha256": "c02283828faa1e37d8c4a8d20e65f91f62924fa1f0ca37fb83c64d43dd21cf1c"
+    },
+    {
+      "name": "2C06-r4-markup.dwg",
+      "downloadName": "2C06-r4-markup.dwg",
+      "sha256": "dd9161068195c3284c5807ad38415362289b5b4fc97b83517acaa714acf2b77d"
+    }
+  ],
+  "finalArchiveSHA256": "4d5543b8e8b3dec98f5a4597fe696b2055ab9a676899590c6d519cf86c6dc70e",
+  "professionalSignoff": false
+}

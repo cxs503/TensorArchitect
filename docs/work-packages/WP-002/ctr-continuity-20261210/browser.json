@@ -1,0 +1,459 @@
+{
+  "format": "ctr-browser-process-restart",
+  "projectSource": "OpeningDesign/CTR@8bd6f2a27715c863ff729457a2dc433de75b5005",
+  "archiveSHA256": "0bfaa84b360056a9f7f49843402329fe9f10a4e74e9a7a10c169f655f1e98852",
+  "modelFileSHA256": "2f7794b40f8c7d62ce3b15fe6fb2088220dd379ee25da835e5164b7ef866a1dd",
+  "startedAt": "2026-12-10T15:22:53.483Z",
+  "navigation": [
+    {
+      "phase": "setup",
+      "area": "model",
+      "path": "/bim.html",
+      "projectId": "platform-7aeba72d-0c66-4cbc-9ef1-3e0d4a5d9e57",
+      "buildingDocumentId": null
+    },
+    {
+      "phase": "setup",
+      "area": "tasks",
+      "path": "/design-production.html",
+      "projectId": "platform-7aeba72d-0c66-4cbc-9ef1-3e0d4a5d9e57",
+      "buildingDocumentId": "document-3bcb6439-c714-448d-b126-7b56e3adbb79"
+    },
+    {
+      "phase": "setup",
+      "area": "tasks",
+      "path": "/design-production.html",
+      "projectId": "platform-7aeba72d-0c66-4cbc-9ef1-3e0d4a5d9e57",
+      "buildingDocumentId": "document-3bcb6439-c714-448d-b126-7b56e3adbb79"
+    },
+    {
+      "phase": "setup",
+      "area": "review",
+      "path": "/design-production.html#production-review",
+      "projectId": "platform-7aeba72d-0c66-4cbc-9ef1-3e0d4a5d9e57",
+      "buildingDocumentId": "document-3bcb6439-c714-448d-b126-7b56e3adbb79"
+    },
+    {
+      "phase": "setup",
+      "area": "delivery",
+      "path": "/design-production.html#production-delivery",
+      "projectId": "platform-7aeba72d-0c66-4cbc-9ef1-3e0d4a5d9e57",
+      "buildingDocumentId": "document-3bcb6439-c714-448d-b126-7b56e3adbb79"
+    },
+    {
+      "phase": "after-process-restart",
+      "area": "sources",
+      "path": "/project-intake.html",
+      "projectId": "platform-7aeba72d-0c66-4cbc-9ef1-3e0d4a5d9e57",
+      "buildingDocumentId": "document-3bcb6439-c714-448d-b126-7b56e3adbb79"
+    },
+    {
+      "phase": "after-process-restart",
+      "area": "overview",
+      "path": "/index.html",
+      "projectId": "platform-7aeba72d-0c66-4cbc-9ef1-3e0d4a5d9e57",
+      "buildingDocumentId": "document-3bcb6439-c714-448d-b126-7b56e3adbb79"
+    },
+    {
+      "phase": "after-process-restart",
+      "area": "model",
+      "path": "/bim.html",
+      "projectId": "platform-7aeba72d-0c66-4cbc-9ef1-3e0d4a5d9e57",
+      "buildingDocumentId": "document-3bcb6439-c714-448d-b126-7b56e3adbb79"
+    },
+    {
+      "phase": "after-process-restart",
+      "area": "tasks",
+      "path": "/design-production.html",
+      "projectId": "platform-7aeba72d-0c66-4cbc-9ef1-3e0d4a5d9e57",
+      "buildingDocumentId": "document-3bcb6439-c714-448d-b126-7b56e3adbb79"
+    },
+    {
+      "phase": "after-process-restart",
+      "area": "review",
+      "path": "/design-production.html#production-review",
+      "projectId": "platform-7aeba72d-0c66-4cbc-9ef1-3e0d4a5d9e57",
+      "buildingDocumentId": "document-3bcb6439-c714-448d-b126-7b56e3adbb79"
+    },
+    {
+      "phase": "after-process-restart",
+      "area": "delivery",
+      "path": "/design-production.html#production-delivery",
+      "projectId": "platform-7aeba72d-0c66-4cbc-9ef1-3e0d4a5d9e57",
+      "buildingDocumentId": "document-3bcb6439-c714-448d-b126-7b56e3adbb79"
+    },
+    {
+      "phase": "after-process-restart",
+      "area": "tasks",
+      "path": "/design-production.html",
+      "projectId": "platform-7aeba72d-0c66-4cbc-9ef1-3e0d4a5d9e57",
+      "buildingDocumentId": "document-3bcb6439-c714-448d-b126-7b56e3adbb79"
+    }
+  ],
+  "errors": [],
+  "professionalReceipt": false,
+  "chromium": "156.0.8078.79",
+  "compatibilityFileSHA256": "67156552d6b660a4d4036b26c3a681b2cc60a937aa75bef6b5ab297152f140a7",
+  "beforeCalculation": {
+    "inputSHA256": "7401fb1cf2b01e24887873727ac6991175a632d2ccaa9ecb4c64b0bfaf01a475",
+    "resultSHA256": "9e472e9df0b24c55ba70b3106fcf989a9254984e9295c1ceb80d0e49306eea05",
+    "reactionN": 266214.04225452704,
+    "xcReferenceN": 266214.050162,
+    "residualN": -0.007907472958322614
+  },
+  "afterCalculation": {
+    "inputSHA256": "7401fb1cf2b01e24887873727ac6991175a632d2ccaa9ecb4c64b0bfaf01a475",
+    "resultSHA256": "9e472e9df0b24c55ba70b3106fcf989a9254984e9295c1ceb80d0e49306eea05",
+    "reactionN": 266214.04225452704,
+    "xcReferenceN": 266214.050162,
+    "residualN": -0.007907472958322614
+  },
+  "projectId": "platform-7aeba72d-0c66-4cbc-9ef1-3e0d4a5d9e57",
+  "buildingId": "document-3bcb6439-c714-448d-b126-7b56e3adbb79",
+  "dossierId": "dossier-375190c6-0d6c-4ac9-9f15-477e6e24fa03",
+  "sourceRevision": 54,
+  "dossierRevision": 76,
+  "modelRevision": 5,
+  "restoredCalculations": 2,
+  "intakeStateHash": "38d2668ec4a69a526bdcc32855fdd81b50366ae702b43e279fb9a42dd56796e5",
+  "verifiedOriginals": [
+    {
+      "name": "nov02-schedule.pdf",
+      "sha256": "e0dc64ec11e0a8e465e556e15e7ed36d6823018766d58d8ac0621771979df63c",
+      "bytes": 288338
+    },
+    {
+      "name": "nov02-corbel.jpeg",
+      "sha256": "06f9924af130230229b2d6b1ecc7ddd0affed6b19f258d040f92ae3bf4d92af1",
+      "bytes": 2681767
+    },
+    {
+      "name": "nov05-gc.png",
+      "sha256": "9c2d6a492a36921d9dfb1bcdf4bdae069b7614fae337f0e272047cc599dd30b3",
+      "bytes": 10242
+    },
+    {
+      "name": "nov05-struct.png",
+      "sha256": "2af97d222ae4c7adb9acd198ab4344416677154023e70f21cede0467ce451156",
+      "bytes": 14337
+    },
+    {
+      "name": "nov05-sketch.jpeg",
+      "sha256": "c69cc9aba7683e3e64adfe5c016ae9d35ff5b548a30bd3cb045e06cbc2ea7264",
+      "bytes": 186374
+    },
+    {
+      "name": "nov07-S202.pdf",
+      "sha256": "6bc8649d3e55e17abc8f48145a9a3849d944d26cf3612095cd45c25ebcefd5c1",
+      "bytes": 535095
+    },
+    {
+      "name": "nov07-S202.dwg",
+      "sha256": "1f2121b36a4bce1446eb4052b71a9a70d5553b4f9314991f08ad6642b92d71aa",
+      "bytes": 475699
+    },
+    {
+      "name": "nov22-S202.pdf",
+      "sha256": "862a70fb869cb1e07fc88ad5ae7d419adbac58823a9b6f38ba091761c1e73b59",
+      "bytes": 893524
+    },
+    {
+      "name": "issue.json",
+      "sha256": "7132e7ede79a32c6ebe6f9c9437031aace8a965e264e686338c0db4abfff7b99",
+      "bytes": 7278
+    },
+    {
+      "name": "comments.json",
+      "sha256": "2f9c8dadd5c7c7cc6a26ed6a17d0ce5e7b7364f42f317b4552b7f40078f6818f",
+      "bytes": 40224
+    },
+    {
+      "name": "aug04-S202.pdf",
+      "sha256": "fee7af18df1331dc4d65a8722b49f5fd1f0fa818bff5c535b94909ada54607e5",
+      "bytes": 1250425
+    },
+    {
+      "name": "aug04-conditional.pdf",
+      "sha256": "443fa4a2679cbf01776944bde84b399d9d2c77cfab71f8706cc7be555bab70e6",
+      "bytes": 68193
+    },
+    {
+      "name": "aug04-stamped-covers.pdf",
+      "sha256": "71bc7a59a20ec8a6e4cec5afc597b88db8f40177cb3efa292c559938c23efb18",
+      "bytes": 18648036
+    },
+    {
+      "name": "rev1-geometry.py",
+      "sha256": "0b3093a586525011829d4a6f552b9ba37a3ae8fcfcc9e4422b994783e28f9025",
+      "bytes": 2163
+    },
+    {
+      "name": "issued.pdf",
+      "sha256": "a36050c842db4b7e034f65e9e618845f5bb93437a1d1e4a46781269edfceb7f7",
+      "bytes": 28335856
+    },
+    {
+      "name": "W4-result.json",
+      "sha256": "696be39133791177fd711aef0a70012d71c018b490139628da438f9c28c3392d",
+      "bytes": 3871
+    },
+    {
+      "name": "W5-result.json",
+      "sha256": "cfc348374d5c6b2060dcf232f679f5d1500ba3037a24873469d9898abd10effc",
+      "bytes": 3799
+    },
+    {
+      "name": "2019-08.pdf",
+      "sha256": "c75158ae37e08531e140d01dad663264366fd20311f448ae25508d5d11cb69ea",
+      "bytes": 173349
+    },
+    {
+      "name": "2019-10-snapshot.pdf",
+      "sha256": "d6004a5fc692c963d30ad9d2eae974fe950402994e664ad1e0ec2985092537d3",
+      "bytes": 187708
+    },
+    {
+      "name": "2020-05.pdf",
+      "sha256": "82cb93cdf60c2f6e4901c230a2a8650976e20f2a0342abf57d39cd84f3f4bc45",
+      "bytes": 182295
+    },
+    {
+      "name": "2020-07.pdf",
+      "sha256": "395a7a7a04ffe65a39750c6e06602ef4509b4f6e5462f6bc10bfab3ddf20a58a",
+      "bytes": 225032
+    },
+    {
+      "name": "A700-20190821.pdf",
+      "sha256": "223fa1a230fe0bc02f8e3e4f20c2e7e07322a46f844d664f5458c9bb76b07938",
+      "bytes": 343024
+    },
+    {
+      "name": "A700-20200127.pdf",
+      "sha256": "faa5e60cd498d390f8460e1d47dd6887f88c17f3f0f0c057d234ca65ecf372d7",
+      "bytes": 950325
+    },
+    {
+      "name": "A700.pdf",
+      "sha256": "7844425d1ce81869d94f71f325d4ae2211d6f91e74563e3f251db3d19de90cee",
+      "bytes": 642795
+    },
+    {
+      "name": "proposed-section.pdf",
+      "sha256": "919ec82eba0355426fcce4bb12a2fbe3648d616ace2b9b9dcc684d27e6e41ec5",
+      "bytes": 1155656
+    },
+    {
+      "name": "A405.pdf",
+      "sha256": "8d04a65f670bd88ac31c6f228b2a2af2e2d4b6f52389c021822c112d358545f2",
+      "bytes": 1223746
+    },
+    {
+      "name": "A478.pdf",
+      "sha256": "eff6cdc88e9d5a7d9bf6ce119940d8ee1b0dd2bca51b36ed390b15a95d6793ab",
+      "bytes": 1039982
+    },
+    {
+      "name": "A479.pdf",
+      "sha256": "02c4acc5bed72165b36233de7c5ab9658bccbad809b9a59384ef3f1ea3d77412",
+      "bytes": 1492214
+    },
+    {
+      "name": "change-123.json",
+      "sha256": "dfd9bf4d63eda95fb202a8a5aab0fd0011cd55e1a7f9b8722fdc41048a6414f7",
+      "bytes": 759
+    },
+    {
+      "name": "initial-data.py",
+      "sha256": "0077a73ba8ceb182574eefc74bb6d093350eb32b79ef9e52a06c78f5597649c1",
+      "bytes": 774
+    },
+    {
+      "name": "initial-gravity-model.json",
+      "sha256": "9edb5d5cf9247e3a7804f4284cd922c2709004241a1c95a539cb16405db8b634",
+      "bytes": 33873
+    },
+    {
+      "name": "initial-gravity-results.json",
+      "sha256": "a907dba2df0a6db2a7dc49e5f61b9df6fa6317613620e2ad1d7586889bc24d2e",
+      "bytes": 31534
+    },
+    {
+      "name": "oct24ft-detail.pdf",
+      "sha256": "2ff96ba64e8a0f85695c147e7560cc5002c405d8a2fa6b1dfb7f87301b3a169a",
+      "bytes": 322905
+    },
+    {
+      "name": "lintel-model_gen.py",
+      "sha256": "8f20a60c67bc3a322533277cd28cf1eb1ec1d04f4dd2682406235349e580f993",
+      "bytes": 5829
+    },
+    {
+      "name": "initial-lintel-section.dxf",
+      "sha256": "fdb67c807804f4880bb2dfa0819724cf7b024bad3137cca826060b82299644f9",
+      "bytes": 16934
+    },
+    {
+      "name": "revised-data.py",
+      "sha256": "4e3e787fafb25554aa2ad0199239e35aaa23cc4db8314ac8d7ab49efbc28aec9",
+      "bytes": 775
+    },
+    {
+      "name": "revised-gravity-model.json",
+      "sha256": "83a88e0a3f60e19e46ca67e8531978a5b5df94a3d84f08c47886165866473319",
+      "bytes": 33876
+    },
+    {
+      "name": "revised-gravity-results.json",
+      "sha256": "7ba391487df3989609e0f08bece499e12f5bfb39f587111b118e27afa7817094",
+      "bytes": 31163
+    },
+    {
+      "name": "Z02.pdf",
+      "sha256": "cf9684ae04d77d76b2b619bbbedad5b9ced8316863e7d28829cd275dea3c734f",
+      "bytes": 811090
+    },
+    {
+      "name": "Z05.pdf",
+      "sha256": "a9b09fb07b36b462ce2ceefd2d0745458629b9929559299a1af661143065bb1c",
+      "bytes": 2438777
+    },
+    {
+      "name": "issued-lintel-ULS.csv",
+      "sha256": "9c5ac0052c5f5b6a282b23d9ef25920c60bd64ffab7ffb34ad48bc851deef8c9",
+      "bytes": 10627
+    },
+    {
+      "name": "compare-174.csv",
+      "sha256": "ff92616998163d5e22a59c2d8469b452747a6568c85f90a4c67ba2b0e0f0247f",
+      "bytes": 33435
+    },
+    {
+      "name": "lintel-readback.json",
+      "sha256": "e732cb5b22f48370f9174ed6264dad6d700defcf60262035cf273a9fd9dec3cc",
+      "bytes": 2302
+    },
+    {
+      "name": "revised-lintel-section.dxf",
+      "sha256": "9613fadfbf06cefd98857b72d559165eb306de94259aa90bf3bcc5c542868e12",
+      "bytes": 16940
+    },
+    {
+      "name": "lintel_model.dxf",
+      "sha256": "830ffbb54023dc40ff744b4ea72934ac2479cefc6039c8c0f1828667da061788",
+      "bytes": 1126366
+    },
+    {
+      "name": "xc_model.py",
+      "sha256": "1eedee2e05d9f7c033fe8e10c110f79c088b519adb9d9848a2ed887b280d1e0f",
+      "bytes": 8793
+    },
+    {
+      "name": "xc_model_blocks.py",
+      "sha256": "6249f59009b488e303c75f2caec3fc7bed136b4366b26ac3b68dc87a1680b72c",
+      "bytes": 138736
+    },
+    {
+      "name": "S000.pdf",
+      "sha256": "8a777bba5a1d8290a3772d27a2d6d651c1fe9559a056b0e2de3224c24f6ad23d",
+      "bytes": 634320
+    },
+    {
+      "name": "S401.pdf",
+      "sha256": "488332ab35c63e833bee1e5a3d5f23e9c4bdda949763457b2767c065b4f9b148",
+      "bytes": 1521444
+    },
+    {
+      "name": "load-readback.json",
+      "sha256": "d755345d44b5bd3ab3f67ae8480326c650546cb442af40ca73fc67e3ee042944",
+      "bytes": 4718
+    },
+    {
+      "name": "topology.json",
+      "sha256": "1d99425744189b4145eef53bb01e938dad78cc26b4ec08610613d35476d81631",
+      "bytes": 2208
+    },
+    {
+      "name": "sensitivity.json",
+      "sha256": "0bdcfe2e51556729b6169d50b475ee37e114384ec6afc9e825f807c112e73380",
+      "bytes": 3346
+    },
+    {
+      "name": "transmittal.json",
+      "sha256": "4b1c06f291709e79da555e84175e2310deac8f34cfa6954cc174680f8c8d05e2",
+      "bytes": 4165
+    }
+  ],
+  "reviews": 22,
+  "engineeringHistory": [
+    {
+      "revision": 1,
+      "hash": "58aa3723ce3aaba6d057bee3076436ad5f694d4d5378cd2648f58a4982047b5e"
+    },
+    {
+      "revision": 2,
+      "hash": "05e108e42b42e31ca761d2a37949dae816e2b628a13d8ea9f38b7cc19f68930a"
+    }
+  ],
+  "productionHistory": [
+    {
+      "revision": 1,
+      "hash": "af2af59d195488249df8ee4dd04ec642e0eb716487c939f4fbea46a324e3db46"
+    }
+  ],
+  "preservedUnappliedDraft": "复核草稿：南墙过梁尚待责任方确认实际荷载分区。",
+  "migrationSHA256": "05e108e42b42e31ca761d2a37949dae816e2b628a13d8ea9f38b7cc19f68930a",
+  "oldChecks": [
+    {
+      "id": "ctr-ELU02-gte",
+      "title": "XC 梁端剪力与竖向支反力 gte",
+      "jobId": "ctr-lintel-revised",
+      "discipline": "structure",
+      "resultPath": [
+        "combinations",
+        "1",
+        "nodes",
+        "34",
+        "reactionForces",
+        "2"
+      ],
+      "operator": "gte",
+      "limit": 266213.050162,
+      "unit": "N",
+      "standard": {
+        "code": "CTR-XC-READBACK",
+        "edition": "2019-11-26",
+        "clause": "ELU02 / element 18 / section 1 / Vz",
+        "source": "issued-lintel-ULS.csv SHA256 9c5ac0052c5f5b6a282b23d9ef25920c60bd64ffab7ffb34ad48bc851deef8c9；软件对读容差 ±1 N。"
+      }
+    },
+    {
+      "id": "ctr-ELU02-lte",
+      "title": "XC 梁端剪力与竖向支反力 lte",
+      "jobId": "ctr-lintel-revised",
+      "discipline": "structure",
+      "resultPath": [
+        "combinations",
+        "1",
+        "nodes",
+        "34",
+        "reactionForces",
+        "2"
+      ],
+      "operator": "lte",
+      "limit": 266215.050162,
+      "unit": "N",
+      "standard": {
+        "code": "CTR-XC-READBACK",
+        "edition": "2019-11-26",
+        "clause": "ELU02 / element 18 / section 1 / Vz",
+        "source": "issued-lintel-ULS.csv SHA256 9c5ac0052c5f5b6a282b23d9ef25920c60bd64ffab7ffb34ad48bc851deef8c9；软件对读容差 ±1 N。"
+      }
+    }
+  ],
+  "oldCheckMigrationStatus": "retained-not-executed",
+  "tasks": [
+    "ctr-lintel-revised"
+  ],
+  "passed": true,
+  "finishedAt": "2026-12-10T15:23:25.294Z"
+}

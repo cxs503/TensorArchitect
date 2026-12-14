@@ -2,7 +2,7 @@
 import { normalizeBuildingProject } from './building-project.js';
 import { exportBuildingIFC, buildingIFCRegistry as nativeBuildingIFCRegistry, buildingIFCGuid } from './building-io.js';
 import {federationObjectRefs} from './bim-federation-schema.js';
-import { bimQuantities, exportBimQuantitiesCSV, exportBimScheduleCSV, exportBimOBJ } from './bim-model.js';
+import { applyBimCommands, bimQuantities, exportBimQuantitiesCSV, exportBimScheduleCSV, exportBimOBJ } from './bim-model.js';
 import { deriveStairGeometry } from './building-stairs.js';
 import { createBimDrawingSet } from './bim-drawings.js';
 
@@ -131,7 +131,8 @@ export function exportBIMBCF(input,{author='not-specified',createdAt=new Date().
     if(used.has(topicId))throw new RangeError('BCF 议题 ID 重复。');used.add(topicId);
     const ids=issue.elementIds??issue.objectIds??[],selected=ids.map(id=>{const r=registry.get(id);if(!r)throw new RangeError('BCF 议题引用不存在的模型对象：'+id);if(!IFC_GUID.test(r.ifcGuid??''))throw new RangeError('BCF 构件缺少有效源 GUID：'+id);return r;});
     const camera=cameraData(issue.viewpoint,project),selection=selected.length?'<Selection>'+selected.map(r=>'<Component IfcGuid="'+r.ifcGuid+'"><OriginatingSystem>TensorArchitect</OriginatingSystem><AuthoringToolId>'+xml(r.objectId)+'</AuthoringToolId></Component>').join('')+'</Selection>':'';
-    const visual=PREFIX+'<VisualizationInfo Guid="'+viewId+'"><Components><ViewSetupHints SpacesVisible="false" SpaceBoundariesVisible="false" OpeningsVisible="false"/>'+selection+'<Visibility DefaultVisibility="true"/></Components><OrthogonalCamera>'+xyz('CameraViewPoint',camera.position)+xyz('CameraDirection',camera.direction)+xyz('CameraUpVector',camera.up)+'<ViewToWorldScale>'+camera.scale+'</ViewToWorldScale></OrthogonalCamera></VisualizationInfo>\n';
+    const spacesVisible=selected.some(record=>record.ifcClass?.toUpperCase()==='IFCSPACE');
+    const visual=PREFIX+'<VisualizationInfo Guid="'+viewId+'"><Components><ViewSetupHints SpacesVisible="'+spacesVisible+'" SpaceBoundariesVisible="false" OpeningsVisible="false"/>'+selection+'<Visibility DefaultVisibility="true"/></Components><OrthogonalCamera>'+xyz('CameraViewPoint',camera.position)+xyz('CameraDirection',camera.direction)+xyz('CameraUpVector',camera.up)+'<ViewToWorldScale>'+camera.scale+'</ViewToWorldScale></OrthogonalCamera></VisualizationInfo>\n';
     const comments=issue.comments??(issue.note?[{id:'note',author,text:issue.note,createdAt:created}]:[]);
     let headers=selected.some(r=>r.kind!=='external-reference')||!selected.length?'<File IfcProject="'+buildingIFCGuid(project.id,'project')+'" isExternal="true"><Filename>model.ifc</Filename><Date>'+date+'</Date></File>':'';
     for(const modelId of new Set(selected.filter(r=>r.kind==='external-reference').map(r=>r.modelId))){const m=project.bim.federation.models.find(m=>m.id===modelId),projectGuid=m.hierarchy.find(h=>h.ifcClass==='IFCPROJECT')?.guid;headers+='<File'+(projectGuid?' IfcProject="'+projectGuid+'"':'')+' isExternal="true"><Filename>'+xml(m.sourceName)+'</Filename><Date>'+date+'</Date></File>';}
@@ -151,10 +152,16 @@ export async function importBIMBCF(input,projectInput){
   const version=read('bcf.version');if(version.name!=='Version'||version.attrs.VersionId!=='2.1')throw new TypeError('仅支持 BCF 2.1 交换；未导入其他版本。');
   if(files.has('project.bcfp')){const ext=read('project.bcfp'),origin=child(ext,'Project')?.attrs.ProjectId;if(origin&&origin!==project.id)diagnostics.push({code:'different-project',message:'BCF 项目 ID 与当前项目不同；仅按实际 IFC GUID 关联。',projectId:origin});}
   const names=[...files.keys()].filter(n=>n.endsWith('/markup.bcf')).sort();if(names.length>500)throw new RangeError('BCF 议题数超过 500。');
+  const existingTopics=new Map();
+  for(const issue of project.bim?.issues??[]){
+    const guid=exchangeUUID(issue.id,project.id+':issue:'+issue.id);
+    if(existingTopics.has(guid))throw new TypeError('本机存在同一 BCF 议题 GUID 的多条记录：'+guid);
+    existingTopics.set(guid,issue.id);
+  }
   for(const name of names){
     const folder=name.slice(0,-11),markup=read(name),topic=child(markup,'Topic',true),topicId=topic.attrs.Guid;
     if(markup.name!=='Markup'||!UUID.test(folder)||!UUID.test(topicId??'')||folder.toLowerCase()!==topicId.toLowerCase()||topicIds.has(topicId.toLowerCase()))throw new TypeError('BCF 议题标识或目录无效。');topicIds.add(topicId.toLowerCase());
-    const nativeId=children(topic,'Labels').map(n=>n.text).find(s=>s.startsWith('TensorArchitectId:'))?.slice(18),id=nativeId&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$/.test(nativeId)&&exchangeUUID(nativeId,project.id+':issue:'+nativeId)===topicId.toLowerCase()?nativeId:'bcf-'+topicId.toLowerCase();
+    const nativeId=children(topic,'Labels').map(n=>n.text).find(s=>s.startsWith('TensorArchitectId:'))?.slice(18),id=existingTopics.get(topicId.toLowerCase())??(nativeId&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$/.test(nativeId)&&exchangeUUID(nativeId,project.id+':issue:'+nativeId)===topicId.toLowerCase()?nativeId:'bcf-'+topicId.toLowerCase());
     const selected=new Set(),unknown=new Set(),viewRefs=new Set();let viewpoint=null;
     for(const item of children(markup,'Viewpoints')){
       const filename=value(item,'Viewpoint'),viewId=item.attrs.Guid;
@@ -173,7 +180,7 @@ export async function importBIMBCF(input,projectInput){
     if(unknown.size)diagnostics.push({code:'unresolved-ifc-guids',issueId:id,ifcGuids:[...unknown],message:'以下 IFC 构件在当前模型中不存在，未按名称猜测绑定。'});
     const comments=[],commentIds=new Set();
     for(const c of children(markup,'Comment')){
-      const guid=c.attrs.Guid;if(!UUID.test(guid??'')||commentIds.has(guid))throw new TypeError('BCF 评论标识无效。');commentIds.add(guid);
+      const guid=c.attrs.Guid?.toLowerCase();if(!UUID.test(guid??'')||commentIds.has(guid))throw new TypeError('BCF 评论标识无效。');commentIds.add(guid);
       const view=child(c,'Viewpoint')?.attrs.Guid;if(view&&!viewRefs.has(view))throw new TypeError('BCF 评论指向不存在的视点。');
       const author=value(c,'Author'),text=value(c,'Comment');if(!author.trim()||!text.trim())throw new TypeError('BCF 评论作者或文本为空。');const original=project.bim?.issues.find(v=>v.id===id)?.comments.find(v=>exchangeUUID(v.id,project.id+':issue:'+id+':comment:'+v.id)===guid.toLowerCase());comments.push({id:original?.id??'bcf-'+guid.toLowerCase(),author:original?.author===''&&author==='not-specified'?'':author,text,createdAt:isoDate(value(c,'Date'),'评论')});
     }
@@ -186,6 +193,69 @@ export async function importBIMBCF(input,projectInput){
   }
   return {issues,diagnostics};
 }
+
+const topicFields=['title','status','priority','discipline','assignedTo','description'];
+
+function changedTopicFields(current, incoming, project) {
+  const changed=topicFields.filter(field=>current[field]!==incoming[field]);
+  const existingIds=new Set(current.elementIds);
+  if(existingIds.size!==incoming.elementIds.length || incoming.elementIds.some(id=>!existingIds.has(id)))changed.push('elementIds');
+  // BCF writes vectors to nine decimals, then normalizes direction and up on read.
+  if(incoming.viewpoint){
+    const a=cameraData(current.viewpoint,project),b=cameraData(incoming.viewpoint,project);
+    if(a.scale!==b.scale || ['position','direction','up'].some(k=>a[k].some((v,i)=>Math.abs(v-b[k][i])>2e-9)))changed.push('viewpoint');
+  }else if(current.viewpoint)changed.push('viewpoint');
+  return changed;
+}
+
+/** Plan atomic receiving commands for this project revision, retaining independent comments by UUID. */
+export async function prepareBIMBCFImport(bytes, project) {
+  const {issues,diagnostics}=await importBIMBCF(bytes,project);
+  const existing=new Map((project.bim?.issues??[]).map(issue=>[issue.id,issue]));
+  const unresolved=new Set(diagnostics.filter(d=>d.code==='unresolved-ifc-guids').map(d=>d.issueId));
+  const commands=[],outcomes=[];
+  for(const issue of issues){
+    const current=existing.get(issue.id);
+    const outcome={issueId:issue.id,topicGuid:exchangeUUID(issue.id,project.id+':issue:'+issue.id),incomingModifiedAt:issue.modifiedAt,priorModifiedAt:current?.modifiedAt??null,
+      topicAction:'unchanged',selectedObjectCount:issue.elementIds.length,addedCommentIds:[],changedFields:[]};
+    outcomes.push(outcome);
+    if(!current){
+      outcome.topicAction='added';outcome.addedCommentIds=issue.comments.map(c=>c.id);
+      commands.push({op:'add',collection:'issues',value:issue});
+      continue;
+    }
+    const note=(code,message,detail={})=>diagnostics.push({code,issueId:issue.id,message:issue.title+'：'+message,...detail});
+    const changes={}, order=Date.parse(issue.modifiedAt)-Date.parse(current.modifiedAt);
+    if(order<0){outcome.topicAction='older-retained';note('stale-topic','收到较早的议题版本，已保留当前状态、视点与构件。');}
+    else if(unresolved.has(issue.id)){outcome.topicAction='incomplete-retained';note('topic-references-incomplete','部分构件引用未定位，已保留当前议题字段。');}
+    else {
+      const fields=changedTopicFields(current,issue,project);
+      if(order===0 && fields.length){outcome.topicAction='conflict-retained';note('concurrent-topic','修改时间相同但内容不同，已保留本机议题，需核对来件。',{fields});}
+      if(order>0){
+        outcome.topicAction='updated';outcome.changedFields=fields;
+        for(const field of fields)changes[field]=issue[field];
+        changes.modifiedAt=issue.modifiedAt;
+      }
+    }
+    const comments=new Map(current.comments.map(c=>[c.id,c]));
+    for(const comment of issue.comments){
+      const old=comments.get(comment.id);
+      if(!old){comments.set(comment.id,comment);outcome.addedCommentIds.push(comment.id);}
+      else if(old.text!==comment.text || old.author!==comment.author || Date.parse(old.createdAt)!==Date.parse(comment.createdAt))
+        note('conflicting-comment','同一评论 GUID 的内容有差异，已保留原记录，需核对来件。',{commentId:comment.id});
+    }
+    if(comments.size!==current.comments.length)changes.comments=[...comments.values()];
+    if(Object.keys(changes).length)commands.push({op:'update',collection:'issues',id:issue.id,changes});
+  }
+  // The editor accepts 300 commands at a time. Validate every batch on temporary snapshots
+  // before the caller publishes any change, including for a full 500-topic BCF file.
+  let nextProject=project;
+  for(let offset=0;offset<commands.length;offset+=300){
+    nextProject=applyBimCommands(nextProject,commands.slice(offset,offset+300));
+  }
+  return {project:nextProject,commands,diagnostics,outcomes,topicCount:issues.length};
+}
+
 
 export function exportBIMIFC(input,options={}){
   const project=normalizeBuildingProject(input);if(!project.bim)throw new TypeError('请先升级为 BIM 项目再使用完整 BIM 交换。');
@@ -265,7 +335,7 @@ export async function createBimDelivery(input,{createdAt=new Date().toISOString(
     {name:'README.txt',content:'TensorArchitect BIM 协调交付\n\n'+project.name+'\n\n项目 JSON 保留可编辑模型、类型、材料、属性、机电系统、议题及视点。model.ifc 是实际 IFC4 实体：原生扫掠体、真实门窗/楼梯板洞、类型/材料/分类/Psets/QTO。issues.bcfzip 是真实 BCF 2.1 议题/构件 GUID/相机/评论包。作者 not-specified 表示未提供原始作者，不代表实名身份。\n\n受控 IFC 回读仅接受本平台 v2 导出，并逐实体检查实际 IFC 与项目数据一致。第三方任意 IFC、实体修改或重新编号会被明确拒绝；不会从内嵌 JSON 忽略实际实体。Python 独立验收命令：python scripts/validate-bim-files.py --ifc model.ifc --project project.tensorarchitect-building.json --bcf issues.bcfzip --output validation.json。此交付包未声称已在当前设备执行该验收。\n\n量以米/平方米/立方米计；area 是类别相关截面/面积，不能汇总作为法定建筑面积。墙交接体积未统一扣减。材料单价/密度/碳因子只有显式输入才计算；示例值是软件示例假设。结构承载、机电流量/压力/热工/电气性能和工程签审未执行。OBJ 圆截面为显示离散网格，IFC 保留解析圆和空心截面。\n\nmanifest.json 中每项 SHA-256 绑定实际交付字节，不是工程或专业软件接收认证。\n'},
   ];
   if(project.bim.federation?.models.length){
-    files.push({name:'references/index.json',content:jsonText({format:'tensorarchitect-reference-index',schemaVersion:1,nativeIfcContainsReferences:false,originalSourceFilesIncluded:false,referenceGeometryAndMetadata:'project.tensorarchitect-building.json:bim.federation',models:project.bim.federation.models.map(m=>({id:m.id,sourceName:m.sourceName,sourceSHA256:m.sourceSHA256,sourceBytes:m.sourceBytes,ifcSchema:m.ifcSchema,transform:m.transform,units:m.units,elements:m.elements.length,meshedElements:m.elements.filter(e=>e.mesh).length,diagnostics:m.diagnostics}))})});
+    files.push({name:'references/index.json',content:jsonText({format:'tensorarchitect-reference-index',schemaVersion:1,nativeIfcContainsReferences:false,originalSourceFilesIncluded:false,referenceGeometryAndMetadata:'project.tensorarchitect-building.json:bim.federation',models:project.bim.federation.models.map(m=>({id:m.id,sourceName:m.sourceName,sourceSHA256:m.sourceSHA256,sourceBytes:m.sourceBytes,ifcSchema:m.ifcSchema,transform:m.transform,units:m.units,elements:m.elements.length,meshedElements:m.elements.filter(e=>e.mesh).length,...(m.geometryGuids?{geometryGuids:m.geometryGuids,geometryOutsideSelection:m.elements.filter(e=>e.geometryStatus==='outside-selection').length}:{}),diagnostics:m.diagnostics}))})});
     files.find(f=>f.name==='README.txt').content+='\n外部 IFC 参考模型：project JSON 保存已解析的来源 GUID、属性与显示网格；references/index.json 记录原文件摘要和对位变换。model.ifc 与 model.obj 导出当前原生可编辑构件，不合并外部参考模型。原始外部 IFC 字节没有包含在此交付包内，需按源摘要另行提供。BCF 保留外部模型的原始 GUID 和文件名。\n';
   }
   files.push(...createBimDrawingSet(project).files);

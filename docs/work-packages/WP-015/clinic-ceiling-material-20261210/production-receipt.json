@@ -1,0 +1,24 @@
+[
+  {
+    "revision": 3,
+    "projectId": "dossier-7410ec16-5b0a-4904-9190-a80394fcdedb",
+    "projectSHA256": "e55bc7e8e1c5d759e01d80c02e3d61364995d0624e715f4b2b6c67e93450d49d",
+    "materials": [
+      0.1747921343693593,
+      0.3932823023310583
+    ],
+    "selectedMaterialTotal": null,
+    "deliveredSheets": 5
+  },
+  {
+    "revision": 4,
+    "projectId": "dossier-7410ec16-5b0a-4904-9190-a80394fcdedb",
+    "projectSHA256": "22cc1281e395e2b6620653ae850b7a5d78cf56e496ad3ccee562d04c438e4834",
+    "materials": [
+      0.1747921343693593,
+      0.3932823023310583
+    ],
+    "selectedMaterialTotal": null,
+    "deliveredSheets": 5
+  }
+]

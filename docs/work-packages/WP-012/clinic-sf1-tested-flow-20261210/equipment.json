@@ -1,0 +1,222 @@
+{
+  "projectId": "dossier-7410ec16-5b0a-4904-9190-a80394fcdedb",
+  "equipment": "Fan- SF-1",
+  "editions": {
+    "design": {
+      "fileSHA256": "ceef8f581a5244fe4de66ab9f1c89e5706f6c57868eeccd4f942f92e429fe5f1",
+      "componentRow": 1923,
+      "typeRow": 255,
+      "type": "Fan- Sidewall Type 1",
+      "model": "n/a",
+      "space": "2D05",
+      "attributes": {
+        "Design Motor": {
+          "row": 6914,
+          "value": 750,
+          "unit": "Watts"
+        },
+        "Drive": {
+          "row": 6915,
+          "value": "Direct",
+          "unit": "n/a"
+        },
+        "Ext. S.P.": {
+          "row": 6916,
+          "value": 125,
+          "unit": "Pa"
+        },
+        "Frequency": {
+          "row": 6917,
+          "value": 60,
+          "unit": "Hertz"
+        },
+        "Interlock With": {
+          "row": 6918,
+          "value": "Thermostat",
+          "unit": "n/a"
+        },
+        "Max Speed": {
+          "row": 6919,
+          "value": 45.5,
+          "unit": "RPM"
+        },
+        "Max. Sound Power Level": {
+          "row": 6920,
+          "value": "n/a",
+          "unit": "db"
+        },
+        "Phase": {
+          "row": 6921,
+          "value": 3,
+          "unit": "n/a"
+        },
+        "Remarks": {
+          "row": 6922,
+          "value": "Interlock with space smoke detector to shut down fan on smoke detection",
+          "unit": "n/a"
+        },
+        "SONES": {
+          "row": 6923,
+          "value": 23,
+          "unit": "n/a"
+        },
+        "Total Air": {
+          "row": 6924,
+          "value": 3100,
+          "unit": "L/s"
+        },
+        "Voltage": {
+          "row": 6925,
+          "value": 480,
+          "unit": "Volts"
+        }
+      },
+      "links": []
+    },
+    "handover": {
+      "fileSHA256": "cc539fe27e3a8df5c80bc6710c17f96f329c3d5d1b023b4246536333bcd77b7a",
+      "componentRow": 1541,
+      "typeRow": 255,
+      "type": "Fan- Sidewall Type 1",
+      "model": "SS1-20-432-A15",
+      "space": "2D05",
+      "attributes": {
+        "Design Motor": {
+          "row": 9127,
+          "value": 750,
+          "unit": "Watts"
+        },
+        "Drive": {
+          "row": 9128,
+          "value": "Direct",
+          "unit": "n/a"
+        },
+        "Ext. S.P.": {
+          "row": 9129,
+          "value": 125,
+          "unit": "Pa"
+        },
+        "Frequency": {
+          "row": 9130,
+          "value": 60,
+          "unit": "Hertz"
+        },
+        "Interlock With": {
+          "row": 9131,
+          "value": "Thermostat",
+          "unit": "n/a"
+        },
+        "Max Speed": {
+          "row": 9132,
+          "value": 45.5,
+          "unit": "RPM"
+        },
+        "Max. Sound Power Level": {
+          "row": 9133,
+          "value": "n/a",
+          "unit": "db"
+        },
+        "Phase": {
+          "row": 9134,
+          "value": 3,
+          "unit": "n/a"
+        },
+        "Remarks": {
+          "row": 9135,
+          "value": "Interlock with space smoke detector to shut down fan on smoke detection",
+          "unit": "n/a"
+        },
+        "SONES": {
+          "row": 9136,
+          "value": 23,
+          "unit": "n/a"
+        },
+        "Total Air": {
+          "row": 9137,
+          "value": 3100,
+          "unit": "L/s"
+        },
+        "Voltage": {
+          "row": 9138,
+          "value": 480,
+          "unit": "Volts"
+        }
+      },
+      "links": [
+        {
+          "row": 165,
+          "name": "Fan-Sidewall-ProductData.PDF",
+          "role": "Type"
+        },
+        {
+          "row": 176,
+          "name": "V2-SD-10-PreventiveMaintenanceProcedures-Fans.pdf",
+          "role": "Type"
+        },
+        {
+          "row": 187,
+          "name": "V2-SD-10-PreventiveMaintenance-Fans.pdf",
+          "role": "Type"
+        },
+        {
+          "row": 211,
+          "name": "V2-SD-09-ExhaustFans-EF.pdf",
+          "role": "Component"
+        },
+        {
+          "row": 556,
+          "name": "V2-SD-09-ExhaustFans-SF1.pdf",
+          "role": "Component"
+        }
+      ]
+    }
+  },
+  "originalFieldSheet": {
+    "source": "V2-SD-09-ExhaustFans-SF1.pdf",
+    "sha256": "d2927786023bb9899b6fa9c7c677c64d23e53a144682de27d5d731fb0be94744",
+    "page": 1,
+    "printedPage": 46,
+    "dateAsPrinted": "6/3/02",
+    "tag": "SF-1",
+    "roomAsPrinted": "2D-05",
+    "manufacturer": "Greenheck",
+    "model": "SS1-20-432-A15",
+    "flowUnit": "L/s",
+    "designFlow": 3100,
+    "actualFlow": 3000,
+    "fanRPMDesign": 1750,
+    "fanRPMActual": "NA",
+    "designExternalStaticPa": 125,
+    "actualExternalStatic": "NA",
+    "designVoltageV": 480,
+    "actualVoltageV": 460,
+    "designCurrentA": 2.4,
+    "actualCurrentA": 2.0,
+    "motorHP": 1.5,
+    "motorRPM": 1725,
+    "drive": "Direct Drive"
+  },
+  "manual": {
+    "file": "Fan-Sidewall-ProductData.pdf",
+    "sha256": "78e75397c8d2c979979589da1fedc2756f5b2dd47d7e9b2cc57f21c92f997b50",
+    "pages": 5,
+    "contents": "Installation, maintenance, troubleshooting and parts. No model-specific pressure/efficiency curve."
+  },
+  "comparison": {
+    "designFlowM3S": 3.1,
+    "recordedFlowM3S": 3.0,
+    "flowDifferenceLS": -100,
+    "differencePercent": -3.225806451612903,
+    "designExternalStaticPa": 125,
+    "measuredTotalPressurePa": null,
+    "projectOperatingPoint": null,
+    "annualElectricalKWh": null
+  },
+  "unresolved": [
+    "No measured pressure or fan RPM in the SF-1 field sheet.",
+    "No model-specific total-pressure and efficiency curve or branch resistance records established for this test.",
+    "COBie Max Speed is 45.5 RPM; the field sheet explicitly labels 1750 RPM as design fan speed. Their meanings are unresolved.",
+    "A component-specific acceptance tolerance and this project’s professional signoff have not been provided."
+  ],
+  "professionalReceipt": false
+}

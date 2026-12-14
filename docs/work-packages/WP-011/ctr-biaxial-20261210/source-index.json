@@ -1,0 +1,50 @@
+[
+  {
+    "file": "issued.pdf",
+    "path": "Transfer/20200618 - to State - PERMIT REVISIONS 5/3311643_Structural Calculations.pdf",
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/Transfer/20200618%20-%20to%20State%20-%20PERMIT%20REVISIONS%205/3311643_Structural%20Calculations.pdf",
+    "gitBlob": "18099e18d60a25b5c6b804508397be7c6a0549ed",
+    "sha256": "a36050c842db4b7e034f65e9e618845f5bb93437a1d1e4a46781269edfceb7f7",
+    "bytes": 28335856
+  },
+  {
+    "file": "section.tex",
+    "path": "XC_struct/calculation_report/ramp_wall/resLC/text/sections/EBwallRCSects2.tex",
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/XC_struct/calculation_report/ramp_wall/resLC/text/sections/EBwallRCSects2.tex",
+    "gitBlob": "e3af35236897b998be6557b3a5b4f4913dfdd069",
+    "sha256": "af1b2e610ae029b192a5861c20f83656be72f25c4e4c936cec709080cf2a6443",
+    "bytes": 2594
+  },
+  {
+    "file": "section-upper.tex",
+    "path": "XC_struct/calculation_report/ramp_wall/resLC/text/sections/E1FwallRCSects2.tex",
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/XC_struct/calculation_report/ramp_wall/resLC/text/sections/E1FwallRCSects2.tex",
+    "gitBlob": "fdda339cb8d16759eb70431dd48973e568510c9b",
+    "sha256": "4c13464f41d2745be9f61350d24d250729be8d0d777dff80bec3d888f6dd2a7f",
+    "bytes": 2606
+  },
+  {
+    "file": "forces.tex",
+    "path": "XC_struct/calculation_report/ramp_wall/resLC/text/report_normStrsULS.tex",
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/XC_struct/calculation_report/ramp_wall/resLC/text/report_normStrsULS.tex",
+    "gitBlob": "7d9967cd06ad2462193d0129e2aadc8f65f153bd",
+    "sha256": "a3b7e9ca769315590a858765da69255477ca7dd10e8aae348f0d549cce595d0b",
+    "bytes": 1390
+  },
+  {
+    "file": "data.tex",
+    "path": "XC_struct/calculation_report/ramp_wall/data.tex",
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/XC_struct/calculation_report/ramp_wall/data.tex",
+    "gitBlob": "ae85f8ff826629be80f35b5b8623d6a141b8d18a",
+    "sha256": "0adeb0f144cb568cce7a9b5221f048fc7fc74983a2a4f337cc54f7efee5067b7",
+    "bytes": 4772
+  },
+  {
+    "file": "sections.py",
+    "path": "XC_struct/xc_models/concrete_structure/ramp_RCwalls_rev1/RC_sections_def.py",
+    "url": "https://raw.githubusercontent.com/OpeningDesign/CTR/8bd6f2a27715c863ff729457a2dc433de75b5005/XC_struct/xc_models/concrete_structure/ramp_RCwalls_rev1/RC_sections_def.py",
+    "gitBlob": "673e94fe6ab2e722900086a87fe95e6f10c9a28d",
+    "sha256": "e613f71ed3c68f47f30c64c21b1b725e750f89fe3b8a37ea635a84f267124fad",
+    "bytes": 3873
+  }
+]

@@ -1,0 +1,122 @@
+{
+  "observedAtUTC": "2026-12-10 12:27–12:30 UTC",
+  "origin": "https://tensorarchitect.cxs503.workers.dev",
+  "releaseId": "2d17e0ee-a0ea-4735-a36a-ea342537992b",
+  "revision": "40f960e10b095a81988e903f42ad4155000c93b2",
+  "scope": "Read-only HTTP GET. No model calls, task writes or Cloudflare changes.",
+  "agentStatus": {
+    "apiVersion": 1,
+    "configured": false,
+    "release": {
+      "version": "0.22.0",
+      "sourceRevision": "40f960e10b095a81988e903f42ad4155000c93b2",
+      "kernelSHA256": "eeb5e62c4e39529cf7ce547e4ac557e8e1d4cc037339b025607b7fb92613b547"
+    },
+    "model": {
+      "configured": true,
+      "provider": "cloudflare",
+      "name": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+    },
+    "runtime": {
+      "configured": false,
+      "runtime": "cloudflare-dynamic-worker",
+      "version": "1.0.0",
+      "network": "denied",
+      "environment": "empty",
+      "dependencies": "explicit-source-only",
+      "limits": {
+        "sourceBytes": 131072,
+        "dependencyCount": 6,
+        "dependencyBytes": 131072,
+        "combinedSourceBytes": 524288,
+        "inputBytes": 1048576,
+        "outputBytes": 1500000,
+        "cpuMs": 1000,
+        "timeoutMs": 5000
+      },
+      "verification": {
+        "status": "not-run",
+        "cached": false
+      }
+    },
+    "storage": {
+      "configured": true,
+      "backend": "d1"
+    },
+    "capabilities": {
+      "goalTasks": true,
+      "toolDiscovery": true,
+      "onDemandModuleDevelopment": false,
+      "externalModuleSubmission": false,
+      "moduleReuse": true,
+      "sceneGeometry": true,
+      "versionedArtifacts": true,
+      "blenderScript": true,
+      "blenderRendering": false,
+      "engineeringApproved": false
+    },
+    "operations": {
+      "createGoal": {
+        "configured": false,
+        "reasons": [
+          "模块隔离执行尚未连接。"
+        ]
+      },
+      "submitModule": {
+        "configured": false,
+        "reasons": [
+          "模块隔离执行尚未连接。"
+        ]
+      },
+      "runModule": {
+        "configured": false,
+        "reasons": [
+          "模块隔离执行尚未连接。"
+        ]
+      },
+      "continueTask": {
+        "configured": false,
+        "reasons": [
+          "模块隔离执行尚未连接。"
+        ]
+      },
+      "executeBuiltinTool": {
+        "configured": true,
+        "reasons": []
+      }
+    },
+    "reasons": [
+      "模块隔离执行尚未连接。"
+    ],
+    "publicAccess": true,
+    "limits": {
+      "maxRequestBytes": 1048576
+    }
+  },
+  "pages": [
+    {
+      "url": "https://tensorarchitect.cxs503.workers.dev/facade.html",
+      "liveSHA256": "2ca871ea8db76812a0a995c171a625867e670abd9047b265741ebbb1f67e50a9",
+      "matchesArchive": true,
+      "gitSourceLinks": [
+        "TensorArchitect-v0.20.0-source.zip"
+      ],
+      "issuedSourceLinks": [
+        "TensorArchitect-v0.22.0-source.zip"
+      ],
+      "onlyChangesAreSourceLinkVersions": true
+    },
+    {
+      "url": "https://tensorarchitect.cxs503.workers.dev/legacy.html",
+      "liveSHA256": "dbcfa56533597292637c09d0f1f489bdbf118b33bd20c23ed5918b17ccaa0831",
+      "matchesArchive": true,
+      "gitSourceLinks": [
+        "TensorArchitect-v0.20.0-source.zip"
+      ],
+      "issuedSourceLinks": [
+        "TensorArchitect-v0.22.0-source.zip"
+      ],
+      "onlyChangesAreSourceLinkVersions": true
+    }
+  ]
+}

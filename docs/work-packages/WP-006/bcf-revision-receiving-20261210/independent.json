@@ -1,0 +1,42 @@
+{
+  "purpose": "software revision receiving on published clinic inputs",
+  "topicGuid": "195b2aa9-3162-5f6d-8024-7bc4c36d0abc",
+  "checkedArchives": 5,
+  "schemaValidatedXml": 20,
+  "verifiedReceipts": 6,
+  "sourceRowsPerStage": 5071,
+  "stages": {
+    "A-design": {
+      "missing-valid-identifier": 1180,
+      "absent-from-selected-ifc-products": 1038,
+      "unique-class-match": 2828,
+      "class-conflict": 25
+    },
+    "A-handover": {
+      "missing-valid-identifier": 1180,
+      "unique-class-match": 2828,
+      "absent-from-selected-ifc-products": 1038,
+      "class-conflict": 25
+    },
+    "B-design": {
+      "missing-valid-identifier": 1180,
+      "absent-from-selected-ifc-products": 1038,
+      "unique-class-match": 2829,
+      "class-conflict": 24
+    },
+    "B-handover": {
+      "missing-valid-identifier": 1180,
+      "unique-class-match": 2829,
+      "absent-from-selected-ifc-products": 1038,
+      "class-conflict": 24
+    }
+  },
+  "worldVertices": 8,
+  "worldTriangles": 12,
+  "maxVertexDifferenceMetres": 0.0,
+  "identicalIncomingIFCReferences": 15,
+  "finalObjects": 24,
+  "finalComments": 3,
+  "finalStatus": "in-progress",
+  "engineeringApproved": false
+}

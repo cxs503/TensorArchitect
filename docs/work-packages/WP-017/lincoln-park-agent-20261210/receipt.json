@@ -1,0 +1,218 @@
+{
+  "originalProject": {
+    "projectId": "platform-481cba61-83d0-4e98-abe6-8a22740c720a",
+    "dossierId": "dossier-155ef2df-4f47-440c-b2a1-0797acbaf428",
+    "sourceRevision": 21,
+    "briefSHA256": "4e16890a0c6979fbf7cf3ff1366376f402d20106ad9d8bcd69f2c2a88ba989d2"
+  },
+  "runtime": "workerd-local",
+  "model": {
+    "repository": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "filename": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+    "size": 1117320736,
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+  },
+  "moduleId": "mod_acc566f909282d2bb721e5baea5aa5d3",
+  "codeHash": "e561badf7da4d33e1dac1aadac0a4559675a54bc1f2becbdbefd0eeaf82c77ee",
+  "validationCases": [
+    "current-task",
+    "platform-parameter-variation",
+    "3.0 m",
+    "2.6 m"
+  ],
+  "deterministic": true,
+  "librarySelection": {
+    "empty": {
+      "selectedModule": "none",
+      "widthM": 2.4,
+      "reason": "The requested module is not available, but the width in meters is 2.40."
+    },
+    "registered": {
+      "selectedModule": "mod_acc566f909282d2bb721e5baea5aa5d3",
+      "widthM": 2.4,
+      "reason": "The module is designed to provide the desired design width of 2.40 meters for the two segments of the trail."
+    },
+    "realTask": {
+      "id": "a_c94d817a-09c2-4d7a-9727-9b173803e6e4",
+      "sceneHash": "9a4eb2fcc945e914d75289f4571ab17d7219bc4b246e8167ebd7af73618f892d",
+      "counts": {
+        "pass": 6,
+        "fail": 0,
+        "unknown": 2
+      }
+    }
+  },
+  "options": [
+    {
+      "label": "A",
+      "id": "a_8d708b24-e488-4855-90e5-f832c0b43486",
+      "status": "needs-review",
+      "revision": 3,
+      "counts": {
+        "pass": 5,
+        "fail": 1,
+        "unknown": 2
+      },
+      "sceneHash": "58671d2492c80df335b799dd8705aaa42a7667d473e34e0a77a444251e02c88a"
+    },
+    {
+      "label": "B",
+      "id": "a_e9478e20-f988-4eea-8f21-c2e9e79711aa",
+      "status": "needs-review",
+      "revision": 4,
+      "counts": {
+        "pass": 6,
+        "fail": 0,
+        "unknown": 2
+      },
+      "sceneHash": "9a4eb2fcc945e914d75289f4571ab17d7219bc4b246e8167ebd7af73618f892d"
+    }
+  ],
+  "verifiedModuleUseCount": 2,
+  "storedTasks": 4,
+  "separateDatabaseConnectionReadBack": true,
+  "geometry": {
+    "boundaryVertices": 63,
+    "centerlineVertices": 49,
+    "centerlineLengthM": 281.87713350171066,
+    "sourceRevision": 21,
+    "restoredRevision": 36,
+    "variants": [
+      {
+        "option": "A",
+        "designWidthM": 1.5,
+        "widthCheck": "fail",
+        "centerlineLengthTimesWidthM2": 422.815700252566
+      },
+      {
+        "option": "B",
+        "designWidthM": 2.4,
+        "widthCheck": "pass",
+        "centerlineLengthTimesWidthM2": 676.5051204041056
+      }
+    ],
+    "originalWidthsAvailable": false,
+    "professionalAcceptance": false
+  },
+  "browser": {
+    "originalDossier": "dossier-155ef2df-4f47-440c-b2a1-0797acbaf428",
+    "sourceRevision": 21,
+    "finalRevision": 36,
+    "documents": 34,
+    "reviews": 1,
+    "originalFiles": 19,
+    "visibleProjectTasks": 4,
+    "detailSourceVerified": true,
+    "downloadedAndHashVerified": 15,
+    "linkedDraftAfterReload": true,
+    "independentSampleClearedSource": true,
+    "archiveSHA256": "41095ecfadbb0b11e2ed16239a41873df24c0d0e6a0bdc090da88109e14192ae",
+    "professionalAcceptance": false
+  },
+  "fullPlanner": [
+    {
+      "variant": "discovery",
+      "taskId": "a_396c9e5c-27e8-400e-85bd-4f793693e36a",
+      "status": "failed",
+      "step": "done",
+      "error": {
+        "code": "agent_execution_failed",
+        "message": "Local planning inference incomplete: 200 length"
+      },
+      "responses": [
+        {
+          "id": "chatcmpl-JVIgOXAOZIsM8hYzJp1guUtruPaabaqq",
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 1800,
+            "prompt_tokens": 8381,
+            "total_tokens": 10181,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          }
+        }
+      ],
+      "selectedModule": null,
+      "sceneHash": null
+    },
+    {
+      "variant": "full",
+      "taskId": "a_b858de6d-570b-4104-b650-7ed8bf91599d",
+      "status": "failed",
+      "step": "done",
+      "error": {
+        "code": 23,
+        "message": "The operation was aborted due to timeout"
+      },
+      "responses": [],
+      "selectedModule": null,
+      "sceneHash": null
+    },
+    {
+      "variant": "compact",
+      "taskId": "a_e3d2528d-cd1a-4cc2-9903-7019e2e68570",
+      "status": "failed",
+      "step": "done",
+      "error": {
+        "code": "agent_execution_failed",
+        "message": "Local planning inference incomplete: 200 length"
+      },
+      "responses": [
+        {
+          "id": "chatcmpl-PY8Rt2Y68y9amsOIGX73BE02HF69b2p7",
+          "finishReason": "length",
+          "usage": {
+            "completion_tokens": 1800,
+            "prompt_tokens": 2404,
+            "total_tokens": 4204,
+            "prompt_tokens_details": {
+              "cached_tokens": 3
+            }
+          }
+        }
+      ],
+      "selectedModule": null,
+      "sceneHash": null
+    },
+    {
+      "variant": "calibrated",
+      "taskId": "a_a9c2f73d-ca06-4fdc-98b4-8b63ffc37390",
+      "status": "failed",
+      "step": "done",
+      "error": {
+        "code": "invalid_json",
+        "message": "检查定义不是有效 JSON。"
+      },
+      "responses": [
+        {
+          "id": "chatcmpl-9UX2KCzixGNIhp6RXVuYGJx6oTZmT29v",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 396,
+            "prompt_tokens": 2427,
+            "total_tokens": 2823,
+            "prompt_tokens_details": {
+              "cached_tokens": 3
+            }
+          }
+        },
+        {
+          "id": "chatcmpl-Mf4bHdb1IARGhO4vF87jgMUJTDHHDOIO",
+          "finishReason": "stop",
+          "usage": {
+            "completion_tokens": 348,
+            "prompt_tokens": 2397,
+            "total_tokens": 2745,
+            "prompt_tokens_details": {
+              "cached_tokens": 1891
+            }
+          }
+        }
+      ],
+      "selectedModule": null,
+      "sceneHash": null
+    }
+  ]
+}

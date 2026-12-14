@@ -1,0 +1,39 @@
+{
+  "browserEditsMatchIFC": true,
+  "beamGUID": "191UXEZyMIT$n6QVb0P6gn",
+  "receipts": [
+    {
+      "tag": "baseline",
+      "modelKey": "building-v1:2126:a1b31010123db739",
+      "grossM3": 0.06968598966,
+      "receivedNetM3": 0.06968598966,
+      "verifiedFiles": 25,
+      "voids": 0
+    },
+    {
+      "tag": "baseline-received",
+      "modelKey": "building-v1:2126:a1b31010123db739",
+      "grossM3": 0.06968598966,
+      "receivedNetM3": 0.06968598966,
+      "verifiedFiles": 25,
+      "voids": 0
+    },
+    {
+      "tag": "response",
+      "modelKey": "building-v1:2292:5cc042046c235eb2",
+      "grossM3": 0.06968598966,
+      "receivedNetM3": 0.06846973969792226,
+      "verifiedFiles": 25,
+      "voids": 2
+    },
+    {
+      "tag": "response-received",
+      "modelKey": "building-v1:2292:5cc042046c235eb2",
+      "grossM3": 0.06968598966,
+      "receivedNetM3": 0.06846973969792226,
+      "verifiedFiles": 25,
+      "voids": 2
+    }
+  ],
+  "professionalApproval": false
+}

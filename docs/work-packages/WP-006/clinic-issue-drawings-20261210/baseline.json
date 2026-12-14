@@ -1,0 +1,7 @@
+{
+  "project": "bim-582cc1b5-69cd-4fd5-b6c2-dfcfa5ad1c94",
+  "revision": 8,
+  "objects": 24,
+  "scope": "plan of BCF-selected IFC reference objects",
+  "error": "图纸引用不存在的模型对象 IFCREF:IFC-369b7d7f9e87c999:1220"
+}

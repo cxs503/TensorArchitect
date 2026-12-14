@@ -1,0 +1,108 @@
+{
+  "sources": {
+    "architectural.ifc": "2ac970ce065ecac4e0c9e5f453a257169e90d0067f419b7e33533a64ef837880",
+    "handover.xlsx": "cc539fe27e3a8df5c80bc6710c17f96f329c3d5d1b023b4246536333bcd77b7a"
+  },
+  "spaceGuid": "0ClPCUC7jCQRnj1dhupHsj",
+  "ceilingGuid": "2Xm8mTFlXE_vTXaS55sT6f",
+  "roomNumber": "2C06",
+  "nativeRoomId": "CLINIC-2C06",
+  "boundsM": [
+    -31.416000000000572,
+    46.8784387102595,
+    -28.13000000000057,
+    50.20299999999929
+  ],
+  "floorBaseM": 4.570000000004098,
+  "ceilingZRangeM": [
+    7.2500000000041,
+    7.302000000004099
+  ],
+  "geometryAreaM2": 10.92450839808495,
+  "ifcScheduleAreaM2": 10.92450839808496,
+  "geometryVolumeM3": 0.568074436700413,
+  "ifcScheduleVolumeM3": 0.5680744367004187,
+  "surfaceMeshTetrahedraVolumeM3": 61.95203026179388,
+  "consistentlyOrientedBoxVolumeM3": 0.5680744367004131,
+  "inconsistentMeshEdgeDirections": 6,
+  "meshTriangles": 12,
+  "handoverSpaceAreaM2": 12.003,
+  "handoverUsableHeightMM": 2600,
+  "layersFromLowerFace": [
+    {
+      "material": "Ceiling Tile 600 x 600",
+      "thicknessM": 0.016,
+      "netVolumeM3": 0.1747921343693592
+    },
+    {
+      "material": "Default",
+      "thicknessM": 0.03599999999999999,
+      "netVolumeM3": 0.3932823023310581
+    }
+  ],
+  "fan": {
+    "name": "Fan- RAF-1",
+    "type": "Fan- Centrifugal Air Foil",
+    "attributes": {
+      "Design Motor": {
+        "value": 15000,
+        "unit": "Watts"
+      },
+      "Drive": {
+        "value": "Belt",
+        "unit": "n/a"
+      },
+      "Ext. S.P.": {
+        "value": 620,
+        "unit": "Pa"
+      },
+      "Frequency": {
+        "value": 60,
+        "unit": "Hertz"
+      },
+      "Interlock With": {
+        "value": "AHU-1",
+        "unit": "n/a"
+      },
+      "Max Speed": {
+        "value": 1050,
+        "unit": "RPM"
+      },
+      "Max. Sound Power Level": {
+        "value": 84,
+        "unit": "db"
+      },
+      "Phase": {
+        "value": 3,
+        "unit": "n/a"
+      },
+      "Remarks": {
+        "value": "Provide magnetic across the line starter and turn over to the electrical contractor for installation",
+        "unit": "n/a"
+      },
+      "SONES": {
+        "value": "n/a",
+        "unit": "n/a"
+      },
+      "Total Air": {
+        "value": 9130,
+        "unit": "L/s"
+      },
+      "Voltage": {
+        "value": 480,
+        "unit": "Volts"
+      }
+    },
+    "annualElectricKWh": null,
+    "missing": [
+      "fan total-pressure and efficiency curve",
+      "matching system resistance",
+      "drive efficiency",
+      "hourly operating modes and demand",
+      "off-mode electric power"
+    ]
+  },
+  "purchaseWaste": null,
+  "unitRate": null,
+  "floorBuildUp": null
+}

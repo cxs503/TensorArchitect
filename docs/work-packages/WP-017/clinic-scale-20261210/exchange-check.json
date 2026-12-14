@@ -1,0 +1,131 @@
+{
+  "stages": [
+    {
+      "stage": "envelope",
+      "revision": 3,
+      "modelKey": "building-v1:8204:6627a3a18c827f70",
+      "spaces": [
+        {
+          "number": "2A08",
+          "nativeIfcGuid": "3fqnxXOTQ2TaiFRTOblfR6",
+          "sourceGuid": "0uLn6BSvvEB8kgChiujNHX",
+          "ifcAreaM2": 11.128240398940003,
+          "ifcSymmetricDifferenceM2": 8.59025790405332e-10,
+          "dxfBoundaryDeviationM": 4.054440919681245e-11
+        },
+        {
+          "number": "2A09",
+          "nativeIfcGuid": "3fqnxXOjQ2TaiFRTOblfW1",
+          "sourceGuid": "0uLn6BSvvEB8kgChiujNHk",
+          "ifcAreaM2": 11.013097315080007,
+          "ifcSymmetricDifferenceM2": 8.501538250379597e-10,
+          "dxfBoundaryDeviationM": 4.052979130197519e-11
+        },
+        {
+          "number": "2C02",
+          "nativeIfcGuid": "3fqnLyjTQ2TaiFRTOXqzzE",
+          "sourceGuid": "0ClPCUC7jCQRnj1dhupHsn",
+          "ifcAreaM2": 11.128240398940003,
+          "ifcSymmetricDifferenceM2": 8.590257904053321e-10,
+          "dxfBoundaryDeviationM": 4.052363406727714e-11
+        },
+        {
+          "number": "2C04",
+          "nativeIfcGuid": "3fqnLyjzQ2TaiFRTOXq_74",
+          "sourceGuid": "0ClPCUC7jCQRnj1dhupHst",
+          "ifcAreaM2": 10.924508398939999,
+          "ifcSymmetricDifferenceM2": 8.589646095585591e-10,
+          "dxfBoundaryDeviationM": 4.051558184547997e-11
+        },
+        {
+          "number": "2C06",
+          "nativeIfcGuid": "3fqnLykTQ2TaiFRTOXq_Gw",
+          "sourceGuid": "0ClPCUC7jCQRnj1dhupHsj",
+          "ifcAreaM2": 10.924508398940011,
+          "ifcSymmetricDifferenceM2": 8.588580346347864e-10,
+          "dxfBoundaryDeviationM": 4.0501422407864894e-11
+        },
+        {
+          "number": "2C09",
+          "nativeIfcGuid": "3fqnLyhDQ2TaiFRTOXqzGx",
+          "sourceGuid": "0ClPCUC7jCQRnj1dhupHsa",
+          "ifcAreaM2": 10.924508398939999,
+          "ifcSymmetricDifferenceM2": 8.587753561341951e-10,
+          "dxfBoundaryDeviationM": 4.0487063799586764e-11
+        },
+        {
+          "number": "2C14",
+          "nativeIfcGuid": "3fqnL$BTQ2TaiFRTOXrMLT",
+          "sourceGuid": "0ClPCUC7jCQRnj1dhupHsL",
+          "ifcAreaM2": 11.357719999999999,
+          "ifcSymmetricDifferenceM2": 1.7256739326396035e-09,
+          "dxfBoundaryDeviationM": 4.070726215632425e-11
+        }
+      ]
+    },
+    {
+      "stage": "survey",
+      "revision": 4,
+      "modelKey": "building-v1:9041:3aa5263ebd32fce6",
+      "spaces": [
+        {
+          "number": "2A08",
+          "nativeIfcGuid": "3fqnxXOTQ2TaiFRTOblfR6",
+          "sourceGuid": "0uLn6BSvvEB8kgChiujNHX",
+          "ifcAreaM2": 10.804620397032252,
+          "ifcSymmetricDifferenceM2": 1.0105375137156674e-09,
+          "dxfBoundaryDeviationM": 4.0611799650370156e-11
+        },
+        {
+          "number": "2A09",
+          "nativeIfcGuid": "3fqnxXOjQ2TaiFRTOblfW1",
+          "sourceGuid": "0uLn6BSvvEB8kgChiujNHk",
+          "ifcAreaM2": 10.453985405840005,
+          "ifcSymmetricDifferenceM2": 1.2008898067263886e-09,
+          "dxfBoundaryDeviationM": 4.0614622776047327e-11
+        },
+        {
+          "number": "2C02",
+          "nativeIfcGuid": "3fqnLyjTQ2TaiFRTOXqzzE",
+          "sourceGuid": "0ClPCUC7jCQRnj1dhupHsn",
+          "ifcAreaM2": 10.98123839894,
+          "ifcSymmetricDifferenceM2": 8.590534582998671e-10,
+          "dxfBoundaryDeviationM": 4.05224897213841e-11
+        },
+        {
+          "number": "2C04",
+          "nativeIfcGuid": "3fqnLyjzQ2TaiFRTOXq_74",
+          "sourceGuid": "0ClPCUC7jCQRnj1dhupHst",
+          "ifcAreaM2": 10.322813883439999,
+          "ifcSymmetricDifferenceM2": 1.3633304649473332e-09,
+          "dxfBoundaryDeviationM": 4.064774534820825e-11
+        },
+        {
+          "number": "2C06",
+          "nativeIfcGuid": "3fqnLykTQ2TaiFRTOXq_Gw",
+          "sourceGuid": "0ClPCUC7jCQRnj1dhupHsj",
+          "ifcAreaM2": 10.924508398940011,
+          "ifcSymmetricDifferenceM2": 8.588580346347864e-10,
+          "dxfBoundaryDeviationM": 4.0501422407864894e-11
+        },
+        {
+          "number": "2C09",
+          "nativeIfcGuid": "3fqnLyhDQ2TaiFRTOXqzGx",
+          "sourceGuid": "0ClPCUC7jCQRnj1dhupHsa",
+          "ifcAreaM2": 10.459815096199998,
+          "ifcSymmetricDifferenceM2": 1.2482800155193142e-09,
+          "dxfBoundaryDeviationM": 4.069988790433854e-11
+        },
+        {
+          "number": "2C14",
+          "nativeIfcGuid": "3fqnL$BTQ2TaiFRTOXrMLT",
+          "sourceGuid": "0ClPCUC7jCQRnj1dhupHsL",
+          "ifcAreaM2": 11.043969999999995,
+          "ifcSymmetricDifferenceM2": 1.7256994138673876e-09,
+          "dxfBoundaryDeviationM": 4.0707816388348405e-11
+        }
+      ]
+    }
+  ],
+  "stableGuids": 7
+}

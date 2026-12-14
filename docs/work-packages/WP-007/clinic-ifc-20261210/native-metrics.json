@@ -1,0 +1,83 @@
+{
+  "engine": "0.9.0.post1",
+  "semanticIdentitiesMatched": 3298,
+  "independentGeometryCompared": 3258,
+  "nativeIteratorProducts": 3258,
+  "coverageMissing": {},
+  "within1mm": 3258,
+  "within10mm": 3258,
+  "maxBboxAbsErrorM": 0.0006067234900513085,
+  "byClass": {
+    "IFCSPACE": {
+      "count": 269,
+      "within1mm": 269,
+      "maxErrorM": 0.00033166556273656056
+    },
+    "IFCWALLSTANDARDCASE": {
+      "count": 1065,
+      "within1mm": 1065,
+      "maxErrorM": 0.0006067234900513085
+    },
+    "IFCOPENINGELEMENT": {
+      "count": 403,
+      "within1mm": 403,
+      "maxErrorM": 0.0005508470669575161
+    },
+    "IFCPLATE": {
+      "count": 172,
+      "within1mm": 172,
+      "maxErrorM": 2.9515401678281705e-08
+    },
+    "IFCMEMBER": {
+      "count": 534,
+      "within1mm": 534,
+      "maxErrorM": 0.00011414503089568484
+    },
+    "IFCSLAB": {
+      "count": 3,
+      "within1mm": 3,
+      "maxErrorM": 4.298890310394654e-08
+    },
+    "IFCRAILING": {
+      "count": 9,
+      "within1mm": 9,
+      "maxErrorM": 0.00012015295820244631
+    },
+    "IFCDOOR": {
+      "count": 254,
+      "within1mm": 254,
+      "maxErrorM": 3.147125315905441e-08
+    },
+    "IFCWINDOW": {
+      "count": 58,
+      "within1mm": 58,
+      "maxErrorM": 7.152562320200673e-09
+    },
+    "IFCCOVERING": {
+      "count": 250,
+      "within1mm": 250,
+      "maxErrorM": 4.6904278150350365e-07
+    },
+    "IFCWALL": {
+      "count": 15,
+      "within1mm": 15,
+      "maxErrorM": 1.9913287385708855e-07
+    },
+    "IFCFLOWTERMINAL": {
+      "count": 102,
+      "within1mm": 102,
+      "maxErrorM": 2.2888183437430598e-07
+    },
+    "IFCFURNISHINGELEMENT": {
+      "count": 118,
+      "within1mm": 118,
+      "maxErrorM": 1.040660855267106e-07
+    },
+    "IFCSTAIRFLIGHT": {
+      "count": 6,
+      "within1mm": 6,
+      "maxErrorM": 2.3841858265427618e-08
+    }
+  },
+  "outliersOver10mm": []
+}

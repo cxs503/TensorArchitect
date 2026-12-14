@@ -303,7 +303,7 @@
     {
       "id": "SCN-001",
       "title": "同一项目跨入口继续、保存与恢复",
-      "status": "planned",
+      "status": "verified",
       "requirements": [
         "REQ-001",
         "REQ-002",
@@ -318,7 +318,11 @@
         "在BIM已选择项目后进入专业设计、资料和成果区，身份和版本保持一致。",
         "关闭后恢复完整项目；旧工作区迁移保留资料、数值检查和历史，不依靠用户搬运文件。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-002/ctr-continuity-20261210/README.md",
+        "docs/work-packages/WP-002/ctr-continuity-20261210/browser.json",
+        "docs/work-packages/WP-002/ctr-continuity-20261210/replay.mjs"
+      ]
     },
     {
       "id": "SCN-002",
@@ -341,7 +345,9 @@
         "照片观察、暂定尺寸与实测分别留痕，当前双跑折返工具只声明已支持拓扑。",
         "改层高/净宽/级数后，同版模型、尺寸、图册及数量更新，旧版可恢复，未完成节点明确列出。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md"
+      ]
     },
     {
       "id": "SCN-003",
@@ -382,7 +388,11 @@
         "分别给出项目链路验收和各专业工程深度验收；缺资料或未支持方法不影响其他独立工作，也不能提升工程通过状态。",
         "同一火灾场景关联总图/建筑防火、防排烟、消防供水、供配电及报警联动；检查各专业接口和未满足条件。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-016/ctr-life-safety-20261210/README.md",
+        "docs/work-packages/WP-016/ctr-stair-connections-20261210/README.md",
+        "docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md"
+      ]
     },
     {
       "id": "SCN-004",
@@ -405,12 +415,15 @@
         "修改可定位影响对象和下游任务，相关计算/图纸/校审过期，旧异步结果不能覆盖新输入。",
         "按新基线更新专业模型、图纸和造价；新增不支持洞口/体系准确阻断相关计算。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md",
+        "docs/work-packages/WP-016/ctr-b4-geometry-20261210/README.md"
+      ]
     },
     {
       "id": "SCN-005",
       "title": "开放公园目标与能力复用开发",
-      "status": "planned",
+      "status": "verified",
       "requirements": [
         "REQ-007",
         "REQ-008",
@@ -421,7 +434,14 @@
         "输入公园目标，任务、几何及评价保持该目标，不被庭院教学楼或其他样例替换。",
         "适用模块复用；缺失模块形成开发、独立验证和执行记录，结果归入原项目。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-017/lincoln-park-20261210/README.md",
+        "docs/work-packages/WP-017/lincoln-park-20261210/local-receipt.json",
+        "docs/work-packages/WP-017/lincoln-park-agent-20261210/README.md",
+        "docs/work-packages/WP-017/lincoln-park-agent-20261210/receipt.json",
+        "docs/work-packages/WP-017/lincoln-park-open-goals-20261210/README.md",
+        "docs/work-packages/WP-017/lincoln-park-open-goals-20261210/receipt.json"
+      ]
     },
     {
       "id": "SCN-006",
@@ -440,12 +460,15 @@
         "实际SKP/DWG/IFC输入按支持范围转换，单位、坐标、宿主和信息损失可核对。",
         "同版交付自动组织CAD分包任务并归档；按约定软件执行打开、编辑、回存和打印，反馈可追踪。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md",
+        "docs/work-packages/WP-006/clinic-cad-batches-20261210/README.md"
+      ]
     },
     {
       "id": "SCN-007",
       "title": "多Agent并发、失败、断网与长任务恢复",
-      "status": "planned",
+      "status": "verified",
       "requirements": [
         "REQ-001",
         "REQ-008",
@@ -459,7 +482,11 @@
         "不同Agent及人工修改不静默覆盖，旧输入结果不成为当前成果，任务依赖和执行费用具备幂等边界。",
         "断网/刷新/执行器失败后恢复检查点；独立任务继续，取消和部分结果保留。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-009/ctr-cde-recovery-20261210/README.md",
+        "docs/work-packages/WP-009/lincoln-park-agent-recovery-20261210/README.md",
+        "docs/work-packages/WP-009/lincoln-park-agent-recovery-20261210/receipt.json"
+      ]
     },
     {
       "id": "SCN-008",
@@ -487,7 +514,12 @@
         "预定义误差、平衡和收敛要求；保留失败、原始结果与不同方法范围，不能用图纸数量替代计算准确。",
         "总图地形/挖填、建筑空间/通行图、装修计量与扣减分别对独立几何、手算或外部方法复核，不因已有局部数值工具免除新增范围验证。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-011/ctr-biaxial-20261210/README.md",
+        "docs/work-packages/WP-011/ctr-biaxial-20261210/independent.json",
+        "docs/work-packages/WP-015/clinic-ceiling-material-20261210/README.md",
+        "docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md"
+      ]
     },
     {
       "id": "SCN-009",
@@ -504,7 +536,11 @@
         "相同气象、用途、时段和服务需求下完成全年能源与碳比较，完整逐时数据可追溯。",
         "同步核对专业造价、未计价项和限额，变更差额可定位；不能靠遗漏专业或降低服务改善指标。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-012/ctr-epw-20261210/README.md",
+        "docs/work-packages/WP-012/ctr-epw-20261210/independent.json",
+        "docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md"
+      ]
     },
     {
       "id": "SCN-010",
@@ -542,12 +578,14 @@
         "适用依据替换时标记受影响专业、任务和审阅，保留原设计依据，不无声更新历史结论。",
         "问题和复核绑定当前结果及责任角色，正式签发与待审阶段成果分别管理。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-008/ctr-basis-history-20261210/README.md"
+      ]
     },
     {
       "id": "SCN-012",
       "title": "新增类型、复杂几何和规模扩展",
-      "status": "planned",
+      "status": "verified",
       "requirements": [
         "REQ-006",
         "REQ-007",
@@ -560,7 +598,13 @@
         "新增住宅/公共/工业/改造或景观类型复用同一项目合同，明确新增规则和专业需求。",
         "复杂模型与大规模数据按声明范围验证编辑、计算、查看、交付和恢复，性能退化与资源限额可见。"
       ],
-      "evidencePaths": []
+      "evidencePaths": [
+        "docs/work-packages/WP-017/clinic-scale-20261210/README.md",
+        "docs/work-packages/WP-017/clinic-scale-20261210/browser-receipt.json",
+        "docs/work-packages/WP-017/clinic-scale-20261210/exchange-check.json",
+        "docs/work-packages/WP-017/clinic-scale-20261210/scale-check.json",
+        "docs/work-packages/WP-017/clinic-scale-20261210/model-receipt.json"
+      ]
     },
     {
       "id": "SCN-013",
@@ -1909,9 +1953,11 @@
         "docs/work-packages/WP-004/",
         "scripts/agent-tools.mjs",
         "scripts/validate-project-structure-delivery.mjs",
+        "server/agent-contract.js",
         "server/agent-module-runtime.js",
         "server/agent-runner.js",
         "server/agent-runtime-check.js",
+        "server/agent-service.js",
         "server/agent-store.js",
         "server/mission-runner.js",
         "server/project-tasks/",
@@ -1919,6 +1965,7 @@
         "tests/agent-preparation-tools.test.mjs",
         "tests/agent-runner.test.mjs",
         "tests/agent-runtime-check.test.mjs",
+        "tests/agent-store.test.mjs",
         "tests/design-mission.test.mjs",
         "tests/design-production.test.mjs",
         "tests/mission-ui.test.mjs",
@@ -1930,7 +1977,9 @@
         "scripts/validate-project-coupled-production.mjs",
         "dist/project-drainage-workflow-ui.js",
         "scripts/validate-project-drainage-change.mjs",
-        "scripts/validate-project-footprint-intake.mjs"
+        "scripts/validate-project-footprint-intake.mjs",
+        "dist/core/agent-park-gis.js",
+        "tests/agent-park-gis.test.mjs"
       ],
       "evidencePaths": [
         "docs/work-packages/WP-004/coupled-production-20261210/validation.json",
@@ -1982,6 +2031,7 @@
         "dist/core/bim-federation-blender.js",
         "dist/core/bim-federation-import.js",
         "dist/core/bim-federation.js",
+        "dist/core/bim-geometry.js",
         "dist/core/bim-model.js",
         "dist/core/bim-rules-spatial.js",
         "dist/core/bim-rules.js",
@@ -2005,6 +2055,7 @@
         "tests/bim-authoring.test.mjs",
         "tests/bim-blender-bridge.test.mjs",
         "tests/bim-federation.test.mjs",
+        "tests/bim-geometry-integration.test.mjs",
         "tests/bim-gpu.test.mjs",
         "tests/bim-model.test.mjs",
         "tests/cde-service.test.mjs",
@@ -2054,6 +2105,7 @@
         "约定格式的实际读回、对象引用和信息损失进入交付记录；未支持施工细部保持待完成。"
       ],
       "changeScopes": [
+        "dist/bim-ui.js",
         "dist/core/bim-drawings.js",
         "dist/core/bim-federation-import.js",
         "dist/core/bim-federation.js",
@@ -2061,6 +2113,7 @@
         "dist/core/bim-rules.js",
         "dist/core/design-production.js",
         "dist/core/engineering-delivery.js",
+        "dist/core/native-dwg-normalize.js",
         "dist/core/native-dwg.js",
         "dist/core/photo-drawing-set.js",
         "dist/core/photo-reconstruction.js",
@@ -2070,8 +2123,10 @@
         "dist/design-production-ui.js",
         "dist/engineering-ui.js",
         "dist/native-dwg-ui.js",
+        "dist/native-dwg.html",
         "dist/photo-reconstruction-ui.js",
         "docs/DEVELOPMENT_STATE.md",
+        "docs/NATIVE_DWG_WEB.md",
         "docs/planning/IMPLEMENTATION_MAP.md",
         "docs/planning/platform-plan.json",
         "docs/work-packages/WP-006/",
@@ -2079,8 +2134,11 @@
         "server/cde-service.js",
         "server/photo-reconstruction-service.js",
         "server/project-delivery/",
+        "tests/bim-drawings.test.mjs",
+        "tests/bim-exchange.test.mjs",
         "tests/bim-federation.test.mjs",
         "tests/cde-service.test.mjs",
+        "tests/native-dwg-normalize.test.mjs",
         "tests/photo-drawing-workspace.test.mjs",
         "tests/photo-reconstruction-integration.test.mjs",
         "tests/photo-reconstruction.test.mjs",
@@ -2095,7 +2153,9 @@
       ],
       "evidencePaths": [
         "docs/work-packages/WP-004/coupled-production-20261210/validation.json",
-        "docs/work-packages/WP-004/coupled-production-20261210/browser.json"
+        "docs/work-packages/WP-004/coupled-production-20261210/browser.json",
+        "docs/work-packages/WP-006/ctr-bim-dwg-reception-20261210/README.md",
+        "docs/work-packages/WP-006/clinic-cad-batches-20261210/README.md"
       ]
     },
     {
@@ -2138,6 +2198,7 @@
         "dist/core/bim-federation.js",
         "dist/core/bim-rules-spatial.js",
         "dist/core/bim-rules.js",
+        "dist/core/building-io.js",
         "dist/core/construction-session.js",
         "dist/core/photo-drawing-set.js",
         "dist/core/photo-reconstruction.js",
@@ -2159,6 +2220,7 @@
         "server/sketch-service.js",
         "server/source-adapters/",
         "tests/bim-federation.test.mjs",
+        "tests/building-io.test.mjs",
         "tests/cde-service.test.mjs",
         "tests/construction-ui-state.test.mjs",
         "tests/photo-drawing-workspace.test.mjs",
@@ -2172,7 +2234,9 @@
         "tests/sketchup-exchange.test.mjs",
         "tests/source-adapters/",
         "dist/project-intake.html",
-        "scripts/package-project-tools.mjs"
+        "scripts/package-project-tools.mjs",
+        "dist/core/bim-federation-schema.js",
+        "dist/bim-workspace-ui.js"
       ],
       "evidencePaths": [
         "docs/work-packages/WP-007/source-footprint-production-validation-20261209.json",
@@ -2184,7 +2248,7 @@
       "id": "WP-008",
       "title": "统一标准适用性、问题与专业校审",
       "priority": "P1",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-002",
         "WP-003"
@@ -2233,6 +2297,9 @@
         "tests/project-review-editors.test.mjs",
         "tests/project-review-report.test.mjs",
         "tests/project-review/"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-008/ctr-basis-history-20261210/README.md"
       ]
     },
     {
@@ -2269,10 +2336,13 @@
       ],
       "changeScopes": [
         ".github/workflows/verify.yml",
+        "dist/bim-cde-ui.js",
         "dist/bim-gpu-renderer.js",
+        "dist/bim-ui.js",
         "dist/core/agent-tool-catalog.js",
         "dist/core/bim-federation-blender.js",
         "dist/core/production-cloud.js",
+        "docs/BIM_CDE.md",
         "docs/DEVELOPMENT_STATE.md",
         "docs/planning/IMPLEMENTATION_MAP.md",
         "docs/planning/platform-plan.json",
@@ -2345,6 +2415,8 @@
         "分析对象、荷载、假设及结果能回溯真实BIM，不能把局部算例当整栋设计完成。"
       ],
       "changeScopes": [
+        "dist/core/bim-engineering.js",
+        "dist/core/bim-structural.js",
         "dist/core/project-structural-workflow.js",
         "dist/core/structural-advanced-tools.js",
         "dist/core/structural-advanced.js",
@@ -2380,7 +2452,7 @@
       "id": "WP-011",
       "title": "构件设计、配筋连接与施工节点",
       "priority": "P2",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-010"
       ],
@@ -2425,6 +2497,10 @@
         "tests/reinforcement-design.test.mjs",
         "tests/structural-detailing/",
         "tests/test_production_dwg.py"
+      ],
+      "evidencePaths": [
+        "docs/work-packages/WP-011/ctr-wall-strip-20261210/README.md",
+        "docs/work-packages/WP-011/ctr-wall-strip-20261210/independent.json"
       ]
     },
     {
@@ -2481,13 +2557,16 @@
         "tests/facade-radiance.test.mjs",
         "tests/hvac/",
         "tests/mep-system-design.test.mjs",
-        "tests/operational-energy.test.mjs"
+        "tests/operational-energy.test.mjs",
+        "scripts/package-project-tools.mjs"
       ],
       "evidencePaths": [
         "docs/work-packages/WP-012/psychrometrics-20261210.json",
         "docs/work-packages/WP-012/psychrometrics-mixing-endpoint-20261210.json",
         "docs/work-packages/WP-012/cooling-performance-20261210.json",
-        "docs/work-packages/WP-012/smoke-airflow-20261210.json"
+        "docs/work-packages/WP-012/smoke-airflow-20261210.json",
+        "docs/work-packages/WP-012/fan-supply-tree-20261211.json",
+        "docs/work-packages/WP-012/clinic-sf1-tested-flow-20261210/README.md"
       ]
     },
     {
@@ -2644,6 +2723,7 @@
         "dist/core/building-thermal-tools.js",
         "dist/core/building-workflow.js",
         "dist/core/construction-cost.js",
+        "dist/core/construction-workflow.js",
         "dist/core/cost/",
         "dist/core/facade-search.js",
         "dist/core/facade-solver.js",
@@ -2668,7 +2748,8 @@
         "dist/core/bim-lifecycle.js"
       ],
       "evidencePaths": [
-        "docs/work-packages/WP-015/wall-finish-detail-20261210.json"
+        "docs/work-packages/WP-015/wall-finish-detail-20261210.json",
+        "docs/work-packages/WP-015/ctr-lintel-quantity-20261210/README.md"
       ]
     },
     {
@@ -2765,7 +2846,7 @@
       "id": "WP-017",
       "title": "更多类型、美学策略、高阶优化与规模扩展",
       "priority": "P3",
-      "status": "planned",
+      "status": "in-progress",
       "dependsOn": [
         "WP-004",
         "WP-005",

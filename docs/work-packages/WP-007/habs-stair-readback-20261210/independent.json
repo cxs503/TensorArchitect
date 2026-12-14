@@ -1,0 +1,90 @@
+[
+  {
+    "sheet": "emley03",
+    "references": "a309dbeca9b4d7a0ee833c36f7ecb37e94f0ea156ac6f5885988cd4884b7547d",
+    "deltaMM": -10.487386956438058,
+    "ticketMM": 6.35,
+    "selectedFourIntervalsMM": 1024.0700753695085,
+    "independentThreeColumnReadback": [
+      {
+        "columnPx": 3950,
+        "edgeRowsPx": [
+          2913.5,
+          2828.5,
+          2744.0,
+          2661.0,
+          2574.5
+        ],
+        "fourIntervalsMM": 1027.0998684919036
+      },
+      {
+        "columnPx": 4000,
+        "edgeRowsPx": [
+          2913.0,
+          2828.5,
+          2744.0,
+          2662.0,
+          2574.5
+        ],
+        "fourIntervalsMM": 1025.5849719307062
+      },
+      {
+        "columnPx": 4035,
+        "edgeRowsPx": [
+          2913.0,
+          2828.5,
+          2743.0,
+          2661.0,
+          2574.0
+        ],
+        "fourIntervalsMM": 1027.0998684919036
+      }
+    ],
+    "dxfLines": 9,
+    "maximumCalculationDifferenceMM": 1.8189894035458565e-12
+  },
+  {
+    "sheet": "emley16",
+    "references": "34b8e3e719294c31205e37fc732cabd5a614c129c310c40003b5601587ee4387",
+    "deltaMM": -13.515726533204088,
+    "ticketMM": 6.35,
+    "selectedFourIntervalsMM": 1011.463019431531,
+    "independentThreeColumnReadback": [
+      {
+        "columnPx": 2950,
+        "edgeRowsPx": [
+          2994.0,
+          2828.5,
+          2665.5,
+          2501.0,
+          2338.0
+        ],
+        "fourIntervalsMM": 1009.9235018981498
+      },
+      {
+        "columnPx": 3000,
+        "edgeRowsPx": [
+          2995.0,
+          2829.5,
+          2665.0,
+          2500.5,
+          2337.5
+        ],
+        "fourIntervalsMM": 1012.2327781982218
+      },
+      {
+        "columnPx": 3035,
+        "edgeRowsPx": [
+          2994.5,
+          2830.0,
+          2665.5,
+          2500.5,
+          2338.0
+        ],
+        "fourIntervalsMM": 1010.6932606648404
+      }
+    ],
+    "dxfLines": 8,
+    "maximumCalculationDifferenceMM": 4.547473508864641e-13
+  }
+]

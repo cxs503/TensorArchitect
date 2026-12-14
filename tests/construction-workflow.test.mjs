@@ -60,6 +60,9 @@ test('missing prices and provenance never become a complete zero-cost budget',()
   const exported=exportConstructionBudgetCSV(unpriced);
   assert.ok(exported.includes('"incomplete"'));
   assert.ok(exported.includes('尚未提供单价'));
+  const [header,first]=exported.trimEnd().split('\r\n');
+  assert.ok(header.endsWith('"项目编号","模型修订","模型版本键"'));
+  assert.ok(first.endsWith([unpriced.projectId,unpriced.projectRevision,unpriced.projectKey].map(v=>'"'+v+'"').join(',')));
 });
 
 test('scope omissions and absent professional budgets remain unknown',()=>{
@@ -226,4 +229,23 @@ test('one ZIP binds source, drawings, computations, budget and unresolved issues
   assert.ok(decode('pending-items.csv').includes('完整施工设计'));
   assert.ok(decode('model.ifc').includes('ISO-10303-21'));
   assert.ok(decode('drawing-book.html').includes('打印'));
+});
+
+test('a preset section outside a scoped model keeps its budget and other drawings available',async()=>{
+  const {createBimProject,applyBimCommands}=await import('../dist/core/bim-model.js');
+  const {emptyAuthoringData}=await import('../dist/core/bim-authoring.js');
+  const {createBimDrawingSet}=await import('../dist/core/bim-drawings.js');
+  let project=createBimProject({id:'scoped-beam'});
+  project.spaces=[];project.walls=[];project.openings=[];project.program=[];project.levels=project.levels.slice(0,1);
+  project.bim.authoring=emptyAuthoringData();project.bim.suppressedDerivedIds=['slab-L01'];
+  project=applyBimCommands(project,[{op:'add',collection:'elements',value:{id:'beam-a',category:'beam',levelId:'L01',name:'beam',
+    geometry:{kind:'segment',start:[0,0,.5],end:[8,0,.5],section:'rectangle',width:.25,height:1,wallThickness:0}}}]);
+  const b=budget({items:[line({objectIds:['beam-a'],unit:'m³',quantity:null,quantitySource:'netVolume',unitRate:null})]});
+  const report=analyzeConstructionWorkflow(project,{...required,budget:b});
+  assert.equal(report.budget.rows[0].calculatedQuantity,2);assert.equal(report.budget.totalCost,null);
+  assert.ok(report.drawings.sheets.length>0);assert.ok(report.drawings.index.omittedViews.some(view=>view.kind==='section'&&view.axis==='y'));
+  assert.ok(report.checks.some(issue=>issue.id.startsWith('empty-drawing-')&&issue.status==='pending'));
+  assert.ok(report.drawings.html.includes('未截取到实体'));
+  assert.throws(()=>createBimDrawingSet(project),/没有可出图的实体/);
+  assert.throws(()=>createBimDrawingSet(project,{allowEmptyViews:true,scale:0}));
 });
