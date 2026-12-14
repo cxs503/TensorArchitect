@@ -1,0 +1,44 @@
+{
+  "scope": "Recovery of an existing retained synthetic candidate refactor; not production integration or engineering approval",
+  "base": "7d50d448d369e0fc0d77d7fcaa360d6ab476894a",
+  "sourcePath": "dist/core/mep-layout/ceiling-assembly-section.js",
+  "baseBlob": "9ca671f6773a189a0fd845ecffba016bcafe0fff",
+  "retainedCandidateBlob": "19ce86cb26e25d697ba4596a68cd5ed24d232269",
+  "recoveredBlob": "19ce86cb26e25d697ba4596a68cd5ed24d232269",
+  "archive": "TensorArchitect-ifc-reference-instance-ports-20261214.zip",
+  "archiveSHA256": "dcf800619be79fa46417b42cdc5cabb2344f024ee309819832fd9979da3afd0c",
+  "claim": 7693242407,
+  "priorHandoff": 7692021256,
+  "coverage": {
+    "wholeProjectDenominator": null,
+    "actualEngineeringAcceptance": false,
+    "syntheticRoomFixture": "Existing registered ceiling assembly suite"
+  },
+  "checks": [
+    {
+      "command": "git ls-remote https://github.com/cxs503/TensorArchitect.git HEAD",
+      "status": "failed",
+      "exit": 128,
+      "reason": "Could not resolve host: github.com"
+    },
+    {
+      "command": "compare recovered Git blob with archive payload",
+      "status": "passed",
+      "sha": "19ce86cb26e25d697ba4596a68cd5ed24d232269"
+    },
+    {
+      "command": "node --test tests/mep-layout/ceiling-assembly-section.test.mjs",
+      "status": "not run on current exact source"
+    },
+    {
+      "command": "npm run plan:check && npm run plan:render -- --check",
+      "status": "not run on current exact source"
+    }
+  ],
+  "limitations": [
+    "Full local checkout unavailable; draft only",
+    "Native BIM admission and shared save transaction not part of this batch",
+    "Existing candidate material geometry is not approved quantity or installation"
+  ],
+  "next": "Exact full CI and integration-owner review; recover dependent authored finish/assembly batches separately"
+}
