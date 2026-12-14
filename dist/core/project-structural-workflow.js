@@ -5,7 +5,7 @@
 import {buildingProjectKey} from './building-project.js';
 import {listBimObjects} from './bim-model.js';
 import {normalizeDesignProduction,createProductionTask} from './design-production.js';
-import {buildStructuralModelFromBim} from './structural-design.js';
+import {buildStructuralModelFromBim,isSolverExcludedSourceCandidate} from './structural-design.js';
 import {checkJSON,plain,text,id,rows,unique,finite,clone,hashJSON} from './production-data.js';
 
 const FORMAT='tensorarchitect-project-structural-preview';
@@ -93,6 +93,7 @@ export async function previewStructuralWorkflow(workspace,options={}){
   const exclude=(o,reason)=>{if(!excludedIds.has(o.id)){unsupported.push(exclusion(o,reason));excludedIds.add(o.id);}};
   for(const selectedId of selected){
     const o=lookup.get(selectedId);
+    if(isSolverExcludedSourceCandidate(o)){exclude(o,'来源候选明确不允许进入分析模型 (SolverEligible)；保留几何及来源，待独立确认。');continue;}
     if(o.geometry?.transverseBores){exclude(o,'横向开孔梁需要局部截面分析，未按等截面杆件提取。');continue;}
     const g=candidateGeometry(o,p);
     if(g)candidates.push({objectId:o.id,name:o.name,category:o.category,levelId:o.levelId,...g});
