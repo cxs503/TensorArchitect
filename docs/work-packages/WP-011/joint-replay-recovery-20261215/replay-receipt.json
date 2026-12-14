@@ -1,0 +1,26 @@
+{
+  "sourceReceiptSHA256": "6737ce8860815564f67b9f8c0f01ddbb9c130cccba69f7cfd7de542867ae352c",
+  "sourceModelSHA256": "7234e0a39ce6b34b7a28b832c21ad142676df026bfe7eaf92c09487ede5db812",
+  "trialSHA256": "cdca5a61e5185c29b66df1e45fd002c7fc8ad6f8ab3c0f9b5dcfdd966bc24780",
+  "bars": 3872,
+  "hosts": 160,
+  "crossHostPairs": 7449264,
+  "aabbCandidates": 1440,
+  "issues": 1440,
+  "robustNominalEnvelopeOverlap": 1440,
+  "indeterminate": 0,
+  "affectedHostPairs": 480,
+  "affectedHosts": 160,
+  "independentSegmentChecks": 44,
+  "maxReferenceErrorMm": 4.549693413077341e-13,
+  "minLowerGapMm": -20.0000001,
+  "cadPointsReadBack": 1440,
+  "adoptionAllowed": false,
+  "engineeringApproved": false,
+  "limitations": "Fixed nominal tube/capsule envelope only; not solid intersection, joint detailing, cover, anchorage, stiffness feedback or approval. Reference checks selected segment pair only, not independent global minimization. Actual project denominator unknown.",
+  "files": {
+    "joint-issues.csv": "edfac01a308cf1096886142f1a004ffb33e09117e84a16c77c8842fbbf7f2cd3",
+    "joint-review-edited.dxf": "335f70708f041b4470190bd2edcbffa891302561b63c47289d14a7a673cc2a16",
+    "joint-review.dxf": "55dab0e58bb6305c4cf3e5a4d536c3cb322a2e847bfea3f3ec42bf9391fc0d4b"
+  }
+}
