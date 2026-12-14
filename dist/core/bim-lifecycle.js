@@ -1,5 +1,6 @@
 /** Calendar-day CPM, explicit line-item quantities, and object-linked maintenance records. */
 import {normalizeLifecycle,engineeringNumber} from './bim-engineering-schema.js';
+import {isQuantityReviewOnly} from './bim-schema.js';
 import {stableEngineeringHash} from './bim-engineering-math.js';
 
 const DAY=86400000;
@@ -28,7 +29,7 @@ export function calculateCostItems(input,objects=[]){
       else if(item.quantitySource==='count')quantity=selected.length;
       else {const values=selected.map(o=>{if(item.quantitySource==='mass'){if(typeof o.mass==='number')return o.mass;const density=o.material?.density,volume=o.quantities?.netVolume;return typeof density==='number'&&typeof volume==='number'?density*volume:null;}return o.quantities?.[item.quantitySource]??null;});quantity=values.some(v=>typeof v!=='number'||!Number.isFinite(v))?null:values.reduce((sum,x)=>sum+x,0);}
     }
-    if(selected.some(o=>o?.category==='covering'))quantity=null;
+    if(selected.some(isQuantityReviewOnly))quantity=null;
     const adjustedQuantity=quantity===null?null:quantity*item.factor,cost=adjustedQuantity===null||item.unitRate===null?null:adjustedQuantity*item.unitRate;
     return {...item,baseQuantity:quantity,calculatedQuantity:adjustedQuantity,cost,missingObjectIds:missing,status:cost===null?'incomplete':'priced'};
   });

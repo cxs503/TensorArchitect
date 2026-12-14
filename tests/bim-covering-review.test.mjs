@@ -43,3 +43,33 @@ test('long STEP X2 model text round trips while malformed and overlapping delimi
   assert.equal(importBIMIFC(text).validation.status,'passed');assert.equal(importBIMIFC(text.replace(/\\X2\\([0-9A-Fa-f])/,'\\X2\\Z')).validation.status,'rejected');
   assert.equal(importBIMIFC(text.replace(/\\X2\\[0-9A-Fa-f]+\\X0\\/,'\\X2\\X0\\')).validation.status,'rejected');
 });
+
+test('explicit non-true quantity markers across property sets block all costing paths without hiding geometry',async()=>{
+  const {calculateCostItems}=await import('../dist/core/bim-lifecycle.js');
+  const {priceBimMeasurement}=await import('../dist/core/bim-measurement.js');
+  const {emptyBimEngineering}=await import('../dist/core/bim-engineering-schema.js');
+  const {normalizeBuildingProject}=await import('../dist/core/building-project.js');
+  const p=createBimDemoProject({id:'synthetic-quantity-admission'}),levelId=p.levels[0].id;
+  const marker=(set,type,value)=>({set,name:'QuantityEligible',type,value,unit:''});
+  const geom=(x)=>({kind:'box',x,y:20,z:0,width:1,depth:1,height:1});
+  const native=(id,x,properties,category='column')=>({id,name:id,category,levelId,geometry:geom(x),properties});
+  p.bim.elements.push(native('CAND-A',30,[marker('TrialA','boolean',false)]),native('CAND-B',32,[marker('TrialB','text','true')],'equipment'),native('CAND-C',34,[marker('TrialC','boolean',true),marker('Other','boolean',false)]),native('CONTROL',36,[marker('TrialD','boolean',true)]));
+  const targets=['CAND-A','CAND-B','CAND-C'],all=[...targets,'CONTROL'];
+  const candidate=normalizeBuildingProject(p),raw=bimQuantities(candidate,{objectIds:all});
+  for(const id of targets){const r=raw.rows.find(r=>r.id===id);assert.equal(r.quantityEligible,false,id);assert.equal(r.netVolume,1,id);assert.equal(r.cost,null,id);}
+  assert.equal(raw.reviewOnlyTotals.count,3);assert.equal(raw.totals.netVolume,1);
+  const items=[row('UNRELATED'),row('CONTROL-COST','netVolume',['CONTROL']),...targets.flatMap((id,i)=>['manual','count','area','netVolume','mass','length'].map((s,j)=>row('ROW-'+i+'-'+j,s,[id,'CONTROL'])))];
+  for(const mode of ['raw','project-deduction']){
+    const measurement=mode==='project-deduction'?measureBimQuantities(candidate,{rule:{source:'synthetic',basis:'synthetic',confirmed:true}}):undefined;
+    const result=calculateConstructionBudget(candidate,{...budget(items),measurementMode:mode},{measurement,objects:listBimObjects(candidate).map(o=>targets.includes(o.id)?{...o,properties:[]}:o)});
+    assert.ok(result.rows.slice(2).every(r=>r.cost===null&&r.reasons.some(d=>d.code==='review-only-objects')));assert.equal(result.rows[0].cost,200);assert.equal(result.totalCost,null);
+    assert.ok(result.missing.some(r=>r.code==='review-only-scope-unresolved'));
+  }
+  const life=emptyBimEngineering();life.lifecycle.costItems=items.map(({discipline,priceSource,priceDate,measurementBasis,...x})=>x);const lifecycle=calculateCostItems(life.lifecycle,listBimObjects(candidate));assert.ok(lifecycle.rows.slice(2).every(r=>r.cost===null));assert.equal(lifecycle.rows[1].cost,100);
+  const withRates=structuredClone(candidate);withRates.bim.engineering=life;const measurement=measureBimQuantities(withRates,{rule:{source:'synthetic',basis:'synthetic',confirmed:true}});
+  for(const id of targets){assert.equal(measurement.rows.find(r=>r.id===id).status,'unsupported');assert.equal(measurement.rows.find(r=>r.id===id).measuredNetVolume,null);}
+  const priced=priceBimMeasurement(withRates,measurement);assert.ok(priced.rows.slice(2).every(r=>r.cost===null));assert.equal(measurement.totals.complete,false);
+  const {stableEngineeringHash}=await import('../dist/core/bim-engineering-math.js');
+  const forged=structuredClone(measurement),f=forged.rows.find(r=>r.id===targets[0]);f.status='measured';f.measuredNetVolume=f.rawVolume;f.deductedVolume=0;delete forged.reportKey;forged.reportKey=stableEngineeringHash(forged);assert.throws(()=>priceBimMeasurement(withRates,forged),/待审构件/);
+  assert.deepEqual(importBIMIFC(exportBIMIFC(candidate)).project,candidate);
+});
