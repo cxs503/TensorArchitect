@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-14",
+  "baseSHA": "7d50d448d369e0fc0d77d7fcaa360d6ab476894a",
+  "claimIssue": 52,
+  "claimComment": 7693235708,
+  "workPackage": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "priorMainCI": {
+    "run": 49246802826,
+    "conclusion": "success"
+  },
+  "sourceBlob": "9cb416c5641c2d0de5407bff2816e4ddb8b78339",
+  "command": "OPENBLAS_NUM_THREADS=1 python scripts/structural-detailing/continuous-footing-strip.py feedback . footing-result",
+  "receiptSHA256": "cb923c0960673144e9d34dc53f8b25ecb660b348d9e693ffa2d99fd260781c83",
+  "sourceReceiptSHA256": "b51a123f52a5f74610239fe99014ff50124a3ff14c667b1bcad69913f6efbd07",
+  "sourceCandidateSHA256": "f3d25999463ce51e8f6a0491b80f51ee86487f08e332bdf7851a491fd3910d0b",
+  "scope": {
+    "footings": 16,
+    "cases": [
+      "G",
+      "GX"
+    ],
+    "faceRows": 128,
+    "bars": 352
+  },
+  "verification": {
+    "maxPressureResidual": 2.1002069032013613e-16,
+    "maxStripResidual": 4.841875272268675e-16,
+    "maxSectionResidual": 9.689498256193474e-09,
+    "gate": 1e-08,
+    "maxFaceMomentNm": 9818.829740948504,
+    "maxFaceForceN": 24518.450851641897,
+    "lengthM": 664.5759999999998,
+    "massKg": 590.0199326249007,
+    "CADReadback": 352,
+    "CADLengthErrorM": 0,
+    "CADelementEditedReopened": true
+  },
+  "negativeTests": {
+    "tamperedReceipt": "exit 1, no output",
+    "tamperedGPressure": "exit 1, no output",
+    "tamperedGXAssembly": "exit 1, no output"
+  },
+  "outputs": {
+    "quantity.csv": "21c44c0e69b515e4d75cc4c8471fefb0c00358d28fa0e53bcb2c2119d4da8abc",
+    "footing-trial.dxf": "0b9fdfd49b61fb871156416bfd715942f00d32d2ec578723a5f77c25dd0af95f",
+    "bars.json": "ed941c53303551115678a6392257127051196cf6d9c61e96dc49e9e057539a2b",
+    "witnesses.json": "046823dd514c0515c5d53e7912cf7051ea1f61902357a2f1d89a6a40739f96fe",
+    "strip-witness.csv": "a582a20d07c9c06158228d81988b3f28091046ad75ac293d7e7c38ae4e34f8df",
+    "footing-review.dxf": "33189212269cb41c43e3de65768c1185d6d4d024dac47ad3a60466cae5dc1e50",
+    "requests.json": "fb98af4977597f7dac346dbf411f92c1ce1a1dc8d9cdbbe62171d540dd137292"
+  },
+  "limitations": [
+    "Explicit public synthetic trial only: 400 mm thick footing below analysis support, D12, 50 mm nominal cover, 10 mm interlayer gap, no footing self weight in pressure-component check.",
+    "No footing thickness exists in upstream analytical model; explicitly supplied trial not a real project inference. No full design load combination, self weight, shear/punching, torsion, anchorage, concrete solid or IFC; no stiffness feedback. Review edit is not a design revision.",
+    "Fixed synthetic input from merged PR328; current source kernel and independent integration helper blob verified, no new FE solve. Full-width strip demand is not a two-way punching or design capacity check. Git DNS128, isolated directory, no native worktree/local full root or plan checks; exact PR CI and integration review required."
+  ],
+  "engineeringApproved": false,
+  "adoptionAllowed": false,
+  "readyForConstruction": false,
+  "realProjectCoverageDenominator": null
+}
