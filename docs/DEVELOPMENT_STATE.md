@@ -1,5 +1,11 @@
 # Ongoing architectural design platform work
 
+## 工程验收分支与主线同步（2026-12-14 UTC）
+
+PR [#329](https://github.com/cxs503/TensorArchitect/pull/329) 将本机工程验收分支 `b404fde` 与 `0c717e1` 合入 `eee7079`，随后同步 `7d50d44` 新增的三层结构刚度反馈脚本和证据。WP-005/006 的重复路径已去重。仅供校审的装修候选先排除正式计量，横向开孔梁沿用解析计量。WP-002/004 使用当前项目依据或旧任务的本地关联校验返回内容，统一处理找不到项目任务、任务不符和项目内 404。测试额外模拟返回同 ID、异项目的任务，确认工作区不会显示该任务。
+
+此前 [分支 CI](https://github.com/cxs503/TensorArchitect/actions/runs/49043236201) 在跨项目任务断言失败。合并 #327 后本机执行 `npm test` 通过 2,532 项，`python -m unittest discover -s tests/project-acceptance -p 'test_*.py'` 通过 144 项，`node scripts/validate-project-continuity.mjs` 通过 23 项。结构惯性、装修预算、光链路、DWG、装修候选与 BIM 几何六套专项共 52 项通过。首次规划检查发现两个重复路径，去重后 `npm run plan:check` 和 `npm run plan:render -- --check` 通过。下一步按最新 PR 的全量 CI 复核同版打包与交付，专业签认及生产发布另行处理。
+
 ## Review-only covering receiving (2026-12-14 CST)
 
 Integration #264 claim 7685355849, fixed base ace3c947094116c8739df2f11354f7892dff5ae2. Native candidate-only extrusions retain source-reference fields and same-level space identity, IFC4 covering class and editable geometry; no approved material, quantity or complete budget. Long STEP X2 decode uses bounded nonrecursive validation, rejects overlapping delimiters. Atomic edit cannot recategorize a retained candidate ID. Formal measurement/cost blocked; independent valid line items retained. Public synthetic focused Node regression and construction workflow passed; combined local measurement/UI regression 49/51, missing IfcOpenShell and fake-indexeddb. Full exact PR CI and receiving acceptance remain required. No private data or publication.

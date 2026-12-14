@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-14",
+  "baseSHA": "0c717e198e9c0a8501843666e75cd85ea0148d9f",
+  "claimIssue": 52,
+  "claimComment": 7691628222,
+  "workPackage": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-013",
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "priorMainCI": {
+    "run": 49232870952,
+    "conclusion": "success"
+  },
+  "sourceBlob": "cddac591496350e6bb684b891a341d5f7fbe68ab",
+  "command": "OPENBLAS_NUM_THREADS=1 python scripts/structural-detailing/continuous-rc-feedback.py . rc/result . feedback",
+  "baseModelSHA256": "ebd62100768febe6e560bb079694cbbad1bbad503f05fc5431102895c6565757",
+  "candidateSHA256": "f3d25999463ce51e8f6a0491b80f51ee86487f08e332bdf7851a491fd3910d0b",
+  "sourceRCReceiptSHA256": "2936682fb30042f5f163032323515e7f051b405d43d314b6de6c4a4a86cc9399",
+  "scope": {
+    "nodes": 64,
+    "members": 120,
+    "wallAndPlateObjects": 5,
+    "footings": 16,
+    "dofs": 384,
+    "caseIds": [
+      "G",
+      "GX"
+    ],
+    "sectionRows": 3120
+  },
+  "transformed": {
+    "grossAreaM2": 0.16,
+    "areaM2": 0.16712094334813687,
+    "grossIM4": 0.0021333333333333334,
+    "IyM4": 0.002283229190811615,
+    "IzM4": 0.002283229190811615,
+    "unchangedJM4": 0.0036
+  },
+  "cases": {
+    "G": {
+      "oldMaxDisplacementM": 0.000460613698065658,
+      "newMaxDisplacementM": 0.00045589153899433147,
+      "backward": 2.4794823258804043e-14,
+      "denseRelative": 3.828333775577544e-14,
+      "forceRelative": 6.9568366661929725e-15,
+      "momentRelative": 1.3315729369645675e-15,
+      "minPressurePa": 13030.40667535837,
+      "independentDisplacementRelative": 1.572278256493899e-14,
+      "independentMatrixRelative": 1.0231414589219981e-16
+    },
+    "GX": {
+      "oldMaxDisplacementM": 0.000461419143664439,
+      "newMaxDisplacementM": 0.00045666152855696433,
+      "backward": 5.1339216729937525e-15,
+      "denseRelative": 3.8166082789091166e-14,
+      "forceRelative": 6.881045441045229e-15,
+      "momentRelative": 1.5052168821432136e-15,
+      "minPressurePa": 13048.682855648292,
+      "independentDisplacementRelative": 1.5833399780716845e-14,
+      "independentMatrixRelative": 1.0231414589219981e-16
+    }
+  },
+  "maxIndependentSectionResidual": 9.981670157088729e-9,
+  "gate": 1e-8,
+  "cad": {
+    "readback": 120,
+    "annotationEditReopened": true,
+    "sectionTableSHA256": "76e257b9195a272ab9239172dfb933ec5ee55311ddc16a78b0e51cb97ee4b538",
+    "drawingSHA256": "5fa9e49a9d48f1b710643b0b80233e37b00128de21d4f8e0f6521bff4683eadd"
+  },
+  "negativeTests": {
+    "tamperedGAssembly": "exit 1, no output",
+    "tamperedGXAssembly": "exit 1, no output",
+    "tamperedRCRequests": "exit 1, no output"
+  },
+  "limitations": [
+    "Pinned prior public synthetic assemblies, not a fresh native model admission; delta updated beam stiffness and used existing solve; reference independently integrated frame terms and reassembled using unchanged surface/soil matrices.",
+    "Uncracked transformed circular steel, equivalent square patches for nonlinear equilibrium; not normative stiffness or strength. Torsion, loads, wall/plate/foundation matrices unchanged; no wall/plate/foundation RC, dynamics, IFC, anchorage or construction drawings.",
+    "Git direct DNS128; isolated directory, no native worktree or local full root/plan checks. Exact PR CI required. No shared registration, approval, adoption, merge, deployment or private data."
+  ],
+  "engineeringApproved": false,
+  "adoptionAllowed": false,
+  "readyForConstruction": false,
+  "realProjectCoverageDenominator": null
+}
