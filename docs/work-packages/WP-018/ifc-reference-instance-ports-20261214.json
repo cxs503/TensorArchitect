@@ -1,0 +1,174 @@
+{
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7691802941",
+  "directEdit": {
+    "changedIFCRecords": [
+      593,
+      595
+    ],
+    "instanceBRotationZDegrees": [
+      90,
+      180
+    ],
+    "instanceBTranslationDelta_m": [
+      0.05,
+      0,
+      0
+    ],
+    "stablePorts": 63,
+    "unchangedIFCRecords": 882,
+    "unchangedOtherInstancesPorts": 42
+  },
+  "execution": {
+    "elapsedSeconds": 10.038,
+    "finalCommand": "TA_IFC_INSTANCE_FIXTURE=<fixture> TA_IFC_INSTANCE_OUTPUT=<output> python -m unittest discover -s scripts/project-acceptance -p test_ifc_reference_instance_ports.py -v",
+    "git": "exit 128 DNS; changed-path subset replay only",
+    "planAndFullCandidateCI": "not run",
+    "previousPortRegression": "pass",
+    "previousPortRegressionElapsedSeconds": 10.619,
+    "priorArchiveSHA256": "5b0997dacfc37c137e2e7aac446612d511322a7a68a8d054617ceb77f09dce91"
+  },
+  "fixedMain": "0c717e198e9c0a8501843666e75cd85ea0148d9f",
+  "limitations": [
+    "materialized IFC review export, restricted synthetic single-line profile, not native importer or arbitrary external IFC merger",
+    "source port dimensions from authoritative request; IFC shapes remain reference tessellation",
+    "no third-party IFC parser/app receiving evidence",
+    "no new CAD sheet generation or formal quantities",
+    "shared production schema, import, atomic save and integration tests require owner",
+    "controlled-pipe-replacement prior round files unavailable in mounted archive and not in main; cumulative patch includes last available 73-path patch plus this delta, not that separate replacement delta",
+    "engineeringApproved false, quantityEligible false, completeBudget null; no private data or real engineering completion"
+  ],
+  "mainCI": {
+    "conclusion": "success",
+    "jobs": 6,
+    "otherRunCancelled": 49239991327,
+    "run": 49232870952
+  },
+  "method": "reuse prior checked IFC subset; match current federation model ID and source express ID convention; metre translation and degree rotationZ; clone nonshared reference records; one shared project/context/units; independent placement readback and scalar coordinate calculation; exact record match and cross-instance graph check",
+  "negative": {
+    "cross-instance-connection": {
+      "accepted": false,
+      "exception": null,
+      "instances": {
+        "A": false,
+        "B": false,
+        "C": true
+      },
+      "retainedPorts": 21
+    },
+    "cross-instance-system": {
+      "accepted": false,
+      "exception": null,
+      "instances": {
+        "A": false,
+        "B": false,
+        "C": true
+      },
+      "retainedPorts": 21
+    },
+    "duplicate-instance": {
+      "accepted": false,
+      "exception": "invalid or duplicate reference instance",
+      "instances": {},
+      "retainedPorts": 0
+    },
+    "shifted-port": {
+      "accepted": false,
+      "exception": null,
+      "instances": {
+        "A": true,
+        "B": false,
+        "C": true
+      },
+      "retainedPorts": 42
+    },
+    "stale-file-sha": {
+      "accepted": false,
+      "exception": "output bytes not authoritative",
+      "instances": {},
+      "retainedPorts": 0
+    },
+    "stale-transform": {
+      "accepted": false,
+      "exception": null,
+      "instances": {
+        "A": true,
+        "B": false,
+        "C": true
+      },
+      "retainedPorts": 42
+    },
+    "unclaimed-record": {
+      "accepted": false,
+      "exception": null,
+      "instances": {
+        "A": false,
+        "B": false,
+        "C": false
+      },
+      "retainedPorts": 0
+    },
+    "wrong-request-sha": {
+      "accepted": false,
+      "exception": "authoritative request digest mismatch",
+      "instances": {},
+      "retainedPorts": 0
+    }
+  },
+  "positive": {
+    "direct-edit": {
+      "connections": 21,
+      "independentCheck": {
+        "maxNormalError": 1.2246467991473532e-16,
+        "maxPositionError_m": 5.102196573270515e-15,
+        "ports": 63
+      },
+      "owners": 30,
+      "ports": 63
+    },
+    "v1": {
+      "connections": 21,
+      "independentCheck": {
+        "maxNormalError": 6.123233995736766e-17,
+        "maxPositionError_m": 3.66205343881779e-15,
+        "ports": 63
+      },
+      "owners": 30,
+      "ports": 63
+    }
+  },
+  "receiptFiles": {
+    "cross-instance-connection.ifc": "689558f32091091fefd254a6e487b7a5ae1d33bd51ed39dbbe319595a642ebec",
+    "cross-instance-system.ifc": "a1fa771c30ddaf1d777d9d76ade86d4c81fbdb0b0e4207926683cb96d4e8985d",
+    "duplicate-instance-request.json": "8598d5c842b02394af5bfbd09d82ecd240e70d0b1ae46684674a5f57db7867b2",
+    "federated-v1.ifc": "3f7be156937fae50ad79d0a02ce1956a308db8623e62add04e9cd61da38da5c8",
+    "federated-v2-edited.ifc": "d35ea19f97d3cee49a8d54ae8e30dd0fd38d211c0bbc09324eeb648bcf5a67fd",
+    "instances-v1.json": "7cbe8fdd02b84f6c9ab7e6db33188d38c5be15f2fe024bda903d6425cfb0eda0",
+    "instances-v2.json": "d10595c41bb1ef2db626e11d171a2396f0f478f77f85f4f9e04145b101af3b97",
+    "results.json": "34cdf41c3010ee22bd70bd09e5d0c5c7f73cc2707912aa0338405d363f3b946a",
+    "shifted-port.ifc": "c499a4b8df34fc1f77a14c9baff9e7da00287a52f576444e3f4a8957ccc12f73",
+    "unclaimed-record.ifc": "73fb09161bacdafad6e9bf8be74b2f626767bcce0e3103bc2ed68ab25866b7cc",
+    "v1-ports.csv": "3583b684739ccb407d41231e2aebb371a82ec038b7ca2291188ff5f32ea2bbaa",
+    "v2-ports.csv": "4f4cd3904c03532d31b8af783d428347d0afde8a110c1ae9829092f7afaf0784"
+  },
+  "requirements": [
+    "REQ-024",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-006",
+    "SCN-008"
+  ],
+  "scope": "public synthetic 2 storeys / 3 rooms per reference source; 3 distinct reference instances; no real project denominator",
+  "sourceFixture": {
+    "model.ifc": "00c0357859e0e65b729e01a091a3c5c88026724d381d467ba6e7eec7b7d67658",
+    "request.json": "2726a902e545b0c9d92a881d6681d45a21a381e34c3de5d921dfd194e90773ad",
+    "source.json": "3390351e606d0616a2e52fbd80cf5cdbc16bdfa3c9abdbf98914fc1c727142d9"
+  },
+  "workPackages": [
+    "WP-016",
+    "WP-018"
+  ]
+}

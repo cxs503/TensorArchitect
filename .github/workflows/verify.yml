@@ -274,8 +274,11 @@ jobs:
           "$fitter" -m pip freeze
           unset TA_FITTING_OUTPUT
           "$fitter" -m unittest discover -s scripts/project-acceptance -p test_circular_fitting_receipt.py -v
-          unset TA_IFC_PORT_OUTPUT
-          "$fitter" -m unittest discover -s scripts/project-acceptance -p test_ifc_port_reference_receipt.py -v
+          unset TA_IFC_PORT_OUTPUT TA_IFC_INSTANCE_OUTPUT TA_IFC_INSTANCE_FIXTURE
+          port_fixture="$(mktemp -d "$RUNNER_TEMP/ta-recovered-ifc.XXXXXX")"
+          trap 'rm -rf -- "$port_fixture"' EXIT
+          TA_IFC_PORT_OUTPUT="$port_fixture" "$fitter" -m unittest discover -s scripts/project-acceptance -p test_ifc_port_reference_receipt.py -v
+          TA_IFC_INSTANCE_FIXTURE="$port_fixture/v1" "$fitter" -m unittest discover -s scripts/project-acceptance -p test_ifc_reference_instance_ports.py -v
       - name: Export and independently inspect synthetic engineering delivery
         run: |
           mkdir -p artifacts
