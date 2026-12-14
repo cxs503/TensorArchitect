@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
 import {checkCeilingOpeningEquipment as check} from '../../dist/core/mep-layout/ceiling-opening-equipment.js';
-import {createCeilingAssemblySections as sections} from '../../dist/core/mep-layout/ceiling-assembly-section.js';
+import {createCeilingAssemblySections as sections,measureCeilingAssemblyLayers as measureLayers} from '../../dist/core/mep-layout/ceiling-assembly-section.js';
 const src='public synthetic',face=offsetM=>({offsetM,elevationSource:src,measurementSource:src,finishSource:src,exclusions:[],rate:null});
 export function fixture(){const floor=face(.1),ceiling=face(3);ceiling.exclusions=[{id:'H',x:1,y:1,width:2,depth:2,source:src}];return {coordinationInput:{project:{format:'tensorarchitect-building',schemaVersion:2,units:'m',id:'P',revision:1,buildings:[{id:'B',x:100,y:200,width:10,depth:10}],levels:[{id:'L',buildingId:'B',elevation:4,height:4}],spaces:[{id:'R',levelId:'L',x:1,y:2,width:6,depth:5}],bim:{systems:[{id:'AIR',discipline:'mechanical'}],elements:[{id:'E',levelId:'L',phase:'new',category:'equipment',systemId:'AIR',geometry:{kind:'box',x:2.5,y:3.5,z:2.9,width:1,depth:1,height:.3,rotation:0}}]}},finishOptions:{expectedRevision:1,currency:'CNY',selections:[{spaceId:'R',floor,ceiling,requiredClearHeightM:2.5,clearHeightSource:src}]},pairs:[{spaceId:'R',openingId:'H',equipmentId:'E',geometrySource:src,requiredEdgeGapM:.05,gapSource:src}]},assemblies:[{spaceId:'R',layerModel:'solid-uniform',openingTreatment:'through-all-layers',layers:[{id:'A',materialId:'synthetic-panel',materialSource:src,thicknessM:.06,thicknessSource:src},{id:'B',materialId:'synthetic-layer',materialSource:src,thicknessM:.04,thicknessSource:src}]}]};}
 export async function bind(f){f.coordinationInput.finishOptions.expectedProjectSHA256=await hashJSON(f.coordinationInput.project);f.expectedCoordinationSHA256=await hashJSON(await check(f.coordinationInput));f.expectedAssembliesSHA256=await hashJSON(f.assemblies);return f;}
@@ -18,3 +18,26 @@ test('actual edit/save/reopen, stale material and model digests rejected; revise
 test('missing source, duplicate or missing assembly, invalid thickness and stale binding fail closed',async()=>{for(const mutate of [f=>f.assemblies=[],f=>f.assemblies.push(structuredClone(f.assemblies[0])),f=>f.assemblies[0].spaceId='missing',f=>f.assemblies[0].layers=[],f=>delete f.assemblies[0].layerModel,f=>f.assemblies[0].openingTreatment='partial',f=>delete f.assemblies[0].layers[0].materialSource,f=>delete f.assemblies[0].layers[0].thicknessSource,f=>f.assemblies[0].layers[0].thicknessM=0,f=>f.assemblies[0].layers[0].thicknessM=1.1,f=>f.assemblies[0].layers[0].id='B',f=>f.assemblies[0].layers[0].materialId='bad material']){const f=fixture();mutate(f);await assert.rejects(sections(await bind(f)));}const q=await bind(fixture());await assert.rejects(sections({...q,expectedCoordinationSHA256:'0'.repeat(64)}),/stale/);await assert.rejects(sections({...q,expectedAssembliesSHA256:'0'.repeat(64)}),/stale/);});
 
 test('selected floor separation and height target remain explicit',async()=>{const f=fixture(),i=f.coordinationInput,p=i.project;p.levels.push({id:'L2',buildingId:'B',elevation:8,height:4});p.spaces.push({...p.spaces[0],id:'R2',levelId:'L2'});p.bim.elements.push({...structuredClone(p.bim.elements[0]),id:'E2',levelId:'L2'});i.finishOptions.selections.push({...structuredClone(i.finishOptions.selections[0]),spaceId:'R2',requiredClearHeightM:3.1});i.pairs.push({...i.pairs[0],spaceId:'R2',equipmentId:'E2'});f.assemblies.push({...structuredClone(f.assemblies[0]),spaceId:'R2'});const r=await sections(await bind(f));assert.deepEqual(r.manifest.sections.map(s=>s.levelId),['L','L','L2','L2']);near(r.manifest.assemblies[1].bottomM,11);near(r.manifest.checks[1].equipmentTopM,11.2);assert.equal(r.manifest.assemblies[1].heightStatus,'below-target');assert.equal(r.manifest.scopeClear,false);i.finishOptions.selections[1].requiredClearHeightM=2.5;assert.equal((await sections(await bind(f))).manifest.scopeClear,true);});
+
+test('standalone layers match reviewed sections, retain quantity scope without equipment and reject stale revision',async()=>{
+  const f=await bind(fixture()),i=f.coordinationInput;
+  const layerInput={project:i.project,finishOptions:i.finishOptions,assemblies:f.assemblies};
+  const original=await sections(f),measured=await measureLayers(layerInput);
+  assert.deepEqual(measured.assemblies,original.manifest.assemblies);
+  const independent=structuredClone(layerInput);
+  independent.project.bim.elements=[];
+  independent.project.revision++;
+  await assert.rejects(measureLayers(independent));
+  independent.finishOptions.expectedRevision=independent.project.revision;
+  independent.finishOptions.expectedProjectSHA256=await hashJSON(independent.project);
+  const result=await measureLayers(independent);
+  assert.deepEqual(result.assemblies,measured.assemblies);
+  near(result.assemblies[0].layers[0].netVolumeM3,26*.06);
+  near(result.assemblies[0].layers[1].netVolumeM3,26*.04);
+  assert.equal(result.assemblies[0].bottomM,7);
+  assert.equal(Object.hasOwn(result,'engineeringApproved'),false);
+  await assert.rejects(measureLayers({...independent,assemblies:[]}));
+  const bad=structuredClone(f);
+  bad.expectedCoordinationSHA256='0'.repeat(64);
+  await assert.rejects(sections(bad),/stale/);
+});

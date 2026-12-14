@@ -31,10 +31,11 @@ function panelIntervals(room,axis,cut){
   for(const [p,q] of cuts){if(p>cursor)intervals.push([cursor,p]);cursor=Math.max(cursor,q);}
   if(hi>cursor)intervals.push([cursor,hi]);return {intervals,boundaryOpeningIds,roomBoundary,outsideRoom};
 }
-export async function createCeilingAssemblySections(raw){
-  checkJSON(raw);const request=clone(raw);plain(request,['coordinationInput','expectedCoordinationSHA256','assemblies','expectedAssembliesSHA256'],'ceiling assembly request');
-  const input=request.coordinationInput,review=await checkCeilingOpeningEquipment(input),coordinationSHA256=await hashJSON(review),assembliesSHA256=await hashJSON(request.assemblies);
-  if(request.expectedCoordinationSHA256!==coordinationSHA256||request.expectedAssembliesSHA256!==assembliesSHA256)throw new RangeError('stale or unbound coordination or assembly');
+/** Measure explicit installed layer geometry independently of terminal availability.
+ * The original section entry continues to require its full terminal review. */
+export async function measureCeilingAssemblyLayers(raw){
+  checkJSON(raw);const request=clone(raw);plain(request,['project','finishOptions','assemblies'],'ceiling layer measurement');
+  const input=request;
   const finish=await measureRoomHorizontalFinishes(input.project,input.finishOptions),roomMap=new Map(finish.rooms.map(r=>[r.spaceId,r])),levels=new Map(input.project.levels.map(l=>[l.id,l]));
   const selected=rows(request.assemblies,'assemblies',100);unique(selected.map(a=>id(a?.spaceId,'assembly space')),'assembly spaces');
   if(selected.length!==roomMap.size)throw new RangeError('one explicit assembly per selected room required');
@@ -51,6 +52,14 @@ export async function createCeilingAssemblySections(raw){
     if(r.ceiling.offsetM+thicknessM>levels.get(r.levelId).height+EPS)throw new RangeError('assembly extends beyond selected level');
     assemblies.set(r.spaceId,{spaceId:r.spaceId,levelId:r.levelId,bottomM:bottom,topM:bottom+thicknessM,thicknessM,heightStatus:r.heightStatus,layerModel:a.layerModel,openingTreatment:a.openingTreatment,layers:materialLayers});
   }
+  return {finish,assemblies:[...assemblies.values()]};
+}
+export async function createCeilingAssemblySections(raw){
+  checkJSON(raw);const request=clone(raw);plain(request,['coordinationInput','expectedCoordinationSHA256','assemblies','expectedAssembliesSHA256'],'ceiling assembly request');
+  const input=request.coordinationInput,review=await checkCeilingOpeningEquipment(input),coordinationSHA256=await hashJSON(review),assembliesSHA256=await hashJSON(request.assemblies);
+  if(request.expectedCoordinationSHA256!==coordinationSHA256||request.expectedAssembliesSHA256!==assembliesSHA256)throw new RangeError('stale or unbound coordination or assembly');
+  const measured=await measureCeilingAssemblyLayers({project:input.project,finishOptions:input.finishOptions,assemblies:request.assemblies});
+  const roomMap=new Map(measured.finish.rooms.map(r=>[r.spaceId,r])),assemblies=new Map(measured.assemblies.map(a=>[a.spaceId,a]));
   const files=[],sections=[],checks=[];
   for(const c of review.checks){
     const room=roomMap.get(c.spaceId),a=assemblies.get(c.spaceId),v=c.equipmentWorldFootprint;
