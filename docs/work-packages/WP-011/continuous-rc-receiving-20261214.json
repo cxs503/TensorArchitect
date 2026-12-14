@@ -1,0 +1,90 @@
+{
+  "baseSHA": "48c6f73ef6d7978fcff3072c5076d869695e22d7",
+  "priorHead": "e8580e0fbd026f480b854da2a00db7718daf6fd2",
+  "workPackage": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "scriptGitBlob": "b37ae4e76057592975fe46c5289555b5d27aed00",
+  "execution": "python scripts/structural-detailing/continuous-rc-receiving.py SOURCE_ROOT REPO_ROOT NEW_OUTPUT",
+  "runtime": "Node 22.16.0, Python with numpy and ezdxf",
+  "receipt": {
+    "modelSHA256": "ebd62100768febe6e560bb079694cbbad1bbad503f05fc5431102895c6565757",
+    "pins": {
+      "G": [
+        "a69b20ef05f50e7df91035d89e0759b86c39c04a3cc6f807bab72574e95284d0",
+        "e9796fcdecb188d77c3f3b3ae0225366102db063264f772e54ad30c445018fd9",
+        "7b4e14f32a1a5a143e524db2c48441f836964134327b982901e0d330a963515f"
+      ],
+      "GX": [
+        "5d77b586ff82f2261206f8e7e22a98b26249d77d5f6a3687d9c8c35f7b398229",
+        "3b842a1171b81578905eb0020ac8689b38f757fba1c96f5bfaf59c5a22ffab08",
+        "2d568bee93a465a64d748f18f4a20dff814d80183e947801634b8acf3f3abc0e"
+      ]
+    },
+    "kernelBlobs": {
+      "dist/core/production-data.js": "5f88d705faed12b7321c15f6a4743bce2cc2094e",
+      "dist/core/structural-detailing/rc-biaxial-demand.js": "32b3c0194f77da1fca361baeac976bb5842bbc51",
+      "dist/core/structural-detailing/rc-biaxial-strain.js": "71a0a967b1f67cd4a28600947cad2b2f89d5ac92"
+    },
+    "memberCount": 120,
+    "stationRows": 3120,
+    "cases": [
+      "G",
+      "GX"
+    ],
+    "maxKernelResidual": 9.945457457583018e-9,
+    "maxIndependentResidual": 9.945457346560715e-9,
+    "maxSteelStrain": 0.00004622521064640291,
+    "cadReadback": 120,
+    "cadReviewEditedReopened": true,
+    "engineeringApproved": false,
+    "adoptionAllowed": false,
+    "readyForConstruction": false,
+    "realProjectCoverageDenominator": null,
+    "limitations": "Trial 4D20 at +/-145 mm in 400 mm square; G/GX only; gross-section global analysis not updated; no wall/plate/footing RC design, shear, code, capacity, IFC or approved drawing. Index selects maximum steel strain witness, not normative governing case.",
+    "files": {
+      "member-witness-review.dxf": "2c4c671bd556ef1ccf63b61c707cf0ad36a2c76e5dbd41eec9122e6f11722f4b",
+      "witnesses.json": "b3f7c76a1715307989e6d5c176a5a9463edb2a2d0cb91acdb19acc463ab1f749",
+      "member-witness-index.dxf": "de593c5b480389a1da6dfb9e656f5d16e08d152fa3a3f2fc053a4d5366727774",
+      "member-witness-index.csv": "6994a4f523f6bd9f19036049a18dfd5f028b3428d4da523830d9a20d1b39e190",
+      "section-calculation.csv": "92575baac09480b013112616171116c26fac2c483edcb84dff8e289f60550ac7",
+      "requests.json": "e59d815f4a6822858f4c714c33246213efd82edaba674ecda9d0b72fb77194b0"
+    }
+  },
+  "negativeTests": {
+    "wrong-actions": {
+      "exit": 1,
+      "outputExists": false,
+      "lastLine": "ValueError: stale source G"
+    },
+    "wrong-receipt": {
+      "exit": 1,
+      "outputExists": false,
+      "lastLine": "ValueError: stale source GX"
+    },
+    "wrong-bundle": {
+      "exit": 1,
+      "outputExists": false,
+      "lastLine": "ValueError: stale source G"
+    }
+  },
+  "controlCaseCounts": {
+    "G": 44,
+    "GX": 76
+  },
+  "scope": "Only fixed public synthetic continuous 3-storey model, 120 frame members, 3 slabs, 2 walls, 16 foundations in global source; section checks cover rods only. 4-storey candidate not imported. No global stiffness feedback, shear or engineering approval. CAD review edits annotation only. IFC receiver absent; install unavailable. Native git DNS128, local complete root regression and plan checks not run. No shared registration, merge or deployment.",
+  "priorExactCI": 49223716010,
+  "priorExactCIResult": "five required jobs success, publish skipped",
+  "currentExactCI": "pending"
+}
