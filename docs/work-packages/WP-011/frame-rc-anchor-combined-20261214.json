@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-14",
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-015",
+    "REQ-023",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "claim": 7689180719,
+  "baseline": "48c6f73ef6d7978fcff3072c5076d869695e22d7",
+  "priorCI": {
+    "run": 49220019404,
+    "conclusion": "success",
+    "jobsPassed": 5,
+    "publish": "skipped"
+  },
+  "sourceCommit": "8d08c3fb10456f5eb96b0ca647d173b670c2ae63",
+  "executedSourceBlob": "ee8c2f2e5be7587505fcb1ab46db272dda57d5f6",
+  "command": "python scripts/structural-detailing/frame-rc-anchor-combined.py . combined-result",
+  "inputReceiptSHA256": "3f9bad87b608bc88ae120c66f435c6a55c96d004be9abf9cf075f4c895b975e5",
+  "scope": "Fixed public synthetic four-storey frame; previous G/X/GX, no new structural solve.",
+  "result": {
+    "combinedSHA256": "bbe91c6c573c3d7215e31b93c625efc5a870abe5352a3110627822ec4d85ab45",
+    "bars": 3424,
+    "longitudinal": 192,
+    "hoops": 3232,
+    "hosts": 160,
+    "trialEndpoints": 308,
+    "blockedEndpoints": 76,
+    "unapprovedEndpoints": 384,
+    "addedLengthMm": 36960,
+    "nominalLengthMm": 6158305.098255426,
+    "cadChordLengthMm": 6157789.799207763,
+    "nominalMassKg": 8396.591157050929,
+    "maxCadErrorMm": 0,
+    "editMaxErrorMm": 0,
+    "editedId": "C0001",
+    "editTranslationMm": [
+      1,
+      2,
+      3
+    ],
+    "independentChordLengthMaxErrorMm": 2.2737367544323206e-13,
+    "independentChordMassKg": 8396.273455832741,
+    "independentMethod": "Separate DXF read with NumPy Euclidean norms of consecutive WCS points and explicit closure; check all 3424 CSV identities, lengths and endpoint statuses."
+  },
+  "negativeTests": {
+    "passed": 4,
+    "method": "Append one space independently to receipt, anchor, candidate and analysis input; each CLI exits nonzero without output directory."
+  },
+  "limitations": [
+    "No new clearance or bond check; preserve previously checked segment union only.",
+    "Review CAD deliberately translates one bar, not a design revision.",
+    "Analytic arc vs CAD chord quantity separate; no fabrication hooks, splices, approval or IFC.",
+    "Git DNS 128; no native worktree, root regression or plan checks; new exact CI required.",
+    "No shared registration, adoption, merge, deployment or private data."
+  ],
+  "engineeringApproved": false,
+  "adoptionAllowed": false,
+  "readyForConstruction": false,
+  "realProjectCoverageDenominator": null
+}
