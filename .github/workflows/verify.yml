@@ -286,6 +286,13 @@ jobs:
           unset AUTHORED_FINISH_INPUT
           AUTHORED_DUCT_OUT="$output" node --test tests/mep-layout/authored-finish-duct-coordination.test.mjs
           python scripts/project-acceptance/receive_authored_finish_ducts.py "$output"
+      - name: Execute recovered authored ceiling terminal delivery and independent receiving
+        run: |
+          output="$(mktemp -d "$RUNNER_TEMP/ta-authored-terminal.XXXXXX")"
+          trap 'rm -rf -- "$output"' EXIT
+          unset AUTHORED_FINISH_INPUT
+          AUTHORED_TERMINAL_OUT="$output" node --test tests/mep-layout/authored-ceiling-terminal.test.mjs
+          python scripts/project-acceptance/receive_authored_ceiling_terminals.py "$output"
       - name: Export and independently inspect synthetic engineering delivery
         run: |
           mkdir -p artifacts

@@ -1,0 +1,52 @@
+/** Read-only candidate: selected authored rectangular rooms, native mechanical box
+ * terminals, and explicit ceiling exclusions. Local measurement view is not a BIM model.
+ * Reuses the existing opening, finish and finite-prism kernels. */
+import {checkJSON,plain,rows,unique,id,text,finite,hashJSON,sha256,json,csv} from '../production-data.js';
+import {measureAuthoredMultilevelFinish} from '../interiors/authored-multilevel-finish.js';
+import {coordinateAuthoredFinishDucts} from './authored-finish-duct-coordination.js';
+import {checkCeilingOpeningEquipment} from './ceiling-opening-equipment.js';
+import {rectangularZoneRelation} from './rectangular-zone-clearance.js';
+import {exportProductionSheetDXF} from '../production-drawings.js';
+const EPS=1e-8,need=(ok,m)=>{if(!ok)throw new RangeError(m);},key=(s,o)=>JSON.stringify([s,o]);
+export async function coordinateAuthoredCeilingTerminals(raw){
+ checkJSON(raw);const input=structuredClone(raw);plain(input,['project','finishOptions','routes','terminals'],'authored ceiling terminals');
+ const {project,finishOptions,routes}=input,finish=await measureAuthoredMultilevelFinish(project,finishOptions),duct=await coordinateAuthoredFinishDucts({project,finishOptions,routes});
+ const specs=rows(input.terminals,'terminal bindings',100);unique(specs.map(s=>id(s.equipmentId,'equipment')),'equipment binding');unique(specs.map(s=>key(id(s.spaceId,'space'),id(s.openingId,'opening'))),'opening binding');unique(specs.map(s=>s.spaceId),'one terminal per selected room');
+ const elements=project.bim.elements,live=e=>['new','existing'].includes(e.phase),equipment=elements.filter(e=>live(e)&&e.category==='equipment'),byId=new Map(elements.map(e=>[e.id,e])),systems=new Map(project.bim.systems.map(s=>[s.id,s]));
+ const options=new Map(finishOptions.pairs.flatMap(p=>p.rooms.map(o=>[o.spaceId,o]))),roomResults=new Map(finish.results.flatMap(f=>f.measurements.map(m=>[m.rooms[0].horizontal.spaceId,m]))),bindings=new Map();
+ for(const s of specs){plain(s,['spaceId','openingId','equipmentId','geometrySource','requiredEdgeGapM','gapSource'],'terminal binding');const m=roomResults.get(s.spaceId),h=m?.rooms[0].horizontal,e=byId.get(s.equipmentId);need(h?.ceiling.exclusions.some(x=>x.id===s.openingId)&&e&&live(e)&&e.category==='equipment'&&e.geometry?.kind==='box'&&e.levelId===h.levelId&&systems.get(e.systemId)?.discipline==='mechanical','selected opening and live same-level mechanical box required');text(s.geometrySource,'geometry source');text(s.gapSource,'gap source');finite(s.requiredEdgeGapM,'edge gap',0,10);bindings.set(s.spaceId,s);}
+ const levels=[],files=[],plans=[];
+ for(const level of duct.levels){const l=project.levels.find(q=>q.id===level.levelId),b=project.buildings.find(q=>q.id===l.buildingId),levelEquipment=equipment.filter(e=>e.levelId===l.id),unbound=levelEquipment.filter(e=>!specs.some(s=>s.equipmentId===e.id)).map(e=>e.id),rooms=[],groups=[],primitives=[];
+  const outline=(verts,layer,refs)=>{const first=primitives.length+1;verts.forEach((p,i)=>primitives.push({type:'line',a:p.slice(0,2).map(x=>x*1000),b:verts[(i+1)%verts.length].slice(0,2).map(x=>x*1000),layer}));groups.push({...refs,layer:'TA_'+layer,firstEntityOrdinal:first,verticesM:verts});};
+  for(const dr of level.rooms){const m=roomResults.get(dr.spaceId),h=m.rooms[0].horizontal,o=options.get(dr.spaceId),{u,v}=m.measurementReceipt.frame,origin=m.measurementReceipt.roomLocalOriginWorldM,local=q=>{const dx=q[0]-origin[0],dy=q[1]-origin[1];return [dx*u[0]+dy*u[1],dx*v[0]+dy*v[1],q[2]-origin[2]];},world=q=>[origin[0]+q[0]*u[0]+q[1]*v[0],origin[1]+q[0]*u[1]+q[1]*v[1],origin[2]+q[2]];
+   const ext=h.ceiling.outerVertices.map(local),w=Math.max(...ext.map(p=>p[0])),d=Math.max(...ext.map(p=>p[1]));
+   const s=bindings.get(dr.spaceId),issues=dr.issues.filter(x=>x!=='openings-require-coordination'&&x!=='uncovered-services');
+   if(h.floor.exclusions.length)issues.push('floor-openings-not-covered');
+   if(level.uncoveredServiceIds.some(x=>!levelEquipment.some(e=>e.id===x)))issues.push('uncovered-nonterminal-services');
+   if(unbound.length)issues.push('unbound-level-equipment');
+   if(h.ceiling.exclusions.some(x=>x.id!==s?.openingId))issues.push('unbound-ceiling-opening');
+   outline(h.ceiling.outerVertices,'GEOMETRY',{kind:'room',spaceId:dr.spaceId});
+   for(const hole of h.ceiling.exclusions)outline(hole.vertices,'TABLE',{kind:'opening',spaceId:dr.spaceId,openingId:hole.id});
+   // Net ceiling patches use the actual measured exclusion, not an independent area formula.
+   for(const [i,p] of h.ceiling.patches.entries())outline(p.vertices,'FRAME',{kind:'finish-patch',spaceId:dr.spaceId,patchIndex:i});
+   let terminal=null;
+   if(s){const e=byId.get(s.equipmentId),g=e.geometry,a=local([b.x+g.x,b.y+g.y,l.elevation+g.z]),theta=g.rotation*Math.PI/180,angle=Math.atan2(Math.sin(theta)*u[0]-Math.cos(theta)*u[1],Math.cos(theta)*u[0]+Math.sin(theta)*u[1])*180/Math.PI;
+    // One-room axis-aligned projected view for existing kernel; no persistence or replacement of source model.
+    const projection={format:project.format,schemaVersion:2,units:'m',id:project.id,revision:project.revision,buildings:[{id:b.id,x:0,y:0,width:w,depth:d}],levels:[{...l,elevation:0}],spaces:[{id:dr.spaceId,levelId:l.id,x:0,y:0,width:w,depth:d}],bim:{assignments:[],systems:[systems.get(e.systemId)],elements:[{...e,geometry:{...g,x:a[0],y:a[1],z:a[2],rotation:angle}}]}};
+    const projectionSHA256=await hashJSON(projection),report=await checkCeilingOpeningEquipment({project:projection,finishOptions:{expectedProjectSHA256:projectionSHA256,expectedRevision:project.revision,currency:o.currency,selections:[{spaceId:o.spaceId,floor:o.floor,ceiling:o.ceiling,requiredClearHeightM:o.requiredClearHeightM,clearHeightSource:o.clearHeightSource}]},pairs:[s]}),c=report.checks[0];
+    const xy=c.equipmentWorldFootprint,lo=[Math.min(...xy.map(p=>p[0])),Math.min(...xy.map(p=>p[1])),a[2]],hi=[Math.max(...xy.map(p=>p[0])),Math.max(...xy.map(p=>p[1])),a[2]+g.height];
+    if(lo[0]<=EPS||lo[1]<=EPS||hi[0]>=w-EPS||hi[1]>=d-EPS||lo[2]<=h.floor.offsetM+h.requiredClearHeightM+EPS||hi[2]>=l.height-EPS)issues.push('terminal-room-level-or-target-review');
+    if(c.status!=='fits-declared-opening')issues.push(c.status);
+    const obstacles=[];for(const dc of dr.checks.filter(c=>c.kind==='finished')){const dg=byId.get(dc.segmentId).geometry,margin=dc.requiredClearanceM,relation=rectangularZoneRelation(dc.localStartM,dc.localEndM,dg.width+2*dc.wrappingM,dg.height+2*dc.wrappingM,lo.map(x=>x-margin),hi.map(x=>x+margin));obstacles.push({segmentId:dc.segmentId,relation});if(relation.relation!=='separated')issues.push('terminal-duct-envelope-review:'+dc.segmentId);}
+    const footprint=xy.map(world);outline(footprint,'SYSTEM',{kind:'equipment',spaceId:dr.spaceId,openingId:s.openingId,equipmentId:e.id});terminal={...s,projectionSHA256,projectionReportSHA256:await hashJSON(report),status:c.status,minimumEdgeGapM:c.minimumEdgeGapM,belowPlaneM:c.belowPlaneM,abovePlaneM:c.abovePlaneM,geometryLocalMinM:lo,geometryLocalMaxM:hi,equipmentWorldFootprint:footprint,obstacles};
+   }
+   const scopeClear=issues.length===0&&dr.checks.length>0&&dr.checks.every(x=>x.status==='clear-for-declared-envelope')&&h.heightStatus==='above-target';rooms.push({spaceId:dr.spaceId,levelId:l.id,ceilingGrossM2:h.ceiling.grossAreaM2,ceilingDeductionM2:h.ceiling.deductionM2,ceilingNetM2:h.ceiling.netAreaM2,ceilingAmount:h.ceiling.amount,terminal,issues,scopeClear});
+  }
+  const f=finish.results.find(f=>f.levelId===l.id),scopeClear=rooms.every(r=>r.scopeClear);levels.push({levelId:l.id,rooms,unboundEquipmentIds:unbound,knownSubtotal:f.knownSubtotal,coordinatedSelectedFinishTotal:scopeClear?f.coordinatedSelectedScopeTotal:null,scopeClear});
+  const xmax=Math.max(...groups.flatMap(g=>g.verticesM.map(p=>p[0]))),ymax=Math.max(...groups.flatMap(g=>g.verticesM.map(p=>p[1])));const notes=['CEILING TERMINAL - REVIEW ONLY','LEVEL '+l.id+' REV '+project.revision,'WORLD XY 1:1 mm; plane elevations in receipt','GEOMETRY room / TABLE void / FRAME net patches / SYSTEM terminal',...rooms.map(r=>r.spaceId+' NET '+r.ceilingNetM2.toFixed(3)+' m2 '+(r.terminal?r.terminal.equipmentId+' '+r.terminal.status:'NO MATCHED TERMINAL'))];notes.forEach((value,i)=>primitives.push({type:'text',value,at:[(xmax+.5)*1000,(ymax-i*.2)*1000],size:80,layer:'NOTE'}));
+  const name='ceiling-terminal-'+String(plans.length+1).padStart(3,'0')+'.dxf',content=exportProductionSheetDXF({primitives});files.push({name,mime:'application/dxf',content,sha256:await sha256(content)});plans.push({name,sha256:files.at(-1).sha256,levelId:l.id,groups,entityCount:primitives.length});
+ }
+ const manifest={projectId:finish.projectId,projectRevision:finish.projectRevision,projectSHA256:finish.projectSHA256,inputsSHA256:await hashJSON(input),finishOptionsSHA256:finish.optionsSHA256,levels,plans,knownSubtotal:finish.knownSubtotal,coordinatedSelectedFinishTotal:levels.every(l=>l.coordinatedSelectedFinishTotal!==null)?finish.knownSubtotal:null,coverageDenominator:null,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'One selected mechanical box per authored rectangular room, explicit ceiling exclusion, selected same-level horizontal rectangular duct checks. Bounding-box terminal-to-duct separation is conservative. No ceiling thickness, terminal connection, access route, maintenance, other systems, complete coverage or approval.'};
+ const table=csv([['modelSHA256','level','space','equipment','opening','gross_m2','deduction_m2','net_m2','known_ceiling_amount','scope_clear'],...levels.flatMap(l=>l.rooms.map(r=>[manifest.projectSHA256,l.levelId,r.spaceId,r.terminal?.equipmentId,r.terminal?.openingId,r.ceilingGrossM2,r.ceilingDeductionM2,r.ceilingNetM2,r.ceilingAmount,r.scopeClear]))]);
+ files.push({name:'ceiling-quantities.csv',mime:'text/csv',content:table,sha256:await sha256(table)});return {manifest,files};
+}
