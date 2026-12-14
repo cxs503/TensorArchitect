@@ -1,0 +1,102 @@
+{
+  "originalHashesVerified": {
+    "quantity.csv": "26df4f4fc87dd4b01beaffbe4dcfef2bbccd91fc6900b498f1b1c92c3b700a9f",
+    "review.dxf": "c5d5bd6562f359f2ebdc3633d2951ebb3dfe8921257bca930bc3073e61283fa4",
+    "combined.dxf": "c8c0c9d51435dd52f9c320d2adecaf9dd2934d982d3882899883ffebf7e01a92",
+    "combined.json": "bbe91c6c573c3d7215e31b93c625efc5a870abe5352a3110627822ec4d85ab45"
+  },
+  "replayByteIdentical": {
+    "quantity.csv": true,
+    "review.dxf": false,
+    "combined.dxf": false,
+    "combined.json": true,
+    "receipt.json": false
+  },
+  "endpointCount": 384,
+  "forceRows": 1152,
+  "maxForceEnvelopeErrorN": 0,
+  "maxExtensionErrorMm": 0,
+  "blockedByLevelMm": {
+    "14400.0": 12,
+    "0.0": 64
+  },
+  "statusByLevel": [
+    {
+      "levelMm": 0.0,
+      "status": "BLOCKED_NO_HOST",
+      "count": 64
+    },
+    {
+      "levelMm": 3600.0,
+      "status": "TRIAL_GEOMETRY_ONLY",
+      "count": 64
+    },
+    {
+      "levelMm": 7200.0,
+      "status": "TRIAL_GEOMETRY_ONLY",
+      "count": 64
+    },
+    {
+      "levelMm": 10800.0,
+      "status": "TRIAL_GEOMETRY_ONLY",
+      "count": 64
+    },
+    {
+      "levelMm": 14400.0,
+      "status": "BLOCKED_NO_HOST",
+      "count": 12
+    },
+    {
+      "levelMm": 14400.0,
+      "status": "TRIAL_GEOMETRY_ONLY",
+      "count": 116
+    }
+  ],
+  "addedLengthMm": 36960.0,
+  "nominalMassKg": 8396.591157050929,
+  "files": {
+    "original/combined-result/combined.dxf": {
+      "entities": 3424,
+      "types": {
+        "LINE": 192,
+        "LWPOLYLINE": 3232
+      },
+      "maxCoordinateErrorMm": 0,
+      "maxLengthErrorMm": 0,
+      "sha256": "c8c0c9d51435dd52f9c320d2adecaf9dd2934d982d3882899883ffebf7e01a92"
+    },
+    "original/combined-result/review.dxf": {
+      "entities": 3424,
+      "types": {
+        "LINE": 192,
+        "LWPOLYLINE": 3232
+      },
+      "maxCoordinateErrorMm": 0,
+      "maxLengthErrorMm": 0,
+      "sha256": "c5d5bd6562f359f2ebdc3633d2951ebb3dfe8921257bca930bc3073e61283fa4"
+    },
+    "replay/combined.dxf": {
+      "entities": 3424,
+      "types": {
+        "LINE": 192,
+        "LWPOLYLINE": 3232
+      },
+      "maxCoordinateErrorMm": 0,
+      "maxLengthErrorMm": 0,
+      "sha256": "baea3bb892498afa09922d5aa3b29fdf4293dcbc98ec74b202c0c8c7b57e6590"
+    },
+    "replay/review.dxf": {
+      "entities": 3424,
+      "types": {
+        "LINE": 192,
+        "LWPOLYLINE": 3232
+      },
+      "maxCoordinateErrorMm": 0,
+      "maxLengthErrorMm": 0,
+      "sha256": "8d03d24bea000791fb9073d00d715e52916f9ef9e3d8bc8e1db41d160cee1b9c"
+    }
+  },
+  "approval": false,
+  "realProjectCoverageDenominator": null,
+  "limitations": "historical synthetic receiving only; no new physical analysis, anchorage certification, IFC editing, or construction release"
+}

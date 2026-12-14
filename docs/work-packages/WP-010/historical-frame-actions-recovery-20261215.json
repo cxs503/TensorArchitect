@@ -1,0 +1,89 @@
+{
+  "main": "70ac39265b3746151d78145c69e06e0b374055b5",
+  "source_calculation_sha256": "f930b159cab115239e2014e70da02d9152c33d0a7a59dc5d9d8be748ec82f8c3",
+  "source": "TensorArchitect-WP010-011-structural-source-backlog-20261214.zip",
+  "source_scripts": {
+    "frame-action-receipt.py": "cc108b0248a77096ad9fe779fe61db1cf22841c4",
+    "frame-rc-endpoint-receiving.py": "e948d6f948996284183b4611b9322378ad30bf74"
+  },
+  "reproduced_csv_rows": [
+    6240,
+    5760
+  ],
+  "endpoint_file_count_including_receipt": 13,
+  "endpoint_dxf_audit_errors": 0,
+  "endpoint_rows_per_set": 384,
+  "coordinate_error_mm": 0,
+  "edit_delta_mm": 1,
+  "limitations": [
+    "CSV deterministic reproduction from original calculation, not rerun full independent solver; manifest missing",
+    "endpoint original files extracted; no actual construction approval",
+    "private shared library previous AccessDeny not retried"
+  ],
+  "files": {
+    "concurrent-actions.csv": {
+      "bytes": 2129716,
+      "sha256": "e943f00d47dcfb253bf49b79868621321e7083f2f74d1111e4c5d72dbcd88425"
+    },
+    "endpoint/endpoints.csv": {
+      "bytes": 107228,
+      "sha256": "1014b20700166dd284dffb7031fb18d75056e43fa196cb38a1c11eb1cf6af870"
+    },
+    "endpoint/level-0-review.dxf": {
+      "bytes": 38808,
+      "sha256": "4af03164dd8292f5a67f1f867877e18b6e0eb8712e121faa9e18d2058cbe4e59"
+    },
+    "endpoint/level-0.dxf": {
+      "bytes": 38676,
+      "sha256": "5e0e828fddfa75b6f1ce8479afbda50299add26ef7c429dfd2012630b10805e7"
+    },
+    "endpoint/level-10800-review.dxf": {
+      "bytes": 39328,
+      "sha256": "3a89de575f7d82ebb30cb530815899ded00dcc22708cfee5d829b3cb04900809"
+    },
+    "endpoint/level-10800.dxf": {
+      "bytes": 39192,
+      "sha256": "3f6b7b93edbbc8ee29ef9426b7363cac03d077b52c7df35494f3d6ca33a517f3"
+    },
+    "endpoint/level-14400-review.dxf": {
+      "bytes": 58848,
+      "sha256": "84c5ce37ce04af37f511c7508c1ef81a1cb9a07886283866624a14de291fb07a"
+    },
+    "endpoint/level-14400.dxf": {
+      "bytes": 58712,
+      "sha256": "a4b0b22963bbba664f1e3f174254c75df3fc971cac39e353d5fbbe8d31849294"
+    },
+    "endpoint/level-3600-review.dxf": {
+      "bytes": 39166,
+      "sha256": "b01fe8bc6e4a9b886b4235338427bc0c1a3e42d012d5f1f0b69a35f28cb5d98a"
+    },
+    "endpoint/level-3600.dxf": {
+      "bytes": 39031,
+      "sha256": "020b8c9525e372aece650321cf0ae2dde8b02acf9c4eb00bc89837bb31f1baa5"
+    },
+    "endpoint/level-7200-review.dxf": {
+      "bytes": 39166,
+      "sha256": "102862ebc0bbd94a442cb06aa3c6c72fd7952828c6fdbaf14d93eaef2a3fd48b"
+    },
+    "endpoint/level-7200.dxf": {
+      "bytes": 39031,
+      "sha256": "3f29d2531b120106f7ddf5c61672f2725de271675bc67ddca3528aa0c9a3d7b3"
+    },
+    "endpoint/receipt.json": {
+      "bytes": 2225,
+      "sha256": "37ea6ed2481e0d0d8229c6e6963def3a0ded2e1f94b9ecf89099ca098423ed2e"
+    },
+    "endpoint/section-forces.csv": {
+      "bytes": 339431,
+      "sha256": "c185e3a23306d99dcee2922d91d3b0e0d5000d696ca0701d92abfb5dedee6f7d"
+    },
+    "extrema-witness-vectors.csv": {
+      "bytes": 1915183,
+      "sha256": "fd48208c7627ff27555cd8e0626fa1741435c37a081a534592ddbf1fd5a46d77"
+    },
+    "recover.py": {
+      "bytes": 2446,
+      "sha256": "7a0ea2ffbb252bcb7e1aeef9d55a63914ead4f536f401ffd737d1a0ee3f6b134"
+    }
+  }
+}
