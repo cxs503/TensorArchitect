@@ -1,0 +1,30 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawnSync} from 'node:child_process';
+import {deliverReviewedFloors} from '../../dist/core/source-adapters/reviewed-floor-delivery.js';
+import {deliverReviewedFloorFinishes} from '../../dist/core/interiors/reviewed-floor-finish-handoff.js';
+import {reviewAuthoredRoomFinishBoundary as review} from '../../dist/core/interiors/authored-room-finish-bridge.js';
+import {hashJSON,sha256} from '../../dist/core/production-data.js';
+import {applyAuthoringCommands} from '../../dist/core/bim-authoring-commands.js';
+import {measureAuthoredMultilevelFinish} from '../../dist/core/interiors/authored-multilevel-finish.js';
+import {exportBIMIFC,importBIMIFC} from '../../dist/core/bim-exchange.js';
+const source='public synthetic source conditions',rate=value=>({value,source,region:'synthetic',date:'2026-12-13'}),face=(offsetM,value)=>({offsetM,elevationSource:source,measurementSource:source,finishSource:source,rate:rate(value),exclusions:[]});
+const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-7,`${x} != ${y}`),J=x=>JSON.stringify(x,null,2)+'\n';
+test('actual two-level source DXF to same native room, shared door, finish and budget candidate',async()=>{
+ const root=process.env.FLOOR_FINISH_INPUT??fs.mkdtempSync(path.join(os.tmpdir(),'reviewed-floor-finish-'));
+ if(!process.env.FLOOR_FINISH_INPUT){const r=spawnSync('python',['scripts/project-acceptance/make_reviewed_floor_finish_fixture.py',root],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);}
+ const read=n=>fs.readFileSync(path.join(root,n),'utf8'),p=read('project.json'),a=read('admission.json'),ah=await sha256(a),inputs=JSON.parse(read('inputs.json')).map(([s,r])=>({sourceBytes:fs.readFileSync(path.join(root,s)),reportText:read(r)}));
+ const native=await deliverReviewedFloors(p,a,ah,inputs),model=native.model,sha=await hashJSON(model),pairs=[];
+ for(let i=0;i<2;i++){const prefix=`F${i}-`,rooms=[];for(let j=0;j<2;j++){const o={expectedProjectSHA256:sha,expectedRevision:model.revision,spaceId:prefix+'R'+j,selectionSource:source},b=await review(model,o);rooms.push({...o,currency:'CNY',floor:face(0,40),ceiling:face(i?2.6:2.5,50),requiredClearHeightM:2.45,clearHeightSource:source,skirtingHeightM:.1,selections:b.edges.flatMap(e=>e.segments.map(s=>({wallId:s.wallId,side:s.side,measurementSource:source,rates:{wall:rate(10),skirting:rate(20),reveal:rate(30)},revealDetails:s.wallId===prefix+'SHARED'?[{openingId:prefix+'SHARED-D',depthM:{start:.1,end:.1,head:.1,sill:0},source}]:[]})))});}pairs.push({openingId:prefix+'SHARED-D',rooms});}
+ const options={expectedProjectSHA256:sha,expectedRevision:model.revision,pairs},run=(o=options,bytes=inputs)=>deliverReviewedFloorFinishes(p,a,ah,bytes,o),out=await run();
+ assert.equal(out.receipt.admittedObjects,20);assert.equal(out.model.bim.authoring.rooms.length,4);assert.equal(out.model.bim.authoring.walls.length,14);assert.equal(out.model.bim.authoring.openings.length,2);assert.equal(out.links.length,56);assert.equal(out.links.filter(x=>x.openingId).length,12);
+ const edited=applyAuthoringCommands(out.model,[{op:'update',collection:'walls',id:'F0-SHARED',changes:{height:3.2}}],{expectedRevision:out.model.revision});assert.equal(edited.revision,out.model.revision+1);assert.deepEqual(importBIMIFC(exportBIMIFC(edited)).project,edited);await assert.rejects(measureAuthoredMultilevelFinish(edited,options),/stale project/);
+ for(const [i,v] of out.result.results.entries()){const top=i?2.6:2.5,sk=2*(16-1.2)*.1,wall=32*top-2*2.1*1.2-sk,reveal=.2*(4.2+1.2);near(v.knownSubtotal,32*40+32*50+wall*10+sk*20+reveal*30);near(v.coordinatedSelectedScopeTotal,v.knownSubtotal);}
+ near(out.result.selectedScopeTotal,7415.2);assert.equal(out.result.wholeProjectBudget,null);assert.equal(out.receipt.persisted,false);assert.equal(out.receipt.coverageDenominator,null);
+ for(const f of out.receipt.files)assert.equal(await sha256(out.files.find(x=>x.name===f.name).content),f.sha256);
+ assert.deepEqual(importBIMIFC(out.files.find(f=>f.name==='model.ifc').content).project,out.model);
+ const missing=structuredClone(options);missing.pairs[1].rooms[0].ceiling.rate=null;const m=await run(missing);near(m.result.knownSubtotal,6615.2);assert.equal(m.result.selectedScopeTotal,null);near(m.result.results[0].coordinatedSelectedScopeTotal,out.result.results[0].coordinatedSelectedScopeTotal);
+ const low=structuredClone(options);low.pairs[1].rooms[0].ceiling.offsetM=2.4;const l=await run(low);assert.equal(l.result.selectedScopeTotal,null);assert.equal(l.result.results[1].heightComplete,false);near(l.result.results[0].coordinatedSelectedScopeTotal,out.result.results[0].coordinatedSelectedScopeTotal);
+ for(const mutation of [o=>o.expectedRevision++,o=>o.expectedProjectSHA256='0'.repeat(64),o=>o.pairs[0].rooms[0].spaceId='F1-R0',o=>o.pairs[0].rooms[0].selections[0].wallId='F0-R1-W0',o=>o.pairs[0].rooms[0].selections[0].wallId='NOT-ADMITTED']){const bad=structuredClone(options);mutation(bad);await assert.rejects(run(bad));}
+ const stale=inputs.map(i=>({...i}));stale[0].sourceBytes=Buffer.concat([inputs[0].sourceBytes,Buffer.from(' ')]);await assert.rejects(run(options,stale),/SHA256 mismatch/);
+ const dir=process.env.FLOOR_FINISH_OUT;if(dir){fs.mkdirSync(dir,{recursive:true});const cases=[];for(const [name,o,r] of [['normal',options,out],['missing',missing,m],['low',low,l]]){const dst=path.join(dir,name);fs.mkdirSync(dst,{recursive:true});for(const f of r.files)fs.writeFileSync(path.join(dst,f.name),f.content);cases.push({name,p:r.model,options:o,result:r.result});}fs.writeFileSync(path.join(dir,'cases.json'),J(cases));fs.writeFileSync(path.join(dir,'edited-model.ifc'),exportBIMIFC(edited));fs.writeFileSync(path.join(dir,'edited-model.json'),J(edited));}
+ console.log(JSON.stringify({objects:out.receipt.admittedObjects,linkedRows:out.links.length,normal:out.result.selectedScopeTotal,missing:m.result.knownSubtotal,low:l.result.knownSubtotal,negativeCases:6}));
+});

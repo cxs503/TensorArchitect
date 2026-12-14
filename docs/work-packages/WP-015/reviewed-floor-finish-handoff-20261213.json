@@ -1,0 +1,112 @@
+{
+  "baseSHA": "cf87a7a1517d8deb3ff05be5a6e7f6f38e38a422",
+  "baseCI": 49105408930,
+  "claim": 7671869124,
+  "workPackages": [
+    "WP-007",
+    "WP-015",
+    "WP-016",
+    "WP-018"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-011",
+    "REQ-021",
+    "REQ-023",
+    "REQ-027",
+    "REQ-029",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-006"
+  ],
+  "source": "Public synthetic nested DXF, one metre ASCII level and one rotated 37 degree millimetre binary level, explicit original source and review decisions; no private input. Recovered exact CI source archive and vendor, all 398 release source hashes match, 10 publish checksum entries and CRC pass. Native git DNS128; not exact native worktree.",
+  "sourceArtifacts": {
+    "publish": 16672363395,
+    "workbench": 16672497994,
+    "sourceZipSHA256": "fdec1acb1daea075be98aa56618acc0ac22f3b0588a5d3a31ef3f329116056fe"
+  },
+  "selectedObjects": {
+    "levels": 2,
+    "rooms": 4,
+    "walls": 14,
+    "doors": 2,
+    "realProjectDenominator": null
+  },
+  "cases": {
+    "normal": {
+      "faces": 84,
+      "budgetRows": 56,
+      "knownSubtotal": 7415.2,
+      "selectedScopeTotal": 7415.2,
+      "cadSheets": 6,
+      "maxAreaErrorM2": 7.105427357601002e-15,
+      "maxCoordinateErrorM": 3.552713678800501e-15
+    },
+    "missing": {
+      "faces": 84,
+      "budgetRows": 56,
+      "knownSubtotal": 6615.2,
+      "selectedScopeTotal": null,
+      "cadSheets": 6,
+      "maxAreaErrorM2": 7.105427357601002e-15,
+      "maxCoordinateErrorM": 3.552713678800501e-15
+    },
+    "low": {
+      "faces": 84,
+      "budgetRows": 56,
+      "knownSubtotal": 7383.2,
+      "selectedScopeTotal": null,
+      "cadSheets": 6,
+      "maxAreaErrorM2": 7.105427357601002e-15,
+      "maxCoordinateErrorM": 3.552713678800501e-15
+    }
+  },
+  "independentLinks": {
+    "normal": {
+      "rows": 56,
+      "openingLinks": 12,
+      "ifcObjects": 20,
+      "voidRelations": 2,
+      "fillRelations": 2,
+      "files": 22
+    },
+    "missing": {
+      "rows": 56,
+      "openingLinks": 12,
+      "ifcObjects": 20,
+      "voidRelations": 2,
+      "fillRelations": 2,
+      "files": 22
+    },
+    "low": {
+      "rows": 56,
+      "openingLinks": 12,
+      "ifcObjects": 20,
+      "voidRelations": 2,
+      "fillRelations": 2,
+      "files": 22
+    },
+    "tamperedLinkRejected": true
+  },
+  "executed": [
+    "actual DXF fixture generator using existing main review scripts",
+    "node --test tests/interiors/reviewed-floor-finish-handoff.test.mjs",
+    "node --test tests/interiors/*.test.mjs tests/cost/*.test.mjs (171 pass)",
+    "python scripts/project-acceptance/receive_authored_multilevel_finishes.py <cases> <output>",
+    "python scripts/project-acceptance/receive_reviewed_floor_finish_links.py <evidence>",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "limits": [
+    "Explicit orthogonal rectangular room pair per level and one shared floor-level door. Only selected substrate measurements, not installation, full drawing set, MEP coordination or regulatory takeoff. Synthetic price and selected subtotal, whole building denominator unknown.",
+    "Model IFC internal reopen and bounded independent STEP relation read, not full independent IFC geometry/third-party BIM application acceptance.",
+    "No production save, PR, exact candidate CI, merge, deployment or true project approval. Prior 15-file candidate remains unmerged; complete patch included. Root registration and production workflow owned by integration lead."
+  ],
+  "engineeringApproved": false,
+  "persisted": false
+}

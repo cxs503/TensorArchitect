@@ -1,0 +1,446 @@
+{
+  "format": "tensorarchitect-building",
+  "schemaVersion": 2,
+  "units": "m",
+  "id": "PUBLIC-SHARED-WALL",
+  "name": "新建 BIM 项目",
+  "revision": 2,
+  "brief": {
+    "use": "office",
+    "intent": "围绕明确的空间任务书，比较交通组织、房间比例、面积满足度和立面表达。",
+    "location": "合成场地；请在实际项目中填写源资料和地点。"
+  },
+  "site": {
+    "id": "SITE01",
+    "name": "矩形场地 · 验证用",
+    "width": 60,
+    "depth": 44,
+    "northDegrees": 0,
+    "setbacks": {
+      "north": 6,
+      "south": 6,
+      "east": 6,
+      "west": 6
+    }
+  },
+  "buildings": [
+    {
+      "id": "B01",
+      "name": "办公楼",
+      "x": 12,
+      "y": 12,
+      "width": 28,
+      "depth": 18,
+      "locked": false
+    }
+  ],
+  "levels": [
+    {
+      "id": "L01",
+      "name": "1层",
+      "buildingId": "B01",
+      "elevation": 0,
+      "height": 3.6,
+      "slabThickness": 0.25,
+      "locked": false
+    }
+  ],
+  "program": [],
+  "spaces": [],
+  "walls": [],
+  "openings": [],
+  "constraints": {
+    "maxHeight": 45,
+    "maxFloorAreaRatio": 2,
+    "maxCoverage": 0.45,
+    "minCorridorWidth": 1.8
+  },
+  "appearance": {
+    "wall": "#e8e1d5",
+    "roof": "#5f706b",
+    "glazing": "#9fb8bc",
+    "accent": "#b56e4b"
+  },
+  "provenance": {
+    "kind": "validation-example",
+    "reference": "明确尺寸的两层矩形办公楼软件验证样例",
+    "note": "不对应客户项目、规划批准或专业签审；楼梯由预留空间和明确的内置几何假设派生，仍需专业复核。",
+    "geometryReviewed": false
+  },
+  "issues": [],
+  "designRuns": [],
+  "bim": {
+    "schemaVersion": 1,
+    "materials": [],
+    "types": [
+      {
+        "id": "DOOR",
+        "name": "Explicit synthetic door",
+        "category": "door",
+        "materialId": null,
+        "description": "",
+        "classification": null,
+        "properties": [],
+        "parameters": {
+          "width": 1.2,
+          "height": 2.1,
+          "frameWidth": 0.05,
+          "frameDepth": 0.08,
+          "panelThickness": 0.04,
+          "operation": "fixed"
+        }
+      }
+    ],
+    "systems": [],
+    "elements": [],
+    "authoring": {
+      "schemaVersion": 1,
+      "grids": [],
+      "nodes": [
+        {
+          "id": "R1-W0-N0",
+          "name": "R1-W0-N0",
+          "buildingId": "B01",
+          "x": 10.414450644513837,
+          "y": 7.447759546233874,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "R1-W0-N1",
+          "name": "R1-W0-N1",
+          "buildingId": "B01",
+          "x": 13.608992684703008,
+          "y": 9.855019638842068,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "R1-W1-N0",
+          "name": "R1-W1-N0",
+          "buildingId": "B01",
+          "x": 13.62867473339253,
+          "y": 9.995064692162002,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "R1-W1-N1",
+          "name": "R1-W1-N1",
+          "buildingId": "B01",
+          "x": 11.221414640784337,
+          "y": 13.189606732351171,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "R1-W2-N0",
+          "name": "R1-W2-N0",
+          "buildingId": "B01",
+          "x": 11.081369587464405,
+          "y": 13.209288781040696,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "R1-W2-N1",
+          "name": "R1-W2-N1",
+          "buildingId": "B01",
+          "x": 7.8868275472752325,
+          "y": 10.802028688432506,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "SHARED-N0",
+          "name": "SHARED-N0",
+          "buildingId": "B01",
+          "x": 7.867145498585708,
+          "y": 10.661983635112572,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "SHARED-N1",
+          "name": "SHARED-N1",
+          "buildingId": "B01",
+          "x": 10.2744055911939,
+          "y": 7.4674415949233985,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "R0-W0-N0",
+          "name": "R0-W0-N0",
+          "buildingId": "B01",
+          "x": 7.060181502315205,
+          "y": 4.920136448995271,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "R0-W0-N1",
+          "name": "R0-W0-N1",
+          "buildingId": "B01",
+          "x": 10.254723542504376,
+          "y": 7.3273965416034645,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "R0-W2-N0",
+          "name": "R0-W2-N0",
+          "buildingId": "B01",
+          "x": 7.727100445265773,
+          "y": 10.681665683802096,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "R0-W2-N1",
+          "name": "R0-W2-N1",
+          "buildingId": "B01",
+          "x": 4.5325584050766015,
+          "y": 8.274405591193903,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "R0-W3-N0",
+          "name": "R0-W3-N0",
+          "buildingId": "B01",
+          "x": 4.5128763563870775,
+          "y": 8.134360537873969,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        },
+        {
+          "id": "R0-W3-N1",
+          "name": "R0-W3-N1",
+          "buildingId": "B01",
+          "x": 6.920136448995271,
+          "y": 4.939818497684795,
+          "gridXId": null,
+          "gridYId": null,
+          "locked": false
+        }
+      ],
+      "walls": [
+        {
+          "id": "R1-W0",
+          "name": "R1-W0",
+          "levelId": "L01",
+          "startNodeId": "R1-W0-N0",
+          "endNodeId": "R1-W0-N1",
+          "thickness": 0.20000000000000093,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "R1-W1",
+          "name": "R1-W1",
+          "levelId": "L01",
+          "startNodeId": "R1-W1-N0",
+          "endNodeId": "R1-W1-N1",
+          "thickness": 0.19999999999999848,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "R1-W2",
+          "name": "R1-W2",
+          "levelId": "L01",
+          "startNodeId": "R1-W2-N0",
+          "endNodeId": "R1-W2-N1",
+          "thickness": 0.2000000000000009,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "SHARED",
+          "name": "Shared wall",
+          "levelId": "L01",
+          "startNodeId": "SHARED-N0",
+          "endNodeId": "SHARED-N1",
+          "thickness": 0.20000000000000143,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "internal",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "R0-W0",
+          "name": "R0-W0",
+          "levelId": "L01",
+          "startNodeId": "R0-W0-N0",
+          "endNodeId": "R0-W0-N1",
+          "thickness": 0.20000000000000048,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "R0-W2",
+          "name": "R0-W2",
+          "levelId": "L01",
+          "startNodeId": "R0-W2-N0",
+          "endNodeId": "R0-W2-N1",
+          "thickness": 0.2000000000000003,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "R0-W3",
+          "name": "R0-W3",
+          "levelId": "L01",
+          "startNodeId": "R0-W3-N0",
+          "endNodeId": "R0-W3-N1",
+          "thickness": 0.19999999999999993,
+          "heightMode": "fixed",
+          "height": 3.1,
+          "kind": "external",
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        }
+      ],
+      "openings": [
+        {
+          "id": "SHARED-D",
+          "name": "Shared door",
+          "wallId": "SHARED",
+          "kind": "door",
+          "anchor": "start",
+          "offset": 2.0000000000000027,
+          "width": 1.1999999999999984,
+          "height": 2.1,
+          "sill": 0,
+          "typeId": "DOOR",
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        }
+      ],
+      "rooms": [
+        {
+          "id": "R1",
+          "name": "R1",
+          "levelId": "L01",
+          "kind": "office",
+          "boundary": [],
+          "holeBoundaries": [],
+          "profile": [
+            [
+              7.947009049590438,
+              10.722165137427776
+            ],
+            [
+              10.354269142198632,
+              7.527623097238603
+            ],
+            [
+              13.548811182387801,
+              9.934883189846797
+            ],
+            [
+              11.14155108977961,
+              13.129425230035967
+            ]
+          ],
+          "holes": [],
+          "extraHoles": [],
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        },
+        {
+          "id": "R0",
+          "name": "R0",
+          "levelId": "L01",
+          "kind": "office",
+          "boundary": [],
+          "holeBoundaries": [],
+          "profile": [
+            [
+              4.592739907391807,
+              8.194542040189173
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              10.194542040189171,
+              7.407260092608194
+            ],
+            [
+              7.787281947580977,
+              10.601802132797367
+            ]
+          ],
+          "holes": [],
+          "extraHoles": [],
+          "typeId": null,
+          "materialId": null,
+          "locked": false,
+          "phase": "new"
+        }
+      ],
+      "slabs": [],
+      "constraints": []
+    },
+    "assignments": [],
+    "suppressedDerivedIds": [
+      "slab-L01"
+    ],
+    "issues": [],
+    "settings": {
+      "clashTolerance": 0.001,
+      "clearance": 0.05,
+      "currency": "CNY"
+    }
+  },
+  "versions": []
+}

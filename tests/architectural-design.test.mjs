@@ -167,3 +167,9 @@ import './interiors/room-horizontal-finishes.test.mjs';
 // Register room-wall substrate review in the normal root regression chain.
 import "./interiors/room-wall-boundary.test.mjs";
 import './cost/room-wall-finish-budget.test.mjs';
+import './interiors/authored-combined-room-finish.test.mjs';
+import './interiors/authored-joint-combined-room-finish.test.mjs';
+import './interiors/authored-multilevel-finish.test.mjs';
+import './interiors/authored-room-finish-snapshot.test.mjs';
+import './interiors/authored-shared-door-finish.test.mjs';
+import './interiors/reviewed-floor-finish-handoff.test.mjs';
