@@ -191,3 +191,47 @@ test('initial high eccentric tip load is not silently accepted by full contact f
  for(const c of request.cases){const p=c.request;p.model.frame.loadCases[0].nodalLoads.at(-1).forces[0]=-30000;p.expectedModelSHA256=await hashJSON(p.model);}
  await assert.rejects(()=>solveMultiSurfaceLoadCombinations(request),/Full footing contact not demonstrated/);
 });
+
+import {buildReviewedCoupledLongitudinalCandidate} from '../../dist/core/structural-detailing/rc-reviewed-coupled-longitudinal.js';
+function explicitBars(diameter=20){
+ const {section,...a}=trial('CANT','OBJ-CANT'),{layers,...material}=section;
+ const source='Public synthetic explicit circular bars, not adopted';
+ return {...a,section:material,bars:[{id:'A1',xMm:-100,depthMm:50,diameterMm:diameter},{id:'A2',xMm:100,depthMm:50,diameterMm:diameter},{id:'B1',xMm:-100,depthMm:350,diameterMm:diameter},{id:'B2',xMm:100,depthMm:350,diameterMm:diameter}],geometry:{sideCoverMm:30,startCoverMm:40,endCoverMm:60,minimumGapMm:25,densityKgM3:7850,sides:32,geometrySource:source,densitySource:source,clearanceSource:source}};
+}
+test('actual coupled RC circular candidate: same layers, closed bar geometry, quantities and revised input',async()=>{
+ let prior=null;
+ for(const [height,revision,diameter] of [[3,1,20],[3.2,2,16]]){
+  const {audit,request}=await extendedFourStorey(height,revision),combined=await solveMultiSurfaceLoadCombinations(request),{reviewed,current}=await reviewedForRc(audit,combined);
+  const input=explicitBars(diameter),r=await buildReviewedCoupledLongitudinalCandidate(reviewed,current,input);
+  assert.equal(r.status,'candidate-straight-bars-partial-uniaxial');assert.equal(r.schedule.length,4);assert.equal(r.engineeringApproved,false);
+  const area=Math.PI*diameter**2/4,mass=4*area*1900/1e9*7850;
+  const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b);
+  close(r.geometry.totalMassKg,mass);close(r.schedule.reduce((s,v)=>s+v.nominalMassKg,0),mass);
+  for(const layer of r.layerMapping){close(layer.areaMm2,2*area);assert.equal(layer.barIds.length,2);}
+  for(const bar of r.geometry.solids){
+   close(bar.startMm[0],3040);close(bar.endMm[0],4940);close(bar.lengthMm,1900);
+   const v=bar.mesh.verticesMm,edges=new Map();let volume=0;
+   for(const [i,j,k] of bar.mesh.triangles){
+    const p=v[i].map((x,n)=>x-bar.startMm[n]),q=v[j].map((x,n)=>x-bar.startMm[n]),t=v[k].map((x,n)=>x-bar.startMm[n]);
+    volume+=(p[0]*(q[1]*t[2]-q[2]*t[1])+p[1]*(q[2]*t[0]-q[0]*t[2])+p[2]*(q[0]*t[1]-q[1]*t[0]))/6;
+    for(const [a,b] of [[i,j],[j,k],[k,i]]){const key=[Math.min(a,b),Math.max(a,b)].join(':');const e=edges.get(key)??[0,0];e[0]++;e[1]+=a<b?1:-1;edges.set(key,e);}
+   }
+   for(const e of edges.values())assert.deepEqual(e,[2,0]);
+   close(volume/1e9,bar.meshVolumeM3);assert.ok(bar.meshVolumeM3<bar.volumeM3);
+   const expectedDepth=bar.id.startsWith('A')?50:350;
+   close(bar.startMm[2],4*height*1000+200-expectedDepth);
+  }
+  assert.equal(r.geometrySHA256,await hashJSON(r.geometry));assert.equal(r.scheduleSHA256,await hashJSON(r.schedule));
+  const overlap=structuredClone(input);overlap.bars[1].xMm=overlap.bars[0].xMm;
+  await assert.rejects(()=>buildReviewedCoupledLongitudinalCandidate(reviewed,current,overlap),/clearance/);
+  const mixed=structuredClone(input);mixed.bars[1].diameterMm=diameter+1;
+  await assert.rejects(()=>buildReviewedCoupledLongitudinalCandidate(reviewed,current,mixed),/Mixed diameter/);
+  const blocked=await buildReviewedCoupledLongitudinalCandidate(reviewed,current,{...input,compressionTop:'+y'});
+  assert.equal(blocked.status,'blocked-biaxial');assert.equal(blocked.geometry,null);assert.deepEqual(blocked.schedule,[]);
+  const weak=structuredClone(input);weak.section.concrete.strengthMPa=1;weak.section.steel.yieldMPa=10;weak.bars.forEach(v=>v.diameterMm=2);
+  const fail=await buildReviewedCoupledLongitudinalCandidate(reviewed,current,weak);assert.equal(fail.status,'requires-correction');assert.equal(fail.geometry,null);
+  if(prior){await assert.rejects(()=>buildReviewedCoupledLongitudinalCandidate(prior.reviewed,current,input),/Stale/);assert.notEqual(r.candidateInputSHA256,prior.result.candidateInputSHA256);assert.notEqual(r.geometrySHA256,prior.result.geometrySHA256);}
+  prior={reviewed,result:r};
+  console.log('Longitudinal candidate',JSON.stringify({revision,height,diameter,barCount:r.schedule.length,totalMassKg:r.geometry.totalMassKg,areaPerBand:r.layerMapping[0].areaMm2,geometrySHA256:r.geometrySHA256,scheduleSHA256:r.scheduleSHA256,controllingAction:r.sectionCheck.controllingAction.id,utilization:r.sectionCheck.sectionalCheck.cases.map(v=>v.utilization)}));
+ }
+});
