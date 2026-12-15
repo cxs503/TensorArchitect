@@ -1,6 +1,6 @@
 /** Bounded, local openBIM exchange. IFC geometry remains in building-io.js. */
 import { normalizeBuildingProject } from './building-project.js';
-import { exportBuildingIFC, buildingIFCRegistry as nativeBuildingIFCRegistry, buildingIFCGuid } from './building-io.js';
+import { exportBuildingIFC, reconstructLegacyBuildingIFCForValidation, buildingIFCRegistry as nativeBuildingIFCRegistry, buildingIFCGuid } from './building-io.js';
 import {federationObjectRefs} from './bim-federation-schema.js';
 import { applyBimCommands, bimQuantities, exportBimQuantitiesCSV, exportBimScheduleCSV, exportBimOBJ } from './bim-model.js';
 import { deriveStairGeometry } from './building-stairs.js';
@@ -308,10 +308,13 @@ export function importBIMIFC(text){
     const source=properties.map(v=>entities.get(v.ref)).filter(e=>e?.type==='IFCPROPERTYSINGLEVALUE'&&e.args[0]==='CanonicalProject');
     if(source.length!==1||source[0].args[2]?.type!=='IFCTEXT'||typeof source[0].args[2].args[0]!=='string')throw new TypeError('IFC 缺少可验证的本平台项目来源。');
     const project=normalizeBuildingProject(JSON.parse(source[0].args[2].args[0]));if(project.schemaVersion!==2||!project.bim)throw new TypeError('IFC 来源不是 BIM schema2。');
-    const expected=parseNativeSTEP(exportBIMIFC(project,{createdAt:'2000-01-01T00:00:00.000Z'}));
+    const policies=properties.map(v=>entities.get(v.ref)).filter(e=>e?.type==='IFCPROPERTYSINGLEVALUE'&&e.args[0]==='ReviewGeometryPolicy');
+    if(policies.length>1||(policies.length===1&&(policies[0].args[2]?.type!=='IFCTEXT'||policies[0].args[2].args[0]!=='diagnostic-properties-v1')))throw new TypeError('IFC 待审几何量策略无效。');
+    const expected=parseNativeSTEP(policies.length?exportBIMIFC(project,{createdAt:'2000-01-01T00:00:00.000Z'}):reconstructLegacyBuildingIFCForValidation(project,{createdAt:'2000-01-01T00:00:00.000Z'}));
     if(expected.size!==entities.size)throw new TypeError('IFC 实体数量与来源模型不一致；已拒绝仅依据内嵌 JSON 导入。');
     for(const [id,e] of expected){const actual=entities.get(id);if(!actual||JSON.stringify(actual)!==JSON.stringify(e))throw new TypeError('IFC 实体 #'+id+' ('+e.type+') 的实际几何、属性或关联与来源不一致；不支持此改写，未导入。');}
-    return {project,diagnostics:[{code:'native-roundtrip-scope',message:'已逐实体核对本平台 IFC4 几何、材料、类型、属性和关联；第三方任意 IFC 或更改实体编号的重写文件不在本轮支持范围。'}],validation:{status:'passed',schema:'IFC4',scope:'native-v2-roundtrip',method:'parsed STEP entity graph compared with canonical source',entities:entities.size,geometryAndMetadata:'passed',independentOCC:'not-run-in-browser'}};
+    const legacyReviewWarning=!policies.length&&[...entities.values()].some(e=>e.type==='IFCPROPERTYSINGLEVALUE'&&e.args[0]==='QuantityEligible'&&(e.args[2]?.type!=='IFCBOOLEAN'||e.args[2].args[0]?.enum!=='.T.'));
+    return {project,diagnostics:[...(legacyReviewWarning?[{code:'legacy-review-quantities',message:'历史 IFC 可能包含待审诊断工程量；不得用于正式计量，请重新导出。'}]:[]),{code:'native-roundtrip-scope',message:'已逐实体核对本平台 IFC4 几何、材料、类型、属性和关联；第三方任意 IFC 或更改实体编号的重写文件不在本轮支持范围。'}],validation:{status:'passed',schema:'IFC4',scope:'native-v2-roundtrip',method:'parsed STEP entity graph compared with canonical source',entities:entities.size,geometryAndMetadata:'passed',independentOCC:'not-run-in-browser'}};
   }catch(error){return {project:null,diagnostics:[{code:'ifc-import-rejected',message:String(error?.message??error)}],validation:{status:'rejected',scope:'native-v2-roundtrip',independentOCC:'not-run-in-browser'}};}
 }
 
