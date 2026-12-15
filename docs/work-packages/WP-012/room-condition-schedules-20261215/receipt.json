@@ -1,0 +1,15 @@
+{
+  "schema": "tensorarchitect.synthetic-room-condition-schedules-evidence/1",
+  "base": "938f5f1efe60db35480da582bfd2af7ab2d4b34a",
+  "previousHead": "afb5df6a99561c11481efe08805710e1be41cf53",
+  "command": "mkdir -p /tmp/room-schedules && ROOM_CONDITION_SCHEDULE_OUTPUT_DIR=/tmp/room-schedules node --test tests/hvac/room-condition-batch.test.mjs",
+  "node": "v22.16.0",
+  "tests": {"passed": 6, "failed": 0},
+  "initialFailure": "5/6: CSV test used wrong column offsets, expected blank but read false. Corrected column indices only; no solver tolerance or acceptance change.",
+  "dependencyArtifactId": 16836959113,
+  "dependencyBlobMatches": 12,
+  "syntheticCoverage": {"floors": 4, "rooms": 44, "conditions": 2, "missingSupplyLoads": 44, "missingSupplyAirflows": 0, "missingSupplyKnownSensibleW": 38368, "missingSupplyWholeBuildingFlow": null, "independentPeakReady": 44, "independentPeakSensibleW": 55968, "independentPeakFlowM3S": 3.765754332904609},
+  "outputs": [{"path":"rooms.csv","rows":88,"bytes":19924,"blob":"b453a06f051235cfbd681ca5fb308565372b0107"},{"path":"levels.csv","rows":10,"bytes":3922,"blob":"e7c775d9a01ae321161e34d607708eaa22748ab5"}],
+  "verification": "Python csv.reader independently checked consistent column counts and matching model/input digests on all rows. Tests also reject stale exports and verify +100 W change. Native git DNS failure; public CI artifact dependencies verified at fixed base. No full checkout or plan check. Shared root registration already on prior head; exact CI required after change.",
+  "limitations": "New synthetic production improvement, not recovered historical archive. Editable derived schedules are not input editing or approved drawings. No actual terminal geometry, network solution, water/electrical diagrams, cross-discipline coordination or real engineering acceptance."
+}
