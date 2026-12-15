@@ -91,6 +91,14 @@ function readQuantityGraph(text){
   return {qtos,diagnostic,fields,body,links};
 }
 
+// Compare review policy with an otherwise identical, current-format eligible
+// model, so coordinate-serialization changes cannot disguise geometry changes.
+function currentEligibleGeometry(project){
+  const control=structuredClone(project);
+  for(const list of [control.bim.elements,control.bim.types,control.bim.assignments])for(const object of list)object.properties=object.properties.filter(v=>v.name!=='QuantityEligible');
+  return readQuantityGraph(exportBIMIFC(control));
+}
+
 test('review-only IFC separates occurrence quantities, preserves geometry and validates legacy graphs',async()=>{
   const {normalizeBuildingProject}=await import('../dist/core/building-project.js');
   const {buildingIFCRegistry,reconstructLegacyBuildingIFCForValidation}=await import('../dist/core/building-io.js');
@@ -104,8 +112,8 @@ test('review-only IFC separates occurrence quantities, preserves geometry and va
   const baseIds=[p.spaces[0].id,p.walls[0].id,p.openings[0].id];
   for(const id of baseIds)p.bim.assignments.find(a=>a.objectId===id).properties.push(no);
   const candidate=normalizeBuildingProject(p),options={createdAt:'2026-12-15T00:00:00Z'},old=reconstructLegacyBuildingIFCForValidation(candidate,options),text=exportBIMIFC(candidate,options),before=readQuantityGraph(old),after=readQuantityGraph(text),guids=new Map(buildingIFCRegistry(candidate).map(r=>[r.objectId,r.ifcGuid]));
-  const rejected=[...elements.slice(0,3).map(e=>e[0]),inheritedId,...baseIds];
-  for(const id of rejected){const g=guids.get(id);assert.ok(before.qtos(g).length,id);assert.equal(after.qtos(g).length,0,id);const sets=after.diagnostic(g);assert.equal(sets.length,before.qtos(g).length,id);for(const set of sets)assert.ok(after.fields(set).some(r=>r.args[0]==="'QuantityEligible'"&&r.args[2]==='IFCBOOLEAN(.F.)'),id);assert.deepEqual(after.body(g),before.body(g),id);}
+  const rejected=[...elements.slice(0,3).map(e=>e[0]),inheritedId,...baseIds],eligibleGeometry=currentEligibleGeometry(candidate);
+  for(const id of rejected){const g=guids.get(id);assert.ok(before.qtos(g).length,id);assert.equal(after.qtos(g).length,0,id);const sets=after.diagnostic(g);assert.equal(sets.length,before.qtos(g).length,id);for(const set of sets)assert.ok(after.fields(set).some(r=>r.args[0]==="'QuantityEligible'"&&r.args[2]==='IFCBOOLEAN(.F.)'),id);assert.deepEqual(after.body(g),eligibleGeometry.body(g),id);}
   for(const id of elements.slice(0,3).map(e=>e[0])){const fields=after.diagnostic(guids.get(id)).flatMap(after.fields);assert.ok(fields.some(r=>r.args[0]==="'NetVolume'"&&r.args[2]==='IFCVOLUMEMEASURE(6.)'),id);}
   for(const id of ['CONTROL-TRUE','CONTROL-LEGACY']){const g=guids.get(id);assert.equal(after.qtos(g).length,before.qtos(g).length);assert.ok(after.qtos(g).length);assert.equal(after.diagnostic(g).length,0);}
   assert.deepEqual(after.links(),before.links());
@@ -122,6 +130,7 @@ test('authored walls, rooms and slabs keep diagnostic values without standard re
   const p=createAuthoringDemoProject(),ids=[p.bim.authoring.walls[0].id,p.bim.authoring.rooms[0].id,p.bim.authoring.slabs[0].id];
   for(const id of ids){let a=p.bim.assignments.find(v=>v.objectId===id);if(!a){a={objectId:id,properties:[]};p.bim.assignments.push(a);}a.properties.push({set:'Review',name:'QuantityEligible',type:'boolean',value:false,unit:''});}
   const model=normalizeBuildingProject(p),before=readQuantityGraph(reconstructLegacyBuildingIFCForValidation(model)),text=exportBIMIFC(model),after=readQuantityGraph(text),guids=new Map(buildingIFCRegistry(model).map(r=>[r.objectId,r.ifcGuid]));
-  for(const id of ids){const g=guids.get(id);assert.ok(before.qtos(g).length,id);assert.equal(after.qtos(g).length,0,id);assert.equal(after.diagnostic(g).length,before.qtos(g).length,id);assert.deepEqual(after.body(g),before.body(g),id);}
+  const eligibleGeometry=currentEligibleGeometry(model);
+  for(const id of ids){const g=guids.get(id);assert.ok(before.qtos(g).length,id);assert.equal(after.qtos(g).length,0,id);assert.equal(after.diagnostic(g).length,before.qtos(g).length,id);assert.deepEqual(after.body(g),eligibleGeometry.body(g),id);}
   assert.deepEqual(after.links(),before.links());assert.deepEqual(importBIMIFC(text).project,model);
 });

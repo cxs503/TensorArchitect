@@ -1,0 +1,158 @@
+--- a/dist/core/project-tasks/gravity-drainage-production.js
++++ b/dist/core/project-tasks/gravity-drainage-production.js
+@@ -1,12 +1,15 @@
+ /** Current-project adapter for the independently verified gravity drainage kernel. */
+ import {normalizeBuildingProject,buildingProjectKey} from '../building-project.js';
+ import {checkJSON,plain,id,text,choice,hashJSON} from '../production-data.js';
++import {checkPipeClearances} from '../mep-layout/pipe-clearance.js';
+ import {solveGravityDrainage} from '../plumbing/gravity-drainage.js';
+ 
+ export const GRAVITY_DRAINAGE_TOOL='plumbing.gravity-drainage.bim';
++export const DRAINAGE_COORDINATION_TOOL='plumbing.gravity-drainage-coordination.bim';
+ const limitations=['仅已明确用途、等内径、直线、圆形、空心 BIM 管段的稳态均匀自由水面 Manning 流。','不含回水、满管、有压、通气、支管汇流、局部损失、流速限值及规范审查；不自动推定管道用途或设计条件。'];
+-export function listGravityDrainageProductionTools(){return [{id:GRAVITY_DRAINAGE_TOOL,name:'当前 BIM 重力排水管段',discipline:'plumbing',description:'绑定当前项目、明确管段与流向，使用实际内径和坡度反求水深与排水能力；计算与同源 CAD、CSV 和计算书联动。',inputExample:{project:null,objectId:null,systemId:null,expectedProjectSHA256:null,direction:null,geometrySource:null,serviceSource:null,demandM3s:null,demandSource:null,manningN:null,roughnessSource:null,maxFillRatio:null,fillLimitSource:null},inputUnits:{length:'m',flow:'m³/s'},inputPathUnits:{demandM3s:'m³/s',manningN:'s/m^(1/3)',maxFillRatio:'1'},outputUnits:{'results.analysis.capacity.flowM3s':'m³/s','results.analysis.operating.flowM3s':'m³/s','results.analysis.operating.depthM':'m','results.analysis.operating.velocityMs':'m/s','results.analysis.operating.fillRatio':'1'},limitations,sources:[]}];}
++export function listGravityDrainageProductionTools(){const hydraulic={id:GRAVITY_DRAINAGE_TOOL,name:'当前 BIM 重力排水管段',discipline:'plumbing',description:'绑定当前项目、明确管段与流向，使用实际内径和坡度反求水深与排水能力；计算与同源 CAD、CSV 和计算书联动。',inputExample:{project:null,objectId:null,systemId:null,expectedProjectSHA256:null,direction:null,geometrySource:null,serviceSource:null,demandM3s:null,demandSource:null,manningN:null,roughnessSource:null,maxFillRatio:null,fillLimitSource:null},inputUnits:{length:'m',flow:'m³/s'},inputPathUnits:{demandM3s:'m³/s',manningN:'s/m^(1/3)',maxFillRatio:'1'},outputUnits:{'results.analysis.capacity.flowM3s':'m³/s','results.analysis.operating.flowM3s':'m³/s','results.analysis.operating.depthM':'m','results.analysis.operating.velocityMs':'m/s','results.analysis.operating.fillRatio':'1'},limitations,sources:[]};return [hydraulic,{...hydraulic,id:DRAINAGE_COORDINATION_TOOL,name:'BIM 排水能力与维护净空协调',description:'同一版实际管段同时复算水力与声明维护区净空；双通过才出协调图。',inputExample:{...hydraulic.inputExample,clearanceZone:{id:null,kind:null,hostId:null,levelId:null,minLocalM:[null,null,null],maxLocalM:[null,null,null],requiredClearanceM:null,source:null},insulationM:null,insulationSource:null},inputPathUnits:{...hydraulic.inputPathUnits,insulationM:'m','clearanceZone.requiredClearanceM':'m'},outputUnits:{}}];}
+ export async function runGravityDrainageProductionTool(toolId,raw){
++ if(toolId===DRAINAGE_COORDINATION_TOOL)return runCoordination(raw);
+  if(toolId!==GRAVITY_DRAINAGE_TOOL)throw new RangeError('未知排水工具');
+  checkJSON(raw);plain(raw,Object.keys(listGravityDrainageProductionTools()[0].inputExample),'BIM排水输入');
+  const project=normalizeBuildingProject(raw.project),objectId=id(raw.objectId,'管段ID'),systemId=id(raw.systemId,'系统ID');
+@@ -26,3 +29,45 @@
+  const failed=!['solved','dry'].includes(analysis.status);
+  return {toolId,discipline:'plumbing',version:'1.0.0',status:failed?'requires-correction':'calculated',results:{analysis,association},tables:[{id:'gravity-drainage-summary',title:'当前管段排水能力与输入条件',columns:[{key:'metric',label:'计算字段'},{key:'value',label:'结果'},{key:'unit',label:'单位'}],rows:values.map(([metric,value,unit])=>({metric,value,unit}))}],diagrams:[{id:'gravity-drainage-plan',title:'排水管段实际中心线平面定位',kind:'geometry',units:'m',lines:[{a:up.slice(0,2),b:down.slice(0,2)}],notes:['仅管段中心线定位，非安装施工图。','完整三维端点、流向、内径与来源见同任务计算书。']}],issues:failed?[{id:'gravity-drainage-correction',severity:'error',message:'排水需求超过给定容量或数值未收敛；不生成可用下游水力结果。'}]:[],limitations:[...limitations,...analysis.limitations],engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
+ }
++
++/** The coordinator calls both kernels anew; these records are never caller-supplied to the tool. */
++export async function bindDrainageCoordinationEvidence(hydraulic,clearance){
++ const h=hydraulic.results.association,p=clearance.pipes[0],zone=clearance.zones[0],check=clearance.checks[0];
++ const same=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&a.length===3&&b.length===3&&a.every((x,i)=>Number.isFinite(x)&&Math.abs(x-b[i])<=1e-10);
++ const [start,end]=h.direction==='start-to-end'?[h.upstreamCenterM,h.downstreamCenterM]:[h.downstreamCenterM,h.upstreamCenterM];
++ if(clearance.pipes.length!==1||clearance.zones.length!==1||clearance.checks.length!==1||
++    h.projectSHA256!==clearance.projectSHA256||h.sourceRevision!==clearance.projectRevision||h.objectId!==p.objectId||h.systemId!==p.systemId||
++    h.outerDiameterM!==p.diameterM||!same(start,p.startM)||!same(end,p.endM)||
++    p.levelId!==zone.levelId||zone.kind!=='maintenance'||check.kind!=='pipe-zone'||check.zoneId!==zone.id||check.objectIds[0]!==p.objectId||check.objectIds[1]!==zone.hostId)
++  throw new RangeError('排水与净空结果的 BIM 版本、管段、轴线或维护区不一致');
++ const hydraulicPassed=hydraulic.status==='calculated',clearancePassed=clearance.scopeClear&&check.status==='clear-for-declared-envelope';
++ return {schemaVersion:1,projectSHA256:h.projectSHA256,projectRevision:h.sourceRevision,objectId:p.objectId,systemId:p.systemId,
++  worldCenterlineM:[p.startM,p.endM],innerDiameterM:h.innerDiameterM,outerDiameterM:h.outerDiameterM,insulationM:p.insulationM,
++  zone:{id:zone.id,hostId:zone.hostId,levelId:zone.levelId,source:zone.source,minM:zone.minM,maxM:zone.maxM},
++  hydraulicPassed,clearancePassed,stageCoordinationReady:hydraulicPassed&&clearancePassed,
++  hydraulicResultSHA256:await hashJSON(hydraulic),clearanceResultSHA256:await hashJSON(clearance),
++  engineeringApproved:false,readyForConstruction:false};
++}
++
++async function runCoordination(raw){
++ checkJSON(raw);plain(raw,Object.keys(listGravityDrainageProductionTools()[1].inputExample),'排水协调输入');
++ const {clearanceZone,insulationM,insulationSource,...drain}=raw;
++ if(clearanceZone?.kind!=='maintenance')throw new RangeError('本任务须明确声明一个设备维护区；不自动推定其他包络');
++ const project=normalizeBuildingProject(drain.project);
++ const hydraulic=await runGravityDrainageProductionTool(GRAVITY_DRAINAGE_TOOL,{...drain,project});
++ const clearance=await checkPipeClearances({project,expectedProjectSHA256:raw.expectedProjectSHA256,pipes:[{objectId:raw.objectId,geometrySource:raw.geometrySource,insulationM,insulationSource}],zones:[clearanceZone],pipePairs:[]});
++ const receipt=await bindDrainageCoordinationEvidence(hydraulic,clearance),check=clearance.checks[0],passed=receipt.stageCoordinationReady;
++ const values=[['结果',passed?'同版双项通过 · 仅供协调':'待修正 · 诊断记录',''],['管段',receipt.objectId,''],['系统',receipt.systemId,''],['维护区',receipt.zone.id,''],['维护区设备',receipt.zone.hostId,''],
++  ['实际内径',receipt.innerDiameterM,'m'],['实际外径',receipt.outerDiameterM,'m'],['保温厚度',receipt.insulationM,'m'],['需求',raw.demandM3s,'m³/s'],
++  ['水力容量',hydraulic.results.analysis.capacity.flowM3s,'m³/s'],['排水状态',hydraulic.results.analysis.status,''],['包络间距',check.envelopeGapM,'m'],
++  ['要求净空间距',check.requiredClearanceM,'m'],['净空裕量',check.marginM,'m'],['净空状态',check.status,'']];
++ const table={id:'drainage-coordination',title:'同版管段排水与维护净空核对',columns:[{key:'metric',label:'核对字段'},{key:'value',label:'值'},{key:'unit',label:'单位'}],
++  rows:values.map(([metric,value,unit])=>({metric,value,unit})),...(!passed?{drawingPolicy:'report-only',drawingReason:'水力或净空未通过；保留诊断数据，不生成当前协调图。'}:{})};
++ const {minM:[x0,y0],maxM:[x1,y1]}=receipt.zone,edges=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
++ const diagrams=passed?[{id:'drainage-coordination-plan',title:'同版排水中心线与维护区平面，仅供协调',kind:'geometry',units:'m',
++  lines:[{a:receipt.worldCenterlineM[0].slice(0,2),b:receipt.worldCenterlineM[1].slice(0,2)},...edges.map((a,i)=>({a,b:edges[(i+1)%4]}))],
++  notes:['三维净空已核对；该图仅显示投影。','管段 '+receipt.objectId+'；维护区 '+receipt.zone.id+'；实际内外径及来源随同计算书。','不是安装或施工图。']}]:[];
++ return {toolId:DRAINAGE_COORDINATION_TOOL,discipline:'plumbing',version:'1.0.0',status:passed?'calculated':'requires-correction',
++  results:{receipt,hydraulic,clearance},tables:[table],diagrams,issues:passed?[]:[{id:'drainage-coordination-failed',severity:'error',message:'同版排水能力与维护净空未同时通过；不生成当前协调图。'}],
++  limitations:[...limitations,clearance.scope],engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false};
++}
+--- a/dist/core/design-production.js
++++ b/dist/core/design-production.js
+@@ -83,7 +83,7 @@
+ export function createProductionExample(){
+  const w=createDesignProduction({project:createBimDemoProject(),name:'全专业生产流程合成验证（非委托项目）'});
+  // Explicit plate, coupling and drainage inputs have separate regressions; retain the historical sample's declared scope.
+- for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim'].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
++ for(const tool of listProductionTools().filter(t=>!['structure.model.from-bim','structure.external.prepare','structure.external.import','structure.plate.rectangular','structure.plate.bim','structure.plate.mesh','structure.plate.bim-mesh','structure.plate-frame.coupled','structure.wall-plate-frame.coupled','plumbing.gravity-drainage.bim','plumbing.gravity-drainage-coordination.bim'].includes(t.id))){const task=createProductionTask(tool.id,{taskId:'sample-'+String(w.tasks.length+1).padStart(2,'0'),project:Object.hasOwn(tool.inputExample??{},'project')?w.project:null,example:true});w.tasks.push(task);}
+  return normalizeDesignProduction(w);
+ }
+ function issue(kind,message,extra={}){return {id:kind+'-'+(extra.taskId??extra.parameterId??'project'),kind,message,...extra};}
+@@ -114,7 +114,7 @@
+   }catch(e){bindingError=e.message;}
+   if(bindingError){fail('blocked',bindingError);continue;}
+   if(['structure.plate.bim','structure.plate.bim-mesh'].includes(t.toolId)&&(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!t.objectIds.includes(resolved.objectId))){fail('blocked','BIM板分析必须关联当前项目、项目绑定和明确对象ID');continue;}
+-  if(t.toolId==='plumbing.gravity-drainage.bim'&&(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!t.objectIds.includes(resolved.objectId))){fail('blocked','BIM排水分析必须关联当前项目、项目绑定和明确对象ID');continue;}
++  if(['plumbing.gravity-drainage.bim','plumbing.gravity-drainage-coordination.bim'].includes(t.toolId)&&(!usesProject||!t.bindings.some(b=>b.source.kind==='project'&&b.targetPath.join('.')==='project')||!t.objectIds.includes(resolved.objectId))){fail('blocked','BIM排水分析必须关联当前项目、项目绑定和明确对象ID');continue;}
+   let footprintSource=null;
+   if(t.toolId==='architecture.schedules'&&Object.hasOwn(resolved,'sourceFootprint')){
+    const f=resolved.sourceFootprint;
+--- a/tests/project-tasks/gravity-drainage-production.test.mjs
++++ b/tests/project-tasks/gravity-drainage-production.test.mjs
+@@ -32,3 +32,59 @@
+ test('same task exports actual plan centerline, source-bound calculation book, CSV and verified manifest',async()=>{
+  const w=await fixture(),d=await createProductionDelivery(w,{createdAt:'2026-12-10T00:00:00Z'}),files=new Map(d.files.map(f=>[f.name,f.content]));assert.equal(d.report.summary.calculatedCount,1);assert.ok(files.get('tasks/drainage/calculation-book.html').includes('Synthetic gravity service'));assert.ok(files.get('tasks/drainage/tables/gravity-drainage-summary.csv').includes(OBJECT));const sheet=d.sheets.find(s=>s.taskId==='drainage'&&s.sourceReferences.some(r=>r.diagramId==='gravity-drainage-plan'&&r.sourceLineCount===1));assert.ok(sheet);const ix=JSON.parse(files.get('drawing-index.json')).find(s=>s.taskId==='drainage'&&s.sourceReferences.some(r=>r.diagramId==='gravity-drainage-plan'));assert.match(files.get(ix.dxf),/LINE/);for(const f of d.manifest.files)assert.equal(createHash('sha256').update(files.get(f.name)).digest('hex'),f.sha256);assert.equal(d.report.readyForConstruction,false);
+ });
++
++const COORDINATION='plumbing.gravity-drainage-coordination.bim';
++test('same pipe and revision must pass both hydraulic capacity and maintenance clearance through edit, reopen and ZIP',async t=>{
++ const {IDBFactory}=await import('fake-indexeddb');
++ const {createProductionController,openProductionStore}=await import('../../dist/design-production-ui.js');
++ const {readBCFArchive}=await import('../../dist/core/bim-exchange.js');
++ const {bindDrainageCoordinationEvidence}=await import('../../dist/core/project-tasks/gravity-drainage-production.js');
++ const w=await fixture(),p=w.project.bim.elements.find(e=>e.id===OBJECT);
++ p.levelId='L02';p.geometry.diameter=.22;
++ const {id,name,category,geometry,systemId,...base}=p;
++ w.project.bim.elements.push({...base,id:'E1',name:'Synthetic equipment',category:'equipment',typeId:null,systemId:null,geometry:{kind:'box',x:8,y:8.8,z:2,width:.6,depth:.4,height:1,rotation:0}});
++ w.project=normalizeBuildingProject(w.project);
++ const task=createProductionTask(COORDINATION,{taskId:'coord',project:w.project});
++ Object.assign(task.input,w.tasks[0].input,{expectedProjectSHA256:await hashJSON(w.project),demandM3s:.020,insulationM:.010,insulationSource:'Synthetic insulation',
++  clearanceZone:{id:'Z1',kind:'maintenance',hostId:'E1',levelId:'L02',minLocalM:[8,8.135,2.5],maxLocalM:[10,8.8,2.9],requiredClearanceM:.010,source:'Synthetic maintenance geometry input'}});
++ task.objectIds=[OBJECT];w.tasks=[task];assert.ok(getAgentTool(COORDINATION));
++ const db=new IDBFactory(),time={createdAt:'2026-12-10T06:00:00Z'};
++ let c=createProductionController();c.load(w);const out=[];
++ for(const scenario of [{diameter:.22,y:8,margin:.005,passH:false,passC:true,ok:false},{diameter:.26,y:8,margin:-.015,passH:true,passC:false,ok:false},{diameter:.26,y:7.97,margin:.015,passH:true,passC:true,ok:true}]){
++  const {diameter,y,margin,passH,passC,ok}=scenario;
++  if(out.length){
++   c.edit(a=>{const e=a.project.bim.elements.find(x=>x.id===OBJECT);e.geometry.diameter=diameter;e.geometry.start[1]=y;e.geometry.end[1]=y;a.project.revision++;});
++   assert.equal((await c.run(time)).report.tasks[0].status,'stale');
++   c.rebind();assert.equal((await c.run(time)).report.tasks[0].status,'blocked');
++   const sha=await hashJSON(normalizeBuildingProject(c.state().workspace.project));
++   c.edit(a=>{a.tasks[0].input.expectedProjectSHA256=sha;});
++  }
++  const store=await openProductionStore(db);await store.save(c.session());store.close();
++  const reopened=await openProductionStore(db);c=createProductionController();c.restore(await reopened.load());reopened.close();
++  assert.equal(c.state().report,null);
++  const row=(await c.run(time)).report.tasks[0];
++  assert.equal(row.status,ok?'calculated':'requires-correction',JSON.stringify(row.error));
++  const r=row.result.results,check=r.clearance.checks[0];
++  assert.equal(r.receipt.hydraulicPassed,passH);assert.equal(r.receipt.clearancePassed,passC);assert.equal(r.receipt.stageCoordinationReady,ok);
++  assert.equal(r.receipt.projectSHA256,c.state().workspace.tasks[0].input.expectedProjectSHA256);
++  near(r.receipt.innerDiameterM,diameter-.02);near(r.receipt.outerDiameterM,diameter);
++  const di=diameter-.02,analytic=Math.PI*di**2/8*(di/4)**(2/3)*Math.sqrt(.01)/.013;
++  near(r.hydraulic.results.analysis.capacity.flowM3s,analytic);near(check.marginM,margin);
++  assert.equal(r.receipt.hydraulicResultSHA256,await hashJSON(r.hydraulic));assert.equal(r.receipt.clearanceResultSHA256,await hashJSON(r.clearance));
++  const delivery=await c.delivery(time),z=await readBCFArchive(delivery.bytes),dec=new TextDecoder();
++  const json=p=>JSON.parse(dec.decode(z.get(p))),tables=json('tasks/coord/tables-index.json');
++  assert.equal(tables[0].drawingPolicy,ok?'sheet':'report-only');
++  assert.equal(json('drawing-index.json').some(s=>s.sourceReferences.some(ref=>ref.diagramId==='drainage-coordination-plan')),ok);
++  if(!ok)assert.equal(delivery.sheets.some(s=>s.taskId==='coord'),false);
++  assert.match(dec.decode(z.get('tasks/coord/tables/drainage-coordination.csv')),ok?/同版双项通过/:/待修正/);
++  assert.equal(delivery.manifest.readyForConstruction,false);assert.equal(delivery.manifest.engineeringApproved,false);
++  for(const entry of delivery.manifest.files)assert.equal(createHash('sha256').update(z.get(entry.name)).digest('hex'),entry.sha256);
++  t.diagnostic(JSON.stringify({projectRevision:r.receipt.projectRevision,modelSHA256:r.receipt.projectSHA256,capacityLs:analytic*1000,marginMm:check.marginM*1000,status:row.status,generatedCoordinationDrawing:ok,zipSHA256:delivery.zipSHA256,files:delivery.manifest.files.length}));
++  out.push(r);
++ }
++ await assert.rejects(bindDrainageCoordinationEvidence(out[1].hydraulic,out[0].clearance),/版本/);
++ const wrong=structuredClone(out[2].clearance);wrong.pipes[0].endM[2]+=.001;
++ await assert.rejects(bindDrainageCoordinationEvidence(out[2].hydraulic,wrong),/轴线/);
++ const noZone=c.state().workspace;noZone.tasks[0].input.clearanceZone=null;
++ assert.equal((await runDesignProduction(noZone,time)).tasks[0].status,'blocked');
++});
+--- a/tests/design-production.test.mjs
++++ b/tests/design-production.test.mjs
+@@ -125,7 +125,7 @@
+ });
+ 
+ test('explicit full-discipline example runs twenty-eight real tools, with actual numerical oracles and visible scope gaps',async()=>{
+-  const w=createProductionExample(),r=await runDesignProduction(w,time);assert.equal(listProductionTools().length,38);assert.equal(w.tasks.length,28);assert.equal(r.summary.calculatedCount,28);assert.equal(r.summary.blockedCount,0);assert.equal(r.summary.correctionCount,0);assert.equal(r.summary.disciplineCount,10);
++  const w=createProductionExample(),r=await runDesignProduction(w,time);assert.equal(listProductionTools().length,39);assert.ok(listProductionTools().some(t=>t.id==='plumbing.gravity-drainage-coordination.bim'));assert.equal(w.tasks.length,28);assert.equal(r.summary.calculatedCount,28);assert.equal(r.summary.blockedCount,0);assert.equal(r.summary.correctionCount,0);assert.equal(r.summary.disciplineCount,10);
+   const energy=r.tasks.find(t=>t.toolId==='energy.operational.calculate').result.results;near(energy.results.totals.operationalKgCO2e,1.75);near(energy.results.totals.gridImportKWh,3.5);assert.equal(energy.results.eui.annualKWhM2,null);
+   const frame=r.tasks.find(t=>t.toolId==='structure.frame3d.combinations').result.results;near(frame.loadCases.find(c=>c.selection.id==='P').nodes.find(n=>n.id==='B').displacement[2],.015);
+   assert.ok(r.coverage.every(c=>c.remainingScope.length>0&&c.readyForConstruction===false));assert.equal(r.summary.professionalSignoff,false);assert.equal(r.readyForConstruction,false);
