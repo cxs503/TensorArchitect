@@ -1,0 +1,48 @@
+{
+  "claim": 371,
+  "base": "938f5f1efe60db35480da582bfd2af7ab2d4b34a",
+  "scope": "Authored spaces only. Synthetic verification. A3 companion views in the existing project delivery path.",
+  "packages": [
+    "WP-005",
+    "WP-006"
+  ],
+  "requirements": [
+    "REQ-006",
+    "REQ-010",
+    "REQ-027",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-002",
+    "SCN-003",
+    "SCN-006"
+  ],
+  "source": [
+    "dist/core/bim-drawings.js",
+    "dist/core/project-delivery/room-key-plans.js",
+    "tests/bim-drawings.test.mjs"
+  ],
+  "verification": {
+    "command": "node --test --test-concurrency=2 tests/bim-drawings.test.mjs tests/bim-authoring.test.mjs tests/construction-workflow.test.mjs tests/engineering-delivery.test.mjs tests/design-production.test.mjs tests/project-delivery-baseline.test.mjs",
+    "node": "24.24.0",
+    "python": "3.12",
+    "geometryRequirements": "docs/ci-geometry-requirements.txt",
+    "passed": 120,
+    "failed": 0,
+    "skipped": 0,
+    "method": [
+      "ezdxf 1.4.5 audit with no errors or fixes. Edit native TEXT, save and reopen, verify object identity. Compare millimetre world offsets and ring indices.",
+      "Independent expected area of 6 x 4 minus 2 x 2 is 20 m2, becomes 24 m2 after widening to 7 m. Old register and key remain distinct.",
+      "Duplicate escaped names on different storeys, label outside shaft, no room pages for an unauthored project.",
+      "27 adjacent profiles over two sheets, distinct numbers and leaders, deterministic row order across reverse input."
+    ]
+  },
+  "quantityEligible": false,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "limitations": [
+    "Not a legal area calculation. Unresolved and non-authored spaces are not inferred.",
+    "Drawing identifiers remain model references. Page numbers may change when rooms are added or removed.",
+    "No DWG, external CAD client, hosted release or project acceptance asserted."
+  ]
+}

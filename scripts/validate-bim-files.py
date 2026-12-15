@@ -637,18 +637,27 @@ def validate_schedules(files, project, registry, quantities):
     return {"status": "passed", "rows": len(expected_rows), "csvFiles": 2, "nativeAndIFCBinding": "passed", "unknownCoefficients": "preserved"}
 
 
+def room_pages(files, project, index, expected_key=None):
+    path = Path(__file__).parent / "project-acceptance" / "room_drawing_reader.py"
+    spec = importlib.util.spec_from_file_location("room_drawing_reader", path)
+    reader = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reader)
+    return reader.validate_room_pages(files, project, index, expected_key)
+
+
 def validate_drawings(files, project, registry):
     from lxml import etree
     import ezdxf
     index = json.loads(files["BIM-drawings-index.json"])
     assert index["format"] == "tensorarchitect-bim-drawings" and index["projectId"] == project["id"] and index["projectRevision"] == project["revision"]
     assert index["units"] == "mm" and index["worldUnits"] == "m" and index["projection"] == "wireframe-no-hidden-line-removal"
-    assert len(index["sheets"]) == len(project["levels"])+4*len({l["buildingId"] for l in project["levels"]})
+    coordination, room_reports = room_pages(files, project, index)
+    assert len(coordination) == len(project["levels"])+4*len({l["buildingId"] for l in project["levels"]})
     valid_ids = {r["objectId"] for r in registry}
     parser = etree.XMLParser(resolve_entities=False, no_network=True, load_dtd=False)
     ns = {"s": "http://www.w3.org/2000/svg"}
     lines_checked = 0
-    for sheet in index["sheets"]:
+    for sheet in coordination:
         svg = etree.fromstring(files[sheet["svg"]], parser)
         assert svg.get("width") == "420mm" and svg.get("height") == "297mm" and svg.get("viewBox") == "0 0 420 297"
         near(float(svg.get("data-scale")), sheet["scale"], "BIM SVG paper scale")
@@ -682,7 +691,7 @@ def validate_drawings(files, project, registry):
                 for actual, expected in zip(point, world):
                     near(actual, expected*1000, "SVG paper-to-DXF model mm", tolerance=max(1e-4, sheet["scale"]*1e-7))
             lines_checked += 1
-    return {"status": "passed", "sheets": len(index["sheets"]), "svgFiles": len(index["sheets"]), "dxfFiles": len(index["sheets"]), "crossFormatLines": lines_checked, "reader": "lxml + ezdxf", "readerVersion": ezdxf.__version__, "paper": "A3 at declared actual scale", "dxfUnits": "mm", "nativeObjectIdentity": "passed", "projection": index["projection"], "professionalApplicationAcceptance": "not-run"}
+    return {"status": "passed", "sheets": len(index["sheets"]), "svgFiles": len(index["sheets"]), "dxfFiles": len(index["sheets"]), "crossFormatLines": lines_checked, "roomPages": room_reports, "reader": "lxml + ezdxf", "readerVersion": ezdxf.__version__, "paper": "A3 at declared actual scale", "dxfUnits": "mm", "nativeObjectIdentity": "passed", "projection": index["projection"], "professionalApplicationAcceptance": "not-run"}
 
 
 def main():

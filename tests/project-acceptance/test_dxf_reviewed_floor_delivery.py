@@ -77,7 +77,16 @@ const p=createBimProject({id:'PUBLIC-TWO-FLOORS',floorCount:2});p.spaces=[];p.wa
                 close(rows[prefix+'-D']['area'],1.2*2.1)
                 a=math.radians(angle);nodes={n['id']:n for n in model['bim']['authoring']['nodes']};n=nodes[prefix+'-W0-N0'];close(n['x'],6+.1*math.sin(a));close(n['y'],5-.1*math.cos(a))
             self.assertEqual(q['totals']['unpricedCount'],10)
-            index=json.loads((out/'BIM-drawings-index.json').read_text());self.assertEqual(len(index['sheets']),6)
+            index=json.loads((out/'BIM-drawings-index.json').read_text());self.assertEqual(len(index['sheets']),8)
+            room_sheets=[s for s in index['sheets'] if s['view']['kind']=='room-plan']
+            self.assertEqual(len(index['sheets'])-len(room_sheets),6)
+            self.assertEqual(len(room_sheets),2)
+            expected_rooms=[(f['levelId'],f['room']['id']) for f in admission['floors']]
+            self.assertCountEqual([(s['view']['levelId'],row['objectId']) for s in room_sheets for row in s['roomRegister']['rows']],expected_rooms)
+            for sheet in room_sheets:
+                self.assertEqual(sheet['roomRegister']['revision'],index['projectRevision'])
+                self.assertEqual(sheet['roomRegister']['levelId'],sheet['view']['levelId'])
+                self.assertCountEqual(sheet['objectIds'],[row['objectId'] for row in sheet['roomRegister']['rows']])
             all_ids=set();edited_count=0
             for sheet in index['sheets']:
                 d=ezdxf.readfile(out/sheet['dxf']);self.assertEqual(d.header['$INSUNITS'],4);self.assertFalse(d.audit().errors)

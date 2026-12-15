@@ -101,7 +101,16 @@ class SubsegmentDelivery(unittest.TestCase):
             rows={x['id']:x for x in json.loads((out/'admitted-quantities.json').read_text())['rows']}
             close(rows['R']['area'],24)
             for j,length in enumerate([6,4,6,4]):close(rows['W'+str(j)]['netVolume'],length*.2*3.1)
-            index=json.loads((out/'BIM-drawings-index.json').read_text());self.assertEqual(len(index['sheets']),5);self.assertCountEqual([s['view']['kind'] for s in index['sheets']],['plan','section','section','elevation','elevation'])
+            index=json.loads((out/'BIM-drawings-index.json').read_text());self.assertEqual(len(index['sheets']),6)
+            self.assertCountEqual([s['view']['kind'] for s in index['sheets']],['plan','section','section','elevation','elevation','room-plan'])
+            room_sheets=[s for s in index['sheets'] if s['view']['kind']=='room-plan']
+            self.assertEqual(len(room_sheets),1)
+            expected_rooms=[(f['levelId'],f['room']['id']) for f in admission['floors']]
+            self.assertCountEqual([(s['view']['levelId'],row['objectId']) for s in room_sheets for row in s['roomRegister']['rows']],expected_rooms)
+            for sheet in room_sheets:
+                self.assertEqual(sheet['roomRegister']['revision'],index['projectRevision'])
+                self.assertEqual(sheet['roomRegister']['levelId'],sheet['view']['levelId'])
+                self.assertCountEqual(sheet['objectIds'],[row['objectId'] for row in sheet['roomRegister']['rows']])
             ids=set();edited=False
             for sheet in index['sheets']:
                 d=ezdxf.readfile(out/sheet['dxf']);self.assertEqual(d.header['$INSUNITS'],4);self.assertFalse(d.audit().errors)
@@ -116,7 +125,7 @@ class SubsegmentDelivery(unittest.TestCase):
             newv=json.loads(self.node("""import fs from 'node:fs';import {importBIMIFC,exportBIMIFC} from './dist/core/bim-exchange.js';import {applyAuthoringCommands} from './dist/core/bim-authoring-commands.js';import {bimQuantities} from './dist/core/bim-model.js';import {normalizeBuildingProject} from './dist/core/building-project.js';const [model,ifc,out]=process.argv.slice(1);const p=normalizeBuildingProject(JSON.parse(fs.readFileSync(model,'utf8')));const rec=importBIMIFC(fs.readFileSync(ifc,'utf8'));if(rec.validation.status!=='passed'||JSON.stringify(rec.project)!==JSON.stringify(p))throw Error('IFC readback mismatch');const e=applyAuthoringCommands(p,[{op:'update',collection:'walls',id:'W0',changes:{height:3.2}}],{expectedRevision:p.revision});fs.writeFileSync(out,JSON.stringify(e));const q=normalizeBuildingProject(JSON.parse(fs.readFileSync(out,'utf8')));const rx=importBIMIFC(exportBIMIFC(q));if(rx.validation.status!=='passed'||JSON.stringify(rx.project)!==JSON.stringify(q))throw Error('edited IFC mismatch');console.log(JSON.stringify(bimQuantities(q,{objectIds:['W0']}).rows[0].netVolume));""",out/'model.json',out/'model.ifc',edited_model))
             close(newv,6*.2*3.2); self.assertEqual(source.read_bytes(),original)
             for f in manifest['files']:self.assertEqual(sha(out/f['name']),f['sha256'])
-        print(f'2 actual source DXFs, 10 received drawings; {checks} independent scalars; max absolute error {maximum:.17g}')
+        print(f'2 actual source DXFs, 12 received drawings; {checks} independent scalars; max absolute error {maximum:.17g}')
 
     def test_invalid_interval_endpoint_topology_and_stale_opening(self):
         source,plane,selection,pairs=self.fixture()

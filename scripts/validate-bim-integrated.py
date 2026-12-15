@@ -65,10 +65,12 @@ def references(project,reader):
         r=reader.source_geometry(e,project);expected[e['id']]={'volume':r['netVolume'],'area':r['netArea'],'surfaceArea':r['surfaceArea']}
     return expected,holes,dimensions
 
-def drawing_validation(files,project,registry,dimensions):
+def drawing_validation(files,project,registry,dimensions,reader,project_key):
     import ezdxf
     from lxml import etree
-    index=json.loads(files['BIM-drawings-index.json']);assert index['projectId']==project['id'] and index['projectRevision']==project['revision'];assert len(index['sheets'])==len(project['levels'])+4*len(project['buildings'])
+    index=json.loads(files['BIM-drawings-index.json']);assert index['projectId']==project['id'] and index['projectRevision']==project['revision']
+    coordination, room_reports = reader.room_pages(files, project, index, project_key)
+    assert len(coordination)==len(project['levels'])+4*len(project['buildings'])
     valid={r['objectId'] for r in registry}|{g['id'] for g in project['bim']['authoring']['grids']};ns={'s':'http://www.w3.org/2000/svg'};line_count=dimension_count=hatch_count=hatch_containment=incoming_plans=stair_hole_plan_edges=0;sheets=[]
     author=project['bim']['authoring'];auth_walls={w['id']:w for w in author['walls']};base_walls={w['id']:w for w in project['walls']};nodes={n['id']:n for n in author['nodes']};types={t['id']:t for t in project['bim']['types']};levels={l['id']:l for l in project['levels']};buildings={b['id']:b for b in project['buildings']}
     def wall_material(object_id,cut):
@@ -85,7 +87,7 @@ def drawing_validation(files,project,registry,dimensions):
             elif auth and o['anchor']=='ratio':offset=(length-width)*offset
             if o['sill']<height<o['sill']+h:holes.append(rectangle(offset,offset+width))
         return rectangle(0,length).difference(unary_union(holes))
-    for sheet in index['sheets']:
+    for sheet in coordination:
         svg=etree.fromstring(files[sheet['svg']],etree.XMLParser(resolve_entities=False,no_network=True));assert svg.get('width')=='420mm' and svg.get('height')=='297mm';near(float(svg.get('data-scale')),sheet['scale'],'A3 scale');metadata=json.loads(svg.find('s:metadata',ns).text);assert metadata['bounds']==sheet['bounds'] and metadata['objectIds']==sheet['objectIds'];assert metadata['dimensionDisplayPrecisionMm']==1;assert set(sheet['objectIds'])<=valid
         doc=ezdxf.read(io.StringIO(files[sheet['dxf']].decode('utf8')));audit=doc.audit();assert not audit.errors and not audit.fixes;assert doc.header['$INSUNITS']==4;lines=[]
         for entity in doc.modelspace():
@@ -120,7 +122,7 @@ def drawing_validation(files,project,registry,dimensions):
                 incoming_plans+=1
         sheets.append({'id':sheet['id'],'scale':sheet['scale'],'modelLines':len(lines),'dxfAuditErrors':0,'dxfAuditFixes':0})
     assert b'window.print()' in files['BIM-drawing-book.html'];assert dimension_count>0 and hatch_count>0 and hatch_containment>0
-    return {'status':'passed','reader':'lxml + ezdxf + Shapely','sheets':sheets,'crossFormatLines':line_count,'independentDimensions':dimension_count,'dimensionDisplayPrecisionMm':1,'dimensionMetadata':'unrounded source measurement','incomingStairPlanViews':incoming_plans,'independentStairHolePlanEdges':stair_hole_plan_edges,'hatchLines':hatch_count,'independentWallHatchContainmentChecks':hatch_containment,'printableBook':'A3 landscape HTML','projection':'wireframe-no-hidden-line-removal'}
+    return {'status':'passed','reader':'lxml + ezdxf + Shapely','sheets':sheets+room_reports,'roomPages':room_reports,'crossFormatLines':line_count,'independentDimensions':dimension_count,'dimensionDisplayPrecisionMm':1,'dimensionMetadata':'unrounded source measurement','incomingStairPlanViews':incoming_plans,'independentStairHolePlanEdges':stair_hole_plan_edges,'hatchLines':hatch_count,'independentWallHatchContainmentChecks':hatch_containment,'printableBook':'A3 landscape HTML','projection':'wireframe-no-hidden-line-removal'}
 
 def verify(directory):
     directory=pathlib.Path(directory);reader=load_reader();files,project,integrity=reader.read_delivery(directory/'bim-integrated-delivery.zip');case=json.loads((directory/'case.json').read_text());assert project==case['project'];quantities=json.loads(files['quantities.json']);registry=json.loads(files['ifc-guid-registry.json']);reg={r['objectId']:r for r in registry};objects={o['id']:o for o in case['objects']};rows={r['id']:r for r in quantities['rows']};assert objects.keys()==rows.keys()
@@ -168,7 +170,7 @@ def verify(directory):
     for stair in model.by_type('IfcStair'):
         parts=[item for r in stair.IsDecomposedBy for item in r.RelatedObjects];assert sum(p.is_a('IfcStairFlight') for p in parts)==2 and sum(p.is_a('IfcSlab') for p in parts)==1
     bcf_path=directory/'issues.bcfzip';bcf_path.write_bytes(files['issues.bcfzip']);bcf=reader.validate_bcf(bcf_path,{e.GlobalId for e in model.by_type('IfcRoot')})
-    schedules=reader.validate_schedules(files,project,registry,quantities);drawings=drawing_validation(files,project,registry,dimensions)
+    schedules=reader.validate_schedules(files,project,registry,quantities);drawings=drawing_validation(files,project,registry,dimensions,reader,case['projectKey'])
     spec=importlib.util.spec_from_file_location('integrated_spatial_reference',pathlib.Path(__file__).with_name('validate-bim-integrated-spatial.py'));spatial_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(spatial_module);engineering=json.loads((directory/'engineering-report.json').read_text());spatial=spatial_module.validate_integrated_spatial(project,engineering['spatial'])
     return {'kind':'integrated-bim-independent-acceptance','schemaVersion':1,'status':'passed','executedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'engineeringApproved':False,'projectId':project['id'],'sourceProjectSHA256':hashlib.sha256(files['project.tensorarchitect-building.json']).hexdigest(),'reader':{'ifc':'IfcOpenShell '+ifcopenshell.version,'geometry':'native OpenCascade manifold bodies, analytic volume / area; not tessellation','reference':'raw parameter formulas and Shapely / GEOS polygon offsets and subtraction'},'objects':len(objects),'physicalObjects':material_count,'representedProductChecks':len(checks),'ifcSchemaErrors':0,'ifcQuantityProducts':qto_count,'materialLayerRows':len(material_layers),'totals':quantities['totals'],'checks':checks,'stairVoids':hole_checks,'delivery':integrity,'bcf':bcf,'schedules':schedules,'drawings':drawings,'spatialIndependent':spatial,'limitations':['This is a fixed software acceptance model, not a project design or regulatory approval.','Material rates, density and carbon factors are explicitly declared assumptions; unknown unit rates and carbon factors remain null.','Physical quantities do not deduct intersections between different components.','Two-sided IFC stair cutters extend 10 mm beyond each host face; removed material uses the real slab thickness.','Drawings are measured coordination wireframes without hidden-line removal or native CAD associative dimensions.','Separate engineering reports retain their own association, assumptions and approval status.']}
 

@@ -1,0 +1,68 @@
+{
+  "claim": 7733670628,
+  "addendum": 7733701717,
+  "previousHead": "7e31527d613b16cfd49efa8f8d141a93b6d5bb96",
+  "previousFailure": "49523364630, reproduced: legacy sheet count rejected the added room pages",
+  "scope": "Generated integrated fixture; authored rings incl. holes, active room IDs, project and revision, mm DXF, A3 placement, cross-format text, net area and print source. Not professional receiving.",
+  "tolerances": {
+    "worldMm": 0.0001,
+    "areaM2": 1e-07,
+    "printedAreaM2": 0.000500001
+  },
+  "commands": {
+    "node scripts/validate-bim-integrated.mjs": {
+      "status": "passed",
+      "files": 33,
+      "sheets": 10,
+      "roomPages": [
+        {
+          "id": "BIM-rooms-L01-1",
+          "scale": 150,
+          "roomCount": 1,
+          "modelLines": 13,
+          "dxfAuditErrors": 0,
+          "dxfAuditFixes": 0,
+          "projection": "room-profile-xy"
+        },
+        {
+          "id": "BIM-rooms-L02-1",
+          "scale": 150,
+          "roomCount": 1,
+          "modelLines": 13,
+          "dxfAuditErrors": 0,
+          "dxfAuditFixes": 0,
+          "projection": "room-profile-xy"
+        },
+        {
+          "id": "BIM-rooms-L03-1",
+          "scale": 150,
+          "roomCount": 1,
+          "modelLines": 13,
+          "dxfAuditErrors": 0,
+          "dxfAuditFixes": 0,
+          "projection": "room-profile-xy"
+        }
+      ],
+      "coordinationLines": 12340,
+      "dimensions": 42,
+      "containedWallHatches": 2283
+    },
+    "python tests/project-acceptance/test_dxf_room_drawing_reader.py -v": {
+      "passed": 6
+    },
+    "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed*delivery.py' -v": {
+      "passed": 5
+    }
+  },
+  "negativeCases": [
+    "changed room hole with equal area",
+    "stale book",
+    "missing floor",
+    "wrong revision",
+    "changed DXF value",
+    "ineligible promotion",
+    "incorrect area"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
