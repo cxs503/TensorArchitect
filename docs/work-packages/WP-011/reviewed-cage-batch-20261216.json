@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-16",
+  "claim": "#52 comment 7751421647",
+  "base": "61b5a6a8c096385528689a4ac2c32f32d750e514",
+  "dependencyPR": 394,
+  "verifiedCI": {
+    "run": 49656221941,
+    "testedMerge": "a2c31a9acbdc2cade36396f76d150ee84059c890",
+    "passed": 2697,
+    "failed": 0,
+    "skipped": 0,
+    "artifact": 16933979346,
+    "artifactSHA256": "246c1c31e2bdad2398f6887f6f508866d7de87a6194ce7dc8bac9b1f3b3c56b9",
+    "workbenchArtifact": 16934829702,
+    "workbenchSHA256": "41c3cac22348eb8b0bb7c7506044540761e57e3926e9738c963712b31dae0bc2",
+    "zipCRC": "passed"
+  },
+  "local": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/structural/reviewed-coupled-member-demands.test.mjs",
+    "baselinePass": 15,
+    "extendedPass": 16,
+    "failed": 0,
+    "skipped": 0,
+    "planningCheck": "passed",
+    "planningRenderCheck": "passed",
+    "source": "recovered exact verified CI source distribution; native git remote DNS failure exit 128"
+  },
+  "revisions": [
+    {
+      "revision": 1,
+      "height": 3,
+      "diameter": 20,
+      "memberCount": 33,
+      "assigned": 32,
+      "counts": {
+        "missing-explicit-candidate": 1,
+        "blocked-biaxial": 31,
+        "editable-screened-cage-reference": 1
+      },
+      "massKg": 23.762885149953217,
+      "files": 7,
+      "manifestSHA256": "8ea7acde534522d61305334a6ce7ec579530431e8709fa08888fb58c7f7e4bb8",
+      "cant": {
+        "massKg": 23.762885149953217,
+        "barCount": 4,
+        "hoopCount": 6
+      }
+    },
+    {
+      "revision": 2,
+      "height": 3.2,
+      "diameter": 16,
+      "memberCount": 33,
+      "assigned": 32,
+      "counts": {
+        "missing-explicit-candidate": 1,
+        "blocked-biaxial": 31,
+        "editable-screened-cage-reference": 1
+      },
+      "massKg": 17.015498112279204,
+      "files": 7,
+      "manifestSHA256": "252e487db0decdd29f4c5d8bb9165cd39acb236a9f7a95f26ed4b4c49e427067",
+      "cant": {
+        "massKg": 17.015498112279204,
+        "barCount": 4,
+        "hoopCount": 6
+      }
+    }
+  ],
+  "checks": [
+    "132 simultaneous actions per revision",
+    "independent bar and hoop mass equation",
+    "DXF circle count",
+    "per-file bytes and SHA256",
+    "stale revision, duplicate and unknown assignment rejected",
+    "invalid section isolated without geometry output"
+  ],
+  "limits": "Actual public synthetic explicit four-storey solve; only 1/33 members passes the partial reference path, not a complete frame design. 31 biaxial blocked and 1 deliberately missing assignment; no IFC or native CAD editing acceptance, normative design, real project approval, merge or deployment. New exact CI pending."
+}

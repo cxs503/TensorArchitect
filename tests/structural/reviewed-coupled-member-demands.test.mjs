@@ -385,3 +385,35 @@ test('reviewed hoop coordinate maps canonicalize exact signed zero without chang
   }
  }
 });
+
+import {buildReviewedCageBatch} from '../../dist/core/structural-detailing/rc-reviewed-cage-batch.js';
+test('four-storey frame candidate batch enumerates all members and isolates blocked/missing candidates',async()=>{
+ let prior;
+ for(const [height,revision,diameter] of [[3,1,20],[3.2,2,16]]){
+  const {audit,request}=await extendedFourStorey(height,revision),combined=await solveMultiSurfaceLoadCombinations(request),{reviewed,current}=await reviewedForRc(audit,combined);
+  const assignments=audit.members.filter(m=>m.id!=='CN0_0_1').map(m=>{
+   const a=explicitBars(diameter),h=screenedHoopInputs(),from=audit.nodes.find(n=>n.id===m.from),to=audit.nodes.find(n=>n.id===m.to),L=Math.round(Math.hypot(...to.position.map((x,i)=>x-from.position[i]))*1e6);
+   h.hoops.stations.lastCenterUm=L-100000;
+   return {longitudinal:{...a,memberId:m.id,objectId:m.objectId},...h};
+  });
+  const q=await buildReviewedCageBatch(reviewed,current,assignments),r=q.report;
+  assert.equal(r.frameMemberCount,33);assert.equal(r.assignedMemberCount,32);assert.equal(r.coverage.length,33);assert.equal(r.engineeringApproved,false);
+  assert.equal(r.coverage.find(v=>v.memberId==='CN0_0_1').status,'missing-explicit-candidate');
+  assert.ok(r.coverage.some(v=>v.status==='blocked-biaxial'));
+  const successes=r.coverage.filter(v=>v.status==='editable-screened-cage-reference'),cant=successes.find(v=>v.memberId==='CANT');
+  assert.ok(cant);assert.equal(cant.barCount,4);assert.equal(r.referenceMemberCount,successes.length);assert.equal(r.coverage.reduce((n,v)=>n+v.actionCount,0),132);
+  assert.equal(q.files.length,5*successes.length+2);assert.equal(q.manifestSHA256,await hashJSON(q.manifest));
+  for(const f of q.files){assert.equal(f.sha256,await sha256(f.content));assert.equal(f.bytes,new TextEncoder().encode(f.content).length);}
+  for(const v of r.coverage){if(v.status!=='editable-screened-cage-reference'){assert.equal(v.nominalMassKg,null);assert.deepEqual(v.fileNames,[]);}}
+  const mass=successes.reduce((n,v)=>n+v.nominalMassKg,0);assert.ok(Math.abs(r.nominalMassKg-mass)<1e-9);
+  const expected=4*Math.PI*diameter**2/4*1900/1e9*7850+6*Math.PI*25*(2*(350+350-4*25)+2*Math.PI*25)/1e9*7850;assert.ok(Math.abs(cant.nominalMassKg-expected)<1e-9);
+  const dx=q.files.find(f=>f.name===cant.fileNames.find(n=>n.endsWith('section.dxf')));assert.equal(readCandidateEntities(dx.content).filter(e=>e.type==='CIRCLE').length,4);
+  const invalid=structuredClone(assignments.find(a=>a.longitudinal.memberId==='CANT'));invalid.longitudinal.section.widthMm=401;const isolated=await buildReviewedCageBatch(reviewed,current,[invalid]);assert.equal(isolated.report.coverage.find(v=>v.memberId==='CANT').status,'execution-error');assert.equal(isolated.files.length,2);
+  const cf=q.files.find(f=>f.name===cant.fileNames.find(n=>n.endsWith('calculation.json'))),calc=JSON.parse(cf.content);assert.equal(calc.bindingSHA256,cant.bindingSHA256);assert.equal(calc.sectionCheck.actions.length,4);
+  await assert.rejects(()=>buildReviewedCageBatch(reviewed,current,[assignments[0],assignments[0]]),/Duplicate/);
+  const wrong=structuredClone(assignments[0]);wrong.longitudinal.objectId='wrong';await assert.rejects(()=>buildReviewedCageBatch(reviewed,current,[wrong]),/Unknown/);
+  if(prior){assert.notEqual(q.manifestSHA256,prior.manifest);await assert.rejects(()=>buildReviewedCageBatch(prior.reviewed,current,assignments),/Stale/);}
+  console.log('Four-storey cage batch',JSON.stringify({revision,height,diameter,memberCount:r.frameMemberCount,assigned:r.assignedMemberCount,counts:Object.fromEntries([...new Set(r.coverage.map(v=>v.status))].map(s=>[s,r.coverage.filter(v=>v.status===s).length])),massKg:r.nominalMassKg,files:q.files.length,manifestSHA256:q.manifestSHA256,cant:{massKg:cant.nominalMassKg,barCount:cant.barCount,hoopCount:cant.hoopCount}}));
+  prior={reviewed,manifest:q.manifestSHA256};
+ }
+});
