@@ -1,0 +1,52 @@
+{
+  "base": "bec759272e6ec646f9340b551471c9d904af6405",
+  "method": "Actual fixed dependency isolated V8 nominal geometry and existing DXF exporter; async source replay not executed. Native git DNS128. First isolated loader failed TextEncoder missing; retried with UTF8 encoder.",
+  "results": [
+    {
+      "d": 20,
+      "pitch": 200,
+      "rings": 10,
+      "stations": [
+        100,
+        300,
+        500,
+        700,
+        900,
+        1100,
+        1300,
+        1500,
+        1700,
+        1900
+      ],
+      "circles": 4,
+      "sectionLines": 48,
+      "stationTamperRejected": true
+    },
+    {
+      "d": 16,
+      "pitch": 150,
+      "rings": 13,
+      "stations": [
+        100,
+        250,
+        400,
+        550,
+        700,
+        850,
+        1000,
+        1150,
+        1300,
+        1450,
+        1600,
+        1750,
+        1900
+      ],
+      "circles": 4,
+      "sectionLines": 48,
+      "stationTamperRejected": true
+    }
+  ],
+  "limitations": [
+    "Synthetic nominal cage reference only; no native CAD, IFC, structural approval or complete end-to-end execution."
+  ]
+}

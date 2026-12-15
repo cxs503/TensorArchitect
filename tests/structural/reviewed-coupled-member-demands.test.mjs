@@ -336,3 +336,28 @@ test('actual coupled member and selected cage have identical screened station la
   prior={reviewed,binding:q.bindingSHA256};
  }
 });
+
+import {renderScreenedCageReference,buildReviewedScreenedCageDrawings} from '../../dist/core/structural-detailing/rc-reviewed-screened-cage-drawing.js';
+test('nominal cage DXF preserves bar diameters and actual hoop stations',()=>{
+ for(const [diameter,pitch] of [[20,200],[16,150]]){
+  const g=cageFixture(diameter),c=assembleReviewedClosedCage(g,cageHoopInput(pitch)),d=renderScreenedCageReference(g,c,'SYNTHETIC');
+  const circles=readCandidateEntities(d.sectionDxf).filter(e=>e.type==='CIRCLE');
+  assert.equal(circles.length,4);assert.ok(circles.every(e=>+e[40]===diameter/2));
+  const lines=readCandidateEntities(d.elevationDxf).filter(e=>e.type==='LINE'&&+e[10]===+e[11]&&+e[10]>0&&+e[10]<g.lengthMm);
+  assert.equal(lines.length,c.rings.length);lines.forEach((e,i)=>assert.ok(Math.abs(+e[10]-c.rings[i].stationMm)<1e-7));
+  const bad=structuredClone(c);bad.rings[0].stationMm+=1;assert.throws(()=>renderScreenedCageReference(g,bad,'SYNTHETIC'),/station mismatch/);
+ }
+});
+test('reviewed screened cage reference files bind coupled input and refuse stale revision',async()=>{
+ let prior;
+ for(const [height,revision,diameter] of [[3,1,20],[3.2,2,16]]){
+  const {audit,request}=await extendedFourStorey(height,revision),combined=await solveMultiSurfaceLoadCombinations(request),{reviewed,current}=await reviewedForRc(audit,combined);
+  const input={longitudinal:explicitBars(diameter),...screenedHoopInputs()},q=await buildReviewedScreenedCageDrawings(reviewed,current,input);
+  assert.equal(q.status,'editable-screened-cage-reference');assert.equal(q.files.length,4);
+  assert.ok(q.files.find(f=>f.name==='elevation.dxf').content.includes(q.bindingSHA256));
+  assert.ok(q.files.find(f=>f.name==='cage-schedule.csv').content.includes(q.bindingSHA256));
+  if(prior){assert.notEqual(q.bindingSHA256,prior.binding);await assert.rejects(()=>buildReviewedScreenedCageDrawings(prior.reviewed,current,input),/Stale/);}
+  const blocked=structuredClone(input);blocked.mechanics.effectiveSteelStressMPa=.001;assert.deepEqual((await buildReviewedScreenedCageDrawings(reviewed,current,blocked)).files,[]);
+  prior={reviewed,binding:q.bindingSHA256};
+ }
+});
