@@ -400,6 +400,17 @@ test('four-storey frame candidate batch enumerates all members and isolates bloc
   assert.equal(r.frameMemberCount,33);assert.equal(r.assignedMemberCount,32);assert.equal(r.coverage.length,33);assert.equal(r.engineeringApproved,false);
   assert.equal(r.coverage.find(v=>v.memberId==='CN0_0_1').status,'missing-explicit-candidate');
   assert.ok(r.coverage.some(v=>v.status==='blocked-biaxial'));
+  const diagnostics=r.coverage.filter(v=>v.status==='blocked-biaxial').map(v=>v.biaxialDiagnostic);
+  assert.equal(diagnostics.length,31);assert.ok(diagnostics.every(Boolean));
+  for(const d of diagnostics){
+   assert.equal(d.actionCount,4);assert.equal(d.binding.sourceRevision,revision);assert.equal(d.bindingSHA256,await hashJSON(d.binding));
+   assert.equal(d.binding.actionSHA256,await hashJSON(d.actions));assert.equal(d.engineeringApproved,false);
+   for(const a of d.actions){
+    assert.equal(a.demand.axialKN,-a.frameActionsSI.N/1000);assert.equal(a.demand.momentXKNm,-a.frameActionsSI.My/1000||0);assert.equal(a.demand.momentYKNm,a.frameActionsSI.Mz/1000||0);
+    if(a.result.converged){const w=a.result.witness;for(const k of ['axialKN','momentXKNm','momentYKNm'])assert.ok(Math.abs(w[k]-a.demand[k])<=1.01e-8*Math.max(1,Math.abs(a.demand[k])));}
+   }
+  }
+  console.log('Biaxial diagnostic',JSON.stringify({revision,members:diagnostics.length,actions:diagnostics.reduce((n,v)=>n+v.actionCount,0),witnesses:diagnostics.reduce((n,v)=>n+v.witnessCount,0),complete:diagnostics.filter(v=>v.witnessCount===v.actionCount).length,maxResidual:Math.max(...diagnostics.flatMap(v=>v.actions.map(a=>a.result.maxScaledResidual)))}));
   const successes=r.coverage.filter(v=>v.status==='editable-screened-cage-reference'),cant=successes.find(v=>v.memberId==='CANT');
   assert.ok(cant);assert.equal(cant.barCount,4);assert.equal(r.referenceMemberCount,successes.length);assert.equal(r.coverage.reduce((n,v)=>n+v.actionCount,0),132);
   assert.equal(q.files.length,5*successes.length+2);assert.equal(q.manifestSHA256,await hashJSON(q.manifest));
