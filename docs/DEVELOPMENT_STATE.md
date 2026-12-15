@@ -1,5 +1,9 @@
 # Ongoing architectural design platform work
 
+## Integrated room sheet receiving (2026-12-15)
+
+#371 and #372, WP-005/006/016. The first DXF receiving fix exposed a second legacy count failure in CI 49523364630. Retain coordination checks and validate additional authored-room sheets against the editable model, their A3 HTML, SVG and 1:1 DXF. The integrated release fixture now requires all 27 prior names and 6 new names. Only the exact affected verifier and release paths were registered. Local plan and synthetic results are in docs/work-packages/WP-006/room-plan-receiving-20261215.json. No change to engineering eligibility. Exact CI and professional CAD receiving remain separate.
+
 ## Authored space key plans in the BIM drawing set (2026-12-15)
 
 Integration claim #371. WP-005/006, REQ-006/010/027/029, SCN-002/003/006. Added A3 SVG and editable 1:1 mm DXF companion sheets for active authored rooms, with per-level numbering, complete wrapped text, inner rings, geometry-only area, register rows and model-bound entity links. Existing coordination views and source records are retained. Six related suites passed 120 tests locally, including an independent DXF edit and reopen on synthetic data. See `docs/work-packages/WP-006/room-key-plans-20261215.json`. Missing room boundaries remain unresolved. No DWG, statutory area, project approval, deployment or acceptance credit. Next verify native CAD receiving and cross-discipline use after boundary review.
