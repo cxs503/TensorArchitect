@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-16",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "scope": "Public synthetic two-floor binary DXF repair and actual staged native BIM delivery. New implementation, not recovery of historical bytes.",
+  "claim": 7752847098,
+  "main": "6f2a3f6dad44b178a40dbba8cdd8d515f5096101",
+  "priorHead": "dc4d5224e6ba103b60d7a4eacc37be5e5b34e6b2",
+  "sourceArchive": {
+    "workflowRun": 49667578877,
+    "workbenchArtifact": 16940767430,
+    "outerAndInnerZipCRC": "passed",
+    "sourceReplay": "Archive of current main, two previous PR runtime patches and previous receiving test reconstructed, exact Git blob matches. Node 22.16.0, ezdxf 1.4.4. Native Git DNS error 128; not complete isolated worktree."
+  },
+  "oldCI": {
+    "run": 49660303132,
+    "artifact": 16936137892,
+    "crc": "passed",
+    "tests": 2696,
+    "pass": 2695,
+    "fail": 1,
+    "failedTest": "same-case signed hoop screening selects actual pitch and preserves end-distance refusal",
+    "mainRepairPR": 394,
+    "mainRun": 49667578877,
+    "mainPass": 2697,
+    "mainFail": 0
+  },
+  "verification": {
+    "before": {
+      "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_reviewed_floor_delivery.py",
+      "error": "KeyError: 'floorCoverage'",
+      "tests": 1,
+      "errors": 1
+    },
+    "after": {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed*delivery.py'",
+      "tests": 5,
+      "passed": 5,
+      "seconds": 11.381,
+      "planCheck": "passed (archive; PR scope not evaluated)",
+      "planRenderCheck": "passed (archive)"
+    },
+    "results": {
+      "previousLevelObjects": 6,
+      "newSourceAdmittedObjects": 6,
+      "fullIFCObjects": 12,
+      "quantityRowsForCurrentAdmission": 6,
+      "oldAndNewIDsDisjoint": true,
+      "IFCNativeImport": "passed",
+      "allGeneratedDXFAudits": "passed",
+      "previousModelSHA256Unchanged": true,
+      "staleBase": "rejected; no output directory",
+      "completeFloorCoverageClaimed": false,
+      "engineeringApproved": false
+    }
+  },
+  "testedBlobs": {
+    "dist/core/source-adapters/reviewed-floor-delivery.js": "2f84d3901e139305c6bc34691a8e91cd6917fc33",
+    "tests/project-acceptance/test_dxf_reviewed_floor_delivery.py": "348420879a15e441dc15e946e6c03e70f2099f25"
+  },
+  "limits": [
+    "Per-run coverage only; prior source maps are not automatically revalidated or carried forward as newly admitted.",
+    "Full IFC/CAD/CSV may contain other objects; only admitted-quantities.json and mapping describe current admission.",
+    "No real project receiving, cross-discipline coordination approval, deployment or exact updated PR CI."
+  ]
+}

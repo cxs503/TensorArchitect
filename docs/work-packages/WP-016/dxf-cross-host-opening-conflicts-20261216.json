@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-16",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7749806862",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "base": "a95cc020b3be20508f407ced9c8232b580f1f818",
+  "scope": "Public synthetic DXF, distinct host pairs on same selected directed room edge. Positive overlap above existing TOL; no physical door or wall approval, quantity deduction or cross-room connectivity.",
+  "fixture": {
+    "originalIntervalsM": [
+      [
+        1,
+        2.2
+      ],
+      [
+        1.5,
+        2.7
+      ]
+    ],
+    "expectedOverlapM": 0.7,
+    "revisedIntervalM": [
+      3,
+      4
+    ],
+    "expectedRevisedConflictCount": 0,
+    "duplicateWallCoverageRemains": true,
+    "sourceUnchanged": true,
+    "oldBindingRejected": true
+  },
+  "execution": {
+    "environment": "Public workbench artifact 16915060639, outer and inner ZIP CRC passed; nine direct/transitive source/test base blobs matched exact main. Native Git DNS failed exit 128; not a complete checkout.",
+    "preFix": "New test error KeyError: roomEdgeOpeningConflicts",
+    "commands": [
+      "python -m unittest discover -s tests/project-acceptance -p test_dxf_room_wall_opening_review.py -v",
+      "python -m unittest discover -s tests/project-acceptance -p test_dxf_room_wall_face_review.py -q",
+      "python -m unittest discover -s tests/project-acceptance -p test_dxf_opening_span_review.py -q",
+      "python -m unittest discover -s tests/project-acceptance -p test_dxf_boundary_candidates.py -q",
+      "npm run plan:check",
+      "npm run plan:render -- --check"
+    ],
+    "passed": [
+      5,
+      4,
+      5,
+      12
+    ],
+    "maxScalarErrorM": 4.440892098500626e-15,
+    "planningArchivePass": true,
+    "prScopeCheck": false,
+    "exactCI": "pending"
+  },
+  "testedBlobs": {
+    "scripts/project-acceptance/dxf-room-wall-opening-review.py": "72a9c36036220ce9fc1175a44ae8a85e14a38abd",
+    "tests/project-acceptance/test_dxf_room_wall_opening_review.py": "6530959da0d508911f484bcdf154278d2c5fb15b"
+  },
+  "limitations": [
+    "Same room edge only; sub-tolerance contacts not reported as positive overlaps.",
+    "No automatic wall matching, verified kind, vertical extent, real project or BIM approval.",
+    "Main CI failed on unrelated structural signed zero; PR394 owns fix."
+  ]
+}

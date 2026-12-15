@@ -67,6 +67,39 @@ def face_segment(strip, geom):
     return segment(face), segment(opposite)
 
 
+def cross_host_conflicts(rows):
+    """Compare intervals on the same directed, source-bound room edge.
+
+    Distinct CAD hosts can cover the same boundary. Keep their competing
+    opening witnesses separate; never merge the intervals or infer a door.
+    """
+    conflicts = []
+    for i, first in enumerate(rows):
+        for j in range(i+1, len(rows)):
+            second = rows[j]
+            if first['wallLinePaths'] == second['wallLinePaths']:
+                continue
+            for a in first['roomEdgeMatches']:
+                for b in second['roomEdgeMatches']:
+                    if (a['ringIndex'], a['edgeIndex']) != (b['ringIndex'], b['edgeIndex']):
+                        continue
+                    lo = max(a['intervalMetres'][0], b['intervalMetres'][0])
+                    hi = min(a['intervalMetres'][1], b['intervalMetres'][1])
+                    if hi-lo <= TOL:
+                        continue
+                    conflicts.append({'openingIndexes': [i, j],
+                                      'ringIndex': a['ringIndex'], 'edgeIndex': a['edgeIndex'],
+                                      'boundaryHandlePath': a['boundaryHandlePath'],
+                                      'boundarySegmentIndex': a['boundarySegmentIndex'],
+                                      'wallLinePaths': [first['wallLinePaths'], second['wallLinePaths']],
+                                      'jambLinePaths': [first['jambLinePaths'], second['jambLinePaths']],
+                                      'overlapIntervalMetres': [lo, hi], 'overlapLengthMetres': hi-lo})
+                    for row in (first, second):
+                        row.setdefault('localStatus', row['status'])
+                        row['status'] = 'cross-host-room-edge-conflict-review'
+    return conflicts
+
+
 def inspect(source, selection, selection_sha, projection, projection_sha,
             wall_selection, wall_sha, opening_selection, opening_sha,
             unit_evidence=None, evidence_sha=None):
@@ -123,10 +156,11 @@ def inspect(source, selection, selection_sha, projection, projection_sha,
                      'declaredKind': entry['declaredKind'], 'kindVerified': False, 'jambSourceLines': source_lines,
                      **geom, 'roomFaceEndpointsMetres': face, 'oppositeFaceEndpointsMetres': opposite,
                      'roomEdgeMatches': matches, 'status': status, 'reviewRequired': True})
+    conflicts = cross_host_conflicts(rows)
     return {**{k: report[k] for k in ('sourceSHA256', 'unitEvidenceSHA256', 'projectionEvidenceSHA256',
                                       'boundarySelectionSHA256', 'wallSelectionSHA256')},
             'openingSelectionSHA256': opening_sha, 'selectionSource': s['selectionSource'],
-            'roomWallReview': report, 'openingRecords': rows,
+            'roomWallReview': report, 'openingRecords': rows, 'roomEdgeOpeningConflicts': conflicts,
             'candidateOnly': True, 'intakeReady': False, 'engineeringApproved': False,
             'scope': 'Nominal continuous wall strip and full-thickness jamb pairs; local room-face intervals only. No opening cut, quantity deduction, height, kind verification, connectivity, story or BIM write.'}
 

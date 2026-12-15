@@ -64,6 +64,7 @@ const p=createBimProject({id:'PUBLIC-TWO-FLOORS',floorCount:2});p.spaces=[];p.wa
             def run(output,admit=ap,digest=None):return subprocess.run(['node',str(CLI),str(project),str(admit),digest or sha(admit),str(output),*map(str,pairs)],cwd=ROOT,capture_output=True,text=True)
             result=run(out);self.assertEqual(result.returncode,0,result.stderr)
             manifest=json.loads((out/'source-map.json').read_text());model=json.loads((out/'model.json').read_text());self.assertEqual(len(manifest['mapping']),12);self.assertEqual(model['revision'],base['revision']+1);self.assertFalse(manifest['engineeringApproved']);self.assertTrue(all(isinstance(o['sourceOmissions'],list) and o['unselectedBoundaryGeometry'] for o in manifest['omissions']))
+            self.assertNotIn('drawingOmissions',manifest)
             for f in manifest['files']:self.assertEqual(sha(out/f['name']),f['sha256'])
             q=json.loads((out/'admitted-quantities.json').read_text());rows={x['id']:x for x in q['rows']}
             maximum=0.;checks=0
@@ -128,6 +129,112 @@ const [model,ifc,out,dxf]=process.argv.slice(1);const p=normalizeBuildingProject
                 else:pairs[0].write_bytes(original+b'\n')
                 target=root/defect;bp=write('bad.json',bad)
                 self.assertNotEqual(run(target,bp,digest).returncode,0,defect);self.assertFalse(target.exists(),defect);pairs[0].write_bytes(original)
+            # Recompute the actual source report with a competing host/door; the
+            # previously admissible selected door must no longer reach BIM.
+            original_source=pairs[0];original_report=pairs[1]
+            original_bytes=original_source.read_bytes()
+            doc=ezdxf.readfile(original_source);block=doc.blocks.get('ROOM')
+            wall_data=json.loads((root/'0-wall.json').read_text())
+            opening_data=json.loads((root/'0-op.json').read_text())
+            prefix=wall_data['pairs'][0][0][:-1]
+            def path(a,b):return prefix+[block.add_line(a,b).dxf.handle]
+            host=[path((0,0),(6,0)),path((0,-.3),(6,-.3))]
+            jambs=[path((1.5,0),(1.5,-.3)),path((2.7,0),(2.7,-.3))]
+            wall_data['pairs'].append(host)
+            opening_data['openings'].append({'wallLinePaths':host,'jambLinePaths':jambs,'declaredKind':'door'})
+            def rebound(name,src):
+                bind={'sourceSHA256':sha(src),'unitEvidenceSHA256':None}
+                plane=write(name+'-plane.json',{**json.loads((root/'0-plane.json').read_text()),**bind})
+                bind['projectionEvidenceSHA256']=sha(plane)
+                sel=write(name+'-room.json',{**json.loads((root/'0-room.json').read_text()),**bind})
+                bind['boundarySelectionSHA256']=sha(sel)
+                wall=write(name+'-wall.json',{**wall_data,**bind});bind['wallSelectionSHA256']=sha(wall)
+                op=write(name+'-op.json',{**opening_data,**bind})
+                r=review.inspect(src,sel,sha(sel),plane,sha(plane),wall,sha(wall),op,sha(op))
+                rp=write(name+'-report.json',r)
+                decision=json.loads(json.dumps(admission))
+                decision['floors'][0].update(sourceSHA256=sha(src),reportSHA256=sha(rp))
+                return r,rp,decision
+            conflicting=root/'conflicting.dxf';doc.saveas(conflicting,fmt='bin')
+            r,rp,decision=rebound('conflicting',conflicting)
+            self.assertEqual(len(r['roomEdgeOpeningConflicts']),1)
+            self.assertAlmostEqual(r['roomEdgeOpeningConflicts'][0]['overlapLengthMetres'],.7)
+            self.assertEqual(r['openingRecords'][0]['status'],'cross-host-room-edge-conflict-review')
+            pairs[:2]=[conflicting,rp];bad=write('conflicting-admission.json',decision)
+            target=root/'conflict-delivery';result=run(target,bad)
+            self.assertNotEqual(result.returncode,0);self.assertIn('Opening must be explicitly typed on an admitted full-match host',result.stderr)
+            self.assertFalse(target.exists())
+            # The other floor is an independent explicit admission, not a
+            # successful partial result from the failed two-floor run.
+            isolated=json.loads(json.dumps(decision));isolated['floors']=isolated['floors'][1:]
+            pairs[:]=pairs[2:];isolated_path=write('isolated-admission.json',isolated)
+            isolated_out=root/'isolated-delivery';result=run(isolated_out,isolated_path)
+            self.assertEqual(result.returncode,0,result.stderr)
+            isolated_map=json.loads((isolated_out/'source-map.json').read_text())
+            self.assertEqual(len(isolated_map['mapping']),6)
+            self.assertTrue(all(x['objectId'].startswith('F1-') for x in isolated_map['mapping']))
+            isolated_index=json.loads((isolated_out/'BIM-drawings-index.json').read_text())
+            self.assertEqual(isolated_map['drawingOmissions'],isolated_index['omittedViews'])
+            self.assertEqual([(x['kind'],x['levelId'],x['reason']) for x in isolated_map['drawingOmissions']],[('plan',base['levels'][0]['id'],'empty-view')])
+            self.assertFalse(isolated_map['engineeringApproved'])
+            self.assertFalse(any(s['view']['kind']=='plan' and s['view']['levelId']==base['levels'][0]['id'] for s in isolated_index['sheets']))
+            # Correct only the competing jambs; the duplicate wall remains an
+            # explicit unadmitted candidate. Rebind every source-dependent input.
+            revised=ezdxf.readfile(conflicting)
+            for x,handles in zip((3.,4.),jambs):
+                j=revised.entitydb[handles[-1]];j.dxf.start=(x,0,0);j.dxf.end=(x,-.3,0)
+            fixed=root/'repaired.dxf';revised.saveas(fixed,fmt='bin')
+            r,rp,decision=rebound('repaired',fixed)
+            self.assertEqual(r['roomEdgeOpeningConflicts'],[])
+            self.assertTrue(any(x['multiplyCoveredMetres']>0 for x in r['roomWallReview']['edgeCoverage']))
+            pairs[:0]=[fixed,rp]
+            stale_out=root/'stale-conflict-delivery';self.assertNotEqual(run(stale_out,bad).returncode,0);self.assertFalse(stale_out.exists())
+            repaired_path=write('repaired-admission.json',decision);repaired_out=root/'repaired-delivery'
+            result=run(repaired_out,repaired_path);self.assertEqual(result.returncode,0,result.stderr)
+            repaired_map=json.loads((repaired_out/'source-map.json').read_text())
+            self.assertEqual(len(repaired_map['mapping']),12);self.assertFalse(repaired_map['engineeringApproved'])
+            self.assertNotIn('drawingOmissions',repaired_map)
+            self.assertEqual(repaired_map['omissions'][0]['walls'][0]['linePaths'],host)
+            self.assertEqual(repaired_map['omissions'][0]['openings'][0]['jambLinePaths'],jambs)
+            repaired_q=json.loads((repaired_out/'admitted-quantities.json').read_text())
+            repaired_rows={x['id']:x for x in repaired_q['rows']}
+            self.assertAlmostEqual(repaired_rows['F0-D']['area'],1.2*2.1)
+            self.assertAlmostEqual(repaired_rows['F0-W0']['netVolume'],6*.2*3.1-1.2*2.1*.2)
+            self.assertEqual(original_source.read_bytes(),original_bytes)
+            self.assertEqual(sha(original_report),admission['floors'][0]['reportSHA256'])
+            print('Cross-host source conflict: 0.7 m; no BIM delivery; other floor 6 objects; repaired explicit admission 12 objects, duplicate host omitted, stale binding refused')
+            # Continue the actual isolated output, not a fresh empty project.
+            # The prior level stays editable but is not newly source-admitted.
+            previous=isolated_out/'model.json';prev=json.loads(previous.read_text())
+            next_admission=json.loads(json.dumps(decision));next_admission['floors']=next_admission['floors'][:1]
+            next_admission.update(projectSHA256=sha(previous),projectRevision=prev['revision'])
+            staged_path=write('staged-admission.json',next_admission);staged_out=root/'staged-delivery'
+            def staged_run(target,admit):
+                return subprocess.run(['node',str(CLI),str(previous),str(admit),sha(admit),str(target),str(fixed),str(rp)],cwd=ROOT,capture_output=True,text=True)
+            result=staged_run(staged_out,staged_path);self.assertEqual(result.returncode,0,result.stderr)
+            staged=json.loads((staged_out/'source-map.json').read_text());staged_model=json.loads((staged_out/'model.json').read_text())
+            self.assertEqual(staged_model['revision'],prev['revision']+1)
+            self.assertEqual(staged['baseProjectSHA256'],sha(previous));self.assertEqual(staged['modelSHA256'],sha(staged_out/'model.json'))
+            old_ids={x['objectId'] for x in isolated_map['mapping']};new_ids={x['objectId'] for x in staged['mapping']}
+            self.assertEqual(len(old_ids),6);self.assertEqual(len(new_ids),6);self.assertFalse(old_ids&new_ids)
+            coverage={x['levelId']:x for x in staged['floorCoverage']}
+            self.assertEqual(set(coverage),{l['id'] for l in base['levels']})
+            self.assertEqual(coverage[base['levels'][0]['id']]['admissionState'],'selected-source-objects')
+            self.assertEqual(set(coverage[base['levels'][0]['id']]['admittedObjectIds']),new_ids)
+            self.assertEqual(coverage[base['levels'][1]['id']]['admissionState'],'not-admitted-this-run')
+            self.assertEqual(coverage[base['levels'][1]['id']]['admittedObjectIds'],[])
+            self.assertEqual(set(coverage[base['levels'][1]['id']]['otherModelObjectIds']),old_ids)
+            self.assertTrue(all(not x['completeFloorCoverageClaimed'] for x in coverage.values()))
+            self.assertFalse(staged['engineeringApproved']);self.assertNotIn('drawingOmissions',staged)
+            staged_q=json.loads((staged_out/'admitted-quantities.json').read_text());self.assertEqual({x['id'] for x in staged_q['rows']},new_ids)
+            full_ids=json.loads(node("""import fs from 'node:fs';import {importBIMIFC} from './dist/core/bim-exchange.js';import {listBimObjects} from './dist/core/bim-model.js';const r=importBIMIFC(fs.readFileSync(process.argv[1],'utf8'));if(r.validation.status!=='passed')throw Error('IFC receiving failed');console.log(JSON.stringify(listBimObjects(r.project).map(o=>o.id)));""",staged_out/'model.ifc'))
+            self.assertEqual(set(full_ids),old_ids|new_ids)
+            for sheet in json.loads((staged_out/'BIM-drawings-index.json').read_text())['sheets']:
+                self.assertFalse(ezdxf.readfile(staged_out/sheet['dxf']).audit().errors)
+            self.assertEqual(sha(previous),isolated_map['modelSHA256'])
+            stale=json.loads(json.dumps(next_admission));stale.update(projectSHA256=sha(project),projectRevision=base['revision'])
+            stale_stage=root/'stale-staged-delivery';self.assertNotEqual(staged_run(stale_stage,write('stale-stage.json',stale)).returncode,0);self.assertFalse(stale_stage.exists())
+            print('Staged source admission: 6 new source-bound, 6 prior model objects not re-admitted; full IFC 12; stale base rejected')
             print(f'2 reviewed floors, {len(rows)} admitted objects, {len(index["sheets"])} actual DXFs, {checks} independent scalars, max error {maximum:.17g}; {len(manifest["files"])} hashed files; 8 negative cases')
 
 

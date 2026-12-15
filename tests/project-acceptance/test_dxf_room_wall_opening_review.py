@@ -111,6 +111,40 @@ class RoomWallOpening(unittest.TestCase):
             self.assertAlmostEqual(a,b,places=8)
         self.assertTrue(all(x['extent']=='partial' for x in row['roomEdgeMatches']))
 
+    def test_cross_host_opening_overlap_repair(self):
+        d,f,o,h,w,e=self.fixture(fmt='bin')
+        block=d.blocks.get('ROOM')
+        def path(a,b):
+            return o[:-1]+[block.add_line(a,b).dxf.handle]
+        host=[path((-2,0),(8,0)),path((-2,-.3),(8,-.3))]
+        jambs=[path((1.5,0),(1.5,-.3)),path((2.7,0),(2.7,-.3))]
+        w.append(host)
+        e.append({'wallLinePaths':host,'jambLinePaths':jambs,'declaredKind':'door'})
+        d.saveas(f,fmt='bin'); original=f.read_bytes(); args=self.args(f,o,h,w,e)
+        r=review.inspect(*args); conflicts=r['roomEdgeOpeningConflicts']
+        self.assertEqual(len(conflicts),1)
+        c=conflicts[0]
+        self.assertEqual(c['openingIndexes'],[0,5])
+        self.assertEqual(c['wallLinePaths'],[w[0],host])
+        self.assertEqual(c['jambLinePaths'],[e[0]['jambLinePaths'],jambs])
+        self.assertEqual(c['boundaryHandlePath'],o)
+        self.assertAlmostEqual(c['overlapLengthMetres'],.7)
+        self.assertEqual(r['openingRecords'][0]['status'],'cross-host-room-edge-conflict-review')
+        self.assertEqual(r['openingRecords'][5]['localStatus'],'full-local-outside-face-review')
+        self.assertEqual(r['openingRecords'][1]['status'],'partial-local-outside-face-review')
+        self.assertFalse(r['intakeReady'])
+        changed=ezdxf.readfile(f)
+        for x,handles in zip((3.,4.),jambs):
+            j=changed.entitydb[handles[-1]];j.dxf.start=(x,0,0);j.dxf.end=(x,-.3,0)
+        new=self.root/'revised.dxf';changed.saveas(new,fmt='bin')
+        with self.assertRaises(ValueError):review.inspect(new,*args[1:])
+        revised=review.inspect(*self.args(new,o,h,w,e))
+        self.assertEqual(revised['roomEdgeOpeningConflicts'],[])
+        self.assertEqual(revised['openingRecords'][5]['status'],'full-local-outside-face-review')
+        self.assertAlmostEqual(revised['openingRecords'][5]['planWidthMetres'],1.)
+        self.assertTrue(any(x['multiplyCoveredMetres']>0 for x in revised['roomWallReview']['edgeCoverage']))
+        self.assertFalse(revised['engineeringApproved']);self.assertEqual(f.read_bytes(),original)
+
     def test_reject_invalid_selection_and_geometry(self):
         for defect in ('hidden','offplane','short','slanted','missing','reuse','wrong-host','reversed-host','overlap','touch','stale','kind'):
             with self.subTest(defect=defect):
