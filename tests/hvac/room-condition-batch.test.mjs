@@ -33,3 +33,18 @@ test('invalid room values, heating case, duplicate and foreign room or terminal 
 test('load change, forged receipt and model revision invalidate old result',async()=>{
  const x=await fixture(),y=await solve(x);x.conditions[0].rooms[0].internalSensibleW+=100;await assert.rejects(()=>verify(x,y),/stale/);const z=await solve(x);near(z.conditions[0].roomRows[0].sensibleW-y.conditions[0].roomRows[0].sensibleW,100);const forged=structuredClone(z);forged.conditions[0].coverage.totalRequiredFlowM3S=0;await assert.rejects(()=>verify(x,forged),/altered/);x.project.name+=' changed';await assert.rejects(()=>solve(x),/stale project/);
 });
+import {buildRoomConditionSchedules as schedules} from '../../dist/core/hvac/room-condition-batch.js';
+test('missing or invalid common supply preserves loads and independent conditions',async()=>{
+ for(const mutate of [c=>delete c.supply,c=>c.supply={...c.supply,relativeHumidity:2},c=>delete c.supply.sources.pressurePa]){
+  const x=await fixture();x.conditions[0].supply=structuredClone(x.conditions[0].supply);mutate(x.conditions[0]);const y=await solve(x),a=y.conditions[0],b=y.conditions[1];
+  assert.equal(a.supply,null);assert.ok(a.conditionIssues.length);assert.equal(a.coverage.loadCalculated,44);near(a.coverage.knownSensibleSubtotalW,38368);assert.equal(a.coverage.airflowCalculated,0);assert.equal(a.coverage.knownFlowSubtotalM3S,null);assert.equal(a.coverage.totalRequiredFlowM3S,null);assert.equal(a.completeRoomServiceFields,null);assert.ok(a.roomRows.every(r=>r.requiredFlowM3S===null&&r.issues.includes(a.conditionIssues[0])));assert.equal(b.coverage.handoffReady,44);near(b.coverage.knownSensibleSubtotalW,55968);await verify(x,y);
+ }
+});
+test('editable room and floor schedules keep unknown values blank and invalidate on revision',async()=>{
+ const x=await fixture();delete x.conditions[0].supply;const y=await solve(x),s=await schedules(x,y);
+ const parse=csv=>csv.trimStart().trimEnd().split('\r\n').map(line=>line.slice(1,-1).split('","'));
+ const r=parse(s.roomCSV),l=parse(s.levelCSV);assert.equal(r.length,89);assert.equal(l.length,11);assert.equal(r[1][9],'');assert.equal(r[1][10],'false');assert.ok(r[1][11].includes('missing:supply'));assert.equal(l[5][10],'');assert.equal(l[5][11],'');assert.ok(l[5][13].includes('missing:supply'));assert.ok(r.slice(1).every(row=>row[0]===s.association.projectSHA256&&row[1]===s.association.inputSHA256));assert.equal(s.readyForConstruction,false);
+ x.conditions[1].rooms[0].internalSensibleW+=100;await assert.rejects(()=>schedules(x,y),/stale/);const revised=await schedules(x,await solve(x));assert.notEqual(revised.association.inputSHA256,s.association.inputSHA256);const rr=parse(revised.roomCSV);near(Number(rr[45][7])-Number(r[45][7]),100);
+ if(process.env.ROOM_CONDITION_SCHEDULE_OUTPUT_DIR){const {writeFile}=await import('node:fs/promises'),{join}=await import('node:path');await writeFile(join(process.env.ROOM_CONDITION_SCHEDULE_OUTPUT_DIR,'rooms.csv'),s.roomCSV);await writeFile(join(process.env.ROOM_CONDITION_SCHEDULE_OUTPUT_DIR,'levels.csv'),s.levelCSV);}
+ console.log(JSON.stringify({roomRows:r.length-1,levelAndBuildingRows:l.length-1,blockedSupplyLoads:y.conditions[0].coverage.loadCalculated,blockedSupplyAirflow:y.conditions[0].coverage.airflowCalculated,independentPeakReady:y.conditions[1].coverage.handoffReady}));
+});
