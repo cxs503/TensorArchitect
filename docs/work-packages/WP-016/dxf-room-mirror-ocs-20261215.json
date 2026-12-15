@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-15",
+  "claim": 7737672366,
+  "baseSHA": "25ba831035c0648fcc8ca021b0c908afa86a7bac",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "classification": "New implementation; public synthetic only. Existing explicit LINE/LWPOLYLINE segment and INSERT paths reused.",
+  "artifact": {
+    "id": 16887905570,
+    "outerCRC": "pass",
+    "innerCRC": "pass",
+    "nativeGit": "exit 128 Could not resolve host: github.com",
+    "verifiedBaseBlobs": 7
+  },
+  "authoredBlobs": {
+    "scripts/project-acceptance/dxf-spatial-candidates.py": {
+      "sha": "97e084b86d15ffb453bad8ac7bed115b2e9b0076",
+      "bytes": 16419
+    },
+    "tests/project-acceptance/test_dxf_boundary_candidates.py": {
+      "sha": "826e7e7ce544ce21c0808e7e20cf46a3825efc69",
+      "bytes": 18258
+    }
+  },
+  "runtime": "ezdxf 1.4.4, Shapely 2.1.2",
+  "before": {
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_boundary_candidates.py' -v",
+    "ran": 12,
+    "failures": 1,
+    "errors": 1,
+    "errorsObserved": [
+      "Selected instance absent or unsupported",
+      "curved not found in non-default extrusion or thickness"
+    ]
+  },
+  "after": {
+    "boundary": 12,
+    "spatial": 7,
+    "roomArea": 8,
+    "roomLabel": 6,
+    "totalPassed": 33,
+    "commands": "python -m unittest discover -s tests/project-acceptance -p '<test module filename>' -v",
+    "planning": "plan:check and plan:render -- --check passed in extracted archive; exact PR scope gate pending"
+  },
+  "fullDiscovery": {
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v",
+    "status": "timed out at 45 s; 127 ok lines before termination, other errors/failures observed (ceiling receipt, footprint CLI, jamb import, archive and several reviewed delivery checks); no full pass or causal attribution claimed"
+  },
+  "independentReference": {
+    "ocs": "(x,y,z) -> (-x,y,-z), followed by explicit block base offset and signed scales",
+    "initialAreasM2": [
+      36,
+      36
+    ],
+    "editedAreasM2": [
+      18,
+      36
+    ],
+    "initialPerimeterM": 24,
+    "sourceUnchanged": true,
+    "staleSourceRejected": true,
+    "staleEndpointWitnessRejected": true,
+    "curveAndTiltedExtrusionQuarantined": true
+  },
+  "limitations": [
+    "Supports only straight zero-width LWPOLYLINE with default or exactly negative-Z extrusion; other nondefault extrusion including INSERT remains rejected.",
+    "Does not infer physical walls, doors, connectivity or quantities; candidate only. No real project material or formal acceptance.",
+    "Existing discovery entry; exact full CI and integration registration/production handoff for owner."
+  ]
+}

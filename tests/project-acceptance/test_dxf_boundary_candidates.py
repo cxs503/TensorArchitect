@@ -222,6 +222,61 @@ class BoundaryCandidates(unittest.TestCase):
             self.assertEqual([row['handlePath'] for row in report['records'] if row['type']=='LINE'],
                              [[good.dxf.handle,line.dxf.handle]])
 
+    def test_mirrored_insert_negative_z_ocs_native_segments_and_revision(self):
+        doc = self.doc()
+        b = doc.blocks.new('OCS_ROOM', base_point=(1,2,0))
+        # -Z OCS maps (x,y,z) to (-x,y,-z) before INSERT scaling.
+        lw = b.add_lwpolyline([(-1,2),(-4,2),(-4,4)], dxfattribs={'extrusion':(0,0,-1)})
+        top = b.add_line((4,4),(1,4))
+        left = b.add_line((1,4),(1,2))
+        m = doc.modelspace()
+        first = m.add_blockref('OCS_ROOM',(10,20,3),dxfattribs={'xscale':-2,'yscale':3})
+        second = m.add_blockref('OCS_ROOM',(30,20,3),dxfattribs={'xscale':2,'yscale':3})
+        # Explicit native segment witnesses calculated independently of ezdxf transforms.
+        def args_for(path, ref, x, scale):
+            a, b, c, d = [x,0], [x+3*scale,0], [x+3*scale,6], [x,6]
+            def seg(entity, index, p, q):
+                return {'handlePath':[ref.dxf.handle,entity.dxf.handle], 'segmentIndex':index,
+                        'interval':[0,1], 'expectedEndpointsMetres':[p,q]}
+            return self.args(path,[seg(lw,0,a,b),seg(lw,1,b,c),seg(top,0,c,d),seg(left,0,d,a)])
+        source = self.save(doc)
+        args = args_for(source, first, 0, -2)
+        r = boundary.inspect(*args)
+        self.assertAlmostEqual(r['netAreaM2'],36)
+        self.assertAlmostEqual(r['perimeterM'],24)
+        self.assertEqual(len(r['rings'][0]['edges']),4)
+        lw_edges = [e for e in r['rings'][0]['edges'] if e['handlePath'][-1]==lw.dxf.handle]
+        self.assertEqual({e['segmentIndex'] for e in lw_edges},{0,1})
+        for e in lw_edges:
+            for world, uv in zip(e['nativeSegmentWorldMetres'],e['expectedEndpointsMetres']):
+                self.assertEqual(world,[uv[0]+10,uv[1]+20,3])
+        self.assertFalse(r['intakeReady']); self.assertFalse(r['engineeringApproved'])
+        self.assertAlmostEqual(boundary.inspect(*args_for(source,second,20,2))['netAreaM2'],36)
+        original = source.read_bytes()
+        edited = ezdxf.readfile(source)
+        edited.entitydb[first.dxf.handle].dxf.xscale = -1
+        new = self.save(edited,'mirrored-edited.dxf',fmt='bin')
+        self.assertEqual(source.read_bytes(),original)
+        # Recreate the original sidecars because args_for writes the same filenames.
+        args = args_for(source,first,0,-2)
+        with self.assertRaisesRegex(ValueError,'SHA256 mismatch'):
+            boundary.inspect(new,*args[1:])
+        with self.assertRaisesRegex(ValueError,'endpoint mismatch'):
+            boundary.inspect(*args_for(new,first,0,-2))
+        self.assertAlmostEqual(boundary.inspect(*args_for(new,first,0,-1))['netAreaM2'],18)
+        self.assertAlmostEqual(boundary.inspect(*args_for(new,second,20,2))['netAreaM2'],36)
+
+    def test_mirrored_ocs_curves_and_other_extrusions_stay_quarantined(self):
+        doc = self.doc(); m = doc.modelspace()
+        curved = m.add_lwpolyline([(0,0,1),(2,0,0)],format='xyb',dxfattribs={'extrusion':(0,0,-1)})
+        other = m.add_lwpolyline([(0,0),(2,0)],dxfattribs={'extrusion':(0,1,0)})
+        good = m.add_line((0,0),(1,0))
+        r = boundary._spatial.inspect(self.save(doc))
+        omissions = {x['handlePath'][-1]:x['reason'] for x in r['omissions']}
+        self.assertIn('curved',omissions[curved.dxf.handle])
+        self.assertIn('extrusion',omissions[other.dxf.handle])
+        self.assertEqual([x['handlePath'] for x in r['records']],[[good.dxf.handle]])
+
     def test_unselected_supported_hole_is_visible_separately_from_source_omissions(self):
         doc, outer, hole = self.fixture()
         path = self.save(doc)

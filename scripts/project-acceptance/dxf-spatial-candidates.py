@@ -190,7 +190,10 @@ def inspect(path, unit_evidence=None, evidence_sha256=None, projection=None, pro
             children = None
             try:
                 check_fields(e)
-                if ((d.is_supported('extrusion') and tuple(d.extrusion) != (0, 0, 1)) or
+                # Only straight lightweight polylines gain the explicit -Z OCS case.
+                # Other entity types and tilted extrusion remain outside this reviewed subset.
+                allowed_extrusion = ((0, 0, 1), (0, 0, -1)) if kind == 'LWPOLYLINE' else ((0, 0, 1),)
+                if ((d.is_supported('extrusion') and tuple(d.extrusion) not in allowed_extrusion) or
                         (d.is_supported('thickness') and d.thickness != 0)):
                     raise Rejected('non-default extrusion or thickness')
                 if kind == 'INSERT':
@@ -228,7 +231,9 @@ def inspect(path, unit_evidence=None, evidence_sha256=None, projection=None, pro
                             raise Rejected('non-finite lightweight polyline field')
                         if s or t or b:
                             raise Rejected('curved or wide lightweight polyline')
-                        vertices.append(point((x, y, d.elevation), transforms))
+                        # Native vertices are OCS, not block/world coordinates. Convert before
+                        # composing the containing INSERT transforms; preserve native segment order.
+                        vertices.append(point(e.ocs().to_wcs(Vec3(x, y, d.elevation)), transforms))
                     emit(base, {'closed': bool(e.closed), 'pointsMetres': vertices})
                 elif kind == 'POLYLINE':
                     if not e.is_3d_polyline or d.flags not in (8, 9):
