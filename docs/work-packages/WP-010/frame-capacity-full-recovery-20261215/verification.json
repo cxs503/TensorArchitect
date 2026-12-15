@@ -1,0 +1,61 @@
+{
+  "historicalHead": "1bd1e2d623024bd5204cd7e52bc4882e552d9476",
+  "historicalBase": "76b79db7b5bbb98ff2a071dd832228d03c2ebc6a",
+  "workbenchArtifact": 16678815592,
+  "workbenchSHA256": "3ee202e2eb2b070f49289d1593bc90aaa6e40a48bc16eff4d04e5f5249fd5d5d",
+  "node": "v22.16.0",
+  "firstFailure": {
+    "exit": 1,
+    "message": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js",
+    "resolution": "extract separately pinned source-vendor archive from same historical CI artifact"
+  },
+  "verification": {
+    "manifestSHA256": "bfac5bb42017a904951ed6038c53574f0f12893e8370bc6ca94ccfc04dbac3f9",
+    "ifcSHA256": "fddab61b6b10154856df7c7d8864c230c5dfebc85dd2eafc65a240476705c182",
+    "verifiedMembers": 494,
+    "verifiedBytes": 67119640,
+    "archiveSHA256": "3aa86410ee47ed8232de5556da8b1daffbac66c451fb9efe4d7f5ceb9ab57342",
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  },
+  "repeatArchiveByteEqual": true,
+  "cad": {
+    "manifest_entries": 494,
+    "verified_entries": 494,
+    "missing_entries": 0,
+    "dxf_count": 223,
+    "dxf_entity_count": 108088,
+    "edit_reopen_pass": 223,
+    "audit_errors": 0,
+    "audit_fixes": 0,
+    "insunits": {
+      "4": 223
+    },
+    "entity_types": {
+      "LINE": 70237,
+      "TEXT": 37851
+    },
+    "ezdxf": "1.4.4",
+    "ifc_edit_verified": false
+  },
+  "negativeChecks": [
+    {
+      "target": "manifest.json",
+      "rejected": true,
+      "message": "historical manifest mismatch"
+    },
+    {
+      "target": "README.txt",
+      "rejected": true,
+      "message": "member mismatch: README.txt"
+    },
+    {
+      "target": "wrong-workbench",
+      "rejected": true,
+      "message": "workbench digest mismatch",
+      "outputExists": false
+    }
+  ],
+  "originalFourInputMembersByteEqual": true,
+  "scope": "Public synthetic historical fixture only; no real project approval, IFC application receiving, full local root tests, or shared CI registration."
+}

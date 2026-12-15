@@ -1,0 +1,4488 @@
+{
+  "nodes": {
+    "value": [
+      {
+        "id": "N-0-0-0",
+        "position": [
+          14,
+          14,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-0-1",
+        "position": [
+          14,
+          18,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-0-2",
+        "position": [
+          14,
+          22,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-0-3",
+        "position": [
+          14,
+          26,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-1-0",
+        "position": [
+          18,
+          14,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-1-1",
+        "position": [
+          18,
+          18,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-1-2",
+        "position": [
+          18,
+          22,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-1-3",
+        "position": [
+          18,
+          26,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-2-0",
+        "position": [
+          22,
+          14,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-2-1",
+        "position": [
+          22,
+          18,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-2-2",
+        "position": [
+          22,
+          22,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-2-3",
+        "position": [
+          22,
+          26,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-3-0",
+        "position": [
+          26,
+          14,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-3-1",
+        "position": [
+          26,
+          18,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-3-2",
+        "position": [
+          26,
+          22,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-0-3-3",
+        "position": [
+          26,
+          26,
+          0
+        ],
+        "restraints": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "id": "N-1-0-0",
+        "position": [
+          14,
+          14,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-0-1",
+        "position": [
+          14,
+          18,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-0-2",
+        "position": [
+          14,
+          22,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-0-3",
+        "position": [
+          14,
+          26,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-1-0",
+        "position": [
+          18,
+          14,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-1-1",
+        "position": [
+          18,
+          18,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-1-2",
+        "position": [
+          18,
+          22,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-1-3",
+        "position": [
+          18,
+          26,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-2-0",
+        "position": [
+          22,
+          14,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-2-1",
+        "position": [
+          22,
+          18,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-2-2",
+        "position": [
+          22,
+          22,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-2-3",
+        "position": [
+          22,
+          26,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-3-0",
+        "position": [
+          26,
+          14,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-3-1",
+        "position": [
+          26,
+          18,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-3-2",
+        "position": [
+          26,
+          22,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-1-3-3",
+        "position": [
+          26,
+          26,
+          3.6
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-0-0",
+        "position": [
+          14,
+          14,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-0-1",
+        "position": [
+          14,
+          18,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-0-2",
+        "position": [
+          14,
+          22,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-0-3",
+        "position": [
+          14,
+          26,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-1-0",
+        "position": [
+          18,
+          14,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-1-1",
+        "position": [
+          18,
+          18,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-1-2",
+        "position": [
+          18,
+          22,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-1-3",
+        "position": [
+          18,
+          26,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-2-0",
+        "position": [
+          22,
+          14,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-2-1",
+        "position": [
+          22,
+          18,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-2-2",
+        "position": [
+          22,
+          22,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-2-3",
+        "position": [
+          22,
+          26,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-3-0",
+        "position": [
+          26,
+          14,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-3-1",
+        "position": [
+          26,
+          18,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-3-2",
+        "position": [
+          26,
+          22,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-2-3-3",
+        "position": [
+          26,
+          26,
+          7.2
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-0-0",
+        "position": [
+          14,
+          14,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-0-1",
+        "position": [
+          14,
+          18,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-0-2",
+        "position": [
+          14,
+          22,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-0-3",
+        "position": [
+          14,
+          26,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-1-0",
+        "position": [
+          18,
+          14,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-1-1",
+        "position": [
+          18,
+          18,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-1-2",
+        "position": [
+          18,
+          22,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-1-3",
+        "position": [
+          18,
+          26,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-2-0",
+        "position": [
+          22,
+          14,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-2-1",
+        "position": [
+          22,
+          18,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-2-2",
+        "position": [
+          22,
+          22,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-2-3",
+        "position": [
+          22,
+          26,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-3-0",
+        "position": [
+          26,
+          14,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-3-1",
+        "position": [
+          26,
+          18,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-3-2",
+        "position": [
+          26,
+          22,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-3-3-3",
+        "position": [
+          26,
+          26,
+          10.8
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-0-0",
+        "position": [
+          14,
+          14,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-0-1",
+        "position": [
+          14,
+          18,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-0-2",
+        "position": [
+          14,
+          22,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-0-3",
+        "position": [
+          14,
+          26,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-1-0",
+        "position": [
+          18,
+          14,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-1-1",
+        "position": [
+          18,
+          18,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-1-2",
+        "position": [
+          18,
+          22,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-1-3",
+        "position": [
+          18,
+          26,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-2-0",
+        "position": [
+          22,
+          14,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-2-1",
+        "position": [
+          22,
+          18,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-2-2",
+        "position": [
+          22,
+          22,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-2-3",
+        "position": [
+          22,
+          26,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-3-0",
+        "position": [
+          26,
+          14,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-3-1",
+        "position": [
+          26,
+          18,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-3-2",
+        "position": [
+          26,
+          22,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "id": "N-4-3-3",
+        "position": [
+          26,
+          26,
+          14.4
+        ],
+        "restraints": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      }
+    ],
+    "status": "provisional",
+    "source": "Synthetic explicit nodes"
+  },
+  "memberAssignments": {
+    "value": [
+      {
+        "id": "M-N-0-0-0-N-1-0-0",
+        "objectId": "BIM-N-0-0-0-N-1-0-0",
+        "from": "N-0-0-0",
+        "to": "N-1-0-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-0-0-N-1-1-0",
+        "objectId": "BIM-N-1-0-0-N-1-1-0",
+        "from": "N-1-0-0",
+        "to": "N-1-1-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-0-0-N-1-0-1",
+        "objectId": "BIM-N-1-0-0-N-1-0-1",
+        "from": "N-1-0-0",
+        "to": "N-1-0-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-0-1-N-1-0-1",
+        "objectId": "BIM-N-0-0-1-N-1-0-1",
+        "from": "N-0-0-1",
+        "to": "N-1-0-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-0-1-N-1-1-1",
+        "objectId": "BIM-N-1-0-1-N-1-1-1",
+        "from": "N-1-0-1",
+        "to": "N-1-1-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-0-1-N-1-0-2",
+        "objectId": "BIM-N-1-0-1-N-1-0-2",
+        "from": "N-1-0-1",
+        "to": "N-1-0-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-0-2-N-1-0-2",
+        "objectId": "BIM-N-0-0-2-N-1-0-2",
+        "from": "N-0-0-2",
+        "to": "N-1-0-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-0-2-N-1-1-2",
+        "objectId": "BIM-N-1-0-2-N-1-1-2",
+        "from": "N-1-0-2",
+        "to": "N-1-1-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-0-2-N-1-0-3",
+        "objectId": "BIM-N-1-0-2-N-1-0-3",
+        "from": "N-1-0-2",
+        "to": "N-1-0-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-0-3-N-1-0-3",
+        "objectId": "BIM-N-0-0-3-N-1-0-3",
+        "from": "N-0-0-3",
+        "to": "N-1-0-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-0-3-N-1-1-3",
+        "objectId": "BIM-N-1-0-3-N-1-1-3",
+        "from": "N-1-0-3",
+        "to": "N-1-1-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-1-0-N-1-1-0",
+        "objectId": "BIM-N-0-1-0-N-1-1-0",
+        "from": "N-0-1-0",
+        "to": "N-1-1-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-1-0-N-1-2-0",
+        "objectId": "BIM-N-1-1-0-N-1-2-0",
+        "from": "N-1-1-0",
+        "to": "N-1-2-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-1-0-N-1-1-1",
+        "objectId": "BIM-N-1-1-0-N-1-1-1",
+        "from": "N-1-1-0",
+        "to": "N-1-1-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-1-1-N-1-1-1",
+        "objectId": "BIM-N-0-1-1-N-1-1-1",
+        "from": "N-0-1-1",
+        "to": "N-1-1-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-1-1-N-1-2-1",
+        "objectId": "BIM-N-1-1-1-N-1-2-1",
+        "from": "N-1-1-1",
+        "to": "N-1-2-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-1-1-N-1-1-2",
+        "objectId": "BIM-N-1-1-1-N-1-1-2",
+        "from": "N-1-1-1",
+        "to": "N-1-1-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-1-2-N-1-1-2",
+        "objectId": "BIM-N-0-1-2-N-1-1-2",
+        "from": "N-0-1-2",
+        "to": "N-1-1-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-1-2-N-1-2-2",
+        "objectId": "BIM-N-1-1-2-N-1-2-2",
+        "from": "N-1-1-2",
+        "to": "N-1-2-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-1-2-N-1-1-3",
+        "objectId": "BIM-N-1-1-2-N-1-1-3",
+        "from": "N-1-1-2",
+        "to": "N-1-1-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-1-3-N-1-1-3",
+        "objectId": "BIM-N-0-1-3-N-1-1-3",
+        "from": "N-0-1-3",
+        "to": "N-1-1-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-1-3-N-1-2-3",
+        "objectId": "BIM-N-1-1-3-N-1-2-3",
+        "from": "N-1-1-3",
+        "to": "N-1-2-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-2-0-N-1-2-0",
+        "objectId": "BIM-N-0-2-0-N-1-2-0",
+        "from": "N-0-2-0",
+        "to": "N-1-2-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-2-0-N-1-3-0",
+        "objectId": "BIM-N-1-2-0-N-1-3-0",
+        "from": "N-1-2-0",
+        "to": "N-1-3-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-2-0-N-1-2-1",
+        "objectId": "BIM-N-1-2-0-N-1-2-1",
+        "from": "N-1-2-0",
+        "to": "N-1-2-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-2-1-N-1-2-1",
+        "objectId": "BIM-N-0-2-1-N-1-2-1",
+        "from": "N-0-2-1",
+        "to": "N-1-2-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-2-1-N-1-3-1",
+        "objectId": "BIM-N-1-2-1-N-1-3-1",
+        "from": "N-1-2-1",
+        "to": "N-1-3-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-2-1-N-1-2-2",
+        "objectId": "BIM-N-1-2-1-N-1-2-2",
+        "from": "N-1-2-1",
+        "to": "N-1-2-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-2-2-N-1-2-2",
+        "objectId": "BIM-N-0-2-2-N-1-2-2",
+        "from": "N-0-2-2",
+        "to": "N-1-2-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-2-2-N-1-3-2",
+        "objectId": "BIM-N-1-2-2-N-1-3-2",
+        "from": "N-1-2-2",
+        "to": "N-1-3-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-2-2-N-1-2-3",
+        "objectId": "BIM-N-1-2-2-N-1-2-3",
+        "from": "N-1-2-2",
+        "to": "N-1-2-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-2-3-N-1-2-3",
+        "objectId": "BIM-N-0-2-3-N-1-2-3",
+        "from": "N-0-2-3",
+        "to": "N-1-2-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-2-3-N-1-3-3",
+        "objectId": "BIM-N-1-2-3-N-1-3-3",
+        "from": "N-1-2-3",
+        "to": "N-1-3-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-3-0-N-1-3-0",
+        "objectId": "BIM-N-0-3-0-N-1-3-0",
+        "from": "N-0-3-0",
+        "to": "N-1-3-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-3-0-N-1-3-1",
+        "objectId": "BIM-N-1-3-0-N-1-3-1",
+        "from": "N-1-3-0",
+        "to": "N-1-3-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-3-1-N-1-3-1",
+        "objectId": "BIM-N-0-3-1-N-1-3-1",
+        "from": "N-0-3-1",
+        "to": "N-1-3-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-3-1-N-1-3-2",
+        "objectId": "BIM-N-1-3-1-N-1-3-2",
+        "from": "N-1-3-1",
+        "to": "N-1-3-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-3-2-N-1-3-2",
+        "objectId": "BIM-N-0-3-2-N-1-3-2",
+        "from": "N-0-3-2",
+        "to": "N-1-3-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-3-2-N-1-3-3",
+        "objectId": "BIM-N-1-3-2-N-1-3-3",
+        "from": "N-1-3-2",
+        "to": "N-1-3-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-0-3-3-N-1-3-3",
+        "objectId": "BIM-N-0-3-3-N-1-3-3",
+        "from": "N-0-3-3",
+        "to": "N-1-3-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-0-0-N-2-0-0",
+        "objectId": "BIM-N-1-0-0-N-2-0-0",
+        "from": "N-1-0-0",
+        "to": "N-2-0-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-0-0-N-2-1-0",
+        "objectId": "BIM-N-2-0-0-N-2-1-0",
+        "from": "N-2-0-0",
+        "to": "N-2-1-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-0-0-N-2-0-1",
+        "objectId": "BIM-N-2-0-0-N-2-0-1",
+        "from": "N-2-0-0",
+        "to": "N-2-0-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-0-1-N-2-0-1",
+        "objectId": "BIM-N-1-0-1-N-2-0-1",
+        "from": "N-1-0-1",
+        "to": "N-2-0-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-0-1-N-2-1-1",
+        "objectId": "BIM-N-2-0-1-N-2-1-1",
+        "from": "N-2-0-1",
+        "to": "N-2-1-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-0-1-N-2-0-2",
+        "objectId": "BIM-N-2-0-1-N-2-0-2",
+        "from": "N-2-0-1",
+        "to": "N-2-0-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-0-2-N-2-0-2",
+        "objectId": "BIM-N-1-0-2-N-2-0-2",
+        "from": "N-1-0-2",
+        "to": "N-2-0-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-0-2-N-2-1-2",
+        "objectId": "BIM-N-2-0-2-N-2-1-2",
+        "from": "N-2-0-2",
+        "to": "N-2-1-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-0-2-N-2-0-3",
+        "objectId": "BIM-N-2-0-2-N-2-0-3",
+        "from": "N-2-0-2",
+        "to": "N-2-0-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-0-3-N-2-0-3",
+        "objectId": "BIM-N-1-0-3-N-2-0-3",
+        "from": "N-1-0-3",
+        "to": "N-2-0-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-0-3-N-2-1-3",
+        "objectId": "BIM-N-2-0-3-N-2-1-3",
+        "from": "N-2-0-3",
+        "to": "N-2-1-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-1-0-N-2-1-0",
+        "objectId": "BIM-N-1-1-0-N-2-1-0",
+        "from": "N-1-1-0",
+        "to": "N-2-1-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-1-0-N-2-2-0",
+        "objectId": "BIM-N-2-1-0-N-2-2-0",
+        "from": "N-2-1-0",
+        "to": "N-2-2-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-1-0-N-2-1-1",
+        "objectId": "BIM-N-2-1-0-N-2-1-1",
+        "from": "N-2-1-0",
+        "to": "N-2-1-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-1-1-N-2-1-1",
+        "objectId": "BIM-N-1-1-1-N-2-1-1",
+        "from": "N-1-1-1",
+        "to": "N-2-1-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-1-1-N-2-2-1",
+        "objectId": "BIM-N-2-1-1-N-2-2-1",
+        "from": "N-2-1-1",
+        "to": "N-2-2-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-1-1-N-2-1-2",
+        "objectId": "BIM-N-2-1-1-N-2-1-2",
+        "from": "N-2-1-1",
+        "to": "N-2-1-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-1-2-N-2-1-2",
+        "objectId": "BIM-N-1-1-2-N-2-1-2",
+        "from": "N-1-1-2",
+        "to": "N-2-1-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-1-2-N-2-2-2",
+        "objectId": "BIM-N-2-1-2-N-2-2-2",
+        "from": "N-2-1-2",
+        "to": "N-2-2-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-1-2-N-2-1-3",
+        "objectId": "BIM-N-2-1-2-N-2-1-3",
+        "from": "N-2-1-2",
+        "to": "N-2-1-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-1-3-N-2-1-3",
+        "objectId": "BIM-N-1-1-3-N-2-1-3",
+        "from": "N-1-1-3",
+        "to": "N-2-1-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-1-3-N-2-2-3",
+        "objectId": "BIM-N-2-1-3-N-2-2-3",
+        "from": "N-2-1-3",
+        "to": "N-2-2-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-2-0-N-2-2-0",
+        "objectId": "BIM-N-1-2-0-N-2-2-0",
+        "from": "N-1-2-0",
+        "to": "N-2-2-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-2-0-N-2-3-0",
+        "objectId": "BIM-N-2-2-0-N-2-3-0",
+        "from": "N-2-2-0",
+        "to": "N-2-3-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-2-0-N-2-2-1",
+        "objectId": "BIM-N-2-2-0-N-2-2-1",
+        "from": "N-2-2-0",
+        "to": "N-2-2-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-2-1-N-2-2-1",
+        "objectId": "BIM-N-1-2-1-N-2-2-1",
+        "from": "N-1-2-1",
+        "to": "N-2-2-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-2-1-N-2-3-1",
+        "objectId": "BIM-N-2-2-1-N-2-3-1",
+        "from": "N-2-2-1",
+        "to": "N-2-3-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-2-1-N-2-2-2",
+        "objectId": "BIM-N-2-2-1-N-2-2-2",
+        "from": "N-2-2-1",
+        "to": "N-2-2-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-2-2-N-2-2-2",
+        "objectId": "BIM-N-1-2-2-N-2-2-2",
+        "from": "N-1-2-2",
+        "to": "N-2-2-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-2-2-N-2-3-2",
+        "objectId": "BIM-N-2-2-2-N-2-3-2",
+        "from": "N-2-2-2",
+        "to": "N-2-3-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-2-2-N-2-2-3",
+        "objectId": "BIM-N-2-2-2-N-2-2-3",
+        "from": "N-2-2-2",
+        "to": "N-2-2-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-2-3-N-2-2-3",
+        "objectId": "BIM-N-1-2-3-N-2-2-3",
+        "from": "N-1-2-3",
+        "to": "N-2-2-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-2-3-N-2-3-3",
+        "objectId": "BIM-N-2-2-3-N-2-3-3",
+        "from": "N-2-2-3",
+        "to": "N-2-3-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-3-0-N-2-3-0",
+        "objectId": "BIM-N-1-3-0-N-2-3-0",
+        "from": "N-1-3-0",
+        "to": "N-2-3-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-3-0-N-2-3-1",
+        "objectId": "BIM-N-2-3-0-N-2-3-1",
+        "from": "N-2-3-0",
+        "to": "N-2-3-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-3-1-N-2-3-1",
+        "objectId": "BIM-N-1-3-1-N-2-3-1",
+        "from": "N-1-3-1",
+        "to": "N-2-3-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-3-1-N-2-3-2",
+        "objectId": "BIM-N-2-3-1-N-2-3-2",
+        "from": "N-2-3-1",
+        "to": "N-2-3-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-3-2-N-2-3-2",
+        "objectId": "BIM-N-1-3-2-N-2-3-2",
+        "from": "N-1-3-2",
+        "to": "N-2-3-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-3-2-N-2-3-3",
+        "objectId": "BIM-N-2-3-2-N-2-3-3",
+        "from": "N-2-3-2",
+        "to": "N-2-3-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-1-3-3-N-2-3-3",
+        "objectId": "BIM-N-1-3-3-N-2-3-3",
+        "from": "N-1-3-3",
+        "to": "N-2-3-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-0-0-N-3-0-0",
+        "objectId": "BIM-N-2-0-0-N-3-0-0",
+        "from": "N-2-0-0",
+        "to": "N-3-0-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-0-0-N-3-1-0",
+        "objectId": "BIM-N-3-0-0-N-3-1-0",
+        "from": "N-3-0-0",
+        "to": "N-3-1-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-0-0-N-3-0-1",
+        "objectId": "BIM-N-3-0-0-N-3-0-1",
+        "from": "N-3-0-0",
+        "to": "N-3-0-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-0-1-N-3-0-1",
+        "objectId": "BIM-N-2-0-1-N-3-0-1",
+        "from": "N-2-0-1",
+        "to": "N-3-0-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-0-1-N-3-1-1",
+        "objectId": "BIM-N-3-0-1-N-3-1-1",
+        "from": "N-3-0-1",
+        "to": "N-3-1-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-0-1-N-3-0-2",
+        "objectId": "BIM-N-3-0-1-N-3-0-2",
+        "from": "N-3-0-1",
+        "to": "N-3-0-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-0-2-N-3-0-2",
+        "objectId": "BIM-N-2-0-2-N-3-0-2",
+        "from": "N-2-0-2",
+        "to": "N-3-0-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-0-2-N-3-1-2",
+        "objectId": "BIM-N-3-0-2-N-3-1-2",
+        "from": "N-3-0-2",
+        "to": "N-3-1-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-0-2-N-3-0-3",
+        "objectId": "BIM-N-3-0-2-N-3-0-3",
+        "from": "N-3-0-2",
+        "to": "N-3-0-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-0-3-N-3-0-3",
+        "objectId": "BIM-N-2-0-3-N-3-0-3",
+        "from": "N-2-0-3",
+        "to": "N-3-0-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-0-3-N-3-1-3",
+        "objectId": "BIM-N-3-0-3-N-3-1-3",
+        "from": "N-3-0-3",
+        "to": "N-3-1-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-1-0-N-3-1-0",
+        "objectId": "BIM-N-2-1-0-N-3-1-0",
+        "from": "N-2-1-0",
+        "to": "N-3-1-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-1-0-N-3-2-0",
+        "objectId": "BIM-N-3-1-0-N-3-2-0",
+        "from": "N-3-1-0",
+        "to": "N-3-2-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-1-0-N-3-1-1",
+        "objectId": "BIM-N-3-1-0-N-3-1-1",
+        "from": "N-3-1-0",
+        "to": "N-3-1-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-1-1-N-3-1-1",
+        "objectId": "BIM-N-2-1-1-N-3-1-1",
+        "from": "N-2-1-1",
+        "to": "N-3-1-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-1-1-N-3-2-1",
+        "objectId": "BIM-N-3-1-1-N-3-2-1",
+        "from": "N-3-1-1",
+        "to": "N-3-2-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-1-1-N-3-1-2",
+        "objectId": "BIM-N-3-1-1-N-3-1-2",
+        "from": "N-3-1-1",
+        "to": "N-3-1-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-1-2-N-3-1-2",
+        "objectId": "BIM-N-2-1-2-N-3-1-2",
+        "from": "N-2-1-2",
+        "to": "N-3-1-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-1-2-N-3-2-2",
+        "objectId": "BIM-N-3-1-2-N-3-2-2",
+        "from": "N-3-1-2",
+        "to": "N-3-2-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-1-2-N-3-1-3",
+        "objectId": "BIM-N-3-1-2-N-3-1-3",
+        "from": "N-3-1-2",
+        "to": "N-3-1-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-1-3-N-3-1-3",
+        "objectId": "BIM-N-2-1-3-N-3-1-3",
+        "from": "N-2-1-3",
+        "to": "N-3-1-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-1-3-N-3-2-3",
+        "objectId": "BIM-N-3-1-3-N-3-2-3",
+        "from": "N-3-1-3",
+        "to": "N-3-2-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-2-0-N-3-2-0",
+        "objectId": "BIM-N-2-2-0-N-3-2-0",
+        "from": "N-2-2-0",
+        "to": "N-3-2-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-2-0-N-3-3-0",
+        "objectId": "BIM-N-3-2-0-N-3-3-0",
+        "from": "N-3-2-0",
+        "to": "N-3-3-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-2-0-N-3-2-1",
+        "objectId": "BIM-N-3-2-0-N-3-2-1",
+        "from": "N-3-2-0",
+        "to": "N-3-2-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-2-1-N-3-2-1",
+        "objectId": "BIM-N-2-2-1-N-3-2-1",
+        "from": "N-2-2-1",
+        "to": "N-3-2-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-2-1-N-3-3-1",
+        "objectId": "BIM-N-3-2-1-N-3-3-1",
+        "from": "N-3-2-1",
+        "to": "N-3-3-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-2-1-N-3-2-2",
+        "objectId": "BIM-N-3-2-1-N-3-2-2",
+        "from": "N-3-2-1",
+        "to": "N-3-2-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-2-2-N-3-2-2",
+        "objectId": "BIM-N-2-2-2-N-3-2-2",
+        "from": "N-2-2-2",
+        "to": "N-3-2-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-2-2-N-3-3-2",
+        "objectId": "BIM-N-3-2-2-N-3-3-2",
+        "from": "N-3-2-2",
+        "to": "N-3-3-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-2-2-N-3-2-3",
+        "objectId": "BIM-N-3-2-2-N-3-2-3",
+        "from": "N-3-2-2",
+        "to": "N-3-2-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-2-3-N-3-2-3",
+        "objectId": "BIM-N-2-2-3-N-3-2-3",
+        "from": "N-2-2-3",
+        "to": "N-3-2-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-2-3-N-3-3-3",
+        "objectId": "BIM-N-3-2-3-N-3-3-3",
+        "from": "N-3-2-3",
+        "to": "N-3-3-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-3-0-N-3-3-0",
+        "objectId": "BIM-N-2-3-0-N-3-3-0",
+        "from": "N-2-3-0",
+        "to": "N-3-3-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-3-0-N-3-3-1",
+        "objectId": "BIM-N-3-3-0-N-3-3-1",
+        "from": "N-3-3-0",
+        "to": "N-3-3-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-3-1-N-3-3-1",
+        "objectId": "BIM-N-2-3-1-N-3-3-1",
+        "from": "N-2-3-1",
+        "to": "N-3-3-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-3-1-N-3-3-2",
+        "objectId": "BIM-N-3-3-1-N-3-3-2",
+        "from": "N-3-3-1",
+        "to": "N-3-3-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-3-2-N-3-3-2",
+        "objectId": "BIM-N-2-3-2-N-3-3-2",
+        "from": "N-2-3-2",
+        "to": "N-3-3-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-3-2-N-3-3-3",
+        "objectId": "BIM-N-3-3-2-N-3-3-3",
+        "from": "N-3-3-2",
+        "to": "N-3-3-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-2-3-3-N-3-3-3",
+        "objectId": "BIM-N-2-3-3-N-3-3-3",
+        "from": "N-2-3-3",
+        "to": "N-3-3-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-0-0-N-4-0-0",
+        "objectId": "BIM-N-3-0-0-N-4-0-0",
+        "from": "N-3-0-0",
+        "to": "N-4-0-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-0-0-N-4-1-0",
+        "objectId": "BIM-N-4-0-0-N-4-1-0",
+        "from": "N-4-0-0",
+        "to": "N-4-1-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-0-0-N-4-0-1",
+        "objectId": "BIM-N-4-0-0-N-4-0-1",
+        "from": "N-4-0-0",
+        "to": "N-4-0-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-0-1-N-4-0-1",
+        "objectId": "BIM-N-3-0-1-N-4-0-1",
+        "from": "N-3-0-1",
+        "to": "N-4-0-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-0-1-N-4-1-1",
+        "objectId": "BIM-N-4-0-1-N-4-1-1",
+        "from": "N-4-0-1",
+        "to": "N-4-1-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-0-1-N-4-0-2",
+        "objectId": "BIM-N-4-0-1-N-4-0-2",
+        "from": "N-4-0-1",
+        "to": "N-4-0-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-0-2-N-4-0-2",
+        "objectId": "BIM-N-3-0-2-N-4-0-2",
+        "from": "N-3-0-2",
+        "to": "N-4-0-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-0-2-N-4-1-2",
+        "objectId": "BIM-N-4-0-2-N-4-1-2",
+        "from": "N-4-0-2",
+        "to": "N-4-1-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-0-2-N-4-0-3",
+        "objectId": "BIM-N-4-0-2-N-4-0-3",
+        "from": "N-4-0-2",
+        "to": "N-4-0-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-0-3-N-4-0-3",
+        "objectId": "BIM-N-3-0-3-N-4-0-3",
+        "from": "N-3-0-3",
+        "to": "N-4-0-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-0-3-N-4-1-3",
+        "objectId": "BIM-N-4-0-3-N-4-1-3",
+        "from": "N-4-0-3",
+        "to": "N-4-1-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-1-0-N-4-1-0",
+        "objectId": "BIM-N-3-1-0-N-4-1-0",
+        "from": "N-3-1-0",
+        "to": "N-4-1-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-1-0-N-4-2-0",
+        "objectId": "BIM-N-4-1-0-N-4-2-0",
+        "from": "N-4-1-0",
+        "to": "N-4-2-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-1-0-N-4-1-1",
+        "objectId": "BIM-N-4-1-0-N-4-1-1",
+        "from": "N-4-1-0",
+        "to": "N-4-1-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-1-1-N-4-1-1",
+        "objectId": "BIM-N-3-1-1-N-4-1-1",
+        "from": "N-3-1-1",
+        "to": "N-4-1-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-1-1-N-4-2-1",
+        "objectId": "BIM-N-4-1-1-N-4-2-1",
+        "from": "N-4-1-1",
+        "to": "N-4-2-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-1-1-N-4-1-2",
+        "objectId": "BIM-N-4-1-1-N-4-1-2",
+        "from": "N-4-1-1",
+        "to": "N-4-1-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-1-2-N-4-1-2",
+        "objectId": "BIM-N-3-1-2-N-4-1-2",
+        "from": "N-3-1-2",
+        "to": "N-4-1-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-1-2-N-4-2-2",
+        "objectId": "BIM-N-4-1-2-N-4-2-2",
+        "from": "N-4-1-2",
+        "to": "N-4-2-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-1-2-N-4-1-3",
+        "objectId": "BIM-N-4-1-2-N-4-1-3",
+        "from": "N-4-1-2",
+        "to": "N-4-1-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-1-3-N-4-1-3",
+        "objectId": "BIM-N-3-1-3-N-4-1-3",
+        "from": "N-3-1-3",
+        "to": "N-4-1-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-1-3-N-4-2-3",
+        "objectId": "BIM-N-4-1-3-N-4-2-3",
+        "from": "N-4-1-3",
+        "to": "N-4-2-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-2-0-N-4-2-0",
+        "objectId": "BIM-N-3-2-0-N-4-2-0",
+        "from": "N-3-2-0",
+        "to": "N-4-2-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-2-0-N-4-3-0",
+        "objectId": "BIM-N-4-2-0-N-4-3-0",
+        "from": "N-4-2-0",
+        "to": "N-4-3-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-2-0-N-4-2-1",
+        "objectId": "BIM-N-4-2-0-N-4-2-1",
+        "from": "N-4-2-0",
+        "to": "N-4-2-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-2-1-N-4-2-1",
+        "objectId": "BIM-N-3-2-1-N-4-2-1",
+        "from": "N-3-2-1",
+        "to": "N-4-2-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-2-1-N-4-3-1",
+        "objectId": "BIM-N-4-2-1-N-4-3-1",
+        "from": "N-4-2-1",
+        "to": "N-4-3-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-2-1-N-4-2-2",
+        "objectId": "BIM-N-4-2-1-N-4-2-2",
+        "from": "N-4-2-1",
+        "to": "N-4-2-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-2-2-N-4-2-2",
+        "objectId": "BIM-N-3-2-2-N-4-2-2",
+        "from": "N-3-2-2",
+        "to": "N-4-2-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-2-2-N-4-3-2",
+        "objectId": "BIM-N-4-2-2-N-4-3-2",
+        "from": "N-4-2-2",
+        "to": "N-4-3-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-2-2-N-4-2-3",
+        "objectId": "BIM-N-4-2-2-N-4-2-3",
+        "from": "N-4-2-2",
+        "to": "N-4-2-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-2-3-N-4-2-3",
+        "objectId": "BIM-N-3-2-3-N-4-2-3",
+        "from": "N-3-2-3",
+        "to": "N-4-2-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-2-3-N-4-3-3",
+        "objectId": "BIM-N-4-2-3-N-4-3-3",
+        "from": "N-4-2-3",
+        "to": "N-4-3-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-3-0-N-4-3-0",
+        "objectId": "BIM-N-3-3-0-N-4-3-0",
+        "from": "N-3-3-0",
+        "to": "N-4-3-0",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-3-0-N-4-3-1",
+        "objectId": "BIM-N-4-3-0-N-4-3-1",
+        "from": "N-4-3-0",
+        "to": "N-4-3-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-3-1-N-4-3-1",
+        "objectId": "BIM-N-3-3-1-N-4-3-1",
+        "from": "N-3-3-1",
+        "to": "N-4-3-1",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-3-1-N-4-3-2",
+        "objectId": "BIM-N-4-3-1-N-4-3-2",
+        "from": "N-4-3-1",
+        "to": "N-4-3-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-3-2-N-4-3-2",
+        "objectId": "BIM-N-3-3-2-N-4-3-2",
+        "from": "N-3-3-2",
+        "to": "N-4-3-2",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-4-3-2-N-4-3-3",
+        "objectId": "BIM-N-4-3-2-N-4-3-3",
+        "from": "N-4-3-2",
+        "to": "N-4-3-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "M-N-3-3-3-N-4-3-3",
+        "objectId": "BIM-N-3-3-3-N-4-3-3",
+        "from": "N-3-3-3",
+        "to": "N-4-3-3",
+        "materialId": "MAT",
+        "sectionId": "SEC",
+        "localY": [
+          1,
+          0,
+          0
+        ]
+      }
+    ],
+    "status": "provisional",
+    "source": "Synthetic explicit memberAssignments"
+  },
+  "materials": {
+    "value": [
+      {
+        "id": "MAT",
+        "E": 30000000000,
+        "G": 12000000000,
+        "density": 2500,
+        "source": "Synthetic explicit material"
+      }
+    ],
+    "status": "provisional",
+    "source": "Synthetic explicit materials"
+  },
+  "sections": {
+    "value": [
+      {
+        "id": "SEC",
+        "A": 0.16,
+        "Iy": 0.002133333333333334,
+        "Iz": 0.002133333333333334,
+        "J": 0.0036,
+        "source": "Synthetic explicit section; not design"
+      }
+    ],
+    "status": "provisional",
+    "source": "Synthetic explicit sections"
+  },
+  "loadCases": {
+    "value": [
+      {
+        "id": "G",
+        "name": "Uniform floor nodal loads",
+        "source": "Synthetic explicitly specified nodal load",
+        "nodalLoads": [
+          {
+            "nodeId": "N-1-0-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-0-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-0-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-0-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-1-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-1-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-1-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-1-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-2-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-2-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-2-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-2-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-3-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-3-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-3-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-1-3-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-0-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-0-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-0-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-0-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-1-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-1-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-1-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-1-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-2-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-2-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-2-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-2-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-3-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-3-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-3-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-2-3-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-0-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-0-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-0-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-0-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-1-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-1-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-1-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-1-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-2-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-2-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-2-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-2-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-3-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-3-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-3-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-3-3-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-0-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-0-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-0-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-0-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-1-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-1-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-1-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-1-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-2-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-2-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-2-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-2-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-3-0",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-3-1",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-3-2",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-3-3",
+            "forces": [
+              0,
+              0,
+              -10000
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "memberLoads": []
+      },
+      {
+        "id": "X",
+        "source": "Synthetic horizontal load, independent global equilibrium reference",
+        "nodalLoads": [
+          {
+            "nodeId": "N-4-0-0",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-0-1",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-0-2",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-0-3",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-1-0",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-1-1",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-1-2",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-1-3",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-2-0",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-2-1",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-2-2",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-2-3",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-3-0",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-3-1",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-3-2",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nodeId": "N-4-3-3",
+            "forces": [
+              1000,
+              0,
+              0
+            ],
+            "moments": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "memberLoads": []
+      }
+    ],
+    "status": "provisional",
+    "source": "Synthetic explicit loadCases"
+  },
+  "combinations": {
+    "value": [
+      {
+        "id": "GX",
+        "limitState": "other",
+        "source": "Synthetic arithmetic combination",
+        "factors": [
+          {
+            "caseId": "G",
+            "factor": 1
+          },
+          {
+            "caseId": "X",
+            "factor": 1
+          }
+        ]
+      }
+    ],
+    "status": "provisional",
+    "source": "Synthetic explicit combinations"
+  },
+  "toleranceM": {
+    "value": 1e-8,
+    "status": "provisional",
+    "source": "Synthetic explicit toleranceM"
+  }
+}
