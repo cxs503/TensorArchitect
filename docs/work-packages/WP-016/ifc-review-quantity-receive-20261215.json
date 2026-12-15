@@ -1,0 +1,59 @@
+{
+  "scope": "Public synthetic bounded STEP read/edit/save/reopen, not a commercial IFC application, not general schema validation or real project approval",
+  "base": "76c8a86b4acfb1c2a85b9fb0216e68f75fe64cf9",
+  "date": "2026-12-15",
+  "commands": [
+    "node --test tests/bim-covering-review.test.mjs",
+    "python tests/project-acceptance/test_ifc_review_quantity_receive.py",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "local": {
+    "existingNode": "8/8 pass",
+    "newPython": "1/1 pass; 0.794 s",
+    "plan": "both pass",
+    "result": {
+      "boxVolumes_m3": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "changedIfcRecords": [
+        "#2214"
+      ],
+      "controls": 2,
+      "editedSHA256": "37fbc4df2b7d1dcf7c97a632f80282f1743b89e9f96060fb796bf6e60bad2613",
+      "editedVolume_m3": 8,
+      "records": 4701,
+      "rejected": [
+        "stale-volume",
+        "missing-marker",
+        "conflicting-marker",
+        "attached-formal-quantity"
+      ],
+      "relationshipRecords": 75,
+      "reviewBoxes": 3,
+      "reviewHostFillSpace": 3,
+      "sourceSHA256": "d855959b1858fab508f1809251e8c70b45516a07bae149fec7bcaccef7647a2e",
+      "sourceUnchanged": true
+    }
+  },
+  "originalFailures": [
+    "Initial Python regression timed out due to repeatedly reparsing original source in comparison; fixed by parsing once, no threshold change.",
+    "IfcOpenShell not installed.",
+    "Vendored browser-only WASM rejects Node initialization; Chromium localhost navigation ERR_BLOCKED_BY_ADMINISTRATOR, not retried or circumvented."
+  ],
+  "sourceBlobs": {
+    "dist/core/building-io.js": "a5b452c8813939dc2aa75bf0c4c84edbfc7ae56d",
+    "dist/core/bim-exchange.js": "ba144db68b1fd9b7016bb015f65b0cf8de87ccee",
+    "scripts/project-acceptance/ifc-review-quantity-receive.mjs": "f4139e71ee69857c9a75f572f5df741a47d3339c",
+    "tests/project-acceptance/test_ifc_review_quantity_receive.py": "bfdda811086f5b997c673184e8242cfc3517dbdb"
+  },
+  "limitations": [
+    "Only single-line producer IFC4 and rectangular extrusion geometry; diagnostic staleness rejected for affected box without updating original; not arbitrary IFC certification.",
+    "Existing workflow only auto-discovers named test patterns; integration owner must register this test before integrated CI claim.",
+    "No native commercial reader/edit/save/reopen, no private project data, no engineering acceptance."
+  ]
+}
