@@ -1,0 +1,255 @@
+TAP version 13
+# independent {"networks":16,"roomCases":32,"maxRelativeError":3.101604376754243e-16}
+# Subtest: room loads and fan operating point against independent analytic references
+ok 1 - room loads and fan operating point against independent analytic references
+  ---
+  duration_ms: 565.326703
+  type: 'test'
+  ...
+# invalid 12
+# Subtest: old flow floor, insufficient load service, and geometry/density/source gates
+ok 2 - old flow floor, insufficient load service, and geometry/density/source gates
+  ---
+  duration_ms: 163.629287
+  type: 'test'
+  ...
+# nominal {"rows":[{"spaceId":"L01-P-OFFICE-1","terminalId":"t0","levelId":"L01","sensibleW":1000,"moistureKgS":0.0003,"minimumSupplyM3S":0.08,"sensibleFlowM3S":0.06728406112250947,"moistureFlowM3S":0.04829465162324259,"requiredFlowM3S":0.08,"loadSource":"Public synthetic design condition; not manufacturer or statutory data","minimumSupplySource":"Public synthetic design condition; not manufacturer or statutory data","priorTerminalFlowM3S":0.1,"priorTerminalLimitSource":"Public synthetic design condition; not manufacturer or statutory data","effectiveRequiredFlowM3S":0.1,"actualFlowM3S":0.8297043043848707,"availableSensibleW":12331.364821665,"availableMoistureRemovalKgS":0.0051540136008698025,"status":"pass-given-inputs"},{"spaceId":"L01-P-OFFICE-5","terminalId":"t1","levelId":"L01","sensibleW":1500,"moistureKgS":0.0005,"minimumSupplyM3S":0.08,"sensibleFlowM3S":0.1009260916837642,"moistureFlowM3S":0.08049108603873766,"requiredFlowM3S":0.1009260916837642,"loadSource":"Public synthetic design condition; not manufacturer or statutory data","minimumSupplySource":"Public synthetic design condition; not manufacturer or statutory data","priorTerminalFlowM3S":0.1,"priorTerminalLimitSource":"Public synthetic design condition; not manufacturer or statutory data","effectiveRequiredFlowM3S":0.1009260916837642,"actualFlowM3S":1.6594086087697415,"availableSensibleW":24662.72964333,"availableMoistureRemovalKgS":0.010308027201739605,"status":"pass-given-inputs"}],"sheets":10,"files":20,"uncovered":20,"flow":2.489112913154612,"pressure":58.51478478075647}
+# Subtest: same input hash, room table, reference sheet exports and changed load
+ok 3 - same input hash, room table, reference sheet exports and changed load
+  ---
+  duration_ms: 30.846008
+  type: 'test'
+  ...
+# native profile independent points 36
+# Subtest: native L profile with hole: exact object binding, no bounding-box substitute
+ok 4 - native L profile with hole: exact object binding, no bounding-box substitute
+  ---
+  duration_ms: 765.16274
+  type: 'test'
+  ...
+# Subtest: native room boundary, hole, height, level, ambiguity and stale identity gates
+ok 5 - native room boundary, hole, height, level, ambiguity and stale identity gates
+  ---
+  duration_ms: 116.339776
+  type: 'test'
+  ...
+# Subtest: wall-derived native profile, additional uncovered room and geometry changes
+ok 6 - wall-derived native profile, additional uncovered room and geometry changes
+  ---
+  duration_ms: 69.943476
+  type: 'test'
+  ...
+# balance-independent {"networks":16,"rooms":32,"maxRelativeError":5.797104393399184e-16}
+# Subtest: 16 independent two-leaf balances, pressure and shaft power, replay and finite selection
+ok 7 - 16 independent two-leaf balances, pressure and shaft power, replay and finite selection
+  ---
+  duration_ms: 440.920427
+  type: 'test'
+  ...
+# Subtest: negative trials retain insufficient pressure, curve coverage, adjustment and duct validity failures
+ok 8 - negative trials retain insufficient pressure, curve coverage, adjustment and duct validity failures
+  ---
+  duration_ms: 49.668684
+  type: 'test'
+  ...
+# balance-invalid 13
+# Subtest: binding, source and candidate validation
+ok 9 - binding, source and candidate validation
+  ---
+  duration_ms: 144.490976
+  type: 'test'
+  ...
+# balance-nominal {"original":{"flow":2.489112913154612,"pressure":58.51478478075647,"shaft":585.1478478075646},"selected":{"flow":0.21500000000000002,"pressure":1,"shaft":0.43000000000000005},"adjustments":[{"terminalId":"t0","targetFlowM3S":0.105,"maximumFlowM3S":0.11025,"targetSource":"Public synthetic adjustable terminal and same fan settings","maxAddedLossK":300,"minAdjustmentFlowM3S":0,"maxAdjustmentFlowM3S":1,"adjustmentSource":"Public synthetic adjustable terminal and same fan settings","spaceId":"L01-P-OFFICE-1","pathIds":["d0","trunk"],"requiredFlowM3S":0.1,"ductLossPa":0.341375,"terminalLossPa":0.33075,"unadjustedPathLossPa":0.672125,"addedLossPa":0.327875,"addedLossK":29.739229024943317,"combinedLossK":59.73922902494331,"minFlowM3S":0,"maxFlowM3S":1,"status":"within-given-adjustment"},{"terminalId":"t1","targetFlowM3S":0.11,"maximumFlowM3S":0.1155,"targetSource":"Public synthetic adjustable terminal and same fan settings","maxAddedLossK":300,"minAdjustmentFlowM3S":0,"maxAdjustmentFlowM3S":1,"adjustmentSource":"Public synthetic adjustable terminal and same fan settings","spaceId":"L01-P-OFFICE-5","pathIds":["d1","trunk"],"requiredFlowM3S":0.1009260916837642,"ductLossPa":0.26137499999999997,"terminalLossPa":0.09075,"unadjustedPathLossPa":0.35212499999999997,"addedLossPa":0.647875,"addedLossK":53.54338842975206,"combinedLossK":61.04338842975206,"minFlowM3S":0,"maxFlowM3S":1,"status":"within-given-adjustment"}],"actual":[{"terminalId":"t0","actualFlowM3S":0.105,"targetFlowM3S":0.105,"maximumFlowM3S":0.11025,"relativeTargetError":0,"withinMaximum":true},{"terminalId":"t1","actualFlowM3S":0.11,"targetFlowM3S":0.11,"maximumFlowM3S":0.1155,"relativeTargetError":0,"withinMaximum":true}],"sheets":13,"files":26,"uncovered":20}
+# Subtest: same-model tables, actual reference sheets, setting change invalidates identity
+ok 10 - same-model tables, actual reference sheets, setting change invalidates identity
+  ---
+  duration_ms: 47.358284
+  type: 'test'
+  ...
+# independent {"networks":16,"roomCases":32,"maxRelativeError":3.101604376754243e-16}
+# Subtest: room loads and fan operating point against independent analytic references
+ok 11 - room loads and fan operating point against independent analytic references
+  ---
+  duration_ms: 461.661254
+  type: 'test'
+  ...
+# invalid 12
+# Subtest: old flow floor, insufficient load service, and geometry/density/source gates
+ok 12 - old flow floor, insufficient load service, and geometry/density/source gates
+  ---
+  duration_ms: 193.219098
+  type: 'test'
+  ...
+# nominal {"rows":[{"spaceId":"L01-P-OFFICE-1","terminalId":"t0","levelId":"L01","sensibleW":1000,"moistureKgS":0.0003,"minimumSupplyM3S":0.08,"sensibleFlowM3S":0.06728406112250947,"moistureFlowM3S":0.04829465162324259,"requiredFlowM3S":0.08,"loadSource":"Public synthetic design condition; not manufacturer or statutory data","minimumSupplySource":"Public synthetic design condition; not manufacturer or statutory data","priorTerminalFlowM3S":0.1,"priorTerminalLimitSource":"Public synthetic design condition; not manufacturer or statutory data","effectiveRequiredFlowM3S":0.1,"actualFlowM3S":0.8297043043848707,"availableSensibleW":12331.364821665,"availableMoistureRemovalKgS":0.0051540136008698025,"status":"pass-given-inputs"},{"spaceId":"L01-P-OFFICE-5","terminalId":"t1","levelId":"L01","sensibleW":1500,"moistureKgS":0.0005,"minimumSupplyM3S":0.08,"sensibleFlowM3S":0.1009260916837642,"moistureFlowM3S":0.08049108603873766,"requiredFlowM3S":0.1009260916837642,"loadSource":"Public synthetic design condition; not manufacturer or statutory data","minimumSupplySource":"Public synthetic design condition; not manufacturer or statutory data","priorTerminalFlowM3S":0.1,"priorTerminalLimitSource":"Public synthetic design condition; not manufacturer or statutory data","effectiveRequiredFlowM3S":0.1009260916837642,"actualFlowM3S":1.6594086087697415,"availableSensibleW":24662.72964333,"availableMoistureRemovalKgS":0.010308027201739605,"status":"pass-given-inputs"}],"sheets":10,"files":20,"uncovered":20,"flow":2.489112913154612,"pressure":58.51478478075647}
+# Subtest: same input hash, room table, reference sheet exports and changed load
+ok 13 - same input hash, room table, reference sheet exports and changed load
+  ---
+  duration_ms: 55.926898
+  type: 'test'
+  ...
+# native profile independent points 36
+# Subtest: native L profile with hole: exact object binding, no bounding-box substitute
+ok 14 - native L profile with hole: exact object binding, no bounding-box substitute
+  ---
+  duration_ms: 804.949362
+  type: 'test'
+  ...
+# Subtest: native room boundary, hole, height, level, ambiguity and stale identity gates
+ok 15 - native room boundary, hole, height, level, ambiguity and stale identity gates
+  ---
+  duration_ms: 121.621316
+  type: 'test'
+  ...
+# Subtest: wall-derived native profile, additional uncovered room and geometry changes
+ok 16 - wall-derived native profile, additional uncovered room and geometry changes
+  ---
+  duration_ms: 62.525551
+  type: 'test'
+  ...
+# nominal {"status":"calculated","flow":0.881018333389274,"pressure":24.713889999664357,"rooms":[{"spaceId":"L01-P-OFFICE-1","dryAirKgS":0.44603706697152795,"supplyFlowM3S":0.3666032817394385,"returnFlowM3S":0.3880522482652293,"outdoorDryAirKgS":0.1784148267886112,"roomPressurePa":8.10342059625323,"source":"Public synthetic design condition; not manufacturer or statutory data","servicePassed":true},{"spaceId":"L01-P-OFFICE-5","dryAirKgS":0.625875959852915,"supplyFlowM3S":0.5144150516498356,"returnFlowM3S":0.5445120850720361,"outdoorDryAirKgS":0.25035038394116604,"roomPressurePa":10.833110789899244,"source":"Public synthetic design condition; not manufacturer or statutory data","servicePassed":true}],"uncovered":20}
+# independent cases=12, coefficients=60, maxScaledError=1.5987211554602254e-14
+# Subtest: source transfer and independent coupled serial/parallel operating point
+ok 17 - source transfer and independent coupled serial/parallel operating point
+  ---
+  duration_ms: 997.211066
+  type: 'test'
+  ...
+# Subtest: reject manual supply, stale source, disconnected port, duplicate and incomplete room maps; preserve inadequate service
+ok 18 - reject manual supply, stale source, disconnected port, duplicate and incomplete room maps; preserve inadequate service
+  ---
+  duration_ms: 162.557894
+  type: 'test'
+  ...
+# partial upstream {"status":"calculated","connections":[{"from":"fan","to":"trunk","gapM":0},{"from":"trunk","to":"partial","gapM":0},{"from":"partial","to":"d0","gapM":0},{"from":"partial","to":"d1","gapM":0},{"from":"trunk","to":"d2","gapM":0},{"from":"d0","to":"t0","gapM":0},{"from":"d1","to":"t1","gapM":0},{"from":"d2","to":"t2","gapM":0}],"flows":[0.2545492664751541,0.5090985329503082,0.8518847841733274]}
+# Subtest: valid three-room partial shared subtree is rejected specifically by the loop adapter, not by upstream geometry
+ok 19 - valid three-room partial shared subtree is rejected specifically by the loop adapter, not by upstream geometry
+  ---
+  duration_ms: 28.721115
+  type: 'test'
+  ...
+# three-room star {"status":"calculated","flow":0.9479091342290712,"pressure":24.31254519462557,"rooms":[{"spaceId":"L01-P-OFFICE-1","dryAirKgS":0.30299017819127605,"supplyFlowM3S":0.2490313067788814,"returnFlowM3S":0.26360145502641014,"outdoorDryAirKgS":0.12119607127651043,"roomPressurePa":8.82661564382011,"source":"Public synthetic design condition; not manufacturer or statutory data","servicePassed":true},{"spaceId":"L01-P-OFFICE-5","dryAirKgS":0.4251536086205491,"supplyFlowM3S":0.3494389137250949,"returnFlowM3S":0.3698836394998777,"outdoorDryAirKgS":0.17006144344821963,"roomPressurePa":10.08620376980626,"source":"Public synthetic design condition; not manufacturer or statutory data","servicePassed":true},{"spaceId":"L01-P-OFFICE-3","dryAirKgS":0.4251536086205491,"supplyFlowM3S":0.3494389137250949,"returnFlowM3S":0.3698836394998777,"outdoorDryAirKgS":0.17006144344821963,"roomPressurePa":10.08620376980626,"source":"Public synthetic design condition; not manufacturer or statutory data","servicePassed":true}]}
+# Subtest: three independent room branches retain analytically checked flow split and supply floor
+ok 20 - three independent room branches retain analytically checked flow split and supply floor
+  ---
+  duration_ms: 27.585234
+  type: 'test'
+  ...
+# Subtest: current BIM fan and asymmetric branches, exact independent operating point and geometry
+ok 21 - current BIM fan and asymmetric branches, exact independent operating point and geometry
+  ---
+  duration_ms: 334.444202
+  type: 'test'
+  ...
+# Subtest: source and current object binding, geometric gaps, wrong direction, system omissions and invalid inputs block
+ok 22 - source and current object binding, geometric gaps, wrong direction, system omissions and invalid inputs block
+  ---
+  duration_ms: 976.592151
+  type: 'test'
+  ...
+# Subtest: geometry edit invalidates full digest and explicit rebind recomputes, endpoint shift stays blocked
+ok 23 - geometry edit invalidates full digest and explicit rebind recomputes, endpoint shift stays blocked
+  ---
+  duration_ms: 262.75393
+  type: 'test'
+  ...
+# Subtest: failed service/curve preserves actual diagnostic and blocks downstream
+ok 24 - failed service/curve preserves actual diagnostic and blocks downstream
+  ---
+  duration_ms: 220.047523
+  type: 'test'
+  ...
+# Subtest: actual same-task CAD, full geometry and terminal tables and calculation book with manifest
+ok 25 - actual same-task CAD, full geometry and terminal tables and calculation book with manifest
+  ---
+  duration_ms: 1996.112499
+  type: 'test'
+  ...
+# Subtest: new BIM digest cannot renew inherited K; explicit evidence can renew the same value or update diagnostic service
+not ok 26 - new BIM digest cannot renew inherited K; explicit evidence can renew the same value or update diagnostic service
+  ---
+  duration_ms: 31.396116
+  type: 'test'
+  location: '/mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:48:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find package 'fake-indexeddb' imported from /mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+    packageResolve (node:internal/modules/esm/resolve:768:81)
+    moduleResolve (node:internal/modules/esm/resolve:854:18)
+    defaultResolve (node:internal/modules/esm/resolve:984:11)
+    ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:643:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+  ...
+# room service actual {"flow":2.4891129131546115,"required":0.20092609168376419,"rooms":[{"required":0.1,"flow":0.8297043043848707,"sensible":12331.364821665,"moisture":0.0051540136008698025},{"required":0.1009260916837642,"flow":1.6594086087697415,"sensible":24662.72964333,"moisture":0.010308027201739605}],"uncovered":20}
+# Subtest: room fan production current BIM, independent flow, typed inputs and exact Agent result
+ok 27 - room fan production current BIM, independent flow, typed inputs and exact Agent result
+  ---
+  duration_ms: 110.683257
+  type: 'test'
+  ...
+# Subtest: room fan requires current model and complete object and space references; failed service blocks downstream
+ok 28 - room fan requires current model and complete object and space references; failed service blocks downstream
+  ---
+  duration_ms: 486.190419
+  type: 'test'
+  ...
+# room service package {"files":87,"drawings":10,"hashes":86,"bytes":8658636}
+# Subtest: room fan actual same-task room and duct schedules, CAD and complete package digests
+ok 29 - room fan actual same-task room and duct schedules, CAD and complete package digests
+  ---
+  duration_ms: 975.593853
+  type: 'test'
+  ...
+# native production package {"files":87,"sheets":10,"hashes":86,"flow":0.8297043043848707,"uncovered":["unserved-native"]}
+# Subtest: native room profile through production DAG and same-task delivery without rectangle proxy
+ok 30 - native room profile through production DAG and same-task delivery without rectangle proxy
+  ---
+  duration_ms: 1066.851558
+  type: 'test'
+  ...
+# Subtest: native room task rejects missing refs and stale geometry; overload blocks dependent task
+ok 31 - native room task rejects missing refs and stale geometry; overload blocks dependent task
+  ---
+  duration_ms: 354.499217
+  type: 'test'
+  ...
+# air system actual {"m":0.2615851362373715,"returnMass":0.26158513623737145,"outdoorMass":0.09155479768308,"coolingW":10700.629098299698,"reheatW":1724.7032300906153,"condensateKgS":0.00206835027720323,"maximumBoundaryDifference":0,"uncovered":20}
+# Subtest: unified air system: actual supply, return path and coil share one sourced condition
+ok 32 - unified air system: actual supply, return path and coil share one sourced condition
+  ---
+  duration_ms: 153.982759
+  type: 'test'
+  ...
+# Subtest: unified air system: invalid references, mismatched source, and independent failure propagation
+ok 33 - unified air system: invalid references, mismatched source, and independent failure propagation
+  ---
+  duration_ms: 849.655423
+  type: 'test'
+  ...
+# air system delivery {"files":116,"drawings":21,"hashes":115,"bytes":9593613}
+# Subtest: unified air system: same-task return and supply drawings, duty and shared boundary tables
+ok 34 - unified air system: same-task return and supply drawings, duty and shared boundary tables
+  ---
+  duration_ms: 1088.237557
+  type: 'test'
+  ...
+# Subtest: loss basis remains mandatory through room service and combined air production
+ok 35 - loss basis remains mandatory through room service and combined air production
+  ---
+  duration_ms: 716.341031
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 34
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11267.861646
