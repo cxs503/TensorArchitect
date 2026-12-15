@@ -1,0 +1,207 @@
+"""Bind explicit multi-floor CAD area annotations to source-bound room candidates.
+
+This is a diagnostic receiving step, not semantic inference or BIM approval.
+Only selected TEXT/ATTRIB anchors and literal square-metre values are supported.
+"""
+import argparse
+from decimal import Decimal
+import hashlib
+import importlib.util
+import json
+import math
+from pathlib import Path
+import re
+
+from shapely.geometry import Polygon, box
+
+_spec = importlib.util.spec_from_file_location('room_labels', Path(__file__).with_name('dxf-room-label-review.py'))
+_labels = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_labels)
+_boundary = _labels._boundary
+TOL = _boundary.TOL
+AREA = re.compile(r'([0-9]{1,9}(?:\.[0-9]{1,6})?)\s*(?:m²|m2|㎡)', re.ASCII)
+
+
+def literal_area(text):
+    match = AREA.fullmatch(text.strip()) if isinstance(text, str) else None
+    if not match:
+        raise ValueError('Unsupported literal square-metre annotation')
+    value = Decimal(match[1])
+    if value <= 0:
+        raise ValueError('Nonpositive area annotation')
+    return value, Decimal(5).scaleb(value.as_tuple().exponent - 1)
+
+
+def fields(value, keys):
+    if not isinstance(value, dict) or set(value) != set(keys.split()):
+        raise ValueError('Invalid room-area manifest fields')
+
+
+def identifier(value):
+    if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9_.-]{1,80}', value):
+        raise ValueError('Invalid explicit identifier')
+    return value
+
+
+def rectangle(value):
+    if not isinstance(value, list) or len(value) != 4 or any(type(x) not in (int, float) or not math.isfinite(x) for x in value) or not (value[0] < value[2] and value[1] < value[3]):
+        raise ValueError('Invalid plan-region rectangle in projected metres')
+    return box(*value)
+
+
+def file_ref(root, ref):
+    fields(ref, 'file sha256')
+    if not isinstance(ref['file'], str) or not re.fullmatch(r'[A-Za-z0-9_.-]+\.json', ref['file']):
+        raise ValueError('Sidecar must be a local JSON filename')
+    path = (root / ref['file']).resolve()
+    if path.parent != root:
+        raise ValueError('Sidecar outside manifest directory')
+    return path, ref['sha256']
+
+
+def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha256=None):
+    manifest = Path(manifest)
+    root = manifest.resolve().parent
+    data = _boundary.read_sidecar(manifest, manifest_sha256, 'Room area manifest')
+    fields(data, 'sourceSHA256 unitEvidenceSHA256 levels')
+    if not isinstance(data['levels'], list) or not 1 <= len(data['levels']) <= 16:
+        raise ValueError('Explicit 1-16 levels required')
+    rows, shapes, level_ids, frames = [], {}, set(), set()
+    used_labels, used_edges, identities = {}, {}, {}
+    source_binding = (data['sourceSHA256'], data['unitEvidenceSHA256'])
+    with Path(source).open('rb') as stream:
+        raw = stream.read(_boundary._spatial.MAX_BYTES + 1)
+    if not raw or len(raw) > _boundary._spatial.MAX_BYTES or hashlib.sha256(raw).hexdigest() != source_binding[0]:
+        raise ValueError('Room manifest source SHA256 mismatch or size exceeded')
+    for level in data['levels']:
+        fields(level, 'levelId frameId projection planRegion excludedRegions rooms')
+        lid, fid = identifier(level['levelId']), identifier(level['frameId'])
+        if lid in level_ids or fid in frames:
+            raise ValueError('Repeated level or projection frame')
+        level_ids.add(lid); frames.add(fid)
+        projection, psha = file_ref(root, level['projection'])
+        plan = rectangle(level['planRegion'])
+        if not isinstance(level['excludedRegions'], list) or len(level['excludedRegions']) > 32:
+            raise ValueError('Invalid excluded inset regions')
+        exclusions = [rectangle(r) for r in level['excludedRegions']]
+        if not isinstance(level['rooms'], list) or not 1 <= len(level['rooms']) <= 32 or len(rows) + len(level['rooms']) > 128:
+            raise ValueError('Room selection budget exceeded')
+        room_ids = set()
+        for room in level['rooms']:
+            fields(room, 'roomId boundary areaPath namePath numberPath')
+            rid = identifier(room['roomId'])
+            if rid in room_ids:
+                raise ValueError('Repeated candidate room identifier')
+            room_ids.add(rid)
+            boundary, bsha = file_ref(root, room['boundary'])
+            row = {'levelId': lid, 'frameId': fid, 'roomId': rid, 'boundarySelectionSHA256': bsha,
+                   'projectionEvidenceSHA256': psha, 'issues': [], 'labels': {}}
+            rows.append(row)
+            idx = len(rows) - 1
+            # Preserve failed room selections without suppressing independent rooms.
+            try:
+                b, spatial = _boundary.inspect_with_spatial(source, boundary, bsha, projection, psha, unit_evidence, evidence_sha256)
+            except ValueError as exc:
+                # A binding error is a revision/identity failure, not a room-level geometry defect.
+                if 'binding' in str(exc).lower() or 'sha256' in str(exc).lower():
+                    raise
+                row['issues'].append('boundary-rejected'); row['boundaryError'] = str(exc)
+                continue
+            if (b['sourceSHA256'], b['unitEvidenceSHA256']) != source_binding or b['projectionEvidence']['frameId'] != fid:
+                raise ValueError('Room manifest source or frame binding mismatch')
+            row['boundary'] = b
+            if b['projectionEvidence']['reviewState'] != 'confirmed':
+                row['issues'].append('projection-not-confirmed')
+            polygon = Polygon(b['profile'], b['holes'])
+            if not polygon.is_valid or not math.isclose(polygon.area, b['netAreaM2'], rel_tol=1e-10, abs_tol=1e-10):
+                row['issues'].append('independent-geometry-mismatch')
+            else:
+                shapes[idx] = polygon
+            if not plan.covers(polygon):
+                row['issues'].append('outside-selected-plan-region')
+            if any(polygon.intersects(e) for e in exclusions):
+                row['issues'].append('excluded-local-inset-contact')
+            records = {tuple(e['handlePath']): e for e in spatial['records']}
+            for ring in b['rings']:
+                for edge in ring['edges']:
+                    path = tuple(edge['handlePath'])
+                    used_edges.setdefault((path, edge['segmentIndex']), set()).add(idx)
+                    if records[path].get('hiddenOrUnresolvedDisplay') and 'hidden-or-unresolved-boundary' not in row['issues']:
+                        row['issues'].append('hidden-or-unresolved-boundary')
+            for role in ('area', 'name', 'number'):
+                path = room[role + 'Path']
+                if not isinstance(path, list) or not 1 <= len(path) <= 33 or any(not isinstance(h, str) or not re.fullmatch('[0-9A-F]{1,32}', h) for h in path):
+                    raise ValueError('Invalid canonical label instance path')
+                key = tuple(path)
+                used_labels.setdefault(key, []).append(idx)
+                record = records.get(key)
+                label = {'handlePath': path, 'sourceRecord': record, 'issues': []}
+                row['labels'][role] = label
+                if record is None or record['type'] not in ('TEXT', 'ATTRIB'):
+                    label['issues'].append('missing-or-unsupported-label')
+                else:
+                    status, distance = _labels.classify_anchor(record['projection']['anchorMetres'], b['profile'], b['holes'])
+                    label.update(anchorStatus=status, planarBoundaryDistanceM=distance)
+                    if status != 'strict-interior': label['issues'].append(status)
+                    if record.get('hiddenOrUnresolvedDisplay') or record.get('invisible'):
+                        label['issues'].append('hidden-or-unresolved-display')
+                    text = record.get('text')
+                    if not isinstance(text, str) or not text.strip(): label['issues'].append('empty-label')
+                    elif role == 'area':
+                        try:
+                            value, half_step = literal_area(text)
+                        except ValueError:
+                            label['issues'].append('unsupported-area-annotation')
+                        else:
+                            actual = Decimal(str(b['netAreaM2']))
+                            diff = actual - value
+                            label.update(annotatedAreaM2=str(value), roundingHalfStepM2=str(half_step),
+                                         geometryAreaM2=b['netAreaM2'], signedDifferenceM2=float(diff))
+                            if abs(diff) > half_step + Decimal('0.000000001'):
+                                label['issues'].append('area-mismatch')
+                    if role != 'area' and not label['issues']:
+                        identities.setdefault((lid, role, text.strip().casefold()), []).append(idx)
+                row['issues'].extend(role + ':' + issue for issue in label['issues'])
+    for indexes in used_edges.values():
+        if len({rows[i]['levelId'] for i in indexes}) > 1:
+            for i in indexes:
+                if 'reused-cross-level-boundary' not in rows[i]['issues']:
+                    rows[i]['issues'].append('reused-cross-level-boundary')
+    for indexes in used_labels.values():
+        if len(indexes) > 1:
+            for i in set(indexes): rows[i]['issues'].append('reused-label-instance')
+    for (_, role, _), indexes in identities.items():
+        if len(indexes) > 1:
+            for i in indexes: rows[i]['issues'].append('duplicate-same-level-' + role)
+    for i, a in shapes.items():
+        for j, b in shapes.items():
+            if i >= j or rows[i]['levelId'] != rows[j]['levelId']: continue
+            overlap = a.intersection(b).area
+            if overlap > TOL * TOL:
+                for k, other in ((i,j),(j,i)):
+                    rows[k]['issues'].append('overlapping-room-candidate')
+                    rows[k].setdefault('overlaps', []).append({'roomId': rows[other]['roomId'], 'areaM2': overlap})
+    for row in rows:
+        row['selectedEvidenceConsistent'] = not row['issues']
+        row.update(candidateOnly=True, intakeReady=False, engineeringApproved=False)
+    return {'sourceSHA256': source_binding[0], 'unitEvidenceSHA256': source_binding[1],
+            'manifestSHA256': manifest_sha256, 'rooms': rows,
+            'consistentRoomCount': sum(r['selectedEvidenceConsistent'] for r in rows),
+            'candidateOnly': True, 'reviewStatus': 'pending', 'intakeReady': False, 'engineeringApproved': False,
+            'scope': 'explicit selected main-plan regions, single-point TEXT/ATTRIB and literal m2; no inferred floor, text glyph extent, room use, or BIM approval'}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source', type=Path)
+    parser.add_argument('--manifest', required=True, type=Path)
+    parser.add_argument('--manifest-sha256', required=True)
+    parser.add_argument('--unit-evidence', type=Path)
+    parser.add_argument('--evidence-sha256')
+    args = parser.parse_args()
+    print(json.dumps(inspect(args.source, args.manifest, args.manifest_sha256, args.unit_evidence, args.evidence_sha256), allow_nan=False, ensure_ascii=True, indent=2))
+    return 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

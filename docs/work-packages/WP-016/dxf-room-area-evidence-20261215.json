@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-15",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7731042291",
+  "baseSHA": "938f5f1efe60db35480da582bfd2af7ab2d4b34a",
+  "workPackages": ["WP-007", "WP-016"],
+  "requirements": ["REQ-003", "REQ-004", "REQ-006", "REQ-029"],
+  "scenarios": ["SCN-003", "SCN-006"],
+  "classification": "new public synthetic implementation; not historical source recovery",
+  "sourceArtifact": {"id": 16868428969, "sha256": "4a740ec5af26525dce5ded850ce49f92f6e0046912059ad00856c67433a6e7be", "outerAndSourceZipCRC": "pass", "nativeGit": "fatal: Could not resolve host: github.com", "checkout": "isolated extracted source archive, not native git worktree"},
+  "baseBlobChecks": {
+    "scripts/project-acceptance/dxf-boundary-candidates.py": "5c25e105382eacee851aacc1385404e5bdf56742",
+    "scripts/project-acceptance/dxf-room-label-review.py": "82ff3e817161276a66ecac8f4c5223c613fb8b7e",
+    "scripts/project-acceptance/dxf-spatial-candidates.py": "9995c92376a33332454e99a474b69dc429b28926",
+    "tests/project-acceptance/test_dxf_room_label_review.py": "d8c1ccfaf8b6c1c5e03e5b6716014b5ce6b37262"
+  },
+  "authoredBlobs": {
+    "scripts/project-acceptance/dxf-room-area-evidence.py": {"sha": "f247c3d698955ea6f426c2cbbe7ba69d8b1f1bde", "bytes": 11378},
+    "tests/project-acceptance/test_dxf_room_area_evidence.py": {"sha": "fd39d94f0a8866ccbeb991c5558bcbb02d1717b4", "bytes": 6585}
+  },
+  "runtime": {"python": "3.13.5", "ezdxf": "1.4.4", "shapely": "2.1.2", "node": "22.16.0"},
+  "commands": [
+    {"command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_area_evidence.py' -v", "passed": 6, "seconds": 0.471},
+    {"command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_label_review.py' -v", "passed": 6, "seconds": 1.717},
+    {"command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_boundary_candidates.py' -v", "passed": 10, "seconds": 1.309},
+    {"command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_spatial_candidates.py' -v", "passed": 7, "seconds": 1.191},
+    {"command": "npm run plan:check", "result": "pass; manifest check only, not PR changed-file validation"},
+    {"command": "npm run plan:render -- --check", "result": "pass"}
+  ],
+  "independentReference": {"method": "analytic rectangle minus hole, Shapely polygon area and intersection compared with existing source-bound ring geometry", "geometryAreaTolerance": "math.isclose rel=1e-10 abs=1e-10 m2", "annotationTolerance": "half of last displayed decimal step plus 1e-9 m2; no formal quantity approval", "floorCount": 2, "roomCount": 4, "initialAreaM2Each": 47, "initialConsistentRooms": 4, "editedRoomAreaM2": 39, "editedConsistentRooms": 3, "overlapAreaM2": 6, "overlapConsistentRooms": 2},
+  "negativeCases": ["stale source digest", "wrong projection frame", "off-plane and reused label", "hole anchor", "outside anchor", "same-level duplicate name", "explicit local inset contact", "unclosed boundary", "overlapping rooms", "unsupported literal areas"],
+  "reproducibleInputs": "The test generates actual nested-block DXF in millimetres, selected boundary/hole/projection JSON, and edited binary DXF. No real project files are required.",
+  "limits": ["Explicit selected boundaries only; no automatic inference from wall faces or door symbols; integration PR 375 handles a separate gap recovery path.", "Explicit levels, plan rectangles and excluded inset rectangles are witnesses, not inferred facts. No arbitrary MTEXT, split superscript, glyph bounds or commercial CAD validation.", "Source annotation consistency is not room usage approval or formal quantity. Output is candidate geometry and source evidence, not an editable native BIM room or completed drawing set.", "Existing root verify discovery matches test_dxf*.py; integration owner must confirm actual execution on exact head. No shared registration or deployment change.", "No full CI, cross-professional acceptance or real commission validation performed locally."],
+  "candidateOnly": true,
+  "intakeReady": false,
+  "engineeringApproved": false
+}

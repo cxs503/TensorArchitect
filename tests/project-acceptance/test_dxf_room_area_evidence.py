@@ -1,0 +1,113 @@
+"""Synthetic actual DXF read/edit/reopen and independent room area checks."""
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import ezdxf
+
+SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/project-acceptance/dxf-room-area-evidence.py'
+spec = importlib.util.spec_from_file_location('areas', SCRIPT)
+areas = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(areas)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class RoomAreas(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        doc = ezdxf.new('R2013'); doc.header['$INSUNITS'] = 4
+        self.items = []
+        for i, (x,z) in enumerate([(0,0),(8000,0),(0,3000),(8000,3000)]):
+            block = doc.blocks.new('ROOM'+str(i))
+            outer = block.add_lwpolyline([(0,0),(8000,0),(8000,6000),(0,6000)],close=True)
+            hole = block.add_lwpolyline([(1000,1000),(2000,1000),(2000,2000),(1000,2000)],close=True)
+            labels = [block.add_text(t,dxfattribs={'insert':p}) for t,p in [('47.00 m²',(4000,3000)),('Office'+str(i%2),(4000,4000)),(str(i%2+101),(5000,4000))]]
+            top = doc.modelspace().add_blockref(block.name,(x,0,z))
+            self.items.append([[top.dxf.handle,e.dxf.handle] for e in [outer,hole,*labels]])
+        self.source = self.root/'source.dxf'; doc.saveas(self.source)
+
+    def write(self,name,value):
+        p = self.root/name; p.write_text(json.dumps(value),encoding='utf-8')
+        return {'file':name,'sha256':sha(p)}
+
+    def manifest(self,source=None):
+        source = source or self.source
+        bind = {'sourceSHA256':sha(source),'unitEvidenceSHA256':None}
+        levels = []
+        for i in range(2):
+            fid = 'F'+str(i+1)
+            projection = self.write(fid+'.json',{**bind,'frameId':fid,'source':'synthetic','reviewState':'confirmed','reviewReference':'synthetic','originMetres':[0,0,3*i],'uAxis':[1,0,0],'vAxis':[0,1,0]})
+            rooms = []
+            for j in range(2):
+                outer,hole,area,name,number = self.items[2*i+j]
+                b = self.write(fid+str(j)+'.json',{**bind,'projectionEvidenceSHA256':projection['sha256'],'selectionSource':'synthetic','outer':[outer],'holes':[[hole]]})
+                rooms.append({'roomId':'R'+str(j+1),'boundary':b,'areaPath':area,'namePath':name,'numberPath':number})
+            levels.append({'levelId':fid,'frameId':fid,'projection':projection,'planRegion':[-1,-1,17,7],'excludedRegions':[],'rooms':rooms})
+        return {**bind,'levels':levels}
+
+    def inspect(self,data,source=None):
+        m=self.write('manifest.json',data)
+        return areas.inspect(source or self.source,self.root/m['file'],m['sha256'])
+
+    def test_four_rooms_holes_adjacent_and_repeated_names_across_floors(self):
+        original=self.source.read_bytes(); r=self.inspect(self.manifest())
+        self.assertEqual(r['consistentRoomCount'],4)
+        for room in r['rooms']:
+            self.assertEqual(room['boundary']['netAreaM2'],8*6-1)
+            self.assertFalse(room['intakeReady']); self.assertFalse(room['engineeringApproved'])
+        self.assertEqual(original,self.source.read_bytes())
+
+    def test_edit_save_reopen_stale_and_recompute(self):
+        old=self.manifest(); before=self.inspect(old)
+        doc=ezdxf.readfile(self.source); doc.entitydb[self.items[0][0][-1]].set_points([(0,0),(8000,0),(8000,5000),(0,5000)])
+        edited=self.root/'edited.dxf'; doc.saveas(edited,fmt='bin')
+        self.assertEqual(len(ezdxf.readfile(edited).entitydb[self.items[0][0][-1]]),4)
+        with self.assertRaises(ValueError): self.inspect(old,edited)
+        after=self.inspect(self.manifest(edited),edited)
+        self.assertEqual(before['rooms'][0]['boundary']['netAreaM2'],47)
+        self.assertEqual(after['rooms'][0]['boundary']['netAreaM2'],39)
+        self.assertIn('area:area-mismatch',after['rooms'][0]['issues'])
+        self.assertEqual(after['consistentRoomCount'],3)
+        print('Independent rectangle minus hole area: 47 -> 39 m2; other three unaffected')
+
+    def test_offplane_hole_outside_duplicate_inset(self):
+        d=self.manifest(); r=d['levels'][0]['rooms'][0]; r['areaPath']=self.items[2][2]
+        a=self.inspect(d); self.assertIn('area:off-plane',a['rooms'][0]['issues']); self.assertIn('reused-label-instance',a['rooms'][2]['issues'])
+        d=self.manifest(); d['levels'][0]['excludedRegions']=[[1,1,3,3]]
+        a=self.inspect(d); self.assertIn('excluded-local-inset-contact',a['rooms'][0]['issues']); self.assertEqual(a['consistentRoomCount'],3)
+        doc=ezdxf.readfile(self.source); doc.entitydb[self.items[0][2][-1]].dxf.insert=(1500,1500,0); doc.entitydb[self.items[1][3][-1]].dxf.text='Office0'
+        edited=self.root/'negative.dxf'; doc.saveas(edited)
+        a=self.inspect(self.manifest(edited),edited); self.assertIn('area:inside-hole',a['rooms'][0]['issues'])
+        self.assertIn('duplicate-same-level-name',a['rooms'][1]['issues'])
+        d=self.manifest(); d['levels'][0]['rooms'][0]['areaPath']=self.items[1][2]
+        self.assertIn('area:outside',self.inspect(d)['rooms'][0]['issues'])
+
+    def test_unclosed_room_isolated(self):
+        doc=ezdxf.readfile(self.source); doc.entitydb[self.items[0][0][-1]].closed=False
+        edited=self.root/'unclosed.dxf'; doc.saveas(edited)
+        a=self.inspect(self.manifest(edited),edited)
+        self.assertIn('boundary-rejected',a['rooms'][0]['issues']); self.assertEqual(a['consistentRoomCount'],3)
+
+    def test_overlapping_candidates_and_frame_conflict(self):
+        doc=ezdxf.readfile(self.source); doc.entitydb[self.items[0][0][-1]].set_points([(0,0),(9000,0),(9000,6000),(0,6000)])
+        edited=self.root/'overlap.dxf'; doc.saveas(edited)
+        a=self.inspect(self.manifest(edited),edited)
+        self.assertEqual(a['rooms'][0]['overlaps'][0]['areaM2'],6)
+        self.assertIn('overlapping-room-candidate',a['rooms'][1]['issues'])
+        self.assertEqual(a['consistentRoomCount'],2)
+        d=self.manifest(); d['levels'][1]['frameId']='wrong'
+        with self.assertRaisesRegex(ValueError,'frame binding mismatch'): self.inspect(d)
+
+    def test_literal_scope(self):
+        for text in ('47','47 ft2','~47 m²','47.00 m² extra','0 m²','47,0 m²'):
+            with self.subTest(text=text), self.assertRaises(ValueError): areas.literal_area(text)
+        self.assertEqual(str(areas.literal_area('47.00 m²')[1]),'0.005')
+
+
+if __name__ == '__main__': unittest.main()
