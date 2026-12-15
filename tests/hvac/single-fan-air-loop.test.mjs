@@ -196,3 +196,25 @@ function scheduleProjectionReference(project){
  return result;
 }
 test('schedule projection preserves coverage and ordered references without double-counting',()=>{scheduleProjectionReference(projectVerifiedRoomSystemSchedules);});
+
+import {measureScheduleDuct} from '../../dist/core/hvac/room-condition-system-schedules.js';
+function ductGeometryReference(measure,projectSchedules){
+ const p={levels:[{id:'L03',buildingId:'B',elevation:7}],buildings:[{id:'B',x:100,y:-20}]};
+ const e={id:'duct-a',category:'duct',levelId:'L03',systemId:'supply',geometry:{kind:'segment',section:'rectangle',start:[1,2,3],end:[4,6,15],width:.4,height:.3,wallThickness:.01}};
+ const c={objectId:e.id,objectSHA256:'synthetic-geometry-reference',path:'supply-tree'};
+ const near=(a,b)=>{if(!Number.isFinite(a)||Math.abs(a-b)>1e-12*Math.max(1,Math.abs(b)))throw Error(a+' != '+b);};
+ const eq=(a,b)=>{if(a!==b)throw Error(a+' != '+b);};
+ const r=measure(p,e,c);eq(r.geometryStatus,'straight-segment-reference');near(r.lengthM,13);near(r.innerAreaM2,.38*.28);near(r.grossOuterLateralAreaM2,18.2);near(r.startXM,101);near(r.startYM,-18);near(r.startZM,10);near(r.endZM,22);
+ const revised=JSON.parse(JSON.stringify(e));revised.geometry.end=[1,2,8];revised.geometry.section='circle';revised.geometry.diameter=.2;const q=measure(p,revised,{...c,objectSHA256:'synthetic-revised'});
+ near(q.lengthM,5);near(q.innerAreaM2,Math.PI*.09**2);near(q.grossOuterLateralAreaM2,Math.PI);eq(q.objectSHA256,'synthetic-revised');eq(q.outerWidthM,undefined);
+ const invalid=JSON.parse(JSON.stringify(revised));invalid.geometry.wallThickness=.11;const u=measure(p,invalid,c);eq(u.geometryStatus,'unmeasured');eq(u.lengthM,undefined);eq(measure({...p,levels:[]},e,c).geometryStatus,'unmeasured');
+ const a={projectSHA256:'public-synthetic',pressureHandoffInputSHA256:'base'},prefix={...a,pressureThermalInputSHA256:'thermal'};
+ const ref={objectId:e.id,objectSHA256:c.objectSHA256},fan={objectId:'fan',objectSHA256:'synthetic-fan',curveSource:'public synthetic'};
+ const loop={project:{...p,bim:{elements:[e,{id:'fan',category:'equipment'}]}},fan,rooms:[{spaceId:'synthetic-room',supply:[],return:[]}],commonSupply:[ref],commonReturn:[],internal:[],recirculation:[],outdoor:[],exhaust:[]};
+ const pressure={association:a,conditions:[{conditionId:'base',status:'calculated',coverage:{loadCalculated:0},roomRows:[],actualFlowM3S:1,delivery:{results:{conserved:true,components:[{...c,lossK:2,flowM3S:1}],fan:{operatingPoint:{flowM3S:1}}}}},{conditionId:'missing',status:'blocked-loop-input',coverage:{loadCalculated:0},roomRows:[],actualFlowM3S:null}]};
+ const thermal={association:prefix,conditions:pressure.conditions.map(x=>({conditionId:x.conditionId,pressureStatus:x.status,status:'blocked-thermal-input'}))};
+ const output=projectSchedules({loopConditions:[{conditionId:'base',loopInput:loop}]},pressure,thermal);
+ eq(output.tables.ductGeometry.rowCount,1);if(output.tables.ductGeometry.csv.includes('"missing"'))throw Error('blocked condition geometry emitted');
+ return {rectangular:r,circular:q,invalid:u.reason,table:output.tables.ductGeometry.csv,rows:output.tables.ductGeometry.rowCount};
+}
+test('same-revision straight duct geometry: translated endpoints, quantities, revision and missing dimensions',()=>{const r=ductGeometryReference(measureScheduleDuct,projectVerifiedRoomSystemSchedules);console.log('duct geometry reference',JSON.stringify({...r,table:undefined}));});
