@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-15",
+  "scope": "public synthetic original recovery only",
+  "claimIssue": 53,
+  "claimComment": 7725345841,
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-024",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "fixedMain": "44baffa6c7eec43b8ab455908427cc7f71efacc7",
+  "originalBase": "8c264f14b94be1108daeaf673bd8e6b90931e1c0",
+  "archive": {
+    "name": "tensorarchitect-drain-clearance-coordination.zip",
+    "bytes": 13025,
+    "sha256": "f252e70450c788ec0a22e9b70971013604998af0e2d28288935c52b4e8f5a5f5",
+    "zipTest": "all members CRC OK",
+    "members": [
+      {
+        "name": "README.md",
+        "bytes": 1695,
+        "blobSHA": "8ac60577224d9ed05dd7343d0ad17ded8a8b6269"
+      },
+      {
+        "name": "drain-clearance-coordination.patch",
+        "bytes": 20752,
+        "blobSHA": "856dda6aa7266e826d30580cb13262cbef1124b8"
+      },
+      {
+        "name": "after.log",
+        "bytes": 10500,
+        "blobSHA": "57b63636db5c3ce5f0672447b5f3b5eac6ea8b14"
+      }
+    ],
+    "memberBytes": 32947
+  },
+  "originalTargets": [
+    {
+      "path": "dist/core/project-tasks/gravity-drainage-production.js",
+      "originalBlob": "e63acd9aea36fdeeb9c9d47406cfbb90d3341935",
+      "targetBlob": "8bfe853ed8c7b9ac7965f70dc4fab2358b8895a5",
+      "originalBytes": 5863,
+      "targetBytes": 11613,
+      "currentBlob": "5b609f96adea24c73a45541be92ea7aff4071723",
+      "currentHunkContextMatches": [
+        false,
+        false
+      ],
+      "originalExactHunksAppliedInMemory": true
+    },
+    {
+      "path": "dist/core/design-production.js",
+      "originalBlob": "9d728a898afd0bfebbe5c17f48da3cd3a3e6065e",
+      "targetBlob": "9ca5f5f07db31a8edf71d733a7c2f4579a40c854",
+      "originalBytes": 32964,
+      "targetBytes": 33064,
+      "currentBlob": "56ef2fd49e123514473936951f4b1e1365b325ac",
+      "currentHunkContextMatches": [
+        false,
+        false
+      ],
+      "originalExactHunksAppliedInMemory": true
+    },
+    {
+      "path": "tests/project-tasks/gravity-drainage-production.test.mjs",
+      "originalBlob": "b8b71548dbc582588c1f1610795b39313f84f7e9",
+      "targetBlob": "8dbfc82674439c91dd425cd2d32de885eed243c2",
+      "originalBytes": 5243,
+      "targetBytes": 10291,
+      "currentBlob": "b8b71548dbc582588c1f1610795b39313f84f7e9",
+      "currentHunkContextMatches": [
+        true
+      ],
+      "originalExactHunksAppliedInMemory": true
+    },
+    {
+      "path": "tests/design-production.test.mjs",
+      "originalBlob": "e6c238bf64ac3ccff96d0fe5414ba011828c6b1d",
+      "targetBlob": "cab44fc3268c976f9cbadf80fb30f95187a78223",
+      "originalBytes": 23580,
+      "targetBytes": 23674,
+      "currentBlob": "6ed1fceb2505b3b030854f6b30a45540738a68fe",
+      "currentHunkContextMatches": [
+        false
+      ],
+      "originalExactHunksAppliedInMemory": true
+    }
+  ],
+  "method": "Fetched four original and four current target files, independently computed Git SHA-1 over UTF-8 bytes with blob header, verified original/current reported SHA, parsed original unified diff and applied each hunk in memory at its exact old line number, with original context/deletion and old/new counts checked. No working-tree shared file changed. On fixed main five of six hunks no longer have exact original context; no direct current patch application attempted. Exact historical in-memory application is not a git apply --check or runtime replay.",
+  "independentArithmetic": {
+    "executed": "Python stdlib math; explicitly synthetic geometry",
+    "capacityFormula": "pi * di^2/8 * (di/4)^(2/3) * sqrt(0.01)/0.013, di=outer diameter - 0.02 m; demand=0.020 m3/s",
+    "marginFormula": "8.135 - center_y - OD/2 - 0.010 insulation - 0.010 required clearance, m",
+    "cases": [
+      {
+        "revision": 1,
+        "capacityLs": 16.39922008282553,
+        "marginMm": 4.999999999999786,
+        "hydraulicPass": false,
+        "clearancePass": true
+      },
+      {
+        "revision": 2,
+        "capacityLs": 26.66693999834753,
+        "marginMm": -15.000000000000218,
+        "hydraulicPass": true,
+        "clearancePass": false
+      },
+      {
+        "revision": 3,
+        "capacityLs": 26.66693999834753,
+        "marginMm": 15.000000000000028,
+        "hydraulicPass": true,
+        "clearancePass": true
+      }
+    ],
+    "interpretation": "Independent arithmetic agrees with all three retained log values; no new actual adapter/ZIP/IndexedDB/CAD run claimed."
+  },
+  "historicalLog": {
+    "tests": 91,
+    "pass": 91,
+    "fail": 0,
+    "freshRun": false
+  },
+  "blockers": [
+    "Native git ls-remote failed: Could not resolve host: github.com.",
+    "Current shared gravity adapter and production registry plus design-production test require integration owner migration; original patch targets historical counts and must not overwrite newer logic.",
+    "Original integration test and runtime not freshly executed; current dependency closure, root registration, full exact CI, real engineering inputs and acceptance not verified.",
+    "Actual whole drainage system coverage unknown; straight circular non-full uniform flow and one declared maintenance box only."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
