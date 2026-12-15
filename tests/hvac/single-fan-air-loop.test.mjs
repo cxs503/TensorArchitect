@@ -218,3 +218,27 @@ function ductGeometryReference(measure,projectSchedules){
  return {rectangular:r,circular:q,invalid:u.reason,table:output.tables.ductGeometry.csv,rows:output.tables.ductGeometry.rowCount};
 }
 test('same-revision straight duct geometry: translated endpoints, quantities, revision and missing dimensions',()=>{const r=ductGeometryReference(measureScheduleDuct,projectVerifiedRoomSystemSchedules);console.log('duct geometry reference',JSON.stringify({...r,table:undefined}));});
+
+import {buildSharedTreeEquipmentInterfaces} from '../../dist/core/hvac/air-loop-equipment-interface.js';
+test('shared-tree six AHU centerlines use actual loop endpoint roles and current geometry',async()=>{
+ const {raw}=await sharedFixture(),p=structuredClone(raw.project),l=p.levels[0],b=p.buildings.find(v=>v.id===l.buildingId),origin=[b.x,b.y,l.elevation];
+ const roles=['cr','exhaust','recirc','outside','mixer','coil','fan'],by=new Map(p.bim.elements.map(v=>[v.id,v]));
+ const template=by.get('fan');p.bim.elements.push({...structuredClone(template),id:'mixer',name:'mixer'});by.set('mixer',p.bim.elements.at(-1));
+ for(const [i,k] of roles.entries()){const e=by.get(k);e.category='equipment';e.geometry={kind:'box',x:2*i,y:0,z:0,width:1,depth:1,height:1,rotation:0};}
+ const pairs=[['collector-exhaust','cr','exhaust'],['collector-recirc','cr','recirc'],['recirc-mixer','recirc','mixer'],['outdoor-mixer','outside','mixer'],['mixer-coil','mixer','coil'],['coil-fan','coil','fan']],connections=[];
+ for(const [j,[id,u,v]] of pairs.entries()){
+  const a=[2*roles.indexOf(u)+1,.1*(j+1),.5],z=[2*roles.indexOf(v),.1*(j+1),.5],objectId='ahu-connector-'+j;
+  p.bim.elements.push({...structuredClone(template),id:objectId,name:objectId,category:'duct',geometry:{kind:'segment',start:a,end:z,section:'rectangle',width:.3,height:.2,wallThickness:.01}});
+  connections.push({id,from:{pointM:a.map((v,i)=>v+origin[i]),source:S},to:{pointM:z.map((v,i)=>v+origin[i]),source:S},ducts:[{objectId,objectContextSHA256:'pending',direction:'start-to-end',source:S}]});
+ }
+ raw.project=normalizeBuildingProject(p);raw.expectedProjectSHA256=await hashJSON(raw.project);
+ const elements=new Map(raw.project.bim.elements.map(v=>[v.id,v]));
+ for(const group of [raw.commonReturn,raw.exhaust,raw.outdoor,raw.recirculation,raw.internal,[raw.fan]])for(const c of group)c.objectSHA256=await hashJSON(elements.get(c.objectId));
+ for(const c of connections){const d=c.ducts[0],object=elements.get(d.objectId),level=raw.project.levels.find(v=>v.id===object.levelId),building=raw.project.buildings.find(v=>v.id===level.buildingId),system=raw.project.bim.systems.find(v=>v.id===object.systemId);d.objectContextSHA256=await hashJSON({object,level,building,system});}
+ const input={loopInput:raw,mixerObjectId:'mixer',connections},y=await buildSharedTreeEquipmentInterfaces(input);
+ assert.equal(y.idealPressureConserved,true);assert.equal(y.geometry.allCenterlinesConnected,true);assert.equal(y.geometry.pressureComplete,false);assert.equal(y.readyForConstruction,false);
+ for(const [i,c] of y.geometry.interfaces.entries()){assert.ok(Math.abs(c.lengthM-Math.abs(connections[i].to.pointM[0]-connections[i].from.pointM[0]))<1e-10);assert.ok(Math.abs(c.segments[0].innerAreaM2-.0504)<1e-12);}
+ const missing=structuredClone(input);missing.connections.pop();assert.equal((await buildSharedTreeEquipmentInterfaces(missing)).geometry.allCenterlinesConnected,false);
+ const stale=structuredClone(input);stale.connections[0].ducts[0].objectContextSHA256='stale';await assert.rejects(()=>buildSharedTreeEquipmentInterfaces(stale),/stale connector/);
+ const reverse=structuredClone(input);reverse.connections[0].ducts[0].direction='end-to-start';assert.equal((await buildSharedTreeEquipmentInterfaces(reverse)).geometry.allCenterlinesConnected,false);
+});
