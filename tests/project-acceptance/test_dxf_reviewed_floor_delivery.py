@@ -203,6 +203,38 @@ const [model,ifc,out,dxf]=process.argv.slice(1);const p=normalizeBuildingProject
             self.assertEqual(original_source.read_bytes(),original_bytes)
             self.assertEqual(sha(original_report),admission['floors'][0]['reportSHA256'])
             print('Cross-host source conflict: 0.7 m; no BIM delivery; other floor 6 objects; repaired explicit admission 12 objects, duplicate host omitted, stale binding refused')
+            # Continue the actual isolated output, not a fresh empty project.
+            # The prior level stays editable but is not newly source-admitted.
+            previous=isolated_out/'model.json';prev=json.loads(previous.read_text())
+            next_admission=json.loads(json.dumps(decision));next_admission['floors']=next_admission['floors'][:1]
+            next_admission.update(projectSHA256=sha(previous),projectRevision=prev['revision'])
+            staged_path=write('staged-admission.json',next_admission);staged_out=root/'staged-delivery'
+            def staged_run(target,admit):
+                return subprocess.run(['node',str(CLI),str(previous),str(admit),sha(admit),str(target),str(fixed),str(rp)],cwd=ROOT,capture_output=True,text=True)
+            result=staged_run(staged_out,staged_path);self.assertEqual(result.returncode,0,result.stderr)
+            staged=json.loads((staged_out/'source-map.json').read_text());staged_model=json.loads((staged_out/'model.json').read_text())
+            self.assertEqual(staged_model['revision'],prev['revision']+1)
+            self.assertEqual(staged['baseProjectSHA256'],sha(previous));self.assertEqual(staged['modelSHA256'],sha(staged_out/'model.json'))
+            old_ids={x['objectId'] for x in isolated_map['mapping']};new_ids={x['objectId'] for x in staged['mapping']}
+            self.assertEqual(len(old_ids),6);self.assertEqual(len(new_ids),6);self.assertFalse(old_ids&new_ids)
+            coverage={x['levelId']:x for x in staged['floorCoverage']}
+            self.assertEqual(set(coverage),{l['id'] for l in base['levels']})
+            self.assertEqual(coverage[base['levels'][0]['id']]['admissionState'],'selected-source-objects')
+            self.assertEqual(set(coverage[base['levels'][0]['id']]['admittedObjectIds']),new_ids)
+            self.assertEqual(coverage[base['levels'][1]['id']]['admissionState'],'not-admitted-this-run')
+            self.assertEqual(coverage[base['levels'][1]['id']]['admittedObjectIds'],[])
+            self.assertEqual(set(coverage[base['levels'][1]['id']]['otherModelObjectIds']),old_ids)
+            self.assertTrue(all(not x['completeFloorCoverageClaimed'] for x in coverage.values()))
+            self.assertFalse(staged['engineeringApproved']);self.assertNotIn('drawingOmissions',staged)
+            staged_q=json.loads((staged_out/'admitted-quantities.json').read_text());self.assertEqual({x['id'] for x in staged_q['rows']},new_ids)
+            full_ids=json.loads(node("""import fs from 'node:fs';import {importBIMIFC} from './dist/core/bim-exchange.js';import {listBimObjects} from './dist/core/bim-model.js';const r=importBIMIFC(fs.readFileSync(process.argv[1],'utf8'));if(r.validation.status!=='passed')throw Error('IFC receiving failed');console.log(JSON.stringify(listBimObjects(r.project).map(o=>o.id)));""",staged_out/'model.ifc'))
+            self.assertEqual(set(full_ids),old_ids|new_ids)
+            for sheet in json.loads((staged_out/'BIM-drawings-index.json').read_text())['sheets']:
+                self.assertFalse(ezdxf.readfile(staged_out/sheet['dxf']).audit().errors)
+            self.assertEqual(sha(previous),isolated_map['modelSHA256'])
+            stale=json.loads(json.dumps(next_admission));stale.update(projectSHA256=sha(project),projectRevision=base['revision'])
+            stale_stage=root/'stale-staged-delivery';self.assertNotEqual(staged_run(stale_stage,write('stale-stage.json',stale)).returncode,0);self.assertFalse(stale_stage.exists())
+            print('Staged source admission: 6 new source-bound, 6 prior model objects not re-admitted; full IFC 12; stale base rejected')
             print(f'2 reviewed floors, {len(rows)} admitted objects, {len(index["sheets"])} actual DXFs, {checks} independent scalars, max error {maximum:.17g}; {len(manifest["files"])} hashed files; 8 negative cases')
 
 

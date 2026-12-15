@@ -176,7 +176,7 @@ export async function deliverReviewedFloors(projectText,admissionText,admissionS
     omissions.push({...bind,...(shared?{roomId:f.room.id}:{}),walls:rw.wallRecords.filter(x=>!hosts.has(key(x.linePaths))).map(x=>({linePaths:x.linePaths,reason:'not admitted'})),openings:r.openingRecords.filter(x=>!selectedOpenings.has(key(x.jambLinePaths))).map(x=>({jambLinePaths:x.jambLinePaths,status:x.status,reason:'not admitted'})),sourceOmissions:room.sourceOmissions,unselectedBoundaryGeometry:room.selectionScope.unselectedGeometry});
   }
   const model=applyAuthoringCommands(project,commands,{expectedRevision:project.revision});
-  const ids=new Set(mapping.map(m=>m.objectId)),objects=listBimObjects(model).filter(o=>ids.has(o.id));
+  const ids=new Set(mapping.map(m=>m.objectId)),allObjects=listBimObjects(model),objects=allObjects.filter(o=>ids.has(o.id));
   require(objects.length===ids.size&&objects.every(o=>o.faces.length&&o.bounds),'Native geometry missing');
   // Explicitly unadmitted floors may have no geometry yet. Retain their
   // empty-plan omissions without permitting missing views of admitted floors
@@ -188,10 +188,20 @@ export async function deliverReviewedFloors(projectText,admissionText,admissionS
     'Empty drawing view is not an unadmitted floor plan');
   const drawn=new Set(drawings.sheets.flatMap(s=>s.objectIds));
   require(mapping.every(m=>drawn.has(m.objectId)),'Admitted object absent from drawing index');
+  // The full IFC/drawings can include geometry from earlier deliveries or
+  // other disciplines. A plan being present is not proof of source admission.
+  const floorCoverage=model.levels.map(level=>({levelId:level.id,
+    admissionState:levels.has(level.id)?'selected-source-objects':'not-admitted-this-run',
+    admittedObjectIds:mapping.filter(m=>m.levelId===level.id).map(m=>m.objectId),
+    otherModelObjectIds:allObjects.filter(o=>o.levelId===level.id&&!ids.has(o.id)).map(o=>o.id),
+    completeFloorCoverageClaimed:false}));
+  const unassignedOtherModelObjectIds=allObjects.filter(o=>!ids.has(o.id)&&!model.levels.some(l=>l.id===o.levelId)).map(o=>o.id);
+  require(objects.every(o=>mapping.some(m=>m.objectId===o.id&&m.levelId===o.levelId)),
+    'Admitted object level disagrees with source mapping');
   const modelText=JSON.stringify(model,null,2)+'\n',report=bimQuantities(model,{objectIds:[...ids]});
   const files=[{name:'model.json',content:modelText},{name:'model.ifc',content:exportBIMIFC(model)},{name:'objects.csv',content:exportBimScheduleCSV(model)},{name:'quantities.csv',content:exportBimQuantitiesCSV(model)},{name:'admitted-quantities.json',content:JSON.stringify(report,null,2)+'\n'},...drawings.files];
   validateFileNames(files);
-  const manifest={projectId:model.id,projectRevision:model.revision,baseProjectSHA256:admission.projectSHA256,admissionSHA256,reference:admission.reference,...(shared?{sharedWallMode:admission.sharedWallMode}:{}),modelSHA256:await sha256(modelText),mapping,omissions,...(drawingOmissions.length?{drawingOmissions}:{}),engineeringApproved:false,limits:['Selected geometry only; no complete floor/building coverage claimed.','Rooms are independent editable profiles, not associative wall rings; changed geometry requires review.','No inferred grids, slab, joint, column, material, price, code or whole-system approval. Existing project objects remain in the full-model IFC/CAD/CSV; admission requires previously unmodeled architectural target floors.',...(shared?['Only explicit opposite full source-face pairs in one reviewed frame share identity; convex non-overlapping room profiles, no inferred adjacency or joint trimming. Multiple reviewBindings retain both decisions; unselected candidates remain unresolved.']:[])],files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
+  const manifest={projectId:model.id,projectRevision:model.revision,baseProjectSHA256:admission.projectSHA256,admissionSHA256,reference:admission.reference,...(shared?{sharedWallMode:admission.sharedWallMode}:{}),modelSHA256:await sha256(modelText),mapping,omissions,floorCoverage,unassignedOtherModelObjectIds,...(drawingOmissions.length?{drawingOmissions}:{}),engineeringApproved:false,limits:['Selected geometry only; no complete floor/building coverage claimed.','Rooms are independent editable profiles, not associative wall rings; changed geometry requires review.','No inferred grids, slab, joint, column, material, price, code or whole-system approval. Existing project objects remain in the full-model IFC/CAD/CSV; admission requires previously unmodeled architectural target floors. Other model objects are not source-admitted by this run; previous source maps are not automatically revalidated.',...(shared?['Only explicit opposite full source-face pairs in one reviewed frame share identity; convex non-overlapping room profiles, no inferred adjacency or joint trimming. Multiple reviewBindings retain both decisions; unselected candidates remain unresolved.']:[])],files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
   files.push({name:'source-map.json',content:JSON.stringify(manifest,null,2)+'\n'});
   return {model,files,manifest};
 }
