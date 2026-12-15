@@ -1,0 +1,127 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CAD 面积与线端核查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f3;color:#153744;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header,nav,.row,footer,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+header{background:#103344;color:white;padding:15px 3%}h1{font-size:19px;margin:0}header span{color:#bcdfdc}
+main{margin:20px auto;width:94%;max-width:1550px}nav{margin-bottom:14px}.grid{display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:15px;align-items:start}
+article,aside{background:white;border:1px solid #cfdddd;border-radius:10px;overflow:hidden;min-width:0}
+aside{padding:16px}.row,footer{padding:12px 16px}svg{width:100%;aspect-ratio:1.65;display:block;border-block:1px solid #e0ebeb;background:#fafcfb}
+button,select{color:inherit;border:1px solid #c2d0d5;background:white;border-radius:6px;padding:9px 13px;font:inherit;cursor:pointer}
+button:hover,button:focus-visible,select:focus-visible{border-color:#008072}
+button[aria-pressed=true]{background:#0b6c65;color:white;border-color:#0b6c65}
+select{width:100%;margin:12px 0}h2{font-size:20px;margin:12px 0 0}
+#figures{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#figures div{background:#f0f5f6;border-radius:6px;padding:10px}
+#figures strong{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+#refs,#stamp,small,footer{font-size:12px;color:#486774;overflow-wrap:anywhere}#delta{font-weight:650;margin:12px 0}
+#refs{margin-top:12px;padding-top:12px;border-top:1px solid #e1eaea}
+g[role=button]{cursor:pointer}g[role=button]:focus circle{stroke:#001353;stroke-width:3}
+@media(max-width:930px){.grid{grid-template-columns:1fr}svg{aspect-ratio:1.27}main{margin-top:12px}.row{padding:9px}button{padding:8px 10px}h1{font-size:17px}}
+</style>
+<header><h1>CAD 复核　/　面积与线端</h1><span id="version"></span></header>
+<main>
+<nav><div id="levels" class="actions"></div><div id="filters" class="actions"></div></nav>
+<div class="grid"><article>
+<div class="row"><b id="title"></b><div class="actions"><button id="all">全层</button><button id="part">局部</button><button id="micro">线端放大</button></div></div>
+<svg id="map" xmlns="http://www.w3.org/2000/svg" aria-label="原始线段与核对结果"></svg>
+<footer><span>灰线为选取的 CAD 原线，圆点可点击定位</span><span id="extent"></span></footer></article>
+<aside><div class="actions"><button id="prev" aria-label="上一项">←</button><b id="position"></b><button id="next" aria-label="下一项">→</button></div>
+<select id="items" aria-label="核查条目"></select>
+<small id="source"></small><h2 id="type"></h2><div id="figures"></div><div id="delta"></div>
+<div id="reason"></div><div id="refs"></div></aside></div>
+<p>复核草案　·　只读比对，不自动补线或写入 BIM。局部图保留清单记录，不放置到楼层。几何结果不可用于计量、计价、计算或施工。</p>
+<p id="stamp"></p></main>
+<script>
+'use strict';
+const sets=__BOUND_DATA__;
+const $=id=>document.getElementById(id),map=$('map');
+const states={
+'model-review':['模型待审','#00766a','标注点落入已有房间，核对用途、名称及边界。'],
+'model-conflict':['模型冲突','#b62f29','检查楼层、重叠关系、面积和改版来源。'],
+'area-conflict':['面积冲突','#bc3c2b','检查墙边、洞口、柱角及面积口径。保留原始差额，不依照标注调整轮廓。'],
+'outline-review':['闭合轮廓待审','#357445','图面几何与标注接近，仍须核查来源和用途。'],
+'shared-cell':['一处轮廓有多个标注','#93418b','检查房间分界与相邻文字，不能重复计入面积。'],
+'on-boundary':['标注在边界上','#b15400','需要人工指定所属房间。'],
+'no-cell':['未找到唯一闭合边界','#aa550c','橙点为面积文字位置。核对选线范围、门窗图块与缺失的分隔线。'],
+'inset':['局部图待定位','#6243ac','没有楼层定位依据。当前只显示全层参照，不绘制局部图锚点。'],
+gap:['邻近线端','#1b61ad','仅标记度数为一、可追溯到原始端点的邻近位置。线端接近并不能证明应连接。']};
+let current,records,group,index,zoom;
+function buttons(container,options,active,change){
+ $(container).replaceChildren(...options.map(([id,label])=>{
+ const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',id===active);b.onclick=()=>change(id);return b}));
+}
+function level(k,choice){
+ current=sets[k];const r=current.report;
+ const gaps=r.endpointReview.pairs.map(p=>({...p,code:p.id,status:'gap',anchorM:p.aM.map((x,j)=>(x+p.bM[j])/2)}));
+ const subsets=[['所有标注',r.rows],['冲突',r.rows.filter(a=>['area-conflict','model-conflict','shared-cell','on-boundary'].includes(a.status))],['缺边界',r.rows.filter(a=>a.status==='no-cell')],['线端',gaps]];
+ group=choice??(subsets[1][1].length?1:0);records=subsets[group][1];
+ buttons('levels',sets.map((v,i)=>[i,v.report.levelId]),k,i=>level(i));
+ buttons('filters',subsets.map(([label,a],i)=>[i,label+' '+a.length]).filter(([i])=>subsets[i][1].length),group,i=>level(k,i));
+ $('version').textContent='REV '+r.revision+'　·　'+(r.unitState==='provisional'?'原图单位暂定':'按单位记录换算')+'　·　离线审阅';
+ $('stamp').textContent='图源 SHA-256　'+r.sourceSHA256+'　｜　模型 SHA-256　'+r.projectSHA256;
+ $('items').replaceChildren(...records.map((a,i)=>new Option(a.code+'　'+(a.reviewCaption?a.reviewCaption+'　':'')+(a.areaHandle||a.gapMm.toFixed(4)+' mm')+'　'+states[a.status][0],i)));
+ choose(0);
+}
+function choose(i){
+ index=(i+records.length)%records.length;
+ const r=records[index],gap=r.status==='gap',spec=states[r.status];
+ $('items').selectedIndex=index;$('position').textContent=(index+1)+' / '+records.length;
+ $('title').textContent=current.report.levelId+'　/　'+r.code+(r.reviewCaption?'　'+r.reviewCaption:'');
+ $('source').textContent=gap?'原图线端距离，单位 mm':'CAD 文字 '+r.areaHandle+'　·　面积单位 m²';
+ $('type').textContent=spec[0];$('type').style.color=spec[1];$('reason').textContent=spec[2];
+ $('figures').replaceChildren();
+ for(const [label,value] of (gap?[['端点距离',r.gapMm.toFixed(4)],['查找范围','≤ 2 mm']]:
+ [['原图标注',r.annotatedAreaM2.toFixed(2)],[r.modelIds.length?'模型面积':'轮廓面积',r.areaM2===null?'—':r.areaM2.toFixed(6)]])){
+  const d=document.createElement('div'),b=document.createElement('strong');d.textContent=label;b.textContent=value;d.append(b);$('figures').append(d)
+ }
+ $('delta').textContent=gap?'原线端保持不变':r.deltaM2===null?'无可比面积':'与标注相差 '+(r.deltaM2>0?'+':'')+r.deltaM2.toFixed(6)+' m²';
+ $('refs').textContent=gap?'线端 A　'+r.aHandles.join('、')+'　/　线端 B　'+r.bHandles.join('、'):
+ [r.modelIds.length?'模型 '+r.modelIds.join('、'):'',r.sourceEdges.length?'CAD 图元 '+r.sourceEdges.join('、'):'',r.competingLabels.length?'同轮廓文字 '+r.competingLabels.join('、'):''].filter(Boolean).join('　')||'未绑定空间';
+ $('micro').hidden=!gap;$('part').disabled=!r.anchorM;
+ zoom=gap?'micro':r.anchorM?'part':'all';draw()
+}
+function draw(){
+ const r=records[index],g=r.status==='gap';
+ for(const name of ['part','all','micro'])$(name).setAttribute('aria-pressed',name===zoom);
+ const ratio=map.clientWidth/Math.max(map.clientHeight,1);
+ const pts=zoom==='all'?[...current.edges.flatMap(line=>line.slice(1)),...records.map(a=>a.anchorM).filter(Boolean)]:zoom==='micro'?[r.aM,r.bM]:r.outlineM?r.outlineM.flat():[r.anchorM];
+ const x=pts.map(p=>p[0]),y=pts.map(p=>p[1]);
+ const minX=Math.min(...x),minY=Math.min(...y),maxX=Math.max(...x),maxY=Math.max(...y);
+ const w=Math.max(zoom==='micro'?Math.max(.000002,r.gapMm*.004):zoom==='all'?1:6,(maxX-minX)*1.2,(maxY-minY)*ratio*1.2);
+ const h=w/ratio,cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+ const u=map.clientWidth,v=map.clientHeight;
+ const xy=([a,b])=>[(a-cx)/w*u+u/2,(cy-b)/h*v+v/2];
+ map.setAttribute('viewBox',[0,0,u,v].join(' '));map.replaceChildren();
+ $('extent').textContent='视窗宽 '+(w<.1?(w*1000).toFixed(4)+' mm':w.toFixed(2)+' m');
+ function el(tag,attrs,parent=map){const e=document.createElementNS(map.namespaceURI,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.append(e);return e}
+ const focus=new Set(g?[...r.aHandles,...r.bHandles]:r.sourceEdges);
+ for(const [handle,a,b] of current.edges){
+  const [x1,y1]=xy(a),[x2,y2]=xy(b);
+  if(Math.max(x1,x2)<0||Math.max(y1,y2)<0||Math.min(x1,x2)>u||Math.min(y1,y2)>v)continue;
+  el('line',{x1,y1,x2,y2,stroke:focus.has(handle)?'#2b475d':'#a1b3b9','stroke-width':focus.has(handle)?2:1})
+ }
+ if(zoom==='micro'){
+  for(const [p,t] of [[r.aM,'A'],[r.bM,'B']]){
+   const [a,b]=xy(p);el('circle',{cx:a,cy:b,r:4,fill:'#165eb0',stroke:'white'});
+   el('text',{x:a+8,y:b-8,'font-size':14,fill:'#165eb0'}).textContent=t
+  }
+  return;
+ }
+ for(const item of records)if(item.outlineM){
+  const color=states[item.status][1];
+  el('path',{d:item.outlineM.map(ring=>'M'+ring.map(xy).join('L')+'Z').join(' '),stroke:color,'stroke-width':r===item?2.4:1,fill:color,'fill-rule':'evenodd','fill-opacity':r===item?.16:.05});
+ }
+ for(const t of [...records.filter(a=>a!==r),r])if(t.anchorM){
+  const [a,b]=xy(t.anchorM);if(a<0||b<0||a>u||b>v)continue;
+  const node=el('g',{role:'button',tabindex:0,'aria-label':t.code,transform:'translate('+a+','+b+')'});
+  el('circle',{r:t===r?14:10,stroke:'white','stroke-width':2,fill:states[t.status][1]},node);
+  el('text',{y:3,'font-size':10,'text-anchor':'middle',fill:'white'},node).textContent=t.code.slice(1).replace(/^0/,'');
+  node.onclick=()=>choose(records.indexOf(t));node.onkeydown=e=>{if(e.key==='Enter')node.onclick()};
+ }
+}
+$('prev').onclick=()=>choose(index-1);$('next').onclick=()=>choose(index+1);$('items').onchange=e=>choose(+e.target.value);
+for(const id of ['part','all','micro'])$(id).onclick=()=>{zoom=id;draw()};
+window.addEventListener('resize',draw);level(0);
+</script></html>

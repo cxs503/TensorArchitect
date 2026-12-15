@@ -1,0 +1,45 @@
+{
+  "claims": [
+    7733895708,
+    7734055895
+  ],
+  "base": "62a148d1e7a15b6592f0ab002deef7a113f679b5",
+  "scope": "One level per selection, one pinned source/project pair per combined report. Direct modelspace LINE and unbulged zero-width LWPOLYLINE only. No implicit closing of openings. Candidate geometry only.",
+  "command": "python scripts/project-acceptance/dxf-area-conflict-atlas.py SOURCE.dxf MODEL.json SELECTION.json SELECTION_SHA256 NEW_OUTPUT_DIR [--evidence UNIT_EVIDENCE.json]",
+  "input": "Explicit sourceSHA256, projectSHA256, projectId, revision, levelId, elevationM, offsetM, boundsM, frameReference, unitEvidenceSHA256 or null, edges (handles), labels ({area,exponent,scope: plan or inset}). See executable test for a complete synthetic selection.",
+  "outputs": [
+    "conflicts.dxf (1:1 mm, TA_AREA XDATA)",
+    "review.json (metres, square metres, gapMm)",
+    "index.html (offline diagnostic, no external calls)"
+  ],
+  "limits": {
+    "input": "Finite XY, no extrusion, translation only with CAD unit scale. Requires raised exponent with aligned style and baseline left text, two decimals. Completeness depends on explicit source selection.",
+    "gridMetres": 1e-7,
+    "halfDisplayStepM2": 0.005,
+    "endpointSearchMm": 2,
+    "autoclosure": false,
+    "selectionOnly": true,
+    "modelModified": false
+  },
+  "tests": [
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v",
+      "passed": 145
+    },
+    {
+      "command": "python tests/project-acceptance/test_dxf_area_conflict_atlas.py",
+      "passed": 9,
+      "subset": true,
+      "afterTemplateCaptionSupport": true
+    }
+  ],
+  "checks": {
+    "roomWithHoleNetM2": 18,
+    "unrepairedGapMm": 1.25,
+    "insetCoordinateExported": false,
+    "editableReread": true,
+    "reviewHTMLRejectsMixedRevision": true
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
