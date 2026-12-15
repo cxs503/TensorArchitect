@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-15",
+  "claim": "#53 comment 7739419734",
+  "base": "0b92868be7ec3f03edfadfe07b50d1ffa14a5bcc",
+  "scope": "New numerical implementation; explicit radial supply and return paths, shared dry-air flows, fixed pressure difference; no BIM or fan/thermal integration",
+  "actualExecution": {
+    "runtime": "ECMAScript V8",
+    "tests": "3/3 exact functions serialized into Node test module; Node full suite not executed",
+    "elapsedMs": 27,
+    "reference": {
+      "rooms": 44,
+      "edges": 96,
+      "totalDryAirKgS": 2.043800000008004,
+      "equivalentMassK": 19.151958736265424,
+      "sweeps": 9,
+      "maxRoomMassError": 6.029135524165952e-13,
+      "maxPressureResidualPa": 2.0757795482495567e-9,
+      "massWeightedPressureResidual": -1.2805401183868526e-9
+    },
+    "revision": {
+      "before": 2.043800000008004,
+      "scaled": 4.087600000016008,
+      "changed": 3.9668511999377962,
+      "changedResidual": 6.370328264893033e-9
+    },
+    "negatives": {
+      "rejected": 7,
+      "correctionCases": 2
+    }
+  },
+  "originalFailures": [
+    "Native git ls-remote: Could not resolve host: github.com"
+  ],
+  "reproduction": "node --test tests/hvac/paired-tree-pressure.test.mjs",
+  "rootRegistration": "New suite imported from existing registered tests/hvac/single-fan-air-loop.test.mjs. Whole root/plan/precise CI not executed; integration owner must verify.",
+  "limitations": [
+    "Two explicit radial trees with positive forward room flows and quadratic dry-air mass coefficients at fixed air states. Both paths are listed root-to-room (return opposite physical flow). No reverse flow, wind/stack, fan curve, external mixing, connector geometry or thermal feedback. The mass-weighted pressure residual is not physical air power."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

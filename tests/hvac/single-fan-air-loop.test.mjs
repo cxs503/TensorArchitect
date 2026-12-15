@@ -18,3 +18,137 @@ async function fixture(i=0){
 test('independent closed-form pressure and dry-mass solution across 12 fan settings',async()=>{let max=0;const near=(a,b)=>{max=Math.max(max,Math.abs(a-b)/Math.max(1,Math.abs(b)));assert.ok(Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b)));};for(let i=0;i<12;i++){const x=await fixture(i),y=await solve(x),r=y.results,P=30+i*2,K=2+3+4+1.44+5.76,slope=P*.82/10,m=2*P/(slope+Math.sqrt(slope*slope+4*K*P));assert.equal(y.status,'calculated');near(r.totalDryAirKgS,m);near(r.outdoorFraction,.4);near(r.outdoorDryAirKgS,.4*m);near(r.recirculatedDryAirKgS,.6*m);near(r.roomRows[0].dryAirKgS,.6*m);near(r.roomRows[1].dryAirKgS,.4*m);near(r.nodePressuresPa.collector,21*(.4*m)**2);near(r.nodePressuresPa.mixer,-15*(.4*m)**2);near(r.fan.operatingPoint.flowM3S,m*.82);near(r.fan.operatingPoint.fanTotalPressurePa,K*m*m);near(r.massResidualKgS,0);near(r.maxPressureResidualPa,0);assert.equal(r.components.length,14);assert.equal(y.readyForConstruction,false);assert.ok(r.uncoveredSpaceIds.length>0);}console.log('independent single fan',JSON.stringify({cases:12,maxScaledError:max}));});
 test('stale references, incompatible states and incomplete topology reject; capacity failures retained',async()=>{const bad=[x=>x.expectedProjectSHA256='0'.repeat(64),x=>x.commonReturn[0].objectSHA256='0'.repeat(64),x=>x.exhaust[0].objectId=x.outdoor[0].objectId,x=>x.rooms[1].spaceId=x.rooms[0].spaceId,x=>x.internal=[],x=>x.recirculation[0].lossK=0,x=>x.fan.densityKgM3=1,x=>x.rooms[0].return[0].specificVolumeM3PerKgDryAir=.8,x=>x.outdoor[0].source=''];for(const f of bad){const x=await fixture();f(x);await assert.rejects(()=>solve(x));}const x=await fixture();x.rooms[0].minimumOutdoorDryAirKgS=1;assert.equal((await solve(x)).status,'requires-correction');x.rooms[0].minimumOutdoorDryAirKgS=.05;x.exhaust[0].maxFlowM3S=.01;assert.equal((await solve(x)).status,'requires-correction');console.log('negative cases',bad.length+2);});
 test('same-model target-duty candidate, source identity and reference tables',async()=>{const x=await fixture(),vs=x.fan.specificVolumeM3PerKgDryAir,q=.215,m=q/vs,kA=4,kB=kA*(.105/.11)**2,kRoom=1/(1/Math.sqrt(kA)+1/Math.sqrt(kB))**2,K=2+3+4+kRoom+5.76,P=K*m*m;for(const d of [...x.rooms[1].supply,...x.rooms[1].return])d.lossK*=kB/9;x.rooms[0].maximumSupplyM3S=.106;x.rooms[1].maximumSupplyM3S=.111;x.rooms[1].minimumSupplyM3S=.100926;x.rooms.forEach(r=>r.minimumOutdoorDryAirKgS=.04);x.fan.curve=[{flowM3S:0,totalPressurePa:P+q,totalEfficiency:.5},{flowM3S:1,totalPressurePa:P+q-1,totalEfficiency:.5}];const y=await solve(x),r=y.results;assert.equal(y.status,'calculated');assert.equal(r.association.inputSHA256,await hashJSON(x));assert.equal(y.tables.length,2);assert.ok(Math.abs(r.fan.operatingPoint.flowM3S-q)<1e-10);assert.ok(Math.abs(r.roomRows[0].supplyFlowM3S-.105)<1e-10);assert.ok(Math.abs(r.roomRows[1].supplyFlowM3S-.11)<1e-10);console.log('nominal single fan',JSON.stringify({fan:r.fan.operatingPoint,rooms:r.roomRows,pressure:r.nodePressuresPa,outdoor:r.outdoorDryAirKgS,uncovered:r.uncoveredSpaceIds.length}));if(process.env.TA_AIR_LOOP_OUTPUT){const dir=process.env.TA_AIR_LOOP_OUTPUT;mkdirSync(dir,{recursive:true});writeFileSync(dir+'/input.json',JSON.stringify(x,null,2)+'\n');writeFileSync(dir+'/calculation.json',JSON.stringify(y,null,2)+'\n');for(const t of y.tables)writeFileSync(dir+'/'+t.id+'.csv',csv([t.columns.map(c=>c.key),...t.rows.map(r=>t.columns.map(c=>r[c.key]))]));}});
+
+import './paired-tree-pressure.test.mjs';
+
+// Four public synthetic floors with different shared supply/return riser trees.
+async function sharedFixture(){
+ const {createBuildingProject}=await import('../../dist/core/building-project.js');
+ const {emptyBimData}=await import('../../dist/core/bim-schema.js');
+ const p=createBuildingProject({floorCount:4});p.schemaVersion=2;p.bim=emptyBimData();
+ const sys='shared-air';p.bim.systems=[{id:sys,name:sys,discipline:'mechanical',description:S}];
+ const vs=.82,vr=.87,vo=.90,coeff=new Map(),paths=[],reference=[];
+ const add=(id,category,k,v)=>{p.bim.elements.push({id,name:id,category,levelId:p.levels[0].id,typeId:null,materialId:null,systemId:sys,phase:'new',locked:false,description:S,classification:null,properties:[],geometry:category==='duct'?{kind:'segment',start:[0,0,2],end:[1,0,2],section:'rectangle',width:.6,height:.4,wallThickness:.01}:{kind:'box',x:0,y:0,z:2,width:.4,depth:.4,height:.4,rotation:0}});coeff.set(id,{k,v});return id;};
+ add('fan','equipment',0,vs);const cs=add('cs','duct',2,vs),cr=add('cr','duct',3,vr),coil=add('coil','equipment',4,.85),recirc=add('recirc','duct',16,vr),outside=add('outside','duct',15,vo),exhaust=add('exhaust','duct',21,vr);
+ for(let j=1;j<=3;j++){add('S-riser-'+j,'duct',.5+j*.2,vs);add('R-riser-'+j,'duct',.6+j*.15,vr);}
+ for(const [f,l] of p.levels.entries())for(const r of p.spaces.filter(r=>r.levelId===l.id)){
+  const i=paths.length;paths.push({spaceId:r.id,supply:Array.from({length:f},(_,k)=>'S-riser-'+(k+1)),return:Array.from({length:3-f},(_,k)=>'R-riser-'+(k+1)).reverse()});reference.push(.04+.0003*i);
+ }
+ const sharedFlows=new Map();for(const [i,r] of paths.entries())for(const id of [...r.supply,...r.return])sharedFlows.set(id,(sharedFlows.get(id)??0)+reference[i]);
+ for(const [i,r] of paths.entries()){
+  const loss=[...r.supply,...r.return].reduce((s,k)=>s+coeff.get(k).k*sharedFlows.get(k)**2,0),terminal=(80-loss)/reference[i]**2;
+  r.supply.push(add('S-terminal-'+i,'equipment',terminal*.55,vs));r.return.unshift(add('R-terminal-'+i,'equipment',terminal*.45,vr));
+ }
+ const project=normalizeBuildingProject(p),by=new Map(project.bim.elements.map(e=>[e.id,e]));
+ const component=async id=>{const {k,v}=coeff.get(id);return {objectId:id,objectSHA256:await hashJSON(by.get(id)),lossK:k/v**2,specificVolumeM3PerKgDryAir:v,minFlowM3S:0,maxFlowM3S:10,source:S};};
+ const group=ids=>Promise.all(ids.map(component)),m=reference.reduce((s,x)=>s+x,0),q=m*vs,P=80+(2+3+4+5.76)*m*m;
+ const rooms=await Promise.all(paths.map(async r=>({...r,supply:await group(r.supply),return:await group(r.return),minimumSupplyM3S:.01,maximumSupplyM3S:1,minimumOutdoorDryAirKgS:.001,source:S})));
+ return {reference,raw:{sharedTree:true,project,expectedProjectSHA256:await hashJSON(project),topologySource:S,fan:{objectId:'fan',objectSHA256:await hashJSON(by.get('fan')),specificVolumeM3PerKgDryAir:vs,humidityRatio:.006,densityKgM3:1.006/vs,densitySource:S,curveSource:S,curve:[{flowM3S:0,totalPressurePa:P+q,totalEfficiency:.5},{flowM3S:10,totalPressurePa:P+q-10,totalEfficiency:.5}]},commonSupply:await group([cs]),commonReturn:await group([cr]),internal:await group([coil]),recirculation:await group([recirc]),outdoor:await group([outside]),exhaust:await group([exhaust]),rooms}};
+}
+function independentShared(raw,y){
+ assert.equal(y.status,'calculated',JSON.stringify(y.issues));const r=y.results,by=new Map(r.components.map(c=>[c.objectId,c])),mass=new Map(r.roomRows.map(c=>[c.spaceId,c.dryAirKgS])),flows=new Map();
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+ for(const room of raw.rooms)for(const c of [...room.supply,...room.return])flows.set(c.objectId,(flows.get(c.objectId)??0)+mass.get(room.spaceId));
+ for(const [id,m] of flows){const c=by.get(id);near(c.dryAirKgS,m);near(c.lossPa,c.lossK*(m*c.specificVolumeM3PerKgDryAir)**2);}
+ for(const room of raw.rooms){let p=r.nodePressuresPa.supplyJ;for(const c of [...room.supply,...room.return]){const row=by.get(c.objectId);near(row.inletPressurePa,p);p-=row.lossPa;near(row.outletPressurePa,p);}near(p,r.nodePressuresPa.returnJ);}
+ near(r.totalDryAirKgS,[...mass.values()].reduce((a,b)=>a+b,0));near(r.outdoorDryAirKgS,.4*r.totalDryAirKgS);near(r.exhaustDryAirKgS,r.outdoorDryAirKgS);near(r.recirculatedDryAirKgS,.6*r.totalDryAirKgS);near(r.fan.operatingPoint.fanTotalPressurePa,r.nodePressuresPa.fanOut-r.nodePressuresPa.fanIn);
+ assert.equal(r.components.length,new Set(r.components.map(c=>c.objectId)).size);assert.equal(r.uncoveredSpaceIds.length,0);assert.equal(y.readyForConstruction,false);
+ return r;
+}
+test('shared four-floor 44-room fan duty, pressure and dry mass from manufactured reference',async()=>{
+ const {raw,reference}=await sharedFixture(),r=independentShared(raw,await solve(raw));assert.equal(r.roomRows.length,44);assert.equal(r.components.length,100);
+ const error=Math.max(...r.roomRows.map((x,i)=>Math.abs(x.dryAirKgS-reference[i])));assert.ok(error<1e-9);assert.ok(r.conserved);console.log('shared fan manufactured',JSON.stringify({rooms:r.roomRows.length,components:r.components.length,totalDryAirKgS:r.totalDryAirKgS,flowM3S:r.fan.operatingPoint.flowM3S,pressurePa:r.fan.operatingPoint.fanTotalPressurePa,outdoorDryAirKgS:r.outdoorDryAirKgS,maxMassError:error,maxPressureResidualPa:r.maxPressureResidualPa}));
+});
+test('shared tree revision, repeated identity, stale BIM and unmet service',async()=>{
+ const {raw}=await sharedFixture(),a=independentShared(raw,await solve(raw));for(const r of raw.rooms)for(const c of r.supply)if(c.objectId==='S-riser-2')c.lossK*=10;
+ const b=independentShared(raw,await solve(raw));assert.ok(b.totalDryAirKgS<a.totalDryAirKgS);assert.notEqual(a.association.inputSHA256,b.association.inputSHA256);
+ const inconsistent=structuredClone(raw);inconsistent.rooms.find(r=>r.supply.some(c=>c.objectId==='S-riser-2')).supply.find(c=>c.objectId==='S-riser-2').lossK*=2;await assert.rejects(()=>solve(inconsistent),/inconsistent shared component/);
+ const stale=structuredClone(raw);stale.expectedProjectSHA256='0'.repeat(64);await assert.rejects(()=>solve(stale),/stale project/);
+ const legacy=structuredClone(raw);delete legacy.sharedTree;await assert.rejects(()=>solve(legacy),/duplicate/);
+ raw.rooms[0].minimumOutdoorDryAirKgS=1;assert.equal((await solve(raw)).status,'requires-correction');console.log('shared fan revision',JSON.stringify({before:a.totalDryAirKgS,after:b.totalDryAirKgS,maxPressureResidualPa:b.maxPressureResidualPa}));
+});
+
+import {buildRoomConditionBatch} from '../../dist/core/hvac/room-condition-batch.js';
+import {psychrometricState} from '../../dist/core/hvac/psychrometrics.js';
+import {buildRoomConditionPressureHandoff,buildRoomConditionPressureSchedules,verifyRoomConditionPressureHandoff} from '../../dist/core/hvac/room-condition-pressure-handoff.js';
+test('four-floor pressure handoff binds actual duty to room loads, and isolates changed or missing condition',async()=>{
+ const {raw:loop}=await sharedFixture(),supply={temperatureC:15,relativeHumidity:.6,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}},air=psychrometricState(supply),old=loop.fan.specificVolumeM3PerKgDryAir,vs=air.specificVolumeM3PerKgDryAir;
+ for(const c of [...loop.commonSupply,...loop.rooms.flatMap(r=>r.supply)]){c.lossK*=old**2/vs**2;c.specificVolumeM3PerKgDryAir=vs;}
+ loop.fan.specificVolumeM3PerKgDryAir=vs;loop.fan.humidityRatio=air.humidityRatio;loop.fan.densityKgM3=(1+air.humidityRatio)/vs;
+ const rooms=loop.rooms.map(r=>({spaceId:r.spaceId,terminalId:r.supply.at(-1).objectId,temperatureC:26,relativeHumidity:.55,stateSource:S,boundaries:[{id:'wall',conductanceWK:10,temperatureC:30,source:S}],internalSensibleW:100,moistureKgS:.00001,loadSource:S,minimumSupplyM3S:0,minimumSupplySource:S,mappingSource:S}));
+ const good={conditionId:'base',conditionSource:S,supply,rooms},bad=structuredClone(good),missing=structuredClone(good),mismatch=structuredClone(good);
+ bad.conditionId='higher-load';bad.rooms[0].internalSensibleW=30000;missing.conditionId='missing';delete missing.rooms[0].boundaries;mismatch.conditionId='wrong-state';
+ const wrong=structuredClone(loop);wrong.fan.humidityRatio+=.001;
+ const batchInput={project:loop.project,expectedProjectSHA256:loop.expectedProjectSHA256,conditions:[good,bad,missing,mismatch]},batchReceipt=await buildRoomConditionBatch(batchInput);
+ const input={batchInput,batchReceipt,loopConditions:[{conditionId:'base',loopInput:loop},{conditionId:'higher-load',loopInput:loop},{conditionId:'missing',loopInput:loop},{conditionId:'wrong-state',loopInput:wrong}]};
+ const y=await buildRoomConditionPressureHandoff(input),[a,b,c,d]=y.conditions;
+ assert.equal(a.status,'calculated',JSON.stringify(a.delivery?.issues));assert.equal(a.servicePassedRooms,44);assert.equal(a.roomRows.length,44);
+ const rawDuty=await solve(loop);for(const row of a.roomRows){const q=rawDuty.results.roomRows.find(v=>v.spaceId===row.spaceId);assert.ok(Math.abs(q.supplyFlowM3S-row.actualFlowM3S)<1e-10);assert.ok(Math.abs(row.sensibleCapacityW-q.dryAirKgS*(1006+1860*air.humidityRatio)*11)<1e-9);}
+ assert.equal(b.status,'requires-correction');assert.equal(b.servicePassedRooms,43);assert.equal(b.roomRows[0].demandPassed,false);assert.equal(b.actualFlowM3S,a.actualFlowM3S);
+ assert.equal(c.status,'blocked-room-coverage');assert.equal(c.coverage.loadCalculated,43);assert.equal(c.actualFlowM3S,null);assert.equal(d.status,'blocked-loop-input');assert.match(d.reason,/supply air state/);
+ const schedule=await buildRoomConditionPressureSchedules(input,y);assert.equal(schedule.roomCSV.split('\r\n').length,178);assert.equal(schedule.readyForConstruction,false);
+ const revised=structuredClone(input);revised.batchInput.conditions[0].rooms[0].internalSensibleW+=1;await assert.rejects(()=>buildRoomConditionPressureHandoff(revised),/stale/);
+ const forged=structuredClone(y);forged.conditions[0].roomRows[0].actualFlowM3S+=.1;await assert.rejects(()=>verifyRoomConditionPressureHandoff(input,forged),/stale or altered/);
+ const wrongTerminal=structuredClone(input);wrongTerminal.loopConditions[0].loopInput.rooms[0].supply.at(-1).objectId='not-the-terminal';assert.equal((await buildRoomConditionPressureHandoff(wrongTerminal)).conditions[0].status,'blocked-loop-input');
+ console.log('four-floor room pressure handoff',JSON.stringify({rooms:a.roomRows.length,actualFlowM3S:a.actualFlowM3S,basePassed:a.servicePassedRooms,revisionPassed:b.servicePassedRooms,missingCalculated:c.coverage.loadCalculated}));
+});
+
+import {solvePairedTreePressure} from '../../dist/core/hvac/paired-tree-pressure.js';
+import {bindRoomPressureCondition,evaluateRoomPressureService} from '../../dist/core/hvac/room-condition-pressure-handoff.js';
+// Independent manufactured pressure solution feeding actual room service calculations.
+// This verifies the numerical subchain, not a fan or BIM operating point.
+function pressureServiceReference(){
+ const require=(v,l)=>{if(!v)throw new Error(l);},near=(a,b,t)=>require(Math.abs(a-b)<=t,'independent reference mismatch');
+ const source='public synthetic pressure and load reference',s=psychrometricState({temperatureC:15,relativeHumidity:.6,pressurePa:101325,sources:{temperatureC:source,relativeHumidity:source,pressurePa:source}});
+ const desired=Array.from({length:44},(_,i)=>.04+.0003*i),paths=[],edges=[];
+ const edge=(id,side,massK)=>({id,side,massK,minDryAirKgS:0,maxDryAirKgS:10,source});
+ for(let k=1;k<=3;k++){edges.push(edge('s-riser-'+k,'supply',.6+k*.2),edge('r-riser-'+k,'return',.8+k*.1));}
+ for(let i=0;i<44;i++){const f=Math.floor(i/11);paths.push({spaceId:'room-'+i,supplyPath:Array.from({length:f},(_,k)=>'s-riser-'+(k+1)),returnPath:Array.from({length:3-f},(_,k)=>'r-riser-'+(k+1)),minimumDryAirKgS:.01,source});}
+ for(const [i,p] of paths.entries()){
+  let sharedLoss=0;
+  for(const k of [...p.supplyPath,...p.returnPath]){const m=paths.reduce((a,q,j)=>a+([...q.supplyPath,...q.returnPath].includes(k)?desired[j]:0),0);sharedLoss+=edges.find(e=>e.id===k).massK*m*m;}
+  const k=(80-sharedLoss)/desired[i]**2;edges.push(edge('terminal-'+i,'supply',.55*k),edge('return-terminal-'+i,'return',.45*k));p.supplyPath.push('terminal-'+i);p.returnPath.push('return-terminal-'+i);
+ }
+ const input={pressurePa:80,pressureSource:source,edges,rooms:paths},ref=solvePairedTreePressure(input);
+ require(ref.conserved&&ref.status==='pass-given-inputs','pressure subsolver failed');require(ref.edgeRows.length===94,'unexpected edge count');
+ let maxMassError=0;for(const [i,r] of ref.roomRows.entries()){maxMassError=Math.max(maxMassError,Math.abs(r.dryAirKgS-desired[i]));near(r.dryAirKgS,desired[i],1e-9);}
+ const candidateRows=paths.map((p,i)=>({spaceId:p.spaceId,terminalId:'terminal-'+i,temperatureC:26,relativeHumidity:.55,stateSource:source}));
+ const roomRows=paths.map((p,i)=>({spaceId:p.spaceId,levelId:'floor-'+Math.floor(i/11),requiredFlowM3S:.02,sensibleW:140,moistureKgS:.00001,issues:[]}));
+ const c={completeRoomServiceFields:{},supply:s,candidateRows,roomRows},loop={expectedProjectSHA256:'synthetic-reference',fan:{specificVolumeM3PerKgDryAir:s.specificVolumeM3PerKgDryAir,humidityRatio:s.humidityRatio},rooms:paths.map(p=>({spaceId:p.spaceId,supply:p.supplyPath.map(objectId=>({objectId}))}))};
+ bindRoomPressureCondition(c,loop,'synthetic-reference');
+ const delivery=result=>({conserved:result.conserved,allProjectRoomObjectsMapped:true,roomRows:result.roomRows.map(v=>({...v,supplyFlowM3S:v.dryAirKgS*s.specificVolumeM3PerKgDryAir,outdoorDryAirKgS:.4*v.dryAirKgS}))});
+ const a=evaluateRoomPressureService(c,delivery(ref));require(a.every(x=>x.servicePassed),'baseline room service');
+ for(const [i,v] of a.entries())near(v.sensibleCapacityW,desired[i]*(1006+1860*s.humidityRatio)*11,1e-7);
+ const revised=JSON.parse(JSON.stringify(input));revised.edges.find(e=>e.id==='s-riser-2').massK*=10;
+ const rr=solvePairedTreePressure(revised);require(rr.conserved&&rr.totalDryAirKgS<ref.totalDryAirKgS,'resistance revision not solved');const b=evaluateRoomPressureService(c,delivery(rr));
+ require(b.some((v,i)=>Math.abs(v.actualFlowM3S-a[i].actualFlowM3S)>1e-6),'revision did not propagate');
+ const loadRevision=JSON.parse(JSON.stringify(c));loadRevision.roomRows[0].sensibleW=30000;
+ const d=evaluateRoomPressureService(loadRevision,delivery(rr));require(d.filter(v=>v.servicePassed).length===43&&d[0].actualFlowM3S===b[0].actualFlowM3S,'unmet room load not isolated');
+ return {rooms:a.length,edges:ref.edgeRows.length,maxMassError,baseMassKgS:ref.totalDryAirKgS,revisedMassKgS:rr.totalDryAirKgS,baseMaxResidualPa:ref.maxPressureResidualPa,revisedMaxResidualPa:rr.maxPressureResidualPa,basePassed:a.filter(v=>v.servicePassed).length,revisedLoadPassed:d.filter(v=>v.servicePassed).length};
+}
+test('actual radial pressure subsolver propagates manufactured four-floor revision into room service',()=>{console.log('radial room-service reference',JSON.stringify(pressureServiceReference()));});
+
+import {mixMoistAir} from '../../dist/core/hvac/psychrometrics.js';
+import {buildRoomConditionPressureThermalHandoff,buildRoomConditionPressureThermalSchedules,verifyRoomConditionPressureThermalHandoff} from '../../dist/core/hvac/room-condition-pressure-handoff.js';
+test('four-floor solved pressure duty feeds ideal coil and isolates thermal capacity and missing data',async()=>{
+ const {raw:loop}=await sharedFixture(),pressurePa=101325,src={temperatureC:S,relativeHumidity:S,pressurePa:S},supply={temperatureC:15,relativeHumidity:.6,pressurePa,sources:src},sa=psychrometricState(supply),ret=psychrometricState({temperatureC:26,relativeHumidity:.55,pressurePa,sources:src}),outdoor={temperatureC:34,relativeHumidity:.65,source:S},oa=psychrometricState({temperatureC:34,relativeHumidity:.65,pressurePa,sources:src});
+ const stream=(a,m)=>({temperatureC:a.temperatureC,relativeHumidity:a.relativeHumidity,dryAirKgS:m,sources:{temperatureC:S,relativeHumidity:S,dryAirKgS:S}}),mixed=mixMoistAir({pressurePa,sources:{pressurePa:S},streams:[stream(oa,.4),stream(ret,.6)]}).outlet;
+ const rebase=(group,v)=>{for(const c of group){c.lossK*=c.specificVolumeM3PerKgDryAir**2/v**2;c.specificVolumeM3PerKgDryAir=v;}};
+ rebase([...loop.commonSupply,...loop.rooms.flatMap(r=>r.supply)],sa.specificVolumeM3PerKgDryAir);rebase([...loop.commonReturn,...loop.rooms.flatMap(r=>r.return),...loop.recirculation,...loop.exhaust],ret.specificVolumeM3PerKgDryAir);rebase(loop.outdoor,oa.specificVolumeM3PerKgDryAir);rebase(loop.internal,mixed.specificVolumeM3PerKgDryAir);
+ Object.assign(loop.fan,{specificVolumeM3PerKgDryAir:sa.specificVolumeM3PerKgDryAir,humidityRatio:sa.humidityRatio,densityKgM3:(1+sa.humidityRatio)/sa.specificVolumeM3PerKgDryAir});
+ const rooms=loop.rooms.map(r=>({spaceId:r.spaceId,terminalId:r.supply.at(-1).objectId,temperatureC:26,relativeHumidity:.55,stateSource:S,boundaries:[{id:'wall',conductanceWK:10,temperatureC:30,source:S}],internalSensibleW:100,moistureKgS:.00001,loadSource:S,minimumSupplyM3S:0,minimumSupplySource:S,mappingSource:S}));
+ const names=['base','small-coil','missing-thermal','missing-room','changed-resistance'],conditions=names.map(conditionId=>({conditionId,conditionSource:S,supply,rooms:structuredClone(rooms)}));delete conditions[3].rooms[0].boundaries;
+ const changed=structuredClone(loop);for(const r of changed.rooms)for(const c of r.supply)if(c.objectId==='S-riser-2')c.lossK*=10;
+ const batchInput={project:loop.project,expectedProjectSHA256:loop.expectedProjectSHA256,conditions},batchReceipt=await buildRoomConditionBatch(batchInput),pressureInput={batchInput,batchReceipt,loopConditions:names.map(conditionId=>({conditionId,loopInput:conditionId==='changed-resistance'?changed:loop}))},pressureReceipt=await buildRoomConditionPressureHandoff(pressureInput);
+ const coil={objectId:'coil',minimumTemperatureC:0,maximumCoolingW:1e6,maximumReheatW:1e6,maximumCondensateKgS:1,source:S},thermalConditions=names.filter(n=>n!=='missing-thermal').map(conditionId=>({conditionId,outdoor,coil:conditionId==='small-coil'?{...coil,maximumCoolingW:1}:coil})),input={pressureInput,pressureReceipt,thermalConditions};
+ const y=await buildRoomConditionPressureThermalHandoff(input),[a,b,c,d,e]=y.conditions;
+ assert.equal(a.status,'calculated',JSON.stringify(a.thermalDelivery?.issues??a.reason));assert.equal(a.servicePassedRooms,44);assert.equal(b.status,'requires-correction');assert.equal(b.thermalDelivery.results.thermalDuty.capacityPassed,false);assert.equal(c.status,'blocked-thermal-input');assert.equal(c.servicePassedRooms,44);assert.equal(d.status,'blocked-pressure');assert.equal(d.coverage.loadCalculated,43);assert.equal(e.status,'calculated');
+ const duty=a.thermalDelivery.results.thermalDuty,t=duty.thermal,m=duty.totalDryAirKgS,mo=duty.outdoorDryAirKgS,mr=m-mo,near=(x,z)=>assert.ok(Math.abs(x-z)<=1e-8*Math.max(1,Math.abs(z)),`${x} != ${z}`);
+ near(m,pressureReceipt.conditions[0].delivery.results.totalDryAirKgS);near(mo,.4*m);near(mixed.humidityRatio,(mo*oa.humidityRatio+mr*ret.humidityRatio)/m);near(t.condensateKgS,mo*oa.humidityRatio+mr*ret.humidityRatio-m*t.supply.humidityRatio);near(t.coolingW-t.reheatW+t.condensateEnthalpyW,mo*oa.enthalpyJPerKgDryAir+mr*ret.enthalpyJPerKgDryAir-m*t.supply.enthalpyJPerKgDryAir);
+ const revised=e.thermalDelivery.results.thermalDuty;assert.ok(revised.totalDryAirKgS<m);assert.ok(revised.thermal.coolingW<t.coolingW);near(revised.thermal.coolingW/t.coolingW,revised.totalDryAirKgS/m);
+ const schedule=await buildRoomConditionPressureThermalSchedules(input,y);assert.equal(schedule.thermalCSV.split('\r\n').length,7);assert.equal(schedule.readyForConstruction,false);
+ const forged=structuredClone(y);forged.conditions[0].thermalDelivery.results.thermalDuty.thermal.coolingW+=1;await assert.rejects(()=>verifyRoomConditionPressureThermalHandoff(input,forged),/stale or altered/);
+ const badState=structuredClone(input);badState.thermalConditions[0].outdoor={...badState.thermalConditions[0].outdoor,temperatureC:36};const bad=await buildRoomConditionPressureThermalHandoff(badState);assert.equal(bad.conditions[0].status,'blocked-thermal-input');assert.equal(bad.conditions[0].servicePassedRooms,44);assert.equal(bad.conditions[4].status,'calculated');
+ if(process.env.TA_PRESSURE_THERMAL_OUTPUT){const dir=process.env.TA_PRESSURE_THERMAL_OUTPUT;mkdirSync(dir,{recursive:true});writeFileSync(dir+'/thermal.csv',schedule.thermalCSV);}
+ console.log('four-floor pressure thermal duty',JSON.stringify({rooms:a.servicePassedRooms,massKgS:m,outdoorKgS:mo,coolingW:t.coolingW,reheatW:t.reheatW,condensateKgS:t.condensateKgS,energyResidualW:t.energyResidualW,waterResidualKgS:t.waterResidualKgS,revisedMassKgS:revised.totalDryAirKgS,revisedCoolingW:revised.thermal.coolingW,statuses:y.conditions.map(v=>v.status)}));
+});
