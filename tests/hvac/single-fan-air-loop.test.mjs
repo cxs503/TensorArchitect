@@ -67,3 +67,28 @@ test('shared tree revision, repeated identity, stale BIM and unmet service',asyn
  const legacy=structuredClone(raw);delete legacy.sharedTree;await assert.rejects(()=>solve(legacy),/duplicate/);
  raw.rooms[0].minimumOutdoorDryAirKgS=1;assert.equal((await solve(raw)).status,'requires-correction');console.log('shared fan revision',JSON.stringify({before:a.totalDryAirKgS,after:b.totalDryAirKgS,maxPressureResidualPa:b.maxPressureResidualPa}));
 });
+
+import {buildRoomConditionBatch} from '../../dist/core/hvac/room-condition-batch.js';
+import {psychrometricState} from '../../dist/core/hvac/psychrometrics.js';
+import {buildRoomConditionPressureHandoff,buildRoomConditionPressureSchedules,verifyRoomConditionPressureHandoff} from '../../dist/core/hvac/room-condition-pressure-handoff.js';
+test('four-floor pressure handoff binds actual duty to room loads, and isolates changed or missing condition',async()=>{
+ const {raw:loop}=await sharedFixture(),supply={temperatureC:15,relativeHumidity:.6,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}},air=psychrometricState(supply),old=loop.fan.specificVolumeM3PerKgDryAir,vs=air.specificVolumeM3PerKgDryAir;
+ for(const c of [...loop.commonSupply,...loop.rooms.flatMap(r=>r.supply)]){c.lossK*=old**2/vs**2;c.specificVolumeM3PerKgDryAir=vs;}
+ loop.fan.specificVolumeM3PerKgDryAir=vs;loop.fan.humidityRatio=air.humidityRatio;loop.fan.densityKgM3=(1+air.humidityRatio)/vs;
+ const rooms=loop.rooms.map(r=>({spaceId:r.spaceId,terminalId:r.supply.at(-1).objectId,temperatureC:26,relativeHumidity:.55,stateSource:S,boundaries:[{id:'wall',conductanceWK:10,temperatureC:30,source:S}],internalSensibleW:100,moistureKgS:.00001,loadSource:S,minimumSupplyM3S:0,minimumSupplySource:S,mappingSource:S}));
+ const good={conditionId:'base',conditionSource:S,supply,rooms},bad=structuredClone(good),missing=structuredClone(good),mismatch=structuredClone(good);
+ bad.conditionId='higher-load';bad.rooms[0].internalSensibleW=30000;missing.conditionId='missing';delete missing.rooms[0].boundaries;mismatch.conditionId='wrong-state';
+ const wrong=structuredClone(loop);wrong.fan.humidityRatio+=.001;
+ const batchInput={project:loop.project,expectedProjectSHA256:loop.expectedProjectSHA256,conditions:[good,bad,missing,mismatch]},batchReceipt=await buildRoomConditionBatch(batchInput);
+ const input={batchInput,batchReceipt,loopConditions:[{conditionId:'base',loopInput:loop},{conditionId:'higher-load',loopInput:loop},{conditionId:'missing',loopInput:loop},{conditionId:'wrong-state',loopInput:wrong}]};
+ const y=await buildRoomConditionPressureHandoff(input),[a,b,c,d]=y.conditions;
+ assert.equal(a.status,'calculated',JSON.stringify(a.delivery?.issues));assert.equal(a.servicePassedRooms,44);assert.equal(a.roomRows.length,44);
+ const rawDuty=await solve(loop);for(const row of a.roomRows){const q=rawDuty.results.roomRows.find(v=>v.spaceId===row.spaceId);assert.ok(Math.abs(q.supplyFlowM3S-row.actualFlowM3S)<1e-10);assert.ok(Math.abs(row.sensibleCapacityW-q.dryAirKgS*(1006+1860*air.humidityRatio)*11)<1e-9);}
+ assert.equal(b.status,'requires-correction');assert.equal(b.servicePassedRooms,43);assert.equal(b.roomRows[0].demandPassed,false);assert.equal(b.actualFlowM3S,a.actualFlowM3S);
+ assert.equal(c.status,'blocked-room-coverage');assert.equal(c.coverage.loadCalculated,43);assert.equal(c.actualFlowM3S,null);assert.equal(d.status,'blocked-loop-input');assert.match(d.reason,/supply air state/);
+ const schedule=await buildRoomConditionPressureSchedules(input,y);assert.equal(schedule.roomCSV.split('\r\n').length,178);assert.equal(schedule.readyForConstruction,false);
+ const revised=structuredClone(input);revised.batchInput.conditions[0].rooms[0].internalSensibleW+=1;await assert.rejects(()=>buildRoomConditionPressureHandoff(revised),/stale/);
+ const forged=structuredClone(y);forged.conditions[0].roomRows[0].actualFlowM3S+=.1;await assert.rejects(()=>verifyRoomConditionPressureHandoff(input,forged),/stale or altered/);
+ const wrongTerminal=structuredClone(input);wrongTerminal.loopConditions[0].loopInput.rooms[0].supply.at(-1).objectId='not-the-terminal';assert.equal((await buildRoomConditionPressureHandoff(wrongTerminal)).conditions[0].status,'blocked-loop-input');
+ console.log('four-floor room pressure handoff',JSON.stringify({rooms:a.roomRows.length,actualFlowM3S:a.actualFlowM3S,basePassed:a.servicePassedRooms,revisionPassed:b.servicePassedRooms,missingCalculated:c.coverage.loadCalculated}));
+});

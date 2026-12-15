@@ -1,0 +1,62 @@
+{
+  "schema": "tensorarchitect.wp012.room-condition-pressure-handoff.evidence/1",
+  "date": "2026-12-16",
+  "mainAtInspection": "b4043c66aeebef507fedbb92a2c787c034c7eb47",
+  "previousHead": "b6db97eae9333290e19b2b758d11b43a252b6337",
+  "claim": 7743112394,
+  "scope": "Public synthetic. New implementation; not recovered original bytes.",
+  "executed": {
+    "method": "V8 execution of exact pure binding and service functions extracted from proposed source, with actual fixed-head psychrometricState; explicit prescribed synthetic mass rows, not end-to-end pressure execution",
+    "checks": [
+      {
+        "name": "44 room identities and supply state",
+        "passed": true
+      },
+      {
+        "name": "44 actual mass service checks",
+        "passed": true
+      },
+      {
+        "name": "independent sensible capacity arithmetic",
+        "passed": true
+      },
+      {
+        "name": "changed load retains actual flow and fails affected room",
+        "passed": true
+      },
+      {
+        "name": "wrong terminal rejected",
+        "passed": true
+      },
+      {
+        "name": "missing room rejected",
+        "passed": true
+      },
+      {
+        "name": "wrong state rejected",
+        "passed": true
+      },
+      {
+        "name": "wrong solved volume rejected",
+        "passed": true
+      },
+      {
+        "name": "unconserved pressure rejected",
+        "passed": true
+      }
+    ],
+    "rooms": 44,
+    "firstSensibleCapacityW": 447.8221095680155,
+    "totalPrescribedFlowM3S": 1.685406651241871
+  },
+  "pending": {
+    "command": "node --test tests/hvac/single-fan-air-loop.test.mjs",
+    "reason": "Native Git DNS failed; no complete Node worktree available in this run; added real 44-room integration regression but not executed here. Existing root imports specialist test; integration owner verifies.",
+    "planCheck": "not locally rerun",
+    "previousCIFailure": "49583932419 platform-plan scope check included four WP-016 paths because event base 0b92868 differed from checkout merge parent 6beb959; verify skipped."
+  },
+  "limitations": [
+    "Pure checks do not establish actual coupled operating point or whole-system thermal calculation.",
+    "No actual geometry/port validation, coil feedback, capacity selection, or private project acceptance."
+  ]
+}
