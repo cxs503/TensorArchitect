@@ -7,6 +7,8 @@ import {assembleReviewedClosedCage} from './rc-reviewed-coupled-cage.js';
 import {checkJSON,plain,hashJSON,csv} from '../production-data.js';
 const fail=m=>{throw new RangeError(m);};
 const um=v=>{const n=Math.round(v*1000);if(!Number.isSafeInteger(n)||Math.abs(n-v*1000)>1e-6)fail('Micrometre precision required');return n;};
+// Canonicalize exact zero only: signed nonzero forces and downstream limits are unchanged.
+const canonicalZero=v=>v===0?0:v;
 const maps={'+z':v=>[v.Vy,v.Vz],'-z':v=>[-v.Vy,-v.Vz],'+y':v=>[-v.Vz,v.Vy],'-y':v=>[v.Vz,-v.Vy]};
 /** Numerical screening of a supplied candidate geometry and already reviewed cut records.
  * Only the async builder below authenticates the source by replay.
@@ -21,8 +23,10 @@ export function screenReviewedHoopPitch(g,check,hoops,mechanics,candidates,sourc
  const s=hoops.stations;
  if(Object.hasOwn(s,'zones'))fail('Supply pitch candidates, not independent station zones');
  const cases=check.actions.map(v=>{
-  const a=v.frameActionsSI,[VxN,VyN]=convert(a);
-  return {id:v.id,VxN,VyN,torqueNmm:a.T*1000,source:'Reviewed '+v.combinationId+' '+v.end+' '+v.nodeId};
+  const a=v.frameActionsSI;
+  if(!a||![a.Vy,a.Vz,a.T].every(Number.isFinite))fail('Non-finite reviewed force components');
+  const [VxN,VyN]=convert(a).map(canonicalZero);
+  return {id:v.id,VxN,VyN,torqueNmm:canonicalZero(a.T*1000),source:'Reviewed '+v.combinationId+' '+v.end+' '+v.nodeId};
  });
  const result=screenRcClosedHoopShearTorsion({format:'tensorarchitect-rc-closed-hoop-shear-torsion',schemaVersion:1,hostId:g.hostId,sourceActionSHA256,model:{...mechanics,diameterUm:um(d)},stations:{lengthUm:um(g.lengthMm),endCoverUm:s.endCoverUm,minimumClearGapUm:s.minimumClearGapUm,firstCenterUm:s.firstCenterUm,lastCenterUm:s.lastCenterUm,source:s.spacingSource},cases,candidates});
  return {...result,nominalCenterlineAreaMm2:area,nominalCenterlineWidthMm:w,nominalCenterlineHeightMm:h};

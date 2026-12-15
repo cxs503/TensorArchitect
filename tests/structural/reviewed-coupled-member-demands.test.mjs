@@ -361,3 +361,27 @@ test('reviewed screened cage reference files bind coupled input and refuse stale
   prior={reviewed,binding:q.bindingSHA256};
  }
 });
+
+
+test('reviewed hoop coordinate maps canonicalize exact signed zero without changing signed nonzero actions',()=>{
+ const g=cageFixture(),{hoops,mechanics,candidates}=screenedHoopInputs(),digest='b'.repeat(64);
+ const run=(axis,Vy,Vz,T)=>screenReviewedHoopPitch(g,{objectId:g.hostId,status:'partial-uniaxial-check',compressionTop:axis,actions:[{id:'signed',combinationId:'G',end:'from',nodeId:'n1',frameActionsSI:{Vy,Vz,T}}]},hoops,mechanics,candidates,digest);
+ const cases=[
+  ['+z',[-13,7],[-13,7],[-13,0],[0,7]],
+  ['-z',[-13,7],[13,-7],[13,0],[0,-7]],
+  ['+y',[-13,7],[-7,-13],[0,-13],[-7,0]],
+  ['-y',[-13,7],[7,13],[0,13],[7,0]]
+ ];
+ const force=q=>[q.cases[0].VxN,q.cases[0].VyN,q.cases[0].torqueNmm];
+ for(const [axis,xy,nonzero,onlyY,onlyZ] of cases){
+  for(const y of [0,-0])for(const z of [0,-0])for(const torque of [0,-0])assert.deepEqual(force(run(axis,y,z,torque)),[0,0,0]);
+  assert.deepEqual(force(run(axis,...xy,-2)),[...nonzero,-2000]);
+  assert.deepEqual(force(run(axis,-13,0,0)),[...onlyY,0]);
+  assert.deepEqual(force(run(axis,0,7,0)),[...onlyZ,0]);
+  for(const invalid of [NaN,Infinity,-Infinity,'0',null]){
+   assert.throws(()=>run(axis,invalid,0,0),/Non-finite/);
+   assert.throws(()=>run(axis,0,invalid,0),/Non-finite/);
+   assert.throws(()=>run(axis,0,0,invalid),/Non-finite/);
+  }
+ }
+});

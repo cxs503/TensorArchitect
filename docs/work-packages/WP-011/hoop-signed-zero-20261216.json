@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-16",
+  "base": "a95cc020b3be20508f407ced9c8232b580f1f818",
+  "claim": "#52 comment 7749639034",
+  "scope": "WP-011 REQ-015/023/027 SCN-003/004/008",
+  "priorMainCI": {
+    "run": 49638884973,
+    "conclusion": "failure",
+    "integrationReported": "2695 pass / 1 fail",
+    "failure": "Error: strict mismatch -0,40000,2000000 vs 0,40000,2000000"
+  },
+  "method": "Isolated V8 executes fetched actual screen, ideal hoop kernel and station layout; prior and new test bodies, strict Object.is comparator and explicit synthetic geometry fixture. First harness attempt lacked cageHoopInput; corrected harness only. No mock numerical kernel. Not native Node or full coupled async replay.",
+  "assertionsPassed": 115,
+  "sourceBlobs": [
+    {
+      "path": "dist/core/structural-detailing/rc-reviewed-coupled-hoop-screen.js",
+      "sha": "0b09c53838169775b2d179a3b3ddff8bc229ae1e"
+    },
+    {
+      "path": "tests/structural/reviewed-coupled-member-demands.test.mjs",
+      "sha": "1d13424bb4843e0a3ca0afe8d94fb861d991dbb8"
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-closed-hoop-shear-torsion.js",
+      "sha": "22641f53929df87ae7ed3dd5f09640cbd547a093"
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-link-stations.js",
+      "sha": "de1d18d682193f4c15262560ff68457e48b751df"
+    }
+  ],
+  "limits": "Only returned force zero normalization and finite source validation. Existing engineering checks and pitch limits unchanged; exact main/PR CI and real receiving pending."
+}
