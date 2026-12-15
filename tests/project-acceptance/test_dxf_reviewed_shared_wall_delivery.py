@@ -90,7 +90,17 @@ const p=createBimProject({id:'PUBLIC-SHARED-WALL',floorCount:1});p.spaces=[];p.w
                 a=math.radians(angle);nodes={n['id']:n for n in auth['nodes']};n=nodes['SHARED-N0'];y=4 if reverse_rooms else 0
                 close(n['x'],7+4.1*math.cos(a)-y*math.sin(a));close(n['y'],5+4.1*math.sin(a)+y*math.cos(a))
                 for f in manifest['files']:self.assertEqual(sha(out/f['name']),f['sha256'])
-                index=json.loads((out/'BIM-drawings-index.json').read_text());self.assertEqual(len(index['sheets']),5);all_ids=set();edited=False
+                index=json.loads((out/'BIM-drawings-index.json').read_text());self.assertEqual(len(index['sheets']),6)
+                room_sheets=[s for s in index['sheets'] if s['view']['kind']=='room-plan']
+                self.assertEqual(len(room_sheets),1)
+                self.assertEqual(len(index['sheets'])-len(room_sheets),5)
+                expected_rooms=[(f['levelId'],f['room']['id']) for f in admission['floors']]
+                self.assertCountEqual([(s['view']['levelId'],row['objectId']) for s in room_sheets for row in s['roomRegister']['rows']],expected_rooms)
+                for sheet in room_sheets:
+                    self.assertEqual(sheet['roomRegister']['revision'],index['projectRevision'])
+                    self.assertEqual(sheet['roomRegister']['levelId'],sheet['view']['levelId'])
+                    self.assertCountEqual(sheet['objectIds'],[row['objectId'] for row in sheet['roomRegister']['rows']])
+                all_ids=set();edited=False
                 for sheet in index['sheets']:
                     d=ezdxf.readfile(out/sheet['dxf']);self.assertEqual(d.header['$INSUNITS'],4);self.assertFalse(d.audit().errors)
                     for e in d.modelspace():
@@ -123,7 +133,7 @@ const [m,i,e,d]=process.argv.slice(1);const p=normalizeBuildingProject(JSON.pars
                     else:
                         r=copy.deepcopy(reports[1]);row=next(x for x in r['roomWallReview']['wallRecords'] if x['linePaths']==w['linePaths']);w['linePaths'].reverse();row['linePaths'].reverse();rp=write('bad-report.json',r);f['reportSHA256']=sha(rp);paths[3]=rp
                     bp=write('bad.json',bad);target=root/defect;rejected=run(target,bp,paths);self.assertNotEqual(rejected.returncode,0,defect);self.assertFalse(target.exists(),defect);negatives+=1
-        print(f'2 real shared-room DXF deliveries, 2 rooms/7 walls/1 door each, 10 actual CAD sheets, {checks} independent scalars, max error {max_error:.17g}, {negatives} rejected mutations')
+        print(f'2 real shared-room DXF deliveries, 2 rooms/7 walls/1 door each, 12 actual CAD sheets, {checks} independent scalars, max error {max_error:.17g}, {negatives} rejected mutations')
 
 
 if __name__=='__main__':unittest.main()
