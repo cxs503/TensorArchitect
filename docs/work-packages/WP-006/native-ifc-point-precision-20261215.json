@@ -1,0 +1,80 @@
+{
+  "scope": "Public synthetic native IFC coordinate serialization regression. No real project geometry, files or approval. Dimensions, directions, quantity policy and general external IFC receiving are not changed.",
+  "base": "14fd51ab09c9031a80ebd3676fe1fec0a3462a1f",
+  "claims": [
+    7722803741,
+    7722819686
+  ],
+  "sourceArtifact": {
+    "id": 16836959113,
+    "sourceRevision": "34cf039f3dd91256da0ba836081337b04ed61dc0",
+    "sha256": "cf7989df526894217853c7fa84e5008efe415763226bf3d4c9e7e5a8f83c517a",
+    "crc": "outer, assets, source and vendor passed",
+    "applicability": "All four original public blobs independently matched fixed current main; only preceding fan integration changed other paths."
+  },
+  "files": [
+    {
+      "path": "dist/core/building-io.js",
+      "baseBlob": "a5b452c8813939dc2aa75bf0c4c84edbfc7ae56d",
+      "blob": "7d188d56c329496cb52ef4c3078cc4836892eb40",
+      "bytes": 75443
+    },
+    {
+      "path": "dist/core/bim-exchange.js",
+      "baseBlob": "ba144db68b1fd9b7016bb015f65b0cf8de87ccee",
+      "blob": "d8f08bb53695d564cc3d66bd7a6f89e7f2f33164",
+      "bytes": 41635
+    },
+    {
+      "path": "tests/bim-covering-review.test.mjs",
+      "baseBlob": "9c46997ebbfa77e04d72fe17ff53586af77cf35e",
+      "blob": "0a017e6312540a219858206f54492914bcd0156a",
+      "bytes": 16311
+    },
+    {
+      "path": "tests/bim-exchange.test.mjs",
+      "baseBlob": "114758876f14b276a1961f3b638c99a48f45897f",
+      "blob": "08ee0ca0c5a9c430195f1a68958ec673e5b4d431",
+      "bytes": 22357
+    }
+  ],
+  "policy": {
+    "nativeV2": "CartesianPointPrecisionPolicy=decimal12-v1",
+    "legacy": "Exact old 8-decimal point graph with either existing review policy or historical quantity policy",
+    "v1": "unchanged point representation",
+    "negative": "Unknown policy, changed coordinate under either supported policy rejected. No graph comparison tolerance relaxed."
+  },
+  "verification": {
+    "node": "22.16.0",
+    "initialReviewSuite": {
+      "pass": 6,
+      "fail": 2,
+      "cause": "Old versus new coordinate format exact geometry comparison. Retained old graph import and exact graph comparison using otherwise identical current-format eligible synthetic control."
+    },
+    "initialSyntheticPrecision": {
+      "pass": 0,
+      "fail": 1,
+      "cause": "Synthetic rectangle rounding errors cancelled, so the old-area error did not exceed 1e-9. Chose a different independent synthetic decimal coordinate; no tolerance change."
+    },
+    "exchangeTargeted": {
+      "pass": 9,
+      "fail": 0,
+      "command": "node --test --test-name-pattern='^(v1 IFC|IFC GUIDs|native IFC roundtrip|native IFC point precision|BCF 2.1|unknown BCF|BCF ZIP|BCF reader|receiving concurrent)' tests/bim-exchange.test.mjs"
+    },
+    "reviewSuite": {
+      "pass": 8,
+      "fail": 0,
+      "command": "node --test tests/bim-covering-review.test.mjs"
+    },
+    "authoringTargeted": {
+      "pass": 1,
+      "fail": 0,
+      "command": "node --test --test-name-pattern='^versions, IFC native roundtrip' tests/bim-authoring.test.mjs"
+    },
+    "planCheck": "passed",
+    "planRenderCheck": "passed",
+    "localLimit": "IfcOpenShell is not installed; full independent native IFC schema, OCC and complete current-source CI not executed locally. Exact full PR CI remains mandatory."
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

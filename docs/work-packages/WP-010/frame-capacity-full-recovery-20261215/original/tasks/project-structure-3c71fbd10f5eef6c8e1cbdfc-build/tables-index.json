@@ -1,0 +1,46 @@
+[
+  {
+    "id": "member-map",
+    "title": "BIM 与杆件映射",
+    "file": "tables/member-map.csv",
+    "rowCount": 160,
+    "columns": [
+      {
+        "key": "memberId",
+        "label": "杆件"
+      },
+      {
+        "key": "objectId",
+        "label": "BIM 对象"
+      },
+      {
+        "key": "from",
+        "label": "I 节点"
+      },
+      {
+        "key": "to",
+        "label": "J 节点"
+      },
+      {
+        "key": "lengthM",
+        "label": "长度",
+        "unit": "m"
+      },
+      {
+        "key": "axisDeviationM",
+        "label": "轴端偏差",
+        "unit": "m"
+      },
+      {
+        "key": "materialId",
+        "label": "材料"
+      },
+      {
+        "key": "sectionId",
+        "label": "截面"
+      }
+    ],
+    "drawingPolicy": "sheet",
+    "drawingReason": null
+  }
+]

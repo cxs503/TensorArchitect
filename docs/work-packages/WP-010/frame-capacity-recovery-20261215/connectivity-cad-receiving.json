@@ -1,0 +1,109 @@
+{
+  "syntheticOnly": true,
+  "originalPR": 320,
+  "originalBase": "76b79db7b5bbb98ff2a071dd832228d03c2ebc6a",
+  "originalHead": "1bd1e2d623024bd5204cd7e52bc4882e552d9476",
+  "originalArtifact": 16678815592,
+  "originalManifestSHA256": "bfac5bb42017a904951ed6038c53574f0f12893e8370bc6ca94ccfc04dbac3f9",
+  "recoveryArchive": "WP010_PR320_recovered_delivery.zip",
+  "base": "9db112d2e65df448770388358d4528c54d298fb0",
+  "scope": "Original public synthetic BIM/member map and five system connectivity diagram pages, not construction drawings",
+  "independentReceiver": "ezdxf 1.4.4",
+  "check": "Extract original bytes, compare SHA256 and size against manifest, read and audit (no errors or fixes), verify units=4; append independent text at (10,20,0), save and reopen copy, assert entity count increments by one and handle/text/insertion match, no audit errors, original unchanged.",
+  "files": [
+    {
+      "sheet": 10,
+      "path": "docs/work-packages/WP-010/frame-capacity-recovery-20261215/original-cad/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-010.dxf",
+      "bytes": 7533,
+      "blob": "f0acd3d9ea14adaca838894e9b9435d1a572acc0",
+      "sha256": "dfee60a9173afea09baf0aaf33469251c70468f1b5aac025abdd7b1e23781ebb",
+      "entities": 100,
+      "types": {
+        "LINE": 54,
+        "TEXT": 46
+      },
+      "manifestMatch": true,
+      "editReopen": true
+    },
+    {
+      "sheet": 11,
+      "path": "docs/work-packages/WP-010/frame-capacity-recovery-20261215/original-cad/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-011.dxf",
+      "bytes": 9571,
+      "blob": "09d23ce2a57d1417fdf5ab070d67dfdef7097731",
+      "sha256": "d82384cafa920446d4fb9488c70fa81146c5f93b445eaba1f7f9801962c5efe3",
+      "entities": 135,
+      "types": {
+        "LINE": 74,
+        "TEXT": 61
+      },
+      "manifestMatch": true,
+      "editReopen": true
+    },
+    {
+      "sheet": 12,
+      "path": "docs/work-packages/WP-010/frame-capacity-recovery-20261215/original-cad/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-012.dxf",
+      "bytes": 13763,
+      "blob": "468cec9d9aba341c4800fba80ac07c64295eef57",
+      "sha256": "89878334f8268afde3b44cfe1f879a260461a4231331cf984183f8f360e1d9b1",
+      "entities": 207,
+      "types": {
+        "LINE": 146,
+        "TEXT": 61
+      },
+      "manifestMatch": true,
+      "editReopen": true
+    },
+    {
+      "sheet": 13,
+      "path": "docs/work-packages/WP-010/frame-capacity-recovery-20261215/original-cad/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-013.dxf",
+      "bytes": 13763,
+      "blob": "78d8b633a79b3abc78a471c9a1674edfd54fa465",
+      "sha256": "7785f6763a82b99f594d08a3994f4bdde6ae59bda33fb7f04773957fe5e1c6a8",
+      "entities": 207,
+      "types": {
+        "LINE": 146,
+        "TEXT": 61
+      },
+      "manifestMatch": true,
+      "editReopen": true
+    },
+    {
+      "sheet": 14,
+      "path": "docs/work-packages/WP-010/frame-capacity-recovery-20261215/original-cad/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-014.dxf",
+      "bytes": 13779,
+      "blob": "b137f2d90256c3624fb1de3552e85187576da2ee",
+      "sha256": "450a8e4f951aa334d57c8589fa570538863e93da789604196af806fcea843f89",
+      "entities": 207,
+      "types": {
+        "LINE": 146,
+        "TEXT": 61
+      },
+      "manifestMatch": true,
+      "editReopen": true
+    },
+    {
+      "sheet": 15,
+      "path": "docs/work-packages/WP-010/frame-capacity-recovery-20261215/original-cad/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-015.dxf",
+      "bytes": 13779,
+      "blob": "e2732bd97d16ab1d77c9581e7f9072a357a6f1a7",
+      "sha256": "35591d3e9e01502722a8457c8c64e6fb0f137fce1e56553b0c02526d31ad25ef",
+      "entities": 207,
+      "types": {
+        "LINE": 146,
+        "TEXT": 61
+      },
+      "manifestMatch": true,
+      "editReopen": true
+    }
+  ],
+  "totalOriginalBytes": 72188,
+  "totalEntities": 1063,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "limitations": [
+    "No new platform solver run",
+    "No full local root/planning tests; existing CAD audit source in main, no new continuous registration",
+    "No graphical print review or professional design approval",
+    "Other original drawings, calculation inputs, and large archives remain unsynced"
+  ]
+}
