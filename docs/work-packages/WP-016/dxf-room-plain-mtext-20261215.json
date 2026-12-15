@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-15",
+  "claim": 7739277482,
+  "baseSHA": "0b92868be7ec3f03edfadfe07b50d1ffa14a5bcc",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "classification": "New implementation, public synthetic only; not historical recovery.",
+  "archive": {
+    "id": 16888598178,
+    "outerCRC": "pass",
+    "innerCRC": "pass",
+    "matchedBaseBlobs": 9
+  },
+  "authoredBlobs": {
+    "scripts/project-acceptance/dxf-spatial-candidates.py": {
+      "sha": "e067f01efd2c910f01f930d07ea8ec4b7c8e0586",
+      "bytes": 17287
+    },
+    "scripts/project-acceptance/dxf-room-area-evidence.py": {
+      "sha": "dee8b558221f04d6d7ae6a5b31b4858920dbfc76",
+      "bytes": 13548
+    },
+    "tests/project-acceptance/test_dxf_room_area_evidence.py": {
+      "sha": "092bd9a0761e1eea5ae3b8f14fb156105b8632ce",
+      "bytes": 11844
+    }
+  },
+  "runtime": "ezdxf 1.4.4, Shapely 2.1.2; python -m unittest discover -s tests/project-acceptance -p <test file> -q separately for test_dxf_room_area_evidence.py, test_dxf_spatial_candidates.py, test_dxf_boundary_candidates.py, test_dxf_room_label_review.py",
+  "initialFailure": "Expected four consistent rooms, got three; 1 failure / 9 tests.",
+  "localTests": {
+    "roomArea": "9/9",
+    "spatial": "7/7",
+    "boundary": "12/12",
+    "roomLabel": "6/6",
+    "total": "34/34"
+  },
+  "observations": {
+    "independentGeometryM2": 47,
+    "originalAnnotationM2": 47,
+    "editedAnnotationM2": 48,
+    "signedDifferenceM2": -1,
+    "originalConsistentRooms": 4,
+    "afterEditConsistentRooms": 3,
+    "sourceAnchorUVMetres": [
+      4,
+      3
+    ],
+    "binaryEditReadback": true,
+    "staleManifestRejected": true,
+    "unsupportedStrings": [
+      "stack",
+      "paragraph",
+      "field",
+      "format group"
+    ],
+    "unsupportedOmissionReasonPreserved": true
+  },
+  "limitations": "Explicit area anchor only; no glyph extent, automatic semantic inference, formatted MTEXT, column interpretation or formal measurement. Exact full PR CI and owner integration required.",
+  "priorPR386": {
+    "merged": true,
+    "prCI": 49559380061,
+    "dxfTests": "171/171",
+    "mergeCommit": "0b92868be7ec3f03edfadfe07b50d1ffa14a5bcc"
+  }
+}
