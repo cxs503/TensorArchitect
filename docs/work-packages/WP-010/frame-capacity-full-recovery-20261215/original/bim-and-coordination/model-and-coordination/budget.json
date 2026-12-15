@@ -1,0 +1,168 @@
+{
+  "format": "tensorarchitect-construction-budget",
+  "schemaVersion": 1,
+  "projectId": "PUBLIC-FRAME-CAPACITY-4",
+  "projectRevision": 1,
+  "projectKey": "building-v1:100737:843e8b7144bc961b",
+  "status": "incomplete",
+  "currency": "CNY",
+  "limit": null,
+  "stage": "drawing-budget",
+  "scope": "",
+  "scopeDeclaredComplete": false,
+  "measurementMode": "raw",
+  "knownCost": 0,
+  "totalCost": null,
+  "complete": false,
+  "remaining": null,
+  "knownOverrun": 0,
+  "rows": [],
+  "byDiscipline": [
+    {
+      "id": "architecture",
+      "discipline": "architecture",
+      "required": true,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    },
+    {
+      "id": "structure",
+      "discipline": "structure",
+      "required": true,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    },
+    {
+      "id": "hvac",
+      "discipline": "hvac",
+      "required": true,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    },
+    {
+      "id": "electrical",
+      "discipline": "electrical",
+      "required": true,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    },
+    {
+      "id": "low-voltage",
+      "discipline": "low-voltage",
+      "required": true,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    },
+    {
+      "id": "fire",
+      "discipline": "fire",
+      "required": true,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    },
+    {
+      "id": "plumbing",
+      "discipline": "plumbing",
+      "required": true,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    },
+    {
+      "id": "general",
+      "discipline": "general",
+      "required": false,
+      "rowCount": 0,
+      "currency": "CNY",
+      "knownCost": 0,
+      "totalCost": null,
+      "complete": false,
+      "status": "not-configured"
+    }
+  ],
+  "totals": [],
+  "missing": [
+    {
+      "code": "no-cost-items",
+      "message": "尚无工程预算清单。"
+    },
+    {
+      "code": "scope-missing",
+      "message": "尚未说明预算包含与排除的费用范围。"
+    },
+    {
+      "code": "scope-unconfirmed",
+      "message": "预算范围尚未声明完整。"
+    },
+    {
+      "code": "discipline-cost-missing",
+      "discipline": "architecture",
+      "message": "所要求专业尚未提供清单；不能视为零成本。"
+    },
+    {
+      "code": "discipline-cost-missing",
+      "discipline": "structure",
+      "message": "所要求专业尚未提供清单；不能视为零成本。"
+    },
+    {
+      "code": "discipline-cost-missing",
+      "discipline": "hvac",
+      "message": "所要求专业尚未提供清单；不能视为零成本。"
+    },
+    {
+      "code": "discipline-cost-missing",
+      "discipline": "electrical",
+      "message": "所要求专业尚未提供清单；不能视为零成本。"
+    },
+    {
+      "code": "discipline-cost-missing",
+      "discipline": "low-voltage",
+      "message": "所要求专业尚未提供清单；不能视为零成本。"
+    },
+    {
+      "code": "discipline-cost-missing",
+      "discipline": "fire",
+      "message": "所要求专业尚未提供清单；不能视为零成本。"
+    },
+    {
+      "code": "discipline-cost-missing",
+      "discipline": "plumbing",
+      "message": "所要求专业尚未提供清单；不能视为零成本。"
+    }
+  ],
+  "regulatoryComplianceChecked": false,
+  "assumptions": [
+    "knownCost 仅为本币种已计算金额小计；未知或缺失费用不会作为零金额通过预算。",
+    "预算范围完整声明不等于工程合规或第三方造价审定。",
+    "原始几何计量按构件分别计算；未自动执行法定清单扣减、税费、汇率、钢筋或措施项目规则。",
+    "构件优先扣减仅在显式选择、报告有效且项目规则已确认时使用；材料分层、未知实体及外部模型可能不支持。",
+    "单价、数量乘数、费用范围和时间依据均来自明确输入。"
+  ]
+}
