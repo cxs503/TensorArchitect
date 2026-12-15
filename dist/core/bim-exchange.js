@@ -310,7 +310,10 @@ export function importBIMIFC(text){
     const project=normalizeBuildingProject(JSON.parse(source[0].args[2].args[0]));if(project.schemaVersion!==2||!project.bim)throw new TypeError('IFC 来源不是 BIM schema2。');
     const policies=properties.map(v=>entities.get(v.ref)).filter(e=>e?.type==='IFCPROPERTYSINGLEVALUE'&&e.args[0]==='ReviewGeometryPolicy');
     if(policies.length>1||(policies.length===1&&(policies[0].args[2]?.type!=='IFCTEXT'||policies[0].args[2].args[0]!=='diagnostic-properties-v1')))throw new TypeError('IFC 待审几何量策略无效。');
-    const expected=parseNativeSTEP(policies.length?exportBIMIFC(project,{createdAt:'2000-01-01T00:00:00.000Z'}):reconstructLegacyBuildingIFCForValidation(project,{createdAt:'2000-01-01T00:00:00.000Z'}));
+    const precision=properties.map(v=>entities.get(v.ref)).filter(e=>e?.type==='IFCPROPERTYSINGLEVALUE'&&e.args[0]==='CartesianPointPrecisionPolicy');
+    if(precision.length>1||(precision.length===1&&(precision[0].args[2]?.type!=='IFCTEXT'||precision[0].args[2].args[0]!=='decimal12-v1')))throw new TypeError('IFC 坐标精度策略无效。');
+    const options={createdAt:'2000-01-01T00:00:00.000Z'};
+    const expected=parseNativeSTEP(precision.length?exportBIMIFC(project,options):reconstructLegacyBuildingIFCForValidation(project,options,!policies.length));
     if(expected.size!==entities.size)throw new TypeError('IFC 实体数量与来源模型不一致；已拒绝仅依据内嵌 JSON 导入。');
     for(const [id,e] of expected){const actual=entities.get(id);if(!actual||JSON.stringify(actual)!==JSON.stringify(e))throw new TypeError('IFC 实体 #'+id+' ('+e.type+') 的实际几何、属性或关联与来源不一致；不支持此改写，未导入。');}
     const legacyReviewWarning=!policies.length&&[...entities.values()].some(e=>e.type==='IFCPROPERTYSINGLEVALUE'&&e.args[0]==='QuantityEligible'&&(e.args[2]?.type!=='IFCBOOLEAN'||e.args[2].args[0]?.enum!=='.T.'));
