@@ -93,6 +93,40 @@ class RoomAreas(unittest.TestCase):
         edited=self.root/'unclosed.dxf'; doc.saveas(edited)
         a=self.inspect(self.manifest(edited),edited)
         self.assertIn('boundary-rejected',a['rooms'][0]['issues']); self.assertEqual(a['consistentRoomCount'],3)
+        room=a['rooms'][0]
+        self.assertEqual(set(room['labels']),{'area','name','number'})
+        for role, path, text in zip(('area','name','number'),self.items[0][2:],('47.00 m²','Office0','101')):
+            label=room['labels'][role]
+            self.assertEqual(label['handlePath'],path)
+            self.assertEqual(label['sourceRecord']['text'],text)
+            self.assertEqual(label['issues'],['boundary-unavailable'])
+            self.assertNotIn('annotatedAreaM2',label)
+        self.assertNotIn('boundary',room)
+        self.assertFalse(room['intakeReady']); self.assertFalse(room['engineeringApproved'])
+        old=self.manifest(edited)
+        doc=ezdxf.readfile(edited); doc.entitydb[self.items[0][0][-1]].closed=True
+        repaired=self.root/'repaired.dxf'; doc.saveas(repaired,fmt='bin')
+        self.assertTrue(ezdxf.readfile(repaired).entitydb[self.items[0][0][-1]].closed)
+        with self.assertRaises(ValueError): self.inspect(old,repaired)
+        result=self.inspect(self.manifest(repaired),repaired)
+        self.assertEqual(result['consistentRoomCount'],4)
+        self.assertEqual(result['rooms'][0]['boundary']['netAreaM2'],47)
+        self.assertFalse(result['rooms'][0]['intakeReady'])
+
+    def test_rejected_room_label_reuse_is_not_hidden(self):
+        doc=ezdxf.readfile(self.source); doc.entitydb[self.items[0][0][-1]].closed=False
+        edited=self.root/'unclosed-reuse.dxf'; doc.saveas(edited,fmt='bin')
+        data=self.manifest(edited)
+        data['levels'][0]['rooms'][0]['areaPath']=self.items[1][2]
+        result=self.inspect(data,edited)
+        self.assertEqual(result['consistentRoomCount'],2)
+        for room in result['rooms'][:2]:
+            self.assertIn('reused-label-instance',room['issues'])
+            self.assertFalse(room['intakeReady'])
+        data=self.manifest(edited); data['levels'][0]['rooms'][0]['numberPath']=['FFFFFF']
+        room=self.inspect(data,edited)['rooms'][0]
+        self.assertIsNone(room['labels']['number']['sourceRecord'])
+        self.assertEqual(room['labels']['number']['issues'],['boundary-unavailable','missing-or-unsupported-label'])
 
     def test_overlapping_candidates_and_frame_conflict(self):
         doc=ezdxf.readfile(self.source); doc.entitydb[self.items[0][0][-1]].set_points([(0,0),(9000,0),(9000,6000),(0,6000)])
