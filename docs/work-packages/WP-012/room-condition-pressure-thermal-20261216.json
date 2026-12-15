@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-16",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "claim": 7744942895,
+  "previousHead": "eb3bb0c1781f04dc16479fa599e10caf3d7fb2d9",
+  "checkedMain": "b4043c66aeebef507fedbb92a2c787c034c7eb47",
+  "scope": "Public synthetic four floors, 44 rooms, existing fixed-state single fan and ideal coil; no actual connector or engineering approval",
+  "reproduction": {
+    "node": "22.16.0",
+    "workbenchArtifact": 16908245555,
+    "pairedTreeArtifact": 16896851845,
+    "sourceBlob": "27d9fe25eaaa216fe0a72203671d25f8b1db7251",
+    "appendedTestBlob": "9ae4b022c06e5bbf452e21199f0145563d8cf014",
+    "runtimeDependencyBlobsMatched": 18,
+    "executed": "Node --test tests/hvac/focused.mjs (exact existing sharedFixture and integrated pressure test excerpts, plus new thermal regression; isolated from broader imported test suite)",
+    "repositoryCommand": "TA_PRESSURE_THERMAL_OUTPUT=/tmp/ta-pressure-thermal node --test tests/hvac/single-fan-air-loop.test.mjs",
+    "repositoryCommandExecuted": false,
+    "results": "2/2 passed, 3589.279787 ms; previous full four-floor pressure test 1/1 independently passed",
+    "rawFailure": "Initial run 1/2 passed: assertion at focused.mjs:76:285 expected changed-resistance condition calculated, got blocked-thermal-input; structuredClone preserved shared outdoor object alias across conditions. Fixed test to replace only first condition outdoor record. No solver threshold changes.",
+    "pressure": {
+      "rooms": 44,
+      "actualFlowM3S": 1.6853505241800073,
+      "basePassed": 44,
+      "revisionPassed": 43,
+      "missingCalculated": 43
+    },
+    "thermal": {
+      "rooms": 44,
+      "massKgS": 2.0437319377973546,
+      "outdoorKgS": 0.8174927751189419,
+      "coolingW": 93984.97362461351,
+      "reheatW": 16023.37949624172,
+      "condensateKgS": 0.01914942350276994,
+      "energyResidualW": 3.637978807091713e-12,
+      "waterResidualKgS": 0,
+      "revisedMassKgS": 2.0089117041690834,
+      "revisedCoolingW": 92383.69770450288,
+      "statuses": [
+        "calculated",
+        "requires-correction",
+        "blocked-thermal-input",
+        "blocked-pressure",
+        "calculated"
+      ]
+    },
+    "independentChecks": [
+      "Dry-air mass, water and enthalpy including liquid condensate, proportional coil duty revision; explicit temperature mismatch and altered receipt refusal",
+      "Retains pressure on missing thermal input; one missing room blocks affected system only"
+    ],
+    "csvBlob": "3a7fa708c151b6bea432d75b05c89cc1f42aca86",
+    "csvBytes": 1645
+  },
+  "ci": {
+    "previousHeadRun": 49598569527,
+    "conclusion": "failure",
+    "reason": "event base 0b92868 differs from checkout merge parent b4043c66, seven unrelated WP-016 paths incorrectly included in scope; verify skipped",
+    "mainRun": 49594611842,
+    "mainConclusion": "success",
+    "fullRootAndPlanNotRunLocally": true
+  },
+  "limits": [
+    "No actual six-device port/connector pressure verification or manufacturer selection",
+    "No fan heat, room/coil equilibrium, automatic control, annual energy, installation/coordination or real engineering acceptance",
+    "Native Git DNS failed; used authorized GitHub connector and local CI artifacts. No shared-path changes or merge/deploy."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

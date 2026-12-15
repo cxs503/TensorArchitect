@@ -73,3 +73,41 @@ export async function buildRoomConditionPressureSchedules(raw,receipt){
  for(const c of y.conditions)for(const v of c.roomRows)table.push([a.projectSHA256,a.pressureHandoffInputSHA256,c.conditionId,c.status,...keys.map(k=>v[k]),v.issues.join('; ')]);
  return {schema:'tensorarchitect.room-condition-pressure-schedules/1',association:a,roomCSV:csv(table),engineeringApproved:false,readyForConstruction:false};
 }
+
+import {buildAirLoopThermalDuty} from './air-loop-thermal-duty.js';
+/** Reuse the verified fixed-state pressure solution for ideal coil duty. */
+export async function buildRoomConditionPressureThermalHandoff(raw){
+ checkJSON(raw);exact(raw,['pressureInput','pressureReceipt','thermalConditions'],'pressure thermal handoff');
+ const p=raw.pressureInput,pressure=await verifyRoomConditionPressureHandoff(p,raw.pressureReceipt),extensions=new Map();
+ for(const e of rows(raw.thermalConditions,'thermal conditions',50)){
+  exact(e,['conditionId','outdoor','coil'],'thermal condition');const k=id(e.conditionId);
+  if(extensions.has(k)||!pressure.conditions.some(c=>c.conditionId===k))throw new RangeError('duplicate or unknown thermal condition');extensions.set(k,e);
+ }
+ const association={...pressure.association,pressureThermalInputSHA256:await hashJSON(raw)},conditions=[];
+ for(const c of pressure.conditions){
+  const base={conditionId:c.conditionId,pressureStatus:c.status,coverage:c.coverage,servicePassedRooms:c.servicePassedRooms,actualFlowM3S:c.actualFlowM3S,thermalDelivery:null};
+  if(!c.delivery?.results?.conserved||c.actualFlowM3S===null){conditions.push({...base,status:'blocked-pressure',reason:'No verified positive pressure duty with complete room coverage'});continue;}
+  const e=extensions.get(c.conditionId);
+  if(!e){conditions.push({...base,status:'blocked-thermal-input',reason:'Explicit outdoor state and coil capacity missing'});continue;}
+  try{
+   const b=p.batchReceipt.conditions.find(v=>v.conditionId===c.conditionId),s=b.supply,first=b.candidateRows[0];
+   if(!first||b.candidateRows.some(v=>v.temperatureC!==first.temperatureC||v.relativeHumidity!==first.relativeHumidity))throw new RangeError('uniform prescribed return air state required');
+   const x=p.loopConditions.find(v=>v.conditionId===c.conditionId).loopInput;
+   const thermalInput={loopInput:x,pressurePa:s.pressurePa,pressureSource:s.sources.pressurePa,supply:{temperatureC:s.temperatureC,relativeHumidity:s.relativeHumidity,source:s.sources.temperatureC+' / '+s.sources.relativeHumidity},returnAir:{temperatureC:first.temperatureC,relativeHumidity:first.relativeHumidity,source:[...new Set(b.candidateRows.map(v=>v.stateSource))].join(' / ')},outdoor:e.outdoor,coil:e.coil};
+   const thermalDelivery=await buildAirLoopThermalDuty(thermalInput),r=thermalDelivery.results,pr=c.delivery.results;
+   if(r.association.projectSHA256!==association.projectSHA256||r.association.loopInputSHA256!==c.loopInputSHA256||r.association.inputSHA256!==await hashJSON(thermalInput)||await hashJSON(r.roomRows)!==await hashJSON(pr.roomRows)||await hashJSON(r.components)!==await hashJSON(pr.components)||!close(r.totalDryAirKgS,pr.totalDryAirKgS)||!close(r.outdoorDryAirKgS,pr.outdoorDryAirKgS))throw new RangeError('thermal result differs from verified pressure duty');
+   conditions.push({...base,thermalDelivery,status:c.status==='calculated'&&thermalDelivery.status==='calculated'?'calculated':'requires-correction',reason:null});
+  }catch(e){if(!(e instanceof TypeError||e instanceof RangeError))throw e;conditions.push({...base,status:'blocked-thermal-input',reason:e.message});}
+ }
+ return {schema:'tensorarchitect.room-condition-pressure-thermal-handoff/1',association,conditions,engineeringApproved:false,readyForConstruction:false,limitations:['Fixed-state pressure and ideal coil duty, uniform prescribed room return state; no room equilibrium, fan heat, control, physical connector validation or manufacturer approval.']};
+}
+export async function verifyRoomConditionPressureThermalHandoff(raw,receipt){
+ checkJSON(receipt);const current=await buildRoomConditionPressureThermalHandoff(raw);
+ if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered pressure thermal handoff');return current;
+}
+export async function buildRoomConditionPressureThermalSchedules(raw,receipt){
+ const y=await verifyRoomConditionPressureThermalHandoff(raw,receipt),a=y.association;
+ const table=[['projectSHA256','pressureThermalInputSHA256','conditionId','status','pressureStatus','servicePassedRooms','totalDryAirKgS','outdoorDryAirKgS','coolingW','reheatW','condensateKgS','capacityPassed','reason']];
+ for(const c of y.conditions){const d=c.thermalDelivery?.results?.thermalDuty;table.push([a.projectSHA256,a.pressureThermalInputSHA256,c.conditionId,c.status,c.pressureStatus,c.servicePassedRooms,d?.totalDryAirKgS,d?.outdoorDryAirKgS,d?.thermal?.coolingW,d?.thermal?.reheatW,d?.thermal?.condensateKgS,d?.capacityPassed,c.reason]);}
+ return {schema:'tensorarchitect.room-condition-pressure-thermal-schedules/1',association:a,thermalCSV:csv(table),engineeringApproved:false,readyForConstruction:false};
+}
