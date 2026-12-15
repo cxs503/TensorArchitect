@@ -1,0 +1,253 @@
+TAP version 13
+# Subtest: current BIM fan and asymmetric branches, exact independent operating point and geometry
+ok 1 - current BIM fan and asymmetric branches, exact independent operating point and geometry
+  ---
+  duration_ms: 221.624913
+  type: 'test'
+  ...
+# Subtest: source and current object binding, geometric gaps, wrong direction, system omissions and invalid inputs block
+ok 2 - source and current object binding, geometric gaps, wrong direction, system omissions and invalid inputs block
+  ---
+  duration_ms: 935.425911
+  type: 'test'
+  ...
+# Subtest: geometry edit invalidates full digest and explicit rebind recomputes, endpoint shift stays blocked
+ok 3 - geometry edit invalidates full digest and explicit rebind recomputes, endpoint shift stays blocked
+  ---
+  duration_ms: 376.915111
+  type: 'test'
+  ...
+# Subtest: failed service/curve preserves actual diagnostic and blocks downstream
+ok 4 - failed service/curve preserves actual diagnostic and blocks downstream
+  ---
+  duration_ms: 216.015566
+  type: 'test'
+  ...
+# Subtest: actual same-task CAD, full geometry and terminal tables and calculation book with manifest
+ok 5 - actual same-task CAD, full geometry and terminal tables and calculation book with manifest
+  ---
+  duration_ms: 1797.88039
+  type: 'test'
+  ...
+# Subtest: new BIM digest cannot renew inherited K; explicit evidence can renew the same value or update diagnostic service
+not ok 6 - new BIM digest cannot renew inherited K; explicit evidence can renew the same value or update diagnostic service
+  ---
+  duration_ms: 28.136974
+  type: 'test'
+  location: '/mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:48:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot find package 'fake-indexeddb' imported from /mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs"
+  code: 'ERR_MODULE_NOT_FOUND'
+  stack: |-
+    Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+    packageResolve (node:internal/modules/esm/resolve:768:81)
+    moduleResolve (node:internal/modules/esm/resolve:854:18)
+    defaultResolve (node:internal/modules/esm/resolve:984:11)
+    ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+    #cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+    ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+    ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+    onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:643:36)
+    TracingChannel.tracePromise (node:diagnostics_channel:344:14)
+  ...
+# Subtest: room fan production current BIM, independent flow, typed inputs and exact Agent result
+not ok 7 - room fan production current BIM, independent flow, typed inputs and exact Agent result
+  ---
+  duration_ms: 77.506312
+  type: 'test'
+  location: '/mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:94:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"message":"风管 缺字段"}
+    + actual - expected
+    
+    + 'blocked'
+    - 'calculated'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'calculated'
+  actual: 'blocked'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:95:52)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: room fan requires current model and complete object and space references; failed service blocks downstream
+not ok 8 - room fan requires current model and complete object and space references; failed service blocks downstream
+  ---
+  duration_ms: 329.232445
+  type: 'test'
+  location: '/mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:97:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'blocked'
+    - 'calculated'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'calculated'
+  actual: 'blocked'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:99:118)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: room fan actual same-task room and duct schedules, CAD and complete package digests
+not ok 9 - room fan actual same-task room and duct schedules, CAD and complete package digests
+  ---
+  duration_ms: 814.861053
+  type: 'test'
+  location: '/mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:102:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'blocked'
+    - 'calculated'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'calculated'
+  actual: 'blocked'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:103:181)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: native room profile through production DAG and same-task delivery without rectangle proxy
+not ok 10 - native room profile through production DAG and same-task delivery without rectangle proxy
+  ---
+  duration_ms: 141.71407
+  type: 'test'
+  location: '/mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:115:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"message":"风管 缺字段"}
+    + actual - expected
+    
+    + 'blocked'
+    - 'calculated'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'calculated'
+  actual: 'blocked'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:116:109)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: native room task rejects missing refs and stale geometry; overload blocks dependent task
+not ok 11 - native room task rejects missing refs and stale geometry; overload blocks dependent task
+  ---
+  duration_ms: 274.762539
+  type: 'test'
+  location: '/mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:121:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"message":"风管 缺字段"}
+    + actual - expected
+    
+    + 'blocked'
+    - 'calculated'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'calculated'
+  actual: 'blocked'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:123:359)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified air system: actual supply, return path and coil share one sourced condition
+not ok 12 - unified air system: actual supply, return path and coil share one sourced condition
+  ---
+  duration_ms: 108.285202
+  type: 'test'
+  location: '/mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:143:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"error":{"message":"风管 缺字段"}}
+    + actual - expected
+    
+    + 'blocked'
+    - 'calculated'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'calculated'
+  actual: 'blocked'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:144:57)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified air system: invalid references, mismatched source, and independent failure propagation
+not ok 13 - unified air system: invalid references, mismatched source, and independent failure propagation
+  ---
+  duration_ms: 657.226205
+  type: 'test'
+  location: '/mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:148:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'blocked'
+    - 'requires-correction'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'requires-correction'
+  actual: 'blocked'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:150:360)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: unified air system: same-task return and supply drawings, duty and shared boundary tables
+not ok 14 - unified air system: same-task return and supply drawings, duty and shared boundary tables
+  ---
+  duration_ms: 1068.410871
+  type: 'test'
+  location: '/mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:154:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'blocked'
+    - 'calculated'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'calculated'
+  actual: 'blocked'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///mnt/data/ta-pr364-source/TensorArchitect/tests/project-tasks/fan-tree-production.test.mjs:155:184)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 5
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7446.599389
