@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-16",
+  "base": "b4043c66aeebef507fedbb92a2c787c034c7eb47",
+  "scope": "WP-007/016; REQ-003/004/006/029; SCN-003/006; synthetic only; explicit ordered areaPathGroups, same instance context, strict raw-face anchors; no inferred unit, closure, quantity or approval",
+  "sourceArchive": {
+    "artifactId": 16900289321,
+    "crc": "outer and inner pass",
+    "verifiedRelevantBlobs": 7,
+    "kind": "isolated archive, not native git worktree; git DNS failed"
+  },
+  "localTestedBlobs": {
+    "scripts/project-acceptance/dxf-annotation-topology-review.py": "d835ec04f99c23ac37fc48782ae4e0d14ee82254",
+    "tests/project-acceptance/test_dxf_annotation_topology_review.py": "e79df05a13ce86e8ff66203e71f201c92d963be7"
+  },
+  "commands": [
+    "python -m unittest discover -s tests/project-acceptance -p test_dxf_annotation_topology_review.py",
+    "same discover for test_dxf_spatial_candidates.py, test_dxf_boundary_candidates.py, test_dxf_room_area_evidence.py, test_dxf_room_label_review.py",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "before": {
+    "tests": 5,
+    "errors": 2,
+    "error": "ValueError: Invalid room-area manifest fields"
+  },
+  "after": {
+    "topology": "5/5",
+    "spatial": "7/7",
+    "boundary": "12/12",
+    "area": "9/9",
+    "labels": "6/6",
+    "total": "39/39",
+    "plan": "pass; archive version, not PR scope or exact integrated CI"
+  },
+  "observations": {
+    "rawGeometryAreaM2": 24,
+    "originalSplitValueM2": 24,
+    "editedSplitValueM2": 25,
+    "signedDifferenceM2": -1,
+    "actualBinaryDXFEditReopen": true,
+    "bareM": "rejected",
+    "competingSingleAndSplit": "competing",
+    "reuse": "rejected",
+    "exponentOutside": "rejected",
+    "completeUnitGlyph": "accepted provisionally",
+    "gapMM": 0.4,
+    "gapRawFaces": 0,
+    "gapSnapAreaM2": 24,
+    "oldSHA": "rejected",
+    "originalUnchanged": true
+  },
+  "gate": {
+    "candidateOnly": true,
+    "quantityAllowed": false,
+    "engineeringApproved": false,
+    "productionIntegrated": false,
+    "realReceiving": false,
+    "fullCI": "pending"
+  },
+  "limitations": "Explicit same-parent TEXT paths only; anchor classification, not glyph extent or automatic grouping. No proof of engineering units from position alone. No private inputs."
+}

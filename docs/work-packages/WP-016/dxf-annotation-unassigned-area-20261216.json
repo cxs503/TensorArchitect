@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-16",
+  "base": "b4043c66aeebef507fedbb92a2c787c034c7eb47",
+  "parent": "a1be8089e39a49c49df078d0396374eacf0b887c",
+  "scope": "WP-007/016 REQ-003/004/006/029 SCN-003/006; synthetic only; preserve explicitly selected literal area source when no native face exists; no quantity promotion",
+  "archive": {
+    "artifactId": 16908528725,
+    "outerAndInnerCRC": "pass",
+    "matchedRelevantParentBlobs": 6,
+    "kind": "isolated source archive, not native worktree"
+  },
+  "priorCI": {
+    "runId": 49597528704,
+    "technicalJobs": "5/5",
+    "publish": "skipped",
+    "dxfTests": 177,
+    "scope": "parent only"
+  },
+  "localTestedBlobs": {
+    "scripts/project-acceptance/dxf-annotation-topology-review.py": "5fb7632e6fb4bf56e9e15ed79c2d7a60d4839965",
+    "tests/project-acceptance/test_dxf_annotation_topology_review.py": "46a8e2b6bfe2dcc07ac791fe4edc60234f380d5b"
+  },
+  "before": {
+    "tests": 6,
+    "passed": 5,
+    "error": "KeyError: 'unassignedAreaPaths'",
+    "observation": "explicit single TEXT handle and source absent from no-raw-face report"
+  },
+  "after": {
+    "topology": "6/6",
+    "spatial": "7/7",
+    "boundary": "12/12",
+    "area": "9/9",
+    "labels": "6/6",
+    "total": "40/40",
+    "planCheck": "pass; archive not PR scope",
+    "planRenderCheck": "pass"
+  },
+  "observations": {
+    "gapMm": 0.4,
+    "rawFaceCount": 0,
+    "snapAreaM2": 24,
+    "unassignedLiteralText": "24 m²",
+    "selectedMissingHandle": "unsupported-or-hidden",
+    "noAreaValuePromoted": true,
+    "repairActualBinaryDXFReopen": true,
+    "repairedRawAreaM2": 24,
+    "oldBindingRejected": true,
+    "quantityAllowed": false,
+    "intakeReady": false,
+    "engineeringApproved": false
+  },
+  "limits": "Explicit selections only; no automatic room inference or physical wall, door and engineering acceptance. New implementation; not recovery of missing historical ZIP. No shared registration changed. New exact CI pending."
+}
