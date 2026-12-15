@@ -1,0 +1,101 @@
+{
+  "workPackage": "WP-010",
+  "claim": 7737591454,
+  "base": "25ba831035c0648fcc8ca021b0c908afa86a7bac",
+  "previousHead": "e01113fd36ed1c4a8921fa211313b74063e7c450",
+  "method": "Actual fixed source solver and simultaneous-demand extraction, explicit public synthetic 4-storey analysis; no current BIM geometry replay or engineering approval.",
+  "runtime": "isolated V8 module loader, fixed remote source; JSON clone, UTF8 and SHA256 shims, SHA256 abc known vector checked; no mocked solver. Node native test and root CI pending.",
+  "dependencies": {
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "dist/core/structural/reviewed-coupled-member-demands.js": "aa1a40cd51db88245364904f3f2c747528f1de24",
+    "dist/core/structural/multi-surface-load-combinations.js": "53b1bd94b95f1c6d23e182f90c334f46e324c6d8",
+    "dist/core/structural/multi-surface-frame.js": "260f3de705216b5b72ebbf88c22537a0da45da11",
+    "dist/core/structural-frame3d.js": "670ec8cdaa6a49ad365e124f0a5617725cf82275",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "dist/core/structural/mesh-mindlin-plate.js": "bd147a505a726d562b0bd572a0e79a6677c9bd43",
+    "dist/core/structural/rectangular-wall-membrane.js": "87eb4e9258281dffe967d8b0ae7109f18bf96b02",
+    "dist/core/structural-plane-stress.js": "6e626cb4b0770068fe5d9904729a7a9562455045",
+    "dist/core/structural/footing-unilateral-tangent.js": "bff136ec9412ecd1bec9f3216f98e2633bea43b4"
+  },
+  "tests": [
+    "simultaneous local signed forces, distinct governing cases and ties",
+    "nine invalid mappings, revisions, force vectors or residuals fail closed",
+    "current digest binding and revised reference reject stale or edited results",
+    "four-storey explicit coupled solve and revised height preserve actual simultaneous member actions"
+  ],
+  "receipts": [
+    {
+      "height": 3,
+      "revision": 1,
+      "rows": 128,
+      "receipt": [
+        {
+          "caseId": "Base",
+          "verticalN": 232000.000000004,
+          "expectedN": 232000,
+          "maxResidual": 1.1269371132312783e-14,
+          "roof": [
+            0.00007868815135384051,
+            0.00007868815135375878,
+            -0.00044335546766360547,
+            -0.000012493075688864715,
+            0.000012493075688873374,
+            1.5547292331835168e-18
+          ]
+        },
+        {
+          "caseId": "Half",
+          "verticalN": 250000.00000000448,
+          "expectedN": 250000,
+          "maxResidual": 1.1448652466411982e-14,
+          "roof": [
+            0.00015704958197255287,
+            0.00007209131492776835,
+            -0.00048401798198097917,
+            -0.000013405086110333602,
+            0.000017478950911513598,
+            -0.000006545867057088112
+          ]
+        }
+      ]
+    },
+    {
+      "height": 3.2,
+      "revision": 2,
+      "rows": 128,
+      "receipt": [
+        {
+          "caseId": "Base",
+          "verticalN": 232000.000000004,
+          "expectedN": 232000,
+          "maxResidual": 1.222068168244299e-14,
+          "roof": [
+            0.0000885195844937085,
+            0.00008851958449361254,
+            -0.00044849963364093463,
+            -0.000013256168939559846,
+            0.000013256168939566546,
+            -8.715974708689338e-19
+          ]
+        },
+        {
+          "caseId": "Half",
+          "verticalN": 250000.00000000454,
+          "expectedN": 250000,
+          "maxResidual": 1.2218801394558016e-14,
+          "roof": [
+            0.00017903083335297877,
+            0.00008006674283661469,
+            -0.000490000858627464,
+            -0.000014203191212452133,
+            0.000018565550507195547,
+            -0.000007795855072337147
+          ]
+        }
+      ]
+    }
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
