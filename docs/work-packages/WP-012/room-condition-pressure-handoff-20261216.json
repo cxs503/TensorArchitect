@@ -47,11 +47,23 @@
     ],
     "rooms": 44,
     "firstSensibleCapacityW": 447.8221095680155,
-    "totalPrescribedFlowM3S": 1.685406651241871
+    "totalPrescribedFlowM3S": 1.685406651241871,
+    "actualPressureSubchain": {
+      "method": "Exact fixed-head paired-tree solver, psychrometrics, production rows helper and new adapter pure functions; executed exact pressureServiceReference function appended to registered specialist test in V8; actual 80 Pa numerical solve and changed shared resistance, no fan/BIM operating point asserted",
+      "rooms": 44,
+      "edges": 94,
+      "maxMassError": 2.3120394487818885e-14,
+      "baseMassKgS": 2.043800000000069,
+      "revisedMassKgS": 1.9768500876643542,
+      "baseMaxResidualPa": 8.93578544491902e-11,
+      "revisedMaxResidualPa": 1.0125091876034276e-9,
+      "basePassed": 44,
+      "revisedLoadPassed": 43
+    }
   },
   "pending": {
     "command": "node --test tests/hvac/single-fan-air-loop.test.mjs",
-    "reason": "Native Git DNS failed; no complete Node worktree available in this run; added real 44-room integration regression but not executed here. Existing root imports specialist test; integration owner verifies.",
+    "reason": "Native Git DNS failed; no complete Node worktree available. Full fan/BIM/room-batch integration test not executed locally. Existing specialist test is registered; exact CI pending.",
     "planCheck": "not locally rerun",
     "previousCIFailure": "49583932419 platform-plan scope check included four WP-016 paths because event base 0b92868 differed from checkout merge parent 6beb959; verify skipped."
   },

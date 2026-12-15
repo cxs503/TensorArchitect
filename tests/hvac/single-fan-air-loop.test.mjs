@@ -92,3 +92,38 @@ test('four-floor pressure handoff binds actual duty to room loads, and isolates 
  const wrongTerminal=structuredClone(input);wrongTerminal.loopConditions[0].loopInput.rooms[0].supply.at(-1).objectId='not-the-terminal';assert.equal((await buildRoomConditionPressureHandoff(wrongTerminal)).conditions[0].status,'blocked-loop-input');
  console.log('four-floor room pressure handoff',JSON.stringify({rooms:a.roomRows.length,actualFlowM3S:a.actualFlowM3S,basePassed:a.servicePassedRooms,revisionPassed:b.servicePassedRooms,missingCalculated:c.coverage.loadCalculated}));
 });
+
+import {solvePairedTreePressure} from '../../dist/core/hvac/paired-tree-pressure.js';
+import {bindRoomPressureCondition,evaluateRoomPressureService} from '../../dist/core/hvac/room-condition-pressure-handoff.js';
+// Independent manufactured pressure solution feeding actual room service calculations.
+// This verifies the numerical subchain, not a fan or BIM operating point.
+function pressureServiceReference(){
+ const require=(v,l)=>{if(!v)throw new Error(l);},near=(a,b,t)=>require(Math.abs(a-b)<=t,'independent reference mismatch');
+ const source='public synthetic pressure and load reference',s=psychrometricState({temperatureC:15,relativeHumidity:.6,pressurePa:101325,sources:{temperatureC:source,relativeHumidity:source,pressurePa:source}});
+ const desired=Array.from({length:44},(_,i)=>.04+.0003*i),paths=[],edges=[];
+ const edge=(id,side,massK)=>({id,side,massK,minDryAirKgS:0,maxDryAirKgS:10,source});
+ for(let k=1;k<=3;k++){edges.push(edge('s-riser-'+k,'supply',.6+k*.2),edge('r-riser-'+k,'return',.8+k*.1));}
+ for(let i=0;i<44;i++){const f=Math.floor(i/11);paths.push({spaceId:'room-'+i,supplyPath:Array.from({length:f},(_,k)=>'s-riser-'+(k+1)),returnPath:Array.from({length:3-f},(_,k)=>'r-riser-'+(k+1)),minimumDryAirKgS:.01,source});}
+ for(const [i,p] of paths.entries()){
+  let sharedLoss=0;
+  for(const k of [...p.supplyPath,...p.returnPath]){const m=paths.reduce((a,q,j)=>a+([...q.supplyPath,...q.returnPath].includes(k)?desired[j]:0),0);sharedLoss+=edges.find(e=>e.id===k).massK*m*m;}
+  const k=(80-sharedLoss)/desired[i]**2;edges.push(edge('terminal-'+i,'supply',.55*k),edge('return-terminal-'+i,'return',.45*k));p.supplyPath.push('terminal-'+i);p.returnPath.push('return-terminal-'+i);
+ }
+ const input={pressurePa:80,pressureSource:source,edges,rooms:paths},ref=solvePairedTreePressure(input);
+ require(ref.conserved&&ref.status==='pass-given-inputs','pressure subsolver failed');require(ref.edgeRows.length===94,'unexpected edge count');
+ let maxMassError=0;for(const [i,r] of ref.roomRows.entries()){maxMassError=Math.max(maxMassError,Math.abs(r.dryAirKgS-desired[i]));near(r.dryAirKgS,desired[i],1e-9);}
+ const candidateRows=paths.map((p,i)=>({spaceId:p.spaceId,terminalId:'terminal-'+i,temperatureC:26,relativeHumidity:.55,stateSource:source}));
+ const roomRows=paths.map((p,i)=>({spaceId:p.spaceId,levelId:'floor-'+Math.floor(i/11),requiredFlowM3S:.02,sensibleW:140,moistureKgS:.00001,issues:[]}));
+ const c={completeRoomServiceFields:{},supply:s,candidateRows,roomRows},loop={expectedProjectSHA256:'synthetic-reference',fan:{specificVolumeM3PerKgDryAir:s.specificVolumeM3PerKgDryAir,humidityRatio:s.humidityRatio},rooms:paths.map(p=>({spaceId:p.spaceId,supply:p.supplyPath.map(objectId=>({objectId}))}))};
+ bindRoomPressureCondition(c,loop,'synthetic-reference');
+ const delivery=result=>({conserved:result.conserved,allProjectRoomObjectsMapped:true,roomRows:result.roomRows.map(v=>({...v,supplyFlowM3S:v.dryAirKgS*s.specificVolumeM3PerKgDryAir,outdoorDryAirKgS:.4*v.dryAirKgS}))});
+ const a=evaluateRoomPressureService(c,delivery(ref));require(a.every(x=>x.servicePassed),'baseline room service');
+ for(const [i,v] of a.entries())near(v.sensibleCapacityW,desired[i]*(1006+1860*s.humidityRatio)*11,1e-7);
+ const revised=JSON.parse(JSON.stringify(input));revised.edges.find(e=>e.id==='s-riser-2').massK*=10;
+ const rr=solvePairedTreePressure(revised);require(rr.conserved&&rr.totalDryAirKgS<ref.totalDryAirKgS,'resistance revision not solved');const b=evaluateRoomPressureService(c,delivery(rr));
+ require(b.some((v,i)=>Math.abs(v.actualFlowM3S-a[i].actualFlowM3S)>1e-6),'revision did not propagate');
+ const loadRevision=JSON.parse(JSON.stringify(c));loadRevision.roomRows[0].sensibleW=30000;
+ const d=evaluateRoomPressureService(loadRevision,delivery(rr));require(d.filter(v=>v.servicePassed).length===43&&d[0].actualFlowM3S===b[0].actualFlowM3S,'unmet room load not isolated');
+ return {rooms:a.length,edges:ref.edgeRows.length,maxMassError,baseMassKgS:ref.totalDryAirKgS,revisedMassKgS:rr.totalDryAirKgS,baseMaxResidualPa:ref.maxPressureResidualPa,revisedMaxResidualPa:rr.maxPressureResidualPa,basePassed:a.filter(v=>v.servicePassed).length,revisedLoadPassed:d.filter(v=>v.servicePassed).length};
+}
+test('actual radial pressure subsolver propagates manufactured four-floor revision into room service',()=>{console.log('radial room-service reference',JSON.stringify(pressureServiceReference()));});
