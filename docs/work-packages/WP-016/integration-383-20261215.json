@@ -1,0 +1,51 @@
+{
+  "workPackage": "WP-016",
+  "claims": [
+    7736189089
+  ],
+  "base": "00c27f7739a0bb26e8a52b4317cf9cebc8ba21c2",
+  "workerHead": "b82f120d436abce0acb77596c0264570b088265e",
+  "workerBlobs": {
+    "docs/work-packages/WP-016/dxf-room-adjacency-evidence-20261215.json": "1bccec9184be60f876b47f51789d49730337ac54",
+    "scripts/project-acceptance/dxf-room-area-evidence.py": "6f7ffb445f820f58d24467c6440fcebc24b47327",
+    "tests/project-acceptance/test_dxf_room_area_evidence.py": "04b46e4f027c75504ddda0791732ba7b094d4371"
+  },
+  "dependency": {
+    "pull": 380,
+    "sha": "bfac1f1aaaba2885fc6cdd7db481f57a9d0fc3c3",
+    "ci": 49545855006
+  },
+  "priorCI": {
+    "run": 49547281530,
+    "conclusion": "failure",
+    "stage": "Install headless Blender from the fixed runner distribution"
+  },
+  "method": "Replayed the actual DXF room adjacency export, edit, stale-source rejection, point and inner ring checks. Existing DXF discovery includes the tests without another wrapper. Earlier CI stopped at headless Blender installation before main verification. Keep the real installer and all acceptance checks. Next bind the reviewed evidence to explicit wall and door records. No inferred physical connection or egress.",
+  "localRuntime": "Python 3.12.16, ezdxf 1.4.5, Shapely 2.2.0",
+  "tests": [
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v",
+      "passed": 150,
+      "failed": 0
+    },
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_area_evidence.py' -v",
+      "passed": 8,
+      "failed": 0,
+      "subset": true
+    }
+  ],
+  "synthetic": {
+    "commonEdgeMetres": [
+      6,
+      5
+    ],
+    "unchangedOtherLevelMetres": 6,
+    "holeContactMetres": 4,
+    "unrepairedSeparationMm": 1,
+    "connectivityApproved": false
+  },
+  "realProjectAccepted": false,
+  "readyForConstruction": false,
+  "engineeringApproved": false
+}
