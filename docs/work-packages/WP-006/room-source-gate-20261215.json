@@ -1,0 +1,19 @@
+{
+  "claim": 7735738300,
+  "priorRun": 49534100215,
+  "previousHead": "76959c1314043fa747dcca71b7695e45047437e5",
+  "reason": "Post-build step expected only the previous 27 members after reviewed room sheets were added.",
+  "local": {
+    "source": "node scripts/validate-bim-integrated.mjs",
+    "objects": 106,
+    "deliveryFiles": 33,
+    "independentDimensions": 42,
+    "preservedTravelDistanceFailures": 3,
+    "gate": "Executed the new workflow assertion on the actual generated archive members with a locally assembled metadata envelope. Rejected wrong count, missing member, duplicate path, swapped room filename, size and digest changes.",
+    "tests": "node --test tests/specialist-test-registration.test.mjs tests/hvac/room-condition-fan-handoff.test.mjs",
+    "passed": 7
+  },
+  "fullWorkflowExecutedLocally": false,
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
