@@ -5,6 +5,11 @@ import {emptyBimData} from '../../dist/core/bim-schema.js';
 import {hashJSON,csv} from '../../dist/core/production-data.js';
 import {createProductionSheets,productionSheetFiles} from '../../dist/core/production-drawings.js';
 import {buildRoomFanServiceDelivery as solve} from '../../dist/core/hvac/room-fan-service-delivery.js';
+import {draftFanDuctLossEvidence} from '../../dist/core/project-tasks/fan-tree-production.js';
+// Explicit synthetic test review only. Never use this to refresh real project evidence automatically.
+export async function recordSyntheticDuctLossEvidence(input,ids=input.ducts.map(d=>d.id)){
+ const drafts=await draftFanDuctLossEvidence(input);for(const d of input.ducts.filter(d=>ids.includes(d.id)))d.lossEvidence={kind:'geometry-dependent',basisSHA256:drafts.find(x=>x.id===d.id).basisSHA256,reviewRecord:'Synthetic explicit evidence review; not project approval'};
+}
 const S='Public synthetic design condition; not manufacturer or statutory data';
 const supply={temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}};
 const independent=(t,rh)=>{const p=supply.pressurePa,pv=rh*610.94*Math.exp(17.625*t/(243.04+t)),w=.621945*pv/(p-pv);return {w,v:287.055*(t+273.15)/(p-pv)};};
@@ -22,7 +27,8 @@ export async function fixture(){
  const ducts=[{id:'trunk',parentId:'fan',direction:'start-to-end',lossK:5,minFlowM3S:0,maxFlowM3S:10,source:S}],terminals=[],rooms=[];
  for(let i=0;i<2;i++){const s=spaces[i],x=s.x+s.width/2-.2,y=s.y+s.depth/2-.2,port=[x,y+.2,2.2];add('t'+i,'equipment',box(x,y));segment('d'+i,junction,port);ducts.push({id:'d'+i,parentId:'trunk',direction:'start-to-end',lossK:i?2.5:10,minFlowM3S:0,maxFlowM3S:10,source:S});terminals.push({id:'t'+i,ductId:'d'+i,portM:world(port),portSource:S,lossK:i?7.5:30,minFlowM3S:0,maxFlowM3S:10,requiredFlowM3S:.1,source:S,limitSource:S});rooms.push({spaceId:s.id,terminalId:'t'+i,temperatureC:26,relativeHumidity:.55,sensibleW:1000+500*i,moistureKgS:.0003+.0002*i,minimumSupplyM3S:.08,stateSource:S,loadSource:S,minimumSupplySource:S,mappingSource:S});}
  const project=normalizeBuildingProject(p);
- return {conditionId:'summer-01',conditionSource:S,supply:structuredClone(supply),rooms,fanInput:{project,expectedProjectSHA256:await hashJSON(project),systemId:'SYS-AIR',geometrySource:S,topologySource:S,fan:{objectId:'fan',portM:world(start),portSource:S,basis:'fixed-speed-common-total-pressure',densityKgM3:(1+air.w)/air.v,densitySource:S,curveSource:S,curve:[{flowM3S:0,totalPressurePa:100,totalEfficiency:0},{flowM3S:6,totalPressurePa:0,totalEfficiency:.6}]},ducts,terminals}};
+ const value={conditionId:'summer-01',conditionSource:S,supply:structuredClone(supply),rooms,fanInput:{project,expectedProjectSHA256:await hashJSON(project),systemId:'SYS-AIR',geometrySource:S,topologySource:S,fan:{objectId:'fan',portM:world(start),portSource:S,basis:'fixed-speed-common-total-pressure',densityKgM3:(1+air.w)/air.v,densitySource:S,curveSource:S,curve:[{flowM3S:0,totalPressurePa:100,totalEfficiency:0},{flowM3S:6,totalPressurePa:0,totalEfficiency:.6}]},ducts,terminals}};
+ await recordSyntheticDuctLossEvidence(value.fanInput);return value;
 }
 let maxError=0;function near(a,b){const e=Math.abs(a-b)/Math.max(1e-10,Math.abs(b));maxError=Math.max(maxError,e);assert.ok(e<=1e-10,a+' != '+b);}
 test('room loads and fan operating point against independent analytic references',async()=>{
@@ -50,7 +56,7 @@ async function authoredFixture(){
  const room={id:'native-room',name:'Synthetic L room',levelId:r.levelId,kind:'office',profile:[pt(-1,-1),pt(1,-1),pt(1,.3),pt(.3,.3),pt(.3,1),pt(-1,1)],holes:[[pt(-.8,-.8),pt(-.8,-.4),pt(-.4,-.4),pt(-.4,-.8)]],typeId:null,materialId:null,locked:false,phase:'new'};
  p.spaces=p.spaces.filter(s=>s.id!==r.id);p.bim.authoring={schemaVersion:1,grids:[],nodes:[],walls:[],openings:[],rooms:[room],slabs:[],constraints:[]};x.rooms[0].spaceId=room.id;
  const refresh=async()=>{x.fanInput.project=normalizeBuildingProject(p);x.fanInput.expectedProjectSHA256=await hashJSON(x.fanInput.project);};
- const move=async(u,v)=>{const [X,Y]=pt(u,v);g.x=X-g.width/2;g.y=Y-g.depth/2;const d=p.bim.elements.find(e=>e.id==='d0').geometry;d.end=[g.x,Y,g.z+g.height/2];const l=p.levels.find(l=>l.id===r.levelId),building=p.buildings.find(b=>b.id===l.buildingId);x.fanInput.terminals[0].portM=[g.x+building.x,Y+building.y,g.z+g.height/2+l.elevation];await refresh();};
+ const move=async(u,v)=>{const [X,Y]=pt(u,v);g.x=X-g.width/2;g.y=Y-g.depth/2;const d=p.bim.elements.find(e=>e.id==='d0').geometry;d.end=[g.x,Y,g.z+g.height/2];const l=p.levels.find(l=>l.id===r.levelId),building=p.buildings.find(b=>b.id===l.buildingId);x.fanInput.terminals[0].portM=[g.x+building.x,Y+building.y,g.z+g.height/2+l.elevation];await refresh();await recordSyntheticDuctLossEvidence(x.fanInput,['d0']);};
  await refresh();return {x,p,room,g,refresh,move};
 }
 test('native L profile with hole: exact object binding, no bounding-box substitute',async()=>{

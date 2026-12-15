@@ -1,0 +1,21 @@
+// Public synthetic receiving fixture. No project files or embedded JSON used by the reader.
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {createBimDemoProject} from '../../dist/core/bim-model.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {buildingIFCRegistry} from '../../dist/core/building-io.js';
+import {exportBIMIFC} from '../../dist/core/bim-exchange.js';
+const out=process.argv[2];if(!out)throw Error('output directory required');mkdirSync(out,{recursive:true});
+const p=createBimDemoProject({id:'synthetic-independent-review-qto'});
+const marker=(set,type,value)=>({set,name:'QuantityEligible',type,value,unit:''});
+const no=marker('Review','boolean',false),yes=marker('Review','boolean',true);
+const cases=[['REVIEW-FALSE',[no]],['REVIEW-TEXT',[marker('Review','text','true')]],['REVIEW-CONFLICT',[yes,marker('Other','boolean',false)]],['CONTROL-TRUE',[yes]],['CONTROL-LEGACY',[]]];
+for(const [i,[id,properties]] of cases.entries())p.bim.elements.push({id,name:id,category:'column',levelId:p.levels[i%2].id,geometry:{kind:'box',x:30+2*i,y:20,z:0,width:1,depth:2,height:3},properties});
+const opening=p.openings[0],wall=p.walls.find(w=>w.id===opening.wallId),space=p.spaces[0];
+for(const id of [opening.id,wall.id,space.id])p.bim.assignments.find(a=>a.objectId===id).properties.push(no);
+const model=normalizeBuildingProject(p),registry=new Map(buildingIFCRegistry(model).map(r=>[r.objectId,r.ifcGuid]));
+const guid=id=>{const g=registry.get(id);if(!g)throw Error('missing GUID '+id);return g;};
+const text=exportBIMIFC(model,{createdAt:'2026-12-15T00:00:00Z'});
+writeFileSync(join(out,'source.ifc'),text);
+writeFileSync(join(out,'expected.json'),JSON.stringify({sourceSHA256:createHash('sha256').update(text).digest('hex'),boxes:cases.map(([id],i)=>({id,guid:guid(id),level:guid(p.levels[i%2].id),review:i<3,volume:6})),host:guid(wall.id),fill:guid(opening.id),space:guid(space.id)},null,2)+'\n');
