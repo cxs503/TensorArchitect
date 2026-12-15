@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-16",
+  "claim": "#52 comment 7752634592",
+  "base": "13d1e1f0832a0e443f048dee86ae02502673d03b",
+  "mainAtClaim": "6f2a3f6dad44b178a40dbba8cdd8d515f5096101",
+  "priorCI": {"run":49659859690,"pass":2698,"fail":0,"skip":0,"sourceArtifact":16936858851,"sourceArtifactSHA256":"efcf6ff6ee39f9ed5cd494b7b363acb4f50a33f0c262b1c841d4a087b590e17f","validationArtifact":16936679109},
+  "local": {"runtime":"Node v22.16.0","command":"node --test tests/structural/reviewed-coupled-member-demands.test.mjs","pass":16,"fail":0,"skip":0,"planCheck":"passed (no PR diff check)","planRenderCheck":"passed"},
+  "revisions": [
+    {"revision":1,"heightM":3,"diameterMm":20,"diagnosticMembers":31,"actions":124,"witnesses":124,"completeMembers":31,"maxScaledResidual":9.274773771558319e-9,"referenceDrawingMembers":1,"blockedMembers":31,"missingMembers":1,"files":7,"manifestSHA256":"276da82ba239adbca84952bb7c6319f0bec673e1ac9a4bc281d791f13d0a77cd"},
+    {"revision":2,"heightM":3.2,"diameterMm":16,"diagnosticMembers":31,"actions":124,"witnesses":124,"completeMembers":31,"maxScaledResidual":9.935024536562864e-9,"referenceDrawingMembers":1,"blockedMembers":31,"missingMembers":1,"files":7,"manifestSHA256":"81fd7390e8d57dc7b5c5268477f58a73ceb01f2a4e83869bf29ab540fd5f5587"}
+  ],
+  "checks": ["same-combination section cut N/Mx/My sign mapping for +z", "direct demand-versus-witness residual", "candidate and source revision binding", "existing stale, duplicate, unknown and invalid section negatives retained", "blocked members still have null mass and no drawing files"],
+  "limits": "New implementation, not recovery of old missing bytes. Equal-area square patches, discrete end-cut equilibrium only; no biaxial capacity surface, reserve factor, continuous interval proof, geometric candidate validation, normative design, or construction approval. Only +z direction exercised in this full-frame regression. Other direction maps follow existing signed-frame replay convention but need dedicated tests. No real-project inputs, IFC, integration acceptance, merge or deployment. Current exact CI pending. Native git DNS exit 128; source archive recovered from authorized Actions artifact."
+}
