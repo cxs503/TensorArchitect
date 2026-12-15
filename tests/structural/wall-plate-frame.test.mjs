@@ -329,3 +329,70 @@ test('current BIM multi-surface production task delivers calculations, coverage 
  const revised=structuredClone(w);revised.project.revision++;assert.equal((await runDesignProduction(revised,when)).tasks[0].status,'stale');
  if(process.env.TA_BOUND_COUPLED_CAPTURE){const {mkdirSync,writeFileSync}=await import('node:fs'),{dirname,join}=await import('node:path');const out=process.env.TA_BOUND_COUPLED_CAPTURE;for(const [name,content] of files){const dest=join(out,name);mkdirSync(dirname(dest),{recursive:true});writeFileSync(dest,content);}writeFileSync(join(out,'delivery.zip'),d.bytes);writeFileSync(join(out,'local-test-receipt.json'),JSON.stringify({scope:a.result.results.result.scope,files:d.files.length,sheets:d.sheets.length,execution:a.result.results.result.execution,objectCount:a.result.results.objectIds.length,omitted:a.result.results.coverage.unrepresentedOrUnverifiedObjects.length,archiveSHA256:d.zipSHA256,negativeInputs:4,staleRevision:true,engineeringApproved:false},null,2));}
 });
+
+test('reviewed floor combinations replay the authored window, slab void and footing load path', async () => {
+  const {createDesignProduction}=await import('../../dist/core/design-production.js');
+  const {previewStructuralWorkflow}=await import('../../dist/core/project-structural-workflow.js');
+  const {verifyAndAuditFloorConnectivity}=await import('../../dist/core/structural/floor-connectivity-audit.js');
+  const {runReviewedFloorCoupled}=await import('../../dist/core/structural/reviewed-floor-coupled.js');
+  const {project,staticRequest,plateSources,wallSources,footingSources}=await boundWallsFixture();
+  const workspace=createDesignProduction({project});
+  const frame=staticRequest.model.frame;
+  const objectIds=frame.members.map(m=>m.objectId);
+  const preview=await previewStructuralWorkflow(workspace,{objectIds});
+  assert.equal(preview.canApply,true);
+  // Connectivity comes from the fixture's explicit member schedule, never spatial proximity.
+  const groups=frame.nodes.map(n=>({nodeId:n.id,position:n.position,endpointIds:[],source:src}));
+  const supports=frame.nodes.map(n=>({nodeId:n.id,restraints:n.restraints,source:src}));
+  const expectedBeams=[];
+  for (const assignment of preview.geometryDraft.memberAssignments) {
+    const member=frame.members.find(m=>m.objectId===assignment.objectId);
+    for (const end of ['from','to']) {
+      groups.find(g=>g.nodeId===member[end]).endpointIds.push(assignment[end]);
+    }
+    const element=project.bim.elements.find(o=>o.id===member.objectId);
+    if (element.category==='beam') {
+      expectedBeams.push({levelId:element.levelId,from:member.from,to:member.to,source:src});
+    }
+    member.id=assignment.id;
+    member.localY=assignment.localY;
+  }
+  const auditInput={expectedPreviewSHA256:preview.previewSHA256,expectedProjectSHA256:preview.project.sha256,
+    toleranceM:1e-8,groups,supports,expectedBeams};
+  const audit=await verifyAndAuditFloorConnectivity(preview,auditInput,preview.project.sha256);
+  assert.deepEqual(audit.issues,[]);
+  const review={objectIds,auditInput,expectedAuditSHA256:await hashJSON(audit)};
+  for (const node of frame.nodes) node.prescribed=Array(6).fill(0);
+  staticRequest.expectedModelSHA256=await hashJSON(staticRequest.model);
+  const higher=structuredClone(staticRequest);
+  for (const e of higher.model.plates[1].model.elements) e.pressurePa+=500;
+  higher.expectedModelSHA256=await hashJSON(higher.model);
+  const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,
+    cases:[{id:'P',source:src,request:staticRequest},{id:'Q',source:src,request:higher}],
+    combinations:[{id:'Base',source:src,factors:[{caseId:'P',factor:1},{caseId:'Q',factor:0}]},
+      {id:'Half',source:src,factors:[{caseId:'P',factor:.5},{caseId:'Q',factor:.5}]}]};
+  const sources={plateSources,wallSources,footingSources};
+  const result=await runReviewedFloorCoupled(workspace,review,request,sources);
+  assert.equal(result.stageCalculated,true);
+  assert.equal(result.topology.reviewedNodes,12);
+  assert.equal(result.topology.reviewedMembers,16);
+  assert.deepEqual(result.geometry.wallBindings.map(v=>v.openings.length),[1,0]);
+  assert.equal(result.combinations.results.length,2);
+  // 4 kN nodal + 1 kPa x (4 + 3) m². The upper 2 x 2 m slab has a 1 m² opening.
+  for (const [i,load] of [11000,11750].entries()) {
+    const solved=result.combinations.results[i].result;
+    const verticalN=solved.footings.reduce((sum,f)=>sum+f.centerReaction[0],0);
+    near(verticalN,load,1e-8);
+    console.log('Reviewed coupled vertical reaction N',verticalN);
+  }
+  assert.deepEqual(result.geometry.result,result.combinations.results[0].result);
+  for (const flag of ['engineeringApproved','wholeBuildingVerified','readyForConstruction']) {
+    assert.equal(result[flag],false);
+  }
+  await assert.rejects(()=>runReviewedFloorCoupled(workspace,{...review,expectedAuditSHA256:'0'.repeat(64)},request,sources),/Stale/);
+  const wrong=structuredClone(request);
+  wrong.cases[1].request.model.frame.members[0].localY=[0,0,0];
+  await assert.rejects(()=>runReviewedFloorCoupled(workspace,review,wrong,sources),/member differs/);
+  await assert.rejects(()=>runReviewedFloorCoupled(workspace,review,request,
+    {...sources,wallSources:wallSources.slice(1)}),/wall source coverage/);
+});

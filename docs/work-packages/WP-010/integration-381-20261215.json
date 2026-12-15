@@ -1,0 +1,62 @@
+{
+  "workPackage": "WP-010",
+  "claims": [
+    7736188553,
+    7736227666
+  ],
+  "base": "00c27f7739a0bb26e8a52b4317cf9cebc8ba21c2",
+  "workerHead": "f32f98d9d825636383d7af6cd006c78bc60382fd",
+  "workerBlobs": {
+    "dist/core/structural/reviewed-floor-coupled.js": "0885ddc72845e7bd392e60d82ca60bb2e542d55b",
+    "docs/work-packages/WP-010/reviewed-floor-coupled-20261215.json": "da8e1c61fd873bfde66f9b9de5adc5f4c7698e3b",
+    "tests/structural/reviewed-floor-coupled.test.mjs": "b4448bb678c6bb5ba4c4a23ac5526a2ab8c6eda5"
+  },
+  "dependency": {
+    "pull": 380,
+    "sha": "bfac1f1aaaba2885fc6cdd7db481f57a9d0fc3c3",
+    "ci": 49545855006
+  },
+  "priorCI": {
+    "run": 49545511205,
+    "conclusion": "failure",
+    "stage": "Build and verify"
+  },
+  "method": "Registered the four-storey topology tests. Added a separate two-storey BIM regression exercising runReviewedFloorCoupled, two explicit primitive loads and two combinations with a window, slab opening, walls and soil reactions. The full first result matches the BIM geometry replay. Reaction sums match independent applied loads. Stale audit, altered case axis and missing wall source fail closed. Next verify explicitly reviewed commissioned connections and their changing load paths. No inference of physical connections.",
+  "localRuntime": "Node 24.24.0",
+  "tests": [
+    {
+      "command": "node --test tests/structural-advanced.test.mjs tests/specialist-test-registration.test.mjs",
+      "passed": 144,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "synthetic": {
+    "topologyOnlyStoreys": 4,
+    "coupledStoreys": 2,
+    "coupledNodes": 12,
+    "coupledMembers": 16,
+    "reference": "4 kN nodal and 1 kPa over 4 + (4 - 1) square metres. Blend adds 0.5 x 500 Pa over the upper 3 square metres. Total vertical footing reaction in N.",
+    "expectedN": [
+      11000,
+      11750
+    ],
+    "observedN": [
+      10999.999999999647,
+      11749.999999999618
+    ],
+    "relativeTolerance": 1e-8,
+    "firstCombinationFullReplay": true,
+    "wholeBuildingVerified": false
+  },
+  "realProjectAccepted": false,
+  "readyForConstruction": false,
+  "engineeringApproved": false,
+  "beforeRegistration": {
+    "command": "node --test tests/specialist-test-registration.test.mjs",
+    "dependencyIncluded": true,
+    "unregistered": [
+      "structural/reviewed-floor-coupled.test.mjs"
+    ]
+  }
+}
