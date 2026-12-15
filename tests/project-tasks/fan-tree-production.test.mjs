@@ -6,6 +6,11 @@ import {normalizeBuildingProject,buildingProjectKey} from '../../dist/core/build
 import {hashJSON} from '../../dist/core/production-data.js';
 import {createDesignProduction,createProductionTask,runDesignProduction,createProductionDelivery} from '../../dist/core/design-production.js';
 import {getAgentTool,executeAgentTool} from '../../dist/core/agent-tool-catalog.js';
+import {draftFanDuctLossEvidence} from '../../dist/core/project-tasks/fan-tree-production.js';
+async function recordEvidence(w,indexes=[0,1,2]){
+ const input=w.tasks[0].input,drafts=await draftFanDuctLossEvidence({...input,project:w.project});
+ for(const i of indexes)input.ducts[i].lossEvidence={kind:'geometry-dependent',basisSHA256:drafts[i].basisSHA256,reviewRecord:'Synthetic explicit evidence review; not project approval'};
+}
 const TOOL='hvac.fan-supply-tree.bim',SYS='SYS-AIR';
 async function fixture(){
  const project=createBimDemoProject({id:'SYNTHETIC-FAN-TREE'}),level=project.levels[0],building=project.buildings.find(b=>b.id===level.buildingId),world=p=>[p[0]+building.x,p[1]+building.y,p[2]+level.elevation];
@@ -18,7 +23,7 @@ async function fixture(){
  const d=(id,parentId,lossK,direction='start-to-end')=>({id,parentId,lossK,direction,minFlowM3S:0,maxFlowM3S:10,source:'Synthetic K and flow range'});
  const end=(id,ductId,lossK,portM)=>({id,ductId,lossK,portM,portSource:'Synthetic box face port',minFlowM3S:0,maxFlowM3S:10,requiredFlowM3S:.1,source:'Synthetic terminal K',limitSource:'Synthetic terminal service'});
  Object.assign(t.input,{systemId:SYS,expectedProjectSHA256:await hashJSON(w.project),geometrySource:'Synthetic geometry',topologySource:'Synthetic supply direction and topology',fan:{objectId:'fan',portM:world([1,.5,2.5]),portSource:'Synthetic fan outlet',basis:'fixed-speed-common-total-pressure',densityKgM3:1.2,densitySource:'Synthetic air',curveSource:'Synthetic fixed speed curve',curve:[{flowM3S:0,totalPressurePa:100,totalEfficiency:0},{flowM3S:6,totalPressurePa:0,totalEfficiency:.6}]},ducts:[d('trunk','fan',5),d('a','trunk',10),d('b','trunk',2.5,'end-to-start')],terminals:[end('ta','a',30,world([4,3,2.5])),end('tb','b',7.5,world([8,.5,2.5]))]});
- t.objectIds=['fan','trunk','a','b','ta','tb'];w.tasks=[t];return w;
+ t.objectIds=['fan','trunk','a','b','ta','tb'];w.tasks=[t];await recordEvidence(w);return w;
 }
 const near=(a,b,tol=1e-10)=>assert.ok(Math.abs(a-b)<=tol*Math.max(1,Math.abs(b)),`${a} vs ${b}`);
 const run=async w=>(await runDesignProduction(w)).tasks[0];
@@ -31,13 +36,42 @@ test('source and current object binding, geometric gaps, wrong direction, system
  for(const mutate of bad){const w=await fixture();mutate(w);const r=await run(w);assert.equal(r.status,'blocked',JSON.stringify({mutate:String(mutate),error:r.error,status:r.status}));}
 });
 test('geometry edit invalidates full digest and explicit rebind recomputes, endpoint shift stays blocked',async()=>{
- const w=await fixture(),a=await run(w),t=w.tasks[0];w.project.bim.elements.find(e=>e.id==='trunk').geometry.width=.7;assert.equal((await run(w)).status,'stale');t.projectKey=buildingProjectKey(w.project);assert.equal((await run(w)).status,'blocked');t.input.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(w.project));const b=await run(w);assert.equal(b.status,'calculated');assert.notEqual(b.resultSHA256,a.resultSHA256);near(b.result.results.segments[0].innerAreaM2,.68*.38);w.project.bim.elements.find(e=>e.id==='a').geometry.start[0]+=.01;t.projectKey=buildingProjectKey(w.project);t.input.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(w.project));assert.equal((await run(w)).status,'blocked');
+ const w=await fixture(),a=await run(w),t=w.tasks[0];w.project.bim.elements.find(e=>e.id==='trunk').geometry.width=.7;assert.equal((await run(w)).status,'stale');t.projectKey=buildingProjectKey(w.project);assert.equal((await run(w)).status,'blocked');t.input.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(w.project));const old=await run(w);assert.equal(old.status,'blocked');assert.match(old.error.message,/阻力依据已过期/);await recordEvidence(w,[0]);const b=await run(w);assert.equal(b.status,'calculated');assert.notEqual(b.resultSHA256,a.resultSHA256);near(b.result.results.segments[0].innerAreaM2,.68*.38);w.project.bim.elements.find(e=>e.id==='a').geometry.start[0]+=.01;t.projectKey=buildingProjectKey(w.project);t.input.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(w.project));assert.equal((await run(w)).status,'blocked');
 });
 test('failed service/curve preserves actual diagnostic and blocks downstream',async()=>{
- for(const patch of [t=>t.input.terminals[0].requiredFlowM3S=9,t=>t.input.fan.curve=[{flowM3S:0,totalPressurePa:100,totalEfficiency:0},{flowM3S:.1,totalPressurePa:99,totalEfficiency:.4}],t=>t.input.ducts[0].maxFlowM3S=.1]){const w=await fixture(),t=w.tasks[0];patch(t);const downstream=structuredClone(t);downstream.id='downstream';downstream.dependsOn=[t.id];w.tasks.push(downstream);const r=await runDesignProduction(w);assert.equal(r.tasks[0].status,'requires-correction');assert.ok(r.tasks[0].resultSHA256);assert.equal(r.tasks[0].result.results.analysis.serviceComplete,false);assert.equal(r.tasks[1].status,'blocked');}
+ for(const patch of [t=>t.input.terminals[0].requiredFlowM3S=9,t=>t.input.fan.curve=[{flowM3S:0,totalPressurePa:100,totalEfficiency:0},{flowM3S:.1,totalPressurePa:99,totalEfficiency:.4}],t=>t.input.ducts[0].maxFlowM3S=.1]){const w=await fixture(),t=w.tasks[0];patch(t);await recordEvidence(w);const downstream=structuredClone(t);downstream.id='downstream';downstream.dependsOn=[t.id];w.tasks.push(downstream);const r=await runDesignProduction(w);assert.equal(r.tasks[0].status,'requires-correction');assert.ok(r.tasks[0].resultSHA256);assert.equal(r.tasks[0].result.results.analysis.serviceComplete,false);assert.equal(r.tasks[1].status,'blocked');}
 });
 test('actual same-task CAD, full geometry and terminal tables and calculation book with manifest',async()=>{
- const w=await fixture(),d=await createProductionDelivery(w,{createdAt:'2026-12-11T00:00:00Z'}),f=new Map(d.files.map(x=>[x.name,x.content])),idx=JSON.parse(f.get('drawing-index.json'));assert.equal(d.report.summary.calculatedCount,1);assert.equal(d.report.readyForConstruction,false);assert.ok(f.get('tasks/fan-tree/calculation-book.html').includes('Synthetic fan outlet'));assert.ok(f.get('tasks/fan-tree/tables/fan-tree-ducts.csv').includes('trunk'));assert.ok(f.get('tasks/fan-tree/tables/fan-tree-terminals.csv').includes('Synthetic terminal service'));const sheet=idx.find(s=>s.taskId==='fan-tree'&&s.sourceReferences.some(r=>r.diagramId==='fan-tree-plan'&&r.sourceLineCount===3));assert.ok(sheet);assert.match(f.get(sheet.dxf),/LINE/);for(const m of d.manifest.files)assert.equal(createHash('sha256').update(f.get(m.name)).digest('hex'),m.sha256);
+ const w=await fixture(),d=await createProductionDelivery(w,{createdAt:'2026-12-11T00:00:00Z'}),f=new Map(d.files.map(x=>[x.name,x.content])),idx=JSON.parse(f.get('drawing-index.json'));assert.equal(d.report.summary.calculatedCount,1);assert.equal(d.report.readyForConstruction,false);assert.ok(f.get('tasks/fan-tree/calculation-book.html').includes('Synthetic fan outlet'));assert.ok(f.get('tasks/fan-tree/tables/fan-tree-ducts.csv').includes('trunk'));assert.match(f.get('tasks/fan-tree/tables/fan-tree-duct-loss-evidence.csv'),/Synthetic explicit evidence review/);assert.ok(f.get('tasks/fan-tree/tables/fan-tree-terminals.csv').includes('Synthetic terminal service'));const sheet=idx.find(s=>s.taskId==='fan-tree'&&s.sourceReferences.some(r=>r.diagramId==='fan-tree-plan'&&r.sourceLineCount===3));assert.ok(sheet);assert.match(f.get(sheet.dxf),/LINE/);for(const m of d.manifest.files)assert.equal(createHash('sha256').update(f.get(m.name)).digest('hex'),m.sha256);
+});
+
+test('new BIM digest cannot renew inherited K; explicit evidence can renew the same value or update diagnostic service',async t=>{
+ const {createProductionController,openProductionStore}=await import('../../dist/design-production-ui.js');
+ const {IDBFactory}=await import('fake-indexeddb');
+ const {readBCFArchive}=await import('../../dist/core/bim-exchange.js');
+ const w=await fixture(),task=w.tasks[0];task.input.terminals[0].requiredFlowM3S=.8;task.input.terminals[1].requiredFlowM3S=1.6;
+ const first=await run(w);assert.equal(first.status,'calculated');const q=first.result.results.analysis.fan.operatingPoint.flowM3S;
+ const kHash=first.result.results.association.ductLossEvidence[0].basisSHA256;
+ w.project.provenance.note+=' unrelated evidence';
+ task.projectKey=buildingProjectKey(w.project);task.input.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(w.project));
+ const unchanged=await run(w);assert.equal(unchanged.status,'calculated');assert.equal(unchanged.result.results.association.ductLossEvidence[0].basisSHA256,kHash);
+ let c=createProductionController();c.load(w);
+ c.edit(a=>{a.project.bim.elements.find(e=>e.id==='trunk').geometry.width=.7;a.project.revision++;});
+ c.rebind();const correctSHA=await hashJSON(normalizeBuildingProject(c.state().workspace.project));
+ c.edit(a=>a.tasks[0].input.expectedProjectSHA256=correctSHA);
+ const db=new IDBFactory(),store=await openProductionStore(db);await store.save(c.session());store.close();
+ const reopen=await openProductionStore(db);c=createProductionController();c.restore(await reopen.load());reopen.close();
+ const stale=(await c.run()).report.tasks[0];assert.match(stale.error.message,/阻力依据已过期: trunk/);assert.equal(stale.status,'blocked');assert.equal(stale.resultSHA256,null);
+ const updated=c.state().workspace;await recordEvidence(updated,[0]);c.load(updated);
+ const renewed=(await c.run()).report.tasks[0];assert.equal(renewed.status,'calculated');near(renewed.result.results.analysis.fan.operatingPoint.flowM3S,q);
+ assert.notEqual(renewed.result.results.association.ductLossEvidence[0].basisSHA256,kHash);
+ const zipped=await c.delivery({createdAt:'2026-12-11T00:00:00Z'}),files=await readBCFArchive(zipped.bytes),receipt=JSON.parse(new TextDecoder().decode(files.get('tasks/fan-tree/execution.json'))).result.results.association.ductLossEvidence[0];
+ assert.equal(receipt.basisSHA256,renewed.result.results.association.ductLossEvidence[0].basisSHA256);assert.equal(receipt.sourceIndependentlyVerified,false);
+ for(const m of zipped.manifest.files)assert.equal(createHash('sha256').update(files.get(m.name)).digest('hex'),m.sha256);
+ updated.tasks[0].input.ducts[0].lossK=8;await recordEvidence(updated,[0]);const revised=await run(updated);
+ assert.equal(revised.status,'requires-correction');assert.ok(revised.result.results.analysis.network.terminals.every(v=>v.servicePassed===false));
+ near(revised.result.results.analysis.fan.operatingPoint.flowM3S,2.243111,1e-6);
+ t.diagnostic(JSON.stringify({originalFlowM3S:q,blockedAfterRebind:stale.status,renewedFlowM3S:renewed.result.results.analysis.fan.operatingPoint.flowM3S,revisedFlowM3S:revised.result.results.analysis.fan.operatingPoint.flowM3S,zipMembers:zipped.manifest.files.length,zipSHA256:zipped.zipSHA256}));
 });
 
 import {createBuildingProject} from '../../dist/core/building-project.js';
@@ -55,7 +89,7 @@ async function roomFixture(){
  for(let i=0;i<2;i++){const s=spaces[i],x=s.x+s.width/2-.2,y=s.y+s.depth/2-.2,port=[x,y+.2,2.2];add('t'+i,'equipment',box(x,y));segment('d'+i,junction,port);ducts.push({id:'d'+i,parentId:'trunk',direction:'start-to-end',lossK:i?2.5:10,minFlowM3S:0,maxFlowM3S:10,source:S});terminals.push({id:'t'+i,ductId:'d'+i,portM:world(port),portSource:S,lossK:i?7.5:30,minFlowM3S:0,maxFlowM3S:10,requiredFlowM3S:.1,source:S,limitSource:S});rooms.push({spaceId:s.id,terminalId:'t'+i,temperatureC:26,relativeHumidity:.55,sensibleW:1000+500*i,moistureKgS:.0003+.0002*i,minimumSupplyM3S:.08,stateSource:S,loadSource:S,minimumSupplySource:S,mappingSource:S});}
  const project=normalizeBuildingProject(p),w=createDesignProduction({project}),t=createProductionTask(ROOM,{taskId:'room-service',project:w.project}),pv=.65*610.94*Math.exp(17.625*14/(243.04+14)),humidity=.621945*pv/(101325-pv),volume=287.055*(273.15+14)/(101325-pv);
  t.input={project:null,expectedProjectSHA256:await hashJSON(w.project),systemId:SYS,geometrySource:S,topologySource:S,fan:{objectId:'fan',portM:world(start),portSource:S,basis:'fixed-speed-common-total-pressure',densityKgM3:(1+humidity)/volume,densitySource:S,curveSource:S,curve:[{flowM3S:0,totalPressurePa:100,totalEfficiency:0},{flowM3S:6,totalPressurePa:0,totalEfficiency:.6}]},ducts,terminals,conditionId:'summer-01',conditionSource:S,supply:{temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}},rooms};
- t.objectIds=['fan','trunk','d0','d1','t0','t1'];t.spaceIds=rooms.map(r=>r.spaceId);w.tasks=[t];return w;
+ t.objectIds=['fan','trunk','d0','d1','t0','t1'];t.spaceIds=rooms.map(r=>r.spaceId);w.tasks=[t];await recordEvidence(w);return w;
 }
 test('room fan production current BIM, independent flow, typed inputs and exact Agent result',async()=>{
  const w=await roomFixture(),r=await run(w);assert.equal(r.status,'calculated',JSON.stringify(r.error));const a=r.result.results,k=85/9,m=100/6,q=200/(m+Math.sqrt(m*m+400*k));near(a.fan.analysis.fan.operatingPoint.flowM3S,q);near(a.roomRows[0].actualFlowM3S,q/3);near(a.roomRows[1].actualFlowM3S,2*q/3);assert.equal(a.association.objectHashes.length,6);assert.equal(a.association.bindings.length,2);assert.equal(a.association.productionInputSHA256,await hashJSON({...w.tasks[0].input,project:w.project}));assert.ok(a.uncoveredSpaceIds.length>0);assert.equal(a.allProjectRectangularSpacesMapped,false);assert.equal(a.scope,'selected-rectangular-rooms-only');assert.equal(r.result.readyForConstruction,false);assert.equal(productionInputUnit(ROOM,['rooms','0','sensibleW']),'W');assert.equal(productionOutputUnit(ROOM,['results','fan','analysis','fan','operatingPoint','flowM3S']),'m³/s');assert.equal(productionOutputUnit(ROOM,['results','roomRows','0','availableMoistureRemovalKgS']),'kg/s');assert.deepEqual((await executeAgentTool(ROOM,{...w.tasks[0].input,project:w.project})).results,a);console.log('room service actual',JSON.stringify({flow:q,required:a.totalRequiredFlowM3S,rooms:a.roomRows.map(x=>({required:x.effectiveRequiredFlowM3S,flow:x.actualFlowM3S,sensible:x.availableSensibleW,moisture:x.availableMoistureRemovalKgS})),uncovered:a.uncoveredSpaceIds.length}));
@@ -120,4 +154,19 @@ test('unified air system: invalid references, mismatched source, and independent
 test('unified air system: same-task return and supply drawings, duty and shared boundary tables',async()=>{
  const w=await airSystemFixture(),d=await createProductionDelivery(w,{createdAt:'2026-12-12T00:00:00Z'}),f=new Map(d.files.map(x=>[x.name,x.content])),stem='tasks/air-system/';assert.equal(d.report.tasks[0].status,'calculated');for(const id of ['room-fan-service','return-duct-route','return-room-route','room-outdoor-air','ahu-duty-candidates','air-system-boundary'])assert.ok(f.has(stem+'tables/'+id+'.csv'),id);assert.ok(f.has(stem+'calculation-book.html'));for(const id of ['fan-tree-plan','return-route-xz']){const sheet=d.sheets.find(s=>s.taskId==='air-system'&&s.sourceReferences.some(r=>r.diagramId===id));assert.ok(sheet,id);assert.match(f.get(sheet.dxf),/LINE/);}
  for(const m of d.manifest.files)assert.equal(createHash('sha256').update(f.get(m.name)).digest('hex'),m.sha256);assert.equal(d.report.readyForConstruction,false);console.log('air system delivery',JSON.stringify({files:d.files.length,drawings:d.sheets.length,hashes:d.manifest.files.length,bytes:d.bytes.length}));
+});
+
+// A full project rebind is not a review of a changed duct loss basis.
+test('loss basis remains mandatory through room service and combined air production',async()=>{
+ for(const make of [roomFixture,airSystemFixture]){
+  const w=await make(),t=w.tasks[0],first=await run(w);assert.equal(first.status,'calculated',JSON.stringify(first.error));
+  const old=t.input.ducts[0].lossEvidence;
+  for(const change of [d=>{delete d.lossEvidence;},d=>{d.lossEvidence=null;},d=>{d.lossK+=1;},d=>{d.source+=' changed';},d=>{d.maxFlowM3S-=.5;}]){
+   const v=structuredClone(w);change(v.tasks[0].input.ducts[0]);const out=await run(v);assert.equal(out.status,'blocked');assert.equal(out.resultSHA256,null);
+  }
+  const v=structuredClone(w);v.project.bim.elements.find(e=>e.id==='trunk').geometry.width=.7;v.project.revision++;v.tasks[0].projectKey=buildingProjectKey(v.project);v.tasks[0].input.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(v.project));
+  const blocked=await run(v);assert.equal(blocked.status,'blocked');assert.match(blocked.error.message,/阻力依据已过期/);await recordEvidence(v,[0]);
+  assert.notEqual(v.tasks[0].input.ducts[0].lossEvidence.basisSHA256,old.basisSHA256);assert.equal((await run(v)).status,'calculated');
+ }
+ const w=await fixture();w.tasks[0].input.fan.densityKgM3+=.01;assert.match((await run(w)).error.message,/阻力依据已过期/);
 });
