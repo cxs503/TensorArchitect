@@ -1,0 +1,62 @@
+--- /dev/null
++++ b/dist/core/energy/terminal-fan-comparison-evidence.js
+@@ -0,0 +1,37 @@
++import {checkJSON,plain,text,hashJSON,csv} from '../production-data.js';
++import {optimizeHourlyTerminalFanModes} from './terminal-fan-mode-optimization.js';
++
++/** This records the actual comparator and delivered service; does not certify
++ * supplied schedules, outdoor-air delivery, operating patterns or actual savings. */
++export async function compareTerminalFanSchedules(input){
++ checkJSON(input);plain(input,['fanInput','baselineScheduleName','baselineScheduleSource','scenarioSource'],'风机时序比较');
++ const {fanInput}=input,baselineScheduleName=text(input.baselineScheduleName,'基准运行表名称',250),baselineScheduleSource=text(input.baselineScheduleSource,'基准运行表来源',1500),scenarioSource=text(input.scenarioSource,'公共场景范围',1500);
++ const result=optimizeHourlyTerminalFanModes(fanInput),modeFlows=new Map(result.modeResults.map(m=>[m.modeId,m.flows]));
++ const rows=result.rows.map(r=>({hourIndex:r.hourIndex,demandSource:r.demandSource,required:r.requiredFlowsM3S,
++  baseline:{mode:r.baselineModeId,status:r.baselineStatus,delivered:modeFlows.get(r.baselineModeId)??null,kWh:r.baselineEnergyKWh},
++  candidate:{mode:r.modeId,status:r.status,delivered:r.deliveredFlowsM3S,kWh:r.energyKWh}}));
++ function side(k){
++  const n=result.terminalOrder.length,known=Array(n).fill(0),required=Array(n).fill(0),unmet=Array(n).fill(0),unknown=Array(n).fill(0);
++  for(const row of rows)for(let i=0;i<n;i++){
++   required[i]+=row.required[i]*3600;
++   const q=row[k].delivered?.[i];if(q==null){unknown[i]++;continue;}
++   known[i]+=q*3600;if(q<row.required[i])unmet[i]++;
++  }
++  return {unmetOrUnverifiedHours:rows.filter(row=>row[k].status!=='met').length,
++   terminals:result.terminalOrder.map((id,i)=>({id,requiredVolumeM3:required[i],deliveredVolumeM3:unknown[i]?null:known[i],knownDeliveredVolumeM3:known[i],unmetKnownHours:unmet[i],unverifiedHours:unknown[i]}))};
++ }
++ const baseline={name:baselineScheduleName,source:baselineScheduleSource,scheduleSHA256:await hashJSON(fanInput.hours.map(h=>[h.hourIndex,h.modeId])),energyKWh:result.baselineAnnualEnergyKWh,...side('baseline')};
++ const candidate={energyKWh:result.annualEnergyKWh,...side('candidate')};
++ const identicalModeledTerminalDelivery=result.comparable&&rows.every(r=>r.required.every((_,i)=>Math.abs(r.baseline.delivered[i]-r.candidate.delivered[i])<=1e-10));
++ const demandSHA256=await hashJSON({terminalOrder:result.terminalOrder,hours:fanInput.hours.map(h=>[h.hourIndex,h.requiredFlowsM3S,h.demandSource])});
++ const systemInputSHA256=await hashJSON(Object.fromEntries(Object.entries(fanInput).filter(([k])=>k!=='hours')));
++ const rowCSV=csv([['hour_UTC','terminal','required_m3_s','baseline_delivered_m3_s','candidate_delivered_m3_s','baseline_mode','candidate_mode','baseline_status','candidate_status','demand_source'],
++  ...rows.flatMap(r=>result.terminalOrder.map((id,i)=>[r.hourIndex,id,r.required[i],r.baseline.delivered?.[i]??'',r.candidate.delivered?.[i]??'',r.baseline.mode,r.candidate.mode,r.baseline.status,r.candidate.status,r.demandSource]))]);
++ const energyCSV=csv([['hour_UTC','baseline_mode','baseline_kWh','baseline_status','candidate_mode','candidate_kWh','candidate_status'],
++  ...rows.map(r=>[r.hourIndex,r.baseline.mode,r.baseline.kWh??'',r.baseline.status,r.candidate.mode,r.candidate.kWh??'',r.candidate.status])]);
++ return {format:'tensorarchitect-fan-comparison-evidence',schemaVersion:1,scope:'modeled fan electricity under matching minimum supply requests; not ventilation or thermal-service equivalence',
++  scenarioSource,yearUTC:result.yearUTC,systemInputSHA256,demandSHA256,baseline,candidate,
++  comparableOnMinimumRequestedSupply:result.comparable,identicalModeledTerminalDelivery,broaderServiceEquivalenceEstablished:false,
++  modeledDifferenceKWh:result.savingsKWh,modeledDifferenceFraction:result.savingsFraction,readyForConstruction:false,engineeringApproved:false,
++  rows,rowCSV,energyCSV};
++}
+--- a/tests/energy/terminal-fan-mode-optimization.test.mjs
++++ b/tests/energy/terminal-fan-mode-optimization.test.mjs
+@@ -34,3 +34,19 @@
+   const x=fixture();x.modes.push(mode('aaa',30));assert.equal(solve(x).rows[1].modeId,'aaa');x.off.electricPowerW=0;for(const h of x.hours){h.modeId='off';h.requiredFlowsM3S=[0,0];}let r=solve(x);assert.equal(r.annualEnergyKWh,0);assert.equal(r.savingsKWh,0);assert.equal(r.savingsFraction,null);
+   for(const mutate of [x=>x.hours.pop(),x=>x.hours[0].demandSource='',x=>x.hours[0].requiredFlowsM3S[0]=-1,x=>x.hours[0].modeId='missing',x=>x.modes[0].driveEfficiency=0,x=>x.modes.push(x.modes[0]),x=>x.densitySource='',x=>x.terminals[0].source='']){const y=fixture();mutate(y);assert.throws(()=>solve(y));}
+ });
++
++test('comparison report names the baseline, shows delivered and unmet supply, and keeps zero and withheld outcomes distinct',async t=>{
++ const {compareTerminalFanSchedules}=await import('../../dist/core/energy/terminal-fan-comparison-evidence.js');
++ const x=fixture(),report=(name='全年高档合成对照')=>compareTerminalFanSchedules({fanInput:x,baselineScheduleName:name,baselineScheduleSource:'Explicit synthetic operating schedule',scenarioSource:'Synthetic 8760-hour case; not site operating evidence'});
++ const high=await report(),sum=s=>s.terminals.reduce((n,row)=>n+row.deliveredVolumeM3,0);
++ near(high.baseline.energyKWh,8760*ref(x.modes[0]).w/1000); // anchored independently below
++ near(high.candidate.energyKWh,2920*(10+ref(x.modes[0]).w+ref(x.modes[1]).w)/1000);
++ assert.equal(high.identicalModeledTerminalDelivery,false);assert.equal(high.comparableOnMinimumRequestedSupply,true);
++ assert.ok(sum(high.candidate)<sum(high.baseline));assert.equal(high.baseline.unmetOrUnverifiedHours,0);assert.equal(high.candidate.unmetOrUnverifiedHours,0);
++ assert.equal(high.rowCSV.trim().split('\r\n').length,17521);assert.equal(high.energyCSV.trim().split('\r\n').length,8761);
++ for(const h of x.hours)h.modeId=['off','low','high'][h.hourIndex%3];
++ const scheduled=await report('已有分时运行表');assert.equal(scheduled.modeledDifferenceKWh,0);assert.equal(scheduled.identicalModeledTerminalDelivery,true);
++ assert.notEqual(scheduled.baseline.scheduleSHA256,high.baseline.scheduleSHA256);assert.equal(scheduled.demandSHA256,high.demandSHA256);assert.equal(scheduled.systemInputSHA256,high.systemInputSHA256);
++ x.ducts[0].lossK=8;const unmet=await report('已有分时运行表');assert.equal(unmet.modeledDifferenceKWh,null);assert.equal(unmet.candidate.unmetOrUnverifiedHours,2920);assert.notEqual(unmet.systemInputSHA256,high.systemInputSHA256);
++ t.diagnostic(JSON.stringify({baselineKWh:high.baseline.energyKWh,optimizedKWh:high.candidate.energyKWh,baselineVolumeM3:sum(high.baseline),candidateVolumeM3:sum(high.candidate),scheduledDifferenceKWh:scheduled.modeledDifferenceKWh,unmetHours:unmet.candidate.unmetOrUnverifiedHours}));
++});
