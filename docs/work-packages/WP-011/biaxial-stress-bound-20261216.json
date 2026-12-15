@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-16",
+  "baseSHA": "5ec1dce32010a762981a421eb5a2e747d9ccf40a",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7753902098",
+  "scope": "Synthetic rectangular section necessary stress-cap bounds; integrated per action into existing reviewed diagnostic; no release.",
+  "execution": "V8 executed exact fetched production-data and rc-biaxial-strain source, new diagnostic function and appended test body. Import/export stripped for isolated evaluation; TextEncoder and structuredClone supplied for JSON-only inputs. No solver mock. Full Node suite, root plan check, and whole-frame replay not executed in this run.",
+  "assertions": 106,
+  "prescribedFields": 45,
+  "analyticCaps": {
+    "compressionKN": 6296,
+    "tensionKN": 320,
+    "momentXKNm": 427.8,
+    "momentYKNm": 333.6
+  },
+  "tensionRayUpperFactor": 0.8,
+  "modifiedTensionRayUpperFactor": 0.6,
+  "negativeCases": [
+    "axial compression and tension exceedance",
+    "positive/negative moment exceedance",
+    "NaN and string demand"
+  ],
+  "retainedInitialFailure": "First isolated test failed assert.ok because independent gross-concrete moment reference doubled the compression-half first moment (802.8,633.6); corrected reference to fc*b*h^2/8 plus steel first moment. Production formula unchanged; added overflow handling.",
+  "limitations": [
+    "Upper bounds are necessary, never sufficient; no capacity or regulatory approval.",
+    "Existing blocked drawing gates unchanged.",
+    "Native Git DNS exit 128."
+  ],
+  "dependencies": {
+    "dist/core/structural-detailing/rc-reviewed-coupled-biaxial.js": "1a0c03fa9788a9ed724f362d9540503fe61d213b",
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "dist/core/structural-detailing/rc-biaxial-strain.js": "71a0a967b1f67cd4a28600947cad2b2f89d5ac92"
+  }
+}
