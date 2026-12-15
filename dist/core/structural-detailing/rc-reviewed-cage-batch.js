@@ -1,5 +1,6 @@
 /** Whole-frame coverage of explicit, partial RC cage candidates; not building approval. */
 import {buildReviewedCoupledMemberDemands} from '../structural/reviewed-coupled-member-demands.js';
+import {diagnoseReviewedCoupledBiaxial} from './rc-reviewed-coupled-biaxial.js';
 import {buildReviewedScreenedCageDrawings} from './rc-reviewed-screened-cage-drawing.js';
 import {checkJSON,rows,id,unique,hashJSON,sha256,csv,validateFileNames,utf8} from '../production-data.js';
 export async function buildReviewedCageBatch(reviewed,current,assignments){
@@ -30,7 +31,11 @@ export async function buildReviewedCageBatch(reviewed,current,assignments){
   const check=q.longitudinal.sectionCheck;
   row.blockedCaseIds=check.blockedCaseIds;row.controllingAction=check.controllingAction;
   if(result.status!=='editable-screened-cage-reference'){
-   if(result.files.length)throw new Error('Blocked member produced files');continue;
+   if(result.files.length)throw new Error('Blocked member produced files');
+   if(result.status==='blocked-biaxial'){
+    try{row.biaxialDiagnostic=await diagnoseReviewedCoupledBiaxial(reviewed,current,a.longitudinal);}catch(e){row.biaxialDiagnosticError=String(e?.message??e);}
+   }
+   continue;
   }
   const prefix='members/member-'+String(i+1).padStart(4,'0')+'/';
   if(await hashJSON(q.binding)!==q.bindingSHA256||result.bindingSHA256!==q.bindingSHA256)throw new Error('Cage binding mismatch');
