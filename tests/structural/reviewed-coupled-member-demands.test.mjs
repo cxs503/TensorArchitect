@@ -54,3 +54,85 @@ test('current digest binding and revised reference reject stale or edited result
  a.reviewed.combinations.results[0].result.frameMembers[0].localEndForces[0]++;
  await assert.rejects(()=>buildReviewedCoupledMemberDemands(a.reviewed,a.current),/Stale/);
 });
+
+import {solveMultiSurfaceLoadCombinations} from '../../dist/core/structural/multi-surface-load-combinations.js';
+
+// Explicit public synthetic 4-storey numerical fixture, NOT a BIM geometry replay.
+// Same conventions as continuous-coupled-fixture.mjs, smaller 2x2 grid.
+async function fourStorey(height,revision){
+ const source='Public synthetic four-storey explicit analysis; not normative or approved';
+ const nodes=[],members=[],plates=[],walls=[],footings=[],materials=[{id:'M',E:30e9,G:12.5e9,density:2500,source}],sections=[{id:'S',A:.16,Iy:.0021333333333333334,Iz:.0021333333333333334,J:.0036,source}];
+ const nid=(x,y,z)=>'N'+x+'_'+y+'_'+z;
+ const member=(id,from,to,localY)=>members.push({id,objectId:'OBJ'+id,from,to,materialId:'M',sectionId:'S',localY});
+ for(let z=0;z<=4;z++)for(let y=0;y<2;y++)for(let x=0;x<2;x++){
+  const id=nid(x,y,z);
+  nodes.push({id,position:[3*x,3*y,height*z],restraints:Array(6).fill(z===0)});
+  if(z)member('C'+id,nid(x,y,z-1),id,[1,0,0]);
+  if(z&&x)member('X'+id,nid(x-1,y,z),id,[0,0,1]);
+  if(z&&y)member('Y'+id,nid(x,y-1,z),id,[0,0,1]);
+  if(!z)footings.push({id:'F'+id,objectId:'BASE'+id,nodeId:id,centerM:[3*x,3*y,0],lengthM:2,widthM:2,subgradeModulusNPerM3:40e6,source});
+ }
+ for(let z=1;z<=4;z++){
+  const pn=[],connections=[];
+  for(let y=0;y<2;y++)for(let x=0;x<2;x++){
+   const id='P'+x+'_'+y;pn.push({id,xM:3*x,yM:3*y,fixed:[false,false,false],supportSource:source});
+   connections.push({surfaceNodeId:id,frameNodeId:nid(x,y,z),source});
+  }
+  plates.push({id:'P'+z,objectId:'SLAB'+z,elevationM:height*z,elevationSource:source,connections,model:{format:'tensorarchitect-mesh-mindlin-plate',schemaVersion:1,thicknessM:.15,EPa:30e9,nu:.2,shearCorrection:5/6,foundationModulusNPerM3:0,nodes:pn,elements:[{id:'Q',nodeIds:['P0_0','P1_0','P1_1','P0_1'],pressurePa:2000,source}],sources:{geometry:source,material:source,foundation:source,shearCorrection:source}}});
+ }
+ for(const axis of ['+X','+Y']){
+  const wn=[],connections=[],id=axis==='+X'?'WX':'WY';
+  for(let z=0;z<=4;z++)for(let i=0;i<2;i++){
+   const s='W'+i+':'+z;wn.push({id:s,fixed:[z===0,z===0],force:[0,0],supportSource:source,loadSource:source});
+   connections.push({surfaceNodeId:s,frameNodeId:axis==='+X'?nid(i,0,z):nid(0,i,z),source});
+  }
+  walls.push({id,objectId:'WALL'+id,connections,model:{format:'tensorarchitect-rectangular-wall-membrane',schemaVersion:1,axis,originM:[0,0,0],lengthM:3,heightM:4*height,subdivisionsU:1,subdivisionsV:4,EPa:30e9,nu:.2,thicknessM:.15,sources:{geometry:source,material:source,mesh:source},nodes:wn}});
+ }
+ const projectSHA256=await hashJSON({revision,nodes,members,materials,sections,plates,walls,footings});
+ const cases=[];
+ for(const id of ['G','GX']){
+  const nodalLoads=nodes.filter(n=>!n.restraints[0]).map(n=>({nodeId:n.id,forces:[id==='GX'&&n.id===nid(1,1,4)?1000:0,0,-10000],moments:[0,0,0]}));
+  const p=structuredClone(plates);
+  if(id==='GX')for(const v of p)v.model.elements[0].pressurePa=3000;
+  const frame={id:'F',units:{length:'m',force:'N',stress:'Pa',mass:'kg',rotation:'rad'},basis:{source},nodes,members,materials,sections,loadCases:[{id,source,nodalLoads}],sourceModelHash:projectSHA256,sourceRevision:revision};
+  const model={frame,plates:p,walls,footings};
+  cases.push({id,source,request:{format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceModelSHA256:projectSHA256,expectedSourceRevision:revision,expectedModelSHA256:await hashJSON(model)}});
+ }
+ const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases,combinations:[{id:'Base',source,factors:[{caseId:'G',factor:1},{caseId:'GX',factor:0}]},{id:'Half',source,factors:[{caseId:'G',factor:.5},{caseId:'GX',factor:.5}]}]};
+ return {audit:{sourceRevision:revision,projectSHA256,nodes,members},request};
+}
+
+test('four-storey explicit coupled solve and revised height preserve actual simultaneous member actions',async()=>{
+ let prior=null;
+ for(const [height,revision] of [[3,1],[3.2,2]]){
+  const {audit,request}=await fourStorey(height,revision);
+  const combined=await solveMultiSurfaceLoadCombinations(request);
+  const demands=extractSimultaneousMemberDemands(audit,combined);
+  assert.equal(demands.memberCount,32);assert.equal(demands.combinationCount,2);assert.equal(demands.rows.length,128);
+  assert.equal(demands.controls.length,768);
+  const receipt=[];
+  for(const [i,c] of combined.results.entries()){
+   const s=c.result,vertical=s.footings.reduce((a,f)=>a+f.centerReaction[0],0);
+   // 16 applied 10 kN nodal loads plus four 9 m² slabs.
+   const expected=160000+36*(i===0?2000:2500);
+   assert.ok(Math.abs(vertical-expected)<1e-6);
+   assert.equal(s.scope.frameNodes,20);assert.equal(s.scope.frameMembers,32);
+   assert.equal(s.scope.plateComponents,4);assert.equal(s.scope.wallComponents,2);assert.equal(s.scope.footings,4);
+   assert.ok(s.footings.every(f=>f.pressurePa.every(p=>p>0)));
+   const maxResidual=Math.max(...['freeBackwardError','forceResidual','momentResidual','energyResidual'].map(k=>s.execution[k]));
+   assert.ok(maxResidual<=1e-8);assert.equal(s.engineeringApproved,false);
+   for(const m of s.frameMembers)for(const [j,end] of ['from','to'].entries()){
+    const row=demands.rows.find(v=>v.memberId===m.id&&v.end===end&&v.combinationId===c.id);
+    assert.deepEqual(row.localEndActions,m.localEndForces.slice(j*6,j*6+6));
+   }
+   receipt.push({caseId:c.id,verticalN:vertical,expectedN:expected,maxResidual,roof:s.frameNodes.find(n=>n.id==='N1_1_4').displacement});
+  }
+  if(prior){
+   assert.throws(()=>extractSimultaneousMemberDemands(prior.audit,combined),/stale/);
+   assert.notEqual(audit.projectSHA256,prior.audit.projectSHA256);
+   assert.notEqual(receipt[1].roof[0],prior.receipt[1].roof[0]);
+  }
+  prior={audit,receipt};
+  console.log('Four-storey explicit analysis',JSON.stringify({height,revision,rows:demands.rows.length,receipt}));
+ }
+});
