@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {draftFanDuctLossEvidence} from '../../dist/core/project-tasks/fan-tree-production.js';
+import {buildRoomConditionBatch} from '../../dist/core/hvac/room-condition-batch.js';
+import {buildRoomConditionFanHandoff as solve,verifyRoomConditionFanHandoff as verify} from '../../dist/core/hvac/room-condition-fan-handoff.js';
+const S='Public synthetic assumptions only, not installation or statutory evidence';
+const supply={temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}};
+const pv=.65*610.94*Math.exp(17.625*14/(243.04+14)),w=.621945*pv/(101325-pv),v=287.055*(14+273.15)/(101325-pv);
+async function fixture(){
+ const p=createBuildingProject({floorCount:4});p.schemaVersion=2;p.bim=emptyBimData();const b=p.buildings[0],systemId='SYS-AIR';p.bim.systems=[{id:systemId,name:'Synthetic supply',discipline:'mechanical',description:S}];
+ const add=(id,category,geometry,levelId)=>p.bim.elements.push({id,name:id,category,levelId,typeId:null,materialId:null,systemId,phase:'new',locked:false,description:S,classification:null,properties:[],geometry});
+ const box=(x,y)=>({kind:'box',x,y,z:2,width:.4,depth:.4,height:.4,rotation:0});
+ const world=(a,l)=>[a[0]+b.x,a[1]+b.y,a[2]+l.elevation],ducts=[],terminals=[],rooms=[];
+ const seg=(id,parentId,start,end,l,lossK)=>{add(id,'duct',{kind:'segment',start,end,section:'rectangle',width:.6,height:.4,wallThickness:.01},l.id);ducts.push({id,parentId,direction:'start-to-end',lossK,minFlowM3S:0,maxFlowM3S:10,source:S});};
+ const l0=p.levels[0],start=[.9,.7,2.2],j=[1.5,.7,2.2];add('fan','equipment',box(.5,.5),l0.id);seg('trunk','fan',start,j,l0,5);
+ for(const [i,l] of p.levels.entries()){
+  const parent=i?'riser'+i:'trunk';if(i){const prev=p.levels[i-1];seg(parent,i===1?'trunk':'riser'+(i-1),j,[j[0],j[1],j[2]+l.elevation-prev.elevation],prev,3);}
+  for(const r of p.spaces.filter(r=>r.levelId===l.id)){
+   const n=rooms.length,t='t'+n,d='d'+n,x=r.x+r.width/2-.2,y=r.y+r.depth/2-.2,port=[x,y+.2,2.2];add(t,'equipment',box(x,y),l.id);seg(d,parent,j,port,l,1000);terminals.push({id:t,ductId:d,portM:world(port,l),portSource:S,lossK:1000,minFlowM3S:0,maxFlowM3S:10,requiredFlowM3S:.01,source:S,limitSource:S});rooms.push({spaceId:r.id,terminalId:t,temperatureC:26,relativeHumidity:.55,stateSource:S,boundaries:[{id:'outside',conductanceWK:10,temperatureC:34,source:S}],internalSensibleW:100,moistureKgS:.00001,loadSource:S,minimumSupplyM3S:.01,minimumSupplySource:S,mappingSource:S});
+  }
+ }
+ const project=normalizeBuildingProject(p),expectedProjectSHA256=await hashJSON(project),fanInput={project,expectedProjectSHA256,systemId,geometrySource:S,topologySource:S,fan:{objectId:'fan',portM:world(start,l0),portSource:S,basis:'fixed-speed-common-total-pressure',densityKgM3:(1+w)/v,densitySource:S,curveSource:S,curve:[{flowM3S:0,totalPressurePa:100,totalEfficiency:.6},{flowM3S:10,totalPressurePa:100,totalEfficiency:.6}]},ducts,terminals};
+ for(const e of await draftFanDuctLossEvidence(fanInput))ducts.find(d=>d.id===e.id).lossEvidence={kind:'external-prescription',basisSHA256:e.basisSHA256,reviewRecord:S};
+ const batchInput={project,expectedProjectSHA256,conditions:[{conditionId:'base',conditionSource:S,supply,rooms},{conditionId:'peak',conditionSource:S,supply,rooms:rooms.map(r=>({...structuredClone(r),internalSensibleW:200}))}]};return {batchInput,batchReceipt:await buildRoomConditionBatch(batchInput),fanConditions:['base','peak'].map(conditionId=>({conditionId,fanInput:structuredClone(fanInput)}))};
+}
+const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+const parallel=ks=>1/ks.reduce((s,k)=>s+1/Math.sqrt(k),0)**2;
+async function refresh(x){x.batchReceipt=await buildRoomConditionBatch(x.batchInput);}
+test('44 rooms, four levels, actual risers and independent quadratic equivalent resistance',async()=>{
+ const x=await fixture(),y=await solve(x);assert.equal(y.conditions.length,2);
+ let k=2000/121;for(let i=0;i<3;i++)k=parallel([2000/121,3+k]);k+=5;const q=Math.sqrt(100/k);
+ for(const c of y.conditions){assert.equal(c.status,'calculated',c.reason);const d=c.delivery.results,a=d.fan.analysis;assert.equal(d.roomRows.length,44);assert.equal(d.association.bindings.length,44);assert.equal(d.allProjectRoomObjectsMapped,true);near(a.equivalentLossK,k);near(a.fan.operatingPoint.flowM3S,q);near(a.fan.operatingPoint.fanTotalPressurePa,100);near(a.interfaceResiduals.maxNormalized,0);near(d.roomRows.reduce((s,r)=>s+r.actualFlowM3S,0),q);assert.ok(d.fan.segments.filter(s=>s.objectId.startsWith('riser')).length===3);assert.ok(c.delivery.diagrams.some(d=>d.id==='fan-tree-xz'));assert.ok(c.delivery.tables.some(t=>t.id==='fan-tree-duct-loss-evidence'));assert.equal(c.delivery.readyForConstruction,false);}
+ await verify(x,y);console.log(JSON.stringify({rooms:44,conditions:2,ducts:48,risers:3,independentK:k,flowM3S:q,pressurePa:100,actualFlow:y.conditions[0].delivery.results.fan.analysis.fan.operatingPoint.flowM3S}));
+});
+test('missing room blocks only that condition, missing fan and stale geometry retained',async()=>{
+ const x=await fixture();delete x.batchInput.conditions[0].rooms[0].boundaries;await refresh(x);let y=await solve(x);assert.equal(y.conditions[0].status,'blocked-room-coverage');assert.equal(y.conditions[0].coverage.loadCalculated,43);assert.equal(y.conditions[0].delivery,null);assert.equal(y.conditions[1].status,'calculated');x.fanConditions.pop();y=await solve(x);assert.equal(y.conditions[1].status,'blocked-fan-input');
+ const z=await fixture();z.fanConditions[0].fanInput.ducts[0].lossK+=1;y=await solve(z);assert.equal(y.conditions[0].status,'blocked-network-input');assert.match(y.conditions[0].reason,/过期/);assert.equal(y.conditions[1].status,'calculated');
+});
+test('load edit recomputes and rejects old receipt; wrong mapping and stale project do not run network',async()=>{
+ const x=await fixture(),y=await solve(x);x.batchInput.conditions[0].rooms[0].internalSensibleW+=30000;await assert.rejects(()=>solve(x),/stale/);await refresh(x);await assert.rejects(()=>verify(x,y),/stale/);let z=await solve(x);assert.equal(z.conditions[0].status,'requires-correction');assert.equal(z.conditions[1].status,'calculated');
+ const a=await fixture();const rs=a.batchInput.conditions[0].rooms;[rs[0].terminalId,rs[1].terminalId]=[rs[1].terminalId,rs[0].terminalId];await refresh(a);z=await solve(a);assert.equal(z.conditions[0].status,'blocked-network-input');assert.match(z.conditions[0].reason,/outside declared room/);a.fanConditions[1].fanInput.expectedProjectSHA256='stale';z=await solve(a);assert.equal(z.conditions[1].status,'blocked-network-input');assert.match(z.conditions[1].reason,/current room model/);
+});
+test('actual duct geometry revision invalidates resistance review and can be explicitly re-reviewed',async()=>{
+ const x=await fixture(),y=await solve(x),p=structuredClone(x.batchInput.project);p.bim.elements.find(e=>e.id==='d0').geometry.width=.65;p.revision++;
+ x.batchInput.project=normalizeBuildingProject(p);x.batchInput.expectedProjectSHA256=await hashJSON(x.batchInput.project);await assert.rejects(()=>solve(x),/stale/);await refresh(x);
+ for(const f of x.fanConditions){f.fanInput.project=structuredClone(x.batchInput.project);f.fanInput.expectedProjectSHA256=x.batchInput.expectedProjectSHA256;}
+ const blocked=await solve(x);assert.ok(blocked.conditions.every(c=>c.status==='blocked-network-input'&&c.reason.includes('过期')));
+ // Only synthetic externally prescribed K: explicit review of revised geometry, not automatic production renewal.
+ for(const f of x.fanConditions){const evidence=(await draftFanDuctLossEvidence(f.fanInput)).find(d=>d.id==='d0');f.fanInput.ducts.find(d=>d.id==='d0').lossEvidence={kind:'external-prescription',basisSHA256:evidence.basisSHA256,reviewRecord:S+'; revised width reviewed for synthetic fixture'};}
+ const z=await solve(x);assert.ok(z.conditions.every(c=>c.status==='calculated'));assert.notEqual(z.association.projectSHA256,y.association.projectSHA256);near(z.conditions[0].delivery.results.fan.segments.find(d=>d.objectId==='d0').innerAreaM2,.63*.38);await assert.rejects(()=>verify(x,y),/stale/);await verify(x,z);
+});

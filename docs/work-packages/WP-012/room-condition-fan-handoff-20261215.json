@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-15",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "classification": "new implementation; public synthetic only; not recovered archive or engineering acceptance",
+  "base": "62a148d1e7a15b6592f0ab002deef7a113f679b5",
+  "sourceArtifact": 16871119250,
+  "assetsSHA256": "9ddc91699a1b6e95187812a48fcf5ed4f82658b456e9bc2e0df179e5cd2d5957",
+  "dependencyBlobMatches": "20/20 static transitive imports including earcut matched fixed main tree",
+  "node": "22.16.0",
+  "command": "node --test tests/hvac/room-condition-fan-handoff.test.mjs",
+  "firstExecution": "3/3 passed",
+  "finalExecution": {
+    "tests": 4,
+    "pass": 4,
+    "fail": 0,
+    "durationMS": 8016.826611
+  },
+  "outputs": {
+    "rooms": 44,
+    "levels": 4,
+    "conditions": 2,
+    "ducts": 48,
+    "risers": 3,
+    "independentEquivalentLossK": 7.256044274876768,
+    "independentFlowM3S": 3.7123596016712286,
+    "actualFlowM3S": 3.7123596016712286,
+    "pressurePa": 100
+  },
+  "verification": [
+    "Full room/terminal mapping and network tables/reference diagrams; independent equivalent resistance and total flow; sum of solved terminal flows, interface residuals",
+    "43/44 load rows retained after missing boundary; affected network not executed; other condition calculated; missing network input isolated",
+    "Old batch receipt and handoff receipt rejected; high load changes only affected condition to requires-correction; incorrect terminal mapping and stale project rejected",
+    "Actual branch width revision rejects old resistance review even after model rebind; explicit synthetic external-prescription re-review restores candidate calculation; revised inner area independently checked"
+  ],
+  "files": [
+    {
+      "path": "dist/core/hvac/room-condition-fan-handoff.js",
+      "bytes": 3957,
+      "blob": "c1f3480b9b09fc5700c1f43225124c5974816ff3"
+    },
+    {
+      "path": "tests/hvac/room-condition-fan-handoff.test.mjs",
+      "bytes": 8476,
+      "blob": "fb2597a6472fafb17945d4b829c891afbf0a1abd"
+    }
+  ],
+  "limitations": [
+    "Local isolated runtime from previous PR artifact, static dependency blobs verified against fixed main; not a full repository checkout.",
+    "Full plan check/render and full current CI not executed locally; root registration and shared task integration assigned to integration owner.",
+    "One explicitly supplied fixed-speed radial supply system per condition, externally prescribed synthetic K and curve, no automatic coefficient renewal, device selection or installation validation; no return/water/electrical coupling or real project acceptance."
+  ]
+}
