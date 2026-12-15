@@ -241,4 +241,33 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
  const missing=structuredClone(input);missing.connections.pop();assert.equal((await buildSharedTreeEquipmentInterfaces(missing)).geometry.allCenterlinesConnected,false);
  const stale=structuredClone(input);stale.connections[0].ducts[0].objectContextSHA256='stale';await assert.rejects(()=>buildSharedTreeEquipmentInterfaces(stale),/stale connector/);
  const reverse=structuredClone(input);reverse.connections[0].ducts[0].direction='end-to-start';assert.equal((await buildSharedTreeEquipmentInterfaces(reverse)).geometry.allCenterlinesConnected,false);
+
+ // Bind real thermal states to the same shared-tree geometry, keeping each original mass resistance.
+ const state=(temperatureC,relativeHumidity)=>({temperatureC,relativeHumidity,source:S});
+ const pressurePa=101325,supply=state(15,.6),returnAir=state(26,.55),outdoor=state(34,.65);
+ const moist=a=>psychrometricState({temperatureC:a.temperatureC,relativeHumidity:a.relativeHumidity,pressurePa,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}});
+ const set=(group,a)=>{const v=moist(a).specificVolumeM3PerKgDryAir;for(const c of group){c.lossK*=c.specificVolumeM3PerKgDryAir**2/v**2;c.specificVolumeM3PerKgDryAir=v;}};
+ set([...raw.commonSupply,...raw.rooms.flatMap(r=>r.supply)],supply);
+ set([...raw.commonReturn,...raw.rooms.flatMap(r=>r.return),...raw.recirculation,...raw.exhaust],returnAir);
+ set(raw.outdoor,outdoor);const sa=moist(supply);raw.fan.specificVolumeM3PerKgDryAir=sa.specificVolumeM3PerKgDryAir;raw.fan.humidityRatio=sa.humidityRatio;raw.fan.densityKgM3=(1+sa.humidityRatio)/sa.specificVolumeM3PerKgDryAir;
+ const ductConditions=connections.flatMap(c=>c.ducts.map(d=>({objectId:d.objectId,objectContextSHA256:d.objectContextSHA256,darcyFactor:.02,localK:.1,minimumFlowM3S:0,maximumFlowM3S:10,maximumVelocityMS:100,source:S})));
+ const request={interfaceInput:input,interfaceInputSHA256:await hashJSON(input),ductConditions,pressurePa,pressureSource:S,supply,returnAir,outdoor,coil:{objectId:'coil',minimumTemperatureC:0,maximumCoolingW:1e7,maximumReheatW:1e7,maximumCondensateKgS:10,source:S}};
+ const a=await buildSharedTreeConnectorThermal(request),r=a.results,budget=r.connectorPressure;
+ assert.equal(r.roomRows.length,44);assert.ok(r.conserved);assert.ok(budget.pressureBudgetCalculated);assert.equal(budget.rows.length,6);assert.ok(r.thermalDuty?.balanced);assert.ok(r.thermalDuty?.capacityPassed);assert.equal(a.readyForConstruction,false);
+ const near=(x,z)=>assert.ok(Math.abs(x-z)<=1e-8*Math.max(1,Math.abs(z)),x+' != '+z);
+ for(const q of budget.rows){const m=['collector-exhaust','outdoor-mixer'].includes(q.interfaceId)?r.outdoorDryAirKgS:['collector-recirc','recirc-mixer'].includes(q.interfaceId)?r.recirculatedDryAirKgS:r.totalDryAirKgS;
+  near(q.dryAirKgS,m);near(q.lossK,(.02*q.lengthM/q.hydraulicDiameterM+.1)*q.moistDensityKgM3/(2*.0504**2));near(q.lossPa,q.lossK*q.flowM3S**2);
+  assert.equal(r.components.filter(v=>v.objectId===q.objectId).length,1);
+ }
+ near(r.thermalDuty.totalDryAirKgS,r.totalDryAirKgS);near(r.thermalDuty.outdoorDryAirKgS,r.outdoorDryAirKgS);
+ const revision=structuredClone(request);revision.ductConditions[0].localK+=10;
+ const z=await buildSharedTreeConnectorThermal(revision);assert.ok(z.results.conserved);assert.notEqual(z.results.outdoorFraction,r.outdoorFraction);assert.notEqual(z.results.thermalDuty.thermal.coolingW,r.thermalDuty.thermal.coolingW);
+ const absent=structuredClone(request);absent.ductConditions.pop();await assert.rejects(()=>buildSharedTreeConnectorThermal(absent),/missing or stale connector condition/);
+ const staleLoss=structuredClone(request);staleLoss.ductConditions[0].objectContextSHA256='stale';await assert.rejects(()=>buildSharedTreeConnectorThermal(staleLoss),/missing or stale connector condition/);
+ const duplicate=structuredClone(request);duplicate.ductConditions.push(duplicate.ductConditions[0]);await assert.rejects(()=>buildSharedTreeConnectorThermal(duplicate),/duplicate connector condition/);
+ const staleInterface=structuredClone(request);staleInterface.interfaceInputSHA256='stale';await assert.rejects(()=>buildSharedTreeConnectorThermal(staleInterface),/stale interface input/);
+ console.log('shared connector thermal',JSON.stringify({rooms:r.roomRows.length,connectors:budget.rows.length,totalDryAirKgS:r.totalDryAirKgS,outdoorFraction:r.outdoorFraction,coolingW:r.thermalDuty.thermal.coolingW,revisedOutdoorFraction:z.results.outdoorFraction,revisedCoolingW:z.results.thermalDuty.thermal.coolingW}));
+
 });
+
+import {buildSharedTreeConnectorThermal} from '../../dist/core/hvac/air-loop-connector-pressure.js';
