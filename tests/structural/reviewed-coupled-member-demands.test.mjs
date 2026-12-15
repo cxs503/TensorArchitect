@@ -136,3 +136,58 @@ test('four-storey explicit coupled solve and revised height preserve actual simu
   console.log('Four-storey explicit analysis',JSON.stringify({height,revision,rows:demands.rows.length,receipt}));
  }
 });
+
+import {checkRcReviewedCoupledMember} from '../../dist/core/structural-detailing/rc-reviewed-coupled-member-check.js';
+async function reviewedForRc(audit,combined){
+ const a={...audit,topologyReviewClear:true,issues:[]};
+ const current={sourceRevision:a.sourceRevision,projectSHA256:a.projectSHA256,auditSHA256:await hashJSON(a),combinationInputSHA256:combined.inputSHA256,combinationResultSHA256:await hashJSON(combined)};
+ return {current,reviewed:{...current,format:'tensorarchitect-reviewed-floor-coupled-result',schemaVersion:1,stageCalculated:true,engineeringApproved:false,readyForConstruction:false,audit:a,combinations:combined}};
+}
+function trial(memberId,objectId,top='+z'){
+ const source='Explicit public synthetic trial, not code design';
+ return {memberId,objectId,sectionId:'S',compressionTop:top,basis:source,section:{widthMm:400,depthMm:400,source,concrete:{strengthMPa:25,peakStrain:.002,ultimateStrain:.0035,source},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.025,source},layers:[{id:'A',centerMm:50,thicknessMm:20,areaMm2:1000,source},{id:'B',centerMm:350,thicknessMm:20,areaMm2:1000,source}]}};
+}
+async function extendedFourStorey(height,revision,scale=1){
+ const {audit,request}=await fourStorey(height,revision);
+ const tip={id:'TIP',position:[5,3,height*4],restraints:Array(6).fill(false)};
+ const member={id:'CANT',objectId:'OBJ-CANT',from:'N1_1_4',to:'TIP',materialId:'M',sectionId:'S',localY:[0,1,0]};
+ const nodes=[...audit.nodes,tip],members=[...audit.members,member];
+ const projectSHA256=await hashJSON({previous:audit.projectSHA256,nodes,members});
+ for(const c of request.cases){
+  const p=c.request,f=p.model.frame;
+  f.nodes=nodes;f.members=members;f.sourceModelHash=projectSHA256;
+  f.loadCases[0].nodalLoads.push({nodeId:'TIP',forces:[-300*scale,0,(c.id==='G'?-2000:-4000)*scale],moments:[0,0,0]});
+  p.expectedSourceModelSHA256=projectSHA256;p.expectedModelSHA256=await hashJSON(p.model);
+ }
+ return {audit:{...audit,nodes,members,projectSHA256},request};
+}
+test('actual four-storey coupled cantilever trial RC: signed end equilibrium, revision and blocked scope',async()=>{
+ let prior;
+ for(const [height,revision] of [[3,1],[3.2,2]]){
+  const {audit,request}=await extendedFourStorey(height,revision),combined=await solveMultiSurfaceLoadCombinations(request);
+  const {reviewed,current}=await reviewedForRc(audit,combined),assignment=trial('CANT','OBJ-CANT');
+  const result=await checkRcReviewedCoupledMember(reviewed,current,assignment);
+  assert.equal(result.status,'partial-uniaxial-check');assert.equal(result.actions.length,4);assert.equal(result.engineeringApproved,false);
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' != '+b);
+  for(const x of result.actions){
+   near(x.axialKN,.3);near(x.momentKNm,x.end==='from'?(x.combinationId==='Base'?-4:-6):0);
+   near(Math.abs(x.frameActionsSI.Vz),x.combinationId==='Base'?2000:3000);
+  }
+  const wrong=structuredClone(assignment);wrong.section.widthMm=401;
+  await assert.rejects(()=>checkRcReviewedCoupledMember(reviewed,current,wrong),/differs/);
+  const other=await checkRcReviewedCoupledMember(reviewed,current,{...assignment,compressionTop:'+y'});
+  assert.equal(other.status,'blocked-biaxial');assert.equal(other.sectionalCheck,null);
+  const weak=structuredClone(assignment);weak.section.concrete.strengthMPa=1;weak.section.steel.yieldMPa=10;weak.section.layers.forEach(l=>l.areaMm2=1);
+  const failed=await checkRcReviewedCoupledMember(reviewed,current,weak);
+  assert.equal(failed.status,'requires-correction');assert.ok(failed.controllingAction);
+  if(prior)await assert.rejects(()=>checkRcReviewedCoupledMember(prior,current,assignment),/Stale/);
+  prior=reviewed;
+  console.log('Coupled RC trial',JSON.stringify({revision,height,status:result.status,actions:result.actions.map(x=>({case:x.combinationId,end:x.end,N:x.axialKN,M:x.momentKNm,Vz:x.frameActionsSI.Vz})),failedStatus:failed.status,blockedStatus:other.status,controllingAction:result.controllingAction?.id,utilization:result.sectionalCheck.cases.map(x=>x.utilization)}));
+ }
+});
+test('initial high eccentric tip load is not silently accepted by full contact footing solver',async()=>{
+ const {request}=await extendedFourStorey(3,1,10);
+ // Previous failed trial used 30 kN horizontal, 20/40 kN down; preserve actual failure.
+ for(const c of request.cases){const p=c.request;p.model.frame.loadCases[0].nodalLoads.at(-1).forces[0]=-30000;p.expectedModelSHA256=await hashJSON(p.model);}
+ await assert.rejects(()=>solveMultiSurfaceLoadCombinations(request),/Full footing contact not demonstrated/);
+});
