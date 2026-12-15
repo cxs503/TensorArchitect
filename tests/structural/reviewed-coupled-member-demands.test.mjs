@@ -235,3 +235,32 @@ test('actual coupled RC circular candidate: same layers, closed bar geometry, qu
   console.log('Longitudinal candidate',JSON.stringify({revision,height,diameter,barCount:r.schedule.length,totalMassKg:r.geometry.totalMassKg,areaPerBand:r.layerMapping[0].areaMm2,geometrySHA256:r.geometrySHA256,scheduleSHA256:r.scheduleSHA256,controllingAction:r.sectionCheck.controllingAction.id,utilization:r.sectionCheck.sectionalCheck.cases.map(v=>v.utilization)}));
  }
 });
+
+import {buildReviewedCoupledCandidateDrawing} from '../../dist/core/structural-detailing/rc-reviewed-coupled-candidate-drawing.js';
+import {sha256} from '../../dist/core/production-data.js';
+import {inspectCadBytes} from '../../dist/core/cad-delivery.js';
+function readCandidateEntities(dxf){
+ const lines=dxf.trimEnd().split('\n'),entities=[];let active=false,e=null;
+ for(let i=0;i<lines.length;i+=2){const k=Number(lines[i]),v=lines[i+1];if(k===2&&v==='ENTITIES'){active=true;continue;}if(!active)continue;if(k===0){if(v==='ENDSEC')break;e={type:v};entities.push(e);}else if(e)e[k]=v;}
+ return entities;
+}
+test('coupled editable reference files and revised receiving coordinates',async()=>{
+ let prior;
+ for(const [height,revision,diameter] of [[3,1,20],[3.2,2,16]]){
+  const {audit,request}=await extendedFourStorey(height,revision),combined=await solveMultiSurfaceLoadCombinations(request),{reviewed,current}=await reviewedForRc(audit,combined);
+  const input=explicitBars(diameter),r=await buildReviewedCoupledCandidateDrawing(reviewed,current,input);
+  assert.equal(r.status,'editable-reference-candidate');assert.equal(r.engineeringApproved,false);assert.equal(r.files.length,4);
+  assert.equal(r.bindingSHA256,await hashJSON(r.binding));
+  for(const f of r.files)assert.equal(f.sha256,await sha256(f.content));
+  const file=n=>r.files.find(f=>f.name===n).content;
+  const circles=readCandidateEntities(file('section.dxf')).filter(e=>e.type==='CIRCLE');assert.equal(circles.length,4);
+  circles.forEach((e,i)=>{const b=input.bars[i];assert.equal(+e[10],b.xMm);assert.equal(+e[20],200-b.depthMm);assert.equal(+e[40],diameter/2);});
+  const cuts=readCandidateEntities(file('straight-cut-lengths.dxf')).filter(e=>e.type==='LINE');assert.equal(cuts.length,4);
+  for(const e of cuts)assert.equal(Math.hypot(+e[11]-+e[10],+e[21]-+e[20]),1900);
+  for(const n of ['section.dxf','straight-cut-lengths.dxf'])assert.equal(inspectCadBytes({name:n,bytes:new TextEncoder().encode(file(n))}).units,'mm');
+  assert.ok(file('section.dxf').includes(r.bindingSHA256));assert.ok(file('bar-schedule.csv').includes(r.bindingSHA256));
+  if(prior){assert.notEqual(r.bindingSHA256,prior.binding);await assert.rejects(()=>buildReviewedCoupledCandidateDrawing(prior.reviewed,current,input),/Stale/);}
+  const blocked=await buildReviewedCoupledCandidateDrawing(reviewed,current,{...input,compressionTop:'+y'});
+  assert.equal(blocked.status,'blocked-biaxial');assert.deepEqual(blocked.files,[]);prior={reviewed,binding:r.bindingSHA256};
+ }
+});
