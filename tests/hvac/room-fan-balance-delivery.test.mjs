@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fixture} from './room-fan-service-delivery.test.mjs';
+import {fixture,recordSyntheticDuctLossEvidence} from './room-fan-service-delivery.test.mjs';
 import {buildRoomFanBalanceDelivery as solve} from '../../dist/core/hvac/room-fan-balance-delivery.js';
 import {hashJSON,csv} from '../../dist/core/production-data.js';
 import {createProductionSheets,productionSheetFiles} from '../../dist/core/production-drawings.js';
@@ -24,7 +24,7 @@ test('negative trials retain insufficient pressure, curve coverage, adjustment a
  x=await input();x.fanSettings=[setting('narrow',1)];x.fanSettings[0].curve[1].flowM3S=.1;y=await solve(x);assert.ok(y.results.trials[0].reasons.includes('target-outside-fan-curve'));
  x=await input();x.targets[0].maxAddedLossK=0;y=await solve(x);assert.equal(y.results.selected,null);assert.ok(y.results.trials[1].reasons.includes('terminal-adjustment-or-range:t0'));
  x=await input();x.targets[0].minAdjustmentFlowM3S=.2;y=await solve(x);assert.equal(y.results.selected,null);
- x=await input();x.roomServiceInput.fanInput.ducts[0].minFlowM3S=.3;y=await solve(x);assert.ok(y.results.trials[1].reasons.includes('duct-flow-outside-range:trunk'));assert.equal(y.results.selected,null);
+ x=await input();x.roomServiceInput.fanInput.ducts[0].minFlowM3S=.3;await recordSyntheticDuctLossEvidence(x.roomServiceInput.fanInput,['trunk']);y=await solve(x);assert.ok(y.results.trials[1].reasons.includes('duct-flow-outside-range:trunk'));assert.equal(y.results.selected,null);
 });
 test('binding, source and candidate validation',async()=>{
  const bad=[x=>x.targets.pop(),x=>x.targets[0].terminalId='t1',x=>x.targets[0].terminalId='unknown',x=>x.targets[0].targetFlowM3S=.01,x=>x.targets[0].maximumFlowM3S=.01,x=>x.targets[0].targetSource='',x=>x.targets[0].adjustmentSource='',x=>x.targets[0].maxAddedLossK=-1,x=>x.fanSettings[0].fanObjectId='other',x=>x.fanSettings[0].curveSource='',x=>x.fanSettings[1].id=x.fanSettings[0].id,x=>x.fanSettings[0].curve[1].totalPressurePa=3,x=>x.roomServiceInput.fanInput.expectedProjectSHA256='0'.repeat(64)];

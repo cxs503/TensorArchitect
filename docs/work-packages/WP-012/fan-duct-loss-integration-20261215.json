@@ -1,0 +1,107 @@
+{
+  "scope": "Public synthetic production integration of recovered original WP-012 patch 01. No actual project coefficients, source approval, installation acceptance, or new solver.",
+  "base": "34cf039f3dd91256da0ba836081337b04ed61dc0",
+  "claim": 7721518615,
+  "originalPR": 364,
+  "originalHead": "622dd333a5f03a122abe1d367399492bcd997432",
+  "originalPatch": "docs/work-packages/WP-012/fan-evidence-history/01-duct-loss-geometry-evidence.patch",
+  "originalPatchBlob": "aec23e9dce2f0d336ee6d6fc29cb3ade84e4aa7e",
+  "originalPatchHistoricalBase": "26c16e2042be8a0d688c9971238af5f289cc5bb0",
+  "artifact": {
+    "id": 16836275072,
+    "sourceRevision": "589deadaae62a005eed5208044522157c70380c2",
+    "bytes": 124536763,
+    "sha256": "1ae73d8821f0f7d4694f002cf1a8105c8b3c0fd416757dbc89b4a7d6d4679c8e",
+    "outerAndSourceAndVendorCRC": "passed"
+  },
+  "files": [
+    {
+      "path": "dist/core/project-tasks/fan-tree-production.js",
+      "baseBytes": 11319,
+      "baseBlob": "fe64851c9d6ab8a485a6bf820a95c22a8a25243b",
+      "bytes": 13555,
+      "blob": "12b7b496b238737f606504e4a83e7c795ace2793"
+    },
+    {
+      "path": "tests/project-tasks/fan-tree-production.test.mjs",
+      "baseBytes": 25200,
+      "baseBlob": "70ba9e8d8e2a77391fb814caff8003bea3ba4fe7",
+      "bytes": 30632,
+      "blob": "1ce077a76ecbe907c4e6e510e56b472a46c95b0b"
+    },
+    {
+      "path": "tests/hvac/room-fan-service-delivery.test.mjs",
+      "baseBytes": 11700,
+      "baseBlob": "512be4f6cc0f744ea69dcaa6fa0b542bd4c303b6",
+      "bytes": 12399,
+      "blob": "749694673c8de535cad40728504cbb951505a942"
+    },
+    {
+      "path": "tests/hvac/supply-loop-adapter.test.mjs",
+      "baseBytes": 9236,
+      "baseBlob": "7d434c90d5dd467f1480bf280358f1a9780b43af",
+      "bytes": 9599,
+      "blob": "3cb00aee0ce0e3b3a9f5cac6ae5cca4e59679e8a"
+    },
+    {
+      "path": "tests/hvac/room-fan-balance-delivery.test.mjs",
+      "baseBytes": 5382,
+      "baseBlob": "6325bdbfe099450c198f5cf14f396cead7887ed4",
+      "bytes": 5491,
+      "blob": "8c312fd187fc02de948bdcdf10ff8596f6fa857f"
+    }
+  ],
+  "verification": {
+    "node": "22.16.0",
+    "originalPatchApply": "git apply --check and git apply succeeded",
+    "initial": {
+      "command": "node --test tests/project-tasks/fan-tree-production.test.mjs",
+      "exit": 1,
+      "pass": 5,
+      "fail": 9,
+      "failure": "Eight later room/air-system synthetic inputs lacked new lossEvidence, one fake-indexeddb unavailable.",
+      "logSHA256": "156eec8798e9e0cb6691ad4c548c8936a4c5ff66d72233ecbb477fc8fef88c08"
+    },
+    "targeted": {
+      "command": "node --test tests/project-tasks/fan-tree-production.test.mjs tests/hvac/room-fan-service-delivery.test.mjs tests/hvac/supply-loop-adapter.test.mjs tests/hvac/room-fan-balance-delivery.test.mjs",
+      "exit": 1,
+      "pass": 34,
+      "fail": 1,
+      "failure": "ERR_MODULE_NOT_FOUND fake-indexeddb in original saved-session regression; no skip or mock.",
+      "logSHA256": "5a29c0870e4a350dc39d8445e840a60325c44db86a1cc91656128d9b6a1ddf88"
+    },
+    "mepRoot": {
+      "command": "node --test tests/mep-system-design.test.mjs",
+      "exit": 0,
+      "pass": 333,
+      "fail": 0,
+      "logSHA256": "f97f8e1cfb40334817322afbc26da06a1d26340839fa790e5f8b16b6fd4d1946"
+    },
+    "planCheck": {
+      "exit": 0,
+      "logSHA256": "d1670aa2e9dcfde53336ff2e86c3be8d27483e9da5534b03209732d35532f8b0"
+    },
+    "planRender": {
+      "exit": 0,
+      "logSHA256": "71dfb958c3f616600d8bc23295a93db712649063d216f577ecac19db65730681"
+    },
+    "npmDependency": "npm view fake-indexeddb@6.2.9 dist.tarball --fetch-retries=0 --fetch-timeout=5000 failed EAI_AGAIN registry.npmjs.org. No alternative authorization or bypass."
+  },
+  "actualSynthetic": {
+    "roomTotalSupplyM3S": 2.4891129131546115,
+    "roomRequiredM3S": 0.20092609168376419,
+    "combinedReturnDryAirKgS": 0.26158513623737145,
+    "combinedOutdoorDryAirKgS": 0.09155479768308,
+    "combinedCoolingW": 10700.629098299698,
+    "combinedReheatW": 1724.7032300906153,
+    "combinedCondensateKgS": 0.00206835027720323,
+    "combinedMaximumBoundaryDifference": 0,
+    "uncoveredRectangularRooms": 20
+  },
+  "limitations": [
+    "Original runtime patch restored byte-identically; subsequent edits only in synthetic test fixtures and new tests. Explicit draft digest is not source verification. No product code auto-refreshes evidence.",
+    "All five local base file blobs match exact fixed main. Local test environment recovered from PR #364 tested source (additional separate fan evidence comparator), not full current main; full exact PR CI remains required.",
+    "New negative tests run through room and combined production: missing/null evidence, changed K/source/range, geometry change with current model rebind; explicit updated test evidence resumes; changed density rejects. Scope is supplied straight duct loss coefficients only.",
+    "Real design inputs need explicit review evidence and actual source; no engineering approval or installation certification. Historical pinned replays are unchanged. No production activation."
+  ]
+}
