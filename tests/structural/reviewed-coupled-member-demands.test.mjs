@@ -264,3 +264,38 @@ test('coupled editable reference files and revised receiving coordinates',async(
   assert.equal(blocked.status,'blocked-biaxial');assert.deepEqual(blocked.files,[]);prior={reviewed,binding:r.bindingSHA256};
  }
 });
+
+import {assembleReviewedClosedCage,buildReviewedCoupledCage} from '../../dist/core/structural-detailing/rc-reviewed-coupled-cage.js';
+import {createRcLongitudinalBarSolids as cageStraightGeometry} from '../../dist/core/structural-detailing/rc-longitudinal-bar-solids.js';
+function cageHoopInput(pitch=200){
+ const source='Public synthetic explicit trial dimensions';
+ return {diameterMm:10,coverMm:20,innerRadiusMm:20,densityKgM3:7850,surfaceChordToleranceMm:.1,radialSides:16,geometrySource:source,densitySource:source,minimumBarGapMm:5,clearanceSource:source,stations:{endCoverUm:30000,minimumClearGapUm:10000,firstCenterUm:100000,lastCenterUm:1900000,spacingSource:source,zones:[{id:'whole',startUm:100000,endUm:1900000,maxPitchUm:pitch*1000,source}]}};
+}
+function cageFixture(diameter=20,x=100){
+ const p=explicitBars(diameter);
+ return cageStraightGeometry({...p.geometry,hostId:'SYNTHETIC-CAGE',originMm:[3000,500,12000],endMm:[5000,500,12000],sectionX:[0,1,0],widthMm:400,heightMm:400,bars:p.bars.map(b=>({id:b.id,xMm:Math.sign(b.xMm)*x,yMm:200-b.depthMm,diameterMm:b.diameterMm}))});
+}
+test('nominal cage geometry: independent length mass and oriented world station, revision and refusal',()=>{
+ const first=assembleReviewedClosedCage(cageFixture(),cageHoopInput()),second=assembleReviewedClosedCage(cageFixture(16),cageHoopInput(150));
+ assert.equal(first.status,'nominal-cage-geometry-candidate');assert.equal(second.status,first.status);
+ assert.equal(first.rings.length,10);assert.equal(second.rings.length,13);
+ const L=2*(350+350-4*25)+2*Math.PI*25, mass=Math.PI*25*L*7850/1e9;
+ for(const q of [first,second]){assert.ok(Math.abs(q.hoopMassKg-q.rings.length*mass)<1e-9);for(const ring of q.rings){assert.ok(Math.abs(ring.nominalLengthMm-L)<1e-9);for(const v of ring.centerlineMm)assert.equal(v[0],3000+ring.stationMm);const edges=new Map();for(const tri of ring.mesh.triangles)for(let i=0;i<3;i++){const a=tri[i],b=tri[(i+1)%3],k=[Math.min(a,b),Math.max(a,b)].join(':');const e=edges.get(k)??[0,0];e[0]++;e[1]+=a<b?1:-1;edges.set(k,e);}for(const e of edges.values())assert.deepEqual(e,[2,0]);}}
+ const outside=structuredClone(cageHoopInput());outside.coverMm=55;
+ const b=assembleReviewedClosedCage(cageFixture(),outside);assert.equal(b.reason,'bar-not-enclosed-with-clearance');assert.deepEqual(b.rings,[]);
+ const end=structuredClone(cageHoopInput());end.stations.firstCenterUm=35000;end.stations.zones[0].startUm=35000;
+ const e=assembleReviewedClosedCage(cageFixture(),end);assert.equal(e.reason,'link-bar-clearance-not-demonstrated');assert.deepEqual(e.schedule,[]);
+ const tight=cageHoopInput(10);assert.equal(assembleReviewedClosedCage(cageFixture(),tight).reason,'station-spacing');
+});
+test('actual coupled candidate cage regenerated with revised building and steel, stale results refused',async()=>{
+ let prior;
+ for(const [height,revision,diameter,pitch] of [[3,1,20,200],[3.2,2,16,150]]){
+  const {audit,request}=await extendedFourStorey(height,revision),combined=await solveMultiSurfaceLoadCombinations(request),{reviewed,current}=await reviewedForRc(audit,combined);
+  const input={longitudinal:explicitBars(diameter),hoops:cageHoopInput(pitch)},q=await buildReviewedCoupledCage(reviewed,current,input);
+  assert.equal(q.status,'nominal-cage-geometry-candidate');assert.equal(q.sourceRevision,revision);assert.equal(q.cage.rings.length,pitch===200?10:13);
+  assert.equal(q.bindingSHA256,await hashJSON(q.binding));assert.ok(q.scheduleCSV.includes(q.bindingSHA256));
+  if(prior){assert.notEqual(q.bindingSHA256,prior.binding);await assert.rejects(()=>buildReviewedCoupledCage(prior.reviewed,current,input),/Stale/);}
+  const blocked=await buildReviewedCoupledCage(reviewed,current,{...input,longitudinal:{...input.longitudinal,compressionTop:'+y'}});
+  assert.equal(blocked.status,'blocked-biaxial');assert.equal(blocked.cage,null);prior={reviewed,binding:q.bindingSHA256};
+ }
+});
