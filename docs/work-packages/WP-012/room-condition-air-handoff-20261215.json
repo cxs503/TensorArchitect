@@ -1,0 +1,15 @@
+{
+  "workPackage": "WP-012",
+  "requirements": ["REQ-016", "REQ-022", "REQ-032"],
+  "scenarios": ["SCN-003", "SCN-008", "SCN-009"],
+  "baseSHA": "00c27f7739a0bb26e8a52b4317cf9cebc8ba21c2",
+  "implementation": "New independent integration, not recovered archive; no private project input",
+  "reproduction": {"command":"node --test tests/hvac/room-condition-air-handoff.test.mjs","node":"22.16.0","sourceArtifact":16871119250,"staticRuntimeDependenciesMatchingBase":26,"passed":3,"failed":0,"durationMs":4889.280135},
+  "originalFailure": {"passed":2,"failed":1,"actualW":133560.6504286995,"expectedW":134469.25857364383,"reason":"Independent energy assertion omitted liquid condensate sensible enthalpy; corrected reference by adding condensate mass * 4180 J/(kg K) * coil temperature, no tolerance or solver change."},
+  "fixtureRevision": "Return terminal separated from supply terminal by 0.5 m; reran all three tests; not a clash or installation check.",
+  "syntheticResults": {"floors":4,"rooms":44,"conditions":2,"supplyDucts":48,"returnDucts":48,"returnRisers":3,"dryAirKgS":4.516735312396663,"outdoorDryAirKgS":0.9033470624793326,"coolingW":163340.73692293337,"reheatW":29780.086494233856,"condensateKgS":0.028893847079972668,"sameDutyBothConditions":"Fixed fan and common prescribed air states, not demand-following control"},
+  "checks": ["Independent dry-air mass, mixture humidity and enthalpy, condensate mass and energy including liquid condensate", "All return/coil boundary comparisons pass", "Missing air inputs retain solved supply", "Missing room boundary leaves 43 room loads and blocks affected network only", "Outdoor fraction edit 0.2 to 0.3 recomputes; old receipt rejected; missing outdoor limit isolated"],
+  "sourceBlobs": {"dist/core/hvac/room-condition-air-handoff.js":"54032f67aa588037e6f89959cc7ed6865a14a451","tests/hvac/room-condition-air-handoff.test.mjs":"f30d96e90ce9ea9c101f35656869a665040a7584"},
+  "limits": ["No return pressure, external air/exhaust geometry, equipment connector pressure or physical thermal equilibrium", "No installation, code compliance, manufacturer approval, water/electrical or actual project acceptance", "Tables and diagrams returned by existing adapter; no separate CAD export", "Full repository plan gates, root test registration, exact CI and shared production task integration remain integration owner responsibilities"],
+  "engineeringApproved": false
+}
