@@ -261,6 +261,17 @@ def inspect(path, unit_evidence=None, evidence_sha256=None, projection=None, pro
                         raise Rejected('text placement requires an explicit single alignment point')
                     emit(base, {'text': d.text, 'alignment': alignment.name,
                                 'anchorMetres': point(anchor, transforms)})
+                elif kind == 'MTEXT':
+                    # Only the exact plain, single-line source string and insertion anchor.
+                    # Do not flatten formatting, fields, paragraphs or columns into evidence.
+                    text = e.text
+                    if (not isinstance(text, str) or not text.strip() or len(text) > 2000
+                            or any(c in text for c in ('\\', '{', '}', '%', '\r', '\n', '\t'))
+                            or any(ord(c) < 32 for c in text) or e.has_columns
+                            or d.attachment_point not in range(1, 10)):
+                        raise Rejected('unsupported MTEXT formatting, fields, columns or anchor')
+                    emit(base, {'text': text, 'attachmentPoint': d.attachment_point,
+                                'anchorMetres': point(d.insert, transforms)})
                 elif kind in ('ATTRIB', 'ATTDEF'):
                     if e.has_embedded_mtext_entity or d.halign != 0 or d.valign != 0:
                         raise Rejected('multiline or non-baseline attribute')
@@ -288,7 +299,7 @@ def inspect(path, unit_evidence=None, evidence_sha256=None, projection=None, pro
             'unitEvidence': evidence, 'unitEvidenceSHA256': evidence_sha256,
             'projectionEvidence': plane, 'projectionEvidenceSHA256': projection_sha256,
             'projectionCoordinateBasis': 'source-local metric world coordinates, not the planar unit-evidence frame',
-            'scope': 'modelspace finite 3D straight geometry, single-point TEXT and baseline attribute anchors; no full semantic or intake acceptance',
+            'scope': 'modelspace finite 3D straight geometry, single-point TEXT, plain MTEXT and baseline attribute anchors; no full semantic or intake acceptance',
             'records': records, 'omissions': omissions, 'visitedEntities': visited, 'examinedPoints': points,
             'geometryEntitiesSupported': bool(records) and not omissions,
             'candidateOnly': True, 'intakeReady': False, 'allVisitedEntitiesSupported': False,
