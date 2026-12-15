@@ -32,12 +32,47 @@ def ring_area(ring):
     return abs(math.fsum((a-x)*(d-y)-(b-y)*(c-x) for (a,b),(c,d) in zip(pts, pts[1:])))/2
 
 
+def split_area_label(group, records, polygon):
+    """Explicit ordered TEXT glyphs, never automatic grouping or inferred units."""
+    sources = []
+    for path in group:
+        record = records.get(tuple(path))
+        status = 'unsupported-or-hidden'
+        if record and record['type'] == 'TEXT' and not record.get('hiddenOrUnresolvedDisplay') and not record.get('invisible'):
+            anchor = record['projection']['anchorMetres']
+            point = Point(anchor['uvMetres'])
+            if abs(anchor['signedDistanceMetres']) > TOL: status = 'off-plane'
+            elif polygon is None: status = 'no-raw-face'
+            elif polygon.boundary.distance(point) <= TOL: status = 'boundary'
+            elif polygon.contains(point): status = 'strict-interior'
+            else: status = 'outside'
+        sources.append({'handlePath':path,'status':status,'sourceRecord':record})
+    result = {'handlePaths':group,'sources':sources,'status':'unsupported-split-area',
+              'annotatedAreaM2':None,'signedDifferenceM2':None,'matchesRawArea':None}
+    if any(item['status'] != 'strict-interior' for item in sources):
+        result['status'] = 'split-anchor-rejected'
+        return result
+    tokens = [item['sourceRecord']['text'].strip() for item in sources]
+    if not re.fullmatch(r'[0-9]{1,9}(?:\.[0-9]{1,6})?', tokens[0]): return result
+    if not (len(tokens)==2 and tokens[1] in ('m²','m2','㎡') or len(tokens)==3 and tokens[1]=='m' and tokens[2] in ('2','²')):
+        return result
+    try:
+        value, half = _areas.literal_area(tokens[0]+' m²')
+    except ValueError:
+        return result
+    diff = Decimal(str(polygon.area))-value
+    result.update(status='interior-area',annotatedAreaM2=str(value),signedDifferenceM2=float(diff),
+                  matchesRawArea=abs(diff)<=half+Decimal('0.000000001'))
+    return result
+
+
 def inspect(source, selection, selection_sha256, projection, projection_sha256,
             unit_evidence=None, evidence_sha256=None):
     if projection is None or projection_sha256 is None:
         raise ValueError('Explicit projection evidence required')
     s = _areas._boundary.read_sidecar(selection, selection_sha256, 'Annotation selection')
-    _areas.fields(s, 'sourceSHA256 unitEvidenceSHA256 projectionEvidenceSHA256 handle snapGridM areaPaths')
+    keys = 'sourceSHA256 unitEvidenceSHA256 projectionEvidenceSHA256 handle snapGridM areaPaths'
+    _areas.fields(s, keys + (' areaPathGroups' if 'areaPathGroups' in s else ''))
     handle = s['handle']
     grid = s['snapGridM']
     paths = s['areaPaths']
@@ -47,7 +82,15 @@ def inspect(source, selection, selection_sha256, projection, projection_sha256,
         raise ValueError('Diagnostic grid outside supported range')
     if not isinstance(paths,list) or len(paths)>32 or any(not isinstance(p,list) or not 1<=len(p)<=33 or any(not isinstance(h,str) or not re.fullmatch('[0-9A-F]{1,32}',h) for h in p) for p in paths):
         raise ValueError('Invalid area paths')
-    if len({tuple(p) for p in paths}) != len(paths):
+    groups = s.get('areaPathGroups', [])
+    if not isinstance(groups,list) or len(groups)>32 or any(not isinstance(g,list) or len(g) not in (2,3) for g in groups):
+        raise ValueError('Invalid split area groups')
+    glyphs = [p for g in groups for p in g]
+    if any(not isinstance(p,list) or not 1<=len(p)<=33 or any(not isinstance(h,str) or not re.fullmatch('[0-9A-F]{1,32}',h) for h in p) for p in glyphs):
+        raise ValueError('Invalid split area path')
+    if any(len({tuple(p[:-1]) for p in g}) != 1 for g in groups):
+        raise ValueError('Split area paths must share instance context')
+    if len({tuple(p) for p in paths+glyphs}) != len(paths+glyphs):
         raise ValueError('Repeated area path')
     with Path(source).open('rb') as stream:
         raw = stream.read(_spatial.MAX_BYTES+1)
@@ -106,6 +149,7 @@ def inspect(source, selection, selection_sha256, projection, projection_sha256,
                     except ValueError: status='unsupported-area'
                 else: status='outside'
             labels.append({'handlePath':path,'status':status,'annotatedAreaM2':value,'signedDifferenceM2':difference,'matchesRawArea':matches,'sourceRecord':a})
+        labels.extend(split_area_label(g, records, p) for g in groups)
         independent=ring_area(p.exterior)-math.fsum(ring_area(h) for h in p.interiors)
         if not math.isclose(independent,p.area,rel_tol=1e-10,abs_tol=1e-10): raise ValueError('Independent area mismatch')
         count=sum(l['status']=='interior-area' for l in labels)
@@ -113,7 +157,8 @@ def inspect(source, selection, selection_sha256, projection, projection_sha256,
                         'labelStatus':'competing' if count>1 else 'unique-selected' if count==1 else 'missing'})
     return {'sourceSHA256':s['sourceSHA256'],'selectionSHA256':selection_sha256,'projectionEvidenceSHA256':projection_sha256,
             'unitEvidenceSHA256':s['unitEvidenceSHA256'],'handle':handle,'nativeClosedFlag':bool(e.closed),'constantDisplayWidthSourceUnits':d.const_width,
-            'sourceSegments':segments,'sourceOverlaps':overlaps,'rawFaces':reports,'rawAreaM2':sum(p.area for p in polygons),
+            'sourceSegments':segments,'sourceOverlaps':overlaps,'rawFaces':reports,
+            'unassignedSplitAreaGroups':[split_area_label(g,records,None) for g in groups] if not polygons else [],'rawAreaM2':sum(p.area for p in polygons),
             'rawUnpolygonized':left,'openEndpointDistanceM':None if e.closed else math.dist(pts[0],pts[-1]),
             'endToEarlierSegmentsM':None if e.closed or len(lines)<2 else min(Point(pts[-1]).distance(l) for l in lines[:-1]),
             'snapGridM':grid,'snapAreaM2':sum(p.area for p in snapped),'snapFaceCount':len(snapped),'snapCollapsedSegments':len(lines)-len(snap_lines),
