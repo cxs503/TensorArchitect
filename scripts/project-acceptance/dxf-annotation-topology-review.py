@@ -66,6 +66,23 @@ def split_area_label(group, records, polygon):
     return result
 
 
+def single_area_label(path, records, p):
+    """Retain explicit literal sources even when no native face exists."""
+    a=records.get(tuple(path)); status='unsupported-or-hidden'; value=None; difference=None; matches=None
+    if a and a['type'] in ('TEXT','ATTRIB','MTEXT') and not a.get('hiddenOrUnresolvedDisplay') and not a.get('invisible'):
+        anchor=a['projection']['anchorMetres']
+        if abs(anchor['signedDistanceMetres'])>TOL: status='off-plane'
+        elif p is None: status='no-raw-face'
+        elif p.boundary.distance(Point(anchor['uvMetres']))<=TOL: status='boundary'
+        elif p.contains(Point(anchor['uvMetres'])):
+            try:
+                literal,half=_areas.literal_area(a['text']); value=str(literal); status='interior-area'
+                diff=Decimal(str(p.area))-literal; difference=float(diff); matches=abs(diff)<=half+Decimal('0.000000001')
+            except ValueError: status='unsupported-area'
+        else: status='outside'
+    return {'handlePath':path,'status':status,'annotatedAreaM2':value,'signedDifferenceM2':difference,'matchesRawArea':matches,'sourceRecord':a}
+
+
 def inspect(source, selection, selection_sha256, projection, projection_sha256,
             unit_evidence=None, evidence_sha256=None):
     if projection is None or projection_sha256 is None:
@@ -135,20 +152,7 @@ def inspect(source, selection, selection_sha256, projection, projection_sha256,
     records={tuple(x['handlePath']):x for x in r['records']}
     reports=[]
     for p in polygons:
-        labels=[]
-        for path in paths:
-            a=records.get(tuple(path)); status='unsupported-or-hidden'; value=None; difference=None; matches=None
-            if a and a['type'] in ('TEXT','ATTRIB','MTEXT') and not a.get('hiddenOrUnresolvedDisplay') and not a.get('invisible'):
-                anchor=a['projection']['anchorMetres']
-                if abs(anchor['signedDistanceMetres'])>TOL: status='off-plane'
-                elif p.boundary.distance(Point(anchor['uvMetres']))<=TOL: status='boundary'
-                elif p.contains(Point(anchor['uvMetres'])):
-                    try:
-                        literal,half=_areas.literal_area(a['text']); value=str(literal); status='interior-area'
-                        diff=Decimal(str(p.area))-literal; difference=float(diff); matches=abs(diff)<=half+Decimal('0.000000001')
-                    except ValueError: status='unsupported-area'
-                else: status='outside'
-            labels.append({'handlePath':path,'status':status,'annotatedAreaM2':value,'signedDifferenceM2':difference,'matchesRawArea':matches,'sourceRecord':a})
+        labels=[single_area_label(path,records,p) for path in paths]
         labels.extend(split_area_label(g, records, p) for g in groups)
         independent=ring_area(p.exterior)-math.fsum(ring_area(h) for h in p.interiors)
         if not math.isclose(independent,p.area,rel_tol=1e-10,abs_tol=1e-10): raise ValueError('Independent area mismatch')
@@ -158,6 +162,7 @@ def inspect(source, selection, selection_sha256, projection, projection_sha256,
     return {'sourceSHA256':s['sourceSHA256'],'selectionSHA256':selection_sha256,'projectionEvidenceSHA256':projection_sha256,
             'unitEvidenceSHA256':s['unitEvidenceSHA256'],'handle':handle,'nativeClosedFlag':bool(e.closed),'constantDisplayWidthSourceUnits':d.const_width,
             'sourceSegments':segments,'sourceOverlaps':overlaps,'rawFaces':reports,
+            'unassignedAreaPaths':[single_area_label(path,records,None) for path in paths] if not polygons else [],
             'unassignedSplitAreaGroups':[split_area_label(g,records,None) for g in groups] if not polygons else [],'rawAreaM2':sum(p.area for p in polygons),
             'rawUnpolygonized':left,'openEndpointDistanceM':None if e.closed else math.dist(pts[0],pts[-1]),
             'endToEarlierSegmentsM':None if e.closed or len(lines)<2 else min(Point(pts[-1]).distance(l) for l in lines[:-1]),

@@ -105,3 +105,27 @@ class AnnotationTopology(unittest.TestCase):
         source,group=self.split_source(unit='m²')
         label=topology.inspect(source,*self.bound(source,[],[group[:2]]))['rawFaces'][0]['labels'][0]
         self.assertTrue(label['matchesRawArea'])
+
+    def test_unassigned_literal_area_survives_gap_and_repair(self):
+        gap=self.edit([(-2000,0),(6000,0),(6000,4000),(0,4000),(0,.4)])
+        paths=self.labels[:1]+[['FFFFFF']]
+        binding=self.bound(gap,paths)
+        result=topology.inspect(gap,*binding)
+        self.assertEqual(result['rawFaces'],[])
+        self.assertEqual(result['snapAreaM2'],24)
+        unassigned=result['unassignedAreaPaths']
+        self.assertEqual([a['handlePath'] for a in unassigned],paths)
+        self.assertEqual([a['status'] for a in unassigned],['no-raw-face','unsupported-or-hidden'])
+        self.assertEqual(unassigned[0]['sourceRecord']['text'],'24 m²')
+        self.assertTrue(all(a['annotatedAreaM2'] is None and a['matchesRawArea'] is None for a in unassigned))
+        self.assertFalse(result['quantityAllowed'])
+        doc=ezdxf.readfile(gap)
+        doc.entitydb[self.handle].set_points([(-2000,0),(6000,0),(6000,4000),(0,4000),(0,0)])
+        repaired=self.root/'repaired.dxf'; doc.saveas(repaired,fmt='bin')
+        self.assertEqual(list(ezdxf.readfile(repaired).entitydb[self.handle].get_points('xy')[-1]),[0.,0.])
+        with self.assertRaisesRegex(ValueError,'SHA256'): topology.inspect(repaired,*binding)
+        result=topology.inspect(repaired,*self.bound(repaired,paths))
+        self.assertEqual(result['unassignedAreaPaths'],[])
+        self.assertEqual(result['rawAreaM2'],24)
+        self.assertTrue(result['rawFaces'][0]['labels'][0]['matchesRawArea'])
+        self.assertFalse(result['intakeReady'])
