@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-15",
+  "claim": "#53 comment 7737478783",
+  "base": "25ba831035c0648fcc8ca021b0c908afa86a7bac",
+  "scope": "Public synthetic four-floor prescribed-flow return pressure budget, same #382 air condition; no coupled pressure equilibrium.",
+  "sourceArtifact": 16887895582,
+  "dependencies": {"staticRuntimeBlobMatches": 28, "total": 28, "rootRegistrationBlob": "0ac986e34b6bb94df0c99bd7b66fc51e7a3d5727"},
+  "commands": [{"command": "node --test tests/hvac/room-condition-air-handoff.test.mjs", "runtime": "Node 22.16.0", "pass": 5, "fail": 0, "durationMs": 12093.969873}, {"command": "npm run plan:check", "result": "pass, PR/changed-files scope not checked"}, {"command": "npm run plan:render -- --check", "result": "pass"}],
+  "originalFailures": ["Native git ls-remote: Could not resolve host: github.com", "Source archive omitted dist/vendor/earcut.js: ERR_MODULE_NOT_FOUND; restored exact vendor blob from CI assets, baseline 3/3 then augmented suite 5/5"],
+  "results": {"conditions": 2, "roomsPerCondition": 44, "returnDuctsPerCondition": 48, "crossFloorRisersPerCondition": 3, "criticalPa": 15.434371936155586, "syntheticAvailablePa": 1000, "reference": "Independent duct mass flow sum, Darcy/local pressure loss, terminal and per-room path sums, 1e-8 scaled error gate", "editableCsvDataRows": {"summary": 2, "paths": 88, "ducts": 96}},
+  "negative": "Zero supplied suction: all 44 paths not demonstrated; stale return digest and missing pressure extension isolate affected condition, retain its previous air calculation, independent condition passes; stale whole receipt rejected. Missing case exports 44 explicit uncalculated paths and no fabricated duct rows.",
+  "limitations": "Partially shared supply/return subtree topology unsupported by existing combined loop adapters; no outdoor/exhaust or six-connector pressure closure, no manufacturer or statutory inputs, no installation, no real project acceptance. CSV generated in test memory, not a separately saved project drawing package. Existing root test already registered; exact PR/full CI and shared task connection, merge and release solely by integration owner. No private data."
+}

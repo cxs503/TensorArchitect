@@ -40,3 +40,23 @@ test('missing air input and missing room isolate the affected condition',async()
 test('revised outdoor fraction recomputes and old receipt is rejected; no cross-condition failure',async()=>{
  const x=await fixture(),y=await solve(x);x.airConditions[0].airInput.outdoorFraction=.3;const z=await solve(x);near(z.conditions[0].airDelivery.results.coilDuty.outdoorDryAirKgS,.3*z.conditions[0].airDelivery.results.coilDuty.m);assert.notEqual(z.association.airHandoffInputSHA256,y.association.airHandoffInputSHA256);await assert.rejects(()=>verify(x,y),/stale/);x.airConditions[0].airInput.roomOutdoorLimits.pop();const blocked=await solve(x);assert.equal(blocked.conditions[0].status,'blocked-air-input');assert.equal(blocked.conditions[1].status,'calculated');
 });
+
+// Continue the same four-floor fixture, preserving its partly shared risers.
+import {buildRoomConditionReturnPressure as pressure,verifyRoomConditionReturnPressure as verifyPressure,buildRoomConditionReturnPressureSchedules as pressureSchedules} from '../../dist/core/hvac/room-condition-return-pressure.js';
+async function pressureFixture(){
+ const airHandoffInput=await fixture(),y=await solve(airHandoffInput);
+ return {airHandoffInput,pressureConditions:y.conditions.map(c=>{const r=c.airDelivery.results,h=new Map(r.association.returnObjectHashes.map(x=>[x.objectId,x.sha256]));return {conditionId:c.conditionId,pressureInput:{returnInputSHA256:r.association.returnInputSHA256,ductConditions:r.returnSegments.map(s=>({id:s.id,objectSHA256:h.get(s.id),minFlowM3S:0,maxFlowM3S:10,darcyFactor:.02,localK:.3,source:S})),terminalConditions:r.returnRooms.map(s=>({id:s.objectId,objectSHA256:h.get(s.objectId),minFlowM3S:0,maxFlowM3S:10,resistancePaPerM6S2:100,source:S})),availablePressurePa:1000,pressureSource:S}};})};
+}
+test('same four-floor duty, independent return duct/path losses and editable schedules',async()=>{
+ const x=await pressureFixture(),y=await pressure(x),rho=(1+b.w)/b.v,A=.98*.58,D=2*.98*.58/(.98+.58);
+ for(const c of y.conditions){assert.equal(c.status,'calculated',c.reason??JSON.stringify(c.pressureDelivery?.issues));const p=c.pressureDelivery.results,byId=new Map(p.pressureSegments.map(s=>[s.id,s]));assert.equal(byId.size,48);assert.equal(p.pressurePaths.length,44);
+  for(const s of p.pressureSegments){const g=x.airHandoffInput.fanHandoffInput.batchInput.project.bim.elements.find(e=>e.id===s.id).geometry,L=Math.hypot(...g.end.map((v,i)=>v-g.start[i])),q=p.pressurePaths.filter(t=>t.pathIds.includes(s.id)).reduce((sum,t)=>sum+t.returnFlowM3S,0);near(s.flowM3S,q);near(s.designLossPa,(.02*L/D+.3)*rho/2*(q/A)**2);}
+  for(const t of p.pressurePaths)near(t.requiredPressurePa,100*t.returnFlowM3S**2+t.pathIds.reduce((sum,k)=>sum+byId.get(k).designLossPa,0));
+  near(p.pressureBudget.criticalRequiredPressurePa,Math.max(...p.pressurePaths.map(t=>t.requiredPressurePa)));console.log('return pressure reference',JSON.stringify({condition:c.conditionId,paths:p.pressurePaths.length,ducts:byId.size,criticalPa:p.pressureBudget.criticalRequiredPressurePa,availablePa:p.pressureBudget.availablePressurePa}));
+ }
+ const tables=await pressureSchedules(x,y);assert.equal(tables.pathsCSV.trim().split('\r\n').length,89);assert.equal(tables.ductsCSV.trim().split('\r\n').length,97);assert.equal(tables.summaryCSV.trim().split('\r\n').length,3);assert.equal(tables.readyForConstruction,false);
+});
+test('pressure revision, insufficient suction and missing conditions stay isolated',async()=>{
+ const x=await pressureFixture(),y=await pressure(x);x.pressureConditions[0].pressureInput.availablePressurePa=0;const z=await pressure(x);assert.equal(z.conditions[0].status,'requires-correction');assert.equal(z.conditions[1].status,'calculated');assert.ok(z.conditions[0].pressureDelivery.results.pressurePaths.every(t=>t.status==='not-demonstrated'));await assert.rejects(()=>verifyPressure(x,y),/stale/);
+ x.pressureConditions[0].pressureInput.returnInputSHA256='stale';let w=await pressure(x);assert.equal(w.conditions[0].status,'blocked-pressure-input');assert.ok(w.conditions[0].airDelivery);assert.equal(w.conditions[1].status,'calculated');x.pressureConditions.shift();w=await pressure(x);assert.equal(w.conditions[0].status,'blocked-pressure-input');const tables=await pressureSchedules(x,w);assert.equal(tables.pathsCSV.trim().split('\r\n').length,89);assert.equal(tables.ductsCSV.trim().split('\r\n').length,49);assert.equal((tables.pathsCSV.match(/not-calculated/g)??[]).length,44);
+});
