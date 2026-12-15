@@ -70,7 +70,9 @@ function placeNumber(anchor, placed) {
       const x = anchor[0] + radius * 2 * Math.cos(angle);
       const y = anchor[1] + radius * 2 * Math.sin(angle);
       if (x < 18 || x > 247 || y < 47 || y > 250) continue;
-      if (placed.every(p => Math.abs(p[0]-x) > 8 || Math.abs(p[1]-y) > 5)) {
+      // A 2.65 mm figure plus 1.85 mm clearance. Avoid nudging a centered
+      // label onto the wall of a narrow space just to pad its line height.
+      if (placed.every(p => Math.abs(p[0]-x) > 8 || Math.abs(p[1]-y) > 4.5)) {
         placed.push([x,y]);
         return [x,y];
       }
@@ -123,8 +125,14 @@ export function roomKeyPlans(project, objects, preferredScale, projectKey) {
         const mark = String(number).padStart(2,'0');
         const anchor = labelAnchor(room, level.elevation, rings).point;
         const xy = placeNumber(paper(anchor), placed);
-        if (distance(paper(anchor), xy) > 0.01) primitives.push({...props,type:'line',
-          layer:'TA_DIM',role:'label-leader',points:[anchor,world(xy)]});
+        const start = paper(anchor), length = distance(start,xy);
+        if (length > 0.01) {
+          // Stop the leader before it runs through the number.
+          const gap = Math.min(length/2, 1 + mark.length*0.87);
+          const end = xy.map((v,i) => v + (start[i]-v)*gap/length);
+          primitives.push({...props,type:'line',layer:'TA_DIM',role:'label-leader',
+            points:[anchor,world(end)]});
+        }
         addText(props,'room-key',mark,[xy[0],xy[1]+1],2.65,'middle');
         addText(props,'register-key',mark,[266,y+3.4],2.6);
         name.forEach((s,k) => addText(props,'room-name',s,[280,y+3.4+k*3.6],2.6));

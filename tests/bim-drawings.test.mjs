@@ -166,6 +166,17 @@ test('room pagination links each space exactly once and keeps labels apart for s
   const keys=[...svg.matchAll(/data-role="room-key"[^>]* x="([^"]+)" y="([^"]+)"/g)].map(m=>[+m[1],+m[2]]);
   assert.equal(keys.length,26);
   assert.ok(keys.every(([x,y],i)=>x>=18&&x<=247&&y>=48&&y<=251&&
-    keys.slice(0,i).every(([u,v])=>Math.abs(u-x)>7.99||Math.abs(v-y)>4.99)));
+    keys.slice(0,i).every(([u,v])=>Math.abs(u-x)>7.99||Math.abs(v-y)>4.49)));
   assert.match(svg,/data-role="label-leader"/);
+  // Two shallow, physically distinct service spaces at 1:200. Both labels
+  // already have sufficient clearance to stay at their own interior anchor.
+  const pair=applyAuthoringCommands(p,[0,0.96].map((y,i)=>({
+    op:'add',collection:'rooms',value:{id:'BAY-'+i,name:'管井',levelId:p.levels[0].id,
+      profile:[[1,y],[4,y],[4,y+0.62],[1,y+0.62]]}
+  })));
+  const linked=createBimDrawingSet(pair,{scale:200});
+  const sheet=linked.sheets.find(s=>s.roomRegister);
+  const plan=linked.files.find(f=>f.name===sheet.svg).content;
+  assert.equal((plan.match(/data-role="room-key"/g)??[]).length,2);
+  assert.doesNotMatch(plan,/data-role="label-leader"/);
 });
