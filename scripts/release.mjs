@@ -282,7 +282,7 @@ if(bimFileRecord.status!=='passed')throw new Error('BIM independent verification
 const bimDeliveryMetadata={path:`downloads/${bimDeliveryName}`,sha256:hash(bimDelivery),bytes:bimDelivery.byteLength,objects:bimQuantities(bimProject).rows.length,nativeElements:bimProject.bim.elements.length};
 if(bimFileRecord.zipSHA256&&bimFileRecord.zipSHA256!==bimDeliveryMetadata.sha256)throw new Error('BIM reader validated a different artifact');
 
-// Recreate and independently verify the current integrated project and all 27
+// Recreate and independently verify the current integrated project and all 33
 // delivery members. Stored browser, PDF, Blender and cloud records are handled
 // separately below; none of those sessions is implied by this command.
 const integratedCheck=spawnSync(process.execPath,['scripts/validate-bim-integrated.mjs'],{cwd:root,encoding:'utf8',maxBuffer:12*1024*1024});
@@ -294,7 +294,21 @@ integratedValidation.note='The integrated fixture generator and independent Pyth
 const integratedZip=fs.readFileSync(path.join(root,'artifacts/bim-integrated/bim-integrated-delivery.zip'));
 if(hash(integratedZip)!==integratedValidation.record.delivery.zipSHA256)throw new Error('Integrated reader validated a different delivery ZIP');
 const integratedFiles=await readBCFArchive(integratedZip);
-if(integratedFiles.size!==27||integratedFiles.size!==integratedValidation.record.delivery.files)throw new Error('Integrated delivery member count changed without acceptance');
+const expectedMembers = new Set([
+  'README.txt','ifc-guid-registry.json','issues.bcfzip','manifest.json','model.ifc','model.obj',
+  'project.tensorarchitect-building.json','quantities.csv','quantities.json','schedule.csv',
+  'stair-geometry.json','BIM-drawing-book.html','BIM-drawings-index.json'
+]);
+for (const view of ['plan-L01','plan-L02','plan-L03','section-L01-x','section-L01-y',
+  'elevation-L01-x','elevation-L01-y','rooms-L01-1','rooms-L02-1','rooms-L03-1']) {
+  for (const ext of ['svg','dxf']) expectedMembers.add('BIM-'+view+'.'+ext);
+}
+if (integratedFiles.size !== 33 || integratedFiles.size !== expectedMembers.size ||
+    integratedFiles.size !== integratedValidation.record.delivery.files ||
+    [...expectedMembers].some(name => !integratedFiles.has(name)) ||
+    integratedValidation.record.drawings.roomPages.length !== 3) {
+  throw new Error('Integrated delivery members changed without acceptance');
+}
 const integratedFolder=`downloads/TensorArchitect-v${version}-bim-integrated`,integratedMembers=[];
 for(const [name,bytes] of integratedFiles){
   if(!/^[a-zA-Z0-9_.-]+$/.test(name))throw new Error('Unexpected integrated delivery filename: '+name);

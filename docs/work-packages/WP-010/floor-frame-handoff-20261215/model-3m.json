@@ -1,0 +1,526 @@
+{
+  "format": "tensorarchitect-frame3d",
+  "schemaVersion": 1,
+  "id": "PUBLIC-FRAME",
+  "name": "PUBLIC-FRAME",
+  "units": {
+    "length": "m",
+    "force": "N",
+    "stress": "Pa",
+    "mass": "kg",
+    "rotation": "rad"
+  },
+  "basis": {
+    "source": "Synthetic explicit frame"
+  },
+  "nodes": [
+    {
+      "id": "N00",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "restraints": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "prescribed": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "N01",
+      "position": [
+        4,
+        0,
+        0
+      ],
+      "restraints": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "prescribed": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "N10",
+      "position": [
+        0,
+        0,
+        3
+      ],
+      "restraints": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "prescribed": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "N11",
+      "position": [
+        4,
+        0,
+        3
+      ],
+      "restraints": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "prescribed": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "N20",
+      "position": [
+        0,
+        0,
+        6
+      ],
+      "restraints": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "prescribed": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "N21",
+      "position": [
+        4,
+        0,
+        6
+      ],
+      "restraints": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "prescribed": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "N30",
+      "position": [
+        0,
+        0,
+        9
+      ],
+      "restraints": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "prescribed": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "N31",
+      "position": [
+        4,
+        0,
+        9
+      ],
+      "restraints": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "prescribed": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "N40",
+      "position": [
+        0,
+        0,
+        12
+      ],
+      "restraints": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "prescribed": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "N41",
+      "position": [
+        4,
+        0,
+        12
+      ],
+      "restraints": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "prescribed": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "members": [
+    {
+      "id": "M-C10",
+      "objectId": "C10",
+      "from": "N00",
+      "to": "N10",
+      "materialId": "MAT",
+      "sectionId": "SEC",
+      "localY": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "M-C11",
+      "objectId": "C11",
+      "from": "N01",
+      "to": "N11",
+      "materialId": "MAT",
+      "sectionId": "SEC",
+      "localY": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "M-B1",
+      "objectId": "B1",
+      "from": "N10",
+      "to": "N11",
+      "materialId": "MAT",
+      "sectionId": "SEC",
+      "localY": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "M-C20",
+      "objectId": "C20",
+      "from": "N10",
+      "to": "N20",
+      "materialId": "MAT",
+      "sectionId": "SEC",
+      "localY": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "M-C21",
+      "objectId": "C21",
+      "from": "N11",
+      "to": "N21",
+      "materialId": "MAT",
+      "sectionId": "SEC",
+      "localY": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "M-B2",
+      "objectId": "B2",
+      "from": "N20",
+      "to": "N21",
+      "materialId": "MAT",
+      "sectionId": "SEC",
+      "localY": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "M-C30",
+      "objectId": "C30",
+      "from": "N20",
+      "to": "N30",
+      "materialId": "MAT",
+      "sectionId": "SEC",
+      "localY": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "M-C31",
+      "objectId": "C31",
+      "from": "N21",
+      "to": "N31",
+      "materialId": "MAT",
+      "sectionId": "SEC",
+      "localY": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "M-B3",
+      "objectId": "B3",
+      "from": "N30",
+      "to": "N31",
+      "materialId": "MAT",
+      "sectionId": "SEC",
+      "localY": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "M-C40",
+      "objectId": "C40",
+      "from": "N30",
+      "to": "N40",
+      "materialId": "MAT",
+      "sectionId": "SEC",
+      "localY": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "M-C41",
+      "objectId": "C41",
+      "from": "N31",
+      "to": "N41",
+      "materialId": "MAT",
+      "sectionId": "SEC",
+      "localY": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "M-B4",
+      "objectId": "B4",
+      "from": "N40",
+      "to": "N41",
+      "materialId": "MAT",
+      "sectionId": "SEC",
+      "localY": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "MAT",
+      "E": 200000000000,
+      "G": 80000000000,
+      "density": 7850,
+      "source": "Synthetic"
+    }
+  ],
+  "sections": [
+    {
+      "id": "SEC",
+      "A": 0.15,
+      "Iy": 0.003125,
+      "Iz": 0.001125,
+      "J": 0.001,
+      "source": "Synthetic"
+    }
+  ],
+  "loadCases": [
+    {
+      "id": "G",
+      "source": "Synthetic",
+      "nodalLoads": [
+        {
+          "nodeId": "N40",
+          "forces": [
+            0,
+            0,
+            -10000
+          ],
+          "moments": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "nodeId": "N41",
+          "forces": [
+            0,
+            0,
+            -10000
+          ],
+          "moments": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "memberLoads": []
+    },
+    {
+      "id": "Q",
+      "source": "Synthetic",
+      "nodalLoads": [
+        {
+          "nodeId": "N40",
+          "forces": [
+            0,
+            0,
+            -4000
+          ],
+          "moments": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "nodeId": "N41",
+          "forces": [
+            0,
+            0,
+            -4000
+          ],
+          "moments": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "memberLoads": []
+    }
+  ],
+  "combinations": [
+    {
+      "id": "GQ",
+      "source": "Synthetic explicit factors",
+      "limitState": "other",
+      "factors": [
+        {
+          "caseId": "G",
+          "factor": 1.25
+        },
+        {
+          "caseId": "Q",
+          "factor": 1.5
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "Explicit reviewed rigid frame joints; zero prescribed displacement basis: Synthetic zero",
+    "Restricted frame stage. Omitted walls, slabs, foundations and other objects are not approved exclusions."
+  ],
+  "sourceRevision": 1,
+  "sourceModelHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

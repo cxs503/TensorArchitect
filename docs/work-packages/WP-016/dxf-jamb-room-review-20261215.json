@@ -1,0 +1,58 @@
+{
+  "claim": 373,
+  "base": "938f5f1efe60db35480da582bfd2af7ab2d4b34a",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-028",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-002",
+    "SCN-003",
+    "SCN-006"
+  ],
+  "scope": "Explicitly selected, planar, local, pending authored space, one swing pair and one unambiguous anchor. No hosted door or wall creation.",
+  "source": [
+    "scripts/project-acceptance/dxf-jamb-room-review.py",
+    "scripts/project-acceptance/dxf-jamb-room-handoff.mjs",
+    "tests/project-acceptance/test_dxf_jamb_room_review.py"
+  ],
+  "usage": "node scripts/project-acceptance/dxf-jamb-room-handoff.mjs SOURCE.dxf PROJECT.json SELECTION.json SELECTION_SHA256 NEW_OUTPUT [UNIT_EVIDENCE.json]",
+  "example": "tests/project-acceptance/test_dxf_jamb_room_review.py (setUp selects a complete synthetic drawing with block transforms and a column return).",
+  "verification": [
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v",
+      "passed": 136,
+      "failed": 0,
+      "includesNewCases": 8
+    },
+    {
+      "command": "node --test --test-concurrency=3 tests/*.test.mjs",
+      "passed": 2649,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "environment": "Node 24.24.0, Python 3.12, docs/ci-geometry-requirements.txt",
+  "acceptance": [
+    "Read source bytes and existing model from externally pinned selection. Reject changed source, stale revision, mixed levels, duplicate handles, overlap and missing or conflicting units.",
+    "Paired swing leaf arcs meet inside finite opening. Jamb and hinge agreement within 1e-6 m. Use a 1e-7 m grid for line intersections. Keep only a unique face containing the selected area anchor, excluding the column. No area-based fitting.",
+    "Synthetic 4 x 3 m room less 0.5 x 0.5 m return equals 11.75 m2. Two-decimal area label must agree within strictly less than 0.005 m2. Reject a second similar area tag on the same layer in the face.",
+    "Independent ezdxf millimetre audit with edit and reopen. IfcOpenShell volume over extrusion height equals the independent reference area. Reopen the native project and keep existing BIM objects unchanged."
+  ],
+  "limitations": [
+    "Review handles and frame references are caller-supplied, not authentication. Coordinate translation only. Name placement is checked for proximity, not semantic truth.",
+    "Single straight-edged, hole-free candidate and matching planar double swing with two lines and two arcs only. The caller selects wall lines and optional closed straight column profiles. No inference of level registration, actual occupancy, clear height or load.",
+    "The local adapter does not rebind downstream jobs or alter the input project. No browser integration, DWG, deployment or acceptance claim."
+  ],
+  "quantityEligible": false,
+  "solverEligible": false,
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

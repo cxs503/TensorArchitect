@@ -2,7 +2,8 @@
  * uses model-space millimetres and native object IDs in XDATA. Projections are
  * explicitly wireframe, never presented as a hidden-line or detail drawing.
  */
-import {normalizeBuildingProject} from './building-project.js';
+import {roomKeyPlans,roomPlanSVG} from './project-delivery/room-key-plans.js';
+import {buildingProjectKey,normalizeBuildingProject} from './building-project.js';
 import {listBimObjects,BIM_CATEGORIES} from './bim-model.js';
 import {federationObjects} from './bim-federation.js';
 import {geometrySection} from './bim-geometry.js';
@@ -300,13 +301,14 @@ function dxfFor(view){
   table('BLOCK_RECORD','5',2);for(const [id,name] of [['10','*Model_Space'],['11','*Paper_Space']]){pair(0,'BLOCK_RECORD');pair(5,id);pair(330,'5');pair(100,'AcDbSymbolTableRecord');pair(100,'AcDbBlockTableRecord');pair(2,name);pair(70,0);}pair(0,'ENDTAB');pair(0,'ENDSEC');
   pair(0,'SECTION');pair(2,'BLOCKS');for(const [id,name] of [['10','*Model_Space'],['11','*Paper_Space']]){pair(0,'BLOCK');pair(5,h());pair(330,id);pair(100,'AcDbEntity');pair(8,'0');pair(100,'AcDbBlockBegin');pair(2,name);pair(70,0);pair(10,0);pair(20,0);pair(30,0);pair(3,name);pair(1,'');pair(0,'ENDBLK');pair(5,h());pair(330,id);pair(100,'AcDbEntity');pair(8,'0');pair(100,'AcDbBlockEnd');}pair(0,'ENDSEC');
   pair(0,'SECTION');pair(2,'ENTITIES');
-  const headers=[(view.heading??view.projectName)+' · '+view.title,view.subtitle,'模型空间 1:1 mm；A3 建议比例 1:'+number(scale)+(view.view.kind==='issue-plan'?'；多标高 XY 正投影；编号见图纸清单':'；实际剖切 + 无隐藏线消除投影')+'；协调草案'].map((value,i)=>({type:'text',objectId:view.projectId,levelId:view.view.levelId,layer:'TA_TEXT',role:'drawing-header',points:[[view.bounds.min[0],view.bounds.max[1]+(14-i*4)*scale/1000]],text:value,paperHeight:2.5,anchor:'start'}));
-  for(const e of [...view.primitives,...cadDimensions(view),...headers]){
+  const roomPlan=view.view.kind==='room-plan';
+  const headers=[(view.heading??view.projectName)+' · '+view.title,view.subtitle,'模型空间 1:1 mm；A3 建议比例 1:'+number(scale)+(roomPlan?'；房间轮廓与索引':view.view.kind==='issue-plan'?'；多标高 XY 正投影；编号见图纸清单':'；实际剖切 + 无隐藏线消除投影')+'；协调草案'].map((value,i)=>({type:'text',objectId:view.projectId,levelId:view.view.levelId,layer:'TA_TEXT',role:'drawing-header',points:[[view.bounds.min[0],view.bounds.max[1]+(14-i*4)*scale/1000]],text:value,paperHeight:2.5,anchor:'start'}));
+  for(const e of [...view.primitives,...(roomPlan?[]:cadDimensions(view)),...headers]){
     pair(0,e.type==='text'?'TEXT':'LINE');pair(5,h());pair(330,'10');pair(100,'AcDbEntity');pair(8,e.layer);if(['overhead','level-marker','grid'].includes(e.role))pair(6,'DASHED');if(e.role==='cut')pair(370,40);
     if(e.type==='text'){
       const [x,y]=e.points[0].map(v=>v*1000),label=e.maxWidth?fitLabel(e.text,Math.max(3,e.maxWidth*1000/scale-2),e.paperHeight):{size:e.paperHeight,label:e.text};const adjustedY=y-(e.paperOffsetY??0)*scale;pair(100,'AcDbText');pair(10,number(x));pair(20,number(adjustedY));pair(30,0);pair(40,number(label.size*scale));pair(1,text(label.label));pair(50,e.rotation??0);pair(7,'STANDARD');pair(72,e.anchor==='start'?0:1);pair(11,number(x));pair(21,number(adjustedY));pair(31,0);pair(100,'AcDbText');pair(73,0);
     }else{pair(100,'AcDbLine');pair(10,number(e.points[0][0]*1000));pair(20,number(e.points[0][1]*1000));pair(30,0);pair(11,number(e.points[1][0]*1000));pair(21,number(e.points[1][1]*1000));pair(31,0);}
-    pair(1001,'TA_BIM');for(const [key,value] of Object.entries({...(view.view.issueId?{issueId:view.view.issueId,issueModifiedAt:view.view.issueModifiedAt,projectRevision:view.revision}:{}),...(e.numberOnSheet?{numberOnSheet:e.numberOnSheet}:{}),...(e.sourceSHA256?{ifcGuid:e.ifcGuid??'',expressId:e.expressId,sourceSHA256:e.sourceSHA256}:{}),objectId:e.objectId,levelId:e.levelId??'',role:e.role,viewId:view.id,projectId:view.projectId,category:e.category??'',...(e.measurementMetres!==undefined?{measurementMetres:e.measurementMetres}:{}),scale:scale,projection:'wireframe-no-hidden-line-removal'})){const s=key+'='+value;if(s.length>255)throw new RangeError('CAD 原生对象关联标识超长');pair(1000,s);}
+    pair(1001,'TA_BIM');for(const [key,value] of Object.entries({...(roomPlan?{projectRevision:view.revision,projectKey:view.register.projectKey,...(e.ringIndex!==undefined?{ringIndex:e.ringIndex}:{})}:{}),...(view.view.issueId?{issueId:view.view.issueId,issueModifiedAt:view.view.issueModifiedAt,projectRevision:view.revision}:{}),...(e.numberOnSheet?{numberOnSheet:e.numberOnSheet}:{}),...(e.sourceSHA256?{ifcGuid:e.ifcGuid??'',expressId:e.expressId,sourceSHA256:e.sourceSHA256}:{}),objectId:e.objectId,levelId:e.levelId??'',role:e.role,viewId:view.id,projectId:view.projectId,category:e.category??'',...(e.measurementMetres!==undefined?{measurementMetres:e.measurementMetres}:{}),scale:scale,projection:roomPlan?'room-profile-xy':'wireframe-no-hidden-line-removal'})){const s=key+'='+value;if(s.length>255)throw new RangeError('CAD 原生对象关联标识超长');pair(1000,s);}
   }
   pair(0,'ENDSEC');pair(0,'EOF');return rows.join('\n')+'\n';
 }
@@ -330,5 +332,16 @@ export function createBimDrawingSet(input,{scale=100,cutHeight=1.2,allowEmptyVie
       continue;
     }
     const stem=buildingDrawingFileId(view.id),svg=stem+'.svg',dxf=stem+'.dxf';files.push({name:svg,content:svgFor(view)},{name:dxf,content:dxfFor(view)});sheets.push({id:view.id,title:view.title,view:view.view,scale:view.layout.scale,scaleAdjusted:view.layout.scaleAdjusted,paper:'A3',svg,dxf,objectIds:view.objects,primitiveCount:view.primitives.length,bounds:view.bounds});}
+  // Keep the original coordination views. Add linked detail sheets so that
+  // small spaces never depend on the abbreviated label in the overview.
+  if(p.bim?.authoring?.rooms.length){
+    for(const view of roomKeyPlans(p,listBimObjects(p),scale,buildingProjectKey(p))){
+      const stem=buildingDrawingFileId(view.id),svg=stem+'.svg',dxf=stem+'.dxf';
+      files.push({name:svg,content:roomPlanSVG(view,xml)},{name:dxf,content:dxfFor(view)});
+      sheets.push({id:view.id,title:view.title,view:view.view,scale:view.layout.scale,
+        scaleAdjusted:view.layout.scaleAdjusted,paper:'A3',svg,dxf,objectIds:view.objects,
+        primitiveCount:view.primitives.length,bounds:view.bounds,roomRegister:view.register});
+    }
+  }
   const index={format:'tensorarchitect-bim-drawings',schemaVersion:1,projectId:p.id,projectRevision:p.revision,units:'mm',worldUnits:'m',projection:'wireframe-no-hidden-line-removal',...(omittedViews.length?{omittedViews}:{}),notes:['SVG 按所列实际比例在 A3 纸上以 100% 打印；DXF 是 1:1 毫米模型空间。','粗线对应真实剖切，投影保留可追溯的原生构件 ID，未执行隐藏线消除。','协调模型不包含完整施工节点或专业签审。'],sheets};files.push({name:'BIM-drawings-index.json',content:JSON.stringify(index,null,2)+'\n'});const html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>'+xml(p.name)+' · 图册</title><style>@page{size:A3 landscape;margin:0}body{margin:0;background:#e7ece8;font-family:Arial,sans-serif}.toolbar{padding:16px}.sheet{width:420mm;height:297mm;margin:12px auto;background:white;break-after:page}.sheet svg{display:block;width:420mm;height:297mm}@media print{body{background:white}.toolbar{display:none}.sheet{margin:0}}</style><div class="toolbar"><button onclick="window.print()">打印 / 保存 PDF</button> A3 横向，实际大小 100%，关闭页眉页脚。模型修订 '+p.revision+'；图册为协调交付，专业审签未完成。'+(omittedViews.length?'预设视图中有 '+omittedViews.length+' 项未截取到实体，详见图纸索引。':'')+'</div>'+sheets.map(sheet=>'<section class="sheet">'+files.find(f=>f.name===sheet.svg).content+'</section>').join('')+'</html>';files.push({name:'BIM-drawing-book.html',content:html});return {files,index,sheets,html};
 }
