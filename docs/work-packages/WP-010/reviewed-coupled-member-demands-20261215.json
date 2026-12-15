@@ -1,0 +1,25 @@
+{
+  "workPackage": "WP-010",
+  "base": "25ba831035c0648fcc8ca021b0c908afa86a7bac",
+  "claim": 7737371232,
+  "method": "New read-only reviewed coupled demand adapter. Keep complete simultaneous local end vectors with combination identity; min/max pointers only. Uses original solver sign conventions, no RC design.",
+  "executed": {
+    "runtime": "isolated JavaScript V8",
+    "tests": [
+      "purePositive",
+      "pureNegative"
+    ],
+    "passedGroups": 2,
+    "negativeInputs": 9,
+    "fixture": "synthetic hand-authored result records; no numerical solve in this run"
+  },
+  "pending": [
+    "Node async digest test",
+    "actual solver-output integration regression",
+    "root test registration",
+    "exact CI",
+    "four-storey coupled analysis and RC design"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

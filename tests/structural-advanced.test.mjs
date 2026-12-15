@@ -159,3 +159,5 @@ import './structural/coupled-plate-wall-action-schedules.test.mjs';
 import './structural/floor-connectivity-audit.test.mjs';
 
 import './structural/reviewed-floor-coupled.test.mjs';
+
+import './structural/reviewed-coupled-member-demands.test.mjs';

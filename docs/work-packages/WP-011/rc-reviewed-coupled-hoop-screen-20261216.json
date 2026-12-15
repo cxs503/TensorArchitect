@@ -1,0 +1,131 @@
+{
+  "format": "synthetic-reviewed-hoop-screen-evidence",
+  "baseline": "7f12e67070d195653a8bf051a121dfbc89cd21b1",
+  "sourceCommit": "e636bbe92ad018d4d948852a5e706911f298106a",
+  "scope": "Actual isolated V8 execution of new numerical helper with fixed existing kernels and actual straight-bar geometry; supplied synthetic cut records, not full reviewed coupling/cage wrapper or Node suite.",
+  "dependencies": [
+    {
+      "path": "rc-link-stations.js",
+      "blob": "de1d18d682193f4c15262560ff68457e48b751df"
+    },
+    {
+      "path": "rc-closed-hoop-shear-torsion.js",
+      "blob": "22641f53929df87ae7ed3dd5f09640cbd547a093"
+    },
+    {
+      "path": "rc-longitudinal-bar-solids.js",
+      "blob": "3c49d2b4817fa5b8901c1c6a280c60c8175d5d6b"
+    }
+  ],
+  "input": {
+    "hostLengthMm": 2000,
+    "sectionMm": [
+      400,
+      400
+    ],
+    "hoopDiameterMm": 10,
+    "coverMm": 20,
+    "innerRadiusMm": 20,
+    "effectiveCellAreaMm2": 100000,
+    "leverArmsMm": [
+      300,
+      300
+    ],
+    "steelYieldMPa": 400,
+    "effectiveSteelStressMPa": 200,
+    "cotTheta": 1,
+    "stationBoundsMm": [
+      100,
+      1900
+    ],
+    "maxPitchCandidatesMm": [
+      400,
+      250,
+      200,
+      150
+    ],
+    "caseG": {
+      "VxN": 40000,
+      "VyN": 0,
+      "torqueNmm": 2000000
+    },
+    "caseQ": {
+      "VxN": 0,
+      "VyN": -20000,
+      "torqueNmm": -1000000
+    }
+  },
+  "results": [
+    {
+      "VxNG": 40000,
+      "axis": "+z",
+      "selected": "P200",
+      "pitchLimitMm": 204.88647740802998,
+      "governingDemandNPerMm": 76.66666666666667,
+      "trialEffectivePitchMm": [
+        360,
+        225,
+        200,
+        200
+      ],
+      "utilizations": [
+        1.7570705717345245,
+        1.0981691073340778,
+        0.9761503176302915,
+        0.9761503176302915
+      ]
+    },
+    {
+      "VxNG": 30000,
+      "axis": "+z",
+      "selected": "P250",
+      "pitchLimitMm": 261.79938779914943,
+      "governingDemandNPerMm": 60,
+      "trialEffectivePitchMm": [
+        360,
+        225,
+        200,
+        200
+      ],
+      "utilizations": [
+        1.3750987083139756,
+        0.8594366926962348,
+        0.7639437268410976,
+        0.7639437268410976
+      ]
+    },
+    {
+      "VyNG": 40000,
+      "axis": "+y",
+      "selected": "P200",
+      "pitchLimitMm": 204.88647740802998,
+      "governingDemandNPerMm": 76.66666666666667,
+      "axisMappingPassed": true
+    },
+    {
+      "VxNG": 100000,
+      "axis": "+z",
+      "selected": null,
+      "pitchLimitMm": 88.91299962989982,
+      "governingDemandNPerMm": 176.66666666666666,
+      "utilizations": [
+        4.048901752257818,
+        2.530563595161136,
+        2.249389862365454,
+        2.249389862365454
+      ]
+    }
+  ],
+  "independentReference": {
+    "formula": "pi*25*200/(40000/600+2000000/(2*100000))",
+    "pitchMm": 204.88647740802998,
+    "absoluteErrorMm": 0,
+    "excessArea130000Rejected": true
+  },
+  "limitations": [
+    "No code compliance, force-transfer closure, concrete strut, longitudinal torsion, anchorage, seismic or actual project acceptance.",
+    "Async coupled candidate generation and stale check authored but not executed here; native Git DNS failure, exact CI required.",
+    "Prior CI 49609189090 failed plan scope for seven unrelated WP-016 paths; full verify skipped. No shared changes."
+  ],
+  "engineeringApproved": false
+}

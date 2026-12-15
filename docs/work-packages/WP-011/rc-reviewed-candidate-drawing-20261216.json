@@ -1,0 +1,38 @@
+{
+  "format": "tensorarchitect-structural-candidate-drawing-evidence",
+  "date": "2026-12-16",
+  "base": "b4043c66aeebef507fedbb92a2c787c034c7eb47",
+  "priorHead": "42dbaf170522512dcf3b522b5fe60c97a2075cf4",
+  "scope": "Actual geometry replay and real shared DXF export in isolated V8; not a fresh coupled solve; full coupled wrapper test authored but not executed.",
+  "sourceBlobs": {
+    "geometry": "3c49d2b4817fa5b8901c1c6a280c60c8175d5d6b",
+    "writer": "9c5fe18ef18f1bddd875b49d781c80e2d3adbabf",
+    "data": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+  },
+  "results": [
+    {
+      "height": 3,
+      "diameter": 20,
+      "circles": 4,
+      "cutLines": 4,
+      "lengthMm": 1900,
+      "massKg": 18.742741771316705,
+      "editedRadiusMm": 11
+    },
+    {
+      "height": 3.2,
+      "diameter": 16,
+      "circles": 4,
+      "cutLines": 4,
+      "lengthMm": 1900,
+      "massKg": 11.995354733642692,
+      "editedRadiusMm": 9
+    }
+  ],
+  "originalFailure": "First independent DXF edit harness replaced a TEXT height rather than circle radius for D16; scoped edit to first CIRCLE, no acceptance threshold or production geometry change.",
+  "limitations": [
+    "No native CAD application used; group-code coordinates and radius edit/reparse only",
+    "No IFC, transverse links, anchorage or approval",
+    "Prior CI 49585082745 platform-plan failed on four unrelated WP-016 files; verify skipped."
+  ]
+}

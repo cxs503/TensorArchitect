@@ -1,0 +1,71 @@
+{
+  "scope": "Public synthetic local-to-world nominal cage geometry replay, not full coupled wrapper or engineering approval",
+  "claim": 7744584518,
+  "main": "b4043c66aeebef507fedbb92a2c787c034c7eb47",
+  "fixedHead": "1e71ca8307424c08330bd33fe9f398bdc3220887",
+  "actualExecution": "Isolated V8 executed actual fixed remote longitudinal bar, closed hoop, link station, link clearance and production data validation sources and new pure geometry function. UTF8 encoder supplied for isolate. Two positive cases, independent analytic ring length/mass, transformed station and oriented closed mesh edges, and three fail-closed negatives.",
+  "outcomes": [
+    {
+      "d": 20,
+      "pitch": 200,
+      "rings": 10,
+      "ringLengthMm": 1357.0796326794896,
+      "ringMassKg": 0.8366905631060857,
+      "hoopMassKg": 8.366905631060854,
+      "longitudinalMassKg": 18.742741771316705,
+      "minConservativeGapMm": 9.90751991199384,
+      "meshVertices": 7040,
+      "meshTriangles": 14080,
+      "stationsMm": [
+        100,
+        300,
+        500,
+        700,
+        900,
+        1100,
+        1300,
+        1500,
+        1700,
+        1900
+      ]
+    },
+    {
+      "d": 16,
+      "pitch": 150,
+      "rings": 13,
+      "ringLengthMm": 1357.0796326794896,
+      "ringMassKg": 0.8366905631060857,
+      "hoopMassKg": 10.87697732037911,
+      "longitudinalMassKg": 11.995354733642692,
+      "minConservativeGapMm": 11.90751991199384,
+      "meshVertices": 9152,
+      "meshTriangles": 18304,
+      "stationsMm": [
+        100,
+        250,
+        400,
+        550,
+        700,
+        850,
+        1000,
+        1150,
+        1300,
+        1450,
+        1600,
+        1750,
+        1900
+      ]
+    }
+  ],
+  "negativeCases": [
+    "bar-not-enclosed-with-clearance",
+    "link-bar-clearance-not-demonstrated",
+    "station-spacing"
+  ],
+  "limitations": [
+    "Full async coupled test authored, not locally executed. Geometry from explicit synthetic straight-bar inputs, not new four-storey solve.",
+    "No shear/torsion, confinement, anchorage, code approval, native CAD/IFC receiving or adoption.",
+    "Tool-call limit interrupted first batch after actual calculation; separate blob/commit transaction retains recorded outputs. Full meshes not persisted.",
+    "CI 49598407593 failed platform-plan on seven unrelated WP-016 paths; verify skipped. Root registration unchanged. Integration owner refresh exact baseline."
+  ]
+}
