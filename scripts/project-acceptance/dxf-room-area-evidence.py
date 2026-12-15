@@ -12,7 +12,7 @@ import math
 from pathlib import Path
 import re
 
-from shapely.geometry import Polygon, box
+from shapely.geometry import LineString, Polygon, box, mapping
 
 _spec = importlib.util.spec_from_file_location('room_labels', Path(__file__).with_name('dxf-room-label-review.py'))
 _labels = importlib.util.module_from_spec(_spec)
@@ -57,6 +57,37 @@ def file_ref(root, ref):
     if path.parent != root:
         raise ValueError('Sidecar outside manifest directory')
     return path, ref['sha256']
+
+
+def adjacency(a, b, first, second, overlap):
+    """Exact projected contact, with source-edge witnesses; never infer a wall or door."""
+    if overlap > 0:
+        return None
+    contact = a.boundary.intersection(b.boundary)
+    if contact.is_empty:
+        return None
+    outer = a.exterior.intersection(b.exterior)
+    shared = outer.length
+    hole = max(0., contact.length - shared)
+    def witnesses(row):
+        result = []
+        for index, ring in enumerate(row['boundary']['rings']):
+            for edge in ring['edges']:
+                line = LineString(edge['candidateEndpoints'])
+                part = line.intersection(contact)
+                if not part.is_empty:
+                    result.append({'ringIndex': index, 'handlePath': edge['handlePath'],
+                                   'segmentIndex': edge['segmentIndex'],
+                                   'nativeSegmentInterval': edge.get('nativeSegmentInterval', [0, 1]),
+                                   'contactLengthM': part.length})
+        return result
+    return {'kind': 'outer-edge-contact' if shared > TOL else 'hole-edge-contact' if hole > TOL else 'point-or-subtolerance-contact',
+            'outerContactLengthM': shared, 'holeContactLengthM': hole,
+            'contactGeometryUVMetres': mapping(contact),
+            'roomIds': [first['roomId'], second['roomId']], 'levelId': first['levelId'],
+            'frameId': first['frameId'], 'projectionEvidenceSHA256': first['projectionEvidenceSHA256'],
+            'boundarySelectionSHA256s': [first['boundarySelectionSHA256'], second['boundarySelectionSHA256']],
+            'sourceEdges': [witnesses(first), witnesses(second)], 'physicalConnectivityConfirmed': False}
 
 
 def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha256=None):
@@ -173,10 +204,14 @@ def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha2
     for (_, role, _), indexes in identities.items():
         if len(indexes) > 1:
             for i in indexes: rows[i]['issues'].append('duplicate-same-level-' + role)
+    room_contacts = []
     for i, a in shapes.items():
         for j, b in shapes.items():
             if i >= j or rows[i]['levelId'] != rows[j]['levelId']: continue
             overlap = a.intersection(b).area
+            candidate_contact = adjacency(a, b, rows[i], rows[j], overlap)
+            if candidate_contact is not None:
+                room_contacts.append(candidate_contact)
             if overlap > TOL * TOL:
                 for k, other in ((i,j),(j,i)):
                     rows[k]['issues'].append('overlapping-room-candidate')
@@ -185,7 +220,7 @@ def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha2
         row['selectedEvidenceConsistent'] = not row['issues']
         row.update(candidateOnly=True, intakeReady=False, engineeringApproved=False)
     return {'sourceSHA256': source_binding[0], 'unitEvidenceSHA256': source_binding[1],
-            'manifestSHA256': manifest_sha256, 'rooms': rows,
+            'manifestSHA256': manifest_sha256, 'rooms': rows, 'roomContacts': room_contacts,
             'consistentRoomCount': sum(r['selectedEvidenceConsistent'] for r in rows),
             'candidateOnly': True, 'reviewStatus': 'pending', 'intakeReady': False, 'engineeringApproved': False,
             'scope': 'explicit selected main-plan regions, single-point TEXT/ATTRIB and literal m2; no inferred floor, text glyph extent, room use, or BIM approval'}
