@@ -299,3 +299,40 @@ test('actual coupled candidate cage regenerated with revised building and steel,
   assert.equal(blocked.status,'blocked-biaxial');assert.equal(blocked.cage,null);prior={reviewed,binding:q.bindingSHA256};
  }
 });
+
+import {screenReviewedHoopPitch,buildReviewedCoupledScreenedCage} from '../../dist/core/structural-detailing/rc-reviewed-coupled-hoop-screen.js';
+function screenedHoopInputs(){
+ const source='Public synthetic explicit ideal model',hoops=cageHoopInput();
+ delete hoops.stations.zones;
+ return {hoops,mechanics:{effectiveCellAreaMm2:100000,leverArmXmm:300,leverArmYmm:300,steelYieldMPa:400,effectiveSteelStressMPa:200,cotTheta:1,geometrySource:source,steelSource:source,applicabilitySource:source},candidates:[400,250,200,150].map(p=>({id:'P'+p,maximumPitchUm:p*1000,source}))};
+}
+test('same-case signed hoop screening selects actual pitch and preserves end-distance refusal',()=>{
+ const g=cageFixture(),{hoops,mechanics,candidates}=screenedHoopInputs(),digest='a'.repeat(64);
+ const check=(V,compressionTop='+z')=>({objectId:g.hostId,status:'partial-uniaxial-check',compressionTop,actions:[{id:'a',combinationId:'G',end:'from',nodeId:'n1',frameActionsSI:{Vy:V,Vz:0,T:2000}},{id:'b',combinationId:'Q',end:'to',nodeId:'n2',frameActionsSI:{Vy:0,Vz:-V/2,T:-1000}}]});
+ const run=(v,top='+z',m=mechanics,h=hoops)=>screenReviewedHoopPitch(g,check(v,top),h,m,candidates,digest);
+ const a=run(40000),b=run(30000),q=run(40000,'+y'),bad=run(100000);
+ assert.equal(a.selectedCandidateId,'P200');assert.equal(b.selectedCandidateId,'P250');
+ assert.ok(Math.abs(a.pitchLimitMm-Math.PI*25*200/(40000/600+10))<1e-9);
+ assert.deepEqual([q.cases[0].VxN,q.cases[0].VyN,q.cases[0].torqueNmm],[0,40000,2000000]);
+ for(const [axis,xy] of [['-z',[-40000,0]],['-y',[0,-40000]]]){const k=run(40000,axis);assert.deepEqual([k.cases[0].VxN,k.cases[0].VyN],xy);}
+ assert.equal(bad.selectedCandidateId,null);assert.ok(bad.trials.every(v=>v.effectivePitchUm>=200000));
+ assert.throws(()=>run(40000,'+z',{...mechanics,effectiveCellAreaMm2:130000}),/exceeds/);
+ assert.throws(()=>run(40000,'+z',{...mechanics,leverArmXmm:351}),/exceeds/);
+ assert.throws(()=>run(40000,'+z',mechanics,cageHoopInput()),/station zones/);
+});
+test('actual coupled member and selected cage have identical screened station layout and revision',async()=>{
+ let prior;
+ for(const [height,revision,diameter] of [[3,1,20],[3.2,2,16]]){
+  const {audit,request}=await extendedFourStorey(height,revision),combined=await solveMultiSurfaceLoadCombinations(request),{reviewed,current}=await reviewedForRc(audit,combined);
+  const input={longitudinal:explicitBars(diameter),...screenedHoopInputs()},q=await buildReviewedCoupledScreenedCage(reviewed,current,input);
+  assert.equal(q.status,'conditional-screened-cage-candidate');assert.equal(q.engineeringApproved,false);assert.equal(q.sourceRevision,revision);
+  const trial=q.screen.trials.find(t=>t.id===q.screen.selectedCandidateId);
+  assert.deepEqual(q.cage.layout.stationsUm,trial.layout.stationsUm);assert.equal(q.screen.cases.length,q.longitudinal.sectionCheck.actions.length);
+  assert.equal(q.bindingSHA256,await hashJSON(q.binding));assert.ok(q.scheduleCSV.includes(q.bindingSHA256));
+  if(prior){assert.notEqual(q.bindingSHA256,prior.binding);await assert.rejects(()=>buildReviewedCoupledScreenedCage(prior.reviewed,current,input),/Stale/);}
+  const impossible=structuredClone(input);impossible.mechanics.effectiveSteelStressMPa=.001;
+  const blocked=await buildReviewedCoupledScreenedCage(reviewed,current,impossible);
+  assert.equal(blocked.status,'no-demonstrated-hoop-candidate');assert.equal(blocked.cage,null);assert.deepEqual(blocked.schedule,[]);
+  prior={reviewed,binding:q.bindingSHA256};
+ }
+});
