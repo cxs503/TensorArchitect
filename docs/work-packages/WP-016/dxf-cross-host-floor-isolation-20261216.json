@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-16",
+  "claims": [
+    "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7751454652",
+    "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7751469257"
+  ],
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "base": "a95cc020b3be20508f407ced9c8232b580f1f818",
+  "parent": "072376d14996bc42b9f83f6dc0e564c71f2ccd5b",
+  "scope": "Synthetic explicit partial floor admission through existing DXF review and editable BIM/IFC/DXF delivery. Only empty plans of unadmitted floors may be omitted; all selected object drawing links, other empty-view refusals and complete admission strictness retained. No engineering approval.",
+  "failedExecution": [
+    "Exact previous PR CI 49647565845: validation artifact 16930132849 CRC passed, 2695/2696 TAP, only structural signed zero assertion; PR394 CI 49656221941 five technical jobs passed, not merged at inspection.",
+    "Initial archive run missing dist/vendor/earcut.js; restored original bytes from same public workbench artifact, original floor regression 1/1 passed.",
+    "Extended test before adapter fix: independent explicit F1-only admission failed EmptyDrawingView on L01 plan; no delivery."
+  ],
+  "execution": {
+    "archive": "PR394 public workbench artifact 16934829702 outer and inner source ZIP CRC passed. Applied original PR395 source/test patch and matched both exact head blobs. Nine direct/transitive CAD dependency/test base blobs and three receiving base blobs matched exact main. Native Git DNS failed exit 128; not a full exact checkout; local combination includes structural PR394.",
+    "environment": "Node22.16.0, Python3.13.5",
+    "tests": {
+      "test_dxf_room_wall_opening_review.py": 5,
+      "test_dxf_room_wall_face_review.py": 4,
+      "test_dxf_opening_span_review.py": 5,
+      "test_dxf_boundary_candidates.py": 12,
+      "test_dxf_reviewed_floor_delivery.py": 1,
+      "test_dxf_reviewed_shared_wall_delivery.py": 1,
+      "test_dxf_reviewed_subsegment_delivery.py": 2,
+      "test_dxf_reviewed_floor_production_handoff.py": 1
+    },
+    "planning": "npm run plan:check and npm run plan:render -- --check passed on archive, PR scope/full CI pending.",
+    "structuralReplay": "15/15 reviewed-coupled-member-demands.test.mjs on archive with PR394 and original PR395 CAD patch; not this PR's exact full CI."
+  },
+  "fixture": {
+    "conflictMetres": 0.7,
+    "conflictingTwoFloorDeliveryRefused": true,
+    "failedRunDirectoryAbsent": true,
+    "independentF1Objects": 6,
+    "omittedPlan": "L01",
+    "omissionInIndexAndManifest": true,
+    "repairedIntervalMetres": [
+      3,
+      4
+    ],
+    "repairedExplicitObjects": 12,
+    "repairedDoorAreaM2": 2.52,
+    "repairedWallNetVolumeM3": 3.216,
+    "duplicateHostAndOpeningExplicitlyOmitted": true,
+    "originalSourcePreserved": true,
+    "staleBindingRefused": true,
+    "completeAdmissionNoOmissions": true,
+    "engineeringApproved": false
+  },
+  "testedBlobs": {
+    "dist/core/source-adapters/reviewed-floor-delivery.js": "a2ab5d6cf8d4a93334829154e4f337958e43fe38",
+    "tests/project-acceptance/test_dxf_reviewed_floor_delivery.py": "e6189c849c1a6d54ee09f9317944e2ccd8fcd189"
+  },
+  "limitations": [
+    "No automatic retry or partial result from a failed all-floor transaction; separate explicit admission required.",
+    "Unadmitted duplicate wall remains unresolved; quantities are selected candidate values only.",
+    "Original 37-path 526885-byte backlog not recovered or represented by new implementation; no private data, merge, deployment or real receiving."
+  ]
+}
