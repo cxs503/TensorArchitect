@@ -250,13 +250,15 @@ export function buildingIFCRegistry(input){
 }
 // Legacy reconstruction is only used to validate an existing native IFC graph.
 export function exportBuildingIFC(input,options={}){return buildBuildingIFC(input,options,false);}
-export function reconstructLegacyBuildingIFCForValidation(input,options={}){return buildBuildingIFC(input,options,true);}
-function buildBuildingIFC(input,{createdAt=new Date().toISOString()}={},legacyReviewQuantities) {
+export function reconstructLegacyBuildingIFCForValidation(input,options={},legacyReviewQuantities=true){return buildBuildingIFC(input,options,legacyReviewQuantities,true);}
+function buildBuildingIFC(input,{createdAt=new Date().toISOString()}={},legacyReviewQuantities,legacyPointPrecision=false) {
   if(typeof createdAt!=='string'||!Number.isFinite(Date.parse(createdAt)))throw new TypeError('IFC 导出时间无效。');
   const ctx=context(input),p=ctx.project,rows=[],guids=new Set(),ref=id=>'#'+id,tuple=items=>'('+items.map(ref).join(',')+')';
   const add=(type,...args)=>{rows.push('#'+(rows.length+1)+'='+type.toUpperCase()+'('+args.join(',')+');');return rows.length;};
   const guid=key=>{const value=ifcGuid(p.id+':'+key);if(guids.has(value))throw new Error('IFC 标识符重复。');guids.add(value);return stepText(value);};
-  const pt=(...xyz)=>add('IfcCartesianPoint','('+xyz.map(real).join(',')+')'), dir=(...xyz)=>add('IfcDirection','('+xyz.map(real).join(',')+')');
+  const precisePoints=Boolean(p.bim&&!legacyPointPrecision);
+  const pointReal=value=>{if(!Number.isFinite(value))throw new TypeError('非有限 IFC 坐标');const v=Number(value.toFixed(12)).toString();return /[.Ee]/.test(v)?v:v+'.';};
+  const pt=(...xyz)=>add('IfcCartesianPoint','('+xyz.map(precisePoints?pointReal:real).join(',')+')'), dir=(...xyz)=>add('IfcDirection','('+xyz.map(real).join(',')+')');
   const up=dir(0,0,1),east=dir(1,0,0),origin=pt(0,0,0),axes=add('IfcAxis2Placement3D',ref(origin),ref(up),ref(east));
   const northRadians=p.site.northDegrees*Math.PI/180,north=dir(Math.sin(northRadians),Math.cos(northRadians)),contextId=add('IfcGeometricRepresentationContext','$',stepText('Model'),'3','0.000001',ref(axes),ref(north));
   const unitList=[add('IfcSIUnit','*','.LENGTHUNIT.','$','.METRE.'),add('IfcSIUnit','*','.AREAUNIT.','$','.SQUARE_METRE.'),add('IfcSIUnit','*','.VOLUMEUNIT.','$','.CUBIC_METRE.'),add('IfcSIUnit','*','.PLANEANGLEUNIT.','$','.RADIAN.')];
@@ -317,7 +319,7 @@ function buildBuildingIFC(input,{createdAt=new Date().toISOString()}={},legacyRe
   }
   for(const w of p.walls){const l=levelRefs.get(w.levelId),f=wallFrame(w),place=placement(l.place,w.x1,w.y1,0,f.ux,f.uy),id=add('IfcWall',guid('wall:'+w.id),'$',stepText(w.name),'$',stepText(w.kind),ref(place),ref(shape(f.length,w.thickness,w.height,f.length/2,0)),stepText(w.id),'.STANDARD.');wallRefs.set(w.id,{id,place});contained.get(w.levelId).push(id);}
   for(const o of p.openings){const w=ctx.walls.get(o.wallId),host=wallRefs.get(w.id),place=placement(host.place,o.offset,0,o.sill),opening=add('IfcOpeningElement',guid('void:'+o.id),'$',stepText('Opening '+o.id),'$','$',ref(place),ref(shape(o.width,w.thickness+.02,o.height,o.width/2,0)),stepText('void-'+o.id),'.OPENING.');add('IfcRelVoidsElement',guid('void-rel:'+o.id),'$','$','$',ref(host.id),ref(opening));const fillPlace=placement(place),fillShape=shape(o.width,Math.min(.05,w.thickness/4),o.height,o.width/2,0),id=add(o.kind==='door'?'IfcDoor':'IfcWindow',guid('fill:'+o.id),'$',stepText(o.name),stepText('Schematic closed panel; frame, hardware and operation not designed.'),'$',ref(fillPlace),ref(fillShape),stepText(o.id),real(o.height),real(o.width),o.kind==='door'?'.DOOR.':'.WINDOW.','.NOTDEFINED.','$');add('IfcRelFillsElement',guid('fill-rel:'+o.id),'$','$','$',ref(opening),ref(id));contained.get(w.levelId).push(id);}
-  if(p.bim)appendBimIFC({p,ctx,rows,add,guid,ref,tuple,pt,dir,up,east,axes,contextId,projectId,levelRefs,contained,placement,slabRefs,reviewOnly,diagnosticQuantities,hasReviewSets:()=>reviewSetCount>0});
+  if(p.bim)appendBimIFC({p,ctx,rows,add,guid,ref,tuple,pt,dir,up,east,axes,contextId,projectId,levelRefs,contained,placement,slabRefs,reviewOnly,diagnosticQuantities,precisePoints,hasReviewSets:()=>reviewSetCount>0});
   for(const {stair,flight} of deferredStairVoids){const o=stair.opening,host=slabRefs.get(o.slabId);if(!host)throw new RangeError('楼梯实际 IFC 楼板宿主不存在 '+o.slabId);add('IfcRelConnectsElements',guid('stair-connect-floor:'+stair.id),'$','$','$','$',ref(flight),ref(host.id));const holePlace=placement(host.place,o.x,o.y,-.01),hole=add('IfcOpeningElement',guid(o.id),'$',stepText(o.id),stepText('Explicit stair void in authored polygon slab.'),'$',ref(holePlace),ref(shape(o.width,o.depth,o.thickness+.02)),stepText(o.id),'.OPENING.');add('IfcRelVoidsElement',guid('stair-void-rel:'+o.id),'$','$','$',ref(host.id),ref(hole));}
   for(const [levelId,ids] of contained)containment(levelRefs.get(levelId).id,ids,levelId);
   return "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('TensorArchitect building coordination draft'),'2;1');\nFILE_NAME('building.ifc',"+stepText(new Date(createdAt).toISOString())+",(''),(''),'TensorArchitect "+(p.bim?'0.10.0':VERSION)+"','TensorArchitect','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n"+rows.join('\n')+'\nENDSEC;\nEND-ISO-10303-21;\n';
@@ -325,7 +327,7 @@ function buildBuildingIFC(input,{createdAt=new Date().toISOString()}={},legacyRe
 
 /** IFC4 semantic/geometry extension; the v1 writer above stays byte-compatible. */
 function appendBimIFC(w){
-  const {p,ctx,rows,add,guid,ref,tuple,pt,dir,up,east,axes,contextId,projectId,levelRefs,contained,placement,slabRefs,reviewOnly,diagnosticQuantities,hasReviewSets}=w,bim=p.bim;
+  const {p,ctx,rows,add,guid,ref,tuple,pt,dir,up,east,axes,contextId,projectId,levelRefs,contained,placement,slabRefs,reviewOnly,diagnosticQuantities,precisePoints,hasReviewSets}=w,bim=p.bim;
   const classes=new Map(BIM_CATEGORIES.map(c=>[c.id,c.ifcClass])),materials=new Map(),typeSources=byId(bim.types),typeRefs=new Map(),typeGroups=new Map(),systemRefs=new Map(),classificationSources=new Map(),classificationRefs=new Map(),unitRefs=new Map(),objectRefs=new Map(),geomQuantities=new Map();
   const entryByGuid=new Map(buildingIFCRegistry(p).map(e=>[e.ifcGuid,e]));
   for(const row of rows){const match=row.match(/^#(\d+)=(IFC[A-Z0-9]+)\('([0-3][0-9A-Za-z_$]{21})'/);if(match&&entryByGuid.has(match[3]))objectRefs.set(entryByGuid.get(match[3]).objectId,Number(match[1]));}
@@ -479,7 +481,7 @@ function appendBimIFC(w){
   for(const t of bim.types)if(![...typeGroups.values()].some(group=>group.sourceId===t.id))typeRef(t,classes.get(t.category));
   for(const [type,group] of typeGroups)if(group.objects.length)add('IfcRelDefinesByType',guid('bim-type-rel:'+group.key),'$','$','$',tuple(group.objects),ref(type));
   for(const [key,system] of systemRefs)if(system.objects.length)add('IfcRelAssignsToGroup',guid('bim-system-rel:'+key),'$','$','$',tuple(system.objects),'$',ref(system.id));
-  const roundtrip=add('IfcPropertySet',guid('bim-roundtrip'),'$',stepText('TA_InternalRoundtrip'),stepText('The importer validates actual IFC entities against this native source; the source alone is not acceptance evidence.'),tuple([property('SchemaVersion','number',2),property('CanonicalProject','text',JSON.stringify(p)),property('DerivedStairs','text',JSON.stringify(ctx.stairs)),...(hasReviewSets()?[property('ReviewGeometryPolicy','text','diagnostic-properties-v1')]:[])]));attachSet(projectId,roundtrip,'roundtrip');
+  const roundtrip=add('IfcPropertySet',guid('bim-roundtrip'),'$',stepText('TA_InternalRoundtrip'),stepText('The importer validates actual IFC entities against this native source; the source alone is not acceptance evidence.'),tuple([property('SchemaVersion','number',2),property('CanonicalProject','text',JSON.stringify(p)),property('DerivedStairs','text',JSON.stringify(ctx.stairs)),...(hasReviewSets()?[property('ReviewGeometryPolicy','text','diagnostic-properties-v1')]:[]),...(precisePoints?[property('CartesianPointPrecisionPolicy','text','decimal12-v1')]:[])]));attachSet(projectId,roundtrip,'roundtrip');
 }
 
 async function digest(value){const bytes=typeof value==='string'?encoder.encode(value):value;return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('');}
