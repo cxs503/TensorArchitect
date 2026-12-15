@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-16",
+  "base": "bec759272e6ec646f9340b551471c9d904af6405",
+  "claim": "#54 comment 7748193698",
+  "scope": "WP-007/016 REQ-003/004/006/029 SCN-003/006; explicitly selected synthetic multilayer DXF; new implementation, not historical source recovery",
+  "archive": {
+    "artifactId": 16915060639,
+    "outerAndInnerCRC": "pass",
+    "kind": "isolated source archive, not a native git worktree",
+    "matchedRelevantBaseBlobs": 5
+  },
+  "baseCI": {
+    "runId": 49628731442,
+    "validationArtifactId": 16924602730,
+    "crc": "pass",
+    "tests": 2693,
+    "passed": 2692,
+    "failed": 1,
+    "failure": "tests/structural/reviewed-coupled-member-demands.test.mjs:309: signed hoop screening, actual -0 vs expected 0; structural and integration owner scope, unchanged"
+  },
+  "localTestedBlobs": {
+    "scripts/project-acceptance/dxf-room-area-evidence.py": "810d6ecf8c2eb58f2f196630b26c2f1ef54c477a",
+    "tests/project-acceptance/test_dxf_room_area_evidence.py": "33d7ed3143bef55f79b2ad1816420d440ce8cf54"
+  },
+  "commands": [
+    "python -m unittest discover -s tests/project-acceptance -p test_dxf_room_area_evidence.py",
+    "same discover for test_dxf_annotation_topology_review.py, test_dxf_spatial_candidates.py, test_dxf_boundary_candidates.py, test_dxf_room_label_review.py",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "before": {
+    "passed": 8,
+    "failed": 2,
+    "failures": [
+      "rejected room labels empty instead of area/name/number",
+      "reused label with failed boundary not flagged: consistent count 3 instead of 2"
+    ]
+  },
+  "after": {
+    "roomArea": "10/10",
+    "annotation": "6/6",
+    "spatial": "7/7",
+    "boundary": "12/12",
+    "label": "6/6",
+    "total": "41/41",
+    "plan": "archive checks passed; no PR scope or exact integrated CI"
+  },
+  "observations": {
+    "rooms": 4,
+    "levels": 2,
+    "rejectedRoomRetainedRoles": [
+      "area",
+      "name",
+      "number"
+    ],
+    "repairedNetAreaM2": 47,
+    "consistentAfterOrdinaryRejection": 3,
+    "consistentAfterSharedLabelConflict": 2,
+    "consistentAfterActualBinaryDXFRepairReopen": 4,
+    "staleBindingRejected": true,
+    "missingLabelRecorded": true,
+    "areaNotAssignedWithoutBoundary": true
+  },
+  "gate": {
+    "candidateOnly": true,
+    "intakeReady": false,
+    "engineeringApproved": false,
+    "productionIntegrated": false,
+    "realReceiving": false,
+    "fullCI": "pending"
+  },
+  "limits": "Explicit selected labels only; no inferred closure, semantic room approval, physical wall/door verification or formal quantity; no private data or shared registration changes."
+}

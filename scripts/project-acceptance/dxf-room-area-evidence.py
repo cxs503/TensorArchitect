@@ -129,6 +129,13 @@ def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha2
                    'projectionEvidenceSHA256': psha, 'issues': [], 'labels': {}}
             rows.append(row)
             idx = len(rows) - 1
+            selected = {}
+            for role in ('area', 'name', 'number'):
+                path = room[role + 'Path']
+                if not isinstance(path, list) or not 1 <= len(path) <= 33 or any(not isinstance(h, str) or not re.fullmatch('[0-9A-F]{1,32}', h) for h in path):
+                    raise ValueError('Invalid canonical label instance path')
+                selected[role] = path
+                used_labels.setdefault(tuple(path), []).append(idx)
             # Preserve failed room selections without suppressing independent rooms.
             try:
                 b, spatial = _boundary.inspect_with_spatial(source, boundary, bsha, projection, psha, unit_evidence, evidence_sha256)
@@ -137,6 +144,23 @@ def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha2
                 if 'binding' in str(exc).lower() or 'sha256' in str(exc).lower():
                     raise
                 row['issues'].append('boundary-rejected'); row['boundaryError'] = str(exc)
+                # Re-read source evidence independently of the rejected ring. No area
+                # or anchor membership can be assigned without an actual boundary.
+                spatial = _boundary._spatial.inspect(source, unit_evidence, evidence_sha256, projection, psha)
+                if (spatial['sourceSHA256'], spatial['unitEvidenceSHA256']) != source_binding or spatial['projectionEvidence']['frameId'] != fid or spatial['projectionEvidenceSHA256'] != psha:
+                    raise ValueError('Room manifest source or frame binding mismatch')
+                records = {tuple(e['handlePath']): e for e in spatial['records']}
+                omissions = {tuple(e['handlePath']): e for e in spatial['omissions']}
+                for role, path in selected.items():
+                    key = tuple(path)
+                    record = records.get(key)
+                    issues = ['boundary-unavailable']
+                    if record is None or record['type'] not in (('TEXT', 'ATTRIB', 'MTEXT') if role == 'area' else ('TEXT', 'ATTRIB')):
+                        issues.append('missing-or-unsupported-label')
+                    elif record.get('hiddenOrUnresolvedDisplay') or record.get('invisible'):
+                        issues.append('hidden-or-unresolved-display')
+                    row['labels'][role] = {'handlePath': path, 'sourceRecord': record if record is not None else omissions.get(key), 'issues': issues}
+                    row['issues'].extend(role + ':' + issue for issue in issues)
                 continue
             if (b['sourceSHA256'], b['unitEvidenceSHA256']) != source_binding or b['projectionEvidence']['frameId'] != fid:
                 raise ValueError('Room manifest source or frame binding mismatch')
@@ -160,12 +184,8 @@ def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha2
                     used_edges.setdefault((path, edge['segmentIndex']), set()).add(idx)
                     if records[path].get('hiddenOrUnresolvedDisplay') and 'hidden-or-unresolved-boundary' not in row['issues']:
                         row['issues'].append('hidden-or-unresolved-boundary')
-            for role in ('area', 'name', 'number'):
-                path = room[role + 'Path']
-                if not isinstance(path, list) or not 1 <= len(path) <= 33 or any(not isinstance(h, str) or not re.fullmatch('[0-9A-F]{1,32}', h) for h in path):
-                    raise ValueError('Invalid canonical label instance path')
+            for role, path in selected.items():
                 key = tuple(path)
-                used_labels.setdefault(key, []).append(idx)
                 record = records.get(key)
                 label = {'handlePath': path, 'sourceRecord': record if record is not None else omissions.get(key), 'issues': []}
                 row['labels'][role] = label
