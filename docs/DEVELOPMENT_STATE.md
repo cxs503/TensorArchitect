@@ -649,3 +649,7 @@ WP-001/015/018; REQ-035/021/024/027; SCN-013/003. Main 70ac39265b3746151d78145c6
 ## Pending space from paired door returns and wall geometry (2026-12-15)
 
 Integration claim #373. WP-007/016, REQ-003/004/006/028/029, SCN-002/003/006. Against 938f5f1efe60db35480da582bfd2af7ab2d4b34a, the new local handoff recomputes a selected DXF room face and binds it to the exact project and floor. It creates a separate editable pending model, review DXF/SVG, IFC and receipts. A door symbol corroborates the opening, without creating a hosted door. Area is checked after recovery. No area polyline repair, inferred quantities or professional approval. See `docs/work-packages/WP-016/dxf-jamb-room-review-20261215.json` for the executable synthetic fixture and commands. 136 DXF tests and 2,649 Node tests passed locally. Next extend support to other explicitly evidenced opening types and connect reviewed selections to the intake UI. Existing tasks need explicit rebinding after geometry changes.
+
+## Verify actual integrated room files in release evidence (2026-12-15)
+
+WP-001/006/012, #371 comment 7735738300. The post-build count assertion on merged #372 retained its old value after delivery grew. Check 27 existing members plus all six room drawings, the independent page IDs, uniqueness and every exported digest and byte count. Local integrated ZIP and negative checks are recorded in docs/work-packages/WP-006/room-source-gate-20261215.json. No new release, permission change, gate exemption or engineering approval. Check exact PR CI next.
