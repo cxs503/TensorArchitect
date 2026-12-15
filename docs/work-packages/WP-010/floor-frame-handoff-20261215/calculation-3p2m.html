@@ -1,0 +1,540 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PUBLIC-FRAME 三维杆系计算书</title><style>body{font:14px/1.5 system-ui,sans-serif;max-width:1180px;margin:auto;padding:28px;color:#172f3b}h1,h2{color:#16495a}table{border-collapse:collapse;width:100%;font-size:12px;margin:16px 0;table-layout:auto}th,td{border:1px solid #cad9df;padding:7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#edf3f5}.state{padding:10px;background:#fff4db;border-left:4px solid #a66d13}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:#f4f6f7;padding:16px}@media print{body{padding:0;font-size:10pt}.case{break-before:page}table{font-size:8pt}tr{break-inside:avoid}h2{break-after:avoid}a{color:inherit}}</style></head><body><h1>PUBLIC-FRAME — 三维杆系静力计算书</h1><p class="state">计算状态：calculated。本计算书未作规范合格、配筋或施工签发结论。</p>
+<table><thead><tr><th>记录</th><th>内容</th></tr></thead><tbody><tr><td>模型 ID</td><td>PUBLIC-FRAME</td></tr><tr><td>输入变化摘要</td><td>fnv1a64:5bcfbc3b85281bb3</td></tr><tr><td>源模型 SHA-256</td><td>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</td></tr><tr><td>源版本</td><td>2</td></tr><tr><td>依据</td><td>Synthetic explicit frame</td></tr><tr><td>单位</td><td>m / N / Pa / kg / rad；力矩 N·m</td></tr><tr><td>自由度顺序</td><td>ux, uy, uz, rx, ry, rz</td></tr><tr><td>局部端力顺序</td><td>FxI, FyI, FzI, MxI, MyI, MzI, FxJ, FyJ, FzJ, MxJ, MyJ, MzJ</td></tr><tr><td>结果规模</td><td>10 节点，12 杆件，2 工况，1 组合</td></tr></tbody></table>
+<h2>模型、材料与边界</h2><table><thead><tr><th>材料</th><th>E (Pa)</th><th>G (Pa)</th><th>density (kg/m³)</th><th>来源</th></tr></thead><tbody><tr><td>MAT</td><td>200000000000</td><td>80000000000</td><td>7850</td><td>Synthetic</td></tr></tbody></table><table><thead><tr><th>截面</th><th>A (m²)</th><th>Iy (m⁴)</th><th>Iz (m⁴)</th><th>J (m⁴)</th><th>来源</th></tr></thead><tbody><tr><td>SEC</td><td>0.15</td><td>0.003125</td><td>0.001125</td><td>0.001</td><td>Synthetic</td></tr></tbody></table><table><thead><tr><th>节点</th><th>坐标 (m)</th><th>约束 ux/uy/uz/rx/ry/rz</th><th>指定平移/转角 (m/rad)</th></tr></thead><tbody><tr><td>N00</td><td>0, 0, 0</td><td>固定/固定/固定/固定/固定/固定</td><td>0, 0, 0, 0, 0, 0</td></tr><tr><td>N01</td><td>4, 0, 0</td><td>固定/固定/固定/固定/固定/固定</td><td>0, 0, 0, 0, 0, 0</td></tr><tr><td>N10</td><td>0, 0, 3.2</td><td>自由/自由/自由/自由/自由/自由</td><td>0, 0, 0, 0, 0, 0</td></tr><tr><td>N11</td><td>4, 0, 3.2</td><td>自由/自由/自由/自由/自由/自由</td><td>0, 0, 0, 0, 0, 0</td></tr><tr><td>N20</td><td>0, 0, 6.4</td><td>自由/自由/自由/自由/自由/自由</td><td>0, 0, 0, 0, 0, 0</td></tr><tr><td>N21</td><td>4, 0, 6.4</td><td>自由/自由/自由/自由/自由/自由</td><td>0, 0, 0, 0, 0, 0</td></tr><tr><td>N30</td><td>0, 0, 9.6</td><td>自由/自由/自由/自由/自由/自由</td><td>0, 0, 0, 0, 0, 0</td></tr><tr><td>N31</td><td>4, 0, 9.6</td><td>自由/自由/自由/自由/自由/自由</td><td>0, 0, 0, 0, 0, 0</td></tr><tr><td>N40</td><td>0, 0, 12.8</td><td>自由/自由/自由/自由/自由/自由</td><td>0, 0, 0, 0, 0, 0</td></tr><tr><td>N41</td><td>4, 0, 12.8</td><td>自由/自由/自由/自由/自由/自由</td><td>0, 0, 0, 0, 0, 0</td></tr></tbody></table><table><thead><tr><th>杆件</th><th>I → J</th><th>材料/截面</th><th>localY 提示向量</th><th>BIM objectId</th></tr></thead><tbody><tr><td>M-C10</td><td>N00 → N10</td><td>MAT / SEC</td><td>0, 1, 0</td><td>C10</td></tr><tr><td>M-C11</td><td>N01 → N11</td><td>MAT / SEC</td><td>0, 1, 0</td><td>C11</td></tr><tr><td>M-B1</td><td>N10 → N11</td><td>MAT / SEC</td><td>0, 1, 0</td><td>B1</td></tr><tr><td>M-C20</td><td>N10 → N20</td><td>MAT / SEC</td><td>0, 1, 0</td><td>C20</td></tr><tr><td>M-C21</td><td>N11 → N21</td><td>MAT / SEC</td><td>0, 1, 0</td><td>C21</td></tr><tr><td>M-B2</td><td>N20 → N21</td><td>MAT / SEC</td><td>0, 1, 0</td><td>B2</td></tr><tr><td>M-C30</td><td>N20 → N30</td><td>MAT / SEC</td><td>0, 1, 0</td><td>C30</td></tr><tr><td>M-C31</td><td>N21 → N31</td><td>MAT / SEC</td><td>0, 1, 0</td><td>C31</td></tr><tr><td>M-B3</td><td>N30 → N31</td><td>MAT / SEC</td><td>0, 1, 0</td><td>B3</td></tr><tr><td>M-C40</td><td>N30 → N40</td><td>MAT / SEC</td><td>0, 1, 0</td><td>C40</td></tr><tr><td>M-C41</td><td>N31 → N41</td><td>MAT / SEC</td><td>0, 1, 0</td><td>C41</td></tr><tr><td>M-B4</td><td>N40 → N41</td><td>MAT / SEC</td><td>0, 1, 0</td><td>B4</td></tr></tbody></table>
+<h2>工况与显式组合</h2><table><thead><tr><th>工况</th><th>来源</th><th>节点载荷条目</th><th>均布载条目</th><th>重力加速度 (m/s²)</th></tr></thead><tbody><tr><td>G</td><td>Synthetic</td><td>2</td><td>0</td><td>未施加</td></tr><tr><td>Q</td><td>Synthetic</td><td>2</td><td>0</td><td>未施加</td></tr></tbody></table><table><thead><tr><th>组合</th><th>标签</th><th>表达式</th><th>来源</th></tr></thead><tbody><tr><td>GQ</td><td>other</td><td>1.25 × G + 1.5 × Q</td><td>Synthetic explicit factors</td></tr></tbody></table>
+<section class="case"><h2>G / G</h2><p>状态：solved；最大节点平移 0.0000042666667 m；最大采样平移 0.0000042666667 m。</p><table><thead><tr><th>检查</th><th>实际值</th></tr></thead><tbody><tr><td>自由 DOF 力相对残差</td><td>7.2759576e-16</td></tr><tr><td>自由 DOF 力矩相对残差</td><td>3.1784951e-13</td></tr><tr><td>整体力平衡 (N)</td><td>-1.8308874e-14, 0, 0</td></tr><tr><td>整体力矩平衡 (N·m)</td><td>0, -1.4551915e-11, 0</td></tr><tr><td>数值容差</td><td>1e-8</td></tr><tr><td>应变能 (J)</td><td>0.042666667</td></tr></tbody></table><table><thead><tr><th>节点</th><th>平移 (m)</th><th>转角 (rad)</th><th>反力 (N)</th><th>反力矩 (N·m)</th></tr></thead><tbody><tr><td>N00</td><td>0, 0, 0</td><td>0, 0, 0</td><td>-1.5649231e-14, 0, 10000</td><td>0, -6.6031641e-14, 0</td></tr><tr><td>N01</td><td>0, 0, 0</td><td>0, 0, 0</td><td>-2.6596424e-15, 0, 10000</td><td>0, -5.2122571e-14, 0</td></tr><tr><td>N10</td><td>4.0418613e-22, 0, -0.0000010666667</td><td>0, 2.098835e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N11</td><td>4.0374779e-22, 0, -0.0000010666667</td><td>0, 2.4507977e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N20</td><td>1.6015203e-21, 0, -0.0000021333333</td><td>0, 4.8674028e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N21</td><td>1.6036215e-21, 0, -0.0000021333333</td><td>0, 5.0655597e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N30</td><td>3.2091137e-21, 0, -0.0000032</td><td>0, 5.1741785e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N31</td><td>3.2132408e-21, 0, -0.0000032</td><td>0, 4.3430121e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N40</td><td>5.2181262e-21, 0, -0.0000042666667</td><td>0, 7.9273536e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N41</td><td>5.2150291e-21, 0, -0.0000042666667</td><td>0, 6.5332054e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr></tbody></table><table><thead><tr><th>杆件</th><th>局部 I 端 Fx/Fy/Fz (N)</th><th>局部 I 端 Mx/My/Mz (N·m)</th><th>局部 J 端 Fx/Fy/Fz (N)</th><th>局部 J 端 Mx/My/Mz (N·m)</th></tr></thead><tbody><tr><td>M-C10</td><td>10000, 0, 1.5649231e-14</td><td>0, -6.6031641e-14, 0</td><td>-10000, 0, -1.5649231e-14</td><td>0, 1.5954101e-14, 0</td></tr><tr><td>M-C11</td><td>10000, 0, 2.6596424e-15</td><td>0, -5.2122571e-14, 0</td><td>-10000, 0, -2.6596424e-15</td><td>0, 4.3611715e-14, 0</td></tr><tr><td>M-B1</td><td>3.287567e-15, 0, -5.9715269e-16</td><td>0, 1.974401e-14, 0</td><td>-3.287567e-15, 0, 5.9715269e-16</td><td>0, 1.106631e-14, 0</td></tr><tr><td>M-C20</td><td>10000, 0, 1.8936798e-14</td><td>0, -8.4372467e-14, 0</td><td>-10000, 0, -1.8936798e-14</td><td>0, 2.3774712e-14, 0</td></tr><tr><td>M-C21</td><td>10000, 0, -6.2792469e-16</td><td>0, -5.006489e-14, 0</td><td>-10000, 0, 6.2792469e-16</td><td>0, 5.2074249e-14, 0</td></tr><tr><td>M-B2</td><td>-1.5759165e-14, 0, -3.3458927e-14</td><td>0, 4.4611902e-14, 0</td><td>1.5759165e-14, 0, 3.3458927e-14</td><td>0, 8.9223804e-14, 0</td></tr><tr><td>M-C30</td><td>10000, 0, 2.152286e-16</td><td>0, -6.3360789e-15, 0</td><td>-10000, 0, -2.152286e-16</td><td>0, 5.6473474e-15, 0</td></tr><tr><td>M-C31</td><td>10000, 0, 2.3860414e-14</td><td>0, -2.4064405e-14, 0</td><td>-10000, 0, -2.3860414e-14</td><td>0, -5.228892e-14, 0</td></tr><tr><td>M-B3</td><td>-3.0953234e-14, 0, -1.0178935e-13</td><td>0, 2.4940597e-13, 0</td><td>3.0953234e-14, 0, 1.0178935e-13</td><td>0, 1.5775142e-13, 0</td></tr><tr><td>M-C40</td><td>10000, 0, -1.9965948e-14</td><td>0, -2.1827435e-14, 0</td><td>-10000, 0, 1.9965948e-14</td><td>0, 8.5718468e-14, 0</td></tr><tr><td>M-C41</td><td>10000, 0, 5.9874022e-14</td><td>0, -1.3857565e-13, 0</td><td>-10000, 0, -5.9874022e-14</td><td>0, -5.3021222e-14, 0</td></tr><tr><td>M-B4</td><td>2.3228188e-14, 0, -9.6278582e-14</td><td>0, 2.0416267e-13, 0</td><td>-2.3228188e-14, 0, 9.6278582e-14</td><td>0, 1.8095166e-13, 0</td></tr></tbody></table></section>
+<section class="case"><h2>Q / Q</h2><p>状态：solved；最大节点平移 0.0000017066667 m；最大采样平移 0.0000017066667 m。</p><table><thead><tr><th>检查</th><th>实际值</th></tr></thead><tbody><tr><td>自由 DOF 力相对残差</td><td>9.094947e-16</td></tr><tr><td>自由 DOF 力矩相对残差</td><td>1.5731411e-13</td></tr><tr><td>整体力平衡 (N)</td><td>2.3186425e-14, 0, 0</td></tr><tr><td>整体力矩平衡 (N·m)</td><td>0, -5.4569682e-12, 0</td></tr><tr><td>数值容差</td><td>1e-8</td></tr><tr><td>应变能 (J)</td><td>0.0068266667</td></tr></tbody></table><table><thead><tr><th>节点</th><th>平移 (m)</th><th>转角 (rad)</th><th>反力 (N)</th><th>反力矩 (N·m)</th></tr></thead><tbody><tr><td>N00</td><td>0, 0, 0</td><td>0, 0, 0</td><td>1.1863187e-14, 0, 4000</td><td>0, 7.2490644e-15, 0</td></tr><tr><td>N01</td><td>0, 0, 0</td><td>0, 0, 0</td><td>1.1323238e-14, 0, 4000</td><td>0, 6.6231234e-15, 0</td></tr><tr><td>N10</td><td>4.4277774e-23, 0, -4.2666667e-7</td><td>0, 6.0068018e-23, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N11</td><td>4.4687337e-23, 0, -4.2666667e-7</td><td>0, 5.8849575e-23, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N20</td><td>3.6790363e-22, 0, -8.5333333e-7</td><td>0, 1.8298041e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N21</td><td>3.6769305e-22, 0, -8.5333333e-7</td><td>0, 1.6556112e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N30</td><td>8.8529519e-22, 0, -0.00000128</td><td>0, 1.6666652e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N31</td><td>8.9171959e-22, 0, -0.00000128</td><td>0, 1.9530665e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N40</td><td>1.5484005e-21, 0, -0.0000017066667</td><td>0, 3.5914491e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N41</td><td>1.5427481e-21, 0, -0.0000017066667</td><td>0, 1.3066411e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr></tbody></table><table><thead><tr><th>杆件</th><th>局部 I 端 Fx/Fy/Fz (N)</th><th>局部 I 端 Mx/My/Mz (N·m)</th><th>局部 J 端 Fx/Fy/Fz (N)</th><th>局部 J 端 Mx/My/Mz (N·m)</th></tr></thead><tbody><tr><td>M-C10</td><td>4000, 0, -1.1863187e-14</td><td>0, 7.2490644e-15, 0</td><td>-4000, 0, 1.1863187e-14</td><td>0, 3.0713134e-14, 0</td></tr><tr><td>M-C11</td><td>4000, 0, -1.1323238e-14</td><td>0, 6.6231234e-15, 0</td><td>-4000, 0, 1.1323238e-14</td><td>0, 2.9611239e-14, 0</td></tr><tr><td>M-B1</td><td>-3.0717264e-15, 0, 7.523413e-15</td><td>0, -1.0031217e-14, 0</td><td>3.0717264e-15, 0, -7.523413e-15</td><td>0, -2.0062435e-14, 0</td></tr><tr><td>M-C20</td><td>4000, 0, -1.4934913e-14</td><td>0, -1.1046543e-16, 0</td><td>-4000, 0, 1.4934913e-14</td><td>0, 4.7902188e-14, 0</td></tr><tr><td>M-C21</td><td>4000, 0, -8.2515117e-15</td><td>0, -7.6396804e-15, 0</td><td>-4000, 0, 8.2515117e-15</td><td>0, 3.4044518e-14, 0</td></tr><tr><td>M-B2</td><td>1.5793451e-15, 0, -1.0381679e-14</td><td>0, 2.3316141e-14, 0</td><td>-1.5793451e-15, 0, 1.0381679e-14</td><td>0, 1.8210573e-14, 0</td></tr><tr><td>M-C30</td><td>4000, 0, -9.6229974e-15</td><td>0, 1.8583104e-14, 0</td><td>-4000, 0, 9.6229974e-15</td><td>0, 1.2210488e-14, 0</td></tr><tr><td>M-C31</td><td>4000, 0, -1.2213567e-14</td><td>0, 1.3732035e-14, 0</td><td>-4000, 0, 1.2213567e-14</td><td>0, 2.535138e-14, 0</td></tr><tr><td>M-B3</td><td>-4.8182994e-14, 0, 3.9490133e-14</td><td>0, -5.265351e-14, 0</td><td>4.8182994e-14, 0, -3.9490133e-14</td><td>0, -4.8463602e-14, 0</td></tr><tr><td>M-C40</td><td>4000, 0, -4.0785136e-14</td><td>0, 2.7662781e-14, 0</td><td>-4000, 0, 4.0785136e-14</td><td>0, 1.0284965e-13, 0</td></tr><tr><td>M-C41</td><td>4000, 0, 2.9634547e-14</td><td>0, -3.4789779e-14, 0</td><td>-4000, 0, -2.9634547e-14</td><td>0, -6.0040771e-14, 0</td></tr><tr><td>M-B4</td><td>4.2392862e-14, 0, 2.6219019e-14</td><td>0, -1.6010885e-14, 0</td><td>-4.2392862e-14, 0, -2.6219019e-14</td><td>0, -8.8865189e-14, 0</td></tr></tbody></table></section>
+<section class="case"><h2>GQ / GQ</h2><p>状态：solved；最大节点平移 0.0000078933333 m；最大采样平移 0.0000078933333 m。</p><table><thead><tr><th>检查</th><th>实际值</th></tr></thead><tbody><tr><td>自由 DOF 力相对残差</td><td>7.8659001e-16</td></tr><tr><td>自由 DOF 力矩相对残差</td><td>6.1807749e-13</td></tr><tr><td>整体力平衡 (N)</td><td>-3.2111404e-14, 0, 7.2759576e-12</td></tr><tr><td>整体力矩平衡 (N·m)</td><td>0, -2.910383e-11, 0</td></tr><tr><td>数值容差</td><td>1e-8</td></tr><tr><td>应变能 (J)</td><td>0.14602667</td></tr></tbody></table><table><thead><tr><th>节点</th><th>平移 (m)</th><th>转角 (rad)</th><th>反力 (N)</th><th>反力矩 (N·m)</th></tr></thead><tbody><tr><td>N00</td><td>0, 0, 0</td><td>0, 0, 0</td><td>-2.2501613e-14, 0, 18500</td><td>0, -8.5124608e-14, 0</td></tr><tr><td>N01</td><td>0, 0, 0</td><td>0, 0, 0</td><td>-9.6097916e-15, 0, 18500</td><td>0, -7.1296647e-14, 0</td></tr><tr><td>N10</td><td>5.007187e-22, 0, -0.0000019733333</td><td>0, 2.5150478e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N11</td><td>5.0009049e-22, 0, -0.0000019733333</td><td>0, 2.8631542e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N20</td><td>2.0925859e-21, 0, -0.0000039466667</td><td>0, 6.6910218e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N21</td><td>2.0860544e-21, 0, -0.0000039466667</td><td>0, 6.9153654e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N30</td><td>4.4305515e-21, 0, -0.00000592</td><td>0, 5.8704634e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N31</td><td>4.4510322e-21, 0, -0.00000592</td><td>0, 8.646469e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N40</td><td>7.2965141e-21, 0, -0.0000078933333</td><td>0, 1.4365796e-21, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr><tr><td>N41</td><td>7.2815309e-21, 0, -0.0000078933333</td><td>0, 5.2265643e-22, 0</td><td>0, 0, 0</td><td>0, 0, 0</td></tr></tbody></table><table><thead><tr><th>杆件</th><th>局部 I 端 Fx/Fy/Fz (N)</th><th>局部 I 端 Mx/My/Mz (N·m)</th><th>局部 J 端 Fx/Fy/Fz (N)</th><th>局部 J 端 Mx/My/Mz (N·m)</th></tr></thead><tbody><tr><td>M-C10</td><td>18500, 0, 2.2501613e-14</td><td>0, -8.5124608e-14, 0</td><td>-18500, 0, -2.2501613e-14</td><td>0, 1.3119447e-14, 0</td></tr><tr><td>M-C11</td><td>18500, 0, 9.6097916e-15</td><td>0, -7.1296647e-14, 0</td><td>-18500, 0, -9.6097916e-15</td><td>0, 4.0545314e-14, 0</td></tr><tr><td>M-B1</td><td>4.7115422e-15, 0, -3.8683467e-14</td><td>0, 8.9473569e-14, 0</td><td>-4.7115422e-15, 0, 3.8683467e-14</td><td>0, 6.52603e-14, 0</td></tr><tr><td>M-C20</td><td>18500, 0, 2.7213155e-14</td><td>0, -1.2510304e-13, 0</td><td>-18500, 0, -2.7213155e-14</td><td>0, 3.8020944e-14, 0</td></tr><tr><td>M-C21</td><td>18500, 0, 4.8982495e-15</td><td>0, -8.6981949e-14, 0</td><td>-18500, 0, -4.8982495e-15</td><td>0, 7.1307551e-14, 0</td></tr><tr><td>M-B2</td><td>4.898639e-14, 0, -1.6207888e-13</td><td>0, 3.2979201e-13, 0</td><td>-4.898639e-14, 0, 1.6207888e-13</td><td>0, 3.185235e-13, 0</td></tr><tr><td>M-C30</td><td>18500, 0, 7.5102523e-14</td><td>0, -1.041375e-13, 0</td><td>-18500, 0, -7.5102523e-14</td><td>0, -1.3619057e-13, 0</td></tr><tr><td>M-C31</td><td>18500, 0, -2.8590946e-14</td><td>0, 1.1934897e-14, 0</td><td>-18500, 0, 2.8590946e-14</td><td>0, 7.9556131e-14, 0</td></tr><tr><td>M-B3</td><td>-1.5360513e-13, 0, -8.896478e-14</td><td>0, 2.7020216e-13, 0</td><td>1.5360513e-13, 0, 8.896478e-14</td><td>0, 3.1303064e-13, 0</td></tr><tr><td>M-C40</td><td>18500, 0, -8.5107177e-14</td><td>0, -2.9752989e-14, 0</td><td>-18500, 0, 8.5107177e-14</td><td>0, 3.0209595e-13, 0</td></tr><tr><td>M-C41</td><td>18500, 0, 1.3980408e-13</td><td>0, -1.5689152e-13, 0</td><td>-18500, 0, -1.3980408e-13</td><td>0, -2.9048155e-13, 0</td></tr><tr><td>M-B4</td><td>1.1237436e-13, 0, -1.224976e-13</td><td>0, 3.9070381e-13, 0</td><td>-1.1237436e-13, 0, 1.224976e-13</td><td>0, 9.9286593e-14, 0</td></tr></tbody></table></section>
+<h2>范围与未完成的设计验算</h2><ul><li>仅计算直杆、等截面、刚性节点的三维小变形线弹性静力响应；截面 y/z 轴须为主轴。</li><li>未实现剪切变形、剪力墙/板壳、刚域/偏心、杆端释放、翘曲扭转、接触、塑性、稳定或 P–Delta。</li><li>未实现模态、反应谱、时程或抗震验算；未执行现行规范自动荷载组合。组合系数均为显式输入。</li><li>未进行混凝土承载力、配筋、裂缝、钢构件稳定、节点、地基基础或抗浮设计。</li><li>节点 prescribed 为所有工况及组合共同的支座位移，始终只施加一次；不是被组合系数放大的独立荷载工况。</li><li>杆件截面力极值按本模块支持的均布载解析求得；变形最大值是采样值，不保证捕捉所有内部极值。</li><li>输入来源、objectId 与源模型摘要是追溯记录，未自动证明原件真实性或 BIM 几何对应关系。</li></ul><h2>方法资料</h2><ul><li><a href="https://opensees.github.io/OpenSeesDocumentation/user/manual/model/elements/elasticBeamColumn.html">OpenSees — Elastic Beam Column Element</a> — 三维线弹性梁的 A/E/G/J/Iy/Iz 参数与模型范围；非本模块已运行 OpenSees 的证明。</li><li><a href="https://opensees.github.io/OpenSeesDocumentation/user/manual/model/geomTransf/Linear.html">OpenSees — Linear Transformation</a> — 局部坐标、右手轴系及刚度/力向全局坐标变换。此模块用 localY 提示向量，接口不同于 OpenSees vecxz。</li></ul><h2>可复算原始输入</h2><pre>{
+  &quot;format&quot;: &quot;tensorarchitect-frame3d&quot;,
+  &quot;schemaVersion&quot;: 1,
+  &quot;id&quot;: &quot;PUBLIC-FRAME&quot;,
+  &quot;name&quot;: &quot;PUBLIC-FRAME&quot;,
+  &quot;units&quot;: {
+    &quot;length&quot;: &quot;m&quot;,
+    &quot;force&quot;: &quot;N&quot;,
+    &quot;stress&quot;: &quot;Pa&quot;,
+    &quot;mass&quot;: &quot;kg&quot;,
+    &quot;rotation&quot;: &quot;rad&quot;
+  },
+  &quot;basis&quot;: {
+    &quot;source&quot;: &quot;Synthetic explicit frame&quot;,
+    &quot;sourceDocumentHash&quot;: null,
+    &quot;confirmedBy&quot;: null
+  },
+  &quot;sourceRevision&quot;: 2,
+  &quot;sourceModelHash&quot;: &quot;aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&quot;,
+  &quot;nodes&quot;: [
+    {
+      &quot;id&quot;: &quot;N00&quot;,
+      &quot;position&quot;: [
+        0,
+        0,
+        0
+      ],
+      &quot;restraints&quot;: [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      &quot;prescribed&quot;: [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;N01&quot;,
+      &quot;position&quot;: [
+        4,
+        0,
+        0
+      ],
+      &quot;restraints&quot;: [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      &quot;prescribed&quot;: [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;N10&quot;,
+      &quot;position&quot;: [
+        0,
+        0,
+        3.2
+      ],
+      &quot;restraints&quot;: [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      &quot;prescribed&quot;: [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;N11&quot;,
+      &quot;position&quot;: [
+        4,
+        0,
+        3.2
+      ],
+      &quot;restraints&quot;: [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      &quot;prescribed&quot;: [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;N20&quot;,
+      &quot;position&quot;: [
+        0,
+        0,
+        6.4
+      ],
+      &quot;restraints&quot;: [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      &quot;prescribed&quot;: [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;N21&quot;,
+      &quot;position&quot;: [
+        4,
+        0,
+        6.4
+      ],
+      &quot;restraints&quot;: [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      &quot;prescribed&quot;: [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;N30&quot;,
+      &quot;position&quot;: [
+        0,
+        0,
+        9.600000000000001
+      ],
+      &quot;restraints&quot;: [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      &quot;prescribed&quot;: [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;N31&quot;,
+      &quot;position&quot;: [
+        4,
+        0,
+        9.600000000000001
+      ],
+      &quot;restraints&quot;: [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      &quot;prescribed&quot;: [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;N40&quot;,
+      &quot;position&quot;: [
+        0,
+        0,
+        12.8
+      ],
+      &quot;restraints&quot;: [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      &quot;prescribed&quot;: [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;N41&quot;,
+      &quot;position&quot;: [
+        4,
+        0,
+        12.8
+      ],
+      &quot;restraints&quot;: [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      &quot;prescribed&quot;: [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  &quot;materials&quot;: [
+    {
+      &quot;id&quot;: &quot;MAT&quot;,
+      &quot;E&quot;: 200000000000,
+      &quot;G&quot;: 80000000000,
+      &quot;density&quot;: 7850,
+      &quot;source&quot;: &quot;Synthetic&quot;
+    }
+  ],
+  &quot;sections&quot;: [
+    {
+      &quot;id&quot;: &quot;SEC&quot;,
+      &quot;A&quot;: 0.15,
+      &quot;Iy&quot;: 0.003125,
+      &quot;Iz&quot;: 0.001125,
+      &quot;J&quot;: 0.001,
+      &quot;source&quot;: &quot;Synthetic&quot;
+    }
+  ],
+  &quot;members&quot;: [
+    {
+      &quot;id&quot;: &quot;M-C10&quot;,
+      &quot;from&quot;: &quot;N00&quot;,
+      &quot;to&quot;: &quot;N10&quot;,
+      &quot;materialId&quot;: &quot;MAT&quot;,
+      &quot;sectionId&quot;: &quot;SEC&quot;,
+      &quot;localY&quot;: [
+        0,
+        1,
+        0
+      ],
+      &quot;objectId&quot;: &quot;C10&quot;
+    },
+    {
+      &quot;id&quot;: &quot;M-C11&quot;,
+      &quot;from&quot;: &quot;N01&quot;,
+      &quot;to&quot;: &quot;N11&quot;,
+      &quot;materialId&quot;: &quot;MAT&quot;,
+      &quot;sectionId&quot;: &quot;SEC&quot;,
+      &quot;localY&quot;: [
+        0,
+        1,
+        0
+      ],
+      &quot;objectId&quot;: &quot;C11&quot;
+    },
+    {
+      &quot;id&quot;: &quot;M-B1&quot;,
+      &quot;from&quot;: &quot;N10&quot;,
+      &quot;to&quot;: &quot;N11&quot;,
+      &quot;materialId&quot;: &quot;MAT&quot;,
+      &quot;sectionId&quot;: &quot;SEC&quot;,
+      &quot;localY&quot;: [
+        0,
+        1,
+        0
+      ],
+      &quot;objectId&quot;: &quot;B1&quot;
+    },
+    {
+      &quot;id&quot;: &quot;M-C20&quot;,
+      &quot;from&quot;: &quot;N10&quot;,
+      &quot;to&quot;: &quot;N20&quot;,
+      &quot;materialId&quot;: &quot;MAT&quot;,
+      &quot;sectionId&quot;: &quot;SEC&quot;,
+      &quot;localY&quot;: [
+        0,
+        1,
+        0
+      ],
+      &quot;objectId&quot;: &quot;C20&quot;
+    },
+    {
+      &quot;id&quot;: &quot;M-C21&quot;,
+      &quot;from&quot;: &quot;N11&quot;,
+      &quot;to&quot;: &quot;N21&quot;,
+      &quot;materialId&quot;: &quot;MAT&quot;,
+      &quot;sectionId&quot;: &quot;SEC&quot;,
+      &quot;localY&quot;: [
+        0,
+        1,
+        0
+      ],
+      &quot;objectId&quot;: &quot;C21&quot;
+    },
+    {
+      &quot;id&quot;: &quot;M-B2&quot;,
+      &quot;from&quot;: &quot;N20&quot;,
+      &quot;to&quot;: &quot;N21&quot;,
+      &quot;materialId&quot;: &quot;MAT&quot;,
+      &quot;sectionId&quot;: &quot;SEC&quot;,
+      &quot;localY&quot;: [
+        0,
+        1,
+        0
+      ],
+      &quot;objectId&quot;: &quot;B2&quot;
+    },
+    {
+      &quot;id&quot;: &quot;M-C30&quot;,
+      &quot;from&quot;: &quot;N20&quot;,
+      &quot;to&quot;: &quot;N30&quot;,
+      &quot;materialId&quot;: &quot;MAT&quot;,
+      &quot;sectionId&quot;: &quot;SEC&quot;,
+      &quot;localY&quot;: [
+        0,
+        1,
+        0
+      ],
+      &quot;objectId&quot;: &quot;C30&quot;
+    },
+    {
+      &quot;id&quot;: &quot;M-C31&quot;,
+      &quot;from&quot;: &quot;N21&quot;,
+      &quot;to&quot;: &quot;N31&quot;,
+      &quot;materialId&quot;: &quot;MAT&quot;,
+      &quot;sectionId&quot;: &quot;SEC&quot;,
+      &quot;localY&quot;: [
+        0,
+        1,
+        0
+      ],
+      &quot;objectId&quot;: &quot;C31&quot;
+    },
+    {
+      &quot;id&quot;: &quot;M-B3&quot;,
+      &quot;from&quot;: &quot;N30&quot;,
+      &quot;to&quot;: &quot;N31&quot;,
+      &quot;materialId&quot;: &quot;MAT&quot;,
+      &quot;sectionId&quot;: &quot;SEC&quot;,
+      &quot;localY&quot;: [
+        0,
+        1,
+        0
+      ],
+      &quot;objectId&quot;: &quot;B3&quot;
+    },
+    {
+      &quot;id&quot;: &quot;M-C40&quot;,
+      &quot;from&quot;: &quot;N30&quot;,
+      &quot;to&quot;: &quot;N40&quot;,
+      &quot;materialId&quot;: &quot;MAT&quot;,
+      &quot;sectionId&quot;: &quot;SEC&quot;,
+      &quot;localY&quot;: [
+        0,
+        1,
+        0
+      ],
+      &quot;objectId&quot;: &quot;C40&quot;
+    },
+    {
+      &quot;id&quot;: &quot;M-C41&quot;,
+      &quot;from&quot;: &quot;N31&quot;,
+      &quot;to&quot;: &quot;N41&quot;,
+      &quot;materialId&quot;: &quot;MAT&quot;,
+      &quot;sectionId&quot;: &quot;SEC&quot;,
+      &quot;localY&quot;: [
+        0,
+        1,
+        0
+      ],
+      &quot;objectId&quot;: &quot;C41&quot;
+    },
+    {
+      &quot;id&quot;: &quot;M-B4&quot;,
+      &quot;from&quot;: &quot;N40&quot;,
+      &quot;to&quot;: &quot;N41&quot;,
+      &quot;materialId&quot;: &quot;MAT&quot;,
+      &quot;sectionId&quot;: &quot;SEC&quot;,
+      &quot;localY&quot;: [
+        0,
+        1,
+        0
+      ],
+      &quot;objectId&quot;: &quot;B4&quot;
+    }
+  ],
+  &quot;loadCases&quot;: [
+    {
+      &quot;id&quot;: &quot;G&quot;,
+      &quot;name&quot;: &quot;G&quot;,
+      &quot;source&quot;: &quot;Synthetic&quot;,
+      &quot;nodalLoads&quot;: [
+        {
+          &quot;nodeId&quot;: &quot;N40&quot;,
+          &quot;forces&quot;: [
+            0,
+            0,
+            -10000
+          ],
+          &quot;moments&quot;: [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          &quot;nodeId&quot;: &quot;N41&quot;,
+          &quot;forces&quot;: [
+            0,
+            0,
+            -10000
+          ],
+          &quot;moments&quot;: [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      &quot;memberLoads&quot;: [],
+      &quot;gravity&quot;: null
+    },
+    {
+      &quot;id&quot;: &quot;Q&quot;,
+      &quot;name&quot;: &quot;Q&quot;,
+      &quot;source&quot;: &quot;Synthetic&quot;,
+      &quot;nodalLoads&quot;: [
+        {
+          &quot;nodeId&quot;: &quot;N40&quot;,
+          &quot;forces&quot;: [
+            0,
+            0,
+            -4000
+          ],
+          &quot;moments&quot;: [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          &quot;nodeId&quot;: &quot;N41&quot;,
+          &quot;forces&quot;: [
+            0,
+            0,
+            -4000
+          ],
+          &quot;moments&quot;: [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      &quot;memberLoads&quot;: [],
+      &quot;gravity&quot;: null
+    }
+  ],
+  &quot;combinations&quot;: [
+    {
+      &quot;id&quot;: &quot;GQ&quot;,
+      &quot;name&quot;: &quot;GQ&quot;,
+      &quot;source&quot;: &quot;Synthetic explicit factors&quot;,
+      &quot;limitState&quot;: &quot;other&quot;,
+      &quot;factors&quot;: [
+        {
+          &quot;caseId&quot;: &quot;G&quot;,
+          &quot;factor&quot;: 1.25
+        },
+        {
+          &quot;caseId&quot;: &quot;Q&quot;,
+          &quot;factor&quot;: 1.5
+        }
+      ]
+    }
+  ],
+  &quot;assumptions&quot;: [
+    &quot;Explicit reviewed rigid frame joints; zero prescribed displacement basis: Synthetic zero&quot;,
+    &quot;Restricted frame stage. Omitted walls, slabs, foundations and other objects are not approved exclusions.&quot;
+  ]
+}</pre></body></html>

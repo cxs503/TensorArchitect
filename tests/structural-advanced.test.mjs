@@ -155,3 +155,5 @@ import './structural/bim-mesh-plate.test.mjs';
 import "./structural/rigid-footing-contact.test.mjs";
 import './structural/mesh-plate-modal.test.mjs';
 import './structural/coupled-plate-wall-action-schedules.test.mjs';
+
+import './structural/floor-connectivity-audit.test.mjs';
