@@ -1,0 +1,43 @@
+{
+  "format": "tensorarchitect-structural-verification",
+  "date": "2026-12-15",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-018"
+  ],
+  "base": "00c27f7739a0bb26e8a52b4317cf9cebc8ba21c2",
+  "claim": 7735683109,
+  "scope": "Public synthetic four-storey topology gate; 10 nodes, 12 members, two primitive cases; revised 3.2 m floor height; 12 rejected changes including stale original request.",
+  "execution": {
+    "environment": "Isolated V8; exact module source without imports, actual exported pure topology gate; exact test file with Node test registration replaced by synchronous runner",
+    "tests": [
+      {
+        "name": "four-storey exact topology, both primitive cases and revised geometry",
+        "status": "pass"
+      },
+      {
+        "name": "changed topology, supports, member orientation or identity in either case fail closed",
+        "status": "pass"
+      }
+    ],
+    "fullESM": false,
+    "fullCoupledSolve": false,
+    "rootSuite": false,
+    "nativeGitError": "exit 128: Could not resolve host: github.com"
+  },
+  "reproduce": "node --test tests/structural/reviewed-floor-coupled.test.mjs",
+  "pending": [
+    "Full workspace/geometry/combination ESM execution with complete public BIM fixture",
+    "Independent numerical results for complete coupled chain",
+    "Integration owner root suite registration and exact CI"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
