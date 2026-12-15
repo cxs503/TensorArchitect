@@ -1,0 +1,141 @@
+{
+  "workPackage": "WP-011",
+  "claim": 7739412289,
+  "base": "0b92868be7ec3f03edfadfe07b50d1ffa14a5bcc",
+  "previousHead": "21c29f282414b679947169ab49c52daa79d2cf96",
+  "scope": "Explicit synthetic coupled cantilever section trial, not BIM or full RC design",
+  "runtime": "Isolated V8 fixed exact source, independent SHA-1/SHA-256 known-vector checks, JSON clone shim; no mocked solver; native CI pending",
+  "initialFailure": "Full footing contact not demonstrated with 30kN horizontal and 20/40kN vertical tip load; reduced trial loads, threshold unchanged",
+  "tests": [
+    {
+      "name": "simultaneous local signed forces, distinct governing cases and ties",
+      "passed": true
+    },
+    {
+      "name": "nine invalid mappings, revisions, force vectors or residuals fail closed",
+      "passed": true
+    },
+    {
+      "name": "current digest binding and revised reference reject stale or edited results",
+      "passed": true
+    },
+    {
+      "name": "four-storey explicit coupled solve and revised height preserve actual simultaneous member actions",
+      "passed": true
+    },
+    {
+      "name": "actual four-storey coupled cantilever trial RC: signed end equilibrium, revision and blocked scope",
+      "passed": true
+    },
+    {
+      "name": "initial high eccentric tip load is not silently accepted by full contact footing solver",
+      "passed": true
+    }
+  ],
+  "receipts": [
+    {
+      "revision": 1,
+      "height": 3,
+      "status": "partial-uniaxial-check",
+      "actions": [
+        {
+          "case": "Base",
+          "end": "from",
+          "N": 0.2999999999999709,
+          "M": -4.000000000000014,
+          "Vz": 2000.0000000000073
+        },
+        {
+          "case": "Base",
+          "end": "to",
+          "N": 0.2999999999999709,
+          "M": 0,
+          "Vz": 2000.0000000000073
+        },
+        {
+          "case": "Half",
+          "end": "from",
+          "N": 0.3,
+          "M": -6.000000000000018,
+          "Vz": 3000.0000000000055
+        },
+        {
+          "case": "Half",
+          "end": "to",
+          "N": 0.3,
+          "M": -7.275957614183426e-15,
+          "Vz": 3000.0000000000055
+        }
+      ],
+      "failedStatus": "requires-correction",
+      "blockedStatus": "blocked-biaxial",
+      "controllingAction": "check-2",
+      "utilization": [
+        0.03023328748763379,
+        5.370510700621115e-16,
+        0.04534993123145039,
+        5.920450996364718e-16
+      ]
+    },
+    {
+      "revision": 2,
+      "height": 3.2,
+      "status": "partial-uniaxial-check",
+      "actions": [
+        {
+          "case": "Base",
+          "end": "from",
+          "N": 0.3000000000000291,
+          "M": -4.000000000000005,
+          "Vz": 2000
+        },
+        {
+          "case": "Base",
+          "end": "to",
+          "N": 0.3000000000000291,
+          "M": -3.637978807091713e-15,
+          "Vz": 2000
+        },
+        {
+          "case": "Half",
+          "end": "from",
+          "N": 0.3,
+          "M": -6.000000000000005,
+          "Vz": 3000
+        },
+        {
+          "case": "Half",
+          "end": "to",
+          "N": 0.3,
+          "M": 3.637978807091713e-15,
+          "Vz": 3000
+        }
+      ],
+      "failedStatus": "requires-correction",
+      "blockedStatus": "blocked-biaxial",
+      "controllingAction": "check-2",
+      "utilization": [
+        0.03023328748763414,
+        9.941889408989804e-16,
+        0.04534993123145029,
+        5.095540552749314e-16
+      ]
+    }
+  ],
+  "dependencies": {
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "dist/core/structural/reviewed-coupled-member-demands.js": "aa1a40cd51db88245364904f3f2c747528f1de24",
+    "dist/core/structural/multi-surface-load-combinations.js": "53b1bd94b95f1c6d23e182f90c334f46e324c6d8",
+    "dist/core/structural/multi-surface-frame.js": "260f3de705216b5b72ebbf88c22537a0da45da11",
+    "dist/core/structural-frame3d.js": "670ec8cdaa6a49ad365e124f0a5617725cf82275",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "dist/core/structural/mesh-mindlin-plate.js": "bd147a505a726d562b0bd572a0e79a6677c9bd43",
+    "dist/core/structural/rectangular-wall-membrane.js": "87eb4e9258281dffe967d8b0ae7109f18bf96b02",
+    "dist/core/structural-plane-stress.js": "6e626cb4b0770068fe5d9904729a7a9562455045",
+    "dist/core/structural/footing-unilateral-tangent.js": "bff136ec9412ecd1bec9f3216f98e2633bea43b4",
+    "dist/core/structural-detailing/rc-uniaxial-interaction.js": "02e21783ce79f235eee2bedbe9e916a84e39d424"
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
