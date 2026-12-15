@@ -155,6 +155,37 @@ class RoomAreas(unittest.TestCase):
         self.assertFalse(contact['physicalConnectivityConfirmed'])
         self.assertEqual(result['consistentRoomCount'],4)
 
+    def test_plain_mtext_area_edit_and_unsupported_format(self):
+        doc=ezdxf.readfile(self.source)
+        path=self.items[0][2]
+        block=doc.blocks['ROOM0']
+        block.delete_entity(doc.entitydb[path[-1]])
+        label=block.add_mtext('47.00 m²',dxfattribs={'insert':(4000,3000,0),'attachment_point':5})
+        path[-1]=label.dxf.handle
+        source=self.root/'plain-mtext.dxf'; doc.saveas(source)
+        old=self.manifest(source); first=self.inspect(old,source)
+        self.assertEqual(first['consistentRoomCount'],4)
+        self.assertEqual(first['rooms'][0]['labels']['area']['sourceRecord']['type'],'MTEXT')
+        self.assertEqual(first['rooms'][0]['labels']['area']['sourceRecord']['text'],'47.00 m²')
+        self.assertEqual(first['rooms'][0]['labels']['area']['sourceRecord']['projection']['anchorMetres']['uvMetres'],[4,3])
+        edited=ezdxf.readfile(source); edited.entitydb[path[-1]].text='48.00 m²'
+        revised=self.root/'mtext-edited.dxf'; edited.saveas(revised,fmt='bin')
+        self.assertEqual(ezdxf.readfile(revised).entitydb[path[-1]].text,'48.00 m²')
+        with self.assertRaises(ValueError): self.inspect(old,revised)
+        result=self.inspect(self.manifest(revised),revised)
+        self.assertEqual(result['consistentRoomCount'],3)
+        self.assertIn('area:area-mismatch',result['rooms'][0]['issues'])
+        self.assertEqual(result['rooms'][0]['labels']['area']['signedDifferenceM2'],-1)
+        for index, text in enumerate((r'47.00 m\S2^;',r'47.00 m²\Pnote','%<field>%','{47.00 m²}')):
+            edited.entitydb[path[-1]].text=text
+            bad=self.root/f'unsupported-{index}.dxf'; edited.saveas(bad)
+            result=self.inspect(self.manifest(bad),bad)
+            self.assertEqual(result['consistentRoomCount'],3)
+            record=result['rooms'][0]['labels']['area']['sourceRecord']
+            self.assertIn('missing-or-unsupported-label',result['rooms'][0]['labels']['area']['issues'])
+            self.assertIn('unsupported MTEXT',record['reason'])
+            self.assertFalse(result['rooms'][0]['engineeringApproved'])
+
     def test_literal_scope(self):
         for text in ('47','47 ft2','~47 m²','47.00 m² extra','0 m²','47,0 m²'):
             with self.subTest(text=text), self.assertRaises(ValueError): areas.literal_area(text)
