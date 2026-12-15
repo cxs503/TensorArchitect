@@ -1,0 +1,50 @@
+{
+  "base": "bec759272e6ec646f9340b551471c9d904af6405",
+  "claim": 7748150153,
+  "implementation": "new, not recovered prior bytes",
+  "execution": "V8 projection-only manufactured prescribed-flow reference, actual production csv serializer; full Node five-condition integration appended, not yet executed",
+  "rows": {
+    "summary": 2,
+    "rooms": 88,
+    "components": 94,
+    "devices": 2,
+    "paths": 180
+  },
+  "negativeChecks": [
+    "different revision rejected",
+    "duplicate component rejected",
+    "blocked condition has room rows but no component rows"
+  ],
+  "limitations": "No physical port geometry, full six equipment connector pressure, manufacturer or engineering acceptance. Prior missing exact 774298-byte tables retained as deficit.",
+  "reproduce": "node --test tests/hvac/single-fan-air-loop.test.mjs",
+  "files": {
+    "dist/core/hvac/room-condition-system-schedules.js": {
+      "bytes": 5942,
+      "blob": "310fa538bed6cf7be8e993788dbc14d70466e415"
+    },
+    "tests/hvac/single-fan-air-loop.test.mjs": {
+      "bytes": 31544,
+      "blob": "a8a4ae2b0e4430fdba430b195d69cc25ba5e74e4"
+    },
+    "docs/work-packages/WP-012/room-system-schedules-20261216/summary.csv": {
+      "bytes": 721,
+      "blob": "187c70031e37c3e1077ad24d57f29ae7dbe3a77d"
+    },
+    "docs/work-packages/WP-012/room-system-schedules-20261216/rooms.csv": {
+      "bytes": 14822,
+      "blob": "6694d99b3796db58ac8aeabb45d90eb356e94ec1"
+    },
+    "docs/work-packages/WP-012/room-system-schedules-20261216/components.csv": {
+      "bytes": 23479,
+      "blob": "275df92c78eadf3b2a29609c1e8f905da29cc9aa"
+    },
+    "docs/work-packages/WP-012/room-system-schedules-20261216/devices.csv": {
+      "bytes": 724,
+      "blob": "512c085be3ffc9994be95e96b398522b5deaf569"
+    },
+    "docs/work-packages/WP-012/room-system-schedules-20261216/paths.csv": {
+      "bytes": 24570,
+      "blob": "b27f041c530122e4785f7f906c70b505485904fb"
+    }
+  }
+}

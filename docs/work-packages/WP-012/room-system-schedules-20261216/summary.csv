@@ -1,0 +1,3 @@
+﻿"projectSHA256","pressureHandoffInputSHA256","pressureThermalInputSHA256","conditionId","pressureStatus","thermalStatus","loadCalculated","roomCount","servicePassedRooms","actualFlowM3S","totalDryAirKgS","outdoorDryAirKgS","fanPressurePa","shaftPowerW","coolingW","reheatW","condensateKgS","capacityPassed","pressureReason","thermalReason"
+"synthetic-model","synthetic-pressure","synthetic-thermal","base","calculated","calculated","44","44","44","1.7600000000000002","2.2","0.8800000000000001","100","352.00000000000006","10000","1000","0.01","true","",""
+"synthetic-model","synthetic-pressure","synthetic-thermal","missing","blocked-room-coverage","blocked-pressure","43","44","","","","","","","","","","","",""
