@@ -1,0 +1,158 @@
+{
+  "schema": "tensorarchitect.synthetic-historical-recovery/1",
+  "date": "2026-12-15",
+  "issue": 53,
+  "claimComment": 7720572465,
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "inspectedBase": "9db112d2e65df448770388358d4528c54d298fb0",
+  "archive": {
+    "name": "tensorarchitect-hvac-evidence-candidates.zip",
+    "bytes": 16507,
+    "sha256": "d9c85da68a2f0b75d2dad8ef4e9f5384eb3374afbcd431b599334a0ca9abad46",
+    "crcPassed": true,
+    "members": [
+      [
+        "01-duct-loss-geometry-evidence.patch",
+        22192,
+        "aec23e9dce2f0d336ee6d6fc29cb3ade84e4aa7e"
+      ],
+      [
+        "02-named-baseline-and-delivered-service.patch",
+        6957,
+        "e9a588539a74c15c5fc96ba789900220f7fcac97"
+      ],
+      [
+        "README.md",
+        1966,
+        "5307b64ee08fa580a49134083f6eb95ba314e811"
+      ],
+      [
+        "fan.log",
+        11515,
+        "7e52e4af88f8d9af297b2bf8172e928b11a07eee"
+      ],
+      [
+        "annual.log",
+        1672,
+        "dea11134af7fb49825c7fccd326c9da8d7cdb297"
+      ]
+    ],
+    "uncompressedBytes": 44302
+  },
+  "sharedPatch": {
+    "originalBase": "26c16e2042be8a0d688c9971238af5f289cc5bb0",
+    "targets": [
+      {
+        "path": "dist/core/project-tasks/fan-tree-production.js",
+        "originalBlob": "fe64851c9d6ab8a485a6bf820a95c22a8a25243b",
+        "inspectedMainBlob": "fe64851c9d6ab8a485a6bf820a95c22a8a25243b"
+      },
+      {
+        "path": "tests/project-tasks/fan-tree-production.test.mjs",
+        "originalBlob": "910c1db677dd274d89016d528eaf28618634c8aa",
+        "inspectedMainBlob": "70ba9e8d8e2a77391fb814caff8003bea3ba4fe7"
+      }
+    ],
+    "preflight": "First check failed because isolated extraction omitted tests/project-tasks/fan-tree-production.test.mjs; restored exact artifact file, then git apply --check exited 0. No shared file was edited or patch applied. Original 103-pass log is historical, not a fresh run.",
+    "status": "original patch persisted for integration owner; UI/admission/migration/whole-project compatibility remain unverified"
+  },
+  "annualPatch": {
+    "originalBase": "0f0811198da259ad24a49786b3c1284b65da0bf7",
+    "sourcePR": 139,
+    "source": {
+      "path": "dist/core/energy/terminal-fan-comparison-evidence.js",
+      "originalBlob": null,
+      "inspectedMain": "404 NOT_FOUND",
+      "targetBlob": "ef07e7c66d384882eec39013f2d476e9b6773323",
+      "targetBytes": 3917
+    },
+    "test": {
+      "path": "tests/energy/terminal-fan-mode-optimization.test.mjs",
+      "originalBlob": "897c27769128f99847be307fb5696c13bb11876b",
+      "originalBytes": 5040,
+      "targetBlob": "5a3e5640b9b8c9b3ae032e36f6ef830d8247f9d4",
+      "targetBytes": 7188
+    },
+    "artifact": {
+      "id": 16817403897,
+      "sha256": "0db39826f09d305c9d3c537780356422b370baa0f1289883a46f768feba55ff6",
+      "outerAndInnerCRCPassed": true
+    },
+    "runtimeBlobsVerifiedAgainstInspectedMain": [
+      [
+        "dist/core/production-data.js",
+        "897c01de9b8c52ae1487a5c651bc5353044288e7"
+      ],
+      [
+        "dist/core/energy/terminal-fan-mode-optimization.js",
+        "2c02a62d574eda26d86b1cad4ac94d6cfa6d3368"
+      ],
+      [
+        "dist/core/energy/hourly-terminal-fan-duty.js",
+        "c41dd5a96a017501c845f5afaeced412da7b6f08"
+      ],
+      [
+        "dist/core/hvac/fan-supply-tree.js",
+        "8f6346d204e62fc468c29eb772d3a74c7339348b"
+      ],
+      [
+        "dist/core/hvac/fan-system-operating-point.js",
+        "8d9a08b0e3234fadada71597d7972eb0e39c18f4"
+      ],
+      [
+        "dist/core/hvac/pressure-driven-supply-tree.js",
+        "95b4d20f88e63563369faa98bfde84b2510d2254"
+      ],
+      [
+        "tests/energy/hourly-terminal-fan-duty.test.mjs",
+        "573a427233907e321d2a390621ae6fa93ade4554"
+      ],
+      [
+        "tests/energy/terminal-fan-mode-optimization.test.mjs",
+        "897c27769128f99847be307fb5696c13bb11876b"
+      ]
+    ],
+    "execution": {
+      "node": "22.16.0",
+      "command": "node --test tests/energy/terminal-fan-mode-optimization.test.mjs tests/energy/hourly-terminal-fan-duty.test.mjs",
+      "patchCheckPassed": true,
+      "exit": 0,
+      "passed": 9,
+      "failed": 0,
+      "log": "fan-recovery-test.log",
+      "maxNormalizedError": 2.1113201170331148e-13,
+      "baselineKWh": 3189.7329503412116,
+      "candidateKWh": 1342.8325755324379,
+      "baselineVolumeM3": 78496664.82925804,
+      "candidateVolumeM3": 42323653.275076866,
+      "scheduledBaselineDifferenceKWh": 0,
+      "unmetHours": 2920
+    },
+    "root": {
+      "path": "tests/operational-energy.test.mjs",
+      "blob": "71ab2904e50551170ec8cf3c5ed0694d27f34414",
+      "imports": [
+        "import './energy/hourly-terminal-fan-duty.test.mjs';",
+        "import './energy/terminal-fan-mode-optimization.test.mjs';"
+      ],
+      "status": "existing root imports verified at inspected base; exact full CI pending integration owner"
+    }
+  },
+  "limitations": [
+    "Synthetic minimum supply only, not identical delivered air, outdoor air or thermal service.",
+    "Shared 01 patch is archival source handoff; current shared implementation untouched.",
+    "No production integration, real installation approval, real building carbon/energy claim, or project delivery closure.",
+    "Original mixer digest mismatch #358 and #362 wrapper single-run timeout remain.",
+    "Remaining six missing source packages unresolved; no guessed source bytes."
+  ]
+}
