@@ -1,7 +1,8 @@
 {
   "claims": [
     7733895708,
-    7734055895
+    7734055895,
+    7735869422
   ],
   "base": "62a148d1e7a15b6592f0ab002deef7a113f679b5",
   "scope": "One level per selection, one pinned source/project pair per combined report. Direct modelspace LINE and unbulged zero-width LWPOLYLINE only. No implicit closing of openings. Candidate geometry only.",
@@ -41,5 +42,34 @@
     "reviewHTMLRejectsMixedRevision": true
   },
   "engineeringApproved": false,
-  "readyForConstruction": false
+  "readyForConstruction": false,
+  "crossingLineReview": {
+    "base": "00c27f7739a0bb26e8a52b4317cf9cebc8ba21c2",
+    "priorAtlas": "3cad9952bf91803bf6de995ede0c1908b41b3944",
+    "method": "A single pair per independent rerun. Explicit WINDOW/DASH modelspace LINEs only. Both must cross the interiors of at least two common WALL LINE entities at distinct positions. Skip ambiguous clusters and never rank by annotated area. Reclassify all labels and BIM overlaps. Only cells originally classified as area-conflict or outline-review and supported by at least one pair member get trial records.",
+    "maxSpacingMm": 100,
+    "maxAlongAxisEndDriftMm": 1,
+    "maxSine": 0.00001,
+    "maxTrialsPerLevel": 16,
+    "overflow": "Skip the whole comparison if >4096 possible pairs or >16 relevant pairs. Retain original classifications.",
+    "syntheticReference": "5 m x 4 m, crossing at y = 2.00 and 2.05 m. Label below at 20.00 m². Original 10 m² remains an area conflict. The comparison alone is 20 m². With another label above, the same 20 m² becomes a shared cell. A worse fit is also retained.",
+    "outputs": [
+      "review.json pairReview",
+      "TA_TEST_PAIR and TA_TEST_CELL in conflicts.dxf (mm, TA_AREA XDATA)",
+      "index.html overlay and original view"
+    ],
+    "tests": [
+      {
+        "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v",
+        "passed": 167
+      },
+      {
+        "command": "python tests/project-acceptance/test_dxf_area_conflict_atlas.py",
+        "passed": 19,
+        "subset": true,
+        "afterTemplateChange": true
+      }
+    ],
+    "scope": "Bounded diagnostic only. Does not identify a physical opening, infer projection type, remove a source entity or authorize a model or takeoff. No private input included."
+  }
 }

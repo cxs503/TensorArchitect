@@ -19,6 +19,10 @@ select{width:100%;margin:12px 0}h2{font-size:20px;margin:12px 0 0}
 #refs{margin-top:12px;padding-top:12px;border-top:1px solid #e1eaea}
 g[role=button]{cursor:pointer}g[role=button]:focus circle{stroke:#001353;stroke-width:3}
 @media(max-width:930px){.grid{grid-template-columns:1fr}svg{aspect-ratio:1.27}main{margin-top:12px}.row{padding:9px}button{padding:8px 10px}h1{font-size:17px}}
+#comparison{background:#eff7f7;border-left:3px solid #087a78;padding:10px 12px;margin:12px 0;overflow-wrap:anywhere}
+#comparison strong{display:block;font-variant-numeric:tabular-nums}
+#mode{margin-top:8px;justify-content:flex-start}#pairText{color:#365762;margin:6px 0}
+#pairChoice{margin:6px 0}#notice{color:#994717}
 </style>
 <header><h1>CAD 复核　/　面积与线端</h1><span id="version"></span></header>
 <main>
@@ -26,13 +30,17 @@ g[role=button]{cursor:pointer}g[role=button]:focus circle{stroke:#001353;stroke-
 <div class="grid"><article>
 <div class="row"><b id="title"></b><div class="actions"><button id="all">全层</button><button id="part">局部</button><button id="micro">线端放大</button></div></div>
 <svg id="map" xmlns="http://www.w3.org/2000/svg" aria-label="原始线段与核对结果"></svg>
-<footer><span>灰线为选取的 CAD 原线，圆点可点击定位</span><span id="extent"></span></footer></article>
+<footer><span id="legend">灰线为选取的 CAD 原线，圆点可点击定位</span><span id="extent"></span></footer></article>
 <aside><div class="actions"><button id="prev" aria-label="上一项">←</button><b id="position"></b><button id="next" aria-label="下一项">→</button></div>
 <select id="items" aria-label="核查条目"></select>
 <small id="source"></small><h2 id="type"></h2><div id="figures"></div><div id="delta"></div>
+<section id="comparison" hidden><b>跨墙双虚线对照</b>
+<select id="pairChoice" aria-label="选择单组虚线"></select><div id="pairText"></div>
+<strong id="trialArea"></strong><div id="trialStatus"></div>
+<div id="mode" class="actions"></div></section>
 <div id="reason"></div><div id="refs"></div></aside></div>
 <p>复核草案　·　只读比对，不自动补线或写入 BIM。局部图保留清单记录，不放置到楼层。几何结果不可用于计量、计价、计算或施工。</p>
-<p id="stamp"></p></main>
+<p id="notice"></p><p id="stamp"></p></main>
 <script>
 'use strict';
 const sets=__BOUND_DATA__;
@@ -47,7 +55,7 @@ const states={
 'no-cell':['未找到唯一闭合边界','#aa550c','橙点为面积文字位置。核对选线范围、门窗图块与缺失的分隔线。'],
 'inset':['局部图待定位','#6243ac','没有楼层定位依据。当前只显示全层参照，不绘制局部图锚点。'],
 gap:['邻近线端','#1b61ad','仅标记度数为一、可追溯到原始端点的邻近位置。线端接近并不能证明应连接。']};
-let current,records,group,index,zoom;
+let current,records,group,index,zoom,trial,overlay;
 function buttons(container,options,active,change){
  $(container).replaceChildren(...options.map(([id,label])=>{
  const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',id===active);b.onclick=()=>change(id);return b}));
@@ -55,8 +63,12 @@ function buttons(container,options,active,change){
 function level(k,choice){
  current=sets[k];const r=current.report;
  const gaps=r.endpointReview.pairs.map(p=>({...p,code:p.id,status:'gap',anchorM:p.aM.map((x,j)=>(x+p.bM[j])/2)}));
- const subsets=[['所有标注',r.rows],['冲突',r.rows.filter(a=>['area-conflict','model-conflict','shared-cell','on-boundary'].includes(a.status))],['缺边界',r.rows.filter(a=>a.status==='no-cell')],['线端',gaps]];
- group=choice??(subsets[1][1].length?1:0);records=subsets[group][1];
+ const checked=r.pairReview;
+ const linked=new Set(checked.trials.map(t=>t.code));
+ $('notice').textContent=checked.status==='limit-exceeded'?'双虚线候选超出上限，本层未执行对照。':
+   checked.ambiguousHandles.length?'存在多重配对，已跳过相关虚线。歧义图元 '+checked.ambiguousHandles.join('、'):'';
+ const subsets=[['所有标注',r.rows],['冲突',r.rows.filter(a=>['area-conflict','model-conflict','shared-cell','on-boundary'].includes(a.status))],['缺边界',r.rows.filter(a=>a.status==='no-cell')],['双虚线对照',r.rows.filter(a=>linked.has(a.code))],['线端',gaps]];
+ group=choice??(linked.size?3:subsets[1][1].length?1:0);records=subsets[group][1];
  buttons('levels',sets.map((v,i)=>[i,v.report.levelId]),k,i=>level(i));
  buttons('filters',subsets.map(([label,a],i)=>[i,label+' '+a.length]).filter(([i])=>subsets[i][1].length),group,i=>level(k,i));
  $('version').textContent='REV '+r.revision+'　·　'+(r.unitState==='provisional'?'原图单位暂定':'按单位记录换算')+'　·　离线审阅';
@@ -80,13 +92,33 @@ function choose(i){
  $('refs').textContent=gap?'线端 A　'+r.aHandles.join('、')+'　/　线端 B　'+r.bHandles.join('、'):
  [r.modelIds.length?'模型 '+r.modelIds.join('、'):'',r.sourceEdges.length?'CAD 图元 '+r.sourceEdges.join('、'):'',r.competingLabels.length?'同轮廓文字 '+r.competingLabels.join('、'):''].filter(Boolean).join('　')||'未绑定空间';
  $('micro').hidden=!gap;$('part').disabled=!r.anchorM;
- zoom=gap?'micro':r.anchorM?'part':'all';draw()
+ zoom=gap?'micro':r.anchorM?'part':'all';
+ const tests=current.report.pairReview.trials.filter(t=>t.code===r.code);
+ $('comparison').hidden=!tests.length;
+ $('pairChoice').hidden=tests.length<2;
+ $('pairChoice').replaceChildren(...tests.map((t,i)=>new Option(t.id+'　'+t.handles.join(' + '),i)));
+ $('pairChoice').onchange=e=>selectPair(tests[+e.target.value]);
+ selectPair(tests[0])
+}
+function selectPair(t){
+ trial=t;overlay=!!t;
+ if(t){
+  const a=t.comparison;
+  $('pairText').textContent=t.id+'　仅在对照中排除 '+t.handles.join('、')+'，间距 '+t.spacingMm.toFixed(2)+' mm。共同穿过墙线 '+t.wallHandles.join('、')+'。';
+  $('trialArea').textContent=a.areaM2===null?'未取得唯一轮廓':'对照 '+a.areaM2.toFixed(6)+' m²　差额 '+(a.deltaM2>0?'+':'')+a.deltaM2.toFixed(6)+' m²';
+  $('trialStatus').textContent=states[a.status][0]+(a.competingLabels.length?'，涉及标注 '+a.competingLabels.join('、'):'')+'。原始判定不变。';
+  buttons('mode',[[true,'叠加对照'],[false,'原轮廓']],overlay,v=>{overlay=v;draw()});
+ }
+ draw()
 }
 function draw(){
  const r=records[index],g=r.status==='gap';
  for(const name of ['part','all','micro'])$(name).setAttribute('aria-pressed',name===zoom);
  const ratio=map.clientWidth/Math.max(map.clientHeight,1);
- const pts=zoom==='all'?[...current.edges.flatMap(line=>line.slice(1)),...records.map(a=>a.anchorM).filter(Boolean)]:zoom==='micro'?[r.aM,r.bM]:r.outlineM?r.outlineM.flat():[r.anchorM];
+ const layer=trial?.comparison.outlineM;
+ if(trial)Array.from($('mode').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(!overlay)));
+ $('legend').textContent=overlay?(layer?'橙色双虚线 · 青色对照轮廓 · 原轮廓保持原色':'橙色双虚线 · 排除后没有唯一轮廓'):'灰线为选取的 CAD 原线，圆点可点击定位';
+ const pts=zoom==='all'?[...current.edges.flatMap(line=>line.slice(1)),...records.map(a=>a.anchorM).filter(Boolean)]:zoom==='micro'?[r.aM,r.bM]:r.outlineM?[...r.outlineM.flat(),...(layer||[]).flat()]:[r.anchorM];
  const x=pts.map(p=>p[0]),y=pts.map(p=>p[1]);
  const minX=Math.min(...x),minY=Math.min(...y),maxX=Math.max(...x),maxY=Math.max(...y);
  const w=Math.max(zoom==='micro'?Math.max(.000002,r.gapMm*.004):zoom==='all'?1:6,(maxX-minX)*1.2,(maxY-minY)*ratio*1.2);
@@ -112,6 +144,14 @@ function draw(){
  for(const item of records)if(item.outlineM){
   const color=states[item.status][1];
   el('path',{d:item.outlineM.map(ring=>'M'+ring.map(xy).join('L')+'Z').join(' '),stroke:color,'stroke-width':r===item?2.4:1,fill:color,'fill-rule':'evenodd','fill-opacity':r===item?.16:.05});
+ }
+ if(overlay){
+  if(layer)el('path',{id:'trialOutline',d:layer.map(ring=>'M'+ring.map(xy).join('L')+'Z').join(' '),
+    stroke:'#087a78','stroke-dasharray':'9 4','stroke-width':2.8,fill:'#12aba4','fill-rule':'evenodd','fill-opacity':.1});
+  for(const [handle,a,b] of current.edges)if(trial.handles.includes(handle)){
+   const [x1,y1]=xy(a),[x2,y2]=xy(b);
+   el('line',{class:'testPair',x1,y1,x2,y2,stroke:'#dc7200','stroke-width':2.5,'stroke-dasharray':'6 3'})
+  }
  }
  for(const t of [...records.filter(a=>a!==r),r])if(t.anchorM){
   const [a,b]=xy(t.anchorM);if(a<0||b<0||a>u||b>v)continue;

@@ -227,6 +227,114 @@ def classify(edges, labels, rooms, network):
     return rows
 
 
+# Diagnose crossing dashed pairs independently. Never use area agreement to
+# identify a pair or select a preferred result. Distances are in model metres.
+PAIR_MAX = .10
+END_DRIFT = .001
+PARALLEL_SINE = 1e-5
+MAX_TRIALS = 16
+
+
+def pair_spacing(a,b):
+    start,end = a.coords
+    p,q = b.coords
+    ux,uy = ((end[i]-start[i])/a.length for i in range(2))
+    if (q[0]-p[0])*ux+(q[1]-p[1])*uy < 0:
+        p,q = q,p
+    offsets = []
+    for x,y in ((p[0]-start[0],p[1]-start[1]), (q[0]-end[0],q[1]-end[1])):
+        if abs(x*ux+y*uy)>END_DRIFT:
+            return None
+        offsets.append(y*ux-x*uy)
+    if (offsets[0]*offsets[1]<=0 or min(map(abs,offsets))<=GRID
+            or max(map(abs,offsets))>PAIR_MAX+1e-12
+            or abs(offsets[0]-offsets[1])>PARALLEL_SINE*b.length):
+        return None
+    return abs(sum(offsets))/2
+
+
+def crossing_pairs(doc,edges):
+    """Only explicit WINDOW/DASH LINEs crossing two distinct WALL LINEs.
+
+    Require intersections strictly inside all finite segments. A return at
+    an endpoint, a duplicate wall or a by-layer type is not sufficient.
+    """
+    walls, dashed = {}, {}
+    for h,g in edges:
+        e = doc.entitydb[h]
+        if e.dxftype()!='LINE':
+            continue
+        if e.dxf.layer.upper()=='WALL':
+            walls[h] = g
+        if e.dxf.layer.upper()=='WINDOW' and e.dxf.linetype.upper()=='DASH':
+            dashed[h] = g
+    wall_ids = sorted(walls)
+    index = STRtree([walls[h] for h in wall_ids])
+    hits = {}
+    for h,a in sorted(dashed.items()):
+        inside = {}
+        for i in index.query(a,predicate='crosses'):
+            k = wall_ids[i]
+            w = walls[k]
+            pt = a.intersection(w)
+            if min(pt.distance(a.boundary),pt.distance(w.boundary))>GRID:
+                inside[k] = a.project(pt)
+        if len(inside)>=2:
+            hits[h] = inside
+    choices = []
+    degree = Counter()
+    handles = sorted(hits)
+    for i,h in enumerate(handles):
+        for k in handles[i+1:]:
+            spacing = pair_spacing(dashed[h],dashed[k])
+            if spacing is None:
+                continue
+            common = sorted(hits[h].keys() & hits[k].keys())
+            if len(common)<2:
+                continue
+            spans = [[hits[handle][w] for w in common] for handle in (h,k)]
+            if any(max(s)-min(s)<=GRID for s in spans):
+                continue
+            degree.update((h,k))
+            choices.append(dict(handles=[h,k],spacingMm=spacing*1000,wallHandles=common))
+            if len(choices)>4096:
+                return [],[],True
+    pairs = [p for p in choices if all(degree[h]==1 for h in p['handles'])]
+    return pairs, sorted(h for h,n in degree.items() if n>1), False
+
+
+def sensitivity(doc,edges,labels,rooms,rows):
+    pairs,ambiguous,overflow = crossing_pairs(doc,edges)
+    result = dict(status='complete',ambiguousHandles=ambiguous,trials=[],appliedEdits=0,
+                  eligibleForTakeoff=False,maxSpacingMm=PAIR_MAX*1000,maxEndDriftMm=END_DRIFT*1000,
+                  maxParallelSine=PARALLEL_SINE,maxTrials=MAX_TRIALS)
+    todo = []
+    for pair in pairs:
+        selected = [i for i,r in enumerate(rows)
+                    if r['status'] in ('area-conflict','outline-review')
+                    and set(pair['handles']).intersection(r['sourceEdges'])]
+        if selected:
+            todo.append((pair,selected))
+    if overflow or len(todo)>MAX_TRIALS:
+        result['status'] = 'limit-exceeded'
+        return result
+    for pair,selected in todo:
+        kept = [(h,g) for h,g in edges if h not in pair['handles']]
+        network = union_all([g for _,g in kept],grid_size=GRID)
+        # Reclassify all anchors to keep collisions and BIM overlaps visible.
+        alternative = classify(kept,labels,rooms,network)
+        for i in selected:
+            original,other = rows[i],alternative[i]
+            change = None if other['areaM2'] is None else other['areaM2']-original['areaM2']
+            trial = dict(pair,id=f"T{len(result['trials'])+1:03}",code=original['code'],
+                         areaHandle=original['areaHandle'],originalStatus=original['status'],
+                         originalAreaM2=original['areaM2'],changeM2=change,
+                         comparison={k:other[k] for k in ('status','outlineM','areaM2','deltaM2',
+                                                           'sourceEdges','competingLabels')})
+            result['trials'].append(trial)
+    return result
+
+
 def review(source, project, selection, digest, evidence=None):
     s = load(selection,digest,524288)
     require(set(s)==set(('sourceSHA256 projectSHA256 unitEvidenceSHA256 projectId revision levelId '
@@ -248,6 +356,7 @@ def review(source, project, selection, digest, evidence=None):
                 revision=s['revision'],levelId=s['levelId'],elevationM=s['elevationM'],
                 frameReference=s['frameReference'],offsetM=s['offsetM'],gridM=GRID,
                 endpointReview=endpoint_review(edges,network),
+                pairReview=sensitivity(doc,edges,labels,rooms,rows),
                 selectedSegments=len(edges),counts=dict(Counter(r['status'] for r in rows)),rows=rows,
                 readyForConstruction=False,engineeringApproved=False,quantityEligible=False,
                 solverEligible=False),edges
@@ -258,6 +367,8 @@ def write_dxf(report,edges,path):
     doc.appids.add('TA_AREA')
     doc.layers.add('TA_SOURCE',color=8)
     doc.layers.add('TA_REVIEW',color=7)
+    doc.layers.add('TA_TEST_PAIR',color=30)
+    doc.layers.add('TA_TEST_CELL',color=4)
     doc.layers.add('TA_OPEN_ENDS',color=5)
     for status,color in COLORS.items():
         doc.layers.add('TA_'+status.upper(),color=color)
@@ -297,6 +408,22 @@ def write_dxf(report,edges,path):
         text = f"{pair['id']} {pair['gapMm']:.4f}mm"
         tag(ms.add_text(text,height=65,dxfattribs=layer).set_placement((center[0]+90,center[1]+90)),
             'gap-note','',pair['id'])
+    by_handle = dict(edges)
+    for i,test in enumerate(report['pairReview']['trials']):
+        ident,code = test['id'],test['code']
+        for handle in test['handles']:
+            tag(ms.add_line(*map(mm,by_handle[handle].coords),dxfattribs={'layer':'TA_TEST_PAIR'}),
+                'test-line',handle,ident)
+        comp = test['comparison']
+        for j,ring in enumerate(comp['outlineM'] or []):
+            tag(ms.add_lwpolyline([mm(p) for p in ring[:-1]],close=True,
+                                  dxfattribs={'layer':'TA_TEST_CELL'}),
+                'test-hole' if j else 'test-outer',test['areaHandle'],ident)
+        values = '--' if comp['areaM2'] is None else f"{comp['areaM2']:.6f}  {comp['deltaM2']:+.6f}"
+        text = f"TEST ONLY  {ident}  {code}  omit {' + '.join(test['handles'])}  {comp['status']}  {values}"
+        y = top-(len(report['rows'])+i+1)*440
+        tag(ms.add_text(text,height=180,dxfattribs={'layer':'TA_TEST_CELL'}).set_placement((left,y)),
+            'test-row',test['areaHandle'],ident)
     doc.saveas(path)
 
 
