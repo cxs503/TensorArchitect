@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {emptyBimData} from '../../dist/core/bim-schema.js';
 import {hashJSON} from '../../dist/core/production-data.js';
+import {draftFanDuctLossEvidence} from '../../dist/core/project-tasks/fan-tree-production.js';
 const S='Public synthetic design condition; not manufacturer or statutory data';
 const supply={temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}};
 const independent=(t,rh)=>{const p=supply.pressurePa,pv=rh*610.94*Math.exp(17.625*t/(243.04+t)),w=.621945*pv/(p-pv);return {w,v:287.055*(t+273.15)/(p-pv)};};
@@ -20,7 +21,8 @@ async function fixture(count=2,shared=false){
  if(shared){segment('partial',junction,[2.5,.7,2.2]);ducts.push({...ducts[0],id:'partial',parentId:'trunk',lossK:8});}
  for(let i=0;i<count;i++){const s=spaces[i],x=s.x+s.width/2-.2,y=s.y+s.depth/2-.2,port=[x,y+.2,2.2];add('t'+i,'equipment',box(x,y));segment('d'+i,shared&&i<2?[2.5,.7,2.2]:junction,port);ducts.push({id:'d'+i,parentId:shared&&i<2?'partial':'trunk',direction:'start-to-end',lossK:i?2.5:10,minFlowM3S:0,maxFlowM3S:10,source:S});terminals.push({id:'t'+i,ductId:'d'+i,portM:world(port),portSource:S,lossK:i?7.5:30,minFlowM3S:0,maxFlowM3S:10,requiredFlowM3S:.1,source:S,limitSource:S});rooms.push({spaceId:s.id,terminalId:'t'+i,temperatureC:26,relativeHumidity:.55,sensibleW:1000+500*i,moistureKgS:.0003+.0002*i,minimumSupplyM3S:.08,stateSource:S,loadSource:S,minimumSupplySource:S,mappingSource:S});}
  const project=normalizeBuildingProject(p);
- return {conditionId:'summer-01',conditionSource:S,supply:structuredClone(supply),rooms,fanInput:{project,expectedProjectSHA256:await hashJSON(project),systemId:'SYS-AIR',geometrySource:S,topologySource:S,fan:{objectId:'fan',portM:world(start),portSource:S,basis:'fixed-speed-common-total-pressure',densityKgM3:(1+air.w)/air.v,densitySource:S,curveSource:S,curve:[{flowM3S:0,totalPressurePa:100,totalEfficiency:0},{flowM3S:6,totalPressurePa:0,totalEfficiency:.6}]},ducts,terminals}};
+ const value={conditionId:'summer-01',conditionSource:S,supply:structuredClone(supply),rooms,fanInput:{project,expectedProjectSHA256:await hashJSON(project),systemId:'SYS-AIR',geometrySource:S,topologySource:S,fan:{objectId:'fan',portM:world(start),portSource:S,basis:'fixed-speed-common-total-pressure',densityKgM3:(1+air.w)/air.v,densitySource:S,curveSource:S,curve:[{flowM3S:0,totalPressurePa:100,totalEfficiency:0},{flowM3S:6,totalPressurePa:0,totalEfficiency:.6}]},ducts,terminals}};
+ const drafts=await draftFanDuctLossEvidence(value.fanInput);for(const d of ducts)d.lossEvidence={kind:'geometry-dependent',basisSHA256:drafts.find(x=>x.id===d.id).basisSHA256,reviewRecord:'Synthetic explicit evidence review; not project approval'};return value;
 }
 import test from 'node:test';
 import {buildSupplyLoopAdapter as solve} from '../../dist/core/hvac/supply-loop-adapter.js';
