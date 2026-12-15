@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {draftFanDuctLossEvidence} from '../../dist/core/project-tasks/fan-tree-production.js';
+import {buildRoomConditionBatch} from '../../dist/core/hvac/room-condition-batch.js';
+import {buildRoomConditionAirHandoff as solve,verifyRoomConditionAirHandoff as verify} from '../../dist/core/hvac/room-condition-air-handoff.js';
+const S='Public synthetic assumptions only';
+const state=(t,rh)=>{const p=rh*610.94*Math.exp(17.625*t/(243.04+t)),w=.621945*p/(101325-p);return {w,v:287.055*(t+273.15)/(101325-p),h:1006*t+w*(2501000+1860*t)};};
+const supply={temperatureC:14,relativeHumidity:.65,pressurePa:101325,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}};
+const a=state(14,.65),b=state(26,.55),o=state(32,.6);
+const near=(x,y)=>assert.ok(Math.abs(x-y)<=1e-8*Math.max(1,Math.abs(y)),`${x} != ${y}`);
+async function fixture(){
+ const p=createBuildingProject({floorCount:4});p.schemaVersion=2;p.bim=emptyBimData();const building=p.buildings[0],systemId='SYS-AIR',returnSystemId='SYS-RETURN';p.bim.systems=[systemId,returnSystemId].map(id=>({id,name:id,discipline:'mechanical',description:S}));
+ const add=(id,category,geometry,levelId,sys=systemId)=>p.bim.elements.push({id,name:id,category,levelId,typeId:null,materialId:null,systemId:sys,phase:'new',locked:false,description:S,classification:null,properties:[],geometry});
+ const box=(x,y)=>({kind:'box',x,y,z:2,width:.4,depth:.4,height:.4,rotation:0});
+ const world=(p,l)=>[p[0]+building.x,p[1]+building.y,p[2]+l.elevation],ducts=[],terminals=[],rooms=[],rd=[],returns=[];
+ const seg=(id,parentId,start,end,l,lossK)=>{add(id,'duct',{kind:'segment',start,end,section:'rectangle',width:.6,height:.4,wallThickness:.01},l.id);ducts.push({id,parentId,direction:'start-to-end',lossK,minFlowM3S:0,maxFlowM3S:10,source:S});};
+ const ret=(id,downstreamId,start,end,l)=>{add(id,'duct',{kind:'segment',start,end,section:'rectangle',width:1,height:.6,wallThickness:.01},l.id,returnSystemId);rd.push({id,downstreamId,direction:'start-to-end',maximumVelocityMS:20,source:S});};
+ const l0=p.levels[0],start=[.9,.7,2.2],j=[1.5,.7,2.2],rj=[1.5,1.7,2.2],rp=[.9,1.7,2.2];add('fan','equipment',box(.5,.5),l0.id);seg('trunk','fan',start,j,l0,5);add('collector','equipment',box(.5,1.5),l0.id,returnSystemId);ret('rt','collector',rj,rp,l0);
+ for(const [i,l] of p.levels.entries()){
+  const parent=i?'riser'+i:'trunk',rparent=i?'rr'+i:'rt';if(i){const prev=p.levels[i-1],dz=l.elevation-prev.elevation;seg(parent,i===1?'trunk':'riser'+(i-1),j,[j[0],j[1],j[2]+dz],prev,3);ret(rparent,i===1?'rt':'rr'+(i-1),rj,[rj[0],rj[1],rj[2]-dz],l);}
+  for(const r of p.spaces.filter(r=>r.levelId===l.id)){
+   const n=rooms.length,t='t'+n,d='d'+n,x=r.x+r.width/2-.2,y=r.y+r.depth/2-.2,port=[x,y+.2,2.2],rport=[x+.9,y+.2,2.2];add(t,'equipment',box(x,y),l.id);seg(d,parent,j,port,l,1000);terminals.push({id:t,ductId:d,portM:world(port,l),portSource:S,lossK:1000,minFlowM3S:0,maxFlowM3S:10,requiredFlowM3S:.01,source:S,limitSource:S});add('re'+n,'equipment',box(x+.5,y),l.id,returnSystemId);ret('rd'+n,rparent,rport,rj,l);returns.push({spaceId:r.id,objectId:'re'+n,ductId:'rd'+n,portM:world(rport,l),portSource:S,mappingSource:S});rooms.push({spaceId:r.id,terminalId:t,temperatureC:26,relativeHumidity:.55,stateSource:S,boundaries:[{id:'outside',conductanceWK:10,temperatureC:34,source:S}],internalSensibleW:100,moistureKgS:.00001,loadSource:S,minimumSupplyM3S:.01,minimumSupplySource:S,mappingSource:S});
+  }
+ }
+ const project=normalizeBuildingProject(p),expectedProjectSHA256=await hashJSON(project),fanInput={project,expectedProjectSHA256,systemId,geometrySource:S,topologySource:S,fan:{objectId:'fan',portM:world(start,l0),portSource:S,basis:'fixed-speed-common-total-pressure',densityKgM3:(1+a.w)/a.v,densitySource:S,curveSource:S,curve:[{flowM3S:0,totalPressurePa:100,totalEfficiency:.6},{flowM3S:10,totalPressurePa:100,totalEfficiency:.6}]},ducts,terminals};
+ for(const e of await draftFanDuctLossEvidence(fanInput))ducts.find(d=>d.id===e.id).lossEvidence={kind:'external-prescription',basisSHA256:e.basisSHA256,reviewRecord:S};
+ const batchInput={project,expectedProjectSHA256,conditions:['base','peak'].map(conditionId=>({conditionId,conditionSource:S,supply,rooms:rooms.map(r=>({...structuredClone(r),internalSensibleW:conditionId==='peak'?200:100}))}))};
+ const airInput={returnRoute:{returnSystemId,collector:{objectId:'collector',portM:world(rp,l0),portSource:S},ducts:rd,returns,geometrySource:S},outdoor:{temperatureC:32,relativeHumidity:.6,source:S},outdoorFraction:.2,outdoorFractionSource:S,roomOutdoorLimits:rooms.map(r=>({spaceId:r.spaceId,minimumOutdoorDryAirKgS:.001,source:S})),minimumCoilTemperatureC:2,minimumCoilTemperatureSource:S,capacityCandidates:[{id:'capacity',fanObjectId:'fan',maximumCoolingW:1e6,maximumReheatW:1e6,maximumCondensateKgS:1,source:S}]};
+ return {fanHandoffInput:{batchInput,batchReceipt:await buildRoomConditionBatch(batchInput),fanConditions:['base','peak'].map(conditionId=>({conditionId,fanInput:structuredClone(fanInput)}))},airConditions:['base','peak'].map(conditionId=>({conditionId,airInput:structuredClone(airInput)}))};
+}
+test('four floors, same service, dry-air/water/energy independent checks',async()=>{
+ const x=await fixture(),y=await solve(x);for(const c of y.conditions){assert.equal(c.status,'calculated',c.reason??JSON.stringify(c.airDelivery?.issues));const r=c.airDelivery.results,d=r.coilDuty;assert.equal(r.returnRooms.length,44);assert.equal(r.returnSegments.length,48);assert.equal(r.returnSegments.filter(s=>s.id.startsWith('rr')).length,3);assert.ok(r.boundaryChecks.every(v=>v.status==='pass-given-inputs'));const m=c.fanDelivery.results.fan.analysis.fan.operatingPoint.flowM3S/a.v;near(d.m,m);near(d.outdoorDryAirKgS,.2*m);near(d.mixedAir.humidityRatio,.2*o.w+.8*b.w);near(d.mixedAir.enthalpyJPerKgDryAir,.2*o.h+.8*b.h);near(d.coil.condensateKgS,m*(d.mixedAir.humidityRatio-a.w));near(d.coil.coolingW-d.coil.reheatW+d.coil.condensateKgS*4180*d.coil.coilTemperatureC,m*(d.mixedAir.enthalpyJPerKgDryAir-a.h));assert.equal(c.airDelivery.readyForConstruction,false);console.log(JSON.stringify({condition:c.conditionId,rooms:44,returnDucts:48,m,outdoor:d.outdoorDryAirKgS,coolingW:d.coil.coolingW,reheatW:d.coil.reheatW,condensateKgS:d.coil.condensateKgS}));}
+});
+test('missing air input and missing room isolate the affected condition',async()=>{
+ const x=await fixture();x.airConditions.shift();let y=await solve(x);assert.equal(y.conditions[0].status,'blocked-air-input');assert.equal(y.conditions[0].fanStatus,'calculated');assert.equal(y.conditions[1].status,'calculated');delete x.fanHandoffInput.batchInput.conditions[0].rooms[0].boundaries;x.fanHandoffInput.batchReceipt=await buildRoomConditionBatch(x.fanHandoffInput.batchInput);y=await solve(x);assert.equal(y.conditions[0].status,'blocked-room-coverage');assert.equal(y.conditions[0].coverage.loadCalculated,43);assert.equal(y.conditions[1].status,'calculated');
+});
+test('revised outdoor fraction recomputes and old receipt is rejected; no cross-condition failure',async()=>{
+ const x=await fixture(),y=await solve(x);x.airConditions[0].airInput.outdoorFraction=.3;const z=await solve(x);near(z.conditions[0].airDelivery.results.coilDuty.outdoorDryAirKgS,.3*z.conditions[0].airDelivery.results.coilDuty.m);assert.notEqual(z.association.airHandoffInputSHA256,y.association.airHandoffInputSHA256);await assert.rejects(()=>verify(x,y),/stale/);x.airConditions[0].airInput.roomOutdoorLimits.pop();const blocked=await solve(x);assert.equal(blocked.conditions[0].status,'blocked-air-input');assert.equal(blocked.conditions[1].status,'calculated');
+});
