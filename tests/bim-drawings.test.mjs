@@ -84,3 +84,88 @@ test('selected authored space plan preserves separate outer and hole boundaries 
   assert.match(view.primitives.find(e=>e.role==='space-label').text,/23 m²/);
   assert.match(exportBIMIFC(edited),/Authored polygon space boundary/);
 });
+
+test('room sheets keep full names, disambiguate identical labels and regenerate linked net rings',async()=>{
+  const {applyAuthoringCommands}=await import('../dist/core/bim-authoring-commands.js');
+  const p=createBimProject({floorCount:2}), building=p.buildings[0];
+  assert.equal(createBimDrawingSet(p).sheets.filter(s=>s.roomRegister).length,0);
+  const name='实验室公共活动区与休息区及附属储藏间（东侧）<A&B>室内装修范围待复核';
+  const add=p.levels.map((level,i)=>({op:'add',collection:'rooms',value:{
+    id:'ROOM-'+i,name,levelId:level.id,profile:[[0,0],[6,0],[6,4],[0,4]],
+    holes:[[[2,1],[4,1],[4,3],[2,3]]]
+  }}));
+  const original=applyAuthoringCommands(p,add), packet=createBimDrawingSet(original);
+  const sheets=packet.sheets.filter(s=>s.roomRegister);
+  assert.equal(sheets.length,2);
+  const [sheet,second]=sheets;
+  assert.deepEqual(second.objectIds,['ROOM-1']);
+  assert.deepEqual(sheet.objectIds,['ROOM-0']);
+  const reg=sheet.roomRegister, [row]=reg.rows;
+  assert.equal(row.areaM2,20);
+  assert.equal(row.holes,1);
+  assert.equal(row.name,name);
+  assert.equal(reg.quantityEligible,false);
+  assert.equal(reg.engineeringApproved,false);
+  assert.equal(reg.readyForConstruction,false);
+  const [x,y]=row.anchorM.map((v,i)=>v-[building.x,building.y][i]);
+  assert.ok(x>0&&x<6&&y>0&&y<4&&!(x>=2&&x<=4&&y>=1&&y<=3));
+  assert.ok(packet.html.includes('data-kind="room-plan"'));
+  assert.ok(!packet.html.includes('<A&B>'));
+  const get=file=>packet.files.find(f=>f.name===file).content;
+  const check=String.raw`
+import sys,io,json,ezdxf,xml.etree.ElementTree as ET
+data=json.load(sys.stdin)
+root=ET.fromstring(data['svg'])
+assert root.attrib['width']=='420mm' and root.attrib['height']=='297mm'
+assert ''.join(e.text for e in root.iter() if e.get('data-role')=='room-name')==data['name']
+doc=ezdxf.read(io.StringIO(data['dxf']))
+audit=doc.audit()
+assert not audit.fixes and not audit.errors and doc.header['$INSUNITS']==4
+def meta(e):
+ return dict(str(t.value).split('=',1) for t in e.get_xdata('TA_BIM') if t.code==1000)
+items=list(doc.modelspace())
+assert all(meta(e)['projectKey']==data['key'] and meta(e)['projectRevision']==str(data['rev']) for e in items)
+for i,role in enumerate(['room-outline','room-hole']):
+ lines=[e for e in items if meta(e)['role']==role]
+ assert len(lines)==4 and all(meta(e)['ringIndex']==str(i) and meta(e)['objectId']=='ROOM-0' for e in lines)
+ assert min(e.dxf.start.x for e in lines)==(data['b']['x']+2*i)*1000
+ assert min(e.dxf.start.y for e in lines)==(data['b']['y']+i)*1000
+labels=[e for e in items if meta(e)['role']=='room-name']
+assert ''.join(e.dxf.text for e in labels)==data['name']
+labels[0].dxf.text='AFTER EDIT'
+out=io.StringIO()
+doc.write(out)
+assert any(e.dxf.text=='AFTER EDIT' and meta(e)['objectId']=='ROOM-0' for e in ezdxf.read(io.StringIO(out.getvalue())).modelspace().query('TEXT'))
+`;
+  const run=spawnSync(process.env.PYTHON||'python',['-c',check],{encoding:'utf8',
+    input:JSON.stringify({dxf:get(sheet.dxf),svg:get(sheet.svg),key:reg.projectKey,rev:original.revision,b:building,name})});
+  assert.equal(run.status,0,run.stderr);
+  const next=applyAuthoringCommands(original,[{op:'update',collection:'rooms',id:'ROOM-0',
+    changes:{profile:[[0,0],[7,0],[7,4],[0,4]]}}]);
+  const changed=createBimDrawingSet(next).sheets.find(s=>s.id===sheet.id).roomRegister;
+  assert.notEqual(reg.projectKey,changed.projectKey);
+  assert.equal(changed.revision,reg.revision+1);
+  assert.equal(changed.rows[0].areaM2,24);
+  assert.equal(row.areaM2,20);
+});
+
+test('room pagination links each space exactly once and keeps labels apart for small adjacent rooms',async()=>{
+  const {applyAuthoringCommands}=await import('../dist/core/bim-authoring-commands.js');
+  const p=createBimProject({floorCount:1});
+  const edits=Array.from({length:27},(_,i)=>{
+    const x=(i%9)*0.4,y=Math.floor(i/9)*0.4;
+    return {op:'add',collection:'rooms',value:{id:'S'+String(i).padStart(2,'0'),name:'小空间',
+      levelId:p.levels[0].id,profile:[[x,y],[x+0.3,y],[x+0.3,y+0.3],[x,y+0.3]]}};
+  });
+  const packet=createBimDrawingSet(applyAuthoringCommands(p,[...edits].reverse()));
+  const pages=packet.sheets.filter(s=>s.roomRegister);
+  assert.deepEqual(pages.map(p=>p.roomRegister.rows.length),[26,1]);
+  assert.deepEqual(pages.flatMap(p=>p.objectIds),edits.map(e=>e.value.id));
+  assert.equal(pages[1].roomRegister.rows[0].number,27);
+  const svg=packet.files.find(f=>f.name===pages[0].svg).content;
+  const keys=[...svg.matchAll(/data-role="room-key"[^>]* x="([^"]+)" y="([^"]+)"/g)].map(m=>[+m[1],+m[2]]);
+  assert.equal(keys.length,26);
+  assert.ok(keys.every(([x,y],i)=>x>=18&&x<=247&&y>=48&&y<=251&&
+    keys.slice(0,i).every(([u,v])=>Math.abs(u-x)>7.99||Math.abs(v-y)>4.99)));
+  assert.match(svg,/data-role="label-leader"/);
+});
