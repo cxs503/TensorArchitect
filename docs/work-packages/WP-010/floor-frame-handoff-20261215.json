@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-15",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "inspectedMain": "62a148d1e7a15b6592f0ab002deef7a113f679b5",
+  "previousPR376Head": "d7d520cc1944de67f9d6eab187881c3af406b1cc",
+  "claimComment": 7734123657,
+  "execution": "Isolated V8 execution of actual fixed-source audit, new prepare function, actual frame solver and HTML exporter. JSON-only structuredClone and UTF-8 compatibility shims. Analytic symmetric column shortening and total reaction independently calculated. No mock numerical solver.",
+  "observations": [
+    {
+      "heightM": 3,
+      "nodes": 10,
+      "members": 12,
+      "loadCases": 2,
+      "combinations": 1,
+      "combinedVerticalReactionN": 36999.999999999985,
+      "combinedTopDisplacementM": -0.000007399999999999999,
+      "analyticM": -0.0000074,
+      "maximumRelativeResidual": 6.429845907459944e-13,
+      "htmlBytes": 29898
+    },
+    {
+      "heightM": 3.2,
+      "nodes": 10,
+      "members": 12,
+      "loadCases": 2,
+      "combinations": 1,
+      "combinedVerticalReactionN": 37000.00000000001,
+      "combinedTopDisplacementM": -0.000007893333333333333,
+      "analyticM": -0.000007893333333333333,
+      "maximumRelativeResidual": 6.180774853012074e-13,
+      "htmlBytes": 30066
+    }
+  ],
+  "negatives": [
+    {
+      "name": "missing-beam",
+      "error": "Unresolved floor topology"
+    },
+    {
+      "name": "implicit-free",
+      "error": "Explicit free or restrained DOFs required at N40"
+    },
+    {
+      "name": "missing-properties",
+      "error": "Exact member properties required"
+    },
+    {
+      "name": "duplicate-property",
+      "error": "Invalid or duplicate member properties"
+    },
+    {
+      "name": "missing-zero-basis",
+      "error": "Explicit zero prescribed displacement basis required"
+    }
+  ],
+  "notExecuted": [
+    "Node ESM full workspace preview / hash / BIM-axis builder wrapper tests",
+    "root test and plan gates on exact new head",
+    "wall/plate/foundation coupling",
+    "RC member design, drawing and actual project receiving"
+  ],
+  "failedEnvironment": [
+    "git ls-remote https://github.com/cxs503/TensorArchitect.git HEAD: DNS Could not resolve host github.com, exit 128"
+  ],
+  "reproduce": "node --test tests/structural/floor-frame-handoff.test.mjs",
+  "rootRegistration": "Existing root import of floor-connectivity-audit.test.mjs retained; that owned test imports new suite. Owner must verify exact CI executed it.",
+  "engineeringApproved": false
+}

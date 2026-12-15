@@ -38,3 +38,5 @@ function runCases(audit,assert) {
 }
 test('four-floor connectivity, explicit missing spans, supports, split joints and revisions',()=>runCases(auditFloorConnectivity,(v,m)=>assert.ok(v,m)));
 test('verify actual preview digest and current binding',async()=>{const {p,input}=fixture();delete p.previewSHA256;p.previewSHA256=await hashJSON(p);input.expectedPreviewSHA256=p.previewSHA256;assert.equal((await verifyAndAuditFloorConnectivity(p,input,p.project.sha256)).members.length,12);await assert.rejects(()=>verifyAndAuditFloorConnectivity(p,input,'c'.repeat(64)));p.candidates[0].axis.start[0]+=1;await assert.rejects(()=>verifyAndAuditFloorConnectivity(p,input,p.project.sha256));});
+
+import './floor-frame-handoff.test.mjs';
