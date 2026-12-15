@@ -1,0 +1,20 @@
+{
+  "name": "COIL-FAIL",
+  "pressurePa": 1.0098560098558664,
+  "flowM3S": 0.037986768052680156,
+  "shaftPowerW": 0.07672233202599976,
+  "outdoorFraction": 0.5089456532192445,
+  "coolingW": 2084.6055146731615,
+  "lossByConnector": {
+    "collector-exhaust": 0.06939137399389401,
+    "collector-recirc": 0.05479374062785335,
+    "recirc-mixer": 0.039065023442783176,
+    "outdoor-mixer": 0.25077946057889533,
+    "mixer-coil": 0.22666270993848986,
+    "coil-fan": 0.2010285855571412
+  },
+  "status": "FAILED",
+  "installationApproved": false,
+  "installationServiceW": null,
+  "inputSHA256": "bf92a6ed873525df58169a4add10018c80cd6141ad32b69a3308c27ebb18a9ff"
+}
