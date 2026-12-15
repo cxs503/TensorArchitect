@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-15",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7735922614",
+  "baseSHA": "00c27f7739a0bb26e8a52b4317cf9cebc8ba21c2",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "classification": "New implementation on merged PR 377, not historic byte recovery. Public synthetic only.",
+  "sourceArtifact": {
+    "id": 16872591638,
+    "sha256": "f2676396c0e8ef603a94e2f765a4cb9c10f31e16a7911be7f750aa63de771348",
+    "outerAndInnerCRC": "pass",
+    "nativeGit": "exit 128: Could not resolve host: github.com",
+    "checkout": "isolated archive; six relevant source/test blobs compared against exact main"
+  },
+  "baseBlobChecks": {
+    "scripts/project-acceptance/dxf-room-area-evidence.py": "f247c3d698955ea6f426c2cbbe7ba69d8b1f1bde",
+    "scripts/project-acceptance/dxf-room-label-review.py": "82ff3e817161276a66ecac8f4c5223c613fb8b7e",
+    "scripts/project-acceptance/dxf-boundary-candidates.py": "5c25e105382eacee851aacc1385404e5bdf56742",
+    "scripts/project-acceptance/dxf-spatial-candidates.py": "9995c92376a33332454e99a474b69dc429b28926",
+    "scripts/project-acceptance/dxf-instance-intake.py": "2523e7cb006c60962d7bb4a067ca2fae764041b0",
+    "tests/project-acceptance/test_dxf_room_area_evidence.py": "fd39d94f0a8866ccbeb991c5558bcbb02d1717b4"
+  },
+  "authoredBlobs": {
+    "scripts/project-acceptance/dxf-room-area-evidence.py": {
+      "sha": "6f7ffb445f820f58d24467c6440fcebc24b47327",
+      "bytes": 13344
+    },
+    "tests/project-acceptance/test_dxf_room_area_evidence.py": {
+      "sha": "04b46e4f027c75504ddda0791732ba7b094d4371",
+      "bytes": 9734
+    }
+  },
+  "commands": [
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_area_evidence.py' -v",
+      "passed": 8
+    },
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_label_review.py' -v",
+      "passed": 6
+    },
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_boundary_candidates.py' -v",
+      "passed": 10
+    },
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_spatial_candidates.py' -v",
+      "passed": 7
+    },
+    {
+      "command": "npm run plan:check",
+      "result": "pass on extracted archive, not exact current planning manifest or PR changed-file gate"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "result": "pass on extracted archive"
+    }
+  ],
+  "independentReference": {
+    "method": "Analytic rectangle shared edge lengths and square hole perimeter, compared with exact projected polygon boundary intersection; no added weld tolerance.",
+    "initialSameLevelContactsM": [
+      6,
+      6
+    ],
+    "reopenedEditedContactsM": [
+      5,
+      6
+    ],
+    "pointContactM": 0,
+    "gapMM": 1,
+    "holeContactM": 4,
+    "staleSourceRejected": true,
+    "physicalConnectivityConfirmed": false
+  },
+  "limitations": [
+    "Exact projected candidate boundary contact only. Does not establish wall/door connectivity, occupancy, quantities, BIM intake or professional approval. No proximity snap, no changes to overlap acceptance.",
+    "Contact witnesses include endpoint-only contributions with zero length; do not sum both sides. Rooms with other diagnostic conflicts remain pending. No real project data or cross-discipline integrated test.",
+    "Exact main CI 49537738874 verify failed, shared registration/packaging remediation belongs to integration owner PR 380. No merge/deployment."
+  ],
+  "rootRegistration": "Existing test_dxf*.py discovery; exact PR CI must confirm execution."
+}
