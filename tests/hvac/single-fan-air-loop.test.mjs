@@ -146,9 +146,53 @@ test('four-floor solved pressure duty feeds ideal coil and isolates thermal capa
  const duty=a.thermalDelivery.results.thermalDuty,t=duty.thermal,m=duty.totalDryAirKgS,mo=duty.outdoorDryAirKgS,mr=m-mo,near=(x,z)=>assert.ok(Math.abs(x-z)<=1e-8*Math.max(1,Math.abs(z)),`${x} != ${z}`);
  near(m,pressureReceipt.conditions[0].delivery.results.totalDryAirKgS);near(mo,.4*m);near(mixed.humidityRatio,(mo*oa.humidityRatio+mr*ret.humidityRatio)/m);near(t.condensateKgS,mo*oa.humidityRatio+mr*ret.humidityRatio-m*t.supply.humidityRatio);near(t.coolingW-t.reheatW+t.condensateEnthalpyW,mo*oa.enthalpyJPerKgDryAir+mr*ret.enthalpyJPerKgDryAir-m*t.supply.enthalpyJPerKgDryAir);
  const revised=e.thermalDelivery.results.thermalDuty;assert.ok(revised.totalDryAirKgS<m);assert.ok(revised.thermal.coolingW<t.coolingW);near(revised.thermal.coolingW/t.coolingW,revised.totalDryAirKgS/m);
+ const system=await buildRoomConditionSystemSchedules(input,y);
+ assert.equal(system.tables.summary.rowCount,5);assert.equal(system.tables.rooms.rowCount,220);
+ assert.equal(system.tables.components.rowCount,400);assert.equal(system.tables.devices.rowCount,360);
+ assert.equal(system.tables.paths.rowCount,1248); // 4 solved conditions, each 44*(3 risers+2 terminals+2 trunks)+4 other path references
+ const alteredSystem=structuredClone(y);alteredSystem.conditions[0].thermalDelivery.results.thermalDuty.thermal.coolingW+=1;
+ await assert.rejects(()=>buildRoomConditionSystemSchedules(input,alteredSystem),/stale or altered/);
+ if(process.env.TA_SYSTEM_SCHEDULE_OUTPUT){const dir=process.env.TA_SYSTEM_SCHEDULE_OUTPUT;mkdirSync(dir,{recursive:true});for(const [name,table] of Object.entries(system.tables))writeFileSync(dir+'/'+name+'.csv',table.csv);}
  const schedule=await buildRoomConditionPressureThermalSchedules(input,y);assert.equal(schedule.thermalCSV.split('\r\n').length,7);assert.equal(schedule.readyForConstruction,false);
  const forged=structuredClone(y);forged.conditions[0].thermalDelivery.results.thermalDuty.thermal.coolingW+=1;await assert.rejects(()=>verifyRoomConditionPressureThermalHandoff(input,forged),/stale or altered/);
  const badState=structuredClone(input);badState.thermalConditions[0].outdoor={...badState.thermalConditions[0].outdoor,temperatureC:36};const bad=await buildRoomConditionPressureThermalHandoff(badState);assert.equal(bad.conditions[0].status,'blocked-thermal-input');assert.equal(bad.conditions[0].servicePassedRooms,44);assert.equal(bad.conditions[4].status,'calculated');
  if(process.env.TA_PRESSURE_THERMAL_OUTPUT){const dir=process.env.TA_PRESSURE_THERMAL_OUTPUT;mkdirSync(dir,{recursive:true});writeFileSync(dir+'/thermal.csv',schedule.thermalCSV);}
  console.log('four-floor pressure thermal duty',JSON.stringify({rooms:a.servicePassedRooms,massKgS:m,outdoorKgS:mo,coolingW:t.coolingW,reheatW:t.reheatW,condensateKgS:t.condensateKgS,energyResidualW:t.energyResidualW,waterResidualKgS:t.waterResidualKgS,revisedMassKgS:revised.totalDryAirKgS,revisedCoolingW:revised.thermal.coolingW,statuses:y.conditions.map(v=>v.status)}));
 });
+
+import {buildRoomConditionSystemSchedules,projectVerifiedRoomSystemSchedules} from '../../dist/core/hvac/room-condition-system-schedules.js';
+function scheduleProjectionReference(project){
+ const ref=(objectId)=>({objectId,objectSHA256:'synthetic-'+objectId});
+ const groups={commonSupply:[ref('s')],commonReturn:[ref('r')],internal:[ref('coil')],recirculation:[ref('mix')],outdoor:[ref('oa')],exhaust:[ref('ea')]};
+ const rooms=Array.from({length:44},(_,i)=>({spaceId:'room-'+i,supply:[ref('s'+i)],return:[ref('r'+i)]}));
+ const all=[...Object.values(groups).flat(),...rooms.flatMap(r=>[...r.supply,...r.return])];
+ const loop={...groups,rooms,fan:{...ref('fan'),curveSource:'public synthetic reference'},project:{bim:{elements:[...all,ref('fan')].map(x=>({id:x.objectId,category:['coil','fan'].includes(x.objectId)?'equipment':'duct'}))}}};
+ const association={projectSHA256:'synthetic-model',pressureHandoffInputSHA256:'synthetic-pressure'},ta={...association,pressureThermalInputSHA256:'synthetic-thermal'};
+ // Manufactured prescribed-flow data, independent arithmetic: each room mass 0.05,
+ // shared trunk 2.2 kg/s, external 0.88 kg/s; not a production pressure solver test.
+ const m=44*.05,componentRows=all.map(x=>{const mass=['s','r','coil'].includes(x.objectId)?m:x.objectId==='mix'?.6*m:['oa','ea'].includes(x.objectId)?.4*m:.05;const q=.8*mass,k=2;return {...x,path:'synthetic',lossK:k,specificVolumeM3PerKgDryAir:.8,dryAirKgS:mass,flowM3S:q,inletPressurePa:20,outletPressurePa:20-k*q*q,lossPa:k*q*q,withinRange:true,source:'public synthetic prescribed flow'};});
+ const rows=rooms.map((r,i)=>({spaceId:r.spaceId,levelId:'floor-'+Math.floor(i/11),sensibleW:100,actualFlowM3S:.04,actualDryAirKgS:.05,servicePassed:true,issues:[]}));
+ const p={conditionId:'base',status:'calculated',coverage:{loadCalculated:44},roomRows:rows,servicePassedRooms:44,actualFlowM3S:m*.8,delivery:{results:{conserved:true,components:componentRows,totalDryAirKgS:m,outdoorDryAirKgS:.4*m,fan:{operatingPoint:{flowM3S:m*.8,fanTotalPressurePa:100,shaftPowerW:m*.8*100/.5}}}}};
+ const missing={...p,conditionId:'missing',status:'blocked-room-coverage',coverage:{loadCalculated:43},roomRows:rows.map(({actualFlowM3S,actualDryAirKgS,servicePassed,...v})=>v),servicePassedRooms:null,actualFlowM3S:null,delivery:null};
+ const t={conditionId:'base',pressureStatus:p.status,status:'calculated',thermalDelivery:{results:{thermalDuty:{coilObjectId:'coil',capacityPassed:true,thermal:{coolingW:10000,reheatW:1000,condensateKgS:.01}}}}};
+ const tm={conditionId:'missing',pressureStatus:missing.status,status:'blocked-pressure'};
+ const input={loopConditions:[{conditionId:'base',loopInput:loop}]},pressure={association,conditions:[p,missing]},thermal={association:ta,conditions:[t,tm]};
+ const result=project(input,pressure,thermal);
+ const check=(v,msg)=>{if(!v)throw new Error(msg);};
+ check(result.tables.summary.rowCount===2,'condition coverage');
+ check(result.tables.rooms.rowCount===88,'room coverage');
+ check(result.tables.components.rowCount===94,'unique pressure component count');
+ check(result.tables.devices.rowCount===2,'only fan and coil are equipment');
+ check(result.tables.paths.rowCount===180,'ordered path memberships');
+ check(!result.tables.components.csv.includes('"missing"'),'blocked condition leaked components');
+ check(result.tables.rooms.csv.includes('"missing"'),'missing rooms lost');
+ check(result.tables.paths.csv.includes('"supply","room-0","1","s"'),'common supply first');
+ check(result.tables.paths.csv.includes('"return","room-0","2","r"'),'common return last');
+ check(result.tables.devices.csv.includes('"352.00000000000006"')||result.tables.devices.csv.includes('"352"')||result.tables.devices.csv.includes(String(m*.8*100/.5)),'fan shaft power absent');
+ const altered=JSON.parse(JSON.stringify(thermal));altered.association.projectSHA256='old';
+ let rejected=false;try{project(input,pressure,altered);}catch(e){rejected=/revision/.test(e.message);}check(rejected,'stale revision accepted');
+ const dup=JSON.parse(JSON.stringify(pressure));dup.conditions[0].delivery.results.components.push(dup.conditions[0].delivery.results.components[0]);
+ rejected=false;try{project(input,dup,thermal);}catch(e){rejected=/duplicate/.test(e.message);}check(rejected,'duplicate component accepted');
+ return result;
+}
+test('schedule projection preserves coverage and ordered references without double-counting',()=>{scheduleProjectionReference(projectVerifiedRoomSystemSchedules);});
