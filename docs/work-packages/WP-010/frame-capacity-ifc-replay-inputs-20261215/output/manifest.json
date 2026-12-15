@@ -1,0 +1,2996 @@
+{
+  "format": "tensorarchitect-production-delivery",
+  "schemaVersion": 1,
+  "createdAt": "2026-12-13T13:57:00.000Z",
+  "workspaceSHA256": "bf8eba7060c49ead14ba755a5c471c4f47b9fe81c04e3c55b819ca68774b5362",
+  "projectKey": "building-v1:100737:843e8b7144bc961b",
+  "summary": {
+    "taskCount": 2,
+    "executedCount": 2,
+    "preparedCount": 1,
+    "waitingExternalCount": 0,
+    "importedCount": 0,
+    "correctionCount": 0,
+    "calculatedCount": 1,
+    "blockedCount": 0,
+    "staleCount": 0,
+    "disabledCount": 0,
+    "missingParameterCount": 0,
+    "provisionalParameterCount": 7,
+    "reviewIssueCount": 1,
+    "disciplineCount": 10,
+    "professionalSignoff": false,
+    "readyForConstruction": false
+  },
+  "drawingCount": 204,
+  "cadBatchCount": 3,
+  "unconvertibleDrawingCount": 0,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "files": [
+    {
+      "name": "design-production.json",
+      "mime": "application/json",
+      "bytes": 303094,
+      "sha256": "f9fc1d806182c9c22f3da9ecde58a20414e729ebc0031673b95381dd7f37aa58"
+    },
+    {
+      "name": "production-report.json",
+      "mime": "application/json",
+      "bytes": 5253571,
+      "sha256": "3ea911968bbf08031edbbb2c749138f5e38cc10559a9fbcd4a1a44331b310bb2"
+    },
+    {
+      "name": "production-report.html",
+      "mime": "text/html",
+      "bytes": 69909,
+      "sha256": "af9ba4cb403818f90a52932b381318c500b2990a6b3fa83cd5c420416f58afbf"
+    },
+    {
+      "name": "missing-and-review.csv",
+      "mime": "text/csv",
+      "bytes": 236,
+      "sha256": "71d1565ede219485cfa228bd0cc43353f219eed996cc424386f94600890df2f3"
+    },
+    {
+      "name": "parameters.csv",
+      "mime": "text/csv",
+      "bytes": 42988,
+      "sha256": "63f485bbbb0571039a947d6f8a9587fcb8c597eb68da638e0c5a3aca844d7a37"
+    },
+    {
+      "name": "tasks/project-structure-3c71fbd10f5eef6c8e1cbdfc-build/execution.json",
+      "mime": "application/json",
+      "bytes": 423854,
+      "sha256": "19fcebfe00a6b94015fbeab16b9ccd370d2296b01d85b90a29d15b52bed6e0b3"
+    },
+    {
+      "name": "tasks/project-structure-3c71fbd10f5eef6c8e1cbdfc-build/resolved-input.json",
+      "mime": "application/json",
+      "bytes": 266937,
+      "sha256": "034033b89f6754a256482af69ca1d322b674a493a145a4dd05f57456f0875573"
+    },
+    {
+      "name": "tasks/project-structure-3c71fbd10f5eef6c8e1cbdfc-build/tables/member-map.csv",
+      "mime": "text/csv",
+      "bytes": 13986,
+      "sha256": "987e798d4c99f47f40d7bafaf10f909712dcc763003bf1041ae8685c34bf6e8c"
+    },
+    {
+      "name": "tasks/project-structure-3c71fbd10f5eef6c8e1cbdfc-build/tables-index.json",
+      "mime": "application/json",
+      "bytes": 823,
+      "sha256": "7dcff71d8248084f2f4f89114195b8e2844a74645bad7e8f78e4ee96695f027a"
+    },
+    {
+      "name": "tasks/project-structure-3c71fbd10f5eef6c8e1cbdfc-build/calculation-book.html",
+      "mime": "text/html",
+      "bytes": 616878,
+      "sha256": "8d3321a790e180eaa42a702b8e306bbba71ba2515f348fd8e6afe3a43e275572"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-001.dxf",
+      "mime": "application/dxf",
+      "bytes": 29733,
+      "sha256": "c0ae8a38f88ce96df8f1fd78f69f2ff6a37755f0b486e4ec89b47312c8bcfc40"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-001.svg",
+      "mime": "image/svg+xml",
+      "bytes": 40514,
+      "sha256": "54d06e10728a689648ea782a6dc4279be2e34b64eb8efccebd7da3ae75fee76e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-002.dxf",
+      "mime": "application/dxf",
+      "bytes": 29322,
+      "sha256": "f7187a3e427d08a8e9031c8518a1577f01a7ad0e1ede99878502243c006f4b64"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-002.svg",
+      "mime": "image/svg+xml",
+      "bytes": 40119,
+      "sha256": "df236a9c711d96036cbac038324d5c6fdaf1be4114f56b0c0ff75ddf42ba7bc3"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-003.dxf",
+      "mime": "application/dxf",
+      "bytes": 29744,
+      "sha256": "6e18d094d81badc707c74b93740764c3cadf9d6e80332ecc4d807fd5a26c0abf"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-003.svg",
+      "mime": "image/svg+xml",
+      "bytes": 40535,
+      "sha256": "2d85c75c261d53c8b233f08feda551c77db23b6afc3069cabef2ab0783515cc0"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-004.dxf",
+      "mime": "application/dxf",
+      "bytes": 29322,
+      "sha256": "3a5448e6037c8f0a00de08c1e41798503b7ab695617ac86ebc64d3f3f5bb861d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-004.svg",
+      "mime": "image/svg+xml",
+      "bytes": 40119,
+      "sha256": "c96323a361e29eee7f1fd9b06fc2899f353ea012109d8c220e61f75a4c795d10"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-005.dxf",
+      "mime": "application/dxf",
+      "bytes": 29976,
+      "sha256": "c76161cbaa3a64efdda598189b054317dc9b6097901b0bc9c7d0a289882a9383"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-005.svg",
+      "mime": "image/svg+xml",
+      "bytes": 40766,
+      "sha256": "0e6f69d131000e2f134ab475fce4caa451613ebfa79222835978a2654e34b212"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-006.dxf",
+      "mime": "application/dxf",
+      "bytes": 29794,
+      "sha256": "bf5f7e42b50f05569942ab8b0dec095b182e2326c5af298177dd4b0e99181e53"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-006.svg",
+      "mime": "image/svg+xml",
+      "bytes": 40590,
+      "sha256": "570497218c147e19b834955815acb77934104c917b1fc83f2857a97c3531856a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-007.dxf",
+      "mime": "application/dxf",
+      "bytes": 30384,
+      "sha256": "351d5d7d4381ce6420fa8a9775289e98487af92d105dc30231bda0693586e836"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-007.svg",
+      "mime": "image/svg+xml",
+      "bytes": 41185,
+      "sha256": "8fd9adb65b110d0eba1cffcaa16fbcee30195bda9419624f294c5d88f9f6c7fd"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-008.dxf",
+      "mime": "application/dxf",
+      "bytes": 29807,
+      "sha256": "beaa59a0dbae395ecd5ab03b5e0245596943b55267dadab37bc825b8b7f16659"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-008.svg",
+      "mime": "image/svg+xml",
+      "bytes": 40615,
+      "sha256": "374af15a1c5083dbc0183d2a62e3cced5bb3f1785eb7a49e9013ffc26f8e5de3"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-009.dxf",
+      "mime": "application/dxf",
+      "bytes": 30314,
+      "sha256": "2695efb9c9545365686bf1cc5a5f9c4e83830330d031320cca452a2c5fdcdf58"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-009.svg",
+      "mime": "image/svg+xml",
+      "bytes": 41116,
+      "sha256": "8c1b95c200b1cfe07ddf67ab98efff8164e243b584d37a0883d8ed322ae9744f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-010.dxf",
+      "mime": "application/dxf",
+      "bytes": 7533,
+      "sha256": "dfee60a9173afea09baf0aaf33469251c70468f1b5aac025abdd7b1e23781ebb"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-010.svg",
+      "mime": "image/svg+xml",
+      "bytes": 9987,
+      "sha256": "37d8456fc04844f1f91108013231eaa736e36d447a95dd2f4a386fb32dc7ab9a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-011.dxf",
+      "mime": "application/dxf",
+      "bytes": 9571,
+      "sha256": "d82384cafa920446d4fb9488c70fa81146c5f93b445eaba1f7f9801962c5efe3"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-011.svg",
+      "mime": "image/svg+xml",
+      "bytes": 13169,
+      "sha256": "2bfd04913456858ec2d72ad1c473b563fb70a44818ddb45980efafbb270e969e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-012.dxf",
+      "mime": "application/dxf",
+      "bytes": 13763,
+      "sha256": "89878334f8268afde3b44cfe1f879a260461a4231331cf984183f8f360e1d9b1"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-012.svg",
+      "mime": "image/svg+xml",
+      "bytes": 18921,
+      "sha256": "079a9c3a6a21b10d656b137134c29d7b1ed427ad23cf2de09b8f95d972e1bdd5"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-013.dxf",
+      "mime": "application/dxf",
+      "bytes": 13763,
+      "sha256": "7785f6763a82b99f594d08a3994f4bdde6ae59bda33fb7f04773957fe5e1c6a8"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-013.svg",
+      "mime": "image/svg+xml",
+      "bytes": 18921,
+      "sha256": "2f5999277660a783c4943135835fefd6190a4816af32deaa7a178220f95d0fe1"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-014.dxf",
+      "mime": "application/dxf",
+      "bytes": 13779,
+      "sha256": "450a8e4f951aa334d57c8589fa570538863e93da789604196af806fcea843f89"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-014.svg",
+      "mime": "image/svg+xml",
+      "bytes": 18937,
+      "sha256": "0a55b8683af651bb3aac444b1930c8de5602393e6cf539afdea5eb19a09f78a7"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-015.dxf",
+      "mime": "application/dxf",
+      "bytes": 13779,
+      "sha256": "35591d3e9e01502722a8457c8c64e6fb0f137fce1e56553b0c02526d31ad25ef"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-015.svg",
+      "mime": "image/svg+xml",
+      "bytes": 18937,
+      "sha256": "942f442345d74cfe156f034fe68f1afba22f53e1b21fd891f5ad32dacf3a1a7b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-016.dxf",
+      "mime": "application/dxf",
+      "bytes": 19986,
+      "sha256": "17ab31f0593c544fd6dc1f78da31b1859443024372ab6e99a6e8b35d8fe68f30"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-016.svg",
+      "mime": "image/svg+xml",
+      "bytes": 29697,
+      "sha256": "0b1d23b4fa14d9837fa182c8b2194ca180128883bae00cc8d9aa361066e5c446"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-017.dxf",
+      "mime": "application/dxf",
+      "bytes": 20031,
+      "sha256": "b85ccc316d4072306ccfabc3a519fe92b29de3fa9676b6a2713b6b3194caa7d1"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-017.svg",
+      "mime": "image/svg+xml",
+      "bytes": 29752,
+      "sha256": "a2974bb4a23e10f9ea4d596f3efd9a2e6bb0dd5496dd60c3d4d425f44144c23b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-018.dxf",
+      "mime": "application/dxf",
+      "bytes": 20053,
+      "sha256": "7e8450dd2c00c7da239aa9bda5cb4bc7036b921a04a115730f91adaedab36090"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-018.svg",
+      "mime": "image/svg+xml",
+      "bytes": 29774,
+      "sha256": "2ae8b52b7a786daed03f727857c649ba9deb8e3ceb5c7b76c801fb654eadc674"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-019.dxf",
+      "mime": "application/dxf",
+      "bytes": 4257,
+      "sha256": "3f8ccba7728ad254aaf42d26a6f1e479b3feae15f0a197d1da634d80020035a4"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-019.svg",
+      "mime": "image/svg+xml",
+      "bytes": 5782,
+      "sha256": "fff8f236e0f5d2dad4562d4ea44ed0e7aa371ae5c32c0dcf02f1e8e3e395288c"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-020.dxf",
+      "mime": "application/dxf",
+      "bytes": 26569,
+      "sha256": "b8b43bd0ded18ec05b3aae1c11633bac6d36fb66366fc0fa6353feef87dc1366"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-020.svg",
+      "mime": "image/svg+xml",
+      "bytes": 38654,
+      "sha256": "648ff0740fb8b0a2e2ebb06bba3e04a8d087b07c6be3dc9c5761e9676ff6a05f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-021.dxf",
+      "mime": "application/dxf",
+      "bytes": 26578,
+      "sha256": "9c94051f2dc7dac03c592caffe2741ca9540c21ed004417ee62074b3ff321232"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-021.svg",
+      "mime": "image/svg+xml",
+      "bytes": 38673,
+      "sha256": "bf54949b4619f1215501b0b40087e152a9c3f023dbd9c986a480354ff57cd899"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-022.dxf",
+      "mime": "application/dxf",
+      "bytes": 26578,
+      "sha256": "54d5ff02acc91f75f78ace7f2e67deef52eebb2c683650c0eba9052c9177cebc"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-022.svg",
+      "mime": "image/svg+xml",
+      "bytes": 38673,
+      "sha256": "c862b68d2803ef85bc40eef73599d2b18f3d1c7a962e340f9556dbde5a3ea185"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-023.dxf",
+      "mime": "application/dxf",
+      "bytes": 26583,
+      "sha256": "acd072a51db0ea5e9883942637b0a7008fe61ec40aeecb0026d99c71ee879315"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-023.svg",
+      "mime": "image/svg+xml",
+      "bytes": 38682,
+      "sha256": "86bb83f14dc0e6717bc2dd86525e3ad5fe2f68b87835f116cf5571456b3538cb"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-024.dxf",
+      "mime": "application/dxf",
+      "bytes": 26604,
+      "sha256": "813bfb18a06f9826da4d4689bc527511d0b41fd0f5131d85405fbf47ffd24a05"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-024.svg",
+      "mime": "image/svg+xml",
+      "bytes": 38725,
+      "sha256": "7d772051965d0b9044be80f6570a80091753dc217f850b20938e88223849c783"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-025.dxf",
+      "mime": "application/dxf",
+      "bytes": 26604,
+      "sha256": "895f436b507ee027538c0ef2117dc4ce84f3502b629d2803099b23e142626376"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-025.svg",
+      "mime": "image/svg+xml",
+      "bytes": 38725,
+      "sha256": "aaa87f59eb42d1ee8e7e60b35c548e502ed093b53bf0b50e9c519b7d2028756c"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-026.dxf",
+      "mime": "application/dxf",
+      "bytes": 6834,
+      "sha256": "13da76fdd066d3af8e300b28e893ceb42f231f23584ee877bf998c7b9d26e8b8"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-build-026.svg",
+      "mime": "image/svg+xml",
+      "bytes": 9379,
+      "sha256": "554a8cc80ccd6a66471389bc8005077788a20bf9ebee3c9d7082317434085043"
+    },
+    {
+      "name": "tasks/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve/execution.json",
+      "mime": "application/json",
+      "bytes": 4783939,
+      "sha256": "7c2237e687bbcb1e12f643a742fa3bdc7a5f6db81af9634db0e9dee4b01b2d8d"
+    },
+    {
+      "name": "tasks/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve/resolved-input.json",
+      "mime": "application/json",
+      "bytes": 94750,
+      "sha256": "963e63551fe711ba5ada426052dc636b0c415d5d8f105ecd7d4a4392d67b460d"
+    },
+    {
+      "name": "tasks/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve/tables/frame-displacement.csv",
+      "mime": "text/csv",
+      "bytes": 18681,
+      "sha256": "0a1b4847983cfdc4985f7f1bc6ec3f2e858b5d220164fa3d419c49f4f47d8234"
+    },
+    {
+      "name": "tasks/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve/tables/frame-extrema.csv",
+      "mime": "text/csv",
+      "bytes": 240203,
+      "sha256": "72f5787dcb84fbab10b725071d6c48b17a3b2a246b550dfdef750204e72fe2f6"
+    },
+    {
+      "name": "tasks/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve/tables-index.json",
+      "mime": "application/json",
+      "bytes": 1271,
+      "sha256": "0a2032dda18230a1ddf4123836064fbe9715dd35b6e70df06c21230ef33b8073"
+    },
+    {
+      "name": "tasks/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve/calculation-book.html",
+      "mime": "text/html",
+      "bytes": 302686,
+      "sha256": "135e18fa189993bbc1387e8d888acce96e507ffee2f75f424a45d79ee6902287"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-001.dxf",
+      "mime": "application/dxf",
+      "bytes": 25071,
+      "sha256": "f0010a2649f482726f10eeac4e524a13943af3f5bee398370f1c160b97ad4a41"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-001.svg",
+      "mime": "image/svg+xml",
+      "bytes": 35311,
+      "sha256": "3f0762b4de1e653996b6ef8db345f75bd542e8d13333a7c53084e39032ac4285"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-002.dxf",
+      "mime": "application/dxf",
+      "bytes": 23267,
+      "sha256": "38a77fb5a4d432d0add5900ffee49857b9fa2be5aca3a3d20aecd38abddb0d48"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-002.svg",
+      "mime": "image/svg+xml",
+      "bytes": 31456,
+      "sha256": "fa378206dcf644a441e4f4c75dd3872a54e40496533b990e6c2bb9734553b046"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-003.dxf",
+      "mime": "application/dxf",
+      "bytes": 22996,
+      "sha256": "696badcef94abbfb8e6411dc588458641778d9732f1944980fd9521d7422f3cc"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-003.svg",
+      "mime": "image/svg+xml",
+      "bytes": 31188,
+      "sha256": "40645017a36b8d6600cb9eba29084d5423be49c8444b42560eda443bfcd81de0"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-004.dxf",
+      "mime": "application/dxf",
+      "bytes": 23022,
+      "sha256": "e8ff6202ef5bc2cb99dbb8d9233a2acd7d5c13197fd7eb9c099d9113064d7302"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-004.svg",
+      "mime": "image/svg+xml",
+      "bytes": 31215,
+      "sha256": "0bd8858667fc686fe421f962441358a7127134388dbdf8527b3e292a05ea3067"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-005.dxf",
+      "mime": "application/dxf",
+      "bytes": 24689,
+      "sha256": "2c19088ddf7e20f966f06da14a4811594e19505c3bbc2ba69627ba8159123cf9"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-005.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34986,
+      "sha256": "05ad990f85a7174ec70960a7b346aebca51b685fa5a6f14e5753af7f84f5bb21"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-006.dxf",
+      "mime": "application/dxf",
+      "bytes": 23269,
+      "sha256": "61ec9cbed2d71b50f7e6dc651c7f40959f54c84d13e8af673b0403d84f1bec62"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-006.svg",
+      "mime": "image/svg+xml",
+      "bytes": 31474,
+      "sha256": "81f91acb168a85353b174a0421981b98f30afab94c62328dcd471672b408893c"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-007.dxf",
+      "mime": "application/dxf",
+      "bytes": 23080,
+      "sha256": "68778ea94dd5dc9f9214af81de06f70d4fdf5c7d576cd5ab80c19114e6bc04aa"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-007.svg",
+      "mime": "image/svg+xml",
+      "bytes": 31289,
+      "sha256": "9b74eb6f403df58f381ec4376858fa2d576fb5b9a4a58b4ac1d88253ea76896b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-008.dxf",
+      "mime": "application/dxf",
+      "bytes": 23253,
+      "sha256": "1c3e7e8abae08b75822b1f6c71109aa01322235158b2aff307899c3aad76d49d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-008.svg",
+      "mime": "image/svg+xml",
+      "bytes": 31460,
+      "sha256": "4835b90950bf067ee0791aa126475fda1f0378b67cf9ca2d2ffd14a8c1724edf"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-009.dxf",
+      "mime": "application/dxf",
+      "bytes": 24540,
+      "sha256": "1dfdb37ece480a7650a10fafcd37cb74994d9ac88b9a59dc6ac3c7a5173b8c6f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-009.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34471,
+      "sha256": "1a3e1801a7ea084f3111fe3de49ac19ffeea1e26eaffdbd687a4c9174c8d8f22"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-010.dxf",
+      "mime": "application/dxf",
+      "bytes": 23646,
+      "sha256": "359931a5904ec73fa3ad983809b7eca5fe0096c29e3efa962d082770d84d238d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-010.svg",
+      "mime": "image/svg+xml",
+      "bytes": 32253,
+      "sha256": "4e12a76a422b4de3efe0fd89da4cc0424a9b23f5782bad281cd01236dfc9fbf9"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-011.dxf",
+      "mime": "application/dxf",
+      "bytes": 23297,
+      "sha256": "965b564a8feb6cc177704e9ec1718d3a7d77eb51a25d452faae8f045cfbddc2b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-011.svg",
+      "mime": "image/svg+xml",
+      "bytes": 31504,
+      "sha256": "acd7a93ae0a8b7b8a34076f3baca035d21be401561b245eb1ee4917f629c4577"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-012.dxf",
+      "mime": "application/dxf",
+      "bytes": 23122,
+      "sha256": "6fc540548d6fa6c9a2030bea7e64f90a33a4384461dd12696a20c04c2d655611"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-012.svg",
+      "mime": "image/svg+xml",
+      "bytes": 31331,
+      "sha256": "03e8d9325cab49bfcdbda908a919ee8713ef6060ecfeb884ec2ca078b7e51176"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-013.dxf",
+      "mime": "application/dxf",
+      "bytes": 19047,
+      "sha256": "28896c8829b2891c12f32278631f5b394decc66e53e947d0e915be47e84eb56d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-013.svg",
+      "mime": "image/svg+xml",
+      "bytes": 25518,
+      "sha256": "c7c45181af9824c151d0118d819e1aa60c19c8602bc29ef6fb4f18f9cf3ad169"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-014.dxf",
+      "mime": "application/dxf",
+      "bytes": 25369,
+      "sha256": "a6fb897e2f408fa13cb3c6dab670881ef83e52dabaca233bc42584c891086260"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-014.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34377,
+      "sha256": "6edbba693fc86341ec7ca745a391a247c892f399d6262138bb1a3c5940b91dcf"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-015.dxf",
+      "mime": "application/dxf",
+      "bytes": 25155,
+      "sha256": "c5a647628526b7b539896cc8050de53d8b88955b322d809e0ee54be290b810d4"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-015.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34176,
+      "sha256": "8d2115fd67f02fd64c322a4b489837ed267250a846d0030b89d11411962541e2"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-016.dxf",
+      "mime": "application/dxf",
+      "bytes": 25386,
+      "sha256": "bc24d146353addb716442646dd9bf4c87c9c0da476a9bb581d607e5b981bf3d2"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-016.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34404,
+      "sha256": "ae6457e99efac866ca5de14120ea524dc33533489d3c63856fb29e3f59a4e2eb"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-017.dxf",
+      "mime": "application/dxf",
+      "bytes": 25149,
+      "sha256": "c5ff93fe587659a6bbd556b839b6de16e542e0870c86b4aaa7887a37dc394e75"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-017.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34170,
+      "sha256": "d1bef46547bf8d6e44e9f3d0c3be106971f7cee7bfb74a02cccbbb778392c25d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-018.dxf",
+      "mime": "application/dxf",
+      "bytes": 25372,
+      "sha256": "6c7f54866d01aaf3e7d4c2bdaa6c04550640dbeb70ddefc87be4fc3729964e2b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-018.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34390,
+      "sha256": "fc9cbcb864928678528bdedaf01d558657cabe81b46e1837f0d588414a7e6c65"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-019.dxf",
+      "mime": "application/dxf",
+      "bytes": 25154,
+      "sha256": "de3eb397bdf4a936f7cfb4094fe5bfc20190bbaeb8767de7da60f79319bbe4c1"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-019.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34180,
+      "sha256": "749607ad479f9f18943f6cf03ee40fcd57805558baa13a418a632be63231e28e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-020.dxf",
+      "mime": "application/dxf",
+      "bytes": 25390,
+      "sha256": "ed63caed59ee7f2062c30c2d49d8d393f0fb83bf54eb386d0a600c4ecb083934"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-020.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34426,
+      "sha256": "7e25f3a3b31d8d4beba1477a9449d0e3de8c879219e3cb059316ffa83da4f8ff"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-021.dxf",
+      "mime": "application/dxf",
+      "bytes": 25166,
+      "sha256": "00eb26cd1b4d6cd8b50dedbabaa7550a9aa691b8a07b5b653fa6f010c5e78a5e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-021.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34205,
+      "sha256": "598129be3ce4bf0f0dbbb81f3cf9549ef0e79959bc87709648768a0a4146088f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-022.dxf",
+      "mime": "application/dxf",
+      "bytes": 25386,
+      "sha256": "b7db77dc770d52f7d611ec4edae6b784fa42767546da1f50a00d98056a73aed2"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-022.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34422,
+      "sha256": "38c4d4ba39432d886be3a63e70567a23d66e6d900815559c2d75e3733d203961"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-023.dxf",
+      "mime": "application/dxf",
+      "bytes": 25169,
+      "sha256": "8c44b61c3e46fd1da29710f39d9160d6ff52f2d315c385cd6d04a37cf793f929"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-023.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34208,
+      "sha256": "56e994048d1f5830cd1bb63a6102ee4bf0af3ecc8d39d602f73e652075930d95"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-024.dxf",
+      "mime": "application/dxf",
+      "bytes": 25399,
+      "sha256": "065503ceba62b24b5b4d0133e4f871997ac1eebcbc647aed32790d16cb27f767"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-024.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34435,
+      "sha256": "0a428c6f13ec96e7865102a882940cd63b4e663521b8328a6445df310bd77b37"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-025.dxf",
+      "mime": "application/dxf",
+      "bytes": 25160,
+      "sha256": "854f215465468fe4965b3f795abd5164c840c703b0055a84b90bc2c9e8352736"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-025.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34199,
+      "sha256": "6e24ad68b8e80dfa9b8081e13e79db4dfbdc8af21cbe7981d452724dabca5ee3"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-026.dxf",
+      "mime": "application/dxf",
+      "bytes": 25379,
+      "sha256": "de464c9a0eae91fdde94c256f8f1b507a104414c525c0f524407bc5085f77f70"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-026.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34415,
+      "sha256": "a0020d2929e669853bdb5974785bc5d632e3b0b0e883b8199ca8733b9a6188f8"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-027.dxf",
+      "mime": "application/dxf",
+      "bytes": 25014,
+      "sha256": "0dac086ec368ee19b13d35b6ef9702e2f59feef51a64f7dba105b2f2a65c95df"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-027.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34055,
+      "sha256": "61a53efbe30c359e0fd1c75d4e5f95eac748b7be41d3730f841aa17e02b206cb"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-028.dxf",
+      "mime": "application/dxf",
+      "bytes": 25393,
+      "sha256": "001510278663e15d261bb70896d1e5d28df4deaf7f198f1ea0c29b81d133a551"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-028.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34429,
+      "sha256": "a851cf538998e420b541efd7ebcbdfffa0805635f289853a53512f0a2d146633"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-029.dxf",
+      "mime": "application/dxf",
+      "bytes": 25019,
+      "sha256": "3ee5e0e38a488d4f4100a9969a2c895652a5c82500d6e01c4add9dfb82805b6b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-029.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34058,
+      "sha256": "49cb9c7f0201073a72fc33ef1e810fb66d265c6e479cc6f9ed390e79130d0aab"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-030.dxf",
+      "mime": "application/dxf",
+      "bytes": 25393,
+      "sha256": "c4060873b9f7071ed03703aebf44e23db69bceb2094b7309f89d9dcf351dc063"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-030.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34429,
+      "sha256": "15f849af09249d8c18ce9250eb6afae2ce12cb7c4533e377bdf728a00ce4614f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-031.dxf",
+      "mime": "application/dxf",
+      "bytes": 25175,
+      "sha256": "e2d67befba7c1dd59f36e942074b711b6c17701fab90617917b2653f6f24f5c7"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-031.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34214,
+      "sha256": "2cc1e7714b02fce3965caee40cfa4e3808b0deb8e72245dc3f6840b2df1c2c64"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-032.dxf",
+      "mime": "application/dxf",
+      "bytes": 25393,
+      "sha256": "fbff616d843f40a96c3b98333890c234d008b44d44a4f60ddf9019c093705c7d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-032.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34429,
+      "sha256": "467c2878a2490fcd60fe41514ecfcff525ca19e9cca151b12c280a9724653732"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-033.dxf",
+      "mime": "application/dxf",
+      "bytes": 25177,
+      "sha256": "47ba1f4a8ca8c06c7a935fb9d5471deaa586690ee055fd98f6683fc4d055c668"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-033.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34216,
+      "sha256": "e0016147f36be59c2cf17e2ca1d04f879e758004284ab038deb7871cbe9a75f6"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-034.dxf",
+      "mime": "application/dxf",
+      "bytes": 25384,
+      "sha256": "b1afee0db55334cbf7008a735a9bd2a866cf98044aac73fc0b56b59628ed790d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-034.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34420,
+      "sha256": "1cfa82dfeb9f9f891a73e57e2ee2f3f97dacd83a17c953fe56f1a403d8979cbc"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-035.dxf",
+      "mime": "application/dxf",
+      "bytes": 25164,
+      "sha256": "2051a1ba2ec63a4e976af4e437d043b346a6882ed2fc406b61b94b7d1f8c1036"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-035.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34203,
+      "sha256": "c1fc1817cc269a2c43104126a1ae0000cfd64c2ad1f1e5f668869e8b668628fc"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-036.dxf",
+      "mime": "application/dxf",
+      "bytes": 25388,
+      "sha256": "2585e7b004155c6e67b3987299fe476dbd8fb09f0d73cfd94d2dff3cc358b110"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-036.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34424,
+      "sha256": "19833b8e62c6fd63f312400631c7dc2056b61306ff1c34bbe2d81351a46c7d04"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-037.dxf",
+      "mime": "application/dxf",
+      "bytes": 25163,
+      "sha256": "2e6bb23811142b8ef788284f7b341dd8ef44367fd7ad5cddc71c33317057a992"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-037.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34202,
+      "sha256": "3e49740d443eeb82908a2e69e42edf5331577f30f427e11dc0f2e3f2d300a717"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-038.dxf",
+      "mime": "application/dxf",
+      "bytes": 25395,
+      "sha256": "50de5f7183c5db238806fda900a49d3cd11440e3b0c21c15903093b4d713b1e6"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-038.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34431,
+      "sha256": "31e54c14b33406ad050c631f68e9087e2cc69d1398cbdb1d2eae6627df9abd22"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-039.dxf",
+      "mime": "application/dxf",
+      "bytes": 25157,
+      "sha256": "d651f80cf9d732df9938db700e40cc9bebd4480916483eefe05df01ecf234795"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-039.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34196,
+      "sha256": "2e93c555a8efc0eb697e97b066a0685ced2df2fc74224b354e8cf05aab9815bb"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-040.dxf",
+      "mime": "application/dxf",
+      "bytes": 25382,
+      "sha256": "abec7e8e8847bdcdc563dbf5f270dca6a6bbf1ad760cf9f61a3d1d4d1e9d2a6e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-040.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34418,
+      "sha256": "fddc4a4f335909fab4b205c6588d730e9d2679d55f1a2ebc0f23b960a50c4d66"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-041.dxf",
+      "mime": "application/dxf",
+      "bytes": 25016,
+      "sha256": "5665418ed4669037a228776947f01c25123f5f19caf1fbc994bda2a1d707c639"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-041.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34059,
+      "sha256": "686c597bce012306227299edd429d3c9e1b0b0f9e83cc671c5b37123fcb2db8d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-042.dxf",
+      "mime": "application/dxf",
+      "bytes": 25399,
+      "sha256": "9428ad8cf9272fd81aa650ea8b7c62b144943b0c12f48767af557acea8902fc1"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-042.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34435,
+      "sha256": "f67b3731dee187c13df0b880808f8c4e979075754ebb7614fb1ffccd8aa5fccd"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-043.dxf",
+      "mime": "application/dxf",
+      "bytes": 25024,
+      "sha256": "2cf9b6192a3e045b668db9540edcc4f41c355d5b27e0351555981fe95bdcadf3"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-043.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34065,
+      "sha256": "bc4f3a8840ba659c88988d912e7e79c48e66a0a8858d09a1a0b40949c2af35e1"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-044.dxf",
+      "mime": "application/dxf",
+      "bytes": 25395,
+      "sha256": "e395b8ab9ef32cb170d0a0ec2906db9216369aba715bd09d43dd6b5100a67782"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-044.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34431,
+      "sha256": "40b9e2239ab5dc3564bc26f1df99e66c45bc2cc8be74d84e671f69a5015a98bd"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-045.dxf",
+      "mime": "application/dxf",
+      "bytes": 25170,
+      "sha256": "efa8d28de7ee1dbac84febd752a2b56afb31670f82fd776cb87077698b369fbb"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-045.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34209,
+      "sha256": "3e3ac2a037981aea5d1adc4e53311fc4a869a3ba04784a9d0694dde668b319d1"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-046.dxf",
+      "mime": "application/dxf",
+      "bytes": 25387,
+      "sha256": "29b125162a307590228c69a5b068e5db2ecd5b1f33c4f8935847f9e2eb0930aa"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-046.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34423,
+      "sha256": "2d92797a1da5bde985423b2988ad0bda53aa0809d7382991f7befb121c3f08cf"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-047.dxf",
+      "mime": "application/dxf",
+      "bytes": 25162,
+      "sha256": "372c77785ab7c6dd49abe3e540051b457227613b2870f820896543dcf00252dc"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-047.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34201,
+      "sha256": "35d4f366714b11c9f3d1cc08ac2eb797da336ed6758466c61526ade398bd8602"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-048.dxf",
+      "mime": "application/dxf",
+      "bytes": 25388,
+      "sha256": "9e62ef252ee1eecf91372bca6e6a0d451776ff2eb0d2f180ed923ee3544b5b59"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-048.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34424,
+      "sha256": "d62683a50885ff66f1f4efae36dd36357d465ac981c50aad8301a23504c70f2b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-049.dxf",
+      "mime": "application/dxf",
+      "bytes": 25175,
+      "sha256": "fb4b6b0c4a39f62888a517f63b93e579f05bc57d6e6c1c712f5d3028dc83e710"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-049.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34214,
+      "sha256": "298158f6529df45cebc78fffb0da5b66f5c8071f0d29456ba815318ce36c950a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-050.dxf",
+      "mime": "application/dxf",
+      "bytes": 25390,
+      "sha256": "0aff7d02f9749ee207646859edd8be2eb3bfa745a08e7725d1a57e95840f2598"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-050.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34426,
+      "sha256": "dead4d5e8a62292ca3dbc255413f0a9efa60c52ddb2fa56f33c5d4688b5b3cbf"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-051.dxf",
+      "mime": "application/dxf",
+      "bytes": 25169,
+      "sha256": "33e02d6d14d9b38c45880a8e8272bb94ce73b46331ac65a8d9ada70277ac45e2"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-051.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34208,
+      "sha256": "584d42e67279777f1ca2a188f9d5cf5c739729ff68d323546fcd928f0f6d829f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-052.dxf",
+      "mime": "application/dxf",
+      "bytes": 25389,
+      "sha256": "9efd1a47961bc7b9e27796a8c17786b9334e7974faa75c7e60273441ffe82236"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-052.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34425,
+      "sha256": "edf9530379a84062f5678f93d2152449aa92f28459b287049b86a880a24b1b1d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-053.dxf",
+      "mime": "application/dxf",
+      "bytes": 25161,
+      "sha256": "685456fb8dee13a70ca7da9ffdb08459501db900ae4103df214668911a014348"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-053.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34200,
+      "sha256": "e7db4826e55758b0fd3e77b021469ef403f71cc99888221f822997ce3504ed2a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-054.dxf",
+      "mime": "application/dxf",
+      "bytes": 25239,
+      "sha256": "f507ccb6b24c627c995666e89deb4a0ff84eebb94f5a417893bf6054a0ea78e2"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-054.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34275,
+      "sha256": "5f8283179e8d98d5ea69e172927c8e7ad2b50ae495ae2d2ecc6c7bce353ec411"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-055.dxf",
+      "mime": "application/dxf",
+      "bytes": 25025,
+      "sha256": "47d48e8100a72ea213207da8fbe840e7c5ecb3d737d6f28ed632a1ace7f06e51"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-055.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34068,
+      "sha256": "7f4c4272ab62ad11cf22831a8efdba87d45c80bf5718fb70dd3f8aa052fcb6a2"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-056.dxf",
+      "mime": "application/dxf",
+      "bytes": 25241,
+      "sha256": "d421b5fdae54418f0bd55c6b67d24b046513b5940d06a80563d51d00103403e7"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-056.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34281,
+      "sha256": "26c2c2387a29f22d55f524a28e6082bdbbe579feb3bda508e3c355a993603ddb"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-057.dxf",
+      "mime": "application/dxf",
+      "bytes": 25166,
+      "sha256": "a81f46a1453f5b256092856a3117742822b1b24036933c745d2fef71b078e11d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-057.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34205,
+      "sha256": "015e95dea19b6a7f97581b6379771f88325c6cb4ca40ddc9a446f5292b0af164"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-058.dxf",
+      "mime": "application/dxf",
+      "bytes": 25232,
+      "sha256": "b35e2804ff6146ab64288ff1d04777aabe6d288a2521c6f537c4f5731e4ff7ca"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-058.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34268,
+      "sha256": "399fdba2fa0a0753670c309b3a87c94f5b56f6e06173cde20d4f488cca93c412"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-059.dxf",
+      "mime": "application/dxf",
+      "bytes": 25170,
+      "sha256": "7e88d4b91790b5335673d7a495d0907b7a85167f9444a0a15fa7f168980f430f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-059.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34209,
+      "sha256": "85cc275b412da6edbfce367bdfe4a3ea286355ba667a311ebbf331d2fa1065b8"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-060.dxf",
+      "mime": "application/dxf",
+      "bytes": 25378,
+      "sha256": "fae6c1598b28b9c75750fc461b85a46a23d5e7bfefdef39f7d4a0d5d565a7a7c"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-060.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34414,
+      "sha256": "6e9302f714be6ec5b65c3294186f61386b6ea2d84a6fd5825e071af08b5aa5d9"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-061.dxf",
+      "mime": "application/dxf",
+      "bytes": 25027,
+      "sha256": "88931aed676a2474202754176d6c161f865d0ae70196417407906e0d53a8ae4d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-061.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34070,
+      "sha256": "f072b95a5f9a266d087a597b137ed81465ee69d496b90382cd0a433a21dcc313"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-062.dxf",
+      "mime": "application/dxf",
+      "bytes": 25383,
+      "sha256": "8d0c537e1c9b13ac984995339a5964aba552eb69e0f7b02e9d390bc1107d1a41"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-062.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34419,
+      "sha256": "b5b074fff2297599e559e63efeffd8e4b8faa7089acde2e182eea96d3a801319"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-063.dxf",
+      "mime": "application/dxf",
+      "bytes": 25165,
+      "sha256": "224b65d0f5b15a8b9883416ca29d1792c476f7c0944dd70fb9402c07d7ee935c"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-063.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34204,
+      "sha256": "6ffe01c7d98e40eb8705108e30f2182414956493d9a824cbb0d4612ee4dbb0e4"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-064.dxf",
+      "mime": "application/dxf",
+      "bytes": 25234,
+      "sha256": "52bb2a4c64cc18bf5cfa126291c5b78a519d5e0463304e89c29ae5ab71c4a3ac"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-064.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34270,
+      "sha256": "ca89191ea0ff904329b53cebb5b4722dc9ad8bb2b5afcecf2636f324e938e070"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-065.dxf",
+      "mime": "application/dxf",
+      "bytes": 25175,
+      "sha256": "b37ac60a1040745f0e26b74351cd24516fe6d439409e74d42d3904f412d16e99"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-065.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34214,
+      "sha256": "b436dd49782135ecc4aeedb680fbce1d0f7756a904bd9bdb8f7536fd0f5e81d5"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-066.dxf",
+      "mime": "application/dxf",
+      "bytes": 25388,
+      "sha256": "d094b3e05b92b299510d64258a2f5f308151344d9470c4dbe2535b18f3fd741e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-066.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34424,
+      "sha256": "3cdeb4bb8e60c1d4fbb0ca28d29a5d063478bda9acf2f49c3c1c0b1bb1fd281b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-067.dxf",
+      "mime": "application/dxf",
+      "bytes": 25159,
+      "sha256": "815cd5d3150bc723ddbc1650499280fd13b59b410410134d00668c7149533ed6"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-067.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34198,
+      "sha256": "50aac80ef966d723a4820f24451765f67bb86ec301364f97cdbc240dbb9b838e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-068.dxf",
+      "mime": "application/dxf",
+      "bytes": 25378,
+      "sha256": "d4a973a1f70cc1ce7da93a573f393167ed239854dcd41264ba4f8ead7a6a22d0"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-068.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34414,
+      "sha256": "a4100667c96ea66c93057f5b7ae733050cc159536a7337494dae76ab71adaab4"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-069.dxf",
+      "mime": "application/dxf",
+      "bytes": 25128,
+      "sha256": "033d5eccdc1ba65591ac4c2fe8fa8fb0ad01e91fb822b7427b8c42d830e41ea6"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-069.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34167,
+      "sha256": "9c322c7e87ef4192bca566c3acd321ba58c52a94cc595a18f6f85c82155dce3a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-070.dxf",
+      "mime": "application/dxf",
+      "bytes": 25363,
+      "sha256": "195ca15f108a839138976d00250520ff3b1f08df3eedf3aa8efbe46ef2b5c271"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-070.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34399,
+      "sha256": "194989621672b085a5fd26a4171a9e5f828649e33cd817ba5419750ab42fa31b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-071.dxf",
+      "mime": "application/dxf",
+      "bytes": 25148,
+      "sha256": "3e975209771de0a333cdd79187cc4fa61f707d5de9631d0ba7f878410fe7de30"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-071.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34202,
+      "sha256": "c85f66c19fa9fbbbfe2b495bcd3dfa7ea6741d1d0f5bba74988af5d927b79730"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-072.dxf",
+      "mime": "application/dxf",
+      "bytes": 25346,
+      "sha256": "76490fef0dd3c8e72e7046390069173c81b869d7b26d632dafbacace49ae683a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-072.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34400,
+      "sha256": "d65df6db14a71960f90a0fffcdfbda7d1d7851ca8b422a72bf3451559d2b1564"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-073.dxf",
+      "mime": "application/dxf",
+      "bytes": 25161,
+      "sha256": "c4eb1e9a371fba315db6c5dfb1348cdbcf5bdb326f45e80245ff0a04c862ac27"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-073.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34218,
+      "sha256": "84c054bd1a291f5c8129728bd0db33ca88949898ad1998f7eacaae597181ce86"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-074.dxf",
+      "mime": "application/dxf",
+      "bytes": 25383,
+      "sha256": "e9fecf489fea8284ed4a0f5a92514cd979517c3c7a5eb6b44ace85e6dd37de95"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-074.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34437,
+      "sha256": "9bb73693e8af2f3c6725bae80413018209ca254155c7e922f595241bc6df576d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-075.dxf",
+      "mime": "application/dxf",
+      "bytes": 24989,
+      "sha256": "e060aee5ec5a482c65b5171704879568e58fca8b4dc4b788fc1198c38543fae6"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-075.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34050,
+      "sha256": "08fd2ecb159f45dfb353e5214e3789357ed8ce4cfb8f72016538e37f9e1a7acc"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-076.dxf",
+      "mime": "application/dxf",
+      "bytes": 25365,
+      "sha256": "93ed7abb801bd597aeefc7f5fc1c70652f30776e1d822f5f6d56e9ca8c53baf7"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-076.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34419,
+      "sha256": "b69df8eab3f0ec29abfc1ce13b5d0c2af54516987ad3eb431a102873af231d5b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-077.dxf",
+      "mime": "application/dxf",
+      "bytes": 25142,
+      "sha256": "87ce15c46b92e0e0c9df8e69dedf99bdfd13cfb5aa0fe63ceacedf6f2762b844"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-077.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34199,
+      "sha256": "f03aa74f77966e127c39f7eaa5cbf8956ab15ff0624ab3a145ea2a143a8c4935"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-078.dxf",
+      "mime": "application/dxf",
+      "bytes": 25372,
+      "sha256": "67b7a26cd4ecaa56a116d53f14d554b694b4c5b24b2f9beb45a1e9aa60934c54"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-078.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34426,
+      "sha256": "6aebbe244e73d9969f9d0cf5a9f3df97c494a9c7a80e5308522126a7c3af8208"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-079.dxf",
+      "mime": "application/dxf",
+      "bytes": 25152,
+      "sha256": "9a9a3af36cf961f5991419c35161f19acf194fdb14262818ecdb7bf5755089ff"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-079.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34209,
+      "sha256": "d8cdbb37df99b54dfde542ec72f505f6c51aa7d89fc64c48dde39570ce65be62"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-080.dxf",
+      "mime": "application/dxf",
+      "bytes": 25235,
+      "sha256": "fa296b6edd62590f9ac3fa066d03a83493c5d7040227298481836cdb511617bc"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-080.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34289,
+      "sha256": "64c440bf56f4cab867f6240a6696bd45a23a2fd922fab1dd970877d03d1a7e3e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-081.dxf",
+      "mime": "application/dxf",
+      "bytes": 25161,
+      "sha256": "66ee7f78416e1348776c18c4bddc2810353166a689b4cc064b51652863f9ef9c"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-081.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34218,
+      "sha256": "54840816b2d7e133a0e198bf0eea208e2ed2ec05ba4ddcee5c5649f3f973d4eb"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-082.dxf",
+      "mime": "application/dxf",
+      "bytes": 25357,
+      "sha256": "8f6913f1a811d0bd99fb9ffe9c17dd5b4a7b368680a238b0fdcd9c43e31403c8"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-082.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34411,
+      "sha256": "9182160a4098935d3bfc3e9a6b7c1dbd0d2245a496ba41430cf3452e0256591d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-083.dxf",
+      "mime": "application/dxf",
+      "bytes": 25149,
+      "sha256": "e46ff41690d3825eaa5655381eec6a87838447bfcd9be42d761d85fc1e15044a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-083.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34206,
+      "sha256": "da4b5f6bc9896d4649740084abc4779f13cb87bbbc3c88667a2e796ae4b5f36e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-084.dxf",
+      "mime": "application/dxf",
+      "bytes": 25376,
+      "sha256": "5f2905dc8f6727fd7c0b5f1f5d25049b0312ea43a786e34eacc3c6097373729a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-084.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34430,
+      "sha256": "8b4110da86528cc09a81cd164718b88f4eddeef30f4aff73303bf3d42cfa8844"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-085.dxf",
+      "mime": "application/dxf",
+      "bytes": 25147,
+      "sha256": "4a617b511f6e6c522eaa2954493da6f331b14b78464a3a5294f08cdf35ab42e3"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-085.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34204,
+      "sha256": "05e2c1e58e43a28405180eadd0f8484f7ecae7a88e28c1b6b94ab5f44e9bc671"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-086.dxf",
+      "mime": "application/dxf",
+      "bytes": 25355,
+      "sha256": "77357ec768c6b4e22e806ea448ea9d9a5edca0e7c8bb7d74da51137308d37a72"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-086.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34409,
+      "sha256": "3529f765e1af3a15ca0a3bcb91f8988df39b6ee266cc7981547d577f9ec34974"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-087.dxf",
+      "mime": "application/dxf",
+      "bytes": 25168,
+      "sha256": "0022347508f5bdd18b66a4ca63278b08879ac3421c5241a644507a6bbcde9488"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-087.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34225,
+      "sha256": "78e34e24f5204de144398fdfa38f67d1204557a576d0f5a881cd009e77f0dc4a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-088.dxf",
+      "mime": "application/dxf",
+      "bytes": 25391,
+      "sha256": "203b20e79ec7749a9bae94005aaea9d68df34ee870aa209fcdd3afa4a2bdc096"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-088.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34445,
+      "sha256": "ba518ac9d60308b54a29a1d6e2e4175c58c0bc60aa5cca7ba1ccea6636da5d0a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-089.dxf",
+      "mime": "application/dxf",
+      "bytes": 25150,
+      "sha256": "3d436e96160f0c1efe64bf7062d66bab599a093fe39b0e113dc14ac8bef831f8"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-089.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34207,
+      "sha256": "27111fa2c150686b5ff9cbfec52e26081b22dd3bbde414aaa549aa62380c2d8f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-090.dxf",
+      "mime": "application/dxf",
+      "bytes": 25374,
+      "sha256": "febefe518610c1008419a1be7e38a136825cd165cbafac3bee45e2eba122ea29"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-090.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34428,
+      "sha256": "23f3e390c5725540f406ae292d0533a5e4d424279fe7482aad8169e6ca6ab2e9"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-091.dxf",
+      "mime": "application/dxf",
+      "bytes": 25143,
+      "sha256": "03b0b6951c46827425e46b640f943328f6101ae2d53cde0fdd349fc61fef4447"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-091.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34200,
+      "sha256": "4a5ad1d122e7c591c674bde218e7b3f3edd46c5a41289b20034809dd87c8466f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-092.dxf",
+      "mime": "application/dxf",
+      "bytes": 25374,
+      "sha256": "6c1a6e6dbc9341f9258afaa0de86bd34c60b320ff66ea7fe8a7c4f0a10451d27"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-092.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34428,
+      "sha256": "c8dfac930f885ef881cdc740195809023f9632d616625c0ca38df6126abaad9f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-093.dxf",
+      "mime": "application/dxf",
+      "bytes": 25130,
+      "sha256": "87308bb3dd1ea4d1a85bf0b7b27887a8aeafb8f035fdd29ef9f99d9cbf9151c1"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-093.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34187,
+      "sha256": "b1a53f07ebc0e3cca5c4f057898c1957762d0165241f0592e2b037a716f9208a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-094.dxf",
+      "mime": "application/dxf",
+      "bytes": 25387,
+      "sha256": "f338e95c4221ccc36edf69f3cf4c7f95a9e04457f2a04ed86a65e6652ee8cdd0"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-094.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34441,
+      "sha256": "6bda624c46c9c184719399faefcaa4ef3016753e739745eefc38af62b59176e6"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-095.dxf",
+      "mime": "application/dxf",
+      "bytes": 25169,
+      "sha256": "c1ccc43af171a0906ed64a2f3d88e6fb983a9d28e1752dd9d913adb53e6fdc56"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-095.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34226,
+      "sha256": "32281d69e598842e4badb7dacb245dca8e9922e8124811781f0eeae347e5adb5"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-096.dxf",
+      "mime": "application/dxf",
+      "bytes": 25349,
+      "sha256": "fe43541e0b066f5f6e86d89bc379b090aadd657f4d5b8ff2044021512b45f812"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-096.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34403,
+      "sha256": "2e1c6e91c42e4bf6dcc8ee71f961b2e4dafa0a56e2cecb8fa42dc56217276482"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-097.dxf",
+      "mime": "application/dxf",
+      "bytes": 25146,
+      "sha256": "c2da448d34e2a3fb317acffa55fa26f235673a9bf1817bebceca74ab780e87a1"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-097.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34203,
+      "sha256": "529958e0d804aa70791ebfce4fd3f1104665d389be4befe92b37707e5faff8c0"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-098.dxf",
+      "mime": "application/dxf",
+      "bytes": 25373,
+      "sha256": "874a9ed45778da67939ac45620cb6ddab12e64dca5019f3786838bc33af80f27"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-098.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34427,
+      "sha256": "412b89cc7c76cd086eee1d919455d47bdfab48ac3f8aca60e67d4db7b6d2d2d2"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-099.dxf",
+      "mime": "application/dxf",
+      "bytes": 25150,
+      "sha256": "6ba7c3b12eaa3a48d2e443ab9af53499adb687aab65cec494451d53eaad005d0"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-099.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34207,
+      "sha256": "7fdae44ec9f5aee17d8aeacfae02f6db23605da32a3d5212a752008481afebef"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-100.dxf",
+      "mime": "application/dxf",
+      "bytes": 25389,
+      "sha256": "59f2da462dfa377f14f8b91b7d66259310bf0a7e4bc4ef2a7343869b1e9cc157"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-100.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34443,
+      "sha256": "e2397069eb48eeee9894e8394c5226e2d5b261110f6239c96c9f440e17c8ddf5"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-101.dxf",
+      "mime": "application/dxf",
+      "bytes": 25146,
+      "sha256": "de9bf367e63a844b362bbf4e25f700cf2155a5fdbd3e989e59288c7e17857740"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-101.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34203,
+      "sha256": "48e4bb73cecdcc208e65b07bb086efaaaafc1ff57c21487628697fd44092cd4f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-102.dxf",
+      "mime": "application/dxf",
+      "bytes": 25372,
+      "sha256": "130c9bdf18b85c3b4b8d1f1d6f67469b64692c3e69ea57b17ec2c908de1778ec"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-102.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34426,
+      "sha256": "e6d450497865943dba72de23a9a496d56c81b717dd7c7ef534cc4c4eafda2e64"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-103.dxf",
+      "mime": "application/dxf",
+      "bytes": 25148,
+      "sha256": "daca4e524f34e2c0d677198f33cd25622571f9d2e57ecc9dae100f0560bed98b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-103.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34205,
+      "sha256": "d3fed4f3432ab3abfb87a97d8e47b3c6fa11290ace1ab0d3ff034d0e1125abc7"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-104.dxf",
+      "mime": "application/dxf",
+      "bytes": 25371,
+      "sha256": "441fcfec48a8c93d8da5e1e0fd578fba97e982e602c18c524d4ebcb3b8bb8e25"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-104.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34425,
+      "sha256": "faaf9f43ce39002c8b77b5ef71c39c61c9f5a41f942a9191b553f173e4728110"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-105.dxf",
+      "mime": "application/dxf",
+      "bytes": 25142,
+      "sha256": "1bbe9e3b0a37ed001a06c9348e19781d449c5aef56c064ae093a60f63246f0dc"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-105.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34199,
+      "sha256": "f2dd3c7ca76f4ba006f9971536d3bd52963d0018b202a68c0f8b49d4d4631d5e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-106.dxf",
+      "mime": "application/dxf",
+      "bytes": 25383,
+      "sha256": "bc456a86048fab2c6eef875e488ebf685275439a1ae706f741035178c9d1995a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-106.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34437,
+      "sha256": "957e6d7b5c0488d239c838dd32ac0363dfdb18c100d9ddc3dbd7a1cdf52c5664"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-107.dxf",
+      "mime": "application/dxf",
+      "bytes": 25143,
+      "sha256": "18fa308efc2c85224304366aa8aebcbd2475a46e220c361ed233741a226f76ee"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-107.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34200,
+      "sha256": "ba476766179be375454d4ee1d781df78b4a0f7fcfcc7766edde4a2cc080fb95f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-108.dxf",
+      "mime": "application/dxf",
+      "bytes": 25396,
+      "sha256": "5de57e539ac09be17987afe60659578908190c4282a550b87d8167e1712d1932"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-108.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34450,
+      "sha256": "56ebed8e06cda2f88e821737e083517284ca5b39ae8ec437dec1af39942634df"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-109.dxf",
+      "mime": "application/dxf",
+      "bytes": 25152,
+      "sha256": "2fc9f602c6be54b9fb5e84cb555bdb24b5b109192ec83b0d2ba863aede97e28f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-109.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34209,
+      "sha256": "5d3177814382ee84422fd2e36857079d05ee0cc3029361b059085e465c413186"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-110.dxf",
+      "mime": "application/dxf",
+      "bytes": 25363,
+      "sha256": "92fc1fadb5dc4c21cfad4965285d46ce4787ddef1fd48b5ee6d92122fbc7f4b1"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-110.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34417,
+      "sha256": "8442eddaab1dcb3c81549727ef746e68b06887a2b929fdf0c00129f332ebb4b1"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-111.dxf",
+      "mime": "application/dxf",
+      "bytes": 25137,
+      "sha256": "5b49ef59748c8af7ed255772b91dcf1916b87fbd5ba8dd85192c57703e378a8d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-111.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34194,
+      "sha256": "043b9056d20359ca3a30b3724054011f2815833d7a1184456dfcd95eac14754b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-112.dxf",
+      "mime": "application/dxf",
+      "bytes": 25369,
+      "sha256": "d300b5580098f3e6a2272e0820da0d338da46ae1ceb7d2358f8c2732c5426cf5"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-112.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34423,
+      "sha256": "9d99ab4be29b7aafe6d802a75bba4223dc9896816edf9e532ca5bf950a62c191"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-113.dxf",
+      "mime": "application/dxf",
+      "bytes": 25134,
+      "sha256": "f5abebe0e76d64052836aaeaddb5cb9ee3dfc7f4d4dce0691e9d87d4b9cd0532"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-113.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34191,
+      "sha256": "b44c2af25cf748675e7db4da98b25aa7db56ead3490fa9ce0b3c023062c762ee"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-114.dxf",
+      "mime": "application/dxf",
+      "bytes": 25383,
+      "sha256": "3652e4e57ba8135d18968333d845292200a67e3a670a5d72a2070798ebe660a4"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-114.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34437,
+      "sha256": "8b02e60085b54f022ed23e881e62b5d3cf5901e252a99f4dd64395d2b823f424"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-115.dxf",
+      "mime": "application/dxf",
+      "bytes": 25149,
+      "sha256": "1727dd9e005d18854d40ce4ff6ad774990b53c9f9ebccf3fd24e68a11be9dc2b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-115.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34206,
+      "sha256": "f202bd558d84d0cd463b27a73aae53f86414626ad1c53f044534ce8036e52658"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-116.dxf",
+      "mime": "application/dxf",
+      "bytes": 25381,
+      "sha256": "0471b498cd19a3c613d1b7cad5f150db0e247211a0321b0f2a2037d4641af25e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-116.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34435,
+      "sha256": "d6259a89b942a52b1f932ec6abfb8d6077d08fa07e88fc9a36a306ae816bf797"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-117.dxf",
+      "mime": "application/dxf",
+      "bytes": 25143,
+      "sha256": "0f0b67b4fab00e3145d9527a8fef927fd66a68714341a8e72d2c9a20343f435c"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-117.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34200,
+      "sha256": "b374e6010529dbb016442ee057c47cf82e310fb763c05a9353376e246989cbba"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-118.dxf",
+      "mime": "application/dxf",
+      "bytes": 25372,
+      "sha256": "5256467f28cbc4f3b69e95eed8bb440781bacb7c8de2ecc7e3954010ef5f8559"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-118.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34426,
+      "sha256": "c703e00d3ba179320434e8cc7acba84abe8953cd79354824cd45f0b403cc90aa"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-119.dxf",
+      "mime": "application/dxf",
+      "bytes": 25150,
+      "sha256": "20a6c28c2f556e6e3320af9aa77354ab5aea9a6942026bc32c66c400bb0d4f56"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-119.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34207,
+      "sha256": "947efcd2be23fd0917e8ea734fb471695cb9f35f004348f60a3bce9cd064f857"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-120.dxf",
+      "mime": "application/dxf",
+      "bytes": 25372,
+      "sha256": "1e6b71cd6baa4618872d87cd0abc2171bdfd87b63d9a377c314f49fc1aafa860"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-120.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34426,
+      "sha256": "83004ed667874ade5c2b62d3f03378ffff17852ef293fe764c3254bd2d56bec2"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-121.dxf",
+      "mime": "application/dxf",
+      "bytes": 25152,
+      "sha256": "d93dcb95e1e7a34e9b03c34d676b440b4a7546003822fa4977742d4069ba9d6d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-121.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34209,
+      "sha256": "363dcfc598a19b6ed129fc006974fb1c78a1380d18ec424f54d6a4075a46b0f9"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-122.dxf",
+      "mime": "application/dxf",
+      "bytes": 25378,
+      "sha256": "7316b83b47d37074b76aa27bfaf3697179c48af4b35628b6089b5ca8e0ac32a2"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-122.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34432,
+      "sha256": "7dbf2c0db57d025e64eb3a4d365dc2f68612f7fb12e1a62e890bbe0a784ffd0e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-123.dxf",
+      "mime": "application/dxf",
+      "bytes": 25146,
+      "sha256": "ddf21b5aa7b93e92c8722a7f0555ea16e922faa6d6b0fb708fde702ce756e4cc"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-123.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34203,
+      "sha256": "bfefe0f0105cdeed3e0d39a8f96d27e9d92d070650397c72319ceaa88ed42702"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-124.dxf",
+      "mime": "application/dxf",
+      "bytes": 25394,
+      "sha256": "50dd2fcca385e895663e29a87ee0b48d47e558d2814c0dbb734b6e035a5f7cf0"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-124.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34448,
+      "sha256": "b40780862711095696fbacfa00641fed8b6894ff114b4c90e44b1bf3138083b7"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-125.dxf",
+      "mime": "application/dxf",
+      "bytes": 25163,
+      "sha256": "73ee2d50a9cc248f6ccf48a4e48d3681d45c3d4d241ca2a2622554c46116946a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-125.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34220,
+      "sha256": "9da43acc7c840621fb642877b003a5ea185b5e74798db26e9343677018ce5aca"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-126.dxf",
+      "mime": "application/dxf",
+      "bytes": 25387,
+      "sha256": "1e44cd93eb9d1ee7ef8d4ddb4bc7e4184b09648b0a1a135f28ef0a9c50f25a7c"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-126.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34441,
+      "sha256": "dab8ebdf3592c07c6457bd573f701a16180598434afdbd54a03559836931dcd2"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-127.dxf",
+      "mime": "application/dxf",
+      "bytes": 25152,
+      "sha256": "adaef384910104b55cacc0478a5d623edf8c55f69ea4e1484a613a2d3fa2a488"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-127.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34209,
+      "sha256": "5d6d2743680a0d93317469fe147ce4d880fa6bc5a68f89dabf5ad42e9fdd0938"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-128.dxf",
+      "mime": "application/dxf",
+      "bytes": 25400,
+      "sha256": "59eb98f2e6a3664a9d668ae98ae507ec78dff48c82afb16ecaf6821d43c92a86"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-128.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34454,
+      "sha256": "4d33f972ceb45381d19ddddd8fea50435536a4082ee42178c94498b51dc859e2"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-129.dxf",
+      "mime": "application/dxf",
+      "bytes": 24998,
+      "sha256": "80cb1b502cfd8bcbbb0e0ac3ef70aa742714aae25178eb2d46f50cb315cbfc1b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-129.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34055,
+      "sha256": "d9a77c46bde4c6c347c3c1f163caf3fe9002fb7b74af153eecd9246803110525"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-130.dxf",
+      "mime": "application/dxf",
+      "bytes": 25396,
+      "sha256": "2a33639864d176f58f49dd1cc008f171e3e0d03a8ef91cc0130c3bc05d1fd1de"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-130.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34450,
+      "sha256": "f07edf6423160d34bfc869ae245c45714e722394e0442c7763e925c299661ba3"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-131.dxf",
+      "mime": "application/dxf",
+      "bytes": 25155,
+      "sha256": "ad8d80d4b441674bee69dec99bd6744dbbfba2cfa6e2d2b5f7b6a05593225fa4"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-131.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34212,
+      "sha256": "003919cc1d80cb928cdc0105d7560e0e8f165df6da3563507c1a54bd42f066ea"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-132.dxf",
+      "mime": "application/dxf",
+      "bytes": 25390,
+      "sha256": "76f4380a9484c064e0efcc2d9b4b2f5cbb3e46c35800128b9a17474ebe04b248"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-132.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34444,
+      "sha256": "ea2ff0a4082c4d5d86194eb0c789cccdef365880767e6051d22d4596be16db07"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-133.dxf",
+      "mime": "application/dxf",
+      "bytes": 25170,
+      "sha256": "4a5038c8a8a042652497d507cdd5340a1de2378ed0926ae6c4ce5b1ee32f4d08"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-133.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34227,
+      "sha256": "7d128cdea7964bca792f39d1e6b9b50defeb122c417eec66d9e920f07e2c9498"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-134.dxf",
+      "mime": "application/dxf",
+      "bytes": 25399,
+      "sha256": "ac6ffdd3374015dab2ad8d7b24ae93474c1c90b73253a362ade24b910f582d6f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-134.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34453,
+      "sha256": "75de049132b982ad42db4fec804a49a2340ce3d760d403824d669785a05c1150"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-135.dxf",
+      "mime": "application/dxf",
+      "bytes": 25170,
+      "sha256": "e4b8937bc291fd8925d54c1bf7f0cd048bab4c9afb3a5c77ae13fa110113ad4d"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-135.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34227,
+      "sha256": "0087f1ecbd91c216c0fcf98444e775d36e2a4a059600d2da10ff3248528e4179"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-136.dxf",
+      "mime": "application/dxf",
+      "bytes": 25399,
+      "sha256": "90f105e83e228ea796e7dd2e202aef959d9784d6c19ed70c913994f4266bc552"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-136.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34453,
+      "sha256": "8de645fbe335f1525d8d4bd3ce944023dda451559ae0716bf2550d2e1fc8bcfb"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-137.dxf",
+      "mime": "application/dxf",
+      "bytes": 25151,
+      "sha256": "c80905aea08d74b7399c9db7a905411a71847c2c20d6cf2c05d8233e2133cc71"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-137.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34208,
+      "sha256": "a1d1a4d0649b3b9df7af005ef51a50fac9a599b55166985d4100e1675d5607ea"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-138.dxf",
+      "mime": "application/dxf",
+      "bytes": 25392,
+      "sha256": "3340cd906ca0ba4f6d0c16fec556271e5602623ad7d2911ccd0e0a963f06672e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-138.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34446,
+      "sha256": "3120bfc2708c3b0550a0ff0934c8daed18cd98719d3184c20bcb2ba335d6d6fb"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-139.dxf",
+      "mime": "application/dxf",
+      "bytes": 25159,
+      "sha256": "9baea2695e9789383b301aa0df06d6a415636ee513dc3be91aec27a5e3437b72"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-139.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34216,
+      "sha256": "3c7a79a3c8894de7daaf18abb4cbd41e3c47c4202fe3136e3fb24aa784c23759"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-140.dxf",
+      "mime": "application/dxf",
+      "bytes": 25392,
+      "sha256": "051f6488724ffcc7dde7d8c8f1427d4fac3cdb455d385872da2fb252cbf9a3f9"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-140.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34446,
+      "sha256": "73d2daf87df447fd0b74c93da47f8937297830287b98882be5491dbd4b86bb5f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-141.dxf",
+      "mime": "application/dxf",
+      "bytes": 25160,
+      "sha256": "af8f51b4572bd430a812d1bd31bb25273026bb5f12a7dd5566c7af4f720a0e42"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-141.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34217,
+      "sha256": "cb153a7d0813b6e0e3040e3143dbf17b0db8bfe2eee344e328fba60e8aee0509"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-142.dxf",
+      "mime": "application/dxf",
+      "bytes": 25404,
+      "sha256": "b0e0dda1a898392190d3c2ce26eadeaacdda163c7a812fb72f10daea98d8e7f1"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-142.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34458,
+      "sha256": "fee909904076d24b7ae9cd5214e577c8ae58e349697dbf43ca834e6dff37e971"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-143.dxf",
+      "mime": "application/dxf",
+      "bytes": 25171,
+      "sha256": "7076e02ea394b3e5e7b738678266f153b264454098639013a45d24fe069712ec"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-143.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34228,
+      "sha256": "62dbcbe06117e78cb9fb7198c66de4ed790e958fa34dd14e1cbc184ecc3129b2"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-144.dxf",
+      "mime": "application/dxf",
+      "bytes": 25397,
+      "sha256": "9875c9438978981b45880ecff6e9a171e2f0442c26af0bce69a6d8736027a0da"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-144.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34451,
+      "sha256": "4c796fbf64dee3c549d74fda2cc53fbb189a1de6d8c1595292ab654b736156c7"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-145.dxf",
+      "mime": "application/dxf",
+      "bytes": 25172,
+      "sha256": "148395c74040c450db76061a74201e5d1a32800f1f79ab552825c2957f89dbf7"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-145.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34229,
+      "sha256": "182ae733ffeeaccbdb24875518bb6066d73ee3e0431cd8d983a292bdbf1a3dca"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-146.dxf",
+      "mime": "application/dxf",
+      "bytes": 25400,
+      "sha256": "d2638a9089a07d1aaaf9d73c7d6c30872abb0cf5627f512a8587901477d1f956"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-146.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34454,
+      "sha256": "99b10c7e640af9da165a8be08ec66f9b8e5b8ef5778ae1ec66c54cb223343200"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-147.dxf",
+      "mime": "application/dxf",
+      "bytes": 25168,
+      "sha256": "00e7b39abf06b43f78bb56757a385115236faaecefb3a34391aec7a4280d116f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-147.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34225,
+      "sha256": "6fa73fd7ae4d5ff05aa766ec7aeb9d562e083af4ff1b2c6e5a51787cb6cab221"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-148.dxf",
+      "mime": "application/dxf",
+      "bytes": 25379,
+      "sha256": "b91a9f92c14dbc81327b374665d587c3f21703593ef5b099fb99d17e40508347"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-148.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34433,
+      "sha256": "419444dc126f42b479b466ecad4d294a817eb0011130c4e6e80f4e4aee10f448"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-149.dxf",
+      "mime": "application/dxf",
+      "bytes": 25177,
+      "sha256": "63639942b7fb998d0f7071d99461bf28d95f6a043549289ea844150a7a69fb04"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-149.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34234,
+      "sha256": "fe99ac879d9e0afdbc68facb22d6b6d5a488379b6ef0a5180a2aa3edf403be20"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-150.dxf",
+      "mime": "application/dxf",
+      "bytes": 25397,
+      "sha256": "4e530b9a5f004e21d9dfe49c59170642a5131fe81c86b1c100682c6c508d2450"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-150.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34451,
+      "sha256": "4e5b1fca4497b1c5b71c4012c5f92518dd438cd08fbd4fd84c67867dc79e2621"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-151.dxf",
+      "mime": "application/dxf",
+      "bytes": 25158,
+      "sha256": "6a6f2f738b3570a22fa6141ce0ece27f341d71976dac22cefdb4e6458552fe24"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-151.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34215,
+      "sha256": "fbff291517f32532086cb905746ce68a3b3148ec13a082fe3de96af4cba23766"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-152.dxf",
+      "mime": "application/dxf",
+      "bytes": 25391,
+      "sha256": "15c5a08d7dd1c3aef48e2d1d54d202de533da2cc954738550201b5d100a5b723"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-152.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34445,
+      "sha256": "2af8c432d5bec091088f9920f6e49a5a22ff4eacf2c0ad6f4bd10bbe6bdeb01b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-153.dxf",
+      "mime": "application/dxf",
+      "bytes": 25175,
+      "sha256": "5a1405664dc2fd946f9a970ea60b487fbfa4e1ffcca2bb0448659038adc69c90"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-153.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34232,
+      "sha256": "6cd311ecce4c8579d993a1ed1503bd90ee6a6fa0dc729109f86e917f14fe1654"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-154.dxf",
+      "mime": "application/dxf",
+      "bytes": 25376,
+      "sha256": "084f4a0c1c8484420cfa1acfbf44289c26cf82ee9c536cb84f8fc7bb71a2d78a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-154.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34430,
+      "sha256": "91948183cf1c413f7e8dcd368caf5a8965de0a3d89659be968983d93fffb2816"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-155.dxf",
+      "mime": "application/dxf",
+      "bytes": 25190,
+      "sha256": "746cf6aa4db2b44026ff61aa272a624e80a57b2ab7a768b336109c64c7d17f79"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-155.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34247,
+      "sha256": "99ccac84ba6a438d68f087173e16d1ad682bdf62bdedd045d1c9c7279c1f01ca"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-156.dxf",
+      "mime": "application/dxf",
+      "bytes": 25406,
+      "sha256": "70a448bd1aa28df8b51e4cd5c5e8721f205b92e2f15924017f7c49801e3a1b48"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-156.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34460,
+      "sha256": "c35ca2b72b585b85fbd6e29e9998d3a2dc5fba0f6f3e8b4d72db453933f8d662"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-157.dxf",
+      "mime": "application/dxf",
+      "bytes": 25175,
+      "sha256": "ca8ffb2710c43f9f693ac3b2737cd2b1bd726324dd3cf1c0683c1e5c36303808"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-157.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34232,
+      "sha256": "c064aa2b9732fbc5ce7599135d25557cef6d57a55cfed0aed7800a0193d0e62f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-158.dxf",
+      "mime": "application/dxf",
+      "bytes": 25389,
+      "sha256": "d5eb4aff416a82b0e555348171a2d992688d0b9c87acbeb89fddc5a36e67a5a6"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-158.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34443,
+      "sha256": "0002fc0a0f946fa942923ed1f0eade63674c918d8bb2cd290322822abbe29703"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-159.dxf",
+      "mime": "application/dxf",
+      "bytes": 25159,
+      "sha256": "1b2f0e8f97df01196cdb01fe1ffa2d4c052a0ddffbdf607bbf523980ff681978"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-159.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34216,
+      "sha256": "d9d557e509b447531a17c148332f4c6fb1b4ef747f86b836f9282a190026419c"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-160.dxf",
+      "mime": "application/dxf",
+      "bytes": 25398,
+      "sha256": "7fdb1957e5289a974c54508d8045045e7c82627ac55f4314410b4773b4232295"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-160.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34452,
+      "sha256": "361713c2dec1beb7d39095c385964edfe69766331074b13de1fc58c86b6a03bd"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-161.dxf",
+      "mime": "application/dxf",
+      "bytes": 25171,
+      "sha256": "6435769b4c08aa1c5d955e6eb1225c0de43a4b0f01037d841d937fb26b8289c5"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-161.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34228,
+      "sha256": "820ab3b2bad4e56940c04d67d2e6e00fa2536d2593fd8f7a1c04eced00fef66e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-162.dxf",
+      "mime": "application/dxf",
+      "bytes": 25386,
+      "sha256": "9289e822546a98573f5ce09042c4974e4f27ee5b70fd5e4559a2db4bf5d7dae6"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-162.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34440,
+      "sha256": "485ef959f5df13881041db93b56dd73339f8677892e6b60f45343e7469d12c44"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-163.dxf",
+      "mime": "application/dxf",
+      "bytes": 25176,
+      "sha256": "9b5a584d417ea47acf7bf6fbc12d7534846c4f99397c9d4ce22bd0224f294e65"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-163.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34233,
+      "sha256": "9652cf91794ef9cd8d7762d04cc03ef5e18a0b0257bfbc659e409d5bd1188b8f"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-164.dxf",
+      "mime": "application/dxf",
+      "bytes": 25384,
+      "sha256": "e2fd5363d394770b40a9c7763d948bc8eab3629f0075790f4286bd0decd61bd9"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-164.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34438,
+      "sha256": "6196fd5b61bb81fbf8390c629fa848467a1ff8ea92526e639c921456881ffd9e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-165.dxf",
+      "mime": "application/dxf",
+      "bytes": 25158,
+      "sha256": "cd1fbd0a31627b4e9164b57e42b35b91ac9d9d9c19b2a3ea630e20815939ff24"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-165.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34215,
+      "sha256": "02b1bb8a905d6f2c1f425f30dfdd4441176e83db9dc0722733199d89d19b6441"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-166.dxf",
+      "mime": "application/dxf",
+      "bytes": 25395,
+      "sha256": "63f21670b57ba593731410236a116b754ae0bd53c12489b9b31176d7b5096cb8"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-166.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34449,
+      "sha256": "92d29346bd31d5c114eb5bfb676733348aab1b2f229a482a677023dbc2c87725"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-167.dxf",
+      "mime": "application/dxf",
+      "bytes": 25170,
+      "sha256": "50be410a66921ad8e19c34fe7874538444d4e01a8320f66a1d85bf75bdc3a49c"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-167.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34227,
+      "sha256": "49ad5bbbbf7c6e2a8bf8c5358d898ef89015580a6931dee9c79b039f9859bd36"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-168.dxf",
+      "mime": "application/dxf",
+      "bytes": 25372,
+      "sha256": "640ab61ceb899b29b54b4ead42a7d5f4c65acd1fa7ce3f74afe71d20f5d6190b"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-168.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34426,
+      "sha256": "a26ea762cf0d22098e2c615098072558148bfcdfc57fe7c6ecb455890f2c6056"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-169.dxf",
+      "mime": "application/dxf",
+      "bytes": 25185,
+      "sha256": "40f1974d12f2d65dc4c86d740dcb1f6eb849ec02a06fb4f47e1964d976ad920c"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-169.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34242,
+      "sha256": "e2f4a557ccfb76e98ae1c794094d4543313658a0a5d5131271784c5c26c67ea9"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-170.dxf",
+      "mime": "application/dxf",
+      "bytes": 25403,
+      "sha256": "7affcde56086e3065b7a78f6dd556f77af2c7f88174fa299113e0a286ba68508"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-170.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34457,
+      "sha256": "cdb8ab188275d3592c5f480d7ed022d778773f06072dc7dcbed4ec70093415dc"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-171.dxf",
+      "mime": "application/dxf",
+      "bytes": 25180,
+      "sha256": "df01fa5024a5879a94e7b95c5c4c050ae8af49e71f0e65b7f356121d80872993"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-171.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34237,
+      "sha256": "9b2979533a6c7342dbdce9ba3764fc705c866b1b78949d7cf0b47d26b1457df4"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-172.dxf",
+      "mime": "application/dxf",
+      "bytes": 25373,
+      "sha256": "63bad514073135f1816f84a0d353e92810282e1d2b2b0a942cd0e7d334abbfa9"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-172.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34427,
+      "sha256": "2ba82a5e5c76f027d0c6d8ee61ed097d5b92198240c3da585c45e6954d038c67"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-173.dxf",
+      "mime": "application/dxf",
+      "bytes": 25156,
+      "sha256": "5a4fdea28af8bcd27044f4d32dc1a18c55d884be188e1f926ea674919df6efae"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-173.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34213,
+      "sha256": "666accd184255fc42c4120051158ce56e6f1bff3547f15172340f8845904bef5"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-174.dxf",
+      "mime": "application/dxf",
+      "bytes": 25384,
+      "sha256": "8fe3f0849154153a4be361d39cf8854174fa59d01ca23c8567e24aa48fbcd736"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-174.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34438,
+      "sha256": "33eb308a2a3f5b80db53fdc87370219bb9c1804e483482a8ef1abcb6592a6170"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-175.dxf",
+      "mime": "application/dxf",
+      "bytes": 25162,
+      "sha256": "e273b78d39791edda12535c202c1afaad0f807d192f509199168eccaf69f3e46"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-175.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34219,
+      "sha256": "2e6446ce4cd1e7ee21a43bc4dc504086bbca51a25684b219372af6f30737c97e"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-176.dxf",
+      "mime": "application/dxf",
+      "bytes": 25399,
+      "sha256": "daa3d04f5859285386c567700db811ee75f08d9f3ccd210b852dd4833b555cc5"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-176.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34453,
+      "sha256": "845453a47944a99e1ac3af05d522096796606f5cbc460d62d5fc6e9716e5ef1a"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-177.dxf",
+      "mime": "application/dxf",
+      "bytes": 25185,
+      "sha256": "585b4fe069d82b29566b99996fc024c45da3189eefacfc283bc1c9990885cc59"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-177.svg",
+      "mime": "image/svg+xml",
+      "bytes": 34242,
+      "sha256": "478d8ec2740b7bf3af29f6463f37d6111ac7c19f39fc0effb3bacdc340ef4b63"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-178.dxf",
+      "mime": "application/dxf",
+      "bytes": 15743,
+      "sha256": "119e27c207e55dbb88f489e94cb8d054acae0c5dd7a221170214b5e8c29fa4f0"
+    },
+    {
+      "name": "drawings/structure/project-structure-3c71fbd10f5eef6c8e1cbdfc-solve-178.svg",
+      "mime": "image/svg+xml",
+      "bytes": 21026,
+      "sha256": "a3578c24c1828d573c89d9472bf82bc5abf766a2162d3c74807aeedc0f8fdd38"
+    },
+    {
+      "name": "bim-and-coordination/engineering-workspace.json",
+      "mime": "application/json",
+      "bytes": 191146,
+      "sha256": "65d56a251903c8919113f368547ad65ff25ed1ec4046eed6c834a2cb188eafd6"
+    },
+    {
+      "name": "bim-and-coordination/engineering-report.json",
+      "mime": "application/json",
+      "bytes": 23338,
+      "sha256": "135606d58c304c15568210bf6f5b2924399a76fd2739ab8933295d49d422dd4d"
+    },
+    {
+      "name": "bim-and-coordination/engineering-report.html",
+      "mime": "text/html",
+      "bytes": 5500,
+      "sha256": "80ee00eb01f4d1e6bbb043f7884c017c3d2d2a22c8a2458af686aa9ad929515c"
+    },
+    {
+      "name": "bim-and-coordination/deliverable-coverage.csv",
+      "mime": "text/csv",
+      "bytes": 3844,
+      "sha256": "c97efeb7b0f17c72351be27dd0f98b58e5006855a726e6971b0f4befd52d616e"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/project.tensorarchitect-building.json",
+      "mime": "application/json",
+      "bytes": 175457,
+      "sha256": "5631c5955a56129b370046a01c2df7c06de4539513c31961c3e10c72534e7bc4"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/construction-context.json",
+      "mime": "application/json",
+      "bytes": 4025,
+      "sha256": "2e49717cd705162b8cd1a9a551b2f3a6b439ce222458d6bf90135107de7cd1db"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/construction-review.json",
+      "mime": "application/json",
+      "bytes": 2483588,
+      "sha256": "5b4d04565eb0987bd1441a7cb1231263acf2e3282dfa4594a7cea58d22c6e1ed"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/engineering-inputs.json",
+      "mime": "application/json",
+      "bytes": 890,
+      "sha256": "f8bed6c5b39ba05232e6be17123f0be9143d00958f9a320e67748a57efa878fa"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/engineering-report.json",
+      "mime": "application/json",
+      "bytes": 3404,
+      "sha256": "e0c220b7639d4e0b738a8bffd245737035ab71ec7b8d488d782073f4383e31fb"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/checks.json",
+      "mime": "application/json",
+      "bytes": 518099,
+      "sha256": "68445d113be12792088039c9e0e7d4313337f18410eff6a08fc0b2678c6f3b76"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/budget.json",
+      "mime": "application/json",
+      "bytes": 4597,
+      "sha256": "e8205aa64110b2a670e6cad015337a8123deaa2335604cc130c54032683fca0b"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/budget.csv",
+      "mime": "text/csv",
+      "bytes": 201,
+      "sha256": "ae850bebd8e588380d13cfffc7f378a6e9e19672771099b03352f55a1603b9f9"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/quantities.json",
+      "mime": "application/json",
+      "bytes": 218438,
+      "sha256": "ebe2324b57c3edf3564035158c90be480dd37628f8770185b0c942e7bc2dff90"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/quantities.csv",
+      "mime": "text/csv",
+      "bytes": 74943,
+      "sha256": "e4f74feb949f79cfe40eba1704b7f6dafac6e1505b24a73ad59d5f868ad662ee"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/object-schedule.csv",
+      "mime": "text/csv",
+      "bytes": 48829,
+      "sha256": "0f7d64d3abf37900be6e3daa46dc16bd4fbe4bb52d925eaf763f89e17046236c"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/standards-register.json",
+      "mime": "application/json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/pending-items.csv",
+      "mime": "text/csv",
+      "bytes": 259893,
+      "sha256": "5b3b00ae6e5bc1533cb5afb93dc857ba063985596535c32747d3b9585f126815"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/model.ifc",
+      "mime": "application/x-step",
+      "bytes": 1519636,
+      "sha256": "fddab61b6b10154856df7c7d8864c230c5dfebc85dd2eafc65a240476705c182"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-plan-L01.svg",
+      "mime": "image/svg+xml",
+      "bytes": 427968,
+      "sha256": "9327586adcd6cf28483dd1575a69ec9d74e7f1f0acd9c53489d0efdf628dde0c"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-plan-L01.dxf",
+      "mime": "application/dxf",
+      "bytes": 757736,
+      "sha256": "a8b2c08390b93a80079c8fda19cd2f2d8759aef8fd5d8f5ceb1d6661cc11f643"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-plan-L02.svg",
+      "mime": "image/svg+xml",
+      "bytes": 476055,
+      "sha256": "c8628361d7ad20b474b056864662aa9cc7a61c5126669f21a6a70367e6093413"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-plan-L02.dxf",
+      "mime": "application/dxf",
+      "bytes": 839410,
+      "sha256": "51ea0f17d7f5d4de49c128d6f74976cd759c62720ef5c3b630211a7ada5b9d61"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-plan-L03.svg",
+      "mime": "image/svg+xml",
+      "bytes": 476055,
+      "sha256": "ea87b1a562598373275eeae147904987c878fadb8275126b5b5f1b3ea5e93f81"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-plan-L03.dxf",
+      "mime": "application/dxf",
+      "bytes": 839410,
+      "sha256": "47832309bf46fe6a89e982fb33cd009568c40422ce9907735852b202c1d9d736"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-plan-L04.svg",
+      "mime": "image/svg+xml",
+      "bytes": 461096,
+      "sha256": "b4ab0299e9105da2111048ec87794f0897ec5ea1c1d015dc5ed2481df0e12488"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-plan-L04.dxf",
+      "mime": "application/dxf",
+      "bytes": 816345,
+      "sha256": "1dba7ce15dc408cab22ca7363092241b98ee2ad77025e8449429e20495478112"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-plan-L05.svg",
+      "mime": "image/svg+xml",
+      "bytes": 358680,
+      "sha256": "67f5b07a5d6dbc51f1d2e39325295a7568f886e5ad0ed06ce5f0895f7b9ff025"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-plan-L05.dxf",
+      "mime": "application/dxf",
+      "bytes": 645145,
+      "sha256": "5ada0eec7ae67daec2ddaa95a15d05cb0614ed7c9d820be6c085c995f38dd634"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-section-L01-x.svg",
+      "mime": "image/svg+xml",
+      "bytes": 517804,
+      "sha256": "74a955cf2650fdb640de6bda581e6d62b657dc48f6b22fca4bcddcafe528abd2"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-section-L01-x.dxf",
+      "mime": "application/dxf",
+      "bytes": 931105,
+      "sha256": "3896a874ff2c75a25624f6c474d3ccb16606e2b8f44f647700372a57fd289578"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-section-L01-y.svg",
+      "mime": "image/svg+xml",
+      "bytes": 699114,
+      "sha256": "323ec8c424078ce461fcb4a6f208471308e93b3ddedaae825ad373e2065027a8"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-section-L01-y.dxf",
+      "mime": "application/dxf",
+      "bytes": 1272471,
+      "sha256": "e930a3134c02fe9a7e350cd5ca00b4f2ff2d242977c7f8d8739e2849c1c987fb"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-elevation-L01-x.svg",
+      "mime": "image/svg+xml",
+      "bytes": 431030,
+      "sha256": "f2c19aec092dcee933fd6ae8c251410f5f57c6d1933b20ea87ec8fc23814d315"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-elevation-L01-x.dxf",
+      "mime": "application/dxf",
+      "bytes": 749342,
+      "sha256": "50b829ab086e52613e8e2635fecdae8103a8372c407e1e34104f2ed075ddf53c"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-elevation-L01-y.svg",
+      "mime": "image/svg+xml",
+      "bytes": 509556,
+      "sha256": "ffb4f1175eca4740a1094e07afcd55c8adc81e2f10d056121c51f8e607f7a464"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-elevation-L01-y.dxf",
+      "mime": "application/dxf",
+      "bytes": 899048,
+      "sha256": "642773ab21c9fb36d31ce4cd5861b9ae3f39fa16db5c761073685e88ddd1745a"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-drawings-index.json",
+      "mime": "application/json",
+      "bytes": 53540,
+      "sha256": "b788f5ceecbe00be46ace51e2643d7566cf03238e74a709808ff26402f9132e4"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/BIM-drawing-book.html",
+      "mime": "text/html",
+      "bytes": 4358315,
+      "sha256": "29137dbe7b24cd8649dd18803c1e0548cd2beb031c4e4f728e2cfaefce02472d"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/README.txt",
+      "mime": "text/plain",
+      "bytes": 1824,
+      "sha256": "6057a081300bc0b99b108325195c1958547949e8db50740f31eb07759481932a"
+    },
+    {
+      "name": "bim-and-coordination/model-and-coordination/manifest.json",
+      "mime": "application/json",
+      "bytes": 8539,
+      "sha256": "86ae93cb040b048bfaff0e5570729c55007b43b4843ebf325ddda634943ce4b2"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/architecture/L01.dxf",
+      "mime": "application/dxf",
+      "bytes": 642561,
+      "sha256": "5e525b9d9e7909fe1e5a783ae34b337166f753576743e4676a91d33e3999d93c"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/architecture/L01.svg",
+      "mime": "image/svg+xml",
+      "bytes": 359996,
+      "sha256": "08eeccac5416da9507f005b654c229d732c34b3ebc495ed3d7aae30d434f2141"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/architecture/L02.dxf",
+      "mime": "application/dxf",
+      "bytes": 679995,
+      "sha256": "9670896d557319632856894ce25561b1d688833c406e049b5d251cef4c5cdcc1"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/architecture/L02.svg",
+      "mime": "image/svg+xml",
+      "bytes": 382508,
+      "sha256": "83fa9889e6067bfd19ceb9f74ec1a1b6e200ea234e743a6610a11e67a885f86a"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/architecture/L03.dxf",
+      "mime": "application/dxf",
+      "bytes": 679995,
+      "sha256": "06a3df847ac4320581e19e85c6e94c93d8255a7816e7193f942136033c55560e"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/architecture/L03.svg",
+      "mime": "image/svg+xml",
+      "bytes": 382508,
+      "sha256": "95ae9871d4ad77948506c7656a52fe59f8aba010eb3c94e4c46baff2e73b7bfa"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/architecture/L04.dxf",
+      "mime": "application/dxf",
+      "bytes": 656930,
+      "sha256": "8a8b34c9bd4916d27efc3755c159723a4e3dda20ab865cc48323830043178ff1"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/architecture/L04.svg",
+      "mime": "image/svg+xml",
+      "bytes": 367549,
+      "sha256": "7d306be3a0628fa004ea6307b2eee22a675a75eb0e87d7b976ec1e65c95033b0"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/architecture/L05.dxf",
+      "mime": "application/dxf",
+      "bytes": 600926,
+      "sha256": "ad873ccd3984c8b7bf4d012c614bb78213af1453d9af103325235321eab4998f"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/architecture/L05.svg",
+      "mime": "image/svg+xml",
+      "bytes": 333168,
+      "sha256": "84da007d7461d323ddb991820236d972a1ede529cea2d7621267074bee631a31"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/structure/L01.dxf",
+      "mime": "application/dxf",
+      "bytes": 123263,
+      "sha256": "3b49cc3be63674e1cd75763ba6b46292772d76b86b5720ce7e3296b2a983fcca"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/structure/L01.svg",
+      "mime": "image/svg+xml",
+      "bytes": 70897,
+      "sha256": "a7aaa40de96ef9a9e5186c8ab7d12a3dd390cc33f8e47150a5f25e3aac645776"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/structure/L02.dxf",
+      "mime": "application/dxf",
+      "bytes": 167503,
+      "sha256": "cdf14047551a7420359785f9ab742bc815b6c0a0e85f7e5b0c35ee160b0c02f5"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/structure/L02.svg",
+      "mime": "image/svg+xml",
+      "bytes": 96472,
+      "sha256": "9ebca2d3b95c5935cbc3e91d773d9220a2baa73d86f63eeb5d4e6fa34777fc7a"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/structure/L03.dxf",
+      "mime": "application/dxf",
+      "bytes": 167503,
+      "sha256": "7413df6a8c42c7de771f3c43d29b240262a21123c0335d658a398885a222d532"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/structure/L03.svg",
+      "mime": "image/svg+xml",
+      "bytes": 96472,
+      "sha256": "2f8015042d019e4b95671e5f65ade21350fac8060d6e9c589158bd92adf77be7"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/structure/L04.dxf",
+      "mime": "application/dxf",
+      "bytes": 167502,
+      "sha256": "1da0c2e5689fd577009cc7e951e0b56a5532fc499d5253d1843dbb1e3729541b"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/structure/L04.svg",
+      "mime": "image/svg+xml",
+      "bytes": 96469,
+      "sha256": "dadc7cd0b60ff0161febe57ebaafc8ffb86140380c2a12c7035d68a065166812"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/structure/L05.dxf",
+      "mime": "application/dxf",
+      "bytes": 52342,
+      "sha256": "781a4ca18ce25e150d08ba78d8f143dbdae9349789cdbc49ad2f896349e7e032"
+    },
+    {
+      "name": "bim-and-coordination/disciplines/structure/L05.svg",
+      "mime": "image/svg+xml",
+      "bytes": 28440,
+      "sha256": "30bcfd0f5462a7932345346472369b6482a15bbe12a8bb405477365ce4a25f62"
+    },
+    {
+      "name": "bim-and-coordination/discipline-drawing-index.json",
+      "mime": "application/json",
+      "bytes": 20127,
+      "sha256": "3bd4c5a7e5fc03f47c99b29295d92642cca7cfd99cf1597083202dc89f0ea7c5"
+    },
+    {
+      "name": "bim-and-coordination/README.txt",
+      "mime": "text/plain",
+      "bytes": 1285,
+      "sha256": "1c99861f99f484be89f06299abe3a266cb829072fcb496af6ee86010adfe6d1b"
+    },
+    {
+      "name": "bim-and-coordination/manifest.json",
+      "mime": "application/json",
+      "bytes": 13331,
+      "sha256": "811fadaa910c906667737a5cf89d1382ad22bbb5d4388f6898ef5baf9ebe193e"
+    },
+    {
+      "name": "drawing-index.json",
+      "mime": "application/json",
+      "bytes": 1207630,
+      "sha256": "74fed612be9b6bb998019d812cfa005bb5843d7b5221479517aad8029a02c64f"
+    },
+    {
+      "name": "cad-batches/cad-batch-001.zip",
+      "mime": "application/zip",
+      "bytes": 6402212,
+      "sha256": "86dd596df2bf74764218027c0625d2b71a7f2975133f1be7bee6990cd9882635"
+    },
+    {
+      "name": "cad-batches/cad-batch-002.zip",
+      "mime": "application/zip",
+      "bytes": 6652109,
+      "sha256": "0e44afe699e5cb8a8603e738af96e8d84a2cb3e502b6806bd08cac2c2cce911c"
+    },
+    {
+      "name": "cad-batches/cad-batch-003.zip",
+      "mime": "application/zip",
+      "bytes": 242001,
+      "sha256": "b6c67225206c73018f666b427f87ff6cd0038775b2a04daed4f13d363326f08e"
+    },
+    {
+      "name": "cad-batches/index.json",
+      "mime": "application/json",
+      "bytes": 33622,
+      "sha256": "39a5849d35864cac1659b921c00801bdabd8b76d765856527b0b17a35740187d"
+    },
+    {
+      "name": "cad-batches/issues.json",
+      "mime": "application/json",
+      "bytes": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "name": "README.txt",
+      "mime": "text/plain",
+      "bytes": 1044,
+      "sha256": "7ad83d11e325b4a6d79267b30361ec8738e1626d532aec696db8c201b1d727d2"
+    }
+  ]
+}

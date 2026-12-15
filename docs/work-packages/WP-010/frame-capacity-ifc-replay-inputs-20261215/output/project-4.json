@@ -1,0 +1,7530 @@
+{
+  "format": "tensorarchitect-building",
+  "schemaVersion": 2,
+  "units": "m",
+  "id": "PUBLIC-FRAME-CAPACITY-4",
+  "name": "Synthetic frame capacity 4",
+  "revision": 1,
+  "brief": {
+    "use": "office",
+    "intent": "围绕明确的空间任务书，比较交通组织、房间比例、面积满足度和立面表达。",
+    "location": "合成场地；请在实际项目中填写源资料和地点。"
+  },
+  "site": {
+    "id": "SITE01",
+    "name": "矩形场地 · 验证用",
+    "width": 60,
+    "depth": 44,
+    "northDegrees": 0,
+    "setbacks": {
+      "north": 6,
+      "south": 6,
+      "east": 6,
+      "west": 6
+    }
+  },
+  "buildings": [
+    {
+      "id": "B01",
+      "name": "办公楼",
+      "x": 12,
+      "y": 12,
+      "width": 24,
+      "depth": 20,
+      "locked": false
+    }
+  ],
+  "levels": [
+    {
+      "id": "L01",
+      "name": "1层",
+      "buildingId": "B01",
+      "elevation": 0,
+      "height": 3.6,
+      "slabThickness": 0.25,
+      "locked": false
+    },
+    {
+      "id": "L02",
+      "name": "2层",
+      "buildingId": "B01",
+      "elevation": 3.6,
+      "height": 3.6,
+      "slabThickness": 0.25,
+      "locked": false
+    },
+    {
+      "id": "L03",
+      "name": "3层",
+      "buildingId": "B01",
+      "elevation": 7.2,
+      "height": 3.6,
+      "slabThickness": 0.25,
+      "locked": false
+    },
+    {
+      "id": "L04",
+      "name": "4层",
+      "buildingId": "B01",
+      "elevation": 10.8,
+      "height": 3.6,
+      "slabThickness": 0.25,
+      "locked": false
+    },
+    {
+      "id": "L05",
+      "name": "5层",
+      "buildingId": "B01",
+      "elevation": 14.4,
+      "height": 3.6,
+      "slabThickness": 0.25,
+      "locked": false
+    }
+  ],
+  "program": [
+    {
+      "id": "P-OFFICE",
+      "name": "办公空间",
+      "kind": "office",
+      "count": 15,
+      "targetArea": 58,
+      "minArea": 40
+    },
+    {
+      "id": "P-MEETING",
+      "name": "会议空间",
+      "kind": "meeting",
+      "count": 10,
+      "targetArea": 45,
+      "minArea": 25
+    },
+    {
+      "id": "P-SERVICE",
+      "name": "服务空间",
+      "kind": "service",
+      "count": 5,
+      "targetArea": 30,
+      "minArea": 18
+    }
+  ],
+  "spaces": [
+    {
+      "id": "L01-CIRC",
+      "name": "公共走道",
+      "levelId": "L01",
+      "programId": null,
+      "kind": "circulation",
+      "x": 0.3,
+      "y": 8.745751634,
+      "width": 23.4,
+      "depth": 2.4,
+      "locked": false
+    },
+    {
+      "id": "L01-STAIR-A",
+      "name": "楼梯预留 A",
+      "levelId": "L01",
+      "programId": null,
+      "kind": "stair",
+      "x": 0.3,
+      "y": 0.3,
+      "width": 2.6,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L01-P-OFFICE-1",
+      "name": "办公空间 1",
+      "levelId": "L01",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 3.1,
+      "y": 0.3,
+      "width": 7.0339251744,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L01-P-OFFICE-11",
+      "name": "办公空间 11",
+      "levelId": "L01",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 10.3339251744,
+      "y": 0.3,
+      "width": 7.0339251744,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L01-P-SERVICE-1",
+      "name": "服务空间 1",
+      "levelId": "L01",
+      "programId": "P-SERVICE",
+      "kind": "service",
+      "x": 17.5678503488,
+      "y": 0.3,
+      "width": 3.6382371592,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L01-RESERVE-A",
+      "name": "待分配备用空间 A · 非任务书房间",
+      "levelId": "L01",
+      "programId": null,
+      "kind": "other",
+      "x": 21.4060875079,
+      "y": 0.3,
+      "width": 2.2939124921,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L01-STAIR-B",
+      "name": "楼梯预留 B",
+      "levelId": "L01",
+      "programId": null,
+      "kind": "stair",
+      "x": 21.1,
+      "y": 11.345751634,
+      "width": 2.6,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L01-P-OFFICE-6",
+      "name": "办公空间 6",
+      "levelId": "L01",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 0.3,
+      "y": 11.345751634,
+      "width": 6.9425754968,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L01-P-MEETING-1",
+      "name": "会议空间 1",
+      "levelId": "L01",
+      "programId": "P-MEETING",
+      "kind": "meeting",
+      "x": 7.4425754968,
+      "y": 11.345751634,
+      "width": 5.3864809889,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L01-P-MEETING-6",
+      "name": "会议空间 6",
+      "levelId": "L01",
+      "programId": "P-MEETING",
+      "kind": "meeting",
+      "x": 13.0290564857,
+      "y": 11.345751634,
+      "width": 5.3864809889,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L01-RESERVE-B",
+      "name": "待分配备用空间 B · 非任务书房间",
+      "levelId": "L01",
+      "programId": null,
+      "kind": "other",
+      "x": 18.6155374746,
+      "y": 11.345751634,
+      "width": 2.2844625254,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L02-CIRC",
+      "name": "公共走道",
+      "levelId": "L02",
+      "programId": null,
+      "kind": "circulation",
+      "x": 0.3,
+      "y": 8.745751634,
+      "width": 23.4,
+      "depth": 2.4,
+      "locked": false
+    },
+    {
+      "id": "L02-STAIR-A",
+      "name": "楼梯预留 A",
+      "levelId": "L02",
+      "programId": null,
+      "kind": "stair",
+      "x": 0.3,
+      "y": 0.3,
+      "width": 2.6,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L02-P-OFFICE-2",
+      "name": "办公空间 2",
+      "levelId": "L02",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 3.1,
+      "y": 0.3,
+      "width": 7.0339251744,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L02-P-OFFICE-12",
+      "name": "办公空间 12",
+      "levelId": "L02",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 10.3339251744,
+      "y": 0.3,
+      "width": 7.0339251744,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L02-P-SERVICE-2",
+      "name": "服务空间 2",
+      "levelId": "L02",
+      "programId": "P-SERVICE",
+      "kind": "service",
+      "x": 17.5678503488,
+      "y": 0.3,
+      "width": 3.6382371592,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L02-RESERVE-A",
+      "name": "待分配备用空间 A · 非任务书房间",
+      "levelId": "L02",
+      "programId": null,
+      "kind": "other",
+      "x": 21.4060875079,
+      "y": 0.3,
+      "width": 2.2939124921,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L02-STAIR-B",
+      "name": "楼梯预留 B",
+      "levelId": "L02",
+      "programId": null,
+      "kind": "stair",
+      "x": 21.1,
+      "y": 11.345751634,
+      "width": 2.6,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L02-P-OFFICE-7",
+      "name": "办公空间 7",
+      "levelId": "L02",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 0.3,
+      "y": 11.345751634,
+      "width": 6.9425754968,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L02-P-MEETING-2",
+      "name": "会议空间 2",
+      "levelId": "L02",
+      "programId": "P-MEETING",
+      "kind": "meeting",
+      "x": 7.4425754968,
+      "y": 11.345751634,
+      "width": 5.3864809889,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L02-P-MEETING-7",
+      "name": "会议空间 7",
+      "levelId": "L02",
+      "programId": "P-MEETING",
+      "kind": "meeting",
+      "x": 13.0290564857,
+      "y": 11.345751634,
+      "width": 5.3864809889,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L02-RESERVE-B",
+      "name": "待分配备用空间 B · 非任务书房间",
+      "levelId": "L02",
+      "programId": null,
+      "kind": "other",
+      "x": 18.6155374746,
+      "y": 11.345751634,
+      "width": 2.2844625254,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L03-CIRC",
+      "name": "公共走道",
+      "levelId": "L03",
+      "programId": null,
+      "kind": "circulation",
+      "x": 0.3,
+      "y": 8.745751634,
+      "width": 23.4,
+      "depth": 2.4,
+      "locked": false
+    },
+    {
+      "id": "L03-STAIR-A",
+      "name": "楼梯预留 A",
+      "levelId": "L03",
+      "programId": null,
+      "kind": "stair",
+      "x": 0.3,
+      "y": 0.3,
+      "width": 2.6,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L03-P-OFFICE-3",
+      "name": "办公空间 3",
+      "levelId": "L03",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 3.1,
+      "y": 0.3,
+      "width": 7.0339251744,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L03-P-OFFICE-13",
+      "name": "办公空间 13",
+      "levelId": "L03",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 10.3339251744,
+      "y": 0.3,
+      "width": 7.0339251744,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L03-P-SERVICE-3",
+      "name": "服务空间 3",
+      "levelId": "L03",
+      "programId": "P-SERVICE",
+      "kind": "service",
+      "x": 17.5678503488,
+      "y": 0.3,
+      "width": 3.6382371592,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L03-RESERVE-A",
+      "name": "待分配备用空间 A · 非任务书房间",
+      "levelId": "L03",
+      "programId": null,
+      "kind": "other",
+      "x": 21.4060875079,
+      "y": 0.3,
+      "width": 2.2939124921,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L03-STAIR-B",
+      "name": "楼梯预留 B",
+      "levelId": "L03",
+      "programId": null,
+      "kind": "stair",
+      "x": 21.1,
+      "y": 11.345751634,
+      "width": 2.6,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L03-P-OFFICE-8",
+      "name": "办公空间 8",
+      "levelId": "L03",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 0.3,
+      "y": 11.345751634,
+      "width": 6.9425754968,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L03-P-MEETING-3",
+      "name": "会议空间 3",
+      "levelId": "L03",
+      "programId": "P-MEETING",
+      "kind": "meeting",
+      "x": 7.4425754968,
+      "y": 11.345751634,
+      "width": 5.3864809889,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L03-P-MEETING-8",
+      "name": "会议空间 8",
+      "levelId": "L03",
+      "programId": "P-MEETING",
+      "kind": "meeting",
+      "x": 13.0290564857,
+      "y": 11.345751634,
+      "width": 5.3864809889,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L03-RESERVE-B",
+      "name": "待分配备用空间 B · 非任务书房间",
+      "levelId": "L03",
+      "programId": null,
+      "kind": "other",
+      "x": 18.6155374746,
+      "y": 11.345751634,
+      "width": 2.2844625254,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L04-CIRC",
+      "name": "公共走道",
+      "levelId": "L04",
+      "programId": null,
+      "kind": "circulation",
+      "x": 0.3,
+      "y": 8.745751634,
+      "width": 23.4,
+      "depth": 2.4,
+      "locked": false
+    },
+    {
+      "id": "L04-STAIR-A",
+      "name": "楼梯预留 A",
+      "levelId": "L04",
+      "programId": null,
+      "kind": "stair",
+      "x": 0.3,
+      "y": 0.3,
+      "width": 2.6,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L04-P-OFFICE-4",
+      "name": "办公空间 4",
+      "levelId": "L04",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 3.1,
+      "y": 0.3,
+      "width": 7.0339251744,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L04-P-OFFICE-14",
+      "name": "办公空间 14",
+      "levelId": "L04",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 10.3339251744,
+      "y": 0.3,
+      "width": 7.0339251744,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L04-P-SERVICE-4",
+      "name": "服务空间 4",
+      "levelId": "L04",
+      "programId": "P-SERVICE",
+      "kind": "service",
+      "x": 17.5678503488,
+      "y": 0.3,
+      "width": 3.6382371592,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L04-RESERVE-A",
+      "name": "待分配备用空间 A · 非任务书房间",
+      "levelId": "L04",
+      "programId": null,
+      "kind": "other",
+      "x": 21.4060875079,
+      "y": 0.3,
+      "width": 2.2939124921,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L04-STAIR-B",
+      "name": "楼梯预留 B",
+      "levelId": "L04",
+      "programId": null,
+      "kind": "stair",
+      "x": 21.1,
+      "y": 11.345751634,
+      "width": 2.6,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L04-P-OFFICE-9",
+      "name": "办公空间 9",
+      "levelId": "L04",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 0.3,
+      "y": 11.345751634,
+      "width": 6.9425754968,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L04-P-MEETING-4",
+      "name": "会议空间 4",
+      "levelId": "L04",
+      "programId": "P-MEETING",
+      "kind": "meeting",
+      "x": 7.4425754968,
+      "y": 11.345751634,
+      "width": 5.3864809889,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L04-P-MEETING-9",
+      "name": "会议空间 9",
+      "levelId": "L04",
+      "programId": "P-MEETING",
+      "kind": "meeting",
+      "x": 13.0290564857,
+      "y": 11.345751634,
+      "width": 5.3864809889,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L04-RESERVE-B",
+      "name": "待分配备用空间 B · 非任务书房间",
+      "levelId": "L04",
+      "programId": null,
+      "kind": "other",
+      "x": 18.6155374746,
+      "y": 11.345751634,
+      "width": 2.2844625254,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L05-CIRC",
+      "name": "公共走道",
+      "levelId": "L05",
+      "programId": null,
+      "kind": "circulation",
+      "x": 0.3,
+      "y": 8.745751634,
+      "width": 23.4,
+      "depth": 2.4,
+      "locked": false
+    },
+    {
+      "id": "L05-STAIR-A",
+      "name": "楼梯预留 A",
+      "levelId": "L05",
+      "programId": null,
+      "kind": "stair",
+      "x": 0.3,
+      "y": 0.3,
+      "width": 2.6,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L05-P-OFFICE-5",
+      "name": "办公空间 5",
+      "levelId": "L05",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 3.1,
+      "y": 0.3,
+      "width": 7.0339251744,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L05-P-OFFICE-15",
+      "name": "办公空间 15",
+      "levelId": "L05",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 10.3339251744,
+      "y": 0.3,
+      "width": 7.0339251744,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L05-P-SERVICE-5",
+      "name": "服务空间 5",
+      "levelId": "L05",
+      "programId": "P-SERVICE",
+      "kind": "service",
+      "x": 17.5678503488,
+      "y": 0.3,
+      "width": 3.6382371592,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L05-RESERVE-A",
+      "name": "待分配备用空间 A · 非任务书房间",
+      "levelId": "L05",
+      "programId": null,
+      "kind": "other",
+      "x": 21.4060875079,
+      "y": 0.3,
+      "width": 2.2939124921,
+      "depth": 8.245751634,
+      "locked": false
+    },
+    {
+      "id": "L05-STAIR-B",
+      "name": "楼梯预留 B",
+      "levelId": "L05",
+      "programId": null,
+      "kind": "stair",
+      "x": 21.1,
+      "y": 11.345751634,
+      "width": 2.6,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L05-P-OFFICE-10",
+      "name": "办公空间 10",
+      "levelId": "L05",
+      "programId": "P-OFFICE",
+      "kind": "office",
+      "x": 0.3,
+      "y": 11.345751634,
+      "width": 6.9425754968,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L05-P-MEETING-5",
+      "name": "会议空间 5",
+      "levelId": "L05",
+      "programId": "P-MEETING",
+      "kind": "meeting",
+      "x": 7.4425754968,
+      "y": 11.345751634,
+      "width": 5.3864809889,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L05-P-MEETING-10",
+      "name": "会议空间 10",
+      "levelId": "L05",
+      "programId": "P-MEETING",
+      "kind": "meeting",
+      "x": 13.0290564857,
+      "y": 11.345751634,
+      "width": 5.3864809889,
+      "depth": 8.354248366,
+      "locked": false
+    },
+    {
+      "id": "L05-RESERVE-B",
+      "name": "待分配备用空间 B · 非任务书房间",
+      "levelId": "L05",
+      "programId": null,
+      "kind": "other",
+      "x": 18.6155374746,
+      "y": 11.345751634,
+      "width": 2.2844625254,
+      "depth": 8.354248366,
+      "locked": false
+    }
+  ],
+  "walls": [
+    {
+      "id": "L01-W-S",
+      "name": "外墙 A",
+      "levelId": "L01",
+      "x1": 0,
+      "y1": 0.15,
+      "x2": 24,
+      "y2": 0.15,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L01-W-N",
+      "name": "外墙 B",
+      "levelId": "L01",
+      "x1": 0,
+      "y1": 19.85,
+      "x2": 24,
+      "y2": 19.85,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L01-W-W",
+      "name": "外墙 C",
+      "levelId": "L01",
+      "x1": 0.15,
+      "y1": 0.3,
+      "x2": 0.15,
+      "y2": 19.7,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L01-W-E",
+      "name": "外墙 D",
+      "levelId": "L01",
+      "x1": 23.85,
+      "y1": 0.3,
+      "x2": 23.85,
+      "y2": 19.7,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L01-W-C-A",
+      "name": "走道分隔墙 A",
+      "levelId": "L01",
+      "x1": 0.3,
+      "y1": 8.645751634,
+      "x2": 23.7,
+      "y2": 8.645751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L01-W-C-B",
+      "name": "走道分隔墙 B",
+      "levelId": "L01",
+      "x1": 0.3,
+      "y1": 11.245751634,
+      "x2": 23.7,
+      "y2": 11.245751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L01-W-CORE-A",
+      "name": "楼梯分隔墙 A",
+      "levelId": "L01",
+      "x1": 3,
+      "y1": 0.3,
+      "x2": 3,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L01-W-P-A-0",
+      "name": "分隔墙 A 1",
+      "levelId": "L01",
+      "x1": 10.2339251744,
+      "y1": 0.3,
+      "x2": 10.2339251744,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L01-W-P-A-1",
+      "name": "分隔墙 A 2",
+      "levelId": "L01",
+      "x1": 17.4678503488,
+      "y1": 0.3,
+      "x2": 17.4678503488,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L01-W-P-A-2",
+      "name": "分隔墙 A 3",
+      "levelId": "L01",
+      "x1": 21.3060875079,
+      "y1": 0.3,
+      "x2": 21.3060875079,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L01-W-CORE-B",
+      "name": "楼梯分隔墙 B",
+      "levelId": "L01",
+      "x1": 21,
+      "y1": 11.345751634,
+      "x2": 21,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L01-W-P-B-0",
+      "name": "分隔墙 B 1",
+      "levelId": "L01",
+      "x1": 7.3425754968,
+      "y1": 11.345751634,
+      "x2": 7.3425754968,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L01-W-P-B-1",
+      "name": "分隔墙 B 2",
+      "levelId": "L01",
+      "x1": 12.9290564857,
+      "y1": 11.345751634,
+      "x2": 12.9290564857,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L01-W-P-B-2",
+      "name": "分隔墙 B 3",
+      "levelId": "L01",
+      "x1": 18.5155374746,
+      "y1": 11.345751634,
+      "x2": 18.5155374746,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L02-W-S",
+      "name": "外墙 A",
+      "levelId": "L02",
+      "x1": 0,
+      "y1": 0.15,
+      "x2": 24,
+      "y2": 0.15,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L02-W-N",
+      "name": "外墙 B",
+      "levelId": "L02",
+      "x1": 0,
+      "y1": 19.85,
+      "x2": 24,
+      "y2": 19.85,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L02-W-W",
+      "name": "外墙 C",
+      "levelId": "L02",
+      "x1": 0.15,
+      "y1": 0.3,
+      "x2": 0.15,
+      "y2": 19.7,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L02-W-E",
+      "name": "外墙 D",
+      "levelId": "L02",
+      "x1": 23.85,
+      "y1": 0.3,
+      "x2": 23.85,
+      "y2": 19.7,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L02-W-C-A",
+      "name": "走道分隔墙 A",
+      "levelId": "L02",
+      "x1": 0.3,
+      "y1": 8.645751634,
+      "x2": 23.7,
+      "y2": 8.645751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L02-W-C-B",
+      "name": "走道分隔墙 B",
+      "levelId": "L02",
+      "x1": 0.3,
+      "y1": 11.245751634,
+      "x2": 23.7,
+      "y2": 11.245751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L02-W-CORE-A",
+      "name": "楼梯分隔墙 A",
+      "levelId": "L02",
+      "x1": 3,
+      "y1": 0.3,
+      "x2": 3,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L02-W-P-A-0",
+      "name": "分隔墙 A 1",
+      "levelId": "L02",
+      "x1": 10.2339251744,
+      "y1": 0.3,
+      "x2": 10.2339251744,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L02-W-P-A-1",
+      "name": "分隔墙 A 2",
+      "levelId": "L02",
+      "x1": 17.4678503488,
+      "y1": 0.3,
+      "x2": 17.4678503488,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L02-W-P-A-2",
+      "name": "分隔墙 A 3",
+      "levelId": "L02",
+      "x1": 21.3060875079,
+      "y1": 0.3,
+      "x2": 21.3060875079,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L02-W-CORE-B",
+      "name": "楼梯分隔墙 B",
+      "levelId": "L02",
+      "x1": 21,
+      "y1": 11.345751634,
+      "x2": 21,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L02-W-P-B-0",
+      "name": "分隔墙 B 1",
+      "levelId": "L02",
+      "x1": 7.3425754968,
+      "y1": 11.345751634,
+      "x2": 7.3425754968,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L02-W-P-B-1",
+      "name": "分隔墙 B 2",
+      "levelId": "L02",
+      "x1": 12.9290564857,
+      "y1": 11.345751634,
+      "x2": 12.9290564857,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L02-W-P-B-2",
+      "name": "分隔墙 B 3",
+      "levelId": "L02",
+      "x1": 18.5155374746,
+      "y1": 11.345751634,
+      "x2": 18.5155374746,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L03-W-S",
+      "name": "外墙 A",
+      "levelId": "L03",
+      "x1": 0,
+      "y1": 0.15,
+      "x2": 24,
+      "y2": 0.15,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L03-W-N",
+      "name": "外墙 B",
+      "levelId": "L03",
+      "x1": 0,
+      "y1": 19.85,
+      "x2": 24,
+      "y2": 19.85,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L03-W-W",
+      "name": "外墙 C",
+      "levelId": "L03",
+      "x1": 0.15,
+      "y1": 0.3,
+      "x2": 0.15,
+      "y2": 19.7,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L03-W-E",
+      "name": "外墙 D",
+      "levelId": "L03",
+      "x1": 23.85,
+      "y1": 0.3,
+      "x2": 23.85,
+      "y2": 19.7,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L03-W-C-A",
+      "name": "走道分隔墙 A",
+      "levelId": "L03",
+      "x1": 0.3,
+      "y1": 8.645751634,
+      "x2": 23.7,
+      "y2": 8.645751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L03-W-C-B",
+      "name": "走道分隔墙 B",
+      "levelId": "L03",
+      "x1": 0.3,
+      "y1": 11.245751634,
+      "x2": 23.7,
+      "y2": 11.245751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L03-W-CORE-A",
+      "name": "楼梯分隔墙 A",
+      "levelId": "L03",
+      "x1": 3,
+      "y1": 0.3,
+      "x2": 3,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L03-W-P-A-0",
+      "name": "分隔墙 A 1",
+      "levelId": "L03",
+      "x1": 10.2339251744,
+      "y1": 0.3,
+      "x2": 10.2339251744,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L03-W-P-A-1",
+      "name": "分隔墙 A 2",
+      "levelId": "L03",
+      "x1": 17.4678503488,
+      "y1": 0.3,
+      "x2": 17.4678503488,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L03-W-P-A-2",
+      "name": "分隔墙 A 3",
+      "levelId": "L03",
+      "x1": 21.3060875079,
+      "y1": 0.3,
+      "x2": 21.3060875079,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L03-W-CORE-B",
+      "name": "楼梯分隔墙 B",
+      "levelId": "L03",
+      "x1": 21,
+      "y1": 11.345751634,
+      "x2": 21,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L03-W-P-B-0",
+      "name": "分隔墙 B 1",
+      "levelId": "L03",
+      "x1": 7.3425754968,
+      "y1": 11.345751634,
+      "x2": 7.3425754968,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L03-W-P-B-1",
+      "name": "分隔墙 B 2",
+      "levelId": "L03",
+      "x1": 12.9290564857,
+      "y1": 11.345751634,
+      "x2": 12.9290564857,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L03-W-P-B-2",
+      "name": "分隔墙 B 3",
+      "levelId": "L03",
+      "x1": 18.5155374746,
+      "y1": 11.345751634,
+      "x2": 18.5155374746,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L04-W-S",
+      "name": "外墙 A",
+      "levelId": "L04",
+      "x1": 0,
+      "y1": 0.15,
+      "x2": 24,
+      "y2": 0.15,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L04-W-N",
+      "name": "外墙 B",
+      "levelId": "L04",
+      "x1": 0,
+      "y1": 19.85,
+      "x2": 24,
+      "y2": 19.85,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L04-W-W",
+      "name": "外墙 C",
+      "levelId": "L04",
+      "x1": 0.15,
+      "y1": 0.3,
+      "x2": 0.15,
+      "y2": 19.7,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L04-W-E",
+      "name": "外墙 D",
+      "levelId": "L04",
+      "x1": 23.85,
+      "y1": 0.3,
+      "x2": 23.85,
+      "y2": 19.7,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L04-W-C-A",
+      "name": "走道分隔墙 A",
+      "levelId": "L04",
+      "x1": 0.3,
+      "y1": 8.645751634,
+      "x2": 23.7,
+      "y2": 8.645751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L04-W-C-B",
+      "name": "走道分隔墙 B",
+      "levelId": "L04",
+      "x1": 0.3,
+      "y1": 11.245751634,
+      "x2": 23.7,
+      "y2": 11.245751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L04-W-CORE-A",
+      "name": "楼梯分隔墙 A",
+      "levelId": "L04",
+      "x1": 3,
+      "y1": 0.3,
+      "x2": 3,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L04-W-P-A-0",
+      "name": "分隔墙 A 1",
+      "levelId": "L04",
+      "x1": 10.2339251744,
+      "y1": 0.3,
+      "x2": 10.2339251744,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L04-W-P-A-1",
+      "name": "分隔墙 A 2",
+      "levelId": "L04",
+      "x1": 17.4678503488,
+      "y1": 0.3,
+      "x2": 17.4678503488,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L04-W-P-A-2",
+      "name": "分隔墙 A 3",
+      "levelId": "L04",
+      "x1": 21.3060875079,
+      "y1": 0.3,
+      "x2": 21.3060875079,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L04-W-CORE-B",
+      "name": "楼梯分隔墙 B",
+      "levelId": "L04",
+      "x1": 21,
+      "y1": 11.345751634,
+      "x2": 21,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L04-W-P-B-0",
+      "name": "分隔墙 B 1",
+      "levelId": "L04",
+      "x1": 7.3425754968,
+      "y1": 11.345751634,
+      "x2": 7.3425754968,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L04-W-P-B-1",
+      "name": "分隔墙 B 2",
+      "levelId": "L04",
+      "x1": 12.9290564857,
+      "y1": 11.345751634,
+      "x2": 12.9290564857,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L04-W-P-B-2",
+      "name": "分隔墙 B 3",
+      "levelId": "L04",
+      "x1": 18.5155374746,
+      "y1": 11.345751634,
+      "x2": 18.5155374746,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L05-W-S",
+      "name": "外墙 A",
+      "levelId": "L05",
+      "x1": 0,
+      "y1": 0.15,
+      "x2": 24,
+      "y2": 0.15,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L05-W-N",
+      "name": "外墙 B",
+      "levelId": "L05",
+      "x1": 0,
+      "y1": 19.85,
+      "x2": 24,
+      "y2": 19.85,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L05-W-W",
+      "name": "外墙 C",
+      "levelId": "L05",
+      "x1": 0.15,
+      "y1": 0.3,
+      "x2": 0.15,
+      "y2": 19.7,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L05-W-E",
+      "name": "外墙 D",
+      "levelId": "L05",
+      "x1": 23.85,
+      "y1": 0.3,
+      "x2": 23.85,
+      "y2": 19.7,
+      "thickness": 0.3,
+      "height": 3.35,
+      "kind": "external",
+      "locked": false
+    },
+    {
+      "id": "L05-W-C-A",
+      "name": "走道分隔墙 A",
+      "levelId": "L05",
+      "x1": 0.3,
+      "y1": 8.645751634,
+      "x2": 23.7,
+      "y2": 8.645751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L05-W-C-B",
+      "name": "走道分隔墙 B",
+      "levelId": "L05",
+      "x1": 0.3,
+      "y1": 11.245751634,
+      "x2": 23.7,
+      "y2": 11.245751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L05-W-CORE-A",
+      "name": "楼梯分隔墙 A",
+      "levelId": "L05",
+      "x1": 3,
+      "y1": 0.3,
+      "x2": 3,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L05-W-P-A-0",
+      "name": "分隔墙 A 1",
+      "levelId": "L05",
+      "x1": 10.2339251744,
+      "y1": 0.3,
+      "x2": 10.2339251744,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L05-W-P-A-1",
+      "name": "分隔墙 A 2",
+      "levelId": "L05",
+      "x1": 17.4678503488,
+      "y1": 0.3,
+      "x2": 17.4678503488,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L05-W-P-A-2",
+      "name": "分隔墙 A 3",
+      "levelId": "L05",
+      "x1": 21.3060875079,
+      "y1": 0.3,
+      "x2": 21.3060875079,
+      "y2": 8.545751634,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L05-W-CORE-B",
+      "name": "楼梯分隔墙 B",
+      "levelId": "L05",
+      "x1": 21,
+      "y1": 11.345751634,
+      "x2": 21,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L05-W-P-B-0",
+      "name": "分隔墙 B 1",
+      "levelId": "L05",
+      "x1": 7.3425754968,
+      "y1": 11.345751634,
+      "x2": 7.3425754968,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L05-W-P-B-1",
+      "name": "分隔墙 B 2",
+      "levelId": "L05",
+      "x1": 12.9290564857,
+      "y1": 11.345751634,
+      "x2": 12.9290564857,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    },
+    {
+      "id": "L05-W-P-B-2",
+      "name": "分隔墙 B 3",
+      "levelId": "L05",
+      "x1": 18.5155374746,
+      "y1": 11.345751634,
+      "x2": 18.5155374746,
+      "y2": 19.7,
+      "thickness": 0.2,
+      "height": 3.35,
+      "kind": "internal",
+      "locked": false
+    }
+  ],
+  "openings": [
+    {
+      "id": "L01-D-STAIR-A",
+      "name": "门 D-STAIR-A",
+      "wallId": "L01-W-C-A",
+      "kind": "door",
+      "offset": 0.7,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L01-D-P-OFFICE-1",
+      "name": "门 D-P-OFFICE-1",
+      "wallId": "L01-W-C-A",
+      "kind": "door",
+      "offset": 5.7169625872,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L01-WIN-P-OFFICE-1",
+      "name": "窗 WIN-P-OFFICE-1",
+      "wallId": "L01-W-S",
+      "kind": "window",
+      "offset": 5.4169625872,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L01-D-P-OFFICE-11",
+      "name": "门 D-P-OFFICE-11",
+      "wallId": "L01-W-C-A",
+      "kind": "door",
+      "offset": 12.9508877616,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L01-WIN-P-OFFICE-11",
+      "name": "窗 WIN-P-OFFICE-11",
+      "wallId": "L01-W-S",
+      "kind": "window",
+      "offset": 12.6508877616,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L01-D-P-SERVICE-1",
+      "name": "门 D-P-SERVICE-1",
+      "wallId": "L01-W-C-A",
+      "kind": "door",
+      "offset": 18.4869689283,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L01-D-RESERVE-A",
+      "name": "门 D-RESERVE-A",
+      "wallId": "L01-W-C-A",
+      "kind": "door",
+      "offset": 21.653043754,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L01-D-STAIR-B",
+      "name": "门 D-STAIR-B",
+      "wallId": "L01-W-C-B",
+      "kind": "door",
+      "offset": 21.5,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L01-D-P-OFFICE-6",
+      "name": "门 D-P-OFFICE-6",
+      "wallId": "L01-W-C-B",
+      "kind": "door",
+      "offset": 2.8712877484,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L01-WIN-P-OFFICE-6",
+      "name": "窗 WIN-P-OFFICE-6",
+      "wallId": "L01-W-N",
+      "kind": "window",
+      "offset": 2.5712877484,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L01-D-P-MEETING-1",
+      "name": "门 D-P-MEETING-1",
+      "wallId": "L01-W-C-B",
+      "kind": "door",
+      "offset": 9.2358159912,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L01-WIN-P-MEETING-1",
+      "name": "窗 WIN-P-MEETING-1",
+      "wallId": "L01-W-N",
+      "kind": "window",
+      "offset": 8.9358159912,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L01-D-P-MEETING-6",
+      "name": "门 D-P-MEETING-6",
+      "wallId": "L01-W-C-B",
+      "kind": "door",
+      "offset": 14.8222969801,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L01-WIN-P-MEETING-6",
+      "name": "窗 WIN-P-MEETING-6",
+      "wallId": "L01-W-N",
+      "kind": "window",
+      "offset": 14.5222969801,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L01-D-RESERVE-B",
+      "name": "门 D-RESERVE-B",
+      "wallId": "L01-W-C-B",
+      "kind": "door",
+      "offset": 18.8577687373,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L01-EXIT-A",
+      "name": "门 EXIT-A",
+      "wallId": "L01-W-W",
+      "kind": "door",
+      "offset": 8.945751634,
+      "width": 1.4,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L01-EXIT-B",
+      "name": "门 EXIT-B",
+      "wallId": "L01-W-E",
+      "kind": "door",
+      "offset": 8.945751634,
+      "width": 1.4,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L02-D-STAIR-A",
+      "name": "门 D-STAIR-A",
+      "wallId": "L02-W-C-A",
+      "kind": "door",
+      "offset": 0.7,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L02-D-P-OFFICE-2",
+      "name": "门 D-P-OFFICE-2",
+      "wallId": "L02-W-C-A",
+      "kind": "door",
+      "offset": 5.7169625872,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L02-WIN-P-OFFICE-2",
+      "name": "窗 WIN-P-OFFICE-2",
+      "wallId": "L02-W-S",
+      "kind": "window",
+      "offset": 5.4169625872,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L02-D-P-OFFICE-12",
+      "name": "门 D-P-OFFICE-12",
+      "wallId": "L02-W-C-A",
+      "kind": "door",
+      "offset": 12.9508877616,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L02-WIN-P-OFFICE-12",
+      "name": "窗 WIN-P-OFFICE-12",
+      "wallId": "L02-W-S",
+      "kind": "window",
+      "offset": 12.6508877616,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L02-D-P-SERVICE-2",
+      "name": "门 D-P-SERVICE-2",
+      "wallId": "L02-W-C-A",
+      "kind": "door",
+      "offset": 18.4869689283,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L02-D-RESERVE-A",
+      "name": "门 D-RESERVE-A",
+      "wallId": "L02-W-C-A",
+      "kind": "door",
+      "offset": 21.653043754,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L02-D-STAIR-B",
+      "name": "门 D-STAIR-B",
+      "wallId": "L02-W-C-B",
+      "kind": "door",
+      "offset": 21.5,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L02-D-P-OFFICE-7",
+      "name": "门 D-P-OFFICE-7",
+      "wallId": "L02-W-C-B",
+      "kind": "door",
+      "offset": 2.8712877484,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L02-WIN-P-OFFICE-7",
+      "name": "窗 WIN-P-OFFICE-7",
+      "wallId": "L02-W-N",
+      "kind": "window",
+      "offset": 2.5712877484,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L02-D-P-MEETING-2",
+      "name": "门 D-P-MEETING-2",
+      "wallId": "L02-W-C-B",
+      "kind": "door",
+      "offset": 9.2358159912,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L02-WIN-P-MEETING-2",
+      "name": "窗 WIN-P-MEETING-2",
+      "wallId": "L02-W-N",
+      "kind": "window",
+      "offset": 8.9358159912,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L02-D-P-MEETING-7",
+      "name": "门 D-P-MEETING-7",
+      "wallId": "L02-W-C-B",
+      "kind": "door",
+      "offset": 14.8222969801,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L02-WIN-P-MEETING-7",
+      "name": "窗 WIN-P-MEETING-7",
+      "wallId": "L02-W-N",
+      "kind": "window",
+      "offset": 14.5222969801,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L02-D-RESERVE-B",
+      "name": "门 D-RESERVE-B",
+      "wallId": "L02-W-C-B",
+      "kind": "door",
+      "offset": 18.8577687373,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L03-D-STAIR-A",
+      "name": "门 D-STAIR-A",
+      "wallId": "L03-W-C-A",
+      "kind": "door",
+      "offset": 0.7,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L03-D-P-OFFICE-3",
+      "name": "门 D-P-OFFICE-3",
+      "wallId": "L03-W-C-A",
+      "kind": "door",
+      "offset": 5.7169625872,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L03-WIN-P-OFFICE-3",
+      "name": "窗 WIN-P-OFFICE-3",
+      "wallId": "L03-W-S",
+      "kind": "window",
+      "offset": 5.4169625872,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L03-D-P-OFFICE-13",
+      "name": "门 D-P-OFFICE-13",
+      "wallId": "L03-W-C-A",
+      "kind": "door",
+      "offset": 12.9508877616,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L03-WIN-P-OFFICE-13",
+      "name": "窗 WIN-P-OFFICE-13",
+      "wallId": "L03-W-S",
+      "kind": "window",
+      "offset": 12.6508877616,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L03-D-P-SERVICE-3",
+      "name": "门 D-P-SERVICE-3",
+      "wallId": "L03-W-C-A",
+      "kind": "door",
+      "offset": 18.4869689283,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L03-D-RESERVE-A",
+      "name": "门 D-RESERVE-A",
+      "wallId": "L03-W-C-A",
+      "kind": "door",
+      "offset": 21.653043754,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L03-D-STAIR-B",
+      "name": "门 D-STAIR-B",
+      "wallId": "L03-W-C-B",
+      "kind": "door",
+      "offset": 21.5,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L03-D-P-OFFICE-8",
+      "name": "门 D-P-OFFICE-8",
+      "wallId": "L03-W-C-B",
+      "kind": "door",
+      "offset": 2.8712877484,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L03-WIN-P-OFFICE-8",
+      "name": "窗 WIN-P-OFFICE-8",
+      "wallId": "L03-W-N",
+      "kind": "window",
+      "offset": 2.5712877484,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L03-D-P-MEETING-3",
+      "name": "门 D-P-MEETING-3",
+      "wallId": "L03-W-C-B",
+      "kind": "door",
+      "offset": 9.2358159912,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L03-WIN-P-MEETING-3",
+      "name": "窗 WIN-P-MEETING-3",
+      "wallId": "L03-W-N",
+      "kind": "window",
+      "offset": 8.9358159912,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L03-D-P-MEETING-8",
+      "name": "门 D-P-MEETING-8",
+      "wallId": "L03-W-C-B",
+      "kind": "door",
+      "offset": 14.8222969801,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L03-WIN-P-MEETING-8",
+      "name": "窗 WIN-P-MEETING-8",
+      "wallId": "L03-W-N",
+      "kind": "window",
+      "offset": 14.5222969801,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L03-D-RESERVE-B",
+      "name": "门 D-RESERVE-B",
+      "wallId": "L03-W-C-B",
+      "kind": "door",
+      "offset": 18.8577687373,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L04-D-STAIR-A",
+      "name": "门 D-STAIR-A",
+      "wallId": "L04-W-C-A",
+      "kind": "door",
+      "offset": 0.7,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L04-D-P-OFFICE-4",
+      "name": "门 D-P-OFFICE-4",
+      "wallId": "L04-W-C-A",
+      "kind": "door",
+      "offset": 5.7169625872,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L04-WIN-P-OFFICE-4",
+      "name": "窗 WIN-P-OFFICE-4",
+      "wallId": "L04-W-S",
+      "kind": "window",
+      "offset": 5.4169625872,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L04-D-P-OFFICE-14",
+      "name": "门 D-P-OFFICE-14",
+      "wallId": "L04-W-C-A",
+      "kind": "door",
+      "offset": 12.9508877616,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L04-WIN-P-OFFICE-14",
+      "name": "窗 WIN-P-OFFICE-14",
+      "wallId": "L04-W-S",
+      "kind": "window",
+      "offset": 12.6508877616,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L04-D-P-SERVICE-4",
+      "name": "门 D-P-SERVICE-4",
+      "wallId": "L04-W-C-A",
+      "kind": "door",
+      "offset": 18.4869689283,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L04-D-RESERVE-A",
+      "name": "门 D-RESERVE-A",
+      "wallId": "L04-W-C-A",
+      "kind": "door",
+      "offset": 21.653043754,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L04-D-STAIR-B",
+      "name": "门 D-STAIR-B",
+      "wallId": "L04-W-C-B",
+      "kind": "door",
+      "offset": 21.5,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L04-D-P-OFFICE-9",
+      "name": "门 D-P-OFFICE-9",
+      "wallId": "L04-W-C-B",
+      "kind": "door",
+      "offset": 2.8712877484,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L04-WIN-P-OFFICE-9",
+      "name": "窗 WIN-P-OFFICE-9",
+      "wallId": "L04-W-N",
+      "kind": "window",
+      "offset": 2.5712877484,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L04-D-P-MEETING-4",
+      "name": "门 D-P-MEETING-4",
+      "wallId": "L04-W-C-B",
+      "kind": "door",
+      "offset": 9.2358159912,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L04-WIN-P-MEETING-4",
+      "name": "窗 WIN-P-MEETING-4",
+      "wallId": "L04-W-N",
+      "kind": "window",
+      "offset": 8.9358159912,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L04-D-P-MEETING-9",
+      "name": "门 D-P-MEETING-9",
+      "wallId": "L04-W-C-B",
+      "kind": "door",
+      "offset": 14.8222969801,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L04-WIN-P-MEETING-9",
+      "name": "窗 WIN-P-MEETING-9",
+      "wallId": "L04-W-N",
+      "kind": "window",
+      "offset": 14.5222969801,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L04-D-RESERVE-B",
+      "name": "门 D-RESERVE-B",
+      "wallId": "L04-W-C-B",
+      "kind": "door",
+      "offset": 18.8577687373,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L05-D-STAIR-A",
+      "name": "门 D-STAIR-A",
+      "wallId": "L05-W-C-A",
+      "kind": "door",
+      "offset": 0.7,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L05-D-P-OFFICE-5",
+      "name": "门 D-P-OFFICE-5",
+      "wallId": "L05-W-C-A",
+      "kind": "door",
+      "offset": 5.7169625872,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L05-WIN-P-OFFICE-5",
+      "name": "窗 WIN-P-OFFICE-5",
+      "wallId": "L05-W-S",
+      "kind": "window",
+      "offset": 5.4169625872,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L05-D-P-OFFICE-15",
+      "name": "门 D-P-OFFICE-15",
+      "wallId": "L05-W-C-A",
+      "kind": "door",
+      "offset": 12.9508877616,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L05-WIN-P-OFFICE-15",
+      "name": "窗 WIN-P-OFFICE-15",
+      "wallId": "L05-W-S",
+      "kind": "window",
+      "offset": 12.6508877616,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L05-D-P-SERVICE-5",
+      "name": "门 D-P-SERVICE-5",
+      "wallId": "L05-W-C-A",
+      "kind": "door",
+      "offset": 18.4869689283,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L05-D-RESERVE-A",
+      "name": "门 D-RESERVE-A",
+      "wallId": "L05-W-C-A",
+      "kind": "door",
+      "offset": 21.653043754,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L05-D-STAIR-B",
+      "name": "门 D-STAIR-B",
+      "wallId": "L05-W-C-B",
+      "kind": "door",
+      "offset": 21.5,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L05-D-P-OFFICE-10",
+      "name": "门 D-P-OFFICE-10",
+      "wallId": "L05-W-C-B",
+      "kind": "door",
+      "offset": 2.8712877484,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L05-WIN-P-OFFICE-10",
+      "name": "窗 WIN-P-OFFICE-10",
+      "wallId": "L05-W-N",
+      "kind": "window",
+      "offset": 2.5712877484,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L05-D-P-MEETING-5",
+      "name": "门 D-P-MEETING-5",
+      "wallId": "L05-W-C-B",
+      "kind": "door",
+      "offset": 9.2358159912,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L05-WIN-P-MEETING-5",
+      "name": "窗 WIN-P-MEETING-5",
+      "wallId": "L05-W-N",
+      "kind": "window",
+      "offset": 8.9358159912,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L05-D-P-MEETING-10",
+      "name": "门 D-P-MEETING-10",
+      "wallId": "L05-W-C-B",
+      "kind": "door",
+      "offset": 14.8222969801,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    },
+    {
+      "id": "L05-WIN-P-MEETING-10",
+      "name": "窗 WIN-P-MEETING-10",
+      "wallId": "L05-W-N",
+      "kind": "window",
+      "offset": 14.5222969801,
+      "width": 2.4,
+      "height": 1.6,
+      "sill": 0.9,
+      "locked": false
+    },
+    {
+      "id": "L05-D-RESERVE-B",
+      "name": "门 D-RESERVE-B",
+      "wallId": "L05-W-C-B",
+      "kind": "door",
+      "offset": 18.8577687373,
+      "width": 1.2,
+      "height": 2.2,
+      "sill": 0,
+      "locked": false
+    }
+  ],
+  "constraints": {
+    "maxHeight": 45,
+    "maxFloorAreaRatio": 2,
+    "maxCoverage": 0.45,
+    "minCorridorWidth": 1.8
+  },
+  "appearance": {
+    "wall": "#e8e1d5",
+    "roof": "#5f706b",
+    "glazing": "#9fb8bc",
+    "accent": "#b56e4b"
+  },
+  "provenance": {
+    "kind": "validation-example",
+    "reference": "明确尺寸的两层矩形办公楼软件验证样例",
+    "note": "不对应客户项目、规划批准或专业签审；楼梯由预留空间和明确的内置几何假设派生，仍需专业复核。",
+    "geometryReviewed": false
+  },
+  "issues": [],
+  "designRuns": [],
+  "bim": {
+    "schemaVersion": 1,
+    "materials": [],
+    "types": [],
+    "systems": [],
+    "elements": [
+      {
+        "id": "BIM-N-0-0-0-N-1-0-0",
+        "name": "Synthetic BIM-N-0-0-0-N-1-0-0",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            2,
+            0
+          ],
+          "end": [
+            2,
+            2,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-0-0-N-1-1-0",
+        "name": "Synthetic BIM-N-1-0-0-N-1-1-0",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            2,
+            0
+          ],
+          "end": [
+            6,
+            2,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-0-0-N-1-0-1",
+        "name": "Synthetic BIM-N-1-0-0-N-1-0-1",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            2,
+            0
+          ],
+          "end": [
+            2,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-0-1-N-1-0-1",
+        "name": "Synthetic BIM-N-0-0-1-N-1-0-1",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            6,
+            0
+          ],
+          "end": [
+            2,
+            6,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-0-1-N-1-1-1",
+        "name": "Synthetic BIM-N-1-0-1-N-1-1-1",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            6,
+            0
+          ],
+          "end": [
+            6,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-0-1-N-1-0-2",
+        "name": "Synthetic BIM-N-1-0-1-N-1-0-2",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            6,
+            0
+          ],
+          "end": [
+            2,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-0-2-N-1-0-2",
+        "name": "Synthetic BIM-N-0-0-2-N-1-0-2",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            10,
+            0
+          ],
+          "end": [
+            2,
+            10,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-0-2-N-1-1-2",
+        "name": "Synthetic BIM-N-1-0-2-N-1-1-2",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            10,
+            0
+          ],
+          "end": [
+            6,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-0-2-N-1-0-3",
+        "name": "Synthetic BIM-N-1-0-2-N-1-0-3",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            10,
+            0
+          ],
+          "end": [
+            2,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-0-3-N-1-0-3",
+        "name": "Synthetic BIM-N-0-0-3-N-1-0-3",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            14,
+            0
+          ],
+          "end": [
+            2,
+            14,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-0-3-N-1-1-3",
+        "name": "Synthetic BIM-N-1-0-3-N-1-1-3",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            14,
+            0
+          ],
+          "end": [
+            6,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-1-0-N-1-1-0",
+        "name": "Synthetic BIM-N-0-1-0-N-1-1-0",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            2,
+            0
+          ],
+          "end": [
+            6,
+            2,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-1-0-N-1-2-0",
+        "name": "Synthetic BIM-N-1-1-0-N-1-2-0",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            2,
+            0
+          ],
+          "end": [
+            10,
+            2,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-1-0-N-1-1-1",
+        "name": "Synthetic BIM-N-1-1-0-N-1-1-1",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            2,
+            0
+          ],
+          "end": [
+            6,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-1-1-N-1-1-1",
+        "name": "Synthetic BIM-N-0-1-1-N-1-1-1",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            6,
+            0
+          ],
+          "end": [
+            6,
+            6,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-1-1-N-1-2-1",
+        "name": "Synthetic BIM-N-1-1-1-N-1-2-1",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            6,
+            0
+          ],
+          "end": [
+            10,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-1-1-N-1-1-2",
+        "name": "Synthetic BIM-N-1-1-1-N-1-1-2",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            6,
+            0
+          ],
+          "end": [
+            6,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-1-2-N-1-1-2",
+        "name": "Synthetic BIM-N-0-1-2-N-1-1-2",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            10,
+            0
+          ],
+          "end": [
+            6,
+            10,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-1-2-N-1-2-2",
+        "name": "Synthetic BIM-N-1-1-2-N-1-2-2",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            10,
+            0
+          ],
+          "end": [
+            10,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-1-2-N-1-1-3",
+        "name": "Synthetic BIM-N-1-1-2-N-1-1-3",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            10,
+            0
+          ],
+          "end": [
+            6,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-1-3-N-1-1-3",
+        "name": "Synthetic BIM-N-0-1-3-N-1-1-3",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            14,
+            0
+          ],
+          "end": [
+            6,
+            14,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-1-3-N-1-2-3",
+        "name": "Synthetic BIM-N-1-1-3-N-1-2-3",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            14,
+            0
+          ],
+          "end": [
+            10,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-2-0-N-1-2-0",
+        "name": "Synthetic BIM-N-0-2-0-N-1-2-0",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            2,
+            0
+          ],
+          "end": [
+            10,
+            2,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-2-0-N-1-3-0",
+        "name": "Synthetic BIM-N-1-2-0-N-1-3-0",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            2,
+            0
+          ],
+          "end": [
+            14,
+            2,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-2-0-N-1-2-1",
+        "name": "Synthetic BIM-N-1-2-0-N-1-2-1",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            2,
+            0
+          ],
+          "end": [
+            10,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-2-1-N-1-2-1",
+        "name": "Synthetic BIM-N-0-2-1-N-1-2-1",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            6,
+            0
+          ],
+          "end": [
+            10,
+            6,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-2-1-N-1-3-1",
+        "name": "Synthetic BIM-N-1-2-1-N-1-3-1",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            6,
+            0
+          ],
+          "end": [
+            14,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-2-1-N-1-2-2",
+        "name": "Synthetic BIM-N-1-2-1-N-1-2-2",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            6,
+            0
+          ],
+          "end": [
+            10,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-2-2-N-1-2-2",
+        "name": "Synthetic BIM-N-0-2-2-N-1-2-2",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            10,
+            0
+          ],
+          "end": [
+            10,
+            10,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-2-2-N-1-3-2",
+        "name": "Synthetic BIM-N-1-2-2-N-1-3-2",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            10,
+            0
+          ],
+          "end": [
+            14,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-2-2-N-1-2-3",
+        "name": "Synthetic BIM-N-1-2-2-N-1-2-3",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            10,
+            0
+          ],
+          "end": [
+            10,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-2-3-N-1-2-3",
+        "name": "Synthetic BIM-N-0-2-3-N-1-2-3",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            14,
+            0
+          ],
+          "end": [
+            10,
+            14,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-2-3-N-1-3-3",
+        "name": "Synthetic BIM-N-1-2-3-N-1-3-3",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            14,
+            0
+          ],
+          "end": [
+            14,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-3-0-N-1-3-0",
+        "name": "Synthetic BIM-N-0-3-0-N-1-3-0",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            2,
+            0
+          ],
+          "end": [
+            14,
+            2,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-3-0-N-1-3-1",
+        "name": "Synthetic BIM-N-1-3-0-N-1-3-1",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            2,
+            0
+          ],
+          "end": [
+            14,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-3-1-N-1-3-1",
+        "name": "Synthetic BIM-N-0-3-1-N-1-3-1",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            6,
+            0
+          ],
+          "end": [
+            14,
+            6,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-3-1-N-1-3-2",
+        "name": "Synthetic BIM-N-1-3-1-N-1-3-2",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            6,
+            0
+          ],
+          "end": [
+            14,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-3-2-N-1-3-2",
+        "name": "Synthetic BIM-N-0-3-2-N-1-3-2",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            10,
+            0
+          ],
+          "end": [
+            14,
+            10,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-3-2-N-1-3-3",
+        "name": "Synthetic BIM-N-1-3-2-N-1-3-3",
+        "category": "beam",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            10,
+            0
+          ],
+          "end": [
+            14,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-0-3-3-N-1-3-3",
+        "name": "Synthetic BIM-N-0-3-3-N-1-3-3",
+        "category": "column",
+        "levelId": "L01",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            14,
+            0
+          ],
+          "end": [
+            14,
+            14,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-0-0-N-2-0-0",
+        "name": "Synthetic BIM-N-1-0-0-N-2-0-0",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            2,
+            0
+          ],
+          "end": [
+            2,
+            2,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-0-0-N-2-1-0",
+        "name": "Synthetic BIM-N-2-0-0-N-2-1-0",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            2,
+            0
+          ],
+          "end": [
+            6,
+            2,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-0-0-N-2-0-1",
+        "name": "Synthetic BIM-N-2-0-0-N-2-0-1",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            2,
+            0
+          ],
+          "end": [
+            2,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-0-1-N-2-0-1",
+        "name": "Synthetic BIM-N-1-0-1-N-2-0-1",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            6,
+            0
+          ],
+          "end": [
+            2,
+            6,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-0-1-N-2-1-1",
+        "name": "Synthetic BIM-N-2-0-1-N-2-1-1",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            6,
+            0
+          ],
+          "end": [
+            6,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-0-1-N-2-0-2",
+        "name": "Synthetic BIM-N-2-0-1-N-2-0-2",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            6,
+            0
+          ],
+          "end": [
+            2,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-0-2-N-2-0-2",
+        "name": "Synthetic BIM-N-1-0-2-N-2-0-2",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            10,
+            0
+          ],
+          "end": [
+            2,
+            10,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-0-2-N-2-1-2",
+        "name": "Synthetic BIM-N-2-0-2-N-2-1-2",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            10,
+            0
+          ],
+          "end": [
+            6,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-0-2-N-2-0-3",
+        "name": "Synthetic BIM-N-2-0-2-N-2-0-3",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            10,
+            0
+          ],
+          "end": [
+            2,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-0-3-N-2-0-3",
+        "name": "Synthetic BIM-N-1-0-3-N-2-0-3",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            14,
+            0
+          ],
+          "end": [
+            2,
+            14,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-0-3-N-2-1-3",
+        "name": "Synthetic BIM-N-2-0-3-N-2-1-3",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            14,
+            0
+          ],
+          "end": [
+            6,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-1-0-N-2-1-0",
+        "name": "Synthetic BIM-N-1-1-0-N-2-1-0",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            2,
+            0
+          ],
+          "end": [
+            6,
+            2,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-1-0-N-2-2-0",
+        "name": "Synthetic BIM-N-2-1-0-N-2-2-0",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            2,
+            0
+          ],
+          "end": [
+            10,
+            2,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-1-0-N-2-1-1",
+        "name": "Synthetic BIM-N-2-1-0-N-2-1-1",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            2,
+            0
+          ],
+          "end": [
+            6,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-1-1-N-2-1-1",
+        "name": "Synthetic BIM-N-1-1-1-N-2-1-1",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            6,
+            0
+          ],
+          "end": [
+            6,
+            6,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-1-1-N-2-2-1",
+        "name": "Synthetic BIM-N-2-1-1-N-2-2-1",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            6,
+            0
+          ],
+          "end": [
+            10,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-1-1-N-2-1-2",
+        "name": "Synthetic BIM-N-2-1-1-N-2-1-2",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            6,
+            0
+          ],
+          "end": [
+            6,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-1-2-N-2-1-2",
+        "name": "Synthetic BIM-N-1-1-2-N-2-1-2",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            10,
+            0
+          ],
+          "end": [
+            6,
+            10,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-1-2-N-2-2-2",
+        "name": "Synthetic BIM-N-2-1-2-N-2-2-2",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            10,
+            0
+          ],
+          "end": [
+            10,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-1-2-N-2-1-3",
+        "name": "Synthetic BIM-N-2-1-2-N-2-1-3",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            10,
+            0
+          ],
+          "end": [
+            6,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-1-3-N-2-1-3",
+        "name": "Synthetic BIM-N-1-1-3-N-2-1-3",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            14,
+            0
+          ],
+          "end": [
+            6,
+            14,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-1-3-N-2-2-3",
+        "name": "Synthetic BIM-N-2-1-3-N-2-2-3",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            14,
+            0
+          ],
+          "end": [
+            10,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-2-0-N-2-2-0",
+        "name": "Synthetic BIM-N-1-2-0-N-2-2-0",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            2,
+            0
+          ],
+          "end": [
+            10,
+            2,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-2-0-N-2-3-0",
+        "name": "Synthetic BIM-N-2-2-0-N-2-3-0",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            2,
+            0
+          ],
+          "end": [
+            14,
+            2,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-2-0-N-2-2-1",
+        "name": "Synthetic BIM-N-2-2-0-N-2-2-1",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            2,
+            0
+          ],
+          "end": [
+            10,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-2-1-N-2-2-1",
+        "name": "Synthetic BIM-N-1-2-1-N-2-2-1",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            6,
+            0
+          ],
+          "end": [
+            10,
+            6,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-2-1-N-2-3-1",
+        "name": "Synthetic BIM-N-2-2-1-N-2-3-1",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            6,
+            0
+          ],
+          "end": [
+            14,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-2-1-N-2-2-2",
+        "name": "Synthetic BIM-N-2-2-1-N-2-2-2",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            6,
+            0
+          ],
+          "end": [
+            10,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-2-2-N-2-2-2",
+        "name": "Synthetic BIM-N-1-2-2-N-2-2-2",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            10,
+            0
+          ],
+          "end": [
+            10,
+            10,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-2-2-N-2-3-2",
+        "name": "Synthetic BIM-N-2-2-2-N-2-3-2",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            10,
+            0
+          ],
+          "end": [
+            14,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-2-2-N-2-2-3",
+        "name": "Synthetic BIM-N-2-2-2-N-2-2-3",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            10,
+            0
+          ],
+          "end": [
+            10,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-2-3-N-2-2-3",
+        "name": "Synthetic BIM-N-1-2-3-N-2-2-3",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            14,
+            0
+          ],
+          "end": [
+            10,
+            14,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-2-3-N-2-3-3",
+        "name": "Synthetic BIM-N-2-2-3-N-2-3-3",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            14,
+            0
+          ],
+          "end": [
+            14,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-3-0-N-2-3-0",
+        "name": "Synthetic BIM-N-1-3-0-N-2-3-0",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            2,
+            0
+          ],
+          "end": [
+            14,
+            2,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-3-0-N-2-3-1",
+        "name": "Synthetic BIM-N-2-3-0-N-2-3-1",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            2,
+            0
+          ],
+          "end": [
+            14,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-3-1-N-2-3-1",
+        "name": "Synthetic BIM-N-1-3-1-N-2-3-1",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            6,
+            0
+          ],
+          "end": [
+            14,
+            6,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-3-1-N-2-3-2",
+        "name": "Synthetic BIM-N-2-3-1-N-2-3-2",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            6,
+            0
+          ],
+          "end": [
+            14,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-3-2-N-2-3-2",
+        "name": "Synthetic BIM-N-1-3-2-N-2-3-2",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            10,
+            0
+          ],
+          "end": [
+            14,
+            10,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-3-2-N-2-3-3",
+        "name": "Synthetic BIM-N-2-3-2-N-2-3-3",
+        "category": "beam",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            10,
+            0
+          ],
+          "end": [
+            14,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-1-3-3-N-2-3-3",
+        "name": "Synthetic BIM-N-1-3-3-N-2-3-3",
+        "category": "column",
+        "levelId": "L02",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            14,
+            0
+          ],
+          "end": [
+            14,
+            14,
+            3.6
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-0-0-N-3-0-0",
+        "name": "Synthetic BIM-N-2-0-0-N-3-0-0",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            2,
+            0
+          ],
+          "end": [
+            2,
+            2,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-0-0-N-3-1-0",
+        "name": "Synthetic BIM-N-3-0-0-N-3-1-0",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            2,
+            0
+          ],
+          "end": [
+            6,
+            2,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-0-0-N-3-0-1",
+        "name": "Synthetic BIM-N-3-0-0-N-3-0-1",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            2,
+            0
+          ],
+          "end": [
+            2,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-0-1-N-3-0-1",
+        "name": "Synthetic BIM-N-2-0-1-N-3-0-1",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            6,
+            0
+          ],
+          "end": [
+            2,
+            6,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-0-1-N-3-1-1",
+        "name": "Synthetic BIM-N-3-0-1-N-3-1-1",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            6,
+            0
+          ],
+          "end": [
+            6,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-0-1-N-3-0-2",
+        "name": "Synthetic BIM-N-3-0-1-N-3-0-2",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            6,
+            0
+          ],
+          "end": [
+            2,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-0-2-N-3-0-2",
+        "name": "Synthetic BIM-N-2-0-2-N-3-0-2",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            10,
+            0
+          ],
+          "end": [
+            2,
+            10,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-0-2-N-3-1-2",
+        "name": "Synthetic BIM-N-3-0-2-N-3-1-2",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            10,
+            0
+          ],
+          "end": [
+            6,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-0-2-N-3-0-3",
+        "name": "Synthetic BIM-N-3-0-2-N-3-0-3",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            10,
+            0
+          ],
+          "end": [
+            2,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-0-3-N-3-0-3",
+        "name": "Synthetic BIM-N-2-0-3-N-3-0-3",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            14,
+            0
+          ],
+          "end": [
+            2,
+            14,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-0-3-N-3-1-3",
+        "name": "Synthetic BIM-N-3-0-3-N-3-1-3",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            14,
+            0
+          ],
+          "end": [
+            6,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-1-0-N-3-1-0",
+        "name": "Synthetic BIM-N-2-1-0-N-3-1-0",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            2,
+            0
+          ],
+          "end": [
+            6,
+            2,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-1-0-N-3-2-0",
+        "name": "Synthetic BIM-N-3-1-0-N-3-2-0",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            2,
+            0
+          ],
+          "end": [
+            10,
+            2,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-1-0-N-3-1-1",
+        "name": "Synthetic BIM-N-3-1-0-N-3-1-1",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            2,
+            0
+          ],
+          "end": [
+            6,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-1-1-N-3-1-1",
+        "name": "Synthetic BIM-N-2-1-1-N-3-1-1",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            6,
+            0
+          ],
+          "end": [
+            6,
+            6,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-1-1-N-3-2-1",
+        "name": "Synthetic BIM-N-3-1-1-N-3-2-1",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            6,
+            0
+          ],
+          "end": [
+            10,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-1-1-N-3-1-2",
+        "name": "Synthetic BIM-N-3-1-1-N-3-1-2",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            6,
+            0
+          ],
+          "end": [
+            6,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-1-2-N-3-1-2",
+        "name": "Synthetic BIM-N-2-1-2-N-3-1-2",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            10,
+            0
+          ],
+          "end": [
+            6,
+            10,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-1-2-N-3-2-2",
+        "name": "Synthetic BIM-N-3-1-2-N-3-2-2",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            10,
+            0
+          ],
+          "end": [
+            10,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-1-2-N-3-1-3",
+        "name": "Synthetic BIM-N-3-1-2-N-3-1-3",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            10,
+            0
+          ],
+          "end": [
+            6,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-1-3-N-3-1-3",
+        "name": "Synthetic BIM-N-2-1-3-N-3-1-3",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            14,
+            0
+          ],
+          "end": [
+            6,
+            14,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-1-3-N-3-2-3",
+        "name": "Synthetic BIM-N-3-1-3-N-3-2-3",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            14,
+            0
+          ],
+          "end": [
+            10,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-2-0-N-3-2-0",
+        "name": "Synthetic BIM-N-2-2-0-N-3-2-0",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            2,
+            0
+          ],
+          "end": [
+            10,
+            2,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-2-0-N-3-3-0",
+        "name": "Synthetic BIM-N-3-2-0-N-3-3-0",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            2,
+            0
+          ],
+          "end": [
+            14,
+            2,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-2-0-N-3-2-1",
+        "name": "Synthetic BIM-N-3-2-0-N-3-2-1",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            2,
+            0
+          ],
+          "end": [
+            10,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-2-1-N-3-2-1",
+        "name": "Synthetic BIM-N-2-2-1-N-3-2-1",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            6,
+            0
+          ],
+          "end": [
+            10,
+            6,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-2-1-N-3-3-1",
+        "name": "Synthetic BIM-N-3-2-1-N-3-3-1",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            6,
+            0
+          ],
+          "end": [
+            14,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-2-1-N-3-2-2",
+        "name": "Synthetic BIM-N-3-2-1-N-3-2-2",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            6,
+            0
+          ],
+          "end": [
+            10,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-2-2-N-3-2-2",
+        "name": "Synthetic BIM-N-2-2-2-N-3-2-2",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            10,
+            0
+          ],
+          "end": [
+            10,
+            10,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-2-2-N-3-3-2",
+        "name": "Synthetic BIM-N-3-2-2-N-3-3-2",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            10,
+            0
+          ],
+          "end": [
+            14,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-2-2-N-3-2-3",
+        "name": "Synthetic BIM-N-3-2-2-N-3-2-3",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            10,
+            0
+          ],
+          "end": [
+            10,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-2-3-N-3-2-3",
+        "name": "Synthetic BIM-N-2-2-3-N-3-2-3",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            14,
+            0
+          ],
+          "end": [
+            10,
+            14,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-2-3-N-3-3-3",
+        "name": "Synthetic BIM-N-3-2-3-N-3-3-3",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            14,
+            0
+          ],
+          "end": [
+            14,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-3-0-N-3-3-0",
+        "name": "Synthetic BIM-N-2-3-0-N-3-3-0",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            2,
+            0
+          ],
+          "end": [
+            14,
+            2,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-3-0-N-3-3-1",
+        "name": "Synthetic BIM-N-3-3-0-N-3-3-1",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            2,
+            0
+          ],
+          "end": [
+            14,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-3-1-N-3-3-1",
+        "name": "Synthetic BIM-N-2-3-1-N-3-3-1",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            6,
+            0
+          ],
+          "end": [
+            14,
+            6,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-3-1-N-3-3-2",
+        "name": "Synthetic BIM-N-3-3-1-N-3-3-2",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            6,
+            0
+          ],
+          "end": [
+            14,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-3-2-N-3-3-2",
+        "name": "Synthetic BIM-N-2-3-2-N-3-3-2",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            10,
+            0
+          ],
+          "end": [
+            14,
+            10,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-3-2-N-3-3-3",
+        "name": "Synthetic BIM-N-3-3-2-N-3-3-3",
+        "category": "beam",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            10,
+            0
+          ],
+          "end": [
+            14,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-2-3-3-N-3-3-3",
+        "name": "Synthetic BIM-N-2-3-3-N-3-3-3",
+        "category": "column",
+        "levelId": "L03",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            14,
+            0
+          ],
+          "end": [
+            14,
+            14,
+            3.6000000000000005
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-0-0-N-4-0-0",
+        "name": "Synthetic BIM-N-3-0-0-N-4-0-0",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            2,
+            0
+          ],
+          "end": [
+            2,
+            2,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-0-0-N-4-1-0",
+        "name": "Synthetic BIM-N-4-0-0-N-4-1-0",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            2,
+            0
+          ],
+          "end": [
+            6,
+            2,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-0-0-N-4-0-1",
+        "name": "Synthetic BIM-N-4-0-0-N-4-0-1",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            2,
+            0
+          ],
+          "end": [
+            2,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-0-1-N-4-0-1",
+        "name": "Synthetic BIM-N-3-0-1-N-4-0-1",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            6,
+            0
+          ],
+          "end": [
+            2,
+            6,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-0-1-N-4-1-1",
+        "name": "Synthetic BIM-N-4-0-1-N-4-1-1",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            6,
+            0
+          ],
+          "end": [
+            6,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-0-1-N-4-0-2",
+        "name": "Synthetic BIM-N-4-0-1-N-4-0-2",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            6,
+            0
+          ],
+          "end": [
+            2,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-0-2-N-4-0-2",
+        "name": "Synthetic BIM-N-3-0-2-N-4-0-2",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            10,
+            0
+          ],
+          "end": [
+            2,
+            10,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-0-2-N-4-1-2",
+        "name": "Synthetic BIM-N-4-0-2-N-4-1-2",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            10,
+            0
+          ],
+          "end": [
+            6,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-0-2-N-4-0-3",
+        "name": "Synthetic BIM-N-4-0-2-N-4-0-3",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            10,
+            0
+          ],
+          "end": [
+            2,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-0-3-N-4-0-3",
+        "name": "Synthetic BIM-N-3-0-3-N-4-0-3",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            14,
+            0
+          ],
+          "end": [
+            2,
+            14,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-0-3-N-4-1-3",
+        "name": "Synthetic BIM-N-4-0-3-N-4-1-3",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            2,
+            14,
+            0
+          ],
+          "end": [
+            6,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-1-0-N-4-1-0",
+        "name": "Synthetic BIM-N-3-1-0-N-4-1-0",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            2,
+            0
+          ],
+          "end": [
+            6,
+            2,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-1-0-N-4-2-0",
+        "name": "Synthetic BIM-N-4-1-0-N-4-2-0",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            2,
+            0
+          ],
+          "end": [
+            10,
+            2,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-1-0-N-4-1-1",
+        "name": "Synthetic BIM-N-4-1-0-N-4-1-1",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            2,
+            0
+          ],
+          "end": [
+            6,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-1-1-N-4-1-1",
+        "name": "Synthetic BIM-N-3-1-1-N-4-1-1",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            6,
+            0
+          ],
+          "end": [
+            6,
+            6,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-1-1-N-4-2-1",
+        "name": "Synthetic BIM-N-4-1-1-N-4-2-1",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            6,
+            0
+          ],
+          "end": [
+            10,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-1-1-N-4-1-2",
+        "name": "Synthetic BIM-N-4-1-1-N-4-1-2",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            6,
+            0
+          ],
+          "end": [
+            6,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-1-2-N-4-1-2",
+        "name": "Synthetic BIM-N-3-1-2-N-4-1-2",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            10,
+            0
+          ],
+          "end": [
+            6,
+            10,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-1-2-N-4-2-2",
+        "name": "Synthetic BIM-N-4-1-2-N-4-2-2",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            10,
+            0
+          ],
+          "end": [
+            10,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-1-2-N-4-1-3",
+        "name": "Synthetic BIM-N-4-1-2-N-4-1-3",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            10,
+            0
+          ],
+          "end": [
+            6,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-1-3-N-4-1-3",
+        "name": "Synthetic BIM-N-3-1-3-N-4-1-3",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            14,
+            0
+          ],
+          "end": [
+            6,
+            14,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-1-3-N-4-2-3",
+        "name": "Synthetic BIM-N-4-1-3-N-4-2-3",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            6,
+            14,
+            0
+          ],
+          "end": [
+            10,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-2-0-N-4-2-0",
+        "name": "Synthetic BIM-N-3-2-0-N-4-2-0",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            2,
+            0
+          ],
+          "end": [
+            10,
+            2,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-2-0-N-4-3-0",
+        "name": "Synthetic BIM-N-4-2-0-N-4-3-0",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            2,
+            0
+          ],
+          "end": [
+            14,
+            2,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-2-0-N-4-2-1",
+        "name": "Synthetic BIM-N-4-2-0-N-4-2-1",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            2,
+            0
+          ],
+          "end": [
+            10,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-2-1-N-4-2-1",
+        "name": "Synthetic BIM-N-3-2-1-N-4-2-1",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            6,
+            0
+          ],
+          "end": [
+            10,
+            6,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-2-1-N-4-3-1",
+        "name": "Synthetic BIM-N-4-2-1-N-4-3-1",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            6,
+            0
+          ],
+          "end": [
+            14,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-2-1-N-4-2-2",
+        "name": "Synthetic BIM-N-4-2-1-N-4-2-2",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            6,
+            0
+          ],
+          "end": [
+            10,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-2-2-N-4-2-2",
+        "name": "Synthetic BIM-N-3-2-2-N-4-2-2",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            10,
+            0
+          ],
+          "end": [
+            10,
+            10,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-2-2-N-4-3-2",
+        "name": "Synthetic BIM-N-4-2-2-N-4-3-2",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            10,
+            0
+          ],
+          "end": [
+            14,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-2-2-N-4-2-3",
+        "name": "Synthetic BIM-N-4-2-2-N-4-2-3",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            10,
+            0
+          ],
+          "end": [
+            10,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-2-3-N-4-2-3",
+        "name": "Synthetic BIM-N-3-2-3-N-4-2-3",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            14,
+            0
+          ],
+          "end": [
+            10,
+            14,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-2-3-N-4-3-3",
+        "name": "Synthetic BIM-N-4-2-3-N-4-3-3",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            10,
+            14,
+            0
+          ],
+          "end": [
+            14,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-3-0-N-4-3-0",
+        "name": "Synthetic BIM-N-3-3-0-N-4-3-0",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            2,
+            0
+          ],
+          "end": [
+            14,
+            2,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-3-0-N-4-3-1",
+        "name": "Synthetic BIM-N-4-3-0-N-4-3-1",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            2,
+            0
+          ],
+          "end": [
+            14,
+            6,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-3-1-N-4-3-1",
+        "name": "Synthetic BIM-N-3-3-1-N-4-3-1",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            6,
+            0
+          ],
+          "end": [
+            14,
+            6,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-3-1-N-4-3-2",
+        "name": "Synthetic BIM-N-4-3-1-N-4-3-2",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            6,
+            0
+          ],
+          "end": [
+            14,
+            10,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-3-2-N-4-3-2",
+        "name": "Synthetic BIM-N-3-3-2-N-4-3-2",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            10,
+            0
+          ],
+          "end": [
+            14,
+            10,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-4-3-2-N-4-3-3",
+        "name": "Synthetic BIM-N-4-3-2-N-4-3-3",
+        "category": "beam",
+        "levelId": "L05",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            10,
+            0
+          ],
+          "end": [
+            14,
+            14,
+            0
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      },
+      {
+        "id": "BIM-N-3-3-3-N-4-3-3",
+        "name": "Synthetic BIM-N-3-3-3-N-4-3-3",
+        "category": "column",
+        "levelId": "L04",
+        "typeId": null,
+        "materialId": null,
+        "systemId": null,
+        "phase": "new",
+        "classification": null,
+        "properties": [],
+        "locked": false,
+        "description": "Public synthetic fixture; no project approval",
+        "geometry": {
+          "kind": "segment",
+          "start": [
+            14,
+            14,
+            0
+          ],
+          "end": [
+            14,
+            14,
+            3.5999999999999996
+          ],
+          "section": "rectangle",
+          "width": 0.4,
+          "height": 0.4,
+          "wallThickness": 0
+        }
+      }
+    ],
+    "assignments": [],
+    "suppressedDerivedIds": [],
+    "issues": [],
+    "settings": {
+      "clashTolerance": 0.001,
+      "clearance": 0.05,
+      "currency": "CNY"
+    }
+  },
+  "versions": []
+}
