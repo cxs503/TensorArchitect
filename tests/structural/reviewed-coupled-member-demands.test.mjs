@@ -428,3 +428,26 @@ test('four-storey frame candidate batch enumerates all members and isolates bloc
   prior={reviewed,manifest:q.manifestSHA256};
  }
 });
+
+import {boundProportionalBiaxialDemand} from '../../dist/core/structural-detailing/rc-reviewed-coupled-biaxial.js';
+import {evaluateRcBiaxialStrain as boundForward} from '../../dist/core/structural-detailing/rc-biaxial-strain.js';
+test('biaxial stress caps bound independent forward fields and reject impossible axial demand',()=>{
+ const section={widthMm:400,depthMm:500,source:'synthetic',concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0033,source:'synthetic'},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.02,source:'synthetic'},patches:[{id:'a',xMm:-100,yMm:-170,widthMm:20,depthMm:20,source:'synthetic'},{id:'b',xMm:110,yMm:160,widthMm:20,depthMm:20,source:'synthetic'}]};
+ const run=(axialKN,momentXKNm=0,momentYKNm=0)=>boundProportionalBiaxialDemand(section,{axialKN,momentXKNm,momentYKNm});
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(b)));
+ const caps=run(0).caps;
+ near(caps.compressionKN,6296);near(caps.tensionKN,320);
+ near(caps.momentXKNm,427.8);near(caps.momentYKNm,333.6);
+ assert.equal(run(0).upperFactor,null);assert.equal(run(Number.MIN_VALUE).upperFactor,null);assert.equal(run(-400).necessaryBoundExceeded,true);near(run(-400).upperFactor,.8);
+ assert.equal(run(7000).necessaryBoundExceeded,true);assert.equal(run(300).necessaryBoundExceeded,false);
+ assert.equal(run(0,1000).necessaryBoundExceeded,true);assert.equal(run(0,-1000).necessaryBoundExceeded,true);
+ assert.throws(()=>run(NaN));assert.throws(()=>run('2'));
+ let n=0;
+ for(const center of [-.003,-.001,0,.001,.0025])for(const gx of [-.000001,0,.000001])for(const gy of [-.000001,0,.000001]){
+  const w=boundForward({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section,strain:{center,gradientXPerMm:gx,gradientYPerMm:gy,source:'independent prescribed strain'}});
+  const b=run(w.axialKN,w.momentXKNm,w.momentYKNm);assert.equal(b.necessaryBoundExceeded,false);assert.ok(b.upperFactor===null||b.upperFactor>=1-1e-10);n++;
+ }
+ assert.equal(n,45);
+ const changed=structuredClone(section);changed.patches[0].widthMm=10;
+ near(boundProportionalBiaxialDemand(changed,{axialKN:-400,momentXKNm:0,momentYKNm:0}).upperFactor,.6);
+});
