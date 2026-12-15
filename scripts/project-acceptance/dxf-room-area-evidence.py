@@ -1,7 +1,7 @@
 """Bind explicit multi-floor CAD area annotations to source-bound room candidates.
 
 This is a diagnostic receiving step, not semantic inference or BIM approval.
-Only selected TEXT/ATTRIB anchors and literal square-metre values are supported.
+Only selected TEXT/ATTRIB anchors and plain MTEXT area anchors are supported.
 """
 import argparse
 from decimal import Decimal
@@ -153,6 +153,7 @@ def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha2
             if any(polygon.intersects(e) for e in exclusions):
                 row['issues'].append('excluded-local-inset-contact')
             records = {tuple(e['handlePath']): e for e in spatial['records']}
+            omissions = {tuple(e['handlePath']): e for e in spatial['omissions']}
             for ring in b['rings']:
                 for edge in ring['edges']:
                     path = tuple(edge['handlePath'])
@@ -166,9 +167,9 @@ def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha2
                 key = tuple(path)
                 used_labels.setdefault(key, []).append(idx)
                 record = records.get(key)
-                label = {'handlePath': path, 'sourceRecord': record, 'issues': []}
+                label = {'handlePath': path, 'sourceRecord': record if record is not None else omissions.get(key), 'issues': []}
                 row['labels'][role] = label
-                if record is None or record['type'] not in ('TEXT', 'ATTRIB'):
+                if record is None or record['type'] not in (('TEXT', 'ATTRIB', 'MTEXT') if role == 'area' else ('TEXT', 'ATTRIB')):
                     label['issues'].append('missing-or-unsupported-label')
                 else:
                     status, distance = _labels.classify_anchor(record['projection']['anchorMetres'], b['profile'], b['holes'])
@@ -223,7 +224,7 @@ def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha2
             'manifestSHA256': manifest_sha256, 'rooms': rows, 'roomContacts': room_contacts,
             'consistentRoomCount': sum(r['selectedEvidenceConsistent'] for r in rows),
             'candidateOnly': True, 'reviewStatus': 'pending', 'intakeReady': False, 'engineeringApproved': False,
-            'scope': 'explicit selected main-plan regions, single-point TEXT/ATTRIB and literal m2; no inferred floor, text glyph extent, room use, or BIM approval'}
+            'scope': 'explicit selected main-plan regions, single-point TEXT/ATTRIB, plain MTEXT area anchors and literal m2; no inferred floor, text glyph extent, room use, or BIM approval'}
 
 
 def main():
