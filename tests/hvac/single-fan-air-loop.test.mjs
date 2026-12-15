@@ -196,3 +196,78 @@ function scheduleProjectionReference(project){
  return result;
 }
 test('schedule projection preserves coverage and ordered references without double-counting',()=>{scheduleProjectionReference(projectVerifiedRoomSystemSchedules);});
+
+import {measureScheduleDuct} from '../../dist/core/hvac/room-condition-system-schedules.js';
+function ductGeometryReference(measure,projectSchedules){
+ const p={levels:[{id:'L03',buildingId:'B',elevation:7}],buildings:[{id:'B',x:100,y:-20}]};
+ const e={id:'duct-a',category:'duct',levelId:'L03',systemId:'supply',geometry:{kind:'segment',section:'rectangle',start:[1,2,3],end:[4,6,15],width:.4,height:.3,wallThickness:.01}};
+ const c={objectId:e.id,objectSHA256:'synthetic-geometry-reference',path:'supply-tree'};
+ const near=(a,b)=>{if(!Number.isFinite(a)||Math.abs(a-b)>1e-12*Math.max(1,Math.abs(b)))throw Error(a+' != '+b);};
+ const eq=(a,b)=>{if(a!==b)throw Error(a+' != '+b);};
+ const r=measure(p,e,c);eq(r.geometryStatus,'straight-segment-reference');near(r.lengthM,13);near(r.innerAreaM2,.38*.28);near(r.grossOuterLateralAreaM2,18.2);near(r.startXM,101);near(r.startYM,-18);near(r.startZM,10);near(r.endZM,22);
+ const revised=JSON.parse(JSON.stringify(e));revised.geometry.end=[1,2,8];revised.geometry.section='circle';revised.geometry.diameter=.2;const q=measure(p,revised,{...c,objectSHA256:'synthetic-revised'});
+ near(q.lengthM,5);near(q.innerAreaM2,Math.PI*.09**2);near(q.grossOuterLateralAreaM2,Math.PI);eq(q.objectSHA256,'synthetic-revised');eq(q.outerWidthM,undefined);
+ const invalid=JSON.parse(JSON.stringify(revised));invalid.geometry.wallThickness=.11;const u=measure(p,invalid,c);eq(u.geometryStatus,'unmeasured');eq(u.lengthM,undefined);eq(measure({...p,levels:[]},e,c).geometryStatus,'unmeasured');
+ const a={projectSHA256:'public-synthetic',pressureHandoffInputSHA256:'base'},prefix={...a,pressureThermalInputSHA256:'thermal'};
+ const ref={objectId:e.id,objectSHA256:c.objectSHA256},fan={objectId:'fan',objectSHA256:'synthetic-fan',curveSource:'public synthetic'};
+ const loop={project:{...p,bim:{elements:[e,{id:'fan',category:'equipment'}]}},fan,rooms:[{spaceId:'synthetic-room',supply:[],return:[]}],commonSupply:[ref],commonReturn:[],internal:[],recirculation:[],outdoor:[],exhaust:[]};
+ const pressure={association:a,conditions:[{conditionId:'base',status:'calculated',coverage:{loadCalculated:0},roomRows:[],actualFlowM3S:1,delivery:{results:{conserved:true,components:[{...c,lossK:2,flowM3S:1}],fan:{operatingPoint:{flowM3S:1}}}}},{conditionId:'missing',status:'blocked-loop-input',coverage:{loadCalculated:0},roomRows:[],actualFlowM3S:null}]};
+ const thermal={association:prefix,conditions:pressure.conditions.map(x=>({conditionId:x.conditionId,pressureStatus:x.status,status:'blocked-thermal-input'}))};
+ const output=projectSchedules({loopConditions:[{conditionId:'base',loopInput:loop}]},pressure,thermal);
+ eq(output.tables.ductGeometry.rowCount,1);if(output.tables.ductGeometry.csv.includes('"missing"'))throw Error('blocked condition geometry emitted');
+ return {rectangular:r,circular:q,invalid:u.reason,table:output.tables.ductGeometry.csv,rows:output.tables.ductGeometry.rowCount};
+}
+test('same-revision straight duct geometry: translated endpoints, quantities, revision and missing dimensions',()=>{const r=ductGeometryReference(measureScheduleDuct,projectVerifiedRoomSystemSchedules);console.log('duct geometry reference',JSON.stringify({...r,table:undefined}));});
+
+import {buildSharedTreeEquipmentInterfaces} from '../../dist/core/hvac/air-loop-equipment-interface.js';
+test('shared-tree six AHU centerlines use actual loop endpoint roles and current geometry',async()=>{
+ const {raw}=await sharedFixture(),p=structuredClone(raw.project),l=p.levels[0],b=p.buildings.find(v=>v.id===l.buildingId),origin=[b.x,b.y,l.elevation];
+ const roles=['cr','exhaust','recirc','outside','mixer','coil','fan'],by=new Map(p.bim.elements.map(v=>[v.id,v]));
+ const template=by.get('fan');p.bim.elements.push({...structuredClone(template),id:'mixer',name:'mixer'});by.set('mixer',p.bim.elements.at(-1));
+ for(const [i,k] of roles.entries()){const e=by.get(k);e.category='equipment';e.geometry={kind:'box',x:2*i,y:0,z:0,width:1,depth:1,height:1,rotation:0};}
+ const pairs=[['collector-exhaust','cr','exhaust'],['collector-recirc','cr','recirc'],['recirc-mixer','recirc','mixer'],['outdoor-mixer','outside','mixer'],['mixer-coil','mixer','coil'],['coil-fan','coil','fan']],connections=[];
+ for(const [j,[id,u,v]] of pairs.entries()){
+  const a=[2*roles.indexOf(u)+1,.1*(j+1),.5],z=[2*roles.indexOf(v),.1*(j+1),.5],objectId='ahu-connector-'+j;
+  p.bim.elements.push({...structuredClone(template),id:objectId,name:objectId,category:'duct',geometry:{kind:'segment',start:a,end:z,section:'rectangle',width:.3,height:.2,wallThickness:.01}});
+  connections.push({id,from:{pointM:a.map((v,i)=>v+origin[i]),source:S},to:{pointM:z.map((v,i)=>v+origin[i]),source:S},ducts:[{objectId,objectContextSHA256:'pending',direction:'start-to-end',source:S}]});
+ }
+ raw.project=normalizeBuildingProject(p);raw.expectedProjectSHA256=await hashJSON(raw.project);
+ const elements=new Map(raw.project.bim.elements.map(v=>[v.id,v]));
+ for(const group of [raw.commonReturn,raw.exhaust,raw.outdoor,raw.recirculation,raw.internal,[raw.fan]])for(const c of group)c.objectSHA256=await hashJSON(elements.get(c.objectId));
+ for(const c of connections){const d=c.ducts[0],object=elements.get(d.objectId),level=raw.project.levels.find(v=>v.id===object.levelId),building=raw.project.buildings.find(v=>v.id===level.buildingId),system=raw.project.bim.systems.find(v=>v.id===object.systemId);d.objectContextSHA256=await hashJSON({object,level,building,system});}
+ const input={loopInput:raw,mixerObjectId:'mixer',connections},y=await buildSharedTreeEquipmentInterfaces(input);
+ assert.equal(y.idealPressureConserved,true);assert.equal(y.geometry.allCenterlinesConnected,true);assert.equal(y.geometry.pressureComplete,false);assert.equal(y.readyForConstruction,false);
+ for(const [i,c] of y.geometry.interfaces.entries()){assert.ok(Math.abs(c.lengthM-Math.abs(connections[i].to.pointM[0]-connections[i].from.pointM[0]))<1e-10);assert.ok(Math.abs(c.segments[0].innerAreaM2-.0504)<1e-12);}
+ const missing=structuredClone(input);missing.connections.pop();assert.equal((await buildSharedTreeEquipmentInterfaces(missing)).geometry.allCenterlinesConnected,false);
+ const stale=structuredClone(input);stale.connections[0].ducts[0].objectContextSHA256='stale';await assert.rejects(()=>buildSharedTreeEquipmentInterfaces(stale),/stale connector/);
+ const reverse=structuredClone(input);reverse.connections[0].ducts[0].direction='end-to-start';assert.equal((await buildSharedTreeEquipmentInterfaces(reverse)).geometry.allCenterlinesConnected,false);
+
+ // Bind real thermal states to the same shared-tree geometry, keeping each original mass resistance.
+ const state=(temperatureC,relativeHumidity)=>({temperatureC,relativeHumidity,source:S});
+ const pressurePa=101325,supply=state(15,.6),returnAir=state(26,.55),outdoor=state(34,.65);
+ const moist=a=>psychrometricState({temperatureC:a.temperatureC,relativeHumidity:a.relativeHumidity,pressurePa,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}});
+ const set=(group,a)=>{const v=moist(a).specificVolumeM3PerKgDryAir;for(const c of group){c.lossK*=c.specificVolumeM3PerKgDryAir**2/v**2;c.specificVolumeM3PerKgDryAir=v;}};
+ set([...raw.commonSupply,...raw.rooms.flatMap(r=>r.supply)],supply);
+ set([...raw.commonReturn,...raw.rooms.flatMap(r=>r.return),...raw.recirculation,...raw.exhaust],returnAir);
+ set(raw.outdoor,outdoor);const sa=moist(supply);raw.fan.specificVolumeM3PerKgDryAir=sa.specificVolumeM3PerKgDryAir;raw.fan.humidityRatio=sa.humidityRatio;raw.fan.densityKgM3=(1+sa.humidityRatio)/sa.specificVolumeM3PerKgDryAir;
+ const ductConditions=connections.flatMap(c=>c.ducts.map(d=>({objectId:d.objectId,objectContextSHA256:d.objectContextSHA256,darcyFactor:.02,localK:.1,minimumFlowM3S:0,maximumFlowM3S:10,maximumVelocityMS:100,source:S})));
+ const request={interfaceInput:input,interfaceInputSHA256:await hashJSON(input),ductConditions,pressurePa,pressureSource:S,supply,returnAir,outdoor,coil:{objectId:'coil',minimumTemperatureC:0,maximumCoolingW:1e7,maximumReheatW:1e7,maximumCondensateKgS:10,source:S}};
+ const a=await buildSharedTreeConnectorThermal(request),r=a.results,budget=r.connectorPressure;
+ assert.equal(r.roomRows.length,44);assert.ok(r.conserved);assert.ok(budget.pressureBudgetCalculated);assert.equal(budget.rows.length,6);assert.ok(r.thermalDuty?.balanced);assert.ok(r.thermalDuty?.capacityPassed);assert.equal(a.readyForConstruction,false);
+ const near=(x,z)=>assert.ok(Math.abs(x-z)<=1e-8*Math.max(1,Math.abs(z)),x+' != '+z);
+ for(const q of budget.rows){const m=['collector-exhaust','outdoor-mixer'].includes(q.interfaceId)?r.outdoorDryAirKgS:['collector-recirc','recirc-mixer'].includes(q.interfaceId)?r.recirculatedDryAirKgS:r.totalDryAirKgS;
+  near(q.dryAirKgS,m);near(q.lossK,(.02*q.lengthM/q.hydraulicDiameterM+.1)*q.moistDensityKgM3/(2*.0504**2));near(q.lossPa,q.lossK*q.flowM3S**2);
+  assert.equal(r.components.filter(v=>v.objectId===q.objectId).length,1);
+ }
+ near(r.thermalDuty.totalDryAirKgS,r.totalDryAirKgS);near(r.thermalDuty.outdoorDryAirKgS,r.outdoorDryAirKgS);
+ const revision=structuredClone(request);revision.ductConditions[0].localK+=10;
+ const z=await buildSharedTreeConnectorThermal(revision);assert.ok(z.results.conserved);assert.notEqual(z.results.outdoorFraction,r.outdoorFraction);assert.notEqual(z.results.thermalDuty.thermal.coolingW,r.thermalDuty.thermal.coolingW);
+ const absent=structuredClone(request);absent.ductConditions.pop();await assert.rejects(()=>buildSharedTreeConnectorThermal(absent),/missing or stale connector condition/);
+ const staleLoss=structuredClone(request);staleLoss.ductConditions[0].objectContextSHA256='stale';await assert.rejects(()=>buildSharedTreeConnectorThermal(staleLoss),/missing or stale connector condition/);
+ const duplicate=structuredClone(request);duplicate.ductConditions.push(duplicate.ductConditions[0]);await assert.rejects(()=>buildSharedTreeConnectorThermal(duplicate),/duplicate connector condition/);
+ const staleInterface=structuredClone(request);staleInterface.interfaceInputSHA256='stale';await assert.rejects(()=>buildSharedTreeConnectorThermal(staleInterface),/stale interface input/);
+ console.log('shared connector thermal',JSON.stringify({rooms:r.roomRows.length,connectors:budget.rows.length,totalDryAirKgS:r.totalDryAirKgS,outdoorFraction:r.outdoorFraction,coolingW:r.thermalDuty.thermal.coolingW,revisedOutdoorFraction:z.results.outdoorFraction,revisedCoolingW:z.results.thermalDuty.thermal.coolingW}));
+
+});
+
+import {buildSharedTreeConnectorThermal} from '../../dist/core/hvac/air-loop-connector-pressure.js';

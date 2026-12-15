@@ -1,0 +1,101 @@
+{
+  "schema": "tensorarchitect.wp012-shared-tree-connector-pressure-evidence/1",
+  "date": "2026-12-16",
+  "baseline": "fb9d8c6f74341a52f3fb86fef782ea1077e797f7",
+  "claimIssue": 53,
+  "claimComment": 7752779029,
+  "scope": "public synthetic loss preparation; full 44-room direct thermal integration regression added but not executed in this V8 run",
+  "actual": {
+    "sixRows": 6,
+    "baseOutdoorFraction": 0.5482245433688747,
+    "revisedOutdoorFraction": 0.21765957051460819,
+    "mixedSpecificVolumeM3PerKgDryAir": 0.8838719038983284,
+    "rows": [
+      {
+        "objectId": "collector-exhaust",
+        "interfaceId": "collector-exhaust",
+        "lossK": 44.11815281832506,
+        "lengthM": 1,
+        "innerAreaM2": 0.0504,
+        "hydraulicDiameterM": 0.2191304347826087,
+        "moistDensityKgM3": 1.1718226597458565
+      },
+      {
+        "objectId": "collector-recirc",
+        "interfaceId": "collector-recirc",
+        "lossK": 86.22261401423695,
+        "lengthM": 3,
+        "innerAreaM2": 0.0504,
+        "hydraulicDiameterM": 0.2191304347826087,
+        "moistDensityKgM3": 1.1718226597458565
+      },
+      {
+        "objectId": "recirc-mixer",
+        "interfaceId": "recirc-mixer",
+        "lossK": 86.22261401423695,
+        "lengthM": 3,
+        "innerAreaM2": 0.0504,
+        "hydraulicDiameterM": 0.2191304347826087,
+        "moistDensityKgM3": 1.1718226597458565
+      },
+      {
+        "objectId": "outdoor-mixer",
+        "interfaceId": "outdoor-mixer",
+        "lossK": 42.70938487376133,
+        "lengthM": 1,
+        "innerAreaM2": 0.0504,
+        "hydraulicDiameterM": 0.2191304347826087,
+        "moistDensityKgM3": 1.1344043615101769
+      },
+      {
+        "objectId": "mixer-coil",
+        "interfaceId": "mixer-coil",
+        "lossK": 43.33029909075809,
+        "lengthM": 1,
+        "innerAreaM2": 0.0504,
+        "hydraulicDiameterM": 0.2191304347826087,
+        "moistDensityKgM3": 1.1508964696959245
+      },
+      {
+        "objectId": "coil-fan",
+        "interfaceId": "coil-fan",
+        "lossK": 45.944169291958126,
+        "lengthM": 1,
+        "innerAreaM2": 0.0504,
+        "hydraulicDiameterM": 0.2191304347826087,
+        "moistDensityKgM3": 1.2203234999710544
+      }
+    ],
+    "negativeCases": [
+      {
+        "name": "missing",
+        "error": "missing or stale connector condition coil-fan"
+      },
+      {
+        "name": "duplicate",
+        "error": "duplicate connector condition"
+      },
+      {
+        "name": "stale",
+        "error": "missing or stale connector condition collector-exhaust"
+      },
+      {
+        "name": "missing geometry",
+        "error": "all six connector centerlines required"
+      },
+      {
+        "name": "unmapped",
+        "error": "unmapped connector condition"
+      }
+    ]
+  },
+  "reference": "Explicit six lengths 1/3/3/1/1/1 m; 0.30x0.20 m, 0.01 m wall; independently evaluated Darcy/local coefficient and external versus recirculation pressure closure; localK first path 0.1 to 10.1",
+  "execution": "V8 actual refactored preparation and fixed-branch production-data validators/canonical hash, psychrometric state and mixing; standard SHA-256 substitute for unavailable WebCrypto, abc known-vector verified. No fake pressure or thermal solver used; whole fan/coil integration not executed. Native git DNS failed. Root CI pending.",
+  "reproduce": "node --test tests/hvac/single-fan-air-loop.test.mjs",
+  "limitations": [
+    "fixed sourced Darcy/local coefficients",
+    "centerlines only, no actual port fit or installation",
+    "no control or dynamic feedback",
+    "real project not processed"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "tensorarchitect.public-synthetic-verification/1",
+  "base": "a95cc020b3be20508f407ced9c8232b580f1f818",
+  "claim": 7749796672,
+  "scope": "Straight segment geometry projection from verified pressure and thermal schedules. Independent 3-4-12 rectangle and 5m circle reference; not a pressure solve, port qualification or construction quantity.",
+  "execution": "V8 actual edited production module and production csv function; existing 44-room projection and new geometry reference passed. Initial orchestration parse error fixed before source writes; branch created but commit metadata lacked tree field; no source committed in that attempt. Node full regression not executed in this turn; native git DNS failure.",
+  "reference": {
+    "rectangular": {
+      "objectId": "duct-a",
+      "objectSHA256": "synthetic-geometry-reference",
+      "path": "supply-tree",
+      "levelId": "L03",
+      "buildingId": "B",
+      "systemId": "supply",
+      "geometryStatus": "straight-segment-reference",
+      "section": "rectangle",
+      "outerWidthM": 0.4,
+      "outerHeightM": 0.3,
+      "startXM": 101,
+      "startYM": -18,
+      "startZM": 10,
+      "endXM": 104,
+      "endYM": -14,
+      "endZM": 22,
+      "lengthM": 13,
+      "wallThicknessM": 0.01,
+      "innerAreaM2": 0.1064,
+      "grossOuterLateralAreaM2": 18.2,
+      "reason": null
+    },
+    "circular": {
+      "objectId": "duct-a",
+      "objectSHA256": "synthetic-revised",
+      "path": "supply-tree",
+      "levelId": "L03",
+      "buildingId": "B",
+      "systemId": "supply",
+      "geometryStatus": "straight-segment-reference",
+      "section": "circle",
+      "outerDiameterM": 0.2,
+      "startXM": 101,
+      "startYM": -18,
+      "startZM": 10,
+      "endXM": 101,
+      "endYM": -18,
+      "endZM": 15,
+      "lengthM": 5,
+      "wallThicknessM": 0.01,
+      "innerAreaM2": 0.02544690049407733,
+      "grossOuterLateralAreaM2": 3.141592653589793,
+      "reason": null
+    },
+    "invalid": "Unsupported or invalid hollow cross-section",
+    "geometryRows": 1,
+    "priorProjectionDuctRows": 93
+  },
+  "limits": [
+    "No fittings, insulation, supports, waste, surveyed coordinate, installation or official quantity acceptance; do not sum repeated condition rows",
+    "No six connector port validation yet",
+    "Synthetic inputs only"
+  ]
+}

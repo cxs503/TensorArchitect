@@ -1,0 +1,60 @@
+{
+  "date": "2026-12-16",
+  "base": "5a429bf491345bcd3deea1efb77f670ec1bdc474",
+  "implementation": "shared legacy centerline validation extracted; direct shared-tree role mapping",
+  "actualExecution": "V8 actual extracted production geometry and production validators, independent SHA256 self-test; no full Node shared-tree adapter run",
+  "reference": {
+    "interfaces": 6,
+    "connected": true,
+    "maxAbsoluteError": 0,
+    "missingIsolated": true,
+    "staleRejected": true,
+    "reverseDisconnected": true,
+    "rows": [
+      {
+        "id": "collector-exhaust",
+        "lengthM": 1,
+        "areaM2": 0.0504,
+        "gapM": 0
+      },
+      {
+        "id": "collector-recirc",
+        "lengthM": 3,
+        "areaM2": 0.0504,
+        "gapM": 0
+      },
+      {
+        "id": "recirc-mixer",
+        "lengthM": 3,
+        "areaM2": 0.0504,
+        "gapM": 0
+      },
+      {
+        "id": "outdoor-mixer",
+        "lengthM": 1,
+        "areaM2": 0.0504,
+        "gapM": 0
+      },
+      {
+        "id": "mixer-coil",
+        "lengthM": 1,
+        "areaM2": 0.0504,
+        "gapM": 0
+      },
+      {
+        "id": "coil-fan",
+        "lengthM": 1,
+        "areaM2": 0.0504,
+        "gapM": 0
+      }
+    ]
+  },
+  "priorExactCI": {
+    "run": 49647576225,
+    "passed": 2696,
+    "failed": 1,
+    "geometryTest": 1405,
+    "soleFailure": "structural/reviewed-coupled-member-demands.test.mjs:309 signed zero"
+  },
+  "limitations": "No physical port orientation/section, external ports, connector pressure, full shared-tree adapter execution or engineering acceptance. New Node test pending."
+}
