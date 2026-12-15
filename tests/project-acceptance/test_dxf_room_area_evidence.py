@@ -104,6 +104,57 @@ class RoomAreas(unittest.TestCase):
         d=self.manifest(); d['levels'][1]['frameId']='wrong'
         with self.assertRaisesRegex(ValueError,'frame binding mismatch'): self.inspect(d)
 
+    def test_adjacent_source_witnesses_edit_and_isolation(self):
+        before=self.inspect(self.manifest())
+        contacts=before['roomContacts']
+        self.assertEqual(len(contacts),2)
+        for contact in contacts:
+            self.assertEqual(contact['roomIds'],['R1','R2'])
+            self.assertEqual(contact['kind'],'outer-edge-contact')
+            self.assertEqual(contact['outerContactLengthM'],6)
+            self.assertEqual(contact['holeContactLengthM'],0)
+            self.assertFalse(contact['physicalConnectivityConfirmed'])
+            self.assertTrue(all(any(edge['contactLengthM']==6 for edge in side) for side in contact['sourceEdges']))
+        self.assertEqual({c['levelId'] for c in contacts},{'F1','F2'})
+        doc=ezdxf.readfile(self.source)
+        doc.entitydb[self.items[0][0][-1]].set_points([(0,0),(8000,0),(8000,5000),(0,5000)])
+        edited=self.root/'adjacent-edited.dxf'; doc.saveas(edited,fmt='bin')
+        ezdxf.readfile(edited)
+        with self.assertRaises(ValueError): self.inspect(self.manifest(),edited)
+        after=self.inspect(self.manifest(edited),edited)
+        self.assertEqual([c['outerContactLengthM'] for c in after['roomContacts']],[5,6])
+        self.assertEqual(after['consistentRoomCount'],3)
+        doc=ezdxf.readfile(self.source)
+        doc.entitydb[self.items[1][0][0]].dxf.insert=(8000,6000,0)
+        point=self.root/'point.dxf'; doc.saveas(point)
+        data=self.manifest(point); data['levels'][0]['planRegion']=[-1,-1,17,13]
+        result=self.inspect(data,point)
+        self.assertEqual(result['roomContacts'][0]['kind'],'point-or-subtolerance-contact')
+        self.assertEqual(result['roomContacts'][0]['outerContactLengthM'],0)
+        doc.entitydb[self.items[1][0][0]].dxf.insert=(8001,6000,0)
+        gap=self.root/'gap.dxf'; doc.saveas(gap)
+        data=self.manifest(gap); data['levels'][0]['planRegion']=[-1,-1,17,13]
+        self.assertEqual([c['levelId'] for c in self.inspect(data,gap)['roomContacts']],['F2'])
+
+    def test_hole_contact_not_outer_adjacency(self):
+        doc=ezdxf.readfile(self.source)
+        outer,hole,area,name,number=self.items[1]
+        doc.entitydb[outer[0]].dxf.insert=(1000,1000,0)
+        doc.entitydb[outer[-1]].set_points([(0,0),(1000,0),(1000,1000),(0,1000)])
+        doc.entitydb[hole[-1]].set_points([(100,100),(300,100),(300,300),(100,300)])
+        for path,position in [(area,(500,500,0)),(name,(500,700,0)),(number,(700,700,0))]:
+            doc.entitydb[path[-1]].dxf.insert=position
+        doc.entitydb[area[-1]].dxf.text='0.96 m²'
+        edited=self.root/'hole-contact.dxf'; doc.saveas(edited)
+        result=self.inspect(self.manifest(edited),edited)
+        contact=result['roomContacts'][0]
+        self.assertEqual(contact['kind'],'hole-edge-contact')
+        self.assertEqual(contact['outerContactLengthM'],0)
+        self.assertEqual(contact['holeContactLengthM'],4)
+        self.assertTrue(any(e['ringIndex']==1 and e['contactLengthM']==1 for e in contact['sourceEdges'][0]))
+        self.assertFalse(contact['physicalConnectivityConfirmed'])
+        self.assertEqual(result['consistentRoomCount'],4)
+
     def test_literal_scope(self):
         for text in ('47','47 ft2','~47 m²','47.00 m² extra','0 m²','47,0 m²'):
             with self.subTest(text=text), self.assertRaises(ValueError): areas.literal_area(text)
