@@ -1,0 +1,27 @@
+{
+  "combinedSHA256": "bbe91c6c573c3d7215e31b93c625efc5a870abe5352a3110627822ec4d85ab45",
+  "sourceReceiptSHA256": "3f9bad87b608bc88ae120c66f435c6a55c96d004be9abf9cf075f4c895b975e5",
+  "bars": 3424,
+  "hosts": 160,
+  "trialEndpoints": 308,
+  "blockedEndpoints": 76,
+  "unapprovedEndpoints": 384,
+  "addedLengthMm": 36960.0,
+  "nominalLengthMm": 6158305.098255426,
+  "cadChordLengthMm": 6157789.799207763,
+  "nominalMassKg": 8396.591157050929,
+  "maxCadErrorMm": 0.0,
+  "editMaxErrorMm": 0.0,
+  "editedId": "C0001",
+  "engineeringApproved": false,
+  "adoptionAllowed": false,
+  "readyForConstruction": false,
+  "realProjectCoverageDenominator": null,
+  "limitations": "Fixed synthetic candidate only; hoop chords vs analytic arc lengths, no fabrication bends/hooks/splices, independent IFC or structural reanalysis. Review CAD deliberately translated one bar and is not a design revision.",
+  "files": {
+    "review.dxf": "77c44a7b5fc514a55f8e9c719f707e23c83617c91b8e716c3ffc21ba0233944a",
+    "combined.dxf": "0cbf7b3d6b4dd5ae52841c3784a652fca1254fef34eb806db488d587b7d79768",
+    "quantity.csv": "26df4f4fc87dd4b01beaffbe4dcfef2bbccd91fc6900b498f1b1c92c3b700a9f",
+    "combined.json": "bbe91c6c573c3d7215e31b93c625efc5a870abe5352a3110627822ec4d85ab45"
+  }
+}

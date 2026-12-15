@@ -1,0 +1,41 @@
+{
+  "candidateSHA256": "bc71781e684c5ad454bddda6865d650d2332253051f926957b1468d79711e943",
+  "analysisSHA256": "89bb45289ea955e20a1cf226fe9fd139e0b6b1feaa23fd12d990a23f7773472b",
+  "sourceReceiptSHA256": "3972253dd0b92ce4d6f3826fbe1886665209ee77c49c04ed53bcac8fff031ea4",
+  "sectionRowsChecked": 6240,
+  "endpoints": 384,
+  "forceRows": 1152,
+  "nodesWithEndpoints": 68,
+  "levels": [
+    0.0,
+    3600.0,
+    7200.0,
+    10800.0,
+    14400.0
+  ],
+  "maximumTipToSectionMm": 20.0,
+  "maximumTensionN": 4417.623084682976,
+  "maximumCompressionN": 977.4002428760896,
+  "maximumIndependentForceDifferenceN": 2.7284841053187847e-12,
+  "cadLines": 384,
+  "allAnchorageUnresolved": true,
+  "adoptionAllowed": false,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "realProjectCoverageDenominator": null,
+  "limitations": "Elastic equivalent rectangular steel patch force at analysis terminal SECTION, not actual bar tip or bond demand proof. No bond/anchorage, splice, joint transfer, stock, wall/slab/foundation or code approval. DXF review marks, not construction drawings.",
+  "files": {
+    "endpoints.csv": "1014b20700166dd284dffb7031fb18d75056e43fa196cb38a1c11eb1cf6af870",
+    "level-0-review.dxf": "4af03164dd8292f5a67f1f867877e18b6e0eb8712e121faa9e18d2058cbe4e59",
+    "level-0.dxf": "5e0e828fddfa75b6f1ce8479afbda50299add26ef7c429dfd2012630b10805e7",
+    "level-10800-review.dxf": "3a89de575f7d82ebb30cb530815899ded00dcc22708cfee5d829b3cb04900809",
+    "level-10800.dxf": "3f6b7b93edbbc8ee29ef9426b7363cac03d077b52c7df35494f3d6ca33a517f3",
+    "level-14400-review.dxf": "84c5ce37ce04af37f511c7508c1ef81a1cb9a07886283866624a14de291fb07a",
+    "level-14400.dxf": "a4b0b22963bbba664f1e3f174254c75df3fc971cac39e353d5fbbe8d31849294",
+    "level-3600-review.dxf": "b01fe8bc6e4a9b886b4235338427bc0c1a3e42d012d5f1f0b69a35f28cb5d98a",
+    "level-3600.dxf": "020b8c9525e372aece650321cf0ae2dde8b02acf9c4eb00bc89837bb31f1baa5",
+    "level-7200-review.dxf": "102862ebc0bbd94a442cb06aa3c6c72fd7952828c6fdbaf14d93eaef2a3fd48b",
+    "level-7200.dxf": "3f29d2531b120106f7ddf5c61672f2725de271675bc67ddca3528aa0c9a3d7b3",
+    "section-forces.csv": "c185e3a23306d99dcee2922d91d3b0e0d5000d696ca0701d92abfb5dedee6f7d"
+  }
+}
