@@ -259,6 +259,8 @@ jobs:
           python -m unittest discover -s tests -p test_production_dwg.py -v
           python -m unittest discover -s tests -p test_package_native_dwg_runtime.py -v
           python -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v
+      - name: Verify independent IFC review-quantity receiving
+        run: python tests/project-acceptance/test_ifc_review_quantity_receive.py
       - name: Execute recovered circular fitting STEP and DXF regression
         env:
           TA_FITTING_BASE: ${{ github.workspace }}/scripts/project-acceptance/circular_fitting_public_base.json
