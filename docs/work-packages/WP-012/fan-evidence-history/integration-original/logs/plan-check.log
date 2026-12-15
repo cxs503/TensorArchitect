@@ -1,0 +1,16 @@
+
+> tensorarchitect@0.22.0 plan:check
+> node scripts/verify-platform-plan.mjs
+
+{
+  "planId": "TA-ENGINEERING-2026-12",
+  "baseline": "6ffcc31c35ef07768b667877e1d637bf377262e8",
+  "requirements": 36,
+  "capabilities": 26,
+  "scenarios": 18,
+  "workPackages": 18,
+  "routes": 16,
+  "prChecked": false,
+  "changedFilesChecked": null,
+  "boundary": "Planning contract verified; evidence contents, scientific correctness, engineering acceptance and deployment are not certified by this check."
+}

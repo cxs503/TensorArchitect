@@ -1,0 +1,2149 @@
+TAP version 13
+# max component normalized error 1.7053025658242404e-13
+# synthetic currents A 1711.7113499244238 667.6797738341978 729.2744498711122 2152.7477684068995
+# synthetic clearing s 0.11684212995890375
+# loop {"referenceQ":0.010954451150103323,"referenceP":294300.00000000006,"referenceVolume":19.71801207018598,"actualQ":0.010954451149856537,"actualP":294300.00000265206,"volume":19.718012070274824,"continuity":1.480716591006903e-13,"energy":1.7763568394002505e-15,"globalMass":-2.961433182013806e-13}
+# alternative {"flow":0.005786780882041469,"volume":41.66482235323087,"continuity":4.380259176206547e-13,"energy":2.220446049250313e-16}
+# pump {"referenceQ":0.007013498739246386,"referenceP":354750.85912266443,"referenceVolume":25.24859546128699,"actualQ":0.007013498739246386,"actualP":354750.8591226643,"volume":25.24859546128699,"continuity":8.673617379884035e-19,"energy":1.7763568394002505e-15,"globalMass":8.673617379884035e-19}
+# retained pump failure {"flow":0.007013498739246386,"maximum":0.0065,"status":"fail"}
+# under-delivery {"actualWithdrawal":19.718012069741754,"requiredVolume":36,"availableVolume":25}
+# synthetic mL ledger {"demand":35000000,"refill":7500000,"delivered":27500000,"flowShortfall":2500000,"storageShortfall":5000000,"firstFlowShortfallS":1000,"firstStorageShortfallS":1250,"residualMl":0}
+# independent cases=300 complete=26 overflow=261 flowLimited=269 storageLimited=112 maxTimeError=2.197554852866289e-16
+# invalid inputs rejected=25
+# supply-zero {"pressurePa":57.14285714285715,"flows":[2.9277002188455996],"openingFlows":[-2.9277002188455996],"diagnostics":{"lowResidualM3S":14.486832980505138,"highResidualM3S":-7.745966692414834,"flowResidualM3S":0,"massResidualKgS":0,"maxPressureResidualPa":1.4210854715202004e-14,"boundaryPowerW":0,"fanAirPowerW":794.6614879723771,"ductDissipationW":627.3643326097714,"openingDissipationW":167.29715536260574,"energyResidualW":0,"normalizedEnergyResidual":0},"status":"pass-given-inputs","reference":{"pressurePa":57.142857142857146,"flowM3S":2.9277002188455996}}
+# supply-shifted {"pressurePa":52.71428571428571,"flows":[3.0178043106110866],"openingFlows":[-3.0178043106110866],"diagnostics":{"lowResidualM3S":14.287087810503355,"highResidualM3S":-7.984359711335657,"flowResidualM3S":0,"massResidualKgS":0,"maxPressureResidualPa":9.947598300641403e-14,"boundaryPowerW":75.44510776527716,"fanAirPowerW":794.8680996698845,"ductDissipationW":687.0893742909168,"openingDissipationW":183.2238331442445,"energyResidualW":3.410605131648481e-13,"normalizedEnergyResidual":1.9594124865113986e-16},"status":"pass-given-inputs","reference":{"pressurePa":52.714285714285715,"flowM3S":3.017804310611087}}
+# exhaust-zero {"pressurePa":-57.14285714285715,"flows":[2.9277002188455996],"openingFlows":[2.9277002188455996],"diagnostics":{"lowResidualM3S":7.745966692414834,"highResidualM3S":-14.486832980505138,"flowResidualM3S":0,"massResidualKgS":0,"maxPressureResidualPa":1.4210854715202004e-14,"boundaryPowerW":0,"fanAirPowerW":794.6614879723771,"ductDissipationW":627.3643326097714,"openingDissipationW":167.29715536260574,"energyResidualW":0,"normalizedEnergyResidual":0},"status":"pass-given-inputs","reference":{"pressurePa":-57.142857142857146,"flowM3S":2.9277002188455996}}
+# exhaust-shifted {"pressurePa":-61.57142857142857,"flows":[2.834733547569204],"openingFlows":[2.834733547569204],"diagnostics":{"lowResidualM3S":7.5,"highResidualM3S":-14.682458365518544,"flowResidualM3S":0,"massResidualKgS":0,"maxPressureResidualPa":1.4210854715202004e-14,"boundaryPowerW":-70.8683386892301,"fanAirPowerW":792.2067860617508,"ductDissipationW":569.4777216098847,"openingDissipationW":151.86072576263592,"energyResidualW":5.684341886080802e-14,"normalizedEnergyResidual":3.587662960032836e-17},"status":"pass-given-inputs","reference":{"pressurePa":-61.57142857142857,"flowM3S":2.834733547569204}}
+# mixed {"pressurePa":-2.849025914572004,"flows":[3.367347926756363,2.5697809930295032],"openingFlows":[1.6350860796297277,-2.4326530133565876],"diagnostics":{"lowResidualM3S":18.952762804971023,"highResidualM3S":-21.080727557296264,"flowResidualM3S":-4.440892098500626e-16,"massResidualKgS":-5.329070518200751e-16,"maxPressureResidualPa":2.1316282072803006e-14,"boundaryPowerW":141.1921584766451,"fanAirPowerW":1218.8227012515324,"ductDissipationW":1272.7569363330963,"openingDissipationW":87.25792339508139,"energyResidualW":-1.8474111129762605e-13,"normalizedEnergyResidual":6.791878411334041e-17},"status":"pass-given-inputs","reference":{"pressurePa":-2.8490259145720063,"flows":[3.367347926756363,2.5697809930295032]}}
+# open-door {"pressurePa":7.272727272727274,"flows":[3.1333978072025612],"openingFlows":[-3.1333978072025612],"diagnostics":{"lowResidualM3S":33.46049894151541,"highResidualM3S":-23.2379000772445,"flowResidualM3S":0,"massResidualKgS":0,"maxPressureResidualPa":2.220446049250313e-14,"boundaryPowerW":0,"fanAirPowerW":791.89508218392,"ductDissipationW":769.1067344951741,"openingDissipationW":22.788347688745905,"energyResidualW":-7.460698725481052e-14,"normalizedEnergyResidual":4.7106611048181015e-17},"status":"fail","reference":null}
+# endpoint {"pressurePa":100,"flows":[2],"openingFlows":[-2],"diagnostics":{"lowResidualM3S":0,"highResidualM3S":-2.8284271247461903,"flowResidualM3S":0,"massResidualKgS":0,"maxPressureResidualPa":0,"boundaryPowerW":0,"fanAirPowerW":320,"ductDissipationW":120,"openingDissipationW":200,"energyResidualW":0,"normalizedEnergyResidual":0},"status":"pass-given-inputs","reference":{"pressurePa":100,"flowM3S":2}}
+# critical {"current":1000,"energy":500000,"capacity":250000,"section":7.0710678118654755}
+# dense reference max relative error 5.667195073975941e-16
+# 250 reference cases; max normalized error 1.1368683772161603e-13
+# 250 reference cases; max normalized error 6.565997044477698e-16
+# 250 manufactured references; max normalized error 3.637978807091713e-12
+# coupled analytic example {"q":2.4891129131546115,"p":58.51478478075646,"terminal":[0.8297043043848707,1.6594086087697415],"air":145.64990640824388,"shaft":585.1478478075646,"residual":{"flowM3S":0,"pressurePa":-7.105427357601002e-15,"powerW":-5.684341886080802e-14,"maxNormalized":3.9027432466369656e-16}}
+# 250 coupled references; max normalized error 5.684341886080802e-14
+# {"independentCases":300,"passed":156,"failed":144,"maxNormalizedError":2.275957200481571e-15}
+# {"invalidCases":24}
+# 128 independent references max normalized error 1.4210854715202004e-14
+# interior fixture {"endpoints":[0.0024999999999995026,0.0024999999999995026],"minimum":-0.009375000000000355,"timeS":100.00000000000564}
+# {"independentCases":128,"pass":93,"fail":35,"maxNormalizedError":7.105427357601002e-15,"maxScanGapM":0.0003453612856125221}
+# invalid cases 15
+# {"heterogeneousCases":160,"maxError":4.2381769062057515e-16,"maxResidual":3.006142343600424e-15}
+# {"nearShutoffCases":108,"maxRelativeError":2.220446049250313e-16}
+# {"cases":128,"maxFlowError":5.551115123125783e-17,"maxVolumeError":2.4072247045399502e-14,"maxMassResidual":1.4210854715202004e-14}
+# {"maxQ":8.326672684688674e-17,"maxV":4.268807529683727e-13,"maxMass":2.842170943040401e-14}
+# synthetic {"peak":{"timeS":281.2957945393233,"flowM3S":0.09660917830792959,"pumpHeadM":9.333333333333334,"hydraulicW":8845.536365874033,"shaftW":11056.920457342541,"motorInputW":12285.467174825046,"totalRunningW":12335.467174825046},"energy":{"hydraulicWh":718.2234896719957,"shaftWh":897.7793620899946,"motorInputWh":997.5326245444385,"pumpLossWh":179.5558724179989,"motorLossWh":99.75326245444387,"auxiliaryWh":4.166666666666667,"totalRunningWh":1001.6992912111051,"residualWh":-3.8191672047105385e-14},"deliveredM3":32.05999867689427}
+# independentCases=128 maxNormalizedError=9.947598300641403e-14
+# invalidInputs=15
+# peakBoundary {"endpointW":12331.272391208799,"limitW":12333.369783016922,"peakW":12335.467174825046}
+# {"maxQ":1.3877787807814457e-17,"maxMargin":3.552713678800501e-15,"maxLevel":7.993605777301127e-15}
+# {"interiorFlow":0.06122771832138656,"interiorTime":100.00000000000036,"endpointGap":0.025519031141866932,"endpointMargins":[0.012759515570937907,0.012759515570937907],"worstMargin":-0.012759515570934354}
+# {"analyticMinimum":5.748726771298797,"denseMinimum":5.748726771298804,"denseDifference":7.105427357601002e-15}
+# {"cases":128,"maxEnergyDifferenceKWh":7.105427357601002e-15,"maxThermalResidualKW":0}
+# sample {"hydraulicWh":150,"electricWh":297.75000000000006,"lossWh":147.75000000000006,"peakElectricW":296.25000000000006}
+# {"maxWh":8.526512829121202e-14,"residualWh":4.263256414560601e-14}
+# {"sample":3.2766666666666664,"heat":9.5,"source":6.333333333333334}
+# {"maxCOP":8.881784197001252e-16,"maxEnergy":1.7763568394002505e-15,"maxResidual":0}
+# {"example":{"model":"rigid-circuit-uniform-liquid-polytropic-bladder","input":{"basis":"rigid-circuit-uniform-liquid-polytropic-bladder","circuit":{"coldVolumeM3":2,"source":"public synthetic input"},"liquid":{"coldDensityKgM3":998,"hotDensityKgM3":972,"source":"public synthetic input"},"gas":{"prechargeAbsPa":200000,"coldAbsPa":250000,"polytropicExponent":1.2,"source":"public synthetic input"},"limits":{"maximumHotAbsPa":400000,"minimumColdReserveM3":0.01,"source":"public synthetic input"},"vessel":{"nominalVolumeM3":0.3,"source":"public synthetic input"}},"minimumPressureVolumeM3":0.2022280304772909,"minimumReserveVolumeM3":0.05893191298047146,"minimumNominalVolumeM3":0.2022280304772909,"coldLiquidM3":0.05090620426650878,"coldGasM3":0.24909379573349122,"totalColdLiquidM3":2.050906204266509,"expandedLiquidM3":0.054859630978322256,"hotLiquidM3":0.10576583524483103,"hotGasM3":0.19423416475516897,"hotAbsPa":336964.96951813117,"coldMassKg":2046.8043918579758,"hotMassKg":2046.8043918579756,"massResidualKg":-2.2737367544323206e-13,"volumeResidualM3":0,"gasResidualPa":2.9103830456733704e-11,"balanced":true,"status":"pass-given-inputs","usableSelection":true,"sourceEvidenceVerified":false,"regulatoryComplianceChecked":false,"engineeringApproved":false,"readyForConstruction":false}}
+# {"cases":128,"maxSize":5.10702591327572e-15,"maxPressure":1.3969838619232178e-9,"maxMass":1.8189894035458565e-12}
+# synthetic example {"run":[250000,450000,200000,300000],"off":[250000,250000,50000,250000],"runningReferenceRange":[110000,300000],"offReferenceRange":[260000,500000]}
+# independent references {"cases":128,"maxP":2.3283064365386963e-10,"maxHead":1.4210854715202004e-14,"maxInterval":2.3283064365386963e-10,"maxResidual":1.6431300764452317e-14}
+# invalid inputs=20
+# {"sample":{"outletC":15.038615692131406,"rh":0.8501845885414842,"coolingW":31180.193137406033,"condensateKgS":0.005096284193231588}}
+# {"maxT":1.7763568394002505e-14,"maxQ":2.9103830456733704e-11,"maxW":5.204170427930421e-18,"maxEnergy":4.001776687800884e-11}
+# {"calculated":847,"blocked":153}
+# {"maxHeatError":1.8189894035458565e-11,"maxFlowError":1.609823385706477e-15,"maxResidual":1.0913936421275139e-11}
+# {"waterMassFlowKgS":0.12217270094991363,"heatW":20000,"airOutletC":35,"waterOutletC":21.023168638491754}
+# {"maxTemperatureErrorC":1.8758328224066645e-12,"maxEnergyResidualW":5.4569682106375694e-12}
+# {"extremePass":830,"extremeNumericalBlocked":170}
+# {"coil":11.100564829719175,"coolingW":46658.40146595423,"reheatW":13357.39831766359,"condensateKgS":0.009359824486284212,"netW":33735.302383240654}
+# {"maxT":4.440892098500626e-15,"maxQ":8.731149137020111e-11,"maxH":2.1827872842550278e-11,"maxC":2.7755575615628914e-17,"maxE":5.093170329928398e-11}
+# {"ok":299,"blocked":701}
+# {"cases":128,"maxEnergy":1.4210854715202004e-14,"maxCarbon":7.993605777301127e-15,"maxBalance":7.105427357601002e-15}
+# synthetic {"cold":250000,"hot":336964.96951813117,"minimumVolume":0.2022280304772909,"cases":[{"id":"cold:specified-flow","status":"pass-given-inputs","high":200700.6012024048,"maximum":450400.80160320643},{"id":"cold:pump-off","status":"fail","high":50400,"maximum":250000},{"id":"hot:specified-flow","status":"pass-given-inputs","high":296885.9571724522,"maximum":542726.2863905592},{"id":"hot:pump-off","status":"pass-given-inputs","high":142564.96951813117,"maximum":336964.96951813117}]}
+# independent {"cases":128,"maxPressure":3.4924596548080444e-10,"maxHot":3.4924596548080444e-10,"maxPump":5.820766091346741e-11,"maxMass":4.547473508864641e-13,"maxResidual":9.769962616701378e-15}
+# invalid inputs=20
+# reference {"cases":128,"maxV":1.1368683772161603e-13,"maxI":2.1316282072803006e-14,"maxP":7.275957614183426e-12,"maxQ":7.275957614183426e-12,"maxLoss":1.1368683772161603e-12,"maxKVL":1.1368683772161603e-13}
+# nominal {"receivingLineVoltageV":381.65000609062076,"receivingVoltageFraction":0.9541250152265519,"lineCurrentA":47.838119460609704,"currentPhasorA":{"real":45.38322494242568,"imag":-15.127741647475226},"sendingPhaseVoltagePhasorV":{"real":230.93515290587487,"imag":1.5127741647475226},"receivingPhaseVoltageV":220.34573375264222,"sendingRealPowerW":31373.091404116534,"sendingReactivePowerVar":10686.545702058269,"sendingApparentVA":33143.22137773018,"realLossW":1373.0914041165393,"reactiveAbsorptionVar":686.5457020582696,"voltageResidualV":0,"realResidualW":-5.002220859751105e-12,"reactiveResidualVar":-6.821210263296962e-13,"linearVoltageV":382.5}
+# invalid 18
+# stress {"loadW":38000,"linearVoltageV":400,"exactVoltageV":324.0061604253746,"exactCurrentA":67.71263299562744,"sourceVA":46912.688265076606}
+# synthetic {"ledger":{"airHeatKWh":10,"additionalHeatKWh":1,"heatPumpHeatKWh":11,"pumpElectricKWh":0.005837378278293625,"heatPumpElectricKWh":3.508558187435633,"electricKWh":3.5143955657139268,"thermalResidualKWh":0,"electricResidualKWh":0},"waterFlow":0.06964198646026665,"coilReturn":15.647957228035459,"referenceReturn":12.212752950839004}
+# independent {"cases":128,"maxFlow":2.7755575615628914e-17,"maxAir":1.7763568394002505e-15,"maxSource":3.552713678800501e-15,"maxElectric":1.7763568394002505e-15,"maxThermalResidual":2.1094237467877974e-15,"maxElectricResidual":0,"maxReturn":1.4210854715202004e-14}
+# invalid mutations 21
+# long series {"hours":8760,"electricKWh":15443.422577826223,"airHeatKWh":43800,"heatPumpHeatKWh":48180}
+# long series {"hours":8784,"electricKWh":15485.733324614786,"airHeatKWh":43920,"heatPumpHeatKWh":48312}
+# manufactured {"cases":128,"maxV":3.808509063674137e-12,"maxI":1.2967404927621828e-13,"maxResidual":2.068135317695832e-14}
+# nominal {"certificate":{"alpha":0.03219956091966699,"rho":0.033309053997902155,"lipschitz":0.03445677663130805},"voltages":[["a",389.0084456422764],["b",387.1484744980138],["c",386.8368639646789]],"currents":[["sa",47.58908962422712],["ab",12.297484296866731],["ac",18.878675001535093]],"sendingW":30915.747257828592,"lossW":915.7472578286294,"residual":1.1951262879524613e-15,"iterations":9}
+# invalid 18
+# review manufactured {"cases":128,"maxV":3.410605131648481e-12,"maxI":1.1013412404281553e-13,"maxP":6.548361852765083e-11,"maxQ":6.366462912410498e-11,"maxResidual":1.9468185713044973e-14,"iterations":7}
+# review 500-node {"maxV":1.9326762412674725e-12,"maxI":9.237055564881302e-14,"maxP":2.546585164964199e-11,"maxQ":2.1827872842550278e-11,"maxResidual":9.695150539704522e-15,"iterations":7,"elapsedMs":9.291531000000305,"minimumVoltageV":392.62699836767865,"lossW":120.86174099999769}
+# review two-bus {"cases":64,"maxV":3.694822225952521e-12,"maxI":1.8118839761882555e-13}
+# reference {"cases":128,"maxV":7.702283255639486e-12,"maxI":5.897504706808832e-13,"maxNeutral":1.1612932837579137e-13,"maxResidual":2.4813814652997507e-14}
+# nominal {"iterations":10,"alpha":0.09707613803584486,"voltages":[{"id":"a","phaseV":[220.27905047338038,226.71879764912205,232.4857862905755],"neutralV":4.574459735937545,"vuf":0.005778837945364252},{"id":"b","phaseV":[217.46944091739795,226.99946800567707,233.16543863691777],"neutralV":5.914148410770638,"vuf":0.007480915075267655},{"id":"c","phaseV":[220.73544792314772,224.4506008670688,232.53992932292076],"neutralV":4.542555975310578,"vuf":0.005620252784651956}],"currents":[{"id":"sa","A":[44.40270849050372,27.307334558867367,10.95881972266389,27.736736281478773]},{"id":"ab","A":[18.75764978134858,4.49253873446546,2.1868676350155445,15.39572711219934]},{"id":"ac","A":[2.3100138929059026,13.630668380200113,4.385500183507788,10.498417373495773]}],"neutralLossW":155.44648026073784,"lossW":539.1390349653267,"sendingW":18539.13903496506,"scalarVA":19013.838437568047,"vectorVA":19009.026999386835,"residual":3.545073391605363e-14}
+# invalid 20
+# corner {"cases":128,"maxSlackMA":0.9990957413101569}
+# nominal [{"node":"a","range":{"minMA":2386235,"maxMA":3909293,"source":"outward-rounded supplied voltage and series loop ranges for a"},"clearing":310000,"gaps":[]},{"node":"b","range":{"minMA":1210601,"maxMA":1703199,"source":"outward-rounded supplied voltage and series loop ranges for b"},"clearing":190000,"gaps":[["d1",100000]]},{"node":"c","range":{"minMA":706377,"maxMA":920623,"source":"outward-rounded supplied voltage and series loop ranges for c"},"clearing":70000,"gaps":[["d1",220000],["d2",100000]]},{"node":"d","range":{"minMA":1091505,"maxMA":1492556,"source":"outward-rounded supplied voltage and series loop ranges for d"},"clearing":130000,"gaps":[["d1",160000]]}]
+# invalid 20
+# rectangle {"cases":128,"maxError":1.7462298274040222e-10}
+# nominal [{"node":"a","loMA":1571428,"hiMA":2000000,"anchorMA":100000,"upperUS":800000,"upperI2tA2S":3199999.9999999995,"exactNumerator":"3200000000000000000000000","denominator":"1000000000000000000"},{"node":"b","loMA":916666,"hiMA":1333334,"anchorMA":100000,"upperUS":100000,"upperI2tA2S":177777.9555556,"exactNumerator":"177777955555600000000000","denominator":"1000000000000000000"},{"node":"c","loMA":916666,"hiMA":1333334,"anchorMA":100000,"upperUS":80000,"upperI2tA2S":142222.36444448,"exactNumerator":"142222364444480000000000","denominator":"1000000000000000000"}]
+# invalid 10
+# independent {"cases":128,"scenarios":512,"maxErrorUS":0}
+# nominal [{"node":"a","backup":"main","clearingUS":610000,"gapsUS":[]},{"node":"b","backup":"d1","clearingUS":310000,"gapsUS":[280000]},{"node":"c","backup":"d2","clearingUS":190000,"gapsUS":[400000,100000]},{"node":"d","backup":"d1","clearingUS":310000,"gapsUS":[280000]}]
+# invalid 15
+# Subtest: saturation pressure versus independent IAPWS-IF97 table
+ok 1 - saturation pressure versus independent IAPWS-IF97 table
+  ---
+  duration_ms: 2.83681
+  type: 'test'
+  ...
+# Subtest: dew point inverse and dry or below-range status
+ok 2 - dew point inverse and dry or below-range status
+  ---
+  duration_ms: 2.379459
+  type: 'test'
+  ...
+# Subtest: adiabatic mixture analytic and independent constituent balance
+ok 3 - adiabatic mixture analytic and independent constituent balance
+  ---
+  duration_ms: 0.753702
+  type: 'test'
+  ...
+# Subtest: cooling dry, wet, identity and condensate energy accounting
+ok 4 - cooling dry, wet, identity and condensate energy accounting
+  ---
+  duration_ms: 0.545094
+  type: 'test'
+  ...
+# Subtest: reject supersaturated mix, invalid inputs, missing sources and accessors
+ok 5 - reject supersaturated mix, invalid inputs, missing sources and accessors
+  ---
+  duration_ms: 1.50254
+  type: 'test'
+  ...
+# Subtest: saturated endpoint and identical streams preserve the validated temperature hull
+ok 6 - saturated endpoint and identical streams preserve the validated temperature hull
+  ---
+  duration_ms: 1.62999
+  type: 'test'
+  ...
+# Subtest: unequal dry-air flows use an independent sensible-energy weighted reference
+ok 7 - unequal dry-air flows use an independent sensible-energy weighted reference
+  ---
+  duration_ms: 0.472852
+  type: 'test'
+  ...
+# Subtest: six independent phase-domain complex references and boundary/KCL residuals
+ok 8 - six independent phase-domain complex references and boundary/KCL residuals
+  ---
+  duration_ms: 2.872015
+  type: 'test'
+  ...
+# Subtest: fault impedance and zero sequence sensitivity; B-C independent of Z0
+ok 9 - fault impedance and zero sequence sensitivity; B-C independent of Z0
+  ---
+  duration_ms: 0.600395
+  type: 'test'
+  ...
+# Subtest: independent inverse-current clearing time and explicit pass/fail/not-covered
+ok 10 - independent inverse-current clearing time and explicit pass/fail/not-covered
+  ---
+  duration_ms: 1.011502
+  type: 'test'
+  ...
+# Subtest: reject unsupported, unsourced, singular, non-finite or malformed cases
+ok 11 - reject unsupported, unsourced, singular, non-finite or malformed cases
+  ---
+  duration_ms: 0.414801
+  type: 'test'
+  ...
+# Subtest: symmetric loop: independent analytic Q, pressure and storage; alternative events not added
+ok 12 - symmetric loop: independent analytic Q, pressure and storage; alternative events not added
+  ---
+  duration_ms: 6.025732
+  type: 'test'
+  ...
+# Subtest: independent scalar bisection: background demand and admissible pump; retain original out-of-range fixture
+ok 13 - independent scalar bisection: background demand and admissible pump; retain original out-of-range fixture
+  ---
+  duration_ms: 1.698852
+  type: 'test'
+  ...
+# Subtest: insufficient pressure/flow cannot reduce storage floor; independent storage and supply failure
+ok 14 - insufficient pressure/flow cannot reduce storage floor; independent storage and supply failure
+  ---
+  duration_ms: 3.66839
+  type: 'test'
+  ...
+# Subtest: uncovered outlet, nonconverged and inadmissible pump never pass
+ok 15 - uncovered outlet, nonconverged and inadmissible pump never pass
+  ---
+  duration_ms: 2.289143
+  type: 'test'
+  ...
+# Subtest: reject invalid or unsupported input rather than invent fire design parameters
+ok 16 - reject invalid or unsupported input rather than invent fire design parameters
+  ---
+  duration_ms: 1.534103
+  type: 'test'
+  ...
+# Subtest: synthetic staged fire demand, guaranteed refill and flow/storage limits are separate
+ok 17 - synthetic staged fire demand, guaranteed refill and flow/storage limits are separate
+  ---
+  duration_ms: 1.149894
+  type: 'test'
+  ...
+# Subtest: exact depletion, fractional shortfall time, refill after exhaustion and overflow
+ok 18 - exact depletion, fractional shortfall time, refill after exhaustion and overflow
+  ---
+  duration_ms: 0.422461
+  type: 'test'
+  ...
+# Subtest: 300 independent one-second reference simulations
+ok 19 - 300 independent one-second reference simulations
+  ---
+  duration_ms: 15.176281
+  type: 'test'
+  ...
+# Subtest: maximum supported sequence retains exact integer ledger and one mL shortage
+ok 20 - maximum supported sequence retains exact integer ledger and one mL shortage
+  ---
+  duration_ms: 34.5224
+  type: 'test'
+  ...
+# Subtest: reject implicit credit, missing provenance, fractional/unsafe input and accessors
+ok 21 - reject implicit credit, missing provenance, fractional/unsafe input and accessors
+  ---
+  duration_ms: 1.308034
+  type: 'test'
+  ...
+# Subtest: single supply/exhaust and shifted boundary: independent closed-form reference
+ok 22 - single supply/exhaust and shifted boundary: independent closed-form reference
+  ---
+  duration_ms: 6.34078
+  type: 'test'
+  ...
+# Subtest: mixed supply/exhaust and different boundary pressures: independently solve raw constitutive equations
+ok 23 - mixed supply/exhaust and different boundary pressures: independently solve raw constitutive equations
+  ---
+  duration_ms: 0.791667
+  type: 'test'
+  ...
+# Subtest: open door sensitivity and explicit service limits do not change physical operating point
+ok 24 - open door sensitivity and explicit service limits do not change physical operating point
+  ---
+  duration_ms: 0.881004
+  type: 'test'
+  ...
+# Subtest: curve intersection, no balanced point, and exact curve endpoint are distinguished
+ok 25 - curve intersection, no balanced point, and exact curve endpoint are distinguished
+  ---
+  duration_ms: 0.569849
+  type: 'test'
+  ...
+# Subtest: reject invalid input and preserve input immutability
+ok 26 - reject invalid input and preserve input immutability
+  ---
+  duration_ms: 1.065373
+  type: 'test'
+  ...
+# Subtest: critical interior knot fails while both outer endpoints pass
+ok 27 - critical interior knot fails while both outer endpoints pass
+  ---
+  duration_ms: 0.788759
+  type: 'test'
+  ...
+# Subtest: constant, inverse-square, partial segment and one-current analytic cases
+ok 28 - constant, inverse-square, partial segment and one-current analytic cases
+  ---
+  duration_ms: 0.602188
+  type: 'test'
+  ...
+# Subtest: independent dense log grid and exact knots across four curve cases
+ok 29 - independent dense log grid and exact knots across four curve cases
+  ---
+  duration_ms: 20.560846
+  type: 'test'
+  ...
+# Subtest: independent device/duration/coverage checks prevent false thermal pass
+ok 30 - independent device/duration/coverage checks prevent false thermal pass
+  ---
+  duration_ms: 0.42097
+  type: 'test'
+  ...
+# Subtest: reject invalid sources, curves, ranges, unsupported devices and nonfinite values
+ok 31 - reject invalid sources, curves, ranges, unsupported devices and nonfinite values
+  ---
+  duration_ms: 0.909636
+  type: 'test'
+  ...
+# Subtest: independent closed-form draw and cold makeup
+ok 32 - independent closed-form draw and cold makeup
+  ---
+  duration_ms: 0.639315
+  type: 'test'
+  ...
+# Subtest: pure recirculation and zero-UA invariants
+ok 33 - pure recirculation and zero-UA invariants
+  ---
+  duration_ms: 0.17509
+  type: 'test'
+  ...
+# Subtest: multiple draw segments and independently evaluated series temperatures
+ok 34 - multiple draw segments and independently evaluated series temperatures
+  ---
+  duration_ms: 0.226279
+  type: 'test'
+  ...
+# Subtest: temperature and capacity failures, signed heat gain and unsupported cooling
+ok 35 - temperature and capacity failures, signed heat gain and unsupported cooling
+  ---
+  duration_ms: 0.14964
+  type: 'test'
+  ...
+# Subtest: missing provenance, invalid domain and unsupported topology reject
+ok 36 - missing provenance, invalid domain and unsupported topology reject
+  ---
+  duration_ms: 0.524356
+  type: 'test'
+  ...
+# Subtest: analytic branched total pressure, balancing and power
+ok 37 - analytic branched total pressure, balancing and power
+  ---
+  duration_ms: 1.087985
+  type: 'test'
+  ...
+# Subtest: 250 independent terminal-path enumerations, shuffled tree and mixed sections
+ok 38 - 250 independent terminal-path enumerations, shuffled tree and mixed sections
+  ---
+  duration_ms: 18.567432
+  type: 'test'
+  ...
+# Subtest: capacity, balancing, velocity failures and exact zero loss
+ok 39 - capacity, balancing, velocity failures and exact zero loss
+  ---
+  duration_ms: 0.224882
+  type: 'test'
+  ...
+# Subtest: invalid topology, missing evidence, invalid ranges and object shape rejected
+ok 40 - invalid topology, missing evidence, invalid ranges and object shape rejected
+  ---
+  duration_ms: 0.80077
+  type: 'test'
+  ...
+# Subtest: analytic internal anchor, pressure and shaft power
+ok 41 - analytic internal anchor, pressure and shaft power
+  ---
+  duration_ms: 0.608229
+  type: 'test'
+  ...
+# Subtest: 250 independent segment quadratic roots and energy
+ok 42 - 250 independent segment quadratic roots and energy
+  ---
+  duration_ms: 6.430547
+  type: 'test'
+  ...
+# Subtest: coverage, zero-flow, exact endpoint and plateau
+ok 43 - coverage, zero-flow, exact endpoint and plateau
+  ---
+  duration_ms: 0.191566
+  type: 'test'
+  ...
+# Subtest: invalid curve, unsupported basis, sources and ranges rejected
+ok 44 - invalid curve, unsupported basis, sources and ranges rejected
+  ---
+  duration_ms: 0.462075
+  type: 'test'
+  ...
+# Subtest: analytic asymmetric parallel branches with shared trunk
+ok 45 - analytic asymmetric parallel branches with shared trunk
+  ---
+  duration_ms: 1.261222
+  type: 'test'
+  ...
+# Subtest: 250 independent manufactured node pressures and terminal flows, shuffled topology
+ok 46 - 250 independent manufactured node pressures and terminal flows, shuffled topology
+  ---
+  duration_ms: 19.435056
+  type: 'test'
+  ...
+# Subtest: zero pressure, zero duct loss, service and coefficient limits
+ok 47 - zero pressure, zero duct loss, service and coefficient limits
+  ---
+  duration_ms: 0.508482
+  type: 'test'
+  ...
+# Subtest: invalid topology, coefficient, source and shape rejected
+ok 48 - invalid topology, coefficient, source and shape rejected
+  ---
+  duration_ms: 0.891477
+  type: 'test'
+  ...
+# Subtest: coupled fan and unequal terminal flow, independent analytic root
+ok 49 - coupled fan and unequal terminal flow, independent analytic root
+  ---
+  duration_ms: 0.669497
+  type: 'test'
+  ...
+# Subtest: 250 coupled manufactured multilevel networks and fan curves
+ok 50 - 250 coupled manufactured multilevel networks and fan curves
+  ---
+  duration_ms: 34.545506
+  type: 'test'
+  ...
+# Subtest: coupled failure and unknown states do not certify service
+ok 51 - coupled failure and unknown states do not certify service
+  ---
+  duration_ms: 1.221125
+  type: 'test'
+  ...
+# Subtest: hand case: suction total head, required curve, falling liquid level and source retention
+ok 52 - hand case: suction total head, required curve, falling liquid level and source retention
+  ---
+  duration_ms: 0.791308
+  type: 'test'
+  ...
+# Subtest: curve endpoints, descending requirement segment, coverage and no extrapolation
+ok 53 - curve endpoints, descending requirement segment, coverage and no extrapolation
+  ---
+  duration_ms: 0.531206
+  type: 'test'
+  ...
+# Subtest: surface absolute pressure and available head failures cannot be hidden by missing curve
+ok 54 - surface absolute pressure and available head failures cannot be hidden by missing curve
+  ---
+  duration_ms: 0.344001
+  type: 'test'
+  ...
+# Subtest: guard rejects apparent near equality, preserves definite positive and negative margins
+ok 55 - guard rejects apparent near equality, preserves definite positive and negative margins
+  ---
+  duration_ms: 0.284266
+  type: 'test'
+  ...
+# Subtest: 300 independent pressure-domain cases using integer energy terms and analytic linear curve
+ok 56 - 300 independent pressure-domain cases using integer energy terms and analytic linear curve
+  ---
+  duration_ms: 4.125797
+  type: 'test'
+  ...
+# Subtest: invalid inputs: missing sources, gauge basis, zero flow, invalid curve, NaN and sparse cases
+ok 57 - invalid inputs: missing sources, gauge basis, zero flow, invalid curve, NaN and sparse cases
+  ---
+  duration_ms: 0.898218
+  type: 'test'
+  ...
+# Subtest: hand calculation and water/head balance
+ok 58 - hand calculation and water/head balance
+  ---
+  duration_ms: 1.201423
+  type: 'test'
+  ...
+# Subtest: 128 independent RK4 and head-root cases
+ok 59 - 128 independent RK4 and head-root cases
+  ---
+  duration_ms: 71.884953
+  type: 'test'
+  ...
+# Subtest: tank exhaustion, zero reserve at exact boundary, no shortfall credit
+ok 60 - tank exhaustion, zero reserve at exact boundary, no shortfall credit
+  ---
+  duration_ms: 0.297685
+  type: 'test'
+  ...
+# Subtest: driving head exhaustion above usable floor and no-flow initial conditions
+ok 61 - driving head exhaustion above usable floor and no-flow initial conditions
+  ---
+  duration_ms: 0.153256
+  type: 'test'
+  ...
+# Subtest: pressure and pump curve checks reject mathematical operating points
+ok 62 - pressure and pump curve checks reject mathematical operating points
+  ---
+  duration_ms: 0.137629
+  type: 'test'
+  ...
+# Subtest: invalid inputs and undocumented sources fail closed
+ok 63 - invalid inputs and undocumented sources fail closed
+  ---
+  duration_ms: 0.453207
+  type: 'test'
+  ...
+# Subtest: interior minimum is not endpoint sampling; analytic pressure balance
+ok 64 - interior minimum is not endpoint sampling; analytic pressure balance
+  ---
+  duration_ms: 1.026276
+  type: 'test'
+  ...
+# Subtest: positive margin, exact boundary, curve knot and incomplete coverage
+ok 65 - positive margin, exact boundary, curve knot and incomplete coverage
+  ---
+  duration_ms: 0.553957
+  type: 'test'
+  ...
+# Subtest: no demand credit on exhaustion, stall, or inadequate pump curve
+ok 66 - no demand credit on exhaustion, stall, or inadequate pump curve
+  ---
+  duration_ms: 0.509726
+  type: 'test'
+  ...
+# Subtest: 128 independent pressure-domain RK4/bisection dense scans and exact critical-point replay
+ok 67 - 128 independent pressure-domain RK4/bisection dense scans and exact critical-point replay
+  ---
+  duration_ms: 252.549177
+  type: 'test'
+  ...
+# Subtest: invalid and undocumented sources, inconsistent basis, malformed data fail closed
+ok 68 - invalid and undocumented sources, inconsistent basis, malformed data fail closed
+  ---
+  duration_ms: 0.79921
+  type: 'test'
+  ...
+# Subtest: one and identical parallel pumps match closed form; disabled pump contributes zero
+ok 69 - one and identical parallel pumps match closed form; disabled pump contributes zero
+  ---
+  duration_ms: 2.033242
+  type: 'test'
+  ...
+# Subtest: independent flow-domain bisection across heterogeneous pumps
+ok 70 - independent flow-domain bisection across heterogeneous pumps
+  ---
+  duration_ms: 12.111223
+  type: 'test'
+  ...
+# Subtest: weak enabled pump closes and must not pass; inadequate duty and lower flow reject
+ok 71 - weak enabled pump closes and must not pass; inadequate duty and lower flow reject
+  ---
+  duration_ms: 0.415623
+  type: 'test'
+  ...
+# Subtest: no extrapolation, no enabled pumps, no driving head
+ok 72 - no extrapolation, no enabled pumps, no driving head
+  ---
+  duration_ms: 0.176184
+  type: 'test'
+  ...
+# Subtest: invalid fields, curve limits, provenance and identities reject
+ok 73 - invalid fields, curve limits, provenance and identities reject
+  ---
+  duration_ms: 0.445532
+  type: 'test'
+  ...
+# Subtest: near shutoff: resolve available head instead of rounded absolute head
+ok 74 - near shutoff: resolve available head instead of rounded absolute head
+  ---
+  duration_ms: 13.605627
+  type: 'test'
+  ...
+# Subtest: reproduced false pass near 30 m shutoff; both sides of actual service demand
+ok 75 - reproduced false pass near 30 m shutoff; both sides of actual service demand
+  ---
+  duration_ms: 0.233594
+  type: 'test'
+  ...
+# Subtest: fixed combinations: independent parallel steady solver and RK4 time integration
+ok 76 - fixed combinations: independent parallel steady solver and RK4 time integration
+  ---
+  duration_ms: 397.330505
+  type: 'test'
+  ...
+# Subtest: volume and service failure, curve exclusion and exact boundary review
+ok 77 - volume and service failure, curve exclusion and exact boundary review
+  ---
+  duration_ms: 0.731447
+  type: 'test'
+  ...
+# Subtest: no driving head leaves unused water and no valid operating point
+ok 78 - no driving head leaves unused water and no valid operating point
+  ---
+  duration_ms: 0.14351
+  type: 'test'
+  ...
+# Subtest: invalid input and provenance rejected
+ok 79 - invalid input and provenance rejected
+  ---
+  duration_ms: 0.388549
+  type: 'test'
+  ...
+# Subtest: specified backup switch and isolated gap conserve tank volume, retain failure
+ok 80 - specified backup switch and isolated gap conserve tank volume, retain failure
+  ---
+  duration_ms: 5.901415
+  type: 'test'
+  ...
+# Subtest: 128 independent switched integration references
+ok 81 - 128 independent switched integration references
+  ---
+  duration_ms: 83.605204
+  type: 'test'
+  ...
+# Subtest: partial service threshold crossing, depleted tank and isolated all-off
+ok 82 - partial service threshold crossing, depleted tank and isolated all-off
+  ---
+  duration_ms: 0.324438
+  type: 'test'
+  ...
+# Subtest: out of curve quarantines downstream, exact service boundary review
+ok 83 - out of curve quarantines downstream, exact service boundary review
+  ---
+  duration_ms: 0.258402
+  type: 'test'
+  ...
+# Subtest: reject invalid schedules, hidden fields, sources and domains
+ok 84 - reject invalid schedules, hidden fields, sources and domains
+  ---
+  duration_ms: 0.541584
+  type: 'test'
+  ...
+# Subtest: uninterrupted backup change passes; pressure-only crossing fails
+ok 85 - uninterrupted backup change passes; pressure-only crossing fails
+  ---
+  duration_ms: 0.395225
+  type: 'test'
+  ...
+# Subtest: interior power maximum exceeds both endpoint powers and conserves energy
+ok 86 - interior power maximum exceeds both endpoint powers and conserves energy
+  ---
+  duration_ms: 2.353961
+  type: 'test'
+  ...
+# Subtest: 128 independent physical-root Simpson and continuous peak references
+ok 87 - 128 independent physical-root Simpson and continuous peak references
+  ---
+  duration_ms: 24.40905
+  type: 'test'
+  ...
+# Subtest: capacity constraints independently fail and equality is review
+ok 88 - capacity constraints independently fail and equality is review
+  ---
+  duration_ms: 0.340211
+  type: 'test'
+  ...
+# Subtest: low supply, depleted tank and unsupported curve cannot pass
+ok 89 - low supply, depleted tank and unsupported curve cannot pass
+  ---
+  duration_ms: 0.204955
+  type: 'test'
+  ...
+# Subtest: reject incomplete, unsupported and nonphysical input
+ok 90 - reject incomplete, unsupported and nonphysical input
+  ---
+  duration_ms: 0.427206
+  type: 'test'
+  ...
+# Subtest: endpoint-only capacity would falsely pass, continuous peak rejects
+ok 91 - endpoint-only capacity would falsely pass, continuous peak rejects
+  ---
+  duration_ms: 0.247465
+  type: 'test'
+  ...
+# Subtest: 128 independent hydraulic and NPSH references, each enabled pump and separate losses
+ok 92 - 128 independent hydraulic and NPSH references, each enabled pump and separate losses
+  ---
+  duration_ms: 35.075544
+  type: 'test'
+  ...
+# Subtest: interior NPSH minimum defeats endpoint-only acceptance; equal margin is review
+ok 93 - interior NPSH minimum defeats endpoint-only acceptance; equal margin is review
+  ---
+  duration_ms: 0.714754
+  type: 'test'
+  ...
+# Subtest: partial curve, hydraulic curve exclusion, empty storage and short duty never pass
+ok 94 - partial curve, hydraulic curve exclusion, empty storage and short duty never pass
+  ---
+  duration_ms: 0.834474
+  type: 'test'
+  ...
+# Subtest: nonpositive available head, vapour pressure and out-of-curve margin failure
+ok 95 - nonpositive available head, vapour pressure and out-of-curve margin failure
+  ---
+  duration_ms: 0.414467
+  type: 'test'
+  ...
+# Subtest: reject 15 malformed or unsourced inputs even when no water flows
+ok 96 - reject 15 malformed or unsourced inputs even when no water flows
+  ---
+  duration_ms: 1.236937
+  type: 'test'
+  ...
+# Subtest: piecewise curve knots and interior minima bound independent dense time integration
+ok 97 - piecewise curve knots and interior minima bound independent dense time integration
+  ---
+  duration_ms: 11.992395
+  type: 'test'
+  ...
+# Subtest: same service with limited heat recovery and zero cooling interval
+ok 98 - same service with limited heat recovery and zero cooling interval
+  ---
+  duration_ms: 0.848106
+  type: 'test'
+  ...
+# Subtest: 128 independent energy balance cases via direct heat splitting and joule accounting
+ok 99 - 128 independent energy balance cases via direct heat splitting and joule accounting
+  ---
+  duration_ms: 3.536456
+  type: 'test'
+  ...
+# Subtest: recovery is not automatically a saving; report negative saving
+ok 100 - recovery is not automatically a saving; report negative saving
+  ---
+  duration_ms: 0.153793
+  type: 'test'
+  ...
+# Subtest: unserved cooling or insufficient baseline reheat blocks aggregate
+ok 101 - unserved cooling or insufficient baseline reheat blocks aggregate
+  ---
+  duration_ms: 0.133759
+  type: 'test'
+  ...
+# Subtest: no recovery and exact capacity boundaries
+ok 102 - no recovery and exact capacity boundaries
+  ---
+  duration_ms: 0.091485
+  type: 'test'
+  ...
+# Subtest: reject 14 illegal input mutations
+ok 103 - reject 14 illegal input mutations
+  ---
+  duration_ms: 0.376382
+  type: 'test'
+  ...
+# Subtest: SI reference and standby energy, same continuous duty
+ok 104 - SI reference and standby energy, same continuous duty
+  ---
+  duration_ms: 1.007363
+  type: 'test'
+  ...
+# Subtest: 128 independent SI joule calculations
+ok 105 - 128 independent SI joule calculations
+  ---
+  duration_ms: 4.327782
+  type: 'test'
+  ...
+# Subtest: unserved pressure and flow cannot produce an energy ledger
+ok 106 - unserved pressure and flow cannot produce an energy ledger
+  ---
+  duration_ms: 0.333022
+  type: 'test'
+  ...
+# Subtest: electric capacity and equality block aggregate; no uncharacterized zero head
+ok 107 - electric capacity and equality block aggregate; no uncharacterized zero head
+  ---
+  duration_ms: 0.688023
+  type: 'test'
+  ...
+# Subtest: all off and standby capacity failure
+ok 108 - all off and standby capacity failure
+  ---
+  duration_ms: 0.150513
+  type: 'test'
+  ...
+# Subtest: explicit domains, no extra static lift, time gaps or hidden input
+ok 109 - explicit domains, no extra static lift, time gaps or hidden input
+  ---
+  duration_ms: 0.452641
+  type: 'test'
+  ...
+# Subtest: positive requested mass flow cannot underflow into a served standby state
+ok 110 - positive requested mass flow cannot underflow into a served standby state
+  ---
+  duration_ms: 0.334499
+  type: 'test'
+  ...
+# Subtest: curve endpoints preserve supplied pressure and efficiency at large dynamic range
+ok 111 - curve endpoints preserve supplied pressure and efficiency at large dynamic range
+  ---
+  duration_ms: 0.221558
+  type: 'test'
+  ...
+# Subtest: heat and electricity ledgers, explicit off draw
+ok 112 - heat and electricity ledgers, explicit off draw
+  ---
+  duration_ms: 1.252801
+  type: 'test'
+  ...
+# Subtest: 128 independent multiaffine analytic references
+ok 113 - 128 independent multiaffine analytic references
+  ---
+  duration_ms: 6.402862
+  type: 'test'
+  ...
+# Subtest: unserved or uncovered intervals block every aggregate
+ok 114 - unserved or uncovered intervals block every aggregate
+  ---
+  duration_ms: 0.457575
+  type: 'test'
+  ...
+# Subtest: grid boundaries and off outside characterized running table
+ok 115 - grid boundaries and off outside characterized running table
+  ---
+  duration_ms: 0.144079
+  type: 'test'
+  ...
+# Subtest: invalid shapes, provenance and time intervals
+ok 116 - invalid shapes, provenance and time intervals
+  ---
+  duration_ms: 0.599136
+  type: 'test'
+  ...
+# Subtest: actual pressure, mass and required nominal size match independent gas law
+ok 117 - actual pressure, mass and required nominal size match independent gas law
+  ---
+  duration_ms: 0.995219
+  type: 'test'
+  ...
+# Subtest: 128 independent bisection and direct pressure-volume references
+ok 118 - 128 independent bisection and direct pressure-volume references
+  ---
+  duration_ms: 13.61259
+  type: 'test'
+  ...
+# Subtest: insufficient pressure capacity, reserve and gas exhaustion fail closed
+ok 119 - insufficient pressure capacity, reserve and gas exhaustion fail closed
+  ---
+  duration_ms: 0.162623
+  type: 'test'
+  ...
+# Subtest: no finite volume when expansion of vessel inventory consumes acceptance
+ok 120 - no finite volume when expansion of vessel inventory consumes acceptance
+  ---
+  duration_ms: 0.068572
+  type: 'test'
+  ...
+# Subtest: exact sizing boundary review and zero expansion reserve-only case
+ok 121 - exact sizing boundary review and zero expansion reserve-only case
+  ---
+  duration_ms: 0.136797
+  type: 'test'
+  ...
+# Subtest: reject 14 unsupported or ambiguous input mutations
+ok 122 - reject 14 unsupported or ambiguous input mutations
+  ---
+  duration_ms: 0.384105
+  type: 'test'
+  ...
+# Subtest: closed-loop circulation head excludes static elevation; stop condition can fail independently
+ok 123 - closed-loop circulation head excludes static elevation; stop condition can fail independently
+  ---
+  duration_ms: 1.595851
+  type: 'test'
+  ...
+# Subtest: reference changes and datum translation retain physical node pressures
+ok 124 - reference changes and datum translation retain physical node pressures
+  ---
+  duration_ms: 0.813408
+  type: 'test'
+  ...
+# Subtest: 128 independent pressure-system references across arbitrary pump and reference locations
+ok 125 - 128 independent pressure-system references across arbitrary pump and reference locations
+  ---
+  duration_ms: 13.432731
+  type: 'test'
+  ...
+# Subtest: impossible pressure envelope, vapour margin, inadequate pump and exact boundaries block service
+ok 126 - impossible pressure envelope, vapour margin, inadequate pump and exact boundaries block service
+  ---
+  duration_ms: 0.437484
+  type: 'test'
+  ...
+# Subtest: distinct hot and cold pressure references and fluid density do not imply a common expansion-vessel pressure
+ok 127 - distinct hot and cold pressure references and fluid density do not imply a common expansion-vessel pressure
+  ---
+  duration_ms: 0.150718
+  type: 'test'
+  ...
+# Subtest: reject malformed topology, unsupported modes, missing sources, out-of-domain values
+ok 128 - reject malformed topology, unsupported modes, missing sources, out-of-domain values
+  ---
+  duration_ms: 1.064148
+  type: 'test'
+  ...
+# Subtest: cancellation near a low absolute-pressure limit must require review
+ok 129 - cancellation near a low absolute-pressure limit must require review
+  ---
+  duration_ms: 0.177105
+  type: 'test'
+  ...
+# Subtest: wet coil and dry air bypass close both balances
+ok 130 - wet coil and dry air bypass close both balances
+  ---
+  duration_ms: 0.928128
+  type: 'test'
+  ...
+# Subtest: 128 independent mass and enthalpy references
+ok 131 - 128 independent mass and enthalpy references
+  ---
+  duration_ms: 8.292884
+  type: 'test'
+  ...
+# Subtest: zero/full bypass, dry branch and no cooling
+ok 132 - zero/full bypass, dry branch and no cooling
+  ---
+  duration_ms: 0.437015
+  type: 'test'
+  ...
+# Subtest: mixing saturated warm and cooled air produces fog, blocks downstream
+ok 133 - mixing saturated warm and cooled air produces fog, blocks downstream
+  ---
+  duration_ms: 0.173262
+  type: 'test'
+  ...
+# Subtest: invalid and hidden input rejected
+ok 134 - invalid and hidden input rejected
+  ---
+  duration_ms: 0.691515
+  type: 'test'
+  ...
+# Subtest: 1000 boundary stress cases preserve actual delivered-state balance or explicitly block
+ok 135 - 1000 boundary stress cases preserve actual delivered-state balance or explicitly block
+  ---
+  duration_ms: 31.295694
+  type: 'test'
+  ...
+# Subtest: 128 independent LMTD cases and inverse water flow
+ok 136 - 128 independent LMTD cases and inverse water flow
+  ---
+  duration_ms: 6.93977
+  type: 'test'
+  ...
+# Subtest: equal heat capacity rates and independent reference
+ok 137 - equal heat capacity rates and independent reference
+  ---
+  duration_ms: 0.117101
+  type: 'test'
+  ...
+# Subtest: capacity, exact maximum boundary and zero UA
+ok 138 - capacity, exact maximum boundary and zero UA
+  ---
+  duration_ms: 0.139374
+  type: 'test'
+  ...
+# Subtest: zero demand does not invent circulating water temperature
+ok 139 - zero demand does not invent circulating water temperature
+  ---
+  duration_ms: 0.130165
+  type: 'test'
+  ...
+# Subtest: reject malformed and unphysical inputs
+ok 140 - reject malformed and unphysical inputs
+  ---
+  duration_ms: 0.314617
+  type: 'test'
+  ...
+# Subtest: nominal case and small heat-capacity ratio
+ok 141 - nominal case and small heat-capacity ratio
+  ---
+  duration_ms: 0.210088
+  type: 'test'
+  ...
+# Subtest: below liquid-water temperature domain blocks the inverse solution
+ok 142 - below liquid-water temperature domain blocks the inverse solution
+  ---
+  duration_ms: 0.096779
+  type: 'test'
+  ...
+# Subtest: 128 independent counterflow ODE shooting cases and conservation
+ok 143 - 128 independent counterflow ODE shooting cases and conservation
+  ---
+  duration_ms: 31.365039
+  type: 'test'
+  ...
+# Subtest: equal capacity, zero UA, equal temperature and reverse heat flow
+ok 144 - equal capacity, zero UA, equal temperature and reverse heat flow
+  ---
+  duration_ms: 0.210592
+  type: 'test'
+  ...
+# Subtest: near equal capacity and small UA remain stable
+ok 145 - near equal capacity and small UA remain stable
+  ---
+  duration_ms: 0.114393
+  type: 'test'
+  ...
+# Subtest: condensation and saturation boundary quarantine dry-model result
+ok 146 - condensation and saturation boundary quarantine dry-model result
+  ---
+  duration_ms: 0.115403
+  type: 'test'
+  ...
+# Subtest: explicit provenance and malformed domains rejected
+ok 147 - explicit provenance and malformed domains rejected
+  ---
+  duration_ms: 0.567146
+  type: 'test'
+  ...
+# Subtest: finite extreme capacity ratios preserve physical temperature hull
+ok 148 - finite extreme capacity ratios preserve physical temperature hull
+  ---
+  duration_ms: 16.980462
+  type: 'test'
+  ...
+# Subtest: dehumidification and reheat are separate loads
+ok 149 - dehumidification and reheat are separate loads
+  ---
+  duration_ms: 1.008529
+  type: 'test'
+  ...
+# Subtest: 128 independent inverse Magnus and direct enthalpy references
+ok 150 - 128 independent inverse Magnus and direct enthalpy references
+  ---
+  duration_ms: 35.139651
+  type: 'test'
+  ...
+# Subtest: no conditioning, heating only, cooling only
+ok 151 - no conditioning, heating only, cooling only
+  ---
+  duration_ms: 0.274058
+  type: 'test'
+  ...
+# Subtest: unreachable humidity and coil limits block downstream loads
+ok 152 - unreachable humidity and coil limits block downstream loads
+  ---
+  duration_ms: 0.270106
+  type: 'test'
+  ...
+# Subtest: zero humidity and saturation boundary
+ok 153 - zero humidity and saturation boundary
+  ---
+  duration_ms: 0.181043
+  type: 'test'
+  ...
+# Subtest: invalid input and provenance
+ok 154 - invalid input and provenance
+  ---
+  duration_ms: 0.336338
+  type: 'test'
+  ...
+# Subtest: 1000 diverse regimes independently verify feasibility and conserved outputs
+ok 155 - 1000 diverse regimes independently verify feasibility and conserved outputs
+  ---
+  duration_ms: 58.955912
+  type: 'test'
+  ...
+# Subtest: same cooling and reheat service, cooling electricity counted once
+ok 156 - same cooling and reheat service, cooling electricity counted once
+  ---
+  duration_ms: 6.369883
+  type: 'test'
+  ...
+# Subtest: 128 independent interval references including PV and carbon
+ok 157 - 128 independent interval references including PV and carbon
+  ---
+  duration_ms: 52.321743
+  type: 'test'
+  ...
+# Subtest: PV can mask grid savings; negative electric saving retained
+ok 158 - PV can mask grid savings; negative electric saving retained
+  ---
+  duration_ms: 0.716125
+  type: 'test'
+  ...
+# Subtest: unserved, gaps and incomplete declared periods never aggregate
+ok 159 - unserved, gaps and incomplete declared periods never aggregate
+  ---
+  duration_ms: 0.388157
+  type: 'test'
+  ...
+# Subtest: calendar coverage 8760 and 8784 actual hourly intervals; no annualization
+ok 160 - calendar coverage 8760 and 8784 actual hourly intervals; no annualization
+  ---
+  duration_ms: 1118.176826
+  type: 'test'
+  ...
+# Subtest: reject invalid provenance, time and service inputs
+ok 161 - reject invalid provenance, time and service inputs
+  ---
+  duration_ms: 1.150027
+  type: 'test'
+  ...
+# Subtest: vessel selection alone passes but cold stopped high point fails
+ok 162 - vessel selection alone passes but cold stopped high point fails
+  ---
+  duration_ms: 1.550649
+  type: 'test'
+  ...
+# Subtest: all four states pass for sufficient pressure and vessel volume; source values cannot be overridden
+ok 163 - all four states pass for sufficient pressure and vessel volume; source values cannot be overridden
+  ---
+  duration_ms: 0.602458
+  type: 'test'
+  ...
+# Subtest: 128 independent gas/mass and edge pressure references at varied datum and pump location
+ok 164 - 128 independent gas/mass and edge pressure references at varied datum and pump location
+  ---
+  duration_ms: 24.491685
+  type: 'test'
+  ...
+# Subtest: insufficient vessel, gas exhaustion, pump capacity and pressure equality fail closed
+ok 165 - insufficient vessel, gas exhaustion, pump capacity and pressure equality fail closed
+  ---
+  duration_ms: 1.03873
+  type: 'test'
+  ...
+# Subtest: reject missing/duplicate states, independent pressure/density, invalid connection or mode
+ok 166 - reject missing/duplicate states, independent pressure/density, invalid connection or mode
+  ---
+  duration_ms: 1.86259
+  type: 'test'
+  ...
+# Subtest: one thermal state must not have conflicting vapour pressures, and squared-flow underflow cannot pass
+ok 167 - one thermal state must not have conflicting vapour pressures, and squared-flow underflow cannot pass
+  ---
+  duration_ms: 0.365126
+  type: 'test'
+  ...
+# Subtest: 128 independent receiving-phasor forward references inverted on high branch
+ok 168 - 128 independent receiving-phasor forward references inverted on high branch
+  ---
+  duration_ms: 4.529979
+  type: 'test'
+  ...
+# Subtest: nominal load and comparison with rated-voltage linear drop
+ok 169 - nominal load and comparison with rated-voltage linear drop
+  ---
+  duration_ms: 0.210482
+  type: 'test'
+  ...
+# Subtest: voltage fold: analytic resistive case, no-real-root and near-fold rejection
+ok 170 - voltage fold: analytic resistive case, no-real-root and near-fold rejection
+  ---
+  duration_ms: 0.190195
+  type: 'test'
+  ...
+# Subtest: no load and ideal series path
+ok 171 - no load and ideal series path
+  ---
+  duration_ms: 0.101387
+  type: 'test'
+  ...
+# Subtest: purely reactive demand and line, independent forward phasors
+ok 172 - purely reactive demand and line, independent forward phasors
+  ---
+  duration_ms: 0.081568
+  type: 'test'
+  ...
+# Subtest: individual supplied limits, true losses and numerical equality are not silently accepted
+ok 173 - individual supplied limits, true losses and numerical equality are not silently accepted
+  ---
+  duration_ms: 0.303798
+  type: 'test'
+  ...
+# Subtest: reject nonphysical and ambiguous or unsupported fields and sources
+ok 174 - reject nonphysical and ambiguous or unsupported fields and sources
+  ---
+  duration_ms: 0.665106
+  type: 'test'
+  ...
+# Subtest: reactive series voltage-angle term can cause no solution even with zero first-order voltage drop
+ok 175 - reactive series voltage-angle term can cause no solution even with zero first-order voltage drop
+  ---
+  duration_ms: 0.276638
+  type: 'test'
+  ...
+# Subtest: same coil flow, source duty, disjoint device electricity and standby
+ok 176 - same coil flow, source duty, disjoint device electricity and standby
+  ---
+  duration_ms: 2.76721
+  type: 'test'
+  ...
+# Subtest: 128 independent LMTD, hydraulic power and performance table references
+ok 177 - 128 independent LMTD, hydraulic power and performance table references
+  ---
+  duration_ms: 23.085311
+  type: 'test'
+  ...
+# Subtest: equipment insufficiency and unknown performance never yield a system energy total
+ok 178 - equipment insufficiency and unknown performance never yield a system energy total
+  ---
+  duration_ms: 1.192229
+  type: 'test'
+  ...
+# Subtest: only idle equipment draw is counted for zero air demand and no additional heat
+ok 179 - only idle equipment draw is counted for zero air demand and no additional heat
+  ---
+  duration_ms: 0.254439
+  type: 'test'
+  ...
+# Subtest: reject shape, provenance, time and duplicated independent duty inputs
+ok 180 - reject shape, provenance, time and duplicated independent duty inputs
+  ---
+  duration_ms: 1.259417
+  type: 'test'
+  ...
+# Subtest: strictly positive but unrepresentable heating demand cannot be counted as idle
+ok 181 - strictly positive but unrepresentable heating demand cannot be counted as idle
+  ---
+  duration_ms: 0.242499
+  type: 'test'
+  ...
+# Subtest: net additional loss cannot drive source return water outside single-phase temperature range
+ok 182 - net additional loss cannot drive source return water outside single-phase temperature range
+  ---
+  duration_ms: 0.694845
+  type: 'test'
+  ...
+# Subtest: source return at the numerical liquid domain boundary requires review
+ok 183 - source return at the numerical liquid domain boundary requires review
+  ---
+  duration_ms: 0.268721
+  type: 'test'
+  ...
+# Subtest: 8760 and 8784 contiguous hours retain separate electrical and thermal ledgers without claiming calendar coverage
+ok 184 - 8760 and 8784 contiguous hours retain separate electrical and thermal ledgers without claiming calendar coverage
+  ---
+  duration_ms: 432.472317
+  type: 'test'
+  ...
+# Subtest: one load against independent exact quadratic root
+ok 185 - one load against independent exact quadratic root
+  ---
+  duration_ms: 1.979437
+  type: 'test'
+  ...
+# Subtest: 128 independent manufactured phasor networks with branching and local loads
+ok 186 - 128 independent manufactured phasor networks with branching and local loads
+  ---
+  duration_ms: 29.278098
+  type: 'test'
+  ...
+# Subtest: nominal independent branch power and loss balance
+ok 187 - nominal independent branch power and loss balance
+  ---
+  duration_ms: 0.401028
+  type: 'test'
+  ...
+# Subtest: no-load and ideal branch with zero loss
+ok 188 - no-load and ideal branch with zero loss
+  ---
+  duration_ms: 0.313944
+  type: 'test'
+  ...
+# Subtest: conservative certificate failure does not claim nonexistence
+ok 189 - conservative certificate failure does not claim nonexistence
+  ---
+  duration_ms: 0.190384
+  type: 'test'
+  ...
+# Subtest: independent provided limit violations and boundary review
+ok 190 - independent provided limit violations and boundary review
+  ---
+  duration_ms: 0.795452
+  type: 'test'
+  ...
+# Subtest: reject invalid topology, missing sources and unsupported inputs
+ok 191 - reject invalid topology, missing sources and unsupported inputs
+  ---
+  duration_ms: 0.914239
+  type: 'test'
+  ...
+# Subtest: positive subnormal demand must not underflow into a passed zero-capacity state
+ok 192 - positive subnormal demand must not underflow into a passed zero-capacity state
+  ---
+  duration_ms: 0.207682
+  type: 'test'
+  ...
+# Subtest: reject ambiguous arrays, including a custom iterator which hides actual load
+ok 193 - reject ambiguous arrays, including a custom iterator which hides actual load
+  ---
+  duration_ms: 0.306586
+  type: 'test'
+  ...
+# Subtest: review: 128 independent multilevel manufactured networks at 1e-10 mixed tolerance
+ok 194 - review: 128 independent multilevel manufactured networks at 1e-10 mixed tolerance
+  ---
+  duration_ms: 37.002259
+  type: 'test'
+  ...
+# Subtest: review: 500-node long radial chain against independently constructed phasors
+ok 195 - review: 500-node long radial chain against independently constructed phasors
+  ---
+  duration_ms: 29.062402
+  type: 'test'
+  ...
+# Subtest: review: 64 independent exact two-bus kernel comparisons
+ok 196 - review: 64 independent exact two-bus kernel comparisons
+  ---
+  duration_ms: 4.327429
+  type: 'test'
+  ...
+# Subtest: 128 manufactured four-conductor phasor networks, including unequal phase impedances
+ok 197 - 128 manufactured four-conductor phasor networks, including unequal phase impedances
+  ---
+  duration_ms: 64.785651
+  type: 'test'
+  ...
+# Subtest: single phase resistive load: closed-form series phase plus neutral and unloaded phase drift
+ok 198 - single phase resistive load: closed-form series phase plus neutral and unloaded phase drift
+  ---
+  duration_ms: 0.289873
+  type: 'test'
+  ...
+# Subtest: balanced limit agrees with the existing three-phase radial solver
+ok 199 - balanced limit agrees with the existing three-phase radial solver
+  ---
+  duration_ms: 0.783443
+  type: 'test'
+  ...
+# Subtest: nominal imbalance reports four conductor losses and power conservation
+ok 200 - nominal imbalance reports four conductor losses and power conservation
+  ---
+  duration_ms: 0.840217
+  type: 'test'
+  ...
+# Subtest: zero load and ideal conductors
+ok 201 - zero load and ideal conductors
+  ---
+  duration_ms: 0.537009
+  type: 'test'
+  ...
+# Subtest: neutral overload, voltage limits, phase imbalance and capacity fail separately; boundary review
+ok 202 - neutral overload, voltage limits, phase imbalance and capacity fail separately; boundary review
+  ---
+  duration_ms: 2.160679
+  type: 'test'
+  ...
+# Subtest: outside certificate is not a claim of no solution
+ok 203 - outside certificate is not a claim of no solution
+  ---
+  duration_ms: 0.283723
+  type: 'test'
+  ...
+# Subtest: reject unsupported topology, invalid loads, conductor data and missing sources
+ok 204 - reject unsupported topology, invalid loads, conductor data and missing sources
+  ---
+  duration_ms: 0.998557
+  type: 'test'
+  ...
+# Subtest: 128 independent direct corner calculations and outward rounding
+ok 205 - 128 independent direct corner calculations and outward rounding
+  ---
+  duration_ms: 20.265039
+  type: 'test'
+  ...
+# Subtest: all node scenarios, nonadjacent upstream checks and lateral isolation
+ok 206 - all node scenarios, nonadjacent upstream checks and lateral isolation
+  ---
+  duration_ms: 0.45661
+  type: 'test'
+  ...
+# Subtest: integer boundary is not rounded away and input order independent
+ok 207 - integer boundary is not rounded away and input order independent
+  ---
+  duration_ms: 0.646389
+  type: 'test'
+  ...
+# Subtest: nonadjacent device failure cannot be hidden by adjacent device pass
+ok 208 - nonadjacent device failure cannot be hidden by adjacent device pass
+  ---
+  duration_ms: 1.109461
+  type: 'test'
+  ...
+# Subtest: coverage, capacity, clearing and missing scenario fail independently
+ok 209 - coverage, capacity, clearing and missing scenario fail independently
+  ---
+  duration_ms: 1.217407
+  type: 'test'
+  ...
+# Subtest: outside integer current domain is retained as unresolved
+ok 210 - outside integer current domain is retained as unresolved
+  ---
+  duration_ms: 0.228034
+  type: 'test'
+  ...
+# Subtest: invalid topology, unsupported inputs, missing sources, singular loop
+ok 211 - invalid topology, unsupported inputs, missing sources, singular loop
+  ---
+  duration_ms: 1.35963
+  type: 'test'
+  ...
+# Subtest: 128 independent constant clearing-time rectangles
+ok 212 - 128 independent constant clearing-time rectangles
+  ---
+  duration_ms: 14.73739
+  type: 'test'
+  ...
+# Subtest: piecewise conservative knot envelope, lateral isolation, upstream duty
+ok 213 - piecewise conservative knot envelope, lateral isolation, upstream duty
+  ---
+  duration_ms: 0.710448
+  type: 'test'
+  ...
+# Subtest: exact integer capacity equality and one-unit lower capacity
+ok 214 - exact integer capacity equality and one-unit lower capacity
+  ---
+  duration_ms: 0.42104
+  type: 'test'
+  ...
+# Subtest: failure, duration and coverage propagate without favorable substitution
+ok 215 - failure, duration and coverage propagate without favorable substitution
+  ---
+  duration_ms: 1.798484
+  type: 'test'
+  ...
+# Subtest: explicit complete conductor binding and unsupported inputs
+ok 216 - explicit complete conductor binding and unsupported inputs
+  ---
+  duration_ms: 2.090501
+  type: 'test'
+  ...
+# Subtest: downstream fault can govern shared trunk thermal duty
+ok 217 - downstream fault can govern shared trunk thermal duty
+  ---
+  duration_ms: 0.312676
+  type: 'test'
+  ...
+# Subtest: 128 independent constant-time envelopes: integer timing and exact path bindings
+ok 218 - 128 independent constant-time envelopes: integer timing and exact path bindings
+  ---
+  duration_ms: 45.243111
+  type: 'test'
+  ...
+# Subtest: nominal root backup, remaining ancestors and lateral isolation
+ok 219 - nominal root backup, remaining ancestors and lateral isolation
+  ---
+  duration_ms: 0.522849
+  type: 'test'
+  ...
+# Subtest: normal source selectivity can pass while backup clearing is too slow or nonadjacent backup coordination fails
+ok 220 - normal source selectivity can pass while backup clearing is too slow or nonadjacent backup coordination fails
+  ---
+  duration_ms: 0.643725
+  type: 'test'
+  ...
+# Subtest: source capacity, missing curve coverage, missing backup/primary scenario and outside current domain block pass
+ok 221 - source capacity, missing curve coverage, missing backup/primary scenario and outside current domain block pass
+  ---
+  duration_ms: 2.0338
+  type: 'test'
+  ...
+# Subtest: current-dependent time bounds, exact limit and no interpolation
+ok 222 - current-dependent time bounds, exact limit and no interpolation
+  ---
+  duration_ms: 0.736056
+  type: 'test'
+  ...
+# Subtest: invalid failure model, source device or scenario bindings rejected
+ok 223 - invalid failure model, source device or scenario bindings rejected
+  ---
+  duration_ms: 3.474438
+  type: 'test'
+  ...
+# nominal {"lengths":[4,5.6],"faults":[{"nodeId":"a","objectId":"eq-a","minA":2386.235,"maxA":3909.293,"primaryMS":310,"backupMS":610,"primaryI2tA2S":4737597.24555319,"backupDeviceId":"main","backupStatus":"pass-given-bounds","primaryStatus":"pass-given-bounds"},{"nodeId":"b","objectId":"eq-b","minA":1210.601,"maxA":1703.199,"primaryMS":190,"backupMS":310,"primaryI2tA2S":551168.49838419,"backupDeviceId":"d1","backupStatus":"pass-given-bounds","primaryStatus":"pass-given-bounds"}],"objects":6,"projectSHA256":"1d42d275ff69a7c22285b5083268750fcd1dfc755d1889e862880c1f1caae223","inputSHA256":"9cbd917d4752773c9f90051f6c6d4d48b63421ded3c2bc67ee32da198d80af32","sheets":10,"geometryLengths":[4,3.6,2],"scale":25}
+# Subtest: current normalized two-floor model, same-object route, protection, quantities and reference drawings
+ok 224 - current normalized two-floor model, same-object route, protection, quantities and reference drawings
+  ---
+  duration_ms: 120.357326
+  type: 'test'
+  ...
+# invalid 16
+# Subtest: source geometry and electrical binding mutation rejections
+ok 225 - source geometry and electrical binding mutation rejections
+  ---
+  duration_ms: 96.714229
+  type: 'test'
+  ...
+# reference {"cases":128,"rows":768,"maxRelative":5.2769319120535e-16}
+# Subtest: failed protective or thermal inputs retained without construction pass
+ok 226 - failed protective or thermal inputs retained without construction pass
+  ---
+  duration_ms: 15.294452
+  type: 'test'
+  ...
+# Subtest: same fault path, primary pass but backup duty not demonstrated
+ok 227 - same fault path, primary pass but backup duty not demonstrated
+  ---
+  duration_ms: 1.182671
+  type: 'test'
+  ...
+# Subtest: 128 independent floating-point rectangle references
+ok 228 - 128 independent floating-point rectangle references
+  ---
+  duration_ms: 44.623951
+  type: 'test'
+  ...
+# Subtest: exact capacity equality and one-unit decrease
+ok 229 - exact capacity equality and one-unit decrease
+  ---
+  duration_ms: 0.759032
+  type: 'test'
+  ...
+# Subtest: missing limits, missing fault, coverage, duration and protection failures are retained
+ok 230 - missing limits, missing fault, coverage, duration and protection failures are retained
+  ---
+  duration_ms: 3.20437
+  type: 'test'
+  ...
+# Subtest: thermal input cannot replace the source-bound fault network or introduce accessors
+ok 231 - thermal input cannot replace the source-bound fault network or introduce accessors
+  ---
+  duration_ms: 0.214462
+  type: 'test'
+  ...
+# nominal {"source":{"objectId":"panel","deviceId":"main","lineCurrentA":17.36441827280791,"maximumContinuousA":50,"sourceStatus":"pass","apparentVA":12030.421876952283,"realPowerW":12030.42163241467,"realLossW":30.421632414675457,"ratingSource":"public synthetic assumptions"},"loads":[{"nodeId":"a","objectId":"eq-a","realPowerW":5000,"reactivePowerVar":0,"lineVoltageV":399.3984713015354,"minimumLineVoltageV":380,"maximumLineVoltageV":420,"voltageStatus":"pass","loadSource":"public synthetic assumptions"},{"nodeId":"b","objectId":"eq-b","realPowerW":7000,"reactivePowerVar":0,"lineVoltageV":398.6961806124238,"minimumLineVoltageV":380,"maximumLineVoltageV":420,"voltageStatus":"pass","loadSource":"public synthetic assumptions"}],"branches":[{"branchId":"1","fromObjectId":"panel","toObjectId":"eq-a","deviceId":"d1","phaseSectionMM2":25,"phaseLengthM":4.5,"lineCurrentA":17.36441827280791,"ampacityA":45,"deviceContinuousA":40,"currentStatus":"pass","voltageDropV":0.6015286984646195,"realLossW":18.091381317181515,"ampacitySource":"public synthetic assumptions","deviceSource":"public synthetic assumptions"},{"branchId":"2","fromObjectId":"eq-a","toObjectId":"eq-b","deviceId":"d2","phaseSectionMM2":25,"phaseLengthM":6,"lineCurrentA":10.136670680214298,"ampacityA":45,"deviceContinuousA":40,"currentStatus":"pass","voltageDropV":0.7022906891115781,"realLossW":12.330251097493944,"ampacitySource":"public synthetic assumptions","deviceSource":"public synthetic assumptions"}],"backup":[{"node":"a","branch":"1","role":"phase","status":"not-demonstrated-by-rectangle","utilization":1.4915790037612624},{"node":"a","branch":"1","role":"pe","status":"not-demonstrated-by-rectangle","utilization":1.4915790037612624},{"node":"b","branch":"1","role":"phase","status":"pass-given-bounds","utilization":0.1438839869466096},{"node":"b","branch":"1","role":"pe","status":"pass-given-bounds","utilization":0.1438839869466096},{"node":"b","branch":"2","role":"phase","status":"pass-given-bounds","utilization":0.1438839869466096},{"node":"b","branch":"2","role":"pe","status":"pass-given-bounds","utilization":0.1438839869466096}],"sheets":16}
+# Subtest: same-object normal load, backup duty, schedules and reference DXF
+ok 232 - same-object normal load, backup duty, schedules and reference DXF
+  ---
+  duration_ms: 17.293003
+  type: 'test'
+  ...
+# reference {"cases":32,"maxV":3.410605131648481e-13,"maxA":1.0658141036401503e-14,"maxLoss":1.5987211554602254e-14}
+# Subtest: 32 independent real resistive single feeder quadratic solutions
+ok 233 - 32 independent real resistive single feeder quadratic solutions
+  ---
+  duration_ms: 317.814108
+  type: 'test'
+  ...
+# invalid 13
+# Subtest: inconsistent topology, voltage, impedance and rating bindings reject
+ok 234 - inconsistent topology, voltage, impedance and rating bindings reject
+  ---
+  duration_ms: 83.851266
+  type: 'test'
+  ...
+# Subtest: rating, voltage and capacity failures and candidate thermal change retained
+ok 235 - rating, voltage and capacity failures and candidate thermal change retained
+  ---
+  duration_ms: 27.998601
+  type: 'test'
+  ...
+# independent {"networks":16,"roomCases":32,"maxRelativeError":3.101604376754243e-16}
+# Subtest: room loads and fan operating point against independent analytic references
+ok 236 - room loads and fan operating point against independent analytic references
+  ---
+  duration_ms: 213.564569
+  type: 'test'
+  ...
+# invalid 12
+# Subtest: old flow floor, insufficient load service, and geometry/density/source gates
+ok 237 - old flow floor, insufficient load service, and geometry/density/source gates
+  ---
+  duration_ms: 83.966696
+  type: 'test'
+  ...
+# nominal {"rows":[{"spaceId":"L01-P-OFFICE-1","terminalId":"t0","levelId":"L01","sensibleW":1000,"moistureKgS":0.0003,"minimumSupplyM3S":0.08,"sensibleFlowM3S":0.06728406112250947,"moistureFlowM3S":0.04829465162324259,"requiredFlowM3S":0.08,"loadSource":"Public synthetic design condition; not manufacturer or statutory data","minimumSupplySource":"Public synthetic design condition; not manufacturer or statutory data","priorTerminalFlowM3S":0.1,"priorTerminalLimitSource":"Public synthetic design condition; not manufacturer or statutory data","effectiveRequiredFlowM3S":0.1,"actualFlowM3S":0.8297043043848707,"availableSensibleW":12331.364821665,"availableMoistureRemovalKgS":0.0051540136008698025,"status":"pass-given-inputs"},{"spaceId":"L01-P-OFFICE-5","terminalId":"t1","levelId":"L01","sensibleW":1500,"moistureKgS":0.0005,"minimumSupplyM3S":0.08,"sensibleFlowM3S":0.1009260916837642,"moistureFlowM3S":0.08049108603873766,"requiredFlowM3S":0.1009260916837642,"loadSource":"Public synthetic design condition; not manufacturer or statutory data","minimumSupplySource":"Public synthetic design condition; not manufacturer or statutory data","priorTerminalFlowM3S":0.1,"priorTerminalLimitSource":"Public synthetic design condition; not manufacturer or statutory data","effectiveRequiredFlowM3S":0.1009260916837642,"actualFlowM3S":1.6594086087697415,"availableSensibleW":24662.72964333,"availableMoistureRemovalKgS":0.010308027201739605,"status":"pass-given-inputs"}],"sheets":10,"files":20,"uncovered":20,"flow":2.489112913154612,"pressure":58.51478478075647}
+# Subtest: same input hash, room table, reference sheet exports and changed load
+ok 238 - same input hash, room table, reference sheet exports and changed load
+  ---
+  duration_ms: 20.256239
+  type: 'test'
+  ...
+# native profile independent points 36
+# Subtest: native L profile with hole: exact object binding, no bounding-box substitute
+ok 239 - native L profile with hole: exact object binding, no bounding-box substitute
+  ---
+  duration_ms: 568.686427
+  type: 'test'
+  ...
+# Subtest: native room boundary, hole, height, level, ambiguity and stale identity gates
+ok 240 - native room boundary, hole, height, level, ambiguity and stale identity gates
+  ---
+  duration_ms: 75.859332
+  type: 'test'
+  ...
+# Subtest: wall-derived native profile, additional uncovered room and geometry changes
+ok 241 - wall-derived native profile, additional uncovered room and geometry changes
+  ---
+  duration_ms: 22.074974
+  type: 'test'
+  ...
+# balance-independent {"networks":16,"rooms":32,"maxRelativeError":5.797104393399184e-16}
+# Subtest: 16 independent two-leaf balances, pressure and shaft power, replay and finite selection
+ok 242 - 16 independent two-leaf balances, pressure and shaft power, replay and finite selection
+  ---
+  duration_ms: 360.015177
+  type: 'test'
+  ...
+# Subtest: negative trials retain insufficient pressure, curve coverage, adjustment and duct validity failures
+ok 243 - negative trials retain insufficient pressure, curve coverage, adjustment and duct validity failures
+  ---
+  duration_ms: 48.207917
+  type: 'test'
+  ...
+# balance-invalid 13
+# Subtest: binding, source and candidate validation
+ok 244 - binding, source and candidate validation
+  ---
+  duration_ms: 116.237139
+  type: 'test'
+  ...
+# balance-nominal {"original":{"flow":2.489112913154612,"pressure":58.51478478075647,"shaft":585.1478478075646},"selected":{"flow":0.21500000000000002,"pressure":1,"shaft":0.43000000000000005},"adjustments":[{"terminalId":"t0","targetFlowM3S":0.105,"maximumFlowM3S":0.11025,"targetSource":"Public synthetic adjustable terminal and same fan settings","maxAddedLossK":300,"minAdjustmentFlowM3S":0,"maxAdjustmentFlowM3S":1,"adjustmentSource":"Public synthetic adjustable terminal and same fan settings","spaceId":"L01-P-OFFICE-1","pathIds":["d0","trunk"],"requiredFlowM3S":0.1,"ductLossPa":0.341375,"terminalLossPa":0.33075,"unadjustedPathLossPa":0.672125,"addedLossPa":0.327875,"addedLossK":29.739229024943317,"combinedLossK":59.73922902494331,"minFlowM3S":0,"maxFlowM3S":1,"status":"within-given-adjustment"},{"terminalId":"t1","targetFlowM3S":0.11,"maximumFlowM3S":0.1155,"targetSource":"Public synthetic adjustable terminal and same fan settings","maxAddedLossK":300,"minAdjustmentFlowM3S":0,"maxAdjustmentFlowM3S":1,"adjustmentSource":"Public synthetic adjustable terminal and same fan settings","spaceId":"L01-P-OFFICE-5","pathIds":["d1","trunk"],"requiredFlowM3S":0.1009260916837642,"ductLossPa":0.26137499999999997,"terminalLossPa":0.09075,"unadjustedPathLossPa":0.35212499999999997,"addedLossPa":0.647875,"addedLossK":53.54338842975206,"combinedLossK":61.04338842975206,"minFlowM3S":0,"maxFlowM3S":1,"status":"within-given-adjustment"}],"actual":[{"terminalId":"t0","actualFlowM3S":0.105,"targetFlowM3S":0.105,"maximumFlowM3S":0.11025,"relativeTargetError":0,"withinMaximum":true},{"terminalId":"t1","actualFlowM3S":0.11,"targetFlowM3S":0.11,"maximumFlowM3S":0.1155,"relativeTargetError":0,"withinMaximum":true}],"sheets":13,"files":26,"uncovered":20}
+# Subtest: same-model tables, actual reference sheets, setting change invalidates identity
+ok 245 - same-model tables, actual reference sheets, setting change invalidates identity
+  ---
+  duration_ms: 47.791756
+  type: 'test'
+  ...
+# independent coil {"cases":16,"maxRelativeError":3.463057932061914e-10}
+# Subtest: independent mass, moisture, enthalpy, dewpoint and condensate balances
+ok 246 - independent mass, moisture, enthalpy, dewpoint and condensate balances
+  ---
+  duration_ms: 162.451124
+  type: 'test'
+  ...
+# Subtest: insufficient outdoor air, capacity and unreachable coil state cannot pass
+ok 247 - insufficient outdoor air, capacity and unreachable coil state cannot pass
+  ---
+  duration_ms: 46.527876
+  type: 'test'
+  ...
+# invalid coil 14
+# Subtest: explicit sources, room limits, current BIM identity and candidate identity gates
+ok 248 - explicit sources, room limits, current BIM identity and candidate identity gates
+  ---
+  duration_ms: 115.554543
+  type: 'test'
+  ...
+# nominal coil {"rows":[{"spaceId":"L01-P-OFFICE-1","terminalId":"t0","levelId":"L01","supplyFlowM3S":0.105,"supplyDryAirKgS":0.12775088048801864,"outdoorDryAirKgS":0.04471280817080652,"minimumOutdoorDryAirKgS":0.025,"source":"Public synthetic condition and capacity envelopes, not manufacturer data","status":"pass-given-inputs"},{"spaceId":"L01-P-OFFICE-5","terminalId":"t1","levelId":"L01","supplyFlowM3S":0.11,"supplyDryAirKgS":0.13383425574935284,"outdoorDryAirKgS":0.046841989512273495,"minimumOutdoorDryAirKgS":0.025,"source":"Public synthetic condition and capacity envelopes, not manufacturer data","status":"pass-given-inputs"}],"duty":{"m":0.26158513623737145,"outdoorDryAirKgS":0.09155479768308,"recirculatedDryAirKgS":0.17003033855429145,"exhaustDryAirKgS":0.09155479768308,"outside":{"temperatureC":32,"humidityRatio":0.019541216564728212,"pressurePa":101325,"vaporPressurePa":3086.603760598956,"relativeHumidity":0.65,"dewPointC":24.597234660613,"dewPointStatus":"solved","enthalpyJPerKgDryAir":82227.67583831788,"specificVolumeM3PerKgDryAir":0.8916557741490067,"sources":{"temperatureC":"Public synthetic condition and capacity envelopes, not manufacturer data","relativeHumidity":"Public synthetic condition and capacity envelopes, not manufacturer data","pressurePa":"Public synthetic design condition; not manufacturer or statutory data"}},"returnAir":{"temperatureC":26,"humidityRatio":0.011537281430637808,"pressurePa":101325,"vaporPressurePa":1845.3792240554965,"relativeHumidity":0.55,"dewPointC":16.26353731234039,"dewPointStatus":"solved","enthalpyJPerKgDryAir":55568.68378801081,"specificVolumeM3PerKgDryAir":0.8632170346066006},"mixedAir":{"temperatureC":28.119678302629872,"humidityRatio":0.01433865872756945,"pressurePa":101325,"vaporPressurePa":2283.3599066120782,"relativeHumidity":0.6008948899276307,"dewPointC":19.650026668719597,"dewPointStatus":"solved","enthalpyJPerKgDryAir":64899.33100561828,"specificVolumeM3PerKgDryAir":0.8731778615905103},"coil":{"model":"ideal-full-contact-cooling-sensible-reheat","input":{"basis":"ideal-full-contact-cooling-sensible-reheat","pressurePa":101325,"inlet":{"temperatureC":28.119678302629872,"relativeHumidity":0.6008948899276307,"dryAirKgS":0.26158513623737145,"sources":{"temperatureC":"mixed outdoor and prescribed return state","relativeHumidity":"mixed outdoor and prescribed return state","dryAirKgS":"derived from solved supply flow and explicit outdoor fraction"}},"target":{"temperatureC":14,"minimumRelativeHumidity":0.6499999998999998,"maximumRelativeHumidity":0.6500000000999998,"source":"same declared terminal supply state"},"minimumCoilTemperatureC":0,"sources":{"pressurePa":"Public synthetic design condition; not manufacturer or statutory data","minimumCoilTemperatureC":"Public synthetic condition and capacity envelopes, not manufacturer data"}},"inlet":{"temperatureC":28.119678302629872,"humidityRatio":0.01433865872756945,"pressurePa":101325,"vaporPressurePa":2283.3599066120782,"relativeHumidity":0.6008948899276307,"dewPointC":19.650026668719597,"dewPointStatus":"solved","enthalpyJPerKgDryAir":64899.33100561828,"specificVolumeM3PerKgDryAir":0.8731778615905103,"sources":{"temperatureC":"mixed outdoor and prescribed return state","relativeHumidity":"mixed outdoor and prescribed return state","pressurePa":"Public synthetic design condition; not manufacturer or statutory data"}},"minimumHumidityRatio":0.006431671704234295,"maximumHumidityRatio":0.006431671706233737,"sourceEvidenceVerified":false,"regulatoryComplianceChecked":false,"engineeringApproved":false,"readyForConstruction":false,"status":"calculated-given-inputs","coilTemperatureC":7.523067671550075,"coil":{"version":"1.0.0","method":"ideal-full-contact-cooling-with-liquid-condensate","inlet":{"air":{"temperatureC":28.119678302629872,"humidityRatio":0.01433865872756945,"pressurePa":101325,"vaporPressurePa":2283.3599066120782,"relativeHumidity":0.6008948899276307,"dewPointC":19.650026668719597,"dewPointStatus":"solved","enthalpyJPerKgDryAir":64899.33100561828,"specificVolumeM3PerKgDryAir":0.8731778615905103,"sources":{"temperatureC":"mixed outdoor and prescribed return state","relativeHumidity":"mixed outdoor and prescribed return state","pressurePa":"common explicit process pressure"}},"dryAirKgS":0.26158513623737145,"sources":{"temperatureC":"mixed outdoor and prescribed return state","relativeHumidity":"mixed outdoor and prescribed return state","dryAirKgS":"derived from solved supply flow and explicit outdoor fraction"}},"outlet":{"temperatureC":7.523067671550075,"humidityRatio":0.006431671706233737,"pressurePa":101325,"vaporPressurePa":1037.0995057225778,"relativeHumidity":1.0000000000000002,"dewPointC":7.523067671550079,"dewPointStatus":"solved","enthalpyJPerKgDryAir":23743.814791636127,"specificVolumeM3PerKgDryAir":0.8033731591086022},"dryAirKgS":0.26158513623737145,"condensateKgS":0.00206835027720323,"condensateEnthalpyW":65.04221745417348,"sensibleCoolingW":5563.785041735397,"condensationCoolingW":5136.844056564301,"coolingW":10700.629098299698,"waterResidualKgS":0,"energyResidualW":1.8189894035458565e-12,"sources":{"pressurePa":"Public synthetic design condition; not manufacturer or statutory data","outletTemperatureC":"inverse ideal contact temperature from same declared terminal supply state"},"engineeringApproval":false,"limitations":["Idealized leaving temperature, no coil bypass, frost, fan, compressor, equipment capacity or regulatory acceptance.","Constant heat capacities; liquid condensate leaves at outlet temperature."]},"supply":{"temperatureC":14,"humidityRatio":0.006431671706233738,"pressurePa":101325,"vaporPressurePa":1037.099505722578,"relativeHumidity":0.6500000001000001,"dewPointC":7.52306767155008,"dewPointStatus":"solved","enthalpyJPerKgDryAir":30337.091668520905,"specificVolumeM3PerKgDryAir":0.8219121433766923,"sources":{"temperatureC":"same declared terminal supply state","relativeHumidity":"same declared terminal supply state","pressurePa":"Public synthetic design condition; not manufacturer or statutory data"}},"coolingW":10700.629098299698,"reheatW":1724.7032300906153,"condensateKgS":0.00206835027720323,"condensateEnthalpyW":65.04221745417348,"netAirEnthalpyReductionW":9040.968085663255,"waterResidualKgS":0,"energyResidualW":-4.547473508864641e-13,"balanced":true},"stateMatches":true,"balanced":true,"massResidualKgS":0,"waterMixResidualKgS":0,"energyMixResidualW":0},"trials":[{"id":"ample","fanObjectId":"fan","maximumCoolingW":100000,"maximumReheatW":100000,"maximumCondensateKgS":1,"source":"Public synthetic condition and capacity envelopes, not manufacturer data","requiredCoolingW":10700.629098299698,"requiredReheatW":1724.7032300906153,"requiredCondensateKgS":0.00206835027720323,"status":"pass-given-inputs"},{"id":"small","fanObjectId":"fan","maximumCoolingW":100,"maximumReheatW":100,"maximumCondensateKgS":0.00001,"source":"Public synthetic condition and capacity envelopes, not manufacturer data","requiredCoolingW":10700.629098299698,"requiredReheatW":1724.7032300906153,"requiredCondensateKgS":0.00206835027720323,"status":"not-demonstrated"}],"sheets":14,"files":28}
+# Subtest: same-model output, reference sheets, incomplete coverage and changed outdoor condition
+ok 249 - same-model output, reference sheets, incomplete coverage and changed outdoor condition
+  ---
+  duration_ms: 26.906041
+  type: 'test'
+  ...
+# independent return {"cases":16,"maxRelativeError":4.3326255254382763e-16}
+# Subtest: independent dry mass, mixed volume, dimensions and cross-floor world endpoint
+ok 250 - independent dry mass, mixed volume, dimensions and cross-floor world endpoint
+  ---
+  duration_ms: 213.289712
+  type: 'test'
+  ...
+# invalid return 16
+# Subtest: geometry, coverage, provenance and stale binding failures
+ok 251 - geometry, coverage, provenance and stale binding failures
+  ---
+  duration_ms: 167.004701
+  type: 'test'
+  ...
+# return nominal {"segments":[{"id":"r-trunk","downstreamId":"return-box","levelId":"L01","up":[13.5,12.7,2.2],"down":[12.9,12.7,5.800000000000001],"lengthM":3.6496575181789317,"innerAreaM2":0.22039999999999998,"maximumVelocityMS":10,"source":"Public synthetic return design; not statutory or manufacturer data","dryAirKgS":0.26158513623737145,"flowM3S":0.2258047455999874,"velocityMS":1.0245224392013947,"status":"pass-given-inputs"},{"id":"r-d0","downstreamId":"r-trunk","levelId":"L01","up":[18.8972772909,15.4274691358,2.2],"down":[13.5,12.7,2.2],"lengthM":6.047287825265674,"innerAreaM2":0.22039999999999998,"maximumVelocityMS":10,"source":"Public synthetic return design; not statutory or manufacturer data","dryAirKgS":0.12775088048801864,"flowM3S":0.11027673622324968,"velocityMS":0.5003481679820766,"status":"pass-given-inputs"},{"id":"r-d1","downstreamId":"r-trunk","levelId":"L01","up":[27.0918318727,15.4274691358,2.2],"down":[13.5,12.7,2.2],"lengthM":13.862791260871136,"innerAreaM2":0.22039999999999998,"maximumVelocityMS":10,"source":"Public synthetic return design; not statutory or manufacturer data","dryAirKgS":0.13383425574935284,"flowM3S":0.11552800937673775,"velocityMS":0.5241742712193184,"status":"pass-given-inputs"}],"boundary":{"returnDryAirKgS":0.26158513623737145,"returnFlowM3S":0.2258047455999874,"returnAir":{"temperatureC":26,"humidityRatio":0.011537281430637808,"pressurePa":101325,"vaporPressurePa":1845.3792240554965,"relativeHumidity":0.55,"dewPointC":16.26353731234039,"dewPointStatus":"solved","enthalpyJPerKgDryAir":55568.68378801081,"specificVolumeM3PerKgDryAir":0.8632170346066006},"outdoorDryAirKgS":0.09155479768308,"exhaustDryAirKgS":0.09155479768308,"recirculatedDryAirKgS":0.17003033855429145},"sheets":16,"files":32}
+# Subtest: velocity failure preserved and same-model reference drawing/table output
+ok 252 - velocity failure preserved and same-model reference drawing/table output
+  ---
+  duration_ms: 24.24429
+  type: 'test'
+  ...
+# outdoor independent {"cases":16,"segments":64,"maxRelativeError":5.551115123125783e-16}
+# Subtest: 16 independent mass and geometry conditions, including zero and full outdoor fraction
+ok 253 - 16 independent mass and geometry conditions, including zero and full outdoor fraction
+  ---
+  duration_ms: 515.817792
+  type: 'test'
+  ...
+# outdoor negative 14
+# Subtest: route and provenance failures; no false pass on velocity or capacity failure
+ok 254 - route and provenance failures; no false pass on velocity or capacity failure
+  ---
+  duration_ms: 368.589092
+  type: 'test'
+  ...
+# outdoor nominal {"segments":[{"kind":"outdoor","systemId":"SYS-OA","id":"OA-1","levelId":"L01","up":[13.4,15.2,2.2],"down":[14,15.2,2.2],"lengthM":0.5999999999999996,"innerAreaM2":0.1064,"dryAirKgS":0.09155479768308,"flowM3S":0.08163536400516239,"velocityMS":0.7672496617026541,"maximumVelocityMS":10,"status":"pass-given-inputs","source":"Public synthetic geometry and condition; not manufacturer or statutory data"},{"kind":"outdoor","systemId":"SYS-OA","id":"OA-2","levelId":"L01","up":[14,15.2,2.2],"down":[16,15.2,2.2],"lengthM":2,"innerAreaM2":0.06157521601035993,"dryAirKgS":0.09155479768308,"flowM3S":0.08163536400516239,"velocityMS":1.3257828278089576,"maximumVelocityMS":10,"status":"pass-given-inputs","source":"Public synthetic geometry and condition; not manufacturer or statutory data"},{"kind":"exhaust","systemId":"SYS-EA","id":"EA-2","levelId":"L01","up":[16,16.2,2.2],"down":[14,16.2,2.2],"lengthM":2,"innerAreaM2":0.06157521601035993,"dryAirKgS":0.09155479768308,"flowM3S":0.07903166095999559,"velocityMS":1.2834979084230682,"maximumVelocityMS":10,"status":"pass-given-inputs","source":"Public synthetic geometry and condition; not manufacturer or statutory data"},{"kind":"exhaust","systemId":"SYS-EA","id":"EA-1","levelId":"L01","up":[14,16.2,2.2],"down":[13.4,16.2,2.2],"lengthM":0.5999999999999996,"innerAreaM2":0.1064,"dryAirKgS":0.09155479768308,"flowM3S":0.07903166095999559,"velocityMS":0.7427787684210112,"maximumVelocityMS":10,"status":"pass-given-inputs","source":"Public synthetic geometry and condition; not manufacturer or statutory data"}],"sheets":24,"files":48,"uncovered":20}
+# Subtest: same-input tables and reference files
+ok 255 - same-input tables and reference files
+  ---
+  duration_ms: 37.134865
+  type: 'test'
+  ...
+# independent return pressure {"cases":12,"ducts":36,"paths":24,"maxRelativeError":9.042350401046254e-16}
+# Subtest: independent moist mass, Darcy and terminal path sums; shared trunk counted once per path
+ok 256 - independent moist mass, Darcy and terminal path sums; shared trunk counted once per path
+  ---
+  duration_ms: 284.846087
+  type: 'test'
+  ...
+# invalid inputs 11 blocked conditions 2
+# Subtest: stale/incomplete coefficients rejected and inadequate suction/range preserved
+ok 257 - stale/incomplete coefficients rejected and inadequate suction/range preserved
+  ---
+  duration_ms: 363.594819
+  type: 'test'
+  ...
+# nominal return pressure {"budget":{"criticalRequiredPressurePa":2.6171687451849444,"criticalSpaceIds":["L01-P-OFFICE-5"],"availablePressurePa":20,"pressureSource":"Public synthetic prescribed loss coefficients, not manufacturer or statutory data","allPathsCovered":true},"paths":[{"spaceId":"L01-P-OFFICE-1","objectId":"r-t0","levelId":"L01","ductId":"r-d0","pathIds":["r-d0","r-trunk"],"returnDryAirKgS":0.12775088048801864,"returnFlowM3S":0.11027673622324968,"mappingSource":"Public synthetic return design; not statutory or manufacturer data","portSource":"Public synthetic return design; not statutory or manufacturer data","objectSHA256":"de108a9988dfc70114e29885c38c7c311e51274c92cbd1dbc46a4922c1743fbb","terminalResistancePaPerM6S2":100,"terminalSource":"Public synthetic prescribed loss coefficients, not manufacturer or statutory data","terminalLossPa":1.2160958552052188,"ductLossPa":0.5319110813887272,"requiredPressurePa":1.7480069365939461,"availablePressurePa":20,"additionalBalancePressurePa":18.251993063406054,"status":"pass-given-inputs"},{"spaceId":"L01-P-OFFICE-5","objectId":"r-t1","levelId":"L01","ductId":"r-d1","pathIds":["r-d1","r-trunk"],"returnDryAirKgS":0.13383425574935284,"returnFlowM3S":0.11552800937673775,"mappingSource":"Public synthetic return design; not statutory or manufacturer data","portSource":"Public synthetic return design; not statutory or manufacturer data","objectSHA256":"7635876ca1509cf5b15fccb8bd963520d9a1822891af6c9c1034d18720950168","terminalResistancePaPerM6S2":150,"terminalSource":"Public synthetic prescribed loss coefficients, not manufacturer or statutory data","terminalLossPa":2.0020081425827407,"ductLossPa":0.6151606026022035,"requiredPressurePa":2.6171687451849444,"availablePressurePa":20,"additionalBalancePressurePa":17.382831254815056,"status":"pass-given-inputs"}],"segments":[{"id":"r-trunk","downstreamId":"return-box","levelId":"L01","up":[13.5,12.7,2.2],"down":[12.9,12.7,5.800000000000001],"lengthM":3.6496575181789317,"innerAreaM2":0.22039999999999998,"maximumVelocityMS":10,"source":"Public synthetic return design; not statutory or manufacturer data","dryAirKgS":0.26158513623737145,"flowM3S":0.2258047455999874,"velocityMS":1.0245224392013947,"status":"pass-given-inputs","objectSHA256":"2b335f579aeae10043985d58441746db7e963709004732b7685d87828fdc0f68","coefficientSource":"Public synthetic prescribed loss coefficients, not manufacturer or statutory data","hydraulicDiameterM":0.45916666666666667,"moistMassKgS":0.2646031175722138,"moistDensityKgM3":1.1718226597458568,"darcyFactor":0.02,"localK":0.5,"designLossPa":0.40526552834809154,"coefficientRangeCovered":true},{"id":"r-d0","downstreamId":"r-trunk","levelId":"L01","up":[18.8972772909,15.4274691358,2.2],"down":[13.5,12.7,2.2],"lengthM":6.047287825265674,"innerAreaM2":0.22039999999999998,"maximumVelocityMS":10,"source":"Public synthetic return design; not statutory or manufacturer data","dryAirKgS":0.12775088048801864,"flowM3S":0.11027673622324968,"velocityMS":0.5003481679820766,"status":"pass-given-inputs","objectSHA256":"45539e88f2a7843af83d764c48b5ce38341a1202b84811d5107cc915ef07aeef","coefficientSource":"Public synthetic prescribed loss coefficients, not manufacturer or statutory data","hydraulicDiameterM":0.45916666666666667,"moistMassKgS":0.1292247783492207,"moistDensityKgM3":1.1718226597458565,"darcyFactor":0.02,"localK":0.6,"designLossPa":0.12664555304063568,"coefficientRangeCovered":true},{"id":"r-d1","downstreamId":"r-trunk","levelId":"L01","up":[27.0918318727,15.4274691358,2.2],"down":[13.5,12.7,2.2],"lengthM":13.862791260871136,"innerAreaM2":0.22039999999999998,"maximumVelocityMS":10,"source":"Public synthetic return design; not statutory or manufacturer data","dryAirKgS":0.13383425574935284,"flowM3S":0.11552800937673775,"velocityMS":0.5241742712193184,"status":"pass-given-inputs","objectSHA256":"1ab9669c9628d0636164c9f148724a298f84056fc0c78b5789848bb76359a057","coefficientSource":"Public synthetic prescribed loss coefficients, not manufacturer or statutory data","hydraulicDiameterM":0.45916666666666667,"moistMassKgS":0.13537833922299308,"moistDensityKgM3":1.1718226597458565,"darcyFactor":0.02,"localK":0.7,"designLossPa":0.209895074254112,"coefficientRangeCovered":true}],"sheets":20,"files":40}
+# Subtest: same input tables and reference sheets
+ok 258 - same input tables and reference sheets
+  ---
+  duration_ms: 30.704593
+  type: 'test'
+  ...
+# pressure independent {"cases":12,"paths":24,"ducts":48,"maxRelativeError":1.0412331880762887e-15}
+# Subtest: independent moist density, Darcy pressure and analytical fan intersection
+ok 259 - independent moist density, Darcy pressure and analytical fan intersection
+  ---
+  duration_ms: 711.63427
+  type: 'test'
+  ...
+# pressure negative 14
+# Subtest: stale or missing inputs, independent flow/range/zero failures remain blocked
+ok 260 - stale or missing inputs, independent flow/range/zero failures remain blocked
+  ---
+  duration_ms: 826.841126
+  type: 'test'
+  ...
+# pressure nominal {"paths":[{"kind":"outdoor","deviceObjectId":"OA-device","deviceSHA256":"84e30853a02e22117f24229ee28fe788168488325daa2f6c7c9d3d264a5c2aa1","designFlowM3S":0.08163536400516239,"moistDensityKgM3":1.1434246781363302,"curveDensityKgM3":1.1434246781363304,"densityAgrees":true,"boundaryOffsetPa":5,"boundarySource":"Synthetic analytical test only; not manufacturer data","componentK":200,"componentSource":"Synthetic analytical test only; not manufacturer data","totalResistancePaPerM6S2":324.0645909642855,"designPressurePa":7.159674236299324,"operatingFlowM3S":0.08163536400516239,"operatingPressurePa":7.159674236299325,"shaftPowerW":0.9741376873977974,"pressureResidualPa":3.3306690738754696e-16,"rangeCovered":true,"velocitiesPassed":true,"flowAgreement":true,"fanStatus":"solved-given-inputs","curveSource":"Synthetic analytical test only; not manufacturer data","status":"pass-given-inputs"},{"kind":"exhaust","deviceObjectId":"EA-device","deviceSHA256":"9b9709b083e63e5ba961411b78edd0aac1524e9b4ba15bb72c42325d2cdbac25","designFlowM3S":0.07903166095999559,"moistDensityKgM3":1.1718226597458565,"curveDensityKgM3":1.1718226597458565,"densityAgrees":true,"boundaryOffsetPa":5,"boundarySource":"Synthetic analytical test only; not manufacturer data","componentK":200,"componentSource":"Synthetic analytical test only; not manufacturer data","totalResistancePaPerM6S2":327.14584680908644,"designPressurePa":7.043354082619697,"operatingFlowM3S":0.07903166095999559,"operatingPressurePa":7.043354082619697,"shaftPowerW":0.9277466197980011,"pressureResidualPa":1.1102230246251565e-16,"rangeCovered":true,"velocitiesPassed":true,"flowAgreement":true,"fanStatus":"solved-given-inputs","curveSource":"Synthetic analytical test only; not manufacturer data","status":"pass-given-inputs"}],"ducts":[{"kind":"outdoor","id":"OA-1","objectSHA256":"90fc0024c3ebd55883304907bbe4a45fec19ae144151b6e34c7ece50ba405f18","levelId":"L01","lengthM":0.5999999999999996,"innerAreaM2":0.1064,"hydraulicDiameterM":0.32242424242424245,"minFlowM3S":0,"maxFlowM3S":1,"source":"Synthetic analytical test only; not manufacturer data","darcyFactor":0.02,"localK":0.5,"resistancePaPerM6S2":27.129694404101386,"designFlowM3S":0.08163536400516239,"designLossPa":0.18080130837148123,"designRangeCovered":true,"maximumVelocityMS":10,"operatingLossPa":0.18080130837148123,"operatingVelocityMS":0.7672496617026541},{"kind":"outdoor","id":"OA-2","objectSHA256":"0e0d51cb2dc4244c3c7bb75bce11733782d88390b19557a811c0d5a7a561018c","levelId":"L01","lengthM":2,"innerAreaM2":0.06157521601035993,"hydraulicDiameterM":0.27999999999999997,"minFlowM3S":0,"maxFlowM3S":1,"source":"Synthetic analytical test only; not manufacturer data","darcyFactor":0.02,"localK":0.5,"resistancePaPerM6S2":96.93489656018413,"designFlowM3S":0.08163536400516239,"designLossPa":0.6460063966767706,"designRangeCovered":true,"maximumVelocityMS":10,"operatingLossPa":0.6460063966767707,"operatingVelocityMS":1.3257828278089576},{"kind":"exhaust","id":"EA-2","objectSHA256":"5b4176ff4d45d92f433df087cadc4d1e4fb0a49038863f5b820717f8d3dcc008","levelId":"L01","lengthM":2,"innerAreaM2":0.06157521601035993,"hydraulicDiameterM":0.27999999999999997,"minFlowM3S":0,"maxFlowM3S":1,"source":"Synthetic analytical test only; not manufacturer data","darcyFactor":0.02,"localK":0.5,"resistancePaPerM6S2":99.34236201241153,"designFlowM3S":0.07903166095999559,"designLossPa":0.6204927342806997,"designRangeCovered":true,"maximumVelocityMS":10,"operatingLossPa":0.6204927342806997,"operatingVelocityMS":1.2834979084230682},{"kind":"exhaust","id":"EA-1","objectSHA256":"2295bfccc53aeee3e2e74afe2e12a89e09a9aaea8fe8337e7b9a2c4235eee9fd","levelId":"L01","lengthM":0.5999999999999996,"innerAreaM2":0.1064,"hydraulicDiameterM":0.32242424242424245,"minFlowM3S":0,"maxFlowM3S":1,"source":"Synthetic analytical test only; not manufacturer data","darcyFactor":0.02,"localK":0.5,"resistancePaPerM6S2":27.803484796674915,"designFlowM3S":0.07903166095999559,"designLossPa":0.17366066151985884,"designRangeCovered":true,"maximumVelocityMS":10,"operatingLossPa":0.17366066151985884,"operatingVelocityMS":0.7427787684210112}],"sheets":28}
+# Subtest: same-source pressure tables and original route drawings
+ok 261 - same-source pressure tables and original route drawings
+  ---
+  duration_ms: 62.426811
+  type: 'test'
+  ...
+# independent single fan {"cases":12,"maxScaledError":1.7763568394002505e-14}
+# Subtest: independent closed-form pressure and dry-mass solution across 12 fan settings
+ok 262 - independent closed-form pressure and dry-mass solution across 12 fan settings
+  ---
+  duration_ms: 134.298358
+  type: 'test'
+  ...
+# negative cases 11
+# Subtest: stale references, incompatible states and incomplete topology reject; capacity failures retained
+ok 263 - stale references, incompatible states and incomplete topology reject; capacity failures retained
+  ---
+  duration_ms: 90.140094
+  type: 'test'
+  ...
+# nominal single fan {"fan":{"flowM3S":0.21499999999999997,"fanTotalPressurePa":1.080281082688876,"systemTotalPressurePa":1.0802810826888758,"totalEfficiency":0.5,"airPowerW":0.23226043277810832,"shaftPowerW":0.46452086555621663,"pressureResidualPa":2.220446049250313e-16,"normalizedResidual":2.055433613373574e-16,"bracketFlowM3S":[0,1]},"rooms":[{"spaceId":"L01-P-OFFICE-1","dryAirKgS":0.12804878048780485,"supplyFlowM3S":0.10499999999999997,"returnFlowM3S":0.11140243902439022,"outdoorDryAirKgS":0.05121951219512194,"roomPressurePa":0.4700193337299232,"source":"Public synthetic explicit topology, air states and coefficients; not manufacturer data","servicePassed":true},{"spaceId":"L01-P-OFFICE-5","dryAirKgS":0.13414634146341461,"supplyFlowM3S":0.10999999999999997,"returnFlowM3S":0.11670731707317071,"outdoorDryAirKgS":0.053658536585365846,"roomPressurePa":0.4700193337299232,"source":"Public synthetic explicit topology, air states and coefficients; not manufacturer data","servicePassed":true}],"pressure":{"collector":0.2309875074360499,"mixer":-0.16499107674003566,"fanIn":-0.439976204640095,"fanOut":0.640304878048781,"supplyJ":0.5028123140987513,"returnJ":0.43722635336109444},"outdoor":0.10487804878048779,"uncovered":20}
+# Subtest: same-model target-duty candidate, source identity and reference tables
+ok 264 - same-model target-duty candidate, source identity and reference tables
+  ---
+  duration_ms: 17.350218
+  type: 'test'
+  ...
+# adapter independent {"cases":12,"coefficients":60,"maxScaledError":1.9539925233402755e-14}
+# Subtest: independent source-geometry coefficients and whole-loop closed form over 12 cases
+ok 265 - independent source-geometry coefficients and whole-loop closed form over 12 cases
+  ---
+  duration_ms: 585.430382
+  type: 'test'
+  ...
+# adapter rejected 9
+# Subtest: stale sources, manual override, mismatched topology and nonuniform state rejected
+ok 266 - stale sources, manual override, mismatched topology and nonuniform state rejected
+  ---
+  duration_ms: 305.367801
+  type: 'test'
+  ...
+# adapter nominal {"fan":{"flowM3S":0.6578953853761195,"fanTotalPressurePa":28.02631384387164,"systemTotalPressurePa":28.026313843871645,"totalEfficiency":0.5,"airPowerW":18.438382546986006,"shaftPowerW":36.87676509397201,"pressureResidualPa":-3.552713678800501e-15,"normalizedResidual":1.2676350156470373e-16,"bracketFlowM3S":[0,10]},"rooms":[{"spaceId":"L01-P-OFFICE-1","dryAirKgS":0.43747318973925486,"supplyFlowM3S":0.3595645270478573,"returnFlowM3S":0.3776343095666103,"outdoorDryAirKgS":0.1731225050977151,"roomPressurePa":21.110686677225438,"source":"Public synthetic explicit non-return coefficients; not manufacturer data","servicePassed":true},{"spaceId":"L01-P-OFFICE-5","dryAirKgS":0.36297171264935063,"supplyFlowM3S":0.298330858328262,"returnFlowM3S":0.3133233654392516,"outdoorDryAirKgS":0.14363982444482365,"roomPressurePa":21.63439620226897,"source":"Public synthetic explicit non-return coefficients; not manufacturer data","servicePassed":true}],"coefficients":[{"objectId":"r-d0","contextSHA256":"45539e88f2a7843af83d764c48b5ce38341a1202b84811d5107cc915ef07aeef","objectSHA256":"910dee9c666ee9d6189add0e06cac679af9f9444ca0698084abcbdd27fa4a0d8","conditionSHA256":"030779e7deb9b96902aaeb8d5fa1e9584c9bc7f93e33522602c0a68e9f1f4a2d","lossK":10.414109422259646,"minFlowM3S":0,"maxFlowM3S":1},{"objectId":"r-d1","contextSHA256":"1ab9669c9628d0636164c9f148724a298f84056fc0c78b5789848bb76359a057","objectSHA256":"d8e09201b1b498fffd4646ae483fa176d6bc38d4cec32d74604b5d85a4a49d08","conditionSHA256":"2298e5f61066bc5f9000c95cdcea5a141b0ecfed68ba1714f18725794a984655","lossK":15.726340202342902,"minFlowM3S":0,"maxFlowM3S":1},{"objectId":"r-t0","contextSHA256":"de108a9988dfc70114e29885c38c7c311e51274c92cbd1dbc46a4922c1743fbb","objectSHA256":"626633df8f02757ed740c3ed48e869d4d734d7f5376344f68c5d7bc4cad99ba9","conditionSHA256":"15cacbdc69c8465daacfa0a4ba80f490b7af250036cfb52a4034bdefff86ce4c","lossK":100,"minFlowM3S":0,"maxFlowM3S":1},{"objectId":"r-t1","contextSHA256":"7635876ca1509cf5b15fccb8bd963520d9a1822891af6c9c1034d18720950168","objectSHA256":"3be235a1825f913ea71e40f2b891c5468cff29df373bb61955145c3cc5bdb780","conditionSHA256":"eabf279f697195a6351c742acc612453b6560c3de755f5b01fa6654cc2849948","lossK":150,"minFlowM3S":0,"maxFlowM3S":1},{"objectId":"r-trunk","contextSHA256":"2b335f579aeae10043985d58441746db7e963709004732b7685d87828fdc0f68","objectSHA256":"4923fff61371f1b48bacfc79350fe121db6a8d1339eb4d33b9ed88650c828d33","conditionSHA256":"90c0fc76920d72cc47cd6404aa254c69a3d370ff9a9fe71328869f45beff2edd","lossK":7.9482868920050365,"minFlowM3S":0,"maxFlowM3S":1}],"uncovered":20}
+# Subtest: reference suction not double counted, actual velocity and service floor preserved; export tables
+ok 267 - reference suction not double counted, actual velocity and service floor preserved; export tables
+  ---
+  duration_ms: 130.670174
+  type: 'test'
+  ...
+# external adapter independent {"cases":12,"coefficients":72,"maxScaledError":1.7763568394002505e-14}
+# Subtest: external coefficient and closed-form operating point across 12 independent cases
+ok 268 - external coefficient and closed-form operating point across 12 independent cases
+  ---
+  duration_ms: 1262.219847
+  type: 'test'
+  ...
+# external adapter rejected 9
+# Subtest: source binding, incompatible pressure boundaries and manual override reject
+ok 269 - source binding, incompatible pressure boundaries and manual override reject
+  ---
+  duration_ms: 627.024305
+  type: 'test'
+  ...
+# external adapter nominal {"fan":{"flowM3S":0.3636275001795663,"fanTotalPressurePa":28.909117499461303,"systemTotalPressurePa":28.909117499461306,"totalEfficiency":0.5,"airPowerW":10.512150128726468,"shaftPowerW":21.024300257452936,"pressureResidualPa":-3.552713678800501e-15,"normalizedResidual":1.2289249849521356e-16,"bracketFlowM3S":[0,10]},"outdoorFraction":0.6180216360146601,"external":[{"kind":"outdoor","objectId":"OA-1","objectSHA256":"d85e520ac58b8077944c6ccd602acfabad058f2a40fcd54a809768985fb70e59","lossK":17.029626228466718,"specificVolumeM3PerKgDryAir":0.8916557741490067,"minFlowM3S":0,"maxFlowM3S":1.064,"source":"Public synthetic passive devices, equal exterior pressure and explicit other paths; not manufacturer data","contextSHA256":"90fc0024c3ebd55883304907bbe4a45fec19ae144151b6e34c7ece50ba405f18","conditionSHA256":"888c28e9ad48e0bc2127bb2f0724f3bc3b3726baa7e35fc52077a1e26364b1d7"},{"kind":"outdoor","objectId":"OA-2","objectSHA256":"0f3e7378af722bc827e5b98e8f4b46dcc3583457214af793a146d9dd317dff9d","lossK":66.77737318590462,"specificVolumeM3PerKgDryAir":0.8916557741490067,"minFlowM3S":0,"maxFlowM3S":0.6157521601035993,"source":"Public synthetic passive devices, equal exterior pressure and explicit other paths; not manufacturer data","contextSHA256":"0e0d51cb2dc4244c3c7bb75bce11733782d88390b19557a811c0d5a7a561018c","conditionSHA256":"37dadbe6f9370e7142edee5a2d2894292cd796a9cafc92d7041712cc90f697bc"},{"kind":"outdoor","objectId":"OA-device","objectSHA256":"1e55520d197a1b0b70bab46590e0a811dee6f313ede68631374bfe2e6bd76d91","lossK":100,"specificVolumeM3PerKgDryAir":0.8916557741490067,"minFlowM3S":0,"maxFlowM3S":2,"source":"Public synthetic passive devices, equal exterior pressure and explicit other paths; not manufacturer data","contextSHA256":"84e30853a02e22117f24229ee28fe788168488325daa2f6c7c9d3d264a5c2aa1","conditionSHA256":"b1856c375c62bfbb36752239ca9d887b61c8dcd8651ad34451a767c03a816ea3"},{"kind":"exhaust","objectId":"EA-2","objectSHA256":"88f8b647d99c5b53b8c683f107623c177d6895ff15839b0efae4387777c2a56f","lossK":68.43584938632793,"specificVolumeM3PerKgDryAir":0.8632170346066006,"minFlowM3S":0,"maxFlowM3S":0.6157521601035993,"source":"Public synthetic passive devices, equal exterior pressure and explicit other paths; not manufacturer data","contextSHA256":"5b4176ff4d45d92f433df087cadc4d1e4fb0a49038863f5b820717f8d3dcc008","conditionSHA256":"3d0326f4014bf374b1edb5c355fb5508eb3e90fb6dadfeb92e20e7cc322d9424"},{"kind":"exhaust","objectId":"EA-1","objectSHA256":"81c07190ef2fef993b92dd7f2013684b4aa1c3659bf8059a2613dc9bd3a1e629","lossK":17.452572332132537,"specificVolumeM3PerKgDryAir":0.8632170346066006,"minFlowM3S":0,"maxFlowM3S":1.064,"source":"Public synthetic passive devices, equal exterior pressure and explicit other paths; not manufacturer data","contextSHA256":"2295bfccc53aeee3e2e74afe2e12a89e09a9aaea8fe8337e7b9a2c4235eee9fd","conditionSHA256":"81a6e8ee29ce49e681fa856de952b20686123e46bc6af56d06f2571a99284943"},{"kind":"exhaust","objectId":"EA-device","objectSHA256":"58903fad08e639a440e5dd58447b8d2b1a2ad3caa3c35fee4d04dd705a07d994","lossK":100,"specificVolumeM3PerKgDryAir":0.8632170346066006,"minFlowM3S":0,"maxFlowM3S":2,"source":"Public synthetic passive devices, equal exterior pressure and explicit other paths; not manufacturer data","contextSHA256":"9b9709b083e63e5ba961411b78edd0aac1524e9b4ba15bb72c42325d2cdbac25","conditionSHA256":"b1856c375c62bfbb36752239ca9d887b61c8dcd8651ad34451a767c03a816ea3"}],"uncovered":20}
+# Subtest: reference trial fans do not drive passive loop, actual limits and source service retained
+ok 270 - reference trial fans do not drive passive loop, actual limits and source service retained
+  ---
+  duration_ms: 346.083709
+  type: 'test'
+  ...
+# nominal {"status":"calculated","flow":0.881018333389274,"pressure":24.713889999664357,"rooms":[{"spaceId":"L01-P-OFFICE-1","dryAirKgS":0.44603706697152795,"supplyFlowM3S":0.3666032817394385,"returnFlowM3S":0.3880522482652293,"outdoorDryAirKgS":0.1784148267886112,"roomPressurePa":8.10342059625323,"source":"Public synthetic design condition; not manufacturer or statutory data","servicePassed":true},{"spaceId":"L01-P-OFFICE-5","dryAirKgS":0.625875959852915,"supplyFlowM3S":0.5144150516498356,"returnFlowM3S":0.5445120850720361,"outdoorDryAirKgS":0.25035038394116604,"roomPressurePa":10.833110789899244,"source":"Public synthetic design condition; not manufacturer or statutory data","servicePassed":true}],"uncovered":20}
+# independent cases=12, coefficients=60, maxScaledError=1.5987211554602254e-14
+# Subtest: source transfer and independent coupled serial/parallel operating point
+ok 271 - source transfer and independent coupled serial/parallel operating point
+  ---
+  duration_ms: 231.089926
+  type: 'test'
+  ...
+# Subtest: reject manual supply, stale source, disconnected port, duplicate and incomplete room maps; preserve inadequate service
+ok 272 - reject manual supply, stale source, disconnected port, duplicate and incomplete room maps; preserve inadequate service
+  ---
+  duration_ms: 89.099727
+  type: 'test'
+  ...
+# partial upstream {"status":"calculated","connections":[{"from":"fan","to":"trunk","gapM":0},{"from":"trunk","to":"partial","gapM":0},{"from":"partial","to":"d0","gapM":0},{"from":"partial","to":"d1","gapM":0},{"from":"trunk","to":"d2","gapM":0},{"from":"d0","to":"t0","gapM":0},{"from":"d1","to":"t1","gapM":0},{"from":"d2","to":"t2","gapM":0}],"flows":[0.2545492664751541,0.5090985329503082,0.8518847841733274]}
+# Subtest: valid three-room partial shared subtree is rejected specifically by the loop adapter, not by upstream geometry
+ok 273 - valid three-room partial shared subtree is rejected specifically by the loop adapter, not by upstream geometry
+  ---
+  duration_ms: 21.004356
+  type: 'test'
+  ...
+# three-room star {"status":"calculated","flow":0.9479091342290712,"pressure":24.31254519462557,"rooms":[{"spaceId":"L01-P-OFFICE-1","dryAirKgS":0.30299017819127605,"supplyFlowM3S":0.2490313067788814,"returnFlowM3S":0.26360145502641014,"outdoorDryAirKgS":0.12119607127651043,"roomPressurePa":8.82661564382011,"source":"Public synthetic design condition; not manufacturer or statutory data","servicePassed":true},{"spaceId":"L01-P-OFFICE-5","dryAirKgS":0.4251536086205491,"supplyFlowM3S":0.3494389137250949,"returnFlowM3S":0.3698836394998777,"outdoorDryAirKgS":0.17006144344821963,"roomPressurePa":10.08620376980626,"source":"Public synthetic design condition; not manufacturer or statutory data","servicePassed":true},{"spaceId":"L01-P-OFFICE-3","dryAirKgS":0.4251536086205491,"supplyFlowM3S":0.3494389137250949,"returnFlowM3S":0.3698836394998777,"outdoorDryAirKgS":0.17006144344821963,"roomPressurePa":10.08620376980626,"source":"Public synthetic design condition; not manufacturer or statutory data","servicePassed":true}]}
+# Subtest: three independent room branches retain analytically checked flow split and supply floor
+ok 274 - three independent room branches retain analytically checked flow split and supply floor
+  ---
+  duration_ms: 22.6316
+  type: 'test'
+  ...
+# Subtest: 12 independently calculated operating points and moist-air balances
+ok 275 - 12 independently calculated operating points and moist-air balances
+  ---
+  duration_ms: 80.362867
+  type: 'test'
+  ...
+# Subtest: stale, mismatched state, capacity and service limitations remain explicit
+ok 276 - stale, mismatched state, capacity and service limitations remain explicit
+  ---
+  duration_ms: 39.572064
+  type: 'test'
+  ...
+# combined independent {"cases":12,"maxScaledError":3.885780586188048e-16}
+# Subtest: one source, all duct sides and independent operating point
+ok 277 - one source, all duct sides and independent operating point
+  ---
+  duration_ms: 1945.937706
+  type: 'test'
+  ...
+# combined nominal {"status":"requires-correction","fan":{"flowM3S":0.06550153906336033,"fanTotalPressurePa":1,"systemTotalPressurePa":0.9999999999999999,"totalEfficiency":0.5,"airPowerW":0.06550153906336033,"shaftPowerW":0.13100307812672066,"pressureResidualPa":1.1102230246251565e-16,"normalizedResidual":1.1102230246251565e-16,"bracketFlowM3S":[0,1]},"outdoorFraction":0.6180216360146601,"massResidual":1.3877787807814457e-17,"pressureResidual":7.632783294297951e-17,"issues":[{"id":"service-L01-P-OFFICE-1","severity":"error","message":"Solved room supply or outdoor duty outside declared service limits."},{"id":"service-L01-P-OFFICE-5","severity":"error","message":"Solved room supply or outdoor duty outside declared service limits."}],"uncovered":20}
+# Subtest: source drift and manual override rejected, reference pressure not reused
+ok 278 - source drift and manual override rejected, reference pressure not reused
+  ---
+  duration_ms: 807.351742
+  type: 'test'
+  ...
+# independent combined thermal {"cases":12,"checks":120,"maxScaledError":3.463061281898823e-10}
+# Subtest: all four BIM paths and thermal duty at one independently calculated point
+ok 279 - all four BIM paths and thermal duty at one independently calculated point
+  ---
+  duration_ms: 1891.968628
+  type: 'test'
+  ...
+# Subtest: service/capacity failures and stale or manual conditions retained
+ok 280 - service/capacity failures and stale or manual conditions retained
+  ---
+  duration_ms: 653.074767
+  type: 'test'
+  ...
+# Subtest: prepared association cannot attach another source result
+ok 281 - prepared association cannot attach another source result
+  ---
+  duration_ms: 275.49152
+  type: 'test'
+  ...
+# interface reference {"lengths":[6.351377803280165,4.042276586281547,1.2165525060596434,1.4142135623730938,0.5999999999999996,2.5495097567963927],"maxError":1.7763568394002505e-15,"uncovered":20,"flow":0.06550153906336033}
+# Subtest: six current equipment interfaces have centerlines and remain pressure-provisional
+ok 282 - six current equipment interfaces have centerlines and remain pressure-provisional
+  ---
+  duration_ms: 228.99012
+  type: 'test'
+  ...
+# Subtest: missing and disconnected interfaces cannot pass; stale, duplicate and reused objects rejected
+ok 283 - missing and disconnected interfaces cannot pass; stale, duplicate and reused objects rejected
+  ---
+  duration_ms: 1645.532298
+  type: 'test'
+  ...
+# connector reference {"flow":0.037986768371521554,"priorFlow":0.06550153906336033,"fraction":0.5737573086802927,"losses":[["collector-exhaust",0.08818995817587001],["collector-recirc",0.041284376314170874],["recirc-mixer",0.03075191020370554],["outdoor-mixer",0.07286452890118433],["mixer-coil",0.22725467466066154],["coil-fan",0.30700283225476127]],"residual":2.220446049250313e-16}
+# independent connector cases {"cases":6,"checks":102,"maxScaledError":4.371411977525619e-16}
+# Subtest: six connectors counted once with independent quadratic pressure and mixing references
+ok 284 - six connectors counted once with independent quadratic pressure and mixing references
+  ---
+  duration_ms: 2532.899769
+  type: 'test'
+  ...
+# Subtest: missing, stale, duplicate, unconnected and impossible ranges fail closed; low velocity retained
+ok 285 - missing, stale, duplicate, unconnected and impossible ranges fail closed; low velocity retained
+  ---
+  duration_ms: 2095.829403
+  type: 'test'
+  ...
+# independent connector thermal cases {"cases":6,"checks":42,"maxScaledError":3.463057980091546e-10}
+# Subtest: connector-inclusive thermal delivery uses the same operating point and source receipts
+ok 286 - connector-inclusive thermal delivery uses the same operating point and source receipts
+  ---
+  duration_ms: 3555.85699
+  type: 'test'
+  ...
+# Subtest: five descriptors run their explicit synthetic examples with detached input and no approval
+ok 287 - five descriptors run their explicit synthetic examples with detached input and no approval
+  ---
+  duration_ms: 11.846728
+  type: 'test'
+  ...
+# Subtest: HVAC component, dry-air sensible and moisture balances have independent closed-form results
+ok 288 - HVAC component, dry-air sensible and moisture balances have independent closed-form results
+  ---
+  duration_ms: 0.791635
+  type: 'test'
+  ...
+# Subtest: HVAC system coincidence sums same time and never sums each room separate maximum
+ok 289 - HVAC system coincidence sums same time and never sums each room separate maximum
+  ---
+  duration_ms: 0.553118
+  type: 'test'
+  ...
+# Subtest: HVAC opposite room heat/cool loads and latent humidification remain separate
+ok 290 - HVAC opposite room heat/cool loads and latent humidification remain separate
+  ---
+  duration_ms: 0.515758
+  type: 'test'
+  ...
+# Subtest: HVAC supplied equipment capacity is a numeric failure, never a suppressed overload
+ok 291 - HVAC supplied equipment capacity is a numeric failure, never a suppressed overload
+  ---
+  duration_ms: 0.434884
+  type: 'test'
+  ...
+# Subtest: HVAC rejects missing, duplicate and cross-system interval references
+ok 292 - HVAC rejects missing, duplicate and cross-system interval references
+  ---
+  duration_ms: 0.820116
+  type: 'test'
+  ...
+# Subtest: HVAC validates chronological intervals, civil dates and explicit units
+ok 293 - HVAC validates chronological intervals, civil dates and explicit units
+  ---
+  duration_ms: 0.877667
+  type: 'test'
+  ...
+# Subtest: HVAC complete per-room series may be out of order and are matched by interval ID
+ok 294 - HVAC complete per-room series may be out of order and are matched by interval ID
+  ---
+  duration_ms: 0.714755
+  type: 'test'
+  ...
+# Subtest: HVAC duration is real elapsed time, gaps are not filled or annualized
+ok 295 - HVAC duration is real elapsed time, gaps are not filled or annualized
+  ---
+  duration_ms: 0.445115
+  type: 'test'
+  ...
+# Subtest: electrical subtree power, balanced current and cumulative drop match hand arithmetic
+ok 296 - electrical subtree power, balanced current and cumulative drop match hand arithmetic
+  ---
+  duration_ms: 0.49701
+  type: 'test'
+  ...
+# Subtest: electrical demand factor is applied once; signed reactive power cancels at a shared parent
+ok 297 - electrical demand factor is applied once; signed reactive power cancels at a shared parent
+  ---
+  duration_ms: 0.732909
+  type: 'test'
+  ...
+# Subtest: electrical single-phase includes equal outbound/return conductor drop
+ok 298 - electrical single-phase includes equal outbound/return conductor drop
+  ---
+  duration_ms: 0.473479
+  type: 'test'
+  ...
+# Subtest: electrical capacitive voltage rise uses signed Q and absolute deviation comparison
+ok 299 - electrical capacitive voltage rise uses signed Q and absolute deviation comparison
+  ---
+  duration_ms: 0.424757
+  type: 'test'
+  ...
+# Subtest: electrical ampacity correction and independently supplied protective values produce explicit failures
+ok 300 - electrical ampacity correction and independently supplied protective values produce explicit failures
+  ---
+  duration_ms: 0.630879
+  type: 'test'
+  ...
+# Subtest: electrical accepts unordered tree data but rejects cycles, disconnected parents and duplicate loads
+ok 301 - electrical accepts unordered tree data but rejects cycles, disconnected parents and duplicate loads
+  ---
+  duration_ms: 1.392236
+  type: 'test'
+  ...
+# Subtest: electrical zero loads return zero current/drop without nonfinite PF quantities
+ok 302 - electrical zero loads return zero current/drop without nonfinite PF quantities
+  ---
+  duration_ms: 0.282359
+  type: 'test'
+  ...
+# Subtest: network PoE supply losses, storage decimal bytes and UPS energy have independent arithmetic
+ok 303 - network PoE supply losses, storage decimal bytes and UPS energy have independent arithmetic
+  ---
+  duration_ms: 0.404385
+  type: 'test'
+  ...
+# Subtest: network counts physical switch links separately from endpoint ports
+ok 304 - network counts physical switch links separately from endpoint ports
+  ---
+  duration_ms: 0.290767
+  type: 'test'
+  ...
+# Subtest: network capacity failures identify port, PoE, single-port, upstream, storage and UPS bottlenecks
+ok 305 - network capacity failures identify port, PoE, single-port, upstream, storage and UPS bottlenecks
+  ---
+  duration_ms: 0.659996
+  type: 'test'
+  ...
+# Subtest: network local AC input is counted once and recording fraction changes storage only
+ok 306 - network local AC input is counted once and recording fraction changes storage only
+  ---
+  duration_ms: 0.365163
+  type: 'test'
+  ...
+# Subtest: network rejects cycles, unknown switch references, duplicate IDs and incompatible PoE counts
+ok 307 - network rejects cycles, unknown switch references, duplicate IDs and incompatible PoE counts
+  ---
+  duration_ms: 0.906848
+  type: 'test'
+  ...
+# Subtest: network idle zero power does not manufacture an infinite runtime or a passing runtime check
+ok 308 - network idle zero power does not manufacture an infinite runtime or a passing runtime check
+  ---
+  duration_ms: 0.592935
+  type: 'test'
+  ...
+# Subtest: plumbing branch flows satisfy continuity, energy and independently substituted Colebrook equation
+ok 309 - plumbing branch flows satisfy continuity, energy and independently substituted Colebrook equation
+  ---
+  duration_ms: 0.880798
+  type: 'test'
+  ...
+# Subtest: plumbing laminar loss matches Hagen-Poiseuille without using the hydraulic module as oracle
+ok 310 - plumbing laminar loss matches Hagen-Poiseuille without using the hydraulic module as oracle
+  ---
+  duration_ms: 0.43308
+  type: 'test'
+  ...
+# Subtest: plumbing zero demand retains hydrostatic pressure and zero pipe loss
+ok 311 - plumbing zero demand retains hydrostatic pressure and zero pipe loss
+  ---
+  duration_ms: 0.806936
+  type: 'test'
+  ...
+# Subtest: plumbing transition Reynolds range is exposed for review
+ok 312 - plumbing transition Reynolds range is exposed for review
+  ---
+  duration_ms: 0.382308
+  type: 'test'
+  ...
+# Subtest: plumbing static lift and minor loss produce explicit low-pressure/velocity failures
+ok 313 - plumbing static lift and minor loss produce explicit low-pressure/velocity failures
+  ---
+  duration_ms: 0.681866
+  type: 'test'
+  ...
+# Subtest: plumbing rejects cyclic networks, invalid dimensions, roughness and pressure intervals
+ok 314 - plumbing rejects cyclic networks, invalid dimensions, roughness and pressure intervals
+  ---
+  duration_ms: 1.316913
+  type: 'test'
+  ...
+# Subtest: fire all, any and at-least logic is actually evaluated against scenarios
+ok 315 - fire all, any and at-least logic is actually evaluated against scenarios
+  ---
+  duration_ms: 1.434609
+  type: 'test'
+  ...
+# Subtest: fire late command fails and matching same-state commands use earliest response
+ok 316 - fire late command fails and matching same-state commands use earliest response
+  ---
+  duration_ms: 0.692019
+  type: 'test'
+  ...
+# Subtest: fire opposite positive-logic commands are statically conflicting even if a chosen scenario hides one
+ok 317 - fire opposite positive-logic commands are statically conflicting even if a chosen scenario hides one
+  ---
+  duration_ms: 0.785315
+  type: 'test'
+  ...
+# Subtest: fire missing signal/output/state references are review issues and invalid rules are not executed
+ok 318 - fire missing signal/output/state references are review issues and invalid rules are not executed
+  ---
+  duration_ms: 0.768619
+  type: 'test'
+  ...
+# Subtest: fire unknown expected references and unknown active signals cannot pass a scenario
+ok 319 - fire unknown expected references and unknown active signals cannot pass a scenario
+  ---
+  duration_ms: 1.548986
+  type: 'test'
+  ...
+# Subtest: fire empty scenarios/rules remain review and feedback is never claimed to be verified
+ok 320 - fire empty scenarios/rules remain review and feedback is never claimed to be verified
+  ---
+  duration_ms: 0.218405
+  type: 'test'
+  ...
+# Subtest: fire rejects ambiguous duplicate commands, invalid k-of-n and ID collisions
+ok 321 - fire rejects ambiguous duplicate commands, invalid k-of-n and ID collisions
+  ---
+  duration_ms: 0.893637
+  type: 'test'
+  ...
+# Subtest: hvac.room-load-series rejects accessors, sparse arrays, unsafe keys and forged approval fields
+ok 322 - hvac.room-load-series rejects accessors, sparse arrays, unsafe keys and forged approval fields
+  ---
+  duration_ms: 0.495479
+  type: 'test'
+  ...
+# Subtest: electrical.distribution-tree rejects accessors, sparse arrays, unsafe keys and forged approval fields
+ok 323 - electrical.distribution-tree rejects accessors, sparse arrays, unsafe keys and forged approval fields
+  ---
+  duration_ms: 0.385358
+  type: 'test'
+  ...
+# Subtest: intelligent.network-capacity rejects accessors, sparse arrays, unsafe keys and forged approval fields
+ok 324 - intelligent.network-capacity rejects accessors, sparse arrays, unsafe keys and forged approval fields
+  ---
+  duration_ms: 0.238572
+  type: 'test'
+  ...
+# Subtest: plumbing.pressure-tree rejects accessors, sparse arrays, unsafe keys and forged approval fields
+ok 325 - plumbing.pressure-tree rejects accessors, sparse arrays, unsafe keys and forged approval fields
+  ---
+  duration_ms: 0.232853
+  type: 'test'
+  ...
+# Subtest: fire.cause-effect rejects accessors, sparse arrays, unsafe keys and forged approval fields
+ok 326 - fire.cause-effect rejects accessors, sparse arrays, unsafe keys and forged approval fields
+  ---
+  duration_ms: 0.301907
+  type: 'test'
+  ...
+# Subtest: input limits are enforced and tool outputs remain finite under valid bounded examples
+ok 327 - input limits are enforced and tool outputs remain finite under valid bounded examples
+  ---
+  duration_ms: 4.289611
+  type: 'test'
+  ...
+# Subtest: hvac.room-load-series output unit paths resolve to actual calculated numeric fields
+ok 328 - hvac.room-load-series output unit paths resolve to actual calculated numeric fields
+  ---
+  duration_ms: 1.155652
+  type: 'test'
+  ...
+# Subtest: electrical.distribution-tree output unit paths resolve to actual calculated numeric fields
+ok 329 - electrical.distribution-tree output unit paths resolve to actual calculated numeric fields
+  ---
+  duration_ms: 0.699448
+  type: 'test'
+  ...
+# Subtest: intelligent.network-capacity output unit paths resolve to actual calculated numeric fields
+ok 330 - intelligent.network-capacity output unit paths resolve to actual calculated numeric fields
+  ---
+  duration_ms: 0.426638
+  type: 'test'
+  ...
+# Subtest: plumbing.pressure-tree output unit paths resolve to actual calculated numeric fields
+ok 331 - plumbing.pressure-tree output unit paths resolve to actual calculated numeric fields
+  ---
+  duration_ms: 0.439916
+  type: 'test'
+  ...
+# Subtest: fire.cause-effect output unit paths resolve to actual calculated numeric fields
+ok 332 - fire.cause-effect output unit paths resolve to actual calculated numeric fields
+  ---
+  duration_ms: 0.31336
+  type: 'test'
+  ...
+# Subtest: input path unit contracts cover actual target values and distinguish energy from head/current
+ok 333 - input path unit contracts cover actual target values and distinguish energy from head/current
+  ---
+  duration_ms: 1.022809
+  type: 'test'
+  ...
+1..333
+# tests 333
+# suites 0
+# pass 333
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29484.751331

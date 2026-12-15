@@ -1,0 +1,5 @@
+
+> tensorarchitect@0.22.0 plan:render
+> node scripts/render-platform-plan.mjs --check
+
+Platform planning map matches its manifest.

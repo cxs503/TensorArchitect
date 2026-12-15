@@ -1,0 +1,87 @@
+{
+  "source/dist/core/project-tasks/fan-tree-production.js": {
+    "bytes": 13555,
+    "sha256": "7019405e3cedf13dccb48f82651007daececbed371f37838f32b0becbef22b37",
+    "gitBlobSHA1": "12b7b496b238737f606504e4a83e7c795ace2793"
+  },
+  "base/dist/core/project-tasks/fan-tree-production.js": {
+    "bytes": 11319,
+    "sha256": "aab3b8ee4d2a5b0cceb2fb9b3fcf77971b16769a639a4b5a53630413d9799b7d",
+    "gitBlobSHA1": "fe64851c9d6ab8a485a6bf820a95c22a8a25243b"
+  },
+  "source/tests/project-tasks/fan-tree-production.test.mjs": {
+    "bytes": 30632,
+    "sha256": "edc4d40a8e7710f8df147ee27e1e75375eeae0c18f2bcb31f4fb06a6568c6582",
+    "gitBlobSHA1": "1ce077a76ecbe907c4e6e510e56b472a46c95b0b"
+  },
+  "base/tests/project-tasks/fan-tree-production.test.mjs": {
+    "bytes": 25200,
+    "sha256": "50eae35f04de0aa6ceab8e08f1ce42d4bf997730bad083bc919010fd26b6574c",
+    "gitBlobSHA1": "70ba9e8d8e2a77391fb814caff8003bea3ba4fe7"
+  },
+  "source/tests/hvac/room-fan-service-delivery.test.mjs": {
+    "bytes": 12399,
+    "sha256": "f25e5881c6ba37b7b279d0fc4b08530f2ca09fb62b968cd44bbc19ef439baea7",
+    "gitBlobSHA1": "749694673c8de535cad40728504cbb951505a942"
+  },
+  "base/tests/hvac/room-fan-service-delivery.test.mjs": {
+    "bytes": 11700,
+    "sha256": "2eb32d47c295d08dcbbbbcd026ebf409ebe2c43957f424093c79ffc65f2ae67d",
+    "gitBlobSHA1": "512be4f6cc0f744ea69dcaa6fa0b542bd4c303b6"
+  },
+  "source/tests/hvac/supply-loop-adapter.test.mjs": {
+    "bytes": 9599,
+    "sha256": "a82d13145886f4450bf8342c5d7b675fcf7c65daaf4763b098182eb6e074cebf",
+    "gitBlobSHA1": "3cb00aee0ce0e3b3a9f5cac6ae5cca4e59679e8a"
+  },
+  "base/tests/hvac/supply-loop-adapter.test.mjs": {
+    "bytes": 9236,
+    "sha256": "0583e4ee11ce03f6496bb79838d12df9dcb18732628e5ab47155dafef09f9803",
+    "gitBlobSHA1": "7d434c90d5dd467f1480bf280358f1a9780b43af"
+  },
+  "source/tests/hvac/room-fan-balance-delivery.test.mjs": {
+    "bytes": 5491,
+    "sha256": "bda1357fedee259c956ec0f562e7c76ffdfe13292afed57861564f201fdb9d58",
+    "gitBlobSHA1": "8c312fd187fc02de948bdcdf10ff8596f6fa857f"
+  },
+  "base/tests/hvac/room-fan-balance-delivery.test.mjs": {
+    "bytes": 5382,
+    "sha256": "ef421a73c1a135e1f71500cab3055a5e92dce647b135d14d4274b3af5cc5bae3",
+    "gitBlobSHA1": "6325bdbfe099450c198f5cf14f396cead7887ed4"
+  },
+  "original/01-duct-loss-geometry-evidence.patch": {
+    "bytes": 22192,
+    "sha256": "92fd0732f2477bfa40c0928bed2aaea22cab81de66941218489aa630d5cf4623",
+    "gitBlobSHA1": "aec23e9dce2f0d336ee6d6fc29cb3ade84e4aa7e"
+  },
+  "logs/adapted-targeted.log": {
+    "bytes": 18004,
+    "sha256": "5a29c0870e4a350dc39d8445e840a60325c44db86a1cc91656128d9b6a1ddf88",
+    "gitBlobSHA1": "3ea5ece6f499ea160b6d7c29a1a4b80186d3b2d0"
+  },
+  "logs/mep-root.log": {
+    "bytes": 127589,
+    "sha256": "f97f8e1cfb40334817322afbc26da06a1d26340839fa790e5f8b16b6fd4d1946",
+    "gitBlobSHA1": "5a3d2be00b95bb1bc4f5a4497f376d2aaa4b4e76"
+  },
+  "logs/original-patch-replay.log": {
+    "bytes": 10150,
+    "sha256": "156eec8798e9e0cb6691ad4c548c8936a4c5ff66d72233ecbb477fc8fef88c08",
+    "gitBlobSHA1": "99c0b5e31ca88bfe7d61dc62e4f11f937edef760"
+  },
+  "logs/plan-check.log": {
+    "bytes": 490,
+    "sha256": "d1670aa2e9dcfde53336ff2e86c3be8d27483e9da5534b03209732d35532f8b0",
+    "gitBlobSHA1": "929f96bfff75323743a867fa881c0d35b07393b8"
+  },
+  "logs/plan-render.log": {
+    "bytes": 131,
+    "sha256": "71dfb958c3f616600d8bc23295a93db712649063d216f577ecac19db65730681",
+    "gitBlobSHA1": "989fb6b293d9c39b088014b9b463e9eee73c7642"
+  },
+  "README.txt": {
+    "bytes": 701,
+    "sha256": "50937b4950e896fb24f343e488dd56f236d023b1cf592cf4647a5528f182a590",
+    "gitBlobSHA1": "286e7ed5a839dfd4b1069717c068140f66f27d6f"
+  }
+}

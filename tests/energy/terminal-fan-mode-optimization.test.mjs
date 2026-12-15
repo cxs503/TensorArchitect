@@ -34,3 +34,19 @@ test('deterministic tie and zero baseline; invalid input stays rejected',()=>{
   const x=fixture();x.modes.push(mode('aaa',30));assert.equal(solve(x).rows[1].modeId,'aaa');x.off.electricPowerW=0;for(const h of x.hours){h.modeId='off';h.requiredFlowsM3S=[0,0];}let r=solve(x);assert.equal(r.annualEnergyKWh,0);assert.equal(r.savingsKWh,0);assert.equal(r.savingsFraction,null);
   for(const mutate of [x=>x.hours.pop(),x=>x.hours[0].demandSource='',x=>x.hours[0].requiredFlowsM3S[0]=-1,x=>x.hours[0].modeId='missing',x=>x.modes[0].driveEfficiency=0,x=>x.modes.push(x.modes[0]),x=>x.densitySource='',x=>x.terminals[0].source='']){const y=fixture();mutate(y);assert.throws(()=>solve(y));}
 });
+
+test('comparison report names the baseline, shows delivered and unmet supply, and keeps zero and withheld outcomes distinct',async t=>{
+ const {compareTerminalFanSchedules}=await import('../../dist/core/energy/terminal-fan-comparison-evidence.js');
+ const x=fixture(),report=(name='全年高档合成对照')=>compareTerminalFanSchedules({fanInput:x,baselineScheduleName:name,baselineScheduleSource:'Explicit synthetic operating schedule',scenarioSource:'Synthetic 8760-hour case; not site operating evidence'});
+ const high=await report(),sum=s=>s.terminals.reduce((n,row)=>n+row.deliveredVolumeM3,0);
+ near(high.baseline.energyKWh,8760*ref(x.modes[0]).w/1000); // anchored independently below
+ near(high.candidate.energyKWh,2920*(10+ref(x.modes[0]).w+ref(x.modes[1]).w)/1000);
+ assert.equal(high.identicalModeledTerminalDelivery,false);assert.equal(high.comparableOnMinimumRequestedSupply,true);
+ assert.ok(sum(high.candidate)<sum(high.baseline));assert.equal(high.baseline.unmetOrUnverifiedHours,0);assert.equal(high.candidate.unmetOrUnverifiedHours,0);
+ assert.equal(high.rowCSV.trim().split('\r\n').length,17521);assert.equal(high.energyCSV.trim().split('\r\n').length,8761);
+ for(const h of x.hours)h.modeId=['off','low','high'][h.hourIndex%3];
+ const scheduled=await report('已有分时运行表');assert.equal(scheduled.modeledDifferenceKWh,0);assert.equal(scheduled.identicalModeledTerminalDelivery,true);
+ assert.notEqual(scheduled.baseline.scheduleSHA256,high.baseline.scheduleSHA256);assert.equal(scheduled.demandSHA256,high.demandSHA256);assert.equal(scheduled.systemInputSHA256,high.systemInputSHA256);
+ x.ducts[0].lossK=8;const unmet=await report('已有分时运行表');assert.equal(unmet.modeledDifferenceKWh,null);assert.equal(unmet.candidate.unmetOrUnverifiedHours,2920);assert.notEqual(unmet.systemInputSHA256,high.systemInputSHA256);
+ t.diagnostic(JSON.stringify({baselineKWh:high.baseline.energyKWh,optimizedKWh:high.candidate.energyKWh,baselineVolumeM3:sum(high.baseline),candidateVolumeM3:sum(high.candidate),scheduledDifferenceKWh:scheduled.modeledDifferenceKWh,unmetHours:unmet.candidate.unmetOrUnverifiedHours}));
+});
