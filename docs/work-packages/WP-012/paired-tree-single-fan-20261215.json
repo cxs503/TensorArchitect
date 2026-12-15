@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-15",
+  "classification": "New public synthetic implementation; not recovery or real project data",
+  "claim": 7741016540,
+  "baseMain": "6beb959c654909a507e44dad9bca00c093ec1856",
+  "parent": "f6c8a688c3b1ee50e792be74a5e6c68997390e02",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-009"
+  ],
+  "artifact": 16896851845,
+  "baseline": {
+    "node": "22.16.0",
+    "command": "node --test tests/hvac/single-fan-air-loop.test.mjs",
+    "passed": 15,
+    "failed": 0,
+    "sourceBlobs": [
+      "a3a5a5d9a48013fe63fc96ce50da0e27dcb50b0b",
+      "8f8879bd5badee1e03d92a7a2db4c87e4b3cbdf5"
+    ]
+  },
+  "changedFiles": [
+    {
+      "path": "dist/core/hvac/single-fan-air-loop.js",
+      "blob": "7949417d45f5cf9cd994582eb50e52bc3bde368d",
+      "bytes": 11506
+    },
+    {
+      "path": "tests/hvac/single-fan-air-loop.test.mjs",
+      "blob": "7aada747441dcb1c8a8b7dab9f20ddb6280e5b79",
+      "bytes": 11949
+    }
+  ],
+  "executed": {
+    "command": "node --test tests/hvac/single-fan-air-loop.test.mjs",
+    "passed": 17,
+    "failed": 0,
+    "durationMs": 4332.693676,
+    "planCheck": "passed (no PR diff check)",
+    "planRenderCheck": "passed"
+  },
+  "reference": {
+    "rooms": 44,
+    "components": 100,
+    "flowM3S": 1.6759159999959126,
+    "totalDryAirKgS": 2.0437999999950156,
+    "fanPressurePa": 141.65426817440408,
+    "outdoorDryAirKgS": 0.8175199999980063,
+    "maxRoomMassErrorKgS": 1.2528797443955852e-12,
+    "maxPressureResidualPa": 5.352660537027987e-9,
+    "revisedSharedRiserResistanceMultiplier": 10,
+    "revisedTotalDryAirKgS": 2.0089774602497266,
+    "revisedMaxPressureResidualPa": 5.651443757415109e-10
+  },
+  "negatives": [
+    "inconsistent repeated component coefficients refused",
+    "stale BIM refused",
+    "legacy duplicate rejection retained",
+    "unmet outdoor service requires correction"
+  ],
+  "priorCI": {
+    "pr385": {
+      "run": 49569836468,
+      "status": "success"
+    },
+    "pr388": {
+      "run": 49571700072,
+      "status": "success"
+    },
+    "main": {
+      "run": 49581400935,
+      "status": "in_progress at inspection"
+    }
+  },
+  "limitations": "Explicit topology and BIM object identity only; fixed air states and quadratic losses; synthetic manufactured coefficients, no real port geometry, six actual connector losses, coil feedback, installation, full CI on new head, formal project acceptance or deployment. Native git DNS resolution failed. Existing professional test entry extended; owner handles exact current baseline full CI and integration."
+}

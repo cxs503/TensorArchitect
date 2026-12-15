@@ -20,3 +20,50 @@ test('stale references, incompatible states and incomplete topology reject; capa
 test('same-model target-duty candidate, source identity and reference tables',async()=>{const x=await fixture(),vs=x.fan.specificVolumeM3PerKgDryAir,q=.215,m=q/vs,kA=4,kB=kA*(.105/.11)**2,kRoom=1/(1/Math.sqrt(kA)+1/Math.sqrt(kB))**2,K=2+3+4+kRoom+5.76,P=K*m*m;for(const d of [...x.rooms[1].supply,...x.rooms[1].return])d.lossK*=kB/9;x.rooms[0].maximumSupplyM3S=.106;x.rooms[1].maximumSupplyM3S=.111;x.rooms[1].minimumSupplyM3S=.100926;x.rooms.forEach(r=>r.minimumOutdoorDryAirKgS=.04);x.fan.curve=[{flowM3S:0,totalPressurePa:P+q,totalEfficiency:.5},{flowM3S:1,totalPressurePa:P+q-1,totalEfficiency:.5}];const y=await solve(x),r=y.results;assert.equal(y.status,'calculated');assert.equal(r.association.inputSHA256,await hashJSON(x));assert.equal(y.tables.length,2);assert.ok(Math.abs(r.fan.operatingPoint.flowM3S-q)<1e-10);assert.ok(Math.abs(r.roomRows[0].supplyFlowM3S-.105)<1e-10);assert.ok(Math.abs(r.roomRows[1].supplyFlowM3S-.11)<1e-10);console.log('nominal single fan',JSON.stringify({fan:r.fan.operatingPoint,rooms:r.roomRows,pressure:r.nodePressuresPa,outdoor:r.outdoorDryAirKgS,uncovered:r.uncoveredSpaceIds.length}));if(process.env.TA_AIR_LOOP_OUTPUT){const dir=process.env.TA_AIR_LOOP_OUTPUT;mkdirSync(dir,{recursive:true});writeFileSync(dir+'/input.json',JSON.stringify(x,null,2)+'\n');writeFileSync(dir+'/calculation.json',JSON.stringify(y,null,2)+'\n');for(const t of y.tables)writeFileSync(dir+'/'+t.id+'.csv',csv([t.columns.map(c=>c.key),...t.rows.map(r=>t.columns.map(c=>r[c.key]))]));}});
 
 import './paired-tree-pressure.test.mjs';
+
+// Four public synthetic floors with different shared supply/return riser trees.
+async function sharedFixture(){
+ const {createBuildingProject}=await import('../../dist/core/building-project.js');
+ const {emptyBimData}=await import('../../dist/core/bim-schema.js');
+ const p=createBuildingProject({floorCount:4});p.schemaVersion=2;p.bim=emptyBimData();
+ const sys='shared-air';p.bim.systems=[{id:sys,name:sys,discipline:'mechanical',description:S}];
+ const vs=.82,vr=.87,vo=.90,coeff=new Map(),paths=[],reference=[];
+ const add=(id,category,k,v)=>{p.bim.elements.push({id,name:id,category,levelId:p.levels[0].id,typeId:null,materialId:null,systemId:sys,phase:'new',locked:false,description:S,classification:null,properties:[],geometry:category==='duct'?{kind:'segment',start:[0,0,2],end:[1,0,2],section:'rectangle',width:.6,height:.4,wallThickness:.01}:{kind:'box',x:0,y:0,z:2,width:.4,depth:.4,height:.4,rotation:0}});coeff.set(id,{k,v});return id;};
+ add('fan','equipment',0,vs);const cs=add('cs','duct',2,vs),cr=add('cr','duct',3,vr),coil=add('coil','equipment',4,.85),recirc=add('recirc','duct',16,vr),outside=add('outside','duct',15,vo),exhaust=add('exhaust','duct',21,vr);
+ for(let j=1;j<=3;j++){add('S-riser-'+j,'duct',.5+j*.2,vs);add('R-riser-'+j,'duct',.6+j*.15,vr);}
+ for(const [f,l] of p.levels.entries())for(const r of p.spaces.filter(r=>r.levelId===l.id)){
+  const i=paths.length;paths.push({spaceId:r.id,supply:Array.from({length:f},(_,k)=>'S-riser-'+(k+1)),return:Array.from({length:3-f},(_,k)=>'R-riser-'+(k+1)).reverse()});reference.push(.04+.0003*i);
+ }
+ const sharedFlows=new Map();for(const [i,r] of paths.entries())for(const id of [...r.supply,...r.return])sharedFlows.set(id,(sharedFlows.get(id)??0)+reference[i]);
+ for(const [i,r] of paths.entries()){
+  const loss=[...r.supply,...r.return].reduce((s,k)=>s+coeff.get(k).k*sharedFlows.get(k)**2,0),terminal=(80-loss)/reference[i]**2;
+  r.supply.push(add('S-terminal-'+i,'equipment',terminal*.55,vs));r.return.unshift(add('R-terminal-'+i,'equipment',terminal*.45,vr));
+ }
+ const project=normalizeBuildingProject(p),by=new Map(project.bim.elements.map(e=>[e.id,e]));
+ const component=async id=>{const {k,v}=coeff.get(id);return {objectId:id,objectSHA256:await hashJSON(by.get(id)),lossK:k/v**2,specificVolumeM3PerKgDryAir:v,minFlowM3S:0,maxFlowM3S:10,source:S};};
+ const group=ids=>Promise.all(ids.map(component)),m=reference.reduce((s,x)=>s+x,0),q=m*vs,P=80+(2+3+4+5.76)*m*m;
+ const rooms=await Promise.all(paths.map(async r=>({...r,supply:await group(r.supply),return:await group(r.return),minimumSupplyM3S:.01,maximumSupplyM3S:1,minimumOutdoorDryAirKgS:.001,source:S})));
+ return {reference,raw:{sharedTree:true,project,expectedProjectSHA256:await hashJSON(project),topologySource:S,fan:{objectId:'fan',objectSHA256:await hashJSON(by.get('fan')),specificVolumeM3PerKgDryAir:vs,humidityRatio:.006,densityKgM3:1.006/vs,densitySource:S,curveSource:S,curve:[{flowM3S:0,totalPressurePa:P+q,totalEfficiency:.5},{flowM3S:10,totalPressurePa:P+q-10,totalEfficiency:.5}]},commonSupply:await group([cs]),commonReturn:await group([cr]),internal:await group([coil]),recirculation:await group([recirc]),outdoor:await group([outside]),exhaust:await group([exhaust]),rooms}};
+}
+function independentShared(raw,y){
+ assert.equal(y.status,'calculated',JSON.stringify(y.issues));const r=y.results,by=new Map(r.components.map(c=>[c.objectId,c])),mass=new Map(r.roomRows.map(c=>[c.spaceId,c.dryAirKgS])),flows=new Map();
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(b)),`${a} != ${b}`);
+ for(const room of raw.rooms)for(const c of [...room.supply,...room.return])flows.set(c.objectId,(flows.get(c.objectId)??0)+mass.get(room.spaceId));
+ for(const [id,m] of flows){const c=by.get(id);near(c.dryAirKgS,m);near(c.lossPa,c.lossK*(m*c.specificVolumeM3PerKgDryAir)**2);}
+ for(const room of raw.rooms){let p=r.nodePressuresPa.supplyJ;for(const c of [...room.supply,...room.return]){const row=by.get(c.objectId);near(row.inletPressurePa,p);p-=row.lossPa;near(row.outletPressurePa,p);}near(p,r.nodePressuresPa.returnJ);}
+ near(r.totalDryAirKgS,[...mass.values()].reduce((a,b)=>a+b,0));near(r.outdoorDryAirKgS,.4*r.totalDryAirKgS);near(r.exhaustDryAirKgS,r.outdoorDryAirKgS);near(r.recirculatedDryAirKgS,.6*r.totalDryAirKgS);near(r.fan.operatingPoint.fanTotalPressurePa,r.nodePressuresPa.fanOut-r.nodePressuresPa.fanIn);
+ assert.equal(r.components.length,new Set(r.components.map(c=>c.objectId)).size);assert.equal(r.uncoveredSpaceIds.length,0);assert.equal(y.readyForConstruction,false);
+ return r;
+}
+test('shared four-floor 44-room fan duty, pressure and dry mass from manufactured reference',async()=>{
+ const {raw,reference}=await sharedFixture(),r=independentShared(raw,await solve(raw));assert.equal(r.roomRows.length,44);assert.equal(r.components.length,100);
+ const error=Math.max(...r.roomRows.map((x,i)=>Math.abs(x.dryAirKgS-reference[i])));assert.ok(error<1e-9);assert.ok(r.conserved);console.log('shared fan manufactured',JSON.stringify({rooms:r.roomRows.length,components:r.components.length,totalDryAirKgS:r.totalDryAirKgS,flowM3S:r.fan.operatingPoint.flowM3S,pressurePa:r.fan.operatingPoint.fanTotalPressurePa,outdoorDryAirKgS:r.outdoorDryAirKgS,maxMassError:error,maxPressureResidualPa:r.maxPressureResidualPa}));
+});
+test('shared tree revision, repeated identity, stale BIM and unmet service',async()=>{
+ const {raw}=await sharedFixture(),a=independentShared(raw,await solve(raw));for(const r of raw.rooms)for(const c of r.supply)if(c.objectId==='S-riser-2')c.lossK*=10;
+ const b=independentShared(raw,await solve(raw));assert.ok(b.totalDryAirKgS<a.totalDryAirKgS);assert.notEqual(a.association.inputSHA256,b.association.inputSHA256);
+ const inconsistent=structuredClone(raw);inconsistent.rooms.find(r=>r.supply.some(c=>c.objectId==='S-riser-2')).supply.find(c=>c.objectId==='S-riser-2').lossK*=2;await assert.rejects(()=>solve(inconsistent),/inconsistent shared component/);
+ const stale=structuredClone(raw);stale.expectedProjectSHA256='0'.repeat(64);await assert.rejects(()=>solve(stale),/stale project/);
+ const legacy=structuredClone(raw);delete legacy.sharedTree;await assert.rejects(()=>solve(legacy),/duplicate/);
+ raw.rooms[0].minimumOutdoorDryAirKgS=1;assert.equal((await solve(raw)).status,'requires-correction');console.log('shared fan revision',JSON.stringify({before:a.totalDryAirKgS,after:b.totalDryAirKgS,maxPressureResidualPa:b.maxPressureResidualPa}));
+});
