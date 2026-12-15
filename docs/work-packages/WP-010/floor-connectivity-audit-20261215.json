@@ -1,0 +1,54 @@
+{
+  "date": "2026-12-15",
+  "base": "938f5f1efe60db35480da582bfd2af7ab2d4b34a",
+  "claim": 7732612536,
+  "scope": "New implementation, not recovery of old files. Public synthetic four-floor endpoint graph; direct pure function execution in JavaScript isolate, Node test file authored but not yet executed. No physical stability/solver/engineering acceptance.",
+  "executedCases": {
+    "positive": {
+      "members": 12,
+      "nodes": 10,
+      "floors": 4,
+      "components": 1,
+      "endpoints": 24
+    },
+    "missingBeam": {
+      "code": "missing-expected-beam",
+      "levelId": "L2",
+      "from": "N20",
+      "to": "N21",
+      "startM": [
+        0,
+        0,
+        6
+      ],
+      "endM": [
+        4,
+        0,
+        6
+      ],
+      "source": "Synthetic expected framing plan"
+    },
+    "noSupport": [
+      "component-without-explicit-restraint",
+      "column-base-transfer-unverified",
+      "column-base-transfer-unverified"
+    ],
+    "split": [
+      "separate-coincident-or-near-nodes",
+      "column-base-transfer-unverified"
+    ],
+    "revisedTopM": 12.8
+  },
+  "otherExecutedNegatives": [
+    "stale preview binding",
+    "displaced endpoint",
+    "unassigned endpoint",
+    "duplicate endpoint"
+  ],
+  "pending": [
+    "Node digest wrapper test",
+    "root plan and CI",
+    "existing preview adapter end-to-end and coupled solve",
+    "owner registration"
+  ]
+}
