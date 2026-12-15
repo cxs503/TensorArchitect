@@ -68,6 +68,31 @@ test('native IFC roundtrip checks actual entity values and returns a fully edita
   const external=importBIMIFC(exportBuildingIFC(createBuildingProject(),options));assert.equal(external.project,null);assert.match(external.diagnostics[0].message,/外部 IFC|元数据/);
 });
 
+test('native IFC point precision is versioned, independently measured and backward compatible',async()=>{
+  const {reconstructLegacyBuildingIFCForValidation}=await import('../dist/core/building-io.js');
+  const p=fixture(),id='SYNTHETIC-PRECISION-SLAB',profile=[[1.234567891234,2.345678912345],[11.345678904321,2.345678912345],[11.345678904321,17.456789084321],[1.234567891234,17.456789084321]];
+  p.bim.elements.push({id,name:id,category:'slab',levelId:p.levels[0].id,geometry:{kind:'extrusion',profile,holes:[],z:3,height:.25},properties:[{set:'Review',name:'QuantityEligible',type:'boolean',value:false,unit:''}]});
+  const project=normalizeBuildingProject(p),guid=buildingIFCRegistry(project).find(v=>v.objectId===id).ifcGuid;
+  // Independent, narrowly scoped STEP reader. Follow actual representation refs,
+  // not the embedded canonical JSON or platform quantity implementation.
+  function footprint(ifc){
+    const rows=new Map([...ifc.matchAll(/^#(\d+)=(IFC\w+)\((.*)\);$/gm)].map(m=>['#'+m[1],{type:m[2],body:m[3]}]));
+    const read=(ref,type)=>{const r=rows.get(ref);assert.equal(r?.type,type);return r.body;};
+    const refs=body=>[...body.matchAll(/#\d+/g)].map(m=>m[0]);
+    const products=[...rows.values()].filter(v=>v.type==='IFCSLAB'&&v.body.startsWith("'"+guid+"',"));assert.equal(products.length,1);
+    const [,rep]=refs(products[0].body),body=refs(read(rep,'IFCPRODUCTDEFINITIONSHAPE'))[0],solid=refs(read(body,'IFCSHAPEREPRESENTATION'))[1],ring=refs(read(refs(read(solid,'IFCEXTRUDEDAREASOLID'))[0],'IFCARBITRARYCLOSEDPROFILEDEF'))[0];
+    const points=refs(read(ring,'IFCPOLYLINE')),xy=points.map(ref=>read(ref,'IFCCARTESIANPOINT').slice(1,-1).split(',').map(Number));assert.equal(xy.length,5);assert.deepEqual(xy[0],xy[4]);
+    const area=Math.abs((xy[1][0]-xy[0][0])*(xy[2][1]-xy[1][1]));return {area,xy,first:points[0]};
+  }
+  const exact=(profile[1][0]-profile[0][0])*(profile[2][1]-profile[1][1]);
+  const current=exportBIMIFC(project,options),historical=reconstructLegacyBuildingIFCForValidation(project,options,false),oldest=reconstructLegacyBuildingIFCForValidation(project,options,true);
+  const measured=footprint(current),old=footprint(historical);assert.ok(Math.abs(old.area-exact)>1e-9);assert.ok(Math.abs(measured.area-exact)<1e-9);
+  assert.deepEqual(measured.xy.slice(0,4),profile);assert.match(current,/CartesianPointPrecisionPolicy/);assert.doesNotMatch(historical,/CartesianPointPrecisionPolicy/);
+  for(const text of [current,historical,oldest])assert.deepEqual(importBIMIFC(text).project,project);
+  const damaged=current.replace(new RegExp('^'+measured.first+'=IFCCARTESIANPOINT\\(.*\\);$','m'),measured.first+'=IFCCARTESIANPOINT((1.25,2.345678912345));');assert.notEqual(damaged,current);
+  for(const text of [damaged,current.replace('decimal12-v1','unknown-policy'),historical.replace(new RegExp('^'+old.first+'=IFCCARTESIANPOINT\\(.*\\);$','m'),old.first+'=IFCCARTESIANPOINT((1.25,2.34567891));')])assert.equal(importBIMIFC(text).validation.status,'rejected');
+});
+
 test('BCF 2.1 retains actual topic, comments, GUID selections and camera through import',async()=>{
   const p=fixture(),bcf=exportBIMBCF(p,{...options,author:'协调组'}),files=await readBCFArchive(bcf);
   const names=[...files.keys()];assert.ok(names.includes('bcf.version'));assert.ok(names.some(n=>/^[a-f0-9-]{36}\/markup\.bcf$/.test(n)));
