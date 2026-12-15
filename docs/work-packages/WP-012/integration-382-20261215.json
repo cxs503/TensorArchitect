@@ -1,0 +1,61 @@
+{
+  "workPackage": "WP-012",
+  "claims": [
+    7736189735
+  ],
+  "base": "00c27f7739a0bb26e8a52b4317cf9cebc8ba21c2",
+  "workerHead": "6be2ab0618f1a71f503f6c51fa57084c658c41b1",
+  "workerBlobs": {
+    "dist/core/hvac/room-condition-air-handoff.js": "54032f67aa588037e6f89959cc7ed6865a14a451",
+    "docs/work-packages/WP-012/room-condition-air-handoff-20261215.json": "55fb6dc68aab4d1dc3bd90a6d185fac51de01a78",
+    "tests/hvac/room-condition-air-handoff.test.mjs": "f30d96e90ce9ea9c101f35656869a665040a7584"
+  },
+  "dependency": {
+    "pull": 380,
+    "sha": "bfac1f1aaaba2885fc6cdd7db481f57a9d0fc3c3",
+    "ci": 49545855006
+  },
+  "priorCI": {
+    "run": 49545875975,
+    "conclusion": "failure",
+    "stage": "Build and verify"
+  },
+  "method": "Registered the existing two-condition HVAC replay in the root MEP suite. Recomputed the four-storey 44-room reference, independent dry-air, moisture and energy balances, missing input isolation and the stale receipt rejection. Both conditions hold the same fan and air states, so identical output does not establish demand tracking. Next review return static pressure and complete air-path and equipment bindings.",
+  "localRuntime": "Node 24.24.0",
+  "tests": [
+    {
+      "command": "node --test tests/mep-system-design.test.mjs tests/specialist-test-registration.test.mjs",
+      "passed": 349,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "synthetic": {
+    "storeys": 4,
+    "rooms": 44,
+    "returnDucts": 48,
+    "conditions": [
+      "base",
+      "peak"
+    ],
+    "eachCondition": {
+      "dryAirKgS": 4.516735312396663,
+      "outdoorDryAirKgS": 0.9033470624793326,
+      "coolingW": 163340.73692293337,
+      "reheatW": 29780.086494233856,
+      "condensateKgS": 0.028893847079972668
+    },
+    "missingRoomRetainedLoads": 43,
+    "actualEquipmentRated": false
+  },
+  "realProjectAccepted": false,
+  "readyForConstruction": false,
+  "engineeringApproved": false,
+  "beforeRegistration": {
+    "command": "node --test tests/specialist-test-registration.test.mjs",
+    "dependencyIncluded": true,
+    "unregistered": [
+      "hvac/room-condition-air-handoff.test.mjs"
+    ]
+  }
+}

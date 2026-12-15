@@ -420,7 +420,26 @@ jobs:
           assert.equal(release.integratedBimValidation.execution,'this-release');
           assert.equal(release.integratedBimValidation.record.status,'passed');
           assert.equal(release.integratedBimValidation.sourceMatches,true);
-          assert.equal(release.bimIntegratedDelivery.memberCount,27);
+          const delivery=release.bimIntegratedDelivery;
+          const verified=release.integratedBimValidation.record;
+          const rooms=['BIM-rooms-L01-1','BIM-rooms-L02-1','BIM-rooms-L03-1'];
+          assert.deepEqual(verified.drawings.roomPages.map(r=>r.id).sort(),rooms);
+          assert.equal(delivery.memberCount,33);
+          assert.equal(delivery.memberCount,verified.delivery.files);
+          assert.equal(delivery.members.length,delivery.memberCount);
+          const remaining=new Set(delivery.members.map(m=>m.path));
+          assert.equal(remaining.size,delivery.memberCount);
+          const prefix='downloads/TensorArchitect-v'+release.version+'-bim-integrated/';
+          for(const id of rooms)for(const ext of ['svg','dxf']){
+            assert.ok(remaining.delete(prefix+id+'.'+ext),'Missing room drawing: '+id+'.'+ext);
+          }
+          assert.equal(remaining.size,27);
+          for(const member of delivery.members){
+            assert.ok(member.path.startsWith(prefix)&&/^[A-Za-z0-9_.-]+$/.test(member.path.slice(prefix.length)));
+            const payload=fs.readFileSync('dist/'+member.path);
+            assert.equal(payload.length,member.bytes);
+            assert.equal(createHash('sha256').update(payload).digest('hex'),member.sha256);
+          }
           assert.equal(release.bimIntegratedDelivery.measurement.ruleConfirmed,false);
           for(const key of ['bimAuthoringValidation','bimEngineeringValidation','bimMeasurementValidation','bimExternalIfcValidation','bimCdeValidation','bimD1CdeValidation','bimBlenderInteropValidation']){
             const record=release[key];assert.equal(record.sourceMatches,true,key);assert.equal(record.resultStatus,'passed',key);

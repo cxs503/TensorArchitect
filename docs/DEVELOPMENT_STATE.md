@@ -1,5 +1,9 @@
 # Ongoing architectural design platform work
 
+## Register same-version room-condition to fan handoff (2026-12-15)
+
+WP-012 REQ-016/022/032 SCN-003/008/009; integration claim #53 comment 7735560999. Current main 00c27f7739a0bb26e8a52b4317cf9cebc8ba21c2 contains #379. Exact main CI 49537738874 failed verify: downloaded validation artifact 16879042881 passed ZIP CRC; docs/test-results.tap recorded 2660 passed / 1 failed, solely `every nested specialist suite is statically reachable from the actual root test entry points`, listing hvac/room-condition-fan-handoff.test.mjs. The integration owner added one static import to the existing tests/mep-system-design.test.mjs root wrapper and read back the exact new Git blob da14d61baddac124d85a785b6e008e4a6c6d1b3d. Original #379 solver and specialist tests are unchanged; previous worker isolated 4/4 is historical, not a fresh full CI. New exact CI required; retain old failing artifact, no threshold changes, no deployment or real engineering acceptance. #378 requires fresh baseline after the main repairs; do not merge its old successful run alone.
+
 ## Integrated room sheet receiving (2026-12-15)
 
 #371 and #372, WP-005/006/016. The first DXF receiving fix exposed a second legacy count failure in CI 49523364630. Retain coordination checks and validate additional authored-room sheets against the editable model, their A3 HTML, SVG and 1:1 DXF. The integrated release fixture now requires all 27 prior names and 6 new names. Only the exact affected verifier and release paths were registered. Local plan and synthetic results are in docs/work-packages/WP-006/room-plan-receiving-20261215.json. No change to engineering eligibility. Exact CI and professional CAD receiving remain separate.
@@ -623,6 +627,10 @@ WP-011 / SCN-008. The implementation commit from public PR #122 was incorporated
 
 WP-012 / WP-016, SCN-009. Project intake now distributes a Python/Poppler reader that binds original REScheck certificates and a complete hourly EPW to a fixed project source revision, selected assembly and reference temperature. The May and July CTR 5,618 ft² siding rows and station 726435 TMY3 yield an extra 2,989.59 kWh below the study reference and 266.70 kWh above it. Decimal monthly histograms and a separate PDF word-coordinate reader checked 87,600 per-hour comparison fields. The project retains the full CSV and source years. These transmission indicators do not establish site consumption, GHG emissions, construction prices or official acceptance. Source limitations and the actual project procedure are recorded in docs/work-packages/WP-012/ctr-epw-20261210.
 
+### Room conditions through the return-air calculation (2026-12-15)
+
+WP-012, #382, claims 7736189735. Registered the existing two-condition HVAC replay in the root MEP suite. Recomputed the four-storey 44-room reference, independent dry-air, moisture and energy balances, missing input isolation and the stale receipt rejection. Both conditions hold the same fan and air states, so identical output does not establish demand tracking. Next review return static pressure and complete air-path and equipment bindings. Local verification passed 349 tests. node --test tests/mep-system-design.test.mjs tests/specialist-test-registration.test.mjs is recorded with inputs and limits in docs/work-packages/WP-012/integration-382-20261215.json. No project approval or release.
+
 ### Lincoln Park authenticated project task history and fixed-input checks
 
 WP-004 / WP-017, SCN-005. Tasks, reports and the project workbench carry the original dossier ID, revision and brief digest. Existing unbound task references remain readable. Retrying a different source revision produces a distinct request identity. Project-backed planning retains the entire tool identifier index and expands relevant descriptions. An explicit verified-asset execution retains a failing input and scene without asking the planner to replace its code. A requested missing scene returns the documented HTTP error.
@@ -645,3 +653,7 @@ WP-001/015/018; REQ-035/021/024/027; SCN-013/003. Main 70ac39265b3746151d78145c6
 ## Pending space from paired door returns and wall geometry (2026-12-15)
 
 Integration claim #373. WP-007/016, REQ-003/004/006/028/029, SCN-002/003/006. Against 938f5f1efe60db35480da582bfd2af7ab2d4b34a, the new local handoff recomputes a selected DXF room face and binds it to the exact project and floor. It creates a separate editable pending model, review DXF/SVG, IFC and receipts. A door symbol corroborates the opening, without creating a hosted door. Area is checked after recovery. No area polyline repair, inferred quantities or professional approval. See `docs/work-packages/WP-016/dxf-jamb-room-review-20261215.json` for the executable synthetic fixture and commands. 136 DXF tests and 2,649 Node tests passed locally. Next extend support to other explicitly evidenced opening types and connect reviewed selections to the intake UI. Existing tasks need explicit rebinding after geometry changes.
+
+## Verify actual integrated room files in release evidence (2026-12-15)
+
+WP-001/006/012, #371 comment 7735738300. The post-build count assertion on merged #372 retained its old value after delivery grew. Check 27 existing members plus all six room drawings, the independent page IDs, uniqueness and every exported digest and byte count. Local integrated ZIP and negative checks are recorded in docs/work-packages/WP-006/room-source-gate-20261215.json. No new release, permission change, gate exemption or engineering approval. Check exact PR CI next.

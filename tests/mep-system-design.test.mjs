@@ -304,3 +304,8 @@ import './hvac/air-loop-connector-pressure.test.mjs';
 
 // Integration: execute the four-floor room condition and revision gate in the existing MEP suite.
 import './hvac/room-condition-batch.test.mjs';
+
+// Integration: execute the same-version room-condition to BIM supply-network handoff in the existing MEP gate.
+import './hvac/room-condition-fan-handoff.test.mjs';
+
+import './hvac/room-condition-air-handoff.test.mjs';
