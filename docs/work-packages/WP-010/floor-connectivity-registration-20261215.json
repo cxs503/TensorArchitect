@@ -1,0 +1,22 @@
+{
+  "claim": 7733795166,
+  "pr": 376,
+  "base": "938f5f1efe60db35480da582bfd2af7ab2d4b34a",
+  "priorHead": "9d0c48fe19c41399c62f0f2f71e68fb66ab44ba0",
+  "priorCI": 49524993419,
+  "diagnosis": "Remote verify ended with truncated TAP. Locally the 2 direct connectivity tests passed, but specialist-test-registration rejected the unreferenced nested file. Three additional suites were killed during concurrent execution. No weakening of tests or change to solver code.",
+  "registration": "Static import from tests/structural-advanced.test.mjs",
+  "tests": [
+    {
+      "command": "node --test --test-concurrency=1 tests/specialist-test-registration.test.mjs tests/structural-advanced.test.mjs",
+      "passed": 139,
+      "failed": 0,
+      "skipped": 0,
+      "parsedSuites": 314,
+      "nestedSuites": 162,
+      "unregistered": [],
+      "includesBothConnectivityTests": true
+    }
+  ],
+  "scope": "Local synthetic regression. Not a full-suite CI result or structural engineering approval."
+}
