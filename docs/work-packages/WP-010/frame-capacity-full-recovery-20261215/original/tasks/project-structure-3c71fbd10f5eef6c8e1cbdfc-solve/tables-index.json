@@ -1,0 +1,69 @@
+[
+  {
+    "id": "frame-displacement",
+    "title": "三维杆系节点位移",
+    "file": "tables/frame-displacement.csv",
+    "rowCount": 240,
+    "columns": [
+      {
+        "key": "caseId",
+        "label": "工况 / 组合"
+      },
+      {
+        "key": "nodeId",
+        "label": "节点"
+      },
+      {
+        "key": "ux",
+        "label": "X位移",
+        "unit": "m"
+      },
+      {
+        "key": "uy",
+        "label": "Y位移",
+        "unit": "m"
+      },
+      {
+        "key": "uz",
+        "label": "Z位移",
+        "unit": "m"
+      }
+    ],
+    "drawingPolicy": "sheet",
+    "drawingReason": null
+  },
+  {
+    "id": "frame-extrema",
+    "title": "杆件截面内力极值",
+    "file": "tables/frame-extrema.csv",
+    "rowCount": 2880,
+    "columns": [
+      {
+        "key": "caseId",
+        "label": "工况 / 组合"
+      },
+      {
+        "key": "memberId",
+        "label": "杆件"
+      },
+      {
+        "key": "component",
+        "label": "分量"
+      },
+      {
+        "key": "min",
+        "label": "最小值"
+      },
+      {
+        "key": "max",
+        "label": "最大值"
+      },
+      {
+        "key": "unit",
+        "label": "单位"
+      }
+    ],
+    "drawingPolicy": "sheet",
+    "drawingReason": null
+  }
+]
