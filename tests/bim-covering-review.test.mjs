@@ -73,3 +73,55 @@ test('explicit non-true quantity markers across property sets block all costing 
   const forged=structuredClone(measurement),f=forged.rows.find(r=>r.id===targets[0]);f.status='measured';f.measuredNetVolume=f.rawVolume;f.deductedVolume=0;delete forged.reportKey;forged.reportKey=stableEngineeringHash(forged);assert.throws(()=>priceBimMeasurement(withRates,forged),/待审构件/);
   assert.deepEqual(importBIMIFC(exportBIMIFC(candidate)).project,candidate);
 });
+
+// Independent reader for the emitted single-line STEP records. No native JSON
+// import or platform quantity functions are used to discover attached sets.
+function readQuantityGraph(text){
+  const split=s=>{let depth=0,start=0,out=[];for(const m of s.matchAll(/'(?:[^']|'')*'|[(),]/g)){if(m[0]==='(')depth++;else if(m[0]===')')depth--;else if(m[0]===','&&depth===0){out.push(s.slice(start,m.index));start=m.index+1;}}assert.equal(depth,0);out.push(s.slice(start));return out;};
+  const rows=new Map([...text.matchAll(/^#(\d+)=(IFC\w+)\((.*)\);$/gm)].map(m=>['#'+m[1],{kind:m[2],args:split(m[3]),raw:m[3]}]));
+  const product=guid=>{const ids=[...rows].filter(([,r])=>r.args[0]==="'"+guid+"'");assert.equal(ids.length,1,guid);return ids[0][0];};
+  const array=s=>split(s.slice(1,-1));
+  const sets=guid=>[...rows.values()].filter(r=>r.kind==='IFCRELDEFINESBYPROPERTIES'&&array(r.args[4]).includes(product(guid))).map(r=>rows.get(r.args[5]));
+  const expand=id=>{const r=rows.get(id);assert.ok(r,id);return r.kind+'('+r.raw.replace(/'(?:[^']|'')*'|#\d+/g,t=>t.startsWith('#')?expand(t):t)+')';};
+  const qtos=guid=>sets(guid).filter(r=>r.kind==='IFCELEMENTQUANTITY');
+  const diagnostic=guid=>sets(guid).filter(r=>r.kind==='IFCPROPERTYSET'&&r.args[2].startsWith("'TA_ReviewGeometry_"));
+  const fields=r=>array(r.args.at(-1)).map(id=>rows.get(id));
+  const body=guid=>{const r=rows.get(product(guid));return [r.args[5],r.args[6]].map(id=>id?.startsWith('#')?expand(id):id);};
+  const links=()=>[...rows.values()].filter(r=>['IFCRELVOIDSELEMENT','IFCRELFILLSELEMENT'].includes(r.kind)).map(r=>[r.kind,...r.args.slice(4).map(id=>rows.get(id).args[0])]).sort();
+  return {qtos,diagnostic,fields,body,links};
+}
+
+test('review-only IFC separates occurrence quantities, preserves geometry and validates legacy graphs',async()=>{
+  const {normalizeBuildingProject}=await import('../dist/core/building-project.js');
+  const {buildingIFCRegistry,reconstructLegacyBuildingIFCForValidation}=await import('../dist/core/building-io.js');
+  const p=createBimDemoProject({id:'synthetic-ifc-qto-isolation'}),levelId=p.levels[0].id;
+  const marker=(set,type,value)=>({set,name:'QuantityEligible',type,value,unit:''});
+  const no=marker('Review','boolean',false),yes=marker('Review','boolean',true);
+  const elements=[['REVIEW-FALSE',[no]],['REVIEW-TEXT',[marker('Review','text','true')]],['REVIEW-CONFLICT',[yes,marker('Other','boolean',false)]],['CONTROL-TRUE',[yes]],['CONTROL-LEGACY',[]]];
+  for(const [i,[id,properties]] of elements.entries())p.bim.elements.push({id,name:id,category:'column',levelId,geometry:{kind:'box',x:30+2*i,y:20,z:0,width:1,depth:2,height:3},properties});
+  const inherited=p.bim.types.find(t=>t.category==='column');inherited.properties.push(no);
+  const inheritedId=p.bim.elements.find(e=>e.typeId===inherited.id).id;
+  const baseIds=[p.spaces[0].id,p.walls[0].id,p.openings[0].id];
+  for(const id of baseIds)p.bim.assignments.find(a=>a.objectId===id).properties.push(no);
+  const candidate=normalizeBuildingProject(p),options={createdAt:'2026-12-15T00:00:00Z'},old=reconstructLegacyBuildingIFCForValidation(candidate,options),text=exportBIMIFC(candidate,options),before=readQuantityGraph(old),after=readQuantityGraph(text),guids=new Map(buildingIFCRegistry(candidate).map(r=>[r.objectId,r.ifcGuid]));
+  const rejected=[...elements.slice(0,3).map(e=>e[0]),inheritedId,...baseIds];
+  for(const id of rejected){const g=guids.get(id);assert.ok(before.qtos(g).length,id);assert.equal(after.qtos(g).length,0,id);const sets=after.diagnostic(g);assert.equal(sets.length,before.qtos(g).length,id);for(const set of sets)assert.ok(after.fields(set).some(r=>r.args[0]==="'QuantityEligible'"&&r.args[2]==='IFCBOOLEAN(.F.)'),id);assert.deepEqual(after.body(g),before.body(g),id);}
+  for(const id of elements.slice(0,3).map(e=>e[0])){const fields=after.diagnostic(guids.get(id)).flatMap(after.fields);assert.ok(fields.some(r=>r.args[0]==="'NetVolume'"&&r.args[2]==='IFCVOLUMEMEASURE(6.)'),id);}
+  for(const id of ['CONTROL-TRUE','CONTROL-LEGACY']){const g=guids.get(id);assert.equal(after.qtos(g).length,before.qtos(g).length);assert.ok(after.qtos(g).length);assert.equal(after.diagnostic(g).length,0);}
+  assert.deepEqual(after.links(),before.links());
+  assert.deepEqual(importBIMIFC(text).project,candidate);const historical=importBIMIFC(old);assert.deepEqual(historical.project,candidate);assert.ok(historical.diagnostics.some(d=>d.code==='legacy-review-quantities'));
+  assert.equal(importBIMIFC(text.replace('diagnostic-properties-v1','unknown-policy')).validation.status,'rejected');
+  assert.equal(importBIMIFC(text.replace('IFCVOLUMEMEASURE(6.)','IFCVOLUMEMEASURE(7.)')).validation.status,'rejected');
+  const modified=applyBimCommands(candidate,[{op:'update',collection:'elements',id:'REVIEW-FALSE',changes:{geometry:{...candidate.bim.elements.find(e=>e.id==='REVIEW-FALSE').geometry,height:4}}}]);const revised=exportBIMIFC(modified,options),reopened=importBIMIFC(revised);assert.deepEqual(reopened.project,modified);assert.equal(readQuantityGraph(revised).qtos(guids.get('REVIEW-FALSE')).length,0);assert.equal(candidate.bim.elements.find(e=>e.id==='REVIEW-FALSE').geometry.height,3);
+});
+
+test('authored walls, rooms and slabs keep diagnostic values without standard review Qto sets',async()=>{
+  const {createAuthoringDemoProject}=await import('../dist/core/bim-authoring-commands.js');
+  const {normalizeBuildingProject}=await import('../dist/core/building-project.js');
+  const {buildingIFCRegistry,reconstructLegacyBuildingIFCForValidation}=await import('../dist/core/building-io.js');
+  const p=createAuthoringDemoProject(),ids=[p.bim.authoring.walls[0].id,p.bim.authoring.rooms[0].id,p.bim.authoring.slabs[0].id];
+  for(const id of ids){let a=p.bim.assignments.find(v=>v.objectId===id);if(!a){a={objectId:id,properties:[]};p.bim.assignments.push(a);}a.properties.push({set:'Review',name:'QuantityEligible',type:'boolean',value:false,unit:''});}
+  const model=normalizeBuildingProject(p),before=readQuantityGraph(reconstructLegacyBuildingIFCForValidation(model)),text=exportBIMIFC(model),after=readQuantityGraph(text),guids=new Map(buildingIFCRegistry(model).map(r=>[r.objectId,r.ifcGuid]));
+  for(const id of ids){const g=guids.get(id);assert.ok(before.qtos(g).length,id);assert.equal(after.qtos(g).length,0,id);assert.equal(after.diagnostic(g).length,before.qtos(g).length,id);assert.deepEqual(after.body(g),before.body(g),id);}
+  assert.deepEqual(after.links(),before.links());assert.deepEqual(importBIMIFC(text).project,model);
+});

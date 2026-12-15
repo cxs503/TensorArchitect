@@ -2,7 +2,7 @@
 import { normalizeBuildingProject, analyzeBuildingProject } from './building-project.js';
 import {resolveBuildingProfile,buildTypeBrief,evaluateTypeRequirements} from './building-types.js';
 import {deriveStairGeometry} from './building-stairs.js';
-import {BIM_CATEGORIES,bimBaseObjectRefs} from './bim-schema.js';
+import {BIM_CATEGORIES,bimBaseObjectRefs,isQuantityReviewOnly} from './bim-schema.js';
 import {elementGeometry} from './bim-geometry.js';
 import {deriveAuthoringObjects,authoringObjectRefs,authoringClearHeight} from './bim-authoring.js';
 import {createBuildingDrawingSet,buildingOpeningMarks,exportBuildingDrawingSVG as measuredDrawingSVG,wallFrame,wallPoint,wallMaterialCells as wallCells,buildingSlabDefinitions as slabDefinitions,buildingSlabCells as slabCells} from './building-drawings.js';
@@ -248,7 +248,10 @@ export function buildingIFCRegistry(input){
   for(const e of authoringObjectRefs(p))put(e.id,classes.get(e.category),'authoring:'+e.id,e.category);
   return entries;
 }
-export function exportBuildingIFC(input,{createdAt=new Date().toISOString()}={}) {
+// Legacy reconstruction is only used to validate an existing native IFC graph.
+export function exportBuildingIFC(input,options={}){return buildBuildingIFC(input,options,false);}
+export function reconstructLegacyBuildingIFCForValidation(input,options={}){return buildBuildingIFC(input,options,true);}
+function buildBuildingIFC(input,{createdAt=new Date().toISOString()}={},legacyReviewQuantities) {
   if(typeof createdAt!=='string'||!Number.isFinite(Date.parse(createdAt)))throw new TypeError('IFC 导出时间无效。');
   const ctx=context(input),p=ctx.project,rows=[],guids=new Set(),ref=id=>'#'+id,tuple=items=>'('+items.map(ref).join(',')+')';
   const add=(type,...args)=>{rows.push('#'+(rows.length+1)+'='+type.toUpperCase()+'('+args.join(',')+');');return rows.length;};
@@ -264,7 +267,24 @@ export function exportBuildingIFC(input,{createdAt=new Date().toISOString()}={})
   function shapeBoxes(boxes,originZ){const solids=boxes.map(box=>{const a2=add('IfcAxis2Placement2D',ref(pt(box.width/2,box.depth/2)),'$'),profile=add('IfcRectangleProfileDef','.AREA.','$',ref(a2),real(box.width),real(box.depth)),position=add('IfcAxis2Placement3D',ref(pt(box.x,box.y,box.z-originZ)),ref(up),ref(east));return add('IfcExtrudedAreaSolid',ref(profile),ref(position),ref(up),real(box.height));});const body=add('IfcShapeRepresentation',ref(contextId),stepText('Body'),stepText('SweptSolid'),tuple(solids));return add('IfcProductDefinitionShape','$','$',tuple([body]));}
   function aggregate(parent,children,key){if(children.length)add('IfcRelAggregates',guid('agg:'+key),'$','$','$',ref(parent),tuple(children));}
   function containment(level,children,key){if(children.length)add('IfcRelContainedInSpatialStructure',guid('contain:'+key),'$','$','$',tuple(children),ref(level));}
-  function quantities(entity,key,area,height){const q=[add('IfcQuantityArea',stepText('NetFloorArea'),stepText('Rectangular clear-space geometry; not statutory area'),'$',real(area),'$'),add('IfcQuantityLength',stepText('Height'),stepText('Geometric height to assumed slab underside'),'$',real(height),'$'),add('IfcQuantityVolume',stepText('NetVolume'),'$','$',real(area*height),'$')];const set=add('IfcElementQuantity',guid('quantity:'+key),'$',stepText('Qto_SpaceBaseQuantities'),'$',stepText('Rectangular geometry'),tuple(q));add('IfcRelDefinesByProperties',guid('qrel:'+key),'$','$','$',tuple([entity]),ref(set));}
+  const reviewAssignments=byId((p.bim?.assignments??[]).map(a=>({...a,id:a.objectId}))),reviewTypes=byId(p.bim?.types??[]);
+  const reviewOnly=(object,metadata,source)=>{
+    if(legacyReviewQuantities||!p.bim)return false;
+    const props=new Map((source?.properties??[]).map(v=>[JSON.stringify([v.set,v.name]),v]));
+    for(const v of metadata?.properties??[])props.set(JSON.stringify([v.set,v.name]),v);
+    const restricted=isQuantityReviewOnly({...object,properties:[...props.values()]});
+    if(restricted&&[...props.values()].some(v=>v.set.startsWith('TA_ReviewGeometry_')))throw new RangeError('待审 IFC 诊断属性集名称冲突：'+object.id);
+    return restricted;
+  };
+  let reviewSetCount=0;
+  function diagnosticQuantities(entity,key,name,values){
+    const fields=values.filter(([,value])=>Number.isFinite(value)).map(([label,value,kind])=>add('IfcPropertySingleValue',stepText(label),'$',('IFC'+kind.toUpperCase()+'MEASURE')+'('+real(value)+')','$'));
+    if(!fields.length)return;
+    fields.push(add('IfcPropertySingleValue',stepText('QuantityEligible'),'$','IFCBOOLEAN(.F.)','$'));
+    const set=add('IfcPropertySet',guid('review-geometry:'+key+':'+name),'$',stepText('TA_ReviewGeometry_'+name.replace(/^(Qto_|TA_)/,'')),stepText('Diagnostic geometry only; not admissible for formal measurement or costing. SI project units.'),tuple(fields));
+    add('IfcRelDefinesByProperties',guid('review-geometry-rel:'+key+':'+name),'$','$','$',tuple([entity]),ref(set));reviewSetCount++;
+  }
+  function quantities(entity,key,area,height){const metadata=reviewAssignments.get(key);if(reviewOnly({id:key,category:'space'},metadata,reviewTypes.get(metadata?.typeId))){diagnosticQuantities(entity,key,'Qto_SpaceBaseQuantities',[['NetFloorArea',area,'Area'],['Height',height,'Length'],['NetVolume',area*height,'Volume']]);return;}const q=[add('IfcQuantityArea',stepText('NetFloorArea'),stepText('Rectangular clear-space geometry; not statutory area'),'$',real(area),'$'),add('IfcQuantityLength',stepText('Height'),stepText('Geometric height to assumed slab underside'),'$',real(height),'$'),add('IfcQuantityVolume',stepText('NetVolume'),'$','$',real(area*height),'$')];const set=add('IfcElementQuantity',guid('quantity:'+key),'$',stepText('Qto_SpaceBaseQuantities'),'$',stepText('Rectangular geometry'),tuple(q));add('IfcRelDefinesByProperties',guid('qrel:'+key),'$','$','$',tuple([entity]),ref(set));}
   function stairProperties(entity,flight){const fields=[['NumberOfRisers','IfcCountMeasure',flight.risers],['NumberOfTreads','IfcCountMeasure',flight.treads],['RiserHeight','IfcPositiveLengthMeasure',flight.riserHeight],['TreadLength','IfcPositiveLengthMeasure',flight.treadDepth]],props=fields.map(([name,type,value])=>add('IfcPropertySingleValue',stepText(name),'$',type.toUpperCase()+'('+real(value)+')','$')),set=add('IfcPropertySet',guid('stair-pset:'+flight.id),'$',stepText('Pset_StairFlightCommon'),stepText('Measured derived geometry; built-in assumptions are not statutory criteria.'),tuple(props));add('IfcRelDefinesByProperties',guid('stair-properties:'+flight.id),'$','$','$',tuple([entity]),ref(set));}
   const projectId=add('IfcProject',guid('project'),'$',stepText(p.name),stepText('TensorArchitect coordination draft; no engineering approval.'),'$','$',stepText('Coordination draft'),tuple([contextId]),ref(units));
   const sitePlacement=placement(null),siteId=add('IfcSite',guid('site:'+p.site.id),'$',stepText(p.site.id),'$','$',ref(sitePlacement),'$',stepText(p.site.name),'.ELEMENT.','$','$','0.','$','$');aggregate(projectId,[siteId],'project-site');
@@ -297,7 +317,7 @@ export function exportBuildingIFC(input,{createdAt=new Date().toISOString()}={})
   }
   for(const w of p.walls){const l=levelRefs.get(w.levelId),f=wallFrame(w),place=placement(l.place,w.x1,w.y1,0,f.ux,f.uy),id=add('IfcWall',guid('wall:'+w.id),'$',stepText(w.name),'$',stepText(w.kind),ref(place),ref(shape(f.length,w.thickness,w.height,f.length/2,0)),stepText(w.id),'.STANDARD.');wallRefs.set(w.id,{id,place});contained.get(w.levelId).push(id);}
   for(const o of p.openings){const w=ctx.walls.get(o.wallId),host=wallRefs.get(w.id),place=placement(host.place,o.offset,0,o.sill),opening=add('IfcOpeningElement',guid('void:'+o.id),'$',stepText('Opening '+o.id),'$','$',ref(place),ref(shape(o.width,w.thickness+.02,o.height,o.width/2,0)),stepText('void-'+o.id),'.OPENING.');add('IfcRelVoidsElement',guid('void-rel:'+o.id),'$','$','$',ref(host.id),ref(opening));const fillPlace=placement(place),fillShape=shape(o.width,Math.min(.05,w.thickness/4),o.height,o.width/2,0),id=add(o.kind==='door'?'IfcDoor':'IfcWindow',guid('fill:'+o.id),'$',stepText(o.name),stepText('Schematic closed panel; frame, hardware and operation not designed.'),'$',ref(fillPlace),ref(fillShape),stepText(o.id),real(o.height),real(o.width),o.kind==='door'?'.DOOR.':'.WINDOW.','.NOTDEFINED.','$');add('IfcRelFillsElement',guid('fill-rel:'+o.id),'$','$','$',ref(opening),ref(id));contained.get(w.levelId).push(id);}
-  if(p.bim)appendBimIFC({p,ctx,rows,add,guid,ref,tuple,pt,dir,up,east,axes,contextId,projectId,levelRefs,contained,placement,slabRefs});
+  if(p.bim)appendBimIFC({p,ctx,rows,add,guid,ref,tuple,pt,dir,up,east,axes,contextId,projectId,levelRefs,contained,placement,slabRefs,reviewOnly,diagnosticQuantities,hasReviewSets:()=>reviewSetCount>0});
   for(const {stair,flight} of deferredStairVoids){const o=stair.opening,host=slabRefs.get(o.slabId);if(!host)throw new RangeError('楼梯实际 IFC 楼板宿主不存在 '+o.slabId);add('IfcRelConnectsElements',guid('stair-connect-floor:'+stair.id),'$','$','$','$',ref(flight),ref(host.id));const holePlace=placement(host.place,o.x,o.y,-.01),hole=add('IfcOpeningElement',guid(o.id),'$',stepText(o.id),stepText('Explicit stair void in authored polygon slab.'),'$',ref(holePlace),ref(shape(o.width,o.depth,o.thickness+.02)),stepText(o.id),'.OPENING.');add('IfcRelVoidsElement',guid('stair-void-rel:'+o.id),'$','$','$',ref(host.id),ref(hole));}
   for(const [levelId,ids] of contained)containment(levelRefs.get(levelId).id,ids,levelId);
   return "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('TensorArchitect building coordination draft'),'2;1');\nFILE_NAME('building.ifc',"+stepText(new Date(createdAt).toISOString())+",(''),(''),'TensorArchitect "+(p.bim?'0.10.0':VERSION)+"','TensorArchitect','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n"+rows.join('\n')+'\nENDSEC;\nEND-ISO-10303-21;\n';
@@ -305,7 +325,7 @@ export function exportBuildingIFC(input,{createdAt=new Date().toISOString()}={})
 
 /** IFC4 semantic/geometry extension; the v1 writer above stays byte-compatible. */
 function appendBimIFC(w){
-  const {p,ctx,rows,add,guid,ref,tuple,pt,dir,up,east,axes,contextId,projectId,levelRefs,contained,placement,slabRefs}=w,bim=p.bim;
+  const {p,ctx,rows,add,guid,ref,tuple,pt,dir,up,east,axes,contextId,projectId,levelRefs,contained,placement,slabRefs,reviewOnly,diagnosticQuantities,hasReviewSets}=w,bim=p.bim;
   const classes=new Map(BIM_CATEGORIES.map(c=>[c.id,c.ifcClass])),materials=new Map(),typeSources=byId(bim.types),typeRefs=new Map(),typeGroups=new Map(),systemRefs=new Map(),classificationSources=new Map(),classificationRefs=new Map(),unitRefs=new Map(),objectRefs=new Map(),geomQuantities=new Map();
   const entryByGuid=new Map(buildingIFCRegistry(p).map(e=>[e.ifcGuid,e]));
   for(const row of rows){const match=row.match(/^#(\d+)=(IFC[A-Z0-9]+)\('([0-3][0-9A-Za-z_$]{21})'/);if(match&&entryByGuid.has(match[3]))objectRefs.set(entryByGuid.get(match[3]).objectId,Number(match[1]));}
@@ -417,13 +437,16 @@ function appendBimIFC(w){
   }
   for(const system of bim.systems){const id=add('IfcDistributionSystem',guid('bim-system:'+system.id),'$',stepText(system.name),stepText(system.description),stepText(system.discipline),stepText(system.id),'.NOTDEFINED.');systemRefs.set(system.id,{id,objects:[]});}
   const base=bimBaseObjectRefs(p),assignments=new Map(bim.assignments.map(v=>[v.objectId,v])),registry=new Map(buildingIFCRegistry(p).map(v=>[v.objectId,v]));
+  const restrictedKeys=new Set();
   function quantitySet(entity,key,name,values){
+    if(restrictedKeys.has(key)){diagnosticQuantities(entity,key,name,values);return;}
     const fields=values.filter(([,value])=>Number.isFinite(value)).map(([label,value,kind])=>add('IfcQuantity'+kind,stepText(label),'$','$',real(value),'$'));
     if(!fields.length)return;const set=add('IfcElementQuantity',guid('bim-qto:'+key+':'+name),'$',stepText(name),stepText('Geometric quantity; wall junction overlaps are not deducted and no statutory/cost measurement rule is assumed.'),stepText('Native geometry; union of host openings; exact swept profiles'),tuple(fields));attachSet(entity,set,'qto:'+key+':'+name);
   }
   for(const object of [...base,...bim.elements,...authoredObjects]){
     const id=objectRefs.get(object.id);if(!id)throw new Error('BIM 对象缺少 IFC 实体：'+object.id);
     const assigned=assignments.get(object.id),metadata=object.source==='authoring'?{...object,...assigned,typeId:assigned?.typeId??object.typeId,materialId:assigned?.materialId??object.materialId}:assigned??object,source=typeSources.get(metadata.typeId),ifcClass=registry.get(object.id).ifcClass,materialId=metadata.materialId??source?.materialId??null;
+    if(reviewOnly(object,metadata,source))restrictedKeys.add(object.id);
     if(source){const type=typeRef(source,ifcClass,registry.get(object.id).kind==='landing'?'LANDING':undefined);typeGroups.get(type).objects.push(id);}
     if(!layeredMaterial(id,source,object.category,object.id))material(id,materialId,object.id);classify(id,metadata.classification??source?.classification,object.id);
     for(const set of propertySets(metadata.properties??[],object.id))attachSet(id,set,'object:'+object.id+':'+set);
@@ -456,7 +479,7 @@ function appendBimIFC(w){
   for(const t of bim.types)if(![...typeGroups.values()].some(group=>group.sourceId===t.id))typeRef(t,classes.get(t.category));
   for(const [type,group] of typeGroups)if(group.objects.length)add('IfcRelDefinesByType',guid('bim-type-rel:'+group.key),'$','$','$',tuple(group.objects),ref(type));
   for(const [key,system] of systemRefs)if(system.objects.length)add('IfcRelAssignsToGroup',guid('bim-system-rel:'+key),'$','$','$',tuple(system.objects),'$',ref(system.id));
-  const roundtrip=add('IfcPropertySet',guid('bim-roundtrip'),'$',stepText('TA_InternalRoundtrip'),stepText('The importer validates actual IFC entities against this native source; the source alone is not acceptance evidence.'),tuple([property('SchemaVersion','number',2),property('CanonicalProject','text',JSON.stringify(p)),property('DerivedStairs','text',JSON.stringify(ctx.stairs))]));attachSet(projectId,roundtrip,'roundtrip');
+  const roundtrip=add('IfcPropertySet',guid('bim-roundtrip'),'$',stepText('TA_InternalRoundtrip'),stepText('The importer validates actual IFC entities against this native source; the source alone is not acceptance evidence.'),tuple([property('SchemaVersion','number',2),property('CanonicalProject','text',JSON.stringify(p)),property('DerivedStairs','text',JSON.stringify(ctx.stairs)),...(hasReviewSets()?[property('ReviewGeometryPolicy','text','diagnostic-properties-v1')]:[])]));attachSet(projectId,roundtrip,'roundtrip');
 }
 
 async function digest(value){const bytes=typeof value==='string'?encoder.encode(value):value;return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(v=>v.toString(16).padStart(2,'0')).join('');}
