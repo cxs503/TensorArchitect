@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-15",
+  "scope": "Public synthetic diagnostic only; new implementation, not historical recovery",
+  "baseSHA": "6beb959c654909a507e44dad9bca00c093ec1856",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7741084907",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "archive": {
+    "artifactId": 16896281780,
+    "outerAndInnerCRC": "pass",
+    "relatedBaselineBlobsMatched": 8,
+    "nativeGit": "exit 128: Could not resolve host github.com; isolated extracted archive, not native worktree"
+  },
+  "testedSourceBlob": "4721fbcad670ce8d195a00ab2eeaf739fb780690",
+  "testedTestBlob": "98408f8f00825421fa46760b40ff6192c90b856b",
+  "results": {
+    "tests": [
+      [
+        "test_dxf_annotation_topology_review.py",
+        3
+      ],
+      [
+        "test_dxf_spatial_candidates.py",
+        7
+      ],
+      [
+        "test_dxf_boundary_candidates.py",
+        12
+      ],
+      [
+        "test_dxf_room_area_evidence.py",
+        9
+      ],
+      [
+        "test_dxf_room_label_review.py",
+        6
+      ]
+    ],
+    "totalPassed": 37,
+    "planCheck": "pass on archive; PR scope not checked",
+    "planRenderCheck": "pass on archive",
+    "rawNativeCycleAreaM2": 24,
+    "editedRawAreaM2": 20,
+    "independentReference": "6*4 and 5*4 rectangle, independent shoelace also agrees",
+    "originalUnconsumedTailM": 2,
+    "editedLabelDifferenceM2": -4,
+    "rawGapM": 0.0004,
+    "rawGapFaces": 0,
+    "gridDiagnosticAreaM2": 24,
+    "gridM": 0.001,
+    "overlapM": 3,
+    "competingLabels": 2,
+    "staleBindingRejected": true,
+    "originalBytesUnchanged": true,
+    "strictWidePolylineRejected": true,
+    "actualBinaryDxfEditReopen": true
+  },
+  "limits": [
+    "One explicitly selected top-level straight planar lightweight polyline; no nested annotation geometry or automatic label discovery",
+    "Raw GEOS noding only, grid sensitivity never promotes geometry; no inferred closing segment or area fitting",
+    "No formal quantity, BIM intake, production registration, real project acceptance or release",
+    "Existing Python DXF test discovery assumed; exact PR CI must confirm"
+  ],
+  "historicalUnrecovered": {
+    "paths": 37,
+    "bytes": 526885,
+    "originalPackage": "TensorArchitect-ifc-reference-instance-ports-20261214.zip",
+    "additional": "Two controlled fitting replacement Python deltas and evidence remain missing per prior handoff; not rescanned"
+  },
+  "failures": "Native Git DNS failure retained; no new targeted test failure observed. Prior unrelated broad local regression failures not reclassified. Full exact baseline CI not run locally."
+}
