@@ -1,0 +1,92 @@
+{
+  "workPackage": "WP-011",
+  "claim": 7741303266,
+  "base": "6beb959c654909a507e44dad9bca00c093ec1856",
+  "previousHead": "d2a126b2131f777b6400d04e9d0bf84d9d9eeea6",
+  "scope": "Public synthetic four-storey coupled candidate straight longitudinal bars; no physical end-cut or code approval",
+  "runtime": "Isolated V8 actual fixed source; independent SHA1/SHA256 known vectors and source blob checks; native Node/full CI pending",
+  "tests": [
+    {
+      "name": "simultaneous local signed forces, distinct governing cases and ties",
+      "passed": true
+    },
+    {
+      "name": "nine invalid mappings, revisions, force vectors or residuals fail closed",
+      "passed": true
+    },
+    {
+      "name": "current digest binding and revised reference reject stale or edited results",
+      "passed": true
+    },
+    {
+      "name": "four-storey explicit coupled solve and revised height preserve actual simultaneous member actions",
+      "passed": true
+    },
+    {
+      "name": "actual four-storey coupled cantilever trial RC: signed end equilibrium, revision and blocked scope",
+      "passed": true
+    },
+    {
+      "name": "initial high eccentric tip load is not silently accepted by full contact footing solver",
+      "passed": true
+    },
+    {
+      "name": "actual coupled RC circular candidate: same layers, closed bar geometry, quantities and revised input",
+      "passed": true
+    }
+  ],
+  "receipts": [
+    {
+      "revision": 1,
+      "height": 3,
+      "diameter": 20,
+      "barCount": 4,
+      "totalMassKg": 18.742741771316705,
+      "areaPerBand": 628.3185307179587,
+      "geometrySHA256": "dd0f22c45c9ad736d1165630b7be3b8556331dfe59da6989f7db07b86f88168d",
+      "scheduleSHA256": "29eb2b094c790230e4aee8da20ce849e331d5379cf5a0f9113c03aff1a38c3a5",
+      "controllingAction": "check-2",
+      "utilization": [
+        0.04613856943820963,
+        0,
+        0.06920785415731441,
+        8.392556890286773e-17
+      ]
+    },
+    {
+      "revision": 2,
+      "height": 3.2,
+      "diameter": 16,
+      "barCount": 4,
+      "totalMassKg": 11.995354733642692,
+      "areaPerBand": 402.1238596594935,
+      "geometrySHA256": "7ef963f55a461cdf57883a09a9970f54269e2643678a4766d459c001df8cc996",
+      "scheduleSHA256": "216eb6841d0b8b536267eae5d9c1459242fe0b325a73364bcad15299eb74b9ef",
+      "controllingAction": "check-2",
+      "utilization": [
+        0.0691841989671053,
+        5.545059624615628e-16,
+        0.10377629845065767,
+        4.2866063764759103e-16
+      ]
+    }
+  ],
+  "dependencies": {
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "dist/core/structural/reviewed-coupled-member-demands.js": "aa1a40cd51db88245364904f3f2c747528f1de24",
+    "dist/core/structural/multi-surface-load-combinations.js": "53b1bd94b95f1c6d23e182f90c334f46e324c6d8",
+    "dist/core/structural/multi-surface-frame.js": "260f3de705216b5b72ebbf88c22537a0da45da11",
+    "dist/core/structural-frame3d.js": "670ec8cdaa6a49ad365e124f0a5617725cf82275",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "dist/core/structural/mesh-mindlin-plate.js": "bd147a505a726d562b0bd572a0e79a6677c9bd43",
+    "dist/core/structural/rectangular-wall-membrane.js": "87eb4e9258281dffe967d8b0ae7109f18bf96b02",
+    "dist/core/structural-plane-stress.js": "6e626cb4b0770068fe5d9904729a7a9562455045",
+    "dist/core/structural/footing-unilateral-tangent.js": "bff136ec9412ecd1bec9f3216f98e2633bea43b4",
+    "dist/core/structural-detailing/rc-reviewed-coupled-member-check.js": "f17635f230d25847ac71628b3bad4f1f65ffa52f",
+    "dist/core/structural-detailing/rc-uniaxial-interaction.js": "02e21783ce79f235eee2bedbe9e916a84e39d424",
+    "dist/core/structural-detailing/rc-longitudinal-bar-solids.js": "3c49d2b4817fa5b8901c1c6a280c60c8175d5d6b"
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
