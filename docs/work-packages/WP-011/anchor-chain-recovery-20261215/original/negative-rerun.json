@@ -1,0 +1,26 @@
+[
+  {
+    "target": "anchor-result/receipt.json",
+    "exit": 1,
+    "outputExists": false,
+    "stderr": "Traceback (most recent call last):\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 84, in <module>\n    if __name__=='__main__': run(Path(sys.argv[1]),Path(sys.argv[2]))\n                             ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 19, in run\n    r=read(root,'anchor-result/receipt.json',PIN)\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 13, in read\n    need(sha(f) == digest, 'stale ' + p)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 9, in need\n    if not x: raise ValueError(msg)\n              ^^^^^^^^^^^^^^^^^^^^^\nValueError: stale anchor-result/receipt.json\n"
+  },
+  {
+    "target": "anchor-result/anchors.json",
+    "exit": 1,
+    "outputExists": false,
+    "stderr": "Traceback (most recent call last):\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 84, in <module>\n    if __name__=='__main__': run(Path(sys.argv[1]),Path(sys.argv[2]))\n                             ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 20, in run\n    a=read(root,'anchor-result/anchors.json',r['anchorSHA256'])\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 13, in read\n    need(sha(f) == digest, 'stale ' + p)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 9, in need\n    if not x: raise ValueError(msg)\n              ^^^^^^^^^^^^^^^^^^^^^\nValueError: stale anchor-result/anchors.json\n"
+  },
+  {
+    "target": "result/candidate.json",
+    "exit": 1,
+    "outputExists": false,
+    "stderr": "Traceback (most recent call last):\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 84, in <module>\n    if __name__=='__main__': run(Path(sys.argv[1]),Path(sys.argv[2]))\n                             ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 21, in run\n    c=read(root,'result/candidate.json',a['candidateSHA256'])\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 13, in read\n    need(sha(f) == digest, 'stale ' + p)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 9, in need\n    if not x: raise ValueError(msg)\n              ^^^^^^^^^^^^^^^^^^^^^\nValueError: stale result/candidate.json\n"
+  },
+  {
+    "target": "feedback/offset-transformed.json",
+    "exit": 1,
+    "outputExists": false,
+    "stderr": "Traceback (most recent call last):\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 84, in <module>\n    if __name__=='__main__': run(Path(sys.argv[1]),Path(sys.argv[2]))\n                             ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 22, in run\n    analysis=read(root,'feedback/offset-transformed.json',a['analysisSHA256'])\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 13, in read\n    need(sha(f) == digest, 'stale ' + p)\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/mnt/data/anchor_recovery_20261215/original/scripts/structural-detailing/frame-rc-anchor-combined.py\", line 9, in need\n    if not x: raise ValueError(msg)\n              ^^^^^^^^^^^^^^^^^^^^^\nValueError: stale feedback/offset-transformed.json\n"
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "syntheticOnly": true,
+  "originalBase": "76b79db7b5bbb98ff2a071dd832228d03c2ebc6a",
+  "originalHead": "1bd1e2d623024bd5204cd7e52bc4882e552d9476",
+  "originalArtifact": 16678815592,
+  "originalArtifactSHA256": "3ee202e2eb2b070f49289d1593bc90aaa6e40a48bc16eff4d04e5f5249fd5d5d",
+  "originalManifestSHA256": "bfac5bb42017a904951ed6038c53574f0f12893e8370bc6ca94ccfc04dbac3f9",
+  "filesMatched": 228,
+  "scope": "228 extracted historical deliverables reproduced byte-exact against original manifest; not all 495 files archived; IFC reception not verified; five storeys rejected by original platform",
+  "commands": [
+    "node scripts/structural/frame-capacity-replay.mjs OUTPUT",
+    "OPENBLAS_NUM_THREADS=1 python scripts/structural/validate-frame-capacity-independent.py OUTPUT"
+  ]
+}
