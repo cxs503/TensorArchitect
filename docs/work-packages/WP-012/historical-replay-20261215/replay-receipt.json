@@ -1,0 +1,128 @@
+{
+  "sourceArtifact": {
+    "head": "aee3552b4492074ff696ed271dd8ea35f93e1232",
+    "id": 16817403897,
+    "sha256": "0db39826f09d305c9d3c537780356422b370baa0f1289883a46f768feba55ff6"
+  },
+  "runtimeArtifact": {
+    "head": "29f95dd4417023807dab460df604aa178fed8b8e",
+    "id": 16708270614,
+    "sha256": "31f07bf245b42357e775e9a24b190491e48370d088822c1d25c32474ea075ec7"
+  },
+  "outerAndInnerCRC": "pass both",
+  "runtimeBlobsMatched": 35,
+  "sourceBlobs": {
+    "ten-room-paired-loop-run.mjs": "fbce5681fc426ad6b6ec8f57511078cf2d23ef48",
+    "ten-room-paired-loop-receive.py": "81e1f7f5b0903cc073a89223625e546940541d29",
+    "full-air-loop-coordination-replay.mjs": "197540e73cd6d70a9bcc0ba6849e6ec2f5cec599",
+    "full-air-loop-coordination-receipt.py": "35d27cf3c80af8341c14294d84b96fde4a764ebd",
+    "full-air-loop-history/restore-fixtures.mjs": "4b8f6c6ab416d4f5602287eb9d4becdd89d8291d",
+    "mixer-port-route-receipt.mjs": "648fd9da7887f267b2c2fb6fe284ffe9731b227b",
+    "mixer-port-route-receipt-audit.py": "695414bf2b4dc5e1763ea8d2149f35927e6fde8e",
+    "mixer-port-route-receipt-geometry.py": "250631bb814cc719cdda906527fb684cc84dbb57",
+    "mixer-port-route-receipt-summary.py": "8919bee5facc78e1d68e3d516a7bee94517c1e5c"
+  },
+  "tenRoom": {
+    "commandExit": 0,
+    "historicOutputHashesMatched": 9,
+    "audit": {
+      "numericChecks": 1869,
+      "scenarios": [
+        {
+          "scenario": "SYN-CONCURRENT-BASE",
+          "flow_L_s": 1003.0438695911658,
+          "pressure_Pa": 102.92746856599612,
+          "speed_ratio": 1,
+          "shaft_W": 172.06794392943306,
+          "OA_fraction": 0.5737573086802972,
+          "cooling_W": 57132.865958259106,
+          "reheat_W": 8046.293031658018,
+          "condensate_kg_h": 42.60650375169644,
+          "independent_residual": 7.593925488436071e-13,
+          "room_service_screens": 10,
+          "unknown_rooms": 12
+        },
+        {
+          "scenario": "SYN-MEETING-PEAK",
+          "flow_L_s": 1336.0811841856466,
+          "pressure_Pa": 179.13893067904385,
+          "speed_ratio": 1.3249390690376028,
+          "shaft_W": 399.61949628307804,
+          "OA_fraction": 0.5737573086802837,
+          "cooling_W": 76102.50111647055,
+          "reheat_W": 10717.876902457112,
+          "condensate_kg_h": 56.75299925792811,
+          "independent_residual": 7.229772336359019e-13,
+          "room_service_screens": 10,
+          "unknown_rooms": 12
+        }
+      ],
+      "editableCADFiles": 5,
+      "nativeIdentityEntities": 214,
+      "CADStaleNegativesRejected": 5,
+      "routeCount": 87,
+      "verticalRoutes": 10,
+      "grossDuctOverlapPairs": 544,
+      "crossSystemGrossOverlapPairs": 25,
+      "geometryAccepted": false,
+      "sourceReceiptFileSHA256": "0269cbfb9f1dd07fb111ec71f396e6308360f9f3438b8ab163d1ead34e1b8c32",
+      "realCoverageDenominator": null
+    }
+  },
+  "coordination": {
+    "originalFixtures": {
+      "calculation.json": {
+        "bytes": 234273,
+        "sha256": "4e89fc90328d3ea86f0285fde268c72d3d17eebe3a5a03464dee10e3c658fe27",
+        "blob": "f04c7efdd7a8e2df68282cce20d53182ab152974"
+      },
+      "cross-receipt.json": {
+        "bytes": 703,
+        "sha256": "940759038c5c1b00542f646c34d37bcd6561157da51a3828dc3203455832ac96",
+        "blob": "81528b2e0e75d27ff596e37c0c9a9ecb2b33bc66"
+      },
+      "input.json": {
+        "bytes": 391385,
+        "sha256": "f4952844764ae8648e74ac313969aecec1e16c79e8d18f565754a01622979eee",
+        "blob": "b571dee1064d5779cf10121f70e702f0fa6dc5ef"
+      },
+      "model.json": {
+        "bytes": 61023,
+        "sha256": "fe167f6f790a13b9c710f8da0545c27ca2cb12cf258f9fb961a531d0062bc539",
+        "blob": "5b5df949376b0e0fb8317d5faf2f389171ee9736"
+      },
+      "opening-requests.json": {
+        "bytes": 1194,
+        "sha256": "f4d0aaa479333451a8a6f56c430847bc1a18aca57813a34137188918e00bc177",
+        "blob": "760f6a860553ba1b66bce062c1914be76c59d829"
+      }
+    },
+    "nodeCoreKeysMatched": 21,
+    "outputHashesMatched": 5,
+    "SAT_LP_agreement": 3478,
+    "nativeEditNegativesRejected": 9,
+    "installationApproved": false
+  },
+  "mixer": {
+    "originalCommandsExitZero": 12,
+    "manifestMatched": 20,
+    "manifestTotal": 21,
+    "manifestExit": 1,
+    "mismatchPath": "COIL-FAIL/route-receipt.json",
+    "expectedSHA256": "2a0c824dd67707bed9e8d762f415aee4ac44a7e4c288125910f948b72c96f749",
+    "observedSHA256": "2a0c824dd67707bed9e8d762f415aee4ac44a7e7c288125910f948b72c96f749",
+    "repeatSHA256": "2a0c824dd67707bed9e8d762f415aee4ac44a7e7c288125910f948b72c96f749",
+    "numericalChecks": 3442,
+    "maximumScaledError": 3.463056926106683e-10,
+    "allInstallationApprovedFalse": true
+  },
+  "returnTrunk": {
+    "status": "timeout before vertical independent coordination completed; not verified",
+    "searchAndBothNodeSolvesProducedLogs": true
+  },
+  "wrapper": {
+    "execution": "timeout after ten-room, coordination and mixer Node completed; individual original mixer commands executed separately, full wrapper completion not claimed"
+  },
+  "realProjectAccepted": false,
+  "realCoverageDenominator": null
+}
