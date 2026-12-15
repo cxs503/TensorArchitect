@@ -1,0 +1,24 @@
+annual 2025 1638.6664751704186
+annual 2024 1643.1559723626672
+250 analytic cases; maximum normalized error 9.146666658301758e-14
+✔ full common and leap years with independent energy ledger and asymmetric terminals (112.60791ms)
+✔ 250 independent analytic fan curves with actual per-terminal service and power (111.802403ms)
+✔ total flow sufficient but one terminal unmet; off demand and unknown are not service complete (123.59055ms)
+✔ invalid schedule, shape, topology and provenance rejected (93.768144ms)
+year 2025 baseline 3189.7329503412116 candidate 1342.8325755324379 savings 1846.9003748078849 fraction 0.5790141066857395
+year 2024 baseline 3198.471944725709 candidate 1346.5115688900617 savings 1851.9603758347548 fraction 0.579014106685739
+250 analytic modes; 8760 hourly brute force; maximum normalized error 2.1113201170331148e-13
+✔ full common/leap years select off, low, high and compare same service (139.380032ms)
+✔ 250 independent analytic modes, brute force each of 8760 hours (220.992787ms)
+✔ unmet baseline blocks comparison; unknown modes prevent full optimum; no feasible mode never passes (119.887273ms)
+✔ deterministic tie and zero baseline; invalid input stays rejected (79.460075ms)
+✔ comparison report names the baseline, shows delivered and unmet supply, and keeps zero and withheld outcomes distinct (507.891118ms)
+ℹ {"baselineKWh":3189.7329503412116,"optimizedKWh":1342.8325755324379,"baselineVolumeM3":78496664.82925804,"candidateVolumeM3":42323653.275076866,"scheduledDifferenceKWh":0,"unmetHours":2920}
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1180.177074
