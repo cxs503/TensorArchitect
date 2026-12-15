@@ -1,5 +1,9 @@
 # Ongoing architectural design platform work
 
+## Register same-version room-condition to fan handoff (2026-12-15)
+
+WP-012 REQ-016/022/032 SCN-003/008/009; integration claim #53 comment 7735560999. Current main 00c27f7739a0bb26e8a52b4317cf9cebc8ba21c2 contains #379. Exact main CI 49537738874 failed verify: downloaded validation artifact 16879042881 passed ZIP CRC; docs/test-results.tap recorded 2660 passed / 1 failed, solely `every nested specialist suite is statically reachable from the actual root test entry points`, listing hvac/room-condition-fan-handoff.test.mjs. The integration owner added one static import to the existing tests/mep-system-design.test.mjs root wrapper and read back the exact new Git blob da14d61baddac124d85a785b6e008e4a6c6d1b3d. Original #379 solver and specialist tests are unchanged; previous worker isolated 4/4 is historical, not a fresh full CI. New exact CI required; retain old failing artifact, no threshold changes, no deployment or real engineering acceptance. #378 requires fresh baseline after the main repairs; do not merge its old successful run alone.
+
 ## Integrated room sheet receiving (2026-12-15)
 
 #371 and #372, WP-005/006/016. The first DXF receiving fix exposed a second legacy count failure in CI 49523364630. Retain coordination checks and validate additional authored-room sheets against the editable model, their A3 HTML, SVG and 1:1 DXF. The integrated release fixture now requires all 27 prior names and 6 new names. Only the exact affected verifier and release paths were registered. Local plan and synthetic results are in docs/work-packages/WP-006/room-plan-receiving-20261215.json. No change to engineering eligibility. Exact CI and professional CAD receiving remain separate.
