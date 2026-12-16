@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-16",
+  "baseSHA": "0eed335985cfebc12daf7c0851d96a0eb32ea5d0",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7755188140",
+  "scope": "Explicit proportional discrete equilibrium witnesses, no drawing release",
+  "execution": "Isolated V8: exact fetched production-data, strain and demand solver, new production code and appended test body. Imports/exports removed only; JSON clone, UTF8 and actual SHA256 environment shims (abc digest verified). No numerical kernel mock. Full Node, four-storey replay and plan checks not run.",
+  "assertions": 33,
+  "logs": [
+    [
+      "Discrete ray witnesses",
+      "{\"original\":{\"max\":1.5,\"upper\":1.6,\"trialStatuses\":[\"admissible-equilibrium-witness\",\"admissible-equilibrium-witness\",\"excluded-by-necessary-bound\"]},\"modified\":{\"max\":1,\"upper\":1.2},\"biaxial\":{\"factor\":1.25,\"residual\":2.7494558165818158e-11,\"demand\":{\"axialKN\":2164.7687062500004,\"momentXKNm\":-101.53083833333329,\"momentYKNm\":62.90116364583333,\"source\":\"synthetic analytical tension\"}},\"zero\":true}"
+    ]
+  ],
+  "dependencies": {
+    "dist/core/structural-detailing/rc-reviewed-coupled-biaxial.js": "96a5318ddf25c0fda00c634c42bf132902fccbaa",
+    "tests/structural/reviewed-coupled-member-demands.test.mjs": "beaa365a37e0d55b34cd3644f2d6e1d88b582bf4",
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "dist/core/structural-detailing/rc-biaxial-strain.js": "71a0a967b1f67cd4a28600947cad2b2f89d5ac92",
+    "dist/core/structural-detailing/rc-biaxial-demand.js": "32b3c0194f77da1fca361baeac976bb5842bbc51"
+  },
+  "limitations": [
+    "No ultimate capacity or safety factor. Failed trials not proof of infeasibility. No interpolation assumption.",
+    "Existing drawing, mass and professional approval gates unchanged. Default trial 1.25 is diagnostic only."
+  ]
+}
