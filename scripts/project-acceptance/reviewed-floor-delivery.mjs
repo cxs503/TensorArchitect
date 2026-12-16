@@ -1,6 +1,7 @@
 /** Local file adapter; integration owner supplies authorized inputs and a new output directory. */
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {isDeepStrictEqual} from 'node:util';
 import {deliverReviewedFloors} from '../../dist/core/source-adapters/reviewed-floor-delivery.js';
 import {sha256,validateFileNames} from '../../dist/core/production-data.js';
 import {listBimObjects} from '../../dist/core/bim-model.js';
@@ -11,7 +12,7 @@ const sameIds=(a,b)=>Array.isArray(a)&&a.length===b.length&&new Set(a).size===a.
 
 // The external source-map digest is mandatory. This checks receipt integrity,
 // not the original admission decision, CAD source interpretation or approval.
-async function verifyReceipt(dir,expected){
+async function verifyReceipt(dir,expected,details=false){
   require(digest(expected),'Expected source-map SHA256 required');
   require((await fs.lstat(dir)).isDirectory(),'Receipt must be a real directory');
   async function read(name){
@@ -51,10 +52,47 @@ async function verifyReceipt(dir,expected){
     }
     require(sameIds(m.unassignedOtherModelObjectIds,objects.filter(o=>!ids.includes(o.id)&&!model.levels.some(l=>l.id===o.levelId)).map(o=>o.id)),'Receipt unassigned object coverage mismatch');
   }
-  return {projectId:model.id,revision:model.revision,objects:ids.length,files:entries.length,sourceMapSHA256:expected,receiptVerified:true,engineeringApproved:false};
+  const summary={projectId:model.id,revision:model.revision,objects:ids.length,files:entries.length,sourceMapSHA256:expected,receiptVerified:true,engineeringApproved:false};
+  return details?{summary,manifest:m,by,objectCount:objects.length}:summary;
+}
+// Additive receipt history only: no automatic re-admission of historical sources.
+async function verifyChain(pairs){
+  require(pairs.length>=4&&pairs.length%2===0,'Chain requires at least two DIR SHA pairs');
+  const history=new Map(),stages=[];
+  let previous,current;
+  for(let i=0;i<pairs.length;i+=2){
+    current=await verifyReceipt(pairs[i],pairs[i+1],true);
+    const {manifest:m,by,summary}=current;
+    require(Array.isArray(m.floorCoverage),'Chain requires explicit floor coverage');
+    require(by.size===current.objectCount,'Chain duplicate model object ID');
+    const ids=m.mapping.map(v=>v.objectId);
+    if(previous){
+      require(m.projectId===previous.manifest.projectId&&m.projectRevision===previous.manifest.projectRevision+1,'Chain project or revision mismatch');
+      require(m.baseProjectSHA256===previous.manifest.modelSHA256,'Chain base model SHA256 mismatch');
+      require(ids.every(id=>!previous.by.has(id)),'Chain re-admission of existing object');
+      for(const [id,object] of previous.by){
+        require(by.has(id)&&isDeepStrictEqual(by.get(id),object),'Chain retained object changed: '+id);
+      }
+      require(by.size===previous.by.size+ids.length,'Chain contains unbound new objects');
+    }
+    for(const id of ids){
+      require(!history.has(id),'Chain duplicate admission ID');
+      history.set(id,summary.sourceMapSHA256);
+    }
+    stages.push({revision:m.projectRevision,sourceMapSHA256:summary.sourceMapSHA256,modelSHA256:m.modelSHA256,admittedObjectIds:ids});
+    previous=current;
+  }
+  const currentIds=new Set(current.manifest.mapping.map(v=>v.objectId));
+  return {projectId:current.summary.projectId,revision:current.summary.revision,chainVerified:true,stages,
+    historicallyBoundObjects:history.size,currentAdmissionObjects:currentIds.size,
+    historicalObjectIds:[...history.keys()].filter(id=>!currentIds.has(id)),
+    unboundFinalObjectIds:[...current.by.keys()].filter(id=>!history.has(id)),
+    originalSourcesRevalidated:false,initialBaseVerified:false,engineeringApproved:false};
 }
 const args=process.argv.slice(2);
-if(args[0]==='--verify'){
+if(args[0]==='--verify-chain'){
+  console.log(JSON.stringify(await verifyChain(args.slice(1))));
+}else if(args[0]==='--verify'){
   require(args.length===3,'Usage: node reviewed-floor-delivery.mjs --verify OUT SOURCE_MAP_SHA');
   console.log(JSON.stringify(await verifyReceipt(args[1],args[2])));
 }else{
