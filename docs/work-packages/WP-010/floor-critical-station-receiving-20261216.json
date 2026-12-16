@@ -1,0 +1,68 @@
+{
+  "format": "tensorarchitect-public-synthetic-critical-station-evidence",
+  "date": "2026-12-16",
+  "base": "77d99c94f7320f9ea3be4973fbd070ad66f5ac63",
+  "claim": 7760902832,
+  "method": "Actual fixed-base structural-frame3d.js and stableEngineeringHash executed in isolated V8 with JSON clone and strict assertion adapters; production receiving source as submitted. Existing solver component extrema checked, independent cantilever equilibrium formulas, two revisions and two tampered-result negatives, preceding actual source-station regression replayed.",
+  "assertions": 394,
+  "results": [
+    {
+      "test": "Exact source critical stations",
+      "data": [
+        {
+          "revision": 1,
+          "sourceLengthM": 4,
+          "MyStationM": 2.6999999999999997,
+          "MyNm": 1056.25,
+          "MzStationM": 3.1428571428571432,
+          "MzNm": 321.42857142856906,
+          "offGrid": true,
+          "criticalStations": 4,
+          "referenceMyNm": 1056.25,
+          "referenceMzNm": 321.42857142857144
+        },
+        {
+          "revision": 2,
+          "sourceLengthM": 6,
+          "MyStationM": 4.300000000000001,
+          "MyNm": 1806.25,
+          "MzStationM": 4.7857142857142865,
+          "MzNm": 645.0892857142901,
+          "offGrid": true,
+          "criticalStations": 4,
+          "referenceMyNm": 1806.25,
+          "referenceMzNm": 645.0892857142857
+        }
+      ]
+    },
+    {
+      "test": "Source station receiving",
+      "data": [
+        {
+          "revision": 1,
+          "sourceLengthM": 4,
+          "jointShearJumpN": 1250.0000000000182,
+          "rootMomentNm": 14500.000000000065,
+          "samples": 26,
+          "referenceJumpN": 1250,
+          "referenceMomentNm": 14500
+        },
+        {
+          "revision": 2,
+          "sourceLengthM": 6,
+          "jointShearJumpN": 1874.9999999999927,
+          "rootMomentNm": 28125.000000000007,
+          "samples": 26,
+          "referenceJumpN": 1875,
+          "referenceMomentNm": 28125
+        }
+      ]
+    }
+  ],
+  "nativeNodeFullSuiteExecuted": false,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "limitations": [
+    "Uniform-load prismatic linear frame component extrema only; no continuous interaction or regulatory verification, no coupled surfaces/foundations, no private inputs."
+  ]
+}
