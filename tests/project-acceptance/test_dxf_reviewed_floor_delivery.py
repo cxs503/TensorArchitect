@@ -105,6 +105,20 @@ const p=createBimProject({id:'PUBLIC-TWO-FLOORS',floorCount:2});p.spaces=[];p.wa
                 self.assertIn('Receipt source-object mapping mismatch',verify(sha(out/'source-map.json')).stderr)
             (out/'source-map.json').write_bytes(original_map)
             self.assertEqual(verify().returncode,0)
+            # Repinned full-model exchange files must still match the native model.
+            for filename, message in [('objects.csv','Receipt full-model CSV disagrees with model'),('quantities.csv','Receipt full-model CSV disagrees with model'),('model.ifc','Receipt IFC disagrees with model')]:
+                file=out/filename;original_bytes=file.read_bytes()
+                if filename=='model.ifc':
+                    # A valid native IFC from another revision, not merely malformed text.
+                    node("""import fs from 'node:fs';import {exportBIMIFC} from './dist/core/bim-exchange.js';const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8'));p.revision++;fs.writeFileSync(process.argv[2],exportBIMIFC(p));""",out/'model.json',file)
+                else:
+                    self.assertIn(b'F0-R',original_bytes);file.write_bytes(original_bytes.replace(b'F0-R',b'F9-R',1))
+                repinned=json.loads(original_map)
+                next(f for f in repinned['files'] if f['name']==filename)['sha256']=sha(file)
+                (out/'source-map.json').write_text(json.dumps(repinned))
+                self.assertIn(message,verify(sha(out/'source-map.json')).stderr)
+                file.write_bytes(original_bytes);(out/'source-map.json').write_bytes(original_map)
+            self.assertEqual(verify().returncode,0)
             self.assertNotEqual(run(out).returncode,0);self.assertEqual(sha(out/'source-map.json'),map_hash)
             print('Independent receipt: actual map/file digest, missing/extra/tampered payload and wrong-level mapping refused; restored receipt verified')
             q=json.loads((out/'admitted-quantities.json').read_text());rows={x['id']:x for x in q['rows']}
@@ -316,18 +330,28 @@ const [model,ifc,out,dxf]=process.argv.slice(1);const p=normalizeBuildingProject
             self.assertIn('Chain base model SHA256 mismatch',chain(first,(staged_out,sha(staged_out/'source-map.json'))).stderr)
             # Alter retained editable geometry, then repin the model and map hashes.
             model_path=staged_out/'model.json';model_bytes=model_path.read_bytes()
+            exchange_names=['objects.csv','quantities.csv','model.ifc']
+            original_exchange={name:(staged_out/name).read_bytes() for name in exchange_names}
+            def refresh_exchange(manifest):
+                node("""import fs from 'node:fs';import path from 'node:path';import {exportBimScheduleCSV,exportBimQuantitiesCSV} from './dist/core/bim-model.js';import {exportBIMIFC} from './dist/core/bim-exchange.js';const d=process.argv[1],p=JSON.parse(fs.readFileSync(path.join(d,'model.json'),'utf8'));for(const [name,value] of [['objects.csv',exportBimScheduleCSV(p)],['quantities.csv',exportBimQuantitiesCSV(p)],['model.ifc',exportBIMIFC(p)]])fs.writeFileSync(path.join(d,name),value);""",staged_out)
+                for name in exchange_names:
+                    next(f for f in manifest['files'] if f['name']==name)['sha256']=sha(staged_out/name)
+
             changed=json.loads(model_bytes);node_row=next(n for n in changed['bim']['authoring']['nodes'] if n['id']=='F1-W0-N0');node_row['x']+=.01
             model_path.write_text(json.dumps(changed));modified=json.loads(original_stage);modified['modelSHA256']=sha(model_path)
             next(f for f in modified['files'] if f['name']=='model.json')['sha256']=sha(model_path)
+            refresh_exchange(modified)
             (staged_out/'source-map.json').write_text(json.dumps(modified))
             self.assertIn('Chain retained object changed',chain(first,(staged_out,sha(staged_out/'source-map.json'))).stderr)
             # A changed storey label can leave object geometry and quantities unchanged.
             changed=json.loads(model_bytes);changed['levels'][1]['name']+=' changed'
             model_path.write_text(json.dumps(changed));modified=json.loads(original_stage);modified['modelSHA256']=sha(model_path)
             next(f for f in modified['files'] if f['name']=='model.json')['sha256']=sha(model_path)
+            refresh_exchange(modified)
             (staged_out/'source-map.json').write_text(json.dumps(modified))
             self.assertIn('Chain building/level basis changed',chain(first,(staged_out,sha(staged_out/'source-map.json'))).stderr)
             model_path.write_bytes(model_bytes);(staged_out/'source-map.json').write_bytes(original_stage)
+            for name,bytes_ in original_exchange.items():(staged_out/name).write_bytes(bytes_)
             self.assertEqual(chain(first,second).returncode,0)
             self.assertEqual(anchored(project,sha(project),first,second).returncode,0)
             print('Anchored receipt chain: empty and six-object bases, wrong digest/revision/base and changed level refused; restored chain passed')
