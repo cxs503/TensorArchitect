@@ -309,3 +309,6 @@ import './hvac/room-condition-batch.test.mjs';
 import './hvac/room-condition-fan-handoff.test.mjs';
 
 import './hvac/room-condition-air-handoff.test.mjs';
+
+// Integration: execute the merged explicit drainage continuity and profile regressions.
+import './plumbing/drainage-flow-continuity.test.mjs';
