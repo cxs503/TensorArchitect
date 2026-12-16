@@ -1,0 +1,7 @@
+scenario,duct,structure,status,axis_overlap_m,candidate_x_m,candidate_y_m,candidate_z_m
+baseline,D,beam,potential-contact-or-overlap,0.10000000000000009,1.5,0.2,3.3499999999999996
+baseline,D,touch,potential-contact-or-overlap,0,0.5,0.2,3.4
+baseline,D,unknown,blocked-geometry,,,,
+raised,D,beam,separated-outer-bound,-0.20000000000000018,,,
+bare,D,separate,blocked-insulation,-0.20000000000000018,,,
+bare,D,beam,potential-bare-contact-or-overlap,0.10000000000000009,1.5,0.2,3.3499999999999996

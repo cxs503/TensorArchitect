@@ -1,0 +1,290 @@
+{
+  "date": "2026-12-16",
+  "base": "77d99c94f7320f9ea3be4973fbd070ad66f5ac63",
+  "scope": "Public synthetic projection; actual V8 nine reference assertions, no full Node/async wrapper or CAD approval",
+  "initialFailure": "RangeError: inconsistent repeated object bounds; fixture used same beam ID for two different simultaneous geometries. Corrected fixture to distinct obstacle ID; production rejection retained.",
+  "checksPassed": 9,
+  "baseline": {
+    "rows": [
+      {
+        "ductObjectId": "D",
+        "ductLevelId": "L1",
+        "ductContextSHA256": "synthetic",
+        "insulationStatus": "explicit-insulation",
+        "boundKind": "insulated-conservative-bound",
+        "boundMinM": [
+          0,
+          0,
+          3
+        ],
+        "boundMaxM": [
+          3,
+          0.4,
+          3.4
+        ],
+        "structureObjectId": "beam",
+        "structureLevelId": "L2",
+        "structureCategory": "beam",
+        "structureBoundMinM": [
+          1,
+          -1,
+          3.3
+        ],
+        "structureBoundMaxM": [
+          2,
+          1,
+          3.8
+        ],
+        "structureGeometryReason": null,
+        "insulationConfirmed": true,
+        "status": "potential-contact-or-overlap",
+        "axisOverlapM": 0.10000000000000009,
+        "candidatePointM": [
+          1.5,
+          0.2,
+          3.3499999999999996
+        ]
+      },
+      {
+        "ductObjectId": "D",
+        "ductLevelId": "L1",
+        "ductContextSHA256": "synthetic",
+        "insulationStatus": "explicit-insulation",
+        "boundKind": "insulated-conservative-bound",
+        "boundMinM": [
+          0,
+          0,
+          3
+        ],
+        "boundMaxM": [
+          3,
+          0.4,
+          3.4
+        ],
+        "structureObjectId": "touch",
+        "structureLevelId": "L1",
+        "structureCategory": "beam",
+        "structureBoundMinM": [
+          0,
+          0,
+          3.4
+        ],
+        "structureBoundMaxM": [
+          1,
+          1,
+          4
+        ],
+        "structureGeometryReason": null,
+        "insulationConfirmed": true,
+        "status": "potential-contact-or-overlap",
+        "axisOverlapM": 0,
+        "candidatePointM": [
+          0.5,
+          0.2,
+          3.4
+        ]
+      },
+      {
+        "ductObjectId": "D",
+        "ductLevelId": "L1",
+        "ductContextSHA256": "synthetic",
+        "insulationStatus": "explicit-insulation",
+        "boundKind": "insulated-conservative-bound",
+        "boundMinM": [
+          0,
+          0,
+          3
+        ],
+        "boundMaxM": [
+          3,
+          0.4,
+          3.4
+        ],
+        "structureObjectId": "unknown",
+        "structureLevelId": "L1",
+        "structureCategory": "beam",
+        "structureBoundMinM": null,
+        "structureBoundMaxM": null,
+        "structureGeometryReason": "unsupported",
+        "insulationConfirmed": true,
+        "status": "blocked-geometry",
+        "axisOverlapM": null,
+        "candidatePointM": null
+      }
+    ],
+    "coverage": {
+      "ducts": 1,
+      "structures": 4,
+      "expectedPairs": 3,
+      "geometryCompared": 2,
+      "blockedGeometry": 1,
+      "insulationUnconfirmed": 0,
+      "potentialPairs": 2,
+      "ductsWithoutObstacles": []
+    },
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "limitations": [
+      "Same-building authored structural outer bounds and straight duct conservative envelopes only; contact/overlap is a candidate, not exact collision. Bare separation is not insulated clearance. Missing or empty scope does not establish approval. No openings, derived structures, fittings, supports, other services or access-route validation."
+    ]
+  },
+  "revised": {
+    "rows": [
+      {
+        "ductObjectId": "D",
+        "ductLevelId": "L1",
+        "ductContextSHA256": "synthetic",
+        "insulationStatus": "explicit-insulation",
+        "boundKind": "insulated-conservative-bound",
+        "boundMinM": [
+          0,
+          0,
+          3
+        ],
+        "boundMaxM": [
+          3,
+          0.4,
+          3.4
+        ],
+        "structureObjectId": "beam",
+        "structureLevelId": "L2",
+        "structureCategory": "beam",
+        "structureBoundMinM": [
+          1,
+          -1,
+          3.6
+        ],
+        "structureBoundMaxM": [
+          2,
+          1,
+          4.1
+        ],
+        "structureGeometryReason": null,
+        "insulationConfirmed": true,
+        "status": "separated-outer-bound",
+        "axisOverlapM": -0.20000000000000018,
+        "candidatePointM": null
+      }
+    ],
+    "coverage": {
+      "ducts": 1,
+      "structures": 1,
+      "expectedPairs": 1,
+      "geometryCompared": 1,
+      "blockedGeometry": 0,
+      "insulationUnconfirmed": 0,
+      "potentialPairs": 0,
+      "ductsWithoutObstacles": []
+    },
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "limitations": [
+      "Same-building authored structural outer bounds and straight duct conservative envelopes only; contact/overlap is a candidate, not exact collision. Bare separation is not insulated clearance. Missing or empty scope does not establish approval. No openings, derived structures, fittings, supports, other services or access-route validation."
+    ]
+  },
+  "missing": {
+    "rows": [
+      {
+        "ductObjectId": "D",
+        "ductLevelId": "L1",
+        "ductContextSHA256": "synthetic",
+        "insulationStatus": "blocked-missing-insulation",
+        "boundKind": "bare-conservative-bound",
+        "boundMinM": [
+          0,
+          0,
+          3
+        ],
+        "boundMaxM": [
+          3,
+          0.4,
+          3.4
+        ],
+        "structureObjectId": "separate",
+        "structureLevelId": "L2",
+        "structureCategory": "beam",
+        "structureBoundMinM": [
+          1,
+          -1,
+          3.6
+        ],
+        "structureBoundMaxM": [
+          2,
+          1,
+          4.1
+        ],
+        "structureGeometryReason": null,
+        "insulationConfirmed": false,
+        "status": "blocked-insulation",
+        "axisOverlapM": -0.20000000000000018,
+        "candidatePointM": null
+      },
+      {
+        "ductObjectId": "D",
+        "ductLevelId": "L1",
+        "ductContextSHA256": "synthetic",
+        "insulationStatus": "blocked-missing-insulation",
+        "boundKind": "bare-conservative-bound",
+        "boundMinM": [
+          0,
+          0,
+          3
+        ],
+        "boundMaxM": [
+          3,
+          0.4,
+          3.4
+        ],
+        "structureObjectId": "beam",
+        "structureLevelId": "L2",
+        "structureCategory": "beam",
+        "structureBoundMinM": [
+          1,
+          -1,
+          3.3
+        ],
+        "structureBoundMaxM": [
+          2,
+          1,
+          3.8
+        ],
+        "structureGeometryReason": null,
+        "insulationConfirmed": false,
+        "status": "potential-bare-contact-or-overlap",
+        "axisOverlapM": 0.10000000000000009,
+        "candidatePointM": [
+          1.5,
+          0.2,
+          3.3499999999999996
+        ]
+      }
+    ],
+    "coverage": {
+      "ducts": 1,
+      "structures": 2,
+      "expectedPairs": 2,
+      "geometryCompared": 2,
+      "blockedGeometry": 0,
+      "insulationUnconfirmed": 2,
+      "potentialPairs": 1,
+      "ductsWithoutObstacles": []
+    },
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "limitations": [
+      "Same-building authored structural outer bounds and straight duct conservative envelopes only; contact/overlap is a candidate, not exact collision. Bare separation is not insulated clearance. Missing or empty scope does not establish approval. No openings, derived structures, fittings, supports, other services or access-route validation."
+    ]
+  },
+  "empty": {
+    "ducts": 1,
+    "structures": 1,
+    "expectedPairs": 0,
+    "geometryCompared": 0,
+    "blockedGeometry": 0,
+    "insulationUnconfirmed": 0,
+    "potentialPairs": 0,
+    "ductsWithoutObstacles": [
+      "D"
+    ]
+  }
+}

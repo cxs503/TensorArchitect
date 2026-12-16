@@ -48,3 +48,25 @@ function structureCoordinationReference(assess){
  return {baseline:r,revised:q,missing:missing.coverage,empty:empty.coverage};
 }
 test('authored structural obstacle bounds: cross-level, maintenance, contact, revision and missing coverage',()=>{structureCoordinationReference(assessEquipmentStructure);});
+
+import {assessDuctStructure} from '../../dist/core/hvac/duct-structure-coordination.js';
+function ductStructureReference(assess){
+ const p={levels:[{id:'L1',buildingId:'B'},{id:'L2',buildingId:'B'},{id:'L3',buildingId:'C'}]};
+ const d={ductObjectId:'D',ductLevelId:'L1',ductContextSHA256:'synthetic',insulationStatus:'explicit-insulation',boundKind:'insulated-conservative-bound',boundMinM:[0,0,3],boundMaxM:[3,.4,3.4]};
+ const s=(id,level,min,max)=>({structureObjectId:id,structureLevelId:level,category:'beam',boundMinM:min,boundMaxM:max,geometryReason:min?null:'unsupported'});
+ const beam=s('beam','L2',[1,-1,3.3],[2,1,3.8]),touch=s('touch','L1',[0,0,3.4],[1,1,4]),other=s('other','L3',[0,0,3],[1,1,4]),unknown=s('unknown','L1',null,null);
+ const r=assess(p,[d,{...d,equipmentObjectId:'another'}],[beam,touch,other,unknown,{...beam,equipmentObjectId:'another'}]),get=(result,id)=>result.rows.find(x=>x.structureObjectId===id),near=(a,b)=>Math.abs(a-b)<1e-9,check=(v,msg)=>{if(!v)throw Error(msg);};
+ check(r.coverage.expectedPairs===3&&r.coverage.ducts===1&&r.coverage.geometryCompared===2,'same building cross-level dedup');
+ check(near(get(r,'beam').axisOverlapM,.1)&&near(get(r,'beam').candidatePointM[2],3.35),'beam overlap and location');
+ check(get(r,'touch').status==='potential-contact-or-overlap'&&near(get(r,'touch').axisOverlapM,0),'contact');
+ check(get(r,'unknown').status==='blocked-geometry','unsupported');
+ const raised={...beam,boundMinM:[1,-1,3.6],boundMaxM:[2,1,4.1]},rev=assess(p,[d],[raised]);
+ check(near(rev.rows[0].axisOverlapM,-.2)&&rev.rows[0].status==='separated-outer-bound','revised beam');
+ const bare={...d,insulationStatus:'blocked-missing-insulation',boundKind:'bare-conservative-bound'},missing=assess(p,[bare],[{...raised,structureObjectId:'separate'},beam]);
+ check(get(missing,'beam').status==='potential-bare-contact-or-overlap'&&get(missing,'beam').candidatePointM!==null,'bare candidate retained');
+ check(get(missing,'beam').insulationConfirmed===false&&missing.coverage.insulationUnconfirmed===2&&get(missing,'separate').status==='blocked-insulation','bare separation blocked');
+ const empty=assess(p,[d],[other]);check(empty.coverage.ductsWithoutObstacles[0]==='D'&&!empty.readyForConstruction,'empty scope');
+ let refused=false;try{assess(p,[d,{...d,boundMaxM:[3,.4,4]}],[beam]);}catch(e){refused=e instanceof RangeError;}check(refused,'inconsistent repeated rows');
+ return {checksPassed:9,baseline:r,revised:rev,missing,empty:empty.coverage};
+}
+test('duct structure projection: dedup, cross-level coordinates, contact, revised and missing insulation',()=>{ductStructureReference(assessDuctStructure);});
