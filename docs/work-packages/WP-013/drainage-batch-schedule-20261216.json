@@ -1,0 +1,1068 @@
+{
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "45f799fe49fc1283d36ef5f52ec7f1e1f8e7e99f",
+  "branch": "agent/mep/drainage-batch-schedule-20261216",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7768240623",
+  "classification": "New independent batch adapter; not historical archive recovery; public synthetic inputs only",
+  "execution": {
+    "runtime": "Isolated V8; actual fixed-base gravity kernel, inspectDrainageSegment, plain/id/csv and new synchronous assessor; test assertions from specialist test, executed twice",
+    "assertions": 52,
+    "failed": 0,
+    "dependencyBlobs": {
+      "gravity": "58e058376490ca24073275783d01374c1889eec4",
+      "adapter": "5b609f96adea24c73a45541be92ea7aff4071723",
+      "productionData": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+    },
+    "nativeGit": "Could not resolve host github.com (exit 128)",
+    "notExecuted": [
+      "Async normalization and SHA binding test",
+      "Full Node root suite",
+      "Planning check/render",
+      "Independent CAD receiving"
+    ]
+  },
+  "results": {
+    "referenceCapacityM3s": 0.01639922008282553,
+    "normal": {
+      "expectedPipeObjects": 4,
+      "declaredGravity": 2,
+      "excludedOther": 1,
+      "unknownService": 1,
+      "calculated": 2,
+      "capacityExceeded": 0,
+      "blocked": 1
+    },
+    "peak": {
+      "expectedPipeObjects": 4,
+      "declaredGravity": 2,
+      "excludedOther": 1,
+      "unknownService": 1,
+      "calculated": 0,
+      "capacityExceeded": 1,
+      "blocked": 2
+    },
+    "normalDepthM": 0.052780700658331625,
+    "peakCapacityM3s": 0.016399220082825548,
+    "revisedCapacityM3s": 0.026666939998347555,
+    "revisedDepthM": 0.10182343308260898,
+    "fixture": {
+      "project": {
+        "buildings": [
+          {
+            "id": "B",
+            "x": 10,
+            "y": 20
+          }
+        ],
+        "levels": [
+          {
+            "id": "L01",
+            "buildingId": "B",
+            "elevation": 0
+          },
+          {
+            "id": "L02",
+            "buildingId": "B",
+            "elevation": 3.6
+          },
+          {
+            "id": "L03",
+            "buildingId": "B",
+            "elevation": 7.2
+          },
+          {
+            "id": "L04",
+            "buildingId": "B",
+            "elevation": 10.8
+          }
+        ],
+        "bim": {
+          "systems": [
+            {
+              "id": "D",
+              "discipline": "plumbing"
+            },
+            {
+              "id": "H",
+              "discipline": "hvac"
+            }
+          ],
+          "elements": [
+            {
+              "id": "P1",
+              "levelId": "L01",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  0,
+                  2
+                ],
+                "end": [
+                  10,
+                  0,
+                  1.9
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "P2",
+              "levelId": "L02",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  0,
+                  2
+                ],
+                "end": [
+                  10,
+                  0,
+                  1.9
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "P3",
+              "levelId": "L03",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  0,
+                  2
+                ],
+                "end": [
+                  10,
+                  0,
+                  1.9
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "P4",
+              "levelId": "L04",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  0,
+                  2
+                ],
+                "end": [
+                  10,
+                  0,
+                  1.9
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "HV",
+              "levelId": "L01",
+              "systemId": "H",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  0,
+                  2
+                ],
+                "end": [
+                  10,
+                  0,
+                  1.9
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            }
+          ]
+        }
+      },
+      "services": [
+        {
+          "objectId": "P1",
+          "kind": "gravity",
+          "source": "Public synthetic assumptions, not code limits"
+        },
+        {
+          "objectId": "P2",
+          "kind": "gravity",
+          "source": "Public synthetic assumptions, not code limits"
+        },
+        {
+          "objectId": "P3",
+          "kind": "other",
+          "source": "Public synthetic assumptions, not code limits"
+        }
+      ],
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "conditionSource": "Public synthetic assumptions, not code limits",
+          "records": [
+            {
+              "objectId": "P1",
+              "demandM3s": 0.005,
+              "direction": "start-to-end",
+              "geometrySource": "Public synthetic assumptions, not code limits",
+              "demandSource": "Public synthetic assumptions, not code limits",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not code limits",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not code limits"
+            },
+            {
+              "objectId": "P2",
+              "demandM3s": 0.005,
+              "direction": "start-to-end",
+              "geometrySource": "Public synthetic assumptions, not code limits",
+              "demandSource": "Public synthetic assumptions, not code limits",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not code limits",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not code limits"
+            }
+          ]
+        },
+        {
+          "conditionId": "peak",
+          "conditionSource": "Public synthetic assumptions, not code limits",
+          "records": [
+            {
+              "objectId": "P1",
+              "demandM3s": 0.02,
+              "direction": "start-to-end",
+              "geometrySource": "Public synthetic assumptions, not code limits",
+              "demandSource": "Public synthetic assumptions, not code limits",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not code limits",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not code limits"
+            },
+            {
+              "objectId": "P2",
+              "demandM3s": 0.005,
+              "direction": "start-to-end",
+              "geometrySource": "Public synthetic assumptions, not code limits",
+              "demandSource": "Public synthetic assumptions, not code limits",
+              "manningN": null,
+              "roughnessSource": "Public synthetic assumptions, not code limits",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not code limits"
+            }
+          ]
+        }
+      ]
+    },
+    "receipt": {
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "conditionSource": "Public synthetic assumptions, not code limits",
+          "rows": [
+            {
+              "objectId": "P1",
+              "systemId": "D",
+              "levelId": "L01",
+              "buildingId": "B",
+              "service": "gravity",
+              "serviceSource": "Public synthetic assumptions, not code limits",
+              "status": "solved",
+              "issues": [],
+              "demandM3s": 0.005,
+              "capacityM3s": 0.016399220082825548,
+              "depthM": 0.052780700658331625,
+              "velocityMs": 0.7543941159107915,
+              "fillRatio": 0.2639035032916581,
+              "flowResidualM3s": -1.8923231037693e-14,
+              "innerDiameterM": 0.2,
+              "upstreamCenterM": [
+                10,
+                20,
+                2
+              ],
+              "downstreamCenterM": [
+                20,
+                20,
+                1.9
+              ],
+              "slope": 0.010000000000000009,
+              "runM": 10,
+              "sourceInputs": {
+                "objectId": "P1",
+                "demandM3s": 0.005,
+                "direction": "start-to-end",
+                "geometrySource": "Public synthetic assumptions, not code limits",
+                "demandSource": "Public synthetic assumptions, not code limits",
+                "manningN": 0.013,
+                "roughnessSource": "Public synthetic assumptions, not code limits",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Public synthetic assumptions, not code limits"
+              }
+            },
+            {
+              "objectId": "P2",
+              "systemId": "D",
+              "levelId": "L02",
+              "buildingId": "B",
+              "service": "gravity",
+              "serviceSource": "Public synthetic assumptions, not code limits",
+              "status": "solved",
+              "issues": [],
+              "demandM3s": 0.005,
+              "capacityM3s": 0.016399220082825548,
+              "depthM": 0.052780700658331625,
+              "velocityMs": 0.7543941159107915,
+              "fillRatio": 0.2639035032916581,
+              "flowResidualM3s": -1.8923231037693e-14,
+              "innerDiameterM": 0.2,
+              "upstreamCenterM": [
+                10,
+                20,
+                5.6
+              ],
+              "downstreamCenterM": [
+                20,
+                20,
+                5.5
+              ],
+              "slope": 0.010000000000000009,
+              "runM": 10,
+              "sourceInputs": {
+                "objectId": "P2",
+                "demandM3s": 0.005,
+                "direction": "start-to-end",
+                "geometrySource": "Public synthetic assumptions, not code limits",
+                "demandSource": "Public synthetic assumptions, not code limits",
+                "manningN": 0.013,
+                "roughnessSource": "Public synthetic assumptions, not code limits",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Public synthetic assumptions, not code limits"
+              }
+            },
+            {
+              "objectId": "P3",
+              "systemId": "D",
+              "levelId": "L03",
+              "buildingId": "B",
+              "service": "other",
+              "serviceSource": "Public synthetic assumptions, not code limits",
+              "status": "excluded-other",
+              "issues": [],
+              "demandM3s": null,
+              "capacityM3s": null,
+              "depthM": null,
+              "velocityMs": null,
+              "fillRatio": null,
+              "flowResidualM3s": null,
+              "innerDiameterM": null,
+              "upstreamCenterM": null,
+              "downstreamCenterM": null,
+              "slope": null,
+              "runM": null,
+              "sourceInputs": null
+            },
+            {
+              "objectId": "P4",
+              "systemId": "D",
+              "levelId": "L04",
+              "buildingId": "B",
+              "service": null,
+              "serviceSource": null,
+              "status": "blocked-service",
+              "issues": [
+                "missing-or-invalid:service"
+              ],
+              "demandM3s": null,
+              "capacityM3s": null,
+              "depthM": null,
+              "velocityMs": null,
+              "fillRatio": null,
+              "flowResidualM3s": null,
+              "innerDiameterM": null,
+              "upstreamCenterM": null,
+              "downstreamCenterM": null,
+              "slope": null,
+              "runM": null,
+              "sourceInputs": null
+            }
+          ],
+          "coverage": {
+            "expectedPipeObjects": 4,
+            "declaredGravity": 2,
+            "excludedOther": 1,
+            "unknownService": 1,
+            "calculated": 2,
+            "capacityExceeded": 0,
+            "blocked": 1
+          },
+          "levels": [
+            {
+              "levelId": "L01",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 1,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 1,
+              "capacityExceeded": 0,
+              "blocked": 0
+            },
+            {
+              "levelId": "L02",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 1,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 1,
+              "capacityExceeded": 0,
+              "blocked": 0
+            },
+            {
+              "levelId": "L03",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 0,
+              "excludedOther": 1,
+              "unknownService": 0,
+              "calculated": 0,
+              "capacityExceeded": 0,
+              "blocked": 0
+            },
+            {
+              "levelId": "L04",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 0,
+              "excludedOther": 0,
+              "unknownService": 1,
+              "calculated": 0,
+              "capacityExceeded": 0,
+              "blocked": 1
+            }
+          ]
+        },
+        {
+          "conditionId": "peak",
+          "conditionSource": "Public synthetic assumptions, not code limits",
+          "rows": [
+            {
+              "objectId": "P1",
+              "systemId": "D",
+              "levelId": "L01",
+              "buildingId": "B",
+              "service": "gravity",
+              "serviceSource": "Public synthetic assumptions, not code limits",
+              "status": "capacity-exceeded",
+              "issues": [],
+              "demandM3s": 0.02,
+              "capacityM3s": 0.016399220082825548,
+              "depthM": null,
+              "velocityMs": null,
+              "fillRatio": null,
+              "flowResidualM3s": null,
+              "innerDiameterM": 0.2,
+              "upstreamCenterM": [
+                10,
+                20,
+                2
+              ],
+              "downstreamCenterM": [
+                20,
+                20,
+                1.9
+              ],
+              "slope": 0.010000000000000009,
+              "runM": 10,
+              "sourceInputs": {
+                "objectId": "P1",
+                "demandM3s": 0.02,
+                "direction": "start-to-end",
+                "geometrySource": "Public synthetic assumptions, not code limits",
+                "demandSource": "Public synthetic assumptions, not code limits",
+                "manningN": 0.013,
+                "roughnessSource": "Public synthetic assumptions, not code limits",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Public synthetic assumptions, not code limits"
+              }
+            },
+            {
+              "objectId": "P2",
+              "systemId": "D",
+              "levelId": "L02",
+              "buildingId": "B",
+              "service": "gravity",
+              "serviceSource": "Public synthetic assumptions, not code limits",
+              "status": "blocked-input",
+              "issues": [
+                "missing:manningN"
+              ],
+              "demandM3s": 0.005,
+              "capacityM3s": null,
+              "depthM": null,
+              "velocityMs": null,
+              "fillRatio": null,
+              "flowResidualM3s": null,
+              "innerDiameterM": 0.2,
+              "upstreamCenterM": [
+                10,
+                20,
+                5.6
+              ],
+              "downstreamCenterM": [
+                20,
+                20,
+                5.5
+              ],
+              "slope": 0.010000000000000009,
+              "runM": 10,
+              "sourceInputs": {
+                "objectId": "P2",
+                "demandM3s": 0.005,
+                "direction": "start-to-end",
+                "geometrySource": "Public synthetic assumptions, not code limits",
+                "demandSource": "Public synthetic assumptions, not code limits",
+                "manningN": null,
+                "roughnessSource": "Public synthetic assumptions, not code limits",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Public synthetic assumptions, not code limits"
+              }
+            },
+            {
+              "objectId": "P3",
+              "systemId": "D",
+              "levelId": "L03",
+              "buildingId": "B",
+              "service": "other",
+              "serviceSource": "Public synthetic assumptions, not code limits",
+              "status": "excluded-other",
+              "issues": [],
+              "demandM3s": null,
+              "capacityM3s": null,
+              "depthM": null,
+              "velocityMs": null,
+              "fillRatio": null,
+              "flowResidualM3s": null,
+              "innerDiameterM": null,
+              "upstreamCenterM": null,
+              "downstreamCenterM": null,
+              "slope": null,
+              "runM": null,
+              "sourceInputs": null
+            },
+            {
+              "objectId": "P4",
+              "systemId": "D",
+              "levelId": "L04",
+              "buildingId": "B",
+              "service": null,
+              "serviceSource": null,
+              "status": "blocked-service",
+              "issues": [
+                "missing-or-invalid:service"
+              ],
+              "demandM3s": null,
+              "capacityM3s": null,
+              "depthM": null,
+              "velocityMs": null,
+              "fillRatio": null,
+              "flowResidualM3s": null,
+              "innerDiameterM": null,
+              "upstreamCenterM": null,
+              "downstreamCenterM": null,
+              "slope": null,
+              "runM": null,
+              "sourceInputs": null
+            }
+          ],
+          "coverage": {
+            "expectedPipeObjects": 4,
+            "declaredGravity": 2,
+            "excludedOther": 1,
+            "unknownService": 1,
+            "calculated": 0,
+            "capacityExceeded": 1,
+            "blocked": 2
+          },
+          "levels": [
+            {
+              "levelId": "L01",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 1,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 0,
+              "capacityExceeded": 1,
+              "blocked": 0
+            },
+            {
+              "levelId": "L02",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 1,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 0,
+              "capacityExceeded": 0,
+              "blocked": 1
+            },
+            {
+              "levelId": "L03",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 0,
+              "excludedOther": 1,
+              "unknownService": 0,
+              "calculated": 0,
+              "capacityExceeded": 0,
+              "blocked": 0
+            },
+            {
+              "levelId": "L04",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 0,
+              "excludedOther": 0,
+              "unknownService": 1,
+              "calculated": 0,
+              "capacityExceeded": 0,
+              "blocked": 1
+            }
+          ]
+        }
+      ],
+      "outsideScopePipeIds": [
+        "HV"
+      ],
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Per-pipe steady uniform circular Manning calculation only; no inferred service or network topology, no summation of serial pipe demands as building discharge, no junction/backwater/ventilation, fittings, actual downstream boundary, code or installation approval. Unknown-system pipes remain visible; known non-plumbing systems are outside scope."
+      ]
+    },
+    "revisedReceipt": {
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "conditionSource": "Public synthetic assumptions, not code limits",
+          "rows": [
+            {
+              "objectId": "P1",
+              "systemId": "D",
+              "levelId": "L01",
+              "buildingId": "B",
+              "service": "gravity",
+              "serviceSource": "Public synthetic assumptions, not code limits",
+              "status": "solved",
+              "issues": [],
+              "demandM3s": 0.005,
+              "capacityM3s": 0.026666939998347555,
+              "depthM": 0.049645460124593234,
+              "velocityMs": 0.739755912376792,
+              "fillRatio": 0.20685608385247178,
+              "flowResidualM3s": -2.4789198471708573e-14,
+              "innerDiameterM": 0.24000000000000002,
+              "upstreamCenterM": [
+                10,
+                20,
+                2
+              ],
+              "downstreamCenterM": [
+                20,
+                20,
+                1.9
+              ],
+              "slope": 0.010000000000000009,
+              "runM": 10,
+              "sourceInputs": {
+                "objectId": "P1",
+                "demandM3s": 0.005,
+                "direction": "start-to-end",
+                "geometrySource": "Public synthetic assumptions, not code limits",
+                "demandSource": "Public synthetic assumptions, not code limits",
+                "manningN": 0.013,
+                "roughnessSource": "Public synthetic assumptions, not code limits",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Public synthetic assumptions, not code limits"
+              }
+            },
+            {
+              "objectId": "P2",
+              "systemId": "D",
+              "levelId": "L02",
+              "buildingId": "B",
+              "service": "gravity",
+              "serviceSource": "Public synthetic assumptions, not code limits",
+              "status": "solved",
+              "issues": [],
+              "demandM3s": 0.005,
+              "capacityM3s": 0.016399220082825548,
+              "depthM": 0.052780700658331625,
+              "velocityMs": 0.7543941159107915,
+              "fillRatio": 0.2639035032916581,
+              "flowResidualM3s": -1.8923231037693e-14,
+              "innerDiameterM": 0.2,
+              "upstreamCenterM": [
+                10,
+                20,
+                5.6
+              ],
+              "downstreamCenterM": [
+                20,
+                20,
+                5.5
+              ],
+              "slope": 0.010000000000000009,
+              "runM": 10,
+              "sourceInputs": {
+                "objectId": "P2",
+                "demandM3s": 0.005,
+                "direction": "start-to-end",
+                "geometrySource": "Public synthetic assumptions, not code limits",
+                "demandSource": "Public synthetic assumptions, not code limits",
+                "manningN": 0.013,
+                "roughnessSource": "Public synthetic assumptions, not code limits",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Public synthetic assumptions, not code limits"
+              }
+            },
+            {
+              "objectId": "P3",
+              "systemId": "D",
+              "levelId": "L03",
+              "buildingId": "B",
+              "service": "other",
+              "serviceSource": "Public synthetic assumptions, not code limits",
+              "status": "excluded-other",
+              "issues": [],
+              "demandM3s": null,
+              "capacityM3s": null,
+              "depthM": null,
+              "velocityMs": null,
+              "fillRatio": null,
+              "flowResidualM3s": null,
+              "innerDiameterM": null,
+              "upstreamCenterM": null,
+              "downstreamCenterM": null,
+              "slope": null,
+              "runM": null,
+              "sourceInputs": null
+            },
+            {
+              "objectId": "P4",
+              "systemId": "D",
+              "levelId": "L04",
+              "buildingId": "B",
+              "service": null,
+              "serviceSource": null,
+              "status": "blocked-service",
+              "issues": [
+                "missing-or-invalid:service"
+              ],
+              "demandM3s": null,
+              "capacityM3s": null,
+              "depthM": null,
+              "velocityMs": null,
+              "fillRatio": null,
+              "flowResidualM3s": null,
+              "innerDiameterM": null,
+              "upstreamCenterM": null,
+              "downstreamCenterM": null,
+              "slope": null,
+              "runM": null,
+              "sourceInputs": null
+            }
+          ],
+          "coverage": {
+            "expectedPipeObjects": 4,
+            "declaredGravity": 2,
+            "excludedOther": 1,
+            "unknownService": 1,
+            "calculated": 2,
+            "capacityExceeded": 0,
+            "blocked": 1
+          },
+          "levels": [
+            {
+              "levelId": "L01",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 1,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 1,
+              "capacityExceeded": 0,
+              "blocked": 0
+            },
+            {
+              "levelId": "L02",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 1,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 1,
+              "capacityExceeded": 0,
+              "blocked": 0
+            },
+            {
+              "levelId": "L03",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 0,
+              "excludedOther": 1,
+              "unknownService": 0,
+              "calculated": 0,
+              "capacityExceeded": 0,
+              "blocked": 0
+            },
+            {
+              "levelId": "L04",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 0,
+              "excludedOther": 0,
+              "unknownService": 1,
+              "calculated": 0,
+              "capacityExceeded": 0,
+              "blocked": 1
+            }
+          ]
+        },
+        {
+          "conditionId": "peak",
+          "conditionSource": "Public synthetic assumptions, not code limits",
+          "rows": [
+            {
+              "objectId": "P1",
+              "systemId": "D",
+              "levelId": "L01",
+              "buildingId": "B",
+              "service": "gravity",
+              "serviceSource": "Public synthetic assumptions, not code limits",
+              "status": "solved",
+              "issues": [],
+              "demandM3s": 0.02,
+              "capacityM3s": 0.026666939998347555,
+              "depthM": 0.10182343308260898,
+              "velocityMs": 1.0944612931747244,
+              "fillRatio": 0.4242643045108707,
+              "flowResidualM3s": -5.336356356799854e-14,
+              "innerDiameterM": 0.24000000000000002,
+              "upstreamCenterM": [
+                10,
+                20,
+                2
+              ],
+              "downstreamCenterM": [
+                20,
+                20,
+                1.9
+              ],
+              "slope": 0.010000000000000009,
+              "runM": 10,
+              "sourceInputs": {
+                "objectId": "P1",
+                "demandM3s": 0.02,
+                "direction": "start-to-end",
+                "geometrySource": "Public synthetic assumptions, not code limits",
+                "demandSource": "Public synthetic assumptions, not code limits",
+                "manningN": 0.013,
+                "roughnessSource": "Public synthetic assumptions, not code limits",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Public synthetic assumptions, not code limits"
+              }
+            },
+            {
+              "objectId": "P2",
+              "systemId": "D",
+              "levelId": "L02",
+              "buildingId": "B",
+              "service": "gravity",
+              "serviceSource": "Public synthetic assumptions, not code limits",
+              "status": "blocked-input",
+              "issues": [
+                "missing:manningN"
+              ],
+              "demandM3s": 0.005,
+              "capacityM3s": null,
+              "depthM": null,
+              "velocityMs": null,
+              "fillRatio": null,
+              "flowResidualM3s": null,
+              "innerDiameterM": 0.2,
+              "upstreamCenterM": [
+                10,
+                20,
+                5.6
+              ],
+              "downstreamCenterM": [
+                20,
+                20,
+                5.5
+              ],
+              "slope": 0.010000000000000009,
+              "runM": 10,
+              "sourceInputs": {
+                "objectId": "P2",
+                "demandM3s": 0.005,
+                "direction": "start-to-end",
+                "geometrySource": "Public synthetic assumptions, not code limits",
+                "demandSource": "Public synthetic assumptions, not code limits",
+                "manningN": null,
+                "roughnessSource": "Public synthetic assumptions, not code limits",
+                "maxFillRatio": 0.5,
+                "fillLimitSource": "Public synthetic assumptions, not code limits"
+              }
+            },
+            {
+              "objectId": "P3",
+              "systemId": "D",
+              "levelId": "L03",
+              "buildingId": "B",
+              "service": "other",
+              "serviceSource": "Public synthetic assumptions, not code limits",
+              "status": "excluded-other",
+              "issues": [],
+              "demandM3s": null,
+              "capacityM3s": null,
+              "depthM": null,
+              "velocityMs": null,
+              "fillRatio": null,
+              "flowResidualM3s": null,
+              "innerDiameterM": null,
+              "upstreamCenterM": null,
+              "downstreamCenterM": null,
+              "slope": null,
+              "runM": null,
+              "sourceInputs": null
+            },
+            {
+              "objectId": "P4",
+              "systemId": "D",
+              "levelId": "L04",
+              "buildingId": "B",
+              "service": null,
+              "serviceSource": null,
+              "status": "blocked-service",
+              "issues": [
+                "missing-or-invalid:service"
+              ],
+              "demandM3s": null,
+              "capacityM3s": null,
+              "depthM": null,
+              "velocityMs": null,
+              "fillRatio": null,
+              "flowResidualM3s": null,
+              "innerDiameterM": null,
+              "upstreamCenterM": null,
+              "downstreamCenterM": null,
+              "slope": null,
+              "runM": null,
+              "sourceInputs": null
+            }
+          ],
+          "coverage": {
+            "expectedPipeObjects": 4,
+            "declaredGravity": 2,
+            "excludedOther": 1,
+            "unknownService": 1,
+            "calculated": 1,
+            "capacityExceeded": 0,
+            "blocked": 2
+          },
+          "levels": [
+            {
+              "levelId": "L01",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 1,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 1,
+              "capacityExceeded": 0,
+              "blocked": 0
+            },
+            {
+              "levelId": "L02",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 1,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 0,
+              "capacityExceeded": 0,
+              "blocked": 1
+            },
+            {
+              "levelId": "L03",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 0,
+              "excludedOther": 1,
+              "unknownService": 0,
+              "calculated": 0,
+              "capacityExceeded": 0,
+              "blocked": 0
+            },
+            {
+              "levelId": "L04",
+              "buildingId": "B",
+              "expectedPipeObjects": 1,
+              "declaredGravity": 0,
+              "excludedOther": 0,
+              "unknownService": 1,
+              "calculated": 0,
+              "capacityExceeded": 0,
+              "blocked": 1
+            }
+          ]
+        }
+      ],
+      "outsideScopePipeIds": [
+        "HV"
+      ],
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Per-pipe steady uniform circular Manning calculation only; no inferred service or network topology, no summation of serial pipe demands as building discharge, no junction/backwater/ventilation, fittings, actual downstream boundary, code or installation approval. Unknown-system pipes remain visible; known non-plumbing systems are outside scope."
+      ]
+    }
+  },
+  "limitations": [
+    "No network discharge, no summing series flow, no inferred service, no real engineering acceptance. CSV sample uses explicit reference labels instead of fabricated project digests. Actual async entry binds current project SHA-256."
+  ]
+}
