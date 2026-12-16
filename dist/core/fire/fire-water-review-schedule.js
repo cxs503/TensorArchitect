@@ -42,3 +42,53 @@ export function buildFireWaterReviewSchedule(raw){
  const missingLevelOutletIds=result.outlets.filter(o=>!levels.has(o.id)).map(o=>o.id);
  return {schema:'tensorarchitect.fire-water-review-schedule/1',scenarioRows,outletRows,linkRows,levelRows,missingLevelOutletIds,untestedOutletIds:result.untestedOutletIds,governingFlowScenarioId:result.governingFlowScenarioId,governingVolumeScenarioId:result.governingVolumeScenarioId,maximumRequiredSupplyM3S:result.maximumRequiredSupplyM3S,maximumRequiredVolumeM3:result.maximumRequiredVolumeM3,status:result.status==='fail'?'fail':missingLevelOutletIds.length?'requires-review':result.status,files,result,sourceModelBound:false,engineeringApproved:false,readyForConstruction:false,limitations:[...result.limitations,'Declared outlet-level associations only; no physical BIM, route, device, fire strategy or drawing verification. Per-level flow is selected outlet discharge, not supply or a sum across alternative scenarios.']};
 }
+
+/** Editable schematic coordinates in drawing mm, not physical pipe routing.
+ * The solver is replayed, never supplied as an unverified external result. */
+import {exportProductionSheetDXF} from '../production-drawings.js';
+export function buildFireWaterSystemDrawings(raw){
+ checkJSON(raw);plain(raw,['reviewInput','layoutNodes'],'fire system drawing');
+ const review=buildFireWaterReviewSchedule(raw.reviewInput);
+ const known=new Set(raw.reviewInput.fireInput.network.nodes.map(n=>n.id)),positions=new Map();
+ for(const p of rows(raw.layoutNodes,'schematic nodes',500)){
+  plain(p,['nodeId','positionMm','source'],'schematic node');
+  const nodeId=id(p.nodeId),source=text(p.source,'schematic position source');
+  if(!known.has(nodeId)||positions.has(nodeId))throw new RangeError('unknown or duplicate schematic node');
+  if(!Array.isArray(p.positionMm)||p.positionMm.length!==2||!p.positionMm.every(v=>Number.isFinite(v)&&Math.abs(v)<=1e8))throw new TypeError('invalid schematic mm position');
+  positions.set(nodeId,{nodeId,positionMm:[...p.positionMm],source});
+ }
+ const missingNodeIds=[...known].filter(k=>!positions.has(k)),drawings=[],register=[],files=[];
+ const fmt=v=>v===null?'UNKNOWN':Number(v).toPrecision(7);
+ for(const [i,s] of review.scenarioRows.entries()){
+  const scenarioId=s.scenarioId,primitives=[],fileName='fire-system-'+(i+1)+'.dxf';
+  const label=(value,at,layer='TEXT')=>primitives.push({type:'text',value,at,size:90,layer});
+  for(const p of positions.values()){
+   primitives.push({type:'circle',center:p.positionMm,radius:45,layer:'GEOMETRY'});
+   label(p.nodeId,[p.positionMm[0]+60,p.positionMm[1]+60]);
+  }
+  let drawnLinkCount=0,blockedLinkCount=0;
+  for(const l of review.linkRows.filter(v=>v.scenarioId===scenarioId)){
+   const a=positions.get(l.from)?.positionMm??null,b=positions.get(l.to)?.positionMm??null;
+   const status=!a||!b?'missing-node-position':a[0]===b[0]&&a[1]===b[1]?'coincident-node-position':'drawn-schematic';
+   if(status==='drawn-schematic'){
+    drawnLinkCount++;
+    primitives.push({type:'line',a,b,layer:'SYSTEM'});
+    label(l.linkId+' Q(m3/s)='+fmt(l.flowM3S),[(a[0]+b[0])/2,(a[1]+b[1])/2+120],l.flowM3S===null?'NOTE':'TEXT');
+   }else blockedLinkCount++;
+   register.push({scenarioId,fileName,linkId:l.linkId,from:l.from,to:l.to,drawingStatus:status,flowM3S:l.flowM3S,headDropM:l.headDropM,hydraulicState:l.hydraulicState,fromXmm:a?.[0]??null,fromYmm:a?.[1]??null,toXmm:b?.[0]??null,toYmm:b?.[1]??null});
+  }
+  for(const o of review.outletRows.filter(v=>v.scenarioId===scenarioId)){
+   const p=positions.get(o.nodeId)?.positionMm;
+   if(p)label(o.outletId+' '+o.selection+' Q(m3/s)='+fmt(o.flowM3S)+' P(Pa)='+fmt(o.pressurePa),[p[0]+60,p[1]-140],o.flowM3S===null?'NOTE':'TEXT');
+  }
+  const pts=[...positions.values()].map(p=>p.positionMm),x=pts.length?Math.min(...pts.map(p=>p[0])):0,y=pts.length?Math.max(...pts.map(p=>p[1]))+400:400;
+  label('SCHEMATIC ONLY - '+scenarioId+' - '+s.hydraulicState,[x,y],'NOTE');
+  label('NOT PHYSICAL ROUTING / NOT FOR CONSTRUCTION',[x,y+150],'NOTE');
+  label('Drawn links '+drawnLinkCount+'; blocked '+blockedLinkCount+'; missing nodes '+missingNodeIds.length,[x,y+300],'NOTE');
+  files.push({name:fileName,mime:'application/dxf',content:exportProductionSheetDXF({primitives})});
+  drawings.push({scenarioId,fileName,drawnLinkCount,blockedLinkCount,missingNodeIds:[...missingNodeIds],drawingStatus:blockedLinkCount||missingNodeIds.length?'partial-schematic':'complete-declared-schematic',hydraulicState:s.hydraulicState,scenarioStatus:s.status});
+ }
+ files.push(table('fire-system-link-register.csv',['scenarioId','fileName','linkId','from','to','drawingStatus','flowM3S','headDropM','hydraulicState','fromXmm','fromYmm','toXmm','toYmm'],register));
+ validateFileNames(files);
+ return {schema:'tensorarchitect.fire-water-system-drawings/1',review,layoutNodes:[...positions.values()],missingNodeIds,drawings,register,files,status:review.status==='fail'?'fail':drawings.some(d=>d.drawingStatus==='partial-schematic')?'requires-review':review.status,sourceModelBound:false,physicalRoutingVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['Schematic drawing coordinates are explicit drawing millimetres, not physical pipe lengths, elevation or installed routes. Node associations are not BIM verification. Overlapping labels and independent CAD receiving require review.']};
+}
