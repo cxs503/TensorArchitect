@@ -51,3 +51,46 @@ test('unsupported boundaries, absent provenance and unsafe values reject',()=>{
   const accessor={...fixture};Object.defineProperty(accessor,'slope',{get(){throw new Error('must not execute');}});
   assert.throws(()=>solveGravityDrainage(accessor),/exact data fields/);
 });
+
+
+import {assessDrainageBatch,drainageBatchCSV,buildDrainageBatch,buildDrainageBatchSchedules} from '../../dist/core/plumbing/drainage-batch-schedule.js';
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+const BS='Public synthetic assumptions, not code limits';
+function batchFixture(){
+ const project={buildings:[{id:'B',x:10,y:20}],levels:Array.from({length:4},(_,i)=>({id:'L0'+(i+1),buildingId:'B',elevation:i*3.6})),bim:{systems:[{id:'D',discipline:'plumbing'},{id:'H',discipline:'hvac'}],elements:[]}};
+ for(let i=0;i<4;i++)project.bim.elements.push({id:'P'+(i+1),levelId:'L0'+(i+1),systemId:'D',category:'pipe',geometry:{kind:'segment',section:'circle',start:[0,0,2],end:[10,0,1.9],diameter:.22,wallThickness:.01}});
+ project.bim.elements.push({...project.bim.elements[0],id:'HV',systemId:'H'});
+ const services=[{objectId:'P1',kind:'gravity',source:BS},{objectId:'P2',kind:'gravity',source:BS},{objectId:'P3',kind:'other',source:BS}];
+ const record=(objectId,demandM3s)=>({objectId,demandM3s,direction:'start-to-end',geometrySource:BS,demandSource:BS,manningN:.013,roughnessSource:BS,maxFillRatio:.5,fillLimitSource:BS});
+ const conditions=[{conditionId:'normal',conditionSource:BS,records:[record('P1',.005),record('P2',.005)]},{conditionId:'peak',conditionSource:BS,records:[record('P1',.02),{...record('P2',.005),manningN:null}]}];
+ return {project,services,conditions};
+}
+function batchChecks(){
+ const x=batchFixture(),y=assessDrainageBatch(x.project,x.services,x.conditions),a=y.conditions[0],b=y.conditions[1];
+ const ref=Math.PI*.2**2/8*(.2/4)**(2/3)*Math.sqrt(.01)/.013;
+ assert.equal(a.coverage.expectedPipeObjects,4);assert.equal(a.coverage.calculated,2);assert.equal(a.coverage.excludedOther,1);assert.equal(a.coverage.unknownService,1);
+ assert.equal(b.coverage.capacityExceeded,1);assert.equal(b.coverage.calculated,0);assert.equal(b.coverage.blocked,2);assert.equal(b.rows[0].depthM,null);
+ assert.ok(b.rows[1].issues.includes('missing:manningN'));assert.equal(b.rows[1].capacityM3s,null);assert.equal(a.rows[2].status,'excluded-other');assert.equal(a.rows[3].service,null);
+ near(a.rows[0].capacityM3s,ref);near(a.rows[0].depthM,.05278070065833162,1e-8);assert.deepEqual(a.rows[0].upstreamCenterM,[10,20,2]);near(a.rows[1].upstreamCenterM[2],5.6);assert.deepEqual(y.outsideScopePipeIds,['HV']);
+ const revised=batchFixture();revised.project.bim.elements[0].geometry.diameter=.26;const z=assessDrainageBatch(revised.project,revised.services,revised.conditions);assert.equal(z.conditions[1].rows[0].status,'solved');near(z.conditions[1].rows[0].capacityM3s/ref,(.24/.2)**(8/3));
+ const assoc={projectSHA256:'synthetic-reference-not-a-hash',inputSHA256:'synthetic-reference-not-a-hash'};
+ const f=drainageBatchCSV({...y,association:assoc});assert.equal(f.pipeCSV.split('\r\n').length-2,8);assert.equal(f.levelCSV.split('\r\n').length-2,10);assert.ok(f.pipeCSV.includes('missing:manningN'));assert.ok(f.pipeCSV.includes('excluded-other'));
+ const bad=batchFixture();bad.conditions[0].records.push(bad.conditions[0].records[0]);assert.throws(()=>assessDrainageBatch(bad.project,bad.services,bad.conditions),/duplicate/);
+ const bad2=batchFixture();bad2.conditions[0].records[0].direction='end-to-start';assert.ok(assessDrainageBatch(bad2.project,bad2.services,bad2.conditions).conditions[0].rows[0].issues.includes('invalid:downhill-direction'));
+ assert.equal(y.readyForConstruction,false);
+ return {referenceCapacityM3s:ref,normal:a.coverage,peak:b.coverage,normalDepthM:a.rows[0].depthM,peakCapacityM3s:b.rows[0].capacityM3s,revisedCapacityM3s:z.conditions[1].rows[0].capacityM3s,revisedDepthM:z.conditions[1].rows[0].depthM,fixture:x,receipt:y,revisedReceipt:z};
+}
+test('four floors: explicit service scope, partial conditions, half-full reference and diameter revision',()=>{batchChecks();});
+test('batch version binding and editable CSV reject stale or forged results',async()=>{
+ const x=batchFixture(),project=createBuildingProject({floorCount:4});project.schemaVersion=2;project.bim=emptyBimData();
+ project.bim.systems.push({id:'D',name:'Synthetic drainage',discipline:'plumbing',description:BS},{id:'H',name:'Synthetic HVAC',discipline:'hvac',description:BS});
+ project.bim.elements.push(...x.project.bim.elements.map(e=>({...e,name:e.id})));
+ const raw={project,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(project)),services:x.services,conditions:x.conditions};
+ const y=await buildDrainageBatch(raw),s=await buildDrainageBatchSchedules(raw,y);assert.equal(y.conditions[0].coverage.calculated,2);assert.equal(s.pipeCSV.split('\r\n').length-2,8);
+ const forged=structuredClone(y);forged.conditions[0].rows[0].capacityM3s=0;await assert.rejects(()=>buildDrainageBatchSchedules(raw,forged),/altered/);
+ raw.conditions[0].records[0].demandM3s=.006;await assert.rejects(()=>buildDrainageBatchSchedules(raw,y),/stale/);
+ raw.project.bim.elements[0].geometry.diameter=.26;await assert.rejects(()=>buildDrainageBatch(raw),/stale project/);
+ raw.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(raw.project));const z=await buildDrainageBatch(raw);assert.equal(z.conditions[1].rows[0].status,'solved');
+});
