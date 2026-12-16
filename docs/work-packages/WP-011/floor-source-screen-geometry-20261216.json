@@ -1,0 +1,136 @@
+{
+  "format": "tensorarchitect-wp011-synthetic-receiving-evidence",
+  "date": "2026-12-16",
+  "claim": "52#issuecomment-7768430548",
+  "baseSHA": "45f799fe49fc1283d36ef5f52ec7f1e1f8e7e99f",
+  "requirements": [
+    "REQ-013",
+    "REQ-015",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "source": {
+    "path": "dist/core/structural-detailing/rc-floor-source-bar-reference.js",
+    "oldBlob": "6b4994e97db8741d02cb5a94cade5bb9f93395cf",
+    "testedBlob": "24bf9446a2170e2e36304633993f08e1ef77cec4"
+  },
+  "test": {
+    "registeredPath": "tests/structural/rc-floor-source-bar-reference.test.mjs",
+    "appendBlob": "fec23cecf3e247898002486e3821e89e937d22f8",
+    "appendBytes": 3701,
+    "command": "node --test tests/structural/geometry-local.test.mjs",
+    "scope": "Locally reconstructed existing public fixture plus exact new test body; existing complete registered file not locally rerun",
+    "node": "v22.16.0",
+    "passed": 1,
+    "failed": 0,
+    "elapsedMs": 3133.224714
+  },
+  "archive": {
+    "run": 49771944606,
+    "artifact": 16986788987,
+    "sha256": "2e2611b2f247800b4dc7bf9b8d057bca2cd981139547ab88f22e966843a60a98",
+    "validationArtifact": 16987606603,
+    "validationSHA256": "a2b6a9abedaacbc7076a90ece86c8069dafb954c9c36bb29beff51bc2d0eae60",
+    "baselineRootPass": 2720,
+    "baselineRootFail": 0
+  },
+  "failureBeforeFix": {
+    "command": "node --test tests/structural/geometry-before.test.mjs",
+    "exit": 1,
+    "requestedCellAreaMm2": 101101.39323553811,
+    "centerlineAreaMm2": 100100.38934211693,
+    "actual": "editable-source-ideal-steel-screened-reference",
+    "expected": "blocked-screen-geometry-bounds",
+    "editable": 2,
+    "incorrectlyReleasedFileRefs": 4,
+    "reason": "Supplied effective dimensions were never bound to generated cage centerline. Prior code emits ideal screened reference artifacts, not construction approval."
+  },
+  "method": "Existing exact rounded hoop centerline kernel; independent rectangular area minus corner cutouts w*h-(4-pi)*r^2, r=12 mm. Necessary bounds only; no inferred effective truss dimensions. Accept exact bound and smaller explicit dimensions; block individually oversized area or lever arms, preserve valid peers and no rejected geometry or quantities.",
+  "revisions": [
+    {
+      "revision": 1,
+      "spanM": 4,
+      "coverMm": 30,
+      "caps": {
+        "effectiveCellAreaMm2": 100100.38934211693,
+        "leverArmXmm": 232,
+        "leverArmYmm": 432
+      },
+      "accepted": 2,
+      "acceptedMassKg": 99.00536702587037,
+      "rejected": [
+        {
+          "key": "effectiveCellAreaMm2",
+          "status": "blocked-screen-geometry-bounds",
+          "peerEditable": 1,
+          "peerMassKg": 49.502683512935185
+        },
+        {
+          "key": "leverArmXmm",
+          "status": "blocked-screen-geometry-bounds",
+          "peerEditable": 1,
+          "peerMassKg": 49.502683512935185
+        },
+        {
+          "key": "leverArmYmm",
+          "status": "blocked-screen-geometry-bounds",
+          "peerEditable": 1,
+          "peerMassKg": 49.502683512935185
+        }
+      ],
+      "bindingSHA256": "88e47606fe2f6727c9d0cb9f99494a49f10474b1ec25e56fbfc32a1d19f4c0c1"
+    },
+    {
+      "revision": 2,
+      "spanM": 5,
+      "coverMm": 32,
+      "caps": {
+        "effectiveCellAreaMm2": 97460.38934211693,
+        "leverArmXmm": 228,
+        "leverArmYmm": 428
+      },
+      "accepted": 2,
+      "acceptedMassKg": 88.62069732339828,
+      "rejected": [
+        {
+          "key": "effectiveCellAreaMm2",
+          "status": "blocked-screen-geometry-bounds",
+          "peerEditable": 1,
+          "peerMassKg": 44.310348661699045
+        },
+        {
+          "key": "leverArmXmm",
+          "status": "blocked-screen-geometry-bounds",
+          "peerEditable": 1,
+          "peerMassKg": 44.310348661699045
+        },
+        {
+          "key": "leverArmYmm",
+          "status": "blocked-screen-geometry-bounds",
+          "peerEditable": 1,
+          "peerMassKg": 44.310348661699045
+        }
+      ],
+      "bindingSHA256": "7e2de1230e3321d3772b26bc4e9bc9bc2322b09d922df812f529640085189ab6"
+    }
+  ],
+  "verification": {
+    "sourceMembersPerRevision": 13,
+    "analysisMembers": 14,
+    "oversizedCasesBlocked": 6,
+    "validPeersPreserved": 6,
+    "exactBoundCasesAccepted": 2,
+    "staleRejected": true,
+    "receiptAndCoverageHashChecked": true
+  },
+  "limitations": [
+    "No root/plan rerun locally; exact PR CI required.",
+    "No newly independent CAD edit/reopen; prior evidence not repeated.",
+    "No nonzero torque, biaxial RC, concrete strut, longitudinal torsion, anchorage, seismic, coupled wall/plate/footing, IFC or real approval.",
+    "Native git remote DNS exit128; verified normal authorized GitHub archive and connector, no bypass."
+  ]
+}
