@@ -1,0 +1,286 @@
+{
+  "date": "2026-12-16",
+  "scope": "public synthetic authored structural obstacle diagnostic; no project approval",
+  "base": "dbe90469b5c4d3fc9ab13bf0bc5a3adeb1c10981",
+  "execution": "V8 actual source functions equipmentBox, boxOverlap, elementGeometry and assessEquipmentStructure; 9 reference assertions passed. Initial harness failed at structuredClone unavailable; corrected fixture cloning to JSON. No Node root/plan or async wrapper execution",
+  "dependencies": {
+    "equipmentClearanceBlob": "72b311a75d743a5841ea3d74b57abc4de161ea8f",
+    "bimGeometryBlob": "091e04635af2aaa88055496ebb91ee1c0c42c74e"
+  },
+  "result": {
+    "baseline": {
+      "rows": [
+        {
+          "equipmentObjectId": "unit",
+          "equipmentLevelId": "L1",
+          "structureObjectId": "beam",
+          "structureLevelId": "L2",
+          "category": "beam",
+          "boundMinM": [
+            10,
+            20,
+            4.2
+          ],
+          "boundMaxM": [
+            11,
+            21,
+            5.2
+          ],
+          "geometryReason": null,
+          "bodyStatus": "separated-outer-bound",
+          "bodyAxisOverlapM": -0.20000000000000018,
+          "bodyCandidatePointM": null,
+          "maintenanceStatus": "potential-contact-or-overlap",
+          "maintenanceAxisOverlapM": 0.09999999999999964,
+          "maintenanceCandidatePointM": [
+            10.5,
+            20.5,
+            4.25
+          ]
+        },
+        {
+          "equipmentObjectId": "unit",
+          "equipmentLevelId": "L1",
+          "structureObjectId": "column",
+          "structureLevelId": "L1",
+          "category": "column",
+          "boundMinM": [
+            12,
+            20,
+            3
+          ],
+          "boundMaxM": [
+            13,
+            21,
+            4
+          ],
+          "geometryReason": null,
+          "bodyStatus": "separated-outer-bound",
+          "bodyAxisOverlapM": -1,
+          "bodyCandidatePointM": null,
+          "maintenanceStatus": "potential-contact-or-overlap",
+          "maintenanceAxisOverlapM": 0.25,
+          "maintenanceCandidatePointM": [
+            12.125,
+            20.5,
+            3.5
+          ]
+        },
+        {
+          "equipmentObjectId": "unit",
+          "equipmentLevelId": "L1",
+          "structureObjectId": "touch",
+          "structureLevelId": "L1",
+          "category": "slab",
+          "boundMinM": [
+            10,
+            20,
+            4
+          ],
+          "boundMaxM": [
+            11,
+            21,
+            5
+          ],
+          "geometryReason": null,
+          "bodyStatus": "potential-contact-or-overlap",
+          "bodyAxisOverlapM": 0,
+          "bodyCandidatePointM": [
+            10.5,
+            20.5,
+            4
+          ],
+          "maintenanceStatus": "potential-contact-or-overlap",
+          "maintenanceAxisOverlapM": 0.2999999999999998,
+          "maintenanceCandidatePointM": [
+            10.5,
+            20.5,
+            4.15
+          ]
+        },
+        {
+          "equipmentObjectId": "unit",
+          "equipmentLevelId": "L1",
+          "structureObjectId": "unsupported",
+          "structureLevelId": "L1",
+          "category": "column",
+          "boundMinM": null,
+          "boundMaxM": null,
+          "geometryReason": "unsupported structural outer section",
+          "bodyStatus": "blocked-geometry",
+          "bodyAxisOverlapM": null,
+          "bodyCandidatePointM": null,
+          "maintenanceStatus": "blocked-geometry-or-clearance",
+          "maintenanceAxisOverlapM": null,
+          "maintenanceCandidatePointM": null
+        }
+      ],
+      "coverage": {
+        "equipment": 1,
+        "authoredStructuralObjects": 4,
+        "expectedPairs": 4,
+        "bodyCompared": 3,
+        "maintenanceCompared": 3,
+        "unsupportedStructuralObjects": [
+          "unsupported"
+        ],
+        "equipmentWithoutObstacles": [],
+        "bodyPotentialPairs": 1,
+        "maintenancePotentialPairs": 3
+      },
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Authored live structural BIM elements in same building only. Derived and authoring slabs/walls, circular structural sections and other disciplines are not covered. Bounds enclose openings; contact/overlap is a review candidate, not exact collision. Candidate point is a bounding-box intersection midpoint, not a penetration or drilling location. Missing maintenance margins are blocked. Empty obstacle scope is not clearance approval."
+      ]
+    },
+    "revised": {
+      "rows": [
+        {
+          "equipmentObjectId": "unit",
+          "equipmentLevelId": "L1",
+          "structureObjectId": "beam",
+          "structureLevelId": "L2",
+          "category": "beam",
+          "boundMinM": [
+            10,
+            20,
+            4.5
+          ],
+          "boundMaxM": [
+            11,
+            21,
+            5.5
+          ],
+          "geometryReason": null,
+          "bodyStatus": "separated-outer-bound",
+          "bodyAxisOverlapM": -0.5,
+          "bodyCandidatePointM": null,
+          "maintenanceStatus": "separated-outer-bound",
+          "maintenanceAxisOverlapM": -0.20000000000000018,
+          "maintenanceCandidatePointM": null
+        },
+        {
+          "equipmentObjectId": "unit",
+          "equipmentLevelId": "L1",
+          "structureObjectId": "column",
+          "structureLevelId": "L1",
+          "category": "column",
+          "boundMinM": [
+            12,
+            20,
+            3
+          ],
+          "boundMaxM": [
+            13,
+            21,
+            4
+          ],
+          "geometryReason": null,
+          "bodyStatus": "separated-outer-bound",
+          "bodyAxisOverlapM": -1,
+          "bodyCandidatePointM": null,
+          "maintenanceStatus": "potential-contact-or-overlap",
+          "maintenanceAxisOverlapM": 0.25,
+          "maintenanceCandidatePointM": [
+            12.125,
+            20.5,
+            3.5
+          ]
+        },
+        {
+          "equipmentObjectId": "unit",
+          "equipmentLevelId": "L1",
+          "structureObjectId": "touch",
+          "structureLevelId": "L1",
+          "category": "slab",
+          "boundMinM": [
+            10,
+            20,
+            4
+          ],
+          "boundMaxM": [
+            11,
+            21,
+            5
+          ],
+          "geometryReason": null,
+          "bodyStatus": "potential-contact-or-overlap",
+          "bodyAxisOverlapM": 0,
+          "bodyCandidatePointM": [
+            10.5,
+            20.5,
+            4
+          ],
+          "maintenanceStatus": "potential-contact-or-overlap",
+          "maintenanceAxisOverlapM": 0.2999999999999998,
+          "maintenanceCandidatePointM": [
+            10.5,
+            20.5,
+            4.15
+          ]
+        },
+        {
+          "equipmentObjectId": "unit",
+          "equipmentLevelId": "L1",
+          "structureObjectId": "unsupported",
+          "structureLevelId": "L1",
+          "category": "column",
+          "boundMinM": null,
+          "boundMaxM": null,
+          "geometryReason": "unsupported structural outer section",
+          "bodyStatus": "blocked-geometry",
+          "bodyAxisOverlapM": null,
+          "bodyCandidatePointM": null,
+          "maintenanceStatus": "blocked-geometry-or-clearance",
+          "maintenanceAxisOverlapM": null,
+          "maintenanceCandidatePointM": null
+        }
+      ],
+      "coverage": {
+        "equipment": 1,
+        "authoredStructuralObjects": 4,
+        "expectedPairs": 4,
+        "bodyCompared": 3,
+        "maintenanceCompared": 3,
+        "unsupportedStructuralObjects": [
+          "unsupported"
+        ],
+        "equipmentWithoutObstacles": [],
+        "bodyPotentialPairs": 1,
+        "maintenancePotentialPairs": 2
+      },
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Authored live structural BIM elements in same building only. Derived and authoring slabs/walls, circular structural sections and other disciplines are not covered. Bounds enclose openings; contact/overlap is a review candidate, not exact collision. Candidate point is a bounding-box intersection midpoint, not a penetration or drilling location. Missing maintenance margins are blocked. Empty obstacle scope is not clearance approval."
+      ]
+    },
+    "missing": {
+      "equipment": 1,
+      "authoredStructuralObjects": 4,
+      "expectedPairs": 4,
+      "bodyCompared": 3,
+      "maintenanceCompared": 0,
+      "unsupportedStructuralObjects": [
+        "unsupported"
+      ],
+      "equipmentWithoutObstacles": [],
+      "bodyPotentialPairs": 1,
+      "maintenancePotentialPairs": 0
+    },
+    "empty": {
+      "equipment": 1,
+      "authoredStructuralObjects": 0,
+      "expectedPairs": 0,
+      "bodyCompared": 0,
+      "maintenanceCompared": 0,
+      "unsupportedStructuralObjects": [],
+      "equipmentWithoutObstacles": [
+        "unit"
+      ],
+      "bodyPotentialPairs": 0,
+      "maintenancePotentialPairs": 0
+    }
+  }
+}
