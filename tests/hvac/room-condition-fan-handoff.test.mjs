@@ -97,3 +97,58 @@ test('cross service production wrapper binds normalized model, stale allowance a
  await assert.rejects(()=>buildCrossServiceReviewFiles(stale,receipt),/stale or altered/);
  await assert.rejects(()=>buildCrossServiceCoordination({...raw,expectedProjectSHA256:'0'.repeat(64)}),/stale project/);
 });
+
+import {sectionReviewFiles,buildCrossServiceSectionFiles} from '../../dist/core/hvac/cross-service-section.js';
+function sectionReference(assess,render){
+ const levels=[0,1,2,3].map(i=>({id:'L'+(i+1),buildingId:'B',elevation:4*i}));
+ const elements=[];
+ for(let i=0;i<4;i++){
+  const levelId=levels[i].id;
+  elements.push({id:'D'+i,category:'duct',levelId,phase:'new',geometry:{kind:'segment',section:'rectangle',start:[0,0,3],end:[3,0,3],width:.4,height:.2,wallThickness:0}});
+  elements.push({id:'P'+i,category:'pipe',levelId,phase:'new',geometry:{kind:'segment',section:'circle',start:[0,.1,3.05],end:[3,.1,3.05],diameter:.2,wallThickness:0}});
+  elements.push({id:'T'+i,category:'cabletray',levelId,phase:'new',geometry:{kind:'segment',section:'rectangle',start:[0,1,2.5],end:[3,1,2.5],width:.3,height:.1,wallThickness:0}});
+  elements.push({id:'B'+i,category:'beam',levelId,phase:'new',geometry:{kind:'box',x:1,y:-.5,z:3.1,width:1,depth:1,height:.3,rotation:0}});
+  elements.push({id:'E'+i,category:'equipment',levelId,phase:'new',geometry:{kind:'box',x:1,y:2,z:1,width:1,depth:1,height:1,rotation:0}});
+ }
+ elements[19].geometry={kind:'unsupported'};
+ const project={levels,buildings:[{id:'B',x:10,y:20}],bim:{elements}};
+ const allowances=elements.filter(e=>['duct','pipe','cabletray'].includes(e.category)&&e.id!=='P2').map(e=>({objectId:e.id,contextCurrent:true,radialAllowanceM:0,source:'Public synthetic explicit allowance'}));
+ const cuts=[{buildingId:'B',axis:'x',positionM:11.5},{buildingId:'B',axis:'y',positionM:20}];
+ const make=(p,revision)=>({association:{projectSHA256:revision.repeat(64),inputSHA256:revision.repeat(64)},...assess(p,allowances)});
+ const baseline=make(project,'a'),result=render(project,baseline,cuts),r=(out,i,id)=>out.records.find(x=>x.section===i&&x.objectId===id);
+ const check=(x,m)=>{if(!x)throw Error(m);};const near=(x,y)=>Math.abs(x-y)<1e-8;
+ const ext=(row,k)=>{const q=row.meshSegmentsM.flat().map(v=>v[k]);return [Math.min(...q),Math.max(...q)];};
+ check(result.index.length===2&&result.files.length===3&&result.records.length===40,'two full building sections and register');
+ check(result.index[0].levelIds.length===4&&result.index[0].meshCut===19,'four floors and missing object retained');
+ check(r(result,1,'E3').meshStatus==='blocked-geometry'&&result.index[0].meshBlockedIds.includes('E3'),'unsupported geometry isolated');
+ check(r(result,1,'P2').allowanceStatus==='missing'&&result.index[0].unconfirmedAllowanceIds.includes('P2'),'unknown allowance stays visible');
+ const dy=ext(r(result,1,'D0'),1),dz=ext(r(result,1,'D0'),2);
+ check(near(dy[0],19.8)&&near(dy[1],20.2)&&near(dz[0],2.9)&&near(dz[1],3.1),'independent rectangular duct cross section');
+ const bz=ext(r(result,1,'B3'),2);check(near(bz[0],15.1)&&near(bz[1],15.4),'fourth floor world beam elevation');
+ check(r(result,2,'T0').meshStatus==='no-cut-lines'&&r(result,2,'E0').meshStatus==='no-cut-lines','off-plane objects not projected into cut');
+ check(r(result,1,'P0').tessellation?.segments===32,'faceted pipe limitation recorded');
+ check(result.index[0].candidateCount===4&&result.index[1].candidateCount===4,'outer candidate on each station');
+ const revised=JSON.parse(JSON.stringify(project));revised.bim.elements.find(e=>e.id==='P0').geometry.start[2]=3.6;revised.bim.elements.find(e=>e.id==='P0').geometry.end[2]=3.6;
+ const changed=render(revised,make(revised,'b'),cuts);
+ check(changed.index[0].candidateCount===3&&near(ext(r(changed,1,'P0'),2)[0],3.5),'revised pipe cut and candidate recompute');
+ const dxf=result.files[0].content.split('\n');let found=false;
+ for(let i=0;i<dxf.length-1;i+=2){if(dxf[i]!=='0'||dxf[i+1]!=='LINE')continue;let v={};for(let j=i+2;j<dxf.length-1&&dxf[j]!=='0';j+=2)v[dxf[j]]=dxf[j+1];if(v[8]==='TA_SYSTEM'&&near(Math.abs(Number(v[11])-Number(v[10])),400)&&near(Number(v[20]),2900)&&near(Number(v[21]),2900))found=true;}
+ check(found,'native 1:1 mm duct section line');
+ let duplicate=false;try{render(project,baseline,[cuts[0],cuts[0]]);}catch(e){duplicate=e instanceof RangeError;}check(duplicate,'duplicate cut rejected');
+ check(result.files[2].content.includes('blocked-geometry')&&!result.readyForConstruction,'coverage register and no construction approval');
+ return {checksPassed:13,inputs:{project,allowances,cuts,revisedProject:revised},baselineIndex:result.index,revisedIndex:changed.index,files:result.files,revisedFiles:changed.files};
+}
+test('four floor authored mesh section, independent dimensions, candidate change and native DXF',()=>sectionReference(assessCrossService,sectionReviewFiles));
+test('cross-service section binds real normalized current receipt and rejects stale revision',async()=>{
+ const p=createBuildingProject({floorCount:4});p.schemaVersion=2;p.bim=emptyBimData();
+ const l=p.levels[0],b=p.buildings.find(x=>x.id===l.buildingId);
+ p.bim.elements.push({id:'D-cut',name:'D-cut',category:'duct',levelId:l.id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:S,classification:null,properties:[],geometry:{kind:'segment',section:'rectangle',start:[1,1,2],end:[4,1,2],width:.4,height:.2,wallThickness:0}});
+ const project=normalizeBuildingProject(p),e=project.bim.elements[0],level=project.levels.find(x=>x.id===e.levelId),building=project.buildings.find(x=>x.id===level.buildingId);
+ const raw={project,expectedProjectSHA256:await hashJSON(project),allowances:[{objectId:e.id,objectContextSHA256:await hashJSON({object:e,level,building,system:null}),radialAllowanceM:.05,source:S}]};
+ const receipt=await buildCrossServiceCoordination(raw),cuts=[{buildingId:building.id,axis:'x',positionM:building.x+2}];
+ const result=await buildCrossServiceSectionFiles(raw,receipt,cuts);
+ assert.equal(result.index[0].meshCut,1);assert.equal(result.index[0].outerCuts,1);assert.match(result.sectionSHA256,/^[0-9a-f]{64}$/);
+ const altered=structuredClone(receipt);altered.coverage.expectedPairs++;
+ await assert.rejects(()=>buildCrossServiceSectionFiles(raw,altered,cuts),/stale or altered/);
+ assert.notEqual((await buildCrossServiceSectionFiles(raw,receipt,[{...cuts[0],positionM:building.x+3}])).sectionSHA256,result.sectionSHA256);
+});
