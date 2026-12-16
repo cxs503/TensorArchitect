@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-16",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7759758587",
+  "parent": "2602f48554d011c81d111a6f1311e41986a7f949",
+  "sourceBlobs": {
+    "frameSolver": "670ec8cdaa6a49ad365e124f0a5617725cf82275",
+    "engineeringMath": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "originalHandoff": "4c962dc9e325f50a2b368d1a5ecfac861f42d965",
+    "originalTest": "6e45c8def561e4c60b8816d6de37fae52cae514f"
+  },
+  "execution": {
+    "environment": "Isolated V8, exact fetched frame solver with imports/exports stripped; exact fetched stableEngineeringHash; JSON clone adapter; assertion adapter; exact new standalone test body, no mock solver. Full native BIM test not executed locally.",
+    "assertions": 342,
+    "logs": [
+      [
+        "Source station receiving",
+        "[{\"revision\":1,\"sourceLengthM\":4,\"jointShearJumpN\":1250.0000000000182,\"rootMomentNm\":14500.000000000065,\"samples\":26,\"referenceJumpN\":1250,\"referenceMomentNm\":14500},{\"revision\":2,\"sourceLengthM\":6,\"jointShearJumpN\":1874.9999999999927,\"rootMomentNm\":28125.000000000007,\"samples\":26,\"referenceJumpN\":1875,\"referenceMomentNm\":28125}]"
+      ]
+    ]
+  },
+  "limitations": [
+    "Sampled simultaneous vectors, not all continuous extrema or design approval.",
+    "Actual two-segment analytical cantilever; four-storey integrated regression added but requires Node CI.",
+    "No coupled wall/plate/foundation analysis, shared registration or real project input."
+  ]
+}
