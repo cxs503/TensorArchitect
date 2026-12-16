@@ -83,3 +83,18 @@ function integrationChecks(fixture,assessDrainageContinuity,assessCrossService,a
  return {input:x,revisedInput:revised,requirements,baseline:a,revised:b,missing:c,referenceGapM:refGap,referenceCapacityM3s:cap};
 }
 test('actual drainage and cross-service producers on one four-floor synthetic model',()=>{integrationChecks(continuityFixture,assessDrainageContinuity,assessCrossService,assessDrainageCoordination,drainageCoordinationCSV,(ok,label)=>assert.ok(ok,label));});
+
+
+test('CSV receiving preserves ordinary IDs and neutralizes formula-like strings without mutating receipt',()=>{
+ const cases=[["trial-alpha","trial-alpha"],["normal","normal"],["safe-id","safe-id"],["room-1","room-1"],["=1+1","'=1+1"],[" =1+1","' =1+1"],["\t=1+1","'\t=1+1"],["+1","'+1"],["-1","'-1"],["@SUM(1)","'@SUM(1)"],["\rtext","'\rtext"],["\ntext","'\ntext"],["ordinary,\"quoted\"","ordinary,\"quoted\""]];
+ const parse=s=>[...s.matchAll(/"((?:[^"]|"")*)"(?:,|\r\n)/g)].map(m=>m[1].replace(/""/g,'"'));
+ for(const [input,expected] of cases){
+  const raw={association:{projectSHA256:'public-synthetic',drainageInputSHA256:'public-synthetic',spaceInputSHA256:'public-synthetic'},rows:[{conditionId:input,clearanceSource:input,demandM3s:-.01,hydraulicIssues:[input]}]};
+  const snapshot=JSON.stringify(raw),cells=parse(drainageCoordinationCSV(raw));
+  assert.equal(cells.length,36,'header plus one 18-column record');
+  const cell=k=>cells[18+cells.indexOf(k)];
+  for(const k of ['conditionId','clearanceSource','hydraulicIssues'])assert.equal(cell(k),expected,k+': '+JSON.stringify(input));
+  assert.equal(cell('demandM3s'),'-0.01','signed numeric value preserved');
+  assert.equal(JSON.stringify(raw),snapshot,'raw receipt unchanged');
+ }
+});
