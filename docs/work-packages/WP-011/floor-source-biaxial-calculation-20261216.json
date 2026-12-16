@@ -1,0 +1,175 @@
+{
+  "format": "tensorarchitect-structural-receiving-evidence",
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7771507562",
+  "fixedMain": "c889bab0eebf0f502ea090a31bcd192bb3401958",
+  "scope": "Original-source floor member and level-indexed calculation JSON plus editable station CSV using existing discrete biaxial replay; no geometry or quantity release.",
+  "source": {
+    "path": "dist/core/structural-detailing/rc-floor-source-biaxial-calculation.js",
+    "bytes": 6767,
+    "blob": "545083fe8d57102d65fe7708f041247f11708dec"
+  },
+  "testAppend": {
+    "path": "tests/structural/rc-floor-source-bar-reference.test.mjs",
+    "bytes": 3965,
+    "blob": "28fbdc16464c18d087ce67fb39bbf795e8718e75",
+    "oldFullBlob": "0a802b3041c9fec18fa254368d5253106260c152",
+    "newFullBlob": "1424cd7ef3546100011d8f8ae8fcd0ce4c98d531"
+  },
+  "runtime": {
+    "node": "v22.16.0",
+    "command": "TA_BIAXIAL_OUTPUT_DIR=<local-output> node --test tests/structural/rc-floor-source-biaxial-local.test.mjs",
+    "testStatus": "1/1 pass",
+    "durationMs": 836.197262,
+    "fixture": "Existing public four-level fixture reconstructed from remote test with exact new append; full original suite not rerun locally.",
+    "archiveId": 16986788987,
+    "archiveSHA256": "2e2611b2f247800b4dc7bf9b8d057bca2cd981139547ab88f22e966843a60a98",
+    "outerAndNestedZipCRCVerified": true,
+    "criticalDependenciesReadbackMatched": [
+      [
+        "core/production-data.js",
+        "897c01de9b8c52ae1487a5c651bc5353044288e7"
+      ],
+      [
+        "core/structural-detailing/rc-frame-biaxial-replay.js",
+        "9353b16ab5f02c361834b2d678e350596887b18b"
+      ],
+      [
+        "core/structural-detailing/rc-biaxial-demand.js",
+        "32b3c0194f77da1fca361baeac976bb5842bbc51"
+      ],
+      [
+        "core/structural-detailing/rc-biaxial-strain.js",
+        "71a0a967b1f67cd4a28600947cad2b2f89d5ac92"
+      ],
+      [
+        "core/structural-frame3d.js",
+        "670ec8cdaa6a49ad365e124f0a5617725cf82275"
+      ],
+      [
+        "core/structural/floor-frame-handoff.js",
+        "74df201039e1c6bc8438cee23523e80422652a53"
+      ],
+      [
+        "core/structural/floor-connectivity-audit.js",
+        "44d0166232a5fe73cdaf8fcb21d1b47d7f28d38b"
+      ],
+      [
+        "core/project-structural-workflow.js",
+        "deae4d057c2dd1eb38c0b971994b10139f5c1ceb"
+      ],
+      [
+        "core/bim-schema.js",
+        "1739358c5eef128693bce6cf7814008f453a888e"
+      ],
+      [
+        "core/building-project.js",
+        "edbffbbba8bce6331c88f47537e9c2d96595d794"
+      ],
+      [
+        "core/design-production.js",
+        "56ef2fd49e123514473936951f4b1e1365b325ac"
+      ]
+    ],
+    "exactCompleteCheckout": false
+  },
+  "syntheticInputs": {
+    "floorCount": 4,
+    "sourceMembers": 13,
+    "analysisChildren": 14,
+    "uniformLoadLocalNPerM": [
+      100,
+      200,
+      -1000
+    ],
+    "combinationFactor": 1.25,
+    "assigned": [
+      "B2",
+      "C20",
+      "B3"
+    ],
+    "B3WidthMismatchMm": 350,
+    "missingAssignments": 10
+  },
+  "results": [
+    {
+      "revision": 1,
+      "spanM": 4,
+      "totalHeightM": 12,
+      "discreteMembers": 2,
+      "stations": 42,
+      "witnessStations": 42,
+      "maxScaledResidual": 6.760754331369689e-9,
+      "maxAbsB2MomentsKNm": [
+        1.355557248256542,
+        0.3931836464830299
+      ],
+      "bindingSHA256": "e73439824bc4b94459298e059c1619c0d79cdae250e03e43b6f8fe04c9090a51",
+      "files": [
+        {
+          "name": "biaxial-calculation.json",
+          "bytes": 301423,
+          "sha256": "f2da7ff673c6f7ac8248be064d5508d166e4494f8bebf559c7932ba6dec59301"
+        },
+        {
+          "name": "biaxial-stations.csv",
+          "bytes": 9580,
+          "sha256": "a86f389df97ba16b656215d4f2a1bec3f06669a285a994b589caf9839ac627d4"
+        }
+      ]
+    },
+    {
+      "revision": 2,
+      "spanM": 5,
+      "totalHeightM": 12.8,
+      "discreteMembers": 2,
+      "stations": 43,
+      "witnessStations": 43,
+      "maxScaledResidual": 8.119589722799248e-9,
+      "maxAbsB2MomentsKNm": [
+        2.0970136536818034,
+        0.5969650094651408
+      ],
+      "bindingSHA256": "77a77a5a3c3608a6d37ea912670c68e09f0fe0b445413d97ead11f7f9aeac393",
+      "files": [
+        {
+          "name": "biaxial-calculation.json",
+          "bytes": 309409,
+          "sha256": "b32348e1c8a136f9d98334e17a5dbfbf9c6ad164e3f892348e21f02e5f0bfe88"
+        },
+        {
+          "name": "biaxial-stations.csv",
+          "bytes": 9962,
+          "sha256": "9b5dc33f43030e2a6f3fd01088691081df2f9785cc2bf50d2ac41bda479a714c"
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "sameCombinationSixComponentsComparedToExistingFloorStationDemands": true,
+    "explicitSignMappingCompared": true,
+    "bothSplitSides": [
+      "end-j",
+      "end-i"
+    ],
+    "wrongSectionMappingBlocked": true,
+    "missingAssignmentsRetained": true,
+    "staleRevisionRejected": true,
+    "independentPythonJSONCSVReadback": {
+      "rows": 85,
+      "allRowIdentityAndNumericalValuesMatch": true,
+      "allBindingHashesMatch": true
+    },
+    "generatedArtifactsIndividuallyCommitted": false,
+    "continuousCapacityVerified": false,
+    "engineeringApproved": false,
+    "regulatoryComplianceChecked": false,
+    "readyForConstruction": false
+  },
+  "limitations": [
+    "Native recovered asset subset with critical dependencies verified, not full exact current repository checkout. Full original test suite, plan and CI not rerun locally.",
+    "Signed +z section case tested; all four explicit orientations reuse prior mapping but other orientations not newly tested. No independent new constitutive reference: prior numerical kernel reused; new receiving verifies mapping and actual residual.",
+    "No full-length resistance, steel geometry release, code compliance, shear/torsion or IFC, no coupled wall/plate/foundation design or actual project acceptance. No merge, deploy or shared registration."
+  ]
+}
