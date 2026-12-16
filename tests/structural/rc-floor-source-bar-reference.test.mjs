@@ -176,3 +176,35 @@ test('screened source cage rejects impossible ideal cell geometry without droppi
  }
  console.log('Source screen geometry evidence',JSON.stringify(evidence));
 });
+
+test('invalid ideal steel model isolates one source without dropping a valid peer or relaxing binding',async()=>{
+ const evidence=[];let prior;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment,r}=await fixture(height,revision,span,diameter);
+  const peer={...assignment,objectId:'B1',memberId:r.audit.members.find(v=>v.objectId==='B1').id};
+  const first=60000,last=span*1000000-first;
+  const ids=a=>({memberId:a.memberId,objectId:a.objectId,expectedProjectSHA256:a.expectedProjectSHA256,expectedCalculationSHA256:a.expectedCalculationSHA256});
+  const hoop=a=>({...ids(a),hoops:{diameterMm:8,coverMm:30,innerRadiusMm:8,densityKgM3:7850,surfaceChordToleranceMm:.2,radialSides:12,geometrySource:'Synthetic ideal ring',densitySource:'Synthetic density',minimumBarGapMm:2,clearanceSource:'Synthetic clearance',stations:{endCoverUm:40000,minimumClearGapUm:20000,firstCenterUm:first,lastCenterUm:last,zones:[{id:'uniform',startUm:first,endUm:last,maxPitchUm:200000,source:'Explicit synthetic pitch'}],spacingSource:'Synthetic spacing'}}});
+  const screen=a=>({...ids(a),model:{effectiveCellAreaMm2:90000,leverArmXmm:200,leverArmYmm:400,diameterUm:8000,steelYieldMPa:400,effectiveSteelStressMPa:200,cotTheta:1,geometrySource:'Explicit synthetic effective cell',steelSource:'Synthetic stress',applicabilitySource:'Hypothetical ideal truss only'}});
+  const assignments=[assignment,peer],hoops=assignments.map(hoop),a=screen(assignment),b=screen(peer);
+  const run=screens=>buildReviewedFloorSourceScreenedCageBatch(workspace,review,engineering,assignments,hoops,screens);
+  const control=await run([a,b]);assert.equal(control.counts.editable,2);
+  const goodPeer=control.members.find(m=>m.objectId==='B1'),peerMass=control.schedule.filter(v=>v.objectId==='B1').reduce((n,v)=>n+v.nominalMassKg,0);
+  const invalid=[['diameter-mismatch',{...a.model,diameterUm:10000},'Steel screen diameter differs from cage'],['missing-model',null,'model'],['invalid-area',{...a.model,effectiveCellAreaMm2:0},'effective cell area'],['invalid-stress',{...a.model,effectiveSteelStressMPa:401},'effective stress'],['invalid-source',{...a.model,steelSource:''},'steelSource'],['unknown-field',{...a.model,unrecognized:true},'model']];
+  const rejected=[];
+  for(const [kind,model,reason] of invalid){
+   const bad={...a,model},q=await run([bad,b]),row=q.members.find(v=>v.objectId==='B2');
+   assert.equal(row.status,'blocked-invalid-steel-model');assert.equal(row.reason,reason);assert.equal(row.screenAssignmentSHA256,await hashJSON(bad));
+   assert.equal(row.cage,null);assert.equal(row.longitudinalGeometry,null);assert.equal(row.screen,null);assert.equal(row.binding,null);assert.equal(row.fileRefs.length,0);
+   assert.equal(q.counts.editable,1);assert.ok(q.schedule.every(v=>v.objectId==='B1'));close(q.totalNominalMassKg,peerMass);
+   assert.equal(q.members.find(v=>v.objectId==='B1').bindingSHA256,goodPeer.bindingSHA256);assert.deepEqual(q.members.find(v=>v.objectId==='B1').fileRefs,goodPeer.fileRefs);
+   const coverage=JSON.parse(q.files.find(f=>f.name==='screened-cage-coverage.json').content);assert.equal(coverage.coverage.find(v=>v.objectId==='B2').reason,reason);assert.equal(coverage.coverage.find(v=>v.objectId==='B2').screenAssignmentSHA256,await hashJSON(bad));assert.equal(await hashJSON(coverage.coverage),q.binding.coverageSHA256);assert.equal(await hashJSON(q.schedule),q.binding.scheduleSHA256);
+   for(const f of q.files)assert.equal(await sha256(f.content),f.sha256);
+   rejected.push({kind,reason,editable:q.counts.editable,peerMassKg:q.totalNominalMassKg});
+  }
+  await assert.rejects(()=>run([a,a]),/duplicate source steel screen/);await assert.rejects(()=>run([{...a,objectId:'UNKNOWN'},b]),/mismatched/);
+  if(prior)await assert.rejects(()=>run([prior,b]),/Stale source steel screen/);prior=a;
+  evidence.push({revision,spanM:span,controlEditable:control.counts.editable,peerMassKg:peerMass,rejected});
+ }
+ console.log('Source invalid steel model isolation evidence',JSON.stringify(evidence));
+});
