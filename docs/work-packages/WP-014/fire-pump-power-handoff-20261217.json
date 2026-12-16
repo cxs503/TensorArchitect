@@ -1,0 +1,4650 @@
+{
+  "format": "public-synthetic-fire-pump-power-handoff",
+  "date": "2026-12-17",
+  "base": "59ada358ce6597ed5a64d7b7d4a6cc66746d9537",
+  "dependencies": {
+    "dist/core/fire/tank-pump-electric-duty.js": "d0800eeb6566f4c1e35ab47ae7790d023f3309d7",
+    "dist/core/fire/tank-pump-drawdown.js": "0ae44c2f93f36835a48f522e47c04b4c9b138b62",
+    "dist/core/mep-system-design.js": "8c3b808952164b9637cc3ade6d4f3b08b31a4016",
+    "dist/core/bim-mep.js": "d38ada6d9c1a4c76780ba543470f9bfec232d996",
+    "dist/core/bim-engineering-schema.js": "d54bf56eed4556437af7c95a8f18d87398b617cc",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b"
+  },
+  "execution": "Actual fixed-base module source, isolated V8 ES module adaptation with JSON clone/UTF8 adapters and synchronous test callbacks; native Node and root CI not executed.",
+  "tests": [
+    {
+      "name": "four alternate floors: independent cubic peak, Simpson energy, balanced current and drop",
+      "pass": true
+    },
+    {
+      "name": "changed running power and low source capacity only affect selected scene",
+      "pass": true
+    },
+    {
+      "name": "late alarm command does not hide required running electrical load",
+      "pass": true
+    },
+    {
+      "name": "missing load, duplicate existing load power and discounted coincidence block only their scenes",
+      "pass": true
+    },
+    {
+      "name": "wrong scene identity, missing duty and uncommanded safe state never pass",
+      "pass": true
+    },
+    {
+      "name": "CSV has four explicit scene rows and missing power is never zero",
+      "pass": true
+    }
+  ],
+  "variants": [
+    {
+      "kind": "baseline",
+      "input": {
+        "revisionId": "synthetic-r1",
+        "scenes": [
+          {
+            "id": "F1",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 2,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F1",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          },
+          {
+            "id": "F2",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 4,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F2",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          },
+          {
+            "id": "F3",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 6,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F3",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          },
+          {
+            "id": "F4",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 8,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F4",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          }
+        ]
+      },
+      "coverage": {
+        "declared": 4,
+        "complete": 4,
+        "passed": 4
+      },
+      "status": "pass-given-inputs",
+      "rows": [
+        {
+          "id": "F1",
+          "status": "pass-given-inputs",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 7241.442754374462,
+          "runningEnergyWh": 202.31243555147114,
+          "circuitCurrentA": 13.065152886123,
+          "circuitReceivingVoltageV": 398.47197046633994
+        },
+        {
+          "id": "F2",
+          "status": "pass-given-inputs",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 9367.2609740814,
+          "runningEnergyWh": 282.73032118104106,
+          "circuitCurrentA": 16.900595765485537,
+          "circuitReceivingVoltageV": 398.06009318627173
+        },
+        {
+          "id": "F3",
+          "status": "pass-given-inputs",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 10981.91960445254,
+          "runningEnergyWh": 346.0756387064365,
+          "circuitCurrentA": 19.813794499529692,
+          "circuitReceivingVoltageV": 397.7472530766373
+        },
+        {
+          "id": "F4",
+          "status": "pass-given-inputs",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 12008.310514709921,
+          "runningEnergyWh": 389.76832824498746,
+          "circuitCurrentA": 21.665629088063707,
+          "circuitReceivingVoltageV": 397.54838983777495
+        }
+      ],
+      "csv": "id,revisionId,status,complete,peakRunningW,runningEnergyWh,circuitCurrentA,circuitReceivingVoltageV,pump,control,electrical,issues\n\"F1\",\"synthetic-r1\",\"pass-given-inputs\",true,7241.442754374462,202.31243555147114,13.065152886123,398.47197046633994,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\"\n\"F2\",\"synthetic-r1\",\"pass-given-inputs\",true,9367.2609740814,282.73032118104106,16.900595765485537,398.06009318627173,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\"\n\"F3\",\"synthetic-r1\",\"pass-given-inputs\",true,10981.91960445254,346.0756387064365,19.813794499529692,397.7472530766373,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\"\n\"F4\",\"synthetic-r1\",\"pass-given-inputs\",true,12008.310514709921,389.76832824498746,21.665629088063707,397.54838983777495,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\"\n"
+    },
+    {
+      "kind": "revised",
+      "input": {
+        "revisionId": "synthetic-r2",
+        "scenes": [
+          {
+            "id": "F1",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 2,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F1",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          },
+          {
+            "id": "F2",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 4,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F2",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          },
+          {
+            "id": "F3",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 6,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F3",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          },
+          {
+            "id": "F4",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 8,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.6,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 1000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F4",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          }
+        ]
+      },
+      "coverage": {
+        "declared": 4,
+        "complete": 4,
+        "passed": 3
+      },
+      "status": "fail",
+      "rows": [
+        {
+          "id": "F1",
+          "status": "pass-given-inputs",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 7241.442754374462,
+          "runningEnergyWh": 202.31243555147114,
+          "circuitCurrentA": 13.065152886123,
+          "circuitReceivingVoltageV": 398.47197046633994
+        },
+        {
+          "id": "F2",
+          "status": "pass-given-inputs",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 9367.2609740814,
+          "runningEnergyWh": 282.73032118104106,
+          "circuitCurrentA": 16.900595765485537,
+          "circuitReceivingVoltageV": 398.06009318627173
+        },
+        {
+          "id": "F3",
+          "status": "pass-given-inputs",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 10981.91960445254,
+          "runningEnergyWh": 346.0756387064365,
+          "circuitCurrentA": 19.813794499529692,
+          "circuitReceivingVoltageV": 397.7472530766373
+        },
+        {
+          "id": "F4",
+          "status": "fail",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "requires-correction"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 17987.465772064883,
+          "runningEnergyWh": 583.8191590341479,
+          "circuitCurrentA": 32.45333814231512,
+          "circuitReceivingVoltageV": 396.38992850666244
+        }
+      ],
+      "csv": "id,revisionId,status,complete,peakRunningW,runningEnergyWh,circuitCurrentA,circuitReceivingVoltageV,pump,control,electrical,issues\n\"F1\",\"synthetic-r2\",\"pass-given-inputs\",true,7241.442754374462,202.31243555147114,13.065152886123,398.47197046633994,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\"\n\"F2\",\"synthetic-r2\",\"pass-given-inputs\",true,9367.2609740814,282.73032118104106,16.900595765485537,398.06009318627173,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\"\n\"F3\",\"synthetic-r2\",\"pass-given-inputs\",true,10981.91960445254,346.0756387064365,19.813794499529692,397.7472530766373,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\"\n\"F4\",\"synthetic-r2\",\"fail\",true,17987.465772064883,583.8191590341479,32.45333814231512,396.38992850666244,\"pass-given-inputs\",\"pass-given-inputs\",\"requires-correction\",\"\"\n"
+    },
+    {
+      "kind": "late",
+      "input": {
+        "revisionId": "synthetic-r1",
+        "scenes": [
+          {
+            "id": "F1",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 2,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F1",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          },
+          {
+            "id": "F2",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 4,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 2
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F2",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          },
+          {
+            "id": "F3",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 6,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F3",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          },
+          {
+            "id": "F4",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 8,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F4",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          }
+        ]
+      },
+      "coverage": {
+        "declared": 4,
+        "complete": 4,
+        "passed": 3
+      },
+      "status": "fail",
+      "rows": [
+        {
+          "id": "F1",
+          "status": "pass-given-inputs",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 7241.442754374462,
+          "runningEnergyWh": 202.31243555147114,
+          "circuitCurrentA": 13.065152886123,
+          "circuitReceivingVoltageV": 398.47197046633994
+        },
+        {
+          "id": "F2",
+          "status": "fail",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "fail",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 2,
+            "expectedMaxDelaySeconds": 1,
+            "status": "fail"
+          },
+          "peakRunningW": 9367.2609740814,
+          "runningEnergyWh": 282.73032118104106,
+          "circuitCurrentA": 16.900595765485537,
+          "circuitReceivingVoltageV": 398.06009318627173
+        },
+        {
+          "id": "F3",
+          "status": "pass-given-inputs",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 10981.91960445254,
+          "runningEnergyWh": 346.0756387064365,
+          "circuitCurrentA": 19.813794499529692,
+          "circuitReceivingVoltageV": 397.7472530766373
+        },
+        {
+          "id": "F4",
+          "status": "pass-given-inputs",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 12008.310514709921,
+          "runningEnergyWh": 389.76832824498746,
+          "circuitCurrentA": 21.665629088063707,
+          "circuitReceivingVoltageV": 397.54838983777495
+        }
+      ],
+      "csv": "id,revisionId,status,complete,peakRunningW,runningEnergyWh,circuitCurrentA,circuitReceivingVoltageV,pump,control,electrical,issues\n\"F1\",\"synthetic-r1\",\"pass-given-inputs\",true,7241.442754374462,202.31243555147114,13.065152886123,398.47197046633994,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\"\n\"F2\",\"synthetic-r1\",\"fail\",true,9367.2609740814,282.73032118104106,16.900595765485537,398.06009318627173,\"pass-given-inputs\",\"fail\",\"calculated\",\"\"\n\"F3\",\"synthetic-r1\",\"pass-given-inputs\",true,10981.91960445254,346.0756387064365,19.813794499529692,397.7472530766373,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\"\n\"F4\",\"synthetic-r1\",\"pass-given-inputs\",true,12008.310514709921,389.76832824498746,21.665629088063707,397.54838983777495,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\"\n"
+    },
+    {
+      "kind": "missing",
+      "input": {
+        "revisionId": "synthetic-r1",
+        "scenes": [
+          {
+            "id": "F1",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 2,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F1",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "missing",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          },
+          {
+            "id": "F2",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 4,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F2",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          },
+          {
+            "id": "F3",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 6,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F3",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          },
+          {
+            "id": "F4",
+            "duty": {
+              "drawdown": {
+                "basis": "atmospheric-prismatic-no-refill-quasi-steady",
+                "tank": {
+                  "areaM2": 10,
+                  "initialLevelM": 4,
+                  "minimumLevelM": 0,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "pump": {
+                  "shutoffHeadM": 14,
+                  "coefficientMPerFlowSquared": 500,
+                  "minimumFlowM3S": 0,
+                  "maximumFlowM3S": 0.16,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "line": {
+                  "suctionCoefficient": 20,
+                  "deliveryCoefficient": 20,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "outlet": {
+                  "elevationM": 8,
+                  "thresholdHeadM": 1,
+                  "coefficientMPerFlowSquared": 100,
+                  "minimumFlowM3S": 0.02,
+                  "minimumPressureHeadM": 1.1,
+                  "source": "public synthetic input, no statutory or project values"
+                },
+                "durationS": 120,
+                "durationSource": "public synthetic input, no statutory or project values"
+              },
+              "electric": {
+                "basis": "constant-efficiencies-running-only",
+                "densityKgM3": 1000,
+                "gravityMS2": 9.81,
+                "fluidSource": "public synthetic input, no statutory or project values",
+                "pumpEfficiency": 0.8,
+                "motorEfficiency": 0.9,
+                "efficiencySource": "public synthetic input, no statutory or project values",
+                "auxiliaryRunningW": 50,
+                "auxiliarySource": "public synthetic input, no statutory or project values",
+                "availableContinuousW": 100000,
+                "availableEnergyWh": 1000000,
+                "supplySource": "public synthetic input, no statutory or project values"
+              }
+            },
+            "electrical": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "source": {
+                "id": "SUPPLY",
+                "name": "合成 400 V 电源",
+                "phase": "three-phase-balanced",
+                "voltageV": 400,
+                "capacityVA": 50000,
+                "source": "SYNTHETIC-TEST：明示电源"
+              },
+              "circuits": [
+                {
+                  "id": "MAIN",
+                  "parentId": "SUPPLY",
+                  "name": "主干",
+                  "loads": [],
+                  "cable": {
+                    "lengthM": 50,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "A",
+                  "parentId": "MAIN",
+                  "name": "分路 A",
+                  "loads": [
+                    {
+                      "id": "A-load",
+                      "name": "分路 A负荷",
+                      "installedRealPowerW": 0,
+                      "coincidentFactor": 1,
+                      "powerFactor": 0.8,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 20,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0.5,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                },
+                {
+                  "id": "B",
+                  "parentId": "MAIN",
+                  "name": "分路 B",
+                  "loads": [
+                    {
+                      "id": "B-load",
+                      "name": "分路 B负荷",
+                      "installedRealPowerW": 1000,
+                      "coincidentFactor": 1,
+                      "powerFactor": 1,
+                      "reactiveMode": "lagging",
+                      "source": "SYNTHETIC-TEST：同时运行电负荷"
+                    }
+                  ],
+                  "cable": {
+                    "lengthM": 30,
+                    "resistanceOhmPerKm": 1,
+                    "reactanceOhmPerKm": 0,
+                    "tabulatedAmpacityA": 40,
+                    "correctionFactors": [
+                      {
+                        "id": "temperature",
+                        "factor": 1,
+                        "source": "SYNTHETIC-TEST：校正系数 1"
+                      }
+                    ],
+                    "source": "SYNTHETIC-TEST：每根单程导体阻抗和载流量"
+                  },
+                  "protection": {
+                    "ratingA": 32,
+                    "conventionalOperatingCurrentA": 40,
+                    "overloadLimitFactor": 1.45,
+                    "breakingCapacityA": 6000,
+                    "prospectiveShortCircuitA": 3000,
+                    "source": "SYNTHETIC-TEST：给定保护特性和外部计算短路电流"
+                  },
+                  "maxVoltageDeviationFraction": 0.05,
+                  "limitSource": "SYNTHETIC-TEST：显式 5% 限值"
+                }
+              ]
+            },
+            "control": {
+              "basis": {
+                "source": "SYNTHETIC-TEST：人工构造软件验算数据，不是实际项目设计参数"
+              },
+              "signals": [
+                {
+                  "id": "SMOKE-A",
+                  "name": "合成烟感 A",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "SMOKE-B",
+                  "name": "合成烟感 B",
+                  "kind": "automatic",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                },
+                {
+                  "id": "FAN-RUN",
+                  "name": "合成风机反馈",
+                  "kind": "status",
+                  "zoneId": "ZONE-1",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "outputs": [
+                {
+                  "id": "PUMP",
+                  "name": "synthetic pump",
+                  "states": [
+                    "stopped",
+                    "running"
+                  ],
+                  "safeState": "stopped",
+                  "feedbackSignalId": "FAN-RUN",
+                  "source": "SYNTHETIC-TEST"
+                }
+              ],
+              "rules": [
+                {
+                  "id": "R1",
+                  "name": "合成双信号触发",
+                  "condition": {
+                    "operator": "all",
+                    "signalIds": [
+                      "SMOKE-A",
+                      "SMOKE-B"
+                    ]
+                  },
+                  "actions": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "delaySeconds": 0
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST：不作为任何法规触发条件"
+                }
+              ],
+              "scenarios": [
+                {
+                  "id": "F4",
+                  "name": "两信号合成测试",
+                  "activeSignalIds": [
+                    "SMOKE-A",
+                    "SMOKE-B"
+                  ],
+                  "expectedOutputs": [
+                    {
+                      "outputId": "PUMP",
+                      "state": "running",
+                      "maxDelaySeconds": 1
+                    }
+                  ],
+                  "source": "SYNTHETIC-TEST"
+                }
+              ]
+            },
+            "mapping": {
+              "outputId": "PUMP",
+              "runningState": "running",
+              "circuitId": "A",
+              "loadId": "A-load",
+              "source": "public synthetic input, no statutory or project values"
+            }
+          }
+        ]
+      },
+      "coverage": {
+        "declared": 4,
+        "complete": 3,
+        "passed": 3
+      },
+      "status": "blocked",
+      "rows": [
+        {
+          "id": "F1",
+          "status": "blocked",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "unknown"
+          },
+          "issues": [
+            {
+              "component": "electrical",
+              "reason": "unique dedicated load slot not found"
+            }
+          ],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 7241.442754374462,
+          "runningEnergyWh": 202.31243555147114,
+          "circuitCurrentA": null,
+          "circuitReceivingVoltageV": null
+        },
+        {
+          "id": "F2",
+          "status": "pass-given-inputs",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 9367.2609740814,
+          "runningEnergyWh": 282.73032118104106,
+          "circuitCurrentA": 16.900595765485537,
+          "circuitReceivingVoltageV": 398.06009318627173
+        },
+        {
+          "id": "F3",
+          "status": "pass-given-inputs",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 10981.91960445254,
+          "runningEnergyWh": 346.0756387064365,
+          "circuitCurrentA": 19.813794499529692,
+          "circuitReceivingVoltageV": 397.7472530766373
+        },
+        {
+          "id": "F4",
+          "status": "pass-given-inputs",
+          "statuses": {
+            "pump": "pass-given-inputs",
+            "control": "pass-given-inputs",
+            "electrical": "calculated"
+          },
+          "issues": [],
+          "command": {
+            "state": "running",
+            "commanded": true,
+            "delaySeconds": 0,
+            "expectedMaxDelaySeconds": 1,
+            "status": "pass-given-inputs"
+          },
+          "peakRunningW": 12008.310514709921,
+          "runningEnergyWh": 389.76832824498746,
+          "circuitCurrentA": 21.665629088063707,
+          "circuitReceivingVoltageV": 397.54838983777495
+        }
+      ],
+      "csv": "id,revisionId,status,complete,peakRunningW,runningEnergyWh,circuitCurrentA,circuitReceivingVoltageV,pump,control,electrical,issues\n\"F1\",\"synthetic-r1\",\"blocked\",false,7241.442754374462,202.31243555147114,,,\"pass-given-inputs\",\"pass-given-inputs\",\"unknown\",\"electrical: unique dedicated load slot not found\"\n\"F2\",\"synthetic-r1\",\"pass-given-inputs\",true,9367.2609740814,282.73032118104106,16.900595765485537,398.06009318627173,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\"\n\"F3\",\"synthetic-r1\",\"pass-given-inputs\",true,10981.91960445254,346.0756387064365,19.813794499529692,397.7472530766373,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\"\n\"F4\",\"synthetic-r1\",\"pass-given-inputs\",true,12008.310514709921,389.76832824498746,21.665629088063707,397.54838983777495,\"pass-given-inputs\",\"pass-given-inputs\",\"calculated\",\"\"\n"
+    }
+  ],
+  "limitations": [
+    "Independent alternative scenes, no cross-scene sum.",
+    "Electrical load assumes requested steady running even if the command fails; no physical start or power-limited hydraulic coupling.",
+    "Explicit aggregate pump/auxiliary power factor, no manufacturer inference.",
+    "Revision label only, no BIM digest, actual feedback, fault calculation or professional acceptance."
+  ]
+}
