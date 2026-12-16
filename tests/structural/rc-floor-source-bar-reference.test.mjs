@@ -11,13 +11,14 @@ import {runReviewedFloorFrame} from '../../dist/core/structural/floor-frame-hand
 import {buildReviewedFloorSourceBarReference,buildReviewedFloorSourceBarBatch} from '../../dist/core/structural-detailing/rc-floor-source-bar-reference.js';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
 const close=(a,b)=>assert.ok(Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(b)),a+' vs '+b);
-async function fixture(height,revision,span,diameter){
+async function fixture(height,revision,span,diameter,reviewMaterial=false){
  const p=createBimProject({id:'PUBLIC-BAR-REFERENCE',name:'Synthetic four-storey planar frame',floorCount:4,width:24,depth:20});
  p.revision=revision;p.levels.forEach((l,i)=>{l.elevation=i*height;l.height=height;});p.spaces=[];p.walls=[];p.openings=[];
  const objectIds=[],specs=new Map();
  const add=(id,category,i,a,b,from,to)=>{p.bim.elements.push({id,name:id,category,levelId:p.levels[i-1].id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:'Public synthetic frame',classification:null,properties:[],geometry:{kind:'segment',start:a,end:b,section:'rectangle',width:.3,height:.5,wallThickness:0}});objectIds.push(id);specs.set(id,[from,to]);};
  for(let i=1;i<=4;i++){for(let j=0;j<2;j++)add('C'+i+j,'column',i,[2+j*span,3,0],[2+j*span,3,height],'N'+(i-1)+j,'N'+i+j);add('B'+i,'beam',i,[2,3,height],[2+span,3,height],'N'+i+'0','N'+i+'1');}
  add('BRANCH','beam',2,[2+span/2,3,height],[2,3,2*height],'MID','N30');
+ if(reviewMaterial)p.bim.materials.push({id:"STEEL-REVIEW",name:"Synthetic trial steel",color:"#777777",density:7850,unitCost:null,carbonFactor:null,description:"Public test material only"});
  const workspace=createDesignProduction({project:normalizeBuildingProject(p)}),preview=await previewStructuralWorkflow(workspace,{objectIds}),building=workspace.project.buildings[0],groups=[];
  for(let i=0;i<=4;i++)for(let j=0;j<2;j++)groups.push({nodeId:'N'+i+j,position:[building.x+2+j*span,building.y+3,i*height],endpointIds:[],source:'Explicit synthetic rigid joint'});
  groups.push({nodeId:'MID',position:[building.x+2+span/2,building.y+3,2*height],endpointIds:[],source:'Explicit synthetic branch endpoint'});
@@ -490,5 +491,38 @@ test('four-storey same-version biaxial review package with missing geometry and 
   if(previous)await assert.rejects(()=>run(previous),/Stale/);previous=all;
   if(process.env.TA_BIAXIAL_PACKAGE_DIR){for(const f of q.files){const path=join(process.env.TA_BIAXIAL_PACKAGE_DIR,String(revision),f.name);await mkdir(join(path,'..'),{recursive:true});await writeFile(path,f.content);}}
   console.log('Biaxial review package evidence',JSON.stringify({revision,counts:q.counts,bindingSHA256:q.bindingSHA256,calculationBindingSHA256:q.binding.calculationBindingSHA256}));
+ }
+});
+
+import {buildFloorBiaxialReviewIfc} from '../../dist/core/structural-detailing/rc-floor-biaxial-review-ifc.js';
+import {exportBIMIFC,importBIMIFC} from '../../dist/core/bim-exchange.js';
+import {applyBimCommands} from '../../dist/core/bim-model.js';
+test('four-storey biaxial native IFC review copy: actual bars, material omissions and version binding',async()=>{
+ let previous;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment}=await fixture(height,revision,span,diameter,true);
+  engineering.loadCases[0].memberLoads[0].forcePerLength=[100,200,-1000];
+  const r=await runReviewedFloorFrame(workspace,review,engineering),expectedCalculationSHA256=await hashJSON(r.calculation),before=await hashJSON(workspace.project);
+  const all=r.audit.members.map(m=>({...structuredClone(assignment),memberId:m.id,objectId:m.objectId,expectedCalculationSHA256}));
+  delete all.find(a=>a.objectId==='B3').geometry;
+  const materials=all.filter(a=>a.objectId!=='B4').map(a=>({objectId:a.objectId,materialId:'STEEL-REVIEW',source:'Explicit synthetic steel only'}));
+  const run=(a=all,s=materials)=>buildFloorBiaxialReviewIfc(workspace,review,engineering,a,s),q=await run();
+  assert.equal(q.counts.sourceMembers,13);assert.equal(q.counts.exportedMembers,11,JSON.stringify(q.members.map(m=>[m.objectId,m.status])));assert.equal(q.counts.bars,44);
+  assert.equal(q.members.find(m=>m.objectId==='B3').status,'missing-preview-geometry');assert.equal(q.members.find(m=>m.objectId==='B4').status,'blocked-ifc-material');
+  assert.equal(q.members.find(m=>m.objectId==='B2').childIds.length,2);assert.equal(q.members.find(m=>m.objectId==='B2').barIds.length,4);
+  assert.equal(await hashJSON(workspace.project),before);assert.equal(q.binding.projectSHA256,before);assert.equal(await hashJSON(q.binding),q.bindingSHA256);
+  for(const k of ['engineeringApproved','readyForConstruction','quantityRelease','physicalBIMWriteback','fullLengthVerified','regulatoryComplianceChecked'])assert.equal(q[k],false);
+  const f=q.files.find(f=>f.name.endsWith('.ifc'));assert.equal(await sha256(f.content),f.sha256);
+  assert.equal((f.content.match(/=IFCREINFORCINGBAR\(/g)||[]).length,44);assert.equal((f.content.match(/=IFCRELASSIGNSTOPRODUCT\(/g)||[]).length,44);
+  const received=importBIMIFC(f.content);assert.equal(received.validation.status,'passed');assert.equal(await hashJSON(received.project),q.binding.reviewModelSHA256);
+  const bars=received.project.bim.elements.filter(e=>e.category==='rebar');assert.equal(bars.length,44);assert.equal(await hashJSON(bars),q.binding.candidatesSHA256);
+  for(const m of q.members){const host=workspace.project.bim.elements.find(e=>e.id===m.objectId);for(const barId of m.barIds){const b=bars.find(e=>e.id===barId);assert.equal(b.levelId,host.levelId);assert.equal(b.materialId,'STEEL-REVIEW');assert.equal(b.properties.find(p=>p.name==='HostId').value,host.id);assert.equal(b.properties.find(p=>p.name==='QuantityEligible').value,false);assert.equal(b.geometry.section,'circle');close(b.geometry.diameter,diameter/1000);const norm=v=>Math.hypot(...v);close(norm(b.geometry.end.map((x,i)=>x-b.geometry.start[i])),norm(host.geometry.end.map((x,i)=>x-host.geometry.start[i]))-.08);}}
+  const first=bars[0],edited=applyBimCommands(received.project,[{op:'update',collection:'elements',id:first.id,changes:{name:'Synthetic editable review bar'}}],{expectedRevision:received.project.revision});
+  const reopened=importBIMIFC(exportBIMIFC(edited,{createdAt:'2000-01-01T00:00:00.000Z'}));assert.equal(reopened.validation.status,'passed');assert.equal(reopened.project.bim.elements.find(e=>e.id===first.id).name,'Synthetic editable review bar');
+  const forged=f.content.replace(/(=IFCREINFORCINGBAR\([^\n]+),\.NOTDEFINED\.,\$\);/,'$1,.MAIN.,$);');assert.notEqual(forged,f.content);assert.equal(importBIMIFC(forged).validation.status,'rejected');
+  if(previous)await assert.rejects(()=>run(previous),/Stale/);previous=all;
+  await assert.rejects(()=>run(all,[...materials,materials[0]]),/Duplicate/);
+  if(process.env.TA_BIAXIAL_IFC_DIR){const dir=join(process.env.TA_BIAXIAL_IFC_DIR,String(revision));await mkdir(dir,{recursive:true});for(const v of q.files)await writeFile(join(dir,v.name),v.content);}
+  console.log('Biaxial IFC review evidence',JSON.stringify({revision,counts:q.counts,ifcBytes:Buffer.byteLength(f.content),entities:received.validation.entities,sha256:f.sha256,bindingSHA256:q.bindingSHA256,reviewModelSHA256:q.binding.reviewModelSHA256}));
  }
 });
