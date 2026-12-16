@@ -68,3 +68,54 @@ export async function buildFireWaterBimRoutes(raw){
  if(projectSHA256!==raw.expectedProjectSHA256)throw new RangeError('stale project');
  return {...assessFireWaterBimRoutes(project,raw.routes),association:{projectSHA256,inputSHA256:await hashJSON(raw)},sourceModelBound:true};
 }
+
+/** Orthographic projection of the actual mapped pipe centerlines, in world mm.
+ * This is not an installation section, pipe envelope or fabrication drawing. */
+import {exportProductionSheetDXF} from '../production-drawings.js';
+export function assessFireWaterBimDrawings(project,raw){
+ checkJSON(raw);plain(raw,['routes','projection'],'fire BIM drawing');
+ const axes={xy:[0,1],xz:[0,2],yz:[1,2]};
+ if(!Object.hasOwn(axes,raw.projection))throw new RangeError('explicit xy, xz or yz projection required');
+ const axis=axes[raw.projection],review=assessFireWaterBimRoutes(project,raw.routes);
+ const projectPoint=p=>axis.map(i=>p[i]*1000);
+ const rows=[],drawings=[],files=[...review.files];
+ const fmt=v=>v===null?'UNKNOWN':Number(v).toPrecision(7);
+ for(const [i,scene] of review.declaredReview.scenarioRows.entries()){
+  const scenarioId=scene.scenarioId,fileName='fire-bim-'+raw.projection+'-'+(i+1)+'.dxf',primitives=[];
+  const modelScene=review.modelReview?.scenarioRows.find(s=>s.scenarioId===scenarioId);
+  const computed=new Map((review.modelReview?.linkRows??[]).filter(l=>l.scenarioId===scenarioId).map(l=>[l.linkId,l]));
+  const label=(value,at,layer='TEXT')=>primitives.push({type:'text',value,at,size:75,layer});
+  let drawn=0,degenerate=0,blocked=0;
+  for(const route of review.routeRows){
+   const mapped=route.status==='mapped-straight-pipe';
+   const a=mapped?projectPoint(route.fromPositionM):null,b=mapped?projectPoint(route.toPositionM):null;
+   const hydraulic=computed.get(route.linkId);
+   const flowM3S=hydraulic?.flowM3S??null;
+   const status=!mapped?'blocked-route':Math.hypot(a[0]-b[0],a[1]-b[1])<1e-6?'point-projection':'drawn-centerline';
+   if(status==='drawn-centerline'){
+    drawn++;primitives.push({type:'line',a,b,layer:'SYSTEM'});
+    label(route.objectId+' Q(m3/s)='+fmt(flowM3S),[(a[0]+b[0])/2,(a[1]+b[1])/2+100],flowM3S===null?'NOTE':'TEXT');
+   }else if(status==='point-projection'){
+    degenerate++;primitives.push({type:'circle',center:a,radius:30,layer:'GEOMETRY'});
+    label(route.objectId+' POINT PROJECTION Q(m3/s)='+fmt(flowM3S),[a[0]+40,a[1]+80],'NOTE');
+   }else blocked++;
+   rows.push({scenarioId,fileName,linkId:route.linkId,objectId:route.objectId,projection:raw.projection,status,fromUMm:a?.[0]??null,fromVMm:a?.[1]??null,toUMm:b?.[0]??null,toVMm:b?.[1]??null,actualLengthM:route.actualLengthM,actualDiameterM:route.actualDiameterM,flowM3S,hydraulicState:hydraulic?.hydraulicState??'model-replay-blocked',issues:route.issues.join(';')});
+  }
+  const pts=primitives.flatMap(p=>p.type==='line'?[p.a,p.b]:p.type==='circle'?[p.center]:[]);
+  const x=pts.length?Math.min(...pts.map(p=>p[0])):0,y=pts.length?Math.max(...pts.map(p=>p[1]))+300:300;
+  label('BIM CENTERLINE '+raw.projection.toUpperCase()+' WORLD MM / '+scenarioId,[x,y],'NOTE');
+  label('NOT INSTALLATION SECTION / NOT FOR CONSTRUCTION',[x,y+120],'NOTE');
+  label('Lines '+drawn+'; point projections '+degenerate+'; blocked '+blocked+'; model hydraulics '+(modelScene?.hydraulicState??'UNKNOWN'),[x,y+240],'NOTE');
+  files.push({name:fileName,mime:'application/dxf',content:exportProductionSheetDXF({primitives})});
+  drawings.push({scenarioId,fileName,drawnCenterlineCount:drawn,pointProjectionCount:degenerate,blockedRouteCount:blocked,hydraulicState:modelScene?.hydraulicState??'model-replay-blocked'});
+ }
+ const keys=['scenarioId','fileName','linkId','objectId','projection','status','fromUMm','fromVMm','toUMm','toVMm','actualLengthM','actualDiameterM','flowM3S','hydraulicState','issues'];
+ files.push({name:'fire-bim-projection-register.csv',mime:'text/csv',content:csv([keys,...rows.map(r=>keys.map(k=>safe(r[k])))])});
+ return {schema:'tensorarchitect.fire-water-bim-drawings/1',projection:raw.projection,review,drawings,register:rows,files,status:review.status,sourceModelBound:false,engineeringApproved:false,readyForConstruction:false,limitations:['Orthographic centerline projection of mapped straight pipes, not physical envelopes, hidden-line removal, installation sections, fitting geometry or CAD receiving. Point symbols are drawing marks, not physical pipe cross-sections. No declared hydraulic fallback is presented as model-derived flow.']};
+}
+export async function buildFireWaterBimDrawings(raw){
+ checkJSON(raw);plain(raw,['project','expectedProjectSHA256','drawing'],'fire BIM drawing production input');
+ const project=normalizeBuildingProject(raw.project),projectSHA256=await hashJSON(project);
+ if(projectSHA256!==raw.expectedProjectSHA256)throw new RangeError('stale project');
+ return {...assessFireWaterBimDrawings(project,raw.drawing),association:{projectSHA256,inputSHA256:await hashJSON(raw)},sourceModelBound:true};
+}
