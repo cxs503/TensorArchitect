@@ -184,6 +184,49 @@ const [model,ifc,out,dxf]=process.argv.slice(1);const p=normalizeBuildingProject
                 else:pairs[0].write_bytes(original+b'\n')
                 target=root/defect;bp=write('bad.json',bad)
                 self.assertNotEqual(run(target,bp,digest).returncode,0,defect);self.assertFalse(target.exists(),defect);pairs[0].write_bytes(original)
+            # Controlled revision: edit actual CAD, retain identities and other floor.
+            revised_doc=ezdxf.readfile(pairs[0]);block=revised_doc.blocks.get('ROOM')
+            for entity in block:
+                if entity.dxftype()=='LWPOLYLINE':
+                    entity.set_points([(x+1 if x>=6 else x,y) for x,y in entity.get_points('xy')],format='xy')
+                elif entity.dxftype()=='LINE':
+                    for attr in ('start','end'):
+                        x,y,z=getattr(entity.dxf,attr)
+                        if x>=6:setattr(entity.dxf,attr,(x+1,y,z))
+            revision_source=root/'revision.dxf';revised_doc.saveas(revision_source,fmt='bin')
+            self.assertFalse(ezdxf.readfile(revision_source).audit().errors)
+            binding={'sourceSHA256':sha(revision_source),'unitEvidenceSHA256':None}
+            def rebind(name,filename):
+                return write('revision-'+name+'.json',{**json.loads((root/filename).read_text()),**binding})
+            rp0=rebind('plane','0-plane.json');binding['projectionEvidenceSHA256']=sha(rp0)
+            rs=rebind('room','0-room.json');binding['boundarySelectionSHA256']=sha(rs)
+            rw=rebind('wall','0-wall.json');binding['wallSelectionSHA256']=sha(rw)
+            ro=rebind('op','0-op.json')
+            rr=write('revision-report.json',review.inspect(revision_source,rs,sha(rs),rp0,sha(rp0),rw,sha(rw),ro,sha(ro)))
+            rev=json.loads(json.dumps(admission));rev.update(projectSHA256=sha(out/'model.json'),projectRevision=model['revision'],revisionOfSourceMapSHA256=map_hash)
+            rev['floors']=rev['floors'][:1];rev['floors'][0].update(sourceSHA256=sha(revision_source),reportSHA256=sha(rr))
+            def revise(target,decision=rev,digest=map_hash):
+                p=write('revision-admission.json',decision)
+                return subprocess.run(['node',str(CLI),'--revise',str(out),digest,str(p),sha(p),str(target),str(revision_source),str(rr)],cwd=ROOT,capture_output=True,text=True)
+            updated=root/'revision-delivery';result=revise(updated)
+            self.assertEqual(result.returncode,0,result.stderr)
+            newmap=json.loads((updated/'source-map.json').read_text())
+            self.assertEqual(newmap['revisionOfSourceMapSHA256'],map_hash)
+            self.assertEqual({v['objectId'] for v in newmap['mapping']},{v['objectId'] for v in manifest['mapping'] if v['levelId']==base['levels'][0]['id']})
+            quantities=json.loads((updated/'admitted-quantities.json').read_text())
+            self.assertAlmostEqual(next(v for v in quantities['rows'] if v['id']=='F0-R')['area'],28)
+            self.assertEqual(sha(out/'source-map.json'),map_hash)
+            newmodel=json.loads((updated/'model.json').read_text())
+            self.assertEqual(newmodel['revision'],model['revision']+1)
+            for collection in ('rooms','walls','openings','nodes'):
+                self.assertEqual([v for v in model['bim']['authoring'][collection] if v['id'].startswith('F1-')],[v for v in newmodel['bim']['authoring'][collection] if v['id'].startswith('F1-')])
+            for target in updated.glob('*.dxf'):self.assertFalse(ezdxf.readfile(target).audit().errors)
+            wrong=json.loads(json.dumps(rev));wrong['floors'][0]['room']['id']='NEW-ROOM'
+            self.assertNotEqual(revise(root/'wrong-id',wrong).returncode,0);self.assertFalse((root/'wrong-id').exists())
+            self.assertNotEqual(revise(root/'wrong-digest',digest='0'*64).returncode,0)
+            verify_revision=subprocess.run(['node',str(CLI),'--verify-revision',str(out),map_hash,str(updated),sha(updated/'source-map.json')],cwd=ROOT,capture_output=True,text=True)
+            self.assertEqual(verify_revision.returncode,0,verify_revision.stderr)
+            print('Controlled CAD revision: room 24 -> 28 m2, stable 6 target IDs, 6 other-floor objects retained, IFC/CSV/DXF receipt verified')
             # Recompute the actual source report with a competing host/door; the
             # previously admissible selected door must no longer reach BIM.
             original_source=pairs[0];original_report=pairs[1]

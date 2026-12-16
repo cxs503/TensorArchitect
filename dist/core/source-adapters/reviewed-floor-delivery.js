@@ -78,11 +78,19 @@ function wallAxis(row){
  * Admission is an operator decision, not a signature or a replacement for source review.
  * Local UV -> building-local XY is explicit translation only; rooms retain independent profiles.
  */
-export async function deliverReviewedFloors(projectText,admissionText,admissionSHA256,inputs){
+export async function deliverReviewedFloors(projectText,admissionText,admissionSHA256,inputs,previousMapText=null){
   await sha(admissionText,admissionSHA256,'Admission');
   const admission=checkJSON(JSON.parse(admissionText)),project=normalizeBuildingProject(checkJSON(JSON.parse(projectText)));
   const shared=Object.hasOwn(admission,'sharedWallMode');
-  fields(admission,'projectSHA256 projectId projectRevision reference floors'+(shared?' sharedWallMode':''));
+  const revising=Object.hasOwn(admission,'revisionOfSourceMapSHA256');
+  fields(admission,'projectSHA256 projectId projectRevision reference floors'+(shared?' sharedWallMode':'')+(revising?' revisionOfSourceMapSHA256':''));
+  let prior=null;
+  if(revising){
+    require(!shared&&admission.floors?.length===1&&typeof previousMapText==='string','Revision requires one reviewed floor and previous receipt');
+    await sha(previousMapText,admission.revisionOfSourceMapSHA256,'Previous source map');
+    prior=checkJSON(JSON.parse(previousMapText));
+    require(prior.engineeringApproved===false&&prior.projectId===project.id&&prior.projectRevision===project.revision&&prior.modelSHA256===admission.projectSHA256&&Array.isArray(prior.mapping)&&!prior.sharedWallMode,'Revision base receipt mismatch');
+  }else require(previousMapText===null,'Unexpected previous receipt');
   require(!shared||admission.sharedWallMode==='opposite-source-pairs-v1','Unknown shared-wall admission mode');
   await sha(projectText,admission.projectSHA256,'Current project');
   require(project.bim&&admission.projectId===project.id&&admission.projectRevision===project.revision&&text(admission.reference),'Current BIM identity or admission reference missing');
@@ -103,7 +111,7 @@ export async function deliverReviewedFloors(projectText,admissionText,admissionS
     if(group)require(shared&&same(group.frame,frame),'Repeated level requires explicit shared mode and identical source/frame/placement');
     else{group={frame,rooms:[],walls:new Map(),wallPaths:new Set(),openings:new Map(),jambPaths:new Set()};levels.set(level.id,group);}
     const place=p=>{require(point(p),'Invalid UV');const q=p.map((v,j)=>v+f.translation[j]);require(q[0]>=0&&q[1]>=0&&q[0]<=building.width&&q[1]<=building.depth,'Admitted geometry outside building envelope');return q;};
-    require(![...project.walls,...project.spaces,...(project.bim.authoring?.walls??[]),...(project.bim.authoring?.rooms??[]),...project.bim.elements.filter(e=>['wall','space','door','window'].includes(e.category))].some(o=>o.levelId===level.id),'Target floor already contains architectural geometry; reconcile before admission');
+    require(revising||![...project.walls,...project.spaces,...(project.bim.authoring?.walls??[]),...(project.bim.authoring?.rooms??[]),...project.bim.elements.filter(e=>['wall','space','door','window'].includes(e.category))].some(o=>o.levelId===level.id),'Target floor already contains architectural geometry; reconcile before admission');
     const bind={levelId:level.id,sourceSHA256:f.sourceSHA256,reportSHA256:f.reportSHA256,unitEvidenceSHA256:r.unitEvidenceSHA256,projectionEvidenceSHA256:r.projectionEvidenceSHA256,boundarySelectionSHA256:r.boundarySelectionSHA256,wallSelectionSHA256:r.wallSelectionSHA256,openingSelectionSHA256:r.openingSelectionSHA256,placementReference:f.reference,translation:f.translation};
     fields(f.room,'id name kind reference');require(text(f.room.name)&&text(f.room.reference)&&text(f.room.kind),'Room decision missing');
     const profile=room.profile.map(place),holes=room.holes.map(h=>h.map(place));
@@ -175,7 +183,35 @@ export async function deliverReviewedFloors(projectText,admissionText,admissionS
     }
     omissions.push({...bind,...(shared?{roomId:f.room.id}:{}),walls:rw.wallRecords.filter(x=>!hosts.has(key(x.linePaths))).map(x=>({linePaths:x.linePaths,reason:'not admitted'})),openings:r.openingRecords.filter(x=>!selectedOpenings.has(key(x.jambLinePaths))).map(x=>({jambLinePaths:x.jambLinePaths,status:x.status,reason:'not admitted'})),sourceOmissions:room.sourceOmissions,unselectedBoundaryGeometry:room.selectionScope.unselectedGeometry});
   }
+  if(revising){
+    const levelId=admission.floors[0].levelId,old=prior.mapping.filter(m=>m.levelId===levelId),ids=new Set(old.map(m=>m.objectId));
+    require(ids.size===old.length&&ids.size===mapping.length&&mapping.every(m=>{
+      const p=old.find(x=>x.objectId===m.objectId);
+      return p&&p.category===m.category&&p.hostId===m.hostId&&same(p.sourcePaths,m.sourcePaths)&&same(p.translation,m.translation);
+    }),'Revision requires identical reviewed floor identities, host, placement and source paths');
+    const a=project.bim.authoring,before=listBimObjects(project);
+    require(a&&before.filter(o=>o.levelId===levelId).every(o=>ids.has(o.id))&&before.filter(o=>ids.has(o.id)).length===ids.size,'Revision floor contains unbound geometry');
+    const controlled=new Set(commands.map(c=>c.value.id));
+    const refs=(v)=>typeof v==='string'?controlled.has(v):v&&typeof v==='object'&&Object.values(v).some(refs);
+    for(const [collection,items] of Object.entries(a))if(Array.isArray(items))for(const item of items){
+      if(!controlled.has(item.id))require(!refs(item),'Revision affects external authoring dependency');
+    }
+    require(![...project.walls,...project.spaces,...project.openings,...project.bim.elements].some(refs),'Revision affects external model dependency');
+    for(const c of commands){
+      const {id,...changes}=c.value,previous=a[c.collection].find(v=>v.id===id);
+      require(previous&&!previous.locked,'Revision object missing or locked');
+      if(c.collection==='nodes')require(previous.buildingId===changes.buildingId&&!previous.gridXId&&!previous.gridYId,'Revision node has an external grid or building binding');
+      if(c.collection==='walls')require(previous.startNodeId===changes.startNodeId&&previous.endNodeId===changes.endNodeId&&previous.levelId===levelId,'Revision wall topology changed');
+      if(c.collection==='rooms')require(previous.levelId===levelId&&!previous.boundary.length&&!previous.holeBoundaries.length&&!previous.extraHoles.length,'Revision room is not an independent reviewed profile');
+      if(c.collection==='openings')require(previous.wallId===changes.wallId&&previous.kind===changes.kind,'Revision opening host/category changed');
+      c.op='update';c.id=id;c.changes=changes;delete c.value;
+    }
+  }
   const model=applyAuthoringCommands(project,commands,{expectedRevision:project.revision});
+  if(revising){
+    const revisedIds=new Set(mapping.map(m=>m.objectId)),before=listBimObjects(project),after=new Map(listBimObjects(model).map(o=>[o.id,o]));
+    require(after.size===before.length&&before.every(o=>after.has(o.id)&&(revisedIds.has(o.id)||same(o,after.get(o.id)))),'Revision changes unrelated model object');
+  }
   const ids=new Set(mapping.map(m=>m.objectId)),allObjects=listBimObjects(model),objects=allObjects.filter(o=>ids.has(o.id));
   require(objects.length===ids.size&&objects.every(o=>o.faces.length&&o.bounds),'Native geometry missing');
   // Explicitly unadmitted floors may have no geometry yet. Retain their
@@ -201,7 +237,7 @@ export async function deliverReviewedFloors(projectText,admissionText,admissionS
   const modelText=JSON.stringify(model,null,2)+'\n',report=bimQuantities(model,{objectIds:[...ids]});
   const files=[{name:'model.json',content:modelText},{name:'model.ifc',content:exportBIMIFC(model)},{name:'objects.csv',content:exportBimScheduleCSV(model)},{name:'quantities.csv',content:exportBimQuantitiesCSV(model)},{name:'admitted-quantities.json',content:JSON.stringify(report,null,2)+'\n'},...drawings.files];
   validateFileNames(files);
-  const manifest={projectId:model.id,projectRevision:model.revision,baseProjectSHA256:admission.projectSHA256,admissionSHA256,reference:admission.reference,...(shared?{sharedWallMode:admission.sharedWallMode}:{}),modelSHA256:await sha256(modelText),mapping,omissions,floorCoverage,unassignedOtherModelObjectIds,...(drawingOmissions.length?{drawingOmissions}:{}),engineeringApproved:false,limits:['Selected geometry only; no complete floor/building coverage claimed.','Rooms are independent editable profiles, not associative wall rings; changed geometry requires review.','No inferred grids, slab, joint, column, material, price, code or whole-system approval. Existing project objects remain in the full-model IFC/CAD/CSV; admission requires previously unmodeled architectural target floors. Other model objects are not source-admitted by this run; previous source maps are not automatically revalidated.',...(shared?['Only explicit opposite full source-face pairs in one reviewed frame share identity; convex non-overlapping room profiles, no inferred adjacency or joint trimming. Multiple reviewBindings retain both decisions; unselected candidates remain unresolved.']:[])],files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
+  const manifest={projectId:model.id,projectRevision:model.revision,baseProjectSHA256:admission.projectSHA256,admissionSHA256,reference:admission.reference,...(revising?{revisionOfSourceMapSHA256:admission.revisionOfSourceMapSHA256}:{}),...(shared?{sharedWallMode:admission.sharedWallMode}:{}),modelSHA256:await sha256(modelText),mapping,omissions,floorCoverage,unassignedOtherModelObjectIds,...(drawingOmissions.length?{drawingOmissions}:{}),engineeringApproved:false,limits:['Selected geometry only; no complete floor/building coverage claimed.','Rooms are independent editable profiles, not associative wall rings; changed geometry requires review.','No inferred grids, slab, joint, column, material, price, code or whole-system approval. Other model objects are not source-admitted by this run; previous source maps are not automatically revalidated.',...(revising?['Controlled same-identity floor revision; no approval or cross-discipline acceptance inherited.']:['Admission requires previously unmodeled architectural target floors.']),...(shared?['Only explicit opposite full source-face pairs in one reviewed frame share identity; convex non-overlapping room profiles, no inferred adjacency or joint trimming. Multiple reviewBindings retain both decisions; unselected candidates remain unresolved.']:[])],files:await Promise.all(files.map(async f=>({name:f.name,sha256:await sha256(f.content)})))};
   files.push({name:'source-map.json',content:JSON.stringify(manifest,null,2)+'\n'});
   return {model,files,manifest};
 }
