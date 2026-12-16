@@ -1,0 +1,3494 @@
+{
+  "date": "2026-12-16",
+  "syntheticOnly": true,
+  "base": "82795e4ed119bc0fa436d2be17856e965d4f25c2",
+  "execution": "Isolated V8 synchronous actual production source and actual existing solver/geometry/batch; imports resolved from fixed base; unused TextEncoder initialization omitted; Node and async version binding not executed. First runner failed to strip ESM imports; corrected loader only.",
+  "assertions": [
+    "branch sum",
+    "local sum",
+    "outlets counted once",
+    "mass ledger",
+    "independent half-full capacity",
+    "normal trunk",
+    "peak trunk demand",
+    "peak no invented depth",
+    "diameter revision",
+    "capacity revision reference",
+    "missing inflow propagates",
+    "independent branches continue",
+    "no partial discharge as complete",
+    "geometry mismatch",
+    "mismatch propagates",
+    "unrelated branch solved",
+    "duplicate/split rejection",
+    "cycle rejection",
+    "editable node ledger rows",
+    "no approval"
+  ],
+  "results": {
+    "referenceCapacityM3s": 0.01639922008282553,
+    "normalDemandM3s": 0.011,
+    "peakDemandM3s": 0.02,
+    "normalOutletM3s": 0.013,
+    "peakOutletM3s": 0.022,
+    "revisedCapacityM3s": 0.02666693999834773,
+    "fixture": {
+      "project": {
+        "buildings": [
+          {
+            "id": "B",
+            "x": 10,
+            "y": 20
+          }
+        ],
+        "levels": [
+          {
+            "id": "L1",
+            "buildingId": "B",
+            "elevation": 0
+          },
+          {
+            "id": "L2",
+            "buildingId": "B",
+            "elevation": 3.6
+          },
+          {
+            "id": "L3",
+            "buildingId": "B",
+            "elevation": 7.2
+          },
+          {
+            "id": "L4",
+            "buildingId": "B",
+            "elevation": 10.8
+          }
+        ],
+        "bim": {
+          "systems": [
+            {
+              "id": "D",
+              "discipline": "plumbing"
+            }
+          ],
+          "elements": [
+            {
+              "id": "P1",
+              "levelId": "L4",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  0,
+                  0.09999999999999964
+                ],
+                "end": [
+                  10,
+                  2,
+                  0
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "P2",
+              "levelId": "L3",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  4,
+                  3.7
+                ],
+                "end": [
+                  10,
+                  2,
+                  3.6000000000000005
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "P3",
+              "levelId": "L2",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  10,
+                  2,
+                  7.200000000000001
+                ],
+                "end": [
+                  20,
+                  2,
+                  7.1
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "P4",
+              "levelId": "L1",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  10,
+                  3.7
+                ],
+                "end": [
+                  10,
+                  10,
+                  3.6
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            }
+          ]
+        }
+      },
+      "topology": {
+        "source": "Public synthetic assumptions, not engineering acceptance",
+        "endpointToleranceM": 0.000001,
+        "nodes": [
+          {
+            "nodeId": "A",
+            "positionM": [
+              10,
+              20,
+              10.9
+            ],
+            "buildingId": "B",
+            "kind": "junction",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "B",
+            "positionM": [
+              10,
+              24,
+              10.9
+            ],
+            "buildingId": "B",
+            "kind": "junction",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "J",
+            "positionM": [
+              20,
+              22,
+              10.8
+            ],
+            "buildingId": "B",
+            "kind": "junction",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "O",
+            "positionM": [
+              30,
+              22,
+              10.7
+            ],
+            "buildingId": "B",
+            "kind": "outlet",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "C",
+            "positionM": [
+              10,
+              30,
+              3.7
+            ],
+            "buildingId": "B",
+            "kind": "junction",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "P",
+            "positionM": [
+              20,
+              30,
+              3.6
+            ],
+            "buildingId": "B",
+            "kind": "outlet",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          }
+        ],
+        "pipes": [
+          {
+            "objectId": "P1",
+            "from": "A",
+            "to": "J",
+            "direction": "start-to-end",
+            "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+            "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P2",
+            "from": "B",
+            "to": "J",
+            "direction": "start-to-end",
+            "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+            "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P3",
+            "from": "J",
+            "to": "O",
+            "direction": "start-to-end",
+            "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+            "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P4",
+            "from": "C",
+            "to": "P",
+            "direction": "start-to-end",
+            "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+            "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+          }
+        ]
+      },
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "inflows": [
+            {
+              "nodeId": "A",
+              "flowM3s": 0.005,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "B",
+              "flowM3s": 0.006,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "J",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "O",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "C",
+              "flowM3s": 0.002,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "P",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            }
+          ],
+          "hydraulics": [
+            {
+              "objectId": "P1",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P2",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P3",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P4",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            }
+          ]
+        },
+        {
+          "conditionId": "peak",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "inflows": [
+            {
+              "nodeId": "A",
+              "flowM3s": 0.01,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "B",
+              "flowM3s": 0.01,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "J",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "O",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "C",
+              "flowM3s": 0.002,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "P",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            }
+          ],
+          "hydraulics": [
+            {
+              "objectId": "P1",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P2",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P3",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P4",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            }
+          ]
+        }
+      ]
+    },
+    "result": {
+      "topologySource": "Public synthetic assumptions, not engineering acceptance",
+      "endpointToleranceM": 0.000001,
+      "ledgers": [
+        {
+          "conditionId": "normal",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "nodes": [
+            {
+              "nodeId": "A",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                20,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.005,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.005,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "B",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                24,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.006,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.006,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "C",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                30,
+                3.7
+              ],
+              "kind": "junction",
+              "localM3s": 0.002,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "J",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                22,
+                10.8
+              ],
+              "kind": "junction",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.011,
+              "designThroughM3s": 0.011,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "P",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                30,
+                3.6
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.002,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "O",
+              "buildingId": "B",
+              "positionM": [
+                30,
+                22,
+                10.7
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.011,
+              "designThroughM3s": 0.011,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            }
+          ],
+          "pipes": [
+            {
+              "objectId": "P1",
+              "from": "A",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": 0.005
+            },
+            {
+              "objectId": "P2",
+              "from": "B",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": 0.006
+            },
+            {
+              "objectId": "P4",
+              "from": "C",
+              "to": "P",
+              "geometryIssue": null,
+              "designDemandM3s": 0.002
+            },
+            {
+              "objectId": "P3",
+              "from": "J",
+              "to": "O",
+              "geometryIssue": null,
+              "designDemandM3s": 0.011
+            }
+          ],
+          "outlets": [
+            {
+              "nodeId": "P",
+              "designDischargeM3s": 0.002
+            },
+            {
+              "nodeId": "O",
+              "designDischargeM3s": 0.011
+            }
+          ],
+          "totalLocalM3s": 0.013,
+          "totalOutletM3s": 0.013,
+          "globalDemandResidualM3s": 0
+        },
+        {
+          "conditionId": "peak",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "nodes": [
+            {
+              "nodeId": "A",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                20,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.01,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.01,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "B",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                24,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.01,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.01,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "C",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                30,
+                3.7
+              ],
+              "kind": "junction",
+              "localM3s": 0.002,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "J",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                22,
+                10.8
+              ],
+              "kind": "junction",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.02,
+              "designThroughM3s": 0.02,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "P",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                30,
+                3.6
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.002,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "O",
+              "buildingId": "B",
+              "positionM": [
+                30,
+                22,
+                10.7
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.02,
+              "designThroughM3s": 0.02,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            }
+          ],
+          "pipes": [
+            {
+              "objectId": "P1",
+              "from": "A",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": 0.01
+            },
+            {
+              "objectId": "P2",
+              "from": "B",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": 0.01
+            },
+            {
+              "objectId": "P4",
+              "from": "C",
+              "to": "P",
+              "geometryIssue": null,
+              "designDemandM3s": 0.002
+            },
+            {
+              "objectId": "P3",
+              "from": "J",
+              "to": "O",
+              "geometryIssue": null,
+              "designDemandM3s": 0.02
+            }
+          ],
+          "outlets": [
+            {
+              "nodeId": "P",
+              "designDischargeM3s": 0.002
+            },
+            {
+              "nodeId": "O",
+              "designDischargeM3s": 0.02
+            }
+          ],
+          "totalLocalM3s": 0.022,
+          "totalOutletM3s": 0.022,
+          "globalDemandResidualM3s": 0
+        }
+      ],
+      "batch": {
+        "conditions": [
+          {
+            "conditionId": "normal",
+            "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+            "rows": [
+              {
+                "objectId": "P1",
+                "systemId": "D",
+                "levelId": "L4",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.005,
+                "capacityM3s": 0.016239208558861556,
+                "depthM": 0.05304414092825027,
+                "velocityMs": 0.7491403557013281,
+                "fillRatio": 0.26522070464125136,
+                "flowResidualM3s": 4.297430467037344e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  20,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P1",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.005,
+                  "demandSource": "Declared topology normal node A; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P2",
+                "systemId": "D",
+                "levelId": "L3",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.006,
+                "capacityM3s": 0.016239208558861556,
+                "depthM": 0.05822358928053291,
+                "velocityMs": 0.7892125745123186,
+                "fillRatio": 0.29111794640266453,
+                "flowResidualM3s": 2.589334996416781e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  24,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P2",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.006,
+                  "demandSource": "Declared topology normal node B; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P3",
+                "systemId": "D",
+                "levelId": "L2",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.011,
+                "capacityM3s": 0.01639922008282566,
+                "depthM": 0.07979140165407445,
+                "velocityMs": 0.9406594061504053,
+                "fillRatio": 0.39895700827037217,
+                "flowResidualM3s": -7.127631818093505e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "downstreamCenterM": [
+                  30,
+                  22,
+                  10.7
+                ],
+                "slope": 0.010000000000000142,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P3",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.011,
+                  "demandSource": "Declared topology normal node J; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P4",
+                "systemId": "D",
+                "levelId": "L1",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.002,
+                "capacityM3s": 0.016399220082825548,
+                "depthM": 0.03349348608498986,
+                "velocityMs": 0.5771100006839663,
+                "fillRatio": 0.16746743042494927,
+                "flowResidualM3s": 6.80488651538802e-15,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  30,
+                  3.7
+                ],
+                "downstreamCenterM": [
+                  20,
+                  30,
+                  3.6
+                ],
+                "slope": 0.010000000000000009,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P4",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.002,
+                  "demandSource": "Declared topology normal node C; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              }
+            ],
+            "coverage": {
+              "expectedPipeObjects": 4,
+              "declaredGravity": 4,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 4,
+              "capacityExceeded": 0,
+              "blocked": 0
+            },
+            "levels": [
+              {
+                "levelId": "L1",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L2",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L3",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L4",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              }
+            ]
+          },
+          {
+            "conditionId": "peak",
+            "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+            "rows": [
+              {
+                "objectId": "P1",
+                "systemId": "D",
+                "levelId": "L4",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.01,
+                "capacityM3s": 0.016239208558861556,
+                "depthM": 0.07616998553348822,
+                "velocityMs": 0.9101284206046346,
+                "fillRatio": 0.3808499276674411,
+                "flowResidualM3s": -1.466361754243195e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  20,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P1",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.01,
+                  "demandSource": "Declared topology peak node A; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P2",
+                "systemId": "D",
+                "levelId": "L3",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.01,
+                "capacityM3s": 0.016239208558861556,
+                "depthM": 0.07616998553348822,
+                "velocityMs": 0.9101284206046346,
+                "fillRatio": 0.3808499276674411,
+                "flowResidualM3s": -1.466361754243195e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  24,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P2",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.01,
+                  "demandSource": "Declared topology peak node B; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P3",
+                "systemId": "D",
+                "levelId": "L2",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "capacity-exceeded",
+                "issues": [],
+                "demandM3s": 0.02,
+                "capacityM3s": 0.01639922008282566,
+                "depthM": null,
+                "velocityMs": null,
+                "fillRatio": null,
+                "flowResidualM3s": null,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "downstreamCenterM": [
+                  30,
+                  22,
+                  10.7
+                ],
+                "slope": 0.010000000000000142,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P3",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.02,
+                  "demandSource": "Declared topology peak node J; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P4",
+                "systemId": "D",
+                "levelId": "L1",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.002,
+                "capacityM3s": 0.016399220082825548,
+                "depthM": 0.03349348608498986,
+                "velocityMs": 0.5771100006839663,
+                "fillRatio": 0.16746743042494927,
+                "flowResidualM3s": 6.80488651538802e-15,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  30,
+                  3.7
+                ],
+                "downstreamCenterM": [
+                  20,
+                  30,
+                  3.6
+                ],
+                "slope": 0.010000000000000009,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P4",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.002,
+                  "demandSource": "Declared topology peak node C; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              }
+            ],
+            "coverage": {
+              "expectedPipeObjects": 4,
+              "declaredGravity": 4,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 3,
+              "capacityExceeded": 1,
+              "blocked": 0
+            },
+            "levels": [
+              {
+                "levelId": "L1",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L2",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 0,
+                "capacityExceeded": 1,
+                "blocked": 0
+              },
+              {
+                "levelId": "L3",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L4",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              }
+            ]
+          }
+        ],
+        "outsideScopePipeIds": [],
+        "engineeringApproved": false,
+        "readyForConstruction": false,
+        "limitations": [
+          "Per-pipe steady uniform circular Manning calculation only; no inferred service or network topology, no summation of serial pipe demands as building discharge, no junction/backwater/ventilation, fittings, actual downstream boundary, code or installation approval. Unknown-system pipes remain visible; known non-plumbing systems are outside scope."
+        ]
+      },
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Explicit acyclic single-outgoing topology only; design demand, not actual discharge. Node residual is bookkeeping, not a solved hydraulic junction equation. No vertical stack hydraulics, junction losses, surcharge/backwater, vent, outlet capacity or statutory checks. Unmapped plumbing pipes remain visible in batch coverage."
+      ]
+    },
+    "missing": {
+      "topologySource": "Public synthetic assumptions, not engineering acceptance",
+      "endpointToleranceM": 0.000001,
+      "ledgers": [
+        {
+          "conditionId": "normal",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "nodes": [
+            {
+              "nodeId": "A",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                20,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.005,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.005,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "B",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                24,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": null,
+              "localSource": null,
+              "upstreamM3s": 0,
+              "designThroughM3s": null,
+              "blockedUpstream": [],
+              "issues": [
+                "missing-or-invalid-local-inflow"
+              ],
+              "demandBalanceResidualM3s": null
+            },
+            {
+              "nodeId": "C",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                30,
+                3.7
+              ],
+              "kind": "junction",
+              "localM3s": 0.002,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "J",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                22,
+                10.8
+              ],
+              "kind": "junction",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": null,
+              "designThroughM3s": null,
+              "blockedUpstream": [
+                "P2"
+              ],
+              "issues": [],
+              "demandBalanceResidualM3s": null
+            },
+            {
+              "nodeId": "P",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                30,
+                3.6
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.002,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "O",
+              "buildingId": "B",
+              "positionM": [
+                30,
+                22,
+                10.7
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": null,
+              "designThroughM3s": null,
+              "blockedUpstream": [
+                "P3"
+              ],
+              "issues": [],
+              "demandBalanceResidualM3s": null
+            }
+          ],
+          "pipes": [
+            {
+              "objectId": "P1",
+              "from": "A",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": 0.005
+            },
+            {
+              "objectId": "P2",
+              "from": "B",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": null
+            },
+            {
+              "objectId": "P4",
+              "from": "C",
+              "to": "P",
+              "geometryIssue": null,
+              "designDemandM3s": 0.002
+            },
+            {
+              "objectId": "P3",
+              "from": "J",
+              "to": "O",
+              "geometryIssue": null,
+              "designDemandM3s": null
+            }
+          ],
+          "outlets": [
+            {
+              "nodeId": "P",
+              "designDischargeM3s": 0.002
+            },
+            {
+              "nodeId": "O",
+              "designDischargeM3s": null
+            }
+          ],
+          "totalLocalM3s": null,
+          "totalOutletM3s": null,
+          "globalDemandResidualM3s": null
+        },
+        {
+          "conditionId": "peak",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "nodes": [
+            {
+              "nodeId": "A",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                20,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.01,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.01,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "B",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                24,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.01,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.01,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "C",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                30,
+                3.7
+              ],
+              "kind": "junction",
+              "localM3s": 0.002,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "J",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                22,
+                10.8
+              ],
+              "kind": "junction",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.02,
+              "designThroughM3s": 0.02,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "P",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                30,
+                3.6
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.002,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "O",
+              "buildingId": "B",
+              "positionM": [
+                30,
+                22,
+                10.7
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.02,
+              "designThroughM3s": 0.02,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            }
+          ],
+          "pipes": [
+            {
+              "objectId": "P1",
+              "from": "A",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": 0.01
+            },
+            {
+              "objectId": "P2",
+              "from": "B",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": 0.01
+            },
+            {
+              "objectId": "P4",
+              "from": "C",
+              "to": "P",
+              "geometryIssue": null,
+              "designDemandM3s": 0.002
+            },
+            {
+              "objectId": "P3",
+              "from": "J",
+              "to": "O",
+              "geometryIssue": null,
+              "designDemandM3s": 0.02
+            }
+          ],
+          "outlets": [
+            {
+              "nodeId": "P",
+              "designDischargeM3s": 0.002
+            },
+            {
+              "nodeId": "O",
+              "designDischargeM3s": 0.02
+            }
+          ],
+          "totalLocalM3s": 0.022,
+          "totalOutletM3s": 0.022,
+          "globalDemandResidualM3s": 0
+        }
+      ],
+      "batch": {
+        "conditions": [
+          {
+            "conditionId": "normal",
+            "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+            "rows": [
+              {
+                "objectId": "P1",
+                "systemId": "D",
+                "levelId": "L4",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.005,
+                "capacityM3s": 0.016239208558861556,
+                "depthM": 0.05304414092825027,
+                "velocityMs": 0.7491403557013281,
+                "fillRatio": 0.26522070464125136,
+                "flowResidualM3s": 4.297430467037344e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  20,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P1",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.005,
+                  "demandSource": "Declared topology normal node A; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P2",
+                "systemId": "D",
+                "levelId": "L3",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "blocked-input",
+                "issues": [
+                  "missing:demandM3s"
+                ],
+                "demandM3s": null,
+                "capacityM3s": null,
+                "depthM": null,
+                "velocityMs": null,
+                "fillRatio": null,
+                "flowResidualM3s": null,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  24,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P2",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": null,
+                  "demandSource": "Declared topology normal node B; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P3",
+                "systemId": "D",
+                "levelId": "L2",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "blocked-input",
+                "issues": [
+                  "missing:demandM3s"
+                ],
+                "demandM3s": null,
+                "capacityM3s": null,
+                "depthM": null,
+                "velocityMs": null,
+                "fillRatio": null,
+                "flowResidualM3s": null,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "downstreamCenterM": [
+                  30,
+                  22,
+                  10.7
+                ],
+                "slope": 0.010000000000000142,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P3",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": null,
+                  "demandSource": "Declared topology normal node J; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P4",
+                "systemId": "D",
+                "levelId": "L1",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.002,
+                "capacityM3s": 0.016399220082825548,
+                "depthM": 0.03349348608498986,
+                "velocityMs": 0.5771100006839663,
+                "fillRatio": 0.16746743042494927,
+                "flowResidualM3s": 6.80488651538802e-15,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  30,
+                  3.7
+                ],
+                "downstreamCenterM": [
+                  20,
+                  30,
+                  3.6
+                ],
+                "slope": 0.010000000000000009,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P4",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.002,
+                  "demandSource": "Declared topology normal node C; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              }
+            ],
+            "coverage": {
+              "expectedPipeObjects": 4,
+              "declaredGravity": 4,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 2,
+              "capacityExceeded": 0,
+              "blocked": 2
+            },
+            "levels": [
+              {
+                "levelId": "L1",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L2",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 0,
+                "capacityExceeded": 0,
+                "blocked": 1
+              },
+              {
+                "levelId": "L3",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 0,
+                "capacityExceeded": 0,
+                "blocked": 1
+              },
+              {
+                "levelId": "L4",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              }
+            ]
+          },
+          {
+            "conditionId": "peak",
+            "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+            "rows": [
+              {
+                "objectId": "P1",
+                "systemId": "D",
+                "levelId": "L4",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.01,
+                "capacityM3s": 0.016239208558861556,
+                "depthM": 0.07616998553348822,
+                "velocityMs": 0.9101284206046346,
+                "fillRatio": 0.3808499276674411,
+                "flowResidualM3s": -1.466361754243195e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  20,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P1",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.01,
+                  "demandSource": "Declared topology peak node A; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P2",
+                "systemId": "D",
+                "levelId": "L3",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.01,
+                "capacityM3s": 0.016239208558861556,
+                "depthM": 0.07616998553348822,
+                "velocityMs": 0.9101284206046346,
+                "fillRatio": 0.3808499276674411,
+                "flowResidualM3s": -1.466361754243195e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  24,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P2",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.01,
+                  "demandSource": "Declared topology peak node B; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P3",
+                "systemId": "D",
+                "levelId": "L2",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "capacity-exceeded",
+                "issues": [],
+                "demandM3s": 0.02,
+                "capacityM3s": 0.01639922008282566,
+                "depthM": null,
+                "velocityMs": null,
+                "fillRatio": null,
+                "flowResidualM3s": null,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "downstreamCenterM": [
+                  30,
+                  22,
+                  10.7
+                ],
+                "slope": 0.010000000000000142,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P3",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.02,
+                  "demandSource": "Declared topology peak node J; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P4",
+                "systemId": "D",
+                "levelId": "L1",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.002,
+                "capacityM3s": 0.016399220082825548,
+                "depthM": 0.03349348608498986,
+                "velocityMs": 0.5771100006839663,
+                "fillRatio": 0.16746743042494927,
+                "flowResidualM3s": 6.80488651538802e-15,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  30,
+                  3.7
+                ],
+                "downstreamCenterM": [
+                  20,
+                  30,
+                  3.6
+                ],
+                "slope": 0.010000000000000009,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P4",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.002,
+                  "demandSource": "Declared topology peak node C; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              }
+            ],
+            "coverage": {
+              "expectedPipeObjects": 4,
+              "declaredGravity": 4,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 3,
+              "capacityExceeded": 1,
+              "blocked": 0
+            },
+            "levels": [
+              {
+                "levelId": "L1",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L2",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 0,
+                "capacityExceeded": 1,
+                "blocked": 0
+              },
+              {
+                "levelId": "L3",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L4",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              }
+            ]
+          }
+        ],
+        "outsideScopePipeIds": [],
+        "engineeringApproved": false,
+        "readyForConstruction": false,
+        "limitations": [
+          "Per-pipe steady uniform circular Manning calculation only; no inferred service or network topology, no summation of serial pipe demands as building discharge, no junction/backwater/ventilation, fittings, actual downstream boundary, code or installation approval. Unknown-system pipes remain visible; known non-plumbing systems are outside scope."
+        ]
+      },
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Explicit acyclic single-outgoing topology only; design demand, not actual discharge. Node residual is bookkeeping, not a solved hydraulic junction equation. No vertical stack hydraulics, junction losses, surcharge/backwater, vent, outlet capacity or statutory checks. Unmapped plumbing pipes remain visible in batch coverage."
+      ]
+    },
+    "shifted": {
+      "topologySource": "Public synthetic assumptions, not engineering acceptance",
+      "endpointToleranceM": 0.000001,
+      "ledgers": [
+        {
+          "conditionId": "normal",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "nodes": [
+            {
+              "nodeId": "A",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                20,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.005,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.005,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "B",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                24,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.006,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.006,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "C",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                30,
+                3.7
+              ],
+              "kind": "junction",
+              "localM3s": 0.002,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "J",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                22,
+                10.8
+              ],
+              "kind": "junction",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": null,
+              "designThroughM3s": null,
+              "blockedUpstream": [
+                "P1"
+              ],
+              "issues": [],
+              "demandBalanceResidualM3s": null
+            },
+            {
+              "nodeId": "P",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                30,
+                3.6
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.002,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "O",
+              "buildingId": "B",
+              "positionM": [
+                30,
+                22,
+                10.7
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": null,
+              "designThroughM3s": null,
+              "blockedUpstream": [
+                "P3"
+              ],
+              "issues": [],
+              "demandBalanceResidualM3s": null
+            }
+          ],
+          "pipes": [
+            {
+              "objectId": "P1",
+              "from": "A",
+              "to": "J",
+              "geometryIssue": "endpoint-mismatch",
+              "designDemandM3s": null
+            },
+            {
+              "objectId": "P2",
+              "from": "B",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": 0.006
+            },
+            {
+              "objectId": "P4",
+              "from": "C",
+              "to": "P",
+              "geometryIssue": null,
+              "designDemandM3s": 0.002
+            },
+            {
+              "objectId": "P3",
+              "from": "J",
+              "to": "O",
+              "geometryIssue": null,
+              "designDemandM3s": null
+            }
+          ],
+          "outlets": [
+            {
+              "nodeId": "P",
+              "designDischargeM3s": 0.002
+            },
+            {
+              "nodeId": "O",
+              "designDischargeM3s": null
+            }
+          ],
+          "totalLocalM3s": null,
+          "totalOutletM3s": null,
+          "globalDemandResidualM3s": null
+        },
+        {
+          "conditionId": "peak",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "nodes": [
+            {
+              "nodeId": "A",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                20,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.01,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.01,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "B",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                24,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.01,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.01,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "C",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                30,
+                3.7
+              ],
+              "kind": "junction",
+              "localM3s": 0.002,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "J",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                22,
+                10.8
+              ],
+              "kind": "junction",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": null,
+              "designThroughM3s": null,
+              "blockedUpstream": [
+                "P1"
+              ],
+              "issues": [],
+              "demandBalanceResidualM3s": null
+            },
+            {
+              "nodeId": "P",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                30,
+                3.6
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.002,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "O",
+              "buildingId": "B",
+              "positionM": [
+                30,
+                22,
+                10.7
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": null,
+              "designThroughM3s": null,
+              "blockedUpstream": [
+                "P3"
+              ],
+              "issues": [],
+              "demandBalanceResidualM3s": null
+            }
+          ],
+          "pipes": [
+            {
+              "objectId": "P1",
+              "from": "A",
+              "to": "J",
+              "geometryIssue": "endpoint-mismatch",
+              "designDemandM3s": null
+            },
+            {
+              "objectId": "P2",
+              "from": "B",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": 0.01
+            },
+            {
+              "objectId": "P4",
+              "from": "C",
+              "to": "P",
+              "geometryIssue": null,
+              "designDemandM3s": 0.002
+            },
+            {
+              "objectId": "P3",
+              "from": "J",
+              "to": "O",
+              "geometryIssue": null,
+              "designDemandM3s": null
+            }
+          ],
+          "outlets": [
+            {
+              "nodeId": "P",
+              "designDischargeM3s": 0.002
+            },
+            {
+              "nodeId": "O",
+              "designDischargeM3s": null
+            }
+          ],
+          "totalLocalM3s": null,
+          "totalOutletM3s": null,
+          "globalDemandResidualM3s": null
+        }
+      ],
+      "batch": {
+        "conditions": [
+          {
+            "conditionId": "normal",
+            "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+            "rows": [
+              {
+                "objectId": "P1",
+                "systemId": "D",
+                "levelId": "L4",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "blocked-input",
+                "issues": [
+                  "missing:demandM3s"
+                ],
+                "demandM3s": null,
+                "capacityM3s": null,
+                "depthM": null,
+                "velocityMs": null,
+                "fillRatio": null,
+                "flowResidualM3s": null,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  20,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20.02,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009786984909583078,
+                "runM": 10.21765139354441,
+                "sourceInputs": {
+                  "objectId": "P1",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": null,
+                  "demandSource": "Declared topology normal node A; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P2",
+                "systemId": "D",
+                "levelId": "L3",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.006,
+                "capacityM3s": 0.016239208558861556,
+                "depthM": 0.05822358928053291,
+                "velocityMs": 0.7892125745123186,
+                "fillRatio": 0.29111794640266453,
+                "flowResidualM3s": 2.589334996416781e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  24,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P2",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.006,
+                  "demandSource": "Declared topology normal node B; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P3",
+                "systemId": "D",
+                "levelId": "L2",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "blocked-input",
+                "issues": [
+                  "missing:demandM3s"
+                ],
+                "demandM3s": null,
+                "capacityM3s": null,
+                "depthM": null,
+                "velocityMs": null,
+                "fillRatio": null,
+                "flowResidualM3s": null,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "downstreamCenterM": [
+                  30,
+                  22,
+                  10.7
+                ],
+                "slope": 0.010000000000000142,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P3",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": null,
+                  "demandSource": "Declared topology normal node J; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P4",
+                "systemId": "D",
+                "levelId": "L1",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.002,
+                "capacityM3s": 0.016399220082825548,
+                "depthM": 0.03349348608498986,
+                "velocityMs": 0.5771100006839663,
+                "fillRatio": 0.16746743042494927,
+                "flowResidualM3s": 6.80488651538802e-15,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  30,
+                  3.7
+                ],
+                "downstreamCenterM": [
+                  20,
+                  30,
+                  3.6
+                ],
+                "slope": 0.010000000000000009,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P4",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.002,
+                  "demandSource": "Declared topology normal node C; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              }
+            ],
+            "coverage": {
+              "expectedPipeObjects": 4,
+              "declaredGravity": 4,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 2,
+              "capacityExceeded": 0,
+              "blocked": 2
+            },
+            "levels": [
+              {
+                "levelId": "L1",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L2",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 0,
+                "capacityExceeded": 0,
+                "blocked": 1
+              },
+              {
+                "levelId": "L3",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L4",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 0,
+                "capacityExceeded": 0,
+                "blocked": 1
+              }
+            ]
+          },
+          {
+            "conditionId": "peak",
+            "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+            "rows": [
+              {
+                "objectId": "P1",
+                "systemId": "D",
+                "levelId": "L4",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "blocked-input",
+                "issues": [
+                  "missing:demandM3s"
+                ],
+                "demandM3s": null,
+                "capacityM3s": null,
+                "depthM": null,
+                "velocityMs": null,
+                "fillRatio": null,
+                "flowResidualM3s": null,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  20,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20.02,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009786984909583078,
+                "runM": 10.21765139354441,
+                "sourceInputs": {
+                  "objectId": "P1",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": null,
+                  "demandSource": "Declared topology peak node A; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P2",
+                "systemId": "D",
+                "levelId": "L3",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.01,
+                "capacityM3s": 0.016239208558861556,
+                "depthM": 0.07616998553348822,
+                "velocityMs": 0.9101284206046346,
+                "fillRatio": 0.3808499276674411,
+                "flowResidualM3s": -1.466361754243195e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  24,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P2",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.01,
+                  "demandSource": "Declared topology peak node B; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P3",
+                "systemId": "D",
+                "levelId": "L2",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "blocked-input",
+                "issues": [
+                  "missing:demandM3s"
+                ],
+                "demandM3s": null,
+                "capacityM3s": null,
+                "depthM": null,
+                "velocityMs": null,
+                "fillRatio": null,
+                "flowResidualM3s": null,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "downstreamCenterM": [
+                  30,
+                  22,
+                  10.7
+                ],
+                "slope": 0.010000000000000142,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P3",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": null,
+                  "demandSource": "Declared topology peak node J; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P4",
+                "systemId": "D",
+                "levelId": "L1",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.002,
+                "capacityM3s": 0.016399220082825548,
+                "depthM": 0.03349348608498986,
+                "velocityMs": 0.5771100006839663,
+                "fillRatio": 0.16746743042494927,
+                "flowResidualM3s": 6.80488651538802e-15,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  30,
+                  3.7
+                ],
+                "downstreamCenterM": [
+                  20,
+                  30,
+                  3.6
+                ],
+                "slope": 0.010000000000000009,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P4",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.002,
+                  "demandSource": "Declared topology peak node C; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              }
+            ],
+            "coverage": {
+              "expectedPipeObjects": 4,
+              "declaredGravity": 4,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 2,
+              "capacityExceeded": 0,
+              "blocked": 2
+            },
+            "levels": [
+              {
+                "levelId": "L1",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L2",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 0,
+                "capacityExceeded": 0,
+                "blocked": 1
+              },
+              {
+                "levelId": "L3",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L4",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 0,
+                "capacityExceeded": 0,
+                "blocked": 1
+              }
+            ]
+          }
+        ],
+        "outsideScopePipeIds": [],
+        "engineeringApproved": false,
+        "readyForConstruction": false,
+        "limitations": [
+          "Per-pipe steady uniform circular Manning calculation only; no inferred service or network topology, no summation of serial pipe demands as building discharge, no junction/backwater/ventilation, fittings, actual downstream boundary, code or installation approval. Unknown-system pipes remain visible; known non-plumbing systems are outside scope."
+        ]
+      },
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Explicit acyclic single-outgoing topology only; design demand, not actual discharge. Node residual is bookkeeping, not a solved hydraulic junction equation. No vertical stack hydraulics, junction losses, surcharge/backwater, vent, outlet capacity or statutory checks. Unmapped plumbing pipes remain visible in batch coverage."
+      ]
+    },
+    "revised": {
+      "topologySource": "Public synthetic assumptions, not engineering acceptance",
+      "endpointToleranceM": 0.000001,
+      "ledgers": [
+        {
+          "conditionId": "normal",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "nodes": [
+            {
+              "nodeId": "A",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                20,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.005,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.005,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "B",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                24,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.006,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.006,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "C",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                30,
+                3.7
+              ],
+              "kind": "junction",
+              "localM3s": 0.002,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "J",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                22,
+                10.8
+              ],
+              "kind": "junction",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.011,
+              "designThroughM3s": 0.011,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "P",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                30,
+                3.6
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.002,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "O",
+              "buildingId": "B",
+              "positionM": [
+                30,
+                22,
+                10.7
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.011,
+              "designThroughM3s": 0.011,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            }
+          ],
+          "pipes": [
+            {
+              "objectId": "P1",
+              "from": "A",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": 0.005
+            },
+            {
+              "objectId": "P2",
+              "from": "B",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": 0.006
+            },
+            {
+              "objectId": "P4",
+              "from": "C",
+              "to": "P",
+              "geometryIssue": null,
+              "designDemandM3s": 0.002
+            },
+            {
+              "objectId": "P3",
+              "from": "J",
+              "to": "O",
+              "geometryIssue": null,
+              "designDemandM3s": 0.011
+            }
+          ],
+          "outlets": [
+            {
+              "nodeId": "P",
+              "designDischargeM3s": 0.002
+            },
+            {
+              "nodeId": "O",
+              "designDischargeM3s": 0.011
+            }
+          ],
+          "totalLocalM3s": 0.013,
+          "totalOutletM3s": 0.013,
+          "globalDemandResidualM3s": 0
+        },
+        {
+          "conditionId": "peak",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "nodes": [
+            {
+              "nodeId": "A",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                20,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.01,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.01,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "B",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                24,
+                10.9
+              ],
+              "kind": "junction",
+              "localM3s": 0.01,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.01,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "C",
+              "buildingId": "B",
+              "positionM": [
+                10,
+                30,
+                3.7
+              ],
+              "kind": "junction",
+              "localM3s": 0.002,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "J",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                22,
+                10.8
+              ],
+              "kind": "junction",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.02,
+              "designThroughM3s": 0.02,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "P",
+              "buildingId": "B",
+              "positionM": [
+                20,
+                30,
+                3.6
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.002,
+              "designThroughM3s": 0.002,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            },
+            {
+              "nodeId": "O",
+              "buildingId": "B",
+              "positionM": [
+                30,
+                22,
+                10.7
+              ],
+              "kind": "outlet",
+              "localM3s": 0,
+              "localSource": "Public synthetic assumptions, not engineering acceptance",
+              "upstreamM3s": 0.02,
+              "designThroughM3s": 0.02,
+              "blockedUpstream": [],
+              "issues": [],
+              "demandBalanceResidualM3s": 0
+            }
+          ],
+          "pipes": [
+            {
+              "objectId": "P1",
+              "from": "A",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": 0.01
+            },
+            {
+              "objectId": "P2",
+              "from": "B",
+              "to": "J",
+              "geometryIssue": null,
+              "designDemandM3s": 0.01
+            },
+            {
+              "objectId": "P4",
+              "from": "C",
+              "to": "P",
+              "geometryIssue": null,
+              "designDemandM3s": 0.002
+            },
+            {
+              "objectId": "P3",
+              "from": "J",
+              "to": "O",
+              "geometryIssue": null,
+              "designDemandM3s": 0.02
+            }
+          ],
+          "outlets": [
+            {
+              "nodeId": "P",
+              "designDischargeM3s": 0.002
+            },
+            {
+              "nodeId": "O",
+              "designDischargeM3s": 0.02
+            }
+          ],
+          "totalLocalM3s": 0.022,
+          "totalOutletM3s": 0.022,
+          "globalDemandResidualM3s": 0
+        }
+      ],
+      "batch": {
+        "conditions": [
+          {
+            "conditionId": "normal",
+            "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+            "rows": [
+              {
+                "objectId": "P1",
+                "systemId": "D",
+                "levelId": "L4",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.005,
+                "capacityM3s": 0.016239208558861556,
+                "depthM": 0.05304414092825027,
+                "velocityMs": 0.7491403557013281,
+                "fillRatio": 0.26522070464125136,
+                "flowResidualM3s": 4.297430467037344e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  20,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P1",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.005,
+                  "demandSource": "Declared topology normal node A; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P2",
+                "systemId": "D",
+                "levelId": "L3",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.006,
+                "capacityM3s": 0.016239208558861556,
+                "depthM": 0.05822358928053291,
+                "velocityMs": 0.7892125745123186,
+                "fillRatio": 0.29111794640266453,
+                "flowResidualM3s": 2.589334996416781e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  24,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P2",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.006,
+                  "demandSource": "Declared topology normal node B; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P3",
+                "systemId": "D",
+                "levelId": "L2",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.011,
+                "capacityM3s": 0.02666693999834773,
+                "depthM": 0.0739575043108198,
+                "velocityMs": 0.9285268548138692,
+                "fillRatio": 0.3081562679617491,
+                "flowResidualM3s": 9.045889037828658e-14,
+                "innerDiameterM": 0.24000000000000002,
+                "upstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "downstreamCenterM": [
+                  30,
+                  22,
+                  10.7
+                ],
+                "slope": 0.010000000000000142,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P3",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.011,
+                  "demandSource": "Declared topology normal node J; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P4",
+                "systemId": "D",
+                "levelId": "L1",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.002,
+                "capacityM3s": 0.016399220082825548,
+                "depthM": 0.03349348608498986,
+                "velocityMs": 0.5771100006839663,
+                "fillRatio": 0.16746743042494927,
+                "flowResidualM3s": 6.80488651538802e-15,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  30,
+                  3.7
+                ],
+                "downstreamCenterM": [
+                  20,
+                  30,
+                  3.6
+                ],
+                "slope": 0.010000000000000009,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P4",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.002,
+                  "demandSource": "Declared topology normal node C; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              }
+            ],
+            "coverage": {
+              "expectedPipeObjects": 4,
+              "declaredGravity": 4,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 4,
+              "capacityExceeded": 0,
+              "blocked": 0
+            },
+            "levels": [
+              {
+                "levelId": "L1",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L2",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L3",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L4",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              }
+            ]
+          },
+          {
+            "conditionId": "peak",
+            "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+            "rows": [
+              {
+                "objectId": "P1",
+                "systemId": "D",
+                "levelId": "L4",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.01,
+                "capacityM3s": 0.016239208558861556,
+                "depthM": 0.07616998553348822,
+                "velocityMs": 0.9101284206046346,
+                "fillRatio": 0.3808499276674411,
+                "flowResidualM3s": -1.466361754243195e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  20,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P1",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.01,
+                  "demandSource": "Declared topology peak node A; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P2",
+                "systemId": "D",
+                "levelId": "L3",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.01,
+                "capacityM3s": 0.016239208558861556,
+                "depthM": 0.07616998553348822,
+                "velocityMs": 0.9101284206046346,
+                "fillRatio": 0.3808499276674411,
+                "flowResidualM3s": -1.466361754243195e-14,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  24,
+                  10.9
+                ],
+                "downstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "slope": 0.009805806756909166,
+                "runM": 10.19803902718557,
+                "sourceInputs": {
+                  "objectId": "P2",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.01,
+                  "demandSource": "Declared topology peak node B; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P3",
+                "systemId": "D",
+                "levelId": "L2",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.02,
+                "capacityM3s": 0.02666693999834773,
+                "depthM": 0.10182343308260898,
+                "velocityMs": 1.0944612931747317,
+                "fillRatio": 0.4242643045108707,
+                "flowResidualM3s": -5.322825513687235e-14,
+                "innerDiameterM": 0.24000000000000002,
+                "upstreamCenterM": [
+                  20,
+                  22,
+                  10.8
+                ],
+                "downstreamCenterM": [
+                  30,
+                  22,
+                  10.7
+                ],
+                "slope": 0.010000000000000142,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P3",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.02,
+                  "demandSource": "Declared topology peak node J; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              },
+              {
+                "objectId": "P4",
+                "systemId": "D",
+                "levelId": "L1",
+                "buildingId": "B",
+                "service": "gravity",
+                "serviceSource": "Public synthetic assumptions, not engineering acceptance",
+                "status": "solved",
+                "issues": [],
+                "demandM3s": 0.002,
+                "capacityM3s": 0.016399220082825548,
+                "depthM": 0.03349348608498986,
+                "velocityMs": 0.5771100006839663,
+                "fillRatio": 0.16746743042494927,
+                "flowResidualM3s": 6.80488651538802e-15,
+                "innerDiameterM": 0.2,
+                "upstreamCenterM": [
+                  10,
+                  30,
+                  3.7
+                ],
+                "downstreamCenterM": [
+                  20,
+                  30,
+                  3.6
+                ],
+                "slope": 0.010000000000000009,
+                "runM": 10,
+                "sourceInputs": {
+                  "objectId": "P4",
+                  "direction": "start-to-end",
+                  "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+                  "demandM3s": 0.002,
+                  "demandSource": "Declared topology peak node C; see node ledger",
+                  "manningN": 0.013,
+                  "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+                  "maxFillRatio": 0.5,
+                  "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+                }
+              }
+            ],
+            "coverage": {
+              "expectedPipeObjects": 4,
+              "declaredGravity": 4,
+              "excludedOther": 0,
+              "unknownService": 0,
+              "calculated": 4,
+              "capacityExceeded": 0,
+              "blocked": 0
+            },
+            "levels": [
+              {
+                "levelId": "L1",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L2",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L3",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              },
+              {
+                "levelId": "L4",
+                "buildingId": "B",
+                "expectedPipeObjects": 1,
+                "declaredGravity": 1,
+                "excludedOther": 0,
+                "unknownService": 0,
+                "calculated": 1,
+                "capacityExceeded": 0,
+                "blocked": 0
+              }
+            ]
+          }
+        ],
+        "outsideScopePipeIds": [],
+        "engineeringApproved": false,
+        "readyForConstruction": false,
+        "limitations": [
+          "Per-pipe steady uniform circular Manning calculation only; no inferred service or network topology, no summation of serial pipe demands as building discharge, no junction/backwater/ventilation, fittings, actual downstream boundary, code or installation approval. Unknown-system pipes remain visible; known non-plumbing systems are outside scope."
+        ]
+      },
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Explicit acyclic single-outgoing topology only; design demand, not actual discharge. Node residual is bookkeeping, not a solved hydraulic junction equation. No vertical stack hydraulics, junction losses, surcharge/backwater, vent, outlet capacity or statutory checks. Unmapped plumbing pipes remain visible in batch coverage."
+      ]
+    },
+    "CSV": "﻿\"projectSHA256\",\"inputSHA256\",\"conditionId\",\"nodeId\",\"buildingId\",\"kind\",\"positionM\",\"localM3s\",\"localSource\",\"upstreamM3s\",\"designThroughM3s\",\"blockedUpstream\",\"issues\",\"demandBalanceResidualM3s\"\r\n\"synthetic-reference-not-a-hash\",\"synthetic-reference-not-a-hash\",\"normal\",\"A\",\"B\",\"junction\",\"10;20;10.9\",\"0.005\",\"Public synthetic assumptions, not engineering acceptance\",\"0\",\"0.005\",\"\",\"\",\"0\"\r\n\"synthetic-reference-not-a-hash\",\"synthetic-reference-not-a-hash\",\"normal\",\"B\",\"B\",\"junction\",\"10;24;10.9\",\"0.006\",\"Public synthetic assumptions, not engineering acceptance\",\"0\",\"0.006\",\"\",\"\",\"0\"\r\n\"synthetic-reference-not-a-hash\",\"synthetic-reference-not-a-hash\",\"normal\",\"C\",\"B\",\"junction\",\"10;30;3.7\",\"0.002\",\"Public synthetic assumptions, not engineering acceptance\",\"0\",\"0.002\",\"\",\"\",\"0\"\r\n\"synthetic-reference-not-a-hash\",\"synthetic-reference-not-a-hash\",\"normal\",\"J\",\"B\",\"junction\",\"20;22;10.8\",\"0\",\"Public synthetic assumptions, not engineering acceptance\",\"0.011\",\"0.011\",\"\",\"\",\"0\"\r\n\"synthetic-reference-not-a-hash\",\"synthetic-reference-not-a-hash\",\"normal\",\"P\",\"B\",\"outlet\",\"20;30;3.6\",\"0\",\"Public synthetic assumptions, not engineering acceptance\",\"0.002\",\"0.002\",\"\",\"\",\"0\"\r\n\"synthetic-reference-not-a-hash\",\"synthetic-reference-not-a-hash\",\"normal\",\"O\",\"B\",\"outlet\",\"30;22;10.7\",\"0\",\"Public synthetic assumptions, not engineering acceptance\",\"0.011\",\"0.011\",\"\",\"\",\"0\"\r\n\"synthetic-reference-not-a-hash\",\"synthetic-reference-not-a-hash\",\"peak\",\"A\",\"B\",\"junction\",\"10;20;10.9\",\"0.01\",\"Public synthetic assumptions, not engineering acceptance\",\"0\",\"0.01\",\"\",\"\",\"0\"\r\n\"synthetic-reference-not-a-hash\",\"synthetic-reference-not-a-hash\",\"peak\",\"B\",\"B\",\"junction\",\"10;24;10.9\",\"0.01\",\"Public synthetic assumptions, not engineering acceptance\",\"0\",\"0.01\",\"\",\"\",\"0\"\r\n\"synthetic-reference-not-a-hash\",\"synthetic-reference-not-a-hash\",\"peak\",\"C\",\"B\",\"junction\",\"10;30;3.7\",\"0.002\",\"Public synthetic assumptions, not engineering acceptance\",\"0\",\"0.002\",\"\",\"\",\"0\"\r\n\"synthetic-reference-not-a-hash\",\"synthetic-reference-not-a-hash\",\"peak\",\"J\",\"B\",\"junction\",\"20;22;10.8\",\"0\",\"Public synthetic assumptions, not engineering acceptance\",\"0.02\",\"0.02\",\"\",\"\",\"0\"\r\n\"synthetic-reference-not-a-hash\",\"synthetic-reference-not-a-hash\",\"peak\",\"P\",\"B\",\"outlet\",\"20;30;3.6\",\"0\",\"Public synthetic assumptions, not engineering acceptance\",\"0.002\",\"0.002\",\"\",\"\",\"0\"\r\n\"synthetic-reference-not-a-hash\",\"synthetic-reference-not-a-hash\",\"peak\",\"O\",\"B\",\"outlet\",\"30;22;10.7\",\"0\",\"Public synthetic assumptions, not engineering acceptance\",\"0.02\",\"0.02\",\"\",\"\",\"0\"\r\n"
+  }
+}
