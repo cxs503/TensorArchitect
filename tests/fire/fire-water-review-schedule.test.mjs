@@ -80,3 +80,44 @@ export function drawingChecks(build,check){
  return {a,b,c,d,e};
 }
 test('fire system drawings: real scenario replay, native CAD readback, revision and missing geometry isolation',()=>drawingChecks(buildFireWaterSystemDrawings,(ok,label)=>assert.ok(ok,label)));
+
+import {assessFireWaterBimRoutes} from '../../dist/core/fire/fire-water-bim-routes.js';
+export function routeFixture(){
+ const reviewInput=fixture(),network=reviewInput.fireInput.network;
+ network.fluid.dynamicViscosityPaS=.02;
+ const project={buildings:[{id:'B',x:10,y:20}],levels:[0,3,6,9].map((e,i)=>({id:'L'+(i+1),buildingId:'B',elevation:e})),bim:{systems:[{id:'F',discipline:'plumbing'}],elements:[]}};
+ const nodes=network.nodes.map(n=>({nodeId:n.id,buildingId:'B',positionM:n.kind==='reservoir'?[10,20,0]:[13,20,n.elevationM],source:s}));
+ network.links=network.links.map(l=>({id:l.id,name:l.name,kind:'pipe',from:l.from,to:l.to,lengthM:99,diameterM:.1,roughnessM:.0001,minorLossCoefficient:0,maxVelocityMS:3,source:s}));
+ for(const o of reviewInput.fireInput.outlets){o.emitter.coefficientM3SPerHeadPower=.000005;o.minimumFlowM3S=.00001;}
+ const links=network.links.map((l,i)=>{
+  const level=project.levels[i],origin=[10,20,level.elevation],local=n=>nodes.find(v=>v.nodeId===n).positionM.map((x,k)=>x-origin[k]);
+  project.bim.elements.push({id:'BIM-'+l.id,category:'pipe',phase:'new',systemId:'F',levelId:level.id,geometry:{kind:'segment',section:'circle',start:local(l.from),end:local(l.to),diameter:.03,wallThickness:.005}});
+  return {linkId:l.id,objectId:'BIM-'+l.id,direction:'start-to-end',source:s};
+ });
+ return {project,routes:{reviewInput,systemId:'F',serviceSource:s,endpointToleranceM:1e-6,nodes,links}};
+}
+export function routeChecks(build,check){
+ const x=routeFixture(),run=f=>build(f.project,f.routes),a=run(x),close=(u,v,t)=>Number.isFinite(u)&&Math.abs(u-v)<t;
+ const expected=(z,d)=>{const L=Math.hypot(3,z),b=128*.02*L/(1000*9.81*Math.PI*d**4),k=.000005;return 2*(38-z)/(b+Math.sqrt(b*b+4*(38-z)/(k*k)));};
+ const outlet=(r,i)=>r.modelReview.outletRows.find(o=>o.scenarioId==='normal-all'&&o.outletId==='O'+(i+1));
+ check(a.geometryComplete&&a.modelReview!==null&&a.routeRows.length===4,'four actual mapped pipe geometries');
+ check(a.routeRows.every((r,i)=>close(r.actualLengthM,Math.hypot(3,[2,5,8,11][i]),1e-12)&&close(r.actualDiameterM,.02,1e-12)),'actual 3D lengths and internal diameter');
+ check(a.routeRows[3].fromPositionM.join(',')==='10,20,0'&&a.routeRows[3].toPositionM.join(',')==='13,20,11','building and level coordinates');
+ check(a.routeRows.every(r=>r.declaredLengthM===99&&r.declaredDiameterM===.1),'declared inputs retained separately');
+ for(let i=0;i<4;i++)check(close(outlet(a,i).flowM3S,expected([2,5,8,11][i],.02),1e-9),'independent laminar flow '+i);
+ check(a.modelReview!==a.declaredReview&&a.modelReview.linkRows.some((v,i)=>Math.abs(v.flowM3S-a.declaredReview.linkRows[i].flowM3S)>1e-10),'actual model replay not relabelled declared result');
+ check(x.routes.reviewInput.fireInput.network.links.every(l=>l.lengthM===99&&l.diameterM===.1),'input unchanged');
+ const y=routeFixture();y.project.bim.elements[3].geometry.diameter=.026;const b=run(y);
+ check(close(b.routeRows[3].actualDiameterM,.016,1e-12)&&close(outlet(b,3).flowM3S,expected(11,.016),1e-9)&&outlet(b,3).flowM3S<outlet(a,3).flowM3S,'diameter revision actually recalculated');
+ check([0,1,2].every(i=>close(outlet(b,i).flowM3S,outlet(a,i).flowM3S,1e-10)),'independent branches stable');
+ const z=routeFixture();z.project.bim.elements[3].geometry.end[0]+=.02;const c=run(z);
+ check(!c.geometryComplete&&c.modelReview===null&&c.routeRows[3].issues.includes('endpoint-mismatch'),'misaligned pipe blocks model replay');
+ check(c.routeRows.slice(0,3).every(r=>r.status==='mapped-straight-pipe')&&c.declaredReview.outletRows.length===8,'independent geometry and declared result retained');
+ const w=routeFixture();w.routes.links.pop();const d=run(w);
+ check(d.unmappedObjectIds.join(',')==='BIM-P4'&&d.modelReview===null,'unmapped active physical pipe reported');
+ const h=routeFixture();h.routes.nodes[4].positionM[2]+=.01;const e=run(h);
+ check(e.routeRows[3].issues.includes('hydraulic-node-elevation-mismatch')&&e.modelReview===null,'hydraulic elevation mismatch rejected');
+ check(a.files.length===5&&c.files.length===1&&!a.sourceModelBound&&!a.engineeringApproved&&!a.readyForConstruction,'editable route register without approval');
+ return {a,b,c,d,e,reference:[2,5,8,11].map(z=>expected(z,.02)),revisedReference:expected(11,.016),fixture:x};
+}
+test('fire BIM pipe routes: actual 3D dimensions, laminar reference, revision and partial mapping',()=>routeChecks(assessFireWaterBimRoutes,(ok,label)=>assert.ok(ok,label)));
