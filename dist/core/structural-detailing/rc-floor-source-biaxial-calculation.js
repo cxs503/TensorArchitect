@@ -1,5 +1,5 @@
 /** Original BIM member calculation records from the existing discrete biaxial replay.
- * Equal-area steel patches and bounded equilibrium only: never release drawings or quantities. */
+ * Explicit circular steel stress integration and bounded equilibrium only: never release drawings or quantities. */
 import {runReviewedFloorFrame} from '../structural/floor-frame-handoff.js';
 import {replayRcFrameBiaxial} from './rc-frame-biaxial-replay.js';
 import {prepareRcBiaxialCircularBars} from './rc-biaxial-circular-bars.js';
@@ -14,7 +14,7 @@ function prepare(a){
  const {patches,...barGeometry}=prepareRcBiaxialCircularBars(b,h,a.bars,basis);
  const section={...s,patches};
  // Isolate only explicit candidate validation, never a replay or solver failure.
- evaluateRcBiaxialStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section,strain:{center:0,gradientXPerMm:0,gradientYPerMm:0,source:'Validate explicit section candidate'}});
+ evaluateRcBiaxialStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section,circularBars:a.bars,strain:{center:0,gradientXPerMm:0,gradientYPerMm:0,source:'Validate explicit section candidate'}});
  return {top,basis,section,barGeometry,sectionAxes:axes[top],expected:{A:b*h/1e6,Iy:(top.endsWith('z')?b*h**3:h*b**3)/12e12,Iz:(top.endsWith('z')?h*b**3:b*h**3)/12e12}};
 }
 export async function buildReviewedFloorSourceBiaxialCalculation(workspace,review,engineering,assignments){
@@ -50,7 +50,7 @@ export async function buildReviewedFloorSourceBiaxialCalculation(workspace,revie
   row.status=row.children.every(v=>v.result.status==='discrete-equilibrium-witnesses')?'discrete-witnesses':'equilibrium-not-demonstrated';
  }
  const binding={projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,sourceCalculationSHA256:calculationSHA256,membersSHA256:await hashJSON(members),ledgerSHA256:await hashJSON(ledger)},bindingSHA256=await hashJSON(binding);
- const common={format:'tensorarchitect-reviewed-floor-source-biaxial-calculation',schemaVersion:1,binding,bindingSHA256,counts:{sourceMembers:members.length,assigned:input.length,discreteWitnessMembers:members.filter(v=>v.status==='discrete-witnesses').length,stations:ledger.length,witnessStations:ledger.filter(v=>v.witness).length},fullLengthVerified:false,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Discrete same-combination equilibrium witnesses only; actual circular strain extremes enforced in each solver trial, stress integration remains equal-area square patches, no continuous resistance proof or capacity factor.','Missing, invalid and unproven members explicitly retained. No shear, torsion, stability, seismic, anchorage, wall/plate/foundation coupling, drawing or quantity release.']};
+ const common={format:'tensorarchitect-reviewed-floor-source-biaxial-calculation',schemaVersion:1,binding,bindingSHA256,counts:{sourceMembers:members.length,assigned:input.length,discreteWitnessMembers:members.filter(v=>v.status==='discrete-witnesses').length,stations:ledger.length,witnessStations:ledger.filter(v=>v.witness).length},fullLengthVerified:false,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Discrete same-combination equilibrium witnesses only; actual circular strain extremes and material-band circular stress integration enforced in each solver trial, no continuous resistance proof or capacity factor.','Missing, invalid and unproven members explicitly retained. No shear, torsion, stability, seismic, anchorage, wall/plate/foundation coupling, drawing or quantity release.']};
  const columns=['memberId','objectId','levelId','childId','combinationId','sourceStationM','side','axialKN','momentXKNm','momentYKNm','witness','maxScaledResidual'];
  const data=[['biaxial-calculation.json',JSON.stringify({...common,members,ledger},null,2)+'\n'],['biaxial-stations.csv',csv([[...columns,'bindingSHA256'],...ledger.map(v=>[...columns.map(k=>v[k]),bindingSHA256])])]];
  const files=await Promise.all(data.map(async([name,content])=>({name,content,sha256:await sha256(content)})));

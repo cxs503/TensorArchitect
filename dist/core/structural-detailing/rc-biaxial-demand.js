@@ -28,7 +28,7 @@ export async function solveRcBiaxialDemand(input){
  const evaluate=z=>{
   const strain={center:.001*z[0],gradientXPerMm:.001*z[1]/(p.section.widthMm/2),gradientYPerMm:.001*z[2]/(p.section.depthMm/2),source:strainSource.slice(0,4000)};
   const physicalCircularStrain=guard?guard(strain):null;
-  const result=evaluateRcBiaxialStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section:p.section,strain});
+  const result=evaluateRcBiaxialStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section:p.section,strain,...(guard?{circularBars:p.circularBars}:{})});
   return guard?{...result,physicalCircularStrain}:result;
  };
  const zero=evaluate([0,0,0]);let evaluations=1;

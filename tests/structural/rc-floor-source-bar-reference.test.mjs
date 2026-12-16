@@ -322,3 +322,43 @@ test('actual circular strain extrema guard every biaxial demand trial without ch
  }
  console.log('Physical circular strain receiving evidence',JSON.stringify(evidence));
 });
+
+// Explicit circles now use physical stress integration; legacy rectangular API remains available.
+const verifyPhysicalCircleStress=async function(assert,evaluate,prepare,solve){
+ const evidence=[];
+ for(const [b,h,d] of [[300,500,20],[350,550,16]]){
+  const base={widthMm:b,depthMm:h,source:'Public synthetic section',concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:'Synthetic concrete'},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.02,source:'Synthetic steel'}};
+  const bars=[{id:'A',xMm:0,depthMm:h/2,diameterMm:d}],section={...base,patches:prepare(b,h,bars,base.source).patches};
+  const call=(f,physical=true,s=section,bs=bars)=>evaluate({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section:s,strain:{...f,source:'Synthetic prescribed field'},...(physical?{circularBars:bs}:{})});
+  const r=d/2,A=Math.PI*r*r,I=Math.PI*r**4/4,E=base.steel.modulusMPa,fy=base.steel.yieldMPa,fc=base.concrete.strengthMPa,ep=base.concrete.peakStrain;
+  const close=(x,y)=>assert.ok(Math.abs(x-y)<=2e-10*Math.max(1,Math.abs(y)),x+' vs '+y);
+  const verify=(v,ref)=>{close(v.axialKN,ref[0]);close(v.momentXKNm,ref[1]);close(v.momentYKNm,ref[2]);close(v.steelAreaMm2,A);};
+  const elastic={center:-.001,gradientXPerMm:1e-6,gradientYPerMm:-2e-6},v=call(elastic),old=call(elastic,false);
+  const ref=[E*elastic.center*A/1000,E*elastic.gradientYPerMm*I/1e6,E*elastic.gradientXPerMm*I/1e6];
+  verify(v,ref);assert.ok(Math.abs(v.momentYKNm-old.momentYKNm)>1e-8);
+  assert.equal(v.stressIntegration,'material-band circular slice Gauss-Legendre 16');
+  const g=2e-6,yielded=call({center:-fy/E,gradientXPerMm:g,gradientYPerMm:0});
+  const yieldRef=[(-fy*A+E*g*2*r**3/3)/1000,0,E*g*I/2/1e6];
+  verify(yielded,yieldRef);
+  const f={center:.001,gradientXPerMm:1e-6,gradientYPerMm:-1e-6};
+  const gross=b*h,Ix=h*b**3/12,Iy=b*h**3/12,c=fc*(2*f.center/ep-(f.center/ep)**2),slope=2*fc/ep*(1-f.center/ep),curvature=fc/ep**2;
+  const compRef=[(c*(gross-A)-curvature*(f.gradientXPerMm**2*(Ix-I)+f.gradientYPerMm**2*(Iy-I))+E*f.center*A)/1000,(slope*f.gradientYPerMm*(Iy-I)+E*f.gradientYPerMm*I)/1e6,(slope*f.gradientXPerMm*(Ix-I)+E*f.gradientXPerMm*I)/1e6];
+  const comp=call(f);verify(comp,compRef);
+  const diag={center:-.0195,gradientXPerMm:.0006/d,gradientYPerMm:.0006/d};
+  assert.throws(()=>call(diag,false),/Steel strain limit exceeded/);
+  assert.ok(call(diag).physicalCircularStrain.maximumAbsoluteStrain<base.steel.ultimateStrain);
+  assert.throws(()=>call({center:-.0195,gradientXPerMm:.0011/d,gradientYPerMm:0}),/Physical circular steel strain limit exceeded/);
+  const near=[{id:'A',xMm:0,depthMm:h/2,diameterMm:d},{id:'B',xMm:.72*d,depthMm:h/2-.72*d,diameterMm:d}],nearSection={...base,patches:prepare(b,h,near,base.source).patches},zero={center:0,gradientXPerMm:0,gradientYPerMm:0};
+  assert.throws(()=>call(zero,false,nearSection,near),/Overlapping steel patches/);
+  close(call(zero,true,nearSection,near).steelAreaMm2,2*A);
+  const target={axialKN:comp.axialKN,momentXKNm:comp.momentXKNm,momentYKNm:comp.momentYKNm,source:'Independent parabolic compression target'};
+  const demand={format:'tensorarchitect-rc-biaxial-demand',schemaVersion:1,memberId:'B',objectId:'B',sourceResultSHA256:'a'.repeat(64),section,circularBars:bars,demand:target};
+  const result=await solve(demand);assert.ok(result.converged);assert.ok(result.maxScaledResidual<=1e-8);
+  assert.equal(result.witness.stressIntegration,v.stressIntegration);assert.equal(result.readyForConstruction,false);
+  const tampered=structuredClone(demand);tampered.circularBars[0].xMm+=1;await assert.rejects(()=>solve(tampered),/mapping mismatch/);
+  const resultVector=q=>[q.axialKN,q.momentXKNm,q.momentYKNm];
+  evidence.push({b,h,d,elastic:resultVector(v),elasticReference:ref,legacyElastic:resultVector(old),yielded:resultVector(yielded),yieldReference:yieldRef,compression:resultVector(comp),compressionReference:compRef,diagonalPhysicalMaximum:call(diag).physicalCircularStrain.maximumAbsoluteStrain,nearCircleClearanceMm:prepare(b,h,near,base.source).minimumPairClearanceMm,solverResidual:result.maxScaledResidual});
+ }
+ console.log('Physical circular stress integration evidence',JSON.stringify(evidence));return evidence;
+};
+test('physical circular steel and displaced concrete integration with demand inversion',()=>verifyPhysicalCircleStress(assert,evaluateCircularGeometryStrain,prepareRcBiaxialCircularBars,solvePhysicalCircleDemand));
