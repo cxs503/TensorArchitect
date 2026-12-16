@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -47,6 +48,7 @@ const p=createBimProject({id:'PUBLIC-SHARED-WALL',floorCount:1});p.spaces=[];p.w
                 corners=[[(0,0),(4,0),(4,4),(0,4)],[(4.2,0),(8.2,0),(8.2,4),(4.2,4)]]
                 def line(a,c):return b.add_line(tuple(v/factor for v in a),tuple(v/factor for v in c))
                 polys=[b.add_lwpolyline([(x/factor,y/factor) for x,y in c],close=True) for c in corners]
+                labels=[[b.add_text(t,dxfattribs={"insert":(x/factor,y/factor)}) for t,x,y in [("16.00 m²",2+4.2*i,2),(f"Office {i}",2+4.2*i,3),(str(101+i),3+4.2*i,3)]] for i in range(2)]
                 faces=(line((4,0),(4,4)),line((4.2,4),(4.2,0)))
                 pairs=[]
                 for i,c in enumerate(corners):
@@ -133,6 +135,124 @@ const [m,i,e,d]=process.argv.slice(1);const p=normalizeBuildingProject(JSON.pars
                     else:
                         r=copy.deepcopy(reports[1]);row=next(x for x in r['roomWallReview']['wallRecords'] if x['linePaths']==w['linePaths']);w['linePaths'].reverse();row['linePaths'].reverse();rp=write('bad-report.json',r);f['reportSHA256']=sha(rp);paths[3]=rp
                     bp=write('bad.json',bad);target=root/defect;rejected=run(target,bp,paths);self.assertNotEqual(rejected.returncode,0,defect);self.assertFalse(target.exists(),defect);negatives+=1
+                # Reuse exactly the shared-wall fixture through the area evidence gate.
+                # Rebind all review inputs after each actual DXF text edit.
+                def area_inputs(previous=None, reverse=False):
+                    current_hash=sha(source)
+                    current_bind={'sourceSHA256':current_hash,'unitEvidenceSHA256':None}
+                    p=write('area-plane.json',{**json.loads(plane.read_text()),**current_bind})
+                    current_bind['projectionEvidenceSHA256']=sha(p)
+                    selected=copy.deepcopy(admission);selected_floors=selected['floors']
+                    if previous is not None:
+                        prior=json.loads((previous/'model.json').read_text())
+                        selected.update(projectSHA256=sha(previous/'model.json'),projectRevision=prior['revision'],revisionOfSourceMapSHA256=sha(previous/'source-map.json'))
+                    if reverse:selected_floors.reverse()
+                    room_specs=[];entries=[]
+                    for f in selected_floors:
+                        i=int(f['room']['id'][1:])
+                        rb=write(f'area-room-{i}.json',{**json.loads((root/f'room-{i}.json').read_text()),**current_bind})
+                        wb={**current_bind,'boundarySelectionSHA256':sha(rb)}
+                        w=write(f'area-wall-{i}.json',{**json.loads((root/f'wall-{i}.json').read_text()),**wb})
+                        o=write(f'area-op-{i}.json',{**json.loads((root/f'op-{i}.json').read_text()),**wb,'wallSelectionSHA256':sha(w)})
+                        report=write(f'area-report-{i}.json',review.inspect(source,rb,sha(rb),p,sha(p),w,sha(w),o,sha(o)))
+                        f.update(sourceSHA256=current_hash,reportSHA256=sha(report))
+                        room_specs.append({'roomId':f'R{i}','boundary':{'file':rb.name,'sha256':sha(rb)},'areaPath':handle(labels[i][0]),'namePath':handle(labels[i][1]),'numberPath':handle(labels[i][2])})
+                        entries.append({'source':source.name,'review':report.name,'manifest':'area-manifest.json'})
+                    m=write('area-manifest.json',{'sourceSHA256':current_hash,'unitEvidenceSHA256':None,'levels':[{'levelId':level['id'],'frameId':'synthetic','projection':{'file':p.name,'sha256':sha(p)},'planRegion':[-5,-1,12,12],'excludedRegions':[],'rooms':room_specs}]})
+                    for entry in entries:entry['manifestSHA256']=sha(m)
+                    return write('area-admission.json',selected),write('area-evidence.json',entries)
+                def area_run(name, previous=None, reverse=False):
+                    a,e=area_inputs(previous,reverse)
+                    target=root/name
+                    return subprocess.run([sys.executable,str(CLI.with_name('dxf-room-area-handoff.py')),str(project if previous is None else previous/'model.json'),str(a),sha(a),str(e),sha(e),str(target),*(['--previous',str(previous),'--previous-sha',sha(previous/'source-map.json')] if previous is not None else [])],cwd=ROOT,capture_output=True,text=True)
+                def verify_area(name, expected=16):
+                    receipt=json.loads((root/name/'area-handoff.json').read_text())
+                    self.assertEqual(receipt['sourceMapSHA256'],sha(root/name/'delivery/source-map.json'))
+                    self.assertEqual({r['roomId']:r['sourceNumber'] for r in receipt['rooms']},{'R0':'101','R1':'102'})
+                    for r in receipt['rooms']:close(r['verifiedAreaM2'],expected)
+                    objects={v['objectId']:v for v in receipt['objectEvidence']}
+                    self.assertEqual(len(objects),10)
+                    for obj in ('SHARED','SHARED-D'):
+                        self.assertEqual(set(objects[obj]['roomIds']),{'R0','R1'})
+                        self.assertEqual(len(objects[obj]['reviewReportSHA256s']),2)
+                    self.assertFalse(receipt['engineeringApproved'])
+                good=area_run('area-good');self.assertEqual(good.returncode,0,good.stderr);verify_area('area-good')
+                # Tamper with real output bytes and exercise the new readback gate independently.
+                gate_spec=importlib.util.spec_from_file_location('area_gate',CLI.with_name('dxf-room-area-handoff.py'))
+                gate=importlib.util.module_from_spec(gate_spec);gate_spec.loader.exec_module(gate)
+                delivered=root/'area-good'/'delivery'
+                room_rows=json.loads((root/'area-good'/'area-handoff.json').read_text())['rooms']
+                admitted_floors=json.loads((root/'area-admission.json').read_text())['floors']
+                for filename, mutate, message in (
+                    ('source-map.json',lambda x: next(m for m in x['mapping'] if m['objectId']=='SHARED')['reviewBindings'].pop(),'binding count'),
+                    ('admitted-quantities.json',lambda x: next(q for q in x['rows'] if q['id']=='R0').update(area=17),'quantity or source binding')):
+                    path=delivered/filename;original=path.read_bytes();data=json.loads(original);mutate(data)
+                    try:
+                        path.write_text(json.dumps(data),encoding='utf-8')
+                        with self.assertRaisesRegex(ValueError,message):gate.verify_output_evidence(delivered,copy.deepcopy(room_rows),admitted_floors)
+                    finally:path.write_bytes(original)
+                edited=ezdxf.readfile(source);edited.entitydb[labels[0][0].dxf.handle].dxf.text='17.00 m²';edited.saveas(source,fmt=fmt)
+                self.assertEqual(ezdxf.readfile(source).entitydb[labels[0][0].dxf.handle].dxf.text,'17.00 m²')
+                bad=area_run('area-bad');self.assertNotEqual(bad.returncode,0);self.assertIn('area:area-mismatch',bad.stderr);self.assertFalse((root/'area-bad').exists())
+                edited=ezdxf.readfile(source);edited.entitydb[labels[0][0].dxf.handle].dxf.text='16.00 m²';edited.saveas(source,fmt=fmt)
+                repaired=area_run('area-repaired');self.assertEqual(repaired.returncode,0,repaired.stderr);verify_area('area-repaired')
+                # Extend both rooms and the common wall from 4 to 5 metres in
+                # the actual CAD block; retain handles, jambs and local frame.
+                previous=root/'area-repaired'/'delivery'
+                edited=ezdxf.readfile(source)
+                def extend(y):return y+1/factor if y>=3.99/factor else y
+                for e in edited.blocks['ROOMS']:
+                    if e.dxftype()=='LINE':
+                        for attr in ('start','end'):
+                            x,y,z=getattr(e.dxf,attr);setattr(e.dxf,attr,(x,extend(y),z))
+                    elif e.dxftype()=='LWPOLYLINE':
+                        e.set_points([(x,extend(y)) for x,y in e.get_points('xy')],format='xy')
+                for label in labels:edited.entitydb[label[0].dxf.handle].dxf.text='20.00 m²'
+                edited.saveas(source,fmt=fmt)
+                self.assertFalse(ezdxf.readfile(source).audit().errors)
+                revised=area_run('area-revised',previous)
+                self.assertEqual(revised.returncode,0,revised.stderr);verify_area('area-revised',20)
+                target=root/'area-revised'/'delivery'
+                old=json.loads((previous/'model.json').read_text());new=json.loads((target/'model.json').read_text())
+                self.assertEqual(new['revision'],old['revision']+1)
+                self.assertEqual(new['id'],old['id'])
+                q={r['id']:r for r in json.loads((target/'admitted-quantities.json').read_text())['rows']}
+                close(q['SHARED']['length'],5);close(q['SHARED']['netVolume'],5*.2*3.1-1.2*2.1*.2);close(q['SHARED-D']['area'],1.2*2.1)
+                self.assertEqual(new['bim']['authoring']['openings'][0]['wallId'],'SHARED')
+                self.assertEqual({r['id'] for r in q.values()},set(rows))
+                impact=json.loads((root/'area-revised'/'area-handoff.json').read_text())['deliveryReceipt']['revisionImpact']
+                self.assertTrue(impact['professionalRecalculationRequired']);self.assertFalse(impact['professionalRecalculationExecuted'])
+                close(next(o for o in impact['objects'] if o['id']=='SHARED')['quantities']['length']['delta'],1)
+                for sheet in json.loads((target/'BIM-drawings-index.json').read_text())['sheets']:
+                    cad=ezdxf.readfile(target/sheet['dxf']);self.assertFalse(cad.audit().errors)
+                # Joint selected substrate remeasurement from the two actual CAD/BIM receipts.
+                options=[]
+                for tag,folder in [('old',previous),('new',target)]:
+                    option=json.loads(node("""import fs from 'node:fs';import {hashJSON} from './dist/core/production-data.js';import {reviewAuthoredRoomFinishBoundary as review} from './dist/core/interiors/authored-room-finish-bridge.js';
+const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),source='Public synthetic finish selection',rate=value=>({value,source,region:'synthetic',date:'2026-12-17'}),face=(offsetM,value)=>({offsetM,elevationSource:source,measurementSource:source,finishSource:source,rate:rate(value),exclusions:[]}),rooms=[];
+for(const spaceId of ['R0','R1']){const base={expectedProjectSHA256:await hashJSON(p),expectedRevision:p.revision,spaceId,selectionSource:source},b=await review(p,base);rooms.push({...base,currency:'CNY',floor:face(0,40),ceiling:face(2.5,50),requiredClearHeightM:2.4,clearHeightSource:source,skirtingHeightM:.1,selections:b.edges.flatMap(e=>e.segments.map(s=>({wallId:s.wallId,side:s.side,measurementSource:source,rates:{wall:rate(10),skirting:rate(20),reveal:rate(30)},revealDetails:s.wallId==='SHARED'?[{openingId:'SHARED-D',depthM:{start:.1,end:.1,head:.1,sill:0},source}]:[]})))});}console.log(JSON.stringify({openingId:'SHARED-D',rooms}));""",folder/'model.json'))
+                    options.append(write(tag+'-joint.json',option))
+                def joint(a=options[0],b=options[1],digest=None):
+                    return subprocess.run(['node',str(CLI),'--verify-joint-finish-revision',str(previous),sha(previous/'source-map.json'),str(target),sha(target/'source-map.json'),str(a),digest or sha(a),str(b),sha(b)],cwd=ROOT,capture_output=True,text=True)
+                result=joint();self.assertEqual(result.returncode,0,result.stderr)
+                j=json.loads(result.stdout)['jointFinishRevision'];areas={q['role']:q for q in j['quantities']}
+                for role,a,b in [('floor',32,40),('ceiling',32,40),('wall',72,81.6),('skirting',2.96,3.36),('reveal',1.08,1.08)]:
+                    close(areas[role]['before'],a);close(areas[role]['after'],b);close(areas[role]['delta'],b-a)
+                close(j['selectedScopePriceDelta'],824);self.assertTrue(j['current']['coverageComplete']);self.assertFalse(j['engineeringApproved']);self.assertIsNone(j['wholeProjectBudget'])
+                self.assertIn('stale source project',joint(b=options[0]).stderr)
+                self.assertIn('Finish options SHA256 mismatch',joint(digest='0'*64).stderr)
+                a,b=[json.loads(p.read_text()) for p in options];b['rooms'][0]['floor']['rate']=None
+                self.assertIn('scope or prices changed',joint(b=write('changed-joint.json',b)).stderr)
+                a['rooms'][0]['floor']['rate']=None
+                missing=joint(write('unpriced-old.json',a),write('unpriced-new.json',b));self.assertEqual(missing.returncode,0,missing.stderr);self.assertIsNone(json.loads(missing.stdout)['jointFinishRevision']['selectedScopePriceDelta'])
+                a,b=[json.loads(p.read_text()) for p in options]
+                for o in (a,b):
+                    for room in o['rooms']:
+                        next(s for s in room['selections'] if s['wallId']=='SHARED')['revealDetails'][0]['depthM'].update(start=.12,end=.12,head=.12)
+                overlap=joint(write('overlap-old.json',a),write('overlap-new.json',b));self.assertEqual(overlap.returncode,0,overlap.stderr);oj=json.loads(overlap.stdout)['jointFinishRevision'];self.assertFalse(oj['current']['coverageComplete']);self.assertIsNone(oj['selectedScopePriceDelta'])
+                swapped=area_run('area-swapped',previous,True)
+                self.assertNotEqual(swapped.returncode,0);self.assertFalse((root/'area-swapped').exists());negatives+=1
+
         print(f'2 real shared-room DXF deliveries, 2 rooms/7 walls/1 door each, 12 actual CAD sheets, {checks} independent scalars, max error {max_error:.17g}, {negatives} rejected mutations')
 
 

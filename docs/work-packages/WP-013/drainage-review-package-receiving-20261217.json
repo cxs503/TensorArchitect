@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-17",
+  "syntheticOnly": true,
+  "referenceDigestsOnly": true,
+  "sourceHead": "8c870b6915d648d99604cd2b97acb35aa4cb7356",
+  "sourceReceiptBlob": "b59af34aefa62336a073f19ae7f9696ab63d882e",
+  "correctedProducerBlob": "4184dab5653ea68edfb0af37390f314154c338e1",
+  "productionCSVBlob": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7779007773",
+  "execution": "Actual fixed CSV producer and production-data CSV function executed from exact fetched source in V8; independent quoted-cell parser and raw receipt/pipe register key joins. Historical calculation and drawing bytes preserved; no hydraulic/mesh recomputation, no true model hash or native Node full module execution. First attempted atomic tree creation was not performed because connector commit metadata did not expose tree SHA; normal sequential contents writes instead.",
+  "variants": [
+    {
+      "variant": "baseline",
+      "originalArchiveBlob": "f1df5dde2df6c1eae1fc65346454ab1e5d10df45",
+      "changedCells": 4,
+      "unchangedFiles": 9,
+      "files": 10,
+      "rows": 8,
+      "columns": 18,
+      "archive": "docs/work-packages/WP-013/drainage-review-package-receiving-20261217.baseline.files.json"
+    },
+    {
+      "variant": "revised",
+      "originalArchiveBlob": "cf68033f81d02bc2b2269788d30372eeeb4277c9",
+      "changedCells": 4,
+      "unchangedFiles": 9,
+      "files": 10,
+      "rows": 8,
+      "columns": 18,
+      "archive": "docs/work-packages/WP-013/drainage-review-package-receiving-20261217.revised.files.json"
+    },
+    {
+      "variant": "missing",
+      "originalArchiveBlob": "0cd68a99f5b0e9d3eb18567453a3359cb1dc4048",
+      "changedCells": 4,
+      "unchangedFiles": 9,
+      "files": 10,
+      "rows": 8,
+      "columns": 18,
+      "archive": "docs/work-packages/WP-013/drainage-review-package-receiving-20261217.missing.files.json"
+    }
+  ],
+  "assertionsPassed": 30,
+  "changedCells": 12,
+  "unchangedFiles": 27,
+  "allFiles": 30,
+  "joinKeysVerified": 24,
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

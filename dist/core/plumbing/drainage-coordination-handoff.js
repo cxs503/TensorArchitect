@@ -78,7 +78,7 @@ export async function buildDrainageCoordinationHandoff(raw){
 export function drainageCoordinationCSV(receipt){
  const cols=['conditionId','pipeId','levelId','service','hydraulicStatus','topologyStatus','demandM3s','capacityM3s','hydraulicIssues','otherId','status','conservativeGapM','minimumGapM','clearanceSource'];
  const assoc=['projectSHA256','drainageInputSHA256','spaceInputSHA256','inputSHA256'];
- const safe=v=>typeof v==='string'&&/^[\\s]*[=+@-]|^[\\t\\r\\n]/.test(v)?"'"+v:v;
+ const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
  return csv([[...assoc,...cols],...receipt.rows.map(r=>[...assoc.map(k=>receipt.association[k]??null),...cols.map(k=>safe(Array.isArray(r[k])?r[k].join(';'):r[k]))])]);
 }
 export async function buildDrainageCoordinationSchedule(raw,receipt){
