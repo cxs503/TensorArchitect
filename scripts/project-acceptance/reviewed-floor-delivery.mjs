@@ -4,7 +4,7 @@ import path from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {deliverReviewedFloors} from '../../dist/core/source-adapters/reviewed-floor-delivery.js';
 import {sha256,validateFileNames} from '../../dist/core/production-data.js';
-import {listBimObjects} from '../../dist/core/bim-model.js';
+import {listBimObjects,bimQuantities} from '../../dist/core/bim-model.js';
 const require=(condition,message)=>{if(!condition)throw new Error(message);};
 const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const flat=name=>typeof name==='string'&&path.basename(name)===name;
@@ -39,8 +39,17 @@ async function verifyReceipt(dir,expected,details=false){
   const model=parsed.get('model.json'),objects=listBimObjects(model),by=new Map(objects.map(o=>[o.id,o]));
   require(model.id===m.projectId&&model.revision===m.projectRevision,'Receipt model identity/revision mismatch');
   const ids=m.mapping.map(v=>v.objectId);
-  require(new Set(ids).size===ids.length&&ids.length>0&&m.mapping.every(v=>by.get(v.objectId)?.levelId===v.levelId&&by.has(v.objectId)),'Receipt source-object mapping mismatch');
-  require(sameIds(parsed.get('admitted-quantities.json').rows.map(v=>v.id),ids),'Receipt admitted quantity IDs mismatch');
+  require(new Set(ids).size===ids.length&&ids.length>0&&m.mapping.every(v=>{
+    const o=by.get(v.objectId);
+    return o?.source==='authoring'&&o.levelId===v.levelId&&o.category===v.category&&
+      (['door','window'].includes(o.category)?o.hostId===v.hostId&&by.get(o.hostId)?.category==='wall':v.hostId===undefined);
+  }),'Receipt source-object mapping mismatch');
+  const admitted=parsed.get('admitted-quantities.json');
+  require(sameIds(admitted.rows.map(v=>v.id),ids),'Receipt admitted quantity IDs mismatch');
+  // Recompute using the current model quantity engine, not the submitted totals.
+  // Match JSON representation (including unknown/null values) rather than JS -0.
+  const measured=JSON.parse(JSON.stringify(bimQuantities(model,{objectIds:ids})));
+  require(isDeepStrictEqual(admitted,measured),'Receipt admitted quantities disagree with model');
   const index=parsed.get('BIM-drawings-index.json');
   require(m.mapping.every(v=>index.sheets.some(s=>s.objectIds.includes(v.objectId))),'Receipt mapped object absent from drawings');
   if(m.floorCoverage!==undefined){
