@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-16",
+  "scope": "Public synthetic two-floor DXF to native BIM receipt, current admitted objects only; no engineering approval",
+  "baseSHA": "d2f920f409eb2de87d4535f06657c9c6687e6acc",
+  "archiveBaseSHA": "71f1af510c5b41f90eb187157cb422d4fb6a172d",
+  "archiveRun": 49700113235,
+  "archiveArtifact": 16954273685,
+  "archiveSHA256": "4380897499036da7048f4edc2f7a65254039b3e0bd37a58c9a6b9319ecd202d9",
+  "environment": "Node 22.16.0, Python 3.13.5, ezdxf 1.4.4; native Git DNS exit 128; inner source ZIP CRC passed; nine related baseline blobs match fixed remote main; earcut restored from same archive after initial ERR_MODULE_NOT_FOUND; not full current worktree",
+  "regressionBefore": "Existing verifier accepted a repinned 25 m2 room quantity and adjusted totals for a 24 m2 model: assertion failed because stderr was empty; 1 test failed, 1.430 s",
+  "regressionAfter": {
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed*delivery.py'",
+    "passed": 5,
+    "failed": 0,
+    "seconds": 19.527,
+    "newNegativeCases": ["room area 24 to 25 m2 with adjusted totals and digests", "unknown wall cost null to zero with adjusted unpriced count and digests", "room mapped as wall", "door mapped to a different wall"],
+    "restoredReceiptAccepted": true,
+    "floorFixture": {"objects": 12, "actualDXFs": 8, "independentScalars": 42, "maxAbsoluteError": 6.7349777474247537e-11, "hashedFiles": 23},
+    "priorStagedAndAnchoredChainRegressions": "pass"
+  },
+  "planCheck": "pass (prChecked false)",
+  "planRenderCheck": "pass",
+  "limits": "Current native BIM quantity engine re-execution; not a second scientific method, authentication, source reparse, validation of full-model CSV or IFC contents, formal measurement, or existing-floor replacement. Earlier receipt whose quantity engine schema or results changed must be checked with its pinned original implementation; no silent tolerance or approval inheritance. Exact current PR CI and shared integration reserved for owner.",
+  "engineeringApproved": false
+}
