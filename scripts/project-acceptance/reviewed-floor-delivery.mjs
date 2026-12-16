@@ -2,11 +2,74 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {deliverReviewedFloors} from '../../dist/core/source-adapters/reviewed-floor-delivery.js';
-const [project,admission,expected,out,...pairs]=process.argv.slice(2);
-if(!out||!expected||!pairs.length||pairs.length%2)throw new Error('Usage: node reviewed-floor-delivery.mjs PROJECT ADMISSION ADMISSION_SHA NEW_OUT SOURCE REPORT [SOURCE REPORT ...]');
-const inputs=[];
-for(let i=0;i<pairs.length;i+=2)inputs.push({sourceBytes:await fs.readFile(pairs[i]),reportText:await fs.readFile(pairs[i+1],'utf8')});
-const result=await deliverReviewedFloors(await fs.readFile(project,'utf8'),await fs.readFile(admission,'utf8'),expected,inputs);
-await fs.mkdir(out);
-for(const f of result.files){if(path.basename(f.name)!==f.name)throw new Error('Unexpected output path');await fs.writeFile(path.join(out,f.name),f.content,{flag:'wx'});}
-console.log(JSON.stringify({projectId:result.model.id,revision:result.model.revision,objects:result.manifest.mapping.length,files:result.files.length,engineeringApproved:false}));
+import {sha256,validateFileNames} from '../../dist/core/production-data.js';
+import {listBimObjects} from '../../dist/core/bim-model.js';
+const require=(condition,message)=>{if(!condition)throw new Error(message);};
+const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
+const flat=name=>typeof name==='string'&&path.basename(name)===name;
+const sameIds=(a,b)=>Array.isArray(a)&&a.length===b.length&&new Set(a).size===a.length&&a.every(x=>b.includes(x));
+
+// The external source-map digest is mandatory. This checks receipt integrity,
+// not the original admission decision, CAD source interpretation or approval.
+async function verifyReceipt(dir,expected){
+  require(digest(expected),'Expected source-map SHA256 required');
+  require((await fs.lstat(dir)).isDirectory(),'Receipt must be a real directory');
+  async function read(name){
+    require(flat(name),'Unexpected output path');
+    const file=path.join(dir,name);
+    require((await fs.lstat(file)).isFile(),'Not a regular receipt file: '+name);
+    return fs.readFile(file);
+  }
+  const source=await read('source-map.json');
+  require(await sha256(source)===expected,'Source-map SHA256 mismatch');
+  const m=JSON.parse(source.toString('utf8'));
+  require(m.engineeringApproved===false&&Array.isArray(m.files)&&Array.isArray(m.mapping),'Invalid candidate receipt');
+  const entries=validateFileNames([...m.files,{name:'source-map.json'}]);
+  require(entries.every(f=>flat(f.name))&&sameIds(await fs.readdir(dir),entries.map(f=>f.name)),'Receipt file set mismatch');
+  const required=['model.json','model.ifc','objects.csv','quantities.csv','admitted-quantities.json','BIM-drawings-index.json'];
+  require(required.every(n=>m.files.some(f=>f.name===n)),'Required receipt file missing');
+  const parsed=new Map();
+  for(const f of m.files){
+    const bytes=await read(f.name);
+    require(digest(f.sha256)&&await sha256(bytes)===f.sha256,'Receipt file SHA256 mismatch: '+f.name);
+    if(f.name==='model.json')require(f.sha256===m.modelSHA256,'Model SHA256 mismatch');
+    if(['model.json','admitted-quantities.json','BIM-drawings-index.json'].includes(f.name))parsed.set(f.name,JSON.parse(bytes.toString('utf8')));
+  }
+  const model=parsed.get('model.json'),objects=listBimObjects(model),by=new Map(objects.map(o=>[o.id,o]));
+  require(model.id===m.projectId&&model.revision===m.projectRevision,'Receipt model identity/revision mismatch');
+  const ids=m.mapping.map(v=>v.objectId);
+  require(new Set(ids).size===ids.length&&ids.length>0&&m.mapping.every(v=>by.get(v.objectId)?.levelId===v.levelId&&by.has(v.objectId)),'Receipt source-object mapping mismatch');
+  require(sameIds(parsed.get('admitted-quantities.json').rows.map(v=>v.id),ids),'Receipt admitted quantity IDs mismatch');
+  const index=parsed.get('BIM-drawings-index.json');
+  require(m.mapping.every(v=>index.sheets.some(s=>s.objectIds.includes(v.objectId))),'Receipt mapped object absent from drawings');
+  if(m.floorCoverage!==undefined){
+    require(Array.isArray(m.floorCoverage)&&sameIds(m.floorCoverage.map(v=>v.levelId),model.levels.map(l=>l.id)),'Receipt floor coverage mismatch');
+    for(const row of m.floorCoverage){
+      const admitted=ids.filter(id=>by.get(id).levelId===row.levelId);
+      const other=objects.filter(o=>o.levelId===row.levelId&&!ids.includes(o.id)).map(o=>o.id);
+      require(row.completeFloorCoverageClaimed===false&&row.admissionState===(admitted.length?'selected-source-objects':'not-admitted-this-run')&&sameIds(row.admittedObjectIds,admitted)&&sameIds(row.otherModelObjectIds,other),'Receipt floor object coverage mismatch');
+    }
+    require(sameIds(m.unassignedOtherModelObjectIds,objects.filter(o=>!ids.includes(o.id)&&!model.levels.some(l=>l.id===o.levelId)).map(o=>o.id)),'Receipt unassigned object coverage mismatch');
+  }
+  return {projectId:model.id,revision:model.revision,objects:ids.length,files:entries.length,sourceMapSHA256:expected,receiptVerified:true,engineeringApproved:false};
+}
+const args=process.argv.slice(2);
+if(args[0]==='--verify'){
+  require(args.length===3,'Usage: node reviewed-floor-delivery.mjs --verify OUT SOURCE_MAP_SHA');
+  console.log(JSON.stringify(await verifyReceipt(args[1],args[2])));
+}else{
+  const [project,admission,expected,out,...pairs]=args;
+  if(!out||!expected||!pairs.length||pairs.length%2)throw new Error('Usage: node reviewed-floor-delivery.mjs PROJECT ADMISSION ADMISSION_SHA NEW_OUT SOURCE REPORT [SOURCE REPORT ...]');
+  const inputs=[];
+  for(let i=0;i<pairs.length;i+=2)inputs.push({sourceBytes:await fs.readFile(pairs[i]),reportText:await fs.readFile(pairs[i+1],'utf8')});
+  const result=await deliverReviewedFloors(await fs.readFile(project,'utf8'),await fs.readFile(admission,'utf8'),expected,inputs);
+  const sourceMapSHA256=await sha256(result.files.find(f=>f.name==='source-map.json').content);
+  await fs.mkdir(out);
+  try{
+    for(const f of result.files){require(flat(f.name),'Unexpected output path');await fs.writeFile(path.join(out,f.name),f.content,{flag:'wx'});}
+    console.log(JSON.stringify(await verifyReceipt(out,sourceMapSHA256)));
+  }catch(error){
+    await fs.rm(out,{recursive:true,force:true});
+    throw error;
+  }
+}

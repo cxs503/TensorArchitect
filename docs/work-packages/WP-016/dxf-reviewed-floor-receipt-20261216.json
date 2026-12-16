@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-16",
+  "claim": "#54 comment 7753987927",
+  "base": "5ec1dce32010a762981a421eb5a2e747d9ccf40a",
+  "mergedPriorPR": 395,
+  "priorMerge": "743fbe9392b0bf073e7ff175a712f4cad07e3ef8",
+  "priorCI": {
+    "run": 49670860971,
+    "conclusion": "failure",
+    "failedJob": 152994482595,
+    "reason": "PR plan change scope included three structural paths from #394 on the old base; verify skipped",
+    "mainAtClaim": [
+      {
+        "run": 49674636849,
+        "status": "queued"
+      },
+      {
+        "run": 49678721773,
+        "status": "cancelled"
+      }
+    ]
+  },
+  "local": {
+    "node": "v22.16.0",
+    "ezdxf": "1.4.4",
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed*delivery.py'",
+    "before": {
+      "exit": 1,
+      "error": "KeyError: 'sourceMapSHA256'",
+      "test": "test_two_floors_actual_receiving_and_edit"
+    },
+    "after": {
+      "exit": 0,
+      "passed": 5,
+      "failed": 0,
+      "seconds": 11.108
+    },
+    "planCheck": "passed, prChecked false",
+    "planRenderCheck": "passed",
+    "archive": {
+      "run": 49667578877,
+      "artifact": 16940767430,
+      "outerSHA256": "42ea7068e7f2391cbb49106c3dcec07daac34bf82d44e6b0f3ed190653d39804",
+      "innerSHA256": "a5706069075b3850ab13201fea1e54d3626c25f7d40dea8d7d445d7f17174e62",
+      "zipCRC": "outer and inner passed",
+      "note": "Native git DNS exit 128. Public previous workbench source distribution, nine relevant current baseline blobs matched (including the three #395 patches exactly replayed); earcut restored from same artifact. Not an exact full worktree or full CI."
+    },
+    "testedBlobs": {
+      "scripts/project-acceptance/reviewed-floor-delivery.mjs": "b6926076c40e2c15b846a2f206b3a182d6765eb7",
+      "tests/project-acceptance/test_dxf_reviewed_floor_delivery.py": "11201544d8c6f341e0453f4fb1c4fe5a2f8894aa"
+    }
+  },
+  "actualSynthetic": {
+    "full": {
+      "mappedObjects": 12,
+      "actualDXFs": 8,
+      "independentScalars": 42,
+      "maxError": 6.734977747424754e-11,
+      "hashedPayloads": 23
+    },
+    "staged": {
+      "newlyAdmitted": 6,
+      "previouslyRetained": 6,
+      "nativeIFCObjects": 12,
+      "priorConflictMetres": 0.7
+    },
+    "receiptNegatives": [
+      "wrong external source-map digest",
+      "actual IFC bytes changed",
+      "extra file",
+      "missing file",
+      "wrong level mapping even with newly computed map digest",
+      "existing output directory preserved",
+      "false staged floor admitted IDs even with newly computed map digest"
+    ],
+    "restoredReceiptVerified": true
+  },
+  "reproduce": "node scripts/project-acceptance/reviewed-floor-delivery.mjs --verify OUT SOURCE_MAP_SHA",
+  "limits": [
+    "New implementation, not historical byte recovery.",
+    "Receipt checks actual bytes, candidate identity, admitted object/quantity IDs, drawing index membership and present floor coverage. It does not sign the package, re-interpret CAD source, revalidate previous admissions, independently parse IFC/DXF or numerically recheck quantities in the verifier; the existing synthetic tests independently exercise IFC/DXF and selected scalars.",
+    "Historical manifests lacking floorCoverage do not gain coverage assertions. Local directory must not be concurrently modified; read-back is not a transaction or filesystem race defense. Failure cleanup after successful exclusive mkdir; not crash-atomic.",
+    "No shared registration, private input, platform integration, merge, deployment, formal engineering approval or closure of 108-item matrix. Exact CI pending."
+  ]
+}
