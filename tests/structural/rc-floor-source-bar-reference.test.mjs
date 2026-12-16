@@ -244,3 +244,42 @@ test('four-storey source biaxial calculation, simultaneous actions, both split s
  }
  console.log('Source biaxial calculation receiving evidence',JSON.stringify(evidence));
 });
+
+import {prepareRcBiaxialCircularBars} from '../../dist/core/structural-detailing/rc-biaxial-circular-bars.js';
+import {evaluateRcBiaxialStrain as evaluateCircularGeometryStrain} from '../../dist/core/structural-detailing/rc-biaxial-strain.js';
+test('physical circle geometry rejects admissible equivalent-patch false positives',()=>{
+ const evidence=[];
+ for(const [b,h,d] of [[300,500,20],[350,550,16]]){
+  const bar=(id,xMm,depthMm)=>({id,xMm,depthMm,diameterMm:d});
+  const section={widthMm:b,depthMm:h,source:'Public synthetic dimensions',concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:'Synthetic concrete'},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.02,source:'Synthetic steel'}};
+  const evaluate=patches=>evaluateCircularGeometryStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section:{...section,patches},strain:{center:0,gradientXPerMm:0,gradientYPerMm:0,source:'Geometry-only validation'}});
+  const old=bars=>evaluate(bars.map(v=>({id:v.id,xMm:v.xMm,yMm:h/2-v.depthMm,widthMm:d*Math.sqrt(Math.PI)/2,depthMm:d*Math.sqrt(Math.PI)/2,source:'Synthetic equivalent patch'})));
+  const invalid=[[bar('A',b/2-d/2+.04*d,h/2)],[bar('A',b/2-d/2,h/2)],[bar('A',0,d/2-.04*d)],[bar('A',0,h/2),bar('B',.95*d,h/2)],[bar('A',0,h/2),bar('B',d,h/2)]];
+  for(const bars of invalid){assert.equal(old(bars).axialKN,0);assert.throws(()=>prepareRcBiaxialCircularBars(b,h,bars,'Synthetic basis'),/Circular bar/);}
+  const good=[bar('A',-d,h/2),bar('B',d,h/2)],q=prepareRcBiaxialCircularBars(b,h,good,'Synthetic basis');
+  assert.equal(q.minimumPairClearanceMm,d);assert.equal(q.minimumBoundaryClearanceMm,b/2-1.5*d);
+  assert.ok(Math.abs(evaluate(q.patches).steelAreaMm2-2*Math.PI*d*d/4)<1e-10);assert.deepEqual(evaluate(q.patches),evaluate(q.patches));
+  const single=prepareRcBiaxialCircularBars(b,h,[good[0]],'Synthetic basis');assert.equal(single.minimumPairClearanceMm,null);
+  evidence.push({b,h,d,oldAccepted:invalid.length,newRejected:invalid.length,minimumPairClearanceMm:q.minimumPairClearanceMm,minimumBoundaryClearanceMm:q.minimumBoundaryClearanceMm});
+ }
+ console.log('Physical circle geometry evidence',JSON.stringify(evidence));
+});
+test('four-storey biaxial ledger isolates physically invalid circular bars and retains valid peer',async()=>{
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment}=await fixture(height,revision,span,diameter);
+  engineering.loadCases[0].memberLoads[0].forcePerLength=[100,200,-1000];
+  const r=await runReviewedFloorFrame(workspace,review,engineering),{geometry,...sectionAssignment}=assignment,calcSHA=await hashJSON(r.calculation);
+  const make=objectId=>({...structuredClone(sectionAssignment),objectId,memberId:r.audit.members.find(v=>v.objectId===objectId).id,expectedCalculationSHA256:calcSHA});
+  const a=make('B2'),peer=make('C20'),run=assignments=>buildReviewedFloorSourceBiaxialCalculation(workspace,review,engineering,assignments);
+  const q=await run([a,peer]);assert.equal(q.counts.discreteWitnessMembers,2);
+  const good=q.members.find(v=>v.objectId==='C20');
+  assert.equal(good.barGeometry.bars.length,4);assert.ok(good.barGeometry.minimumBoundaryClearanceMm>0);assert.ok(good.barGeometry.minimumPairClearanceMm>0);
+  const bad=structuredClone(a);bad.bars[0].xMm=150-diameter/2+.04*diameter;
+  const p=await run([bad,peer]),row=p.members.find(v=>v.objectId==='B2');
+  assert.equal(row.status,'blocked-invalid-section');assert.match(row.reason,/Circular bar/);assert.equal(row.barGeometry,null);assert.equal(row.children.length,0);
+  assert.deepEqual(p.members.find(v=>v.objectId==='C20'),good);
+  assert.ok(!p.ledger.some(v=>v.objectId==='B2'));assert.equal(p.counts.discreteWitnessMembers,1);
+  assert.equal(p.readyForConstruction,false);assert.equal(p.fullLengthVerified,false);
+  assert.equal(await hashJSON(p.members),p.binding.membersSHA256);
+ }
+});
