@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {createBimProject} from '../../dist/core/bim-model.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {createDesignProduction} from '../../dist/core/design-production.js';
+import {previewStructuralWorkflow} from '../../dist/core/project-structural-workflow.js';
+import {verifyAndAuditFloorConnectivity,buildFloorConnectionReceiving} from '../../dist/core/structural/floor-connectivity-audit.js';
+import {runReviewedFloorFrame} from '../../dist/core/structural/floor-frame-handoff.js';
+import {buildReviewedFloorSourceBarReference} from '../../dist/core/structural-detailing/rc-floor-source-bar-reference.js';
+import {hashJSON,sha256} from '../../dist/core/production-data.js';
+const close=(a,b)=>assert.ok(Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(b)),a+' vs '+b);
+async function fixture(height,revision,span,diameter){
+ const p=createBimProject({id:'PUBLIC-BAR-REFERENCE',name:'Synthetic four-storey planar frame',floorCount:4,width:24,depth:20});
+ p.revision=revision;p.levels.forEach((l,i)=>{l.elevation=i*height;l.height=height;});p.spaces=[];p.walls=[];p.openings=[];
+ const objectIds=[],specs=new Map();
+ const add=(id,category,i,a,b,from,to)=>{p.bim.elements.push({id,name:id,category,levelId:p.levels[i-1].id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:'Public synthetic frame',classification:null,properties:[],geometry:{kind:'segment',start:a,end:b,section:'rectangle',width:.3,height:.5,wallThickness:0}});objectIds.push(id);specs.set(id,[from,to]);};
+ for(let i=1;i<=4;i++){for(let j=0;j<2;j++)add('C'+i+j,'column',i,[2+j*span,3,0],[2+j*span,3,height],'N'+(i-1)+j,'N'+i+j);add('B'+i,'beam',i,[2,3,height],[2+span,3,height],'N'+i+'0','N'+i+'1');}
+ add('BRANCH','beam',2,[2+span/2,3,height],[2,3,2*height],'MID','N30');
+ const workspace=createDesignProduction({project:normalizeBuildingProject(p)}),preview=await previewStructuralWorkflow(workspace,{objectIds}),building=workspace.project.buildings[0],groups=[];
+ for(let i=0;i<=4;i++)for(let j=0;j<2;j++)groups.push({nodeId:'N'+i+j,position:[building.x+2+j*span,building.y+3,i*height],endpointIds:[],source:'Explicit synthetic rigid joint'});
+ groups.push({nodeId:'MID',position:[building.x+2+span/2,building.y+3,2*height],endpointIds:[],source:'Explicit synthetic branch endpoint'});
+ for(const m of preview.geometryDraft.memberAssignments){const [a,b]=specs.get(m.objectId);groups.find(g=>g.nodeId===a).endpointIds.push(m.from);groups.find(g=>g.nodeId===b).endpointIds.push(m.to);}
+ const auditInput={expectedPreviewSHA256:preview.previewSHA256,expectedProjectSHA256:preview.project.sha256,toleranceM:1e-8,groups,supports:groups.map(g=>({nodeId:g.nodeId,restraints:Array(6).fill(g.nodeId.startsWith('N0')),source:'Explicit synthetic restraints'})),expectedBeams:p.levels.map((l,i)=>({levelId:l.id,from:'N'+(i+1)+'0',to:'N'+(i+1)+'1',source:'Explicit synthetic beams'}))};
+ const audit=await verifyAndAuditFloorConnectivity(preview,auditInput,preview.project.sha256),receiving=await buildFloorConnectionReceiving(preview,auditInput,preview.project.sha256),target=preview.geometryDraft.memberAssignments.find(m=>m.objectId==='B2');
+ const review={objectIds,auditInput,interiorReview:{expectedReceivingSHA256:receiving.receivingSHA256,joints:[{targetMemberId:target.id,nodeId:'MID',source:'Explicit synthetic joint'}]}};
+ const engineering={expectedAuditSHA256:await hashJSON(audit),modelId:'PUBLIC-FRAME',basis:{source:'Synthetic effective elastic stiffness'},memberProperties:objectIds.map(objectId=>({objectId,materialId:'MAT',sectionId:'SEC',source:'Explicit synthetic effective section'})),materials:[{id:'MAT',E:30e9,G:12e9,density:2500,source:'Synthetic elastic concrete'}],sections:[{id:'SEC',A:.15,Iy:.003125,Iz:.001125,J:.001,source:'Synthetic effective section'}],loadCases:[{id:'G',source:'Synthetic gravity-direction loads',nodalLoads:['N40','N41'].map(nodeId=>({nodeId,forces:[0,0,-10000],moments:[0,0,0]})),memberLoads:[{memberId:target.id,forcePerLength:[0,0,-1000],torsionPerLength:0}]}],combinations:[{id:'GQ',source:'Synthetic factor only',limitState:'other',factors:[{caseId:'G',factor:1.25}]}],zeroPrescribedSource:'Explicit zero base displacements'};
+ const r=await runReviewedFloorFrame(workspace,review,engineering);
+ const assignment={memberId:target.id,objectId:'B2',sectionId:'SEC',expectedProjectSHA256:r.projectSHA256,expectedCalculationSHA256:await hashJSON(r.calculation),compressionTop:'+z',basis:'Public hypothetical trial, no code approval',section:{widthMm:300,depthMm:500,source:'Synthetic dimensions',concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:'Synthetic constitutive values'},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.02,source:'Synthetic constitutive values'}},bars:[-90,90].flatMap((x,i)=>[60,440].map((depthMm,j)=>({id:'D'+i+j,xMm:x,depthMm,diameterMm:diameter}))),geometry:{sideCoverMm:35,startCoverMm:40,endCoverMm:40,minimumGapMm:25,densityKgM3:7850,sides:24,geometrySource:'Synthetic straight bars only',densitySource:'Synthetic steel density',clearanceSource:'Synthetic gap'}};
+ return {workspace,review,engineering,assignment,r};
+}
+test('four-storey split source bar reference, actual RC replay, editable output and revision binding',async()=>{
+ const evidence=[];let prior;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const f=await fixture(height,revision,span,diameter),{workspace,review,engineering,assignment,r}=f;
+  const q=await buildReviewedFloorSourceBarReference(workspace,review,engineering,assignment);
+  assert.equal(q.status,'editable-source-straight-bar-reference',JSON.stringify(q.children.map(c=>({status:c.status,reason:c.reason}))));
+  assert.equal(q.children.length,2);assert.equal(q.schedule.length,4);assert.equal(q.files.length,4);assert.equal(q.readyForConstruction,false);
+  assert.equal(q.children[0].endStationM,q.children[1].startStationM);close(q.geometry.lengthMm,span*1000);
+  const expectedMass=4*Math.PI*diameter**2/4*(span*1000-80)*7850/1e9;
+  close(q.geometry.totalMassKg,expectedMass);close(q.schedule.reduce((n,b)=>n+b.nominalMassKg,0),expectedMass);
+  for(const child of q.children)for(const v of child.sourceActions){const segment=r.sourceStationDemands.cases.find(c=>c.id==='GQ'&&c.kind==='combination').objects.find(o=>o.objectId==='B2').segments.find(s=>s.memberId===child.memberId);const point=segment.criticalStations.find(p=>Math.abs(p.stationM-v.sourceStationM)<1e-8);assert.ok(point);for(const k of ['N','Vy','Vz','T','My','Mz'])close(v.frameActionsSI[k],point.resultants[k]);}
+  assert.equal(await hashJSON(q.binding),q.bindingSHA256);for(const f of q.files)assert.equal(await sha256(f.content),f.sha256);
+  const d=q.files.find(f=>f.name==='section.dxf').content;assert.equal((d.match(/\nCIRCLE\r?\n/g)||[]).length,4);assert.ok(d.includes('NOT FOR CONSTRUCTION'));
+  assert.ok(q.files.find(f=>f.name==='straight-cut-lengths.dxf').content.includes((span*1000-80).toFixed(3)));
+  if(prior){assert.notEqual(q.bindingSHA256,prior.bindingSHA256);await assert.rejects(()=>buildReviewedFloorSourceBarReference(workspace,review,engineering,prior.assignment),/Stale/);}
+  prior={bindingSHA256:q.bindingSHA256,assignment};
+  const bad=structuredClone(assignment);bad.section.widthMm=350;await assert.rejects(()=>buildReviewedFloorSourceBarReference(workspace,review,engineering,bad),/differs from analysis/);
+  const weak=structuredClone(assignment);weak.section.concrete.strengthMPa=1;weak.section.steel.yieldMPa=10;weak.bars.forEach(b=>b.diameterMm=1);
+  const high=structuredClone(engineering);high.loadCases[0].memberLoads[0].forcePerLength[2]=-1e6;const highR=await runReviewedFloorFrame(workspace,review,high);weak.expectedCalculationSHA256=await hashJSON(highR.calculation);const blocked=await buildReviewedFloorSourceBarReference(workspace,review,high,weak);assert.equal(blocked.status,'blocked-source-candidate');assert.equal(blocked.files.length,0);assert.equal(blocked.schedule.length,0);
+  const axial=structuredClone(engineering);axial.loadCases[0].memberLoads[0].forcePerLength[0]=100;const axialR=await runReviewedFloorFrame(workspace,review,axial);const axialA={...assignment,expectedCalculationSHA256:await hashJSON(axialR.calculation)};const axialBlocked=await buildReviewedFloorSourceBarReference(workspace,review,axial,axialA);assert.equal(axialBlocked.status,'blocked-source-candidate');assert.ok(axialBlocked.children.every(c=>c.reason?.startsWith('Variable axial force requires')));assert.equal(axialBlocked.files.length,0);
+  const biaxial=structuredClone(engineering);biaxial.loadCases[0].memberLoads[0].forcePerLength[1]=100;const biaxialR=await runReviewedFloorFrame(workspace,review,biaxial);const biaxialA={...assignment,expectedCalculationSHA256:await hashJSON(biaxialR.calculation)};const biaxialBlocked=await buildReviewedFloorSourceBarReference(workspace,review,biaxial,biaxialA);assert.equal(biaxialBlocked.status,'blocked-source-candidate');assert.ok(biaxialBlocked.children.some(c=>c.reason?.startsWith('Biaxial bending outside')));assert.equal(biaxialBlocked.files.length,0);
+  if(process.env.TA_SOURCE_BAR_OUTPUT_DIR){const dir=join(process.env.TA_SOURCE_BAR_OUTPUT_DIR,String(revision));await mkdir(dir,{recursive:true});for(const f of q.files)await writeFile(join(dir,f.name),f.content);}
+  evidence.push({revision,sourceMembers:r.audit.members.length,analysisMembers:r.model.members.length,childChecks:q.children.length,actions:q.children.reduce((n,c)=>n+c.sourceActions.length,0),spanM:span,diameterMm:diameter,bars:q.schedule.length,actualMassKg:q.geometry.totalMassKg,referenceMassKg:expectedMass,files:q.files.map(f=>({name:f.name,sha256:f.sha256})),blocked:blocked.children.map(c=>c.status),variableAxialBlocked:axialBlocked.children.map(c=>c.status),biaxialBlocked:biaxialBlocked.children.map(c=>c.status)});
+ }
+ console.log('Source bar reference evidence',JSON.stringify(evidence));
+});

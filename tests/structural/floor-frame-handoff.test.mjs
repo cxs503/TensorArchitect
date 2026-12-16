@@ -157,3 +157,5 @@ test('source station receiving includes exact off-grid biaxial bending extrema a
  }
  console.log('Exact source critical stations',JSON.stringify(results));
 });
+
+import './rc-floor-source-bar-reference.test.mjs';
