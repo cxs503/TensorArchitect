@@ -1,0 +1,773 @@
+{
+  "date": "2026-12-16",
+  "base": "1eae2883d17bc2a588d62901faac6b48909c82ad",
+  "syntheticOnly": true,
+  "execution": "Isolated V8 executed actual fixed-main Manning, geometry, batch, continuity, outer envelope, mesh section, CAD and new composition functions from public #431 inputs. ESM imports resolved by isolated loader; UTF-8 encoder and JSON-only clone supplied. Reference digests not actual model hashes. Async normalization/hash and Node root/planning not executed. Initial runner failed (earcut variable name); second runner incorrectly expected full producer receipts inside #431 evidence, rejected missing associations. Corrected runner to compute both actual producers; no relaxed numerical checks.",
+  "sourceEvidence": "docs/work-packages/WP-013/drainage-coordination-handoff-20261216.json",
+  "cuts": [
+    {
+      "buildingId": "B",
+      "axis": "x",
+      "positionM": 25
+    },
+    {
+      "buildingId": "B",
+      "axis": "x",
+      "positionM": 100
+    }
+  ],
+  "checks": [
+    "four pipes two conditions, no duplicate demand",
+    "all pipe condition coverage",
+    "baseline hydraulic and spatial failure",
+    "revised clearance does not clear hydraulics",
+    "independent Manning reference retained",
+    "missing allowance explicit",
+    "four profiles plus two sections",
+    "profile reference resolves",
+    "actual cut membership, not projection",
+    "pair detail retained",
+    "editable eight-row register",
+    "native mm DXF retained",
+    "no approval",
+    "stale association rejected",
+    "duplicate cuts rejected"
+  ],
+  "baseline": {
+    "schema": "tensorarchitect.drainage-review-package/1",
+    "association": {
+      "projectSHA256": "synthetic-reference-not-a-hash",
+      "drainageInputSHA256": "synthetic-drain-not-a-hash",
+      "spaceInputSHA256": "synthetic-space-not-a-hash"
+    },
+    "rows": [
+      {
+        "conditionId": "normal",
+        "pipeId": "P1",
+        "levelId": "L4",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-1-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.005,
+        "capacityM3s": 0.016239208558861556,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-clearance-requirement"
+        ]
+      },
+      {
+        "conditionId": "normal",
+        "pipeId": "P2",
+        "levelId": "L3",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-1-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.006,
+        "capacityM3s": 0.016239208558861556,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-clearance-requirement"
+        ]
+      },
+      {
+        "conditionId": "normal",
+        "pipeId": "P4",
+        "levelId": "L1",
+        "outletId": "P",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-1-outlet-1.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.002,
+        "capacityM3s": 0.016399220082825548,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-clearance-requirement"
+        ]
+      },
+      {
+        "conditionId": "normal",
+        "pipeId": "P3",
+        "levelId": "L2",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-1-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.011,
+        "capacityM3s": 0.01639922008282566,
+        "sectionFiles": [
+          "sections/cross-service-section-1.dxf"
+        ],
+        "sectionCoverage": "mesh-cut",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 1,
+        "unresolvedPairs": 0,
+        "clearanceStatuses": [
+          "potential-contact-or-overlap"
+        ]
+      },
+      {
+        "conditionId": "peak",
+        "pipeId": "P1",
+        "levelId": "L4",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-2-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.01,
+        "capacityM3s": 0.016239208558861556,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-clearance-requirement"
+        ]
+      },
+      {
+        "conditionId": "peak",
+        "pipeId": "P2",
+        "levelId": "L3",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-2-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.01,
+        "capacityM3s": 0.016239208558861556,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-clearance-requirement"
+        ]
+      },
+      {
+        "conditionId": "peak",
+        "pipeId": "P4",
+        "levelId": "L1",
+        "outletId": "P",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-2-outlet-1.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.002,
+        "capacityM3s": 0.016399220082825548,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-clearance-requirement"
+        ]
+      },
+      {
+        "conditionId": "peak",
+        "pipeId": "P3",
+        "levelId": "L2",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-2-outlet-2.dxf",
+        "hydraulicStatus": "capacity-exceeded",
+        "demandM3s": 0.02,
+        "capacityM3s": 0.01639922008282566,
+        "sectionFiles": [
+          "sections/cross-service-section-1.dxf"
+        ],
+        "sectionCoverage": "mesh-cut",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 1,
+        "unresolvedPairs": 0,
+        "clearanceStatuses": [
+          "potential-contact-or-overlap"
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "conditionId": "normal",
+        "expectedDrainageRows": 4,
+        "representedPipeCount": 4,
+        "comparedPairs": 4,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 1,
+        "unresolvedRows": 3,
+        "hydraulicCapacityExceededPipeIds": []
+      },
+      {
+        "conditionId": "peak",
+        "expectedDrainageRows": 4,
+        "representedPipeCount": 4,
+        "comparedPairs": 4,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 1,
+        "unresolvedRows": 3,
+        "hydraulicCapacityExceededPipeIds": [
+          "P3"
+        ]
+      }
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "limitations": [
+      "Design demand and capacity, centreline profiles, authored mesh cuts and conservative clearance review only. No cut is not clearance approval. No vertical stack hydraulics, backwater, vent, outlet capacity, fittings, supports or statutory approval."
+    ]
+  },
+  "revised": {
+    "schema": "tensorarchitect.drainage-review-package/1",
+    "association": {
+      "projectSHA256": "synthetic-reference-not-a-hash",
+      "drainageInputSHA256": "synthetic-drain-not-a-hash",
+      "spaceInputSHA256": "synthetic-space-not-a-hash"
+    },
+    "rows": [
+      {
+        "conditionId": "normal",
+        "pipeId": "P1",
+        "levelId": "L4",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-1-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.005,
+        "capacityM3s": 0.016239208558861556,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-clearance-requirement"
+        ]
+      },
+      {
+        "conditionId": "normal",
+        "pipeId": "P2",
+        "levelId": "L3",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-1-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.006,
+        "capacityM3s": 0.016239208558861556,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-clearance-requirement"
+        ]
+      },
+      {
+        "conditionId": "normal",
+        "pipeId": "P4",
+        "levelId": "L1",
+        "outletId": "P",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-1-outlet-1.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.002,
+        "capacityM3s": 0.016399220082825548,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-clearance-requirement"
+        ]
+      },
+      {
+        "conditionId": "normal",
+        "pipeId": "P3",
+        "levelId": "L2",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-1-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.011,
+        "capacityM3s": 0.01639922008282566,
+        "sectionFiles": [
+          "sections/cross-service-section-1.dxf"
+        ],
+        "sectionCoverage": "mesh-cut",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 1,
+        "potentialPairs": 0,
+        "unresolvedPairs": 0,
+        "clearanceStatuses": [
+          "separated-by-declared-bound-gap"
+        ]
+      },
+      {
+        "conditionId": "peak",
+        "pipeId": "P1",
+        "levelId": "L4",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-2-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.01,
+        "capacityM3s": 0.016239208558861556,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-clearance-requirement"
+        ]
+      },
+      {
+        "conditionId": "peak",
+        "pipeId": "P2",
+        "levelId": "L3",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-2-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.01,
+        "capacityM3s": 0.016239208558861556,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-clearance-requirement"
+        ]
+      },
+      {
+        "conditionId": "peak",
+        "pipeId": "P4",
+        "levelId": "L1",
+        "outletId": "P",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-2-outlet-1.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.002,
+        "capacityM3s": 0.016399220082825548,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-clearance-requirement"
+        ]
+      },
+      {
+        "conditionId": "peak",
+        "pipeId": "P3",
+        "levelId": "L2",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-2-outlet-2.dxf",
+        "hydraulicStatus": "capacity-exceeded",
+        "demandM3s": 0.02,
+        "capacityM3s": 0.01639922008282566,
+        "sectionFiles": [
+          "sections/cross-service-section-1.dxf"
+        ],
+        "sectionCoverage": "mesh-cut",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 1,
+        "potentialPairs": 0,
+        "unresolvedPairs": 0,
+        "clearanceStatuses": [
+          "separated-by-declared-bound-gap"
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "conditionId": "normal",
+        "expectedDrainageRows": 4,
+        "representedPipeCount": 4,
+        "comparedPairs": 4,
+        "declaredGapSatisfiedPairs": 1,
+        "potentialPairs": 0,
+        "unresolvedRows": 3,
+        "hydraulicCapacityExceededPipeIds": []
+      },
+      {
+        "conditionId": "peak",
+        "expectedDrainageRows": 4,
+        "representedPipeCount": 4,
+        "comparedPairs": 4,
+        "declaredGapSatisfiedPairs": 1,
+        "potentialPairs": 0,
+        "unresolvedRows": 3,
+        "hydraulicCapacityExceededPipeIds": [
+          "P3"
+        ]
+      }
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "limitations": [
+      "Design demand and capacity, centreline profiles, authored mesh cuts and conservative clearance review only. No cut is not clearance approval. No vertical stack hydraulics, backwater, vent, outlet capacity, fittings, supports or statutory approval."
+    ]
+  },
+  "missing": {
+    "schema": "tensorarchitect.drainage-review-package/1",
+    "association": {
+      "projectSHA256": "synthetic-reference-not-a-hash",
+      "drainageInputSHA256": "synthetic-drain-not-a-hash",
+      "spaceInputSHA256": "synthetic-space-not-a-hash"
+    },
+    "rows": [
+      {
+        "conditionId": "normal",
+        "pipeId": "P1",
+        "levelId": "L4",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-1-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.005,
+        "capacityM3s": 0.016239208558861556,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-allowance"
+        ]
+      },
+      {
+        "conditionId": "normal",
+        "pipeId": "P2",
+        "levelId": "L3",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-1-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.006,
+        "capacityM3s": 0.016239208558861556,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-allowance"
+        ]
+      },
+      {
+        "conditionId": "normal",
+        "pipeId": "P4",
+        "levelId": "L1",
+        "outletId": "P",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-1-outlet-1.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.002,
+        "capacityM3s": 0.016399220082825548,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-allowance"
+        ]
+      },
+      {
+        "conditionId": "normal",
+        "pipeId": "P3",
+        "levelId": "L2",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-1-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.011,
+        "capacityM3s": 0.01639922008282566,
+        "sectionFiles": [
+          "sections/cross-service-section-1.dxf"
+        ],
+        "sectionCoverage": "mesh-cut",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-allowance"
+        ]
+      },
+      {
+        "conditionId": "peak",
+        "pipeId": "P1",
+        "levelId": "L4",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-2-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.01,
+        "capacityM3s": 0.016239208558861556,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-allowance"
+        ]
+      },
+      {
+        "conditionId": "peak",
+        "pipeId": "P2",
+        "levelId": "L3",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-2-outlet-2.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.01,
+        "capacityM3s": 0.016239208558861556,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-allowance"
+        ]
+      },
+      {
+        "conditionId": "peak",
+        "pipeId": "P4",
+        "levelId": "L1",
+        "outletId": "P",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-2-outlet-1.dxf",
+        "hydraulicStatus": "solved",
+        "demandM3s": 0.002,
+        "capacityM3s": 0.016399220082825548,
+        "sectionFiles": [],
+        "sectionCoverage": "no-cut-lines",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-allowance"
+        ]
+      },
+      {
+        "conditionId": "peak",
+        "pipeId": "P3",
+        "levelId": "L2",
+        "outletId": "O",
+        "profileStatus": "plotted",
+        "profileFile": "profiles/condition-2-outlet-2.dxf",
+        "hydraulicStatus": "capacity-exceeded",
+        "demandM3s": 0.02,
+        "capacityM3s": 0.01639922008282566,
+        "sectionFiles": [
+          "sections/cross-service-section-1.dxf"
+        ],
+        "sectionCoverage": "mesh-cut",
+        "comparedPairs": 1,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedPairs": 1,
+        "clearanceStatuses": [
+          "blocked-allowance"
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "conditionId": "normal",
+        "expectedDrainageRows": 4,
+        "representedPipeCount": 4,
+        "comparedPairs": 4,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedRows": 4,
+        "hydraulicCapacityExceededPipeIds": []
+      },
+      {
+        "conditionId": "peak",
+        "expectedDrainageRows": 4,
+        "representedPipeCount": 4,
+        "comparedPairs": 4,
+        "declaredGapSatisfiedPairs": 0,
+        "potentialPairs": 0,
+        "unresolvedRows": 4,
+        "hydraulicCapacityExceededPipeIds": [
+          "P3"
+        ]
+      }
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "limitations": [
+      "Design demand and capacity, centreline profiles, authored mesh cuts and conservative clearance review only. No cut is not clearance approval. No vertical stack hydraulics, backwater, vent, outlet capacity, fittings, supports or statutory approval."
+    ]
+  },
+  "outputs": [
+    [
+      {
+        "name": "profiles/condition-1-outlet-1.dxf",
+        "bytes": 1514
+      },
+      {
+        "name": "profiles/condition-1-outlet-2.dxf",
+        "bytes": 1895
+      },
+      {
+        "name": "profiles/condition-2-outlet-1.dxf",
+        "bytes": 1512
+      },
+      {
+        "name": "profiles/condition-2-outlet-2.dxf",
+        "bytes": 1897
+      },
+      {
+        "name": "profiles/pipe-profile-register.csv",
+        "bytes": 2056
+      },
+      {
+        "name": "sections/cross-service-section-1.dxf",
+        "bytes": 12044
+      },
+      {
+        "name": "sections/cross-service-section-2.dxf",
+        "bytes": 1871
+      },
+      {
+        "name": "sections/cross-service-section-register.csv",
+        "bytes": 1782
+      },
+      {
+        "name": "clearance-pairs.csv",
+        "bytes": 2281
+      },
+      {
+        "name": "pipe-review-register.csv",
+        "bytes": 2507
+      }
+    ],
+    [
+      {
+        "name": "profiles/condition-1-outlet-1.dxf",
+        "bytes": 1514
+      },
+      {
+        "name": "profiles/condition-1-outlet-2.dxf",
+        "bytes": 1895
+      },
+      {
+        "name": "profiles/condition-2-outlet-1.dxf",
+        "bytes": 1512
+      },
+      {
+        "name": "profiles/condition-2-outlet-2.dxf",
+        "bytes": 1897
+      },
+      {
+        "name": "profiles/pipe-profile-register.csv",
+        "bytes": 2056
+      },
+      {
+        "name": "sections/cross-service-section-1.dxf",
+        "bytes": 11908
+      },
+      {
+        "name": "sections/cross-service-section-2.dxf",
+        "bytes": 1871
+      },
+      {
+        "name": "sections/cross-service-section-register.csv",
+        "bytes": 1782
+      },
+      {
+        "name": "clearance-pairs.csv",
+        "bytes": 2321
+      },
+      {
+        "name": "pipe-review-register.csv",
+        "bytes": 2513
+      }
+    ],
+    [
+      {
+        "name": "profiles/condition-1-outlet-1.dxf",
+        "bytes": 1514
+      },
+      {
+        "name": "profiles/condition-1-outlet-2.dxf",
+        "bytes": 1895
+      },
+      {
+        "name": "profiles/condition-2-outlet-1.dxf",
+        "bytes": 1512
+      },
+      {
+        "name": "profiles/condition-2-outlet-2.dxf",
+        "bytes": 1897
+      },
+      {
+        "name": "profiles/pipe-profile-register.csv",
+        "bytes": 2056
+      },
+      {
+        "name": "sections/cross-service-section-1.dxf",
+        "bytes": 11908
+      },
+      {
+        "name": "sections/cross-service-section-2.dxf",
+        "bytes": 1871
+      },
+      {
+        "name": "sections/cross-service-section-register.csv",
+        "bytes": 1778
+      },
+      {
+        "name": "clearance-pairs.csv",
+        "bytes": 2221
+      },
+      {
+        "name": "pipe-review-register.csv",
+        "bytes": 2413
+      }
+    ]
+  ]
+}
