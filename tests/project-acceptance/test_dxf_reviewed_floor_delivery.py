@@ -268,6 +268,29 @@ const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),source='Public synth
             unknown=finish_check(old=write('old-unknown-finish.json',old_unknown),new=changed);self.assertEqual(unknown.returncode,0,unknown.stderr)
             self.assertIsNone(json.loads(unknown.stdout)['finishRevision']['selectedScopePriceDelta'])
             print('Selected finish revision: floor/ceiling 24 -> 28 m2, wall +4.8, skirting +0.2 m2, synthetic price delta 412 CNY; unknown price and stale selection isolated')
+            # Independently derive the second floor's selected room options from both models.
+            batch_options=[]
+            for tag,folder,first in [('old',out,finish_options[0]),('new',updated,finish_options[1])]:
+                second=json.loads(node("""import fs from 'node:fs';import {reviewAuthoredRoomFinishBoundary} from './dist/core/interiors/authored-room-finish-bridge.js';
+const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),o=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));o.spaceId='F1-R';const r=await reviewAuthoredRoomFinishBoundary(p,{expectedProjectSHA256:o.expectedProjectSHA256,expectedRevision:o.expectedRevision,spaceId:o.spaceId,selectionSource:o.selectionSource});o.selections=r.edges.flatMap(e=>e.segments.map(s=>{const original=o.selections.find(x=>x.wallId==='F0-'+s.wallId.slice(3));return {...original,wallId:s.wallId,side:s.side,revealDetails:(original.revealDetails??[]).map(d=>({...d,openingId:'F1-D'}))};}));console.log(JSON.stringify(o));""",folder/'model.json',first))
+                batch_options.append(write(tag+'-finish-batch.json',[json.loads(first.read_text()),second]))
+            def batch_check(old=batch_options[0],new=batch_options[1]):
+                return subprocess.run(['node',str(CLI),'--verify-finish-batch-revision',str(out),map_hash,str(updated),sha(updated/'source-map.json'),str(old),sha(old),str(new),sha(new)],cwd=ROOT,capture_output=True,text=True)
+            batch=batch_check();self.assertEqual(batch.returncode,0,batch.stderr)
+            result_batch=json.loads(batch.stdout)['finishBatchRevision'];q={x['role']:x for x in result_batch['quantities']}
+            self.assertAlmostEqual(q['floor']['before'],48);self.assertAlmostEqual(q['floor']['after'],52)
+            self.assertAlmostEqual(q['ceiling']['delta'],4);self.assertAlmostEqual(result_batch['selectedScopePriceDelta'],412)
+            self.assertEqual(len(result_batch['rooms']),2);self.assertFalse(result_batch['rooms'][0]['retainedSourceScope']);self.assertTrue(result_batch['rooms'][1]['retainedSourceScope'])
+            self.assertAlmostEqual(result_batch['rooms'][1]['selectedScopePriceDelta'],0);self.assertIsNone(result_batch['wholeProjectBudget'])
+            bad=json.loads(batch_options[1].read_text());bad.append(bad[0]);self.assertIn('Duplicate or invalid finish room',batch_check(new=write('duplicate-batch.json',bad)).stderr)
+            stale=json.loads(batch_options[1].read_text());stale[1]=json.loads(batch_options[0].read_text())[1];self.assertIn('stale source project',batch_check(new=write('stale-batch.json',stale)).stderr)
+            unknown_old=json.loads(batch_options[0].read_text());unknown_new=json.loads(batch_options[1].read_text());unknown_old[1]['ceiling']['rate']=None;unknown_new[1]['ceiling']['rate']=None
+            missing=batch_check(old=write('unknown-old-batch.json',unknown_old),new=write('unknown-new-batch.json',unknown_new));self.assertEqual(missing.returncode,0,missing.stderr);self.assertIsNone(json.loads(missing.stdout)['finishBatchRevision']['selectedScopePriceDelta'])
+            mixed=json.loads(batch_options[1].read_text());mixed[1]['currency']='USD';self.assertIn('Mixed finish batch currencies',batch_check(new=write('mixed-batch.json',mixed)).stderr)
+            wrong_old=json.loads(batch_options[0].read_text());wrong_new=json.loads(batch_options[1].read_text())
+            for options in [wrong_old,wrong_new]:options[1]['selections'][0]['wallId']='F0-W0'
+            self.assertIn('Finish wall is outside revised source scope',batch_check(old=write('wrong-old-batch.json',wrong_old),new=write('wrong-new-batch.json',wrong_new)).stderr)
+            print('Two-floor finish revision: floor 48 -> 52 m2, retained floor delta 0, selected synthetic price delta 412 CNY; duplicate/stale/missing price isolated')
             # Recompute the actual source report with a competing host/door; the
             # previously admissible selected door must no longer reach BIM.
             original_source=pairs[0];original_report=pairs[1]

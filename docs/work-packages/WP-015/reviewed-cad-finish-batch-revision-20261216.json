@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-16",
+  "syntheticOnly": true,
+  "baseCommit": "45f799fe49fc1283d36ef5f52ec7f1e1f8e7e99f",
+  "sourceArchiveSHA256": "cdd3c4267e34f0aea4906a1425127cd01d72a93c3c78a6a8315ec1beec5e673c",
+  "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_reviewed_floor_delivery.py -v",
+  "before": {"status": "failed", "seconds": 5.590, "reason": "Existing CLI rejects new batch command (usage error)"},
+  "after": {"status": "passed", "tests": 1, "seconds": 10.817},
+  "fixture": {"floors": 2, "rooms": 2, "admittedObjects": 12, "dxfSheets": 8, "independentScalars": 42, "maxAbsoluteError": 6.7349777474247537e-11},
+  "floorAreaM2": {"before": 48, "after": 52, "delta": 4},
+  "ceilingDeltaM2": 4,
+  "retainedFloorPriceDeltaCNY": 0,
+  "selectedScopePriceDeltaCNY": 412,
+  "reference": "4*40 + 4*50 + 4.8*10 + 0.2*20; second room unchanged; synthetic prices only",
+  "negativeChecks": ["duplicate room", "stale second-floor options", "mixed currency", "cross-floor wall", "missing price keeps total and delta null"],
+  "limits": "One verified single-floor CAD revision pair; explicitly selected independent rectangular rooms only. Shared wall/door needs separate joint measurement. No whole-building coverage, construction approval, integrated recalculation or real project acceptance.",
+  "engineeringApproved": false,
+  "wholeProjectBudget": null
+}
