@@ -1,8 +1,28 @@
 /** Diagnostic discrete equilibrium witnesses, never a resistance or drawing release. */
 import {buildReviewedCoupledLongitudinalCandidate} from './rc-reviewed-coupled-longitudinal.js';
 import {solveRcBiaxialDemand} from './rc-biaxial-demand.js';
-import {hashJSON} from '../production-data.js';
+import {hashJSON,finite} from '../production-data.js';
+import {evaluateRcBiaxialStrain} from './rc-biaxial-strain.js';
 const maps={'+z':[0,-1,1,0],'-z':[0,1,-1,0],'+y':[1,0,0,1],'-y':[-1,0,0,-1]};
+
+// Necessary component bounds under the supplied capped stresses, not an interaction surface.
+// Concrete contributes compression only; ignoring displaced concrete in moments is conservative.
+export function boundProportionalBiaxialDemand(section,demand){
+ const zero=evaluateRcBiaxialStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section,strain:{center:0,gradientXPerMm:0,gradientYPerMm:0,source:'Stress bound section validation'}});
+ const {widthMm:b,depthMm:h,concrete,steel,patches}=section,fc=concrete.strengthMPa,fy=steel.yieldMPa;
+ const absMean=(c,w)=>{const l=c-w/2,r=c+w/2;return l>=0||r<=0?Math.abs(c):(l*l+r*r)/(2*w);};
+ const steelFirst=(axis,size)=>patches.reduce((s,p)=>s+p.widthMm*p.depthMm*absMean(p[axis],p[size]),0);
+ const caps={compressionKN:(fc*zero.concreteAreaMm2+fy*zero.steelAreaMm2)/1000,tensionKN:fy*zero.steelAreaMm2/1000,momentXKNm:(fc*b*h*h/8+fy*steelFirst('yMm','depthMm'))/1e6,momentYKNm:(fc*h*b*b/8+fy*steelFirst('xMm','widthMm'))/1e6};
+ const keys=['axialKN','momentXKNm','momentYKNm'];
+ const v=keys.map(k=>finite(demand?.[k],k,-1e12,1e12));
+ const bounds=[v[0]>=0?caps.compressionKN:caps.tensionKN,caps.momentXKNm,caps.momentYKNm];
+ const ratios=v.map((x,i)=>{const r=x===0?null:bounds[i]/Math.abs(x);return Number.isFinite(r)?r:null;});
+ const active=ratios.filter(x=>x!==null);
+ const upperFactor=active.length?Math.min(...active):null;
+ const outside=upperFactor!==null&&upperFactor<1-1e-10;
+ return {caps,componentUpperFactors:Object.fromEntries(keys.map((k,i)=>[k,ratios[i]])),upperFactor,necessaryBoundExceeded:outside,engineeringApproved:false,limitations:['Necessary stress-cap bounds for proportional N/Mx/My along this exact demand ray; not sufficient for feasibility, not a safety factor, not an ultimate interaction surface or code check. Null factor denotes zero demand or floating-point overflow. Numerical roundoff margin applied to exceedance only.']};
+}
+
 export async function diagnoseReviewedCoupledBiaxial(reviewed,current,input){
  const candidate=await buildReviewedCoupledLongitudinalCandidate(reviewed,current,input);
  const check=candidate.sectionCheck;
@@ -15,7 +35,7 @@ export async function diagnoseReviewedCoupledBiaxial(reviewed,current,input){
   const {My,Mz}=v.frameActionsSI;
   const demand={axialKN:v.axialKN,momentXKNm:(a*Mz+b*My)/1000||0,momentYKNm:(c*Mz+d*My)/1000||0,source:'Reviewed '+v.combinationId+' '+v.end+' '+v.nodeId};
   const result=await solveRcBiaxialDemand({format:'tensorarchitect-rc-biaxial-demand',schemaVersion:1,memberId:check.memberId,objectId:check.objectId,sourceResultSHA256:check.sourceResultSHA256,section,demand});
-  actions.push({id:v.id,combinationId:v.combinationId,end:v.end,nodeId:v.nodeId,frameActionsSI:v.frameActionsSI,demand,result});
+  actions.push({id:v.id,combinationId:v.combinationId,end:v.end,nodeId:v.nodeId,frameActionsSI:v.frameActionsSI,demand,stressBound:boundProportionalBiaxialDemand(section,demand),result});
  }
  const binding={memberId:check.memberId,objectId:check.objectId,sourceRevision:check.sourceRevision,projectSHA256:check.projectSHA256,sourceResultSHA256:check.sourceResultSHA256,candidateInputSHA256:candidate.candidateInputSHA256,sectionSHA256:await hashJSON(section),actionSHA256:await hashJSON(actions)};
  return {format:'tensorarchitect-reviewed-coupled-biaxial-diagnostic',schemaVersion:1,binding,bindingSHA256:await hashJSON(binding),section,actions,witnessCount:actions.filter(v=>v.result.converged).length,actionCount:actions.length,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Discrete equilibrium with equal-area square steel patches at circular bar centroids; not a capacity surface, continuous interval proof, code check, geometry acceptance or release. No inference of infeasibility from failed inversion. Existing drawing and quantity gates unchanged.']};
