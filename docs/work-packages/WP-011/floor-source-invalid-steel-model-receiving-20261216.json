@@ -1,0 +1,195 @@
+{
+  "format": "tensorarchitect-structural-receiving-evidence",
+  "schemaVersion": 1,
+  "date": "2026-12-16",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7771445690",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-013",
+    "REQ-015",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "scope": "Recovery of exact merged public synthetic CI evidence for #424; no new algorithm or engineering acceptance.",
+  "previousHead": "1cb2b6ab45a5c65e9aede3c60b2b0b40c129dc2b",
+  "mergedMain": "c889bab0eebf0f502ea090a31bcd192bb3401958",
+  "pr": "https://github.com/cxs503/TensorArchitect/pull/424",
+  "remoteReadback": {
+    "method": "Fetch complete UTF-8 contents at both fixed commits, independently compute SHA-1 over Git blob header and UTF-8 bytes; compare content and hashes.",
+    "allMatch": true,
+    "totalBytes": 68265,
+    "files": [
+      {
+        "path": "dist/core/structural-detailing/rc-floor-source-bar-reference.js",
+        "bytes": 26436,
+        "blob": "2010067b363ea2479cf5282188349c73e1684853"
+      },
+      {
+        "path": "dist/core/structural-detailing/rc-closed-hoop-shear-torsion.js",
+        "bytes": 6504,
+        "blob": "34e61401732066f6e11fc286b202e6d9f3086bcf"
+      },
+      {
+        "path": "tests/structural/rc-floor-source-bar-reference.test.mjs",
+        "bytes": 30496,
+        "blob": "0a802b3041c9fec18fa254368d5253106260c152"
+      },
+      {
+        "path": "docs/work-packages/WP-011/floor-source-screen-geometry-20261216.json",
+        "bytes": 4829,
+        "blob": "a988e9c25fb11366afc03f77e0337123b8f22017"
+      }
+    ]
+  },
+  "execution": {
+    "source": "GitHub Actions retained TAP, not a fresh native rerun",
+    "runId": 49797437399,
+    "runURL": "https://github.com/cxs503/TensorArchitect/actions/runs/49797437399",
+    "artifactId": 16999212034,
+    "artifactSHA256": "617086406f818ff8fb6434caa1f30dcf91f39924ae8cc0527da3d136483bb116",
+    "artifactBytes": 10225194,
+    "zipCRCVerified": true,
+    "tapPath": "docs/test-results.tap",
+    "total": 2724,
+    "passed": 2723,
+    "failed": 1,
+    "requiredJobs": {
+      "platform-plan": "success",
+      "independent-engineering": "success",
+      "blender-bridge": "success",
+      "release-staging-policy": "success",
+      "verify": "failure"
+    },
+    "structuralTest": {
+      "tapNumber": 2537,
+      "title": "invalid ideal steel model isolates one source without dropping a valid peer or relaxing binding",
+      "status": "pass",
+      "durationMs": 2877.478989
+    },
+    "failure": {
+      "tapNumber": 1741,
+      "title": "batch version binding and editable CSV reject stale or forged results",
+      "path": "tests/plumbing/gravity-drainage.test.mjs:90:58",
+      "error": "系统专业 不在支持范围",
+      "status": "failure",
+      "ownership": "Other professional line; no changes to plumbing or shared model."
+    },
+    "previousFailureRuns": [
+      49781942237,
+      49782296781
+    ]
+  },
+  "observedEvidence": [
+    {
+      "revision": 1,
+      "spanM": 4,
+      "controlEditable": 2,
+      "peerMassKg": 49.502683512935185,
+      "rejected": [
+        {
+          "kind": "diameter-mismatch",
+          "reason": "Steel screen diameter differs from cage",
+          "editable": 1,
+          "peerMassKg": 49.502683512935185
+        },
+        {
+          "kind": "missing-model",
+          "reason": "model",
+          "editable": 1,
+          "peerMassKg": 49.502683512935185
+        },
+        {
+          "kind": "invalid-area",
+          "reason": "effective cell area",
+          "editable": 1,
+          "peerMassKg": 49.502683512935185
+        },
+        {
+          "kind": "invalid-stress",
+          "reason": "effective stress",
+          "editable": 1,
+          "peerMassKg": 49.502683512935185
+        },
+        {
+          "kind": "invalid-source",
+          "reason": "steelSource",
+          "editable": 1,
+          "peerMassKg": 49.502683512935185
+        },
+        {
+          "kind": "unknown-field",
+          "reason": "model",
+          "editable": 1,
+          "peerMassKg": 49.502683512935185
+        }
+      ]
+    },
+    {
+      "revision": 2,
+      "spanM": 5,
+      "controlEditable": 2,
+      "peerMassKg": 44.47449562121209,
+      "rejected": [
+        {
+          "kind": "diameter-mismatch",
+          "reason": "Steel screen diameter differs from cage",
+          "editable": 1,
+          "peerMassKg": 44.47449562121209
+        },
+        {
+          "kind": "missing-model",
+          "reason": "model",
+          "editable": 1,
+          "peerMassKg": 44.47449562121209
+        },
+        {
+          "kind": "invalid-area",
+          "reason": "effective cell area",
+          "editable": 1,
+          "peerMassKg": 44.47449562121209
+        },
+        {
+          "kind": "invalid-stress",
+          "reason": "effective stress",
+          "editable": 1,
+          "peerMassKg": 44.47449562121209
+        },
+        {
+          "kind": "invalid-source",
+          "reason": "steelSource",
+          "editable": 1,
+          "peerMassKg": 44.47449562121209
+        },
+        {
+          "kind": "unknown-field",
+          "reason": "model",
+          "editable": 1,
+          "peerMassKg": 44.47449562121209
+        }
+      ]
+    }
+  ],
+  "acceptance": {
+    "sourceMerged": true,
+    "structuralRegressionPassed": true,
+    "exactCompleteCI": false,
+    "unifiedProductionAcceptanceNotEstablished": true,
+    "engineeringApproved": false,
+    "regulatoryComplianceChecked": false,
+    "readyForConstruction": false,
+    "actualCommissionAccepted": false
+  },
+  "limitations": [
+    "No new local root test, CAD receiving, or numerical solver run in this receipt; retained exact main CI records are used.",
+    "No biaxial continuous resistance proof, IFC or formal project acceptance.",
+    "Native git ls-remote exited 128: Could not resolve host: github.com. Normal authorized connector used.",
+    "Historical 469 unmatched blobs, 65,300,884 bytes and three missing packages remain previous delta; no re-created original bytes."
+  ]
+}
