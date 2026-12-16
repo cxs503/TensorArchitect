@@ -53,13 +53,23 @@ async function verifyReceipt(dir,expected,details=false){
     require(sameIds(m.unassignedOtherModelObjectIds,objects.filter(o=>!ids.includes(o.id)&&!model.levels.some(l=>l.id===o.levelId)).map(o=>o.id)),'Receipt unassigned object coverage mismatch');
   }
   const summary={projectId:model.id,revision:model.revision,objects:ids.length,files:entries.length,sourceMapSHA256:expected,receiptVerified:true,engineeringApproved:false};
-  return details?{summary,manifest:m,by,objectCount:objects.length}:summary;
+  return details?{summary,manifest:m,by,objectCount:objects.length,basis:{buildings:model.buildings,levels:model.levels}}:summary;
+}
+// Optional independently pinned starting model, not approval of its objects.
+async function verifyInitialBase(file,expected){
+  require(digest(expected),'Expected initial base SHA256 required');
+  require((await fs.lstat(file)).isFile(),'Initial base must be a regular file');
+  const bytes=await fs.readFile(file);
+  require(await sha256(bytes)===expected,'Initial base SHA256 mismatch');
+  const model=JSON.parse(bytes.toString('utf8')),objects=listBimObjects(model),by=new Map(objects.map(o=>[o.id,o]));
+  require(by.size===objects.length,'Initial base duplicate model object ID');
+  return {manifest:{projectId:model.id,projectRevision:model.revision,modelSHA256:expected},by,basis:{buildings:model.buildings,levels:model.levels}};
 }
 // Additive receipt history only: no automatic re-admission of historical sources.
-async function verifyChain(pairs){
-  require(pairs.length>=4&&pairs.length%2===0,'Chain requires at least two DIR SHA pairs');
+async function verifyChain(pairs,initial=null){
+  require(pairs.length>=(initial?2:4)&&pairs.length%2===0,'Chain requires DIR SHA pairs (at least two without an initial base)');
   const history=new Map(),stages=[];
-  let previous,current;
+  let previous=initial,current;
   for(let i=0;i<pairs.length;i+=2){
     current=await verifyReceipt(pairs[i],pairs[i+1],true);
     const {manifest:m,by,summary}=current;
@@ -69,6 +79,7 @@ async function verifyChain(pairs){
     if(previous){
       require(m.projectId===previous.manifest.projectId&&m.projectRevision===previous.manifest.projectRevision+1,'Chain project or revision mismatch');
       require(m.baseProjectSHA256===previous.manifest.modelSHA256,'Chain base model SHA256 mismatch');
+      require(isDeepStrictEqual(current.basis,previous.basis),'Chain building/level basis changed');
       require(ids.every(id=>!previous.by.has(id)),'Chain re-admission of existing object');
       for(const [id,object] of previous.by){
         require(by.has(id)&&isDeepStrictEqual(by.get(id),object),'Chain retained object changed: '+id);
@@ -87,10 +98,14 @@ async function verifyChain(pairs){
     historicallyBoundObjects:history.size,currentAdmissionObjects:currentIds.size,
     historicalObjectIds:[...history.keys()].filter(id=>!currentIds.has(id)),
     unboundFinalObjectIds:[...current.by.keys()].filter(id=>!history.has(id)),
-    originalSourcesRevalidated:false,initialBaseVerified:false,engineeringApproved:false};
+    originalSourcesRevalidated:false,initialBaseVerified:initial!==null,
+    ...(initial?{initialBaseSHA256:initial.manifest.modelSHA256,initialBaseObjectIds:[...initial.by.keys()]}:{}),engineeringApproved:false};
 }
 const args=process.argv.slice(2);
-if(args[0]==='--verify-chain'){
+if(args[0]==='--verify-chain-from-base'){
+  require(args.length>=5&&args.length%2===1,'Usage: node reviewed-floor-delivery.mjs --verify-chain-from-base BASE BASE_SHA DIR SHA [DIR SHA ...]');
+  console.log(JSON.stringify(await verifyChain(args.slice(3),await verifyInitialBase(args[1],args[2]))));
+}else if(args[0]==='--verify-chain'){
   console.log(JSON.stringify(await verifyChain(args.slice(1))));
 }else if(args[0]==='--verify'){
   require(args.length===3,'Usage: node reviewed-floor-delivery.mjs --verify OUT SOURCE_MAP_SHA');

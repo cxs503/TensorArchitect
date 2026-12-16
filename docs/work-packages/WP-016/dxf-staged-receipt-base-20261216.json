@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-16",
+  "syntheticOnly": true,
+  "claim": 7756568677,
+  "base": "4fccc32722acf651f3225a92307bb51f12052dd3",
+  "baseCI": 49696400038,
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "sourceArchive": {
+    "artifact": 16953282298,
+    "sha256": "96dc9202b2b43178f84073880f46ae5a74eeb1c4b1eff7a507a5b848ed838cad",
+    "innerZipCRC": "passed",
+    "sixRelatedBaselineBlobsMatched": true,
+    "fullWorktree": false
+  },
+  "testedBlobs": {
+    "scripts/project-acceptance/reviewed-floor-delivery.mjs": "a5ba1b31b95de5cd9c672b108f12c2613c823e22",
+    "tests/project-acceptance/test_dxf_reviewed_floor_delivery.py": "1ea869cb0e3c8771e4a1e78588ae43ff7f6053a5"
+  },
+  "commands": [
+    "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed*delivery.py'",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "baseline": {
+    "passed": 5,
+    "seconds": 12.251
+  },
+  "negativeBeforeFix": {
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed_floor_delivery.py'",
+    "failed": 1,
+    "seconds": 3.154,
+    "error": "New --verify-chain-from-base command fell through to creation usage error, exit 1"
+  },
+  "afterFix": {
+    "passed": 5,
+    "seconds": 14.074,
+    "planning": "passed (prChecked false)",
+    "render": "passed",
+    "emptyBase": {
+      "initial": 0,
+      "sourceBound": 12
+    },
+    "nonemptyBase": {
+      "initial": 6,
+      "sourceBound": 6,
+      "unboundFinal": 6
+    },
+    "negativeCases": [
+      "wrong external base digest",
+      "wrong base revision",
+      "different independently repinned base bytes",
+      "changed storey name with repinned receipt"
+    ],
+    "restoredReceipt": "passed",
+    "nativeIFCReimport": 12,
+    "independentScalars": 42,
+    "maxAbsoluteError": 6.734977747424754e-11
+  },
+  "limits": [
+    "Additive history only; strict entire building and level basis equality. Changed basis or existing objects require renewed review.",
+    "Initial base verification confirms pinned bytes and continuity, not original source verification or prior object admission.",
+    "No private inputs, shared contract changes, engineering approval, deployment or full current-head CI."
+  ]
+}

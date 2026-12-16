@@ -267,6 +267,23 @@ const [model,ifc,out,dxf]=process.argv.slice(1);const p=normalizeBuildingProject
             self.assertEqual(history['historicallyBoundObjects'],12);self.assertEqual(history['currentAdmissionObjects'],6)
             self.assertEqual(set(history['historicalObjectIds']),old_ids);self.assertEqual(history['unboundFinalObjectIds'],[])
             self.assertFalse(history['engineeringApproved']);self.assertFalse(history['originalSourcesRevalidated'])
+            # Explicit external initial-base binding; the same receipts are not
+            # sufficient evidence for the provenance of objects predating them.
+            def anchored(base_file,base_digest,*pairs):
+                return subprocess.run(['node',str(CLI),'--verify-chain-from-base',str(base_file),base_digest,*[str(v) for pair in pairs for v in pair]],cwd=ROOT,capture_output=True,text=True)
+            self.assertFalse(history['initialBaseVerified'])
+            a=anchored(project,sha(project),first,second);self.assertEqual(a.returncode,0,a.stderr)
+            verified=json.loads(a.stdout);self.assertTrue(verified['initialBaseVerified'])
+            self.assertEqual(verified['initialBaseSHA256'],sha(project));self.assertEqual(verified['initialBaseObjectIds'],[])
+            self.assertEqual(verified['historicallyBoundObjects'],12)
+            a=anchored(previous,sha(previous),second);self.assertEqual(a.returncode,0,a.stderr)
+            verified=json.loads(a.stdout);self.assertEqual(set(verified['initialBaseObjectIds']),old_ids)
+            self.assertEqual(verified['historicallyBoundObjects'],6);self.assertEqual(set(verified['unboundFinalObjectIds']),old_ids)
+            self.assertFalse(verified['engineeringApproved']);self.assertFalse(verified['originalSourcesRevalidated'])
+            self.assertIn('Initial base SHA256 mismatch',anchored(project,'0'*64,first,second).stderr)
+            self.assertIn('Chain project or revision mismatch',anchored(previous,sha(previous),first,second).stderr)
+            wrong_base=json.loads(project.read_text());wrong_base['name']+=' changed';wrong_base=write('wrong-initial-base.json',wrong_base)
+            self.assertIn('Chain base model SHA256 mismatch',anchored(wrong_base,sha(wrong_base),first,second).stderr)
             self.assertNotEqual(chain(second,first).returncode,0)
             self.assertNotEqual(chain(second).returncode,0)
             self.assertNotEqual(chain(first,(staged_out,'0'*64)).returncode,0)
@@ -281,8 +298,16 @@ const [model,ifc,out,dxf]=process.argv.slice(1);const p=normalizeBuildingProject
             next(f for f in modified['files'] if f['name']=='model.json')['sha256']=sha(model_path)
             (staged_out/'source-map.json').write_text(json.dumps(modified))
             self.assertIn('Chain retained object changed',chain(first,(staged_out,sha(staged_out/'source-map.json'))).stderr)
+            # A changed storey label can leave object geometry and quantities unchanged.
+            changed=json.loads(model_bytes);changed['levels'][1]['name']+=' changed'
+            model_path.write_text(json.dumps(changed));modified=json.loads(original_stage);modified['modelSHA256']=sha(model_path)
+            next(f for f in modified['files'] if f['name']=='model.json')['sha256']=sha(model_path)
+            (staged_out/'source-map.json').write_text(json.dumps(modified))
+            self.assertIn('Chain building/level basis changed',chain(first,(staged_out,sha(staged_out/'source-map.json'))).stderr)
             model_path.write_bytes(model_bytes);(staged_out/'source-map.json').write_bytes(original_stage)
             self.assertEqual(chain(first,second).returncode,0)
+            self.assertEqual(anchored(project,sha(project),first,second).returncode,0)
+            print('Anchored receipt chain: empty and six-object bases, wrong digest/revision/base and changed level refused; restored chain passed')
             print('Receipt chain: 12 historically source-bound IDs, 6 current, reversed/missing/wrong hash/wrong base/changed retained geometry refused')
             for sheet in json.loads((staged_out/'BIM-drawings-index.json').read_text())['sheets']:
                 self.assertFalse(ezdxf.readfile(staged_out/sheet['dxf']).audit().errors)
