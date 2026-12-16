@@ -42,6 +42,7 @@ export async function buildSharedTreeEquipmentClearance(raw){
   if(!r){result.push(row);continue;}
   if(r.objectContextSHA256!==e.objectContextSHA256){result.push({...row,status:'blocked-stale-clearance'});continue;}
   try{
+   if(!Array.isArray(r.marginsM)||r.marginsM.length!==6)throw new RangeError('explicit six margins required');
    const source=text(r.source,'maintenance clearance source'),envelope=equipmentBox(e.geometry,e.origin,r.marginsM),maintenanceConflicts=others.filter(q=>boxOverlap(envelope,q.body).intersects).map(q=>q.objectId);
    result.push({...row,status:bodyConflicts.length||maintenanceConflicts.length?'requires-correction':'equipment-clearance-only',marginsM:r.marginsM,source,maintenanceConflicts});
   }catch(error){if(!(error instanceof RangeError||error instanceof TypeError))throw error;result.push({...row,status:'blocked-invalid-clearance'});}
