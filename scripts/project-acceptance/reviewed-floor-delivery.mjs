@@ -4,7 +4,9 @@ import path from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {deliverReviewedFloors} from '../../dist/core/source-adapters/reviewed-floor-delivery.js';
 import {sha256,validateFileNames} from '../../dist/core/production-data.js';
-import {listBimObjects,bimQuantities} from '../../dist/core/bim-model.js';
+import {listBimObjects,bimQuantities,exportBimScheduleCSV,exportBimQuantitiesCSV} from '../../dist/core/bim-model.js';
+import {importBIMIFC} from '../../dist/core/bim-exchange.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 const require=(condition,message)=>{if(!condition)throw new Error(message);};
 const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const flat=name=>typeof name==='string'&&path.basename(name)===name;
@@ -29,10 +31,11 @@ async function verifyReceipt(dir,expected,details=false){
   require(entries.every(f=>flat(f.name))&&sameIds(await fs.readdir(dir),entries.map(f=>f.name)),'Receipt file set mismatch');
   const required=['model.json','model.ifc','objects.csv','quantities.csv','admitted-quantities.json','BIM-drawings-index.json'];
   require(required.every(n=>m.files.some(f=>f.name===n)),'Required receipt file missing');
-  const parsed=new Map();
+  const parsed=new Map(),exchange=new Map();
   for(const f of m.files){
     const bytes=await read(f.name);
     require(digest(f.sha256)&&await sha256(bytes)===f.sha256,'Receipt file SHA256 mismatch: '+f.name);
+    if(['model.ifc','objects.csv','quantities.csv'].includes(f.name))exchange.set(f.name,bytes);
     if(f.name==='model.json')require(f.sha256===m.modelSHA256,'Model SHA256 mismatch');
     if(['model.json','admitted-quantities.json','BIM-drawings-index.json'].includes(f.name))parsed.set(f.name,JSON.parse(bytes.toString('utf8')));
   }
@@ -50,6 +53,11 @@ async function verifyReceipt(dir,expected,details=false){
   // Match JSON representation (including unknown/null values) rather than JS -0.
   const measured=JSON.parse(JSON.stringify(bimQuantities(model,{objectIds:ids})));
   require(isDeepStrictEqual(admitted,measured),'Receipt admitted quantities disagree with model');
+  // Check complete exchange outputs, including objects not admitted in this run.
+  for(const [name,expectedCSV] of [['objects.csv',exportBimScheduleCSV(model)],['quantities.csv',exportBimQuantitiesCSV(model)]])
+    require(exchange.get(name).equals(Buffer.from(expectedCSV,'utf8')),'Receipt full-model CSV disagrees with model: '+name);
+  const ifc=importBIMIFC(exchange.get('model.ifc').toString('utf8'));
+  require(ifc.validation.status==='passed'&&isDeepStrictEqual(ifc.project,normalizeBuildingProject(model)),'Receipt IFC disagrees with model');
   const index=parsed.get('BIM-drawings-index.json');
   require(m.mapping.every(v=>index.sheets.some(s=>s.objectIds.includes(v.objectId))),'Receipt mapped object absent from drawings');
   if(m.floorCoverage!==undefined){
