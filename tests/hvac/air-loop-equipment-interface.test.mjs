@@ -27,3 +27,24 @@ test('six current equipment interfaces have centerlines and remain pressure-prov
  if(process.env.TA_INTERFACE_OUTPUT){const dir=process.env.TA_INTERFACE_OUTPUT;mkdirSync(dir,{recursive:true});writeFileSync(dir+'/input.json',JSON.stringify(x,null,2)+'\n');writeFileSync(dir+'/calculation.json',JSON.stringify(y,null,2)+'\n');for(const t of y.tables)writeFileSync(dir+'/'+t.id+'.csv',csv([t.columns.map(c=>c.key),...t.rows.map(r=>t.columns.map(c=>r[c.key]))]));const sheets=createProductionSheets(y,{projectName:'Synthetic air-loop interfaces',discipline:'hvac',taskId:'air-loop-equipment-interface',revision:1,inputSHA256:y.results.association.inputSHA256});for(const f of productionSheetFiles(sheets)){const name=f.name.split('/').at(-1);writeFileSync(dir+'/'+name,f.content);}console.log('reference sheets',sheets.length);}
 });
 test('missing and disconnected interfaces cannot pass; stale, duplicate and reused objects rejected',async()=>{let x=await fixture();x.connections.pop();let y=await solve(x);assert.equal(y.results.equipmentInterfaces.interfaces.at(-1).geometryStatus,'missing');assert.equal(y.status,'requires-correction');x=await fixture();x.connections[0].ducts[0].direction='end-to-start';y=await solve(x);assert.equal(y.results.equipmentInterfaces.interfaces[0].geometryStatus,'disconnected');assert.equal(y.results.equipmentInterfaces.allCenterlinesConnected,false);const bad=[x=>x.connections[0].ducts[0].objectContextSHA256='stale',x=>x.connections.push(x.connections[0]),x=>x.connections[0].from.pointM[0]+=.5,x=>x.connections[0].from.pointM=x.combinedInput.returnPressureInput.returnInput.collector.portM,x=>x.connections[1].ducts[0]=x.connections[0].ducts[0],x=>x.mixerObjectId='fan'];for(const change of bad){x=await fixture();change(x);await assert.rejects(()=>solve(x));}});
+
+import {assessEquipmentStructure} from '../../dist/core/hvac/equipment-structure-coordination.js';
+function structureCoordinationReference(assess){
+ const g={kind:'box',x:0,y:0,z:0,width:1,depth:1,height:1,rotation:0};
+ const e=(id,category,levelId,geometry,phase='new')=>({id,category,levelId,geometry,phase});
+ const p={buildings:[{id:'B',x:10,y:20},{id:'C',x:10,y:20}],levels:[{id:'L1',buildingId:'B',elevation:3},{id:'L2',buildingId:'B',elevation:6},{id:'L3',buildingId:'C',elevation:3}],bim:{elements:[e('unit','equipment','L1',g),e('beam','beam','L2',{...g,z:-1.8}),e('column','column','L1',{...g,x:2}),e('touch','slab','L1',{...g,z:1}),e('unsupported','column','L1',{kind:'segment',start:[0,0,0],end:[0,0,1],section:'circle',diameter:.2,wallThickness:0}),e('demolished','beam','L1',g,'demolished'),e('other','beam','L3',g)]}};
+ const margin=[0,1.25,0,0,0,.3],r=assess(p,[{objectId:'unit',marginsM:margin}]),row=k=>r.rows.find(v=>v.structureObjectId===k);
+ const check=(ok,k)=>{if(!ok)throw Error(k);},near=(a,b)=>Math.abs(a-b)<1e-9;
+ check(r.rows.length===4&&r.coverage.bodyCompared===3&&r.coverage.maintenanceCompared===3,'same-building live authored pair coverage');
+ check(near(row('beam').bodyAxisOverlapM,-.2)&&near(row('beam').maintenanceAxisOverlapM,.1),'cross-level beam');
+ check(near(row('column').bodyAxisOverlapM,-1)&&near(row('column').maintenanceAxisOverlapM,.25),'column maintenance');
+ check(near(row('touch').bodyAxisOverlapM,0)&&row('touch').bodyStatus==='potential-contact-or-overlap','contact retained');
+ check(near(row('beam').maintenanceCandidatePointM[2],4.25),'world candidate elevation');
+ check(row('unsupported').bodyStatus==='blocked-geometry'&&r.coverage.unsupportedStructuralObjects[0]==='unsupported','unsupported explicit');
+ const revised=JSON.parse(JSON.stringify(p));revised.bim.elements.find(v=>v.id==='beam').geometry.z=-1.5;
+ const q=assess(revised,[{objectId:'unit',marginsM:margin}]);check(near(q.rows.find(v=>v.structureObjectId==='beam').maintenanceAxisOverlapM,-.2),'revision recomputation');
+ const missing=assess(p,[{objectId:'unit',marginsM:null}]);check(missing.coverage.bodyCompared===3&&missing.coverage.maintenanceCompared===0,'missing margin isolation');
+ const empty=assess({...p,bim:{elements:[p.bim.elements[0]]}},[{objectId:'unit',marginsM:margin}]);check(empty.coverage.equipmentWithoutObstacles[0]==='unit'&&!empty.readyForConstruction,'empty scope');
+ return {baseline:r,revised:q,missing:missing.coverage,empty:empty.coverage};
+}
+test('authored structural obstacle bounds: cross-level, maintenance, contact, revision and missing coverage',()=>{structureCoordinationReference(assessEquipmentStructure);});
