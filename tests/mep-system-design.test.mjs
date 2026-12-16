@@ -318,3 +318,6 @@ import './plumbing/drainage-coordination-handoff.test.mjs';
 
 // Integration: register the source-bound drainage review package in the full MEP gate.
 import './plumbing/drainage-review-package.test.mjs';
+
+// Integration: execute the physical fire-water review schedules in the full MEP gate.
+import './fire/fire-water-review-schedule.test.mjs';

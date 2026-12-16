@@ -1,0 +1,121 @@
+{
+  "syntheticOnly": true,
+  "sourceHead": "208dc85e04d88d2ef1c0f57a1c7911be654eb42a",
+  "execution": "fresh isolated V8 replay from actual remote sources; native Node/full CI pending",
+  "assertionsPassed": 28,
+  "baselineFilesByteIdentical": 4,
+  "variants": [
+    {
+      "variant": "storage-revised",
+      "status": "fail",
+      "sourceModelBound": false,
+      "engineeringApproved": false,
+      "files": [
+        {
+          "name": "fire-scenarios.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"durationS\",\"source\",\"hydraulicState\",\"status\",\"outletCount\",\"activeCount\",\"computedCount\",\"missingLevelCount\",\"minimumDemandM3S\",\"actualSupplyM3S\",\"requiredSupplyM3S\",\"requiredVolumeM3\",\"availableUsableVolumeM3\",\"supplyStatus\",\"storageStatus\",\"minimumStorageStatus\",\"globalContinuityResidualM3S\",\"energyResidualM\"\r\n\"normal-all\",\"1800\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"converged-admissible\",\"fail\",\"4\",\"4\",\"4\",\"0\",\"0.008\",\"0.020464686305757998\",\"0.020464686306234384\",\"36.836435351221894\",\"25\",\"pass\",\"fail\",\"pass\",\"-4.763862915257988e-13\",\"8.881784197001252e-16\"\r\n\"upper-only\",\"7200\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"converged-admissible\",\"fail\",\"4\",\"1\",\"1\",\"0\",\"0.002\",\"0.004743416490176537\",\"0.0047434164902677755\",\"34.15259872992798\",\"25\",\"pass\",\"fail\",\"pass\",\"-9.123864858073816e-14\",\"8.881784197001252e-16\"\r\n"
+        },
+        {
+          "name": "fire-outlets.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"outletId\",\"nodeId\",\"levelId\",\"levelSource\",\"levelStatus\",\"selection\",\"hydraulicState\",\"flowM3S\",\"pressurePa\",\"minimumFlowM3S\",\"minimumPressurePa\",\"flowStatus\",\"pressureStatus\",\"limitSource\"\r\n\"normal-all\",\"O1\",\"N1\",\"L1\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.00547722557507634\",\"294300.0000026521\",\"0.002\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O2\",\"N2\",\"L2\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.005244044240872095\",\"269775.00000219536\",\"0.002\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O3\",\"N3\",\"L3\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.005000000000018176\",\"245250.00000178305\",\"0.002\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O4\",\"N4\",\"L4\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.0047434164902677755\",\"220725.0000014152\",\"0.002\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"upper-only\",\"O1\",\"N1\",\"L1\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O2\",\"N2\",\"L2\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O3\",\"N3\",\"L3\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O4\",\"N4\",\"L4\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.0047434164902677755\",\"220725.0000014152\",\"0.002\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n"
+        },
+        {
+          "name": "fire-links.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"linkId\",\"from\",\"to\",\"kind\",\"hydraulicState\",\"flowM3S\",\"headDropM\",\"computedHeadLossM\",\"energyResidualM\",\"pumpCurveAdmissible\"\r\n\"normal-all\",\"P1\",\"R\",\"N1\",\"resistance\",\"converged-admissible\",\"0.005477225574928265\",\"5.999999999729653\",\"5.999999999729653\",\"0\",\"\"\r\n\"normal-all\",\"P2\",\"R\",\"N2\",\"resistance\",\"converged-admissible\",\"0.005244044240744072\",\"5.499999999776215\",\"5.499999999776214\",\"8.881784197001252e-16\",\"\"\r\n\"normal-all\",\"P3\",\"R\",\"N3\",\"resistance\",\"converged-admissible\",\"0.004999999999909121\",\"4.999999999818243\",\"4.999999999818243\",\"0\",\"\"\r\n\"normal-all\",\"P4\",\"R\",\"N4\",\"resistance\",\"converged-admissible\",\"0.004743416490176537\",\"4.4999999998557385\",\"4.499999999855739\",\"-8.881784197001252e-16\",\"\"\r\n\"upper-only\",\"P1\",\"R\",\"N1\",\"resistance\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P2\",\"R\",\"N2\",\"resistance\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P3\",\"R\",\"N3\",\"resistance\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P4\",\"R\",\"N4\",\"resistance\",\"converged-admissible\",\"0.004743416490176537\",\"4.4999999998557385\",\"4.499999999855739\",\"-8.881784197001252e-16\",\"\"\r\n"
+        },
+        {
+          "name": "fire-levels.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"levelId\",\"outletCount\",\"activeCount\",\"computedCount\",\"uncomputedCount\",\"neverTestedCount\",\"selectedOutletFlowM3S\",\"hydraulicState\",\"levelStatus\"\r\n\"normal-all\",\"L1\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.00547722557507634\",\"converged-admissible\",\"declared\"\r\n\"normal-all\",\"L2\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.005244044240872095\",\"converged-admissible\",\"declared\"\r\n\"normal-all\",\"L3\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.005000000000018176\",\"converged-admissible\",\"declared\"\r\n\"normal-all\",\"L4\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.0047434164902677755\",\"converged-admissible\",\"declared\"\r\n\"upper-only\",\"L1\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L2\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L3\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L4\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.0047434164902677755\",\"converged-admissible\",\"declared\"\r\n"
+        }
+      ]
+    },
+    {
+      "variant": "missing-level",
+      "status": "requires-review",
+      "sourceModelBound": false,
+      "engineeringApproved": false,
+      "files": [
+        {
+          "name": "fire-scenarios.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"durationS\",\"source\",\"hydraulicState\",\"status\",\"outletCount\",\"activeCount\",\"computedCount\",\"missingLevelCount\",\"minimumDemandM3S\",\"actualSupplyM3S\",\"requiredSupplyM3S\",\"requiredVolumeM3\",\"availableUsableVolumeM3\",\"supplyStatus\",\"storageStatus\",\"minimumStorageStatus\",\"globalContinuityResidualM3S\",\"energyResidualM\"\r\n\"normal-all\",\"1800\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"converged-admissible\",\"pass-given-inputs\",\"4\",\"4\",\"4\",\"1\",\"0.008\",\"0.020464686305757998\",\"0.020464686306234384\",\"36.836435351221894\",\"200\",\"pass\",\"pass\",\"pass\",\"-4.763862915257988e-13\",\"8.881784197001252e-16\"\r\n\"upper-only\",\"7200\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"converged-admissible\",\"pass-given-inputs\",\"4\",\"1\",\"1\",\"1\",\"0.002\",\"0.004743416490176537\",\"0.0047434164902677755\",\"34.15259872992798\",\"200\",\"pass\",\"pass\",\"pass\",\"-9.123864858073816e-14\",\"8.881784197001252e-16\"\r\n"
+        },
+        {
+          "name": "fire-outlets.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"outletId\",\"nodeId\",\"levelId\",\"levelSource\",\"levelStatus\",\"selection\",\"hydraulicState\",\"flowM3S\",\"pressurePa\",\"minimumFlowM3S\",\"minimumPressurePa\",\"flowStatus\",\"pressureStatus\",\"limitSource\"\r\n\"normal-all\",\"O1\",\"N1\",\"L1\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.00547722557507634\",\"294300.0000026521\",\"0.002\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O2\",\"N2\",\"L2\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.005244044240872095\",\"269775.00000219536\",\"0.002\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O3\",\"N3\",\"L3\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.005000000000018176\",\"245250.00000178305\",\"0.002\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O4\",\"N4\",\"\",\"\",\"missing\",\"active\",\"converged-admissible\",\"0.0047434164902677755\",\"220725.0000014152\",\"0.002\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"upper-only\",\"O1\",\"N1\",\"L1\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O2\",\"N2\",\"L2\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O3\",\"N3\",\"L3\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O4\",\"N4\",\"\",\"\",\"missing\",\"active\",\"converged-admissible\",\"0.0047434164902677755\",\"220725.0000014152\",\"0.002\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n"
+        },
+        {
+          "name": "fire-links.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"linkId\",\"from\",\"to\",\"kind\",\"hydraulicState\",\"flowM3S\",\"headDropM\",\"computedHeadLossM\",\"energyResidualM\",\"pumpCurveAdmissible\"\r\n\"normal-all\",\"P1\",\"R\",\"N1\",\"resistance\",\"converged-admissible\",\"0.005477225574928265\",\"5.999999999729653\",\"5.999999999729653\",\"0\",\"\"\r\n\"normal-all\",\"P2\",\"R\",\"N2\",\"resistance\",\"converged-admissible\",\"0.005244044240744072\",\"5.499999999776215\",\"5.499999999776214\",\"8.881784197001252e-16\",\"\"\r\n\"normal-all\",\"P3\",\"R\",\"N3\",\"resistance\",\"converged-admissible\",\"0.004999999999909121\",\"4.999999999818243\",\"4.999999999818243\",\"0\",\"\"\r\n\"normal-all\",\"P4\",\"R\",\"N4\",\"resistance\",\"converged-admissible\",\"0.004743416490176537\",\"4.4999999998557385\",\"4.499999999855739\",\"-8.881784197001252e-16\",\"\"\r\n\"upper-only\",\"P1\",\"R\",\"N1\",\"resistance\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P2\",\"R\",\"N2\",\"resistance\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P3\",\"R\",\"N3\",\"resistance\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P4\",\"R\",\"N4\",\"resistance\",\"converged-admissible\",\"0.004743416490176537\",\"4.4999999998557385\",\"4.499999999855739\",\"-8.881784197001252e-16\",\"\"\r\n"
+        },
+        {
+          "name": "fire-levels.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"levelId\",\"outletCount\",\"activeCount\",\"computedCount\",\"uncomputedCount\",\"neverTestedCount\",\"selectedOutletFlowM3S\",\"hydraulicState\",\"levelStatus\"\r\n\"normal-all\",\"L1\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.00547722557507634\",\"converged-admissible\",\"declared\"\r\n\"normal-all\",\"L2\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.005244044240872095\",\"converged-admissible\",\"declared\"\r\n\"normal-all\",\"L3\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.005000000000018176\",\"converged-admissible\",\"declared\"\r\n\"normal-all\",\"\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.0047434164902677755\",\"converged-admissible\",\"missing\"\r\n\"upper-only\",\"L1\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L2\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L3\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.0047434164902677755\",\"converged-admissible\",\"missing\"\r\n"
+        }
+      ]
+    },
+    {
+      "variant": "untested-outlets",
+      "status": "requires-review",
+      "sourceModelBound": false,
+      "engineeringApproved": false,
+      "files": [
+        {
+          "name": "fire-scenarios.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"durationS\",\"source\",\"hydraulicState\",\"status\",\"outletCount\",\"activeCount\",\"computedCount\",\"missingLevelCount\",\"minimumDemandM3S\",\"actualSupplyM3S\",\"requiredSupplyM3S\",\"requiredVolumeM3\",\"availableUsableVolumeM3\",\"supplyStatus\",\"storageStatus\",\"minimumStorageStatus\",\"globalContinuityResidualM3S\",\"energyResidualM\"\r\n\"upper-only\",\"7200\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"converged-admissible\",\"pass-given-inputs\",\"4\",\"1\",\"1\",\"0\",\"0.002\",\"0.004743416490176537\",\"0.0047434164902677755\",\"34.15259872992798\",\"200\",\"pass\",\"pass\",\"pass\",\"-9.123864858073816e-14\",\"8.881784197001252e-16\"\r\n"
+        },
+        {
+          "name": "fire-outlets.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"outletId\",\"nodeId\",\"levelId\",\"levelSource\",\"levelStatus\",\"selection\",\"hydraulicState\",\"flowM3S\",\"pressurePa\",\"minimumFlowM3S\",\"minimumPressurePa\",\"flowStatus\",\"pressureStatus\",\"limitSource\"\r\n\"upper-only\",\"O1\",\"N1\",\"L1\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"never-tested\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O2\",\"N2\",\"L2\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"never-tested\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O3\",\"N3\",\"L3\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"never-tested\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O4\",\"N4\",\"L4\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.0047434164902677755\",\"220725.0000014152\",\"0.002\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n"
+        },
+        {
+          "name": "fire-links.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"linkId\",\"from\",\"to\",\"kind\",\"hydraulicState\",\"flowM3S\",\"headDropM\",\"computedHeadLossM\",\"energyResidualM\",\"pumpCurveAdmissible\"\r\n\"upper-only\",\"P1\",\"R\",\"N1\",\"resistance\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P2\",\"R\",\"N2\",\"resistance\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P3\",\"R\",\"N3\",\"resistance\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P4\",\"R\",\"N4\",\"resistance\",\"converged-admissible\",\"0.004743416490176537\",\"4.4999999998557385\",\"4.499999999855739\",\"-8.881784197001252e-16\",\"\"\r\n"
+        },
+        {
+          "name": "fire-levels.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"levelId\",\"outletCount\",\"activeCount\",\"computedCount\",\"uncomputedCount\",\"neverTestedCount\",\"selectedOutletFlowM3S\",\"hydraulicState\",\"levelStatus\"\r\n\"upper-only\",\"L1\",\"1\",\"0\",\"0\",\"0\",\"1\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L2\",\"1\",\"0\",\"0\",\"0\",\"1\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L3\",\"1\",\"0\",\"0\",\"0\",\"1\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L4\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.0047434164902677755\",\"converged-admissible\",\"declared\"\r\n"
+        }
+      ]
+    },
+    {
+      "variant": "nonconverged",
+      "status": "fail",
+      "sourceModelBound": false,
+      "engineeringApproved": false,
+      "files": [
+        {
+          "name": "fire-scenarios.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"durationS\",\"source\",\"hydraulicState\",\"status\",\"outletCount\",\"activeCount\",\"computedCount\",\"missingLevelCount\",\"minimumDemandM3S\",\"actualSupplyM3S\",\"requiredSupplyM3S\",\"requiredVolumeM3\",\"availableUsableVolumeM3\",\"supplyStatus\",\"storageStatus\",\"minimumStorageStatus\",\"globalContinuityResidualM3S\",\"energyResidualM\"\r\n\"normal-all\",\"1800\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"nonconverged\",\"fail\",\"4\",\"4\",\"0\",\"0\",\"0.008\",\"\",\"\",\"\",\"200\",\"\",\"\",\"pass\",\"-0.02221757837049463\",\"1.0842021724855044e-19\"\r\n\"upper-only\",\"7200\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"nonconverged\",\"fail\",\"4\",\"1\",\"0\",\"0\",\"0.002\",\"\",\"\",\"\",\"200\",\"\",\"\",\"pass\",\"-0.005147902203845972\",\"5.421010862427522e-20\"\r\n"
+        },
+        {
+          "name": "fire-outlets.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"outletId\",\"nodeId\",\"levelId\",\"levelSource\",\"levelStatus\",\"selection\",\"hydraulicState\",\"flowM3S\",\"pressurePa\",\"minimumFlowM3S\",\"minimumPressurePa\",\"flowStatus\",\"pressureStatus\",\"limitSource\"\r\n\"normal-all\",\"O1\",\"N1\",\"L1\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"nonconverged\",\"\",\"\",\"0.002\",\"100000\",\"\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O2\",\"N2\",\"L2\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"nonconverged\",\"\",\"\",\"0.002\",\"100000\",\"\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O3\",\"N3\",\"L3\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"nonconverged\",\"\",\"\",\"0.002\",\"100000\",\"\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O4\",\"N4\",\"L4\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"nonconverged\",\"\",\"\",\"0.002\",\"100000\",\"\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"upper-only\",\"O1\",\"N1\",\"L1\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O2\",\"N2\",\"L2\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O3\",\"N3\",\"L3\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O4\",\"N4\",\"L4\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"nonconverged\",\"\",\"\",\"0.002\",\"100000\",\"\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n"
+        },
+        {
+          "name": "fire-links.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"linkId\",\"from\",\"to\",\"kind\",\"hydraulicState\",\"flowM3S\",\"headDropM\",\"computedHeadLossM\",\"energyResidualM\",\"pumpCurveAdmissible\"\r\n\"normal-all\",\"P1\",\"R\",\"N1\",\"resistance\",\"nonconverged\",\"\",\"\",\"\",\"0\",\"\"\r\n\"normal-all\",\"P2\",\"R\",\"N2\",\"resistance\",\"nonconverged\",\"\",\"\",\"\",\"0\",\"\"\r\n\"normal-all\",\"P3\",\"R\",\"N3\",\"resistance\",\"nonconverged\",\"\",\"\",\"\",\"-1.0842021724855044e-19\",\"\"\r\n\"normal-all\",\"P4\",\"R\",\"N4\",\"resistance\",\"nonconverged\",\"\",\"\",\"\",\"5.421010862427522e-20\",\"\"\r\n\"upper-only\",\"P1\",\"R\",\"N1\",\"resistance\",\"nonconverged\",\"\",\"\",\"\",\"0\",\"\"\r\n\"upper-only\",\"P2\",\"R\",\"N2\",\"resistance\",\"nonconverged\",\"\",\"\",\"\",\"0\",\"\"\r\n\"upper-only\",\"P3\",\"R\",\"N3\",\"resistance\",\"nonconverged\",\"\",\"\",\"\",\"0\",\"\"\r\n\"upper-only\",\"P4\",\"R\",\"N4\",\"resistance\",\"nonconverged\",\"\",\"\",\"\",\"5.421010862427522e-20\",\"\"\r\n"
+        },
+        {
+          "name": "fire-levels.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"levelId\",\"outletCount\",\"activeCount\",\"computedCount\",\"uncomputedCount\",\"neverTestedCount\",\"selectedOutletFlowM3S\",\"hydraulicState\",\"levelStatus\"\r\n\"normal-all\",\"L1\",\"1\",\"1\",\"0\",\"1\",\"0\",\"\",\"nonconverged\",\"declared\"\r\n\"normal-all\",\"L2\",\"1\",\"1\",\"0\",\"1\",\"0\",\"\",\"nonconverged\",\"declared\"\r\n\"normal-all\",\"L3\",\"1\",\"1\",\"0\",\"1\",\"0\",\"\",\"nonconverged\",\"declared\"\r\n\"normal-all\",\"L4\",\"1\",\"1\",\"0\",\"1\",\"0\",\"\",\"nonconverged\",\"declared\"\r\n\"upper-only\",\"L1\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L2\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L3\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L4\",\"1\",\"1\",\"0\",\"1\",\"0\",\"\",\"nonconverged\",\"declared\"\r\n"
+        }
+      ]
+    }
+  ]
+}

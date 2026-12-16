@@ -1,0 +1,2045 @@
+{
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7783880334",
+  "syntheticOnly": true,
+  "sourceHead": "12bc9d9d2c93ba260ef641d53a342b0aa7b8c6ce",
+  "base": "5838d72a67ae94c5cbbd0c7e1c0b64be41a8c11f",
+  "observedMain": "edd803df64908538bebe23b266570b3e2255b239",
+  "dependencyBlobs": [
+    {
+      "path": "dist/core/building-stairs.js",
+      "sha": "16310d3c9f61904d7d732f952bba170b9f14f720"
+    },
+    {
+      "path": "dist/core/bim-engineering-schema.js",
+      "sha": "d54bf56eed4556437af7c95a8f18d87398b617cc"
+    },
+    {
+      "path": "dist/core/bim-engineering-math.js",
+      "sha": "532fb468de2ddf8c24d4939245764e65ccdc700b"
+    },
+    {
+      "path": "dist/core/bim-mep.js",
+      "sha": "d38ada6d9c1a4c76780ba543470f9bfec232d996"
+    },
+    {
+      "path": "dist/core/mep-advanced-tools.js",
+      "sha": "6533dbfb7eddb38b43e500826da02ec730410d99"
+    },
+    {
+      "path": "dist/core/fire/fire-water-scenarios.js",
+      "sha": "e461014f85bc12db3e053440cdb0464ec21a8e69"
+    },
+    {
+      "path": "dist/core/production-data.js",
+      "sha": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+    },
+    {
+      "path": "dist/core/production-drawings.js",
+      "sha": "9c5fe18ef18f1bddd875b49d781c80e2d3adbabf"
+    },
+    {
+      "path": "dist/core/fire/fire-water-review-schedule.js",
+      "sha": "a7c03e7ef3547003e2926f5dc46587bb545b7b03"
+    },
+    {
+      "path": "dist/core/fire/fire-water-bim-routes.js",
+      "sha": "5ae4ccfcfd57e2c0fab4c3ab82ddb50f74109a91"
+    },
+    {
+      "path": "tests/fire/fire-water-review-schedule.test.mjs",
+      "sha": "430be1ccfd7a41d6ecff786511244ab2100176b1"
+    }
+  ],
+  "execution": {
+    "method": "Actual remote hydraulic, drawing, and BIM route assessment functions in isolated V8. ESM imports adapted; UTF8 and JSON clone adapters; node:test registration suppressed, explicit assertion callbacks executed. normalizeBuildingProject import not loaded; async digest entry unexecuted.",
+    "firstAttempt": "Initial .05/.04 m diameter and .001 Pa s fixture did not resolve the difference from declared dimensions above 1e-10 m3/s; retained this failed discriminating assertion. Changed explicit synthetic geometry and fluid to .02/.016 m and .02 Pa s for a stronger laminar benchmark; no tolerance relaxation.",
+    "oldPassed": 43,
+    "newPassed": 17,
+    "checks": [
+      "baseline given-inputs only",
+      "input immutable",
+      "four floors and two scenarios covered",
+      "independent flow and pressure floor 0",
+      "independent link 0",
+      "independent flow and pressure floor 1",
+      "independent link 1",
+      "independent flow and pressure floor 2",
+      "independent link 2",
+      "independent flow and pressure floor 3",
+      "independent link 3",
+      "all outlets mass",
+      "all outlet volume",
+      "upper outlet volume",
+      "alternative scenarios not summed",
+      "inactive outlet not presented as a calculation",
+      "mass energy residual",
+      "four editable UTF8 CSVs",
+      "actual association preserved in CSV",
+      "no approval or BIM claim",
+      "storage failure despite unchanged outlet flows",
+      "storage-only revision preserves hydraulic result",
+      "missing level explicit, not invented",
+      "missing association does not block valid calculation",
+      "untested outlets retained",
+      "nonconvergence cannot become actual outlet flow",
+      "duplicate association rejected",
+      "unknown association rejected",
+      "two scenario DXFs and register",
+      "all four links drawn per scenario",
+      "native mm DXF and four lines",
+      "actual declared coordinates read back",
+      "independent analytic flow in link register",
+      "review limits visible on drawing",
+      "inactive outlet is not a calculated discharge",
+      "revised drawing coordinates",
+      "drawing-only revision leaves hydraulic result unchanged",
+      "missing position isolates affected link",
+      "unknown location is not fabricated",
+      "degenerate link not drawn",
+      "nonconvergence retains topology without fabricated flow",
+      "duplicate positions rejected",
+      "no physical or engineering approval",
+      "four actual mapped pipe geometries",
+      "actual 3D lengths and internal diameter",
+      "building and level coordinates",
+      "declared inputs retained separately",
+      "independent laminar flow 0",
+      "independent laminar flow 1",
+      "independent laminar flow 2",
+      "independent laminar flow 3",
+      "actual model replay not relabelled declared result",
+      "input unchanged",
+      "diameter revision actually recalculated",
+      "independent branches stable",
+      "misaligned pipe blocks model replay",
+      "independent geometry and declared result retained",
+      "unmapped active physical pipe reported",
+      "hydraulic elevation mismatch rejected",
+      "editable route register without approval"
+    ],
+    "nativeCommand": "node --test tests/fire/fire-water-review-schedule.test.mjs",
+    "nativeExecuted": false,
+    "rootRegistration": "integration-only, absent at inspected main",
+    "previousCI": "49880342805 verify failed; four other jobs passed; exact failed TAP not decoded",
+    "nativeGit": "DNS failure exit 128"
+  },
+  "reference": {
+    "method": "Hagen-Poiseuille and emitter H=(Q/k)^2, independent positive quadratic root; L=hypot(3,z), mu=.02 Pa s, k=.000005",
+    "flowsM3S": [
+      0.000029976610906135628,
+      0.00002868499820643318,
+      0.000027330737706999262,
+      0.00002590687581167932
+    ],
+    "revisedTopM3S": 0.00002580074640208253
+  },
+  "fixture": {
+    "project": {
+      "buildings": [
+        {
+          "id": "B",
+          "x": 10,
+          "y": 20
+        }
+      ],
+      "levels": [
+        {
+          "id": "L1",
+          "buildingId": "B",
+          "elevation": 0
+        },
+        {
+          "id": "L2",
+          "buildingId": "B",
+          "elevation": 3
+        },
+        {
+          "id": "L3",
+          "buildingId": "B",
+          "elevation": 6
+        },
+        {
+          "id": "L4",
+          "buildingId": "B",
+          "elevation": 9
+        }
+      ],
+      "bim": {
+        "systems": [
+          {
+            "id": "F",
+            "discipline": "plumbing"
+          }
+        ],
+        "elements": [
+          {
+            "id": "BIM-P1",
+            "category": "pipe",
+            "phase": "new",
+            "systemId": "F",
+            "levelId": "L1",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0,
+                0
+              ],
+              "end": [
+                3,
+                0,
+                2
+              ],
+              "diameter": 0.03,
+              "wallThickness": 0.005
+            }
+          },
+          {
+            "id": "BIM-P2",
+            "category": "pipe",
+            "phase": "new",
+            "systemId": "F",
+            "levelId": "L2",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0,
+                -3
+              ],
+              "end": [
+                3,
+                0,
+                2
+              ],
+              "diameter": 0.03,
+              "wallThickness": 0.005
+            }
+          },
+          {
+            "id": "BIM-P3",
+            "category": "pipe",
+            "phase": "new",
+            "systemId": "F",
+            "levelId": "L3",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0,
+                -6
+              ],
+              "end": [
+                3,
+                0,
+                2
+              ],
+              "diameter": 0.03,
+              "wallThickness": 0.005
+            }
+          },
+          {
+            "id": "BIM-P4",
+            "category": "pipe",
+            "phase": "new",
+            "systemId": "F",
+            "levelId": "L4",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0,
+                -9
+              ],
+              "end": [
+                3,
+                0,
+                2
+              ],
+              "diameter": 0.03,
+              "wallThickness": 0.005
+            }
+          }
+        ]
+      }
+    },
+    "routes": {
+      "reviewInput": {
+        "fireInput": {
+          "network": {
+            "basis": {
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            "fluid": {
+              "densityKgM3": 1000,
+              "dynamicViscosityPaS": 0.02,
+              "gravityMS2": 9.81,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            "solver": {
+              "maximumIterations": 150,
+              "flowToleranceM3S": 1e-12,
+              "headToleranceM": 1e-8
+            },
+            "nodes": [
+              {
+                "id": "R",
+                "name": "R",
+                "kind": "reservoir",
+                "elevationM": 0,
+                "headM": 38,
+                "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+              },
+              {
+                "id": "N1",
+                "name": "N1",
+                "kind": "junction",
+                "elevationM": 2,
+                "demandM3S": 0,
+                "minimumPressurePa": 0,
+                "maximumPressurePa": 1000000,
+                "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+                "emitter": null,
+                "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+              },
+              {
+                "id": "N2",
+                "name": "N2",
+                "kind": "junction",
+                "elevationM": 5,
+                "demandM3S": 0,
+                "minimumPressurePa": 0,
+                "maximumPressurePa": 1000000,
+                "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+                "emitter": null,
+                "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+              },
+              {
+                "id": "N3",
+                "name": "N3",
+                "kind": "junction",
+                "elevationM": 8,
+                "demandM3S": 0,
+                "minimumPressurePa": 0,
+                "maximumPressurePa": 1000000,
+                "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+                "emitter": null,
+                "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+              },
+              {
+                "id": "N4",
+                "name": "N4",
+                "kind": "junction",
+                "elevationM": 11,
+                "demandM3S": 0,
+                "minimumPressurePa": 0,
+                "maximumPressurePa": 1000000,
+                "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+                "emitter": null,
+                "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+              }
+            ],
+            "links": [
+              {
+                "id": "P1",
+                "name": "P1",
+                "kind": "pipe",
+                "from": "R",
+                "to": "N1",
+                "lengthM": 99,
+                "diameterM": 0.1,
+                "roughnessM": 0.0001,
+                "minorLossCoefficient": 0,
+                "maxVelocityMS": 3,
+                "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+              },
+              {
+                "id": "P2",
+                "name": "P2",
+                "kind": "pipe",
+                "from": "R",
+                "to": "N2",
+                "lengthM": 99,
+                "diameterM": 0.1,
+                "roughnessM": 0.0001,
+                "minorLossCoefficient": 0,
+                "maxVelocityMS": 3,
+                "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+              },
+              {
+                "id": "P3",
+                "name": "P3",
+                "kind": "pipe",
+                "from": "R",
+                "to": "N3",
+                "lengthM": 99,
+                "diameterM": 0.1,
+                "roughnessM": 0.0001,
+                "minorLossCoefficient": 0,
+                "maxVelocityMS": 3,
+                "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+              },
+              {
+                "id": "P4",
+                "name": "P4",
+                "kind": "pipe",
+                "from": "R",
+                "to": "N4",
+                "lengthM": 99,
+                "diameterM": 0.1,
+                "roughnessM": 0.0001,
+                "minorLossCoefficient": 0,
+                "maxVelocityMS": 3,
+                "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+              }
+            ]
+          },
+          "supply": {
+            "nodeId": "R",
+            "availableUsableVolumeM3": 200,
+            "maximumSupplyFlowM3S": 0.05,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          "outlets": [
+            {
+              "id": "O1",
+              "nodeId": "N1",
+              "emitter": {
+                "coefficientM3SPerHeadPower": 0.000005,
+                "exponent": 0.5,
+                "thresholdHeadM": 0,
+                "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+              },
+              "minimumFlowM3S": 0.00001,
+              "minimumPressurePa": 100000,
+              "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            {
+              "id": "O2",
+              "nodeId": "N2",
+              "emitter": {
+                "coefficientM3SPerHeadPower": 0.000005,
+                "exponent": 0.5,
+                "thresholdHeadM": 0,
+                "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+              },
+              "minimumFlowM3S": 0.00001,
+              "minimumPressurePa": 100000,
+              "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            {
+              "id": "O3",
+              "nodeId": "N3",
+              "emitter": {
+                "coefficientM3SPerHeadPower": 0.000005,
+                "exponent": 0.5,
+                "thresholdHeadM": 0,
+                "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+              },
+              "minimumFlowM3S": 0.00001,
+              "minimumPressurePa": 100000,
+              "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            {
+              "id": "O4",
+              "nodeId": "N4",
+              "emitter": {
+                "coefficientM3SPerHeadPower": 0.000005,
+                "exponent": 0.5,
+                "thresholdHeadM": 0,
+                "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+              },
+              "minimumFlowM3S": 0.00001,
+              "minimumPressurePa": 100000,
+              "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "normal-all",
+              "activeOutletIds": [
+                "O1",
+                "O2",
+                "O3",
+                "O4"
+              ],
+              "durationS": 1800,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            {
+              "id": "upper-only",
+              "activeOutletIds": [
+                "O4"
+              ],
+              "durationS": 7200,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            }
+          ]
+        },
+        "outletLevels": [
+          {
+            "outletId": "O1",
+            "levelId": "L1",
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "outletId": "O2",
+            "levelId": "L2",
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "outletId": "O3",
+            "levelId": "L3",
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "outletId": "O4",
+            "levelId": "L4",
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          }
+        ]
+      },
+      "systemId": "F",
+      "serviceSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+      "endpointToleranceM": 0.000001,
+      "nodes": [
+        {
+          "nodeId": "R",
+          "buildingId": "B",
+          "positionM": [
+            10,
+            20,
+            0
+          ],
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "nodeId": "N1",
+          "buildingId": "B",
+          "positionM": [
+            13,
+            20,
+            2
+          ],
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "nodeId": "N2",
+          "buildingId": "B",
+          "positionM": [
+            13,
+            20,
+            5
+          ],
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "nodeId": "N3",
+          "buildingId": "B",
+          "positionM": [
+            13,
+            20,
+            8
+          ],
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "nodeId": "N4",
+          "buildingId": "B",
+          "positionM": [
+            13,
+            20,
+            11
+          ],
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        }
+      ],
+      "links": [
+        {
+          "linkId": "P1",
+          "objectId": "BIM-P1",
+          "direction": "start-to-end",
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "linkId": "P2",
+          "objectId": "BIM-P2",
+          "direction": "start-to-end",
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "linkId": "P3",
+          "objectId": "BIM-P3",
+          "direction": "start-to-end",
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "linkId": "P4",
+          "objectId": "BIM-P4",
+          "direction": "start-to-end",
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        }
+      ]
+    }
+  },
+  "variants": {
+    "baseline": {
+      "status": "pass-given-inputs",
+      "geometryComplete": true,
+      "routeRows": [
+        {
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "objectId": "BIM-P1",
+          "levelId": "L1",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 3.6055512754639896,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            2
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "objectId": "BIM-P2",
+          "levelId": "L2",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 5.8309518948453,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            5
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "objectId": "BIM-P3",
+          "levelId": "L3",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 8.54400374531753,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            8
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "objectId": "BIM-P4",
+          "levelId": "L4",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 11.40175425099138,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            11
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        }
+      ],
+      "unmappedObjectIds": [],
+      "missingNodeIds": [],
+      "declaredScenarioRows": [
+        {
+          "scenarioId": "normal-all",
+          "durationS": 1800,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 4,
+          "computedCount": 4,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00004,
+          "actualSupplyM3S": 0.00011208559162663833,
+          "requiredSupplyM3S": 0.00011208559162663833,
+          "requiredVolumeM3": 0.20175406492794898,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": 7.558030265010507e-14,
+          "energyResidualM": 4.336808689942018e-19
+        },
+        {
+          "scenarioId": "upper-only",
+          "durationS": 7200,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 1,
+          "computedCount": 1,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00001,
+          "actualSupplyM3S": 0.00002597973421770866,
+          "requiredSupplyM3S": 0.00002597973421770866,
+          "requiredVolumeM3": 0.18705408636750237,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": 2.0354181393730103e-14,
+          "energyResidualM": 4.336808689942018e-19
+        }
+      ],
+      "modelScenarioRows": [
+        {
+          "scenarioId": "normal-all",
+          "durationS": 1800,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 4,
+          "computedCount": 4,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00004,
+          "actualSupplyM3S": 0.00011189922263125029,
+          "requiredSupplyM3S": 0.00011189922263125029,
+          "requiredVolumeM3": 0.2014186007362505,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": 2.9002408113987244e-18,
+          "energyResidualM": 2.7755575615628914e-17
+        },
+        {
+          "scenarioId": "upper-only",
+          "durationS": 7200,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 1,
+          "computedCount": 1,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00001,
+          "actualSupplyM3S": 0.00002590687581167931,
+          "requiredSupplyM3S": 0.000025906875811679323,
+          "requiredVolumeM3": 0.18652950584409111,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": -1.3552527156068805e-20,
+          "energyResidualM": 0
+        }
+      ],
+      "modelOutletRows": [
+        {
+          "scenarioId": "normal-all",
+          "outletId": "O1",
+          "nodeId": "N1",
+          "levelId": "L1",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "active",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000029976610906135624,
+          "pressurePa": 352609.541836364,
+          "minimumFlowM3S": 0.00001,
+          "minimumPressurePa": 100000,
+          "flowStatus": "pass",
+          "pressureStatus": "pass",
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "scenarioId": "normal-all",
+          "outletId": "O2",
+          "nodeId": "N2",
+          "levelId": "L2",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "active",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.00002868499820643318,
+          "pressurePa": 322878.14751324645,
+          "minimumFlowM3S": 0.00001,
+          "minimumPressurePa": 100000,
+          "flowStatus": "pass",
+          "pressureStatus": "pass",
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "scenarioId": "normal-all",
+          "outletId": "O3",
+          "nodeId": "N3",
+          "levelId": "L3",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "active",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000027330737706999255,
+          "pressurePa": 293110.72334408946,
+          "minimumFlowM3S": 0.00001,
+          "minimumPressurePa": 100000,
+          "flowStatus": "pass",
+          "pressureStatus": "pass",
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "scenarioId": "normal-all",
+          "outletId": "O4",
+          "nodeId": "N4",
+          "levelId": "L4",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "active",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000025906875811679323,
+          "pressurePa": 263365.6224998645,
+          "minimumFlowM3S": 0.00001,
+          "minimumPressurePa": 100000,
+          "flowStatus": "pass",
+          "pressureStatus": "pass",
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "scenarioId": "upper-only",
+          "outletId": "O1",
+          "nodeId": "N1",
+          "levelId": "L1",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "inactive",
+          "hydraulicState": "not-selected",
+          "flowM3S": null,
+          "pressurePa": null,
+          "minimumFlowM3S": null,
+          "minimumPressurePa": null,
+          "flowStatus": null,
+          "pressureStatus": null,
+          "limitSource": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "outletId": "O2",
+          "nodeId": "N2",
+          "levelId": "L2",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "inactive",
+          "hydraulicState": "not-selected",
+          "flowM3S": null,
+          "pressurePa": null,
+          "minimumFlowM3S": null,
+          "minimumPressurePa": null,
+          "flowStatus": null,
+          "pressureStatus": null,
+          "limitSource": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "outletId": "O3",
+          "nodeId": "N3",
+          "levelId": "L3",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "inactive",
+          "hydraulicState": "not-selected",
+          "flowM3S": null,
+          "pressurePa": null,
+          "minimumFlowM3S": null,
+          "minimumPressurePa": null,
+          "flowStatus": null,
+          "pressureStatus": null,
+          "limitSource": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "outletId": "O4",
+          "nodeId": "N4",
+          "levelId": "L4",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "active",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000025906875811679323,
+          "pressurePa": 263365.6224998645,
+          "minimumFlowM3S": 0.00001,
+          "minimumPressurePa": 100000,
+          "flowStatus": "pass",
+          "pressureStatus": "pass",
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        }
+      ],
+      "modelLinkRows": [
+        {
+          "scenarioId": "normal-all",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000029976610906136942,
+          "headDropM": 0.05611194328603375,
+          "computedHeadLossM": 0.05611194328603374,
+          "energyResidualM": 6.938893903907228e-18,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "normal-all",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000028684998206434088,
+          "headDropM": 0.08683511587701531,
+          "computedHeadLossM": 0.08683511587701531,
+          "energyResidualM": 0,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "normal-all",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000027330737706999963,
+          "headDropM": 0.12123105564837289,
+          "computedHeadLossM": 0.12123105564837286,
+          "energyResidualM": 2.7755575615628914e-17,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "normal-all",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.00002590687581167931,
+          "headDropM": 0.15335142712900307,
+          "computedHeadLossM": 0.15335142712900307,
+          "energyResidualM": 0,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "computedHeadLossM": 0,
+          "energyResidualM": 0,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "computedHeadLossM": 0,
+          "energyResidualM": 0,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "computedHeadLossM": 0,
+          "energyResidualM": 0,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.00002590687581167931,
+          "headDropM": 0.15335142712900307,
+          "computedHeadLossM": 0.15335142712900307,
+          "energyResidualM": 0,
+          "pumpCurveAdmissible": null
+        }
+      ],
+      "files": [
+        {
+          "name": "fire-bim-route-register.csv",
+          "mime": "text/csv",
+          "content": "﻿\"linkId\",\"from\",\"to\",\"objectId\",\"levelId\",\"systemId\",\"direction\",\"declaredLengthM\",\"declaredDiameterM\",\"actualLengthM\",\"actualDiameterM\",\"fromPositionM\",\"toPositionM\",\"status\",\"issues\",\"associationSource\"\r\n\"P1\",\"R\",\"N1\",\"BIM-P1\",\"L1\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"3.6055512754639896\",\"0.019999999999999997\",\"10;20;0\",\"13;20;2\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P2\",\"R\",\"N2\",\"BIM-P2\",\"L2\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"5.8309518948453\",\"0.019999999999999997\",\"10;20;0\",\"13;20;5\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P3\",\"R\",\"N3\",\"BIM-P3\",\"L3\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"8.54400374531753\",\"0.019999999999999997\",\"10;20;0\",\"13;20;8\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P4\",\"R\",\"N4\",\"BIM-P4\",\"L4\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"11.40175425099138\",\"0.019999999999999997\",\"10;20;0\",\"13;20;11\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n"
+        },
+        {
+          "name": "fire-scenarios.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"durationS\",\"source\",\"hydraulicState\",\"status\",\"outletCount\",\"activeCount\",\"computedCount\",\"missingLevelCount\",\"minimumDemandM3S\",\"actualSupplyM3S\",\"requiredSupplyM3S\",\"requiredVolumeM3\",\"availableUsableVolumeM3\",\"supplyStatus\",\"storageStatus\",\"minimumStorageStatus\",\"globalContinuityResidualM3S\",\"energyResidualM\"\r\n\"normal-all\",\"1800\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"converged-admissible\",\"pass-given-inputs\",\"4\",\"4\",\"4\",\"0\",\"0.00004\",\"0.00011189922263125029\",\"0.00011189922263125029\",\"0.2014186007362505\",\"200\",\"pass\",\"pass\",\"pass\",\"2.9002408113987244e-18\",\"2.7755575615628914e-17\"\r\n\"upper-only\",\"7200\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"converged-admissible\",\"pass-given-inputs\",\"4\",\"1\",\"1\",\"0\",\"0.00001\",\"0.00002590687581167931\",\"0.000025906875811679323\",\"0.18652950584409111\",\"200\",\"pass\",\"pass\",\"pass\",\"-1.3552527156068805e-20\",\"0\"\r\n"
+        },
+        {
+          "name": "fire-outlets.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"outletId\",\"nodeId\",\"levelId\",\"levelSource\",\"levelStatus\",\"selection\",\"hydraulicState\",\"flowM3S\",\"pressurePa\",\"minimumFlowM3S\",\"minimumPressurePa\",\"flowStatus\",\"pressureStatus\",\"limitSource\"\r\n\"normal-all\",\"O1\",\"N1\",\"L1\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.000029976610906135624\",\"352609.541836364\",\"0.00001\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O2\",\"N2\",\"L2\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.00002868499820643318\",\"322878.14751324645\",\"0.00001\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O3\",\"N3\",\"L3\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.000027330737706999255\",\"293110.72334408946\",\"0.00001\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O4\",\"N4\",\"L4\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.000025906875811679323\",\"263365.6224998645\",\"0.00001\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"upper-only\",\"O1\",\"N1\",\"L1\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O2\",\"N2\",\"L2\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O3\",\"N3\",\"L3\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O4\",\"N4\",\"L4\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.000025906875811679323\",\"263365.6224998645\",\"0.00001\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n"
+        },
+        {
+          "name": "fire-links.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"linkId\",\"from\",\"to\",\"kind\",\"hydraulicState\",\"flowM3S\",\"headDropM\",\"computedHeadLossM\",\"energyResidualM\",\"pumpCurveAdmissible\"\r\n\"normal-all\",\"P1\",\"R\",\"N1\",\"pipe\",\"converged-admissible\",\"0.000029976610906136942\",\"0.05611194328603375\",\"0.05611194328603374\",\"6.938893903907228e-18\",\"\"\r\n\"normal-all\",\"P2\",\"R\",\"N2\",\"pipe\",\"converged-admissible\",\"0.000028684998206434088\",\"0.08683511587701531\",\"0.08683511587701531\",\"0\",\"\"\r\n\"normal-all\",\"P3\",\"R\",\"N3\",\"pipe\",\"converged-admissible\",\"0.000027330737706999963\",\"0.12123105564837289\",\"0.12123105564837286\",\"2.7755575615628914e-17\",\"\"\r\n\"normal-all\",\"P4\",\"R\",\"N4\",\"pipe\",\"converged-admissible\",\"0.00002590687581167931\",\"0.15335142712900307\",\"0.15335142712900307\",\"0\",\"\"\r\n\"upper-only\",\"P1\",\"R\",\"N1\",\"pipe\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P2\",\"R\",\"N2\",\"pipe\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P3\",\"R\",\"N3\",\"pipe\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P4\",\"R\",\"N4\",\"pipe\",\"converged-admissible\",\"0.00002590687581167931\",\"0.15335142712900307\",\"0.15335142712900307\",\"0\",\"\"\r\n"
+        },
+        {
+          "name": "fire-levels.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"levelId\",\"outletCount\",\"activeCount\",\"computedCount\",\"uncomputedCount\",\"neverTestedCount\",\"selectedOutletFlowM3S\",\"hydraulicState\",\"levelStatus\"\r\n\"normal-all\",\"L1\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.000029976610906135624\",\"converged-admissible\",\"declared\"\r\n\"normal-all\",\"L2\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.00002868499820643318\",\"converged-admissible\",\"declared\"\r\n\"normal-all\",\"L3\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.000027330737706999255\",\"converged-admissible\",\"declared\"\r\n\"normal-all\",\"L4\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.000025906875811679323\",\"converged-admissible\",\"declared\"\r\n\"upper-only\",\"L1\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L2\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L3\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L4\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.000025906875811679323\",\"converged-admissible\",\"declared\"\r\n"
+        }
+      ]
+    },
+    "revisedDiameter": {
+      "status": "pass-given-inputs",
+      "geometryComplete": true,
+      "routeRows": [
+        {
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "objectId": "BIM-P1",
+          "levelId": "L1",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 3.6055512754639896,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            2
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "objectId": "BIM-P2",
+          "levelId": "L2",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 5.8309518948453,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            5
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "objectId": "BIM-P3",
+          "levelId": "L3",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 8.54400374531753,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            8
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "objectId": "BIM-P4",
+          "levelId": "L4",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 11.40175425099138,
+          "actualDiameterM": 0.016,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            11
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        }
+      ],
+      "unmappedObjectIds": [],
+      "missingNodeIds": [],
+      "declaredScenarioRows": [
+        {
+          "scenarioId": "normal-all",
+          "durationS": 1800,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 4,
+          "computedCount": 4,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00004,
+          "actualSupplyM3S": 0.00011208559162663833,
+          "requiredSupplyM3S": 0.00011208559162663833,
+          "requiredVolumeM3": 0.20175406492794898,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": 7.558030265010507e-14,
+          "energyResidualM": 4.336808689942018e-19
+        },
+        {
+          "scenarioId": "upper-only",
+          "durationS": 7200,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 1,
+          "computedCount": 1,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00001,
+          "actualSupplyM3S": 0.00002597973421770866,
+          "requiredSupplyM3S": 0.00002597973421770866,
+          "requiredVolumeM3": 0.18705408636750237,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": 2.0354181393730103e-14,
+          "energyResidualM": 4.336808689942018e-19
+        }
+      ],
+      "modelScenarioRows": [
+        {
+          "scenarioId": "normal-all",
+          "durationS": 1800,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 4,
+          "computedCount": 4,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00004,
+          "actualSupplyM3S": 0.00011179309322165409,
+          "requiredSupplyM3S": 0.00011179309322165409,
+          "requiredVolumeM3": 0.20122756779897735,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": 3.496552006265752e-18,
+          "energyResidualM": 2.7755575615628914e-17
+        },
+        {
+          "scenarioId": "upper-only",
+          "durationS": 7200,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 1,
+          "computedCount": 1,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00001,
+          "actualSupplyM3S": 0.00002580074640208311,
+          "requiredSupplyM3S": 0.00002580074640208311,
+          "requiredVolumeM3": 0.18576537409499838,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": 5.827586677109586e-19,
+          "energyResidualM": 0
+        }
+      ],
+      "modelOutletRows": [
+        {
+          "scenarioId": "normal-all",
+          "outletId": "O1",
+          "nodeId": "N1",
+          "levelId": "L1",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "active",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000029976610906135624,
+          "pressurePa": 352609.541836364,
+          "minimumFlowM3S": 0.00001,
+          "minimumPressurePa": 100000,
+          "flowStatus": "pass",
+          "pressureStatus": "pass",
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "scenarioId": "normal-all",
+          "outletId": "O2",
+          "nodeId": "N2",
+          "levelId": "L2",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "active",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.00002868499820643318,
+          "pressurePa": 322878.14751324645,
+          "minimumFlowM3S": 0.00001,
+          "minimumPressurePa": 100000,
+          "flowStatus": "pass",
+          "pressureStatus": "pass",
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "scenarioId": "normal-all",
+          "outletId": "O3",
+          "nodeId": "N3",
+          "levelId": "L3",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "active",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000027330737706999255,
+          "pressurePa": 293110.72334408946,
+          "minimumFlowM3S": 0.00001,
+          "minimumPressurePa": 100000,
+          "flowStatus": "pass",
+          "pressureStatus": "pass",
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "scenarioId": "normal-all",
+          "outletId": "O4",
+          "nodeId": "N4",
+          "levelId": "L4",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "active",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000025800746402082526,
+          "pressurePa": 261212.24924855493,
+          "minimumFlowM3S": 0.00001,
+          "minimumPressurePa": 100000,
+          "flowStatus": "pass",
+          "pressureStatus": "pass",
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "scenarioId": "upper-only",
+          "outletId": "O1",
+          "nodeId": "N1",
+          "levelId": "L1",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "inactive",
+          "hydraulicState": "not-selected",
+          "flowM3S": null,
+          "pressurePa": null,
+          "minimumFlowM3S": null,
+          "minimumPressurePa": null,
+          "flowStatus": null,
+          "pressureStatus": null,
+          "limitSource": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "outletId": "O2",
+          "nodeId": "N2",
+          "levelId": "L2",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "inactive",
+          "hydraulicState": "not-selected",
+          "flowM3S": null,
+          "pressurePa": null,
+          "minimumFlowM3S": null,
+          "minimumPressurePa": null,
+          "flowStatus": null,
+          "pressureStatus": null,
+          "limitSource": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "outletId": "O3",
+          "nodeId": "N3",
+          "levelId": "L3",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "inactive",
+          "hydraulicState": "not-selected",
+          "flowM3S": null,
+          "pressurePa": null,
+          "minimumFlowM3S": null,
+          "minimumPressurePa": null,
+          "flowStatus": null,
+          "pressureStatus": null,
+          "limitSource": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "outletId": "O4",
+          "nodeId": "N4",
+          "levelId": "L4",
+          "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "levelStatus": "declared",
+          "selection": "active",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000025800746402082526,
+          "pressurePa": 261212.24924855493,
+          "minimumFlowM3S": 0.00001,
+          "minimumPressurePa": 100000,
+          "flowStatus": "pass",
+          "pressureStatus": "pass",
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        }
+      ],
+      "modelLinkRows": [
+        {
+          "scenarioId": "normal-all",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000029976610906136942,
+          "headDropM": 0.05611194328603375,
+          "computedHeadLossM": 0.05611194328603374,
+          "energyResidualM": 6.938893903907228e-18,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "normal-all",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000028684998206434088,
+          "headDropM": 0.08683511587701531,
+          "computedHeadLossM": 0.08683511587701531,
+          "energyResidualM": 0,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "normal-all",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.000027330737706999963,
+          "headDropM": 0.12123105564837289,
+          "computedHeadLossM": 0.12123105564837286,
+          "energyResidualM": 2.7755575615628914e-17,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "normal-all",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.00002580074640208311,
+          "headDropM": 0.3728594038170314,
+          "computedHeadLossM": 0.3728594038170314,
+          "energyResidualM": 0,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "computedHeadLossM": 0,
+          "energyResidualM": 0,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "computedHeadLossM": 0,
+          "energyResidualM": 0,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "computedHeadLossM": 0,
+          "energyResidualM": 0,
+          "pumpCurveAdmissible": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "kind": "pipe",
+          "hydraulicState": "converged-admissible",
+          "flowM3S": 0.00002580074640208311,
+          "headDropM": 0.3728594038170314,
+          "computedHeadLossM": 0.3728594038170314,
+          "energyResidualM": 0,
+          "pumpCurveAdmissible": null
+        }
+      ],
+      "files": [
+        {
+          "name": "fire-bim-route-register.csv",
+          "mime": "text/csv",
+          "content": "﻿\"linkId\",\"from\",\"to\",\"objectId\",\"levelId\",\"systemId\",\"direction\",\"declaredLengthM\",\"declaredDiameterM\",\"actualLengthM\",\"actualDiameterM\",\"fromPositionM\",\"toPositionM\",\"status\",\"issues\",\"associationSource\"\r\n\"P1\",\"R\",\"N1\",\"BIM-P1\",\"L1\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"3.6055512754639896\",\"0.019999999999999997\",\"10;20;0\",\"13;20;2\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P2\",\"R\",\"N2\",\"BIM-P2\",\"L2\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"5.8309518948453\",\"0.019999999999999997\",\"10;20;0\",\"13;20;5\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P3\",\"R\",\"N3\",\"BIM-P3\",\"L3\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"8.54400374531753\",\"0.019999999999999997\",\"10;20;0\",\"13;20;8\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P4\",\"R\",\"N4\",\"BIM-P4\",\"L4\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"11.40175425099138\",\"0.016\",\"10;20;0\",\"13;20;11\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n"
+        },
+        {
+          "name": "fire-scenarios.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"durationS\",\"source\",\"hydraulicState\",\"status\",\"outletCount\",\"activeCount\",\"computedCount\",\"missingLevelCount\",\"minimumDemandM3S\",\"actualSupplyM3S\",\"requiredSupplyM3S\",\"requiredVolumeM3\",\"availableUsableVolumeM3\",\"supplyStatus\",\"storageStatus\",\"minimumStorageStatus\",\"globalContinuityResidualM3S\",\"energyResidualM\"\r\n\"normal-all\",\"1800\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"converged-admissible\",\"pass-given-inputs\",\"4\",\"4\",\"4\",\"0\",\"0.00004\",\"0.00011179309322165409\",\"0.00011179309322165409\",\"0.20122756779897735\",\"200\",\"pass\",\"pass\",\"pass\",\"3.496552006265752e-18\",\"2.7755575615628914e-17\"\r\n\"upper-only\",\"7200\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"converged-admissible\",\"pass-given-inputs\",\"4\",\"1\",\"1\",\"0\",\"0.00001\",\"0.00002580074640208311\",\"0.00002580074640208311\",\"0.18576537409499838\",\"200\",\"pass\",\"pass\",\"pass\",\"5.827586677109586e-19\",\"0\"\r\n"
+        },
+        {
+          "name": "fire-outlets.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"outletId\",\"nodeId\",\"levelId\",\"levelSource\",\"levelStatus\",\"selection\",\"hydraulicState\",\"flowM3S\",\"pressurePa\",\"minimumFlowM3S\",\"minimumPressurePa\",\"flowStatus\",\"pressureStatus\",\"limitSource\"\r\n\"normal-all\",\"O1\",\"N1\",\"L1\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.000029976610906135624\",\"352609.541836364\",\"0.00001\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O2\",\"N2\",\"L2\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.00002868499820643318\",\"322878.14751324645\",\"0.00001\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O3\",\"N3\",\"L3\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.000027330737706999255\",\"293110.72334408946\",\"0.00001\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"normal-all\",\"O4\",\"N4\",\"L4\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.000025800746402082526\",\"261212.24924855493\",\"0.00001\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"upper-only\",\"O1\",\"N1\",\"L1\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O2\",\"N2\",\"L2\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O3\",\"N3\",\"L3\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"inactive\",\"not-selected\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"\r\n\"upper-only\",\"O4\",\"N4\",\"L4\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\",\"declared\",\"active\",\"converged-admissible\",\"0.000025800746402082526\",\"261212.24924855493\",\"0.00001\",\"100000\",\"pass\",\"pass\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n"
+        },
+        {
+          "name": "fire-links.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"linkId\",\"from\",\"to\",\"kind\",\"hydraulicState\",\"flowM3S\",\"headDropM\",\"computedHeadLossM\",\"energyResidualM\",\"pumpCurveAdmissible\"\r\n\"normal-all\",\"P1\",\"R\",\"N1\",\"pipe\",\"converged-admissible\",\"0.000029976610906136942\",\"0.05611194328603375\",\"0.05611194328603374\",\"6.938893903907228e-18\",\"\"\r\n\"normal-all\",\"P2\",\"R\",\"N2\",\"pipe\",\"converged-admissible\",\"0.000028684998206434088\",\"0.08683511587701531\",\"0.08683511587701531\",\"0\",\"\"\r\n\"normal-all\",\"P3\",\"R\",\"N3\",\"pipe\",\"converged-admissible\",\"0.000027330737706999963\",\"0.12123105564837289\",\"0.12123105564837286\",\"2.7755575615628914e-17\",\"\"\r\n\"normal-all\",\"P4\",\"R\",\"N4\",\"pipe\",\"converged-admissible\",\"0.00002580074640208311\",\"0.3728594038170314\",\"0.3728594038170314\",\"0\",\"\"\r\n\"upper-only\",\"P1\",\"R\",\"N1\",\"pipe\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P2\",\"R\",\"N2\",\"pipe\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P3\",\"R\",\"N3\",\"pipe\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\",\"\"\r\n\"upper-only\",\"P4\",\"R\",\"N4\",\"pipe\",\"converged-admissible\",\"0.00002580074640208311\",\"0.3728594038170314\",\"0.3728594038170314\",\"0\",\"\"\r\n"
+        },
+        {
+          "name": "fire-levels.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"levelId\",\"outletCount\",\"activeCount\",\"computedCount\",\"uncomputedCount\",\"neverTestedCount\",\"selectedOutletFlowM3S\",\"hydraulicState\",\"levelStatus\"\r\n\"normal-all\",\"L1\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.000029976610906135624\",\"converged-admissible\",\"declared\"\r\n\"normal-all\",\"L2\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.00002868499820643318\",\"converged-admissible\",\"declared\"\r\n\"normal-all\",\"L3\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.000027330737706999255\",\"converged-admissible\",\"declared\"\r\n\"normal-all\",\"L4\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.000025800746402082526\",\"converged-admissible\",\"declared\"\r\n\"upper-only\",\"L1\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L2\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L3\",\"1\",\"0\",\"0\",\"0\",\"0\",\"\",\"not-selected\",\"declared\"\r\n\"upper-only\",\"L4\",\"1\",\"1\",\"1\",\"0\",\"0\",\"0.000025800746402082526\",\"converged-admissible\",\"declared\"\r\n"
+        }
+      ]
+    },
+    "shiftedEndpoint": {
+      "status": "requires-review",
+      "geometryComplete": false,
+      "routeRows": [
+        {
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "objectId": "BIM-P1",
+          "levelId": "L1",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 3.6055512754639896,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            2
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "objectId": "BIM-P2",
+          "levelId": "L2",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 5.8309518948453,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            5
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "objectId": "BIM-P3",
+          "levelId": "L3",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 8.54400374531753,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            8
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "objectId": "BIM-P4",
+          "levelId": "L4",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 11.407032918335952,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13.02,
+            20,
+            11
+          ],
+          "status": "blocked",
+          "issues": [
+            "endpoint-mismatch"
+          ]
+        }
+      ],
+      "unmappedObjectIds": [],
+      "missingNodeIds": [],
+      "declaredScenarioRows": [
+        {
+          "scenarioId": "normal-all",
+          "durationS": 1800,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 4,
+          "computedCount": 4,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00004,
+          "actualSupplyM3S": 0.00011208559162663833,
+          "requiredSupplyM3S": 0.00011208559162663833,
+          "requiredVolumeM3": 0.20175406492794898,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": 7.558030265010507e-14,
+          "energyResidualM": 4.336808689942018e-19
+        },
+        {
+          "scenarioId": "upper-only",
+          "durationS": 7200,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 1,
+          "computedCount": 1,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00001,
+          "actualSupplyM3S": 0.00002597973421770866,
+          "requiredSupplyM3S": 0.00002597973421770866,
+          "requiredVolumeM3": 0.18705408636750237,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": 2.0354181393730103e-14,
+          "energyResidualM": 4.336808689942018e-19
+        }
+      ],
+      "modelScenarioRows": null,
+      "modelOutletRows": null,
+      "modelLinkRows": null,
+      "files": [
+        {
+          "name": "fire-bim-route-register.csv",
+          "mime": "text/csv",
+          "content": "﻿\"linkId\",\"from\",\"to\",\"objectId\",\"levelId\",\"systemId\",\"direction\",\"declaredLengthM\",\"declaredDiameterM\",\"actualLengthM\",\"actualDiameterM\",\"fromPositionM\",\"toPositionM\",\"status\",\"issues\",\"associationSource\"\r\n\"P1\",\"R\",\"N1\",\"BIM-P1\",\"L1\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"3.6055512754639896\",\"0.019999999999999997\",\"10;20;0\",\"13;20;2\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P2\",\"R\",\"N2\",\"BIM-P2\",\"L2\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"5.8309518948453\",\"0.019999999999999997\",\"10;20;0\",\"13;20;5\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P3\",\"R\",\"N3\",\"BIM-P3\",\"L3\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"8.54400374531753\",\"0.019999999999999997\",\"10;20;0\",\"13;20;8\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P4\",\"R\",\"N4\",\"BIM-P4\",\"L4\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"11.407032918335952\",\"0.019999999999999997\",\"10;20;0\",\"13.02;20;11\",\"blocked\",\"endpoint-mismatch\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n"
+        }
+      ]
+    },
+    "unmappedPipe": {
+      "status": "requires-review",
+      "geometryComplete": false,
+      "routeRows": [
+        {
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "objectId": "BIM-P1",
+          "levelId": "L1",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 3.6055512754639896,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            2
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "objectId": "BIM-P2",
+          "levelId": "L2",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 5.8309518948453,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            5
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "objectId": "BIM-P3",
+          "levelId": "L3",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 8.54400374531753,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            8
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "objectId": null,
+          "levelId": null,
+          "systemId": "F",
+          "associationSource": null,
+          "direction": null,
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": null,
+          "actualDiameterM": null,
+          "fromPositionM": null,
+          "toPositionM": null,
+          "status": "blocked",
+          "issues": [
+            "missing-pipe-association"
+          ]
+        }
+      ],
+      "unmappedObjectIds": [
+        "BIM-P4"
+      ],
+      "missingNodeIds": [],
+      "declaredScenarioRows": [
+        {
+          "scenarioId": "normal-all",
+          "durationS": 1800,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 4,
+          "computedCount": 4,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00004,
+          "actualSupplyM3S": 0.00011208559162663833,
+          "requiredSupplyM3S": 0.00011208559162663833,
+          "requiredVolumeM3": 0.20175406492794898,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": 7.558030265010507e-14,
+          "energyResidualM": 4.336808689942018e-19
+        },
+        {
+          "scenarioId": "upper-only",
+          "durationS": 7200,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 1,
+          "computedCount": 1,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00001,
+          "actualSupplyM3S": 0.00002597973421770866,
+          "requiredSupplyM3S": 0.00002597973421770866,
+          "requiredVolumeM3": 0.18705408636750237,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": 2.0354181393730103e-14,
+          "energyResidualM": 4.336808689942018e-19
+        }
+      ],
+      "modelScenarioRows": null,
+      "modelOutletRows": null,
+      "modelLinkRows": null,
+      "files": [
+        {
+          "name": "fire-bim-route-register.csv",
+          "mime": "text/csv",
+          "content": "﻿\"linkId\",\"from\",\"to\",\"objectId\",\"levelId\",\"systemId\",\"direction\",\"declaredLengthM\",\"declaredDiameterM\",\"actualLengthM\",\"actualDiameterM\",\"fromPositionM\",\"toPositionM\",\"status\",\"issues\",\"associationSource\"\r\n\"P1\",\"R\",\"N1\",\"BIM-P1\",\"L1\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"3.6055512754639896\",\"0.019999999999999997\",\"10;20;0\",\"13;20;2\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P2\",\"R\",\"N2\",\"BIM-P2\",\"L2\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"5.8309518948453\",\"0.019999999999999997\",\"10;20;0\",\"13;20;5\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P3\",\"R\",\"N3\",\"BIM-P3\",\"L3\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"8.54400374531753\",\"0.019999999999999997\",\"10;20;0\",\"13;20;8\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P4\",\"R\",\"N4\",\"\",\"\",\"F\",\"\",\"99\",\"0.1\",\"\",\"\",\"\",\"\",\"blocked\",\"missing-pipe-association\",\"\"\r\n"
+        }
+      ]
+    },
+    "elevationMismatch": {
+      "status": "requires-review",
+      "geometryComplete": false,
+      "routeRows": [
+        {
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "objectId": "BIM-P1",
+          "levelId": "L1",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 3.6055512754639896,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            2
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "objectId": "BIM-P2",
+          "levelId": "L2",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 5.8309518948453,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            5
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "objectId": "BIM-P3",
+          "levelId": "L3",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 8.54400374531753,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            8
+          ],
+          "status": "mapped-straight-pipe",
+          "issues": []
+        },
+        {
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "objectId": "BIM-P4",
+          "levelId": "L4",
+          "systemId": "F",
+          "associationSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "direction": "start-to-end",
+          "declaredLengthM": 99,
+          "declaredDiameterM": 0.1,
+          "actualLengthM": 11.40175425099138,
+          "actualDiameterM": 0.019999999999999997,
+          "fromPositionM": [
+            10,
+            20,
+            0
+          ],
+          "toPositionM": [
+            13,
+            20,
+            11
+          ],
+          "status": "blocked",
+          "issues": [
+            "hydraulic-node-elevation-mismatch",
+            "endpoint-mismatch"
+          ]
+        }
+      ],
+      "unmappedObjectIds": [],
+      "missingNodeIds": [],
+      "declaredScenarioRows": [
+        {
+          "scenarioId": "normal-all",
+          "durationS": 1800,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 4,
+          "computedCount": 4,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00004,
+          "actualSupplyM3S": 0.00011208559162663833,
+          "requiredSupplyM3S": 0.00011208559162663833,
+          "requiredVolumeM3": 0.20175406492794898,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": 7.558030265010507e-14,
+          "energyResidualM": 4.336808689942018e-19
+        },
+        {
+          "scenarioId": "upper-only",
+          "durationS": 7200,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+          "hydraulicState": "converged-admissible",
+          "status": "pass-given-inputs",
+          "outletCount": 4,
+          "activeCount": 1,
+          "computedCount": 1,
+          "missingLevelCount": 0,
+          "minimumDemandM3S": 0.00001,
+          "actualSupplyM3S": 0.00002597973421770866,
+          "requiredSupplyM3S": 0.00002597973421770866,
+          "requiredVolumeM3": 0.18705408636750237,
+          "availableUsableVolumeM3": 200,
+          "supplyStatus": "pass",
+          "storageStatus": "pass",
+          "minimumStorageStatus": "pass",
+          "globalContinuityResidualM3S": 2.0354181393730103e-14,
+          "energyResidualM": 4.336808689942018e-19
+        }
+      ],
+      "modelScenarioRows": null,
+      "modelOutletRows": null,
+      "modelLinkRows": null,
+      "files": [
+        {
+          "name": "fire-bim-route-register.csv",
+          "mime": "text/csv",
+          "content": "﻿\"linkId\",\"from\",\"to\",\"objectId\",\"levelId\",\"systemId\",\"direction\",\"declaredLengthM\",\"declaredDiameterM\",\"actualLengthM\",\"actualDiameterM\",\"fromPositionM\",\"toPositionM\",\"status\",\"issues\",\"associationSource\"\r\n\"P1\",\"R\",\"N1\",\"BIM-P1\",\"L1\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"3.6055512754639896\",\"0.019999999999999997\",\"10;20;0\",\"13;20;2\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P2\",\"R\",\"N2\",\"BIM-P2\",\"L2\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"5.8309518948453\",\"0.019999999999999997\",\"10;20;0\",\"13;20;5\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P3\",\"R\",\"N3\",\"BIM-P3\",\"L3\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"8.54400374531753\",\"0.019999999999999997\",\"10;20;0\",\"13;20;8\",\"mapped-straight-pipe\",\"\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n\"P4\",\"R\",\"N4\",\"BIM-P4\",\"L4\",\"F\",\"start-to-end\",\"99\",\"0.1\",\"11.40175425099138\",\"0.019999999999999997\",\"10;20;0\",\"13;20;11\",\"blocked\",\"hydraulic-node-elevation-mismatch;endpoint-mismatch\",\"PUBLIC SYNTHETIC: explicit example, not statutory limits\"\r\n"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "One explicitly declared system of straight hollow circular BIM pipes, pipe-only network; no pump/fitting mapping, inferred service, branch splitting or physical installation approval. Declared roughness, minor loss, pressure and scenario conditions are not inferred. Unmapped or inconsistent geometry blocks model-derived hydraulic replay, not the separate declared review."
+  ]
+}

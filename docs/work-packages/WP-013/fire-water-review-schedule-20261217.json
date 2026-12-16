@@ -1,0 +1,855 @@
+{
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "5838d72a67ae94c5cbbd0c7e1c0b64be41a8c11f",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7780785878",
+  "syntheticOnly": true,
+  "dependencyBlobs": [
+    {
+      "path": "dist/core/building-stairs.js",
+      "sha": "16310d3c9f61904d7d732f952bba170b9f14f720"
+    },
+    {
+      "path": "dist/core/bim-engineering-schema.js",
+      "sha": "d54bf56eed4556437af7c95a8f18d87398b617cc"
+    },
+    {
+      "path": "dist/core/bim-engineering-math.js",
+      "sha": "532fb468de2ddf8c24d4939245764e65ccdc700b"
+    },
+    {
+      "path": "dist/core/bim-mep.js",
+      "sha": "d38ada6d9c1a4c76780ba543470f9bfec232d996"
+    },
+    {
+      "path": "dist/core/mep-advanced-tools.js",
+      "sha": "6533dbfb7eddb38b43e500826da02ec730410d99"
+    },
+    {
+      "path": "dist/core/fire/fire-water-scenarios.js",
+      "sha": "e461014f85bc12db3e053440cdb0464ec21a8e69"
+    },
+    {
+      "path": "dist/core/production-data.js",
+      "sha": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+    }
+  ],
+  "execution": {
+    "runtime": "isolated V8, exact fetched module sources with import/export adaptation; JSON-only structuredClone and UTF-8 encoder compatibility",
+    "passed": 28,
+    "assertions": [
+      "baseline given-inputs only",
+      "input immutable",
+      "four floors and two scenarios covered",
+      "independent flow and pressure floor 0",
+      "independent link 0",
+      "independent flow and pressure floor 1",
+      "independent link 1",
+      "independent flow and pressure floor 2",
+      "independent link 2",
+      "independent flow and pressure floor 3",
+      "independent link 3",
+      "all outlets mass",
+      "all outlet volume",
+      "upper outlet volume",
+      "alternative scenarios not summed",
+      "inactive outlet not presented as a calculation",
+      "mass energy residual",
+      "four editable UTF8 CSVs",
+      "actual association preserved in CSV",
+      "no approval or BIM claim",
+      "storage failure despite unchanged outlet flows",
+      "storage-only revision preserves hydraulic result",
+      "missing level explicit, not invented",
+      "missing association does not block valid calculation",
+      "untested outlets retained",
+      "nonconvergence cannot become actual outlet flow",
+      "duplicate association rejected",
+      "unknown association rejected"
+    ],
+    "failed": [],
+    "notExecuted": [
+      "native Node suite",
+      "full planning and root CI",
+      "BIM and independent spreadsheet application receiving"
+    ]
+  },
+  "referenceFlowM3S": [
+    0.005477225575051661,
+    0.0052440442408507575,
+    0.005,
+    0.004743416490252569
+  ],
+  "input": {
+    "fireInput": {
+      "network": {
+        "basis": {
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        "fluid": {
+          "densityKgM3": 1000,
+          "dynamicViscosityPaS": 0.001,
+          "gravityMS2": 9.81,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        "solver": {
+          "maximumIterations": 150,
+          "flowToleranceM3S": 1e-12,
+          "headToleranceM": 1e-8
+        },
+        "nodes": [
+          {
+            "id": "R",
+            "name": "R",
+            "kind": "reservoir",
+            "elevationM": 0,
+            "headM": 38,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "id": "N1",
+            "name": "N1",
+            "kind": "junction",
+            "elevationM": 2,
+            "demandM3S": 0,
+            "minimumPressurePa": 0,
+            "maximumPressurePa": 1000000,
+            "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+            "emitter": null,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "id": "N2",
+            "name": "N2",
+            "kind": "junction",
+            "elevationM": 5,
+            "demandM3S": 0,
+            "minimumPressurePa": 0,
+            "maximumPressurePa": 1000000,
+            "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+            "emitter": null,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "id": "N3",
+            "name": "N3",
+            "kind": "junction",
+            "elevationM": 8,
+            "demandM3S": 0,
+            "minimumPressurePa": 0,
+            "maximumPressurePa": 1000000,
+            "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+            "emitter": null,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "id": "N4",
+            "name": "N4",
+            "kind": "junction",
+            "elevationM": 11,
+            "demandM3S": 0,
+            "minimumPressurePa": 0,
+            "maximumPressurePa": 1000000,
+            "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+            "emitter": null,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          }
+        ],
+        "links": [
+          {
+            "id": "P1",
+            "name": "P1",
+            "kind": "resistance",
+            "from": "R",
+            "to": "N1",
+            "coefficientHeadPerFlowPower": 200000,
+            "exponent": 2,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "id": "P2",
+            "name": "P2",
+            "kind": "resistance",
+            "from": "R",
+            "to": "N2",
+            "coefficientHeadPerFlowPower": 200000,
+            "exponent": 2,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "id": "P3",
+            "name": "P3",
+            "kind": "resistance",
+            "from": "R",
+            "to": "N3",
+            "coefficientHeadPerFlowPower": 200000,
+            "exponent": 2,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "id": "P4",
+            "name": "P4",
+            "kind": "resistance",
+            "from": "R",
+            "to": "N4",
+            "coefficientHeadPerFlowPower": 200000,
+            "exponent": 2,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          }
+        ]
+      },
+      "supply": {
+        "nodeId": "R",
+        "availableUsableVolumeM3": 200,
+        "maximumSupplyFlowM3S": 0.05,
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      },
+      "outlets": [
+        {
+          "id": "O1",
+          "nodeId": "N1",
+          "emitter": {
+            "coefficientM3SPerHeadPower": 0.001,
+            "exponent": 0.5,
+            "thresholdHeadM": 0,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          "minimumFlowM3S": 0.002,
+          "minimumPressurePa": 100000,
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "id": "O2",
+          "nodeId": "N2",
+          "emitter": {
+            "coefficientM3SPerHeadPower": 0.001,
+            "exponent": 0.5,
+            "thresholdHeadM": 0,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          "minimumFlowM3S": 0.002,
+          "minimumPressurePa": 100000,
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "id": "O3",
+          "nodeId": "N3",
+          "emitter": {
+            "coefficientM3SPerHeadPower": 0.001,
+            "exponent": 0.5,
+            "thresholdHeadM": 0,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          "minimumFlowM3S": 0.002,
+          "minimumPressurePa": 100000,
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "id": "O4",
+          "nodeId": "N4",
+          "emitter": {
+            "coefficientM3SPerHeadPower": 0.001,
+            "exponent": 0.5,
+            "thresholdHeadM": 0,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          "minimumFlowM3S": 0.002,
+          "minimumPressurePa": 100000,
+          "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "normal-all",
+          "activeOutletIds": [
+            "O1",
+            "O2",
+            "O3",
+            "O4"
+          ],
+          "durationS": 1800,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "id": "upper-only",
+          "activeOutletIds": [
+            "O4"
+          ],
+          "durationS": 7200,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        }
+      ]
+    },
+    "outletLevels": [
+      {
+        "outletId": "O1",
+        "levelId": "L1",
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      },
+      {
+        "outletId": "O2",
+        "levelId": "L2",
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      },
+      {
+        "outletId": "O3",
+        "levelId": "L3",
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      },
+      {
+        "outletId": "O4",
+        "levelId": "L4",
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      }
+    ]
+  },
+  "baseline": {
+    "scenarioRows": [
+      {
+        "scenarioId": "normal-all",
+        "durationS": 1800,
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "hydraulicState": "converged-admissible",
+        "status": "pass-given-inputs",
+        "outletCount": 4,
+        "activeCount": 4,
+        "computedCount": 4,
+        "missingLevelCount": 0,
+        "minimumDemandM3S": 0.008,
+        "actualSupplyM3S": 0.020464686305757998,
+        "requiredSupplyM3S": 0.020464686306234384,
+        "requiredVolumeM3": 36.836435351221894,
+        "availableUsableVolumeM3": 200,
+        "supplyStatus": "pass",
+        "storageStatus": "pass",
+        "minimumStorageStatus": "pass",
+        "globalContinuityResidualM3S": -4.763862915257988e-13,
+        "energyResidualM": 8.881784197001252e-16
+      },
+      {
+        "scenarioId": "upper-only",
+        "durationS": 7200,
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "hydraulicState": "converged-admissible",
+        "status": "pass-given-inputs",
+        "outletCount": 4,
+        "activeCount": 1,
+        "computedCount": 1,
+        "missingLevelCount": 0,
+        "minimumDemandM3S": 0.002,
+        "actualSupplyM3S": 0.004743416490176537,
+        "requiredSupplyM3S": 0.0047434164902677755,
+        "requiredVolumeM3": 34.15259872992798,
+        "availableUsableVolumeM3": 200,
+        "supplyStatus": "pass",
+        "storageStatus": "pass",
+        "minimumStorageStatus": "pass",
+        "globalContinuityResidualM3S": -9.123864858073816e-14,
+        "energyResidualM": 8.881784197001252e-16
+      }
+    ],
+    "outletRows": [
+      {
+        "scenarioId": "normal-all",
+        "outletId": "O1",
+        "nodeId": "N1",
+        "levelId": "L1",
+        "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "levelStatus": "declared",
+        "selection": "active",
+        "hydraulicState": "converged-admissible",
+        "flowM3S": 0.00547722557507634,
+        "pressurePa": 294300.0000026521,
+        "minimumFlowM3S": 0.002,
+        "minimumPressurePa": 100000,
+        "flowStatus": "pass",
+        "pressureStatus": "pass",
+        "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      },
+      {
+        "scenarioId": "normal-all",
+        "outletId": "O2",
+        "nodeId": "N2",
+        "levelId": "L2",
+        "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "levelStatus": "declared",
+        "selection": "active",
+        "hydraulicState": "converged-admissible",
+        "flowM3S": 0.005244044240872095,
+        "pressurePa": 269775.00000219536,
+        "minimumFlowM3S": 0.002,
+        "minimumPressurePa": 100000,
+        "flowStatus": "pass",
+        "pressureStatus": "pass",
+        "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      },
+      {
+        "scenarioId": "normal-all",
+        "outletId": "O3",
+        "nodeId": "N3",
+        "levelId": "L3",
+        "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "levelStatus": "declared",
+        "selection": "active",
+        "hydraulicState": "converged-admissible",
+        "flowM3S": 0.005000000000018176,
+        "pressurePa": 245250.00000178305,
+        "minimumFlowM3S": 0.002,
+        "minimumPressurePa": 100000,
+        "flowStatus": "pass",
+        "pressureStatus": "pass",
+        "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      },
+      {
+        "scenarioId": "normal-all",
+        "outletId": "O4",
+        "nodeId": "N4",
+        "levelId": "L4",
+        "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "levelStatus": "declared",
+        "selection": "active",
+        "hydraulicState": "converged-admissible",
+        "flowM3S": 0.0047434164902677755,
+        "pressurePa": 220725.0000014152,
+        "minimumFlowM3S": 0.002,
+        "minimumPressurePa": 100000,
+        "flowStatus": "pass",
+        "pressureStatus": "pass",
+        "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      },
+      {
+        "scenarioId": "upper-only",
+        "outletId": "O1",
+        "nodeId": "N1",
+        "levelId": "L1",
+        "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "levelStatus": "declared",
+        "selection": "inactive",
+        "hydraulicState": "not-selected",
+        "flowM3S": null,
+        "pressurePa": null,
+        "minimumFlowM3S": null,
+        "minimumPressurePa": null,
+        "flowStatus": null,
+        "pressureStatus": null,
+        "limitSource": null
+      },
+      {
+        "scenarioId": "upper-only",
+        "outletId": "O2",
+        "nodeId": "N2",
+        "levelId": "L2",
+        "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "levelStatus": "declared",
+        "selection": "inactive",
+        "hydraulicState": "not-selected",
+        "flowM3S": null,
+        "pressurePa": null,
+        "minimumFlowM3S": null,
+        "minimumPressurePa": null,
+        "flowStatus": null,
+        "pressureStatus": null,
+        "limitSource": null
+      },
+      {
+        "scenarioId": "upper-only",
+        "outletId": "O3",
+        "nodeId": "N3",
+        "levelId": "L3",
+        "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "levelStatus": "declared",
+        "selection": "inactive",
+        "hydraulicState": "not-selected",
+        "flowM3S": null,
+        "pressurePa": null,
+        "minimumFlowM3S": null,
+        "minimumPressurePa": null,
+        "flowStatus": null,
+        "pressureStatus": null,
+        "limitSource": null
+      },
+      {
+        "scenarioId": "upper-only",
+        "outletId": "O4",
+        "nodeId": "N4",
+        "levelId": "L4",
+        "levelSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "levelStatus": "declared",
+        "selection": "active",
+        "hydraulicState": "converged-admissible",
+        "flowM3S": 0.0047434164902677755,
+        "pressurePa": 220725.0000014152,
+        "minimumFlowM3S": 0.002,
+        "minimumPressurePa": 100000,
+        "flowStatus": "pass",
+        "pressureStatus": "pass",
+        "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      }
+    ],
+    "linkRows": [
+      {
+        "scenarioId": "normal-all",
+        "linkId": "P1",
+        "from": "R",
+        "to": "N1",
+        "kind": "resistance",
+        "hydraulicState": "converged-admissible",
+        "flowM3S": 0.005477225574928265,
+        "headDropM": 5.999999999729653,
+        "computedHeadLossM": 5.999999999729653,
+        "energyResidualM": 0,
+        "pumpCurveAdmissible": null
+      },
+      {
+        "scenarioId": "normal-all",
+        "linkId": "P2",
+        "from": "R",
+        "to": "N2",
+        "kind": "resistance",
+        "hydraulicState": "converged-admissible",
+        "flowM3S": 0.005244044240744072,
+        "headDropM": 5.499999999776215,
+        "computedHeadLossM": 5.499999999776214,
+        "energyResidualM": 8.881784197001252e-16,
+        "pumpCurveAdmissible": null
+      },
+      {
+        "scenarioId": "normal-all",
+        "linkId": "P3",
+        "from": "R",
+        "to": "N3",
+        "kind": "resistance",
+        "hydraulicState": "converged-admissible",
+        "flowM3S": 0.004999999999909121,
+        "headDropM": 4.999999999818243,
+        "computedHeadLossM": 4.999999999818243,
+        "energyResidualM": 0,
+        "pumpCurveAdmissible": null
+      },
+      {
+        "scenarioId": "normal-all",
+        "linkId": "P4",
+        "from": "R",
+        "to": "N4",
+        "kind": "resistance",
+        "hydraulicState": "converged-admissible",
+        "flowM3S": 0.004743416490176537,
+        "headDropM": 4.4999999998557385,
+        "computedHeadLossM": 4.499999999855739,
+        "energyResidualM": -8.881784197001252e-16,
+        "pumpCurveAdmissible": null
+      },
+      {
+        "scenarioId": "upper-only",
+        "linkId": "P1",
+        "from": "R",
+        "to": "N1",
+        "kind": "resistance",
+        "hydraulicState": "converged-admissible",
+        "flowM3S": 0,
+        "headDropM": 0,
+        "computedHeadLossM": 0,
+        "energyResidualM": 0,
+        "pumpCurveAdmissible": null
+      },
+      {
+        "scenarioId": "upper-only",
+        "linkId": "P2",
+        "from": "R",
+        "to": "N2",
+        "kind": "resistance",
+        "hydraulicState": "converged-admissible",
+        "flowM3S": 0,
+        "headDropM": 0,
+        "computedHeadLossM": 0,
+        "energyResidualM": 0,
+        "pumpCurveAdmissible": null
+      },
+      {
+        "scenarioId": "upper-only",
+        "linkId": "P3",
+        "from": "R",
+        "to": "N3",
+        "kind": "resistance",
+        "hydraulicState": "converged-admissible",
+        "flowM3S": 0,
+        "headDropM": 0,
+        "computedHeadLossM": 0,
+        "energyResidualM": 0,
+        "pumpCurveAdmissible": null
+      },
+      {
+        "scenarioId": "upper-only",
+        "linkId": "P4",
+        "from": "R",
+        "to": "N4",
+        "kind": "resistance",
+        "hydraulicState": "converged-admissible",
+        "flowM3S": 0.004743416490176537,
+        "headDropM": 4.4999999998557385,
+        "computedHeadLossM": 4.499999999855739,
+        "energyResidualM": -8.881784197001252e-16,
+        "pumpCurveAdmissible": null
+      }
+    ],
+    "levelRows": [
+      {
+        "scenarioId": "normal-all",
+        "levelId": "L1",
+        "outletCount": 1,
+        "activeCount": 1,
+        "computedCount": 1,
+        "uncomputedCount": 0,
+        "neverTestedCount": 0,
+        "selectedOutletFlowM3S": 0.00547722557507634,
+        "hydraulicState": "converged-admissible",
+        "levelStatus": "declared"
+      },
+      {
+        "scenarioId": "normal-all",
+        "levelId": "L2",
+        "outletCount": 1,
+        "activeCount": 1,
+        "computedCount": 1,
+        "uncomputedCount": 0,
+        "neverTestedCount": 0,
+        "selectedOutletFlowM3S": 0.005244044240872095,
+        "hydraulicState": "converged-admissible",
+        "levelStatus": "declared"
+      },
+      {
+        "scenarioId": "normal-all",
+        "levelId": "L3",
+        "outletCount": 1,
+        "activeCount": 1,
+        "computedCount": 1,
+        "uncomputedCount": 0,
+        "neverTestedCount": 0,
+        "selectedOutletFlowM3S": 0.005000000000018176,
+        "hydraulicState": "converged-admissible",
+        "levelStatus": "declared"
+      },
+      {
+        "scenarioId": "normal-all",
+        "levelId": "L4",
+        "outletCount": 1,
+        "activeCount": 1,
+        "computedCount": 1,
+        "uncomputedCount": 0,
+        "neverTestedCount": 0,
+        "selectedOutletFlowM3S": 0.0047434164902677755,
+        "hydraulicState": "converged-admissible",
+        "levelStatus": "declared"
+      },
+      {
+        "scenarioId": "upper-only",
+        "levelId": "L1",
+        "outletCount": 1,
+        "activeCount": 0,
+        "computedCount": 0,
+        "uncomputedCount": 0,
+        "neverTestedCount": 0,
+        "selectedOutletFlowM3S": null,
+        "hydraulicState": "not-selected",
+        "levelStatus": "declared"
+      },
+      {
+        "scenarioId": "upper-only",
+        "levelId": "L2",
+        "outletCount": 1,
+        "activeCount": 0,
+        "computedCount": 0,
+        "uncomputedCount": 0,
+        "neverTestedCount": 0,
+        "selectedOutletFlowM3S": null,
+        "hydraulicState": "not-selected",
+        "levelStatus": "declared"
+      },
+      {
+        "scenarioId": "upper-only",
+        "levelId": "L3",
+        "outletCount": 1,
+        "activeCount": 0,
+        "computedCount": 0,
+        "uncomputedCount": 0,
+        "neverTestedCount": 0,
+        "selectedOutletFlowM3S": null,
+        "hydraulicState": "not-selected",
+        "levelStatus": "declared"
+      },
+      {
+        "scenarioId": "upper-only",
+        "levelId": "L4",
+        "outletCount": 1,
+        "activeCount": 1,
+        "computedCount": 1,
+        "uncomputedCount": 0,
+        "neverTestedCount": 0,
+        "selectedOutletFlowM3S": 0.0047434164902677755,
+        "hydraulicState": "converged-admissible",
+        "levelStatus": "declared"
+      }
+    ]
+  },
+  "revised": {
+    "availableUsableVolumeM3": 25,
+    "scenarioRows": [
+      {
+        "scenarioId": "normal-all",
+        "durationS": 1800,
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "hydraulicState": "converged-admissible",
+        "status": "fail",
+        "outletCount": 4,
+        "activeCount": 4,
+        "computedCount": 4,
+        "missingLevelCount": 0,
+        "minimumDemandM3S": 0.008,
+        "actualSupplyM3S": 0.020464686305757998,
+        "requiredSupplyM3S": 0.020464686306234384,
+        "requiredVolumeM3": 36.836435351221894,
+        "availableUsableVolumeM3": 25,
+        "supplyStatus": "pass",
+        "storageStatus": "fail",
+        "minimumStorageStatus": "pass",
+        "globalContinuityResidualM3S": -4.763862915257988e-13,
+        "energyResidualM": 8.881784197001252e-16
+      },
+      {
+        "scenarioId": "upper-only",
+        "durationS": 7200,
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "hydraulicState": "converged-admissible",
+        "status": "fail",
+        "outletCount": 4,
+        "activeCount": 1,
+        "computedCount": 1,
+        "missingLevelCount": 0,
+        "minimumDemandM3S": 0.002,
+        "actualSupplyM3S": 0.004743416490176537,
+        "requiredSupplyM3S": 0.0047434164902677755,
+        "requiredVolumeM3": 34.15259872992798,
+        "availableUsableVolumeM3": 25,
+        "supplyStatus": "pass",
+        "storageStatus": "fail",
+        "minimumStorageStatus": "pass",
+        "globalContinuityResidualM3S": -9.123864858073816e-14,
+        "energyResidualM": 8.881784197001252e-16
+      }
+    ],
+    "status": "fail"
+  },
+  "missing": {
+    "outletId": "O4",
+    "scenarioRows": [
+      {
+        "scenarioId": "normal-all",
+        "durationS": 1800,
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "hydraulicState": "converged-admissible",
+        "status": "pass-given-inputs",
+        "outletCount": 4,
+        "activeCount": 4,
+        "computedCount": 4,
+        "missingLevelCount": 1,
+        "minimumDemandM3S": 0.008,
+        "actualSupplyM3S": 0.020464686305757998,
+        "requiredSupplyM3S": 0.020464686306234384,
+        "requiredVolumeM3": 36.836435351221894,
+        "availableUsableVolumeM3": 200,
+        "supplyStatus": "pass",
+        "storageStatus": "pass",
+        "minimumStorageStatus": "pass",
+        "globalContinuityResidualM3S": -4.763862915257988e-13,
+        "energyResidualM": 8.881784197001252e-16
+      },
+      {
+        "scenarioId": "upper-only",
+        "durationS": 7200,
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "hydraulicState": "converged-admissible",
+        "status": "pass-given-inputs",
+        "outletCount": 4,
+        "activeCount": 1,
+        "computedCount": 1,
+        "missingLevelCount": 1,
+        "minimumDemandM3S": 0.002,
+        "actualSupplyM3S": 0.004743416490176537,
+        "requiredSupplyM3S": 0.0047434164902677755,
+        "requiredVolumeM3": 34.15259872992798,
+        "availableUsableVolumeM3": 200,
+        "supplyStatus": "pass",
+        "storageStatus": "pass",
+        "minimumStorageStatus": "pass",
+        "globalContinuityResidualM3S": -9.123864858073816e-14,
+        "energyResidualM": 8.881784197001252e-16
+      }
+    ],
+    "status": "requires-review",
+    "missingLevelOutletIds": [
+      "O4"
+    ]
+  },
+  "nonconvergence": {
+    "maximumIterations": 1,
+    "status": "fail",
+    "scenarioRows": [
+      {
+        "scenarioId": "normal-all",
+        "durationS": 1800,
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "hydraulicState": "nonconverged",
+        "status": "fail",
+        "outletCount": 4,
+        "activeCount": 4,
+        "computedCount": 0,
+        "missingLevelCount": 0,
+        "minimumDemandM3S": 0.008,
+        "actualSupplyM3S": null,
+        "requiredSupplyM3S": null,
+        "requiredVolumeM3": null,
+        "availableUsableVolumeM3": 200,
+        "supplyStatus": null,
+        "storageStatus": null,
+        "minimumStorageStatus": "pass",
+        "globalContinuityResidualM3S": -0.02221757837049463,
+        "energyResidualM": 1.0842021724855044e-19
+      },
+      {
+        "scenarioId": "upper-only",
+        "durationS": 7200,
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+        "hydraulicState": "nonconverged",
+        "status": "fail",
+        "outletCount": 4,
+        "activeCount": 1,
+        "computedCount": 0,
+        "missingLevelCount": 0,
+        "minimumDemandM3S": 0.002,
+        "actualSupplyM3S": null,
+        "requiredSupplyM3S": null,
+        "requiredVolumeM3": null,
+        "availableUsableVolumeM3": 200,
+        "supplyStatus": null,
+        "storageStatus": null,
+        "minimumStorageStatus": "pass",
+        "globalContinuityResidualM3S": -0.005147902203845972,
+        "energyResidualM": 5.421010862427522e-20
+      }
+    ]
+  },
+  "limitations": [
+    "Independent supplied scenarios only; not a simultaneous sum of alternative fire events or inferred design area.",
+    "One fixed-head boundary assumed throughout each duration, no refill credit, no dynamic tank level, valves, transient or cavitation.",
+    "Explicit per-outlet flow and pressure limits only; not automatic normative design demand or approval.",
+    "Declared outlet-level associations only; no physical BIM, route, device, fire strategy or drawing verification. Per-level flow is selected outlet discharge, not supply or a sum across alternative scenarios."
+  ]
+}

@@ -1,0 +1,5 @@
+﻿"linkId","from","to","objectId","levelId","systemId","direction","declaredLengthM","declaredDiameterM","actualLengthM","actualDiameterM","fromPositionM","toPositionM","status","issues","associationSource"
+"P1","R","N1","BIM-P1","L1","F","start-to-end","99","0.1","3.6055512754639896","0.019999999999999997","10;20;0","13;20;2","mapped-straight-pipe","","PUBLIC SYNTHETIC: explicit example, not statutory limits"
+"P2","R","N2","BIM-P2","L2","F","start-to-end","99","0.1","5.8309518948453","0.019999999999999997","10;20;0","13;20;5","mapped-straight-pipe","","PUBLIC SYNTHETIC: explicit example, not statutory limits"
+"P3","R","N3","BIM-P3","L3","F","start-to-end","99","0.1","8.54400374531753","0.019999999999999997","10;20;0","13;20;8","mapped-straight-pipe","","PUBLIC SYNTHETIC: explicit example, not statutory limits"
+"P4","R","N4","BIM-P4","L4","F","start-to-end","99","0.1","11.40175425099138","0.019999999999999997","10;20;0","13;20;11","mapped-straight-pipe","","PUBLIC SYNTHETIC: explicit example, not statutory limits"
