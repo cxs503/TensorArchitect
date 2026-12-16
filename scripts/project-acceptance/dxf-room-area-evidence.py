@@ -90,6 +90,34 @@ def adjacency(a, b, first, second, overlap):
             'sourceEdges': [witnesses(first), witnesses(second)], 'physicalConnectivityConfirmed': False}
 
 
+def overlap_witness(region, first, second, conflict_id):
+    """Localize positive-area conflicts without assigning physical connectivity.
+
+    Clip each source-bound ring edge to the actual intersection (including holes).
+    Native segment intervals identify the original selected edge, not a new cut.
+    """
+    def witnesses(row):
+        result = []
+        for ri, ring in enumerate(row['boundary']['rings']):
+            for edge in ring['edges']:
+                part = LineString(edge['candidateEndpoints']).intersection(region)
+                if not part.is_empty:
+                    result.append({'ringIndex': ri, 'handlePath': edge['handlePath'],
+                                   'segmentIndex': edge['segmentIndex'],
+                                   'nativeSegmentInterval': edge.get('nativeSegmentInterval', [0, 1]),
+                                   'witnessGeometryUVMetres': mapping(part),
+                                   'witnessLengthM': part.length})
+        return result
+    return {'conflictId': conflict_id, 'levelId': first['levelId'], 'frameId': first['frameId'],
+            'roomIds': [first['roomId'], second['roomId']],
+            'projectionEvidenceSHA256': first['projectionEvidenceSHA256'],
+            'boundarySelectionSHA256s': [first['boundarySelectionSHA256'], second['boundarySelectionSHA256']],
+            'areaM2': region.area, 'boundsUVMetres': list(region.bounds),
+            'overlapGeometryUVMetres': mapping(region),
+            'sourceEdges': [witnesses(first), witnesses(second)],
+            'physicalConnectivityConfirmed': False}
+
+
 def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha256=None):
     manifest = Path(manifest)
     root = manifest.resolve().parent
@@ -225,23 +253,28 @@ def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha2
     for (_, role, _), indexes in identities.items():
         if len(indexes) > 1:
             for i in indexes: rows[i]['issues'].append('duplicate-same-level-' + role)
-    room_contacts = []
+    room_contacts, overlap_conflicts = [], []
     for i, a in shapes.items():
         for j, b in shapes.items():
             if i >= j or rows[i]['levelId'] != rows[j]['levelId']: continue
-            overlap = a.intersection(b).area
+            region = a.intersection(b)
+            overlap = region.area
             candidate_contact = adjacency(a, b, rows[i], rows[j], overlap)
             if candidate_contact is not None:
                 room_contacts.append(candidate_contact)
             if overlap > TOL * TOL:
+                conflict = overlap_witness(region, rows[i], rows[j], f'overlap-{i+1}-{j+1}')
+                overlap_conflicts.append(conflict)
                 for k, other in ((i,j),(j,i)):
                     rows[k]['issues'].append('overlapping-room-candidate')
-                    rows[k].setdefault('overlaps', []).append({'roomId': rows[other]['roomId'], 'areaM2': overlap})
+                    rows[k].setdefault('overlaps', []).append({'roomId': rows[other]['roomId'], 'areaM2': overlap,
+                                                               'conflictId': conflict['conflictId']})
     for row in rows:
         row['selectedEvidenceConsistent'] = not row['issues']
         row.update(candidateOnly=True, intakeReady=False, engineeringApproved=False)
     return {'sourceSHA256': source_binding[0], 'unitEvidenceSHA256': source_binding[1],
             'manifestSHA256': manifest_sha256, 'rooms': rows, 'roomContacts': room_contacts,
+            'roomOverlapConflicts': overlap_conflicts,
             'consistentRoomCount': sum(r['selectedEvidenceConsistent'] for r in rows),
             'candidateOnly': True, 'reviewStatus': 'pending', 'intakeReady': False, 'engineeringApproved': False,
             'scope': 'explicit selected main-plan regions, single-point TEXT/ATTRIB, plain MTEXT area anchors and literal m2; no inferred floor, text glyph extent, room use, or BIM approval'}

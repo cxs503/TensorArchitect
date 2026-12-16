@@ -138,6 +138,48 @@ class RoomAreas(unittest.TestCase):
         d=self.manifest(); d['levels'][1]['frameId']='wrong'
         with self.assertRaisesRegex(ValueError,'frame binding mismatch'): self.inspect(d)
 
+    def test_overlap_geometry_source_edges_and_repair(self):
+        from shapely.geometry import shape
+        doc=ezdxf.readfile(self.source)
+        doc.entitydb[self.items[1][0][0]].dxf.insert=(1000,0,0)
+        edited=self.root/'overlap-witness.dxf'; doc.saveas(edited,fmt='bin')
+        self.assertFalse(ezdxf.readfile(edited).audit().errors)
+        old=self.manifest(edited); result=self.inspect(old,edited)
+        self.assertEqual(result['consistentRoomCount'],2)
+        conflicts=result['roomOverlapConflicts']; self.assertEqual(len(conflicts),1)
+        c=conflicts[0]; self.assertEqual(c['levelId'],'F1')
+        self.assertEqual(c['roomIds'],['R1','R2'])
+        self.assertEqual(c['projectionEvidenceSHA256'],old['levels'][0]['projection']['sha256'])
+        self.assertEqual(c['boundarySelectionSHA256s'],[r['boundary']['sha256'] for r in old['levels'][0]['rooms']])
+        self.assertEqual(c['areaM2'],7*6-2)
+        polygon=shape(c['overlapGeometryUVMetres'])
+        self.assertEqual(polygon.area,40)
+        self.assertEqual(polygon.bounds,(1,0,8,6))
+        self.assertEqual(c['boundsUVMetres'],[1,0,8,6])
+        for side, items in zip(c['sourceEdges'], self.items[:2]):
+            self.assertTrue(any(e['ringIndex']==1 and e['handlePath']==items[1] for e in side))
+            self.assertTrue(all(e['handlePath'] in items[:2] for e in side))
+            for edge in side:
+                witness=shape(edge['witnessGeometryUVMetres'])
+                self.assertAlmostEqual(witness.length,edge['witnessLengthM'])
+                self.assertTrue(polygon.covers(witness))
+        for row in result['rooms'][:2]:
+            self.assertIn('overlapping-room-candidate',row['issues'])
+            self.assertEqual(row['overlaps'][0]['conflictId'],c['conflictId'])
+            self.assertFalse(row['intakeReady'])
+        self.assertFalse(c['physicalConnectivityConfirmed'])
+        self.assertTrue(all(not r['issues'] for r in result['rooms'][2:]))
+        doc=ezdxf.readfile(edited)
+        doc.entitydb[self.items[1][0][0]].dxf.insert=(8000,0,0)
+        repaired=self.root/'overlap-repaired.dxf'; doc.saveas(repaired,fmt='bin')
+        self.assertFalse(ezdxf.readfile(repaired).audit().errors)
+        with self.assertRaises(ValueError): self.inspect(old,repaired)
+        after=self.inspect(self.manifest(repaired),repaired)
+        self.assertEqual(after['roomOverlapConflicts'],[])
+        self.assertEqual(after['consistentRoomCount'],4)
+        self.assertEqual([c['outerContactLengthM'] for c in after['roomContacts']],[6,6])
+        print('Source-bound overlap 40 m2 (7*6-2 holes) -> 0 m2; two other-floor rooms unaffected')
+
     def test_adjacent_source_witnesses_edit_and_isolation(self):
         before=self.inspect(self.manifest())
         contacts=before['roomContacts']
