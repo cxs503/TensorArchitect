@@ -262,6 +262,23 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
  const staleClearance=structuredClone(clearanceInput);staleClearance.clearances[0].objectContextSHA256='stale';assert.equal((await buildSharedTreeEquipmentClearance(staleClearance)).coverage.blocked,1);
  assert.equal((await buildSharedTreeEquipmentClearanceSchedule(clearanceInput,clear)).rowCount,7);
  const alteredClearance=structuredClone(clear);alteredClearance.rows[0].status='approved';await assert.rejects(()=>buildSharedTreeEquipmentClearanceSchedule(clearanceInput,alteredClearance),/stale or altered/);
+
+ const ductInput={clearanceInput,clearanceInputSHA256:await hashJSON(clearanceInput),insulation:[]};
+ const ductClear=await buildSharedTreeDuctEquipmentClearance(ductInput);
+ const ductCount=raw.project.bim.elements.filter(e=>e.category==='duct'&&e.phase!=='demolished'&&raw.project.levels.find(v=>v.id===e.levelId).buildingId===l.buildingId).length;
+ assert.equal(ductClear.coverage.expectedPairs,7*ductCount);assert.equal(ductClear.coverage.insulationBlockedPairs,7*ductCount);assert.equal(ductClear.readyForConstruction,false);
+ const crossing=ductClear.rows.find(v=>v.ductObjectId==='ahu-connector-1'&&v.equipmentObjectId==='exhaust');
+ assert.equal(crossing.declaredEndpointPair,false);assert.equal(crossing.bodyStatus,'potential-contact-or-overlap');
+ assert.ok(ductClear.rows.some(v=>v.declaredEndpointPair&&v.bodyStatus==='potential-contact-or-overlap'));
+ const insulationRevision=structuredClone(ductInput);insulationRevision.insulation=[{objectId:crossing.ductObjectId,objectContextSHA256:crossing.ductContextSHA256,thicknessM:.1,source:S}];
+ const insulated=await buildSharedTreeDuctEquipmentClearance(insulationRevision);
+ assert.equal(insulated.coverage.insulationBlockedPairs,7*(ductCount-1));assert.notEqual(insulated.association.ductClearanceInputSHA256,ductClear.association.ductClearanceInputSHA256);
+ assert.ok(insulated.rows.filter(v=>v.ductObjectId===crossing.ductObjectId).every(v=>v.boundKind==='insulated-conservative-bound'));
+ const staleInsulation=structuredClone(insulationRevision);staleInsulation.insulation[0].objectContextSHA256='stale';
+ assert.equal((await buildSharedTreeDuctEquipmentClearance(staleInsulation)).coverage.insulationBlockedPairs,7*ductCount);
+ const ductSchedule=await buildSharedTreeDuctEquipmentClearanceSchedule(ductInput,ductClear);assert.equal(ductSchedule.rowCount,7*ductCount);
+ const alteredDuct=structuredClone(ductClear);alteredDuct.rows[0].bodyStatus='approved';await assert.rejects(()=>buildSharedTreeDuctEquipmentClearanceSchedule(ductInput,alteredDuct),/stale or altered/);
+ console.log('duct equipment coordination',JSON.stringify(ductClear.coverage));
  const missing=structuredClone(input);missing.connections.pop();assert.equal((await buildSharedTreeEquipmentInterfaces(missing)).geometry.allCenterlinesConnected,false);
  const stale=structuredClone(input);stale.connections[0].ducts[0].objectContextSHA256='stale';await assert.rejects(()=>buildSharedTreeEquipmentInterfaces(stale),/stale connector/);
  const reverse=structuredClone(input);reverse.connections[0].ducts[0].direction='end-to-start';assert.equal((await buildSharedTreeEquipmentInterfaces(reverse)).geometry.allCenterlinesConnected,false);
@@ -343,3 +360,23 @@ function reference(box,overlap){
  return results;
 }
 test('equipment maintenance envelope analytic reference, rotation and cross-level separation',()=>{reference(equipmentBox,boxOverlap);});
+
+import {ductOuterBound,compareDuctBound,buildSharedTreeDuctEquipmentClearance,buildSharedTreeDuctEquipmentClearanceSchedule} from '../../dist/core/hvac/duct-equipment-clearance.js';
+function ductBoundReference(bound,compare,box){
+ const g={kind:'segment',start:[0,0,0],end:[4,0,0],section:'circle',diameter:.2},origin=[10,20,3],equipment={kind:'box',x:1,y:.2,z:-.1,width:1,depth:1,height:.2,rotation:0},body=box(equipment,origin);
+ const near=(a,b)=>Math.abs(a-b)<1e-10,check=(v,k)=>{if(!v)throw Error(k);};
+ const bare=bound(g,origin,0),insulated=bound(g,origin,.15),vertical=bound({...g,end:[0,0,4]},origin,0),diagonal=bound({...g,end:[4,4,0],section:'rectangle',width:.6,height:.8},origin,0);
+ const result={bare:compare(bare,body),insulated:compare(insulated,body),vertical:vertical.lo,diagonal:diagonal.lo,touch:compare(bound(g,origin,.1),body),maintenance:compare(bare,box(equipment,origin,[0,0,.15,0,0,0]))};
+ check(near(bare.lo[0],10)&&near(bare.hi[0],14)&&near(bare.lo[1],19.9)&&near(bare.hi[2],3.1),'bare bounding coordinates');
+ check(result.bare.status==='separated-outer-bound'&&near(result.bare.minimumAxisOverlapM,-.1),'bare separation');
+ check(result.insulated.status==='potential-contact-or-overlap'&&near(result.insulated.minimumAxisOverlapM,.05),'insulation revision');
+ check(result.touch.status==='potential-contact-or-overlap'&&near(result.touch.minimumAxisOverlapM,0),'touch retained');
+ check(result.maintenance.status==='potential-contact-or-overlap'&&near(result.maintenance.minimumAxisOverlapM,.05),'maintenance');
+ check(near(vertical.lo[2],3)&&near(vertical.hi[2],7)&&near(vertical.lo[0],9.9),'vertical');
+ check(near(diagonal.lo[0],10-Math.sqrt(.125))&&near(diagonal.lo[1],20-Math.sqrt(.125))&&near(diagonal.lo[2],2.5),'diagonal conservative roll');
+ let rejected=0;for(const x of [{...g,end:g.start},{...g,diameter:0}])try{bound(x,origin,0);}catch(e){if(e instanceof RangeError)rejected++;}
+ try{bound(g,origin,undefined);}catch(e){if(e instanceof RangeError)rejected++;}
+ check(rejected===3,'negative inputs');
+ return result;
+}
+test('duct outer bounds: analytic separation, contact, insulation revision, cross-level and invalid dimensions',()=>{ductBoundReference(ductOuterBound,compareDuctBound,equipmentBox);});
