@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-16",
+  "scope": "Public synthetic four-storey planar frame only; one split source beam reference, not a structural design or real commission",
+  "claim": 7762125757,
+  "base": "db00970d54011fdaa24521c6df55ba38b5e7b959",
+  "archive": {
+    "runId": 49731548917,
+    "artifactId": 16969211183,
+    "crc": "pass",
+    "buildInfoGitCommit": "db00970d54011fdaa24521c6df55ba38b5e7b959",
+    "sourceHandoffBlob": "74df201039e1c6bc8438cee23523e80422652a53",
+    "note": "release build reports sourceDirty=true; targeted handoff source blob matched fixed main"
+  },
+  "execution": {
+    "node": "v22.16.0",
+    "command": "TA_SOURCE_BAR_OUTPUT_DIR=/tmp/ta-struct/outputs node --test tests/structural/rc-floor-source-bar-reference.test.mjs",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "priorRun": "initial positive/weak-section regression passed; extended run with variable axial and biaxial rejection also passed",
+    "sourceBlob": "5f4ae04a988721beba255193339a0e6769e943fc",
+    "testBlob": "604e58af84adac124125d343e051da0ebc9a28c3"
+  },
+  "variants": [
+    {
+      "revision": 1,
+      "heightM": 12,
+      "sourceMembers": 13,
+      "analysisMembers": 14,
+      "childChecks": 2,
+      "actions": 6,
+      "spanM": 4,
+      "diameterMm": 20,
+      "bars": 4,
+      "actualMassKg": 38.669235654506046,
+      "referenceMassKg": 38.66923565450604,
+      "files": [
+        {
+          "name": "section.dxf",
+          "sha256": "ec818b7fe1ab39f60aaecece1a348c4c4bc5c5687f2769a5d730adeb370a4bdd"
+        },
+        {
+          "name": "straight-cut-lengths.dxf",
+          "sha256": "88422c360ca36458b84907e146aae3980abfcbd6cfed37f90e06d037b7919d25"
+        },
+        {
+          "name": "bar-schedule.csv",
+          "sha256": "a5ae4668274b8a98a6a56fd6471b0b218f92ff83d3e0bde3e24eac8fea4a07dc"
+        },
+        {
+          "name": "calculation.json",
+          "sha256": "a52979315abf9b303218cbf9f5ccc64a47e2d2607004d36125e0a3d1521beab5"
+        }
+      ]
+    },
+    {
+      "revision": 2,
+      "heightM": 12.8,
+      "sourceMembers": 13,
+      "analysisMembers": 14,
+      "childChecks": 2,
+      "actions": 6,
+      "spanM": 5,
+      "diameterMm": 16,
+      "bars": 4,
+      "actualMassKg": 31.06165541553792,
+      "referenceMassKg": 31.061655415537913,
+      "files": [
+        {
+          "name": "section.dxf",
+          "sha256": "bb0e3c29aab12ea24dcc1b22e6f2b578cc7d45574a905e830ab03fc3ab6e4d86"
+        },
+        {
+          "name": "straight-cut-lengths.dxf",
+          "sha256": "c8854c617a473bff0cb1bbd7c7a738b4f4907504a29e27e7e17c3bc198f7322f"
+        },
+        {
+          "name": "bar-schedule.csv",
+          "sha256": "1d3c07c6347750ec3507c0f646929d2a7c23231b0f4b8aa6eb1709933aa659e5"
+        },
+        {
+          "name": "calculation.json",
+          "sha256": "8b430c4ad944724be6cc69704b36bae370900de1a65efb918de5f6f3ff616262"
+        }
+      ]
+    }
+  ],
+  "independentCAD": {
+    "software": "ezdxf 1.4.4",
+    "readAudit": "4/4 original files read; 0 audit errors, INSUNITS=4 (mm); each section 15 entities / 4 circles, each cut-length sheet 10 entities",
+    "edit": "For each section: increase first CIRCLE radius by 1 mm, save to edited-section.dxf, reopen, verify new radius and zero audit errors. 2/2 passed; edited files are verification-only and not candidate design outputs.",
+    "reproduce": "Use ezdxf.readfile on each generated *.dxf; assert not doc.audit().errors; for section.dxf: query CIRCLE, assert len=4, increment first radius, saveas separate path, reopen and check radius and audit."
+  },
+  "negatives": "Both revisions: overload produces requires-correction on both children, no file or quantity; variable axial and biaxial both children blocked, no files; mismatched trial dimensions rejected; old revision assignment rejected",
+  "limitations": [
+    "No full current head Node root suite or plan gates executed in local archive; existing registered nested suite imports new native test; exact current CI required.",
+    "Native git ls-remote exited 128 DNS could not resolve github.com; isolated archive test not native worktree.",
+    "Only explicit constant axial force and uniaxial bending per analysis child; no shear/torsion, reinforcement anchorage, closed cage, longitudinal design at cut ends, full building, surface coupling, IFC, adoption or code approval. Generated reference files reproducible, not separately committed."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
