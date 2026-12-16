@@ -1,0 +1,912 @@
+{
+  "date": "2026-12-16",
+  "base": "50e3041d3fe02f27238f790b177822c27fd12fb2",
+  "syntheticOnly": true,
+  "execution": "V8 executed exact synchronous adapter function against explicit synthetic producer-shaped inputs; upstream solvers, async version replay and Node test not executed in this run. No full four-floor production coverage.",
+  "checks": [
+    "all pipe conditions represented",
+    "cross-level overlap",
+    "hydraulic failure retained",
+    "unpaired never passed",
+    "unknown service retained",
+    "independent axial gap",
+    "explicit threshold met",
+    "geometry cannot clear hydraulics",
+    "positive gap below explicit requirement",
+    "independent three-four-five diagonal gap",
+    "missing allowance",
+    "missing requirement",
+    "missing geometry",
+    "invalid connection isolated",
+    "different project version rejected",
+    "duplicate requirement rejected",
+    "no approval"
+  ],
+  "evidence": {
+    "fixture": {
+      "drain": {
+        "association": {
+          "projectSHA256": "synthetic-not-hash",
+          "inputSHA256": "synthetic-drain-not-hash"
+        },
+        "ledgers": [
+          {
+            "conditionId": "normal",
+            "pipes": [
+              {
+                "objectId": "P1",
+                "geometryIssue": null
+              },
+              {
+                "objectId": "P2",
+                "geometryIssue": null
+              }
+            ]
+          },
+          {
+            "conditionId": "peak",
+            "pipes": [
+              {
+                "objectId": "P1",
+                "geometryIssue": null
+              },
+              {
+                "objectId": "P2",
+                "geometryIssue": null
+              }
+            ]
+          }
+        ],
+        "batch": {
+          "conditions": [
+            {
+              "conditionId": "normal",
+              "rows": [
+                {
+                  "objectId": "P1",
+                  "levelId": "L1",
+                  "service": "gravity",
+                  "status": "solved",
+                  "demandM3s": 0.02,
+                  "capacityM3s": 0.0164,
+                  "issues": []
+                },
+                {
+                  "objectId": "P2",
+                  "levelId": "L2",
+                  "service": "gravity",
+                  "status": "solved",
+                  "demandM3s": 0.005,
+                  "capacityM3s": 0.0164,
+                  "issues": []
+                },
+                {
+                  "objectId": "P3",
+                  "levelId": "L3",
+                  "service": null,
+                  "status": "blocked-service",
+                  "issues": [
+                    "missing:service"
+                  ]
+                }
+              ]
+            },
+            {
+              "conditionId": "peak",
+              "rows": [
+                {
+                  "objectId": "P1",
+                  "levelId": "L1",
+                  "service": "gravity",
+                  "status": "capacity-exceeded",
+                  "demandM3s": 0.02,
+                  "capacityM3s": 0.0164,
+                  "issues": []
+                },
+                {
+                  "objectId": "P2",
+                  "levelId": "L2",
+                  "service": "gravity",
+                  "status": "solved",
+                  "demandM3s": 0.005,
+                  "capacityM3s": 0.0164,
+                  "issues": []
+                },
+                {
+                  "objectId": "P3",
+                  "levelId": "L3",
+                  "service": null,
+                  "status": "blocked-service",
+                  "issues": [
+                    "missing:service"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "space": {
+        "association": {
+          "projectSHA256": "synthetic-not-hash",
+          "inputSHA256": "synthetic-space-not-hash"
+        },
+        "objects": [
+          {
+            "objectId": "P1",
+            "category": "pipe",
+            "levelId": "L1",
+            "buildingId": "B",
+            "minM": [
+              0,
+              0,
+              3
+            ],
+            "maxM": [
+              3,
+              0.2,
+              3.2
+            ],
+            "boundKind": "outer-conservative"
+          },
+          {
+            "objectId": "D1",
+            "category": "duct",
+            "levelId": "L2",
+            "buildingId": "B",
+            "minM": [
+              1,
+              0.1,
+              3.1
+            ],
+            "maxM": [
+              2,
+              0.3,
+              3.3
+            ],
+            "boundKind": "outer-conservative"
+          },
+          {
+            "objectId": "P2",
+            "category": "pipe",
+            "levelId": "L2",
+            "buildingId": "B",
+            "minM": [
+              0,
+              0,
+              7
+            ],
+            "maxM": [
+              3,
+              0.2,
+              7.2
+            ],
+            "boundKind": "outer-conservative"
+          },
+          {
+            "objectId": "P3",
+            "category": "pipe",
+            "levelId": "L3",
+            "buildingId": "B",
+            "minM": [
+              0,
+              0,
+              10
+            ],
+            "maxM": [
+              3,
+              0.2,
+              10.2
+            ],
+            "boundKind": "outer-conservative"
+          }
+        ],
+        "pairs": [
+          {
+            "aId": "D1",
+            "bId": "P1",
+            "allowancesConfirmed": true
+          }
+        ]
+      }
+    },
+    "requirements": [
+      {
+        "pipeId": "P1",
+        "otherId": "D1",
+        "minimumGapM": 0.15,
+        "source": "public synthetic pair requirement"
+      }
+    ],
+    "baseline": {
+      "association": {
+        "projectSHA256": "synthetic-not-hash",
+        "drainageInputSHA256": "synthetic-drain-not-hash",
+        "spaceInputSHA256": "synthetic-space-not-hash"
+      },
+      "rows": [
+        {
+          "conditionId": "normal",
+          "pipeId": "P1",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.02,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "potential-contact-or-overlap",
+          "conservativeGapM": 0,
+          "minimumGapM": 0.15,
+          "clearanceSource": "public synthetic pair requirement"
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P2",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.005,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": null,
+          "status": "unpaired",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P3",
+          "levelId": "L3",
+          "service": null,
+          "hydraulicStatus": "blocked-service",
+          "topologyStatus": "unmapped",
+          "demandM3s": null,
+          "capacityM3s": null,
+          "hydraulicIssues": [
+            "missing:service"
+          ],
+          "otherId": null,
+          "status": "blocked-service",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P1",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "capacity-exceeded",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.02,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "potential-contact-or-overlap",
+          "conservativeGapM": 0,
+          "minimumGapM": 0.15,
+          "clearanceSource": "public synthetic pair requirement"
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P2",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.005,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": null,
+          "status": "unpaired",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P3",
+          "levelId": "L3",
+          "service": null,
+          "hydraulicStatus": "blocked-service",
+          "topologyStatus": "unmapped",
+          "demandM3s": null,
+          "capacityM3s": null,
+          "hydraulicIssues": [
+            "missing:service"
+          ],
+          "otherId": null,
+          "status": "blocked-service",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        }
+      ],
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "expectedDrainageRows": 3,
+          "representedPipeCount": 3,
+          "comparedPairs": 1,
+          "declaredGapSatisfiedPairs": 0,
+          "potentialPairs": 1,
+          "unresolvedRows": 2,
+          "hydraulicCapacityExceededPipeIds": []
+        },
+        {
+          "conditionId": "peak",
+          "expectedDrainageRows": 3,
+          "representedPipeCount": 3,
+          "comparedPairs": 1,
+          "declaredGapSatisfiedPairs": 0,
+          "potentialPairs": 1,
+          "unresolvedRows": 2,
+          "hydraulicCapacityExceededPipeIds": [
+            "P1"
+          ]
+        }
+      ],
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Only explicitly mapped gravity pipes and existing same-building unlike-category straight-segment conservative envelopes. Same-category pipes, structures, fittings, support, access and code requirements are outside scope. AABB distance is a lower bound on actual separation when both outer bounds are confirmed. Potential insufficient gap or overlap is a review candidate, not proof of clash. A satisfied declared gap does not establish installation or hydraulic approval."
+      ]
+    },
+    "revised": {
+      "association": {
+        "projectSHA256": "synthetic-not-hash",
+        "drainageInputSHA256": "synthetic-drain-not-hash",
+        "spaceInputSHA256": "synthetic-space-not-hash"
+      },
+      "rows": [
+        {
+          "conditionId": "normal",
+          "pipeId": "P1",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.02,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "separated-by-declared-bound-gap",
+          "conservativeGapM": 0.19999999999999973,
+          "minimumGapM": 0.15,
+          "clearanceSource": "public synthetic pair requirement"
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P2",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.005,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": null,
+          "status": "unpaired",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P3",
+          "levelId": "L3",
+          "service": null,
+          "hydraulicStatus": "blocked-service",
+          "topologyStatus": "unmapped",
+          "demandM3s": null,
+          "capacityM3s": null,
+          "hydraulicIssues": [
+            "missing:service"
+          ],
+          "otherId": null,
+          "status": "blocked-service",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P1",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "capacity-exceeded",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.02,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "separated-by-declared-bound-gap",
+          "conservativeGapM": 0.19999999999999973,
+          "minimumGapM": 0.15,
+          "clearanceSource": "public synthetic pair requirement"
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P2",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.005,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": null,
+          "status": "unpaired",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P3",
+          "levelId": "L3",
+          "service": null,
+          "hydraulicStatus": "blocked-service",
+          "topologyStatus": "unmapped",
+          "demandM3s": null,
+          "capacityM3s": null,
+          "hydraulicIssues": [
+            "missing:service"
+          ],
+          "otherId": null,
+          "status": "blocked-service",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        }
+      ],
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "expectedDrainageRows": 3,
+          "representedPipeCount": 3,
+          "comparedPairs": 1,
+          "declaredGapSatisfiedPairs": 1,
+          "potentialPairs": 0,
+          "unresolvedRows": 2,
+          "hydraulicCapacityExceededPipeIds": []
+        },
+        {
+          "conditionId": "peak",
+          "expectedDrainageRows": 3,
+          "representedPipeCount": 3,
+          "comparedPairs": 1,
+          "declaredGapSatisfiedPairs": 1,
+          "potentialPairs": 0,
+          "unresolvedRows": 2,
+          "hydraulicCapacityExceededPipeIds": [
+            "P1"
+          ]
+        }
+      ],
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Only explicitly mapped gravity pipes and existing same-building unlike-category straight-segment conservative envelopes. Same-category pipes, structures, fittings, support, access and code requirements are outside scope. AABB distance is a lower bound on actual separation when both outer bounds are confirmed. Potential insufficient gap or overlap is a review candidate, not proof of clash. A satisfied declared gap does not establish installation or hydraulic approval."
+      ]
+    },
+    "close": {
+      "association": {
+        "projectSHA256": "synthetic-not-hash",
+        "drainageInputSHA256": "synthetic-drain-not-hash",
+        "spaceInputSHA256": "synthetic-space-not-hash"
+      },
+      "rows": [
+        {
+          "conditionId": "normal",
+          "pipeId": "P1",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.02,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "potential-insufficient-gap",
+          "conservativeGapM": 0.09999999999999964,
+          "minimumGapM": 0.15,
+          "clearanceSource": "public synthetic pair requirement"
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P2",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.005,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": null,
+          "status": "unpaired",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P3",
+          "levelId": "L3",
+          "service": null,
+          "hydraulicStatus": "blocked-service",
+          "topologyStatus": "unmapped",
+          "demandM3s": null,
+          "capacityM3s": null,
+          "hydraulicIssues": [
+            "missing:service"
+          ],
+          "otherId": null,
+          "status": "blocked-service",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P1",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "capacity-exceeded",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.02,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "potential-insufficient-gap",
+          "conservativeGapM": 0.09999999999999964,
+          "minimumGapM": 0.15,
+          "clearanceSource": "public synthetic pair requirement"
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P2",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.005,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": null,
+          "status": "unpaired",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P3",
+          "levelId": "L3",
+          "service": null,
+          "hydraulicStatus": "blocked-service",
+          "topologyStatus": "unmapped",
+          "demandM3s": null,
+          "capacityM3s": null,
+          "hydraulicIssues": [
+            "missing:service"
+          ],
+          "otherId": null,
+          "status": "blocked-service",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        }
+      ],
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "expectedDrainageRows": 3,
+          "representedPipeCount": 3,
+          "comparedPairs": 1,
+          "declaredGapSatisfiedPairs": 0,
+          "potentialPairs": 1,
+          "unresolvedRows": 2,
+          "hydraulicCapacityExceededPipeIds": []
+        },
+        {
+          "conditionId": "peak",
+          "expectedDrainageRows": 3,
+          "representedPipeCount": 3,
+          "comparedPairs": 1,
+          "declaredGapSatisfiedPairs": 0,
+          "potentialPairs": 1,
+          "unresolvedRows": 2,
+          "hydraulicCapacityExceededPipeIds": [
+            "P1"
+          ]
+        }
+      ],
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Only explicitly mapped gravity pipes and existing same-building unlike-category straight-segment conservative envelopes. Same-category pipes, structures, fittings, support, access and code requirements are outside scope. AABB distance is a lower bound on actual separation when both outer bounds are confirmed. Potential insufficient gap or overlap is a review candidate, not proof of clash. A satisfied declared gap does not establish installation or hydraulic approval."
+      ]
+    },
+    "diagonal": {
+      "association": {
+        "projectSHA256": "synthetic-not-hash",
+        "drainageInputSHA256": "synthetic-drain-not-hash",
+        "spaceInputSHA256": "synthetic-space-not-hash"
+      },
+      "rows": [
+        {
+          "conditionId": "normal",
+          "pipeId": "P1",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.02,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "separated-by-declared-bound-gap",
+          "conservativeGapM": 0.4999999999999998,
+          "minimumGapM": 0.15,
+          "clearanceSource": "public synthetic pair requirement"
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P2",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.005,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": null,
+          "status": "unpaired",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P3",
+          "levelId": "L3",
+          "service": null,
+          "hydraulicStatus": "blocked-service",
+          "topologyStatus": "unmapped",
+          "demandM3s": null,
+          "capacityM3s": null,
+          "hydraulicIssues": [
+            "missing:service"
+          ],
+          "otherId": null,
+          "status": "blocked-service",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P1",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "capacity-exceeded",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.02,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "separated-by-declared-bound-gap",
+          "conservativeGapM": 0.4999999999999998,
+          "minimumGapM": 0.15,
+          "clearanceSource": "public synthetic pair requirement"
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P2",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.005,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": null,
+          "status": "unpaired",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P3",
+          "levelId": "L3",
+          "service": null,
+          "hydraulicStatus": "blocked-service",
+          "topologyStatus": "unmapped",
+          "demandM3s": null,
+          "capacityM3s": null,
+          "hydraulicIssues": [
+            "missing:service"
+          ],
+          "otherId": null,
+          "status": "blocked-service",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        }
+      ],
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "expectedDrainageRows": 3,
+          "representedPipeCount": 3,
+          "comparedPairs": 1,
+          "declaredGapSatisfiedPairs": 1,
+          "potentialPairs": 0,
+          "unresolvedRows": 2,
+          "hydraulicCapacityExceededPipeIds": []
+        },
+        {
+          "conditionId": "peak",
+          "expectedDrainageRows": 3,
+          "representedPipeCount": 3,
+          "comparedPairs": 1,
+          "declaredGapSatisfiedPairs": 1,
+          "potentialPairs": 0,
+          "unresolvedRows": 2,
+          "hydraulicCapacityExceededPipeIds": [
+            "P1"
+          ]
+        }
+      ],
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Only explicitly mapped gravity pipes and existing same-building unlike-category straight-segment conservative envelopes. Same-category pipes, structures, fittings, support, access and code requirements are outside scope. AABB distance is a lower bound on actual separation when both outer bounds are confirmed. Potential insufficient gap or overlap is a review candidate, not proof of clash. A satisfied declared gap does not establish installation or hydraulic approval."
+      ]
+    },
+    "missing": {
+      "association": {
+        "projectSHA256": "synthetic-not-hash",
+        "drainageInputSHA256": "synthetic-drain-not-hash",
+        "spaceInputSHA256": "synthetic-space-not-hash"
+      },
+      "rows": [
+        {
+          "conditionId": "normal",
+          "pipeId": "P1",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.02,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-allowance",
+          "conservativeGapM": 0.19999999999999973,
+          "minimumGapM": 0.15,
+          "clearanceSource": "public synthetic pair requirement"
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P2",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.005,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": null,
+          "status": "unpaired",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P3",
+          "levelId": "L3",
+          "service": null,
+          "hydraulicStatus": "blocked-service",
+          "topologyStatus": "unmapped",
+          "demandM3s": null,
+          "capacityM3s": null,
+          "hydraulicIssues": [
+            "missing:service"
+          ],
+          "otherId": null,
+          "status": "blocked-service",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P1",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "capacity-exceeded",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.02,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-allowance",
+          "conservativeGapM": 0.19999999999999973,
+          "minimumGapM": 0.15,
+          "clearanceSource": "public synthetic pair requirement"
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P2",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.005,
+          "capacityM3s": 0.0164,
+          "hydraulicIssues": [],
+          "otherId": null,
+          "status": "unpaired",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P3",
+          "levelId": "L3",
+          "service": null,
+          "hydraulicStatus": "blocked-service",
+          "topologyStatus": "unmapped",
+          "demandM3s": null,
+          "capacityM3s": null,
+          "hydraulicIssues": [
+            "missing:service"
+          ],
+          "otherId": null,
+          "status": "blocked-service",
+          "conservativeGapM": null,
+          "minimumGapM": null,
+          "clearanceSource": null
+        }
+      ],
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "expectedDrainageRows": 3,
+          "representedPipeCount": 3,
+          "comparedPairs": 1,
+          "declaredGapSatisfiedPairs": 0,
+          "potentialPairs": 0,
+          "unresolvedRows": 3,
+          "hydraulicCapacityExceededPipeIds": []
+        },
+        {
+          "conditionId": "peak",
+          "expectedDrainageRows": 3,
+          "representedPipeCount": 3,
+          "comparedPairs": 1,
+          "declaredGapSatisfiedPairs": 0,
+          "potentialPairs": 0,
+          "unresolvedRows": 3,
+          "hydraulicCapacityExceededPipeIds": [
+            "P1"
+          ]
+        }
+      ],
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Only explicitly mapped gravity pipes and existing same-building unlike-category straight-segment conservative envelopes. Same-category pipes, structures, fittings, support, access and code requirements are outside scope. AABB distance is a lower bound on actual separation when both outer bounds are confirmed. Potential insufficient gap or overlap is a review candidate, not proof of clash. A satisfied declared gap does not establish installation or hydraulic approval."
+      ]
+    }
+  }
+}
