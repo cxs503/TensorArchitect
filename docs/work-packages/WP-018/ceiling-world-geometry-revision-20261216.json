@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-16",
+  "claim": "54#7773182115",
+  "fixedBase": "7fae350dee58c655eb489942d50cba19a39e249b",
+  "workPackage": "WP-018",
+  "syntheticOnly": true,
+  "implementation": "new implementation, not recovery of historical package",
+  "baselineSourceBlob": "502f2ec212f3080d475802cae762c8037b5b3ec4",
+  "sourceBlob": "11082bfaf6e928d1704bc2be36311d2df1830bca",
+  "baselineTestBlob": "916704e528d3ad148ef07907095f885f833a4093",
+  "testBlob": "7746c37157199e962647870dee8d2d8c7e275f09",
+  "newTestSuffixSHA1": "5f215ac7d3adc458f08dbeb7124aaa5cf3e83940",
+  "archive": {
+    "artifact": 16992367209,
+    "zipSHA256": "0294b728dd94f8a1e8a2a63bf52642e8eeb71dd5770d08689f07ac49d77b42da",
+    "sourceZipSHA256": "a12e6f74067cd3c06ee7a065fc96fb6003f541ff13dd1565a2e3fe279b6393bc",
+    "crc": "passed",
+    "scope": "historical source archive plus exact current production source reconstructed, 14 listed relevant dependency/fixture blobs match; not exact complete checkout; local test ran original archive suite and new case only; existing two later tests retained remotely unchanged"
+  },
+  "local": {
+    "command": "node --test tests/mep-layout/authored-ceiling-terminal.test.mjs",
+    "red": {
+      "pass": 1,
+      "fail": 1,
+      "seconds": 4.254,
+      "failure": "worldGeometryChanged undefined"
+    },
+    "green": {
+      "pass": 2,
+      "fail": 0,
+      "seconds": 4.034
+    },
+    "node": "22.16.0",
+    "ezdxf": "1.4.4",
+    "planCheck": "passed on archive, not PR event",
+    "planRenderCheck": "passed on archive"
+  },
+  "result": {
+    "floors": 2,
+    "rooms": 4,
+    "worldShiftM": [
+      1,
+      0,
+      0
+    ],
+    "allRoomWorldGeometryChanged": true,
+    "knownSubtotalDelta": 0,
+    "coordinatedSelectedFinishDelta": 0,
+    "nextRevisionWithoutGeometryChangeAllUnchanged": true,
+    "dxfReopened": 2,
+    "independentDXFLineEndpointDeltaMM": [
+      1000,
+      0,
+      0
+    ]
+  },
+  "limits": "Exact source CI pending; selected geometry only, not full dependency analysis, commercial CAD acceptance, construction or professional approval."
+}
