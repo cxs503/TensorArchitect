@@ -266,8 +266,27 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
  const staleLoss=structuredClone(request);staleLoss.ductConditions[0].objectContextSHA256='stale';await assert.rejects(()=>buildSharedTreeConnectorThermal(staleLoss),/missing or stale connector condition/);
  const duplicate=structuredClone(request);duplicate.ductConditions.push(duplicate.ductConditions[0]);await assert.rejects(()=>buildSharedTreeConnectorThermal(duplicate),/duplicate connector condition/);
  const staleInterface=structuredClone(request);staleInterface.interfaceInputSHA256='stale';await assert.rejects(()=>buildSharedTreeConnectorThermal(staleInterface),/stale interface input/);
+ const roomInput=raw.rooms.map(x=>({spaceId:x.spaceId,terminalId:x.supply.at(-1).objectId,temperatureC:26,relativeHumidity:.55,stateSource:S,boundaries:[{id:'wall',conductanceWK:10,temperatureC:30,source:S}],internalSensibleW:100,moistureKgS:.00001,loadSource:S,minimumSupplyM3S:0,minimumSupplySource:S,mappingSource:S}));
+ const good={conditionId:'base',conditionSource:S,supply:{temperatureC:15,relativeHumidity:.6,pressurePa,sources:{temperatureC:S,relativeHumidity:S,pressurePa:S}},rooms:roomInput};
+ const high=structuredClone(good);high.conditionId='higher-load';high.rooms[0].internalSensibleW=30000;
+ const missingRoom=structuredClone(good);missingRoom.conditionId='missing-room';delete missingRoom.rooms[0].boundaries;
+ const changed={...structuredClone(good),conditionId:'connector-revision'},wrongState={...structuredClone(good),conditionId:'wrong-state'},missingConnector={...structuredClone(good),conditionId:'missing-connector'};
+ const batchInput={project:raw.project,expectedProjectSHA256:raw.expectedProjectSHA256,conditions:[good,high,missingRoom,changed,wrongState,missingConnector]},batchReceipt=await buildRoomConditionBatch(batchInput);
+ const wrongRequest=structuredClone(request);wrongRequest.returnAir.temperatureC+=1;
+ const handoffInput={batchInput,batchReceipt,connectorConditions:[{conditionId:'base',request},{conditionId:'higher-load',request},{conditionId:'connector-revision',request:revision},{conditionId:'wrong-state',request:wrongRequest}]};
+ const handoff=await buildRoomConditionConnectorHandoff(handoffInput),[baseService,highService,missingService,changedService,wrongService,absentService]=handoff.conditions;
+ assert.equal(baseService.status,'requires-correction');assert.equal(baseService.servicePassedRooms,44);assert.equal(highService.servicePassedRooms,43);assert.equal(highService.roomRows[0].servicePassed,false);
+ assert.equal(missingService.status,'blocked-room-coverage');assert.equal(missingService.coverage.loadCalculated,43);assert.equal(missingService.actualFlowM3S,null);
+ assert.equal(wrongService.status,'blocked-connector-input');assert.match(wrongService.reason,/air states/);assert.equal(absentService.status,'blocked-connector-input');
+ for(const [c,d] of [[baseService,r],[changedService,z.results]]){near(c.actualFlowM3S,d.fan.operatingPoint.flowM3S);for(const v of c.roomRows){const q=d.roomRows.find(w=>w.spaceId===v.spaceId);near(v.actualDryAirKgS,q.dryAirKgS);near(v.sensibleCapacityW,q.dryAirKgS*(1006+1860*sa.humidityRatio)*11);}}
+ assert.notEqual(baseService.actualFlowM3S,changedService.actualFlowM3S);assert.notEqual(baseService.requestSHA256,changedService.requestSHA256);
+ const output=await buildRoomConditionConnectorSchedules(handoffInput,handoff);assert.equal(output.tables.summary.rowCount,6);assert.equal(output.tables.rooms.rowCount,264);assert.equal(output.tables.connectors.rowCount,18);assert.equal(output.readyForConstruction,false);assert.ok(!output.tables.connectors.csv.includes('"missing-room"'));
+ const forged=structuredClone(handoff);forged.conditions[0].roomRows[0].actualFlowM3S+=.1;await assert.rejects(()=>verifyRoomConditionConnectorHandoff(handoffInput,forged),/stale or altered/);
+ console.log('connector room service',JSON.stringify({rooms:baseService.roomRows.length,basePassed:baseService.servicePassedRooms,highPassed:highService.servicePassedRooms,missingCalculated:missingService.coverage.loadCalculated,baseFlowM3S:baseService.actualFlowM3S,revisedFlowM3S:changedService.actualFlowM3S,baseCoolingW:r.thermalDuty.thermal.coolingW,revisedCoolingW:z.results.thermalDuty.thermal.coolingW,rows:Object.fromEntries(Object.entries(output.tables).map(([k,v])=>[k,v.rowCount]))}));
  console.log('shared connector thermal',JSON.stringify({rooms:r.roomRows.length,connectors:budget.rows.length,totalDryAirKgS:r.totalDryAirKgS,outdoorFraction:r.outdoorFraction,coolingW:r.thermalDuty.thermal.coolingW,revisedOutdoorFraction:z.results.outdoorFraction,revisedCoolingW:z.results.thermalDuty.thermal.coolingW}));
 
 });
 
 import {buildSharedTreeConnectorThermal} from '../../dist/core/hvac/air-loop-connector-pressure.js';
+
+import {buildRoomConditionConnectorHandoff,buildRoomConditionConnectorSchedules,verifyRoomConditionConnectorHandoff} from '../../dist/core/hvac/room-condition-connector-handoff.js';

@@ -1,0 +1,58 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "sourceBase": "5ec1dce32010a762981a421eb5a2e747d9ccf40a",
+  "mainCI": 49674636849,
+  "mainValidationArtifact": 16944717969,
+  "mainWorkbenchArtifact": 16944812893,
+  "mainTestResults": {
+    "passed": 2700,
+    "failed": 0,
+    "connectorRegression": 1406
+  },
+  "execution": "Node v22.16.0, targeted standalone extraction of existing public sharedFixture and six-connector scenario with exact added assertions; full amended test file and plan checks not executed locally",
+  "command": "node --test --test-name-pattern='shared-tree six AHU centerlines' tests/hvac/single-fan-air-loop.test.mjs",
+  "localCommand": "node tests/hvac/connector-local.mjs (extracted fixture and added assertions)",
+  "sourceBlob": "c061d98abe9e03071b841b8e25876fa300ccac9c",
+  "verifiedDependencyBlobs": {
+    "room-condition-batch.js": "72edfa58b343eb0994a3b5e2f13b57997d86d648",
+    "room-condition-pressure-handoff.js": "27d9fe25eaaa216fe0a72203671d25f8b1db7251",
+    "air-loop-connector-pressure.js": "2057aa004ea219d35596e9daff882f7c5138252e",
+    "air-loop-thermal-duty.js": "432194e05c1b4ac6d9d9e1f7657303a98b0c2dab",
+    "single-fan-air-loop.js": "7949417d45f5cf9cd994582eb50e52bc3bde368d"
+  },
+  "actual": {
+    "rooms": 44,
+    "basePassed": 44,
+    "highPassed": 43,
+    "missingCalculated": 43,
+    "baseFlowM3S": 0.8841240181877498,
+    "revisedFlowM3S": 0.7322773520142417,
+    "baseCoolingW": 54555.49126112949,
+    "revisedCoolingW": 35297.15827955608,
+    "rows": {
+      "summary": 6,
+      "rooms": 264,
+      "connectors": 18
+    }
+  },
+  "negative": [
+    "missing room boundary",
+    "missing connector input",
+    "inconsistent return air state",
+    "altered receipt"
+  ],
+  "previousFailure": "PR #396 CI 49670141974 scope check stale event base a95cc020 versus checkout merge into 6f2a3f6d; 3 structural files reported; verify skipped. Native git ls-remote DNS128. Main exact CI now passes. No full worktree or local root test.",
+  "limitations": [
+    "Synthetic only",
+    "Summary CSV persisted; room and connector tables computed in memory, reproducible by tests",
+    "No actual port fit, installation, manufacturer selection, control or engineering approval"
+  ]
+}
