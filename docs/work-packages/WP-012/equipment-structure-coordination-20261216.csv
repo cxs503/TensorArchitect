@@ -1,0 +1,5 @@
+equipment,structure,body_axis_overlap_m,maintenance_axis_overlap_m,body_status,maintenance_status
+unit,beam,-0.20000000000000018,0.09999999999999964,separated-outer-bound,potential-contact-or-overlap
+unit,column,-1,0.25,separated-outer-bound,potential-contact-or-overlap
+unit,touch,0,0.2999999999999998,potential-contact-or-overlap,potential-contact-or-overlap
+unit,unsupported,,,blocked-geometry,blocked-geometry-or-clearance
