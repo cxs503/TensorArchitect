@@ -253,6 +253,9 @@ for(const spaceId of ['R0','R1']){const base={expectedProjectSHA256:await hashJS
                 group=json.loads(received.stdout)['groupedFinishRevision'];close(group['selectedScopePriceDelta'],824);self.assertEqual(group['selectedRoomCount'],2);self.assertEqual(len(group['levels']),1)
                 dup=[write(tag+'-duplicate-groups.json',json.loads(p.read_text())*2) for tag,p in zip(('old','new'),gp)]
                 self.assertIn('Duplicate finish object across groups',grouped(*dup).stderr)
+                split=[write(tag+'-split-groups.json',[{'kind':'room','options':json.loads(p.read_text())['rooms'][0]}]) for tag,p in zip(('old','new'),options)]
+                self.assertIn('Shared finish source requires all witnessed rooms in one group',grouped(*split).stderr)
+
                 self.assertIn('stale source project',joint(b=options[0]).stderr)
                 self.assertIn('Finish options SHA256 mismatch',joint(digest='0'*64).stderr)
                 a,b=[json.loads(p.read_text()) for p in options];b['rooms'][0]['floor']['rate']=None
