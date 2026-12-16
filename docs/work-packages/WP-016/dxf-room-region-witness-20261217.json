@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-17",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7777293839",
+  "classification": "New public synthetic implementation; not recovery",
+  "baseSHA": "1eae2883d17bc2a588d62901faac6b48909c82ad",
+  "parentSHA": "718ce45676809d33d1b22b2a1c20633c9d2635b7",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "sourceArtifact": {
+    "id": 17008788152,
+    "sha256": "091af760174ddf89f33cd6e2d900e77125835ca1073d50cdf761704392a3d8f5",
+    "innerSourceSHA256": "facfe41af91c95fca6fe72c889ca0ec7b3b4bff10373f9267e490967b3c65180",
+    "crc": "pass",
+    "nativeGit": "DNS exit 128",
+    "checkout": "isolated source archive; reconstructed exact prior two blobs; five related dependency blobs matched fixed head; not complete current worktree"
+  },
+  "localTestBlobs": {
+    "scripts/project-acceptance/dxf-room-area-evidence.py": {
+      "sha": "12db85218066451e8e4311830fa6ecc23553ef7b",
+      "bytes": 18273
+    },
+    "tests/project-acceptance/test_dxf_room_area_evidence.py": {
+      "sha": "a191727943f903356b2e4818fa1af7b2852e7951",
+      "bytes": 19255
+    }
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "ezdxf": "1.4.4",
+    "shapely": "2.1.2",
+    "node": "22.16.0"
+  },
+  "commands": [
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_area_evidence.py' -q",
+      "before": {
+        "passed": 11,
+        "total": 12,
+        "error": "KeyError: regionConflicts",
+        "seconds": 1.344
+      },
+      "after": {
+        "passed": 12,
+        "total": 12,
+        "seconds": 1.584
+      }
+    },
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_label_review.py' -q",
+      "passed": 6
+    },
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_boundary_candidates.py' -q",
+      "passed": 12
+    },
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_spatial_candidates.py' -q",
+      "passed": 7
+    },
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_wall_opening_review.py' -q",
+      "passed": 5
+    },
+    {
+      "command": "npm run plan:check",
+      "result": "pass; manifest only"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "result": "pass"
+    }
+  ],
+  "independentReference": {
+    "levels": 2,
+    "rooms": 4,
+    "editedRoom": "synthetic F1/R1",
+    "translationMetres": [
+      -2,
+      0,
+      0
+    ],
+    "outsideAreaM2": 6,
+    "outsideFormula": "1*6",
+    "excludedAreaM2": 0.5,
+    "excludedFormula": "0.5*1",
+    "repairedOutsideAreaM2": 0,
+    "repairedExcludedAreaM2": 0,
+    "consistentRoomsBeforeRepair": 3,
+    "consistentRoomsAfterRepair": 4,
+    "unaffectedRooms": 3,
+    "zeroAreaInsetContactLengthM": 1,
+    "zeroAreaContactStillRejected": true,
+    "binaryDXFReopenAudit": "pass",
+    "staleManifest": "rejected"
+  },
+  "priorCI": {
+    "run": 49828551877,
+    "validationArtifact": 17015975957,
+    "sha256": "f52a1a020588330f6810d0cdd6d5d4b3a53198d70df4334e87c587a9286ed4b7",
+    "crc": "pass",
+    "passed": 2731,
+    "total": 2732,
+    "soleFailure": "Unregistered nested test suites: plumbing/drainage-coordination-handoff.test.mjs; shared integration scope; existing integration PR"
+  },
+  "limits": [
+    "No room or wall authoring, physical connection inference, automatic repair or private project data.",
+    "regionConflicts null means unavailable geometry; empty means evaluated without region conflict. Overlapping exclusion areas not additive. Source edges can be empty for interior-only conflicts.",
+    "Zero-area contact remains rejected. All original gate flags remain unchanged.",
+    "No commercial CAD receiving or full exact-source CI claimed; existing Python discovery unchanged."
+  ],
+  "candidateOnly": true,
+  "intakeReady": false,
+  "engineeringApproved": false
+}

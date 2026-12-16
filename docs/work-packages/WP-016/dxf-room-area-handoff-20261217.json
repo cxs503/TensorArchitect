@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-17",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7778858367",
+  "classification": "New public synthetic implementation, not recovered historical bytes.",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "mainSHA": "54381d02a6b321f2ffc79fe488b7fad19ba4c6f1",
+  "previousHead": "5b2e5f352e92fecefc152a30e427ed41c8231552",
+  "sourceArchive": {
+    "artifactId": 17008788152,
+    "sha256": "091af760174ddf89f33cd6e2d900e77125835ca1073d50cdf761704392a3d8f5",
+    "innerSHA256": "facfe41af91c95fca6fe72c889ca0ec7b3b4bff10373f9267e490967b3c65180",
+    "innerCRC": "passed",
+    "nativeGit": "DNS exit 128",
+    "scope": "Extracted historical source; exact relevant blobs checked, not a full current worktree. Earcut restored from the same outer archive."
+  },
+  "sourceBlobs": {
+    "scripts/project-acceptance/dxf-room-area-handoff.py": {
+      "sha": "a83f891b9158b12ba5b909a61d460b5948fcfd4c",
+      "bytes": 6854
+    },
+    "tests/project-acceptance/test_dxf_room_area_handoff.py": {
+      "sha": "c6789a3e7375a18db347b70440627041c97fac9c",
+      "bytes": 11072
+    }
+  },
+  "dependencyBlobs": {
+    "scripts/project-acceptance/dxf-room-area-evidence.py": "12db85218066451e8e4311830fa6ecc23553ef7b",
+    "scripts/project-acceptance/dxf-room-label-review.py": "82ff3e817161276a66ecac8f4c5223c613fb8b7e",
+    "scripts/project-acceptance/dxf-boundary-candidates.py": "5c25e105382eacee851aacc1385404e5bdf56742",
+    "scripts/project-acceptance/dxf-spatial-candidates.py": "e067f01efd2c910f01f930d07ea8ec4b7c8e0586",
+    "scripts/project-acceptance/dxf-instance-intake.py": "2523e7cb006c60962d7bb4a067ca2fae764041b0",
+    "scripts/project-acceptance/dxf-room-wall-opening-review.py": "72a9c36036220ce9fc1175a44ae8a85e14a38abd",
+    "scripts/project-acceptance/dxf-room-wall-face-review.py": "20fc26dbd29247ae6db9c71eb1bba4b790536eba",
+    "scripts/project-acceptance/dxf-opening-span-review.py": "3abafa4ac666924e59147e6c6158a880a8fd9457",
+    "scripts/project-acceptance/dxf-wall-strip-candidates.py": "eec58f175f336e6030ae2f8d62b5127ac0df59e7",
+    "scripts/project-acceptance/reviewed-floor-delivery.mjs": "da3e6a308e4e40e4a6f616979b9e02ff88a98001",
+    "dist/core/source-adapters/reviewed-floor-delivery.js": "12e7328e5a7e3e34f2474c946a4862d11925c7d6",
+    "dist/core/bim-model.js": "9e9c4b343eab5e0cc828c7b304ded2ea504ccdfd",
+    "dist/core/building-project.js": "edbffbbba8bce6331c88f47537e9c2d96595d794",
+    "dist/core/bim-authoring-commands.js": "1c4b46c2a7cee33a520475056ac0724f9239a1fc",
+    "dist/core/bim-drawings.js": "e165cba415acc87880ed4eebb956e7fd3bb891ed",
+    "dist/core/bim-exchange.js": "d8f08bb53695d564cc3d66bd7a6f89e7f2f33164",
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+  },
+  "execution": {
+    "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_room_area_handoff.py -v",
+    "setupFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js; restored from same verified outer archive",
+    "before": {
+      "passed": 0,
+      "failed": 1,
+      "seconds": 0.879,
+      "error": "Missing dxf-room-area-handoff.py"
+    },
+    "after": {
+      "passed": 1,
+      "failed": 0,
+      "seconds": 9.492
+    },
+    "related": {
+      "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_room_wall_opening_review.py -v",
+      "passed": 5,
+      "failed": 0,
+      "seconds": 1.975,
+      "actualDXF": 32,
+      "independentScalarChecks": 416,
+      "maxErrorM": 4.440892098500626e-15
+    },
+    "planCheck": "passed on extracted archive, not exact PR check",
+    "planRender": "passed on extracted archive"
+  },
+  "synthetic": {
+    "initialLevels": 2,
+    "selectedRooms": 2,
+    "nativeMappedObjects": 12,
+    "sourceNumbers": [
+      "101",
+      "102"
+    ],
+    "originalAreaM2": [
+      24,
+      24
+    ],
+    "badEditedAnnotationM2": 25,
+    "staleSourceRejected": true,
+    "reboundAreaMismatchRejected": true,
+    "wrongLevelRejected": true,
+    "noOutputOnRejectedInputs": true,
+    "repairedAnnotationAccepted": true,
+    "revision": {
+      "oldAreaM2": 24,
+      "newAreaM2": 28,
+      "independentFormula": "6*4 -> 7*4",
+      "nativeRevisionIncrement": 1,
+      "otherRoomIdentical": true,
+      "stableRoomIds": true,
+      "existingHostedDoorAndObjectRevisionGate": true
+    },
+    "sourceMapBound": true,
+    "actualNativeIFCAndDXF": "Existing verified delivery/revision invoked; initial DXF programmatic audit passed; commercial CAD/IFC receiving not executed."
+  },
+  "priorCI": {
+    "run": 49842107647,
+    "artifactId": 17022510454,
+    "sha256": "71b55cebf8e0b21208318d42b74f0702f54b26fdc744f16152aea59d63042b26",
+    "crc": "passed",
+    "passed": 2731,
+    "failed": 1,
+    "soleFailure": "Unregistered nested test suites: plumbing/drainage-coordination-handoff.test.mjs",
+    "mainRepair": "#433",
+    "mainRun": 49851449607,
+    "statusAtCheck": "in_progress"
+  },
+  "limitations": [
+    "Explicit room id must match admission id; one manifest per identical source in a batch. No automatic semantic inference or scope expansion.",
+    "This local opt-in adapter gates selected admissions as a whole; separate independent batches can be submitted. Sidecars use existing 65536-byte limit. Unselected room coverage denominator unknown.",
+    "No change to shared project contracts or #371 room drawings; no whole-building, real-project, commercial CAD or professional approval; exact CI and production registration by integration owner.",
+    "No recovered historical source bytes; 37 paths/526885 bytes and missing controlled fitting replacement delta remain historical gaps."
+  ]
+}

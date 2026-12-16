@@ -1,0 +1,286 @@
+{
+  "scope": "Public synthetic CSV receiving erratum; WP-013, REQ-017/032, SCN-003/008",
+  "date": "2026-12-17",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7777296693",
+  "base": "1eae2883d17bc2a588d62901faac6b48909c82ad",
+  "priorReviewHead": "f082fe5f2fe2ab883a3b6a4d63fd60740375047a",
+  "testedHead": "ba553027d39b216d8b77092c728278eaae50a5f2",
+  "sourceBlobBefore": "0e8a2037cdd70f8e710518c81a2f581cc2f41903",
+  "sourceBlobAfter": "4184dab5653ea68edfb0af37390f314154c338e1",
+  "testBlob": "5e7e30d8c600cff94a8b75781b3630ee1c432215",
+  "csvBlob": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+  "execution": "Isolated V8 execution of actual fetched drainageCoordinationCSV and production-data csv function; new exact remote test body executed with strict equality assertions. Independent quoted-cell parser. Not native Node full module or spreadsheet application receiving.",
+  "before": [
+    {
+      "input": "trial-alpha",
+      "expected": "trial-alpha",
+      "conditionId": "'trial-alpha",
+      "clearanceSource": "'trial-alpha",
+      "hydraulicIssues": "'trial-alpha",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": false
+    },
+    {
+      "input": "normal",
+      "expected": "normal",
+      "conditionId": "'normal",
+      "clearanceSource": "'normal",
+      "hydraulicIssues": "'normal",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": false
+    },
+    {
+      "input": "safe-id",
+      "expected": "safe-id",
+      "conditionId": "safe-id",
+      "clearanceSource": "safe-id",
+      "hydraulicIssues": "safe-id",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "room-1",
+      "expected": "room-1",
+      "conditionId": "'room-1",
+      "clearanceSource": "'room-1",
+      "hydraulicIssues": "'room-1",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": false
+    },
+    {
+      "input": "=1+1",
+      "expected": "'=1+1",
+      "conditionId": "'=1+1",
+      "clearanceSource": "'=1+1",
+      "hydraulicIssues": "'=1+1",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": " =1+1",
+      "expected": "' =1+1",
+      "conditionId": " =1+1",
+      "clearanceSource": " =1+1",
+      "hydraulicIssues": " =1+1",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": false
+    },
+    {
+      "input": "\t=1+1",
+      "expected": "'\t=1+1",
+      "conditionId": "\t=1+1",
+      "clearanceSource": "\t=1+1",
+      "hydraulicIssues": "\t=1+1",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": false
+    },
+    {
+      "input": "+1",
+      "expected": "'+1",
+      "conditionId": "'+1",
+      "clearanceSource": "'+1",
+      "hydraulicIssues": "'+1",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "-1",
+      "expected": "'-1",
+      "conditionId": "'-1",
+      "clearanceSource": "'-1",
+      "hydraulicIssues": "'-1",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "@SUM(1)",
+      "expected": "'@SUM(1)",
+      "conditionId": "'@SUM(1)",
+      "clearanceSource": "'@SUM(1)",
+      "hydraulicIssues": "'@SUM(1)",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "\rtext",
+      "expected": "'\rtext",
+      "conditionId": "\rtext",
+      "clearanceSource": "\rtext",
+      "hydraulicIssues": "\rtext",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": false
+    },
+    {
+      "input": "\ntext",
+      "expected": "'\ntext",
+      "conditionId": "\ntext",
+      "clearanceSource": "\ntext",
+      "hydraulicIssues": "\ntext",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": false
+    },
+    {
+      "input": "ordinary,\"quoted\"",
+      "expected": "ordinary,\"quoted\"",
+      "conditionId": "ordinary,\"quoted\"",
+      "clearanceSource": "ordinary,\"quoted\"",
+      "hydraulicIssues": "ordinary,\"quoted\"",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    }
+  ],
+  "after": [
+    {
+      "input": "trial-alpha",
+      "expected": "trial-alpha",
+      "conditionId": "trial-alpha",
+      "clearanceSource": "trial-alpha",
+      "hydraulicIssues": "trial-alpha",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "normal",
+      "expected": "normal",
+      "conditionId": "normal",
+      "clearanceSource": "normal",
+      "hydraulicIssues": "normal",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "safe-id",
+      "expected": "safe-id",
+      "conditionId": "safe-id",
+      "clearanceSource": "safe-id",
+      "hydraulicIssues": "safe-id",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "room-1",
+      "expected": "room-1",
+      "conditionId": "room-1",
+      "clearanceSource": "room-1",
+      "hydraulicIssues": "room-1",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "=1+1",
+      "expected": "'=1+1",
+      "conditionId": "'=1+1",
+      "clearanceSource": "'=1+1",
+      "hydraulicIssues": "'=1+1",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": " =1+1",
+      "expected": "' =1+1",
+      "conditionId": "' =1+1",
+      "clearanceSource": "' =1+1",
+      "hydraulicIssues": "' =1+1",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "\t=1+1",
+      "expected": "'\t=1+1",
+      "conditionId": "'\t=1+1",
+      "clearanceSource": "'\t=1+1",
+      "hydraulicIssues": "'\t=1+1",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "+1",
+      "expected": "'+1",
+      "conditionId": "'+1",
+      "clearanceSource": "'+1",
+      "hydraulicIssues": "'+1",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "-1",
+      "expected": "'-1",
+      "conditionId": "'-1",
+      "clearanceSource": "'-1",
+      "hydraulicIssues": "'-1",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "@SUM(1)",
+      "expected": "'@SUM(1)",
+      "conditionId": "'@SUM(1)",
+      "clearanceSource": "'@SUM(1)",
+      "hydraulicIssues": "'@SUM(1)",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "\rtext",
+      "expected": "'\rtext",
+      "conditionId": "'\rtext",
+      "clearanceSource": "'\rtext",
+      "hydraulicIssues": "'\rtext",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "\ntext",
+      "expected": "'\ntext",
+      "conditionId": "'\ntext",
+      "clearanceSource": "'\ntext",
+      "hydraulicIssues": "'\ntext",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    },
+    {
+      "input": "ordinary,\"quoted\"",
+      "expected": "ordinary,\"quoted\"",
+      "conditionId": "ordinary,\"quoted\"",
+      "clearanceSource": "ordinary,\"quoted\"",
+      "hydraulicIssues": "ordinary,\"quoted\"",
+      "demandM3s": "-0.01",
+      "rawUnchanged": true,
+      "pass": true
+    }
+  ],
+  "counts": {
+    "before": 6,
+    "after": 13,
+    "total": 13
+  },
+  "limitations": [
+    "Prior dated evidence and archived files remain unchanged; CSV presentation with ordinary IDs beginning with t/r/n may be erroneous and superseded by this erratum. Recompute current review package to obtain corrected CSVs, do not treat historical artifacts as current output.",
+    "No hydraulic changes, engineering approval, root registration, native spreadsheet editor or complete CI claimed."
+  ]
+}

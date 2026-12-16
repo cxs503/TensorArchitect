@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-17",
+  "scope": "Public synthetic only; one existing reviewed shared floor, identical ordered source witnesses, unchanged host and node direction",
+  "base": "7c43b779981ad7a1a1f0734fdac688b2857371ed",
+  "previousHead": "3fffff363d9fa3b7ae108e00d71f448af8004803",
+  "artifact": 17031104260,
+  "localSource": "Successful prior PR CI source archive, inner ZIP CRC passed; not full Git worktree; native Git DNS failed (128); restored earcut from same artifact.",
+  "commands": [
+    "python tests/project-acceptance/test_dxf_reviewed_shared_wall_delivery.py",
+    "node --check dist/core/source-adapters/reviewed-floor-delivery.js",
+    "node --check scripts/project-acceptance/reviewed-floor-delivery.mjs",
+    "npm run plan:check",
+    "npm run plan:render -- --check"
+  ],
+  "red": {
+    "unittest": 1,
+    "subtestFailures": 2,
+    "seconds": 13.441,
+    "error": "CalledProcessError from existing reviewed-floor-delivery --revise; no new delivery"
+  },
+  "green": {
+    "unittestPassed": 1,
+    "subtestsPassed": 2,
+    "seconds": 17.413,
+    "independentScalarChecks": 42,
+    "maxAbsoluteError": 6.039613253960852e-14,
+    "rejectedMutationsReportedByFixture": 24
+  },
+  "cases": [
+    "ASCII DXF metres",
+    "Binary DXF millimetres, 37 degree nested block rotation and reverse room order"
+  ],
+  "geometry": {
+    "rooms": 2,
+    "walls": 7,
+    "doors": 1,
+    "areaPerRoomM2": [
+      16,
+      20
+    ],
+    "sharedWallLengthM": [
+      4,
+      5
+    ],
+    "sharedWallNetVolumeM3": [
+      1.976,
+      2.596
+    ],
+    "doorAreaM2": 2.52
+  },
+  "negative": "Reversing ordered room witnesses on revision rejected; no output. Prior same-mode single-floor source identity, external-dependency and topology checks retained.",
+  "testedBlobs": {
+    "dist/core/source-adapters/reviewed-floor-delivery.js": "24dba41c51f0207c1d3d8ce200a8def8cd34a88d",
+    "scripts/project-acceptance/reviewed-floor-delivery.mjs": "a92c5c25b412fa9a68252bb9c53109a2d5cf91e7",
+    "tests/project-acceptance/test_dxf_reviewed_shared_wall_delivery.py": "aebcfcc23e085e9d3df4a17897629036845f49e4"
+  },
+  "limits": [
+    "Same selected one-floor identity and source handles only, no additions/removals or canonical host reversal",
+    "No new professional calculations, no commercial CAD acceptance, no real project approval",
+    "Full exact CI pending; no shared registration change"
+  ],
+  "engineeringApproved": false
+}

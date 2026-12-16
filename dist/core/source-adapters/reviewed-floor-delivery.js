@@ -86,10 +86,10 @@ export async function deliverReviewedFloors(projectText,admissionText,admissionS
   fields(admission,'projectSHA256 projectId projectRevision reference floors'+(shared?' sharedWallMode':'')+(revising?' revisionOfSourceMapSHA256':''));
   let prior=null;
   if(revising){
-    require(!shared&&admission.floors?.length===1&&typeof previousMapText==='string','Revision requires one reviewed floor and previous receipt');
+    require(Array.isArray(admission.floors)&&admission.floors.length>0&&(shared?admission.floors.every(f=>f.levelId===admission.floors[0].levelId):admission.floors.length===1)&&typeof previousMapText==='string','Revision requires one reviewed floor and previous receipt');
     await sha(previousMapText,admission.revisionOfSourceMapSHA256,'Previous source map');
     prior=checkJSON(JSON.parse(previousMapText));
-    require(prior.engineeringApproved===false&&prior.projectId===project.id&&prior.projectRevision===project.revision&&prior.modelSHA256===admission.projectSHA256&&Array.isArray(prior.mapping)&&!prior.sharedWallMode,'Revision base receipt mismatch');
+    require(prior.engineeringApproved===false&&prior.projectId===project.id&&prior.projectRevision===project.revision&&prior.modelSHA256===admission.projectSHA256&&Array.isArray(prior.mapping)&&prior.sharedWallMode===admission.sharedWallMode,'Revision base receipt mismatch');
   }else require(previousMapText===null,'Unexpected previous receipt');
   require(!shared||admission.sharedWallMode==='opposite-source-pairs-v1','Unknown shared-wall admission mode');
   await sha(projectText,admission.projectSHA256,'Current project');
@@ -187,7 +187,8 @@ export async function deliverReviewedFloors(projectText,admissionText,admissionS
     const levelId=admission.floors[0].levelId,old=prior.mapping.filter(m=>m.levelId===levelId),ids=new Set(old.map(m=>m.objectId));
     require(ids.size===old.length&&ids.size===mapping.length&&mapping.every(m=>{
       const p=old.find(x=>x.objectId===m.objectId);
-      return p&&p.category===m.category&&p.hostId===m.hostId&&same(p.sourcePaths,m.sourcePaths)&&same(p.translation,m.translation);
+      return p&&p.category===m.category&&p.hostId===m.hostId&&same(p.sourcePaths,m.sourcePaths)&&same(p.translation,m.translation)&&
+        same(p.reviewBindings?.map(w=>[w.roomId,w.levelId,w.sourcePaths,w.translation]),m.reviewBindings?.map(w=>[w.roomId,w.levelId,w.sourcePaths,w.translation]));
     }),'Revision requires identical reviewed floor identities, host, placement and source paths');
     const a=project.bim.authoring,before=listBimObjects(project);
     require(a&&before.filter(o=>o.levelId===levelId).every(o=>ids.has(o.id))&&before.filter(o=>ids.has(o.id)).length===ids.size,'Revision floor contains unbound geometry');
