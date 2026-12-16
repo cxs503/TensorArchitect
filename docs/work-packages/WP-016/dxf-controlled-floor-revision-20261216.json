@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-16",
+  "base": "db00970d54011fdaa24521c6df55ba38b5e7b959",
+  "claim": 7762266435,
+  "scope": "WP-007/016; REQ-003/004/006/010/029; SCN-003/006",
+  "syntheticOnly": true,
+  "newImplementation": true,
+  "sourceArchive": {
+    "artifact": 16969211183,
+    "sha256": "1a223cfcb7d22f16dd60945775788915c3808f61c41af8587088463d95450d18",
+    "innerZipCRC": "pass",
+    "originalBlobs": [
+      "2f84d3901e139305c6bc34691a8e91cd6917fc33",
+      "9692466f494b1f44ece5ba4be1bfb5f39ba818b4",
+      "a6d55155e826c545ca6ef9ad7f2b22c62ead4a3d"
+    ]
+  },
+  "execution": {
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed*delivery.py'",
+    "before": {
+      "passed": 4,
+      "failed": 1,
+      "seconds": 12.286,
+      "error": "ENOENT when legacy CLI parses --revise"
+    },
+    "after": {
+      "passed": 5,
+      "failed": 0,
+      "seconds": 17.105
+    },
+    "planningCheck": "pass (prChecked false)",
+    "planningRenderCheck": "pass",
+    "roomAreaBefore": 24,
+    "roomAreaAfter": 28,
+    "stableTargetObjects": 6,
+    "retainedOtherFloorObjects": 6,
+    "negative": [
+      "unknown room ID refused",
+      "wrong previous digest refused"
+    ],
+    "output": "Actual binary DXF edited/reopened; model revision advanced; receipt verification of IFC/CSV and DXF audit passed."
+  },
+  "limits": [
+    "Only same identities and source paths; single floor without other model objects, no shared-wall mode.",
+    "No formal engineering approval, independent IFC kernel or cross-discipline change propagation.",
+    "Prior locally edited source bytes unavailable; history backlog not recovered. Full precise CI required."
+  ]
+}

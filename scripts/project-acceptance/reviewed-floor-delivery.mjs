@@ -118,26 +118,42 @@ async function verifyChain(pairs,initial=null){
     originalSourcesRevalidated:false,initialBaseVerified:initial!==null,
     ...(initial?{initialBaseSHA256:initial.manifest.modelSHA256,initialBaseObjectIds:[...initial.by.keys()]}:{}),engineeringApproved:false};
 }
+async function verifyRevision(beforeDir,beforeSHA,afterDir,afterSHA){
+  const before=await verifyReceipt(beforeDir,beforeSHA,true),after=await verifyReceipt(afterDir,afterSHA,true),m=after.manifest;
+  require(m.revisionOfSourceMapSHA256===beforeSHA&&m.baseProjectSHA256===before.manifest.modelSHA256&&m.projectId===before.manifest.projectId&&m.projectRevision===before.manifest.projectRevision+1&&isDeepStrictEqual(before.basis,after.basis),'Revision receipt base mismatch');
+  const level=m.mapping[0].levelId,old=before.manifest.mapping.filter(v=>v.levelId===level),ids=m.mapping.map(v=>v.objectId);
+  require(m.mapping.every(v=>v.levelId===level&&old.some(p=>p.objectId===v.objectId&&p.category===v.category&&p.hostId===v.hostId&&isDeepStrictEqual(p.sourcePaths,v.sourcePaths)&&isDeepStrictEqual(p.translation,v.translation)))&&sameIds(ids,old.map(v=>v.objectId)),'Revision source identity mismatch');
+  require(before.by.size===after.by.size&&[...before.by].every(([id,o])=>after.by.has(id)&&(ids.includes(id)||isDeepStrictEqual(o,after.by.get(id)))),'Revision retained object changed');
+  return {...after.summary,revisionVerified:true,previousSourceMapSHA256:beforeSHA};
+}
 const args=process.argv.slice(2);
 if(args[0]==='--verify-chain-from-base'){
   require(args.length>=5&&args.length%2===1,'Usage: node reviewed-floor-delivery.mjs --verify-chain-from-base BASE BASE_SHA DIR SHA [DIR SHA ...]');
   console.log(JSON.stringify(await verifyChain(args.slice(3),await verifyInitialBase(args[1],args[2]))));
 }else if(args[0]==='--verify-chain'){
   console.log(JSON.stringify(await verifyChain(args.slice(1))));
+}else if(args[0]==='--verify-revision'){
+  require(args.length===5,'Usage: --verify-revision OLD_DIR OLD_SHA NEW_DIR NEW_SHA');
+  console.log(JSON.stringify(await verifyRevision(...args.slice(1))));
 }else if(args[0]==='--verify'){
   require(args.length===3,'Usage: node reviewed-floor-delivery.mjs --verify OUT SOURCE_MAP_SHA');
   console.log(JSON.stringify(await verifyReceipt(args[1],args[2])));
 }else{
-  const [project,admission,expected,out,...pairs]=args;
+  const revise=args[0]==='--revise';
+  const previousDir=revise?args[1]:null,previousSHA=revise?args[2]:null;
+  if(revise)await verifyReceipt(previousDir,previousSHA);
+  const [project,admission,expected,out,...pairs]=revise?[path.join(previousDir,'model.json'),...args.slice(3)]:args;
   if(!out||!expected||!pairs.length||pairs.length%2)throw new Error('Usage: node reviewed-floor-delivery.mjs PROJECT ADMISSION ADMISSION_SHA NEW_OUT SOURCE REPORT [SOURCE REPORT ...]');
   const inputs=[];
   for(let i=0;i<pairs.length;i+=2)inputs.push({sourceBytes:await fs.readFile(pairs[i]),reportText:await fs.readFile(pairs[i+1],'utf8')});
-  const result=await deliverReviewedFloors(await fs.readFile(project,'utf8'),await fs.readFile(admission,'utf8'),expected,inputs);
+  const previousMap=revise?await fs.readFile(path.join(previousDir,'source-map.json'),'utf8'):null;
+  if(revise)require(await sha256(previousMap)===previousSHA,'Previous source map changed');
+  const result=await deliverReviewedFloors(await fs.readFile(project,'utf8'),await fs.readFile(admission,'utf8'),expected,inputs,previousMap);
   const sourceMapSHA256=await sha256(result.files.find(f=>f.name==='source-map.json').content);
   await fs.mkdir(out);
   try{
     for(const f of result.files){require(flat(f.name),'Unexpected output path');await fs.writeFile(path.join(out,f.name),f.content,{flag:'wx'});}
-    console.log(JSON.stringify(await verifyReceipt(out,sourceMapSHA256)));
+    console.log(JSON.stringify(revise?await verifyRevision(previousDir,previousSHA,out,sourceMapSHA256):await verifyReceipt(out,sourceMapSHA256)));
   }catch(error){
     await fs.rm(out,{recursive:true,force:true});
     throw error;
