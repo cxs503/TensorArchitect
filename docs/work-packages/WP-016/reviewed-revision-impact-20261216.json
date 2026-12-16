@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-16",
+  "baseline": "6127fae4b32102bdb0e030bda32a4d8fc770fc5c",
+  "baselineRun": 49745410716,
+  "archiveArtifact": 16974487708,
+  "archiveSHA256": "452bc87735bcb7eaa854c14545311053b64386080b3dfd551aae26174d722e06",
+  "syntheticOnly": true,
+  "engineeringApproved": false,
+  "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_reviewed_floor_delivery.py",
+  "before": {"tests": 1, "errors": 1, "error": "KeyError: 'revisionImpact'", "seconds": 3.883},
+  "after": {"tests": 1, "passed": 1, "seconds": 6.404},
+  "revision": {"roomAreaBeforeM2": 24, "roomAreaAfterM2": 28, "deltaM2": 4, "targetObjects": 6, "retainedObjects": 6, "unknownCostDelta": null},
+  "checks": ["generation and independent revision CLI output agree", "old/new model digest binding", "stable IDs and non-target floor isolation", "affected drawing references", "unknown cost preserved", "professional recalculation not executed", "existing receipt and chain regressions"],
+  "planCheck": "passed; PR event not checked locally",
+  "planRenderCheck": "passed",
+  "limits": ["source archive, not full Git worktree", "existing quantity engine, not independent professional recomputation", "object-reference drawings only, not complete dependency graph", "no formal project acceptance"]
+}

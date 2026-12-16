@@ -1,0 +1,14 @@
+{
+  "scope": "Public synthetic two-floor CAD receipt; selected one rectangular room finish remeasurement only",
+  "basePRHead": "9259ea2aa3bc871531265c804294c02aeafe035e",
+  "sourceArtifact": 16975727960,
+  "sourceZipSHA256": "5c32a40d7a76ee4260c25bd2519b98bccfe55206e8fa1e0423ccb3269a278fdd",
+  "command": "python -m unittest discover -s tests/project-acceptance -p test_dxf_reviewed_floor_delivery.py",
+  "focusedRun": "Existing actual two-floor fixture, verified revision and added finish assertions executed as a focused extraction; original CLI fails usage (6.316 s); new CLI passes (10.330 s). Full modified unittest attempt timed out; exact PR CI required.",
+  "actual": {"floorBeforeM2": 24, "floorAfterM2": 28, "ceilingBeforeM2": 24, "ceilingAfterM2": 28, "wallDeltaM2": 4.8, "skirtingDeltaM2": 0.2, "revealDeltaM2": 0, "selectedScopePriceDeltaCNY": 412, "scopeObjects": 6, "unknownRateDelta": null},
+  "independentReference": "4*40 + 4*50 + (2*1)*(2.5-0.1)*10 + (2*1)*0.1*20 = 412 CNY, synthetic rates only; door unchanged",
+  "negativeCases": ["stale independently bound options", "wrong options file digest", "changed unit price/scope"],
+  "planningChecks": "plan:check and plan:render -- --check passed locally, prChecked false",
+  "limits": ["No scope or price changes compared in this command", "No installed material, thickness or whole-project budget", "No structural, MEP or formal engineering acceptance"],
+  "engineeringApproved": false
+}
