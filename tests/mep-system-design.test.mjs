@@ -321,3 +321,6 @@ import './plumbing/drainage-review-package.test.mjs';
 
 // Integration: execute the physical fire-water review schedules in the full MEP gate.
 import './fire/fire-water-review-schedule.test.mjs';
+
+// Integration: execute the merged same-scene fire pump running-power handoff.
+import './electrical/fire-pump-power-handoff.test.mjs';
