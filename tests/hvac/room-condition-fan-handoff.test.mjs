@@ -52,3 +52,48 @@ test('actual duct geometry revision invalidates resistance review and can be exp
  for(const f of x.fanConditions){const evidence=(await draftFanDuctLossEvidence(f.fanInput)).find(d=>d.id==='d0');f.fanInput.ducts.find(d=>d.id==='d0').lossEvidence={kind:'external-prescription',basisSHA256:evidence.basisSHA256,reviewRecord:S+'; revised width reviewed for synthetic fixture'};}
  const z=await solve(x);assert.ok(z.conditions.every(c=>c.status==='calculated'));assert.notEqual(z.association.projectSHA256,y.association.projectSHA256);near(z.conditions[0].delivery.results.fan.segments.find(d=>d.objectId==='d0').innerAreaM2,.63*.38);await assert.rejects(()=>verify(x,y),/stale/);await verify(x,z);
 });
+
+import {assessCrossService,crossServiceReviewFiles,buildCrossServiceCoordination,buildCrossServiceReviewFiles} from '../../dist/core/hvac/cross-service-envelope.js';
+function crossServiceReference(assess,render){
+ const levels=[0,1,2,3].map(i=>({id:'L'+(i+1),buildingId:'B',elevation:4*i}));
+ const elements=[],add=(id,category,l,start,end,diameter)=>elements.push({id,category,levelId:levels[l].id,phase:'new',geometry:{kind:'segment',section:'circle',start,end,diameter}});
+ for(let i=0;i<4;i++){add('D'+i,'duct',i,[0,0,3],[3,0,3],.4);add('P'+i,'pipe',i,[1,-1,3.25],[1,1,3.25],.2);add('T'+i,'cabletray',i,[2,-1,2],[2,1,2],.2);}
+ elements[11].geometry={kind:'box'};
+ const p={levels,buildings:[{id:'B',x:10,y:20}],bim:{elements}};
+ const a=elements.filter(e=>e.id!=='P2').map(e=>({objectId:e.id,contextCurrent:true,radialAllowanceM:0,source:'Synthetic explicit allowance'}));
+ const make=(p,a,version)=>({association:{projectSHA256:version.repeat(64),inputSHA256:version.repeat(64)},levelIds:levels.map(l=>l.id),...assess(p,a)});
+ const baseline=make(p,a,'a'),get=(r,x,y)=>r.pairs.find(v=>v.aId===x&&v.bId===y||v.aId===y&&v.bId===x);
+ const check=(x,m)=>{if(!x)throw Error(m);},near=(x,y)=>Math.abs(x-y)<1e-8;
+ check(baseline.coverage.expectedPairs===48&&baseline.coverage.geometryCompared===40,'pair coverage and unsupported geometry');
+ check(near(get(baseline,'D0','P0').overlapM,.05)&&near(get(baseline,'D0','P0').candidatePointM[2],3.175),'independent overlap elevation');
+ check(get(baseline,'D2','P2').status==='potential-bare-contact-or-overlap','missing allowance candidate retained');
+ check(get(baseline,'D0','P2').status==='blocked-allowance','missing allowance cannot clear');
+ check(get(baseline,'D0','T3').status==='blocked-geometry','unsupported geometry isolated');
+ const revised=JSON.parse(JSON.stringify(p));revised.bim.elements.find(x=>x.id==='P0').geometry.start[2]=3.5;revised.bim.elements.find(x=>x.id==='P0').geometry.end[2]=3.5;
+ const rev=make(revised,a,'b');check(near(get(rev,'D0','P0').overlapM,-.2)&&get(rev,'D0','P0').status==='separated-outer-bound','revision changes only selected geometry');
+ const stale=make(p,a.map(x=>x.objectId==='P0'?{...x,contextCurrent:false}:x),'c');check(get(stale,'D0','P0').status==='potential-bare-contact-or-overlap','stale allowance cannot approve');
+ const out=render(baseline);check(out.files.length===5&&out.index.length===4&&out.index[3].unplottedObjectIds.includes('T3'),'four CAD files and missing geometry index');
+ const dxf=out.files[1].content.split('\n');let line=null;for(let i=0;i<dxf.length-1;i+=2){if(dxf[i]==='0'&&dxf[i+1]==='LINE'){line={};for(let j=i+2;j<dxf.length-1&&dxf[j]!=='0';j+=2)line[dxf[j]]=dxf[j+1];if(line[8]==='TA_SYSTEM')break;}}
+ check(line&&near(Number(line[11])-Number(line[10]),3000)&&near(Number(line[10]),10000),'native DXF 1:1 world coordinates');
+ check(out.files[0].content.includes('potential-bare-contact-or-overlap')&&!out.readyForConstruction,'editable pair CSV and no approval');
+ let rejected=false;try{assess(p,[...a,a[0]]);}catch(e){rejected=e instanceof RangeError;}check(rejected,'duplicate records rejected');
+ return {checksPassed:11,inputs:{project:p,allowances:a,revisedProject:revised},baseline,revised:rev.coverage,stale:stale.coverage,index:out.index,files:out.files};
+}
+test('cross service envelopes, four levels, revision, missing conditions and native 1:1 DXF',()=>crossServiceReference(assessCrossService,crossServiceReviewFiles));
+test('cross service production wrapper binds normalized model, stale allowance and receipt versions',async()=>{
+ const p=createBuildingProject({floorCount:4});p.schemaVersion=2;p.bim=emptyBimData();
+ const level=p.levels[0].id;
+ for(const [id,category,start,end,diameter] of [['D','duct',[1,1,2],[4,1,2],.4],['P','pipe',[2,.5,2.25],[2,1.5,2.25],.2],['T','cabletray',[3,.5,1],[3,1.5,1],.2]]){
+  p.bim.elements.push({id,name:id,category,levelId:level,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:S,classification:null,properties:[],geometry:{kind:'segment',section:'circle',start,end,diameter,wallThickness:0}});
+ }
+ const project=normalizeBuildingProject(p),allowances=[];
+ for(const e of project.bim.elements){const l=project.levels.find(x=>x.id===e.levelId),b=project.buildings.find(x=>x.id===l.buildingId);allowances.push({objectId:e.id,objectContextSHA256:await hashJSON({object:e,level:l,building:b,system:null}),radialAllowanceM:0,source:S});}
+ const raw={project,expectedProjectSHA256:await hashJSON(project),allowances};
+ const receipt=await buildCrossServiceCoordination(raw);
+ assert.equal(receipt.coverage.expectedPairs,3);assert.equal(receipt.coverage.potentialPairs,1);
+ assert.equal((await buildCrossServiceReviewFiles(raw,receipt)).files.length,5);
+ const stale=structuredClone(raw);stale.allowances[0].objectContextSHA256='0'.repeat(64);
+ const missing=await buildCrossServiceCoordination(stale);assert.equal(missing.objects[0].allowanceStatus,'stale');
+ await assert.rejects(()=>buildCrossServiceReviewFiles(stale,receipt),/stale or altered/);
+ await assert.rejects(()=>buildCrossServiceCoordination({...raw,expectedProjectSHA256:'0'.repeat(64)}),/stale project/);
+});
