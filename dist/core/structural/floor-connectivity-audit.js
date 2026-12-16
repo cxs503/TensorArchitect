@@ -74,3 +74,39 @@ export async function verifyAndAuditFloorConnectivity(preview,input,currentProje
  if(currentProjectSHA256!==input.expectedProjectSHA256||await hashJSON(payload)!==previewSHA256)throw new TypeError('Stale or changed structural preview');
  return auditFloorConnectivity(preview,input);
 }
+
+/** Read-only receiving map of the existing verified BIM preview and floor audit.
+ * An endpoint near the interior of another straight member is only a review
+ * candidate (e.g. an unsegmented column or beam); never infer a rigid joint.
+ * Missing explicit DOF records are distinct from reviewed free supports.
+ */
+export async function buildFloorConnectionReceiving(preview,input,currentProjectSHA256){
+ const audit=await verifyAndAuditFloorConnectivity(preview,input,currentProjectSHA256);
+ const nodes=new Map(audit.nodes.map(n=>[n.id,n])), original=new Map(preview.geometryDraft.memberAssignments.map(m=>[m.id,m]));
+ const incident=new Map(audit.nodes.map(n=>[n.id,[]]));
+ const objects=audit.members.map(m=>{
+  const o=original.get(m.id);
+  const ends=['from','to'].map(side=>{
+   const node=nodes.get(m[side]);
+   incident.get(node.id).push({memberId:m.id,objectId:m.objectId,levelId:m.levelId,end:side});
+   return {end:side,endpointId:o[side],nodeId:node.id,positionM:node.position.slice(),connectionSource:node.connectionSource};
+  });
+  return {memberId:m.id,objectId:m.objectId,levelId:m.levelId,category:m.category,ends};
+ });
+ const unresolvedDofs=audit.nodes.filter(n=>n.restraints===null).map(n=>({nodeId:n.id,positionM:n.position.slice(),incident:incident.get(n.id),reason:'missing-explicit-dof-declaration'}));
+ const interiorContacts=[],tol=audit.toleranceM;
+ for(const n of audit.nodes)for(const m of audit.members){
+  if(n.id===m.from||n.id===m.to)continue;
+  const a=nodes.get(m.from).position,b=nodes.get(m.to).position,d=b.map((v,i)=>v-a[i]),L=Math.hypot(...d);
+  if(!Number.isFinite(L)||L<=2*tol)continue;
+  const u=d.map(v=>v/L),s=n.position.reduce((sum,v,i)=>sum+(v-a[i])*u[i],0);
+  // Endpoint proximity is already handled by the existing separate-node audit.
+  if(!(s>tol&&s<L-tol))continue;
+  const projectionM=a.map((v,i)=>v+s*u[i]),gapM=Math.hypot(...n.position.map((v,i)=>v-projectionM[i]));
+  if(gapM>tol)continue;
+  if(interiorContacts.length>=4000)throw new RangeError('Interior contact review scope exceeds 4000; partition explicitly');
+  interiorContacts.push({nodeId:n.id,positionM:n.position.slice(),incident:incident.get(n.id),targetMemberId:m.id,targetObjectId:m.objectId,targetLevelId:m.levelId,targetNodeIds:[m.from,m.to],stationM:s,fraction:s/L,projectionM,gapM,disposition:'explicit-review-required'});
+ }
+ const payload={format:'tensorarchitect-floor-connection-receiving',schemaVersion:1,projectSHA256:audit.projectSHA256,sourceRevision:audit.sourceRevision,previewSHA256:audit.previewSHA256,auditSHA256:await hashJSON(audit),floors:audit.floors,objects,unresolvedDofs,interiorContacts,existingIssues:audit.issues,existingTopologyReviewClear:audit.topologyReviewClear,reviewItemsPresent:!!(audit.issues.length||unresolvedDofs.length||interiorContacts.length),engineeringApproved:false,readyForSolver:false,readyForConstruction:false,limitations:['Straight axis proximity only, not physical contact or proof of load transfer. No automatic node merging, splitting, support or section assignment. Existing topology and solver gates unchanged.','Walls, plates, foundation and interior-to-interior crossings are outside this endpoint-to-axis report.']};
+ return {...payload,receivingSHA256:await hashJSON(payload)};
+}

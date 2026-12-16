@@ -40,3 +40,35 @@ test('four-floor connectivity, explicit missing spans, supports, split joints an
 test('verify actual preview digest and current binding',async()=>{const {p,input}=fixture();delete p.previewSHA256;p.previewSHA256=await hashJSON(p);input.expectedPreviewSHA256=p.previewSHA256;assert.equal((await verifyAndAuditFloorConnectivity(p,input,p.project.sha256)).members.length,12);await assert.rejects(()=>verifyAndAuditFloorConnectivity(p,input,'c'.repeat(64)));p.candidates[0].axis.start[0]+=1;await assert.rejects(()=>verifyAndAuditFloorConnectivity(p,input,p.project.sha256));});
 
 import './floor-frame-handoff.test.mjs';
+
+import {buildFloorConnectionReceiving} from '../../dist/core/structural/floor-connectivity-audit.js';
+test('verified floor receiving map locates interior contacts and undeclared DOFs without inferring joints',async()=>{
+ const bind=async({p,input})=>{delete p.previewSHA256;p.previewSHA256=await hashJSON(p);input.expectedPreviewSHA256=p.previewSHA256;return buildFloorConnectionReceiving(p,input,p.project.sha256);};
+ const stub=(x,offset=0)=>{
+  const {p,input}=x,level='L2',z=input.groups.find(g=>g.nodeId==='N20').position[2],a=[2,offset,z],b=[2,2+offset,z];
+  p.candidates.push({objectId:'STUB',levelId:level,category:'beam',axis:{start:a,end:b}});
+  p.geometryDraft.nodes.push({id:'STUB-I',position:a},{id:'STUB-J',position:b});
+  p.geometryDraft.memberAssignments.push({id:'M-STUB',objectId:'STUB',from:'STUB-I',to:'STUB-J',materialId:null,sectionId:'S-STUB',localY:[1,0,0]});
+  input.groups.push({nodeId:'STUB-A',position:a,endpointIds:['STUB-I'],source:'Synthetic endpoint'},{nodeId:'STUB-B',position:b,endpointIds:['STUB-J'],source:'Synthetic endpoint'});
+  return x;
+ };
+ const normal=await bind(fixture());
+ assert.equal(normal.objects.length,12);assert.equal(normal.unresolvedDofs.length,8);assert.equal(normal.interiorContacts.length,0);
+ assert.equal(normal.existingTopologyReviewClear,true);assert.equal(normal.readyForSolver,false);
+ assert.deepEqual(normal.objects.find(m=>m.objectId==='B2').ends.map(e=>[e.endpointId,e.nodeId]),[['B2-I','N20'],['B2-J','N21']]);
+ const complete=fixture();for(const g of complete.input.groups.filter(g=>!complete.input.supports.some(s=>s.nodeId===g.nodeId)))complete.input.supports.push({nodeId:g.nodeId,restraints:Array(6).fill(false),source:'Synthetic explicit free DOFs'});
+ const free=await bind(complete);assert.equal(free.unresolvedDofs.length,0);assert.equal(free.reviewItemsPresent,false);assert.equal(free.readyForSolver,false);
+ const a=await bind(stub(fixture())),b=await bind(stub(fixture({revision:2})));
+ for(const [q,z] of [[a,6],[b,6.4]]){
+  assert.equal(q.objects.length,13);assert.equal(q.interiorContacts.length,1);const h=q.interiorContacts[0];
+  assert.equal(h.nodeId,'STUB-A');assert.equal(h.targetObjectId,'B2');assert.equal(h.targetLevelId,'L2');
+  assert.equal(h.incident[0].objectId,'STUB');assert.deepEqual(h.projectionM,[2,0,z]);assert.equal(h.stationM,2);assert.equal(h.fraction,.5);assert.equal(h.gapM,0);
+  assert.equal(h.disposition,'explicit-review-required');assert.equal(q.engineeringApproved,false);assert.equal(q.readyForConstruction,false);
+  const {receivingSHA256,...payload}=q;assert.equal(receivingSHA256,await hashJSON(payload));
+ }
+ assert.notEqual(a.receivingSHA256,b.receivingSHA256);
+ const offset=await bind(stub(fixture(),.001));assert.equal(offset.interiorContacts.length,0);
+ const close=await bind(stub(fixture(),5e-9));assert.equal(close.interiorContacts.length,1);assert.ok(Math.abs(close.interiorContacts[0].gapM-5e-9)<1e-12);
+ const stale=fixture();await bind(stale);stale.p.candidates[0].axis.start[0]+=1;await assert.rejects(()=>buildFloorConnectionReceiving(stale.p,stale.input,stale.p.project.sha256),/Stale/);
+ console.log('Floor connection receiving',JSON.stringify({normal:{objects:normal.objects.length,missingDofs:normal.unresolvedDofs.length},explicitFree:free.unresolvedDofs.length,original:a.interiorContacts[0],revised:b.interiorContacts[0],offsetContacts:offset.interiorContacts.length,nearGapM:close.interiorContacts[0].gapM}));
+});

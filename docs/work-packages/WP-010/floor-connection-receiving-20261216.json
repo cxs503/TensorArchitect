@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-16",
+  "baseSHA": "71f1af510c5b41f90eb187157cb422d4fb6a172d",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7757699788",
+  "scope": "Verified preview floor receiving, explicit DOF gaps and endpoint-to-interior candidates",
+  "execution": "Isolated V8 exact fetched audit/production-data and existing plus appended test bodies; only imports/exports removed, UTF8/JSON clone/SHA256 environment adapter (abc known digest verified), Node assert adapter. Imported floor-frame-handoff suite and full Node/plan/CI not executed here.",
+  "assertions": 55,
+  "tests": [
+    "four-floor connectivity, explicit missing spans, supports, split joints and revisions",
+    "verify actual preview digest and current binding",
+    "verified floor receiving map locates interior contacts and undeclared DOFs without inferring joints"
+  ],
+  "logs": [
+    [
+      "Floor connection receiving",
+      "{\"normal\":{\"objects\":12,\"missingDofs\":8},\"explicitFree\":0,\"original\":{\"nodeId\":\"STUB-A\",\"positionM\":[2,0,6],\"incident\":[{\"memberId\":\"M-STUB\",\"objectId\":\"STUB\",\"levelId\":\"L2\",\"end\":\"from\"}],\"targetMemberId\":\"M-B2\",\"targetObjectId\":\"B2\",\"targetLevelId\":\"L2\",\"targetNodeIds\":[\"N20\",\"N21\"],\"stationM\":2,\"fraction\":0.5,\"projectionM\":[2,0,6],\"gapM\":0,\"disposition\":\"explicit-review-required\"},\"revised\":{\"nodeId\":\"STUB-A\",\"positionM\":[2,0,6.4],\"incident\":[{\"memberId\":\"M-STUB\",\"objectId\":\"STUB\",\"levelId\":\"L2\",\"end\":\"from\"}],\"targetMemberId\":\"M-B2\",\"targetObjectId\":\"B2\",\"targetLevelId\":\"L2\",\"targetNodeIds\":[\"N20\",\"N21\"],\"stationM\":2,\"fraction\":0.5,\"projectionM\":[2,0,6.4],\"gapM\":0,\"disposition\":\"explicit-review-required\"},\"offsetContacts\":0,\"nearGapM\":5e-9}"
+    ]
+  ],
+  "dependencies": {
+    "dist/core/structural/floor-connectivity-audit.js": "2316743cb66a2a7eb86288dd4cfbce67d403227e",
+    "tests/structural/floor-connectivity-audit.test.mjs": "0a7e4649fb37ba89e126943deba97d81089101d8",
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+  },
+  "limitations": [
+    "No new solver release, no inferred connection, no automatic splitting or support. Explicit free DOFs differ from absent records.",
+    "Public synthetic four-floor preview, not real BIM or actual engineering receiving."
+  ]
+}
