@@ -466,3 +466,29 @@ test('four-storey spatial review keeps actual world XYZ, projected axes and bloc
   previous=p.bindingSHA256;
  }
 });
+
+import {buildFloorBiaxialReviewPackage} from '../../dist/core/structural-detailing/rc-floor-biaxial-review-package.js';
+test('four-storey same-version biaxial review package with missing geometry and editable receiving',async()=>{
+ let previous;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment}=await fixture(height,revision,span,diameter);
+  engineering.loadCases[0].memberLoads[0].forcePerLength=[100,200,-1000];
+  const r=await runReviewedFloorFrame(workspace,review,engineering),expectedCalculationSHA256=await hashJSON(r.calculation);
+  const all=r.audit.members.map(m=>({...structuredClone(assignment),memberId:m.id,objectId:m.objectId,expectedCalculationSHA256}));
+  delete all.find(a=>a.objectId==='B3').geometry;
+  const run=a=>buildFloorBiaxialReviewPackage(workspace,review,engineering,a),q=await run(all);
+  assert.equal(q.counts.sourceMembers,13);assert.equal(q.counts.discreteWitnessMembers,13);assert.equal(q.counts.editableMembers,12);assert.equal(q.counts.stations,q.counts.witnessStations);
+  assert.equal(q.members.find(m=>m.objectId==='B2').childIds.length,2);
+  const missing=q.members.find(m=>m.objectId==='B3');assert.equal(missing.previewStatus,'missing-preview-geometry');assert.equal(missing.editableGeometry,false);assert.equal(missing.memberDrawings.length,0);assert.equal(missing.sectionSheet.located,false);assert.equal(missing.spatialSheet.located,false);
+  for(const m of q.members.filter(m=>m.editableGeometry)){assert.equal(m.memberDrawings.length,2);assert.equal(m.sectionSheet.located,true);assert.equal(m.spatialSheet.located,true);}
+  for(const k of ['fullLengthVerified','engineeringApproved','regulatoryComplianceChecked','readyForConstruction','quantityRelease'])assert.equal(q[k],false);
+  assert.equal(q.reviewOnly,true);assert.equal(q.binding.sourceRevision,r.sourceRevision);assert.equal(q.binding.projectSHA256,r.projectSHA256);assert.equal(q.binding.sourceCalculationSHA256,expectedCalculationSHA256);assert.equal(await hashJSON(q.binding),q.bindingSHA256);assert.equal(await hashJSON(q.members),q.binding.membersSHA256);assert.equal(await hashJSON(q.fileRefs),q.binding.filesSHA256);assert.equal(q.files.length,q.counts.files+1);
+  const files=new Map(q.files.map(f=>[f.name,f]));for(const f of q.files)assert.equal(await sha256(f.content),f.sha256);for(const f of q.fileRefs)assert.equal(files.get(f.name).sha256,f.sha256);
+  for(const m of q.members)for(const f of [...m.memberDrawings,m.sectionSheet,m.spatialSheet])assert.equal(files.get(f.name).sha256,f.sha256);
+  const calc=JSON.parse(files.get('calculation/biaxial-calculation.json').content),book=JSON.parse(files.get('section/review-book-index.json').content),spatial=JSON.parse(files.get('spatial/spatial-review-index.json').content);
+  assert.equal(calc.bindingSHA256,q.binding.calculationBindingSHA256);assert.equal(book.bindingSHA256,q.binding.reviewBookBindingSHA256);assert.equal(spatial.bindingSHA256,q.binding.spatialBindingSHA256);
+  if(previous)await assert.rejects(()=>run(previous),/Stale/);previous=all;
+  if(process.env.TA_BIAXIAL_PACKAGE_DIR){for(const f of q.files){const path=join(process.env.TA_BIAXIAL_PACKAGE_DIR,String(revision),f.name);await mkdir(join(path,'..'),{recursive:true});await writeFile(path,f.content);}}
+  console.log('Biaxial review package evidence',JSON.stringify({revision,counts:q.counts,bindingSHA256:q.bindingSHA256,calculationBindingSHA256:q.binding.calculationBindingSHA256}));
+ }
+});

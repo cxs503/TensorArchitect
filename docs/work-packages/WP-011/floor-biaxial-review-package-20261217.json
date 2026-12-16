@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "scope": "Public synthetic four-storey frame review package only",
+  "fixedParent": "6f89ad954a792a53bfe24d3e0d575feccb003b63",
+  "branch": "agent/structure/floor-biaxial-circle-strain-20261216",
+  "mainAtClaim": "edd803df64908538bebe23b266570b3e2255b239",
+  "sourceArtifact": {
+    "run": 49877099307,
+    "id": 17038525559,
+    "sha256": "18956fabae94d723c5cf2af03352b0088ab8aaa9bbf769b789e0d60f1331e521",
+    "zipCRC": "passed",
+    "loadedModuleBlobsMatchedHead": 143,
+    "overlayProductionBlobs": 8,
+    "completeCheckout": false
+  },
+  "environment": {
+    "node": "22.16.0",
+    "ezdxf": "1.4.4"
+  },
+  "commands": [
+    "TA_BIAXIAL_PACKAGE_DIR=/absolute/fresh/output node --test --test-name-pattern='same-version biaxial review package' tests/structural/rc-floor-source-bar-reference.test.mjs",
+    "python scripts/structural/verify-biaxial-review-package.py /absolute/fresh/output/1 /absolute/edited/1",
+    "python scripts/structural/verify-biaxial-review-package.py /absolute/fresh/output/2 /absolute/edited/2"
+  ],
+  "execution": "Native Node isolated existing synthetic fixture and exact added test; not full existing suite or root registration. Independent Python ran on actual package bytes.",
+  "sourceBlob": "e6c069ba572a46dca91b94c6ef58fb095de18335",
+  "verifierBlob": "8b0712b75e0f7e6335698a5e29bc77ca12e55a81",
+  "testBlob": "e057e736f36e3618c0b7d7322ebb67599c54e4cb",
+  "testAppendBytes": 3512,
+  "originalFailure": "Initial local restore omitted vendor/earcut.js, Node ERR_MODULE_NOT_FOUND. Restored vendor from same checksum-verified artifact and reran; retained failure here. Previous PR CI 49884333347 failed platform-plan scope, verify skipped.",
+  "results": [
+    {
+      "revision": 1,
+      "heightM": 3,
+      "spanM": 4,
+      "diameterMm": 20,
+      "members": 13,
+      "editable": 12,
+      "unlocated": 1,
+      "stations": 185,
+      "witnesses": 185,
+      "files": 38,
+      "dxfRead": 32,
+      "editReopen": 32,
+      "maxResidual": 9.950727797303216e-9,
+      "bindingSHA256": "9244b02d6540379b091cfbbb625d3ae1ceefeeb9e33ebc79200161f293a3ea4a",
+      "calculationBindingSHA256": "a49c7badedb6872a6a4ecee67adb565b333705d83c97e1c8e75537e79d3ff137",
+      "entities": {
+        "LINE": 244,
+        "TEXT": 206,
+        "CIRCLE": 96
+      }
+    },
+    {
+      "revision": 2,
+      "heightM": 3.2,
+      "spanM": 5,
+      "diameterMm": 16,
+      "members": 13,
+      "editable": 12,
+      "unlocated": 1,
+      "stations": 186,
+      "witnesses": 186,
+      "files": 38,
+      "dxfRead": 32,
+      "editReopen": 32,
+      "maxResidual": 8.068555133050603e-9,
+      "bindingSHA256": "7e7e2686d37cf483cd8cc4cf7573b03d1452025040b9438970eb26ecd7be0f3b",
+      "calculationBindingSHA256": "a715768f638ca63262234fd35ff8427e3a209215ebe89b22313aa7cc1e44387f",
+      "entities": {
+        "LINE": 244,
+        "TEXT": 206,
+        "CIRCLE": 96
+      }
+    }
+  ],
+  "negative": {
+    "oldRevisionRejected": true,
+    "missingGeometryB3NoMemberDrawing": true,
+    "independentTamperedDXFExit": 1,
+    "editOutputCreatedOnTamper": false
+  },
+  "auditErrors": 0,
+  "auditFixes": 0,
+  "reviewOnly": true,
+  "fullLengthVerified": false,
+  "engineeringApproved": false,
+  "quantityRelease": false,
+  "readyForConstruction": false,
+  "limitations": [
+    "Actual generated files reproduced from test, not checked into repository.",
+    "No continuous capacity, IFC, stirrups, anchorage, wall/slab/foundation coupling or formal acceptance.",
+    "Exact current-base full CI and integration owner review outstanding."
+  ]
+}
