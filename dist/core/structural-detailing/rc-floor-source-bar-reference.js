@@ -10,6 +10,10 @@ const fail=m=>{throw new RangeError(m)};
 const near=(a,b)=>Number.isFinite(a)&&Math.abs(a-b)<=1e-8*Math.max(Math.abs(a),Math.abs(b),1e-12);
 const neg=a=>a.map(v=>-v);
 export async function buildReviewedFloorSourceBarReference(workspace,review,engineering,assignment){
+ const r=await runReviewedFloorFrame(workspace,review,engineering);
+ return buildFromReviewedFrame(r,assignment);
+}
+async function buildFromReviewedFrame(r,assignment){
  checkJSON(assignment);
  const a=plain(assignment,['memberId','objectId','sectionId','expectedProjectSHA256','expectedCalculationSHA256','compressionTop','basis','section','bars','geometry'],'source bar assignment');
  const memberId=id(a.memberId),objectId=id(a.objectId),sectionId=id(a.sectionId),top=choice(a.compressionTop,['+z','-z','+y','-y'],'compression top'),basis=text(a.basis,'explicit section mapping basis',4000);
@@ -21,7 +25,6 @@ export async function buildReviewedFloorSourceBarReference(workspace,review,engi
   return {id:id(v.id),xMm:finite(v.xMm,'bar x',-b/2,b/2),depthMm:finite(v.depthMm,'bar depth',0,h),diameterMm:finite(v.diameterMm,'bar diameter',1,100)};
  });
  unique(bars.map(v=>v.id),'bar ids');if(!bars.length)fail('No circular bars');
- const r=await runReviewedFloorFrame(workspace,review,engineering);
  if(!r.stageCalculated||!r.sourceStationDemands)fail('Fresh reviewed frame calculation required');
  const calculatedHash=await hashJSON(r.calculation);
  if(r.projectSHA256!==a.expectedProjectSHA256||calculatedHash!==a.expectedCalculationSHA256||r.model.sourceModelHash!==r.projectSHA256)fail('Stale source bar assignment binding');
@@ -75,4 +78,46 @@ export async function buildReviewedFloorSourceBarReference(workspace,review,engi
  const data=[['section.dxf',drawings.sectionDxf],['straight-cut-lengths.dxf',drawings.cutLengthsDxf],['bar-schedule.csv',table],['calculation.json',JSON.stringify({...common,binding,bindingSHA256},null,2)+'\n']];
  const files=await Promise.all(data.map(async([name,content])=>({name,content,sha256:await sha256(content)})));
  return {...common,status:'editable-source-straight-bar-reference',binding,bindingSHA256,geometry,schedule,files};
+}
+
+/** Reference batch over every reviewed source member, never over split child IDs. */
+export async function buildReviewedFloorSourceBarBatch(workspace,review,engineering,assignments){
+ checkJSON(assignments);
+ const input=rows(assignments,'source bar assignments',128);
+ const r=await runReviewedFloorFrame(workspace,review,engineering);
+ if(!r.stageCalculated||!r.sourceStationDemands)fail('Fresh reviewed frame calculation required');
+ const calculatedHash=await hashJSON(r.calculation),sources=r.sourceStationDemands.objects;
+ const sourceIds=unique(sources.map(v=>v.sourceMemberId),'source member IDs');
+ const objectIds=unique(sources.map(v=>v.objectId),'source object IDs');
+ const byMember=new Map();
+ for(const a of input){
+  const memberId=id(a?.memberId),objectId=id(a?.objectId);
+  if(byMember.has(memberId))fail('Duplicate source bar assignment '+memberId);
+  const source=sources.find(v=>v.sourceMemberId===memberId);
+  if(!source||source.objectId!==objectId)fail('Unknown or mismatched source bar assignment '+memberId);
+  if(a.expectedProjectSHA256!==r.projectSHA256||a.expectedCalculationSHA256!==calculatedHash)fail('Stale source bar assignment binding');
+  byMember.set(memberId,a);
+ }
+ const members=[],schedule=[],files=[];
+ for(const [i,source] of sources.entries()){
+  const memberId=sourceIds[i],objectId=objectIds[i],a=byMember.get(memberId);
+  const row={memberId,objectId,childIds:source.segments.map(v=>v.memberId),status:'missing-source-assignment',candidate:null,fileRefs:[]};
+  members.push(row);
+  if(!a)continue;
+  const {files:artifacts,...candidate}=await buildFromReviewedFrame(r,a);
+  row.status=candidate.status;row.candidate=candidate;
+  if(candidate.status!=='editable-source-straight-bar-reference')continue;
+  const prefix='member-'+String(i+1).padStart(4,'0')+'/';
+  for(const f of artifacts){const artifact={...f,name:prefix+f.name};files.push(artifact);row.fileRefs.push({name:artifact.name,sha256:artifact.sha256});}
+  schedule.push(...candidate.schedule.map(v=>({...v,bindingSHA256:candidate.bindingSHA256})));
+ }
+ const coverage=members.map(({memberId,objectId,childIds,status,candidate,fileRefs})=>({memberId,objectId,childIds,status,assignmentSHA256:candidate?.assignmentSHA256??null,bindingSHA256:candidate?.bindingSHA256??null,childChecks:candidate?.children.map(v=>({memberId:v.memberId,status:v.status,reason:v.reason??null}))??[],fileRefs}));
+ const counts={sourceMembers:members.length,assigned:input.length,editable:members.filter(v=>v.status==='editable-source-straight-bar-reference').length,blocked:members.filter(v=>v.status==='blocked-source-candidate').length,missing:members.filter(v=>v.status==='missing-source-assignment').length};
+ const totalNominalMassKg=schedule.reduce((sum,v)=>sum+v.nominalMassKg,0);
+ const binding={sourceRevision:r.sourceRevision,projectSHA256:r.projectSHA256,sourceCalculationSHA256:calculatedHash,coverageSHA256:await hashJSON(coverage),scheduleSHA256:await hashJSON(schedule)};
+ const bindingSHA256=await hashJSON(binding);
+ const common={format:'tensorarchitect-reviewed-floor-source-bar-batch',schemaVersion:1,status:counts.editable===counts.sourceMembers&&counts.sourceMembers>0?'all-source-straight-bar-references':'partial-source-straight-bar-references',counts,totalNominalMassKg,binding,bindingSHA256,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Reference quantities only; missing or blocked members excluded. Not a complete steel schedule or structural design.','Per-child bounded uniaxial reference only; no shear/torsion, links, anchorage, splice, stability, seismic, surface coupling or IFC.']};
+ const outputs=[['coverage.json',JSON.stringify({...common,coverage},null,2)+'\n'],['reference-bar-schedule.csv',csv([['objectId','memberId','barId','diameterMm','lengthMm','nominalMassKg','bindingSHA256'],...schedule.map(v=>[v.objectId,v.memberId,v.barId,v.diameterMm,v.lengthMm,v.nominalMassKg,v.bindingSHA256])])]];
+ for(const [name,content] of outputs)files.push({name,content,sha256:await sha256(content)});
+ return {...common,members,schedule,files};
 }

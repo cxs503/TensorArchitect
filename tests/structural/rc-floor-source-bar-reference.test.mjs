@@ -8,7 +8,7 @@ import {createDesignProduction} from '../../dist/core/design-production.js';
 import {previewStructuralWorkflow} from '../../dist/core/project-structural-workflow.js';
 import {verifyAndAuditFloorConnectivity,buildFloorConnectionReceiving} from '../../dist/core/structural/floor-connectivity-audit.js';
 import {runReviewedFloorFrame} from '../../dist/core/structural/floor-frame-handoff.js';
-import {buildReviewedFloorSourceBarReference} from '../../dist/core/structural-detailing/rc-floor-source-bar-reference.js';
+import {buildReviewedFloorSourceBarReference,buildReviewedFloorSourceBarBatch} from '../../dist/core/structural-detailing/rc-floor-source-bar-reference.js';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
 const close=(a,b)=>assert.ok(Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(b)),a+' vs '+b);
 async function fixture(height,revision,span,diameter){
@@ -55,4 +55,35 @@ test('four-storey split source bar reference, actual RC replay, editable output 
   evidence.push({revision,sourceMembers:r.audit.members.length,analysisMembers:r.model.members.length,childChecks:q.children.length,actions:q.children.reduce((n,c)=>n+c.sourceActions.length,0),spanM:span,diameterMm:diameter,bars:q.schedule.length,actualMassKg:q.geometry.totalMassKg,referenceMassKg:expectedMass,files:q.files.map(f=>({name:f.name,sha256:f.sha256})),blocked:blocked.children.map(c=>c.status),variableAxialBlocked:axialBlocked.children.map(c=>c.status),biaxialBlocked:biaxialBlocked.children.map(c=>c.status)});
  }
  console.log('Source bar reference evidence',JSON.stringify(evidence));
+});
+
+test('source bar batch: two four-storey revisions, all identities, partial quantities and failure isolation',async()=>{
+ const evidence=[];let prior;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment,r}=await fixture(height,revision,span,diameter);
+  const make=objectId=>({...structuredClone(assignment),objectId,memberId:r.audit.members.find(m=>m.objectId===objectId).id});
+  const b1=make('B1'),b2=make('B2'),b3=make('B3');
+  // Deliberately inadequate B2 trial; independent B1/B3 keep their output.
+  b2.section.concrete.strengthMPa=1;b2.section.steel.yieldMPa=10;b2.bars.forEach(b=>b.diameterMm=1);
+  const input=[b3,b2,b1];
+  const q=await buildReviewedFloorSourceBarBatch(workspace,review,engineering,input);
+  assert.deepEqual(q.counts,{sourceMembers:13,assigned:3,editable:2,blocked:1,missing:10});
+  assert.equal(q.status,'partial-source-straight-bar-references');assert.equal(q.readyForConstruction,false);
+  assert.equal(q.members.flatMap(v=>v.childIds).length,14);assert.equal(q.schedule.length,8);assert.equal(q.files.length,10);
+  const blocked=q.members.find(v=>v.objectId==='B2');assert.equal(blocked.status,'blocked-source-candidate');assert.equal(blocked.fileRefs.length,0);assert.equal(blocked.candidate.geometry,null);
+  assert.ok(q.members.filter(v=>v.status==='missing-source-assignment').every(v=>v.candidate===null&&v.fileRefs.length===0));
+  const expectedMass=8*Math.PI*diameter**2/4*(span*1000-80)*7850/1e9;close(q.totalNominalMassKg,expectedMass);
+  for(const a of [b1,b3]){const single=await buildReviewedFloorSourceBarReference(workspace,review,engineering,a);const row=q.members.find(v=>v.objectId===a.objectId);assert.equal(row.candidate.bindingSHA256,single.bindingSHA256);assert.deepEqual(row.candidate.schedule,single.schedule);}
+  assert.equal(new Set(q.files.map(v=>v.name.toLowerCase())).size,q.files.length);
+  for(const f of q.files)assert.equal(await sha256(f.content),f.sha256);
+  const c=JSON.parse(q.files.find(v=>v.name==='coverage.json').content);assert.equal(await hashJSON(c.coverage),q.binding.coverageSHA256);assert.equal(await hashJSON(q.schedule),q.binding.scheduleSHA256);assert.equal(await hashJSON(q.binding),q.bindingSHA256);
+  const reversed=await buildReviewedFloorSourceBarBatch(workspace,review,engineering,[...input].reverse());assert.equal(reversed.bindingSHA256,q.bindingSHA256);
+  await assert.rejects(()=>buildReviewedFloorSourceBarBatch(workspace,review,engineering,[b1,b1]),/Duplicate/);
+  await assert.rejects(()=>buildReviewedFloorSourceBarBatch(workspace,review,engineering,[{...b1,objectId:'UNKNOWN'}]),/Unknown or mismatched/);
+  if(prior){assert.notEqual(q.bindingSHA256,prior.bindingSHA256);await assert.rejects(()=>buildReviewedFloorSourceBarBatch(workspace,review,engineering,prior.input),/Stale/);}
+  prior={bindingSHA256:q.bindingSHA256,input};
+  if(process.env.TA_SOURCE_BAR_BATCH_OUTPUT_DIR){const dir=join(process.env.TA_SOURCE_BAR_BATCH_OUTPUT_DIR,String(revision));for(const f of q.files){const path=join(dir,f.name);await mkdir(path.slice(0,path.lastIndexOf('/')),{recursive:true});await writeFile(path,f.content);}}
+  evidence.push({revision,spanM:span,diameterMm:diameter,counts:q.counts,actualMassKg:q.totalNominalMassKg,referenceMassKg:expectedMass,files:q.files.length,bindingSHA256:q.bindingSHA256});
+ }
+ console.log('Source bar batch evidence',JSON.stringify(evidence));
 });
