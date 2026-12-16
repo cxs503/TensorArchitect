@@ -1,0 +1,107 @@
+{
+  "format": "tensorarchitect-wp011-circular-strain-receiving",
+  "date": "2026-12-16",
+  "baseSHA": "1eae2883d17bc2a588d62901faac6b48909c82ad",
+  "claim": 7775316752,
+  "runtime": "isolated V8, actual fetched production-data/strain/demand/circle modules; import/export adapter, UTF8/JSON clone/SHA256 adapter; SHA1 and SHA256 abc reference verified",
+  "assertions": 28,
+  "revisions": [
+    {
+      "b": 300,
+      "h": 500,
+      "d": 20,
+      "invalid": [
+        {
+          "gx": 1,
+          "gy": 0,
+          "physicalMax": 0.02005,
+          "patchMax": 0.019987424808999017
+        },
+        {
+          "gx": -1,
+          "gy": 0,
+          "physicalMax": 0.02005,
+          "patchMax": 0.019987424808999017
+        },
+        {
+          "gx": 0,
+          "gy": 1,
+          "physicalMax": 0.02005,
+          "patchMax": 0.019987424808999017
+        },
+        {
+          "gx": 0,
+          "gy": -1,
+          "physicalMax": 0.02005,
+          "patchMax": 0.019987424808999017
+        }
+      ],
+      "reference": 0.0005973606797719385,
+      "physical": {
+        "maximumAbsoluteStrain": 0.0005973606797719384,
+        "steelUltimateStrain": 0.02,
+        "controllingBarId": "D"
+      },
+      "residual": 1.135289392327442e-11
+    },
+    {
+      "b": 350,
+      "h": 550,
+      "d": 16,
+      "invalid": [
+        {
+          "gx": 1,
+          "gy": 0,
+          "physicalMax": 0.02005,
+          "patchMax": 0.019987424808999017
+        },
+        {
+          "gx": -1,
+          "gy": 0,
+          "physicalMax": 0.02005,
+          "patchMax": 0.019987424808999017
+        },
+        {
+          "gx": 0,
+          "gy": 1,
+          "physicalMax": 0.02005,
+          "patchMax": 0.019987424808999017
+        },
+        {
+          "gx": 0,
+          "gy": -1,
+          "physicalMax": 0.02005,
+          "patchMax": 0.019987424808999017
+        }
+      ],
+      "reference": 0.000630388543799397,
+      "physical": {
+        "maximumAbsoluteStrain": 0.000630388543799397,
+        "steelUltimateStrain": 0.02,
+        "controllingBarId": "D"
+      },
+      "residual": 6.340569134357522e-11
+    }
+  ],
+  "sourceBlobs": {
+    "dist/core/structural-detailing/rc-biaxial-circular-bars.js": "6445e963b6cdfbbe4e579657a8161e7105817ceb",
+    "dist/core/structural-detailing/rc-biaxial-demand.js": "32b3c0194f77da1fca361baeac976bb5842bbc51",
+    "dist/core/structural-detailing/rc-frame-biaxial-replay.js": "9353b16ab5f02c361834b2d678e350596887b18b",
+    "dist/core/structural-detailing/rc-floor-source-biaxial-calculation.js": "97e6e797b5313ea570cd9233f1ee0bb6547afdb5",
+    "tests/structural/rc-floor-source-bar-reference.test.mjs": "b2e1e4dea971786d044dcd664788e164d9f60291",
+    "dist/core/structural-detailing/rc-biaxial-strain.js": "71a0a967b1f67cd4a28600947cad2b2f89d5ac92",
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+  },
+  "newBlobs": {
+    "dist/core/structural-detailing/rc-biaxial-circular-bars.js": "f0a5164ac8a5a86ae7ac897404914368efdef0d6",
+    "dist/core/structural-detailing/rc-biaxial-demand.js": "ab8ce131af73b8f775497613f107234de1c2d6e8",
+    "dist/core/structural-detailing/rc-frame-biaxial-replay.js": "eb2a479cc694c65e571b6ca189d8a356c5248c1f",
+    "dist/core/structural-detailing/rc-floor-source-biaxial-calculation.js": "ec639de497f2b40782931d41d33c3cb7fa8fba3b",
+    "tests/structural/rc-floor-source-bar-reference.test.mjs": "6becb6c3956f795bcc787455522dbb698b7bb8fd"
+  },
+  "limitations": [
+    "Targeted appended test executed, not native Node or integrated four-storey regression; original tests and planning checks not rerun.",
+    "Exact circles constrain strain admissibility only. Equivalent square stress integration unchanged. No continuous resistance, design compliance, geometry release or real approval.",
+    "No local git checkout (DNS exit 128); owner exact full CI required."
+  ]
+}

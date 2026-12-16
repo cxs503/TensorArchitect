@@ -232,7 +232,7 @@ test('four-storey source biaxial calculation, simultaneous actions, both split s
    const point=[...s.samples,...s.criticalStations].find(x=>Math.abs(x.childStationM-v.xM)<1e-8);assert.ok(point);
    for(const k of ['N','Vy','Vz','T','My','Mz'])close(v.frameActionsSI[k],point.resultants[k]);
    close(v.demand.axialKN,-point.resultants.N/1000);close(v.demand.momentXKNm,-point.resultants.My/1000);close(v.demand.momentYKNm,point.resultants.Mz/1000);
-   const w=v.sectionalCheck.witness;assert.ok(w);for(const k of ['axialKN','momentXKNm','momentYKNm'])close(w[k],v.demand[k]);
+   const w=v.sectionalCheck.witness;assert.ok(w);assert.ok(w.physicalCircularStrain.maximumAbsoluteStrain<=w.physicalCircularStrain.steelUltimateStrain+1e-12);for(const k of ['axialKN','momentXKNm','momentYKNm'])close(w[k],v.demand[k]);
    maxResidual=Math.max(maxResidual,v.sectionalCheck.maxScaledResidual);
   }
   assert.equal(await hashJSON(q.members),q.binding.membersSHA256);assert.equal(await hashJSON(q.ledger),q.binding.ledgerSHA256);assert.equal(await hashJSON(q.binding),q.bindingSHA256);
@@ -282,4 +282,43 @@ test('four-storey biaxial ledger isolates physically invalid circular bars and r
   assert.equal(p.readyForConstruction,false);assert.equal(p.fullLengthVerified,false);
   assert.equal(await hashJSON(p.members),p.binding.membersSHA256);
  }
+});
+
+import {createRcBiaxialCircularStrainGuard} from '../../dist/core/structural-detailing/rc-biaxial-circular-bars.js';
+import {solveRcBiaxialDemand as solvePhysicalCircleDemand} from '../../dist/core/structural-detailing/rc-biaxial-demand.js';
+test('actual circular strain extrema guard every biaxial demand trial without changing patch integration',async()=>{
+ const evidence=[];
+ for(const [b,h,d] of [[300,500,20],[350,550,16]]){
+  const steel={yieldMPa:400,modulusMPa:200000,ultimateStrain:.02,source:'Public synthetic steel'};
+  const base={widthMm:b,depthMm:h,source:'Public synthetic section',concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:'Public synthetic concrete'},steel};
+  const bars=[{id:'A',xMm:0,depthMm:h/2,diameterMm:d}];
+  const section={...base,patches:prepareRcBiaxialCircularBars(b,h,bars,base.source).patches};
+  const evaluate=(section,strain)=>evaluateCircularGeometryStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section,strain});
+  const guard=createRcBiaxialCircularStrainGuard(section,bars),invalid=[];
+  for(const [gx,gy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const strain={center:-.0195,gradientXPerMm:gx*.0011/d,gradientYPerMm:gy*.0011/d,source:'Public synthetic strain'};
+   assert.ok(Number.isFinite(evaluate(section,strain).axialKN));
+   assert.throws(()=>guard(strain),/Physical circular steel strain limit exceeded/);
+   invalid.push({gx,gy,physicalMax:.02005,patchMax:.0195+.0011*Math.sqrt(Math.PI)/4});
+  }
+  const goodBars=[{id:'A',xMm:-b/4,depthMm:h/4,diameterMm:d},{id:'B',xMm:b/4,depthMm:h/4,diameterMm:d},{id:'C',xMm:-b/4,depthMm:3*h/4,diameterMm:d},{id:'D',xMm:b/4,depthMm:3*h/4,diameterMm:d}];
+  const goodSection={...base,patches:prepareRcBiaxialCircularBars(b,h,goodBars,base.source).patches};
+  const strain={center:.0003,gradientXPerMm:2e-6,gradientYPerMm:-1e-6,source:'Synthetic elastic strain'};
+  const value=evaluate(goodSection,strain),demand={axialKN:value.axialKN,momentXKNm:value.momentXKNm,momentYKNm:value.momentYKNm,source:'Independent prescribed strain target'};
+  const input={format:'tensorarchitect-rc-biaxial-demand',schemaVersion:1,memberId:'B',objectId:'B',sourceResultSHA256:'a'.repeat(64),section:goodSection,demand,circularBars:goodBars};
+  const result=await solvePhysicalCircleDemand(input);assert.ok(result.converged);
+  const w=result.witness,field=w.strain,physical=w.physicalCircularStrain;
+  // Independent boundary points aligned with the actual strain gradient.
+  let reference=0;const theta=Math.atan2(field.gradientYPerMm,field.gradientXPerMm);
+  for(const bar of goodBars)for(const a of [theta,theta+Math.PI]){
+   const x=bar.xMm+d/2*Math.cos(a),y=h/2-bar.depthMm+d/2*Math.sin(a);
+   reference=Math.max(reference,Math.abs(field.center+field.gradientXPerMm*x+field.gradientYPerMm*y));
+  }
+  assert.ok(Math.abs(reference-physical.maximumAbsoluteStrain)<1e-14);assert.ok(physical.maximumAbsoluteStrain<=steel.ultimateStrain);
+  assert.ok(result.maxScaledResidual<=1e-8);assert.equal(result.readyForConstruction,false);
+  const tampered=structuredClone(input);tampered.circularBars[0].xMm+=1;
+  await assert.rejects(()=>solvePhysicalCircleDemand(tampered),/mapping mismatch/);
+  evidence.push({b,h,d,invalid,reference,physical,residual:result.maxScaledResidual});
+ }
+ console.log('Physical circular strain receiving evidence',JSON.stringify(evidence));
 });
