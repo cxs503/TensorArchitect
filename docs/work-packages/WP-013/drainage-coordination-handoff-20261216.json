@@ -2,7 +2,7 @@
   "date": "2026-12-16",
   "base": "50e3041d3fe02f27238f790b177822c27fd12fb2",
   "syntheticOnly": true,
-  "execution": "V8 executed exact synchronous adapter function against explicit synthetic producer-shaped inputs; upstream solvers, async version replay and Node test not executed in this run. No full four-floor production coverage.",
+  "execution": "V8 executed exact synchronous adapter function against explicit synthetic producer-shaped inputs; upstream solvers, async version replay and Node test not executed in this run. No full four-floor production coverage. Additional isolated V8 execution of the fixed-main actual drainage geometry, Manning kernel, batch, continuity, cross-service envelope and production CSV plus remote handoff code. ESM import declarations removed for synchronous invocation; supplied actual UTF-8 encoder, no mocked calculation. No normalized async hash or full Node root suite executed.",
   "checks": [
     "all pipe conditions represented",
     "cross-level overlap",
@@ -899,6 +899,1322 @@
           "unresolvedRows": 3,
           "hydraulicCapacityExceededPipeIds": [
             "P1"
+          ]
+        }
+      ],
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Only explicitly mapped gravity pipes and existing same-building unlike-category straight-segment conservative envelopes. Same-category pipes, structures, fittings, support, access and code requirements are outside scope. AABB distance is a lower bound on actual separation when both outer bounds are confirmed. Potential insufficient gap or overlap is a review candidate, not proof of clash. A satisfied declared gap does not establish installation or hydraulic approval."
+      ]
+    }
+  },
+  "integration": {
+    "checks": [
+      "actual four-pipe two-condition coverage",
+      "actual producer enumerates all four pairs",
+      "actual overlap at cross-floor pipe P3",
+      "actual drainage continuity and independent Manning capacity",
+      "actual peak hydraulic failure",
+      "independent sloped cylinder outer bound gap",
+      "actual design revision meets synthetic gap",
+      "actual unchanged hydraulic failure",
+      "actual missing allowance isolated",
+      "missing allowance preserves complete row coverage",
+      "actual CSV producer 8 rows and separate statuses",
+      "no approval"
+    ],
+    "referenceGapM": 0.3900054995875344,
+    "referenceCapacityM3s": 0.01639922008282553,
+    "input": {
+      "project": {
+        "buildings": [
+          {
+            "id": "B",
+            "x": 10,
+            "y": 20
+          }
+        ],
+        "levels": [
+          {
+            "id": "L1",
+            "buildingId": "B",
+            "elevation": 0
+          },
+          {
+            "id": "L2",
+            "buildingId": "B",
+            "elevation": 3.6
+          },
+          {
+            "id": "L3",
+            "buildingId": "B",
+            "elevation": 7.2
+          },
+          {
+            "id": "L4",
+            "buildingId": "B",
+            "elevation": 10.8
+          }
+        ],
+        "bim": {
+          "systems": [
+            {
+              "id": "D",
+              "discipline": "plumbing"
+            },
+            {
+              "id": "H",
+              "discipline": "mechanical"
+            }
+          ],
+          "elements": [
+            {
+              "id": "P1",
+              "levelId": "L4",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  0,
+                  0.09999999999999964
+                ],
+                "end": [
+                  10,
+                  2,
+                  0
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "P2",
+              "levelId": "L3",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  4,
+                  3.7
+                ],
+                "end": [
+                  10,
+                  2,
+                  3.6000000000000005
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "P3",
+              "levelId": "L2",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  10,
+                  2,
+                  7.200000000000001
+                ],
+                "end": [
+                  20,
+                  2,
+                  7.1
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "P4",
+              "levelId": "L1",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  10,
+                  3.7
+                ],
+                "end": [
+                  10,
+                  10,
+                  3.6
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "D1",
+              "levelId": "L4",
+              "systemId": "H",
+              "category": "duct",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  12,
+                  2,
+                  0
+                ],
+                "end": [
+                  18,
+                  2,
+                  0
+                ],
+                "diameter": 0.2
+              }
+            }
+          ]
+        }
+      },
+      "topology": {
+        "source": "Public synthetic assumptions, not engineering acceptance",
+        "endpointToleranceM": 0.000001,
+        "nodes": [
+          {
+            "nodeId": "A",
+            "positionM": [
+              10,
+              20,
+              10.9
+            ],
+            "buildingId": "B",
+            "kind": "junction",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "B",
+            "positionM": [
+              10,
+              24,
+              10.9
+            ],
+            "buildingId": "B",
+            "kind": "junction",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "J",
+            "positionM": [
+              20,
+              22,
+              10.8
+            ],
+            "buildingId": "B",
+            "kind": "junction",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "O",
+            "positionM": [
+              30,
+              22,
+              10.7
+            ],
+            "buildingId": "B",
+            "kind": "outlet",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "C",
+            "positionM": [
+              10,
+              30,
+              3.7
+            ],
+            "buildingId": "B",
+            "kind": "junction",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "P",
+            "positionM": [
+              20,
+              30,
+              3.6
+            ],
+            "buildingId": "B",
+            "kind": "outlet",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          }
+        ],
+        "pipes": [
+          {
+            "objectId": "P1",
+            "from": "A",
+            "to": "J",
+            "direction": "start-to-end",
+            "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+            "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P2",
+            "from": "B",
+            "to": "J",
+            "direction": "start-to-end",
+            "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+            "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P3",
+            "from": "J",
+            "to": "O",
+            "direction": "start-to-end",
+            "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+            "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P4",
+            "from": "C",
+            "to": "P",
+            "direction": "start-to-end",
+            "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+            "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+          }
+        ]
+      },
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "inflows": [
+            {
+              "nodeId": "A",
+              "flowM3s": 0.005,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "B",
+              "flowM3s": 0.006,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "J",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "O",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "C",
+              "flowM3s": 0.002,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "P",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            }
+          ],
+          "hydraulics": [
+            {
+              "objectId": "P1",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P2",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P3",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P4",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            }
+          ]
+        },
+        {
+          "conditionId": "peak",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "inflows": [
+            {
+              "nodeId": "A",
+              "flowM3s": 0.01,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "B",
+              "flowM3s": 0.01,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "J",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "O",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "C",
+              "flowM3s": 0.002,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "P",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            }
+          ],
+          "hydraulics": [
+            {
+              "objectId": "P1",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P2",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P3",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P4",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            }
+          ]
+        }
+      ]
+    },
+    "revisedInput": {
+      "project": {
+        "buildings": [
+          {
+            "id": "B",
+            "x": 10,
+            "y": 20
+          }
+        ],
+        "levels": [
+          {
+            "id": "L1",
+            "buildingId": "B",
+            "elevation": 0
+          },
+          {
+            "id": "L2",
+            "buildingId": "B",
+            "elevation": 3.6
+          },
+          {
+            "id": "L3",
+            "buildingId": "B",
+            "elevation": 7.2
+          },
+          {
+            "id": "L4",
+            "buildingId": "B",
+            "elevation": 10.8
+          }
+        ],
+        "bim": {
+          "systems": [
+            {
+              "id": "D",
+              "discipline": "plumbing"
+            },
+            {
+              "id": "H",
+              "discipline": "mechanical"
+            }
+          ],
+          "elements": [
+            {
+              "id": "P1",
+              "levelId": "L4",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  0,
+                  0.09999999999999964
+                ],
+                "end": [
+                  10,
+                  2,
+                  0
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "P2",
+              "levelId": "L3",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  4,
+                  3.7
+                ],
+                "end": [
+                  10,
+                  2,
+                  3.6000000000000005
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "P3",
+              "levelId": "L2",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  10,
+                  2,
+                  7.200000000000001
+                ],
+                "end": [
+                  20,
+                  2,
+                  7.1
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "P4",
+              "levelId": "L1",
+              "systemId": "D",
+              "category": "pipe",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  0,
+                  10,
+                  3.7
+                ],
+                "end": [
+                  10,
+                  10,
+                  3.6
+                ],
+                "diameter": 0.22,
+                "wallThickness": 0.01
+              }
+            },
+            {
+              "id": "D1",
+              "levelId": "L4",
+              "systemId": "H",
+              "category": "duct",
+              "geometry": {
+                "kind": "segment",
+                "section": "circle",
+                "start": [
+                  12,
+                  2,
+                  0.6
+                ],
+                "end": [
+                  18,
+                  2,
+                  0.6
+                ],
+                "diameter": 0.2
+              }
+            }
+          ]
+        }
+      },
+      "topology": {
+        "source": "Public synthetic assumptions, not engineering acceptance",
+        "endpointToleranceM": 0.000001,
+        "nodes": [
+          {
+            "nodeId": "A",
+            "positionM": [
+              10,
+              20,
+              10.9
+            ],
+            "buildingId": "B",
+            "kind": "junction",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "B",
+            "positionM": [
+              10,
+              24,
+              10.9
+            ],
+            "buildingId": "B",
+            "kind": "junction",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "J",
+            "positionM": [
+              20,
+              22,
+              10.8
+            ],
+            "buildingId": "B",
+            "kind": "junction",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "O",
+            "positionM": [
+              30,
+              22,
+              10.7
+            ],
+            "buildingId": "B",
+            "kind": "outlet",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "C",
+            "positionM": [
+              10,
+              30,
+              3.7
+            ],
+            "buildingId": "B",
+            "kind": "junction",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "P",
+            "positionM": [
+              20,
+              30,
+              3.6
+            ],
+            "buildingId": "B",
+            "kind": "outlet",
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          }
+        ],
+        "pipes": [
+          {
+            "objectId": "P1",
+            "from": "A",
+            "to": "J",
+            "direction": "start-to-end",
+            "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+            "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P2",
+            "from": "B",
+            "to": "J",
+            "direction": "start-to-end",
+            "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+            "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P3",
+            "from": "J",
+            "to": "O",
+            "direction": "start-to-end",
+            "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+            "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P4",
+            "from": "C",
+            "to": "P",
+            "direction": "start-to-end",
+            "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+            "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+          }
+        ]
+      },
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "inflows": [
+            {
+              "nodeId": "A",
+              "flowM3s": 0.005,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "B",
+              "flowM3s": 0.006,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "J",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "O",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "C",
+              "flowM3s": 0.002,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "P",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            }
+          ],
+          "hydraulics": [
+            {
+              "objectId": "P1",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P2",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P3",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P4",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            }
+          ]
+        },
+        {
+          "conditionId": "peak",
+          "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+          "inflows": [
+            {
+              "nodeId": "A",
+              "flowM3s": 0.01,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "B",
+              "flowM3s": 0.01,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "J",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "O",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "C",
+              "flowM3s": 0.002,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "nodeId": "P",
+              "flowM3s": 0,
+              "source": "Public synthetic assumptions, not engineering acceptance"
+            }
+          ],
+          "hydraulics": [
+            {
+              "objectId": "P1",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P2",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P3",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            },
+            {
+              "objectId": "P4",
+              "manningN": 0.013,
+              "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+              "maxFillRatio": 0.5,
+              "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+            }
+          ]
+        }
+      ]
+    },
+    "requirements": [
+      {
+        "pipeId": "P3",
+        "otherId": "D1",
+        "minimumGapM": 0.15,
+        "source": "Public synthetic clearance threshold; not a code requirement"
+      }
+    ],
+    "baseline": {
+      "association": {
+        "projectSHA256": "synthetic-reference-not-a-hash",
+        "drainageInputSHA256": "synthetic-drain-not-a-hash",
+        "spaceInputSHA256": "synthetic-space-not-a-hash"
+      },
+      "rows": [
+        {
+          "conditionId": "normal",
+          "pipeId": "P1",
+          "levelId": "L4",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.005,
+          "capacityM3s": 0.016239208558861556,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-clearance-requirement",
+          "conservativeGapM": 1.9784013143723023,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P2",
+          "levelId": "L3",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.006,
+          "capacityM3s": 0.016239208558861556,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-clearance-requirement",
+          "conservativeGapM": 1.9784013143723023,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P3",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.011,
+          "capacityM3s": 0.01639922008282566,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "potential-contact-or-overlap",
+          "conservativeGapM": 0,
+          "minimumGapM": 0.15,
+          "clearanceSource": "Public synthetic clearance threshold; not a code requirement"
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P4",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.002,
+          "capacityM3s": 0.016399220082825548,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-clearance-requirement",
+          "conservativeGapM": 10.590178337224023,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P1",
+          "levelId": "L4",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.01,
+          "capacityM3s": 0.016239208558861556,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-clearance-requirement",
+          "conservativeGapM": 1.9784013143723023,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P2",
+          "levelId": "L3",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.01,
+          "capacityM3s": 0.016239208558861556,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-clearance-requirement",
+          "conservativeGapM": 1.9784013143723023,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P3",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "capacity-exceeded",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.02,
+          "capacityM3s": 0.01639922008282566,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "potential-contact-or-overlap",
+          "conservativeGapM": 0,
+          "minimumGapM": 0.15,
+          "clearanceSource": "Public synthetic clearance threshold; not a code requirement"
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P4",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.002,
+          "capacityM3s": 0.016399220082825548,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-clearance-requirement",
+          "conservativeGapM": 10.590178337224023,
+          "minimumGapM": null,
+          "clearanceSource": null
+        }
+      ],
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "expectedDrainageRows": 4,
+          "representedPipeCount": 4,
+          "comparedPairs": 4,
+          "declaredGapSatisfiedPairs": 0,
+          "potentialPairs": 1,
+          "unresolvedRows": 3,
+          "hydraulicCapacityExceededPipeIds": []
+        },
+        {
+          "conditionId": "peak",
+          "expectedDrainageRows": 4,
+          "representedPipeCount": 4,
+          "comparedPairs": 4,
+          "declaredGapSatisfiedPairs": 0,
+          "potentialPairs": 1,
+          "unresolvedRows": 3,
+          "hydraulicCapacityExceededPipeIds": [
+            "P3"
+          ]
+        }
+      ],
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Only explicitly mapped gravity pipes and existing same-building unlike-category straight-segment conservative envelopes. Same-category pipes, structures, fittings, support, access and code requirements are outside scope. AABB distance is a lower bound on actual separation when both outer bounds are confirmed. Potential insufficient gap or overlap is a review candidate, not proof of clash. A satisfied declared gap does not establish installation or hydraulic approval."
+      ]
+    },
+    "revised": {
+      "association": {
+        "projectSHA256": "synthetic-reference-not-a-hash",
+        "drainageInputSHA256": "synthetic-drain-not-a-hash",
+        "spaceInputSHA256": "synthetic-space-not-a-hash"
+      },
+      "rows": [
+        {
+          "conditionId": "normal",
+          "pipeId": "P1",
+          "levelId": "L4",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.005,
+          "capacityM3s": 0.016239208558861556,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-clearance-requirement",
+          "conservativeGapM": 1.9995436548934176,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P2",
+          "levelId": "L3",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.006,
+          "capacityM3s": 0.016239208558861556,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-clearance-requirement",
+          "conservativeGapM": 1.9995436548934176,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P3",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.011,
+          "capacityM3s": 0.01639922008282566,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "separated-by-declared-bound-gap",
+          "conservativeGapM": 0.3900054995875344,
+          "minimumGapM": 0.15,
+          "clearanceSource": "Public synthetic clearance threshold; not a code requirement"
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P4",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.002,
+          "capacityM3s": 0.016399220082825548,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-clearance-requirement",
+          "conservativeGapM": 10.989990164404789,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P1",
+          "levelId": "L4",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.01,
+          "capacityM3s": 0.016239208558861556,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-clearance-requirement",
+          "conservativeGapM": 1.9995436548934176,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P2",
+          "levelId": "L3",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.01,
+          "capacityM3s": 0.016239208558861556,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-clearance-requirement",
+          "conservativeGapM": 1.9995436548934176,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P3",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "capacity-exceeded",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.02,
+          "capacityM3s": 0.01639922008282566,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "separated-by-declared-bound-gap",
+          "conservativeGapM": 0.3900054995875344,
+          "minimumGapM": 0.15,
+          "clearanceSource": "Public synthetic clearance threshold; not a code requirement"
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P4",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.002,
+          "capacityM3s": 0.016399220082825548,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-clearance-requirement",
+          "conservativeGapM": 10.989990164404789,
+          "minimumGapM": null,
+          "clearanceSource": null
+        }
+      ],
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "expectedDrainageRows": 4,
+          "representedPipeCount": 4,
+          "comparedPairs": 4,
+          "declaredGapSatisfiedPairs": 1,
+          "potentialPairs": 0,
+          "unresolvedRows": 3,
+          "hydraulicCapacityExceededPipeIds": []
+        },
+        {
+          "conditionId": "peak",
+          "expectedDrainageRows": 4,
+          "representedPipeCount": 4,
+          "comparedPairs": 4,
+          "declaredGapSatisfiedPairs": 1,
+          "potentialPairs": 0,
+          "unresolvedRows": 3,
+          "hydraulicCapacityExceededPipeIds": [
+            "P3"
+          ]
+        }
+      ],
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Only explicitly mapped gravity pipes and existing same-building unlike-category straight-segment conservative envelopes. Same-category pipes, structures, fittings, support, access and code requirements are outside scope. AABB distance is a lower bound on actual separation when both outer bounds are confirmed. Potential insufficient gap or overlap is a review candidate, not proof of clash. A satisfied declared gap does not establish installation or hydraulic approval."
+      ]
+    },
+    "missing": {
+      "association": {
+        "projectSHA256": "synthetic-reference-not-a-hash",
+        "drainageInputSHA256": "synthetic-drain-not-a-hash",
+        "spaceInputSHA256": "synthetic-space-not-a-hash"
+      },
+      "rows": [
+        {
+          "conditionId": "normal",
+          "pipeId": "P1",
+          "levelId": "L4",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.005,
+          "capacityM3s": 0.016239208558861556,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-allowance",
+          "conservativeGapM": 1.9995436548934176,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P2",
+          "levelId": "L3",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.006,
+          "capacityM3s": 0.016239208558861556,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-allowance",
+          "conservativeGapM": 1.9995436548934176,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P3",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.011,
+          "capacityM3s": 0.01639922008282566,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-allowance",
+          "conservativeGapM": 0.3900054995875344,
+          "minimumGapM": 0.15,
+          "clearanceSource": "Public synthetic clearance threshold; not a code requirement"
+        },
+        {
+          "conditionId": "normal",
+          "pipeId": "P4",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.002,
+          "capacityM3s": 0.016399220082825548,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-allowance",
+          "conservativeGapM": 10.989990164404789,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P1",
+          "levelId": "L4",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.01,
+          "capacityM3s": 0.016239208558861556,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-allowance",
+          "conservativeGapM": 1.9995436548934176,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P2",
+          "levelId": "L3",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.01,
+          "capacityM3s": 0.016239208558861556,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-allowance",
+          "conservativeGapM": 1.9995436548934176,
+          "minimumGapM": null,
+          "clearanceSource": null
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P3",
+          "levelId": "L2",
+          "service": "gravity",
+          "hydraulicStatus": "capacity-exceeded",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.02,
+          "capacityM3s": 0.01639922008282566,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-allowance",
+          "conservativeGapM": 0.3900054995875344,
+          "minimumGapM": 0.15,
+          "clearanceSource": "Public synthetic clearance threshold; not a code requirement"
+        },
+        {
+          "conditionId": "peak",
+          "pipeId": "P4",
+          "levelId": "L1",
+          "service": "gravity",
+          "hydraulicStatus": "solved",
+          "topologyStatus": "mapped",
+          "demandM3s": 0.002,
+          "capacityM3s": 0.016399220082825548,
+          "hydraulicIssues": [],
+          "otherId": "D1",
+          "status": "blocked-allowance",
+          "conservativeGapM": 10.989990164404789,
+          "minimumGapM": null,
+          "clearanceSource": null
+        }
+      ],
+      "conditions": [
+        {
+          "conditionId": "normal",
+          "expectedDrainageRows": 4,
+          "representedPipeCount": 4,
+          "comparedPairs": 4,
+          "declaredGapSatisfiedPairs": 0,
+          "potentialPairs": 0,
+          "unresolvedRows": 4,
+          "hydraulicCapacityExceededPipeIds": []
+        },
+        {
+          "conditionId": "peak",
+          "expectedDrainageRows": 4,
+          "representedPipeCount": 4,
+          "comparedPairs": 4,
+          "declaredGapSatisfiedPairs": 0,
+          "potentialPairs": 0,
+          "unresolvedRows": 4,
+          "hydraulicCapacityExceededPipeIds": [
+            "P3"
           ]
         }
       ],
