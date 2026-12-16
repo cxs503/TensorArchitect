@@ -23,6 +23,34 @@ export function boundProportionalBiaxialDemand(section,demand){
  return {caps,componentUpperFactors:Object.fromEntries(keys.map((k,i)=>[k,ratios[i]])),upperFactor,necessaryBoundExceeded:outside,engineeringApproved:false,limitations:['Necessary stress-cap bounds for proportional N/Mx/My along this exact demand ray; not sufficient for feasibility, not a safety factor, not an ultimate interaction surface or code check. Null factor denotes zero demand or floating-point overflow. Numerical roundoff margin applied to exceedance only.']};
 }
 
+
+/** Discrete admissible witnesses along one exact simultaneous demand ray.
+ *  Failed trials are unknown, not infeasible; no monotonicity or ultimate-capacity claim.
+ */
+export async function probeProportionalBiaxialDemand(input,factors=[1,1.25]){
+ if(!Array.isArray(factors)||factors.length<1||factors.length>8||factors[0]!==1)throw new RangeError('Ray factors must start at one');
+ factors=factors.map((v,i)=>finite(v,'ray factor '+i,1,4));
+ if(factors.some((v,i)=>i&&v<=factors[i-1]))throw new RangeError('Ray factors must strictly increase');
+ const request=structuredClone(input);
+ const baseResult=await solveRcBiaxialDemand(request);
+ const {section,demand}=request,keys=['axialKN','momentXKNm','momentYKNm'];
+ const stressBound=boundProportionalBiaxialDemand(section,demand);
+ const zeroDemand=keys.every(k=>demand[k]===0);
+ const trials=[];
+ let largestDemonstratedFactor=!zeroDemand&&baseResult.converged?1:null;
+ if(baseResult.converged&&stressBound.necessaryBoundExceeded)throw new Error('Equilibrium contradicts necessary stress bound');
+ if(!zeroDemand)for(const factor of factors.slice(1)){
+  const scaled={...demand};
+  for(const k of keys)scaled[k]=finite(demand[k]*factor,k,-1e12,1e12);
+  const bound=boundProportionalBiaxialDemand(section,scaled);
+  if(bound.necessaryBoundExceeded){trials.push({factor,status:'excluded-by-necessary-bound',demand:scaled,stressBound:bound,result:null});continue;}
+  const result=await solveRcBiaxialDemand({...request,demand:scaled});
+  if(result.converged)largestDemonstratedFactor=factor;
+  trials.push({factor,status:result.converged?'admissible-equilibrium-witness':'equilibrium-not-demonstrated',demand:scaled,stressBound:bound,result});
+ }
+ return {baseResult,zeroDemand,factors,stressBound,largestDemonstratedFactor,trials,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Largest demonstrated discrete trial factor only; not ultimate resistance, design reserve factor, or proof of intervening loads. Zero demand has no meaningful ray factor. No drawing or quantity release.']};
+}
+
 export async function diagnoseReviewedCoupledBiaxial(reviewed,current,input){
  const candidate=await buildReviewedCoupledLongitudinalCandidate(reviewed,current,input);
  const check=candidate.sectionCheck;
@@ -34,8 +62,8 @@ export async function diagnoseReviewedCoupledBiaxial(reviewed,current,input){
  for(const v of check.actions){
   const {My,Mz}=v.frameActionsSI;
   const demand={axialKN:v.axialKN,momentXKNm:(a*Mz+b*My)/1000||0,momentYKNm:(c*Mz+d*My)/1000||0,source:'Reviewed '+v.combinationId+' '+v.end+' '+v.nodeId};
-  const result=await solveRcBiaxialDemand({format:'tensorarchitect-rc-biaxial-demand',schemaVersion:1,memberId:check.memberId,objectId:check.objectId,sourceResultSHA256:check.sourceResultSHA256,section,demand});
-  actions.push({id:v.id,combinationId:v.combinationId,end:v.end,nodeId:v.nodeId,frameActionsSI:v.frameActionsSI,demand,stressBound:boundProportionalBiaxialDemand(section,demand),result});
+  const {baseResult:result,stressBound,...rayProbe}=await probeProportionalBiaxialDemand({format:'tensorarchitect-rc-biaxial-demand',schemaVersion:1,memberId:check.memberId,objectId:check.objectId,sourceResultSHA256:check.sourceResultSHA256,section,demand});
+  actions.push({id:v.id,combinationId:v.combinationId,end:v.end,nodeId:v.nodeId,frameActionsSI:v.frameActionsSI,demand,stressBound,result,rayProbe});
  }
  const binding={memberId:check.memberId,objectId:check.objectId,sourceRevision:check.sourceRevision,projectSHA256:check.projectSHA256,sourceResultSHA256:check.sourceResultSHA256,candidateInputSHA256:candidate.candidateInputSHA256,sectionSHA256:await hashJSON(section),actionSHA256:await hashJSON(actions)};
  return {format:'tensorarchitect-reviewed-coupled-biaxial-diagnostic',schemaVersion:1,binding,bindingSHA256:await hashJSON(binding),section,actions,witnessCount:actions.filter(v=>v.result.converged).length,actionCount:actions.length,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Discrete equilibrium with equal-area square steel patches at circular bar centroids; not a capacity surface, continuous interval proof, code check, geometry acceptance or release. No inference of infeasibility from failed inversion. Existing drawing and quantity gates unchanged.']};

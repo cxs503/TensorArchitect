@@ -451,3 +451,29 @@ test('biaxial stress caps bound independent forward fields and reject impossible
  const changed=structuredClone(section);changed.patches[0].widthMm=10;
  near(boundProportionalBiaxialDemand(changed,{axialKN:-400,momentXKNm:0,momentYKNm:0}).upperFactor,.6);
 });
+
+
+import {probeProportionalBiaxialDemand} from '../../dist/core/structural-detailing/rc-reviewed-coupled-biaxial.js';
+test('proportional biaxial probes demonstrate discrete witnesses without releasing blocked designs',async()=>{
+ const section={widthMm:400,depthMm:500,source:'synthetic',concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0033,source:'synthetic'},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.02,source:'synthetic'},patches:[{id:'a',xMm:-100,yMm:-170,widthMm:20,depthMm:20,source:'synthetic'},{id:'b',xMm:100,yMm:170,widthMm:20,depthMm:20,source:'synthetic'}]};
+ const input={format:'tensorarchitect-rc-biaxial-demand',schemaVersion:1,memberId:'synthetic',objectId:'synthetic',sourceResultSHA256:'a'.repeat(64),section,demand:{axialKN:-200,momentXKNm:0,momentYKNm:0,source:'synthetic analytical tension'}};
+ const near=(a,b)=>assert.ok(Math.abs(a-b)<=1e-7*Math.max(1,Math.abs(b)));
+ const r=await probeProportionalBiaxialDemand(input,[1,1.25,1.5,2]);
+ assert.equal(r.baseResult.converged,true);near(r.baseResult.witness.strain.center,-.00125);
+ assert.equal(r.largestDemonstratedFactor,1.5);near(r.stressBound.upperFactor,1.6);
+ assert.equal(r.trials[2].status,'excluded-by-necessary-bound');assert.equal(r.trials[2].result,null);
+ for(const t of r.trials.slice(0,2)){assert.equal(t.result.converged,true);near(t.result.witness.strain.center,-.00125*t.factor);assert.equal(t.result.engineeringApproved,false);}
+ const changed=structuredClone(input);changed.section.patches.forEach(p=>p.widthMm=15);
+ const c=await probeProportionalBiaxialDemand(changed,[1,1.25,1.5,2]);near(c.stressBound.upperFactor,1.2);assert.equal(c.largestDemonstratedFactor,1);assert.equal(c.trials[0].status,'excluded-by-necessary-bound');
+ assert.notEqual(c.baseResult.inputSHA256,r.baseResult.inputSHA256);
+ const zero=structuredClone(input);zero.demand.axialKN=0;
+ const z=await probeProportionalBiaxialDemand(zero);assert.equal(z.zeroDemand,true);assert.equal(z.largestDemonstratedFactor,null);assert.equal(z.trials.length,0);
+ const w=boundForward({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section,strain:{center:.0004,gradientXPerMm:.000001,gradientYPerMm:-.000001,source:'synthetic prescribed field'}});
+ const biax=structuredClone(input);Object.assign(biax.demand,{axialKN:w.axialKN/1.25,momentXKNm:w.momentXKNm/1.25,momentYKNm:w.momentYKNm/1.25});
+ const b=await probeProportionalBiaxialDemand(biax);assert.equal(b.largestDemonstratedFactor,1.25);
+ const trial=b.trials[0];assert.equal(trial.result.converged,true);
+ for(const k of ['axialKN','momentXKNm','momentYKNm'])near(trial.result.witness[k],w[k]);
+ assert.equal(b.engineeringApproved,false);assert.equal(b.readyForConstruction,false);
+ for(const factors of [[],[1,1],[1,0.5],[1,5],[1,NaN],[1,'2'],[2]])await assert.rejects(()=>probeProportionalBiaxialDemand(input,factors));
+ console.log('Discrete ray witnesses',JSON.stringify({original:{max:r.largestDemonstratedFactor,upper:r.stressBound.upperFactor,trialStatuses:r.trials.map(t=>t.status)},modified:{max:c.largestDemonstratedFactor,upper:c.stressBound.upperFactor},biaxial:{factor:b.largestDemonstratedFactor,residual:trial.result.maxScaledResidual,demand:trial.demand},zero:z.zeroDemand}));
+});
