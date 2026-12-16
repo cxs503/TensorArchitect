@@ -362,3 +362,41 @@ const verifyPhysicalCircleStress=async function(assert,evaluate,prepare,solve){
  console.log('Physical circular stress integration evidence',JSON.stringify(evidence));return evidence;
 };
 test('physical circular steel and displaced concrete integration with demand inversion',()=>verifyPhysicalCircleStress(assert,evaluateCircularGeometryStrain,prepareRcBiaxialCircularBars,solvePhysicalCircleDemand));
+
+import {buildReviewedFloorSourceBiaxialPreview} from '../../dist/core/structural-detailing/rc-floor-source-biaxial-preview.js';
+test('four-storey physical biaxial review-only previews, source axes, revision and failure isolation',async()=>{
+ const evidence=[];let previous;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment}=await fixture(height,revision,span,diameter);
+  engineering.loadCases[0].memberLoads[0].forcePerLength=[100,200,-1000];
+  const r=await runReviewedFloorFrame(workspace,review,engineering),expectedCalculationSHA256=await hashJSON(r.calculation);
+  const all=r.audit.members.map(m=>({...structuredClone(assignment),memberId:m.id,objectId:m.objectId,expectedCalculationSHA256}));
+  const run=a=>buildReviewedFloorSourceBiaxialPreview(workspace,review,engineering,a);
+  const q=await run(all);assert.deepEqual(q.counts,{sourceMembers:13,editable:13});assert.equal(q.files.length,27);
+  for(const k of ['fullLengthVerified','engineeringApproved','regulatoryComplianceChecked','readyForConstruction','quantityRelease'])assert.equal(q[k],false);
+  assert.equal(q.reviewOnly,true);assert.equal(q.members.flatMap(m=>m.childIds).length,14);
+  let actualMass=0,referenceMass=0;
+  for(const m of q.members){
+   const source=r.audit.members.find(v=>v.id===m.memberId),from=r.audit.nodes.find(v=>v.id===source.from).position,to=r.audit.nodes.find(v=>v.id===source.to).position;
+   const delta=to.map((v,j)=>v-from[j]),length=Math.hypot(...delta)*1000;
+   assert.equal(m.calculationStatus,'discrete-witnesses');assert.equal(m.geometry.solids.length,4);assert.equal(m.fileRefs.length,2);close(m.geometry.lengthMm,length);
+   const expected=4*Math.PI*diameter**2/4*(length-80)*7850/1e9;close(m.geometry.totalMassKg,expected);actualMass+=m.geometry.totalMassKg;referenceMass+=expected;
+   for(const b of m.geometry.solids)for(let j=0;j<3;j++)close(b.endMm[j]-b.startMm[j],delta[j]*1000*(length-80)/length);
+   assert.equal(await hashJSON(m.geometry),m.binding.geometrySHA256);assert.equal(await hashJSON(m.binding),m.bindingSHA256);
+  }
+  const b2=q.members.find(m=>m.objectId==='B2');assert.equal(b2.childIds.length,2);close(b2.geometry.lengthMm,span*1000);
+  for(const f of q.files){assert.equal(await sha256(f.content),f.sha256);if(f.name.endsWith('.dxf'))assert.ok(f.content.includes('REVIEW ONLY SHA256'));}
+  assert.equal(await hashJSON(q.binding),q.bindingSHA256);assert.equal(await hashJSON(JSON.parse(q.files.at(-1).content).coverage),q.binding.coverageSHA256);
+  assert.ok(!q.files.some(f=>/schedule|\.ifc$/.test(f.name)));
+  const bad=all.map(a=>structuredClone(a));bad.find(a=>a.objectId==='B2').geometry.sideCoverMm=100;delete bad.find(a=>a.objectId==='B3').geometry;
+  const p=await run(bad);assert.equal(p.counts.editable,11);assert.equal(p.files.length,23);
+  for(const [id,status] of [['B2','blocked-preview-geometry'],['B3','missing-preview-geometry']]){const m=p.members.find(v=>v.objectId===id);assert.equal(m.status,status);assert.equal(m.geometry,null);assert.equal(m.fileRefs.length,0);}
+  assert.deepEqual(p.members.find(m=>m.objectId==='B1').geometry,q.members.find(m=>m.objectId==='B1').geometry);
+  const invalid=structuredClone(all.find(a=>a.objectId==='B2'));invalid.section.widthMm=350;
+  const blocked=await run([invalid]);assert.equal(blocked.counts.editable,0);assert.equal(blocked.files.length,1);assert.equal(blocked.members.find(m=>m.objectId==='B2').status,'blocked-section-mapping');
+  if(previous)await assert.rejects(()=>run(previous),/Stale/);previous=all;
+  if(process.env.TA_BIAXIAL_PREVIEW_DIR){for(const f of q.files){const path=join(process.env.TA_BIAXIAL_PREVIEW_DIR,String(revision),f.name);await mkdir(join(path,'..'),{recursive:true});await writeFile(path,f.content);}}
+  evidence.push({revision,span,counts:q.counts,actualMass,referenceMass,files:q.files.length,blockedPreview:p.counts.editable,splitChildren:b2.childIds.length});
+ }
+ console.log('Biaxial review-only preview evidence',JSON.stringify(evidence));
+});
