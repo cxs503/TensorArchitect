@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {drainageCoordinationCSV} from '../../dist/core/plumbing/drainage-coordination-handoff.js';
 import {composeDrainageReview} from '../../dist/core/plumbing/drainage-review-package.js';
 import {assessDrainageContinuity} from '../../dist/core/plumbing/drainage-flow-continuity.js';
 import {assessCrossService} from '../../dist/core/hvac/cross-service-envelope.js';
@@ -37,3 +38,59 @@ function runChecks(compose,continuity,cross,evidence,check){
  return {a,b,c,cuts};
 }
 test('same-model drainage profile, mesh section and clearance review register',()=>runChecks(composeDrainageReview,assessDrainageContinuity,assessCrossService,evidence,(ok,label)=>assert.ok(ok,label)));
+
+function parseReceivingCSV(s){
+ if(!s.startsWith('\ufeff'))throw Error('BOM missing');
+ const rows=[];let p=1;
+ while(p<s.length){
+  const row=[];
+  while(true){
+   if(s[p++]!=='"')throw Error('opening quote missing');
+   let cell='';
+   for(;;){
+    if(p>=s.length)throw Error('unterminated cell');
+    const c=s[p++];
+    if(c!=='"'){cell+=c;continue}
+    if(s[p]==='"'){cell+='"';p++;continue}
+    break;
+   }
+   row.push(cell);
+   if(s[p]===','){p++;continue}
+   if(s.slice(p,p+2)!=='\r\n')throw Error('invalid row ending');
+   p+=2;break;
+  }
+  rows.push(row);
+ }
+ return rows;
+}
+function checkReceivingArchive(before,after,receipt,make,check){
+ check(before.syntheticOnly===true&&before.referenceDigestsOnly===true&&after.syntheticOnly===true&&after.referenceDigestsOnly===true,'reference-only status retained');
+ check(before.files.length===10&&after.files.length===10,'complete ten-file archive');
+ check(before.files.every((f,i)=>f.name===after.files[i].name&&f.mime===after.files[i].mime),'file identity and order retained');
+ const old=before.files.find(f=>f.name==='clearance-pairs.csv'),fixed=after.files.find(f=>f.name===old.name);
+ check(after.files.filter(f=>f.name!==old.name).every(f=>f.content===before.files.find(g=>g.name===f.name).content),'nine unaffected files byte-identical');
+ check(fixed.content===make(receipt),'actual fixed producer regeneration');
+ const b=parseReceivingCSV(old.content),c=parseReceivingCSV(fixed.content);
+ check(b.length===9&&c.length===9&&b.every(row=>row.length===18)&&c.every(row=>row.length===18),'eight rows and 18 columns retained');
+ const col=b[0].indexOf('conditionId'),pipe=b[0].indexOf('pipeId');
+ check(col===4&&pipe===5,'identity columns');
+ let changed=0;
+ for(let i=0;i<b.length;i++)for(let j=0;j<b[i].length;j++){
+  if(b[i][j]===c[i][j])continue;
+  if(i===0||j!==col||b[i][j]!=="'normal"||c[i][j]!=='normal')throw Error('unexpected cell change '+i+':'+j);
+  changed++;
+ }
+ check(changed===4,'exactly four historic condition IDs corrected');
+ check(c.slice(1).every((row,i)=>row[col]===receipt.rows[i].conditionId&&row[pipe]===receipt.rows[i].pipeId),'raw receipt IDs round-trip');
+ const register=parseReceivingCSV(after.files.find(f=>f.name==='pipe-review-register.csv').content),condition=register[0].indexOf('conditionId'),pipeId=register[0].indexOf('pipeId');
+ const keys=new Set(register.slice(1).map(row=>JSON.stringify([row[condition],row[pipeId]])));
+ check(keys.size===8&&c.slice(1).every(row=>keys.has(JSON.stringify([row[col],row[pipe]]))),'all eight corrected identities join actual pipe register');
+ return changed;
+}
+
+test('versioned corrected receiving archives preserve all other artifacts and raw join identities',()=>{
+ for(const variant of ['baseline','revised','missing']){
+  const read=stem=>JSON.parse(readFileSync(new URL('../../docs/work-packages/WP-013/'+stem+'.'+variant+'.files.json',import.meta.url),'utf8'));
+  checkReceivingArchive(read('drainage-review-package-20261216'),read('drainage-review-package-receiving-20261217'),evidence[variant],drainageCoordinationCSV,(ok,label)=>assert.ok(ok,variant+': '+label));
+ }
+});
