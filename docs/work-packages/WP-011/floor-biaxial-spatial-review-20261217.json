@@ -1,0 +1,70 @@
+{
+  "workPackage": "WP-011",
+  "date": "2026-12-17",
+  "main": "7c43b779981ad7a1a1f0734fdac688b2857371ed",
+  "parent": "8a9434886ef1a63ca2a705aa2bc113206f3e6917",
+  "reviewOnly": true,
+  "method": "Exact remote dependency bytes, SHA1 Git blob independently verified. Isolated V8 real straight-bar geometry, review-book validation and DXF writer; synthetic preview envelope, not actual frame solution. SHA256 and SHA1 abc vectors checked. Independent Euclidean XY and DXF code-pair counts. No CAD edit/reopen; native Node/root/plan and appended integrated frame regression not executed in this run.",
+  "results": [
+    {
+      "revision": 1,
+      "span": 4000,
+      "height": 3000,
+      "diameter": 20,
+      "sourceMembers": 12,
+      "located": 11,
+      "unlocated": 1,
+      "sheets": 4,
+      "projections": 33,
+      "pointSymbols": 12,
+      "expectedLines": 45,
+      "actualLines": 45,
+      "negatives": 3
+    },
+    {
+      "revision": 2,
+      "span": 5000,
+      "height": 3200,
+      "diameter": 16,
+      "sourceMembers": 12,
+      "located": 11,
+      "unlocated": 1,
+      "sheets": 4,
+      "projections": 33,
+      "pointSymbols": 12,
+      "expectedLines": 45,
+      "actualLines": 45,
+      "negatives": 3
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "dist/core/production-data.js",
+      "sha": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+    },
+    {
+      "path": "dist/core/production-drawings.js",
+      "sha": "9c5fe18ef18f1bddd875b49d781c80e2d3adbabf"
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-longitudinal-bar-solids.js",
+      "sha": "3c49d2b4817fa5b8901c1c6a280c60c8175d5d6b"
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-floor-biaxial-review-book.js",
+      "sha": "9d910c7e639bff694f896e984fe7537fe05d5e8a"
+    }
+  ],
+  "previousCI": {
+    "id": 49867799787,
+    "platformPlan": "failed; 8 unrelated paths with stale event base",
+    "verify": "skipped"
+  },
+  "mainCI": {
+    "id": 49877099307,
+    "conclusion": "success"
+  },
+  "limits": [
+    "No actual commission data, continuous capacity, construction approval, quantity, IFC, shared registration, merge or deploy."
+  ]
+}

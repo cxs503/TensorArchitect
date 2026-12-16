@@ -427,3 +427,42 @@ test('four-storey review book groups actual physical previews by source level an
   previous=preview.bindingSHA256;
  }
 });
+
+import {buildFloorBiaxialSpatialReview} from '../../dist/core/structural-detailing/rc-floor-biaxial-spatial-review.js';
+test('four-storey spatial review keeps actual world XYZ, projected axes and blocked coverage across revisions',async()=>{
+ let previous;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment}=await fixture(height,revision,span,diameter);
+  engineering.loadCases[0].memberLoads[0].forcePerLength=[100,200,-1000];
+  const r=await runReviewedFloorFrame(workspace,review,engineering),expectedCalculationSHA256=await hashJSON(r.calculation);
+  const all=r.audit.members.map(m=>({...structuredClone(assignment),memberId:m.id,objectId:m.objectId,expectedCalculationSHA256}));
+  delete all.find(a=>a.objectId==='B3').geometry;
+  const p=await buildReviewedFloorSourceBiaxialPreview(workspace,review,engineering,all),q=await buildFloorBiaxialSpatialReview(p,p.bindingSHA256);
+  assert.equal(q.counts.sourceMembers,13);assert.equal(q.counts.located,12);assert.equal(q.counts.unlocated,1);
+  let pointCount=0;
+  for(const l of q.levels){
+   const f=q.files.find(v=>v.name===l.name);assert.equal(await sha256(f.content),l.sha256);assert.ok(f.content.includes('WORLD XY mm 1:1'));
+   let lines=0;
+   for(const e of l.entries){
+    const m=p.members.find(v=>v.memberId===e.memberId);
+    assert.equal(m.levelId,l.levelId);
+    if(!m.geometry){assert.equal(e.axis,null);assert.equal(e.bars.length,0);continue;}
+    const source=r.audit.members.find(v=>v.id===e.memberId);
+    assert.deepEqual(e.axis.startMm,r.audit.nodes.find(v=>v.id===source.from).position.map(x=>x*1000));
+    assert.deepEqual(e.axis.endMm,r.audit.nodes.find(v=>v.id===source.to).position.map(x=>x*1000));
+    for(const [v,a,b] of [[e.axis,m.geometry.originMm,m.geometry.endMm],...e.bars.map((v,i)=>[v,m.geometry.solids[i].startMm,m.geometry.solids[i].endMm])]){
+     assert.deepEqual(v.startMm,a);assert.deepEqual(v.endMm,b);
+     close(v.lengthXYMm,Math.sqrt((b[0]-a[0])**2+(b[1]-a[1])**2));
+     if(v.kind==='point-symbol'){pointCount++;lines+=2;}else lines++;
+    }
+   }
+   assert.equal(f.content.match(/\n0\nLINE\n/g)?.length??0,lines);
+  }
+  assert.ok(pointCount>0);assert.equal(q.readyForConstruction,false);assert.equal(q.quantityRelease,false);
+  assert.equal(await hashJSON(q.levels),q.binding.levelsSHA256);
+  const tampered=structuredClone(p);tampered.files[0].content+='x';
+  await assert.rejects(()=>buildFloorBiaxialSpatialReview(tampered,p.bindingSHA256),/file digest/);
+  if(previous)await assert.rejects(()=>buildFloorBiaxialSpatialReview(p,previous),/Stale/);
+  previous=p.bindingSHA256;
+ }
+});
