@@ -258,6 +258,32 @@ const [model,ifc,out,dxf]=process.argv.slice(1);const p=normalizeBuildingProject
             self.assertIn('Receipt floor object coverage mismatch',stage_verify(sha(staged_out/'source-map.json')).stderr)
             (staged_out/'source-map.json').write_bytes(original_stage);self.assertEqual(stage_verify().returncode,0)
             print('Staged receipt: six newly bound vs six retained; falsely claiming prior objects as newly admitted refused')
+            # Verify the original two actual receipt directories in sequence.
+            def chain(*pairs):
+                return subprocess.run(['node',str(CLI),'--verify-chain',*[str(v) for pair in pairs for v in pair]],cwd=ROOT,capture_output=True,text=True)
+            first=(isolated_out,sha(isolated_out/'source-map.json'));second=(staged_out,stage_hash)
+            checked=chain(first,second);self.assertEqual(checked.returncode,0,checked.stderr)
+            history=json.loads(checked.stdout)
+            self.assertEqual(history['historicallyBoundObjects'],12);self.assertEqual(history['currentAdmissionObjects'],6)
+            self.assertEqual(set(history['historicalObjectIds']),old_ids);self.assertEqual(history['unboundFinalObjectIds'],[])
+            self.assertFalse(history['engineeringApproved']);self.assertFalse(history['originalSourcesRevalidated'])
+            self.assertNotEqual(chain(second,first).returncode,0)
+            self.assertNotEqual(chain(second).returncode,0)
+            self.assertNotEqual(chain(first,(staged_out,'0'*64)).returncode,0)
+            # A self-consistent repinned receipt is not necessarily a continuous chain.
+            modified=json.loads(original_stage);modified['baseProjectSHA256']='0'*64
+            (staged_out/'source-map.json').write_text(json.dumps(modified))
+            self.assertIn('Chain base model SHA256 mismatch',chain(first,(staged_out,sha(staged_out/'source-map.json'))).stderr)
+            # Alter retained editable geometry, then repin the model and map hashes.
+            model_path=staged_out/'model.json';model_bytes=model_path.read_bytes()
+            changed=json.loads(model_bytes);node_row=next(n for n in changed['bim']['authoring']['nodes'] if n['id']=='F1-W0-N0');node_row['x']+=.01
+            model_path.write_text(json.dumps(changed));modified=json.loads(original_stage);modified['modelSHA256']=sha(model_path)
+            next(f for f in modified['files'] if f['name']=='model.json')['sha256']=sha(model_path)
+            (staged_out/'source-map.json').write_text(json.dumps(modified))
+            self.assertIn('Chain retained object changed',chain(first,(staged_out,sha(staged_out/'source-map.json'))).stderr)
+            model_path.write_bytes(model_bytes);(staged_out/'source-map.json').write_bytes(original_stage)
+            self.assertEqual(chain(first,second).returncode,0)
+            print('Receipt chain: 12 historically source-bound IDs, 6 current, reversed/missing/wrong hash/wrong base/changed retained geometry refused')
             for sheet in json.loads((staged_out/'BIM-drawings-index.json').read_text())['sheets']:
                 self.assertFalse(ezdxf.readfile(staged_out/sheet['dxf']).audit().errors)
             self.assertEqual(sha(previous),isolated_map['modelSHA256'])
