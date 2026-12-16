@@ -144,12 +144,12 @@ export async function buildReviewedFloorSourceCageBatch(workspace,review,enginee
  async function appendFile(name,content){const f={name,content,sha256:await sha256(content)};files.push(f);return {name,sha256:f.sha256};}
  for(const [i,row] of straight.members.entries()){
   const {memberId,objectId,childIds,candidate}=row,a=byMember.get(memberId);
-  const out={memberId,objectId,childIds,straightStatus:row.status,straightBindingSHA256:candidate?.bindingSHA256??null,hoopAssignmentSHA256:a?await hashJSON(a):null,status:'blocked-or-missing-straight-reference',reason:null,cage:null,binding:null,bindingSHA256:null,fileRefs:[]};members.push(out);
+  const out={memberId,objectId,childIds,straightStatus:row.status,straightBindingSHA256:candidate?.bindingSHA256??null,hoopAssignmentSHA256:a?await hashJSON(a):null,status:'blocked-or-missing-straight-reference',reason:null,longitudinalGeometry:null,cage:null,binding:null,bindingSHA256:null,fileRefs:[]};members.push(out);
   if(row.status!=='editable-source-straight-bar-reference')continue;
   if(!a){out.status='missing-hoop-assignment';continue;}
   const g=candidate.geometry,c=assembleReviewedClosedCage(g,a.hoops);
   if(c.status!=='nominal-cage-geometry-candidate'){out.status='blocked-hoop-reference';out.reason=c.reason;continue;}
-  out.status='editable-source-ideal-ring-reference';out.cage=c;
+  out.status='editable-source-ideal-ring-reference';out.longitudinalGeometry=g;out.cage=c;
   const entries=[...candidate.schedule.map(v=>({id:v.barId,kind:'straight',stationMm:null,diameterMm:v.diameterMm,lengthMm:v.lengthMm,nominalMassKg:v.nominalMassKg})),...c.schedule.map(v=>({id:v.id,kind:'ideal-ring',stationMm:v.stationMm,diameterMm:v.diameterMm,lengthMm:v.nominalLengthMm,nominalMassKg:v.nominalMassKg}))];
   out.binding={memberId,objectId,sourceRevision:straight.binding.sourceRevision,projectSHA256:straight.binding.projectSHA256,sourceCalculationSHA256:straight.binding.sourceCalculationSHA256,straightBindingSHA256:candidate.bindingSHA256,hoopAssignmentSHA256:out.hoopAssignmentSHA256,cageSHA256:await hashJSON(c),scheduleSHA256:await hashJSON(entries)};
   out.bindingSHA256=await hashJSON(out.binding);
@@ -157,7 +157,7 @@ export async function buildReviewedFloorSourceCageBatch(workspace,review,enginee
   const local=entries.map(v=>({...v,memberId,objectId,bindingSHA256:out.bindingSHA256}));schedule.push(...local);
   for(const [name,content] of [['section.dxf',drawings.sectionDxf],['elevation.dxf',drawings.elevationDxf],['cage-binding.json',JSON.stringify({binding:out.binding,bindingSHA256:out.bindingSHA256,engineeringApproved:false,readyForConstruction:false},null,2)+'\n']])out.fileRefs.push(await appendFile(prefix+name,content));
  }
- const coverage=members.map(({cage,binding,...v})=>v);
+ const coverage=members.map(({longitudinalGeometry,cage,binding,...v})=>v);
  const counts={sourceMembers:members.length,editable:members.filter(v=>v.status==='editable-source-ideal-ring-reference').length,missingHoops:members.filter(v=>v.status==='missing-hoop-assignment').length,blockedHoops:members.filter(v=>v.status==='blocked-hoop-reference').length,blockedOrMissingStraight:members.filter(v=>v.status==='blocked-or-missing-straight-reference').length};
  const binding={...straight.binding,straightBatchSHA256:straight.bindingSHA256,cageCoverageSHA256:await hashJSON(coverage),cageScheduleSHA256:await hashJSON(schedule)};
  const bindingSHA256=await hashJSON(binding),totalNominalMassKg=schedule.reduce((n,v)=>n+v.nominalMassKg,0);
