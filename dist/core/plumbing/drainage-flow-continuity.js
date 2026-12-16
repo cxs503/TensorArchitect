@@ -3,6 +3,7 @@ import {normalizeBuildingProject} from '../building-project.js';
 import {checkJSON,plain,id,hashJSON,csv} from '../production-data.js';
 import {inspectDrainageSegment} from '../project-tasks/gravity-drainage-production.js';
 import {assessDrainageBatch} from './drainage-batch-schedule.js';
+import {exportProductionSheetDXF} from '../production-drawings.js';
 const sourceOK=v=>typeof v==='string'&&v.trim().length>0&&v.length<=1000&&!/[\x00-\x1f\x7f]/.test(v);
 const list=(v,label)=>{if(!Array.isArray(v)||v.length>1800)throw new RangeError(label);return v;};
 const safe=v=>typeof v==='string'&&/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;
@@ -86,4 +87,69 @@ export async function buildDrainageContinuitySchedule(raw,receipt){
  checkJSON(receipt);const current=await buildDrainageContinuity(raw);
  if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered continuity receipt');
  return {association:current.association,nodeCSV:drainageContinuityCSV(current),engineeringApproved:false,readyForConstruction:false};
+}
+
+/** Per-outlet centreline profiles, horizontal distance upstream from outlet.
+ * This is not an invert, hydraulic-grade-line, or installation-clearance drawing.
+ * Use the async replay entry for version-bound delivery. */
+export function drainageContinuityReviewFiles(receipt){
+ const {association,ledgers,batch}=receipt;
+ if(!association||!Array.isArray(ledgers)||!Array.isArray(batch?.conditions))throw new RangeError('invalid continuity receipt');
+ const files=[],index=[],register=[];
+ const cols=['conditionId','outletId','objectId','levelId','from','to','profileStatus','geometryIssue','calculationStatus','issues','upstreamStationM','downstreamStationM','upstreamCenterM','downstreamCenterM','innerDiameterM','slope','demandM3s','capacityM3s'];
+ const finiteOrNull=v=>Number.isFinite(v)?v:null;
+ const fmt=v=>Number.isFinite(v)?Number(v.toFixed(6)).toString():'UNKNOWN';
+ for(const [ci,c] of ledgers.entries()){
+  const bc=batch.conditions.find(x=>x.conditionId===c.conditionId);
+  if(!bc)throw new RangeError('missing condition batch');
+  const rows=new Map(bc.rows.map(r=>[r.objectId,r])),nodes=new Map(c.nodes.map(n=>[n.nodeId,n])),out=new Map(c.pipes.map(p=>[p.from,p])),route=new Map();
+  // Ledger is in topological order; traverse downstream to upstream.
+  for(const n of [...c.nodes].reverse()){
+   if(n.kind==='outlet'){route.set(n.nodeId,{outletId:n.nodeId,stationM:0});continue;}
+   const p=out.get(n.nodeId),d=p&&route.get(p.to),r=p&&rows.get(p.objectId);
+   if(!d||!r)throw new RangeError('missing profile topology or batch row');
+   const valid=!p.geometryIssue&&Number.isFinite(d.stationM)&&Number.isFinite(r.runM)&&r.runM>0&&r.upstreamCenterM?.every(Number.isFinite)&&r.downstreamCenterM?.every(Number.isFinite);
+   route.set(n.nodeId,{outletId:d.outletId,stationM:valid?d.stationM+r.runM:null});
+  }
+  const local=[];
+  for(const p of c.pipes){
+   const r=rows.get(p.objectId),u=route.get(p.from),d=route.get(p.to);
+   if(!u||!d||!r||u.outletId!==d.outletId)throw new RangeError('invalid profile route');
+   local.push({conditionId:c.conditionId,outletId:u.outletId,objectId:p.objectId,levelId:r.levelId,from:p.from,to:p.to,profileStatus:u.stationM===null?'blocked-route':'plotted',geometryIssue:p.geometryIssue,calculationStatus:r.status,issues:r.issues,upstreamStationM:u.stationM,downstreamStationM:d.stationM,upstreamCenterM:r.upstreamCenterM,downstreamCenterM:r.downstreamCenterM,innerDiameterM:finiteOrNull(r.innerDiameterM),slope:finiteOrNull(r.slope),demandM3s:finiteOrNull(p.designDemandM3s),capacityM3s:finiteOrNull(r.capacityM3s)});
+  }
+  const mapped=new Set(c.pipes.map(p=>p.objectId));
+  for(const r of bc.rows)if(!mapped.has(r.objectId))local.push({conditionId:c.conditionId,outletId:null,objectId:r.objectId,levelId:r.levelId,from:null,to:null,profileStatus:'topology-unmapped',geometryIssue:null,calculationStatus:r.status,issues:r.issues,upstreamStationM:null,downstreamStationM:null,upstreamCenterM:null,downstreamCenterM:null,innerDiameterM:null,slope:null,demandM3s:null,capacityM3s:null});
+  register.push(...local);
+  for(const [oi,o] of c.outlets.entries()){
+   if(files.length>=500)throw new RangeError('profile drawing limit exceeded; partition explicit networks');
+   const name='condition-'+(ci+1)+'-outlet-'+(oi+1)+'.dxf',scope=local.filter(r=>r.outletId===o.nodeId),primitives=[];
+   const label=(value,at,layer='TEXT')=>primitives.push({type:'text',value,at,size:100,layer});
+   const node=nodes.get(o.nodeId);if(!node)throw new RangeError('missing outlet node');
+   const origin=[0,node.positionM[2]*1000];
+   primitives.push({type:'circle',center:origin,radius:50,layer:'GEOMETRY'});
+   label('OUTLET '+o.nodeId+' CL Z='+fmt(node.positionM[2])+'m',origin);
+   for(const r of scope.filter(r=>r.profileStatus==='plotted')){
+    const a=[r.upstreamStationM*1000,r.upstreamCenterM[2]*1000],b=[r.downstreamStationM*1000,r.downstreamCenterM[2]*1000];
+    const layer=['solved','dry'].includes(r.calculationStatus)?'SYSTEM':'NOTE';
+    primitives.push({type:'line',a,b,layer});
+    label(r.objectId+' '+r.from+' -> '+r.to+' ID='+fmt(r.innerDiameterM)+'m Q='+fmt(r.demandM3s)+'m3/s '+r.calculationStatus,a,layer);
+   }
+   const plotted=scope.filter(r=>r.profileStatus==='plotted');
+   const base=Math.min(origin[1],...plotted.flatMap(r=>[r.upstreamCenterM[2]*1000,r.downstreamCenterM[2]*1000]))-400;
+   label('1:1 mm centreline; X=horizontal distance upstream from outlet, flow toward X=0',[0,base]);
+   label('Condition '+c.conditionId+'; unplotted '+(scope.length-plotted.length)+'; see pipe CSV; review only',[0,base-150],'NOTE');
+   label('Project '+association.projectSHA256,[0,base-300],'NOTE');
+   label('Input '+association.inputSHA256,[0,base-450],'NOTE');
+   files.push({name,mime:'application/dxf',content:exportProductionSheetDXF({primitives})});
+   index.push({name,conditionId:c.conditionId,outletId:o.nodeId,objectIds:scope.map(r=>r.objectId),plottedObjectIds:plotted.map(r=>r.objectId),unplottedObjectIds:scope.filter(r=>r.profileStatus!=='plotted').map(r=>r.objectId)});
+  }
+ }
+ const value=v=>safe(Array.isArray(v)?v.join(';'):v);
+ files.push({name:'pipe-profile-register.csv',mime:'text/csv',content:csv([['projectSHA256','inputSHA256',...cols],...register.map(r=>[association.projectSHA256,association.inputSHA256,...cols.map(k=>value(r[k]))])])});
+ return {association,files,index,register,engineeringApproved:false,readyForConstruction:false,limitations:['Branch profiles share distance-to-outlet axis; overlapping branches are possible, not a physical section cut. No invert, hydraulic grade line, actual outlet boundary, fittings, vent or installation approval. Geometry-invalid routes are not plotted; missing demand may retain geometrically valid centreline with UNKNOWN label.']};
+}
+export async function buildDrainageContinuityReviewFiles(raw,receipt){
+ checkJSON(receipt);const current=await buildDrainageContinuity(raw);
+ if(await hashJSON(current)!==await hashJSON(receipt))throw new RangeError('stale or altered continuity receipt');
+ return drainageContinuityReviewFiles(current);
 }

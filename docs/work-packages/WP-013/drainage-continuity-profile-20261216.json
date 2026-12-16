@@ -1,0 +1,1329 @@
+{
+  "date": "2026-12-16",
+  "base": "82795e4ed119bc0fa436d2be17856e965d4f25c2",
+  "priorHead": "ffb0515e1be883d987cba12ef20793367f596b15",
+  "mainAtClaim": "c889bab0eebf0f502ea090a31bcd192bb3401958",
+  "syntheticOnly": true,
+  "method": "Actual fixed-head JavaScript functions executed in isolated V8, stripped static imports and injected actual fetched dependencies; no normalized async SHA or Node root run. Native DXF readback via independent group-code parser.",
+  "assertions": {
+    "prior": 20,
+    "profile": 19
+  },
+  "fixture": {
+    "project": {
+      "buildings": [
+        {
+          "id": "B",
+          "x": 10,
+          "y": 20
+        }
+      ],
+      "levels": [
+        {
+          "id": "L1",
+          "buildingId": "B",
+          "elevation": 0
+        },
+        {
+          "id": "L2",
+          "buildingId": "B",
+          "elevation": 3.6
+        },
+        {
+          "id": "L3",
+          "buildingId": "B",
+          "elevation": 7.2
+        },
+        {
+          "id": "L4",
+          "buildingId": "B",
+          "elevation": 10.8
+        }
+      ],
+      "bim": {
+        "systems": [
+          {
+            "id": "D",
+            "discipline": "plumbing"
+          }
+        ],
+        "elements": [
+          {
+            "id": "P1",
+            "levelId": "L4",
+            "systemId": "D",
+            "category": "pipe",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0,
+                0.09999999999999964
+              ],
+              "end": [
+                10,
+                2,
+                0
+              ],
+              "diameter": 0.22,
+              "wallThickness": 0.01
+            }
+          },
+          {
+            "id": "P2",
+            "levelId": "L3",
+            "systemId": "D",
+            "category": "pipe",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                4,
+                3.7
+              ],
+              "end": [
+                10,
+                2,
+                3.6000000000000005
+              ],
+              "diameter": 0.22,
+              "wallThickness": 0.01
+            }
+          },
+          {
+            "id": "P3",
+            "levelId": "L2",
+            "systemId": "D",
+            "category": "pipe",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                10,
+                2,
+                7.200000000000001
+              ],
+              "end": [
+                20,
+                2,
+                7.1
+              ],
+              "diameter": 0.22,
+              "wallThickness": 0.01
+            }
+          },
+          {
+            "id": "P4",
+            "levelId": "L1",
+            "systemId": "D",
+            "category": "pipe",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                10,
+                3.7
+              ],
+              "end": [
+                10,
+                10,
+                3.6
+              ],
+              "diameter": 0.22,
+              "wallThickness": 0.01
+            }
+          }
+        ]
+      }
+    },
+    "topology": {
+      "source": "Public synthetic assumptions, not engineering acceptance",
+      "endpointToleranceM": 0.000001,
+      "nodes": [
+        {
+          "nodeId": "A",
+          "positionM": [
+            10,
+            20,
+            10.9
+          ],
+          "buildingId": "B",
+          "kind": "junction",
+          "source": "Public synthetic assumptions, not engineering acceptance"
+        },
+        {
+          "nodeId": "B",
+          "positionM": [
+            10,
+            24,
+            10.9
+          ],
+          "buildingId": "B",
+          "kind": "junction",
+          "source": "Public synthetic assumptions, not engineering acceptance"
+        },
+        {
+          "nodeId": "J",
+          "positionM": [
+            20,
+            22,
+            10.8
+          ],
+          "buildingId": "B",
+          "kind": "junction",
+          "source": "Public synthetic assumptions, not engineering acceptance"
+        },
+        {
+          "nodeId": "O",
+          "positionM": [
+            30,
+            22,
+            10.7
+          ],
+          "buildingId": "B",
+          "kind": "outlet",
+          "source": "Public synthetic assumptions, not engineering acceptance"
+        },
+        {
+          "nodeId": "C",
+          "positionM": [
+            10,
+            30,
+            3.7
+          ],
+          "buildingId": "B",
+          "kind": "junction",
+          "source": "Public synthetic assumptions, not engineering acceptance"
+        },
+        {
+          "nodeId": "P",
+          "positionM": [
+            20,
+            30,
+            3.6
+          ],
+          "buildingId": "B",
+          "kind": "outlet",
+          "source": "Public synthetic assumptions, not engineering acceptance"
+        }
+      ],
+      "pipes": [
+        {
+          "objectId": "P1",
+          "from": "A",
+          "to": "J",
+          "direction": "start-to-end",
+          "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+          "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+        },
+        {
+          "objectId": "P2",
+          "from": "B",
+          "to": "J",
+          "direction": "start-to-end",
+          "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+          "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+        },
+        {
+          "objectId": "P3",
+          "from": "J",
+          "to": "O",
+          "direction": "start-to-end",
+          "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+          "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+        },
+        {
+          "objectId": "P4",
+          "from": "C",
+          "to": "P",
+          "direction": "start-to-end",
+          "geometrySource": "Public synthetic assumptions, not engineering acceptance",
+          "serviceSource": "Public synthetic assumptions, not engineering acceptance"
+        }
+      ]
+    },
+    "conditions": [
+      {
+        "conditionId": "normal",
+        "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+        "inflows": [
+          {
+            "nodeId": "A",
+            "flowM3s": 0.005,
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "B",
+            "flowM3s": 0.006,
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "J",
+            "flowM3s": 0,
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "O",
+            "flowM3s": 0,
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "C",
+            "flowM3s": 0.002,
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "P",
+            "flowM3s": 0,
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          }
+        ],
+        "hydraulics": [
+          {
+            "objectId": "P1",
+            "manningN": 0.013,
+            "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+            "maxFillRatio": 0.5,
+            "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P2",
+            "manningN": 0.013,
+            "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+            "maxFillRatio": 0.5,
+            "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P3",
+            "manningN": 0.013,
+            "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+            "maxFillRatio": 0.5,
+            "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P4",
+            "manningN": 0.013,
+            "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+            "maxFillRatio": 0.5,
+            "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+          }
+        ]
+      },
+      {
+        "conditionId": "peak",
+        "conditionSource": "Public synthetic assumptions, not engineering acceptance",
+        "inflows": [
+          {
+            "nodeId": "A",
+            "flowM3s": 0.01,
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "B",
+            "flowM3s": 0.01,
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "J",
+            "flowM3s": 0,
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "O",
+            "flowM3s": 0,
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "C",
+            "flowM3s": 0.002,
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "nodeId": "P",
+            "flowM3s": 0,
+            "source": "Public synthetic assumptions, not engineering acceptance"
+          }
+        ],
+        "hydraulics": [
+          {
+            "objectId": "P1",
+            "manningN": 0.013,
+            "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+            "maxFillRatio": 0.5,
+            "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P2",
+            "manningN": 0.013,
+            "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+            "maxFillRatio": 0.5,
+            "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P3",
+            "manningN": 0.013,
+            "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+            "maxFillRatio": 0.5,
+            "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+          },
+          {
+            "objectId": "P4",
+            "manningN": 0.013,
+            "roughnessSource": "Public synthetic assumptions, not engineering acceptance",
+            "maxFillRatio": 0.5,
+            "fillLimitSource": "Public synthetic assumptions, not engineering acceptance"
+          }
+        ]
+      }
+    ]
+  },
+  "results": {
+    "baseline": {
+      "index": [
+        {
+          "name": "condition-1-outlet-1.dxf",
+          "conditionId": "normal",
+          "outletId": "P",
+          "objectIds": [
+            "P4"
+          ],
+          "plottedObjectIds": [
+            "P4"
+          ],
+          "unplottedObjectIds": []
+        },
+        {
+          "name": "condition-1-outlet-2.dxf",
+          "conditionId": "normal",
+          "outletId": "O",
+          "objectIds": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "plottedObjectIds": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "unplottedObjectIds": []
+        },
+        {
+          "name": "condition-2-outlet-1.dxf",
+          "conditionId": "peak",
+          "outletId": "P",
+          "objectIds": [
+            "P4"
+          ],
+          "plottedObjectIds": [
+            "P4"
+          ],
+          "unplottedObjectIds": []
+        },
+        {
+          "name": "condition-2-outlet-2.dxf",
+          "conditionId": "peak",
+          "outletId": "O",
+          "objectIds": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "plottedObjectIds": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "unplottedObjectIds": []
+        }
+      ],
+      "register": [
+        {
+          "conditionId": "normal",
+          "outletId": "O",
+          "objectId": "P1",
+          "levelId": "L4",
+          "from": "A",
+          "to": "J",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 20.198039027185573,
+          "downstreamStationM": 10,
+          "upstreamCenterM": [
+            10,
+            20,
+            10.9
+          ],
+          "downstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.009805806756909166,
+          "demandM3s": 0.005,
+          "capacityM3s": 0.016239208558861556
+        },
+        {
+          "conditionId": "normal",
+          "outletId": "O",
+          "objectId": "P2",
+          "levelId": "L3",
+          "from": "B",
+          "to": "J",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 20.198039027185573,
+          "downstreamStationM": 10,
+          "upstreamCenterM": [
+            10,
+            24,
+            10.9
+          ],
+          "downstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.009805806756909166,
+          "demandM3s": 0.006,
+          "capacityM3s": 0.016239208558861556
+        },
+        {
+          "conditionId": "normal",
+          "outletId": "P",
+          "objectId": "P4",
+          "levelId": "L1",
+          "from": "C",
+          "to": "P",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 10,
+          "downstreamStationM": 0,
+          "upstreamCenterM": [
+            10,
+            30,
+            3.7
+          ],
+          "downstreamCenterM": [
+            20,
+            30,
+            3.6
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.010000000000000009,
+          "demandM3s": 0.002,
+          "capacityM3s": 0.016399220082825548
+        },
+        {
+          "conditionId": "normal",
+          "outletId": "O",
+          "objectId": "P3",
+          "levelId": "L2",
+          "from": "J",
+          "to": "O",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 10,
+          "downstreamStationM": 0,
+          "upstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "downstreamCenterM": [
+            30,
+            22,
+            10.7
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.010000000000000142,
+          "demandM3s": 0.011,
+          "capacityM3s": 0.01639922008282566
+        },
+        {
+          "conditionId": "peak",
+          "outletId": "O",
+          "objectId": "P1",
+          "levelId": "L4",
+          "from": "A",
+          "to": "J",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 20.198039027185573,
+          "downstreamStationM": 10,
+          "upstreamCenterM": [
+            10,
+            20,
+            10.9
+          ],
+          "downstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.009805806756909166,
+          "demandM3s": 0.01,
+          "capacityM3s": 0.016239208558861556
+        },
+        {
+          "conditionId": "peak",
+          "outletId": "O",
+          "objectId": "P2",
+          "levelId": "L3",
+          "from": "B",
+          "to": "J",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 20.198039027185573,
+          "downstreamStationM": 10,
+          "upstreamCenterM": [
+            10,
+            24,
+            10.9
+          ],
+          "downstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.009805806756909166,
+          "demandM3s": 0.01,
+          "capacityM3s": 0.016239208558861556
+        },
+        {
+          "conditionId": "peak",
+          "outletId": "P",
+          "objectId": "P4",
+          "levelId": "L1",
+          "from": "C",
+          "to": "P",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 10,
+          "downstreamStationM": 0,
+          "upstreamCenterM": [
+            10,
+            30,
+            3.7
+          ],
+          "downstreamCenterM": [
+            20,
+            30,
+            3.6
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.010000000000000009,
+          "demandM3s": 0.002,
+          "capacityM3s": 0.016399220082825548
+        },
+        {
+          "conditionId": "peak",
+          "outletId": "O",
+          "objectId": "P3",
+          "levelId": "L2",
+          "from": "J",
+          "to": "O",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "capacity-exceeded",
+          "issues": [],
+          "upstreamStationM": 10,
+          "downstreamStationM": 0,
+          "upstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "downstreamCenterM": [
+            30,
+            22,
+            10.7
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.010000000000000142,
+          "demandM3s": 0.02,
+          "capacityM3s": 0.01639922008282566
+        }
+      ],
+      "files": [
+        {
+          "name": "condition-1-outlet-1.dxf",
+          "bytes": 1518
+        },
+        {
+          "name": "condition-1-outlet-2.dxf",
+          "bytes": 1899
+        },
+        {
+          "name": "condition-2-outlet-1.dxf",
+          "bytes": 1516
+        },
+        {
+          "name": "condition-2-outlet-2.dxf",
+          "bytes": 1901
+        },
+        {
+          "name": "pipe-profile-register.csv",
+          "bytes": 2088
+        }
+      ]
+    },
+    "revised": {
+      "index": [
+        {
+          "name": "condition-1-outlet-1.dxf",
+          "conditionId": "normal",
+          "outletId": "P",
+          "objectIds": [
+            "P4"
+          ],
+          "plottedObjectIds": [
+            "P4"
+          ],
+          "unplottedObjectIds": []
+        },
+        {
+          "name": "condition-1-outlet-2.dxf",
+          "conditionId": "normal",
+          "outletId": "O",
+          "objectIds": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "plottedObjectIds": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "unplottedObjectIds": []
+        },
+        {
+          "name": "condition-2-outlet-1.dxf",
+          "conditionId": "peak",
+          "outletId": "P",
+          "objectIds": [
+            "P4"
+          ],
+          "plottedObjectIds": [
+            "P4"
+          ],
+          "unplottedObjectIds": []
+        },
+        {
+          "name": "condition-2-outlet-2.dxf",
+          "conditionId": "peak",
+          "outletId": "O",
+          "objectIds": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "plottedObjectIds": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "unplottedObjectIds": []
+        }
+      ],
+      "register": [
+        {
+          "conditionId": "normal",
+          "outletId": "O",
+          "objectId": "P1",
+          "levelId": "L4",
+          "from": "A",
+          "to": "J",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 20.198039027185573,
+          "downstreamStationM": 10,
+          "upstreamCenterM": [
+            10,
+            20,
+            10.9
+          ],
+          "downstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.009805806756909166,
+          "demandM3s": 0.005,
+          "capacityM3s": 0.016239208558861556
+        },
+        {
+          "conditionId": "normal",
+          "outletId": "O",
+          "objectId": "P2",
+          "levelId": "L3",
+          "from": "B",
+          "to": "J",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 20.198039027185573,
+          "downstreamStationM": 10,
+          "upstreamCenterM": [
+            10,
+            24,
+            10.9
+          ],
+          "downstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.009805806756909166,
+          "demandM3s": 0.006,
+          "capacityM3s": 0.016239208558861556
+        },
+        {
+          "conditionId": "normal",
+          "outletId": "P",
+          "objectId": "P4",
+          "levelId": "L1",
+          "from": "C",
+          "to": "P",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 10,
+          "downstreamStationM": 0,
+          "upstreamCenterM": [
+            10,
+            30,
+            3.7
+          ],
+          "downstreamCenterM": [
+            20,
+            30,
+            3.6
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.010000000000000009,
+          "demandM3s": 0.002,
+          "capacityM3s": 0.016399220082825548
+        },
+        {
+          "conditionId": "normal",
+          "outletId": "O",
+          "objectId": "P3",
+          "levelId": "L2",
+          "from": "J",
+          "to": "O",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 10,
+          "downstreamStationM": 0,
+          "upstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "downstreamCenterM": [
+            30,
+            22,
+            10.7
+          ],
+          "innerDiameterM": 0.24000000000000002,
+          "slope": 0.010000000000000142,
+          "demandM3s": 0.011,
+          "capacityM3s": 0.02666693999834773
+        },
+        {
+          "conditionId": "peak",
+          "outletId": "O",
+          "objectId": "P1",
+          "levelId": "L4",
+          "from": "A",
+          "to": "J",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 20.198039027185573,
+          "downstreamStationM": 10,
+          "upstreamCenterM": [
+            10,
+            20,
+            10.9
+          ],
+          "downstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.009805806756909166,
+          "demandM3s": 0.01,
+          "capacityM3s": 0.016239208558861556
+        },
+        {
+          "conditionId": "peak",
+          "outletId": "O",
+          "objectId": "P2",
+          "levelId": "L3",
+          "from": "B",
+          "to": "J",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 20.198039027185573,
+          "downstreamStationM": 10,
+          "upstreamCenterM": [
+            10,
+            24,
+            10.9
+          ],
+          "downstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.009805806756909166,
+          "demandM3s": 0.01,
+          "capacityM3s": 0.016239208558861556
+        },
+        {
+          "conditionId": "peak",
+          "outletId": "P",
+          "objectId": "P4",
+          "levelId": "L1",
+          "from": "C",
+          "to": "P",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 10,
+          "downstreamStationM": 0,
+          "upstreamCenterM": [
+            10,
+            30,
+            3.7
+          ],
+          "downstreamCenterM": [
+            20,
+            30,
+            3.6
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.010000000000000009,
+          "demandM3s": 0.002,
+          "capacityM3s": 0.016399220082825548
+        },
+        {
+          "conditionId": "peak",
+          "outletId": "O",
+          "objectId": "P3",
+          "levelId": "L2",
+          "from": "J",
+          "to": "O",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 10,
+          "downstreamStationM": 0,
+          "upstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "downstreamCenterM": [
+            30,
+            22,
+            10.7
+          ],
+          "innerDiameterM": 0.24000000000000002,
+          "slope": 0.010000000000000142,
+          "demandM3s": 0.02,
+          "capacityM3s": 0.02666693999834773
+        }
+      ],
+      "files": [
+        {
+          "name": "condition-1-outlet-1.dxf",
+          "bytes": 1518
+        },
+        {
+          "name": "condition-1-outlet-2.dxf",
+          "bytes": 1900
+        },
+        {
+          "name": "condition-2-outlet-1.dxf",
+          "bytes": 1516
+        },
+        {
+          "name": "condition-2-outlet-2.dxf",
+          "bytes": 1895
+        },
+        {
+          "name": "pipe-profile-register.csv",
+          "bytes": 2109
+        }
+      ]
+    },
+    "shifted": {
+      "index": [
+        {
+          "name": "condition-1-outlet-1.dxf",
+          "conditionId": "normal",
+          "outletId": "P",
+          "objectIds": [
+            "P4"
+          ],
+          "plottedObjectIds": [
+            "P4"
+          ],
+          "unplottedObjectIds": []
+        },
+        {
+          "name": "condition-1-outlet-2.dxf",
+          "conditionId": "normal",
+          "outletId": "O",
+          "objectIds": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "plottedObjectIds": [
+            "P2",
+            "P3"
+          ],
+          "unplottedObjectIds": [
+            "P1"
+          ]
+        },
+        {
+          "name": "condition-2-outlet-1.dxf",
+          "conditionId": "peak",
+          "outletId": "P",
+          "objectIds": [
+            "P4"
+          ],
+          "plottedObjectIds": [
+            "P4"
+          ],
+          "unplottedObjectIds": []
+        },
+        {
+          "name": "condition-2-outlet-2.dxf",
+          "conditionId": "peak",
+          "outletId": "O",
+          "objectIds": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "plottedObjectIds": [
+            "P2",
+            "P3"
+          ],
+          "unplottedObjectIds": [
+            "P1"
+          ]
+        }
+      ],
+      "register": [
+        {
+          "conditionId": "normal",
+          "outletId": "O",
+          "objectId": "P1",
+          "levelId": "L4",
+          "from": "A",
+          "to": "J",
+          "profileStatus": "blocked-route",
+          "geometryIssue": "endpoint-mismatch",
+          "calculationStatus": "blocked-input",
+          "issues": [
+            "missing:demandM3s"
+          ],
+          "upstreamStationM": null,
+          "downstreamStationM": 10,
+          "upstreamCenterM": [
+            10,
+            20,
+            10.9
+          ],
+          "downstreamCenterM": [
+            20.02,
+            22,
+            10.8
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.009786984909583078,
+          "demandM3s": null,
+          "capacityM3s": null
+        },
+        {
+          "conditionId": "normal",
+          "outletId": "O",
+          "objectId": "P2",
+          "levelId": "L3",
+          "from": "B",
+          "to": "J",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 20.198039027185573,
+          "downstreamStationM": 10,
+          "upstreamCenterM": [
+            10,
+            24,
+            10.9
+          ],
+          "downstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.009805806756909166,
+          "demandM3s": 0.006,
+          "capacityM3s": 0.016239208558861556
+        },
+        {
+          "conditionId": "normal",
+          "outletId": "P",
+          "objectId": "P4",
+          "levelId": "L1",
+          "from": "C",
+          "to": "P",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 10,
+          "downstreamStationM": 0,
+          "upstreamCenterM": [
+            10,
+            30,
+            3.7
+          ],
+          "downstreamCenterM": [
+            20,
+            30,
+            3.6
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.010000000000000009,
+          "demandM3s": 0.002,
+          "capacityM3s": 0.016399220082825548
+        },
+        {
+          "conditionId": "normal",
+          "outletId": "O",
+          "objectId": "P3",
+          "levelId": "L2",
+          "from": "J",
+          "to": "O",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "blocked-input",
+          "issues": [
+            "missing:demandM3s"
+          ],
+          "upstreamStationM": 10,
+          "downstreamStationM": 0,
+          "upstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "downstreamCenterM": [
+            30,
+            22,
+            10.7
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.010000000000000142,
+          "demandM3s": null,
+          "capacityM3s": null
+        },
+        {
+          "conditionId": "peak",
+          "outletId": "O",
+          "objectId": "P1",
+          "levelId": "L4",
+          "from": "A",
+          "to": "J",
+          "profileStatus": "blocked-route",
+          "geometryIssue": "endpoint-mismatch",
+          "calculationStatus": "blocked-input",
+          "issues": [
+            "missing:demandM3s"
+          ],
+          "upstreamStationM": null,
+          "downstreamStationM": 10,
+          "upstreamCenterM": [
+            10,
+            20,
+            10.9
+          ],
+          "downstreamCenterM": [
+            20.02,
+            22,
+            10.8
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.009786984909583078,
+          "demandM3s": null,
+          "capacityM3s": null
+        },
+        {
+          "conditionId": "peak",
+          "outletId": "O",
+          "objectId": "P2",
+          "levelId": "L3",
+          "from": "B",
+          "to": "J",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 20.198039027185573,
+          "downstreamStationM": 10,
+          "upstreamCenterM": [
+            10,
+            24,
+            10.9
+          ],
+          "downstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.009805806756909166,
+          "demandM3s": 0.01,
+          "capacityM3s": 0.016239208558861556
+        },
+        {
+          "conditionId": "peak",
+          "outletId": "P",
+          "objectId": "P4",
+          "levelId": "L1",
+          "from": "C",
+          "to": "P",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "solved",
+          "issues": [],
+          "upstreamStationM": 10,
+          "downstreamStationM": 0,
+          "upstreamCenterM": [
+            10,
+            30,
+            3.7
+          ],
+          "downstreamCenterM": [
+            20,
+            30,
+            3.6
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.010000000000000009,
+          "demandM3s": 0.002,
+          "capacityM3s": 0.016399220082825548
+        },
+        {
+          "conditionId": "peak",
+          "outletId": "O",
+          "objectId": "P3",
+          "levelId": "L2",
+          "from": "J",
+          "to": "O",
+          "profileStatus": "plotted",
+          "geometryIssue": null,
+          "calculationStatus": "blocked-input",
+          "issues": [
+            "missing:demandM3s"
+          ],
+          "upstreamStationM": 10,
+          "downstreamStationM": 0,
+          "upstreamCenterM": [
+            20,
+            22,
+            10.8
+          ],
+          "downstreamCenterM": [
+            30,
+            22,
+            10.7
+          ],
+          "innerDiameterM": 0.2,
+          "slope": 0.010000000000000142,
+          "demandM3s": null,
+          "capacityM3s": null
+        }
+      ],
+      "files": [
+        {
+          "name": "condition-1-outlet-1.dxf",
+          "bytes": 1518
+        },
+        {
+          "name": "condition-1-outlet-2.dxf",
+          "bytes": 1718
+        },
+        {
+          "name": "condition-2-outlet-1.dxf",
+          "bytes": 1516
+        },
+        {
+          "name": "condition-2-outlet-2.dxf",
+          "bytes": 1715
+        },
+        {
+          "name": "pipe-profile-register.csv",
+          "bytes": 2093
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Branch profiles share distance-to-outlet axis; overlapping branches are possible, not a physical section cut. No invert, hydraulic grade line, actual outlet boundary, fittings, vent or installation approval. Geometry-invalid routes are not plotted; missing demand may retain geometrically valid centreline with UNKNOWN label."
+  ],
+  "failedCI": {
+    "main": 49797437399,
+    "priorPR": 49792947700,
+    "rootRegistration": "integration owner only"
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

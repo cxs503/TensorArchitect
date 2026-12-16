@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {assessDrainageContinuity,drainageContinuityCSV} from '../../dist/core/plumbing/drainage-flow-continuity.js';
+import {assessDrainageContinuity,drainageContinuityCSV,drainageContinuityReviewFiles} from '../../dist/core/plumbing/drainage-flow-continuity.js';
 function fixture(){
  const s='Public synthetic assumptions, not engineering acceptance';
  const project={buildings:[{id:'B',x:10,y:20}],levels:[{id:'L1',buildingId:'B',elevation:0},{id:'L2',buildingId:'B',elevation:3.6},{id:'L3',buildingId:'B',elevation:7.2},{id:'L4',buildingId:'B',elevation:10.8}],bim:{systems:[{id:'D',discipline:'plumbing'}],elements:[]}};
@@ -28,3 +28,44 @@ function checks(assess,makeCSV,check){
 }
 
 test('explicit multi-floor gravity demand continuity and revision',()=>{checks(assessDrainageContinuity,drainageContinuityCSV,(ok,label)=>assert.ok(ok,label));});
+
+/** Independent numeric CAD entity readback, not the producer's primitives. */
+function dxfLines(content){
+ const a=content.trimEnd().split('\n'),out=[];let cur=null;
+ for(let i=0;i<a.length;i+=2){const k=a[i],v=a[i+1];if(k==='0'){if(cur)out.push(cur);cur=v==='LINE'?{}:null;}else if(cur)cur[k]=v;}
+ if(cur)out.push(cur);return out;
+}
+function profileChecks(assess,review,check){
+ const assoc={projectSHA256:'synthetic-reference-not-a-hash',inputSHA256:'synthetic-reference-not-a-hash'};
+ const run=f=>review({association:assoc,...assess(f.project,f.topology,f.conditions)});
+ const f=fixture(),r=run(f),near=(a,b)=>Number.isFinite(a)&&Math.abs(a-b)<1e-8;
+ const row=(x,c,p)=>x.register.find(v=>v.conditionId===c&&v.objectId===p);
+ const o=r.index.find(x=>x.conditionId==='normal'&&x.outletId==='O');
+ const lines=dxfLines(r.files.find(x=>x.name===o.name).content);
+ const root=10,branch=Math.sqrt(104);
+ check(r.files.length===5&&r.index.length===4,'four profiles and register');
+ check(r.register.length===8,'each condition pipe counted once');
+ check(o.plottedObjectIds.length===3&&lines.length===3,'three native centreline entities');
+ check(near(row(r,'normal','P3').upstreamStationM,root)&&row(r,'normal','P3').downstreamStationM===0,'trunk distance to outlet');
+ check(near(row(r,'normal','P1').upstreamStationM,root+branch),'independent branch path length');
+ check(near(row(r,'normal','P2').downstreamStationM,root),'common junction station');
+ const trunk=lines.find(x=>near(+x['10'],10000)&&near(+x['11'],0));
+ check(trunk&&near(+trunk['20'],10800)&&near(+trunk['21'],10700),'native mm centreline elevations and station');
+ check(lines.every(l=>+l['10']>+l['11']),'downstream flow direction');
+ check(row(r,'peak','P3').calculationStatus==='capacity-exceeded','peak status retained');
+ check(row(r,'peak','P3').demandM3s===.02,'peak design demand');
+ const revised=fixture();revised.project.bim.elements[2].geometry.diameter=.26;const rev=run(revised);
+ check(row(rev,'peak','P3').calculationStatus==='solved','revision recomputed');
+ check(near(row(rev,'peak','P3').innerDiameterM,.24),'revised diameter retained');
+ check(near(row(rev,'peak','P3').upstreamStationM,root),'diameter change preserves station');
+ const missing=fixture();missing.project.bim.elements[0].geometry.end[0]+=.02;const bad=run(missing);
+ check(row(bad,'normal','P1').profileStatus==='blocked-route'&&row(bad,'normal','P1').upstreamStationM===null,'geometry mismatch not plotted');
+ check(row(bad,'normal','P2').profileStatus==='plotted'&&row(bad,'normal','P4').profileStatus==='plotted','independent geometry preserved');
+ check(row(bad,'normal','P3').profileStatus==='plotted'&&row(bad,'normal','P3').demandM3s===null,'known geometry unknown flow');
+ const bo=bad.index.find(x=>x.conditionId==='normal'&&x.outletId==='O');
+ check(dxfLines(bad.files.find(x=>x.name===bo.name).content).length===2,'actual blocked geometry omitted');
+ check(bad.files.every(x=>!x.content.includes('NaN')),'no invalid numeric output');
+ check(r.readyForConstruction===false&&r.engineeringApproved===false,'not approval');
+ return {baseline:r,revised:rev,shifted:bad,fixture:f};
+}
+test('outlet-relative 1:1 native CAD profiles and blocked-route register',()=>{profileChecks(assessDrainageContinuity,drainageContinuityReviewFiles,(ok,label)=>assert.ok(ok,label));});
