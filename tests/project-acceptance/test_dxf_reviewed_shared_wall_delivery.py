@@ -246,6 +246,13 @@ for(const spaceId of ['R0','R1']){const base={expectedProjectSHA256:await hashJS
                     for role,amount in [('floor',160),('ceiling',200),('wall',48),('skirting',4),('reveal',0)]:
                         close(next(r['coordinatedDelta'] for r in lr if r['role']==role),amount)
                 self.assertFalse(ledger['engineeringApproved']);self.assertIsNone(ledger['wholeProjectBudget'])
+                gp=[write(tag+'-groups.json',[{'kind':'joint','options':json.loads(p.read_text())}]) for tag,p in zip(('old','new'),options)]
+                def grouped(old=gp[0],new=gp[1]):
+                    return subprocess.run(['node',str(CLI),'--verify-grouped-finish-revision',str(previous),sha(previous/'source-map.json'),str(target),sha(target/'source-map.json'),str(old),sha(old),str(new),sha(new)],cwd=ROOT,capture_output=True,text=True)
+                received=grouped();self.assertEqual(received.returncode,0,received.stderr)
+                group=json.loads(received.stdout)['groupedFinishRevision'];close(group['selectedScopePriceDelta'],824);self.assertEqual(group['selectedRoomCount'],2);self.assertEqual(len(group['levels']),1)
+                dup=[write(tag+'-duplicate-groups.json',json.loads(p.read_text())*2) for tag,p in zip(('old','new'),gp)]
+                self.assertIn('Duplicate finish object across groups',grouped(*dup).stderr)
                 self.assertIn('stale source project',joint(b=options[0]).stderr)
                 self.assertIn('Finish options SHA256 mismatch',joint(digest='0'*64).stderr)
                 a,b=[json.loads(p.read_text()) for p in options];b['rooms'][0]['floor']['rate']=None
