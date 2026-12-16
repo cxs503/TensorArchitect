@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-16",
+  "base": "d2f920f409eb2de87d4535f06657c9c6687e6acc",
+  "scope": "public synthetic analytic reference; V8 actual production geometry helpers from proposed source and existing equipment-clearance.js; no project or engineering approval",
+  "reference": {
+    "bare": {
+      "minimumAxisOverlapM": -0.09999999999999787,
+      "status": "separated-outer-bound"
+    },
+    "insulated": {
+      "minimumAxisOverlapM": 0.05000000000000071,
+      "status": "potential-contact-or-overlap"
+    },
+    "vertical": [
+      9.9,
+      19.9,
+      3
+    ],
+    "diagonal": [
+      9.646446609406727,
+      19.646446609406727,
+      2.5
+    ],
+    "touch": {
+      "minimumAxisOverlapM": 0,
+      "status": "potential-contact-or-overlap"
+    },
+    "maintenance": {
+      "minimumAxisOverlapM": 0.05000000000000138,
+      "status": "potential-contact-or-overlap"
+    }
+  },
+  "checks": 8,
+  "integratedTest": "added to existing root-reachable suite; not yet executed",
+  "command": "node --test tests/hvac/single-fan-air-loop.test.mjs",
+  "limitations": "conservative outer bound; no exact clash or installation; full suite pending"
+}
