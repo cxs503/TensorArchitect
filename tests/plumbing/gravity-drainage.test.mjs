@@ -85,10 +85,15 @@ function batchChecks(){
 test('four floors: explicit service scope, partial conditions, half-full reference and diameter revision',()=>{batchChecks();});
 test('batch version binding and editable CSV reject stale or forged results',async()=>{
  const x=batchFixture(),project=createBuildingProject({floorCount:4});project.schemaVersion=2;project.bim=emptyBimData();
- project.bim.systems.push({id:'D',name:'Synthetic drainage',discipline:'plumbing',description:BS},{id:'H',name:'Synthetic HVAC',discipline:'hvac',description:BS});
- project.bim.elements.push(...x.project.bim.elements.map(e=>({...e,name:e.id})));
+ project.bim.systems.push({id:'D',name:'Synthetic drainage',discipline:'plumbing',description:BS},{id:'H',name:'Synthetic HVAC',discipline:'mechanical',description:BS});
+ project.bim.elements.push(...x.project.bim.elements.map(e=>({...e,name:e.id,...(e.id==='HV'?{category:'duct'}:{})})));
+ // The canonical BIM schema excludes HVAC ducts from drainage; it must still reject misclassified pipes.
+ const wrongDiscipline=structuredClone(project);wrongDiscipline.bim.systems[1].discipline='hvac';
+ assert.throws(()=>normalizeBuildingProject(wrongDiscipline),/系统专业/);
+ const wrongCategory=structuredClone(project);wrongCategory.bim.elements.find(e=>e.id==='HV').category='pipe';
+ assert.throws(()=>normalizeBuildingProject(wrongCategory),/构件与系统专业/);
  const raw={project,expectedProjectSHA256:await hashJSON(normalizeBuildingProject(project)),services:x.services,conditions:x.conditions};
- const y=await buildDrainageBatch(raw),s=await buildDrainageBatchSchedules(raw,y);assert.equal(y.conditions[0].coverage.calculated,2);assert.equal(s.pipeCSV.split('\r\n').length-2,8);
+ const y=await buildDrainageBatch(raw),s=await buildDrainageBatchSchedules(raw,y);assert.equal(y.conditions[0].coverage.calculated,2);assert.equal(y.conditions[0].coverage.expectedPipeObjects,4);assert.ok(y.conditions.every(c=>c.rows.every(r=>r.objectId!=='HV')));assert.equal(s.pipeCSV.split('\r\n').length-2,8);
  const forged=structuredClone(y);forged.conditions[0].rows[0].capacityM3s=0;await assert.rejects(()=>buildDrainageBatchSchedules(raw,forged),/altered/);
  raw.conditions[0].records[0].demandM3s=.006;await assert.rejects(()=>buildDrainageBatchSchedules(raw,y),/stale/);
  raw.project.bim.elements[0].geometry.diameter=.26;await assert.rejects(()=>buildDrainageBatch(raw),/stale project/);
