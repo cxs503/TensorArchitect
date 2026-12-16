@@ -121,9 +121,9 @@ async function verifyChain(pairs,initial=null){
 }
 async function verifyRevision(beforeDir,beforeSHA,afterDir,afterSHA,details=false){
   const before=await verifyReceipt(beforeDir,beforeSHA,true),after=await verifyReceipt(afterDir,afterSHA,true),m=after.manifest;
-  require(m.revisionOfSourceMapSHA256===beforeSHA&&m.baseProjectSHA256===before.manifest.modelSHA256&&m.projectId===before.manifest.projectId&&m.projectRevision===before.manifest.projectRevision+1&&isDeepStrictEqual(before.basis,after.basis),'Revision receipt base mismatch');
+  require(m.revisionOfSourceMapSHA256===beforeSHA&&m.baseProjectSHA256===before.manifest.modelSHA256&&m.projectId===before.manifest.projectId&&m.projectRevision===before.manifest.projectRevision+1&&isDeepStrictEqual(before.basis,after.basis)&&m.sharedWallMode===before.manifest.sharedWallMode,'Revision receipt base mismatch');
   const level=m.mapping[0].levelId,old=before.manifest.mapping.filter(v=>v.levelId===level),ids=m.mapping.map(v=>v.objectId);
-  require(m.mapping.every(v=>v.levelId===level&&old.some(p=>p.objectId===v.objectId&&p.category===v.category&&p.hostId===v.hostId&&isDeepStrictEqual(p.sourcePaths,v.sourcePaths)&&isDeepStrictEqual(p.translation,v.translation)))&&sameIds(ids,old.map(v=>v.objectId)),'Revision source identity mismatch');
+  require(m.mapping.every(v=>v.levelId===level&&old.some(p=>p.objectId===v.objectId&&p.category===v.category&&p.hostId===v.hostId&&isDeepStrictEqual(p.sourcePaths,v.sourcePaths)&&isDeepStrictEqual(p.translation,v.translation)&&isDeepStrictEqual(p.reviewBindings?.map(w=>[w.roomId,w.levelId,w.sourcePaths,w.translation]),v.reviewBindings?.map(w=>[w.roomId,w.levelId,w.sourcePaths,w.translation]))))&&sameIds(ids,old.map(v=>v.objectId)),'Revision source identity mismatch');
   require(before.by.size===after.by.size&&[...before.by].every(([id,o])=>after.by.has(id)&&(ids.includes(id)||isDeepStrictEqual(o,after.by.get(id)))),'Revision retained object changed');
   // Report only the actual verified pair. Stable IDs are not evidence of
   // unchanged professional calculations. Unknown values must stay unknown.

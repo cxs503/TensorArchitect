@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-17",
+  "claim": "#54 comment 7780550835",
+  "base": "5838d72a67ae94c5cbbd0c7e1c0b64be41a8c11f",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "scope": "Public synthetic selected rooms only; existing opposite-source-pairs-v1 admission, new readback evidence from actual native source-map and measured room quantities. No new wall authoring engine or approval.",
+  "archive": {
+    "workflowRun": 49854206401,
+    "artifact": 17028135242,
+    "outerSHA256": "f716eca20a96bb4a3a1102cb0bb6a219ac1141d7f8fcdcffe70ac57ac8fc6cef",
+    "innerSHA256": "9012cfa5210d8d2eb17cbd1bdbffe66f7fd05a5946e796e02dfcc1eb5cd5de80",
+    "innerCRC": "passed",
+    "nativeGit": "git ls-remote failed DNS exit 128; extracted archive with earcut from same workbench; seven relevant baseline blobs checked against fixed main. Not a full worktree.",
+    "ezdxf": "1.4.4",
+    "node": "22.16.0"
+  },
+  "sourceBlobs": {
+    "scripts/project-acceptance/dxf-room-area-handoff.py": "af5891839b1a01f71d7f9b426ae193c7d4e29ce6",
+    "tests/project-acceptance/test_dxf_reviewed_shared_wall_delivery.py": "fd79ad54915715575e38abc11105164b72d18fe3"
+  },
+  "test": {
+    "command": "python tests/project-acceptance/test_dxf_reviewed_shared_wall_delivery.py",
+    "red": {
+      "unittestTests": 1,
+      "subtestErrors": 2,
+      "seconds": 5.391,
+      "reason": "KeyError verifiedAreaM2 with old implementation"
+    },
+    "green": {
+      "unittestTests": 1,
+      "subtests": 2,
+      "seconds": 10.915,
+      "independentScalarChecks": 30,
+      "maxAbsoluteError": 6.039613253960852e-14,
+      "existingRejectedMutations": 22,
+      "additionalRejectedAreaEdits": 2,
+      "additionalRejectedActualOutputTampering": 4
+    },
+    "fixtures": [
+      {
+        "unit": "m",
+        "angleDegrees": 0,
+        "format": "ASCII DXF"
+      },
+      {
+        "unit": "mm",
+        "angleDegrees": 37,
+        "format": "binary DXF",
+        "reverseRoomOrder": true
+      }
+    ],
+    "perFixture": {
+      "rooms": 2,
+      "wallObjects": 7,
+      "doorObjects": 1,
+      "roomAreaM2": 16,
+      "sharedWallLengthM": 4,
+      "sharedWallNetVolumeM3": 1.976,
+      "sharedDoorAreaM2": 2.52,
+      "sharedReviewBindingsPerObject": 2,
+      "existingIndependentCADSheets": 6,
+      "areaTextEditM2": [
+        16,
+        17,
+        16
+      ],
+      "admissionAfterWrongText": "rejected without output after all inputs rebound",
+      "repaired": "re-admitted from same initial model; not in-place shared-mode revision",
+      "mutationsRejected": [
+        "removed shared-wall review binding in actual source-map JSON",
+        "altered actual room quantity from 16 to 17 m2"
+      ]
+    }
+  },
+  "regression": {
+    "command": "python tests/project-acceptance/test_dxf_room_area_handoff.py",
+    "tests": 1,
+    "passed": 1,
+    "seconds": 7.412,
+    "scope": "two independent levels, existing same-identity revision 24 to 28 m2"
+  },
+  "planning": {
+    "check": "passed",
+    "renderCheck": "passed",
+    "scope": "archive, not exact CI"
+  },
+  "limitations": [
+    "Existing shared-wall mode remains limited to explicit opposite full source faces and convex nonoverlapping profiles; no automatic source selection or whole building coverage.",
+    "Shared-mode in-place revision unsupported by existing authoring engine; edit/rebind/re-admit is tested instead.",
+    "Receipt verification covers selected object set, categories, source review links and room area; existing downstream engine handles IFC/geometry/quantity verification. No whole-building budget or professional approval.",
+    "Exact PR CI and current integration-owned merge pending. No new root registration needed; existing test_dxf*.py discovery."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
