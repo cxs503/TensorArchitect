@@ -84,6 +84,64 @@ function subdivide(model,receiving,decision) {
   return {model:next,segmentMap};
 }
 
+
+/** Receiving-only section force vectors at actual solver sample stations.
+ * Keep both sides of each interior joint: concentrated loads can cause jumps.
+ * No componentwise combination envelope is a simultaneous demand vector.
+ * Called with the freshly solved model; this is not a regulatory design check.
+ */
+export function collectFloorSourceStationDemands(model,audit,segmentMap,calculation) {
+  if(calculation.status!=='calculated'||!calculation.converged||JSON.stringify(calculation.input)!==JSON.stringify(model))fail('Unsolved or mismatched frame calculation');
+  const unique=(rows,key,label)=>{
+    const map=new Map(rows.map(row=>[row[key],row]));
+    if(map.size!==rows.length)fail('Duplicate '+label);
+    return map;
+  };
+  const nodes=unique(model.nodes,'id','node'),members=unique(model.members,'id','analysis member');
+  const source=unique(audit.members,'id','source member'),splits=unique(segmentMap??[],'sourceMemberId','source split');
+  const used=new Set(),near=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b));
+  const length=m=>Math.hypot(...nodes.get(m.to).position.map((v,i)=>v-nodes.get(m.from).position[i]));
+  const objects=[];
+  for(const m of source.values()){
+    const L=length(m),split=splits.get(m.id);
+    const segments=split?split.segments:[{memberId:m.id,from:m.from,to:m.to,startStationM:0,endStationM:L}];
+    if(!segments.length||(split&&(split.objectId!==m.objectId||!near(split.sourceLengthM,L)||segments.length<2)))fail('Invalid source split');
+    let station=0,from=m.from;
+    for(const s of segments){
+      const a=members.get(s.memberId);
+      if(!a||used.has(a.id)||a.objectId!==m.objectId||a.from!==from||s.from!==a.from||s.to!==a.to||!near(s.startStationM,station)||!(s.endStationM>s.startStationM)||!near(s.endStationM-s.startStationM,length(a)))fail('Invalid source station partition');
+      used.add(a.id);station=s.endStationM;from=s.to;
+    }
+    if(from!==m.to||!near(station,L))fail('Incomplete source station partition');
+    objects.push({sourceMemberId:m.id,objectId:m.objectId,levelId:m.levelId,category:m.category,sourceLengthM:L,segments:segments.map(s=>({...s}))});
+  }
+  if(used.size!==members.size||[...splits.keys()].some(id=>!source.has(id)))fail('Unmapped analysis or source member');
+  const keys=['N','Vy','Vz','T','My','Mz'];
+  const cases=[];
+  for(const [kind,expected,actual] of [['load-case',model.loadCases,calculation.loadCases],['combination',model.combinations,calculation.combinations]]){
+    if(expected.length!==actual.length)fail('Incomplete case coverage');
+    for(let i=0;i<expected.length;i++){
+      const result=actual[i];
+      if(result.selection.id!==expected[i].id||result.selection.kind!==kind||!result.converged||result.status!=='solved')fail('Unsolved or mismatched case');
+      const rows=unique(result.members,'id','result member');
+      if(rows.size!==members.size)fail('Incomplete member result coverage');
+      cases.push({kind,id:expected[i].id,objects:objects.map(o=>({sourceMemberId:o.sourceMemberId,objectId:o.objectId,segments:o.segments.map(s=>{
+        const a=rows.get(s.memberId),L=s.endStationM-s.startStationM;
+        if(!a||a.objectId!==o.objectId||a.from!==s.from||a.to!==s.to||!near(a.length,L)||!Array.isArray(a.samples)||a.samples.length<2)fail('Mismatched result member');
+        let previous=-Infinity;
+        const samples=a.samples.map((p,j)=>{
+          if(!Number.isFinite(p.x)||p.x<=previous||p.x<0||p.x>L+1e-9*Math.max(1,L)||keys.some(k=>!Number.isFinite(p[k])))fail('Invalid section-force sample');
+          previous=p.x;
+          return {stationM:s.startStationM+p.x,childStationM:p.x,side:j===0?'child-start':j===a.samples.length-1?'child-end':'interior',resultants:Object.fromEntries(keys.map(k=>[k,p[k]]))};
+        });
+        if(!near(samples[0].childStationM,0)||!near(previous,L))fail('Missing end station');
+        return {memberId:s.memberId,localAxes:a.localAxes.map(v=>v.slice()),samples};
+      })}))});
+    }
+  }
+  return {format:'tensorarchitect-floor-source-station-demands',schemaVersion:1,sourceRevision:model.sourceRevision,inputHash:calculation.inputHash,objects,cases,units:{station:'m',N:'N',Vy:'N',Vz:'N',T:'N*m',My:'N*m',Mz:'N*m'},engineeringApproved:false,readyForConstruction:false,limitations:['Sampled simultaneous section resultants in child local axes; both sides at a shared station are retained. Not a continuous-extrema, capacity, or code verification.','Restricted frame stage only; walls, plates and foundation not included.']};
+}
+
 /** Rebuild preview from current workspace, not from a supplied preview or audit.
  * The engineering packet must bind the actual audit digest, including its sources.
  */
@@ -104,5 +162,6 @@ export async function runReviewedFloorFrame(workspace, review, engineering) {
   const {model,segmentMap}=subdivide(built.results.model,receiving,review.interiorReview);
   const calculation=runFrame3DLoadCombinations(model);
   const calculationHTML=calculation.status==='calculated'?exportFrame3DCalculationHTML(model):null;
-  return {format:'tensorarchitect-reviewed-floor-frame-result',schemaVersion:1,projectId:audit.projectId,sourceRevision:audit.sourceRevision,projectSHA256:audit.projectSHA256,previewSHA256:audit.previewSHA256,auditSHA256,engineeringSHA256:await hashJSON(engineering),analysisSHA256:segmentMap?await hashJSON(model):built.results.analysisSHA256,sourceAnalysisSHA256:built.results.analysisSHA256,receivingSHA256:receiving.receivingSHA256,interiorReviewSHA256:review.interiorReview?await hashJSON(review.interiorReview):null,segmentMap,audit,model,buildCoverage:built.results.coverage,buildIssues:built.issues,memberPropertySources:copy(engineering.memberProperties),calculation,calculationHTML,stageCalculated:calculation.status==='calculated',wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
+  const sourceStationDemands=calculation.status==='calculated'?collectFloorSourceStationDemands(model,audit,segmentMap,calculation):null;
+  return {format:'tensorarchitect-reviewed-floor-frame-result',schemaVersion:1,projectId:audit.projectId,sourceRevision:audit.sourceRevision,projectSHA256:audit.projectSHA256,previewSHA256:audit.previewSHA256,auditSHA256,engineeringSHA256:await hashJSON(engineering),analysisSHA256:segmentMap?await hashJSON(model):built.results.analysisSHA256,sourceAnalysisSHA256:built.results.analysisSHA256,receivingSHA256:receiving.receivingSHA256,interiorReviewSHA256:review.interiorReview?await hashJSON(review.interiorReview):null,segmentMap,sourceStationDemands,audit,model,buildCoverage:built.results.coverage,buildIssues:built.issues,memberPropertySources:copy(engineering.memberProperties),calculation,calculationHTML,stageCalculated:calculation.status==='calculated',wholeBuildingVerified:false,engineeringApproved:false,readyForConstruction:false};
 }
