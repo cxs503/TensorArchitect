@@ -98,3 +98,34 @@ function ductStructureSheetReference(projectSheet,filesFor,assess){
  return {checksPassed:10,baseline:sheet,revised,blocked,files,revisedFiles:filesFor([revised]),blockedFiles:filesFor([blocked]),inputReceipts:[a,b,c]};
 }
 test('editable duct structure review sheet: independent scale, candidate elevation, native entities and revision',()=>{ductStructureSheetReference(projectDuctStructureReviewSheet,coordinationSheetFiles,assessDuctStructure);});
+
+import {projectDuctStructureFloorAtlas} from '../../dist/core/hvac/duct-structure-floor-atlas.js';
+function floorAtlasReference(projectAtlas,filesFor,assess){
+ const levels=[1,2,3,4].map(i=>({id:'L'+i,buildingId:'B'})),p={levels};
+ const ducts=levels.map((l,i)=>({ductObjectId:'D'+(i+1),ductLevelId:l.id,ductContextSHA256:'synthetic',insulationStatus:'explicit-insulation',boundKind:'insulated-conservative-bound',boundMinM:[0,0,3+4*i],boundMaxM:[3,.4,3.4+4*i]}));
+ const beam=(id,level,z)=>({structureObjectId:id,structureLevelId:level,category:'beam',boundMinM:[1,-1,z],boundMaxM:[2,1,z+.5],geometryReason:null});
+ const structures=[beam('B1','L2',3.3),beam('B2','L2',7.6),beam('B3','L3',11.4),{...beam('B4','L4',15.3),boundMinM:null,boundMaxM:null,geometryReason:'unsupported'}];
+ const make=(s,v,d=ducts)=>({association:{projectSHA256:v.repeat(64),ductStructureInputSHA256:v.repeat(64)},...assess(p,d,s)});
+ const ids=levels.map(l=>l.id),a=make(structures,'a'),b=make([{...structures[0],boundMinM:[1,-1,3.6],boundMaxM:[2,1,4.1]},...structures.slice(1)],'b'),c=make([],'c');
+ const atlas=projectAtlas(a,ids),revised=projectAtlas(b,ids),empty=projectAtlas(c,ids);
+ const check=(v,m)=>{if(!v)throw Error(m);},near=(x,y)=>Math.abs(x-y)<1e-8;
+ check(atlas.sheets.length===4&&atlas.index.floors.every(f=>f.pairCount===4),'four floor sixteen pair coverage');
+ check(atlas.index.floors.reduce((n,f)=>n+f.candidateCount,0)===2,'cross-floor candidate and touching');
+ check(atlas.index.floors.every(f=>f.plottedObjects===4&&f.unplottedObjects[0].id==='B4'&&f.blockedPairCount===1),'dedup and missing geometry');
+ const f=atlas.index.floors[0],pair=f.pairs.find(x=>x.structureId==='B1');
+ check(pair.structureLevelId==='L2'&&near(pair.axisOverlapM,.1)&&near(pair.candidatePointM[2],3.35),'cross-floor coordinate');
+ const sheet=atlas.sheets[0],den=Number(sheet.scaleLabel.split(':').at(-1)),d=sheet.sourceReferences.find(x=>x.view==='XY plan projection'&&x.objectId==='D1');
+ check(near(d.paperMaxMM[0]-d.paperMinMM[0],3000/den),'independent plotted length');
+ check(revised.index.floors[0].candidateCount===0&&revised.index.floors[2].candidateCount===1&&revised.sheets[0].sourceInputSHA256==='b'.repeat(64),'revision isolation');
+ check(empty.index.unpairedDuctIds.length===4&&empty.sheets.every(s=>s.primitives.some(x=>x.value==='NO PAIRED OBJECTS - coverage not established.')),'empty coverage not pass');
+ const files=filesFor(atlas.sheets);
+ check(files.length===8,'eight editable files');
+ for(const [i,s] of atlas.sheets.entries()){
+  const dxf=files[2*i].content,svg=files[2*i+1].content,lines=dxf.trimEnd().split('\n');let circles=0,segments=0;for(let j=0;j<lines.length;j+=2){if(lines[j]==='0'&&lines[j+1]==='CIRCLE')circles++;if(lines[j]==='0'&&lines[j+1]==='LINE')segments++;}
+  check(circles===2*atlas.index.floors[i].candidateCount&&segments===s.primitives.filter(x=>x.type==='line').length&&svg.includes('<metadata>'),'native DXF entity coverage / SVG metadata');
+ }
+ let rejected=false;try{projectAtlas({...a,rows:[...a.rows,a.rows[0]],coverage:{...a.coverage,expectedPairs:17}},ids);}catch(e){rejected=e instanceof RangeError;}check(rejected,'duplicate pair rejected');
+ check(!atlas.readyForConstruction&&!atlas.index.engineeringApproved,'no construction approval');
+ return {atlas,revised:revised.index,empty:empty.index,files,inputs:{project:p,ducts,structures,baseline:a,revised:b,empty:c}};
+}
+test('four-floor duct structure review atlas: pair coverage, cross-level locations, editable files and revision',()=>{floorAtlasReference(projectDuctStructureFloorAtlas,coordinationSheetFiles,assessDuctStructure);});
