@@ -70,3 +70,31 @@ function ductStructureReference(assess){
  return {checksPassed:9,baseline:r,revised:rev,missing,empty:empty.coverage};
 }
 test('duct structure projection: dedup, cross-level coordinates, contact, revised and missing insulation',()=>{ductStructureReference(assessDuctStructure);});
+
+import {projectDuctStructureReviewSheet} from '../../dist/core/hvac/duct-structure-review-sheet.js';
+import {productionSheetFiles as coordinationSheetFiles} from '../../dist/core/production-drawings.js';
+function ductStructureSheetReference(projectSheet,filesFor,assess){
+ const p={levels:[{id:'L1',buildingId:'B'},{id:'L2',buildingId:'B'}]};
+ const d={ductObjectId:'D',ductLevelId:'L1',ductContextSHA256:'synthetic',insulationStatus:'explicit-insulation',boundKind:'insulated-conservative-bound',boundMinM:[0,0,3],boundMaxM:[3,.4,3.4]};
+ const beam={structureObjectId:'beam',structureLevelId:'L2',category:'beam',boundMinM:[1,-1,3.3],boundMaxM:[2,1,3.8],geometryReason:null};
+ const make=(s,rev)=>({association:{projectSHA256:rev.repeat(64),ductStructureInputSHA256:rev.repeat(64)},...assess(p,[d],[s])});
+ const a=make(beam,'a'),b=make({...beam,boundMinM:[1,-1,3.6],boundMaxM:[2,1,4.1]},'b'),c=make({...beam,boundMinM:null,boundMaxM:null,geometryReason:'unsupported'},'c');
+ const sheet=projectSheet(a,'D','beam'),revised=projectSheet(b,'D','beam'),blocked=projectSheet(c,'D','beam');
+ const check=(ok,msg)=>{if(!ok)throw Error(msg);},near=(x,y)=>Math.abs(x-y)<1e-8;
+ const refs=sheet.sourceReferences,plan=refs.find(x=>x.view==='XY plan projection'&&x.objectId==='D'),elev=refs.find(x=>x.view==='XZ elevation projection'&&x.candidatePointM);
+ const den=Number(sheet.scaleLabel.split(':').at(-1));
+ check(den===19,'independent common paper scale');
+ check(near(plan.paperMaxMM[0]-plan.paperMinMM[0],3000/19),'editable duct length');
+ check(near(elev.paperPointMM[1],85+350/19),'candidate elevation');
+ check(sheet.primitives.filter(x=>x.type==='circle').length===2,'two candidate marks');
+ check(revised.primitives.every(x=>x.type!=='circle')&&revised.sourceInputSHA256==='b'.repeat(64),'revised separation and version');
+ check(blocked.sourceReferences.filter(x=>x.objectId==='beam').length===0&&blocked.primitives.some(x=>x.value==='Unplotted geometry: GEOMETRY'),'blocked geometry visible');
+ const files=filesFor([sheet]),dxf=files.find(x=>x.name.endsWith('.dxf')).content,svg=files.find(x=>x.name.endsWith('.svg')).content;
+ const pairs=dxf.trimEnd().split('\n');let count=0,lines=0;for(let i=0;i<pairs.length;i+=2){if(pairs[i]==='0'&&pairs[i+1]==='CIRCLE')count++;if(pairs[i]==='0'&&pairs[i+1]==='LINE')lines++;}
+ check(count===2&&lines===sheet.primitives.filter(x=>x.type==='line').length&&dxf.includes('TA_SYSTEM')&&dxf.includes('TA_GEOMETRY'),'DXF native entities readback');
+ check(svg.includes('Candidate XYZ (m): 1.5, 0.2, 3.35')&&svg.includes('<metadata>'),'SVG candidate and references');
+ let rejected=false;try{projectSheet(a,'absent','beam');}catch(e){rejected=e instanceof RangeError;}check(rejected,'missing pair rejected');
+ check(!sheet.engineeringApproved&&!sheet.readyForConstruction,'no acceptance');
+ return {checksPassed:10,baseline:sheet,revised,blocked,files,revisedFiles:filesFor([revised]),blockedFiles:filesFor([blocked]),inputReceipts:[a,b,c]};
+}
+test('editable duct structure review sheet: independent scale, candidate elevation, native entities and revision',()=>{ductStructureSheetReference(projectDuctStructureReviewSheet,coordinationSheetFiles,assessDuctStructure);});

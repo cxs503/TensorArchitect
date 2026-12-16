@@ -1,0 +1,2138 @@
+{
+  "date": "2026-12-16",
+  "base": "db00970d54011fdaa24521c6df55ba38b5e7b959",
+  "scope": "Public synthetic reference; actual V8 production projection and existing production SVG/DXF renderer; async wrapper and Node root not executed",
+  "checksPassed": 10,
+  "sourceBlobs": {
+    "productionData": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "productionDrawings": "9c5fe18ef18f1bddd875b49d781c80e2d3adbabf",
+    "ductStructure": "5da5e7be38a1d5f6e01b49bd014630ac68d8211a"
+  },
+  "inputReceipts": [
+    {
+      "association": {
+        "projectSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ductStructureInputSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "rows": [
+        {
+          "ductObjectId": "D",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "beam",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            3.3
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            3.8
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "potential-contact-or-overlap",
+          "axisOverlapM": 0.10000000000000009,
+          "candidatePointM": [
+            1.5,
+            0.2,
+            3.3499999999999996
+          ]
+        }
+      ],
+      "coverage": {
+        "ducts": 1,
+        "structures": 1,
+        "expectedPairs": 1,
+        "geometryCompared": 1,
+        "blockedGeometry": 0,
+        "insulationUnconfirmed": 0,
+        "potentialPairs": 1,
+        "ductsWithoutObstacles": []
+      },
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Same-building authored structural outer bounds and straight duct conservative envelopes only; contact/overlap is a candidate, not exact collision. Bare separation is not insulated clearance. Missing or empty scope does not establish approval. No openings, derived structures, fittings, supports, other services or access-route validation."
+      ]
+    },
+    {
+      "association": {
+        "projectSHA256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "ductStructureInputSHA256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "rows": [
+        {
+          "ductObjectId": "D",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "beam",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            3.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            4.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -0.20000000000000018,
+          "candidatePointM": null
+        }
+      ],
+      "coverage": {
+        "ducts": 1,
+        "structures": 1,
+        "expectedPairs": 1,
+        "geometryCompared": 1,
+        "blockedGeometry": 0,
+        "insulationUnconfirmed": 0,
+        "potentialPairs": 0,
+        "ductsWithoutObstacles": []
+      },
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Same-building authored structural outer bounds and straight duct conservative envelopes only; contact/overlap is a candidate, not exact collision. Bare separation is not insulated clearance. Missing or empty scope does not establish approval. No openings, derived structures, fittings, supports, other services or access-route validation."
+      ]
+    },
+    {
+      "association": {
+        "projectSHA256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "ductStructureInputSHA256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "rows": [
+        {
+          "ductObjectId": "D",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "beam",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": null,
+          "structureBoundMaxM": null,
+          "structureGeometryReason": "unsupported",
+          "insulationConfirmed": true,
+          "status": "blocked-geometry",
+          "axisOverlapM": null,
+          "candidatePointM": null
+        }
+      ],
+      "coverage": {
+        "ducts": 1,
+        "structures": 1,
+        "expectedPairs": 1,
+        "geometryCompared": 0,
+        "blockedGeometry": 1,
+        "insulationUnconfirmed": 0,
+        "potentialPairs": 0,
+        "ductsWithoutObstacles": []
+      },
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Same-building authored structural outer bounds and straight duct conservative envelopes only; contact/overlap is a candidate, not exact collision. Bare separation is not insulated clearance. Missing or empty scope does not establish approval. No openings, derived structures, fittings, supports, other services or access-route validation."
+      ]
+    }
+  ],
+  "baseline": {
+    "format": "tensorarchitect-production-sheet",
+    "schemaVersion": 1,
+    "id": "duct-structure-review",
+    "title": "Duct / structure envelope review",
+    "projectName": "Coordination review",
+    "kind": "coordination-envelope-projection",
+    "discipline": "hvac",
+    "taskId": "duct-structure-coordination",
+    "sourceInputSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "paper": {
+      "name": "A3",
+      "widthMm": 420,
+      "heightMm": 297
+    },
+    "modelSpaceUnit": "mm",
+    "scaleLabel": "Paper space 1:19",
+    "primitives": [
+      {
+        "type": "line",
+        "a": [
+          10,
+          10
+        ],
+        "b": [
+          410,
+          10
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          410,
+          10
+        ],
+        "b": [
+          410,
+          287
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          410,
+          287
+        ],
+        "b": [
+          10,
+          287
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          10,
+          287
+        ],
+        "b": [
+          10,
+          10
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "text",
+        "value": "HVAC / structure - envelope review only",
+        "at": [
+          15,
+          277
+        ],
+        "size": 4,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Duct: D / level L1",
+        "at": [
+          15,
+          266
+        ],
+        "size": 2.2,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Structure: beam / level L2",
+        "at": [
+          15,
+          258
+        ],
+        "size": 2.2,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Status: potential-contact-or-overlap; insulation: explicit-insulation",
+        "at": [
+          15,
+          249
+        ],
+        "size": 2.5,
+        "layer": "NOTE"
+      },
+      {
+        "type": "text",
+        "value": "Signed minimum axis overlap (m): 0.1",
+        "at": [
+          15,
+          240
+        ],
+        "size": 2.7,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Common paper scale 1:19; coordinates in project metres",
+        "at": [
+          15,
+          231
+        ],
+        "size": 2.7,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "SYSTEM = duct; GEOMETRY = structure; NOTE = candidate",
+        "at": [
+          15,
+          222
+        ],
+        "size": 2.7,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "XY plan projection",
+        "at": [
+          20,
+          210
+        ],
+        "size": 3.4,
+        "layer": "TEXT"
+      },
+      {
+        "type": "line",
+        "a": [
+          20,
+          77
+        ],
+        "b": [
+          200,
+          77
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          200,
+          77
+        ],
+        "b": [
+          200,
+          207
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          200,
+          207
+        ],
+        "b": [
+          20,
+          207
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          20,
+          207
+        ],
+        "b": [
+          20,
+          77
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          30,
+          137.6315789473684
+        ],
+        "b": [
+          187.89473684210526,
+          137.6315789473684
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          187.89473684210526,
+          137.6315789473684
+        ],
+        "b": [
+          187.89473684210526,
+          158.68421052631578
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          187.89473684210526,
+          158.68421052631578
+        ],
+        "b": [
+          30,
+          158.68421052631578
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          30,
+          158.68421052631578
+        ],
+        "b": [
+          30,
+          137.6315789473684
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          82.63157894736841,
+          85
+        ],
+        "b": [
+          135.26315789473682,
+          85
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "line",
+        "a": [
+          135.26315789473682,
+          85
+        ],
+        "b": [
+          135.26315789473682,
+          190.26315789473682
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "line",
+        "a": [
+          135.26315789473682,
+          190.26315789473682
+        ],
+        "b": [
+          82.63157894736841,
+          190.26315789473682
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "line",
+        "a": [
+          82.63157894736841,
+          190.26315789473682
+        ],
+        "b": [
+          82.63157894736841,
+          85
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "circle",
+        "center": [
+          108.94736842105263,
+          148.15789473684208
+        ],
+        "radius": 2,
+        "layer": "NOTE"
+      },
+      {
+        "type": "text",
+        "value": "Origin: X 0; Y -1",
+        "at": [
+          20,
+          71
+        ],
+        "size": 2.5,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Span: X 3; Y 2",
+        "at": [
+          20,
+          65
+        ],
+        "size": 2.5,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "XZ elevation projection",
+        "at": [
+          220,
+          210
+        ],
+        "size": 3.4,
+        "layer": "TEXT"
+      },
+      {
+        "type": "line",
+        "a": [
+          220,
+          77
+        ],
+        "b": [
+          400,
+          77
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          400,
+          77
+        ],
+        "b": [
+          400,
+          207
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          400,
+          207
+        ],
+        "b": [
+          220,
+          207
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          220,
+          207
+        ],
+        "b": [
+          220,
+          77
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          230,
+          85
+        ],
+        "b": [
+          387.89473684210526,
+          85
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          387.89473684210526,
+          85
+        ],
+        "b": [
+          387.89473684210526,
+          106.05263157894737
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          387.89473684210526,
+          106.05263157894737
+        ],
+        "b": [
+          230,
+          106.05263157894737
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          230,
+          106.05263157894737
+        ],
+        "b": [
+          230,
+          85
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          282.63157894736844,
+          100.78947368421052
+        ],
+        "b": [
+          335.2631578947368,
+          100.78947368421052
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "line",
+        "a": [
+          335.2631578947368,
+          100.78947368421052
+        ],
+        "b": [
+          335.2631578947368,
+          127.10526315789473
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "line",
+        "a": [
+          335.2631578947368,
+          127.10526315789473
+        ],
+        "b": [
+          282.63157894736844,
+          127.10526315789473
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "line",
+        "a": [
+          282.63157894736844,
+          127.10526315789473
+        ],
+        "b": [
+          282.63157894736844,
+          100.78947368421052
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "circle",
+        "center": [
+          308.9473684210526,
+          103.42105263157893
+        ],
+        "radius": 2,
+        "layer": "NOTE"
+      },
+      {
+        "type": "text",
+        "value": "Origin: X 0; Z 3",
+        "at": [
+          220,
+          71
+        ],
+        "size": 2.5,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Span: X 3; Z 0.8",
+        "at": [
+          220,
+          65
+        ],
+        "size": 2.5,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Candidate XYZ (m): 1.5, 0.2, 3.35",
+        "at": [
+          15,
+          55
+        ],
+        "size": 2.7,
+        "layer": "NOTE"
+      },
+      {
+        "type": "text",
+        "value": "Unplotted geometry: none",
+        "at": [
+          15,
+          47
+        ],
+        "size": 2.7,
+        "layer": "NOTE"
+      },
+      {
+        "type": "text",
+        "value": "Input SHA256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "at": [
+          15,
+          37
+        ],
+        "size": 2.2,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Project SHA256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "at": [
+          15,
+          30
+        ],
+        "size": 2.2,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Outer bounds only; not an exact section or installation approval.",
+        "at": [
+          15,
+          21
+        ],
+        "size": 2.8,
+        "layer": "NOTE"
+      }
+    ],
+    "sourceReferences": [
+      {
+        "view": "XY plan projection",
+        "objectId": "D",
+        "levelId": "L1",
+        "layer": "SYSTEM",
+        "worldMinM": [
+          0,
+          0,
+          3
+        ],
+        "worldMaxM": [
+          3,
+          0.4,
+          3.4
+        ],
+        "paperMinMM": [
+          30,
+          137.6315789473684
+        ],
+        "paperMaxMM": [
+          187.89473684210526,
+          158.68421052631578
+        ]
+      },
+      {
+        "view": "XY plan projection",
+        "objectId": "beam",
+        "levelId": "L2",
+        "layer": "GEOMETRY",
+        "worldMinM": [
+          1,
+          -1,
+          3.3
+        ],
+        "worldMaxM": [
+          2,
+          1,
+          3.8
+        ],
+        "paperMinMM": [
+          82.63157894736841,
+          85
+        ],
+        "paperMaxMM": [
+          135.26315789473682,
+          190.26315789473682
+        ]
+      },
+      {
+        "view": "XY plan projection",
+        "candidatePointM": [
+          1.5,
+          0.2,
+          3.3499999999999996
+        ],
+        "paperPointMM": [
+          108.94736842105263,
+          148.15789473684208
+        ]
+      },
+      {
+        "view": "XZ elevation projection",
+        "objectId": "D",
+        "levelId": "L1",
+        "layer": "SYSTEM",
+        "worldMinM": [
+          0,
+          0,
+          3
+        ],
+        "worldMaxM": [
+          3,
+          0.4,
+          3.4
+        ],
+        "paperMinMM": [
+          230,
+          85
+        ],
+        "paperMaxMM": [
+          387.89473684210526,
+          106.05263157894737
+        ]
+      },
+      {
+        "view": "XZ elevation projection",
+        "objectId": "beam",
+        "levelId": "L2",
+        "layer": "GEOMETRY",
+        "worldMinM": [
+          1,
+          -1,
+          3.3
+        ],
+        "worldMaxM": [
+          2,
+          1,
+          3.8
+        ],
+        "paperMinMM": [
+          282.63157894736844,
+          100.78947368421052
+        ],
+        "paperMaxMM": [
+          335.2631578947368,
+          127.10526315789473
+        ]
+      },
+      {
+        "view": "XZ elevation projection",
+        "candidatePointM": [
+          1.5,
+          0.2,
+          3.3499999999999996
+        ],
+        "paperPointMM": [
+          308.9473684210526,
+          103.42105263157893
+        ]
+      },
+      {
+        "pair": {
+          "ductObjectId": "D",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "beam",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            3.3
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            3.8
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "potential-contact-or-overlap",
+          "axisOverlapM": 0.10000000000000009,
+          "candidatePointM": [
+            1.5,
+            0.2,
+            3.3499999999999996
+          ]
+        },
+        "coverage": {
+          "ducts": 1,
+          "structures": 1,
+          "expectedPairs": 1,
+          "geometryCompared": 1,
+          "blockedGeometry": 0,
+          "insulationUnconfirmed": 0,
+          "potentialPairs": 1,
+          "ductsWithoutObstacles": []
+        },
+        "association": {
+          "projectSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "ductStructureInputSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      }
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  },
+  "revised": {
+    "format": "tensorarchitect-production-sheet",
+    "schemaVersion": 1,
+    "id": "duct-structure-review",
+    "title": "Duct / structure envelope review",
+    "projectName": "Coordination review",
+    "kind": "coordination-envelope-projection",
+    "discipline": "hvac",
+    "taskId": "duct-structure-coordination",
+    "sourceInputSHA256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "paper": {
+      "name": "A3",
+      "widthMm": 420,
+      "heightMm": 297
+    },
+    "modelSpaceUnit": "mm",
+    "scaleLabel": "Paper space 1:19",
+    "primitives": [
+      {
+        "type": "line",
+        "a": [
+          10,
+          10
+        ],
+        "b": [
+          410,
+          10
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          410,
+          10
+        ],
+        "b": [
+          410,
+          287
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          410,
+          287
+        ],
+        "b": [
+          10,
+          287
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          10,
+          287
+        ],
+        "b": [
+          10,
+          10
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "text",
+        "value": "HVAC / structure - envelope review only",
+        "at": [
+          15,
+          277
+        ],
+        "size": 4,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Duct: D / level L1",
+        "at": [
+          15,
+          266
+        ],
+        "size": 2.2,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Structure: beam / level L2",
+        "at": [
+          15,
+          258
+        ],
+        "size": 2.2,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Status: separated-outer-bound; insulation: explicit-insulation",
+        "at": [
+          15,
+          249
+        ],
+        "size": 2.5,
+        "layer": "NOTE"
+      },
+      {
+        "type": "text",
+        "value": "Signed minimum axis overlap (m): -0.2",
+        "at": [
+          15,
+          240
+        ],
+        "size": 2.7,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Common paper scale 1:19; coordinates in project metres",
+        "at": [
+          15,
+          231
+        ],
+        "size": 2.7,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "SYSTEM = duct; GEOMETRY = structure; NOTE = candidate",
+        "at": [
+          15,
+          222
+        ],
+        "size": 2.7,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "XY plan projection",
+        "at": [
+          20,
+          210
+        ],
+        "size": 3.4,
+        "layer": "TEXT"
+      },
+      {
+        "type": "line",
+        "a": [
+          20,
+          77
+        ],
+        "b": [
+          200,
+          77
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          200,
+          77
+        ],
+        "b": [
+          200,
+          207
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          200,
+          207
+        ],
+        "b": [
+          20,
+          207
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          20,
+          207
+        ],
+        "b": [
+          20,
+          77
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          30,
+          137.6315789473684
+        ],
+        "b": [
+          187.89473684210526,
+          137.6315789473684
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          187.89473684210526,
+          137.6315789473684
+        ],
+        "b": [
+          187.89473684210526,
+          158.68421052631578
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          187.89473684210526,
+          158.68421052631578
+        ],
+        "b": [
+          30,
+          158.68421052631578
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          30,
+          158.68421052631578
+        ],
+        "b": [
+          30,
+          137.6315789473684
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          82.63157894736841,
+          85
+        ],
+        "b": [
+          135.26315789473682,
+          85
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "line",
+        "a": [
+          135.26315789473682,
+          85
+        ],
+        "b": [
+          135.26315789473682,
+          190.26315789473682
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "line",
+        "a": [
+          135.26315789473682,
+          190.26315789473682
+        ],
+        "b": [
+          82.63157894736841,
+          190.26315789473682
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "line",
+        "a": [
+          82.63157894736841,
+          190.26315789473682
+        ],
+        "b": [
+          82.63157894736841,
+          85
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "text",
+        "value": "Origin: X 0; Y -1",
+        "at": [
+          20,
+          71
+        ],
+        "size": 2.5,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Span: X 3; Y 2",
+        "at": [
+          20,
+          65
+        ],
+        "size": 2.5,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "XZ elevation projection",
+        "at": [
+          220,
+          210
+        ],
+        "size": 3.4,
+        "layer": "TEXT"
+      },
+      {
+        "type": "line",
+        "a": [
+          220,
+          77
+        ],
+        "b": [
+          400,
+          77
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          400,
+          77
+        ],
+        "b": [
+          400,
+          207
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          400,
+          207
+        ],
+        "b": [
+          220,
+          207
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          220,
+          207
+        ],
+        "b": [
+          220,
+          77
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          230,
+          85
+        ],
+        "b": [
+          387.89473684210526,
+          85
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          387.89473684210526,
+          85
+        ],
+        "b": [
+          387.89473684210526,
+          106.05263157894737
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          387.89473684210526,
+          106.05263157894737
+        ],
+        "b": [
+          230,
+          106.05263157894737
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          230,
+          106.05263157894737
+        ],
+        "b": [
+          230,
+          85
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          282.63157894736844,
+          116.57894736842105
+        ],
+        "b": [
+          335.2631578947368,
+          116.57894736842105
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "line",
+        "a": [
+          335.2631578947368,
+          116.57894736842105
+        ],
+        "b": [
+          335.2631578947368,
+          142.89473684210523
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "line",
+        "a": [
+          335.2631578947368,
+          142.89473684210523
+        ],
+        "b": [
+          282.63157894736844,
+          142.89473684210523
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "line",
+        "a": [
+          282.63157894736844,
+          142.89473684210523
+        ],
+        "b": [
+          282.63157894736844,
+          116.57894736842105
+        ],
+        "layer": "GEOMETRY"
+      },
+      {
+        "type": "text",
+        "value": "Origin: X 0; Z 3",
+        "at": [
+          220,
+          71
+        ],
+        "size": 2.5,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Span: X 3; Z 1.1",
+        "at": [
+          220,
+          65
+        ],
+        "size": 2.5,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Candidate XYZ (m): none / not calculated",
+        "at": [
+          15,
+          55
+        ],
+        "size": 2.7,
+        "layer": "NOTE"
+      },
+      {
+        "type": "text",
+        "value": "Unplotted geometry: none",
+        "at": [
+          15,
+          47
+        ],
+        "size": 2.7,
+        "layer": "NOTE"
+      },
+      {
+        "type": "text",
+        "value": "Input SHA256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": [
+          15,
+          37
+        ],
+        "size": 2.2,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Project SHA256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": [
+          15,
+          30
+        ],
+        "size": 2.2,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Outer bounds only; not an exact section or installation approval.",
+        "at": [
+          15,
+          21
+        ],
+        "size": 2.8,
+        "layer": "NOTE"
+      }
+    ],
+    "sourceReferences": [
+      {
+        "view": "XY plan projection",
+        "objectId": "D",
+        "levelId": "L1",
+        "layer": "SYSTEM",
+        "worldMinM": [
+          0,
+          0,
+          3
+        ],
+        "worldMaxM": [
+          3,
+          0.4,
+          3.4
+        ],
+        "paperMinMM": [
+          30,
+          137.6315789473684
+        ],
+        "paperMaxMM": [
+          187.89473684210526,
+          158.68421052631578
+        ]
+      },
+      {
+        "view": "XY plan projection",
+        "objectId": "beam",
+        "levelId": "L2",
+        "layer": "GEOMETRY",
+        "worldMinM": [
+          1,
+          -1,
+          3.6
+        ],
+        "worldMaxM": [
+          2,
+          1,
+          4.1
+        ],
+        "paperMinMM": [
+          82.63157894736841,
+          85
+        ],
+        "paperMaxMM": [
+          135.26315789473682,
+          190.26315789473682
+        ]
+      },
+      {
+        "view": "XZ elevation projection",
+        "objectId": "D",
+        "levelId": "L1",
+        "layer": "SYSTEM",
+        "worldMinM": [
+          0,
+          0,
+          3
+        ],
+        "worldMaxM": [
+          3,
+          0.4,
+          3.4
+        ],
+        "paperMinMM": [
+          230,
+          85
+        ],
+        "paperMaxMM": [
+          387.89473684210526,
+          106.05263157894737
+        ]
+      },
+      {
+        "view": "XZ elevation projection",
+        "objectId": "beam",
+        "levelId": "L2",
+        "layer": "GEOMETRY",
+        "worldMinM": [
+          1,
+          -1,
+          3.6
+        ],
+        "worldMaxM": [
+          2,
+          1,
+          4.1
+        ],
+        "paperMinMM": [
+          282.63157894736844,
+          116.57894736842105
+        ],
+        "paperMaxMM": [
+          335.2631578947368,
+          142.89473684210523
+        ]
+      },
+      {
+        "pair": {
+          "ductObjectId": "D",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "beam",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            3.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            4.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -0.20000000000000018,
+          "candidatePointM": null
+        },
+        "coverage": {
+          "ducts": 1,
+          "structures": 1,
+          "expectedPairs": 1,
+          "geometryCompared": 1,
+          "blockedGeometry": 0,
+          "insulationUnconfirmed": 0,
+          "potentialPairs": 0,
+          "ductsWithoutObstacles": []
+        },
+        "association": {
+          "projectSHA256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "ductStructureInputSHA256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      }
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  },
+  "blocked": {
+    "format": "tensorarchitect-production-sheet",
+    "schemaVersion": 1,
+    "id": "duct-structure-review",
+    "title": "Duct / structure envelope review",
+    "projectName": "Coordination review",
+    "kind": "coordination-envelope-projection",
+    "discipline": "hvac",
+    "taskId": "duct-structure-coordination",
+    "sourceInputSHA256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "paper": {
+      "name": "A3",
+      "widthMm": 420,
+      "heightMm": 297
+    },
+    "modelSpaceUnit": "mm",
+    "scaleLabel": "Paper space 1:19",
+    "primitives": [
+      {
+        "type": "line",
+        "a": [
+          10,
+          10
+        ],
+        "b": [
+          410,
+          10
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          410,
+          10
+        ],
+        "b": [
+          410,
+          287
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          410,
+          287
+        ],
+        "b": [
+          10,
+          287
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          10,
+          287
+        ],
+        "b": [
+          10,
+          10
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "text",
+        "value": "HVAC / structure - envelope review only",
+        "at": [
+          15,
+          277
+        ],
+        "size": 4,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Duct: D / level L1",
+        "at": [
+          15,
+          266
+        ],
+        "size": 2.2,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Structure: beam / level L2",
+        "at": [
+          15,
+          258
+        ],
+        "size": 2.2,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Status: blocked-geometry; insulation: explicit-insulation",
+        "at": [
+          15,
+          249
+        ],
+        "size": 2.5,
+        "layer": "NOTE"
+      },
+      {
+        "type": "text",
+        "value": "Signed minimum axis overlap (m): not calculated",
+        "at": [
+          15,
+          240
+        ],
+        "size": 2.7,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Common paper scale 1:19; coordinates in project metres",
+        "at": [
+          15,
+          231
+        ],
+        "size": 2.7,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "SYSTEM = duct; GEOMETRY = structure; NOTE = candidate",
+        "at": [
+          15,
+          222
+        ],
+        "size": 2.7,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "XY plan projection",
+        "at": [
+          20,
+          210
+        ],
+        "size": 3.4,
+        "layer": "TEXT"
+      },
+      {
+        "type": "line",
+        "a": [
+          20,
+          77
+        ],
+        "b": [
+          200,
+          77
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          200,
+          77
+        ],
+        "b": [
+          200,
+          207
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          200,
+          207
+        ],
+        "b": [
+          20,
+          207
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          20,
+          207
+        ],
+        "b": [
+          20,
+          77
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          30,
+          85
+        ],
+        "b": [
+          187.89473684210526,
+          85
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          187.89473684210526,
+          85
+        ],
+        "b": [
+          187.89473684210526,
+          106.05263157894737
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          187.89473684210526,
+          106.05263157894737
+        ],
+        "b": [
+          30,
+          106.05263157894737
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          30,
+          106.05263157894737
+        ],
+        "b": [
+          30,
+          85
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "text",
+        "value": "Origin: X 0; Y 0",
+        "at": [
+          20,
+          71
+        ],
+        "size": 2.5,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Span: X 3; Y 0.4",
+        "at": [
+          20,
+          65
+        ],
+        "size": 2.5,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "XZ elevation projection",
+        "at": [
+          220,
+          210
+        ],
+        "size": 3.4,
+        "layer": "TEXT"
+      },
+      {
+        "type": "line",
+        "a": [
+          220,
+          77
+        ],
+        "b": [
+          400,
+          77
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          400,
+          77
+        ],
+        "b": [
+          400,
+          207
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          400,
+          207
+        ],
+        "b": [
+          220,
+          207
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          220,
+          207
+        ],
+        "b": [
+          220,
+          77
+        ],
+        "layer": "FRAME"
+      },
+      {
+        "type": "line",
+        "a": [
+          230,
+          85
+        ],
+        "b": [
+          387.89473684210526,
+          85
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          387.89473684210526,
+          85
+        ],
+        "b": [
+          387.89473684210526,
+          106.05263157894737
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          387.89473684210526,
+          106.05263157894737
+        ],
+        "b": [
+          230,
+          106.05263157894737
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "line",
+        "a": [
+          230,
+          106.05263157894737
+        ],
+        "b": [
+          230,
+          85
+        ],
+        "layer": "SYSTEM"
+      },
+      {
+        "type": "text",
+        "value": "Origin: X 0; Z 3",
+        "at": [
+          220,
+          71
+        ],
+        "size": 2.5,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Span: X 3; Z 0.4",
+        "at": [
+          220,
+          65
+        ],
+        "size": 2.5,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Candidate XYZ (m): none / not calculated",
+        "at": [
+          15,
+          55
+        ],
+        "size": 2.7,
+        "layer": "NOTE"
+      },
+      {
+        "type": "text",
+        "value": "Unplotted geometry: GEOMETRY",
+        "at": [
+          15,
+          47
+        ],
+        "size": 2.7,
+        "layer": "NOTE"
+      },
+      {
+        "type": "text",
+        "value": "Input SHA256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "at": [
+          15,
+          37
+        ],
+        "size": 2.2,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Project SHA256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "at": [
+          15,
+          30
+        ],
+        "size": 2.2,
+        "layer": "TEXT"
+      },
+      {
+        "type": "text",
+        "value": "Outer bounds only; not an exact section or installation approval.",
+        "at": [
+          15,
+          21
+        ],
+        "size": 2.8,
+        "layer": "NOTE"
+      }
+    ],
+    "sourceReferences": [
+      {
+        "view": "XY plan projection",
+        "objectId": "D",
+        "levelId": "L1",
+        "layer": "SYSTEM",
+        "worldMinM": [
+          0,
+          0,
+          3
+        ],
+        "worldMaxM": [
+          3,
+          0.4,
+          3.4
+        ],
+        "paperMinMM": [
+          30,
+          85
+        ],
+        "paperMaxMM": [
+          187.89473684210526,
+          106.05263157894737
+        ]
+      },
+      {
+        "view": "XZ elevation projection",
+        "objectId": "D",
+        "levelId": "L1",
+        "layer": "SYSTEM",
+        "worldMinM": [
+          0,
+          0,
+          3
+        ],
+        "worldMaxM": [
+          3,
+          0.4,
+          3.4
+        ],
+        "paperMinMM": [
+          230,
+          85
+        ],
+        "paperMaxMM": [
+          387.89473684210526,
+          106.05263157894737
+        ]
+      },
+      {
+        "pair": {
+          "ductObjectId": "D",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "beam",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": null,
+          "structureBoundMaxM": null,
+          "structureGeometryReason": "unsupported",
+          "insulationConfirmed": true,
+          "status": "blocked-geometry",
+          "axisOverlapM": null,
+          "candidatePointM": null
+        },
+        "coverage": {
+          "ducts": 1,
+          "structures": 1,
+          "expectedPairs": 1,
+          "geometryCompared": 0,
+          "blockedGeometry": 1,
+          "insulationUnconfirmed": 0,
+          "potentialPairs": 0,
+          "ductsWithoutObstacles": []
+        },
+        "association": {
+          "projectSHA256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "ductStructureInputSHA256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        }
+      }
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  }
+}
