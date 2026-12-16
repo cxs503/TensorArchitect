@@ -258,6 +258,7 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
  const clearanceRevision=structuredClone(clearanceInput);clearanceRevision.clearances[0].marginsM[1]=1.25;
  const conflict=await buildSharedTreeEquipmentClearance(clearanceRevision);assert.equal(conflict.coverage.maintenanceConflictEquipment,1);assert.ok(conflict.rows[0].maintenanceConflicts.includes('exhaust'));assert.notEqual(conflict.association.clearanceInputSHA256,clear.association.clearanceInputSHA256);
  const missingClearance=structuredClone(clearanceInput);missingClearance.clearances.pop();assert.equal((await buildSharedTreeEquipmentClearance(missingClearance)).coverage.blocked,1);
+ const invalidClearance=structuredClone(clearanceInput);delete invalidClearance.clearances[0].marginsM;assert.equal((await buildSharedTreeEquipmentClearance(invalidClearance)).coverage.blocked,1);
  const staleClearance=structuredClone(clearanceInput);staleClearance.clearances[0].objectContextSHA256='stale';assert.equal((await buildSharedTreeEquipmentClearance(staleClearance)).coverage.blocked,1);
  assert.equal((await buildSharedTreeEquipmentClearanceSchedule(clearanceInput,clear)).rowCount,7);
  const alteredClearance=structuredClone(clear);alteredClearance.rows[0].status='approved';await assert.rejects(()=>buildSharedTreeEquipmentClearanceSchedule(clearanceInput,alteredClearance),/stale or altered/);
