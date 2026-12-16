@@ -9,7 +9,7 @@ import {importBIMIFC} from '../../dist/core/bim-exchange.js';
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {measureAuthoredCombinedRoomFinishBudget,measureAuthoredJointCombinedRoomFinishBudget} from '../../dist/core/interiors/authored-room-finish-bridge.js';
 import {jointFinishRevisionLedger} from '../../dist/core/cost/joint-finish-revision-ledger.js';
-import {summarizeGroupedFinishRevision} from '../../dist/core/cost/grouped-finish-revision.js';
+import {assertGroupedSourceClosure,summarizeGroupedFinishRevision} from '../../dist/core/cost/grouped-finish-revision.js';
 const require=(condition,message)=>{if(!condition)throw new Error(message);};
 const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const flat=name=>typeof name==='string'&&path.basename(name)===name;
@@ -282,6 +282,14 @@ async function verifyGroupedFinishRevision(oldDir,oldSHA,newDir,newSHA,oldOption
   const groups=[],summaries=[];
   for(let i=0;i<a.length;i++){
     const kind=a[i].kind,p=a[i].options,q=b[i].options;
+    const oldRooms=kind==='joint'?p.rooms:[p],newRooms=kind==='joint'?q.rooms:[q];
+    require(Array.isArray(oldRooms)&&Array.isArray(newRooms)&&oldRooms.length===newRooms.length&&oldRooms.length===(kind==='joint'?2:1),'Invalid grouped room options');
+    const groupRoomIds=oldRooms.map(r=>r.spaceId);
+    for(let j=0;j<oldRooms.length;j++){
+      const scope=validateFinishPairScope(verified,oldRooms[j],newRooms[j],true,true);
+      assertGroupedSourceClosure(verified.before.manifest.mapping,groupRoomIds,scope.ids);
+      if(!scope.retained)assertGroupedSourceClosure(verified.after.manifest.mapping,groupRoomIds,scope.ids);
+    }
     const result=kind==='joint'?await measureJointFinishPair(verified,p,q,oldOptionsSHA,newOptionsSHA,true):await measureFinishPair(verified,p,q,oldOptionsSHA,newOptionsSHA,true);
     const roomIds=kind==='joint'?p.rooms.map(r=>r.spaceId):[p.spaceId];
     const beforeTotal=kind==='joint'?result.previous.coordinatedSelectedScopeTotal:result.previous.heightAndPriceGatedSelectedScopeTotal;
