@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-16",
+  "scope": "Public synthetic four-storey reviewed frame, straight longitudinal reference only",
+  "base": "6127fae4b32102bdb0e030bda32a4d8fc770fc5c",
+  "sourceArchive": {
+    "artifactId": 16974487708,
+    "sha256": "452bc87735bcb7eaa854c14545311053b64386080b3dfd551aae26174d722e06",
+    "zipCRC": "pass",
+    "priorSourceBlob": "5f4ae04a988721beba255193339a0e6769e943fc",
+    "priorTestBlob": "604e58af84adac124125d343e051da0ebc9a28c3"
+  },
+  "baselineCI": {
+    "runId": 49745410716,
+    "tests": 2712,
+    "pass": 2712,
+    "fail": 0
+  },
+  "local": {
+    "node": "v22.16.0",
+    "command": "TA_SOURCE_BAR_BATCH_OUTPUT_DIR=/tmp/source-bar-batch node --test tests/structural/rc-floor-source-bar-reference.test.mjs",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "initialFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js after extracting only core; restored vendor from same verified artifact, no code/threshold changes",
+    "nativeGit": "git ls-remote DNS failure exit 128; fixed artifact source, not full git worktree",
+    "planAndRootSuite": "not run locally; exact CI required"
+  },
+  "sourceBlob": "1dbfee5e425ae34f25ed8e245b8a0670c975cf02",
+  "testBlob": "17925a539e6df1de66810b6e0ce36fb66b837af8",
+  "revisions": [
+    {
+      "revision": 1,
+      "spanM": 4,
+      "diameterMm": 20,
+      "counts": {
+        "sourceMembers": 13,
+        "assigned": 3,
+        "editable": 2,
+        "blocked": 1,
+        "missing": 10
+      },
+      "actualMassKg": 77.33847130901209,
+      "referenceMassKg": 77.33847130901208,
+      "files": 10,
+      "bindingSHA256": "edce20803b7fea0bf48676a198a788264b49158a4ca58e37953adeed2a9c378d"
+    },
+    {
+      "revision": 2,
+      "spanM": 5,
+      "diameterMm": 16,
+      "counts": {
+        "sourceMembers": 13,
+        "assigned": 3,
+        "editable": 2,
+        "blocked": 1,
+        "missing": 10
+      },
+      "actualMassKg": 62.12331083107585,
+      "referenceMassKg": 62.12331083107583,
+      "files": 10,
+      "bindingSHA256": "73d388e11eaa6534242d5ca99560795ce3f621eb27c860ee843361099e36a4c5"
+    }
+  ],
+  "verification": {
+    "individualBindingsAndSchedules": "match",
+    "mass": "independent cylinder mass formula",
+    "duplicateUnknownStale": "rejected",
+    "inputOrder": "same binding",
+    "blockedAndMissing": "no geometry/files/quantities",
+    "CAD": {
+      "tool": "ezdxf 1.4.4",
+      "read": 8,
+      "auditErrors": 0,
+      "editedReopened": 4
+    }
+  },
+  "limitations": [
+    "B1/B3 reference output only; B2 deliberately weak trial blocked, other ten assignments absent, not 13 designed members",
+    "Each child still replays existing structural solver; no performance claim",
+    "Malformed/stale/unknown assignments fail closed; only supported sectional blocked results isolated",
+    "No shear/torsion, links, anchorage, splice, seismic, stability, shell/foundation coupling, IFC, regulatory or real professional approval",
+    "No full root local CI or private data; no shared changes"
+  ]
+}
