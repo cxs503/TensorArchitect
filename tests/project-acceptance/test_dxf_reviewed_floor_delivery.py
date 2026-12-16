@@ -82,6 +82,29 @@ const p=createBimProject({id:'PUBLIC-TWO-FLOORS',floorCount:2});p.spaces=[];p.wa
             bad=json.loads(original_map);bad['mapping'][0]['levelId']='WRONG';(out/'source-map.json').write_text(json.dumps(bad))
             self.assertIn('Receipt source-object mapping mismatch',verify(sha(out/'source-map.json')).stderr)
             (out/'source-map.json').write_bytes(original_map);self.assertEqual(verify().returncode,0)
+            # A producer can repin inconsistent quantities or source semantics;
+            # hash agreement and the correct ID set alone cannot detect this.
+            quantity_path=out/'admitted-quantities.json';quantity_bytes=quantity_path.read_bytes()
+            for field, object_id, value in [('area','F0-R',25),('cost','F0-W0',0)]:
+                changed=json.loads(quantity_bytes)
+                next(row for row in changed['rows'] if row['id']==object_id)[field]=value
+                if field=='area':
+                    changed['totals']['area']+=1;changed['totals']['spaceArea']+=1
+                    next(row for row in changed['byCategory'] if row['category']=='space')['area']+=1
+                else:changed['totals']['unpricedCount']-=1
+                quantity_path.write_text(json.dumps(changed))
+                repinned=json.loads(original_map)
+                next(f for f in repinned['files'] if f['name']==quantity_path.name)['sha256']=sha(quantity_path)
+                (out/'source-map.json').write_text(json.dumps(repinned))
+                self.assertIn('Receipt admitted quantities disagree with model',verify(sha(out/'source-map.json')).stderr)
+            quantity_path.write_bytes(quantity_bytes)
+            for object_id, field, value in [('F0-R','category','wall'),('F0-D','hostId','F0-W1')]:
+                repinned=json.loads(original_map)
+                next(row for row in repinned['mapping'] if row['objectId']==object_id)[field]=value
+                (out/'source-map.json').write_text(json.dumps(repinned))
+                self.assertIn('Receipt source-object mapping mismatch',verify(sha(out/'source-map.json')).stderr)
+            (out/'source-map.json').write_bytes(original_map)
+            self.assertEqual(verify().returncode,0)
             self.assertNotEqual(run(out).returncode,0);self.assertEqual(sha(out/'source-map.json'),map_hash)
             print('Independent receipt: actual map/file digest, missing/extra/tampered payload and wrong-level mapping refused; restored receipt verified')
             q=json.loads((out/'admitted-quantities.json').read_text());rows={x['id']:x for x in q['rows']}
