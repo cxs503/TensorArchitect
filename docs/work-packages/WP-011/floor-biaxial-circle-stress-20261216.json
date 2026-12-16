@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-16",
+  "claim": 7777021448,
+  "baseSHA": "1eae2883d17bc2a588d62901faac6b48909c82ad",
+  "parentSHA": "ae077e137bdafdc02c3fcf6a2d8019ca284967d9",
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "runtime": "isolated V8 execution of exact fetched production JS; UTF-8/JSON-clone/real SHA-256 adapters (standard abc test vector), no native Node or root suite",
+  "method": "16 point Gauss-Legendre on each material band after theta=asin(normalized gradient coordinate); disk area, centroid, moment, displaced concrete; outer rectangle retains existing triangle integration",
+  "priorRegressionAssertions": 28,
+  "newRegressionAssertions": 48,
+  "evidence": [
+    {
+      "b": 300,
+      "h": 500,
+      "d": 20,
+      "elastic": [
+        -62.83185307179587,
+        -0.0031415926535897885,
+        0.0015707963267948943
+      ],
+      "elasticReference": [
+        -62.83185307179586,
+        -0.003141592653589793,
+        0.0015707963267948964
+      ],
+      "legacyElastic": [
+        -62.83185307179586,
+        -0.0032898681336964073,
+        0.0016449340668482182
+      ],
+      "yielded": [
+        -125.39703947692503,
+        0,
+        0.0015707963267949428
+      ],
+      "yieldReference": [
+        -125.39703947692506,
+        0,
+        0.0015707963267948964
+      ],
+      "compression": [
+        3398.8883874109433,
+        -46.87645298660228,
+        16.87645298660227
+      ],
+      "compressionReference": [
+        3398.888387410943,
+        -46.876452986602274,
+        16.876452986602285
+      ],
+      "diagonalPhysicalMaximum": 0.01992426406871193,
+      "nearCircleClearanceMm": 0.36467529817257116,
+      "solverResidual": 2.2124922099350875e-13
+    },
+    {
+      "b": 350,
+      "h": 550,
+      "d": 16,
+      "elastic": [
+        -40.21238596594936,
+        -0.0012867963509103763,
+        0.0006433981754551881
+      ],
+      "elasticReference": [
+        -40.21238596594935,
+        -0.0012867963509103793,
+        0.0006433981754551897
+      ],
+      "legacyElastic": [
+        -40.212385965949345,
+        -0.0013475299875620548,
+        0.000673764993781042
+      ],
+      "yielded": [
+        -80.28823859856539,
+        0,
+        0.0006433981754551963
+      ],
+      "yieldReference": [
+        -80.28823859856537,
+        0,
+        0.0006433981754551897
+      ],
+      "compression": [
+        4315.805728299644,
+        -72.78965764331241,
+        29.477157643312356
+      ],
+      "compressionReference": [
+        4315.805728299643,
+        -72.7896576433123,
+        29.477157643312292
+      ],
+      "diagonalPhysicalMaximum": 0.01992426406871193,
+      "nearCircleClearanceMm": 0.29174023853804343,
+      "solverResidual": 1.2094609016033035e-12
+    }
+  ],
+  "limitations": [
+    "Synthetic sectional targets only; no four-storey rerun, full-length proof, capacity factors, drawing release, code compliance or engineering approval.",
+    "Numerical circular integration, not symbolic exactness. Legacy rectangular API unchanged.",
+    "Native Git DNS failure; exact owner CI pending. Previous PR verify failed, four supporting jobs passed; log truncated before failing assertion."
+  ]
+}

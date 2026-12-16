@@ -11,13 +11,14 @@ import {runReviewedFloorFrame} from '../../dist/core/structural/floor-frame-hand
 import {buildReviewedFloorSourceBarReference,buildReviewedFloorSourceBarBatch} from '../../dist/core/structural-detailing/rc-floor-source-bar-reference.js';
 import {hashJSON,sha256} from '../../dist/core/production-data.js';
 const close=(a,b)=>assert.ok(Math.abs(a-b)<=1e-8*Math.max(1,Math.abs(b)),a+' vs '+b);
-async function fixture(height,revision,span,diameter){
+async function fixture(height,revision,span,diameter,reviewMaterial=false){
  const p=createBimProject({id:'PUBLIC-BAR-REFERENCE',name:'Synthetic four-storey planar frame',floorCount:4,width:24,depth:20});
  p.revision=revision;p.levels.forEach((l,i)=>{l.elevation=i*height;l.height=height;});p.spaces=[];p.walls=[];p.openings=[];
  const objectIds=[],specs=new Map();
  const add=(id,category,i,a,b,from,to)=>{p.bim.elements.push({id,name:id,category,levelId:p.levels[i-1].id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:'Public synthetic frame',classification:null,properties:[],geometry:{kind:'segment',start:a,end:b,section:'rectangle',width:.3,height:.5,wallThickness:0}});objectIds.push(id);specs.set(id,[from,to]);};
  for(let i=1;i<=4;i++){for(let j=0;j<2;j++)add('C'+i+j,'column',i,[2+j*span,3,0],[2+j*span,3,height],'N'+(i-1)+j,'N'+i+j);add('B'+i,'beam',i,[2,3,height],[2+span,3,height],'N'+i+'0','N'+i+'1');}
  add('BRANCH','beam',2,[2+span/2,3,height],[2,3,2*height],'MID','N30');
+ if(reviewMaterial)p.bim.materials.push({id:"STEEL-REVIEW",name:"Synthetic trial steel",color:"#777777",density:7850,unitCost:null,carbonFactor:null,description:"Public test material only"});
  const workspace=createDesignProduction({project:normalizeBuildingProject(p)}),preview=await previewStructuralWorkflow(workspace,{objectIds}),building=workspace.project.buildings[0],groups=[];
  for(let i=0;i<=4;i++)for(let j=0;j<2;j++)groups.push({nodeId:'N'+i+j,position:[building.x+2+j*span,building.y+3,i*height],endpointIds:[],source:'Explicit synthetic rigid joint'});
  groups.push({nodeId:'MID',position:[building.x+2+span/2,building.y+3,2*height],endpointIds:[],source:'Explicit synthetic branch endpoint'});
@@ -232,7 +233,7 @@ test('four-storey source biaxial calculation, simultaneous actions, both split s
    const point=[...s.samples,...s.criticalStations].find(x=>Math.abs(x.childStationM-v.xM)<1e-8);assert.ok(point);
    for(const k of ['N','Vy','Vz','T','My','Mz'])close(v.frameActionsSI[k],point.resultants[k]);
    close(v.demand.axialKN,-point.resultants.N/1000);close(v.demand.momentXKNm,-point.resultants.My/1000);close(v.demand.momentYKNm,point.resultants.Mz/1000);
-   const w=v.sectionalCheck.witness;assert.ok(w);for(const k of ['axialKN','momentXKNm','momentYKNm'])close(w[k],v.demand[k]);
+   const w=v.sectionalCheck.witness;assert.ok(w);assert.ok(w.physicalCircularStrain.maximumAbsoluteStrain<=w.physicalCircularStrain.steelUltimateStrain+1e-12);for(const k of ['axialKN','momentXKNm','momentYKNm'])close(w[k],v.demand[k]);
    maxResidual=Math.max(maxResidual,v.sectionalCheck.maxScaledResidual);
   }
   assert.equal(await hashJSON(q.members),q.binding.membersSHA256);assert.equal(await hashJSON(q.ledger),q.binding.ledgerSHA256);assert.equal(await hashJSON(q.binding),q.bindingSHA256);
@@ -281,5 +282,247 @@ test('four-storey biaxial ledger isolates physically invalid circular bars and r
   assert.ok(!p.ledger.some(v=>v.objectId==='B2'));assert.equal(p.counts.discreteWitnessMembers,1);
   assert.equal(p.readyForConstruction,false);assert.equal(p.fullLengthVerified,false);
   assert.equal(await hashJSON(p.members),p.binding.membersSHA256);
+ }
+});
+
+import {createRcBiaxialCircularStrainGuard} from '../../dist/core/structural-detailing/rc-biaxial-circular-bars.js';
+import {solveRcBiaxialDemand as solvePhysicalCircleDemand} from '../../dist/core/structural-detailing/rc-biaxial-demand.js';
+test('actual circular strain extrema guard every biaxial demand trial without changing patch integration',async()=>{
+ const evidence=[];
+ for(const [b,h,d] of [[300,500,20],[350,550,16]]){
+  const steel={yieldMPa:400,modulusMPa:200000,ultimateStrain:.02,source:'Public synthetic steel'};
+  const base={widthMm:b,depthMm:h,source:'Public synthetic section',concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:'Public synthetic concrete'},steel};
+  const bars=[{id:'A',xMm:0,depthMm:h/2,diameterMm:d}];
+  const section={...base,patches:prepareRcBiaxialCircularBars(b,h,bars,base.source).patches};
+  const evaluate=(section,strain)=>evaluateCircularGeometryStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section,strain});
+  const guard=createRcBiaxialCircularStrainGuard(section,bars),invalid=[];
+  for(const [gx,gy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const strain={center:-.0195,gradientXPerMm:gx*.0011/d,gradientYPerMm:gy*.0011/d,source:'Public synthetic strain'};
+   assert.ok(Number.isFinite(evaluate(section,strain).axialKN));
+   assert.throws(()=>guard(strain),/Physical circular steel strain limit exceeded/);
+   invalid.push({gx,gy,physicalMax:.02005,patchMax:.0195+.0011*Math.sqrt(Math.PI)/4});
+  }
+  const goodBars=[{id:'A',xMm:-b/4,depthMm:h/4,diameterMm:d},{id:'B',xMm:b/4,depthMm:h/4,diameterMm:d},{id:'C',xMm:-b/4,depthMm:3*h/4,diameterMm:d},{id:'D',xMm:b/4,depthMm:3*h/4,diameterMm:d}];
+  const goodSection={...base,patches:prepareRcBiaxialCircularBars(b,h,goodBars,base.source).patches};
+  const strain={center:.0003,gradientXPerMm:2e-6,gradientYPerMm:-1e-6,source:'Synthetic elastic strain'};
+  const value=evaluate(goodSection,strain),demand={axialKN:value.axialKN,momentXKNm:value.momentXKNm,momentYKNm:value.momentYKNm,source:'Independent prescribed strain target'};
+  const input={format:'tensorarchitect-rc-biaxial-demand',schemaVersion:1,memberId:'B',objectId:'B',sourceResultSHA256:'a'.repeat(64),section:goodSection,demand,circularBars:goodBars};
+  const result=await solvePhysicalCircleDemand(input);assert.ok(result.converged);
+  const w=result.witness,field=w.strain,physical=w.physicalCircularStrain;
+  // Independent boundary points aligned with the actual strain gradient.
+  let reference=0;const theta=Math.atan2(field.gradientYPerMm,field.gradientXPerMm);
+  for(const bar of goodBars)for(const a of [theta,theta+Math.PI]){
+   const x=bar.xMm+d/2*Math.cos(a),y=h/2-bar.depthMm+d/2*Math.sin(a);
+   reference=Math.max(reference,Math.abs(field.center+field.gradientXPerMm*x+field.gradientYPerMm*y));
+  }
+  assert.ok(Math.abs(reference-physical.maximumAbsoluteStrain)<1e-14);assert.ok(physical.maximumAbsoluteStrain<=steel.ultimateStrain);
+  assert.ok(result.maxScaledResidual<=1e-8);assert.equal(result.readyForConstruction,false);
+  const tampered=structuredClone(input);tampered.circularBars[0].xMm+=1;
+  await assert.rejects(()=>solvePhysicalCircleDemand(tampered),/mapping mismatch/);
+  evidence.push({b,h,d,invalid,reference,physical,residual:result.maxScaledResidual});
+ }
+ console.log('Physical circular strain receiving evidence',JSON.stringify(evidence));
+});
+
+// Explicit circles now use physical stress integration; legacy rectangular API remains available.
+const verifyPhysicalCircleStress=async function(assert,evaluate,prepare,solve){
+ const evidence=[];
+ for(const [b,h,d] of [[300,500,20],[350,550,16]]){
+  const base={widthMm:b,depthMm:h,source:'Public synthetic section',concrete:{strengthMPa:30,peakStrain:.002,ultimateStrain:.0035,source:'Synthetic concrete'},steel:{yieldMPa:400,modulusMPa:200000,ultimateStrain:.02,source:'Synthetic steel'}};
+  const bars=[{id:'A',xMm:0,depthMm:h/2,diameterMm:d}],section={...base,patches:prepare(b,h,bars,base.source).patches};
+  const call=(f,physical=true,s=section,bs=bars)=>evaluate({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section:s,strain:{...f,source:'Synthetic prescribed field'},...(physical?{circularBars:bs}:{})});
+  const r=d/2,A=Math.PI*r*r,I=Math.PI*r**4/4,E=base.steel.modulusMPa,fy=base.steel.yieldMPa,fc=base.concrete.strengthMPa,ep=base.concrete.peakStrain;
+  const close=(x,y)=>assert.ok(Math.abs(x-y)<=2e-10*Math.max(1,Math.abs(y)),x+' vs '+y);
+  const verify=(v,ref)=>{close(v.axialKN,ref[0]);close(v.momentXKNm,ref[1]);close(v.momentYKNm,ref[2]);close(v.steelAreaMm2,A);};
+  const elastic={center:-.001,gradientXPerMm:1e-6,gradientYPerMm:-2e-6},v=call(elastic),old=call(elastic,false);
+  const ref=[E*elastic.center*A/1000,E*elastic.gradientYPerMm*I/1e6,E*elastic.gradientXPerMm*I/1e6];
+  verify(v,ref);assert.ok(Math.abs(v.momentYKNm-old.momentYKNm)>1e-8);
+  assert.equal(v.stressIntegration,'material-band circular slice Gauss-Legendre 16');
+  const g=2e-6,yielded=call({center:-fy/E,gradientXPerMm:g,gradientYPerMm:0});
+  const yieldRef=[(-fy*A+E*g*2*r**3/3)/1000,0,E*g*I/2/1e6];
+  verify(yielded,yieldRef);
+  const f={center:.001,gradientXPerMm:1e-6,gradientYPerMm:-1e-6};
+  const gross=b*h,Ix=h*b**3/12,Iy=b*h**3/12,c=fc*(2*f.center/ep-(f.center/ep)**2),slope=2*fc/ep*(1-f.center/ep),curvature=fc/ep**2;
+  const compRef=[(c*(gross-A)-curvature*(f.gradientXPerMm**2*(Ix-I)+f.gradientYPerMm**2*(Iy-I))+E*f.center*A)/1000,(slope*f.gradientYPerMm*(Iy-I)+E*f.gradientYPerMm*I)/1e6,(slope*f.gradientXPerMm*(Ix-I)+E*f.gradientXPerMm*I)/1e6];
+  const comp=call(f);verify(comp,compRef);
+  const diag={center:-.0195,gradientXPerMm:.0006/d,gradientYPerMm:.0006/d};
+  assert.throws(()=>call(diag,false),/Steel strain limit exceeded/);
+  assert.ok(call(diag).physicalCircularStrain.maximumAbsoluteStrain<base.steel.ultimateStrain);
+  assert.throws(()=>call({center:-.0195,gradientXPerMm:.0011/d,gradientYPerMm:0}),/Physical circular steel strain limit exceeded/);
+  const near=[{id:'A',xMm:0,depthMm:h/2,diameterMm:d},{id:'B',xMm:.72*d,depthMm:h/2-.72*d,diameterMm:d}],nearSection={...base,patches:prepare(b,h,near,base.source).patches},zero={center:0,gradientXPerMm:0,gradientYPerMm:0};
+  assert.throws(()=>call(zero,false,nearSection,near),/Overlapping steel patches/);
+  close(call(zero,true,nearSection,near).steelAreaMm2,2*A);
+  const target={axialKN:comp.axialKN,momentXKNm:comp.momentXKNm,momentYKNm:comp.momentYKNm,source:'Independent parabolic compression target'};
+  const demand={format:'tensorarchitect-rc-biaxial-demand',schemaVersion:1,memberId:'B',objectId:'B',sourceResultSHA256:'a'.repeat(64),section,circularBars:bars,demand:target};
+  const result=await solve(demand);assert.ok(result.converged);assert.ok(result.maxScaledResidual<=1e-8);
+  assert.equal(result.witness.stressIntegration,v.stressIntegration);assert.equal(result.readyForConstruction,false);
+  const tampered=structuredClone(demand);tampered.circularBars[0].xMm+=1;await assert.rejects(()=>solve(tampered),/mapping mismatch/);
+  const resultVector=q=>[q.axialKN,q.momentXKNm,q.momentYKNm];
+  evidence.push({b,h,d,elastic:resultVector(v),elasticReference:ref,legacyElastic:resultVector(old),yielded:resultVector(yielded),yieldReference:yieldRef,compression:resultVector(comp),compressionReference:compRef,diagonalPhysicalMaximum:call(diag).physicalCircularStrain.maximumAbsoluteStrain,nearCircleClearanceMm:prepare(b,h,near,base.source).minimumPairClearanceMm,solverResidual:result.maxScaledResidual});
+ }
+ console.log('Physical circular stress integration evidence',JSON.stringify(evidence));return evidence;
+};
+test('physical circular steel and displaced concrete integration with demand inversion',()=>verifyPhysicalCircleStress(assert,evaluateCircularGeometryStrain,prepareRcBiaxialCircularBars,solvePhysicalCircleDemand));
+
+import {buildReviewedFloorSourceBiaxialPreview} from '../../dist/core/structural-detailing/rc-floor-source-biaxial-preview.js';
+test('four-storey physical biaxial review-only previews, source axes, revision and failure isolation',async()=>{
+ const evidence=[];let previous;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment}=await fixture(height,revision,span,diameter);
+  engineering.loadCases[0].memberLoads[0].forcePerLength=[100,200,-1000];
+  const r=await runReviewedFloorFrame(workspace,review,engineering),expectedCalculationSHA256=await hashJSON(r.calculation);
+  const all=r.audit.members.map(m=>({...structuredClone(assignment),memberId:m.id,objectId:m.objectId,expectedCalculationSHA256}));
+  const run=a=>buildReviewedFloorSourceBiaxialPreview(workspace,review,engineering,a);
+  const q=await run(all);assert.deepEqual(q.counts,{sourceMembers:13,editable:13});assert.equal(q.files.length,27);
+  for(const k of ['fullLengthVerified','engineeringApproved','regulatoryComplianceChecked','readyForConstruction','quantityRelease'])assert.equal(q[k],false);
+  assert.equal(q.reviewOnly,true);assert.equal(q.members.flatMap(m=>m.childIds).length,14);
+  let actualMass=0,referenceMass=0;
+  for(const m of q.members){
+   const source=r.audit.members.find(v=>v.id===m.memberId),from=r.audit.nodes.find(v=>v.id===source.from).position,to=r.audit.nodes.find(v=>v.id===source.to).position;
+   const delta=to.map((v,j)=>v-from[j]),length=Math.hypot(...delta)*1000;
+   assert.equal(m.calculationStatus,'discrete-witnesses');assert.equal(m.geometry.solids.length,4);assert.equal(m.fileRefs.length,2);close(m.geometry.lengthMm,length);
+   const expected=4*Math.PI*diameter**2/4*(length-80)*7850/1e9;close(m.geometry.totalMassKg,expected);actualMass+=m.geometry.totalMassKg;referenceMass+=expected;
+   for(const b of m.geometry.solids)for(let j=0;j<3;j++)close(b.endMm[j]-b.startMm[j],delta[j]*1000*(length-80)/length);
+   assert.equal(await hashJSON(m.geometry),m.binding.geometrySHA256);assert.equal(await hashJSON(m.binding),m.bindingSHA256);
+  }
+  const b2=q.members.find(m=>m.objectId==='B2');assert.equal(b2.childIds.length,2);close(b2.geometry.lengthMm,span*1000);
+  for(const f of q.files){assert.equal(await sha256(f.content),f.sha256);if(f.name.endsWith('.dxf'))assert.ok(f.content.includes('REVIEW ONLY SHA256'));}
+  assert.equal(await hashJSON(q.binding),q.bindingSHA256);assert.equal(await hashJSON(JSON.parse(q.files.at(-1).content).coverage),q.binding.coverageSHA256);
+  assert.ok(!q.files.some(f=>/schedule|\.ifc$/.test(f.name)));
+  const bad=all.map(a=>structuredClone(a));bad.find(a=>a.objectId==='B2').geometry.sideCoverMm=100;delete bad.find(a=>a.objectId==='B3').geometry;
+  const p=await run(bad);assert.equal(p.counts.editable,11);assert.equal(p.files.length,23);
+  for(const [id,status] of [['B2','blocked-preview-geometry'],['B3','missing-preview-geometry']]){const m=p.members.find(v=>v.objectId===id);assert.equal(m.status,status);assert.equal(m.geometry,null);assert.equal(m.fileRefs.length,0);}
+  assert.deepEqual(p.members.find(m=>m.objectId==='B1').geometry,q.members.find(m=>m.objectId==='B1').geometry);
+  const invalid=structuredClone(all.find(a=>a.objectId==='B2'));invalid.section.widthMm=350;
+  const blocked=await run([invalid]);assert.equal(blocked.counts.editable,0);assert.equal(blocked.files.length,1);assert.equal(blocked.members.find(m=>m.objectId==='B2').status,'blocked-section-mapping');
+  if(previous)await assert.rejects(()=>run(previous),/Stale/);previous=all;
+  if(process.env.TA_BIAXIAL_PREVIEW_DIR){for(const f of q.files){const path=join(process.env.TA_BIAXIAL_PREVIEW_DIR,String(revision),f.name);await mkdir(join(path,'..'),{recursive:true});await writeFile(path,f.content);}}
+  evidence.push({revision,span,counts:q.counts,actualMass,referenceMass,files:q.files.length,blockedPreview:p.counts.editable,splitChildren:b2.childIds.length});
+ }
+ console.log('Biaxial review-only preview evidence',JSON.stringify(evidence));
+});
+
+import {buildFloorBiaxialReviewBook} from '../../dist/core/structural-detailing/rc-floor-biaxial-review-book.js';
+test('four-storey review book groups actual physical previews by source level and binds editable section sheets',async()=>{
+ let previous;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment}=await fixture(height,revision,span,diameter);
+  engineering.loadCases[0].memberLoads[0].forcePerLength=[100,200,-1000];
+  const r=await runReviewedFloorFrame(workspace,review,engineering),expectedCalculationSHA256=await hashJSON(r.calculation);
+  const all=r.audit.members.map(m=>({...structuredClone(assignment),memberId:m.id,objectId:m.objectId,expectedCalculationSHA256}));
+  delete all.find(a=>a.objectId==='B3').geometry;
+  const preview=await buildReviewedFloorSourceBiaxialPreview(workspace,review,engineering,all),q=await buildFloorBiaxialReviewBook(preview,preview.bindingSHA256);
+  assert.equal(q.counts.sourceMembers,13);assert.equal(q.counts.editable,12);
+  assert.equal(q.counts.levels,new Set(preview.members.map(m=>m.levelId)).size);
+  assert.equal(q.files.length,q.counts.sheets+1);
+  const entries=q.levels.flatMap(l=>l.pages.flatMap(p=>p.entries.map(e=>({...e,levelId:l.levelId}))));
+  assert.equal(entries.length,13);assert.equal(entries.find(e=>e.objectId==='B2').childIds.length,2);
+  assert.equal(entries.find(e=>e.objectId==='B3').sectionCenterMm,null);
+  for(const e of entries)assert.equal(e.levelId,preview.members.find(m=>m.memberId===e.memberId).levelId);
+  for(const f of q.files)assert.equal(await sha256(f.content),f.sha256);
+  assert.equal(await hashJSON(q.levels),q.binding.levelsSHA256);
+  assert.equal(q.quantityRelease,false);assert.equal(q.readyForConstruction,false);
+  const bad=structuredClone(preview);bad.files[0].content+='x';
+  await assert.rejects(()=>buildFloorBiaxialReviewBook(bad,preview.bindingSHA256),/file digest/);
+  if(previous)await assert.rejects(()=>buildFloorBiaxialReviewBook(preview,previous),/Stale/);
+  previous=preview.bindingSHA256;
+ }
+});
+
+import {buildFloorBiaxialSpatialReview} from '../../dist/core/structural-detailing/rc-floor-biaxial-spatial-review.js';
+test('four-storey spatial review keeps actual world XYZ, projected axes and blocked coverage across revisions',async()=>{
+ let previous;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment}=await fixture(height,revision,span,diameter);
+  engineering.loadCases[0].memberLoads[0].forcePerLength=[100,200,-1000];
+  const r=await runReviewedFloorFrame(workspace,review,engineering),expectedCalculationSHA256=await hashJSON(r.calculation);
+  const all=r.audit.members.map(m=>({...structuredClone(assignment),memberId:m.id,objectId:m.objectId,expectedCalculationSHA256}));
+  delete all.find(a=>a.objectId==='B3').geometry;
+  const p=await buildReviewedFloorSourceBiaxialPreview(workspace,review,engineering,all),q=await buildFloorBiaxialSpatialReview(p,p.bindingSHA256);
+  assert.equal(q.counts.sourceMembers,13);assert.equal(q.counts.located,12);assert.equal(q.counts.unlocated,1);
+  let pointCount=0;
+  for(const l of q.levels){
+   const f=q.files.find(v=>v.name===l.name);assert.equal(await sha256(f.content),l.sha256);assert.ok(f.content.includes('WORLD XY mm 1:1'));
+   let lines=0;
+   for(const e of l.entries){
+    const m=p.members.find(v=>v.memberId===e.memberId);
+    assert.equal(m.levelId,l.levelId);
+    if(!m.geometry){assert.equal(e.axis,null);assert.equal(e.bars.length,0);continue;}
+    const source=r.audit.members.find(v=>v.id===e.memberId);
+    assert.deepEqual(e.axis.startMm,r.audit.nodes.find(v=>v.id===source.from).position.map(x=>x*1000));
+    assert.deepEqual(e.axis.endMm,r.audit.nodes.find(v=>v.id===source.to).position.map(x=>x*1000));
+    for(const [v,a,b] of [[e.axis,m.geometry.originMm,m.geometry.endMm],...e.bars.map((v,i)=>[v,m.geometry.solids[i].startMm,m.geometry.solids[i].endMm])]){
+     assert.deepEqual(v.startMm,a);assert.deepEqual(v.endMm,b);
+     close(v.lengthXYMm,Math.sqrt((b[0]-a[0])**2+(b[1]-a[1])**2));
+     if(v.kind==='point-symbol'){pointCount++;lines+=2;}else lines++;
+    }
+   }
+   assert.equal(f.content.match(/\n0\nLINE\n/g)?.length??0,lines);
+  }
+  assert.ok(pointCount>0);assert.equal(q.readyForConstruction,false);assert.equal(q.quantityRelease,false);
+  assert.equal(await hashJSON(q.levels),q.binding.levelsSHA256);
+  const tampered=structuredClone(p);tampered.files[0].content+='x';
+  await assert.rejects(()=>buildFloorBiaxialSpatialReview(tampered,p.bindingSHA256),/file digest/);
+  if(previous)await assert.rejects(()=>buildFloorBiaxialSpatialReview(p,previous),/Stale/);
+  previous=p.bindingSHA256;
+ }
+});
+
+import {buildFloorBiaxialReviewPackage} from '../../dist/core/structural-detailing/rc-floor-biaxial-review-package.js';
+test('four-storey same-version biaxial review package with missing geometry and editable receiving',async()=>{
+ let previous;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment}=await fixture(height,revision,span,diameter);
+  engineering.loadCases[0].memberLoads[0].forcePerLength=[100,200,-1000];
+  const r=await runReviewedFloorFrame(workspace,review,engineering),expectedCalculationSHA256=await hashJSON(r.calculation);
+  const all=r.audit.members.map(m=>({...structuredClone(assignment),memberId:m.id,objectId:m.objectId,expectedCalculationSHA256}));
+  delete all.find(a=>a.objectId==='B3').geometry;
+  const run=a=>buildFloorBiaxialReviewPackage(workspace,review,engineering,a),q=await run(all);
+  assert.equal(q.counts.sourceMembers,13);assert.equal(q.counts.discreteWitnessMembers,13);assert.equal(q.counts.editableMembers,12);assert.equal(q.counts.stations,q.counts.witnessStations);
+  assert.equal(q.members.find(m=>m.objectId==='B2').childIds.length,2);
+  const missing=q.members.find(m=>m.objectId==='B3');assert.equal(missing.previewStatus,'missing-preview-geometry');assert.equal(missing.editableGeometry,false);assert.equal(missing.memberDrawings.length,0);assert.equal(missing.sectionSheet.located,false);assert.equal(missing.spatialSheet.located,false);
+  for(const m of q.members.filter(m=>m.editableGeometry)){assert.equal(m.memberDrawings.length,2);assert.equal(m.sectionSheet.located,true);assert.equal(m.spatialSheet.located,true);}
+  for(const k of ['fullLengthVerified','engineeringApproved','regulatoryComplianceChecked','readyForConstruction','quantityRelease'])assert.equal(q[k],false);
+  assert.equal(q.reviewOnly,true);assert.equal(q.binding.sourceRevision,r.sourceRevision);assert.equal(q.binding.projectSHA256,r.projectSHA256);assert.equal(q.binding.sourceCalculationSHA256,expectedCalculationSHA256);assert.equal(await hashJSON(q.binding),q.bindingSHA256);assert.equal(await hashJSON(q.members),q.binding.membersSHA256);assert.equal(await hashJSON(q.fileRefs),q.binding.filesSHA256);assert.equal(q.files.length,q.counts.files+1);
+  const files=new Map(q.files.map(f=>[f.name,f]));for(const f of q.files)assert.equal(await sha256(f.content),f.sha256);for(const f of q.fileRefs)assert.equal(files.get(f.name).sha256,f.sha256);
+  for(const m of q.members)for(const f of [...m.memberDrawings,m.sectionSheet,m.spatialSheet])assert.equal(files.get(f.name).sha256,f.sha256);
+  const calc=JSON.parse(files.get('calculation/biaxial-calculation.json').content),book=JSON.parse(files.get('section/review-book-index.json').content),spatial=JSON.parse(files.get('spatial/spatial-review-index.json').content);
+  assert.equal(calc.bindingSHA256,q.binding.calculationBindingSHA256);assert.equal(book.bindingSHA256,q.binding.reviewBookBindingSHA256);assert.equal(spatial.bindingSHA256,q.binding.spatialBindingSHA256);
+  if(previous)await assert.rejects(()=>run(previous),/Stale/);previous=all;
+  if(process.env.TA_BIAXIAL_PACKAGE_DIR){for(const f of q.files){const path=join(process.env.TA_BIAXIAL_PACKAGE_DIR,String(revision),f.name);await mkdir(join(path,'..'),{recursive:true});await writeFile(path,f.content);}}
+  console.log('Biaxial review package evidence',JSON.stringify({revision,counts:q.counts,bindingSHA256:q.bindingSHA256,calculationBindingSHA256:q.binding.calculationBindingSHA256}));
+ }
+});
+
+import {buildFloorBiaxialReviewIfc} from '../../dist/core/structural-detailing/rc-floor-biaxial-review-ifc.js';
+import {exportBIMIFC,importBIMIFC} from '../../dist/core/bim-exchange.js';
+import {applyBimCommands} from '../../dist/core/bim-model.js';
+test('four-storey biaxial native IFC review copy: actual bars, material omissions and version binding',async()=>{
+ let previous;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment}=await fixture(height,revision,span,diameter,true);
+  engineering.loadCases[0].memberLoads[0].forcePerLength=[100,200,-1000];
+  const r=await runReviewedFloorFrame(workspace,review,engineering),expectedCalculationSHA256=await hashJSON(r.calculation),before=await hashJSON(workspace.project);
+  const all=r.audit.members.map(m=>({...structuredClone(assignment),memberId:m.id,objectId:m.objectId,expectedCalculationSHA256}));
+  delete all.find(a=>a.objectId==='B3').geometry;
+  const materials=all.filter(a=>a.objectId!=='B4').map(a=>({objectId:a.objectId,materialId:'STEEL-REVIEW',source:'Explicit synthetic steel only'}));
+  const run=(a=all,s=materials)=>buildFloorBiaxialReviewIfc(workspace,review,engineering,a,s),q=await run();
+  assert.equal(q.counts.sourceMembers,13);assert.equal(q.counts.exportedMembers,11,JSON.stringify(q.members.map(m=>[m.objectId,m.status])));assert.equal(q.counts.bars,44);
+  assert.equal(q.members.find(m=>m.objectId==='B3').status,'missing-preview-geometry');assert.equal(q.members.find(m=>m.objectId==='B4').status,'blocked-ifc-material');
+  assert.equal(q.members.find(m=>m.objectId==='B2').childIds.length,2);assert.equal(q.members.find(m=>m.objectId==='B2').barIds.length,4);
+  assert.equal(await hashJSON(workspace.project),before);assert.equal(q.binding.projectSHA256,before);assert.equal(await hashJSON(q.binding),q.bindingSHA256);
+  for(const k of ['engineeringApproved','readyForConstruction','quantityRelease','physicalBIMWriteback','fullLengthVerified','regulatoryComplianceChecked'])assert.equal(q[k],false);
+  const f=q.files.find(f=>f.name.endsWith('.ifc'));assert.equal(await sha256(f.content),f.sha256);
+  assert.equal((f.content.match(/=IFCREINFORCINGBAR\(/g)||[]).length,44);assert.equal((f.content.match(/=IFCRELASSIGNSTOPRODUCT\(/g)||[]).length,44);
+  const received=importBIMIFC(f.content);assert.equal(received.validation.status,'passed');assert.equal(await hashJSON(received.project),q.binding.reviewModelSHA256);
+  const bars=received.project.bim.elements.filter(e=>e.category==='rebar');assert.equal(bars.length,44);assert.equal(await hashJSON(bars),q.binding.candidatesSHA256);
+  for(const m of q.members){const host=workspace.project.bim.elements.find(e=>e.id===m.objectId);for(const barId of m.barIds){const b=bars.find(e=>e.id===barId);assert.equal(b.levelId,host.levelId);assert.equal(b.materialId,'STEEL-REVIEW');assert.equal(b.properties.find(p=>p.name==='HostId').value,host.id);assert.equal(b.properties.find(p=>p.name==='QuantityEligible').value,false);assert.equal(b.geometry.section,'circle');close(b.geometry.diameter,diameter/1000);const norm=v=>Math.hypot(...v);close(norm(b.geometry.end.map((x,i)=>x-b.geometry.start[i])),norm(host.geometry.end.map((x,i)=>x-host.geometry.start[i]))-.08);}}
+  const first=bars[0],edited=applyBimCommands(received.project,[{op:'update',collection:'elements',id:first.id,changes:{name:'Synthetic editable review bar'}}],{expectedRevision:received.project.revision});
+  const reopened=importBIMIFC(exportBIMIFC(edited,{createdAt:'2000-01-01T00:00:00.000Z'}));assert.equal(reopened.validation.status,'passed');assert.equal(reopened.project.bim.elements.find(e=>e.id===first.id).name,'Synthetic editable review bar');
+  const forged=f.content.replace(/(=IFCREINFORCINGBAR\([^\n]+),\.NOTDEFINED\.,\$\);/,'$1,.MAIN.,$);');assert.notEqual(forged,f.content);assert.equal(importBIMIFC(forged).validation.status,'rejected');
+  if(previous)await assert.rejects(()=>run(previous),/Stale/);previous=all;
+  await assert.rejects(()=>run(all,[...materials,materials[0]]),/Duplicate/);
+  if(process.env.TA_BIAXIAL_IFC_DIR){const dir=join(process.env.TA_BIAXIAL_IFC_DIR,String(revision));await mkdir(dir,{recursive:true});for(const v of q.files)await writeFile(join(dir,v.name),v.content);}
+  console.log('Biaxial IFC review evidence',JSON.stringify({revision,counts:q.counts,ifcBytes:Buffer.byteLength(f.content),entities:received.validation.entities,sha256:f.sha256,bindingSHA256:q.bindingSHA256,reviewModelSHA256:q.binding.reviewModelSHA256}));
  }
 });

@@ -1,5 +1,6 @@
 /** Find an admissible biaxial section equilibrium witness, not a capacity surface. */
 import {evaluateRcBiaxialStrain} from './rc-biaxial-strain.js';
+import {createRcBiaxialCircularStrainGuard} from './rc-biaxial-circular-bars.js';
 import {checkJSON,plain,finite,text,id,hashJSON} from '../production-data.js';
 const tol=1e-8, step=1e-5;
 const maxAbs=v=>Math.max(...v.map(Math.abs));
@@ -15,7 +16,7 @@ function linearSolve(A,b){
  const x=[0,0,0];for(let i=2;i>=0;i--)x[i]=(a[i][3]-a[i].slice(i+1,3).reduce((s,v,j)=>s+v*x[i+j+1],0))/a[i][i];return x.every(Number.isFinite)?x:null;
 }
 export async function solveRcBiaxialDemand(input){
- checkJSON(input);const p=plain(structuredClone(input),['format','schemaVersion','memberId','objectId','sourceResultSHA256','section','demand'],'biaxial demand');
+ checkJSON(input);const p=plain(structuredClone(input),['format','schemaVersion','memberId','objectId','sourceResultSHA256','section','demand','circularBars'],'biaxial demand');
  if(p.format!=='tensorarchitect-rc-biaxial-demand'||p.schemaVersion!==1)throw new RangeError('Unsupported format');
  const memberId=id(p.memberId),objectId=id(p.objectId),sourceResultSHA256=p.sourceResultSHA256;
  if(typeof sourceResultSHA256!=='string'||! /^[0-9a-f]{64}$/.test(sourceResultSHA256))throw new RangeError('Invalid source result SHA-256');
@@ -23,7 +24,13 @@ export async function solveRcBiaxialDemand(input){
  const target=['axialKN','momentXKNm','momentYKNm'].map(k=>finite(d[k],k,-1e12,1e12)),scales=target.map(v=>Math.max(1,Math.abs(v)));
  const strainSource='Numerically inverted plane strain for '+source;
  // Validate full section at zero before treating any candidate strain as inadmissible.
- const evaluate=z=>evaluateRcBiaxialStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section:p.section,strain:{center:.001*z[0],gradientXPerMm:.001*z[1]/(p.section.widthMm/2),gradientYPerMm:.001*z[2]/(p.section.depthMm/2),source:strainSource.slice(0,4000)}});
+ const guard=Object.hasOwn(p,'circularBars')?createRcBiaxialCircularStrainGuard(p.section,p.circularBars):null;
+ const evaluate=z=>{
+  const strain={center:.001*z[0],gradientXPerMm:.001*z[1]/(p.section.widthMm/2),gradientYPerMm:.001*z[2]/(p.section.depthMm/2),source:strainSource.slice(0,4000)};
+  const physicalCircularStrain=guard?guard(strain):null;
+  const result=evaluateRcBiaxialStrain({format:'tensorarchitect-rc-biaxial-strain',schemaVersion:1,section:p.section,strain,...(guard?{circularBars:p.circularBars}:{})});
+  return guard?{...result,physicalCircularStrain}:result;
+ };
  const zero=evaluate([0,0,0]);let evaluations=1;
  const residual=r=>[r.axialKN,r.momentXKNm,r.momentYKNm].map((v,i)=>(v-target[i])/scales[i]);
  const sample=z=>{evaluations++;if(!z.every(Number.isFinite)||Math.abs(.001*z[0])>1||Math.abs(.001*z[1]/(p.section.widthMm/2))>1||Math.abs(.001*z[2]/(p.section.depthMm/2))>1)return null;try{const result=evaluate(z);return {z,result,r:residual(result)};}catch(e){if(e instanceof RangeError&&/strain limit exceeded/.test(e.message))return null;throw e;}};

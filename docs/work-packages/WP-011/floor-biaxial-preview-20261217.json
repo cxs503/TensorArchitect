@@ -1,0 +1,93 @@
+{
+  "scope": "Public synthetic four-storey 13-source/14-analysis-member frame. Review-only straight bars, no continuous resistance, approved quantities, IFC, design adoption or construction release.",
+  "workPackage": "WP-011",
+  "requirements": [
+    "REQ-013",
+    "REQ-015",
+    "REQ-027"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "claim": 7779071375,
+  "main": "54381d02a6b321f2ffc79fe488b7fad19ba4c6f1",
+  "parent": "c22ae2543398d329bee07ecda1cb567246981343",
+  "mainCI": {
+    "run": 49851449607,
+    "tests": 2734,
+    "pass": 2734,
+    "fail": 0,
+    "artifact": 17026058675,
+    "sha256": "d6e4dd8df437ef65804980b15ebab0ee9e1a9c054a24af438c521fc6897ce91e",
+    "zipCRC": "passed"
+  },
+  "priorPRCI": {
+    "run": 49840052852,
+    "conclusion": "failure; prior #52 claim records unrelated missing plumbing root registration; structural biaxial tests passed"
+  },
+  "nativeGit": "git ls-remote failed DNS exit 128; no native worktree",
+  "local": {
+    "node": "v22.16.0",
+    "reconstruction": "Main workbench dist/core and dist/vendor from artifact 17026492077 SHA256 21ce38ca15350cc5ed9eba812666ea9610af5c41229c7944b140a9a0390ca318 CRC passed, five changed PR production files reconstructed from patch with native Git blob hash matching remote SHA; reused existing fixture and tested exact new suffix, not full test file or exact current merge checkout.",
+    "overlay": {
+      "rc-biaxial-circular-bars.js": "f0a5164ac8a5a86ae7ac897404914368efdef0d6",
+      "rc-biaxial-demand.js": "f847557bbc9f385b49ec847338dad0a319360678",
+      "rc-biaxial-strain.js": "5d661929a15b03fe8e5ecf94175b4d522e794183",
+      "rc-floor-source-biaxial-calculation.js": "689eae89c5ce3e9041487ea0f341f06061d24daf",
+      "rc-frame-biaxial-replay.js": "eb2a479cc694c65e571b6ca189d8a356c5248c1f"
+    },
+    "test": {
+      "pass": 1,
+      "fail": 0,
+      "sourceBlob": "0df0593bc05a946fc99fe742e50e6055891bb9e9",
+      "testSuffixBlob": "10c28f9e22f5cc9584841b32626dc370c75f1f65",
+      "command": "TA_BIAXIAL_PREVIEW_DIR=/tmp/ta-preview node --test --test-name-pattern='four-storey physical biaxial review-only previews' tests/structural/rc-floor-source-bar-reference.test.mjs",
+      "note": "Actual local command used extracted fixture and appended test in preview-local.test.mjs. Reproduction command above selects same appended test in registered repository suite."
+    }
+  },
+  "revisions": [
+    {
+      "revision": 1,
+      "spanM": 4,
+      "heightM": 12,
+      "sourceMembers": 13,
+      "editable": 13,
+      "analysisMembers": 14,
+      "bars": 52,
+      "nominalGeometryMassKg": 419.8921767946115,
+      "independentMassKg": 419.8921767946115,
+      "files": 27,
+      "invalidOrMissingGeometryRetainedPeers": 11,
+      "dxfRead": 26,
+      "dxfEditedReopened": 13,
+      "dxfAuditErrors": 0
+    },
+    {
+      "revision": 2,
+      "spanM": 5,
+      "heightM": 12.8,
+      "sourceMembers": 13,
+      "editable": 13,
+      "analysisMembers": 14,
+      "bars": 52,
+      "nominalGeometryMassKg": 306.9597898415589,
+      "independentMassKg": 306.9597898415589,
+      "files": 27,
+      "invalidOrMissingGeometryRetainedPeers": 11,
+      "dxfRead": 26,
+      "dxfEditedReopened": 13,
+      "dxfAuditErrors": 0
+    }
+  ],
+  "negative": "Both revisions blocked excessive side cover and absent geometry, retained 11 peers; wrong section A/I produced only coverage record; stale prior revision rejected. No witness/axis negative newly executed.",
+  "independentCAD": {
+    "tool": "ezdxf 1.4.4",
+    "read": 52,
+    "edited": 26,
+    "errors": 0,
+    "method": "Read and audit each DXF, verify section CIRCLE count 4 and radius 10 or 8 mm, increment first radius by 0.125 mm, save/reopen and audit; verify 4 LINE entities in each length drawing."
+  },
+  "remaining": "Exact owner CI and plan checks, whole structure including walls/slabs/foundations, continuous resistance, transverse steel, anchorage, IFC and integrated professional receiving. No root registration change or real data."
+}

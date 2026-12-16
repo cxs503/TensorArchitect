@@ -1,0 +1,65 @@
+{
+  "scope": "Public synthetic isolated review-book receiving test; review-only local section sheets, not structural plans or quantities",
+  "claim": 7780758639,
+  "main": "5838d72a67ae94c5cbbd0c7e1c0b64be41a8c11f",
+  "parent": "62fdecf53a9e1d797e3a13abeb0f411f70b53403",
+  "mainCI": 49864404812,
+  "priorPRCI": {
+    "run": 49856577207,
+    "job": 153629824560,
+    "reason": "tests/mep-system-design.test.mjs outside declared scopes due to event base 1eae2883 vs merge checkout base 54381d02; verify skipped"
+  },
+  "testResults": [
+    {
+      "revision": 1,
+      "b": 300,
+      "h": 500,
+      "d": 20,
+      "counts": {
+        "sourceMembers": 13,
+        "editable": 12,
+        "levels": 4,
+        "sheets": 4
+      },
+      "files": 5,
+      "circles": 48,
+      "lines": 48,
+      "rejected": 4,
+      "indexSHA256": "0466d3d669e6c5bd88e71a436a3f030e4618ff2553ef354f79e42992d082b92d"
+    },
+    {
+      "revision": 2,
+      "b": 350,
+      "h": 550,
+      "d": 16,
+      "counts": {
+        "sourceMembers": 13,
+        "editable": 12,
+        "levels": 4,
+        "sheets": 4
+      },
+      "files": 5,
+      "circles": 48,
+      "lines": 48,
+      "rejected": 5,
+      "indexSHA256": "4bee5020f8e7de4ab5c5c026863029615a2ed791fbe1310973ef158cb9389aea"
+    }
+  ],
+  "dependencyBlobs": [
+    {
+      "path": "dist/core/production-data.js",
+      "sha": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+    },
+    {
+      "path": "dist/core/production-drawings.js",
+      "sha": "9c5fe18ef18f1bddd875b49d781c80e2d3adbabf"
+    },
+    {
+      "path": "dist/core/structural-detailing/rc-longitudinal-bar-solids.js",
+      "sha": "3c49d2b4817fa5b8901c1c6a280c60c8175d5d6b"
+    }
+  ],
+  "sourceBlob": "9d910c7e639bff694f896e984fe7537fe05d5e8a",
+  "method": "Exact fetched production-data, production-drawings and straight-bar-solid source verified with independent Git SHA1; isolated V8 module execution with SHA256/UTF8 adapters checked against abc vectors. Actual generated straight-bar geometry, synthetic preview envelope and actual DXF exporter; parsed native DXF code pairs, no native CAD edit/reopen or full frame solve in this run. Registered integrated fixture appended but not executed locally.",
+  "remaining": "Owner exact base refresh and complete CI; native full frame solve, CAD edit/reopen, continuous capacity, hoops, anchorage, IFC and actual receiving. Native Git DNS failed exit 128. No shared edits or real data."
+}

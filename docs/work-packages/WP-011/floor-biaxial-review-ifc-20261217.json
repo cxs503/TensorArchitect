@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "workPackages": [
+    "WP-010",
+    "WP-011"
+  ],
+  "requirements": [
+    "REQ-015",
+    "REQ-027",
+    "REQ-028"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-004",
+    "SCN-008"
+  ],
+  "fixture": "Public synthetic four-storey frame, 13 original members, 14 analysis children; no actual project",
+  "parentSHA": "ae243dd5452ad926bf01a9fbd84da7465d4a4f52",
+  "mainAtClaim": "59ada358ce6597ed5a64d7b7d4a6cc66746d9537",
+  "sourceArtifact": {
+    "mainCommit": "edd803df64908538bebe23b266570b3e2255b239",
+    "runId": 49889422059,
+    "artifactId": 17042978908,
+    "archiveSHA256": "b8d757d42f3e7629fa2ca013d479aea305e55db52aa930dc3ffc90610b19d499",
+    "zipCRC": "passed",
+    "overlayBlobs": {
+      "rc-biaxial-circular-bars.js": "f0a5164ac8a5a86ae7ac897404914368efdef0d6",
+      "rc-biaxial-demand.js": "f847557bbc9f385b49ec847338dad0a319360678",
+      "rc-biaxial-strain.js": "5d661929a15b03fe8e5ecf94175b4d522e794183",
+      "rc-floor-source-biaxial-calculation.js": "689eae89c5ce3e9041487ea0f341f06061d24daf",
+      "rc-frame-biaxial-replay.js": "eb2a479cc694c65e571b6ca189d8a356c5248c1f",
+      "rc-floor-source-biaxial-preview.js": "0df0593bc05a946fc99fe742e50e6055891bb9e9"
+    },
+    "completeCheckout": false
+  },
+  "source": {
+    "path": "dist/core/structural-detailing/rc-floor-biaxial-review-ifc.js",
+    "blob": "d2a116bc766041654aa4f2b3780ceeef5abd7361",
+    "bytes": 6900
+  },
+  "test": {
+    "path": "tests/structural/rc-floor-source-bar-reference.test.mjs",
+    "blob": "0888e8abe367f9e095b34e9de45fc3d4a514137b",
+    "bytes": 63368,
+    "localScope": "Original fixture function with optional public synthetic steel material and exactly the appended new test, isolated file; not entire suite"
+  },
+  "independentScript": {
+    "path": "scripts/structural/verify-biaxial-review-ifc.py",
+    "blob": "1a2efe2df221f16ab98bedc091e48fa6bed57fa6",
+    "bytes": 4087
+  },
+  "reproduce": [
+    "TA_BIAXIAL_IFC_DIR=/absolute/new/output node --test --test-name-pattern='four-storey biaxial native IFC review copy' tests/structural/rc-floor-source-bar-reference.test.mjs",
+    "python scripts/structural/verify-biaxial-review-ifc.py /absolute/new/output"
+  ],
+  "actualExecution": {
+    "node": "22.16.0",
+    "command": "TA_BIAXIAL_IFC_DIR=/tmp/ifc-output node --test tests/structural/ifc-local.test.mjs",
+    "passed": 1,
+    "failed": 0,
+    "durationMs": 2833.001831,
+    "independent": "Python script read the actual STEP bytes, resolved swept-solid circle profile, placement, host and quantity links, compared analytic radius, length, axis, cover and offset"
+  },
+  "revisions": [
+    {
+      "revision": 1,
+      "heightM": 3,
+      "spanM": 4,
+      "diameterMm": 20,
+      "sourceMembers": 13,
+      "exportedMembers": 11,
+      "bars": 44,
+      "ifcBytes": 538241,
+      "entities": 2435,
+      "ifcSHA256": "22c4c7b3a98b742628d9e2a08536a07371eda97227dcc153b72342c3018d513c",
+      "bindingSHA256": "45ed97587f7ba991841a6b61ac55dad9a046a0123658068a0646660c05c39ccb",
+      "reviewModelSHA256": "256c7bc459f3181732bbc83337207d4760fddd88e84571b6393c37b0f3df061d",
+      "hostRelations": 44,
+      "circleSweptSolids": 44,
+      "quantityIneligible": 44,
+      "formalBarQuantitySets": 0
+    },
+    {
+      "revision": 2,
+      "heightM": 3.2,
+      "spanM": 5,
+      "diameterMm": 16,
+      "sourceMembers": 13,
+      "exportedMembers": 11,
+      "bars": 44,
+      "ifcBytes": 538659,
+      "entities": 2435,
+      "ifcSHA256": "615453c3bbe09a83d901721b655674cac92b77c866cbd1aaec143510a534638f",
+      "bindingSHA256": "55f787622690019ef6d77fc8156ecb886503c6b06c635e2725f18900cc78a98e",
+      "reviewModelSHA256": "2922941134d588983efb0e3d445284997088c325f2307dab67095a2a0ff21858",
+      "hostRelations": 44,
+      "circleSweptSolids": 44,
+      "quantityIneligible": 44,
+      "formalBarQuantitySets": 0
+    }
+  ],
+  "negative": {
+    "missingGeometryB3Isolated": true,
+    "missingMaterialB4Isolated": true,
+    "oldRevisionRejected": true,
+    "duplicateMaterialSelectionRejected": true,
+    "forgedIfcEntityRejectedBoth": true,
+    "sourceProjectUnchangedBoth": true,
+    "splitB2OneHostFourBarsBoth": true,
+    "editNameSaveReopenNativeBoth": true,
+    "existingHostedBarGuard": "implemented, not directly exercised in this run"
+  },
+  "failures": [
+    {
+      "scope": "GitHub exact checkout",
+      "result": "native git DNS unavailable; restored from SHA256/CRC-verified workbench ZIP and six verified overlays"
+    },
+    {
+      "scope": "Independent external IFC",
+      "result": "IfcOpenShell not installed; vendor web-ifc 0.0.81 browser build under Node 22.16.0 failed Init: not compiled for this environment; no external acceptance claimed"
+    },
+    {
+      "scope": "Full CI",
+      "result": "Previous PR run 49892338509 platform-plan scope failure on unrelated WP-013/016 files, verify skipped; exact current-base integration CI required"
+    }
+  ],
+  "limits": [
+    "Native edit test renamed one bar per revision in the received project and exported/reimported; does not prove third-party editing or geometry editing",
+    "Independent Python is targeted STEP graph verification, not a full IFC parser, schema or OCC validation",
+    "No formal quantities or source model writeback, no continuous capacity, closed hoop, anchorage, stability, seismic, wall/slab/foundation coupled acceptance or approved real delivery",
+    "Actual IFC and index bytes generated by committed test, not claimed as files individually committed",
+    "No shared task registration or merge/deploy; keep Draft pending exact owner CI"
+  ],
+  "reviewOnly": true,
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "quantityRelease": false
+}

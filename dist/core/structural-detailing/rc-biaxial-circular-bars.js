@@ -20,3 +20,26 @@ export function prepareRcBiaxialCircularBars(widthMm,depthMm,input,basis){
  const patches=bars.map(v=>{const side=v.diameterMm*Math.sqrt(Math.PI)/2;return {id:v.id,xMm:v.xMm,yMm:h/2-v.depthMm,widthMm:side,depthMm:side,source:basis};});
  return {bars,patches,minimumBoundaryClearanceMm:Math.min(...bars.map(v=>v.boundaryClearanceMm)),minimumPairClearanceMm,scope:'Strict physical circle containment and separation only; no specified cover, minimum code spacing, anchorage or circular stress integration.'};
 }
+
+/** Check actual circular extremes without changing equivalent-patch stress integration.
+ * Explicit circles must correspond one-to-one to the evaluated section patches. */
+export function createRcBiaxialCircularStrainGuard(section,input){
+ const {bars,patches}=prepareRcBiaxialCircularBars(section.widthMm,section.depthMm,input,section.source);
+ const actual=rows(section.patches,'equivalent steel rectangles',64);
+ if(actual.length!==patches.length||patches.some(p=>{
+  const q=actual.find(v=>v.id===p.id);
+  return !q||['xMm','yMm','widthMm','depthMm'].some(k=>q[k]!==p[k]);
+ }))throw new RangeError('Circular bar / equivalent patch mapping mismatch');
+ const limit=finite(section.steel.ultimateStrain,'steel ultimate strain',0,.2),h=section.depthMm;
+ return strain=>{
+  const e0=finite(strain.center,'center strain',-1,1),gx=finite(strain.gradientXPerMm,'gradient X',-1,1),gy=finite(strain.gradientYPerMm,'gradient Y',-1,1);
+  const gradient=Math.hypot(gx,gy);let maximumAbsoluteStrain=-Infinity,controllingBarId=null;
+  for(const bar of bars){
+   const center=e0+gx*bar.xMm+gy*(h/2-bar.depthMm);
+   const extreme=Math.abs(center)+bar.diameterMm/2*gradient;
+   if(extreme>maximumAbsoluteStrain){maximumAbsoluteStrain=extreme;controllingBarId=bar.id;}
+  }
+  if(maximumAbsoluteStrain>limit+1e-12)throw new RangeError('Physical circular steel strain limit exceeded: '+controllingBarId);
+  return {maximumAbsoluteStrain,steelUltimateStrain:limit,controllingBarId};
+ };
+}
