@@ -121,3 +121,30 @@ export function routeChecks(build,check){
  return {a,b,c,d,e,reference:[2,5,8,11].map(z=>expected(z,.02)),revisedReference:expected(11,.016),fixture:x};
 }
 test('fire BIM pipe routes: actual 3D dimensions, laminar reference, revision and partial mapping',()=>routeChecks(assessFireWaterBimRoutes,(ok,label)=>assert.ok(ok,label)));
+
+import {assessFireWaterBimDrawings} from '../../dist/core/fire/fire-water-bim-routes.js';
+export function projectionChecks(build,check){
+ const run=(f,projection='xz')=>build(f.project,{routes:f.routes,projection}),x=routeFixture(),a=run(x);
+ const lines=dxf=>{const v=dxf.trimEnd().split('\n'),out=[];let inEntities=false,e=null;for(let i=0;i<v.length;i+=2){const [k,b]=[v[i],v[i+1]];if(k==='2'&&b==='ENTITIES'){inEntities=true;continue;}if(!inEntities)continue;if(k==='0'){if(e?.type==='LINE')out.push(e.fields);if(b==='ENDSEC')break;e={type:b,fields:{}};}else if(e)e.fields[k]=b;}return out;};
+ const normal=a.files.find(f=>f.name==='fire-bim-xz-1.dxf').content;
+ check(a.drawings.length===2&&a.files.length===8,'actual two model scenario drawings and registers');
+ check(a.drawings.every(d=>d.drawnCenterlineCount===4&&!d.blockedRouteCount),'four projected centerlines each scenario');
+ check(normal.includes('$INSUNITS\n70\n4\n')&&lines(normal).length===4,'actual editable mm DXF four lines');
+ check(lines(normal).some(e=>Number(e['10'])===10000&&Number(e['20'])===0&&Number(e['11'])===13000&&Number(e['21'])===11000),'world XZ endpoints read back');
+ check(a.register.every(r=>r.flowM3S===a.review.modelReview.linkRows.find(l=>l.scenarioId===r.scenarioId&&l.linkId===r.linkId).flowM3S),'model flow only');
+ const top=r=>r.register.find(l=>l.scenarioId==='normal-all'&&l.linkId==='P4');
+ const y=routeFixture();y.project.bim.elements[3].geometry.diameter=.026;const b=run(y);
+ check(top(b).actualDiameterM<top(a).actualDiameterM&&top(b).flowM3S<top(a).flowM3S,'diameter revision updates model calculation');
+ check(top(b).toVMm===top(a).toVMm&&top(b).toUMm===top(a).toUMm,'diameter-only revision preserves centerline');
+ const z=routeFixture();z.project.bim.elements[3].geometry.end[0]+=.02;const c=run(z);
+ check(c.drawings.every(d=>d.drawnCenterlineCount===3&&d.blockedRouteCount===1),'partial geometry preserved');
+ check(c.register.every(r=>r.flowM3S===null&&r.hydraulicState==='model-replay-blocked'),'no declared flow fallback');
+ check(c.files.find(f=>f.name==='fire-bim-xz-1.dxf').content.includes('UNKNOWN'),'unknown flow visible');
+ const p=routeFixture();p.routes.nodes[4].positionM[0]=10;p.project.bim.elements[3].geometry.end[0]=0;const d=run(p,'xy');
+ check(d.drawings.every(v=>v.drawnCenterlineCount===3&&v.pointProjectionCount===1&&!v.blockedRouteCount),'vertical pipe visible as point projection in plan');
+ check(top(d).status==='point-projection'&&top(d).actualLengthM===11,'point projection retains nonzero true length');
+ let bad=false;try{run(x,'auto')}catch(e){bad=/projection/.test(e.message)}check(bad,'explicit projection required');
+ check(!a.sourceModelBound&&!a.engineeringApproved&&!a.readyForConstruction,'no engineering approval');
+ return {a,b,c,d,fixture:x};
+}
+test('fire BIM physical centerline projections: model hydraulic replay, world mm DXF readback, partial and vertical route',()=>projectionChecks(assessFireWaterBimDrawings,(ok,label)=>assert.ok(ok,label)));
