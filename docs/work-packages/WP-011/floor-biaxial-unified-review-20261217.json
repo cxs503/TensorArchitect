@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-17",
+  "scope": "Public synthetic four-storey review only; WP-010/011 REQ-013/015/027 SCN-003/004/008",
+  "base": "cc97ff357ee4cf076a28dce5c72199db7328dcc9",
+  "previousMergedPR": 436,
+  "previousMerge": "a77d86db2bf47ec293d88bbf18902c0b5d7e2ec2",
+  "sourceBlobLocalGitSHA1": "fc8679a58fdb448ea7b437abbbee248479f370e2",
+  "runtime": {
+    "node": "22.16.0",
+    "test": "node --test isolated registered-test fixture plus new test body; 1 passed / 0 failed; no full root/plan run",
+    "sourceRecovery": {
+      "artifact": 17051326276,
+      "run": 49908129554,
+      "sha256": "8c7dab34de9c9076c53d5d96c93b6e623ada2be5ef7a700a28be8916d42c8f31",
+      "zipCRC": "passed",
+      "productionDependencyBlobs": {
+        "reviewPackage": "e6c069ba572a46dca91b94c6ef58fb095de18335",
+        "reviewIfc": "d2a116bc766041654aa4f2b3780ceeef5abd7361",
+        "preview": "0df0593bc05a946fc99fe742e50e6055891bb9e9",
+        "calculation": "689eae89c5ce3e9041487ea0f341f06061d24daf"
+      },
+      "limitations": "Artifact recovery, not exact complete checkout. Native git DNS failed."
+    }
+  },
+  "reproduce": "TA_UNIFIED_REVIEW_DIR=/tmp/biaxial-unified node --test --test-name-pattern='four-storey unified review binds actual CAD and IFC' tests/structural/rc-floor-source-bar-reference.test.mjs",
+  "revisions": [
+    {
+      "revision": 1,
+      "heightM": 3,
+      "spanM": 4,
+      "diameterMm": 20,
+      "stations": 185,
+      "witnessStations": 185,
+      "sourceMembers": 13,
+      "analysisMembers": 14,
+      "editableMembers": 12,
+      "ifcMembers": 11,
+      "bars": 44,
+      "files": 41,
+      "dxf": 32,
+      "ifcBytes": 538241,
+      "bindingSHA256": "a09afc92545c36cf9caaf8e06f5408a63a480c9b807b6eddce3866d477728340",
+      "calculationBindingSHA256": "31b614dd3e9b484022874b102ee048849354320a10186b9e33ea96305b76c071"
+    },
+    {
+      "revision": 2,
+      "heightM": 3.2,
+      "spanM": 5,
+      "diameterMm": 16,
+      "stations": 186,
+      "witnessStations": 186,
+      "sourceMembers": 13,
+      "analysisMembers": 14,
+      "editableMembers": 12,
+      "ifcMembers": 11,
+      "bars": 44,
+      "files": 41,
+      "dxf": 32,
+      "ifcBytes": 538659,
+      "bindingSHA256": "4ee62b14934ea014e859d65f3a8a7f3c51c66d27ee17e90a5dde7a9f8f97cdec",
+      "calculationBindingSHA256": "bd32a25e5974744191d65d3186a8f3e48fc1e271fd36b74e7f0f8be57db66573"
+    }
+  ],
+  "independent": {
+    "python": "hashlib verified 80 referenced file digests; regex independent STEP bar identity set equals index 88/88; not external geometry acceptance",
+    "cad": "ezdxf 1.4.4 read/audit then add LINE, save, reopen and check endpoints; 64/64, zero audit errors/fixes before edit",
+    "repeatableReceiving": "For each revision directory verify SHA256 of every unified index fileRefs path; compare native IFC IfcReinforcingBar IDs to union of member ifcBarIds. For each DXF use ezdxf.readfile, audit, add_line((1,2),(3,4)), saveas, reopen, check entity handle and endpoints."
+  },
+  "negative": [
+    "B3 geometry missing: no CAD geometry or IFC bars",
+    "B4 material missing: CAD preserved, IFC blocked",
+    "B2 split analysis children, one host, four bars",
+    "stale first revision rejected",
+    "source model unchanged",
+    "all release flags false"
+  ],
+  "mainCI": {
+    "run": 49922476859,
+    "artifact": 17057700991,
+    "sha256": "67d71d8d5abf53cfb2c5e15d890279fcfb3d475a7408a3300aa2c63f520578fa",
+    "zipCRC": "passed",
+    "passed": 2747,
+    "failed": 1,
+    "failure": "Unregistered nested test suites: electrical/fire-pump-power-handoff.test.mjs",
+    "responsibility": "integration owner; no shared edit"
+  },
+  "limitations": [
+    "No continuous resistance, hoops, anchorage, code verification, wall/slab/foundation coupling, official quantities or true project acceptance.",
+    "IfcOpenShell absent locally; independent STEP identities not external IFC geometry receiving.",
+    "No root registration changes; existing registered suite extended. New PR exact CI pending."
+  ]
+}
