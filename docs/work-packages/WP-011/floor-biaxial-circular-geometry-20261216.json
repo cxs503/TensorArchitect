@@ -1,0 +1,74 @@
+{
+  "format": "tensorarchitect-wp011-circular-bar-geometry-receiving",
+  "date": "2026-12-16",
+  "baseSHA": "50e3041d3fe02f27238f790b177822c27fd12fb2",
+  "claim": 7773371730,
+  "prior": {
+    "pr": 428,
+    "merge": "f7c871056e045172bc3adca7911442b9de45e012",
+    "fourPathsExactMain": true,
+    "ciRun": 49803286116,
+    "artifact": 17003966883,
+    "artifactSHA256": "56365408ca82d9fb8aa1c58f13e227ccb3f55e98b99725cdf22b001e767b7478",
+    "zipCRC": "pass",
+    "tests": 2725,
+    "pass": 2724,
+    "fail": 1,
+    "biaxialTest": "2538 passed",
+    "failure": "tests/plumbing/gravity-drainage.test.mjs:90: system discipline unsupported"
+  },
+  "execution": {
+    "runtime": "Node v22.16.0",
+    "command": "node --test tests/structural/circle-local.test.mjs (standalone extraction of newly appended physical geometry test; same actual helper and original strain kernel)",
+    "dependencyArchive": 16986059022,
+    "archiveSHA256": "448d856ca9a8abf08c0a5393385ed91ade5c48f2cba1dbcd8388645ab0668aef",
+    "archiveCRC": "pass",
+    "verifiedCurrentDependencyBlobs": {
+      "production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+      "rc-biaxial-strain.js": "71a0a967b1f67cd4a28600947cad2b2f89d5ac92"
+    },
+    "helperGitBlob": "6445e963b6cdfbbe4e579657a8161e7105817ceb",
+    "nativeTests": {
+      "pass": 1,
+      "fail": 0
+    },
+    "revisions": [
+      {
+        "widthMm": 300,
+        "depthMm": 500,
+        "diameterMm": 20,
+        "oldAccepted": 5,
+        "newRejected": 5,
+        "minimumPairClearanceMm": 20,
+        "minimumBoundaryClearanceMm": 120
+      },
+      {
+        "widthMm": 350,
+        "depthMm": 550,
+        "diameterMm": 16,
+        "oldAccepted": 5,
+        "newRejected": 5,
+        "minimumPairClearanceMm": 16,
+        "minimumBoundaryClearanceMm": 151
+      }
+    ],
+    "negativeCases": [
+      "side protrusion",
+      "side tangency",
+      "top protrusion",
+      "overlap",
+      "pair tangency"
+    ],
+    "reference": "Original actual strain kernel accepted all 10 square-patch representations at zero strain; exact circular radius and Euclidean centroid separation independently reject all 10. Valid patch area matches analytic circular steel area."
+  },
+  "unexecuted": [
+    "Four-storey integrated regression added but not executed locally",
+    "full root/plan checks",
+    "continuous biaxial resistance, actual circular stress integration, code cover, drawing/quantity/IFC release and real acceptance"
+  ],
+  "limitations": [
+    "No native git checkout: git ls-remote DNS exit 128",
+    "Recovered historical archive dependencies checked only for targeted geometry test",
+    "No private engineering input, no shared paths or production release"
+  ]
+}
