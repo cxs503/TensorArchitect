@@ -312,3 +312,9 @@ import './hvac/room-condition-air-handoff.test.mjs';
 
 // Integration: execute the merged explicit drainage continuity and profile regressions.
 import './plumbing/drainage-flow-continuity.test.mjs';
+
+// Integration: execute same-source drainage and cross-service coordination regressions.
+import './plumbing/drainage-coordination-handoff.test.mjs';
+
+// Integration: register the source-bound drainage review package in the full MEP gate.
+import './plumbing/drainage-review-package.test.mjs';
