@@ -400,3 +400,30 @@ test('four-storey physical biaxial review-only previews, source axes, revision a
  }
  console.log('Biaxial review-only preview evidence',JSON.stringify(evidence));
 });
+
+import {buildFloorBiaxialReviewBook} from '../../dist/core/structural-detailing/rc-floor-biaxial-review-book.js';
+test('four-storey review book groups actual physical previews by source level and binds editable section sheets',async()=>{
+ let previous;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment}=await fixture(height,revision,span,diameter);
+  engineering.loadCases[0].memberLoads[0].forcePerLength=[100,200,-1000];
+  const r=await runReviewedFloorFrame(workspace,review,engineering),expectedCalculationSHA256=await hashJSON(r.calculation);
+  const all=r.audit.members.map(m=>({...structuredClone(assignment),memberId:m.id,objectId:m.objectId,expectedCalculationSHA256}));
+  delete all.find(a=>a.objectId==='B3').geometry;
+  const preview=await buildReviewedFloorSourceBiaxialPreview(workspace,review,engineering,all),q=await buildFloorBiaxialReviewBook(preview,preview.bindingSHA256);
+  assert.equal(q.counts.sourceMembers,13);assert.equal(q.counts.editable,12);
+  assert.equal(q.counts.levels,new Set(preview.members.map(m=>m.levelId)).size);
+  assert.equal(q.files.length,q.counts.sheets+1);
+  const entries=q.levels.flatMap(l=>l.pages.flatMap(p=>p.entries.map(e=>({...e,levelId:l.levelId}))));
+  assert.equal(entries.length,13);assert.equal(entries.find(e=>e.objectId==='B2').childIds.length,2);
+  assert.equal(entries.find(e=>e.objectId==='B3').sectionCenterMm,null);
+  for(const e of entries)assert.equal(e.levelId,preview.members.find(m=>m.memberId===e.memberId).levelId);
+  for(const f of q.files)assert.equal(await sha256(f.content),f.sha256);
+  assert.equal(await hashJSON(q.levels),q.binding.levelsSHA256);
+  assert.equal(q.quantityRelease,false);assert.equal(q.readyForConstruction,false);
+  const bad=structuredClone(preview);bad.files[0].content+='x';
+  await assert.rejects(()=>buildFloorBiaxialReviewBook(bad,preview.bindingSHA256),/file digest/);
+  if(previous)await assert.rejects(()=>buildFloorBiaxialReviewBook(preview,previous),/Stale/);
+  previous=preview.bindingSHA256;
+ }
+});
