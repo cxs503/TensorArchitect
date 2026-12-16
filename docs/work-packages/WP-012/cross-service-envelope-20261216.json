@@ -1,0 +1,1607 @@
+{
+  "checksPassed": 11,
+  "inputs": {
+    "project": {
+      "levels": [
+        {
+          "id": "L1",
+          "buildingId": "B",
+          "elevation": 0
+        },
+        {
+          "id": "L2",
+          "buildingId": "B",
+          "elevation": 4
+        },
+        {
+          "id": "L3",
+          "buildingId": "B",
+          "elevation": 8
+        },
+        {
+          "id": "L4",
+          "buildingId": "B",
+          "elevation": 12
+        }
+      ],
+      "buildings": [
+        {
+          "id": "B",
+          "x": 10,
+          "y": 20
+        }
+      ],
+      "bim": {
+        "elements": [
+          {
+            "id": "D0",
+            "category": "duct",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "diameter": 0.4
+            }
+          },
+          {
+            "id": "P0",
+            "category": "pipe",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                1,
+                -1,
+                3.25
+              ],
+              "end": [
+                1,
+                1,
+                3.25
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "T0",
+            "category": "cabletray",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                2,
+                -1,
+                2
+              ],
+              "end": [
+                2,
+                1,
+                2
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "D1",
+            "category": "duct",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "diameter": 0.4
+            }
+          },
+          {
+            "id": "P1",
+            "category": "pipe",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                1,
+                -1,
+                3.25
+              ],
+              "end": [
+                1,
+                1,
+                3.25
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "T1",
+            "category": "cabletray",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                2,
+                -1,
+                2
+              ],
+              "end": [
+                2,
+                1,
+                2
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "D2",
+            "category": "duct",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "diameter": 0.4
+            }
+          },
+          {
+            "id": "P2",
+            "category": "pipe",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                1,
+                -1,
+                3.25
+              ],
+              "end": [
+                1,
+                1,
+                3.25
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "T2",
+            "category": "cabletray",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                2,
+                -1,
+                2
+              ],
+              "end": [
+                2,
+                1,
+                2
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "D3",
+            "category": "duct",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "diameter": 0.4
+            }
+          },
+          {
+            "id": "P3",
+            "category": "pipe",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                1,
+                -1,
+                3.25
+              ],
+              "end": [
+                1,
+                1,
+                3.25
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "T3",
+            "category": "cabletray",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "box"
+            }
+          }
+        ]
+      }
+    },
+    "allowances": [
+      {
+        "objectId": "D0",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance"
+      },
+      {
+        "objectId": "P0",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance"
+      },
+      {
+        "objectId": "T0",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance"
+      },
+      {
+        "objectId": "D1",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance"
+      },
+      {
+        "objectId": "P1",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance"
+      },
+      {
+        "objectId": "T1",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance"
+      },
+      {
+        "objectId": "D2",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance"
+      },
+      {
+        "objectId": "T2",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance"
+      },
+      {
+        "objectId": "D3",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance"
+      },
+      {
+        "objectId": "P3",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance"
+      },
+      {
+        "objectId": "T3",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance"
+      }
+    ],
+    "revisedProject": {
+      "levels": [
+        {
+          "id": "L1",
+          "buildingId": "B",
+          "elevation": 0
+        },
+        {
+          "id": "L2",
+          "buildingId": "B",
+          "elevation": 4
+        },
+        {
+          "id": "L3",
+          "buildingId": "B",
+          "elevation": 8
+        },
+        {
+          "id": "L4",
+          "buildingId": "B",
+          "elevation": 12
+        }
+      ],
+      "buildings": [
+        {
+          "id": "B",
+          "x": 10,
+          "y": 20
+        }
+      ],
+      "bim": {
+        "elements": [
+          {
+            "id": "D0",
+            "category": "duct",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "diameter": 0.4
+            }
+          },
+          {
+            "id": "P0",
+            "category": "pipe",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                1,
+                -1,
+                3.5
+              ],
+              "end": [
+                1,
+                1,
+                3.5
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "T0",
+            "category": "cabletray",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                2,
+                -1,
+                2
+              ],
+              "end": [
+                2,
+                1,
+                2
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "D1",
+            "category": "duct",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "diameter": 0.4
+            }
+          },
+          {
+            "id": "P1",
+            "category": "pipe",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                1,
+                -1,
+                3.25
+              ],
+              "end": [
+                1,
+                1,
+                3.25
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "T1",
+            "category": "cabletray",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                2,
+                -1,
+                2
+              ],
+              "end": [
+                2,
+                1,
+                2
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "D2",
+            "category": "duct",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "diameter": 0.4
+            }
+          },
+          {
+            "id": "P2",
+            "category": "pipe",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                1,
+                -1,
+                3.25
+              ],
+              "end": [
+                1,
+                1,
+                3.25
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "T2",
+            "category": "cabletray",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                2,
+                -1,
+                2
+              ],
+              "end": [
+                2,
+                1,
+                2
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "D3",
+            "category": "duct",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "diameter": 0.4
+            }
+          },
+          {
+            "id": "P3",
+            "category": "pipe",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                1,
+                -1,
+                3.25
+              ],
+              "end": [
+                1,
+                1,
+                3.25
+              ],
+              "diameter": 0.2
+            }
+          },
+          {
+            "id": "T3",
+            "category": "cabletray",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "box"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "baseline": {
+    "association": {
+      "projectSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "inputSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "levelIds": [
+      "L1",
+      "L2",
+      "L3",
+      "L4"
+    ],
+    "objects": [
+      {
+        "objectId": "D0",
+        "levelId": "L1",
+        "buildingId": "B",
+        "category": "duct",
+        "systemId": null,
+        "allowanceStatus": "explicit",
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance",
+        "objectContextSHA256": null,
+        "boundKind": "outer-conservative",
+        "minM": [
+          10,
+          19.8,
+          2.8
+        ],
+        "maxM": [
+          13,
+          20.2,
+          3.2
+        ],
+        "geometryReason": null
+      },
+      {
+        "objectId": "P0",
+        "levelId": "L1",
+        "buildingId": "B",
+        "category": "pipe",
+        "systemId": null,
+        "allowanceStatus": "explicit",
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance",
+        "objectContextSHA256": null,
+        "boundKind": "outer-conservative",
+        "minM": [
+          10.9,
+          19,
+          3.15
+        ],
+        "maxM": [
+          11.1,
+          21,
+          3.35
+        ],
+        "geometryReason": null
+      },
+      {
+        "objectId": "T0",
+        "levelId": "L1",
+        "buildingId": "B",
+        "category": "cabletray",
+        "systemId": null,
+        "allowanceStatus": "explicit",
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance",
+        "objectContextSHA256": null,
+        "boundKind": "outer-conservative",
+        "minM": [
+          11.9,
+          19,
+          1.9
+        ],
+        "maxM": [
+          12.1,
+          21,
+          2.1
+        ],
+        "geometryReason": null
+      },
+      {
+        "objectId": "D1",
+        "levelId": "L2",
+        "buildingId": "B",
+        "category": "duct",
+        "systemId": null,
+        "allowanceStatus": "explicit",
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance",
+        "objectContextSHA256": null,
+        "boundKind": "outer-conservative",
+        "minM": [
+          10,
+          19.8,
+          6.8
+        ],
+        "maxM": [
+          13,
+          20.2,
+          7.2
+        ],
+        "geometryReason": null
+      },
+      {
+        "objectId": "P1",
+        "levelId": "L2",
+        "buildingId": "B",
+        "category": "pipe",
+        "systemId": null,
+        "allowanceStatus": "explicit",
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance",
+        "objectContextSHA256": null,
+        "boundKind": "outer-conservative",
+        "minM": [
+          10.9,
+          19,
+          7.15
+        ],
+        "maxM": [
+          11.1,
+          21,
+          7.35
+        ],
+        "geometryReason": null
+      },
+      {
+        "objectId": "T1",
+        "levelId": "L2",
+        "buildingId": "B",
+        "category": "cabletray",
+        "systemId": null,
+        "allowanceStatus": "explicit",
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance",
+        "objectContextSHA256": null,
+        "boundKind": "outer-conservative",
+        "minM": [
+          11.9,
+          19,
+          5.9
+        ],
+        "maxM": [
+          12.1,
+          21,
+          6.1
+        ],
+        "geometryReason": null
+      },
+      {
+        "objectId": "D2",
+        "levelId": "L3",
+        "buildingId": "B",
+        "category": "duct",
+        "systemId": null,
+        "allowanceStatus": "explicit",
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance",
+        "objectContextSHA256": null,
+        "boundKind": "outer-conservative",
+        "minM": [
+          10,
+          19.8,
+          10.8
+        ],
+        "maxM": [
+          13,
+          20.2,
+          11.2
+        ],
+        "geometryReason": null
+      },
+      {
+        "objectId": "P2",
+        "levelId": "L3",
+        "buildingId": "B",
+        "category": "pipe",
+        "systemId": null,
+        "allowanceStatus": "missing",
+        "radialAllowanceM": null,
+        "source": null,
+        "objectContextSHA256": null,
+        "boundKind": "bare-conservative",
+        "minM": [
+          10.9,
+          19,
+          11.15
+        ],
+        "maxM": [
+          11.1,
+          21,
+          11.35
+        ],
+        "geometryReason": null
+      },
+      {
+        "objectId": "T2",
+        "levelId": "L3",
+        "buildingId": "B",
+        "category": "cabletray",
+        "systemId": null,
+        "allowanceStatus": "explicit",
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance",
+        "objectContextSHA256": null,
+        "boundKind": "outer-conservative",
+        "minM": [
+          11.9,
+          19,
+          9.9
+        ],
+        "maxM": [
+          12.1,
+          21,
+          10.1
+        ],
+        "geometryReason": null
+      },
+      {
+        "objectId": "D3",
+        "levelId": "L4",
+        "buildingId": "B",
+        "category": "duct",
+        "systemId": null,
+        "allowanceStatus": "explicit",
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance",
+        "objectContextSHA256": null,
+        "boundKind": "outer-conservative",
+        "minM": [
+          10,
+          19.8,
+          14.8
+        ],
+        "maxM": [
+          13,
+          20.2,
+          15.2
+        ],
+        "geometryReason": null
+      },
+      {
+        "objectId": "P3",
+        "levelId": "L4",
+        "buildingId": "B",
+        "category": "pipe",
+        "systemId": null,
+        "allowanceStatus": "explicit",
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance",
+        "objectContextSHA256": null,
+        "boundKind": "outer-conservative",
+        "minM": [
+          10.9,
+          19,
+          15.15
+        ],
+        "maxM": [
+          11.1,
+          21,
+          15.35
+        ],
+        "geometryReason": null
+      },
+      {
+        "objectId": "T3",
+        "levelId": "L4",
+        "buildingId": "B",
+        "category": "cabletray",
+        "systemId": null,
+        "allowanceStatus": "explicit",
+        "radialAllowanceM": 0,
+        "source": "Synthetic explicit allowance",
+        "objectContextSHA256": null,
+        "boundKind": "unavailable",
+        "minM": null,
+        "maxM": null,
+        "geometryReason": "unsupported or invalid straight-segment envelope"
+      }
+    ],
+    "pairs": [
+      {
+        "aId": "D0",
+        "bId": "P0",
+        "aLevelId": "L1",
+        "bLevelId": "L1",
+        "aCategory": "duct",
+        "bCategory": "pipe",
+        "status": "potential-contact-or-overlap",
+        "overlapM": 0.050000000000000266,
+        "candidatePointM": [
+          11,
+          20,
+          3.175
+        ],
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D0",
+        "bId": "T0",
+        "aLevelId": "L1",
+        "bLevelId": "L1",
+        "aCategory": "duct",
+        "bCategory": "cabletray",
+        "status": "separated-outer-bound",
+        "overlapM": -0.6999999999999997,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D0",
+        "bId": "P1",
+        "aLevelId": "L1",
+        "bLevelId": "L2",
+        "aCategory": "duct",
+        "bCategory": "pipe",
+        "status": "separated-outer-bound",
+        "overlapM": -3.95,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D0",
+        "bId": "T1",
+        "aLevelId": "L1",
+        "bLevelId": "L2",
+        "aCategory": "duct",
+        "bCategory": "cabletray",
+        "status": "separated-outer-bound",
+        "overlapM": -2.7,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D0",
+        "bId": "P2",
+        "aLevelId": "L1",
+        "bLevelId": "L3",
+        "aCategory": "duct",
+        "bCategory": "pipe",
+        "status": "blocked-allowance",
+        "overlapM": -7.95,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "D0",
+        "bId": "T2",
+        "aLevelId": "L1",
+        "bLevelId": "L3",
+        "aCategory": "duct",
+        "bCategory": "cabletray",
+        "status": "separated-outer-bound",
+        "overlapM": -6.7,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D0",
+        "bId": "P3",
+        "aLevelId": "L1",
+        "bLevelId": "L4",
+        "aCategory": "duct",
+        "bCategory": "pipe",
+        "status": "separated-outer-bound",
+        "overlapM": -11.95,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D0",
+        "bId": "T3",
+        "aLevelId": "L1",
+        "bLevelId": "L4",
+        "aCategory": "duct",
+        "bCategory": "cabletray",
+        "status": "blocked-geometry",
+        "overlapM": null,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "P0",
+        "bId": "T0",
+        "aLevelId": "L1",
+        "bLevelId": "L1",
+        "aCategory": "pipe",
+        "bCategory": "cabletray",
+        "status": "separated-outer-bound",
+        "overlapM": -1.0499999999999998,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "P0",
+        "bId": "D1",
+        "aLevelId": "L1",
+        "bLevelId": "L2",
+        "aCategory": "pipe",
+        "bCategory": "duct",
+        "status": "separated-outer-bound",
+        "overlapM": -3.4499999999999997,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "P0",
+        "bId": "T1",
+        "aLevelId": "L1",
+        "bLevelId": "L2",
+        "aCategory": "pipe",
+        "bCategory": "cabletray",
+        "status": "separated-outer-bound",
+        "overlapM": -2.5500000000000003,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "P0",
+        "bId": "D2",
+        "aLevelId": "L1",
+        "bLevelId": "L3",
+        "aCategory": "pipe",
+        "bCategory": "duct",
+        "status": "separated-outer-bound",
+        "overlapM": -7.450000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "P0",
+        "bId": "T2",
+        "aLevelId": "L1",
+        "bLevelId": "L3",
+        "aCategory": "pipe",
+        "bCategory": "cabletray",
+        "status": "separated-outer-bound",
+        "overlapM": -6.550000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "P0",
+        "bId": "D3",
+        "aLevelId": "L1",
+        "bLevelId": "L4",
+        "aCategory": "pipe",
+        "bCategory": "duct",
+        "status": "separated-outer-bound",
+        "overlapM": -11.450000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "P0",
+        "bId": "T3",
+        "aLevelId": "L1",
+        "bLevelId": "L4",
+        "aCategory": "pipe",
+        "bCategory": "cabletray",
+        "status": "blocked-geometry",
+        "overlapM": null,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "T0",
+        "bId": "D1",
+        "aLevelId": "L1",
+        "bLevelId": "L2",
+        "aCategory": "cabletray",
+        "bCategory": "duct",
+        "status": "separated-outer-bound",
+        "overlapM": -4.699999999999999,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "T0",
+        "bId": "P1",
+        "aLevelId": "L1",
+        "bLevelId": "L2",
+        "aCategory": "cabletray",
+        "bCategory": "pipe",
+        "status": "separated-outer-bound",
+        "overlapM": -5.050000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "T0",
+        "bId": "D2",
+        "aLevelId": "L1",
+        "bLevelId": "L3",
+        "aCategory": "cabletray",
+        "bCategory": "duct",
+        "status": "separated-outer-bound",
+        "overlapM": -8.700000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "T0",
+        "bId": "P2",
+        "aLevelId": "L1",
+        "bLevelId": "L3",
+        "aCategory": "cabletray",
+        "bCategory": "pipe",
+        "status": "blocked-allowance",
+        "overlapM": -9.05,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "T0",
+        "bId": "D3",
+        "aLevelId": "L1",
+        "bLevelId": "L4",
+        "aCategory": "cabletray",
+        "bCategory": "duct",
+        "status": "separated-outer-bound",
+        "overlapM": -12.700000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "T0",
+        "bId": "P3",
+        "aLevelId": "L1",
+        "bLevelId": "L4",
+        "aCategory": "cabletray",
+        "bCategory": "pipe",
+        "status": "separated-outer-bound",
+        "overlapM": -13.05,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D1",
+        "bId": "P1",
+        "aLevelId": "L2",
+        "bLevelId": "L2",
+        "aCategory": "duct",
+        "bCategory": "pipe",
+        "status": "potential-contact-or-overlap",
+        "overlapM": 0.04999999999999982,
+        "candidatePointM": [
+          11,
+          20,
+          7.175000000000001
+        ],
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D1",
+        "bId": "T1",
+        "aLevelId": "L2",
+        "bLevelId": "L2",
+        "aCategory": "duct",
+        "bCategory": "cabletray",
+        "status": "separated-outer-bound",
+        "overlapM": -0.7000000000000002,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D1",
+        "bId": "P2",
+        "aLevelId": "L2",
+        "bLevelId": "L3",
+        "aCategory": "duct",
+        "bCategory": "pipe",
+        "status": "blocked-allowance",
+        "overlapM": -3.95,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "D1",
+        "bId": "T2",
+        "aLevelId": "L2",
+        "bLevelId": "L3",
+        "aCategory": "duct",
+        "bCategory": "cabletray",
+        "status": "separated-outer-bound",
+        "overlapM": -2.7,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D1",
+        "bId": "P3",
+        "aLevelId": "L2",
+        "bLevelId": "L4",
+        "aCategory": "duct",
+        "bCategory": "pipe",
+        "status": "separated-outer-bound",
+        "overlapM": -7.95,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D1",
+        "bId": "T3",
+        "aLevelId": "L2",
+        "bLevelId": "L4",
+        "aCategory": "duct",
+        "bCategory": "cabletray",
+        "status": "blocked-geometry",
+        "overlapM": null,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "P1",
+        "bId": "T1",
+        "aLevelId": "L2",
+        "bLevelId": "L2",
+        "aCategory": "pipe",
+        "bCategory": "cabletray",
+        "status": "separated-outer-bound",
+        "overlapM": -1.0500000000000007,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "P1",
+        "bId": "D2",
+        "aLevelId": "L2",
+        "bLevelId": "L3",
+        "aCategory": "pipe",
+        "bCategory": "duct",
+        "status": "separated-outer-bound",
+        "overlapM": -3.450000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "P1",
+        "bId": "T2",
+        "aLevelId": "L2",
+        "bLevelId": "L3",
+        "aCategory": "pipe",
+        "bCategory": "cabletray",
+        "status": "separated-outer-bound",
+        "overlapM": -2.5500000000000007,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "P1",
+        "bId": "D3",
+        "aLevelId": "L2",
+        "bLevelId": "L4",
+        "aCategory": "pipe",
+        "bCategory": "duct",
+        "status": "separated-outer-bound",
+        "overlapM": -7.450000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "P1",
+        "bId": "T3",
+        "aLevelId": "L2",
+        "bLevelId": "L4",
+        "aCategory": "pipe",
+        "bCategory": "cabletray",
+        "status": "blocked-geometry",
+        "overlapM": null,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "T1",
+        "bId": "D2",
+        "aLevelId": "L2",
+        "bLevelId": "L3",
+        "aCategory": "cabletray",
+        "bCategory": "duct",
+        "status": "separated-outer-bound",
+        "overlapM": -4.700000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "T1",
+        "bId": "P2",
+        "aLevelId": "L2",
+        "bLevelId": "L3",
+        "aCategory": "cabletray",
+        "bCategory": "pipe",
+        "status": "blocked-allowance",
+        "overlapM": -5.050000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "T1",
+        "bId": "D3",
+        "aLevelId": "L2",
+        "bLevelId": "L4",
+        "aCategory": "cabletray",
+        "bCategory": "duct",
+        "status": "separated-outer-bound",
+        "overlapM": -8.700000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "T1",
+        "bId": "P3",
+        "aLevelId": "L2",
+        "bLevelId": "L4",
+        "aCategory": "cabletray",
+        "bCategory": "pipe",
+        "status": "separated-outer-bound",
+        "overlapM": -9.05,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D2",
+        "bId": "P2",
+        "aLevelId": "L3",
+        "bLevelId": "L3",
+        "aCategory": "duct",
+        "bCategory": "pipe",
+        "status": "potential-bare-contact-or-overlap",
+        "overlapM": 0.049999999999998934,
+        "candidatePointM": [
+          11,
+          20,
+          11.175
+        ],
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "D2",
+        "bId": "T2",
+        "aLevelId": "L3",
+        "bLevelId": "L3",
+        "aCategory": "duct",
+        "bCategory": "cabletray",
+        "status": "separated-outer-bound",
+        "overlapM": -0.7000000000000011,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D2",
+        "bId": "P3",
+        "aLevelId": "L3",
+        "bLevelId": "L4",
+        "aCategory": "duct",
+        "bCategory": "pipe",
+        "status": "separated-outer-bound",
+        "overlapM": -3.950000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D2",
+        "bId": "T3",
+        "aLevelId": "L3",
+        "bLevelId": "L4",
+        "aCategory": "duct",
+        "bCategory": "cabletray",
+        "status": "blocked-geometry",
+        "overlapM": null,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "P2",
+        "bId": "T2",
+        "aLevelId": "L3",
+        "bLevelId": "L3",
+        "aCategory": "pipe",
+        "bCategory": "cabletray",
+        "status": "blocked-allowance",
+        "overlapM": -1.0500000000000007,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "P2",
+        "bId": "D3",
+        "aLevelId": "L3",
+        "bLevelId": "L4",
+        "aCategory": "pipe",
+        "bCategory": "duct",
+        "status": "blocked-allowance",
+        "overlapM": -3.450000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "P2",
+        "bId": "T3",
+        "aLevelId": "L3",
+        "bLevelId": "L4",
+        "aCategory": "pipe",
+        "bCategory": "cabletray",
+        "status": "blocked-geometry",
+        "overlapM": null,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "T2",
+        "bId": "D3",
+        "aLevelId": "L3",
+        "bLevelId": "L4",
+        "aCategory": "cabletray",
+        "bCategory": "duct",
+        "status": "separated-outer-bound",
+        "overlapM": -4.700000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "T2",
+        "bId": "P3",
+        "aLevelId": "L3",
+        "bLevelId": "L4",
+        "aCategory": "cabletray",
+        "bCategory": "pipe",
+        "status": "separated-outer-bound",
+        "overlapM": -5.050000000000001,
+        "candidatePointM": null,
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D3",
+        "bId": "P3",
+        "aLevelId": "L4",
+        "bLevelId": "L4",
+        "aCategory": "duct",
+        "bCategory": "pipe",
+        "status": "potential-contact-or-overlap",
+        "overlapM": 0.049999999999998934,
+        "candidatePointM": [
+          11,
+          20,
+          15.175
+        ],
+        "allowancesConfirmed": true
+      },
+      {
+        "aId": "D3",
+        "bId": "T3",
+        "aLevelId": "L4",
+        "bLevelId": "L4",
+        "aCategory": "duct",
+        "bCategory": "cabletray",
+        "status": "blocked-geometry",
+        "overlapM": null,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      },
+      {
+        "aId": "P3",
+        "bId": "T3",
+        "aLevelId": "L4",
+        "bLevelId": "L4",
+        "aCategory": "pipe",
+        "bCategory": "cabletray",
+        "status": "blocked-geometry",
+        "overlapM": null,
+        "candidatePointM": null,
+        "allowancesConfirmed": false
+      }
+    ],
+    "coverage": {
+      "objects": 12,
+      "expectedPairs": 48,
+      "geometryCompared": 40,
+      "potentialPairs": 4,
+      "blockedGeometry": 8,
+      "unconfirmedAllowancePairs": 15,
+      "unpairedObjectIds": []
+    },
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "limitations": [
+      "Authored straight duct, pipe and cabletray only; radial allowances are explicit outer-envelope increments, not installation clearances. Rectangular roll conservatively enclosed. Same-building unlike categories only; fire service identity is not inferred from pipe category. Not exact collision, fittings, supports, access, code clearance or formal approval."
+    ]
+  },
+  "revised": {
+    "objects": 12,
+    "expectedPairs": 48,
+    "geometryCompared": 40,
+    "potentialPairs": 3,
+    "blockedGeometry": 8,
+    "unconfirmedAllowancePairs": 15,
+    "unpairedObjectIds": []
+  },
+  "stale": {
+    "objects": 12,
+    "expectedPairs": 48,
+    "geometryCompared": 40,
+    "potentialPairs": 4,
+    "blockedGeometry": 8,
+    "unconfirmedAllowancePairs": 22,
+    "unpairedObjectIds": []
+  },
+  "index": [
+    {
+      "name": "cross-service-level-1.dxf",
+      "levelId": "L1",
+      "localObjectIds": [
+        "D0",
+        "P0",
+        "T0"
+      ],
+      "plottedObjectIds": [
+        "D0",
+        "P0",
+        "T0"
+      ],
+      "unplottedObjectIds": [],
+      "pairCount": 21,
+      "candidateCount": 1,
+      "unconfirmedAllowancePairs": 4
+    },
+    {
+      "name": "cross-service-level-2.dxf",
+      "levelId": "L2",
+      "localObjectIds": [
+        "D1",
+        "P1",
+        "T1"
+      ],
+      "plottedObjectIds": [
+        "D1",
+        "P1",
+        "T1"
+      ],
+      "unplottedObjectIds": [],
+      "pairCount": 21,
+      "candidateCount": 1,
+      "unconfirmedAllowancePairs": 4
+    },
+    {
+      "name": "cross-service-level-3.dxf",
+      "levelId": "L3",
+      "localObjectIds": [
+        "D2",
+        "P2",
+        "T2"
+      ],
+      "plottedObjectIds": [
+        "D2",
+        "P2",
+        "T2"
+      ],
+      "unplottedObjectIds": [],
+      "pairCount": 21,
+      "candidateCount": 1,
+      "unconfirmedAllowancePairs": 9
+    },
+    {
+      "name": "cross-service-level-4.dxf",
+      "levelId": "L4",
+      "localObjectIds": [
+        "D3",
+        "P3",
+        "T3"
+      ],
+      "plottedObjectIds": [
+        "D3",
+        "P3"
+      ],
+      "unplottedObjectIds": [
+        "T3"
+      ],
+      "pairCount": 21,
+      "candidateCount": 1,
+      "unconfirmedAllowancePairs": 9
+    }
+  ],
+  "execution": "Actual isolated V8 invocation of production envelope, native DXF and CSV functions; full normalized asynchronous wrapper and root Node CI not run locally. Reference uses synthetic association placeholders, not real project hashes."
+}
