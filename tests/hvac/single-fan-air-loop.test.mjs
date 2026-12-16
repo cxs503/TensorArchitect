@@ -252,6 +252,16 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
  const stalePort=structuredClone(portInput);stalePort.ports[2].objectContextSHA256='stale';assert.equal((await buildSharedTreePortFit(stalePort)).coverage.blocked,1);
  const portTable=await buildSharedTreePortFitSchedule(portInput,portFit);assert.equal(portTable.rowCount,12);
  const forgedPort=structuredClone(portFit);forgedPort.rows[0].status='clear-opening-fit';await assert.rejects(()=>buildSharedTreePortFitSchedule(portInput,forgedPort),/stale or altered/);
+ const clearanceInput={portFitInput:portInput,portFitInputSHA256:await hashJSON(portInput),clearances:y.geometry.equipment.map(e=>({objectId:e.objectId,objectContextSHA256:e.objectContextSHA256,marginsM:[.2,.2,.2,.2,.2,.2],source:S}))};
+ const clear=await buildSharedTreeEquipmentClearance(clearanceInput);
+ assert.equal(clear.coverage.expectedEquipment,7);assert.equal(clear.coverage.bodyPairChecks,21);assert.equal(clear.coverage.clearanceChecked,7);assert.equal(clear.coverage.maintenanceConflictEquipment,0);assert.equal(clear.portCoverage.fitCount,10);assert.equal(clear.readyForConstruction,false);
+ const clearanceRevision=structuredClone(clearanceInput);clearanceRevision.clearances[0].marginsM[1]=1.25;
+ const conflict=await buildSharedTreeEquipmentClearance(clearanceRevision);assert.equal(conflict.coverage.maintenanceConflictEquipment,1);assert.ok(conflict.rows[0].maintenanceConflicts.includes('exhaust'));assert.notEqual(conflict.association.clearanceInputSHA256,clear.association.clearanceInputSHA256);
+ const missingClearance=structuredClone(clearanceInput);missingClearance.clearances.pop();assert.equal((await buildSharedTreeEquipmentClearance(missingClearance)).coverage.blocked,1);
+ const invalidClearance=structuredClone(clearanceInput);delete invalidClearance.clearances[0].marginsM;assert.equal((await buildSharedTreeEquipmentClearance(invalidClearance)).coverage.blocked,1);
+ const staleClearance=structuredClone(clearanceInput);staleClearance.clearances[0].objectContextSHA256='stale';assert.equal((await buildSharedTreeEquipmentClearance(staleClearance)).coverage.blocked,1);
+ assert.equal((await buildSharedTreeEquipmentClearanceSchedule(clearanceInput,clear)).rowCount,7);
+ const alteredClearance=structuredClone(clear);alteredClearance.rows[0].status='approved';await assert.rejects(()=>buildSharedTreeEquipmentClearanceSchedule(clearanceInput,alteredClearance),/stale or altered/);
  const missing=structuredClone(input);missing.connections.pop();assert.equal((await buildSharedTreeEquipmentInterfaces(missing)).geometry.allCenterlinesConnected,false);
  const stale=structuredClone(input);stale.connections[0].ducts[0].objectContextSHA256='stale';await assert.rejects(()=>buildSharedTreeEquipmentInterfaces(stale),/stale connector/);
  const reverse=structuredClone(input);reverse.connections[0].ducts[0].direction='end-to-start';assert.equal((await buildSharedTreeEquipmentInterfaces(reverse)).geometry.allCenterlinesConnected,false);
@@ -306,3 +316,30 @@ import {buildSharedTreeConnectorThermal} from '../../dist/core/hvac/air-loop-con
 import {buildRoomConditionConnectorHandoff,buildRoomConditionConnectorSchedules,verifyRoomConditionConnectorHandoff} from '../../dist/core/hvac/room-condition-connector-handoff.js';
 
 import {buildSharedTreePortFit,buildSharedTreePortFitSchedule} from '../../dist/core/hvac/equipment-port-fit.js';
+
+import {equipmentBox,boxOverlap,buildSharedTreeEquipmentClearance,buildSharedTreeEquipmentClearanceSchedule} from '../../dist/core/hvac/equipment-clearance.js';
+function reference(box,overlap){
+ const g={kind:'box',x:0,y:0,z:0,width:1,depth:1,height:1,rotation:0},a=box(g,[10,20,3]),b=box({...g,x:2},[10,20,3]);
+ const results={
+  gap:overlap(a,b),
+  exactTouch:overlap(box(g,[10,20,3],[0,1,0,0,0,0]),b),
+  marginConflict:overlap(box(g,[10,20,3],[0,1.25,0,0,0,0]),b),
+  verticalGap:overlap(a,box(g,[10,20,4.2])),
+  verticalConflict:overlap(box(g,[10,20,3],[0,0,0,0,0,.5]),box(g,[10,20,4.2])),
+  rotatedConflict:overlap(box(g,[0,0,0],[0,0,0,0,0,0]),box({...g,rotation:90,x:1.5,y:.5},[0,0,0])),
+  rotatedSeparated:overlap(box(g,[0,0,0]),box({...g,width:2,depth:.2,rotation:45,x:1.5,y:0},[0,0,0])),
+  rotatedMargin:box({...g,rotation:90},[10,20,3],[0,1,0,0,0,0])
+ };
+ const check=(ok,label)=>{if(!ok)throw Error(label);},near=(x,y)=>Math.abs(x-y)<1e-10;
+ check(!results.gap.intersects&&near(results.gap.minimumAxisOverlapM,-1),'gap');
+ check(!results.exactTouch.intersects&&near(results.exactTouch.minimumAxisOverlapM,0),'touch');
+ check(results.marginConflict.intersects&&near(results.marginConflict.minimumAxisOverlapM,.25),'margin');
+ check(!results.verticalGap.intersects&&near(results.verticalGap.minimumAxisOverlapM,-.2),'vertical gap');
+ check(results.verticalConflict.intersects&&near(results.verticalConflict.minimumAxisOverlapM,.3),'vertical collision');
+ check(results.rotatedConflict.intersects&&near(results.rotatedConflict.minimumAxisOverlapM,.5),'rotation');
+ check(!results.rotatedSeparated.intersects,'rotated separation');
+ check(near(results.rotatedMargin.center[0],9.5)&&near(results.rotatedMargin.center[1],21)&&near(results.rotatedMargin.half[0],1),'local rotated margin');
+ let rejected=false;try{box(g,[0,0,0],[0,0,0,-1,0,0]);}catch(e){rejected=e instanceof RangeError;}check(rejected,'invalid margin');
+ return results;
+}
+test('equipment maintenance envelope analytic reference, rotation and cross-level separation',()=>{reference(equipmentBox,boxOverlap);});
