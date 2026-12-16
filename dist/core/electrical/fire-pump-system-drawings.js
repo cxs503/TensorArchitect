@@ -64,3 +64,35 @@ export function buildFirePumpSystemDrawings(input){
  validateFileNames(files);
  return {schema:'tensorarchitect.fire-pump-system-drawings/1',review,drawings,circuits,commands,checks,files,status:review.status,sourceModelBound:false,physicalRoutingVerified:false,feedbackVerified:false,engineeringApproved:false,readyForConstruction:false,limitations:['Schematic topology from actual computed distribution tree and declared alarm matrix. Drawing coordinates are not BIM installation geometry. Missing electrical or control results are explicitly marked unknown. No measured commands, starts, protection coordination, CAD application receiving or project approval.']};
 }
+
+/** Immutable input and editable-file receipt. The caller supplies a trusted input digest;
+ * this does not establish a BIM association or professional acceptance. */
+import {checkJSON,plain,hashJSON,sha256,utf8,canonicalJSON} from '../production-data.js';
+async function drawingFileManifest(files){
+ if(!Array.isArray(files)||files.length>28)throw new TypeError('bounded drawing files required');
+ validateFileNames(files);
+ return Promise.all(files.map(async f=>{
+  plain(f,['name','mime','content'],'drawing file');
+  if(typeof f.content!=='string'||!['application/dxf','text/csv'].includes(f.mime))throw new TypeError('invalid editable file');
+  return {name:f.name,mime:f.mime,bytes:utf8.encode(f.content).length,sha256:await sha256(f.content)};
+ }));
+}
+export async function buildFirePumpDrawingReceipt(raw){
+ checkJSON(raw);plain(raw,['input','expectedInputSHA256'],'drawing receipt input');
+ const input=structuredClone(raw.input),expected=raw.expectedInputSHA256;
+ if(typeof expected!=='string'||! /^[0-9a-f]{64}$/.test(expected))throw new TypeError('trusted input SHA256 required');
+ const inputSHA256=await hashJSON(input);
+ if(inputSHA256!==expected)throw new RangeError('stale drawing input');
+ const result=buildFirePumpSystemDrawings(input);
+ const manifest={schema:'tensorarchitect.fire-pump-drawing-receipt/1',inputSHA256,revisionId:result.review.revisionId,files:await drawingFileManifest(result.files)};
+ return {...result,manifest,inputDigestVerified:true,sourceModelBound:false};
+}
+export async function verifyFirePumpDrawingReceipt(raw){
+ checkJSON(raw);plain(raw,['input','expectedInputSHA256','manifest','files'],'drawing receiving input');
+ const snapshot=structuredClone(raw);
+ const expected=await buildFirePumpDrawingReceipt({input:snapshot.input,expectedInputSHA256:snapshot.expectedInputSHA256});
+ if(canonicalJSON(snapshot.manifest)!==canonicalJSON(expected.manifest))throw new RangeError('drawing manifest mismatch');
+ const actual=await drawingFileManifest(snapshot.files);
+ if(canonicalJSON(actual)!==canonicalJSON(expected.manifest.files))throw new RangeError('drawing file mismatch');
+ return {inputSHA256:expected.manifest.inputSHA256,fileCount:actual.length,byteCount:actual.reduce((a,f)=>a+f.bytes,0),byteIdentityVerified:true,sourceModelBound:false,engineeringApproved:false,readyForConstruction:false};
+}
