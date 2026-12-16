@@ -5,7 +5,8 @@ import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {createDesignProduction} from '../../dist/core/design-production.js';
 import {previewStructuralWorkflow} from '../../dist/core/project-structural-workflow.js';
 import {verifyAndAuditFloorConnectivity,buildFloorConnectionReceiving} from '../../dist/core/structural/floor-connectivity-audit.js';
-import {runReviewedFloorFrame} from '../../dist/core/structural/floor-frame-handoff.js';
+import {runReviewedFloorFrame,collectFloorSourceStationDemands} from '../../dist/core/structural/floor-frame-handoff.js';
+import {normalizeFrame3D,runFrame3DLoadCombinations} from '../../dist/core/structural-frame3d.js';
 import {hashJSON} from '../../dist/core/production-data.js';
 
 const E=200e9,A=.15, fixed=Array(6).fill(true),free=Array(6).fill(false);
@@ -80,7 +81,7 @@ test('explicit reviewed interior joint subdivides actual BIM member and preserve
   f.review.interiorReview={expectedReceivingSHA256:f.receiving.receivingSHA256,joints:[{targetMemberId:f.target.id,nodeId:'MID',source:'Explicit public rigid subdivision review'}]};
   const before=structuredClone(f),r=await runReviewedFloorFrame(f.workspace,f.review,f.engineering);
   assert.deepEqual(f,before);assert.equal(r.stageCalculated,true);assert.equal(r.wholeBuildingVerified,false);assert.equal(r.readyForConstruction,false);
-  assert.equal(r.model.nodes.length,11);assert.equal(r.model.members.length,14);assert.equal(r.segmentMap.length,1);
+  assert.equal(r.model.nodes.length,11);assert.equal(r.model.members.length,14);assert.equal(r.segmentMap.length,1);assert.equal(r.sourceStationDemands.objects.length,13);assert.equal(r.sourceStationDemands.cases.length,3);
   const map=r.segmentMap[0];assert.equal(map.objectId,'B2');assert.equal(map.sourceLengthM,4);assert.equal(map.segments.length,2);
   assert.deepEqual(map.segments.map(s=>[s.startStationM,s.endStationM]),[[0,2],[2,4]]);
   assert.equal(map.segments[0].to,'MID');assert.equal(map.segments[1].from,'MID');
@@ -99,4 +100,25 @@ test('explicit reviewed interior joint subdivides actual BIM member and preserve
  const off=await fixture(3,1,{interior:true,offset:5e-9});off.review.interiorReview={expectedReceivingSHA256:off.receiving.receivingSHA256,joints:[{targetMemberId:off.target.id,nodeId:'MID',source:'Explicit but off-axis'}]};
  await assert.rejects(()=>runReviewedFloorFrame(off.workspace,off.review,off.engineering),/off-axis/);
  console.log('Reviewed interior subdivision',JSON.stringify(results));
+});
+
+test('source station receiving preserves simultaneous resultants and both joint sides in actual frame solve',()=>{
+ const fixed=Array(6).fill(true),free=Array(6).fill(false),results=[];
+ for(const [L,P,Q,revision] of [[2,1000,2000,1],[3,1500,2500,2]]){
+  const model=normalizeFrame3D({id:'PUBLIC-STATION',units:{length:'m',force:'N',stress:'Pa',mass:'kg',rotation:'rad'},basis:{source:'Public analytic cantilever'},sourceRevision:revision,nodes:[{id:'A',position:[0,0,0],restraints:fixed},{id:'B',position:[L,0,0],restraints:free},{id:'C',position:[2*L,0,0],restraints:free}],materials:[{id:'M',E:200e9,G:80e9,source:'Synthetic'}],sections:[{id:'S',A:.15,Iy:.003,Iz:.002,J:.001,source:'Synthetic'}],members:[{id:'S1',objectId:'BEAM',from:'A',to:'B',materialId:'M',sectionId:'S',localY:[0,1,0]},{id:'S2',objectId:'BEAM',from:'B',to:'C',materialId:'M',sectionId:'S',localY:[0,1,0]}],loadCases:[{id:'G',source:'Synthetic midpoint load',nodalLoads:[{nodeId:'B',forces:[0,0,-P],moments:[0,0,0]}]},{id:'Q',source:'Synthetic tip load',nodalLoads:[{nodeId:'C',forces:[0,0,-Q],moments:[0,0,0]}]}],combinations:[{id:'GQ',source:'Synthetic factors',limitState:'other',factors:[{caseId:'G',factor:1.25},{caseId:'Q',factor:1.5}]}]});
+  const audit={members:[{id:'SOURCE',objectId:'BEAM',from:'A',to:'C',levelId:'L1',category:'beam'}]};
+  const map=[{sourceMemberId:'SOURCE',objectId:'BEAM',sourceLengthM:2*L,segments:[{memberId:'S1',from:'A',to:'B',startStationM:0,endStationM:L},{memberId:'S2',from:'B',to:'C',startStationM:L,endStationM:2*L}]}];
+  const calc=runFrame3DLoadCombinations(model),report=collectFloorSourceStationDemands(model,audit,map,calc);
+  assert.equal(report.cases.length,3);assert.equal(report.sourceRevision,revision);assert.equal(report.engineeringApproved,false);
+  const c=report.cases.find(c=>c.id==='GQ'),[a,b]=c.objects[0].segments,left=a.samples.at(-1),right=b.samples[0],root=a.samples[0];
+  assert.equal(left.stationM,L);assert.equal(right.stationM,L);assert.equal(left.side,'child-end');assert.equal(right.side,'child-start');
+  close(Math.abs(left.resultants.Vz-right.resultants.Vz),1.25*P);close(Math.abs(right.resultants.Vz),1.5*Q);close(Math.abs(root.resultants.My),1.25*P*L+1.5*Q*2*L);close(left.resultants.My,right.resultants.My);
+  for(const [i,segment] of [a,b].entries())for(const [j,row] of segment.samples.entries())for(const k of ['N','Vy','Vz','T','My','Mz'])assert.equal(row.resultants[k],calc.combinations[0].members[i].samples[j][k]);
+  const bad=structuredClone(map);bad[0].segments[1].startStationM+=.1;assert.throws(()=>collectFloorSourceStationDemands(model,audit,bad,calc),/partition/);
+  const missing=structuredClone(calc);missing.combinations[0].members.pop();assert.throws(()=>collectFloorSourceStationDemands(model,audit,map,missing),/coverage/);
+  const stale=structuredClone(calc);stale.input.sourceRevision++;assert.throws(()=>collectFloorSourceStationDemands(model,audit,map,stale),/mismatched/);
+  const noEnd=structuredClone(calc);noEnd.combinations[0].members[0].samples.pop();assert.throws(()=>collectFloorSourceStationDemands(model,audit,map,noEnd),/end station/);
+  results.push({revision,sourceLengthM:2*L,jointShearJumpN:Math.abs(left.resultants.Vz-right.resultants.Vz),rootMomentNm:Math.abs(root.resultants.My),samples:a.samples.length+b.samples.length,referenceJumpN:1.25*P,referenceMomentNm:1.25*P*L+1.5*Q*2*L});
+ }
+ console.log('Source station receiving',JSON.stringify(results));
 });
