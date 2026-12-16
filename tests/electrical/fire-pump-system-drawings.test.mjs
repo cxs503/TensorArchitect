@@ -48,3 +48,32 @@ test('late command retains calculated circuit and visible failed status; missing
  check(r.files[2].content.includes('CONTROL CALCULATION UNKNOWN'));
  check(r.drawings[3].status==='pass-given-inputs');
 });
+
+import {buildFirePumpDrawingReceipt,verifyFirePumpDrawingReceipt} from '../../dist/core/electrical/fire-pump-system-drawings.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+async function rejectsReceipt(fn,pattern){let rejected=false;try{await fn();}catch(e){rejected=pattern.test(String(e.message));}check(rejected,'expected rejection '+pattern);}
+test('immutable drawing receipt rebuilds all editable files and rejects stale input',async()=>{
+ const input=fixture(),expectedInputSHA256=await hashJSON(input);
+ const receipt=await buildFirePumpDrawingReceipt({input,expectedInputSHA256});
+ const v=await verifyFirePumpDrawingReceipt({input,expectedInputSHA256,manifest:receipt.manifest,files:receipt.files});
+ check(v.fileCount===8&&v.byteIdentityVerified&&!v.sourceModelBound&&!v.engineeringApproved);
+ input.scenes[3].duty.electric.motorEfficiency=.6;
+ await rejectsReceipt(()=>buildFirePumpDrawingReceipt({input,expectedInputSHA256}),/stale drawing input/);
+ const revisedDigest=await hashJSON(input),revised=await buildFirePumpDrawingReceipt({input,expectedInputSHA256:revisedDigest});
+ check(revised.manifest.inputSHA256!==receipt.manifest.inputSHA256);
+ check(revised.manifest.files[3].sha256!==receipt.manifest.files[3].sha256);
+ for(let i=0;i<3;i++)check(revised.manifest.files[i].sha256===receipt.manifest.files[i].sha256);
+ await rejectsReceipt(()=>verifyFirePumpDrawingReceipt({input,expectedInputSHA256:revisedDigest,manifest:receipt.manifest,files:receipt.files}),/manifest mismatch/);
+});
+test('receiver rejects changed, missing, extra files and altered receipt',async()=>{
+ const input=fixture(),expectedInputSHA256=await hashJSON(input),r=await buildFirePumpDrawingReceipt({input,expectedInputSHA256});
+ const packet={input,expectedInputSHA256,manifest:r.manifest,files:r.files};
+ const changed=structuredClone(packet);changed.files[0].content+=' ';
+ await rejectsReceipt(()=>verifyFirePumpDrawingReceipt(changed),/file mismatch/);
+ const missing=structuredClone(packet);missing.files.pop();
+ await rejectsReceipt(()=>verifyFirePumpDrawingReceipt(missing),/file mismatch/);
+ const extra=structuredClone(packet);extra.files.push({...extra.files[0],name:'extra.dxf'});
+ await rejectsReceipt(()=>verifyFirePumpDrawingReceipt(extra),/file mismatch/);
+ const forged=structuredClone(packet);forged.manifest.files[0].bytes++;
+ await rejectsReceipt(()=>verifyFirePumpDrawingReceipt(forged),/manifest mismatch/);
+});
