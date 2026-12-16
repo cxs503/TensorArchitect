@@ -1,0 +1,1037 @@
+{
+  "schema": "tensorarchitect.cross-service-section-reference/1",
+  "base": "12da555f2744f7bb4f581f23513c7c56dfa8abca",
+  "method": "Isolated V8 executed actual earcut, BIM geometry/section, ductOuterBound, cross-service assessment and DXF/CSV writer fetched from fixed base. JSON-only structuredClone polyfill for source mesh data; normalized async wrapper and full Node tests not executed locally. Synthetic placeholder hashes are not actual normalized project digests.",
+  "checksPassed": 13,
+  "inputs": {
+    "project": {
+      "levels": [
+        {
+          "id": "L1",
+          "buildingId": "B",
+          "elevation": 0
+        },
+        {
+          "id": "L2",
+          "buildingId": "B",
+          "elevation": 4
+        },
+        {
+          "id": "L3",
+          "buildingId": "B",
+          "elevation": 8
+        },
+        {
+          "id": "L4",
+          "buildingId": "B",
+          "elevation": 12
+        }
+      ],
+      "buildings": [
+        {
+          "id": "B",
+          "x": 10,
+          "y": 20
+        }
+      ],
+      "bim": {
+        "elements": [
+          {
+            "id": "D0",
+            "category": "duct",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "width": 0.4,
+              "height": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "P0",
+            "category": "pipe",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0.1,
+                3.05
+              ],
+              "end": [
+                3,
+                0.1,
+                3.05
+              ],
+              "diameter": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "T0",
+            "category": "cabletray",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                1,
+                2.5
+              ],
+              "end": [
+                3,
+                1,
+                2.5
+              ],
+              "width": 0.3,
+              "height": 0.1,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "B0",
+            "category": "beam",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": -0.5,
+              "z": 3.1,
+              "width": 1,
+              "depth": 1,
+              "height": 0.3,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "E0",
+            "category": "equipment",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": 2,
+              "z": 1,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "D1",
+            "category": "duct",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "width": 0.4,
+              "height": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "P1",
+            "category": "pipe",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0.1,
+                3.05
+              ],
+              "end": [
+                3,
+                0.1,
+                3.05
+              ],
+              "diameter": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "T1",
+            "category": "cabletray",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                1,
+                2.5
+              ],
+              "end": [
+                3,
+                1,
+                2.5
+              ],
+              "width": 0.3,
+              "height": 0.1,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "B1",
+            "category": "beam",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": -0.5,
+              "z": 3.1,
+              "width": 1,
+              "depth": 1,
+              "height": 0.3,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "E1",
+            "category": "equipment",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": 2,
+              "z": 1,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "D2",
+            "category": "duct",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "width": 0.4,
+              "height": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "P2",
+            "category": "pipe",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0.1,
+                3.05
+              ],
+              "end": [
+                3,
+                0.1,
+                3.05
+              ],
+              "diameter": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "T2",
+            "category": "cabletray",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                1,
+                2.5
+              ],
+              "end": [
+                3,
+                1,
+                2.5
+              ],
+              "width": 0.3,
+              "height": 0.1,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "B2",
+            "category": "beam",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": -0.5,
+              "z": 3.1,
+              "width": 1,
+              "depth": 1,
+              "height": 0.3,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "E2",
+            "category": "equipment",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": 2,
+              "z": 1,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "D3",
+            "category": "duct",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "width": 0.4,
+              "height": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "P3",
+            "category": "pipe",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0.1,
+                3.05
+              ],
+              "end": [
+                3,
+                0.1,
+                3.05
+              ],
+              "diameter": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "T3",
+            "category": "cabletray",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                1,
+                2.5
+              ],
+              "end": [
+                3,
+                1,
+                2.5
+              ],
+              "width": 0.3,
+              "height": 0.1,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "B3",
+            "category": "beam",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": -0.5,
+              "z": 3.1,
+              "width": 1,
+              "depth": 1,
+              "height": 0.3,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "E3",
+            "category": "equipment",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "unsupported"
+            }
+          }
+        ]
+      }
+    },
+    "allowances": [
+      {
+        "objectId": "D0",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Public synthetic explicit allowance"
+      },
+      {
+        "objectId": "P0",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Public synthetic explicit allowance"
+      },
+      {
+        "objectId": "T0",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Public synthetic explicit allowance"
+      },
+      {
+        "objectId": "D1",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Public synthetic explicit allowance"
+      },
+      {
+        "objectId": "P1",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Public synthetic explicit allowance"
+      },
+      {
+        "objectId": "T1",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Public synthetic explicit allowance"
+      },
+      {
+        "objectId": "D2",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Public synthetic explicit allowance"
+      },
+      {
+        "objectId": "T2",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Public synthetic explicit allowance"
+      },
+      {
+        "objectId": "D3",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Public synthetic explicit allowance"
+      },
+      {
+        "objectId": "P3",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Public synthetic explicit allowance"
+      },
+      {
+        "objectId": "T3",
+        "contextCurrent": true,
+        "radialAllowanceM": 0,
+        "source": "Public synthetic explicit allowance"
+      }
+    ],
+    "cuts": [
+      {
+        "buildingId": "B",
+        "axis": "x",
+        "positionM": 11.5
+      },
+      {
+        "buildingId": "B",
+        "axis": "y",
+        "positionM": 20
+      }
+    ],
+    "revisedProject": {
+      "levels": [
+        {
+          "id": "L1",
+          "buildingId": "B",
+          "elevation": 0
+        },
+        {
+          "id": "L2",
+          "buildingId": "B",
+          "elevation": 4
+        },
+        {
+          "id": "L3",
+          "buildingId": "B",
+          "elevation": 8
+        },
+        {
+          "id": "L4",
+          "buildingId": "B",
+          "elevation": 12
+        }
+      ],
+      "buildings": [
+        {
+          "id": "B",
+          "x": 10,
+          "y": 20
+        }
+      ],
+      "bim": {
+        "elements": [
+          {
+            "id": "D0",
+            "category": "duct",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "width": 0.4,
+              "height": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "P0",
+            "category": "pipe",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0.1,
+                3.6
+              ],
+              "end": [
+                3,
+                0.1,
+                3.6
+              ],
+              "diameter": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "T0",
+            "category": "cabletray",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                1,
+                2.5
+              ],
+              "end": [
+                3,
+                1,
+                2.5
+              ],
+              "width": 0.3,
+              "height": 0.1,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "B0",
+            "category": "beam",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": -0.5,
+              "z": 3.1,
+              "width": 1,
+              "depth": 1,
+              "height": 0.3,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "E0",
+            "category": "equipment",
+            "levelId": "L1",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": 2,
+              "z": 1,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "D1",
+            "category": "duct",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "width": 0.4,
+              "height": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "P1",
+            "category": "pipe",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0.1,
+                3.05
+              ],
+              "end": [
+                3,
+                0.1,
+                3.05
+              ],
+              "diameter": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "T1",
+            "category": "cabletray",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                1,
+                2.5
+              ],
+              "end": [
+                3,
+                1,
+                2.5
+              ],
+              "width": 0.3,
+              "height": 0.1,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "B1",
+            "category": "beam",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": -0.5,
+              "z": 3.1,
+              "width": 1,
+              "depth": 1,
+              "height": 0.3,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "E1",
+            "category": "equipment",
+            "levelId": "L2",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": 2,
+              "z": 1,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "D2",
+            "category": "duct",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "width": 0.4,
+              "height": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "P2",
+            "category": "pipe",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0.1,
+                3.05
+              ],
+              "end": [
+                3,
+                0.1,
+                3.05
+              ],
+              "diameter": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "T2",
+            "category": "cabletray",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                1,
+                2.5
+              ],
+              "end": [
+                3,
+                1,
+                2.5
+              ],
+              "width": 0.3,
+              "height": 0.1,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "B2",
+            "category": "beam",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": -0.5,
+              "z": 3.1,
+              "width": 1,
+              "depth": 1,
+              "height": 0.3,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "E2",
+            "category": "equipment",
+            "levelId": "L3",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": 2,
+              "z": 1,
+              "width": 1,
+              "depth": 1,
+              "height": 1,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "D3",
+            "category": "duct",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                0,
+                3
+              ],
+              "end": [
+                3,
+                0,
+                3
+              ],
+              "width": 0.4,
+              "height": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "P3",
+            "category": "pipe",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "circle",
+              "start": [
+                0,
+                0.1,
+                3.05
+              ],
+              "end": [
+                3,
+                0.1,
+                3.05
+              ],
+              "diameter": 0.2,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "T3",
+            "category": "cabletray",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "segment",
+              "section": "rectangle",
+              "start": [
+                0,
+                1,
+                2.5
+              ],
+              "end": [
+                3,
+                1,
+                2.5
+              ],
+              "width": 0.3,
+              "height": 0.1,
+              "wallThickness": 0
+            }
+          },
+          {
+            "id": "B3",
+            "category": "beam",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "box",
+              "x": 1,
+              "y": -0.5,
+              "z": 3.1,
+              "width": 1,
+              "depth": 1,
+              "height": 0.3,
+              "rotation": 0
+            }
+          },
+          {
+            "id": "E3",
+            "category": "equipment",
+            "levelId": "L4",
+            "phase": "new",
+            "geometry": {
+              "kind": "unsupported"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "baselineIndex": [
+    {
+      "name": "cross-service-section-1.dxf",
+      "buildingId": "B",
+      "axis": "x",
+      "positionM": 11.5,
+      "levelIds": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "objects": 20,
+      "meshCut": 19,
+      "meshBlockedIds": [
+        "E3"
+      ],
+      "unconfirmedAllowanceIds": [
+        "P2"
+      ],
+      "outerCuts": 12,
+      "candidateCount": 4
+    },
+    {
+      "name": "cross-service-section-2.dxf",
+      "buildingId": "B",
+      "axis": "y",
+      "positionM": 20,
+      "levelIds": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "objects": 20,
+      "meshCut": 8,
+      "meshBlockedIds": [
+        "E3"
+      ],
+      "unconfirmedAllowanceIds": [
+        "P2"
+      ],
+      "outerCuts": 8,
+      "candidateCount": 4
+    }
+  ],
+  "revisedIndex": [
+    {
+      "name": "cross-service-section-1.dxf",
+      "buildingId": "B",
+      "axis": "x",
+      "positionM": 11.5,
+      "levelIds": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "objects": 20,
+      "meshCut": 19,
+      "meshBlockedIds": [
+        "E3"
+      ],
+      "unconfirmedAllowanceIds": [
+        "P2"
+      ],
+      "outerCuts": 12,
+      "candidateCount": 3
+    },
+    {
+      "name": "cross-service-section-2.dxf",
+      "buildingId": "B",
+      "axis": "y",
+      "positionM": 20,
+      "levelIds": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "objects": 20,
+      "meshCut": 8,
+      "meshBlockedIds": [
+        "E3"
+      ],
+      "unconfirmedAllowanceIds": [
+        "P2"
+      ],
+      "outerCuts": 8,
+      "candidateCount": 3
+    }
+  ],
+  "limitations": "Authored mesh sections, faceted circles, conservative envelope candidates, no exact collision or actual approval."
+}
