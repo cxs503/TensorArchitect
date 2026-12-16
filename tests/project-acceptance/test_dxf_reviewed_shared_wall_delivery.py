@@ -331,11 +331,20 @@ for(const spaceId of ['R0','R1']){const base={expectedProjectSHA256:await hashJS
                     for label in labels:m.entitydb[label[0].dxf.handle].dxf.text='24.00 m²'
                     m.saveas(mixed_source);self.assertFalse(ezdxf.readfile(mixed_source).audit().errors)
                     mixed_run(mixed_new,mixed_old)
+                    # Explicit full-depth return must use the actual source-bound
+                    # normalized wall thickness, not its rounded nominal label.
+                    retained_thicknesses=[]
+                    for folder in (mixed_old,mixed_new):
+                        model=json.loads((folder/'model.json').read_text())
+                        wall=next(w for w in model['walls'] if w['id']=='R2-W0')
+                        retained_thicknesses.append(wall['thickness'])
+                        close(wall['thickness'],.2)
+                    self.assertEqual(*retained_thicknesses)
                     group_paths=[]
                     for tag,folder in [('old',mixed_old),('new',mixed_new)]:
                         g=json.loads(node("""import fs from 'node:fs';import {hashJSON} from './dist/core/production-data.js';import {reviewAuthoredRoomFinishBoundary as review} from './dist/core/interiors/authored-room-finish-bridge.js';
-const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),source='Public synthetic mixed finish selection',rate=value=>({value,source,region:'synthetic',date:'2026-12-17'}),face=(offsetM,value)=>({offsetM,elevationSource:source,measurementSource:source,finishSource:source,rate:rate(value),exclusions:[]}),rooms=[];
-for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await hashJSON(p),expectedRevision:p.revision,spaceId,selectionSource:source},b=await review(p,base);rooms.push({...base,currency:'CNY',floor:face(0,40),ceiling:face(2.5,50),requiredClearHeightM:2.4,clearHeightSource:source,skirtingHeightM:.1,selections:b.edges.flatMap(e=>e.segments.map(s=>({wallId:s.wallId,side:s.side,measurementSource:source,rates:{wall:rate(10),skirting:rate(20),reveal:rate(30)},revealDetails:s.wallId==='SHARED'?[{openingId:'SHARED-D',depthM:{start:.1,end:.1,head:.1,sill:0},source}]:s.wallId==='R2-W0'?[{openingId:'R2-D',depthM:{start:.2,end:.2,head:.2,sill:0},source}]:[]})))});}console.log(JSON.stringify([{kind:'joint',options:{openingId:'SHARED-D',rooms:rooms.slice(0,2)}},{kind:'room',options:rooms[2]}]));""",folder/'model.json'))
+const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),source='Public synthetic mixed finish selection',rate=value=>({value,source,region:'synthetic',date:'2026-12-17'}),face=(offsetM,value)=>({offsetM,elevationSource:source,measurementSource:source,finishSource:source,rate:rate(value),exclusions:[]}),rooms=[],retainedDepth=p.walls.find(w=>w.id==='R2-W0').thickness;
+for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await hashJSON(p),expectedRevision:p.revision,spaceId,selectionSource:source},b=await review(p,base);rooms.push({...base,currency:'CNY',floor:face(0,40),ceiling:face(2.5,50),requiredClearHeightM:2.4,clearHeightSource:source,skirtingHeightM:.1,selections:b.edges.flatMap(e=>e.segments.map(s=>({wallId:s.wallId,side:s.side,measurementSource:source,rates:{wall:rate(10),skirting:rate(20),reveal:rate(30)},revealDetails:s.wallId==='SHARED'?[{openingId:'SHARED-D',depthM:{start:.1,end:.1,head:.1,sill:0},source}]:s.wallId==='R2-W0'?[{openingId:'R2-D',depthM:{start:retainedDepth,end:retainedDepth,head:retainedDepth,sill:0},source}]:[]})))});}console.log(JSON.stringify([{kind:'joint',options:{openingId:'SHARED-D',rooms:rooms.slice(0,2)}},{kind:'room',options:rooms[2]}]));""",folder/'model.json'))
                         group_paths.append(write(f'mixed-{tag}-groups.json',g))
                     r=subprocess.run(['node',str(CLI),'--verify-grouped-finish-revision',str(mixed_old),sha(mixed_old/'source-map.json'),str(mixed_new),sha(mixed_new/'source-map.json'),str(group_paths[0]),sha(group_paths[0]),str(group_paths[1]),sha(group_paths[1])],cwd=ROOT,capture_output=True,text=True)
                     self.assertEqual(r.returncode,0,r.stderr)
@@ -344,6 +353,21 @@ for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await h
                     close(g['selectedScopePriceDelta'],824)
                     close(g['levels'][0]['selectedScopePriceDelta'],824);close(g['levels'][1]['selectedScopePriceDelta'],0)
                     floor=next(q for q in g['quantities'] if q['role']=='floor');close(floor['before'],56);close(floor['after'],64)
+                    retained_reveal=next(q for q in g['groups'][1]['quantities'] if q['role']=='reveal')
+                    expected_reveal=(2*2.1+1.2)*.2
+                    close(retained_reveal['before'],expected_reveal);close(retained_reveal['after'],expected_reveal)
+                    close(retained_reveal['delta'],0)
+                    # An actual 1 mm overshoot is not representational roundoff;
+                    # even consistently rebound options must be rejected.
+                    bad_paths=[]
+                    for tag,p in zip(('old','new'),group_paths):
+                        opts=json.loads(p.read_text())
+                        detail=next(s for s in opts[1]['options']['selections'] if s['wallId']=='R2-W0')['revealDetails'][0]
+                        detail['depthM']['start']+=.001
+                        bad_paths.append(write(f'mixed-{tag}-overdeep.json',opts))
+                    bad=subprocess.run(['node',str(CLI),'--verify-grouped-finish-revision',str(mixed_old),sha(mixed_old/'source-map.json'),str(mixed_new),sha(mixed_new/'source-map.json'),str(bad_paths[0]),sha(bad_paths[0]),str(bad_paths[1]),sha(bad_paths[1])],cwd=ROOT,capture_output=True,text=True)
+                    self.assertNotEqual(bad.returncode,0);self.assertIn('reveal depth start invalid',bad.stderr)
+                    negatives+=1
                     self.assertTrue(g['groups'][1]['retainedSourceScope']);self.assertFalse(g['engineeringApproved']);self.assertIsNone(g['wholeProjectBudget'])
                     for folder in (mixed_old,mixed_new):
                         for sheet in json.loads((folder/'BIM-drawings-index.json').read_text())['sheets']:
