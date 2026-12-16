@@ -122,3 +122,38 @@ test('source station receiving preserves simultaneous resultants and both joint 
  }
  console.log('Source station receiving',JSON.stringify(results));
 });
+
+test('source station receiving includes exact off-grid biaxial bending extrema and full vectors for two split frame revisions',()=>{
+ const results=[];
+ for(const [L,P,Q,revision] of [[2,1300,600,1],[3,1700,850,2]]){
+  const fixed=Array(6).fill(true),free=Array(6).fill(false),qz=1000,qy=-700;
+  const model=normalizeFrame3D({id:'PUBLIC-CRITICAL',units:{length:'m',force:'N',stress:'Pa',mass:'kg',rotation:'rad'},basis:{source:'Synthetic split cantilever with opposed distributed and tip loads'},sourceRevision:revision,nodes:[{id:'A',position:[0,0,0],restraints:fixed},{id:'B',position:[L,0,0],restraints:free},{id:'C',position:[2*L,0,0],restraints:free}],materials:[{id:'M',E:200e9,G:80e9,source:'Synthetic'}],sections:[{id:'S',A:.15,Iy:.003,Iz:.002,J:.001,source:'Synthetic'}],members:[{id:'S1',objectId:'BEAM',from:'A',to:'B',materialId:'M',sectionId:'S',localY:[0,1,0]},{id:'S2',objectId:'BEAM',from:'B',to:'C',materialId:'M',sectionId:'S',localY:[0,1,0]}],loadCases:[{id:'G',source:'Synthetic tip and uniform loads',nodalLoads:[{nodeId:'C',forces:[800,Q,-P],moments:[100,0,0]}],memberLoads:[{memberId:'S2',forcePerLength:[200,qy,qz],torsionPerLength:30}]}],combinations:[{id:'GQ',source:'Synthetic factor',limitState:'other',factors:[{caseId:'G',factor:1.25}]}]});
+  const audit={members:[{id:'SOURCE',objectId:'BEAM',from:'A',to:'C',levelId:'L1',category:'beam'}]};
+  const map=[{sourceMemberId:'SOURCE',objectId:'BEAM',sourceLengthM:2*L,segments:[{memberId:'S1',from:'A',to:'B',startStationM:0,endStationM:L},{memberId:'S2',from:'B',to:'C',startStationM:L,endStationM:2*L}]}];
+  const calc=runFrame3DLoadCombinations(model),report=collectFloorSourceStationDemands(model,audit,map,calc);
+  const [a,b]=report.cases.find(c=>c.id==='GQ').objects[0].segments, f=1.25;
+  const yz=b.criticalStations.filter(v=>v.side==='interior');
+  assert.equal(yz.length,2);
+  const y=yz.find(v=>Math.abs(v.resultants.Vy)<1e-7),z=yz.find(v=>Math.abs(v.resultants.Vz)<1e-7);
+  assert.ok(y&&z);
+  close(z.stationM,2*L-P/qz);close(y.stationM,2*L+Q/qy);
+  close(Math.abs(z.resultants.My),f*P*P/(2*qz));
+  close(Math.abs(y.resultants.Mz),f*Q*Q/(2*Math.abs(qy)));
+  for(const row of yz){
+   const remaining=2*L-row.stationM;
+   close(row.resultants.N,f*(800+200*remaining));
+   close(row.resultants.T,f*(100+30*remaining));
+   close(Math.abs(row.resultants.Vy),f*Math.abs(Q+qy*remaining));
+   close(Math.abs(row.resultants.Vz),f*Math.abs(-P+qz*remaining));
+   close(Math.abs(row.resultants.My),f*Math.abs(-P*remaining+qz*remaining**2/2));
+   close(Math.abs(row.resultants.Mz),f*Math.abs(Q*remaining+qy*remaining**2/2));
+   assert.ok(b.samples.every(p=>Math.abs(p.stationM-row.stationM)>1e-8));
+  }
+  assert.equal(a.criticalStations.at(-1).side,'child-end');assert.equal(b.criticalStations[0].side,'child-start');assert.equal(a.criticalStations.at(-1).stationM,b.criticalStations[0].stationM);
+  assert.equal(report.readyForConstruction,false);
+  const changed=structuredClone(calc);changed.combinations[0].members[1].sectionForceExtrema.My.min.value+=100;assert.throws(()=>collectFloorSourceStationDemands(model,audit,map,changed),/extrema contradict/);
+  const corrupt=structuredClone(calc);corrupt.combinations[0].members[1].samples[4].My+=100;assert.throws(()=>collectFloorSourceStationDemands(model,audit,map,corrupt),/sample contradicts/);
+  results.push({revision,sourceLengthM:2*L,MyStationM:z.stationM,MyNm:z.resultants.My,MzStationM:y.stationM,MzNm:y.resultants.Mz,offGrid:true,criticalStations:b.criticalStations.length,referenceMyNm:f*P*P/(2*qz),referenceMzNm:f*Q*Q/(2*Math.abs(qy))});
+ }
+ console.log('Exact source critical stations',JSON.stringify(results));
+});

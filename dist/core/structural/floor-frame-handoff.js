@@ -85,6 +85,34 @@ function subdivide(model,receiving,decision) {
 }
 
 
+/** Exact component extrema for the existing prismatic, uniform-local-load frame
+ * model. Use the complete vector at each critical station, not a mixed envelope.
+ * Check against the solver's own extrema and recovered sample vectors.
+ */
+function recoverCriticalStations(a,s,near) {
+  const keys=['N','Vy','Vz','T','My','Mz'], L=s.endStationM-s.startStationM;
+  const e=a.localEndForces, q=a.uniformLoad?.forcePerLength, t=a.uniformLoad?.torsionPerLength;
+  const vector=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
+  if(!vector(e,12)||!vector(q,3)||!Number.isFinite(t)||!vector(a.localAxes?.flat(),9)||!Array.isArray(a.localAxes)||a.localAxes.length!==3||!a.localAxes.every(v=>vector(v,3)))fail('Invalid critical station recovery inputs');
+  const evaluate=x=>({N:-e[0]-q[0]*x,Vy:e[1]+q[1]*x,Vz:e[2]+q[2]*x,T:-e[3]-t*x,My:-e[4]-e[2]*x-q[2]*x*x/2,Mz:-e[5]+e[1]*x+q[1]*x*x/2});
+  const at=[0,L];
+  for(const [v,i] of [[e[1],1],[e[2],2]])if(q[i]!==0){const x=-v/q[i];if(x>0&&x<L)at.push(x);}
+  const rows=[...new Set(at)].sort((x,y)=>x-y).map(x=>({stationM:s.startStationM+x,childStationM:x,side:x===0?'child-start':x===L?'child-end':'interior',resultants:evaluate(x)}));
+  if(rows.some(row=>keys.some(k=>!Number.isFinite(row.resultants[k]))))fail('Non-finite critical station result');
+  for(const p of a.samples){
+    const v=evaluate(p.x);
+    if(keys.some(k=>!near(v[k],p[k])))fail('Section-force sample contradicts uniform load recovery');
+  }
+  for(const k of keys){
+    const values=rows.map(row=>row.resultants[k]);
+    for(const [kind,value] of [['min',Math.min(...values)],['max',Math.max(...values)]]){
+      const control=a.sectionForceExtrema?.[k]?.[kind];
+      if(!control||!near(control.value,value)||!rows.some(row=>near(row.childStationM,control.x)&&near(row.resultants[k],value)))fail('Section-force extrema contradict uniform load recovery');
+    }
+  }
+  return rows;
+}
+
 /** Receiving-only section force vectors at actual solver sample stations.
  * Keep both sides of each interior joint: concentrated loads can cause jumps.
  * No componentwise combination envelope is a simultaneous demand vector.
@@ -135,11 +163,11 @@ export function collectFloorSourceStationDemands(model,audit,segmentMap,calculat
           return {stationM:s.startStationM+p.x,childStationM:p.x,side:j===0?'child-start':j===a.samples.length-1?'child-end':'interior',resultants:Object.fromEntries(keys.map(k=>[k,p[k]]))};
         });
         if(!near(samples[0].childStationM,0)||!near(previous,L))fail('Missing end station');
-        return {memberId:s.memberId,localAxes:a.localAxes.map(v=>v.slice()),samples};
+        return {memberId:s.memberId,localAxes:a.localAxes.map(v=>v.slice()),samples,criticalStations:recoverCriticalStations(a,s,near)};
       })}))});
     }
   }
-  return {format:'tensorarchitect-floor-source-station-demands',schemaVersion:1,sourceRevision:model.sourceRevision,inputHash:calculation.inputHash,objects,cases,units:{station:'m',N:'N',Vy:'N',Vz:'N',T:'N*m',My:'N*m',Mz:'N*m'},engineeringApproved:false,readyForConstruction:false,limitations:['Sampled simultaneous section resultants in child local axes; both sides at a shared station are retained. Not a continuous-extrema, capacity, or code verification.','Restricted frame stage only; walls, plates and foundation not included.']};
+  return {format:'tensorarchitect-floor-source-station-demands',schemaVersion:1,sourceRevision:model.sourceRevision,inputHash:calculation.inputHash,objects,cases,units:{station:'m',N:'N',Vy:'N',Vz:'N',T:'N*m',My:'N*m',Mz:'N*m'},engineeringApproved:false,readyForConstruction:false,limitations:['Sampled and exact component-critical simultaneous section resultants for uniform local loading in child axes; both sides at a shared station are retained. Not a continuous interaction-capacity or code verification.','Restricted frame stage only; walls, plates and foundation not included.']};
 }
 
 /** Rebuild preview from current workspace, not from a supplied preview or audit.
