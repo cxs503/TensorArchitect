@@ -10,13 +10,18 @@ const int=(v,l,h,n)=>{num(v,l,h,n);if(!Number.isSafeInteger(v))fail(n);return v;
 const src=(v,n)=>{if(typeof v!=='string'||!v.trim()||v.length>4000)fail(n);return v;};
 const unique=(a,n)=>{if(new Set(a).size!==a.length)fail(n);};
 const rows=(a,n,max)=>{if(!Array.isArray(a)||!a.length||a.length>max)fail(n);return a;};
+/** Validate only the supplied ideal model; shared by batch receiving and the solver. */
+export function validateRcClosedHoopSteelModel(model){
+ const m=obj(model,['effectiveCellAreaMm2','leverArmXmm','leverArmYmm','diameterUm','steelYieldMPa','effectiveSteelStressMPa','cotTheta','geometrySource','steelSource','applicabilitySource'],'model');
+ const A=num(m.effectiveCellAreaMm2,1,1e10,'effective cell area'),zx=num(m.leverArmXmm,1,1e5,'x shear lever arm'),zy=num(m.leverArmYmm,1,1e5,'y shear lever arm'),d=int(m.diameterUm,1000,100000,'diameter'),fy=num(m.steelYieldMPa,1,2000,'yield'),fs=num(m.effectiveSteelStressMPa,1e-6,fy,'effective stress'),cot=num(m.cotTheta,.1,10,'cot theta');
+ for(const k of ['geometrySource','steelSource','applicabilitySource'])src(m[k],k);
+ return {m,A,zx,zy,d,fy,fs,cot};
+}
 export function screenRcClosedHoopShearTorsion(input){
  const p=obj(input,['format','schemaVersion','hostId','sourceActionSHA256','model','stations','cases','candidates'],'input');
  if(p.format!=='tensorarchitect-rc-closed-hoop-shear-torsion'||p.schemaVersion!==1)fail('format');
  const hostId=src(p.hostId,'host ID');if(typeof p.sourceActionSHA256!=='string'||! /^[a-f0-9]{64}$/.test(p.sourceActionSHA256))fail('source action SHA-256');
- const m=obj(p.model,['effectiveCellAreaMm2','leverArmXmm','leverArmYmm','diameterUm','steelYieldMPa','effectiveSteelStressMPa','cotTheta','geometrySource','steelSource','applicabilitySource'],'model');
- const A=num(m.effectiveCellAreaMm2,1,1e10,'effective cell area'),zx=num(m.leverArmXmm,1,1e5,'x shear lever arm'),zy=num(m.leverArmYmm,1,1e5,'y shear lever arm'),d=int(m.diameterUm,1000,100000,'diameter'),fy=num(m.steelYieldMPa,1,2000,'yield'),fs=num(m.effectiveSteelStressMPa,1e-6,fy,'effective stress'),cot=num(m.cotTheta,.1,10,'cot theta');
- for(const k of ['geometrySource','steelSource','applicabilitySource'])src(m[k],k);
+ const {m,A,zx,zy,d,fs,cot}=validateRcClosedHoopSteelModel(p.model);
  const s=obj(p.stations,['lengthUm','endCoverUm','minimumClearGapUm','firstCenterUm','lastCenterUm','source'],'stations');
  for(const k of ['lengthUm','endCoverUm','minimumClearGapUm','firstCenterUm','lastCenterUm'])int(s[k],k==='lengthUm'?1:0,100000000,k);src(s.source,'station source');
  const cases=rows(p.cases,'cases',64).map(c=>{obj(c,['id','VxN','VyN','torqueNmm','source'],'case');src(c.id,'case id');src(c.source,'case source');const vx=num(c.VxN,-1e12,1e12,'Vx'),vy=num(c.VyN,-1e12,1e12,'Vy'),t=num(c.torqueNmm,-1e15,1e15,'T');
