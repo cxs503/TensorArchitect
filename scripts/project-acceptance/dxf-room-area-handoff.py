@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import math
 from pathlib import Path
 import re
 import shutil
@@ -33,6 +34,55 @@ def local(root, name):
     if path.parent != root or not path.is_file():
         raise ValueError('Local input missing or outside evidence directory')
     return path
+
+
+def verify_output_evidence(delivery, rooms, floors):
+    """Read actual native receipt and bind each admitted object to its room reviews."""
+    source_map = json.loads((delivery/'source-map.json').read_text(encoding='utf-8'))
+    quantities = json.loads((delivery/'admitted-quantities.json').read_text(encoding='utf-8'))
+    mapping = {m['objectId']:m for m in source_map['mapping']}
+    measured = {q['id']:q for q in quantities['rows']}
+    if len(mapping) != len(source_map['mapping']) or len(measured) != len(quantities['rows']):
+        raise ValueError('Duplicate delivered object identity')
+    expected = {}
+    for room, floor in zip(rooms, floors):
+        rid = room['roomId']
+        base = {'levelId':room['levelId'],'sourceSHA256':room['sourceSHA256'],
+                'reportSHA256':room['wallOpeningReportSHA256'],
+                'boundarySelectionSHA256':room['boundarySelectionSHA256'],
+                'projectionEvidenceSHA256':room['projectionEvidenceSHA256']}
+        m = mapping.get(rid, {})
+        q = measured.get(rid, {})
+        if m.get('category') != 'space' or any(m.get(k) != v for k,v in base.items()) or q.get('category') != 'space' or not isinstance(q.get('area'), (int,float)) or not math.isclose(q['area'],room['areaM2'],rel_tol=1e-10,abs_tol=1e-8):
+            raise ValueError('Delivered room quantity or source binding disagrees with CAD evidence')
+        room['verifiedAreaM2'] = q['area']
+        expected[rid] = [('space',rid,base,None)]
+        for category, objects, path_key in [('wall',floor['walls'],'linePaths'),('opening',floor['openings'],'jambLinePaths')]:
+            for obj in objects:
+                kind = obj['kind'] if category == 'opening' else category
+                expected.setdefault(obj['id'],[]).append((kind,rid,base,obj[path_key]))
+    if set(expected) != set(mapping) or set(expected) != set(measured):
+        raise ValueError('Delivered object set disagrees with selected room reviews')
+    evidence = []
+    for oid, bindings in expected.items():
+        m = mapping[oid]
+        if any(m['category'] != category or measured[oid]['category'] != category for category,_,_,_ in bindings):
+            raise ValueError('Delivered object category disagrees with selection')
+        witnesses = m.get('reviewBindings')
+        if witnesses is None:
+            if len(bindings) != 1:
+                raise ValueError('Shared object lacks both source review bindings')
+            witnesses = [{**m,'roomId':bindings[0][1]}]
+        if len(witnesses) != len(bindings):
+            raise ValueError('Delivered object review binding count mismatch')
+        for _,rid,base,paths in bindings:
+            matched = [w for w in witnesses if w.get('roomId') == rid and all(w.get(k) == v for k,v in base.items()) and (paths is None or w.get('sourcePaths') == paths)]
+            if len(matched) != 1:
+                raise ValueError('Delivered object source review binding mismatch')
+        evidence.append({'objectId':oid,'category':m['category'],
+                         'roomIds':[b[1] for b in bindings],
+                         'reviewReportSHA256s':[b[2]['reportSHA256'] for b in bindings]})
+    return evidence
 
 
 def run(project, admission, admission_sha, evidence, evidence_sha, out, previous=None, previous_sha=None):
@@ -97,10 +147,11 @@ def run(project, admission, admission_sha, evidence, evidence_sha, out, previous
         result = subprocess.run(['node',str(cli),*map(str,[*prefix,admission,admission_sha,out/'delivery',*pairs])],check=True,capture_output=True,text=True,timeout=180)
         summary = json.loads(result.stdout)
         source_map_sha = digest(out/'delivery/source-map.json')
+        object_evidence = verify_output_evidence(out/'delivery', rooms, floors)
         if digest(evidence) != evidence_sha or digest(admission) != admission_sha:
             raise ValueError('Handoff evidence changed during authoring')
         ledger = {'admissionSHA256':admission_sha,'evidenceSpecSHA256':evidence_sha,'sourceMapSHA256':source_map_sha,
-                  'rooms':rooms,'deliveryReceipt':summary,'engineeringApproved':False,'readyForConstruction':False,
+                  'rooms':rooms,'objectEvidence':object_evidence,'deliveryReceipt':summary,'engineeringApproved':False,'readyForConstruction':False,
                   'coverageDenominator':None,'scope':'Explicit selected room evidence only; no inferred whole-floor coverage or approval.'}
         with (out/'area-handoff.json').open('x',encoding='utf-8') as stream:
             json.dump(ledger,stream,ensure_ascii=True,allow_nan=False,indent=2)
