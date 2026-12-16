@@ -167,7 +167,7 @@ export async function buildReviewedFloorSourceCageBatch(workspace,review,enginee
  return {...common,members,schedule,files};
 }
 
-import {screenRcClosedHoopShearTorsion} from './rc-closed-hoop-shear-torsion.js';
+import {screenRcClosedHoopShearTorsion,validateRcClosedHoopSteelModel} from './rc-closed-hoop-shear-torsion.js';
 import {createRcClosedHoopGeometry} from './rc-closed-hoop-geometry.js';
 
 /** Conditional ideal-steel screen of actual simultaneous child-end actions.
@@ -191,12 +191,16 @@ export async function buildReviewedFloorSourceScreenedCageBatch(workspace,review
  async function addFile(name,content){const f={name,content,sha256:await sha256(content)};files.push(f);return {name,sha256:f.sha256};}
  for(const row of cageBatch.members){
   const {memberId,objectId,childIds}=row,a=screens.get(memberId);
-  const out={memberId,objectId,childIds,geometryStatus:row.status,status:'blocked-or-missing-geometry',geometryCheck:null,screen:null,witnesses:[],binding:null,bindingSHA256:null,cage:null,longitudinalGeometry:null,fileRefs:[]};members.push(out);
+  const out={memberId,objectId,childIds,geometryStatus:row.status,status:'blocked-or-missing-geometry',reason:null,screenAssignmentSHA256:a?await hashJSON(a):null,geometryCheck:null,screen:null,witnesses:[],binding:null,bindingSHA256:null,cage:null,longitudinalGeometry:null,fileRefs:[]};members.push(out);
   if(row.status!=='editable-source-ideal-ring-reference')continue;
   if(!a){out.status='missing-steel-screen';continue;}
   const g=row.longitudinalGeometry,h=hoopAssignments.find(v=>v.memberId===memberId).hoops,s=h.stations;
   if(s.zones.length!==1||s.zones[0].startUm!==s.firstCenterUm||s.zones[0].endUm!==s.lastCenterUm){out.status='unsupported-nonuniform-screen';continue;}
-  if(a.model?.diameterUm!==Math.round(h.diameterMm*1000))fail('Steel screen diameter differs from cage');
+  // Only the explicitly supplied model validation is isolated. Identity,
+  // revision, geometry/solver consistency and internal failures still fail closed.
+  try{validateRcClosedHoopSteelModel(a.model);}
+  catch(e){if(!(e instanceof RangeError))throw e;out.status='blocked-invalid-steel-model';out.reason=e.message;continue;}
+  if(a.model.diameterUm!==Math.round(h.diameterMm*1000)){out.status='blocked-invalid-steel-model';out.reason='Steel screen diameter differs from cage';continue;}
   // Geometric upper bounds only, not a derived or verified truss. Use the same
   // exact rounded-ring kernel and parameters as the actual cage assembly.
   const ring=createRcClosedHoopGeometry({diameterMm:h.diameterMm,outerWidthMm:g.widthMm-2*h.coverMm,outerHeightMm:g.heightMm-2*h.coverMm,innerRadiusMm:h.innerRadiusMm,densityKgM3:h.densityKgM3,surfaceChordToleranceMm:h.surfaceChordToleranceMm,radialSides:h.radialSides,geometrySource:h.geometrySource,densitySource:h.densitySource,stationMm:0});
@@ -225,7 +229,7 @@ export async function buildReviewedFloorSourceScreenedCageBatch(workspace,review
   if(screen.status!=='ideal-steel-candidate-selected'){out.status='blocked-ideal-steel-screen';continue;}
   if(JSON.stringify(screen.trials[0].layout.stationsUm)!==JSON.stringify(row.cage.layout.stationsUm))fail('Screen and cage station mismatch');
   out.status='editable-source-ideal-steel-screened-reference';out.cage=row.cage;out.longitudinalGeometry=g;
-  out.binding={memberId,objectId,projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,sourceCalculationSHA256:calculationSHA256,geometryBindingSHA256:row.bindingSHA256,geometryCheckSHA256:await hashJSON(out.geometryCheck),sourceActionSHA256,screenSHA256:await hashJSON(screen),screenAssignmentSHA256:await hashJSON(a)};
+  out.binding={memberId,objectId,projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,sourceCalculationSHA256:calculationSHA256,geometryBindingSHA256:row.bindingSHA256,geometryCheckSHA256:await hashJSON(out.geometryCheck),sourceActionSHA256,screenSHA256:await hashJSON(screen),screenAssignmentSHA256:out.screenAssignmentSHA256};
   out.bindingSHA256=await hashJSON(out.binding);
   for(const f of row.fileRefs){const artifact=cageBatch.files.find(v=>v.name===f.name&&v.sha256===f.sha256);if(!artifact)fail('Missing bound cage artifact');files.push(artifact);out.fileRefs.push(f);}
   const prefix=row.fileRefs[0].name.split('/')[0]+'/';
