@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildFireWaterReviewSchedule} from '../../dist/core/fire/fire-water-review-schedule.js';
+import {buildFireWaterReviewSchedule,buildFireWaterSystemDrawings} from '../../dist/core/fire/fire-water-review-schedule.js';
 const s='PUBLIC SYNTHETIC: explicit example, not statutory limits';
 export function fixture(){
  const floors=[2,5,8,11];
@@ -45,3 +45,38 @@ export function checks(build,check){
  return {a,b,c,d,e,reference:q};
 }
 test('four-level fire water review, analytic branches, revised storage, partial association and solver failure',()=>checks(buildFireWaterReviewSchedule,(ok,label)=>assert.ok(ok,label)));
+
+export function drawingFixture(){
+ const reviewInput=fixture();
+ return {reviewInput,layoutNodes:[{nodeId:'R',positionMm:[0,0],source:s},...reviewInput.fireInput.network.nodes.slice(1).map((n,i)=>({nodeId:n.id,positionMm:[3000,3000*(i+1)],source:s}))]};
+}
+export function drawingChecks(build,check){
+ const x=drawingFixture(),a=build(x),near=(u,v)=>Math.abs(u-v)<1e-9;
+ const parse=dxf=>{
+  const p=dxf.trimEnd().split('\n'),out=[];let active=false,ent=null;
+  for(let i=0;i<p.length;i+=2){const [k,v]=[p[i],p[i+1]];if(k==='2'&&v==='ENTITIES'){active=true;continue;}if(!active)continue;if(k==='0'){if(ent)out.push(ent);ent=v==='ENDSEC'?null:{type:v,fields:{}};if(v==='ENDSEC')break;}else if(ent)ent.fields[k]=v;}
+  return out;
+ };
+ check(a.files.length===3&&a.drawings.length===2,'two scenario DXFs and register');
+ check(a.drawings.every(d=>d.drawnLinkCount===4&&d.blockedLinkCount===0),'all four links drawn per scenario');
+ const dxf=a.files[0].content,entities=parse(dxf),lines=entities.filter(e=>e.type==='LINE');
+ check(dxf.includes('$INSUNITS\n70\n4\n')&&lines.length===4,'native mm DXF and four lines');
+ check(lines.some(e=>e.fields['10']==='0'&&e.fields['20']==='0'&&e.fields['11']==='3000'&&e.fields['21']==='12000'),'actual declared coordinates read back');
+ check(a.register.filter(v=>v.scenarioId==='normal-all').every((v,i)=>near(v.flowM3S,Math.sqrt((38-[2,5,8,11][i])/1200000))),'independent analytic flow in link register');
+ check(entities.some(e=>e.type==='TEXT'&&e.fields['1'].includes('SCHEMATIC ONLY'))&&entities.some(e=>e.type==='TEXT'&&e.fields['1'].includes('NOT FOR CONSTRUCTION')),'review limits visible on drawing');
+ check(a.files[1].content.includes('O1 inactive Q(m3/s)=UNKNOWN'),'inactive outlet is not a calculated discharge');
+ const bInput=drawingFixture();bInput.layoutNodes[4].positionMm=[4200,14000];const b=build(bInput);
+ check(parse(b.files[0].content).some(e=>e.type==='LINE'&&e.fields['11']==='4200'&&e.fields['21']==='14000'),'revised drawing coordinates');
+ check(b.register.every((v,i)=>v.flowM3S===a.register[i].flowM3S),'drawing-only revision leaves hydraulic result unchanged');
+ const cInput=drawingFixture();cInput.layoutNodes.pop();const c=build(cInput);
+ check(c.status==='requires-review'&&c.drawings.every(d=>d.drawnLinkCount===3&&d.blockedLinkCount===1),'missing position isolates affected link');
+ check(c.register.filter(v=>v.linkId==='P4').every(v=>v.drawingStatus==='missing-node-position'&&v.toXmm===null),'unknown location is not fabricated');
+ const dInput=drawingFixture();dInput.layoutNodes[4].positionMm=[0,0];const d=build(dInput);
+ check(d.status==='requires-review'&&d.register.filter(v=>v.linkId==='P4').every(v=>v.drawingStatus==='coincident-node-position'),'degenerate link not drawn');
+ const eInput=drawingFixture();eInput.reviewInput.fireInput.network.solver.maximumIterations=1;const e=build(eInput);
+ check(e.status==='fail'&&e.register.every(v=>v.flowM3S===null)&&e.files[0].content.includes('UNKNOWN'),'nonconvergence retains topology without fabricated flow');
+ let rejected=false;try{const k=drawingFixture();k.layoutNodes.push(k.layoutNodes[0]);build(k)}catch(e){rejected=/duplicate/.test(e.message)}check(rejected,'duplicate positions rejected');
+ check(!a.sourceModelBound&&!a.physicalRoutingVerified&&!a.engineeringApproved&&!a.readyForConstruction,'no physical or engineering approval');
+ return {a,b,c,d,e};
+}
+test('fire system drawings: real scenario replay, native CAD readback, revision and missing geometry isolation',()=>drawingChecks(buildFireWaterSystemDrawings,(ok,label)=>assert.ok(ok,label)));
