@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-16",
+  "claim": "#54 comment 7755318839",
+  "base": "0eed335985cfebc12daf7c0851d96a0eb32ea5d0",
+  "priorPR": {
+    "number": 399,
+    "head": "4b253fce0ebb8945d38e0377b4e010de427f96b9",
+    "merged": true,
+    "ci": 49679751758,
+    "conclusion": "success"
+  },
+  "baseCI": {
+    "run": 49681841886,
+    "conclusion": "success",
+    "workbenchArtifact": 16947851559,
+    "sha256": "8c7cf77d7d8f79fd3446ba83f6b4b848b6c875b599229b4f4263aa198ba7d026",
+    "tap": {
+      "passed": 2701,
+      "failed": 0
+    }
+  },
+  "local": {
+    "node": "v22.16.0",
+    "ezdxf": "1.4.4",
+    "archive": "Source zip extracted from exact-base workbench; archive CRC passed, outer SHA256 matches GitHub, related runtime and test Git blobs independently matched. earcut restored from same artifact; native git DNS failed (128). Not a complete Git worktree.",
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed*delivery.py'",
+    "before": {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed_floor_delivery.py'",
+      "exit": 1,
+      "reason": "New --verify-chain fixture failed with old CLI usage error",
+      "seconds": 2.808
+    },
+    "after": {
+      "exit": 0,
+      "passed": 5,
+      "failed": 0,
+      "seconds": 11.318
+    },
+    "planCheck": "passed (prChecked false)",
+    "planRenderCheck": "passed",
+    "files": [
+      {
+        "path": "scripts/project-acceptance/reviewed-floor-delivery.mjs",
+        "oldBlob": "b6926076c40e2c15b846a2f206b3a182d6765eb7",
+        "testedBlob": "3b7b490abb592fb7d71bbac6b8520fe060c7bd2b",
+        "bytes": 7728
+      },
+      {
+        "path": "tests/project-acceptance/test_dxf_reviewed_floor_delivery.py",
+        "oldBlob": "11201544d8c6f341e0453f4fb1c4fe5a2f8894aa",
+        "testedBlob": "cf2b9abed77122a3fbe70ee88c4396e6418ee8f6",
+        "bytes": 27846
+      }
+    ]
+  },
+  "synthetic": {
+    "case": "Existing actual two-floor receiving with repaired first-floor binary DXF and independently admitted second floor",
+    "historicallyBoundObjects": 12,
+    "currentAdmissionObjects": 6,
+    "retainedHistoricalObjects": 6,
+    "unboundFinalObjects": 0,
+    "fullIFCReimportObjects": 12,
+    "negativeCases": [
+      "reversed receipts",
+      "missing first receipt",
+      "wrong externally pinned receipt hash",
+      "wrong preceding model hash despite repinned map",
+      "retained wall node shifted 0.01 m despite repinned model and map"
+    ],
+    "restoredChainPassed": true
+  },
+  "limits": [
+    "Additive receipt history only; checks exact prior receipt model digest, project and consecutive revision, no re-admission, exact retained derived object equality and no unbound new objects.",
+    "The first base is not verified; preexisting unbound objects are not newly approved.",
+    "Original CAD sources, past admissions and professional compliance are not revalidated; no engineering approval or full floor coverage claimed.",
+    "Independent verifier still does not reparse all native file geometry or protect against concurrent writers. No shared registration; existing DXF test discovery. Full current-base PR CI and integration owner review required."
+  ]
+}
