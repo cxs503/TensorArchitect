@@ -208,3 +208,39 @@ test('invalid ideal steel model isolates one source without dropping a valid pee
  }
  console.log('Source invalid steel model isolation evidence',JSON.stringify(evidence));
 });
+
+import {buildReviewedFloorSourceBiaxialCalculation} from '../../dist/core/structural-detailing/rc-floor-source-biaxial-calculation.js';
+test('four-storey source biaxial calculation, simultaneous actions, both split sides and editable revision ledger',async()=>{
+ const evidence=[];let prior;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment}=await fixture(height,revision,span,diameter);
+  engineering.loadCases[0].memberLoads[0].forcePerLength=[100,200,-1000];
+  const r=await runReviewedFloorFrame(workspace,review,engineering),{geometry,...sectionAssignment}=assignment;
+  const make=objectId=>({...structuredClone(sectionAssignment),objectId,memberId:r.audit.members.find(v=>v.objectId===objectId).id,expectedCalculationSHA256:null});
+  const calcSHA=await hashJSON(r.calculation),a=make('B2'),peer=make('C20'),bad=make('B3');
+  for(const v of [a,peer,bad])v.expectedCalculationSHA256=calcSHA;
+  bad.section.widthMm=350;
+  const run=assignments=>buildReviewedFloorSourceBiaxialCalculation(workspace,review,engineering,assignments);
+  const q=await run([a,peer,bad]);assert.equal(q.counts.sourceMembers,13);assert.equal(q.counts.assigned,3);assert.equal(q.counts.discreteWitnessMembers,2);assert.equal(q.counts.witnessStations,q.counts.stations);
+  assert.equal(q.members.find(v=>v.objectId==='B3').status,'blocked-section-mapping');assert.equal(q.members.filter(v=>v.status==='missing-section-assignment').length,10);
+  assert.equal(q.members.flatMap(v=>v.childIds).length,14);assert.equal(q.fullLengthVerified,false);assert.equal(q.readyForConstruction,false);
+  const b2=q.members.find(v=>v.objectId==='B2');assert.equal(b2.children.length,2);assert.ok(q.ledger.some(v=>v.objectId==='B2'&&Math.abs(v.momentXKNm)>1e-8&&Math.abs(v.momentYKNm)>1e-8));
+  const split=q.ledger.filter(v=>v.objectId==='B2'&&Math.abs(v.sourceStationM-span/2)<1e-8);assert.deepEqual(split.map(v=>v.side),['end-j','end-i']);
+  let maxResidual=0;
+  for(const m of [b2,q.members.find(v=>v.objectId==='C20')])for(const child of m.children)for(const v of child.result.actions){
+   const s=r.sourceStationDemands.cases.find(c=>c.kind==='combination'&&c.id===v.selection.id).objects.find(o=>o.objectId===m.objectId).segments.find(x=>x.memberId===child.result.memberId);
+   const point=[...s.samples,...s.criticalStations].find(x=>Math.abs(x.childStationM-v.xM)<1e-8);assert.ok(point);
+   for(const k of ['N','Vy','Vz','T','My','Mz'])close(v.frameActionsSI[k],point.resultants[k]);
+   close(v.demand.axialKN,-point.resultants.N/1000);close(v.demand.momentXKNm,-point.resultants.My/1000);close(v.demand.momentYKNm,point.resultants.Mz/1000);
+   const w=v.sectionalCheck.witness;assert.ok(w);for(const k of ['axialKN','momentXKNm','momentYKNm'])close(w[k],v.demand[k]);
+   maxResidual=Math.max(maxResidual,v.sectionalCheck.maxScaledResidual);
+  }
+  assert.equal(await hashJSON(q.members),q.binding.membersSHA256);assert.equal(await hashJSON(q.ledger),q.binding.ledgerSHA256);assert.equal(await hashJSON(q.binding),q.bindingSHA256);
+  assert.equal(q.files.length,2);for(const f of q.files)assert.equal(await sha256(f.content),f.sha256);
+  const csv=q.files.find(f=>f.name==='biaxial-stations.csv').content;assert.equal(csv.trim().split(/\r?\n/).length,q.ledger.length+1);
+  if(prior)await assert.rejects(()=>run([prior]),/Stale/);prior=a;
+  if(process.env.TA_BIAXIAL_OUTPUT_DIR){const dir=join(process.env.TA_BIAXIAL_OUTPUT_DIR,String(revision));await mkdir(dir,{recursive:true});for(const f of q.files)await writeFile(join(dir,f.name),f.content);}
+  evidence.push({revision,span,counts:q.counts,splitSides:split.map(v=>v.side),maxResidual,maxAbsB2MomentsKNm:['momentXKNm','momentYKNm'].map(k=>Math.max(...q.ledger.filter(v=>v.objectId==='B2').map(v=>Math.abs(v[k])))),files:q.files.map(f=>({name:f.name,sha256:f.sha256}))});
+ }
+ console.log('Source biaxial calculation receiving evidence',JSON.stringify(evidence));
+});
