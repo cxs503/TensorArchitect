@@ -1,0 +1,1329 @@
+{
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-020",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "syntheticOnly": true,
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/53#issuecomment-7782380364",
+  "baseAtObservation": "7c43b779981ad7a1a1f0734fdac688b2857371ed",
+  "priorHead": "37e9ea8fe8f781fd497d1ac291cf19d10201aca9",
+  "sourceBlobs": [
+    {
+      "path": "dist/core/building-stairs.js",
+      "sha": "16310d3c9f61904d7d732f952bba170b9f14f720"
+    },
+    {
+      "path": "dist/core/bim-engineering-schema.js",
+      "sha": "d54bf56eed4556437af7c95a8f18d87398b617cc"
+    },
+    {
+      "path": "dist/core/bim-engineering-math.js",
+      "sha": "532fb468de2ddf8c24d4939245764e65ccdc700b"
+    },
+    {
+      "path": "dist/core/bim-mep.js",
+      "sha": "d38ada6d9c1a4c76780ba543470f9bfec232d996"
+    },
+    {
+      "path": "dist/core/mep-advanced-tools.js",
+      "sha": "6533dbfb7eddb38b43e500826da02ec730410d99"
+    },
+    {
+      "path": "dist/core/fire/fire-water-scenarios.js",
+      "sha": "e461014f85bc12db3e053440cdb0464ec21a8e69"
+    },
+    {
+      "path": "dist/core/production-data.js",
+      "sha": "897c01de9b8c52ae1487a5c651bc5353044288e7"
+    },
+    {
+      "path": "dist/core/production-drawings.js",
+      "sha": "9c5fe18ef18f1bddd875b49d781c80e2d3adbabf"
+    }
+  ],
+  "execution": {
+    "runtime": "V8 ESM import/export adaptation; actual dependency code, JSON clone and UTF8 adapter",
+    "assertions": [
+      {
+        "label": "baseline given-inputs only",
+        "pass": true
+      },
+      {
+        "label": "input immutable",
+        "pass": true
+      },
+      {
+        "label": "four floors and two scenarios covered",
+        "pass": true
+      },
+      {
+        "label": "independent flow and pressure floor 0",
+        "pass": true
+      },
+      {
+        "label": "independent link 0",
+        "pass": true
+      },
+      {
+        "label": "independent flow and pressure floor 1",
+        "pass": true
+      },
+      {
+        "label": "independent link 1",
+        "pass": true
+      },
+      {
+        "label": "independent flow and pressure floor 2",
+        "pass": true
+      },
+      {
+        "label": "independent link 2",
+        "pass": true
+      },
+      {
+        "label": "independent flow and pressure floor 3",
+        "pass": true
+      },
+      {
+        "label": "independent link 3",
+        "pass": true
+      },
+      {
+        "label": "all outlets mass",
+        "pass": true
+      },
+      {
+        "label": "all outlet volume",
+        "pass": true
+      },
+      {
+        "label": "upper outlet volume",
+        "pass": true
+      },
+      {
+        "label": "alternative scenarios not summed",
+        "pass": true
+      },
+      {
+        "label": "inactive outlet not presented as a calculation",
+        "pass": true
+      },
+      {
+        "label": "mass energy residual",
+        "pass": true
+      },
+      {
+        "label": "four editable UTF8 CSVs",
+        "pass": true
+      },
+      {
+        "label": "actual association preserved in CSV",
+        "pass": true
+      },
+      {
+        "label": "no approval or BIM claim",
+        "pass": true
+      },
+      {
+        "label": "storage failure despite unchanged outlet flows",
+        "pass": true
+      },
+      {
+        "label": "storage-only revision preserves hydraulic result",
+        "pass": true
+      },
+      {
+        "label": "missing level explicit, not invented",
+        "pass": true
+      },
+      {
+        "label": "missing association does not block valid calculation",
+        "pass": true
+      },
+      {
+        "label": "untested outlets retained",
+        "pass": true
+      },
+      {
+        "label": "nonconvergence cannot become actual outlet flow",
+        "pass": true
+      },
+      {
+        "label": "duplicate association rejected",
+        "pass": true
+      },
+      {
+        "label": "unknown association rejected",
+        "pass": true
+      },
+      {
+        "label": "two scenario DXFs and register",
+        "pass": true
+      },
+      {
+        "label": "all four links drawn per scenario",
+        "pass": true
+      },
+      {
+        "label": "native mm DXF and four lines",
+        "pass": true
+      },
+      {
+        "label": "actual declared coordinates read back",
+        "pass": true
+      },
+      {
+        "label": "independent analytic flow in link register",
+        "pass": true
+      },
+      {
+        "label": "review limits visible on drawing",
+        "pass": true
+      },
+      {
+        "label": "inactive outlet is not a calculated discharge",
+        "pass": true
+      },
+      {
+        "label": "revised drawing coordinates",
+        "pass": true
+      },
+      {
+        "label": "drawing-only revision leaves hydraulic result unchanged",
+        "pass": true
+      },
+      {
+        "label": "missing position isolates affected link",
+        "pass": true
+      },
+      {
+        "label": "unknown location is not fabricated",
+        "pass": true
+      },
+      {
+        "label": "degenerate link not drawn",
+        "pass": true
+      },
+      {
+        "label": "nonconvergence retains topology without fabricated flow",
+        "pass": true
+      },
+      {
+        "label": "duplicate positions rejected",
+        "pass": true
+      },
+      {
+        "label": "no physical or engineering approval",
+        "pass": true
+      }
+    ],
+    "notExecuted": [
+      "native Node root",
+      "CAD application edit-save",
+      "physical BIM geometry",
+      "exact candidate CI"
+    ]
+  },
+  "input": {
+    "reviewInput": {
+      "fireInput": {
+        "network": {
+          "basis": {
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          "fluid": {
+            "densityKgM3": 1000,
+            "dynamicViscosityPaS": 0.001,
+            "gravityMS2": 9.81,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          "solver": {
+            "maximumIterations": 150,
+            "flowToleranceM3S": 1e-12,
+            "headToleranceM": 1e-8
+          },
+          "nodes": [
+            {
+              "id": "R",
+              "name": "R",
+              "kind": "reservoir",
+              "elevationM": 0,
+              "headM": 38,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            {
+              "id": "N1",
+              "name": "N1",
+              "kind": "junction",
+              "elevationM": 2,
+              "demandM3S": 0,
+              "minimumPressurePa": 0,
+              "maximumPressurePa": 1000000,
+              "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+              "emitter": null,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            {
+              "id": "N2",
+              "name": "N2",
+              "kind": "junction",
+              "elevationM": 5,
+              "demandM3S": 0,
+              "minimumPressurePa": 0,
+              "maximumPressurePa": 1000000,
+              "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+              "emitter": null,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            {
+              "id": "N3",
+              "name": "N3",
+              "kind": "junction",
+              "elevationM": 8,
+              "demandM3S": 0,
+              "minimumPressurePa": 0,
+              "maximumPressurePa": 1000000,
+              "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+              "emitter": null,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            {
+              "id": "N4",
+              "name": "N4",
+              "kind": "junction",
+              "elevationM": 11,
+              "demandM3S": 0,
+              "minimumPressurePa": 0,
+              "maximumPressurePa": 1000000,
+              "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits",
+              "emitter": null,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            }
+          ],
+          "links": [
+            {
+              "id": "P1",
+              "name": "P1",
+              "kind": "resistance",
+              "from": "R",
+              "to": "N1",
+              "coefficientHeadPerFlowPower": 200000,
+              "exponent": 2,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            {
+              "id": "P2",
+              "name": "P2",
+              "kind": "resistance",
+              "from": "R",
+              "to": "N2",
+              "coefficientHeadPerFlowPower": 200000,
+              "exponent": 2,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            {
+              "id": "P3",
+              "name": "P3",
+              "kind": "resistance",
+              "from": "R",
+              "to": "N3",
+              "coefficientHeadPerFlowPower": 200000,
+              "exponent": 2,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            {
+              "id": "P4",
+              "name": "P4",
+              "kind": "resistance",
+              "from": "R",
+              "to": "N4",
+              "coefficientHeadPerFlowPower": 200000,
+              "exponent": 2,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            }
+          ]
+        },
+        "supply": {
+          "nodeId": "R",
+          "availableUsableVolumeM3": 200,
+          "maximumSupplyFlowM3S": 0.05,
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        "outlets": [
+          {
+            "id": "O1",
+            "nodeId": "N1",
+            "emitter": {
+              "coefficientM3SPerHeadPower": 0.001,
+              "exponent": 0.5,
+              "thresholdHeadM": 0,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            "minimumFlowM3S": 0.002,
+            "minimumPressurePa": 100000,
+            "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "id": "O2",
+            "nodeId": "N2",
+            "emitter": {
+              "coefficientM3SPerHeadPower": 0.001,
+              "exponent": 0.5,
+              "thresholdHeadM": 0,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            "minimumFlowM3S": 0.002,
+            "minimumPressurePa": 100000,
+            "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "id": "O3",
+            "nodeId": "N3",
+            "emitter": {
+              "coefficientM3SPerHeadPower": 0.001,
+              "exponent": 0.5,
+              "thresholdHeadM": 0,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            "minimumFlowM3S": 0.002,
+            "minimumPressurePa": 100000,
+            "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "id": "O4",
+            "nodeId": "N4",
+            "emitter": {
+              "coefficientM3SPerHeadPower": 0.001,
+              "exponent": 0.5,
+              "thresholdHeadM": 0,
+              "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+            },
+            "minimumFlowM3S": 0.002,
+            "minimumPressurePa": 100000,
+            "limitSource": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "normal-all",
+            "activeOutletIds": [
+              "O1",
+              "O2",
+              "O3",
+              "O4"
+            ],
+            "durationS": 1800,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          },
+          {
+            "id": "upper-only",
+            "activeOutletIds": [
+              "O4"
+            ],
+            "durationS": 7200,
+            "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+          }
+        ]
+      },
+      "outletLevels": [
+        {
+          "outletId": "O1",
+          "levelId": "L1",
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "outletId": "O2",
+          "levelId": "L2",
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "outletId": "O3",
+          "levelId": "L3",
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        },
+        {
+          "outletId": "O4",
+          "levelId": "L4",
+          "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+        }
+      ]
+    },
+    "layoutNodes": [
+      {
+        "nodeId": "R",
+        "positionMm": [
+          0,
+          0
+        ],
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      },
+      {
+        "nodeId": "N1",
+        "positionMm": [
+          3000,
+          3000
+        ],
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      },
+      {
+        "nodeId": "N2",
+        "positionMm": [
+          3000,
+          6000
+        ],
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      },
+      {
+        "nodeId": "N3",
+        "positionMm": [
+          3000,
+          9000
+        ],
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      },
+      {
+        "nodeId": "N4",
+        "positionMm": [
+          3000,
+          12000
+        ],
+        "source": "PUBLIC SYNTHETIC: explicit example, not statutory limits"
+      }
+    ]
+  },
+  "variants": {
+    "baseline": {
+      "status": "pass-given-inputs",
+      "drawings": [
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "drawnLinkCount": 4,
+          "blockedLinkCount": 0,
+          "missingNodeIds": [],
+          "drawingStatus": "complete-declared-schematic",
+          "hydraulicState": "converged-admissible",
+          "scenarioStatus": "pass-given-inputs"
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "drawnLinkCount": 4,
+          "blockedLinkCount": 0,
+          "missingNodeIds": [],
+          "drawingStatus": "complete-declared-schematic",
+          "hydraulicState": "converged-admissible",
+          "scenarioStatus": "pass-given-inputs"
+        }
+      ],
+      "register": [
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.005477225574928265,
+          "headDropM": 5.999999999729653,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 3000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.005244044240744072,
+          "headDropM": 5.499999999776215,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 6000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.004999999999909121,
+          "headDropM": 4.999999999818243,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 9000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.004743416490176537,
+          "headDropM": 4.4999999998557385,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 12000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 3000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 6000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 9000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.004743416490176537,
+          "headDropM": 4.4999999998557385,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 12000
+        }
+      ],
+      "files": [
+        {
+          "name": "fire-system-1.dxf",
+          "mime": "application/dxf",
+          "content": "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1021\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n5\nA0\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nContinuous\n72\n65\n73\n0\n40\n0\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n5\nA1\n70\n2\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nArial.ttf\n4\n\n0\nSTYLE\n2\nnoto-sans-sc\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nNotoSansCJKsc-Regular.otf\n4\n\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n5\nA2\n70\n6\n0\nLAYER\n2\nTA_FRAME\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_TEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_TABLE\n70\n0\n62\n8\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_SYSTEM\n70\n0\n62\n4\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_GEOMETRY\n70\n0\n62\n3\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_NOTE\n70\n0\n62\n2\n6\nCONTINUOUS\n370\n18\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n0\n20\n0\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n60\n30\n0\n40\n90\n1\nR\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n3000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n3060\n30\n0\n40\n90\n1\nN1\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n6000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n6060\n30\n0\n40\n90\n1\nN2\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n9000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n9060\n30\n0\n40\n90\n1\nN3\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n12000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n12060\n30\n0\n40\n90\n1\nN4\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n3000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n1620\n30\n0\n40\n90\n1\nP1 Q(m3/s)=0.005477226\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n6000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n3120\n30\n0\n40\n90\n1\nP2 Q(m3/s)=0.005244044\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n9000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n4620\n30\n0\n40\n90\n1\nP3 Q(m3/s)=0.005000000\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n12000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n6120\n30\n0\n40\n90\n1\nP4 Q(m3/s)=0.004743416\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n2860\n30\n0\n40\n90\n1\nO1 active Q(m3/s)=0.005477226 P(Pa)=294300.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n5860\n30\n0\n40\n90\n1\nO2 active Q(m3/s)=0.005244044 P(Pa)=269775.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n8860\n30\n0\n40\n90\n1\nO3 active Q(m3/s)=0.005000000 P(Pa)=245250.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n11860\n30\n0\n40\n90\n1\nO4 active Q(m3/s)=0.004743416 P(Pa)=220725.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n12400\n30\n0\n40\n90\n1\nSCHEMATIC ONLY - normal-all - converged-admissible\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n12550\n30\n0\n40\n90\n1\nNOT PHYSICAL ROUTING / NOT FOR CONSTRUCTION\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n12700\n30\n0\n40\n90\n1\nDrawn links 4; blocked 0; missing nodes 0\n7\nnoto-sans-sc\n0\nENDSEC\n0\nEOF\n"
+        },
+        {
+          "name": "fire-system-2.dxf",
+          "mime": "application/dxf",
+          "content": "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1021\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n5\nA0\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nContinuous\n72\n65\n73\n0\n40\n0\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n5\nA1\n70\n2\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nArial.ttf\n4\n\n0\nSTYLE\n2\nnoto-sans-sc\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nNotoSansCJKsc-Regular.otf\n4\n\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n5\nA2\n70\n6\n0\nLAYER\n2\nTA_FRAME\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_TEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_TABLE\n70\n0\n62\n8\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_SYSTEM\n70\n0\n62\n4\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_GEOMETRY\n70\n0\n62\n3\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_NOTE\n70\n0\n62\n2\n6\nCONTINUOUS\n370\n18\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n0\n20\n0\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n60\n30\n0\n40\n90\n1\nR\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n3000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n3060\n30\n0\n40\n90\n1\nN1\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n6000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n6060\n30\n0\n40\n90\n1\nN2\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n9000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n9060\n30\n0\n40\n90\n1\nN3\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n12000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n12060\n30\n0\n40\n90\n1\nN4\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n3000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n1620\n30\n0\n40\n90\n1\nP1 Q(m3/s)=0.000000\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n6000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n3120\n30\n0\n40\n90\n1\nP2 Q(m3/s)=0.000000\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n9000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n4620\n30\n0\n40\n90\n1\nP3 Q(m3/s)=0.000000\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n12000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n6120\n30\n0\n40\n90\n1\nP4 Q(m3/s)=0.004743416\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n2860\n30\n0\n40\n90\n1\nO1 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n5860\n30\n0\n40\n90\n1\nO2 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n8860\n30\n0\n40\n90\n1\nO3 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n11860\n30\n0\n40\n90\n1\nO4 active Q(m3/s)=0.004743416 P(Pa)=220725.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n12400\n30\n0\n40\n90\n1\nSCHEMATIC ONLY - upper-only - converged-admissible\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n12550\n30\n0\n40\n90\n1\nNOT PHYSICAL ROUTING / NOT FOR CONSTRUCTION\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n12700\n30\n0\n40\n90\n1\nDrawn links 4; blocked 0; missing nodes 0\n7\nnoto-sans-sc\n0\nENDSEC\n0\nEOF\n"
+        },
+        {
+          "name": "fire-system-link-register.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"fileName\",\"linkId\",\"from\",\"to\",\"drawingStatus\",\"flowM3S\",\"headDropM\",\"hydraulicState\",\"fromXmm\",\"fromYmm\",\"toXmm\",\"toYmm\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P1\",\"R\",\"N1\",\"drawn-schematic\",\"0.005477225574928265\",\"5.999999999729653\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"3000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P2\",\"R\",\"N2\",\"drawn-schematic\",\"0.005244044240744072\",\"5.499999999776215\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"6000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P3\",\"R\",\"N3\",\"drawn-schematic\",\"0.004999999999909121\",\"4.999999999818243\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"9000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P4\",\"R\",\"N4\",\"drawn-schematic\",\"0.004743416490176537\",\"4.4999999998557385\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"12000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P1\",\"R\",\"N1\",\"drawn-schematic\",\"0\",\"0\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"3000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P2\",\"R\",\"N2\",\"drawn-schematic\",\"0\",\"0\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"6000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P3\",\"R\",\"N3\",\"drawn-schematic\",\"0\",\"0\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"9000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P4\",\"R\",\"N4\",\"drawn-schematic\",\"0.004743416490176537\",\"4.4999999998557385\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"12000\"\r\n"
+        }
+      ]
+    },
+    "revised": {
+      "status": "pass-given-inputs",
+      "drawings": [
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "drawnLinkCount": 4,
+          "blockedLinkCount": 0,
+          "missingNodeIds": [],
+          "drawingStatus": "complete-declared-schematic",
+          "hydraulicState": "converged-admissible",
+          "scenarioStatus": "pass-given-inputs"
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "drawnLinkCount": 4,
+          "blockedLinkCount": 0,
+          "missingNodeIds": [],
+          "drawingStatus": "complete-declared-schematic",
+          "hydraulicState": "converged-admissible",
+          "scenarioStatus": "pass-given-inputs"
+        }
+      ],
+      "register": [
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.005477225574928265,
+          "headDropM": 5.999999999729653,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 3000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.005244044240744072,
+          "headDropM": 5.499999999776215,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 6000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.004999999999909121,
+          "headDropM": 4.999999999818243,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 9000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.004743416490176537,
+          "headDropM": 4.4999999998557385,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 4200,
+          "toYmm": 14000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 3000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 6000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 9000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.004743416490176537,
+          "headDropM": 4.4999999998557385,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 4200,
+          "toYmm": 14000
+        }
+      ],
+      "files": [
+        {
+          "name": "fire-system-1.dxf",
+          "mime": "application/dxf",
+          "content": "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1021\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n5\nA0\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nContinuous\n72\n65\n73\n0\n40\n0\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n5\nA1\n70\n2\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nArial.ttf\n4\n\n0\nSTYLE\n2\nnoto-sans-sc\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nNotoSansCJKsc-Regular.otf\n4\n\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n5\nA2\n70\n6\n0\nLAYER\n2\nTA_FRAME\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_TEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_TABLE\n70\n0\n62\n8\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_SYSTEM\n70\n0\n62\n4\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_GEOMETRY\n70\n0\n62\n3\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_NOTE\n70\n0\n62\n2\n6\nCONTINUOUS\n370\n18\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n0\n20\n0\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n60\n30\n0\n40\n90\n1\nR\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n3000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n3060\n30\n0\n40\n90\n1\nN1\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n6000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n6060\n30\n0\n40\n90\n1\nN2\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n9000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n9060\n30\n0\n40\n90\n1\nN3\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n4200\n20\n14000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n4260\n20\n14060\n30\n0\n40\n90\n1\nN4\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n3000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n1620\n30\n0\n40\n90\n1\nP1 Q(m3/s)=0.005477226\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n6000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n3120\n30\n0\n40\n90\n1\nP2 Q(m3/s)=0.005244044\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n9000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n4620\n30\n0\n40\n90\n1\nP3 Q(m3/s)=0.005000000\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n4200\n21\n14000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n2100\n20\n7120\n30\n0\n40\n90\n1\nP4 Q(m3/s)=0.004743416\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n2860\n30\n0\n40\n90\n1\nO1 active Q(m3/s)=0.005477226 P(Pa)=294300.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n5860\n30\n0\n40\n90\n1\nO2 active Q(m3/s)=0.005244044 P(Pa)=269775.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n8860\n30\n0\n40\n90\n1\nO3 active Q(m3/s)=0.005000000 P(Pa)=245250.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n4260\n20\n13860\n30\n0\n40\n90\n1\nO4 active Q(m3/s)=0.004743416 P(Pa)=220725.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n14400\n30\n0\n40\n90\n1\nSCHEMATIC ONLY - normal-all - converged-admissible\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n14550\n30\n0\n40\n90\n1\nNOT PHYSICAL ROUTING / NOT FOR CONSTRUCTION\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n14700\n30\n0\n40\n90\n1\nDrawn links 4; blocked 0; missing nodes 0\n7\nnoto-sans-sc\n0\nENDSEC\n0\nEOF\n"
+        },
+        {
+          "name": "fire-system-2.dxf",
+          "mime": "application/dxf",
+          "content": "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1021\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n5\nA0\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nContinuous\n72\n65\n73\n0\n40\n0\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n5\nA1\n70\n2\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nArial.ttf\n4\n\n0\nSTYLE\n2\nnoto-sans-sc\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nNotoSansCJKsc-Regular.otf\n4\n\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n5\nA2\n70\n6\n0\nLAYER\n2\nTA_FRAME\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_TEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_TABLE\n70\n0\n62\n8\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_SYSTEM\n70\n0\n62\n4\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_GEOMETRY\n70\n0\n62\n3\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_NOTE\n70\n0\n62\n2\n6\nCONTINUOUS\n370\n18\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n0\n20\n0\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n60\n30\n0\n40\n90\n1\nR\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n3000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n3060\n30\n0\n40\n90\n1\nN1\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n6000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n6060\n30\n0\n40\n90\n1\nN2\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n9000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n9060\n30\n0\n40\n90\n1\nN3\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n4200\n20\n14000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n4260\n20\n14060\n30\n0\n40\n90\n1\nN4\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n3000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n1620\n30\n0\n40\n90\n1\nP1 Q(m3/s)=0.000000\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n6000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n3120\n30\n0\n40\n90\n1\nP2 Q(m3/s)=0.000000\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n9000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n4620\n30\n0\n40\n90\n1\nP3 Q(m3/s)=0.000000\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n4200\n21\n14000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n2100\n20\n7120\n30\n0\n40\n90\n1\nP4 Q(m3/s)=0.004743416\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n2860\n30\n0\n40\n90\n1\nO1 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n5860\n30\n0\n40\n90\n1\nO2 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n8860\n30\n0\n40\n90\n1\nO3 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n4260\n20\n13860\n30\n0\n40\n90\n1\nO4 active Q(m3/s)=0.004743416 P(Pa)=220725.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n14400\n30\n0\n40\n90\n1\nSCHEMATIC ONLY - upper-only - converged-admissible\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n14550\n30\n0\n40\n90\n1\nNOT PHYSICAL ROUTING / NOT FOR CONSTRUCTION\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n14700\n30\n0\n40\n90\n1\nDrawn links 4; blocked 0; missing nodes 0\n7\nnoto-sans-sc\n0\nENDSEC\n0\nEOF\n"
+        },
+        {
+          "name": "fire-system-link-register.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"fileName\",\"linkId\",\"from\",\"to\",\"drawingStatus\",\"flowM3S\",\"headDropM\",\"hydraulicState\",\"fromXmm\",\"fromYmm\",\"toXmm\",\"toYmm\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P1\",\"R\",\"N1\",\"drawn-schematic\",\"0.005477225574928265\",\"5.999999999729653\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"3000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P2\",\"R\",\"N2\",\"drawn-schematic\",\"0.005244044240744072\",\"5.499999999776215\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"6000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P3\",\"R\",\"N3\",\"drawn-schematic\",\"0.004999999999909121\",\"4.999999999818243\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"9000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P4\",\"R\",\"N4\",\"drawn-schematic\",\"0.004743416490176537\",\"4.4999999998557385\",\"converged-admissible\",\"0\",\"0\",\"4200\",\"14000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P1\",\"R\",\"N1\",\"drawn-schematic\",\"0\",\"0\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"3000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P2\",\"R\",\"N2\",\"drawn-schematic\",\"0\",\"0\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"6000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P3\",\"R\",\"N3\",\"drawn-schematic\",\"0\",\"0\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"9000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P4\",\"R\",\"N4\",\"drawn-schematic\",\"0.004743416490176537\",\"4.4999999998557385\",\"converged-admissible\",\"0\",\"0\",\"4200\",\"14000\"\r\n"
+        }
+      ]
+    },
+    "missing": {
+      "status": "requires-review",
+      "drawings": [
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "drawnLinkCount": 3,
+          "blockedLinkCount": 1,
+          "missingNodeIds": [
+            "N4"
+          ],
+          "drawingStatus": "partial-schematic",
+          "hydraulicState": "converged-admissible",
+          "scenarioStatus": "pass-given-inputs"
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "drawnLinkCount": 3,
+          "blockedLinkCount": 1,
+          "missingNodeIds": [
+            "N4"
+          ],
+          "drawingStatus": "partial-schematic",
+          "hydraulicState": "converged-admissible",
+          "scenarioStatus": "pass-given-inputs"
+        }
+      ],
+      "register": [
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.005477225574928265,
+          "headDropM": 5.999999999729653,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 3000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.005244044240744072,
+          "headDropM": 5.499999999776215,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 6000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.004999999999909121,
+          "headDropM": 4.999999999818243,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 9000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "drawingStatus": "missing-node-position",
+          "flowM3S": 0.004743416490176537,
+          "headDropM": 4.4999999998557385,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": null,
+          "toYmm": null
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 3000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 6000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 9000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "drawingStatus": "missing-node-position",
+          "flowM3S": 0.004743416490176537,
+          "headDropM": 4.4999999998557385,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": null,
+          "toYmm": null
+        }
+      ],
+      "files": [
+        {
+          "name": "fire-system-1.dxf",
+          "mime": "application/dxf",
+          "content": "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1021\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n5\nA0\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nContinuous\n72\n65\n73\n0\n40\n0\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n5\nA1\n70\n2\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nArial.ttf\n4\n\n0\nSTYLE\n2\nnoto-sans-sc\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nNotoSansCJKsc-Regular.otf\n4\n\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n5\nA2\n70\n6\n0\nLAYER\n2\nTA_FRAME\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_TEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_TABLE\n70\n0\n62\n8\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_SYSTEM\n70\n0\n62\n4\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_GEOMETRY\n70\n0\n62\n3\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_NOTE\n70\n0\n62\n2\n6\nCONTINUOUS\n370\n18\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n0\n20\n0\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n60\n30\n0\n40\n90\n1\nR\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n3000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n3060\n30\n0\n40\n90\n1\nN1\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n6000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n6060\n30\n0\n40\n90\n1\nN2\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n9000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n9060\n30\n0\n40\n90\n1\nN3\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n3000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n1620\n30\n0\n40\n90\n1\nP1 Q(m3/s)=0.005477226\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n6000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n3120\n30\n0\n40\n90\n1\nP2 Q(m3/s)=0.005244044\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n9000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n4620\n30\n0\n40\n90\n1\nP3 Q(m3/s)=0.005000000\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n2860\n30\n0\n40\n90\n1\nO1 active Q(m3/s)=0.005477226 P(Pa)=294300.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n5860\n30\n0\n40\n90\n1\nO2 active Q(m3/s)=0.005244044 P(Pa)=269775.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n8860\n30\n0\n40\n90\n1\nO3 active Q(m3/s)=0.005000000 P(Pa)=245250.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n9400\n30\n0\n40\n90\n1\nSCHEMATIC ONLY - normal-all - converged-admissible\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n9550\n30\n0\n40\n90\n1\nNOT PHYSICAL ROUTING / NOT FOR CONSTRUCTION\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n9700\n30\n0\n40\n90\n1\nDrawn links 3; blocked 1; missing nodes 1\n7\nnoto-sans-sc\n0\nENDSEC\n0\nEOF\n"
+        },
+        {
+          "name": "fire-system-2.dxf",
+          "mime": "application/dxf",
+          "content": "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1021\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n5\nA0\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nContinuous\n72\n65\n73\n0\n40\n0\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n5\nA1\n70\n2\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nArial.ttf\n4\n\n0\nSTYLE\n2\nnoto-sans-sc\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nNotoSansCJKsc-Regular.otf\n4\n\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n5\nA2\n70\n6\n0\nLAYER\n2\nTA_FRAME\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_TEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_TABLE\n70\n0\n62\n8\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_SYSTEM\n70\n0\n62\n4\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_GEOMETRY\n70\n0\n62\n3\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_NOTE\n70\n0\n62\n2\n6\nCONTINUOUS\n370\n18\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n0\n20\n0\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n60\n30\n0\n40\n90\n1\nR\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n3000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n3060\n30\n0\n40\n90\n1\nN1\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n6000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n6060\n30\n0\n40\n90\n1\nN2\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n9000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n9060\n30\n0\n40\n90\n1\nN3\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n3000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n1620\n30\n0\n40\n90\n1\nP1 Q(m3/s)=0.000000\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n6000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n3120\n30\n0\n40\n90\n1\nP2 Q(m3/s)=0.000000\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n9000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n4620\n30\n0\n40\n90\n1\nP3 Q(m3/s)=0.000000\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n2860\n30\n0\n40\n90\n1\nO1 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n5860\n30\n0\n40\n90\n1\nO2 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n8860\n30\n0\n40\n90\n1\nO3 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n9400\n30\n0\n40\n90\n1\nSCHEMATIC ONLY - upper-only - converged-admissible\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n9550\n30\n0\n40\n90\n1\nNOT PHYSICAL ROUTING / NOT FOR CONSTRUCTION\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n9700\n30\n0\n40\n90\n1\nDrawn links 3; blocked 1; missing nodes 1\n7\nnoto-sans-sc\n0\nENDSEC\n0\nEOF\n"
+        },
+        {
+          "name": "fire-system-link-register.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"fileName\",\"linkId\",\"from\",\"to\",\"drawingStatus\",\"flowM3S\",\"headDropM\",\"hydraulicState\",\"fromXmm\",\"fromYmm\",\"toXmm\",\"toYmm\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P1\",\"R\",\"N1\",\"drawn-schematic\",\"0.005477225574928265\",\"5.999999999729653\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"3000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P2\",\"R\",\"N2\",\"drawn-schematic\",\"0.005244044240744072\",\"5.499999999776215\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"6000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P3\",\"R\",\"N3\",\"drawn-schematic\",\"0.004999999999909121\",\"4.999999999818243\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"9000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P4\",\"R\",\"N4\",\"missing-node-position\",\"0.004743416490176537\",\"4.4999999998557385\",\"converged-admissible\",\"0\",\"0\",\"\",\"\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P1\",\"R\",\"N1\",\"drawn-schematic\",\"0\",\"0\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"3000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P2\",\"R\",\"N2\",\"drawn-schematic\",\"0\",\"0\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"6000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P3\",\"R\",\"N3\",\"drawn-schematic\",\"0\",\"0\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"9000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P4\",\"R\",\"N4\",\"missing-node-position\",\"0.004743416490176537\",\"4.4999999998557385\",\"converged-admissible\",\"0\",\"0\",\"\",\"\"\r\n"
+        }
+      ]
+    },
+    "coincident": {
+      "status": "requires-review",
+      "drawings": [
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "drawnLinkCount": 3,
+          "blockedLinkCount": 1,
+          "missingNodeIds": [],
+          "drawingStatus": "partial-schematic",
+          "hydraulicState": "converged-admissible",
+          "scenarioStatus": "pass-given-inputs"
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "drawnLinkCount": 3,
+          "blockedLinkCount": 1,
+          "missingNodeIds": [],
+          "drawingStatus": "partial-schematic",
+          "hydraulicState": "converged-admissible",
+          "scenarioStatus": "pass-given-inputs"
+        }
+      ],
+      "register": [
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.005477225574928265,
+          "headDropM": 5.999999999729653,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 3000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.005244044240744072,
+          "headDropM": 5.499999999776215,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 6000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0.004999999999909121,
+          "headDropM": 4.999999999818243,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 9000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "drawingStatus": "coincident-node-position",
+          "flowM3S": 0.004743416490176537,
+          "headDropM": 4.4999999998557385,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 0,
+          "toYmm": 0
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 3000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 6000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": 0,
+          "headDropM": 0,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 9000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "drawingStatus": "coincident-node-position",
+          "flowM3S": 0.004743416490176537,
+          "headDropM": 4.4999999998557385,
+          "hydraulicState": "converged-admissible",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 0,
+          "toYmm": 0
+        }
+      ],
+      "files": [
+        {
+          "name": "fire-system-1.dxf",
+          "mime": "application/dxf",
+          "content": "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1021\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n5\nA0\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nContinuous\n72\n65\n73\n0\n40\n0\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n5\nA1\n70\n2\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nArial.ttf\n4\n\n0\nSTYLE\n2\nnoto-sans-sc\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nNotoSansCJKsc-Regular.otf\n4\n\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n5\nA2\n70\n6\n0\nLAYER\n2\nTA_FRAME\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_TEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_TABLE\n70\n0\n62\n8\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_SYSTEM\n70\n0\n62\n4\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_GEOMETRY\n70\n0\n62\n3\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_NOTE\n70\n0\n62\n2\n6\nCONTINUOUS\n370\n18\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n0\n20\n0\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n60\n30\n0\n40\n90\n1\nR\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n3000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n3060\n30\n0\n40\n90\n1\nN1\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n6000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n6060\n30\n0\n40\n90\n1\nN2\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n9000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n9060\n30\n0\n40\n90\n1\nN3\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n0\n20\n0\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n60\n30\n0\n40\n90\n1\nN4\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n3000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n1620\n30\n0\n40\n90\n1\nP1 Q(m3/s)=0.005477226\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n6000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n3120\n30\n0\n40\n90\n1\nP2 Q(m3/s)=0.005244044\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n9000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n4620\n30\n0\n40\n90\n1\nP3 Q(m3/s)=0.005000000\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n2860\n30\n0\n40\n90\n1\nO1 active Q(m3/s)=0.005477226 P(Pa)=294300.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n5860\n30\n0\n40\n90\n1\nO2 active Q(m3/s)=0.005244044 P(Pa)=269775.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n8860\n30\n0\n40\n90\n1\nO3 active Q(m3/s)=0.005000000 P(Pa)=245250.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n-140\n30\n0\n40\n90\n1\nO4 active Q(m3/s)=0.004743416 P(Pa)=220725.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n9400\n30\n0\n40\n90\n1\nSCHEMATIC ONLY - normal-all - converged-admissible\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n9550\n30\n0\n40\n90\n1\nNOT PHYSICAL ROUTING / NOT FOR CONSTRUCTION\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n9700\n30\n0\n40\n90\n1\nDrawn links 3; blocked 1; missing nodes 0\n7\nnoto-sans-sc\n0\nENDSEC\n0\nEOF\n"
+        },
+        {
+          "name": "fire-system-2.dxf",
+          "mime": "application/dxf",
+          "content": "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1021\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n5\nA0\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nContinuous\n72\n65\n73\n0\n40\n0\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n5\nA1\n70\n2\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nArial.ttf\n4\n\n0\nSTYLE\n2\nnoto-sans-sc\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nNotoSansCJKsc-Regular.otf\n4\n\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n5\nA2\n70\n6\n0\nLAYER\n2\nTA_FRAME\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_TEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_TABLE\n70\n0\n62\n8\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_SYSTEM\n70\n0\n62\n4\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_GEOMETRY\n70\n0\n62\n3\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_NOTE\n70\n0\n62\n2\n6\nCONTINUOUS\n370\n18\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n0\n20\n0\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n60\n30\n0\n40\n90\n1\nR\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n3000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n3060\n30\n0\n40\n90\n1\nN1\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n6000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n6060\n30\n0\n40\n90\n1\nN2\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n9000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n9060\n30\n0\n40\n90\n1\nN3\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n0\n20\n0\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n60\n30\n0\n40\n90\n1\nN4\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n3000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n1620\n30\n0\n40\n90\n1\nP1 Q(m3/s)=0.000000\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n6000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n3120\n30\n0\n40\n90\n1\nP2 Q(m3/s)=0.000000\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n9000\n31\n0\n0\nTEXT\n8\nTA_TEXT\n10\n1500\n20\n4620\n30\n0\n40\n90\n1\nP3 Q(m3/s)=0.000000\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n2860\n30\n0\n40\n90\n1\nO1 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n5860\n30\n0\n40\n90\n1\nO2 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n8860\n30\n0\n40\n90\n1\nO3 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n-140\n30\n0\n40\n90\n1\nO4 active Q(m3/s)=0.004743416 P(Pa)=220725.0\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n9400\n30\n0\n40\n90\n1\nSCHEMATIC ONLY - upper-only - converged-admissible\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n9550\n30\n0\n40\n90\n1\nNOT PHYSICAL ROUTING / NOT FOR CONSTRUCTION\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n9700\n30\n0\n40\n90\n1\nDrawn links 3; blocked 1; missing nodes 0\n7\nnoto-sans-sc\n0\nENDSEC\n0\nEOF\n"
+        },
+        {
+          "name": "fire-system-link-register.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"fileName\",\"linkId\",\"from\",\"to\",\"drawingStatus\",\"flowM3S\",\"headDropM\",\"hydraulicState\",\"fromXmm\",\"fromYmm\",\"toXmm\",\"toYmm\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P1\",\"R\",\"N1\",\"drawn-schematic\",\"0.005477225574928265\",\"5.999999999729653\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"3000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P2\",\"R\",\"N2\",\"drawn-schematic\",\"0.005244044240744072\",\"5.499999999776215\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"6000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P3\",\"R\",\"N3\",\"drawn-schematic\",\"0.004999999999909121\",\"4.999999999818243\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"9000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P4\",\"R\",\"N4\",\"coincident-node-position\",\"0.004743416490176537\",\"4.4999999998557385\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P1\",\"R\",\"N1\",\"drawn-schematic\",\"0\",\"0\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"3000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P2\",\"R\",\"N2\",\"drawn-schematic\",\"0\",\"0\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"6000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P3\",\"R\",\"N3\",\"drawn-schematic\",\"0\",\"0\",\"converged-admissible\",\"0\",\"0\",\"3000\",\"9000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P4\",\"R\",\"N4\",\"coincident-node-position\",\"0.004743416490176537\",\"4.4999999998557385\",\"converged-admissible\",\"0\",\"0\",\"0\",\"0\"\r\n"
+        }
+      ]
+    },
+    "nonconverged": {
+      "status": "fail",
+      "drawings": [
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "drawnLinkCount": 4,
+          "blockedLinkCount": 0,
+          "missingNodeIds": [],
+          "drawingStatus": "complete-declared-schematic",
+          "hydraulicState": "nonconverged",
+          "scenarioStatus": "fail"
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "drawnLinkCount": 4,
+          "blockedLinkCount": 0,
+          "missingNodeIds": [],
+          "drawingStatus": "complete-declared-schematic",
+          "hydraulicState": "nonconverged",
+          "scenarioStatus": "fail"
+        }
+      ],
+      "register": [
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": null,
+          "headDropM": null,
+          "hydraulicState": "nonconverged",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 3000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": null,
+          "headDropM": null,
+          "hydraulicState": "nonconverged",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 6000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": null,
+          "headDropM": null,
+          "hydraulicState": "nonconverged",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 9000
+        },
+        {
+          "scenarioId": "normal-all",
+          "fileName": "fire-system-1.dxf",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": null,
+          "headDropM": null,
+          "hydraulicState": "nonconverged",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 12000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P1",
+          "from": "R",
+          "to": "N1",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": null,
+          "headDropM": null,
+          "hydraulicState": "nonconverged",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 3000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P2",
+          "from": "R",
+          "to": "N2",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": null,
+          "headDropM": null,
+          "hydraulicState": "nonconverged",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 6000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P3",
+          "from": "R",
+          "to": "N3",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": null,
+          "headDropM": null,
+          "hydraulicState": "nonconverged",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 9000
+        },
+        {
+          "scenarioId": "upper-only",
+          "fileName": "fire-system-2.dxf",
+          "linkId": "P4",
+          "from": "R",
+          "to": "N4",
+          "drawingStatus": "drawn-schematic",
+          "flowM3S": null,
+          "headDropM": null,
+          "hydraulicState": "nonconverged",
+          "fromXmm": 0,
+          "fromYmm": 0,
+          "toXmm": 3000,
+          "toYmm": 12000
+        }
+      ],
+      "files": [
+        {
+          "name": "fire-system-1.dxf",
+          "mime": "application/dxf",
+          "content": "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1021\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n5\nA0\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nContinuous\n72\n65\n73\n0\n40\n0\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n5\nA1\n70\n2\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nArial.ttf\n4\n\n0\nSTYLE\n2\nnoto-sans-sc\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nNotoSansCJKsc-Regular.otf\n4\n\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n5\nA2\n70\n6\n0\nLAYER\n2\nTA_FRAME\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_TEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_TABLE\n70\n0\n62\n8\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_SYSTEM\n70\n0\n62\n4\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_GEOMETRY\n70\n0\n62\n3\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_NOTE\n70\n0\n62\n2\n6\nCONTINUOUS\n370\n18\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n0\n20\n0\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n60\n30\n0\n40\n90\n1\nR\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n3000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n3060\n30\n0\n40\n90\n1\nN1\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n6000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n6060\n30\n0\n40\n90\n1\nN2\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n9000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n9060\n30\n0\n40\n90\n1\nN3\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n12000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n12060\n30\n0\n40\n90\n1\nN4\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n3000\n31\n0\n0\nTEXT\n8\nTA_NOTE\n10\n1500\n20\n1620\n30\n0\n40\n90\n1\nP1 Q(m3/s)=UNKNOWN\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n6000\n31\n0\n0\nTEXT\n8\nTA_NOTE\n10\n1500\n20\n3120\n30\n0\n40\n90\n1\nP2 Q(m3/s)=UNKNOWN\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n9000\n31\n0\n0\nTEXT\n8\nTA_NOTE\n10\n1500\n20\n4620\n30\n0\n40\n90\n1\nP3 Q(m3/s)=UNKNOWN\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n12000\n31\n0\n0\nTEXT\n8\nTA_NOTE\n10\n1500\n20\n6120\n30\n0\n40\n90\n1\nP4 Q(m3/s)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n2860\n30\n0\n40\n90\n1\nO1 active Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n5860\n30\n0\n40\n90\n1\nO2 active Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n8860\n30\n0\n40\n90\n1\nO3 active Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n11860\n30\n0\n40\n90\n1\nO4 active Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n12400\n30\n0\n40\n90\n1\nSCHEMATIC ONLY - normal-all - nonconverged\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n12550\n30\n0\n40\n90\n1\nNOT PHYSICAL ROUTING / NOT FOR CONSTRUCTION\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n12700\n30\n0\n40\n90\n1\nDrawn links 4; blocked 0; missing nodes 0\n7\nnoto-sans-sc\n0\nENDSEC\n0\nEOF\n"
+        },
+        {
+          "name": "fire-system-2.dxf",
+          "mime": "application/dxf",
+          "content": "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1021\n9\n$DWGCODEPAGE\n3\nANSI_1252\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n5\nA0\n70\n1\n0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nContinuous\n72\n65\n73\n0\n40\n0\n0\nENDTAB\n0\nTABLE\n2\nSTYLE\n5\nA1\n70\n2\n0\nSTYLE\n2\nSTANDARD\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nArial.ttf\n4\n\n0\nSTYLE\n2\nnoto-sans-sc\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.7\n3\nNotoSansCJKsc-Regular.otf\n4\n\n0\nENDTAB\n0\nTABLE\n2\nLAYER\n5\nA2\n70\n6\n0\nLAYER\n2\nTA_FRAME\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_TEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_TABLE\n70\n0\n62\n8\n6\nCONTINUOUS\n370\n18\n0\nLAYER\n2\nTA_SYSTEM\n70\n0\n62\n4\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_GEOMETRY\n70\n0\n62\n3\n6\nCONTINUOUS\n370\n25\n0\nLAYER\n2\nTA_NOTE\n70\n0\n62\n2\n6\nCONTINUOUS\n370\n18\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n0\n20\n0\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n60\n20\n60\n30\n0\n40\n90\n1\nR\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n3000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n3060\n30\n0\n40\n90\n1\nN1\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n6000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n6060\n30\n0\n40\n90\n1\nN2\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n9000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n9060\n30\n0\n40\n90\n1\nN3\n7\nnoto-sans-sc\n0\nCIRCLE\n8\nTA_GEOMETRY\n10\n3000\n20\n12000\n30\n0\n40\n45\n0\nTEXT\n8\nTA_TEXT\n10\n3060\n20\n12060\n30\n0\n40\n90\n1\nN4\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n3000\n31\n0\n0\nTEXT\n8\nTA_NOTE\n10\n1500\n20\n1620\n30\n0\n40\n90\n1\nP1 Q(m3/s)=UNKNOWN\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n6000\n31\n0\n0\nTEXT\n8\nTA_NOTE\n10\n1500\n20\n3120\n30\n0\n40\n90\n1\nP2 Q(m3/s)=UNKNOWN\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n9000\n31\n0\n0\nTEXT\n8\nTA_NOTE\n10\n1500\n20\n4620\n30\n0\n40\n90\n1\nP3 Q(m3/s)=UNKNOWN\n7\nnoto-sans-sc\n0\nLINE\n8\nTA_SYSTEM\n10\n0\n20\n0\n30\n0\n11\n3000\n21\n12000\n31\n0\n0\nTEXT\n8\nTA_NOTE\n10\n1500\n20\n6120\n30\n0\n40\n90\n1\nP4 Q(m3/s)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n2860\n30\n0\n40\n90\n1\nO1 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n5860\n30\n0\n40\n90\n1\nO2 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n8860\n30\n0\n40\n90\n1\nO3 inactive Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n3060\n20\n11860\n30\n0\n40\n90\n1\nO4 active Q(m3/s)=UNKNOWN P(Pa)=UNKNOWN\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n12400\n30\n0\n40\n90\n1\nSCHEMATIC ONLY - upper-only - nonconverged\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n12550\n30\n0\n40\n90\n1\nNOT PHYSICAL ROUTING / NOT FOR CONSTRUCTION\n7\nnoto-sans-sc\n0\nTEXT\n8\nTA_NOTE\n10\n0\n20\n12700\n30\n0\n40\n90\n1\nDrawn links 4; blocked 0; missing nodes 0\n7\nnoto-sans-sc\n0\nENDSEC\n0\nEOF\n"
+        },
+        {
+          "name": "fire-system-link-register.csv",
+          "mime": "text/csv",
+          "content": "﻿\"scenarioId\",\"fileName\",\"linkId\",\"from\",\"to\",\"drawingStatus\",\"flowM3S\",\"headDropM\",\"hydraulicState\",\"fromXmm\",\"fromYmm\",\"toXmm\",\"toYmm\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P1\",\"R\",\"N1\",\"drawn-schematic\",\"\",\"\",\"nonconverged\",\"0\",\"0\",\"3000\",\"3000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P2\",\"R\",\"N2\",\"drawn-schematic\",\"\",\"\",\"nonconverged\",\"0\",\"0\",\"3000\",\"6000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P3\",\"R\",\"N3\",\"drawn-schematic\",\"\",\"\",\"nonconverged\",\"0\",\"0\",\"3000\",\"9000\"\r\n\"normal-all\",\"fire-system-1.dxf\",\"P4\",\"R\",\"N4\",\"drawn-schematic\",\"\",\"\",\"nonconverged\",\"0\",\"0\",\"3000\",\"12000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P1\",\"R\",\"N1\",\"drawn-schematic\",\"\",\"\",\"nonconverged\",\"0\",\"0\",\"3000\",\"3000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P2\",\"R\",\"N2\",\"drawn-schematic\",\"\",\"\",\"nonconverged\",\"0\",\"0\",\"3000\",\"6000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P3\",\"R\",\"N3\",\"drawn-schematic\",\"\",\"\",\"nonconverged\",\"0\",\"0\",\"3000\",\"9000\"\r\n\"upper-only\",\"fire-system-2.dxf\",\"P4\",\"R\",\"N4\",\"drawn-schematic\",\"\",\"\",\"nonconverged\",\"0\",\"0\",\"3000\",\"12000\"\r\n"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Schematic drawing coordinates are explicit drawing millimetres, not physical pipe lengths, elevation or installed routes. Node associations are not BIM verification. Overlapping labels and independent CAD receiving require review."
+  ]
+}
