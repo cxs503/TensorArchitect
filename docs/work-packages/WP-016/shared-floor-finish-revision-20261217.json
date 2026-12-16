@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-17",
+  "claim": 7783822114,
+  "base": "edd803df64908538bebe23b266570b3e2255b239",
+  "scope": "Public synthetic shared-floor controlled revision; no actual project inputs or approval",
+  "expectedIndependentReference": {
+    "floorM2": [
+      32,
+      40
+    ],
+    "ceilingM2": [
+      32,
+      40
+    ],
+    "wallM2": [
+      72,
+      81.6
+    ],
+    "skirtingM2": [
+      2.96,
+      3.36
+    ],
+    "revealM2": [
+      1.08,
+      1.08
+    ],
+    "selectedPriceDeltaCNY": 824,
+    "formula": "2 rooms, perimeter 16 -> 18 m each, wall band 2.5 m, door 1.2 x 2.1 m each face; skirting .1 m; one shared reveal .2*(4.2+1.2); rates 40/50/10/20/30 CNY/m2"
+  },
+  "execution": {
+    "existingJointEngine": "52/52 tests passed locally (4177.6847 ms); unchanged engine",
+    "newCliSyntax": "node --check passed before container reset",
+    "newEndToEnd": "not completed locally; pre-change attempt timed out at 45s; subsequent execution environment reset; exact CI required",
+    "archive": "CI artifact 17039655384 outer and source ZIP CRC passed; 12 relevant archive files matched fixed main blobs; not a full Git worktree"
+  },
+  "limitations": [
+    "fixed two-room, one shared floor-level door, same ordered scope and pricing",
+    "no whole-project budget, professional or commercial receiving approval",
+    "overlap, unpriced, stale binding and changed rate regression added; pending execution"
+  ]
+}

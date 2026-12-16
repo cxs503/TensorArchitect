@@ -225,6 +225,31 @@ const [m,i,e,d]=process.argv.slice(1);const p=normalizeBuildingProject(JSON.pars
                 close(next(o for o in impact['objects'] if o['id']=='SHARED')['quantities']['length']['delta'],1)
                 for sheet in json.loads((target/'BIM-drawings-index.json').read_text())['sheets']:
                     cad=ezdxf.readfile(target/sheet['dxf']);self.assertFalse(cad.audit().errors)
+                # Joint selected substrate remeasurement from the two actual CAD/BIM receipts.
+                options=[]
+                for tag,folder in [('old',previous),('new',target)]:
+                    option=json.loads(node("""import fs from 'node:fs';import {hashJSON} from './dist/core/production-data.js';import {reviewAuthoredRoomFinishBoundary as review} from './dist/core/interiors/authored-room-finish-bridge.js';
+const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),source='Public synthetic finish selection',rate=value=>({value,source,region:'synthetic',date:'2026-12-17'}),face=(offsetM,value)=>({offsetM,elevationSource:source,measurementSource:source,finishSource:source,rate:rate(value),exclusions:[]}),rooms=[];
+for(const spaceId of ['R0','R1']){const base={expectedProjectSHA256:await hashJSON(p),expectedRevision:p.revision,spaceId,selectionSource:source},b=await review(p,base);rooms.push({...base,currency:'CNY',floor:face(0,40),ceiling:face(2.5,50),requiredClearHeightM:2.4,clearHeightSource:source,skirtingHeightM:.1,selections:b.edges.flatMap(e=>e.segments.map(s=>({wallId:s.wallId,side:s.side,measurementSource:source,rates:{wall:rate(10),skirting:rate(20),reveal:rate(30)},revealDetails:s.wallId==='SHARED'?[{openingId:'SHARED-D',depthM:{start:.1,end:.1,head:.1,sill:0},source}]:[]})))});}console.log(JSON.stringify({openingId:'SHARED-D',rooms}));""",folder/'model.json'))
+                    options.append(write(tag+'-joint.json',option))
+                def joint(a=options[0],b=options[1],digest=None):
+                    return subprocess.run(['node',str(CLI),'--verify-joint-finish-revision',str(previous),sha(previous/'source-map.json'),str(target),sha(target/'source-map.json'),str(a),digest or sha(a),str(b),sha(b)],cwd=ROOT,capture_output=True,text=True)
+                result=joint();self.assertEqual(result.returncode,0,result.stderr)
+                j=json.loads(result.stdout)['jointFinishRevision'];areas={q['role']:q for q in j['quantities']}
+                for role,a,b in [('floor',32,40),('ceiling',32,40),('wall',72,81.6),('skirting',2.96,3.36),('reveal',1.08,1.08)]:
+                    close(areas[role]['before'],a);close(areas[role]['after'],b);close(areas[role]['delta'],b-a)
+                close(j['selectedScopePriceDelta'],824);self.assertTrue(j['current']['coverageComplete']);self.assertFalse(j['engineeringApproved']);self.assertIsNone(j['wholeProjectBudget'])
+                self.assertIn('stale source project',joint(b=options[0]).stderr)
+                self.assertIn('Finish options SHA256 mismatch',joint(digest='0'*64).stderr)
+                a,b=[json.loads(p.read_text()) for p in options];b['rooms'][0]['floor']['rate']=None
+                self.assertIn('scope or prices changed',joint(b=write('changed-joint.json',b)).stderr)
+                a['rooms'][0]['floor']['rate']=None
+                missing=joint(write('unpriced-old.json',a),write('unpriced-new.json',b));self.assertEqual(missing.returncode,0,missing.stderr);self.assertIsNone(json.loads(missing.stdout)['jointFinishRevision']['selectedScopePriceDelta'])
+                a,b=[json.loads(p.read_text()) for p in options]
+                for o in (a,b):
+                    for room in o['rooms']:
+                        next(s for s in room['selections'] if s['wallId']=='SHARED')['revealDetails'][0]['depthM'].update(start=.12,end=.12,head=.12)
+                overlap=joint(write('overlap-old.json',a),write('overlap-new.json',b));self.assertEqual(overlap.returncode,0,overlap.stderr);oj=json.loads(overlap.stdout)['jointFinishRevision'];self.assertFalse(oj['current']['coverageComplete']);self.assertIsNone(oj['selectedScopePriceDelta'])
                 swapped=area_run('area-swapped',previous,True)
                 self.assertNotEqual(swapped.returncode,0);self.assertFalse((root/'area-swapped').exists());negatives+=1
 
