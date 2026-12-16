@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-16",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/52#issuecomment-7758811065",
+  "testedParent": "98294c6b1ff16e43c4730c4b36c01b29a49c2e6b",
+  "commitParent": "8b5c1dba785c972bfff2937b692ca6671b9a3479",
+  "observedMain": "d2f920f409eb2de87d4535f06657c9c6687e6acc",
+  "sourceArchive": {
+    "run": 49707259843,
+    "artifact": 16957608625,
+    "crc": "passed",
+    "originalBlobs": [
+      "5b5c3d811e85f6a19d6784c4bcc633d2820a6410",
+      "6449a968896b1c7f0a794322db95139e289bdd40"
+    ]
+  },
+  "execution": {
+    "command": "node --test tests/structural/floor-frame-handoff.test.mjs",
+    "node": "v22.16.0",
+    "tests": 3,
+    "pass": 3,
+    "fail": 0,
+    "firstFailure": "ERR_MODULE_NOT_FOUND dist/vendor/earcut.js; extracted original vendor from same archive and reran",
+    "testedBlobs": [
+      "4c962dc9e325f50a2b368d1a5ecfac861f42d965",
+      "6e45c8def561e4c60b8816d6de37fae52cae514f"
+    ]
+  },
+  "reference": "2*(1.25*10000+1.5*4000)+1.25*1000*4 = 42000 N",
+  "results": [
+    {
+      "revision": 1,
+      "heightM": 12,
+      "nodes": 11,
+      "sourceMembers": 13,
+      "analysisMembers": 14,
+      "analysisSHA256": "984114759ab06adf81d6b3233a3295e69b7d60bb76e1a50369caea02e3ba6485",
+      "verticalReactionN": 42000.000000000044,
+      "maxRelativeResidual": 5.047695594839751e-15
+    },
+    {
+      "revision": 2,
+      "heightM": 12.8,
+      "nodes": 11,
+      "sourceMembers": 13,
+      "analysisMembers": 14,
+      "analysisSHA256": "4e9e86d480d2091c3a951fae487dbc9fa32a42e5c8fe10e719fc7584b548b8dc",
+      "verticalReactionN": 42000,
+      "maxRelativeResidual": 6.9576344685628826e-15
+    }
+  ],
+  "segments": [
+    {
+      "id": "PM-002:S1",
+      "from": "N20",
+      "to": "MID",
+      "stationsM": [
+        0,
+        2
+      ]
+    },
+    {
+      "id": "PM-002:S2",
+      "from": "MID",
+      "to": "N21",
+      "stationsM": [
+        2,
+        4
+      ]
+    }
+  ],
+  "negativeCases": [
+    "missing explicit review",
+    "stale receiving digest",
+    "empty decision set",
+    "off-axis gap 5e-9 m",
+    "previous missing beam/DOF/property tests"
+  ],
+  "limitations": [
+    "Only explicit exactly on-axis rigid connection on already topology-clear frame. No automatic snapping, releases, offsets or disconnected component rescue.",
+    "Uniform local intensity preserved; tests verify vertical force and equilibrium, not complete load class coverage.",
+    "Restricted elastic frame, not whole-building coupled solver or construction approval. Native full repository, planning and current-base CI not run locally."
+  ]
+}
