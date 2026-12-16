@@ -168,6 +168,7 @@ export async function buildReviewedFloorSourceCageBatch(workspace,review,enginee
 }
 
 import {screenRcClosedHoopShearTorsion} from './rc-closed-hoop-shear-torsion.js';
+import {createRcClosedHoopGeometry} from './rc-closed-hoop-geometry.js';
 
 /** Conditional ideal-steel screen of actual simultaneous child-end actions.
  * A uniform pitch and explicit truss inputs are required; never a code design.
@@ -190,12 +191,20 @@ export async function buildReviewedFloorSourceScreenedCageBatch(workspace,review
  async function addFile(name,content){const f={name,content,sha256:await sha256(content)};files.push(f);return {name,sha256:f.sha256};}
  for(const row of cageBatch.members){
   const {memberId,objectId,childIds}=row,a=screens.get(memberId);
-  const out={memberId,objectId,childIds,geometryStatus:row.status,status:'blocked-or-missing-geometry',screen:null,witnesses:[],binding:null,bindingSHA256:null,cage:null,longitudinalGeometry:null,fileRefs:[]};members.push(out);
+  const out={memberId,objectId,childIds,geometryStatus:row.status,status:'blocked-or-missing-geometry',geometryCheck:null,screen:null,witnesses:[],binding:null,bindingSHA256:null,cage:null,longitudinalGeometry:null,fileRefs:[]};members.push(out);
   if(row.status!=='editable-source-ideal-ring-reference')continue;
   if(!a){out.status='missing-steel-screen';continue;}
   const g=row.longitudinalGeometry,h=hoopAssignments.find(v=>v.memberId===memberId).hoops,s=h.stations;
   if(s.zones.length!==1||s.zones[0].startUm!==s.firstCenterUm||s.zones[0].endUm!==s.lastCenterUm){out.status='unsupported-nonuniform-screen';continue;}
   if(a.model?.diameterUm!==Math.round(h.diameterMm*1000))fail('Steel screen diameter differs from cage');
+  // Geometric upper bounds only, not a derived or verified truss. Use the same
+  // exact rounded-ring kernel and parameters as the actual cage assembly.
+  const ring=createRcClosedHoopGeometry({diameterMm:h.diameterMm,outerWidthMm:g.widthMm-2*h.coverMm,outerHeightMm:g.heightMm-2*h.coverMm,innerRadiusMm:h.innerRadiusMm,densityKgM3:h.densityKgM3,surfaceChordToleranceMm:h.surfaceChordToleranceMm,radialSides:h.radialSides,geometrySource:h.geometrySource,densitySource:h.densitySource,stationMm:0});
+  const caps={effectiveCellAreaMm2:ring.enclosedCenterlineAreaMm2,leverArmXmm:ring.outerWidthMm-ring.diameterMm,leverArmYmm:ring.outerHeightMm-ring.diameterMm};
+  const requested={effectiveCellAreaMm2:finite(a.model.effectiveCellAreaMm2,'effective cell area',1,1e10),leverArmXmm:finite(a.model.leverArmXmm,'x shear lever arm',1,1e5),leverArmYmm:finite(a.model.leverArmYmm,'y shear lever arm',1,1e5)};
+  const exceeded=Object.keys(caps).filter(k=>requested[k]>caps[k]*(1+1e-12));
+  out.geometryCheck={caps,requested,exceeded,pass:exceeded.length===0,scope:'Necessary centerline geometry bounds only; not effective truss geometry, code resistance or approval'};
+  if(!out.geometryCheck.pass){out.status='blocked-screen-geometry-bounds';continue;}
   const witnesses=[];
   for(const c of r.sourceStationDemands.cases.filter(v=>v.kind==='combination')){
    const o=c.objects.find(v=>v.sourceMemberId===memberId);
@@ -216,17 +225,17 @@ export async function buildReviewedFloorSourceScreenedCageBatch(workspace,review
   if(screen.status!=='ideal-steel-candidate-selected'){out.status='blocked-ideal-steel-screen';continue;}
   if(JSON.stringify(screen.trials[0].layout.stationsUm)!==JSON.stringify(row.cage.layout.stationsUm))fail('Screen and cage station mismatch');
   out.status='editable-source-ideal-steel-screened-reference';out.cage=row.cage;out.longitudinalGeometry=g;
-  out.binding={memberId,objectId,projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,sourceCalculationSHA256:calculationSHA256,geometryBindingSHA256:row.bindingSHA256,sourceActionSHA256,screenSHA256:await hashJSON(screen),screenAssignmentSHA256:await hashJSON(a)};
+  out.binding={memberId,objectId,projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,sourceCalculationSHA256:calculationSHA256,geometryBindingSHA256:row.bindingSHA256,geometryCheckSHA256:await hashJSON(out.geometryCheck),sourceActionSHA256,screenSHA256:await hashJSON(screen),screenAssignmentSHA256:await hashJSON(a)};
   out.bindingSHA256=await hashJSON(out.binding);
   for(const f of row.fileRefs){const artifact=cageBatch.files.find(v=>v.name===f.name&&v.sha256===f.sha256);if(!artifact)fail('Missing bound cage artifact');files.push(artifact);out.fileRefs.push(f);}
   const prefix=row.fileRefs[0].name.split('/')[0]+'/';
-  out.fileRefs.push(await addFile(prefix+'ideal-steel-screen.json',JSON.stringify({binding:out.binding,bindingSHA256:out.bindingSHA256,witnesses,screen,engineeringApproved:false,readyForConstruction:false},null,2)+'\n'));
+  out.fileRefs.push(await addFile(prefix+'ideal-steel-screen.json',JSON.stringify({binding:out.binding,bindingSHA256:out.bindingSHA256,geometryCheck:out.geometryCheck,witnesses,screen,engineeringApproved:false,readyForConstruction:false},null,2)+'\n'));
   schedule.push(...cageBatch.schedule.filter(v=>v.memberId===memberId).map(v=>({...v,screenBindingSHA256:out.bindingSHA256})));
  }
  const coverage=members.map(({cage,longitudinalGeometry,witnesses,screen,binding,...v})=>v);
  const binding={projectSHA256:r.projectSHA256,sourceRevision:r.sourceRevision,sourceCalculationSHA256:calculationSHA256,coverageSHA256:await hashJSON(coverage),scheduleSHA256:await hashJSON(schedule)};
  const bindingSHA256=await hashJSON(binding),editable=members.filter(v=>v.status==='editable-source-ideal-steel-screened-reference').length;
- const common={format:'tensorarchitect-reviewed-floor-source-screened-cage-batch',schemaVersion:1,status:'ideal-steel-screened-reference-only',counts:{sourceMembers:members.length,editable},totalNominalMassKg:schedule.reduce((n,v)=>n+v.nominalMassKg,0),binding,bindingSHA256,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Endpoint envelope exact only for affine shear/torsion and constant supplied ideal closed-cell model; no code resistance, concrete strut, longitudinal torsion, anchorage, seismic or approval.','Only uniform pitch supported; DXFs retain their geometry binding, linked by the per-member screening receipt. Missing or failed screens excluded from all exported geometry and quantities.']};
+ const common={format:'tensorarchitect-reviewed-floor-source-screened-cage-batch',schemaVersion:1,status:'ideal-steel-screened-reference-only',counts:{sourceMembers:members.length,editable},totalNominalMassKg:schedule.reduce((n,v)=>n+v.nominalMassKg,0),binding,bindingSHA256,engineeringApproved:false,regulatoryComplianceChecked:false,readyForConstruction:false,limitations:['Endpoint envelope exact only for affine shear/torsion and constant supplied ideal closed-cell model; no code resistance, concrete strut, longitudinal torsion, anchorage, seismic or approval.','Only uniform pitch supported; supplied cell area and lever arms cannot exceed the exact ring centerline bounds; smaller dimensions are not thereby validated. DXFs retain their geometry binding, linked by the per-member screening receipt. Missing or failed screens excluded from all exported geometry and quantities.']};
  await addFile('screened-cage-coverage.json',JSON.stringify({...common,coverage},null,2)+'\n');
  await addFile('screened-cage-schedule.csv',csv([['objectId','memberId','kind','id','stationMm','diameterMm','lengthMm','nominalMassKg','geometryBindingSHA256','screenBindingSHA256'],...schedule.map(v=>[v.objectId,v.memberId,v.kind,v.id,v.stationMm??'',v.diameterMm,v.lengthMm,v.nominalMassKg,v.bindingSHA256,v.screenBindingSHA256])]));
  return {...common,members,schedule,files};
