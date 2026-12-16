@@ -1,0 +1,65 @@
+{
+  "schema": "synthetic-equipment-clearance-reference/1",
+  "base": "71f1af510c5b41f90eb187157cb422d4fb6a172d",
+  "date": "2026-12-16",
+  "method": "Exact local yaw box expansion and separating-axis projections, independent hand-computed reference cases. Touching is not positive-volume interference; threshold 1e-9 m.",
+  "actualExecution": "V8 reference(equipmentBox,boxOverlap) executed; 9 checks passed; full Node integrated 44-room test not executed locally",
+  "numerical": {
+    "gap": {
+      "intersects": false,
+      "minimumAxisOverlapM": -1
+    },
+    "exactTouch": {
+      "intersects": false,
+      "minimumAxisOverlapM": 0
+    },
+    "marginConflict": {
+      "intersects": true,
+      "minimumAxisOverlapM": 0.25
+    },
+    "verticalGap": {
+      "intersects": false,
+      "minimumAxisOverlapM": -0.20000000000000018
+    },
+    "verticalConflict": {
+      "intersects": true,
+      "minimumAxisOverlapM": 0.2999999999999998
+    },
+    "rotatedConflict": {
+      "intersects": true,
+      "minimumAxisOverlapM": 0.5
+    },
+    "rotatedSeparated": {
+      "intersects": false,
+      "minimumAxisOverlapM": -0.35857864376269055
+    },
+    "rotatedMargin": {
+      "center": [
+        9.5,
+        21
+      ],
+      "axes": [
+        [
+          6.123233995736766e-17,
+          1
+        ],
+        [
+          -1,
+          6.123233995736766e-17
+        ]
+      ],
+      "half": [
+        1,
+        0.5
+      ],
+      "z": [
+        3,
+        4
+      ]
+    }
+  },
+  "integratedTest": "Existing single-fan-air-loop.test.mjs extended with 7 equipment/21 pairs, changed margin, missing/stale record and forged receipt; exact CI pending",
+  "limitations": "Synthetic only, no actual installation or cross-discipline clearance. Native git DNS error 128. No full planning check or root regression executed locally.",
+  "sourcePath": "dist/core/hvac/equipment-clearance.js",
+  "testPath": "tests/hvac/single-fan-air-loop.test.mjs"
+}
