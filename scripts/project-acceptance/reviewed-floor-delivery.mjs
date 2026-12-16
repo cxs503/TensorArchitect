@@ -7,6 +7,7 @@ import {sha256,validateFileNames} from '../../dist/core/production-data.js';
 import {listBimObjects,bimQuantities,exportBimScheduleCSV,exportBimQuantitiesCSV} from '../../dist/core/bim-model.js';
 import {importBIMIFC} from '../../dist/core/bim-exchange.js';
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {measureAuthoredCombinedRoomFinishBudget} from '../../dist/core/interiors/authored-room-finish-bridge.js';
 const require=(condition,message)=>{if(!condition)throw new Error(message);};
 const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const flat=name=>typeof name==='string'&&path.basename(name)===name;
@@ -118,7 +119,7 @@ async function verifyChain(pairs,initial=null){
     originalSourcesRevalidated:false,initialBaseVerified:initial!==null,
     ...(initial?{initialBaseSHA256:initial.manifest.modelSHA256,initialBaseObjectIds:[...initial.by.keys()]}:{}),engineeringApproved:false};
 }
-async function verifyRevision(beforeDir,beforeSHA,afterDir,afterSHA){
+async function verifyRevision(beforeDir,beforeSHA,afterDir,afterSHA,details=false){
   const before=await verifyReceipt(beforeDir,beforeSHA,true),after=await verifyReceipt(afterDir,afterSHA,true),m=after.manifest;
   require(m.revisionOfSourceMapSHA256===beforeSHA&&m.baseProjectSHA256===before.manifest.modelSHA256&&m.projectId===before.manifest.projectId&&m.projectRevision===before.manifest.projectRevision+1&&isDeepStrictEqual(before.basis,after.basis),'Revision receipt base mismatch');
   const level=m.mapping[0].levelId,old=before.manifest.mapping.filter(v=>v.levelId===level),ids=m.mapping.map(v=>v.objectId);
@@ -147,7 +148,41 @@ async function verifyRevision(beforeDir,beforeSHA,afterDir,afterSHA){
     currency:after.model.bim.settings.currency,professionalRecalculationRequired:changed.size>0,
     professionalRecalculationExecuted:false,engineeringApproved:false,
     limits:['Quantity delta is a model estimate, not a priced budget. Null values remain unknown.','Drawing list is object-reference impact, not complete dependency analysis. Retained objects do not imply retained professional validity.']};
-  return {...after.summary,revisionVerified:true,previousSourceMapSHA256:beforeSHA,revisionImpact};
+  const receipt={...after.summary,revisionVerified:true,previousSourceMapSHA256:beforeSHA,revisionImpact};
+  return details?{receipt,before,after}:receipt;
+}
+// Recalculate the same explicitly selected room finish scope on the two verified
+// CAD revisions. Rebinding the options is a new decision, never inherited approval.
+async function verifyFinishRevision(oldDir,oldSHA,newDir,newSHA,oldOptions,oldOptionsSHA,newOptions,newOptionsSHA){
+  const {receipt,before,after}=await verifyRevision(oldDir,oldSHA,newDir,newSHA,true);
+  async function readOptions(file,expected){
+    require(digest(expected)&&(await fs.lstat(file)).isFile(),'Expected regular finish options file and SHA256');
+    const bytes=await fs.readFile(file);require(await sha256(bytes)===expected,'Finish options SHA256 mismatch');
+    return JSON.parse(bytes.toString('utf8'));
+  }
+  const a=await readOptions(oldOptions,oldOptionsSHA),b=await readOptions(newOptions,newOptionsSHA);
+  const {expectedProjectSHA256:ah,expectedRevision:ar,...scopeA}=a;
+  const {expectedProjectSHA256:bh,expectedRevision:br,...scopeB}=b;
+  require(isDeepStrictEqual(scopeA,scopeB),'Finish measurement scope or prices changed; separate review required');
+  const ids=new Set([a.spaceId,...a.selections.flatMap(s=>[s.wallId,...(s.revealDetails??[]).map(r=>r.openingId)])]);
+  for(const {manifest} of [before,after]){
+    const mapped=new Map(manifest.mapping.map(m=>[m.objectId,m]));
+    const level=mapped.get(a.spaceId)?.levelId;
+    require(level===receipt.revisionImpact.levelId&&mapped.get(a.spaceId)?.category==='space','Finish room is outside revised source scope');
+    for(const selection of a.selections){
+      const wall=mapped.get(selection.wallId);
+      require(wall?.category==='wall'&&wall.levelId===level,'Finish wall is outside revised source scope');
+      for(const reveal of selection.revealDetails??[]){
+        const opening=mapped.get(reveal.openingId);
+        require(['door','window'].includes(opening?.category)&&opening.levelId===level&&opening.hostId===wall.objectId,'Finish reveal is outside revised source scope');
+      }
+    }
+  }
+  const previous=await measureAuthoredCombinedRoomFinishBudget(before.model,a);
+  const current=await measureAuthoredCombinedRoomFinishBudget(after.model,b);
+  const quantities=current.quantities.map(q=>{const p=previous.quantities.find(x=>x.role===q.role);return {role:q.role,unit:q.unit,before:p.areaM2,after:q.areaM2,delta:q.areaM2-p.areaM2};});
+  const priceDelta=previous.heightAndPriceGatedSelectedScopeTotal===null||current.heightAndPriceGatedSelectedScopeTotal===null?null:current.heightAndPriceGatedSelectedScopeTotal-previous.heightAndPriceGatedSelectedScopeTotal;
+  return {...receipt,finishRevision:{previousOptionsSHA256:oldOptionsSHA,currentOptionsSHA256:newOptionsSHA,scopeObjectIds:[...ids],quantities,selectedScopePriceDelta:priceDelta,previous,current,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false}};
 }
 const args=process.argv.slice(2);
 if(args[0]==='--verify-chain-from-base'){
@@ -155,6 +190,9 @@ if(args[0]==='--verify-chain-from-base'){
   console.log(JSON.stringify(await verifyChain(args.slice(3),await verifyInitialBase(args[1],args[2]))));
 }else if(args[0]==='--verify-chain'){
   console.log(JSON.stringify(await verifyChain(args.slice(1))));
+}else if(args[0]==='--verify-finish-revision'){
+  require(args.length===9,'Usage: --verify-finish-revision OLD_DIR OLD_SHA NEW_DIR NEW_SHA OLD_OPTIONS OLD_OPTIONS_SHA NEW_OPTIONS NEW_OPTIONS_SHA');
+  console.log(JSON.stringify(await verifyFinishRevision(...args.slice(1))));
 }else if(args[0]==='--verify-revision'){
   require(args.length===5,'Usage: --verify-revision OLD_DIR OLD_SHA NEW_DIR NEW_SHA');
   console.log(JSON.stringify(await verifyRevision(...args.slice(1))));

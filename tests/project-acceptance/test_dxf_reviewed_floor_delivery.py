@@ -245,6 +245,29 @@ const [model,ifc,out,dxf]=process.argv.slice(1);const p=normalizeBuildingProject
             self.assertFalse(impact['professionalRecalculationExecuted'])
             self.assertFalse(impact['engineeringApproved'])
             print('Controlled CAD revision: room 24 -> 28 m2, stable 6 target IDs, 6 other-floor objects retained, IFC/CSV/DXF receipt verified')
+            # Same explicitly selected finish scope, independently pinned to each actual CAD receipt.
+            finish_options=[]
+            for tag,folder in [('old',out),('new',updated)]:
+                option=json.loads(node("""import fs from 'node:fs';import {hashJSON} from './dist/core/production-data.js';import {reviewAuthoredRoomFinishBoundary} from './dist/core/interiors/authored-room-finish-bridge.js';
+const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),source='Public synthetic finish review',base={expectedProjectSHA256:await hashJSON(p),expectedRevision:p.revision,spaceId:'F0-R',selectionSource:source};const r=await reviewAuthoredRoomFinishBoundary(p,base),rate=value=>({value,source,region:'synthetic',date:'2026-12-16'}),plane=(offsetM,value)=>({offsetM,elevationSource:source,measurementSource:source,finishSource:source,rate:rate(value),exclusions:[]});console.log(JSON.stringify({...base,currency:'CNY',floor:plane(0,40),ceiling:plane(2.5,50),requiredClearHeightM:2.4,clearHeightSource:source,skirtingHeightM:.1,selections:r.edges.flatMap(e=>e.segments.map(s=>({wallId:s.wallId,side:s.side,measurementSource:source,rates:{wall:rate(10),skirting:rate(20),reveal:rate(30)},revealDetails:s.wallId==='F0-W0'?[{openingId:'F0-D',depthM:{start:.08,end:.08,head:.08,sill:0},source}]:[]})))}));""",folder/'model.json'))
+                finish_options.append(write(tag+'-finish.json',option))
+            def finish_check(old=finish_options[0],new=finish_options[1],old_sha=None):
+                return subprocess.run(['node',str(CLI),'--verify-finish-revision',str(out),map_hash,str(updated),sha(updated/'source-map.json'),str(old),old_sha or sha(old),str(new),sha(new)],cwd=ROOT,capture_output=True,text=True)
+            finished=finish_check();self.assertEqual(finished.returncode,0,finished.stderr)
+            fr=json.loads(finished.stdout)['finishRevision'];areas={q['role']:q for q in fr['quantities']}
+            for role in ['floor','ceiling']:
+                self.assertAlmostEqual(areas[role]['before'],24);self.assertAlmostEqual(areas[role]['after'],28)
+            self.assertAlmostEqual(areas['wall']['delta'],4.8);self.assertAlmostEqual(areas['skirting']['delta'],.2);self.assertAlmostEqual(areas['reveal']['delta'],0)
+            self.assertAlmostEqual(fr['selectedScopePriceDelta'],412)
+            self.assertEqual(len(fr['scopeObjectIds']),6);self.assertIsNone(fr['wholeProjectBudget']);self.assertFalse(fr['engineeringApproved'])
+            self.assertIn('stale source project',finish_check(new=finish_options[0]).stderr)
+            self.assertIn('Finish options SHA256 mismatch',finish_check(old_sha='0'*64).stderr)
+            altered=json.loads(finish_options[1].read_text());altered['ceiling']['rate']=None
+            changed=write('changed-finish.json',altered);self.assertIn('scope or prices changed',finish_check(new=changed).stderr)
+            old_unknown=json.loads(finish_options[0].read_text());old_unknown['ceiling']['rate']=None
+            unknown=finish_check(old=write('old-unknown-finish.json',old_unknown),new=changed);self.assertEqual(unknown.returncode,0,unknown.stderr)
+            self.assertIsNone(json.loads(unknown.stdout)['finishRevision']['selectedScopePriceDelta'])
+            print('Selected finish revision: floor/ceiling 24 -> 28 m2, wall +4.8, skirting +0.2 m2, synthetic price delta 412 CNY; unknown price and stale selection isolated')
             # Recompute the actual source report with a competing host/door; the
             # previously admissible selected door must no longer reach BIM.
             original_source=pairs[0];original_report=pairs[1]
