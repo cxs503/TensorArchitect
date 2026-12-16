@@ -90,32 +90,43 @@ def adjacency(a, b, first, second, overlap):
             'sourceEdges': [witnesses(first), witnesses(second)], 'physicalConnectivityConfirmed': False}
 
 
+def clipped_source_edges(region, row):
+    result = []
+    for ri, ring in enumerate(row['boundary']['rings']):
+        for edge in ring['edges']:
+            part = LineString(edge['candidateEndpoints']).intersection(region)
+            if not part.is_empty:
+                result.append({'ringIndex': ri, 'handlePath': edge['handlePath'],
+                               'segmentIndex': edge['segmentIndex'],
+                               'nativeSegmentInterval': edge.get('nativeSegmentInterval', [0, 1]),
+                               'witnessGeometryUVMetres': mapping(part),
+                               'witnessLengthM': part.length})
+    return result
+
+
 def overlap_witness(region, first, second, conflict_id):
     """Localize positive-area conflicts without assigning physical connectivity.
 
     Clip each source-bound ring edge to the actual intersection (including holes).
     Native segment intervals identify the original selected edge, not a new cut.
     """
-    def witnesses(row):
-        result = []
-        for ri, ring in enumerate(row['boundary']['rings']):
-            for edge in ring['edges']:
-                part = LineString(edge['candidateEndpoints']).intersection(region)
-                if not part.is_empty:
-                    result.append({'ringIndex': ri, 'handlePath': edge['handlePath'],
-                                   'segmentIndex': edge['segmentIndex'],
-                                   'nativeSegmentInterval': edge.get('nativeSegmentInterval', [0, 1]),
-                                   'witnessGeometryUVMetres': mapping(part),
-                                   'witnessLengthM': part.length})
-        return result
     return {'conflictId': conflict_id, 'levelId': first['levelId'], 'frameId': first['frameId'],
             'roomIds': [first['roomId'], second['roomId']],
             'projectionEvidenceSHA256': first['projectionEvidenceSHA256'],
             'boundarySelectionSHA256s': [first['boundarySelectionSHA256'], second['boundarySelectionSHA256']],
             'areaM2': region.area, 'boundsUVMetres': list(region.bounds),
             'overlapGeometryUVMetres': mapping(region),
-            'sourceEdges': [witnesses(first), witnesses(second)],
+            'sourceEdges': [clipped_source_edges(region, first), clipped_source_edges(region, second)],
             'physicalConnectivityConfirmed': False}
+
+
+def region_witness(region, limit, row, kind, excluded_index=None):
+    """Report the actual region, including zero-area contact, not a repair proposal."""
+    return {'kind': kind, 'excludedRegionIndex': excluded_index,
+            'boundarySelectionSHA256': row['boundarySelectionSHA256'],
+            'projectionEvidenceSHA256': row['projectionEvidenceSHA256'],
+            'limitBoundsUVMetres': list(limit.bounds), 'areaM2': region.area,
+            'geometryUVMetres': mapping(region), 'sourceEdges': clipped_source_edges(region, row)}
 
 
 def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha256=None):
@@ -154,7 +165,7 @@ def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha2
             room_ids.add(rid)
             boundary, bsha = file_ref(root, room['boundary'])
             row = {'levelId': lid, 'frameId': fid, 'roomId': rid, 'boundarySelectionSHA256': bsha,
-                   'projectionEvidenceSHA256': psha, 'issues': [], 'labels': {}}
+                   'projectionEvidenceSHA256': psha, 'issues': [], 'labels': {}, 'regionConflicts': None}
             rows.append(row)
             idx = len(rows) - 1
             selected = {}
@@ -200,10 +211,17 @@ def inspect(source, manifest, manifest_sha256, unit_evidence=None, evidence_sha2
                 row['issues'].append('independent-geometry-mismatch')
             else:
                 shapes[idx] = polygon
+                row['regionConflicts'] = []
             if not plan.covers(polygon):
                 row['issues'].append('outside-selected-plan-region')
-            if any(polygon.intersects(e) for e in exclusions):
-                row['issues'].append('excluded-local-inset-contact')
+                if idx in shapes:
+                    row['regionConflicts'].append(region_witness(polygon.difference(plan), plan, row, 'outside-selected-plan-region'))
+            for exclusion_index, exclusion in enumerate(exclusions):
+                if polygon.intersects(exclusion):
+                    if 'excluded-local-inset-contact' not in row['issues']:
+                        row['issues'].append('excluded-local-inset-contact')
+                    if idx in shapes:
+                        row['regionConflicts'].append(region_witness(polygon.intersection(exclusion), exclusion, row, 'excluded-local-inset-contact', exclusion_index))
             records = {tuple(e['handlePath']): e for e in spatial['records']}
             omissions = {tuple(e['handlePath']): e for e in spatial['omissions']}
             for ring in b['rings']:

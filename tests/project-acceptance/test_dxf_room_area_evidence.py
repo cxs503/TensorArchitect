@@ -180,6 +180,44 @@ class RoomAreas(unittest.TestCase):
         self.assertEqual([c['outerContactLengthM'] for c in after['roomContacts']],[6,6])
         print('Source-bound overlap 40 m2 (7*6-2 holes) -> 0 m2; two other-floor rooms unaffected')
 
+    def test_plan_and_inset_conflict_geometry_repair(self):
+        from shapely.geometry import shape
+        doc=ezdxf.readfile(self.source)
+        doc.entitydb[self.items[0][0][0]].dxf.insert=(-2000,0,0)
+        edited=self.root/'region-conflict.dxf'; doc.saveas(edited,fmt='bin')
+        self.assertFalse(ezdxf.readfile(edited).audit().errors)
+        old=self.manifest(edited)
+        old['levels'][0]['excludedRegions']=[[-2,1,-1.5,2]]
+        result=self.inspect(old,edited); room=result['rooms'][0]
+        self.assertEqual(result['consistentRoomCount'],3)
+        conflicts=room['regionConflicts']
+        self.assertEqual([c['kind'] for c in conflicts],['outside-selected-plan-region','excluded-local-inset-contact'])
+        self.assertEqual([c['areaM2'] for c in conflicts],[1*6,.5*1])
+        self.assertEqual([shape(c['geometryUVMetres']).bounds for c in conflicts],[(-2,0,-1,6),(-2,1,-1.5,2)])
+        self.assertEqual(conflicts[1]['excludedRegionIndex'],0)
+        for c in conflicts:
+            self.assertEqual(c['boundarySelectionSHA256'],room['boundarySelectionSHA256'])
+            self.assertEqual(c['projectionEvidenceSHA256'],room['projectionEvidenceSHA256'])
+            self.assertTrue(any(e['handlePath']==self.items[0][0] and e['witnessLengthM']>0 for e in c['sourceEdges']))
+            self.assertTrue(all(shape(c['geometryUVMetres']).covers(shape(e['witnessGeometryUVMetres'])) for e in c['sourceEdges']))
+        self.assertFalse(room['intakeReady'])
+        self.assertTrue(all(not r['regionConflicts'] for r in result['rooms'][1:]))
+        doc=ezdxf.readfile(edited)
+        doc.entitydb[self.items[0][0][0]].dxf.insert=(0,0,0)
+        repaired=self.root/'region-repaired.dxf'; doc.saveas(repaired,fmt='bin')
+        self.assertFalse(ezdxf.readfile(repaired).audit().errors)
+        with self.assertRaises(ValueError): self.inspect(old,repaired)
+        fresh=self.manifest(repaired); fresh['levels'][0]['excludedRegions']=old['levels'][0]['excludedRegions']
+        after=self.inspect(fresh,repaired)
+        self.assertEqual(after['consistentRoomCount'],4)
+        self.assertTrue(all(not r['regionConflicts'] for r in after['rooms']))
+        fresh['levels'][0]['excludedRegions']=[[-1,1,0,2]]
+        touch=self.inspect(fresh,repaired)['rooms'][0]
+        self.assertIn('excluded-local-inset-contact',touch['issues'])
+        self.assertEqual(touch['regionConflicts'][0]['areaM2'],0)
+        self.assertEqual(shape(touch['regionConflicts'][0]['geometryUVMetres']).length,1)
+        print('Outside 6 m2, inset 0.5 m2 -> 0; zero-area 1 m boundary contact remains blocked')
+
     def test_adjacent_source_witnesses_edit_and_isolation(self):
         before=self.inspect(self.manifest())
         contacts=before['roomContacts']
