@@ -1,0 +1,2495 @@
+{
+  "date": "2026-12-16",
+  "base": "6127fae4b32102bdb0e030bda32a4d8fc770fc5c",
+  "method": "Actual V8 isolated production assess, floor atlas projection and existing DXF/SVG rendering. Independent reference checks; full Node, async model wrapper and CAD application receiving not run.",
+  "dependencies": [
+    "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "9c5fe18ef18f1bddd875b49d781c80e2d3adbabf",
+    "5da5e7be38a1d5f6e01b49bd014630ac68d8211a"
+  ],
+  "inputs": {
+    "project": {
+      "levels": [
+        {
+          "id": "L1",
+          "buildingId": "B"
+        },
+        {
+          "id": "L2",
+          "buildingId": "B"
+        },
+        {
+          "id": "L3",
+          "buildingId": "B"
+        },
+        {
+          "id": "L4",
+          "buildingId": "B"
+        }
+      ]
+    },
+    "ducts": [
+      {
+        "ductObjectId": "D1",
+        "ductLevelId": "L1",
+        "ductContextSHA256": "synthetic",
+        "insulationStatus": "explicit-insulation",
+        "boundKind": "insulated-conservative-bound",
+        "boundMinM": [
+          0,
+          0,
+          3
+        ],
+        "boundMaxM": [
+          3,
+          0.4,
+          3.4
+        ]
+      },
+      {
+        "ductObjectId": "D2",
+        "ductLevelId": "L2",
+        "ductContextSHA256": "synthetic",
+        "insulationStatus": "explicit-insulation",
+        "boundKind": "insulated-conservative-bound",
+        "boundMinM": [
+          0,
+          0,
+          7
+        ],
+        "boundMaxM": [
+          3,
+          0.4,
+          7.4
+        ]
+      },
+      {
+        "ductObjectId": "D3",
+        "ductLevelId": "L3",
+        "ductContextSHA256": "synthetic",
+        "insulationStatus": "explicit-insulation",
+        "boundKind": "insulated-conservative-bound",
+        "boundMinM": [
+          0,
+          0,
+          11
+        ],
+        "boundMaxM": [
+          3,
+          0.4,
+          11.4
+        ]
+      },
+      {
+        "ductObjectId": "D4",
+        "ductLevelId": "L4",
+        "ductContextSHA256": "synthetic",
+        "insulationStatus": "explicit-insulation",
+        "boundKind": "insulated-conservative-bound",
+        "boundMinM": [
+          0,
+          0,
+          15
+        ],
+        "boundMaxM": [
+          3,
+          0.4,
+          15.4
+        ]
+      }
+    ],
+    "structures": [
+      {
+        "structureObjectId": "B1",
+        "structureLevelId": "L2",
+        "category": "beam",
+        "boundMinM": [
+          1,
+          -1,
+          3.3
+        ],
+        "boundMaxM": [
+          2,
+          1,
+          3.8
+        ],
+        "geometryReason": null
+      },
+      {
+        "structureObjectId": "B2",
+        "structureLevelId": "L2",
+        "category": "beam",
+        "boundMinM": [
+          1,
+          -1,
+          7.6
+        ],
+        "boundMaxM": [
+          2,
+          1,
+          8.1
+        ],
+        "geometryReason": null
+      },
+      {
+        "structureObjectId": "B3",
+        "structureLevelId": "L3",
+        "category": "beam",
+        "boundMinM": [
+          1,
+          -1,
+          11.4
+        ],
+        "boundMaxM": [
+          2,
+          1,
+          11.9
+        ],
+        "geometryReason": null
+      },
+      {
+        "structureObjectId": "B4",
+        "structureLevelId": "L4",
+        "category": "beam",
+        "boundMinM": null,
+        "boundMaxM": null,
+        "geometryReason": "unsupported"
+      }
+    ],
+    "baseline": {
+      "association": {
+        "projectSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ductStructureInputSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "rows": [
+        {
+          "ductObjectId": "D1",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "B1",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            3.3
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            3.8
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "potential-contact-or-overlap",
+          "axisOverlapM": 0.10000000000000009,
+          "candidatePointM": [
+            1.5,
+            0.2,
+            3.3499999999999996
+          ]
+        },
+        {
+          "ductObjectId": "D1",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "B2",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            7.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            8.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -4.199999999999999,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D1",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "B3",
+          "structureLevelId": "L3",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            11.4
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            11.9
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -8,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D1",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "B4",
+          "structureLevelId": "L4",
+          "structureCategory": "beam",
+          "structureBoundMinM": null,
+          "structureBoundMaxM": null,
+          "structureGeometryReason": "unsupported",
+          "insulationConfirmed": true,
+          "status": "blocked-geometry",
+          "axisOverlapM": null,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D2",
+          "ductLevelId": "L2",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            7
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            7.4
+          ],
+          "structureObjectId": "B1",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            3.3
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            3.8
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -3.2,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D2",
+          "ductLevelId": "L2",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            7
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            7.4
+          ],
+          "structureObjectId": "B2",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            7.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            8.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -0.1999999999999993,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D2",
+          "ductLevelId": "L2",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            7
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            7.4
+          ],
+          "structureObjectId": "B3",
+          "structureLevelId": "L3",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            11.4
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            11.9
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -4,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D2",
+          "ductLevelId": "L2",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            7
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            7.4
+          ],
+          "structureObjectId": "B4",
+          "structureLevelId": "L4",
+          "structureCategory": "beam",
+          "structureBoundMinM": null,
+          "structureBoundMaxM": null,
+          "structureGeometryReason": "unsupported",
+          "insulationConfirmed": true,
+          "status": "blocked-geometry",
+          "axisOverlapM": null,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D3",
+          "ductLevelId": "L3",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            11
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            11.4
+          ],
+          "structureObjectId": "B1",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            3.3
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            3.8
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -7.2,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D3",
+          "ductLevelId": "L3",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            11
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            11.4
+          ],
+          "structureObjectId": "B2",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            7.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            8.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -2.9000000000000004,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D3",
+          "ductLevelId": "L3",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            11
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            11.4
+          ],
+          "structureObjectId": "B3",
+          "structureLevelId": "L3",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            11.4
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            11.9
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "potential-contact-or-overlap",
+          "axisOverlapM": 0,
+          "candidatePointM": [
+            1.5,
+            0.2,
+            11.4
+          ]
+        },
+        {
+          "ductObjectId": "D3",
+          "ductLevelId": "L3",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            11
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            11.4
+          ],
+          "structureObjectId": "B4",
+          "structureLevelId": "L4",
+          "structureCategory": "beam",
+          "structureBoundMinM": null,
+          "structureBoundMaxM": null,
+          "structureGeometryReason": "unsupported",
+          "insulationConfirmed": true,
+          "status": "blocked-geometry",
+          "axisOverlapM": null,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D4",
+          "ductLevelId": "L4",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            15
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            15.4
+          ],
+          "structureObjectId": "B1",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            3.3
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            3.8
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -11.2,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D4",
+          "ductLevelId": "L4",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            15
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            15.4
+          ],
+          "structureObjectId": "B2",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            7.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            8.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -6.9,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D4",
+          "ductLevelId": "L4",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            15
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            15.4
+          ],
+          "structureObjectId": "B3",
+          "structureLevelId": "L3",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            11.4
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            11.9
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -3.0999999999999996,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D4",
+          "ductLevelId": "L4",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            15
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            15.4
+          ],
+          "structureObjectId": "B4",
+          "structureLevelId": "L4",
+          "structureCategory": "beam",
+          "structureBoundMinM": null,
+          "structureBoundMaxM": null,
+          "structureGeometryReason": "unsupported",
+          "insulationConfirmed": true,
+          "status": "blocked-geometry",
+          "axisOverlapM": null,
+          "candidatePointM": null
+        }
+      ],
+      "coverage": {
+        "ducts": 4,
+        "structures": 4,
+        "expectedPairs": 16,
+        "geometryCompared": 12,
+        "blockedGeometry": 4,
+        "insulationUnconfirmed": 0,
+        "potentialPairs": 2,
+        "ductsWithoutObstacles": []
+      },
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Same-building authored structural outer bounds and straight duct conservative envelopes only; contact/overlap is a candidate, not exact collision. Bare separation is not insulated clearance. Missing or empty scope does not establish approval. No openings, derived structures, fittings, supports, other services or access-route validation."
+      ]
+    },
+    "revised": {
+      "association": {
+        "projectSHA256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "ductStructureInputSHA256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "rows": [
+        {
+          "ductObjectId": "D1",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "B1",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            3.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            4.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -0.20000000000000018,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D1",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "B2",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            7.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            8.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -4.199999999999999,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D1",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "B3",
+          "structureLevelId": "L3",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            11.4
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            11.9
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -8,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D1",
+          "ductLevelId": "L1",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            3
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            3.4
+          ],
+          "structureObjectId": "B4",
+          "structureLevelId": "L4",
+          "structureCategory": "beam",
+          "structureBoundMinM": null,
+          "structureBoundMaxM": null,
+          "structureGeometryReason": "unsupported",
+          "insulationConfirmed": true,
+          "status": "blocked-geometry",
+          "axisOverlapM": null,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D2",
+          "ductLevelId": "L2",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            7
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            7.4
+          ],
+          "structureObjectId": "B1",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            3.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            4.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -2.9000000000000004,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D2",
+          "ductLevelId": "L2",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            7
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            7.4
+          ],
+          "structureObjectId": "B2",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            7.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            8.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -0.1999999999999993,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D2",
+          "ductLevelId": "L2",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            7
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            7.4
+          ],
+          "structureObjectId": "B3",
+          "structureLevelId": "L3",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            11.4
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            11.9
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -4,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D2",
+          "ductLevelId": "L2",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            7
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            7.4
+          ],
+          "structureObjectId": "B4",
+          "structureLevelId": "L4",
+          "structureCategory": "beam",
+          "structureBoundMinM": null,
+          "structureBoundMaxM": null,
+          "structureGeometryReason": "unsupported",
+          "insulationConfirmed": true,
+          "status": "blocked-geometry",
+          "axisOverlapM": null,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D3",
+          "ductLevelId": "L3",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            11
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            11.4
+          ],
+          "structureObjectId": "B1",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            3.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            4.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -6.9,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D3",
+          "ductLevelId": "L3",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            11
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            11.4
+          ],
+          "structureObjectId": "B2",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            7.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            8.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -2.9000000000000004,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D3",
+          "ductLevelId": "L3",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            11
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            11.4
+          ],
+          "structureObjectId": "B3",
+          "structureLevelId": "L3",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            11.4
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            11.9
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "potential-contact-or-overlap",
+          "axisOverlapM": 0,
+          "candidatePointM": [
+            1.5,
+            0.2,
+            11.4
+          ]
+        },
+        {
+          "ductObjectId": "D3",
+          "ductLevelId": "L3",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            11
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            11.4
+          ],
+          "structureObjectId": "B4",
+          "structureLevelId": "L4",
+          "structureCategory": "beam",
+          "structureBoundMinM": null,
+          "structureBoundMaxM": null,
+          "structureGeometryReason": "unsupported",
+          "insulationConfirmed": true,
+          "status": "blocked-geometry",
+          "axisOverlapM": null,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D4",
+          "ductLevelId": "L4",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            15
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            15.4
+          ],
+          "structureObjectId": "B1",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            3.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            4.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -10.9,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D4",
+          "ductLevelId": "L4",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            15
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            15.4
+          ],
+          "structureObjectId": "B2",
+          "structureLevelId": "L2",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            7.6
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            8.1
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -6.9,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D4",
+          "ductLevelId": "L4",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            15
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            15.4
+          ],
+          "structureObjectId": "B3",
+          "structureLevelId": "L3",
+          "structureCategory": "beam",
+          "structureBoundMinM": [
+            1,
+            -1,
+            11.4
+          ],
+          "structureBoundMaxM": [
+            2,
+            1,
+            11.9
+          ],
+          "structureGeometryReason": null,
+          "insulationConfirmed": true,
+          "status": "separated-outer-bound",
+          "axisOverlapM": -3.0999999999999996,
+          "candidatePointM": null
+        },
+        {
+          "ductObjectId": "D4",
+          "ductLevelId": "L4",
+          "ductContextSHA256": "synthetic",
+          "insulationStatus": "explicit-insulation",
+          "boundKind": "insulated-conservative-bound",
+          "boundMinM": [
+            0,
+            0,
+            15
+          ],
+          "boundMaxM": [
+            3,
+            0.4,
+            15.4
+          ],
+          "structureObjectId": "B4",
+          "structureLevelId": "L4",
+          "structureCategory": "beam",
+          "structureBoundMinM": null,
+          "structureBoundMaxM": null,
+          "structureGeometryReason": "unsupported",
+          "insulationConfirmed": true,
+          "status": "blocked-geometry",
+          "axisOverlapM": null,
+          "candidatePointM": null
+        }
+      ],
+      "coverage": {
+        "ducts": 4,
+        "structures": 4,
+        "expectedPairs": 16,
+        "geometryCompared": 12,
+        "blockedGeometry": 4,
+        "insulationUnconfirmed": 0,
+        "potentialPairs": 1,
+        "ductsWithoutObstacles": []
+      },
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Same-building authored structural outer bounds and straight duct conservative envelopes only; contact/overlap is a candidate, not exact collision. Bare separation is not insulated clearance. Missing or empty scope does not establish approval. No openings, derived structures, fittings, supports, other services or access-route validation."
+      ]
+    },
+    "empty": {
+      "association": {
+        "projectSHA256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "ductStructureInputSHA256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      },
+      "rows": [],
+      "coverage": {
+        "ducts": 4,
+        "structures": 0,
+        "expectedPairs": 0,
+        "geometryCompared": 0,
+        "blockedGeometry": 0,
+        "insulationUnconfirmed": 0,
+        "potentialPairs": 0,
+        "ductsWithoutObstacles": [
+          "D1",
+          "D2",
+          "D3",
+          "D4"
+        ]
+      },
+      "engineeringApproved": false,
+      "readyForConstruction": false,
+      "limitations": [
+        "Same-building authored structural outer bounds and straight duct conservative envelopes only; contact/overlap is a candidate, not exact collision. Bare separation is not insulated clearance. Missing or empty scope does not establish approval. No openings, derived structures, fittings, supports, other services or access-route validation."
+      ]
+    }
+  },
+  "baseline": {
+    "association": {
+      "projectSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "ductStructureInputSHA256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "coverage": {
+      "ducts": 4,
+      "structures": 4,
+      "expectedPairs": 16,
+      "geometryCompared": 12,
+      "blockedGeometry": 4,
+      "insulationUnconfirmed": 0,
+      "potentialPairs": 2,
+      "ductsWithoutObstacles": []
+    },
+    "floors": [
+      {
+        "sheetId": "duct-structure-floor-1",
+        "levelId": "L1",
+        "pairCount": 4,
+        "plottedObjects": 4,
+        "unplottedObjects": [
+          {
+            "kind": "structure",
+            "id": "B4",
+            "levelId": "L4"
+          }
+        ],
+        "candidateCount": 1,
+        "blockedPairCount": 1,
+        "pairs": [
+          {
+            "pairNumber": 1,
+            "ductId": "D1",
+            "structureId": "B1",
+            "structureLevelId": "L2",
+            "status": "potential-contact-or-overlap",
+            "insulationConfirmed": true,
+            "axisOverlapM": 0.10000000000000009,
+            "candidatePointM": [
+              1.5,
+              0.2,
+              3.3499999999999996
+            ]
+          },
+          {
+            "pairNumber": 2,
+            "ductId": "D1",
+            "structureId": "B2",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -4.199999999999999,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 3,
+            "ductId": "D1",
+            "structureId": "B3",
+            "structureLevelId": "L3",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -8,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 4,
+            "ductId": "D1",
+            "structureId": "B4",
+            "structureLevelId": "L4",
+            "status": "blocked-geometry",
+            "insulationConfirmed": true,
+            "axisOverlapM": null,
+            "candidatePointM": null
+          }
+        ],
+        "objects": [
+          {
+            "objectNumber": 1,
+            "kind": "duct",
+            "id": "D1",
+            "level": "L1",
+            "lo": [
+              0,
+              0,
+              3
+            ],
+            "hi": [
+              3,
+              0.4,
+              3.4
+            ]
+          },
+          {
+            "objectNumber": 2,
+            "kind": "structure",
+            "id": "B1",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              3.3
+            ],
+            "hi": [
+              2,
+              1,
+              3.8
+            ]
+          },
+          {
+            "objectNumber": 3,
+            "kind": "structure",
+            "id": "B2",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              7.6
+            ],
+            "hi": [
+              2,
+              1,
+              8.1
+            ]
+          },
+          {
+            "objectNumber": 4,
+            "kind": "structure",
+            "id": "B3",
+            "level": "L3",
+            "lo": [
+              1,
+              -1,
+              11.4
+            ],
+            "hi": [
+              2,
+              1,
+              11.9
+            ]
+          },
+          {
+            "objectNumber": 5,
+            "kind": "structure",
+            "id": "B4",
+            "level": "L4",
+            "lo": null,
+            "hi": null
+          }
+        ]
+      },
+      {
+        "sheetId": "duct-structure-floor-2",
+        "levelId": "L2",
+        "pairCount": 4,
+        "plottedObjects": 4,
+        "unplottedObjects": [
+          {
+            "kind": "structure",
+            "id": "B4",
+            "levelId": "L4"
+          }
+        ],
+        "candidateCount": 0,
+        "blockedPairCount": 1,
+        "pairs": [
+          {
+            "pairNumber": 1,
+            "ductId": "D2",
+            "structureId": "B1",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -3.2,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 2,
+            "ductId": "D2",
+            "structureId": "B2",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -0.1999999999999993,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 3,
+            "ductId": "D2",
+            "structureId": "B3",
+            "structureLevelId": "L3",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -4,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 4,
+            "ductId": "D2",
+            "structureId": "B4",
+            "structureLevelId": "L4",
+            "status": "blocked-geometry",
+            "insulationConfirmed": true,
+            "axisOverlapM": null,
+            "candidatePointM": null
+          }
+        ],
+        "objects": [
+          {
+            "objectNumber": 1,
+            "kind": "duct",
+            "id": "D2",
+            "level": "L2",
+            "lo": [
+              0,
+              0,
+              7
+            ],
+            "hi": [
+              3,
+              0.4,
+              7.4
+            ]
+          },
+          {
+            "objectNumber": 2,
+            "kind": "structure",
+            "id": "B1",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              3.3
+            ],
+            "hi": [
+              2,
+              1,
+              3.8
+            ]
+          },
+          {
+            "objectNumber": 3,
+            "kind": "structure",
+            "id": "B2",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              7.6
+            ],
+            "hi": [
+              2,
+              1,
+              8.1
+            ]
+          },
+          {
+            "objectNumber": 4,
+            "kind": "structure",
+            "id": "B3",
+            "level": "L3",
+            "lo": [
+              1,
+              -1,
+              11.4
+            ],
+            "hi": [
+              2,
+              1,
+              11.9
+            ]
+          },
+          {
+            "objectNumber": 5,
+            "kind": "structure",
+            "id": "B4",
+            "level": "L4",
+            "lo": null,
+            "hi": null
+          }
+        ]
+      },
+      {
+        "sheetId": "duct-structure-floor-3",
+        "levelId": "L3",
+        "pairCount": 4,
+        "plottedObjects": 4,
+        "unplottedObjects": [
+          {
+            "kind": "structure",
+            "id": "B4",
+            "levelId": "L4"
+          }
+        ],
+        "candidateCount": 1,
+        "blockedPairCount": 1,
+        "pairs": [
+          {
+            "pairNumber": 1,
+            "ductId": "D3",
+            "structureId": "B1",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -7.2,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 2,
+            "ductId": "D3",
+            "structureId": "B2",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -2.9000000000000004,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 3,
+            "ductId": "D3",
+            "structureId": "B3",
+            "structureLevelId": "L3",
+            "status": "potential-contact-or-overlap",
+            "insulationConfirmed": true,
+            "axisOverlapM": 0,
+            "candidatePointM": [
+              1.5,
+              0.2,
+              11.4
+            ]
+          },
+          {
+            "pairNumber": 4,
+            "ductId": "D3",
+            "structureId": "B4",
+            "structureLevelId": "L4",
+            "status": "blocked-geometry",
+            "insulationConfirmed": true,
+            "axisOverlapM": null,
+            "candidatePointM": null
+          }
+        ],
+        "objects": [
+          {
+            "objectNumber": 1,
+            "kind": "duct",
+            "id": "D3",
+            "level": "L3",
+            "lo": [
+              0,
+              0,
+              11
+            ],
+            "hi": [
+              3,
+              0.4,
+              11.4
+            ]
+          },
+          {
+            "objectNumber": 2,
+            "kind": "structure",
+            "id": "B1",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              3.3
+            ],
+            "hi": [
+              2,
+              1,
+              3.8
+            ]
+          },
+          {
+            "objectNumber": 3,
+            "kind": "structure",
+            "id": "B2",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              7.6
+            ],
+            "hi": [
+              2,
+              1,
+              8.1
+            ]
+          },
+          {
+            "objectNumber": 4,
+            "kind": "structure",
+            "id": "B3",
+            "level": "L3",
+            "lo": [
+              1,
+              -1,
+              11.4
+            ],
+            "hi": [
+              2,
+              1,
+              11.9
+            ]
+          },
+          {
+            "objectNumber": 5,
+            "kind": "structure",
+            "id": "B4",
+            "level": "L4",
+            "lo": null,
+            "hi": null
+          }
+        ]
+      },
+      {
+        "sheetId": "duct-structure-floor-4",
+        "levelId": "L4",
+        "pairCount": 4,
+        "plottedObjects": 4,
+        "unplottedObjects": [
+          {
+            "kind": "structure",
+            "id": "B4",
+            "levelId": "L4"
+          }
+        ],
+        "candidateCount": 0,
+        "blockedPairCount": 1,
+        "pairs": [
+          {
+            "pairNumber": 1,
+            "ductId": "D4",
+            "structureId": "B1",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -11.2,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 2,
+            "ductId": "D4",
+            "structureId": "B2",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -6.9,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 3,
+            "ductId": "D4",
+            "structureId": "B3",
+            "structureLevelId": "L3",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -3.0999999999999996,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 4,
+            "ductId": "D4",
+            "structureId": "B4",
+            "structureLevelId": "L4",
+            "status": "blocked-geometry",
+            "insulationConfirmed": true,
+            "axisOverlapM": null,
+            "candidatePointM": null
+          }
+        ],
+        "objects": [
+          {
+            "objectNumber": 1,
+            "kind": "duct",
+            "id": "D4",
+            "level": "L4",
+            "lo": [
+              0,
+              0,
+              15
+            ],
+            "hi": [
+              3,
+              0.4,
+              15.4
+            ]
+          },
+          {
+            "objectNumber": 2,
+            "kind": "structure",
+            "id": "B1",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              3.3
+            ],
+            "hi": [
+              2,
+              1,
+              3.8
+            ]
+          },
+          {
+            "objectNumber": 3,
+            "kind": "structure",
+            "id": "B2",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              7.6
+            ],
+            "hi": [
+              2,
+              1,
+              8.1
+            ]
+          },
+          {
+            "objectNumber": 4,
+            "kind": "structure",
+            "id": "B3",
+            "level": "L3",
+            "lo": [
+              1,
+              -1,
+              11.4
+            ],
+            "hi": [
+              2,
+              1,
+              11.9
+            ]
+          },
+          {
+            "objectNumber": 5,
+            "kind": "structure",
+            "id": "B4",
+            "level": "L4",
+            "lo": null,
+            "hi": null
+          }
+        ]
+      }
+    ],
+    "unpairedDuctIds": [],
+    "limitations": [
+      "Grouped by duct level, not by actual cut plane; overlapping projections can be ambiguous.",
+      "Only paired straight duct and authored structure outer bounds; unpaired duct geometry and other disciplines not plotted.",
+      "No exact clash, installation, construction or acceptance."
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  },
+  "revised": {
+    "association": {
+      "projectSHA256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "ductStructureInputSHA256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "coverage": {
+      "ducts": 4,
+      "structures": 4,
+      "expectedPairs": 16,
+      "geometryCompared": 12,
+      "blockedGeometry": 4,
+      "insulationUnconfirmed": 0,
+      "potentialPairs": 1,
+      "ductsWithoutObstacles": []
+    },
+    "floors": [
+      {
+        "sheetId": "duct-structure-floor-1",
+        "levelId": "L1",
+        "pairCount": 4,
+        "plottedObjects": 4,
+        "unplottedObjects": [
+          {
+            "kind": "structure",
+            "id": "B4",
+            "levelId": "L4"
+          }
+        ],
+        "candidateCount": 0,
+        "blockedPairCount": 1,
+        "pairs": [
+          {
+            "pairNumber": 1,
+            "ductId": "D1",
+            "structureId": "B1",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -0.20000000000000018,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 2,
+            "ductId": "D1",
+            "structureId": "B2",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -4.199999999999999,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 3,
+            "ductId": "D1",
+            "structureId": "B3",
+            "structureLevelId": "L3",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -8,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 4,
+            "ductId": "D1",
+            "structureId": "B4",
+            "structureLevelId": "L4",
+            "status": "blocked-geometry",
+            "insulationConfirmed": true,
+            "axisOverlapM": null,
+            "candidatePointM": null
+          }
+        ],
+        "objects": [
+          {
+            "objectNumber": 1,
+            "kind": "duct",
+            "id": "D1",
+            "level": "L1",
+            "lo": [
+              0,
+              0,
+              3
+            ],
+            "hi": [
+              3,
+              0.4,
+              3.4
+            ]
+          },
+          {
+            "objectNumber": 2,
+            "kind": "structure",
+            "id": "B1",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              3.6
+            ],
+            "hi": [
+              2,
+              1,
+              4.1
+            ]
+          },
+          {
+            "objectNumber": 3,
+            "kind": "structure",
+            "id": "B2",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              7.6
+            ],
+            "hi": [
+              2,
+              1,
+              8.1
+            ]
+          },
+          {
+            "objectNumber": 4,
+            "kind": "structure",
+            "id": "B3",
+            "level": "L3",
+            "lo": [
+              1,
+              -1,
+              11.4
+            ],
+            "hi": [
+              2,
+              1,
+              11.9
+            ]
+          },
+          {
+            "objectNumber": 5,
+            "kind": "structure",
+            "id": "B4",
+            "level": "L4",
+            "lo": null,
+            "hi": null
+          }
+        ]
+      },
+      {
+        "sheetId": "duct-structure-floor-2",
+        "levelId": "L2",
+        "pairCount": 4,
+        "plottedObjects": 4,
+        "unplottedObjects": [
+          {
+            "kind": "structure",
+            "id": "B4",
+            "levelId": "L4"
+          }
+        ],
+        "candidateCount": 0,
+        "blockedPairCount": 1,
+        "pairs": [
+          {
+            "pairNumber": 1,
+            "ductId": "D2",
+            "structureId": "B1",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -2.9000000000000004,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 2,
+            "ductId": "D2",
+            "structureId": "B2",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -0.1999999999999993,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 3,
+            "ductId": "D2",
+            "structureId": "B3",
+            "structureLevelId": "L3",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -4,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 4,
+            "ductId": "D2",
+            "structureId": "B4",
+            "structureLevelId": "L4",
+            "status": "blocked-geometry",
+            "insulationConfirmed": true,
+            "axisOverlapM": null,
+            "candidatePointM": null
+          }
+        ],
+        "objects": [
+          {
+            "objectNumber": 1,
+            "kind": "duct",
+            "id": "D2",
+            "level": "L2",
+            "lo": [
+              0,
+              0,
+              7
+            ],
+            "hi": [
+              3,
+              0.4,
+              7.4
+            ]
+          },
+          {
+            "objectNumber": 2,
+            "kind": "structure",
+            "id": "B1",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              3.6
+            ],
+            "hi": [
+              2,
+              1,
+              4.1
+            ]
+          },
+          {
+            "objectNumber": 3,
+            "kind": "structure",
+            "id": "B2",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              7.6
+            ],
+            "hi": [
+              2,
+              1,
+              8.1
+            ]
+          },
+          {
+            "objectNumber": 4,
+            "kind": "structure",
+            "id": "B3",
+            "level": "L3",
+            "lo": [
+              1,
+              -1,
+              11.4
+            ],
+            "hi": [
+              2,
+              1,
+              11.9
+            ]
+          },
+          {
+            "objectNumber": 5,
+            "kind": "structure",
+            "id": "B4",
+            "level": "L4",
+            "lo": null,
+            "hi": null
+          }
+        ]
+      },
+      {
+        "sheetId": "duct-structure-floor-3",
+        "levelId": "L3",
+        "pairCount": 4,
+        "plottedObjects": 4,
+        "unplottedObjects": [
+          {
+            "kind": "structure",
+            "id": "B4",
+            "levelId": "L4"
+          }
+        ],
+        "candidateCount": 1,
+        "blockedPairCount": 1,
+        "pairs": [
+          {
+            "pairNumber": 1,
+            "ductId": "D3",
+            "structureId": "B1",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -6.9,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 2,
+            "ductId": "D3",
+            "structureId": "B2",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -2.9000000000000004,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 3,
+            "ductId": "D3",
+            "structureId": "B3",
+            "structureLevelId": "L3",
+            "status": "potential-contact-or-overlap",
+            "insulationConfirmed": true,
+            "axisOverlapM": 0,
+            "candidatePointM": [
+              1.5,
+              0.2,
+              11.4
+            ]
+          },
+          {
+            "pairNumber": 4,
+            "ductId": "D3",
+            "structureId": "B4",
+            "structureLevelId": "L4",
+            "status": "blocked-geometry",
+            "insulationConfirmed": true,
+            "axisOverlapM": null,
+            "candidatePointM": null
+          }
+        ],
+        "objects": [
+          {
+            "objectNumber": 1,
+            "kind": "duct",
+            "id": "D3",
+            "level": "L3",
+            "lo": [
+              0,
+              0,
+              11
+            ],
+            "hi": [
+              3,
+              0.4,
+              11.4
+            ]
+          },
+          {
+            "objectNumber": 2,
+            "kind": "structure",
+            "id": "B1",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              3.6
+            ],
+            "hi": [
+              2,
+              1,
+              4.1
+            ]
+          },
+          {
+            "objectNumber": 3,
+            "kind": "structure",
+            "id": "B2",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              7.6
+            ],
+            "hi": [
+              2,
+              1,
+              8.1
+            ]
+          },
+          {
+            "objectNumber": 4,
+            "kind": "structure",
+            "id": "B3",
+            "level": "L3",
+            "lo": [
+              1,
+              -1,
+              11.4
+            ],
+            "hi": [
+              2,
+              1,
+              11.9
+            ]
+          },
+          {
+            "objectNumber": 5,
+            "kind": "structure",
+            "id": "B4",
+            "level": "L4",
+            "lo": null,
+            "hi": null
+          }
+        ]
+      },
+      {
+        "sheetId": "duct-structure-floor-4",
+        "levelId": "L4",
+        "pairCount": 4,
+        "plottedObjects": 4,
+        "unplottedObjects": [
+          {
+            "kind": "structure",
+            "id": "B4",
+            "levelId": "L4"
+          }
+        ],
+        "candidateCount": 0,
+        "blockedPairCount": 1,
+        "pairs": [
+          {
+            "pairNumber": 1,
+            "ductId": "D4",
+            "structureId": "B1",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -10.9,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 2,
+            "ductId": "D4",
+            "structureId": "B2",
+            "structureLevelId": "L2",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -6.9,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 3,
+            "ductId": "D4",
+            "structureId": "B3",
+            "structureLevelId": "L3",
+            "status": "separated-outer-bound",
+            "insulationConfirmed": true,
+            "axisOverlapM": -3.0999999999999996,
+            "candidatePointM": null
+          },
+          {
+            "pairNumber": 4,
+            "ductId": "D4",
+            "structureId": "B4",
+            "structureLevelId": "L4",
+            "status": "blocked-geometry",
+            "insulationConfirmed": true,
+            "axisOverlapM": null,
+            "candidatePointM": null
+          }
+        ],
+        "objects": [
+          {
+            "objectNumber": 1,
+            "kind": "duct",
+            "id": "D4",
+            "level": "L4",
+            "lo": [
+              0,
+              0,
+              15
+            ],
+            "hi": [
+              3,
+              0.4,
+              15.4
+            ]
+          },
+          {
+            "objectNumber": 2,
+            "kind": "structure",
+            "id": "B1",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              3.6
+            ],
+            "hi": [
+              2,
+              1,
+              4.1
+            ]
+          },
+          {
+            "objectNumber": 3,
+            "kind": "structure",
+            "id": "B2",
+            "level": "L2",
+            "lo": [
+              1,
+              -1,
+              7.6
+            ],
+            "hi": [
+              2,
+              1,
+              8.1
+            ]
+          },
+          {
+            "objectNumber": 4,
+            "kind": "structure",
+            "id": "B3",
+            "level": "L3",
+            "lo": [
+              1,
+              -1,
+              11.4
+            ],
+            "hi": [
+              2,
+              1,
+              11.9
+            ]
+          },
+          {
+            "objectNumber": 5,
+            "kind": "structure",
+            "id": "B4",
+            "level": "L4",
+            "lo": null,
+            "hi": null
+          }
+        ]
+      }
+    ],
+    "unpairedDuctIds": [],
+    "limitations": [
+      "Grouped by duct level, not by actual cut plane; overlapping projections can be ambiguous.",
+      "Only paired straight duct and authored structure outer bounds; unpaired duct geometry and other disciplines not plotted.",
+      "No exact clash, installation, construction or acceptance."
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  },
+  "empty": {
+    "association": {
+      "projectSHA256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "ductStructureInputSHA256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "coverage": {
+      "ducts": 4,
+      "structures": 0,
+      "expectedPairs": 0,
+      "geometryCompared": 0,
+      "blockedGeometry": 0,
+      "insulationUnconfirmed": 0,
+      "potentialPairs": 0,
+      "ductsWithoutObstacles": [
+        "D1",
+        "D2",
+        "D3",
+        "D4"
+      ]
+    },
+    "floors": [
+      {
+        "sheetId": "duct-structure-floor-1",
+        "levelId": "L1",
+        "pairCount": 0,
+        "plottedObjects": 0,
+        "unplottedObjects": [],
+        "candidateCount": 0,
+        "blockedPairCount": 0,
+        "pairs": [],
+        "objects": []
+      },
+      {
+        "sheetId": "duct-structure-floor-2",
+        "levelId": "L2",
+        "pairCount": 0,
+        "plottedObjects": 0,
+        "unplottedObjects": [],
+        "candidateCount": 0,
+        "blockedPairCount": 0,
+        "pairs": [],
+        "objects": []
+      },
+      {
+        "sheetId": "duct-structure-floor-3",
+        "levelId": "L3",
+        "pairCount": 0,
+        "plottedObjects": 0,
+        "unplottedObjects": [],
+        "candidateCount": 0,
+        "blockedPairCount": 0,
+        "pairs": [],
+        "objects": []
+      },
+      {
+        "sheetId": "duct-structure-floor-4",
+        "levelId": "L4",
+        "pairCount": 0,
+        "plottedObjects": 0,
+        "unplottedObjects": [],
+        "candidateCount": 0,
+        "blockedPairCount": 0,
+        "pairs": [],
+        "objects": []
+      }
+    ],
+    "unpairedDuctIds": [
+      "D1",
+      "D2",
+      "D3",
+      "D4"
+    ],
+    "limitations": [
+      "Grouped by duct level, not by actual cut plane; overlapping projections can be ambiguous.",
+      "Only paired straight duct and authored structure outer bounds; unpaired duct geometry and other disciplines not plotted.",
+      "No exact clash, installation, construction or acceptance."
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
