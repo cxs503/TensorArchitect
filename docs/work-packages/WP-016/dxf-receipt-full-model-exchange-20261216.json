@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-16",
+  "scope": "public synthetic WP-007/016 REQ-003/004/006/029 SCN-003/006; receipt verification only",
+  "base": "dbe90469b5c4d3fc9ab13bf0bc5a3adeb1c10981",
+  "baseCI": 49721541844,
+  "archive": {
+    "id": 16963814981,
+    "sha256": "d01b3f3573aacf6dcb19bb8f5910bb275dd97281dfe1d5bde5aca3a83c85efd6",
+    "sourceZipCRC": "passed",
+    "nativeGit": "DNS failure exit 128; isolated source archive, not full worktree",
+    "matchingBaselineBlobs": 6
+  },
+  "executed": {
+    "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_reviewed*delivery.py'",
+    "before": {
+      "passed": 4,
+      "failed": 1,
+      "seconds": 9.15,
+      "failure": "AssertionError: 'Receipt full-model CSV disagrees with model' not found in '' (repinned changed objects.csv accepted)"
+    },
+    "after": {
+      "passed": 5,
+      "failed": 0,
+      "seconds": 13.639
+    },
+    "planCheck": "passed; prChecked false",
+    "planRenderCheck": "passed"
+  },
+  "newNegativeCases": [
+    "objects.csv object ID altered and manifest digest repinned",
+    "quantities.csv object ID altered and manifest digest repinned",
+    "valid native IFC from different model revision and manifest digest repinned"
+  ],
+  "restoredReceiptVerified": true,
+  "historicalNegatives": "Refresh all three full-model exchange outputs for retained-node and level-label mutations so existing chain assertions remain independent; restore original outputs and chain passes.",
+  "existingSynthetic": {
+    "floors": 2,
+    "entities": 12,
+    "actualDXFs": 8,
+    "independentScalarChecks": 42,
+    "maxAbsoluteError": 6.734977747424754e-11,
+    "hashedFiles": 23
+  },
+  "testedBlobs": {
+    "scripts/project-acceptance/reviewed-floor-delivery.mjs": "9692466f494b1f44ece5ba4be1bfb5f39ba818b4",
+    "tests/project-acceptance/test_dxf_reviewed_floor_delivery.py": "a6d55155e826c545ca6ef9ad7f2b22c62ead4a3d"
+  },
+  "limits": [
+    "CSV exact current exporter; historical engine/format changes require pinned original runtime",
+    "IFC native parsed STEP graph validation reused; no independent OCC validation or arbitrary third-party IFC acceptance",
+    "No DXF semantic revalidation, existing-floor replacement, real project approval, or production deployment"
+  ]
+}
