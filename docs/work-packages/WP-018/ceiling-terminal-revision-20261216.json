@@ -1,0 +1,11 @@
+{
+  "scope": "Public synthetic, fixed two-level four-room selected finish and mechanical terminal scope; no whole-project or professional acceptance.",
+  "base": "82795e4ed119bc0fa436d2be17856e965d4f25c2",
+  "command": "node --test tests/mep-layout/authored-ceiling-terminal.test.mjs",
+  "baselineFailure": "1/2 passed; recalculateAuthoredCeilingTerminalRevision is not a function",
+  "modified": "2/2 passed in 4.794 seconds (Node 22.16.0, ezdxf 1.4.4)",
+  "independentReference": {"openingWidthM": 0.6, "terminalWidthM": 0.4, "translationM": 0.25, "initialEdgeGapM": 0.1, "revisedEdgeGapM": -0.15},
+  "observed": {"currentRevision": 5, "previousGapM": 0.09999999999999609, "currentGapM": -0.1500000000000048, "changedRoomIds": ["F1-R0"], "previousCoordinatedSelectedFinishTotalCNY": 7379.2, "currentCoordinatedSelectedFinishTotalCNY": null, "knownSubtotalDeltaCNY": 0, "coordinatedDeltaCNY": null, "ceilingNetDeltaM2": 0, "regeneratedDXF": 2, "editedRevisionDXFAuditSaveReopen": true},
+  "negatives": ["wrong previous input digest", "changed price basis", "stale current model revision binding"],
+  "limits": "Fixed selected inputs other than model geometry/revision; compared fields do not constitute all dependency changes. Existing terminal and duct kernels reused. DXF programmatic save/reopen, not commercial CAD receiving. Local archive from successful PR 423, 13 relevant baseline blobs matched current main; not full checkout. Exact new PR CI and integration pending. Main CI 49781942237 failed unrelated drainage fixture (2721/2722)."
+}

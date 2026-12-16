@@ -50,3 +50,24 @@ export async function coordinateAuthoredCeilingTerminals(raw){
  const table=csv([['modelSHA256','level','space','equipment','opening','gross_m2','deduction_m2','net_m2','known_ceiling_amount','scope_clear'],...levels.flatMap(l=>l.rooms.map(r=>[manifest.projectSHA256,l.levelId,r.spaceId,r.terminal?.equipmentId,r.terminal?.openingId,r.ceilingGrossM2,r.ceilingDeductionM2,r.ceilingNetM2,r.ceilingAmount,r.scopeClear]))]);
  files.push({name:'ceiling-quantities.csv',mime:'text/csv',content:table,sha256:await sha256(table)});return {manifest,files};
 }
+
+/** Re-execute two native model revisions for the same explicit ceiling/terminal scope.
+ * Candidate quantities remain separate from coordinated totals; a failed clearance
+ * cannot turn an unknown coordinated price into zero. Returns the new editable drawings. */
+export async function recalculateAuthoredCeilingTerminalRevision(raw){
+ checkJSON(raw);const input=structuredClone(raw);plain(input,['previous','current','expectedPreviousInputsSHA256'],'ceiling terminal revision');
+ const {previous,current}=input;need(previous&&current,'two explicit coordination inputs required');
+ need(await hashJSON(previous)===input.expectedPreviousInputsSHA256,'previous input digest mismatch');
+ need(previous.project.id===current.project.id&&current.project.revision===previous.project.revision+1,'same project and next revision required');
+ // Restrict comparison to an identical scope, prices and clearance conditions. Only
+ // model geometry may change; option digests/revisions must be independently rebound.
+ const scope=x=>{const o=structuredClone(x.finishOptions);delete o.expectedProjectSHA256;delete o.expectedRevision;for(const p of o.pairs)for(const r of p.rooms){delete r.expectedProjectSHA256;delete r.expectedRevision;}return {finishOptions:o,routes:x.routes,terminals:x.terminals};};
+ need(await hashJSON(scope(previous))===await hashJSON(scope(current)),'fixed selection and measurement conditions required');
+ const before=await coordinateAuthoredCeilingTerminals(previous),after=await coordinateAuthoredCeilingTerminals(current),a=before.manifest,b=after.manifest;
+ const snapshot=r=>({scopeClear:r.scopeClear,issues:r.issues,ceilingGrossM2:r.ceilingGrossM2,ceilingDeductionM2:r.ceilingDeductionM2,ceilingNetM2:r.ceilingNetM2,ceilingAmount:r.ceilingAmount,terminalId:r.terminal?.equipmentId??null,terminalStatus:r.terminal?.status??null,minimumEdgeGapM:r.terminal?.minimumEdgeGapM??null,terminalLocalMinM:r.terminal?.geometryLocalMinM??null,terminalLocalMaxM:r.terminal?.geometryLocalMaxM??null,obstacles:r.terminal?.obstacles??[]});
+ const byRoom=m=>new Map(m.levels.flatMap(l=>l.rooms.map(r=>[key(l.levelId,r.spaceId),r]))),old=byRoom(a),next=byRoom(b);need(old.size===next.size&&[...old.keys()].every(k=>next.has(k)),'selected room/level identity changed');
+ const delta=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)?y-x:null,rooms=[];
+ for(const [k,r] of old){const s=next.get(k),x=snapshot(r),y=snapshot(s);rooms.push({levelId:r.levelId,spaceId:r.spaceId,before:x,after:y,changed:await hashJSON(x)!==await hashJSON(y),ceilingNetDeltaM2:delta(x.ceilingNetM2,y.ceilingNetM2),ceilingAmountDelta:delta(x.ceilingAmount,y.ceilingAmount)});}
+ const revision={projectId:b.projectId,previousRevision:a.projectRevision,currentRevision:b.projectRevision,previousProjectSHA256:a.projectSHA256,currentProjectSHA256:b.projectSHA256,previousInputsSHA256:a.inputsSHA256,currentInputsSHA256:b.inputsSHA256,previousCoordinatedSelectedFinishTotal:a.coordinatedSelectedFinishTotal,currentCoordinatedSelectedFinishTotal:b.coordinatedSelectedFinishTotal,coordinatedSelectedFinishDelta:delta(a.coordinatedSelectedFinishTotal,b.coordinatedSelectedFinishTotal),knownSubtotalDelta:delta(a.knownSubtotal,b.knownSubtotal),rooms,previousFiles:before.files.map(({name,sha256})=>({name,sha256})),currentFiles:after.files.map(({name,sha256})=>({name,sha256})),wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,scope:'Fixed selected rooms, rates, clearances and terminal bindings; reported changes cover compared coordination fields, not all model or discipline dependencies.'};
+ const content=json(revision);return {revision,manifest:b,files:[...after.files,{name:'ceiling-terminal-revision.json',mime:'application/json',content,sha256:await sha256(content)}]};
+}
