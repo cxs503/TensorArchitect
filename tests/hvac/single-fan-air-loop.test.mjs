@@ -238,6 +238,20 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
  const input={loopInput:raw,mixerObjectId:'mixer',connections},y=await buildSharedTreeEquipmentInterfaces(input);
  assert.equal(y.idealPressureConserved,true);assert.equal(y.geometry.allCenterlinesConnected,true);assert.equal(y.geometry.pressureComplete,false);assert.equal(y.readyForConstruction,false);
  for(const [i,c] of y.geometry.interfaces.entries()){assert.ok(Math.abs(c.lengthM-Math.abs(connections[i].to.pointM[0]-connections[i].from.pointM[0]))<1e-10);assert.ok(Math.abs(c.segments[0].innerAreaM2-.0504)<1e-12);}
+
+ // Source-bound physical clear aperture diagnostic: the original first path lies too close to the box edge.
+ const ports=y.geometry.interfaces.flatMap(c=>['from','to'].map(side=>{
+  const objectId=side==='from'?c.fromObjectId:c.toObjectId,s=side==='from'?c.segments[0]:c.segments.at(-1);
+  return {interfaceId:c.id,side,objectContextSHA256:y.geometry.equipment.find(e=>e.objectId===objectId).objectContextSHA256,ductContextSHA256:s.contextSHA256,opening:{section:'rectangle',widthM:.28,heightM:.18,normalM:[side==='from'?1:-1,0,0],widthAxisM:[0,1,0],ductWidthAxisM:[0,1,0],source:S}};
+ }));
+ const portInput={interfaceInput:input,interfaceInputSHA256:await hashJSON(input),ports},portFit=await buildSharedTreePortFit(portInput);
+ assert.equal(portFit.coverage.expectedPorts,12);assert.equal(portFit.coverage.fitCount,10);assert.equal(portFit.coverage.requiresCorrection,2);assert.equal(portFit.readyForConstruction,false);
+ assert.ok(portFit.rows[0].issues.includes('opening-outside-face'));assert.ok(Math.abs(portFit.rows[0].openingAreaM2-.0504)<1e-12);
+ const revisedPort=structuredClone(portInput);revisedPort.ports[2].opening.widthM=.4;assert.equal((await buildSharedTreePortFit(revisedPort)).coverage.fitCount,9);
+ const missingPort=structuredClone(portInput);missingPort.ports.pop();assert.equal((await buildSharedTreePortFit(missingPort)).coverage.blocked,1);
+ const stalePort=structuredClone(portInput);stalePort.ports[2].objectContextSHA256='stale';assert.equal((await buildSharedTreePortFit(stalePort)).coverage.blocked,1);
+ const portTable=await buildSharedTreePortFitSchedule(portInput,portFit);assert.equal(portTable.rowCount,12);
+ const forgedPort=structuredClone(portFit);forgedPort.rows[0].status='clear-opening-fit';await assert.rejects(()=>buildSharedTreePortFitSchedule(portInput,forgedPort),/stale or altered/);
  const missing=structuredClone(input);missing.connections.pop();assert.equal((await buildSharedTreeEquipmentInterfaces(missing)).geometry.allCenterlinesConnected,false);
  const stale=structuredClone(input);stale.connections[0].ducts[0].objectContextSHA256='stale';await assert.rejects(()=>buildSharedTreeEquipmentInterfaces(stale),/stale connector/);
  const reverse=structuredClone(input);reverse.connections[0].ducts[0].direction='end-to-start';assert.equal((await buildSharedTreeEquipmentInterfaces(reverse)).geometry.allCenterlinesConnected,false);
@@ -290,3 +304,5 @@ test('shared-tree six AHU centerlines use actual loop endpoint roles and current
 import {buildSharedTreeConnectorThermal} from '../../dist/core/hvac/air-loop-connector-pressure.js';
 
 import {buildRoomConditionConnectorHandoff,buildRoomConditionConnectorSchedules,verifyRoomConditionConnectorHandoff} from '../../dist/core/hvac/room-condition-connector-handoff.js';
+
+import {buildSharedTreePortFit,buildSharedTreePortFitSchedule} from '../../dist/core/hvac/equipment-port-fit.js';
