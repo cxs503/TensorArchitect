@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-17",
+  "claim": 7785758207,
+  "base": "59ada358ce6597ed5a64d7b7d4a6cc66746d9537",
+  "scope": "Public synthetic joint finish ledger; candidate selected scope only",
+  "priorExecution": {
+    "pr": 439,
+    "run": 49891218391,
+    "verifyJob": 153753038087,
+    "actual": "183 DXF tests passed; test_actual_shared_wall_door_and_roundtrip ok; 74 independent scalars; prior 824 CNY assertion executed",
+    "mainRun": 49901937170
+  },
+  "newExecution": {
+    "isolatedProductionFunctionChecks": 20,
+    "fixture": "two rooms, synthetic line amounts; not CAD or new end-to-end",
+    "delta": 823.9999999999995,
+    "perRoomExpectedDelta": 412,
+    "fullCAD": "pending exact CI",
+    "localWorktree": "Git DNS failure; fixed remote blob reads; no local full plan check"
+  },
+  "limitations": [
+    "two fixed rooms and shared door only",
+    "known subtotal is not coordinated amount",
+    "no project budget or approval"
+  ]
+}

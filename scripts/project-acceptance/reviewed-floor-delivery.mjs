@@ -8,6 +8,7 @@ import {listBimObjects,bimQuantities,exportBimScheduleCSV,exportBimQuantitiesCSV
 import {importBIMIFC} from '../../dist/core/bim-exchange.js';
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {measureAuthoredCombinedRoomFinishBudget,measureAuthoredJointCombinedRoomFinishBudget} from '../../dist/core/interiors/authored-room-finish-bridge.js';
+import {jointFinishRevisionLedger} from '../../dist/core/cost/joint-finish-revision-ledger.js';
 const require=(condition,message)=>{if(!condition)throw new Error(message);};
 const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const flat=name=>typeof name==='string'&&path.basename(name)===name;
@@ -258,7 +259,7 @@ async function verifyJointFinishRevision(oldDir,oldSHA,newDir,newSHA,oldOptions,
   require(previous.levelId===level&&current.levelId===level&&previous.currency===current.currency,'Joint finish level or currency changed');
   const quantities=current.quantities.map(q=>{const p=previous.quantities.find(x=>x.role===q.role&&x.unit===q.unit);require(p&&Number.isFinite(p.areaM2)&&Number.isFinite(q.areaM2),'Invalid joint quantity');return {role:q.role,unit:q.unit,before:p.areaM2,after:q.areaM2,delta:q.areaM2-p.areaM2};});
   const x=previous.coordinatedSelectedScopeTotal,y=current.coordinatedSelectedScopeTotal;
-  return {...receipt,jointFinishRevision:{previousOptionsSHA256:oldOptionsSHA,currentOptionsSHA256:newOptionsSHA,scopeObjectIds:[...scopeObjectIds],quantities,previous,current,selectedScopePriceDelta:x===null||y===null?null:y-x,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false}};
+  return {...receipt,jointFinishRevision:{previousOptionsSHA256:oldOptionsSHA,currentOptionsSHA256:newOptionsSHA,scopeObjectIds:[...scopeObjectIds],quantities,ledger:jointFinishRevisionLedger(previous,current,ids),previous,current,selectedScopePriceDelta:x===null||y===null?null:y-x,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false}};
 }
 
 const args=process.argv.slice(2);
