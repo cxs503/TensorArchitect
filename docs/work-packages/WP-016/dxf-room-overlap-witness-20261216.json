@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-16",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7775318386",
+  "baseSHA": "1eae2883d17bc2a588d62901faac6b48909c82ad",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-003",
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "classification": "New public synthetic implementation, not historical recovery.",
+  "sourceArtifact": {
+    "id": 17008788152,
+    "sha256": "091af760174ddf89f33cd6e2d900e77125835ca1073d50cdf761704392a3d8f5",
+    "innerSourceSHA256": "facfe41af91c95fca6fe72c889ca0ec7b3b4bff10373f9267e490967b3c65180",
+    "innerCRC": "pass",
+    "nativeGit": "DNS exit 128",
+    "checkout": "isolated extracted source, not full exact main worktree"
+  },
+  "baseBlobChecks": {
+    "scripts/project-acceptance/dxf-room-area-evidence.py": "810d6ecf8c2eb58f2f196630b26c2f1ef54c477a",
+    "tests/project-acceptance/test_dxf_room_area_evidence.py": "33d7ed3143bef55f79b2ad1816420d440ce8cf54",
+    "scripts/project-acceptance/dxf-room-label-review.py": "82ff3e817161276a66ecac8f4c5223c613fb8b7e",
+    "scripts/project-acceptance/dxf-boundary-candidates.py": "5c25e105382eacee851aacc1385404e5bdf56742",
+    "scripts/project-acceptance/dxf-spatial-candidates.py": "e067f01efd2c910f01f930d07ea8ec4b7c8e0586",
+    "scripts/project-acceptance/dxf-instance-intake.py": "2523e7cb006c60962d7bb4a067ca2fae764041b0",
+    "scripts/project-acceptance/dxf-area-conflict-atlas.py": "c4786a1195940725c06f76c215fc6158461d923a"
+  },
+  "authoredBlobs": {
+    "scripts/project-acceptance/dxf-room-area-evidence.py": {
+      "sha": "7358a5d52c0cec13ad6212a49ec45ad45ec4958d",
+      "bytes": 17135
+    },
+    "tests/project-acceptance/test_dxf_room_area_evidence.py": {
+      "sha": "76237de9d004241f312be1d8be6e37368aa18a3b",
+      "bytes": 16642
+    }
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "ezdxf": "1.4.4",
+    "shapely": "2.1.2",
+    "node": "22.16.0"
+  },
+  "commands": [
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_area_evidence.py' -v",
+      "before": {
+        "passed": 10,
+        "error": "KeyError: roomOverlapConflicts",
+        "seconds": 1.381
+      },
+      "after": {
+        "passed": 11,
+        "seconds": 1.426
+      }
+    },
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_label_review.py' -q",
+      "passed": 6
+    },
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_boundary_candidates.py' -q",
+      "passed": 12
+    },
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_spatial_candidates.py' -q",
+      "passed": 7
+    },
+    {
+      "command": "python -m unittest discover -s tests/project-acceptance -p 'test_dxf_room_wall_opening_review.py' -q",
+      "passed": 5
+    },
+    {
+      "command": "npm run plan:check",
+      "result": "pass, manifest only"
+    },
+    {
+      "command": "npm run plan:render -- --check",
+      "result": "pass"
+    }
+  ],
+  "independentReference": {
+    "roomCount": 4,
+    "levelCount": 2,
+    "overlapBeforeM2": 40,
+    "formula": "7*6-2 holes",
+    "boundsUVMetres": [
+      1,
+      0,
+      8,
+      6
+    ],
+    "overlapAfterM2": 0,
+    "otherLevelUnaffected": 2,
+    "consistentBefore": 2,
+    "consistentAfter": 4,
+    "restoredContactLengthM": [
+      6,
+      6
+    ],
+    "binaryDXFReopenAudit": "pass",
+    "staleManifest": "rejected"
+  },
+  "limits": [
+    "Existing overlap threshold unchanged. Conflict IDs are report-local, not stable project IDs. Source segment intervals are original selection intervals; clipped witness geometry is separate.",
+    "No inferred wall, opening, physical connectivity or new BIM room. No commercial CAD receiving or real commission approval.",
+    "Existing test_dxf*.py discovery unchanged; exact PR and main CI required. Main 49816568650 verify failed; not repaired by this scope."
+  ],
+  "candidateOnly": true,
+  "intakeReady": false,
+  "engineeringApproved": false
+}
