@@ -66,6 +66,24 @@ const p=createBimProject({id:'PUBLIC-TWO-FLOORS',floorCount:2});p.spaces=[];p.wa
             manifest=json.loads((out/'source-map.json').read_text());model=json.loads((out/'model.json').read_text());self.assertEqual(len(manifest['mapping']),12);self.assertEqual(model['revision'],base['revision']+1);self.assertFalse(manifest['engineeringApproved']);self.assertTrue(all(isinstance(o['sourceOmissions'],list) and o['unselectedBoundaryGeometry'] for o in manifest['omissions']))
             self.assertNotIn('drawingOmissions',manifest)
             for f in manifest['files']:self.assertEqual(sha(out/f['name']),f['sha256'])
+            # Independent receipt check on real output bytes, with externally pinned map.
+            map_hash=sha(out/'source-map.json')
+            def verify(digest=map_hash):
+                return subprocess.run(['node',str(CLI),'--verify',str(out),digest],cwd=ROOT,capture_output=True,text=True)
+            self.assertEqual(json.loads(result.stdout)['sourceMapSHA256'],map_hash)
+            good=verify();self.assertEqual(good.returncode,0,good.stderr)
+            self.assertTrue(json.loads(good.stdout)['receiptVerified'])
+            self.assertNotEqual(verify('0'*64).returncode,0)
+            payload=out/'model.ifc';original=payload.read_bytes()
+            payload.write_bytes(original+b'\n');self.assertIn('Receipt file SHA256 mismatch',verify().stderr);payload.write_bytes(original)
+            extra=out/'unexpected.txt';extra.write_text('synthetic');self.assertIn('Receipt file set mismatch',verify().stderr);extra.unlink()
+            payload.unlink();self.assertIn('Receipt file set mismatch',verify().stderr);payload.write_bytes(original)
+            original_map=(out/'source-map.json').read_bytes()
+            bad=json.loads(original_map);bad['mapping'][0]['levelId']='WRONG';(out/'source-map.json').write_text(json.dumps(bad))
+            self.assertIn('Receipt source-object mapping mismatch',verify(sha(out/'source-map.json')).stderr)
+            (out/'source-map.json').write_bytes(original_map);self.assertEqual(verify().returncode,0)
+            self.assertNotEqual(run(out).returncode,0);self.assertEqual(sha(out/'source-map.json'),map_hash)
+            print('Independent receipt: actual map/file digest, missing/extra/tampered payload and wrong-level mapping refused; restored receipt verified')
             q=json.loads((out/'admitted-quantities.json').read_text());rows={x['id']:x for x in q['rows']}
             maximum=0.;checks=0
             def close(a,b):
@@ -229,6 +247,17 @@ const [model,ifc,out,dxf]=process.argv.slice(1);const p=normalizeBuildingProject
             staged_q=json.loads((staged_out/'admitted-quantities.json').read_text());self.assertEqual({x['id'] for x in staged_q['rows']},new_ids)
             full_ids=json.loads(node("""import fs from 'node:fs';import {importBIMIFC} from './dist/core/bim-exchange.js';import {listBimObjects} from './dist/core/bim-model.js';const r=importBIMIFC(fs.readFileSync(process.argv[1],'utf8'));if(r.validation.status!=='passed')throw Error('IFC receiving failed');console.log(JSON.stringify(listBimObjects(r.project).map(o=>o.id)));""",staged_out/'model.ifc'))
             self.assertEqual(set(full_ids),old_ids|new_ids)
+            # A later package must not advertise the earlier six objects as newly admitted.
+            stage_hash=sha(staged_out/'source-map.json')
+            def stage_verify(digest=stage_hash):
+                return subprocess.run(['node',str(CLI),'--verify',str(staged_out),digest],cwd=ROOT,capture_output=True,text=True)
+            v=stage_verify();self.assertEqual(v.returncode,0,v.stderr);self.assertEqual(json.loads(v.stdout)['objects'],6)
+            original_stage=(staged_out/'source-map.json').read_bytes()
+            bad_stage=json.loads(original_stage);bad_stage['floorCoverage'][1]['admittedObjectIds']=sorted(old_ids)
+            (staged_out/'source-map.json').write_text(json.dumps(bad_stage))
+            self.assertIn('Receipt floor object coverage mismatch',stage_verify(sha(staged_out/'source-map.json')).stderr)
+            (staged_out/'source-map.json').write_bytes(original_stage);self.assertEqual(stage_verify().returncode,0)
+            print('Staged receipt: six newly bound vs six retained; falsely claiming prior objects as newly admitted refused')
             for sheet in json.loads((staged_out/'BIM-drawings-index.json').read_text())['sheets']:
                 self.assertFalse(ezdxf.readfile(staged_out/sheet['dxf']).audit().errors)
             self.assertEqual(sha(previous),isolated_map['modelSHA256'])
