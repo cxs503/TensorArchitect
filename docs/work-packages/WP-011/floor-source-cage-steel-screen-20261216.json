@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-16",
+  "claim": "7766568054",
+  "scope": "Public synthetic original-source uniform pitch conditional ideal transverse steel screening; not code resistance or approval",
+  "base": "4ed44f22dc4a20b225af0ae136d25b5abe74eec7",
+  "previousHead": "186328ed6d9722d074e9c4e4428d00c73e1b309a",
+  "previousCI": {
+    "prRun": 49759073931,
+    "result": "success",
+    "requiredJobsPassed": 5,
+    "mainRun": 49757591792,
+    "mainResult": "success"
+  },
+  "sourceArchive": {
+    "artifactId": 16981151429,
+    "sha256": "ec52bbd5d03dd403d5eeda292fc889fda0bb670ed2dd1948e0fd721c69ab6111",
+    "sha256Matched": true,
+    "matchedDependencyBlobs": {
+      "screen": "22641f53929df87ae7ed3dd5f09640cbd547a093",
+      "floorFrame": "74df201039e1c6bc8438cee23523e80422652a53",
+      "cage": "82e71b5d6ccb4c1166f61f5c5bd1e9763804419b"
+    }
+  },
+  "actualNativeChecks": {
+    "node": "v22.16.0",
+    "baseline": "3/3 prior specialist tests passed",
+    "newTargeted": "1/1 passed",
+    "fullSpecialist": "node --test tests/structural/rc-floor-source-bar-reference.test.mjs: 4/4 passed",
+    "planCheck": "npm run plan:check passed (not PR checked)",
+    "planRender": "npm run plan:render -- --check passed",
+    "nativeGit": "git ls-remote failed DNS exit 128; source archive and normal authorized connector used",
+    "rootSuite": "not run locally; require exact new CI",
+    "cad": "actual geometry DXF output generated; independent CAD reader not rerun in this increment; prior receipt retained"
+  },
+  "sourceBlob": "6b4994e97db8741d02cb5a94cade5bb9f93395cf",
+  "testBlob": "4ccf433dddeb0842e27fbdf04ed617ce0fda46bc",
+  "sourceBytes": 24400,
+  "testBytes": 22716,
+  "results": [
+    {
+      "revision": 1,
+      "spanM": 4,
+      "endpointCount": 4,
+      "maxUtilization": 0.05645504772683891,
+      "independentMaxUtilization": 0.05645504772683891,
+      "weakUtilization": 11291.009545367782,
+      "ringCount": 21,
+      "nominalMassKg": 49.502683512935185,
+      "files": 6,
+      "bindingSHA256": "78b8b860776638f27edd920036c1fc8828f9862458836871f9ad9edc9429d90e"
+    },
+    {
+      "revision": 2,
+      "spanM": 5,
+      "endpointCount": 4,
+      "maxUtilization": 0.06936220292573507,
+      "independentMaxUtilization": 0.06936220292573507,
+      "weakUtilization": 13872.440585147013,
+      "ringCount": 26,
+      "nominalMassKg": 44.47449562121209,
+      "files": 6,
+      "bindingSHA256": "65bdc35d85b3cf58da53edba9c71c919a4a6d4e75827e45af08491259652e7f5"
+    }
+  ],
+  "verification": {
+    "coverage": "13 source identities; one explicitly assigned split B2 per revision; 4 simultaneous combination endpoint witnesses, no mixed extrema",
+    "reference": "independent nominal ring/straight mass and signed-leg formula, same frame endpoint vectors and source-axis mapping",
+    "geometry": "screen station layout matches produced cage; 8 mm ideal rings, 200 mm supplied maximum pitch",
+    "negative": "weak effective steel stress 0.001 MPa blocks all member geometry and schedule; missing screen blocks; prior revision rejected",
+    "version": "source action, screening, geometry and schedule hashes; two DXFs per version linked by separate screening receipt"
+  },
+  "limitations": [
+    "Supplied effective cell area, lever arms, truss angle and steel stress are hypothetical independent inputs, not verified code capacity or derived from host geometry.",
+    "Uniform pitch, affine actions, constant ideal model, at most 64 endpoint cases. This fixture has zero torsion; nonzero torsion and alternative axes not independently exercised in new integration.",
+    "Only one source member produces conditional screened reference. Not full biaxial, shear/torsion design, concrete strut, anchorage, hooks, longitudinal torsion, seismic, IFC, DWG, or approval.",
+    "Blocked screen details are returned in memory and captured in this synthetic test evidence; exported coverage has status but not a dedicated rejected calculation sheet.",
+    "No shared registration change, no private project inputs, merge, deployment or actual project acceptance."
+  ]
+}

@@ -87,3 +87,59 @@ test('source bar batch: two four-storey revisions, all identities, partial quant
  }
  console.log('Source bar batch evidence',JSON.stringify(evidence));
 });
+
+import {buildReviewedFloorSourceCageBatch} from '../../dist/core/structural-detailing/rc-floor-source-bar-reference.js';
+test('source ideal-ring batch: split member once, explicit hoops, revision and isolated clearance failure',async()=>{
+ const evidence=[];let prior;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment,r}=await fixture(height,revision,span,diameter);
+  const make=objectId=>({...structuredClone(assignment),objectId,memberId:r.audit.members.find(m=>m.objectId===objectId).id});
+  const b1=make('B1'),b2=make('B2'),b3=make('B3'),b4=make('B4');
+  const first=60000,last=span*1000000-first,maxPitch=200000;
+  const makeHoop=a=>({memberId:a.memberId,objectId:a.objectId,expectedProjectSHA256:a.expectedProjectSHA256,expectedCalculationSHA256:a.expectedCalculationSHA256,hoops:{diameterMm:8,coverMm:30,innerRadiusMm:8,densityKgM3:7850,surfaceChordToleranceMm:.2,radialSides:12,geometrySource:'Synthetic ideal ring only',densitySource:'Synthetic density',minimumBarGapMm:2,clearanceSource:'Synthetic clearance',stations:{endCoverUm:40000,minimumClearGapUm:20000,firstCenterUm:first,lastCenterUm:last,zones:[{id:'uniform',startUm:first,endUm:last,maxPitchUm:maxPitch,source:'Explicit synthetic spacing'}],spacingSource:'Synthetic spacing, no normative claim'}}});
+  const h1=makeHoop(b1),h2=makeHoop(b2),h3=makeHoop(b3);h3.hoops.coverMm=48;
+  const input=[b1,b2,b3,b4],hoops=[h3,h2,h1],q=await buildReviewedFloorSourceCageBatch(workspace,review,engineering,input,hoops);
+  assert.deepEqual(q.counts,{sourceMembers:13,editable:2,missingHoops:1,blockedHoops:1,blockedOrMissingStraight:9});
+  assert.equal(q.status,'partial-source-ideal-ring-references');assert.equal(q.readyForConstruction,false);assert.equal(q.engineeringApproved,false);
+  const n=Math.ceil((last-first)/maxPitch)+1,ringLength=2*(232+432-4*12)+2*Math.PI*12,ringMass=Math.PI*4**2*ringLength*7850/1e9;
+  const straightMass=4*Math.PI*diameter**2/4*(span*1000-80)*7850/1e9;
+  close(q.totalNominalMassKg,2*(straightMass+n*ringMass));assert.equal(q.schedule.length,2*(4+n));assert.equal(q.files.length,8);
+  for(const objectId of ['B1','B2']){const row=q.members.find(m=>m.objectId===objectId);assert.equal(row.status,'editable-source-ideal-ring-reference');assert.equal(row.longitudinalGeometry.solids.length,4);close(row.longitudinalGeometry.totalMassKg,straightMass);assert.equal(row.cage.rings.length,n);assert.equal(row.cage.layout.stationsUm[0],first);assert.equal(row.cage.layout.stationsUm.at(-1),last);assert.ok(row.cage.layout.stationsUm.slice(1).every((v,i)=>v-row.cage.layout.stationsUm[i]<=maxPitch));for(const ring of row.cage.rings){close(ring.nominalLengthMm,ringLength);close(ring.nominalMassKg,ringMass);}assert.equal(await hashJSON(row.binding),row.bindingSHA256);assert.equal(await hashJSON(row.cage),row.binding.cageSHA256);}
+  assert.equal(q.members.find(m=>m.objectId==='B2').childIds.length,2);
+  assert.equal(q.members.find(m=>m.objectId==='B3').reason,'bar-not-enclosed-with-clearance');assert.ok(q.members.filter(m=>m.status!=='editable-source-ideal-ring-reference').every(m=>m.fileRefs.length===0&&m.cage===null&&m.longitudinalGeometry===null));
+  assert.ok(q.schedule.every(v=>['B1','B2'].includes(v.objectId)));assert.equal(new Set(q.files.map(f=>f.name)).size,q.files.length);for(const f of q.files)assert.equal(await sha256(f.content),f.sha256);
+  assert.equal(await hashJSON(q.binding),q.bindingSHA256);assert.equal(await hashJSON(q.schedule),q.binding.cageScheduleSHA256);
+  await assert.rejects(()=>buildReviewedFloorSourceCageBatch(workspace,review,engineering,input,[h1,h1]),/Duplicate source hoop/);
+  await assert.rejects(()=>buildReviewedFloorSourceCageBatch(workspace,review,engineering,input,[{...h1,objectId:'UNKNOWN'}]),/Unknown or mismatched/);
+  if(prior){assert.notEqual(q.bindingSHA256,prior.bindingSHA256);await assert.rejects(()=>buildReviewedFloorSourceCageBatch(workspace,review,engineering,input,prior.hoops),/Stale source hoop/);}
+  prior={bindingSHA256:q.bindingSHA256,hoops};
+  if(process.env.TA_SOURCE_CAGE_OUTPUT_DIR){const dir=join(process.env.TA_SOURCE_CAGE_OUTPUT_DIR,String(revision));for(const f of q.files){const path=join(dir,f.name);await mkdir(path.slice(0,path.lastIndexOf('/')),{recursive:true});await writeFile(path,f.content);}}
+  evidence.push({revision,spanM:span,diameterMm:diameter,counts:q.counts,ringsPerMember:n,ringLengthMm:ringLength,ringMassKg:ringMass,actualMassKg:q.totalNominalMassKg,referenceMassKg:2*(straightMass+n*ringMass),files:q.files.length,bindingSHA256:q.bindingSHA256});
+ }
+ console.log('Source cage reference evidence',JSON.stringify(evidence));
+});
+
+import {buildReviewedFloorSourceScreenedCageBatch} from '../../dist/core/structural-detailing/rc-floor-source-bar-reference.js';
+test('screen original-source cage with actual simultaneous endpoint actions and explicit ideal steel',async()=>{
+ const evidence=[];let prior;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment,r}=await fixture(height,revision,span,diameter);
+  const first=60000,last=span*1000000-first;
+  const h={memberId:assignment.memberId,objectId:assignment.objectId,expectedProjectSHA256:assignment.expectedProjectSHA256,expectedCalculationSHA256:assignment.expectedCalculationSHA256,hoops:{diameterMm:8,coverMm:30,innerRadiusMm:8,densityKgM3:7850,surfaceChordToleranceMm:.2,radialSides:12,geometrySource:'Synthetic ideal ring',densitySource:'Synthetic density',minimumBarGapMm:2,clearanceSource:'Synthetic clearance',stations:{endCoverUm:40000,minimumClearGapUm:20000,firstCenterUm:first,lastCenterUm:last,zones:[{id:'uniform',startUm:first,endUm:last,maxPitchUm:200000,source:'Explicit synthetic pitch'}],spacingSource:'Synthetic spacing'}}};
+  const a={memberId:h.memberId,objectId:h.objectId,expectedProjectSHA256:h.expectedProjectSHA256,expectedCalculationSHA256:h.expectedCalculationSHA256,model:{effectiveCellAreaMm2:100000,leverArmXmm:200,leverArmYmm:400,diameterUm:8000,steelYieldMPa:400,effectiveSteelStressMPa:200,cotTheta:1,geometrySource:'Synthetic explicit cell dimensions',steelSource:'Synthetic stress',applicabilitySource:'Hypothetical ideal truss only'}};
+  const q=await buildReviewedFloorSourceScreenedCageBatch(workspace,review,engineering,[assignment],[h],[a]);
+  assert.deepEqual(q.counts,{sourceMembers:13,editable:1});assert.equal(q.readyForConstruction,false);
+  const row=q.members.find(v=>v.objectId==='B2');assert.equal(row.witnesses.length,4);assert.equal(row.status,'editable-source-ideal-steel-screened-reference');
+  const n=Math.ceil((last-first)/200000)+1,ringLength=2*(232+432-4*12)+2*Math.PI*12;
+  close(q.totalNominalMassKg,4*Math.PI*diameter**2/4*(span*1000-80)*7850/1e9+n*Math.PI*4**2*ringLength*7850/1e9);
+  const p=row.screen.trials[0].effectivePitchUm/1000,legForce=Math.PI*4**2*200;
+  let max=0;for(const w of row.witnesses){const o=r.sourceStationDemands.cases.find(c=>c.id===w.caseId&&c.kind==='combination').objects.find(o=>o.objectId==='B2'),point=o.segments.find(s=>s.memberId===w.childId).criticalStations.find(v=>v.side===w.side);assert.deepEqual(w.frameActionsSI,point.resultants);close(w.VxN,point.resultants.Vy);close(w.VyN,point.resultants.Vz);close(w.torqueNmm,point.resultants.T*1000);const t=w.torqueNmm/200000,x=w.VxN/400,y=w.VyN/800;max=Math.max(max,...[x+t,x-t,y+t,y-t].map(v=>Math.abs(v)*p/legForce));}
+  close(row.screen.trials[0].maxUtilization,max);assert.ok(max>0&&max<1);assert.equal(await hashJSON(row.binding),row.bindingSHA256);assert.equal(await hashJSON(row.witnesses),row.binding.sourceActionSHA256);assert.equal(await hashJSON(q.schedule),q.binding.scheduleSHA256);
+  assert.equal(q.files.length,6);for(const f of q.files)assert.equal(await sha256(f.content),f.sha256);assert.ok(q.schedule.every(v=>v.screenBindingSHA256===row.bindingSHA256));
+  const weak={...a,model:{...a.model,effectiveSteelStressMPa:.001}},blocked=await buildReviewedFloorSourceScreenedCageBatch(workspace,review,engineering,[assignment],[h],[weak]);assert.equal(blocked.members.find(v=>v.objectId==='B2').status,'blocked-ideal-steel-screen');assert.equal(blocked.schedule.length,0);assert.equal(blocked.files.length,2);assert.equal(blocked.members.find(v=>v.objectId==='B2').cage,null);
+  const missing=await buildReviewedFloorSourceScreenedCageBatch(workspace,review,engineering,[assignment],[h],[]);assert.equal(missing.members.find(v=>v.objectId==='B2').status,'missing-steel-screen');assert.equal(missing.schedule.length,0);
+  if(prior)await assert.rejects(()=>buildReviewedFloorSourceScreenedCageBatch(workspace,review,engineering,[assignment],[h],[prior]),/Stale source steel screen/);prior=a;
+  evidence.push({revision,spanM:span,endpointCount:row.witnesses.length,maxUtilization:row.screen.trials[0].maxUtilization,independentMaxUtilization:max,weakUtilization:blocked.members.find(v=>v.objectId==='B2').screen.trials[0].maxUtilization,ringCount:n,nominalMassKg:q.totalNominalMassKg,files:q.files.length,bindingSHA256:q.bindingSHA256});
+ }
+ console.log('Source ideal steel screen evidence',JSON.stringify(evidence));
+});
