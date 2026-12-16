@@ -1,0 +1,220 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "0eed335985cfebc12daf7c0851d96a0eb32ea5d0",
+  "execution": "V8 direct execution of exact inspectPortFace function serialized into source. Integrated existing 44-room test amended, not executed in this environment.",
+  "reference": "Rectangular clear section .28 x .18 m; analytic face clearance min(y,1-y)-.14 m; circle pi*.09^2; rotated box.",
+  "actual": {
+    "baseline": [
+      {
+        "path": 1,
+        "side": "from",
+        "status": "clear-opening-fit",
+        "issues": [],
+        "openingAreaM2": 0.0504,
+        "ductAreaM2": 0.0504,
+        "minFaceEdgeClearanceM": 0.20999999999999996,
+        "normalDot": 1
+      },
+      {
+        "path": 1,
+        "side": "to",
+        "status": "clear-opening-fit",
+        "issues": [],
+        "openingAreaM2": 0.0504,
+        "ductAreaM2": 0.0504,
+        "minFaceEdgeClearanceM": 0.20999999999999996,
+        "normalDot": 1
+      },
+      {
+        "path": 2,
+        "side": "from",
+        "status": "clear-opening-fit",
+        "issues": [],
+        "openingAreaM2": 0.0504,
+        "ductAreaM2": 0.0504,
+        "minFaceEdgeClearanceM": 0.24999999999999994,
+        "normalDot": 1
+      },
+      {
+        "path": 2,
+        "side": "to",
+        "status": "clear-opening-fit",
+        "issues": [],
+        "openingAreaM2": 0.0504,
+        "ductAreaM2": 0.0504,
+        "minFaceEdgeClearanceM": 0.24999999999999994,
+        "normalDot": 1
+      },
+      {
+        "path": 3,
+        "side": "from",
+        "status": "clear-opening-fit",
+        "issues": [],
+        "openingAreaM2": 0.0504,
+        "ductAreaM2": 0.0504,
+        "minFaceEdgeClearanceM": 0.29,
+        "normalDot": 1
+      },
+      {
+        "path": 3,
+        "side": "to",
+        "status": "clear-opening-fit",
+        "issues": [],
+        "openingAreaM2": 0.0504,
+        "ductAreaM2": 0.0504,
+        "minFaceEdgeClearanceM": 0.29,
+        "normalDot": 1
+      },
+      {
+        "path": 4,
+        "side": "from",
+        "status": "clear-opening-fit",
+        "issues": [],
+        "openingAreaM2": 0.0504,
+        "ductAreaM2": 0.0504,
+        "minFaceEdgeClearanceM": 0.32999999999999996,
+        "normalDot": 1
+      },
+      {
+        "path": 4,
+        "side": "to",
+        "status": "clear-opening-fit",
+        "issues": [],
+        "openingAreaM2": 0.0504,
+        "ductAreaM2": 0.0504,
+        "minFaceEdgeClearanceM": 0.32999999999999996,
+        "normalDot": 1
+      },
+      {
+        "path": 5,
+        "side": "from",
+        "status": "clear-opening-fit",
+        "issues": [],
+        "openingAreaM2": 0.0504,
+        "ductAreaM2": 0.0504,
+        "minFaceEdgeClearanceM": 0.35,
+        "normalDot": 1
+      },
+      {
+        "path": 5,
+        "side": "to",
+        "status": "clear-opening-fit",
+        "issues": [],
+        "openingAreaM2": 0.0504,
+        "ductAreaM2": 0.0504,
+        "minFaceEdgeClearanceM": 0.35,
+        "normalDot": 1
+      },
+      {
+        "path": 6,
+        "side": "from",
+        "status": "clear-opening-fit",
+        "issues": [],
+        "openingAreaM2": 0.0504,
+        "ductAreaM2": 0.0504,
+        "minFaceEdgeClearanceM": 0.30999999999999994,
+        "normalDot": 1
+      },
+      {
+        "path": 6,
+        "side": "to",
+        "status": "clear-opening-fit",
+        "issues": [],
+        "openingAreaM2": 0.0504,
+        "ductAreaM2": 0.0504,
+        "minFaceEdgeClearanceM": 0.30999999999999994,
+        "normalDot": 1
+      }
+    ],
+    "negative": [
+      {
+        "caseId": "edge",
+        "reason": "opening-outside-face",
+        "result": {
+          "status": "requires-correction",
+          "issues": [
+            "opening-outside-face"
+          ],
+          "openingAreaM2": 0.0504,
+          "ductAreaM2": 0.0504,
+          "minFaceEdgeClearanceM": -0.04000000000000001,
+          "normalDot": 1
+        }
+      },
+      {
+        "caseId": "normal",
+        "reason": "duct-normal-mismatch",
+        "result": {
+          "status": "requires-correction",
+          "issues": [
+            "opening-face-mismatch",
+            "duct-normal-mismatch"
+          ],
+          "openingAreaM2": 0.0504,
+          "ductAreaM2": 0.0504,
+          "minFaceEdgeClearanceM": null,
+          "normalDot": -1
+        }
+      },
+      {
+        "caseId": "size",
+        "reason": "clear-section-mismatch",
+        "result": {
+          "status": "requires-correction",
+          "issues": [
+            "clear-section-mismatch",
+            "opening-outside-face"
+          ],
+          "openingAreaM2": 0.072,
+          "ductAreaM2": 0.0504,
+          "minFaceEdgeClearanceM": -0.1,
+          "normalDot": 1
+        }
+      },
+      {
+        "caseId": "roll",
+        "reason": "rectangle-roll-mismatch",
+        "result": {
+          "status": "requires-correction",
+          "issues": [
+            "rectangle-roll-mismatch",
+            "opening-outside-face"
+          ],
+          "openingAreaM2": 0.0504,
+          "ductAreaM2": 0.0504,
+          "minFaceEdgeClearanceM": -0.04000000000000001,
+          "normalDot": 1
+        }
+      }
+    ],
+    "circle": {
+      "status": "clear-opening-fit",
+      "issues": [],
+      "openingAreaM2": 0.025446900494077326,
+      "ductAreaM2": 0.02544690049407733,
+      "minFaceEdgeClearanceM": 0.41000000000000003,
+      "normalDot": 1
+    },
+    "rotated": {
+      "status": "clear-opening-fit",
+      "issues": [],
+      "openingAreaM2": 0.0504,
+      "ductAreaM2": 0.0504,
+      "minFaceEdgeClearanceM": 0.3599999999999999,
+      "normalDot": 1
+    }
+  },
+  "limitations": [
+    "No installed fit, flange, collision or leakage qualification",
+    "Source-bound wrapper and full Node/root/plan checks pending exact CI",
+    "Original Git DNS exit 128"
+  ]
+}
