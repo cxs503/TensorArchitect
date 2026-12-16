@@ -290,6 +290,14 @@ const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),o=JSON.parse(fs.read
             wrong_old=json.loads(batch_options[0].read_text());wrong_new=json.loads(batch_options[1].read_text())
             for options in [wrong_old,wrong_new]:options[1]['selections'][0]['wallId']='F0-W0'
             self.assertIn('Finish wall is outside revised source scope',batch_check(old=write('wrong-old-batch.json',wrong_old),new=write('wrong-new-batch.json',wrong_new)).stderr)
+            grouped_paths=[write(tag+'-groups.json',[{'kind':'room','options':o} for o in json.loads(p.read_text())]) for tag,p in zip(('old','new'),batch_options)]
+            def grouped(old=grouped_paths[0],new=grouped_paths[1]):
+                return subprocess.run(['node',str(CLI),'--verify-grouped-finish-revision',str(out),map_hash,str(updated),sha(updated/'source-map.json'),str(old),sha(old),str(new),sha(new)],cwd=ROOT,capture_output=True,text=True)
+            received=grouped();self.assertEqual(received.returncode,0,received.stderr)
+            g=json.loads(received.stdout)['groupedFinishRevision']
+            self.assertEqual(g['selectedRoomCount'],2);self.assertEqual(len(g['levels']),2);self.assertAlmostEqual(g['selectedScopePriceDelta'],412)
+            self.assertAlmostEqual(g['levels'][1]['selectedScopePriceDelta'],0);self.assertIsNone(g['wholeProjectBudget'])
+            self.assertAlmostEqual(next(q['delta'] for q in g['quantities'] if q['role']=='floor'),4)
             print('Two-floor finish revision: floor 48 -> 52 m2, retained floor delta 0, selected synthetic price delta 412 CNY; duplicate/stale/missing price isolated')
             # Recompute the actual source report with a competing host/door; the
             # previously admissible selected door must no longer reach BIM.

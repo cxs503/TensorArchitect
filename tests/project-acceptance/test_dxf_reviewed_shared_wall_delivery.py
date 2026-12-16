@@ -239,17 +239,33 @@ for(const spaceId of ['R0','R1']){const base={expectedProjectSHA256:await hashJS
                 for role,a,b in [('floor',32,40),('ceiling',32,40),('wall',72,81.6),('skirting',2.96,3.36),('reveal',1.08,1.08)]:
                     close(areas[role]['before'],a);close(areas[role]['after'],b);close(areas[role]['delta'],b-a)
                 close(j['selectedScopePriceDelta'],824);self.assertTrue(j['current']['coverageComplete']);self.assertFalse(j['engineeringApproved']);self.assertIsNone(j['wholeProjectBudget'])
+                ledger=j['ledger'];self.assertEqual(len(ledger['rows']),10);close(ledger['coordinatedDelta'],824)
+                for rid in ('R0','R1'):
+                    lr=[r for r in ledger['rows'] if r['spaceId']==rid]
+                    self.assertEqual(len(lr),5);close(sum(r['coordinatedDelta'] for r in lr),412)
+                    for role,amount in [('floor',160),('ceiling',200),('wall',48),('skirting',4),('reveal',0)]:
+                        close(next(r['coordinatedDelta'] for r in lr if r['role']==role),amount)
+                self.assertFalse(ledger['engineeringApproved']);self.assertIsNone(ledger['wholeProjectBudget'])
+                gp=[write(tag+'-groups.json',[{'kind':'joint','options':json.loads(p.read_text())}]) for tag,p in zip(('old','new'),options)]
+                def grouped(old=gp[0],new=gp[1]):
+                    return subprocess.run(['node',str(CLI),'--verify-grouped-finish-revision',str(previous),sha(previous/'source-map.json'),str(target),sha(target/'source-map.json'),str(old),sha(old),str(new),sha(new)],cwd=ROOT,capture_output=True,text=True)
+                received=grouped();self.assertEqual(received.returncode,0,received.stderr)
+                group=json.loads(received.stdout)['groupedFinishRevision'];close(group['selectedScopePriceDelta'],824);self.assertEqual(group['selectedRoomCount'],2);self.assertEqual(len(group['levels']),1)
+                dup=[write(tag+'-duplicate-groups.json',json.loads(p.read_text())*2) for tag,p in zip(('old','new'),gp)]
+                self.assertIn('Duplicate finish object across groups',grouped(*dup).stderr)
                 self.assertIn('stale source project',joint(b=options[0]).stderr)
                 self.assertIn('Finish options SHA256 mismatch',joint(digest='0'*64).stderr)
                 a,b=[json.loads(p.read_text()) for p in options];b['rooms'][0]['floor']['rate']=None
                 self.assertIn('scope or prices changed',joint(b=write('changed-joint.json',b)).stderr)
                 a['rooms'][0]['floor']['rate']=None
                 missing=joint(write('unpriced-old.json',a),write('unpriced-new.json',b));self.assertEqual(missing.returncode,0,missing.stderr);self.assertIsNone(json.loads(missing.stdout)['jointFinishRevision']['selectedScopePriceDelta'])
+                ml=json.loads(missing.stdout)['jointFinishRevision']['ledger'];self.assertIsNone(ml['coordinatedDelta']);self.assertTrue(all(r['coordinatedDelta'] is None for r in ml['rows']));self.assertGreater(sum(r['afterUnpricedLineCount'] for r in ml['rows']),0)
                 a,b=[json.loads(p.read_text()) for p in options]
                 for o in (a,b):
                     for room in o['rooms']:
                         next(s for s in room['selections'] if s['wallId']=='SHARED')['revealDetails'][0]['depthM'].update(start=.12,end=.12,head=.12)
                 overlap=joint(write('overlap-old.json',a),write('overlap-new.json',b));self.assertEqual(overlap.returncode,0,overlap.stderr);oj=json.loads(overlap.stdout)['jointFinishRevision'];self.assertFalse(oj['current']['coverageComplete']);self.assertIsNone(oj['selectedScopePriceDelta'])
+                self.assertIsNone(oj['ledger']['coordinatedDelta']);self.assertTrue(all(r['coordinatedAfter'] is None for r in oj['ledger']['rows']))
                 swapped=area_run('area-swapped',previous,True)
                 self.assertNotEqual(swapped.returncode,0);self.assertFalse((root/'area-swapped').exists());negatives+=1
 

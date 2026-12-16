@@ -8,6 +8,8 @@ import {listBimObjects,bimQuantities,exportBimScheduleCSV,exportBimQuantitiesCSV
 import {importBIMIFC} from '../../dist/core/bim-exchange.js';
 import {normalizeBuildingProject} from '../../dist/core/building-project.js';
 import {measureAuthoredCombinedRoomFinishBudget,measureAuthoredJointCombinedRoomFinishBudget} from '../../dist/core/interiors/authored-room-finish-bridge.js';
+import {jointFinishRevisionLedger} from '../../dist/core/cost/joint-finish-revision-ledger.js';
+import {summarizeGroupedFinishRevision} from '../../dist/core/cost/grouped-finish-revision.js';
 const require=(condition,message)=>{if(!condition)throw new Error(message);};
 const digest=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s);
 const flat=name=>typeof name==='string'&&path.basename(name)===name;
@@ -241,24 +243,53 @@ async function verifyJointFinishRevision(oldDir,oldSHA,newDir,newSHA,oldOptions,
     return JSON.parse(bytes.toString('utf8'));
   }
   const a=await read(oldOptions,oldOptionsSHA),b=await read(newOptions,newOptionsSHA);
+  return {...receipt,jointFinishRevision:await measureJointFinishPair(verified,a,b,oldOptionsSHA,newOptionsSHA)};
+}
+async function measureJointFinishPair(verified,a,b,oldOptionsSHA,newOptionsSHA,allowRetained=false){
+  const {receipt,before,after}=verified;
   require(a&&b&&Array.isArray(a.rooms)&&Array.isArray(b.rooms)&&a.rooms.length===2&&b.rooms.length===2&&a.rooms[0].spaceId!==a.rooms[1].spaceId&&a.openingId===b.openingId,'Same shared door and two distinct rooms required');
   require(before.manifest.sharedWallMode==='opposite-source-pairs-v1'&&after.manifest.sharedWallMode===before.manifest.sharedWallMode,'Shared source receipt required');
-  const ids=a.rooms.map(r=>r.spaceId),level=receipt.revisionImpact.levelId;
+  const ids=a.rooms.map(r=>r.spaceId),level=before.manifest.mapping.find(m=>m.objectId===ids[0])?.levelId,retained=level!==receipt.revisionImpact.levelId;
+  require(level&&(!retained||allowRetained),'Joint finish room is outside revised source scope');
   for(const stage of [before,after]){
-    const map=new Map(stage.manifest.mapping.map(m=>[m.objectId,m])),door=map.get(a.openingId),wall=map.get(door?.hostId);
+    const map=new Map((retained?before:stage).manifest.mapping.map(m=>[m.objectId,m])),door=map.get(a.openingId),wall=map.get(door?.hostId);
     require(door?.category==='door'&&wall?.category==='wall'&&door.levelId===level&&wall.levelId===level,'Shared door and host outside revised source scope');
     for(const object of [door,wall])require(sameIds(object.reviewBindings?.map(w=>w.roomId),ids),'Shared object lacks both room witnesses');
   }
   const scopeObjectIds=new Set();
   for(let i=0;i<2;i++){
-    const scope=validateFinishPairScope(verified,a.rooms[i],b.rooms[i],false,true);
+    const scope=validateFinishPairScope(verified,a.rooms[i],b.rooms[i],allowRetained,true);
     scope.ids.forEach(id=>scopeObjectIds.add(id));
   }
   const previous=await measureAuthoredJointCombinedRoomFinishBudget(before.model,a),current=await measureAuthoredJointCombinedRoomFinishBudget(after.model,b);
   require(previous.levelId===level&&current.levelId===level&&previous.currency===current.currency,'Joint finish level or currency changed');
   const quantities=current.quantities.map(q=>{const p=previous.quantities.find(x=>x.role===q.role&&x.unit===q.unit);require(p&&Number.isFinite(p.areaM2)&&Number.isFinite(q.areaM2),'Invalid joint quantity');return {role:q.role,unit:q.unit,before:p.areaM2,after:q.areaM2,delta:q.areaM2-p.areaM2};});
   const x=previous.coordinatedSelectedScopeTotal,y=current.coordinatedSelectedScopeTotal;
-  return {...receipt,jointFinishRevision:{previousOptionsSHA256:oldOptionsSHA,currentOptionsSHA256:newOptionsSHA,scopeObjectIds:[...scopeObjectIds],quantities,previous,current,selectedScopePriceDelta:x===null||y===null?null:y-x,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false}};
+  return {previousOptionsSHA256:oldOptionsSHA,currentOptionsSHA256:newOptionsSHA,scopeObjectIds:[...scopeObjectIds],quantities,ledger:jointFinishRevisionLedger(previous,current,ids),previous,current,selectedScopePriceDelta:x===null||y===null?null:y-x,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false,levelId:level,retainedSourceScope:retained};
+}
+
+async function verifyGroupedFinishRevision(oldDir,oldSHA,newDir,newSHA,oldOptions,oldOptionsSHA,newOptions,newOptionsSHA){
+  const verified=await verifyRevision(oldDir,oldSHA,newDir,newSHA,true);
+  async function read(file,expected){
+    require(digest(expected)&&(await fs.lstat(file)).isFile(),'Expected regular finish group file and SHA256');
+    const bytes=await fs.readFile(file);require(await sha256(bytes)===expected,'Finish group SHA256 mismatch');
+    const groups=JSON.parse(bytes.toString('utf8'));
+    require(Array.isArray(groups)&&groups.length>0&&groups.length<=100&&groups.every(g=>g&&['room','joint'].includes(g.kind)&&g.options),'Explicit bounded finish groups required');
+    return groups;
+  }
+  const a=await read(oldOptions,oldOptionsSHA),b=await read(newOptions,newOptionsSHA);
+  require(a.length===b.length&&a.every((g,i)=>g.kind===b[i].kind),'Finish group order or kind changed');
+  const groups=[],summaries=[];
+  for(let i=0;i<a.length;i++){
+    const kind=a[i].kind,p=a[i].options,q=b[i].options;
+    const result=kind==='joint'?await measureJointFinishPair(verified,p,q,oldOptionsSHA,newOptionsSHA,true):await measureFinishPair(verified,p,q,oldOptionsSHA,newOptionsSHA,true);
+    const roomIds=kind==='joint'?p.rooms.map(r=>r.spaceId):[p.spaceId];
+    const beforeTotal=kind==='joint'?result.previous.coordinatedSelectedScopeTotal:result.previous.heightAndPriceGatedSelectedScopeTotal;
+    const afterTotal=kind==='joint'?result.current.coordinatedSelectedScopeTotal:result.current.heightAndPriceGatedSelectedScopeTotal;
+    groups.push({kind,roomIds,...result});
+    summaries.push({kind,roomIds,levelId:result.levelId,currency:result.current.currency,scopeObjectIds:result.scopeObjectIds,quantities:result.quantities,beforeTotal,afterTotal});
+  }
+  return {...verified.receipt,groupedFinishRevision:{previousOptionsSHA256:oldOptionsSHA,currentOptionsSHA256:newOptionsSHA,groups,...summarizeGroupedFinishRevision(summaries)}};
 }
 
 const args=process.argv.slice(2);
@@ -267,6 +298,9 @@ if(args[0]==='--verify-chain-from-base'){
   console.log(JSON.stringify(await verifyChain(args.slice(3),await verifyInitialBase(args[1],args[2]))));
 }else if(args[0]==='--verify-chain'){
   console.log(JSON.stringify(await verifyChain(args.slice(1))));
+}else if(args[0]==='--verify-grouped-finish-revision'){
+  require(args.length===9,'Usage: --verify-grouped-finish-revision OLD_DIR OLD_SHA NEW_DIR NEW_SHA OLD_OPTIONS OLD_OPTIONS_SHA NEW_OPTIONS NEW_OPTIONS_SHA');
+  console.log(JSON.stringify(await verifyGroupedFinishRevision(...args.slice(1))));
 }else if(args[0]==='--verify-joint-finish-revision'){
   require(args.length===9,'Usage: --verify-joint-finish-revision OLD_DIR OLD_SHA NEW_DIR NEW_SHA OLD_OPTIONS OLD_OPTIONS_SHA NEW_OPTIONS NEW_OPTIONS_SHA');
   console.log(JSON.stringify(await verifyJointFinishRevision(...args.slice(1))));
