@@ -174,8 +174,10 @@ export async function snapshotChecks(buildRoutes,buildDrawings,check){
   let actual=null,error=null;try{actual=await pending;}catch(e){error=String(e.message);}
   check(actual!==null&&JSON.stringify(actual)===JSON.stringify(expected),'caller mutation after dispatch must not affect output or digest '+kind);
   const changed=await make(drawing);changed.project.bim.elements[3].geometry.diameter=.026;
-  const stale=build(changed);changed.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(changed.project));
-  let staleRejected=false;try{await stale;}catch(e){staleRejected=/stale project/.test(e.message);}
+  // Observe rejection before awaiting the fresh hash: either digest may settle first in native Node.
+  const stale=build(changed).then(()=>false,e=>/stale project/.test(e.message));
+  changed.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(changed.project));
+  const staleRejected=await stale;
   check(staleRejected,'stale digest rejected '+kind);
   const revised=await build(changed),a=drawing?expected.review:expected,b=drawing?revised.review:revised;
   check(a.geometryComplete&&b.geometryComplete&&b.routeRows[3].actualDiameterM<a.routeRows[3].actualDiameterM,'fresh geometry revision '+kind);
