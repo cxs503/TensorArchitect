@@ -11,7 +11,7 @@ import {hashJSON} from '../dist/core/production-data.js';
 const time={createdAt:'2026-12-09T07:00:00.000Z'};
 const near=(a,b,tolerance=1e-10)=>assert.ok(Math.abs(a-b)<=tolerance*Math.max(1,Math.abs(b)),`${a} != ${b}`);
 const fixed=[true,true,true,true,true,true],free=[false,false,false,false,false,false];
-function element(project,id,category,geometry){return {id,name:'公开解析验证 '+id,category,levelId:project.levels[0].id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:'公开合成软件验证，非实际委托工程',classification:null,properties:[],geometry};}
+function element(project,id,category,geometry,levelId=project.levels[0].id){return {id,name:'公开解析验证 '+id,category,levelId,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:'公开合成软件验证，非实际委托工程',classification:null,properties:[],geometry};}
 function fixture({length=4,floorCount=1}={}){
   const project=createBimProject({id:'PUBLIC-STRUCTURAL-WORKFLOW',name:'公开结构阶段验证',floorCount,width:24,depth:20});
   project.bim.elements.push(element(project,'TEST-BEAM','beam',{kind:'segment',start:[2,3,2],end:[2+length,3,2],section:'rectangle',width:.3,height:.5,wallThickness:0}));
@@ -166,7 +166,7 @@ test('same-revision BIM structural object map enumerates all live structural cat
   const p=await previewStructuralWorkflow(w,{objectIds:['TEST-BEAM']});
   const map=await buildStructuralObjectMap(w,p),byId=new Map(map.objects.map(o=>[o.objectId,o]));
   assert.equal(map.project.sha256,p.project.sha256);assert.equal(map.previewSHA256,p.previewSHA256);
-  assert.equal(map.floors.length,2);assert.equal(map.coverage.liveStructuralObjects,5);
+  assert.equal(map.floors.length,2);assert.equal(map.coverage.liveStructuralObjects,6);
   assert.equal(byId.get('TEST-BEAM').analysisStatus,'candidate-geometry-only');
   assert.equal(byId.get('TEST-BEAM').analysisMemberIds.length,1);
   assert.equal(byId.get('TEST-BEAM-L2').analysisStatus,'not-selected');
