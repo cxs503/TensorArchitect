@@ -680,3 +680,10 @@ WP-013, REQ-017/032, SCN-003/008; #53 claim 7772983736. Exact main f7c871056e045
 ### 2026-12-16 — register merged drainage coordination handoff (#431)
 
 WP-013 REQ-017/032 SCN-003/008; #53 claim 7774846140. Exact main 1eae2883d17bc2a588d62901faac6b48909c82ad run 49816568650 failed verify; validation artifact 17008008479 downloaded, CRC passed and SHA256 e2f5e55010893e65b4846e3214fabc12a2e4cebd177d20557bcf028fa94b7490 matches remote. TAP 2731 passed / 1 failed, sole failure static registration of plumbing/drainage-coordination-handoff.test.mjs. The existing root MEP wrapper now includes this specialist test; root blob 9151de1a3e6204c07123b831e006e7c13a171b6d. No changes to calculation logic, specialist assertions, CI or release policy. Full new root/plan and exact-source CI not yet established; do not merge before required checks. No private project material or engineering acceptance claimed.
+
+
+### 2026-12-17 — register merged fire pump electrical handoff (#441)
+
+WP-014 REQ-018/019/020/032 SCN-003/008; #53 claim 7788404339. Exact main cc97ff357ee4cf076a28dce5c72199db7328dcc9 run 49922476859 failed verify; downloaded validation artifact 17057700991, CRC passed and SHA256 67d71d8d5abf53cfb2c5e15d890279fcfb3d475a7408a3300aa2c63f520578fa matches remote. TAP 2747 passed / 1 failed, sole failure static registration of electrical/fire-pump-power-handoff.test.mjs. Add explicit static import in the existing root MEP wrapper. Preserve solver, specialist assertions, workflow and release policy. Exact candidate full CI and current-base verification required before merge; no real project approval or deployment.
+
+Candidate run 49925541220: platform-plan schema/map and all 14 planning tests passed, but the PR-specific scope gate rejected a run URL in the Evidence field (job 153875270801). Removed that URL from the repository-path field and retained its run ID in Integration-Impact; verify was skipped. This note preserves that failure and triggers a new exact-source check. No gate or specialist test changed.
