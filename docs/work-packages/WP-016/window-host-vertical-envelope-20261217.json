@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-17",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54",
+  "base": "280e169640783f0b7d716ad2097c813a0a6aba1a",
+  "branch": "agent/bim-cad/window-host-vertical-envelope-20261217",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "scope": "Validate explicitly admitted doors and windows against the vertical envelope of their selected host wall.",
+  "productionChange": "Reject negative sill and sill + opening height above explicit host wall height. Preserve source/type/width/height checks; no inference, defaulting, geometry repair or engineering approval.",
+  "regression": "Extend actual synthetic DXF -> reviewed floor -> native BIM receiving with two-level shared window, nonzero sill, IFC roundtrip, wall edit/save/reopen, negative sill and above-host rejection.",
+  "expectedCases": [
+    "existing shared-door receiving regression unchanged",
+    "two-level shared window admitted with sill 0.9 m and height 1.2 m in 3.1 m host",
+    "wall revision roundtrips through IFC while window sill/height remain unchanged",
+    "negative window sill rejected",
+    "window head above host rejected"
+  ],
+  "verification": {
+    "local": "Not run: no complete local checkout available in this worker.",
+    "ci": "Pending exact PR CI."
+  },
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}

@@ -77,8 +77,8 @@ const p=createBimProject({id:'PUBLIC-SHARED-WALL',floorCount:1});p.spaces=[];p.w
                     floors.append({'sourceSHA256':source_hash,'reportSHA256':sha(rp),'levelId':level['id'],'elevation':level['elevation'],'translation':[7,5],'reference':'Explicit common frame/level','room':{'id':prefix,'name':prefix,'kind':'office','reference':'Explicit synthetic room use'},'walls':[{'id':'SHARED' if j==shared_j else f'{prefix}-W{j}','name':'Shared wall' if j==shared_j else f'{prefix}-W{j}','linePaths':p,'kind':'internal' if j==shared_j else 'external','height':3.1,'reference':'Explicit wall from '+prefix} for j,p in enumerate(wp)],'openings':[{'id':'SHARED-D','name':'Shared door','jambLinePaths':jp,'kind':'door','typeId':'DOOR','height':2.1,'sill':0,'reference':'Explicit door from '+prefix}]})
                 admission={'projectSHA256':sha(project),'projectId':base['id'],'projectRevision':base['revision'],'reference':'Public synthetic shared wall admission','sharedWallMode':'opposite-source-pairs-v1','floors':floors}
                 ap=write('admission.json',admission);out=root/'out'
-                def run(output,admit=ap,paths=inputs):
-                    return subprocess.run(['node',str(CLI),str(project),str(admit),sha(admit),str(output),*map(str,paths)],cwd=ROOT,capture_output=True,text=True)
+                def run(output,admit=ap,paths=inputs,project_path=project):
+                    return subprocess.run(['node',str(CLI),str(project_path),str(admit),sha(admit),str(output),*map(str,paths)],cwd=ROOT,capture_output=True,text=True)
                 result=run(out);self.assertEqual(result.returncode,0,result.stderr)
                 model=json.loads((out/'model.json').read_text());manifest=json.loads((out/'source-map.json').read_text());q=json.loads((out/'admitted-quantities.json').read_text());rows={r['id']:r for r in q['rows']};auth=model['bim']['authoring']
                 self.assertEqual((len(auth['rooms']),len(auth['walls']),len(auth['openings'])),(2,7,1));self.assertEqual(len(rows),10);self.assertEqual(len(manifest['mapping']),10);self.assertEqual(model['revision'],base['revision']+1);self.assertFalse(manifest['engineeringApproved'])
@@ -115,6 +115,59 @@ const p=createBimProject({id:'PUBLIC-SHARED-WALL',floorCount:1});p.spaces=[];p.w
                 info=json.loads(node("""import fs from 'node:fs';import {importBIMIFC,exportBIMIFC} from './dist/core/bim-exchange.js';import {applyAuthoringCommands} from './dist/core/bim-authoring-commands.js';import {bimQuantities} from './dist/core/bim-model.js';import {exportBimDrawingDXF} from './dist/core/bim-drawings.js';import {normalizeBuildingProject} from './dist/core/building-project.js';
 const [m,i,e,d]=process.argv.slice(1);const p=normalizeBuildingProject(JSON.parse(fs.readFileSync(m,'utf8')));const imported=importBIMIFC(fs.readFileSync(i,'utf8'));if(imported.validation.status!=='passed'||JSON.stringify(imported.project)!==JSON.stringify(p))throw Error('IFC mismatch');const next=applyAuthoringCommands(p,[{op:'update',collection:'walls',id:'SHARED',changes:{height:3.2}}],{expectedRevision:p.revision});fs.writeFileSync(e,JSON.stringify(next));const reopened=normalizeBuildingProject(JSON.parse(fs.readFileSync(e,'utf8')));const r=importBIMIFC(exportBIMIFC(reopened));if(r.validation.status!=='passed'||JSON.stringify(r.project)!==JSON.stringify(reopened))throw Error('Edited IFC mismatch');fs.writeFileSync(d,exportBimDrawingDXF(reopened,{kind:'plan',levelId:'L01'}));console.log(JSON.stringify({volume:bimQuantities(reopened).rows.find(x=>x.id==='SHARED').netVolume,rooms:reopened.bim.authoring.rooms.length,openings:reopened.bim.authoring.openings.length}));""",out/'model.json',out/'model.ifc',edit,newdxf))
                 close(info['volume'],4*.2*3.2-1.2*2.1*.2);self.assertEqual((info['rooms'],info['openings']),(2,1));self.assertFalse(ezdxf.readfile(newdxf).audit().errors);self.assertEqual(sha(source),source_hash);self.assertEqual(sha(out/'model.json'),manifest['modelSHA256'])
+                # Exercise the same explicit host contract for windows, including
+                # nonzero sill, IFC readback, and edit/save/reopen preservation.
+                window_base=copy.deepcopy(base)
+                window_type=window_base['bim']['types'][0]
+                window_type.update(id='WINDOW',name='Explicit synthetic window',category='window')
+                window_type['parameters']['height']=1.2
+                window_project=write('window-project.json',window_base)
+                window_admission=copy.deepcopy(admission)
+                window_admission['projectSHA256']=sha(window_project)
+                window_inputs=[]
+                for wi in range(2):
+                    wf=window_admission['floors'][wi]
+                    wf['openings'][0].update(kind='window',typeId='WINDOW',height=1.2,sill=.9)
+                    op_data=json.loads((root/f'op-{wi}.json').read_text())
+                    op_data['openings'][0]['declaredKind']='window'
+                    op=write(f'window-op-{wi}.json',op_data)
+                    room=root/f'room-{wi}.json';wall=root/f'wall-{wi}.json'
+                    report=review.inspect(source,room,sha(room),plane,sha(plane),wall,sha(wall),op,sha(op))
+                    rp=write(f'window-report-{wi}.json',report)
+                    wf['reportSHA256']=sha(rp)
+                    window_inputs.extend([source,rp])
+                window_admit=write('window-admission.json',window_admission)
+                window_out=root/'window-out'
+                accepted=run(window_out,window_admit,window_inputs,window_project)
+                self.assertEqual(accepted.returncode,0,accepted.stderr)
+                window_model=json.loads((window_out/'model.json').read_text())
+                admitted_window=next(x for x in window_model['bim']['authoring']['openings'] if x['id']=='SHARED-D')
+                self.assertEqual((admitted_window['kind'],admitted_window['sill'],admitted_window['height'],admitted_window['wallId']),('window',.9,1.2,'SHARED'))
+                edited_window=root/'window-edited.json'
+                roundtrip=node("""import fs from 'node:fs';import {normalizeBuildingProject} from './dist/core/building-project.js';import {importBIMIFC,exportBIMIFC} from './dist/core/bim-exchange.js';import {applyAuthoringCommands} from './dist/core/bim-authoring-commands.js';
+const [m,i,e]=process.argv.slice(1);const p=normalizeBuildingProject(JSON.parse(fs.readFileSync(m,'utf8')));const first=importBIMIFC(fs.readFileSync(i,'utf8'));if(first.validation.status!=='passed'||JSON.stringify(first.project)!==JSON.stringify(p))throw Error('Window IFC initial readback mismatch');const next=applyAuthoringCommands(p,[{op:'update',collection:'walls',id:'SHARED',changes:{height:3.2}}],{expectedRevision:p.revision});fs.writeFileSync(e,JSON.stringify(next));const reopened=normalizeBuildingProject(JSON.parse(fs.readFileSync(e,'utf8')));const second=importBIMIFC(exportBIMIFC(reopened));const w=second.project.bim.authoring.openings.find(x=>x.id==='SHARED-D');if(second.validation.status!=='passed'||JSON.stringify(second.project)!==JSON.stringify(reopened)||w.kind!=='window'||w.sill!==.9||w.height!==1.2)throw Error('Window edit/save/reopen mismatch');console.log(JSON.stringify({revision:reopened.revision,kind:w.kind,sill:w.sill,height:w.height}));""",window_out/'model.json',window_out/'model.ifc',edited_window)
+                self.assertIn('"kind":"window"',roundtrip)
+                bad=copy.deepcopy(window_admission)
+                for floor in bad['floors']:floor['openings'][0]['sill']=-.1
+                bad_path=write('negative-window-sill.json',bad)
+                bad_out=root/'negative-window-sill'
+                rejected=run(bad_out,bad_path,window_inputs,window_project)
+                self.assertNotEqual(rejected.returncode,0,'negative window sill')
+                self.assertFalse(bad_out.exists(),'negative window sill')
+                negatives+=1
+                overheight_base=copy.deepcopy(window_base)
+                overheight_base['bim']['types'][0]['parameters']['height']=2.3
+                overheight_project=write('window-overheight-project.json',overheight_base)
+                overheight=copy.deepcopy(window_admission)
+                overheight['projectSHA256']=sha(overheight_project)
+                for floor in overheight['floors']:floor['openings'][0].update(height=2.3,sill=.9)
+                overheight_path=write('window-above-host.json',overheight)
+                overheight_out=root/'window-above-host'
+                rejected=run(overheight_out,overheight_path,window_inputs,overheight_project)
+                self.assertNotEqual(rejected.returncode,0,'window above host')
+                self.assertFalse(overheight_out.exists(),'window above host')
+                negatives+=1
+
                 for defect in ('no-mode','different-frame','different-wall-id','different-height','external-shared','different-door-id','different-sill','overlapping-room','stale-report','different-geometry','same-side'):
                     bad=copy.deepcopy(admission);paths=list(inputs);f=bad['floors'][1];w=next(w for w in f['walls'] if w['id']=='SHARED')
                     if defect=='no-mode':del bad['sharedWallMode']
