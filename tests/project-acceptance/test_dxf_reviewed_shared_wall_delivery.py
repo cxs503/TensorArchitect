@@ -128,10 +128,12 @@ const [m,i,e,d]=process.argv.slice(1);const p=normalizeBuildingProject(JSON.pars
                 for wi in range(2):
                     wf=window_admission['floors'][wi]
                     wf['openings'][0].update(kind='window',typeId='WINDOW',height=1.2,sill=.9)
-                    op_data=json.loads((root/f'op-{wi}.json').read_text())
+                    # Resolve sidecars by authored room identity; floor order may be reversed.
+                    room_index=int(wf['room']['id'][1:])
+                    op_data=json.loads((root/f'op-{room_index}.json').read_text())
                     op_data['openings'][0]['declaredKind']='window'
                     op=write(f'window-op-{wi}.json',op_data)
-                    room=root/f'room-{wi}.json';wall=root/f'wall-{wi}.json'
+                    room=root/f'room-{room_index}.json';wall=root/f'wall-{room_index}.json'
                     report=review.inspect(source,room,sha(room),plane,sha(plane),wall,sha(wall),op,sha(op))
                     rp=write(f'window-report-{wi}.json',report)
                     wf['reportSHA256']=sha(rp)
