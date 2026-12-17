@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-17",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "classification": "new implementation; public synthetic only; not recovered historical archive or engineering acceptance",
+  "base": "6bf214728cb7563d0c4f40807197ec7cad8d05c5",
+  "branch": "agent/mep/room-fan-immutable-snapshot-20261217",
+  "scope": [
+    "dist/core/hvac/room-condition-fan-handoff.js",
+    "tests/hvac/room-condition-fan-handoff.test.mjs"
+  ],
+  "defect": "The handoff awaited room batch verification before reading fanConditions from the caller-owned object. A caller mutation during that await could change the selected network after dispatch while the association digest still described the earlier request.",
+  "change": "Clone the complete JSON request synchronously after validation and use only that immutable snapshot for batch verification, condition mapping and the handoff input digest.",
+  "regression": "Dispatch a complete four-level synthetic 44-room two-condition request, immediately mutate one fan network and another project revision in the caller-owned object, then require the pending result to equal the untouched replay and pass receipt verification.",
+  "expectedVerification": [
+    "node --test tests/hvac/room-condition-fan-handoff.test.mjs",
+    "Existing four room/fan regressions remain unchanged",
+    "New asynchronous caller-mutation regression",
+    "Exact current-base GitHub CI and root MEP gate"
+  ],
+  "integration": "Existing root MEP suite already imports tests/hvac/room-condition-fan-handoff.test.mjs; no shared root registration edit.",
+  "limitations": [
+    "This is request immutability, not a physical installed fan/duct model or return-air design.",
+    "Synthetic prescribed fan curves and loss evidence only; no manufacturer selection, installation clearance, field feedback, statutory review or professional acceptance.",
+    "Native local Node and full repository CI have not been executed in this worker; exact PR CI is required."
+  ]
+}
