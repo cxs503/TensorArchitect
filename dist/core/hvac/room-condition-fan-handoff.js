@@ -1,19 +1,22 @@
 /** WP-012: same-revision room demand to existing BIM fan network. No inferred inputs. */
 import {normalizeBuildingProject} from '../building-project.js';
-import {checkJSON,plain,id,rows,hashJSON} from '../production-data.js';
+import {checkJSON,clone,plain,id,rows,hashJSON} from '../production-data.js';
 import {verifyRoomConditionBatch} from './room-condition-batch.js';
 import {buildRoomFanServiceDelivery} from './room-fan-service-delivery.js';
 const exact=(o,keys,label)=>{plain(o,keys,label);if(keys.some(k=>!Object.hasOwn(o,k)))throw new TypeError(label+' missing fields');};
 /** The fan input is an explicitly sourced, complete single-system model for each condition.
  * Missing room data blocks that condition, not an independent condition. */
 export async function buildRoomConditionFanHandoff(raw){
- checkJSON(raw);exact(raw,['batchInput','batchReceipt','fanConditions'],'room fan handoff');
- const batch=await verifyRoomConditionBatch(raw.batchInput,raw.batchReceipt),byId=new Map();
- for(const f of rows(raw.fanConditions,'fan conditions',50)){
+ checkJSON(raw);
+ // Capture every branch before the first await; callers may reuse/mutate their request.
+ const input=clone(raw);
+ exact(input,['batchInput','batchReceipt','fanConditions'],'room fan handoff');
+ const batch=await verifyRoomConditionBatch(input.batchInput,input.batchReceipt),byId=new Map();
+ for(const f of rows(input.fanConditions,'fan conditions',50)){
   exact(f,['conditionId','fanInput'],'fan condition');const k=id(f.conditionId);
   if(byId.has(k)||!batch.conditions.some(c=>c.conditionId===k))throw new RangeError('duplicate or unknown fan condition');byId.set(k,f.fanInput);
  }
- const association={...batch.association,handoffInputSHA256:await hashJSON(raw)};
+ const association={...batch.association,handoffInputSHA256:await hashJSON(input)};
  const conditions=[];
  for(const c of batch.conditions){
   const base={conditionId:c.conditionId,coverage:c.coverage,roomRows:c.roomRows,serviceInputSHA256:null,delivery:null};
