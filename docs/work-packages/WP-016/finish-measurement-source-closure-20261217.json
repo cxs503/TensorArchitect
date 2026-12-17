@@ -1,0 +1,83 @@
+{
+  "date": "2026-12-17",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7793419620",
+  "base": "6a2cdea147aab4761cb42188fcf053edb9513500",
+  "previous": {
+    "pr": 446,
+    "head": "1ecfc6e789f60a47f99e3e695dd4f0cfd36401bd",
+    "run": 49955517109,
+    "job": 153978166022,
+    "requiredJobsPassed": 5,
+    "cadPassed": 183,
+    "softwarePassed": 2754,
+    "independentScalars": 113,
+    "rejectedMutations": 29,
+    "mixedFixture": {
+      "levels": 2,
+      "rooms": 3,
+      "floorM2": [
+        56,
+        64
+      ],
+      "deltaCNY": 824,
+      "retainedDeltaCNY": 0
+    }
+  },
+  "scope": "Reuse shared source closure centrally in both existing measurement paths, including direct single and joint CLI, before quantities. No change to price or physical formula.",
+  "newVerification": {
+    "method": "Executed extracted actual proposed validateFinishPairScope and validateClosedFinishScope and actual existing assertGroupedSourceClosure in V8; JSON structural equality injected only for synthetic simple JSON objects, not full Node or CAD.",
+    "helperBlob": "60f8c135193e0197062667c4e75e3b745feddda4",
+    "cases": [
+      {
+        "name": "direct implicit shared door",
+        "expected": false,
+        "actual": false,
+        "detail": "Shared finish source requires all witnessed rooms in one group"
+      },
+      {
+        "name": "valid joint",
+        "expected": true,
+        "actual": true,
+        "detail": [
+          "A",
+          "W",
+          "D"
+        ]
+      },
+      {
+        "name": "third room joint",
+        "expected": false,
+        "actual": false,
+        "detail": "Shared finish source requires all witnessed rooms in one group"
+      },
+      {
+        "name": "independent",
+        "expected": true,
+        "actual": true,
+        "detail": [
+          "A",
+          "W",
+          "D"
+        ]
+      },
+      {
+        "name": "new witness only",
+        "expected": false,
+        "actual": false,
+        "detail": "Shared finish source requires all witnessed rooms in one group"
+      },
+      {
+        "name": "implicit door witness only",
+        "expected": false,
+        "actual": false,
+        "detail": "Shared finish source requires all witnessed rooms in one group"
+      }
+    ],
+    "passed": 6,
+    "failed": 0
+  },
+  "newRegression": "Existing CAD test adds direct single CLI rejects both explicit and implicit reveal with same real DXF revision receipts; existing joint and independent control tests retained. New end-to-end execution pending.",
+  "engineeringApproved": false,
+  "wholeProjectBudget": null,
+  "readyForConstruction": false
+}
