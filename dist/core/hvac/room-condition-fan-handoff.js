@@ -12,7 +12,8 @@ function prepareConditionFan(record){
  if(record.fanSpeedRatio===null&&record.fanSpeedSource===null)return {fanInput,fanSpeed:{mode:'provided-curve',speedRatio:null,source:null,basis:null}};
  const ratio=record.fanSpeedRatio;
  if(typeof ratio!=='number'||!Number.isFinite(ratio)||ratio<0.5||ratio>1.5)throw new RangeError('fan speed ratio must be explicitly bounded to 0.5..1.5');
- const source=text(record.fanSpeedSource,'fan speed ratio source');
+ if(typeof record.fanSpeedSource!=='string'||!record.fanSpeedSource.trim())throw new TypeError('fan speed ratio source is required');
+ const source=record.fanSpeedSource.trim();
  const curve=rows(fanInput.fan?.curve,'baseline fan curve',100);
  if(curve.length<2)throw new RangeError('at least two baseline fan curve points are required');
  fanInput.fan.curve=curve.map((p,i)=>{
