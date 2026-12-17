@@ -1,7 +1,7 @@
 /** WP-013: explicitly mapped straight full-bore fire-water pipes, not an inferred fire service. */
 import {buildFireWaterReviewSchedule} from './fire-water-review-schedule.js';
 import {normalizeBuildingProject} from '../building-project.js';
-import {checkJSON,plain,id,text,rows,hashJSON,csv} from '../production-data.js';
+import {checkJSON,plain,id,text,rows,hashJSON,csv,clone} from '../production-data.js';
 const safe=v=>typeof v==='string'&&(/^\s*[=+@-]|^[\t\r\n]/.test(v))?"'"+v:v;
 const point=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite);
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
@@ -64,9 +64,9 @@ export function assessFireWaterBimRoutes(project,raw){
 }
 export async function buildFireWaterBimRoutes(raw){
  checkJSON(raw);plain(raw,['project','expectedProjectSHA256','routes'],'fire BIM production input');
- const project=normalizeBuildingProject(raw.project),projectSHA256=await hashJSON(project);
- if(projectSHA256!==raw.expectedProjectSHA256)throw new RangeError('stale project');
- return {...assessFireWaterBimRoutes(project,raw.routes),association:{projectSHA256,inputSHA256:await hashJSON(raw)},sourceModelBound:true};
+ const snapshot=clone(raw),project=normalizeBuildingProject(snapshot.project),projectSHA256=await hashJSON(project);
+ if(projectSHA256!==snapshot.expectedProjectSHA256)throw new RangeError('stale project');
+ return {...assessFireWaterBimRoutes(project,snapshot.routes),association:{projectSHA256,inputSHA256:await hashJSON(snapshot)},sourceModelBound:true};
 }
 
 /** Orthographic projection of the actual mapped pipe centerlines, in world mm.
@@ -115,7 +115,7 @@ export function assessFireWaterBimDrawings(project,raw){
 }
 export async function buildFireWaterBimDrawings(raw){
  checkJSON(raw);plain(raw,['project','expectedProjectSHA256','drawing'],'fire BIM drawing production input');
- const project=normalizeBuildingProject(raw.project),projectSHA256=await hashJSON(project);
- if(projectSHA256!==raw.expectedProjectSHA256)throw new RangeError('stale project');
- return {...assessFireWaterBimDrawings(project,raw.drawing),association:{projectSHA256,inputSHA256:await hashJSON(raw)},sourceModelBound:true};
+ const snapshot=clone(raw),project=normalizeBuildingProject(snapshot.project),projectSHA256=await hashJSON(project);
+ if(projectSHA256!==snapshot.expectedProjectSHA256)throw new RangeError('stale project');
+ return {...assessFireWaterBimDrawings(project,snapshot.drawing),association:{projectSHA256,inputSHA256:await hashJSON(snapshot)},sourceModelBound:true};
 }
