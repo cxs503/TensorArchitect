@@ -1,0 +1,72 @@
+{
+  "schema": "tensorarchitect.fire-bim-snapshot-validation/1",
+  "date": "2026-12-17",
+  "base": "ad9ed3dac701cbe79c38da040eb5b9013db8feae",
+  "claims": [
+    7791075939,
+    7792279963
+  ],
+  "publicSynthetic": true,
+  "method": "Exact 19 fetched source/test modules, Git blob SHA1 recomputed and matched for all modules, executed in isolated V8 with JSON clone/UTF8/SHA256 adapters (SHA1 and SHA256 abc known-answer tests) and node:test/assert.ok runner adapters. Native git DNS exit128; native Node root and planning commands not run. Native CI required.",
+  "originalSourceBlob": "ebe92c796de3387a242b1b631645c118ecc510fe",
+  "originalTestBlob": "615721b9b30501cff2d7e56a4532c48c577b4aa4",
+  "newSourceBlob": "992d102402a10d66583507c4a0902c4297178a38",
+  "newTestBlob": "84129879a1f429993816de7fa7d6eb52ae2a1d0f",
+  "originalFailure": "caller mutation after dispatch must not affect output or digest routes",
+  "tests": [
+    {
+      "name": "four-level fire water review, analytic branches, revised storage, partial association and solver failure",
+      "status": "pass"
+    },
+    {
+      "name": "fire system drawings: real scenario replay, native CAD readback, revision and missing geometry isolation",
+      "status": "pass"
+    },
+    {
+      "name": "fire BIM pipe routes: actual 3D dimensions, laminar reference, revision and partial mapping",
+      "status": "pass"
+    },
+    {
+      "name": "fire BIM physical centerline projections: model hydraulic replay, world mm DXF readback, partial and vertical route",
+      "status": "pass"
+    },
+    {
+      "name": "async fire BIM builders bind the same snapshot across awaits, reject stale digests and replay fresh revisions",
+      "status": "pass"
+    }
+  ],
+  "outcomes": [
+    {
+      "kind": "routes",
+      "originalFlowM3S": 0.000025906875811679323,
+      "revisedFlowM3S": 0.000025800746402082526,
+      "originalAssociation": {
+        "projectSHA256": "f5d7c2a245e9c17d0697cfea120bcc082d0a6068dfef9fa0bc3f34e7abbb588f",
+        "inputSHA256": "a11504680a2272b0939d3eff97af3e3c4119ab93e2fe1ed83353fc08b55b04e6"
+      },
+      "revisedAssociation": {
+        "projectSHA256": "38a48bdc6ca54bfbbec99cb05af1b716816ba2e16b88760cad12daf8e276c8f3",
+        "inputSHA256": "65420e921244121a1392731c6e073c1722b7adc8f851ca85f48ebd1273810321"
+      },
+      "fileCount": 5,
+      "mutationError": null
+    },
+    {
+      "kind": "drawings",
+      "originalFlowM3S": 0.000025906875811679323,
+      "revisedFlowM3S": 0.000025800746402082526,
+      "originalAssociation": {
+        "projectSHA256": "f5d7c2a245e9c17d0697cfea120bcc082d0a6068dfef9fa0bc3f34e7abbb588f",
+        "inputSHA256": "8395e031ec4e90bab504bec38b708c878cc55c8ffa0b245cb7f6dc39f22c079c"
+      },
+      "revisedAssociation": {
+        "projectSHA256": "38a48bdc6ca54bfbbec99cb05af1b716816ba2e16b88760cad12daf8e276c8f3",
+        "inputSHA256": "b86bd2ff8cac66d9f4f529d22819ca47d62e16f76ceb6e32dd71ed28a7863bda"
+      },
+      "fileCount": 8,
+      "mutationError": null
+    }
+  ],
+  "acceptance": "Synthetic numerical and artifact-version regression only. Inputs reproducible via snapshotFixture. No independent CAD application edit/resave, whole-system design, integration or engineering acceptance.",
+  "command": "node --test tests/fire/fire-water-review-schedule.test.mjs"
+}
