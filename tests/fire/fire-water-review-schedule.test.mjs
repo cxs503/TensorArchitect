@@ -148,3 +148,41 @@ export function projectionChecks(build,check){
  return {a,b,c,d,fixture:x};
 }
 test('fire BIM physical centerline projections: model hydraulic replay, world mm DXF readback, partial and vertical route',()=>projectionChecks(assessFireWaterBimDrawings,(ok,label)=>assert.ok(ok,label)));
+
+
+import {buildFireWaterBimRoutes,buildFireWaterBimDrawings} from '../../dist/core/fire/fire-water-bim-routes.js';
+import {normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+
+export function snapshotFixture(){
+ const f=routeFixture(),p=f.project;
+ const project={format:'tensorarchitect-building',schemaVersion:2,units:'m',id:'SYNTH-PROJECT',name:'Public synthetic four-level fire snapshot',revision:1,brief:{use:'office',intent:'Public synthetic numerical fixture',location:''},site:{id:'SITE',name:'Synthetic site',width:60,depth:60,northDegrees:0,setbacks:{north:0,south:0,east:0,west:0}},buildings:p.buildings.map(b=>({...b,name:b.id,width:20,depth:20,locked:false})),levels:p.levels.map(l=>({...l,name:l.id,height:3,slabThickness:.2,locked:false})),program:[],spaces:[],walls:[],openings:[],constraints:{maxHeight:45,maxFloorAreaRatio:2,maxCoverage:.5,minCorridorWidth:1.5},appearance:{wall:'#e8e1d5',roof:'#5f706b',glazing:'#9fb8bc',accent:'#b56e4b'},provenance:{kind:'validation-example',reference:'Public synthetic fixture',note:'Not for construction',geometryReviewed:false},issues:[],versions:[],designRuns:[],bim:{schemaVersion:1,materials:[],types:[],elements:p.bim.elements.map(e=>({...e,name:e.id})),assignments:[],systems:p.bim.systems.map(s=>({...s,name:s.id})),issues:[],suppressedDerivedIds:[],settings:{clashTolerance:.001,clearance:.05,currency:'CNY'}}};
+ return {project,routes:f.routes};
+}
+export async function snapshotChecks(buildRoutes,buildDrawings,check){
+ const make=async drawing=>{const f=snapshotFixture(),expectedProjectSHA256=await hashJSON(normalizeBuildingProject(f.project));return drawing?{project:f.project,expectedProjectSHA256,drawing:{routes:f.routes,projection:'xz'}}:{...f,expectedProjectSHA256};};
+ const outcomes=[];
+ for(const [kind,build,drawing] of [['routes',buildRoutes,false],['drawings',buildDrawings,true]]){
+  const base=await make(drawing),expected=await build(base);
+  check(expected.sourceModelBound&&expected.association.inputSHA256===await hashJSON(base),'baseline input digest '+kind);
+  const changing=await make(drawing),pending=build(changing);
+  changing.project.bim.elements[3].geometry.diameter=.026;
+  changing.expectedProjectSHA256='0'.repeat(64);
+  const routes=drawing?changing.drawing.routes:changing.routes;
+  routes.reviewInput.fireInput.network.nodes[0].headM=35;
+  if(drawing)changing.drawing.projection='xy';
+  let actual=null,error=null;try{actual=await pending;}catch(e){error=String(e.message);}
+  check(actual!==null&&JSON.stringify(actual)===JSON.stringify(expected),'caller mutation after dispatch must not affect output or digest '+kind);
+  const changed=await make(drawing);changed.project.bim.elements[3].geometry.diameter=.026;
+  const stale=build(changed);changed.expectedProjectSHA256=await hashJSON(normalizeBuildingProject(changed.project));
+  let staleRejected=false;try{await stale;}catch(e){staleRejected=/stale project/.test(e.message);}
+  check(staleRejected,'stale digest rejected '+kind);
+  const revised=await build(changed),a=drawing?expected.review:expected,b=drawing?revised.review:revised;
+  check(a.geometryComplete&&b.geometryComplete&&b.routeRows[3].actualDiameterM<a.routeRows[3].actualDiameterM,'fresh geometry revision '+kind);
+  const top=r=>r.modelReview.outletRows.find(x=>x.scenarioId==='normal-all'&&x.outletId==='O4').flowM3S;
+  check(top(b)<top(a)&&revised.association.projectSHA256!==expected.association.projectSHA256&&revised.association.inputSHA256!==expected.association.inputSHA256,'fresh revision recomputes flow and digests '+kind);
+  outcomes.push({kind,originalFlowM3S:top(a),revisedFlowM3S:top(b),originalAssociation:expected.association,revisedAssociation:revised.association,fileCount:expected.files.length,mutationError:error});
+ }
+ return outcomes;
+}
+test('async fire BIM builders bind the same snapshot across awaits, reject stale digests and replay fresh revisions',()=>snapshotChecks(buildFireWaterBimRoutes,buildFireWaterBimDrawings,(ok,label)=>assert.ok(ok,label)));
