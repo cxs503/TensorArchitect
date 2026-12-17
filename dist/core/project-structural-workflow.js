@@ -172,3 +172,77 @@ export async function applyStructuralWorkflow(workspace,preview,{conditions={}}=
   w.revision++;
   return normalizeDesignProduction(w);
 }
+
+
+/** Full live structural-object inventory bound to the exact project and preview.
+ * This is an object/source map only: object presence never implies structural role,
+ * expected framing, connectivity, support, load path, or engineering acceptance.
+ */
+export async function buildStructuralObjectMap(workspace,preview){
+  checkJSON(preview);
+  const w=normalizeDesignProduction(workspace),p=w.project;
+  if(!p)throw new TypeError('当前工程尚未关联 BIM 模型；不能建立结构对象映射。');
+  if(preview?.format!==FORMAT||preview.schemaVersion!==1||!preview.project||!preview.selection||
+     !Array.isArray(preview.selection.objectIds)||!Array.isArray(preview.candidates)||!Array.isArray(preview.unsupported))
+    throw new TypeError('结构预览格式无效；请重新生成预览。');
+  const {previewSHA256,...payload}=preview;
+  if(typeof previewSHA256!=='string'||await hashJSON(payload)!==previewSHA256)
+    throw new TypeError('结构预览摘要不匹配；拒绝建立对象映射。');
+  const fresh=await previewStructuralWorkflow(w,{objectIds:preview.selection.objectIds});
+  if(fresh.previewSHA256!==previewSHA256||fresh.project.sha256!==preview.project.sha256||
+     fresh.project.revision!==preview.project.revision)
+    throw new TypeError('BIM 或结构预览已变更；请重建预览和对象映射。');
+  const structuralCategories=new Set(['beam','column','wall','slab','roof','foundation']);
+  const all=listBimObjects(p).filter(o=>structuralCategories.has(o.category));
+  const candidates=new Map(preview.candidates.map(c=>[c.objectId,c]));
+  const unsupported=new Map(preview.unsupported.map(o=>[o.objectId,o]));
+  const memberIds=new Map();
+  for(const m of preview.geometryDraft?.memberAssignments??[]){
+    if(!memberIds.has(m.objectId))memberIds.set(m.objectId,[]);
+    memberIds.get(m.objectId).push(m.id);
+  }
+  const selected=new Set(preview.selection.objectIds);
+  const objects=[];
+  for(const o of all){
+    const candidate=candidates.get(o.id),excluded=unsupported.get(o.id);
+    const demolished=o.phase==='demolished';
+    const analysisStatus=demolished?'excluded-demolished':candidate?'candidate-geometry-only':
+      (['beam','column'].includes(o.category)&&!selected.has(o.id))?'not-selected':
+      excluded?'unsupported-or-excluded':selected.has(o.id)?'selected-without-supported-axis':'not-selected';
+    const geometrySupported=!!candidate;
+    objects.push({
+      objectId:o.id,name:o.name,category:o.category,levelId:o.levelId,
+      source:o.source,phase:o.phase,geometryKind:o.geometry?.kind??null,
+      geometrySupported,analysisStatus,analysisMemberIds:(memberIds.get(o.id)??[]).slice().sort(),
+      exclusionReason:excluded?.reason??(demolished?'对象已拆除':candidate?'':selected.has(o.id)?'选定对象未形成受支持的梁柱轴线':'本次未选定；不代表可从整体结构中忽略'),
+      objectSHA256:await hashJSON({id:o.id,category:o.category,levelId:o.levelId,source:o.source,phase:o.phase,geometry:o.geometry??null,properties:o.properties??[]}),
+      connectivityEvidence:'not-provided',supportEvidence:'not-provided'
+    });
+  }
+  objects.sort((a,b)=>a.levelId.localeCompare(b.levelId)||a.category.localeCompare(b.category)||a.objectId.localeCompare(b.objectId));
+  const floorIds=[...new Set([...p.levels.map(l=>l.id),...objects.map(o=>o.levelId)])].sort();
+  const floors=floorIds.map(levelId=>{
+    const rows=objects.filter(o=>o.levelId===levelId);
+    return {levelId,objectIds:rows.map(o=>o.objectId),counts:Object.fromEntries([...structuralCategories].map(category=>[category,rows.filter(o=>o.category===category).length])),
+      candidateObjectIds:rows.filter(o=>o.geometrySupported).map(o=>o.objectId),
+      unresolvedObjectIds:rows.filter(o=>!o.geometrySupported&&o.phase!=='demolished').map(o=>o.objectId)};
+  });
+  const body={format:'tensorarchitect-bim-structural-object-map',schemaVersion:1,
+    project:{id:p.id,revision:p.revision,sha256:preview.project.sha256},
+    previewSHA256,selectionObjectIds:[...selected].sort(),floors,objects,
+    coverage:{liveStructuralObjects:objects.filter(o=>o.phase!=='demolished').length,
+      candidateGeometryObjects:objects.filter(o=>o.geometrySupported).length,
+      unsupportedOrUnselectedObjects:objects.filter(o=>!o.geometrySupported&&o.phase!=='demolished').length,
+      demolishedObjects:objects.filter(o=>o.phase==='demolished').length,
+      byCategory:Object.fromEntries([...structuralCategories].map(category=>[category,objects.filter(o=>o.category===category).length]))},
+    missingEvidence:{expectedBeamAxes:'not-provided',explicitConnections:'not-provided',supportDOFs:'not-provided',
+      loadPath:'not-provided',materialAndEffectiveSection:'not-provided'},
+    engineeringApproved:false,readyForSolver:false,readyForConstruction:false,
+    limitations:[
+      '该清单逐对象绑定当前 BIM，不代表对象的结构角色已获确认。',
+      '没有来源明确的预期梁轴/网格时，不自动判定缺梁；没有显式连接和支承记录时，不推断连接、刚接或支承。',
+      '墙、板、屋面和基础即使存在，也不据此认定其承重属性、刚度、荷载传递或分析覆盖。',
+      '候选轴线仅复用现有预览能力；本回执不新增求解器、不替代 #334/#449 耦合分析，也不构成工程批准。'
+    ]};
+  return {...body,mapSHA256:await hashJSON(body)};
+}
