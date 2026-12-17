@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-17",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7792282799",
+  "base": "ad9ed3dac701cbe79c38da040eb5b9013db8feae",
+  "workPackages": [
+    "WP-015",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-024",
+    "REQ-029",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006",
+    "SCN-009"
+  ],
+  "scope": "Public synthetic independent finish batch; reuse existing grouped shared-source closure before measuring. No changed quantity or price formula.",
+  "historicalVerification": {
+    "pr": 444,
+    "head": "f92f53ef91ced878f5523b6cd84ab0da25db8888",
+    "run": 49947255765,
+    "job": 153950738140,
+    "requiredJobsPassed": 5,
+    "cadTestsPassed": 183,
+    "cadTestsFailed": 0,
+    "softwareTestsPassed": 2754,
+    "softwareTestsFailed": 0,
+    "mixedFixture": {
+      "rooms": 3,
+      "levels": 2,
+      "floorM2": [
+        56,
+        64
+      ],
+      "selectedPriceDeltaCNY": 824,
+      "retainedLevelDeltaCNY": 0
+    },
+    "independentScalars": 112,
+    "maximumAbsoluteError": 4.547473508864641e-13,
+    "rejectedMutations": 25
+  },
+  "newVerification": {
+    "method": "V8 execution of actual fetched grouped-finish-revision.js (only export markers removed), explicit synthetic source map",
+    "helperBlob": "60f8c135193e0197062667c4e75e3b745feddda4",
+    "cases": [
+      {
+        "name": "one side including door",
+        "expected": "reject",
+        "actual": "reject"
+      },
+      {
+        "name": "one side without explicit door",
+        "expected": "reject",
+        "actual": "reject"
+      },
+      {
+        "name": "independent wall",
+        "expected": "accept",
+        "actual": "accept"
+      },
+      {
+        "name": "joint room group",
+        "expected": "accept",
+        "actual": "accept"
+      }
+    ],
+    "passed": 4,
+    "failed": 0,
+    "limits": "Existing helper re-executed, not a full CLI or CAD run. New regression in existing discovered Python test; current CI and planning checks pending. Previous CLI bypass identified by code inspection, not claimed as reproduced end-to-end."
+  },
+  "newRegression": {
+    "file": "tests/project-acceptance/test_dxf_reviewed_shared_wall_delivery.py",
+    "negative": [
+      "one-room batch with shared wall and explicit reveal",
+      "one-room batch with shared wall and implicit hosted opening"
+    ],
+    "positive": "retained independent room batch has zero cost delta and no whole-project budget"
+  },
+  "environment": "Native git ls-remote exit 128: Could not resolve host: github.com. Normal GitHub connector used at fixed base; no complete local worktree.",
+  "engineeringApproved": false,
+  "wholeProjectBudget": null,
+  "readyForConstruction": false
+}
