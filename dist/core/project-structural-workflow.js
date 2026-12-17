@@ -7,6 +7,7 @@ import {listBimObjects} from './bim-model.js';
 import {normalizeDesignProduction,createProductionTask} from './design-production.js';
 import {buildStructuralModelFromBim,isSolverExcludedSourceCandidate} from './structural-design.js';
 import {checkJSON,plain,text,id,rows,unique,finite,clone,hashJSON} from './production-data.js';
+import {buildFloorConnectionReceiving} from './structural/floor-connectivity-audit.js';
 
 const FORMAT='tensorarchitect-project-structural-preview';
 const CONDITION_FIELDS=Object.freeze([
@@ -245,4 +246,53 @@ export async function buildStructuralObjectMap(workspace,preview){
       '候选轴线仅复用现有预览能力；本回执不新增求解器、不替代 #334/#449 耦合分析，也不构成工程批准。'
     ]};
   return {...body,mapSHA256:await hashJSON(body)};
+}
+
+/** One immutable receipt for the same BIM inventory and explicit floor-topology review.
+ * Reuses the existing audit; caller-supplied connections, supports and expected spans
+ * remain mandatory evidence. No physical connection or missing member is inferred.
+ */
+export async function buildStructuralObjectConnectivityReview(workspace,preview,objectMap,auditInput){
+  checkJSON(preview);checkJSON(objectMap);checkJSON(auditInput);
+  plain(objectMap,['format','schemaVersion','project','previewSHA256','selectionObjectIds','floors','objects','coverage','missingEvidence','engineeringApproved','readyForSolver','readyForConstruction','limitations','mapSHA256'],'结构对象映射');
+  const {mapSHA256,...mapPayload}=objectMap;
+  if(objectMap.format!=='tensorarchitect-bim-structural-object-map'||objectMap.schemaVersion!==1||
+     typeof mapSHA256!=='string'||await hashJSON(mapPayload)!==mapSHA256)
+    throw new TypeError('结构对象映射摘要不匹配；拒绝生成联合审查。');
+  const w=normalizeDesignProduction(workspace);
+  const freshPreview=await previewStructuralWorkflow(w,{objectIds:preview?.selection?.objectIds});
+  if(freshPreview.previewSHA256!==preview.previewSHA256)
+    throw new TypeError('BIM 或结构预览已变更；请重建联合审查。');
+  const freshMap=await buildStructuralObjectMap(w,freshPreview);
+  if(freshMap.mapSHA256!==mapSHA256||freshMap.project.id!==objectMap.project.id||
+     freshMap.project.revision!==objectMap.project.revision||freshMap.project.sha256!==objectMap.project.sha256)
+    throw new TypeError('结构对象映射与当前 BIM 修订不一致；请重建联合审查。');
+  const receiving=await buildFloorConnectionReceiving(freshPreview,auditInput,freshPreview.project.sha256);
+  const byId=new Map(freshMap.objects.map(o=>[o.objectId,o]));
+  for(const item of receiving.objects){
+    const mapped=byId.get(item.objectId);
+    if(!mapped||mapped.levelId!==item.levelId||mapped.category!==item.category)
+      throw new TypeError('连接审查对象不属于同版 BIM 结构对象映射：'+item.objectId);
+  }
+  const body={
+    format:'tensorarchitect-bim-structural-connectivity-review',
+    schemaVersion:1,
+    project:{...freshMap.project},
+    previewSHA256:freshPreview.previewSHA256,
+    objectMapSHA256:freshMap.mapSHA256,
+    connectivityReceivingSHA256:receiving.receivingSHA256,
+    floors:freshMap.floors,
+    objects:freshMap.objects,
+    connectivity:receiving,
+    coverage:{...freshMap.coverage,reviewedMembers:receiving.objects.length,
+      unresolvedDofs:receiving.unresolvedDofs.length,interiorContacts:receiving.interiorContacts.length,
+      explicitExpectedBeamCount:auditInput.expectedBeams.length},
+    engineeringApproved:false,readyForSolver:false,readyForConstruction:false,
+    limitations:[
+      '对象清单与拓扑审查绑定同一项目修订、模型摘要和预览摘要；任何变更均须重建。',
+      '连接、支承自由度和预期梁轴只采用调用方显式来源；缺少预期集时不判定缺梁，缺少支承记录时保留未确认。',
+      '该联合回执不证明墙板基础耦合、整体刚度/稳定、荷载路径、规范符合或真实工程接收。'
+    ]
+  };
+  return {...body,reviewSHA256:await hashJSON(body)};
 }
