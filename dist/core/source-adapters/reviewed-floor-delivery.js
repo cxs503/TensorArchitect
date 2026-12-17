@@ -157,6 +157,9 @@ export async function deliverReviewedFloors(projectText,admissionText,admissionS
       const row=r.openingRecords.find(x=>same(x.jambLinePaths,o.jambLinePaths)),host=hosts.get(key(row?.wallLinePaths));
       require(row&&host&&row.status==='full-local-outside-face-review'&&row.declaredKind===o.kind&&!selectedOpenings.has(key(o.jambLinePaths)),'Opening must be explicitly typed on an admitted full-match host');
       const type=project.bim.types.find(t=>t.id===o.typeId);
+      const hostDecision=f.walls.find(w=>w.id===host.id);
+      require(hostDecision&&finite(o.sill)&&o.sill>=0&&o.sill+o.height<=hostDecision.height+tol,
+        'Opening vertical extent exceeds explicit host wall');
       require(type?.category===o.kind&&type.parameters&&near(type.parameters.width,row.planWidthMetres)&&near(type.parameters.height,o.height),'Explicit native opening type and geometry must agree');
       const ends=openingOnAxis(row,host.axis),interval=shared?canonicalOpening(ends,host.canonical,row.planWidthMetres):row.stationIntervalMetres;
       const [lo,hi]=interval,physicalKey=unorderedPair(o.jambLinePaths),previous=shared?group.openings.get(physicalKey):null;
