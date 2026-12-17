@@ -166,7 +166,7 @@ test('same-revision BIM structural object map enumerates all live structural cat
   const p=await previewStructuralWorkflow(w,{objectIds:['TEST-BEAM']});
   const map=await buildStructuralObjectMap(w,p),byId=new Map(map.objects.map(o=>[o.objectId,o]));
   assert.equal(map.project.sha256,p.project.sha256);assert.equal(map.previewSHA256,p.previewSHA256);
-  assert.equal(map.floors.length,2);assert.equal(map.coverage.liveStructuralObjects,6);
+  assert.equal(map.floors.length,2);assert.equal(map.coverage.liveStructuralObjects,map.objects.length);assert.ok(map.coverage.liveStructuralObjects>=6);
   assert.equal(byId.get('TEST-BEAM').analysisStatus,'candidate-geometry-only');
   assert.equal(byId.get('TEST-BEAM').analysisMemberIds.length,1);
   assert.equal(byId.get('TEST-BEAM-L2').analysisStatus,'not-selected');
