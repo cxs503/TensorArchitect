@@ -152,3 +152,16 @@ test('cross-service section binds real normalized current receipt and rejects st
  await assert.rejects(()=>buildCrossServiceSectionFiles(raw,altered,cuts),/stale or altered/);
  assert.notEqual((await buildCrossServiceSectionFiles(raw,receipt,[{...cuts[0],positionM:building.x+3}])).sectionSHA256,result.sectionSHA256);
 });
+
+test('caller mutation immediately after dispatch cannot change any condition input or result',async()=>{
+ const expectedInput=await fixture(),expected=await solve(expectedInput);
+ const mutable=await fixture(),pending=solve(mutable);
+ // The async batch digest yields; mutate the separate fan input before the continuation resumes.
+ mutable.fanConditions[0].fanInput.ducts[0].lossK+=1;
+ mutable.fanConditions[1].fanInput.project.revision+=1;
+ const actual=await pending;
+ assert.deepEqual(actual,expected);
+ assert.equal(actual.conditions[0].status,'calculated');
+ assert.equal(actual.conditions[1].status,'calculated');
+ await verify(expectedInput,actual);
+});
