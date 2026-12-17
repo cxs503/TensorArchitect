@@ -28,3 +28,16 @@ export function summarizeGroupedFinishRevision(groups){
   const levels=[...new Set(groups.map(g=>g.levelId))].map(levelId=>{const rows=groups.filter(g=>g.levelId===levelId);return {levelId,roomIds:rows.flatMap(g=>g.roomIds),...sum(rows)};});
   return {currency,selectedRoomCount:roomIds.size,scopeObjectIds:[...used],levels,...sum(groups),coverageDenominator:null,wholeProjectBudget:null,engineeringApproved:false,readyForConstruction:false};
 }
+
+/** Every admitted physical shared object in a selected group must retain all
+ * of its room witnesses. A one-sided independent budget is not joint coverage. */
+export function assertGroupedSourceClosure(mapping,roomIds,scopeObjectIds){
+  const selected=new Set(roomIds),byId=new Map(mapping.map(m=>[m.objectId,m]));
+  for(const id of scopeObjectIds){
+    const row=byId.get(id);
+    if(!row)throw new RangeError('Grouped finish object lacks source mapping');
+    const witnesses=row.reviewBindings??[];
+    if(witnesses.some(w=>!selected.has(w.roomId)))
+      throw new RangeError('Shared finish source requires all witnessed rooms in one group');
+  }
+}

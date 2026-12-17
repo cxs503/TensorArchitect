@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "workPackages": [
+    "WP-015",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-024",
+    "REQ-029",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006",
+    "SCN-009"
+  ],
+  "base": "cc97ff357ee4cf076a28dce5c72199db7328dcc9",
+  "scope": "Public synthetic two-level mixed shared+independent room receiving, controlled same-floor revision, grouped source witness closure.",
+  "historical": {
+    "pr": 440,
+    "head": "355af8dab9d5dba95afda270b8cc24296b662550",
+    "ci": 49917038427,
+    "requiredJobsPassed": 5,
+    "dxfTestsPassed": 183,
+    "sharedIndependentScalars": 102
+  },
+  "newExecution": {
+    "sourceClosureCasesPassed": 6,
+    "method": "Executed exact new function text with synthetic mapping; complete shared group, independent room, split wall, split door, missing mapping, wrong single witness. New CAD fixture and complete CI not yet executed."
+  },
+  "acceptance": {
+    "expectedSelectedAreaBeforeM2": 56,
+    "expectedSelectedAreaAfterM2": 64,
+    "expectedSelectedDeltaCNY": 824,
+    "expectedRetainedDeltaCNY": 0,
+    "expectedSplitGroup": "reject"
+  },
+  "limits": [
+    "Retained room uses earlier source receipt and invariant model object check, not new original source revalidation.",
+    "Mixed fixture uses explicit CAD geometry review; the area labels are edited but not independently admitted via area-text gate in this added case.",
+    "Selected scope only; no full building coverage or engineering approval."
+  ],
+  "executionLimit": "Native Git DNS resolution failed; fixed connector baseline and byte readback, no local full worktree. Exact CAD regression and planning checks pending."
+}

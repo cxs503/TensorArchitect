@@ -253,6 +253,9 @@ for(const spaceId of ['R0','R1']){const base={expectedProjectSHA256:await hashJS
                 group=json.loads(received.stdout)['groupedFinishRevision'];close(group['selectedScopePriceDelta'],824);self.assertEqual(group['selectedRoomCount'],2);self.assertEqual(len(group['levels']),1)
                 dup=[write(tag+'-duplicate-groups.json',json.loads(p.read_text())*2) for tag,p in zip(('old','new'),gp)]
                 self.assertIn('Duplicate finish object across groups',grouped(*dup).stderr)
+                split=[write(tag+'-split-groups.json',[{'kind':'room','options':json.loads(p.read_text())['rooms'][0]}]) for tag,p in zip(('old','new'),options)]
+                self.assertIn('Shared finish source requires all witnessed rooms in one group',grouped(*split).stderr)
+
                 self.assertIn('stale source project',joint(b=options[0]).stderr)
                 self.assertIn('Finish options SHA256 mismatch',joint(digest='0'*64).stderr)
                 a,b=[json.loads(p.read_text()) for p in options];b['rooms'][0]['floor']['rate']=None
@@ -268,6 +271,117 @@ for(const spaceId of ['R0','R1']){const base={expectedProjectSHA256:await hashJS
                 self.assertIsNone(oj['ledger']['coordinatedDelta']);self.assertTrue(all(r['coordinatedAfter'] is None for r in oj['ledger']['rows']))
                 swapped=area_run('area-swapped',previous,True)
                 self.assertNotEqual(swapped.returncode,0);self.assertFalse((root/'area-swapped').exists());negatives+=1
+
+
+                # Same actual source DXF, two explicitly reviewed levels. The
+                # retained level has its own geometry, not a reused shared block.
+                if unit==6:
+                    mixed_project=root/'mixed-project.json'
+                    node("""import fs from 'node:fs';import {createBimProject} from './dist/core/bim-model.js';import {normalizeBuildingProject} from './dist/core/building-project.js';const p=createBimProject({id:'PUBLIC-MIXED-FLOORS',floorCount:2});p.spaces=[];p.walls=[];p.openings=[];p.program=[];p.bim.suppressedDerivedIds=p.levels.map(l=>'slab-'+l.id);p.bim.types=JSON.parse(fs.readFileSync(process.argv[2],'utf8')).bim.types;fs.writeFileSync(process.argv[1],JSON.stringify(normalizeBuildingProject(p)));""",mixed_project,project)
+                    mixed_base=json.loads(mixed_project.read_text())
+                    mixed_source=root/'mixed.dxf';md=ezdxf.readfile(source)
+                    rb=md.blocks.new('RETAINED_ROOM')
+                    rc=[(0,0),(4,0),(4,4),(0,4)];rp=rb.add_lwpolyline(rc,close=True)
+                    rw=[]
+                    for a,z in zip(rc,rc[1:]+rc[:1]):
+                        dx,dy=z[0]-a[0],z[1]-a[1];length=math.hypot(dx,dy);n=(dy/length*.2,-dx/length*.2)
+                        rw.append((rb.add_line(a,z),rb.add_line((a[0]+n[0],a[1]+n[1]),(z[0]+n[0],z[1]+n[1]))))
+                    rj=[rb.add_line((1,0),(1,-.2)),rb.add_line((2.2,-.2),(2.2,0))]
+                    rb.add_text('16.00 m²',dxfattribs={'insert':(2,2)})
+                    rt=md.modelspace().add_blockref('RETAINED_ROOM',(10,20,6))
+                    def rh(e):return [rt.dxf.handle,e.dxf.handle]
+                    rwp=[[rh(a),rh(z)] for a,z in rw];rjp=list(map(rh,rj))
+                    md.saveas(mixed_source)
+                    def mixed_admit(prior=None):
+                        h=sha(mixed_source);paths=[];selected=copy.deepcopy(admission['floors'])
+                        if prior is None:
+                            lv=mixed_base['levels'][1]
+                            selected.append({'sourceSHA256':h,'reportSHA256':'','levelId':lv['id'],'elevation':lv['elevation'],'translation':[7,5],'reference':'Synthetic second level','room':{'id':'R2','name':'R2','kind':'office','reference':'Synthetic independent room'},'walls':[{'id':f'R2-W{j}','name':f'R2-W{j}','linePaths':p,'kind':'external','height':3.1,'reference':'Synthetic independent wall'} for j,p in enumerate(rwp)],'openings':[{'id':'R2-D','name':'R2 door','jambLinePaths':rjp,'kind':'door','typeId':'DOOR','height':2.1,'sill':0,'reference':'Synthetic independent door'}]})
+                        for f in selected:
+                            i=int(f['room']['id'][1:]);bind={'sourceSHA256':h,'unitEvidenceSHA256':None}
+                            pl=write(f'mixed-plane-{i}.json',{**bind,'frameId':f'mixed-{i if i==2 else 0}','source':'synthetic','reviewState':'confirmed','reviewReference':'synthetic','originMetres':[10,20,6 if i==2 else 3],'uAxis':[1,0,0],'vAxis':[0,1,0]})
+                            bind['projectionEvidenceSHA256']=sha(pl)
+                            outer=[rh(rp)] if i==2 else json.loads((root/f'room-{i}.json').read_text())['outer']
+                            wp=[w['linePaths'] for w in f['walls']];jp=f['openings'][0]['jambLinePaths'];host=wp[0 if i==2 else (1 if i==0 else 3)]
+                            sel=write(f'mixed-room-{i}.json',{**bind,'selectionSource':'synthetic explicit room','outer':outer,'holes':[]})
+                            wb={**bind,'boundarySelectionSHA256':sha(sel)}
+                            wl=write(f'mixed-wall-{i}.json',{**wb,'selectionSource':'synthetic walls','pairs':wp})
+                            op=write(f'mixed-op-{i}.json',{**wb,'wallSelectionSHA256':sha(wl),'selectionSource':'synthetic door','openings':[{'wallLinePaths':host,'jambLinePaths':jp,'declaredKind':'door'}]})
+                            report=write(f'mixed-report-{i}.json',review.inspect(mixed_source,sel,sha(sel),pl,sha(pl),wl,sha(wl),op,sha(op)))
+                            f.update(sourceSHA256=h,reportSHA256=sha(report));paths.extend([mixed_source,report])
+                        p=mixed_project if prior is None else prior/'model.json';model=json.loads(p.read_text())
+                        a={'projectSHA256':sha(p),'projectId':model['id'],'projectRevision':model['revision'],'reference':'Synthetic mixed floor admission','sharedWallMode':'opposite-source-pairs-v1','floors':selected}
+                        if prior is not None:a['revisionOfSourceMapSHA256']=sha(prior/'source-map.json')
+                        return write('mixed-admission.json',a),paths
+                    def mixed_run(out,prior=None):
+                        a,paths=mixed_admit(prior)
+                        head=[str(mixed_project)] if prior is None else ['--revise',str(prior),sha(prior/'source-map.json')]
+                        r=subprocess.run(['node',str(CLI),*head,str(a),sha(a),str(out),*map(str,paths)],cwd=ROOT,capture_output=True,text=True)
+                        self.assertEqual(r.returncode,0,r.stderr)
+                    mixed_old=root/'mixed-old';mixed_new=root/'mixed-new'
+                    mixed_run(mixed_old)
+                    m=ezdxf.readfile(mixed_source)
+                    def extend_mixed(y):return y+1 if y>=4.99 else y
+                    for e in m.blocks['ROOMS']:
+                        if e.dxftype()=='LINE':
+                            for attr in ('start','end'):
+                                x,y,z=getattr(e.dxf,attr);setattr(e.dxf,attr,(x,extend_mixed(y),z))
+                        elif e.dxftype()=='LWPOLYLINE':
+                            e.set_points([(x,extend_mixed(y)) for x,y in e.get_points('xy')],format='xy')
+                    for label in labels:m.entitydb[label[0].dxf.handle].dxf.text='24.00 m²'
+                    m.saveas(mixed_source);self.assertFalse(ezdxf.readfile(mixed_source).audit().errors)
+                    mixed_run(mixed_new,mixed_old)
+                    # Explicit full-depth return must use the actual source-bound
+                    # normalized wall thickness, not its rounded nominal label.
+                    retained_thicknesses=[]
+                    old_mapping={m['objectId']:m for m in json.loads((mixed_old/'source-map.json').read_text())['mapping']}
+                    self.assertEqual(old_mapping['R2-D']['hostId'],'R2-W0')
+                    self.assertEqual(old_mapping['R2-W0']['category'],'wall')
+                    self.assertEqual(old_mapping['R2-W0']['levelId'],old_mapping['R2']['levelId'])
+                    for folder in (mixed_old,mixed_new):
+                        model=json.loads((folder/'model.json').read_text())
+                        auth=model['bim']['authoring']
+                        door=next(o for o in auth['openings'] if o['id']=='R2-D')
+                        self.assertEqual(door['wallId'],old_mapping['R2-D']['hostId'])
+                        wall=next(w for w in auth['walls'] if w['id']==door['wallId'])
+                        self.assertEqual(wall['levelId'],old_mapping['R2']['levelId'])
+                        depth=json.loads(node("""import fs from 'node:fs';import {authoringWallDimensions} from './dist/core/bim-authoring.js';const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),w=p.bim.authoring.walls.find(w=>w.id==='R2-W0');console.log(JSON.stringify(authoringWallDimensions(w,p).thickness));""",folder/'model.json'))
+                        close(depth,.2)
+                        retained_thicknesses.append(depth)
+                    self.assertEqual(*retained_thicknesses)
+                    group_paths=[]
+                    for tag,folder in [('old',mixed_old),('new',mixed_new)]:
+                        g=json.loads(node("""import fs from 'node:fs';import {hashJSON} from './dist/core/production-data.js';import {reviewAuthoredRoomFinishBoundary as review} from './dist/core/interiors/authored-room-finish-bridge.js';
+const p=JSON.parse(fs.readFileSync(process.argv[1],'utf8')),source='Public synthetic mixed finish selection',rate=value=>({value,source,region:'synthetic',date:'2026-12-17'}),face=(offsetM,value)=>({offsetM,elevationSource:source,measurementSource:source,finishSource:source,rate:rate(value),exclusions:[]}),rooms=[],retainedDepth=JSON.parse(process.argv[2]);
+for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await hashJSON(p),expectedRevision:p.revision,spaceId,selectionSource:source},b=await review(p,base);rooms.push({...base,currency:'CNY',floor:face(0,40),ceiling:face(2.5,50),requiredClearHeightM:2.4,clearHeightSource:source,skirtingHeightM:.1,selections:b.edges.flatMap(e=>e.segments.map(s=>({wallId:s.wallId,side:s.side,measurementSource:source,rates:{wall:rate(10),skirting:rate(20),reveal:rate(30)},revealDetails:s.wallId==='SHARED'?[{openingId:'SHARED-D',depthM:{start:.1,end:.1,head:.1,sill:0},source}]:s.wallId==='R2-W0'?[{openingId:'R2-D',depthM:{start:retainedDepth,end:retainedDepth,head:retainedDepth,sill:0},source}]:[]})))});}console.log(JSON.stringify([{kind:'joint',options:{openingId:'SHARED-D',rooms:rooms.slice(0,2)}},{kind:'room',options:rooms[2]}]));""",folder/'model.json',json.dumps(retained_thicknesses[0])))
+                        group_paths.append(write(f'mixed-{tag}-groups.json',g))
+                    r=subprocess.run(['node',str(CLI),'--verify-grouped-finish-revision',str(mixed_old),sha(mixed_old/'source-map.json'),str(mixed_new),sha(mixed_new/'source-map.json'),str(group_paths[0]),sha(group_paths[0]),str(group_paths[1]),sha(group_paths[1])],cwd=ROOT,capture_output=True,text=True)
+                    self.assertEqual(r.returncode,0,r.stderr)
+                    g=json.loads(r.stdout)['groupedFinishRevision']
+                    self.assertEqual(g['selectedRoomCount'],3);self.assertEqual(len(g['levels']),2)
+                    close(g['selectedScopePriceDelta'],824)
+                    close(g['levels'][0]['selectedScopePriceDelta'],824);close(g['levels'][1]['selectedScopePriceDelta'],0)
+                    floor=next(q for q in g['quantities'] if q['role']=='floor');close(floor['before'],56);close(floor['after'],64)
+                    retained_reveal=next(q for q in g['groups'][1]['quantities'] if q['role']=='reveal')
+                    expected_reveal=(2*2.1+1.2)*.2
+                    close(retained_reveal['before'],expected_reveal);close(retained_reveal['after'],expected_reveal)
+                    close(retained_reveal['delta'],0)
+                    # An actual 1 mm overshoot is not representational roundoff;
+                    # even consistently rebound options must be rejected.
+                    bad_paths=[]
+                    for tag,p in zip(('old','new'),group_paths):
+                        opts=json.loads(p.read_text())
+                        detail=next(s for s in opts[1]['options']['selections'] if s['wallId']=='R2-W0')['revealDetails'][0]
+                        detail['depthM']['start']+=.001
+                        bad_paths.append(write(f'mixed-{tag}-overdeep.json',opts))
+                    bad=subprocess.run(['node',str(CLI),'--verify-grouped-finish-revision',str(mixed_old),sha(mixed_old/'source-map.json'),str(mixed_new),sha(mixed_new/'source-map.json'),str(bad_paths[0]),sha(bad_paths[0]),str(bad_paths[1]),sha(bad_paths[1])],cwd=ROOT,capture_output=True,text=True)
+                    self.assertNotEqual(bad.returncode,0);self.assertIn('reveal depth start invalid',bad.stderr)
+                    negatives+=1
+                    self.assertTrue(g['groups'][1]['retainedSourceScope']);self.assertFalse(g['engineeringApproved']);self.assertIsNone(g['wholeProjectBudget'])
+                    for folder in (mixed_old,mixed_new):
+                        for sheet in json.loads((folder/'BIM-drawings-index.json').read_text())['sheets']:
+                            self.assertFalse(ezdxf.readfile(folder/sheet['dxf']).audit().errors)
+                    print('Mixed two-level actual DXF: 3 rooms; 56 -> 64 m2, selected delta 824 CNY, retained level 0')
 
         print(f'2 real shared-room DXF deliveries, 2 rooms/7 walls/1 door each, 12 actual CAD sheets, {checks} independent scalars, max error {max_error:.17g}, {negatives} rejected mutations')
 
