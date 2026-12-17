@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-17",
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-022",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "classification": "new implementation using public synthetic fixtures; not recovered historical archive or engineering acceptance",
+  "base": "c11180c4aa1a7477bf0a8eb28b6907069b65e130",
+  "branch": "agent/mep/condition-specific-fan-speed-20261217",
+  "scope": [
+    "dist/core/hvac/room-condition-fan-handoff.js",
+    "tests/hvac/room-condition-fan-handoff.test.mjs"
+  ],
+  "gap": "The existing four-level 44-room batch calculates distinct base and peak room demand, but the handoff supplied the same fan curve for both conditions; condition-specific fan operating state was not demonstrated.",
+  "change": "Optional fanSpeedRatio and fanSpeedSource on each fan condition derive a fixed-speed curve from the supplied baseline using affinity scaling: flow N, total pressure N squared, efficiency ordinate retained. Legacy input without speed fields preserves the original curve.",
+  "bounds": {
+    "ratio": [
+      0.5,
+      1.5
+    ],
+    "assumptions": [
+      "same impeller",
+      "same declared air density",
+      "homologous fan curve",
+      "source-backed baseline curve",
+      "explicit source for each speed ratio"
+    ]
+  },
+  "verification": [
+    "node --test tests/hvac/room-condition-fan-handoff.test.mjs",
+    "two conditions at ratios 0.85 and 1.15 produce distinct flow and pressure consistent with affinity scaling",
+    "receipt invalidates after ratio edit",
+    "out-of-range ratio and missing source block only the affected condition",
+    "existing root MEP suite already imports the modified specialist test"
+  ],
+  "limitations": [
+    "No automatic fan control or setpoint optimization.",
+    "No VFD motor efficiency curve, manufacturer speed-specific validation, field measurement, actual commissioning or installation acceptance.",
+    "No change to BIM geometry, room demand equations, duct resistance evidence or shared project contracts.",
+    "Native local Node execution unavailable in this worker; exact PR CI required."
+  ],
+  "originalFailuresPreserved": true,
+  "privateDataIncluded": false,
+  "mergeAuthorized": false,
+  "deploymentAuthorized": false
+}

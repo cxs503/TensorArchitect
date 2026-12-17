@@ -165,3 +165,24 @@ test('caller mutation immediately after dispatch cannot change any condition inp
  assert.equal(actual.conditions[1].status,'calculated');
  await verify(expectedInput,actual);
 });
+
+test('condition-specific fixed fan speeds follow affinity scaling and invalidate the receipt',async()=>{
+ const x=await fixture();
+ x.fanConditions[0].fanSpeedRatio=.85;x.fanConditions[0].fanSpeedSource=S;
+ x.fanConditions[1].fanSpeedRatio=1.15;x.fanConditions[1].fanSpeedSource=S;
+ const y=await solve(x),a=y.conditions[0],b=y.conditions[1];
+ assert.equal(a.status,'calculated',a.reason);assert.equal(b.status,'calculated',b.reason);
+ assert.equal(a.fanSpeed.mode,'affinity-scaled-fixed-speed');assert.equal(b.fanSpeed.mode,'affinity-scaled-fixed-speed');
+ const pa=a.delivery.results.fan.analysis.fan.operatingPoint,pb=b.delivery.results.fan.analysis.fan.operatingPoint;
+ near(pb.flowM3S/pa.flowM3S,1.15/.85);
+ near(pb.fanTotalPressurePa/pa.fanTotalPressurePa,(1.15/.85)**2);
+ assert.ok(b.coverage.totalRequiredFlowM3S>a.coverage.totalRequiredFlowM3S);
+ await verify(x,y);
+ const stale=structuredClone(y);x.fanConditions[1].fanSpeedRatio=1.1;
+ await assert.rejects(()=>verify(x,stale),/stale or altered/);
+ const bad=await fixture();bad.fanConditions[1].fanSpeedRatio=1.6;bad.fanConditions[1].fanSpeedSource=S;
+ const blocked=await solve(bad);assert.equal(blocked.conditions[0].status,'calculated');assert.equal(blocked.conditions[1].status,'blocked-network-input');
+ const missing=await fixture();missing.fanConditions[1].fanSpeedRatio=1.1;
+ const missingResult=await solve(missing);assert.equal(missingResult.conditions[1].status,'blocked-network-input');
+ console.log(JSON.stringify({ratios:[.85,1.15],flows:[pa.flowM3S,pb.flowM3S],pressures:[pa.fanTotalPressurePa,pb.fanTotalPressurePa],coverage:[a.coverage.totalRequiredFlowM3S,b.coverage.totalRequiredFlowM3S]}));
+});
