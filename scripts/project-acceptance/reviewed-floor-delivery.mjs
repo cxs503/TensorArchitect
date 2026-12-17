@@ -216,7 +216,13 @@ async function verifyFinishBatchRevision(oldDir,oldSHA,newDir,newSHA,oldOptions,
   require([...a,...b].every(r=>r.currency===a[0].currency),'Mixed finish batch currencies');
   const rooms=[],used=new Set();
   for(const row of a){
-    const r=await measureFinishPair(verified,row,b.find(x=>x.spaceId===row.spaceId),oldOptionsSHA,newOptionsSHA,true);
+    const current=b.find(x=>x.spaceId===row.spaceId);
+    // Independent batches cannot silently price one side of a shared physical
+    // object, even if the opposite room is absent from the entire batch.
+    const scope=validateFinishPairScope(verified,row,current,true,true);
+    assertGroupedSourceClosure(verified.before.manifest.mapping,[row.spaceId],scope.ids);
+    if(!scope.retained)assertGroupedSourceClosure(verified.after.manifest.mapping,[row.spaceId],scope.ids);
+    const r=await measureFinishPair(verified,row,current,oldOptionsSHA,newOptionsSHA,true);
     require(r.scopeObjectIds.every(id=>!used.has(id)),'Shared finish object requires joint measurement');
     r.scopeObjectIds.forEach(id=>used.add(id));rooms.push({spaceId:row.spaceId,...r});
   }
