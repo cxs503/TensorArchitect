@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {createBimProject} from '../dist/core/bim-model.js';
 import {normalizeBuildingProject,buildingProjectKey} from '../dist/core/building-project.js';
 import {createDesignProduction,createProductionTask,runDesignProduction,createProductionDelivery} from '../dist/core/design-production.js';
-import {previewStructuralWorkflow,applyStructuralWorkflow} from '../dist/core/project-structural-workflow.js';
+import {previewStructuralWorkflow,applyStructuralWorkflow,buildStructuralObjectMap} from '../dist/core/project-structural-workflow.js';
 import {hashJSON} from '../dist/core/production-data.js';
 
 // Public analytical fixture only. No private project name, geometry or conditions.
@@ -12,8 +12,8 @@ const time={createdAt:'2026-12-09T07:00:00.000Z'};
 const near=(a,b,tolerance=1e-10)=>assert.ok(Math.abs(a-b)<=tolerance*Math.max(1,Math.abs(b)),`${a} != ${b}`);
 const fixed=[true,true,true,true,true,true],free=[false,false,false,false,false,false];
 function element(project,id,category,geometry){return {id,name:'公开解析验证 '+id,category,levelId:project.levels[0].id,typeId:null,materialId:null,systemId:null,phase:'new',locked:false,description:'公开合成软件验证，非实际委托工程',classification:null,properties:[],geometry};}
-function fixture({length=4}={}){
-  const project=createBimProject({id:'PUBLIC-STRUCTURAL-WORKFLOW',name:'公开结构阶段验证',floorCount:1,width:24,depth:20});
+function fixture({length=4,floorCount=1}={}){
+  const project=createBimProject({id:'PUBLIC-STRUCTURAL-WORKFLOW',name:'公开结构阶段验证',floorCount,width:24,depth:20});
   project.bim.elements.push(element(project,'TEST-BEAM','beam',{kind:'segment',start:[2,3,2],end:[2+length,3,2],section:'rectangle',width:.3,height:.5,wallThickness:0}));
   const workspace=createDesignProduction({project:normalizeBuildingProject(project)});workspace.requiredDisciplines=['structure'];return workspace;
 }
@@ -153,4 +153,36 @@ test('explicit source-candidate solver exclusion is enforced in preview and actu
   const partial=await previewStructuralWorkflow(mixed);assert.deepEqual(partial.candidates.map(o=>o.objectId),['TEST-BEAM']);assert.equal(partial.canApply,true);
   const declared=fixture();declared.project.bim.elements[0].properties.push({set:'TA_SourceCandidate',name:'SolverEligible',type:'boolean',value:true,unit:''});
   const allowed=await previewStructuralWorkflow(declared);assert.equal(allowed.candidates.length,1);assert.equal(allowed.engineeringApproved,false);assert.ok(allowed.conditions.every(c=>c.value===null));
+});
+
+
+test('same-revision BIM structural object map enumerates all live structural categories without inferring topology',async()=>{
+  const w=fixture({floorCount:2});
+  w.project.bim.elements.push(element(w.project,'TEST-BEAM-L2','beam',{kind:'segment',start:[2,3,2],end:[6,3,2],section:'rectangle',width:.3,height:.5,wallThickness:0},w.project.levels[1].id));
+  w.project.bim.elements.push(element(w.project,'TEST-COLUMN-L2','column',{kind:'box',x:2,y:3,z:0,width:.4,depth:.4,height:3,rotation:0},w.project.levels[1].id));
+  w.project.bim.elements.push(element(w.project,'TEST-SLAB','slab',{kind:'box',x:1,y:1,z:2.5,width:8,depth:8,height:.2,rotation:0}));
+  w.project.bim.elements.push(element(w.project,'TEST-FOUNDATION','foundation',{kind:'box',x:1,y:1,z:-.5,width:8,depth:8,height:.4,rotation:0}));
+  w.project.walls.push({id:'TEST-WALL',name:'公开合成结构墙',levelId:w.project.levels[0].id,x1:2,y1:3,x2:8,y2:3,thickness:.2,height:2.5,kind:'internal',locked:false});
+  const p=await previewStructuralWorkflow(w,{objectIds:['TEST-BEAM']});
+  const map=await buildStructuralObjectMap(w,p),byId=new Map(map.objects.map(o=>[o.objectId,o]));
+  assert.equal(map.project.sha256,p.project.sha256);assert.equal(map.previewSHA256,p.previewSHA256);
+  assert.equal(map.floors.length,2);assert.equal(map.coverage.liveStructuralObjects,5);
+  assert.equal(byId.get('TEST-BEAM').analysisStatus,'candidate-geometry-only');
+  assert.equal(byId.get('TEST-BEAM').analysisMemberIds.length,1);
+  assert.equal(byId.get('TEST-BEAM-L2').analysisStatus,'not-selected');
+  assert.equal(byId.get('TEST-COLUMN-L2').analysisStatus,'not-selected');
+  for(const id of ['TEST-WALL','TEST-SLAB','TEST-FOUNDATION'])assert.equal(byId.get(id).analysisStatus,'unsupported-or-excluded');
+  assert.equal(map.missingEvidence.expectedBeamAxes,'not-provided');
+  assert.equal(map.missingEvidence.explicitConnections,'not-provided');
+  assert.equal(map.missingEvidence.supportDOFs,'not-provided');
+  assert.ok(map.objects.every(o=>o.objectSHA256.length===64&&o.connectivityEvidence==='not-provided'&&o.supportEvidence==='not-provided'));
+  assert.equal(map.engineeringApproved,false);assert.equal(map.readyForConstruction,false);
+});
+
+test('structural object map rejects stale or tampered preview and project revision',async()=>{
+  const w=fixture(),p=await previewStructuralWorkflow(w);
+  const tampered=structuredClone(p);tampered.unsupported=[];
+  await assert.rejects(()=>buildStructuralObjectMap(w,tampered),/摘要不匹配/);
+  const changed=structuredClone(w);changed.project.bim.elements[0].geometry.end[0]+=.25;
+  await assert.rejects(()=>buildStructuralObjectMap(changed,p),/已变更/);
 });
