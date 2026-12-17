@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-17",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-018"
+  ],
+  "classification": "new implementation; public synthetic only; not recovered historical archive or engineering acceptance",
+  "base": "c11180c4aa1a7477bf0a8eb28b6907069b65e130",
+  "branch": "agent/structure/map-connectivity-receipt-20261217",
+  "scope": [
+    "dist/core/project-structural-workflow.js",
+    "tests/project-structural-workflow.test.mjs"
+  ],
+  "defect": "The same-revision BIM object inventory and the existing explicit floor-connectivity receiving audit were separate receipts. A downstream consumer could accidentally combine receipts from different revisions unless it rechecked both bindings.",
+  "change": "Add buildStructuralObjectConnectivityReview: revalidate the supplied object-map digest, regenerate preview and object map from the current workspace, call the existing floor receiving audit, verify every audited member maps to the same BIM object/category/level, and return one digest-bound composite receipt.",
+  "regression": "One public synthetic beam with explicit endpoint groups and six-DOF support declarations; verify same project/preview/map digests, explicit DOF receiving, receipt digest, tampered map rejection and changed geometry/revision rejection.",
+  "expectedVerification": [
+    "node --test tests/project-structural-workflow.test.mjs",
+    "Existing BIM structural workflow regressions unchanged",
+    "Exact current-base GitHub CI and all required jobs"
+  ],
+  "integration": "Uses existing #334 floor-connectivity receiving and #451 object map. No solver, BIM schema, shared contract, root registration, shared catalog or DEVELOPMENT_STATE modification.",
+  "limitations": [
+    "Only explicit caller-provided topology/support/expected spans are audited; no automatic inference.",
+    "Walls, slabs, roof and foundations remain inventory/unsupported entries unless covered by other explicit analysis.",
+    "No whole-building design approval, code compliance, construction readiness or real project acceptance.",
+    "Native local Node/root CI not run in this worker; exact PR CI required."
+  ]
+}
