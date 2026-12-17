@@ -264,6 +264,11 @@ for(const spaceId of ['R0','R1']){const base={expectedProjectSHA256:await hashJS
                         if not explicit_reveal:
                             for selection in room['selections']:selection['revealDetails']=[]
                         batch_paths.append(write(f'{tag}-one-side-batch-{explicit_reveal}.json',[room]))
+                    direct_paths=[write(f'{tag}-one-side-direct-{explicit_reveal}.json',json.loads(p.read_text())[0]) for tag,p in zip(('old','new'),batch_paths)]
+                    direct=subprocess.run(['node',str(CLI),'--verify-finish-revision',str(previous),sha(previous/'source-map.json'),str(target),sha(target/'source-map.json'),str(direct_paths[0]),sha(direct_paths[0]),str(direct_paths[1]),sha(direct_paths[1])],cwd=ROOT,capture_output=True,text=True)
+                    self.assertNotEqual(direct.returncode,0)
+                    self.assertIn('Shared finish source requires all witnessed rooms in one group',direct.stderr)
+                    negatives+=1
                     batch=subprocess.run(['node',str(CLI),'--verify-finish-batch-revision',str(previous),sha(previous/'source-map.json'),str(target),sha(target/'source-map.json'),str(batch_paths[0]),sha(batch_paths[0]),str(batch_paths[1]),sha(batch_paths[1])],cwd=ROOT,capture_output=True,text=True)
                     self.assertNotEqual(batch.returncode,0)
                     self.assertIn('Shared finish source requires all witnessed rooms in one group',batch.stderr)
