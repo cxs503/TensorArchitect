@@ -255,6 +255,20 @@ for(const spaceId of ['R0','R1']){const base={expectedProjectSHA256:await hashJS
                 self.assertIn('Duplicate finish object across groups',grouped(*dup).stderr)
                 split=[write(tag+'-split-groups.json',[{'kind':'room','options':json.loads(p.read_text())['rooms'][0]}]) for tag,p in zip(('old','new'),options)]
                 self.assertIn('Shared finish source requires all witnessed rooms in one group',grouped(*split).stderr)
+                # The legacy independent batch entry must not bypass the
+                # same source closure when the other room is not selected.
+                for explicit_reveal in (True,False):
+                    batch_paths=[]
+                    for tag,p in zip(('old','new'),options):
+                        room=json.loads(p.read_text())['rooms'][0]
+                        if not explicit_reveal:
+                            for selection in room['selections']:selection['revealDetails']=[]
+                        batch_paths.append(write(f'{tag}-one-side-batch-{explicit_reveal}.json',[room]))
+                    batch=subprocess.run(['node',str(CLI),'--verify-finish-batch-revision',str(previous),sha(previous/'source-map.json'),str(target),sha(target/'source-map.json'),str(batch_paths[0]),sha(batch_paths[0]),str(batch_paths[1]),sha(batch_paths[1])],cwd=ROOT,capture_output=True,text=True)
+                    self.assertNotEqual(batch.returncode,0)
+                    self.assertIn('Shared finish source requires all witnessed rooms in one group',batch.stderr)
+                    negatives+=1
+
 
                 self.assertIn('stale source project',joint(b=options[0]).stderr)
                 self.assertIn('Finish options SHA256 mismatch',joint(digest='0'*64).stderr)
@@ -378,6 +392,14 @@ for(const spaceId of ['R0','R1','R2']){const base={expectedProjectSHA256:await h
                     self.assertNotEqual(bad.returncode,0);self.assertIn('reveal depth start invalid',bad.stderr)
                     negatives+=1
                     self.assertTrue(g['groups'][1]['retainedSourceScope']);self.assertFalse(g['engineeringApproved']);self.assertIsNone(g['wholeProjectBudget'])
+                    # A genuinely independent retained room still recalculates.
+                    independent=[write(f'mixed-{tag}-independent-batch.json',[json.loads(p.read_text())[1]['options']]) for tag,p in zip(('old','new'),group_paths)]
+                    batch=subprocess.run(['node',str(CLI),'--verify-finish-batch-revision',str(mixed_old),sha(mixed_old/'source-map.json'),str(mixed_new),sha(mixed_new/'source-map.json'),str(independent[0]),sha(independent[0]),str(independent[1]),sha(independent[1])],cwd=ROOT,capture_output=True,text=True)
+                    self.assertEqual(batch.returncode,0,batch.stderr)
+                    batch_receipt=json.loads(batch.stdout)['finishBatchRevision']
+                    close(batch_receipt['selectedScopePriceDelta'],0)
+                    self.assertIsNone(batch_receipt['wholeProjectBudget'])
+
                     for folder in (mixed_old,mixed_new):
                         for sheet in json.loads((folder/'BIM-drawings-index.json').read_text())['sheets']:
                             self.assertFalse(ezdxf.readfile(folder/sheet['dxf']).audit().errors)
