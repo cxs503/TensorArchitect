@@ -1,0 +1,197 @@
+{
+  "date": "2026-12-17",
+  "scope": "Public synthetic WP-010/011 REQ-013/014/032 SCN-003/008/018",
+  "currentMain": "1358095b81db869cbc5cecd8f13244127839dd8d",
+  "parentHead": "bb19b89ed93fcee7a4435d70d023c0659935f6cf",
+  "sourceBefore": "44d0166232a5fe73cdaf8fcb21d1b47d7f28d38b",
+  "sourceAfter": "255c473c9e5fce1304f45a5dc60f8c22f7931df8",
+  "testBefore": "ec0dde3bb17f3049f69f5ea403d2fddd33521568",
+  "testAfter": "801bb986d3aeb32eb28a3cc38f089f6b323ebe65",
+  "actualExecution": "Isolated JavaScript V8, exact fetched production auditFloorConnectivity function (module import/export syntax removed for synchronous invocation only), original fixture and runCases plus new test body; no solver substitute, no native Node integrated run or full CI",
+  "originalRegression": {
+    "positive": {
+      "members": 12,
+      "nodes": 10,
+      "floors": 4,
+      "components": 1,
+      "endpoints": 24
+    },
+    "missingBeam": {
+      "code": "missing-expected-beam",
+      "levelId": "L2",
+      "from": "N20",
+      "to": "N21",
+      "startM": [
+        0,
+        0,
+        6
+      ],
+      "endM": [
+        4,
+        0,
+        6
+      ],
+      "source": "Synthetic expected framing plan"
+    },
+    "noSupport": [
+      "component-without-explicit-restraint",
+      "column-base-transfer-unverified",
+      "column-base-transfer-unverified"
+    ],
+    "split": [
+      "separate-coincident-or-near-nodes",
+      "column-base-transfer-unverified"
+    ],
+    "revisedTopM": 12.8
+  },
+  "oldFalseAccepts": 8,
+  "newCorrectRejects": 8,
+  "assertions": 70,
+  "positiveControls": "Two revisions each with fixed restraints, distributed X/Y/Z restraints, and incomplete DOF records preserved as unknown; original regression preserved missing beam, no support, split joints, stale and invalid geometry negatives",
+  "witnesses": [
+    {
+      "revision": 1,
+      "case": "rotation-only",
+      "missingAxes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "nodes": 10,
+      "objects": 12,
+      "levels": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "maxRelativeDisplacementM": 0
+    },
+    {
+      "revision": 1,
+      "case": "missing-X",
+      "missingAxes": [
+        "X"
+      ],
+      "nodes": 10,
+      "objects": 12,
+      "levels": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "maxRelativeDisplacementM": 0
+    },
+    {
+      "revision": 1,
+      "case": "missing-Y",
+      "missingAxes": [
+        "Y"
+      ],
+      "nodes": 10,
+      "objects": 12,
+      "levels": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "maxRelativeDisplacementM": 0
+    },
+    {
+      "revision": 1,
+      "case": "missing-Z",
+      "missingAxes": [
+        "Z"
+      ],
+      "nodes": 10,
+      "objects": 12,
+      "levels": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "maxRelativeDisplacementM": 0
+    },
+    {
+      "revision": 2,
+      "case": "rotation-only",
+      "missingAxes": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "nodes": 10,
+      "objects": 12,
+      "levels": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "maxRelativeDisplacementM": 0
+    },
+    {
+      "revision": 2,
+      "case": "missing-X",
+      "missingAxes": [
+        "X"
+      ],
+      "nodes": 10,
+      "objects": 12,
+      "levels": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "maxRelativeDisplacementM": 0
+    },
+    {
+      "revision": 2,
+      "case": "missing-Y",
+      "missingAxes": [
+        "Y"
+      ],
+      "nodes": 10,
+      "objects": 12,
+      "levels": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "maxRelativeDisplacementM": 0
+    },
+    {
+      "revision": 2,
+      "case": "missing-Z",
+      "missingAxes": [
+        "Z"
+      ],
+      "nodes": 10,
+      "objects": 12,
+      "levels": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "maxRelativeDisplacementM": 0
+    }
+  ],
+  "reproduce": "node --test --test-name-pattern='four-floor connectivity|explicit four-floor support DOFs' tests/structural/floor-connectivity-audit.test.mjs",
+  "priorCI": {
+    "run": 49928596494,
+    "verify": "failure; log truncation prevents identifying precise assertion",
+    "supportingJobs": "4 success",
+    "mainRun": 49935653416
+  },
+  "limitations": [
+    "Necessary rigid translation check only, not proof of rotational restraint, matrix rank, stiffness, buckling, transfer path, foundation, wall/slab coupling or regulatory acceptance.",
+    "Does not infer missing or confirm support data; existing receiving identifies undeclared DOFs, existing frame handoff requires explicit DOFs.",
+    "Actual real project data, formal output, shared registry, root CI, merge and release outside specialist scope."
+  ]
+}

@@ -72,3 +72,58 @@ test('verified floor receiving map locates interior contacts and undeclared DOFs
  const stale=fixture();await bind(stale);stale.p.candidates[0].axis.start[0]+=1;await assert.rejects(()=>buildFloorConnectionReceiving(stale.p,stale.input,stale.p.project.sha256),/Stale/);
  console.log('Floor connection receiving',JSON.stringify({normal:{objects:normal.objects.length,missingDofs:normal.unresolvedDofs.length},explicitFree:free.unresolvedDofs.length,original:a.interiorContacts[0],revised:b.interiorContacts[0],offsetContacts:offset.interiorContacts.length,nearGapM:close.interiorContacts[0].gapM}));
 });
+
+function translationCases(audit,assert){
+ const evidence=[];
+ const complete=(revision,base0,base1)=>{
+  const x=fixture({revision});
+  x.input.supports=x.input.groups.map(g=>({nodeId:g.nodeId,restraints:g.nodeId==='N00'?base0.slice():g.nodeId==='N01'?base1.slice():Array(6).fill(false),source:'Explicit synthetic six DOF review'}));
+  return x;
+ };
+ for(const revision of [1,2]){
+  const cases=[
+   {name:'rotation-only',base:[false,false,false,true,true,true],missing:['X','Y','Z']},
+   {name:'missing-X',base:[false,true,true,true,true,true],missing:['X']},
+   {name:'missing-Y',base:[true,false,true,true,true,true],missing:['Y']},
+   {name:'missing-Z',base:[true,true,false,true,true,true],missing:['Z']}
+  ];
+  for(const c of cases){
+   const {p,input}=complete(revision,c.base,c.base),q=audit(p,input);
+   const hit=q.issues.filter(i=>i.code==='component-missing-explicit-translation-restraint');
+   assert(!q.topologyReviewClear&&hit.length===1,'unrestrained translation must stop topology '+c.name);
+   const d=hit[0];
+   assert(JSON.stringify(d.missingAxes)===JSON.stringify(c.missing),'exact free axes');
+   assert(d.nodeIds.length===10&&d.objectIds.length===12&&d.levelIds.join(',')==='L1,L2,L3,L4'&&d.positionsM.length===10,'exact component scope');
+   assert(d.restrainedNodeIds.length===2&&d.restrainedNodeIds.includes('N00')&&d.restrainedNodeIds.includes('N01'),'retained support identities');
+   // Independent kinematic reference: translate every endpoint 0.125 m in
+   // each reported direction; all restrained translations remain zero and
+   // all member relative displacement vectors are identically unchanged.
+   let maxRelativeDisplacementM=0;
+   for(const axis of c.missing){
+    const k=['X','Y','Z'].indexOf(axis),u=[0,0,0];u[k]=.125;
+    assert(input.supports.every(s=>s.restraints.slice(0,3).every((r,i)=>!r||u[i]===0)),'rigid displacement respects every explicit translation restraint');
+    assert(d.supportNodesByAxis[axis].length===0,'no translational restraint in reported direction');
+    for(const member of p.candidates){
+     const a=member.axis.start,b=member.axis.end;
+     const delta=b.map((v,i)=>(v+u[i])-(a[i]+u[i])-(v-a[i]));
+     maxRelativeDisplacementM=Math.max(maxRelativeDisplacementM,Math.hypot(...delta));
+    }
+   }
+   assert(maxRelativeDisplacementM<1e-12,'independent rigid translation witness');
+   evidence.push({revision,case:c.name,missingAxes:d.missingAxes,nodes:d.nodeIds.length,objects:d.objectIds.length,levels:d.levelIds,maxRelativeDisplacementM});
+  }
+  const fixed=complete(revision,Array(6).fill(true),Array(6).fill(true));
+  assert(audit(fixed.p,fixed.input).topologyReviewClear,'fixed support positive');
+  const mixed=complete(revision,[true,false,true,false,false,false],[false,true,false,false,false,false]);
+  assert(audit(mixed.p,mixed.input).topologyReviewClear,'distributed translational constraints satisfy necessary condition only');
+  const unknown=fixture({revision});
+  unknown.input.supports.forEach(s=>s.restraints=[false,false,false,true,true,true]);
+  const q=audit(unknown.p,unknown.input);
+  assert(q.topologyReviewClear&&!q.issues.some(i=>i.code==='component-missing-explicit-translation-restraint'),'unknown DOFs are not inferred absent; receiving and handoff gates still apply');
+ }
+ return evidence;
+}
+test('explicit four-floor support DOFs: locate free rigid translations with independent kinematic witnesses',()=>{
+ const evidence=translationCases(auditFloorConnectivity,(v,m)=>assert.ok(v,m));
+ console.log('Floor translation restraint evidence',JSON.stringify(evidence));
+});

@@ -53,6 +53,18 @@ export function auditFloorConnectivity(preview, input) {
  for(const n of all){if(seen.has(n.id))continue;const queue=[n.id],ids=[];seen.add(n.id);while(queue.length){const u=queue.pop();ids.push(u);for(const v of adjacency.get(u))if(!seen.has(v)){seen.add(v);queue.push(v);}}
   const restrainedNodeIds=ids.filter(id=>nodes.get(id).restraints?.some(Boolean)),component={nodeIds:ids,restrainedNodeIds};components.push(component);
   if(!restrainedNodeIds.length)addIssue('component-without-explicit-restraint',{nodeIds:ids,positionsM:ids.map(id=>nodes.get(id).position),objectIds:[...new Set(ids.flatMap(id=>nodes.get(id).endpointIds.map(e=>endpoints.get(e).objectId)))]});
+  // A connected frame with any restraints can still have an exact free rigid
+  // translation. Only diagnose a known absence when every node's six DOFs
+  // have been explicitly reviewed; the receiving map already reports unknowns.
+  // This is a necessary condition, not a rank/stability or load-path proof.
+  if(restrainedNodeIds.length&&ids.every(id=>nodes.get(id).restraints!==null)){
+   const axes=['X','Y','Z'],supportNodesByAxis=Object.fromEntries(axes.map((axis,i)=>[axis,ids.filter(id=>nodes.get(id).restraints[i])]));
+   const missingAxes=axes.filter(axis=>!supportNodesByAxis[axis].length);
+   if(missingAxes.length){
+    const endpointRecords=ids.flatMap(id=>nodes.get(id).endpointIds.map(e=>endpoints.get(e)));
+    addIssue('component-missing-explicit-translation-restraint',{nodeIds:ids,positionsM:ids.map(id=>nodes.get(id).position),objectIds:[...new Set(endpointRecords.map(e=>e.objectId))],levelIds:[...new Set(endpointRecords.map(e=>e.levelId))].sort(),restrainedNodeIds,missingAxes,supportNodesByAxis});
+   }
+  }
  }
  const lower=new Map(),upper=new Set();
  for(const m of members.filter(m=>m.category==='column')){const a=nodes.get(m.from),b=nodes.get(m.to);if(a.position[2]===b.position[2]){addIssue('column-with-no-vertical-rise',{objectId:m.objectId,levelId:m.levelId,nodeIds:[a.id,b.id]});continue;}const [lo,hi]=a.position[2]<b.position[2]?[a,b]:[b,a];lower.set(m.id,lo);upper.add(hi.id);}
