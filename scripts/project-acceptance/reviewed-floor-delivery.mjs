@@ -192,8 +192,15 @@ function validateFinishPairScope({receipt,before,after},a,b,allowRetained=false,
   if(retained)require([...ids].every(id=>before.by.has(id)&&isDeepStrictEqual(before.by.get(id),after.by.get(id))),'Retained finish object changed');
   return {ids,level,retained};
 }
+// Apply the same source closure at the measurement boundary for every CLI entry.
+function validateClosedFinishScope(verified,a,b,roomIds,allowRetained=false){
+  const scope=validateFinishPairScope(verified,a,b,allowRetained,true);
+  assertGroupedSourceClosure(verified.before.manifest.mapping,roomIds,scope.ids);
+  if(!scope.retained)assertGroupedSourceClosure(verified.after.manifest.mapping,roomIds,scope.ids);
+  return scope;
+}
 async function measureFinishPair(verified,a,b,oldOptionsSHA,newOptionsSHA,allowRetained=false){
-  const {before,after}=verified,{ids,level,retained}=validateFinishPairScope(verified,a,b,allowRetained);
+  const {before,after}=verified,{ids,level,retained}=validateClosedFinishScope(verified,a,b,[a.spaceId],allowRetained);
   const previous=await measureAuthoredCombinedRoomFinishBudget(before.model,a);
   const current=await measureAuthoredCombinedRoomFinishBudget(after.model,b);
   const quantities=current.quantities.map(q=>{const p=previous.quantities.find(x=>x.role===q.role);return {role:q.role,unit:q.unit,before:p.areaM2,after:q.areaM2,delta:q.areaM2-p.areaM2};});
@@ -217,11 +224,6 @@ async function verifyFinishBatchRevision(oldDir,oldSHA,newDir,newSHA,oldOptions,
   const rooms=[],used=new Set();
   for(const row of a){
     const current=b.find(x=>x.spaceId===row.spaceId);
-    // Independent batches cannot silently price one side of a shared physical
-    // object, even if the opposite room is absent from the entire batch.
-    const scope=validateFinishPairScope(verified,row,current,true,true);
-    assertGroupedSourceClosure(verified.before.manifest.mapping,[row.spaceId],scope.ids);
-    if(!scope.retained)assertGroupedSourceClosure(verified.after.manifest.mapping,[row.spaceId],scope.ids);
     const r=await measureFinishPair(verified,row,current,oldOptionsSHA,newOptionsSHA,true);
     require(r.scopeObjectIds.every(id=>!used.has(id)),'Shared finish object requires joint measurement');
     r.scopeObjectIds.forEach(id=>used.add(id));rooms.push({spaceId:row.spaceId,...r});
@@ -264,7 +266,7 @@ async function measureJointFinishPair(verified,a,b,oldOptionsSHA,newOptionsSHA,a
   }
   const scopeObjectIds=new Set();
   for(let i=0;i<2;i++){
-    const scope=validateFinishPairScope(verified,a.rooms[i],b.rooms[i],allowRetained,true);
+    const scope=validateClosedFinishScope(verified,a.rooms[i],b.rooms[i],ids,allowRetained);
     scope.ids.forEach(id=>scopeObjectIds.add(id));
   }
   const previous=await measureAuthoredJointCombinedRoomFinishBudget(before.model,a),current=await measureAuthoredJointCombinedRoomFinishBudget(after.model,b);
@@ -290,12 +292,6 @@ async function verifyGroupedFinishRevision(oldDir,oldSHA,newDir,newSHA,oldOption
     const kind=a[i].kind,p=a[i].options,q=b[i].options;
     const oldRooms=kind==='joint'?p.rooms:[p],newRooms=kind==='joint'?q.rooms:[q];
     require(Array.isArray(oldRooms)&&Array.isArray(newRooms)&&oldRooms.length===newRooms.length&&oldRooms.length===(kind==='joint'?2:1),'Invalid grouped room options');
-    const groupRoomIds=oldRooms.map(r=>r.spaceId);
-    for(let j=0;j<oldRooms.length;j++){
-      const scope=validateFinishPairScope(verified,oldRooms[j],newRooms[j],true,true);
-      assertGroupedSourceClosure(verified.before.manifest.mapping,groupRoomIds,scope.ids);
-      if(!scope.retained)assertGroupedSourceClosure(verified.after.manifest.mapping,groupRoomIds,scope.ids);
-    }
     const result=kind==='joint'?await measureJointFinishPair(verified,p,q,oldOptionsSHA,newOptionsSHA,true):await measureFinishPair(verified,p,q,oldOptionsSHA,newOptionsSHA,true);
     const roomIds=kind==='joint'?p.rooms.map(r=>r.spaceId):[p.spaceId];
     const beforeTotal=kind==='joint'?result.previous.coordinatedSelectedScopeTotal:result.previous.heightAndPriceGatedSelectedScopeTotal;
