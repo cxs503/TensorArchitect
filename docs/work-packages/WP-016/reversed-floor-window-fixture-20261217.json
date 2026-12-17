@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-17",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54",
+  "base": "75ec449717ae4d7c894bf2950b5a8634d5f9cb75",
+  "branch": "agent/bim-cad/reverse-floor-window-fixture-20261217",
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-004",
+    "REQ-006",
+    "REQ-029"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006"
+  ],
+  "diagnosis": "The window roundtrip extension indexed sidecar paths by floor-list position. In the reversed-floor synthetic case, floor index 0 belongs to room R1 but the fixture loaded op-0/room-0/wall-0 (R0), so wall linePaths and the review report did not match. This was a test-fixture identity bug, not a reason to relax source-face admission.",
+  "change": "Resolve room/wall/opening sidecars from the authored floor room id while retaining floor-list order for admitted inputs.",
+  "expectedVerification": [
+    "Existing reversed-order shared-door DXF case remains passing.",
+    "Two-level nonzero-sill shared-window DXF case reaches intended admission path.",
+    "IFC readback and edit/save/reopen preserve window kind, sill and height.",
+    "Negative sill and above-host window cases remain rejected.",
+    "Full exact-base CI required; no local execution claimed."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false,
+  "localExecution": "Not run in this worker; exact GitHub CI pending."
+}
