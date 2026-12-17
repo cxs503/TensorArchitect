@@ -6,3 +6,6 @@ test('duplicate room names and changed area are isolated',()=>{const x=fixture()
 test('unclosed and out-of-bounds labels are not admitted',()=>{const x=fixture();x.rooms[0].boundary={closed:false,vertices:[[0,0],[5,0],[5,4]]};x.labels[0].point=[9,9];const r=run(x);assert.equal(r.labels[0].candidateRoomId,null);assert.equal(r.rooms[0].closed,false)});
 test('edit then recompute changes conflict state deterministically',()=>{const x=fixture(),a=run(x);x.labels[0].areaM2=21;const b=run(x);assert.ok(b.labels[0].conflicts.some(c=>c.code==='area-disagreement'));assert.deepEqual(run(x),b);assert.notDeepEqual(a,b)});
 test('cross-level source and frame mismatch reject',()=>{const x=fixture();x.rooms[0].sourceEntityIds=['w2'];assert.throws(()=>run(x),/not on explicit level/);const y=fixture();y.labels[0].frameId='F2';assert.throws(()=>run(y),/level\/frame mismatch/)});
+
+test('coincident coordinates in another floor frame do not create false overlap',()=>{const x=fixture();const r=run(x);assert.equal(r.labels[0].conflicts.some(c=>c.code==='wrong-level-spatial-overlap'),false);});
+test('label provenance cannot cite an entity from another floor frame',()=>{const x=fixture();x.labels[0].sourceEntityIds=['w2'];assert.throws(()=>run(x),/label source entity not on explicit level/);});
