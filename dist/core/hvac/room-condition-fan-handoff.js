@@ -40,8 +40,9 @@ export async function buildRoomConditionFanHandoff(raw){
   const base={conditionId:c.conditionId,coverage:c.coverage,roomRows:c.roomRows,serviceInputSHA256:null,fanSpeed:null,delivery:null};
   if(!c.completeRoomServiceFields){conditions.push({...base,status:'blocked-room-coverage',reason:'Incomplete room demand or terminal mapping; network not executed'});continue;}
   if(!byId.has(c.conditionId)||byId.get(c.conditionId)===null){conditions.push({...base,status:'blocked-fan-input',reason:'Explicit fan network input missing'});continue;}
-  const fanInput=byId.get(c.conditionId);
+  const fanRecord=byId.get(c.conditionId);
   try{
+   const prepared=prepareConditionFan(fanRecord),fanInput=prepared.fanInput;
    if(fanInput.expectedProjectSHA256!==association.projectSHA256||await hashJSON(normalizeBuildingProject(fanInput.project))!==association.projectSHA256)throw new RangeError('fan project differs from current room model');
    const serviceInput={fanInput,...c.completeRoomServiceFields};
    const serviceInputSHA256=await hashJSON(serviceInput),delivery=await buildRoomFanServiceDelivery(serviceInput);
