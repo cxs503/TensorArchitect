@@ -526,3 +526,27 @@ test('four-storey biaxial native IFC review copy: actual bars, material omission
   console.log('Biaxial IFC review evidence',JSON.stringify({revision,counts:q.counts,ifcBytes:Buffer.byteLength(f.content),entities:received.validation.entities,sha256:f.sha256,bindingSHA256:q.bindingSHA256,reviewModelSHA256:q.binding.reviewModelSHA256}));
  }
 });
+
+import {buildFloorBiaxialUnifiedReview} from '../../dist/core/structural-detailing/rc-floor-biaxial-unified-review.js';
+test('four-storey unified review binds actual CAD and IFC to one revision with isolated omissions',async()=>{
+ let previous;
+ for(const [height,revision,span,diameter] of [[3,1,4,20],[3.2,2,5,16]]){
+  const {workspace,review,engineering,assignment}=await fixture(height,revision,span,diameter,true);
+  engineering.loadCases[0].memberLoads[0].forcePerLength=[100,200,-1000];
+  const r=await runReviewedFloorFrame(workspace,review,engineering),expectedCalculationSHA256=await hashJSON(r.calculation),before=await hashJSON(workspace.project);
+  const all=r.audit.members.map(m=>({...structuredClone(assignment),memberId:m.id,objectId:m.objectId,expectedCalculationSHA256}));delete all.find(a=>a.objectId==='B3').geometry;
+  const materials=all.filter(a=>a.objectId!=='B4').map(a=>({objectId:a.objectId,materialId:'STEEL-REVIEW',source:'Explicit synthetic steel only'}));
+  const run=(a=all,s=materials)=>buildFloorBiaxialUnifiedReview(workspace,review,engineering,a,s),q=await run();
+  assert.equal(q.counts.sourceMembers,13);assert.equal(q.counts.editableMembers,12);assert.equal(q.counts.ifcMembers,11);assert.equal(q.counts.bars,44);assert.equal(q.counts.stations,q.counts.witnessStations);
+  assert.equal(q.members.find(m=>m.objectId==='B3').ifcStatus,'missing-preview-geometry');const b4=q.members.find(m=>m.objectId==='B4');assert.equal(b4.ifcStatus,'blocked-ifc-material');assert.equal(b4.editableGeometry,true);assert.deepEqual(b4.ifcBarIds,[]);
+  const b2=q.members.find(m=>m.objectId==='B2');assert.equal(b2.childIds.length,2);assert.equal(b2.ifcBarIds.length,4);assert.equal(new Set(q.members.flatMap(m=>m.ifcBarIds)).size,44);
+  assert.equal(await hashJSON(workspace.project),before);assert.equal(q.binding.projectSHA256,before);assert.equal(q.binding.sourceRevision,revision);assert.equal(q.binding.sourceCalculationSHA256,expectedCalculationSHA256);assert.equal(await hashJSON(q.binding),q.bindingSHA256);assert.equal(await hashJSON(q.members),q.binding.membersSHA256);assert.equal(await hashJSON(q.fileRefs),q.binding.filesSHA256);
+  for(const k of ['fullLengthVerified','engineeringApproved','regulatoryComplianceChecked','readyForConstruction','quantityRelease','physicalBIMWriteback'])assert.equal(q[k],false);
+  const files=new Map(q.files.map(f=>[f.name,f]));assert.equal(q.files.length,q.counts.files+1);for(const f of q.files)assert.equal(await sha256(f.content),f.sha256);for(const f of q.fileRefs)assert.equal(files.get(f.name).sha256,f.sha256);
+  const cad=JSON.parse(files.get('review/review-package-index.json').content),ifc=JSON.parse(files.get('ifc/structural-rebar-review-index.json').content);assert.equal(cad.bindingSHA256,q.binding.reviewPackageBindingSHA256);assert.equal(ifc.bindingSHA256,q.binding.ifcBindingSHA256);assert.equal(cad.binding.previewBindingSHA256,ifc.binding.previewBindingSHA256);assert.equal((files.get('ifc/structural-rebar-review.ifc').content.match(/=IFCREINFORCINGBAR\(/g)||[]).length,44);
+  for(const m of q.members)for(const f of [...m.memberDrawings,m.sectionSheet,m.spatialSheet])assert.equal(files.get('review/'+f.name).sha256,f.sha256);
+  if(previous)await assert.rejects(()=>run(previous),/Stale/);previous=all;
+  if(process.env.TA_UNIFIED_REVIEW_DIR){for(const f of q.files){const path=join(process.env.TA_UNIFIED_REVIEW_DIR,String(revision),f.name);await mkdir(join(path,'..'),{recursive:true});await writeFile(path,f.content);}}
+  console.log('Unified review evidence',JSON.stringify({revision,counts:q.counts,bindingSHA256:q.bindingSHA256,calculationBindingSHA256:q.binding.calculationBindingSHA256}));
+ }
+});

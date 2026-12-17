@@ -1,5 +1,41 @@
 /** Read-only floor connectivity audit for the existing structural preview. */
 import {hashJSON} from '../production-data.js';
+// Restraint rank on the six infinitesimal rigid-body modes of a connected
+// frame component. Translational DOFs are normalized by its span so rank
+// does not depend on world-coordinate origin or the choice of length unit.
+// A deficient rank is a necessary-condition failure, not a stiffness solve.
+function rigidRestraintRank(componentNodes){
+ const originM=componentNodes[0].position.slice();
+ const offsets=componentNodes.map(n=>n.position.map((v,i)=>v-originM[i]));
+ const characteristicLengthM=Math.max(...offsets.map(p=>Math.hypot(...p)));
+ if(!Number.isFinite(characteristicLengthM)||characteristicLengthM<=0)throw new RangeError('Invalid component span for rigid restraint rank');
+ const rows=[];
+ componentNodes.forEach((n,i)=>{
+  const [x,y,z]=offsets[i].map(v=>v/characteristicLengthM);
+  const basis=[[1,0,0,0,z,-y],[0,1,0,-z,0,x],[0,0,1,y,-x,0],[0,0,0,1,0,0],[0,0,0,0,1,0],[0,0,0,0,0,1]];
+  n.restraints.forEach((fixed,j)=>{if(fixed){const b=basis[j],norm=Math.hypot(...b);rows.push(b.map(v=>v/norm));}});
+ });
+ const a=rows.map(row=>row.slice()),pivots=[],rankTolerance=1e-10;
+ let rank=0;
+ for(let col=0;col<6&&rank<a.length;col++){
+  let pivot=rank;
+  for(let i=rank+1;i<a.length;i++)if(Math.abs(a[i][col])>Math.abs(a[pivot][col]))pivot=i;
+  if(Math.abs(a[pivot][col])<=rankTolerance)continue;
+  [a[rank],a[pivot]]=[a[pivot],a[rank]];
+  const v=a[rank][col];for(let j=0;j<6;j++)a[rank][j]/=v;
+  for(let i=0;i<a.length;i++)if(i!==rank){const q=a[i][col];for(let j=0;j<6;j++)a[i][j]-=q*a[rank][j];}
+  pivots.push(col);rank++;
+ }
+ const modes=[];
+ for(let free=0;free<6;free++)if(!pivots.includes(free)){
+  const v=Array(6).fill(0);v[free]=1;
+  for(let i=0;i<rank;i++)v[pivots[i]]=-a[i][free];
+  const norm=Math.hypot(...v),u=v.map(x=>x/norm);
+  const maxNormalizedRestraintResidual=Math.max(0,...rows.map(row=>Math.abs(row.reduce((sum,x,j)=>sum+x*u[j],0))));
+  modes.push({translationOverLength:u.slice(0,3),rotationRad:u.slice(3),maxNormalizedRestraintResidual});
+ }
+ return {rank,requiredRank:6,rankTolerance,originM,characteristicLengthM,modes};
+}
 export function auditFloorConnectivity(preview, input) {
  const fail=m=>{throw new TypeError(m);};
  const validId=v=>typeof v==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$/.test(v);
@@ -53,6 +89,24 @@ export function auditFloorConnectivity(preview, input) {
  for(const n of all){if(seen.has(n.id))continue;const queue=[n.id],ids=[];seen.add(n.id);while(queue.length){const u=queue.pop();ids.push(u);for(const v of adjacency.get(u))if(!seen.has(v)){seen.add(v);queue.push(v);}}
   const restrainedNodeIds=ids.filter(id=>nodes.get(id).restraints?.some(Boolean)),component={nodeIds:ids,restrainedNodeIds};components.push(component);
   if(!restrainedNodeIds.length)addIssue('component-without-explicit-restraint',{nodeIds:ids,positionsM:ids.map(id=>nodes.get(id).position),objectIds:[...new Set(ids.flatMap(id=>nodes.get(id).endpointIds.map(e=>endpoints.get(e).objectId)))]});
+  // A connected frame with any restraints can still have an exact free rigid
+  // translation. Only diagnose a known absence when every node's six DOFs
+  // have been explicitly reviewed; the receiving map already reports unknowns.
+  // This is a necessary condition, not a rank/stability or load-path proof.
+  if(restrainedNodeIds.length&&ids.every(id=>nodes.get(id).restraints!==null)){
+   const axes=['X','Y','Z'],supportNodesByAxis=Object.fromEntries(axes.map((axis,i)=>[axis,ids.filter(id=>nodes.get(id).restraints[i])]));
+   const missingAxes=axes.filter(axis=>!supportNodesByAxis[axis].length);
+   if(missingAxes.length){
+    const endpointRecords=ids.flatMap(id=>nodes.get(id).endpointIds.map(e=>endpoints.get(e)));
+    addIssue('component-missing-explicit-translation-restraint',{nodeIds:ids,positionsM:ids.map(id=>nodes.get(id).position),objectIds:[...new Set(endpointRecords.map(e=>e.objectId))],levelIds:[...new Set(endpointRecords.map(e=>e.levelId))].sort(),restrainedNodeIds,missingAxes,supportNodesByAxis});
+   }else{
+    const rigid=rigidRestraintRank(ids.map(id=>nodes.get(id)));
+    if(rigid.rank<rigid.requiredRank){
+     const endpointRecords=ids.flatMap(id=>nodes.get(id).endpointIds.map(e=>endpoints.get(e)));
+     addIssue('component-rigid-restraint-rank-deficient',{nodeIds:ids,positionsM:ids.map(id=>nodes.get(id).position),objectIds:[...new Set(endpointRecords.map(e=>e.objectId))],levelIds:[...new Set(endpointRecords.map(e=>e.levelId))].sort(),restrainedNodeIds,...rigid});
+    }
+   }
+  }
  }
  const lower=new Map(),upper=new Set();
  for(const m of members.filter(m=>m.category==='column')){const a=nodes.get(m.from),b=nodes.get(m.to);if(a.position[2]===b.position[2]){addIssue('column-with-no-vertical-rise',{objectId:m.objectId,levelId:m.levelId,nodeIds:[a.id,b.id]});continue;}const [lo,hi]=a.position[2]<b.position[2]?[a,b]:[b,a];lower.set(m.id,lo);upper.add(hi.id);}
