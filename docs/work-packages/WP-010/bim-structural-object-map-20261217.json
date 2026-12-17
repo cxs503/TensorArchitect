@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-17",
+  "claimIssue": 52,
+  "claimComment": 7799288121,
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-018"
+  ],
+  "baseSHA": "75ec449717ae4d7c894bf2950b5a8634d5f9cb75",
+  "scope": "Read-only same-revision inventory of all live BIM beam/column/wall/slab/roof/foundation objects, with source/category/level/geometry and explicit preview candidate/exclusion mapping.",
+  "productionChange": "New buildStructuralObjectMap(workspace, preview) revalidates the exact preview and current project revision/SHA, enumerates listBimObjects, records per-object SHA and floor/category coverage, and explicitly marks expected beam axes, connections, support DOFs, load path and effective properties as not provided. No inferred structural role or topology.",
+  "regression": "Extend the already root-registered tests/project-structural-workflow.test.mjs: two-level synthetic BIM with beam, column, wall, slab and foundation; selected vs unselected objects; object digests; stale/tampered preview and changed geometry rejection.",
+  "verification": {
+    "local": "Not run in this worker: no full native checkout/runtime available.",
+    "ci": "Pending exact PR CI."
+  },
+  "limitations": [
+    "Object inventory is not a source of expected beam axes; missing beams cannot be inferred from adjacency.",
+    "No connection/support inference, solver change, shared registration, CAD/IFC, code compliance or real project approval."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
