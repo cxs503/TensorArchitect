@@ -1,0 +1,258 @@
+{
+  "date": "2026-12-17",
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-018"
+  ],
+  "baseSHA": "1358095b81db869cbc5cecd8f13244127839dd8d",
+  "parentSHA": "8ae694da96a0686760c38a2cce7ad5db41dfe65a",
+  "claimIssue": 52,
+  "claimComment": 7791095347,
+  "execution": "Actual synchronous production audit source in isolated V8; original source reproduced two pinned-base false clears; existing synchronous fixture and translation cases plus new rank cases executed. No hashJSON or async receiving/solver invoked. Native git DNS failed; full Node and root/plan CI pending.",
+  "assertions": 209,
+  "oldFalseAccept": 2,
+  "baseline": {
+    "positive": {
+      "members": 12,
+      "nodes": 10,
+      "floors": 4,
+      "components": 1,
+      "endpoints": 24
+    },
+    "missingBeam": {
+      "code": "missing-expected-beam",
+      "levelId": "L2",
+      "from": "N20",
+      "to": "N21",
+      "startM": [
+        0,
+        0,
+        6
+      ],
+      "endM": [
+        4,
+        0,
+        6
+      ],
+      "source": "Synthetic expected framing plan"
+    },
+    "noSupport": [
+      "component-without-explicit-restraint",
+      "column-base-transfer-unverified",
+      "column-base-transfer-unverified"
+    ],
+    "split": [
+      "separate-coincident-or-near-nodes",
+      "column-base-transfer-unverified"
+    ],
+    "revisedTopM": 12.8
+  },
+  "translationCases": 8,
+  "rankCases": [
+    {
+      "revision": 1,
+      "shift": 0,
+      "case": "one pin",
+      "expectedRank": 3,
+      "actualRank": 3,
+      "nullity": 3,
+      "maxIndependentResidual": 0
+    },
+    {
+      "revision": 1,
+      "shift": 0,
+      "case": "two pins",
+      "expectedRank": 5,
+      "actualRank": 5,
+      "nullity": 1,
+      "maxIndependentResidual": 0
+    },
+    {
+      "revision": 1,
+      "shift": 0,
+      "case": "three collinear pins",
+      "expectedRank": 5,
+      "actualRank": 5,
+      "nullity": 1,
+      "maxIndependentResidual": 0
+    },
+    {
+      "revision": 1,
+      "shift": 0,
+      "case": "three noncollinear pins",
+      "expectedRank": 6,
+      "rankIssue": false
+    },
+    {
+      "revision": 1,
+      "shift": 0,
+      "case": "two pins plus axial rotation restraint",
+      "expectedRank": 6,
+      "rankIssue": false
+    },
+    {
+      "revision": 1,
+      "shift": 0,
+      "case": "fixed base",
+      "expectedRank": 6,
+      "rankIssue": false
+    },
+    {
+      "revision": 1,
+      "shift": 1000000,
+      "case": "one pin",
+      "expectedRank": 3,
+      "actualRank": 3,
+      "nullity": 3,
+      "maxIndependentResidual": 0
+    },
+    {
+      "revision": 1,
+      "shift": 1000000,
+      "case": "two pins",
+      "expectedRank": 5,
+      "actualRank": 5,
+      "nullity": 1,
+      "maxIndependentResidual": 0
+    },
+    {
+      "revision": 1,
+      "shift": 1000000,
+      "case": "three collinear pins",
+      "expectedRank": 5,
+      "actualRank": 5,
+      "nullity": 1,
+      "maxIndependentResidual": 0
+    },
+    {
+      "revision": 1,
+      "shift": 1000000,
+      "case": "three noncollinear pins",
+      "expectedRank": 6,
+      "rankIssue": false
+    },
+    {
+      "revision": 1,
+      "shift": 1000000,
+      "case": "two pins plus axial rotation restraint",
+      "expectedRank": 6,
+      "rankIssue": false
+    },
+    {
+      "revision": 1,
+      "shift": 1000000,
+      "case": "fixed base",
+      "expectedRank": 6,
+      "rankIssue": false
+    },
+    {
+      "revision": 2,
+      "shift": 0,
+      "case": "one pin",
+      "expectedRank": 3,
+      "actualRank": 3,
+      "nullity": 3,
+      "maxIndependentResidual": 0
+    },
+    {
+      "revision": 2,
+      "shift": 0,
+      "case": "two pins",
+      "expectedRank": 5,
+      "actualRank": 5,
+      "nullity": 1,
+      "maxIndependentResidual": 0
+    },
+    {
+      "revision": 2,
+      "shift": 0,
+      "case": "three collinear pins",
+      "expectedRank": 5,
+      "actualRank": 5,
+      "nullity": 1,
+      "maxIndependentResidual": 0
+    },
+    {
+      "revision": 2,
+      "shift": 0,
+      "case": "three noncollinear pins",
+      "expectedRank": 6,
+      "rankIssue": false
+    },
+    {
+      "revision": 2,
+      "shift": 0,
+      "case": "two pins plus axial rotation restraint",
+      "expectedRank": 6,
+      "rankIssue": false
+    },
+    {
+      "revision": 2,
+      "shift": 0,
+      "case": "fixed base",
+      "expectedRank": 6,
+      "rankIssue": false
+    },
+    {
+      "revision": 2,
+      "shift": 1000000,
+      "case": "one pin",
+      "expectedRank": 3,
+      "actualRank": 3,
+      "nullity": 3,
+      "maxIndependentResidual": 0
+    },
+    {
+      "revision": 2,
+      "shift": 1000000,
+      "case": "two pins",
+      "expectedRank": 5,
+      "actualRank": 5,
+      "nullity": 1,
+      "maxIndependentResidual": 0
+    },
+    {
+      "revision": 2,
+      "shift": 1000000,
+      "case": "three collinear pins",
+      "expectedRank": 5,
+      "actualRank": 5,
+      "nullity": 1,
+      "maxIndependentResidual": 0
+    },
+    {
+      "revision": 2,
+      "shift": 1000000,
+      "case": "three noncollinear pins",
+      "expectedRank": 6,
+      "rankIssue": false
+    },
+    {
+      "revision": 2,
+      "shift": 1000000,
+      "case": "two pins plus axial rotation restraint",
+      "expectedRank": 6,
+      "rankIssue": false
+    },
+    {
+      "revision": 2,
+      "shift": 1000000,
+      "case": "fixed base",
+      "expectedRank": 6,
+      "rankIssue": false
+    }
+  ],
+  "limitations": [
+    "Synthetic declared restraints, no private data or engineering approval.",
+    "Rank of six rigid-body modes is a necessary precheck only; no stiffness, mechanisms, buckling, foundation, wall/slab or seismic verification.",
+    "Numerical rank tolerance 1e-10 on span-normalized, row-normalized matrix; near-degenerate restraints are conservatively reported. Unknown DOFs remain separate.",
+    "Existing missing-axis diagnostic retained, no new support or joint inferred."
+  ]
+}

@@ -115,7 +115,7 @@ function translationCases(audit,assert){
   const fixed=complete(revision,Array(6).fill(true),Array(6).fill(true));
   assert(audit(fixed.p,fixed.input).topologyReviewClear,'fixed support positive');
   const mixed=complete(revision,[true,false,true,false,false,false],[false,true,false,false,false,false]);
-  assert(audit(mixed.p,mixed.input).topologyReviewClear,'distributed translational constraints satisfy necessary condition only');
+  const mixedAudit=audit(mixed.p,mixed.input);assert(!mixedAudit.issues.some(i=>i.code==='component-missing-explicit-translation-restraint'),'distributed translational constraints satisfy translation check only');assert(mixedAudit.issues.some(i=>i.code==='component-rigid-restraint-rank-deficient'),'distributed constraints may leave rotations');
   const unknown=fixture({revision});
   unknown.input.supports.forEach(s=>s.restraints=[false,false,false,true,true,true]);
   const q=audit(unknown.p,unknown.input);
@@ -126,4 +126,48 @@ function translationCases(audit,assert){
 test('explicit four-floor support DOFs: locate free rigid translations with independent kinematic witnesses',()=>{
  const evidence=translationCases(auditFloorConnectivity,(v,m)=>assert.ok(v,m));
  console.log('Floor translation restraint evidence',JSON.stringify(evidence));
+});
+
+function rigidRankCases(audit,assert){
+ const evidence=[];
+ const pin=[true,true,true,false,false,false],fixed=Array(6).fill(true);
+ const options=[
+  {name:'one pin',supports:{N00:pin},rank:3},
+  {name:'two pins',supports:{N00:pin,N01:pin},rank:5},
+  {name:'three collinear pins',supports:{N00:pin,N10:pin,N20:pin},rank:5},
+  {name:'three noncollinear pins',supports:{N00:pin,N01:pin,N10:pin},rank:6},
+  {name:'two pins plus axial rotation restraint',supports:{N00:[true,true,true,true,false,false],N01:pin},rank:6},
+  {name:'fixed base',supports:{N00:fixed,N01:fixed},rank:6}
+ ];
+ for(const revision of [1,2])for(const shift of [0,1000000])for(const c of options){
+  const {p,input}=fixture({revision});
+  const points=new Set([...p.candidates.flatMap(m=>[m.axis.start,m.axis.end]),...p.geometryDraft.nodes.map(n=>n.position),...input.groups.map(g=>g.position)]);
+  for(const q of points){q[0]+=shift;q[1]-=shift;q[2]+=shift;}
+  input.supports=input.groups.map(g=>({nodeId:g.nodeId,restraints:(c.supports[g.nodeId]??Array(6).fill(false)).slice(),source:'Synthetic explicit rigid rank review'}));
+  const q=audit(p,input),hits=q.issues.filter(i=>i.code==='component-rigid-restraint-rank-deficient');
+  assert(!q.issues.some(i=>i.code==='component-missing-explicit-translation-restraint'),'all directions explicitly constrained');
+  if(c.rank===6){assert(hits.length===0,'fully restrained rigid modes '+c.name);evidence.push({revision,shift,case:c.name,expectedRank:6,rankIssue:false});continue;}
+  assert(hits.length===1&&!q.topologyReviewClear,'rank deficiency blocks '+c.name);
+  const d=hits[0];assert(d.rank===c.rank&&d.requiredRank===6&&d.modes.length===6-c.rank,'rank and nullity '+c.name);
+  assert(d.nodeIds.length===10&&d.objectIds.length===12&&d.levelIds.length===4,'exact original component scope');
+  let maxIndependentResidual=0;
+  for(const m of d.modes){
+   const w=m.rotationRad,t=m.translationOverLength,L=d.characteristicLengthM,o=d.originM;
+   assert(Math.hypot(...w)>0,'mode has free rotation');
+   for(const n of input.groups){
+    const [x,y,z]=n.position.map((v,i)=>(v-o[i])/L);
+    const u=[t[0]+w[1]*z-w[2]*y,t[1]+w[2]*x-w[0]*z,t[2]+w[0]*y-w[1]*x];
+    const six=[...u,...w],s=input.supports.find(s=>s.nodeId===n.nodeId);
+    for(let j=0;j<6;j++)if(s.restraints[j])maxIndependentResidual=Math.max(maxIndependentResidual,Math.abs(six[j]));
+   }
+   assert(m.maxNormalizedRestraintResidual<1e-9,'reported null mode residual');
+  }
+  assert(maxIndependentResidual<1e-9,'independent cross product kinematics');
+  evidence.push({revision,shift,case:c.name,expectedRank:c.rank,actualRank:d.rank,nullity:d.modes.length,maxIndependentResidual});
+ }
+ return evidence;
+}
+test('four-floor rigid-body restraint rank identifies pinned-axis rotations, including shifted coordinates',()=>{
+ const evidence=rigidRankCases(auditFloorConnectivity,(v,m)=>assert.ok(v,m));
+ console.log('Floor rigid restraint rank evidence',JSON.stringify(evidence));
 });
