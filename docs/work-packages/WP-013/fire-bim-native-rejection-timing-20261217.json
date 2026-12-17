@@ -1,0 +1,54 @@
+{
+  "schema": "tensorarchitect.fire-bim-native-test-rejection-timing/1",
+  "date": "2026-12-17",
+  "publicSynthetic": true,
+  "claim": 7793530525,
+  "mainObserved": "6a2cdea147aab4761cb42188fcf053edb9513500",
+  "base": "ad9ed3dac701cbe79c38da040eb5b9013db8feae",
+  "originalHead": "a1e89abe28ee2e70aa14e811ee21f36dd1c8e9c1",
+  "patchedTestCommit": "46c3b8b05242b0093c9beee6c03822867ad65dc4",
+  "originalTestBlob": "84129879a1f429993816de7fa7d6eb52ae2a1d0f",
+  "patchedTestBlob": "4321a1efe0ec3ee3d57c6fcfc2b4a1338829e8d6",
+  "nativeCI": {
+    "run": 49955805088,
+    "job": 153978947222,
+    "artifact": 17072611123,
+    "artifactPath": "docs/test-results.tap",
+    "tests": 2755,
+    "pass": 2754,
+    "fail": 1,
+    "failedTest": 1468,
+    "failureType": "unhandledRejection",
+    "error": "RangeError: stale project",
+    "location": "dist/core/fire/fire-water-bim-routes.js:68:58"
+  },
+  "cause": "Negative test awaited fresh digest before observing stale promise; native ordering permits rejection before observation. Attach handler immediately; preserve rejection assertion, fresh revision and pending mutation checks. No production change.",
+  "independentTimingReproduction": {
+    "node": "v22.16.0",
+    "scriptFileName": "timing.mjs",
+    "script": "import {test} from 'node:test';\nimport assert from 'node:assert/strict';\nimport {webcrypto} from 'node:crypto';\nimport {setTimeout as delay} from 'node:timers/promises';\nconst hash=async v=>Buffer.from(await webcrypto.subtle.digest('SHA-256',Buffer.from(JSON.stringify(v)))).toString('hex');\nasync function build(raw){const snapshot=structuredClone(raw);const digest=await hash(snapshot.project);if(digest!==snapshot.expectedProjectSHA256)throw new RangeError('stale project');return {digest,diameter:snapshot.project.diameter};}\nconst fixture=async()=>({project:{diameter:20},expectedProjectSHA256:await hash({diameter:20})});\n// Deterministic delay represents a permitted ordering of two asynchronous digests, not the actual production solver.\nconst freshDigest=async project=>{await delay(30);return hash(project);};\ntest('stale digest rejection observed even while new digest is pending',async()=>{\n const changed=await fixture();changed.project.diameter=16;\n const stale=process.env.OLD==='1'?build(changed):build(changed).then(()=>false,e=>/stale project/.test(e.message));\n changed.expectedProjectSHA256=await freshDigest(changed.project);\n let staleRejected=false;if(process.env.OLD==='1'){try{await stale;}catch(e){staleRejected=/stale project/.test(e.message);}}else staleRejected=await stale;\n assert.equal(staleRejected,true);\n const revised=await build(changed);assert.equal(revised.diameter,16);assert.equal(revised.digest,changed.expectedProjectSHA256);\n});\n",
+    "commands": [
+      "OLD=1 node --test timing.mjs",
+      "node --test timing.mjs"
+    ],
+    "old": {
+      "exit": 1,
+      "pass": 0,
+      "fail": 1,
+      "failureType": "unhandledRejection",
+      "error": "stale project",
+      "warning": "PromiseRejectionHandledWarning: Promise rejection was handled asynchronously (rejection id: 1)"
+    },
+    "new": {
+      "exit": 0,
+      "pass": 1,
+      "fail": 0
+    },
+    "limitations": "Native independent timing model, not exact production suite. Old timing test intentionally delays fresh hash to exhibit a valid ordering. Exact current-base full CI pending; no professional acceptance."
+  },
+  "nativeGit": {
+    "exit": 128,
+    "error": "Could not resolve host: github.com"
+  },
+  "scope": "Only test and new evidence. Retain original fire-bim-snapshot-20261217.json."
+}
