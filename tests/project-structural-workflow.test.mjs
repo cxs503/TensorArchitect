@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {createBimProject} from '../dist/core/bim-model.js';
 import {normalizeBuildingProject,buildingProjectKey} from '../dist/core/building-project.js';
 import {createDesignProduction,createProductionTask,runDesignProduction,createProductionDelivery} from '../dist/core/design-production.js';
-import {previewStructuralWorkflow,applyStructuralWorkflow,buildStructuralObjectMap} from '../dist/core/project-structural-workflow.js';
+import {previewStructuralWorkflow,applyStructuralWorkflow,buildStructuralObjectMap,buildStructuralObjectConnectivityReview} from '../dist/core/project-structural-workflow.js';
 import {hashJSON} from '../dist/core/production-data.js';
 
 // Public analytical fixture only. No private project name, geometry or conditions.
@@ -185,4 +185,36 @@ test('structural object map rejects stale or tampered preview and project revisi
   await assert.rejects(()=>buildStructuralObjectMap(w,tampered),/摘要不匹配/);
   const changed=structuredClone(w);changed.project.bim.elements[0].geometry.end[0]+=.25;
   await assert.rejects(()=>buildStructuralObjectMap(changed,p),/已变更/);
+});
+
+ 
+test('same-revision BIM object inventory and explicit floor connectivity share one immutable receiving receipt',async()=>{
+  const w=fixture(),p=await previewStructuralWorkflow(w),map=await buildStructuralObjectMap(w,p);
+  const [a,b]=p.geometryDraft.nodes;
+  const auditInput={
+    expectedPreviewSHA256:p.previewSHA256,expectedProjectSHA256:p.project.sha256,toleranceM:1e-9,
+    groups:[
+      {nodeId:'ROOT',position:a.position.slice(),endpointIds:[a.id],source:'公开合成显式节点映射'},
+      {nodeId:'TIP',position:b.position.slice(),endpointIds:[b.id],source:'公开合成显式节点映射'}
+    ],
+    supports:[
+      {nodeId:'ROOT',restraints:fixed.slice(),source:'公开合成显式固定端约束'},
+      {nodeId:'TIP',restraints:free.slice(),source:'公开合成显式自由端约束'}
+    ],
+    expectedBeams:[]
+  };
+  const receipt=await buildStructuralObjectConnectivityReview(w,p,map,auditInput);
+  assert.equal(receipt.project.sha256,p.project.sha256);
+  assert.equal(receipt.previewSHA256,p.previewSHA256);
+  assert.equal(receipt.objectMapSHA256,map.mapSHA256);
+  assert.equal(receipt.connectivity.existingTopologyReviewClear,true);
+  assert.equal(receipt.coverage.reviewedMembers,1);
+  assert.equal(receipt.coverage.unresolvedDofs,0);
+  assert.equal(receipt.engineeringApproved,false);
+  assert.equal(receipt.readyForConstruction,false);
+  const {reviewSHA256,...body}=receipt;assert.equal(reviewSHA256,await hashJSON(body));
+  const altered=structuredClone(map);altered.objects[0].phase='existing';
+  await assert.rejects(()=>buildStructuralObjectConnectivityReview(w,p,altered,auditInput),/摘要不匹配/);
+  const changed=structuredClone(w);changed.project.bim.elements[0].geometry.end[0]+=.2;
+  await assert.rejects(()=>buildStructuralObjectConnectivityReview(changed,p,map,auditInput),/已变更/);
 });
