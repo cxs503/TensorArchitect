@@ -1,0 +1,28 @@
+{
+  "scope": "Public synthetic only; WP-015/WP-016 REQ-024/029/032 SCN-003/006/009",
+  "base": "1358095b81db869cbc5cecd8f13244127839dd8d",
+  "failedHead": "e420fd949992eb3a54780fd36d7a5d141e8f25a6",
+  "testRepairCommit": "48e3f9795e215936e94b5aa1edb1bd888b814a8f",
+  "failureHistory": [
+    {
+      "runId": 49937068376,
+      "jobId": 153915361015,
+      "result": "planning scope failure: tests/mep-system-design.test.mjs; verify skipped"
+    },
+    {
+      "runId": 49945771581,
+      "jobId": 153946285504,
+      "result": "182/183 CAD tests passed; line 339 StopIteration on legacy model.walls lookup of R2-W0; planning and three other required jobs passed"
+    }
+  ],
+  "mainCI": {
+    "runId": 49935653416,
+    "result": "five required jobs passed"
+  },
+  "repair": "Read native model.bim.authoring.openings and walls; verify retained door host and level against old source map and both actual model revisions; compute effective thickness through existing authoringWallDimensions (including assigned construction layers); require equal thickness and independently check nominal 0.2 m; pass same verified depth into both finish selections. Keep 1 mm overshoot refusal and 824 CNY target.",
+  "productionAlgorithmChanged": false,
+  "execution": "Actual updated CAD regression and full planning/CI not yet verified; no new numerical acceptance claimed",
+  "engineeringApproved": false,
+  "wholeProjectBudget": null,
+  "limits": "Explicitly selected three rooms over two levels; retained source is the old receipt; no shared registration or private project processing."
+}
