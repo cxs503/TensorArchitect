@@ -1,0 +1,5 @@
+﻿"sceneId","revisionId","fileName","ruleId","signals","activeSignalIds","operator","outputId","declaredState","triggered","valid","actualState","commanded","conflict","actualDelaySeconds","selectedPumpOutput"
+"F1","synthetic-r1","fire-pump-system-1.dxf","R1","SMOKE-A, SMOKE-B","SMOKE-A;SMOKE-B","all","PUMP","running","true","true","running","true","false","0","true"
+"F2","synthetic-r1","fire-pump-system-2.dxf","R1","SMOKE-A, SMOKE-B","SMOKE-A;SMOKE-B","all","PUMP","running","true","true","running","true","false","0","true"
+"F3","synthetic-r1","fire-pump-system-3.dxf","R1","SMOKE-A, SMOKE-B","SMOKE-A;SMOKE-B","all","PUMP","running","true","true","running","true","false","0","true"
+"F4","synthetic-r1","fire-pump-system-4.dxf","R1","SMOKE-A, SMOKE-B","SMOKE-A;SMOKE-B","all","PUMP","running","true","true","running","true","false","0","true"
