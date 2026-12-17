@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-17",
+  "claimIssue": 52,
+  "claimComment": 7793561524,
+  "workPackage": "WP-010",
+  "requirements": [
+    "REQ-013",
+    "REQ-014",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008",
+    "SCN-018"
+  ],
+  "baseSHA": "6a2cdea147aab4761cb42188fcf053edb9513500",
+  "priorFixtureBlob": "1381c70986b9add03f5e8bee4d69ce2b3743e780",
+  "execution": "Actual ten fetched production modules executed via isolated V8 module wrapper; real UTF-8 encoding and SHA-256 (abc known-vector verified), ordinary JSON clone; numerical solver and combination algorithm unchanged. Fixture source labels differ only; native test includes additional scope, pressure and release assertions pending exact CI.",
+  "sourceBlobs": {
+    "dist/core/structural/multi-surface-load-combinations.js": "53b1bd94b95f1c6d23e182f90c334f46e324c6d8",
+    "dist/core/structural/multi-surface-frame.js": "260f3de705216b5b72ebbf88c22537a0da45da11",
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "dist/core/structural-frame3d.js": "670ec8cdaa6a49ad365e124f0a5617725cf82275",
+    "dist/core/structural/mesh-mindlin-plate.js": "bd147a505a726d562b0bd572a0e79a6677c9bd43",
+    "dist/core/structural/rectangular-wall-membrane.js": "87eb4e9258281dffe967d8b0ae7109f18bf96b02",
+    "dist/core/structural/footing-unilateral-tangent.js": "bff136ec9412ecd1bec9f3216f98e2633bea43b4",
+    "dist/core/bim-engineering-math.js": "532fb468de2ddf8c24d4939245764e65ccdc700b",
+    "dist/core/structural-plane-stress.js": "6e626cb4b0770068fe5d9904729a7a9562455045",
+    "dist/core/building-stairs.js": "16310d3c9f61904d7d732f952bba170b9f14f720"
+  },
+  "scope": {
+    "frameNodes": 20,
+    "frameMembers": 32,
+    "plateComponents": 4,
+    "wallComponents": 4,
+    "footings": 4,
+    "freeDofs": 108
+  },
+  "reference": {
+    "reactionN": "4*(2*1000+1000*4)*scale",
+    "topDisplacementM": "-(0.0002+height*10000/3e9)*scale"
+  },
+  "cases": [
+    {
+      "revision": 1,
+      "heightM": 3,
+      "case": "Base",
+      "reactionN": 24000.000000000273,
+      "referenceReactionN": 24000,
+      "referenceTopM": -0.00021,
+      "maxTopErrorM": 6.478107980600889e-18,
+      "freeBackwardError": 2.2895527535636805e-15,
+      "forceResidual": 5.684341886080769e-15,
+      "momentResidual": 1.515824502954881e-15,
+      "energyResidual": 4.726250626918261e-15,
+      "minimumPressurePa": 3999.9999999999004
+    },
+    {
+      "revision": 1,
+      "heightM": 3,
+      "case": "Mixed",
+      "reactionN": 35999.999999999694,
+      "referenceReactionN": 36000,
+      "referenceTopM": -0.000315,
+      "maxTopErrorM": 7.318364664277155e-18,
+      "freeBackwardError": 4.888256217178965e-15,
+      "forceResidual": 4.241150640559194e-15,
+      "momentResidual": 7.983342382229097e-15,
+      "energyResidual": 1.8944635636620773e-14,
+      "minimumPressurePa": 5999.999999999821
+    },
+    {
+      "revision": 2,
+      "heightM": 3.2,
+      "case": "Base",
+      "reactionN": 24000.000000000855,
+      "referenceReactionN": 24000,
+      "referenceTopM": -0.00021066666666666667,
+      "maxTopErrorM": 1.0272815584300155e-17,
+      "freeBackwardError": 1.1718806397619905e-15,
+      "forceResidual": 1.7810937909719527e-14,
+      "momentResidual": 1.5916157281025987e-14,
+      "energyResidual": 1.7792035651043545e-16,
+      "minimumPressurePa": 4000.0000000000205
+    },
+    {
+      "revision": 2,
+      "heightM": 3.2,
+      "case": "Mixed",
+      "reactionN": 36000.000000002234,
+      "referenceReactionN": 36000,
+      "referenceTopM": -0.000316,
+      "maxTopErrorM": 3.008661028647275e-17,
+      "freeBackwardError": 5.944125658950961e-16,
+      "forceResidual": 3.102703279485674e-14,
+      "momentResidual": 4.203886621528025e-14,
+      "energyResidual": 1.2731189954746212e-14,
+      "minimumPressurePa": 5999.999999999979
+    }
+  ],
+  "reproduction": "node --test --test-name-pattern='four-storey frame/plate/wall/footing combinations' tests/structural/wall-plate-frame.test.mjs",
+  "limitations": [
+    "Public synthetic idealized axial patch, no actual project data, no physical BIM geometry binding or CAD/IFC outputs.",
+    "Native Git DNS failed; no exact current root/plan CI or native Node run yet.",
+    "Existing #445 green head preserved; separate nonoverlapping test/evidence branch. No solver, shared registry, stability, seismic, code, construction or professional approval claim."
+  ]
+}
