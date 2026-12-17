@@ -207,6 +207,7 @@ export async function buildStructuralObjectMap(workspace,preview){
     const candidate=candidates.get(o.id),excluded=unsupported.get(o.id);
     const demolished=o.phase==='demolished';
     const analysisStatus=demolished?'excluded-demolished':candidate?'candidate-geometry-only':
+      (['beam','column'].includes(o.category)&&!selected.has(o.id))?'not-selected':
       excluded?'unsupported-or-excluded':selected.has(o.id)?'selected-without-supported-axis':'not-selected';
     const geometrySupported=!!candidate;
     objects.push({
