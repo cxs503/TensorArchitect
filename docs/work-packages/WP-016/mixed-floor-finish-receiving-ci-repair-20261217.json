@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "workPackages": [
+    "WP-015",
+    "WP-016"
+  ],
+  "requirements": [
+    "REQ-024",
+    "REQ-029",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-006",
+    "SCN-009"
+  ],
+  "scope": "Public synthetic CI regression repair, explicit full-depth retained-room reveal bound to actual normalized wall thickness; unchanged production physical upper bound.",
+  "previous": {
+    "head": "99639a3f3f9c5b0776c86373abb8548c04821c43",
+    "base": "cc97ff357ee4cf076a28dce5c72199db7328dcc9",
+    "run": 49928131969,
+    "verifyJob": 153885153849,
+    "requiredJobsPassed": 4,
+    "cadTestsRun": 183,
+    "cadFailures": 1,
+    "failure": "test_actual_shared_wall_door_and_roundtrip (unit=6, angle=0), line 341, RangeError: reveal depth start invalid; grouped finish calculation of retained room."
+  },
+  "mainObserved": "1358095b81db869cbc5cecd8f13244127839dd8d",
+  "repair": {
+    "testCommit": "79a235721629c363f5a166191faade954546e622",
+    "testBlob": "d4f4ccc5ff5361aa8fdad9085e8a43f798d6b585",
+    "method": "Read actual retained model wall thickness on both revisions, independently compare with nominal 0.2 m and require exactly unchanged thickness. Explicit full-depth reveal selection uses measured thickness; 1 mm overshoot must still fail. Existing measurement and approval thresholds unchanged.",
+    "expectedRetainedRevealM2": 1.08,
+    "expectedRetainedDeltaCNY": 0,
+    "expectedSelectedDeltaCNY": 824
+  },
+  "executed": {
+    "method": "Executed exact fetched wall-finish-detail.js function via JavaScript on a separate synthetic axis-aligned host using thickness = 20 - 19.8 m; this is not a readback of the failed CI model.",
+    "sourceBlob": "92b116ff93a83b832c1aed9dd904a5205573a659",
+    "thicknessM": 0.1999999999999993,
+    "nominalDepthM": 0.2,
+    "nominalRejected": true,
+    "actualDepthAccepted": true,
+    "actualRevealM2": 1.0799999999999963,
+    "actualRevealAmountCNY": 32.39999999999989,
+    "actualPatchCount": 3,
+    "overshootDepthM": 0.2009999999999993,
+    "overshootRejected": true
+  },
+  "pending": [
+    "Full revised CAD end-to-end run, exact current-base full CI and independent receiving; no actual failed CI model thickness extracted.",
+    "Native Git DNS failed; connector-backed source read/write only, no full local worktree.",
+    "No private input, root registration, merge, deployment, cross-discipline approval or real project receiving."
+  ]
+}
