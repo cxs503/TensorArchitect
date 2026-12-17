@@ -396,3 +396,55 @@ test('reviewed floor combinations replay the authored window, slab void and foot
   await assert.rejects(()=>runReviewedFloorCoupled(workspace,review,request,
     {...sources,wallSources:wallSources.slice(1)}),/wall source coverage/);
 });
+
+test('four-storey frame/plate/wall/footing combinations: independent axial series and revision replay',async()=>{
+ const {solveMultiSurfaceLoadCombinations}=await import('../../dist/core/structural/multi-surface-load-combinations.js');
+ async function build(height,revision,scale){
+  const v=fixture(),frame=structuredClone(v.frame),n=4,node=(j,k)=>'N'+j+'_'+k;
+  frame.sourceModelHash='a'.repeat(64);frame.sourceRevision=revision;
+  frame.nodes=[];frame.members=[];frame.loadCases[0].nodalLoads=[];
+  const plates=[],walls=[],footings=[];
+  for(let i=0;i<=n;i++){
+   for(let k=0;k<4;k++){
+    const b=v.frame.nodes.find(x=>x.id==='B'+k);
+    frame.nodes.push({id:node(i,k),position:[b.position[0],b.position[1],i*height],restraints:Array(6).fill(i===0)});
+    if(i){
+     frame.members.push({...structuredClone(v.frame.members[k]),id:'C'+i+'_'+k,objectId:'OC'+i+'_'+k,from:node(i-1,k),to:node(i,k)});
+     frame.members.push({id:'B'+i+'_'+k,objectId:'OB'+i+'_'+k,from:node(i,k),to:node(i,(k+1)%4),materialId:'M',sectionId:'S',localY:[0,0,1]});
+    }else footings.push({id:'F'+k,objectId:'OF'+k,nodeId:node(0,k),centerM:[b.position[0],b.position[1],0],lengthM:1,widthM:1,subgradeModulusNPerM3:k<2?40e6:20e6,source:'Explicit synthetic Winkler'});
+   }
+   if(!i)continue;
+   for(const l of v.frame.loadCases[0].nodalLoads)frame.loadCases[0].nodalLoads.push({...structuredClone(l),nodeId:node(i,+l.nodeId.slice(1)),forces:l.forces.map(x=>x*scale)});
+   const plate=structuredClone(v.plate);plate.elements.forEach(e=>e.pressurePa*=scale);
+   plates.push({id:'P'+i,objectId:'OP'+i,model:plate,elevationM:i*height,elevationSource:'Synthetic explicit level',connections:v.connections.map(l=>({surfaceNodeId:l.plateNodeId,frameNodeId:node(i,+l.frameNodeId.slice(1)),source:l.source}))});
+   const wall=structuredClone(v.wall);wall.originM[2]=(i-1)*height;wall.heightM=height;
+   if(i>1)wall.nodes.forEach(n=>n.fixed=[false,false]);
+   walls.push({id:'W'+i,objectId:'OW'+i,model:wall,connections:v.wallConnections.map(l=>({surfaceNodeId:l.wallNodeId,frameNodeId:node(l.frameNodeId.startsWith('B')?i-1:i,+l.frameNodeId.slice(1)),source:l.source}))});
+  }
+  const model={frame,plates,walls,footings};
+  return {format:'tensorarchitect-multi-surface-frame',schemaVersion:1,model,expectedSourceRevision:revision,expectedSourceModelSHA256:frame.sourceModelHash,expectedModelSHA256:await hashJSON(model)};
+ }
+ for(const [height,revision] of [[3,1],[3.2,2]]){
+  const G=await build(height,revision,1),Q=await build(height,revision,2);
+  const request={format:'tensorarchitect-multi-surface-load-combinations',schemaVersion:1,cases:[{id:'G',source:'Explicit public synthetic load',request:G},{id:'Q',source:'Explicit public synthetic doubled load',request:Q}],combinations:[{id:'Base',source:'Synthetic',factors:[{caseId:'G',factor:1},{caseId:'Q',factor:0}]},{id:'Mixed',source:'Synthetic',factors:[{caseId:'G',factor:.5},{caseId:'Q',factor:.5}]}]};
+  const r=await solveMultiSurfaceLoadCombinations(request);
+  assert.equal(r.results.length,2);
+  for(let i=0;i<r.results.length;i++){
+   const x=r.results[i].result,scale=i?1.5:1;
+   // Per storey: 2 x 1 kN nodal + 1 kPa x 4 m² plate.
+   // Symmetric axial patch: base settlement = 4 kN / 20 MN/m;
+   // column storey forces 4,3,2,1 kN, EA = 3 GN.
+   const expectedReaction=24000*scale,expectedTop=-(.0002+height*10000/3e9)*scale;
+   const reaction=x.footings.reduce((s,f)=>s+f.centerReaction[0],0);
+   const top=x.frameNodes.filter(n=>n.id.startsWith('N4_'));
+   const maxTopErrorM=Math.max(...top.map(n=>Math.abs(n.displacement[2]-expectedTop)));
+   assert.deepEqual(x.scope,{frameNodes:20,frameMembers:32,plateComponents:4,wallComponents:4,footings:4,loadCases:1});
+   assert.equal(top.length,4);assert.ok(Math.abs(reaction-expectedReaction)<=1e-4);
+   assert.ok(maxTopErrorM<=1e-10);
+   assert.ok(Math.max(x.execution.freeBackwardError,x.execution.forceResidual,x.execution.momentResidual,x.execution.energyResidual)<=1e-8);
+   assert.ok(x.footings.every(f=>f.pressurePa.every(p=>p>0)));
+   assert.equal(x.engineeringApproved,false);assert.equal(x.readyForConstruction,false);
+   console.log('Four-floor coupled replay',JSON.stringify({revision,height,case:i?'Mixed':'Base',scope:x.scope,reaction,expectedReaction,expectedTop,maxTopErrorM,execution:x.execution}));
+  }
+ }
+});
