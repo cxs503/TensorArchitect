@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-18",
+  "workPackage": "WP-007/WP-016",
+  "requirements": ["REQ-003","REQ-004","REQ-006","REQ-028","REQ-029"],
+  "scenarios": ["SCN-002","SCN-003","SCN-006"],
+  "base": "c11180c4aa1a7477bf0a8eb28b6907069b65e130",
+  "implementation": "New implementation; historical ZIP bytes were not recovered.",
+  "capability": "Explicit multilevel label-to-room source index with level/frame binding and conflict isolation.",
+  "revision": "Rejects self-intersecting, zero-area and zero-length-edge boundaries before spatial matching; duplicate area-label text in one explicit floor/frame is isolated.",
+  "syntheticCases": ["two level coordinate frames","wall/column/door provenance","duplicate room names","wrong-level spatial overlap","area disagreement","unclosed boundary","out-of-bounds label","edited-area recomputation","coincident local coordinates in distinct floor frames do not cross-match","label source entity from another level/frame rejected","self-intersecting and zero-area boundaries rejected","duplicate area-label text isolated"],
+  "limits": ["No topology reconstruction or room creation","No automatic boundary/opening repair","No quantities or professional approval","Native CAD application round-trip remains unverified","Source index consumes normalized entities and explicit room boundaries from the existing intake path; it is not a CAD parser."],
+  "testCommand": "node --test tests/source-adapters/multilevel-cad-evidence-index.test.mjs",
+  "rootRegistration": "Requires integration-owner root test registration; not changed by this worker."
+}
