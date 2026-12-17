@@ -24,14 +24,18 @@
     "area disagreement",
     "unclosed boundary",
     "out-of-bounds label",
-    "edited-area recomputation"
+    "edited-area recomputation",
+    "coincident local coordinates in distinct floor frames do not cross-match",
+    "label source entity from another level/frame rejected"
   ],
   "limits": [
     "No topology reconstruction or room creation",
     "No automatic boundary/opening repair",
     "No quantities or professional approval",
-    "Native CAD application round-trip remains unverified"
+    "Native CAD application round-trip remains unverified",
+    "Source index is not a CAD parser; it consumes normalized entities and explicit room boundaries from the existing intake path."
   ],
   "testCommand": "node --test tests/source-adapters/multilevel-cad-evidence-index.test.mjs",
-  "rootRegistration": "Requires integration-owner root test registration; not changed by this worker."
+  "rootRegistration": "Requires integration-owner root test registration; not changed by this worker.",
+  "revision": "Frame-isolation correction 2026-12-18: containment is evaluated only within the label's explicit coordinate frame; label source references must match its level and frame."
 }
