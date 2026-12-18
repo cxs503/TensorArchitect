@@ -342,5 +342,76 @@
     "handoffNote": "Sequential source update succeeded; PR metadata temporarily lagged, so writes stopped and current branch/head re-read before publishing test/evidence. No overwrite of intervening commits.",
     "engineeringApproved": false,
     "readyForConstruction": false
+  },
+  "reviewedBimRcReplayFollowup": {
+    "date": "2026-12-19",
+    "claimIssue": 52,
+    "claimComment": 7853366942,
+    "workPackages": [
+      "WP-010",
+      "WP-011"
+    ],
+    "mainAtCheck": "ee0f2be9aed28721c5cc7ce7acbbbd3fefede5b4",
+    "mainRun": {
+      "id": 50385875578,
+      "conclusion": "success"
+    },
+    "branchMergeBase": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+    "sourceAndTestHead": "ffca166823ef1b528563bd4c010d67830af69d8c",
+    "files": [
+      {
+        "path": "dist/core/structural/reviewed-floor-coupled.js",
+        "oldBlob": "4dbc34ed07cc9d31b99b65fea04d6e0ffeab016e",
+        "blob": "1d40b1dc97324952665351580cfd4c9350974bc7",
+        "bytes": 14565,
+        "commit": "bf05cc5f090029916e83e1a0ab74bb0c6a1b9487"
+      },
+      {
+        "path": "tests/structural/wall-plate-frame.test.mjs",
+        "oldBlob": "6d39769c1add1f704fefa044f7eac73df37fb559",
+        "blob": "c8cca9774a51ca378ffe40b5a7e69e5fdbee972f",
+        "bytes": 55862,
+        "commit": "ffca166823ef1b528563bd4c010d67830af69d8c"
+      }
+    ],
+    "scope": "Opt-in fresh reviewed BIM -> explicit coupled load combinations -> selected discrete RC equilibrium replay. Conditions result retains exact primitive combination request; existing RC kernel re-solves and checks result digest, gross geometry, material identity, signed axes, simultaneous end actions and explicit RC trial inputs. No component-wise envelope synthesis; no shared changes.",
+    "verification": {
+      "sourceAndChangedTestFragmentSyntaxParse": "passed, isolated ECMAScript Function parser with imports stripped for source; not native module execution",
+      "remoteReadback": "exact for both changed files",
+      "nativeGit": "DNS resolution failed (exit 128); no full local worktree",
+      "nativeRegression": "not executed locally",
+      "preEvidenceHeadCI": {
+        "id": 50388814781,
+        "statusAtCheck": "queued"
+      },
+      "nativeTestCommand": "node --test tests/structural/wall-plate-frame.test.mjs",
+      "rootCommand": "node --test tests/structural-advanced.test.mjs tests/specialist-test-registration.test.mjs",
+      "expectedAssertionsNotMeasured": {
+        "syntheticFixture": "existing two-storey authored BIM with one wall window and one slab void; 16 frame members",
+        "verticalReactionsN": [
+          11000,
+          11750
+        ],
+        "discreteEndChecks": 64,
+        "independentSectionMidpointMaxScaledErrorLessThan": 0.002,
+        "solverSectionResidualAtMost": 1e-8,
+        "negativeCases": [
+          "stale audit-bound conditions",
+          "rectangular gross section mismatch"
+        ],
+        "exactSourceAndResultDigests": true
+      }
+    },
+    "pending": [
+      "Native CI for final exact head and latest main by integration owner",
+      "Independent numerical execution of new full BIM-to-RC path",
+      "Explicit reviewed member subdivision",
+      "RC capacity/anchorage/shear/torsion/stability and seismic checks",
+      "Reinforcement geometry, editable drawings, quantities and full receiving from the same source revision"
+    ],
+    "engineeringApproved": false,
+    "readyForConstruction": false,
+    "wholeBuildingVerified": false,
+    "actualCommissionAccepted": false
   }
 }
