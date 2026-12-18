@@ -1,0 +1,35 @@
+{
+  "format": "tensorarchitect-work-package-evidence",
+  "schemaVersion": 1,
+  "workPackage": "WP-010",
+  "baseSHA": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+  "scope": "New reviewed topology-to-coupled input adapter. Synthetic only.",
+  "localExecution": {
+    "node": "v22.16.0",
+    "command": "node --test scripts/structural/verify-reviewed-coupled-input.mjs",
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "negativeMutations": 12,
+    "verifiedBlobs": {
+      "dist/core/structural/reviewed-coupled-input.js": "8d243249af7cc1afe6a91714e98233e197027464",
+      "scripts/structural/verify-reviewed-coupled-input.mjs": "197adeb8e5b6bd0d7d8cfd0de119804ad7cee8e6"
+    },
+    "limitations": "Isolated actual mapping module only; no local checkout (Git DNS failed), full BIM/solver tests not executed locally."
+  },
+  "baselineCI": {
+    "runId": 50304654437,
+    "artifactId": 17231171348,
+    "artifactSHA256": "1b5a57b5cc845e0ac466f64a1cb2a4c2f04ccc7f931329cd880ffa4f72a9533c",
+    "zipCRC": "pass",
+    "tests": 2770,
+    "pass": 2769,
+    "fail": 1,
+    "failure": "Unregistered nested HVAC equipment-port-fit and CAD multilevel-cad-evidence-index tests; integration PR #463. No structure failure."
+  },
+  "pending": [
+    "Registered four-storey full coupled numerical series reference and revised geometry recomputation, exact head CI, real BIM replay, professional acceptance"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
