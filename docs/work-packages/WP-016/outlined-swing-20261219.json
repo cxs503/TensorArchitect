@@ -1,0 +1,26 @@
+{
+  "workPackages": [
+    "WP-007",
+    "WP-016"
+  ],
+  "claim": 469,
+  "baseSHA": "824de85683897d1f4928bfeb870f687e8d876962",
+  "scope": "Opt-in selection with two equal, fully outlined rectangular leaves, each with four LINE edges and one ARC. Planar INSERT, uniform scale, reflections and rotations allowed. Only selected sources. Hinge at centre of end edge, outside roots at jamb midpoints; short swing hits inner long side, tips meet at passage midpoint when closed.",
+  "units": "Project metres. Match tolerance 1e-6 m. Existing grid 1e-7 m. Absolute area mismatch must stay below 0.005 m².",
+  "verification": {
+    "method": "Public synthetic fixtures only. Analytic 4 m x 3 m minus 0.5 m x 0.5 m column, 1.2 m opening. Compare native room, DXF edit/save/reopen and IFC volume divided by extrusion height against 11.75 m². Test 20 angle and signed-scale combinations, non-uniform scale, off-axis, missing or duplicate geometry, incorrect arc, wrong revision and second label.",
+    "command": "python3 -m unittest discover -s tests/project-acceptance -p 'test_dxf*.py' -v",
+    "snapshot": "Only test_dxf_jamb_room_review.py (8) and test_dxf_outlined_swing.py (7) plus pinned dependencies in local snapshot",
+    "passed": 15,
+    "failed": 0,
+    "planning": "Initial npm invocations hit ENOSPC in the home cache. Retried with a separate cache: plan:render -- --check passed, plan:check reported 253 distinct missing files in partial checkout. Full CI required."
+  },
+  "limitations": [
+    "Not a multi-opening solver or a door family classifier",
+    "No inference of door hardware, fire rating or code clearance",
+    "No production deployment or real project acceptance"
+  ],
+  "engineeringApproved": false,
+  "quantityEligible": false,
+  "readyForConstruction": false
+}

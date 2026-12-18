@@ -60,7 +60,7 @@ def paired_symbol(doc, insert, mid, xy, scale, unit):
     d = insert.dxf
     require(b is not None and not (b.block.dxf.flags & 28) and insert.mcount == 1
             and not intake.unsupported_insert_clip(insert)
-            and b.block_record.dxf.units in (0, unit) and len(b) == 4
+            and b.block_record.dxf.units in (0, unit) and len(b) in (4, 10)
             and abs(d.insert.z) < 1e-9 and abs(b.block.dxf.base_point.z) < 1e-9
             and all(math.isfinite(v) for v in (d.rotation, d.xscale, d.yscale))
             and abs(d.xscale) > 1e-9 and abs(abs(d.xscale)-abs(d.yscale)) < 1e-10,
@@ -68,6 +68,8 @@ def paired_symbol(doc, insert, mid, xy, scale, unit):
     matrix = insert.matrix44()
     for e in b:
         visible(doc, e)
+    if len(b) == 10:
+        return module('dxf-outlined-swing-review').check_outlines(insert, mid, xy, MATCH)
     arcs = list(b.query('ARC'))
     leaves = list(b.query('LINE'))
     require(len(arcs) == len(leaves) == 2, 'Require two leaves and swing arcs')
