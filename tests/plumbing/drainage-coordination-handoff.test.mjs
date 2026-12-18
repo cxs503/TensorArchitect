@@ -98,3 +98,108 @@ test('CSV receiving preserves ordinary IDs and neutralizes formula-like strings 
   assert.equal(JSON.stringify(raw),snapshot,'raw receipt unchanged');
  }
 });
+
+
+import {createBuildingProject,normalizeBuildingProject} from '../../dist/core/building-project.js';
+import {emptyBimData} from '../../dist/core/bim-schema.js';
+import {hashJSON} from '../../dist/core/production-data.js';
+import {buildDrainageCoordinationHandoff,buildDrainageCoordinationSchedule} from '../../dist/core/plumbing/drainage-coordination-handoff.js';
+
+test('current four-floor BIM drainage and clearance receipt: stale inputs, two revisions and CSV readback',async()=>{
+ const f=continuityFixture(),source='Public synthetic four-floor revision; not a code or project requirement';
+ // Reuse the existing manufactured world-space geometry, but bind it to canonical BIM.
+ const p=createBuildingProject({floorCount:4});p.schemaVersion=2;p.bim=emptyBimData();
+ const b=p.buildings[0],levels=p.levels.filter(l=>l.buildingId===b.id).sort((a,z)=>a.elevation-z.elevation);
+ assert.equal(levels.length,4);
+ const legacyLevels=f.project.levels;
+ const levelMap=new Map(legacyLevels.map((l,i)=>[l.id,levels[i]]));
+ const sys=(id,discipline)=>({id,name:id,discipline,description:source});
+ p.bim.systems=[sys('D','plumbing'),sys('H','mechanical')];
+ const local=(world,l)=>[world[0]-b.x,world[1]-b.y,world[2]-l.elevation];
+ const add=(id,category,levelId,systemId,start,end,diameter,wallThickness)=>p.bim.elements.push({
+  id,name:id,category,levelId,systemId,typeId:null,materialId:null,phase:'new',locked:false,description:source,classification:null,properties:[],
+  geometry:{kind:'segment',section:'circle',start,end,diameter,wallThickness}
+ });
+ for(const e of f.project.bim.elements){
+  const l=levelMap.get(e.levelId),old=legacyLevels.find(v=>v.id===e.levelId),g=e.geometry;
+  const world=v=>[v[0]+10,v[1]+20,v[2]+old.elevation];
+  add(e.id,'pipe',l.id,'D',local(world(g.start),l),local(world(g.end),l),g.diameter,g.wallThickness);
+ }
+ add('D1','duct',levels[3].id,'H',local([22,22,10.8],levels[3]),local([28,22,10.8],levels[3]),.2,.01);
+ for(const n of f.topology.nodes)n.buildingId=b.id;
+ const project=normalizeBuildingProject(p);
+ const context=async(pr,id)=>{
+  const object=pr.bim.elements.find(e=>e.id===id),level=pr.levels.find(l=>l.id===object.levelId),building=pr.buildings.find(v=>v.id===level.buildingId),system=pr.bim.systems.find(s=>s.id===object.systemId);
+  return hashJSON({object,level,building,system});
+ };
+ const projectSHA256=await hashJSON(project);
+ const allowances=await Promise.all(project.bim.elements.map(async e=>({objectId:e.id,objectContextSHA256:await context(project,e.id),radialAllowanceM:0,source})));
+ const raw={drainageInput:{project,expectedProjectSHA256:projectSHA256,topology:f.topology,conditions:f.conditions},spaceInput:{project,expectedProjectSHA256:projectSHA256,allowances},clearanceRequirements:[{pipeId:'P3',otherId:'D1',minimumGapM:.15,source}]};
+ const build=buildDrainageCoordinationHandoff,schedule=buildDrainageCoordinationSchedule;
+ const row=(r,condition='normal',pipe='P3')=>r.rows.find(x=>x.conditionId===condition&&x.pipeId===pipe&&x.otherId==='D1');
+ const near=(actual,expected)=>assert.ok(Number.isFinite(actual)&&Math.abs(actual-expected)<1e-10,actual+' != '+expected);
+ const cap=d=>Math.PI*d*d/8*(d/4)**(2/3)*Math.sqrt(.01)/.013;
+ const gap=outerDiameter=>.6-.1-outerDiameter/2*10/Math.hypot(10,.1);
+ const baseline=await build(raw);
+ assert.equal(baseline.rows.length,8);assert.equal(row(baseline).status,'potential-contact-or-overlap');
+ near(row(baseline).demandM3s,.011);near(row(baseline).capacityM3s,cap(.2));
+ assert.equal(row(baseline,'peak').hydraulicStatus,'capacity-exceeded');
+ assert.equal(baseline.association.projectSHA256,projectSHA256);
+ assert.equal(baseline.association.inputSHA256,await hashJSON(raw));
+ const before=await schedule(raw,baseline);
+ const revise=async(input,change)=>{
+  const next=structuredClone(input),candidate=structuredClone(input.drainageInput.project);
+  change(candidate);const current=normalizeBuildingProject(candidate),sha=await hashJSON(current);
+  next.drainageInput.project=current;next.spaceInput.project=current;
+  next.drainageInput.expectedProjectSHA256=sha;next.spaceInput.expectedProjectSHA256=sha;
+  return next;
+ };
+ const move=await revise(raw,pr=>{const g=pr.bim.elements.find(e=>e.id==='D1').geometry;g.start[2]+=.6;g.end[2]+=.6;});
+ const staleProject=structuredClone(move);staleProject.spaceInput.expectedProjectSHA256=projectSHA256;
+ await assert.rejects(()=>build(staleProject),/stale project/);
+ const mixed=structuredClone(move);mixed.spaceInput=structuredClone(raw.spaceInput);
+ await assert.rejects(()=>build(mixed),/incompatible project associations/);
+ const stale=await build(move);
+ assert.equal(row(stale).status,'blocked-allowance');
+ assert.equal(row(stale,'peak').hydraulicStatus,'capacity-exceeded');
+ const refresh=async(input,id)=>{input.spaceInput.allowances.find(a=>a.objectId===id).objectContextSHA256=await context(input.spaceInput.project,id);};
+ await refresh(move,'D1');
+ const moved=await build(move);
+ near(row(moved).conservativeGapM,gap(.22));near(row(moved).capacityM3s,cap(.2));
+ assert.equal(row(moved).status,'separated-by-declared-bound-gap');
+ assert.equal(row(moved,'peak').hydraulicStatus,'capacity-exceeded');
+ await assert.rejects(()=>schedule(move,baseline),/stale or altered drainage coordination receipt/);
+ const resized=await revise(move,pr=>{pr.bim.elements.find(e=>e.id==='P3').geometry.diameter=.26;});
+ assert.equal(row(await build(resized)).status,'blocked-allowance');
+ await refresh(resized,'P3');
+ const final=await build(resized);
+ near(row(final).conservativeGapM,gap(.26));near(row(final,'peak').capacityM3s,cap(.24));near(row(final,'peak').demandM3s,.02);
+ assert.equal(row(final,'peak').hydraulicStatus,'solved');
+ assert.equal(row(final,'peak').status,'separated-by-declared-bound-gap');
+ assert.equal(final.rows.length,8);
+ const missing=structuredClone(resized);
+ missing.drainageInput.conditions[0].inflows=missing.drainageInput.conditions[0].inflows.filter(n=>n.nodeId!=='B');
+ const incomplete=await build(missing);
+ assert.equal(incomplete.rows.length,8);assert.equal(row(incomplete).demandM3s,null);
+ assert.equal(row(incomplete,'normal','P2').demandM3s,null);
+ near(row(incomplete,'normal','P1').demandM3s,.005);near(row(incomplete,'normal','P4').demandM3s,.002);
+ assert.equal(row(incomplete,'normal','P4').hydraulicStatus,'solved');
+ assert.equal(row(incomplete,'peak').hydraulicStatus,'solved');
+ await assert.rejects(()=>schedule(missing,final),/stale or altered drainage coordination receipt/);
+ const forged=structuredClone(final);row(forged).conservativeGapM+=.01;
+ await assert.rejects(()=>schedule(resized,forged),/stale or altered drainage coordination receipt/);
+ const current=await schedule(resized,final),table=current.CSV;
+ const parsed=[...table.matchAll(/"((?:[^"]|"")*)"(?:,|\r\n)/g)].map(m=>m[1].replace(/""/g,'"'));
+ const columns=parsed.slice(0,18),records=Array.from({length:8},(_,i)=>Object.fromEntries(columns.map((k,j)=>[k,parsed[(i+1)*18+j]])));
+ assert.equal(parsed.length,9*18);
+ for(const r of records){
+  for(const key of ['projectSHA256','drainageInputSHA256','spaceInputSHA256','inputSHA256'])assert.equal(r[key],final.association[key]);
+  assert.notEqual(r.projectSHA256,baseline.association.projectSHA256);
+ }
+ const peak=records.find(r=>r.conditionId==='peak'&&r.pipeId==='P3');
+ near(Number(peak.capacityM3s),cap(.24));near(Number(peak.conservativeGapM),gap(.26));
+ assert.equal(peak.hydraulicStatus,'solved');assert.equal(peak.status,'separated-by-declared-bound-gap');
+ assert.notEqual(before.association.inputSHA256,current.association.inputSHA256);
+ for(const receipt of [baseline,stale,moved,final,incomplete,current]){assert.equal(receipt.engineeringApproved,false);assert.equal(receipt.readyForConstruction,false);}
+ console.log('drainage coordination version revision',JSON.stringify({baseline:{capacity:row(baseline).capacityM3s,gap:row(baseline).conservativeGapM,peak:row(baseline,'peak').hydraulicStatus},moved:{gap:row(moved).conservativeGapM,peak:row(moved,'peak').hydraulicStatus},resized:{gap:row(final).conservativeGapM,capacity:row(final,'peak').capacityM3s,peak:row(final,'peak').hydraulicStatus},missing:{blockedTrunk:row(incomplete).demandM3s,unaffectedBranch:row(incomplete,'normal','P4').demandM3s},rows:records.length}));
+});

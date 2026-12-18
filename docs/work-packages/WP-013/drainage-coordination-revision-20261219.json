@@ -1,0 +1,89 @@
+{
+  "schema": "tensorarchitect.wp013.drainage-coordination-revision/1",
+  "date": "2026-12-19",
+  "baseSHA": "d4d123fa38646f56671b81d10ffe0db5100acb00",
+  "testCommitSHA": "866cba1fc59f13f8ba7631ee263a252137de8f64",
+  "workPackage": "WP-013",
+  "requirements": [
+    "REQ-017",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "scope": "Public synthetic four-floor existing fixture only; new version-bound regression, not recovery of historical private or missing archives.",
+  "test": {
+    "path": "tests/plumbing/drainage-coordination-handoff.test.mjs",
+    "previousBlob": "5e7e30d8c600cff94a8b75781b3630ee1c432215",
+    "blob": "ac41217a1a6069e484655f06528e87f33737a21d",
+    "originalBytes": 10981,
+    "newBytes": 19269,
+    "addedBytes": 8288,
+    "command": "node --test tests/plumbing/drainage-coordination-handoff.test.mjs",
+    "syntaxCheck": "V8 syntax check passed, static imports removed only; complete native async test pending CI",
+    "rootRegistration": "tests/mep-system-design.test.mjs already statically imports this suite at base"
+  },
+  "sourceBlobs": {
+    "dist/core/production-data.js": "897c01de9b8c52ae1487a5c651bc5353044288e7",
+    "dist/core/plumbing/gravity-drainage.js": "58e058376490ca24073275783d01374c1889eec4",
+    "dist/core/project-tasks/gravity-drainage-production.js": "5b609f96adea24c73a45541be92ea7aff4071723",
+    "dist/core/plumbing/drainage-batch-schedule.js": "7076156ec6153e126b6b837850fec95316d97902",
+    "dist/core/plumbing/drainage-flow-continuity.js": "1756d158c47ae235f5196f37f33e7febfce482d5",
+    "dist/core/hvac/duct-equipment-clearance.js": "bc62ec051ee1d1664e7acb49505fe8d00c3de6c7",
+    "dist/core/hvac/cross-service-envelope.js": "214a973f1099f0fa5e45c8f34952057d9524adc4",
+    "dist/core/plumbing/drainage-coordination-handoff.js": "4184dab5653ea68edfb0af37390f314154c338e1"
+  },
+  "execution": {
+    "method": "V8 executed exact fetched pure assessDrainageContinuity, assessDrainageBatch, inspectDrainageSegment, solveGravityDrainage, ductOuterBound, assessCrossService, assessDrainageCoordination and drainageCoordinationCSV function bodies and source fixture continuityFixture; module imports/exports stripped and exact dependent functions supplied. Minimal UTF-8 and clone environment compatibility. Model association and contextCurrent flags prescribed for reduced run, not SHA verification. No mocks of solver; no native full module execution or DXF receipt verification.",
+    "fixture": "Original continuityFixture in previous test blob, append mechanical D1 as in integrationChecks; 4 floors, 4 pipes, 2 conditions, 8 pair rows; move both D1 z endpoints from 0 to 0.6 m, then resize P3 outer diameter 0.22 to 0.26 m. All radial allowances 0 with explicit synthetic source; threshold 0.15 m only for P3/D1; other pairs remain missing requirement. Remove B inflow in normal condition as a separate negative.",
+    "reference": "Q=(pi*d^2/8)*(d/4)^(2/3)*sqrt(0.01)/0.013; d=inner diameter (m). After move AABB lower-bound gap=.6-.1-(outer diameter/2)*10/hypot(10,.1) m. No normative clearance inference.",
+    "checksPassed": 17,
+    "checksFailed": 0,
+    "baseline": {
+      "capacityM3s": 0.01639922008282566,
+      "normalDemandM3s": 0.011,
+      "peakDemandM3s": 0.02,
+      "gapM": 0,
+      "status": "potential-contact-or-overlap",
+      "peakHydraulicStatus": "capacity-exceeded"
+    },
+    "moved": {
+      "gapM": 0.3900054995875344,
+      "capacityM3s": 0.01639922008282566,
+      "peakHydraulicStatus": "capacity-exceeded",
+      "staleAllowanceStatus": "blocked-allowance"
+    },
+    "resized": {
+      "gapM": 0.37000649951253983,
+      "capacityM3s": 0.02666693999834773,
+      "peakDemandM3s": 0.02,
+      "peakHydraulicStatus": "solved",
+      "staleAllowanceStatus": "blocked-allowance"
+    },
+    "missing": {
+      "normalTrunkDemandM3s": null,
+      "normalTrunkCapacityM3s": null,
+      "normalTrunkHydraulicStatus": "blocked-input",
+      "normalIndependentBranchP4M3s": 0.002,
+      "normalIndependentBranchHydraulicStatus": "solved",
+      "peakTrunkHydraulicStatus": "solved"
+    },
+    "maxAbsoluteReferenceErrorSI": 7.771561172376096e-16,
+    "CSVRows": 8
+  },
+  "nativeRegressionPending": [
+    "canonical four-floor BIM, both exact project digests, actual allowance object context hashes",
+    "mixed versions and stale expected project rejected",
+    "duct move and pipe enlargement recomputation",
+    "stale and forged receipt rejection, 8 editable CSV rows and actual four SHA columns readback",
+    "missing inflow isolates independent branches"
+  ],
+  "limitations": [
+    "Local git ls-remote returned Could not resolve host: github.com (exit 128). Native exact checkout unavailable. Full Node test, planning checks and full CI remain pending.",
+    "Gravity steady uniform circular segments only; no true vertical stack, fittings, backwater, vent, downstream boundary, exact clash, installation, code check or real project approval. AABB gap is conservative lower bound; only one explicitly declared gap; remaining pairs unresolved.",
+    "No historical archive recovery, no private engineering data, no shared registration edit, no merge or deployment."
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
