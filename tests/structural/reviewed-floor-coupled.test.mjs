@@ -110,3 +110,23 @@ test('coupled condition input cannot inject topology, unknown assignments or uns
  const changes=[c=>{c.frame.nodes=[];},c=>{c.memberProperties[0].sectionId='UNKNOWN';},c=>{c.cases[0].loadCase.gravity={};},c=>{delete c.cases[1].plates;},c=>{c.cases[0].loadCase.id='OTHER';}];
  for(const mutate of changes){const {audit,conditions}=await fourStoreyConditions();mutate(conditions);let e;try{await buildReviewedCoupledRequest(audit,conditions);}catch(err){e=err;}check(e instanceof Error,'invalid input accepted');}
 });
+
+test('reviewed coupled request binds the invocation snapshot during asynchronous edits',async()=>{
+ const baseline=await fourStoreyConditions(),expected=await buildReviewedCoupledRequest(baseline.audit,baseline.conditions);
+ const {audit,conditions}=await fourStoreyConditions();
+ const pending=buildReviewedCoupledRequest(audit,conditions);
+ // The first digest is asynchronous. A caller may edit the workspace in this interval.
+ audit.nodes.find(n=>n.id==='N40').position[2]=15;
+ conditions.frame.sections[0].A=.2;
+ conditions.memberProperties[0].source='Edited assignment';
+ conditions.cases[0].loadCase.nodalLoads[0].forces[2]=-9000;
+ conditions.cases[1].plates[0].model.elements[0].pressurePa=1700;
+ conditions.combinations[0].factors[0].factor=2;
+ const actual=await pending;
+ check(JSON.stringify(actual)===JSON.stringify(expected),'invocation snapshot was changed by caller');
+ for(const c of actual.request.cases)check(c.request.expectedModelSHA256===await hashJSON(c.request.model),'model digest mismatch');
+ // A subsequent explicit revision must still generate a new model.
+ const revised=await fourStoreyConditions(3.2,2);
+ const next=await buildReviewedCoupledRequest(revised.audit,revised.conditions);
+ check(next.request.cases[0].request.expectedModelSHA256!==actual.request.cases[0].request.expectedModelSHA256,'revised model was not recomputed');
+});
