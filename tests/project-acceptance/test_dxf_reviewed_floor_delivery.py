@@ -82,6 +82,51 @@ const p=createBimProject({id:'PUBLIC-TWO-FLOORS',floorCount:2});p.spaces=[];p.wa
             bad=json.loads(original_map);bad['mapping'][0]['levelId']='WRONG';(out/'source-map.json').write_text(json.dumps(bad))
             self.assertIn('Receipt source-object mapping mismatch',verify(sha(out/'source-map.json')).stderr)
             (out/'source-map.json').write_bytes(original_map);self.assertEqual(verify().returncode,0)
+            # Source replay is stronger than the historical hash-only sidecar receipt.
+            evidence_path=out/'cad-boundary-source-evidence.json'
+            evidence_bytes=evidence_path.read_bytes();evidence=json.loads(evidence_bytes)
+            self.assertFalse(evidence['engineeringApproved']);self.assertFalse(evidence['quantityEligible'])
+            self.assertEqual(evidence['modelSHA256'],sha(out/'model.json'))
+            self.assertEqual(evidence['admissionSHA256'],sha(ap))
+            self.assertEqual(len(evidence['rooms']),2)
+            # Independent analytic reference for the actual nested block rotation,
+            # metre/mm normalization and building translation (not report geometry).
+            corners=[(0,0),(6,0),(6,4),(0,4)]
+            for i,angle in enumerate((0,37)):
+                room=evidence['rooms'][i];f=floors[i]
+                self.assertEqual(room['roomId'],f['room']['id'])
+                self.assertEqual(room['levelId'],f['levelId'])
+                self.assertAlmostEqual(room['evidence']['boundaryAreaM2'],24)
+                self.assertEqual(len(room['sourceBindings']),4)
+                a=math.radians(angle);c,s=math.cos(a),math.sin(a)
+                for j,witness in enumerate(room['sourceBindings']):
+                    self.assertEqual(witness['handlePath'],f['walls'][j]['linePaths'][0])
+                    self.assertEqual(witness['entityId'],f['walls'][j]['id'])
+                    expected_points=[(6+x*c-y*s,5+x*s+y*c) for x,y in (corners[j],corners[(j+1)%4])]
+                    for actual,expected_point in zip(witness['segmentM'],expected_points):
+                        self.assertAlmostEqual(actual[0],expected_point[0],places=7)
+                        self.assertAlmostEqual(actual[1],expected_point[1],places=7)
+            def replay(map_sha=map_hash,source_pairs=pairs,admit_sha=None):
+                return subprocess.run(['node',str(CLI),'--verify-source-replay',str(out),map_sha,str(project),str(ap),admit_sha or sha(ap),*map(str,source_pairs)],cwd=ROOT,capture_output=True,text=True)
+            result_replay=replay();self.assertEqual(result_replay.returncode,0,result_replay.stderr)
+            replay_info=json.loads(result_replay.stdout)
+            self.assertTrue(replay_info['sourceReplayVerified']);self.assertFalse(replay_info['originalCADInterpretationRevalidated'])
+            self.assertEqual(replay_info['sourcePairs'],2);self.assertEqual(replay_info['roomEvidenceCount'],2)
+            self.assertEqual(replay_info['sourceEvidenceSHA256'],sha(evidence_path))
+            self.assertNotEqual(replay(source_pairs=pairs[2:]+pairs[:2]).returncode,0)
+            self.assertIn('Replay admission SHA256 mismatch',replay(admit_sha='0'*64).stderr)
+            # Rehash an altered sidecar: legacy receipt accepts its bytes, but
+            # deterministic source replay must reject the semantic modification.
+            changed=json.loads(evidence_bytes);changed['rooms'][0]['evidence']['boundaryAreaM2']=25
+            evidence_path.write_text(json.dumps(changed))
+            repinned=json.loads(original_map)
+            next(f for f in repinned['files'] if f['name']==evidence_path.name)['sha256']=sha(evidence_path)
+            (out/'source-map.json').write_text(json.dumps(repinned))
+            repin_sha=sha(out/'source-map.json')
+            self.assertEqual(verify(repin_sha).returncode,0)
+            self.assertIn('Replay room boundary evidence disagrees with original inputs',replay(repin_sha).stderr)
+            evidence_path.write_bytes(evidence_bytes);(out/'source-map.json').write_bytes(original_map)
+            self.assertEqual(replay().returncode,0)
             # A producer can repin inconsistent quantities or source semantics;
             # hash agreement and the correct ID set alone cannot detect this.
             quantity_path=out/'admitted-quantities.json';quantity_bytes=quantity_path.read_bytes()
@@ -244,6 +289,20 @@ const [model,ifc,out,dxf]=process.argv.slice(1);const p=normalizeBuildingProject
             self.assertTrue(impact['professionalRecalculationRequired'])
             self.assertFalse(impact['professionalRecalculationExecuted'])
             self.assertFalse(impact['engineeringApproved'])
+            # Verify the revised source with its original admission and previous
+            # receipt. Do not re-admit the retained floor or silently reuse old CAD.
+            rp=write('revision-replay-admission.json',rev)
+            def replay_revision(source=revision_source,report=rr):
+                return subprocess.run(['node',str(CLI),'--verify-source-revision-replay',str(out),map_hash,str(updated),sha(updated/'source-map.json'),str(rp),sha(rp),str(source),str(report)],cwd=ROOT,capture_output=True,text=True)
+            verified_replay=replay_revision();self.assertEqual(verified_replay.returncode,0,verified_replay.stderr)
+            info=json.loads(verified_replay.stdout);self.assertTrue(info['sourceReplayVerified'])
+            self.assertEqual(info['sourcePairs'],1);self.assertEqual(info['roomEvidenceCount'],1)
+            revised_evidence=json.loads((updated/'cad-boundary-source-evidence.json').read_text())
+            self.assertEqual(revised_evidence['rooms'][0]['roomId'],'F0-R')
+            self.assertAlmostEqual(revised_evidence['rooms'][0]['evidence']['boundaryAreaM2'],28)
+            self.assertEqual(revised_evidence['modelSHA256'],sha(updated/'model.json'))
+            self.assertNotEqual(replay_revision(source=pairs[0],report=pairs[1]).returncode,0)
+            print('Source replay: original 2-floor and controlled 1-floor revision, analytic face coordinates, repinned altered evidence and stale CAD rejected')
             print('Controlled CAD revision: room 24 -> 28 m2, stable 6 target IDs, 6 other-floor objects retained, IFC/CSV/DXF receipt verified')
             # Same explicitly selected finish scope, independently pinned to each actual CAD receipt.
             finish_options=[]

@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-19",
+  "base": "824de85683897d1f4928bfeb870f687e8d876962",
+  "claim": "https://github.com/cxs503/TensorArchitect/issues/54#issuecomment-7855745731",
+  "priorActual": {
+    "pr": 468,
+    "prRun": 50397384163,
+    "mainRun": 50400442949,
+    "verifyJob": 155501678417,
+    "conclusion": "success",
+    "nativeTest": "test_two_floors_actual_receiving_and_edit",
+    "sharedWallTest": "test_real_shared_wall_admission_and_task_invalidation",
+    "floors": 2,
+    "admittedObjects": 12,
+    "dxfFiles": 8,
+    "independentScalars": 42,
+    "maxError": 6.734977747424754e-11,
+    "revisionAreaM2": [
+      24,
+      28
+    ],
+    "otherFloorRetainedObjects": 6,
+    "syntheticOnly": true
+  },
+  "scope": "Deterministic original-source/admission replay of existing native floor delivery, compare model identity digest, source mapping, omissions, floor coverage and exact sidecar bytes; controlled revision verifies both receipts and pinned prior map. No new geometry inference.",
+  "newRegression": {
+    "status": "not-executed-locally",
+    "reason": "git ls-remote https://github.com/cxs503/TensorArchitect.git HEAD failed: Could not resolve host: github.com. Node v22.16.0 is installed, but full exact checkout unavailable.",
+    "commands": [
+      "python -m unittest discover -s tests/project-acceptance -p test_dxf_reviewed_floor_delivery.py -v",
+      "npm run plan:check",
+      "npm run plan:render -- --check",
+      "Exact full PR CI"
+    ],
+    "cases": [
+      "original nested rotated metre/mm two-floor DXF face coordinates against independent analytic reference",
+      "replay both source/report pairs with pinned base/admission",
+      "wrong admission SHA and swapped source/report pairs rejected",
+      "changed sidecar area with recomputed file and receipt digests rejected by replay",
+      "restore original bytes and replay",
+      "controlled 24 to 28 square metre native revision replay, stale original CAD refused"
+    ],
+    "note": "These are added regression assertions, not reported results. Preserve existing failure evidence in CI."
+  },
+  "limits": [
+    "Original CAD bytes and admitted report are hash-checked and replayed; the raw CAD interpretation is not independently reconstructed by this command.",
+    "Historical --verify remains receipt-only for compatibility; stronger --verify-source-replay and --verify-source-revision-replay must be selected explicitly.",
+    "No real engineering receipt, DWG re-edit, complete floor coverage or approval claimed."
+  ]
+}
