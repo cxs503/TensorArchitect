@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-19",
+  "workPackage": "WP-007",
+  "base": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+  "parent": "5f13fd91bc9ea602efea59920189e56e9fd111b0",
+  "priorBlobs": [
+    "5f14516c49129feb807acdec01e04147172c187e",
+    "d296def85711df25aa4dc4f980adf0c109a912c2"
+  ],
+  "scope": "New normalized single-ring room overlap evidence; not historical archive recovery, native CAD authoring or formal receiving.",
+  "method": "Same explicit level/frame only; x-axis bounding-box sweep, strict proper edge crossings, positive-length collinear edges with same interior side (winding aware), strict interior vertex or edge midpoint. Both room source rows and any selected labels carry peer ID. Opposite-side contact allowed. Original geometry and tolerance unchanged.",
+  "verification": {
+    "runtime": "Exact fetched JavaScript executed in V8 with import/export adapted and limited synchronous assertion shim (JSON structural comparison for these fixtures); not native node --test or full checkout.",
+    "nativeGitFailure": "git ls-remote: exit 128, Could not resolve host github.com",
+    "before": [
+      {
+        "name": "two-level provenance includes wall, column and hosted door source IDs",
+        "pass": true
+      },
+      {
+        "name": "duplicate room names and changed area are isolated",
+        "pass": true
+      },
+      {
+        "name": "unclosed and out-of-bounds labels are not admitted",
+        "pass": true
+      },
+      {
+        "name": "edit then recompute changes conflict state deterministically",
+        "pass": true
+      },
+      {
+        "name": "cross-level room source is isolated locally while label frame mismatch still rejects",
+        "pass": true
+      },
+      {
+        "name": "coincident coordinates in another floor frame do not create false overlap",
+        "pass": true
+      },
+      {
+        "name": "label provenance cannot cite an entity from another floor frame",
+        "pass": true
+      },
+      {
+        "name": "self-intersecting and zero-area closed boundaries are isolated, never matched",
+        "pass": true
+      },
+      {
+        "name": "duplicate area text in one level is isolated rather than arbitrarily paired",
+        "pass": true
+      },
+      {
+        "name": "area annotation text must contain exactly one value matching its structured area field",
+        "pass": true
+      },
+      {
+        "name": "room source evidence is classified and unsupported or duplicate references stay local",
+        "pass": true
+      },
+      {
+        "name": "room without an explicit wall source is not marked as reviewable evidence",
+        "pass": true
+      },
+      {
+        "name": "same room name on different explicit floors is not a same-floor duplicate",
+        "pass": true
+      },
+      {
+        "name": "negative and malformed area tokens never admit a matching room",
+        "pass": true
+      },
+      {
+        "name": "large CAD offsets preserve exact rectangle area, source IDs and edit recomputation",
+        "pass": true
+      },
+      {
+        "name": "translated concave room area agrees with rectangle decomposition in both orientations",
+        "pass": true
+      },
+      {
+        "name": "large-offset shared-edge label remains ambiguous rather than assigned to either room",
+        "pass": true
+      },
+      {
+        "name": "unrepresentable finite-coordinate polygon area is not accepted as valid geometry",
+        "pass": true
+      },
+      {
+        "name": "same-floor overlapping rooms isolate both labels even outside shared area, then clear on boundary revision",
+        "pass": false,
+        "error": "Error: equal \"reviewable-source-evidence\" !== \"isolated-conflict\""
+      },
+      {
+        "name": "coincident same-floor interiors are conflicts with either polygon winding at large offsets",
+        "pass": false,
+        "error": "Error: ok false"
+      },
+      {
+        "name": "strict containment and inscribed boundary vertices are isolated even without crossing edges",
+        "pass": false,
+        "error": "Error: ok false"
+      },
+      {
+        "name": "proper crossing of interiors is isolated when no vertices lie strictly inside",
+        "pass": false,
+        "error": "Error: ok false"
+      },
+      {
+        "name": "adjacent edge, corner contact, concave notch and different floor do not create interior conflict",
+        "pass": true
+      }
+    ],
+    "after": [
+      {
+        "name": "two-level provenance includes wall, column and hosted door source IDs",
+        "pass": true
+      },
+      {
+        "name": "duplicate room names and changed area are isolated",
+        "pass": true
+      },
+      {
+        "name": "unclosed and out-of-bounds labels are not admitted",
+        "pass": true
+      },
+      {
+        "name": "edit then recompute changes conflict state deterministically",
+        "pass": true
+      },
+      {
+        "name": "cross-level room source is isolated locally while label frame mismatch still rejects",
+        "pass": true
+      },
+      {
+        "name": "coincident coordinates in another floor frame do not create false overlap",
+        "pass": true
+      },
+      {
+        "name": "label provenance cannot cite an entity from another floor frame",
+        "pass": true
+      },
+      {
+        "name": "self-intersecting and zero-area closed boundaries are isolated, never matched",
+        "pass": true
+      },
+      {
+        "name": "duplicate area text in one level is isolated rather than arbitrarily paired",
+        "pass": true
+      },
+      {
+        "name": "area annotation text must contain exactly one value matching its structured area field",
+        "pass": true
+      },
+      {
+        "name": "room source evidence is classified and unsupported or duplicate references stay local",
+        "pass": true
+      },
+      {
+        "name": "room without an explicit wall source is not marked as reviewable evidence",
+        "pass": true
+      },
+      {
+        "name": "same room name on different explicit floors is not a same-floor duplicate",
+        "pass": true
+      },
+      {
+        "name": "negative and malformed area tokens never admit a matching room",
+        "pass": true
+      },
+      {
+        "name": "large CAD offsets preserve exact rectangle area, source IDs and edit recomputation",
+        "pass": true
+      },
+      {
+        "name": "translated concave room area agrees with rectangle decomposition in both orientations",
+        "pass": true
+      },
+      {
+        "name": "large-offset shared-edge label remains ambiguous rather than assigned to either room",
+        "pass": true
+      },
+      {
+        "name": "unrepresentable finite-coordinate polygon area is not accepted as valid geometry",
+        "pass": true
+      },
+      {
+        "name": "same-floor overlapping rooms isolate both labels even outside shared area, then clear on boundary revision",
+        "pass": true
+      },
+      {
+        "name": "coincident same-floor interiors are conflicts with either polygon winding at large offsets",
+        "pass": true
+      },
+      {
+        "name": "strict containment and inscribed boundary vertices are isolated even without crossing edges",
+        "pass": true
+      },
+      {
+        "name": "proper crossing of interiors is isolated when no vertices lie strictly inside",
+        "pass": true
+      },
+      {
+        "name": "adjacent edge, corner contact, concave notch and different floor do not create interior conflict",
+        "pass": true
+      }
+    ],
+    "command": "node --test tests/source-adapters/multilevel-cad-evidence-index.test.mjs (pending exact CI)"
+  },
+  "limitations": [
+    "Normalized finite single-ring polygon only; no native CAD write/reopen, inner hole topology, polygon clipping or overlap area calculation; near-tolerance and extreme coordinate ranges not independently certified.",
+    "Pair scan worst-case quadratic for coincident bounding boxes; no large-building performance validation.",
+    "No actual-project data, quantity approval or shared registration. #463 and #371/#373 retained by integration owner."
+  ]
+}

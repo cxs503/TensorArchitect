@@ -1,0 +1,86 @@
+{
+  "workPackage": "WP-012",
+  "requirements": [
+    "REQ-016",
+    "REQ-032"
+  ],
+  "scenarios": [
+    "SCN-003",
+    "SCN-008"
+  ],
+  "base": "181a8ad1c9505f3340ec6e49008ab17cb2c53d61",
+  "scope": "Public synthetic #402 shared-tree fixture extension; not historical archive restoration or engineering acceptance.",
+  "source": {
+    "path": "dist/core/hvac/equipment-port-fit.js",
+    "blob": "41c92969a39eb31089ff2ca25a0e6e6fd1f0f5f1"
+  },
+  "test": {
+    "path": "tests/hvac/single-fan-air-loop.test.mjs",
+    "blob": "0b688f26be18aad21e5cd6c4094d6795d764b9c6",
+    "command": "node --test tests/hvac/single-fan-air-loop.test.mjs",
+    "status": "not executed locally; exact draft CI required"
+  },
+  "executed": {
+    "method": "V8 execution of exact fetched inspectPortFace function body (export stripped only); independent synthetic rectangular geometry",
+    "baseline": {
+      "expectedPorts": 12,
+      "fit": 10,
+      "edgeRejected": 2,
+      "maxAbsoluteReferenceError": 0
+    },
+    "revision": {
+      "connector": "recirc-mixer",
+      "outerWidthM": 0.3,
+      "outerHeightM": 0.2,
+      "oldWallM": 0.01,
+      "newWallM": 0.02,
+      "oldClearAreaM2": 0.0504,
+      "newClearAreaM2": 0.041600000000000005,
+      "oldApertureIssues": [
+        [
+          "clear-section-mismatch"
+        ],
+        [
+          "clear-section-mismatch"
+        ]
+      ],
+      "updatedAperture": [
+        {
+          "side": "from",
+          "status": "clear-opening-fit",
+          "openingAreaM2": 0.041600000000000005,
+          "ductAreaM2": 0.041600000000000005,
+          "minFaceEdgeClearanceM": 0.17000000000000004,
+          "normalDot": 1
+        },
+        {
+          "side": "to",
+          "status": "clear-opening-fit",
+          "openingAreaM2": 0.041600000000000005,
+          "ductAreaM2": 0.041600000000000005,
+          "minFaceEdgeClearanceM": 0.17000000000000004,
+          "normalDot": 1
+        }
+      ]
+    },
+    "reference": "width/height minus twice wall thickness; face clearance min(y,1-y)-width/2 for this fixture. SI units.",
+    "passed": true
+  },
+  "integrationAssertionsPending": [
+    "12 unique endpoint IDs and analytic reference",
+    "duplicate/unknown records rejected",
+    "actual modified BIM connector and stale original input SHA rejected",
+    "two stale duct-context ports blocked; ten unaffected rows unchanged",
+    "rebind only preserves aperture mismatch",
+    "recompute with explicit new synthetic aperture: 10 fit, 2 original edge rejections",
+    "reject previous receipt; reissue 12-row CSV with current project/input SHA"
+  ],
+  "failure": "Native git ls-remote failed: Could not resolve host: github.com. Node v22.16.0 present. No full exact checkout or integrated execution in local runtime; authorized connector used for draft PR.",
+  "limitations": [
+    "Pure helper results do not prove integrated assertions or full CI",
+    "No flange, leakage, installation, actual pressure change or regulatory/engineering approval",
+    "No private project data; no real project reception"
+  ],
+  "engineeringApproved": false,
+  "readyForConstruction": false
+}
