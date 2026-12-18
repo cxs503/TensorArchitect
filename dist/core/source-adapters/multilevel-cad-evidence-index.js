@@ -7,16 +7,51 @@ const num=(v,n)=>{if(typeof v!=='number'||!Number.isFinite(v))bad(n+' invalid');
 const index=(a,n)=>{const m=new Map();for(const x of list(a,n)){const id=text(x.id,n+' id');if(m.has(id))bad('duplicate '+n+' '+id);m.set(id,x)}return m};
 const point=p=>Array.isArray(p)&&p.length===2&&p.every(v=>typeof v==='number'&&Number.isFinite(v));
 // Translate to a local numerical origin before accumulating cross products; keep CAD coordinates unchanged.
-function area(p){
+function signedArea(p){
  const [ox,oy]=p[0];let sum=0,correction=0;
  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];const term=(a[0]-ox)*(b[1]-oy)-(b[0]-ox)*(a[1]-oy);const next=sum+term;correction+=Math.abs(sum)>=Math.abs(term)?(sum-next)+term:(term-next)+sum;sum=next}
- return Math.abs(sum+correction)/2;
+ return (sum+correction)/2;
 }
 const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
 function onSegment(p,a,b){return Math.abs(cross(a,b,p))<=1e-9&&p[0]>=Math.min(a[0],b[0])-1e-9&&p[0]<=Math.max(a[0],b[0])+1e-9&&p[1]>=Math.min(a[1],b[1])-1e-9&&p[1]<=Math.max(a[1],b[1])+1e-9}
 function intersects(a,b,c,d){const x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);return (x>1e-9&&y< -1e-9||x< -1e-9&&y>1e-9)&&(z>1e-9&&w< -1e-9||z< -1e-9&&w>1e-9)||onSegment(c,a,b)||onSegment(d,a,b)||onSegment(a,c,d)||onSegment(b,c,d)}
-function validateBoundary(b){obj(b,'boundary');const v=list(b.vertices,'vertices',512),issues=[];if(b.closed!==true||v.length<4||!v.every(point)||JSON.stringify(v[0])!==JSON.stringify(v.at(-1)))issues.push('not-explicitly-closed');if(issues.length)return {valid:false,issues,poly:[],area:null};const p=v.slice(0,-1);if(new Set(p.map(q=>q.join(','))).size<3)issues.push('fewer-than-three-distinct-vertices');for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if(Math.hypot(a[0]-b[0],a[1]-b[1])<=1e-9)issues.push('zero-length-edge')}for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){if(j===i+1||i===0&&j===p.length-1)continue;if(intersects(p[i],p[(i+1)%p.length],p[j],p[(j+1)%p.length]))issues.push('self-intersecting-boundary')}const a=area(p);if(!Number.isFinite(a))issues.push('non-finite-boundary-area');else if(!(a>1e-9))issues.push('zero-area-boundary');return {valid:issues.length===0,issues:[...new Set(issues)],poly:p,area:issues.length?null:a}}
+function validateBoundary(b){obj(b,'boundary');const v=list(b.vertices,'vertices',512),issues=[];if(b.closed!==true||v.length<4||!v.every(point)||JSON.stringify(v[0])!==JSON.stringify(v.at(-1)))issues.push('not-explicitly-closed');if(issues.length)return {valid:false,issues,poly:[],area:null};const p=v.slice(0,-1);if(new Set(p.map(q=>q.join(','))).size<3)issues.push('fewer-than-three-distinct-vertices');for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if(Math.hypot(a[0]-b[0],a[1]-b[1])<=1e-9)issues.push('zero-length-edge')}for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++){if(j===i+1||i===0&&j===p.length-1)continue;if(intersects(p[i],p[(i+1)%p.length],p[j],p[(j+1)%p.length]))issues.push('self-intersecting-boundary')}const a=Math.abs(signedArea(p));if(!Number.isFinite(a))issues.push('non-finite-boundary-area');else if(!(a>1e-9))issues.push('zero-area-boundary');return {valid:issues.length===0,issues:[...new Set(issues)],poly:p,area:issues.length?null:a}}
 function contains(p,poly){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j],crossing=(p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]),dot=(p[0]-a[0])*(p[0]-b[0])+(p[1]-a[1])*(p[1]-b[1]);if(Math.abs(crossing)<1e-9&&dot<=1e-9)return true;if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])hit=!hit}return hit}
+
+// Normalized single-ring rooms only. Common boundary with opposite interior sides is not overlap.
+function polygonBox(p){return [Math.min(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[0])),Math.max(...p.map(q=>q[1]))]}
+function strictlyInside(p,poly){return !poly.some((a,i)=>onSegment(p,a,poly[(i+1)%poly.length]))&&contains(p,poly)}
+function interiorsOverlap(p,q,ps,qs){
+ const opposite=(x,y)=>x>1e-9&&y< -1e-9||x< -1e-9&&y>1e-9;
+ for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];
+  for(let j=0;j<q.length;j++){const c=q[j],d=q[(j+1)%q.length];
+   const x=cross(a,b,c),y=cross(a,b,d),z=cross(c,d,a),w=cross(c,d,b);
+   if(opposite(x,y)&&opposite(z,w))return true;
+   if([x,y,z,w].every(v=>Math.abs(v)<=1e-9)){
+    const k=Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?0:1;
+    const common=Math.min(Math.max(a[k],b[k]),Math.max(c[k],d[k]))-Math.max(Math.min(a[k],b[k]),Math.min(c[k],d[k]));
+    if(common>1e-9&&ps*Math.sign(b[k]-a[k])===qs*Math.sign(d[k]-c[k]))return true;
+   }
+  }
+ }
+ // Midpoints cover an inscribed polygon whose vertices all lie on the other boundary.
+ const enters=(a,b)=>a.some((v,i)=>{const w=a[(i+1)%a.length];return strictlyInside(v,b)||strictlyInside([v[0]+(w[0]-v[0])/2,v[1]+(w[1]-v[1])/2],b)});
+ return enters(p,q)||enters(q,p);
+}
+function isolateRoomOverlaps(prepared){
+ const groups=new Map();
+ for(const x of prepared){if(!x.valid)continue;const key=JSON.stringify([x.r.levelId,x.r.frameId]);const group=groups.get(key)||[];group.push({x,box:polygonBox(x.poly),sign:Math.sign(signedArea(x.poly))});groups.set(key,group)}
+ for(const group of groups.values()){group.sort((a,b)=>a.box[0]-b.box[0]||a.x.r.id.localeCompare(b.x.r.id));
+  for(let i=0;i<group.length;i++){const a=group[i];for(let j=i+1;j<group.length;j++){const b=group[j];if(b.box[0]>=a.box[2])break;
+   if(Math.min(a.box[3],b.box[3])<=Math.max(a.box[1],b.box[1]))continue;
+   if(interiorsOverlap(a.x.poly,b.x.poly,a.sign,b.sign)){
+    a.x.sourceIssues.push({code:'same-level-room-interior-overlap',otherRoomId:b.x.r.id});
+    b.x.sourceIssues.push({code:'same-level-room-interior-overlap',otherRoomId:a.x.r.id});
+   }
+  }}
+ }
+}
+
 const name=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
 function statedAreaFromText(value){const matches=[...value.normalize('NFKC').matchAll(/(?<![\w.,+\-−])((?:[+\-−]\s*)?\d+(?:[.,]\d+)?)\s*m2(?![\w])/giu)];if(matches.length!==1)return {status:matches.length?'ambiguous':'missing',value:null};return {status:'found',value:Number(matches[0][1].replace(/\s/g,'').replace('−','-').replace(',','.'))}}
 export function indexMultilevelCADEvidence(input,{areaToleranceM2=.01}={}){
@@ -26,6 +61,7 @@ export function indexMultilevelCADEvidence(input,{areaToleranceM2=.01}={}){
  for(const e of entities.values()){const l=levels.get(text(e.levelId,'entity level'));if(!l||l.frameId!==e.frameId)bad('entity level/frame mismatch '+e.id);if(!['wall','column','door','window','dimension','other'].includes(e.kind))bad('unsupported entity kind')}
  const prepared=[];
  for(const r of rooms.values()){const l=levels.get(text(r.levelId,'room level'));if(!l||l.frameId!==r.frameId)bad('room level/frame mismatch '+r.id);const boundary=validateBoundary(r.boundary),refs=list(r.sourceEntityIds??[],'room refs'),sourceIssues=[],sourceCounts={wall:0,column:0,door:0,window:0};const seen=new Set();for(const raw of refs){const id=text(raw,'entity ref');if(seen.has(id)){sourceIssues.push({code:'duplicate-room-source-entity',entityId:id});continue}seen.add(id);const e=entities.get(id);if(!e){sourceIssues.push({code:'missing-room-source-entity',entityId:id});continue}if(e.levelId!==r.levelId||e.frameId!==r.frameId){sourceIssues.push({code:'room-source-level-frame-mismatch',entityId:id,sourceLevelId:e.levelId,sourceFrameId:e.frameId});continue}if(!Object.prototype.hasOwnProperty.call(sourceCounts,e.kind)){sourceIssues.push({code:'unsupported-room-source-kind',entityId:id,kind:e.kind});continue}sourceCounts[e.kind]++}if(sourceCounts.wall===0)sourceIssues.push({code:'room-wall-source-missing'});prepared.push({r,...boundary,sourceIds:[...seen].sort(),sourceCounts,sourceIssues})}
+ isolateRoomOverlaps(prepared);
  const names=new Map();for(const r of rooms.values()){const k=r.levelId+'|'+name(text(r.name,'room name'));names.set(k,[...(names.get(k)||[]),r.id])}
  const labelNames=new Map();for(const a of labels.values()){const k=a.levelId+'|'+a.frameId+'|'+name(text(a.text,'label text'));labelNames.set(k,[...(labelNames.get(k)||[]),a.id])}
  const rows=[];
