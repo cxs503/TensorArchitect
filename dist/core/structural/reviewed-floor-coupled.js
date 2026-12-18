@@ -7,7 +7,8 @@ import {previewStructuralWorkflow} from '../project-structural-workflow.js';
 import {verifyAndAuditFloorConnectivity,buildFloorConnectionReceiving} from './floor-connectivity-audit.js';
 import {solveMultiSurfaceLoadCombinations} from './multi-surface-load-combinations.js';
 import {runBimBoundMultiSurfaceWalls} from './bim-bound-multi-surface-walls.js';
-import {replayRcMultiSurfaceFrame} from '../structural-detailing/rc-multi-surface-frame-replay.js';
+import {replayRcMultiSurfaceFrame,rcMultiSurfaceActionsCSV} from '../structural-detailing/rc-multi-surface-frame-replay.js';
+import {selectRcMultiSurfaceHoops,rcMultiSurfaceHoopCSV} from '../structural-detailing/rc-multi-surface-hoop-candidate.js';
 
 const fail=m=>{throw new RangeError(m);};
 // Validate the caller's JSON before cloning; capture all inputs synchronously
@@ -186,4 +187,42 @@ export async function runReviewedFloorCoupledRcFromConditions(workspace,review,c
   projectId:coupled.projectId,sourceRevision:coupled.sourceRevision,projectSHA256:coupled.projectSHA256,
   coupled,replayRequest,replay,replayRequestSHA256:await hashJSON(replayRequest),replaySHA256:await hashJSON(replay),
   engineeringApproved:false,readyForConstruction:false,wholeBuildingVerified:false};
+}
+
+/** Current BIM + explicit RC and hoop conditions -> same-version candidate tables.
+ * A caller must first review the RC replay and bind its digest. Changes in the
+ * BIM, loads, section or reinforcement require a fresh review, not old tables.
+ * The returned nominal local rings are NOT a construction cage or code design.
+ */
+export async function runReviewedFloorCoupledHoopsFromConditions(workspace,review,conditions,geometrySources,members,hoopReview){
+ workspace=snapshot(workspace);review=snapshot(review);conditions=snapshot(conditions);
+ geometrySources=snapshot(geometrySources);members=snapshot(members);hoopReview=snapshot(hoopReview);
+ plain(hoopReview,['expectedReplaySHA256','members'],'reviewed hoop conditions');
+ if(!digest(hoopReview.expectedReplaySHA256))fail('Explicit reviewed RC replay digest required');
+ const rc=await runReviewedFloorCoupledRcFromConditions(workspace,review,conditions,geometrySources,members);
+ if(rc.replaySHA256!==hoopReview.expectedReplaySHA256)fail('Stale reviewed RC replay for hoop conditions');
+ const hoopRequest={format:'tensorarchitect-rc-multi-surface-hoop-candidate',schemaVersion:1,
+  replayRequest:rc.replayRequest,expectedReplaySHA256:rc.replaySHA256,members:hoopReview.members};
+ const hoops=await selectRcMultiSurfaceHoops(hoopRequest);
+ if(hoops.inputSHA256!==await hashJSON(hoopRequest)||hoops.replaySHA256!==rc.replaySHA256||
+    hoops.sourceRevision!==rc.sourceRevision||hoops.sourceModelSHA256!==rc.projectSHA256||
+    hoops.combinationResultSHA256!==rc.coupled.combinationResultSHA256)fail('Hoop candidate source binding failed');
+ const actionsCSV=rcMultiSurfaceActionsCSV(rc.replay),hoopsCSV=rcMultiSurfaceHoopCSV(hoops);
+ const blockedObjectIds=hoops.members.filter(m=>m.status!=='conditional-nominal-candidate').map(m=>m.objectId);
+ const quantity={hostCount:hoops.members.length,blockedObjectIds,
+  nominalRingCount:hoops.members.reduce((s,m)=>s+m.rings.length,0),
+  nominalMassKg:hoops.members.reduce((s,m)=>s+m.totalNominalMassKg,0),
+  scope:'Partial nominal transverse candidates only; blocked objects are not zero steel demand'};
+ const receipt={projectId:rc.projectId,sourceRevision:rc.sourceRevision,projectSHA256:rc.projectSHA256,
+  auditSHA256:rc.coupled.auditSHA256,conditionsSHA256:rc.coupled.conditionsSHA256,
+  combinationResultSHA256:rc.coupled.combinationResultSHA256,replaySHA256:rc.replaySHA256,
+  hoopInputSHA256:hoops.inputSHA256,hoopResultSHA256:await hashJSON(hoops),
+  actionsCSVSHA256:await hashJSON(actionsCSV),hoopsCSVSHA256:await hashJSON(hoopsCSV),
+  quantitySHA256:await hashJSON(quantity)};
+ return {format:'tensorarchitect-reviewed-floor-coupled-hoops-result',schemaVersion:1,rc,hoops,quantity,
+  actionsCSV,hoopsCSV,receipt,receiptSHA256:await hashJSON(receipt),
+  allHostCandidatesDemonstrated:blockedObjectIds.length===0,
+  engineeringApproved:false,readyForConstruction:false,wholeBuildingVerified:false,
+  limitations:['Candidate transverse rings in local section coordinates, not global BIM steel solids or fabricated hoops.',
+   'CSV digests are canonical JSON string hashes. No longitudinal, anchorage, node, wall, slab, foundation or code design approval.']};
 }
